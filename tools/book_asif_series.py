@@ -174,6 +174,18 @@ LEG_SPECS = {
                        "note": "run #545 set 1 (KFX 16/1.15/tilt 2.75/Friday 2.0) + KEEL v12 causal walk from 2010, keeps learning",
                        "warm_from": "2010-06-07",
                        "gate": {"mode": "keel", "version": "v12"}},
+    # board t123 (owner GO 11-29 'Yes, shadow 562'): run #562 FTL at the cell the last 6 WF folds chose (band_mult_long
+    # 0.875); the whole-window crown is 0.75 = #555 itself, so the params are FORCED over the run's champion
+    "NOISE562":       {"run": 562, "label": "NOISE #562 FTL", "force_params": True,
+                       "params": {"gate_len": 16, "gate_ratio": 1.15, "tilt_mult": 1.75, "band_mult_long": 0.875},
+                       "params_from": "board t123: last-6-fold cell (not best_params)",
+                       "note": "run #562 FTL 16/1.15/1.75, band_mult_long 0.875, 1 NQ, no ML"},
+    "NOISE562_keel":  {"run": 562, "label": "NOISE #562 keel", "force_params": True,
+                       "params": {"gate_len": 16, "gate_ratio": 1.15, "tilt_mult": 1.75, "band_mult_long": 0.875},
+                       "params_from": "board t123: last-6-fold cell (not best_params)",
+                       "note": "run #562 FTL (band_mult_long 0.875) + KEEL v12 causal walk from 2010, same shape as NOISE555_keel",
+                       "warm_from": "2010-06-07",
+                       "gate": {"mode": "keel", "version": "v12"}},
     # board 180 / t118 (11-26): DISC #559 open-longs, causal logistic CUT 0.55 (cut + model picked in-sample on #525) - provisional book leg
     "DISC559_cut": {"run": 559, "label": "DISC #559 logistic cut 0.55",
                     "note": "provisional: #559 champion + logistic CUT gate 0.55, causal refit from 2010; gate picked in-sample on #525",
@@ -278,7 +290,9 @@ def leg_spec(leg_id, book_leg):
     champ = ((doc.get("validate") or {}).get("champion")) or doc.get("best_params") or {}
     if not isinstance(champ, dict):
         champ = {}
-    if champ:
+    if s.get("force_params") and s.get("params"):
+        champ, params_from = dict(champ, **s["params"]), s.get("params_from") or "forced in LEG_SPECS"
+    elif champ:
         params_from = "champion of run #%d" % prun
     elif s.get("params"):
         champ, params_from = dict(s["params"]), s.get("params_from") or "pinned in LEG_SPECS"

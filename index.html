@@ -2386,7 +2386,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='92.99';
+const VERSION='93.00';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -8555,6 +8555,8 @@ const BOOKS_LEG_CLASS={
   NOISE382_fixed:{cls:'shadow',max:'SHADOW',exec_leg:null,reason:'QQQ executor runs NOISE #382 KEEL, not the fixed-tilt version'},
   NOISE382_keel:{cls:'shadow',max:'SHADOW',exec_leg:null,reason:'as-if of the live NOISE #382.2 KEEL leg; record only'},
   ORB234_gate:{cls:'shadow',max:'SHADOW',exec_leg:null,reason:'QQQ executor runs ORB #314, not #234 gated'},
+  NOISE562:{cls:'shadow',max:'SHADOW',exec_leg:null,reason:'as-if of NOISE #562 FTL (band_mult_long 0.875); record only, no orders (board t123)'},
+  NOISE562_keel:{cls:'shadow',max:'SHADOW',exec_leg:null,reason:'as-if of NOISE #562 FTL + KEEL v12; record only, no orders (board t123)'},
   NOISE555_keel:{cls:'shadow',max:'SHADOW',exec_leg:null,reason:'as-if of NOISE #555.1 + KEEL v12; record only (board 170)'},
   NOISE545_keel:{cls:'shadow',max:'SHADOW',exec_leg:null,reason:'as-if of NOISE #545.1 + KEEL v12; record only (board 170)'},
   DISC559_cut:{cls:'shadow',max:'SHADOW',exec_leg:null,reason:'provisional book leg: DISC #559 open-longs, causal logistic 0.55 gate (cut + model picked in-sample on #525; zero 2022-07..2025-06, 4-yr lockbox) (board 180 / t118)'},
