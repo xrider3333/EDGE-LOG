@@ -64,3 +64,40 @@ def test_real_sdk_patched():
     fu.enable()
     fu.install()
     assert hasattr(query.Query.stream, "__wrapped__") and hasattr(batch.WriteBatch.commit, "__wrapped__")
+
+
+def test_sections_are_additive_and_per_thread(tmp_path, monkeypatch):
+    """A section adds a sub-tally for its own thread and changes neither the caller nor the totals."""
+    import json
+    import threading
+    from api import fs_usage as fu
+    monkeypatch.setenv("EDGELOG_FS_USAGE_DIR", str(tmp_path))
+    monkeypatch.setenv("EDGELOG_FS_BREAKER", "0")
+    fu.flush()
+    before, name = fu.snapshot(), fu.caller_name()
+    go, done = threading.Event(), threading.Event()
+
+    def other():
+        go.wait(5)
+        fu.count("writes", 7)              # another thread, outside any section
+        done.set()
+    th = threading.Thread(target=other)
+    th.start()
+    with fu.section("paper_sync"):
+        fu.count("writes", 400)
+        go.set()
+        done.wait(5)
+        with fu.section("inner"):
+            fu.count("reads", 3)
+        fu.count("reads", 2)
+    th.join()
+    fu.count("reads", 1)
+    assert fu.caller_name() == name
+    assert fu.snapshot()["writes"] - before["writes"] == 407
+    rec = fu.flush()
+    assert rec["caller"] == name and rec["writes"] == 407 and rec["reads"] == 6
+    assert rec["sections"] == {"paper_sync": {"writes": 400, "reads": 2}, "inner": {"reads": 3}}
+    row = json.loads(open(tmp_path / (rec["day"] + ".jsonl"), encoding="utf-8").read().splitlines()[-1])
+    assert row["sections"]["paper_sync"]["writes"] == 400
+    fu.count("reads", 1)
+    assert "sections" not in fu.flush()

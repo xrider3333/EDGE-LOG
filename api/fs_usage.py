@@ -174,11 +174,45 @@ class as_caller(object):
         return False
 
 
+# ---- sections (11-29): WHICH stretch of one process made the reads / writes ---------------------
+# The runner is one process labelled 'runner'; on 11-26 it made 48.5k writes in blocks of 400 and the
+# tally could not say which of its bulk writers did it. `with fs_usage.section('paper_sync'):` adds a
+# per-section sub-tally for the calls made ON THIS THREAD inside the block. It is purely additive:
+# the caller name, the totals and the quota breaker are untouched (unlike as_caller, which renames
+# the whole process and is not safe to nest across threads). Each flushed row carries
+# "sections": {name: {reads, writes, listen_reads}} for what was counted since the last flush.
+_tl = threading.local()
+_sect = {}
+_sect_flushed = {}
+
+
+class section(object):
+    def __init__(self, name):
+        self.name = str(name)
+
+    def __enter__(self):
+        st = getattr(_tl, "stack", None)
+        if st is None:
+            st = _tl.stack = []
+        st.append(self.name)
+        return self
+
+    def __exit__(self, *exc):
+        st = getattr(_tl, "stack", None)
+        if st:
+            st.pop()
+        return False
+
+
 def count(kind, n=1):
+    st = getattr(_tl, "stack", None)
     with _lock:
         _tot[kind] = _tot.get(kind, 0) + int(n)
         _tot["calls"] += 1
         calls = _tot["calls"]
+        if st and kind in ("reads", "writes", "listen_reads"):
+            d = _sect.setdefault(st[-1], {})
+            d[kind] = d.get(kind, 0) + int(n)
     _maybe_flush()
     # the breaker reads a local file, so check it every 50 calls rather than on every one
     if calls % 50 == 0:
@@ -210,8 +244,17 @@ def flush():
         if not any(delta[k] for k in ("reads", "writes", "listen_reads")):
             return None
         _flushed.update(_tot)
+        sect = {}
+        for name, d in _sect.items():
+            was = _sect_flushed.get(name, {})
+            dd = {k: v - was.get(k, 0) for k, v in d.items() if v - was.get(k, 0)}
+            if dd:
+                sect[name] = dd
+            _sect_flushed[name] = dict(d)
     rec = {"ts": _dt.datetime.now().isoformat(timespec="seconds"), "day": _quota_day(),
            "host": socket.gethostname(), "caller": caller_name(), "pid": os.getpid(), **delta}
+    if sect:
+        rec["sections"] = sect
     try:
         d = out_dir()
         os.makedirs(d, exist_ok=True)

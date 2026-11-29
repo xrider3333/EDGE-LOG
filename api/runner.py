@@ -57,6 +57,13 @@ from augur_engine import trial_cache as TC
 from .util import json_safe, pack_command_result
 from . import dupe_guard
 from . import fs_heal
+try:                                    # per-stretch Firestore sub-tallies (api/fs_usage.py "sections")
+    from .fs_usage import section as _fs_section
+except Exception:                       # the counter must never break the runner
+    import contextlib as _ctxl
+
+    def _fs_section(_name):
+        return _ctxl.nullcontext()
 try:
     from . import paper as _paper
 except Exception as _e:
@@ -1538,7 +1545,8 @@ class FirestoreQueue:
         total = 0
         for uid in (self.allow or []):
             try:
-                r = webull_sync.sync_trades(self.db, uid, self.webull_keys, log)
+                with _fs_section("webull_sync"):
+                    r = webull_sync.sync_trades(self.db, uid, self.webull_keys, log)
                 total += r.get("added", 0) + r.get("updated", 0)
             except Exception as e:
                 log(f"  [webull] skipped for {uid}: {type(e).__name__}: {e}")
@@ -1554,7 +1562,8 @@ class FirestoreQueue:
         total = 0
         for uid in (self.allow or []):
             try:
-                r = nt_sync.sync_trades(self.db, uid, self.nt_fills, log)
+                with _fs_section("nt_sync"):
+                    r = nt_sync.sync_trades(self.db, uid, self.nt_fills, log)
                 total += r.get("added", 0) + r.get("updated", 0)
             except Exception as e:
                 log(f"  [nt-sync] skipped for {uid}: {type(e).__name__}: {e}")
@@ -1563,7 +1572,8 @@ class FirestoreQueue:
             # Self-throttled (a few recent docs every 5 min, one full read per start).
             try:
                 from api import trade_bars
-                trade_bars.sweep(self.db, uid, log)
+                with _fs_section("trade_bars"):
+                    trade_bars.sweep(self.db, uid, log)
             except Exception as e:
                 log(f"  [trade-bars] skipped for {uid}: {type(e).__name__}: {e}")
         return total
@@ -2157,7 +2167,8 @@ class FirestoreQueue:
                     if self.nt_fills:
                         from api import nt_sync
                         try:
-                            res = {"ok": True, **nt_sync.sync_trades(self.db, uid, self.nt_fills, log)}
+                            with _fs_section("nt_sync"):
+                                res = {"ok": True, **nt_sync.sync_trades(self.db, uid, self.nt_fills, log)}
                         except Exception as e:
                             res = {"ok": False, "error": f"{type(e).__name__}: {e}"}
                     else:
@@ -2201,8 +2212,9 @@ class FirestoreQueue:
                     if self.webull_keys:
                         from api import webull_sync
                         try:
-                            res = {"ok": True, **webull_sync.sync_trades(
-                                self.db, uid, self.webull_keys, log, force=True)}
+                            with _fs_section("webull_sync"):
+                                res = {"ok": True, **webull_sync.sync_trades(
+                                    self.db, uid, self.webull_keys, log, force=True)}
                         except Exception as e:
                             res = {"ok": False, "error": f"{type(e).__name__}: {e}"}
                     else:
@@ -3676,7 +3688,8 @@ def main(argv=None):
             # exits as soon as this returns, so a thread would be killed mid-write.
             def _boot_chores():
                 try:
-                    q.sync_runs(); q.sync_meta()
+                    with _fs_section("runs_sync"):
+                        q.sync_runs(); q.sync_meta()
                 except Exception as e:
                     # Don't let a transient error (e.g. Firestore 429 quota) kill the
                     # runner before it reaches the watch loop — trade sync must still
@@ -3939,7 +3952,8 @@ def main(argv=None):
                 next_trades = time.time() + a.trades_sec
             if a.firestore and _paper is not None and not _IS_WORKER:
                 try:
-                    _paper.maybe_run_eod(q)
+                    with _fs_section("paper_sync"):
+                        _paper.maybe_run_eod(q)
                 except Exception as e:
                     print(f"[paper] hook error: {type(e).__name__}: {e}")
             # ETF dip book (#332) SHADOW leg -- api/etf_book_shadow.py. The paper hook
@@ -3963,7 +3977,8 @@ def main(argv=None):
             # cheap no-op the rest of the day. See api/qqq_paper_publish.py.
             if a.firestore and _qqq_paper is not None and not _IS_WORKER:
                 try:
-                    _qqq_paper.maybe_run(q)
+                    with _fs_section("qqq_paper"):
+                        _qqq_paper.maybe_run(q)
                 except Exception as e:
                     print(f"[qqq_paper] hook error: {type(e).__name__}: {e}")
             # SPY benchmark data -- pulls SPY daily closes from Alpaca and writes ONE
