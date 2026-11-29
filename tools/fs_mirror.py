@@ -264,11 +264,36 @@ def ls(con, coll, where=None, order_by=None, desc=False, limit=None, fields=None
     for w in where:
         if len(w) != 3 or w[1] not in OPS:
             raise MirrorError("where items are [field, op, value] with op in %s" % (OPS,))
-    rows = []
-    for r in con.execute("SELECT id, data FROM docs WHERE coll=? ORDER BY id", (coll_path(coll),)):
-        d = json.loads(r["data"])
-        if _match(d, r["id"], where):
-            rows.append((r["id"], d))
+    cp = coll_path(coll)
+    # FAST PATH: have SQLite pull out only the fields the filter / order / projection needs, so a
+    # collection of large docs (runs = 150 MB) is not parsed in Python; whole docs are then loaded
+    # only for the rows that survive the limit. Falls back to the plain scan if SQLite cannot
+    # read a doc as JSON (e.g. a NaN in it).
+    need = []
+    for n in [w[0] for w in where] + ([order_by] if order_by else []) + list(fields or []):
+        if n != "__id__" and n not in need:
+            need.append(n)
+    rows = None
+    if need or limit is not None:
+        try:
+            sql = "SELECT id%s FROM docs WHERE coll=? ORDER BY id" % "".join(", data -> ?" for _ in need)
+            rows = []
+            for r in con.execute(sql, [_jpath(n) for n in need] + [cp]):
+                d = {}
+                for n, v in zip(need, tuple(r)[1:]):
+                    if v is not None:
+                        _set_path(d, n, json.loads(v))
+                if _match(d, r["id"], where):
+                    rows.append((r["id"], d))
+        except (sqlite3.Error, ValueError):
+            rows = None
+    slim = rows is not None
+    if rows is None:
+        rows = []
+        for r in con.execute("SELECT id, data FROM docs WHERE coll=? ORDER BY id", (cp,)):
+            d = json.loads(r["data"])
+            if _match(d, r["id"], where):
+                rows.append((r["id"], d))
     if order_by:
         rows.sort(key=lambda x: _sort_key(x[0] if order_by == "__id__" else field(x[1], order_by)),
                   reverse=bool(desc))
@@ -278,7 +303,18 @@ def ls(con, coll, where=None, order_by=None, desc=False, limit=None, fields=None
         rows = rows[:max(0, int(limit))]
     if fields:
         rows = [(i, {f: field(d, f) for f in fields}) for i, d in rows]
+    elif slim:
+        full = []
+        for i, _d in rows:
+            r = con.execute("SELECT data FROM docs WHERE path=?", (cp + "/" + i,)).fetchone()
+            if r:
+                full.append((i, json.loads(r["data"])))
+        rows = full
     return rows
+
+
+def _jpath(name):
+    return "$" + "".join('."%s"' % p.replace('"', "") for p in name.split("."))
 
 
 def _note(con, path, op):
