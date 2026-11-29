@@ -631,6 +631,9 @@ def pull(con, db, colls=None, full=False, max_reads=MAX_READS, log=print):
         if inc and cursor is not None and not full:
             q, mode = _where(q, inc, ">", dec(cursor, db)), "new"
         n_up = _count(q)
+        if mode == "new" and n_up == 0:         # nothing new upstream: one count read, no query
+            res[coll] = {"n": 0, "mode": "new", "note": ""}
+            continue
         if cap <= 0 or (n_up is not None and n_up > cap):
             res[coll] = {"n": 0, "mode": "skipped",
                          "note": "%s docs upstream, %d reads left in this pull / today's reserve"

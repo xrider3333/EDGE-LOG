@@ -47,6 +47,11 @@ PUBLISH_MAX = 500                      # docs per publisher pass
 # store by a whole re-read of the small collections, twice a day (~1,050 reads each).
 REFRESH_EVERY = 12 * 3600.0
 REFRESH_COLLS = ["meta", "runs", "board", "trades", "missed_trades"]
+# NEW RUNS FROM OTHER MACHINES: a run the desktop PC's workers finished is in Firestore, not here.
+# Every NEW_EVERY the publisher asks Firestore only for runs newer than the newest it holds (one
+# count read when there are none) - so no machine has to reach this PC over the network.
+NEW_EVERY = 600.0
+NEW_COLLS = ["runs", "research_runs"]
 
 
 def origin_ok(origin):
@@ -230,6 +235,7 @@ def publish_loop(db, stop=None, every=PUBLISH_EVERY, log=print):
     one write per doc, budgeted). Never raises; says a failure once per 10 minutes."""
     stop = stop or threading.Event()
     last_err = 0.0
+    last_new = time.time()
     while not stop.wait(every):
         con = None
         try:
@@ -245,6 +251,11 @@ def publish_loop(db, stop=None, every=PUBLISH_EVERY, log=print):
             if r["n"] < len(REFRESH_COLLS) or time.time() - (r["m"] or 0) > REFRESH_EVERY:
                 fs_mirror.pull(con, db, REFRESH_COLLS, full=True,
                                log=lambda m: log("[mirror] " + m.replace("[pull] ", "refresh: ")))
+                last_new = time.time()
+            elif time.time() - last_new > NEW_EVERY:
+                last_new = time.time()
+                fs_mirror.pull(con, db, NEW_COLLS,
+                               log=lambda m: log("[mirror] " + m.replace("[pull] ", "new from other machines: ")))
         except Exception as e:
             if time.time() - last_err > 600:
                 last_err = time.time()
