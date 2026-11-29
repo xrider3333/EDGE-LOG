@@ -64,43 +64,33 @@ def _ago(sec):
     return ("%d s" % sec if sec < 90 else "%d min" % (sec // 60) if sec < 5400 else "%.1f h" % (sec / 3600.0)) + " ago"
 
 
-def home_html(con):
-    """The page behind the desktop icon: what this PC holds, in plain words. Read-only."""
-    import html
-    now = time.time()
+HOME_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fs_mirror_home.html")
+
+
+def home_html():
+    """The page behind the desktop icon (tabs: runs, research, board, trades, status, changes, usage).
+    Read from disk on every request, so a page edit needs no runner restart. Read-only."""
+    with open(HOME_FILE, encoding="utf-8") as f:
+        return f.read()
+
+
+def home_data(con):
     rows = con.execute("SELECT coll, COUNT(*) n, SUM(LENGTH(data)) b FROM docs GROUP BY coll ORDER BY n DESC").fetchall()
-    last = con.execute("SELECT MAX(ts) m FROM changes").fetchone()["m"]
-    recent = con.execute("SELECT path, op, ts FROM changes ORDER BY seq DESC LIMIT 15").fetchall()
-    waiting = len(fs_mirror.pending(con))
     r, w = fs_mirror.day_totals()
-    bk = fs_mirror.last_backup_age_h()
-    e = html.escape
-    tiles = [("LAST CHANGE", _ago(now - last) if last else "none yet"),
-             ("WAITING TO REACH THE CLOUD COPY", str(waiting)),
-             ("BACKUP", "none yet" if bk is None else "%.1f h ago" % bk),
-             ("FIRESTORE USED TODAY", "-" if r is None else "%s reads / %s writes" % (format(r, ","), format(w, ",")))]
-    out = ["<!doctype html><meta charset=utf-8><meta http-equiv=refresh content=30><title>EDGE-LOG DATA</title>",
-           "<style>body{background:#000;color:#ddd;font:14px/1.5 ui-monospace,Consolas,monospace;margin:28px;max-width:900px}"
-           "h1{font-size:18px;letter-spacing:2px;color:#fff;margin:0}p{color:#888;margin:4px 0 22px}"
-           ".t{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px}"
-           ".t div{border:1px solid #333;padding:10px}.t b{display:block;color:#888;font-size:10px;letter-spacing:1px;font-weight:400}"
-           ".t span{color:#fff;font-size:15px}table{border-collapse:collapse;width:100%;margin-bottom:24px}"
-           "td,th{text-align:left;padding:5px 10px;border-bottom:1px solid #222}th{color:#888;font-size:10px;letter-spacing:1px;font-weight:400}"
-           "td.n{text-align:right;color:#fff}a{color:#7fd}h2{font-size:11px;letter-spacing:2px;color:#888;font-weight:400}</style>",
-           "<h1>EDGE-LOG DATA &middot; THIS PC</h1>",
-           "<p>This PC holds the data. Firestore is the copy your phone sees. "
-           "<a href='https://xrider3333.github.io/EDGE-LOG/?local=1'>Open the EDGE-LOG site</a></p>",
-           "<div class=t>" + "".join("<div><b>%s</b><span>%s</span></div>" % (e(k), e(v)) for k, v in tiles) + "</div>",
-           "<h2>WHAT IS HELD</h2><table><tr><th>WHAT</th><th>ITEMS</th><th>SIZE</th><th></th></tr>"]
-    for c in rows:
-        out.append("<tr><td>%s</td><td class=n>%s</td><td class=n>%.1f MB</td><td><a href='/v1/coll/%s?limit=50'>look</a></td></tr>"
-                   % (e(NAMES.get(c["coll"], c["coll"])), format(c["n"], ","), (c["b"] or 0) / 1e6, e(c["coll"])))
-    out.append("</table><h2>LATEST CHANGES</h2><table><tr><th>WHEN</th><th>WHAT</th><th></th></tr>")
-    for x in recent:
-        out.append("<tr><td>%s</td><td><a href='/v1/doc/%s'>%s</a></td><td>%s</td></tr>"
-                   % (e(_ago(now - x["ts"])), e(x["path"]), e(x["path"]), "removed" if x["op"] == "delete" else ""))
-    out.append("</table>")
-    return "".join(out)
+    return {"now": time.time(), "last": con.execute("SELECT MAX(ts) m FROM changes").fetchone()["m"],
+            "waiting": len(fs_mirror.pending(con)), "backup_h": fs_mirror.last_backup_age_h(),
+            "reads": r, "writes": w,
+            "held": [{"coll": c["coll"], "name": NAMES.get(c["coll"], c["coll"]), "n": c["n"],
+                      "mb": (c["b"] or 0) / 1e6} for c in rows]}
+
+
+def ids_data(con, coll):
+    """Every doc of a collection with its size and last change - for docs that share no fields."""
+    cp = fs_mirror.coll_path(coll)
+    last = {r["path"]: r["ts"] for r in con.execute(
+        "SELECT path, MAX(ts) ts FROM changes WHERE path LIKE ? GROUP BY path", (cp + "/%",))}
+    return {"docs": [{"id": r["id"], "bytes": r["b"], "ts": last.get(cp + "/" + r["id"])}
+                     for r in con.execute("SELECT id, LENGTH(data) b FROM docs WHERE coll=? ORDER BY id", (cp,))]}
 
 
 def origin_ok(origin):
@@ -167,7 +157,17 @@ class Handler(BaseHTTPRequestHandler):
         con = fs_mirror.connect()
         try:
             if parts == [""]:
-                return self._send(200, home_html(con), html=True)
+                return self._send(200, home_html(), html=True)
+            if parts == ["v1", "home"]:
+                return self._send(200, home_data(con))
+            if parts[:2] == ["v1", "ids"] and len(parts) == 3:
+                return self._send(200, ids_data(con, parts[2]))
+            if parts == ["v1", "recent"]:
+                n = min(max(int(q.get("limit") or 100), 1), 1000)
+                return self._send(200, {"changes": [dict(r) for r in con.execute(
+                    "SELECT seq, path, op, ts FROM changes ORDER BY seq DESC LIMIT ?", (n,))]})
+            if parts == ["v1", "usage"]:
+                return self._send(200, {"text": str(fs_mirror.usage())})
             if parts == ["v1", "status"]:
                 return self._send(200, fs_mirror.status(con))
             if parts == ["v1", "whoami"]:

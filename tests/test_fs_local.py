@@ -197,12 +197,18 @@ def test_local_first_status_doc(env, monkeypatch):
     con.close()
 
 
-def test_home_page_lists_what_is_held(env):
+def test_home_page_and_its_data(env):
     con = fs_mirror.connect()
     try:
         fs_mirror._upsert(con, "runs/1", {"name": "NOISE one"})
+        fs_mirror._upsert(con, "meta/watch", {"v": 1})
         con.commit()
-        page = fs_mirror_server.home_html(con)
+        h = fs_mirror_server.home_data(con)
+        ids = fs_mirror_server.ids_data(con, "meta")
     finally:
         con.close()
-    assert "EDGE-LOG DATA" in page and "Runs (backtests / validates)" in page and "runs/1" in page
+    page = fs_mirror_server.home_html()
+    assert "EDGE LOG" in page and "RESEARCH" in page and "/v1/home" in page
+    assert {"coll": "runs", "name": "Runs (backtests / validates)"}.items() <= [x for x in h["held"] if x["coll"] == "runs"][0].items()
+    assert h["waiting"] == 0 and h["last"]
+    assert [d["id"] for d in ids["docs"]] == ["watch"] and ids["docs"][0]["ts"]

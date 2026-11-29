@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EDGE LOG · DATA</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='2' y='23' font-size='19' font-family='monospace' fill='%23050a05' font-weight='bold'>EL</text></svg>">
+<style>
+:root{--bg:#000;--line:#222;--dim:#888;--fg:#ddd;--hi:#fff;--acc:#00e5a0;--red:#ff5c5c}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:13px/1.45 ui-monospace,Consolas,monospace;margin:0}
+header{display:flex;align-items:center;gap:18px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5;flex-wrap:wrap}
+header h1{font-size:15px;letter-spacing:3px;color:var(--hi);margin:0}
+header h1 small{display:block;font-size:9px;letter-spacing:1px;color:var(--dim);font-weight:400}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:1px solid var(--line);color:var(--dim);font:inherit;font-size:11px;letter-spacing:1px;padding:5px 11px;cursor:pointer}
+nav button:hover{color:var(--hi)}
+nav button.on{background:var(--acc);border-color:var(--acc);color:#050a05;font-weight:700}
+header a{color:var(--acc);margin-left:auto;font-size:11px;letter-spacing:1px;text-decoration:none}
+main{padding:18px 20px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:22px}
+.tiles div{border:1px solid var(--line);padding:10px 12px}
+.tiles b{display:block;color:var(--dim);font-size:10px;letter-spacing:1px;font-weight:400}
+.tiles span{color:var(--hi);font-size:16px}
+.bar{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.bar input{background:#0a0a0a;border:1px solid var(--line);color:var(--hi);font:inherit;padding:6px 10px;width:320px}
+.bar span{color:var(--dim);font-size:11px}
+table{border-collapse:collapse;width:100%}
+th{color:var(--dim);font-size:10px;letter-spacing:1px;font-weight:400;text-align:left;padding:6px 10px;border-bottom:1px solid #333;cursor:pointer;white-space:nowrap;position:sticky;top:57px;background:var(--bg)}
+th:hover{color:var(--hi)}
+td{padding:5px 10px;border-bottom:1px solid #161616;max-width:520px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+td.n,th.n{text-align:right}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:#0d0d0d;color:var(--hi)}
+.pos{color:var(--acc)}.neg{color:var(--red)}.dim{color:var(--dim)}
+h2{font-size:11px;letter-spacing:2px;color:var(--dim);font-weight:400;margin:0 0 8px}
+pre{white-space:pre-wrap;word-break:break-word;margin:0}
+#doc{position:fixed;top:0;right:0;bottom:0;width:min(760px,92vw);background:#050505;border-left:1px solid #333;padding:16px 18px;overflow:auto;display:none;z-index:9}
+#doc header{position:static;padding:0 0 10px;border:0;background:none}
+#doc button{background:none;border:1px solid var(--line);color:var(--dim);font:inherit;padding:4px 10px;cursor:pointer;margin-left:auto}
+.k{color:var(--dim)}.s{color:#cfe}.err{color:var(--red);padding:20px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>EDGE LOG<small>DATA ON THIS PC</small></h1>
+  <nav id="nav"></nav>
+  <a href="https://xrider3333.github.io/EDGE-LOG/?local=1" target="_blank">OPEN FULL SITE</a>
+</header>
+<main id="main"></main>
+<div id="doc"><header><h2 id="doctitle"></h2><button onclick="closeDoc()">CLOSE (Esc)</button></header><pre id="docbody"></pre></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api = async p => { const r = await fetch(p); if (!r.ok) throw new Error((await r.text()).slice(0, 200)); return r.json(); };
+const money = v => v == null || v === '' || isNaN(v) ? '' : (v < 0 ? '-$' : '$') + Math.abs(Math.round(v)).toLocaleString();
+const num = d => v => v == null || v === '' || isNaN(v) ? '' : Number(v).toFixed(d);
+const ago = t => { if (!t) return ''; const s = Math.max(0, Date.now() / 1000 - t);
+  return s < 90 ? Math.round(s) + ' s ago' : s < 5400 ? Math.round(s / 60) + ' min ago' : s < 172800 ? (s / 3600).toFixed(1) + ' h ago' : Math.round(s / 86400) + ' d ago'; };
+const kb = b => b > 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+
+// one entry per tab. cols: [field, heading, formatter, 'n' = right-aligned number, 'pnl' = green/red]
+const TABS = {
+  HOME: {},
+  RUNS: {coll: 'runs', sort: ['id', -1], cols: [
+    ['id', '#', null, 'n'], ['strategy', 'STRATEGY'], ['famKey', 'FAMILY'], ['instrument', 'MARKET'], ['timeframe', 'TF'],
+    ['scope', 'KIND'], ['best_pnl_usd', 'NET $', money, 'pnl'], ['best_pf', 'PF', num(2), 'n'], ['best_dd_usd', 'DRAWDOWN $', money, 'n'],
+    ['best_trades', 'TRADES', null, 'n'], ['timestamp', 'WHEN'], ['starred', '★', v => v ? '★' : '']]},
+  RESEARCH: {coll: 'research_runs', sort: ['ts', -1], cols: [
+    ['ts', 'WHEN'], ['lane', 'CHAT'], ['family', 'FAMILY'], ['strategy', 'WHAT'], ['stage', 'STAGE'], ['instrument', 'MARKET'],
+    ['roc30k', 'ROC@30K', num(1), 'n'], ['net_usd', 'NET $', money, 'pnl'], ['max_dd_usd', 'DRAWDOWN $', money, 'n'], ['trades', 'TRADES', null, 'n']]},
+  BOARD: {coll: 'board', sort: ['date', -1], cols: [
+    ['tab', 'LIST'], ['title', 'TITLE'], ['status', 'STATUS'], ['who', 'WHO'], ['date', 'DATE'], ['statusText', 'NOTE']]},
+  TRADES: {coll: 'trades', sort: ['date', -1], cols: [
+    ['date', 'DATE'], ['entryTime', 'TIME'], ['symbol', 'SYMBOL'], ['type', 'SIDE'], ['setup', 'SETUP'], ['size', 'SIZE', null, 'n'],
+    ['entry', 'IN', null, 'n'], ['exit', 'OUT', null, 'n'], ['pnl', 'P&L $', v => v == null ? '' : (v < 0 ? '-$' : '$') + Math.abs(v).toFixed(2), 'pnl'],
+    ['grade', 'GRADE'], ['account', 'ACCOUNT'], ['notes', 'NOTES']]},
+  MISSED: {coll: 'missed_trades', sort: ['date', -1], cols: [
+    ['date', 'DATE'], ['entryTime', 'TIME'], ['symbol', 'SYMBOL'], ['type', 'SIDE'], ['setup', 'SETUP'],
+    ['entry', 'IN', null, 'n'], ['stop', 'STOP', null, 'n'], ['target', 'TARGET', null, 'n'], ['note', 'NOTE']]},
+  STATUS: {ids: ['meta', 'control']},
+  CHANGES: {},
+  USAGE: {},
+};
+let cur = 'HOME', rows = [], sortBy = null, timer = null;
+
+function nav() {
+  $('#nav').innerHTML = Object.keys(TABS).map(t => `<button class="${t === cur ? 'on' : ''}" onclick="go('${t}')">${t}</button>`).join('');
+}
+function go(t) { cur = t; location.hash = t; nav(); clearInterval(timer); closeDoc(); load(); }
+
+async function load() {
+  const m = $('#main'), t = TABS[cur];
+  m.innerHTML = '<div class="dim">loading…</div>';
+  try {
+    if (cur === 'HOME') { await home(); timer = setInterval(home, 20000); }
+    else if (cur === 'CHANGES') { await changes(); timer = setInterval(changes, 10000); }
+    else if (cur === 'USAGE') { const u = await api('/v1/usage'); m.innerHTML = '<h2>FIRESTORE USED TODAY, BY WHO</h2><pre>' + esc(u.text) + '</pre>'; }
+    else if (t.ids) {
+      rows = [];
+      for (const c of t.ids) for (const d of (await api('/v1/ids/' + c)).docs) rows.push({__path: c + '/' + d.id, name: c + '/' + d.id, bytes: d.bytes, ts: d.ts});
+      sortBy = ['ts', -1];
+      table([['name', 'WHAT'], ['bytes', 'SIZE', kb, 'n'], ['ts', 'LAST CHANGE', ago]]);
+    } else {
+      const f = t.cols.map(c => c[0]).filter(x => x !== 'id').join(',');
+      const r = await api(`/v1/coll/${t.coll}?fields=${encodeURIComponent(f)}`);
+      rows = r.docs.map(d => Object.assign({id: isNaN(d.id) ? d.id : Number(d.id), __path: t.coll + '/' + d.id}, d.data));
+      sortBy = t.sort.slice();
+      table(t.cols);
+    }
+  } catch (e) { m.innerHTML = '<div class="err">could not load: ' + esc(e.message) + '</div>'; }
+}
+
+function table(cols) {
+  $('#main').innerHTML = `<div class="bar"><input id="q" placeholder="search ${cur.toLowerCase()}…" autofocus><span id="cnt"></span></div>
+    <table><thead><tr>${cols.map((c, i) => `<th class="${c[3] ? 'n' : ''}" data-i="${i}">${c[1]}</th>`).join('')}</tr></thead><tbody id="tb"></tbody></table>`;
+  const draw = () => {
+    const q = $('#q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let v = q.length ? rows.filter(r => { const s = JSON.stringify(r).toLowerCase(); return q.every(w => s.includes(w)); }) : rows.slice();
+    const [k, dir] = sortBy;
+    v.sort((a, b) => { const x = a[k], y = b[k]; if (x == null) return 1; if (y == null) return -1; return (x > y ? 1 : x < y ? -1 : 0) * dir; });
+    $('#cnt').textContent = v.length > 600 ? `showing 600 of ${v.length.toLocaleString()} — search to narrow` : `${v.length.toLocaleString()} item(s)`;
+    $('#tb').innerHTML = v.slice(0, 600).map(r => `<tr data-p="${esc(r.__path)}">` + cols.map(c => {
+      const raw = r[c[0]], txt = c[2] ? c[2](raw) : (raw == null ? '' : raw);
+      const cls = (c[3] ? 'n ' : '') + (c[3] === 'pnl' && raw != null ? (raw < 0 ? 'neg' : raw > 0 ? 'pos' : '') : '');
+      return `<td class="${cls}" title="${esc(txt)}">${esc(txt)}</td>`; }).join('') + '</tr>').join('');
+  };
+  $('#q').oninput = draw;
+  document.querySelectorAll('th').forEach(th => th.onclick = () => { const k = cols[th.dataset.i][0]; sortBy = [k, sortBy[0] === k ? -sortBy[1] : -1]; draw(); });
+  $('#tb').onclick = e => { const tr = e.target.closest('tr'); if (tr) openDoc(tr.dataset.p); };
+  draw();
+}
+
+async function home() {
+  const h = await api('/v1/home');
+  if (cur !== 'HOME') return;
+  const tiles = [['LAST CHANGE', ago(h.last) || 'none yet'], ['WAITING TO REACH THE CLOUD COPY', h.waiting],
+    ['BACKUP', h.backup_h == null ? 'none yet' : h.backup_h.toFixed(1) + ' h ago'],
+    ['FIRESTORE READS TODAY', h.reads == null ? '-' : h.reads.toLocaleString() + ' / 50,000'],
+    ['FIRESTORE WRITES TODAY', h.writes == null ? '-' : h.writes.toLocaleString() + ' / 20,000']];
+  const tabOf = {runs: 'RUNS', research_runs: 'RESEARCH', board: 'BOARD', trades: 'TRADES', missed_trades: 'MISSED', meta: 'STATUS', control: 'STATUS'};
+  $('#main').innerHTML = '<div class="tiles">' + tiles.map(t => `<div><b>${t[0]}</b><span>${esc(t[1])}</span></div>`).join('') + '</div>' +
+    '<h2>THIS PC HOLDS THE DATA · FIRESTORE IS THE COPY YOUR PHONE SEES</h2><table><thead><tr><th>WHAT</th><th class="n">ITEMS</th><th class="n">SIZE</th></tr></thead><tbody>' +
+    h.held.map(c => `<tr onclick="go('${tabOf[c.coll] || 'HOME'}')"><td>${esc(c.name)}</td><td class="n">${c.n.toLocaleString()}</td><td class="n">${c.mb.toFixed(1)} MB</td></tr>`).join('') + '</tbody></table>';
+}
+
+async function changes() {
+  const r = await api('/v1/recent?limit=300');
+  if (cur !== 'CHANGES') return;
+  $('#main').innerHTML = '<h2>LATEST CHANGES ON THIS PC (refreshes every 10 s)</h2><table><thead><tr><th>WHEN</th><th>WHAT</th><th></th></tr></thead><tbody>' +
+    r.changes.map(x => `<tr onclick="openDoc('${esc(x.path)}')"><td>${ago(x.ts)}</td><td>${esc(x.path)}</td><td class="dim">${x.op === 'delete' ? 'removed' : ''}</td></tr>`).join('') + '</tbody></table>';
+}
+
+function pretty(v, ind) {
+  const pad = '  '.repeat(ind);
+  if (v === null) return '<span class="dim">null</span>';
+  if (typeof v === 'string') return '<span class="s">' + esc(v.length > 1500 ? v.slice(0, 1500) + ' … (' + v.length.toLocaleString() + ' characters)' : v) + '</span>';
+  if (typeof v !== 'object') return esc(v);
+  if (Array.isArray(v)) {
+    if (!v.length) return '[]';
+    if (v.length > 12) return `<span class="dim">[ list of ${v.length.toLocaleString()} — first 3 shown ]</span>\n` + v.slice(0, 3).map(x => pad + '  ' + pretty(x, ind + 1)).join('\n');
+    return '\n' + v.map(x => pad + '  - ' + pretty(x, ind + 1)).join('\n');
+  }
+  const ks = Object.keys(v).sort();
+  return (ind ? '\n' : '') + ks.map(k => pad + (ind ? '  ' : '') + '<span class="k">' + esc(k) + ':</span> ' + pretty(v[k], ind + 1)).join('\n');
+}
+async function openDoc(p) {
+  $('#doc').style.display = 'block'; $('#doctitle').textContent = p; $('#docbody').textContent = 'loading…';
+  try { $('#docbody').innerHTML = pretty((await api('/v1/doc/' + p.split('/').map(encodeURIComponent).join('/'))).data, 0); }
+  catch (e) { $('#docbody').textContent = 'could not load: ' + e.message; }
+}
+function closeDoc() { $('#doc').style.display = 'none'; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDoc(); });
+if (TABS[location.hash.slice(1)]) cur = location.hash.slice(1);
+nav(); load();
+</script>
+</body>
+</html>
