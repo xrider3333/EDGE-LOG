@@ -60,6 +60,8 @@ def config():
     cfg = {"server": False, "publish": False, "write_through": False, "dedupe": False}
     if os.environ.get("EDGELOG_FS_LOCAL") == "0":
         return cfg
+    if "pytest" in sys.modules and not os.environ.get("EDGELOG_FS_MIRROR_DB"):
+        return cfg                      # a test never touches the real store
     try:
         p = os.path.join(os.path.dirname(_fm().db_path()), "config.json")
         with open(p, encoding="utf-8") as f:

@@ -43,6 +43,10 @@ _HOST = re.compile(r"^(localhost|127\.0\.0\.1)(:\d+)?$")
 MAX_BODY = 1100000
 PUBLISH_EVERY = 60.0
 PUBLISH_MAX = 500                      # docs per publisher pass
+# INBOUND: what other machines (the phone, the desktop PC) wrote to Firestore reaches the local
+# store by a whole re-read of the small collections, twice a day (~1,050 reads each).
+REFRESH_EVERY = 12 * 3600.0
+REFRESH_COLLS = ["meta", "runs", "board", "trades", "missed_trades"]
 
 
 def origin_ok(origin):
@@ -61,7 +65,7 @@ class Handler(BaseHTTPRequestHandler):
         if o and origin_ok(o):
             self.send_header("Access-Control-Allow-Origin", o)
             self.send_header("Vary", "Origin")
-            self.send_header("Access-Control-Allow-Methods", "GET, PUT, OPTIONS")
+            self.send_header("Access-Control-Allow-Methods", "GET, PUT, POST, OPTIONS")
             self.send_header("Access-Control-Allow-Headers", "Content-Type")
             self.send_header("Access-Control-Allow-Private-Network", "true")
             self.send_header("Access-Control-Max-Age", "600")
@@ -109,6 +113,9 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if parts == ["v1", "status"]:
                 return self._send(200, fs_mirror.status(con))
+            if parts == ["v1", "whoami"]:
+                pulls = {r["coll"]: r["at"] for r in con.execute("SELECT coll, at FROM pulls")}
+                return self._send(200, {"uid": fs_mirror.UID, "pulled": pulls, "now": time.time()})
             if parts[:2] == ["v1", "doc"] and len(parts) > 2:
                 p = fs_mirror.doc_path("/".join(parts[2:]))
                 d = fs_mirror.get(con, p)
@@ -120,6 +127,15 @@ class Handler(BaseHTTPRequestHandler):
                                     q.get("order_by"), q.get("desc") in ("1", "true"),
                                     int(q["limit"]) if q.get("limit") else None,
                                     q["fields"].split(",") if q.get("fields") else None)
+                if q.get("nest") in ("1", "true"):           # dotted names back into nested objects
+                    out = []
+                    for i, d in rows:
+                        n = {}
+                        for k, v in d.items():
+                            if v is not None:
+                                fs_mirror._set_path(n, k, v)
+                        out.append((i, n))
+                    rows = out
                 return self._send(200, {"docs": [{"id": i, "data": d} for i, d in rows]})
             if parts == ["v1", "changes"]:
                 since = int(q.get("since") or 0)
@@ -130,6 +146,33 @@ class Handler(BaseHTTPRequestHandler):
                         return self._send(200, {"seq": seq, "changes": rows})
                     time.sleep(0.5)
             self._send(404, {"error": "unknown route"})
+        except (fs_mirror.MirrorError, ValueError) as e:
+            self._send(400, {"error": str(e)})
+        except Exception as e:
+            self._send(500, {"error": "%s: %s" % (type(e).__name__, e)})
+        finally:
+            con.close()
+
+    def do_POST(self):
+        """POST /v1/record/<doc>?op=set|merge|update|delete - a page that just wrote this to
+        Firestore tells the local store. Local only: nothing is queued for the publisher."""
+        if not self._guard():
+            return
+        parts, q = self._route()
+        op = q.get("op") or "merge"
+        if parts[:2] != ["v1", "record"] or len(parts) < 4 or op not in ("set", "merge", "update", "delete"):
+            return self._send(404, {"error": "unknown route"})
+        if "json" not in (self.headers.get("Content-Type") or "").lower():
+            return self._send(415, {"error": "Content-Type must be application/json"})
+        n = int(self.headers.get("Content-Length") or 0)
+        if n < 0 or n > MAX_BODY:
+            return self._send(413, {"error": "body too large"})
+        con = fs_mirror.connect()
+        try:
+            data = json.loads(self.rfile.read(n).decode("utf-8") or "null") if n else None
+            if op != "delete" and not isinstance(data, dict):
+                return self._send(400, {"error": "body must be a JSON object"})
+            self._send(200, {"recorded": fs_mirror.record_many(con, [("/".join(parts[2:]), op, data)])})
         except (fs_mirror.MirrorError, ValueError) as e:
             self._send(400, {"error": str(e)})
         except Exception as e:
@@ -194,6 +237,11 @@ def publish_loop(db, stop=None, every=PUBLISH_EVERY, log=print):
             if fs_mirror.pending(con):
                 fs_mirror.push(con, db, max_writes=PUBLISH_MAX, log=lambda m: log("[mirror] " + m.replace("[push] ", "publish: ")))
             fs_mirror.trim_changes(con)
+            r = con.execute("SELECT MIN(at) m, COUNT(*) n FROM pulls WHERE coll IN (%s)"
+                            % ",".join("?" * len(REFRESH_COLLS)), REFRESH_COLLS).fetchone()
+            if r["n"] < len(REFRESH_COLLS) or time.time() - (r["m"] or 0) > REFRESH_EVERY:
+                fs_mirror.pull(con, db, REFRESH_COLLS, full=True,
+                               log=lambda m: log("[mirror] " + m.replace("[pull] ", "refresh: ")))
         except Exception as e:
             if time.time() - last_err > 600:
                 last_err = time.time()

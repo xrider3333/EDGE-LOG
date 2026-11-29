@@ -347,6 +347,11 @@ def install():
         return False
     _state["installed"] = True
     atexit.register(flush)
+    try:                                # the local store (api/fs_local.py): off unless its config says so
+        from . import fs_local as _fs_local
+        _fs_local.install(log=lambda m: None)
+    except Exception:
+        pass
     return True
 
 
