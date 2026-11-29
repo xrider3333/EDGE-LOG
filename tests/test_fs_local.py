@@ -195,3 +195,14 @@ def test_local_first_status_doc(env, monkeypatch):
     assert sent == [1, 1, 1, 1, 1]
     assert fs_local.STATS["throttled"] >= 2
     con.close()
+
+
+def test_home_page_lists_what_is_held(env):
+    con = fs_mirror.connect()
+    try:
+        fs_mirror._upsert(con, "runs/1", {"name": "NOISE one"})
+        con.commit()
+        page = fs_mirror_server.home_html(con)
+    finally:
+        con.close()
+    assert "EDGE-LOG DATA" in page and "Runs (backtests / validates)" in page and "runs/1" in page

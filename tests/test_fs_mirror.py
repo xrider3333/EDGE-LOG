@@ -177,10 +177,10 @@ def test_mcp_wire(env, monkeypatch):
          "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "0"}}},
         {"jsonrpc": "2.0", "method": "notifications/initialized"},
         {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
-        tc(3, "mirror_get", {"path": "runs/1", "fields": ["name", "s.pf"]}),
-        tc(4, "mirror_list", {"collection": "runs", "where": [["famKey", "==", "ORB"]], "fields": ["name"]}),
-        tc(5, "mirror_put", {"path": "backtests/x", "data": {"a": 1}, "from": "T"}),
-        tc(6, "mirror_put", {"path": "meta/watch", "data": {"v": 9}, "from": "T"}),
+        tc(3, "data_get", {"path": "runs/1", "fields": ["name", "s.pf"]}),
+        tc(4, "data_list", {"collection": "runs", "where": [["famKey", "==", "ORB"]], "fields": ["name"]}),
+        tc(5, "data_put", {"path": "backtests/x", "data": {"a": 1}, "from": "T"}),
+        tc(6, "data_put", {"path": "meta/watch", "data": {"v": 9}, "from": "T"}),
     ])
     by = {m["id"]: m for m in msgs if "id" in m}
     assert {t["name"] for t in by[2]["result"]["tools"]} == set(fs_mirror_mcp.HANDLERS)
@@ -188,7 +188,7 @@ def test_mcp_wire(env, monkeypatch):
     assert by[4]["result"]["content"][0]["text"].startswith("2 ")
     assert by[5]["result"]["isError"] and "REFUSED" in by[5]["result"]["content"][0]["text"]
     assert not by[6]["result"]["isError"] and db.at("meta/watch")["v"] == 1
-    msgs = _call([tc(7, "mirror_sync", {"push": True}), tc(8, "mirror_status", {})])
+    msgs = _call([tc(7, "data_sync", {"push": True}), tc(8, "data_status", {})])
     by = {m["id"]: m for m in msgs if "id" in m}
     assert "1 doc(s) written" in by[7]["result"]["content"][0]["text"] and db.at("meta/watch")["v"] == 9
     assert "outbox: 0" in by[8]["result"]["content"][0]["text"]
