@@ -1,0 +1,570 @@
+# -*- coding: utf-8 -*-
+"""fs_mirror.py -- a LOCAL mirror image of the EDGE-LOG Firestore, so chats and research tools stop
+spending the free tier (50k reads / 20k writes a Pacific day) on lookups and small updates.
+
+Owner ask 2026-11-29: "build a mirror image ... sync the EL firestore once a day or so to keep the
+site up to date."
+
+HOW IT WORKS
+  * One SQLite file, <EDGELOG_HOME>/fs_mirror/mirror.db (default C:\\EdgeLog, off OneDrive, WAL).
+    Every mirrored doc is one row: its path under users/{uid}/ and its fields as JSON.
+  * READS (get / ls / the MCP tools) touch only that file: zero Firestore reads.
+  * WRITES (put) change the local row at once and queue ONE line in an outbox. Nothing reaches
+    Firestore - or the site - until `push`. Many writes to one doc collapse into ONE Firestore write.
+  * `pull` refreshes the mirror from Firestore; `push` sends the outbox; `sync` = push then pull.
+    Run sync once a day, after the close.
+
+WHAT MUST NOT GO THROUGH THE MIRROR (put refuses these - see LIVE_DENY)
+  The job queue, runner commands, the quiet switch, paper trades and reports, the box / executor
+  docs, counters and every *_req doc are LIVE: the runner, the box or the page act on them within
+  seconds. A day-late write there is a missed job or a wrong lease. Those keep writing Firestore.
+
+BUDGET
+  pull and push run under api/fs_usage.py as caller 'fs_mirror' (counted in C:/EdgeLog/fs_usage, and
+  stopped by the same quota breaker as every other non-live job). A pull also refuses to start when
+  the collection would take the day past the reserve, and stops at --max-reads.
+  `runs` pulls only docs newer than the last pull (by `timestamp`) unless --full; other collections
+  pull whole. Only a whole pull notices a doc deleted upstream.
+
+CONFLICTS
+  push is last-write-wins: `put --replace` overwrites the Firestore doc, the default (merge) changes
+  only the fields given. A pull never overwrites a doc that still has unpushed local changes.
+
+    python tools/fs_mirror.py status
+    python tools/fs_mirror.py pull [meta runs ...] [--full] [--max-reads 10000]
+    python tools/fs_mirror.py push [--dry] [--max-writes 2000]
+    python tools/fs_mirror.py sync
+    python tools/fs_mirror.py get meta/runboard_watch
+    python tools/fs_mirror.py ls runs --limit 5 --fields name,famKey --where famKey == NOISE
+    python tools/fs_mirror.py put meta/some_doc '{"a": 1}' --from NOISE [--replace]
+
+Credentials: serviceAccount.json at the repo root (same lookup as tools/runboard_watch.py). Never
+print, copy or commit them. The MCP face of this module is tools/fs_mirror_mcp.py.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import datetime
+import fnmatch
+import json
+import os
+import sqlite3
+import sys
+import time
+
+UID = "IO0K35JpLIcH9YK4C0pMNYUzZOM2"
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SHARED = r"C:\Users\xride\OneDrive\Desktop\EDGE-LOG"
+CALLER = "fs_mirror"
+
+# Collections a plain `pull` / `sync` refreshes. Anything else: name it on the command line.
+DEFAULT_PULL = ["meta", "runs", "board", "trades", "missed_trades", "lessons", "research_runs"]
+INCREMENTAL = {"runs": "timestamp"}          # collection -> field that only grows
+MAX_READS = 10000                            # per pull invocation
+MAX_WRITES = 2000                            # per push invocation
+HEADROOM = 2000                              # stay this far under the breaker's reserve
+BATCH = 400
+
+# Paths (fnmatch, relative to users/{uid}/) that are live and may never be written via the mirror.
+LIVE_DENY = [
+    "backtests/*", "commands/*", "control/*", "paper_trades/*", "paper_reports/*", "paper_bundle/*",
+    "trade_bars/*", "qqq_bars/*", "familyCounters/*",
+    "meta/qqq_*", "meta/books_toggle*", "meta/book_legs", "meta/nt_*", "meta/webull_sync",
+    "meta/paper_state", "meta/run_counter", "meta/runner_probe", "meta/pc_load",
+    "meta/trades_index*", "meta/board_index*", "meta/runs_index*", "meta/fs_usage_*",
+    "meta/clients_*", "meta/*_req", "meta/strategies", "meta/masters",
+]
+
+OPS = ("==", "!=", "<", "<=", ">", ">=", "in", "contains")
+
+
+class MirrorError(ValueError):
+    """A request the mirror refuses (bad path, live path, over budget)."""
+
+
+# ---- paths ------------------------------------------------------------------------------------
+def home():
+    return os.environ.get("EDGELOG_HOME") or r"C:\EdgeLog"
+
+
+def db_path():
+    return os.environ.get("EDGELOG_FS_MIRROR_DB") or os.path.join(home(), "fs_mirror", "mirror.db")
+
+
+def _segments(path):
+    if not isinstance(path, str):
+        raise MirrorError("path must be a string")
+    p = path.strip().strip("/")
+    pre = "users/%s/" % UID
+    if p.startswith(pre):
+        p = p[len(pre):]
+    segs = p.split("/")
+    if not p or any((not s) or s in (".", "..") or s.startswith("__") for s in segs):
+        raise MirrorError("bad path %r" % path)
+    return segs
+
+
+def doc_path(path):
+    segs = _segments(path)
+    if len(segs) % 2:
+        raise MirrorError("%r is a collection, not a document (need collection/doc)" % path)
+    return "/".join(segs)
+
+
+def coll_path(path):
+    segs = _segments(path)
+    if len(segs) % 2 == 0:
+        raise MirrorError("%r is a document, not a collection" % path)
+    return "/".join(segs)
+
+
+def is_live(path):
+    return any(fnmatch.fnmatchcase(path, pat) for pat in LIVE_DENY)
+
+
+# ---- Firestore value <-> JSON -----------------------------------------------------------------
+def enc(v):
+    if isinstance(v, dict):
+        return {str(k): enc(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple)):
+        return [enc(x) for x in v]
+    if isinstance(v, datetime.datetime):
+        return {"__fs__": "ts", "v": v.isoformat()}
+    if isinstance(v, (bytes, bytearray)):
+        return {"__fs__": "bytes", "v": base64.b64encode(bytes(v)).decode("ascii")}
+    if hasattr(v, "latitude") and hasattr(v, "longitude"):
+        return {"__fs__": "geo", "v": [v.latitude, v.longitude]}
+    if hasattr(v, "path") and hasattr(v, "id") and not isinstance(v, (str, int, float, bool)):
+        return {"__fs__": "ref", "v": v.path}
+    if v is None or isinstance(v, (str, int, float, bool)):
+        return v
+    return {"__fs__": "repr", "v": repr(v)}
+
+
+def dec(v, db=None):
+    if isinstance(v, list):
+        return [dec(x, db) for x in v]
+    if isinstance(v, dict):
+        t = v.get("__fs__")
+        if t is None:
+            return {k: dec(x, db) for k, x in v.items()}
+        if t == "ts":
+            return datetime.datetime.fromisoformat(v["v"])
+        if t == "bytes":
+            return base64.b64decode(v["v"])
+        if t == "geo":
+            from google.cloud.firestore_v1 import GeoPoint
+            return GeoPoint(v["v"][0], v["v"][1])
+        if t == "ref" and db is not None:
+            return db.document(v["v"])
+        return v["v"]
+    return v
+
+
+def _plain(v):
+    """A comparable Python value for filters: timestamps compare as their ISO text."""
+    if isinstance(v, dict) and v.get("__fs__") in ("ts", "ref", "repr"):
+        return v["v"]
+    return v
+
+
+def deep_merge(a, b):
+    """Firestore merge=True: maps merge key by key, everything else (lists too) is replaced."""
+    out = dict(a)
+    for k, x in b.items():
+        if isinstance(x, dict) and isinstance(out.get(k), dict) and "__fs__" not in x:
+            out[k] = deep_merge(out[k], x)
+        else:
+            out[k] = x
+    return out
+
+
+def field(d, name):
+    cur = d
+    for part in name.split("."):
+        if not isinstance(cur, dict) or part not in cur:
+            return None
+        cur = cur[part]
+    return cur
+
+
+# ---- the store --------------------------------------------------------------------------------
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS docs(path TEXT PRIMARY KEY, coll TEXT NOT NULL, id TEXT NOT NULL,
+  data TEXT NOT NULL, update_time TEXT, pulled_at REAL, dirty INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS docs_coll ON docs(coll);
+CREATE TABLE IF NOT EXISTS outbox(id INTEGER PRIMARY KEY AUTOINCREMENT, path TEXT NOT NULL,
+  op TEXT NOT NULL, data TEXT NOT NULL, sender TEXT, ts REAL NOT NULL, pushed_at REAL);
+CREATE INDEX IF NOT EXISTS outbox_open ON outbox(pushed_at, id);
+CREATE TABLE IF NOT EXISTS pulls(coll TEXT PRIMARY KEY, at REAL, n INTEGER, mode TEXT, cursor TEXT);
+"""
+
+
+def connect(path=None):
+    p = path or db_path()
+    if p != ":memory:":
+        os.makedirs(os.path.dirname(os.path.abspath(p)), exist_ok=True)
+    con = sqlite3.connect(p, timeout=30)
+    con.row_factory = sqlite3.Row
+    con.execute("PRAGMA journal_mode=WAL")
+    con.executescript(SCHEMA)
+    return con
+
+
+def _dumps(d):
+    return json.dumps(d, ensure_ascii=False, separators=(",", ":"))
+
+
+def get(con, path):
+    r = con.execute("SELECT data FROM docs WHERE path=?", (doc_path(path),)).fetchone()
+    return json.loads(r["data"]) if r else None
+
+
+def _match(d, did, where):
+    for f, op, want in where:
+        have = did if f == "__id__" else _plain(field(d, f))
+        try:
+            if op == "==":
+                ok = have == want
+            elif op == "!=":
+                ok = have != want
+            elif op == "in":
+                ok = have in want
+            elif op == "contains":
+                ok = have is not None and want in have
+            elif have is None:
+                ok = False
+            else:
+                ok = {"<": have < want, "<=": have <= want, ">": have > want, ">=": have >= want}[op]
+        except TypeError:
+            ok = False
+        if not ok:
+            return False
+    return True
+
+
+def _sort_key(v):
+    v = _plain(v)
+    if v is None:
+        return (0, 0, "")
+    if isinstance(v, bool) or isinstance(v, (int, float)):
+        return (1, float(v), "")
+    return (2, 0, str(v))
+
+
+def ls(con, coll, where=None, order_by=None, desc=False, limit=None, fields=None):
+    """Docs of one mirrored collection as [(id, data)], filtered and ordered in Python."""
+    where = [tuple(w) for w in (where or [])]
+    for w in where:
+        if len(w) != 3 or w[1] not in OPS:
+            raise MirrorError("where items are [field, op, value] with op in %s" % (OPS,))
+    rows = []
+    for r in con.execute("SELECT id, data FROM docs WHERE coll=? ORDER BY id", (coll_path(coll),)):
+        d = json.loads(r["data"])
+        if _match(d, r["id"], where):
+            rows.append((r["id"], d))
+    if order_by:
+        rows.sort(key=lambda x: _sort_key(x[0] if order_by == "__id__" else field(x[1], order_by)),
+                  reverse=bool(desc))
+    elif desc:
+        rows.reverse()
+    if limit is not None:
+        rows = rows[:max(0, int(limit))]
+    if fields:
+        rows = [(i, {f: field(d, f) for f in fields}) for i, d in rows]
+    return rows
+
+
+def put(con, path, data, sender, merge=True):
+    """Change a doc in the mirror now and queue the same change for the next push."""
+    p = doc_path(path)
+    if is_live(p):
+        raise MirrorError("REFUSED: %s is a live path (runner / box / page act on it within seconds); "
+                          "write it to Firestore directly with its own tool" % p)
+    if not isinstance(data, dict):
+        raise MirrorError("data must be an object")
+    if not isinstance(sender, str) or not sender.strip():
+        raise MirrorError("a sender name is required (--from)")
+    data = enc(data)
+    segs = p.split("/")
+    with con:
+        old = get(con, p)
+        new = deep_merge(old, data) if (merge and old) else data
+        if len(_dumps(new).encode("utf-8")) > 1000000:
+            raise MirrorError("doc would be over Firestore's 1 MiB limit")
+        con.execute("INSERT INTO docs(path,coll,id,data,dirty) VALUES(?,?,?,?,1) "
+                    "ON CONFLICT(path) DO UPDATE SET data=excluded.data, dirty=1",
+                    (p, "/".join(segs[:-1]), segs[-1], _dumps(new)))
+        cur = con.execute("INSERT INTO outbox(path,op,data,sender,ts) VALUES(?,?,?,?,?)",
+                          (p, "merge" if merge else "set", _dumps(data), sender.strip(), time.time()))
+    return cur.lastrowid
+
+
+def pending(con):
+    """Unpushed outbox, collapsed to one write per doc: [(path, op, data, [outbox ids])]."""
+    out = {}
+    for r in con.execute("SELECT id,path,op,data FROM outbox WHERE pushed_at IS NULL ORDER BY id"):
+        d = json.loads(r["data"])
+        if r["path"] not in out or r["op"] == "set":
+            op, cur, ids = r["op"], d, (out[r["path"]][2] if r["path"] in out else [])
+        else:
+            op, cur, ids = out[r["path"]]
+            cur = deep_merge(cur, d)
+        out[r["path"]] = (op, cur, ids + [r["id"]])
+    return [(p, op, d, ids) for p, (op, d, ids) in out.items()]
+
+
+# ---- Firestore side ---------------------------------------------------------------------------
+def firestore_client():
+    import firebase_admin
+    from firebase_admin import credentials, firestore
+    cred = os.environ.get("EDGELOG_CRED") or os.path.join(REPO, "serviceAccount.json")
+    if not os.path.exists(cred):
+        cred = os.path.join(SHARED, "serviceAccount.json")
+    if not firebase_admin._apps:
+        firebase_admin.initialize_app(credentials.Certificate(cred))
+    return firestore.client()
+
+
+def _usage():
+    """api/fs_usage with this process labelled 'fs_mirror', or None when it cannot be loaded."""
+    try:
+        if REPO not in sys.path:
+            sys.path.insert(0, REPO)
+        from api import fs_usage
+        fs_usage.set_caller(CALLER)
+        return fs_usage
+    except Exception:
+        return None
+
+
+def day_totals():
+    u = _usage()
+    try:
+        return u.day_totals() if u else (None, None)
+    except Exception:
+        return (None, None)
+
+
+def _room(kind):
+    """How many more reads / writes today before the breaker's reserve, less HEADROOM (None = unknown)."""
+    u = _usage()
+    if not u:
+        return None
+    u.quota_check()
+    r, w = u.day_totals()
+    return (u.RESERVE_READS - r if kind == "reads" else u.RESERVE_WRITES - w) - HEADROOM
+
+
+def _ref(db, path):
+    ref = db.collection("users").document(UID)
+    for i, s in enumerate(path.split("/")):
+        ref = ref.collection(s) if i % 2 == 0 else ref.document(s)
+    return ref
+
+
+def _where(q, f, op, val):
+    try:
+        from google.cloud.firestore_v1.base_query import FieldFilter
+        return q.where(filter=FieldFilter(f, op, val))
+    except (ImportError, TypeError):
+        return q.where(f, op, val)
+
+
+def _count(q):
+    try:
+        return int(q.count().get()[0][0].value)
+    except Exception:
+        return None
+
+
+def pull(con, db, colls=None, full=False, max_reads=MAX_READS, log=print):
+    """Refresh mirrored collections from Firestore. Returns {coll: {"n", "mode", "note"}}."""
+    res, left = {}, int(max_reads)
+    for coll in [coll_path(c) for c in (colls or DEFAULT_PULL)]:
+        room = _room("reads")
+        cap = left if room is None else min(left, room)
+        last = con.execute("SELECT cursor FROM pulls WHERE coll=?", (coll,)).fetchone()
+        cursor = json.loads(last["cursor"]) if last and last["cursor"] else None
+        inc = INCREMENTAL.get(coll)
+        q, mode = _ref(db, coll), "full"
+        if inc and cursor is not None and not full:
+            q, mode = _where(q, inc, ">", dec(cursor, db)), "new"
+        n_up = _count(q)
+        if cap <= 0 or (n_up is not None and n_up > cap):
+            res[coll] = {"n": 0, "mode": "skipped",
+                         "note": "%s docs upstream, %d reads left in this pull / today's reserve"
+                                 % ("?" if n_up is None else n_up, max(cap, 0))}
+            log("[pull] %-16s SKIPPED - %s" % (coll, res[coll]["note"]))
+            continue
+        now, seen, n, partial, top = time.time(), set(), 0, False, cursor
+        dirty = {r["path"] for r in con.execute("SELECT path FROM docs WHERE coll=? AND dirty=1", (coll,))}
+        with con:
+            for snap in q.stream():
+                if n >= cap:
+                    partial = True
+                    break
+                n += 1
+                p = coll + "/" + snap.id
+                seen.add(p)
+                d = enc(snap.to_dict() or {})
+                if inc and d.get(inc) is not None:
+                    if top is None or _sort_key(d[inc]) > _sort_key(top):
+                        top = d[inc]
+                if p in dirty:
+                    continue                    # unpushed local change wins until it is pushed
+                ut = getattr(snap, "update_time", None)
+                con.execute("INSERT INTO docs(path,coll,id,data,update_time,pulled_at,dirty) "
+                            "VALUES(?,?,?,?,?,?,0) ON CONFLICT(path) DO UPDATE SET data=excluded.data,"
+                            "update_time=excluded.update_time, pulled_at=excluded.pulled_at",
+                            (p, coll, snap.id, _dumps(d), ut.isoformat() if ut else None, now))
+            gone = 0
+            if mode == "full" and not partial:
+                for r in con.execute("SELECT path FROM docs WHERE coll=? AND dirty=0", (coll,)).fetchall():
+                    if r["path"] not in seen:
+                        con.execute("DELETE FROM docs WHERE path=?", (r["path"],))
+                        gone += 1
+            if not partial:
+                con.execute("INSERT OR REPLACE INTO pulls(coll,at,n,mode,cursor) VALUES(?,?,?,?,?)",
+                            (coll, now, n, mode, _dumps(top) if top is not None else None))
+        left -= n
+        note = ("stopped at the read cap - mirror of this collection is PARTIAL" if partial
+                else ("%d removed (deleted upstream)" % gone if gone else ""))
+        res[coll] = {"n": n, "mode": mode, "note": note}
+        log("[pull] %-16s %5d docs (%s) %s" % (coll, n, mode, note))
+    u = _usage()
+    if u:
+        u.flush()
+    return res
+
+
+def push(con, db, max_writes=MAX_WRITES, dry=False, log=print):
+    """Send the outbox to Firestore, one write per changed doc. Returns the number of docs written."""
+    todo = pending(con)
+    if not todo:
+        log("[push] outbox empty")
+        return 0
+    if dry:
+        for p, op, d, ids in todo:
+            log("[push] DRY %-5s %s (%d queued change(s), %d bytes)" % (op, p, len(ids), len(_dumps(d))))
+        return 0
+    room = _room("writes")
+    cap = int(max_writes) if room is None else min(int(max_writes), room)
+    if cap <= 0:
+        raise MirrorError("no write budget left today (reserve reached); outbox kept, push tomorrow")
+    todo, held, done = todo[:cap], len(todo) - min(len(todo), cap), 0
+    for i in range(0, len(todo), BATCH):
+        chunk = todo[i:i + BATCH]
+        batch = db.batch()
+        for p, op, d, _ids in chunk:
+            batch.set(_ref(db, p), dec(d, db), merge=(op == "merge"))
+        batch.commit()
+        now = time.time()
+        with con:
+            for p, _op, _d, ids in chunk:
+                con.executemany("UPDATE outbox SET pushed_at=? WHERE id=?", [(now, j) for j in ids])
+                con.execute("UPDATE docs SET dirty=0 WHERE path=? AND NOT EXISTS "
+                            "(SELECT 1 FROM outbox WHERE path=? AND pushed_at IS NULL)", (p, p))
+        done += len(chunk)
+    log("[push] %d doc(s) written%s" % (done, ", %d held for the next push (write cap)" % held if held else ""))
+    u = _usage()
+    if u:
+        u.flush()
+    return done
+
+
+def status(con):
+    lines = ["mirror: %s" % db_path()]
+    r, w = day_totals()
+    if r is not None:
+        lines.append("firestore today (counted, this PC): %d reads / %d writes of 50,000 / 20,000" % (r, w))
+    pulls = {x["coll"]: x for x in con.execute("SELECT * FROM pulls")}
+    counts = con.execute("SELECT coll, COUNT(*) n, SUM(dirty) d, SUM(LENGTH(data)) b FROM docs "
+                         "GROUP BY coll ORDER BY coll").fetchall()
+    if not counts:
+        lines.append("mirror is EMPTY - run: python tools/fs_mirror.py pull")
+    for c in counts:
+        p = pulls.get(c["coll"])
+        age = "never pulled whole" if not p else "pulled %.1f h ago (%s)" % ((time.time() - p["at"]) / 3600.0, p["mode"])
+        lines.append("  %-18s %6d docs %8.1f MB  %s%s" % (c["coll"], c["n"], (c["b"] or 0) / 1e6, age,
+                                                           "  [%d unpushed]" % c["d"] if c["d"] else ""))
+    todo = pending(con)
+    lines.append("outbox: %d doc(s) waiting for push" % len(todo))
+    for p, op, _d, ids in todo[:20]:
+        lines.append("  %-5s %s (%d change(s))" % (op, p, len(ids)))
+    return "\n".join(lines)
+
+
+# ---- CLI --------------------------------------------------------------------------------------
+def _parse_where(items):
+    out = []
+    for f, op, v in items or []:
+        try:
+            v = json.loads(v)
+        except ValueError:
+            pass
+        out.append((f, op, v))
+    return out
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Local mirror of the EDGE-LOG Firestore")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("status")
+    p = sub.add_parser("pull")
+    p.add_argument("colls", nargs="*")
+    p.add_argument("--full", action="store_true")
+    p.add_argument("--max-reads", type=int, default=MAX_READS)
+    p = sub.add_parser("push")
+    p.add_argument("--dry", action="store_true")
+    p.add_argument("--max-writes", type=int, default=MAX_WRITES)
+    p = sub.add_parser("sync")
+    p.add_argument("--full", action="store_true")
+    p = sub.add_parser("get")
+    p.add_argument("path")
+    p = sub.add_parser("ls")
+    p.add_argument("coll")
+    p.add_argument("--where", nargs=3, action="append", metavar=("FIELD", "OP", "VALUE"))
+    p.add_argument("--order-by")
+    p.add_argument("--desc", action="store_true")
+    p.add_argument("--limit", type=int, default=20)
+    p.add_argument("--fields")
+    p = sub.add_parser("put")
+    p.add_argument("path")
+    p.add_argument("json")
+    p.add_argument("--from", dest="sender", required=True)
+    p.add_argument("--replace", action="store_true")
+    a = ap.parse_args(argv)
+    con = connect()
+    try:
+        if a.cmd == "status":
+            print(status(con))
+        elif a.cmd == "pull":
+            pull(con, firestore_client(), a.colls or None, full=a.full, max_reads=a.max_reads)
+        elif a.cmd == "push":
+            push(con, None if a.dry else firestore_client(), max_writes=a.max_writes, dry=a.dry)
+        elif a.cmd == "sync":
+            db = firestore_client()
+            push(con, db)
+            pull(con, db, full=a.full)
+        elif a.cmd == "get":
+            d = get(con, a.path)
+            print("(not in the mirror)" if d is None else json.dumps(d, indent=1, ensure_ascii=False))
+        elif a.cmd == "ls":
+            for i, d in ls(con, a.coll, _parse_where(a.where), a.order_by, a.desc, a.limit,
+                           a.fields.split(",") if a.fields else None):
+                print(i, _dumps(d)[:300] if a.fields else "(%d fields)" % len(d))
+        elif a.cmd == "put":
+            n = put(con, a.path, json.loads(a.json), a.sender, merge=not a.replace)
+            print("queued #%d for the next push (mirror updated now)" % n)
+    except MirrorError as e:
+        print(str(e), file=sys.stderr)
+        return 1
+    finally:
+        con.close()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
