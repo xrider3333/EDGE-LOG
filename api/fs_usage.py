@@ -302,6 +302,16 @@ def _wrap_doc_get(orig):
     return get
 
 
+def _wrap_doc_delete(orig):
+    def delete(self, *a, **k):
+        try:
+            return orig(self, *a, **k)
+        finally:
+            count("writes", 1)
+    delete.__wrapped__ = orig
+    return delete
+
+
 def _wrap_commit(orig, attr="_write_pbs"):
     def commit(self, *a, **k):
         n = len(getattr(self, attr, None) or []) or 1
@@ -342,6 +352,8 @@ def install():
         if hasattr(transaction.Transaction, "_commit"):
             transaction.Transaction._commit = _wrap_commit(transaction.Transaction._commit)
         document.DocumentReference.on_snapshot = _wrap_on_snapshot(document.DocumentReference.on_snapshot)
+        # doc.delete() commits directly, not through a WriteBatch, so it was never counted (found 11-29)
+        document.DocumentReference.delete = _wrap_doc_delete(document.DocumentReference.delete)
         query.Query.on_snapshot = _wrap_on_snapshot(query.Query.on_snapshot)
     except Exception:
         return False

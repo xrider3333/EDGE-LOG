@@ -237,6 +237,9 @@ def publish_loop(db, stop=None, every=PUBLISH_EVERY, log=print):
             if fs_mirror.pending(con):
                 fs_mirror.push(con, db, max_writes=PUBLISH_MAX, log=lambda m: log("[mirror] " + m.replace("[push] ", "publish: ")))
             fs_mirror.trim_changes(con)
+            age = fs_mirror.last_backup_age_h()
+            if age is None or age > 24.0:
+                fs_mirror.backup(con, log=lambda m: log("[mirror] " + m))
             r = con.execute("SELECT MIN(at) m, COUNT(*) n FROM pulls WHERE coll IN (%s)"
                             % ",".join("?" * len(REFRESH_COLLS)), REFRESH_COLLS).fetchone()
             if r["n"] < len(REFRESH_COLLS) or time.time() - (r["m"] or 0) > REFRESH_EVERY:

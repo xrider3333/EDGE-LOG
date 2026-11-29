@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fs_mirror  # noqa: E402
@@ -45,6 +46,21 @@ TOOLS = [
      "description": "Mirrored collections with doc counts and age of the last pull, the outbox of "
                     "unpushed changes, and today's counted Firestore reads / writes. No Firestore call.",
      "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+     "annotations": {"readOnlyHint": True, "openWorldHint": False}},
+    {"name": "mirror_changes", "title": "What changed in the store",
+     "description": "The store's change feed: every doc written since sequence number `since` "
+                    "(0 = the oldest kept), oldest first, with time, op and path. Use it to see what "
+                    "the runner or a tool just wrote, without reading Firestore.",
+     "inputSchema": {"type": "object",
+                     "properties": {"since": {"type": "integer", "minimum": 0},
+                                    "limit": {"type": "integer", "minimum": 1, "maximum": 500}},
+                     "additionalProperties": False},
+     "annotations": {"readOnlyHint": True, "openWorldHint": False}},
+    {"name": "mirror_usage", "title": "Firestore usage today, by caller",
+     "description": "Counted Firestore reads / writes on this PC for a quota day (default today, "
+                    "Pacific), by caller and by runner section (paper_sync, nt_sync, runs_sync ...). "
+                    "Reads local tally files only.",
+     "inputSchema": {"type": "object", "properties": {"day": _STR}, "additionalProperties": False},
      "annotations": {"readOnlyHint": True, "openWorldHint": False}},
     {"name": "mirror_get", "title": "Read one mirrored doc",
      "description": "One doc from the local mirror by path (collection/doc). fields = dotted field "
@@ -175,7 +191,26 @@ def tool_mirror_sync(args):
     return _run(go)
 
 
-HANDLERS = {"mirror_status": tool_mirror_status, "mirror_get": tool_mirror_get,
+def tool_mirror_changes(args):
+    def go(con):
+        since = local_llm_mcp._int_arg(args, "since", 0) or 0
+        limit = local_llm_mcp._int_arg(args, "limit", 1, 500) or 100
+        seq, rows = fs_mirror.changes_since(con, since, limit)
+        out = ["%d %s %s %s" % (r["seq"], time.strftime("%m-%d %H:%M:%S", time.localtime(r["ts"])), r["op"], r["path"])
+               for r in rows]
+        return _text(_cap((chr(10).join(out) + chr(10) if out else "") + "last seq %d (pass it as since next time)" % seq))
+    return _run(go)
+
+
+def tool_mirror_usage(args):
+    day = args.get("day")
+    if day is not None and not isinstance(day, str):
+        return _text("day must be a string like 2026-11-30", True)
+    return _text(fs_mirror.usage(day))
+
+
+HANDLERS = {"mirror_changes": tool_mirror_changes, "mirror_usage": tool_mirror_usage,
+            "mirror_status": tool_mirror_status, "mirror_get": tool_mirror_get,
             "mirror_list": tool_mirror_list, "mirror_put": tool_mirror_put,
             "mirror_sync": tool_mirror_sync}
 

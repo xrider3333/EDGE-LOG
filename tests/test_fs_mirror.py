@@ -212,3 +212,23 @@ def test_reader_and_write_through(env, monkeypatch):
     assert m.collection("users").document(fs_mirror.UID).collection("meta").document("watch").get().to_dict() == {"v": 7}
     assert fs_mirror.pending(con) == [] and len(db.reads) == n
     assert fs_mirror.reader("runs", max_age_h=0, log=quiet) is None
+
+
+def test_backup_verify_and_change_feed(env, tmp_path):
+    con, db = env
+    fs_mirror.pull(con, db, ["runs", "meta"], log=quiet)
+    assert fs_mirror.last_backup_age_h() is None
+    out = fs_mirror.backup(con, log=quiet)
+    assert os.path.getsize(out) > 0 and fs_mirror.last_backup_age_h() < 1
+    import sqlite3
+    c2 = sqlite3.connect(out)
+    assert c2.execute("SELECT COUNT(*) FROM docs").fetchone()[0] == 3
+    c2.close()
+    for d in ("20200101", "20200102", "20200103", "20200104"):       # only the newest 3 are kept
+        open(os.path.join(os.path.dirname(out), "mirror_%s.db" % d), "w").close()
+    fs_mirror.backup(con, keep=3, log=quiet)
+    assert len(os.listdir(os.path.dirname(out))) == 3
+    assert "backup:" in fs_mirror.status(con)
+    seq, rows = fs_mirror.changes_since(con, 0, 10)
+    assert seq >= len(rows) > 0
+    assert "no usage tally" in fs_mirror.usage("1999-01-01") or "1999-01-01" in fs_mirror.usage("1999-01-01")

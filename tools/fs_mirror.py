@@ -60,7 +60,8 @@ CALLER = "fs_mirror"
 
 # Collections a plain `pull` / `sync` refreshes. Anything else: name it on the command line.
 DEFAULT_PULL = ["meta", "runs", "board", "trades", "missed_trades", "lessons", "research_runs"]
-INCREMENTAL = {"runs": "timestamp"}          # collection -> field that only grows
+INCREMENTAL = {"runs": "timestamp", "research_runs": "sync_at"}   # collection -> field that only grows
+BACKUP_KEEP = 3
 MAX_READS = 10000                            # per pull invocation
 MAX_WRITES = 2000                            # per push invocation
 HEADROOM = 2000                              # stay this far under the breaker's reserve
@@ -77,6 +78,7 @@ LIVE_DENY = [
 ]
 
 OPS = ("==", "!=", "<", "<=", ">", ">=", "in", "contains")
+LF = chr(10)
 OWN_PROCESS = False                          # True in the mirror's own CLI / MCP process (see _usage)
 
 
@@ -709,6 +711,94 @@ def push(con, db, max_writes=MAX_WRITES, dry=False, log=print):
     return done
 
 
+def backup(con, keep=BACKUP_KEEP, log=print):
+    """Copy the store to <store folder>/backups/mirror_<YYYYMMDD>.db (SQLite online backup, safe
+    while the runner is writing) and keep the newest `keep`. Returns the file written."""
+    d = os.path.join(os.path.dirname(os.path.abspath(db_path())), "backups")
+    os.makedirs(d, exist_ok=True)
+    out = os.path.join(d, "mirror_%s.db" % datetime.datetime.now().strftime("%Y%m%d"))
+    tmp = out + ".part"
+    dst = sqlite3.connect(tmp)
+    try:
+        con.backup(dst)
+    finally:
+        dst.close()
+    os.replace(tmp, out)
+    old = sorted(f for f in os.listdir(d) if f.startswith("mirror_") and f.endswith(".db"))
+    for f in old[:-max(1, int(keep))]:
+        try:
+            os.remove(os.path.join(d, f))
+        except OSError:
+            pass
+    log("[backup] %s (%.0f MB)" % (out, os.path.getsize(out) / 1e6))
+    return out
+
+
+def last_backup_age_h():
+    d = os.path.join(os.path.dirname(os.path.abspath(db_path())), "backups")
+    try:
+        ts = [os.path.getmtime(os.path.join(d, f)) for f in os.listdir(d) if f.endswith(".db")]
+    except OSError:
+        ts = []
+    return (time.time() - max(ts)) / 3600.0 if ts else None
+
+
+def verify(con, db, colls=None, log=print):
+    """Is the store whole? Compare its doc count per collection with Firestore's own count (a count
+    query costs 1 read per 1,000 docs, not 1 per doc). Returns [(coll, local, upstream)] that differ."""
+    colls = colls or [r["coll"] for r in con.execute("SELECT coll FROM pulls ORDER BY coll")]
+    bad = []
+    for coll in colls:
+        local = con.execute("SELECT COUNT(*) n FROM docs WHERE coll=?", (coll,)).fetchone()["n"]
+        up = _count(_ref(db, coll))
+        if up is None:
+            log("[verify] %-16s local %5d, Firestore count not available" % (coll, local))
+        elif up != local:
+            bad.append((coll, local, up))
+            log("[verify] %-16s local %5d, Firestore %5d  <-- DIFFERENT (run: pull %s --full)" % (coll, local, up, coll))
+        else:
+            log("[verify] %-16s %5d docs, same as Firestore" % (coll, local))
+    return bad
+
+
+def usage(day=None):
+    """Today's counted Firestore reads / writes on this PC, by caller and by runner section, from the
+    local tallies api/fs_usage.py writes (no Firestore call)."""
+    u = _usage()
+    try:
+        d = u.out_dir() if u else os.path.join(home(), "fs_usage")
+        day = day or (u._quota_day() if u else None) or sorted(os.listdir(d))[-1][:10]
+        rows = open(os.path.join(d, day + ".jsonl"), encoding="utf-8").read().splitlines()
+    except Exception as e:
+        return "no usage tally: %s: %s" % (type(e).__name__, e)
+    by, sec, tot = {}, {}, [0, 0]
+    for ln in rows:
+        try:
+            x = json.loads(ln)
+        except ValueError:
+            continue
+        r = int(x.get("reads", 0) or 0) + int(x.get("listen_reads", 0) or 0)
+        w = int(x.get("writes", 0) or 0)
+        c = by.setdefault(x.get("caller") or "?", [0, 0])
+        c[0] += r
+        c[1] += w
+        tot[0] += r
+        tot[1] += w
+        for n, v in (x.get("sections") or {}).items():
+            s = sec.setdefault(n, [0, 0])
+            s[0] += int(v.get("reads", 0) or 0) + int(v.get("listen_reads", 0) or 0)
+            s[1] += int(v.get("writes", 0) or 0)
+    out = ["firestore usage counted on this PC, quota day %s: %d reads / %d writes (free tier 50,000 / 20,000)"
+           % (day, tot[0], tot[1]), "by caller:"]
+    out += ["  %-26s %7d reads %7d writes" % (n, v[0], v[1])
+            for n, v in sorted(by.items(), key=lambda kv: -(kv[1][0] + kv[1][1]))[:15]]
+    if sec:
+        out.append("inside the runner, by section (the rest of 'runner' is untagged):")
+        out += ["  %-26s %7d reads %7d writes" % (n, v[0], v[1])
+                for n, v in sorted(sec.items(), key=lambda kv: -(kv[1][0] + kv[1][1]))]
+    return LF.join(out)
+
+
 def status(con):
     lines = ["mirror: %s" % db_path()]
     r, w = day_totals()
@@ -724,6 +814,8 @@ def status(con):
         age = "never pulled whole" if not p else "pulled %.1f h ago (%s)" % ((time.time() - p["at"]) / 3600.0, p["mode"])
         lines.append("  %-18s %6d docs %8.1f MB  %s%s" % (c["coll"], c["n"], (c["b"] or 0) / 1e6, age,
                                                            "  [%d unpushed]" % c["d"] if c["d"] else ""))
+    age = last_backup_age_h()
+    lines.append("backup: %s" % ("none yet" if age is None else "%.1f h ago" % age))
     todo = pending(con)
     lines.append("outbox: %d doc(s) waiting for push" % len(todo))
     for p, op, _d, ids in todo[:20]:
@@ -765,6 +857,14 @@ def main(argv=None):
     p.add_argument("--desc", action="store_true")
     p.add_argument("--limit", type=int, default=20)
     p.add_argument("--fields")
+    sub.add_parser("backup")
+    p = sub.add_parser("verify")
+    p.add_argument("colls", nargs="*")
+    p = sub.add_parser("usage")
+    p.add_argument("day", nargs="?")
+    p = sub.add_parser("changes")
+    p.add_argument("--since", type=int, default=0)
+    p.add_argument("--limit", type=int, default=50)
     p = sub.add_parser("put")
     p.add_argument("path")
     p.add_argument("json")
@@ -792,6 +892,17 @@ def main(argv=None):
             for i, d in ls(con, a.coll, _parse_where(a.where), a.order_by, a.desc, a.limit,
                            a.fields.split(",") if a.fields else None):
                 print(i, _dumps(d)[:300] if a.fields else "(%d fields)" % len(d))
+        elif a.cmd == "backup":
+            backup(con)
+        elif a.cmd == "verify":
+            verify(con, firestore_client(), a.colls or None)
+        elif a.cmd == "usage":
+            print(usage(a.day))
+        elif a.cmd == "changes":
+            seq, rows = changes_since(con, a.since, a.limit)
+            for r in rows:
+                print(r["seq"], time.strftime("%m-%d %H:%M:%S", time.localtime(r["ts"])), r["op"], r["path"])
+            print("last seq", seq)
         elif a.cmd == "put":
             n = put(con, a.path, json.loads(a.json), a.sender, merge=not a.replace)
             print("queued #%d for the next push (mirror updated now)" % n)
