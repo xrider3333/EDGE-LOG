@@ -283,3 +283,54 @@ def test_a_beacon_already_on_the_queue_is_restored_never_claimed():
     assert snap.data["status"] == "running" and "stalled_at" in snap.data
     assert snap.data.get("claimedBy") == "research-9" and len(snap.writes) == 1
     assert any("research beacon" in x for x in lines)
+
+
+def test_job_ctrl_listens_instead_of_polling(monkeypatch):
+    """_JobCtrl: real reads until the listener speaks, then memory + one backstop read a minute."""
+    from api import runner as R
+
+    class Snap:
+        def __init__(self, d):
+            self.d = d
+
+        def to_dict(self):
+            return self.d
+
+    class Ref:
+        def __init__(self):
+            self.gets, self.cb, self.off = 0, None, 0
+            self.doc = {"control": None}
+
+        def get(self):
+            self.gets += 1
+            return Snap(self.doc)
+
+        def on_snapshot(self, cb):
+            self.cb = cb
+            return self
+
+        def unsubscribe(self):
+            self.off += 1
+
+    ref = Ref()
+    jc = R._JobCtrl(ref)
+    assert jc.read(ref) is None and jc.read(ref) is None and ref.gets == 2     # not live yet: real reads
+    ref.cb([Snap({"control": None})], [], None)
+    n = ref.gets
+    assert jc.read(ref) is None                       # first call after going live is the backstop read
+    for _ in range(50):
+        jc.read(ref)
+    assert ref.gets <= n + 1                          # then memory
+    ref.cb([Snap({"control": "stop"})], [], None)
+    assert jc.read(ref) == "stop" and ref.gets <= n + 1
+    real = R.time.time
+    monkeypatch.setattr(R.time, "time", lambda: real() + 120)
+    ref.doc = {"control": "pause"}
+    assert jc.read(ref) == "pause" and ref.gets <= n + 2   # backstop read after a minute
+    monkeypatch.setattr(R.time, "time", real)
+    jc.close()
+    assert ref.off == 1 and jc.live is False
+    monkeypatch.setenv("EDGELOG_CTRL_LISTEN", "0")
+    r2 = Ref()
+    j2 = R._JobCtrl(r2)
+    assert r2.cb is None and j2.read(r2) is None and j2.read(r2) is None and r2.gets == 2

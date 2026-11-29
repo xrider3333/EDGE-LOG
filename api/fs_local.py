@@ -28,7 +28,7 @@ Firestore SDK's own write path in this process (the same place api/fs_usage.py c
   LOCAL-FIRST STATUS DOCS ("throttle"): a status doc the runner rewrites every minute (a heartbeat)
     is written to the local store EVERY time, but sent to Firestore only when its real content
     changed or `every` seconds have passed since the last send. Per doc:
-      "throttle": {"meta/pc_load": {"every": 170, "ignore": ["ts"]}}
+      "throttle": {"control/quiet_status": {"every": 150, "ignore": ["runner_seen_at"]}}
     `ignore` names the top-level fields that change on every write (clocks) and so do not count as
     a change. Only whole-doc set() outside a transaction is ever held back. Firestore is then at
     most `every` seconds behind the PC for that doc - keep `every` under each reader's stale limit.

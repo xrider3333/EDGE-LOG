@@ -577,6 +577,53 @@ ORPHAN_HB_STALE_MIN = 4.0        # heartbeat older than this and the worker is g
 ORPHAN_LEGACY_STALE_MIN = 60.0   # no heartbeat field (claim made by pre-09-07 code)
 ORPHAN_SWEEP_SEC = 600.0 if _IS_WORKER else 120.0
 CTRL_CHECK_SEC = 3.0             # STOP/PAUSE poll cadence inside a running job
+CTRL_BACKSTOP_SEC = 60.0         # with the job's listener alive, a real read only this often
+
+
+class _JobCtrl:
+    """The STOP / PAUSE flag of one running job, heard instead of polled (2026-11-29).
+
+    The progress callback used to READ the job document every CTRL_CHECK_SEC to see its `control`
+    flag: 1,200 billed reads an hour for every running job (six overnight validates = the whole
+    50,000-read day in seven hours), and 3,600 an hour while paused. This listens to the job
+    document instead and answers from memory; a real read still happens every CTRL_BACKSTOP_SEC
+    in case the listener died quietly. Until the listener has delivered its first snapshot - or if
+    it cannot be attached at all (EDGELOG_CTRL_LISTEN=0, an old SDK, a test double) - every call
+    is a real read, exactly as before. Never raises from the listener side."""
+
+    def __init__(self, ref):
+        self.val, self.live, self.polled, self._watch = None, False, 0.0, None
+        if os.environ.get("EDGELOG_CTRL_LISTEN") == "0":
+            return
+        try:
+            self._watch = ref.on_snapshot(self._on)
+        except Exception:
+            self._watch = None
+
+    def _on(self, snaps, changes=None, read_time=None):
+        try:
+            for s in snaps or []:
+                self.val = (s.to_dict() or {}).get("control")
+                self.live = True
+        except Exception:
+            pass
+
+    def read(self, ref, max_age=CTRL_BACKSTOP_SEC):
+        now = time.time()
+        if self.live is True and now - self.polled < max_age:
+            return self.val
+        v = (ref.get().to_dict() or {}).get("control")
+        self.polled = now
+        self.val = v
+        return v
+
+    def close(self):
+        w, self._watch, self.live = self._watch, None, False
+        try:
+            if w is not None:
+                w.unsubscribe()
+        except Exception:
+            pass
 MIN_FREE_MEM_BYTES = 2.5 * 1024 ** 3   # do not claim more work below this much free RAM
 
 
@@ -2663,6 +2710,7 @@ class FirestoreQueue:
                             f"{job.get('strategy')} {job.get('instrument')}…")
                         last = [0.0]
                         last_pct = [-1]
+                        _jc = _JobCtrl(ref)
 
                         # The progress callback doubles as the STOP/PAUSE check: every
                         # CTRL_CHECK_SEC it reads the job's `control` flag. All control I/O is
@@ -2672,7 +2720,7 @@ class FirestoreQueue:
                         # (2026-09-07): with several jobs running at once, a same-value write
                         # every 1.5 s was thousands of billed web reads an hour per job for
                         # nothing the screen could show.
-                        def cb(done, total, _ref=ref, _last=last, _lp=last_pct):
+                        def cb(done, total, _ref=ref, _last=last, _lp=last_pct, _jc=_jc):
                             if not total or time.time() - _last[0] <= CTRL_CHECK_SEC:
                                 return
                             _last[0] = time.time()
@@ -2685,7 +2733,7 @@ class FirestoreQueue:
                                 return
                             _ref = self._live_ref(_ref)
                             try:
-                                ctrl = (_ref.get().to_dict() or {}).get("control")
+                                ctrl = _jc.read(_ref)
                                 fs_heal.HEALTH.note_ok()
                             except Exception as _ge:
                                 fs_heal.HEALTH.note_fail(_ge)
@@ -2697,7 +2745,7 @@ class FirestoreQueue:
                                     pass
                                 time.sleep(1.0)
                                 try:
-                                    ctrl = (_ref.get().to_dict() or {}).get("control")
+                                    ctrl = _jc.read(_ref, 15.0)
                                 except Exception:
                                     ctrl = None
                             if ctrl == "stop":
@@ -2751,6 +2799,7 @@ class FirestoreQueue:
                             log(f"  cancelled {snap.id} (stopped mid-run)")
                         finally:
                             _hb_stop.set()
+                            _jc.close()
                         _elapsed = time.time() - _t0
                         if patch.get("status") == "done":
                             patch["elapsed_s"] = round(_elapsed, 2)
