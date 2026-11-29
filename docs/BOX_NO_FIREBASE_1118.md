@@ -1,6 +1,6 @@
 # Box trades without Firebase (owner 11-18: "we shouldn't need firebase to trade")
 
-Status: SHIPPED to main (v90.85 603b3e83 + verifier follow-up), NOT deployed. Default unchanged (Firestore lease) until config sets lease_mode=local, which is the owner's word. Deploy needs MANAGER's word, after a close, with the book flat.
+Status: LIVE on the box since 2026-11-23. Box config.json has lease_mode=local and serving_hosts=["edgelog"], and the running qqq_exec logs "LOCAL lease held by host 'edgelog' -- Firestore is publish-only for this process" (checked 2026-11-29, box HEAD 38105cc9). Orders, the KILL file, rails, KEEL, signals and the PICK6 executor make no Firestore calls. Firestore is still used for: (1) publishing the book doc and bars (the WEBULL PAPER page goes stale if Firestore is down), and (2) reading the books_toggle doc at boot and at flat (if that read fails, the last applied books_toggle_applied.json stays in force). Rollback: remove lease_mode from config.json and restart the unit at a flat close.
 
 ## (a) Why the box touches Firebase today
 1. Lease READ before every send (cached 30 s): "may this host send?" Fail-closed, so a Firestore outage or quota 429 blocks orders. This is the 11-13 cause.
