@@ -204,6 +204,7 @@ def serve(instream=None, outstream=None):
 
 
 def main():
+    fs_mirror.OWN_PROCESS = True
     out = sys.stdout.buffer
     sys.stdout = sys.stderr
     serve(sys.stdin.buffer, out)

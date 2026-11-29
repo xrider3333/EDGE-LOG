@@ -3777,6 +3777,15 @@ def main(argv=None):
         # and skips a reading that has not moved, so this must hold the last PUBLISHED
         # report - not the last one taken - or the throttle would never see a slow drift.
         pc_load_last = {}
+        # LOCAL STORE (owner 11-29): keep tools/fs_mirror.py current with what this process writes, and on
+        # the primary host its local server + the one publisher. Every switch is OFF until
+        # C:/EdgeLog/fs_mirror/config.json turns it on -- see api/fs_local.py.
+        if a.firestore:
+            try:
+                from . import fs_local as _fs_local
+                _fs_local.start(q.db, primary=not _IS_WORKER, log=print)
+            except Exception as e:
+                print(f"[mirror] hook error: {type(e).__name__}: {e}")
         # The NT bridge watchdog runs on its OWN thread now -- see
         # _bridge_watchdog_thread for why. Nothing in the main loop republishes it.
         if a.firestore and not _IS_WORKER:

@@ -1,0 +1,168 @@
+"""api/fs_local.py (runner write-through + unchanged-write filter) and tools/fs_mirror_server.py,
+against the real Firestore SDK classes with the network commit replaced - no network, no real store."""
+import json
+import os
+import sys
+import threading
+import urllib.error
+import urllib.request
+
+import pytest
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
+import fs_mirror  # noqa: E402
+import fs_mirror_server  # noqa: E402
+from api import fs_local  # noqa: E402
+
+firestore = pytest.importorskip("google.cloud.firestore")
+from google.auth.credentials import AnonymousCredentials  # noqa: E402
+from google.cloud.firestore_v1 import batch as _batch, document as _doc, transaction as _txn  # noqa: E402
+
+U = "users/%s/" % fs_mirror.UID
+
+
+@pytest.fixture
+def env(tmp_path, monkeypatch):
+    monkeypatch.setenv("EDGELOG_FS_MIRROR_DB", str(tmp_path / "m.db"))
+    monkeypatch.setenv("EDGELOG_FS_MIRROR", "1")
+    sent = []
+
+    def fake_commit(self, *a, **k):
+        sent.append(len(self._write_pbs))
+        if getattr(self, "_boom", False):
+            raise RuntimeError("commit failed")
+        self._write_pbs = []
+        self.write_results = ["ok"] * sent[-1]
+        return self.write_results
+    monkeypatch.setattr(_batch.WriteBatch, "commit", fake_commit)
+    monkeypatch.setattr(_txn.Transaction, "_commit", fake_commit)
+    monkeypatch.setattr(_doc.DocumentReference, "delete", lambda self, *a, **k: sent.append(1))
+    fs_local._tl.__dict__.pop("con", None)
+    db = firestore.Client(project="t", credentials=AnonymousCredentials())
+    yield db, sent
+    fs_local.uninstall()
+    con = fs_local._tl.__dict__.pop("con", None)
+    if con is not None:
+        con.close()
+
+
+def _trade(db, i):
+    return db.document(U + "paper_trades/t%d" % i)
+
+
+def _pass(db, n=3, pnl=1.0, boom=False):
+    b = db.batch()
+    for i in range(n):
+        b.set(_trade(db, i), {"leg": "ORB", "pnl": pnl if i == 0 else 5.0,
+                              "createdAt": firestore.SERVER_TIMESTAMP}, merge=True)
+    if boom:
+        b._boom = True
+    return b.commit()
+
+
+def test_off_by_default_changes_nothing(env):
+    db, sent = env
+    assert fs_local.config() == {"server": False, "publish": False, "write_through": False, "dedupe": False}
+    fs_local.install(log=lambda m: None)
+    _pass(db)
+    _pass(db)
+    assert sent == [3, 3] and not os.path.exists(fs_mirror.db_path())
+
+
+def test_write_through_keeps_local_store_current(env):
+    db, sent = env
+    fs_local.install({"write_through": True}, log=lambda m: None)
+    _pass(db)
+    _pass(db)                                            # no dedupe: both passes go out in full
+    assert sent == [3, 3]
+    con = fs_mirror.connect()
+    d = fs_mirror.get(con, "paper_trades/t0")
+    assert d["leg"] == "ORB" and d["pnl"] == 1.0 and d["createdAt"]["__fs__"] == "ts"
+    _trade(db, 0).update({"pnl": 2.5, "x.y": 1, "gone": firestore.DELETE_FIELD})
+    _trade(db, 1).set({"only": True})                    # full replace
+    _trade(db, 2).delete()
+    assert fs_mirror.get(con, "paper_trades/t0")["pnl"] == 2.5
+    assert fs_mirror.get(con, "paper_trades/t0")["x"] == {"y": 1}
+    assert fs_mirror.get(con, "paper_trades/t1") == {"only": True}
+    assert fs_mirror.get(con, "paper_trades/t2") is None
+    assert fs_mirror.pending(con) == []                  # write-through never queues a push
+    db.document("other/x").set({"a": 1})                 # outside users/{uid}: passes, not stored
+    assert sent[-1] == 1
+    con.close()
+
+
+def test_dedupe_skips_unchanged_batched_sets_only(env, monkeypatch):
+    db, sent = env
+    fs_local.install({"write_through": True, "dedupe": True}, log=lambda m: None)
+    _pass(db)
+    assert _pass(db) == [] and sent == [3]               # identical pass: nothing sent, no commit
+    _pass(db, pnl=9.0)                                   # one doc changed -> one write
+    assert sent == [3, 1]
+    con = fs_mirror.connect()
+    assert fs_mirror.get(con, "paper_trades/t0")["pnl"] == 9.0
+    _trade(db, 1).set({"leg": "ORB", "pnl": 5.0, "createdAt": firestore.SERVER_TIMESTAMP}, merge=True)
+    assert sent == [3, 1, 1]                             # a single doc.set() is never filtered
+    t = db.transaction()
+    t.set(_trade(db, 1), {"leg": "ORB", "pnl": 5.0}, merge=True)
+    t._commit()
+    assert sent[-1] == 1                                 # nor is a transaction
+    monkeypatch.setattr(fs_local, "DEDUPE_MAX_AGE", 0.0)
+    _pass(db, pnl=9.0)
+    assert sent[-1] == 3                                 # older than the re-send age: all go again
+    con.close()
+
+
+def test_failed_commit_records_nothing(env):
+    db, sent = env
+    fs_local.install({"write_through": True, "dedupe": True}, log=lambda m: None)
+    with pytest.raises(RuntimeError):
+        _pass(db, boom=True)
+    con = fs_mirror.connect()
+    assert fs_mirror.get(con, "paper_trades/t0") is None
+    con.close()
+    _pass(db)
+    assert sent == [3, 3]                                # the retry sends everything
+
+
+def _http(port, method, path, body=None, headers=None):
+    req = urllib.request.Request("http://127.0.0.1:%d%s" % (port, path), method=method,
+                                 data=json.dumps(body).encode() if body is not None else None,
+                                 headers=dict({"Content-Type": "application/json"}, **(headers or {})))
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return r.status, json.loads(r.read().decode() or "null") if "json" in r.headers.get("Content-Type", "") else r.read().decode(), r.headers
+    except urllib.error.HTTPError as e:
+        return e.code, json.loads(e.read().decode() or "null"), e.headers
+
+
+def test_server_reads_writes_feed_and_guards(env):
+    con = fs_mirror.connect()
+    with con:
+        fs_mirror._upsert(con, "runs/1", {"name": "NOISE one", "famKey": "NOISE"})
+        fs_mirror._upsert(con, "runs/2", {"name": "ORB two", "famKey": "ORB"})
+    srv = fs_mirror_server.make_server(0)
+    port = srv.server_address[1]
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        assert _http(port, "GET", "/v1/doc/runs/1")[1]["data"]["name"] == "NOISE one"
+        assert _http(port, "GET", "/v1/doc/runs/9")[0] == 404
+        code, out, _ = _http(port, "GET", "/v1/coll/runs?fields=name&where=%5B%5B%22famKey%22%2C%22%3D%3D%22%2C%22ORB%22%5D%5D")
+        assert out == {"docs": [{"id": "2", "data": {"name": "ORB two"}}]}
+        seq = _http(port, "GET", "/v1/changes?since=0")[1]["seq"]
+        assert _http(port, "PUT", "/v1/doc/meta/note?from=T", {"a": 1})[0] == 200
+        ch = _http(port, "GET", "/v1/changes?since=%d&wait=2" % seq)[1]["changes"]
+        assert [c["path"] for c in ch] == ["meta/note"]
+        assert fs_mirror.get(con, "meta/note") == {"a": 1} and len(fs_mirror.pending(con)) == 1
+        assert _http(port, "PUT", "/v1/doc/backtests/j?from=T", {"a": 1})[0] == 403        # live path
+        assert _http(port, "PUT", "/v1/doc/meta/x", {"a": 1})[0] == 400                     # no sender
+        site = {"Origin": "https://xrider3333.github.io"}
+        code, _, hdr = _http(port, "GET", "/v1/doc/runs/1", headers=site)
+        assert code == 200 and hdr["Access-Control-Allow-Origin"] == site["Origin"]
+        assert _http(port, "GET", "/v1/doc/runs/1", headers={"Origin": "https://evil.example"})[0] == 403
+        assert _http(port, "PUT", "/v1/doc/meta/x?from=T", {"a": 1}, {"Origin": "https://evil.example"})[0] == 403
+        assert _http(port, "GET", "/v1/doc/runs/1", headers={"Host": "evil.example"})[0] == 403
+        assert "runs" in _http(port, "GET", "/v1/status")[1]
+    finally:
+        srv.shutdown()
+        srv.server_close()
+        con.close()

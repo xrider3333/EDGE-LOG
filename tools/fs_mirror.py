@@ -77,6 +77,7 @@ LIVE_DENY = [
 ]
 
 OPS = ("==", "!=", "<", "<=", ">", ">=", "in", "contains")
+OWN_PROCESS = False                          # True in the mirror's own CLI / MCP process (see _usage)
 
 
 class MirrorError(ValueError):
@@ -198,7 +199,11 @@ CREATE TABLE IF NOT EXISTS outbox(id INTEGER PRIMARY KEY AUTOINCREMENT, path TEX
   op TEXT NOT NULL, data TEXT NOT NULL, sender TEXT, ts REAL NOT NULL, pushed_at REAL);
 CREATE INDEX IF NOT EXISTS outbox_open ON outbox(pushed_at, id);
 CREATE TABLE IF NOT EXISTS pulls(coll TEXT PRIMARY KEY, at REAL, n INTEGER, mode TEXT, cursor TEXT);
+CREATE TABLE IF NOT EXISTS changes(seq INTEGER PRIMARY KEY AUTOINCREMENT, path TEXT NOT NULL,
+  op TEXT NOT NULL, ts REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS fps(path TEXT PRIMARY KEY, fp TEXT NOT NULL, at REAL NOT NULL);
 """
+CHANGES_KEEP = 200000                        # change-feed rows kept (older ones are trimmed)
 
 
 def connect(path=None):
@@ -276,6 +281,120 @@ def ls(con, coll, where=None, order_by=None, desc=False, limit=None, fields=None
     return rows
 
 
+def _note(con, path, op):
+    con.execute("INSERT INTO changes(path,op,ts) VALUES(?,?,?)", (path, op, time.time()))
+
+
+def changes_since(con, seq=0, limit=500):
+    """The change feed: (last seq, [{seq, path, op, ts}]) for every doc changed after `seq`."""
+    rows = con.execute("SELECT seq,path,op,ts FROM changes WHERE seq>? ORDER BY seq LIMIT ?",
+                       (int(seq), int(limit))).fetchall()
+    last = rows[-1]["seq"] if rows else (con.execute("SELECT MAX(seq) m FROM changes").fetchone()["m"] or 0)
+    return last, [dict(r) for r in rows]
+
+
+def trim_changes(con):
+    with con:
+        con.execute("DELETE FROM changes WHERE seq <= (SELECT MAX(seq) FROM changes) - ?", (CHANGES_KEEP,))
+
+
+def _upsert(con, p, data, pulled_at=None, update_time=None):
+    """Store one doc; add a change-feed row only when its content really changed. Returns changed."""
+    segs = p.split("/")
+    blob = _dumps(data)
+    old = con.execute("SELECT data FROM docs WHERE path=?", (p,)).fetchone()
+    con.execute("INSERT INTO docs(path,coll,id,data,update_time,pulled_at,dirty) VALUES(?,?,?,?,?,?,0) "
+                "ON CONFLICT(path) DO UPDATE SET data=excluded.data, pulled_at=excluded.pulled_at,"
+                "update_time=COALESCE(excluded.update_time, update_time)",
+                (p, "/".join(segs[:-1]), segs[-1], blob, update_time, pulled_at or time.time()))
+    if old is None or old["data"] != blob:
+        _note(con, p, "set")
+        return True
+    return False
+
+
+DROP = object()
+
+
+def _set_path(d, dotted, val):
+    cur = d
+    parts = dotted.split(".")
+    for part in parts[:-1]:
+        if not isinstance(cur.get(part), dict):
+            cur[part] = {}
+        cur = cur[part]
+    if val is DROP:
+        cur.pop(parts[-1], None)
+    else:
+        cur[parts[-1]] = val
+
+
+def localize(e, now=None):
+    """An enc()-ed write as it will read back: server-timestamp sentinels become `now`, delete
+    sentinels and other transforms (increment, array union) become DROP (the old value stays)."""
+    now = now or datetime.datetime.now(datetime.timezone.utc).isoformat()
+    if isinstance(e, list):
+        return [x for x in (localize(x, now) for x in e) if x is not DROP]
+    if isinstance(e, dict):
+        if e.get("__fs__") == "repr":
+            return {"__fs__": "ts", "v": now} if "server timestamp" in str(e.get("v")).lower() else DROP
+        if "__fs__" in e:
+            return e
+        return {k: localize(x, now) for k, x in e.items()}
+    return e
+
+
+def _merge_local(old, new):
+    out = dict(old)
+    for k, x in new.items():
+        if x is DROP:
+            out.pop(k, None)
+        elif isinstance(x, dict) and "__fs__" not in x:
+            out[k] = _merge_local(out[k] if isinstance(out.get(k), dict) else {}, x)
+        else:
+            out[k] = x
+    return out
+
+
+def record_many(con, ops):
+    """Write-through for a process that just wrote to Firestore: ops = [(path, op, enc-ed data)],
+    op in set / merge / update / delete. One transaction; nothing is queued for push."""
+    n = 0
+    with con:
+        for path, op, e in ops:
+            p = doc_path(path)
+            if op == "delete":
+                if con.execute("DELETE FROM docs WHERE path=?", (p,)).rowcount:
+                    _note(con, p, "delete")
+                    n += 1
+                continue
+            loc = localize(e or {})
+            if op == "set":
+                new = _merge_local({}, loc)
+            else:
+                r = con.execute("SELECT data FROM docs WHERE path=?", (p,)).fetchone()
+                new = json.loads(r["data"]) if r else {}
+                if op == "merge":
+                    new = _merge_local(new, loc)
+                else:                                   # update: keys are dotted field paths
+                    for k, x in loc.items():
+                        _set_path(new, k, x)
+            n += 1 if _upsert(con, p, new) else 0
+    return n
+
+
+def fp_fresh(con, path, fp, max_age_sec=86400.0):
+    """True when exactly this write was sent for this doc less than max_age_sec ago."""
+    r = con.execute("SELECT fp, at FROM fps WHERE path=?", (path,)).fetchone()
+    return bool(r) and r["fp"] == fp and (time.time() - r["at"]) < max_age_sec
+
+
+def fp_store(con, items):
+    now = time.time()
+    with con:
+        con.executemany("INSERT OR REPLACE INTO fps(path,fp,at) VALUES(?,?,?)", [(p, f, now) for p, f in items])
+
+
 def put(con, path, data, sender, merge=True):
     """Change a doc in the mirror now and queue the same change for the next push."""
     p = doc_path(path)
@@ -298,6 +417,7 @@ def put(con, path, data, sender, merge=True):
                     (p, "/".join(segs[:-1]), segs[-1], _dumps(new)))
         cur = con.execute("INSERT INTO outbox(path,op,data,sender,ts) VALUES(?,?,?,?,?)",
                           (p, "merge" if merge else "set", _dumps(data), sender.strip(), time.time()))
+        _note(con, p, "merge" if merge else "set")
     return cur.lastrowid
 
 
@@ -384,13 +504,10 @@ def record(path, data):
         return False
     try:
         p = doc_path(path)
-        segs = p.split("/")
         con = connect()
         try:
             with con:
-                con.execute("INSERT INTO docs(path,coll,id,data,pulled_at,dirty) VALUES(?,?,?,?,?,0) "
-                            "ON CONFLICT(path) DO UPDATE SET data=excluded.data, pulled_at=excluded.pulled_at",
-                            (p, "/".join(segs[:-1]), segs[-1], _dumps(enc(data)), time.time()))
+                _upsert(con, p, enc(data))
         finally:
             con.close()
         return True
@@ -416,7 +533,8 @@ def _usage():
         if REPO not in sys.path:
             sys.path.insert(0, REPO)
         from api import fs_usage
-        fs_usage.set_caller(CALLER)
+        if OWN_PROCESS:                 # never relabel a host process (the runner is exempt as 'runner')
+            fs_usage.set_caller(CALLER)
         return fs_usage
     except Exception:
         return None
@@ -498,15 +616,13 @@ def pull(con, db, colls=None, full=False, max_reads=MAX_READS, log=print):
                 if p in dirty:
                     continue                    # unpushed local change wins until it is pushed
                 ut = getattr(snap, "update_time", None)
-                con.execute("INSERT INTO docs(path,coll,id,data,update_time,pulled_at,dirty) "
-                            "VALUES(?,?,?,?,?,?,0) ON CONFLICT(path) DO UPDATE SET data=excluded.data,"
-                            "update_time=excluded.update_time, pulled_at=excluded.pulled_at",
-                            (p, coll, snap.id, _dumps(d), ut.isoformat() if ut else None, now))
+                _upsert(con, p, d, pulled_at=now, update_time=ut.isoformat() if ut else None)
             gone = 0
             if mode == "full" and not partial:
                 for r in con.execute("SELECT path FROM docs WHERE coll=? AND dirty=0", (coll,)).fetchall():
                     if r["path"] not in seen:
                         con.execute("DELETE FROM docs WHERE path=?", (r["path"],))
+                        _note(con, r["path"], "delete")
                         gone += 1
             if not partial:
                 con.execute("INSERT OR REPLACE INTO pulls(coll,at,n,mode,cursor) VALUES(?,?,?,?,?)",
@@ -619,6 +735,8 @@ def main(argv=None):
     p.add_argument("--from", dest="sender", required=True)
     p.add_argument("--replace", action="store_true")
     a = ap.parse_args(argv)
+    global OWN_PROCESS
+    OWN_PROCESS = True
     con = connect()
     try:
         if a.cmd == "status":

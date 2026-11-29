@@ -1,0 +1,268 @@
+# -*- coding: utf-8 -*-
+"""api/fs_local.py -- makes a runner process keep the LOCAL store (tools/fs_mirror.py) current, and
+lets it stop re-sending writes that change nothing.
+
+Owner direction 2026-11-29: the local store on the PC is the top of the stack and Firestore follows
+it. The runner has ~170 call sites that write Firestore; rather than edit each, this hooks the
+Firestore SDK's own write path in this process (the same place api/fs_usage.py counts):
+
+  WRITE-THROUGH ("write_through"): every set / merge / update / delete this process commits under
+    users/{uid}/ is also applied to the local store right after the commit succeeds, so the local
+    store always has what the runner wrote - with no Firestore read. Firestore gets exactly what it
+    got before.
+
+  UNCHANGED-WRITE FILTER ("dedupe"): a BATCHED set whose content is byte-for-byte what this PC last
+    sent for that doc, less than 24 h ago, is not sent again. This is the 11-26 pattern: one process
+    made 48.5k writes in blocks of 400 by re-sending the same docs every pass. Rules that keep it
+    safe:
+      * only batch.set() on a plain WriteBatch - never a transaction, never a single doc.set(),
+        never update() or delete(); those always go through;
+      * a doc is re-sent at least once every 24 h even if unchanged, so a field someone else removed
+        is re-asserted daily (paper.py's roll-artifact mark relies on being re-asserted);
+      * server-timestamp fields do not count as a change (a doc whose only difference is a fresh
+        createdAt is unchanged);
+      * a failed commit records nothing, so the next pass sends everything again.
+    What it gives up: between two re-sends (max 24 h) the runner no longer overwrites a change made
+    to that doc from somewhere else.
+
+  "server" / "publish": the primary runner also hosts the local HTTP server and the one publisher
+    (tools/fs_mirror_server.py).
+
+SWITCHES: <EDGELOG_HOME>/fs_mirror/config.json  {"server": true, "publish": true,
+  "write_through": true, "dedupe": false}  - every switch defaults to OFF, so this file is inert
+  until the config says otherwise. EDGELOG_FS_LOCAL=0 turns everything off regardless.
+Nothing here may ever break a write: every local step is wrapped, and on any error the original
+SDK call still runs.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import sys
+import threading
+
+_TOOLS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools")
+DEDUPE_MAX_AGE = 86400.0
+STATS = {"recorded": 0, "skipped": 0, "errors": 0}
+_state = {"installed": False, "cfg": {}}
+_tl = threading.local()
+
+
+def _fm():
+    if _TOOLS not in sys.path:
+        sys.path.insert(0, _TOOLS)
+    import fs_mirror
+    return fs_mirror
+
+
+def config():
+    cfg = {"server": False, "publish": False, "write_through": False, "dedupe": False}
+    if os.environ.get("EDGELOG_FS_LOCAL") == "0":
+        return cfg
+    try:
+        p = os.path.join(os.path.dirname(_fm().db_path()), "config.json")
+        with open(p, encoding="utf-8") as f:
+            for k, v in (json.load(f) or {}).items():
+                if k in cfg:
+                    cfg[k] = bool(v)
+    except Exception:
+        pass
+    return cfg
+
+
+def _con():
+    con = getattr(_tl, "con", None)
+    if con is None:
+        con = _tl.con = _fm().connect()
+    return con
+
+
+def _rel(reference):
+    """The doc's path under users/{uid}/, or None for anything else."""
+    try:
+        fm = _fm()
+        pre = "users/%s/" % fm.UID
+        p = reference.path
+        return p[len(pre):] if p.startswith(pre) else None
+    except Exception:
+        return None
+
+
+def _strip_ts(e):
+    """The enc()-ed write without its server-timestamp fields (they never count as a change)."""
+    if isinstance(e, dict):
+        if e.get("__fs__") == "repr" and "server timestamp" in str(e.get("v")).lower():
+            return None
+        return {k: _strip_ts(x) for k, x in e.items()}
+    if isinstance(e, list):
+        return [_strip_ts(x) for x in e]
+    return e
+
+
+def fingerprint(e, merge):
+    blob = json.dumps(_strip_ts(e), sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha1((("M" if merge else "S") + blob).encode("utf-8")).hexdigest()
+
+
+def _ops(batch):
+    ops = batch.__dict__.get("_fsl_ops")
+    if ops is None:
+        ops = batch.__dict__["_fsl_ops"] = []
+    return ops
+
+
+def _after_commit(ops):
+    """Apply committed writes to the local store and remember what was sent. Never raises."""
+    if not ops:
+        return
+    cfg = _state["cfg"]
+    try:
+        fm, con = _fm(), _con()
+        if cfg.get("write_through"):
+            STATS["recorded"] += fm.record_many(con, [(p, op, e) for p, op, e, _fp in ops])
+        fps = [(p, fp) for p, _op, _e, fp in ops if fp]
+        if fps:
+            fm.fp_store(con, fps)
+    except Exception:
+        STATS["errors"] += 1
+
+
+def install(cfg=None, log=print):
+    """Hook the Firestore SDK write path in this process. Idempotent. Returns the config in force."""
+    cfg = dict(cfg if cfg is not None else config())
+    _state["cfg"] = cfg
+    if _state["installed"] or not (cfg.get("write_through") or cfg.get("dedupe")):
+        return cfg
+    try:
+        from google.cloud.firestore_v1 import base_batch, batch as _batch, document as _doc
+        from google.cloud.firestore_v1 import transaction as _txn
+        fm = _fm()
+    except Exception as e:
+        log("[mirror] write hook not installed: %s: %s" % (type(e).__name__, e))
+        return cfg
+
+    o_set, o_update, o_delete = (base_batch.BaseWriteBatch.set, base_batch.BaseWriteBatch.update,
+                                 base_batch.BaseWriteBatch.delete)
+    o_commit, o_tcommit, o_docset = (_batch.WriteBatch.commit, _txn.Transaction._commit,
+                                     _doc.DocumentReference.set)
+    o_docdel = _doc.DocumentReference.delete
+
+    def b_set(self, reference, document_data, merge=False):
+        rel = e = fp = None
+        try:
+            rel = _rel(reference)
+            if rel is not None:
+                e = fm.enc(document_data)
+                if isinstance(merge, bool):
+                    fp = fingerprint(e, merge)
+                    if (_state["cfg"].get("dedupe") and not isinstance(self, _txn.Transaction)
+                            and not getattr(_tl, "single", False)
+                            and fm.fp_fresh(_con(), rel, fp, DEDUPE_MAX_AGE)):
+                        self.__dict__["_fsl_skipped"] = self.__dict__.get("_fsl_skipped", 0) + 1
+                        STATS["skipped"] += 1
+                        return None
+        except Exception:
+            STATS["errors"] += 1
+            rel = None
+        r = o_set(self, reference, document_data, merge)
+        if rel is not None:
+            _ops(self).append((rel, "merge" if merge else "set", e, fp))
+        return r
+
+    def b_update(self, reference, field_updates, option=None):
+        r = o_update(self, reference, field_updates, option)
+        try:
+            rel = _rel(reference)
+            if rel is not None and all(isinstance(k, str) for k in field_updates):
+                _ops(self).append((rel, "update", fm.enc(field_updates), None))
+        except Exception:
+            STATS["errors"] += 1
+        return r
+
+    def b_delete(self, reference, option=None):
+        r = o_delete(self, reference, option)
+        try:
+            rel = _rel(reference)
+            if rel is not None:
+                _ops(self).append((rel, "delete", None, None))
+        except Exception:
+            STATS["errors"] += 1
+        return r
+
+    def b_commit(self, *a, **k):
+        ops = self.__dict__.pop("_fsl_ops", None)
+        skipped = self.__dict__.pop("_fsl_skipped", 0)
+        if skipped and not self._write_pbs and not isinstance(self, _txn.Transaction):
+            self.write_results = []                 # every set in this batch was unchanged
+            return []
+        res = o_commit(self, *a, **k)
+        _after_commit(ops)
+        return res
+
+    def t_commit(self, *a, **k):
+        ops = self.__dict__.pop("_fsl_ops", None)
+        res = o_tcommit(self, *a, **k)
+        _after_commit(ops)
+        return res
+
+    def d_set(self, *a, **k):
+        was = getattr(_tl, "single", False)
+        _tl.single = True                           # a single doc.set() is never filtered
+        try:
+            return o_docset(self, *a, **k)
+        finally:
+            _tl.single = was
+
+    def d_delete(self, *a, **k):                    # doc.delete() commits directly, not via a batch
+        r = o_docdel(self, *a, **k)
+        rel = _rel(self)
+        if rel is not None:
+            _after_commit([(rel, "delete", None, None)])
+        return r
+
+    _doc.DocumentReference.delete = d_delete
+    base_batch.BaseWriteBatch.set = b_set
+    base_batch.BaseWriteBatch.update = b_update
+    base_batch.BaseWriteBatch.delete = b_delete
+    _batch.WriteBatch.commit = b_commit
+    _txn.Transaction._commit = t_commit
+    _doc.DocumentReference.set = d_set
+    _state["installed"] = True
+    _state["undo"] = lambda: (setattr(base_batch.BaseWriteBatch, "set", o_set),
+                              setattr(base_batch.BaseWriteBatch, "update", o_update),
+                              setattr(base_batch.BaseWriteBatch, "delete", o_delete),
+                              setattr(_batch.WriteBatch, "commit", o_commit),
+                              setattr(_txn.Transaction, "_commit", o_tcommit),
+                              setattr(_doc.DocumentReference, "set", o_docset),
+                              setattr(_doc.DocumentReference, "delete", o_docdel),
+                              _state.update(installed=False))
+    log("[mirror] runner writes: local store kept current%s"
+        % (" + unchanged batched writes skipped (re-sent every 24 h)" if cfg.get("dedupe") else ""))
+    return cfg
+
+
+def uninstall():
+    undo = _state.pop("undo", None)
+    if undo:
+        undo()
+
+
+def start(db, primary=True, log=print):
+    """Called once by the runner after its Firestore client exists. Never raises."""
+    try:
+        cfg = install(log=log)
+        if primary and (cfg.get("server") or cfg.get("publish")):
+            if _TOOLS not in sys.path:
+                sys.path.insert(0, _TOOLS)
+            import fs_mirror_server as srv
+            if cfg.get("server"):
+                srv.serve_in_thread(log=log)
+            if cfg.get("publish"):
+                threading.Thread(target=srv.publish_loop, args=(db,), kwargs={"log": log},
+                                 daemon=True, name="fs-mirror-publish").start()
+                log("[mirror] publisher: ON (changed docs only, every %gs)" % srv.PUBLISH_EVERY)
+        return cfg
+    except Exception as e:
+        log("[mirror] not started: %s: %s" % (type(e).__name__, e))
+        return {}

@@ -1,0 +1,225 @@
+# -*- coding: utf-8 -*-
+"""fs_mirror_server.py -- the local EDGE-LOG store (tools/fs_mirror.py) over HTTP on this PC, plus
+the ONE publisher that sends local changes on to Firestore.
+
+Owner direction 2026-11-29: the local store is the top of the stack; Firestore / GitHub follow it
+so the site still works away from the PC. This file is what the page and local tools talk to.
+
+    GET  /v1/status                               text status (same as `fs_mirror.py status`)
+    GET  /v1/doc/<collection>/<doc>               {"path", "data"}            404 when not stored
+    GET  /v1/coll/<collection>?limit=&order_by=&desc=1&fields=a,b&where=<json [[f,op,v],...]>
+                                                  {"docs": [{"id", "data"}]}
+    PUT  /v1/doc/<collection>/<doc>?from=NAME[&replace=1]   body = JSON object
+                                                  local now + queued for the publisher; live paths 403
+    GET  /v1/changes?since=<seq>[&wait=25]        {"seq", "changes": [{seq, path, op, ts}]} - long poll
+
+SAFETY: binds 127.0.0.1 only. A request must carry a Host of 127.0.0.1 / localhost (no DNS rebind)
+and, when it has an Origin, one on the allow list (the site, or a localhost page) - so another web
+site open in the browser can neither read the data nor queue a write. No Firestore credentials are
+ever served. Values use the store's JSON form (timestamps are {"__fs__": "ts", "v": ISO}).
+
+RUN: the primary runner starts it (api/fs_local.py, switch "server" in
+<EDGELOG_HOME>/fs_mirror/config.json). By hand:  python tools/fs_mirror_server.py [--port 8791] [--publish]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, unquote, urlsplit
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fs_mirror  # noqa: E402
+
+PORT = 8791
+ORIGINS = ("https://xrider3333.github.io",)
+_LOCAL = re.compile(r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$")
+_HOST = re.compile(r"^(localhost|127\.0\.0\.1)(:\d+)?$")
+MAX_BODY = 1100000
+PUBLISH_EVERY = 60.0
+PUBLISH_MAX = 500                      # docs per publisher pass
+
+
+def origin_ok(origin):
+    return (not origin) or origin in ORIGINS or bool(_LOCAL.match(origin))
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "edgelog-mirror/1"
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *a):          # quiet: the runner log is not an access log
+        pass
+
+    def _cors(self):
+        o = self.headers.get("Origin")
+        if o and origin_ok(o):
+            self.send_header("Access-Control-Allow-Origin", o)
+            self.send_header("Vary", "Origin")
+            self.send_header("Access-Control-Allow-Methods", "GET, PUT, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type")
+            self.send_header("Access-Control-Allow-Private-Network", "true")
+            self.send_header("Access-Control-Max-Age", "600")
+
+    def _send(self, code, obj):
+        body = (obj if isinstance(obj, str) else json.dumps(obj, ensure_ascii=False)).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "text/plain; charset=utf-8" if isinstance(obj, str)
+                         else "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Connection", "close")
+        self.close_connection = True
+        self._cors()
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _guard(self):
+        if not _HOST.match(self.headers.get("Host") or "") or not origin_ok(self.headers.get("Origin")):
+            self._send(403, {"error": "forbidden"})
+            return False
+        return True
+
+    def do_OPTIONS(self):
+        if not self._guard():
+            return
+        self.send_response(204)
+        self.send_header("Content-Length", "0")
+        self.send_header("Connection", "close")
+        self.close_connection = True
+        self._cors()
+        self.end_headers()
+
+    def _route(self):
+        u = urlsplit(self.path)
+        q = {k: v[-1] for k, v in parse_qs(u.query).items()}
+        parts = [unquote(x) for x in u.path.strip("/").split("/")]
+        return parts, q
+
+    def do_GET(self):
+        if not self._guard():
+            return
+        parts, q = self._route()
+        con = fs_mirror.connect()
+        try:
+            if parts == ["v1", "status"]:
+                return self._send(200, fs_mirror.status(con))
+            if parts[:2] == ["v1", "doc"] and len(parts) > 2:
+                p = fs_mirror.doc_path("/".join(parts[2:]))
+                d = fs_mirror.get(con, p)
+                return self._send(404, {"error": "not stored", "path": p}) if d is None \
+                    else self._send(200, {"path": p, "data": d})
+            if parts[:2] == ["v1", "coll"] and len(parts) > 2:
+                rows = fs_mirror.ls(con, "/".join(parts[2:]),
+                                    json.loads(q["where"]) if q.get("where") else None,
+                                    q.get("order_by"), q.get("desc") in ("1", "true"),
+                                    int(q["limit"]) if q.get("limit") else None,
+                                    q["fields"].split(",") if q.get("fields") else None)
+                return self._send(200, {"docs": [{"id": i, "data": d} for i, d in rows]})
+            if parts == ["v1", "changes"]:
+                since = int(q.get("since") or 0)
+                end = time.time() + min(max(float(q.get("wait") or 0), 0.0), 25.0)
+                while True:
+                    seq, rows = fs_mirror.changes_since(con, since)
+                    if rows or time.time() >= end:
+                        return self._send(200, {"seq": seq, "changes": rows})
+                    time.sleep(0.5)
+            self._send(404, {"error": "unknown route"})
+        except (fs_mirror.MirrorError, ValueError) as e:
+            self._send(400, {"error": str(e)})
+        except Exception as e:
+            self._send(500, {"error": "%s: %s" % (type(e).__name__, e)})
+        finally:
+            con.close()
+
+    def do_PUT(self):
+        if not self._guard():
+            return
+        parts, q = self._route()
+        if parts[:2] != ["v1", "doc"] or len(parts) < 4:
+            return self._send(404, {"error": "unknown route"})
+        if "json" not in (self.headers.get("Content-Type") or "").lower():
+            return self._send(415, {"error": "Content-Type must be application/json"})
+        n = int(self.headers.get("Content-Length") or 0)
+        if n <= 0 or n > MAX_BODY:
+            return self._send(413, {"error": "body must be 1..%d bytes" % MAX_BODY})
+        con = fs_mirror.connect()
+        try:
+            data = json.loads(self.rfile.read(n).decode("utf-8"))
+            sid = fs_mirror.put(con, "/".join(parts[2:]), data, q.get("from") or "",
+                                merge=q.get("replace") not in ("1", "true"))
+            self._send(200, {"queued": sid})
+        except fs_mirror.MirrorError as e:
+            self._send(403 if str(e).startswith("REFUSED") else 400, {"error": str(e)})
+        except ValueError as e:
+            self._send(400, {"error": "bad JSON: %s" % e})
+        except Exception as e:
+            self._send(500, {"error": "%s: %s" % (type(e).__name__, e)})
+        finally:
+            con.close()
+
+
+def make_server(port=PORT):
+    srv = ThreadingHTTPServer(("127.0.0.1", int(port)), Handler)
+    srv.daemon_threads = True
+    return srv
+
+
+def serve_in_thread(port=PORT, log=print):
+    """Start the server on a daemon thread. Returns it, or None when the port is taken."""
+    try:
+        srv = make_server(port)
+    except OSError as e:
+        log("[mirror] local server NOT started on 127.0.0.1:%s (%s)" % (port, e))
+        return None
+    threading.Thread(target=srv.serve_forever, daemon=True, name="fs-mirror-server").start()
+    log("[mirror] local server: ON at http://127.0.0.1:%s" % port)
+    return srv
+
+
+def publish_loop(db, stop=None, every=PUBLISH_EVERY, log=print):
+    """THE publisher: every `every` seconds send what is waiting in the outbox (changed docs only,
+    one write per doc, budgeted). Never raises; says a failure once per 10 minutes."""
+    stop = stop or threading.Event()
+    last_err = 0.0
+    while not stop.wait(every):
+        con = None
+        try:
+            con = fs_mirror.connect()
+            if fs_mirror.pending(con):
+                fs_mirror.push(con, db, max_writes=PUBLISH_MAX, log=lambda m: log("[mirror] " + m.replace("[push] ", "publish: ")))
+            fs_mirror.trim_changes(con)
+        except Exception as e:
+            if time.time() - last_err > 600:
+                last_err = time.time()
+                log("[mirror] publish skipped: %s: %s" % (type(e).__name__, e))
+        finally:
+            if con is not None:
+                con.close()
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Local EDGE-LOG store over HTTP (127.0.0.1 only)")
+    ap.add_argument("--port", type=int, default=PORT)
+    ap.add_argument("--publish", action="store_true", help="also run the publisher to Firestore")
+    a = ap.parse_args(argv)
+    fs_mirror.OWN_PROCESS = True
+    if a.publish:
+        threading.Thread(target=publish_loop, args=(fs_mirror.firestore_client(),), daemon=True,
+                         name="fs-mirror-publish").start()
+    srv = make_server(a.port)
+    print("[mirror] local server at http://127.0.0.1:%d (Ctrl+C stops)" % a.port, flush=True)
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
