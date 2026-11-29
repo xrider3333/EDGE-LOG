@@ -125,6 +125,19 @@ def real_client():
     return firestore.client()
 
 
+def read_client(live=False):
+    """get / list read the local mirror (0 Firestore reads) unless --live or it is missing / old."""
+    if not live:
+        try:
+            import fs_mirror
+            db = fs_mirror.reader('board')
+            if db is not None:
+                return db
+        except Exception:
+            pass
+    return real_client()
+
+
 def _user(db):
     return db.collection('users').document(UID)
 
@@ -232,6 +245,11 @@ def write_row(db, rid, row):
     """THE ONE PLACE A BOARD ROW IS WRITTEN. Every command goes through here, so no path can
     change a row and leave the index behind - which would show the owner a stale board."""
     row_ref(db, rid).set(row)
+    try:                                        # write-through to the local mirror (tools/fs_mirror.py)
+        import fs_mirror
+        fs_mirror.record('board/%s' % rid, row)
+    except Exception:
+        pass
     try:
         index_write_row(db, rid, row)
     except Exception as e:
@@ -619,7 +637,9 @@ def main(argv=None):
     common(q)
     q = sub.add_parser('get')
     q.add_argument('id')
+    q.add_argument('--live', action='store_true', help='read Firestore, not the local mirror')
     q = sub.add_parser('list')
+    q.add_argument('--live', action='store_true', help='read Firestore, not the local mirror')
     q.add_argument('--tab', default=None)
     q.add_argument('--open', dest='only_open', action='store_true')
     q = sub.add_parser('meta')
@@ -641,7 +661,7 @@ def main(argv=None):
         return 2
     try:
         # a dry run still READS, so it can show what would change - it only never writes
-        db = real_client()
+        db = read_client(a.live) if a.cmd in ('get', 'list') else real_client()
         if a.cmd in ('set', 'add'):
             opts = {'why': a.why, 'title': a.title, 'who': a.who, 'date': a.date,
                     'label': a.label, 'order': a.order, 'frm': a.frm, 'dry': a.dry,

@@ -315,6 +315,89 @@ def pending(con):
     return [(p, op, d, ids) for p, (op, d, ids) in out.items()]
 
 
+# ---- for other tools: read from the mirror, tell the mirror about a live write -----------------
+class _Snap(object):
+    def __init__(self, id_, data):
+        self.id, self._d, self.exists = id_, data, data is not None
+
+    def to_dict(self):
+        return dec(self._d) if self._d is not None else None
+
+
+class _Ref(object):
+    """Just enough of a Firestore reference for a tool's READ path: collection / document /
+    get / stream. It has no set / update / batch on purpose - a write through it is an error."""
+
+    def __init__(self, con, path):
+        self._con, self._path = con, path
+
+    def collection(self, n):
+        return _Ref(self._con, self._path + "/" + n)
+
+    def document(self, n):
+        return _Ref(self._con, self._path + "/" + n)
+
+    def get(self, transaction=None):
+        p = doc_path(self._path)
+        return _Snap(p.rsplit("/", 1)[1], get(self._con, p))
+
+    def stream(self):
+        return iter([_Snap(i, d) for i, d in ls(self._con, self._path)])
+
+
+class MirrorClient(object):
+    def __init__(self, con):
+        self._con = con
+
+    def collection(self, n):
+        return _Ref(self._con, n)
+
+
+def enabled():
+    return os.environ.get("EDGELOG_FS_MIRROR", "1") != "0"
+
+
+def reader(coll, max_age_h=36.0, log=None):
+    """A read-only client over the mirror for `coll`, or None when the caller must read Firestore
+    (mirror off, collection never pulled whole, or its last pull older than max_age_h)."""
+    if not enabled() or not os.path.exists(db_path()):
+        return None
+    try:
+        con = connect()
+        r = con.execute("SELECT at FROM pulls WHERE coll=?", (coll_path(coll),)).fetchone()
+        age = (time.time() - r["at"]) / 3600.0 if r else None
+        if age is None or age > max_age_h:
+            con.close()
+            return None
+        (log or (lambda m: sys.stderr.write(m + "\n")))(
+            "[mirror] %s read from the local mirror (pulled %.1f h ago, plus this PC's own writes); "
+            "--live reads Firestore" % (coll, age))
+        return MirrorClient(con)
+    except Exception:
+        return None
+
+
+def record(path, data):
+    """Write-through: a tool that just wrote `data` to Firestore tells the mirror, so the next
+    mirror read on this PC shows it. Best effort - never raises, never queues anything."""
+    if not enabled() or not os.path.exists(db_path()):
+        return False
+    try:
+        p = doc_path(path)
+        segs = p.split("/")
+        con = connect()
+        try:
+            with con:
+                con.execute("INSERT INTO docs(path,coll,id,data,pulled_at,dirty) VALUES(?,?,?,?,?,0) "
+                            "ON CONFLICT(path) DO UPDATE SET data=excluded.data, pulled_at=excluded.pulled_at",
+                            (p, "/".join(segs[:-1]), segs[-1], _dumps(enc(data)), time.time()))
+        finally:
+            con.close()
+        return True
+    except Exception:
+        return False
+
+
 # ---- Firestore side ---------------------------------------------------------------------------
 def firestore_client():
     import firebase_admin

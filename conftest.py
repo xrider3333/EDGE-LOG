@@ -6,6 +6,9 @@ fixtures. Deliberately imports NO streamlit and touches NO real data files, so t
 suite runs anywhere (CI included) with only requirements-dev.txt.
 """
 import os
+
+# tests never read or write the real local Firestore mirror (tools/fs_mirror.py); a test opts in.
+os.environ.setdefault("EDGELOG_FS_MIRROR", "0")
 import sys
 
 import pytest

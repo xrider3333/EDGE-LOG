@@ -148,10 +148,34 @@ def _apply(db, ref, mutate):
             t.set(ref, new)
             return new
 
-        return _txn(txn)
+        new = _txn(txn)
+        _mirror_record(ref, new)
+        return new
     new = mutate(_read(ref))
     ref.set(new)
     return new
+
+
+def _mirror_record(ref, new):
+    """Tell the local Firestore mirror (tools/fs_mirror.py) about a write, so `list` sees it."""
+    try:
+        import fs_mirror
+        fs_mirror.record(ref.path, new)
+    except Exception:
+        pass
+
+
+def _list_client(live):
+    """`list` reads the local mirror (0 Firestore reads) unless --live or the mirror is missing / old."""
+    if not live:
+        try:
+            import fs_mirror
+            db = fs_mirror.reader("meta")
+            if db is not None:
+                return db
+        except Exception:
+            pass
+    return real_client()
 
 
 def _dry_or_apply(db, ref, mutate, dry):
@@ -542,7 +566,8 @@ def build_parser():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    sub.add_parser("list")
+    ls_ = sub.add_parser("list")
+    ls_.add_argument("--live", action="store_true", help="read Firestore, not the local mirror")
 
     a = sub.add_parser("add")
     a.add_argument("ids", nargs="+", type=int)
@@ -619,9 +644,13 @@ def main():
         wf = lb = None
         if args.cmd == "research":
             wf, lb = research_numbers(args)     # a retired / bad number flag is refused before any client is built
-        db = real_client()
         if args.cmd == "list":
-            cmd_list(db)
+            cmd_list(_list_client(args.live))
+            db = None
+        else:
+            db = real_client()
+        if args.cmd == "list":
+            pass
         elif args.cmd == "add":
             cmd_add(db, args.ids, args.family, args.lane, args.verdict, args.note, args.frm,
                     args.force, args.dry)

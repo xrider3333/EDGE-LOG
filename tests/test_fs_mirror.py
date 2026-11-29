@@ -192,3 +192,23 @@ def test_mcp_wire(env, monkeypatch):
     by = {m["id"]: m for m in msgs if "id" in m}
     assert "1 doc(s) written" in by[7]["result"]["content"][0]["text"] and db.at("meta/watch")["v"] == 9
     assert "outbox: 0" in by[8]["result"]["content"][0]["text"]
+
+
+def test_reader_and_write_through(env, monkeypatch):
+    con, db = env
+    assert fs_mirror.reader("board", log=quiet) is None            # tests default: mirror off
+    monkeypatch.setenv("EDGELOG_FS_MIRROR", "1")
+    assert fs_mirror.reader("runs", log=quiet) is None             # never pulled -> read Firestore
+    fs_mirror.pull(con, db, ["runs", "meta"], log=quiet)
+    n = len(db.reads)
+    m = fs_mirror.reader("runs", log=quiet)
+    user = m.collection("users").document(fs_mirror.UID)
+    assert user.collection("runs").document("1").get().to_dict()["name"] == "NOISE one"
+    assert not user.collection("runs").document("99").get().exists
+    assert sorted(s.id for s in user.collection("runs").stream()) == ["1", "2"]
+    assert isinstance(user.collection("runs").document("2").get().to_dict()["at"], datetime.datetime)
+    assert not hasattr(user.collection("runs").document("1"), "set")
+    assert fs_mirror.record("users/%s/meta/watch" % fs_mirror.UID, {"v": 7})
+    assert m.collection("users").document(fs_mirror.UID).collection("meta").document("watch").get().to_dict() == {"v": 7}
+    assert fs_mirror.pending(con) == [] and len(db.reads) == n
+    assert fs_mirror.reader("runs", max_age_h=0, log=quiet) is None
