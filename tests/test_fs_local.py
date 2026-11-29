@@ -62,7 +62,8 @@ def _pass(db, n=3, pnl=1.0, boom=False):
 
 def test_off_by_default_changes_nothing(env):
     db, sent = env
-    assert fs_local.config() == {"server": False, "publish": False, "write_through": False, "dedupe": False}
+    assert fs_local.config() == {"server": False, "publish": False, "write_through": False, "dedupe": False,
+                                 "throttle": {}}
     fs_local.install(log=lambda m: None)
     _pass(db)
     _pass(db)
@@ -166,3 +167,31 @@ def test_server_reads_writes_feed_and_guards(env):
         srv.shutdown()
         srv.server_close()
         con.close()
+
+
+def test_local_first_status_doc(env, monkeypatch):
+    db, sent = env
+    rule = {"meta/pc_load": {"every": 170, "ignore": ["ts"]}}
+    fs_local.install({"write_through": True, "throttle": rule}, log=lambda m: None)
+    ref = db.document(U + "meta/pc_load")
+    con = fs_mirror.connect()
+    ref.set({"cpu": 10, "ts": 1})
+    assert sent == [1]
+    ref.set({"cpu": 10, "ts": 2})                     # only the clock moved: local only
+    assert sent == [1] and fs_mirror.get(con, "meta/pc_load")["ts"] == 2
+    b = db.batch()
+    b.set(ref, {"cpu": 10, "ts": 3})
+    b.commit()
+    assert sent == [1] and fs_mirror.get(con, "meta/pc_load")["ts"] == 3
+    ref.set({"cpu": 55, "ts": 4})                     # real content changed: sent at once
+    assert sent == [1, 1]
+    real = fs_mirror.time.time
+    monkeypatch.setattr(fs_mirror.time, "time", lambda: real() + 200)
+    ref.set({"cpu": 55, "ts": 5})                     # `every` seconds passed: sent again
+    assert sent == [1, 1, 1]
+    monkeypatch.setattr(fs_mirror.time, "time", real)
+    db.document(U + "meta/other").set({"a": 1})
+    db.document(U + "meta/other").set({"a": 1})       # a doc with no rule always goes through
+    assert sent == [1, 1, 1, 1, 1]
+    assert fs_local.STATS["throttled"] >= 2
+    con.close()

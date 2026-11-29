@@ -25,6 +25,14 @@ Firestore SDK's own write path in this process (the same place api/fs_usage.py c
     What it gives up: between two re-sends (max 24 h) the runner no longer overwrites a change made
     to that doc from somewhere else.
 
+  LOCAL-FIRST STATUS DOCS ("throttle"): a status doc the runner rewrites every minute (a heartbeat)
+    is written to the local store EVERY time, but sent to Firestore only when its real content
+    changed or `every` seconds have passed since the last send. Per doc:
+      "throttle": {"meta/pc_load": {"every": 170, "ignore": ["ts"]}}
+    `ignore` names the top-level fields that change on every write (clocks) and so do not count as
+    a change. Only whole-doc set() outside a transaction is ever held back. Firestore is then at
+    most `every` seconds behind the PC for that doc - keep `every` under each reader's stale limit.
+
   "server" / "publish": the primary runner also hosts the local HTTP server and the one publisher
     (tools/fs_mirror_server.py).
 
@@ -44,7 +52,8 @@ import threading
 
 _TOOLS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools")
 DEDUPE_MAX_AGE = 86400.0
-STATS = {"recorded": 0, "skipped": 0, "errors": 0}
+STATS = {"recorded": 0, "skipped": 0, "throttled": 0, "errors": 0}
+TKEY = "~throttle/"                     # fingerprint key space of the local-first status docs
 _state = {"installed": False, "cfg": {}}
 _tl = threading.local()
 
@@ -57,7 +66,7 @@ def _fm():
 
 
 def config():
-    cfg = {"server": False, "publish": False, "write_through": False, "dedupe": False}
+    cfg = {"server": False, "publish": False, "write_through": False, "dedupe": False, "throttle": {}}
     if os.environ.get("EDGELOG_FS_LOCAL") == "0":
         return cfg
     if "pytest" in sys.modules and not os.environ.get("EDGELOG_FS_MIRROR_DB"):
@@ -66,11 +75,35 @@ def config():
         p = os.path.join(os.path.dirname(_fm().db_path()), "config.json")
         with open(p, encoding="utf-8") as f:
             for k, v in (json.load(f) or {}).items():
-                if k in cfg:
+                if k == "throttle":
+                    cfg[k] = _throttle_cfg(v)
+                elif k in cfg:
                     cfg[k] = bool(v)
     except Exception:
         pass
     return cfg
+
+
+def _throttle_cfg(v):
+    """{doc path: {"every": seconds, "ignore": [top-level field, ...]}} - anything malformed is dropped."""
+    out = {}
+    if isinstance(v, dict):
+        for p, t in v.items():
+            try:
+                ev = float(t.get("every", 0))
+                if ev > 0 and isinstance(p, str):
+                    out[p.strip("/")] = {"every": ev, "ignore": [str(x) for x in (t.get("ignore") or [])]}
+            except Exception:
+                pass
+    return out
+
+
+def _tfp(rel, e, merge):
+    """(rule, fingerprint without the clock fields) for a local-first status doc, else (None, None)."""
+    t = (_state["cfg"].get("throttle") or {}).get(rel)
+    if not t or not isinstance(e, dict) or not isinstance(merge, bool):
+        return None, None
+    return t, fingerprint({k: v for k, v in e.items() if k not in t["ignore"]}, merge)
 
 
 def _con():
@@ -114,8 +147,13 @@ def _ops(batch):
     return ops
 
 
-def _after_commit(ops):
+def _after_commit(ops, tfps=None):
     """Apply committed writes to the local store and remember what was sent. Never raises."""
+    if tfps:
+        try:
+            _fm().fp_store(_con(), tfps)
+        except Exception:
+            STATS["errors"] += 1
     if not ops:
         return
     cfg = _state["cfg"]
@@ -134,7 +172,7 @@ def install(cfg=None, log=print):
     """Hook the Firestore SDK write path in this process. Idempotent. Returns the config in force."""
     cfg = dict(cfg if cfg is not None else config())
     _state["cfg"] = cfg
-    if _state["installed"] or not (cfg.get("write_through") or cfg.get("dedupe")):
+    if _state["installed"] or not (cfg.get("write_through") or cfg.get("dedupe") or cfg.get("throttle")):
         return cfg
     try:
         from google.cloud.firestore_v1 import base_batch, batch as _batch, document as _doc
@@ -156,6 +194,15 @@ def install(cfg=None, log=print):
             rel = _rel(reference)
             if rel is not None:
                 e = fm.enc(document_data)
+                t, tfp = (None, None) if isinstance(self, _txn.Transaction) else _tfp(rel, e, merge)
+                if t:
+                    if (not getattr(_tl, "single", False)
+                            and fm.fp_fresh(_con(), TKEY + rel, tfp, t["every"])):
+                        self.__dict__["_fsl_skipped"] = self.__dict__.get("_fsl_skipped", 0) + 1
+                        STATS["throttled"] += 1
+                        _after_commit([(rel, "merge" if merge else "set", e, None)])    # local now
+                        return None
+                    self.__dict__.setdefault("_fsl_tfps", []).append((TKEY + rel, tfp))
                 if isinstance(merge, bool):
                     fp = fingerprint(e, merge)
                     if (_state["cfg"].get("dedupe") and not isinstance(self, _txn.Transaction)
@@ -194,12 +241,13 @@ def install(cfg=None, log=print):
 
     def b_commit(self, *a, **k):
         ops = self.__dict__.pop("_fsl_ops", None)
+        tfps = self.__dict__.pop("_fsl_tfps", None)
         skipped = self.__dict__.pop("_fsl_skipped", 0)
         if skipped and not self._write_pbs and not isinstance(self, _txn.Transaction):
             self.write_results = []                 # every set in this batch was unchanged
             return []
         res = o_commit(self, *a, **k)
-        _after_commit(ops)
+        _after_commit(ops, tfps)
         return res
 
     def t_commit(self, *a, **k):
@@ -209,6 +257,18 @@ def install(cfg=None, log=print):
         return res
 
     def d_set(self, *a, **k):
+        try:                                        # a local-first status doc: local now, Firestore later
+            rel = _rel(self)
+            if rel is not None and (_state["cfg"].get("throttle") or {}).get(rel) and a:
+                merge = k.get("merge", a[1] if len(a) > 1 else False)
+                e = fm.enc(a[0])
+                t, tfp = _tfp(rel, e, merge)
+                if t and fm.fp_fresh(_con(), TKEY + rel, tfp, t["every"]):
+                    STATS["throttled"] += 1
+                    _after_commit([(rel, "merge" if merge else "set", e, None)])
+                    return None
+        except Exception:
+            STATS["errors"] += 1
         was = getattr(_tl, "single", False)
         _tl.single = True                           # a single doc.set() is never filtered
         try:
