@@ -2386,7 +2386,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='93.08';
+const VERSION='93.09';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -6186,7 +6186,7 @@ window._ensureRunsHeavy=function(lim){
 // http://127.0.0.1:8791 (tools/fs_mirror_server.py). When this page can reach it AND it belongs to the
 // signed-in account, the run list and the full run documents are read from there (no Firestore reads);
 // anything else - the phone, another PC, the store being off, any error - reads Firestore exactly as
-// before. Off switch: localStorage el_local='0'. The ship gates replace window.fetch or use project
+// before. It is OFF until switched on in that browser (?local=1). The ship gates replace window.fetch or use project
 // 'probe', and both are skipped here so a gate never talks to the real store.
 const EL_LOCAL='http://127.0.0.1:8791';
 function _elUnfs(v){if(v&&typeof v==='object'){if(Array.isArray(v))return v.map(_elUnfs);if(v.__fs__)return v.v;const o={};for(const k in v)o[k]=_elUnfs(v[k]);return o;}return v;}
@@ -6195,7 +6195,10 @@ function _elLocalOk(){
   if(!uid)return Promise.resolve(false);
   if(window._elLocalP&&window._elLocalUid===uid)return window._elLocalP;
   let ok=true;
-  try{if(localStorage.getItem('el_local')==='0')ok=false;}catch(e){}
+  // OPT-IN PER BROWSER: Chrome asks permission before a web page may talk to this computer, so the page only
+  // tries where it was switched on - open the site once with ?local=1 on the PC (then Allow), ?local=0 turns it off.
+  // A phone or any browser that was never switched on makes no local request at all.
+  try{const u=new URLSearchParams(location.search).get('local');if(u==='1'||u==='0')localStorage.setItem('el_local',u);if(localStorage.getItem('el_local')!=='1')ok=false;}catch(e){ok=false;}
   try{if(((firebase.app().options||{}).projectId)==='probe')ok=false;if(!/\[native code\]/.test(Function.prototype.toString.call(window.fetch)))ok=false;}catch(e){ok=false;}
   window._elLocalUid=uid;
   window._elLocalP=!ok?Promise.resolve(false):Promise.race([
