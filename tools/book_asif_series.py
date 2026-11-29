@@ -186,6 +186,17 @@ LEG_SPECS = {
                        "note": "run #562 FTL (band_mult_long 0.875) + KEEL v12 causal walk from 2010, same shape as NOISE555_keel",
                        "warm_from": "2010-06-07",
                        "gate": {"mode": "keel", "version": "v12"}},
+    # board t124 (owner GO 11-29 'shadow 561 too'): run #561 FTC, params FORCED (reentry_confirm 1, pa_mode peak_age, pa_n 14)
+    "NOISE561":       {"run": 561, "label": "NOISE #561 FTC", "force_params": True,
+                       "params": {"gate_len": 16, "gate_ratio": 1.15, "tilt_mult": 1.75, "reentry_confirm": 1, "pa_mode": "peak_age", "pa_n": 14},
+                       "params_from": "board t124: owner GO 11-29 cell",
+                       "note": "run #561 FTC 16/1.15/1.75, reentry_confirm 1, peak_age 14, 1 NQ, no ML"},
+    "NOISE561_keel":  {"run": 561, "label": "NOISE #561 keel", "force_params": True,
+                       "params": {"gate_len": 16, "gate_ratio": 1.15, "tilt_mult": 1.75, "reentry_confirm": 1, "pa_mode": "peak_age", "pa_n": 14},
+                       "params_from": "board t124: owner GO 11-29 cell",
+                       "note": "run #561 FTC (reentry_confirm 1, peak_age 14) + KEEL v12 causal walk from 2010, same shape as NOISE555_keel",
+                       "warm_from": "2010-06-07",
+                       "gate": {"mode": "keel", "version": "v12"}},
     # board 180 / t118 (11-26): DISC #559 open-longs, causal logistic CUT 0.55 (cut + model picked in-sample on #525) - provisional book leg
     "DISC559_cut": {"run": 559, "label": "DISC #559 logistic cut 0.55",
                     "note": "provisional: #559 champion + logistic CUT gate 0.55, causal refit from 2010; gate picked in-sample on #525",
