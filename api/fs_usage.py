@@ -204,14 +204,38 @@ class section(object):
         return False
 
 
-def count(kind, n=1):
+def _target(obj):
+    """What a read was aimed at, for the tally: the collection ('backtests'), or the exact doc for
+    the two folders of named docs ('meta/nt_bridge'). None when it cannot be told."""
+    try:
+        p = getattr(obj, "path", None)
+        if isinstance(p, str) and p:                      # a document
+            parts = p.split("/")
+            if len(parts) >= 4 and parts[0] == "users":
+                parts = parts[2:]
+            if parts[0] in ("meta", "control") and len(parts) > 1:
+                return parts[0] + "/" + parts[1]
+            return parts[0]
+        cid = getattr(getattr(obj, "_parent", None), "id", None) or getattr(obj, "id", None)
+        return str(cid) if cid else None
+    except Exception:
+        return None
+
+
+def count(kind, n=1, where=None):
+    """`where` (a document / query / collection) names a read that no section() claimed: it is
+    tallied under '~<target>', so the usage readout can say what an untagged caller was reading."""
     st = getattr(_tl, "stack", None)
+    name = st[-1] if st else None
+    if name is None and where is not None:
+        t = _target(where)
+        name = "~" + t if t else None
     with _lock:
         _tot[kind] = _tot.get(kind, 0) + int(n)
         _tot["calls"] += 1
         calls = _tot["calls"]
-        if st and kind in ("reads", "writes", "listen_reads"):
-            d = _sect.setdefault(st[-1], {})
+        if name and kind in ("reads", "writes", "listen_reads"):
+            d = _sect.setdefault(name, {})
             d[kind] = d.get(kind, 0) + int(n)
     _maybe_flush()
     # the breaker reads a local file, so check it every 50 calls rather than on every one
@@ -274,7 +298,7 @@ def _wrap_stream(orig):
                 n += 1
                 yield doc
         finally:
-            count("reads", max(n, 1))
+            count("reads", max(n, 1), self)
     stream.__wrapped__ = orig
     return stream
 
@@ -297,7 +321,7 @@ def _wrap_doc_get(orig):
         try:
             return orig(self, *a, **k)
         finally:
-            count("reads", 1)
+            count("reads", 1, self)
     get.__wrapped__ = orig
     return get
 
@@ -327,7 +351,7 @@ def _wrap_on_snapshot(orig):
     def on_snapshot(self, callback, *a, **k):
         def cb(docs, changes, read_time, *rest):
             try:
-                count("listen_reads", len(changes or []) or (len(docs) if isinstance(docs, list) else 1))
+                count("listen_reads", len(changes or []) or (len(docs) if isinstance(docs, list) else 1), self)
             except Exception:
                 pass
             return callback(docs, changes, read_time, *rest)

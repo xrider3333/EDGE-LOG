@@ -737,6 +737,71 @@ def backup(con, keep=BACKUP_KEEP, log=print):
     return out
 
 
+# THE OTHER PC'S COPY (owner 11-29: "both, Razer is master"). The two PCs share only the private
+# Google Drive folder EdgeLog-data (no LAN). The master drops its daily backup there; the other PC
+# takes it with `fs_mirror.py adopt`. One file, replaced whole - nothing ever opens the database
+# inside the synced folder.
+DRIVE_DIRS = [r"G:\My Drive\EdgeLog-data", r"I:\My Drive\EdgeLog-data"]
+
+
+def drive_copy_path():
+    for d in ([os.environ["EDGELOG_FS_MIRROR_DRIVE"]] if os.environ.get("EDGELOG_FS_MIRROR_DRIVE") else DRIVE_DIRS):
+        if os.path.isdir(d):
+            return os.path.join(d, "fs_mirror", "mirror.db")
+    return None
+
+
+def export_drive(src, log=print):
+    """Copy a finished backup file to the shared Drive folder. Returns the path, or None if no Drive."""
+    import shutil
+    dst = drive_copy_path()
+    if not dst:
+        log("[backup] Drive folder not mounted - no copy for the other PC")
+        return None
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, dst + ".part")
+    os.replace(dst + ".part", dst)
+    log("[backup] copy for the other PC: %s" % dst)
+    return dst
+
+
+def adopt(log=print):
+    """On the PC that is NOT the master: replace the local store with the master's Drive copy when
+    that copy is newer. Refuses on the master itself and when local changes are waiting to be sent."""
+    import shutil
+    src, dst = drive_copy_path(), os.path.abspath(db_path())
+    if not src or not os.path.exists(src):
+        raise MirrorError("no master copy found in the Drive folder")
+    master = False
+    try:
+        with open(os.path.join(os.path.dirname(dst), "config.json"), encoding="utf-8") as f:
+            master = bool((json.load(f) or {}).get("publish"))
+    except (OSError, ValueError):
+        pass
+    if master:
+        raise MirrorError("REFUSED: this PC is the master (publish is on) - it never adopts a copy")
+    if os.path.exists(dst):
+        if os.path.getmtime(src) <= os.path.getmtime(dst):
+            log("[adopt] local store is already as new as the master copy")
+            return False
+        con = connect()
+        try:
+            if pending(con):
+                raise MirrorError("REFUSED: local changes are waiting to be pushed - push them first")
+        finally:
+            con.close()
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copyfile(src, dst + ".part")
+    for ext in ("-wal", "-shm"):
+        try:
+            os.remove(dst + ext)
+        except OSError:
+            pass
+    os.replace(dst + ".part", dst)
+    log("[adopt] local store replaced by the master copy (%.0f MB)" % (os.path.getsize(dst) / 1e6))
+    return True
+
+
 def last_backup_age_h():
     d = os.path.join(os.path.dirname(os.path.abspath(db_path())), "backups")
     try:
@@ -796,7 +861,7 @@ def usage(day=None):
     out += ["  %-26s %7d reads %7d writes" % (n, v[0], v[1])
             for n, v in sorted(by.items(), key=lambda kv: -(kv[1][0] + kv[1][1]))[:15]]
     if sec:
-        out.append("inside the runner, by section (the rest of 'runner' is untagged):")
+        out.append("by job part (plain name) or, where no part claimed it, by what was read (~name):")
         out += ["  %-26s %7d reads %7d writes" % (n, v[0], v[1])
                 for n, v in sorted(sec.items(), key=lambda kv: -(kv[1][0] + kv[1][1]))]
     return LF.join(out)
@@ -860,7 +925,9 @@ def main(argv=None):
     p.add_argument("--desc", action="store_true")
     p.add_argument("--limit", type=int, default=20)
     p.add_argument("--fields")
-    sub.add_parser("backup")
+    p = sub.add_parser("backup")
+    p.add_argument("--drive", action="store_true", help="also drop the copy for the other PC in the Drive folder")
+    sub.add_parser("adopt")
     p = sub.add_parser("verify")
     p.add_argument("colls", nargs="*")
     p = sub.add_parser("usage")
@@ -896,7 +963,13 @@ def main(argv=None):
                            a.fields.split(",") if a.fields else None):
                 print(i, _dumps(d)[:300] if a.fields else "(%d fields)" % len(d))
         elif a.cmd == "backup":
-            backup(con)
+            out = backup(con)
+            if a.drive:
+                export_drive(out)
+        elif a.cmd == "adopt":
+            con.close()
+            adopt()
+            con = connect()
         elif a.cmd == "verify":
             verify(con, firestore_client(), a.colls or None)
         elif a.cmd == "usage":

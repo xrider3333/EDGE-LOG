@@ -245,7 +245,9 @@ def publish_loop(db, stop=None, every=PUBLISH_EVERY, log=print):
             fs_mirror.trim_changes(con)
             age = fs_mirror.last_backup_age_h()
             if age is None or age > 24.0:
-                fs_mirror.backup(con, log=lambda m: log("[mirror] " + m))
+                _out = fs_mirror.backup(con, log=lambda m: log("[mirror] " + m))
+                if not os.environ.get("EDGELOG_FS_MIRROR_DB"):          # the real store only
+                    fs_mirror.export_drive(_out, log=lambda m: log("[mirror] " + m))
             r = con.execute("SELECT MIN(at) m, COUNT(*) n FROM pulls WHERE coll IN (%s)"
                             % ",".join("?" * len(REFRESH_COLLS)), REFRESH_COLLS).fetchone()
             if r["n"] < len(REFRESH_COLLS) or time.time() - (r["m"] or 0) > REFRESH_EVERY:

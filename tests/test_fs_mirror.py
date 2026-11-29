@@ -232,3 +232,24 @@ def test_backup_verify_and_change_feed(env, tmp_path):
     seq, rows = fs_mirror.changes_since(con, 0, 10)
     assert seq >= len(rows) > 0
     assert "no usage tally" in fs_mirror.usage("1999-01-01") or "1999-01-01" in fs_mirror.usage("1999-01-01")
+
+
+def test_drive_copy_and_adopt(env, tmp_path, monkeypatch):
+    con, db = env
+    fs_mirror.pull(con, db, ["runs"], log=quiet)
+    drive = tmp_path / "drive"
+    drive.mkdir()
+    monkeypatch.setenv("EDGELOG_FS_MIRROR_DRIVE", str(drive))
+    dst = fs_mirror.export_drive(fs_mirror.backup(con, log=quiet), log=quiet)
+    assert os.path.getsize(dst) > 0 and not os.path.exists(dst + ".part")
+    assert fs_mirror.adopt(log=quiet) is False                    # local is as new as the copy
+    other = tmp_path / "other" / "m.db"                           # the other PC: no store yet
+    monkeypatch.setenv("EDGELOG_FS_MIRROR_DB", str(other))
+    assert fs_mirror.adopt(log=quiet) is True
+    c2 = fs_mirror.connect()
+    assert fs_mirror.get(c2, "runs/1")["name"] == "NOISE one"
+    c2.close()
+    (tmp_path / "other" / "config.json").write_text('{"publish": true}')
+    os.utime(dst, (fs_mirror.time.time() + 100, fs_mirror.time.time() + 100))
+    with pytest.raises(fs_mirror.MirrorError):                     # the master never adopts
+        fs_mirror.adopt(log=quiet)

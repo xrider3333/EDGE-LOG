@@ -101,3 +101,28 @@ def test_sections_are_additive_and_per_thread(tmp_path, monkeypatch):
     assert row["sections"]["paper_sync"]["writes"] == 400
     fu.count("reads", 1)
     assert "sections" not in fu.flush()
+
+
+def test_unclaimed_reads_are_named_by_target():
+    from api import fs_usage as U
+
+    class Doc:
+        def __init__(self, path):
+            self.path = path
+
+    class Coll:
+        id = "backtests"
+
+    class Query:
+        _parent = Coll()
+
+    assert U._target(Doc("users/u1/meta/nt_bridge")) == "meta/nt_bridge"
+    assert U._target(Doc("users/u1/backtests/abc")) == "backtests"
+    assert U._target(Query()) == "backtests" and U._target(Coll()) == "backtests"
+    assert U._target(object()) is None
+    before = dict(U._sect.get("~backtests", {}))
+    U.count("reads", 3, Query())
+    assert U._sect["~backtests"]["reads"] == before.get("reads", 0) + 3
+    with U.section("paper_sync"):                     # a section still wins over the target
+        U.count("reads", 2, Query())
+    assert U._sect["~backtests"]["reads"] == before.get("reads", 0) + 3
