@@ -249,7 +249,7 @@ def test_drive_copy_and_adopt(env, tmp_path, monkeypatch):
     c2 = fs_mirror.connect()
     assert fs_mirror.get(c2, "runs/1")["name"] == "NOISE one"
     c2.close()
+    assert fs_mirror.adopt(log=quiet) is False                    # same content: nothing to take
     (tmp_path / "other" / "config.json").write_text('{"publish": true}')
-    os.utime(dst, (fs_mirror.time.time() + 100, fs_mirror.time.time() + 100))
     with pytest.raises(fs_mirror.MirrorError):                     # the master never adopts
         fs_mirror.adopt(log=quiet)

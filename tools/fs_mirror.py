@@ -765,6 +765,21 @@ def export_drive(src, log=print):
     return dst
 
 
+def _stamp(path, ro=False):
+    """When a store last changed (its newest change-feed entry or pull), 0 if it cannot be read."""
+    try:
+        c = (sqlite3.connect("file:%s?mode=ro&immutable=1" % path.replace(os.sep, "/"), uri=True)
+             if ro else sqlite3.connect(path))
+        try:
+            a = c.execute("SELECT MAX(ts) FROM changes").fetchone()[0] or 0
+            b = c.execute("SELECT MAX(at) FROM pulls").fetchone()[0] or 0
+            return max(float(a), float(b))
+        finally:
+            c.close()
+    except Exception:
+        return 0.0
+
+
 def adopt(log=print):
     """On the PC that is NOT the master: replace the local store with the master's Drive copy when
     that copy is newer. Refuses on the master itself and when local changes are waiting to be sent."""
@@ -781,7 +796,9 @@ def adopt(log=print):
     if master:
         raise MirrorError("REFUSED: this PC is the master (publish is on) - it never adopts a copy")
     if os.path.exists(dst):
-        if os.path.getmtime(src) <= os.path.getmtime(dst):
+        # a copy's file date is always newer than the store it was copied from, so compare what is
+        # INSIDE: the time of each store's last change / last pull
+        if _stamp(src, ro=True) <= _stamp(dst):
             log("[adopt] local store is already as new as the master copy")
             return False
         con = connect()
@@ -797,7 +814,10 @@ def adopt(log=print):
             os.remove(dst + ext)
         except OSError:
             pass
-    os.replace(dst + ".part", dst)
+    try:
+        os.replace(dst + ".part", dst)
+    except OSError as e:
+        raise MirrorError("local store is open in another program (stop the runner first): %s" % e)
     log("[adopt] local store replaced by the master copy (%.0f MB)" % (os.path.getsize(dst) / 1e6))
     return True
 
