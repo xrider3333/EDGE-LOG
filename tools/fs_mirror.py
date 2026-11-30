@@ -260,8 +260,9 @@ def _sort_key(v):
     return (2, 0, str(v))
 
 
-def ls(con, coll, where=None, order_by=None, desc=False, limit=None, fields=None):
-    """Docs of one mirrored collection as [(id, data)], filtered and ordered in Python."""
+def ls(con, coll, where=None, order_by=None, desc=False, limit=None, fields=None, strict=False):
+    """Docs of one mirrored collection as [(id, data)], filtered and ordered in Python.
+    strict=True orders the way Firestore does: a doc without the order field is left out."""
     where = [tuple(w) for w in (where or [])]
     for w in where:
         if len(w) != 3 or w[1] not in OPS:
@@ -297,6 +298,8 @@ def ls(con, coll, where=None, order_by=None, desc=False, limit=None, fields=None
             if _match(d, r["id"], where):
                 rows.append((r["id"], d))
     if order_by:
+        if strict and order_by != "__id__":
+            rows = [x for x in rows if field(x[1], order_by) is not None]
         rows.sort(key=lambda x: _sort_key(x[0] if order_by == "__id__" else field(x[1], order_by)),
                   reverse=bool(desc))
     elif desc:

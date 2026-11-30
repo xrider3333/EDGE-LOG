@@ -62,7 +62,7 @@ def _pass(db, n=3, pnl=1.0, boom=False):
 
 def test_off_by_default_changes_nothing(env):
     db, sent = env
-    assert fs_local.config() == {"server": False, "publish": False, "write_through": False, "dedupe": False,
+    assert fs_local.config() == {"server": False, "publish": False, "write_through": False, "dedupe": False, "live": False,
                                  "throttle": {}}
     fs_local.install(log=lambda m: None)
     _pass(db)
@@ -212,3 +212,55 @@ def test_home_page_and_its_data(env):
     assert {"coll": "runs", "name": "Runs (backtests / validates)"}.items() <= [x for x in h["held"] if x["coll"] == "runs"][0].items()
     assert h["waiting"] == 0 and h["last"]
     assert [d["id"] for d in ids["docs"]] == ["watch"] and ids["docs"][0]["ts"]
+
+
+def test_live_feed_snapshot_is_stored_and_listed(env):
+    S = fs_mirror_server
+    con = fs_mirror.connect()
+    try:
+        fs_mirror._upsert(con, "board/old", {"t": 1})
+        fs_mirror._upsert(con, "board/keep", {"t": 1})
+        fs_mirror._upsert(con, "control/quiet_status", {"local": 1})
+        con.commit()
+        n = S.apply_live(con, "board", "full", ["keep", "new"],
+                         [("ADDED", "keep", {"t": 2}, None), ("ADDED", "new", {"t": 3}, None)], True)
+        assert n == 3 and fs_mirror.get(con, "board/old") is None      # gone upstream: removed here
+        assert fs_mirror.get(con, "board/keep") == {"t": 2} and fs_mirror.get(con, "board/new") == {"t": 3}
+        S.apply_live(con, "board", "full", [], [("REMOVED", "new", None, None)], False)
+        assert fs_mirror.get(con, "board/new") is None
+        # a doc this PC writes first is never replaced by the older copy coming back
+        S.apply_live(con, "control", "full", ["quiet_status"], [("ADDED", "quiet_status", {"old": 1}, None)],
+                     True, skip={"control/quiet_status"})
+        assert fs_mirror.get(con, "control/quiet_status") == {"local": 1}
+        # a window keeps what leaves it; a job that leaves the live-status query is read once more
+        fs_mirror._upsert(con, "paper_trades/p1", {"x": 1})
+        fs_mirror._upsert(con, "backtests/a", {"status": "running"})
+        fs_mirror._upsert(con, "backtests/b", {"status": "queued"})
+        con.commit()
+        S.apply_live(con, "paper_trades", "window", [], [("REMOVED", "p1", None, None)], False)
+        assert fs_mirror.get(con, "paper_trades/p1") == {"x": 1}
+        S.apply_live(con, "backtests", "status", ["b"], [("ADDED", "b", {"status": "queued"}, None)], True,
+                     fetch=lambda i: {"status": "done", "id": i})
+        assert fs_mirror.get(con, "backtests/a") == {"status": "done", "id": "a"}
+        assert fs_mirror.get(con, "backtests/b") == {"status": "queued"}
+        # the page may read a collection here only while its feed is attached
+        S.LIVE.clear()
+        assert "board" not in S.local_colls(con)
+        S.LIVE["board"] = {"ok": True}
+        assert "board" in S.local_colls(con)
+    finally:
+        S.LIVE.clear()
+        con.close()
+
+
+def test_strict_order_leaves_out_docs_without_the_field(env):
+    con = fs_mirror.connect()
+    try:
+        fs_mirror._upsert(con, "trades/a", {"date": "2026-01-02"})
+        fs_mirror._upsert(con, "trades/b", {"x": 1})
+        fs_mirror._upsert(con, "trades/c", {"date": "2026-01-01"})
+        con.commit()
+        assert [i for i, _ in fs_mirror.ls(con, "trades", order_by="date", strict=True)] == ["c", "a"]
+        assert len(fs_mirror.ls(con, "trades", order_by="date")) == 3
+    finally:
+        con.close()

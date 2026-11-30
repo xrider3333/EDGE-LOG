@@ -66,7 +66,8 @@ def _fm():
 
 
 def config():
-    cfg = {"server": False, "publish": False, "write_through": False, "dedupe": False, "throttle": {}}
+    cfg = {"server": False, "publish": False, "write_through": False, "dedupe": False, "live": False,
+           "throttle": {}}
     if os.environ.get("EDGELOG_FS_LOCAL") == "0":
         return cfg
     if "pytest" in sys.modules and not os.environ.get("EDGELOG_FS_MIRROR_DB"):
@@ -321,7 +322,8 @@ def start(db, primary=True, log=print):
             if cfg.get("server"):
                 srv.serve_in_thread(log=log)
             if cfg.get("publish"):
-                threading.Thread(target=srv.publish_loop, args=(db,), kwargs={"log": log},
+                threading.Thread(target=srv.publish_loop, args=(db,),
+                                 kwargs={"log": log, "live": bool(cfg.get("live"))},
                                  daemon=True, name="fs-mirror-publish").start()
                 log("[mirror] publisher: ON (changed docs only, every %gs)" % srv.PUBLISH_EVERY)
         return cfg

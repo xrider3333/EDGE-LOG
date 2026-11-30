@@ -2386,7 +2386,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='93.15';
+const VERSION='93.16';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2407,6 +2407,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'93.16',date:'2026-11-29',notes:['On the PC that runs EDGE-LOG, the whole site now reads its data from that PC instead of Firestore: board, trades, lessons, status, paper tabs, queue and live updates (no daily read limit). On the phone or any other computer nothing changes. Nothing looks different.']},
 {v:'93.08',date:'2026-11-29',notes:['Local store: on the PC that runs EDGE-LOG, the run list and full run reports now load from the local store there instead of Firestore (no daily read limit). Away from that PC, or if the store is off, the site reads Firestore as before. Nothing looks different.']},
 {v:'93.03',date:'2026-11-29',notes:['Trade charts: the oldest day of each batch of earlier days now gets its overnight bars too (ETH on).']},
 {v:'92.95',date:'2026-11-26',notes:['RESULTS, classic report, a row drawn in 1A (owner 11-26 on run 482 with KEEL drawn). (1) The 1E MATRIX now follows it: the KPI view shows a DRAWN IN 1A table on top with that row own IS / WF / LB / whole-run figures (net, max DD, net over max DD, Sharpe, Sortino, PF, win pct, average trade, trades) at the size it traded, with the champion table under it; and the drawn row is marked yellow in the ALL table and in the family tabs. (2) The yellow Monte Carlo line is back on the drawdown pane for a drawn row: it is the champion P95 drawdown times the row average size (KEEL about 1.2 contracts), and the note under the chart says so - it is the champion line resized, not a new simulation of that row.']},
@@ -5972,7 +5973,103 @@ function _lsVis(){try{
 }catch(e){}}
 document.addEventListener('visibilitychange',_lsVis);
 window._lsStats=_ls;
+// == THE SITE READS THIS PC (owner 2026-11-29: "the data on the Razer is the source") ==============
+// On the owner's PC, with the local switch on (?local=1), EVERY Firestore read this page makes - a
+// one-shot get, a query, a live listener - is answered by the PC's own data at 127.0.0.1:8791, for
+// each collection that PC says it holds complete and current (/v1/whoami "local"). It sits on the
+// SDK's own get / onSnapshot, under the counters, so every read spot in the app is covered without
+// touching one of them. A listener becomes: read now, then read again whenever the PC's change feed
+// names that doc or collection. ANYTHING else falls through to Firestore exactly as before: the
+// phone, another PC, a collection the PC does not hold, a query shape it cannot answer, any error,
+// the PC's data being unreachable (listeners move back to Firestore and return when it is back).
+// Writes are untouched: they go to Firestore, and the PC hears of them within a second or two.
+const _elL={colls:null,subs:new Set(),seq:0,polling:false,down:false,pollFail:0,gets:0,snaps:0,fs:0,timer:null};
+window._elStats=_elL;
+function _elRel(path){const u=window._elLocalUid;if(!u||typeof path!=='string')return null;const pre='users/'+u+'/';return path.indexOf(pre)===0?path.slice(pre.length):null;}
+function _elCovers(coll){return !!(window._elLocal&&!_elL.down&&_elL.colls&&_elL.colls.indexOf(coll)>=0);}
+function _elDec(v){if(v&&typeof v==='object'){if(Array.isArray(v))return v.map(_elDec);if(v.__fs__){if(v.__fs__==='ts'){const d=new Date(v.v);return isNaN(d)?v.v:firebase.firestore.Timestamp.fromDate(d);}return v.v;}const o={};for(const k in v)o[k]=_elDec(v[k]);return o;}return v;}
+function _elPlainVal(v){if(v===null||typeof v==='string'||typeof v==='number'||typeof v==='boolean')return true;return Array.isArray(v)&&v.every(x=>x===null||typeof x==='string'||typeof x==='number'||typeof x==='boolean');}
+function _elUrl(rel){return rel.split('/').map(encodeURIComponent).join('/');}
+function _elDocFetch(rel){return fetch(EL_LOCAL+'/v1/doc/'+_elUrl(rel),{cache:'no-store'}).then(r=>{if(r.status===404)return null;if(!r.ok)throw new Error('local '+r.status);return r.json().then(j=>j.data||{});});}
+function _elQFetch(q){let u='/v1/coll/'+_elUrl(q.coll)+'?fs=1';if(q.where.length)u+='&where='+encodeURIComponent(JSON.stringify(q.where));if(q.order)u+='&order_by='+encodeURIComponent(q.order)+(q.desc?'&desc=1':'');if(q.limit!=null)u+='&limit='+q.limit;
+  return _elLocalGet(u).then(j=>(j.docs||[]).map(x=>({id:String(x.id),data:x.data||{},_j:JSON.stringify(x.data||{})})));}
+function _elDocSnap(ref,data){const ex=data!=null;
+  return {id:ref.id,ref:ref,exists:ex,metadata:{fromCache:true,hasPendingWrites:false,elLocal:true},
+    data:function(){return ex?_elDec(data):undefined;},
+    get:function(f){if(!ex)return undefined;let c=_elDec(data);String(f).split('.').forEach(p=>{c=(c&&typeof c==='object')?c[p]:undefined;});return c;},
+    isEqual:function(o){return o===this;}};}
+function _elQSnap(q,rows,prev){const docs=rows.map(r=>_elDocSnap(q.ref.doc(r.id),r.data));
+  return {docs:docs,size:docs.length,empty:!docs.length,metadata:{fromCache:true,hasPendingWrites:false,elLocal:true},
+    forEach:function(cb,t){docs.forEach(d=>cb.call(t,d));},
+    docChanges:function(){const out=[],pm=prev||{},seen={};rows.forEach((r,i)=>{seen[r.id]=1;if(!(r.id in pm))out.push({type:'added',doc:docs[i],oldIndex:-1,newIndex:i});else if(pm[r.id]!==r._j)out.push({type:'modified',doc:docs[i],oldIndex:i,newIndex:i});});
+      for(const id in pm)if(!seen[id])out.push({type:'removed',doc:_elDocSnap(q.ref.doc(id),null),oldIndex:-1,newIndex:-1});return out;}};}
+// what a query asks for, carried along as where / orderBy / limit are chained (null = not a plain collection query)
+function _elQOf(q){if(q.__elq)return q.__elq;if(q&&typeof q.doc==='function'&&typeof q.path==='string')return {ref:q,path:q.path,where:[],order:null,desc:false,limit:null,bad:false};return null;}
+function _elCall(next,snap){try{next(snap);}catch(x){setTimeout(function(){throw x;},0);}}
+function _elSubPull(e){if(e.dead||e.mode!=='local')return;if(e.busy){e.again=true;return;}e.busy=true;
+  const p=e.doc?_elDocFetch(e.rel).then(d=>{const j=JSON.stringify(d);if(e.dead||e.mode!=='local'||j===e.last)return;e.last=j;_elL.snaps++;_elCall(e.next,_elDocSnap(e.ref,d));})
+    :_elQFetch(e.q).then(rows=>{const j=rows.map(r=>r.id+':'+r._j).join('|');if(e.dead||e.mode!=='local'||j===e.last)return;e.last=j;const prev=e.prev;e.prev={};rows.forEach(r=>{e.prev[r.id]=r._j;});_elL.snaps++;_elCall(e.next,_elQSnap(e.q,rows,prev));});
+  p.catch(function(){if(!e.dead&&e.mode==='local'&&e.last===undefined){e.mode='fs';_elL.fs++;try{e.un=e.fsAttach();}catch(_){}}})
+   .then(function(){e.busy=false;if(e.again){e.again=false;_elSubPull(e);}});}
+function _elSubSet(e){if(e.dead)return;const want=_elCovers(e.coll)?'local':'fs';if(e.mode===want)return;
+  if(e.un){try{e.un();}catch(_){}e.un=null;}
+  e.mode=want;
+  if(want==='fs'){_elL.fs++;try{e.un=e.fsAttach();}catch(_){}}
+  else{e.last=undefined;e.prev=null;_elSubPull(e);_elPollStart();}}
+function _elResync(){_elL.subs.forEach(e=>{const was=e.mode;_elSubSet(e);if(was==='local'&&e.mode==='local')_elSubPull(e);});}
+function _elWho(){return fetch(EL_LOCAL+'/v1/whoami',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||j.uid!==window._elLocalUid)throw new Error('who');
+    const c=(j.local||[]).slice().sort(),ch=JSON.stringify(c)!==JSON.stringify(_elL.colls||[]);_elL.colls=c;if(!_elL.seq)_elL.seq=j.seq|0;
+    if(_elL.down){_elL.down=false;_elL.pollFail=0;_elResync();_elPollStart();}else if(ch)_elResync();return true;})
+  .catch(function(){return false;});}
+function _elPollStart(){if(_elL.polling)return;_elL.polling=true;
+  (function loop(){
+    if(!window._elLocal||_elL.down||!_elL.subs.size){_elL.polling=false;return;}
+    fetch(EL_LOCAL+'/v1/changes?since='+_elL.seq+'&wait=20',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('poll');return r.json();}).then(j=>{
+      _elL.pollFail=0;const ch=j.changes||[];if((j.seq|0)>_elL.seq)_elL.seq=j.seq|0;
+      if(ch.length){const docs={},colls={};ch.forEach(c=>{docs[c.path]=1;colls[c.path.slice(0,c.path.lastIndexOf('/'))]=1;});
+        _elL.subs.forEach(e=>{if(e.mode==='local'&&(e.doc?docs[e.rel]:colls[e.coll]))_elSubPull(e);});}
+      loop();
+    }).catch(function(){
+      // the PC's data stopped answering (a runner restart takes under a minute): after three misses
+      // every listener goes back to Firestore, and the once-a-minute check brings them home again
+      _elL.pollFail++;if(_elL.pollFail>=3){_elL.down=true;_elL.polling=false;console.warn('[local] the PC data is not answering - listeners are back on Firestore until it returns');_elResync();return;}
+      setTimeout(loop,3000);});
+  })();}
+function _elHook(F,DR,Q){try{
+  ['where','orderBy','limit','limitToLast','startAt','startAfter','endAt','endBefore'].forEach(function(m){const o=Q[m];if(!o)return;
+    Q[m]=function(){const r=o.apply(this,arguments);try{const b=_elQOf(this);if(b&&r&&r!==this){const n={ref:b.ref,path:b.path,where:b.where.slice(),order:b.order,desc:b.desc,limit:b.limit,bad:b.bad},a=arguments;
+      if(m==='where'){let f=a[0];const OPS={'==':'==','!=':'!=','<':'<','<=':'<=','>':'>','>=':'>=','in':'in','array-contains':'contains'};
+        if(f&&typeof f!=='string'){try{f=(f.isEqual&&f.isEqual(F.FieldPath.documentId()))?'__id__':null;}catch(_){f=null;}}
+        if(!f||!OPS[a[1]]||!_elPlainVal(a[2]))n.bad=true;else n.where.push([f,OPS[a[1]],a[2]]);}
+      else if(m==='orderBy'){if(typeof a[0]!=='string'||n.order)n.bad=true;else{n.order=a[0];n.desc=(a[1]==='desc');}}
+      else if(m==='limit'){n.limit=+a[0];if(!(n.limit>=0))n.bad=true;}
+      else n.bad=true;
+      r.__elq=n;}}catch(_){}return r;};});
+  const dget=DR.get;DR.get=function(){const self=this,args=arguments;const rel=_elRel(self.path);
+    if(!rel||(args[0]&&args[0].source))return dget.apply(self,args);
+    const coll=rel.slice(0,rel.lastIndexOf('/'));
+    return _elLocalOk().then(function(ok){if(!ok||!_elCovers(coll))return dget.apply(self,args);
+      return _elDocFetch(rel).then(function(d){_elL.gets++;return _elDocSnap(self,d);}).catch(function(){_elL.fs++;return dget.apply(self,args);});});};
+  const qget=Q.get;Q.get=function(){const self=this,args=arguments;let b=null,rel=null;try{b=_elQOf(self);if(b&&!b.bad)rel=_elRel(b.path);}catch(_){}
+    if(!rel||rel==='runs'||(args[0]&&args[0].source))return qget.apply(self,args);
+    return _elLocalOk().then(function(ok){if(!ok||!_elCovers(rel))return qget.apply(self,args);
+      const q=Object.assign({},b,{coll:rel});
+      return _elQFetch(q).then(function(rows){_elL.gets++;return _elQSnap(q,rows,null);}).catch(function(){_elL.fs++;return qget.apply(self,args);});});};
+  const mk=function(P,isDoc){const o=P.onSnapshot;P.onSnapshot=function(){const self=this,args=[...arguments];
+    let next=null,err=null;
+    for(const x of args){if(typeof x==='function'){if(!next)next=x;else if(!err)err=x;}else if(x&&typeof x.next==='function'){next=x.next.bind(x);if(typeof x.error==='function')err=x.error.bind(x);}}
+    let rel=null,b=null;
+    try{if(isDoc)rel=_elRel(self.path);else{b=_elQOf(self);if(b&&!b.bad)rel=_elRel(b.path);}}catch(_){}
+    if(!rel||!next||(!isDoc&&rel==='runs'))return o.apply(self,args);
+    const e={doc:isDoc,rel:rel,coll:isDoc?rel.slice(0,rel.lastIndexOf('/')):rel,ref:self,q:isDoc?null:Object.assign({},b,{coll:rel}),
+      next:next,err:err,mode:null,un:null,dead:false,last:undefined,prev:null,busy:false,again:false,fsAttach:function(){return o.apply(self,args);}};
+    _elL.subs.add(e);
+    _elLocalOk().then(function(){_elSubSet(e);});
+    return function(){e.dead=true;_elL.subs.delete(e);if(e.un){try{e.un();}catch(_){}e.un=null;}};};};
+  mk(DR,true);mk(Q,false);
+}catch(e){console.warn('[local] read hook off:',e);}}
 function _fsuInstall(){if(_fsu.on)return;try{const F=firebase.firestore;const DR=F.DocumentReference&&F.DocumentReference.prototype,Q=F.Query&&F.Query.prototype,WB=F.WriteBatch&&F.WriteBatch.prototype;if(!DR||!Q)return;
+  _elHook(F,DR,Q);
   const wrapGet=(P)=>{const o=P.get;P.get=function(){return o.apply(this,arguments).then(s=>{try{if(!(s&&s.metadata&&s.metadata.fromCache))_fsu.reads+=(typeof s.size==='number'?Math.max(1,s.size):1);}catch(e){}return s;});};};
   wrapGet(DR);wrapGet(Q);
   const wrapSnap=(P)=>{const o=P.onSnapshot;P.onSnapshot=function(){const a=[...arguments];for(let i=0;i<a.length;i++){const x=a[i];if(typeof x==='function'){a[i]=function(s){_fsu.listen_reads+=_fsuSnapReads(s);_lsSeen(s);return x.apply(this,arguments);};break;}if(x&&typeof x.next==='function'){const nx=x.next;a[i]=Object.assign({},x,{next:function(s){_fsu.listen_reads+=_fsuSnapReads(s);return nx.apply(x,arguments);}});break;}}return o.apply(this,a);};};
@@ -6202,8 +6299,8 @@ function _elLocalOk(){
   try{if(((firebase.app().options||{}).projectId)==='probe')ok=false;if(!/\[native code\]/.test(Function.prototype.toString.call(window.fetch)))ok=false;}catch(e){ok=false;}
   window._elLocalUid=uid;
   window._elLocalP=!ok?Promise.resolve(false):Promise.race([
-    fetch(EL_LOCAL+'/v1/whoami',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>!!(j&&j.uid===uid&&j.pulled&&j.pulled.runs)).catch(()=>false),
-    new Promise(res=>setTimeout(()=>res(false),1500))]).then(v=>{window._elLocal=!!v;if(v)console.log('[local] reading runs from the local store on this PC');return !!v;});
+    fetch(EL_LOCAL+'/v1/whoami',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{const k=!!(j&&j.uid===uid&&j.pulled&&j.pulled.runs);if(k){_elL.colls=(j.local||[]).slice().sort();_elL.seq=j.seq|0;}return k;}).catch(()=>false),
+    new Promise(res=>setTimeout(()=>res(false),1500))]).then(v=>{window._elLocal=!!v;if(v){console.log('[local] reading from this PC: '+((_elL.colls||[]).join(', ')||'runs only'));if(!_elL.timer)_elL.timer=setInterval(_elWho,60000);}return !!v;});
   return window._elLocalP;
 }
 function _elLocalGet(path){return fetch(EL_LOCAL+path,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('local '+r.status);return r.json();});}

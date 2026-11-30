@@ -45,8 +45,21 @@ PUBLISH_EVERY = 60.0
 PUBLISH_MAX = 500                      # docs per publisher pass
 # INBOUND: what other machines (the phone, the desktop PC) wrote to Firestore reaches the local
 # store by a whole re-read of the small collections, twice a day (~1,050 reads each).
-REFRESH_EVERY = 12 * 3600.0
-REFRESH_COLLS = ["meta", "runs", "board", "trades", "missed_trades"]
+REFRESH_EVERY = 24 * 3600.0
+REFRESH_COLLS = ["runs", "paper_bundle", "paper_reports", "trade_bars", "qqq_bars"]
+# LIVE FEED (owner 2026-11-29: the site on this PC reads everything from here): the publisher keeps
+# ONE Firestore listener per small collection, so what the phone, the box or the desktop PC writes
+# is here within a second or two and no browser tab has to listen to Firestore itself.
+#   full   - the whole collection; the first snapshot also removes what was deleted upstream
+#   window - only the newest N by a field (a doc leaving the window is kept)
+#   status - backtests still queued / running / paused; a job that leaves is read once more so its
+#            final state is stored
+LIVE_FULL = ["meta", "board", "trades", "missed_trades", "lessons", "control"]
+LIVE_WINDOW = {"paper_trades": ("entryTime", 40)}
+BT_LIVE = ["queued", "running", "paused"]
+# read whole ONCE (then this PC's own writes keep them current, REFRESH_COLLS re-reads the small ones daily)
+ONCE_COLLS = ["backtests", "paper_trades", "paper_bundle", "paper_reports", "trade_bars", "qqq_bars"]
+LIVE = {}                              # collection -> {"ok", "mode", "at", "n"} for this process
 # NEW RUNS FROM OTHER MACHINES: a run the desktop PC's workers finished is in Firestore, not here.
 # Every NEW_EVERY the publisher asks Firestore only for runs newer than the newest it holds (one
 # count read when there are none) - so no machine has to reach this PC over the network.
@@ -91,6 +104,151 @@ def ids_data(con, coll):
         "SELECT path, MAX(ts) ts FROM changes WHERE path LIKE ? GROUP BY path", (cp + "/%",))}
     return {"docs": [{"id": r["id"], "bytes": r["b"], "ts": last.get(cp + "/" + r["id"])}
                      for r in con.execute("SELECT id, LENGTH(data) b FROM docs WHERE coll=? ORDER BY id", (cp,))]}
+
+
+def _skip_paths():
+    """Docs this PC writes locally first and sends on later: the copy coming back from Firestore
+    is the older one, so the live feed never applies it."""
+    try:
+        with open(os.path.join(os.path.dirname(fs_mirror.db_path()), "config.json"), encoding="utf-8") as f:
+            return set((json.load(f) or {}).get("throttle") or {})
+    except Exception:
+        return set()
+
+
+def apply_live(con, coll, mode, docs, changes, first, skip=(), fetch=None):
+    """Store one listener snapshot. docs = the ids of every doc in it, changes =
+    [(kind, id, data, update_time)] with kind ADDED / MODIFIED / REMOVED. Returns docs changed."""
+    now, n, gone = time.time(), 0, []
+    dirty = {r["path"] for r in con.execute("SELECT path FROM docs WHERE coll=? AND dirty=1", (coll,))}
+    with con:
+        for kind, did, data, ut in changes:
+            p = coll + "/" + did
+            if p in dirty or p in skip:
+                continue
+            if kind == "REMOVED":
+                if mode == "full":
+                    if con.execute("DELETE FROM docs WHERE path=?", (p,)).rowcount:
+                        fs_mirror._note(con, p, "delete")
+                        n += 1
+                elif mode == "status":
+                    gone.append(did)
+                continue
+            n += 1 if fs_mirror._upsert(con, p, data, pulled_at=now, update_time=ut) else 0
+        if first:
+            seen = {coll + "/" + d for d in docs}
+            if mode == "full":
+                for r in con.execute("SELECT path FROM docs WHERE coll=? AND dirty=0", (coll,)).fetchall():
+                    if r["path"] not in seen and r["path"] not in skip:
+                        con.execute("DELETE FROM docs WHERE path=?", (r["path"],))
+                        fs_mirror._note(con, r["path"], "delete")
+                        n += 1
+                con.execute("INSERT OR REPLACE INTO pulls(coll,at,n,mode,cursor) VALUES(?,?,?,?,NULL)",
+                            (coll, now, len(docs), "live"))
+            elif mode == "status":
+                for r in con.execute("SELECT id, data FROM docs WHERE coll=?", (coll,)).fetchall():
+                    if (coll + "/" + r["id"]) in seen or '"status"' not in r["data"]:
+                        continue
+                    if (json.loads(r["data"]) or {}).get("status") in BT_LIVE:
+                        gone.append(r["id"])
+    for did in gone:                    # left the live query: store what it became
+        if not fetch:
+            break
+        try:
+            got = fetch(did)
+            with con:
+                if got is None:
+                    if con.execute("DELETE FROM docs WHERE path=?", (coll + "/" + did,)).rowcount:
+                        fs_mirror._note(con, coll + "/" + did, "delete")
+                else:
+                    fs_mirror._upsert(con, coll + "/" + did, got, pulled_at=now)
+            n += 1
+        except Exception:
+            pass
+    return n
+
+
+class LiveFeed(object):
+    """The Firestore listeners that keep the local store current with other machines."""
+
+    def __init__(self, db, log=print):
+        self.db, self.log, self.watches = db, log, {}
+
+    def start(self):
+        for c in LIVE_FULL:
+            self._attach(c, fs_mirror._ref(self.db, c), "full")
+        for c, (f, lim) in LIVE_WINDOW.items():
+            self._attach(c, fs_mirror._ref(self.db, c).order_by(f, direction="DESCENDING").limit(lim), "window")
+        self._attach("backtests", fs_mirror._where(fs_mirror._ref(self.db, "backtests"), "status", "in", BT_LIVE),
+                     "status")
+        self.log("[mirror] live feed: ON (%s)" % ", ".join(sorted(self.watches)))
+
+    def _fetch(self, coll):
+        def one(did):
+            s = fs_mirror._ref(self.db, coll + "/" + did).get()
+            return fs_mirror.enc(s.to_dict() or {}) if s.exists else None
+        return one
+
+    def _attach(self, coll, q, mode):
+        st = LIVE[coll] = {"ok": False, "mode": mode, "at": 0.0, "n": 0}
+        state = {"first": True}
+        skip = _skip_paths()
+
+        def ut(s):
+            u = getattr(s, "update_time", None)
+            try:
+                return u.isoformat() if u else None
+            except Exception:
+                return None
+
+        def on(snaps, changes, read_time):
+            con = None
+            try:
+                con = fs_mirror.connect()
+                chg = [(c.type.name, c.document.id,
+                        None if c.type.name == "REMOVED" else fs_mirror.enc(c.document.to_dict() or {}),
+                        ut(c.document)) for c in changes]
+                st["n"] += apply_live(con, coll, mode, [s.id for s in snaps], chg, state["first"], skip,
+                                      self._fetch(coll))
+                state["first"] = False
+                st["ok"], st["at"] = True, time.time()
+            except Exception as e:
+                st["ok"] = False
+                self.log("[mirror] live feed %s: %s: %s" % (coll, type(e).__name__, e))
+            finally:
+                if con is not None:
+                    con.close()
+
+        self.watches[coll] = (q, mode, q.on_snapshot(on))
+
+    def check(self):
+        """Re-attach a listener that has closed. Called on every publisher pass."""
+        for coll, (q, mode, w) in list(self.watches.items()):
+            if getattr(w, "_closed", False):
+                LIVE[coll]["ok"] = False
+                try:
+                    w.unsubscribe()
+                except Exception:
+                    pass
+                self.log("[mirror] live feed %s closed - attaching again" % coll)
+                self._attach(coll, q, mode)
+
+    def stop(self):
+        for _q, _m, w in self.watches.values():
+            try:
+                w.unsubscribe()
+            except Exception:
+                pass
+        for st in LIVE.values():
+            st["ok"] = False
+
+
+def local_colls(con):
+    """Collections a page may read from here instead of Firestore: read whole at least once, and -
+    where other machines write them - with the live feed attached right now."""
+    need = set(LIVE_FULL) | set(LIVE_WINDOW) | {"backtests"}
+    have = [r["coll"] for r in con.execute("SELECT coll FROM pulls")]
+    return sorted(c for c in have if c not in need or (LIVE.get(c) or {}).get("ok"))
 
 
 def origin_ok(origin):
@@ -172,7 +330,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, fs_mirror.status(con))
             if parts == ["v1", "whoami"]:
                 pulls = {r["coll"]: r["at"] for r in con.execute("SELECT coll, at FROM pulls")}
-                return self._send(200, {"uid": fs_mirror.UID, "pulled": pulls, "now": time.time()})
+                return self._send(200, {"uid": fs_mirror.UID, "pulled": pulls, "now": time.time(),
+                                        "local": local_colls(con),
+                                        "seq": con.execute("SELECT MAX(seq) m FROM changes").fetchone()["m"] or 0})
             if parts[:2] == ["v1", "doc"] and len(parts) > 2:
                 p = fs_mirror.doc_path("/".join(parts[2:]))
                 d = fs_mirror.get(con, p)
@@ -183,7 +343,8 @@ class Handler(BaseHTTPRequestHandler):
                                     json.loads(q["where"]) if q.get("where") else None,
                                     q.get("order_by"), q.get("desc") in ("1", "true"),
                                     int(q["limit"]) if q.get("limit") else None,
-                                    q["fields"].split(",") if q.get("fields") else None)
+                                    q["fields"].split(",") if q.get("fields") else None,
+                                    strict=q.get("fs") in ("1", "true"))
                 if q.get("nest") in ("1", "true"):           # dotted names back into nested objects
                     out = []
                     for i, d in rows:
@@ -201,7 +362,7 @@ class Handler(BaseHTTPRequestHandler):
                     seq, rows = fs_mirror.changes_since(con, since)
                     if rows or time.time() >= end:
                         return self._send(200, {"seq": seq, "changes": rows})
-                    time.sleep(0.5)
+                    time.sleep(0.2)
             self._send(404, {"error": "unknown route"})
         except (fs_mirror.MirrorError, ValueError) as e:
             self._send(400, {"error": str(e)})
@@ -282,16 +443,31 @@ def serve_in_thread(port=PORT, log=print):
     return srv
 
 
-def publish_loop(db, stop=None, every=PUBLISH_EVERY, log=print):
+def publish_loop(db, stop=None, every=PUBLISH_EVERY, log=print, live=False):
     """THE publisher: every `every` seconds send what is waiting in the outbox (changed docs only,
     one write per doc, budgeted). Never raises; says a failure once per 10 minutes."""
     stop = stop or threading.Event()
     last_err = 0.0
     last_new = time.time()
+    feed = None
+    if live:
+        try:
+            feed = LiveFeed(db, log)
+            feed.start()
+        except Exception as e:
+            log("[mirror] live feed NOT started: %s: %s" % (type(e).__name__, e))
+            feed = None
     while not stop.wait(every):
         con = None
         try:
             con = fs_mirror.connect()
+            if feed:
+                feed.check()
+                todo = [c for c in ONCE_COLLS
+                        if not con.execute("SELECT 1 FROM pulls WHERE coll=?", (c,)).fetchone()]
+                if todo:
+                    fs_mirror.pull(con, db, todo[:1], full=True,
+                                   log=lambda m: log("[mirror] " + m.replace("[pull] ", "first read: ")))
             if fs_mirror.pending(con):
                 fs_mirror.push(con, db, max_writes=PUBLISH_MAX, log=lambda m: log("[mirror] " + m.replace("[push] ", "publish: ")))
             fs_mirror.trim_changes(con)
