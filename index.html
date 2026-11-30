@@ -2366,6 +2366,27 @@ th.recg{box-shadow:inset 0 -2px 0 var(--recg)}
 col.recg-perf{background:color-mix(in srgb,var(--green) 4%,transparent)}
 col.recg-risk{background:color-mix(in srgb,var(--red) 6%,transparent)}
 col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
+/* owner 11-30 (board 198 item 6, from the board 197 draft): from 1100 px the four KPI tiles (Net P&L, Win rate, Profit factor, Max
+   drawdown) are ONE row across the top of the main column, above the chart | calendar; the left column keeps the equity number and the
+   strategies. REAL, NT8 PAPER and WEBULL PAPER, every theme. Under 1100 px nothing moves (REAL's phone order puts the row back at 3). */
+.hm-lside>.lg-frame-kpis{order:3}
+.lg-frame-kpis{min-width:0}
+@media (min-width:1100px){
+  .lg-frame.lg-has-kpis.lg-lside{grid-template-rows:auto auto 1fr}
+  .lg-has-kpis>.lg-frame-kpis{grid-column:2;grid-row:1;margin:0 0 14px;order:0}
+  .lg-has-kpis.lg-lside>.lg-frame-top,.lg-has-kpis.hm-lside>.lg-frame-top{grid-row:2}
+  .lg-has-kpis.lg-lside>.lg-frame-rest,.lg-has-kpis.hm-lside>.lg-frame-rest{grid-row:3}
+  .lg-has-kpis.lg-lside>.lg-frame-side{grid-row:1/4}
+  .lg-has-kpis.hm-lside>.lg-frame-side{grid-row:1/3}
+  .lg-frame>.lg-frame-kpis .qbx-stats,.lg-frame>.lg-frame-kpis [data-p2sec],.lg-frame>.lg-frame-kpis [data-hmsec],.lg-frame>.lg-frame-kpis .lgv-wislot{margin:0;padding:0}
+  .lg-frame>.lg-frame-kpis .lg-stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;background:transparent;border:0;box-shadow:none;border-radius:0;margin:0;padding:0}
+  .lg-frame>.lg-frame-kpis .lg-stat{background:var(--bg1);border:1px solid var(--border2);border-radius:14px;padding:14px 18px 13px;min-width:0}
+  .lg-frame>.lg-frame-kpis .lg-stat-lbl{font-size:12px;color:var(--text4);margin-bottom:8px}
+  .lg-frame>.lg-frame-kpis .lg-stat-val{font-size:26px;line-height:1.1;font-weight:500;margin-top:0}
+  .lg-frame>.lg-frame-kpis .lg-stat-sub{font-size:11.5px;margin-top:6px;color:var(--text4)}
+  [data-theme="dusk"] .lg-frame>.lg-frame-kpis .lg-stats{background:transparent;border:0;box-shadow:none}
+  [data-theme="dusk"] .lg-frame>.lg-frame-kpis .lg-stat{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.14)}
+}
 /* DUSK (owner 11-29, from the glass-dashboard reel): a warm dusk gradient behind one dark see-through ledger window, amber accent.
    The --bg tokens stay OPAQUE on purpose: sticky table heads, pinned cells and menus need a solid fill. Only the big ledger
    containers are see-through. ONE backdrop blur (the sticky top bar) - the page behind is a smooth gradient, so blurring the
@@ -2442,7 +2463,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='93.39';
+const VERSION='93.40';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2463,6 +2484,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'93.40',date:'2026-11-30',notes:['REAL, NT8 PAPER and WEBULL PAPER: the four KPI tiles (Net P&L, Win rate, Profit factor, Max drawdown) are one row across the top, above the chart and calendar; the left column keeps the equity number and the strategies (wide screens; the phone layout is unchanged).']},
 {v:'93.39',date:'2026-11-30',notes:['DUSK theme: table cells and figures on the other pages keep their monospace digits too (the sans is for words only).']},
 {v:'93.38',date:'2026-11-30',notes:['DUSK theme: words (names, tabs, labels, headers, buttons, body text) are in a clean sans; every number - P&L, prices, dates, times, table cells - keeps its monospace figures. Other themes unchanged.']},
 {v:'93.37',date:'2026-11-30',notes:['NT8 PAPER and WEBULL PAPER strategy lists: a leg that is implemented (it places real paper orders - on the Oracle box for Webull, or in NinjaTrader 8) carries one small blue dot after its name instead of the green BOX / NT8 label; its hover and the row’s expansion say where it runs.']},
@@ -4768,12 +4790,14 @@ const LEDGER_TOP_ORDER=LEDGER_STATUS_UNDER_HERO?['hero','status','pills','chart'
 // the PAPER tabs (owner 10-31: 'the KPI metrics, P&L chart, calendar - nothing separating them'): headline (hero + status line), tiles, chart, calendar, More stats
 const LEDGER_PAPER_TOP_ORDER=['hero','status','stats','pills','chart','cal','more'];
 // o = {id, top (html, the sections in LEDGER_TOP_ORDER), side (html, the list section), rest (html, the trade list then the board's own
-// folds), cls / attr (on the frame), sideW (px), handle (html inside the panel, before its content: NT8's drag bar)}
+// folds), cls / attr (on the frame), sideW (px), handle (html inside the panel, before its content: NT8's drag bar), kpis (html: the four
+// KPI tiles as ONE row above the top block, owner 11-30 board 198 - the frame gets .lg-has-kpis)}
 // Markers: [data-lgframe="<id>"] (.lg-frame-2 when the panel is on), [data-lgframe-top], [data-lgframe-side], [data-lgframe-rest].
 function ledgerFrameHtml(o){
   o=o||{};const id=String(o.id||'lg').replace(/[^\w-]/g,'');
   const w=Math.round(+o.sideW||LEDGER_FRAME_SIDE_W);
-  return '<div class="lg-frame'+(LEDGER_FRAME_SIDE?' lg-frame-2':'')+(o.cls?' '+o.cls:'')+'" data-lgframe="'+id+'" style="--lgf-side:'+w+'px"'+(o.attr?' '+o.attr:'')+'>'
+  return '<div class="lg-frame'+(LEDGER_FRAME_SIDE?' lg-frame-2':'')+(o.kpis?' lg-has-kpis':'')+(o.cls?' '+o.cls:'')+'" data-lgframe="'+id+'" style="--lgf-side:'+w+'px"'+(o.attr?' '+o.attr:'')+'>'
+    +(o.kpis?'<div class="lg-frame-kpis" data-lgframe-kpis="'+id+'">'+o.kpis+'</div>':'')
     +'<div class="lg-frame-top" data-lgframe-top="'+id+'">'+(o.top||'')+'</div>'
     +'<div class="lg-frame-side" data-lgframe-side="'+id+'">'+(o.handle||'')+'<div class="lg-frame-side-in">'+(o.side||'')+'</div></div>'
     +'<div class="lg-frame-rest" data-lgframe-rest="'+id+'">'+(o.rest||'')+'</div>'
@@ -21354,8 +21378,9 @@ function _hmPageHtml(list,rangeStats,rangeTrades){
   // owner 11-17 (3rd pass): a narrow locked sidebar on the LEFT holds the headline (hero, synced line, the four tiles) and ACCOUNTS; the main
   // column starts with the chart and the calendar side by side. On a phone the CSS order puts every section back in _HM_PAGE_ORDER.
   // owner 11-17 (4th pass): the fold rows (More stats, should have traded, deposits, AI, journal) live in the sidebar too, under ACCOUNTS
-  const SIDE=['hero','status','stats','acct','more','missed','deps','ai','journal'];
-  return ledgerFrameHtml({id:'hm',cls:'hm-wrap lg-flow lg-paper hm-top-2col hm-lside lg-uni',top:pick(_HM_PAGE_ORDER.filter(k=>SIDE.indexOf(k)<0&&k!=='list')),
+  // owner 11-30 (board 198): the four tiles leave the sidebar - ONE row above the chart | calendar (phone order keeps them at 3)
+  const SIDE=['hero','status','acct','more','missed','deps','ai','journal'];
+  return ledgerFrameHtml({id:'hm',cls:'hm-wrap lg-flow lg-paper hm-top-2col hm-lside lg-uni',kpis:S.stats,top:pick(_HM_PAGE_ORDER.filter(k=>SIDE.indexOf(k)<0&&k!=='list'&&k!=='stats')),
     side:pick(SIDE),rest:pick(['list'])});
 }
 // ── HOME absorbs TRADES + JOURNAL (v73.9xx) ─────────────────────────────────────────
@@ -52718,8 +52743,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           stats:'<div class="qbx-stats qbx-lgstats">'+_lgvWrapQb(qbLgStatsHtml,'stats')+'</div>',more:'',cal:'<div class="qbx-activity">'+_lgvWrapQb(qbCalHtml,'cal')+'</div><div class="qbx-stats qbx-lgmore">'+qbLgMoreHtml+'</div>'};
         const qbWide=(window.innerWidth||0)>=1100;
         body=qbWide?ledgerFrameHtml({id:'qb',cls:'qb-shell qbx-lg6 lg-paper lg-lside lg-uni',sideW:264,
-            top:qbTop.chart+'<div class="qbx-activity">'+_lgvWrapQb(qbCalHtml,'cal')+'</div>',
-            side:qbTop.hero+qbStatusSec+qbTop.stats+qbSideNew+ledgerDetailsHtml('qb','<div class="qbx-stats qbx-lgmore">'+qbLgMoreHtml+'</div>'+'<div class="qbx-own">'+qbOwnSecs+'</div>'),
+            kpis:qbTop.stats,top:qbTop.chart+'<div class="qbx-activity">'+_lgvWrapQb(qbCalHtml,'cal')+'</div>',
+            side:qbTop.hero+qbStatusSec+qbSideNew+ledgerDetailsHtml('qb','<div class="qbx-stats qbx-lgmore">'+qbLgMoreHtml+'</div>'+'<div class="qbx-own">'+qbOwnSecs+'</div>'),
             rest:'<div class="qbx-history qbx-section"><div class="qb-section-hd">History</div>'+qbTradesCard+'</div>'})+qbSheetHtml
           :ledgerFrameHtml({id:'qb',cls:'qb-shell qbx-lg6 lg-paper',top:LEDGER_PAPER_TOP_ORDER.map(k=>qbTop[k]||'').join(''),side:qbSideNew,
             rest:'<div class="qbx-history qbx-section"><div class="qb-section-hd">History</div>'+qbTradesCard+'</div>'
@@ -55789,8 +55814,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         }else if((window.innerWidth||0)>=1100){
           // owner 11-17: REAL's layout - shaded left sidebar (headline, status, tiles, strategies, the board's folds), chart | calendar on top, trades under
           body='<div class="p2rh">'+_p2Head+ledgerFrameHtml({id:'p2',cls:'lg-paper lg-lside lg-uni',sideW:264,
-              top:_p2TopS.chart+'<div>'+_p2Sec('cal',_lgvWrapP2(_pnUi.cal,'cal'))+'</div>',
-              side:_p2TopS.hero+_p2TopS.status+_p2TopS.stats+'<div data-p2col="side" data-p2sec="list" style="min-width:0">'+_p2Rail+'</div>'+ledgerDetailsHtml('p2',_p2Sec('more',_pnUi.more)+_p2Cards),
+              kpis:_p2TopS.stats,top:_p2TopS.chart+'<div>'+_p2Sec('cal',_lgvWrapP2(_pnUi.cal,'cal'))+'</div>',
+              side:_p2TopS.hero+_p2TopS.status+'<div data-p2col="side" data-p2sec="list" style="min-width:0">'+_p2Rail+'</div>'+ledgerDetailsHtml('p2',_p2Sec('more',_pnUi.more)+_p2Cards),
               rest:_p2Sec('trades',tradesHtml)})+'</div>';
         }else{
           // LEDGER step 12: the shared page frame - the rail is its right-hand panel beside the top block; the drag bar sits on the panel's left edge
