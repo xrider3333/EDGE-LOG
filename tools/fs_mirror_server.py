@@ -123,6 +123,7 @@ def apply_live(con, coll, mode, docs, changes, first, skip=(), fetch=None):
     now, n, gone = time.time(), 0, []
     dirty = {r["path"] for r in con.execute("SELECT path FROM docs WHERE coll=? AND dirty=1", (coll,))}
     with con:
+        fs_mirror.begin(con)
         for kind, did, data, ut in changes:
             p = coll + "/" + did
             if p in dirty or p in skip:
@@ -158,6 +159,7 @@ def apply_live(con, coll, mode, docs, changes, first, skip=(), fetch=None):
         try:
             got = fetch(did)
             with con:
+                fs_mirror.begin(con)
                 if got is None:
                     if con.execute("DELETE FROM docs WHERE path=?", (coll + "/" + did,)).rowcount:
                         fs_mirror._note(con, coll + "/" + did, "delete")
@@ -213,8 +215,8 @@ class LiveFeed(object):
                                       self._fetch(coll))
                 state["first"] = False
                 st["ok"], st["at"] = True, time.time()
-            except Exception as e:
-                st["ok"] = False
+            except Exception as e:                  # this snapshot was not stored: listen again
+                st["ok"], st["redo"] = False, True
                 self.log("[mirror] live feed %s: %s: %s" % (coll, type(e).__name__, e))
             finally:
                 if con is not None:
@@ -225,13 +227,13 @@ class LiveFeed(object):
     def check(self):
         """Re-attach a listener that has closed. Called on every publisher pass."""
         for coll, (q, mode, w) in list(self.watches.items()):
-            if getattr(w, "_closed", False):
+            if getattr(w, "_closed", False) or LIVE[coll].get("redo"):
                 LIVE[coll]["ok"] = False
                 try:
                     w.unsubscribe()
                 except Exception:
                     pass
-                self.log("[mirror] live feed %s closed - attaching again" % coll)
+                self.log("[mirror] live feed %s: attaching again" % coll)
                 self._attach(coll, q, mode)
 
     def stop(self):
@@ -504,11 +506,6 @@ def publish_loop(db, stop=None, every=PUBLISH_EVERY, log=print, live=False):
             con = fs_mirror.connect()
             if feed:
                 feed.check()
-                todo = [c for c in ONCE_COLLS
-                        if not con.execute("SELECT 1 FROM pulls WHERE coll=?", (c,)).fetchone()]
-                if todo:
-                    fs_mirror.pull(con, db, todo[:1], full=True,
-                                   log=lambda m: log("[mirror] " + m.replace("[pull] ", "first read: ")))
             if fs_mirror.pending(con):
                 fs_mirror.push(con, db, max_writes=PUBLISH_MAX, log=lambda m: log("[mirror] " + m.replace("[push] ", "publish: ")))
             fs_mirror.trim_changes(con)
@@ -517,10 +514,16 @@ def publish_loop(db, stop=None, every=PUBLISH_EVERY, log=print, live=False):
                 _out = fs_mirror.backup(con, log=lambda m: log("[mirror] " + m))
                 if not os.environ.get("EDGELOG_FS_MIRROR_DB"):          # the real store only
                     fs_mirror.export_drive(_out, log=lambda m: log("[mirror] " + m))
-            r = con.execute("SELECT MIN(at) m, COUNT(*) n FROM pulls WHERE coll IN (%s)"
-                            % ",".join("?" * len(REFRESH_COLLS)), REFRESH_COLLS).fetchone()
-            if r["n"] < len(REFRESH_COLLS) or time.time() - (r["m"] or 0) > REFRESH_EVERY:
-                fs_mirror.pull(con, db, REFRESH_COLLS, full=True,
+            have = {r["coll"]: r["at"] for r in con.execute("SELECT coll, at FROM pulls")}
+            todo = [c for c in ONCE_COLLS if c not in have] if feed else []
+            due = [c for c in REFRESH_COLLS if c in have and time.time() - (have[c] or 0) > REFRESH_EVERY]
+            if "runs" not in have:
+                due.append("runs")
+            if todo:                                # one collection per pass
+                fs_mirror.pull(con, db, todo[:1], full=True,
+                               log=lambda m: log("[mirror] " + m.replace("[pull] ", "first read: ")))
+            elif due:
+                fs_mirror.pull(con, db, due[:1], full=True,
                                log=lambda m: log("[mirror] " + m.replace("[pull] ", "refresh: ")))
                 last_new = time.time()
             elif time.time() - last_new > NEW_EVERY:

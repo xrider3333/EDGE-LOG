@@ -339,6 +339,15 @@ def trim_changes(con):
         con.execute("DELETE FROM changes WHERE seq <= (SELECT MAX(seq) FROM changes) - ?", (CHANGES_KEEP,))
 
 
+def begin(con):
+    """Take the write lock NOW (waiting up to the connection's 30 s) instead of on the first
+    INSERT. A write block that reads first and writes second otherwise fails at once with
+    'database is locked' whenever another connection committed in between - and with the runner,
+    its workers and the live feed all writing, that is not rare."""
+    if not con.in_transaction:
+        con.execute("BEGIN IMMEDIATE")
+
+
 def _upsert(con, p, data, pulled_at=None, update_time=None):
     """Store one doc; add a change-feed row only when its content really changed. Returns changed."""
     segs = p.split("/")
@@ -402,6 +411,7 @@ def record_many(con, ops):
     op in set / merge / update / delete. One transaction; nothing is queued for push."""
     n = 0
     with con:
+        begin(con)
         for path, op, e in ops:
             p = doc_path(path)
             if op == "delete":
@@ -645,22 +655,39 @@ def pull(con, db, colls=None, full=False, max_reads=MAX_READS, log=print):
             continue
         now, seen, n, partial, top = time.time(), set(), 0, False, cursor
         dirty = {r["path"] for r in con.execute("SELECT path FROM docs WHERE coll=? AND dirty=1", (coll,))}
+        # The stream is read into small batches and each batch is stored in its own short write,
+        # so the store is never write-locked while Firestore is still sending (a whole pull of
+        # the run docs used to hold the lock for its full length and stall every other writer).
+        buf = []
+
+        def flush():
+            if buf:
+                with con:
+                    begin(con)
+                    for bp, bd, but in buf:
+                        _upsert(con, bp, bd, pulled_at=now, update_time=but)
+                del buf[:]
+
+        for snap in q.stream():
+            if n >= cap:
+                partial = True
+                break
+            n += 1
+            p = coll + "/" + snap.id
+            seen.add(p)
+            d = enc(snap.to_dict() or {})
+            if inc and d.get(inc) is not None:
+                if top is None or _sort_key(d[inc]) > _sort_key(top):
+                    top = d[inc]
+            if p in dirty:
+                continue                        # unpushed local change wins until it is pushed
+            ut = getattr(snap, "update_time", None)
+            buf.append((p, d, ut.isoformat() if ut else None))
+            if len(buf) >= 40:
+                flush()
+        flush()
         with con:
-            for snap in q.stream():
-                if n >= cap:
-                    partial = True
-                    break
-                n += 1
-                p = coll + "/" + snap.id
-                seen.add(p)
-                d = enc(snap.to_dict() or {})
-                if inc and d.get(inc) is not None:
-                    if top is None or _sort_key(d[inc]) > _sort_key(top):
-                        top = d[inc]
-                if p in dirty:
-                    continue                    # unpushed local change wins until it is pushed
-                ut = getattr(snap, "update_time", None)
-                _upsert(con, p, d, pulled_at=now, update_time=ut.isoformat() if ut else None)
+            begin(con)
             gone = 0
             if mode == "full" and not partial:
                 for r in con.execute("SELECT path FROM docs WHERE coll=? AND dirty=0", (coll,)).fetchall():
