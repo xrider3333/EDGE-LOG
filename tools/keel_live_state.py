@@ -502,6 +502,17 @@ def _leg_date_from(leg):
     return (leg or {}).get("date_from") or DATE_FROM
 
 
+def expected_session_bars(d):
+    """5m RTH bars in a complete session on ET date `d`: 78, or 42 on a recognised half day
+    (13:00 ET close). Falls back to 78 if the calendar cannot be read."""
+    try:
+        from api import market_calendar as _mc
+        hh, mm = (int(x) for x in _mc.session_close_et(d).split(":"))
+        return max(1, (hh * 60 + mm - 570) // 5)
+    except Exception:
+        return FULL_SESSION_BARS
+
+
 def load_nq_arrays(nq_file, date_from=DATE_FROM, date_to=None, drop_incomplete=True, log=print):
     """Read `nq_file` the same way augur_engine.data.load_master_arrays does (epoch
     seconds -> ET tz-aware index, day_id factorized), without requiring it to sit in
@@ -533,8 +544,12 @@ def load_nq_arrays(nq_file, date_from=DATE_FROM, date_to=None, drop_incomplete=T
     sel = day_id == last_day
     last_day_bars = int(sel.sum())
     reason = None
-    if last_day_bars < FULL_SESSION_BARS:
-        reason = f"{last_day_bars} of {FULL_SESSION_BARS} bars"
+    # A recognised half day (api/market_calendar, 13:00 ET close) is COMPLETE at 42 bars
+    # (09:30..12:55). Before 11-30 it was held to 78 and dropped, so the KEEL build trained one
+    # session behind for the whole weekend after Black Friday (2026-11-27 -> pill "1 session old").
+    need = expected_session_bars(pd.DatetimeIndex(arr["index"][sel])[-1].date())
+    if last_day_bars < need:
+        reason = f"{last_day_bars} of {need} bars"
     spike = session_spike(arr["open"][sel], arr["high"][sel], arr["low"][sel], arr["close"][sel],
                           pd.DatetimeIndex(arr["index"][sel]))
     if spike:

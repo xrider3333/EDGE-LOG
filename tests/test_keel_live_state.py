@@ -718,3 +718,18 @@ def test_a_spiked_session_before_the_final_one_is_dropped():
     out = kls._drop_recent_spiked(arr, log=lambda *a, **k: None)
     assert sorted(set(out["day_id"].tolist())) == [0, 2]
     assert out["meta"]["dropped_recent"][0]["date"] == "2026-10-30"
+
+
+def test_keeps_a_complete_half_day_final_session(tmp_path):
+    """2026-11-30 fix: a recognised half day (13:00 ET close) is complete at 42 bars. It used to
+    be held to 78 and dropped, so KEEL trained a session behind all weekend after Black Friday."""
+    assert kls.expected_session_bars(pd.Timestamp("2026-11-27").date()) == 42
+    assert kls.expected_session_bars(pd.Timestamp("2026-11-25").date()) == kls.FULL_SESSION_BARS
+    path = _write_master_csv(tmp_path / "nq.csv", n_full_days=4, last_day_bars=42,
+                             start="2026-11-23")      # 11-23..11-26 full, 11-27 = 42 bars
+    arr, dropped = kls.load_nq_arrays(str(path), date_from=None, log=lambda *a, **k: None)
+    assert dropped is None and len(np.unique(arr["day_id"])) == 5
+    path = _write_master_csv(tmp_path / "nq2.csv", n_full_days=4, last_day_bars=30,
+                             start="2026-11-23")      # a half day cut short is still dropped
+    arr, dropped = kls.load_nq_arrays(str(path), date_from=None, log=lambda *a, **k: None)
+    assert dropped == "2026-11-27"
