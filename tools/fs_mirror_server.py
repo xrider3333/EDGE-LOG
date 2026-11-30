@@ -70,7 +70,9 @@ NEW_COLLS = ["runs", "research_runs"]
 
 NAMES = {"runs": "Runs (backtests / validates)", "research_runs": "Research runs", "board": "Open board",
          "trades": "Trades", "missed_trades": "Missed trades", "meta": "Status + settings",
-         "control": "Controls"}
+         "control": "Controls", "backtests": "Job queue", "paper_trades": "Paper trades",
+         "paper_bundle": "Paper trades (packed)", "paper_reports": "Paper daily reports",
+         "trade_bars": "Trade charts", "qqq_bars": "QQQ bars", "lessons": "Lessons"}
 
 
 def _ago(sec):
