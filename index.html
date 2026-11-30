@@ -2386,7 +2386,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='93.18';
+const VERSION='93.19';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -59984,7 +59984,7 @@ function removeSetup(idx){
 // Boot
 window._setStage('INIT FIREBASE');
 if(!initFB())document.getElementById('app').innerHTML='<div style="color:var(--red);padding:40px;text-align:center">Firebase failed to initialize.</div>';
-else window._setStage('AUTH LISTENER ATTACHED');
+else{window._setStage('AUTH LISTENER ATTACHED');try{_fsuInstall();}catch(e){}}   // hooks in place BEFORE the first listener attaches (they used to arrive up to a second late)
 auth.onAuthStateChanged(user=>{if(user){currentUser=user;subscribeAll(currentUser.uid);}else renderAuth();});
 try{auth.onAuthStateChanged(user=>{if(user&&typeof rtsRetryErrors==='function')rtsRetryErrors();});}catch(e){}
 </script>
