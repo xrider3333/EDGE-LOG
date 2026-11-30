@@ -264,3 +264,15 @@ def test_strict_order_leaves_out_docs_without_the_field(env):
         assert len(fs_mirror.ls(con, "trades", order_by="date")) == 3
     finally:
         con.close()
+
+
+def test_doc_read_can_ask_for_some_fields(env):
+    con = fs_mirror.connect()
+    try:
+        fs_mirror._upsert(con, "runs/7", {"regime": {"a": 1, "b": 2}, "multiplier": 20, "points": [1, 2]})
+        con.commit()
+        assert fs_mirror_server.doc_fields(con, "runs/7", ["regime.a", "multiplier", "nope"]) == \
+            {"regime": {"a": 1}, "multiplier": 20}
+        assert fs_mirror_server.doc_fields(con, "runs/8", ["multiplier"]) is None
+    finally:
+        con.close()

@@ -2386,7 +2386,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='93.16';
+const VERSION='93.17';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2407,6 +2407,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'93.17',date:'2026-11-29',notes:['On the PC that runs EDGE-LOG, the remaining direct reads (run report details, run and trade and board indexes, month views, research records) now also come from that PC instead of Firestore.']},
 {v:'93.16',date:'2026-11-29',notes:['On the PC that runs EDGE-LOG, the whole site now reads its data from that PC instead of Firestore: board, trades, lessons, status, paper tabs, queue and live updates (no daily read limit). On the phone or any other computer nothing changes. Nothing looks different.']},
 {v:'93.08',date:'2026-11-29',notes:['Local store: on the PC that runs EDGE-LOG, the run list and full run reports now load from the local store there instead of Firestore (no daily read limit). Away from that PC, or if the store is off, the site reads Firestore as before. Nothing looks different.']},
 {v:'93.03',date:'2026-11-29',notes:['Trade charts: the oldest day of each batch of earlier days now gets its overnight bars too (ETH on).']},
@@ -2670,7 +2671,7 @@ function bdRunRegime(id){
   const pid=((firebase.app().options||{}).projectId)||'edge-tracker-b55af';
   const url='https://firestore.googleapis.com/v1/projects/'+pid+'/databases/(default)/documents/users/'+_runsUid+'/runs/'+id
     +'?mask.fieldPaths=regime&mask.fieldPaths=multiplier';
-  _idToken().then(tok=>fetch(url,{headers:{'Authorization':'Bearer '+tok}}))
+  _idToken().then(tok=>_elFsFetch(url,{headers:{'Authorization':'Bearer '+tok}}))
     .then(r=>{if(!r.ok)throw new Error('REST '+r.status);return r.json();})
     .then(doc=>{const f=_fsFields((doc||{}).fields||{});window._bdRun[id]={ok:true,regime:f.regime||null,mlt:f.multiplier||20};renderApp();})
     .catch(e=>{console.warn('[breakdown] run read failed',id,(e&&e.message)||e);window._bdRun[id]={ok:false};renderApp();});
@@ -5985,9 +5986,10 @@ window._lsStats=_ls;
 // Writes are untouched: they go to Firestore, and the PC hears of them within a second or two.
 const _elL={colls:null,subs:new Set(),seq:0,polling:false,down:false,pollFail:0,gets:0,snaps:0,fs:0,timer:null};
 window._elStats=_elL;
-function _elRel(path){const u=window._elLocalUid;if(!u||typeof path!=='string')return null;const pre='users/'+u+'/';return path.indexOf(pre)===0?path.slice(pre.length):null;}
+function _elRel(path){if(typeof path!=='string')return null;const m=/^users\/([^\/]+)\/(.+)$/.exec(path);if(!m)return null;const u=window._elLocalUid;return (u&&m[1]!==u)?null:m[2];}
+function _elMine(path){const u=window._elLocalUid;return !!u&&typeof path==='string'&&path.indexOf('users/'+u+'/')===0;}
 function _elCovers(coll){return !!(window._elLocal&&!_elL.down&&_elL.colls&&_elL.colls.indexOf(coll)>=0);}
-function _elDec(v){if(v&&typeof v==='object'){if(Array.isArray(v))return v.map(_elDec);if(v.__fs__){if(v.__fs__==='ts'){const d=new Date(v.v);return isNaN(d)?v.v:firebase.firestore.Timestamp.fromDate(d);}return v.v;}const o={};for(const k in v)o[k]=_elDec(v[k]);return o;}return v;}
+function _elDec(v){if(v&&typeof v==='object'){if(Array.isArray(v))return v.map(_elDec);if(v.__fs__){if(v.__fs__==='ts'){const d=new Date(v.v);return isNaN(d)?v.v:firebase.firestore.Timestamp.fromDate(d);}if(v.__fs__==='num')return Number(v.v);return v.v;}const o={};for(const k in v)o[k]=_elDec(v[k]);return o;}return v;}
 function _elPlainVal(v){if(v===null||typeof v==='string'||typeof v==='number'||typeof v==='boolean')return true;return Array.isArray(v)&&v.every(x=>x===null||typeof x==='string'||typeof x==='number'||typeof x==='boolean');}
 function _elUrl(rel){return rel.split('/').map(encodeURIComponent).join('/');}
 function _elDocFetch(rel){return fetch(EL_LOCAL+'/v1/doc/'+_elUrl(rel),{cache:'no-store'}).then(r=>{if(r.status===404)return null;if(!r.ok)throw new Error('local '+r.status);return r.json().then(j=>j.data||{});});}
@@ -6011,7 +6013,7 @@ function _elSubPull(e){if(e.dead||e.mode!=='local')return;if(e.busy){e.again=tru
     :_elQFetch(e.q).then(rows=>{const j=rows.map(r=>r.id+':'+r._j).join('|');if(e.dead||e.mode!=='local'||j===e.last)return;e.last=j;const prev=e.prev;e.prev={};rows.forEach(r=>{e.prev[r.id]=r._j;});_elL.snaps++;_elCall(e.next,_elQSnap(e.q,rows,prev));});
   p.catch(function(){if(!e.dead&&e.mode==='local'&&e.last===undefined){e.mode='fs';_elL.fs++;try{e.un=e.fsAttach();}catch(_){}}})
    .then(function(){e.busy=false;if(e.again){e.again=false;_elSubPull(e);}});}
-function _elSubSet(e){if(e.dead)return;const want=_elCovers(e.coll)?'local':'fs';if(e.mode===want)return;
+function _elSubSet(e){if(e.dead)return;const want=(_elMine(e.path)&&_elCovers(e.coll))?'local':'fs';if(e.mode===want)return;
   if(e.un){try{e.un();}catch(_){}e.un=null;}
   e.mode=want;
   if(want==='fs'){_elL.fs++;try{e.un=e.fsAttach();}catch(_){}}
@@ -6035,6 +6037,52 @@ function _elPollStart(){if(_elL.polling)return;_elL.polling=true;
       _elL.pollFail++;if(_elL.pollFail>=3){_elL.down=true;_elL.polling=false;console.warn('[local] the PC data is not answering - listeners are back on Firestore until it returns');_elResync();return;}
       setTimeout(loop,3000);});
   })();}
+// THE SITE'S DIRECT FIRESTORE REST READS (projected run reads, index shards, month queries) are
+// answered by the PC too, in the same typed JSON Firestore returns. A request the PC cannot answer
+// exactly (a collection it does not hold, a filter it cannot compare, any error, a 404) goes to
+// Firestore as written.
+function _elToFs(v){if(v===null||v===undefined)return {nullValue:null};if(typeof v==='boolean')return {booleanValue:v};if(typeof v==='number')return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};if(typeof v==='string')return {stringValue:v};
+  if(Array.isArray(v))return {arrayValue:{values:v.map(_elToFs)}};
+  if(v.__fs__){if(v.__fs__==='ts'){const d=new Date(v.v);return {timestampValue:isNaN(d)?String(v.v):d.toISOString()};}if(v.__fs__==='num')return {doubleValue:String(v.v)};return {stringValue:String(v.v)};}
+  const f={};for(const k in v)f[k]=_elToFs(v[k]);return {mapValue:{fields:f}};}
+function _elFromFs(v){if(!v||typeof v!=='object')return undefined;if('stringValue' in v)return v.stringValue;if('integerValue' in v)return +v.integerValue;if('doubleValue' in v)return +v.doubleValue;if('booleanValue' in v)return !!v.booleanValue;if('nullValue' in v)return null;
+  if('referenceValue' in v)return String(v.referenceValue).split('/').pop();
+  if(v.arrayValue){const a=(v.arrayValue.values||[]).map(_elFromFs);return a.some(x=>x===undefined)?undefined:a;}return undefined;}
+function _elRestLocal(url,opts){
+  const m=/^https:\/\/firestore\.googleapis\.com\/v1\/(projects\/[^\/]+\/databases\/[^\/]+\/documents\/users\/)([^\/:?]+)(.*)$/.exec(String(url));
+  if(!m||m[2]!==window._elLocalUid)return null;
+  const rest=m[3],name0=m[1]+m[2]+'/';
+  const reply=function(o){return {ok:true,status:200,json:function(){return Promise.resolve(o);}};};
+  if(rest===':runQuery'){
+    const sq=JSON.parse(opts.body).structuredQuery;
+    if(!sq||!sq.from||sq.from.length!==1||sq.from[0].allDescendants||sq.offset||sq.startAt||sq.endAt)return null;
+    const coll=sq.from[0].collectionId;if(!_elCovers(coll))return null;
+    const OPS={EQUAL:'==',NOT_EQUAL:'!=',LESS_THAN:'<',LESS_THAN_OR_EQUAL:'<=',GREATER_THAN:'>',GREATER_THAN_OR_EQUAL:'>=',IN:'in',ARRAY_CONTAINS:'contains'};
+    const fl=sq.where?(sq.where.compositeFilter?(sq.where.compositeFilter.op==='AND'?sq.where.compositeFilter.filters:null):[sq.where]):[];
+    if(!fl)return null;
+    const where=[];
+    for(const f of fl){const ff=f&&f.fieldFilter;if(!ff||!OPS[ff.op])return null;const v=_elFromFs(ff.value);if(v===undefined)return null;const fp=ff.field.fieldPath;where.push([fp==='__name__'?'__id__':fp,OPS[ff.op],v]);}
+    const ob=(sq.orderBy||[]).filter(o=>o.field.fieldPath!=='__name__');if(ob.length>1)return null;
+    const sel=(sq.select&&sq.select.fields)?sq.select.fields.map(f=>f.fieldPath):null;
+    let u='/v1/coll/'+_elUrl(coll)+'?fs=1';if(where.length)u+='&where='+encodeURIComponent(JSON.stringify(where));
+    if(ob.length)u+='&order_by='+encodeURIComponent(ob[0].field.fieldPath)+(ob[0].direction==='DESCENDING'?'&desc=1':'');
+    const lim=(sq.limit&&typeof sq.limit==='object')?sq.limit.value:sq.limit;if(lim!=null)u+='&limit='+(+lim);
+    if(sel)u+='&nest=1&fields='+encodeURIComponent(sel.join(','));
+    return _elLocalGet(u).then(function(j){return reply((j.docs||[]).map(function(x){return {document:{name:name0+coll+'/'+x.id,fields:_elToFs(x.data||{}).mapValue.fields}};}));});
+  }
+  const qi=rest.indexOf('?');const segs=(qi<0?rest:rest.slice(0,qi)).replace(/^\//,'').split('/').map(decodeURIComponent);
+  if(segs.length<2||segs.length%2)return null;
+  if(!_elCovers(segs.slice(0,-1).join('/')))return null;
+  const mask=[];let bad=false;if(qi>=0)new URLSearchParams(rest.slice(qi+1)).forEach(function(v,k){if(k==='mask.fieldPaths')mask.push(v);else bad=true;});
+  if(bad||mask.some(x=>x.indexOf(',')>=0||x.indexOf('`')>=0))return null;
+  return fetch(EL_LOCAL+'/v1/doc/'+_elUrl(segs.join('/'))+(mask.length?'?fields='+encodeURIComponent(mask.join(',')):''),{cache:'no-store'})
+    .then(function(r){if(!r.ok)throw new Error('local '+r.status);return r.json();})
+    .then(function(j){return reply({name:name0+segs.join('/'),fields:_elToFs(j.data||{}).mapValue.fields});});
+}
+function _elFsFetch(url,opts){
+  return _elLocalOk().then(function(ok){let p=null;if(ok){try{p=_elRestLocal(url,opts||{});}catch(e){p=null;}}
+    if(!p)return fetch(url,opts);
+    return p.then(function(r){_elL.gets++;return r;}).catch(function(){_elL.fs++;return fetch(url,opts);});});}
 function _elHook(F,DR,Q){try{
   ['where','orderBy','limit','limitToLast','startAt','startAfter','endAt','endBefore'].forEach(function(m){const o=Q[m];if(!o)return;
     Q[m]=function(){const r=o.apply(this,arguments);try{const b=_elQOf(this);if(b&&r&&r!==this){const n={ref:b.ref,path:b.path,where:b.where.slice(),order:b.order,desc:b.desc,limit:b.limit,bad:b.bad},a=arguments;
@@ -6048,11 +6096,11 @@ function _elHook(F,DR,Q){try{
   const dget=DR.get;DR.get=function(){const self=this,args=arguments;const rel=_elRel(self.path);
     if(!rel||(args[0]&&args[0].source))return dget.apply(self,args);
     const coll=rel.slice(0,rel.lastIndexOf('/'));
-    return _elLocalOk().then(function(ok){if(!ok||!_elCovers(coll))return dget.apply(self,args);
+    return _elLocalOk().then(function(ok){if(!ok||!_elMine(self.path)||!_elCovers(coll))return dget.apply(self,args);
       return _elDocFetch(rel).then(function(d){_elL.gets++;return _elDocSnap(self,d);}).catch(function(){_elL.fs++;return dget.apply(self,args);});});};
   const qget=Q.get;Q.get=function(){const self=this,args=arguments;let b=null,rel=null;try{b=_elQOf(self);if(b&&!b.bad)rel=_elRel(b.path);}catch(_){}
     if(!rel||rel==='runs'||(args[0]&&args[0].source))return qget.apply(self,args);
-    return _elLocalOk().then(function(ok){if(!ok||!_elCovers(rel))return qget.apply(self,args);
+    return _elLocalOk().then(function(ok){if(!ok||!_elMine(b.path)||!_elCovers(rel))return qget.apply(self,args);
       const q=Object.assign({},b,{coll:rel});
       return _elQFetch(q).then(function(rows){_elL.gets++;return _elQSnap(q,rows,null);}).catch(function(){_elL.fs++;return qget.apply(self,args);});});};
   const mk=function(P,isDoc){const o=P.onSnapshot;P.onSnapshot=function(){const self=this,args=[...arguments];
@@ -6061,7 +6109,7 @@ function _elHook(F,DR,Q){try{
     let rel=null,b=null;
     try{if(isDoc)rel=_elRel(self.path);else{b=_elQOf(self);if(b&&!b.bad)rel=_elRel(b.path);}}catch(_){}
     if(!rel||!next||(!isDoc&&rel==='runs'))return o.apply(self,args);
-    const e={doc:isDoc,rel:rel,coll:isDoc?rel.slice(0,rel.lastIndexOf('/')):rel,ref:self,q:isDoc?null:Object.assign({},b,{coll:rel}),
+    const e={doc:isDoc,rel:rel,path:isDoc?self.path:b.path,coll:isDoc?rel.slice(0,rel.lastIndexOf('/')):rel,ref:self,q:isDoc?null:Object.assign({},b,{coll:rel}),
       next:next,err:err,mode:null,un:null,dead:false,last:undefined,prev:null,busy:false,again:false,fsAttach:function(){return o.apply(self,args);}};
     _elL.subs.add(e);
     _elLocalOk().then(function(){_elSubSet(e);});
@@ -6240,7 +6288,7 @@ window._idToken=_idToken;   // the newest runs, read live, in case the index pre
 function _runsIndexFetch(uid){
   const pid=((firebase.app().options||{}).projectId)||'edge-tracker-b55af';
   const base='https://firestore.googleapis.com/v1/projects/'+pid+'/databases/(default)/documents/users/'+uid+'/meta/';
-  const get=(doc,tok)=>fetch(base+doc,{headers:{'Authorization':'Bearer '+tok}})
+  const get=(doc,tok)=>_elFsFetch(base+doc,{headers:{'Authorization':'Bearer '+tok}})
     .then(r=>{if(!r.ok)throw new Error('index '+doc+' '+r.status);return r.json();})
     .then(j=>_fsFields((j||{}).fields||{}));
   return _idToken().then(tok=>get('runs_index',tok).then(head=>{
@@ -6286,7 +6334,7 @@ window._ensureRunsHeavy=function(lim){
 // before. It is OFF until switched on in that browser (?local=1). The ship gates replace window.fetch or use project
 // 'probe', and both are skipped here so a gate never talks to the real store.
 const EL_LOCAL='http://127.0.0.1:8791';
-function _elUnfs(v){if(v&&typeof v==='object'){if(Array.isArray(v))return v.map(_elUnfs);if(v.__fs__)return v.v;const o={};for(const k in v)o[k]=_elUnfs(v[k]);return o;}return v;}
+function _elUnfs(v){if(v&&typeof v==='object'){if(Array.isArray(v))return v.map(_elUnfs);if(v.__fs__)return v.__fs__==='num'?Number(v.v):v.v;const o={};for(const k in v)o[k]=_elUnfs(v[k]);return o;}return v;}
 function _elLocalOk(){
   let uid='';try{uid=(typeof currentUser!=='undefined'&&currentUser&&currentUser.uid)||'';}catch(e){}
   if(!uid)return Promise.resolve(false);
@@ -6424,7 +6472,7 @@ function _rbWatchRunsFetch(uid,ids){
     const body={structuredQuery:{from:[{collectionId:'runs'}],
       where:{fieldFilter:{field:{fieldPath:'__name__'},op:'IN',value:{arrayValue:{values:ch.map(id=>({referenceValue:base+id}))}}}},
       select:{fields:RUNS_LITE_FIELDS.map(f=>({fieldPath:f}))}}};
-    return fetch(url,{method:'POST',headers:{'Authorization':'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify(body)})
+    return _elFsFetch(url,{method:'POST',headers:{'Authorization':'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify(body)})
       .then(r=>{if(!r.ok)throw new Error('watch runs REST '+r.status);return r.json();})
       .then(rows=>(rows||[]).filter(x=>x&&x.document).map(x=>{
         const did=String(x.document.name||'').split('/').pop();
@@ -6493,7 +6541,7 @@ function _hydrateCfg(id){
     const _tt=setTimeout(function(){if(!_done){_done=true;rej(new Error('cfg token timeout'));}},30000);
     _idToken().then(function(v){if(!_done){_done=true;clearTimeout(_tt);res(v);}},
       function(e){if(!_done){_done=true;clearTimeout(_tt);rej(e);}});})
-    .then(tok=>fetch(url,Object.assign({headers:{'Authorization':'Bearer '+tok}},_cfgAbortOk?{signal:_cfgAc.signal}:{})))
+    .then(tok=>_elFsFetch(url,Object.assign({headers:{'Authorization':'Bearer '+tok}},_cfgAbortOk?{signal:_cfgAc.signal}:{})))
     .then(r=>{if(!r.ok)throw new Error('cfg REST '+r.status);return r.json();})
     .then(doc=>{
       clearTimeout(_cfgTo);
@@ -6553,7 +6601,7 @@ function _hydrateCfgPts(id){
     if(Array.isArray(v))window._runCfgPtsBurstOk=1;
     if(!Object.keys(window._runCfgPtsBusy).length){const ok=window._runCfgPtsBurstOk;window._runCfgPtsBurstOk=0;
       if(ok&&typeof renderApp==='function')renderApp();}};
-  _idToken().then(tok=>fetch(url,{headers:{'Authorization':'Bearer '+tok}}))
+  _idToken().then(tok=>_elFsFetch(url,{headers:{'Authorization':'Bearer '+tok}}))
     .then(r=>{if(!r.ok)throw new Error('cfg points REST '+r.status);return r.json();})
     .then(doc=>{const o=_fsFields((doc||{}).fields||{});_done(Array.isArray(o.points)?o.points:false);})
     .catch(e=>{console.warn('[cfg] saved grid read failed for',id,(e&&e.message)||e);_done(false);});
@@ -6608,7 +6656,7 @@ function _hydrateRbMonthly(id){
     const _tt=setTimeout(function(){if(!_done){_done=true;rej(new Error('rbmonthly token timeout'));}},30000);
     _idToken().then(function(v){if(!_done){_done=true;clearTimeout(_tt);res(v);}},
       function(e){if(!_done){_done=true;clearTimeout(_tt);rej(e);}});})
-    .then(tok=>fetch(url,Object.assign({headers:{'Authorization':'Bearer '+tok}},_rmAbortOk?{signal:_rmAc.signal}:{})))
+    .then(tok=>_elFsFetch(url,Object.assign({headers:{'Authorization':'Bearer '+tok}},_rmAbortOk?{signal:_rmAc.signal}:{})))
     .then(r=>{if(!r.ok)throw new Error('rbmonthly REST '+r.status);return r.json();})
     .then(doc=>{
       clearTimeout(_rmTo);
@@ -6677,7 +6725,7 @@ function _monFetch(col,store,key,from,xto,fields,norm){
   const ac=abortOk?new AbortController():null;
   const to=abortOk?setTimeout(function(){ac.abort();},30000):null;
   _monTok()
-    .then(tok=>fetch(url,Object.assign({method:'POST',
+    .then(tok=>_elFsFetch(url,Object.assign({method:'POST',
       headers:{'Authorization':'Bearer '+tok,'Content-Type':'application/json'},
       body:JSON.stringify(_monQuery(col,from,xto,fields))},abortOk?{signal:ac.signal}:{})))
     .then(r=>{if(!r.ok)throw new Error(col+' month REST '+r.status);return r.json();})
@@ -7720,7 +7768,7 @@ function _tixFetch(uid,n){
   const base='https://firestore.googleapis.com/v1/projects/'+pid+'/databases/(default)/documents/users/'+uid+'/meta/';
   return _idToken().then(function(tok){
     const want=[];for(let i=0;i<n;i++)want.push(
-      fetch(base+'trades_index_'+i,{headers:{'Authorization':'Bearer '+tok}})
+      _elFsFetch(base+'trades_index_'+i,{headers:{'Authorization':'Bearer '+tok}})
         .then(function(r){if(!r.ok)throw new Error('trades index shard '+i+' '+r.status);return r.json();})
         .then(function(j){return _fsFields((j||{}).fields||{});}));
     return Promise.all(want);});
@@ -8066,7 +8114,7 @@ function _bdIndexFetch(uid,n){
   const base='https://firestore.googleapis.com/v1/projects/'+pid+'/databases/(default)/documents/users/'+uid+'/meta/';
   return _idToken().then(function(tok){
     const want=[];for(let i=0;i<n;i++)want.push(
-      fetch(base+'board_index_'+i,{headers:{'Authorization':'Bearer '+tok}})
+      _elFsFetch(base+'board_index_'+i,{headers:{'Authorization':'Bearer '+tok}})
         .then(function(r){if(!r.ok)throw new Error('board index shard '+i+' '+r.status);return r.json();})
         .then(function(j){return _fsFields((j||{}).fields||{});}));
     return Promise.all(want);});

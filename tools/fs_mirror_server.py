@@ -27,6 +27,7 @@ import argparse
 import json
 import os
 import re
+import sqlite3
 import sys
 import threading
 import time
@@ -251,6 +252,45 @@ def local_colls(con):
     return sorted(c for c in have if c not in need or (LIVE.get(c) or {}).get("ok"))
 
 
+def doc_fields(con, p, names):
+    """Only the named (dotted) fields of one doc, nested - SQLite picks them out, the doc is not parsed here."""
+    try:
+        r = con.execute("SELECT 1%s FROM docs WHERE path=?" % "".join(", data -> ?" for _ in names),
+                        [fs_mirror._jpath(n) for n in names] + [p]).fetchone()
+        if r is None:
+            return None
+        vals = [None if v is None else json.loads(v) for v in tuple(r)[1:]]
+    except (sqlite3.Error, ValueError):
+        d = fs_mirror.get(con, p)
+        if d is None:
+            return None
+        vals = [fs_mirror.field(d, n) for n in names]
+    out = {}
+    for n, v in zip(names, vals):
+        if v is not None:
+            fs_mirror._set_path(out, n, v)
+    return out
+
+
+def _safe(v):
+    if isinstance(v, float) and (v != v or v in (float("inf"), float("-inf"))):
+        return {"__fs__": "num", "v": "NaN" if v != v else ("Infinity" if v > 0 else "-Infinity")}
+    if isinstance(v, dict):
+        return {k: _safe(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [_safe(x) for x in v]
+    return v
+
+
+def _json(obj):
+    """JSON a browser can parse: a NaN / Infinity (Firestore stores them) travels as
+    {"__fs__": "num", "v": "NaN"}. The walk only runs for a reply that holds one."""
+    try:
+        return json.dumps(obj, ensure_ascii=False, allow_nan=False)
+    except ValueError:
+        return json.dumps(_safe(obj), ensure_ascii=False)
+
+
 def origin_ok(origin):
     return (not origin) or origin in ORIGINS or bool(_LOCAL.match(origin))
 
@@ -273,7 +313,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Access-Control-Max-Age", "600")
 
     def _send(self, code, obj, html=False):
-        body = (obj if isinstance(obj, str) else json.dumps(obj, ensure_ascii=False)).encode("utf-8")
+        body = (obj if isinstance(obj, str) else _json(obj)).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "text/html; charset=utf-8" if html
                          else "text/plain; charset=utf-8" if isinstance(obj, str)
@@ -335,7 +375,8 @@ class Handler(BaseHTTPRequestHandler):
                                         "seq": con.execute("SELECT MAX(seq) m FROM changes").fetchone()["m"] or 0})
             if parts[:2] == ["v1", "doc"] and len(parts) > 2:
                 p = fs_mirror.doc_path("/".join(parts[2:]))
-                d = fs_mirror.get(con, p)
+                d = doc_fields(con, p, [f for f in q["fields"].split(",") if f]) if q.get("fields") \
+                    else fs_mirror.get(con, p)
                 return self._send(404, {"error": "not stored", "path": p}) if d is None \
                     else self._send(200, {"path": p, "data": d})
             if parts[:2] == ["v1", "coll"] and len(parts) > 2:
