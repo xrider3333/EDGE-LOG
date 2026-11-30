@@ -677,10 +677,29 @@ def ownbar_active(paths, log=print):
     return False
 
 
+QUIET_STALE_MAX_S = 5.0
+
+
+def _quiet_tape_fallback(why):
+    """True for a fallback caused by a quiet QQQ tape, not a dead stream: the last minute not
+    confirmed (no print just after the boundary), or 'stream stale' with the last trade print
+    under QUIET_STALE_MAX_S old (11-17..11-30: 13 of 14 fallbacks, 2.01-2.43 s)."""
+    import re
+    w = str(why or "")
+    if w.startswith(_ownbar_mod().NOT_CONFIRMED):
+        return True
+    m = re.match(r"stream stale: last QQQ print ([0-9.]+)s old", w)
+    return bool(m) and float(m.group(1)) < QUIET_STALE_MAX_S
+
+
 def _ownbar_fallback(paths, bar_end, why, log):
     log(f"[cloud-signal-stream] own bar @ close {bar_end}: FALLBACK to REST -- {why}")
     _ownbar_mod().append_audit(paths.get("home") or cs.edgelog_home(),
                                {"kind": "fallback", "bar_end": bar_end, "why": why})
+    if _quiet_tape_fallback(why):
+        # board 203 (owner 11-30): a quiet tape is not an outage -- logged + audited above,
+        # no phone alert. A dead / disconnected stream still alerts below.
+        return
     _alerts().fail("ownbar", f"Own-bar path fell back to REST bars: {why}. Orders now wait "
                    "for the REST bar (~7 s). One alert per episode.",
                    lambda m: _ownbar_push(m, paths, log))

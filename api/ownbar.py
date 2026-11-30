@@ -149,6 +149,69 @@ def fold_own_bar(minutes, bar_start, now, last_update_epoch, connected, connect_
     return bar, "ok"
 
 
+# -- CLOCK-CLOSE SHADOW (board 203, owner GO 11-30) ----------------------------------------
+# SHADOW ONLY: logged beside the REST final bar for 10 sessions (BAR FINAL GATE) before it may
+# drive anything. Liveness = ANY push on the socket (quote / snapshot / tick), not only trade
+# prints, so a quiet tape is told apart from a dead stream. Nothing here is read by orders.
+ALIVE_S = 2.0
+GAP_EDGES = (0.5, 1.0, 2.0, 3.0, 5.0, 10.0)
+
+
+def gap_bucket(gap):
+    for e in GAP_EDGES:
+        if gap < e:
+            return f"<{e:g}"
+    return f">={GAP_EDGES[-1]:g}"
+
+
+def fold_clock_bar(minutes, bar_start, now, last_any_epoch, connected, connect_epoch,
+                   last_price=None, quote_mid=None, quote_spread=None, alive_s=ALIVE_S):
+    """(bar, reason) for the CLOCK close: alive (any push within alive_s) -> fold the five
+    minutes, a minute with no print carried flat at the prior close with volume 0 (a quiet
+    minute IS flat); nothing for alive_s -> None 'stream dead'. Stall guard: if the QQQ quote
+    mid sits more than one spread + 1 cent away from the last trade price, prints are
+    probably being missed -> None. Pure."""
+    if not connected:
+        return None, "stream not connected"
+    if last_any_epoch is None or now - last_any_epoch > alive_s:
+        age = None if last_any_epoch is None else now - last_any_epoch
+        return None, ("stream dead: no push of any kind" if age is None
+                      else f"stream dead: no push of any kind for {age:.2f}s (limit {alive_s:g}s)")
+    if connect_epoch is None or connect_epoch > bar_start:
+        return None, "stream (re)connected inside this bar -- partial"
+    if last_price is not None and quote_mid is not None:
+        tol = (quote_spread or 0.0) + 0.01
+        if abs(float(quote_mid) - float(last_price)) > tol + 1e-9:
+            return None, (f"trade topic stalled? quote mid {quote_mid:.3f} vs last print "
+                          f"{last_price:.3f} (tol {tol:.3f})")
+    rows, prev_close = [], None
+    for k in range(5):
+        m = minutes.get(bar_start + MINUTE * k)
+        if m is not None and _minute_ok(m):
+            rows.append({x: float(m[x]) for x in ("open", "high", "low", "close", "volume")})
+            prev_close = rows[-1]["close"]
+        elif prev_close is not None:
+            rows.append({"open": prev_close, "high": prev_close, "low": prev_close,
+                         "close": prev_close, "volume": 0.0})
+        else:
+            return None, f"no print yet in minute {k + 1}/5 (nothing to carry)"
+    bar = {"time": int(bar_start), "open": rows[0]["open"],
+           "high": max(r["high"] for r in rows), "low": min(r["low"] for r in rows),
+           "close": rows[-1]["close"], "volume": sum(r["volume"] for r in rows)}
+    return bar, "ok"
+
+
+def clock_shadow_path(home):
+    return os.path.join(home, "logs", "ownbar_clock_shadow.jsonl")
+
+
+def append_clock_shadow(home, rec):
+    path = clock_shadow_path(home)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(json.dumps(rec) + "\n")
+
+
 def next_boundary(now):
     return (math.floor(now / BAR_SECONDS) + 1) * BAR_SECONDS
 

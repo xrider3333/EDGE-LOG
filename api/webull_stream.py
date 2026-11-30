@@ -470,6 +470,14 @@ def _trading_session_of(basic):
     return getattr(basic, "trading_session", None)
 
 
+def _ob_gap_bucket(gap):
+    """Print-gap histogram bucket (board 203 shadow) -- same edges as api/ownbar.GAP_EDGES."""
+    for e in (0.5, 1.0, 2.0, 3.0, 5.0, 10.0):
+        if gap < e:
+            return f"<{e:g}"
+    return ">=10"
+
+
 def normalize_tick(symbol, tick_result):
     """webull.data.quotes.subscribe.tick_result.TickResult -> QuoteUpdate.
     Accepts any object with the same .basic.timestamp/.price/.volume shape (tests
@@ -759,6 +767,13 @@ class WebullBarStreamer:
         # never a quote/snapshot), and that print's own event epoch. The 2 s rule reads these.
         self._last_print_wall = None
         self._last_print_event_epoch = None
+        # board 203 CLOCK-CLOSE SHADOW (log only): print-gap histogram per 5m bar, and which
+        # symbol label the pushes carry (proof needed before SPY/TQQQ join the subscription --
+        # the decoders stamp every push as symbols[0] today).
+        self._gap_hist = {}
+        self._gap_max = 0.0
+        self._symbol_seen = {}
+        self._clock_shadow_done = None
         self._last_connect_epoch = None
         self._ownbar_thread = None
         self._stop = threading.Event()
@@ -781,6 +796,8 @@ class WebullBarStreamer:
                 self.log(f"[webull-stream] decode failed on topic={topic}: {type(e).__name__}: {e}")
                 return
             self._record_session_label(bq.trading_session)
+            with self._lock:
+                self._note_symbol(payload)
             if bq.bid is None and bq.ask is None:
                 return
             with self._lock:
@@ -805,8 +822,14 @@ class WebullBarStreamer:
         with self._lock:
             self._last_trade = update
             if topic == "tick" or (topic != "snapshot" and hasattr(payload, "get_volume")):
+                # board 203 print-gap log (shadow): gap since the previous QQQ trade print
+                if self._last_print_wall is not None:
+                    self._gap_hist[_ob_gap_bucket(now - self._last_print_wall)] = (
+                        self._gap_hist.get(_ob_gap_bucket(now - self._last_print_wall), 0) + 1)
+                    self._gap_max = max(self._gap_max, now - self._last_print_wall)
                 self._last_print_wall = now
                 self._last_print_event_epoch = update.epoch
+            self._note_symbol(payload)
         if not is_regular_session(update.trading_session, update.epoch):
             return   # extended-hours (or otherwise non-RTH) print: seen in last_trade(),
                      # but must never enter an RTH bar (crowned configs are regular-session only)
@@ -823,6 +846,53 @@ class WebullBarStreamer:
                     # explains why it gates on < 2, not < 1.
                     self._bars_closed_since_connect[secs] = (
                         self._bars_closed_since_connect.get(secs, 0) + 1)
+
+    def _note_symbol(self, payload):
+        """Caller holds self._lock. Tally the symbol label a push carries (None = no label)."""
+        try:
+            basic = payload.get_basic() if hasattr(payload, "get_basic") else getattr(payload, "basic", None)
+            sym = None
+            if basic is not None:
+                sym = basic.get_symbol() if hasattr(basic, "get_symbol") else getattr(basic, "symbol", None)
+            key = str(sym) if sym is not None else "None"
+            if len(self._symbol_seen) < 20 or key in self._symbol_seen:
+                self._symbol_seen[key] = self._symbol_seen.get(key, 0) + 1
+        except Exception:
+            pass
+
+    def _clock_shadow_pass(self, now, bar_start, bar_end, own_payload):
+        """board 203 SHADOW: the clock-close bar at this pass's time, logged with the own-bar
+        result and the bar's print-gap histogram. Logs only, never raises, never decides."""
+        from api import ownbar
+        try:
+            if self._clock_shadow_done == bar_end:
+                return
+            self._clock_shadow_done = bar_end
+            with self._lock:
+                last_any = self._last_message_epoch
+                lt, lq = self._last_trade, self._last_quote
+                hist, gmax = dict(self._gap_hist), self._gap_max
+                self._gap_hist, self._gap_max = {}, 0.0
+                syms = dict(self._symbol_seen)
+            mid = spread = None
+            if lq is not None and lq.bid is not None and lq.ask is not None:
+                mid, spread = (lq.bid + lq.ask) / 2.0, max(0.0, lq.ask - lq.bid)
+            bar, reason = ownbar.fold_clock_bar(
+                self.own_minutes(bar_start), bar_start, now, last_any, self._client is not None,
+                self._last_connect_epoch, last_price=(lt.price if lt is not None else None),
+                quote_mid=mid, quote_spread=spread)
+            ownbar.append_clock_shadow(self.handoff_home or edgelog_home(), {
+                "bar_start": bar_start, "built_ts": round(now, 3), "clock_ok": bar is not None,
+                "clock_reason": reason, "clock_bar": bar,
+                "own_ok": bool(own_payload and own_payload.get("ok")),
+                "own_reason": (own_payload or {}).get("reason"),
+                "last_print_age_s": (None if self._last_print_wall is None
+                                     else round(now - self._last_print_wall, 3)),
+                "last_any_age_s": None if last_any is None else round(now - last_any, 3),
+                "quote_mid": mid, "quote_spread": spread,
+                "print_gaps": hist, "print_gap_max_s": round(gmax, 3), "symbols_seen": syms})
+        except Exception as e:
+            self.log(f"[webull-stream] clock shadow failed: {type(e).__name__}: {e}")
 
     def _record_session_label(self, label):
         """Bookkeeping only -- tally every trading_session value actually seen (None
@@ -966,6 +1036,9 @@ class WebullBarStreamer:
                 self._client is not None, self._last_connect_epoch,
                 fifth_closed=self.fifth_minute_closed(bar_end))
             if bar is None and not final and reason.startswith(ownbar.NOT_CONFIRMED):
+                # board 203 SHADOW: the clock-close bar, once per bar, at the FIRST pass
+                # (boundary + grace) -- the time it would decide at. Logged only.
+                self._clock_shadow_pass(now, bar_start, bar_end, {"ok": False, "reason": reason})
                 return {"retry": True, "reason": reason}
             payload = {"bar_start": bar_start, "bar_end": bar_end, "ok": bar is not None,
                        "reason": reason, "bar": bar, "built_ts": now,
@@ -973,6 +1046,9 @@ class WebullBarStreamer:
                                             else round(now - self._last_print_wall, 3))}
             ownbar.write_handoff(self.handoff_home or edgelog_home(), payload)
             ownbar.wake(ownbar.engine_port(), str(bar_end).encode())
+            # board 203 SHADOW (after the hand-off + wake, so the live path never waits on it;
+            # once per bar -- a retried bar was already logged at its first pass)
+            self._clock_shadow_pass(now, bar_start, bar_end, payload)
             if bar is None:
                 self.log(f"[webull-stream] own bar @ {bar_start} NOT usable: {reason} -- "
                          "REST path decides this bar")
