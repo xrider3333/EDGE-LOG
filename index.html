@@ -1052,6 +1052,9 @@ select option:checked{background:var(--bg3);color:var(--text)}
 .lg-legend.lg-legend-in{position:absolute;z-index:2;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:2px;margin:0;padding:3px 6px;
   background:color-mix(in srgb,var(--bg) 62%,transparent);border-radius:4px;overflow-y:auto;max-width:60%;pointer-events:auto}
 .lg-legend.lg-legend-in button{font-size:9px;white-space:nowrap}
+.lg-legend.lg-legend-row{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:4px 12px;margin:0 0 4px;padding:0 2px;scrollbar-width:none}
+.lg-legend.lg-legend-row::-webkit-scrollbar{display:none}
+.lg-legend.lg-legend-row button{font-size:9px;white-space:nowrap;flex:none}
 .lg-legend i{display:inline-block;width:12px;height:2px;border-radius:1px}
 /* the legend's line swatches are small svgs: the chart-size rules above only reach the chart's own svg (direct child) */
 .lg-chart .lg-legend svg{display:inline-block;width:16px;height:4px;flex:none}
@@ -2410,7 +2413,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='93.29';
+const VERSION='93.30';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2431,6 +2434,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'93.30',date:'2026-11-30',notes:['WEBULL PAPER and NT8 PAPER, strategy list: the live strategies and every shadow switched on sit together at the top (a shadow moves up when you switch it on, back down when off), then the other shadows, retired at the bottom. Inside each block A-Z by name and run number, then P&L. NT8’s Name / Net sort still works. Nothing counted changed.','Paper chart: the strategy-line key is one line above the chart, no longer on top of the lines, and the chart opens on the lines only - DAILY BARS is off until you click it.']},
 {v:'93.29',date:'2026-11-30',notes:['WEBULL PAPER and NT8 PAPER: the strategy list is in one order - the strategies switched on first (live and counting, or a shadow switched on), then A-Z, then P&L. Nothing else changed.']},
 {v:'93.27',date:'2026-11-30',notes:['PAPER LEDGERS (owner 11-30): the yellow dashed outline around the chart, the tiles and the calendar is gone in every theme. DUSK: a stale-data note under a strategy is a quiet grey line with a dot instead of an orange pill.']},
 {v:'93.26',date:'2026-11-30',notes:['NEW THEME: DUSK (Settings > APPEARANCE). A warm dusk gradient behind one dark see-through ledger window, amber accent, softer green and red. Colours only - no layout change on any board. The other tabs get the same gradient under a dark veil. One click on any other theme puts everything back.']},
@@ -4542,18 +4546,24 @@ function ledgerCalStep(days,mo,n){const ms=ledgerCalMonths(days);if(!ms.length)r
 // o.moreSet; the handler keeps it current, so the board's next render draws the same rows open. NT8's p2more span and WEBULL's html
 // splice are gone; the rows are built from the same slot.
 const LEDGER_MORE_SETS={};
-// owner 11-30 (GO via MANAGER): the paper ledgers' strategy lists in ONE order - the rows switched on first (a live leg that counts, a shadow
-// switched on), then A-Z by name (run numbers in number order: #382.2 before #422.2), then P&L high to low. Order only: the LIVE / SHADOW
-// groups, rows, switches and money are unchanged. ledgerListHtml(groups, {sortOn:true}) sorts each group's rows ('~other' stays last);
-// bkaPanelHtml sorts its own rows (the ML shadows and the book strategies) the same way.
+// owner 11-30 (GO via MANAGER, full spec): the paper ledgers' strategy lists. TOP block = the LIVE legs plus every shadow leg whose switch is
+// ON (it moves up when switched on, back down when off); below it the rest of the shadows; retired at the very bottom. Inside each block A-Z
+// by name - family, then run number (#382.2 before #422.2) - and the same family + run by P&L high to low. Order only: what is counted, the
+// rows, switches and money are unchanged. ledgerListHtml(groups, {sortOn:true}) sorts each group's rows ('~other' stays last) together with
+// its g.xrows (html rows: the ML shadow rows that sit in that block); bkaPanelHtml sorts its own book rows the same way.
 function ledgerTxt(v){return String(v==null?'':v).replace(/<[^>]*>/g,'').replace(/&[a-z#0-9]+;/gi,' ').replace(/\s+/g,' ').trim().replace(/^[^A-Za-z0-9]+/,'');}
 function ledgerRowNum(v){const t=String(v==null?'':v).replace(/<[^>]*>/g,' ').replace(/\u2212/g,'-').replace(/,/g,'');const m=/([+-]?)\s*\$\s*(\d+(?:\.\d+)?)/.exec(t)||/([+-]?)(\d+(?:\.\d+)?)/.exec(t);
   return m?(m[1]==='-'?-1:1)*(+m[2]):null;}
-function ledgerOrderCmp(a,b){if(a.on!==b.on)return a.on?-1:1;const c=a.nm.localeCompare(b.nm,undefined,{numeric:true,sensitivity:'base'});if(c)return c;
-  return (b.pl==null?-Infinity:b.pl)-(a.pl==null?-Infinity:a.pl);}
-function ledgerSortRows(rows){const R=(rows||[]).filter(Boolean),tail=R.filter(r=>r.key==='~other');
-  return R.filter(r=>r.key!=='~other').map((r,i)=>({r:r,i:i,on:r.sw?!!r.sw.on:!r.off,nm:ledgerTxt(r.name),pl:ledgerRowNum(r.value)}))
-    .sort((a,b)=>ledgerOrderCmp(a,b)||(a.i-b.i)).map(x=>x.r).concat(tail);}
+function ledgerRunKey(t){const m=/^(.*?#\s*\d+(?:\.\d+)*)/.exec(String(t||''));return m?m[1]:String(t||'');}   // 'NOISE #422.2 raw' -> 'NOISE #422.2'
+function ledgerOrderCmp(a,b){const o={numeric:true,sensitivity:'base'},c=ledgerRunKey(a.nm).localeCompare(ledgerRunKey(b.nm),undefined,o);if(c)return c;
+  const pa=a.pl==null?-Infinity:a.pl,pb=b.pl==null?-Infinity:b.pl;if(pa!==pb)return pb>pa?1:-1;
+  return a.nm.localeCompare(b.nm,undefined,o);}
+function ledgerGroupRowsHtml(g,sortOn,row){const R=(g.rows||[]).filter(Boolean),X=(g.xrows||[]).filter(Boolean);
+  if(!sortOn)return R.map(row).join('')+X.map(x=>x.html||'').join('');
+  const tail=R.filter(r=>r.key==='~other');
+  return R.filter(r=>r.key!=='~other').map((r,i)=>({h:()=>row(r),i:i,nm:ledgerTxt(r.name),pl:ledgerRowNum(r.value)}))
+    .concat(X.map((x,j)=>({h:()=>x.html||'',i:R.length+j,nm:x.nm||'',pl:x.pl})))
+    .sort((a,b)=>ledgerOrderCmp(a,b)||(a.i-b.i)).map(x=>x.h()).join('')+tail.map(row).join('');}
 function ledgerListHtml(groups,o){
   o=o||{};const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
   const anySw=(groups||[]).some(g=>(g.rows||[]).some(r=>r&&r.sw));
@@ -4578,7 +4588,7 @@ function ledgerListHtml(groups,o){
       const hd=g.title?(g.fold
         ?'<button type="button" class="lg-grp-hd" data-lggrp="'+esc(g.key)+'" aria-expanded="'+!!g.open+'"'+(g.titleTip?' title="'+esc(g.titleTip)+'"':'')+'><span>'+g.title+(g.count!=null?' &middot; '+g.count:'')+help+'</span><span class="lg-chev" aria-hidden="true">&#9662;</span></button>'
         :'<div class="lg-grp-hd'+(g.hdHidden?' lg-sr':'')+'"'+(g.titleTip?' title="'+esc(g.titleTip)+'"':'')+'><span>'+g.title+(g.count!=null?' &middot; '+g.count:'')+help+'</span></div>'):'';
-      const body=(!g.fold||g.open)?((g.lbl?'<div class="lg-grp-lbl" aria-hidden="true">'+g.lbl+'</div>':'')+(g.note?'<div class="lg-grp-note">'+g.note+'</div>':'')+(o.sortOn?ledgerSortRows(g.rows):(g.rows||[])).map(row).join('')+(g.after||'')):'';   // g.after: html under the rows (11-23: the ML shadow rows, the book panel)
+      const body=(!g.fold||g.open)?((g.lbl?'<div class="lg-grp-lbl" aria-hidden="true">'+g.lbl+'</div>':'')+(g.note?'<div class="lg-grp-note">'+g.note+'</div>':'')+ledgerGroupRowsHtml(g,o.sortOn,row)+(g.after||'')):'';   // g.after: html under the rows (11-23: the ML shadow rows, the book panel)
       return '<div class="lg-grp" data-lggroup="'+esc(g.key||'')+'">'+hd+body+'</div>';
   };
   const foot=o.foot?'<div class="lg-list-foot">'+o.foot+'</div>':'';
@@ -5398,7 +5408,11 @@ function ledgerTradePanelClose(id,why){
 //   strategy colour) a toggle ON by default, STRATEGY LINES (the per-config P&L lines) a toggle OFF by default; the CURVE | DAILY switch
 //   is gone. Both remembered per board (el_lg_bars_<id>, el_lg_slines_<id>). REAL keeps its own daily chart.
 function _lgPrefOn(k,dflt){try{const v=localStorage.getItem(k);return v==null?dflt:v==='1';}catch(e){return dflt;}}
-function _lgBarsOn(id){return _lgPrefOn('el_lg_bars_'+id,true);}
+// owner 11-30 (GO via MANAGER): the chart opens on the lines only - DAILY BARS off by default, still one click (remembered as before); once
+// per browser the old remembered DAILY BARS choice is cleared so the new default shows
+try{if(!localStorage.getItem('el_lg_bars_def1130')){Object.keys(localStorage).filter(k=>k.indexOf('el_lg_bars_')===0).forEach(k=>localStorage.removeItem(k));
+  localStorage.setItem('el_lg_bars_def1130','1');}}catch(e){}
+function _lgBarsOn(id){return _lgPrefOn('el_lg_bars_'+id,false);}
 function _lgSLinesOn(id){return _lgPrefOn('el_lg_slines_'+id,false);}
 // COMPACT LEDGER (owner GO 11-23): the chart heights are CSS tokens, so COMPACT (Settings > APPEARANCE) shortens them with no JS branch
 function _lgTokH(el,name,dflt){try{const v=parseFloat(getComputedStyle(el||document.documentElement).getPropertyValue(name));return v>0?v:dflt;}catch(e){return dflt;}}
@@ -5750,22 +5764,22 @@ function ledgerChartRender(wrap,o){
     let lg='';if(o.lines&&o.lines.length)lg='<div class="lg-legend">'+o.lines.map((l,i)=>'<button type="button" data-lgline="'+i+'" class="'+(l.on===false?'off':'')+(l.shadow?' lg-shleg':'')+'"'+(l.shadow?' data-lglegshadow="'+esc(l.whatif?'whatif':(l.bka||l.bkaFwd||l.name))+'"':'')+' title="show or hide this line'+(l.shadow?' (shadow: as-if, never the account)':'')+'"><svg width="16" height="4" style="display:inline-block"><line x1="0" y1="2" x2="16" y2="2" style="stroke:'+(l.color||'var(--text4)')+'" stroke-width="'+(l.shadow?(l.whatif?3:2.4):2)+'" stroke-dasharray="'+_lgDashOf(l,o)+'"/></svg>'+esc(l.name)+(l.shadow&&!l.whatif?' <span class="lg-shmark">shadow</span>':'')+'</button>').join('')+'</div>';
     // paper tabs (owner 10-31): the legend sits on the range pills' line under the chart, in a slot the board names (o.legendInto)
     const le=o.legendInto?(typeof o.legendInto==='string'?(wrap.closest('[data-lgframe]')||document).querySelector(o.legendInto):o.legendInto):null;
-    // board 153 (owner 11-22): on a board with the STRATEGY LINES toggle (NT8 PAPER, WEBULL PAPER) the legend sits INSIDE the plot's upper-left
-    // corner, one strategy a line with its dash swatch, on a small see-through card right of the left axis labels; it shows only while
-    // STRATEGY LINES is on (so the shadow legs show with it only in WHAT-IF, board 151). The header slot is left empty.
-    const lgIn=o.stratLines!==undefined;
+    // board 153 (owner 11-22): on a board with the STRATEGY LINES toggle (NT8 PAPER, WEBULL PAPER) the legend shows only while STRATEGY
+    // LINES is on (so the shadow legs show with it only in WHAT-IF, board 151). The header slot is left empty. Owner 11-30: it no longer sits
+    // on top of the lines - it is ONE line above the plot (and above the day strip), scrolling sideways when the names do not fit.
+    const lgIn=o.stratLines!==undefined;let lgRow='';
     if(lgIn){if(le)le.innerHTML='';
-      if(o.stratLines!==false&&lg)h+=lg.replace('<div class="lg-legend">','<div class="lg-legend lg-legend-in" data-lglegin="1" style="left:'+(L+6)+'px;top:'+(T+4)+'px;max-height:'+Math.max(24,ph-8)+'px">');}
+      if(o.stratLines!==false&&lg)lgRow=lg.replace('<div class="lg-legend">','<div class="lg-legend lg-legend-row" data-lglegin="1">');}
     else if(le)le.innerHTML=lg;else h+=lg;
     // v91.91: with DAILY BARS on, the hover also reads the day out in a strip above the plot (never over the bars): the date, the day,
     // the total and each strategy's piece of the day in its colour - the same readout the old DAILY chart had
     if(DB.length)h='<div class="lg-daily-strip" data-lgdaily-strip="1"><div class="hm-daily-tip" data-lgdaily-tip="1" hidden></div></div>'+h;
+    if(lgRow)h=lgRow+h;
     if(o.bands&&o.bands.length){const on=ledgerCavOn();h+='<button type="button" class="lg-cav-tgl'+(on?' on':'')+'" data-lgcav="1" aria-pressed="'+on+'" title="show or hide the hatched data-caveat days ('+o.bands.length+')">'+(on?'hide':'show')+' caveats</button>';}
     wrap.innerHTML=h;
     const cv=wrap.querySelector('[data-lgcav]');if(cv)cv.onclick=ev=>{ev.stopPropagation();ledgerCavSet(!ledgerCavOn());draw();};
     const sv=wrap.querySelector('svg'),xl=sv.querySelector('[data-lgx]'),dot=sv.querySelector('[data-lgdot]'),dtip=wrap.querySelector('[data-lgdaily-tip]');
     if(dtip)wrap.style.position='relative';
-    {const li=wrap.querySelector('[data-lglegin]');if(li){wrap.style.position='relative';li.style.top=(sv.offsetTop+T+4)+'px';}}   // board 153: under a day strip too
     const dayAt={};DB.forEach(b=>{for(let k=0;k<n;k++)if(pts[k]&&pts[k].date&&String(pts[k].date).slice(0,10)===b.d)dayAt[k]=b;});
     const dtipShow=i=>{if(!dtip)return;const b=dayAt[i];if(!b){dtip.hidden=true;dtip.innerHTML='';return;}
       let dlab=b.d;try{dlab=_hmFmtDateLong(b.d);}catch(e){}
@@ -9404,7 +9418,7 @@ function bkaPanelHtml(ctx){
   const sumTxt=()=>{const nOn=on.filter(id=>!(ctx.live&&ctx.live(id))&&!(ctx.fwd&&ctx.fwd(id))).length;return nOn?(nOn+(app?' shadow on':' remembered')):'';};
   const rem=x=>(x&&!app)?' rem':'';
   if(!B||!B.books||typeof B.books!=='object'){
-    if(ctx.part==='ml')return '';
+    if(ctx.part==='ml'||ctx.part==='mlx')return ctx.part==='mlx'?[]:'';
     return '<div class="bka" data-bka="'+board+'"><div class="bka-hd"><span class="bka-t">Books &middot; as-if</span><span class="bka-s">book table not published yet</span></div></div>';}
   const from=ctx.from||null,to=ctx.to||null;
   const genAt=D&&D.generated_at?String(D.generated_at).replace('T',' ').slice(0,16)+' UTC':'';
@@ -9479,12 +9493,18 @@ function bkaPanelHtml(ctx){
   // owner 11-23 ('move ml shadows above the books ... there should just be one shadow section'): the ML shadow rows left the panel; the
   // board draws them (ctx.part='ml': the same rows, switches, colours and $) at the end of its ONE SHADOW section, above this panel.
   // ctx.dupKey(fwdKey) = the board already lists that box shadow leg in its SHADOW section, so the ML row is not drawn twice.
-  // owner 11-30: the panel's rows in the ledgers' one order (on first, A-Z, P&L) - read off each row's own class, label and $
-  const _bkaOrd=hs=>hs.map((h,i)=>({h:h,i:i,on:!/^<div class="bka-leg [^"]*\boff\b/.test(h),nm:ledgerTxt((/data-bkalbl="([^"]*)"/.exec(h)||[])[1]||''),
-      pl:ledgerRowNum((/<span class="bka-val[^"]*"[^>]*>([^<]*)</.exec(h)||[])[1])})).sort((a,b)=>ledgerOrderCmp(a,b)||(a.i-b.i)).map(x=>x.h);
-  if(ctx.part==='ml'){const ids=mlIds.filter(id=>{if(!ctx.dupKey||!ctx.fwd)return true;const f=ctx.fwd(id);return !(f&&ctx.dupKey(f.key));});
+  // owner 11-30: the panel's rows in the ledgers' one order - LIVE legs and the shadows switched on first, then A-Z (family, run), then P&L -
+  // read off each row's own mode, class, label and $. ctx.part 'mlx' = the ML shadow rows as items {html, on, nm, pl}, each row in its own
+  // one-row [data-bkash] wrapper (the delegated switch handler needs it), for the board to place in its top block (on) or SHADOW (off).
+  const _bkaIt=h=>({on:!/^<div class="bka-leg [^"]*\boff\b/.test(h),live:/data-bkamode="live"/.test(h),nm:ledgerTxt((/data-bkalbl="([^"]*)"/.exec(h)||[])[1]||''),
+      pl:ledgerRowNum((/<span class="bka-val[^"]*"[^>]*>([^<]*)</.exec(h)||[])[1])});
+  const _bkaOrd=hs=>hs.map((h,i)=>Object.assign(_bkaIt(h),{h:h,i:i})).map(x=>Object.assign(x,{top:x.live||x.on}))
+      .sort((a,b)=>(a.top!==b.top?(a.top?-1:1):0)||ledgerOrderCmp(a,b)||(a.i-b.i)).map(x=>x.h);
+  if(ctx.part==='ml'||ctx.part==='mlx'){const ids=mlIds.filter(id=>{if(!ctx.dupKey||!ctx.fwd)return true;const f=ctx.fwd(id);return !(f&&ctx.dupKey(f.key));});
+    const hs=ids.map(id=>legRow(null,firstLeg[id],' <span class="bka-btag" data-bkabtag="ML">ML</span>'));
+    if(ctx.part==='mlx')return hs.map(h=>Object.assign(_bkaIt(h),{html:'<div class="bka bka-shml" data-bkash="'+board+'" data-lglist="'+esc(ctx.listId||('bka'+board))+'">'+h+'</div>'}));
     return ids.length?('<div class="bka bka-shml" data-bkash="'+board+'" data-bkashn="'+ids.length+'" data-lglist="'+esc(ctx.listId||('bka'+board))+'">'
-      +_bkaOrd(ids.map(id=>legRow(null,firstLeg[id],' <span class="bka-btag" data-bkabtag="ML">ML</span>'))).join('')+'</div>'):'';}
+      +_bkaOrd(hs).join('')+'</div>'):'';}
   const body=chipRow+'<div class="bka-strats" data-bkastrats="'+board+'">'+_bkaOrd(mainIds.map(id=>legRow(null,firstLeg[id],tagsOf(id)))).join('')+'</div>';
   const _szAll=app?bkaSizedOf(board):null;
   const shOn=_szAll?Math.round(_szAll.reduce((a,x)=>a+Object.keys(x.days||{}).reduce((b,d)=>((from&&d<from)||(to&&d>to))?b:b+(+x.days[d].p||0),0),0)*100)/100
@@ -50809,7 +50829,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 +(qbShB.error?' The box sent no shadow trades this time ('+esc(String(qbShB.error).slice(0,160))+').':'')):''),
             rows:shRows};
           const gRet={key:'retired',title:'retired ('+retRows.length+')',fold:true,open:qbRetOpen,count:null,titleTip:retHelp.trim(),rows:qbRetOpen?retRows:[]};
-          let qbMlHtml='';   // owner 11-23: the ML shadow rows (bkaPanelHtml part 'ml'), drawn at the end of the ONE SHADOW group
+          let qbMlIt=[];   // owner 11-23: the ML shadow rows (bkaPanelHtml part 'mlx' since 11-30: items, placed by their switch)
           // ── BOOK AS-IF (owner 11-21 'put the book configs on the ledger shadow! divided by book type. i want to toggle them!', v91.71) - the
           // shared panel (bkaPanelHtml, the same one NT8 PAPER draws). Here: LIVE = a book leg the box trades on Webull now (BOOKS_LEG_CLASS
           // exec_leg is one of this board's live legs; its switch IS the Strategies switch, qbLegsOff); SHADOW from the box's own forward
@@ -50833,7 +50853,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               active:_bkAct?_bkAct.k:null,activeWord:'on the box',accountNet:qbRangePnl,accountWord:'realized',fwdOnNet:qbShOnSum};
             window._qbBkaCtx=ctx;
             qbBookDdHtml=bkaPanelHtml(ctx);
-            try{qbMlHtml=bkaPanelHtml(Object.assign({},ctx,{part:'ml',dupKey:k=>shRows.some(r=>r&&r.key===k)}));}catch(e){qbMlHtml='';console.warn('ML shadow rows:',e);}
+            try{qbMlIt=bkaPanelHtml(Object.assign({},ctx,{part:'mlx',dupKey:k=>shRows.some(r=>r&&r.key===k)}))||[];}catch(e){qbMlIt=[];console.warn('ML shadow rows:',e);}
           }catch(e){qbBookDdHtml='';window._qbBkaCtx=null;console.warn('book as-if panel:',e);}
           // owner 11-23 ('move ml shadows above the books ... there should just be one shadow section'): ONE SHADOW group - the box's
           // no-order shadow legs, then the ML shadow legs (same rows, switches and keys as in the book panel before). Order LIVE, SHADOW,
@@ -50841,11 +50861,15 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // under the Strategies fold (v91.71: open by default even with the fold shut).
           // r2 steps 3, 5 and 7: the range word is gone from the count (the pill is lit), there is no Filters row (this list has none), and
           // the rows carry their own expander (r.more, remembered in window._qbLegOpen) - no html splice under the list any more
-          {const mlN=(/data-bkashn="(\d+)"/.exec(qbMlHtml)||[])[1]|0;
-           gShadow.count=shRows.length+mlN;gShadow.after=qbMlHtml;
+          // owner 11-30: a shadow leg switched ON (a box shadow leg or an ML leg) sits in the TOP block with the LIVE legs, A-Z among them;
+          // switched off it is back in SHADOW. The LIVE count stays the live legs ('+ N shadow on' when some are up). Nothing counted changes.
+          {const _swOn=r=>!!(r&&r.sw&&r.sw.on),upRows=shRows.filter(_swOn),upMl=qbMlIt.filter(x=>x.on),nUp=upRows.length+upMl.length;
+           gBook.rows=bookRows.concat(upRows);gBook.xrows=upMl;if(nUp)gBook.count=bookRows.length+' + '+nUp+' shadow on';
+           gShadow.rows=shRows.filter(r=>!_swOn(r));gShadow.xrows=qbMlIt.filter(x=>!x.on);
+           gShadow.count=gShadow.rows.length+gShadow.xrows.length;
            const inList=(window.innerWidth||0)<=600;
            const gBka={key:'bka',after:(qbBookDdHtml&&inList)?('<div class="qbx-bkdd-box" data-qbbookdd="1">'+qbBookDdHtml+'</div>'):''};
-           legListHtml=ledgerListHtml([gBook].concat((shRows.length||mlN||(qbShB&&qbShB.error))?[gShadow]:[],gBka.after?[gBka]:[],retRows.length?[gRet]:[]),{id:'qb',sortOn:true,title:'Strategies',cls:'lg-list-row1 lgv-side',
+           legListHtml=ledgerListHtml([gBook].concat((gShadow.count||(qbShB&&qbShB.error))?[gShadow]:[],gBka.after?[gBka]:[],retRows.length?[gRet]:[]),{id:'qb',sortOn:true,title:'Strategies',cls:'lg-list-row1 lgv-side',
             count:qbRangeTrades.length?ledgerSigned(qbRangePnl):qbRangeNone,moreSet:qbLegOpenSet});}
           // the phone's one-line header for the list (item 38): 'N live · +$X · N open'
           qbListSum=bookRows.filter(r=>r.key!=='~other').length+' live &middot; '
@@ -55339,13 +55363,15 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         // owner 11-23 ('move ml shadows above the books in the ledgers. there should just be one shadow section'): ONE SHADOW group under
         // LIVE holding the ML shadow legs (the same rows, switches and keys the book panel drew), then the book panel, then the More fold
         // (forward tests, other, retired) - LIVE, SHADOW, Books, retired.
-        {let ml='',bk='';
-          try{ml=bkaPanelHtml(Object.assign({},_bkaCtx,{part:'ml'}));}catch(e){console.warn('ML shadow rows:',e);}
+        // owner 11-30: an ML shadow switched ON sits in the TOP block with the LIVE legs (A-Z among them); off, it is in SHADOW
+        {let ml=[],bk='';
+          try{ml=bkaPanelHtml(Object.assign({},_bkaCtx,{part:'mlx'}))||[];}catch(e){console.warn('ML shadow rows:',e);}
           try{bk=bkaPanelHtml(_bkaCtx);}catch(e){console.warn('book as-if panel:',e);}
-          const mlN=(/data-bkashn="(\d+)"/.exec(ml)||[])[1]|0;
-          if(mlN)_pnGroups.push({key:'shadow',title:'SHADOW',count:mlN,
+          const mlUp=ml.filter(x=>x.on),mlDn=ml.filter(x=>!x.on);
+          if(mlUp.length)_pnGroups[0].xrows=mlUp;
+          if(mlDn.length)_pnGroups.push({key:'shadow',title:'SHADOW',count:mlDn.length,
             titleTip:'Shadow: no-order legs, simulated as-if from their pinned champion. Never in the account number, the curve, the stats or the calendar; a switch draws its dashed line (WHAT-IF).',
-            rows:[],after:ml});
+            rows:[],xrows:mlDn});
           if(bk)_pnGroups.push({key:'bka',rows:[],after:bk});}
         if(_pnFwdKeys.length)_pnGroups.push({key:'fwd',more:true,title:'Forward tests &amp; controls - not counted',
           count:_pnGc('fwd',_pnFwdA.net,_pnFwdA.n,_pnFwdKeys.length,_pnFwdKeys.length+' &middot; '+_pnMoney(_pnFwdA.net)),
@@ -55380,7 +55406,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 +seg('pkind','ML',PKIND==='ML','ML','only the ML overlays (hybrid gates and size tilts)')+'</div>'
               +'<div class="p2seg" data-ptray>'+seg('pfam','ALL',PFAM==='ALL','All','every strategy family')
                 +_famList.map(f=>seg('pfam',f,PFAM===f,f,'show only the '+f+' family')).join('')+'</div>'
-              +'<div class="p2seg" data-ptray>'+['board','leg','net'].map(k=>'<span data-lsort="'+k+'" title="'+_pnX(k==='board'?'Board order keeps each control next to the strategy it is read against':('Sort by '+sortLbl[k].toLowerCase()+(_lsCol===k?(_lsDir==='asc'?' (lowest first - tap again to flip)':' (highest first - tap again to flip)'):'')))+'"'
+              +'<div class="p2seg" data-ptray>'+['board','leg','net'].map(k=>'<span data-lsort="'+k+'" title="'+_pnX(k==='board'?'Board order: the live strategies and the shadows switched on at the top, then A-Z, then P&L':('Sort by '+sortLbl[k].toLowerCase()+(_lsCol===k?(_lsDir==='asc'?' (lowest first - tap again to flip)':' (highest first - tap again to flip)'):'')))+'"'
                 +(_lsCol===k?' class="on"':'')+'>'+sortLbl[k]+((_lsCol===k&&k!=='board')?(_lsDir==='asc'?' ▲':' ▼'):'')+'</span>').join('')+'</div>'
               +'<div class="p2pills"><span class="p2pill'+(PBASE?' on':'')+'" data-pbase role="switch" aria-checked="'+(PBASE?'true':'false')+'" title="Show only each family baseline configuration. An ML overlay is never a baseline, so this hides every ML leg.">Baselines only</span></div>'
             +'</div>';
@@ -55397,7 +55423,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               return '<div class="p2railfoot" data-p2loaded data-loaded="'+nL+'" data-stored="'+(nSt==null?'':nSt)+'" data-listed="'+(nL-nOth)+'" data-other="'+nOth+'" title="'+_pnX(ld+' · '+(nL-nOth)+' book + '+nOth+' not counted')+'">'+short+'</div>';
             })();
           return '<div class="p2rail">'
-            +ledgerListHtml(_pnGroups,{id:'p2',sortOn:true,cls:'lg-list-row1',moreSet:(window._p2MoreOpen||(window._p2MoreOpen=new Set())),
+            +ledgerListHtml(_pnGroups,{id:'p2',sortOn:_lsCol==='board',cls:'lg-list-row1',moreSet:(window._p2MoreOpen||(window._p2MoreOpen=new Set())),
               moreFold:{label:'More',sum:_pnX((_pnFwdKeys.length+_otherKeys.length+_pnRetKeys.length)+' not counted \u00b7 filters \u00b7 '+_pt.length+' trades'),
                 tip:'Filters, the strategies that are not counted (forward tests and controls, other / shadow, retired) and how many trades are loaded'},
               title:'<span class="p2railhd-t" title="'+_pnX('Book switch = counted everywhere on the left. Other switches only list that strategy trades in the trades table. Dot = live in NinjaTrader. 👑 = the standing champion of its family.'
