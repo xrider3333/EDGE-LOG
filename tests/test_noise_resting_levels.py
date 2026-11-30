@@ -106,7 +106,8 @@ def _direct(mod, arrays, params, **extra):
 
 
 FILES = [("NOISE_1_0.py", N10_PARAMS), ("NOISE_1_1_NBHD.py", dict(lookback=40, stop_k=1.75)),
-         ("NOISE_1_8_CT304.py", CT304_PARAMS), ("NOISE_1_8_CT304H.py", CT304H_PARAMS)]
+         ("NOISE_1_8_CT304.py", CT304_PARAMS), ("NOISE_1_8_CT304H.py", CT304H_PARAMS),
+         ("NOISE_1_8_CT304H_KFX.py", dict(gate_len=20, gate_ratio=1.15, tilt_mult=1.75, fri_mult=1.5))]
 
 
 # ── 1. inert ─────────────────────────────────────────────────────────────────────────────
@@ -242,3 +243,12 @@ def test_qqq_exec_rests_orders_for_orb_only():
     qx._apply_engine_levels(state, {}, "NOISE", {"stop_px": 735.2, "ref_price": 735.2, "trade_id": "t1"},
                             "t1", lot, log=logs.append)
     assert "levels" not in lot and not logs
+
+
+def test_noise_545_kfx_leg_names_the_keyword():
+    """board 202 (11-30): NOISE #545 runs the KFX wrapper; it must pass return_levels through so
+    its ENTRY rows carry stop_px (LOG ONLY, like NOISE_382 / NOISE_555)."""
+    cfg = cs.CROWN_LEGS["NOISE_545"]
+    assert cfg["strategy"] == "NOISE_1_8_CT304H_KFX.py"
+    assert cfg.get("resting_levels") is True
+    assert cs._leg_accepts_return_levels(cfg["strategy"])

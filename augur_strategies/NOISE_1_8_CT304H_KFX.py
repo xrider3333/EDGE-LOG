@@ -70,7 +70,7 @@ def _in_set(p):
 
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None,
                  gate_len=20, gate_ratio=1.15, tilt_mult=1.75, fri_mult=1.5,
-                 return_trades=False, **kw):
+                 return_trades=False, return_levels=False, **kw):
     p = dict(gate_len=gate_len, gate_ratio=gate_ratio, tilt_mult=tilt_mult, fri_mult=fri_mult)
     if not _in_set(p):
         return None          # outside the pre-registered set - refused, never clamped
@@ -78,7 +78,10 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
         return None
     r = _ct.run_backtest(opens, highs, lows, closes, volumes=volumes, day_id=day_id, index=index,
                          gate_len=int(round(float(gate_len))), gate_ratio=float(gate_ratio),
-                         tilt_mult=_PROBE_TILT, return_trades=True)
+                         tilt_mult=_PROBE_TILT, return_trades=True,
+                         return_levels=bool(return_levels))
+    # return_levels (11-30, board 202): LOG ONLY - the parent's per-trade stop levels pass through so
+    # api/cloud_signal writes stop_px on the ENTRY row (as NOISE_1_8_CT304H_FT.py does). Sizes/trades unchanged.
     if not r or not r.get("trades"):
         return None
     cost = float(r["size_cost_pts"])
@@ -113,4 +116,6 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
         out["trades"] = out_trades
         out["trade_sizes"] = sizes
         out["size_cost_pts"] = cost
+        if return_levels and "levels" in r:
+            out["levels"] = r["levels"]
     return out
