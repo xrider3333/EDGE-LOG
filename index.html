@@ -2482,7 +2482,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='93.44';
+const VERSION='93.45';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2503,6 +2503,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'93.45',date:'2026-11-30',notes:['RISK %: DIP (no stop by design) is now sized off its worst backtest loss - 19.68 % of the entry price a share - and its expansion says so.']},
 {v:'93.44',date:'2026-11-30',notes:['RISK %: a strategy that is switched OFF keeps its as-traded figure, greyed with a small 10 sh (NT8: 1 NQ) tag, and its expansion says it is not sized. A trade with no stop is sized off its worst backtest loss (the shadow legs and DIP), and the expansion says so - the median loss made the TTM shadow hit the size cap at every risk %.']},
 {v:'93.42',date:'2026-11-30',notes:['REAL: no gap under the KPI row when the sidebar is long. History: the Filter button only shows when there is something to pick.']},
 {v:'93.41',date:'2026-11-30',notes:['WEBULL PAPER and NT8 PAPER History: ALL / LONG / SHORT / WINS / LOSSES stay as chips; every strategy chip and BOOK ONLY now sit in ONE Filter button - a menu where you can tick several at once, and the button shows how many are on.']},
@@ -9511,6 +9512,9 @@ function lgvMemCount(b){const board=b==='p2'?'nt8':b,C=b==='p2'?window._p2BkaCtx
   if(b==='qb'){let q=window._qbShOn;if(!Array.isArray(q)){try{q=JSON.parse(localStorage.getItem('el_qb_sh_on')||'[]');}catch(e){q=[];}}n+=Array.isArray(q)?q.length:0;}
   return n;}
 function lgvAfterToggle(b,on){if(on)_lgvLsSet('el_lgv_view_'+b,'whatif');else if(lgvView(b)==='whatif'&&!lgvMemCount(b))_lgvLsSet('el_lgv_view_'+b,'live');}
+// owner 11-30 (board 202, figure from PAPER-WB): a leg with no stop by design is sized off its worst backtest loss as a share of the
+// entry price. DIP #424: worst WF trade -19.68 % (2025-02-21); p95 loss -5.62 %, p99 -9.33 %. The box doc can override (risk_pct).
+const LG_NOSTOP_PCT={DIP:0.1968};
 function lgvSize(b){const v=_lgvLs('el_lgv_size_'+b);return (v==='r1'||v==='r2'||v==='r3')?v:'fixed';}
 function lgvPct(s){return s==='r1'?0.01:(s==='r2'?0.02:(s==='r3'?0.03:null));}
 function lgvSizeWord(s){return (s==='r1'||s==='r2'||s==='r3')?('RISK '+s.slice(1)+' %'):'FIXED';}
@@ -50075,17 +50079,23 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // owner 11-30 (board 202): a trade with no stop_px is sized off the risk a share the box publishes for its leg (DIP #424: its worst
           // backtest loss a share) - t.risk_ps on the trade, else QE.risk_ps {leg or family: $ a share}; only a trade with neither stays fixed
           const _qx=window._qqqExec||null,rpsM=(_qx&&_qx.risk_ps&&typeof _qx.risk_ps==='object')?_qx.risk_ps:{},posN=v=>(v!=null&&v!==''&&isFinite(+v)&&+v>0)?+v:null;
+          // a leg whose risk is a share of its entry price (DIP: no stop by design) - t.risk_pct, else QE.risk_pct {leg or family}, else
+          // LG_NOSTOP_PCT (PAPER-WB 11-30, board 202: run #424 WF 2016-07..2025-06, 2030 trades, worst -19.68 % on 2025-02-21; p95 -5.62 %)
+          const rpcM=(_qx&&_qx.risk_pct&&typeof _qx.risk_pct==='object')?_qx.risk_pct:{},pctOf=(t,f)=>posN(t.risk_pct)||posN(rpcM[t.leg])||posN(rpcM[f])||posN(LG_NOSTOP_PCT[f]);
+          const pctUsed={};
           qbAllTradesFixed.forEach((t,i)=>{if(!inR(t)||!legOn(t))return;const sh=Number(t.shares)>0?Number(t.shares):10,ep=Number(t.entry_px);
             const st=(t.stop_px===null||t.stop_px===undefined||t.stop_px==='')?NaN:Number(t.stop_px);
             const rs=(isFinite(st)&&st>0&&isFinite(ep)&&Math.abs(ep-st)>0)?Math.abs(ep-st):null;
-            const rw=rs==null?(posN(t.risk_ps)||posN(rpsM[t.leg])||posN(rpsM[qbFamOf(t.leg)])):null,r=rs!=null?rs:rw;src.push(rs!=null?'stop':(rw?'worst':null));
+            const fm=qbFamOf(t.leg),pc=rs==null?pctOf(t,fm):null;
+            const rw=rs==null?(posN(t.risk_ps)||posN(rpsM[t.leg])||posN(rpsM[fm])||((pc&&isFinite(ep)&&ep>0)?ep*pc:null)):null,r=rs!=null?rs:rw;src.push(rs!=null?'stop':(rw?'worst':null));
+            if(rw&&pc&&!posN(t.risk_ps)&&!posN(rpsM[t.leg])&&!posN(rpsM[fm]))pctUsed[fm]=pc;
             const ratio=isFinite(Number(t.ratio_at_entry))&&Number(t.ratio_at_entry)>0?Number(t.ratio_at_entry):rh;
             idx.push(i);rows.push({e:ms(t.entry_ts),x:ms(t.exit_ts)||ms(t.entry_ts),pu:_lgvQbPnl(t)/sh,fx:_lgvQbPnl(t),r:r,k:qbFamOf(t.leg),cap:Math.floor(10*20*ratio)});});
           // the cap differs a little per trade (its own ratio): the chain takes the smallest so no trade ever passes 10 NQ
           const S=lgvSizeChain(rows,{pct:_lgvPctQb,start:start,step:1,cap:rows.length?Math.min(...rows.map(r=>r.cap)):8200});
           const capQ=rows.length?Math.min(...rows.map(r=>r.cap)):8200;
           const by={};idx.forEach((i,j)=>{by[i]={usd:S.usd[j],units:S.units[j],fixed:S.fixed[j],fx:rows[j].fx,risk:rows[j].r,e:rows[j].e,src:src[j]};});
-          const worstL={};rows.forEach((r,j)=>{if(src[j]==='worst'&&!S.fixed[j])worstL[r.k]=r.r;});
+          const worstL={};rows.forEach((r,j)=>{if(src[j]==='worst'&&!S.fixed[j])worstL[r.k]={ps:r.r,pct:pctUsed[r.k]||null};});
           const fixL={};rows.forEach((r,j)=>{if(S.fixed[j])fixL[r.k]=(fixL[r.k]||0)+1;});
           return {size:_lgvSzQb,pct:_lgvPctQb,start:start,cap:capQ,startFromAcct:eqN!==null,cut:cut,by:by,worstL:worstL,taken:S.taken,skipped:S.skipped,riskN:S.riskN,fixN:S.fixN,fixL:fixL,n:rows.length,ratio:rh};})();
         window._lgvQb=_lgvSizedQb;
@@ -50968,7 +50978,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               row:{key:key,name:label+' '+qbRunLinkHtml(qeLegShortTag(key,runNo),key),nameColor:color,tag:pill+infoToggleHtml+qbKeelDot.replace(/title="[^"]*"/,()=>'title="'+qbKeelWhy+'"'),wrap:true,
                 venue:(!qbRetiredNow&&!/no orders/i.test(String(caveat||'')))?{label:'BOX',tip:'Implemented: runs on the Oracle box, which places this leg’s orders on the Webull paper account.'}:null,
                 nilWhy:fgHas?null:(legLast?('No closed trades in the chosen range - its last trade closed '+legLast+'.'):'No trades yet - the box has not closed a trade for this leg.'),sw:{on:qbLegsOff.indexOf(key)<0},off:qbLegsOff.indexOf(key)>=0,
-                xlines:(_lgvSizedQb&&_lgvSizedQb.worstL&&_lgvSizedQb.worstL[key]!=null)?['Sized off worst backtest loss, no stop: $'+(+_lgvSizedQb.worstL[key]).toFixed(2)+' a share of risk.']:null,
+                xlines:(_lgvSizedQb&&_lgvSizedQb.worstL&&_lgvSizedQb.worstL[key])?[(w=>'Sized off worst backtest loss, no stop: '+(w.pct?((w.pct*100).toFixed(2)+' % of the entry price a share (about $'+(+w.ps).toFixed(0)+' on the last trade)'):('$'+(+w.ps).toFixed(2)+' a share of risk'))+'.')(_lgvSizedQb.worstL[key])]:null,
                 sub:'',
                 value:fgHas?('<span data-qbrowequity="'+key+'" title="'+(legOpenPnl!=null?'closed trades in the range PLUS the open position now':'closed trades in the range - nothing open')+'">'+ledgerSigned(fgTot)+'</span>'):'&mdash;',cls:fgHas?ledgerCls(fgTot):'',
                 value3:'',
