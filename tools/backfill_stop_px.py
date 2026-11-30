@@ -46,7 +46,7 @@ def match_stop(trades, ref_time, side):
     return None
 
 
-def run(leg, signals_path, out_path, log=print):
+def run(leg, signals_path, out_path, log=print, json_path=None):
     import api.cloud_signal as cs
     cfg = cs.CROWN_LEGS.get(leg) or getattr(cs, "SHADOW_LEGS", {}).get(leg)
     if cfg is None:
@@ -80,7 +80,29 @@ def run(leg, signals_path, out_path, log=print):
         w.writerows(out)
     n = sum(1 for o in out if o["match"] == "exact")
     log(f"{leg}: {n} of {len(out)} matched -> {os.path.abspath(out_path)}")
+    if json_path:
+        write_json(json_path, out)
+        log(f"merged {n} exact stop(s) into {os.path.abspath(json_path)}")
     return out
+
+
+def write_json(json_path, rows):
+    """Merge the EXACT rows into {trade_id: {stop_px, risk_ps}} (api/qqq_exec publishes it as
+    meta/qqq_exec.stop_backfill). Other legs' entries are kept; atomic replace."""
+    import json
+    path = os.path.abspath(os.path.expanduser(json_path))
+    cur = {}
+    if os.path.exists(path):
+        with open(path) as fh:
+            cur = json.load(fh) or {}
+    for o in rows:
+        if o["match"] == "exact":
+            cur[o["trade_id"]] = {"stop_px": float(o["stop_px"]), "risk_ps": float(o["risk_ps"])}
+    tmp = path + ".tmp"
+    with open(tmp, "w") as fh:
+        json.dump(cur, fh, indent=1, sort_keys=True)
+    os.replace(tmp, path)
+    return cur
 
 
 def main(argv=None):
@@ -88,8 +110,10 @@ def main(argv=None):
     ap.add_argument("--leg", required=True)
     ap.add_argument("--signals", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--json", default=None,
+                    help="also merge exact rows into this JSON (box: ~/edgelog/cloud_signal/stop_backfill.json)")
     a = ap.parse_args(argv)
-    run(a.leg, os.path.expanduser(a.signals), os.path.expanduser(a.out))
+    run(a.leg, os.path.expanduser(a.signals), os.path.expanduser(a.out), json_path=a.json)
     return 0
 
 

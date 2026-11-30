@@ -16725,6 +16725,34 @@ def _held_position_fields(lot, day, rail_unrl=None):
         return {"held_overnight": True}
 
 
+STOP_BACKFILL_NAME = "stop_backfill.json"
+
+
+def _stop_backfill(path=None, log=print):
+    """{trade_id: {"stop_px", "risk_ps"}} from cloud_signal/stop_backfill.json (written by
+    tools/backfill_stop_px.py), or {} when absent/unreadable. Publish-only; fails quiet."""
+    try:
+        if path is None:
+            path = os.path.join(os.path.dirname(_cs_module().DEFAULT_PATHS["signals_path"]),
+                                STOP_BACKFILL_NAME)
+        if not os.path.exists(path):
+            return {}
+        with open(path) as fh:
+            raw = json.load(fh)
+        out = {}
+        for tid, v in (raw or {}).items():
+            if not isinstance(v, dict):
+                continue
+            row = {k: float(v[k]) for k in ("stop_px", "risk_ps")
+                   if v.get(k) not in (None, "") and math.isfinite(float(v[k]))}
+            if row:
+                out[str(tid)] = row
+        return out
+    except Exception as e:
+        log(f"[qqq-exec] stop_backfill unreadable ({type(e).__name__}: {e}) -- not published")
+        return {}
+
+
 def _build_doc(cfg, state, feed_stale, unrealized, log=print):
     orders = []
     try:
@@ -16984,6 +17012,11 @@ def _build_doc(cfg, state, feed_stale, unrealized, log=print):
         doc["next_trade"] = nt
     # RETIRED LEGS (owner 11-18): the page never shows these as live; history stays, marked RETIRED.
     doc["retired_legs"] = {k: {"since": v, "reason": "owner retired"} for k, v in RETIRED_LEGS.items()}
+    # STOP BACKFILL (board 202, 11-30): LOG ONLY -- old ENTRY rows' engine stop, recovered offline by
+    # tools/backfill_stop_px.py (exact matches only), for the page's RISK sizing. Never read by orders.
+    sb = _stop_backfill(log=log)
+    if sb:
+        doc["stop_backfill"] = sb
     # FIRESTORE CAPS (review 2026-09-28): every summary above has read the full rows --
     # now pack what rides on each published trade row, then make sure the doc fits.
     _compact_published_trades(doc["trades_all"])
