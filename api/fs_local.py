@@ -139,14 +139,16 @@ def coll(db, uid, name, kind="live", tag="", backstop=1800.0, max_age_h=30.0):
         return None
 
 
-def doc_get(db, uid, name, doc_id, kind="live", tag="", **kw):
+def doc_get(db, uid, name, doc_id, kind="live", tag="", absent_ok=False, **kw):
     """(snapshot, from_pc) for users/{uid}/<name>/<doc_id>. The PC answers when coll() allows it AND
-    it holds the doc; a doc the PC does not hold is always asked of Firestore."""
+    it holds the doc; a doc the PC does not hold is asked of Firestore - unless absent_ok, for a
+    collection whose live feed carries EVERY doc (control, meta, board, trades, missed_trades,
+    lessons): there "not on the PC" means "not in Firestore" and no read is needed to learn it."""
     lc = coll(db, uid, name, kind=kind, tag=tag or doc_id, **kw)
     if lc is not None:
         try:
             s = lc.document(doc_id).get()
-            if s.exists:
+            if s.exists or (absent_ok and kind == "live"):
                 return s, True
         except Exception:
             pass

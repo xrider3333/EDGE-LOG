@@ -339,7 +339,10 @@ class Handler(BaseHTTPRequestHandler):
         self.close_connection = True
         self._cors()
         self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.wfile.write(body)
+        except (ConnectionError, OSError):      # the page closed the connection first: nothing to do
+            pass
 
     def _guard(self):
         if not _HOST.match(self.headers.get("Host") or "") or not origin_ok(self.headers.get("Origin")):

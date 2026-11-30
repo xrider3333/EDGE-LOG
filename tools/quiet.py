@@ -292,7 +292,7 @@ class QuietMonitor:
                 snap = None
                 try:                         # the PC's own copy (live-fed) when it is current
                     from api import fs_local as _fl
-                    snap = _fl.doc_get(self.db, uid, "control", "quiet")[0]
+                    snap = _fl.doc_get(self.db, uid, "control", "quiet", absent_ok=True)[0]
                 except Exception:
                     snap = None
                 if snap is None:

@@ -2316,6 +2316,19 @@ class FirestoreQueue:
             # uid is inherently the allowed one, so this is also the auth gate.)
             for uid in self.allow:
                 col = self.db.collection("users").document(uid).collection(self.col)
+                # The 10-minute BACKSTOP poll only exists to catch a queued job this process's own
+                # listener missed. The PC's copy of the queue is fed by a second, separate listener:
+                # when that one is healthy and shows nothing queued, the two agree and the poll
+                # would read nothing. A wake from this process's listener is never skipped, and
+                # fs_local.coll still lets one real poll through every 30 minutes.
+                if getattr(self, "poll_is_backstop", False) and self.col == "backtests":
+                    try:
+                        from . import fs_local as _fl
+                        _lq = _fl.coll(self.db, uid, self.col, tag="queue")
+                        if _lq is not None and not list(_lq.where(filter=qf).limit(1).stream()):
+                            continue
+                    except Exception:
+                        pass
                 # oldest FIRST - see the note above on why this is not an order_by.
                 # JOB_POLL_LIMIT is a pathological-queue backstop, not a per-poll
                 # reduction target — see its comment (near _is_quota_exhausted) for
@@ -3992,7 +4005,11 @@ def main(argv=None):
             if poll_reason:
                 try:
                     with WD.busy("run_once (%s)" % poll_reason):
-                        done = q.run_once()
+                        q.poll_is_backstop = (poll_reason == "backstop")
+                        try:
+                            done = q.run_once()
+                        finally:
+                            q.poll_is_backstop = False
                     _poll_backoff.ok()
                 except Exception as _e:
                     done = 0
