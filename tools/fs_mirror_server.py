@@ -510,6 +510,18 @@ def publish_loop(db, stop=None, every=PUBLISH_EVERY, log=print, live=False):
         try:
             feed = LiveFeed(db, log)
             feed.start()
+            # Stamp the feeds healthy as soon as their first snapshots are stored (a few seconds),
+            # not at the first publisher pass a minute later: the runner's boot-time reads then
+            # find the PC copy usable instead of reading whole collections from Firestore.
+            t0 = time.time()
+            while time.time() - t0 < 25.0 and not all(st.get("ok") for st in LIVE.values()):
+                if stop.wait(0.5):
+                    break
+            c0 = fs_mirror.connect()
+            try:
+                feed.check(c0)
+            finally:
+                c0.close()
         except Exception as e:
             log("[mirror] live feed NOT started: %s: %s" % (type(e).__name__, e))
             feed = None

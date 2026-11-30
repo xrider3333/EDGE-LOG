@@ -113,6 +113,17 @@ def main():
     q = runs_ref.select(sel).order_by('timestamp', direction=firestore.Query.DESCENDING)
     q = q.limit(args.limit)
 
+    try:                  # the PC holds every run (its own saves at once, other machines' within
+        from api import fs_local             # minutes): build the list from there, no Firestore read
+        _lc = fs_local.coll(db, uid, 'runs', kind='held', tag='index', backstop=0, max_age_h=26.0)
+        if _lc is not None:
+            _lq = _lc.select(sel).order_by('timestamp', direction='DESCENDING').limit(args.limit)
+            if len(list(_lq.stream())) >= 50:
+                q = _lq
+                print('reading the runs from the PC data')
+    except Exception:
+        pass
+
     rows, read = [], 0
     for snap in q.stream():
         read += 1

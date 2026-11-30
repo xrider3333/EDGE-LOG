@@ -163,9 +163,12 @@ def _grep_lines(lines, needles):
 
 # ── Firestore reads (kept lean - Spark free tier, 50k reads/day) ─────────────────────
 def _get_report(db, date_str):
-    ref = (db.collection("users").document(UID).collection("paper_reports")
-           .document(date_str))
-    snap = ref.get()
+    try:                                             # the PC's own copy when it holds the day
+        from api import fs_local
+        snap = fs_local.doc_get(db, UID, "paper_reports", date_str, kind="held", tag="review", backstop=0)[0]
+    except Exception:
+        snap = (db.collection("users").document(UID).collection("paper_reports")
+                .document(date_str)).get()
     return snap.to_dict() if snap.exists else None
 
 
@@ -275,6 +278,11 @@ def _trades_for_date(db, date_str):
     counted_today=True add up to the day's leg figures. A doc written before v73.981 has no
     close_day; it falls back to its entry day, as the report did then."""
     coll = db.collection("users").document(UID).collection("paper_trades")
+    try:                                             # the PC holds every paper trade (kept live)
+        from api import fs_local
+        coll = fs_local.coll(db, UID, "paper_trades", tag="review", backstop=0) or coll
+    except Exception:
+        pass
     try:
         docs = list(coll.where("close_day", "==", date_str).stream())
         docs += list(coll.where("run_date", "==", date_str).stream())

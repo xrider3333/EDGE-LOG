@@ -515,7 +515,7 @@ class _Ref(object):
 
     def __init__(self, con, path, real=None, q=None):
         self._con, self._path, self._real = con, path, real
-        self._q = q or {"where": [], "order": None, "desc": False, "limit": None}
+        self._q = q or {"where": [], "order": None, "desc": False, "limit": None, "fields": None}
         self.is_local = True
 
     @property
@@ -550,6 +550,9 @@ class _Ref(object):
     def limit(self, n):
         return self._with(limit=int(n))
 
+    def select(self, fields):
+        return self._with(fields=list(fields))
+
     def get(self, transaction=None, **_k):
         p = doc_path(self._path)
         r = self._con.execute("SELECT data, update_time FROM docs WHERE path=?", (p,)).fetchone()
@@ -559,7 +562,9 @@ class _Ref(object):
     def stream(self, **_k):
         q = self._q
         rows = ls(self._con, self._path, where=q["where"], order_by=q["order"], desc=q["desc"],
-                  limit=q["limit"], strict=bool(q["order"]))
+                  limit=q["limit"], strict=bool(q["order"]), fields=q.get("fields"))
+        if q.get("fields"):                      # like Firestore: a field the doc lacks is left out
+            rows = [(i, {k: v for k, v in d.items() if v is not None}) for i, d in rows]
         ut = {}
         if rows:
             ut = {r["id"]: r["update_time"] for r in self._con.execute(

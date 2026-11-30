@@ -246,6 +246,31 @@ def find_duplicate(db, uid, candidate, exclude_ids=(), collection="backtests",
                 pass
 
     prior = None
+    try:                  # the PC holds every job doc (kept live while queued / running): no read
+        from api import fs_local
+        _lc = fs_local.coll(db, uid, collection, tag="dupe", backstop=0) if collection == "backtests" else None
+        if _lc is not None:
+            prior = [(s.id, s.to_dict() or {})
+                     for s in _lc.order_by("createdAt", direction="DESCENDING").limit(scan_limit).stream()]
+            if len(prior) < 20:
+                prior = None
+    except Exception:
+        prior = None
+    if prior is not None:
+        match = scan_for_duplicate(candidate, prior, exclude_ids=exclude_ids)
+        if not match:
+            return None, None
+        run_id = match.get("run_id")
+        if not run_id:
+            try:
+                _lr = fs_local.coll(db, uid, "runs", kind="held", tag="dupe", backstop=0)
+                if _lr is not None:
+                    _rd = [(s.id, s.to_dict() or {}) for s in _lr.select(
+                        ["strategy", "date_from", "data_source", "timestamp"]).stream()]
+                    run_id = resolve_run_id(match, _rd)
+            except Exception:
+                run_id = None
+        return match, run_id
     try:
         col = db.collection("users").document(uid).collection(collection)
         prior = [(s.id, s.to_dict() or {})
