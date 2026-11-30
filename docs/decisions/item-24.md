@@ -37,3 +37,4 @@ Every NQ/ES gap filled from NinjaTrader (2020, July 2026, NQ overnight). See the
 - 2026-11-25: board changed to [done] DONE 10-15
 - 2026-11-26: board changed to [done] DONE 10-15
 - 2026-11-27: board changed to [done] DONE 10-15
+- 2026-11-29: board changed to [done] DONE 10-15

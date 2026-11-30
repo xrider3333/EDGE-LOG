@@ -37,3 +37,4 @@ Live on Webull since Wed 15:30 ET: KEEL learns each NOISE NQ trade from Yahoo ~2
 - 2026-11-25: board changed to [done] LIVE 15:30 ET
 - 2026-11-26: board changed to [done] LIVE 15:30 ET
 - 2026-11-27: board changed to [done] LIVE 15:30 ET
+- 2026-11-29: board changed to [done] LIVE 15:30 ET
