@@ -2423,7 +2423,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='93.33';
+const VERSION='93.34';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2444,6 +2444,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'93.34',date:'2026-11-30',notes:['REAL’s daily chart lines up with the calendar card too, and the two cards stay level when the what-if bar or the calendar fills in after the chart.']},
 {v:'93.33',date:'2026-11-30',notes:['The chart card and the calendar card: the taller one sets the height - a shorter chart is drawn taller, a shorter calendar stretches its days. The chart is never squeezed.']},
 {v:'93.32',date:'2026-11-30',notes:['REAL, NT8 PAPER and WEBULL PAPER: moving the mouse over the P&L chart no longer changes the sidebar - the date and each strategy line’s figure read out in a line inside the chart instead.','The P&L chart sits in the same card as the calendar, and the two cards line up: same top, same height (the chart is drawn taller to fill it).']},
 {v:'93.31',date:'2026-11-30',notes:['WEBULL PAPER and NT8 PAPER: the strategies are ONE list - no LIVE / SHADOW / Books sections. Every strategy is one row drawn the same way (dot, name, small tags, P&L, switch): live and switched-on first, then A-Z, then P&L; the book tags stay on the rows and the book chips sit on one line above. Retired stays at the bottom.','The KEEL warning is a small dot on the strategy row (hover for the text), not a second row.']},
@@ -5523,7 +5524,7 @@ function ledgerDailyChart(wrapEl,pts,o){
   const tw=(txt,px,ls)=>{let w=0;try{cvs=cvs||document.createElement('canvas');const g=cvs.getContext('2d');g.font=px+'px '+FONT;w=g.measureText(txt).width;}catch(e){}
     return (w>0?w:txt.length*px*0.6)+txt.length*(ls||0);};
   const draw=()=>{
-    const W=Math.max(240,Math.round(wrapEl.clientWidth||900)),H=W<420?((o.phoneH&&(window.innerWidth||0)<=600)?o.phoneH:220):(o.height||330),narrow=W<420,fs=narrow?9:10;
+    const W=Math.max(240,Math.round(wrapEl.clientWidth||900)),H=W<420?((o.phoneH&&(window.innerWidth||0)<=600)?o.phoneH:220):Math.max(160,(o.height||330)+(o._fitAdd||0)),narrow=W<420,fs=narrow?9:10;
     wrapEl._lgdW=W;
     // tick money: whole dollars from $10 up (cents only under $10), so a label is as short as it can be and the gutters stay thin
     const money=v=>(v<0?'-':'')+'$'+Math.abs(v).toLocaleString(undefined,{maximumFractionDigits:Math.abs(v)<10?2:0});
@@ -5587,8 +5588,10 @@ function ledgerDailyChart(wrapEl,pts,o){
     svg.addEventListener('touchmove',e=>{if(e.touches[0])show(e.touches[0]);},{passive:true});
     ['mouseleave','pointerleave','pointercancel','touchend','touchcancel'].forEach(t=>svg.addEventListener(t,hide));
     wrapEl.onmouseleave=hide;wrapEl._lgdHide=hide;
+    if(!o._fitBusy)_lgFitRun(wrapEl,o,draw);   // owner 11-30: one height with the calendar card beside it
   };
   draw();
+  _lgFitWatch(wrapEl,o,draw);
   if(window.ResizeObserver){wrapEl._lgdRO=new ResizeObserver(()=>{const w=Math.round(wrapEl.clientWidth||0);if(w&&Math.abs(w-(wrapEl._lgdW||0))>2&&wrapEl.querySelector('[data-'+A+'-strip]'))draw();});wrapEl._lgdRO.observe(wrapEl);}
 }
 // owner 11-22 (board 131 + 132): the PAST RUN's walk-forward P&L as CURVE | DAILY, and a SIZING read - FIXED 1 contract vs RISK 1 / 2 / 3 %
@@ -5703,6 +5706,19 @@ function _lgCardFit(wrap){const card=wrap&&wrap.closest&&wrap.closest('[data-hms
   const a=card.getBoundingClientRect(),b=cal.getBoundingClientRect();if(!a.width||!b.width||(a.left<b.right-4&&b.left<a.right-4))return null;
   const dt=Math.round(b.top-a.top);if(dt>0)card.style.marginTop=dt+'px';else if(dt<0)cal.style.marginTop=(-dt)+'px';
   return {card:card,cal:cal,ch:a.height,cl:b.height};}
+// one fit pass for a chart renderer (o = its options, draw = its own redraw; the plot height carries o._fitAdd)
+function _lgFitRun(wrap,o,draw){const F=_lgCardFit(wrap),re=v=>{o._fitAdd=v;o._fitBusy=true;try{draw();}finally{o._fitBusy=false;}};
+  if(!F){if(o._fitAdd)re(0);return;}
+  const add=o._fitAdd||0,nat=F.ch-add;
+  if(F.cl>nat+2){const want=Math.round(F.cl-nat);if(Math.abs(want-add)>2)re(want);}
+  else{if(add)re(0);F.cal.style.minHeight=Math.round(nat)+'px';F.cal.classList.add('lg-cal-fit');}}
+// fit on the next frame, then again whenever either card changes size (the what-if bar, the KPI table, the calendar month fill in later)
+function _lgFitWatch(wrap,o,draw){try{if(wrap._lgFitRO){wrap._lgFitRO.disconnect();wrap._lgFitRO=null;}
+  requestAnimationFrame(()=>{if(!wrap.isConnected)return;if(!o._fitBusy)_lgFitRun(wrap,o,draw);
+    const card=wrap.closest('[data-hmsec="chart"],.qb-chart-wrap,[data-p2sec="chart"]'),row=card&&card.closest('.lg-frame-top'),cal=row&&row.querySelector('.lg-cal-panel');
+    if(!card||!cal||!window.ResizeObserver)return;let q=0;
+    const ro=new ResizeObserver(()=>{if(q||o._fitBusy)return;q=1;requestAnimationFrame(()=>{q=0;if(!wrap.isConnected){ro.disconnect();return;}if(!o._fitBusy)_lgFitRun(wrap,o,draw);});});
+    ro.observe(card);ro.observe(cal);wrap._lgFitRO=ro;});}catch(e){}}
 function ledgerChartRender(wrap,o){
   if(!wrap)return;
   wrap.classList.add('lg-chart');
@@ -5862,13 +5878,10 @@ function ledgerChartRender(wrap,o){
       if(o.onToggle)o.onToggle(l.name,l.on);draw();};});
     if(!o._fitBusy)fit();
   };
-  // the chart card and the calendar card one height (see _lgCardFit): the chart's own height = the card less what the fit added
-  const fit=()=>{const F=_lgCardFit(wrap);if(!F){if(o._fitAdd){o._fitAdd=0;o._fitBusy=true;try{draw();}finally{o._fitBusy=false;}}return;}
-    const add=o._fitAdd||0,nat=F.ch-add,re=v=>{o._fitAdd=v;o._fitBusy=true;try{draw();}finally{o._fitBusy=false;}};
-    if(F.cl>nat+2){const want=Math.round(F.cl-nat);if(Math.abs(want-add)>2)re(want);}
-    else{if(add)re(0);F.cal.style.minHeight=Math.round(nat)+'px';F.cal.classList.add('lg-cal-fit');}};
+  // the chart card and the calendar card one height (see _lgCardFit / _lgFitRun)
+  const fit=()=>_lgFitRun(wrap,o,draw);
   draw();
-  try{requestAnimationFrame(()=>{if(wrap.isConnected&&!o._fitBusy)fit();});}catch(e){}
+  _lgFitWatch(wrap,o,draw);
   if(wrap._lgRO)wrap._lgRO.disconnect();
   if(wrap._lgdRO){wrap._lgdRO.disconnect();wrap._lgdRO=null;}
   if(window.ResizeObserver){wrap._lgRO=new ResizeObserver(()=>{const w=Math.round(wrap.clientWidth||0);if(w&&Math.abs(w-(wrap._lgW||0))>2)draw();});wrap._lgRO.observe(wrap);}
