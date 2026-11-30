@@ -2387,6 +2387,19 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
   [data-theme="dusk"] .lg-frame>.lg-frame-kpis .lg-stats{background:transparent;border:0;box-shadow:none}
   [data-theme="dusk"] .lg-frame>.lg-frame-kpis .lg-stat{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.14)}
 }
+/* owner 11-30 (board 198 item 7): History keeps ALL / LONG / SHORT / WINS / LOSSES as chips; every strategy chip and BOOK ONLY fold into
+   ONE 'Filter' button - a multi-select menu, the button shows how many are on */
+.lg-tl-fmenu{position:relative;display:inline-flex;flex:none}
+.lg-tl-fbtn{display:inline-flex;align-items:center;gap:6px}
+.lg-tl-fn{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--text3);color:var(--bg);font-size:10px;font-weight:600;line-height:1;box-sizing:border-box;font-family:var(--lg-num)}
+.lg-tl-fpop{position:absolute;top:calc(100% + 6px);left:0;z-index:80;display:flex;flex-direction:column;gap:1px;min-width:220px;max-width:min(340px,90vw);max-height:340px;overflow-y:auto;padding:6px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.35);box-sizing:border-box}
+.lg-tl-fpop.lg-tl-fpop-r{left:auto;right:0}
+.lg-tl-fpop[hidden]{display:none}
+.lg-tl-fitem{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;font-size:12px;color:var(--text2);cursor:pointer;white-space:nowrap;letter-spacing:0;text-transform:none}
+.lg-tl-fitem:hover{background:var(--bg1)}
+.lg-tl-fitem input{width:auto;height:auto;margin:0;padding:0;flex:none;accent-color:var(--text2)}
+.lg-tl-fclear{margin-top:4px;align-self:flex-end;background:none;border:0;color:var(--text4);font-size:11px;padding:4px 8px;cursor:pointer}
+.lg-tl-fclear:disabled{opacity:.4;cursor:default}
 /* DUSK (owner 11-29, from the glass-dashboard reel): a warm dusk gradient behind one dark see-through ledger window, amber accent.
    The --bg tokens stay OPAQUE on purpose: sticky table heads, pinned cells and menus need a solid fill. Only the big ledger
    containers are see-through. ONE backdrop blur (the sticky top bar) - the page behind is a smooth gradient, so blurring the
@@ -2463,7 +2476,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='93.40';
+const VERSION='93.41';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2484,6 +2497,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'93.41',date:'2026-11-30',notes:['WEBULL PAPER and NT8 PAPER History: ALL / LONG / SHORT / WINS / LOSSES stay as chips; every strategy chip and BOOK ONLY now sit in ONE Filter button - a menu where you can tick several at once, and the button shows how many are on.']},
 {v:'93.40',date:'2026-11-30',notes:['REAL, NT8 PAPER and WEBULL PAPER: the four KPI tiles (Net P&L, Win rate, Profit factor, Max drawdown) are one row across the top, above the chart and calendar; the left column keeps the equity number and the strategies (wide screens; the phone layout is unchanged).']},
 {v:'93.39',date:'2026-11-30',notes:['DUSK theme: table cells and figures on the other pages keep their monospace digits too (the sans is for words only).']},
 {v:'93.38',date:'2026-11-30',notes:['DUSK theme: words (names, tabs, labels, headers, buttons, body text) are in a clean sans; every number - P&L, prices, dates, times, table cells - keeps its monospace figures. Other themes unchanged.']},
@@ -5240,7 +5254,7 @@ function ledgerTradeListHtml(o){
       }).join('');
     }
   }
-  const chips=LEDGER_TL_CHIPS.map(k=>({k:k,label:k})).concat(o.chips||[]);
+  const chips=LEDGER_TL_CHIPS.map(k=>({k:k,label:k})).concat(o.pick?[]:(o.chips||[]));   // o.pick: the board's own chips live in ONE Filter menu
   const total=o.total!=null?o.total:rows.length;
   const _rhL=(id==='wb'||id==='nt8');   // board 183: the paper ledgers' own list ids - Webull 'wb', NT8 'nt8'
   const bar='<div class="lg-tl-bar'+(_rhL?' lg-tl-rh':'')+'">'
@@ -5250,7 +5264,7 @@ function ledgerTradeListHtml(o){
     +(o.charts?'<button type="button" class="lg-fchip lg-tl-chartsbtn'+(chartsOn?' active':'')+'" data-lgcharts="'+esc(id)+'" aria-pressed="'+(chartsOn?'true':'false')+'" title="draw a small candle chart under every trade on this list, with the entry and the exit marked. A chart is drawn only once its row reaches the screen, and kept after that, so turning this on does not fetch twenty charts at once.">CHARTS</button>':'')
     +'</span>'+(_rhL?'</div></details>':'')+'</div>'
     +'<div class="lg-tl-find"><input type="text" id="'+esc(id)+'-search" data-lgsearch class="lg-tl-search" autocomplete="off" spellcheck="false" placeholder="'+esc(o.placeholder||'Search symbol, setup, note...')+'" aria-label="Search trades" value="'+esc(o.query)+'">'
-    +'<div class="lg-tl-chips" role="group" aria-label="filter trades">'+chips.map(c=>'<button type="button" class="lg-fchip'+(o.chip===c.k?' active':'')+'" data-lgchip="'+esc(c.k)+'" aria-pressed="'+(o.chip===c.k)+'">'+esc(c.label)+'</button>').join('')+'</div>'+(o.findX||'')+'</div>'
+    +'<div class="lg-tl-chips" role="group" aria-label="filter trades">'+chips.map(c=>'<button type="button" class="lg-fchip'+(o.chip===c.k?' active':'')+'" data-lgchip="'+esc(c.k)+'" aria-pressed="'+(o.chip===c.k)+'">'+esc(c.label)+'</button>').join('')+'</div>'+(o.pick?ledgerTlPickHtml(id,o.pick):'')+(o.findX||'')+'</div>'
     +(o.slot?'<div class="lg-tl-slot">'+o.slot+'</div>':'')+'</div>';
   // o.oneRow (REAL, owner 11-16): ONE row - search, chips, market chips, the count, then the views at the right
   const bar1=o.oneRow?bar.replace(/^<div class="lg-tl-bar"><div class="lg-tl-top">([\s\S]*?)<\/div>(<div class="lg-tl-find">[\s\S]*?)(<div class="lg-tl-slot">[\s\S]*)?<\/div>$/,(m,top,find,slot)=>'<div class="lg-tl-bar lg-tl-onerow"><div class="lg-tl-top">'+find+top+'</div>'+(slot||'')+'</div>'):bar;
@@ -5277,6 +5291,36 @@ function ledgerQueryDebounced(key,set,draw){
 // The search box keeps its focus and cursor across a board redraw: a box that had the focus when the board replaced it gets it
 // back here (a box the reader left on purpose - a click elsewhere, Tab - does not).
 const _lgTlFind={};
+// owner 11-30 (board 198 item 7): a board's own chips (each strategy, BOOK ONLY) fold into ONE 'Filter' button - a multi-select menu, the
+// button shows how many are on. o.pick = {items:[{k, label}], sel:[keys]} on ledgerTradeListHtml; the board's o.onPick(keys) on
+// ledgerTradeListWire. The menu stays open across the board's redraw (LG_TL_FOPEN) until a click outside it or Escape.
+const LG_TL_FOPEN={},LG_TL_FFOC={};
+function ledgerTlPickHtml(id,P){
+  const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const items=(P&&P.items)||[],sel=((P&&P.sel)||[]).filter(k=>items.some(i=>i.k===k)),n=sel.length,open=!!LG_TL_FOPEN[id];
+  const on=items.filter(i=>sel.indexOf(i.k)>=0).map(i=>i.label).join(', ');
+  return '<span class="lg-tl-fmenu" data-lgfmenu="'+esc(id)+'">'
+    +'<button type="button" class="lg-fchip lg-tl-fbtn'+(n?' active':'')+'" data-lgfbtn aria-haspopup="true" aria-expanded="'+(open?'true':'false')+'" title="'+esc(n?('showing only: '+on):'show only some strategies, or the BOOK ONLY trades')+'">Filter'+(n?'<span class="lg-tl-fn" aria-label="'+n+' on">'+n+'</span>':'')+'</button>'
+    +'<span class="lg-tl-fpop" role="group" aria-label="filter the trades"'+(open?'':' hidden')+'>'
+    +items.map(i=>'<label class="lg-tl-fitem"><input type="checkbox" data-lgfpick="'+esc(i.k)+'"'+(sel.indexOf(i.k)>=0?' checked':'')+'><span>'+esc(i.label)+'</span></label>').join('')
+    +'<button type="button" class="lg-tl-fclear" data-lgfclear'+(n?'':' disabled')+'>Clear</button></span></span>';
+}
+function ledgerTlPickWire(fr,id,o){
+  const fm=fr.querySelector('[data-lgfmenu]');if(!fm)return;
+  const btn=fm.querySelector('[data-lgfbtn]'),pop=fm.querySelector('.lg-tl-fpop');if(!btn||!pop)return;
+  const place=()=>{pop.classList.remove('lg-tl-fpop-r');const r=pop.getBoundingClientRect();if(r.right>(window.innerWidth||0)-8)pop.classList.add('lg-tl-fpop-r');};
+  const setOpen=v=>{LG_TL_FOPEN[id]=!!v;pop.hidden=!v;btn.setAttribute('aria-expanded',v?'true':'false');if(v)place();};
+  btn.onclick=e=>{e.preventDefault();setOpen(pop.hidden);};
+  const keys=()=>[].slice.call(fm.querySelectorAll('[data-lgfpick]')).filter(x=>x.checked).map(x=>x.getAttribute('data-lgfpick'));
+  fm.querySelectorAll('[data-lgfpick]').forEach(x=>{x.onchange=()=>{LG_TL_FFOC[id]=x.getAttribute('data-lgfpick');if(o.onPick)o.onPick(keys());};});
+  const cl=fm.querySelector('[data-lgfclear]');if(cl)cl.onclick=()=>{LG_TL_FFOC[id]='';if(o.onPick)o.onPick([]);};
+  pop.addEventListener('keydown',e=>{if(e.key==='Escape'){setOpen(false);btn.focus();}});
+  if(!pop.hidden){place();const k=LG_TL_FFOC[id];if(k){const x=[].slice.call(fm.querySelectorAll('[data-lgfpick]')).find(y=>y.getAttribute('data-lgfpick')===k);if(x)try{x.focus({preventScroll:true});}catch(e){}}}
+  if(!window._lgFmDoc){window._lgFmDoc=1;
+    document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('[data-lgfmenu]'))return;
+      Object.keys(LG_TL_FOPEN).forEach(k=>{LG_TL_FOPEN[k]=false;});
+      document.querySelectorAll('[data-lgfmenu] .lg-tl-fpop:not([hidden])').forEach(p=>{p.hidden=true;const b=p.parentNode.querySelector('[data-lgfbtn]');if(b)b.setAttribute('aria-expanded','false');});});}
+}
 function ledgerTradeListWire(root,o){
   o=o||{};const id=o.id||'lg';
   const fr=root&&root.querySelector('[data-lglist-frame="'+id+'"]');
@@ -5298,6 +5342,7 @@ function ledgerTradeListWire(root,o){
   }
   if(q&&o.onQuery)q.oninput=e=>o.onQuery(e.target.value);
   fr.querySelectorAll('[data-lgchip]').forEach(b=>{b.onclick=()=>{if(o.onChip)o.onChip(b.getAttribute('data-lgchip'));};});
+  ledgerTlPickWire(fr,id,o);
   fr.querySelectorAll('[data-lgview]').forEach(b=>{b.onclick=()=>{const v=b.getAttribute('data-lgview');ledgerTradeViewSet(id,v);if(o.onView)o.onView(v);};});
   if(o.onRow){
     const skip=e=>!!(e.target&&e.target.closest&&e.target.closest('select,input,textarea,button,a,label,.lg-skip'));
@@ -49514,7 +49559,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       if(window._qeTradesView==null)window._qeTradesView=ledgerTradeViewGet('wb','list');
       const qbTradesView=window._qeTradesView||'list';
       // the trade list's own search text and chip, held for this page
-      const qbQuery=String(window._qeTradesQuery||''),qbChipSel=String(window._qeTradesChip||'ALL');
+      // board 198 item 7: a strategy / BOOK ONLY pick kept from before lives in the Filter menu now (multi-select)
+      if(window._qeTradesChip&&LEDGER_TL_CHIPS.indexOf(window._qeTradesChip)<0){window._qeTradesLegs=[String(window._qeTradesChip)];window._qeTradesChip='ALL';}
+      const qbQuery=String(window._qeTradesQuery||''),qbChipSel=String(window._qeTradesChip||'ALL'),qbLegSel=Array.isArray(window._qeTradesLegs)?window._qeTradesLegs.map(String):[];
       // LEDGER unify step 4 (shared hero + range pills, as REAL): the range is REAL's own saved
       // choice (homeRange, kept in el_view by _saveView), so it survives every live redraw and a
       // reload, and a range no longer offered (1Y) reads as ALL.
@@ -50027,7 +50074,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         // the CSV's file name carries the list's scope, so a 1W or a LONG export never looks like the whole book once it is on disk (review L5):
         // qqq_shadow_book_closed_trades_<range>_<chip>_search-<words>.csv, each part only when it narrows the list; ALL with no chip and no search
         // keeps the plain name
-        const qbExportScope=[qbRange!=='ALL'?qbRange:'',qbChipSel!=='ALL'?qbChipSel:'',
+        const qbExportScope=[qbRange!=='ALL'?qbRange:'',qbChipSel!=='ALL'?qbChipSel:'',qbLegSel.length?qbLegSel.join('-').replace(/[^A-Za-z0-9-]+/g,'').slice(0,32):'',
           qbQuery.trim()?(s=>s?'search-'+s:'search')(qbQuery.trim().replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,24)):''].filter(Boolean).join('_');
         window._qeExportScope='';
         const closedN=trades.length;
@@ -51355,11 +51402,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const qbEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
         // this board's own chips after the shared five: one per strategy (family + run number) and BOOK ONLY
         const qbOwnChips=QE_LEGS.filter(l=>l[0]!=='DIP'||qbDipLegs.length).map(l=>({k:l[0],label:qbLegFullName(l[0],l[3])})).concat([{k:'BOOKONLY',label:'BOOK ONLY'}]);
-        const qbTlClear=!!(qbQuery.trim()||qbChipSel!=='ALL');
+        const qbTlClear=!!(qbQuery.trim()||qbChipSel!=='ALL'||qbLegSel.length);
         // the options every draw of the frame shares (an empty range draws it too); rows = the page being shown, matchedN = what the list matches
         // (the rows go in oldest first: the frame sorts them by close and reverses, so trades closed in the same second keep the order this board
         // gave them, which is the order the CSV export and the candle viewer walk)
-        const qbFrameOpts=(shownVm,matchedN)=>({id:'wb',charts:true,oneRow:true,view:qbTradesView,rows:shownVm.slice().reverse(),total:closedN,query:qbQuery,chip:qbChipSel,chips:qbOwnChips,
+        const qbFrameOpts=(shownVm,matchedN)=>({id:'wb',charts:true,oneRow:true,view:qbTradesView,rows:shownVm.slice().reverse(),total:closedN,query:qbQuery,chip:qbChipSel,chips:qbOwnChips,pick:{items:qbOwnChips,sel:qbLegSel},
           placeholder:'Search strategy, side, date...',
           countExtra:((qbRange&&qbRange!=='ALL')?'<span class="qbx-tl-rg">'+qbRangeWord+'</span>':'')
             +(qbTlClear?'<span class="qbx-tl-clear" data-qbclear role="button" tabindex="0" title="clear the search and the chip">&#10005; clear</span>':'')
@@ -51581,8 +51628,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               const qbHay=v=>[v.strategy,v._t.leg,v.side,'QQQ',v._t.exit_reason,v._t.trade_id,v.date,String(v._t.exit_ts||'').slice(0,10),qbFlagsText(v._t)].join(' ');
               const qbMatch=v=>{
                 if(!ledgerTradeMatch(v,qbChipSel,qbQuery,{pnl:x=>x.pnl,hay:qbHay}))return false;   // search + ALL / LONG / SHORT / WINS / LOSSES
-                if(qbChipSel==='BOOKONLY')return !!v._t.book_only;
-                if(qbChipSel!=='ALL'&&qbOwnChips.some(c=>c.k===qbChipSel))return qbFamOf(v._t.leg)===qbChipSel;
+                // the Filter menu (multi-select): BOOK ONLY = a book-only trade; the strategies ticked = any one of them
+                if(qbLegSel.indexOf('BOOKONLY')>=0&&!v._t.book_only)return false;
+                const qbLegs=qbLegSel.filter(k=>k!=='BOOKONLY');
+                if(qbLegs.length&&qbLegs.indexOf(qbFamOf(v._t.leg))<0)return false;
                 return true;
               };
               const qbAllVm=qbRangeTrades.map(qbVm);
@@ -53895,11 +53944,13 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const view=ledgerTradeViewGet(ID,((window.innerWidth||1400)<=600)?'list':'table'),tbl=view==='table',dayOn=!tbl||_psCol==='date',dayAsc=_psCol==='date'&&_psDir==='asc';
           const listed=_tSorted.map(mk);
           const fams=[];listed.forEach(r=>{const f=_famOf(r._leg);if(f&&fams.indexOf(f)<0)fams.push(f);});
+          // board 198 item 7: the family chips live in ONE Filter menu (multi-select); a family chip kept from before moves into it
+          if(String(window._ptChip||'').indexOf('fam:')===0){window._ptFams=[String(window._ptChip).slice(4)];window._ptChip='ALL';}
           let chip=window._ptChip||'ALL';
-          if(chip.indexOf('fam:')===0&&fams.indexOf(chip.slice(4))<0)chip='ALL';
-          const query=window._ptQuery||'',famOn=chip.indexOf('fam:')===0?chip.slice(4):'';
+          const famSel=(Array.isArray(window._ptFams)?window._ptFams:[]).filter(f=>fams.indexOf(f)>=0);
+          const query=window._ptQuery||'',famOn=famSel.length?famSel.join(','):'';
           const hay=r=>[r.strategy,r._leg,_famOf(r._leg),r.type,r._cd,r._en.slice(0,10),r._ex.slice(0,10),r._unc?'not book':'',r._open?'open unrealised':''].join(' ');
-          const pass=r=>ledgerTradeMatch(r,chip,query,{pnl:x=>x._open?0:x.pnl,hay:hay})&&(!famOn||_famOf(r._leg)===famOn);
+          const pass=r=>ledgerTradeMatch(r,chip,query,{pnl:x=>x._open?0:x.pnl,hay:hay})&&(!famSel.length||famSel.indexOf(_famOf(r._leg))>=0);
           const matched=listed.filter(pass),closedAll=listed.filter(r=>!r._open),openRows=matched.filter(r=>r._open);
           // board 155: WHAT-IF only - each switched-on shadow's own as-if trades join the closed rows (merged by close day, or by the sort column),
           // dimmed with a shadow tag (ghost: no count, day net, DAY cell or CUM); a fam chip shows the live family only
@@ -53914,7 +53965,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const shown=srt(cap(closedR,dayOn).concat(shNew));
           let ord=shown;
           if(dayOn){ord=ledgerByClose(shown);if(!dayAsc)ord.reverse();}
-          return {view:view,tbl:tbl,dayOn:dayOn,dayAsc:dayAsc,fams:fams,chip:chip,query:query,listed:listed,closedAll:closedAll,closedM:closedM,
+          return {view:view,tbl:tbl,dayOn:dayOn,dayAsc:dayAsc,fams:fams,famSel:famSel,chip:chip,query:query,listed:listed,closedAll:closedAll,closedM:closedM,
             openRows:openRows,shown:shown,display:openRows.concat(ord),nSh:shM.length};
         };
         // the key of a trade in the bars cache and in the gallery (_no): its own id, never its place in the list, which changes with every sort, search and chip
@@ -54061,7 +54112,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             ?'<div class="lg-tl-empty">No closed trades match this filter. <button type="button" class="p2tl-link" data-ptreset>clear the filter</button></div>'
             :'<div class="lg-tl-empty">'+(_pt.length?'NO CLOSED TRADES IN THIS RANGE':'NO PAPER TRADES YET — SHADOW TRADING STARTS '+PAPER_START)+'</div>';
           return ledgerTradeListHtml({id:ID,charts:true,oneRow:true,view:m.view,rows:m.shown,total:m.closedAll.length,query:m.query,chip:m.chip,
-            chips:m.fams.map(f=>({k:'fam:'+f,label:f})),pnl:r=>r.pnl,net:r=>r._unc?0:r.pnl,
+            chips:m.fams.map(f=>({k:'fam:'+f,label:f})),pick:{items:m.fams.map(f=>({k:f,label:f})),sel:m.famSel},pnl:r=>r.pnl,net:r=>r._unc?0:r.pnl,
             placeholder:'Search strategy, day, side...',countExtra:cx.length?'<span class="p2tl-cx">'+cx.join(' · ')+'</span>':'',
             slot:slot,afterBar:openBlock+note,empty:empty,cells:cells,hide:['strat'],
             labels:{time:'ENTRY (ET)',sym:'STRATEGY',pnl:'NET $'},
@@ -54096,6 +54147,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             onCharts:()=>draw(),
             onQuery:v=>{window._ptQuery=v;draw();},
             onChip:c=>{window._ptChip=c;draw();},
+            onPick:ks=>{window._ptFams=ks;draw();},
             onView:()=>{draw();},
             onRow:id=>{if(String(id).indexOf('SH|')===0)return;window._ptRowId=id;window._ntPanelId=id;syncPanel();}});   // LEDGER step 9: a row click opens the shared trade panel for that trade
           if(!fr)return null;
@@ -54116,7 +54168,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             const picked=(window._paperCandleRows||[]).filter(x=>sel.has(x._pid));if(!picked.length)return;
             window.openChartGallery({},picked,'recent','SELECTED TRADES',{title:'CHART GALLERY &middot; '+picked.length+' SELECTED TRADE'+(picked.length>1?'S':''),filePrefix:'paper_',keepOrder:true,showAll:true});};});
           fr.querySelectorAll('[data-ptclear]').forEach(b=>{b.onclick=()=>{sel.clear();paint(fr);};});
-          fr.querySelectorAll('[data-ptreset]').forEach(b=>{b.onclick=()=>{window._ptChip='ALL';window._ptQuery='';draw();};});
+          fr.querySelectorAll('[data-ptreset]').forEach(b=>{b.onclick=()=>{window._ptChip='ALL';window._ptFams=[];window._ptQuery='';draw();};});
           fr.querySelectorAll('[data-psort]').forEach(b=>{b.onclick=ev=>{ev.stopPropagation();sortBy(b.getAttribute('data-psort'));};});
           paint(fr);
           syncPanel();   // the open trade panel (in <body>) follows every redraw of the list or of the board
@@ -54124,7 +54176,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         };
         // a calendar day tap: show every trade, tick the rows that CLOSED that day and scroll the list to that day header
         const pickDay=ds=>{
-          window._ptChip='ALL';window._ptQuery='';window._ptReach=ds;
+          window._ptChip='ALL';window._ptFams=[];window._ptQuery='';window._ptReach=ds;
           const sel=SEL();sel.clear();
           model().display.forEach(r=>{if(r._cd===ds)sel.add(r.id);});
           draw();
@@ -58458,13 +58510,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // P1: the query is stored on every keystroke, the full-page rebuild is coalesced (ledgerQueryDebounced)
           onQuery:v=>{ledgerQueryDebounced('wb',()=>{window._qeTradesQuery=v;},()=>renderApp());},
           onChip:c=>{window._qeTradesChip=c;renderApp();},
+          onPick:ks=>{window._qeTradesLegs=ks;renderApp();},
           onView:v=>{window._qeTradesView=(v==='table')?'table':'list';renderApp();},
           onRow:rk=>{window._qbPanelKey=rk;_qbSyncPanel();}});
         // owner 10-31 15:30: the run number on a strategy row opens that run's report (a click never toggles the row's 'more')
         content.querySelectorAll('[data-qbrunlink]').forEach(el=>{const go=ev=>_paperOpenRun(el.getAttribute('data-qbrunlink'),ev);
           el.onclick=go;el.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' ')go(ev);};});
         content.querySelectorAll('[data-qbclear]').forEach(el=>{
-          const clr=()=>{window._qeTradesQuery='';window._qeTradesChip='ALL';renderApp();};
+          const clr=()=>{window._qeTradesQuery='';window._qeTradesChip='ALL';window._qeTradesLegs=[];renderApp();};
           el.onclick=clr;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();clr();}};});
         content.querySelectorAll('[data-qbchartkey]').forEach(b=>{
           const openCandles=ev=>{ev.stopPropagation();const rows=window._qeCandleRows||[];
@@ -58561,7 +58614,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         let el=content.querySelector('[data-qbday="'+ds+'"]');
         if(!el&&(window._qeTradesShown||50)<1e6){window._qeTradesShown=1e6;renderApp();el=document.querySelector('[data-qbday="'+ds+'"]');}
         // a search or chip that hides that day is cleared first
-        if(!el&&(window._qeTradesQuery||(window._qeTradesChip&&window._qeTradesChip!=='ALL'))){window._qeTradesQuery='';window._qeTradesChip='ALL';window._qeTradesShown=1e6;renderApp();el=document.querySelector('[data-qbday="'+ds+'"]');}
+        if(!el&&(window._qeTradesQuery||(window._qeTradesChip&&window._qeTradesChip!=='ALL')||(window._qeTradesLegs||[]).length)){window._qeTradesQuery='';window._qeTradesChip='ALL';window._qeTradesLegs=[];window._qeTradesShown=1e6;renderApp();el=document.querySelector('[data-qbday="'+ds+'"]');}
         const t=el||document.getElementById('qe-trades-section');
         if(!t)return;
         t.scrollIntoView({block:'start',behavior:'smooth'});
