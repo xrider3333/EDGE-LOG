@@ -67,7 +67,7 @@ def _fm():
 
 def config():
     cfg = {"server": False, "publish": False, "write_through": False, "dedupe": False, "live": False,
-           "throttle": {}}
+           "local_reads": False, "throttle": {}}
     if os.environ.get("EDGELOG_FS_LOCAL") == "0":
         return cfg
     if "pytest" in sys.modules and not os.environ.get("EDGELOG_FS_MIRROR_DB"):
@@ -83,6 +83,74 @@ def config():
     except Exception:
         pass
     return cfg
+
+
+# ---- the runner's own READS, answered from this PC ------------------------------------------------
+# coll() hands a runner read site a read-only stand-in for users/{uid}/<collection> that is served
+# from the PC's data, or None - and None always means "read Firestore exactly as before". It says
+# None when: the switch is off (config "local_reads"), the uid is not the owner's, the collection's
+# live feed has not been stamped healthy in the last LIVE_MAX_AGE seconds (kind="live") or was last
+# read whole more than max_age_h ago (kind="held"), anything at all goes wrong, or - once every
+# `backstop` seconds per call site - on purpose, so each site still does a real Firestore read now
+# and then and a feed that died quietly cannot hide a change for long.
+LIVE_MAX_AGE = 150.0
+READS = {"pc": 0, "firestore": 0}
+_RD = threading.local()
+_RD_NEXT = {}
+_CFG_AT = [0.0, None]
+
+
+def _cfg_cached(ttl=30.0):
+    import time as _t
+    if _CFG_AT[1] is None or _t.time() - _CFG_AT[0] > ttl:
+        _CFG_AT[0], _CFG_AT[1] = _t.time(), config()
+    return _CFG_AT[1]
+
+
+def coll(db, uid, name, kind="live", tag="", backstop=1800.0, max_age_h=30.0):
+    import time as _t
+    try:
+        if os.environ.get("EDGELOG_LOCAL_READS") == "0" or not _cfg_cached().get("local_reads"):
+            return None
+        fm = _fm()
+        if uid != fm.UID:
+            return None
+        now = _t.time()
+        if backstop:
+            k = (name, tag)
+            if now >= _RD_NEXT.setdefault(k, now + backstop):
+                _RD_NEXT[k] = now + backstop
+                READS["firestore"] += 1
+                return None
+        con = getattr(_RD, "con", None)
+        if con is None:
+            con = _RD.con = fm.connect()
+        if kind == "live":
+            r = con.execute("SELECT at FROM live WHERE coll=?", (name,)).fetchone()
+            if not r or now - r["at"] > LIVE_MAX_AGE:
+                return None
+        else:
+            r = con.execute("SELECT at FROM pulls WHERE coll=?", (name,)).fetchone()
+            if not r or now - (r["at"] or 0) > max_age_h * 3600.0:
+                return None
+        READS["pc"] += 1
+        return fm._Ref(con, name, db.collection("users").document(uid).collection(name))
+    except Exception:
+        return None
+
+
+def doc_get(db, uid, name, doc_id, kind="live", tag="", **kw):
+    """(snapshot, from_pc) for users/{uid}/<name>/<doc_id>. The PC answers when coll() allows it AND
+    it holds the doc; a doc the PC does not hold is always asked of Firestore."""
+    lc = coll(db, uid, name, kind=kind, tag=tag or doc_id, **kw)
+    if lc is not None:
+        try:
+            s = lc.document(doc_id).get()
+            if s.exists:
+                return s, True
+        except Exception:
+            pass
+    return db.collection("users").document(uid).collection(name).document(doc_id).get(), False
 
 
 def _throttle_cfg(v):

@@ -226,8 +226,10 @@ class LiveFeed(object):
 
         self.watches[coll] = (q, mode, q.on_snapshot(on))
 
-    def check(self):
-        """Re-attach a listener that has closed. Called on every publisher pass."""
+    def check(self, con=None):
+        """Re-attach a listener that has closed. Called on every publisher pass. With `con`, also
+        stamp each healthy feed in the `live` table: that stamp is how the runner's OTHER
+        processes (workers, tools) know the PC copy of a collection is current right now."""
         for coll, (q, mode, w) in list(self.watches.items()):
             if getattr(w, "_closed", False) or LIVE[coll].get("redo"):
                 LIVE[coll]["ok"] = False
@@ -237,6 +239,15 @@ class LiveFeed(object):
                     pass
                 self.log("[mirror] live feed %s: attaching again" % coll)
                 self._attach(coll, q, mode)
+        if con is not None:
+            try:
+                ok = [c for c, st in LIVE.items() if st.get("ok")]
+                with con:
+                    fs_mirror.begin(con)
+                    con.execute("DELETE FROM live")
+                    con.executemany("INSERT INTO live(coll, at) VALUES(?,?)", [(c, time.time()) for c in ok])
+            except Exception:
+                pass
 
     def stop(self):
         for _q, _m, w in self.watches.values():
@@ -507,7 +518,7 @@ def publish_loop(db, stop=None, every=PUBLISH_EVERY, log=print, live=False):
         try:
             con = fs_mirror.connect()
             if feed:
-                feed.check()
+                feed.check(con)
             if fs_mirror.pending(con):
                 fs_mirror.push(con, db, max_writes=PUBLISH_MAX, log=lambda m: log("[mirror] " + m.replace("[push] ", "publish: ")))
             fs_mirror.trim_changes(con)

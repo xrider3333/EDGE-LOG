@@ -713,13 +713,21 @@ def _sweep_missed(db, uid, log=print):
     updated: its bars doc is left alone (the web ignores orphans)."""
     coll = db.collection("users").document(uid).collection(MISSED_COLL)
     started = datetime.now(timezone.utc)
-    if uid in _missed_since:
-        from google.cloud.firestore_v1.base_query import FieldFilter
-        snaps = coll.where(filter=FieldFilter("updatedAt", ">=", _missed_since[uid] - MISSED_OVERLAP)).stream()
-    else:
-        snaps = coll.stream()
-    rows = [(s.id, s.to_dict() or {}) for s in snaps]
-    _note_reads(max(1, len(rows)))                       # one query = at least one billed read
+    rows = None
+    _lc = _pc_coll(db, uid, MISSED_COLL)
+    if _lc is not None:                                  # the PC holds them all (kept live): no read
+        try:
+            rows = [(s.id, s.to_dict() or {}) for s in _lc.stream()]
+        except Exception:
+            rows = None
+    if rows is None:
+        if uid in _missed_since:
+            from google.cloud.firestore_v1.base_query import FieldFilter
+            snaps = coll.where(filter=FieldFilter("updatedAt", ">=", _missed_since[uid] - MISSED_OVERLAP)).stream()
+        else:
+            snaps = coll.stream()
+        rows = [(s.id, s.to_dict() or {}) for s in snaps]
+        _note_reads(max(1, len(rows)))                   # one query = at least one billed read
     _missed_since[uid] = started                         # only after the read worked
     mem = _missed_mem.setdefault(uid, {})
     for i, d in rows:
@@ -743,14 +751,23 @@ def sweep(db, uid, log=print, force=False):
     n, err = 0, None
     try:
         coll = db.collection("users").document(uid).collection("trades")
-        if uid in _full_done:
-            from google.cloud.firestore_v1.base_query import FieldFilter
-            since = (pd.Timestamp.now(tz=ET) - pd.Timedelta(days=RECENT_DAYS)).strftime("%Y-%m-%d")
-            snaps = coll.where(filter=FieldFilter("date", ">=", since)).stream()
-        else:
-            snaps = coll.stream()
-        docs = [(s.id, s.to_dict() or {}) for s in snaps]
-        _note_reads(max(1, len(docs)))                   # one query = at least one billed read
+        since = (pd.Timestamp.now(tz=ET) - pd.Timedelta(days=RECENT_DAYS)).strftime("%Y-%m-%d")
+        docs = None
+        _lc = _pc_coll(db, uid, "trades")
+        if _lc is not None:                              # the PC holds the journal (kept live): no read
+            try:
+                _q = _lc.where("date", ">=", since) if uid in _full_done else _lc
+                docs = [(s.id, s.to_dict() or {}) for s in _q.stream()]
+            except Exception:
+                docs = None
+        if docs is None:
+            if uid in _full_done:
+                from google.cloud.firestore_v1.base_query import FieldFilter
+                snaps = coll.where(filter=FieldFilter("date", ">=", since)).stream()
+            else:
+                snaps = coll.stream()
+            docs = [(s.id, s.to_dict() or {}) for s in snaps]
+            _note_reads(max(1, len(docs)))               # one query = at least one billed read
         _full_done.add(uid)
         n = publish(db, uid, docs, log=log)
     except Exception as e:                               # the missed entries still get their turn
@@ -762,6 +779,15 @@ def sweep(db, uid, log=print, force=False):
     if err is not None:
         raise err
     return n
+
+
+def _pc_coll(db, uid, name):
+    """The PC's own copy of a journal collection when it is current (api/fs_local.coll), else None."""
+    try:
+        from api import fs_local
+        return fs_local.coll(db, uid, name, tag="trade_bars")
+    except Exception:
+        return None
 
 
 def _note_reads(n):

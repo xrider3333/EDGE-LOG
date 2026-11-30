@@ -62,7 +62,7 @@ def _pass(db, n=3, pnl=1.0, boom=False):
 
 def test_off_by_default_changes_nothing(env):
     db, sent = env
-    assert fs_local.config() == {"server": False, "publish": False, "write_through": False, "dedupe": False, "live": False,
+    assert fs_local.config() == {"server": False, "publish": False, "write_through": False, "dedupe": False, "live": False, "local_reads": False,
                                  "throttle": {}}
     fs_local.install(log=lambda m: None)
     _pass(db)
@@ -276,3 +276,61 @@ def test_doc_read_can_ask_for_some_fields(env):
         assert fs_mirror_server.doc_fields(con, "runs/8", ["multiplier"]) is None
     finally:
         con.close()
+
+
+def test_runner_reads_come_from_the_pc_only_while_the_feed_is_stamped_healthy(env, tmp_path):
+    import time
+
+    class Real(object):                     # the Firestore side: only its references are used
+        def __init__(self, p="users"):
+            self.p = p
+
+        def collection(self, n):
+            return Real(self.p + "/" + n)
+
+        def document(self, n):
+            return Real(self.p + "/" + n)
+
+        def get(self):
+            return "FIRESTORE:" + self.p
+
+    db, uid = Real(""), fs_mirror.UID
+    con = fs_mirror.connect()
+    fs_mirror._upsert(con, "backtests/a", {"status": "running", "n": 1}, update_time="2026-11-29T10:00:00+00:00")
+    fs_mirror._upsert(con, "backtests/b", {"status": "queued"})
+    fs_mirror._upsert(con, "control/quiet", {"on": True})
+    con.commit()
+    fs_local._CFG_AT[1] = None
+    fs_local._RD.__dict__.pop("con", None)
+    fs_local._RD_NEXT.clear()
+    assert fs_local.coll(db, uid, "backtests") is None                     # switch off: Firestore
+    (tmp_path / "config.json").write_text(json.dumps({"local_reads": True}))
+    fs_local._CFG_AT[1] = None
+    assert fs_local.coll(db, uid, "backtests") is None                     # feed not stamped: Firestore
+    assert fs_local.doc_get(db, uid, "control", "quiet")[1] is False
+    S = fs_mirror_server
+    S.LIVE.clear()
+    S.LIVE.update({"backtests": {"ok": True}, "control": {"ok": True}, "board": {"ok": False}})
+    feed = S.LiveFeed(None, log=lambda m: None)
+    feed.check(con)
+    assert fs_local.coll(db, uid, "board") is None                         # that feed is not healthy
+    assert fs_local.coll(db, "someone-else", "backtests") is None
+    lc = fs_local.coll(db, uid, "backtests")
+    got = list(lc.where("status", "==", "running").stream())
+    assert [g.id for g in got] == ["a"] and got[0].to_dict() == {"status": "running", "n": 1}
+    assert got[0].reference.p.endswith("/backtests/a") and got[0].update_time.year == 2026
+    snap, pc = fs_local.doc_get(db, uid, "control", "quiet")
+    assert pc and snap.to_dict() == {"on": True}
+    snap, pc = fs_local.doc_get(db, uid, "control", "missing")           # not held here: ask Firestore
+    assert pc is False and str(snap).startswith("FIRESTORE:")
+    con.execute("UPDATE live SET at=?", (time.time() - 600,))             # stamp gone stale: Firestore
+    con.commit()
+    assert fs_local.coll(db, uid, "backtests") is None
+    feed.check(con)
+    fs_local._RD_NEXT[("backtests", "t")] = 0.0                            # the periodic real read
+    assert fs_local.coll(db, uid, "backtests", tag="t") is None
+    assert fs_local.coll(db, uid, "backtests", tag="t") is not None
+    S.LIVE.clear()
+    fs_local._CFG_AT[1] = None
+    fs_local._RD.__dict__.pop("con", None)
+    con.close()

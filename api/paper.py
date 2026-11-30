@@ -2829,8 +2829,9 @@ def _missing_report_days(db, uid, target_date, days=EOD_GAP_DAYS):
         if d.weekday() >= 5 or d.isoformat() < str(PAPER_START)[:10]:
             continue
         try:
-            snap = col.document(d.isoformat()).get()
-            _note_reads_other(1)
+            snap, _pc = _pc_doc(db, uid, "paper_reports", d.isoformat(), col, kind="held")
+            if not _pc:
+                _note_reads_other(1)
             if not getattr(snap, "exists", False):
                 out.append(d)
         except Exception:
@@ -2918,10 +2919,22 @@ def _runner_note_reads():
     return None
 
 
+def _pc_doc(db, uid, name, doc_id, col=None, kind="live"):
+    """(snapshot, from_pc): the PC's own copy of users/{uid}/<name>/<doc_id> when it is current and
+    held there, else the Firestore read this replaces (api/fs_local.doc_get)."""
+    try:
+        from api import fs_local
+        return fs_local.doc_get(db, uid, name, doc_id, kind=kind, tag="paper:" + name)
+    except Exception:
+        col = col if col is not None else db.collection("users").document(uid).collection(name)
+        return col.document(doc_id).get(), False
+
+
 def _get_state(db, uid):
     try:
-        doc = db.collection("users").document(uid).collection("meta").document("paper_state").get()
-        _note_reads_other(1)
+        doc, _pc = _pc_doc(db, uid, "meta", "paper_state")
+        if not _pc:
+            _note_reads_other(1)
         return doc.to_dict() if doc.exists else None
     except Exception:
         return None
@@ -3094,9 +3107,22 @@ def _run_one_uid(q, uid, target_date, *, dry_run=False, only_legs=None):
         start_unix = int(pd.Timestamp(PAPER_START).timestamp())
         removed = 0
         try:
-            docs = list(q.db.collection("users").document(uid).collection("paper_trades")
-                       .where("leg", "==", key).stream())
-            _note_reads_other(len(docs))
+            _lc = None
+            try:                                     # the PC holds every paper trade (kept live)
+                from api import fs_local
+                _lc = fs_local.coll(q.db, uid, "paper_trades", tag="prune:" + str(key), backstop=21600.0)
+            except Exception:
+                _lc = None
+            docs = None
+            if _lc is not None:
+                try:
+                    docs = list(_lc.where("leg", "==", key).stream())
+                except Exception:
+                    docs = None
+            if docs is None:
+                docs = list(q.db.collection("users").document(uid).collection("paper_trades")
+                           .where("leg", "==", key).stream())
+                _note_reads_other(len(docs))
             for d in docs:
                 t = d.to_dict() or {}
                 et = t.get("entryTime")

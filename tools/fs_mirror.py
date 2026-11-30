@@ -204,6 +204,7 @@ CREATE TABLE IF NOT EXISTS pulls(coll TEXT PRIMARY KEY, at REAL, n INTEGER, mode
 CREATE TABLE IF NOT EXISTS changes(seq INTEGER PRIMARY KEY AUTOINCREMENT, path TEXT NOT NULL,
   op TEXT NOT NULL, ts REAL NOT NULL);
 CREATE TABLE IF NOT EXISTS fps(path TEXT PRIMARY KEY, fp TEXT NOT NULL, at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS live(coll TEXT PRIMARY KEY, at REAL NOT NULL);
 """
 CHANGES_KEEP = 200000                        # change-feed rows kept (older ones are trimmed)
 
@@ -487,9 +488,20 @@ def pending(con):
 
 
 # ---- for other tools: read from the mirror, tell the mirror about a live write -----------------
+def _when(v):
+    try:
+        return datetime.datetime.fromisoformat(v) if v else None
+    except (TypeError, ValueError):
+        return None
+
+
 class _Snap(object):
-    def __init__(self, id_, data):
+    """A stored doc shaped like a Firestore snapshot. `reference` is the REAL Firestore reference
+    when the reader was given one, so a caller that reads here still writes to Firestore."""
+
+    def __init__(self, id_, data, reference=None, update_time=None):
         self.id, self._d, self.exists = id_, data, data is not None
+        self.reference, self.update_time, self.create_time = reference, _when(update_time), None
 
     def to_dict(self):
         return dec(self._d) if self._d is not None else None
@@ -497,23 +509,63 @@ class _Snap(object):
 
 class _Ref(object):
     """Just enough of a Firestore reference for a tool's READ path: collection / document /
-    get / stream. It has no set / update / batch on purpose - a write through it is an error."""
+    where / order_by / limit / get / stream. It has no set / update / batch on purpose - a write
+    through it is an error. `real` is the matching Firestore reference (optional): snapshots
+    then carry it as .reference."""
 
-    def __init__(self, con, path):
-        self._con, self._path = con, path
+    def __init__(self, con, path, real=None, q=None):
+        self._con, self._path, self._real = con, path, real
+        self._q = q or {"where": [], "order": None, "desc": False, "limit": None}
+        self.is_local = True
+
+    @property
+    def id(self):
+        return self._path.rsplit("/", 1)[-1]
 
     def collection(self, n):
-        return _Ref(self._con, self._path + "/" + n)
+        return _Ref(self._con, self._path + "/" + n, self._real.collection(n) if self._real is not None else None)
 
     def document(self, n):
-        return _Ref(self._con, self._path + "/" + n)
+        return _Ref(self._con, self._path + "/" + n, self._real.document(n) if self._real is not None else None)
 
-    def get(self, transaction=None):
+    def _with(self, **kw):
+        q = dict(self._q, where=list(self._q["where"]))
+        q.update(kw)
+        return _Ref(self._con, self._path, self._real, q)
+
+    def where(self, *a, **k):
+        f = k.get("filter")
+        if f is not None:
+            a = (f.field_path, f.op_string, f.value)
+        if len(a) != 3:
+            raise MirrorError("where needs field, op, value")
+        op = {"array_contains": "contains"}.get(a[1], a[1])
+        if op not in OPS or isinstance(a[2], (datetime.datetime, datetime.date)):
+            raise MirrorError("this filter is not answered locally")
+        return self._with(where=self._q["where"] + [(a[0], op, a[2])])
+
+    def order_by(self, f, direction=None):
+        return self._with(order=f, desc=str(direction or "").upper().endswith("DESCENDING"))
+
+    def limit(self, n):
+        return self._with(limit=int(n))
+
+    def get(self, transaction=None, **_k):
         p = doc_path(self._path)
-        return _Snap(p.rsplit("/", 1)[1], get(self._con, p))
+        r = self._con.execute("SELECT data, update_time FROM docs WHERE path=?", (p,)).fetchone()
+        return _Snap(p.rsplit("/", 1)[1], json.loads(r["data"]) if r else None, self._real,
+                     r["update_time"] if r else None)
 
-    def stream(self):
-        return iter([_Snap(i, d) for i, d in ls(self._con, self._path)])
+    def stream(self, **_k):
+        q = self._q
+        rows = ls(self._con, self._path, where=q["where"], order_by=q["order"], desc=q["desc"],
+                  limit=q["limit"], strict=bool(q["order"]))
+        ut = {}
+        if rows:
+            ut = {r["id"]: r["update_time"] for r in self._con.execute(
+                "SELECT id, update_time FROM docs WHERE coll=?", (coll_path(self._path),))}
+        return iter([_Snap(i, d, self._real.document(i) if self._real is not None else None, ut.get(i))
+                     for i, d in rows])
 
 
 class MirrorClient(object):

@@ -289,8 +289,15 @@ class QuietMonitor:
         ok = bool(self.uids)
         for uid in self.uids:
             try:
-                snap = (self.db.collection("users").document(uid)
-                        .collection("control").document("quiet").get())
+                snap = None
+                try:                         # the PC's own copy (live-fed) when it is current
+                    from api import fs_local as _fl
+                    snap = _fl.doc_get(self.db, uid, "control", "quiet")[0]
+                except Exception:
+                    snap = None
+                if snap is None:
+                    snap = (self.db.collection("users").document(uid)
+                            .collection("control").document("quiet").get())
                 self.reads += 1
                 self.buttons[uid] = (snap.to_dict() or {}) if getattr(snap, "exists", True) else {}
             except Exception as e:           # FAIL OPEN: keep the last doc read

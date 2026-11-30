@@ -160,7 +160,11 @@ def _last_accounts(db, uid, rep):
     acc = rep.get("accounts") or []
     if rep.get("up") and any(isinstance(a, dict) and a.get("cash") is not None for a in acc):
         return {"last_accounts": acc, "last_accounts_at": rep.get("checked_at")}
-    cur = db.collection("users").document(uid).collection("meta").document("nt_bridge").get()
+    try:
+        from api import fs_local
+        cur = fs_local.doc_get(db, uid, "meta", "nt_bridge", tag="nt_pub")[0]
+    except Exception:
+        cur = db.collection("users").document(uid).collection("meta").document("nt_bridge").get()
     d = (cur.to_dict() if getattr(cur, "exists", False) else None) or {}
     if d.get("last_accounts"):
         return {"last_accounts": d.get("last_accounts"), "last_accounts_at": d.get("last_accounts_at")}

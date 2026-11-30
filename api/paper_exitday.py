@@ -185,8 +185,13 @@ def remerge_prior_days(db, uid, target_date, by_day_by_leg, *, log=print, note_r
             continue                      # no report is ever written for a weekend
         day_iso = d.isoformat()
         try:
-            snap = col.document(day_iso).get()
-            if note_reads:
+            _pc = False
+            try:
+                from api import fs_local
+                snap, _pc = fs_local.doc_get(db, uid, "paper_reports", day_iso, kind="held", tag="exitday")
+            except Exception:
+                snap = col.document(day_iso).get()
+            if note_reads and not _pc:
                 note_reads(1)
             if not snap.exists:
                 continue

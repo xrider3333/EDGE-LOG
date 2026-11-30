@@ -311,6 +311,15 @@ def _qqq_signal_source():
         return None, f"{type(e).__name__}: {e}"
 
 
+def _meta_get(db, uid, meta, name):
+    """(snapshot, from_pc): the PC's own copy of a meta doc when it is current, else Firestore."""
+    try:
+        from api import fs_local
+        return fs_local.doc_get(db, uid, "meta", name, tag="nt_hb:" + name)
+    except Exception:
+        return meta.document(name).get(), False
+
+
 def publish(db, uid):
     """Read meta/nt_bridge + the prior meta/nt_alert, evaluate(), and write the new
     meta/nt_alert. Never raises -- same exception-proof contract as nt_bridge_pub.publish
@@ -318,8 +327,9 @@ def publish(db, uid):
     meta = db.collection("users").document(uid).collection("meta")
     bridge_data = None
     try:
-        doc = meta.document("nt_bridge").get()
-        _note_read()
+        doc, _pc = _meta_get(db, uid, meta, "nt_bridge")
+        if not _pc:
+            _note_read()
         if doc.exists:
             bridge_data = doc.to_dict()
     except Exception as e:
@@ -327,8 +337,9 @@ def publish(db, uid):
 
     prior_alert = None
     try:
-        doc = meta.document("nt_alert").get()
-        _note_read()
+        doc, _pc = _meta_get(db, uid, meta, "nt_alert")
+        if not _pc:
+            _note_read()
         if doc.exists:
             prior_alert = doc.to_dict()
     except Exception as e:

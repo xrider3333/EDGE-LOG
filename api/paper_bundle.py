@@ -94,9 +94,17 @@ def write_bundle(db, uid, *, log=None, note_reads=None, now=None):
     leg, so this is one more pass) and one write per chunk."""
     log = log or (lambda m: None)
     base = db.collection("users").document(uid)
-    snaps = list(base.collection("paper_trades").stream())
-    if note_reads:
-        note_reads(len(snaps))
+    snaps = None
+    try:                    # the PC holds every paper trade (kept live); the shrink guard below
+        from api import fs_local                     # still refuses a short list wherever it came from
+        _lc = fs_local.coll(db, uid, "paper_trades", tag="bundle", backstop=0)
+        snaps = list(_lc.stream()) if _lc is not None else None
+    except Exception:
+        snaps = None
+    if not snaps:
+        snaps = list(base.collection("paper_trades").stream())
+        if note_reads:
+            note_reads(len(snaps))
     items = [(s.id, s.to_dict() or {}) for s in snaps]
     col = base.collection(COLLECTION)
     old0 = col.document("0").get()
@@ -124,7 +132,19 @@ def write_bundle(db, uid, *, log=None, note_reads=None, now=None):
 
 def read_bundle(db, uid):
     """(trades, meta) from the standing bundle, or (None, None) when there is none / it is torn."""
-    col = db.collection("users").document(uid).collection(COLLECTION)
+    try:                                             # the PC's own copy first, when it is whole
+        from api import fs_local
+        _lc = fs_local.coll(db, uid, COLLECTION, kind="held", tag="read")
+        if _lc is not None:
+            got = _read_from(_lc)
+            if got[0] is not None:
+                return got
+    except Exception:
+        pass
+    return _read_from(db.collection("users").document(uid).collection(COLLECTION))
+
+
+def _read_from(col):
     d0 = col.document("0").get()
     if not d0.exists:
         return None, None

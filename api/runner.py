@@ -2857,6 +2857,13 @@ class FirestoreQueue:
                 root = self.db.collection("users").document(uid)
                 runs = root.collection("runs")
                 jobs = root.collection(self.col)
+                try:                 # the PC holds every run: nothing provisional there = no read
+                    from . import fs_local as _fl
+                    _lr = _fl.coll(self.db, uid, "runs", kind="held", tag="prov", backstop=21600.0)
+                    if _lr is not None and not list(_lr.where(filter=_FF("id_provisional", "==", True)).stream()):
+                        continue
+                except Exception:
+                    pass
                 prov = sorted(runs.where(filter=_FF("id_provisional", "==", True)).stream(),
                               key=lambda sn: float((sn.to_dict() or {}).get("id") or 0))
                 for snap in prov:
@@ -2927,12 +2934,39 @@ class FirestoreQueue:
             # its own max(1, n) minimum-charge floor (see _note_reads); combining them
             # into one len() before flooring would under-count an idle sweep that
             # finds nothing as 1 read instead of the 2 Firestore actually bills.
-            _running = list(col.where(filter=_FF("status", "==", "running")).stream())
-            _note_reads("orphan", max(1, len(_running)))
-            _paused = list(col.where(filter=_FF("status", "==", "paused")).stream())
-            fs_heal.HEALTH.note_ok()
-            _note_reads("orphan", max(1, len(_paused)))
-            _claimed = _running + _paused
+            # The PC's own copy of the claimed jobs first (the live feed keeps running / paused job
+            # docs current): a sweep that finds every claim healthy there costs no read. The moment
+            # ANY claim looks dead or stalled there, the verdict is taken again from Firestore -
+            # a job is never requeued on the PC copy's word alone.
+            _claimed = None
+            try:
+                from . import fs_local as _fl
+                _lc = _fl.coll(self.db, uid, self.col, tag="orphan") if self.col == "backtests" else None
+                if _lc is not None:
+                    _claimed = (list(_lc.where(filter=_FF("status", "==", "running")).stream())
+                                + list(_lc.where(filter=_FF("status", "==", "paused")).stream()))
+                    for _s in _claimed:
+                        _j = _s.to_dict() or {}
+                        if _j.get("claimedBy") == _WORKER_ID:
+                            continue
+                        _hb = _age_min(_j.get("heartbeat_at"))
+                        if is_research_beacon(_j):
+                            _sus = _hb is not None and _hb >= ORPHAN_HB_STALE_MIN and not _j.get("stalled_at")
+                        else:
+                            _sus = orphan_verdict(_hb, _age_min(_s.update_time),
+                                                  _claimant_alive(_j.get("claimedBy"), _j.get("claimHost")))[0]
+                        if _sus:
+                            _claimed = None
+                            break
+            except Exception:
+                _claimed = None
+            if _claimed is None:
+                _running = list(col.where(filter=_FF("status", "==", "running")).stream())
+                _note_reads("orphan", max(1, len(_running)))
+                _paused = list(col.where(filter=_FF("status", "==", "paused")).stream())
+                fs_heal.HEALTH.note_ok()
+                _note_reads("orphan", max(1, len(_paused)))
+                _claimed = _running + _paused
             for snap in _claimed:
                 j = snap.to_dict() or {}
                 if j.get("claimedBy") == _WORKER_ID:
