@@ -884,7 +884,7 @@ def trade_rows(spec, st, pq=None):
     ep = entry price, xp = exit price (reconstructed: entry +/- the gross points a contract moved; null when the file
     reports dollars), size = contracts (gate size x the file's own size), pnl = $ at the leg's book size (what the daily
     series sums), open = true when it exits on the master's last bar (may still be open), stop = null (the replay does
-    not return stop levels), risk_pts / risk_usd / risk_src = the engine's median-loss risk unit (per contract), q = {sh, usd, risk_usd} the QQQ terms the Webull box would have traded (absent when no QQQ map)."""
+    not return stop levels), risk_pts / risk_usd / risk_src = the worst-loss risk unit (per contract; owner 11-30 board 202), q = {sh, usd, risk_usd} the QQQ terms the Webull box would have traded (absent when no QQQ map)."""
     import numpy as np
     idx, last, sess_idx = st.get("index"), st.get("last"), st.get("sess_idx")
     if idx is None:
@@ -897,7 +897,10 @@ def trade_rows(spec, st, pq=None):
     # replay does not return stop levels, so every leg takes the median-loss unit, measured CAUSALLY on the leg's own
     # warm-up trades that exited BEFORE WINDOW_FROM (never on the shown trades). risk_usd = $ one size unit (contract,
     # or share for a stock file in $) loses at that risk.
-    from augur_engine.risk_sizing import median_loss_pts
+    # owner 11-30 (board 202): a leg with no stop is sized off its WORST backtest loss, not the median one. The median made TTM #459's
+    # unit 7.67 ES points (~$1.00 a QQQ share against the live legs' ~$8 stops), so 1 % of the account already bought past the 10-NQ cap
+    # and that one leg carried the whole sized view at every RISK %. Same causal warm-up trades as before.
+    from augur_engine.risk_sizing import worst_loss_pts
     mult = float(st["mult"])
     # sweep 4 item 1: a loser no bigger than the round-trip cost is a flat trade that paid its fee (closed at entry);
     # counting those made ENGU-Q #335's unit = cost only ($10.66) and sized shadows to the cap. They are left out; with
@@ -913,7 +916,7 @@ def trade_rows(spec, st, pq=None):
         fs = float(fsz.get(id(t), 1.0) or 1.0)
         hist.append((float(t[2]) + (fs - 1.0) * ecost) / fs if units != "usd" else float(t[2]) / fs)
     real = [x for x in hist if x < -cost_floor]
-    r_unit = median_loss_pts(real) if len(real) >= MIN_REAL_LOSERS else None
+    r_unit = worst_loss_pts(real) if len(real) >= MIN_REAL_LOSERS else None
     risk_pts = round(r_unit, 4) if (r_unit and units != "usd") else None
     risk_usd = (round(r_unit * mult, 2) if units != "usd" else round(r_unit, 2)) if r_unit else None
     rows = []
@@ -933,7 +936,7 @@ def trade_rows(spec, st, pq=None):
         r = {"et": _ts(idx, ei), "xt": _ts(idx, xi), "d": d, "side": "long" if sg == 1 else ("short" if sg == -1 else None),
              "ep": None if ep is None else round(ep, 2), "xp": xp, "size": round(float(size) * fs * float(st["weight"]), 3),
              "pnl": round(float(t[2]) * float(st["mult"]) * float(st["weight"]) * float(size), 2), "stop": None,
-             "risk_pts": risk_pts, "risk_usd": risk_usd, "risk_src": "median_loss" if risk_usd else None}
+             "risk_pts": risk_pts, "risk_usd": risk_usd, "risk_src": "worst_loss" if risk_usd else None}
         if xi >= last:
             r["open"] = True
         if pq and id(t) in pq:

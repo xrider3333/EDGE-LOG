@@ -33,6 +33,13 @@ RUIN_FRAC = 0.5
 PCTS = (0.01, 0.02, 0.03)
 
 
+def worst_loss_pts(net_pts_per_contract):
+    """|largest| losing trade's net points per contract, or None when no trade lost. The paper ledgers' RISK n % unit for a
+    leg with no stop (owner 11-30, board 202: a trade with no stop is sized off its WORST backtest loss, not the median one)."""
+    losses = [-float(x) for x in net_pts_per_contract if float(x) < 0]
+    return max(losses) if losses else None
+
+
 def median_loss_pts(net_pts_per_contract):
     """|median| of the losing trades' net points per contract, or None when no trade lost."""
     losses = sorted(-float(x) for x in net_pts_per_contract if float(x) < 0)

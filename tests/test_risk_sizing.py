@@ -36,6 +36,11 @@ def test_contracts_floor_to_micro_and_cap():
     assert RS.contracts_for(30_000, 0.01, None, 20) == 0.0
 
 
+def test_worst_loss_pts():
+    assert RS.worst_loss_pts([1, -2, -6, 3]) == 6.0
+    assert RS.worst_loss_pts([1, 2]) is None
+
+
 def test_median_loss_pts():
     assert RS.median_loss_pts([1, -2, -6, 3]) == 4.0
     assert RS.median_loss_pts([1, 2]) is None
