@@ -1937,7 +1937,7 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
 .lg-uni .lg-tl-search{height:var(--uc-h);box-sizing:border-box;border:1px solid var(--border);border-radius:var(--uc-r);padding:0 10px;font-size:10.5px;background:transparent}
 .lg-uni .lg-tl-search:focus{border-color:var(--text4)}
 .lg-uni .lg-chart-row .lg-pills{gap:0}.lg-uni .lg-chart-row .lg-pills button{padding-bottom:0}
-.lg-uni [data-hmsec="chart"],.lg-uni .lg-cal-panel{background:var(--uc-card);border-radius:12px;padding:12px 14px;box-sizing:border-box}
+.lg-uni [data-hmsec="chart"],.lg-uni .qb-chart-wrap,.lg-uni [data-p2sec="chart"],.lg-uni .lg-cal-panel{background:var(--uc-card);border-radius:12px;padding:12px 14px;box-sizing:border-box}
 .lg-uni .lg-tl-table td{padding-top:6px;padding-bottom:6px}
 .lg-uni .lg-cal-day{min-height:46px}.lg-uni .lg-cal-day .d{font-size:9px}.lg-uni .lg-cal-day .m{font-size:10px}.lg-uni .lg-cal-day .n{font-size:8.5px}
 /* COMPACT LEDGER (owner GO 11-23, options A + B): Settings > APPEARANCE > COMPACT, or the C | N switch on the chart row, sets data-density on <html>.
@@ -2368,7 +2368,7 @@ html[data-theme="dusk"]:has(.lg-frame){background:radial-gradient(1100px 380px a
 [data-theme="dusk"] .lg-frame{background:rgba(44,50,62,.62);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 24px 60px rgba(0,0,0,.35)}
 /* the cards inside it: a light film and a hairline, no fill of their own */
 [data-theme="dusk"] .lg-lside>.lg-frame-side>.lg-frame-side-in,
-[data-theme="dusk"] .lg-frame .lg-stats,[data-theme="dusk"] .lg-frame .lg-cal-panel,[data-theme="dusk"] .lg-frame .lg-list,[data-theme="dusk"] .lg-frame .lg-more-panel,
+[data-theme="dusk"] .lg-frame .lg-stats,[data-theme="dusk"] .lg-frame .lg-cal-panel,[data-theme="dusk"] .lg-frame [data-hmsec="chart"],[data-theme="dusk"] .lg-frame .qb-chart-wrap,[data-theme="dusk"] .lg-frame [data-p2sec="chart"],[data-theme="dusk"] .lg-frame .lg-list,[data-theme="dusk"] .lg-frame .lg-more-panel,
 [data-theme="dusk"] .section,[data-theme="dusk"] .hero-card,[data-theme="dusk"] .kpi-strip,[data-theme="dusk"] .breakdown-strip{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
 [data-theme="dusk"] .lg-lside>.lg-frame-side>.lg-frame-side-in{background:rgba(255,255,255,.03)}
 [data-theme="dusk"] .lg-frame .lg-stat,[data-theme="dusk"] .p2rh .lg-stat,[data-theme="dusk"] .lg-hero-one .lg-hero-tile{background:rgba(255,255,255,.055)}
@@ -2421,7 +2421,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='93.31';
+const VERSION='93.32';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2442,6 +2442,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'93.32',date:'2026-11-30',notes:['REAL, NT8 PAPER and WEBULL PAPER: moving the mouse over the P&L chart no longer changes the sidebar - the date and each strategy line’s figure read out in a line inside the chart instead.','The P&L chart sits in the same card as the calendar, and the two cards line up: same top, same height (the chart is drawn taller to fill it).']},
 {v:'93.31',date:'2026-11-30',notes:['WEBULL PAPER and NT8 PAPER: the strategies are ONE list - no LIVE / SHADOW / Books sections. Every strategy is one row drawn the same way (dot, name, small tags, P&L, switch): live and switched-on first, then A-Z, then P&L; the book tags stay on the rows and the book chips sit on one line above. Retired stays at the bottom.','The KEEL warning is a small dot on the strategy row (hover for the text), not a second row.']},
 {v:'93.30',date:'2026-11-30',notes:['WEBULL PAPER and NT8 PAPER, strategy list: the live strategies and every shadow switched on sit together at the top (a shadow moves up when you switch it on, back down when off), then the other shadows, retired at the bottom. Inside each block A-Z by name and run number, then P&L. NT8’s Name / Net sort still works. Nothing counted changed.','Paper chart: the strategy-line key is one line above the chart, no longer on top of the lines, and the chart opens on the lines only - DAILY BARS is off until you click it.']},
 {v:'93.29',date:'2026-11-30',notes:['WEBULL PAPER and NT8 PAPER: the strategy list is in one order - the strategies switched on first (live and counting, or a shadow switched on), then A-Z, then P&L. Nothing else changed.']},
@@ -5688,12 +5689,22 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.targ
 // calm-down 9 (owner 11-18): caveat hatch hidden by default; a small CAVEATS toggle on the chart shows it, remembered per viewer
 function ledgerCavOn(){try{return localStorage.getItem('el_lg_cav')==='1';}catch(e){return false;}}
 function ledgerCavSet(on){try{localStorage.setItem('el_lg_cav',on?'1':'0');}catch(e){}}
+// owner 11-30 (via MANAGER): the P&L chart sits in the SAME card as the calendar beside it (CSS: the chart column takes the calendar
+// card's rule) and the two cards line up - top edges level (a margin on the higher one) and the chart card as tall as the calendar card
+// (the plot is drawn to that height, never under 160 px). Returns how much taller the calendar card is (px), or null when there is no
+// calendar card side by side with this chart (a phone / stacked layout, the calendar folded away) - then nothing is moved.
+function _lgCardFit(wrap){const card=wrap&&wrap.closest&&wrap.closest('[data-hmsec="chart"],.qb-chart-wrap,[data-p2sec="chart"]');if(!card)return null;
+  const row=card.closest('.lg-frame-top'),cal=row?[].slice.call(row.querySelectorAll('.lg-cal-panel')).find(c=>!c.hidden&&c.offsetParent):null;
+  card.style.marginTop='';if(cal)cal.style.marginTop='';if(!cal)return null;
+  const a=card.getBoundingClientRect(),b=cal.getBoundingClientRect();if(!a.width||!b.width||(a.left<b.right-4&&b.left<a.right-4))return null;
+  const dt=Math.round(b.top-a.top);if(dt>0)card.style.marginTop=dt+'px';else if(dt<0)cal.style.marginTop=(-dt)+'px';
+  return Math.round(b.height-a.height);}
 function ledgerChartRender(wrap,o){
   if(!wrap)return;
   wrap.classList.add('lg-chart');
   const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
   const draw=()=>{
-    const W=Math.max(240,Math.round(wrap.clientWidth||600)),H=o.height||(W<600?((o.phoneH&&(window.innerWidth||0)<=600)?o.phoneH:200):_lgTokH(wrap,'--lg-chart-h',260));
+    const W=Math.max(240,Math.round(wrap.clientWidth||600)),H=Math.max(160,(o.height||(W<600?((o.phoneH&&(window.innerWidth||0)<=600)?o.phoneH:200):_lgTokH(wrap,'--lg-chart-h',260)))+(o._fitAdd||0));
     wrap._lgW=W;
     const pts=o.pts&&o.pts.length?o.pts:[{v:0,date:null}],n=pts.length;
     // v91.91: o.stratLines === false hides every per-strategy line; o.dailyBars draws the stacked day bars
@@ -5801,15 +5812,25 @@ function ledgerChartRender(wrap,o){
     else if(le)le.innerHTML=lg;else h+=lg;
     // v91.91: with DAILY BARS on, the hover also reads the day out in a strip above the plot (never over the bars): the date, the day,
     // the total and each strategy's piece of the day in its colour - the same readout the old DAILY chart had
-    if(DB.length)h='<div class="lg-daily-strip" data-lgdaily-strip="1"><div class="hm-daily-tip" data-lgdaily-tip="1" hidden></div></div>'+h;
+    // owner 11-30 (via MANAGER): the hover readout is inside the chart, never pushing the sidebar - with no day bars the same fixed strip
+    // reads the date, the total and each strategy line shown at that point
+    const lnTip=!DB.length&&!!o.onScrub;
+    if(DB.length||lnTip)h='<div class="lg-daily-strip" data-lgdaily-strip="1"><div class="hm-daily-tip" data-lgdaily-tip="1" hidden></div></div>'+h;
     if(lgRow)h=lgRow+h;
     if(o.bands&&o.bands.length){const on=ledgerCavOn();h+='<button type="button" class="lg-cav-tgl'+(on?' on':'')+'" data-lgcav="1" aria-pressed="'+on+'" title="show or hide the hatched data-caveat days ('+o.bands.length+')">'+(on?'hide':'show')+' caveats</button>';}
     wrap.innerHTML=h;
     const cv=wrap.querySelector('[data-lgcav]');if(cv)cv.onclick=ev=>{ev.stopPropagation();ledgerCavSet(!ledgerCavOn());draw();};
-    const sv=wrap.querySelector('svg'),xl=sv.querySelector('[data-lgx]'),dot=sv.querySelector('[data-lgdot]'),dtip=wrap.querySelector('[data-lgdaily-tip]');
+    const sv=wrap.querySelector(':scope > svg')||wrap.querySelector('svg'),xl=sv.querySelector('[data-lgx]'),dot=sv.querySelector('[data-lgdot]'),dtip=wrap.querySelector('[data-lgdaily-tip]');
     if(dtip)wrap.style.position='relative';
     const dayAt={};DB.forEach(b=>{for(let k=0;k<n;k++)if(pts[k]&&pts[k].date&&String(pts[k].date).slice(0,10)===b.d)dayAt[k]=b;});
-    const dtipShow=i=>{if(!dtip)return;const b=dayAt[i];if(!b){dtip.hidden=true;dtip.innerHTML='';return;}
+    const dtipShow=i=>{if(!dtip)return;const b=dayAt[i];
+      if(!b&&lnTip&&pts[i]){let dl=pts[i].date?String(pts[i].date).slice(0,10):'start of the range';try{if(pts[i].date)dl=_hmFmtDateLong(String(pts[i].date).slice(0,10));}catch(e){}
+        const LN=(o.stratLines!==false?(o.lines||[]):[]).filter(l=>l&&l.on!==false&&l.vals&&l.vals[i]!=null&&isFinite(+l.vals[i]));
+        dtip.innerHTML='<b>'+esc(dl)+'</b><span class="'+ledgerCls(pts[i].v)+'">total '+ledgerSigned(pts[i].v)+'</span>'
+          +LN.map(l=>'<span data-lgline-tip="1" style="color:'+(l.color||'var(--text4)')+'">'+esc(l.name)+' '+ledgerSigned(+l.vals[i])+'</span>').join('');
+        dtip.hidden=false;const r0=sv.getBoundingClientRect(),px0=X(i)*(r0.width||W)/W,sw0=dtip.parentNode.clientWidth||r0.width;
+        dtip.style.left=Math.max(0,Math.min(sw0-dtip.offsetWidth,px0-dtip.offsetWidth/2))+'px';return;}
+      if(!b){dtip.hidden=true;dtip.innerHTML='';return;}
       let dlab=b.d;try{dlab=_hmFmtDateLong(b.d);}catch(e){}
       dtip.innerHTML='<b>'+esc(dlab)+'</b><span class="'+ledgerCls(b.net)+'">day '+ledgerSigned(b.net)+'</span><span class="'+ledgerCls(pts[i].v)+'">total '+ledgerSigned(pts[i].v)+'</span>'
         +b.segs.map(sg=>'<span data-lgdaily-tipseg="'+esc(sg.k)+'" style="color:'+sg.color+'">'+esc(sg.name)+' '+ledgerSigned(sg.v)+'</span>').join('')
@@ -5817,13 +5838,16 @@ function ledgerChartRender(wrap,o){
       dtip.hidden=false;const r=sv.getBoundingClientRect(),px=X(i)*(r.width||W)/W,sw=dtip.parentNode.clientWidth||r.width;
       dtip.style.left=Math.max(0,Math.min(sw-dtip.offsetWidth,px-dtip.offsetWidth/2))+'px';};
     let held=false;
+    const heroLock=on=>{const fr=wrap.closest('.lg-frame')||null;if(!fr)return;[].slice.call(fr.querySelectorAll('.lg-hero')).forEach(el=>{
+      if(on){if(el._lgLock)return;el._lgLock=1;el.style.height=el.offsetHeight+'px';el.style.overflow='hidden';}
+      else if(el._lgLock){el._lgLock=0;el.style.height='';el.style.overflow='';}});};
     const at=ev=>{const r=sv.getBoundingClientRect();const fx=(ev.clientX-r.left)*(W/(r.width||W));
       return Math.max(0,Math.min(n-1,Math.round(n<=1?0:((fx-L)/pw)*(n-1))));};
     const show=i=>{const xx=X(i).toFixed(1);xl.setAttribute('x1',xx);xl.setAttribute('x2',xx);xl.setAttribute('visibility','visible');
       dot.setAttribute('cx',xx);dot.setAttribute('cy',Y(pts[i].v).toFixed(1));dot.setAttribute('visibility','visible');
       dtipShow(i);
-      if(o.onScrub)o.onScrub(i,pts[i]);};
-    const hide=()=>{held=false;xl.setAttribute('visibility','hidden');dot.setAttribute('visibility','hidden');if(dtip){dtip.hidden=true;dtip.innerHTML='';}if(o.onLeave)o.onLeave();};
+      if(o.onScrub){heroLock(true);o.onScrub(i,pts[i]);}};
+    const hide=()=>{held=false;xl.setAttribute('visibility','hidden');dot.setAttribute('visibility','hidden');if(dtip){dtip.hidden=true;dtip.innerHTML='';}if(o.onLeave)o.onLeave();heroLock(false);};
     if(dtip){sv.addEventListener('mousemove',ev=>{if(!ev.pointerType)show(at(ev));});sv.addEventListener('mouseleave',hide);}
     sv.addEventListener('pointerdown',ev=>{held=true;try{sv.setPointerCapture(ev.pointerId);}catch(_e){}show(at(ev));});
     sv.addEventListener('pointermove',ev=>{if(ev.pointerType==='mouse'||held)show(at(ev));});
@@ -5832,8 +5856,10 @@ function ledgerChartRender(wrap,o){
     sv.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse')hide();});
     [].slice.call(wrap.querySelectorAll('[data-lgline]')).concat(le?[].slice.call(le.querySelectorAll('[data-lgline]')):[]).forEach(b=>{b.onclick=()=>{const l=o.lines[+b.getAttribute('data-lgline')];l.on=(l.on===false);
       if(o.onToggle)o.onToggle(l.name,l.on);draw();};});
+    if(!o._fitBusy){const d=_lgCardFit(wrap);if(d!=null&&Math.abs(d)>2){const nh=Math.max(160,H+d);if(nh!==H){o._fitAdd=(o._fitAdd||0)+(nh-H);o._fitBusy=true;try{draw();}finally{o._fitBusy=false;}}}}
   };
   draw();
+  try{requestAnimationFrame(()=>{if(!wrap.isConnected||o._fitBusy)return;const d=_lgCardFit(wrap);if(d!=null&&Math.abs(d)>2)draw();});}catch(e){}
   if(wrap._lgRO)wrap._lgRO.disconnect();
   if(wrap._lgdRO){wrap._lgdRO.disconnect();wrap._lgdRO=null;}
   if(window.ResizeObserver){wrap._lgRO=new ResizeObserver(()=>{const w=Math.round(wrap.clientWidth||0);if(w&&Math.abs(w-(wrap._lgW||0))>2)draw();});wrap._lgRO.observe(wrap);}
@@ -51092,7 +51118,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                   :ledgerHeroCells({label:'start of the range'});
                 const rc=pc.v>=0?'hm-up':'hm-down';
                 if(h.range)h.range.innerHTML=ledgerHeroCells({label:'cash',v:pc.v,cls:rc,fig:ledgerSigned(pc.v),pct:qbPctHtml(pc.v,qbPctRangeBase,'hover',rc),
-                  extra:'&middot; closed trades &middot; '+qbRangeWord+(i?' &middot; through '+when:' &middot; start')+bkaHoverHtml(lines,i)});
+                  extra:'&middot; closed trades &middot; '+qbRangeWord+(i?' &middot; through '+when:' &middot; start')});   // owner 11-30: the shadow figures are in the chart's readout line, not here
               },
               onLeave:()=>{
                 const h=heroEls();
@@ -58675,9 +58701,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
              const dd=p.v-C.pts[i-1].v;
              let dl=p.date;try{dl=new Date(p.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});}catch(_e){}
              // v91.70: '\u00b7 <date> \u00b7 total +$X (+x%)' and, with a % base, each switched-on strategy's own total and % through that day
-             let ex='\u00b7 '+_hmEsc(dl)+' \u00b7 total '+ledgerSigned(p.v)+(_pB?' '+_pS(p.v,'cum'):'');
-             if(_pB)(C.lines||[]).filter(l=>!l.shadow&&l.on!==false&&l.vals&&l.vals[i]!=null).forEach(l=>{ex+=' \u00b7 '+_hmEsc(l.name)+' '+ledgerSigned(+l.vals[i])+' ('+_pT(+l.vals[i])+')';});
-             ex+=bkaHoverHtml(C.lines,i);   // v91.79: each switched-on shadow leg's $ through that day, in its own colour
+             // owner 11-30 (via MANAGER, board 183 again): the per-strategy and shadow figures left the sidebar - they are in the chart's own
+             // readout line now (ledgerChartRender) - so the hover never pushes the strategy list down
+             const ex='· '+_hmEsc(dl);
              rng.innerHTML=ledgerHeroCells({label:'that day',v:dd,fig:ledgerSigned(dd),pct:_pS(dd,'day'),extra:ex});},
            onLeave:()=>{if(num)num.innerHTML=num0;if(rng)rng.innerHTML=rng0;}});
        }}
