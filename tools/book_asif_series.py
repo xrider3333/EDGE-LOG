@@ -883,8 +883,7 @@ def trade_rows(spec, st, pq=None):
     Fields: et / xt = entry / exit bar time (New York, minute), d = exit NY session day, side ("long" / "short"),
     ep = entry price, xp = exit price (reconstructed: entry +/- the gross points a contract moved; null when the file
     reports dollars), size = contracts (gate size x the file's own size), pnl = $ at the leg's book size (what the daily
-    series sums), open = true when it exits on the master's last bar (may still be open), stop = null (the replay does
-    not return stop levels), risk_pts / risk_usd / risk_src = the worst-loss risk unit (per contract; owner 11-30 board 202), q = {sh, usd, risk_usd} the QQQ terms the Webull box would have traded (absent when no QQQ map)."""
+    series sums), open = true when it exits on the master's last bar (may still be open), stop = the entry stop when the file logs one (field 6; board 202), else null, risk_pts / risk_usd / risk_src = the worst-loss risk unit (per contract; owner 11-30 board 202), q = {sh, usd, risk_usd} the QQQ terms the Webull box would have traded (absent when no QQQ map)."""
     import numpy as np
     idx, last, sess_idx = st.get("index"), st.get("last"), st.get("sess_idx")
     if idx is None:
@@ -937,14 +936,20 @@ def trade_rows(spec, st, pq=None):
              "ep": None if ep is None else round(ep, 2), "xp": xp, "size": round(float(size) * fs * float(st["weight"]), 3),
              "pnl": round(float(t[2]) * float(st["mult"]) * float(st["weight"]) * float(size), 2), "stop": None,
              "risk_pts": risk_pts, "risk_usd": risk_usd, "risk_src": "worst_loss" if risk_usd else None}
+        # board 202 (11-30): a file that logs its tested entry stop (field 6, e.g. TTM #459's structural stop) sizes off it
+        t_rp = None
+        sdist = t[6] if len(t) > 6 else None     # |entry - stop| in points, field 6
+        if sdist is not None and ep is not None and sg is not None and units != "usd" and float(sdist) > 1e-9:
+            t_rp = float(sdist)
+            r.update(stop=round(ep - sg * t_rp, 2), risk_pts=round(t_rp, 4), risk_usd=round(t_rp * mult, 2), risk_src="stop")
         if xi >= last:
             r["open"] = True
         if pq and id(t) in pq:
             q = dict(pq[id(t)])
             k = q.pop("_k", None)
             # QQQ terms: $ one SHARE loses at the risk unit = risk points x the entry-day QQQ / NQ (or ES x beta) ratio
-            if risk_pts and k:
-                q["risk_usd"] = round(risk_pts * k, 4)
+            if (t_rp or risk_pts) and k:
+                q["risk_usd"] = round((t_rp or risk_pts) * k, 4)
             r["q"] = q
         rows.append(r)
     return rows

@@ -196,11 +196,13 @@ def _simulate(o, h, l, c, n, warm, mom, atr, fire, rng_hi, rng_lo, gate_long, ga
     stop_px = None
     fade_cnt = 0
     pending = None   # ("exit",) or ("mkt", side, rng_hi_at_fire, rng_lo_at_fire)
-    trade_log = []   # (entry_bar, exit_bar, pnl_pts, side, entry_px, exit_px)
+    trade_log = []   # (entry_bar, exit_bar, pnl_pts, side, entry_px, exit_px, stop_dist)
 
     def _book(exit_i, px, sd, ep, eb):
+        # board 202 (11-30): |entry - stop| rides along as field 6 (a distance, so roll re-pricing of entry_px cannot skew it) - log only, P&L unchanged
         p = (px - ep) if sd > 0 else (ep - px)
-        trade_log.append((int(eb), int(exit_i), float(p), int(sd), float(ep), float(px)))
+        trade_log.append((int(eb), int(exit_i), float(p), int(sd), float(ep), float(px),
+                          None if stop_px is None else abs(float(ep) - float(stop_px))))
 
     for u in range(warm, n):
         eod = u == last_bar[u]
