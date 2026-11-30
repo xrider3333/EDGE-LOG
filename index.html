@@ -1062,6 +1062,17 @@ select option:checked{background:var(--bg3);color:var(--text)}
 .bka.bka-chipline .bka-chips{padding:2px 0 4px}.bka.bka-chipline .bka-whatif{padding:0 0 2px}
 .lg-row .lg-kind{text-transform:lowercase;font-weight:600}
 .lg-warn-dot{color:var(--warn,var(--yellow));font-size:9px;margin-left:4px;cursor:help;vertical-align:1px}
+/* owner 11-30 round 3: the on / off line, the venue marker (green, unlike the orange warning dot), the one placeholder, the expansion lines */
+.lg-onoff{display:flex;align-items:center;gap:6px;margin:6px 4px 3px;font-size:8.5px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--text5)}
+.lg-onoff::after{content:'';flex:1;height:1px;background:var(--border2)}
+.lg-venue{display:inline-flex;align-items:center;gap:3px;margin:0 4px 0 1px;font-size:8.5px;font-weight:700;letter-spacing:.4px;color:var(--green);cursor:help;vertical-align:1px}
+.lg-venue::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);flex:none}
+.lg-row-nil{color:var(--text5)}
+.lg-x-line{display:flex;gap:6px;align-items:baseline;padding:3px 0;font-size:10px;line-height:1.45;color:var(--text3)}
+.lg-x-line .lg-warn-dot{margin:0;cursor:default;flex:none}.lg-x-line .lg-venue{flex:none;cursor:default}
+.lg-x-line.lg-x-desc{display:block;color:var(--text4)}
+.lg-pastrun{cursor:pointer;font-weight:600;color:var(--text2);text-decoration:underline dotted;text-underline-offset:2px}.lg-pastrun:hover{color:var(--text)}
+.lg-list.lg-list-row1[data-lglist] .lg-row.lg-row-div[aria-expanded]{cursor:pointer}
 .lg-legend.lg-legend-row{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:4px 12px;margin:0 0 4px;padding:0 2px;scrollbar-width:none}
 .lg-legend.lg-legend-row::-webkit-scrollbar{display:none}
 .lg-legend.lg-legend-row button{font-size:9px;white-space:nowrap;flex:none}
@@ -2423,7 +2434,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='93.35';
+const VERSION='93.36';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2444,6 +2455,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'93.36',date:'2026-11-30',notes:['NT8 PAPER and WEBULL PAPER strategy lists: a thin OFF line parts the live and switched-on strategies from the switched-off ones under them.','One warning mark on every row - the same orange dot after the name - and the row’s expansion says why in plain words (KEEL age, stale as-if data, the ORB look-ahead).','A green BOX / NT8 marker on the legs that really place orders (the Oracle box on Webull, NinjaTrader).','Every row expands - the book and shadow rows too - and ends with a Past run #NNN link to that run’s report. A row with no P&L shows the same dash everywhere and its expansion says why.']},
 {v:'93.35',date:'2026-11-30',notes:['NT8 PAPER: the chart card and the calendar card end on the same line (the chart card ran 8 px lower).']},
 {v:'93.34',date:'2026-11-30',notes:['REAL’s daily chart lines up with the calendar card too, and the two cards stay level when the what-if bar or the calendar fills in after the chart.']},
 {v:'93.33',date:'2026-11-30',notes:['The chart card and the calendar card: the taller one sets the height - a shorter chart is drawn taller, a shorter calendar stretches its days. The chart is never squeezed.']},
@@ -4584,7 +4596,10 @@ function ledgerGroupRowsHtml(g,o,row){const R=(g.rows||[]).filter(Boolean),X=(g.
   const cmp=(by&&by.col==='name')?((a,b)=>sg*a.nm.localeCompare(b.nm,undefined,{numeric:true,sensitivity:'base'}))
     :(by&&by.col==='net')?((a,b)=>nl(a.pl)&&nl(b.pl)?0:nl(a.pl)?1:nl(b.pl)?-1:(a.pl===b.pl?0:sg*(a.pl<b.pl?-1:1)))
     :((a,b)=>(a.top!==b.top?(a.top?-1:1):0)||ledgerOrderCmp(a,b));
-  return it.sort((a,b)=>cmp(a,b)||(a.i-b.i)).map(x=>x.h()).join('')+tail.map(row).join('');}
+  // owner 11-30 round 3 (board 193): in the default order a thin 'off' line parts the top block (live + switched on) from the rows
+  // switched off under it; a board's own Name / Net sort mixes the two, so it draws no line
+  const srt=it.sort((a,b)=>cmp(a,b)||(a.i-b.i)),dv=!by&&srt.some(x=>x.top)&&srt.some(x=>!x.top);
+  return srt.map((x,k)=>((dv&&k&&srt[k-1].top&&!x.top)?'<div class="lg-onoff" role="separator" data-lgonoff="1" title="above: live and switched on - below: switched off">off</div>':'')+x.h()).join('')+tail.map(row).join('');}
 // the small word on a row for what it is (live / shadow), drawn like the book chips
 function ledgerKindTag(k){return ' <span class="bka-btag lg-kind" data-lgkind="'+k+'">'+k+'</span>';}
 // owner 11-30 follow-up: ONE flat list - merge the book as-if rows (bkaPanelHtml part 'flat') into a board's own rows. A book leg that IS
@@ -4597,14 +4612,55 @@ function bkaMergeFlat(rows,flat){const by={},add={},out=[],e=v=>String(v).replac
     if(x.bkaKind==='live')return;out.push(x);});
   Object.keys(add).forEach(k=>{by[k].tag=(by[k].tag||'')+add[k].map(v=>' <span class="bka-btag" data-bkabtag="'+e(v)+'">'+e(v)+'</span>').join('');});
   return out;}
+// owner 11-30 round 3 (board 193, via MANAGER): ONE row format on the paper ledgers' strategy lists (ledgerListHtml with o.sortOn).
+//  - a warning is ONE mark: the same orange dot right after the name, whatever raised it - r.warn (plain sentences) or an older inline
+//    mark a board still draws (the ORB look-ahead sign, a stale shadow's sign, the KEEL dot); each reason is a line at the top of the
+//    row's expansion, so every dot is explained there
+//  - a leg that really places orders carries a small green venue marker (r.venue = {label, tip}: BOX = the Oracle box -> Webull, NT8)
+//  - a row with no P&L shows the one placeholder (an em dash) and its expansion says why (r.nilWhy, else: no closed trades in the range)
+//  - the crown left the row (a one-off icon): its sentence is the expansion's 'Champion' line
+//  - every row expands (r.more, then r.desc / its hover text) and the expansion ends with 'Past run #NNN' - that run's report in PAST RUNS
+const LEDGER_WARN_RE=/\s?<span class="(?:lg-row-warn|bka-stale|lg-warn-dot)"(?:[^>"]|"[^"]*")*>[^<]*<\/span>/g;
+const LEDGER_CROWN_RE=new RegExp('<span title="([^"]*)"[^>]*>'+String.fromCodePoint(0x1F451)+'</span>','g');
+function ledgerUnEsc(v){return String(v==null?'':v).replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');}
+function ledgerRowPrep(r,S){
+  if(!r||r.key==='~other'||r._prep)return r;
+  const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const W=[],seen={};let attrs='';
+  const add=t=>{t=String(t||'').trim();if(t&&!seen[t]){seen[t]=1;W.push(t);}};
+  (Array.isArray(r.warn)?r.warn:(r.warn?[r.warn]:[])).forEach(add);
+  const pull=h=>String(h==null?'':h).replace(LEDGER_WARN_RE,m=>{const t=/\stitle="([^"]*)"/.exec(m);if(t)add(ledgerUnEsc(t[1]));
+    (m.match(/\sdata-[\w-]+="[^"]*"/g)||[]).forEach(a=>{if(attrs.indexOf(a)<0)attrs+=a;});return '';});
+  let name=pull(r.name),tag=pull(r.tag),champ='';
+  name=name.replace(LEDGER_CROWN_RE,(m,t)=>{champ=ledgerUnEsc(t);return '';});
+  const nil=r.value==null||/^\s*(?:&mdash;|—|--|-)?\s*$/.test(String(r.value));
+  const rm=/#\s*(\d+)(?:\.(\d+))?/.exec(ledgerTxt(name));
+  const run=r.run!=null?String(r.run).replace(/^#/,''):(rm?rm[1]:''),cell=r.run!=null?(r.cell!=null?String(r.cell):''):((rm&&rm[2])||'');
+  const dotTip=W.join(' · '),nilTxt=r.nilWhy||'No P&L yet: no closed trades in the chosen range.';
+  const L=W.map((w,i)=>'<div class="lg-x-line lg-x-warn"'+(i?'':attrs)+'><span class="lg-warn-dot" aria-hidden="true">&#9679;</span><span>'+esc(w)+'</span></div>');
+  if(r.venue)L.push('<div class="lg-x-line lg-x-venue"><span class="lg-venue" aria-hidden="true">'+esc(r.venue.label)+'</span><span>'+esc(r.venue.tip)+'</span></div>');
+  if(nil)L.push('<div class="lg-x-line lg-x-nil"><span class="lg-row-nil" aria-hidden="true">&mdash;</span><span>'+esc(nilTxt)+'</span></div>');
+  if(champ)L.push('<div class="lg-x-line lg-x-champ"><span>Champion: '+esc(champ)+'</span></div>');
+  const desc=r.desc!=null?r.desc:((!r.more&&r.title)?r.title:'');
+  const past=run?('<div class="lg-x-line lg-x-past"><span class="lg-pastrun" data-lgpastrun="'+esc(run)+'" role="link" tabindex="0" title="open run #'+esc(run)
+    +'’s report in PAST RUNS - the run'+(cell?(' and parameter set '+esc(cell)):'')+' this row is pinned to">Past run #'+esc(run)+(cell?('.'+esc(cell)):'')+' &rsaquo;</span></div>'):'';
+  const body=L.join('')+((r.more&&r.more.html)||'')+(desc?('<div class="lg-x-line lg-x-desc">'+esc(desc)+'</div>'):'')+past;
+  const open=(r.more&&r.more.open!=null)?!!r.more.open:!!(S&&(typeof S.has==='function'?S.has(r.key):S[r.key]));
+  return Object.assign({},r,{_prep:1,name:name,
+    tag:(r.venue?('<span class="lg-venue" data-lgvenue="'+esc(r.venue.label)+'" title="'+esc(r.venue.tip)+'">'+esc(r.venue.label)+'</span>'):'')+tag,
+    warnDot:W.length?('<span class="lg-warn-dot" data-lgwarn="'+W.length+'" role="img" aria-label="warning: '+esc(dotTip)+'" title="'+esc(dotTip)+'">&#9679;</span>'):'',
+    value:nil?('<span class="lg-row-nil" title="'+esc(nilTxt)+'">&mdash;</span>'):r.value,cls:nil?'':r.cls,
+    more:body?{open:open,html:body}:r.more});}
 function ledgerListHtml(groups,o){
   o=o||{};const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  if(o.sortOn){const S=o.moreSet||LEDGER_MORE_SETS[String(o.id||'lg')]||null;   // owner 11-30 round 3: one row format (ledgerRowPrep)
+    groups=(groups||[]).map(g=>(g&&g.rows)?Object.assign({},g,{rows:g.rows.map(r=>ledgerRowPrep(r,S))}):g);}
   const anySw=(groups||[]).some(g=>(g.rows||[]).some(r=>r&&r.sw));
   const anyMore=(groups||[]).some(g=>(g.rows||[]).some(r=>r&&r.more));
   if(o.moreSet)LEDGER_MORE_SETS[String(o.id||'lg')]=o.moreSet;
-  const row=r=>(r.div?'<div class="lg-row lg-row-div'+(r.off?' off':'')+'" data-lgbkarow="'+esc(r.key)+'"'+(r.title?' title="'+esc(r.title)+'"':'')+'>'
+  const row=r=>(r.div?'<div class="lg-row lg-row-div'+(r.off?' off':'')+'" data-lgbkarow="'+esc(r.key)+'"'+(r.title?' title="'+esc(r.title)+'"':'')+(r.more?' aria-expanded="'+!!r.more.open+'"':'')+'>'
       :'<button type="button" class="lg-row'+(r.sel?' sel':'')+(r.off?' off':'')+(r.wrap?' wrap':'')+'" data-lgrow="'+esc(r.key)+'"'+(r.title?' title="'+esc(r.title)+'"':'')+(r.sel?' aria-current="true"':'')+(r.more?' aria-expanded="'+!!r.more.open+'"':'')+'>')
-    +'<span style="min-width:0"><span class="lg-row-name" style="display:block">'+(r.color?'<i style="background:'+r.color+'"></i>':'')+(r.nameColor?'<span class="lg-row-nm" style="color:'+r.nameColor+'">'+r.name+'</span>':r.name)+(r.tag?'<span class="lg-row-tag">'+r.tag+'</span>':'')+'</span>'
+    +'<span style="min-width:0"><span class="lg-row-name" style="display:block">'+(r.color?'<i style="background:'+r.color+'"></i>':'')+(r.nameColor?'<span class="lg-row-nm" style="color:'+r.nameColor+'">'+r.name+'</span>':r.name)+(r.warnDot||'')+(r.tag?'<span class="lg-row-tag">'+r.tag+'</span>':'')+'</span>'
     +(r.sub?'<span class="lg-row-sub">'+r.sub+'</span>':'')+'</span>'
     +'<span class="lg-row-val'+(r.cls?' '+r.cls:'')+'">'+(r.value==null?'':r.value)+(r.value3?'<small class="lg-row-v3">'+r.value3+'</small>':'')+(r.value2?'<small class="lg-row-v2">'+r.value2+'</small>':'')+'</span>'
     +(r.more?'<span class="lg-row-more" role="button" tabindex="0" data-lgrowmore="'+esc(r.key)+'" aria-expanded="'+!!r.more.open+'" aria-label="more about '+esc(String(r.name).replace(/<[^>]*>/g,''))+'" title="'+(r.more.open?'less':'more')+'"><span class="lg-chev" aria-hidden="true">&#9662;</span></span>':(anyMore?'<span></span>':''))
@@ -4669,12 +4725,21 @@ function ledgerRowMoreFlip(b){
   const key=b.getAttribute('data-lgrowmore'),list=b.closest('[data-lglist]'),id=list?list.getAttribute('data-lglist'):'';
   const on=b.getAttribute('aria-expanded')!=='true';
   b.setAttribute('aria-expanded',on?'true':'false');b.setAttribute('title',on?'less':'more');
-  const rowEl=b.closest('[data-lgrow]');if(rowEl)rowEl.setAttribute('aria-expanded',on?'true':'false');
+  const rowEl=b.closest('[data-lgrow],[data-lgbkarow]');if(rowEl)rowEl.setAttribute('aria-expanded',on?'true':'false');
   if(list){[].forEach.call(list.querySelectorAll('[data-lgrowmorebody]'),d=>{if(d.getAttribute('data-lgrowmorebody')===key)d.hidden=!on;});}
   const S=LEDGER_MORE_SETS[id];
   if(S&&typeof S.add==='function'){if(on)S.add(key);else S.delete(key);}
   if(S&&typeof S==='object'&&typeof S.add!=='function'){if(on)S[key]=1;else delete S[key];}
 }
+// owner 11-30 round 3: a book / shadow row (a div row) opens its expansion on a tap like the others - never from its switch or a link;
+// 'Past run #NNN' in any expansion opens that run's report in PAST RUNS
+document.addEventListener('click',function(e){const t=e.target;if(!t||!t.closest)return;
+  const p=t.closest('[data-lgpastrun]');if(p){_paperOpenRun(p.getAttribute('data-lgpastrun'),e);return;}
+  const rw=t.closest('.lg-row-div[data-lgbkarow]');if(!rw||!rw.closest('[data-lglist]'))return;
+  if(t.closest('.lg-sw,[data-bkasw],[data-lgsw],a,button,[role="link"]'))return;
+  const m=rw.querySelector('[data-lgrowmore]');if(m)ledgerRowMoreFlip(m);});
+document.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')return;
+  const p=e.target&&e.target.closest?e.target.closest('[data-lgpastrun]'):null;if(p)_paperOpenRun(p.getAttribute('data-lgpastrun'),e);});
 // ── LEDGER shared PAGE FRAME (unify step 12, 2026-10-07) ──────────────────────────────────────────────────────────────────────────────────
 // The three boards (REAL, NT8 PAPER, WEBULL PAPER) look the same at a glance: ONE frame, the same max width and centring (WEBULL's column);
 // from 1100 px the strategy / account list is a RIGHT-HAND panel beside the top of the page (hero to calendar), the trade list and the board's
@@ -9547,9 +9612,10 @@ function bkaPanelHtml(ctx){
       +(L.note?(' '+L.note+'.'):'')
       +(L.last_bar_n?(' Plus '+L.last_bar_n+' trade(s) still open at the last bar ('+ledgerSigned(L.last_bar_usd)+'), not counted yet.'):'')
       +(L.stale?(' '+L.stale+'.'):'');
+    if(_bkaCap){_bkaCap.L=L;_bkaCap.f=f;_bkaCap.q=qTxt;}   // owner 11-30 round 3: the facts in the row's expansion (part 'flat')
     return row('sh'+(isOn?'':' off'),'data-bkaleg="'+esc(id)+'" data-bkamode="shadow" data-bkasrc="replay" data-bkanet="'+f.net+'"','SHADOW',esc(tip),
       (Q?' <span class="lg-sr bka-qsh" data-bkaqsh="'+(+Q.shares||0)+'">'+esc(qTxt)+'</span>':'')
-      +(L.stale?' <span class="bka-stale" title="data ends '+esc(String(L.data_end||''))+'">&#9888;</span>':''),
+      +(L.stale?' <span class="bka-stale" title="'+esc('Its as-if data ends '+(L.data_end||'?')+', behind the other legs - its $ stops on that day.'+(typeof L.stale==='string'?(' '+L.stale):''))+'">&#9888;</span>':''),
       (app&&isOn&&bkaSizedFixed(board,id)?'<small class="lgv-nostop" data-bkanostop="'+esc(id)+'" title="no risk figure in its as-if data: kept at its fixed size under the RISK % sizing">fixed (no stop)</small> ':'')   // ledgerfix5 D
       +(app&&isOn?(h=>h?h.slice(1)+' ':'')(bkaMissHtml(id,bkaSizedMiss(board,id),'data-bkamiss')):'')   // sweep 5 #6: N days not sized (hover = dates)
       +'<span class="bka-val '+(f.n?ledgerCls(f.net):'')+'"'+(_fz?' data-bkasized="1"':'')+'>'+(f.n?ledgerSigned(f.net):'&mdash;')+'</span>',   // v91.92 E3: no trades = an em dash
@@ -9606,14 +9672,21 @@ function bkaPanelHtml(ctx){
   if(ctx.part==='flat'){
     const un=v=>String(v==null?'':v).replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
     const it=(id,isMl)=>{const tags=isMl?' <span class="bka-btag" data-bkabtag="ML">ML</span>':tagsOf(id),tl=isMl?['ML']:(holders[id]||[]).slice();
-      _bkaCap={};try{legRow(null,firstLeg[id],tags);}catch(e){_bkaCap=null;return null;}const v=_bkaCap.v;_bkaCap=null;if(!v)return null;
+      _bkaCap={};try{legRow(null,firstLeg[id],tags);}catch(e){_bkaCap=null;return null;}const cap=_bkaCap,v=cap.v;_bkaCap=null;if(!v)return null;
       const kind=/data-bkamode="live"/.test(v.attrs)?'live':(/data-bkasrc="forward"/.test(v.attrs)?'fwd':(/data-bkamode="nodata"/.test(v.attrs)?'nodata':'replay'));
       const on=!/\boff\b/.test(v.cls),vm=/<span class="bka-val ?([^"]*)"[^>]*>([\s\S]*?)<\/span>/.exec(v.val||'')||[];
       const xtra=un(String(v.val||'').replace(/<span class="bka-val[\s\S]*$/,'').replace(/<[^>]*>/g,' ')).replace(/\s+/g,' ').trim();
       const swl=/data-lgsw="([^"]*)"/.exec(v.sw||''),swb=/data-bkasw="([^"]*)"/.exec(v.sw||''),swc=(/class="([^"]*)"/.exec(v.sw||'')||[])[1]||'';
       const lv=(kind==='live'&&ctx.live)?ctx.live(id):null,fw=(kind==='fwd'&&ctx.fwd)?ctx.fwd(id):null;
       let col=null;try{col=bkaLineStyle(id).color||null;}catch(e){}
-      return {key:'bka:'+id,div:true,name:esc(bkaLegCfg(id).label),tag:(isMl?'':ledgerKindTag('shadow'))+tags+(v.nmExtra||''),
+      const LL=cap.L,ff=cap.f,why=un(v.tip).replace(/^SHADOW:\s*/,'');
+      const facts=(LL&&ff)?(ledgerMsRow('Trades in range',String(ff.n))+(ff.n?ledgerMsRow('Net in range',ledgerSigned(ff.net),ledgerCls(ff.net)):'')
+        +ledgerMsRow('Data to',esc(String(LL.data_end||'--')))+(LL.strategy?ledgerMsRow('Strategy',esc(String(LL.strategy))):'')
+        +ledgerMsRow('Parameters','run #'+esc(String(LL.params_run||'?'))+'’s '+esc(String(LL.params_from||'champion')))
+        +ledgerMsRow('Cost',esc(String(LL.cost_pts!=null?LL.cost_pts:'?'))+' pts')+(cap.q?ledgerMsRow('Size',esc(cap.q)):'')):'';
+      // owner 11-30 round 3: every row the same - the ML legs carry the shadow tag too; a no-data word left the row for its expansion
+      return {key:'bka:'+id,div:true,name:esc(bkaLegCfg(id).label),tag:ledgerKindTag('shadow')+tags+String(v.nmExtra||'').replace(/\s?<span class="bka-why"(?:[^>"]|"[^"]*")*>[^<]*<\/span>/g,''),
+        desc:un(v.tip),nilWhy:kind==='nodata'?why:((ff&&!ff.n)?'No as-if trades in the chosen range.':null),more:{open:null,html:facts},
         value:vm[2]!=null?vm[2]:'&mdash;',cls:String(vm[1]||'').trim(),title:un(v.tip)+(xtra?(' \u00b7 '+xtra):''),color:col,
         sw:(swl||swb)?{on:/\bon\b/.test(swc),rem:/\brem\b/.test(swc)}:undefined,swKey:swl?un(swl[1]):undefined,
         swAttrs:swb?('data-bkasw="'+swb[1]+'" data-bkaboard="'+esc(board)+'"'):undefined,swCls:/\bbka-shsw\b/.test(swc)?'bka-shsw':'',
@@ -50712,6 +50785,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // owner 10-31: a warning is an outlined pill in the --warn token (orange), not the gold of a strategy line
           const qbKeelDot=(QF.keel[key]&&QF.keel[key].warn)?(' <span class="lg-warn-dot" data-qbkeelwarn="'+key+'" role="img" aria-label="'+QF.keel[key].chip+'" title="'+QF.keel[key].chip
             +' - KEEL is rebuilt after each close; it is '+QF.keel[key].done+' closed session'+(QF.keel[key].done===1?'':'s')+' behind">&#9679;</span>'):'';
+          // owner 11-30 round 3: the dot's reason in plain words (the shared list turns the dot into its one mark and this into a line of the expansion)
+          const qbKeelWhy=(QF.keel[key]&&QF.keel[key].warn)?('KEEL model built on '+qbMonDay(QF.keel[key].through)+' data, '+QF.keel[key].done+' closed session'+(QF.keel[key].done===1?'':'s')
+            +' old - it is rebuilt after each close (from 18:30 ET) and the latest rebuild has not landed yet.'):'';
           const qbKeelWarnHtml=(QF.keel[key]&&QF.keel[key].warn)?('<div style="padding:0 0 6px"><span class="lg-warn-pill" data-qbkeelwarn="'+key+'" title="KEEL is rebuilt after each close; it is '+QF.keel[key].done+' closed session'+(QF.keel[key].done===1?'':'s')+' behind">'+QF.keel[key].chip+'</span></div>'):'';
           // r2 step 7: the caveat and the note live inside the row's expander now (always built; the chevron shows them), so the ⓘ toggle is gone
           const qbCaveatHtml=caveat?('<div style="padding:0 0 8px;font-size:10px;color:var(--text4);line-height:1.4">'+caveat+'</div>'):'';
@@ -50781,7 +50857,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 //   10-18 note always intended ("a leg that holds overnight reads as one figure").
                 //   Under it, small, the open part alone - no lots, no share count. Everything else
                 //   is in the expander, one tap away: the split, the lots, the shares, the set.
-              row:{key:key,name:label+' '+qbRunLinkHtml(qeLegShortTag(key,runNo),key),nameColor:color,tag:pill+infoToggleHtml+qbKeelDot,wrap:true,sw:{on:qbLegsOff.indexOf(key)<0},off:qbLegsOff.indexOf(key)>=0,
+              row:{key:key,name:label+' '+qbRunLinkHtml(qeLegShortTag(key,runNo),key),nameColor:color,tag:pill+infoToggleHtml+qbKeelDot.replace(/title="[^"]*"/,()=>'title="'+qbKeelWhy+'"'),wrap:true,
+                venue:(!qbRetiredNow&&!/no orders/i.test(String(caveat||'')))?{label:'BOX',tip:'Live on the Oracle box: it places this leg’s orders on the Webull paper account.'}:null,
+                nilWhy:fgHas?null:(legLast?('No closed trades in the chosen range - its last trade closed '+legLast+'.'):'No trades yet - the box has not closed a trade for this leg.'),sw:{on:qbLegsOff.indexOf(key)<0},off:qbLegsOff.indexOf(key)>=0,
                 sub:'',
                 value:fgHas?('<span data-qbrowequity="'+key+'" title="'+(legOpenPnl!=null?'closed trades in the range PLUS the open position now':'closed trades in the range - nothing open')+'">'+ledgerSigned(fgTot)+'</span>'):'&mdash;',cls:fgHas?ledgerCls(fgTot):'',
                 value3:'',
@@ -50854,6 +50932,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 +', in the '+shLiveGroup(lv.leg)+' '+qeTradeLegName(lv)+' row. This row is the strategy\u2019s own hold.';}
             const seeded=mine.some(t=>t.seeded===true);
             return {key:s.lk?('sh:'+s.lk):('~s'+i),name:'<span data-qbshleg="'+esc(s.lk||nm)+'" title="'+esc(tip)+'">'+esc(nm)+'</span>',
+              desc:tip,nilWhy:'No closed shadow trades in the chosen range.',   // owner 11-30 round 3: it expands like every row
+              more:{open:null,html:ledgerMsRow('Trades in range',String(f.n))+(f.n?ledgerMsRow('Net in range',ledgerSigned(f.net),ledgerCls(f.net)):'')
+                +(f.n&&f.wr!=null?ledgerMsRow('Win rate',Math.round(f.wr*100)+'%'):'')+(s.open.length?ledgerMsRow('Open now',String(s.open.length)):'')},
               tag:seeded?'<span class="qbx-sh-seed" data-qbshseed="1" title="This trade was already open when the shadow leg started logging; it was carried over from that start (its seed) at its own entry time and price.">carried from seed</span>':'',
               sub:'<span class="qbx-leg-live">'+(s.open.length?'<span data-qbshopen="1">'+shOpenLine(s.open)+'</span>':'')+'<span>shadow &middot; no orders</span></span>',
               value:f.n?ledgerSigned(f.net):'&mdash;',cls:f.n?ledgerCls(f.net):'',value2:qbFigsLine(f),
@@ -55394,7 +55475,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +((P2&&P2.src&&P2.src.run_label)?R('Source',_pnX(P2.src.run_label)+(P2.src.strategy_file?(' <span style="color:var(--text5)">'+_pnX(P2.src.strategy_file)+'</span>'):'')):'')
             +((P2&&P2.src&&P2.src.note)?'<div style="margin-top:3px">'+_pnX(P2.src.note)+'</div>':'')
             +((P2&&P2.src&&P2.src.caveat)?'<div style="margin-top:3px"><span style="color:var(--warn)">\u26a0 caveat:</span> '+_pnX(P2.src.caveat)+'</div>':'')
-            +((name==='ORB')?'<div style="margin-top:3px"><span style="color:var(--warn)">\u26a0</span> '+_pnX(ORB_LA_TIP)+'</div>':'');
+            +'';   // owner 11-30 round 3: the ORB look-ahead reason is the row's warning line (ledgerRowPrep), not a second copy here
           // owner 10-31 15:30: the run number in the name is a link to that run's report (the label's own '#NNN', else LEG_SOURCE's run);
           // a LONG / SHORT pill only while the leg has an open trade (no FLAT pill); 'params: not recorded' beside it (api/paper.py's
           // LEG_SOURCE records the run and the parameter values, never the index of that cell in the run's list)
@@ -55432,10 +55513,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           if(a.openN)more+=R('Unrealized','<span data-p2rowopen="'+_pnX(name)+'" class="'+ledgerCls(a.openUsd)+'">'+ledgerSigned(a.openUsd)+' &middot; '+a.openN+' open'+(openCt?(' &middot; '+openCt+' ct'):'')+'</span>')
             +R('Equity','<span data-p2rowequity="'+_pnX(name)+'" class="'+ledgerCls(eq)+'" title="closed + unrealized">'+ledgerSigned(eq)+'</span>');
           return {key:name,wrap:false,
+            venue:lv.txt==='LIVE'?{label:'NT8',tip:'Live in NinjaTrader 8: switched on there, it places its own orders on the NinjaTrader paper account'+(lv.dt?(' (as of '+lv.dt+')'):'')+'.'}:null,
+            nilWhy:a.n?null:(legRows(name).length?'No closed trades in the chosen range.':'No trades yet on this leg.'),
             title:_pnX(label)+(_variant?(' \u00b7 model '+_variant):'')+(a.n?(' \u00b7 '+a.n+' trade'+(a.n===1?'':'s')+((w+l)?(' \u00b7 '+Math.round(w/(w+l)*100)+'% won'):'')):'')+(a.openN?(' \u00b7 unrealized '+ledgerSigned(a.openUsd)+', '+a.openN+' open'):'')+' \u00b7 '+stTxt+' \u00b7 tap for details',
             name:_crownIc(name)+_lblHtml1.replace(/(data-p2runlink="\d+"[^>]*>#\d+)(\.\d+)/,'$1<span class="lg-rset">$2</span>')+_sidePill
               +((name==='ORB')?'<span class="lg-row-warn" title="'+_pnX(ORB_LA_TIP)+'">\u26a0</span>':''),
-            tag:((isBook&&bw&&bw!==1)?('x'+bw):''),
+            tag:((isBook&&bw&&bw!==1)?('<span class="bka-btag" data-p2wt="'+bw+'" title="book weight x'+bw+'">x'+bw+'</span>'):''),
             // v91.89 (owner 11-22): the dot is the strategy's chart line colour (was the NinjaTrader state, now in the hover); the name plain
             color:(typeof _legColor!=='undefined'&&_legColor[name])||lv.dc,
             nameColor:null,
