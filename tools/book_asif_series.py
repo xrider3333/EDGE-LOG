@@ -1178,13 +1178,35 @@ def expected_session(now=None):
     return str(np.busday_offset(d.isoformat(), 0, roll="backward"))
 
 
+# NYSE full closures (XNYS), 2025-2027. Add the next year when it is published - an unknown holiday only makes a leg read one
+# session older than it is (the safe direction for an alarm).
+NYSE_CLOSED = {
+    "2025-01-01", "2025-01-09", "2025-01-20", "2025-02-17", "2025-04-18", "2025-05-26", "2025-06-19", "2025-07-04",
+    "2025-09-01", "2025-11-27", "2025-12-25",
+    "2026-01-01", "2026-01-19", "2026-02-16", "2026-04-03", "2026-05-25", "2026-06-19", "2026-07-03", "2026-09-07",
+    "2026-11-26", "2026-12-25",
+    "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05", "2027-09-06",
+    "2027-11-25", "2027-12-24",
+}
+# NYSE 13:00 half days (the same dates as tools/import_alpaca_stocks.py EARLY_CLOSE_DATES). Legs that skip a half day (PICK6, the
+# last-10-minutes stock legs) end on the full session before it, so a half day is never counted as a session a leg missed.
+NYSE_HALF = {"2025-07-03", "2025-11-28", "2025-12-24", "2026-11-27", "2026-12-24", "2027-11-26"}
+
+
 def sessions_behind(data_end, expected):
-    """Weekday sessions between a leg's data_end and the expected session (holidays count as sessions, hence 1 of slack)."""
+    """FULL New York sessions after a leg's data_end, up to and including the expected session: weekends, NYSE holidays and 13:00
+    half days are not counted (owner 11-30, board 195: PICK6 and MISC #526.1 ended 11-25, their last full session before the
+    11-27 half day, yet read '2 sessions behind' because Thanksgiving and the half day were counted). > 1 = stale, as before: the
+    1 of slack is the expected session's own data, built after its close."""
     import numpy as np
     if not data_end or not expected:
         return None
     try:
-        return int(np.busday_count(str(data_end)[:10], expected))
+        d0 = np.datetime64(str(data_end)[:10]) + np.timedelta64(1, "D")
+        d1 = np.datetime64(str(expected)[:10]) + np.timedelta64(1, "D")
+        if d1 <= d0:
+            return 0
+        return int(np.busday_count(d0, d1, holidays=sorted(NYSE_CLOSED | NYSE_HALF)))
     except Exception:
         return None
 

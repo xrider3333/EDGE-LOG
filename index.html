@@ -1065,8 +1065,8 @@ select option:checked{background:var(--bg3);color:var(--text)}
 /* owner 11-30 round 3: the on / off line, the venue marker (green, unlike the orange warning dot), the one placeholder, the expansion lines */
 .lg-onoff{display:flex;align-items:center;gap:6px;margin:6px 4px 3px;font-size:8.5px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--text5)}
 .lg-onoff::after{content:'';flex:1;height:1px;background:var(--border2)}
-.lg-venue{display:inline-flex;align-items:center;gap:3px;margin:0 4px 0 1px;font-size:8.5px;font-weight:700;letter-spacing:.4px;color:var(--green);cursor:help;vertical-align:1px}
-.lg-venue::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);flex:none}
+/* owner 11-30 (board 195): 'implemented' = ONE small blue dot after the name, no label; where it runs is its hover and its expansion line */
+.lg-venue{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--blue);margin:0 0 0 5px;vertical-align:1px;cursor:help;flex:none}
 .lg-row-nil{color:var(--text5)}
 .lg-x-line{display:flex;gap:6px;align-items:baseline;padding:3px 0;font-size:10px;line-height:1.45;color:var(--text3)}
 .lg-x-line .lg-warn-dot{margin:0;cursor:default;flex:none}.lg-x-line .lg-venue{flex:none;cursor:default}
@@ -2434,7 +2434,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='93.36';
+const VERSION='93.37';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2455,6 +2455,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'93.37',date:'2026-11-30',notes:['NT8 PAPER and WEBULL PAPER strategy lists: a leg that is implemented (it places real paper orders - on the Oracle box for Webull, or in NinjaTrader 8) carries one small blue dot after its name instead of the green BOX / NT8 label; its hover and the row’s expansion say where it runs.']},
 {v:'93.36',date:'2026-11-30',notes:['NT8 PAPER and WEBULL PAPER strategy lists: a thin OFF line parts the live and switched-on strategies from the switched-off ones under them.','One warning mark on every row - the same orange dot after the name - and the row’s expansion says why in plain words (KEEL age, stale as-if data, the ORB look-ahead).','A green BOX / NT8 marker on the legs that really place orders (the Oracle box on Webull, NinjaTrader).','Every row expands - the book and shadow rows too - and ends with a Past run #NNN link to that run’s report. A row with no P&L shows the same dash everywhere and its expansion says why.']},
 {v:'93.35',date:'2026-11-30',notes:['NT8 PAPER: the chart card and the calendar card end on the same line (the chart card ran 8 px lower).']},
 {v:'93.34',date:'2026-11-30',notes:['REAL’s daily chart lines up with the calendar card too, and the two cards stay level when the what-if bar or the calendar fills in after the chart.']},
@@ -4616,7 +4617,8 @@ function bkaMergeFlat(rows,flat){const by={},add={},out=[],e=v=>String(v).replac
 //  - a warning is ONE mark: the same orange dot right after the name, whatever raised it - r.warn (plain sentences) or an older inline
 //    mark a board still draws (the ORB look-ahead sign, a stale shadow's sign, the KEEL dot); each reason is a line at the top of the
 //    row's expansion, so every dot is explained there
-//  - a leg that really places orders carries a small green venue marker (r.venue = {label, tip}: BOX = the Oracle box -> Webull, NT8)
+//  - a leg that really places orders carries one small blue dot after its name (r.venue = {label, tip}; owner 11-30 board 195: no label
+//    on the row - BOX = the Oracle box -> Webull, NT8 = NinjaTrader 8 is the dot's hover and the expansion line)
 //  - a row with no P&L shows the one placeholder (an em dash) and its expansion says why (r.nilWhy, else: no closed trades in the range)
 //  - the crown left the row (a one-off icon): its sentence is the expansion's 'Champion' line
 //  - every row expands (r.more, then r.desc / its hover text) and the expansion ends with 'Past run #NNN' - that run's report in PAST RUNS
@@ -4638,7 +4640,7 @@ function ledgerRowPrep(r,S){
   const run=r.run!=null?String(r.run).replace(/^#/,''):(rm?rm[1]:''),cell=r.run!=null?(r.cell!=null?String(r.cell):''):((rm&&rm[2])||'');
   const dotTip=W.join(' · '),nilTxt=r.nilWhy||'No P&L yet: no closed trades in the chosen range.';
   const L=W.map((w,i)=>'<div class="lg-x-line lg-x-warn"'+(i?'':attrs)+'><span class="lg-warn-dot" aria-hidden="true">&#9679;</span><span>'+esc(w)+'</span></div>');
-  if(r.venue)L.push('<div class="lg-x-line lg-x-venue"><span class="lg-venue" aria-hidden="true">'+esc(r.venue.label)+'</span><span>'+esc(r.venue.tip)+'</span></div>');
+  if(r.venue)L.push('<div class="lg-x-line lg-x-venue"><span class="lg-venue" aria-hidden="true"></span><span>'+esc(r.venue.tip)+'</span></div>');
   if(nil)L.push('<div class="lg-x-line lg-x-nil"><span class="lg-row-nil" aria-hidden="true">&mdash;</span><span>'+esc(nilTxt)+'</span></div>');
   if(champ)L.push('<div class="lg-x-line lg-x-champ"><span>Champion: '+esc(champ)+'</span></div>');
   const desc=r.desc!=null?r.desc:((!r.more&&r.title)?r.title:'');
@@ -4647,7 +4649,7 @@ function ledgerRowPrep(r,S){
   const body=L.join('')+((r.more&&r.more.html)||'')+(desc?('<div class="lg-x-line lg-x-desc">'+esc(desc)+'</div>'):'')+past;
   const open=(r.more&&r.more.open!=null)?!!r.more.open:!!(S&&(typeof S.has==='function'?S.has(r.key):S[r.key]));
   return Object.assign({},r,{_prep:1,name:name,
-    tag:(r.venue?('<span class="lg-venue" data-lgvenue="'+esc(r.venue.label)+'" title="'+esc(r.venue.tip)+'">'+esc(r.venue.label)+'</span>'):'')+tag,
+    tag:tag,venueDot:r.venue?('<span class="lg-venue" data-lgvenue="'+esc(r.venue.label)+'" role="img" aria-label="'+esc(r.venue.tip)+'" title="'+esc(r.venue.tip)+'"></span>'):'',
     warnDot:W.length?('<span class="lg-warn-dot" data-lgwarn="'+W.length+'" role="img" aria-label="warning: '+esc(dotTip)+'" title="'+esc(dotTip)+'">&#9679;</span>'):'',
     value:nil?('<span class="lg-row-nil" title="'+esc(nilTxt)+'">&mdash;</span>'):r.value,cls:nil?'':r.cls,
     more:body?{open:open,html:body}:r.more});}
@@ -4660,7 +4662,7 @@ function ledgerListHtml(groups,o){
   if(o.moreSet)LEDGER_MORE_SETS[String(o.id||'lg')]=o.moreSet;
   const row=r=>(r.div?'<div class="lg-row lg-row-div'+(r.off?' off':'')+'" data-lgbkarow="'+esc(r.key)+'"'+(r.title?' title="'+esc(r.title)+'"':'')+(r.more?' aria-expanded="'+!!r.more.open+'"':'')+'>'
       :'<button type="button" class="lg-row'+(r.sel?' sel':'')+(r.off?' off':'')+(r.wrap?' wrap':'')+'" data-lgrow="'+esc(r.key)+'"'+(r.title?' title="'+esc(r.title)+'"':'')+(r.sel?' aria-current="true"':'')+(r.more?' aria-expanded="'+!!r.more.open+'"':'')+'>')
-    +'<span style="min-width:0"><span class="lg-row-name" style="display:block">'+(r.color?'<i style="background:'+r.color+'"></i>':'')+(r.nameColor?'<span class="lg-row-nm" style="color:'+r.nameColor+'">'+r.name+'</span>':r.name)+(r.warnDot||'')+(r.tag?'<span class="lg-row-tag">'+r.tag+'</span>':'')+'</span>'
+    +'<span style="min-width:0"><span class="lg-row-name" style="display:block">'+(r.color?'<i style="background:'+r.color+'"></i>':'')+(r.nameColor?'<span class="lg-row-nm" style="color:'+r.nameColor+'">'+r.name+'</span>':r.name)+(r.venueDot||'')+(r.warnDot||'')+(r.tag?'<span class="lg-row-tag">'+r.tag+'</span>':'')+'</span>'
     +(r.sub?'<span class="lg-row-sub">'+r.sub+'</span>':'')+'</span>'
     +'<span class="lg-row-val'+(r.cls?' '+r.cls:'')+'">'+(r.value==null?'':r.value)+(r.value3?'<small class="lg-row-v3">'+r.value3+'</small>':'')+(r.value2?'<small class="lg-row-v2">'+r.value2+'</small>':'')+'</span>'
     +(r.more?'<span class="lg-row-more" role="button" tabindex="0" data-lgrowmore="'+esc(r.key)+'" aria-expanded="'+!!r.more.open+'" aria-label="more about '+esc(String(r.name).replace(/<[^>]*>/g,''))+'" title="'+(r.more.open?'less':'more')+'"><span class="lg-chev" aria-hidden="true">&#9662;</span></span>':(anyMore?'<span></span>':''))
@@ -50858,7 +50860,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 //   Under it, small, the open part alone - no lots, no share count. Everything else
                 //   is in the expander, one tap away: the split, the lots, the shares, the set.
               row:{key:key,name:label+' '+qbRunLinkHtml(qeLegShortTag(key,runNo),key),nameColor:color,tag:pill+infoToggleHtml+qbKeelDot.replace(/title="[^"]*"/,()=>'title="'+qbKeelWhy+'"'),wrap:true,
-                venue:(!qbRetiredNow&&!/no orders/i.test(String(caveat||'')))?{label:'BOX',tip:'Live on the Oracle box: it places this leg’s orders on the Webull paper account.'}:null,
+                venue:(!qbRetiredNow&&!/no orders/i.test(String(caveat||'')))?{label:'BOX',tip:'Implemented: runs on the Oracle box, which places this leg’s orders on the Webull paper account.'}:null,
                 nilWhy:fgHas?null:(legLast?('No closed trades in the chosen range - its last trade closed '+legLast+'.'):'No trades yet - the box has not closed a trade for this leg.'),sw:{on:qbLegsOff.indexOf(key)<0},off:qbLegsOff.indexOf(key)>=0,
                 sub:'',
                 value:fgHas?('<span data-qbrowequity="'+key+'" title="'+(legOpenPnl!=null?'closed trades in the range PLUS the open position now':'closed trades in the range - nothing open')+'">'+ledgerSigned(fgTot)+'</span>'):'&mdash;',cls:fgHas?ledgerCls(fgTot):'',
@@ -55513,7 +55515,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           if(a.openN)more+=R('Unrealized','<span data-p2rowopen="'+_pnX(name)+'" class="'+ledgerCls(a.openUsd)+'">'+ledgerSigned(a.openUsd)+' &middot; '+a.openN+' open'+(openCt?(' &middot; '+openCt+' ct'):'')+'</span>')
             +R('Equity','<span data-p2rowequity="'+_pnX(name)+'" class="'+ledgerCls(eq)+'" title="closed + unrealized">'+ledgerSigned(eq)+'</span>');
           return {key:name,wrap:false,
-            venue:lv.txt==='LIVE'?{label:'NT8',tip:'Live in NinjaTrader 8: switched on there, it places its own orders on the NinjaTrader paper account'+(lv.dt?(' (as of '+lv.dt+')'):'')+'.'}:null,
+            venue:lv.txt==='LIVE'?{label:'NT8',tip:'Implemented: runs in NinjaTrader 8, switched on there and placing its own orders on the NinjaTrader paper account'+(lv.dt?(' (as of '+lv.dt+')'):'')+'.'}:null,
             nilWhy:a.n?null:(legRows(name).length?'No closed trades in the chosen range.':'No trades yet on this leg.'),
             title:_pnX(label)+(_variant?(' \u00b7 model '+_variant):'')+(a.n?(' \u00b7 '+a.n+' trade'+(a.n===1?'':'s')+((w+l)?(' \u00b7 '+Math.round(w/(w+l)*100)+'% won'):'')):'')+(a.openN?(' \u00b7 unrealized '+ledgerSigned(a.openUsd)+', '+a.openN+' open'):'')+' \u00b7 '+stTxt+' \u00b7 tap for details',
             name:_crownIc(name)+_lblHtml1.replace(/(data-p2runlink="\d+"[^>]*>#\d+)(\.\d+)/,'$1<span class="lg-rset">$2</span>')+_sidePill
