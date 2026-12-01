@@ -103,6 +103,7 @@ def _walk_jit(o, h, l, c, ema_a, reg, has_reg, atr, tr, er_ok, has_er, vv, vavg,
     x_bar = np.empty(cap, np.int64)
     pnl_a = np.empty(cap, np.float64)
     ep_a = np.empty(cap, np.float64)
+    sd_a = np.empty(cap, np.float64)   # board 202: |entry - initial stop| = stop_mult x risk, log only
     k = 0
 
     xm = (tl_len - 1) / 2.0
@@ -129,6 +130,7 @@ def _walk_jit(o, h, l, c, ema_a, reg, has_reg, atr, tr, er_ok, has_er, vv, vavg,
                 x_bar[k] = i
                 pnl_a[k] = pnl
                 ep_a[k] = p_ep
+                sd_a[k] = stop_mult * p_risk
                 k += 1
                 in_pos = False
                 i += 1
@@ -149,6 +151,7 @@ def _walk_jit(o, h, l, c, ema_a, reg, has_reg, atr, tr, er_ok, has_er, vv, vavg,
                 x_bar[k] = i
                 pnl_a[k] = pnl
                 ep_a[k] = p_ep
+                sd_a[k] = stop_mult * p_risk
                 k += 1
                 in_pos = False
             i += 1
@@ -244,9 +247,10 @@ def _walk_jit(o, h, l, c, ema_a, reg, has_reg, atr, tr, er_ok, has_er, vv, vavg,
         x_bar[k] = n - 1
         pnl_a[k] = pnl
         ep_a[k] = p_ep
+        sd_a[k] = stop_mult * p_risk
         k += 1
 
-    return e_bar[:k], x_bar[:k], pnl_a[:k], ep_a[:k]
+    return e_bar[:k], x_bar[:k], pnl_a[:k], ep_a[:k], sd_a[:k]
 
 
 # ── the three public entry points. Each returns None when the compiled path is unavailable,
@@ -266,8 +270,11 @@ def true_range(h, l, c):
 
 def engu_walk(o, h, l, c, ema_a, reg, atr, tr, er_ok, vv, vavg, *, tl_len, buf_atr, min_brk,
               vol_mult, limit_atr, stop_mult, act_R, trail_frac, breakeven_R, n_scan,
-              max_hold_bars=0, phantom_safe=False):
+              max_hold_bars=0, phantom_safe=False, return_stop=False):
     """Returns (entry_bars, exit_bars, pnls, entry_prices) or None if unavailable.
+
+    `return_stop` (board 202, 11-30): True adds a 5th array, each trade's |entry - initial stop| in points
+    (stop_mult x risk at entry). Default False returns the same 4 arrays as always.
 
     `reg`, `er_ok`, `vv`/`vavg` may be None - the flags below tell the compiled code to skip
     those gates, which is how the interpreted version behaves when the same inputs are None.
@@ -282,7 +289,7 @@ def engu_walk(o, h, l, c, ema_a, reg, atr, tr, er_ok, vv, vavg, *, tl_len, buf_a
     has_reg = reg is not None
     has_er = er_ok is not None
     has_vol = vv is not None and vavg is not None
-    return _walk_jit(
+    out = _walk_jit(
         np.asarray(o, float), np.asarray(h, float), np.asarray(l, float),
         np.asarray(c, float), np.asarray(ema_a, float),
         np.asarray(reg, float) if has_reg else np.zeros(n), has_reg,
@@ -293,3 +300,4 @@ def engu_walk(o, h, l, c, ema_a, reg, atr, tr, er_ok, vv, vavg, *, tl_len, buf_a
         int(tl_len), float(buf_atr), float(min_brk), float(vol_mult), float(limit_atr),
         float(stop_mult), float(act_R), float(trail_frac), float(breakeven_R),
         int(n_scan), int(max_hold_bars), bool(phantom_safe))
+    return out if return_stop else out[:4]

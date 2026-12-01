@@ -283,12 +283,15 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None,
             tl_len=tl_len, buf_atr=buf_atr, min_brk=min_brk, vol_mult=vol_mult,
             limit_atr=limit_atr, stop_mult=stop_mult, act_R=act_R, trail_frac=trail_frac,
             breakeven_R=breakeven_R, n_scan=_N_SCAN, max_hold_bars=0,
-            phantom_safe=phantom_safe)
+            phantom_safe=phantom_safe, return_stop=bool(return_trades))
         if _fast is not None:
-            _e, _x, _p, _ep = _fast
+            _e, _x, _p, _ep = _fast[:4]
+            _sd = _fast[4] if len(_fast) > 4 else None
             pnl_list = [float(v) for v in _p]
             if return_trades:
-                trade_log = [(int(_e[q]), int(_x[q]), float(_p[q]), 1, float(_ep[q]))
+                # board 202 (11-30): + exit px (entry + gross points) and |entry - initial stop| - log only
+                trade_log = [(int(_e[q]), int(_x[q]), float(_p[q]), 1, float(_ep[q]), float(_ep[q]) + float(_p[q]),
+                              None if _sd is None else float(_sd[q]))
                              for q in range(len(_e))]
             i = n                      # the interpreted walk below is now a no-op
 
@@ -312,7 +315,7 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None,
                 pnl = fill - pos["ep"]
                 pnl_list.append(pnl)
                 if return_trades:
-                    trade_log.append((pos["bar"], i, pnl, 1, pos["ep"]))
+                    trade_log.append((pos["bar"], i, pnl, 1, pos["ep"], pos["ep"] + pnl, stop_mult * pos["risk"]))
                 pos = None
             i += 1
             continue
@@ -384,7 +387,7 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None,
     if pos is not None:
         pnl = c[-1] - pos["ep"]; pnl_list.append(pnl)
         if return_trades:
-            trade_log.append((pos["bar"], n - 1, pnl, 1, pos["ep"]))
+            trade_log.append((pos["bar"], n - 1, pnl, 1, pos["ep"], pos["ep"] + pnl, stop_mult * pos["risk"]))
 
     if not pnl_list:
         return None
