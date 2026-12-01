@@ -371,7 +371,7 @@ def run_backtest(
                                 raw   = ex_px - entry
                                 pnl   = (p_pnl * 0.5 + raw * 0.5) if p_done else raw
                                 pnl_list.append(pnl)
-                                if return_trades: trade_log.append((i + ek, i + k, pnl, 1, entry))
+                                if return_trades: trade_log.append((i + ek, i + k, pnl, 1, entry, None, float(risk)))
                                 if return_levels: levels_log.append(_levels_row(i, ek, pos, entry, risk, tgt, be_lvl, be_k, trail_bars, partial_exit_R))
                                 pos = 0; break
                             # arm BE off this bar's CLOSE — takes effect next bar.
@@ -385,7 +385,7 @@ def run_backtest(
                                 raw = tgt - entry
                                 pnl = (p_pnl * 0.5 + raw * 0.5) if p_done else raw
                                 pnl_list.append(pnl)
-                                if return_trades: trade_log.append((i + ek, i + k, pnl, 1, entry))
+                                if return_trades: trade_log.append((i + ek, i + k, pnl, 1, entry, None, float(risk)))
                                 if return_levels: levels_log.append(_levels_row(i, ek, pos, entry, risk, tgt, be_lvl, be_k, trail_bars, partial_exit_R))
                                 pos = 0; break
                         else:
@@ -394,7 +394,7 @@ def run_backtest(
                                 raw   = entry - ex_px
                                 pnl   = (p_pnl * 0.5 + raw * 0.5) if p_done else raw
                                 pnl_list.append(pnl)
-                                if return_trades: trade_log.append((i + ek, i + k, pnl, -1, entry))
+                                if return_trades: trade_log.append((i + ek, i + k, pnl, -1, entry, None, float(risk)))
                                 if return_levels: levels_log.append(_levels_row(i, ek, pos, entry, risk, tgt, be_lvl, be_k, trail_bars, partial_exit_R))
                                 pos = 0; break
                             if be_after_R > 0 and not be_armed and sc[k] <= be_lvl:
@@ -405,14 +405,14 @@ def run_backtest(
                                 raw = entry - tgt
                                 pnl = (p_pnl * 0.5 + raw * 0.5) if p_done else raw
                                 pnl_list.append(pnl)
-                                if return_trades: trade_log.append((i + ek, i + k, pnl, -1, entry))
+                                if return_trades: trade_log.append((i + ek, i + k, pnl, -1, entry, None, float(risk)))
                                 if return_levels: levels_log.append(_levels_row(i, ek, pos, entry, risk, tgt, be_lvl, be_k, trail_bars, partial_exit_R))
                                 pos = 0; break
                 if pos != 0:                                        # EOD flat
                     raw = (sc[-1] - entry) if pos > 0 else (entry - sc[-1])
                     pnl = (p_pnl * 0.5 + raw * 0.5) if p_done else raw
                     pnl_list.append(pnl)
-                    if return_trades: trade_log.append((i + ek, j - 1, pnl, 1 if pos > 0 else -1, entry))
+                    if return_trades: trade_log.append((i + ek, j - 1, pnl, 1 if pos > 0 else -1, entry, None, float(risk)))
                     if return_levels: levels_log.append(_levels_row(i, ek, pos, entry, risk, tgt, be_lvl, be_k, trail_bars, partial_exit_R))
         i = j
 
