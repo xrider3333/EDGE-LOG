@@ -503,6 +503,14 @@ def _f_or_none(x):
     return None if x != x else x
 
 
+# board 202 (11-30): every trade tuple also carries exit_px (field 5) and |entry - initial protective stop|
+# in points (field 6; None when stop_mode is off) - log only, P&L unchanged.
+def _stop_dist(entry_px, stop_level):
+    if stop_level is None or stop_level != stop_level:
+        return None
+    return abs(float(entry_px) - float(stop_level))
+
+
 def run_backtest(
     opens, highs, lows, closes,
     volumes=None,
@@ -645,7 +653,7 @@ def run_backtest(
                 ex_px = so[k]
                 pnl = (ex_px - entry_px) if pos > 0 else (entry_px - ex_px)
                 pnl_list.append(pnl)
-                if return_trades: trade_log.append((a + entry_k, a + k, pnl, pos, entry_px))
+                if return_trades: trade_log.append((a + entry_k, a + k, pnl, pos, entry_px, entry_px + (pos) * (pnl), _stop_dist(entry_px, stop_level)))
                 if _dl is not None: _dl.append(_pend_exit)
                 pos = 0; exit_pending = False
             if entry_pending != 0 and pos == 0:
@@ -679,26 +687,26 @@ def run_backtest(
                     if so[k] < stop_level:
                         ex_px = so[k]
                         pnl_list.append(ex_px - entry_px)
-                        if return_trades: trade_log.append((a + entry_k, a + k, ex_px - entry_px, 1, entry_px))
+                        if return_trades: trade_log.append((a + entry_k, a + k, ex_px - entry_px, 1, entry_px, entry_px + (1) * (ex_px - entry_px), _stop_dist(entry_px, stop_level)))
                         if _dl is not None: _dl.append((si, 'open<stop', a + k, stop_level))
                         pos = 0
                     elif sl[k] <= stop_level:
                         ex_px = stop_level
                         pnl_list.append(ex_px - entry_px)
-                        if return_trades: trade_log.append((a + entry_k, a + k, ex_px - entry_px, 1, entry_px))
+                        if return_trades: trade_log.append((a + entry_k, a + k, ex_px - entry_px, 1, entry_px, entry_px + (1) * (ex_px - entry_px), _stop_dist(entry_px, stop_level)))
                         if _dl is not None: _dl.append((si, 'low<=stop', a + k, stop_level))
                         pos = 0
                 else:
                     if so[k] > stop_level:
                         ex_px = so[k]
                         pnl_list.append(entry_px - ex_px)
-                        if return_trades: trade_log.append((a + entry_k, a + k, entry_px - ex_px, -1, entry_px))
+                        if return_trades: trade_log.append((a + entry_k, a + k, entry_px - ex_px, -1, entry_px, entry_px + (-1) * (entry_px - ex_px), _stop_dist(entry_px, stop_level)))
                         if _dl is not None: _dl.append((si, 'open>stop', a + k, stop_level))
                         pos = 0
                     elif sh[k] >= stop_level:
                         ex_px = stop_level
                         pnl_list.append(entry_px - ex_px)
-                        if return_trades: trade_log.append((a + entry_k, a + k, entry_px - ex_px, -1, entry_px))
+                        if return_trades: trade_log.append((a + entry_k, a + k, entry_px - ex_px, -1, entry_px, entry_px + (-1) * (entry_px - ex_px), _stop_dist(entry_px, stop_level)))
                         if _dl is not None: _dl.append((si, 'high>=stop', a + k, stop_level))
                         pos = 0
 
@@ -709,12 +717,12 @@ def run_backtest(
                     if not np.isnan(band):
                         if so[k] < band:
                             pnl_list.append(so[k] - entry_px)
-                            if return_trades: trade_log.append((a + entry_k, a + k, so[k] - entry_px, 1, entry_px))
+                            if return_trades: trade_log.append((a + entry_k, a + k, so[k] - entry_px, 1, entry_px, entry_px + (1) * (so[k] - entry_px), _stop_dist(entry_px, stop_level)))
                             if _dl is not None: _dl.append((si, 'open<upper', a + k, band))
                             pos = 0
                         elif sl[k] <= band:
                             pnl_list.append(band - entry_px)
-                            if return_trades: trade_log.append((a + entry_k, a + k, band - entry_px, 1, entry_px))
+                            if return_trades: trade_log.append((a + entry_k, a + k, band - entry_px, 1, entry_px, entry_px + (1) * (band - entry_px), _stop_dist(entry_px, stop_level)))
                             if _dl is not None: _dl.append((si, 'low<=upper', a + k, band))
                             pos = 0
                 elif pos < 0:
@@ -722,12 +730,12 @@ def run_backtest(
                     if not np.isnan(band):
                         if so[k] > band:
                             pnl_list.append(entry_px - so[k])
-                            if return_trades: trade_log.append((a + entry_k, a + k, entry_px - so[k], -1, entry_px))
+                            if return_trades: trade_log.append((a + entry_k, a + k, entry_px - so[k], -1, entry_px, entry_px + (-1) * (entry_px - so[k]), _stop_dist(entry_px, stop_level)))
                             if _dl is not None: _dl.append((si, 'open>lower', a + k, band))
                             pos = 0
                         elif sh[k] >= band:
                             pnl_list.append(entry_px - band)
-                            if return_trades: trade_log.append((a + entry_k, a + k, entry_px - band, -1, entry_px))
+                            if return_trades: trade_log.append((a + entry_k, a + k, entry_px - band, -1, entry_px, entry_px + (-1) * (entry_px - band), _stop_dist(entry_px, stop_level)))
                             if _dl is not None: _dl.append((si, 'high>=lower', a + k, band))
                             pos = 0
 
@@ -755,7 +763,7 @@ def run_backtest(
                         ex_px = sc[k]
                         pnl = (ex_px - entry_px) if pos > 0 else (entry_px - ex_px)
                         pnl_list.append(pnl)
-                        if return_trades: trade_log.append((a + entry_k, a + k, pnl, pos, entry_px))
+                        if return_trades: trade_log.append((a + entry_k, a + k, pnl, pos, entry_px, entry_px + (pos) * (pnl), _stop_dist(entry_px, stop_level)))
                         if _dl is not None: _dl.append(_x)
                         pos = 0
                     else:
@@ -796,7 +804,7 @@ def run_backtest(
                 ex_px = sc[k]
                 pnl = (ex_px - entry_px) if pos > 0 else (entry_px - ex_px)
                 pnl_list.append(pnl)
-                if return_trades: trade_log.append((a + entry_k, a + k, pnl, pos, entry_px))
+                if return_trades: trade_log.append((a + entry_k, a + k, pnl, pos, entry_px, entry_px + (pos) * (pnl), _stop_dist(entry_px, stop_level)))
                 if _dl is not None: _dl.append((si, "session_last_bar", a + k, None))
                 pos = 0
 

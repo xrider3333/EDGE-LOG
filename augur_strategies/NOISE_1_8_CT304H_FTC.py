@@ -113,6 +113,8 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
             nraw, nx = _pa.peak_age_exit(O, H, L, e, x, sd, ep, raw, float(l.get("risk") or 0.0), int(pa_n), _PA_ARM_R)
             tt = list(t)
             tt[1], tt[2] = nx, s * nraw - (s - 1.0) * c
+            if len(tt) > 5:
+                tt[5] = ep + sd * nraw                            # board 202: exit_px follows the peak-age exit
             trades.append(tuple(tt))
             pnls.append(tt[2])
         p = _np.asarray(pnls, float)
