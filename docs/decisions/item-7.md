@@ -38,3 +38,4 @@ On the server since Sun 14:12. ENGU-Q and DIP shadows run, nothing live changed
 - 2026-11-26: board changed to [done] DEPLOYED SUN
 - 2026-11-27: board changed to [done] DEPLOYED SUN
 - 2026-11-29: board changed to [done] DEPLOYED SUN
+- 2026-11-30: board changed to [done] DEPLOYED SUN

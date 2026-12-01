@@ -38,3 +38,4 @@
 - 2026-11-26: board changed to [fail] CLOSED AT DRAFT (GROSS ONLY 1.12x COST)
 - 2026-11-27: board changed to [fail] CLOSED AT DRAFT (GROSS ONLY 1.12x COST)
 - 2026-11-29: board changed to [fail] CLOSED AT DRAFT (GROSS ONLY 1.12x COST)
+- 2026-11-30: board changed to [fail] CLOSED AT DRAFT (GROSS ONLY 1.12x COST)

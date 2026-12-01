@@ -38,3 +38,4 @@ All 12 improvements live: loss bar, tilt chip, rule check, entry quality, your d
 - 2026-11-26: board changed to [done] LIVE v73.1225
 - 2026-11-27: board changed to [done] LIVE v73.1225
 - 2026-11-29: board changed to [done] LIVE v73.1225
+- 2026-11-30: board changed to [done] LIVE v73.1225
