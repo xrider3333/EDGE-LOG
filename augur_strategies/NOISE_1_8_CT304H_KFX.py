@@ -41,6 +41,7 @@ DESCRIPTION = ("The book's NOISE leg; trades sized up while the hourly squeeze i
 
 _AUGUR_MARKET = {"instrument": "NQ", "timeframe": "5m"}
 _AUGUR_PARENT = "NOISE_1_8_CT304H.py"
+REQUIRED_LOOKBACK_SESSIONS = _ct.REQUIRED_LOOKBACK_SESSIONS   # board 206: live window warm-up, as the FT wrapper
 
 _PROBE_TILT = 1.25                    # an admissible CT304H tilt, used only to read which trades were compressed
 
@@ -79,7 +80,7 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
     r = _ct.run_backtest(opens, highs, lows, closes, volumes=volumes, day_id=day_id, index=index,
                          gate_len=int(round(float(gate_len))), gate_ratio=float(gate_ratio),
                          tilt_mult=_PROBE_TILT, return_trades=True,
-                         return_levels=bool(return_levels))
+                         return_levels=bool(return_levels), **kw)   # board 206: pass vol_prior_ranges / return_decisions etc.
     # return_levels (11-30, board 202): LOG ONLY - the parent's per-trade stop levels pass through so
     # api/cloud_signal writes stop_px on the ENTRY row (as NOISE_1_8_CT304H_FT.py does). Sizes/trades unchanged.
     if not r or not r.get("trades"):
@@ -116,6 +117,7 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
         out["trades"] = out_trades
         out["trade_sizes"] = sizes
         out["size_cost_pts"] = cost
-        if return_levels and "levels" in r:
-            out["levels"] = r["levels"]
+        for key in ("decisions", "levels"):   # board 206: pass through like the FT wrapper
+            if key in r:
+                out[key] = r[key]
     return out
