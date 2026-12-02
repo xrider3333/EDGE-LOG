@@ -1068,6 +1068,7 @@ select option:checked{background:var(--bg3);color:var(--text)}
 /* owner 11-30 (board 195): 'implemented' = ONE small blue dot after the name, no label; where it runs is its hover and its expansion line */
 .lg-venue{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--blue);margin:0 0 0 5px;vertical-align:1px;cursor:help;flex:none}
 .lg-row-nil{color:var(--text5)}
+.lg-row-nil.lg-row-niltxt{font-size:11px;white-space:nowrap}
 .lg-x-line{display:flex;gap:6px;align-items:baseline;padding:3px 0;font-size:10px;line-height:1.45;color:var(--text3)}
 .lg-x-line .lg-warn-dot{margin:0;cursor:default;flex:none}.lg-x-line .lg-venue{flex:none;cursor:default}
 .lg-x-line.lg-x-desc{display:block;color:var(--text4)}
@@ -1144,6 +1145,7 @@ button.lg-cal-day:hover{border-color:var(--text5)}
 .lg-cal-day.cav.fix{background-image:repeating-linear-gradient(45deg,color-mix(in srgb,var(--attn-blue) 30%,transparent) 0 3px,transparent 3px 7px)}
 .lg-cal-day.cav.fix::after{background:transparent;border:1px solid var(--attn-blue);width:3px;height:3px}
 .lg-cal-wk{border-left:1px solid var(--border2);border-radius:0;padding-left:2px}
+.lg-cal-day.oth{opacity:.42;filter:grayscale(1)}
 .lg-cal-wk .d{letter-spacing:.5px}
 .lg-cal-note{font-size:9px;color:var(--text5);margin-top:8px;letter-spacing:.3px}
 /* MONO turns red into #4d4d4d, unreadable as text on black: LEDGER loss text uses the theme's mid grey instead
@@ -2482,7 +2484,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='93.56';
+const VERSION='93.57';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2503,6 +2505,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'93.57',date:'2026-12-01',notes:['WEBULL PAPER sidebar: a live leg with no figure now says why instead of a dash - 0 sh on box (the box config has it off, so its signals open nothing), none in range, or no trades yet.','Calendar: the WEEK total now covers the whole week across the month line, and the days of the other month show greyed in that row (REAL, NT8, Webull).']},
 {v:'93.55',date:'2026-12-01',notes:['PC data: the daily re-read of the run list now reads in small pages and waits 6 hours after a failure, instead of retrying every minute (it cost about 37,000 Firestore reads on Nov 30).']},
 {v:'93.53',date:'2026-11-30',notes:['NOISE as-if trades now carry each trade real entry stop (band stop), so RISK % sizes NOISE legs off it instead of the worst loss (P and L unchanged)']},
 {v:'93.52',date:'2026-11-30',notes:['ORB as-if trades now carry the real entry stop, so RISK % sizes ORB off its tested stop (P and L unchanged)']},
@@ -4581,8 +4584,13 @@ function ledgerCalendarHtml(o){
   let cells=['S','M','T','W','T','F','S'].map(d=>'<div class="lg-cal-dow">'+d+'</div>').join('')+'<div class="lg-cal-dow wk">WEEK</div>';
   for(let w=0;w<slots.length;w+=7){
     let wv=0,wn=0,wd=0;
-    slots.slice(w,w+7).forEach(d=>{
-      if(d==null){cells+='<div></div>';return;}
+    slots.slice(w,w+7).forEach((d,j)=>{
+      // owner 12-01 (board 204): a week that crosses the month line shows the other month's days greyed, and they count in WEEK
+      if(d==null){const od=new Date(Date.UTC(y,m-1,w+j-first+1)),ods=od.toISOString().slice(0,10),oc=days[ods];
+        if(oc){wv+=oc.v;wn+=oc.n;wd++;}
+        const olbl=_lgDateLbl(ods)+': '+(oc?ledgerSigned(oc.v)+', '+oc.n+' trade'+(oc.n===1?'':'s'):'no trades')+' (other month, counts in this week)';
+        cells+='<div class="lg-cal-day oth'+(oc?(Math.abs(oc.v)<0.005?' flat':(oc.v>0?' up':' down')):'')+'" data-lgcaloth="'+ods+'" title="'+olbl.replace(/"/g,'&quot;')+'"><span class="d">'+od.getUTCDate()+'</span>'
+          +(oc?'<span class="m">'+ledgerShortMoney(oc.v)+'</span><span class="n">'+oc.n+' tr</span>':'')+'</div>';return;}
       const ds=mo+'-'+String(d).padStart(2,'0'),c=days[ds],why=cav[ds];
       const cls='lg-cal-day'+(c?(Math.abs(c.v)<0.005?' flat':(c.v>0?' up':' down')):'')+(ds===today?' today':'')+(why?(cfx[ds]?' cav fix':' cav'):'');
       const lbl=_lgDateLbl(ds)+': '+(c?ledgerSigned(c.v)+', '+c.n+' trade'+(c.n===1?'':'s')+((c.w+c.l)?', '+c.w+' won':''):'no trades')+(why?' - '+why:'');
@@ -4611,7 +4619,7 @@ function ledgerCalendarHtml(o){
     // LEDGER redesign step 4: one short line, the full words behind the ?. r2 step 1 (item 15): shorter still, and a board's own note
     // (o.note) goes INTO the ? instead of replacing the line - NT8's three sentences printed on every render.
     +'<div class="lg-cal-note">Closed-day money &middot; tap a day to jump'
-      +'<span class="lg-help" data-lgcalhelp title="'+String(o.note||'Each cell is the money from the trades that CLOSED that day, inside the chosen range - an overnight trade counts on the day it closed, not the day it opened. The WEEK column at the right is that week\'s own total. A hatched day carries a data caveat; hover it to read which - amber while the cause is open, blue once it is fixed. Tapping a day with trades jumps the trade list to that day and flashes it.').replace(/<[^>]*>/g,'').replace(/"/g,'&quot;')+'">?</span>'
+      +'<span class="lg-help" data-lgcalhelp title="'+String(o.note||'Each cell is the money from the trades that CLOSED that day, inside the chosen range - an overnight trade counts on the day it closed, not the day it opened. The WEEK column at the right is the whole Sunday-to-Saturday week, including the greyed days of the month before or after. A hatched day carries a data caveat; hover it to read which - amber while the cause is open, blue once it is fixed. Tapping a day with trades jumps the trade list to that day and flashes it.').replace(/<[^>]*>/g,'').replace(/"/g,'&quot;')+'">?</span>'
       +'</div></div>'+(o.after||'')+'</div>';
 }
 // month arithmetic for the arrows: 'YYYY-MM' moved by n months, clamped to the months that have trades
@@ -4719,7 +4727,7 @@ function ledgerRowPrep(r,S,U){
   return Object.assign({},r,{_prep:1,name:name,
     tag:tag,venueDot:r.venue?('<span class="lg-venue" data-lgvenue="'+esc(r.venue.label)+'" role="img" aria-label="'+esc(r.venue.tip)+'" title="'+esc(r.venue.tip)+'"></span>'):'',
     warnDot:W.length?('<span class="lg-warn-dot" data-lgwarn="'+W.length+'" role="img" aria-label="warning: '+esc(dotTip)+'" title="'+esc(dotTip)+'">&#9679;</span>'):'',
-    value:nil?('<span class="lg-row-nil" title="'+esc(nilTxt)+'">&mdash;</span>'):(fx?(r.value+'<span class="lg-row-unit" title="off: its as-traded figure at '+esc(U)+', not sized">'+esc(U)+'</span>'):r.value),
+    value:nil?('<span class="lg-row-nil'+(r.nilShort?' lg-row-niltxt':'')+'" title="'+esc(nilTxt)+'">'+(r.nilShort?esc(r.nilShort):'&mdash;')+'</span>'):(fx?(r.value+'<span class="lg-row-unit" title="off: its as-traded figure at '+esc(U)+', not sized">'+esc(U)+'</span>'):r.value),
     cls:nil?'':(fx?'lg-row-val-fx':r.cls),
     more:body?{open:open,html:body}:r.more});}
 function ledgerListHtml(groups,o){
@@ -9522,6 +9530,10 @@ function lgvAfterToggle(b,on){if(on)_lgvLsSet('el_lgv_view_'+b,'whatif');else if
 // owner 11-30 (board 202, figure from PAPER-WB): a leg with no stop by design is sized off its worst backtest loss as a share of the
 // entry price. DIP #424: worst WF trade -19.68 % (2025-02-21); p95 loss -5.62 %, p99 -9.33 %. The box doc can override (risk_pct).
 const LG_NOSTOP_PCT={DIP:0.1968};
+// board 206 (12-01): a live Webull leg the box holds at 0 shares (config legs_off) - and how many engine exits it logged with no lot
+function qbBoxOff(window._qqqExec,key){const s=QE&&QE.rails&&QE.rails.shares;return !!(s&&typeof s==='object'&&s[key]!=null&&+s[key]===0);}
+function qbNoLotN(window._qqqExec,key){const E=QE&&QE.events,ev=Array.isArray(E)?E:(E&&typeof E==='object'?Object.values(E):[]),re=new RegExp('EXIT for '+String(key).replace(/[^\w]/g,'')+'\\b');
+  return ev.filter(e=>e&&e.kind==='exit_no_lot'&&re.test(String(e.text||''))).length;}
 function lgvSize(b){const v=_lgvLs('el_lgv_size_'+b);return (v==='r1'||v==='r2'||v==='r3')?v:'fixed';}
 function lgvPct(s){return s==='r1'?0.01:(s==='r2'?0.02:(s==='r3'?0.03:null));}
 function lgvSizeWord(s){return (s==='r1'||s==='r2'||s==='r3')?('RISK '+s.slice(1)+' %'):'FIXED';}
@@ -51000,7 +51012,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 //   is in the expander, one tap away: the split, the lots, the shares, the set.
               row:{key:key,name:label+' '+qbRunLinkHtml(qeLegShortTag(key,runNo),key),nameColor:color,tag:pill+infoToggleHtml+qbKeelDot.replace(/title="[^"]*"/,()=>'title="'+qbKeelWhy+'"'),wrap:true,
                 venue:(!qbRetiredNow&&!/no orders/i.test(String(caveat||'')))?{label:'BOX',tip:'Implemented: runs on the Oracle box, which places this leg’s orders on the Webull paper account.'}:null,
-                nilWhy:fgHas?null:(legLast?('No closed trades in the chosen range - its last trade closed '+legLast+'.'):'No trades yet - the box has not closed a trade for this leg.'),sw:{on:qbLegsOff.indexOf(key)<0},off:qbLegsOff.indexOf(key)>=0,
+                // owner 12-01 (board 206): a plain reason instead of the dash. Box at 0 shares (its config turns the leg off) = its
+                //   signals open no position, and each engine exit is logged 'exit_no_lot'; the count of those is shown in the hover
+                nilWhy:fgHas?null:(qbBoxOff(window._qqqExec,key)?('Off on the box: it trades this leg at 0 shares, so its signals open no position'+(qbNoLotN(window._qqqExec,key)?(' ('+qbNoLotN(window._qqqExec,key)+' signalled entries skipped in the box log)'):'')+'. The switch is in the box config, not on this page.')
+                  :(legLast?('No closed trades in the chosen range - its last trade closed '+legLast+'.'):'No trades yet - the box has not closed a trade for this leg.')),
+                nilShort:fgHas?null:(qbBoxOff(window._qqqExec,key)?'0 sh on box':(legLast?'none in range':'no trades yet')),sw:{on:qbLegsOff.indexOf(key)<0},off:qbLegsOff.indexOf(key)>=0,
                 xlines:(_lgvSizedQb&&_lgvSizedQb.worstL&&_lgvSizedQb.worstL[key])?[(w=>'Sized off worst backtest loss, no stop: '+(w.pct?((w.pct*100).toFixed(2)+' % of the entry price a share (about $'+(+w.ps).toFixed(0)+' on the last trade)'):('$'+(+w.ps).toFixed(2)+' a share of risk'))+'.')(_lgvSizedQb.worstL[key])]:null,
                 sub:'',
                 value:fgHas?('<span data-qbrowequity="'+key+'" title="'+(legOpenPnl!=null?'closed trades in the range PLUS the open position now':'closed trades in the range - nothing open')+'">'+ledgerSigned(fgTot)+'</span>'):'&mdash;',cls:fgHas?ledgerCls(fgTot):'',
