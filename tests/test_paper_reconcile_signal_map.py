@@ -127,3 +127,18 @@ def test_n5_n6_are_nt_legs_only_from_their_start_date(monkeypatch):
     assert "NOISE_555_K12" not in before and "NOISE_545_K12" not in before
     on = PR.nt_legs(date(2026, 11, 23))
     assert {"NOISE_555_K12", "NOISE_545_K12", "NOISE_422"} <= on
+
+
+def test_board227_open_nt_position_shows_on_its_entry_day(tmp_path):
+    from datetime import datetime
+    fills = [
+        {"dt": datetime(2026, 11, 27, 15, 42, 14), "account": "Sim101", "instrument": "NQ 12-26",
+         "action": "BUY", "qty": 1, "price": 26526.5, "signal": "EQ", "_i": 0},
+        {"dt": datetime(2026, 11, 27, 18, 0), "account": "Sim101", "instrument": "MNQ 12-26",
+         "action": "BUY", "qty": 3, "price": 26784.0, "signal": "NZ", "_i": 1},
+        {"dt": datetime(2026, 11, 27, 18, 14), "account": "Sim101", "instrument": "MNQ 12-26",
+         "action": "SELL", "qty": 3, "price": 26756.5, "signal": "Exit", "_i": 2},
+    ]
+    op = PR.open_positions(fills)
+    assert len(op) == 1 and op[0]["instrument"] == "NQ 12-26" and op[0]["side"] == "LONG"
+    assert op[0]["date"] == "2026-11-27" and op[0]["entry_price"] == 26526.5

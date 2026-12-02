@@ -417,6 +417,33 @@ def verdict(rec, *, live_expected=True, only_legs=None):
     return out
 
 
+def open_positions(fills):
+    """Board 227: positions still open at the end of fills.csv, one per (account, instrument),
+    with the fill that opened them. nt_sync.build_trades only emits COMPLETED round trips, so
+    a multi-day NT trade (ENGU-Q's 11-27 long) was on no day's reconcile until it closed and
+    its entry day read "no signals"."""
+    from .nt_sync import _to_ny
+    out = {}
+    pos = {}
+    for f in sorted(fills, key=lambda f: (f["dt"], f.get("_i", 0))):
+        k = (f["account"], f["instrument"])
+        p = pos.get(k, 0)
+        d = f["qty"] if f["action"] == "BUY" else -f["qty"]
+        if p == 0 or (p > 0) != (p + d > 0) and p + d != 0:
+            out[k] = f                        # left flat or crossed: this fill opened it
+        pos[k] = p + d
+    res = []
+    for k, n in pos.items():
+        if n == 0:
+            continue
+        f = out[k]
+        res.append({"account": k[0], "instrument": k[1], "side": "LONG" if n > 0 else "SHORT",
+                    "qty": abs(n), "entry_price": f["price"], "signal": f.get("signal") or "",
+                    "entry_ny": _to_ny(f["dt"]).isoformat(),
+                    "date": _to_ny(f["dt"]).strftime("%Y-%m-%d")})
+    return res
+
+
 def run(target_date, report, *, fills_path=None, live_expected=True):
     """Build the reconcile block for one day's paper report. Never raises.
 
@@ -440,6 +467,21 @@ def run(target_date, report, *, fills_path=None, live_expected=True):
                      for leg, blk in (report.get("legs") or {}).items()}
     rec = match_day(shadow_by_leg, live)
     rec["verdict"] = verdict(rec, live_expected=live_expected, only_legs=nt_legs(target_date))
+    try:
+        opened = [o for o in open_positions(fills) if o["date"] == target_date.isoformat()]
+    except Exception:
+        opened = []
+    if opened:
+        for o in opened:
+            o["leg"] = leg_from_signal(o["signal"], target_date)
+        rec["open_on_demo"] = opened
+        rec["verdict"].setdefault("legs", {})
+        for o in opened:
+            if o["leg"]:
+                cur = rec["verdict"]["legs"].get(o["leg"])
+                note = "open on demo (%s %d @ %.2f, entered %s)" % (
+                    o["side"], o["qty"], o["entry_price"], o["entry_ny"][11:16])
+                rec["verdict"]["legs"][o["leg"]] = note if cur in (None, "no signals") else cur + "; " + note
     rec["n_live_trades"] = len(live)
     # Says why every decision_agree is a dash on days paper.py's Layer-3 hand-off does not
     # carry the shadow multiplier. Better a stated gap than a column nobody trusts.
