@@ -2493,7 +2493,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='93.60';
+const VERSION='93.61';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2514,6 +2514,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'93.61',date:'2026-12-01',notes:['TRADES: what you type on a trade - chart link, setup, grade, timeframe, notes - now shows after a reload. It was always saved, but the page drew the journal from an index the edit never updated; every edit, delete and file import now updates it too.','TRADES: BROKER no longer reads -- on trades imported from a Position History file; imports from NinjaTrader files are stamped NinjaTrader.']},
 {v:'93.58',date:'2026-12-01',notes:['WEBULL and NT8 PAPER chart controls: the Cumulative P and L caption line is gone (the start date is in the ALL pill hover); sizing sits on line 1 and range, chart toggles and C / N on line 2, all in one pill style.','WEBULL PAPER sidebar: a leg the box has paused reads off on box.']},
 {v:'93.57',date:'2026-12-01',notes:['WEBULL PAPER sidebar: a live leg with no figure now says why instead of a dash - 0 sh on box (the box config has it off, so its signals open nothing), none in range, or no trades yet.','Calendar: the WEEK total now covers the whole week across the month line, and the days of the other month show greyed in that row (REAL, NT8, Webull).']},
 {v:'93.55',date:'2026-12-01',notes:['PC data: the daily re-read of the run list now reads in small pages and waits 6 hours after a failure, instead of retrying every minute (it cost about 37,000 Firestore reads on Nov 30).']},
@@ -3938,6 +3939,13 @@ const _LEGACY_BROKER='NinjaTrader';
 // owner 11-17: the trade table BROKER cell is short (NT, WB); the full name rides in the hover
 function ledgerBrokerAbbr(b){b=String(b||'');const k=b.toLowerCase().replace(/[^a-z]/g,'');const M={ninjatrader:'NT',webull:'WB',interactivebrokers:'IB',ibkr:'IB',topstepx:'TSX',tradovate:'TDV',tradestation:'TS',schwab:'SCH',paper:'PAPER'};
   return M[k]||(b.length>5?b.slice(0,4).toUpperCase():b);}
+// board 211: a trade saved without a broker (an old import) is named from its source, then the journal's own rule
+//   that an unnamed futures trade is NinjaTrader (_brokerList, bScope fallbacks) - the cell no longer reads '--' for it
+function tradeBrokerName(t){if(!t)return '';if(t.broker)return String(t.broker);const s=String(t.source||'');
+  if(/webull/i.test(s))return 'Webull';
+  if(/ninja|tradovate|position_history|performance|fills/i.test(s))return 'NinjaTrader';
+  try{if(t.symbol&&isFut(t.symbol))return _LEGACY_BROKER;}catch(e){}
+  return t.account?String(t.account):'';}
 function ledgerBrokerCell(b,esc){if(!b)return '';const a=ledgerBrokerAbbr(b);return a===b?esc(b):'<span title="'+esc(b)+'">'+esc(a)+'</span>';}
 function _evBroker(ev){return (ev&&ev.broker)||_LEGACY_BROKER;}
 function scopedLedger(){return activeBroker?ledgerEvents.filter(e=>_evBroker(e)===activeBroker):ledgerEvents;}
@@ -5209,7 +5217,7 @@ function ledgerTradeListHtml(o){
     // B5: N(t) goes to the cell as it was stored - a broken value reads 'no figure', not $0.00
     pnl:t=>{const v=N(t);return '<span class="'+ledgerPnlCls(v)+'">'+ledgerSigned(v)+'</span>';},
     pts:t=>t.points==null||t.points===''?'--':((+t.points>=0?'+':'-')+Math.abs(+t.points).toFixed(2)),
-    strat:t=>t.strategy?esc(t.strategy):ledgerBrokerCell(t.broker||t.account||'',esc),
+    strat:t=>t.strategy?esc(t.strategy):ledgerBrokerCell(tradeBrokerName(t),esc),
     chart:()=>''
   };
   // a board's cell function may return null to keep the default for that row / view
@@ -8056,14 +8064,36 @@ function _bbWire(content,X){
 }
 // ONE WRITE, NO READS: put the trade the owner just changed on the index head, so the index and
 //   the collection agree. The revision moves with an increment, which needs no read of the head.
-function _tixPoke(uid,tid,fields){try{
-  const cur=Object.assign({},(window._tixRows||{})[String(tid)]||{},fields||{});
-  cur._id=String(tid);delete cur.id;
+// board 212 (owner 12-01, "my screenshot links and trade type are not saving"): an EDIT made on this page wrote the trade
+//   document but never told the index, so the next load drew the old row from the index - the inputs were saved all along,
+//   just never shown. Every page write now pokes: an edit (updateTrade), a delete (deleteTrade) and a file import too.
+//   The row sent is the WHOLE trade (what this tab holds, plus the change) - a partial row would replace the whole trade
+//   on every other tab - so an edit to a trade this tab does not hold sends nothing (the updatedAt audit catches that).
+//   Field deletes / server stamps cannot ride inside an array entry: a delete drops the key, anything else is left out.
+function _tixPoke(uid,tid,fields,deleted){try{
+  const id=String(tid);let entry;
+  if(deleted)entry={rev:0,id:id,deleted:true,web:true};
+  else{
+    const base=(window._tixRows||{})[id]||(Array.isArray(trades)?trades.find(function(x){return x&&String(x.id)===id;}):null);
+    const f=fields||{},full=f.date!=null&&f.symbol!=null;
+    if(!base&&!full)return Promise.resolve();
+    const FV=firebase.firestore.FieldValue,cur=Object.assign({},base||{});
+    Object.keys(f).forEach(function(k){const v=f[k];
+      if(v&&typeof v==='object'&&FV&&v instanceof FV){if(v.isEqual&&v.isEqual(FV.delete()))delete cur[k];return;}
+      cur[k]=v;});
+    cur._id=id;delete cur.id;
+    entry={rev:0,id:id,trade:cur,web:true};
+    // this tab sees its own change at once (the head snapshot redraws it a moment later)
+    try{if(window._tixRows&&window._tixRows[id]){const o=Object.assign({},cur);delete o._id;o.id=id;window._tixRows[id]=o;}
+      const i=Array.isArray(trades)?trades.findIndex(function(x){return x&&String(x.id)===id;}):-1;
+      if(i>=0){const o=Object.assign({},cur);delete o._id;o.id=id;trades[i]=o;}}catch(_e){}
+  }
   const H=db.collection('users').doc(uid).collection('meta').doc('trades_index');
-  return H.set({rev:firebase.firestore.FieldValue.increment(1),
-    recent:firebase.firestore.FieldValue.arrayUnion({rev:0,id:String(tid),trade:cur,web:true})},
-    {merge:true}).catch(function(){});
+  return H.set({rev:firebase.firestore.FieldValue.increment(1),updated_at:new Date().toISOString().replace(/\.\d{3}Z$/,'Z'),
+    recent:firebase.firestore.FieldValue.arrayUnion(entry)},
+    {merge:true}).catch(function(e){console.warn('[trades] index not told about '+id+':',(e&&e.message)||e);});
 }catch(e){return Promise.resolve();}}
+function _tixUid(){try{return (auth&&auth.currentUser&&auth.currentUser.uid)||null;}catch(e){return null;}}
 // ── CAN AN INDEX HIDE SOMETHING? THE AUDIT (MANAGER 2026-11-19, the hour after v91.06).
 //    The journal and the board are read from index documents that only the NEW code maintains:
 //    api/trades_index.py is told by nt_sync, webull_sync, trade_bars and the purge tool, and
@@ -8198,7 +8228,7 @@ function _tixOnHead(uid,head,fallback){
 function _tixAudit(uid,head){try{
   if(window._tixAuditing)return;window._tixAuditing=true;
   const at=_ixMs((head||{}).updated_at)||_ixMs((head||{}).built_at);
-  _ixBehind(db.collection('users').doc(uid).collection('trades'),['createdAt','date'],
+  _ixBehind(db.collection('users').doc(uid).collection('trades'),['createdAt','date','updatedAt'],
     function(id){return !!(window._tixRows||{})[String(id)];},at)
   .then(function(why){
     window._tixAuditing=false;
@@ -10533,7 +10563,9 @@ async function addTrade(t){
       if(_u&&_ref&&_ref.id)await _tixPoke(_u,_ref.id,{...t,...stamp});}catch(_e){}
   }
 }
-async function updateTrade(id,data){if(colRef)return colRef.doc(id).update(data);}
+async function updateTrade(id,data){if(!colRef)return;
+  await colRef.doc(id).update(Object.assign({},data,{updatedAt:firebase.firestore.FieldValue.serverTimestamp()}));
+  const _u=_tixUid();if(_u)await _tixPoke(_u,id,data);}
 // (sweep 3 #6) CLEAR ALL: one Firestore batch holds at most 500 writes, so a journal past 500 trades failed whole
 //   and silently. Deletes go in chunks of 450, by the ids already on the page (no re-read of the collection unless
 //   none are loaded), and any refusal is shown with how many went through.
@@ -10549,7 +10581,7 @@ async function _deleteAllTrades(){
     }
   }catch(e){alert('Delete all stopped after '+done+' of '+refs.length+' trades: '+((e&&e.message)||e));}
 }
-async function deleteTrade(id){if(colRef&&confirm('Delete this trade?'))await colRef.doc(id).delete();}
+async function deleteTrade(id){if(colRef&&confirm('Delete this trade?')){await colRef.doc(id).delete();const _u=_tixUid();if(_u)await _tixPoke(_u,id,null,true);}}
 async function addLesson(e){if(lessonRef)await lessonRef.add({...e,createdAt:firebase.firestore.FieldValue.serverTimestamp()});}
 async function deleteLesson(id){if(lessonRef&&confirm('Delete?'))await lessonRef.doc(id).delete();}
 
@@ -11636,13 +11668,20 @@ async function commitImport(r,skipApproval){
   if(r.fillUTC)_impRememberFills(r.fillUTC);
   if(r.tzNote&&['fills','chosen','hours'].includes(r.tzNote.how)&&(r.batch||[]).length+(r.merges||[]).length){try{localStorage.setItem('el_imp_tz_last',r.tzNote.tz);}catch(e){}}
   const addedIds=[];
-  const _aid=localStorage.getItem('el_account_id')||'';
-  const _brk=localStorage.getItem('el_broker_name')||'';
+  // board 211 (owner 12-01): the 11-21 Position History import saved three rows with no broker (this browser had no
+  //   el_broker_name), so BROKER read '--'. Every file type importCSV knows is a NinjaTrader / Tradovate export, so
+  //   those are stamped NinjaTrader, and with the account when the journal has exactly one NinjaTrader account.
+  const _ntFile=!!(r&&r.type&&r.type!=='generic'&&r.type!=='empty');
+  const _ntAccts=[...new Set(trades.filter(x=>x&&x.broker==='NinjaTrader'&&x.account).map(x=>String(x.account)))];
+  const _aid=localStorage.getItem('el_account_id')||(_ntFile&&_ntAccts.length===1?_ntAccts[0]:'');
+  const _brk=localStorage.getItem('el_broker_name')||(_ntFile?'NinjaTrader':'');
+  const _u=_tixUid();
   for(const t of r.batch){
     const stamp={};if(_aid&&!t.account)stamp.account=_aid;if(_brk&&!t.broker)stamp.broker=_brk;
     if(!t.buyOrderId&&t.buyFillId)stamp.buyOrderId=t.buyFillId;
     if(!t.sellOrderId&&t.sellFillId)stamp.sellOrderId=t.sellFillId;
     const ref=await colRef.add({...t,...stamp,createdAt:firebase.firestore.FieldValue.serverTimestamp()});addedIds.push(ref.id);
+    if(_u&&ref&&ref.id){try{await _tixPoke(_u,ref.id,{...t,...stamp});}catch(_e){}}
   }
   // Separate merges that need approval from safe ones
   const safeMerges=r.merges.filter(m=>!m.needsApproval||Object.keys(m.needsApproval).length===0);
@@ -20767,7 +20806,7 @@ function _hmSheetParts(t){
     ['GRADE',t.grade||'--'],
     ['SCORE',sc?String(sc.overall):'--'],
     ['RULES',_hmRulesText(t)],
-    ['BROKER',t.broker||'--'],
+    ['BROKER',tradeBrokerName(t)||'--'],
     ['ACCOUNT',t.account||'--'],
     ['BUY ORDER',t.buyOrderId||'--'],
     ['SELL ORDER',t.sellOrderId||'--'],
@@ -21095,7 +21134,7 @@ function _hmFrameCells(full){
     sym:t=>_hmEsc(t.symbol)+(isFut(t.symbol)?'':'<span class="hm-badge-s">S</span>')+(t.statsExcluded?'<span class="hm-excl-dot" title="Ignored in metrics">&#8856;</span>':''),
     size:t=>t.size!=null?_hmEsc(t.size):'--',
     pts:t=>_hmPtsText(t),
-    strat:t=>(t.broker||t.account)?ledgerBrokerCell(t.broker||t.account,_hmEsc):'--',
+    strat:t=>tradeBrokerName(t)?ledgerBrokerCell(tradeBrokerName(t),_hmEsc):'--',
     chart:(t,v)=>_hmCandleGlyph(t)+lnk(t)+((v==='table'&&full)?`<input class="inline-txt" data-field="chartUrl" data-id="${t.id}" value="${_hmEsc(t.chartUrl||'')}" placeholder="chart url" title="${t.chartUrl?_hmEsc(t.chartUrl):'Paste a chart URL'}" style="background:transparent;border:none;border-bottom:1px solid transparent;color:var(--blue);font-family:inherit;font-size:9px;width:${t.chartUrl?'34px':'62px'};padding:1px 2px;outline:none" onfocus="this.style.borderBottomColor='var(--blue)';this.style.width='170px'" onblur="this.style.borderBottomColor='transparent';this.style.width=this.value?'34px':'62px';if(this.value!==this.defaultValue){saveInlineField(this);}" onkeydown="if(event.key==='Enter')this.blur()"/>`:'')
   };
 }
