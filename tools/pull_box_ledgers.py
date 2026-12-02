@@ -69,6 +69,10 @@ FILES = [
     "cloud_signal/keel/NOISE_422_KEEL_v12_summary.json",
     # DIP #424's learned KEEL leg (shadow, 2026-10-09) -- its trades are in the shadow ledger
     "cloud_signal/keel/DIP_424K_v12_summary.json",
+    # PICK6 #511 (EODREV) Webull paper executor (MANAGER #408, 12-02): its day ledger, order
+    # state and log, so PICK6 can be checked against its real fills off the box
+    "eodrev/ledger.jsonl", "eodrev/orders_state.json", "eodrev/exec_state.json",
+    "eodrev/exec.log", "eodrev/config.json",
 ]
 DEFAULT_DEST = r"C:\EdgeLog\box_backup"
 LOG_PATH = r"C:\EdgeLog\logs\pull_box_ledgers.log"
