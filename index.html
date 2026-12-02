@@ -1123,6 +1123,25 @@ select option:checked{background:var(--bg3);color:var(--text)}
 .lg-cal-nav{background:none;border:1px solid var(--border);border-radius:999px;color:var(--text3);font-size:10px;padding:2px 9px;cursor:pointer;font-family:inherit}
 .lg-cal-nav[disabled]{opacity:.25;cursor:default}
 .lg-cal-sum{margin-left:auto;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* board 213: the multi-month calendar - span pills beside the arrows, mini months side by side (one column on a phone) */
+.lg-cal-span{display:inline-flex;gap:2px}
+.lg-cal-span button{background:none;border:none;border-radius:999px;color:var(--text5);font-size:9px;letter-spacing:.6px;line-height:14px;padding:2px 7px;cursor:pointer;font-family:inherit}
+.lg-cal-span button.active{background:color-mix(in srgb,var(--text) 12%,transparent);color:var(--text)}
+.lg-calm-wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+@media (max-width:600px){.lg-calm-wrap{grid-template-columns:1fr}.lg-calm-grid{max-width:210px}}
+.lg-calm{display:block;width:100%;text-align:left;background:none;border:1px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:10px;padding:8px 9px 9px;cursor:pointer;font-family:inherit;color:inherit}
+.lg-calm:hover{border-color:color-mix(in srgb,var(--text) 28%,transparent)}
+.lg-calm.none{opacity:.55}
+.lg-calm-hd{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.lg-calm-name{font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--text3)}
+.lg-calm-v{font-size:11px;font-variant-numeric:tabular-nums}
+.lg-calm-sub{display:block;font-size:9px;color:var(--text5);margin:2px 0 6px}
+.lg-calm-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.lg-calm-d{display:block;aspect-ratio:1;border-radius:3px;background:color-mix(in srgb,var(--text) 5%,transparent)}
+.lg-calm-d.e{background:none}
+.lg-calm-d.flat{box-shadow:inset 0 0 0 1px var(--text5)}
+.lg-calm-d.today{outline:1px solid var(--text3);outline-offset:1px}
+.lg-calm-d.cav{background-image:repeating-linear-gradient(135deg,transparent 0 2px,color-mix(in srgb,var(--yellow) 45%,transparent) 2px 3px)}
 .lg-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(0,1.15fr);gap:3px}
 .lg-cal-dow{text-align:center;font-size:9px;color:var(--text5);letter-spacing:1px;padding:2px 0}
 .lg-cal-dow.wk{border-left:1px solid var(--border2)}
@@ -2493,7 +2512,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='93.66';
+const VERSION='93.67';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2514,6 +2533,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'93.67',date:'2026-12-01',notes:['CALENDAR on REAL, NT8 and WEBULL: 1M / 3M / 6M / 12M / YTD beside the month arrows - mini months side by side, each with its total and its days coloured by money (green fill up, red ring down, deeper = bigger); tap a mini month to open it. One column on a phone.','IMPORT: a NinjaTrader file with no fee column now books both sides of a micro trade ($1.88 a round trip), as the NinjaTrader sync does.']},
 {v:'93.65',date:'2026-12-01',notes:['RESULTS tearsheet fixes from run 511 (owner 12-01, board 214). (1) DD % from high no longer shows a dash on stock runs: when the engine left no figure it is read off the saved curves at the house $100k start, marked ~. (2) The fall pane under the main P&L chart has a Fall % / Fall $ switch (% is the default, the house DD % from high) and the yellow Monte Carlo P95 line is back on it, at the crowned line size. (3) The daily bars pane says why there are no bars before WF: only walk-forward days are replayed. (4) IS and whole-run figures that come from the crowned config now count their years from where the record of that config starts (2017-03 on 511, was 2016-01), so IS ROC reads 133 not 92; LB ROC is marked as one year and the tiles explain their grey lines.']},
 {v:'93.61',date:'2026-12-01',notes:['TRADES: what you type on a trade - chart link, setup, grade, timeframe, notes - now shows after a reload. It was always saved, but the page drew the journal from an index the edit never updated; every edit, delete and file import now updates it too.','TRADES: BROKER no longer reads -- on trades imported from a Position History file; imports from NinjaTrader files are stamped NinjaTrader.']},
 {v:'93.58',date:'2026-12-01',notes:['WEBULL and NT8 PAPER chart controls: the Cumulative P and L caption line is gone (the start date is in the ALL pill hover); sizing sits on line 1 and range, chart toggles and C / N on line 2, all in one pill style.','WEBULL PAPER sidebar: a leg the box has paused reads off on box.']},
@@ -3907,6 +3927,17 @@ function _feeFill(boxId,symId,szId){const b=el(boxId);if(!b||b.dataset.auto==='0
   const f=getFee(String((el(symId)&&el(symId).value)||'').toUpperCase()),sz=parseInt(el(szId)&&el(szId).value)||1;
   b.value=(f==null)?'':String(+(f*sz).toFixed(2));}
 function getFee(sym){return instrumentFees[sym]??instrumentFees[futRoot(sym)]??null;}
+// board 211 follow-up (MANAGER GO 12-01): a NinjaTrader file with no fee column booked ONE side ($0.95) as the whole round trip, so the
+//   11-19 import read $0.95 where NinjaTrader charged $1.88. The broker fee is per SIDE - CME micros $0.95, $0.94 from 2026-07-01 (the NFA
+//   cut) - the schedule api/nt_sync.py FEE_PER_SIDE / NFA_CUT_DATE applies to every synced trade; change both together. Other
+//   symbols keep the per-contract FEES setting.
+const NT_FEE_PER_SIDE={MES:0.95,MNQ:0.95,MGC:0.95,MCL:0.95,M2K:0.95,MYM:0.95,MBT:0.95};
+function ntImportFee(sym,qty,date){
+  let r=sym;try{r=futRoot(sym);}catch(e){}
+  const s=NT_FEE_PER_SIDE[sym]??NT_FEE_PER_SIDE[r];
+  if(s==null)return +((getFee(sym)??0)*(qty||1)).toFixed(2);
+  const side=String(date||'')>='2026-07-01'?+(s-0.01).toFixed(2):s;
+  return +(side*2*(qty||1)).toFixed(2);}
 function setFavicon(dataUrl){const l=el('favicon')||document.createElement('link');l.id='favicon';l.rel='icon';l.href=dataUrl;document.head.appendChild(l);if(el('favicon')!==l)document.head.appendChild(l);}
 function updateFavicon(){
   if(!userLogo){setFavicon("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>");return;}
@@ -4599,6 +4630,12 @@ function ledgerCalendarHtml(o){
     +'<span class="lg-chev" aria-hidden="true">&#9662;</span></button>';
   if(!open)return btn+'<div class="lg-cal-panel" id="'+id+'-cal" hidden></div>';
   if(o.bare)btn='';   // owner 11-17: REAL draws the calendar always open, with no fold row and no rule above it
+  const span=ledgerCalSpan(id);
+  if(span!=='1'){const i0=ms.indexOf(mo);
+    const nav0=(dir,lbl,dis)=>'<button type="button" class="lg-cal-nav" data-lgcal="'+id+'" data-lgcalmo="'+dir+'"'+(dis?' disabled':'')+' aria-label="'+(dir<0?'earlier':'later')+' month">'+lbl+'</button>';
+    const head=(title,sum)=>btn+'<div class="lg-cal-panel" id="'+id+'-cal"><div class="lg-cal lg-cal-multi" data-lgcal="'+id+'" data-lgcalmonth="'+mo+'" data-lgcalview="'+span+'">'
+      +'<div class="lg-cal-hd"><span class="lg-cal-title">'+title+'</span>'+nav0(-1,'&#9664;',i0<=0)+nav0(1,'&#9654;',i0<0||i0>=ms.length-1)+ledgerCalSpanHtml(id,span)+'<span class="lg-cal-sum">'+sum+'</span></div>';
+    return ledgerCalMultiHtml(o,id,days,mo,span,head,(o.after||'')+'</div>');}
   const today=ledgerTodayNY(),first=new Date(Date.UTC(y,m-1,1)).getUTCDay(),nDays=new Date(Date.UTC(y,m,0)).getUTCDate();
   const slots=[];for(let i=0;i<first;i++)slots.push(null);for(let d=1;d<=nDays;d++)slots.push(d);while(slots.length%7)slots.push(null);
   let cells=['S','M','T','W','T','F','S'].map(d=>'<div class="lg-cal-dow">'+d+'</div>').join('')+'<div class="lg-cal-dow wk">WEEK</div>';
@@ -4625,7 +4662,7 @@ function ledgerCalendarHtml(o){
   const i=ms.indexOf(mo),atFirst=i<=0,atLast=i<0||i>=ms.length-1;
   const nav=(dir,lbl,dis)=>'<button type="button" class="lg-cal-nav" data-lgcal="'+id+'" data-lgcalmo="'+dir+'"'+(dis?' disabled':'')+' aria-label="'+(dir<0?'earlier':'later')+' month">'+lbl+'</button>';
   return btn+'<div class="lg-cal-panel" id="'+id+'-cal"><div class="lg-cal" data-lgcal="'+id+'" data-lgcalmonth="'+mo+'">'
-    +'<div class="lg-cal-hd"><span class="lg-cal-title">'+MN[m-1]+' '+y+'</span>'+nav(-1,'&#9664;',atFirst)+nav(1,'&#9654;',atLast)+'<span class="lg-cal-sum">'+sum+'</span></div>'
+    +'<div class="lg-cal-hd"><span class="lg-cal-title">'+MN[m-1]+' '+y+'</span>'+nav(-1,'&#9664;',atFirst)+nav(1,'&#9654;',atLast)+ledgerCalSpanHtml(id,'1')+'<span class="lg-cal-sum">'+sum+'</span></div>'
     +'<div class="lg-cal-grid">'+cells+'</div>'
     // owner 11-18: the hatch explains itself - one line under the grid and, behind a tap, each hatched day of the month with its reason
     // owner 11-21: open (amber) and fixed (blue) are counted apart, each with its own swatch; each row carries its day's swatch
@@ -4642,6 +4679,66 @@ function ledgerCalendarHtml(o){
       +'<span class="lg-help" data-lgcalhelp title="'+String(o.note||'Each cell is the money from the trades that CLOSED that day, inside the chosen range - an overnight trade counts on the day it closed, not the day it opened. The WEEK column at the right is the whole Sunday-to-Saturday week, including the greyed days of the month before or after. A hatched day carries a data caveat; hover it to read which - amber while the cause is open, blue once it is fixed. Tapping a day with trades jumps the trade list to that day and flashes it.').replace(/<[^>]*>/g,'').replace(/"/g,'&quot;')+'">?</span>'
       +'</div></div>'+(o.after||'')+'</div>';
 }
+// ── board 213 (owner 12-01): MULTI-MONTH calendar - 1M / 3M / 6M / 12M / YTD beside the month arrows, on REAL, NT8 and WEBULL ──
+// Each mini month carries its total and its days coloured by money: a green fill is an up day, a red ring a down day, deeper =
+// bigger (the ring is what MONO reads). A tap on a mini month opens it in the one-month view. The arrows still move the newest
+// month shown; the choice is kept per calendar (el_lgcal_span_<id>). A phone stacks the mini months in one column.
+const LEDGER_CAL_SPANS=['1','3','6','12','ytd'],LEDGER_CAL_SPAN_LBL={'1':'1M','3':'3M','6':'6M','12':'12M',ytd:'YTD'};
+// how each board remembers the month it shows - a mini-month tap sets it, then the board redraws
+const LEDGER_CAL_SETMONTH={
+  hm:m=>{window._hmCalMonth=m;},
+  qb:m=>{window._qqqCalMonth=m;try{localStorage.setItem('el_qb_cal_month',m);}catch(e){}},
+  p2:m=>{window._paperCalMonth=m;try{localStorage.setItem('el_lg_calmo_nt8',m);}catch(e){}}};
+function ledgerCalSpan(id){const S=window._lgCalSpan||(window._lgCalSpan={});
+  if(S[id]==null){let v=null;try{v=localStorage.getItem('el_lgcal_span_'+id);}catch(e){}S[id]=LEDGER_CAL_SPANS.indexOf(v)>=0?v:'1';}
+  return S[id];}
+function ledgerCalSetSpan(id,v){if(LEDGER_CAL_SPANS.indexOf(v)<0)return;(window._lgCalSpan||(window._lgCalSpan={}))[id]=v;try{localStorage.setItem('el_lgcal_span_'+id,v);}catch(e){}}
+// the months a span shows, oldest first, ending at the anchor month; YTD = January of the anchor year to the anchor
+function ledgerCalSpanMonths(mo,span){const y=+mo.slice(0,4),m=+mo.slice(5,7),n=span==='ytd'?m:Math.max(1,+span||1),out=[];
+  for(let k=n-1;k>=0;k--)out.push(new Date(Date.UTC(y,m-1-k,1)).toISOString().slice(0,7));return out;}
+function ledgerCalSpanHtml(id,span){
+  return '<span class="lg-cal-span" role="group" aria-label="months shown">'+LEDGER_CAL_SPANS.map(v=>'<button type="button" data-lgcal="'+id+'" data-lgcalspan="'+v+'" class="'+(v===span?'active':'')
+    +'" aria-pressed="'+(v===span)+'" title="'+(v==='ytd'?'January to this month, side by side':(v==='1'?'One month, day by day':'The last '+v+' months, side by side'))+'">'+LEDGER_CAL_SPAN_LBL[v]+'</button>').join('')+'</span>';}
+function ledgerCalMultiHtml(o,id,days,mo,span,head,after){
+  const MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],cav=o.caveats||{};
+  const months=ledgerCalSpanMonths(mo,span),today=ledgerTodayNY(),esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  const mname=s=>MS[+s.slice(5,7)-1]+' '+s.slice(0,4);
+  let tv=0,tn=0,tw=0,tl=0,max=0;
+  Object.keys(days).forEach(d=>{if(months.indexOf(d.slice(0,7))<0)return;const c=days[d];tv+=c.v;tn+=c.n;tw+=c.w;tl+=c.l;max=Math.max(max,Math.abs(c.v));});
+  const title=span==='ytd'?(mo.slice(0,4)+' YTD'):(MS[+months[0].slice(5,7)-1]+(months[0].slice(0,4)!==mo.slice(0,4)?' '+months[0].slice(0,4):'')+' &ndash; '+mname(mo));
+  const sum=tn?'<span class="'+ledgerCls(tv)+'">'+ledgerSigned(tv)+'</span><span style="color:var(--text5)"> &middot; '+tn+' trade'+(tn===1?'':'s')
+    +((tw+tl)?' &middot; '+Math.round(tw/(tw+tl)*100)+'% won':'')+'</span>':'<span style="color:var(--text5)">'+LEDGER_NO_TRADES+'</span>';
+  const minis=months.map(ym=>{
+    const y=+ym.slice(0,4),m=+ym.slice(5,7),first=new Date(Date.UTC(y,m-1,1)).getUTCDay(),nd=new Date(Date.UTC(y,m,0)).getUTCDate();
+    let v=0,n=0,w=0,l=0,cells='';
+    for(let i=0;i<first;i++)cells+='<i class="lg-calm-d e"></i>';
+    for(let d=1;d<=nd;d++){
+      const ds=ym+'-'+String(d).padStart(2,'0'),c=days[ds];let cls='lg-calm-d',st='';
+      if(c){v+=c.v;n+=c.n;w+=c.w;l+=c.l;
+        const a=Math.round(24+56*Math.min(1,max>0?Math.abs(c.v)/max:0));
+        if(Math.abs(c.v)<0.005)cls+=' flat';
+        else if(c.v>0){cls+=' up';st='background:color-mix(in srgb,var(--green) '+a+'%,transparent)';}
+        else{cls+=' down';st='box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--red) '+Math.min(95,a+16)+'%,transparent);background:color-mix(in srgb,var(--red) '+Math.round(a*0.4)+'%,transparent)';}}
+      if(ds===today)cls+=' today';if(cav[ds])cls+=' cav';
+      const tip=_lgDateLbl(ds)+': '+(c?ledgerSigned(c.v)+', '+c.n+' trade'+(c.n===1?'':'s'):'no trades')+(cav[ds]?' - '+String(cav[ds]).replace(/<[^>]*>/g,''):'');
+      cells+='<i class="'+cls+'"'+(st?' style="'+st+'"':'')+' title="'+esc(tip)+'"></i>';
+    }
+    const lbl=mname(ym)+': '+(n?ledgerSigned(v)+', '+n+' trade'+(n===1?'':'s'):'no trades')+' - tap to open this month';
+    return '<button type="button" class="lg-calm'+(n?'':' none')+'" data-lgcal="'+id+'" data-lgcalmini="'+ym+'" title="'+esc(lbl)+'" aria-label="'+esc(lbl)+'">'
+      +'<span class="lg-calm-hd"><span class="lg-calm-name">'+mname(ym)+'</span>'+(n?'<span class="lg-calm-v '+ledgerCls(v)+'">'+ledgerShortMoney(v)+'</span>':'')+'</span>'
+      +'<span class="lg-calm-sub">'+(n?n+' tr'+((w+l)?' &middot; '+Math.round(w/(w+l)*100)+'% won':''):'no trades')+'</span>'
+      +'<span class="lg-calm-grid">'+cells+'</span></button>';
+  }).join('');
+  return head(title,sum)+'<div class="lg-calm-wrap">'+minis+'</div>'
+    +'<div class="lg-cal-note">Closed-day money &middot; green = up day, red ring = down day, deeper = bigger &middot; tap a month to open it</div></div>'+after;
+}
+// one listener for every calendar: the span pills and the mini months (the boards wire their own arrows and days)
+if(!window._lgCalSpanWired){window._lgCalSpanWired=1;document.addEventListener('click',function(e){
+  const t=e.target&&e.target.closest?e.target.closest('[data-lgcalspan],[data-lgcalmini]'):null;if(!t)return;
+  const id=t.getAttribute('data-lgcal');if(!id)return;
+  if(t.hasAttribute('data-lgcalspan'))ledgerCalSetSpan(id,t.getAttribute('data-lgcalspan'));
+  else{const m=t.getAttribute('data-lgcalmini');if(/^\d{4}-\d{2}$/.test(String(m||''))){(LEDGER_CAL_SETMONTH[id]||function(){})(m);ledgerCalSetSpan(id,'1');}}
+  e.preventDefault();try{renderApp();}catch(_e){}});}
 // month arithmetic for the arrows: 'YYYY-MM' moved by n months, clamped to the months that have trades
 function ledgerCalStep(days,mo,n){const ms=ledgerCalMonths(days);if(!ms.length)return mo;let i=ms.indexOf(mo);if(i<0)i=ms.length-1;return ms[Math.max(0,Math.min(ms.length-1,i+n))];}
 // ── LEDGER shared strategy / account list (unify step 10) ──
@@ -11410,7 +11507,7 @@ function importCSV(text,label,opts){
       // else fall back to the per-instrument default. Fee column = real fee from Cash History.
       const feeRaw=parseFloat((gc2(row,['fees','fee','commission','totalfees'])||'').replace(/[$,]/g,''));
       const csvHasFee=!isNaN(feeRaw);
-      const fees=csvHasFee?+feeRaw.toFixed(2):+((getFee(useSym)??0)*(qty||1)).toFixed(2);   // B12: unknown symbol = 0, never a futures fee
+      const fees=csvHasFee?+feeRaw.toFixed(2):ntImportFee(useSym,qty,date);   // B12: unknown symbol = 0, never a futures fee; micros = both sides
       const netPnl=+(grossPnl-fees).toFixed(2);
       const existing=_impMatch(batch,date,useSym,qty,entry,exit,entryTime);
       if(existing){
@@ -11532,7 +11629,7 @@ function importCSV(text,label,opts){
       // P/L: use the CSV's P/L column directly (it's already gross P/L)
       const grossPnl=isNaN(plR)?0:+plR.toFixed(2);
       // Fees come from Cash History — use per-instrument default for now
-      const fees=+((getFee(useSym)??0)*(qty||1)).toFixed(2);   // B12; w131 #2: the default is per contract
+      const fees=ntImportFee(useSym,qty,date);   // B12; w131 #2: per contract; board 211: micros book both sides
       const netPnl=+(grossPnl-fees).toFixed(2);
       const eqPct=accountEquity>0?+((Math.abs(grossPnl)/accountEquity)*100).toFixed(2):null;
       // Dupe check
@@ -11610,7 +11707,7 @@ function importCSV(text,label,opts){
     ]));
     // Only fall back to default if column truly absent (NaN). Honor 0 fees.
     // If fee looks per-contract (very small), multiply by qty
-    let fees=isNaN(feeRaw)?+((getFee(sym)??0)*(qty||1)).toFixed(2):feeRaw;   // B12
+    let fees=isNaN(feeRaw)?ntImportFee(sym,qty,date):feeRaw;   // B12; board 211: micros book both sides
     if(!isNaN(feeRaw)&&feeRaw>0&&feeRaw<1&&qty>1) fees=feeRaw*qty; // per-contract detection
     const orderId=gc2(row,['orderid','order id','id','ordernum'])||'';
     const calc=tradeCalc(sym,dir,entry,exit,qty,fees);
