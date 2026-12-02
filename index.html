@@ -2060,6 +2060,15 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
 .qbx-ctl-row>*{margin:0!important}
 .qbx-ctl-row .lgv-bar{margin:0;flex:0 0 auto}
 .qbx-ctl-row .qbx-range-row{margin:0;flex:0 0 auto}
+/* board 209 (owner 12-01): paper ledger chart controls - sizing alone on line 1; range, chart toggles and density on line 2; ONE pill style for
+   every group (no group border, rounded pills, the same padding and gaps). RISK stays small (owner leaning toward dropping it). */
+.qbx-ctl-row.lg-chart-row{gap:6px 12px!important}
+.qbx-ctl-row>.lgv-bar{flex:1 1 100%!important;margin:0!important}
+.qbx-ctl-row .qbx-range-row{display:flex}
+.qbx-ctl-row .hm-mode,.qbx-ctl-row .lg-pills,[data-p2sec="chart"] .hm-mode,[data-p2sec="chart"] .lg-pills{display:inline-flex!important;flex-wrap:nowrap!important;gap:2px!important;border:none!important;border-radius:999px!important;padding:0!important;background:none!important;overflow:visible!important}
+.qbx-ctl-row .hm-mode button,.qbx-ctl-row .lg-pills button,[data-p2sec="chart"] .hm-mode button,[data-p2sec="chart"] .lg-pills button{padding:3px 9px!important;margin:0!important;border:none!important;border-radius:999px!important;background:none!important;font-size:9.5px!important;letter-spacing:.6px!important;line-height:14px!important;color:var(--text5)!important}
+.qbx-ctl-row .hm-mode button.active,.qbx-ctl-row .lg-pills button.active,[data-p2sec="chart"] .hm-mode button.active,[data-p2sec="chart"] .lg-pills button.active{background:color-mix(in srgb,var(--text) 12%,transparent)!important;color:var(--text)!important}
+.qbx-ctl-row .lgv-size button,[data-p2sec="chart"] .lgv-size button{padding:3px 7px!important;font-size:9px!important;letter-spacing:.3px!important}
 /* point 4: OPEN positions under the chart - one compact row each, small regular type, thin header */
 .qbx-opensec .lg-tl-dayhd{font-size:9px;letter-spacing:.4px;padding:4px 2px;border-bottom:1px solid color-mix(in srgb,var(--border) 55%,transparent)}
 .qbx-opensec .lg-tl-daylbl{font-weight:500;color:var(--text4)}
@@ -2484,7 +2493,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='93.57';
+const VERSION='93.58';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2505,6 +2514,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'93.58',date:'2026-12-01',notes:['WEBULL and NT8 PAPER chart controls: the Cumulative P and L caption line is gone (the start date is in the ALL pill hover); sizing sits on line 1 and range, chart toggles and C / N on line 2, all in one pill style.','WEBULL PAPER sidebar: a leg the box has paused reads off on box.']},
 {v:'93.57',date:'2026-12-01',notes:['WEBULL PAPER sidebar: a live leg with no figure now says why instead of a dash - 0 sh on box (the box config has it off, so its signals open nothing), none in range, or no trades yet.','Calendar: the WEEK total now covers the whole week across the month line, and the days of the other month show greyed in that row (REAL, NT8, Webull).']},
 {v:'93.55',date:'2026-12-01',notes:['PC data: the daily re-read of the run list now reads in small pages and waits 6 hours after a failure, instead of retrying every minute (it cost about 37,000 Firestore reads on Nov 30).']},
 {v:'93.53',date:'2026-11-30',notes:['NOISE as-if trades now carry each trade real entry stop (band stop), so RISK % sizes NOISE legs off it instead of the worst loss (P and L unchanged)']},
@@ -4348,9 +4358,10 @@ function ledgerHeroCells(o){
 function ledgerTodayHtml(v,pct){
   return ledgerHeroCells({label:'today',v:+v||0,pct:pct});
 }
-function ledgerRangePillsHtml(active,attr,ranges){
+function ledgerRangePillsHtml(active,attr,ranges,tips){
+  const esc=t=>String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
   return '<div class="lg-pills">'+(ranges||LEDGER_RANGES).map(r=>'<button type="button" '+attr+'="'+r+'" class="'+(active===r?'active':'')
-    +'" aria-pressed="'+(active===r)+'" title="'+(LEDGER_RANGE_LABEL[r]||r)+' - counted back from today, New York">'+r+'</button>').join('')+'</div>';
+    +'" aria-pressed="'+(active===r)+'" title="'+((tips&&tips[r])?esc(tips[r]):((LEDGER_RANGE_LABEL[r]||r)+' - counted back from today, New York'))+'">'+r+'</button>').join('')+'</div>';
 }
 // ── LEDGER shared equity chart (unify step 5) ──
 // One chart for every board: one point per day (a range of one or two days keeps every trade), a price scale on
@@ -51014,9 +51025,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 venue:(!qbRetiredNow&&!/no orders/i.test(String(caveat||'')))?{label:'BOX',tip:'Implemented: runs on the Oracle box, which places this leg’s orders on the Webull paper account.'}:null,
                 // owner 12-01 (board 206): a plain reason instead of the dash. Box at 0 shares (its config turns the leg off) = its
                 //   signals open no position, and each engine exit is logged 'exit_no_lot'; the count of those is shown in the hover
-                nilWhy:fgHas?null:(qbBoxOff(window._qqqExec,key)?('Off on the box: it trades this leg at 0 shares, so its signals open no position'+(qbNoLotN(window._qqqExec,key)?(' ('+qbNoLotN(window._qqqExec,key)+' signalled entries skipped in the box log)'):'')+'. The switch is in the box config, not on this page.')
+                nilWhy:fgHas?null:(qbBoxOff(window._qqqExec,key)?('Off on the box: its config has this leg paused at 0 shares, so its signals open no position'+(qbNoLotN(window._qqqExec,key)?(' ('+qbNoLotN(window._qqqExec,key)+' signalled entries skipped in the box log)'):'')+'. Turning it back on is a box change, not a switch on this page.')
                   :(legLast?('No closed trades in the chosen range - its last trade closed '+legLast+'.'):'No trades yet - the box has not closed a trade for this leg.')),
-                nilShort:fgHas?null:(qbBoxOff(window._qqqExec,key)?'0 sh on box':(legLast?'none in range':'no trades yet')),sw:{on:qbLegsOff.indexOf(key)<0},off:qbLegsOff.indexOf(key)>=0,
+                nilShort:fgHas?null:(qbBoxOff(window._qqqExec,key)?'off on box':(legLast?'none in range':'no trades yet')),sw:{on:qbLegsOff.indexOf(key)<0},off:qbLegsOff.indexOf(key)>=0,
                 xlines:(_lgvSizedQb&&_lgvSizedQb.worstL&&_lgvSizedQb.worstL[key])?[(w=>'Sized off worst backtest loss, no stop: '+(w.pct?((w.pct*100).toFixed(2)+' % of the entry price a share (about $'+(+w.ps).toFixed(0)+' on the last trade)'):('$'+(+w.ps).toFixed(2)+' a share of risk'))+'.')(_lgvSizedQb.worstL[key])]:null,
                 sub:'',
                 value:fgHas?('<span data-qbrowequity="'+key+'" title="'+(legOpenPnl!=null?'closed trades in the range PLUS the open position now':'closed trades in the range - nothing open')+'">'+ledgerSigned(fgTot)+'</span>'):'&mdash;',cls:fgHas?ledgerCls(fgTot):'',
@@ -51244,8 +51255,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             return lgvBarHtml('qb',{whatifOk:_lgvShQbMem.length>0,fixedWord:'10 sh',sizeTip:tip,sized:Z,whatifTip:'LIVE + '+_lgvShQbMem.map(x=>x.name).join(', ')+' (simulated, never the account).'});})();
           // owner 11-25 (point 3): ONE control row above the chart - VIEW | SIZING | range pills | chart toggles | density
           const qbCtlRow='';   // the controls ride in the chart row itself (owner 11-25: ONE row)
-          const qbChartRow=(leg,capHtml)=>'<div class="lg-chart-row qbx-ctl-row">'+_lgvBarQb+'<div class="qbx-range-row">'+ledgerRangePillsHtml(qbRange,'data-qbrange')+'</div>'+ledgerChartOptsHtml('qb')+(leg?'<div class="lg-legend-slot" id="qb-lg-legend"></div>':'')
-            +'<div class="lg-chart-foot lg-chart-rowcap" data-lgchartfoot="qb"><span class="lg-chart-cap">'+(capHtml||'')+'</span></div></div>';
+          // board 209 (owner 12-01): the 'Cumulative P&L since ...' line is gone - the start date and what the lines mean sit in the ALL pill's hover
+          const qbAllTip=()=>'All trades since '+String(naS(QE.live_from)).replace(/<[^>]*>/g,'')+' (the first paper trade). Solid line = account equity (closed + open); dotted = each strategy (closed'+(posCount>0?', plus its open lots':'')+').';
+          const qbChartRow=(leg,capHtml)=>'<div class="lg-chart-row qbx-ctl-row">'+_lgvBarQb+'<div class="qbx-range-row">'+ledgerRangePillsHtml(qbRange,'data-qbrange',null,{ALL:qbAllTip()})+'</div>'+ledgerChartOptsHtml('qb')+(leg?'<div class="lg-legend-slot" id="qb-lg-legend"></div>':'')
+            +'</div>';
           const qbRangeCap=(qbRange&&qbRange!=='ALL')?('Cumulative P&amp;L, '+qbRangeWord):('Cumulative P&amp;L since '+naS(QE.live_from));
           const qbRangeCapFull=((qbRange&&qbRange!=='ALL')?('Cumulative P&L, '+qbRangeWord+', counted from the start of the range'):('Cumulative P&L since '+naS(QE.live_from)))
             +' \u00b7 solid = account equity (closed + open) \u00b7 dotted = each strategy (closed'+(posCount>0?', plus its open lots where it holds some':'')+')';
@@ -53701,9 +53714,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       // LEDGER step 12: the chart and, under it, the shared chart foot with what the lines mean (it used to ride on the pills row)
       // owner 10-31 ('clean this up', same as Webull): one short caption with the full words behind a ? hover; the range pills share one
       // line with the legend UNDER the chart (.lg-chart-row), so _rhTabs is built here, before the chart html that holds it
-      const _rhTabs='<div class="p2ctl" data-p2range data-p2sec="pills">'+ledgerRangePillsHtml(_pcw,'data-pcwin')+'</div>';
+      const _rhTabs='<div class="p2ctl" data-p2range data-p2sec="pills">'+ledgerRangePillsHtml(_pcw,'data-pcwin',null,{ALL:'All trades'+(_allDates.length?(' since '+_allDates[0]):'')+'. Solid line = all book legs; dotted = each strategy; hatched = a day with a data caveat (amber = cause open, blue = fixed).'})+'</div>';
       // owner 10-31 18:00: the caption + ? ride at the right end of the chart's own row (pills, legend, caption) - no separate chart foot
-      const _rhFoot='<div class="lg-chart-foot lg-chart-rowcap" data-lgchartfoot="p2"><span class="lg-chart-cap"><span class="p2rhkey">Cumulative P&amp;L, '+(LEDGER_RANGE_LABEL[_pcw]||_pcw)+'</span>'
+      const _rhFoot='';   // board 209 (owner 12-01): the caption line is gone; its words are in the ALL pill hover
+      const _rhFootOld='<div class="lg-chart-foot lg-chart-rowcap" data-lgchartfoot="p2"><span class="lg-chart-cap"><span class="p2rhkey">Cumulative P&amp;L, '+(LEDGER_RANGE_LABEL[_pcw]||_pcw)+'</span>'
         +'<span class="lg-help" data-p2caphelp title="solid line = all book legs \u00b7 dotted = each strategy \u00b7 hatched = a day with a data caveat (a roll-splice trade or a look-ahead ORB trade; hover the column to see which) \u00b7 amber hatch = cause still open, blue hatch = cause fixed \u00b7 hover the chart to scrub">?</span></span></div>';
       // v91.81: the VIEW + SIZING bar at the top of the chart card
       const _lgvSizeTipP2=_lgvSizedP2?('Start '+ledgerMoney(_lgvSizedP2.start)+' (the NT8 % base) compounding on closed trades, 0.1 NQ steps, 10 NQ cap. '
