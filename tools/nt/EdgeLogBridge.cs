@@ -61,7 +61,7 @@ namespace NinjaTrader.NinjaScript.AddOns
 {
     public class EdgeLogBridge : AddOnBase
     {
-        private const string Version   = "2.2";
+        private const string Version   = "2.3";
         private const int    Port      = 8391;
         private const string LogPath   = @"C:\EdgeLog\bridge.log";
         private const string ConfPath  = @"C:\EdgeLog\bridge.json";
@@ -252,10 +252,10 @@ namespace NinjaTrader.NinjaScript.AddOns
                 case "/dialogs":     Respond(s, 200, Dialogs());               return;
                 case "/strategy/enable":
                     if (!post) { Respond(s, 405, "{\"error\":\"POST only\"}"); return; }
-                    StrategyLifecycle(s, q.ContainsKey("name") ? q["name"] : "", true); return;
+                    StrategyLifecycle(s, q.ContainsKey("name") ? q["name"] : "", true, q); return;
                 case "/strategy/disable":
                     if (!post) { Respond(s, 405, "{\"error\":\"POST only\"}"); return; }
-                    StrategyLifecycle(s, q.ContainsKey("name") ? q["name"] : "", false); return;
+                    StrategyLifecycle(s, q.ContainsKey("name") ? q["name"] : "", false, q); return;
                 case "/connections/startup":
                     if (!post) { Respond(s, 405, "{\"error\":\"POST only\"}"); return; }
                     // Experiment, honestly labelled: ConnectOnStartup is writable, but
@@ -527,8 +527,12 @@ namespace NinjaTrader.NinjaScript.AddOns
         private static readonly Dictionary<string, StrategyBase> _parked =
             new Dictionary<string, StrategyBase>(StringComparer.OrdinalIgnoreCase);
 
-        private void StrategyLifecycle(NetworkStream s, string name, bool enable)
+        private void StrategyLifecycle(NetworkStream s, string name, bool enable, Dictionary<string, string> q)
         {
+            // v2.3 L7 TOKEN: lifecycle needs ?token= equal to C:\EdgeLog\bridge_token.txt (fail closed).
+            string tokErr = CheckLifecycleToken(q);
+            if (tokErr != null) { Respond(s, 403, "{\"error\":" + J(tokErr) + "}"); Log("lifecycle REFUSED " + name + ": " + tokErr); return; }
+            bool dryRun = q != null && q.ContainsKey("dry_run") && q["dry_run"] == "1";
             if (string.IsNullOrEmpty(name)) { Respond(s, 400, "{\"error\":\"name is required\"}"); return; }
             StrategyBase sb = null; string where = null;
             // 1) enabled instances: the account collections
@@ -648,6 +652,22 @@ namespace NinjaTrader.NinjaScript.AddOns
                 }
             }
 
+            // v2.3 L8 OPEN-POSITION GUARD (enable only): if the account already holds the
+            // strategy's instrument, enable ONLY an AdoptAccountPosition strategy whose
+            // ENGU-Q state file agrees with the account. Any doubt refuses.
+            if (enable)
+            {
+                string pg = PositionGuard(sb);
+                if (pg != null) { Respond(s, 409, "{\"error\":" + J(pg) + "}"); Log("enable REFUSED " + name + ": " + pg); return; }
+            }
+            if (dryRun)
+            {
+                Log("lifecycle DRY-RUN " + (enable ? "ENABLE" : "DISABLE") + " " + name + " via " + where + " - all gates passed");
+                Respond(s, 200, "{\"ok\":true,\"dry_run\":true,\"would\":" + J(enable ? "enable" : "disable")
+                     + ",\"found_in\":" + J(where) + ",\"account\":" + J(acctName) + "}");
+                return;
+            }
+
             string err = null;
             try
             {
@@ -680,6 +700,51 @@ namespace NinjaTrader.NinjaScript.AddOns
             Log("lifecycle " + (enable ? "ENABLE" : "DISABLE") + " " + name + " via " + where);
             Respond(s, 200, "{\"ok\":true,\"found_in\":" + J(where)
                  + ",\"note\":\"poll /strategies to confirm state\"}");
+        }
+
+        private const string TokenPath = @"C:\EdgeLog\bridge_token.txt";
+        private const string EnguqStatePath = @"C:\EdgeLog\enguq_state.json";
+
+        private static string CheckLifecycleToken(Dictionary<string, string> q)
+        {
+            string want;
+            try { want = File.Exists(TokenPath) ? File.ReadAllText(TokenPath).Trim() : ""; } catch { want = ""; }
+            if (want.Length < 16) return "no bridge_token.txt (16+ chars) - lifecycle refuses everything until it exists";
+            string got = q != null && q.ContainsKey("token") ? q["token"] : "";
+            return string.Equals(got, want, StringComparison.Ordinal) ? null : "bad or missing token";
+        }
+
+        /// <summary>null = safe to enable. Refuses when the account holds the strategy's
+        /// instrument unless StartBehavior is AdoptAccountPosition and, for ENGU-Q only,
+        /// the state file agrees (inPos, qty, instrument, written within 7 days).</summary>
+        private string PositionGuard(StrategyBase sb)
+        {
+            try
+            {
+                var acct = sb.Account; var inst = sb.Instrument;
+                if (acct == null || inst == null) return "cannot read the strategy's account/instrument - refusing";
+                int held = 0;
+                lock (acct.Positions)
+                    foreach (var p in acct.Positions)
+                        if (p.Instrument != null && p.Instrument.FullName == inst.FullName && p.MarketPosition != MarketPosition.Flat)
+                            held += p.MarketPosition == MarketPosition.Long ? p.Quantity : -p.Quantity;
+                if (held == 0) return null;
+                if (sb.StartBehavior != StartBehavior.AdoptAccountPosition)
+                    return "account " + acct.Name + " holds " + held + " " + inst.FullName + " and " + sb.Name + " is not AdoptAccountPosition";
+                if (sb.Name.IndexOf("ENGUQ", StringComparison.OrdinalIgnoreCase) < 0)
+                    return "open position: only ENGU-Q has a state file to cross-check - refusing " + sb.Name;
+                if (!File.Exists(EnguqStatePath)) return "open position but no enguq_state.json - refusing";
+                if ((DateTime.Now - File.GetLastWriteTime(EnguqStatePath)).TotalDays > 7) return "enguq_state.json older than 7 days - refusing";
+                string t = File.ReadAllText(EnguqStatePath).Replace(" ", "");
+                if (t.IndexOf("\"inPos\":true", StringComparison.Ordinal) < 0) return "state file says flat but account holds " + held + " - refusing";
+                string qs = "\"qty\":" + Math.Abs(held);
+                if (t.IndexOf(qs + ",", StringComparison.Ordinal) < 0 && t.IndexOf(qs + "}", StringComparison.Ordinal) < 0)
+                    return "state file qty does not match the account (" + held + ") - refusing";
+                if (t.IndexOf("\"instrument\":\"" + inst.FullName + "\"", StringComparison.Ordinal) < 0)
+                    return "state file instrument does not match " + inst.FullName + " - refusing";
+                return null;
+            }
+            catch (Exception ex) { return "position guard error (" + ex.Message + ") - refusing"; }
         }
 
         // ── strategy PARAMETERS — read, and (gated) write ────────────────────────
