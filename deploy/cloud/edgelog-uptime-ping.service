@@ -1,0 +1,11 @@
+[Unit]
+Description=Board 205 outside watcher: ping the external heartbeat (healthchecks.io) so a dead box pages the phone with the PC off
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=__EDGELOG_USER__
+# The ping URL is the owner's secret: one line in __EDGELOG_HOME__/uptime/ping_url (mode 600), never in git.
+# Box up + executor active -> ping OK; executor not active -> ping /fail (pages at once).
+# No URL file -> exit 0 quietly (not wired yet). curl output is discarded so the URL is never logged.
+ExecStart=/bin/sh -c 'f=__EDGELOG_HOME__/uptime/ping_url; [ -s "$f" ] || exit 0; u=$(head -n1 "$f"); if systemctl is-active --quiet edgelog-qqq-exec; then s=""; else s="/fail"; fi; curl -fsS -m 10 --retry 3 -o /dev/null "$u$s" >/dev/null 2>&1 || echo "uptime ping failed"'

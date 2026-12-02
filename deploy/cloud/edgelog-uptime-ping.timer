@@ -1,0 +1,11 @@
+[Unit]
+Description=Board 205 outside watcher, every 5 minutes, all day
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=5min
+AccuracySec=15s
+Unit=edgelog-uptime-ping.service
+
+[Install]
+WantedBy=timers.target
