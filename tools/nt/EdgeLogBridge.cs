@@ -527,12 +527,12 @@ namespace NinjaTrader.NinjaScript.AddOns
         private static readonly Dictionary<string, StrategyBase> _parked =
             new Dictionary<string, StrategyBase>(StringComparer.OrdinalIgnoreCase);
 
-        private void StrategyLifecycle(NetworkStream s, string name, bool enable, Dictionary<string, string> q)
+        private void StrategyLifecycle(NetworkStream s, string name, bool enable, Dictionary<string, string> rq)
         {
             // v2.3 L7 TOKEN: lifecycle needs ?token= equal to C:\EdgeLog\bridge_token.txt (fail closed).
-            string tokErr = CheckLifecycleToken(q);
+            string tokErr = CheckLifecycleToken(rq);
             if (tokErr != null) { Respond(s, 403, "{\"error\":" + J(tokErr) + "}"); Log("lifecycle REFUSED " + name + ": " + tokErr); return; }
-            bool dryRun = q != null && q.ContainsKey("dry_run") && q["dry_run"] == "1";
+            bool dryRun = rq != null && rq.ContainsKey("dry_run") && rq["dry_run"] == "1";
             if (string.IsNullOrEmpty(name)) { Respond(s, 400, "{\"error\":\"name is required\"}"); return; }
             StrategyBase sb = null; string where = null;
             // 1) enabled instances: the account collections
@@ -740,11 +740,25 @@ namespace NinjaTrader.NinjaScript.AddOns
                 string qs = "\"qty\":" + Math.Abs(held);
                 if (t.IndexOf(qs + ",", StringComparison.Ordinal) < 0 && t.IndexOf(qs + "}", StringComparison.Ordinal) < 0)
                     return "state file qty does not match the account (" + held + ") - refusing";
-                if (t.IndexOf("\"instrument\":\"" + inst.FullName + "\"", StringComparison.Ordinal) < 0)
+                if (t.IndexOf("\"instrument\":\"" + inst.FullName.Replace(" ", "") + "\"", StringComparison.Ordinal) < 0)
                     return "state file instrument does not match " + inst.FullName + " - refusing";
+                // side: ENGU-Q's stop sits below entry when long, above when short
+                double ep = StateNum(t, "ep"), sl = StateNum(t, "sl");
+                if (double.IsNaN(ep) || double.IsNaN(sl) || ep == sl) return "state file has no usable ep/sl to infer side - refusing";
+                if ((sl < ep) != (held > 0)) return "state file side does not match account (" + held + ") - refusing";
                 return null;
             }
             catch (Exception ex) { return "position guard error (" + ex.Message + ") - refusing"; }
+        }
+
+        private static double StateNum(string t, string key)
+        {
+            int i = t.IndexOf("\"" + key + "\":", StringComparison.Ordinal);
+            if (i < 0) return double.NaN;
+            i += key.Length + 3; int j = i;
+            while (j < t.Length && "-0123456789.eE+".IndexOf(t[j]) >= 0) j++;
+            double v;
+            return double.TryParse(t.Substring(i, j - i), NumberStyles.Float, CultureInfo.InvariantCulture, out v) ? v : double.NaN;
         }
 
         // ── strategy PARAMETERS — read, and (gated) write ────────────────────────

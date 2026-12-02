@@ -20,7 +20,7 @@ def test_client_defaults_to_dry_run():
 
 def test_token_checked_before_anything():
     b = _lifecycle_body()
-    assert b.index("CheckLifecycleToken(q)") < b.index("Account.All")
+    assert b.index("CheckLifecycleToken(rq)") < b.index("Account.All")
 
 
 def test_guards_run_before_dispatch_and_dry_run_stops_before_it():
