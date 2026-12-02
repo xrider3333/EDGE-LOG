@@ -119,7 +119,23 @@ TIMEOUT_SEC = 10          # the old _ntfy_post's timeout, not the helper's defau
 REPEAT_SEC = ntfy_push.DAY_S
 WAKE = "wake the PC and open NinjaTrader"
 # dedupe problem ids -> ntfy_push.RANK of the push each one causes
-KIND_RANK = {"offline": 0, "running": 2, "unknown": 2, "position": 3, "night": 0}
+KIND_RANK = {"offline": 0, "running": 2, "unknown": 2, "position": 3, "night": 0, "pc_off": 0}
+
+# Board 225 (owner 12-02): a silent meta/nt_bridge means the PC itself stopped writing -- the
+# runner publishes that doc even while NinjaTrader is closed. Outside the US session that is the
+# PC switched off for the night, not a fault: Sim101 is simulated inside NinjaTrader, so nothing
+# fills while it is off, and ENGU-Q re-adopts its trade and re-places its stop on start (seen
+# 12-02 06:50). It used to page URGENT at 02:27 for exactly that. Inside the session the old
+# rules stand.
+SESSION_ET = (9 * 60, 16 * 60 + 15)     # 09:00-16:15 ET, weekdays
+
+
+def in_session(now_ts):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    t = datetime.fromtimestamp(now_ts, ZoneInfo("America/New_York"))
+    m = t.hour * 60 + t.minute
+    return t.weekday() < 5 and SESSION_ET[0] <= m < SESSION_ET[1]
 
 
 def _get_firestore_client():
@@ -240,6 +256,9 @@ def classify(rep, bridge_data, positions, now_ts=None):
         return None
     if now_ts is not None and night_window(bridge_data, now_ts):
         return "night"
+    if now_ts is not None and not in_session(now_ts) and (
+            (positions is not None and positions.get("open")) or running_names(rep, bridge_data)):
+        return "pc_off"
     if positions is not None and positions.get("open"):
         return "position"
     if running_names(rep, bridge_data):
@@ -260,6 +279,13 @@ def build_note(kind, rep, bridge_data, positions, since_epoch, now_ts):
         return ntfy_push.plain(AREA, "night mode until %s" % until, trading,
                                "The PC has been silent since %s; NinjaTrader starts again at %s." % (since, until),
                                "nothing", priority="low")
+    if kind == "pc_off":
+        held = _position_phrase((positions or {}).get("open") or []) if (positions or {}).get("open") else None
+        trading = ("paper only - %s is frozen while NinjaTrader is off; ENGU-Q picks it up with its stop at start" % held
+                   if held else "paper only - nothing fills while NinjaTrader is off")
+        return ntfy_push.plain(AREA, "PC off", trading,
+                               "The PC has been off since %s (outside market hours)." % since,
+                               "nothing - start the PC before the open", priority="low")
     if kind == "offline":
         problem = (("NinjaTrader was closed and the PC has been silent since %s." % since)
                    if nt_was_closed(bridge_data) else

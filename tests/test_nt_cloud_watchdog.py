@@ -19,6 +19,13 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 import tools.nt_cloud_watchdog as cw  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _in_session(monkeypatch, request):
+    # these tests pin the IN-SESSION rules; board 225's pc_off test sets its own clock
+    if "board225" not in request.node.name:
+        monkeypatch.setattr(cw, "in_session", lambda now_ts: True)
 from api import ntfy_push  # noqa: E402
 
 UTC = dt.timezone.utc
@@ -357,3 +364,16 @@ def test_low_night_note_says_an_open_trade_keeps_its_stop(monkeypatch):
     assert note["priority"] == "low" and ntfy_push.lint(note) == []
     assert note["message"].split("\n")[0] == \
         "Trading: AFFECTED - an open paper trade keeps its stop, but nothing trails it until 05:45."
+
+
+def test_board225_silent_outside_the_session_is_a_calm_pc_off_note():
+    night = utc_epoch(2026, 12, 2, 9, 27)          # 04:27 ET: the 02:27 MST urgent page
+    rep = {"severity": "down", "stale_minutes": 230, "last_realtime_strategies": ["EdgeLogENGUQ1m"]}
+    bridge = {"up": True, "positions": [{"account": "Sim101", "instrument": "NQ 12-26",
+                                         "side": "Long", "qty": 1}]}
+    kind = cw.classify(rep, bridge, {"open": bridge["positions"]}, night)
+    assert kind == "pc_off"
+    note = cw.build_note(kind, rep, bridge, {"open": bridge["positions"]}, night - 230 * 60, night)
+    assert "PC off" in str(note) and "urgent" not in str(note)
+    # same state inside the session still pages
+    assert cw.classify(rep, bridge, {"open": bridge["positions"]}, utc_epoch(2026, 12, 2, 16, 0)) == "position"

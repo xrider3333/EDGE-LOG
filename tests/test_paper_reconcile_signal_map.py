@@ -113,8 +113,16 @@ def test_n5_n6_map_to_the_keel_legs():
     assert "N5" in PR.NT_LEG_SIGNALS and "N6" in PR.NT_LEG_SIGNALS
 
 
-def test_n5_n6_are_nt_legs_only_from_their_start_date():
-    assert PR.N5_START_DATE == "2026-11-23" and PR.N6_START_DATE == "2026-11-23"
+def test_n4_n5_n6_not_live_until_compiled():
+    # board 225: not compiled in NT yet, so their book trades are never "the demo never took"
+    assert PR.N4_START_DATE == PR.N5_START_DATE == PR.N6_START_DATE == PR.NOT_LIVE
+    legs = PR.nt_legs(date(2026, 12, 1))
+    assert not {"NOISE_555_K12", "NOISE_545_K12", "NOISE_422"} & legs and "ENGUQ_335" in legs
+
+
+def test_n5_n6_are_nt_legs_only_from_their_start_date(monkeypatch):
+    for k in ("N4", "N5", "N6"):
+        monkeypatch.setitem(PR._NT_START, k, "2026-11-23")
     before = PR.nt_legs(date(2026, 11, 20))
     assert "NOISE_555_K12" not in before and "NOISE_545_K12" not in before
     on = PR.nt_legs(date(2026, 11, 23))

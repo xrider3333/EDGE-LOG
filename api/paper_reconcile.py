@@ -139,10 +139,14 @@ def _map_signal(sig, trade_date=None):
 NT_LEG_SIGNALS = ("NZ", "N4", "N5", "N6", "EQ")
 # EdgeLogNOISE422 (#422, N4) trades on NT from this session on (owner F5 + second chart);
 # before it, NOISE_422 book trades are not NT problems. Move it if the go-live slips.
-N4_START_DATE = "2026-11-23"
-# EdgeLogNOISE555K (N5) and EdgeLogNOISE545K (N6) trade on NT from this session on (owner 11-22).
-N5_START_DATE = "2026-11-23"
-N6_START_DATE = "2026-11-23"
+# Board 225 (12-02): the owner's F5 for these three (board 116) has NOT happened yet -- they sat
+# in the nt_stage folder while every day since 11-23 reported their book trades as "the demo
+# never took" (+$5,920 on 12-01). Set each date to the compile session once it is done.
+NOT_LIVE = "9999-12-31"
+N4_START_DATE = NOT_LIVE
+# EdgeLogNOISE555K (N5) and EdgeLogNOISE545K (N6): staged with N4, same compile.
+N5_START_DATE = NOT_LIVE
+N6_START_DATE = NOT_LIVE
 _NT_START = {"N4": N4_START_DATE, "N5": N5_START_DATE, "N6": N6_START_DATE}
 
 
