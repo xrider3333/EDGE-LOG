@@ -191,18 +191,18 @@ def notes_for(events, now_ts=None):
         since = ""
         if starts:
             since = " since %s%s" % (starts[0], " or earlier" if any(e.get("lower") for e in gap) else "")
-        out.append(ntfy_push.plain(
-            AREA, "data gap", None,
-            "Order-flow data is missing on %s%s (%d%% of bars have it)." % (_join([e["inst"] for e in gap]), since, have),
-            "nothing - it usually recovers by itself, and you get a message when it does"))
+        out.append(ntfy_push.simple(
+            "Order flow: data gap",
+            "Order-flow data is missing on %s%s (%d%% of bars have it)" % (_join([e["inst"] for e in gap]), since, have),
+            trading=None, you="nothing - it usually fixes itself, and you get a note when it does"))
     back = [e for e in events if e["kind"] == "back"]
     if back:
         since = next((e["since"] for e in back if e.get("since")), None)
-        out.append(ntfy_push.plain(
-            AREA, "OK", None,
-            "Order-flow data is back on %s%s; the gap stays empty." % (
+        out.append(ntfy_push.simple(
+            "Order flow: OK",
+            "Order-flow data is back on %s%s" % (
                 _join([e["inst"] for e in back]), " (it was missing from %s)" % since if since else ""),
-            "nothing"))
+            trading=None, you="nothing"))
     return out
 
 
@@ -213,7 +213,20 @@ def _night_cover():
     not judged - a night is not a gap."""
     try:
         from api import nt_night_mode
-        return nt_night_mode.covered_fn(grace_min=nt_night_mode.ORDERFLOW_GRACE_MIN)
+        night = nt_night_mode.covered_fn(grace_min=nt_night_mode.ORDERFLOW_GRACE_MIN)
+    except Exception:
+        night = lambda ts: False                                     # noqa: E731
+    pc = _pc_off_cover()
+    return lambda ts: night(ts) or pc(ts)
+
+
+def _pc_off_cover():
+    """f(bar epoch) -> True inside a stretch the PC was OFF (api/pc_heartbeat's local gaps, board
+    205) or its first GRACE_SEC after the wake: the chart back-fills those bars without ticks, which
+    is the PC being off, not an order-flow fault. Not installed / unreadable = covers nothing."""
+    try:
+        from api import pc_heartbeat
+        return pc_heartbeat.covered_fn()
     except Exception:
         return lambda ts: False
 

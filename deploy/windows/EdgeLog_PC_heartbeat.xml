@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Scheduled task "EdgeLog PC heartbeat" (board 205) - tools/pc_heartbeat.py writes the PC's alive
+  stamp to the box (~/edgelog/pc_heartbeat/stamp.json) every 5 minutes, plus at logon and on
+  resume from sleep. The box treats a stamp older than 15 minutes as "the PC is off": the
+  PC-dependent alerts fold into ONE quiet "PC is off" note, then ONE "PC is back" note.
+  Same principal / pythonw / no-console setup as "EdgeLog Webull freshness".
+  Register (PowerShell, as the owner, once, after pulling main):
+    Register-ScheduledTask -TaskName "EdgeLog PC heartbeat" -Xml (Get-Content -Raw "C:\Users\xride\OneDrive\Desktop\EDGE-LOG\deploy\windows\EdgeLog_PC_heartbeat.xml")
+  Check:   schtasks /Query /TN "EdgeLog PC heartbeat" /V /FO LIST
+  Run now: schtasks /Run /TN "EdgeLog PC heartbeat"; then on the box
+           cat ~/edgelog/pc_heartbeat/stamp.json  (epoch = just now)
+  Remove:  schtasks /Delete /TN "EdgeLog PC heartbeat" /F
+-->
+<Task version="1.4" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Description>EDGE-LOG PC heartbeat: writes the PC alive stamp to the cloud box every 5 minutes (board 205).</Description>
+    <URI>\EdgeLog PC heartbeat</URI>
+  </RegistrationInfo>
+  <Triggers>
+    <TimeTrigger>
+      <Repetition>
+        <Interval>PT5M</Interval>
+        <StopAtDurationEnd>false</StopAtDurationEnd>
+      </Repetition>
+      <StartBoundary>2026-10-05T07:00:00</StartBoundary>
+      <Enabled>true</Enabled>
+    </TimeTrigger>
+    <LogonTrigger>
+      <Enabled>true</Enabled>
+      <UserId>S-1-5-21-2244472808-2525872006-826183432-1001</UserId>
+      <Delay>PT2M</Delay>
+    </LogonTrigger>
+    <EventTrigger>
+      <Enabled>true</Enabled>
+      <Delay>PT2M</Delay>
+      <Subscription>&lt;QueryList&gt;&lt;Query Id="0" Path="System"&gt;&lt;Select Path="System"&gt;*[System[Provider[@Name='Microsoft-Windows-Power-Troubleshooter'] and EventID=1]]&lt;/Select&gt;&lt;/Query&gt;&lt;/QueryList&gt;</Subscription>
+    </EventTrigger>
+  </Triggers>
+  <Principals>
+    <Principal id="Author">
+      <UserId>S-1-5-21-2244472808-2525872006-826183432-1001</UserId>
+      <LogonType>InteractiveToken</LogonType>
+      <RunLevel>LeastPrivilege</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <AllowHardTerminate>true</AllowHardTerminate>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>
+    <IdleSettings>
+      <StopOnIdleEnd>false</StopOnIdleEnd>
+      <RestartOnIdle>false</RestartOnIdle>
+    </IdleSettings>
+    <AllowStartOnDemand>true</AllowStartOnDemand>
+    <Enabled>true</Enabled>
+    <Hidden>false</Hidden>
+    <RunOnlyIfIdle>false</RunOnlyIfIdle>
+    <WakeToRun>false</WakeToRun>
+    <ExecutionTimeLimit>PT3M</ExecutionTimeLimit>
+    <Priority>7</Priority>
+  </Settings>
+  <Actions Context="Author">
+    <Exec>
+      <Command>C:\Users\xride\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\pythonw.exe</Command>
+      <Arguments>"C:\Users\xride\OneDrive\Desktop\EDGE-LOG\tools\pc_heartbeat.py"</Arguments>
+      <WorkingDirectory>C:\Users\xride\OneDrive\Desktop\EDGE-LOG</WorkingDirectory>
+    </Exec>
+  </Actions>
+</Task>

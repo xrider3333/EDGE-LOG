@@ -684,12 +684,10 @@ def test_one_push_per_missed_night_and_none_at_a_later_age(tmp_path, monkeypatch
     assert len(h.pushes) == 1
     p = h.pushes[0]
     assert p["title"] == "QQQ book: CHECK NOW" and p["priority"] == "high"
-    assert p["message"] == ("Trading: AFFECTED - NOISE trades on the fixed size tilts only until "
-                            "the upload lands and its sizing model is rebuilt.\n"
-                            "The PC's after-close NQ data upload did not reach the cloud box.\n"
-                            "Do: run the upload on the PC before 15:30, or ask Claude "
-                            "(PAPER-WB chat).")
-    assert ntfy_push.lint(p) == []
+    assert p["message"] == ("NQ data for Mon never reached the box\n"
+                            "Trading: AFFECTED - NOISE uses fixed sizes until the data lands\n"
+                            "You: run the NQ upload on the PC before 15:30")
+    assert ntfy_push.lint_simple(p) == []
 
     # 18:30 ET: the KEEL build loads the stale master -- marker, log, NO push
     monkeypatch.setattr(np_mod, "push", boom)
@@ -735,9 +733,9 @@ def test_a_cut_short_upload_is_named_from_the_marker(tmp_path):
     out = h.run()
     assert "nq_master" in {r["key"] for r in out["opened"]}
     assert len(h.pushes) == 1
-    assert "reached the cloud box cut short (its last day is incomplete)" in h.pushes[0]["message"]
-    assert "the model rebuilds when it lands" in h.pushes[0]["message"], "15:30 has passed"
-    assert ntfy_push.lint(h.pushes[0]) == []
+    assert "NQ data on the box is cut short for Mon" in h.pushes[0]["message"]
+    assert h.pushes[0]["message"].endswith("You: run the NQ upload on the PC"), "15:30 has passed"
+    assert ntfy_push.lint_simple(h.pushes[0]) == []
 
 
 def test_keel_not_rebuilt_alone_is_high_and_still_one_push(tmp_path):

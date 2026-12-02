@@ -398,6 +398,26 @@ def unwind(ad, e, day, why, log=print):
     return None if rec.get("ok") else f"{e['sym']} unwind close refused, exit will retry"
 
 
+def missing_signal_msg(text):
+    """The 3-line phone text (api/ntfy_push.simple) for a no-trade day caused by the signal."""
+    from api import ntfy_push
+    what = ("PICK6 did not trade today - its signal file never arrived"
+            if text.startswith("signal file missing")
+            else "PICK6 did not trade today - its signal file was not usable")
+    return ntfy_push.simple("PICK6: no trade today", what, trading="PICK6 skips today",
+                            you="check the PICK6 signal job on the PC before tomorrow")["message"]
+
+
+def _pc_off_skip(p):
+    """True when the PC is off (api/pc_heartbeat): the job is recorded for the one PC note."""
+    try:
+        from api import pc_heartbeat
+        return pc_heartbeat.skip("PICK6 signal", affects="PICK6 skips today",
+                                 home=os.path.dirname(os.path.abspath(p["dir"])))
+    except Exception:
+        return False
+
+
 def _notify(msg, title="PICK6 #511", log=print):
     try:
         from api import ntfy_push
@@ -484,7 +504,12 @@ def run_day(p=None, now_fn=_et_now, adapter=None, log=print, notify=_notify, sle
     if sig is None:
         kind, text = why
         if kind == "alert":
-            notify(f"PICK6 #511: no trade today - {text}", log=log)
+            if text.startswith("signal file missing") and _pc_off_skip(p):
+                # board 205: the PC is off, so its signal never came -- ONE quiet "PC is off"
+                # note (the box monitor) instead of a HIGH page
+                log("[PICK6 #511] signal missing while the PC is off - folded into the PC note")
+            else:
+                notify(missing_signal_msg(text), log=log)
         return finish("no trade", why=text)
     if os.path.exists(p["kill"]):
         return finish("no trade", why="kill file present")

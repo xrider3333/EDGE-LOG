@@ -44,7 +44,7 @@ def _run(path, prior=None, now=NOW, out=None, instruments=("NQ",)):
     def push(m, t, p):
         pushed.append(m)
         LAST.append((t, p))
-        assert not N.lint({"title": t, "message": m, "priority": p}), N.lint({"title": t, "message": m, "priority": p})
+        assert not N.lint_simple({"title": t, "message": m, "priority": p}), N.lint_simple({"title": t, "message": m, "priority": p})
     blk = DA.check(now, prior, push, instruments=instruments,
                    rows_for=lambda inst: DA.read_tail(str(path)))
     return blk, pushed
@@ -66,9 +66,9 @@ def test_zero_coverage_alerts_once_with_text(tmp_path):
     assert len(pushed) == 1
     m = pushed[0]
     assert LAST == [("Order flow: data gap", "low")]                     # no buzz: trading is not affected
-    assert m.split("\n")[0] == "Trading: not affected."
-    assert m.split("\n")[1] == "Order-flow data is missing on NQ since 08:50 (0% of bars have it)."   # 11:50 ET = 08:50 Phoenix
-    assert m.split("\n")[2].startswith("Do: nothing")
+    assert m.split("\n")[1] == "Trading: OK"
+    assert m.split("\n")[0] == "Order-flow data is missing on NQ since 08:50 (0% of bars have it)"   # 11:50 ET = 08:50 Phoenix
+    assert m.split("\n")[2].startswith("You: nothing")
     assert "ET" not in m.replace("NinjaTrader", "") and "rt=3" not in m and "tick" not in m.lower()
     assert blk["NQ"]["alerted"] is True and blk["NQ"]["last_push"] == NOW
 
@@ -161,7 +161,7 @@ def test_recovery_after_15_clean_minutes_and_no_refire(tmp_path):
     _write(p, lambda i, t: (t > now - 960, 1 if t > now - 960 else 3), end=now)
     blk3, pushed3 = _run(p, prior=blk, now=now)
     assert len(pushed3) == 1 and LAST == [("Order flow: OK", "low")]
-    assert pushed3[0].split("\n")[1] == "Order-flow data is back on NQ (it was missing from 07:30); the gap stays empty."
+    assert pushed3[0].split("\n")[0] == "Order-flow data is back on NQ (it was missing from 07:30)"
     assert blk3["NQ"]["alerted"] is False
     # next pass (still inside the old 30-min window) must not re-alert
     blk4, pushed4 = _run(p, prior=blk3, now=now + 60)
@@ -216,7 +216,7 @@ def test_nq_and_es_gap_in_the_same_pass_is_one_push(tmp_path):
     _write(p, lambda i, t: (False, 3))
     blk, pushed = _run(p, instruments=("NQ", "ES"))
     assert len(pushed) == 1
-    assert pushed[0].split("\n")[1].startswith("Order-flow data is missing on NQ and ES since ")
+    assert pushed[0].split("\n")[0].startswith("Order-flow data is missing on NQ and ES since ")
     assert blk["NQ"]["alerted"] and blk["ES"]["alerted"]
 
 
@@ -224,7 +224,7 @@ def test_gap_with_no_classified_bar_in_the_tail_says_or_earlier(tmp_path):
     p = tmp_path / "NQ_10s.csv"
     _write(p, lambda i, t: (False, 3))
     blk, pushed = _run(p)
-    assert pushed[0].split("\n")[1] == "Order-flow data is missing on NQ since 07:30 or earlier (0% of bars have it)."
+    assert pushed[0].split("\n")[0] == "Order-flow data is missing on NQ since 07:30 or earlier (0% of bars have it)"
 
 
 # -- NIGHT MODE (2026-10-07, api/nt_night_mode.py) ---------------------------------------------------------
@@ -264,4 +264,21 @@ def test_a_late_pc_wake_back_fill_after_the_window_end_is_not_a_gap(tmp_path):
     _write(p, lambda i, t: (t > NOW - 5 * 60, 1 if t > NOW - 5 * 60 else 3))
     assert nm.ORDERFLOW_GRACE_MIN >= 30
     blk, pushed = _run(p)
+    assert pushed == []
+
+
+def test_pc_off_gap_is_not_an_order_flow_alert(tmp_path):
+    """board 205: bars back-filled while the PC was off (api/pc_heartbeat local gaps) and in the
+    grace after the wake are not judged -- the PC being off is one quiet PC note, not a gap."""
+    import json
+    from api import pc_heartbeat as PH
+    p = tmp_path / "NQ_10s.csv"
+    cut = NOW - 40 * 60
+    _write(p, lambda i, t: (t <= cut, 1 if t <= cut else 3))
+    local = tmp_path / "local.json"
+    local.write_text(json.dumps({"epoch": NOW, "gaps": [{"off_since": cut - 60, "back_at": NOW - 30 * 60}]}))
+    cov = PH.covered_fn(path=str(local))
+    pushed = []
+    DA.check(NOW, None, lambda m, t, pr: pushed.append(m), instruments=("NQ",),
+             rows_for=lambda inst: DA.read_tail(str(p)), covered=cov)
     assert pushed == []

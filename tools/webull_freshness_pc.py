@@ -122,6 +122,8 @@ def default_paths(home=None):
         "push_nq_log": os.path.join(home, "logs", "push_nq_master.log"),
         "pull_ledgers_log": os.path.join(home, "logs", "pull_box_ledgers.log"),
         "backup_log": os.path.join(home, "backup_repos.log"),
+        # board 205: tools/pc_heartbeat.py's local stamp + the PC-off gaps it saw on wake
+        "pc_local": os.path.join(home, "pc_heartbeat", "local.json"),
     }
 
 
@@ -199,10 +201,23 @@ def _status_word(rest):
     return (rest.split() or [""])[0].upper()
 
 
-def check_push_nq(path, now_et, local_tz=None):
+def box_holds_session(box_nq_last, due):
+    """True when the box master's last bar is the due session's final 5m bar or later (board 205:
+    the box fills it on its own with nq_box_topup when the PC push did not run)."""
+    try:
+        last_bar = wf.at(due, wf.close_hhmm(due)).timestamp() - 300
+        return box_nq_last is not None and float(box_nq_last) >= last_bar
+    except (TypeError, ValueError):
+        return False
+
+
+def check_push_nq(path, now_et, local_tz=None, box_nq_last=None):
     due = wf.latest_session_due(now_et, NQ_PUSH_DUE)
     if due is None:
         return None
+    if box_holds_session(box_nq_last, due):
+        return [wf._verdict("nq_push", "pc", True, wf.HIGH, "NQ master push to the box MISSED",
+                            "the box master already holds the closed session")]
     since = wf.at(due, wf.close_hhmm(due)) + _dt.timedelta(minutes=NQ_PUSH_AFTER_CLOSE_MIN)
     lines = read_stamped_lines(path, local_tz)
     if lines is None:
@@ -220,7 +235,20 @@ def check_push_nq(path, now_et, local_tz=None):
         f"until it lands.")]
 
 
-def check_ledger_pull(path, now_et, local_tz=None):
+def _pc_back_recently(paths, now_et):
+    try:
+        from api import pc_heartbeat
+        return pc_heartbeat.recently_back(now_et.timestamp(), path=paths.get("pc_local"))
+    except Exception:
+        return False
+
+
+def check_ledger_pull(path, now_et, local_tz=None, pc_back_recently=None):
+    if pc_back_recently:
+        # board 205: the PC was off and just woke -- the pull has not had its turn yet; no
+        # change either way this run
+        return [wf._verdict("ledger_pull", "pc", None, wf.MEDIUM,
+                            "box ledger backup to the PC failing", "the PC just came back on")]
     lines = read_stamped_lines(path, local_tz)
     if lines is None:
         return [wf._verdict("ledger_pull", "pc", False, wf.MEDIUM, "box ledger pull log missing",
@@ -452,8 +480,10 @@ def run_once(paths=None, now=None, run_cmd=None, post_fn=None, dry_run=False, lo
     box = fetch_box(run_cmd)
     verdicts, groups = check_box(box, now_et)
     try:
-        verdicts += ((check_push_nq(paths["push_nq_log"], now_et, local_tz) or [])
-                     + check_ledger_pull(paths["pull_ledgers_log"], now_et, local_tz)
+        box_nq = (box.get("status") or {}).get("nq_last_epoch") if box.get("ok") else None
+        verdicts += ((check_push_nq(paths["push_nq_log"], now_et, local_tz, box_nq) or [])
+                     + check_ledger_pull(paths["pull_ledgers_log"], now_et, local_tz,
+                                         _pc_back_recently(paths, now_et))
                      + check_backup(paths["backup_log"], now_et, local_tz))
         groups.add("pc")
     except Exception as e:   # PC-log checks must never stop the box relay

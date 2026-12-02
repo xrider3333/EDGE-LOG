@@ -547,3 +547,25 @@ def test_import_failure_under_pythonw_leaves_a_fatal_log_line(tmp_path):
     assert r.returncode == 1
     log = (home / "logs" / "webull_freshness_pc.log").read_text(encoding="utf-8")
     assert "FATAL import failed: ImportError: broken" in log
+
+
+# -- board 205 ----------------------------------------------------------------------------------
+def test_nq_push_ok_when_the_box_master_holds_the_session(tmp_path):
+    """The PC push failed, but the box filled its master itself (nq_box_topup): no alert."""
+    t = et(2026, 10, 5, 18, 0)
+    p = PC(tmp_path, t)
+    p.push_log([(et(2026, 10, 5, 17, 20), "FAIL scp: ")])
+    p.ssh.status["nq_last_epoch"] = int(wf.at(dt.date(2026, 10, 5), (15, 55)).timestamp())
+    assert "nq_push" not in bad_keys(p.run())
+    # a master that stops a day short still alerts
+    p2 = PC(tmp_path / "short", t)
+    p2.push_log([(et(2026, 10, 5, 17, 20), "FAIL scp: ")])
+    p2.ssh.status["nq_last_epoch"] = int(wf.at(dt.date(2026, 10, 2), (15, 55)).timestamp())
+    assert "nq_push" in bad_keys(p2.run())
+
+
+def test_ledger_pull_is_not_judged_right_after_the_pc_wakes():
+    v = pc.check_ledger_pull("does-not-exist.log", MON_1100, pc_back_recently=True)
+    assert v[0]["ok"] is None
+    v = pc.check_ledger_pull("does-not-exist.log", MON_1100, pc_back_recently=False)
+    assert v[0]["ok"] is False

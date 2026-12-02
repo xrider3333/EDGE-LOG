@@ -1219,7 +1219,10 @@ def test_every_box_push_is_one_plain_note(tmp_path):
     pushes = _scenarios(tmp_path)
     assert len(pushes) >= 9
     for p in pushes:
-        assert ntfy_push.lint(_note(p)) == [], p
+        n = _note(p)
+        # board 205: the NQ upload note is in the 3-line format (what / Trading: / You:)
+        lint = ntfy_push.lint_simple if n["message"].split("\n")[-1].startswith("You: ") else ntfy_push.lint
+        assert lint(n) == [], p
         assert "EDGELOG" not in p["title"] and "MONITOR" not in p["title"]
         assert p["title"].split(": ")[0] in ("QQQ book", "Cloud box")
 
@@ -1232,7 +1235,7 @@ def test_priority_follows_what_the_problem_does_to_trading(tmp_path):
     assert by_title["QQQ book: OK"] == {"low"}                  # every all-clear is quiet
     assert by_title["QQQ book: restarted"] == {"low"}
     for p in pushes:
-        affected = p["message"].startswith("Trading: AFFECTED")
+        affected = "Trading: AFFECTED" in p["message"]
         assert (p["priority"] in ("high", "urgent")) == affected, p
     eod = [p for p in pushes if "end-of-day close did not run" in p["message"]]
     assert eod and eod[0]["priority"] == "urgent"               # URGENT checks stay urgent
@@ -1304,12 +1307,11 @@ def test_keel_not_rebuilt_folds_into_the_missed_nq_upload(tmp_path):
     out = h.run()
     assert {"nq_master", "keel:NOISE_382_v12", "keel:NOISE_422_KEEL_v12"} <= failing(out)
     # HIGH since 2026-10-11 (MANAGER #125): the next session sizes on the fixed tilts only
+    # board 205: the 3-line format (what happened / Trading: / You:)
     assert h.pushes == [{"title": "QQQ book: CHECK NOW", "priority": "high", "message":
-                         "Trading: AFFECTED - NOISE trades on the fixed size tilts only until "
-                         "the upload lands and its sizing model is rebuilt.\n"
-                         "The PC's after-close NQ data upload did not reach the cloud box.\n"
-                         "Do: run the upload on the PC (the model rebuilds when it lands), or "
-                         "ask Claude (PAPER-WB chat)."}]
+                         "NQ data for Mon never reached the box\n"
+                         "Trading: AFFECTED - NOISE uses fixed sizes until the data lands\n"
+                         "You: run the NQ upload on the PC"}]
 
 
 # -- the KEEL rebuild JOB failed (owner YES 2026-10-12 via MANAGER): one push per stale episode
@@ -1439,7 +1441,7 @@ def test_a_failed_rebuild_job_after_the_missed_nq_upload_is_no_second_push(tmp_p
     h = Home(tmp_path, et(2026, 10, 5, 18, 0))
     h.bars(h.now, nq_day=dt.date(2026, 10, 2))
     h.run()
-    assert len(h.pushes) == 1 and "NQ data upload" in h.pushes[0]["message"]
+    assert len(h.pushes) == 1 and "NQ data for" in h.pushes[0]["message"]
     h.failed = ["edgelog-keel-state.service"]
     for t in (et(2026, 10, 5, 18, 32), et(2026, 10, 5, 19, 5)):
         h.advance(t)
@@ -2167,3 +2169,47 @@ def test_live_gate_never_reads_the_token_value(tmp_path):
     for p in (h.paths["status"], h.paths["monitor_state"], h.paths["outbox"]):
         blobs.append(open(p, encoding="utf-8").read())
     assert not any(FAKE_TOKEN in b for b in blobs)
+
+
+# -- board 205: the box holds the day / the PC is off ----------------------------------------
+def test_pc_off_folds_the_nq_page_into_one_quiet_pc_note(tmp_path):
+    import time as _t
+    t = et(2026, 10, 5, 18, 5)
+    h = Home(tmp_path, t)
+    h.bars(t, nq_day=dt.date(2026, 10, 2))                       # the PC push did not land
+    from api import pc_heartbeat as PH
+    _wj(PH.paths(h.root)["stamp"], {"epoch": t.timestamp() - 3600})   # PC off for an hour
+    out = h.run()
+    assert "nq_master" in failing(out)
+    assert len(h.pushes) == 1
+    p = h.pushes[0]
+    assert p["title"] == "PC is off" and p["priority"] == "low"
+    lines = p["message"].split("\n")
+    assert lines[0].startswith("PC is off since ") and lines[0].endswith("1 job skipped: NQ upload")
+    assert ntfy_push.lint_simple(_note(p)) == []
+    # a later pass while still off: nothing new
+    h.pushes.clear()
+    h.advance(et(2026, 10, 5, 18, 7))
+    h.bars(et(2026, 10, 5, 18, 7), nq_day=dt.date(2026, 10, 2))
+    h.run()
+    assert h.pushes == []
+    # the PC comes back: ONE "PC is back" note
+    t2 = et(2026, 10, 5, 18, 20)
+    h.advance(t2)
+    h.bars(t2, nq_day=dt.date(2026, 10, 2))
+    _wj(PH.paths(h.root)["stamp"], {"epoch": t2.timestamp()})
+    h.run()
+    backs = [p for p in h.pushes if p["title"] == "PC is back"]
+    assert len(backs) == 1 and backs[0]["message"].endswith("You: run the NQ upload on the PC")
+    assert not any(p["priority"] in ("high", "urgent") for p in h.pushes)
+
+
+def test_nq_filled_by_the_box_topup_does_not_page(tmp_path):
+    """board 205: the PC push never ran, but nq_box_topup filled the master with Mon's session:
+    the box holds the day, so no NQ page."""
+    t = et(2026, 10, 5, 18, 5)
+    h = Home(tmp_path, t)
+    h.bars(t)                                                    # master holds Mon in full
+    out = h.run()
+    assert "nq_master" not in failing(out)
+    assert not any("NQ data" in p["message"] for p in h.pushes)

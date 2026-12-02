@@ -415,6 +415,53 @@ def lint(note):
     return probs
 
 
+# THE 3-LINE FORMAT (board 205, owner GO 12-01: "make the alerts simpler to understand").
+#   line 1  what happened, plain words        "PC is off - 3 jobs skipped"
+#   line 2  "Trading: OK"  or  "Trading: AFFECTED - <short reason>"
+#   line 3  "You: nothing" or  "You: <one concrete action>"
+# No jargon (SIMPLE_BANNED) and no latency numbers: those stay in the logs.
+SIMPLE_BANNED = ("p50", "p90", "p99", "kwargs", "legs_off", "sha", "latency", "ms ")
+
+
+def simple(title, what, trading=None, you="nothing", priority=None):
+    """One phone note in the 3-line format -> {"title", "message", "priority"}.
+    trading None / "" / "OK" = "Trading: OK"; any other text = "Trading: AFFECTED - <text>".
+    priority None = high when trading is AFFECTED, else low."""
+    t = _one_line(trading).rstrip(".")
+    affected = bool(t) and t.upper() != "OK"
+    line2 = ("Trading: AFFECTED - " + t) if affected else "Trading: OK"
+    you = _one_line(you or "nothing").rstrip(".")
+    lines = (_one_line(what).rstrip("."), line2, "You: " + you)
+    return {"title": _one_line(title)[:TITLE_MAX].rstrip(), "message": "\n".join(lines),
+            "priority": priority or ("high" if affected else "low")}
+
+
+def lint_simple(note):
+    """What is wrong with a simple() note (empty = fine)."""
+    title, msg = note.get("title") or "", note.get("message") or ""
+    probs = []
+    if not title or len(title) > TITLE_MAX:
+        probs.append("title is empty or over %d characters" % TITLE_MAX)
+    lines = msg.split("\n")
+    if len(lines) != 3:
+        probs.append("body is %d lines, not 3" % len(lines))
+    else:
+        if not lines[0].strip():
+            probs.append("line 1 (what happened) is empty")
+        if not (lines[1] == "Trading: OK" or lines[1].startswith("Trading: AFFECTED - ")):
+            probs.append("line 2 is not a Trading: line")
+        if not lines[2].startswith("You: "):
+            probs.append("line 3 is not a You: line")
+    low = (title + "\n" + msg).lower()
+    probs += ["banned word: %s" % w for w in BANNED + SIMPLE_BANNED
+              if re.search(r"(?<![a-z])" + re.escape(w.strip()) + r"(?![a-z])", low)]
+    probs += ["banned token: %s" % t for t in dict.fromkeys(
+        m.group(0) for m in _BANNED_RE.finditer(title + "\n" + msg))]
+    if note.get("priority") not in RANK:
+        probs.append("priority %r is not one of %s" % (note.get("priority"), "/".join(RANK)))
+    return probs
+
+
 def compose(area, descs):
     """One plain note for several problems at once (the readiness check and the sweep both use it).
 

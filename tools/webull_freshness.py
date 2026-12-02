@@ -338,6 +338,7 @@ if ROOT not in sys.path:
 
 from api import market_calendar  # noqa: E402  (see sys.path insert above)
 from api import ntfy_push  # noqa: E402  (stdlib only; the one plain phone format)
+from api import pc_heartbeat  # noqa: E402  (stdlib only; board 205 PC-off gate)
 from tools import reconcile_core  # noqa: E402  (pure; the broker-agnostic fill reconcile)
 from api import trade_id as _trade_id  # noqa: E402  (stdlib only; the broker signal id rule)
 
@@ -1759,31 +1760,43 @@ def check_evening(snap, now_et, mstate=None):
         nq = snap.get("nq_last")
         nq_day = epoch_to_et_date(nq) if nq else None
         marker = snap.get("nq_marker") or {}
+        # board 205: the box master is filled by the PC push OR by the box's own nq_box_topup
+        # ("master already holds the full <date> session"); this reads the box master itself,
+        # so it pages only when the master lacks the closed session (or keel_live_state found
+        # that session incomplete in it) -- never because the PC push did not run.
         cut_short = marker.get("incomplete_day") == nq_due.isoformat()
         nq_bad = nq_day is None or nq_day < nq_due or cut_short
+        pc_off = bool(snap.get("pc_off"))
         deadline = ntfy_push.hhmm(at(nq_due, KEEL_REBUILD_AT).timestamp(),
                                   now=now_et.timestamp())
         if now_et < at(nq_due, KEEL_REBUILD_AT):
-            act = f"run the upload on the PC before {deadline}, or " + ASK
+            act = f"run the NQ upload on the PC before {deadline}"
         else:
-            act = "run the upload on the PC (the model rebuilds when it lands), or " + ASK
-        out.append(_verdict(
+            act = "run the NQ upload on the PC"
+        nq_v = _verdict(
             "nq_master", "evening", not nq_bad, HIGH, "NQ master on the box is behind",
             (f"last bar {nq_day or 'missing'}, expected {nq_due}"
              + (f" -- keel_live_state found {nq_due} INCOMPLETE in the file" if cut_short else "")
              + " -- the PC's 17:20 ET push did not land a current file, so the 18:30 ET KEEL "
                "build trains on old data."),
-            plain=_plain(("The PC's after-close NQ data upload reached the cloud box cut short "
-                          "(its last day is incomplete).") if cut_short and nq_day is not None
-                         and nq_day >= nq_due else
-                         "The PC's after-close NQ data upload did not reach the cloud box.",
-                         action=act,
-                         # the ONE push of the stale episode it causes (the KEEL legs fold
-                         # into it): a model one missed rebuild old is not used (MANAGER #125)
-                         affects=("NOISE trades on the fixed size tilts only until the upload "
-                                  "lands and its sizing model is rebuilt")
-                         if one_night and live_keel else None,
-                         priority="high" if one_night and live_keel else "default")))
+            plain=dict(_plain(("NQ data on the box is cut short for %s" % nq_due.strftime("%a"))
+                              if cut_short and nq_day is not None and nq_day >= nq_due else
+                              "NQ data for %s never reached the box" % nq_due.strftime("%a"),
+                              action=act,
+                              # the ONE push of the stale episode it causes (the KEEL legs fold
+                              # into it): a model one missed rebuild old is not used (MANAGER #125)
+                              affects=("NOISE uses fixed sizes until the data lands")
+                              if one_night and live_keel else None,
+                              priority="high" if one_night and live_keel else "default"),
+                       simple=True),
+            # board 205: the PC is off -- no page of its own, ONE quiet PC note instead
+            quiet=bool(nq_bad and pc_off))
+        if nq_bad and pc_off:
+            nq_v["pc_skip"] = {"job": "NQ upload",
+                               "affects": ("NOISE uses fixed sizes until the data lands"
+                                           if one_night and live_keel else None),
+                               "back_action": "run the NQ upload on the PC"}
+        out.append(nq_v)
     if due is None:
         return out
     # a KEEL miss that opens while the NQ data is missing is the SAME missed night: tracked,
@@ -2785,7 +2798,8 @@ def _desc(rec):
     p = _rec_plain(rec)
     prio = _rec_priority(rec)
     return {"area": p.get("area") or BOOK, "affects": p.get("affects"), "problem": p.get("problem"),
-            "action": p.get("action") or ASK, "priority": prio, "rank": ntfy_push.RANK[prio]}
+            "action": p.get("action") or ASK, "priority": prio, "rank": ntfy_push.RANK[prio],
+            "simple": bool(p.get("simple"))}
 
 
 def compose_note(descs):
@@ -2799,6 +2813,11 @@ def compose_note(descs):
     affects = next((d["affects"] for d in ds if d.get("affects")), None)
     problems = list(dict.fromkeys(d["problem"] for d in ds if d.get("problem")))
     status = "CHECK NOW" if affects else ("needs a fix" if lead["rank"] >= 1 else "heads up")
+    if lead.get("simple"):
+        # board 205: the 3-line format (what happened / Trading: / You:)
+        what = ntfy_push.join_problems(problems, limit=1).rstrip(".")
+        return ntfy_push.simple("%s: %s" % (lead["area"], status), what, trading=affects,
+                                you=lead["action"], priority=lead["priority"])
     return ntfy_push.plain(lead["area"], status, affects, ntfy_push.join_problems(problems, limit=1),
                            lead["action"], priority=lead["priority"])
 
@@ -3289,10 +3308,24 @@ def run_once(paths=None, now=None, cfg=None, push_fn=None, run_cmd=None, dry_run
     hits, off = scan_log_for(paths["exec_log"], SUPPRESS_PHRASE, log_state.get("offset"))
     snap["_suppress_hits"], snap["_suppress_offset"] = hits, off
 
+    # board 205: PC heartbeat -- PC-dependent checks fold into ONE quiet "PC is off" note
+    try:
+        snap["pc_off"] = pc_heartbeat.pc_off(paths.get("home"), now_epoch)
+    except Exception:
+        snap["pc_off"] = False
     verdicts, groups, ev = evaluate(snap, now_et, mstate)
+    for v in verdicts:
+        if v.get("pc_skip") and v.get("ok") is False and not dry_run:
+            s = v["pc_skip"]
+            pc_heartbeat.skip(s["job"], affects=s.get("affects"),
+                              back_action=s.get("back_action"), home=paths.get("home"),
+                              now=now_epoch)
     opened, recovered, expired = apply_verdicts(alerts, verdicts, groups, now_epoch, label)
     pushes = compose_pushes(opened, recovered, expired)
     pushes += preopen_step(snap, now_et, mstate, alerts, ev)
+    if not dry_run:
+        for n in pc_heartbeat.step(paths.get("home"), now_epoch):
+            pushes.append((n["title"], n["message"], n["priority"]))
     for r in opened:
         log(f"[freshness] ALERT [{r['severity']}] {r['key']}: {r['title']} -- {r['detail']}")
     for r in recovered:
@@ -3399,6 +3432,10 @@ def run_once(paths=None, now=None, cfg=None, push_fn=None, run_cmd=None, dry_run
         # KEEL size diffs on live NOISE entries (api/cloud_signal.py) -- the PC relays each
         # one once to the inboxes; see KEEL SIZE DIFFS in the docstring
         "keel_diffs": snap.get("keel_diffs") or [],
+        # board 205: the box NQ master's last bar (the PC's nq_push check is OK when the box
+        # already holds the closed session -- filled by the PC push or by nq_box_topup)
+        "nq_last_epoch": snap.get("nq_last"),
+        "pc_off": bool(snap.get("pc_off")),
         # FILL RECONCILE (B1-A): the last days' book-vs-Webull lines (newest last)
         "fill_reconcile": dict(sorted(((mstate.get("fill_reconcile") or {}).get("days")
                                        or {}).items())[-10:]),

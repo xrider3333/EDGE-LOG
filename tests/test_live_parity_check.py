@@ -152,7 +152,7 @@ def test_engine_trade_with_no_live_signal_is_engine_only_and_pushes_once(tmp_pat
     assert owner_clock == "06:40"
     assert f"ORB {owner_clock} long" in note["message"]
     assert note["priority"] == "high" and note["title"] == "Live vs backtest: CHECK NOW"
-    assert ntfy_push.lint(note) == []
+    assert ntfy_push.lint_simple(note) == []
     assert doc["push"]["sent"] is True and doc["ok"] is False
 
 
@@ -216,7 +216,7 @@ def test_bar_restated_five_minutes_is_time_diff_not_engine_only(tmp_path):
     assert f["event"] == "ENTRY" and f["minutes"] == -5 and f["hhmm"] == "09:45"
     # restatements alone are a low-priority heads-up, still one push
     assert len(pusher.notes) == 1 and pusher.notes[0]["priority"] == "low"
-    assert ntfy_push.lint(pusher.notes[0]) == []
+    assert ntfy_push.lint_simple(pusher.notes[0]) == []
 
 
 def test_more_than_thirty_minutes_apart_is_a_miss_and_an_extra(tmp_path):
@@ -439,7 +439,7 @@ def test_main_on_an_empty_home_writes_unreadable_and_pushes_once(tmp_path):
     assert len(pusher.notes) == 1
     note = pusher.notes[0]
     assert note["title"] == "Live vs backtest: needs a fix" and note["priority"] == "default"
-    assert ntfy_push.lint(note) == []
+    assert ntfy_push.lint_simple(note) == []
     # the timer's catch-up re-run the same night does not push a second time
     assert LP.main(argv, log=lines.append, pusher=pusher, now=NOW) == 0
     assert len(pusher.notes) == 1

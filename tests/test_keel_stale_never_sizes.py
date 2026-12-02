@@ -189,10 +189,9 @@ def test_a_missed_nq_upload_is_the_one_high_push_and_the_keel_legs_fold_into_it(
     h.run()
     assert h.pushes == [{
         "title": "QQQ book: CHECK NOW", "priority": "high",
-        "message": "Trading: AFFECTED - NOISE trades on the fixed size tilts only until the "
-                   "upload lands and its sizing model is rebuilt.\n"
-                   "The PC's after-close NQ data upload did not reach the cloud box.\n"
-                   "Do: run the upload on the PC before 15:30, or ask Claude (PAPER-WB chat)."}]
+        "message": "NQ data for Mon never reached the box\n"
+                   "Trading: AFFECTED - NOISE uses fixed sizes until the data lands\n"
+                   "You: run the NQ upload on the PC before 15:30"}]
     h.advance(et(2026, 10, 5, 19, 5))
     out = h.run()
     keel_opened = [r for r in out["opened"] if r["key"].startswith("keel:")]

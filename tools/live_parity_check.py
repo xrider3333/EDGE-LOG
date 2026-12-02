@@ -623,6 +623,59 @@ def fill_findings(key, day, live_rows_all, broker_rows, orders_rows):
     return out
 
 
+# ── legs switched off (board 205) ───────────────────────────────────────────────────────
+def legs_off(exec_dir):
+    """The box executor's qqq_exec/config.json "legs_off" list (upper case), [] when missing."""
+    try:
+        with open(os.path.join(exec_dir, "config.json"), encoding="utf-8") as f:
+            off = (json.load(f) or {}).get("legs_off") or []
+        return [str(x).strip().upper() for x in off if str(x).strip()]
+    except Exception:
+        return []
+
+
+def is_off(key, off, exec_leg=None):
+    """True when engine key `key` (or its exec leg) is switched off. An off name matches the key
+    itself, the key without underscores (NOISE_545 -> NOISE545), or a family: "DIP" covers
+    DIP_424 and every DIP_* exec leg."""
+    if not off:
+        return False
+    for name in (key, exec_leg):
+        if not name:
+            continue
+        n = str(name).upper()
+        cands = {n, n.replace("_", ""), n.split("_")[0]}
+        if cands & set(off):
+            return True
+    return False
+
+
+def void_first_seen(findings, out_dir, day):
+    """Report each VOID_ORDERED row ONCE (board 205: the September ENGU-Q rows were re-pushed
+    every night). <out_dir>/void_reported.json maps a row id to the day it was first reported;
+    a VOID_ORDERED finding is kept only on that day (a same-day re-run still sees it)."""
+    path = os.path.join(out_dir, "void_reported.json")
+    seen = _read_json(path) or {}
+    keep, changed = [], False
+    for f in findings:
+        if f.get("kind") != "VOID_ORDERED":
+            keep.append(f)
+            continue
+        key = (f"{f['trade_id']}|{f.get('event')}" if f.get("trade_id") else f["id"])
+        first = seen.get(key)
+        if first is None:
+            seen[key] = first = day.isoformat()
+            changed = True
+        if first == day.isoformat():
+            keep.append(f)
+    if changed:
+        try:
+            write_json_atomic(path, seen)
+        except Exception:
+            pass
+    return keep
+
+
 # ── withdrawn rows ───────────────────────────────────────────────────────────────────────
 VOID_EVENTS = ("VOID_ENTRY", "VOID_EXIT", "VOID_SEED")
 
@@ -739,16 +792,16 @@ def build_push(findings):
     items = [_push_item(f) for f in fs]
     items = [i[:1].upper() + i[1:] for i in items]
     problem = ntfy_push.join_problems(items, limit=PUSH_ITEMS)
+    problem = problem.rstrip(".")
     if affected:
-        return ntfy_push.plain(PUSH_AREA, "CHECK NOW",
-                               "the live book did not trade like its backtest today", problem,
-                               PUSH_ACTION, priority="high")
+        return ntfy_push.simple(PUSH_AREA + ": CHECK NOW", problem,
+                                trading="the book did not trade like its backtest today",
+                                you=PUSH_ACTION, priority="high")
     if "UNREADABLE" in kinds:
-        return ntfy_push.plain(PUSH_AREA, "needs a fix",
-                               "not affected as far as known - tonight's check could not run",
-                               problem, PUSH_ACTION, priority="default")
-    return ntfy_push.plain(PUSH_AREA, "heads up", None, problem, PUSH_ACTION_TIME_DIFF,
-                           priority="low")
+        return ntfy_push.simple(PUSH_AREA + ": needs a fix", "Tonight's check could not run: " + problem,
+                                trading=None, you=PUSH_ACTION, priority="default")
+    return ntfy_push.simple(PUSH_AREA + ": heads up", problem, trading=None,
+                            you=PUSH_ACTION_TIME_DIFF, priority="low")
 
 
 def _send_push(note, log=print):
@@ -926,8 +979,17 @@ def run_check(home, day, push=True, now=None, log=print, legs=None, skipped=None
         unreadable(f"the Webull order record cannot be checked: {broker_err}",
                    "the Webull order record is missing")
     elif day_rows:
+        off = legs_off(paths["exec_dir"])
+        skipped_off = []
         for key, rows in no_fill_rows:
-            findings.extend(fill_findings(key, day, rows, broker_rows, orders_rows))
+            for f in fill_findings(key, day, rows, broker_rows, orders_rows):
+                if is_off(key, off, f.get("exec_leg")):
+                    skipped_off.append(f["id"])       # switched off on the box: no order is expected
+                else:
+                    findings.append(f)
+        if skipped_off:
+            doc["no_fill_legs_off"] = skipped_off
+    findings[:] = void_first_seen(findings, paths["out_dir"], day)
 
     # other legs' rows in the live ledger that day (not compared -- listed, never pushed)
     other = {}
