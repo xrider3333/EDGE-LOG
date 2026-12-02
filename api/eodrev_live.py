@@ -439,7 +439,10 @@ def cmd_box(a):
              if os.path.exists(a.panel) else None)
     if built != today:
         print("box: panel built %s, refreshing" % built, flush=True)
-        refresh_panel(a.panel, a.days_back)
+        # today = the day BEFORE the signal day: Alpaca's 1Day bar is stamped 00:00 ET and the end is
+        # inclusive, so a midday refresh with today=D would pull D's partial bar and the signal would
+        # SKIP ("panel already holds today"). today=D-1 gives the same panel the PC's evening build does.
+        refresh_panel(a.panel, a.days_back, today=dt.date.fromisoformat(day_iso) - dt.timedelta(days=1))
     a.force = False
     if os.path.exists(os.path.join(a.out_dir, "signal_%s.json" % day_iso)):
         if valid_signal_exists(a.out_dir, day_iso):     # the PC push landed during the refresh

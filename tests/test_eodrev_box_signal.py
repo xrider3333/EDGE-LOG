@@ -35,7 +35,7 @@ def _args(tmp_path, **kw):
 def calls(monkeypatch):
     seen = []
     monkeypatch.setattr(L.dt, "datetime", _DT)
-    monkeypatch.setattr(L, "refresh_panel", lambda p, d: seen.append(("refresh", p)))
+    monkeypatch.setattr(L, "refresh_panel", lambda p, d, today=None: seen.append(("refresh", p, today)))
     monkeypatch.setattr(L, "cmd_signal", lambda a: seen.append(("signal", a.force)) or 0)
     return seen
 
@@ -70,7 +70,7 @@ def test_existing_valid_file_means_no_work(tmp_path, calls):
 
 def test_stale_panel_is_refreshed_then_signal_written(tmp_path, calls):
     assert L.cmd_box(_args(tmp_path)) == 0
-    assert calls == [("refresh", str(tmp_path / "p.npz")), ("signal", False)]
+    assert calls == [("refresh", str(tmp_path / "p.npz"), dt.date(2026, 12, 1)), ("signal", False)]
 
 
 def test_panel_built_today_is_not_refreshed(tmp_path, calls):
