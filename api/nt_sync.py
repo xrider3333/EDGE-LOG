@@ -297,12 +297,17 @@ def build_trades(fills):
         exit_signal = ""       # the closing fill's name ('Close' = a hand / bridge flatten)
         comm_acc = 0.0           # commissions accumulated for the open round-trip
         close_exec_id = ""
+        used_trace = False       # board 210: a fill adopted from the NT8 trace is in this round trip
 
         for f in grp:
             delta = f["qty"] if f["action"] == "BUY" else -f["qty"]
             new_pos = pos + delta
             comm_acc += f["commission"]
             adding = pos == 0 or (delta > 0) == (pos > 0)
+            if pos == 0:
+                used_trace = False
+            if f.get("trace"):
+                used_trace = True
             if adding:
                 if pos == 0:
                     entry_side = "LONG" if f["action"] == "BUY" else "SHORT"
@@ -369,6 +374,8 @@ def build_trades(fills):
                     "broker": "NinjaTrader",
                     "ntExecId": close_exec_id,
                 })
+                if used_trace:
+                    trades[-1]["_trace"] = True
                 pos = 0
                 entry_qty = entry_notional = exit_qty = exit_notional = 0.0
                 entry_dt = exit_dt = None
@@ -438,18 +445,24 @@ def sync_trades(db, uid, fills_path=DEFAULT_FILLS, log=print):
     Writes a status doc to users/{uid}/meta/nt_sync. Returns a summary dict."""
     from firebase_admin import firestore
 
-    fills = parse_fills(fills_path)
-    fills = [f for f in fills if not SIM_ACCOUNT_RE.match(str(f.get("account") or ""))]
-    enrich_utc_from_db(fills)   # prefer NinjaTrader.sqlite's absolute-UTC execution times
-    trades = build_trades(fills)
-
     # local cursor: doc_id -> content hash already written, so steady-state writes 0 docs.
     sp = _state_path(fills_path)
     try:
         state = json.load(open(sp, encoding="utf-8")) if os.path.exists(sp) else {}
     except Exception:
         state = {}
-    written = state.get("written", {}) if isinstance(state, dict) else {}
+    if not isinstance(state, dict):
+        state = {}
+    written = state.get("written", {})
+
+    all_fills = parse_fills(fills_path)
+    # board 210: live fills NinjaTrader dropped (expired token) recovered from its trace file
+    tstate = {"trace_maps": state.get("trace_maps") or {}}
+    trace_fills, tinfo = merge_trace_fills(all_fills, fills_path, tstate, log)
+    fills = [f for f in all_fills + trace_fills if not SIM_ACCOUNT_RE.match(str(f.get("account") or ""))]
+    enrich_utc_from_db(fills)   # prefer NinjaTrader.sqlite's absolute-UTC execution times
+    trades = build_trades(fills)
+    covered = dict(state.get("trace_covered") or {})
 
     col = db.collection("users").document(uid).collection("trades")
     added = updated = 0
@@ -461,9 +474,24 @@ def sync_trades(db, uid, fills_path=DEFAULT_FILLS, log=print):
         prev = written.get(t["doc_id"])
         if prev == h:
             continue  # unchanged — skip the write
-        doc = {k: v for k, v in t.items() if k != "doc_id"}
+        if t.get("_trace") and prev is None:
+            # board 210: never double a trade REAL already holds (e.g. an imported broker CSV)
+            if t["doc_id"] in covered:
+                continue
+            try:
+                dup = trace_trade_covered(col, t)
+            except Exception as e:
+                log(f"  [nt-sync] trace trade {t['doc_id']} waits: duplicate check failed: {type(e).__name__}: {e}")
+                continue
+            if dup:
+                covered[t["doc_id"]] = dup
+                log(f"  [nt-sync] trace trade {t['doc_id']} not written: REAL already has it as {dup}")
+                continue
+        doc = {k: v for k, v in t.items() if k != "doc_id" and not k.startswith("_")}
         doc["createdAt"] = firestore.SERVER_TIMESTAMP
         doc["ntSync"] = True
+        if t.get("_trace"):
+            doc["ntTrace"] = True   # rebuilt from the NT8 trace: NinjaTrader dropped the fill
         todo.append((t["doc_id"], doc, h, prev))
     safe = dict(owner_safe(db, col, [(i, d) for i, d, _h, _p in todo]))
     for doc_id, _doc, h, prev in todo:
@@ -501,7 +529,8 @@ def sync_trades(db, uid, fills_path=DEFAULT_FILLS, log=print):
 
     state = {"written": written, "last_sync": now,
              "total_trades": len(trades), "fills": len(fills),
-             "last_meta": now if write_meta else prev_meta}
+             "last_meta": now if write_meta else prev_meta,
+             "trace_maps": tstate.get("trace_maps") or {}, "trace_covered": covered}
     try:
         json.dump(state, open(sp, "w", encoding="utf-8"))
     except Exception:
@@ -524,6 +553,10 @@ def sync_trades(db, uid, fills_path=DEFAULT_FILLS, log=print):
                 "addon_alive_secs": addon_alive_secs,   # age of addon_heartbeat.json (None = missing)
                 "addon_version": addon_version,
                 "addon_accounts": addon_accts,   # {account: {cash, realized}} for web/mobile-fill recon
+                # board 210: fills recovered from the NT8 trace (NinjaTrader dropped them) and live
+                #   fills still dropped because no name is known for their contract/account yet
+                "trace_fills": tinfo.get("trace_fills", 0),
+                "trace_unmapped": tinfo.get("trace_unmapped", 0),
             })
         except Exception as e:
             log(f"  [nt-sync] status write failed: {e}")
@@ -533,7 +566,255 @@ def sync_trades(db, uid, fills_path=DEFAULT_FILLS, log=print):
             f"({len(trades)} round-trips, {open_positions} open)")
     return {"added": added, "updated": updated, "total": len(trades),
             "open_positions": open_positions, "fills": len(fills),
-            "file_present": os.path.exists(fills_path)}
+            "file_present": os.path.exists(fills_path),
+            "trace_adopted": tinfo.get("trace_adopted", 0), "trace_unmapped": tinfo.get("trace_unmapped", 0)}
+
+
+# ---------------------------------------------------------------------------------------------
+# NT8 TRACE FALLBACK (board 210, 2026-12-01, MANAGER GO).
+#   When NinjaTrader's live Tradovate sign-in token has lapsed, NinjaTrader cannot name a fill's
+#   contract (trace: GetContractSymbol1 resp='Expired Access Token', then "Could not find symbol
+#   for contract id '4470324'") and silently DROPS the fill: it never reaches NinjaTrader.sqlite,
+#   the AddOn never writes it to fills.csv, and the trade never reaches REAL. That lost the
+#   11-19 and 11-30 real MNQ trades. NinjaTrader still logs the broker's raw execution report in
+#   its trace file, so this reads the trace (READ-ONLY - never logs in, never touches NinjaTrader)
+#   and adopts any LIVE execution the AddOn never wrote:
+#     * names come from what the AddOn DID write: a trace report whose `name` equals a fills.csv
+#       ExecutionId teaches contractId -> instrument (live or sim - contract ids are broker-wide,
+#       and the paper box's daily MNQ fills keep it fresh across a roll) and accountId -> account
+#       (live reports only). The maps are kept in the sync state so they outlive trace clean-up.
+#     * a fill is adopted only once it is TRACE_SETTLE_SECS old (the AddOn writes a fill it CAN
+#       name within a second) and only from TRACE_FROM on (everything earlier was checked by hand
+#       on 12-01: 11-19 is on REAL from the broker CSV, 11-30 was rebuilt from this same trace).
+#     * adopted fills are APPENDED to fills_trace.csv next to fills.csv (same columns, UTC times)
+#       so a fill survives NinjaTrader rotating its trace files; fills.csv always wins on the
+#       same ExecutionId, and the trade's doc id is the closing ExecutionId either way.
+#     * a trade built from a trace fill is written only if REAL has no trade with the same date,
+#       symbol, size, entry and exit already (an owner-imported broker CSV), checked once.
+# ---------------------------------------------------------------------------------------------
+NT_TRACE_DIR = os.environ.get(
+    "EDGELOG_NT_TRACE", os.path.expanduser(r"~\Documents\NinjaTrader 8\trace"))
+TRACE_FROM = datetime(2026, 12, 1)       # naive UTC; earlier dropped fills were recovered by hand
+TRACE_SETTLE_SECS = 180
+TRACE_DAYS = 14                          # trace files touched in the last N days are scanned
+TRACE_COLS = ["ExecutionId", "Time", "Account", "Instrument", "Action", "Qty", "Price",
+              "Commission", "OrderId", "SignalName"]
+_TRACE_HDR = _re.compile(r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d:\d+ \(([^)]*)\) "
+                         r"Tradovate\.Adapter\.ProcessExecutionReportEntity data='(\{.*)$")
+_TRACE_CACHE = {}                        # path -> ((size, mtime_ns), [reports])
+
+
+def _trace_path(fills_path):
+    return os.path.join(os.path.dirname(fills_path) or ".", "fills_trace.csv")
+
+
+def parse_trace_text(text):
+    """Every Tradovate execution report with execType 'Trade' in one trace file's text, as
+    [{label, name, accountId, contractId, ts, action, qty, price, orderId}] - one per `name`
+    (NinjaTrader logs each report twice). A block cut off mid-write is skipped."""
+    out, seen = [], set()
+    lines = text.split("\n")
+    i = 0
+    while i < len(lines):
+        m = _TRACE_HDR.match(lines[i].rstrip("\r"))
+        if not m:
+            i += 1
+            continue
+        buf = [m.group(2)]
+        j = i + 1
+        while not buf[-1].rstrip().endswith("}'") and j < len(lines) and j - i < 80:
+            buf.append(lines[j].rstrip("\r"))
+            j += 1
+        i = j
+        body = "\n".join(buf).rstrip()
+        if not body.endswith("}'"):
+            continue
+        try:
+            d = json.loads(body[:-1])
+        except Exception:
+            continue
+        if not isinstance(d, dict) or d.get("execType") != "Trade":
+            continue
+        name = str(d.get("name") or "")
+        if not name or name in seen:
+            continue
+        try:
+            ts = datetime.strptime(str(d.get("timestamp"))[:19], "%Y-%m-%dT%H:%M:%S")
+            qty = int(d.get("lastQty") or 0)
+            price = float(d.get("lastPx") or 0)
+        except Exception:
+            continue
+        if qty <= 0 or price <= 0:
+            continue
+        seen.add(name)
+        out.append({"label": m.group(1), "name": name, "accountId": str(d.get("accountId") or ""),
+                    "contractId": str(d.get("contractId") or ""), "ts": ts,
+                    "action": str(d.get("action") or "").upper(), "qty": qty, "price": price,
+                    "orderId": str(d.get("orderId") or "")})
+    return out
+
+
+def read_trace_reports(trace_dir=None, days=None, now=None):
+    """Trade reports from the trace files modified in the last `days` days. Each file is
+    re-read only when its size or mtime changed. Best-effort: any problem returns what it has."""
+    trace_dir = trace_dir or NT_TRACE_DIR
+    days = TRACE_DAYS if days is None else days
+    out = []
+    if not trace_dir or not os.path.isdir(trace_dir):
+        return out
+    cutoff = (now or time.time()) - days * 86400
+    try:
+        names = sorted(n for n in os.listdir(trace_dir) if n.startswith("trace.") and n.endswith(".txt"))
+    except Exception:
+        return out
+    for n in names:
+        p = os.path.join(trace_dir, n)
+        try:
+            st = os.stat(p)
+        except Exception:
+            continue
+        if st.st_mtime < cutoff:
+            continue
+        key = (st.st_size, st.st_mtime_ns)
+        hit = _TRACE_CACHE.get(p)
+        if hit and hit[0] == key:
+            out.extend(hit[1])
+            continue
+        try:
+            with open(p, "r", encoding="utf-8", errors="replace") as f:
+                text = f.read()
+        except Exception:
+            continue
+        reps = parse_trace_text(text) if "ProcessExecutionReportEntity" in text else []
+        _TRACE_CACHE[p] = (key, reps)
+        out.extend(reps)
+    return out
+
+
+def learn_trace_maps(reports, csv_fills, maps=None):
+    """contractId -> instrument and accountId -> account, from trace reports the AddOn DID write
+    (report name == fills.csv ExecutionId). Live and sim teach contracts; only live teaches the
+    account. Returns the (updated) maps dict {'contract': {...}, 'account': {...}}."""
+    maps = maps if isinstance(maps, dict) else {}
+    cmap = dict(maps.get("contract") or {})
+    amap = dict(maps.get("account") or {})
+    by_id = {str(f.get("exec_id") or ""): f for f in csv_fills}
+    for r in reports:
+        f = by_id.get(r["name"])
+        if not f:
+            continue
+        if r["contractId"] and f.get("instrument"):
+            cmap[r["contractId"]] = f["instrument"]
+        if r["label"] == "Live" and r["accountId"] and f.get("account"):
+            amap[r["accountId"]] = f["account"]
+    return {"contract": cmap, "account": amap}
+
+
+def trace_candidates(reports, known_ids, maps, now_utc=None, since=None, settle=None):
+    """Live trade reports that no fills file holds yet. Returns (rows, unmapped): rows are
+    fills_trace.csv dicts ready to append; unmapped are reports whose contract or account has
+    never been seen named (left alone and counted, so the gap stays visible)."""
+    now_utc = now_utc or datetime.now(timezone.utc).replace(tzinfo=None)
+    since = TRACE_FROM if since is None else since
+    settle = TRACE_SETTLE_SECS if settle is None else settle
+    cmap = (maps or {}).get("contract") or {}
+    amap = (maps or {}).get("account") or {}
+    rows, unmapped = [], []
+    for r in sorted(reports, key=lambda r: (r["ts"], r["name"])):
+        if r["label"] != "Live" or r["name"] in known_ids:
+            continue
+        if r["ts"] < since or (now_utc - r["ts"]).total_seconds() < settle:
+            continue
+        inst, acct = cmap.get(r["contractId"]), amap.get(r["accountId"])
+        if not inst or not acct or SIM_ACCOUNT_RE.match(acct):
+            unmapped.append(r)
+            continue
+        if r["action"] not in ("BUY", "SELL"):
+            continue
+        rows.append({"ExecutionId": r["name"], "Time": r["ts"].strftime("%Y-%m-%d %H:%M:%S"),
+                     "Account": acct, "Instrument": inst, "Action": r["action"],
+                     "Qty": str(r["qty"]), "Price": repr(r["price"]), "Commission": "0",
+                     "OrderId": r["orderId"], "SignalName": ""})
+    return rows, unmapped
+
+
+def _append_trace_rows(path, rows):
+    new = not os.path.exists(path) or os.path.getsize(path) == 0
+    with open(path, "a", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=TRACE_COLS, lineterminator="\n")
+        if new:
+            w.writeheader()
+        for r in rows:
+            w.writerow(r)
+
+
+def merge_trace_fills(csv_fills, fills_path, state, log=print, trace_dir=None, now_utc=None):
+    """csv_fills: parse_fills(fills.csv), ALL accounts. Adopts new dropped live fills from the
+    trace into fills_trace.csv, then returns (extra_fills, info): the fills_trace.csv fills that
+    fills.csv does not hold (tagged trace=True), and counts for the status doc. Never raises."""
+    info = {"trace_adopted": 0, "trace_unmapped": 0, "trace_fills": 0}
+    try:
+        tpath = _trace_path(fills_path)
+        side = parse_fills(tpath)
+        known = {str(f.get("exec_id") or "") for f in csv_fills} | {str(f.get("exec_id") or "") for f in side}
+        reports = read_trace_reports(trace_dir)
+        maps = learn_trace_maps(reports, csv_fills, state.get("trace_maps"))
+        state["trace_maps"] = maps
+        rows, unmapped = trace_candidates(reports, known, maps, now_utc=now_utc)
+        info["trace_unmapped"] = len(unmapped)
+        if unmapped:
+            log("  [nt-sync] NT8 trace: %d live fill(s) NinjaTrader dropped and no contract/account "
+                "name is known for them yet (e.g. %s contract %s)"
+                % (len(unmapped), unmapped[0]["ts"], unmapped[0]["contractId"]))
+        if rows:
+            _append_trace_rows(tpath, rows)
+            info["trace_adopted"] = len(rows)
+            log("  [nt-sync] NT8 trace: adopted %d live fill(s) NinjaTrader could not name -> %s"
+                % (len(rows), tpath))
+            side = parse_fills(tpath)
+        csv_ids = {str(f.get("exec_id") or "") for f in csv_fills}
+        extra = []
+        for k, f in enumerate(side):
+            if str(f.get("exec_id") or "") in csv_ids:
+                continue
+            f["_i"] = 1000000 + k
+            f["trace"] = True
+            extra.append(f)
+        info["trace_fills"] = len(extra)
+        return extra, info
+    except Exception as e:
+        log("  [nt-sync] NT8 trace fallback skipped: %s: %s" % (type(e).__name__, e))
+        return [], info
+
+
+def _same_trade(a, b):
+    try:
+        return (str(a.get("date")) == str(b.get("date")) and str(a.get("symbol")) == str(b.get("symbol"))
+                and int(a.get("size") or 0) == int(b.get("size") or 0)
+                and round(float(a.get("entry")), 2) == round(float(b.get("entry")), 2)
+                and round(float(a.get("exit")), 2) == round(float(b.get("exit")), 2))
+    except Exception:
+        return False
+
+
+def trace_trade_covered(col, t):
+    """True when REAL already has this trace-built trade under another doc id (e.g. an imported
+    broker CSV). One small query on the trade's date. Raises on a read problem - the caller
+    then waits for the next cycle rather than risk a duplicate."""
+    try:
+        from google.cloud.firestore_v1.base_query import FieldFilter as _FF
+        q = col.where(filter=_FF("date", "==", t["date"]))
+    except ImportError:
+        q = col.where("date", "==", t["date"])
+    snaps = list(q.stream())
+    _note_reads(len(snaps))
+    for s in snaps:
+        if s.id == t["doc_id"]:
+            continue
+        d = s.to_dict() or {}
+        if _same_trade(d, t):
+            return s.id
+    return None
 
 
 def _count_open(fills):
