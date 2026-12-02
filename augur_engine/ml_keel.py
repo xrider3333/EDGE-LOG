@@ -628,12 +628,18 @@ def sizes_from_z(z, trust, k=K_MAX, lo=LO, hi=HI):
 
 # -- gate_validate row --------------------------------------------------------
 def keel_block(arrays, trades, slicer, lb_start, wf0=None, wf1=None, version=DEFAULT_VERSION,
-               lb_tail_cap=0):
+               lb_tail_cap=0, sizes_out=None):
     """One comparison-only row for gate_validate's output (same stat-block shape as the
     TILT rows; never crownable). `slicer(ts, pnls, t0, t1)` is gate_validate's _sl.
     `lb_tail_cap` > 0 adds the 1A funnel's dense lockbox tail (analytics.lockbox_tail) to
-    the row's equity; gate_validate passes its own per-line cap, 0 (default) adds nothing."""
+    the row's equity; gate_validate passes its own per-line cap, 0 (default) adds nothing.
+    `sizes_out` (board 171): a dict that receives "w" (each trade's size, in the ENTRY order of
+    `trades`) and "E" (the entry bars), so gate_validate can value the row's stretches daily the
+    way it values a tilt. None (default) = nothing handed back; the row is the same either way."""
     kw = keel_walk(arrays, trades, version=version)
+    if isinstance(sizes_out, dict):
+        sizes_out["w"] = np.asarray(kw["size"], dtype=float)
+        sizes_out["E"] = np.asarray(kw["E"])
     idx = arrays["index"]; nb = len(idx)
     ts = np.array([idx[min(int(e), nb - 1)] for e in kw["E"]])
     pnl = kw["P"]; w = kw["size"]

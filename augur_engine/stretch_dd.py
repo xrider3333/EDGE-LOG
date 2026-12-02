@@ -54,6 +54,7 @@ import numpy as np
 import pandas as pd
 
 DD_KEYS = ("dd_pct_peak", "dd_usd", "dd_marked")
+SIZED_KEY = "dd_sz"              # board 171: {mode: {"f", dd_pct_peak, dd_usd, dd_marked}} on a hybrid block
 STRETCHES = ("is", "wf", "lb", "wf_lb", "full")
 VERSION = 1
 CENT = 0.005                     # the to-the-cent tolerance of the net check, in dollars
@@ -523,11 +524,11 @@ def attach(block, r):
 
 
 def strip_keys(obj):
-    """A copy of `obj` with the three per-block keys removed from every dict in it (lists and dicts are
-    rebuilt, leaves shared). For the validate.gate_bakeoff mirror: the keys ride on the top-level
-    gate_validate copy only (decision 2 - doc size)."""
+    """A copy of `obj` with the three per-block keys (and board 171's sized readings) removed from every
+    dict in it (lists and dicts are rebuilt, leaves shared). For the validate.gate_bakeoff mirror: the
+    keys ride on the top-level gate_validate copy only (decision 2 - doc size)."""
     if isinstance(obj, dict):
-        return {k: strip_keys(v) for k, v in obj.items() if k not in DD_KEYS}
+        return {k: strip_keys(v) for k, v in obj.items() if k not in DD_KEYS and k != SIZED_KEY}
     if isinstance(obj, list):
         return [strip_keys(v) for v in obj]
     return obj
@@ -535,6 +536,103 @@ def strip_keys(obj):
 
 def _count(rep, code):
     rep[code] = rep.get(code, 0) + 1
+
+
+# ── BOARD 171: A SIZED HYBRID ROW ─────────────────────────────────────────────────────────────────
+# The COMPARE board draws each hybrid three times - one lot, REDEPLOY and EQUAL DD - and sizes the two
+# last rows itself, by a factor taken from the hybrid's block and its ungated twin. A DD % from peak is
+# not linear in size (the account start does not scale), so the one-lot figure cannot be rescaled: the
+# engine values the sized series too, at the very factor the page will use, and stores that factor
+# beside it. The page reads the figure only when its own factor equals the stored one.
+PAGE_KEYS = (("is", "is_rng", "ungated_is"), ("wf", "wf_rng", "ungated_wf"),
+             ("lb", "lockbox", "ungated_lockbox"), ("pre", "pre", "ungated_pre"),
+             ("wf_lb", "wf_lb", "ungated_wf_lb"), ("full", "full", "ungated_full"))
+
+
+def _js_num(v):
+    """JavaScript's `+v || 0`: a finite number, else 0."""
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return 0.0
+    return x if math.isfinite(x) else 0.0
+
+
+def page_size_factor(row, gv, key, mode):
+    """The size the COMPARE board gives a hybrid row on page stretch `key` ('is', 'wf', 'lb', 'pre',
+    'wf_lb', 'full') in `mode` ('one', 'redeploy', 'equaldd') - index.html szRow's _szR, line for line:
+    the block's own factor against its ungated twin, except that REDEPLOY / EQUAL DD on the lockbox or
+    the whole run take the walk-forward factor (else the pre-lockbox one), so the lockbox is never sized
+    with lockbox hindsight. `row` = the hybrid row, `gv` = the gate_validate output (the ungated
+    blocks). A missing input gives 1, as on the page."""
+    names = {k: (b, u) for k, b, u in PAGE_KEYS}
+
+    def blk(k):
+        v = row.get(names[k][0]) if isinstance(row, dict) else None
+        return v if isinstance(v, dict) else None
+
+    def ung(k):
+        v = gv.get(names[k][1]) if isinstance(gv, dict) else None
+        return v if isinstance(v, dict) else None
+
+    def fac(st2, u):
+        if u is None or st2 is None or mode == "one":
+            return 1.0
+        if mode == "redeploy":
+            a, b = _js_num(u.get("num_trades")), _js_num(st2.get("num_trades"))
+            return a / b if (a > 0 and b > 0) else 1.0
+        a2, b2 = abs(_js_num(u.get("max_drawdown"))), abs(_js_num(st2.get("max_drawdown")))
+        return a2 / b2 if (a2 > 1e-9 and b2 > 1e-9) else 1.0
+
+    f_old = fac(blk(key), ung(key))
+    if mode not in ("redeploy", "equaldd") or key not in ("lb", "full"):
+        return f_old
+    wf_fac = fac(blk("wf"), ung("wf")) if (blk("wf") is not None and ung("wf") is not None) else None
+    pre_fac = (fac(blk("pre"), ung("pre"))
+               if (wf_fac is None and blk("pre") is not None and ung("pre") is not None) else None)
+    f_new = wf_fac if wf_fac is not None else pre_fac
+    return f_new if f_new is not None else f_old
+
+
+def sized_regs(row, gv, mask, weights, n, bounds, modes=("redeploy", "equaldd")):
+    """Registrations for gate_pass: one HOLDER per (stretch block, mode) whose page factor is not 1 -
+    a stand-in block {total_pnl x f, num_trades} valued with every weight x f, so the cent check runs on
+    the sized series. Returns (regs, keep) where keep = [(block, mode, f, holder)] for sized_store.
+    `bounds` = {block name: (t0, t1)} (gate_validate's own stretch bounds); `n` = trades in T."""
+    regs, keep = [], []
+    base = np.ones(int(n)) if weights is None else np.asarray(weights, dtype=float)
+    for key, bname, _u in PAGE_KEYS:
+        b = row.get(bname) if isinstance(row, dict) else None
+        if not isinstance(b, dict) or bname not in bounds:
+            continue
+        for md in modes:
+            f = float(page_size_factor(row, gv, key, md))
+            if not math.isfinite(f) or f <= 0 or abs(f - 1.0) < 1e-12:
+                continue                 # a factor of 1 is the one-lot row: its own keys already serve it
+            try:
+                tot = float(b.get("total_pnl")) * f
+            except (TypeError, ValueError):
+                continue
+            h = {"total_pnl": tot, "num_trades": b.get("num_trades")}
+            t0, t1 = bounds[bname]
+            regs.append((h, mask, base * f, t0, t1))
+            keep.append((b, md, f, h))
+    return regs, keep
+
+
+def sized_store(keep):
+    """After gate_pass: each holder that passed its checks becomes block[SIZED_KEY][mode] = {"f": the
+    factor, the three keys}. Never overwrites a mode already stored. Returns how many were stored."""
+    n = 0
+    for b, md, f, h in keep:
+        if not all(k in h for k in DD_KEYS):
+            continue
+        slot = b.setdefault(SIZED_KEY, {})
+        if md in slot:
+            continue
+        slot[md] = {"f": round(float(f), 9), **{k: h[k] for k in DD_KEYS}}
+        n += 1
+    return n
 
 
 # ── GATE BLOCKS (ml_gate.gate_validate, `mtm=`) ─────────────────────────────────────────────────────

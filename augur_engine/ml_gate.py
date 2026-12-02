@@ -443,9 +443,12 @@ def gate_validate(arrays, trades, gates=("logistic", "rf", "xgb", "tree", "et"),
     mtm (owner item 51, augur_engine/stretch_dd.py): None (the default) changes nothing. A
       stretch_dd.gate_ctx dict adds dd_pct_peak / dd_usd / dd_marked - DD% from peak and the
       worst $ drawdown of the block's daily curve valued at each session close - to every
-      ungated / candidate / tilt / hybrid stretch block that passes its to-the-cent net check.
-      Computed after every block exists, from the same trades: nothing the chooser reads moves,
-      and a failure is written to mtm["report"], never raised. KEEL rows get none.
+      ungated / candidate / tilt / hybrid / KEEL stretch block that passes its to-the-cent net
+      check (KEEL from board 171, valued at its own per-trade sizes like a tilt), and each hybrid
+      block also carries dd_sz {redeploy, equaldd: {f, the three keys}} - the same reading at the
+      size the COMPARE board gives those two rows (stretch_dd.page_size_factor). Computed after
+      every block exists, from the same trades: nothing the chooser reads moves, and a failure is
+      written to mtm["report"], never raised.
     """
     if not trades:
         return None
@@ -503,6 +506,7 @@ def gate_validate(arrays, trades, gates=("logistic", "rf", "xgb", "tree", "et"),
     #   once, after the whole result exists (_dd_finish, right before each return). With mtm None
     #   nothing is registered and _dd_finish returns at once. ──
     _dd_reg = []
+    _dd_hyb = []                 # board 171: (hybrid row, keep mask, weights) for the sized readings
 
     def _dd_add(row, mask, weights):
         if mtm is None or not isinstance(row, dict):
@@ -523,7 +527,26 @@ def gate_validate(arrays, trades, gates=("logistic", "rf", "xgb", "tree", "et"),
                                  ("ungated_wf", (wf0, wf1)), ("ungated_wf_lb", (wf0, None))):
                 if isinstance(out.get(_k), dict):
                     _dd_reg.append((out[_k], None, None, _a, _b))
+            # board 171: each hybrid stretch again at the REDEPLOY / EQUAL DD size the COMPARE board
+            #   gives it (a holder block per size, valued with weights x f), stored after the pass
+            _sz_keep = []
+            try:
+                from .stretch_dd import sized_regs
+                _bnd = {"pre": (None, lb_start), "lockbox": (lb_start, None), "full": (None, None),
+                        "is_rng": (None, wf0), "wf_rng": (wf0, wf1), "wf_lb": (wf0, None)}
+                for _hr, _hm, _hw in _dd_hyb:
+                    _r2, _k2 = sized_regs(_hr, out, _hm, _hw, len(T), _bnd)
+                    _dd_reg.extend(_r2)
+                    _sz_keep.extend(_k2)
+            except Exception as _sze:
+                _sz_keep = []
+                mtm["sized_error"] = "%s: %s" % (type(_sze).__name__, str(_sze)[:200])
             gate_pass(mtm, arrays, trades, len(T), _dd_reg)
+            if _sz_keep:
+                from .stretch_dd import sized_store
+                _ns = sized_store(_sz_keep)
+                if isinstance(mtm.get("report"), dict):
+                    mtm["report"]["sized"] = {"stored": int(_ns), "asked": len(_sz_keep)}
         except Exception as _dde:                         # a reporting extra never fails the gate
             # keep what the pass already counted (blocks keyed so far, refusals): the error joins it
             _rep = mtm.get("report") if isinstance(mtm.get("report"), dict) else {}
@@ -844,6 +867,8 @@ def gate_validate(arrays, trades, gates=("logistic", "rf", "xgb", "tree", "et"),
                 except Exception:
                     pass
                 _dd_add(hrow, keep, w)                      # item 51 (no-op unless mtm)
+                if mtm is not None:
+                    _dd_hyb.append((hrow, keep, w))         # board 171: + its sized readings
                 hybrids.append(hrow)
             except Exception:
                 continue
@@ -856,11 +881,19 @@ def gate_validate(arrays, trades, gates=("logistic", "rf", "xgb", "tree", "et"),
     if keel:
         try:
             from .ml_keel import keel_block, VALIDATE_VERSION
+            _kso = {}
             keel_row = keel_block(arrays, T, _sl, lb_start,
                                   wf0 if _rng else None, wf1 if _rng else None,
                                   version=keel_version or VALIDATE_VERSION,
-                                  lb_tail_cap=_tcap)
+                                  lb_tail_cap=_tcap, sizes_out=_kso)
             keel_row["pre_rec"] = round(_rec(keel_row["pre"]), 2)
+            # board 171: the keel is valued daily like a tilt - every trade a member, weighted by its
+            #   own size. keel_walk sorts T by entry exactly as T already is, so its sizes line up
+            #   with T; checked here anyway, and a mismatch simply leaves the row unvalued.
+            _kw = _kso.get("w")
+            if (_kw is not None and len(_kw) == len(T)
+                    and np.array_equal(np.asarray(_kso.get("E")), np.array([t[0] for t in T]))):
+                _dd_add(keel_row, None, _kw)
         except Exception as _ke:                          # never fail the gate over KEEL
             keel_row = {"error": f"{type(_ke).__name__}: {_ke}"}
 

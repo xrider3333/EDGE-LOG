@@ -451,7 +451,7 @@ def gate_pair():
 def test_gate_old_keys_identical_only_dd_keys_added(gate_pair):
     arrays, trades, old, new, ctx = gate_pair
     assert old is not None and new is not None
-    bad = golden_diff(old, new, lambda p: p[-1] in S.DD_KEYS)
+    bad = golden_diff(old, new, lambda p: p[-1] in S.DD_KEYS or p[-1] == S.SIZED_KEY)   # board 171: + dd_sz
     assert bad == [], bad[:10]
     assert json.dumps(S.strip_keys(new), sort_keys=True, default=str) == \
         json.dumps(old, sort_keys=True, default=str)
@@ -595,7 +595,7 @@ def validate_pair():
 def _allowed_validate_path(p):
     if p in (("validate", "dd_pct"), ("validate", "dd_pct_src")):
         return True
-    return p[0] == "gate_validate" and p[-1] in S.DD_KEYS
+    return p[0] == "gate_validate" and (p[-1] in S.DD_KEYS or p[-1] == S.SIZED_KEY)
 
 
 def test_validate_old_keys_byte_identical_new_keys_only_where_decided(validate_pair):
@@ -671,7 +671,7 @@ def test_gate_validate_job_gets_block_keys_and_nothing_else(monkeypatch):
     monkeypatch.setenv("AUGUR_STRETCH_DD", "1")
     on = run_gate_validate(_holder_strategy(), **kw)
     _src_path = ("gate_validate", "dd_pct_src")
-    bad = golden_diff(off, on, lambda p: (p[0] == "gate_validate" and p[-1] in S.DD_KEYS) or p == _src_path)
+    bad = golden_diff(off, on, lambda p: (p[0] == "gate_validate" and (p[-1] in S.DD_KEYS or p[-1] == S.SIZED_KEY)) or p == _src_path)
     assert bad == [], bad[:10]
     assert set(S.DD_KEYS) <= set(on["gate_validate"]["ungated_full"])
     # decisions 6 / 7 / 9: the job says where its block keys came from (review finding: it said nothing)
