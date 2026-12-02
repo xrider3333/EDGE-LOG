@@ -9531,8 +9531,8 @@ function lgvAfterToggle(b,on){if(on)_lgvLsSet('el_lgv_view_'+b,'whatif');else if
 // entry price. DIP #424: worst WF trade -19.68 % (2025-02-21); p95 loss -5.62 %, p99 -9.33 %. The box doc can override (risk_pct).
 const LG_NOSTOP_PCT={DIP:0.1968};
 // board 206 (12-01): a live Webull leg the box holds at 0 shares (config legs_off) - and how many engine exits it logged with no lot
-function qbBoxOff(window._qqqExec,key){const s=QE&&QE.rails&&QE.rails.shares;return !!(s&&typeof s==='object'&&s[key]!=null&&+s[key]===0);}
-function qbNoLotN(window._qqqExec,key){const E=QE&&QE.events,ev=Array.isArray(E)?E:(E&&typeof E==='object'?Object.values(E):[]),re=new RegExp('EXIT for '+String(key).replace(/[^\w]/g,'')+'\\b');
+function qbBoxOff(QE,key){const s=QE&&QE.rails&&QE.rails.shares;return !!(s&&typeof s==='object'&&s[key]!=null&&+s[key]===0);}
+function qbNoLotN(QE,key){const E=QE&&QE.events,ev=Array.isArray(E)?E:(E&&typeof E==='object'?Object.values(E):[]),re=new RegExp('EXIT for '+String(key).replace(/[^\w]/g,'')+'\\b');
   return ev.filter(e=>e&&e.kind==='exit_no_lot'&&re.test(String(e.text||''))).length;}
 function lgvSize(b){const v=_lgvLs('el_lgv_size_'+b);return (v==='r1'||v==='r2'||v==='r3')?v:'fixed';}
 function lgvPct(s){return s==='r1'?0.01:(s==='r2'?0.02:(s==='r3'?0.03:null));}
