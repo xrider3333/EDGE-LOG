@@ -723,11 +723,11 @@ namespace NinjaTrader.NinjaScript.AddOns
             {
                 var acct = sb.Account; var inst = sb.Instrument;
                 if (acct == null || inst == null) return "cannot read the strategy's account/instrument - refusing";
-                int held = 0;
+                int held = 0; double avg = double.NaN;
                 lock (acct.Positions)
                     foreach (var p in acct.Positions)
                         if (p.Instrument != null && p.Instrument.FullName == inst.FullName && p.MarketPosition != MarketPosition.Flat)
-                            held += p.MarketPosition == MarketPosition.Long ? p.Quantity : -p.Quantity;
+                        { held += p.MarketPosition == MarketPosition.Long ? p.Quantity : -p.Quantity; avg = p.AveragePrice; }
                 if (held == 0) return null;
                 if (sb.StartBehavior != StartBehavior.AdoptAccountPosition)
                     return "account " + acct.Name + " holds " + held + " " + inst.FullName + " and " + sb.Name + " is not AdoptAccountPosition";
@@ -742,10 +742,22 @@ namespace NinjaTrader.NinjaScript.AddOns
                     return "state file qty does not match the account (" + held + ") - refusing";
                 if (t.IndexOf("\"instrument\":\"" + inst.FullName.Replace(" ", "") + "\"", StringComparison.Ordinal) < 0)
                     return "state file instrument does not match " + inst.FullName + " - refusing";
-                // side: ENGU-Q's stop sits below entry when long, above when short
+                // entry price must match the account's average price (same trade)
                 double ep = StateNum(t, "ep"), sl = StateNum(t, "sl");
-                if (double.IsNaN(ep) || double.IsNaN(sl) || ep == sl) return "state file has no usable ep/sl to infer side - refusing";
-                if ((sl < ep) != (held > 0)) return "state file side does not match account (" + held + ") - refusing";
+                if (double.IsNaN(ep) || double.IsNaN(avg) || Math.Abs(ep - avg) > 0.01)
+                    return "state file entry " + ep + " does not match account avg " + avg + " - refusing";
+                // side: an explicit "side" field wins; otherwise the stop sits below entry for a
+                // long ONLY before it trails, so infer then and refuse when trailing with no side
+                bool hasLong = t.IndexOf("\"side\":\"long\"", StringComparison.OrdinalIgnoreCase) >= 0;
+                bool hasShort = t.IndexOf("\"side\":\"short\"", StringComparison.OrdinalIgnoreCase) >= 0;
+                bool trailing = t.IndexOf("\"trailActive\":true", StringComparison.Ordinal) >= 0;
+                if (hasLong || hasShort) { if (hasLong != (held > 0)) return "state file side does not match account (" + held + ") - refusing"; }
+                else if (!trailing)
+                {
+                    if (double.IsNaN(sl) || sl == ep) return "state file has no usable sl to infer side - refusing";
+                    if ((sl < ep) != (held > 0)) return "state file side does not match account (" + held + ") - refusing";
+                }
+                // trailing with no side field: qty + instrument + exact entry price already match
                 return null;
             }
             catch (Exception ex) { return "position guard error (" + ex.Message + ") - refusing"; }
