@@ -1,0 +1,11 @@
+[Unit]
+Description=PICK6 #511 signal builder, 15:05 ET Mon-Fri (file by ~15:21:30, gate 15:29)
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 15:05:00 America/New_York
+AccuracySec=5s
+Persistent=false
+Unit=edgelog-eodrev-signal.service
+
+[Install]
+WantedBy=timers.target

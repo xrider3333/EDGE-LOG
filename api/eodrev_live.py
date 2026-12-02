@@ -414,6 +414,41 @@ def cmd_signal(a):
     return 0
 
 
+def valid_signal_exists(out_dir, day_iso, k=PARAMS["k"]):
+    """True when <out_dir>/signal_<day>.json is one the executor would accept as read (OK or SKIP).
+    Uses the executor's own reader, so 'valid' means exactly what the gate means."""
+    sys.path.insert(0, ROOT)
+    from api import eodrev_exec
+    sig, why = eodrev_exec.read_signal(dt.date.fromisoformat(day_iso), {"k": k}, base=out_dir)
+    return sig is not None or (why is not None and why[0] == "skip")
+
+
+def cmd_box(a):
+    """BOX BUILDER (systemd edgelog-eodrev-signal.timer, 15:05 ET Mon-Fri): the PC may be off.
+    A valid file for today already there (the PC push) = do nothing. Else refresh the box's own
+    panel if it was not built today (ET), then write the signal exactly as `signal` does.
+    The PC push stays the fallback: it overwrites with mv, so either copy reaches the gate."""
+    tz = _ny()
+    today = dt.datetime.now(tz).date()
+    if today.weekday() >= 5:
+        print("box: weekend, nothing to do"); return 0
+    day_iso = a.day or today.isoformat()
+    if valid_signal_exists(a.out_dir, day_iso):
+        print("box: valid signal_%s.json already there - nothing to do" % day_iso); return 0
+    built = (dt.datetime.fromtimestamp(os.path.getmtime(a.panel), tz).date()
+             if os.path.exists(a.panel) else None)
+    if built != today:
+        print("box: panel built %s, refreshing" % built, flush=True)
+        refresh_panel(a.panel, a.days_back)
+    a.force = False
+    if os.path.exists(os.path.join(a.out_dir, "signal_%s.json" % day_iso)):
+        if valid_signal_exists(a.out_dir, day_iso):     # the PC push landed during the refresh
+            print("box: valid file arrived meanwhile - nothing to do"); return 0
+        a.force = True                                  # a broken file at the gate = no trade; replace it
+    os.makedirs(a.out_dir, exist_ok=True)
+    return cmd_signal(a)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -428,7 +463,17 @@ def main(argv=None):
     s.add_argument("--force", action="store_true", help="rewrite an existing file (dry runs only)")
     s.add_argument("--skip-stale-check", action="store_true")
     s.add_argument("--wait-until", default="15:21", help="ET clock to sleep until before fetching (HH:MM; '' = now)")
+    b = sub.add_parser("box", help="box builder: refresh panel if needed, write today's signal unless a valid one exists")
+    b.add_argument("--panel", default=DEFAULT_PANEL)
+    b.add_argument("--out-dir", default=DEFAULT_OUT)
+    b.add_argument("--days-back", type=int, default=420)
+    b.add_argument("--day", help="YYYY-MM-DD (default: today ET)")
+    b.add_argument("--wait-until", default="15:21")
+    b.add_argument("--skip-stale-check", action="store_true")
     a = ap.parse_args(argv)
+    if a.cmd == "box":
+        a.replay = False
+        return cmd_box(a)
     if a.cmd == "refresh":
         refresh_panel(a.panel, a.days_back); return 0
     return cmd_signal(a)

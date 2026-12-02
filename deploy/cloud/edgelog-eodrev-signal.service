@@ -1,0 +1,21 @@
+[Unit]
+# PICK6 #511 SIGNAL BUILDER ON THE BOX (12-01: the PC was off, no signal file at the 15:29 gate).
+# python -m api.eodrev_live box: a valid signal_YYYY-MM-DD.json already in __EDGELOG_HOME__/eodrev
+# (the PC push) = exit at once. Else refresh the box's own live panel if it was not built today
+# (~3-5 min of Alpaca SIP reads at the house pace, under the free-tier 200/min), sleep to 15:21 ET,
+# read the 15:20 IEX prices and write the file atomically (tmp + os.replace), same code as the PC.
+# The PC job (scp + mv) stays as a fallback; either copy reaches the executor's gate.
+Description=PICK6 #511 signal builder (box, before the 15:29 ET gate)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=__EDGELOG_USER__
+WorkingDirectory=__EDGELOG_REPO__
+EnvironmentFile=__EDGELOG_HOME__/edgelog.env
+ExecStart=__EDGELOG_VENV__/bin/python -u -m api.eodrev_live box --panel __EDGELOG_HOME__/eodrev/panel/eodrev_u100_panel_live.npz --out-dir __EDGELOG_HOME__/eodrev --wait-until 15:21
+# Below the executors: the box has one CPU and the QQQ/ENGU-Q legs trade on it.
+Nice=10
+MemoryMax=1500M
+TimeoutStartSec=1500
