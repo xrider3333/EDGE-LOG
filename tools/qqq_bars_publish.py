@@ -204,8 +204,9 @@ MAX_STOP_STEPS = 60                 # a trade's stop / target ladder is capped h
 MAX_MOVED_LINES = 3                 # flat "stop moved HH:MM" lines kept per trade (the newest; a trail moves dozens of times)
 WHY_MAX = 40                        # a ladder step's shortened reason
 LEVELS_NOTE = "stop and target are not recorded yet"
-LEVELS_NOTE_SOME = ("stop and target lines: ORB only (from its signal file, with the stop's "
-                    "breakeven moves); other legs not recorded yet")
+LEVELS_NOTE_SOME = ("stop and target lines: ORB (from its signal file, with the stop's "
+                    "breakeven moves) and NOISE stops (recorded since 11-30); legs without a "
+                    "stop show none")
 REASON_MAX = 140
 MAX_DAYS = 40                       # --backfill wider than this needs --yes-many
 PRICE_EXACT = 0.0001                # "fill bar close" = the bar's close to 4 decimals
