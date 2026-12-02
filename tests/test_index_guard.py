@@ -40,7 +40,8 @@ def test_the_audit_probes_every_stamp_a_writer_sets():
     assert "col.orderBy(f,'desc').limit(1).get()" in seg, "one document per stamp, not a scan"
     assert 'q.docs[0]' in seg
     t = s[s.index('function _tixAudit('):s.index('window._tixOnHead=')]
-    assert "['createdAt','date']" in t, "every trade carries createdAt - the syncs and the page set it"
+    # board 212: and updatedAt, which every edit on the page stamps - an edit whose index poke failed still shows
+    assert "['createdAt','date','updatedAt']" in t, "every trade carries createdAt - the syncs and the page set it"
     b = s[s.index('function _bdAudit('):s.index('window._bdOnHead=')]
     assert "['updated_at','date']" in b, "tools/board.py stamps updated_at on every row it writes"
 
@@ -103,6 +104,20 @@ def test_a_trade_added_on_the_page_reaches_the_index():
     i = s.index('if(colRef){')
     seg = s[i:i + 700]
     assert 'colRef.add(' in seg and '_tixPoke(' in seg
+
+
+def test_an_edit_or_delete_on_the_page_reaches_the_index():
+    """Board 212 (owner 12-01): updateTrade wrote the trade but never told the index, so after a reload the page drew
+    the old row - the owner's chart links, setups and notes looked unsaved. Edits, deletes and imports poke now."""
+    s = src()
+    u = s[s.index('async function updateTrade('):s.index('async function updateTrade(') + 400]
+    assert '.update(' in u and 'updatedAt' in u and '_tixPoke(' in u
+    d = s[s.index('async function deleteTrade('):s.index('async function deleteTrade(') + 300]
+    assert '.delete()' in d and '_tixPoke(' in d and 'true)' in d
+    c = s[s.index('async function commitImport('):s.index('const safeMerges=')]
+    assert 'colRef.add(' in c and '_tixPoke(' in c
+    k = s[s.index('function _tixPoke('):s.index('function _tixUid(')]
+    assert 'if(!base&&!full)return' in k, "never send a partial trade - it would replace the whole row on other tabs"
 
 
 def test_a_date_only_stamp_is_read_as_a_day_not_a_midnight():
