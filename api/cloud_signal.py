@@ -2858,7 +2858,10 @@ def run_leg_trades(cfg, arrays, leg_key=None, log=print, now=None, paths=None, f
     paired.sort(key=lambda p: p[0][0])
 
     out = []
-    for (entry_bar, exit_bar, pnl_pts, side, entry_px), size, lv, dec in paired:
+    for t_raw, size, lv, dec in paired:
+        # board 202 (dfd7ab7a, 11-30): NOISE tuples now carry exit_px + stop distance after the
+        # first five fields; this reader needs only the first five.
+        entry_bar, exit_bar, pnl_pts, side, entry_px = tuple(t_raw)[:5]
         entry_bar = int(entry_bar); exit_bar = int(exit_bar)
         entry_px = float(entry_px)
         if sizes_declared:
