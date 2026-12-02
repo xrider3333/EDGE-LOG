@@ -2571,7 +2571,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='93.75';
+const VERSION='93.76';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2592,6 +2592,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'93.76',date:'2026-12-02',notes:['COMPARE board, DD % from peak (board 171): RAW candidates now read it on the IN-SAMPLE, WALK-FORWARD and WALK-FORWARD + LOCKBOX ticks - their saved curve is cut where the walk-forward starts (thinned, and the hover says so).','HYBRID REDEPLOY and EQUAL DD rows read the DD % the engine measured at their own size, once a run carries it (new runs, and older runs after the backfill tonight). KEEL rows get theirs the same way.','Pointing at a table row that is not on the chart now says why it has no DD % (sized row, $100k start, no curve, or not measured yet).']},
 {v:'93.74',date:'2026-12-02',notes:['LEDGER calendar on REAL, NT8 PAPER and WEBULL PAPER: 12M and YTD now draw a YEAR view - a heatmap, one square a trading day (weeks across, weekdays down, green up / red down, deeper = bigger), with each month total under it and each weekday total at the right.','On a laptop a Heatmap | Planner switch shows the year as a planner instead: a row a month, a column a day, the day P&L inside. A phone always shows the heatmap, in two rows of six months.','Point at a day (tap on a phone) for its money on the summary line; tap it again to open that month. On a laptop the year view takes the full width under the chart.']},
 {v:'93.69',date:'2026-12-01',notes:['LEDGER calendar on REAL, NT8 PAPER and WEBULL PAPER: the 1M / 3M / 6M / 12M / YTD switch now looks like the P&L chart range switch and sits at the left, with the month and arrows to its right.','Calendar: a strip of small dots, one per traded day of the chosen span (green up, red down, deeper = bigger), sits under the header.','Multi-month view: each day square shows its P&L in dollars (+65, -12); point at a day (tap on a phone) for the full figure under the month name.','A page left open while a new version ships shows a small New version ready pill; tap it to reload.']},
 {v:'93.67',date:'2026-12-01',notes:['CALENDAR on REAL, NT8 and WEBULL: 1M / 3M / 6M / 12M / YTD beside the month arrows - mini months side by side, each with its total and its days coloured by money (green fill up, red ring down, deeper = bigger); tap a mini month to open it. One column on a phone.','IMPORT: a NinjaTrader file with no fee column now books both sides of a micro trade ($1.88 a round trip), as the NinjaTrader sync does.']},
@@ -42026,7 +42027,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           //   A record is one stretch, so the stage tick cannot change its figure.
           if(rw._rec){const rv=(rw.ddp!=null&&isFinite(+rw.ddp))?+rw.ddp:null;
             // w130 (DISC 10): the lane measured on the same $100k start as the engine, so the record obeys the same ACCT gate as a run row.
-            const ro=(rv!=null&&_rocAcct()!==DD_PCT_START_USD)?{why:'This lane record measured its DD % from peak on a $100k start, and a stored percent does not rescale to another account. Set the ACCT chip to 100k to read it.'}
+            const ro=(rv!=null&&_rocAcct()!==DD_PCT_START_USD)?{why:'This lane record measured its DD % from peak on a $100k start, and a stored percent does not rescale to another account. Set the ACCT chip to 100k to read it.',sh:'the lane figure is on a $100k start - set ACCT to 100k'}
               :(rv!=null)?{v:rv,src:'the figure the lane recorded for this run, off its own daily series'}
               :{why:'This lane record carries no DD % from peak. four_numbers measures one from a daily series, so a record written without one was built from something else, and the record itself says what.'};
             _reDdpMemo.set(rw,{k:k,o:ro});return ro;}
@@ -42063,6 +42064,17 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           //   that ship had just fixed.
           if(_ddpStore&&(+rw._sf||1)===1&&_rocAcct()===DD_PCT_START_USD){
             _reDdpMemo.set(rw,{k:k,o:_ddpStore});return _ddpStore;}
+          // board 171: A SIZED HYBRID ROW READS THE ENGINE'S READING AT ITS OWN SIZE. The engine values each hybrid stretch again
+          //   at the REDEPLOY / EQUAL DD factor this page gives it (stretch_dd.page_size_factor = szRow's _szR, line for line) and
+          //   stores that factor beside the figure, block.dd_sz[mode].f. It is read only when the stored factor IS this row's
+          //   factor: a percentage does not scale with size, so a figure measured at any other size is never borrowed.
+          const _ddpSz=(function(){const md=rw._szMd,sf=+rw._sf||1;
+            if(!_ddpBlk||!md||md==='one'||sf===1||!_ddpBlk.dd_sz||typeof _ddpBlk.dd_sz!=='object')return null;
+            const z=_ddpBlk.dd_sz[md];
+            if(!z||z.dd_pct_peak==null||!isFinite(+z.dd_pct_peak)||z.dd_marked===false||z.f==null||!isFinite(+z.f))return null;
+            if(Math.abs((+z.f)-sf)>1e-6*Math.max(1,sf))return null;
+            return {v:+z.dd_pct_peak,src:'the figure the engine measured for this stretch on its own daily series at this row size (x'+sf.toFixed(2)+')'};})();
+          if(_ddpSz&&_rocAcct()===DD_PCT_START_USD){_reDdpMemo.set(rw,{k:k,o:_ddpSz});return _ddpSz;}
           const d=_reDd5(st,rw);let o;
           if(d&&d.cv&&!d.why){
             const key=_ddpKey;
@@ -42076,7 +42088,14 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             const v=_ddPctOfCfg({dd_pct_peak:sv,equity:{cum:d.cv}},1);
             o=(v!=null&&isFinite(v))?{v:v,src:(sv!=null)?'the engine figure for this stretch':d.src}:{why:'The saved curve holds a value this page cannot read.'};}
           else o={why:'DD % from peak is read off the curve this row saved for the '+_reDd5Nm()+' - the curve DD5 reads - and there is none to read here: '
-            +String((d&&d.why)||'no curve is saved.')+' A stored dollar drawdown cannot be turned into one: the worst fall in percent need not be the worst in dollars once the account has grown.'};
+            +String((d&&d.why)||'no curve is saved.')+' A stored dollar drawdown cannot be turned into one: the worst fall in percent need not be the worst in dollars once the account has grown.',
+            // board 171: the short form, for the hovered row's 'not on this chart' note in the chart corner
+            sh:(function(){const sf=+rw._sf||1,nm=_reDd5Nm();
+              if(_ddpStore&&sf!==1)return 'the engine figure is for one lot and this row is sized x'+sf.toFixed(2)+' - no reading at that size is saved on this run yet';
+              if(_ddpStore&&_rocAcct()!==DD_PCT_START_USD)return 'the engine figure is on a $100k start - set ACCT to 100k';
+              if(rw._tab==='KEEL')return 'KEEL rows of runs before board 171 carry no engine figure, and no saved curve covers the '+nm;
+              if(rw._tab==='RAW')return 'the engine never measures a RAW candidate, and no saved curve covers the '+nm;
+              return 'no engine figure for the '+nm+' on this run yet, and no saved curve covers it';})()};
           _reDdpMemo.set(rw,{k:k,o:o});return o;};
         const _reDdp=(st,rw)=>{const o=_reDdpOf(st,rw);return (o&&o.v!=null)?o.v:null;};
         const _reDdpWhy=(st,rw)=>{const o=_reDdpOf(st,rw);return (o&&o.why)||'This row has no DD % from peak for the ticked stretch.';};
@@ -42637,9 +42656,13 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             if(rw._cfg){const C=rw._cv||null,mul=(+rw._mu||1)*(+rw._sf||1),S=rw._sp||{};
               if(!C||!(C.full||C.pre||C.lb))return {why:'This configuration record saves no equity curve (an older run, or a record that keeps only its figures), so its five worst drawdowns cannot be listed.'};
               const cv=C[key];
-              if(!cv)return {why:'This configuration saves curves for '+['full','pre','lb'].filter(q=>C[q]).map(q=>({full:'the whole run',pre:'the stretch before the lockbox',lb:'the lockbox'})[q]).join(', ')+' only, so the '+nm+' has no curve of its own to read its dips from.'};
-              const an=(key==='full')?[[0,S.a],[C.li,S.l],[cv.length-1,S.b]]:((key==='pre')?[[0,S.a],[cv.length-1,S.l]]:[[0,S.l],[cv.length-1,S.b]]);
-              return {cv:cv.map(v=>v*mul),an:an,src:'the curve this configuration saved ('+cv.length+' points, thinned for storage)'};}
+              if(!cv)return {why:'This configuration saves curves for '+['full','pre','lb','is','wf','wf_lb'].filter(q=>C[q]).map(q=>({full:'the whole run',pre:'the stretch before the lockbox',lb:'the lockbox',is:'the in-sample',wf:'the walk-forward',wf_lb:'the walk-forward + lockbox'})[q]).join(', ')+' only, so the '+nm+' has no curve of its own to read its dips from.'};
+              const an=(key==='full')?[[0,S.a],[C.li,S.l],[cv.length-1,S.b]]:((key==='pre')?[[0,S.a],[cv.length-1,S.l]]
+                :((key==='is')?[[0,S.a],[cv.length-1,S.w]]:((key==='wf')?[[0,S.w],[cv.length-1,S.l]]
+                :((key==='wf_lb')?[[0,S.w],[C.wli,S.l],[cv.length-1,S.b]]:[[0,S.l],[cv.length-1,S.b]]))));
+              // board 171: a RAW piece cut at the walk-forward door says so
+              const cut=(C.cut&&(key==='is'||key==='wf'||key==='wf_lb'))?', cut at the walk-forward door and rebased on its saved in-sample total':'';
+              return {cv:cv.map(v=>v*mul),an:an,src:'the curve this configuration saved ('+cv.length+' points, thinned for storage'+cut+')'};}
             return {why:'This row saves no equity curve - it was written up from research, not read from a run - so its five worst drawdowns cannot be listed.'};})();
           // NO DRAWDOWN, NO DD5: the deepest dip is pinned to the DRAWDOWN figure, and a curve this thinned reads that dip
           //   shallow on its own (a RAW configuration on all three stretches read $13k against a $19k saved piece), so a
@@ -44002,8 +44025,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   corner ('#555.1 keel · v12 not on this chart: no DD % from peak'). Short reasons; the long ones stay under the chart.
           (function(){const W={},S=(o,w)=>{if(o&&o.st&&o.r)W[o.st.key+':'+o.r.n]=w;};
             const ax=(isX)=>{const M=isX?_reXAxis:_reMode();return String(_reXNm[M]||M).replace(/ \(.*\)$/,'');};
+            const dsh=(o,isX)=>{const M=isX?_reXAxis:_reMode();if(M!=='ddp')return '';
+              const d=_reDdpOf(o.st,o.r);return (d&&d.v==null&&d.sh)?(' - '+d.sh):'';};
             skip.forEach(z=>{const o=z.o,x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
-              S(o,(x0==null&&y0==null)?('no '+ax(true)+' and no '+ax(false)):(x0==null?('no '+ax(true)):(y0==null?('no '+ax(false)):'no figure to measure it against')));});
+              S(o,(x0==null&&y0==null)?('no '+ax(true)+dsh(o,true)+'; no '+ax(false)+dsh(o,false)):(x0==null?('no '+ax(true)+dsh(o,true)):(y0==null?('no '+ax(false)+dsh(o,false)):'no figure to measure it against')));});
             failOut.forEach(o=>{if(!W[o.st.key+':'+o.r.n])S(o,'a failed row - PLOT FAILURES is off');});
             thinOut.forEach(z=>S(z.o,'fewer than MIN TRADES ('+z.n+' trades)'));thinNoCt.forEach(o=>S(o,'no trade count, and MIN TRADES is set'));
             hidden.forEach(h=>{items.forEach(o=>{if(o&&o.r&&_reHideKey(o.st,o.r)===h.k)S(o,'hidden by a right-click - SHOW ALL brings it back');});});
@@ -45576,10 +45601,29 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               //   one's final); a GATE / TILT / HYBRID / KEEL record saves the whole run plus its lockbox tail. Nothing else is
               //   cut from them - the lockbox door is the only boundary either marks.
               const _cvOk=a=>Array.isArray(a)&&a.length>1&&a.every(v=>v!=null&&isFinite(+v));
-              const _cvRaw=function(c){const q=c&&c.equity,l=c&&c.lb_equity,o={};
+              // board 171: THE WALK-FORWARD DOOR. A RAW record's optimize curve carries each point's bar (equity.t, bars of the
+              //   optimize window) and the walk-forward chain's first fold starts at bar wf_oos.folds[0].a of the SAME window - so
+              //   the curve can be cut there. Each piece is rebased on the record's own saved in-sample total, so the level at the
+              //   door is exact and only the thinning between points is approximate (the src says so). Refused - no cut, the
+              //   stretch keeps its dash - unless the curve ends on in-sample + walk-forward to the cent and the first fold starts
+              //   on the record's own walk-forward date.
+              const _wfDoor=(function(){const F=(V&&V.wf_oos&&Array.isArray(V.wf_oos.folds))?V.wf_oos.folds:[];let f0=null;
+                F.forEach(function(f){if(f&&f.a!=null&&isFinite(+f.a)&&(!f0||(+f.a)<(+f0.a)))f0=f;});
+                return f0?{a:+f0.a,from:(f0.from!=null?String(f0.from):null)}:null;})();
+              const _cvRaw=function(c,wd){const q=c&&c.equity,l=c&&c.lb_equity,o={};
                 if(q&&_cvOk(q.cum))o.pre=q.cum.map(Number);
                 if(l&&_cvOk(l.cum)&&l.base!=null&&isFinite(+l.base))o.lb=l.cum.map(v=>(+v)-(+l.base));
                 if(o.pre&&o.lb&&q.final!=null&&Math.abs((+l.base)-(+q.final))<0.05){o.full=o.pre.concat(l.cum.map(Number));o.li=o.pre.length-1;}
+                if(o.pre&&wd&&Array.isArray(q.t)&&q.t.length===q.cum.length&&q.final!=null){
+                  const I=c.is_rng||(c.cal&&c.cal.is)||null,W=c.wf_rng||(c.cal&&c.cal.wf)||null;
+                  const isT=(I&&I.total_pnl!=null)?+I.total_pnl:NaN,wfT=(W&&W.total_pnl!=null)?+W.total_pnl:NaN;
+                  const tt=q.t.map(Number),j=tt.findIndex(v=>isFinite(v)&&v>=wd.a);
+                  if(isFinite(isT)&&isFinite(wfT)&&Math.abs((+q.final)-(isT+wfT))<0.06&&tt.every(isFinite)
+                     &&(!wd.from||!W||W.from==null||String(W.from)===wd.from)&&j>0&&o.pre.length-j>=2){
+                    o.is=o.pre.slice(0,j).concat([isT]);
+                    o.wf=[0].concat(o.pre.slice(j).map(v=>v-isT));
+                    if(o.full){o.wf_lb=o.wf.concat(l.cum.map(v=>(+v)-isT));o.wli=o.wf.length-1;}
+                    o.cut=1;}}
                 return (o.pre||o.lb)?o:null;};
               const _cvSz=function(x){const e=x&&x.equity,t=e&&e.lb_tail,o={};
                 if(!(e&&_cvOk(e.cum)))return null;
@@ -45642,7 +45686,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                       pf:((mm.profit_factor!=null&&isFinite(+mm.profit_factor))?+mm.profit_factor:null),
                       trd:((mm.num_trades!=null&&isFinite(+mm.num_trades))?+mm.num_trades:null),
                       _wr:((mm.win_rate!=null&&isFinite(+mm.win_rate))?+mm.win_rate:null),
-                      _sh:shCum(c.equity&&c.equity.cum,yrsW),_so:soCum(c.equity&&c.equity.cum,yrsW),_cfg:1,_tab:'RAW',_sp:SPAN,_mu:mult,_sf:1,_cv:_cvRaw(c),
+                      _sh:shCum(c.equity&&c.equity.cum,yrsW),_so:soCum(c.equity&&c.equity.cum,yrsW),_cfg:1,_tab:'RAW',_sp:SPAN,_mu:mult,_sf:1,_cv:_cvRaw(c,_wfDoor),
                       _st:{is:c.is_rng||_rawZero(c,'is'),wf:c.wf_rng||_rawZero(c,'wf'),lb:c.lockbox||_rawZero(c,'lb'),
                            // IN-SAMPLE + WALK-FORWARD (review round 5). The engine runs a RAW candidate on the optimize-window
                            //   arrays only - tuning start to the day before the lockbox, which is exactly in-sample +
@@ -45779,7 +45823,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                       tot:net,dd:dd,
                       pf:((st2.profit_factor!=null)?Math.min(+st2.profit_factor,99):null),
                       trd:((x.n_trades!=null)?+x.n_trades:((st2.num_trades!=null)?+st2.num_trades:null)),
-                      _wr:((st2.win_rate!=null)?+st2.win_rate:null),_cfg:1,_tab:tabNm,_sp:SPAN,_mu:mult,_sf:f,_cv:_cvSz(x),
+                      _wr:((st2.win_rate!=null)?+st2.win_rate:null),_cfg:1,_tab:tabNm,_sp:SPAN,_mu:mult,_sf:f,_szMd:md,_cv:_cvSz(x),
                       _st:{is:x.is_rng||null,wf:x.wf_rng||null,lb:x.lockbox||null,
                            pre:x.pre||null,full:x.full||null,wf_lb:x.wf_lb||null},
                       _run:RID,runs:[+RID],
