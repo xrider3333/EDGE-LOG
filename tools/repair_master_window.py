@@ -92,6 +92,8 @@ def main():
     ap.add_argument("--day")
     ap.add_argument("--start", help="first bad 1m bar, ET HH:MM")
     ap.add_argument("--end", help="last bad 1m bar, ET HH:MM")
+    ap.add_argument("--one-side", choices=["before", "after"],
+                    help="--fill: seam-check only this side (hole touches a session edge)")
     ap.add_argument("--fill", nargs=2, metavar=("FROM", "TO"),
                     help="insert-only fill of a hole, ET 'YYYY-MM-DD HH:MM' [FROM, TO)")
     ap.add_argument("--ten-sec", default=r"C:\EdgeLog\ohlc\NQ_10s.csv")
@@ -106,7 +108,7 @@ def main():
         reg = pd.read_sql("SELECT id, filename, name, timeframe, source, rows FROM csv_files "
                           "WHERE is_master=1 AND instrument=?", conn, params=(a.inst,))
         tag = ".bak-fill-%s" % a.fill[0][:10].replace("-", "")
-        done = fill_hole(up, reg, pd.read_csv(a.ten_sec), t0, t1, a.write, tag)
+        done = fill_hole(up, reg, pd.read_csv(a.ten_sec), t0, t1, a.write, tag, one_side=a.one_side)
         for mid, n in done:
             conn.execute("UPDATE csv_files SET rows=? WHERE id=?", (n, mid))
         conn.commit()
@@ -173,7 +175,7 @@ def main():
 # Globex sessions never reached them) has no clean bars INSIDE the day to check against, so the
 # check moves to the SEAMS: the 10s rebuild must match each master on the bars just before and
 # just after the hole. Insert-only: a bar already in the file is never touched.
-def fill_hole(up, reg, d10, t0, t1, write, tag, seam_s=3 * 3600):
+def fill_hole(up, reg, d10, t0, t1, write, tag, seam_s=3 * 3600, one_side=None):
     lo, hi = t0 - seam_s, t1 + seam_s
     m1 = aggregate(d10[(d10["time"] > lo) & (d10["time"] <= hi + 60)]).drop(columns=["_n"])
     m1 = m1[(m1["time"] >= lo) & (m1["time"] < hi)]
@@ -212,7 +214,13 @@ def fill_hole(up, reg, d10, t0, t1, write, tag, seam_s=3 * 3600):
         ok = (((seam["high"] - seam["high_b"] - off).abs() < 0.01)
               & ((seam["low"] - seam["low_b"] - off).abs() < 0.01))
         before = (seam["time"] < t0).sum()
-        if ok.mean() < 0.9 or before == 0 or before == len(seam):
+        # one_side: a hole that runs into a session open/close has bars on ONE side only
+        # (06-19 Juneteenth ends at the 13:00 close); then that side must carry >= 20 bars.
+        need_both = one_side is None
+        side_n = before if one_side == "before" else (len(seam) - before)
+        min_side = 20 if sec == 60 else 5
+        if ok.mean() < 0.9 or (need_both and (before == 0 or before == len(seam))) or (
+                not need_both and side_n < min_side):
             print("%-24s %-4s REFUSED: seam match %d/%d (both sides needed), offset %.2f"
                   % (os.path.basename(path), tf, ok.sum(), len(seam), off))
             continue
