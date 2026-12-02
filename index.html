@@ -2571,7 +2571,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='93.82';
+const VERSION='93.83';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2592,6 +2592,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'93.83',date:'2026-12-02',notes:['RESULTS tearsheet, board 214 step 1 (owner 12-02). The main P&L chart now has daily bars over IS too: the crowned config replayed on its IS days and checked against the run to the cent (new desktop tool, run after the close). The yellow line on the fall pane is now the sizing line: the deeper of the real worst fall and the Monte Carlo P99, labelled max size at your DD limit x N, with a DD limit picker (20 to 50 percent of a 100k account, peak to trough).']},
 {v:'93.81',date:'2026-12-02',notes:['FIX: the QQQ paper blotter is updating again. It had been stuck on its 11-30 copy, because the 11-30 change that made NOISE, ENGU-Q and ORB trades carry extra fields broke the blotter reader. The reader, the paper-forward tool and 13 research tools now read only the first five fields, and a test stops this coming back.']},
 {v:'93.80',date:'2026-12-02',notes:['New strategy file MISC_OHABIT_1_0 (BOOKOPT hunt, board 207 / test 128): opening-print habit on the point-in-time top-100 stocks - at the 09:30 opening print buy the 3-5 names that habitually open cheap and short the ones that open rich, out at 09:35-10:00. Matches the research lane to the cent (lockbox year +$43,850); queued next for a 900-trial Auto-Validate.']},
 {v:'93.79',date:'2026-12-02',notes:['ENGINE (board 171, reviewed by TBIS): every new validate now measures DD % from peak for its KEEL row too, and for each HYBRID REDEPLOY / EQUAL DD row at the exact size the COMPARE board gives it. Older runs get the same figures from the backfill tonight after the close.']},
@@ -6093,8 +6094,10 @@ function rtsLoad(id,force){const C=window._rtsCache;id=String(id);if(C[id]&&!for
   const u=(typeof auth!=='undefined'&&auth&&auth.currentUser&&auth.currentUser.uid)||null;
   if(!u||typeof db==='undefined'||!db){C[id]={st:'err',why:'not signed in',at:Date.now(),asked:asked};rtsFill(id);return;}
   const col=db.collection('users').doc(u).collection('runs').doc(id).collection('series');
-  Promise.all([col.doc('wf').get(),col.doc('wf_status').get()]).then(([a,b])=>{
-    C[id]=(a&&a.exists)?{st:'ok',S:a.data()}:{st:'none',status:(b&&b.exists)?b.data():null,asked:asked,at:Date.now()};rtsFill(id);
+  // board 214 (owner 12-02): series/is = the crowned config's IS days, replayed and checked against the run (tools/run_is_series.py)
+  Promise.all([col.doc('wf').get(),col.doc('wf_status').get(),col.doc('is').get().catch(()=>null)]).then(([a,b,c])=>{
+    const IS=(c&&c.exists)?c.data():null;
+    C[id]=(a&&a.exists)?{st:'ok',S:a.data(),IS:IS}:{st:'none',status:(b&&b.exists)?b.data():null,asked:asked,at:Date.now(),IS:IS};rtsFill(id);
   }).catch(e=>{C[id]={st:'err',why:(e&&e.message)||String(e),at:Date.now(),asked:asked};rtsFill(id);});}
 // board 144 item 5: an error is never final. A redraw retries it (at most every 5 s), signing in retries every errored run, and after
 // BUILD DAILY SERIES the panel re-reads once a minute (up to an hour) while it is on screen, so the series shows up without a reload.
@@ -33645,9 +33648,12 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
               chipsH.push('<span class="tfam'+(isOff?' off':'')+'" data-tearfam="'+F[0]+'" title="'+(isOff?'show':'hide')+' the '+F[1]+' lines"><i style="background:'+F[2]+'"></i>'+F[1]+' <b>'+fk(top[0].end*top[0].f)+'</b></span>');});
             if(vrows.length){
               const ddPc=String(APREF.tearDdMode||'pct')!=='usd';
-              TD.hero={lines:lines,wf:wfMs,lb:lbMs,id:String(d.id),hasWf:(typeof rtsHasWf==='function')?rtsHasWf(d):false,eqr:eqr,pct:ddPc,mc:n(V.mc_p95)!=null?Math.abs(+V.mc_p95)*mlt:null};
+              const MCd=(d.mc&&typeof d.mc==='object')?d.mc:{},ddLim=[20,25,30,35,40,50].indexOf(+APREF.tearDdLim)>=0?+APREF.tearDdLim:25;
+              TD.hero={lines:lines,wf:wfMs,lb:lbMs,id:String(d.id),hasWf:(typeof rtsHasWf==='function')?rtsHasWf(d):false,eqr:eqr,pct:ddPc,lim:ddLim,
+                mc:n(V.mc_p95)!=null?Math.abs(+V.mc_p95)*mlt:null,mc99:n(MCd.p99)!=null?Math.abs(+MCd.p99)*mlt:null,real:n(MCd.as_traded)!=null?Math.abs(+MCd.as_traded)*mlt:null};
               heroCard='<section class="tc"><header><h3>P&amp;L, every version</h3><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
                 +(hasML?(G.gate_earns_pre===false?'<span class="tst" style="font-weight:400;color:var(--text3)"><span class="tdot warn"></span>ML: no lift before LB</span>':(G.gate_earns_pre===true?'<span class="tst" style="font-weight:400;color:var(--text3)"><span class="tdot ok"></span>ML: a gate earns its keep</span>':'')):'')
+                +'<select class="tlay" data-teardlim title="Your drawdown limit, peak to trough, as a percent of a $100k account. The yellow line on the fall pane says how many times the run size fits under it.">'+[20,25,30,35,40,50].map(v=>'<option value="'+v+'"'+(v===ddLim?' selected':'')+'>DD limit '+v+'%</option>').join('')+'</select>'
                 +'<span class="tseg" title="The fall pane under the lines: % = the fall from the running high of a $100k account plus P&amp;L, as a percent of that high (the house DD % from high); $ = dollars below the high."><span data-teardd="pct" class="'+(ddPc?'on':'')+'">Fall %</span><span data-teardd="usd" class="'+(ddPc?'':'on')+'">Fall $</span></span>'
                 +'<span class="tseg" title="Actual $ = every line at the size it traded. Equal risk = each line resized so its worst fall before LB is $30k, so the sized versions can be compared with the plain ones."><span data-teareqr="0" class="'+(eqr?'':'on')+'">Actual $</span><span data-teareqr="1" class="'+(eqr?'on':'')+'">Equal risk</span></span></span></header>'
                 +'<div class="tfams">'+chipsH.join('')+'</div><div class="tb"><div class="tchart" data-tearc="hero"></div></div></section>';
@@ -33656,7 +33662,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
                 +vrows.map(r=>{const F=r[0],o=r[1],q=rec(o),e=o.end*o.f,dr=o.door*o.f,lbv=o.hasLb?(o.end-o.door)*o.f:null;
                   return '<tr class="'+(o.rk===0?'fam0':'')+'" style="'+(r[2]?'opacity:.45':'')+'"><td><span class="tsw" style="background:'+F[2]+';opacity:'+[1,.6,.4][o.rk]+'"></span>'+(o.rk===0?('<b style="font-weight:600">'+F[1]+'</b> '):'')+'<span class="tmut">'+E(o.nm)+(o.crown?', crowned':'')+'</span></td>'+(eqr?('<td>x'+(o.f>=10?o.f.toFixed(0):o.f.toFixed(1))+'</td>'):'')
                     +'<td class="'+cl(e)+'" style="font-weight:600">'+fk(e)+'</td><td class="'+cl(lbv)+'">'+(lbv==null?'&ndash;':fk(lbv))+'</td><td class="tneg">'+(o.preDD>0?((o.exact?'':'~')+fk(-o.preDD*o.f)):'&ndash;')+'</td><td class="wf">'+((q!=null&&!o.exact)?'~':'')+fn(q,1)+((q!=null&&bRec!=null&&!o.crown&&o.exact)?(' <span class="'+(q>=bRec?'tpos':'tneg')+'" style="font-weight:400;font-size:11px">'+(q>=bRec?'+':'')+(q-bRec).toFixed(1)+'</span>'):'')+'</td></tr>';}).join('')
-                +'</tbody></table><span class="tmore" data-tearjump="ml">daily bars: WF days, one contract &middot; ~ = read off the thinned curve, runs shallow &middot; full ML readout</span></div></section>';}
+                +'</tbody></table><span class="tmore" data-tearjump="ml">daily bars: IS = crowned config, WF = re-tuned chain, one contract &middot; ~ = read off the thinned curve, runs shallow &middot; full ML readout</span></div></section>';}
           }}catch(_he){console.error('tearsheet main chart failed',_he);heroCard='';verCard='';TD.hero=null;}
         const cols=[['is','IS',S.is,mYr(isFrom),mYr(win.wf_split)],['wf','WF',S.wf,mYr(win.wf_split),mYr(lb0||(win.optimize||[])[1])],['lb','LB',S.lb,mYr(lb0),mYr(lb1)],['all','Whole run',S.all,mYr(allFrom),mYr(dTo)]].filter(c=>c[2]);
         const yr=s=>String(s||'').slice(-4);
@@ -33813,7 +33819,11 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         hit.onmouseleave=()=>{xh.style.display='none';xd.style.display='none';tp.style.display='none';};};
       // MAIN CHART: family lines on a real date axis, underwater of each family's best line, daily P&L bars (WF, one contract)
       const hero=(el,Q)=>{const Wd=el.clientWidth||900,pL=56,pR=78,pT=22,eh=300,g1=12,dh=48,g2=22,bh=66,iw=Wd-pL-pR;
-        const C=(window._rtsCache||{})[Q.id],DS=(C&&C.st==='ok'&&C.S&&C.S.daily&&Array.isArray(C.S.daily.d)&&C.S.daily.d.length>1)?C.S.daily:null;
+        const C=(window._rtsCache||{})[Q.id],DSw=(C&&C.st==='ok'&&C.S&&C.S.daily&&Array.isArray(C.S.daily.d)&&C.S.daily.d.length>1)?C.S.daily:null;
+        // IS bars (owner 12-02, board 214): the crowned config's own IS days, in front of the WF chain's days
+        const ISd=(C&&C.IS&&C.IS.daily&&Array.isArray(C.IS.daily.d)&&C.IS.daily.d.length>1)?C.IS.daily:null;
+        let DS=DSw;if(ISd){const w0=DSw?DSw.d[0]:'9999-99-99',k=ISd.d.filter(s=>s<w0).length;
+          DS={d:ISd.d.slice(0,k).concat(DSw?DSw.d:[]),p:ISd.p.slice(0,k).concat(DSw?DSw.p:[]),n:(ISd.n||[]).slice(0,k).concat(DSw?(DSw.n||[]):[])};}
         if(Q.hasWf&&!C&&typeof rtsLoad==='function'&&!el._tearAsk){el._tearAsk=1;try{rtsLoad(Q.id);}catch(e){}
           let k=0;const iv=setInterval(()=>{const c=(window._rtsCache||{})[Q.id];k++;if((c&&c.st!=='loading')||k>80){clearInterval(iv);if(window._tearD&&window._tearD.hero&&window._tearD.hero.id===Q.id&&document.querySelector('[data-tearc="hero"]'))window._tearDraw(document);}},250);}
         if(!Q.lines.length){el.innerHTML='<div class="tmut" style="padding:30px 0;text-align:center">Every family is hidden. Click a family above to show it.</div>';return;}
@@ -33837,16 +33847,20 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // the fall pane: $ below the high, or (default, owner 12-01) the house DD % from high on a $100k start
         const best=Q.lines.filter(l=>l.rk===0),S0=DD_PCT_START_USD,isP=!!Q.pct;let dmin=isP?-0.1:-1;
         best.forEach(l=>{let pk=0;l.u=l.v.map(v=>{pk=Math.max(pk,v);return isP?-((pk-v)/(S0+pk)*100):(v-pk);});l.u.forEach(v=>{if(v<dmin)dmin=v;});});
-        // Monte Carlo P95 worst fall (owner 12-01, 'add back the MC line'): the crowned config's trades reshuffled, the fall 95 in
-        //   100 orders stay above - drawn at the crowned line's size; in % it is stated against the high its own worst fell from
-        let mcY=null,mcT='';const cw=Q.lines.filter(l=>l.crown)[0];
-        if(Q.mc!=null&&cw){const mu=Q.mc*(cw.f||1);let pk=0,w=0,wp=S0;cw.v.forEach(v=>{pk=Math.max(pk,v);if(pk-v>w){w=pk-v;wp=S0+pk;}});
-          mcY=isP?-(mu/wp*100):-mu;mcT='MC 95% '+(isP?('~'+Math.abs(mcY).toFixed(1)+'%'):fk(-mu));if(mcY<dmin)dmin=mcY*1.04;}
+        // SIZE TO HERE (owner 12-02, board 214 decision 3): the deeper of the crowned config's REAL worst fall and its Monte Carlo
+        //   P99 (reshuffled trade orders; P95 when no P99 was saved), drawn at the crowned line's size. x N = how many times the run
+        //   size a $100k account can carry before that fall reaches the chosen DD limit (percent, peak to trough - never dollars).
+        let mcY=null,mcT='',mcTip='';const cw=Q.lines.filter(l=>l.crown)[0];
+        if(cw&&(Q.mc99!=null||Q.mc!=null||Q.real!=null)){const f=cw.f||1;let pk=0,w=0,wp=S0;cw.v.forEach(v=>{pk=Math.max(pk,v);if(pk-v>w){w=pk-v;wp=S0+pk;}});
+          const real1=Q.real!=null?Q.real:w/f,mcU=Q.mc99!=null?Q.mc99:Q.mc,base=Math.max(real1||0,mcU||0),mu=base*f,lim=Q.lim||25,N=base>0?(lim/100*S0)/base:null;
+          if(base>0){mcY=isP?-(mu/wp*100):-mu;mcT='max size at your '+lim+'% DD limit: x'+(N>=10?N.toFixed(0):N.toFixed(1));
+            mcTip='Sizing line: the deeper of the real worst fall ('+fk(-real1)+' at the run size) and the Monte Carlo '+(Q.mc99!=null?'P99':'P95')+' ('+(mcU!=null?fk(-mcU):'n/a')+'), drawn at this size'+(f!==1?(' (x'+f.toFixed(1)+')'):'')+'. x'+(N!=null?N.toFixed(1):'')+' = how many times the run size a $100k account can carry before that fall reaches '+lim+'% of it.';
+            if(mcY<dmin)dmin=mcY*1.04;}}
         const yd=v=>pT+eh+g1+(v/dmin)*dh,dl=v=>isP?(Math.abs(v)<1e-9?'0%':('-'+Math.abs(v).toFixed(1)+'%')):(Math.abs(v)<1e-9?'$0':fk(v));
         g+='<line x1="'+pL+'" x2="'+(Wd-pR)+'" y1="'+yd(0)+'" y2="'+yd(0)+'" stroke="var(--border)"/><text x="'+(pL-8)+'" y="'+(yd(0)+4)+'" text-anchor="end">'+dl(0)+'</text><text x="'+(pL-8)+'" y="'+(yd(dmin)+4)+'" text-anchor="end">'+dl(dmin)+'</text>'
           +'<text x="'+(Wd-pR+12)+'" y="'+(yd(0)+4)+'" style="fill:var(--text4)">'+(isP?'fall %':'fall $')+'</text>';
-        if(mcY!=null)g+='<line x1="'+pL+'" x2="'+(Wd-pR)+'" y1="'+yd(mcY)+'" y2="'+yd(mcY)+'" stroke="var(--yellow)" stroke-width="1.2" stroke-dasharray="5 4"><title>'+esc('Monte Carlo P95 worst fall of the crowned config ('+fk(-Q.mc)+' at one contract'+((cw.f||1)!==1?(', x'+cw.f.toFixed(1)+' here'):'')+'): 95 of 100 reshuffled trade orders fall less than this. The run itself fell further, so the trades cluster.')+'</title></line>'
-          +'<text x="'+(Wd-pR-6)+'" y="'+(yd(mcY)-5)+'" text-anchor="end" style="fill:var(--yellow);font-weight:600">'+esc(mcT)+'</text>';
+        if(mcY!=null)g+='<line x1="'+pL+'" x2="'+(Wd-pR)+'" y1="'+yd(mcY)+'" y2="'+yd(mcY)+'" stroke="var(--yellow)" stroke-width="1.2" stroke-dasharray="5 4"><title>'+esc(mcTip)+'</title></line>'
+          +'<text x="'+(Wd-pR-6)+'" y="'+(yd(mcY)-5)+'" text-anchor="end" style="fill:var(--yellow);font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round">'+esc(mcT)+'<title>'+esc(mcTip)+'</title></text>';
         best.forEach(l=>{g+='<path d="'+l.u.map((v,i)=>(i?'L':'M')+x(+l.ts[i]).toFixed(1)+' '+yd(v).toFixed(1)).join('')+'" fill="none" stroke="'+l.col+'" stroke-width="1" stroke-linejoin="round" opacity=".9"/>';});
         // end labels, pushed apart so they never sit on each other
         const lab=best.map(l=>({yy:y(l.v[l.v.length-1]),l:l})).sort((a,c)=>a.yy-c.yy);
@@ -33862,7 +33876,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             +'<text x="'+(Wd-pR+12)+'" y="'+(yz+4)+'" style="fill:var(--text4)">daily P&amp;L</text>'
             // owner 12-01 (#511: 'the daily bars are empty over IS'): the daily series is the walk-forward REPLAY, so the stretch the
             //   config was tuned on has no bars - say so inside the gap instead of leaving it blank
-            +((DT.length&&x(DT[0])-pL>250)?('<text x="'+((pL+x(DT[0]))/2)+'" y="'+(yz+4)+'" text-anchor="middle" style="fill:var(--text4)">IS: no daily bars, only WF days are replayed</text>'):((DT.length&&x(DT[0])-pL>60)?('<text x="'+((pL+x(DT[0]))/2)+'" y="'+(yz+4)+'" text-anchor="middle" style="fill:var(--text4)"><title>only walk-forward days are replayed</title>no IS bars</text>'):''))
+            +((!ISd&&DT.length&&x(DT[0])-pL>250)?('<text x="'+((pL+x(DT[0]))/2)+'" y="'+(yz+4)+'" text-anchor="middle" style="fill:var(--text4)">IS: no daily bars, only WF days are replayed</text>'):((!ISd&&DT.length&&x(DT[0])-pL>60)?('<text x="'+((pL+x(DT[0]))/2)+'" y="'+(yz+4)+'" text-anchor="middle" style="fill:var(--text4)"><title>only walk-forward days are replayed</title>no IS bars</text>'):''))
             +'<path d="'+pp+'" stroke="var(--green)" stroke-width="'+bw+'" fill="none"/><path d="'+pn+'" stroke="var(--red)" stroke-width="'+bw+'" fill="none"/>';}
         let st='';
         if(!DS){const c=C||null;
@@ -60289,6 +60303,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       content.querySelectorAll('[data-tearfam]').forEach(c=>{c.onclick=()=>{const k=c.dataset.tearfam,a=String(APREF.tearFamOff||'').split(',').filter(Boolean),i=a.indexOf(k);if(i>=0)a.splice(i,1);else a.push(k);savePref('tearFamOff',a.join(','));renderApp();};});
       content.querySelectorAll('[data-teareqr]').forEach(c=>{c.onclick=()=>{savePref('tearEqr',+c.dataset.teareqr);renderApp();};});
       content.querySelectorAll('[data-teardd]').forEach(c=>{c.onclick=()=>{savePref('tearDdMode',c.dataset.teardd);renderApp();};});
+      content.querySelectorAll('[data-teardlim]').forEach(c=>{c.onchange=()=>{savePref('tearDdLim',+c.value);renderApp();};});
       if(!window._tearReqL){window._tearReqL=1;document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('.tear [data-rts-req]');if(t)setTimeout(()=>{try{window._tearDraw(document);}catch(_e){}},80);});}
       // TEARSHEET jump links: go to a section of Deep dive (switching to it first when on Summary)
       content.querySelectorAll('[data-tearjump]').forEach(j=>{j.onclick=(e)=>{e.stopPropagation();const k=j.dataset.tearjump,t=document.getElementById('tear-s-'+k);if(t){t.scrollIntoView({block:'start',behavior:'smooth'});return;}window._tearJump=k;savePref('tearTab','deep');renderApp();};});
@@ -60303,6 +60318,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       content.querySelectorAll('[data-tearfam]').forEach(c=>{c.onclick=()=>{const k=c.dataset.tearfam,a=String(APREF.tearFamOff||'').split(',').filter(Boolean),i=a.indexOf(k);if(i>=0)a.splice(i,1);else a.push(k);savePref('tearFamOff',a.join(','));renderApp();};});
       content.querySelectorAll('[data-teareqr]').forEach(c=>{c.onclick=()=>{savePref('tearEqr',+c.dataset.teareqr);renderApp();};});
       content.querySelectorAll('[data-teardd]').forEach(c=>{c.onclick=()=>{savePref('tearDdMode',c.dataset.teardd);renderApp();};});
+      content.querySelectorAll('[data-teardlim]').forEach(c=>{c.onchange=()=>{savePref('tearDdLim',+c.value);renderApp();};});
       if(!window._tearReqL){window._tearReqL=1;document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('.tear [data-rts-req]');if(t)setTimeout(()=>{try{window._tearDraw(document);}catch(_e){}},80);});}
       content.querySelectorAll('[data-repcolsel]').forEach(s=>{s.onchange=()=>{savePref('repCols',s.value);renderApp();};});
       // REPORT COLUMNS toggle: 3 ⇄ 2×2 ⇄ 1 (value-generic, same pattern as repLayout above)
