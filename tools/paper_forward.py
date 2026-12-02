@@ -124,7 +124,7 @@ def run_leg_backtest(cfg, arr):
 
 
 def _implied_exit_px(t):
-    _entry_bar, _exit_bar, pnl, side, entry_px = t
+    _entry_bar, _exit_bar, pnl, side, entry_px = tuple(t)[:5]
     return entry_px + pnl if side > 0 else entry_px - pnl
 
 
@@ -135,7 +135,7 @@ def is_open_trade(t, closes):
     implied exit price equals that bar's close exactly (a real stop/EOD fill
     price only equals the raw close by pure coincidence; the engine's own
     "still open at data end" fallback path always uses c[-1] as the fill)."""
-    _entry_bar, exit_bar, _pnl, _side, _entry_px = t
+    _entry_bar, exit_bar, _pnl, _side, _entry_px = tuple(t)[:5]
     n = len(closes)
     if exit_bar != n - 1:
         return False
@@ -333,7 +333,7 @@ def process_leg(leg_name, cfg, logged_at):
 
     if parity_status != "FAIL":
         for t in closed_trades:
-            entry_bar, exit_bar, pnl, side, entry_px = t
+            entry_bar, exit_bar, pnl, side, entry_px = tuple(t)[:5]
             entry_time = idx[entry_bar]
             if entry_time < paper_start_ts:
                 continue  # historical trade, not a paper-forward signal

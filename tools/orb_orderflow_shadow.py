@@ -81,7 +81,7 @@ def main(describe=False):
     for leg, params in LEGS.items():
         r = run_backtest(FN, arrays=A, params=params, cost_pts=COST, return_trades=True)
         rows = []
-        for (ei, xi, pnl, side, entry) in r["trades"]:
+        for (ei, xi, pnl, side, entry) in (tuple(t)[:5] for t in r["trades"]):
             t = idx[ei]
             if not (pd.Timestamp(lo, tz=t.tz) <= t < pd.Timestamp(hi, tz=t.tz)):
                 continue

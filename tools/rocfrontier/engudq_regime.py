@@ -37,7 +37,7 @@ if __name__ == "__main__":
         if not r or not r.get("trades"):
             print("regime_len", rl, "no trades"); continue
         rows = []
-        for (e, x, pnl, side, px) in r["trades"]:
+        for (e, x, pnl, side, px) in (tuple(t)[:5] for t in r["trades"]):
             fix = sum(side * j for (k, j) in st if e < k <= x)       # stitch booked inside the trade
             rows.append((pd.Timestamp(day[min(x, len(day) - 1)]), (pnl - fix) * 20, pnl * 20, idx[e].year))
         T = pd.DataFrame(rows, columns=["xday", "usd", "usd_raw", "yr"])

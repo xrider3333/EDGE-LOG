@@ -107,7 +107,7 @@ def build_daily_features(arr, external=True):
 # ─────────────────────────────────────────────────────────────────────────────
 def net_trades_for(trades, side="all"):
     out = []
-    for (eb, xb, pnl, pos, epx) in trades:
+    for (eb, xb, pnl, pos, epx) in (tuple(t)[:5] for t in trades):
         if side == "long" and pos <= 0:
             continue
         if side == "short" and pos >= 0:
@@ -123,7 +123,7 @@ def describe_feature(trades, index, daily, feat):
     """Quintile split + concentration for one feature over one trade list."""
     dts = pd.to_datetime(pd.Series(index)).dt.date.values
     rows = []
-    for (eb, xb, pnl, pos, epx) in trades:
+    for (eb, xb, pnl, pos, epx) in (tuple(t)[:5] for t in trades):
         d = dts[int(eb)]
         if d not in daily.index:
             continue
@@ -173,7 +173,7 @@ def daytype_direct_test(trades, index, daily, lo=0.2, n_perm=5000, seed=42):
     """
     dts = pd.to_datetime(pd.Series(index)).dt.date.values
     rows = []
-    for (eb, xb, pnl, pos, epx) in trades:
+    for (eb, xb, pnl, pos, epx) in (tuple(t)[:5] for t in trades):
         if pos >= 0:
             continue
         d = dts[int(eb)]
@@ -227,7 +227,7 @@ def gap_overlap_audit(arr, trades, daily, thresholds=(-0.5, -0.25, 0.0), vol_pct
     dts = pd.to_datetime(pd.Series(arr["index"])).dt.date.values
     sess_of_date = {dts[a]: si for si, (a, b) in enumerate(sb)}
     rows = []
-    for (eb, xb, pnl, pos, epx) in trades:
+    for (eb, xb, pnl, pos, epx) in (tuple(t)[:5] for t in trades):
         if pos <= 0:
             continue
         d = dts[int(eb)]

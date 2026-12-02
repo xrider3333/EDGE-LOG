@@ -2755,7 +2755,7 @@ def _sb_fill_realism(A, full):
     n = len(H)
     bad = []
     for t in full:
-        e, x, pnl, side, px = t
+        e, x, pnl, side, px = tuple(t)[:5]
         if side not in (1, -1) or px is None:
             bad.append("trade %r has no side / entry price" % (t,))
             continue

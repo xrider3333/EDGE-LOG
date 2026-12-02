@@ -309,7 +309,7 @@ def metrics(trades, index, cost_pts=FEE, mult=MULT):
     dd_usd = res["max_drawdown"] * mult
     mar = (net_usd / abs(dd_usd)) if abs(dd_usd) > 1e-9 else float("inf")
     pyear = {}
-    for (eb, xb, pnl, p, epx) in net_trades:
+    for (eb, xb, pnl, p, epx) in (tuple(t)[:5] for t in net_trades):
         yr = int(index[eb].year)
         pyear[yr] = pyear.get(yr, 0.0) + pnl * mult
     era_2010_17 = sum(vv for yy, vv in pyear.items() if 2010 <= yy <= 2017)

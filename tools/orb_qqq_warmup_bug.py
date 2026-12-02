@@ -116,7 +116,7 @@ def part2_common_window_compare():
                             cost_pts=0.0, return_trades=True)
         idx = arrays["index"]
         out = {}
-        for (eb, xb, pnl, side, px) in (res or {}).get("trades") or []:
+        for (eb, xb, pnl, side, px) in (tuple(t)[:5] for t in ((res or {}).get("trades") or [])):
             et = idx[int(eb)]
             if win_start.tz_localize(None) <= et.tz_localize(None) <= win_end.tz_localize(None):
                 out.setdefault(et.date(), []).append((side, et))

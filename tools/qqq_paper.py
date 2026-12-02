@@ -545,7 +545,7 @@ def run_leg(key, cfg, arrays):
     rows = []
     idx = arrays["index"]
     day_id = arrays["day_id"]
-    for (entry_bar, exit_bar, pnl_pts, side, entry_px) in trades:
+    for (entry_bar, exit_bar, pnl_pts, side, entry_px) in (tuple(t)[:5] for t in trades):  # board 202 (11-30): NOISE / ENGU-Q / ORB tuples carry 6-7 fields; the blotter reads the first 5
         entry_bar = int(entry_bar); exit_bar = int(exit_bar)
         if gaps is not None:
             did = int(day_id[entry_bar])

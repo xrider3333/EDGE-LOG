@@ -155,7 +155,7 @@ for (a, b) in sess_bounds_full:
 
 records = []
 qa_mismatches = 0
-for (entry_bar, exit_bar, pnl_pts_net, pos, entry_px) in net_trades_full:
+for (entry_bar, exit_bar, pnl_pts_net, pos, entry_px) in (tuple(t)[:5] for t in net_trades_full):
     entry_time = IDX[entry_bar]
     exit_time = IDX[exit_bar]
     side = "long" if pos > 0 else "short"

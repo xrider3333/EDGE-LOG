@@ -278,7 +278,7 @@ def run_noise2(opens, highs, lows, closes, volumes=None, day_id=None,
             local_trades = _simulate_session(
                 so, sh, sl, sc, sv, sigma_row, ref_hi, ref_lo,
                 band_mult_long, band_mult_short, exit_mode, side, window)
-            for (ek, xk, pnl, pos, epx) in local_trades:
+            for (ek, xk, pnl, pos, epx) in (tuple(t)[:5] for t in local_trades):
                 all_trades.append((a + ek, a + xk, pnl, pos, epx))
         prev_close = sc[-1]
 
@@ -315,7 +315,7 @@ def per_year_net(net_trades, bar_index, mult=20.0):
     trade opens and closes within the same RTH session, so entry-year vs exit-year
     is never ambiguous."""
     out = {}
-    for (entry_bar, exit_bar, pnl_pts, pos, epx) in net_trades:
+    for (entry_bar, exit_bar, pnl_pts, pos, epx) in (tuple(t)[:5] for t in net_trades):
         yr = int(bar_index[entry_bar].year)
         out[yr] = out.get(yr, 0.0) + pnl_pts * mult
     return out

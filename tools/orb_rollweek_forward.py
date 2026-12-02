@@ -175,7 +175,7 @@ def main():
             continue                                       # reported-only legs print at the final read only
         r = run_backtest(FN, arrays=A, params=params, cost_pts=COST, return_trades=True)
         rows = [dict(day=idx[ei].tz_localize(None).normalize().date(), u=pnl * MULT)
-                for (ei, xi, pnl, side, entry) in r["trades"] if idx[ei] >= lo]
+                for (ei, xi, pnl, side, entry) in (tuple(t)[:5] for t in r["trades"]) if idx[ei] >= lo]
         T = pd.DataFrame(rows, columns=["day", "u"])
         if len(T):
             T["inE"] = calendar_e(list(T.day))

@@ -56,7 +56,7 @@ def main():
     def trades(params):
         r = run_backtest(FN, arrays=A, params=params, cost_pts=COST, return_trades=True)
         rows = []
-        for (ei, xi, pnl, side, entry) in r["trades"]:
+        for (ei, xi, pnl, side, entry) in (tuple(t)[:5] for t in r["trades"]):
             fb = int(first_bar[day[ei]])
             rng = H[fb:fb + params["or_bars"]].max() - L[fb:fb + params["or_bars"]].min()
             risk = params["stop_frac"] * rng

@@ -451,7 +451,7 @@ def match_trade(trade, idx, alerts_ts, alert_dates, trades_list, sess_date_by_id
 
     taken_lo, taken_hi = S - pd.Timedelta(minutes=5), S + pd.Timedelta(minutes=5 + right)
     taken = False
-    for (fb, xb, pnl, side, entry) in trades_list:
+    for (fb, xb, pnl, side, entry) in (tuple(t)[:5] for t in trades_list):
         sig_bar = fb - 1
         if sig_bar < 0 or sig_bar >= len(idx):
             continue
@@ -500,7 +500,7 @@ def per_session_counts(alert_idx, P, idx, sess_date, trades_list, date_lo, date_
     for i in alert_idx:
         by_sess_alerts[int(sess[i])].append(int(i))
     by_sess_trades = defaultdict(int)
-    for (fb, xb, pnl, side, entry) in trades_list:
+    for (fb, xb, pnl, side, entry) in (tuple(t)[:5] for t in trades_list):
         by_sess_trades[int(sess[fb])] += 1
 
     out = {}

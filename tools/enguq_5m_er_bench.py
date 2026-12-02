@@ -61,7 +61,7 @@ def apply_cost(trades):
     # trades: (entry_idx, exit_idx, pnl_pts, side, entry_px); pnl already in points, subtract cost pts
     out = []
     for t in trades:
-        entry_idx, exit_idx, pnl_pts, side, entry_px = t
+        entry_idx, exit_idx, pnl_pts, side, entry_px = tuple(t)[:5]
         pnl_usd = (pnl_pts - COST) * MULT
         out.append((entry_idx, exit_idx, pnl_pts - COST, side, entry_px, pnl_usd))
     return out
