@@ -33,7 +33,8 @@ INFORMATION TIMES (at the 09:30 entry print):
     prior year's dollar volume; 2016-07 .. 2016-12 use the 2017 list - a mild look-ahead in WHICH names, training only);
   * NOT information-time rules, kept from the lane for parity: bars_ok (>= 300 one-minute bars on d) and the FULL test
     (SPY's 15:59 bar and >= 380 bars on d) are known only after the close. FULL also drops the three 2020-03 circuit-
-    breaker opens (2020-03-09 / 12 / 16) and 2019-08-12; half days are known in advance and never trade.
+    breaker opens (2020-03-09 / 12 / 16 / 18) and 2019-08-12, and 19 of the 21 early closes in the panel; 2018-12-24 and
+    2021-11-26 pass it (SPY printed >= 380 bars after 13:00), so those two half days can trade (review 12-02).
 
 -- Data ---------------------------------------------------------------------------------
 THE MASTER IS ONLY THE CLOCK (SPY 5m RTH, alpaca_split_rth): the trade sits on the master's 09:30 bar (entry) and the
@@ -71,6 +72,8 @@ the 2025-06-30 session (-$961.37): +$42,888.95 over 249 for this setting.
 The whole edge sits in the opening minute: the same picks entered by market order at 09:31 lost $9,971 on walk-forward
 (OHABIT-D). o930 stands in for the official opening-auction price, unproven; a paper MOO test (20+ sessions) should
 measure the real fill against o930 before money is committed. On TUNE the edge is mostly in Nasdaq-listed names.
+2023-01-24 (NYSE opening-auction malfunction) books +$5,204 at the default setting; dropping the day RAISES the
+stitched walk-forward by $1,632, so the artefact does not flatter the result (review 12-02, r1_jan24.txt).
 """
 import hashlib
 import io
