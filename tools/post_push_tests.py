@@ -134,19 +134,49 @@ def test_plan(tmp, env):
     return d['files'], d['secs']
 
 
-def make_shards(files, secs, target=SHARD_TARGET_S):
-    """Greedy bin-pack, longest file first, so each shard's measured time stays under `target`.
-    A file never timed counts at the median of the timed ones. One file alone over the target
-    still gets its own shard (the 5-min kill reports it SLOW, to be split)."""
+UNTIMED_S = 20.0                # a file never timed: 458 untimed files at the old 5 s median
+MAX_FILES = 12                  #   packed 40 to a shard and every shard died at 5:00 (11-30)
+TIMES = os.path.join(STATE, 'post_push_test_secs.json')
+
+
+def load_times(path=TIMES):
+    import json
+    try:
+        with open(path, encoding='utf-8') as fh:
+            return {k: float(v) for k, v in json.load(fh).items()}
+    except Exception:
+        return {}
+
+
+def save_times(upd, path=TIMES):
+    """Merge measured seconds into the machine-wide timing file (atomic replace)."""
+    import json
+    if not upd:
+        return
+    try:
+        cur = load_times(path)
+        cur.update(upd)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        tmp = path + '.%d.tmp' % os.getpid()
+        with open(tmp, 'w', encoding='utf-8') as fh:
+            json.dump(cur, fh, indent=0, sort_keys=True)
+        os.replace(tmp, path)
+    except Exception as e:
+        log('timing file not saved: %s' % e)
+
+
+def make_shards(files, secs, target=SHARD_TARGET_S, max_files=MAX_FILES, untimed=UNTIMED_S):
+    """Greedy bin-pack, longest file first: each shard's known time stays under `target` and it
+    holds at most `max_files` files. A file never timed counts as `untimed` seconds. One file
+    alone over the target still gets its own shard (the 5-min kill reports it SLOW)."""
     if not files:
         return []
-    known = sorted(v for f, v in secs.items() if f in files)
-    med = known[len(known) // 2] if known else 5.0
-    cost = {f: float(secs.get(f, med)) for f in files}
+    cost = {f: float(secs.get(f, untimed)) for f in files}
     shards = []                                     # [secs, [files]]
     for f in sorted(files, key=lambda f: -cost[f]):
-        best = min(shards, key=lambda b: b[0]) if shards else None
-        if best is not None and best[0] + cost[f] <= target:
+        fits = [b for b in shards if b[0] + cost[f] <= target and len(b[1]) < max_files]
+        if fits:
+            best = min(fits, key=lambda b: b[0])
             best[0] += cost[f]
             best[1].append(f)
         else:
@@ -161,31 +191,58 @@ def kill_tree(pid):
         pass
 
 
+def _junit_secs(path):
+    try:
+        import xml.etree.ElementTree as ET
+        out = {}
+        for tc in ET.parse(path).getroot().iter('testcase'):
+            f = (tc.get('file') or '').replace('\\', '/')
+            if f:
+                out[f] = out.get(f, 0.0) + float(tc.get('time') or 0)
+        return out
+    except Exception:
+        return {}
+
+
 def run_shards(tmp, shards, env, par, cap=CHECK_CAP_S, popen=subprocess.Popen, clock=time.time,
-               sleep=time.sleep, kill=None):
+               sleep=time.sleep, kill=None, learned=None):
     """Run the shards `par` at a time, each its own pytest process killed (whole tree) at `cap`
-    seconds. Returns [(shard, status, tail)] with status 'pass' | 'fail' | 'SLOW'."""
+    seconds. A killed shard of several files is split in four and re-run ONCE (each piece again
+    capped at `cap`); a piece that still dies is SLOW. Measured seconds go into `learned`
+    (killed files are charged cap/n each so the next run packs them apart).
+    Returns [(shard, status, tail)] with status 'pass' | 'fail' | 'SLOW'."""
     import tempfile
     kill = kill or kill_tree
-    todo, live, out = list(shards), [], []
+    learned = {} if learned is None else learned
+    todo, live, out = [(sh, 0) for sh in shards], [], []
     while todo or live:
         while todo and len(live) < par:
-            sh = todo.pop(0)
+            sh, depth = todo.pop(0)
             fh = tempfile.TemporaryFile(mode='w+', encoding='utf-8', errors='replace')
-            pr = popen([sys.executable, '-m', 'pytest', '-q', '-p', 'no:cacheprovider'] + sh,
+            junit = os.path.join(tempfile.gettempdir(), 'edgelog_pp_%d_%d.xml'
+                                 % (os.getpid(), len(out) + len(live) + len(todo) + id(sh) % 9973))
+            pr = popen([sys.executable, '-m', 'pytest', '-q', '-p', 'no:cacheprovider',
+                        '-o', 'junit_family=xunit1', '--junitxml=' + junit] + sh,
                        cwd=tmp, env=env, stdout=fh, stderr=subprocess.STDOUT)
-            live.append((sh, pr, fh, clock()))
+            live.append((sh, depth, pr, fh, clock(), junit))
         sleep(2)
         for item in list(live):
-            sh, pr, fh, t0 = item
+            sh, depth, pr, fh, t0, junit = item
             rc = pr.poll()
             if rc is None and clock() - t0 < cap:
                 continue
             if rc is None:
                 kill(pr.pid)
                 status = 'SLOW'
+                for f in sh:
+                    learned[f] = max(learned.get(f, 0.0), float(cap) / len(sh))
             else:
                 status = 'pass' if rc in (0, 5) else 'fail'      # 5 = no tests collected
+                learned.update(_junit_secs(junit))
+            try:
+                os.remove(junit)
+            except Exception:
+                pass
             try:
                 fh.seek(0)
                 tail = fh.read()[-2500:]
@@ -193,6 +250,13 @@ def run_shards(tmp, shards, env, par, cap=CHECK_CAP_S, popen=subprocess.Popen, c
             except Exception:
                 tail = ''
             live.remove(item)
+            if status == 'SLOW' and depth == 0 and len(sh) > 1:
+                k = min(4, len(sh))
+                for i in range(k):
+                    todo.append((sh[i::k], 1))
+                log('shard of %d file(s) hit %d s - re-running it as %d smaller shards'
+                    % (len(sh), cap, k))
+                continue
             out.append((sh, status, tail))
             log('shard of %d file(s): %s in %.0f s%s' % (len(sh), status, clock() - t0,
                 ': ' + ' '.join(sh) if status != 'pass' else ''))
@@ -271,11 +335,14 @@ def main(argv=None):
         env = dict(os.environ, EDGELOG_DIFF_BASE=a.base or (a.sha + '~1'))
         log('tiers cover %s..%s' % (env['EDGELOG_DIFF_BASE'][:12], a.sha[:8]))
         files, secs = test_plan(tmp, env)
+        secs.update(load_times())          # machine-wide timings beat the fresh worktree's empty stamps
         par = max(1, min(6, (os.cpu_count() or 4) // 3))
         shards = make_shards(files, secs)
         log('%d test file(s) in %d shard(s), %d at a time, %d s cap each'
             % (len(files), len(shards), par, CHECK_CAP_S))
-        res = run_shards(tmp, shards, env, par)
+        learned = {}
+        res = run_shards(tmp, shards, env, par, learned=learned)
+        save_times(learned)
         bad = [r for r in res if r[1] == 'fail']
         slow = [r for r in res if r[1] == 'SLOW']
         out = ''.join('\n[%s] %s\n%s' % (st, ' '.join(sh), tail[-800:]) for sh, st, tail in bad)

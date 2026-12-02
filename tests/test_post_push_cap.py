@@ -12,7 +12,7 @@ def test_shards_stay_under_target_and_cover_every_file():
     sh = P.make_shards(files, secs, target=200)
     assert sorted(f for s in sh for f in s) == sorted(files)
     for s in sh:
-        assert sum(secs.get(f, 90) for f in s) <= 200 or len(s) == 1
+        assert sum(secs.get(f, P.UNTIMED_S) for f in s) <= 200 or len(s) == 1
 
 
 def test_one_huge_file_gets_its_own_shard():
@@ -56,3 +56,29 @@ def test_new_push_cancels_older_run_for_same_lane(tmp_path):
     assert P.still_mine(pf)
     open(pf, 'w').write('424242 newer')
     assert not P.still_mine(pf)
+
+
+def test_untimed_files_are_capped_per_shard():
+    files = ['t%03d.py' % i for i in range(458)]
+    sh = P.make_shards(files, {})
+    assert all(len(s) <= P.MAX_FILES for s in sh)
+    assert sorted(f for s in sh for f in s) == files
+
+
+def test_slow_multi_file_shard_is_split_and_rerun_once_and_learned():
+    clock = [0.0]
+    learned = {}
+
+    def popen(cmd, **kw):
+        files = [c for c in cmd if c.endswith('.py')]
+        return _Proc(None if 'hang.py' in files else (10, 0), clock, pid=1)
+
+    def sleep(s):
+        clock[0] += 5
+    res = P.run_shards('.', [['a.py', 'b.py', 'c.py', 'hang.py']], {}, par=4, cap=300,
+                       popen=popen, clock=lambda: clock[0], sleep=sleep, kill=lambda pid: None,
+                       learned=learned)
+    st = {tuple(s[0]): s[1] for s in res}
+    assert st[('hang.py',)] == 'SLOW'
+    assert sum(1 for v in st.values() if v == 'pass') == 3
+    assert learned['hang.py'] >= 75
