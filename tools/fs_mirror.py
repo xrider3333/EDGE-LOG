@@ -688,6 +688,39 @@ def _count(q):
         return None
 
 
+PAGE = 50
+
+
+def _paged(q, mode):
+    """A whole-collection read in pages of PAGE docs (ordered by doc id, each page its own short
+    request). One long stream of the run docs (~150 MB) died part-way, every time, with a broken
+    retry inside the SDK - and the refresh then tried again a minute later: 36,692 billed reads on
+    2026-11-30 for nothing stored. A page that fails now fails alone and nothing re-reads the rest.
+    Incremental ('new') reads are small and keep the plain stream."""
+    if mode != "full" or not hasattr(q, "order_by"):
+        for s in q.stream():
+            yield s
+        return
+    try:
+        from google.cloud.firestore_v1.field_path import FieldPath
+        base = q.order_by(FieldPath.document_id())
+    except Exception:
+        for s in q.stream():
+            yield s
+        return
+    last = None
+    while True:
+        page = base.limit(PAGE)
+        if last is not None:
+            page = page.start_after(last)
+        got = list(page.stream())
+        for s in got:
+            yield s
+        if len(got) < PAGE:
+            return
+        last = got[-1]
+
+
 def pull(con, db, colls=None, full=False, max_reads=MAX_READS, log=print):
     """Refresh mirrored collections from Firestore. Returns {coll: {"n", "mode", "note"}}."""
     res, left = {}, int(max_reads)
@@ -725,7 +758,7 @@ def pull(con, db, colls=None, full=False, max_reads=MAX_READS, log=print):
                         _upsert(con, bp, bd, pulled_at=now, update_time=but)
                 del buf[:]
 
-        for snap in q.stream():
+        for snap in _paged(q, mode):
             if n >= cap:
                 partial = True
                 break

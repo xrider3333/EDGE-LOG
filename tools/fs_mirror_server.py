@@ -47,6 +47,7 @@ PUBLISH_MAX = 500                      # docs per publisher pass
 # INBOUND: what other machines (the phone, the desktop PC) wrote to Firestore reaches the local
 # store by a whole re-read of the small collections, twice a day (~1,050 reads each).
 REFRESH_EVERY = 24 * 3600.0
+FAIL_WAIT = 6 * 3600                            # a failed / skipped read-whole waits this long
 REFRESH_COLLS = ["runs", "paper_bundle", "paper_reports", "trade_bars", "qqq_bars"]
 # LIVE FEED (owner 2026-11-29: the site on this PC reads everything from here): the publisher keeps
 # ONE Firestore listener per small collection, so what the phone, the box or the desktop PC writes
@@ -528,8 +529,10 @@ def publish_loop(db, stop=None, every=PUBLISH_EVERY, log=print, live=False):
         except Exception as e:
             log("[mirror] live feed NOT started: %s: %s" % (type(e).__name__, e))
             feed = None
+    failed = {}                                 # collection -> when its last read whole failed
     while not stop.wait(every):
         con = None
+        cur = None
         try:
             con = fs_mirror.connect()
             if feed:
@@ -543,25 +546,41 @@ def publish_loop(db, stop=None, every=PUBLISH_EVERY, log=print, live=False):
                 if not os.environ.get("EDGELOG_FS_MIRROR_DB"):          # the real store only
                     fs_mirror.export_drive(_out, log=lambda m: log("[mirror] " + m))
             have = {r["coll"]: r["at"] for r in con.execute("SELECT coll, at FROM pulls")}
-            todo = [c for c in ONCE_COLLS if c not in have] if feed else []
-            due = [c for c in REFRESH_COLLS if c in have and time.time() - (have[c] or 0) > REFRESH_EVERY]
-            if "runs" not in have:
+            # A read-whole that failed or was skipped waits FAIL_WAIT before it is tried again
+            # (it used to be retried on every pass, a minute apart, all day).
+            rest = lambda c: time.time() - failed.get(c, 0) > FAIL_WAIT
+            todo = [c for c in ONCE_COLLS if c not in have and rest(c)] if feed else []
+            due = [c for c in REFRESH_COLLS if c in have and time.time() - (have[c] or 0) > REFRESH_EVERY
+                   and rest(c)]
+            if "runs" not in have and rest("runs"):
                 due.append("runs")
             if todo:                                # one collection per pass
-                fs_mirror.pull(con, db, todo[:1], full=True,
-                               log=lambda m: log("[mirror] " + m.replace("[pull] ", "first read: ")))
+                cur = todo[0]
+                r = fs_mirror.pull(con, db, [cur], full=True,
+                                   log=lambda m: log("[mirror] " + m.replace("[pull] ", "first read: ")))
+                if (r.get(cur) or {}).get("mode") == "skipped" or (r.get(cur) or {}).get("note", "").startswith("stopped"):
+                    failed[cur] = time.time()
+                cur = None
             elif due:
-                fs_mirror.pull(con, db, due[:1], full=True,
-                               log=lambda m: log("[mirror] " + m.replace("[pull] ", "refresh: ")))
+                cur = due[0]
+                r = fs_mirror.pull(con, db, [cur], full=True,
+                                   log=lambda m: log("[mirror] " + m.replace("[pull] ", "refresh: ")))
+                if (r.get(cur) or {}).get("mode") == "skipped" or (r.get(cur) or {}).get("note", "").startswith("stopped"):
+                    failed[cur] = time.time()
+                cur = None
                 last_new = time.time()
             elif time.time() - last_new > NEW_EVERY:
                 last_new = time.time()
                 fs_mirror.pull(con, db, NEW_COLLS,
                                log=lambda m: log("[mirror] " + m.replace("[pull] ", "new from other machines: ")))
         except Exception as e:
+            if cur:
+                failed[cur] = time.time()
             if time.time() - last_err > 600:
                 last_err = time.time()
-                log("[mirror] publish skipped: %s: %s" % (type(e).__name__, e))
+                log("[mirror] publish skipped%s: %s: %s" % (" (reading %s whole - next try in %d h)"
+                                                           % (cur, FAIL_WAIT // 3600) if cur else "",
+                                                           type(e).__name__, e))
         finally:
             if con is not None:
                 con.close()
