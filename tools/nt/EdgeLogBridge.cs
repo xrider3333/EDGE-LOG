@@ -751,6 +751,10 @@ namespace NinjaTrader.NinjaScript.AddOns
                 bool hasLong = t.IndexOf("\"side\":\"long\"", StringComparison.OrdinalIgnoreCase) >= 0;
                 bool hasShort = t.IndexOf("\"side\":\"short\"", StringComparison.OrdinalIgnoreCase) >= 0;
                 bool trailing = t.IndexOf("\"trailActive\":true", StringComparison.Ordinal) >= 0;
+                if (hasLong && hasShort) return "state file has both sides - refusing";
+                // ENGU-Q is LONG-ONLY (EdgeLogENGUQ1m only ever calls EnterLong), so an
+                // ENGU-Q state file with no side field means long
+                if (!hasLong && !hasShort) hasLong = true;
                 if (hasLong || hasShort) { if (hasLong != (held > 0)) return "state file side does not match account (" + held + ") - refusing"; }
                 else if (!trailing)
                 {

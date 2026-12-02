@@ -119,6 +119,7 @@ namespace NinjaTrader.NinjaScript.Strategies
                     + ",\"ep\":" + ep.ToString("R", ci)
                     + ",\"risk\":" + risk.ToString("R", ci)
                     + ",\"sl\":" + sl.ToString("R", ci)
+                    + ",\"side\":\"long\""
                     + ",\"trailActive\":" + (trailActive ? "true" : "false")
                     + ",\"qty\":" + Qty.ToString(ci)
                     + ",\"instrument\":\"" + inst + "\""
