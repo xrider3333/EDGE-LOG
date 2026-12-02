@@ -1142,6 +1142,40 @@ select option:checked{background:var(--bg3);color:var(--text)}
 .lg-cal-dots i.mo{width:0;height:6px;margin-left:5px;background:none}
 @media (max-width:600px){.lg-cal-dots{gap:4px}.lg-cal-dots i{width:7px;height:7px}}
 .lg-calm-wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+/* board 219 (owner 12-02, picked 1 + 2): the YEAR view for 12M / YTD - a heatmap (weeks across, weekdays down, one square a day)
+   and, on a laptop, a year planner (a row a month, a column a day, the day P&L inside) behind a small switch. A phone always
+   draws the heatmap, in bands of six months (the planner's 31 columns do not fit). The hovered / tapped day reads out on the
+   right of the summary line. */
+.lg-cal-yv-phone{display:none}
+.lg-cal-hd .lg-cal-sum:has(>.lg-cal-yv-out){display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 12px}
+.lg-cal-yv-out{color:var(--text3)}
+.yv-hm{display:grid;gap:2px;align-items:center;justify-content:start}
+.yv-hm i{display:block;aspect-ratio:1;border-radius:2px;background:color-mix(in srgb,var(--text) 6%,transparent);font-style:normal}
+.yv-hm i.x{background:none}.yv-hm i.f{background:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 7%,transparent)}
+.lg-cal-yv [data-lgcalmd],.lg-cal-yv [data-lgcalmini]{cursor:pointer}
+.lg-cal-yv .sel{outline:1.5px solid var(--text);outline-offset:1px}
+.yv-ml{font-size:9.5px;color:var(--text3);white-space:nowrap;align-self:end;overflow:visible}.yv-dl{font-size:9px;color:var(--text5)}
+.yv-mt{font-size:9px;white-space:nowrap;font-variant-numeric:tabular-nums;align-self:start}
+/* a narrow card (a phone, a small window) gives a month about 40 px: the month total drops its cents and $ there (+104, -1.2k) */
+.lg-cal-yv{container-type:inline-size}.yv-mt b{font-weight:400}.yv-mt .s{display:none}
+@container (max-width:760px){.yv-mt .l{display:none}.yv-mt .s{display:inline}}
+.yv-wt{font-size:9px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:6px}
+.yv-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:10px}
+.yv-foot .lg-cal-note{margin:0}
+.yv-leg{display:flex;align-items:center;gap:3px;font-size:9px;color:var(--text5)}.yv-leg i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.yv-yp{display:grid;gap:2px;align-items:stretch;container-type:inline-size;margin-top:4px}
+.yv-yp .c{border-radius:3px;background:color-mix(in srgb,var(--text) 5%,transparent);display:flex;align-items:center;justify-content:center;font-size:8px;font-style:normal;font-variant-numeric:tabular-nums;color:var(--text);min-height:22px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden}
+.yv-yp .c.we{background:color-mix(in srgb,var(--text) 2%,transparent)}.yv-yp .c.x{background:none}
+.yv-yp .c.f{background:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 6%,transparent)}
+.yv-yp .dn{font-size:8px;color:var(--text5);text-align:center}.yv-yp .dn.r{text-align:right}
+.yv-yp .mn{font-size:9.5px;color:var(--text3);display:flex;align-items:center}
+.yv-yp .mt{font-size:9.5px;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:flex-end;white-space:nowrap}
+@container (max-width:640px){.yv-yp .c{font-size:0}}
+@media (max-width:600px){.lg-cal-yv-wide,.lg-cal-yvsw{display:none!important}.lg-cal-yv-phone{display:block}}
+@media (min-width:1100px){
+  .lg-frame.hm-lside>.lg-frame-top:has(.lg-cal-yv)>*,.lg-frame.lg-lside>.lg-frame-top:has(.lg-cal-yv)>*{grid-column:1/-1}
+  .lg-frame.hm-lside>.lg-frame-top:has(.lg-cal-yv)>[data-hmsec="cal"],.lg-frame.lg-lside>.lg-frame-top:has(.lg-cal-yv)>:has(.lg-cal-yv){grid-row:2;margin-top:16px}
+}
 @media (max-width:600px){.lg-calm-wrap{grid-template-columns:1fr}.lg-calm-grid{max-width:252px}}
 .lg-calm{display:block;width:100%;text-align:left;background:none;border:1px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:10px;padding:8px 9px 9px;cursor:pointer;font-family:inherit;color:inherit}
 .lg-calm:hover{border-color:color-mix(in srgb,var(--text) 28%,transparent)}
@@ -2537,7 +2571,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='93.73';
+const VERSION='93.74';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2558,6 +2592,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'93.74',date:'2026-12-02',notes:['LEDGER calendar on REAL, NT8 PAPER and WEBULL PAPER: 12M and YTD now draw a YEAR view - a heatmap, one square a trading day (weeks across, weekdays down, green up / red down, deeper = bigger), with each month total under it and each weekday total at the right.','On a laptop a Heatmap | Planner switch shows the year as a planner instead: a row a month, a column a day, the day P&L inside. A phone always shows the heatmap, in two rows of six months.','Point at a day (tap on a phone) for its money on the summary line; tap it again to open that month. On a laptop the year view takes the full width under the chart.']},
 {v:'93.69',date:'2026-12-01',notes:['LEDGER calendar on REAL, NT8 PAPER and WEBULL PAPER: the 1M / 3M / 6M / 12M / YTD switch now looks like the P&L chart range switch and sits at the left, with the month and arrows to its right.','Calendar: a strip of small dots, one per traded day of the chosen span (green up, red down, deeper = bigger), sits under the header.','Multi-month view: each day square shows its P&L in dollars (+65, -12); point at a day (tap on a phone) for the full figure under the month name.','A page left open while a new version ships shows a small New version ready pill; tap it to reload.']},
 {v:'93.67',date:'2026-12-01',notes:['CALENDAR on REAL, NT8 and WEBULL: 1M / 3M / 6M / 12M / YTD beside the month arrows - mini months side by side, each with its total and its days coloured by money (green fill up, red ring down, deeper = bigger); tap a mini month to open it. One column on a phone.','IMPORT: a NinjaTrader file with no fee column now books both sides of a micro trade ($1.88 a round trip), as the NinjaTrader sync does.']},
 {v:'93.65',date:'2026-12-01',notes:['RESULTS tearsheet fixes from run 511 (owner 12-01, board 214). (1) DD % from high no longer shows a dash on stock runs: when the engine left no figure it is read off the saved curves at the house $100k start, marked ~. (2) The fall pane under the main P&L chart has a Fall % / Fall $ switch (% is the default, the house DD % from high) and the yellow Monte Carlo P95 line is back on it, at the crowned line size. (3) The daily bars pane says why there are no bars before WF: only walk-forward days are replayed. (4) IS and whole-run figures that come from the crowned config now count their years from where the record of that config starts (2017-03 on 511, was 2016-01), so IS ROC reads 133 not 92; LB ROC is marked as one year and the tiles explain their grey lines.']},
@@ -4659,8 +4694,8 @@ function ledgerCalendarHtml(o){
   const span=ledgerCalSpan(id);
   if(span!=='1'){const i0=ms.indexOf(mo);
     const nav0=(dir,lbl,dis)=>'<button type="button" class="lg-cal-nav" data-lgcal="'+id+'" data-lgcalmo="'+dir+'"'+(dis?' disabled':'')+' aria-label="'+(dir<0?'earlier':'later')+' month">'+lbl+'</button>';
-    const head=(title,sum)=>btn+'<div class="lg-cal-panel" id="'+id+'-cal"><div class="lg-cal lg-cal-multi" data-lgcal="'+id+'" data-lgcalmonth="'+mo+'" data-lgcalview="'+span+'">'
-      +'<div class="lg-cal-hd">'+ledgerCalSpanHtml(id,span)+'<span class="lg-cal-mo"><span class="lg-cal-title">'+title+'</span>'+nav0(-1,'&#9664;',i0<=0)+nav0(1,'&#9654;',i0<0||i0>=ms.length-1)+'</span><span class="lg-cal-sum">'+sum+'</span></div>';
+    const head=(title,sum,x)=>btn+'<div class="lg-cal-panel" id="'+id+'-cal"><div class="lg-cal lg-cal-multi" data-lgcal="'+id+'" data-lgcalmonth="'+mo+'" data-lgcalview="'+span+'">'
+      +'<div class="lg-cal-hd">'+ledgerCalSpanHtml(id,span)+'<span class="lg-cal-mo"><span class="lg-cal-title">'+title+'</span>'+nav0(-1,'&#9664;',i0<=0)+nav0(1,'&#9654;',i0<0||i0>=ms.length-1)+'</span>'+(x||'')+'<span class="lg-cal-sum">'+sum+'</span></div>';
     return ledgerCalMultiHtml(o,id,days,mo,span,head,(o.after||'')+'</div>');}
   const today=ledgerTodayNY(),first=new Date(Date.UTC(y,m-1,1)).getUTCDay(),nDays=new Date(Date.UTC(y,m,0)).getUTCDate();
   const slots=[];for(let i=0;i<first;i++)slots.push(null);for(let d=1;d<=nDays;d++)slots.push(d);while(slots.length%7)slots.push(null);
@@ -4735,6 +4770,7 @@ function ledgerCalMultiHtml(o,id,days,mo,span,head,after){
   const title=span==='ytd'?(mo.slice(0,4)+' YTD'):(MS[+months[0].slice(5,7)-1]+(months[0].slice(0,4)!==mo.slice(0,4)?' '+months[0].slice(0,4):'')+' &ndash; '+mname(mo));
   const sum=tn?'<span class="'+ledgerCls(tv)+'">'+ledgerSigned(tv)+'</span><span style="color:var(--text5)"> &middot; '+tn+' trade'+(tn===1?'':'s')
     +((tw+tl)?' &middot; '+Math.round(tw/(tw+tl)*100)+'% won':'')+'</span>':'<span style="color:var(--text5)">'+LEDGER_NO_TRADES+'</span>';
+  if(span==='12'||span==='ytd')return ledgerCalYearHtml(o,id,days,months,max,title,sum,head,after);
   const minis=months.map(ym=>{
     const y=+ym.slice(0,4),m=+ym.slice(5,7),first=new Date(Date.UTC(y,m-1,1)).getUTCDay(),nd=new Date(Date.UTC(y,m,0)).getUTCDate();
     let v=0,n=0,w=0,l=0,cells='';
@@ -4762,28 +4798,94 @@ function ledgerCalMultiHtml(o,id,days,mo,span,head,after){
   return head(title,sum)+ledgerCalDotsHtml(days,months)+'<div class="lg-calm-wrap">'+minis+'</div>'
     +'<div class="lg-cal-note">Closed-day money &middot; the number in a day is its P&amp;L in dollars &middot; dots = every traded day in the span &middot; point at a day (tap on a phone) for the detail &middot; tap a month to open it</div></div>'+after;
 }
+// board 219 (owner 12-02, picked 1 + 2): the YEAR view of 12M / YTD. Heatmap by default; a laptop can switch to the planner
+//   (kept per calendar, el_lgcal_yv_<id>). Both draw the day colour of the mini months' scale (green fill up, red fill + ring down,
+//   deeper = bigger). A phone always gets the heatmap in six-month bands - both widths are in the page, CSS shows the right one.
+function ledgerCalYv(id){let v=null;try{v=localStorage.getItem('el_lgcal_yv_'+id);}catch(e){}return v==='yp'?'yp':'hm';}
+function ledgerCalYearHtml(o,id,days,months,max,title,sum,head,after){
+  const MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],cav=o.caveats||{};
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'),today=ledgerTodayNY(),yv=ledgerCalYv(id);
+  const addD=(s,k)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+k);return d.toISOString().slice(0,10);};
+  const wd=s=>(new Date(s+'T12:00:00Z').getUTCDay()+6)%7,nd=ym=>new Date(Date.UTC(+ym.slice(0,4),+ym.slice(5,7),0)).getUTCDate();
+  const mTot=m=>{let v=0,n=0;Object.keys(days).forEach(d=>{if(d.slice(0,7)===m){v+=days[d].v;n+=days[d].n;}});return {v:v,n:n};};
+  const fill=c=>{if(Math.abs(c.v)<0.005)return 'background:color-mix(in srgb,var(--text) 24%,transparent)';
+    const a=Math.round(26+64*Math.sqrt(Math.min(1,max>0?Math.abs(c.v)/max:0)));
+    return c.v>0?'background:color-mix(in srgb,var(--green) '+a+'%,transparent)'
+      :'background:color-mix(in srgb,var(--red) '+Math.round(a*0.75)+'%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--red) '+Math.min(95,a+15)+'%,transparent)';};
+  // a traded day: its colour, the hover / tap readout, and a tap (a second tap on a phone) opens its month
+  const dayAt=(ds,c,cls,tag,inner)=>{const tip=_lgDateLbl(ds)+' '+DW[wd(ds)]+': '+(c?ledgerSigned(c.v)+', '+c.n+' trade'+(c.n===1?'':'s'):'no trades')+(cav[ds]?' - '+String(cav[ds]).replace(/<[^>]*>/g,''):'');
+    if(!c)return '<'+tag+(cls?' class="'+cls+'"':'')+' title="'+esc(tip)+'"></'+tag+'>';
+    return '<'+tag+(cls?' class="'+cls+'"':'')+' style="'+fill(c)+'" data-lgcal="'+id+'" data-lgcalmini="'+ds.slice(0,7)+'" data-lgcalmd="'+ds+'" data-lgcalmv="'+esc(ledgerSigned(c.v))
+      +'" data-lgcalmc="'+ledgerCls(c.v)+'" data-lgcalmn="'+c.n+'" title="'+esc(tip+' - tap to open the month')+'">'+(inner||'')+'</'+tag+'>';};
+  const mBtn=(m,cls,inner,sp)=>'<span class="'+cls+'" data-lgcal="'+id+'" data-lgcalmini="'+m+'" title="'+esc(MS[+m.slice(5,7)-1]+' '+m.slice(0,4)+' - tap to open this month')+'"'+(sp?' style="'+sp+'"':'')+'>'+inner+'</span>';
+  // (1) heatmap: weeks across, Mon..Fri down (Sat / Sun only when the span has a weekend trade), month names on top, the month
+  //     total under each month, each weekday's total at the right. band = months a band holds (a phone stacks two bands).
+  const wkend=Object.keys(days).some(d=>months.indexOf(d.slice(0,7))>=0&&wd(d)>=5),R=wkend?7:5;
+  const heat=band=>{let out='';
+    for(let b=0;b<months.length;b+=band){const ms=months.slice(b,b+band),first=ms[0]+'-01',last=ms[ms.length-1]+'-'+String(nd(ms[ms.length-1])).padStart(2,'0');
+      let s=addD(first,-wd(first));const weeks=[];while(s<=last){weeks.push(s);s=addD(s,7);}const W=weeks.length;
+      let g='<div class="yv-hm" style="grid-template-columns:24px repeat('+W+',minmax(0,20px)) 52px;margin-top:'+(b?'14px':'4px')+'"><span></span>';
+      const mStart={};ms.forEach(m=>{const f=m+'-01';let k=weeks.findIndex(w=>addD(w,6)>=f&&w<=f);if(wd(f)>=5&&R===5)k++;mStart[m]=k;});
+      for(let k=0;k<W;k++){const m=ms.find(mm=>mStart[mm]===k);g+=m?'<span class="yv-ml">'+MS[+m.slice(5,7)-1]+'</span>':'<span></span>';}
+      g+='<span class="yv-dl" style="text-align:right">weekday</span>';
+      const wkT=[0,0,0,0,0,0,0],wkN=[0,0,0,0,0,0,0];
+      for(let r=0;r<R;r++){g+='<span class="yv-dl">'+(r%2===0?DW[r]:'')+'</span>';
+        for(let k=0;k<W;k++){const ds=addD(weeks[k],r),c=days[ds];
+          if(ms.indexOf(ds.slice(0,7))<0){g+='<i class="x"></i>';continue;}
+          if(ds>today){g+='<i class="f"></i>';continue;}
+          if(c){wkT[r]+=c.v;wkN[r]+=c.n;}
+          g+=dayAt(ds,c,'','i');}
+        g+='<span class="yv-wt '+(wkN[r]?ledgerCls(wkT[r]):'')+'" title="'+esc(DW[r]+' in these months: '+(wkN[r]?ledgerSigned(wkT[r])+', ':'')+wkN[r]+' trade'+(wkN[r]===1?'':'s'))+'">'+(wkN[r]?ledgerShortMoney(wkT[r]):'')+'</span>';}
+      g+='<span></span>';let k=0;
+      while(k<W){const m=ms.find(mm=>mStart[mm]===k);if(!m){g+='<span></span>';k++;continue;}
+        const nx=ms[ms.indexOf(m)+1],sp=Math.max(1,(nx!=null?mStart[nx]:W)-k),mv=mTot(m);
+        g+=mBtn(m,'yv-mt '+(mv.n?ledgerCls(mv.v):''),mv.n?'<b class="l">'+ledgerShortMoney(mv.v)+'</b><b class="s">'+ledgerCalTinyMoney(mv.v)+'</b>':'&middot;','grid-column:span '+sp+(mv.n?'':';color:var(--text5)'));k+=sp;}
+      out+=g+'<span></span></div>';}
+    return out+'<div class="yv-foot"><span class="lg-cal-note">Closed-day money &middot; one square a trading day &middot; point at a day (tap on a phone) for its money &middot; tap again to open its month</span>'
+      +'<span class="yv-leg" aria-hidden="true">loss'+[90,60,32].map(a=>'<i style="background:color-mix(in srgb,var(--red) '+Math.round(a*0.75)+'%,transparent)"></i>').join('')
+      +'<i style="background:color-mix(in srgb,var(--text) 6%,transparent)"></i>'+[32,60,90].map(a=>'<i style="background:color-mix(in srgb,var(--green) '+a+'%,transparent)"></i>').join('')+'gain</span></div>';};
+  // (2) planner: a row a month, a column a day of the month (1..31), the day P&L inside, the month total at the right
+  const plan=()=>{let g='<div class="yv-yp" style="grid-template-columns:30px repeat(31,minmax(0,1fr)) 58px"><span></span>';
+    for(let d=1;d<=31;d++)g+='<span class="dn">'+d+'</span>';g+='<span class="dn r">month</span>';
+    months.forEach(m=>{const n=nd(m),mv=mTot(m);g+=mBtn(m,'mn',MS[+m.slice(5,7)-1]);
+      for(let d=1;d<=31;d++){if(d>n){g+='<i class="c x"></i>';continue;}const ds=m+'-'+String(d).padStart(2,'0'),c=days[ds];
+        if(ds>today){g+='<i class="c f"></i>';continue;}
+        g+=dayAt(ds,c,'c'+(wd(ds)>=5?' we':''),'i',c?ledgerCalTinyMoney(c.v):'');}
+      g+=mBtn(m,'mt '+(mv.n?ledgerCls(mv.v):''),mv.n?ledgerShortMoney(mv.v):'&middot;',mv.n?'':'color:var(--text5)');});
+    return g+'</div><div class="lg-cal-note" style="margin-top:10px">Closed-day money &middot; a row a month, a column a day &middot; the number is the day P&amp;L in dollars &middot; pale columns are weekends &middot; tap a month to open it</div>';};
+  const sw='<span class="lg-cal-span lg-cal-yvsw" role="group" aria-label="year view">'+[['hm','Heatmap','One square a day: weeks across, weekdays down'],['yp','Planner','A row a month, a column a day, the day P&L inside']]
+    .map(b=>'<button type="button" data-lgcal="'+id+'" data-lgcalyv="'+b[0]+'" class="'+(b[0]===yv?'active':'')+'" aria-pressed="'+(b[0]===yv)+'" title="'+esc(b[2])+'">'+b[1]+'</button>').join('')+'</span>';
+  return head(title,'<span>'+sum+'</span><span class="lg-cal-yv-out" aria-live="polite"></span>',sw)
+    +'<div class="lg-cal-yv" data-lgcalyvview="'+yv+'"><div class="lg-cal-yv-wide">'+(yv==='yp'?plan():heat(months.length))+'</div>'
+    +'<div class="lg-cal-yv-phone">'+heat(6)+'</div></div></div>'+after;
+}
 // one listener for every calendar: the span pills and the mini months (the boards wire their own arrows and days)
 if(!window._lgCalSpanWired){window._lgCalSpanWired=1;
-  const _md=function(t){const mini=t.closest('.lg-calm'),sub=mini&&mini.querySelector('.lg-calm-sub');if(!sub)return;
+  // the readout box of a day: a mini month reads out on its second line, the year view (board 219, 12-02) on the summary line
+  const _mdBox=function(el){const box=el&&el.closest&&(el.closest('.lg-calm')||el.closest('.lg-cal'));if(!box)return null;
+    const yr=!box.classList.contains('lg-calm');return {box:box,yr:yr,sub:box.querySelector(yr?'.lg-cal-yv-out':'.lg-calm-sub')};};
+  const _md=function(t){const B=_mdBox(t);if(!B||!B.sub)return;const mini=B.box,sub=B.sub,ds=t.getAttribute('data-lgcalmd');
     if(sub.getAttribute('data-orig')==null)sub.setAttribute('data-orig',sub.innerHTML);
     const n=+t.getAttribute('data-lgcalmn')||0;
-    sub.innerHTML='<span class="'+t.getAttribute('data-lgcalmc')+'">'+t.getAttribute('data-lgcalmv')+'</span> &middot; '+_lgDateLbl(t.getAttribute('data-lgcalmd'))+' &middot; '+n+' tr';
-    mini.querySelectorAll('.lg-calm-d.sel').forEach(function(x){x.classList.remove('sel');});t.classList.add('sel');
-    mini.setAttribute('data-lgcalmshown',t.getAttribute('data-lgcalmd'));};
-  const _mdOff=function(mini){const sub=mini&&mini.querySelector('.lg-calm-sub');if(!sub||sub.getAttribute('data-orig')==null)return;
+    sub.innerHTML='<span class="'+t.getAttribute('data-lgcalmc')+'">'+t.getAttribute('data-lgcalmv')+'</span> &middot; '+_lgDateLbl(ds)
+      +(B.yr?' '+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(ds+'T12:00:00Z').getUTCDay()]:'')+' &middot; '+n+' tr';
+    mini.querySelectorAll('[data-lgcalmd].sel').forEach(function(x){x.classList.remove('sel');});t.classList.add('sel');
+    mini.setAttribute('data-lgcalmshown',ds);};
+  const _mdOff=function(el){const B=_mdBox(el);if(!B||!B.sub||B.sub.getAttribute('data-orig')==null)return;const mini=B.box,sub=B.sub;
     sub.innerHTML=sub.getAttribute('data-orig');sub.removeAttribute('data-orig');mini.removeAttribute('data-lgcalmshown');
-    mini.querySelectorAll('.lg-calm-d.sel').forEach(function(x){x.classList.remove('sel');});};
+    mini.querySelectorAll('[data-lgcalmd].sel').forEach(function(x){x.classList.remove('sel');});};
   let _ptr='mouse';
   document.addEventListener('pointerdown',function(e){_ptr=e.pointerType||'mouse';},true);
   document.addEventListener('mouseover',function(e){if(_ptr!=='mouse')return;const t=e.target&&e.target.closest?e.target.closest('[data-lgcalmd]'):null;if(t)_md(t);});
-  document.addEventListener('mouseout',function(e){const m=e.target&&e.target.closest?e.target.closest('.lg-calm'):null;
+  document.addEventListener('mouseout',function(e){const m=e.target&&e.target.closest?e.target.closest('.lg-calm,.lg-cal-yv'):null;
     if(m&&!(e.relatedTarget&&m.contains(e.relatedTarget)))_mdOff(m);});
   document.addEventListener('click',function(e){
-  const t=e.target&&e.target.closest?e.target.closest('[data-lgcalspan],[data-lgcalmini]'):null;if(!t)return;
+  const t=e.target&&e.target.closest?e.target.closest('[data-lgcalspan],[data-lgcalmini],[data-lgcalyv]'):null;if(!t)return;
   const id=t.getAttribute('data-lgcal');if(!id)return;
-  if(t.hasAttribute('data-lgcalmini')&&_ptr!=='mouse'){const d=e.target.closest('[data-lgcalmd]');
-    if(d&&t.getAttribute('data-lgcalmshown')!==d.getAttribute('data-lgcalmd')){_md(d);e.preventDefault();return;}}
-  if(t.hasAttribute('data-lgcalspan'))ledgerCalSetSpan(id,t.getAttribute('data-lgcalspan'));
+  if(t.hasAttribute('data-lgcalmini')&&_ptr!=='mouse'){const d=e.target.closest('[data-lgcalmd]'),B=d&&_mdBox(d);
+    if(d&&B&&B.box.getAttribute('data-lgcalmshown')!==d.getAttribute('data-lgcalmd')){_md(d);e.preventDefault();return;}}
+  if(t.hasAttribute('data-lgcalyv')){try{localStorage.setItem('el_lgcal_yv_'+id,t.getAttribute('data-lgcalyv')==='yp'?'yp':'hm');}catch(_e){}}
+  else if(t.hasAttribute('data-lgcalspan'))ledgerCalSetSpan(id,t.getAttribute('data-lgcalspan'));
   else{const m=t.getAttribute('data-lgcalmini');if(/^\d{4}-\d{2}$/.test(String(m||''))){(LEDGER_CAL_SETMONTH[id]||function(){})(m);ledgerCalSetSpan(id,'1');}}
   e.preventDefault();try{renderApp();}catch(_e){}});}
 // board 219 (owner 12-01, "I do not see the multi-month view"): the page has no service worker, but a tab left open keeps the build it
