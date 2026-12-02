@@ -2578,7 +2578,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='94.03';
+const VERSION='94.04';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2599,6 +2599,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'94.04',date:'2026-12-02',notes:['RESULTS tearsheet, board 214 step 2a (owner 12-02): new Charts tab. Performance: rolling 12-month net and Sortino off the daily series, walk-forward folds. Risk: the 5 worst falls with dates, depth and days to recover, and the Monte Carlo fall range P50 to P99 against the real fall. Trades, config search and ML charts move in next.']},
 {v:'94.01',date:'2026-12-03',notes:['FIX, CALENDAR 3M / 6M / 12M / YTD on REAL, NT8 and WEBULL (board 232): these views now end on the current month - when the board opens, after any switch and after a reload - and the arrows step back from there. Before, they ended on the newest month that had a trade (REAL showed Sep - Nov with no December trade yet) or on a month the browser had remembered from days before (NT8). The 1M view keeps its month as before.','FIX, NT8 and WEBULL PAPER (board 232): the range pills (TODAY 1W 1M 3M YTD ALL) now top the chart card, on the same line as the calendar pills (1M 3M 6M 12M YTD) beside it; the sizing pills (FIXED / RISK) sit under them. The calendar pills wear the same quiet colour as the range pills.']},
 {v:'93.83',date:'2026-12-02',notes:['RESULTS tearsheet, board 214 step 1 (owner 12-02). The main P&L chart now has daily bars over IS too: the crowned config replayed on its IS days and checked against the run to the cent (new desktop tool, run after the close). The yellow line on the fall pane is now the sizing line: the deeper of the real worst fall and the Monte Carlo P99, labelled max size at your DD limit x N, with a DD limit picker (20 to 50 percent of a 100k account, peak to trough).']},
 {v:'93.81',date:'2026-12-02',notes:['FIX: the QQQ paper blotter is updating again. It had been stuck on its 11-30 copy, because the 11-30 change that made NOISE, ENGU-Q and ORB trades carry extra fields broke the blotter reader. The reader, the paper-forward tool and 13 research tools now read only the first five fields, and a test stops this coming back.']},
@@ -33578,7 +33579,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           if(S.is&&S.is.ddp==null&&S.is.n&&nT&&S.is.n<nT){const ci=Math.round(S.is.n/nT*(ve.length-1));if(ci>1)S.is.ddp=pk(ve.slice(0,ci+1));}
           if(S.all&&S.all.ddp==null)S.all.ddp=pk(ve);}}catch(e){}
       const H=S.wf||S.all||{},hName=S.wf?'walk-forward':'whole run';
-      const tab=(APREF.tearTab==='deep'||APREF.tearTab==='setup')?APREF.tearTab:'overview';
+      const tab=(APREF.tearTab==='charts'||APREF.tearTab==='deep'||APREF.tearTab==='setup')?APREF.tearTab:'overview';
       const chips=(X.chips||[]),nWarn=chips.filter(c=>c.st==='warn').length,nBad=chips.filter(c=>c.st==='bad').length;
       const plain=h=>String(h==null?'':h).replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
       // ---- header
@@ -33614,7 +33615,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         +kpi('Trades',fi(H.n),(H.n&&H.yrs)?(fi(H.n/H.yrs)+' a year'):'','',1)
         +kpi('LB net',S.lb?fk(S.lb.net):'&ndash;',S.lb?(S.lb.pf!=null?('PF '+fn(S.lb.pf)):''):'not run',S.lb?cl(S.lb.net):'',1)
         +'</div>';
-      const tabsDef=[['overview','Summary'],['deep','Deep dive','trades, config search, ML, checks'],['setup','Setup']];
+      const tabsDef=[['overview','Summary'],['charts','Charts','performance, risk'],['deep','Deep dive','trades, config search, ML, checks'],['setup','Setup']];
       const tabs='<div class="ttabs">'+tabsDef.map(t=>'<span class="ttab'+(tab===t[0]?' on':'')+'" data-teartab="'+t[0]+'">'+t[1]+(t[2]?('<small>'+t[2]+'</small>'):'')+'</span>').join('')+'</div>';
       const card=(title,note,body,pad)=>'<section class="tc"><header><h3>'+title+'</h3>'+(note?('<p>'+note+'</p>'):'')+'</header>'+(pad===false?('<div class="tw">'+body+'</div>'):('<div class="tb">'+body+'</div>'))+'</section>';
       const lg=h=>(h&&String(h).replace(/\s/g,''))?('<div class="tlg"><div style="'+X.colStyle+'">'+h+'</div></div>'):'';
@@ -33730,6 +33731,32 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             +a.map(x=>{const net=(+x.pnl||0)*mlt,avg=(+x.avg||0)*mlt;return '<tr><td>'+E(x.bucket)+'</td><td>'+fi(x.n)+'</td><td>'+(x.wr!=null?fp(x.wr,0):'&ndash;')+'</td><td>'+fn(n(x.pf))+'</td><td class="'+cl(avg)+'">'+f$(avg)+'</td><td class="'+cl(net)+'" style="font-weight:600">'+f$(net)+'</td><td class="l"><span class="tbar" style="width:'+Math.max(2,Math.abs(net)/mx*110).toFixed(0)+'px;background:var(--'+(net<0?'red':'green')+')"></span></td></tr>';}).join('')
             +'</tbody></table></div></section>';}
         if(mCard||bkCard)body+='<div class="tgrid '+((mCard&&bkCard)?'tg2':'')+'">'+mCard+bkCard+'</div>';
+      }
+      // CHARTS tab (owner 12-02, board 214 decision 1): the run's charts in one place, one card style. Step 2a = Performance + Risk;
+      //   the trades, config-search and ML panels move here next. Daily charts read the run's daily series (IS days = the crowned
+      //   config, WF days = the re-tuned chain, one contract), loaded the same way as the main chart's daily bars.
+      if(tab==='charts'){
+        const pms=x=>{const t=Date.parse(x);return isFinite(t)?t:null;};
+        TD.ch={id:String(d.id),hasWf:(typeof rtsHasWf==='function')?rtsHasWf(d):false,wf:pms(win.wf_split),lb:pms(lb0),S0:100000};
+        body+='<div class="tjump"><span>Jump to</span>'+[['perf','Performance'],['risk','Risk']].map(j=>'<span data-tearjump="'+j[0]+'">'+j[1]+'</span>').join('')+'</div>';
+        body+='<h3 class="tsech" id="tear-s-perf" style="margin-top:4px">Performance</h3>';
+        const rollC=card('Rolling 12 months','net over the trailing 12 months, and its Sortino &middot; daily series, one contract','<div class="tchart" data-tearc="roll"></div>');
+        let fC='';
+        if(folds.length){TD.folds=folds.map((f,i)=>{const v=(+f.net||0)*mlt;return {v:v,l:"'"+String(f.from||'').slice(2,4)+'-'+String(f.to||'').slice(2,4),s:'',tip:'Fold '+(i+1)+': '+(f.from||'')+' to '+(f.to||'')+'\n'+(v<0?'-$':'$')+Math.abs(Math.round(v)).toLocaleString('en-US')+' - '+(f.trades||0)+' trades'};});
+          fC=card('Walk-forward folds','each fold re-tuned on the past, then traded unseen &middot; '+fGreen+' of '+folds.length+' green','<div class="tchart" data-tearc="folds"></div>');}
+        body+='<div class="tgrid'+(fC?' tg2':'')+'">'+rollC+fC+'</div>';
+        body+='<h3 class="tsech" id="tear-s-risk">Risk</h3>';
+        const dd5C=card('5 worst falls','high to low, and how long the way back took &middot; daily series, one contract','<div class="tchart" data-tearc="dd5"></div>');
+        const MCd=(d.mc&&typeof d.mc==='object')?d.mc:null;let mcC='';
+        if(MCd){const rows=[['P50','p50'],['P75','p75'],['P90','p90'],['P95','p95'],['P99','p99']].filter(r=>n(MCd[r[1]])!=null).map(r=>[r[0],Math.abs(+MCd[r[1]])*mlt,r[0]==='P99'?'var(--yellow)':'var(--text4)']);
+          if(n(MCd.as_traded)!=null)rows.push(['Real',Math.abs(+MCd.as_traded)*mlt,'var(--red)']);
+          if(rows.length){const mx=Math.max.apply(null,rows.map(r=>r[1]))||1,pw=n(MCd.pct_worse),ns=n(MCd.n_sims);
+            mcC=card('Monte Carlo fall range','worst fall over '+(ns?(fi(ns)+' '):'')+'reshuffled orders of the crowned config\'s trades, one contract'+(mlt!==1?(' x'+mlt):''),
+              rows.map(r=>'<div style="display:grid;grid-template-columns:44px 1fr 64px 52px;gap:10px;align-items:center;padding:6px 0;font-size:12px;font-variant-numeric:tabular-nums" title="'+E(r[0]==='Real'?'The worst fall the run really had, in the order its trades came.':(r[0]+': '+r[0].slice(1)+' of 100 reshuffled orders fall less than this.'))+'">'
+                +'<span style="color:var(--text3);font-weight:'+(r[0]==='Real'?600:400)+'">'+r[0]+'</span><span style="height:12px;background:var(--border);border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:'+(r[1]/mx*100).toFixed(1)+'%;background:'+r[2]+';border-radius:4px"></i></span>'
+                +'<span style="color:var(--text);text-align:right">'+fk(-r[1])+'</span><span style="color:var(--text4);text-align:right">'+fp(r[1]/1000)+'</span></div>').join('')
+              +'<p class="tmut" style="margin:10px 0 0;font-size:12px">% = of a $100k account. Real = the worst fall of the crowned config, its trades in the order they came (the 5 worst falls card reads the re-tuned WF chain, so its #1 can be deeper).'+(pw!=null?(' The real fall is deeper than '+fp(100-pw)+' of the reshuffles'+(pw<5?': the losses bunch together in time, so size off the real fall (the yellow sizing line on Summary does).':'.')):'')+'</p>');}}
+        body+='<div class="tgrid'+(mcC?' tg2':'')+'">'+dd5C+mcC+'</div>';
       }
       if(tab==='deep'){
         body+='<div class="tjump"><span>Jump to</span>'+[['trades','Trades'],['configs','Config search'],['ml','ML'],['robust','Checks']].map(j=>'<span data-tearjump="'+j[0]+'">'+j[1]+'</span>').join('')+'</div>';
@@ -33915,8 +33942,67 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           if(DS&&t>=DT[0]&&t<=DT[DT.length-1]+864e5){const i=near(DT,t),v=+DS.p[i]||0;h+='<div><span>Day '+esc(DS.d[i])+'</span><span class="'+(v<0?'tneg':(v>0?'tpos':''))+'">'+f$(v)+((DS.n&&DS.n[i])?(' &#183; '+DS.n[i]+' tr'):'')+'</span></div>';}
           tp.innerHTML=h;tp.style.display='';const px=ev.clientX-er.left,py=ev.clientY-er.top;tp.style.left=Math.max(0,Math.min(er.width-tp.offsetWidth-4,px+14))+'px';tp.style.top=Math.max(0,py-tp.offsetHeight-10)+'px';};
         hit.onmouseleave=()=>{xh.style.display='none';tp.style.display='none';};};
+      // CHARTS tab drawers (board 214). dailyOf: IS days (crowned config) in front of WF days (re-tuned chain), one contract.
+      const dailyOf=(el,Q)=>{const C=(window._rtsCache||{})[Q.id];
+        if(!C&&Q.hasWf&&typeof rtsLoad==='function'&&!el._tearAsk){el._tearAsk=1;try{rtsLoad(Q.id);}catch(e){}
+          let k=0;const iv=setInterval(()=>{const c=(window._rtsCache||{})[Q.id];k++;if((c&&c.st!=='loading')||k>80){clearInterval(iv);if(document.querySelector('[data-tearc="roll"],[data-tearc="dd5"]'))window._tearDraw(document);}},250);}
+        const ok=s=>(s&&s.daily&&Array.isArray(s.daily.d)&&s.daily.d.length>1)?s.daily:null;
+        const Wd=(C&&C.st==='ok')?ok(C.S):null,Id=C?ok(C.IS):null;
+        if(!Wd&&!Id)return {wait:!!((C&&C.st==='loading')||(!C&&Q.hasWf))};
+        const w0=Wd?Wd.d[0]:'9999-99-99',k=Id?Id.d.filter(s=>s<w0).length:0;
+        return {d:(Id?Id.d.slice(0,k):[]).concat(Wd?Wd.d:[]),p:(Id?Id.p.slice(0,k):[]).concat(Wd?Wd.p:[]).map(v=>+v||0),isN:k};};
+      const noDaily=(el,D)=>{el.innerHTML='<div class="tmut" style="padding:40px 0;text-align:center">'+(D.wait?'Loading the daily series...':'No daily series for this run yet (Past Runs builds them after the close, one replay per run).')+'</div>';};
+      const yTicks=(t0,t1,x,yy)=>{let g='';const a=new Date(t0).getUTCFullYear(),b=new Date(t1).getUTCFullYear(),st=Math.max(1,Math.ceil((b-a+1)/10));
+        for(let y=a+1;y<=b;y++){if((y-a)%st)continue;const t=Date.UTC(y,0,1);if(t<t0||t>t1)continue;g+='<text x="'+x(t)+'" y="'+yy+'" text-anchor="middle">'+y+'</text>';}return g;};
+      const bands=(Q,t0,t1,x,yA,yB)=>{let g='';
+        if(Q.lb!=null&&Q.lb<t1){const a=x(Math.max(Q.lb,t0));g+='<rect x="'+a+'" y="'+yA+'" width="'+Math.max(0,x(t1)-a)+'" height="'+(yB-yA)+'" fill="var(--text)" opacity=".04"/><text x="'+(a+4)+'" y="'+(yA+10)+'">LB</text>';}
+        if(Q.wf!=null&&Q.wf>t0&&Q.wf<t1){const a=x(Q.wf);g+='<line x1="'+a+'" x2="'+a+'" y1="'+yA+'" y2="'+yB+'" stroke="var(--text4)" stroke-dasharray="3 3"/><text x="'+(a-4)+'" y="'+(yA+10)+'" text-anchor="end">IS</text><text x="'+(a+4)+'" y="'+(yA+10)+'">WF</text>';}
+        return g;};
+      const hov=(el,xs,tipOf,yTop,yBot)=>{const svg=el.querySelector('svg'),tp=el.querySelector('.ttip'),ln=el.querySelector('[data-xh]');if(!svg||!tp||!ln||!xs.length)return;
+        svg.onmousemove=ev=>{const r=svg.getBoundingClientRect(),sx=(ev.clientX-r.left)*(svg.viewBox.baseVal.width/(r.width||1));
+          let lo=0,hi=xs.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(xs[m]<sx)lo=m;else hi=m;}const i=Math.abs(xs[lo]-sx)<=Math.abs(xs[hi]-sx)?lo:hi;
+          ln.setAttribute('x1',xs[i]);ln.setAttribute('x2',xs[i]);ln.setAttribute('y1',yTop);ln.setAttribute('y2',yBot);ln.style.display='';
+          tp.innerHTML=tipOf(i);tp.style.display='';const px=ev.clientX-el.getBoundingClientRect().left;tp.style.left=Math.max(0,Math.min(el.clientWidth-tp.offsetWidth-4,px+14))+'px';tp.style.top='6px';};
+        svg.onmouseleave=()=>{ln.style.display='none';tp.style.display='none';};};
+      const roll=(el,Q)=>{const D=dailyOf(el,Q);if(!D.d){noDaily(el,D);return;}
+        const N=D.d.length,T=D.d.map(s=>Date.parse(s+'T00:00:00Z')),Y=365*864e5,I=[],net=[],so=[];let j=0,s=0,q=0,c=0;
+        for(let i=0;i<N;i++){s+=D.p[i];q+=Math.min(D.p[i],0)**2;c++;while(T[j]<=T[i]-Y){s-=D.p[j];q-=Math.min(D.p[j],0)**2;c--;j++;}
+          if(T[i]-T[0]>=Y-7*864e5){I.push(i);net.push(s);const dn=Math.sqrt(Math.max(q,0)/c);so.push(dn>0?(s/c)/dn*Math.sqrt(252):0);}}
+        if(I.length<2){el.innerHTML='<div class="tmut" style="padding:40px 0;text-align:center">Less than a year of daily series.</div>';return;}
+        const Wd=el.clientWidth||700,pL=56,pR=14,pT=16,h1=140,gap=26,h2=72,H=pT+h1+gap+h2+26,iw=Wd-pL-pR,t0=T[I[0]],t1=T[N-1],x=t=>pL+(t-t0)/((t1-t0)||1)*iw;
+        const mx=Math.max(0,...net),mn=Math.min(0,...net),stp=nice(mx-mn,4),top=Math.ceil(mx/stp)*stp||stp,bot=Math.floor(mn/stp)*stp,y=v=>pT+(top-v)/((top-bot)||1)*h1;
+        const smx=Math.max(0,...so),smn=Math.min(0,...so),sst=nice(smx-smn,2),stop=Math.ceil(smx/sst)*sst||sst,sbot=Math.floor(smn/sst)*sst,y2=v=>pT+h1+gap+(stop-v)/((stop-sbot)||1)*h2;
+        let g=bands(Q,t0,t1,x,pT,pT+h1+gap+h2);
+        for(let v=bot;v<=top+1e-9;v+=stp)g+='<line x1="'+pL+'" x2="'+(Wd-pR)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--border)" stroke-width="'+(Math.abs(v)<1e-9?1.2:.6)+'"/><text x="'+(pL-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+fk(v)+'</text>';
+        for(let v=sbot;v<=stop+1e-9;v+=sst)g+='<line x1="'+pL+'" x2="'+(Wd-pR)+'" y1="'+y2(v)+'" y2="'+y2(v)+'" stroke="var(--border)" stroke-width="'+(Math.abs(v)<1e-9?1.2:.6)+'"/><text x="'+(pL-8)+'" y="'+(y2(v)+4)+'" text-anchor="end">'+(+v.toFixed(1))+'</text>';
+        const pth=(arr,yf)=>arr.map((v,k)=>(k?'L':'M')+x(T[I[k]]).toFixed(1)+' '+yf(v).toFixed(1)).join('');
+        g+='<path d="'+pth(net,y)+'" stroke="var(--green)" stroke-width="2" fill="none"/><path d="'+pth(so,y2)+'" stroke="#38bdf8" stroke-width="1.6" fill="none"/>'
+          +'<text x="'+(pL+4)+'" y="'+(pT-4)+'" style="fill:var(--text3)">12-month net</text><text x="'+(pL+4)+'" y="'+(pT+h1+gap-4)+'" style="fill:var(--text3)">12-month Sortino</text>'
+          +yTicks(t0,t1,x,H-6);
+        el.innerHTML='<svg viewBox="0 0 '+Wd+' '+H+'" height="'+H+'">'+g+'<line data-xh stroke="var(--text4)" stroke-dasharray="3 3" style="display:none"/></svg><div class="ttip" style="display:none"></div>';
+        const xs=I.map(i=>x(T[i]));
+        hov(el,xs,k=>'<div>12 months to '+esc(D.d[I[k]])+'</div><div>net <b class="'+(net[k]<0?'tneg':'tpos')+'">'+f$(net[k])+'</b></div><div>Sortino <b>'+so[k].toFixed(2)+'</b></div><div style="color:var(--text4)">'+(I[k]<D.isN?'IS, crowned config':'WF, re-tuned chain')+'</div>',pT,pT+h1+gap+h2);};
+      const dd5=(el,Q)=>{const D=dailyOf(el,Q);if(!D.d){noDaily(el,D);return;}
+        const N=D.d.length,T=D.d.map(s=>Date.parse(s+'T00:00:00Z')),U=new Array(N),EP=[];let e=0,pk=0,pi=0,cur=null;
+        for(let i=0;i<N;i++){e+=D.p[i];
+          if(e>=pk){if(cur){cur.r=i;EP.push(cur);cur=null;}pk=e;pi=i;U[i]=0;}
+          else{U[i]=e-pk;if(!cur)cur={s:pi,t:i,dd:pk-e,pk:pk};else if(pk-e>cur.dd){cur.dd=pk-e;cur.t=i;}}}
+        if(cur){cur.r=null;EP.push(cur);}
+        const W5=EP.slice().sort((a,c)=>c.dd-a.dd).slice(0,5);
+        const Wd=el.clientWidth||700,pL=56,pR=14,pT=16,h=120,H=pT+h+24,iw=Wd-pL-pR,t0=T[0],t1=T[N-1],x=t=>pL+(t-t0)/((t1-t0)||1)*iw,dmin=Math.min(-1,...U),stp=nice(-dmin,2),bt=-Math.ceil(-dmin/stp)*stp,y=v=>pT+(v/bt)*h;
+        let g=bands(Q,t0,t1,x,pT,pT+h);
+        for(let v=0;v>=bt-1e-9;v-=stp)g+='<line x1="'+pL+'" x2="'+(Wd-pR)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--border)" stroke-width="'+(Math.abs(v)<1e-9?1.2:.6)+'"/><text x="'+(pL-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+fk(v)+'</text>';
+        g+='<path d="M'+x(T[0]).toFixed(1)+' '+y(0)+U.map((v,i)=>'L'+x(T[i]).toFixed(1)+' '+y(v).toFixed(1)).join('')+'L'+x(T[N-1]).toFixed(1)+' '+y(0)+'Z" fill="var(--red)" fill-opacity=".22" stroke="var(--red)" stroke-width="1"/>';
+        W5.forEach((w,k)=>{const cx=x(T[w.t]),cy=Math.min(pT+h-8,y(-w.dd)+0);g+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="8" fill="var(--bg1)" stroke="var(--text3)"/><text x="'+cx.toFixed(1)+'" y="'+(cy+3.5).toFixed(1)+'" text-anchor="middle" style="fill:var(--text);font-weight:600">'+(k+1)+'</text>';});
+        g+=yTicks(t0,t1,x,H-6);
+        const dys=(a,c)=>Math.round((T[c]-T[a])/864e5);
+        const tbl='<table class="tt" style="margin-top:8px"><thead><tr><th>#</th><th>High on</th><th>Low on</th><th>Back by</th><th>Fall</th><th>Fall %</th><th>Days down</th><th>Days back</th></tr></thead><tbody>'
+          +W5.map((w,k)=>'<tr><td><b>'+(k+1)+'</b></td><td>'+esc(D.d[w.s])+'</td><td>'+esc(D.d[w.t])+'</td><td>'+(w.r!=null?esc(D.d[w.r]):'<span class="tneg">not yet</span>')+'</td><td class="tneg">'+f$(-w.dd)+'</td><td class="tneg">'+(w.dd/(Q.S0+w.pk)*100).toFixed(1)+'%</td><td>'+dys(w.s,w.t)+'</td><td>'+(w.r!=null?dys(w.t,w.r):'&ndash;')+'</td></tr>').join('')
+          +'</tbody></table><div class="tmut" style="font-size:12px;margin-top:6px">average of the 5: <b class="tneg">'+f$(-(W5.reduce((a,w)=>a+w.dd,0)/(W5.length||1)))+'</b> &middot; Fall % = of a $100k account plus the P&amp;L at the high &middot; days are calendar days</div>';
+        el.innerHTML='<svg viewBox="0 0 '+Wd+' '+H+'" height="'+H+'">'+g+'<line data-xh stroke="var(--text4)" stroke-dasharray="3 3" style="display:none"/></svg><div class="ttip" style="display:none"></div>'+tbl;
+        hov(el,T.map(t=>x(t)),i=>'<div>'+esc(D.d[i])+'</div><div>below the high <b class="tneg">'+f$(U[i])+'</b></div>',pT,pT+h);};
       root.querySelectorAll('[data-tearc]').forEach(el=>{try{const k=el.getAttribute('data-tearc');
-        if(k==='hero'){if(TD.hero)hero(el,TD.hero);}else if(k==='eq'&&TD.eq)equity(el,TD.eq);else if(k==='folds'&&TD.folds)bars(el,TD.folds,176);else if(Array.isArray(TD[k])&&TD[k].length)bars(el,TD[k],176);}catch(e){console.error('tearsheet chart failed',e);}});
+        if(k==='roll'){if(TD.ch)roll(el,TD.ch);}else if(k==='dd5'){if(TD.ch)dd5(el,TD.ch);}else if(k==='hero'){if(TD.hero)hero(el,TD.hero);}else if(k==='eq'&&TD.eq)equity(el,TD.eq);else if(k==='folds'&&TD.folds)bars(el,TD.folds,176);else if(Array.isArray(TD[k])&&TD[k].length)bars(el,TD[k],176);}catch(e){console.error('tearsheet chart failed',e);}});
     };
     if(!window._tearRz){window._tearRz=1;let _tz;window.addEventListener('resize',()=>{clearTimeout(_tz);_tz=setTimeout(()=>{if(document.querySelector('[data-tearc]'))window._tearDraw(document);},150);});}
     const runDetail=(d)=>{
