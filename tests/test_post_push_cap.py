@@ -82,3 +82,19 @@ def test_slow_multi_file_shard_is_split_and_rerun_once_and_learned():
     assert st[('hang.py',)] == 'SLOW'
     assert sum(1 for v in st.values() if v == 'pass') == 3
     assert learned['hang.py'] >= 75
+
+
+def test_slow_file_is_split_by_test_id_and_spread():
+    ids = ['tests/slow.py::t%d' % i for i in range(30)]
+    files, cost = P.split_slow_files(['tests/slow.py', 'tests/quick.py'],
+                                     {'tests/slow.py': 900.0, 'tests/quick.py': 3.0}, '.',
+                                     collect=lambda rel: ids if rel == 'tests/slow.py' else [])
+    assert 'tests/slow.py' not in files and set(ids) <= set(files) and 'tests/quick.py' in files
+    sh = P.make_shards(files, cost, max_files=P.MAX_FILES * 4)
+    assert len([s for s in sh if any('slow.py' in f for f in s)]) >= 4
+
+
+def test_unsplittable_slow_file_stays_whole():
+    files, _ = P.split_slow_files(['tests/one.py'], {'tests/one.py': 700.0}, '.',
+                                  collect=lambda rel: ['tests/one.py::only'])
+    assert files == ['tests/one.py']

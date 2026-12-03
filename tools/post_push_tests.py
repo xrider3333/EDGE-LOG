@@ -184,6 +184,36 @@ def make_shards(files, secs, target=SHARD_TARGET_S, max_files=MAX_FILES, untimed
     return [sorted(b[1]) for b in shards]
 
 
+def collect_ids(tmp, rel, env=None, run=subprocess.run):
+    """Test ids in one file (pytest --collect-only -q), [] on any trouble. Light: no test runs."""
+    try:
+        r = run([sys.executable, '-m', 'pytest', '--collect-only', '-q', '-p', 'no:cacheprovider',
+                 rel], cwd=tmp, env=env, capture_output=True, text=True, encoding='utf-8',
+                errors='replace', timeout=120)
+        return [l.strip() for l in (r.stdout or '').splitlines() if '::' in l and ' ' not in l.strip()]
+    except Exception:
+        return []
+
+
+def split_slow_files(files, secs, tmp, env=None, target=SHARD_TARGET_S, collect=None):
+    """A file whose known time is over `target` cannot fit one shard: replace it by its test ids,
+    each costed at an equal share, so make_shards spreads them. A file that will not split (one
+    test, or collection failed) stays whole and is reported SLOW if it still overruns."""
+    collect = collect or (lambda rel: collect_ids(tmp, rel, env))
+    out, cost = [], dict(secs)
+    for f in files:
+        t = float(secs.get(f, 0.0))
+        ids = collect(f) if t > target else []
+        if len(ids) > 1:
+            for i in ids:
+                cost[i] = t / len(ids)
+            out.extend(ids)
+            log('splitting %s (%.0f s) into %d test ids' % (f, t, len(ids)))
+        else:
+            out.append(f)
+    return out, cost
+
+
 def kill_tree(pid):
     try:
         subprocess.run(['taskkill', '/T', '/F', '/PID', str(pid)], capture_output=True, timeout=30)
@@ -235,10 +265,16 @@ def run_shards(tmp, shards, env, par, cap=CHECK_CAP_S, popen=subprocess.Popen, c
                 kill(pr.pid)
                 status = 'SLOW'
                 for f in sh:
-                    learned[f] = max(learned.get(f, 0.0), float(cap) / len(sh))
+                    k = f.split('::')[0]
+                    learned[k] = max(learned.get(k, 0.0), float(cap) / len(sh))
             else:
                 status = 'pass' if rc in (0, 5) else 'fail'      # 5 = no tests collected
-                learned.update(_junit_secs(junit))
+                js = _junit_secs(junit)
+                if any('::' in f for f in sh):          # a piece of a split file: add the pieces up
+                    for k, v in js.items():
+                        learned[k] = learned.get(k, 0.0) + v
+                else:
+                    learned.update(js)
             try:
                 os.remove(junit)
             except Exception:
@@ -337,7 +373,8 @@ def main(argv=None):
         files, secs = test_plan(tmp, env)
         secs.update(load_times())          # machine-wide timings beat the fresh worktree's empty stamps
         par = max(1, min(6, (os.cpu_count() or 4) // 3))
-        shards = make_shards(files, secs)
+        files, secs = split_slow_files(files, secs, tmp, env)
+        shards = make_shards(files, secs, max_files=MAX_FILES * 4)
         log('%d test file(s) in %d shard(s), %d at a time, %d s cap each'
             % (len(files), len(shards), par, CHECK_CAP_S))
         learned = {}

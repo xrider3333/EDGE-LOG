@@ -194,7 +194,7 @@ def test_levels_align_with_trades_and_breakeven_bar_is_the_first_crossing_close(
     res = _run(ORB, arrays, p, return_trades=True, return_levels=True)
     c = arrays["close"]
     armed = 0
-    for (eb, xb, _pnl, side, entry), lv in zip(res["trades"], res["levels"]):
+    for (eb, xb, _pnl, side, entry, *_rest), lv in zip(res["trades"], res["levels"]):
         assert lv["entry_bar"] == eb and lv["side"] == side and lv["entry"] == entry
         assert not lv["trail"] and not lv["partial"]
         risk = lv["risk"]
