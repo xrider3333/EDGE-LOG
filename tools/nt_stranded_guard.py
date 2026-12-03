@@ -116,7 +116,7 @@ def in_close_window(now_mst):
     return (h0, m0) <= (now_mst.hour, now_mst.minute) < (h1, m1)
 
 
-def has_working_stop(p, orders):
+def has_working_stop(p, orders, price=None):
     """True when a working stop order on the same account + instrument would close this position:
     opposite side, a stop type, quantity >= the position. (12-03: the 11:40 protective flatten closed
     NQ 1 + MNQ 11 that still had their own EQx / NZstop resting at the broker sim.)"""
@@ -130,6 +130,14 @@ def has_working_stop(p, orders):
                 and "stop" in str(o.get("type", "")).lower()
                 and str(o.get("state", "")).lower() in ("accepted", "working", "changesubmitted", "submitted")
                 and int(o.get("qty") or 0) - int(o.get("filled") or 0) >= int(p.get("qty") or 0)):
+            # a stop price has ALREADY crossed but not filled (11-19: no market data drives the sim)
+            # protects nothing - treat the position as naked
+            try:
+                sp = float(o.get("stop") or 0)
+            except (TypeError, ValueError):
+                sp = 0.0
+            if price is not None and sp > 0 and ((want == "sell" and price <= sp) or (want == "buy" and price >= sp)):
+                continue
             return True
     return False
 
@@ -139,6 +147,11 @@ def decide(stranded, managed, state, now, price=None, price_age=None, now_mst=No
     A stranded position that still has its own working stop is ALERTED, never protect-flattened:
     the stop is the protection. The 13:55 close-window flatten still applies to it."""
     acts, seen = [], {}
+    # alert-once keys for a stop-held position live as long as the position stays stranded
+    live = {key_of(p) for p in stranded}
+    for k, v in state.items():
+        if k.startswith("stopheld|") and k[len("stopheld|"):] in live:
+            seen[k] = v
     for p in stranded:
         k = key_of(p)
         rec = dict(state.get(k) or {"first": now, "pushed": False})
@@ -153,7 +166,7 @@ def decide(stranded, managed, state, now, price=None, price_age=None, now_mst=No
                          f"or at 13:55 MST."))
     reason = None
     if stranded and price is not None and price_age is not None and price_age <= PRICE_MAX_AGE_SEC:
-        naked = [p for p in stranded if not has_working_stop(p, orders)]
+        naked = [p for p in stranded if not has_working_stop(p, orders, price)]
         for p in stranded:
             if p in naked or adverse_pts(p, price) < PROTECT_PTS:
                 continue
@@ -261,10 +274,15 @@ def run_once(whatif=False):
     try:
         positions = _get("/positions").get("positions") or []
         strategies = _get("/strategies").get("strategies") or []
-        orders = _get("/orders").get("orders") or []
     except Exception as e:
         print(f"bridge not answering ({type(e).__name__}) - nothing to do")
         return 0
+    try:
+        orders = _get("/orders").get("orders") or []
+    except Exception as e:
+        # no order list = assume no stop anywhere (the safe side: every position is naked)
+        print(f"WARN /orders unreadable ({type(e).__name__}) - treating every position as unprotected")
+        orders = None
     stranded, managed = find_stranded(positions, strategies)
     price, age = last_price()
     now = time.time()

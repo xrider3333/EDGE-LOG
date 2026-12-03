@@ -135,3 +135,17 @@ def test_short_stop_or_partial_qty_does_not_count():
              "state": "Accepted", "qty": 5, "filled": 0}
     wrong = dict(small, qty=11, action="Buy")
     assert not G.has_working_stop(p, [small]) and not G.has_working_stop(p, [wrong])
+
+
+def test_crossed_unfilled_stop_is_naked_and_alert_is_once():
+    from tools import nt_stranded_guard as G
+    p = {"account": G.DEMO, "instrument": "MNQ 12-26", "side": "Long", "qty": 11, "avg_price": 27685.89}
+    stop = {"account": G.DEMO, "instrument": "MNQ 12-26", "action": "Sell", "type": "StopMarket",
+            "state": "Accepted", "qty": 11, "filled": 0, "stop": 27411.75}
+    assert not G.has_working_stop(p, [stop], price=27400.0)   # crossed, not filled
+    acts, st = G.decide([p], [], {}, 1000.0, price=27578.0, price_age=5, orders=[stop])
+    assert any("STOP HELD" in a[1] for a in acts if a[0] == "push")
+    # a stale-price poll, then another breach: no second alert
+    _, st = G.decide([p], [], st, 1020.0, price=None, price_age=None, orders=[stop])
+    acts3, _ = G.decide([p], [], st, 1040.0, price=27570.0, price_age=5, orders=[stop])
+    assert not any("STOP HELD" in a[1] for a in acts3 if a[0] == "push")
