@@ -273,6 +273,21 @@ def _split_crossings(grp):
     return out
 
 
+def load_fill_tags(path=None):
+    """{exec_id: {"tag", "leg", "note"}} from fill_tags.json next to fills.csv. A tagged CLOSING fill
+    marks its round trip statsExcluded (still in P&L and balance, out of win rate / stats)."""
+    path = path or os.path.join(os.path.dirname(DEFAULT_FILLS), "fill_tags.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+FILL_TAGS = load_fill_tags()
+
+
 def build_trades(fills):
     """FIFO position tracking → round-trip trades, per (account, instrument).
     Mirrors the scale-in / scale-out pairing in index.html's importPDF.
@@ -376,6 +391,12 @@ def build_trades(fills):
                 })
                 if used_trace:
                     trades[-1]["_trace"] = True
+                tagged = FILL_TAGS.get(close_exec_id) if close_exec_id else None
+                if tagged:
+                    # 12-03: a watchdog flatten is not a strategy exit - keep its P&L, leave it out of metrics
+                    trades[-1]["statsExcluded"] = True
+                    trades[-1]["fillTag"] = tagged.get("tag", "")
+                    trades[-1]["fillTagNote"] = tagged.get("note", "")
                 pos = 0
                 entry_qty = entry_notional = exit_qty = exit_notional = 0.0
                 entry_dt = exit_dt = None
