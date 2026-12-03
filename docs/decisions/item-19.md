@@ -39,3 +39,4 @@ No day-total rows: the day total sits in a DAY column on each day's first trade,
 - 2026-11-27: board changed to [done] LIVE v73.1228
 - 2026-11-29: board changed to [done] LIVE v73.1228
 - 2026-11-30: board changed to [done] LIVE v73.1228
+- 2026-12-02: board changed to [done] LIVE v73.1228

@@ -39,3 +39,4 @@
 - 2026-11-27: board changed to [fail] NOT PROMOTED (ONE EPISODE)
 - 2026-11-29: board changed to [fail] NOT PROMOTED (ONE EPISODE)
 - 2026-11-30: board changed to [fail] NOT PROMOTED (ONE EPISODE)
+- 2026-12-02: board changed to [fail] NOT PROMOTED (ONE EPISODE)

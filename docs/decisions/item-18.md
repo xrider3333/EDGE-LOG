@@ -39,3 +39,4 @@ Ships now replay only new or changed bug-traps (70 min -> minutes)
 - 2026-11-27: board changed to [done] LIVE
 - 2026-11-29: board changed to [done] LIVE
 - 2026-11-30: board changed to [done] LIVE
+- 2026-12-02: board changed to [done] LIVE
