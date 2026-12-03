@@ -65,7 +65,8 @@ def test_it_never_reloads_and_never_touches_typed_input():
     scroll position and anything half-typed, which is worse than a stale chip."""
     s = src()
     i = s.index("function _lsErr(e,ent)")
-    seg = s[i:s.index("function _fsuInstall()")]
+    # end at the breaker's own _ls* block: the local-data code after it (PC tab, 11-29) is not the breaker
+    seg = s[i:min(s.index("function _fsuInstall()"), s.index("function _elRel(", i))]
     for bad in ("location.reload", "location.href", "renderApp(", ".value=''", 'value=""'):
         assert bad not in seg, "the breaker must not " + bad
 

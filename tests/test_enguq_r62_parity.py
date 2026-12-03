@@ -65,7 +65,8 @@ def test_window_off_reproduces_the_parent_trade_for_trade(bars):
     a = _run(parent, bars, **shared)
     b = _run(child, bars, sess_from=0, sess_to=2400, **shared)
     assert len(a["trades"]) > 20, "fixture produced too few trades to be a real parity check"
-    assert a["trades"] == b["trades"]
+    # compare the trade itself (entry, exit, pnl, side, entry price); later fields are log-only extras
+    assert [t[:5] for t in a["trades"]] == [t[:5] for t in b["trades"]]
 
 
 def test_compiled_and_interpreted_agree_with_the_window_on(bars, monkeypatch):

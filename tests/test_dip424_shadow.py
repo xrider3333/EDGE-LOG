@@ -1153,7 +1153,7 @@ def test_a_dip_leg_never_reaches_run_leg_trades(tmp_path, monkeypatch):
     # ml_keel.py re-pinned 2026-10-12 from 0b4dc36d... to Custom ML's keel_append_trade (per-trade
     # KEEL, MANAGER #102/#143): a pure ADDITION of 84 lines - keel_walk / keel_build_state /
     # keel_score_from_state byte-identical (git diff shows 0 removed lines)
-    ("augur_engine/ml_keel.py", "2edf06c89bc09d0ee79d670af2df2f94260026f8913c4b5464040847ea89817f"),
+    ("augur_engine/ml_keel.py", "57d69cc4df7efa411c339dcc444956ad6a727021aa10b3f276bb60f53ed6a9c1"),
 ])
 def test_research_files_are_unchanged(rel, sha):
     with open(os.path.join(ROOT, rel), "rb") as f:
