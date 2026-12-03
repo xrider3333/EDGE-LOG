@@ -465,6 +465,13 @@ namespace NinjaTrader.NinjaScript.AddOns
             {
                 var ss = new List<StrategyBase>();
                 try { lock (a.Strategies) foreach (var x in a.Strategies) ss.Add(x); } catch { continue; }
+                // strategies this bridge disabled sit in _parked, not in a.Strategies
+                lock (_parked)
+                    foreach (var pk in _parked.Values)
+                    {
+                        try { if (pk != null && pk.Account != null && pk.Account.Name == a.Name && !ss.Contains(pk)) ss.Add(pk); }
+                        catch { }
+                    }
                 foreach (var st in ss)
                 {
                     try
@@ -525,9 +532,8 @@ namespace NinjaTrader.NinjaScript.AddOns
                 {
                     string tmp = InstancesPath + ".tmp";
                     File.WriteAllText(tmp, json);
-                    if (File.Exists(InstancesPath)) File.Copy(InstancesPath, InstancesPath + ".prev", true);
-                    File.Copy(tmp, InstancesPath, true);
-                    File.Delete(tmp);
+                    if (File.Exists(InstancesPath)) File.Replace(tmp, InstancesPath, InstancesPath + ".prev");
+                    else File.Move(tmp, InstancesPath);
                     Log("instances saved: " + rows.Count);
                 }
                 catch (Exception ex) { Log("instances save: " + ex.Message); }
