@@ -51,7 +51,7 @@ def test_protective_flatten_at_100_pts_against_with_fresh_price():
 def test_flat_at_the_close_window():
     s, _ = G.find_stranded([NOISE_POS], [])
     acts, _ = G.decide(s, [], {}, 0.0, now_mst=dt.datetime(2026, 11, 4, 13, 56, tzinfo=PHX))
-    assert acts[-1] == ("flatten", "flat at the close (13:55 MST) - stranded position")
+    assert acts[-1] == ("flatten", "flat at the close (13:55 MST) - stranded position with no working stop")
     acts, _ = G.decide(s, [], {}, 0.0, now_mst=dt.datetime(2026, 11, 7, 13, 56, tzinfo=PHX))     # Saturday
     assert acts == []
 
@@ -149,3 +149,21 @@ def test_crossed_unfilled_stop_is_naked_and_alert_is_once():
     _, st = G.decide([p], [], st, 1020.0, price=None, price_age=None, orders=[stop])
     acts3, _ = G.decide([p], [], st, 1040.0, price=27570.0, price_age=5, orders=[stop])
     assert not any("STOP HELD" in a[1] for a in acts3 if a[0] == "push")
+
+
+def test_replay_1203_1140_says_alert_not_flatten_and_close_window_too():
+    import datetime as dt
+    from tools import nt_stranded_guard as G
+    nq = {"account": G.DEMO, "instrument": "NQ 12-26", "side": "Long", "qty": 1, "avg_price": 26526.5}
+    mnq = {"account": G.DEMO, "instrument": "MNQ 12-26", "side": "Long", "qty": 11, "avg_price": 27685.89}
+    o = [{"account": G.DEMO, "instrument": "NQ 12-26", "action": "Sell", "type": "StopMarket", "state": "Accepted",
+          "qty": 1, "filled": 0, "stop": 26997.75},
+         {"account": G.DEMO, "instrument": "MNQ 12-26", "action": "Sell", "type": "StopMarket", "state": "Accepted",
+          "qty": 11, "filled": 0, "stop": 27411.75}]
+    acts, _ = G.decide([nq, mnq], [], {}, 1000.0, price=27582.8, price_age=5, orders=o)
+    assert not [a for a in acts if a[0] == "flatten"]
+    close = dt.datetime(2026, 12, 3, 13, 56, tzinfo=G.PHX)
+    acts, _ = G.decide([nq, mnq], [], {}, 1000.0, price=27582.8, price_age=5, now_mst=close, orders=o)
+    assert not [a for a in acts if a[0] == "flatten"]
+    acts, _ = G.decide([nq], [], {}, 1000.0, price=27582.8, price_age=5, now_mst=close, orders=[])
+    assert [a for a in acts if a[0] == "flatten"]

@@ -180,8 +180,11 @@ def decide(stranded, managed, state, now, price=None, price_age=None, now_mst=No
             worst = max(naked, key=lambda p: adverse_pts(p, price))
             if adverse_pts(worst, price) >= PROTECT_PTS:
                 reason = f"protective stop: {adverse_pts(worst, price):.0f} pts against {key_of(worst)} (NQ {price:g})"
-    if stranded and reason is None and now_mst is not None and in_close_window(now_mst):
-        reason = "flat at the close (13:55 MST) - stranded position"
+    # owner 12-03 12:20: a stop-held position is NEVER flattened - not at 100 pts and not at the
+    # close either (ENGU-Q holds overnight by design). Only positions with no working stop close.
+    naked_close = [p for p in stranded if not has_working_stop(p, orders, price)]
+    if naked_close and reason is None and now_mst is not None and in_close_window(now_mst):
+        reason = "flat at the close (13:55 MST) - stranded position with no working stop"
     if reason:
         if managed:
             k = "blocked|" + reason[:20]
