@@ -157,7 +157,14 @@ def cmd_strategy(args):
     if not args.yes:
         print(f"Would {args.action} strategy {args.name}. Re-run with --yes.")
         sys.exit(1)
-    status, data = _call("POST", f"/strategy/{args.action}", params={"name": args.name})
+    # bridge v2.3+: lifecycle calls need the token from C:\EdgeLogridge_token.txt
+    params = {"name": args.name}
+    try:
+        with open(r"C:\EdgeLogridge_token.txt", encoding="utf-8") as f:
+            params["token"] = f.read().strip()
+    except OSError:
+        pass  # the bridge refuses without it (fail closed) and says so
+    status, data = _call("POST", f"/strategy/{args.action}", params=params)
     print(json.dumps(data, indent=2) if args.json else f"status={status} {data}")
     if status != 200:
         sys.exit(1)
