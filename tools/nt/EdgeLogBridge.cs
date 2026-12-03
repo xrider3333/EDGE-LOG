@@ -852,11 +852,11 @@ namespace NinjaTrader.NinjaScript.AddOns
             Type ty = tmpl.GetType();
             var inst = Instrument.GetInstrument(instName);
             if (inst == null) { Respond(s, 404, "{\"error\":" + J("no instrument " + instName) + "}"); return; }
-            BarsPeriodType bpt;
-            try { bpt = (BarsPeriodType)Enum.Parse(typeof(BarsPeriodType), barsType, true); }
+            NinjaTrader.Data.BarsPeriodType bpt;
+            try { bpt = (NinjaTrader.Data.BarsPeriodType)Enum.Parse(typeof(NinjaTrader.Data.BarsPeriodType), barsType, true); }
             catch { Respond(s, 400, "{\"error\":" + J("bad bars_type " + barsType) + "}"); return; }
-            TradingHours hours = null;
-            try { hours = TradingHours.Get(th); } catch { }
+            NinjaTrader.Data.TradingHours hours = null;
+            try { hours = NinjaTrader.Data.TradingHours.Get(th); } catch { }
             if (hours == null) { Respond(s, 404, "{\"error\":" + J("no trading hours template " + th) + "}"); return; }
 
             string err = null; StrategyBase made = null; var applied = new List<string>();
@@ -875,7 +875,7 @@ namespace NinjaTrader.NinjaScript.AddOns
                         setDef.Invoke(null, new object[] { sb, true });
                         sb.Account = acct;
                         sb.Instrument = inst;
-                        sb.BarsPeriod = new BarsPeriod { BarsPeriodType = bpt, Value = barsValue };
+                        sb.BarsPeriod = new NinjaTrader.Data.BarsPeriod { BarsPeriodType = bpt, Value = barsValue };
                         SetProp(sb, "TradingHoursInstance", hours, applied);
                         SetProp(sb, "DaysToLoad", days, applied);
                         // base settings + the strategy's own params, from the spec
