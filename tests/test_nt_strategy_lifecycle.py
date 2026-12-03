@@ -57,3 +57,11 @@ def test_add_gates_before_build_and_never_enables():
 
 def test_noise_guard_requires_dir():
     assert "noise_state.json has no dir - refusing" in SRC
+
+
+def test_remove_refuses_running_and_is_gated():
+    i = SRC.index("private void StrategyRemoveByName(")
+    b = SRC[i:SRC.index("private static void SetProp(", i)]
+    assert b.index("CheckLifecycleToken(rq)") < b.index("DenyMutation(acctName)") < b.index("State.Realtime")
+    assert b.index("if (dryRun)") < b.index('GetMethod("StrategyRemove"')
+    assert "disable it first" in b

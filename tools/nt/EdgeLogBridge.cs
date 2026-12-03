@@ -254,6 +254,9 @@ namespace NinjaTrader.NinjaScript.AddOns
                 case "/strategy/enable":
                     if (!post) { Respond(s, 405, "{\"error\":\"POST only\"}"); return; }
                     StrategyLifecycle(s, q.ContainsKey("name") ? q["name"] : "", true, q); return;
+                case "/strategy/remove":
+                    if (!post) { Respond(s, 405, "{\"error\":\"POST only\"}"); return; }
+                    StrategyRemoveByName(s, q); return;
                 case "/strategy/add":
                     if (!post) { Respond(s, 405, "{\"error\":\"POST only\"}"); return; }
                     StrategyAddFromSpec(s, q); return;
@@ -923,6 +926,57 @@ namespace NinjaTrader.NinjaScript.AddOns
             Log("ADD " + name + " on " + acctName + " " + instName + " " + bpt + "-" + barsValue + " days " + days + " (" + applied.Count + " settings)");
             Respond(s, 200, "{\"ok\":true,\"added\":" + J(name) + ",\"account\":" + J(acctName)
                  + ",\"applied\":[" + string.Join(",", applied.ConvertAll(J)) + "],\"note\":\"not enabled - POST /strategy/enable next\"}");
+        }
+
+        // ── /strategy/remove — take a DISABLED strategy out of the account / grid ─────────
+        // WHY (2026-12-03): the /strategy/add test left EdgeLogNOISE422 on ES in the grid, and
+        // NOISE422 must never run. Only a strategy that is NOT running may be removed: anything
+        // in Historical/Realtime is refused (disable it first), so a remove can never orphan a
+        // live position's management.
+        private void StrategyRemoveByName(NetworkStream s, Dictionary<string, string> rq)
+        {
+            string tokErr = CheckLifecycleToken(rq);
+            if (tokErr != null) { Respond(s, 403, "{\"error\":" + J(tokErr) + "}"); Log("remove REFUSED: " + tokErr); return; }
+            bool dryRun = rq.ContainsKey("dry_run") && rq["dry_run"] == "1";
+            string name = rq.ContainsKey("name") ? rq["name"] : "";
+            if (name.Length == 0) { Respond(s, 400, "{\"error\":\"name is required\"}"); return; }
+            string where;
+            var sb = ResolveStrategy(name, out where);
+            if (sb == null) { Respond(s, 404, "{\"error\":" + J("no reachable strategy named " + name) + "}"); return; }
+            string acctName = "?";
+            try { acctName = sb.Account != null ? sb.Account.Name : "?"; } catch { }
+            string deny = DenyMutation(acctName);
+            if (deny != null) { Respond(s, 403, "{\"error\":" + J(deny) + "}"); Log("remove REFUSED " + name + ": " + deny); return; }
+            var st = sb.State;
+            if (st == State.Historical || st == State.Realtime || st == State.Transition || st == State.DataLoaded)
+            { Respond(s, 409, "{\"error\":" + J(name + " is running (" + st + ") - disable it first") + "}"); Log("remove REFUSED " + name + ": running " + st); return; }
+            if (dryRun)
+            {
+                Respond(s, 200, "{\"ok\":true,\"dry_run\":true,\"would\":\"remove\",\"found_in\":" + J(where) + ",\"state\":" + J(st.ToString()) + "}");
+                return;
+            }
+            string err = null;
+            try
+            {
+                Core.Globals.MainThreadDispatcher.Invoke(new Action(() =>
+                {
+                    try
+                    {
+                        var mi = typeof(StrategiesGrid).GetMethod("StrategyRemove", System.Reflection.BindingFlags.Public |
+                            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+                        if (mi == null) { err = "StrategyRemove not found - NT internals changed"; return; }
+                        mi.Invoke(null, new object[] { sb });
+                    }
+                    catch (System.Reflection.TargetInvocationException tex)
+                    { var ie = tex.InnerException ?? tex; err = ie.GetType().Name + ": " + ie.Message; }
+                    catch (Exception ex) { err = ex.GetType().Name + ": " + ex.Message; }
+                }));
+            }
+            catch (Exception ex) { err = "dispatch: " + ex.Message; }
+            if (err != null) { Log("remove " + name + " FAILED: " + err); Respond(s, 500, "{\"error\":" + J(err) + "}"); return; }
+            lock (_parked) _parked.Remove(name);
+            Log("REMOVE " + name + " (" + acctName + ", was " + st + ")");
+            Respond(s, 200, "{\"ok\":true,\"removed\":" + J(name) + ",\"account\":" + J(acctName) + "}");
         }
 
         private static void SetProp(object o, string prop, object val, List<string> applied)

@@ -23,7 +23,7 @@ TOKEN_PATH = r"C:\EdgeLog\bridge_token.txt"
 
 def build_url(action, name, token, go):
     """name = strategy name for enable/disable, spec file name (C:\EdgeLog\nt_specs) for add."""
-    if action not in ("enable", "disable", "add"):
+    if action not in ("enable", "disable", "add", "remove"):
         raise ValueError("action must be enable, disable or add")
     q = {"spec" if action == "add" else "name": name, "token": token}
     if not go:
@@ -43,7 +43,7 @@ def call(action, name, go=False, token_path=TOKEN_PATH):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("action", choices=["enable", "disable", "add"])
+    ap.add_argument("action", choices=["enable", "disable", "add", "remove"])
     ap.add_argument("name")
     ap.add_argument("--go", action="store_true", help="really do it (default: dry run)")
     a = ap.parse_args()
