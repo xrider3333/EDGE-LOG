@@ -116,8 +116,28 @@ def in_close_window(now_mst):
     return (h0, m0) <= (now_mst.hour, now_mst.minute) < (h1, m1)
 
 
-def decide(stranded, managed, state, now, price=None, price_age=None, now_mst=None):
-    """Pure: -> (actions, new_state). actions = list of ("push", title, text) / ("flatten", reason)."""
+def has_working_stop(p, orders):
+    """True when a working stop order on the same account + instrument would close this position:
+    opposite side, a stop type, quantity >= the position. (12-03: the 11:40 protective flatten closed
+    NQ 1 + MNQ 11 that still had their own EQx / NZstop resting at the broker sim.)"""
+    side = str(p.get("side", "")).lower()
+    want = "sell" if side == "long" else "buy" if side == "short" else None
+    if want is None:
+        return False
+    for o in orders or []:
+        if (o.get("account") == p.get("account") and o.get("instrument") == p.get("instrument")
+                and str(o.get("action", "")).lower() == want
+                and "stop" in str(o.get("type", "")).lower()
+                and str(o.get("state", "")).lower() in ("accepted", "working", "changesubmitted", "submitted")
+                and int(o.get("qty") or 0) - int(o.get("filled") or 0) >= int(p.get("qty") or 0)):
+            return True
+    return False
+
+
+def decide(stranded, managed, state, now, price=None, price_age=None, now_mst=None, orders=None):
+    """Pure: -> (actions, new_state). actions = list of ("push", title, text) / ("flatten", reason).
+    A stranded position that still has its own working stop is ALERTED, never protect-flattened:
+    the stop is the protection. The 13:55 close-window flatten still applies to it."""
     acts, seen = [], {}
     for p in stranded:
         k = key_of(p)
@@ -133,9 +153,20 @@ def decide(stranded, managed, state, now, price=None, price_age=None, now_mst=No
                          f"or at 13:55 MST."))
     reason = None
     if stranded and price is not None and price_age is not None and price_age <= PRICE_MAX_AGE_SEC:
-        worst = max(stranded, key=lambda p: adverse_pts(p, price))
-        if adverse_pts(worst, price) >= PROTECT_PTS:
-            reason = f"protective stop: {adverse_pts(worst, price):.0f} pts against {key_of(worst)} (NQ {price:g})"
+        naked = [p for p in stranded if not has_working_stop(p, orders)]
+        for p in stranded:
+            if p in naked or adverse_pts(p, price) < PROTECT_PTS:
+                continue
+            k = "stopheld|" + key_of(p)
+            if not (state.get(k) or {}).get("pushed"):
+                acts.append(("push", f"NT paper {DEMO}: stranded but STOP HELD {key_of(p)}",
+                             f"{adverse_pts(p, price):.0f} pts against with no strategy managing it, but its own "
+                             f"working stop is resting, so the guard does NOT flatten it. Re-enable its strategy."))
+            seen[k] = {"first": now, "pushed": True}
+        if naked:
+            worst = max(naked, key=lambda p: adverse_pts(p, price))
+            if adverse_pts(worst, price) >= PROTECT_PTS:
+                reason = f"protective stop: {adverse_pts(worst, price):.0f} pts against {key_of(worst)} (NQ {price:g})"
     if stranded and reason is None and now_mst is not None and in_close_window(now_mst):
         reason = "flat at the close (13:55 MST) - stranded position"
     if reason:
@@ -230,6 +261,7 @@ def run_once(whatif=False):
     try:
         positions = _get("/positions").get("positions") or []
         strategies = _get("/strategies").get("strategies") or []
+        orders = _get("/orders").get("orders") or []
     except Exception as e:
         print(f"bridge not answering ({type(e).__name__}) - nothing to do")
         return 0
@@ -237,7 +269,7 @@ def run_once(whatif=False):
     price, age = last_price()
     now = time.time()
     state, now_mst = _load(), dt.datetime.now(PHX)
-    acts, new = decide(stranded, managed, state, now, price, age, now_mst)
+    acts, new = decide(stranded, managed, state, now, price, age, now_mst, orders)
     mine = [p for p in positions if p.get("account") == DEMO]
     ages = {r: last_price(f, now)[1] for r, f in TICK_FILES.items()}
     push, keep = no_tick_alert(mine, ages, state, now, now_mst)

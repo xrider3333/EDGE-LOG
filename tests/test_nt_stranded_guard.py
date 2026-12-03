@@ -113,3 +113,25 @@ def test_flatten_409_pushes_failed_never_sent(monkeypatch):
     monkeypatch.setattr(G.os, "system", lambda c: 0)
     G.run_once()
     assert any("flatten FAILED" in t for t in pushes) and not any("SENT" in t for t in pushes)
+
+
+# 12-03: the 11:40 protective flatten closed NQ 1 + MNQ 11 whose own stops were still resting
+def test_working_stop_means_alert_not_flatten():
+    from tools import nt_stranded_guard as G
+    p = {"account": G.DEMO, "instrument": "MNQ 12-26", "side": "Long", "qty": 11, "avg_price": 27685.89}
+    stop = {"account": G.DEMO, "instrument": "MNQ 12-26", "action": "Sell", "type": "StopMarket",
+            "state": "Accepted", "qty": 11, "filled": 0}
+    acts, _ = G.decide([p], [], {}, 1000.0, price=27578.0, price_age=5, orders=[stop])
+    assert not [a for a in acts if a[0] == "flatten"]
+    assert any("STOP HELD" in a[1] for a in acts if a[0] == "push")
+    acts2, _ = G.decide([p], [], {}, 1000.0, price=27578.0, price_age=5, orders=[])
+    assert [a for a in acts2 if a[0] == "flatten"]
+
+
+def test_short_stop_or_partial_qty_does_not_count():
+    from tools import nt_stranded_guard as G
+    p = {"account": G.DEMO, "instrument": "MNQ 12-26", "side": "Long", "qty": 11}
+    small = {"account": G.DEMO, "instrument": "MNQ 12-26", "action": "Sell", "type": "StopMarket",
+             "state": "Accepted", "qty": 5, "filled": 0}
+    wrong = dict(small, qty=11, action="Buy")
+    assert not G.has_working_stop(p, [small]) and not G.has_working_stop(p, [wrong])
