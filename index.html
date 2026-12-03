@@ -1133,6 +1133,8 @@ select option:checked{background:var(--bg3);color:var(--text)}
 .lg-cal-span button.active{background:color-mix(in srgb,var(--text) 12%,transparent);color:var(--text)}
 .p2rh .lg-cal-span,.qbx-activity .lg-cal-span{border:none;border-radius:999px;gap:2px}
 .p2rh .lg-cal-span button,.qbx-activity .lg-cal-span button{padding:3px 9px;line-height:16px}
+/* board 232 (owner 12-03, one pill style): an unpicked months pill wears the range pills' quiet colour */
+.lg-cal-span button:not(.active){color:var(--text5)}.lg-cal-span button:not(.active):hover{color:var(--text)}
 .lg-cal-mo{display:inline-flex;align-items:center;gap:8px;flex:1 0 auto}
 .lg-cal-hd .lg-cal-title{flex:1 0 auto;min-width:0;letter-spacing:1px}
 .lg-cal-hd .lg-cal-sum{flex-basis:100%;margin-left:0}
@@ -1848,6 +1850,11 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
 .lg-uni .qb-chart-wrap>.lg-chart-row,.lg-uni [data-p2sec="chart"]>.lg-chart-row{order:-1;margin:0 0 6px}
 /* v91.81: the VIEW / SIZING bar tops the chart card, over the pills row */
 .lg-uni .qb-chart-wrap>.lgv-bar,.lg-uni [data-p2sec="chart"]>.lgv-bar{order:-2}
+/* board 232 (owner 12-03, "time frames between the two tiles were supposed to be the same horizontal layout"): the range pills top the
+   chart card, on the same line as the calendar's 1M 3M 6M 12M YTD pills beside it; the sizing row (FIXED / RISK) goes under them */
+.lg-uni [data-p2sec="chart"]>.lg-chart-row{order:-2!important}
+.lg-uni [data-p2sec="chart"]>.lgv-bar{order:-1!important;flex:1 1 100%!important;margin:0 0 6px!important}
+.qbx-ctl-row>.lgv-bar{order:1!important}.qbx-ctl-row>.lg-legend-slot{order:2}
 .hm-addrow.hm-addrow-inl{display:inline-flex;align-items:center;gap:8px;position:relative;grid-template-columns:none;grid-template-areas:none}
 .hm-addrow.hm-addrow-msg:empty{display:none}
 @media (max-width:1100px){.lg-tl-views:has(.hm-addrow-inl){flex-wrap:wrap;max-width:100%}.hm-addrow.hm-addrow-inl{flex-wrap:wrap;max-width:100%}}
@@ -2571,7 +2578,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='94.00';
+const VERSION='94.01';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2592,6 +2599,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'94.01',date:'2026-12-03',notes:['FIX, CALENDAR 3M / 6M / 12M / YTD on REAL, NT8 and WEBULL (board 232): these views now end on the current month - when the board opens, after any switch and after a reload - and the arrows step back from there. Before, they ended on the newest month that had a trade (REAL showed Sep - Nov with no December trade yet) or on a month the browser had remembered from days before (NT8). The 1M view keeps its month as before.','FIX, NT8 and WEBULL PAPER (board 232): the range pills (TODAY 1W 1M 3M YTD ALL) now top the chart card, on the same line as the calendar pills (1M 3M 6M 12M YTD) beside it; the sizing pills (FIXED / RISK) sit under them. The calendar pills wear the same quiet colour as the range pills.']},
 {v:'93.83',date:'2026-12-02',notes:['RESULTS tearsheet, board 214 step 1 (owner 12-02). The main P&L chart now has daily bars over IS too: the crowned config replayed on its IS days and checked against the run to the cent (new desktop tool, run after the close). The yellow line on the fall pane is now the sizing line: the deeper of the real worst fall and the Monte Carlo P99, labelled max size at your DD limit x N, with a DD limit picker (20 to 50 percent of a 100k account, peak to trough).']},
 {v:'93.81',date:'2026-12-02',notes:['FIX: the QQQ paper blotter is updating again. It had been stuck on its 11-30 copy, because the 11-30 change that made NOISE, ENGU-Q and ORB trades carry extra fields broke the blotter reader. The reader, the paper-forward tool and 13 research tools now read only the first five fields, and a test stops this coming back.']},
 {v:'93.80',date:'2026-12-02',notes:['New strategy file MISC_OHABIT_1_0 (BOOKOPT hunt, board 207 / test 128): opening-print habit on the point-in-time top-100 stocks - at the 09:30 opening print buy the 3-5 names that habitually open cheap and short the ones that open rich, out at 09:35-10:00. Matches the research lane to the cent (lockbox year +$43,850); queued next for a 900-trial Auto-Validate.']},
@@ -4699,11 +4707,11 @@ function ledgerCalendarHtml(o){
   if(!open)return btn+'<div class="lg-cal-panel" id="'+id+'-cal" hidden></div>';
   if(o.bare)btn='';   // owner 11-17: REAL draws the calendar always open, with no fold row and no rule above it
   const span=ledgerCalSpan(id);
-  if(span!=='1'){const i0=ms.indexOf(mo);
-    const nav0=(dir,lbl,dis)=>'<button type="button" class="lg-cal-nav" data-lgcal="'+id+'" data-lgcalmo="'+dir+'"'+(dis?' disabled':'')+' aria-label="'+(dir<0?'earlier':'later')+' month">'+lbl+'</button>';
-    const head=(title,sum,x)=>btn+'<div class="lg-cal-panel" id="'+id+'-cal"><div class="lg-cal lg-cal-multi" data-lgcal="'+id+'" data-lgcalmonth="'+mo+'" data-lgcalview="'+span+'">'
-      +'<div class="lg-cal-hd">'+ledgerCalSpanHtml(id,span)+'<span class="lg-cal-mo"><span class="lg-cal-title">'+title+'</span>'+nav0(-1,'&#9664;',i0<=0)+nav0(1,'&#9654;',i0<0||i0>=ms.length-1)+'</span>'+(x||'')+'<span class="lg-cal-sum">'+sum+'</span></div>';
-    return ledgerCalMultiHtml(o,id,days,mo,span,head,(o.after||'')+'</div>');}
+  if(span!=='1'){const E=ledgerCalMultiEnd(id,ms),me=E.end;   // board 232: the multi-month views end on THIS month (ledgerCalMultiEnd)
+    const nav0=(dir,lbl,dis)=>'<button type="button" class="lg-cal-nav" data-lgcal="'+id+'" data-lgcalmmo="'+dir+'" data-lgcalmcur="'+me+'"'+(dis?' disabled':'')+' aria-label="'+(dir<0?'earlier':'later')+' month">'+lbl+'</button>';
+    const head=(title,sum,x)=>btn+'<div class="lg-cal-panel" id="'+id+'-cal"><div class="lg-cal lg-cal-multi" data-lgcal="'+id+'" data-lgcalmonth="'+me+'" data-lgcalview="'+span+'">'
+      +'<div class="lg-cal-hd">'+ledgerCalSpanHtml(id,span)+'<span class="lg-cal-mo"><span class="lg-cal-title">'+title+'</span>'+nav0(-1,'&#9664;',me<=E.lo)+nav0(1,'&#9654;',me>=E.tm)+'</span>'+(x||'')+'<span class="lg-cal-sum">'+sum+'</span></div>';
+    return ledgerCalMultiHtml(o,id,days,me,span,head,(o.after||'')+'</div>');}
   const today=ledgerTodayNY(),first=new Date(Date.UTC(y,m-1,1)).getUTCDay(),nDays=new Date(Date.UTC(y,m,0)).getUTCDate();
   const slots=[];for(let i=0;i<first;i++)slots.push(null);for(let d=1;d<=nDays;d++)slots.push(d);while(slots.length%7)slots.push(null);
   let cells=['S','M','T','W','T','F','S'].map(d=>'<div class="lg-cal-dow">'+d+'</div>').join('')+'<div class="lg-cal-dow wk">WEEK</div>';
@@ -4761,7 +4769,16 @@ const LEDGER_CAL_SETMONTH={
 function ledgerCalSpan(id){const S=window._lgCalSpan||(window._lgCalSpan={});
   if(S[id]==null){let v=null;try{v=localStorage.getItem('el_lgcal_span_'+id);}catch(e){}S[id]=LEDGER_CAL_SPANS.indexOf(v)>=0?v:'1';}
   return S[id];}
-function ledgerCalSetSpan(id,v){if(LEDGER_CAL_SPANS.indexOf(v)<0)return;(window._lgCalSpan||(window._lgCalSpan={}))[id]=v;try{localStorage.setItem('el_lgcal_span_'+id,v);}catch(e){}}
+function ledgerCalSetSpan(id,v){if(LEDGER_CAL_SPANS.indexOf(v)<0)return;(window._lgCalSpan||(window._lgCalSpan={}))[id]=v;try{localStorage.setItem('el_lgcal_span_'+id,v);}catch(e){}
+  if(window._lgCalMultiMo)delete window._lgCalMultiMo[id];}   // board 232: any switch puts the multi-month views back on this month
+// board 232 (owner 12-03, "3mo doesnt show this month"): 3M / 6M / 12M / YTD END on the current New York month - by default, after every
+//   span switch and after a reload or a new day; the arrows step one month at a time from there, never past this month and never before
+//   the first month with trades. The end month is kept in memory only (window._lgCalMultiMo, per calendar). Before, these views ended on
+//   the 1M view's month: the newest month WITH trades (REAL, no December trade yet: Sep - Nov) or a month the browser remembered from
+//   days ago (NT8, el_lg_calmo_nt8). The 1M view keeps its own month, remembered as before.
+function ledgerCalAddMonths(ym,n){const y=+String(ym).slice(0,4),m=+String(ym).slice(5,7);return new Date(Date.UTC(y,m-1+(+n||0),1)).toISOString().slice(0,7);}
+function ledgerCalMultiEnd(id,ms){const tm=ledgerTodayNY().slice(0,7),lo=(ms&&ms.length&&ms[0]<tm)?ms[0]:tm,A=window._lgCalMultiMo||{};
+  let e=/^\d{4}-\d{2}$/.test(String(A[id]||''))?A[id]:tm;if(e>tm)e=tm;if(e<lo)e=lo;return {end:e,lo:lo,tm:tm};}
 // the months a span shows, oldest first, ending at the anchor month; YTD = January of the anchor year to the anchor
 function ledgerCalSpanMonths(mo,span){const y=+mo.slice(0,4),m=+mo.slice(5,7),n=span==='ytd'?m:Math.max(1,+span||1),out=[];
   for(let k=n-1;k>=0;k--)out.push(new Date(Date.UTC(y,m-1-k,1)).toISOString().slice(0,7));return out;}
@@ -4887,12 +4904,14 @@ if(!window._lgCalSpanWired){window._lgCalSpanWired=1;
   document.addEventListener('mouseout',function(e){const m=e.target&&e.target.closest?e.target.closest('.lg-calm,.lg-cal-yv'):null;
     if(m&&!(e.relatedTarget&&m.contains(e.relatedTarget)))_mdOff(m);});
   document.addEventListener('click',function(e){
-  const t=e.target&&e.target.closest?e.target.closest('[data-lgcalspan],[data-lgcalmini],[data-lgcalyv]'):null;if(!t)return;
+  const t=e.target&&e.target.closest?e.target.closest('[data-lgcalspan],[data-lgcalmini],[data-lgcalyv],[data-lgcalmmo]'):null;if(!t)return;
   const id=t.getAttribute('data-lgcal');if(!id)return;
   if(t.hasAttribute('data-lgcalmini')&&_ptr!=='mouse'){const d=e.target.closest('[data-lgcalmd]'),B=d&&_mdBox(d);
     if(d&&B&&B.box.getAttribute('data-lgcalmshown')!==d.getAttribute('data-lgcalmd')){_md(d);e.preventDefault();return;}}
   if(t.hasAttribute('data-lgcalyv')){try{localStorage.setItem('el_lgcal_yv_'+id,t.getAttribute('data-lgcalyv')==='yp'?'yp':'hm');}catch(_e){}}
   else if(t.hasAttribute('data-lgcalspan'))ledgerCalSetSpan(id,t.getAttribute('data-lgcalspan'));
+  else if(t.hasAttribute('data-lgcalmmo')){if(t.disabled)return;const c=t.getAttribute('data-lgcalmcur');   // board 232: a multi-month arrow
+    if(/^\d{4}-\d{2}$/.test(String(c||'')))(window._lgCalMultiMo||(window._lgCalMultiMo={}))[id]=ledgerCalAddMonths(c,+t.getAttribute('data-lgcalmmo'));}
   else{const m=t.getAttribute('data-lgcalmini');if(/^\d{4}-\d{2}$/.test(String(m||''))){(LEDGER_CAL_SETMONTH[id]||function(){})(m);ledgerCalSetSpan(id,'1');}}
   e.preventDefault();try{renderApp();}catch(_e){}});}
 // board 219 (owner 12-01, "I do not see the multi-month view"): the page has no service worker, but a tab left open keeps the build it
