@@ -39,3 +39,21 @@ def test_position_guard_fails_closed():
     g = SRC[i:SRC.index("// ── strategy PARAMETERS", i)]
     assert "AdoptAccountPosition" in g and "enguq_state" in SRC
     assert '- refusing"; }' in g  # exceptions refuse
+
+
+def test_add_uses_spec_file_and_defaults_to_dry_run():
+    u = S.build_url("add", "EdgeLogNOISE", "t" * 20, go=False)
+    assert "spec=EdgeLogNOISE" in u and "dry_run=1" in u
+
+
+def test_add_gates_before_build_and_never_enables():
+    i = SRC.index("private void StrategyAddFromSpec(")
+    b = SRC[i:SRC.index("private static void SetProp(", i)]
+    assert b.index("CheckLifecycleToken(rq)") < b.index("DenyMutation(acctName)") < b.index("Activator.CreateInstance")
+    assert b.index("if (dryRun)") < b.index('GetMethod("StrategyAdd"')
+    assert "StrategyEnable" not in b
+    assert "IndexOfAny" in b  # spec name can't walk out of nt_specs
+
+
+def test_noise_guard_requires_dir():
+    assert "noise_state.json has no dir - refusing" in SRC

@@ -22,9 +22,10 @@ TOKEN_PATH = r"C:\EdgeLog\bridge_token.txt"
 
 
 def build_url(action, name, token, go):
-    if action not in ("enable", "disable"):
-        raise ValueError("action must be enable or disable")
-    q = {"name": name, "token": token}
+    """name = strategy name for enable/disable, spec file name (C:\EdgeLog\nt_specs) for add."""
+    if action not in ("enable", "disable", "add"):
+        raise ValueError("action must be enable, disable or add")
+    q = {"spec" if action == "add" else "name": name, "token": token}
     if not go:
         q["dry_run"] = "1"
     return "%s/strategy/%s?%s" % (BRIDGE, action, urllib.parse.urlencode(q))
@@ -42,7 +43,7 @@ def call(action, name, go=False, token_path=TOKEN_PATH):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("action", choices=["enable", "disable"])
+    ap.add_argument("action", choices=["enable", "disable", "add"])
     ap.add_argument("name")
     ap.add_argument("--go", action="store_true", help="really do it (default: dry run)")
     a = ap.parse_args()

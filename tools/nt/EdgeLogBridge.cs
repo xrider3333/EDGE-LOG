@@ -254,6 +254,9 @@ namespace NinjaTrader.NinjaScript.AddOns
                 case "/strategy/enable":
                     if (!post) { Respond(s, 405, "{\"error\":\"POST only\"}"); return; }
                     StrategyLifecycle(s, q.ContainsKey("name") ? q["name"] : "", true, q); return;
+                case "/strategy/add":
+                    if (!post) { Respond(s, 405, "{\"error\":\"POST only\"}"); return; }
+                    StrategyAddFromSpec(s, q); return;
                 case "/strategy/disable":
                     if (!post) { Respond(s, 405, "{\"error\":\"POST only\"}"); return; }
                     StrategyLifecycle(s, q.ContainsKey("name") ? q["name"] : "", false, q); return;
@@ -801,6 +804,170 @@ namespace NinjaTrader.NinjaScript.AddOns
 
         private const string TokenPath = @"C:\EdgeLog\bridge_token.txt";
         private const string EnguqStatePath = @"C:\EdgeLog\enguq_state.json";
+        private const string NoiseStatePath = @"C:\EdgeLog\noise_state.json";
+        private const string SpecDir = @"C:\EdgeLog\nt_specs";
+
+        // ── /strategy/add — create a strategy instance from a saved JSON spec ───────────
+        // WHY (owner 2026-12-03, "any workaround is allowable"): after the 8.1.9.2 reinstall the
+        // Strategies grid was empty and only a human could re-add the strategies. This builds the
+        // instance inside NT's own code, the way the New Strategy dialog's OK does: a FRESH object
+        // of the compiled type, StrategiesGrid.StrategySetDefaults, the spec's account /
+        // instrument / data series / settings, then StrategiesGrid.StrategyAdd. It does NOT
+        // enable: enabling stays /strategy/enable with every gate (token, L1, L2, L6, L8).
+        // The spec is a FILE in C:\EdgeLog\nt_specs\<spec>.json, never request text.
+        private void StrategyAddFromSpec(NetworkStream s, Dictionary<string, string> rq)
+        {
+            string tokErr = CheckLifecycleToken(rq);
+            if (tokErr != null) { Respond(s, 403, "{\"error\":" + J(tokErr) + "}"); Log("add REFUSED: " + tokErr); return; }
+            bool dryRun = rq.ContainsKey("dry_run") && rq["dry_run"] == "1";
+            string specName = rq.ContainsKey("spec") ? rq["spec"] : "";
+            if (specName.Length == 0 || specName.IndexOfAny(new[] { '/', '\\', '.', ':' }) >= 0)
+            { Respond(s, 400, "{\"error\":\"spec must be a bare file name in C:\\\\EdgeLog\\\\nt_specs\"}"); return; }
+            string path = Path.Combine(SpecDir, specName + ".json");
+            if (!File.Exists(path)) { Respond(s, 404, "{\"error\":" + J("no spec " + path) + "}"); return; }
+            string t;
+            try { t = File.ReadAllText(path); } catch (Exception ex) { Respond(s, 500, "{\"error\":" + J(ex.Message) + "}"); return; }
+
+            string name = SpecStr(t, "name"), acctName = SpecStr(t, "account"), instName = SpecStr(t, "instrument");
+            string barsType = SpecStr(t, "bars_type"), th = SpecStr(t, "trading_hours");
+            int barsValue, days;
+            if (!int.TryParse(SpecStr(t, "bars_value"), NumberStyles.Integer, CultureInfo.InvariantCulture, out barsValue)) barsValue = 0;
+            if (!int.TryParse(SpecStr(t, "days_to_load"), NumberStyles.Integer, CultureInfo.InvariantCulture, out days)) days = 0;
+            if (name == "" || acctName == "" || instName == "" || barsType == "" || barsValue <= 0 || days <= 0 || th == "")
+            { Respond(s, 400, "{\"error\":\"spec needs name, account, instrument, bars_type, bars_value, days_to_load, trading_hours\"}"); return; }
+
+            string deny = DenyMutation(acctName);                           // L1 + L2
+            if (deny != null) { Respond(s, 403, "{\"error\":" + J(deny) + "}"); Log("add REFUSED " + name + ": " + deny); return; }
+            var acct = FindAccount(acctName);
+            if (acct == null) { Respond(s, 404, "{\"error\":" + J("no account " + acctName) + "}"); return; }
+            try { lock (acct.Strategies) foreach (var x in acct.Strategies)
+                if (string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase))
+                { Respond(s, 409, "{\"error\":" + J(name + " already exists on " + acctName + " - use /strategy/enable") + "}"); return; } }
+            catch { }
+            if (FindGridStrategy(name) != null)
+            { Respond(s, 409, "{\"error\":" + J(name + " is already in the Strategies grid - use /strategy/enable") + "}"); return; }
+
+            var tmpl = FindAvailableStrategy(name);                        // only for its compiled TYPE
+            if (tmpl == null) { Respond(s, 404, "{\"error\":" + J("no compiled strategy named " + name) + "}"); return; }
+            Type ty = tmpl.GetType();
+            var inst = Instrument.GetInstrument(instName);
+            if (inst == null) { Respond(s, 404, "{\"error\":" + J("no instrument " + instName) + "}"); return; }
+            BarsPeriodType bpt;
+            try { bpt = (BarsPeriodType)Enum.Parse(typeof(BarsPeriodType), barsType, true); }
+            catch { Respond(s, 400, "{\"error\":" + J("bad bars_type " + barsType) + "}"); return; }
+            TradingHours hours = null;
+            try { hours = TradingHours.Get(th); } catch { }
+            if (hours == null) { Respond(s, 404, "{\"error\":" + J("no trading hours template " + th) + "}"); return; }
+
+            string err = null; StrategyBase made = null; var applied = new List<string>();
+            try
+            {
+                Core.Globals.MainThreadDispatcher.Invoke(new Action(() =>
+                {
+                    try
+                    {
+                        const System.Reflection.BindingFlags SF = System.Reflection.BindingFlags.Public |
+                            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static;
+                        var sb = Activator.CreateInstance(ty) as StrategyBase;
+                        if (sb == null) { err = "could not construct " + ty.FullName; return; }
+                        var setDef = typeof(StrategiesGrid).GetMethod("StrategySetDefaults", SF);
+                        if (setDef == null) { err = "StrategySetDefaults not found - NT internals changed"; return; }
+                        setDef.Invoke(null, new object[] { sb, true });
+                        sb.Account = acct;
+                        sb.Instrument = inst;
+                        sb.BarsPeriod = new BarsPeriod { BarsPeriodType = bpt, Value = barsValue };
+                        SetProp(sb, "TradingHoursInstance", hours, applied);
+                        SetProp(sb, "DaysToLoad", days, applied);
+                        // base settings + the strategy's own params, from the spec
+                        foreach (var kv in SpecObject(t, "base")) SetPropText(sb, kv.Key, kv.Value, applied);
+                        foreach (var kv in SpecObject(t, "params")) SetPropText(sb, kv.Key, kv.Value, applied);
+                        if (sb.Account == null || IsLiveLocked(sb.Account.Name)) { err = "account did not stick or is live-locked - refusing"; return; }
+                        made = sb;
+                    }
+                    catch (System.Reflection.TargetInvocationException tex)
+                    { err = (tex.InnerException ?? tex).GetType().Name + ": " + (tex.InnerException ?? tex).Message; }
+                    catch (Exception ex) { err = ex.GetType().Name + ": " + ex.Message; }
+                }));
+            }
+            catch (Exception ex) { err = "dispatch: " + ex.Message; }
+            if (err != null) { Log("add " + name + " BUILD FAILED: " + err); Respond(s, 500, "{\"error\":" + J(err) + "}"); return; }
+
+            if (dryRun)
+            {
+                Log("add DRY-RUN " + name + " on " + acctName + " " + instName + " " + bpt + "-" + barsValue + " (" + applied.Count + " settings)");
+                Respond(s, 200, "{\"ok\":true,\"dry_run\":true,\"would\":\"add\",\"name\":" + J(name) + ",\"account\":" + J(acctName)
+                     + ",\"applied\":[" + string.Join(",", applied.ConvertAll(J)) + "]}");
+                return;
+            }
+            try
+            {
+                Core.Globals.MainThreadDispatcher.Invoke(new Action(() =>
+                {
+                    try
+                    {
+                        var add = typeof(StrategiesGrid).GetMethod("StrategyAdd", System.Reflection.BindingFlags.Public |
+                            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+                        if (add == null) { err = "StrategyAdd not found - NT internals changed"; return; }
+                        add.Invoke(null, new object[] { made });
+                    }
+                    catch (System.Reflection.TargetInvocationException tex)
+                    { err = (tex.InnerException ?? tex).GetType().Name + ": " + (tex.InnerException ?? tex).Message; }
+                    catch (Exception ex) { err = ex.GetType().Name + ": " + ex.Message; }
+                }));
+            }
+            catch (Exception ex) { err = "dispatch: " + ex.Message; }
+            if (err != null) { Log("add " + name + " FAILED: " + err); Respond(s, 500, "{\"error\":" + J(err) + "}"); return; }
+            lock (_parked) _parked[name] = made;          // reachable for /strategy/enable even if the grid lags
+            Log("ADD " + name + " on " + acctName + " " + instName + " " + bpt + "-" + barsValue + " days " + days + " (" + applied.Count + " settings)");
+            Respond(s, 200, "{\"ok\":true,\"added\":" + J(name) + ",\"account\":" + J(acctName)
+                 + ",\"applied\":[" + string.Join(",", applied.ConvertAll(J)) + "],\"note\":\"not enabled - POST /strategy/enable next\"}");
+        }
+
+        private static void SetProp(object o, string prop, object val, List<string> applied)
+        {
+            var pi = o.GetType().GetProperty(prop, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+            if (pi == null || !pi.CanWrite) throw new InvalidOperationException("no writable property " + prop);
+            pi.SetValue(o, val);
+            applied.Add(prop);
+        }
+
+        /// <summary>Sets a property from spec text, converting to its type (enum, bool, number,
+        /// string). An unknown property or a bad value THROWS, so the whole add fails closed.</summary>
+        private static void SetPropText(object o, string prop, string text, List<string> applied)
+        {
+            var pi = o.GetType().GetProperty(prop, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+            if (pi == null || !pi.CanWrite) throw new InvalidOperationException("no writable property " + prop);
+            Type pt = pi.PropertyType;
+            object v;
+            if (pt.IsEnum) v = Enum.Parse(pt, text, true);
+            else if (pt == typeof(bool)) v = bool.Parse(text);
+            else if (pt == typeof(string)) v = text;
+            else v = Convert.ChangeType(text, pt, CultureInfo.InvariantCulture);
+            pi.SetValue(o, v);
+            applied.Add(prop + "=" + text);
+        }
+
+        /// <summary>Flat string value of "key":"value" or "key":number in the spec.</summary>
+        private static string SpecStr(string t, string key)
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(t, "\"" + System.Text.RegularExpressions.Regex.Escape(key)
+                    + "\"\\s*:\\s*(\"([^\"]*)\"|([-0-9.]+))");
+            if (!m.Success) return "";
+            return m.Groups[2].Success && m.Groups[2].Value.Length > 0 ? m.Groups[2].Value : m.Groups[3].Value;
+        }
+
+        /// <summary>"key":{ "a":"1", "b":"x" } -> pairs. Values must be strings in the spec.</summary>
+        private static List<KeyValuePair<string, string>> SpecObject(string t, string key)
+        {
+            var res = new List<KeyValuePair<string, string>>();
+            var m = System.Text.RegularExpressions.Regex.Match(t, "\"" + System.Text.RegularExpressions.Regex.Escape(key)
+                    + "\"\\s*:\\s*\\{([^}]*)\\}");
+            if (!m.Success) return res;
+            foreach (System.Text.RegularExpressions.Match kv in System.Text.RegularExpressions.Regex.Matches(m.Groups[1].Value,
+                     "\"([A-Za-z_][A-Za-z0-9_]*)\"\\s*:\\s*\"([^\"]*)\""))
+                res.Add(new KeyValuePair<string, string>(kv.Groups[1].Value, kv.Groups[2].Value));
+            return res;
+        }
 
         private static string CheckLifecycleToken(Dictionary<string, string> q)
         {
@@ -828,11 +995,15 @@ namespace NinjaTrader.NinjaScript.AddOns
                 if (held == 0) return null;
                 if (sb.StartBehavior != StartBehavior.AdoptAccountPosition)
                     return "account " + acct.Name + " holds " + held + " " + inst.FullName + " and " + sb.Name + " is not AdoptAccountPosition";
-                if (sb.Name.IndexOf("ENGUQ", StringComparison.OrdinalIgnoreCase) < 0)
-                    return "open position: only ENGU-Q has a state file to cross-check - refusing " + sb.Name;
-                if (!File.Exists(EnguqStatePath)) return "open position but no enguq_state.json - refusing";
-                if ((DateTime.Now - File.GetLastWriteTime(EnguqStatePath)).TotalDays > 7) return "enguq_state.json older than 7 days - refusing";
-                string t = File.ReadAllText(EnguqStatePath).Replace(" ", "");
+                // each adopting strategy keeps its own state file; nothing else may adopt
+                string statePath = null; bool isNoise = false;
+                if (string.Equals(sb.Name, "EdgeLogENGUQ1m", StringComparison.OrdinalIgnoreCase)) statePath = EnguqStatePath;
+                else if (string.Equals(sb.Name, "EdgeLogNOISE", StringComparison.OrdinalIgnoreCase)) { statePath = NoiseStatePath; isNoise = true; }
+                if (statePath == null)
+                    return "open position: only EdgeLogENGUQ1m / EdgeLogNOISE have a state file to cross-check - refusing " + sb.Name;
+                if (!File.Exists(statePath)) return "open position but no " + Path.GetFileName(statePath) + " - refusing";
+                if ((DateTime.Now - File.GetLastWriteTime(statePath)).TotalDays > 7) return Path.GetFileName(statePath) + " older than 7 days - refusing";
+                string t = File.ReadAllText(statePath).Replace(" ", "");
                 if (t.IndexOf("\"inPos\":true", StringComparison.Ordinal) < 0) return "state file says flat but account holds " + held + " - refusing";
                 string qs = "\"qty\":" + Math.Abs(held);
                 if (t.IndexOf(qs + ",", StringComparison.Ordinal) < 0 && t.IndexOf(qs + "}", StringComparison.Ordinal) < 0)
@@ -840,18 +1011,22 @@ namespace NinjaTrader.NinjaScript.AddOns
                 if (t.IndexOf("\"instrument\":\"" + inst.FullName.Replace(" ", "") + "\"", StringComparison.Ordinal) < 0)
                     return "state file instrument does not match " + inst.FullName + " - refusing";
                 // entry price must match the account's average price (same trade)
-                double ep = StateNum(t, "ep"), sl = StateNum(t, "sl");
+                double ep = StateNum(t, isNoise ? "avg" : "ep"), sl = StateNum(t, isNoise ? "stop" : "sl");
                 if (double.IsNaN(ep) || double.IsNaN(avg) || Math.Abs(ep - avg) > 0.01)
                     return "state file entry " + ep + " does not match account avg " + avg + " - refusing";
                 // side: an explicit "side" field wins; otherwise the stop sits below entry for a
                 // long ONLY before it trails, so infer then and refuse when trailing with no side
-                bool hasLong = t.IndexOf("\"side\":\"long\"", StringComparison.OrdinalIgnoreCase) >= 0;
-                bool hasShort = t.IndexOf("\"side\":\"short\"", StringComparison.OrdinalIgnoreCase) >= 0;
+                bool hasLong = t.IndexOf("\"side\":\"long\"", StringComparison.OrdinalIgnoreCase) >= 0
+                            || (isNoise && t.IndexOf("\"dir\":1", StringComparison.Ordinal) >= 0);
+                bool hasShort = t.IndexOf("\"side\":\"short\"", StringComparison.OrdinalIgnoreCase) >= 0
+                            || (isNoise && t.IndexOf("\"dir\":-1", StringComparison.Ordinal) >= 0);
+                // NOISE trades both ways: its state MUST say which (dir), never assume
+                if (isNoise && !hasLong && !hasShort) return "noise_state.json has no dir - refusing";
                 bool trailing = t.IndexOf("\"trailActive\":true", StringComparison.Ordinal) >= 0;
                 if (hasLong && hasShort) return "state file has both sides - refusing";
                 // ENGU-Q is LONG-ONLY (EdgeLogENGUQ1m only ever calls EnterLong), so an
                 // ENGU-Q state file with no side field means long
-                if (!hasLong && !hasShort) hasLong = true;
+                if (!isNoise && !hasLong && !hasShort) hasLong = true;
                 if (hasLong || hasShort) { if (hasLong != (held > 0)) return "state file side does not match account (" + held + ") - refusing"; }
                 else if (!trailing)
                 {
