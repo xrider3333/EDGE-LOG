@@ -859,7 +859,7 @@ namespace NinjaTrader.NinjaScript.AddOns
             try { hours = NinjaTrader.Data.TradingHours.Get(th); } catch { }
             if (hours == null) { Respond(s, 404, "{\"error\":" + J("no trading hours template " + th) + "}"); return; }
 
-            string err = null; StrategyBase made = null; var applied = new List<string>();
+            string err = null; StrategyBase made = null; var applied = new List<string>(); string step = "start";
             try
             {
                 Core.Globals.MainThreadDispatcher.Invoke(new Action(() =>
@@ -868,16 +868,18 @@ namespace NinjaTrader.NinjaScript.AddOns
                     {
                         const System.Reflection.BindingFlags SF = System.Reflection.BindingFlags.Public |
                             System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static;
-                        var sb = Activator.CreateInstance(ty) as StrategyBase;
-                        if (sb == null) { err = "could not construct " + ty.FullName; return; }
-                        var setDef = typeof(StrategiesGrid).GetMethod("StrategySetDefaults", SF);
-                        if (setDef == null) { err = "StrategySetDefaults not found - NT internals changed"; return; }
-                        setDef.Invoke(null, new object[] { sb, true });
-                        sb.Account = acct;
-                        sb.Instrument = inst;
-                        sb.BarsPeriod = new NinjaTrader.Data.BarsPeriod { BarsPeriodType = bpt, Value = barsValue };
-                        SetProp(sb, "TradingHoursInstance", hours, applied);
-                        SetProp(sb, "DaysToLoad", days, applied);
+                        // v2.4: CLONE the grid's own template (already through SetDefaults, the
+                        // way the New Strategy dialog starts) - a bare Activator instance threw a
+                        // NullReferenceException inside StrategySetDefaults on 2026-12-03.
+                        step = "clone";
+                        var sb = tmpl.Clone() as StrategyBase;
+                        if (sb == null) { err = "could not clone " + ty.FullName; return; }
+                        step = "account"; sb.Account = acct;
+                        step = "instrument"; sb.Instrument = inst;
+                        step = "barsperiod"; sb.BarsPeriod = new NinjaTrader.Data.BarsPeriod { BarsPeriodType = bpt, Value = barsValue };
+                        step = "tradinghours"; SetProp(sb, "TradingHoursInstance", hours, applied);
+                        step = "days"; SetProp(sb, "DaysToLoad", days, applied);
+                        step = "settings";
                         // base settings + the strategy's own params, from the spec
                         foreach (var kv in SpecObject(t, "base")) SetPropText(sb, kv.Key, kv.Value, applied);
                         foreach (var kv in SpecObject(t, "params")) SetPropText(sb, kv.Key, kv.Value, applied);
@@ -885,8 +887,8 @@ namespace NinjaTrader.NinjaScript.AddOns
                         made = sb;
                     }
                     catch (System.Reflection.TargetInvocationException tex)
-                    { err = (tex.InnerException ?? tex).GetType().Name + ": " + (tex.InnerException ?? tex).Message; }
-                    catch (Exception ex) { err = ex.GetType().Name + ": " + ex.Message; }
+                    { err = "at " + step + ": " + (tex.InnerException ?? tex).GetType().Name + ": " + (tex.InnerException ?? tex).Message; }
+                    catch (Exception ex) { err = "at " + step + ": " + ex.GetType().Name + ": " + ex.Message + " | " + ex.StackTrace; }
                 }));
             }
             catch (Exception ex) { err = "dispatch: " + ex.Message; }
@@ -911,7 +913,7 @@ namespace NinjaTrader.NinjaScript.AddOns
                         add.Invoke(null, new object[] { made });
                     }
                     catch (System.Reflection.TargetInvocationException tex)
-                    { err = (tex.InnerException ?? tex).GetType().Name + ": " + (tex.InnerException ?? tex).Message; }
+                    { var ie = tex.InnerException ?? tex; err = "StrategyAdd: " + ie.GetType().Name + ": " + ie.Message + " | " + ie.StackTrace; }
                     catch (Exception ex) { err = ex.GetType().Name + ": " + ex.Message; }
                 }));
             }

@@ -49,7 +49,7 @@ def test_add_uses_spec_file_and_defaults_to_dry_run():
 def test_add_gates_before_build_and_never_enables():
     i = SRC.index("private void StrategyAddFromSpec(")
     b = SRC[i:SRC.index("private static void SetProp(", i)]
-    assert b.index("CheckLifecycleToken(rq)") < b.index("DenyMutation(acctName)") < b.index("Activator.CreateInstance")
+    assert b.index("CheckLifecycleToken(rq)") < b.index("DenyMutation(acctName)") < b.index("tmpl.Clone()")
     assert b.index("if (dryRun)") < b.index('GetMethod("StrategyAdd"')
     assert "StrategyEnable" not in b
     assert "IndexOfAny" in b  # spec name can't walk out of nt_specs
