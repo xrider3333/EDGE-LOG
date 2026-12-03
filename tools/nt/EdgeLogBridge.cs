@@ -224,6 +224,7 @@ namespace NinjaTrader.NinjaScript.AddOns
                 case "/positions":   Respond(s, 200, Positions());            return;
                 case "/orders":      Respond(s, 200, Orders(q.ContainsKey("all"))); return;
                 case "/strategies":  Respond(s, 200, Strategies());           return;
+                case "/instances":   Respond(s, 200, Instances(q.ContainsKey("save") && q["save"] == "1")); return;
                 case "/executions":  Respond(s, 200, Executions());           return;
                 case "/shutdown":
                     if (!post) { Respond(s, 405, "{\"error\":\"POST only\"}"); return; }
@@ -442,6 +443,96 @@ namespace NinjaTrader.NinjaScript.AddOns
                 catch (Exception ex) { Log("orders: " + ex.Message); }
             }
             return "{\"orders\":[" + string.Join(",", rows) + "]}";
+        }
+
+        // ── /instances — READ-ONLY full spec of every running strategy instance ──────
+        // WHY (2026-12-03): after the 8.1.9.2 reinstall both strategies had to be re-added by
+        // hand and nobody could say which settings the last instances ran with. This dumps
+        // everything needed to rebuild them; ?save=1 also writes C:\EdgeLog\nt_instances.json.
+        // It reads NT state only and changes nothing in NT.
+        private const string InstancesPath = @"C:\EdgeLog\nt_instances.json";
+        private static readonly string[] BaseSpec = {
+            "Calculate", "StartBehavior", "IsExitOnSessionCloseStrategy", "ExitOnSessionCloseSeconds",
+            "ConnectionLossHandling", "DisconnectDelaySeconds", "BarsRequiredToTrade",
+            "EntriesPerDirection", "EntryHandling", "IsAdoptAccountPositionAware", "DaysToLoad" };
+
+        private string Instances(bool save)
+        {
+            var rows = new List<string>();
+            List<Account> accts;
+            lock (Account.All) accts = new List<Account>(Account.All);
+            foreach (var a in accts)
+            {
+                var ss = new List<StrategyBase>();
+                try { lock (a.Strategies) foreach (var x in a.Strategies) ss.Add(x); } catch { continue; }
+                foreach (var st in ss)
+                {
+                    try
+                    {
+                        var parts = new List<string>();
+                        parts.Add("\"type\":" + J(st.GetType().FullName));
+                        parts.Add("\"name\":" + J(st.Name ?? "?"));
+                        parts.Add("\"account\":" + J(a.Name));
+                        parts.Add("\"state\":" + J(st.State.ToString()));
+                        string inst = "?", bpt = "?", bpv = "?", th = "?";
+                        try { if (st.Instruments != null && st.Instruments.Length > 0 && st.Instruments[0] != null) inst = st.Instruments[0].FullName; } catch { }
+                        try
+                        {
+                            var bp = st.BarsPeriods != null && st.BarsPeriods.Length > 0 ? st.BarsPeriods[0] : null;
+                            if (bp != null) { bpt = bp.BarsPeriodType.ToString(); bpv = bp.Value.ToString(CultureInfo.InvariantCulture); }
+                        }
+                        catch { }
+                        try { if (st.BarsArray != null && st.BarsArray.Length > 0 && st.BarsArray[0].TradingHours != null) th = st.BarsArray[0].TradingHours.Name; } catch { }
+                        parts.Add("\"instrument\":" + J(inst));
+                        parts.Add("\"bars_type\":" + J(bpt));
+                        parts.Add("\"bars_value\":" + J(bpv));
+                        parts.Add("\"trading_hours\":" + J(th));
+                        var bs = new List<string>();
+                        foreach (var nm in BaseSpec)
+                        {
+                            try
+                            {
+                                var pi = st.GetType().GetProperty(nm, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+                                if (pi == null) continue;
+                                object v = pi.GetValue(st);
+                                bs.Add(J(nm) + ":" + J(v == null ? "" : Convert.ToString(v, CultureInfo.InvariantCulture)));
+                            }
+                            catch { }
+                        }
+                        parts.Add("\"base\":{" + string.Join(",", bs) + "}");
+                        var ps = new List<string>();
+                        foreach (var pi in OwnParams(st.GetType()))
+                        {
+                            try
+                            {
+                                object v = pi.GetValue(st);
+                                ps.Add(J(pi.Name) + ":" + J(v == null ? "" : Convert.ToString(v, CultureInfo.InvariantCulture)));
+                            }
+                            catch { }
+                        }
+                        parts.Add("\"params\":{" + string.Join(",", ps) + "}");
+                        rows.Add("{" + string.Join(",", parts) + "}");
+                    }
+                    catch (Exception ex) { Log("instance row: " + ex.Message); }
+                }
+            }
+            string json = "{\"saved_utc\":" + J(DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture))
+                        + ",\"nt_version\":" + J(Convert.ToString(typeof(Account).Assembly.GetName().Version))
+                        + ",\"instances\":[" + string.Join(",", rows) + "]}";
+            if (save && rows.Count > 0)
+            {
+                try
+                {
+                    string tmp = InstancesPath + ".tmp";
+                    File.WriteAllText(tmp, json);
+                    if (File.Exists(InstancesPath)) File.Copy(InstancesPath, InstancesPath + ".prev", true);
+                    File.Copy(tmp, InstancesPath, true);
+                    File.Delete(tmp);
+                    Log("instances saved: " + rows.Count);
+                }
+                catch (Exception ex) { Log("instances save: " + ex.Message); }
+            }
+            return json;
         }
 
         private string Strategies()
