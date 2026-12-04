@@ -1,6 +1,7 @@
 # AUGUR — Strategy Optimizer (project context for Claude Code)
 
 ## Owner hard rules 2026-11-25 (read first)
+- **Before reporting ANY result, read C:\EdgeLog\REPORTING.md section 0 (owner hard gate 12-04): ROC %/yr + DD % peak-to-trough, both sizings (Fixed position + Fixed 1% risk), no dollar tables, relays converted first.**
 - **No check runs over 5 minutes. Ever. No exception** (owner: "Building the feature can take as long as necessary. But no check ever over 5min"). This covers pre-ship gates, post-push tiers, probes, selftests and validate gates. A check that can't finish in 5 min gets killed at 5:00 and split into parallel shards, or dropped. Never stack test runs: a new push cancels the older post-push run, and only one suite runs machine-wide. Parallel subagents for checks are fine.
 - **Builders ship first and fix forward.** One pass of code, one look in the browser, `wt.py ship --fast`. No pre-ship probe loops, bisects, new mutants or selftests (a UI stage that took 90 min was ~15 min of code and ~75 min of the builder's own checks).
 - **Fix a mistake as soon as it's found, even mid-session.** Stale data or a stale model (e.g. KEEL a session behind) gets rebuilt right away and its flag cleared. Open positions are never touched (no resize, re-send or exit change); the fix applies to the next entries only. Code deploys to the box still follow the box_deploy window.
