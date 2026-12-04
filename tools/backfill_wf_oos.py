@@ -96,6 +96,10 @@ SESSION = {"db_noadj_rth": "rth", "db_noadj_eth": "eth",      # as the other bac
            #   for a missing dictionary key, not for anything wrong with the run.
            "db_adj_rth": "rth", "db_adj_eth": "eth",
            "alpaca_split_rth": "rth",   # split-adjusted Alpaca 5m RTH stock/ETF masters (PICK6 #511 etc.)
+           # Bitstamp BTC spot (research proxy, BTC runs #567-#571, MANAGER GO 12-04): RTH = the equity-hours cut,
+           #   24h = every hour, the crypto twin of an ETH master. The master must still be registered on this PC;
+           #   without it find_master returns None and the run is refused as "no master" (a clear reason, not a key error).
+           "bitstamp_spot_rth": "rth", "bitstamp_spot_24h": "eth",
            "yahoo_adj": "rth"}   # dividend-adjusted daily ETF masters (the ETFDIP runs). A later
                                  #   dividend rescales the whole pinned window by one factor, which
                                  #   leaves these ratio-sized strategies' trades and dollars exactly as

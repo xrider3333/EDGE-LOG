@@ -321,6 +321,17 @@ def publish(db, rid, payload, log=_say, doc_name="is"):
     log("  published users/<uid>/runs/%s/series/%s" % (rid, doc_name))
 
 
+def _why(db, rid, st, reason):
+    """series/<stretch>_status = why this stretch has no series (the Sizing card shows it on its dash)."""
+    if db is None:
+        return
+    try:
+        publish(db, rid, {"v": 1, "stretch": st, "reason": str(reason)[:300], "tool": TOOL,
+                          "at": dt.datetime.now(dt.timezone.utc).isoformat()}, doc_name="%s_status" % st)
+    except Exception as e:
+        _say("  status not written: %s" % e)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="run_is_series.py")
     ap.add_argument("runs", nargs="*", type=int)
@@ -364,10 +375,13 @@ def main(argv=None):
             except T.Refused as e:
                 _say("  REFUSED: %s" % e)
                 ty["refused"][rid] = str(e)[:300]
+                _why(db, rid, st, str(e))
                 continue
             except Exception as e:
                 _say("  FAILED %s: %s" % (type(e).__name__, e))
                 ty["failed"][rid] = "%s: %s" % (type(e).__name__, e)
+                _why(db, rid, st, ("source file missing: %s" % e) if isinstance(e, FileNotFoundError)
+                     else "%s: %s" % (type(e).__name__, e))
                 continue
             with open(p + ".tmp", "w", encoding="utf-8") as f:
                 json.dump(pay, f, separators=(",", ":"))
