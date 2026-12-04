@@ -274,6 +274,10 @@ def test_nt_cloud_watchdog_pages_in_the_plain_format(monkeypatch):
     # texts, priorities and repeat rule are pinned in tests/test_nt_cloud_watchdog.py.
     monkeypatch.setenv("EDGELOG_UID", "test-uid")
     monkeypatch.setenv("NTFY_TOPIC", "sometopic")  # cw's own presence gate, not push's
+    # hermetic: outside the session the same stale roster is the calm "PC off" note (board 225),
+    # so pin the clock inside the session and out of the night window
+    monkeypatch.setattr(nt_cloud_watchdog, "in_session", lambda now_ts: True)
+    monkeypatch.setattr(nt_cloud_watchdog, "night_window", lambda bridge_data, now_ts: None)
     monkeypatch.setattr(nt_cloud_watchdog, "_get_firestore_client", lambda: object())
     monkeypatch.setattr(nt_cloud_watchdog, "_read_meta_doc",
                         lambda db, uid, name: None)
