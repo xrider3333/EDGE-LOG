@@ -215,6 +215,9 @@ def main(argv=None):
     ap.add_argument("--from", dest="frm")
     ap.add_argument("--to")
     ap.add_argument("--out")
+    # MANAGER #251 (12-04): a bars request with no hours= takes NinjaTrader's NQ default (RTH), so the 06-07 Sunday
+    # and the 11-27 overnight hole pulls came back with 0 rows. Full session unless asked otherwise.
+    ap.add_argument("--hours", default=ETH_HOURS, help="NT trading-hours template (default: the ETH one)")
     a = ap.parse_args(argv)
     if a.cmd == "status":
         print(json.dumps(status(), indent=1))
@@ -225,7 +228,7 @@ def main(argv=None):
             return 2
         name = "bars_" + a.instrument.replace(" ", "_") + "_" + a.frm.replace(":", "").replace("-", "")[:13]
         write_req(name, {"instrument": a.instrument, "kind": "bars", "period": a.period, "value": a.value,
-                         "from": a.frm, "to": a.to, "out": a.out})
+                         "from": a.frm, "to": a.to, "hours": a.hours, "out": a.out})
         print("queued", name)
         return 0
     if a.cmd in ("run", "queue"):

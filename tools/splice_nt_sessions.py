@@ -439,6 +439,14 @@ def fill_plan(master, nt_1m, tf, session, d0, d1, ref_offset, accept="close", ch
                 or _thin_tail(have, nt_full, last, b, ref_offset, check_volume, session))
         if held:                                       # HELD: an anchor only
             pool.append(der.merge(have, on="time", suffixes=("_nt", "_m"))); counts["held"] += 1
+            # LATE OPEN (MANAGER #251, 12-04): 19 Sunday ETH sessions open at 18:10 in the masters (the Yahoo top-up's
+            # first bar), not 18:00. The session is otherwise held; write only the NT buckets wholly BEFORE the
+            # master's first bar, and only when NT holds the session from its first minute.
+            first_have = int(have["time"].min())
+            if first_have - a >= LATE_OPEN_MIN * 60 and first <= a:
+                head = der[der["time"] < first_have]
+                if len(head):
+                    writes.append((d, a, first_have, head)); counts["late_open"] = counts.get("late_open", 0) + 1
             continue
         if not whole_end:
             raise Refused(f"{d}: the master stops at {_hhmm(last_have)} ET and the NT minutes stop at {_hhmm(last)} ET, "
@@ -494,7 +502,8 @@ def fill_plan(master, nt_1m, tf, session, d0, d1, ref_offset, accept="close", ch
 # The session is complete, so this is not a fill. --repair rewrites only the bars that overlap the named minutes AND
 # disagree with NT, after every other bar of the session that NT holds whole has passed the hlv agreement at the
 # master's own level.
-REPAIR_MAX_BARS = 3    # per master: more than this is a different feed or a different defect, not a stub
+LATE_OPEN_MIN = 5      # a held session whose first master bar is this many minutes or more after the open gets its head
+REPAIR_MAX_BARS = 3   # per master: more than this is a different feed or a different defect, not a stub
 
 
 def _bucket(t, tf, a, b):
