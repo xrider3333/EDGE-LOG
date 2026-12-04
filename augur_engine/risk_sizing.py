@@ -68,6 +68,10 @@ def size_chain(trades, *, point_value, cost_pts, pct=None, start=START_USD, max_
     by_exit = sorted(range(len(trades)), key=lambda i: (trades[i]["x"], i))
     usd = [0.0] * len(trades)
     sized = [False] * len(trades)
+    # board 249 (12-04): a trade whose exit is at or before its own entry time (a same-bar trade: exit bar = entry bar)
+    # is passed by the exit pointer BEFORE it is sized. It used to be dropped from the equity for good; it is now
+    # banked the moment it is sized, so every later trade sizes off it (run #485 1 %: +17.65 -> +17.59 %/yr).
+    passed = [False] * len(trades)
     realized = 0.0
     xp = 0
     taken = skipped = fb_n = 0
@@ -81,6 +85,8 @@ def size_chain(trades, *, point_value, cost_pts, pct=None, start=START_USD, max_
             if sized[j]:
                 realized += usd[j]
                 eq_min = min(eq_min, start + realized)
+            else:
+                passed[j] = True                         # not sized yet: banked when it is (below)
             xp += 1
         z = float(t.get("z") or 1.0) or 1.0
         net_pc = float(t["p"]) / z                       # net points per contract
@@ -100,6 +106,9 @@ def size_chain(trades, *, point_value, cost_pts, pct=None, start=START_USD, max_
         sized[i] = True
         taken += 1
         max_c = max(max_c, c)
+        if passed[i]:                                    # already exited by now (same-bar trade): bank it
+            realized += usd[i]
+            eq_min = min(eq_min, start + realized)
     while xp < len(by_exit):                             # bank the rest for the ruin read
         j = by_exit[xp]
         if sized[j]:

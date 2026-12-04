@@ -91,3 +91,61 @@ def test_ruin_flag_and_no_trades_at_zero_equity():
     assert r["ruin"] is True and r["min_equity"] == 10_000.0
     s = RS.size_chain([dict(tr[0], p=-2000.0)] + tr[1:], point_value=20, cost_pts=0.0, pct=0.01)
     assert s["taken"] == 1 and s["skipped"] == 1                   # equity -10,000 takes nothing
+
+
+# ── board 249 (12-04): a SAME-BAR trade (exit time = entry time) is passed by the exit pointer before it is sized ──
+# It used to be lost from the compounding equity for good; it is now banked the moment it is sized.
+# Hand-computed, start $30,000, NQ $20, no cost, 1 %:
+#   T0 enters t=1 and exits t=1 (same bar): equity 30,000 -> $300 / (10 x 20) = 1.5 -> +100 x 20 x 1.5 = +3,000
+#   T1 enters t=2: equity 33,000 (T0 banked) -> $330 / 200 = 1.65 -> 1.6 -> +10 x 20 x 1.6 = +320  (the old chain: 1.5, +300)
+SAME_BAR = [{"e": 1.0, "x": 1.0, "p": 100.0, "z": 1, "r": 10.0, "d": "2024-01-02"},
+            {"e": 2.0, "x": 3.0, "p": 10.0, "z": 1, "r": 10.0, "d": "2024-01-03"}]
+
+
+def test_same_bar_trade_is_banked_once_sized():
+    s = RS.size_chain(SAME_BAR, point_value=20, cost_pts=0.0, pct=0.01)
+    assert [round(u, 6) for _, u in s["rows"]] == [3000.0, 320.0]
+    assert s["taken"] == 2 and s["max_c"] == 1.6 and s["min_equity"] == 30_000.0
+    # FIXED is untouched (no compounding)
+    f = RS.size_chain(SAME_BAR, point_value=20, cost_pts=0.0, pct=None)
+    assert [round(u, 6) for _, u in f["rows"]] == [2000.0, 200.0]
+
+
+def _reporting_read(rows, days, start, compound):
+    """C:/EdgeLog/REPORTING.md section 1: ROC %/yr (Fixed position: average yearly net / start; Fixed 1% risk: compound
+    growth) and DD % = deepest fall from a running equity high over that high, with its dates - the tearsheet Sizing card."""
+    import datetime as dt
+    acc = {}
+    for d, u in rows:
+        acc[d] = acc.get(d, 0.0) + u
+    ds = sorted(set(days) | set(acc))
+    e = pk = start
+    pkd, dd, a, z = ds[0], 0.0, None, None
+    for d in ds:
+        e += acc.get(d, 0.0)
+        if e > pk:
+            pk, pkd = e, d
+        f = (pk - e) / pk
+        if f > dd:
+            dd, a, z = f, pkd, d
+    yrs = (dt.date.fromisoformat(ds[-1]) - dt.date.fromisoformat(ds[0])).days / 365.25
+    roc = ((e / start) ** (1 / yrs) - 1) * 100 if compound else (e - start) / yrs / start * 100
+    return round(roc, 2), round(dd * 100, 2), a, z
+
+
+def test_run_485_pinned_both_sizings():
+    """Run #485 (NOISE_1_1_NBHD, QQQ 5m, every trade with its real stop), walk-forward chain, $100k start: the numbers
+    the tearsheet Sizing card shows since v94.13 (board 249). 7 of its 1,273 trades are same-bar trades."""
+    import json
+    fx = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "run485_wf_series.json")
+    P = json.load(open(fx, encoding="utf-8"))
+    T = P["trades"]
+    tr = [{k: T[k][i] for k in ("e", "x", "p", "z", "r", "d")} for i in range(len(T["e"]))]
+    assert len(tr) == 1273 and sum(1 for t in tr if t["x"] <= t["e"]) == 7
+    kw = dict(point_value=P["mult"], cost_pts=P["cost_pts"], start=100_000.0,
+              max_contracts=P["sizing"]["max_contracts_cap"], micro=P["sizing"]["micro"], fallback_risk=None)
+    fixed = RS.size_chain(tr, pct=None, **kw)
+    assert _reporting_read(fixed["rows"], P["daily_d"], 100_000.0, False) == (48.84, 7.13, "2020-07-07", "2020-09-02")
+    one = RS.size_chain(tr, pct=0.01, **kw)
+    assert one["taken"] == 1273 and one["skipped"] == 0
+    assert _reporting_read(one["rows"], P["daily_d"], 100_000.0, True) == (17.59, 12.1, "2023-08-29", "2024-01-05")
