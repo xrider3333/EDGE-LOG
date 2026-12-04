@@ -218,9 +218,20 @@ def build_lb(doc, log=_say, fwd=False):
     o0 = (win.get("optimize") or [plan["date_from"]])[0]
     dto = doc.get("date_to") or plan["date_to"]
     tried = []
+    today_days = None
     for kind, path in T.candidate_tapes(master, None):
         m2 = dict(master, filename=os.path.abspath(path))
         try:
+            if kind != "today":
+                if today_days is None:
+                    ta = load_master_arrays(master, date_from=lb0, date_to=(None if fwd else dto))
+                    today_days = set(pd.DatetimeIndex(ta["index"]).date)
+                ba = load_master_arrays(m2, date_from=lb0, date_to=(None if fwd else dto))
+                gone = sorted(today_days - set(pd.DatetimeIndex(ba["index"]).date))
+                if gone:
+                    tried.append("%s (%s): tape lacks %d session(s) of the stretch, e.g. %s" % (
+                        kind, path, len(gone), ", ".join(str(g) for g in gone[:3])))
+                    continue
             full = _RB(plan["strategy"], instrument=plan["instrument"], timeframe=plan["timeframe"],
                        session=plan["session"], source=plan["source"], master=m2, params=dict(bp),
                        cost_pts=plan["cost_pts"], date_from=o0, date_to=(None if fwd else dto), return_trades=True)
@@ -325,6 +336,16 @@ def _why(db, rid, st, reason):
     """series/<stretch>_status = why this stretch has no series (the Sizing card shows it on its dash)."""
     if db is None:
         return
+    try:      # a refused stretch has no valid series: take down one an earlier build left (e.g. on a gappy backup tape)
+        T._run_ref(db, rid).collection("series").document(st).delete()
+        from tools import fs_mirror as M
+        con = M.connect()
+        try:
+            M.record_many(con, [("runs/%s/series/%s" % (rid, st), "delete", None)])
+        finally:
+            con.close()
+    except Exception as e:
+        _say("  old series not removed: %s" % e)
     try:
         publish(db, rid, {"v": 1, "stretch": st, "reason": str(reason)[:300], "tool": TOOL,
                           "at": dt.datetime.now(dt.timezone.utc).isoformat()}, doc_name="%s_status" % st)
