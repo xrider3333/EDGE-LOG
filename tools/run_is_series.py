@@ -25,7 +25,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import run_trades_series as T  # noqa: E402
 
-TOOL = "tools/run_is_series.py v1"
+TOOL = "tools/run_is_series.py v3"
 
 
 def _say(*a):
@@ -110,24 +110,55 @@ def build_is(doc, log=_say):
         if not (0 < ws < n):
             tried.append("%s: wf_split outside the tape" % kind)
             continue
-        for wd in [primary, 0 if primary else 300]:
+        # EXACT first: ungated_is is ml_gate's slice of the validate's own whole-window backtest
+        #   (engine.run_backtest, cold, the optimize start to the run's date_to - LB included), a trade
+        #   counted in IS when it ENTERS before the gate's WF edge (gate_bakeoff.wf_range[0], else wf_split).
+        attempts = []
+        try:
+            from augur_engine.engine import run_backtest as _RB
+            o0 = (win.get("optimize") or [plan["date_from"]])[0]
+            dto = doc.get("date_to") or plan["date_to"]
+            m2 = dict(master, filename=os.path.abspath(path))
+            full = _RB(plan["strategy"], instrument=plan["instrument"], timeframe=plan["timeframe"],
+                       session=plan["session"], source=plan["source"], master=m2, params=dict(bp),
+                       cost_pts=plan["cost_pts"], date_from=o0, date_to=dto, return_trades=True)
+            fa = load_master_arrays(m2, date_from=o0, date_to=dto)
+            fidx = pd.DatetimeIndex(fa["index"])
+            edge = pd.Timestamp((G.get("wf_range") or [win["wf_split"]])[0])
+            if fidx.tz is not None and edge.tzinfo is None:
+                edge = edge.tz_localize(fidx.tz)
+            fe = int(fidx.searchsorted(edge))
+            ftr = sorted([t for t in ((full or {}).get("trades") or []) if len(t) >= 3], key=lambda t: int(t[0]))
+            attempts.append(("engine whole window, cold", "cold", fidx, len(fidx), [t for t in ftr if int(t[0]) < fe]))
+        except Exception as e:
+            tried.append("%s: engine backtest failed %s: %s" % (kind, type(e).__name__, str(e)[:120]))
+        # fallback: the series tool's evaluator on the optimize window, sliced by entry, then cut at wf_split
+        hit = bool(attempts) and len(attempts[0][4]) == want_n and \
+            abs(sum(float(t[2]) for t in attempts[0][4]) - want_p) * mult <= 0.01
+        for wd in ([] if hit else [primary, 0 if primary else 300]):
             ev = T._evaluator(mod, arrays, plan["cost_pts"], wd)
             if ev is None:
                 continue
-            om = ev(0, ws, dict(bp), keep_trades=True, warm=True) if wd else ev(0, ws, dict(bp), keep_trades=True)
-            tl = list((om or {}).get("trades") or [])
-            got = sum(float(t[2]) for t in tl)
-            log("  %s tape, %s: %d trades $%.3f | run %d trades $%.3f" % (kind, ("warm %d" % wd) if wd else "cold",
-                                                                         len(tl), got * mult, want_n, want_p * mult))
-            if len(tl) != want_n or abs(got - want_p) * mult > 0.01:
+            for how, b in (("entry < wf_split", n), ("cut at wf_split", ws)):
+                om = ev(0, b, dict(bp), keep_trades=True, warm=True) if wd else ev(0, b, dict(bp), keep_trades=True)
+                attempts.append(("%s, %s" % (("warm %d" % wd) if wd else "cold", how), ("warm %d" % wd) if wd else "cold",
+                                 idx, n, [t for t in list((om or {}).get("trades") or []) if int(t[0]) < ws]))
+                if attempts[-1][4] and len(attempts[-1][4]) == want_n:
+                    break
+        for how, arm, aidx, an, cand in attempts:
+            got = sum(float(t[2]) for t in cand)
+            log("  %s tape, %s: %d trades $%.3f | run %d trades $%.3f" % (kind, how, len(cand), got * mult,
+                                                                        want_n, want_p * mult))
+            if len(cand) != want_n or abs(got - want_p) * mult > 0.01:
                 continue
+            tl, idx, n, wd = cand, aidx, an, (0 if arm == "cold" else int(arm.split()[1]))
             days, usd = [], []
             for t in tl:
                 xt = pd.Timestamp(idx[min(int(t[1]), n - 1)])
                 days.append(T.session_day(xt, eth))
                 usd.append(float(t[2]) * mult)
             f0 = days[0] if days else str(idx[0].date())
-            f1 = str((sp - pd.Timedelta(days=1)).date())
+            f1 = max(str((sp - pd.Timedelta(days=1)).date()), max(days) if days else "")
             daily = T.daily_from_trades(days, usd, min(f0, f1), f1)
             return {"v": 1, "run": int(doc.get("id")), "tool": TOOL,
                     "built_at": dt.datetime.now(dt.timezone.utc).isoformat(),
@@ -142,14 +173,118 @@ def build_is(doc, log=_say):
     raise T.Refused("no tape reproduces the IS figure | " + " | ".join(tried[-4:]))
 
 
-def publish(db, rid, payload, log=_say):
-    T._run_ref(db, rid).collection("series").document("is").set(payload)
+def build_lb(doc, log=_say):
+    """LB series (board 249, owner 12-04: every result in Fixed position AND Fixed 1% risk): the crowned config's
+    trades that ENTER on or after the lockbox start, from the validate's own whole-window engine backtest, checked
+    against gate_bakeoff.ungated_lockbox (count exactly, net within a cent), each with its stop (risk points, from
+    the strategy's return_levels, matched by entry bar) so the page can size it. -> payload, or raises T.Refused."""
+    import pandas as pd
+    from tools import backfill_wf_oos as B
+    from augur_engine.strategies import load_strategy
+    from augur_engine.data import find_master, load_master_arrays
+    from augur_engine.engine import run_backtest as _RB
+    V = doc.get("validate") or {}
+    G = V.get("gate_bakeoff") or {}
+    U = G.get("ungated_lockbox") or {}
+    if U.get("num_trades") is None or U.get("total_pnl") is None:
+        raise T.Refused("no gate_bakeoff.ungated_lockbox on the run - nothing to check an LB replay against")
+    win = V.get("windows") or {}
+    lb0 = G.get("lockbox_from") or (win.get("lockbox") or [None])[0]
+    if not lb0:
+        raise T.Refused("no lockbox start on the run")
+    bp = doc.get("best_params")
+    if not isinstance(bp, dict) or not bp:
+        raise T.Refused("no best_params on the run")
+    plan, reason = B.rebuild_plan(doc)
+    if reason:
+        raise T.Refused(reason)
+    mult = float(doc.get("multiplier") or 0.0)
+    if mult <= 0:
+        raise T.Refused("no multiplier on the doc")
+    mod = load_strategy(plan["strategy"])
+    master = find_master(plan["instrument"], plan["timeframe"], plan["session"], plan["source"])
+    if master is None:
+        raise T.Refused("no master for %s %s %s %s" % (plan["instrument"], plan["timeframe"], plan["session"], plan["source"]))
+    eth = str(plan["session"]).lower() == "eth"
+    want_n, want_p = int(U["num_trades"]), float(U["total_pnl"])
+    o0 = (win.get("optimize") or [plan["date_from"]])[0]
+    dto = doc.get("date_to") or plan["date_to"]
+    tried = []
+    for kind, path in T.candidate_tapes(master, None):
+        m2 = dict(master, filename=os.path.abspath(path))
+        try:
+            full = _RB(plan["strategy"], instrument=plan["instrument"], timeframe=plan["timeframe"],
+                       session=plan["session"], source=plan["source"], master=m2, params=dict(bp),
+                       cost_pts=plan["cost_pts"], date_from=o0, date_to=dto, return_trades=True)
+            fa = load_master_arrays(m2, date_from=o0, date_to=dto)
+        except Exception as e:
+            tried.append("%s: engine backtest failed %s: %s" % (kind, type(e).__name__, str(e)[:120]))
+            continue
+        idx = pd.DatetimeIndex(fa["index"])
+        n = len(idx)
+        edge = pd.Timestamp(lb0)
+        if idx.tz is not None and edge.tzinfo is None:
+            edge = edge.tz_localize(idx.tz)
+        le = int(idx.searchsorted(edge))
+        raw = [t for t in ((full or {}).get("trades") or []) if len(t) >= 3]
+        sizes = (full or {}).get("trade_sizes")
+        sizes = sizes if isinstance(sizes, list) and len(sizes) == len(raw) else None
+        keep = sorted([k for k, t in enumerate(raw) if int(t[0]) >= le], key=lambda k: int(raw[k][0]))
+        got = sum(float(raw[k][2]) for k in keep)
+        log("  %s tape, engine whole window, entry >= %s: %d trades $%.3f | run %d trades $%.3f" % (
+            kind, str(lb0)[:10], len(keep), got * mult, want_n, want_p * mult))
+        if len(keep) != want_n or abs(got - want_p) * mult > 0.01:
+            tried.append("%s (%s): replay did not reproduce ungated_lockbox" % (kind, path))
+            continue
+        # stops: the strategy's own return_levels on the SAME bars and params, matched to the engine trades by entry bar
+        rmap, rsrc = {}, None
+        if T._wants_levels(mod):
+            try:
+                ev = T._evaluator(mod, fa, plan["cost_pts"], 0)
+                om = ev(0, n, dict(bp, return_levels=True), keep_trades=True) if ev is not None else None
+                tl = list((om or {}).get("trades") or [])
+                rk = T.risk_from_levels((om or {}).get("levels"), len(tl), [t[0] for t in tl])
+                if rk:
+                    rmap = {int(t[0]): r for t, r in zip(tl, rk) if r is not None}
+                    rsrc = "stop"
+            except Exception as e:
+                log("  stops not read: %s: %s" % (type(e).__name__, str(e)[:160]))
+        E, X, P, Z, R, D = [], [], [], [], [], []
+        for k in keep:
+            t = raw[k]
+            et, xt = pd.Timestamp(idx[min(int(t[0]), n - 1)]), pd.Timestamp(idx[min(int(t[1]), n - 1)])
+            E.append(int(et.timestamp()))
+            X.append(int(xt.timestamp()))
+            P.append(round(float(t[2]), 6))
+            Z.append(float(sizes[k]) if sizes and sizes[k] else 1)
+            R.append(rmap.get(int(t[0])))
+            D.append(T.session_day(xt, eth))
+        days_from = str(edge.date())
+        f1 = max([str(pd.Timestamp(dto).date())] + D)
+        daily = T.daily_from_trades(D, [p * mult for p in P], days_from, f1)
+        n_r = sum(1 for r in R if r is not None)
+        return {"v": 1, "run": int(doc.get("id")), "tool": TOOL, "stretch": "lb",
+                "built_at": dt.datetime.now(dt.timezone.utc).isoformat(),
+                "what": "crowned config (best_params) on LB: trades entering on or after the lockbox start",
+                "tape": None if kind == "today" else path, "arm": "cold", "mult": mult, "cost_pts": plan["cost_pts"],
+                "from": daily["d"][0] if daily["d"] else None, "to": daily["d"][-1] if daily["d"] else None,
+                "n_trades": len(keep), "risk_src": rsrc if n_r else None, "risk_n": n_r,
+                "verify": {"against": "validate.gate_bakeoff.ungated_lockbox", "trades": want_n,
+                           "replay_usd": round(got * mult, 2), "doc_usd": round(want_p * mult, 2)},
+                "trades": {"e": E, "x": X, "p": P, "z": Z, "r": R, "d": D},
+                "sizing": {"max_contracts_cap": 10.0, "micro": 0.1},
+                "daily": daily}
+    raise T.Refused("no tape reproduces the LB figure | " + " | ".join(tried[-4:]))
+
+
+def publish(db, rid, payload, log=_say, doc_name="is"):
+    T._run_ref(db, rid).collection("series").document(doc_name).set(payload)
     try:
         from tools import fs_mirror as M
-        M.record("runs/%s/series/is" % rid, payload)
+        M.record("runs/%s/series/%s" % (rid, doc_name), payload)
     except Exception:
         pass
-    log("  published users/<uid>/runs/%s/series/is" % rid)
+    log("  published users/<uid>/runs/%s/series/%s" % (rid, doc_name))
 
 
 def main(argv=None):
@@ -157,7 +292,9 @@ def main(argv=None):
     ap.add_argument("runs", nargs="*", type=int)
     ap.add_argument("--all", action="store_true", help="every validated run in the PC store, newest first")
     ap.add_argument("--write", action="store_true", help="publish to Firestore (default: local json only)")
-    ap.add_argument("--skip-built", action="store_true", help="skip runs whose local <id>_is.json exists")
+    ap.add_argument("--skip-built", action="store_true", help="skip runs whose local <id>_<stretch>.json exists")
+    ap.add_argument("--stretch", choices=["is", "lb", "both"], default="is",
+                    help="is = IS days (series/is); lb = LB trades with stops (series/lb, board 249); both")
     a = ap.parse_args(argv)
     T._setup_data_env()
     runs = list(a.runs)
@@ -165,43 +302,53 @@ def main(argv=None):
         runs += [r for r in sorted(store_ids(), reverse=True) if r not in runs]
     db = T._db() if a.write else None
     os.makedirs(T.OUT_DIR, exist_ok=True)
-    tally = {"built": [], "refused": {}, "skipped": [], "failed": {}}
+    stretches = ["is", "lb"] if a.stretch == "both" else [a.stretch]
+    need = {"is": "ungated_is", "lb": "ungated_lockbox"}
+    build = {"is": build_is, "lb": build_lb}
+    tally = {st: {"built": [], "refused": {}, "skipped": [], "failed": {}} for st in stretches}
     for rid in runs:
-        p = os.path.join(T.OUT_DIR, "%s_is.json" % rid)
-        if a.skip_built and os.path.exists(p):
-            tally["skipped"].append(rid)
-            continue
-        doc = store_doc(rid)
-        if not doc:
-            tally["refused"][rid] = "not in the PC store"
-            continue
-        if not ((doc.get("validate") or {}).get("gate_bakeoff") or {}).get("ungated_is"):
-            tally["skipped"].append(rid)
-            continue
-        doc.setdefault("id", rid)
-        t0 = time.time()
-        _say("#%s %s %s %s" % (rid, doc.get("strategy"), doc.get("instrument"), doc.get("timeframe")))
-        try:
-            pay = build_is(doc)
-        except T.Refused as e:
-            _say("  REFUSED: %s" % e)
-            tally["refused"][rid] = str(e)[:300]
-            continue
-        except Exception as e:
-            _say("  FAILED %s: %s" % (type(e).__name__, e))
-            tally["failed"][rid] = "%s: %s" % (type(e).__name__, e)
-            continue
-        with open(p + ".tmp", "w", encoding="utf-8") as f:
-            json.dump(pay, f, separators=(",", ":"))
-        os.replace(p + ".tmp", p)
-        _say("  VERIFIED %d trades $%.2f, %d days, %.0f s" % (pay["n_trades"], pay["verify"]["replay_usd"],
-                                                          len(pay["daily"]["d"]), time.time() - t0))
-        if db is not None:
-            publish(db, rid, pay)
-        tally["built"].append(rid)
-    _say("ISDONE built %d refused %d failed %d skipped %d" % (len(tally["built"]), len(tally["refused"]),
-                                                             len(tally["failed"]), len(tally["skipped"])))
-    json.dump(tally, open(os.path.join(T.OUT_DIR, "_is_result.json"), "w", encoding="utf-8"), indent=1)
+        doc = None
+        for st in stretches:
+            ty = tally[st]
+            p = os.path.join(T.OUT_DIR, "%s_%s.json" % (rid, st))
+            if a.skip_built and os.path.exists(p):
+                ty["skipped"].append(rid)
+                continue
+            if doc is None:
+                doc = store_doc(rid) or {}
+                doc.setdefault("id", rid)
+            if not doc.get("validate"):
+                ty["refused"][rid] = "not in the PC store"
+                continue
+            if not ((doc.get("validate") or {}).get("gate_bakeoff") or {}).get(need[st]):
+                ty["skipped"].append(rid)
+                continue
+            t0 = time.time()
+            _say("#%s [%s] %s %s %s" % (rid, st, doc.get("strategy"), doc.get("instrument"), doc.get("timeframe")))
+            try:
+                pay = build[st](doc)
+            except T.Refused as e:
+                _say("  REFUSED: %s" % e)
+                ty["refused"][rid] = str(e)[:300]
+                continue
+            except Exception as e:
+                _say("  FAILED %s: %s" % (type(e).__name__, e))
+                ty["failed"][rid] = "%s: %s" % (type(e).__name__, e)
+                continue
+            with open(p + ".tmp", "w", encoding="utf-8") as f:
+                json.dump(pay, f, separators=(",", ":"))
+            os.replace(p + ".tmp", p)
+            _say("  VERIFIED %d trades $%.2f, %d days%s, %.0f s" % (
+                pay["n_trades"], pay["verify"]["replay_usd"], len(pay["daily"]["d"]),
+                (", %d with a stop" % pay.get("risk_n", 0)) if st == "lb" else "", time.time() - t0))
+            if db is not None:
+                publish(db, rid, pay, doc_name=st)
+            ty["built"].append(rid)
+    for st in stretches:
+        ty = tally[st]
+        _say("%sDONE built %d refused %d failed %d skipped %d" % (st.upper(), len(ty["built"]), len(ty["refused"]),
+                                                                 len(ty["failed"]), len(ty["skipped"])))
+        json.dump(ty, open(os.path.join(T.OUT_DIR, "_%s_result.json" % st), "w", encoding="utf-8"), indent=1)
     return 0
 
 
