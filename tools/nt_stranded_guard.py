@@ -116,6 +116,16 @@ def in_close_window(now_mst):
     return (h0, m0) <= (now_mst.hour, now_mst.minute) < (h1, m1)
 
 
+def read_orders(body):
+    """/orders body -> list, or None when the list cannot be trusted (255 VERIFIER): no 'orders' key, not a
+    list, or the bridge says it skipped rows ('partial': true). None = decide() alerts and never flattens."""
+    if not isinstance(body, dict) or not isinstance(body.get("orders"), list):
+        return None
+    if body.get("partial") is True or int(body.get("errors") or 0) > 0:
+        return None
+    return body["orders"]
+
+
 def has_working_stop(p, orders, price=None):
     """True when a working stop order on the same account + instrument would close this position:
     opposite side, a stop type, quantity >= the position. (12-03: the 11:40 protective flatten closed
@@ -126,9 +136,11 @@ def has_working_stop(p, orders, price=None):
         return False
     for o in orders or []:
         if (o.get("account") == p.get("account") and o.get("instrument") == p.get("instrument")
-                and str(o.get("action", "")).lower() == want
+                # 255 VERIFIER: NT names a short's exit BuyToCover (and a long's may be Sell / SellShort)
+                and str(o.get("action", "")).lower().startswith(want)
                 and "stop" in str(o.get("type", "")).lower()
-                and str(o.get("state", "")).lower() in ("accepted", "working", "changesubmitted", "submitted")
+                and str(o.get("state", "")).lower() in ("accepted", "working", "changesubmitted", "submitted",
+                                                        "triggerpending")
                 and int(o.get("qty") or 0) - int(o.get("filled") or 0) >= int(p.get("qty") or 0)):
             # a stop price has ALREADY crossed but not filled (11-19: no market data drives the sim)
             # protects nothing - treat the position as naked
@@ -309,7 +321,9 @@ def run_once(whatif=False):
         print(f"bridge not answering ({type(e).__name__}) - nothing to do")
         return 0
     try:
-        orders = _get("/orders").get("orders") or []
+        orders = read_orders(_get("/orders"))
+        if orders is None:
+            print("WARN /orders came back without a full order list - alert only, no flatten this poll")
     except Exception as e:
         # no order list = cannot see stops: decide() alerts only and never flattens (255)
         print(f"WARN /orders unreadable ({type(e).__name__}) - alert only, no flatten this poll")

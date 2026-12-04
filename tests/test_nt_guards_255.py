@@ -66,3 +66,32 @@ def test_merge_never_overwrites():
     new, added = T.merge({}, found)
     assert added == ["0cccb7ae"] and new["0cccb7ae"]["tag"] == "NT_OFF_GAP"
     json.dumps(new)
+
+
+SHORT = {"account": "Sim101", "instrument": "MNQ 12-26", "side": "Short", "qty": 3, "avg_price": 27000.0}
+
+
+def _stop(action, state="Accepted", qty=3, stop=27200.0):
+    return {"account": "Sim101", "instrument": "MNQ 12-26", "action": action, "type": "StopMarket",
+            "state": state, "qty": qty, "filled": 0, "stop": stop}
+
+
+def test_read_orders_untrusted_bodies_are_none():
+    assert G.read_orders({}) is None                                   # no orders key
+    assert G.read_orders({"orders": None}) is None
+    assert G.read_orders({"orders": [], "partial": True}) is None      # bridge skipped rows
+    assert G.read_orders({"orders": [], "errors": 2}) is None
+    assert G.read_orders({"orders": [1], "partial": False, "errors": 0}) == [1]
+    assert G.read_orders({"orders": []}) == []                         # old bridge, no flag: readable
+
+
+def test_short_held_by_buytocover_stop_is_protected():
+    assert G.has_working_stop(SHORT, [_stop("BuyToCover")], price=27100.0)
+    assert G.has_working_stop(SHORT, [_stop("BuyToCover", state="TriggerPending")], price=27100.0)
+    assert not G.has_working_stop(SHORT, [_stop("Sell")], price=27100.0)
+
+
+def test_stop_held_short_is_never_flattened():
+    state = {G.key_of(SHORT): {"first": NOW - 3600, "pushed": True}}
+    acts, _ = G.decide([SHORT], [], state, NOW, price=27150.0, price_age=5, orders=[_stop("BuyToCover")])
+    assert not [a for a in acts if a[0] == "flatten"]

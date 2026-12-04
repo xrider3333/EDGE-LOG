@@ -104,7 +104,7 @@ def test_flatten_409_pushes_failed_never_sent(monkeypatch):
     import api
     monkeypatch.setattr(api, "ntfy_push", fake, raising=False)
     pos = {"positions": [{"account": G.DEMO, "instrument": "MNQ 12-26", "side": "Short", "qty": 11, "avg_price": 1.0}]}
-    monkeypatch.setattr(G, "_get", lambda p: pos if p == "/positions" else {"strategies": []})
+    monkeypatch.setattr(G, "_get", lambda p: pos if p == "/positions" else {"orders": []} if p == "/orders" else {"strategies": []})
     monkeypatch.setattr(G, "_post", lambda p: {"ok": False, "rejected": ["MNQ 12-26: close Rejected - stop kept"]})
     monkeypatch.setattr(G, "_load", lambda: {})
     monkeypatch.setattr(G, "_save", lambda d: None)

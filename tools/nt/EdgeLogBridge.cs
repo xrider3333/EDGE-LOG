@@ -414,6 +414,7 @@ namespace NinjaTrader.NinjaScript.AddOns
         private string Orders(bool all)
         {
             var rows = new List<string>();
+            int errors = 0;   // 255: a skipped row / account makes the list SHORT - say so, never a silent 200
             List<Account> accts;
             lock (Account.All) accts = new List<Account>(Account.All);
             foreach (var a in accts)
@@ -443,12 +444,13 @@ namespace NinjaTrader.NinjaScript.AddOns
                                    + ",\"stop\":" + Num(o.StopPrice)
                                    + ",\"filled\":" + Num(o.Filled) + "}");
                         }
-                        catch (Exception ex) { Log("order row: " + ex.Message); }
+                        catch (Exception ex) { errors++; Log("order row: " + ex.Message); }
                     }
                 }
-                catch (Exception ex) { Log("orders: " + ex.Message); }
+                catch (Exception ex) { errors++; Log("orders: " + ex.Message); }
             }
-            return "{\"orders\":[" + string.Join(",", rows) + "]}";
+            return "{\"orders\":[" + string.Join(",", rows) + "],\"partial\":" + (errors > 0 ? "true" : "false")
+                 + ",\"errors\":" + errors + "}";
         }
 
         // ── /instances — READ-ONLY full spec of every running strategy instance ──────
