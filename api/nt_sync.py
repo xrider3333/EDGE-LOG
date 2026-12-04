@@ -393,10 +393,17 @@ def build_trades(fills):
                     trades[-1]["_trace"] = True
                 tagged = FILL_TAGS.get(close_exec_id) if close_exec_id else None
                 if tagged:
-                    # 12-03: a watchdog flatten is not a strategy exit - keep its P&L, leave it out of metrics
-                    trades[-1]["statsExcluded"] = True
                     trades[-1]["fillTag"] = tagged.get("tag", "")
                     trades[-1]["fillTagNote"] = tagged.get("note", "")
+                    if tagged.get("tag") == "NT_OFF_GAP":
+                        # 255: a Sim101 stop that filled THROUGH its price on relaunch after NT was off.
+                        # A real strategy exit, so it stays in stats; both prices are kept so paper P&L
+                        # can be read as filled and as a broker-held stop would have filled.
+                        trades[-1]["gapStopPrice"] = tagged.get("stop_price")
+                        trades[-1]["gapFillPrice"] = tagged.get("fill_price")
+                    else:
+                        # 12-03: a watchdog flatten is not a strategy exit - keep its P&L, leave it out of metrics
+                        trades[-1]["statsExcluded"] = True
                 pos = 0
                 entry_qty = entry_notional = exit_qty = exit_notional = 0.0
                 entry_dt = exit_dt = None

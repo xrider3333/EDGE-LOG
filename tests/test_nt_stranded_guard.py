@@ -108,6 +108,7 @@ def test_flatten_409_pushes_failed_never_sent(monkeypatch):
     monkeypatch.setattr(G, "_post", lambda p: {"ok": False, "rejected": ["MNQ 12-26: close Rejected - stop kept"]})
     monkeypatch.setattr(G, "_load", lambda: {})
     monkeypatch.setattr(G, "_save", lambda d: None)
+    monkeypatch.setattr(G, "save_snapshot", lambda *a, **k: None)
     monkeypatch.setattr(G, "last_price", lambda *a, **k: (None, None))
     monkeypatch.setattr(G, "in_close_window", lambda m: True)
     monkeypatch.setattr(G.os, "system", lambda c: 0)

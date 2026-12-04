@@ -142,7 +142,7 @@ def has_working_stop(p, orders, price=None):
     return False
 
 
-def decide(stranded, managed, state, now, price=None, price_age=None, now_mst=None, orders=None):
+def decide(stranded, managed, state, now, price=None, price_age=None, now_mst=None, orders=()):
     """Pure: -> (actions, new_state). actions = list of ("push", title, text) / ("flatten", reason).
     A stranded position that still has its own working stop is ALERTED, never protect-flattened:
     the stop is the protection. The 13:55 close-window flatten still applies to it."""
@@ -185,6 +185,17 @@ def decide(stranded, managed, state, now, price=None, price_age=None, now_mst=No
     naked_close = [p for p in stranded if not has_working_stop(p, orders, price)]
     if naked_close and reason is None and now_mst is not None and in_close_window(now_mst):
         reason = "flat at the close (13:55 MST) - stranded position with no working stop"
+    if reason and orders is None:
+        # 255 (MANAGER 12-04, closes VERIFIER #225 should-fix): no order list = the guard cannot tell a
+        # stop-held position from a naked one, and a stop-held position is never flattened (owner 12-03).
+        # Alert once, never flatten; the next poll that reads /orders decides again.
+        k = "noorders|" + reason[:20]
+        if not (state.get(k) or {}).get("pushed"):
+            acts.append(("push", f"NT paper {DEMO}: open orders unreadable - NOT flattening",
+                         f"{reason}, but the bridge's order list could not be read, so the guard cannot see "
+                         f"whether a stop protects it. Nothing was closed. Check the position in NinjaTrader."))
+        seen[k] = {"first": now, "pushed": True}
+        reason = None
     if reason:
         if managed:
             k = "blocked|" + reason[:20]
@@ -273,6 +284,23 @@ def _save(d):
         print(f"state save failed: {e}")
 
 
+SNAPSHOT = os.environ.get("EDGELOG_NT_POS_SNAPSHOT", r"C:\EdgeLog\nt_last_positions.json")
+
+
+def save_snapshot(mine, now, path=None):
+    """255: the last demo positions the bridge showed, for tools/nt_off_position_alert.py - Sim101 is NT's
+    local simulator, so its stops cannot fire while NT is off (11-23 evening to 11-25: stop 25824 filled
+    at 25450.5 on relaunch)."""
+    path = path or SNAPSHOT
+    try:
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump({"saved": now, "positions": mine}, f)
+        os.replace(tmp, path)
+    except Exception as e:
+        print(f"snapshot save failed: {e}")
+
+
 def run_once(whatif=False):
     try:
         positions = _get("/positions").get("positions") or []
@@ -283,8 +311,8 @@ def run_once(whatif=False):
     try:
         orders = _get("/orders").get("orders") or []
     except Exception as e:
-        # no order list = assume no stop anywhere (the safe side: every position is naked)
-        print(f"WARN /orders unreadable ({type(e).__name__}) - treating every position as unprotected")
+        # no order list = cannot see stops: decide() alerts only and never flattens (255)
+        print(f"WARN /orders unreadable ({type(e).__name__}) - alert only, no flatten this poll")
         orders = None
     stranded, managed = find_stranded(positions, strategies)
     price, age = last_price()
@@ -292,6 +320,7 @@ def run_once(whatif=False):
     state, now_mst = _load(), dt.datetime.now(PHX)
     acts, new = decide(stranded, managed, state, now, price, age, now_mst, orders)
     mine = [p for p in positions if p.get("account") == DEMO]
+    save_snapshot(mine, now)
     ages = {r: last_price(f, now)[1] for r, f in TICK_FILES.items()}
     push, keep = no_tick_alert(mine, ages, state, now, now_mst)
     new.update(keep)
