@@ -346,6 +346,32 @@ def check_capture(now_ts, ohlc_dir=None):
     return out
 
 
+def check_capture_lag(now_ts, addon_dir=None, max_lag=120):
+    """251 (12-04): the add-on capture's NQ stream died at a relaunch while ES kept writing - each file alone
+    looked fine for minutes. In market hours, fail when one symbol's newest bar is > max_lag s behind the other's."""
+    addon_dir = addon_dir or os.path.join(EL, "ohlc_addon")
+    now_et = dt.datetime.fromtimestamp(now_ts, ET)
+    if not cme_open(now_et) or _night(now_ts):
+        return [_item("capture_lag", "pass", "10s capture lag NQ/ES", "market closed - not checked")]
+    last = {}
+    for sym in ("NQ", "ES"):
+        try:
+            rows = _tail_rows(os.path.join(addon_dir, f"{sym}_10s.csv"), 5)
+        except OSError:
+            rows = []
+        if rows:
+            last[sym] = rows[-1][0]
+    if not last:
+        return [_item("capture_lag", "pass", "10s capture lag NQ/ES", "no add-on capture on this box - not checked")]
+    if len(last) < 2:
+        return [_item("capture_lag", "fail", "10s capture lag NQ/ES", "add-on file missing or empty: " + ", ".join(s for s in ("NQ", "ES") if s not in last))]
+    lag = abs(last["NQ"] - last["ES"])
+    if lag > max_lag:
+        behind = "NQ" if last["NQ"] < last["ES"] else "ES"
+        return [_item("capture_lag", "fail", "10s capture lag NQ/ES", f"{behind} add-on capture is {lag / 60:.0f} min behind the other - its stream stopped")]
+    return [_item("capture_lag", "pass", "10s capture lag NQ/ES", f"in step ({lag:.0f} s apart)")]
+
+
 def check_capture_qa(now_ts, ohlc_dir=None, write=True):
     """The 10s files' QA list (tools/capture_qa.py, TV #862 / MANAGER #154): rewrite ohlc/_10s_qa.json and
     WARN when a session in the last 3 days lost its buy/sell split on most bars, or a bar carries an impossible
@@ -694,7 +720,7 @@ def main(argv=None):
             items.append(_item("hist_backfill", "warn", "10s order-flow back-fill",
                                f"queue/merge crashed: {type(e).__name__}: {e}"))
     for fn in (lambda: check_tasks(now_local), lambda: check_box_push(now_local), lambda: check_nt_backup(now_local),
-               lambda: check_roster(now_local), lambda: check_capture(now_ts), lambda: check_capture_qa(now_ts), lambda: check_repair(now_ts),
+               lambda: check_roster(now_local), lambda: check_capture(now_ts), lambda: check_capture_lag(now_ts), lambda: check_capture_qa(now_ts), lambda: check_repair(now_ts),
                lambda: check_readiness(now_ts), lambda: check_roll_watch(now_local),
                lambda: check_premarket_run(now_local)):
         try:

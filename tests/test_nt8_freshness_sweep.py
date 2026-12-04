@@ -235,7 +235,7 @@ def _stub_main(monkeypatch, tmp_path, items, tasks=None):
     monkeypatch.setattr(S, "maybe_backup", lambda *a, **k: None)
     monkeypatch.setattr(S, "run_backfill", lambda: None)
     monkeypatch.setattr(S, "read_tasks", lambda: tasks or [])
-    for fn in ("check_box_push", "check_nt_backup", "check_roster", "check_capture", "check_capture_qa", "check_repair", "check_readiness",
+    for fn in ("check_box_push", "check_nt_backup", "check_roster", "check_capture", "check_capture_lag", "check_capture_qa", "check_repair", "check_readiness",
                "check_roll_watch", "check_premarket_run"):
         monkeypatch.setattr(S, fn, lambda *a, **k: [])
     if items is not None:
@@ -439,3 +439,18 @@ def test_a_slow_task_query_reads_the_last_good_reading(monkeypatch, tmp_path):
     with pytest.raises(S.subprocess.TimeoutExpired):
         S.read_tasks()
 
+
+
+def test_capture_lag_fails_when_one_symbol_stops(tmp_path, monkeypatch):
+    # 251 (12-04): NQ add-on stream died at a relaunch while ES kept writing
+    monkeypatch.setattr(S, "EL", str(tmp_path))
+    d = tmp_path / "ohlc_addon"
+    d.mkdir()
+    _capture_csv(d / "NQ_10s.csv", WED_10, classified=1.0, last_age=10 * 60)
+    _capture_csv(d / "ES_10s.csv", WED_10, classified=1.0)
+    r = S.check_capture_lag(WED_10, str(d))[0]
+    assert r["status"] == "fail" and r["detail"].startswith("NQ")
+    _capture_csv(d / "NQ_10s.csv", WED_10, classified=1.0, last_age=60)
+    assert S.check_capture_lag(WED_10, str(d))[0]["status"] == "pass"
+    (d / "ES_10s.csv").unlink()
+    assert S.check_capture_lag(WED_10, str(d))[0]["status"] == "fail"
