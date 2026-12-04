@@ -173,7 +173,15 @@ def build_is(doc, log=_say):
     raise T.Refused("no tape reproduces the IS figure | " + " | ".join(tried[-4:]))
 
 
-def build_lb(doc, log=_say):
+def build_fwd(doc, log=_say):
+    """FORWARD series (board 249): the same crowned-config replay as build_lb, run to the end of the tape. Its LB
+    slice must still reproduce ungated_lockbox (count exactly; net within a cent, the trade the run's date_to cut
+    short excepted), then the forward series = trades entering after date_to. A trade still open on the tape's
+    last bar is left out (its exit is not known)."""
+    return build_lb(doc, log, fwd=True)
+
+
+def build_lb(doc, log=_say, fwd=False):
     """LB series (board 249, owner 12-04: every result in Fixed position AND Fixed 1% risk): the crowned config's
     trades that ENTER on or after the lockbox start, from the validate's own whole-window engine backtest, checked
     against gate_bakeoff.ungated_lockbox (count exactly, net within a cent), each with its stop (risk points, from
@@ -215,8 +223,8 @@ def build_lb(doc, log=_say):
         try:
             full = _RB(plan["strategy"], instrument=plan["instrument"], timeframe=plan["timeframe"],
                        session=plan["session"], source=plan["source"], master=m2, params=dict(bp),
-                       cost_pts=plan["cost_pts"], date_from=o0, date_to=dto, return_trades=True)
-            fa = load_master_arrays(m2, date_from=o0, date_to=dto)
+                       cost_pts=plan["cost_pts"], date_from=o0, date_to=(None if fwd else dto), return_trades=True)
+            fa = load_master_arrays(m2, date_from=o0, date_to=(None if fwd else dto))
         except Exception as e:
             tried.append("%s: engine backtest failed %s: %s" % (kind, type(e).__name__, str(e)[:120]))
             continue
@@ -226,16 +234,39 @@ def build_lb(doc, log=_say):
         if idx.tz is not None and edge.tzinfo is None:
             edge = edge.tz_localize(idx.tz)
         le = int(idx.searchsorted(edge))
+        cut = pd.Timestamp(str(pd.Timestamp(dto).date())) + pd.Timedelta(days=1)
+        if idx.tz is not None and cut.tzinfo is None:
+            cut = cut.tz_localize(idx.tz)
+        fe = int(idx.searchsorted(cut)) if fwd else n
+        if fwd and fe >= n:
+            tried.append("%s (%s): tape ends by the run's date_to - no forward bars" % (kind, path))
+            continue
         raw = [t for t in ((full or {}).get("trades") or []) if len(t) >= 3]
         sizes = (full or {}).get("trade_sizes")
         sizes = sizes if isinstance(sizes, list) and len(sizes) == len(raw) else None
-        keep = sorted([k for k, t in enumerate(raw) if int(t[0]) >= le], key=lambda k: int(raw[k][0]))
-        got = sum(float(raw[k][2]) for k in keep)
-        log("  %s tape, engine whole window, entry >= %s: %d trades $%.3f | run %d trades $%.3f" % (
-            kind, str(lb0)[:10], len(keep), got * mult, want_n, want_p * mult))
-        if len(keep) != want_n or abs(got - want_p) * mult > 0.01:
+        lbk = sorted([k for k, t in enumerate(raw) if le <= int(t[0]) < fe], key=lambda k: int(raw[k][0]))
+        cutk = [k for k in lbk if int(raw[k][1]) >= fe]          # fwd only: LB trades the run's date_to closed early
+        got = sum(float(raw[k][2]) for k in lbk if k not in cutk)
+        wantp = want_p if not cutk else None
+        log("  %s tape, engine whole window%s, entry >= %s: %d trades $%.3f | run %d trades $%.3f%s" % (
+            kind, " to tape end" if fwd else "", str(lb0)[:10], len(lbk), got * mult, want_n, want_p * mult,
+            (" (%d cut by date_to, net not compared)" % len(cutk)) if cutk else ""))
+        if len(lbk) != want_n or (wantp is not None and abs(got - wantp) * mult > 0.01):
             tried.append("%s (%s): replay did not reproduce ungated_lockbox" % (kind, path))
             continue
+        n_open = 0
+        if fwd:
+            keep = sorted([k for k, t in enumerate(raw) if int(t[0]) >= fe], key=lambda k: int(raw[k][0]))
+            n_open = sum(1 for k in keep if int(raw[k][1]) >= n - 1)
+            keep = [k for k in keep if int(raw[k][1]) < n - 1]
+            edge = idx[fe]
+            lb_days = max(1.0, (cut - pd.Timestamp(idx[le])).days)
+            exp = want_n / lb_days * max(0.0, (pd.Timestamp(idx[n - 1]) - cut).days)
+            if len(keep) + n_open == 0 and exp >= 5:
+                raise T.Refused("0 forward trades where the LB pace says ~%d: the strategy's own inputs likely end at "
+                                "date_to (a pinned side panel?) - not a real flat stretch" % round(exp))
+        else:
+            keep = lbk
         # stops: the strategy's own return_levels on the SAME bars and params, matched to the engine trades by entry bar
         rmap, rsrc = {}, None
         if T._wants_levels(mod):
@@ -260,21 +291,24 @@ def build_lb(doc, log=_say):
             R.append(rmap.get(int(t[0])))
             D.append(T.session_day(xt, eth))
         days_from = str(edge.date())
-        f1 = max([str(pd.Timestamp(dto).date())] + D)
+        f1 = max([str(pd.Timestamp(idx[n - 1] if fwd else dto).date())] + D)
         daily = T.daily_from_trades(D, [p * mult for p in P], days_from, f1)
         n_r = sum(1 for r in R if r is not None)
-        return {"v": 1, "run": int(doc.get("id")), "tool": TOOL, "stretch": "lb",
+        return {"v": 1, "run": int(doc.get("id")), "tool": TOOL, "stretch": "fwd" if fwd else "lb",
                 "built_at": dt.datetime.now(dt.timezone.utc).isoformat(),
-                "what": "crowned config (best_params) on LB: trades entering on or after the lockbox start",
+                "what": ("crowned config (best_params) after the run's date_to, to the tape's last bar (open trades left out)"
+                         if fwd else "crowned config (best_params) on LB: trades entering on or after the lockbox start"),
+                "open_left_out": n_open, "tape_end": str(idx[n - 1]),
                 "tape": None if kind == "today" else path, "arm": "cold", "mult": mult, "cost_pts": plan["cost_pts"],
                 "from": daily["d"][0] if daily["d"] else None, "to": daily["d"][-1] if daily["d"] else None,
                 "n_trades": len(keep), "risk_src": rsrc if n_r else None, "risk_n": n_r,
                 "verify": {"against": "validate.gate_bakeoff.ungated_lockbox", "trades": want_n,
-                           "replay_usd": round(got * mult, 2), "doc_usd": round(want_p * mult, 2)},
+                           "replay_usd": round(got * mult, 2), "doc_usd": round(want_p * mult, 2),
+                           "cut_by_date_to": len(cutk)},
                 "trades": {"e": E, "x": X, "p": P, "z": Z, "r": R, "d": D},
                 "sizing": {"max_contracts_cap": 10.0, "micro": 0.1},
                 "daily": daily}
-    raise T.Refused("no tape reproduces the LB figure | " + " | ".join(tried[-4:]))
+    raise T.Refused("no tape reproduces the LB figure%s | " % (" with forward bars" if fwd else "") + " | ".join(tried[-4:]))
 
 
 def publish(db, rid, payload, log=_say, doc_name="is"):
@@ -293,8 +327,8 @@ def main(argv=None):
     ap.add_argument("--all", action="store_true", help="every validated run in the PC store, newest first")
     ap.add_argument("--write", action="store_true", help="publish to Firestore (default: local json only)")
     ap.add_argument("--skip-built", action="store_true", help="skip runs whose local <id>_<stretch>.json exists")
-    ap.add_argument("--stretch", choices=["is", "lb", "both"], default="is",
-                    help="is = IS days (series/is); lb = LB trades with stops (series/lb, board 249); both")
+    ap.add_argument("--stretch", choices=["is", "lb", "fwd", "both", "lbfwd"], default="is",
+                    help="is = IS days (series/is); lb = LB trades with stops (series/lb, board 249); fwd = after date_to (series/fwd); both = is+lb; lbfwd = lb+fwd")
     a = ap.parse_args(argv)
     T._setup_data_env()
     runs = list(a.runs)
@@ -302,9 +336,9 @@ def main(argv=None):
         runs += [r for r in sorted(store_ids(), reverse=True) if r not in runs]
     db = T._db() if a.write else None
     os.makedirs(T.OUT_DIR, exist_ok=True)
-    stretches = ["is", "lb"] if a.stretch == "both" else [a.stretch]
-    need = {"is": "ungated_is", "lb": "ungated_lockbox"}
-    build = {"is": build_is, "lb": build_lb}
+    stretches = {"both": ["is", "lb"], "lbfwd": ["lb", "fwd"]}.get(a.stretch, [a.stretch])
+    need = {"is": "ungated_is", "lb": "ungated_lockbox", "fwd": "ungated_lockbox"}
+    build = {"is": build_is, "lb": build_lb, "fwd": build_fwd}
     tally = {st: {"built": [], "refused": {}, "skipped": [], "failed": {}} for st in stretches}
     for rid in runs:
         doc = None
@@ -340,7 +374,7 @@ def main(argv=None):
             os.replace(p + ".tmp", p)
             _say("  VERIFIED %d trades $%.2f, %d days%s, %.0f s" % (
                 pay["n_trades"], pay["verify"]["replay_usd"], len(pay["daily"]["d"]),
-                (", %d with a stop" % pay.get("risk_n", 0)) if st == "lb" else "", time.time() - t0))
+                (", %d with a stop" % pay.get("risk_n", 0)) if st in ("lb", "fwd") else "", time.time() - t0))
             if db is not None:
                 publish(db, rid, pay, doc_name=st)
             ty["built"].append(rid)
