@@ -96,10 +96,16 @@ def main():
                     help="--fill: seam-check only this side (hole touches a session edge)")
     ap.add_argument("--fill", nargs=2, metavar=("FROM", "TO"),
                     help="insert-only fill of a hole, ET 'YYYY-MM-DD HH:MM' [FROM, TO)")
-    ap.add_argument("--ten-sec", default=r"C:\EdgeLog\ohlc\NQ_10s.csv")
+    ap.add_argument("--ten-sec", default=None,
+                    help="10s capture; default C:\\EdgeLog\\ohlc\\<INST>_10s.csv (12-04: a fixed NQ default "
+                         "wrote NQ prices into 19 ES masters - restored from backups the same hour)")
     ap.add_argument("--root", default=ROOT, help="checkout that holds augur_uploads + registry")
     ap.add_argument("--write", action="store_true")
     a = ap.parse_args()
+    if not a.ten_sec:
+        a.ten_sec = os.path.join(r"C:\EdgeLog\ohlc", "%s_10s.csv" % a.inst)
+    if os.path.basename(a.ten_sec).split("_")[0].upper() != a.inst.upper():
+        sys.exit("--ten-sec %s is not a %s capture - refusing" % (a.ten_sec, a.inst))
 
     up = os.path.join(a.root, "augur_uploads")
     if a.fill:
@@ -125,6 +131,17 @@ def main():
     if len(thin):
         sys.exit("10s capture is thin inside the window (%d partial minutes) - refusing" % len(thin))
     win = m1[(m1["time"] >= w0) & (m1["time"] <= w1)].drop(columns=["_n"])
+    # INDEPENDENT check (12-04): the per-file "clean match" below compares the master with its OWN bars
+    # outside the window, so it cannot see wrong data INSIDE it (it passed 100 pct with NQ bars in ES).
+    # The 10s rebuild itself must match the instrument's 1m ETH master on the day's clean minutes.
+    ref = pd.read_csv(os.path.join(up, "NOADJ_%s_1m_ETH.csv" % a.inst), usecols=["time", "high", "low"])
+    ref = ref[(ref["time"] > lo) & (ref["time"] <= hi) & ((ref["time"] < w0) | (ref["time"] > w1))]
+    jj = ref.merge(m1[["time", "high", "low"]], on="time", suffixes=("", "_b"))
+    okr = ((jj["high"] - jj["high_b"]).abs() < 0.01) & ((jj["low"] - jj["low_b"]).abs() < 0.01)
+    if len(jj) < 30 or okr.mean() < 0.9:
+        sys.exit("10s rebuild matches NOADJ_%s_1m_ETH on only %d of %d clean minutes - wrong capture? refusing"
+                 % (a.inst, int(okr.sum()), len(jj)))
+    print("10s rebuild vs NOADJ_%s_1m_ETH clean minutes: %d/%d match" % (a.inst, int(okr.sum()), len(jj)))
 
     def patched_day(fname, rth=False):
         # the master's own 1m day with ONLY the bad minutes swapped for the 10s rebuild, so a
