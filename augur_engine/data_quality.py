@@ -101,6 +101,24 @@ def structural_report(df, timeframe=None, source=None, session=None, max_example
         if len(real):
             recent_cut = et.iloc[-1] - pd.Timedelta(days=30)
             ck["recent_gaps"] = int((real >= recent_cut).sum())
+        # ETH futures holes (MANAGER #251, 12-04): a whole Sunday evening (2026-06-07) and a 10.8 h overnight
+        # (2025-11-27) sat in the NQ 1m masters unflagged because the check above only sees holes inside one
+        # calendar day, and 19 Sunday sessions opened at 18:10 instead of 18:00. One such fill moved an ENGU-Q
+        # walk 853.8 pt. Any ETH gap over 30 min that does not resume at the 18:00 ET open, or a Sunday session
+        # whose first bar is after 18:00 ET, is counted; the recent ones (30 days) make the badge WARN.
+        if "eth" in str(session or "").lower() and secs <= 3600:
+            big = dt > 1800
+            res = et.iloc[1:][big]
+            eth_holes = res[~((res.dt.hour == 18) & (res.dt.minute == 0))]
+            sun = et[(et.dt.dayofweek == 6) & (et.dt.hour >= 18)]
+            first_sun = sun.groupby(sun.dt.date).min()
+            late = first_sun[(first_sun.dt.hour > 18) | (first_sun.dt.minute > 0)]
+            ck["eth_holes_30m"] = int(len(eth_holes))
+            ck["late_sunday_open"] = int(len(late))
+            cut = et.iloc[-1] - pd.Timedelta(days=30)
+            ck["recent_eth_flags"] = int((eth_holes >= cut).sum() + (late >= cut).sum())
+            out["eth_flags"] = ([x.strftime("%Y-%m-%d %H:%M") for x in eth_holes.tail(max_examples)]
+                                + ["Sunday open " + x.strftime("%Y-%m-%d %H:%M") for x in late.tail(max_examples)])
 
     hard = (ck.get("bad_hl", 0) + ck.get("bad_range", 0) + ck.get("neg_volume", 0)
             + ck.get("dup_ts", 0) + ck.get("unsorted_ts", 0))
@@ -114,7 +132,7 @@ def structural_report(df, timeframe=None, source=None, session=None, max_example
             out["notes"].append(f"{npp} non-positive price bar(s) on NON-adjusted data — corrupt import?")
     if hard > 0:
         out["verdict"] = "FAIL"
-    elif ck.get("recent_gaps", 0) > 0 or npp:
+    elif ck.get("recent_gaps", 0) > 0 or ck.get("recent_eth_flags", 0) > 0 or npp:
         out["verdict"] = "WARN"
     return out
 
