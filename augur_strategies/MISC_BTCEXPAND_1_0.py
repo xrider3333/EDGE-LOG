@@ -1,0 +1,157 @@
+"""MISC BTCEXPAND 1.0 - range-expansion breakout from the open of Bitcoin's US session ($100,000 a trade).
+
+# AUGUR-SOURCE: claude
+
+Desktop overnight hunt 2026-12-03 (owner: "search for profitable strategies ... autovalidate anything promising ...
+trend following and price action based"; MANAGER go on the validate, board row 236).
+Pre-registration: C:/EdgeLog/manager/prereg/DESKTOP_HUNT_1203_R2_PREREG.md, cell B4 (written before any run).
+NOT A BLIND READ: the default cell was screened on 2016-07-01 .. 2025-06-30 before this file was written
+(154 trades a year, 6 of 8 folds up, random-side control 99th percentile, ROC@30k 10.4 - a near miss on the hunt's own
+15 line, a pass on the house loose screen). 2025-07-01 .. 2026-06-30 has never been read for this rule.
+Near relative of MISC BTCDRIVE 1.0 (daily P&L correlation 0.59 on the screen window): one mechanism, two entries.
+
+RESEARCH PROXY: the master is Bitstamp BTC/USD spot cut to weekdays 09:30-16:00 ET. It stands in for CME Bitcoin
+futures or a spot fund. A pass here is a lead on a market the owner does not trade today, to be re-read on real bars.
+
+-- The rule ------------------------------------------------------------------------------
+For each weekday session (09:30-16:00 ET):
+  * ATR = today's 09:30 open x the mean of (session high - low) / session open over the previous 20 FULL sessions
+    (strictly earlier days);
+  * resting stop orders at the 09:30 open + break_k x ATR (buy) and - break_k x ATR (sell), live from the second bar
+    until `last_entry_min` minutes before 16:00;
+  * the first bar that touches one side fills at the level, or at that bar's open if it opens beyond; a bar that
+    touches both sides cancels the day;
+  * stop at the 09:30 open price; a stop touched inside the entry bar counts as hit (worst case);
+  * otherwise exit at the open of the 15:55 bar. One trade a day, never overnight.
+
+INFORMATION TIMES: the levels read earlier sessions and today's 09:30 open only, so they are known before the second
+bar. Nothing after the fill selects a trade.
+
+-- Sizing and costs --------------------------------------------------------------------------
+t[2] is DOLLARS: notional x side x (exit / entry - 1) - notional x cost_bps / 10,000 (default 4 basis points a round
+trip). Costs are inside the plugin, so the job runs cost_pts 0, mult 1. A stop-entry fills on momentum, so real
+slippage is likely worse than a tick: the screen's 8 basis point stress line kept 62% of the net.
+"""
+import numpy as np
+import pandas as pd
+
+STRATEGY_NAME = "MISC BTCEXPAND 1.0 - range-expansion breakout of Bitcoin's US session (spot proxy)"
+DESCRIPTION = ("Stop-entry at the 09:30 ET open +/- break_k x the average US-session range, stop at the open, exit "
+               "15:55. $100,000 a trade, costs inside the plugin -> job cost_pts 0, mult 1. Bitstamp spot stands in "
+               "for CME Bitcoin futures.")
+
+_AUGUR_MARKET = {"instrument": "BTC", "timeframe": "5m", "session": "rth", "source": "bitstamp_spot_rth"}
+
+DEFAULT_PARAMS = {
+    "break_k": {"default": 0.50, "min": 0.30, "max": 0.75, "step": 0.05, "type": "float",
+                "label": "Breakout distance (x average session range)",
+                "tooltip": "Entry levels sit this many average session ranges above and below the 09:30 open."},
+    "last_entry_min": {"default": 60, "min": 60, "max": 60, "step": 30, "hard_min": 10, "type": "int",
+                       "label": "Last entry (minutes before 16:00)",
+                       "tooltip": "Fixed at the prereg value: no new entry inside the last 60 minutes."},
+    "notional": {"default": 100000, "min": 100000, "max": 100000, "hard_min": 100000, "hard_max": 100000, "step": 1,
+                 "type": "int", "label": "Dollars a trade", "tooltip": "Fixed: constant $100,000 notional."},
+    "cost_bps": {"default": 4.0, "min": 4.0, "max": 4.0, "hard_min": 4.0, "hard_max": 4.0, "step": 1.0,
+                 "type": "float", "label": "Cost (basis points a round trip)",
+                 "tooltip": "Fixed: 4 basis points of notional a round trip."},
+}
+
+PARAM_GRID_PRESETS = {
+    "Short  (the prereg default)": {"break_k": [0.50], "last_entry_min": [60]},
+    "Medium (prereg ranges)": {"break_k": [0.30, 0.40, 0.50, 0.60, 0.75], "last_entry_min": [60]},
+}
+
+PNL_UNITS = "usd"
+
+_OPEN_MIN = 570
+_CLOSE_MIN = 960
+_STEP = 5
+_ATR_LEN = 20
+
+
+def _sessions(index):
+    idx = pd.DatetimeIndex(index)
+    if idx.tz is not None:
+        idx = idx.tz_convert("US/Eastern").tz_localize(None)
+    minute = (idx.hour * 60 + idx.minute).to_numpy()
+    date = (idx.year * 10000 + idx.month * 100 + idx.day).to_numpy()
+    ok = np.flatnonzero((minute >= _OPEN_MIN) & (minute < _CLOSE_MIN) & (idx.dayofweek.to_numpy() < 5))
+    if not len(ok):
+        return minute, []
+    cut = np.flatnonzero(np.diff(date[ok]) != 0) + 1
+    return minute, np.split(ok, cut)
+
+
+def _ride(o, h, l, side, e, x, ep, stop):
+    """(exit bar, exit price) holding from bar e (entered at ep) to the open of bar x."""
+    for j in range(e, x):
+        if side > 0 and l[j] <= stop:
+            return j, (min(stop, o[j]) if j > e else stop)
+        if side < 0 and h[j] >= stop:
+            return j, (max(stop, o[j]) if j > e else stop)
+    return x, o[x]
+
+
+def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None,
+                 break_k: float = 0.50, last_entry_min: int = 60,
+                 notional: int = 100000, cost_bps: float = 4.0,
+                 return_trades: bool = False, _stop_event=None, _pause_event=None, **_ignore):
+    n = len(closes)
+    if n < 500 or index is None or len(index) != n:
+        return None
+    o = np.asarray(opens, float); h = np.asarray(highs, float); l = np.asarray(lows, float)
+    minute, sessions = _sessions(index)
+    full_bars = (_CLOSE_MIN - _OPEN_MIN) // _STEP
+    cutoff = _CLOSE_MIN - int(last_entry_min)
+    hist = []
+    trades = []
+    for bars in sessions:
+        if _stop_event is not None and _stop_event.is_set():
+            return None
+        m = minute[bars]
+        a = int(bars[0])
+        if len(hist) >= _ATR_LEN and m[0] == _OPEN_MIN:
+            x = bars[m == _CLOSE_MIN - _STEP]
+            if len(x):
+                x = int(x[0])
+                O = float(o[a]); atr = float(np.mean(hist[-_ATR_LEN:])) * O
+                up = O + float(break_k) * atr; dn = O - float(break_k) * atr
+                for j in bars[1:]:
+                    j = int(j)
+                    if j >= x or minute[j] >= cutoff:
+                        break
+                    tu = h[j] >= up; td = l[j] <= dn
+                    if tu and td:
+                        break
+                    if tu or td:
+                        side = 1 if tu else -1
+                        ep = float(max(up, o[j]) if tu else min(dn, o[j]))
+                        xb, xp = _ride(o, h, l, side, j, x, ep, O)
+                        usd = float(notional) * side * (float(xp) / ep - 1.0) - float(notional) * float(cost_bps) / 10000.0
+                        trades.append((j, int(xb), float(usd), side, ep, float(xp)))
+                        break
+        if m[0] == _OPEN_MIN and m[-1] == _CLOSE_MIN - _STEP and len(bars) >= full_bars - 2 and o[a] > 0:
+            hist.append(float((h[bars].max() - l[bars].min()) / o[a]))
+    return _score(trades, return_trades)
+
+
+def _score(trades, return_trades):
+    if not trades:
+        return None
+    p = np.array([t[2] for t in trades], float)
+    w = p[p > 0]; ls = p[p < 0]
+    gw = float(w.sum()); gl = float(-ls.sum())
+    cum = np.cumsum(p); peak = np.maximum.accumulate(np.maximum(cum, 0.0))
+    out = {"total_pnl": float(p.sum()), "num_trades": int(len(p)),
+           "win_rate": float(100.0 * len(w) / len(p)),
+           "profit_factor": (gw / gl) if gl > 1e-9 else (float("inf") if gw > 0 else 0.0),
+           "max_drawdown": float(min(0.0, (cum - peak).min())),
+           "avg_pnl": float(p.mean()), "wins": int(len(w)), "losses": int(len(ls))}
+    if return_trades:
+        out["trades"] = trades
+    return out
+
+
+def mark_open_trades(trades, opens, highs, lows, closes, volumes=None, day_id=None, index=None, **params):
+    """Every trade enters and leaves inside one US session."""
+    return [[] for _ in (trades or [])]

@@ -218,6 +218,7 @@ def build_lb(doc, log=_say, fwd=False):
     o0 = (win.get("optimize") or [plan["date_from"]])[0]
     dto = doc.get("date_to") or plan["date_to"]
     tried = []
+    ends = []                 # fwd: tapes that stop by the run's date_to (e.g. the Bitstamp BTC masters end 2026-06-30)
     today_days = None
     for kind, path in T.candidate_tapes(master, None):
         m2 = dict(master, filename=os.path.abspath(path))
@@ -251,6 +252,7 @@ def build_lb(doc, log=_say, fwd=False):
         fe = int(idx.searchsorted(cut)) if fwd else n
         if fwd and fe >= n:
             tried.append("%s (%s): tape ends by the run's date_to - no forward bars" % (kind, path))
+            ends.append(str(idx[n - 1].date()) if n else "?")
             continue
         raw = [t for t in ((full or {}).get("trades") or []) if len(t) >= 3]
         sizes = (full or {}).get("trade_sizes")
@@ -319,6 +321,8 @@ def build_lb(doc, log=_say, fwd=False):
                 "trades": {"e": E, "x": X, "p": P, "z": Z, "r": R, "d": D},
                 "sizing": {"max_contracts_cap": 10.0, "micro": 0.1},
                 "daily": daily}
+    if fwd and ends and len(ends) == len(tried):
+        raise T.Refused("price data ends %s, at the run's end date: no forward bars to replay yet" % max(ends))
     raise T.Refused("no tape reproduces the LB figure%s | " % (" with forward bars" if fwd else "") + " | ".join(tried[-4:]))
 
 
