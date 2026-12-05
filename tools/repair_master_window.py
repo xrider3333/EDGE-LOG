@@ -76,10 +76,14 @@ def repair_file(path, tf, m1_day, w0, w1, write, bak_tag):
         fill = day[c].dropna()
         new[c] = fill.iloc[0] if len(fill) else None
     new = new[df.columns]
-    out = pd.concat([df[~df["time"].isin(new["time"])], new]).sort_values("time")
+    # 12-04: an OFF-GRID bar inside the rebuilt span (the 15m RTH masters held a 15:03 bar beside the 15:00
+    # one, carrying the false open) is covered by the rebuilt bars - drop it, or the bad print stays.
+    span = (df["time"] >= int(new["time"].min())) & (df["time"] < int(new["time"].max()) + sec)
+    offgrid = span & ((df["time"] - anchor) % sec != 0)
+    out = pd.concat([df[~df["time"].isin(new["time"]) & ~offgrid], new]).sort_values("time")
     out = out.reset_index(drop=True)
-    msg = "offset %+.2f, clean match %d/%d, bars replaced %d, added %d, rows %d -> %d" % (
-        off, ok.sum(), len(j), len(old), len(new) - len(old), len(df), len(out))
+    msg = "offset %+.2f, clean match %d/%d, bars replaced %d, added %d, off-grid dropped %d, rows %d -> %d" % (
+        off, ok.sum(), len(j), len(old), len(new) - len(old), int(offgrid.sum()), len(df), len(out))
     if write:
         shutil.copy2(path, path + bak_tag)
         write_master_csv(out, path)
