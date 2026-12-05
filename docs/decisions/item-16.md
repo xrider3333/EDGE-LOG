@@ -41,3 +41,4 @@ Qwen 3.8 is the only local model; tool switched, every chat told how to use it
 - 2026-11-30: board changed to [done] LIVE
 - 2026-12-02: board changed to [done] LIVE
 - 2026-12-03: board changed to [done] LIVE
+- 2026-12-04: board changed to [done] LIVE
