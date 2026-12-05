@@ -363,6 +363,17 @@ def publish(db, rid, payload, log=_say, doc_name="is"):
     except Exception:
         pass
     log("  published users/<uid>/runs/%s/series/%s" % (rid, doc_name))
+    if doc_name in ("is", "lb", "fwd"):   # a built series retires any earlier refusal note (12-04 audit: 566-571 kept stale notes)
+        try:
+            T._run_ref(db, rid).collection("series").document(doc_name + "_status").delete()
+            from tools import fs_mirror as M
+            con = M.connect()
+            try:
+                M.record_many(con, [("runs/%s/series/%s_status" % (rid, doc_name), "delete", None)])
+            finally:
+                con.close()
+        except Exception as e:
+            log("  old status not removed: %s" % e)
 
 
 def _why(db, rid, st, reason):
