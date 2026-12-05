@@ -178,6 +178,12 @@ def build_fwd(doc, log=_say):
     slice must still reproduce ungated_lockbox (count exactly; net within a cent, the trade the run's date_to cut
     short excepted), then the forward series = trades entering after date_to. A trade still open on the tape's
     last bar is left out (its exit is not known)."""
+    # The LB check inside the forward replay compares only the trade COUNT when a lockbox trade is cut by date_to, so
+    #   forward is built only when the plain LB replay verifies to the cent first (12-04: #442 LB refused, Fwd passed).
+    try:
+        build_lb(doc, lambda *a: None)
+    except T.Refused as e:
+        raise T.Refused("the LB replay does not verify, so no forward is built: %s" % str(e)[:200])
     return build_lb(doc, log, fwd=True)
 
 
