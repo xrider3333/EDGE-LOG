@@ -292,3 +292,27 @@ def test_the_cutoff_keeps_only_buckets_that_END_before_the_flagged_parent_bar():
     assert st - 1800 < cutoff                  # the 11:00 bucket is kept
     assert not st < cutoff                     # the 11:30 bucket is not
     assert not st + 1800 < cutoff              # and nothing after it either
+
+
+def test_rowcount_2m_accepts_a_session_regridded_on_the_0930_grid_and_appends_by_grid(tmp_path):
+    """Item 251 (12-04): a 2m session repaired on the 09:30 even grid (a 1m minute missing) failed the row-count
+    reproduction check, so the nightly pass froze NQ 2m RTH from 11-25. Rows matching EITHER rule pass; the new
+    tail is built by grid, so a gap day stays on even minutes."""
+    days = list(pd.bdate_range("2026-11-12", "2026-11-26").strftime("%Y-%m-%d"))
+    p1 = pd.concat([_session_1m_bars(d, (9, 30), 390, 100.0 + 10 * i) for i, d in enumerate(days)], ignore_index=True)
+    gap_day, new_gap = days[1], days[-2]
+    for d in (gap_day, new_gap):
+        p1 = p1[p1["time"] != _epoch(d, 10, 1)]                                 # 10:01 missing
+    p1 = p1.reset_index(drop=True)
+    hist = [d for d in days if d < days[-3]]
+    parts = [R.resample_grid(p1[_et_date(p1) == d], 2) if d == gap_day else R.resample_rowcount(p1[_et_date(p1) == d], 2, 1)
+             for d in hist]
+    m2 = pd.concat(parts, ignore_index=True)[["time", "open", "high", "low", "close", "volume"]]
+    p1.to_csv(tmp_path / "P1.csv", index=False)
+    m2.to_csv(tmp_path / "M2.csv", index=False)
+    mrow = dict(id=1, filename="M2.csv", instrument="NQ", timeframe="2m", session="rth", source="db_noadj_rth")
+    info, existing, new_rows = R.process_one(str(tmp_path), mrow, dict(filename="P1.csv", timeframe="1m"), "rowcount")
+    assert info["check_result"].startswith("PASS"), info["check_result"]
+    assert "on the 09:30 grid" in info["check_result"]
+    odd = pd.to_datetime(new_rows["time"], unit="s", utc=True).dt.tz_convert("US/Eastern").dt.minute % 2
+    assert len(new_rows) and (odd == 0).all()                                   # gap day stays even

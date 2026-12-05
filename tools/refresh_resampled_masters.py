@@ -453,6 +453,30 @@ def process_one(uploads_dir, master, parent_row, method):
         else:
             result = f"PASS - {len(check):,}/{len(existing):,} existing rows matched exactly"
 
+    # 2m history is ROW-COUNT, but a session repaired from the 1m master (10-30, 09-03, 11-19
+    # in 2026) is rebuilt on the 09:30 even-minute GRID, and ROW-COUNT itself leaves a session
+    # off-grid after any missing minute. Accept history where every settled row matches EITHER
+    # rule exactly, and derive the new tail by GRID so a gap day stays on the even grid.
+    if method == "rowcount" and not result.startswith("PASS"):
+        alt = resample_grid(parent, tf_minutes)
+        alt = _drop_incomplete_tail(alt, tf_minutes, last_parent_t, parent_tf_seconds,
+                                    session_close=RTH_CLOSE if str(master.get("session", "")).lower() == "rth" else None)
+        cols = ("open", "high", "low", "close", "volume")
+
+        def _ok(frame):
+            c = existing.merge(frame, on="time", how="left", suffixes=("_old", "_new"))
+            good = c["open_new"].notna()
+            for col in cols:
+                good &= (c[f"{col}_old"] - c[f"{col}_new"]).abs().fillna(1) <= 1e-6
+            return good.values
+        either = _ok(full) | _ok(alt)
+        if either.all():
+            result = (f"PASS - {len(existing):,}/{len(existing):,} existing rows matched exactly "
+                      f"({int((~_ok(full)).sum())} on the 09:30 grid, the rest row-count); new tail by grid")
+            full, missing = alt, missing.iloc[0:0]
+        else:
+            result += f" | grid-or-rowcount: {int((~either).sum())} row(s) match neither"
+
     # One failure mode is repairable and worth repairing: a last row saved mid-bucket.
     repair_note = None
     if not result.startswith("PASS") and not len(missing):
