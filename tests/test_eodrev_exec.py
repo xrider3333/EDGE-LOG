@@ -841,8 +841,16 @@ def test_adapter_wire_unlocked_sends_six_symbols_concurrently(tmp_path, monkeypa
     client.account_v2.get_account_list.return_value.json.return_value = {
         "data": [{"account_id": "ACCT1", "account_class": "INDIVIDUAL_MARGIN"}]}
 
+    gate = threading.Lock()
+    live = {'now': 0, 'peak': 0}
+
     def slow(acct, orders):
+        with gate:
+            live['now'] += 1
+            live['peak'] = max(live['peak'], live['now'])
         _t.sleep(0.25)
+        with gate:
+            live['now'] -= 1
         r = MagicMock()
         r.json.return_value = {"status": "SUBMITTED"}
         return r
@@ -863,12 +871,14 @@ def test_adapter_wire_unlocked_sends_six_symbols_concurrently(tmp_path, monkeypa
             t.join(10)
         return _t.monotonic() - t0, out
     burst("o", "BUY", "OPEN", True)
+    live['peak'] = 0
     took, out = burst("x", "SELL", "CLOSE", True)
     assert len(out) == 6 and all(r["ok"] for r in out), out
-    assert took < 0.25 * 3, took                                          # overlapping
+    assert live['peak'] >= 2, (live, took)       # overlapping (counted, not timed: the tier runs 6 shards at once)
     burst("o2", "BUY", "OPEN", True)
+    live['peak'] = 0
     took_serial, out2 = burst("y", "SELL", "CLOSE", False)
-    assert all(r["ok"] for r in out2) and took_serial > 0.25 * 5          # one at a time
+    assert all(r["ok"] for r in out2) and live['peak'] == 1, (live, took_serial)   # one at a time
 
 
 # -- VERIFIER should-fixes 11-21 --------------------------------------------------------------
