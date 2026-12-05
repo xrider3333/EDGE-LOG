@@ -86,7 +86,8 @@ def repair_file(path, tf, m1_day, w0, w1, write, bak_tag):
         off, ok.sum(), len(j), len(old), len(new) - len(old), int(offgrid.sum()), len(df), len(out))
     if write:
         shutil.copy2(path, path + bak_tag)
-        write_master_csv(out, path)
+        write_master_csv(out, path, allow_shrink=bool(offgrid.sum()),
+                         shrink_reason="dropped %d off-grid bar(s) inside the rebuilt span" % int(offgrid.sum()))
     return msg
 
 
