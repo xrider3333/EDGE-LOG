@@ -1728,13 +1728,15 @@ class FirestoreQueue:
             # file mtime+size — only masters that changed since last sync get re-scanned.
             try:
                 from augur_engine import data_quality as _dq
-                for m, mf in zip(masters, _mfull):
-                    m["health"] = _dq.health_summary(mf)
-                    p = _dq.profile_master(mf)          # EDA profile (stack 1.1/2.3/2.4)
-                    if p and "error" not in p:
-                        m["profile"] = {k: p.get(k) for k in
-                                        ("bars", "ret", "price", "vol_by_year",
-                                         "hour_profile", "coverage", "outliers")}
+                # item 179: one _data_health.json load + at most one write for the whole pass
+                with _dq.health_batch():
+                    for m, mf in zip(masters, _mfull):
+                        m["health"] = _dq.health_summary(mf)
+                        p = _dq.profile_master(mf)          # EDA profile (stack 1.1/2.3/2.4)
+                        if p and "error" not in p:
+                            m["profile"] = {k: p.get(k) for k in
+                                            ("bars", "ret", "price", "vol_by_year",
+                                             "hour_profile", "coverage", "outliers")}
             except Exception as e:
                 log(f"  [data-health] skipped: {type(e).__name__}: {e}")
             # Auto-pull (auto-refresh) status, read from local augur_config.json. Tag
@@ -4061,7 +4063,8 @@ def main(argv=None):
                 next_trades = time.time() + a.trades_sec
             if a.firestore and _paper is not None and not _IS_WORKER:
                 try:
-                    with _fs_section("paper_sync"):
+                    # item 179: the post-close paper EOD can run 30-90 min; busy = working, not a stall
+                    with _fs_section("paper_sync"), WD.busy("paper EOD"):
                         _paper.maybe_run_eod(q)
                 except Exception as e:
                     print(f"[paper] hook error: {type(e).__name__}: {e}")
@@ -4075,7 +4078,8 @@ def main(argv=None):
             # sub-millisecond no-op the rest of the day. NOTHING here places an order.
             if a.firestore and _etfbook is not None and not _IS_WORKER:
                 try:
-                    _etfbook.maybe_nightly_update(q)
+                    with WD.busy("etfbook nightly"):
+                        _etfbook.maybe_nightly_update(q)
                 except Exception as e:
                     print(f"[etfbook] hook error: {type(e).__name__}: {e}")
             # QQQ paper (tools/qqq_paper.py) — re-syncs the three crowned legs on QQQ
@@ -4086,7 +4090,7 @@ def main(argv=None):
             # cheap no-op the rest of the day. See api/qqq_paper_publish.py.
             if a.firestore and _qqq_paper is not None and not _IS_WORKER:
                 try:
-                    with _fs_section("qqq_paper"):
+                    with _fs_section("qqq_paper"), WD.busy("qqq_paper"):
                         _qqq_paper.maybe_run(q)
                 except Exception as e:
                     print(f"[qqq_paper] hook error: {type(e).__name__}: {e}")
@@ -4098,7 +4102,8 @@ def main(argv=None):
             # Alpaca key is configured yet. See api/spy_daily.py.
             if a.firestore and _spy_daily is not None and not _IS_WORKER:
                 try:
-                    _spy_daily.maybe_run(q)
+                    with WD.busy("spy_daily"):
+                        _spy_daily.maybe_run(q)
                 except Exception as e:
                     print(f"[spy-daily] hook error: {type(e).__name__}: {e}")
             # Data-freshness watchdog. Hourly, one tiny doc per uid — the NQ 10s capture
@@ -4109,9 +4114,10 @@ def main(argv=None):
                     from api import data_health
                     # allow_uid is argparse action="append" -> a LIST; .split() on it
                     # threw AttributeError and this block never once published.
-                    for _uid in (a.allow_uid or []):
-                        if _uid.strip():
-                            data_health.publish(q.db, _uid.strip())
+                    with WD.busy("data_health"):
+                        for _uid in (a.allow_uid or []):
+                            if _uid.strip():
+                                data_health.publish(q.db, _uid.strip())
                 except Exception as e:
                     print(f"[data-health] skipped: {type(e).__name__}: {e}")
                 next_health = time.time() + HEALTH_SEC

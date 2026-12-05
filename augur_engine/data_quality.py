@@ -31,6 +31,47 @@ from .paths import UPLOADS
 
 _TF = {"s": 1, "m": 60, "h": 3600, "d": 86400}
 CACHE_FILE = "_data_health.json"
+_BATCH = None          # item 179: one cache load + one write per meta-sync pass (see health_batch)
+
+
+def _cache_load(cpath):
+    if _BATCH is not None and _BATCH["path"] == cpath:
+        return _BATCH["cache"]
+    try:
+        cache = json.load(open(cpath, encoding="utf-8"))
+    except Exception:
+        cache = {}
+    if _BATCH is not None and _BATCH["path"] is None:
+        _BATCH.update(path=cpath, cache=cache)
+    return cache
+
+
+def _cache_save(cpath, cache):
+    if _BATCH is not None and _BATCH["path"] == cpath:
+        _BATCH["dirty"] = True
+        return
+    try:
+        with open(cpath, "w", encoding="utf-8") as fh:
+            json.dump(cache, fh)
+    except OSError:
+        pass
+
+
+class health_batch:
+    """`with health_batch():` - every check_master_cached / profile_master inside shares ONE load of
+    _data_health.json and writes it ONCE on exit, only if something changed (was a 14 MB load + write per master)."""
+
+    def __enter__(self):
+        global _BATCH
+        _BATCH = {"path": None, "cache": None, "dirty": False}
+        return self
+
+    def __exit__(self, *exc):
+        global _BATCH
+        b, _BATCH = _BATCH, None
+        if b and b["dirty"] and b["path"]:
+            _cache_save(b["path"], b["cache"])
+        return False
 
 
 def tf_seconds(tf):
@@ -313,10 +354,7 @@ def profile_master(master, uploads=None):
     report (same file, key '<filename>::profile')."""
     uploads = uploads or UPLOADS
     cpath = os.path.join(uploads, CACHE_FILE)
-    try:
-        cache = json.load(open(cpath, encoding="utf-8"))
-    except Exception:
-        cache = {}
+    cache = _cache_load(cpath)
     fn = master.get("filename")
     key = f"{fn}::profile"
     try:
@@ -382,11 +420,7 @@ def profile_master(master, uploads=None):
         prof.update({"_v": 2, "checked_at": time.time(),
                      "file_mtime": st.st_mtime, "file_size": st.st_size})
         cache[key] = prof
-        try:
-            with open(cpath, "w", encoding="utf-8") as fh:
-                json.dump(cache, fh)
-        except OSError:
-            pass
+        _cache_save(cpath, cache)
         return prof
     except Exception as e:
         return {"error": f"{type(e).__name__}: {e}"}
@@ -415,10 +449,7 @@ def check_master_cached(master, uploads=None):
     a failure comes back as {'verdict':'ERROR', 'notes':[...]}."""
     uploads = uploads or UPLOADS
     cpath = os.path.join(uploads, CACHE_FILE)
-    try:
-        cache = json.load(open(cpath, encoding="utf-8"))
-    except Exception:
-        cache = {}
+    cache = _cache_load(cpath)
     fn = master.get("filename")
     try:
         st = os.stat(os.path.join(uploads, fn))
@@ -428,11 +459,7 @@ def check_master_cached(master, uploads=None):
             return hit
         rep = check_master(master, uploads)
         cache[fn] = rep
-        try:
-            with open(cpath, "w", encoding="utf-8") as fh:
-                json.dump(cache, fh)
-        except OSError:
-            pass
+        _cache_save(cpath, cache)
         return rep
     except Exception as e:
         return {"verdict": "ERROR", "notes": [f"{type(e).__name__}: {e}"], "checks": {}}
