@@ -58,6 +58,28 @@ def store_ids():
     return sorted(set(out))
 
 
+def _edge(doc, day, tz, at="midnight"):
+    """A stretch boundary on the replay's clock. On a run whose windows were cut at the ETH session roll
+    (validate.windows.cut_rule == 'eth_session_18et') a session dated D runs from 18:00 ET of D-1 to 18:00 ET of D,
+    so a stretch ENDING on D ends at 18:00 ET of D (at='end') and one STARTING on D starts at 18:00 ET of D-1
+    (at='start'). Otherwise both are midnight of D (end: midnight after D). 12-04: #569 (BTC 24H) lost the trade
+    that entered 2019-06-11 06:15 ET, inside the IS session dated 2019-06-11, to a midnight edge."""
+    import pandas as pd
+    d = str(day)[:10]
+    eth = ((doc.get("validate") or {}).get("windows") or {}).get("cut_rule") == "eth_session_18et"
+    if eth and at == "end":
+        t = pd.Timestamp(d + " 18:00", tz="US/Eastern")
+    elif eth and at == "start":
+        t = pd.Timestamp(d + " 18:00", tz="US/Eastern") - pd.Timedelta(days=1)
+    elif at == "end":
+        t = pd.Timestamp(d) + pd.Timedelta(days=1)
+    else:
+        t = pd.Timestamp(d)
+    if t.tzinfo is None:
+        return t.tz_localize(tz) if tz is not None else t
+    return t.tz_convert(tz) if tz is not None else t.tz_convert("US/Eastern").tz_localize(None)
+
+
 def build_is(doc, log=_say):
     """-> payload dict, or raises T.Refused(why)."""
     import pandas as pd
@@ -124,10 +146,15 @@ def build_is(doc, log=_say):
                        cost_pts=plan["cost_pts"], date_from=o0, date_to=dto, return_trades=True)
             fa = load_master_arrays(m2, date_from=o0, date_to=dto)
             fidx = pd.DatetimeIndex(fa["index"])
-            edge = pd.Timestamp((G.get("wf_range") or [win["wf_split"]])[0])
-            if fidx.tz is not None and edge.tzinfo is None:
-                edge = edge.tz_localize(fidx.tz)
-            fe = int(fidx.searchsorted(edge))
+            # ml_gate's IS edge is wf_from = the FIRST WF fold's start BAR (validate.wf_oos.folds[0].a, a bar
+            #   index into this same optimize-window array), not the wf_range date, which drops its time of day
+            #   (12-04: #569 BTC 24H, fold 1 starts 2019-06-11 19:10 ET; a midnight edge lost a 06:15 trade).
+            wf0 = (G.get("wf_range") or [win["wf_split"]])[0]
+            fa0 = (((V.get("wf_oos") or {}).get("folds") or [{}])[0] or {}).get("a")
+            if isinstance(fa0, int) and 0 < fa0 < len(fidx):
+                fe = int(fa0)
+            else:
+                fe = int(fidx.searchsorted(_edge(doc, wf0, fidx.tz)))
             ftr = sorted([t for t in ((full or {}).get("trades") or []) if len(t) >= 3], key=lambda t: int(t[0]))
             attempts.append(("engine whole window, cold", "cold", fidx, len(fidx), [t for t in ftr if int(t[0]) < fe]))
         except Exception as e:
@@ -248,13 +275,9 @@ def build_lb(doc, log=_say, fwd=False):
             continue
         idx = pd.DatetimeIndex(fa["index"])
         n = len(idx)
-        edge = pd.Timestamp(lb0)
-        if idx.tz is not None and edge.tzinfo is None:
-            edge = edge.tz_localize(idx.tz)
+        edge = _edge(doc, lb0, idx.tz)          # ml_gate: lockbox_from as a date, midnight (v64.69)
         le = int(idx.searchsorted(edge))
-        cut = pd.Timestamp(str(pd.Timestamp(dto).date())) + pd.Timedelta(days=1)
-        if idx.tz is not None and cut.tzinfo is None:
-            cut = cut.tz_localize(idx.tz)
+        cut = _edge(doc, dto, idx.tz, "end")
         fe = int(idx.searchsorted(cut)) if fwd else n
         if fwd and fe >= n:
             tried.append("%s (%s): tape ends by the run's date_to - no forward bars" % (kind, path))
