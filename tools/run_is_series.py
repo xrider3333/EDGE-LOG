@@ -200,6 +200,42 @@ def build_is(doc, log=_say):
     raise T.Refused("no tape reproduces the IS figure | " + " | ".join(tried[-4:]))
 
 
+def window_g(doc, s):
+    """Ruling g (MANAGER 12-04, board 249 audit): the stretches are ET calendar days that never share a day. LB = trades
+    ENTERED from the day after lockbox_from (the WF range ends on that day) to date_to; forward = trades entered after
+    date_to. The replay itself is still checked against the run's own lockbox first; this only sets the reported
+    window. Trades entered before day 1 are dropped and counted in s['window']."""
+    import datetime as _d
+    from zoneinfo import ZoneInfo
+    V = doc.get("validate") or {}
+    G = V.get("gate_bakeoff") or {}
+    lb0 = str(G.get("lockbox_from") or ((V.get("windows") or {}).get("lockbox") or [""])[0])[:10]
+    dto = str(doc.get("date_to") or (doc.get("data") or {}).get("date_to") or s.get("to") or "")[:10]
+    one = _d.timedelta(days=1)
+    if s.get("stretch") == "lb":
+        first, last = _d.date.fromisoformat(lb0) + one, dto
+    else:
+        first, last = _d.date.fromisoformat(dto) + one, s.get("to") or dto
+    et = ZoneInfo("US/Eastern")
+    t = s["trades"]
+    keep = [i for i, e in enumerate(t["e"]) if _d.datetime.fromtimestamp(int(e), et).date() >= first]
+    dropped = len(t["e"]) - len(keep)
+    usd_drop = sum(float(t["p"][i]) for i in range(len(t["e"])) if i not in set(keep)) * float(s.get("mult") or 1)
+    s["trades"] = {k: [v[i] for i in keep] for k, v in t.items()}
+    T2 = s["trades"]
+    last = max([str(last)] + list(T2["d"]))
+    s["daily"] = T.daily_from_trades(T2["d"], [float(x) * float(s.get("mult") or 1) for x in T2["p"]], str(first), last)
+    s["from"], s["to"] = s["daily"]["d"][0] if s["daily"]["d"] else str(first), s["daily"]["d"][-1] if s["daily"]["d"] else last
+    s["n_trades"] = len(keep)
+    if "risk_n" in s:
+        s["risk_n"] = sum(1 for r in T2.get("r") or [] if r is not None)
+        if not s["risk_n"]:
+            s["risk_src"] = None
+    s["window"] = {"rule": "g", "first_day": str(first), "entered_before_dropped": dropped,
+                   "dropped_usd": round(usd_drop, 2)}
+    return s
+
+
 def build_fwd(doc, log=_say):
     """FORWARD series (board 249): the same crowned-config replay as build_lb, run to the end of the tape. Its LB
     slice must still reproduce ungated_lockbox (count exactly; net within a cent, the trade the run's date_to cut
@@ -336,7 +372,7 @@ def build_lb(doc, log=_say, fwd=False):
         f1 = max([str(pd.Timestamp(idx[n - 1] if fwd else dto).date())] + D)
         daily = T.daily_from_trades(D, [p * mult for p in P], days_from, f1)
         n_r = sum(1 for r in R if r is not None)
-        return {"v": 1, "run": int(doc.get("id")), "tool": TOOL, "stretch": "fwd" if fwd else "lb",
+        return window_g(doc, {"v": 1, "run": int(doc.get("id")), "tool": TOOL, "stretch": "fwd" if fwd else "lb",
                 "built_at": dt.datetime.now(dt.timezone.utc).isoformat(),
                 "what": ("crowned config (best_params) after the run's date_to, to the tape's last bar (open trades left out)"
                          if fwd else "crowned config (best_params) on LB: trades entering on or after the lockbox start"),
@@ -349,7 +385,7 @@ def build_lb(doc, log=_say, fwd=False):
                            "cut_by_date_to": len(cutk)},
                 "trades": {"e": E, "x": X, "p": P, "z": Z, "r": R, "d": D},
                 "sizing": {"max_contracts_cap": 10.0, "micro": 0.1},
-                "daily": daily}
+                "daily": daily})
     if fwd and ends and len(ends) == len(tried):
         raise T.Refused("price data ends %s, at the run's end date: no forward bars to replay yet" % max(ends))
     raise T.Refused("no tape reproduces the LB figure%s | " % (" with forward bars" if fwd else "") + " | ".join(tried[-4:]))
