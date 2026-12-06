@@ -100,6 +100,12 @@ SESSION = {"db_noadj_rth": "rth", "db_noadj_eth": "eth",      # as the other bac
            #   24h = every hour, the crypto twin of an ETH master. The master must still be registered on this PC;
            #   without it find_master returns None and the run is refused as "no master" (a clear reason, not a key error).
            "bitstamp_spot_rth": "rth", "bitstamp_spot_24h": "eth",
+           # FADJ = the price-adjusted (ratio back-adjusted) Databento futures masters (FADJ_<MKT>_<tf>_<session>.csv,
+           #   registry rows 59 / 67 / 72 / 74, MANAGER GO 12-04 board 249, owner 249 yes 12-06). Same session as
+           #   their no-adjust twin. Registering the key is all this does: the replay is still refused unless the
+           #   lockbox replay reproduces the run's own saved figure first (verify-first guard), so a FADJ master
+           #   rebuilt since the run gives a dash with its reason, never a wrong number.
+           "db_fadj_rth": "rth", "db_fadj_eth": "eth",
            "yahoo_adj": "rth"}   # dividend-adjusted daily ETF masters (the ETFDIP runs). A later
                                  #   dividend rescales the whole pinned window by one factor, which
                                  #   leaves these ratio-sized strategies' trades and dollars exactly as
