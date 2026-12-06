@@ -93,6 +93,7 @@
 #   python tools/refresh_resampled_masters.py --apply     # actually writes (after the repro check passes)
 import argparse
 import glob
+import re
 import os
 import shutil
 import sqlite3
@@ -572,7 +573,11 @@ def apply_one(conn, uploads_dir, info, existing, new_rows):
     # augur_uploads, which OneDrive then syncs - about 0.33 GB per run and nothing ever
     # removed them. Three is enough to undo a bad run by hand.
     try:
-        old = sorted(glob.glob(mpath + ".bak-*"))[:-KEEP_BACKUPS]
+        # Only this tool's own dated copies (.bak-YYYYMMDD) count toward the keep-N. A hand-named
+        # safety copy (.bak-oddgrid-20261204, .bak-orig-1030, .bak-repair-...) is never removed:
+        # on 12-04 the old glob sorted those first and deleted a same-day repair backup.
+        own = [p for p in glob.glob(mpath + ".bak-*") if re.fullmatch(r"\d{8}", p[len(mpath) + 5:])]
+        old = sorted(own)[:-KEEP_BACKUPS]
         for p in old:
             os.remove(p)
         if old:

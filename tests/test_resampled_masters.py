@@ -316,3 +316,23 @@ def test_rowcount_2m_accepts_a_session_regridded_on_the_0930_grid_and_appends_by
     assert "on the 09:30 grid" in info["check_result"]
     odd = pd.to_datetime(new_rows["time"], unit="s", utc=True).dt.tz_convert("US/Eastern").dt.minute % 2
     assert len(new_rows) and (odd == 0).all()                                   # gap day stays even
+
+
+def test_apply_one_prunes_only_its_own_dated_backups(tmp_path):
+    """12-04: the keep-3 pruner deleted hand-named same-day safety copies (.bak-oddgrid-...). Only .bak-YYYYMMDD count."""
+    import sqlite3
+    m = tmp_path / "M.csv"
+    base = pd.DataFrame({"time": [1, 2], "open": 1.0, "high": 1.0, "low": 1.0, "close": 1.0, "volume": 1})
+    base.to_csv(m, index=False)
+    named = ["M.csv.bak-oddgrid-20261204", "M.csv.bak-orig-1030", "M.csv.bak-repair-20261030"]
+    dated = ["M.csv.bak-20261101", "M.csv.bak-20261102", "M.csv.bak-20261103", "M.csv.bak-20261104"]
+    for n in named + dated:
+        (tmp_path / n).write_text("x")
+    con = sqlite3.connect(":memory:")
+    con.execute("create table csv_files (id, rows, date_to)")
+    con.execute("insert into csv_files values (1, 2, '1970-01-01')")
+    info = {"mpath": str(m), "master_id": 1, "filename": "M.csv"}
+    R.apply_one(con, str(tmp_path), info, base, base.assign(time=[3, 4]))
+    left = {p.name for p in tmp_path.iterdir()}
+    assert set(named) <= left
+    assert len([n for n in left if n.startswith("M.csv.bak-2")]) == R.KEEP_BACKUPS
