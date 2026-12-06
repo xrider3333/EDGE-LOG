@@ -37,7 +37,7 @@ BOOK463_LEGS = [
      "params": {"buf_atr": 0.3, "tl_len": 206, "trail_frac": 2.5, "breakeven_R": 2.0, "atr_len": 52, "act_R": 1.5, "ema_len": 220,
                 "limit_atr": 0.55, "er_len": 100, "stop_mult": 1.0, "regime_len": 10, "min_brk": 1.6, "vol_mult": 1.1, "er_th": 0.0}},
     {"strategy": "TTMSQZ_3_0_ES30SSOF2.py", "instrument": "ES", "timeframe": "30m", "session": "rth", "source": "db_adj_rth",
-     "cost_pts": 0.363, "mult": 50, "weight": 3, "params": {"eod_cutoff": 1, "kc_mult": 1.5}},
+     "cost_pts": 0.363, "mult": 50, "weight": 3, "params": {"eod_cutoff": 5, "kc_mult": 1.5}},   # 12-06: frozen #572 config (was 1)
     {"strategy": "NOISE_1_8_CT304H.py", "instrument": "NQ", "timeframe": "5m", "session": "rth", "source": "db_noadj_rth",
      "cost_pts": 0.533, "mult": 20, "weight": 1, "params": {"tilt_mult": 1.75, "gate_len": 20, "gate_ratio": 1.15}},
 ]
