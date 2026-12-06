@@ -34,7 +34,8 @@ def test_book463_legs_match_the_paper_legs():
     assert by["ORB_3_6_C2.py"]["params"] == dict(P.ORB_234)
     assert by["ENGUQ_1M_ETH_R2_1_0.py"]["params"] == dict(P.ENGUQ_335)
     assert by["NOISE_1_8_CT304H.py"]["params"] == dict(P.NOISE_422)
-    assert by["TTMSQZ_3_0_ES30SSOF2.py"]["params"] == dict(P.TTM_299_SSOF2)
+    # 12-06 (MANAGER 247): the shadow seat runs #572's frozen entry cutoff 5; the paper leg keeps 1
+    assert by["TTMSQZ_3_0_ES30SSOF2.py"]["params"] == dict(P.TTM_299_SSOF2, eod_cutoff=5)
     assert by["TTMSQZ_3_0_ES30SSOF2.py"]["weight"] == 3
 
 
