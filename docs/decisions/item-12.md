@@ -43,3 +43,4 @@ All missing ES/NQ days filled from NinjaTrader: 2020 days, July 2026, and NQ ove
 - 2026-12-03: board changed to [done] DONE 10-15
 - 2026-12-04: board changed to [done] DONE 10-15
 - 2026-12-05: board changed to [done] DONE 10-15
+- 2026-12-06: board changed to [done] DONE 10-15
