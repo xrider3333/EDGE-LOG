@@ -2580,7 +2580,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='94.45';
+const VERSION='94.46';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -5472,6 +5472,57 @@ window.cfgCellFallback=function(doc,kind,rrank){try{
   const i=cs.findIndex(function(c){return c&&c.crowned;});return i>=0?i+1:(cs.length?1:null);}catch(e){return null;}};
 // the cell a row's label prints: '4' for a raw row, '4.17' for an ML row whose variant number is known
 window.cfgMlCell=function(cell,n){return (cell!=null&&cell!==''&&n!=null)?(String(cell)+'.'+n):cell;};
+// board 258 (owner 12-08, MANAGER GO 12-09): ONE STORED ID PER ROW OF A RUN. tools/config_ids.py ranks EVERY row of a run - the raw
+//   walk-forward candidates and the gate / tilt / hybrid (one lot, HR, HD) / keel rows together - by ROC %/yr at a $30k worst drawdown
+//   (30 x net per year / worst CLOSED-TRADE drawdown, the walk-forward stretch every row carries) and stores <run>.<k> on the run doc
+//   (config_ids.rows: kind, i = index in its own array, k). The type is a tag beside the id, never part of it; ties go to the higher net.
+//   Every tab reads the stored k; nothing here recomputes a rank. A grid row the walk-forward never ran is 'grid-only' (no id).
+//   A row the stored list does not hold reads no number and is logged once (window._cfgIdMiss), never guessed.
+window.cfgIdsOf=function(doc){const c=doc&&doc.config_ids;return (c&&Array.isArray(c.rows))?c:null;};
+window._cfgIdMiss=window._cfgIdMiss||{};
+window.cfgKindOf=function(kind,variant){let k=String(kind||'').toLowerCase();const v=String(variant||'').toLowerCase();
+  if(k==='hyb'||k==='hyb2'||k==='hyb3'||k==='hybrid'||k==='hr'||k==='hd')
+    k=(k==='hyb2'||k==='hr'||v==='redeploy'||v==='hr')?'hr':((k==='hyb3'||k==='hd'||v==='equaldd'||v==='hd')?'hd':'hybrid');
+  return k;};
+window.cfgStoredId=function(doc,kind,item,variant){try{
+  const C=window.cfgIdsOf(doc);if(!C||!item||typeof item!=='object')return null;
+  const k=window.cfgKindOf(kind,variant),GV=doc.gate_validate||doc.ml_gate||{};
+  const arr=(k==='raw')?((doc.selection&&doc.selection.candidates)||[]):(k==='gate')?(GV.candidates||[]):(k==='tilt')?(GV.tilts||[])
+    :(k==='hybrid'||k==='hr'||k==='hd')?(GV.hybrids||[]):(k==='keel')?(Array.isArray(GV.keel)?GV.keel:[GV.keel]):null;
+  if(!arr)return null;
+  let i=arr.indexOf(item);
+  if(i<0&&k==='raw'){const P=item.params||{},ks=Object.keys(P).filter(function(x){return !window.CFG_NOT_PARAM[x];});
+    const eq=function(a,b){const x=+a,y=+b;return (isFinite(x)&&isFinite(y)&&a!==''&&b!=='')?x===y:String(a)===String(b);};
+    if(ks.length)i=arr.findIndex(function(c){return c&&c.params&&ks.every(function(x){return (x in c.params)&&eq(c.params[x],P[x]);});});}
+  if(i<0&&k!=='raw'){const fp=function(o){return JSON.stringify([o.model,o.threshold,o.scheme,o.rule,o.cutoff,o.version,o.floor,o.max_size,o.n_trades,
+      o.full&&o.full.total_pnl,o.pre_pnl]);};const f=fp(item);i=arr.findIndex(function(x){return x&&typeof x==='object'&&fp(x)===f;});}
+  const r=(i>=0)?C.rows.filter(function(r){return r.kind===k&&r.i===i;})[0]:null;
+  if(!r){const mk=String(doc.id)+':'+k+':'+i;if(!window._cfgIdMiss[mk]){window._cfgIdMiss[mk]=1;console.warn('[cfg id] no stored id for run',doc.id,k,i);}return null;}
+  return r.k;}catch(e){return null;}};
+// the stored row record itself (roc30 / net / dd on the stored basis), for a hover
+window.cfgStoredRow=function(doc,k){const C=window.cfgIdsOf(doc);return C?(C.rows.filter(function(r){return r.k===k;})[0]||null):null;};
+window.cfgStoredTip=function(doc,k){const C=window.cfgIdsOf(doc),r=C?window.cfgStoredRow(doc,k):null;if(!r)return '';
+  const yrs=(C.span&&C.span.length===2)?(C.span[0]+' to '+C.span[1]):'the stored stretch';
+  return 'Config '+doc.id+'.'+k+' = number '+k+' of '+C.n_ranked+' rows of run #'+doc.id+' by ROC %/yr at a $30k worst drawdown'
+    +(r.roc30!=null?(' ('+(+r.roc30).toFixed(1)+')'):'')+', '+(C.basis==='wf_rng'?'walk-forward':'pre-lockbox')+' '+yrs+', closed-trade DD.'
+    +(r.nb?' This row has no figure on that stretch, so it ranks last by net.':'');};
+// THE PAPER / BOOK LEDGERS (board 258 rule 5, DISPLAY ONLY - api/paper.py, api/cloud_signal.py and the box keep their frozen set
+//   numbers): a leg's old set (row N of the run's grid by in-sample net, api/paper_leg_params.py) maps through PAPER_CFG_IDS, baked
+//   by `python tools/config_ids.py --paper-map index.html` from the same stored ids. g = old set -> new k (a set not listed is
+//   grid-only: no id); c = the crowned candidate's k (a 'champion' leg); keel = the keel row's k when the leg sits on the ML base set.
+//   A tilt / hybrid leg names one of several rows of its kind, so it prints no number rather than a guessed one.
+const PAPER_CFG_IDS={"225":{"g":{"1":29,"2":19,"3":28,"5":30,"6":43,"7":40,"9":45,"10":35,"11":26,"12":27},"c":26,"base":11},"231":{"g":{"1":30,"2":19,"3":28,"5":29,"6":44,"7":42,"9":45,"10":35,"11":25,"12":27},"c":25,"base":11},"234":{"g":{"1":3},"c":3,"keel":21,"base":1},"239":{"g":{"1":1},"c":1,"base":1},"243":{"g":{"1":17},"c":17,"keel":1,"base":1},"249":{"g":{"1":12},"c":12,"base":1},"257":{"g":{"1":1},"c":1,"base":1},"265":{"g":{"1":14},"c":14,"keel":15,"base":1},"299":{"g":{"1":50,"2":48,"3":42,"4":49,"5":45,"6":33,"7":37,"8":43,"9":36,"26":55},"c":33,"base":6},"300":{"g":{"1":40,"2":30,"3":39,"4":20,"10":48},"c":30,"base":2},"304":{"g":{"8":46,"56":32,"60":40,"61":30,"62":36,"71":29,"86":33,"90":10,"99":23,"105":28},"c":23,"keel":1,"base":99},"309":{"g":{"9":53,"14":51,"21":45,"26":55,"35":54,"37":56,"38":46,"44":48,"46":52,"48":24},"c":24,"keel":34,"base":48},"314":{"g":{"5":26,"6":38,"10":40,"11":41,"12":39,"21":28,"22":21,"23":29,"24":30,"25":31},"c":21,"keel":16,"base":22},"335":{"g":{"4":36,"6":10,"8":52,"9":53,"10":50,"11":47,"12":31,"13":51,"15":54,"69":40},"c":36,"keel":37,"base":4},"340":{"g":{"1":51,"2":42,"3":52,"4":53,"5":46,"6":38,"7":39,"8":45,"9":31,"26":56},"c":38,"keel":33,"base":6},"352":{"g":{"1":47,"2":17,"3":38,"4":8,"5":5,"6":37,"7":55,"8":54,"9":56,"10":49},"c":47,"keel":6,"base":1},"353":{"g":{"1":32,"2":16,"3":6,"4":50,"5":51,"6":52,"7":53,"8":55,"9":54},"c":32,"keel":13,"base":1},"364":{"g":{"1":17,"2":36,"3":10,"4":50,"5":51,"6":52,"7":55,"8":53,"9":54},"c":17,"keel":9,"base":1},"368":{"g":{"1":30,"2":31,"3":14,"4":49,"5":51,"6":52,"7":53,"8":55,"9":54},"c":30,"keel":10,"base":1},"369":{"g":{"1":12,"2":37,"3":29,"4":50,"5":51,"6":52,"7":55,"8":53,"9":54},"c":12,"keel":20,"base":1},"382":{"g":{"1":24,"2":8,"3":3,"4":4,"5":1,"6":25,"7":17,"8":2,"9":6,"10":15},"c":8,"keel":13,"base":2},"398":{"g":{"1":41,"2":8,"3":23,"4":40,"5":49,"6":48,"7":54,"8":52,"9":53},"c":8,"keel":6,"base":2},"406":{"g":{"1":54,"2":55,"3":22,"4":53,"6":39},"c":23,"keel":48,"base":3},"421":{"g":{"1":6,"16":38,"17":39,"18":40,"29":27},"c":6,"keel":34,"base":1},"422":{"g":{"1":41,"2":26,"3":3,"4":35,"5":31,"6":34,"7":13,"8":22,"9":30,"10":28},"c":26,"keel":36,"base":2},"424":{"g":{"12":6,"29":2,"31":9},"c":25,"keel":50,"base":1},"428":{"g":{"1":18,"2":49,"3":29,"4":50,"5":51,"6":52,"7":55,"8":53,"9":54},"c":29,"keel":17,"base":3},"433":{"g":{"4":53,"6":51,"7":49,"12":52,"18":50,"22":54,"24":48},"c":21,"keel":44,"base":7},"452":{"g":{"3":39,"7":4,"8":49,"9":5},"c":23,"keel":38,"base":1},"458":{"g":{"1":48,"2":49,"3":37,"4":52,"5":51,"6":50,"7":55,"8":54,"9":53},"c":37,"keel":27,"base":3},"459":{"g":{"1":14,"2":44,"3":21,"4":50,"5":52,"6":51,"7":55,"8":53,"9":54},"c":14,"keel":18,"base":1},"511":{"g":{"10":56,"20":53,"21":49,"23":48,"25":55,"27":39,"31":30,"32":54,"33":50},"c":30,"keel":35,"base":31},"518":{"g":{"4":29,"7":19,"9":6,"11":49,"12":28,"13":16,"14":50,"15":20,"17":46,"18":12},"c":28,"keel":47,"base":12},"524":{"g":{"1":10,"2":3,"3":11,"4":2,"5":6,"6":1,"7":12,"8":4,"9":8,"27":9},"c":6,"keel":30,"base":5},"526":{"g":{"1":15,"6":17,"8":28,"10":1,"12":3,"13":4,"14":38,"17":33,"19":6,"22":2},"c":15,"keel":29,"base":1},"528":{"g":{"1":16,"2":1,"3":10,"4":23,"5":41,"6":43,"7":54,"8":52,"9":53},"c":16,"keel":4,"base":1},"541":{"g":{},"keel":8},"543":{"g":{},"keel":1},"545":{"g":{"1":10,"2":16,"3":11,"4":2,"5":27,"6":18,"7":12,"8":3,"9":1,"10":33},"c":10,"keel":35,"base":1},"546":{"g":{"22":54,"76":29,"83":37,"84":30,"85":31,"86":32,"92":39,"93":40,"94":14},"c":14,"keel":24,"base":94},"547":{"g":{"40":11,"41":8,"76":10,"86":7,"87":14,"88":21,"89":3},"c":6,"keel":1,"base":70},"555":{"g":{"1":12,"2":2,"3":1,"4":18,"5":15,"6":4,"7":6,"8":3,"9":17,"10":5},"c":12,"keel":42,"base":1}};
+window.cfgPaperCell=function(run,cell,variant,how){
+  if(cell==null||cell==='')return {c:null,w:' set ?'};
+  if(!window.cfgCellReal(cell))return {c:cell,w:''};
+  const M=PAPER_CFG_IDS[String(run==null?'':run).replace(/^#/,'')];if(!M)return {c:null,w:''};
+  const v=String(variant||'').toLowerCase();
+  if(v==='keel')return (M.keel&&String(M.base)===String(cell))?{c:M.keel,w:''}:{c:null,w:''};
+  if(v==='tilt'||v==='hybrid'||v==='gate')return {c:null,w:''};
+  if(how==='champion')return M.c?{c:M.c,w:''}:{c:null,w:''};
+  const k=M.g[String(cell)];return k?{c:k,w:''}:{c:null,w:' grid-only'};};
+window.ledgerPaperLabel=function(fam,run,cell,mode,how,none){const pc=window.cfgPaperCell(run,cell,mode,how);
+  return window.ledgerCfgLabel(fam,run,pc.c,mode,(pc.c==null)?pc.w:none);};
 // THE RUN'S SET NUMBER, where the run records one. Only api/paper_leg_params.py knows it (it
 //   is a rank over the whole saved grid by in-sample net, and the page never loads that grid),
 //   so this reads the same constant the LEDGER reads - PAPER_LEG_PARAMS - and returns null for
@@ -7206,7 +7257,7 @@ const RUN_CFG_FIELDS=['selection','gate_validate','ml_gate','multiplier','strate
   // board 163: the champion, so every configuration gets the ledger's own #RUN.CFG (window.cfgSetOfParams). The saved search
   //   grid ('points', 50-100 KB a run - ~4 MB on ALL with 40 runs) is NOT here any more (sweep 6 #5): _hydrateCfgPts reads it
   //   on its own, only for a run that puts configuration rows in the table, once a session.
-  'best_pnl_pts','validate.champion'];   // gate_validate, fetched whole above, carries the stretch marks
+  'best_pnl_pts','validate.champion','config_ids'];   // board 258: the stored config ids   // gate_validate, fetched whole above, carries the stretch marks
 window._runCfg=window._runCfg||{};window._runCfgBusy=window._runCfgBusy||{};window._runCfgQ=window._runCfgQ||[];
 function _runCfgNext(){const n=window._runCfgQ.shift();if(n)_hydrateCfg(n);}
 function _hydrateCfg(id){
@@ -9589,7 +9640,7 @@ function bkaLegCfg(id){id=String(id==null?'':id);const L=bkaLeg(id);
   const cell=(run&&BKA_CHAMP_CELL[run]!=null)?BKA_CHAMP_CELL[run]:null;
   const fam=window.ledgerFamWord((L&&L.strategy)||id);
   const g=L&&L.gate;const mode=g?window.ledgerModeWord(g.mode||g.kind||'gate','gate'):'raw';
-  return {fam:fam,run:run,cell:cell,mode:mode,label:window.ledgerCfgLabel(fam,run,cell,mode,' champ')};}
+  return {fam:fam,run:run,cell:cell,mode:mode,label:window.ledgerPaperLabel(fam,run,cell,mode,'champion',' champ')};}
 function bkaLegLabel(id){try{return bkaLegCfg(id).label;}catch(e){return String(id);}}
 // WEBULL PAPER in QQQ (v91.74, owner 11-21: 'webull ledger should have the conversion for its ledger'): on the qb board a futures leg
 // reads its qqq block (tools/book_asif_series.py: each trade as the Webull box would trade it, in QQQ shares - the box's fixed lot,
@@ -29112,17 +29163,16 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         (typeof runHistory!=='undefined'&&Array.isArray(runHistory))?runHistory.filter(function(x){return x&&String(x.id)===run;})[0]:null].filter(Boolean);
       const _doc=_docs.filter(function(x){return Array.isArray(x.points)&&x.points.length;})[0]||_docs[0]||null;
       const lbl=String(p._lbl0!=null?p._lbl0:(p.label||'')).trim();
-      if(k==='raw'){const s=(_doc&&p._rprm)?window.cfgSetOfParams(_doc,p._rprm,p._ris):null;
-        const rk=(p._rrank!=null)?('R'+p._rrank):((/R\d+/.exec(lbl)||[''])[0]);
-        return window.cfgRowLabelShort(run,s?s.cell:window.cfgCellFallback(_doc,'raw',(p._rrank!=null)?p._rrank:(+(/R(\d+)/.exec(lbl)||[0,''])[1]||null)),'raw',rk);}
-      const b=_doc?window.cfgMlBaseSetOf(_doc):null;
+      // board 258: the STORED id (tools/config_ids.py), never a rank worked out here; '' until the doc with config_ids is in hand
+      const _sd=_docs.filter(function(x){return window.cfgIdsOf(x);})[0]||null;
+      if(!_sd)return '';
+      if(k==='raw'){const rk=(p._rrank!=null)?('R'+p._rrank):((/R\d+/.exec(lbl)||[''])[0]);
+        return window.cfgRowLabelShort(run,window.cfgStoredId(_sd,'raw',{params:p._rprm||{}}),'raw',rk);}
       const L=window.cfgPoolLetter(k);
-      const _mn=window.cfgMlNOf(_doc&&(_doc.gate_validate||_doc.ml_gate),k,p._mlItem,null);
-      const _c0=b?b.cell:window.cfgCellOfRun(run);
-      return window.cfgRowLabelShort(run,window.cfgMlCell((_c0!=null?_c0:window.cfgCellFallback(_doc,'ml',null)),_mn),mode,lbl+((L==='HR'||L==='HD')?(' '+L):''));};
+      return window.cfgRowLabelShort(run,window.cfgStoredId(_sd,k,p._mlItem,null),mode,lbl+((L==='HR'||L==='HD')?(' '+L):''));};
     let _mtxDocNow=null;
     const _mtxVisible=(pts)=>{const off=_mtxHidden();
-      (pts||[]).forEach(p=>{if(p&&!p._cid){p._lbl0=String(p.label||'');const id=_mtxCfgId(p);p._cid=id||'-';if(id)p.label=id;}});
+      (pts||[]).forEach(p=>{if(p&&(!p._cid||p._cid==='-')){if(p._lbl0==null)p._lbl0=String(p.label||'');const id=_mtxCfgId(p);p._cid=id||'-';p.label=id||p._lbl0;}});
       const keep=(pts||[]).filter(p=>off.indexOf(p.pool)<0);
       // never let the last family be switched off - an empty chart cannot be clicked back on.
       return keep.length?keep:(pts||[]);};
@@ -45911,7 +45961,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                     ?('NONE OF THE ROWS ON THIS BOARD IS THE ONE TRADING PAPER MONEY, and it is worth knowing rather than guessing. Run #'+RID+'\u2019s paper leg trades SET '+_plGrid[0].cell+' of its '+_plGrid[0].grid+'-row saved search grid, sorted by in-sample net. This board lists selection.candidates ranked by WALK-FORWARD, which is a different and much shorter list - so that set is not among them. The WEBULL PAPER board prints it as '+_pl.fam+' #'+RID+'.'+_plGrid[0].cell+' '+_plGrid[0].variant+'.')
                     :'');
                 const _lrs=window.cfgSetOfParams(full,c.params,c.is_pnl);
-                CROWS.push({_lm:'raw',_lc:(_lrs?_lrs.cell:((c.crowned&&_lchC!=null)?_lchC:window.cfgCellFallback(full,'raw',i+1))),_lhow:(_lrs?_lrs.how:(c.crowned&&_lch?_lch.how:null)),_ld:(c.crowned?String.fromCodePoint(0x1F451):'')+'R'+(i+1),
+                CROWS.push({_lm:'raw',_sid:window.cfgStoredId(full,'raw',c),_lc:(_lrs?_lrs.cell:((c.crowned&&_lchC!=null)?_lchC:window.cfgCellFallback(full,'raw',i+1))),_lhow:(_lrs?_lrs.how:(c.crowned&&_lch?_lch.how:null)),_ld:(c.crowned?String.fromCodePoint(0x1F451):'')+'R'+(i+1),
                       n:_cn,name:'#'+RID+' RAW '+(c.crowned?('crowned'+(_plId?(' \u00b7 '+_plId):'')):('#'+(i+1))),fam:'RAW',_strat:_stratNm,
                       _plId:_plId,_plTip:_plTip,
                       // R2 IS A WALK-FORWARD RANK, NOT THE WEBULL SET NUMBER. Said in the hover of
@@ -45952,7 +46002,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                   const _gsp=(_gis!=null&&_gwf!=null&&isFinite(_gis)&&isFinite(_gwf));
                   const isCh=!!(gch&&gch.model===c.model&&Math.abs((gch.threshold||0)-(c.threshold||0))<1e-6);
                   _cn++;_reCfgCounts.gate++;
-                  CROWS.push({_lm:'gate',_lc:_lmlC,_lmn:window.cfgMlNOf(GV,'gate',c,null),_lhow:(_lml?_lml.how:null),_lbase:_lml,_ld:_reCidOf('GATE',c,false),
+                  CROWS.push({_lm:'gate',_sid:window.cfgStoredId(full,'gate',c),_lc:_lmlC,_lmn:window.cfgMlNOf(GV,'gate',c,null),_lhow:(_lml?_lml.how:null),_lbase:_lml,_ld:_reCidOf('GATE',c,false),
                         n:_cn,name:'#'+RID+' GATE '+String(c.model||'')+' @ '+Math.round((c.threshold||0)*100)+'%',fam:'GATE',_strat:_stratNm,
                         _cid:_reCidFull(RID,'GATE',c,isCh),_cidTip:_reCidTip('GATE',c,_reCidOf('GATE',c,isCh),isCh?'the gate this run chose':''),
                         what:'A skip-gate variant from run #'+RID+', measured before the lockbox.',
@@ -46053,7 +46103,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 const dd=(st2.max_drawdown!=null)?Math.abs(st2.max_drawdown)*mult*f:null;
                 _cn++;_reCfgCounts[(tabNm==='TILT')?'tilt':((tabNm==='KEEL')?'keel':'hyb')]++;
                 const _lL=window.cfgPoolLetter(tabNm);
-                CROWS.push({_lm:((tabNm==='TILT')?'tilt':((tabNm==='KEEL')?'keel':'hybrid')),_lc:_lmlC,_lmn:window.cfgMlNOf(GV,((tabNm==='TILT')?'tilt':((tabNm==='KEEL')?'keel':'hybrid')),x,mode),_lhow:(_lml?_lml.how:null),_lbase:_lml,
+                CROWS.push({_lm:((tabNm==='TILT')?'tilt':((tabNm==='KEEL')?'keel':'hybrid')),_sid:window.cfgStoredId(full,(tabNm==='TILT')?'tilt':((tabNm==='KEEL')?'keel':'hybrid'),x,md),_lc:_lmlC,_lmn:window.cfgMlNOf(GV,((tabNm==='TILT')?'tilt':((tabNm==='KEEL')?'keel':'hybrid')),x,mode),_lhow:(_lml?_lml.how:null),_lbase:_lml,
                       _ld:String(_reCidOf(tabNm,x,false)).replace(/[()]/g,'').replace(/\s+/g,' ').trim()+((_lL==='HR'||_lL==='HD')?(' '+_lL):''),
                       n:_cn,name:'#'+RID+' '+label,fam:tabNm,_strat:_stratNm,
                       _cid:_reCidFull(RID,tabNm,x,false),_cidTip:_reCidTip(tabNm,x,_reCidOf(tabNm,x,false),''),
@@ -46106,9 +46156,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               // board 163: stamp the ONE LABEL on every row of this run, and keep it unique inside the run
               (function(){const cnt={},seen={};
                 CROWS.forEach(function(r){if(r._run!==RID||!r._lm)return;
-                  const _lc3=(r._lm!=='raw')?window.cfgMlCell(r._lc,r._lmn):r._lc;
+                  // board 258: the STORED id only (tools/config_ids.py); a run not stamped yet prints no number, never the old set
+                  const _lc3=window.cfgIdsOf(full)?r._sid:null;
                   r._lbl=window.cfgRowLabel(_lfam,RID,_lc3,r._lm,r._ld);r._lblS=window.cfgRowLabelShort(RID,_lc3,r._lm,r._ld);
-                  r._lblTip='Configuration '+r._lbl+'. '+((r._lc==null)?('Run #'+RID+' saved no search grid this page could read, so the set number is left off rather than invented.')
+                  if(_lc3!=null){r._lblTip='Configuration '+r._lbl+'. '+window.cfgStoredTip(full,_lc3);cnt[r._lbl]=(cnt[r._lbl]||0)+1;return;}
+                  r._lblTip='Configuration '+r._lbl+'. '+(window.cfgIdsOf(full)?'No stored id for this row (logged). ':('Run #'+RID+' has no stored config ids yet, so the number is left off. '))+((r._lc==null)?('Run #'+RID+' saved no search grid this page could read, so the set number is left off rather than invented.')
                     :((r._lm==='raw')?((r._lhow==='grid')?('Set '+r._lc+' = row '+r._lc+' of run #'+RID+'’s saved search grid sorted by in-sample net, the number the ledger and paper boards print.')
                       :('Set '+r._lc+' = where this configuration’s in-sample net sorts among run #'+RID+'’s kept grid rows (it is not one of them) - the paper legs’ champion rule.'))
                      :('A '+r._lm+' row: one model applied to the trades of run #'+RID+'’s set '+r._lc+((r._lhow==='ungated')?(' - the raw configuration whose optimize-window net equals this run’s no-model twin (gate_validate.ungated_pre)'+((r._lbase&&r._lbase.crowned)?', its crowned champion':', NOT its crowned champion')):' - the run’s crowned champion, the config the engine hands its ML stage')+'. Every ML row of a run shares that one base; the words after the dot name the model.')))
@@ -50071,9 +50123,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       //   A past trade carries its own params_cell / model_variant from this ship on; an older trade of the leg's CURRENT run takes the
       //   leg's mapping; a trade of an earlier run (NOISE #304) keeps the plain run number - its set was never recorded.
       const qbLegSetWords=(key,runNo,cell,variant)=>{const n=String(runNo||'').replace(/^#/,'');if(!n)return '';
-        return '#'+n+(window.cfgCellReal(cell)?('.'+cell):(cell!=null&&cell!==''?' defaults':' set ?'))+(variant?(' '+variant):'');};
+        // board 258: the old set (frozen on the leg / the trade) shows as the run's stored id - display only
+        const _L0=qbLegParams(key,n),pc=window.cfgPaperCell(n,cell,variant,(String(_L0.run)===n)?_L0.how:'');cell=pc.c;
+        return '#'+n+(window.cfgCellReal(cell)?('.'+cell):(cell!=null&&cell!==''?' defaults':pc.w))+(variant?(' '+variant):'');};
       const qbLegFullName=(key,runNo)=>{const L=qbLegParams(key,runNo);const lbl=(QE_LEGS.find(x=>x[0]===key)||[])[1]||key;return lbl+' '+qbLegSetWords(key,L.run,L.cell,L.variant);};
-      const qbRunLinkHtml=(tag,key)=>{const n=String(tag||'').replace(/^#/,'');if(!n)return '';const L=qbLegParams(key,n);const _set=window.cfgCellReal(L.cell)?('.'+L.cell):'';
+      const qbRunLinkHtml=(tag,key)=>{const n=String(tag||'').replace(/^#/,'');if(!n)return '';const L=qbLegParams(key,n);const _pc=window.cfgPaperCell(n,L.cell,L.variant,L.how);const _set=window.cfgCellReal(_pc.c)?('.'+_pc.c):'';
         return '<span class="qbx-runlink" data-qbrunlink="'+n+'"'+(L.cell!=null?(' data-qbcell="'+L.cell+'"'):'')+' role="link" tabindex="0" title="open run #'+n+'\u2019s report on the RUNBOARD / STUDIES page'+(L.cell!=null?(' \u00b7 '+qbSetHow(L)):'')+'">#'+n+_set+'</span>'
           +(L.cell==null?' <span class="qbx-vrt" data-qbset="none">set ?</span>':(!window.cfgCellReal(L.cell)?' <span class="qbx-vrt" data-qbset="defaults">defaults</span>':''))+(L.variant?(' <span class="qbx-vrt" data-qbvariant="'+L.variant+'" title="model variant: '+(L.variant==='raw'?'no model, the strategy\u2019s own size':L.variant==='keel'?'the KEEL overlay sizes each trade':L.variant==='fixed'?'KEEL\u2019s fixed tilts, no model':L.variant)+'">'+L.variant+'</span>'):'');};
       // WHICH PARAMETER SET a leg trades: the box's leg configs (api/cloud_signal.py CROWN_LEGS / SHADOW_LEGS) carry the run number and the
@@ -51007,7 +51061,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           if(!P&&!m)return String(naS(k));
           const f=m?QE_LEGS.find(x=>x[0]===m[1].toUpperCase()):null,fam=f?f[1]:window.ledgerFamWord(k);
           const mode=(qbShInfo(k)&&qbShInfo(k).mode)||window.ledgerModeWord(P&&P.variant,(m&&m[3])||'');
-          return window.ledgerCfgLabel(fam,P?P.run:m[2],P?P.cell:null,mode);};
+          return window.ledgerPaperLabel(fam,P?P.run:m[2],P?P.cell:null,mode,P?P.how:'');};
         // v91.79: the box's switched-on forward shadow legs for the what-if KPI table (per-trade figures: these have trades)
         try{window._qbKpiFwd=qbShOnA.map(k=>{const mine=qbShOnClosed.filter(t=>t.leg===k);if(!mine.length)return null;
           const pnl=t=>+t.pnl_record||0,w=mine.filter(t=>pnl(t)>0),l=mine.filter(t=>pnl(t)<0),gw=w.reduce((a,t)=>a+pnl(t),0),gl=-l.reduce((a,t)=>a+pnl(t),0);
@@ -53842,7 +53896,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       //   ' · CASH SESSION') and any market word ('DIP ES') leave the name for the row hover
       const _legSetWords=(k,label)=>{const inl=(typeof PAPER_LEG_PARAMS!=='undefined'&&PAPER_LEG_PARAMS[k])||null;   // _legSrc is defined further down (TDZ) - the inline table only here
         const m=/#(\d+)/.exec(String(label||'')),run=(inl&&inl.run!=null)?String(inl.run):(m?m[1]:'');if(!run)return label;
-        return window.ledgerCfgLabel(window.ledgerFamWord(String(label||k)),run,inl?inl.cell:null,window.ledgerModeWord(inl&&inl.variant,label));};
+        return window.ledgerPaperLabel(window.ledgerFamWord(String(label||k)),run,inl?inl.cell:null,window.ledgerModeWord(inl&&inl.variant,label),inl?inl.how:'');};
       const _legLabel=Object.fromEntries(PAPER_LEG_DEFS.map(d=>[d.k,_legSetWords(d.k,d.label)]));
       // ── LEG FILTER (owner ask 2026-08-13) — same idea as the report's CLASSIC/NEO rail:
       // one control that narrows the WHOLE board to a single strategy. With three legs
@@ -53935,7 +53989,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       // v91.91 ONE LABEL: FAMILY #RUN.CFG MODE here too ('NOISE #422.2 raw'); a run with no recorded set reads 'set ?'
       const _paperNice=k=>{const P=(typeof PAPER_LEG_PARAMS!=='undefined'&&PAPER_LEG_PARAMS[k])||null,m=String(k).match(/^([A-Z][A-Z-]*)_(\d+)(?:_(.+))?$/);
         if(!P&&!m)return String(k).replace(/_/g,' ');
-        return window.ledgerCfgLabel(window.ledgerFamWord(m?m[1]:k),P?P.run:m[2],P?P.cell:null,window.ledgerModeWord(P&&P.variant,(m&&m[3])||''));};
+        return window.ledgerPaperLabel(window.ledgerFamWord(m?m[1]:k),P?P.run:m[2],P?P.cell:null,window.ledgerModeWord(P&&P.variant,(m&&m[3])||''),P?P.how:'');};
       _otherKeys.forEach(k=>{_legColor[k]='#8a8a8a';_legLabel[k]=_paperNice(k);});
       if(!Array.isArray(window._paperOtherOn))window._paperOtherOn=Array.isArray(APREF.paperOtherOn)?APREF.paperOtherOn.slice():[];
       if(window._paperOtherOpen==null)window._paperOtherOpen=!!APREF.paperOtherOpen;
@@ -56297,7 +56351,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             //   the three screens cannot drift apart. The text a live paper leg prints is
             //   unchanged - the variant word still rides outside the link, below - because .N
             //   keeps exactly the meaning api/paper_leg_params.py gives it.
-            +window.cfgIdText({run:n,cell:_cell})+'</span>'
+            +window.cfgIdText({run:n,cell:window.cfgPaperCell(n,_cell,_variant,_how).c})+'</span>'
             +(_cell==null?' <span class="qbx-vrt" data-p2set="none">set ?</span>':'')+(_variant?(' <span class="qbx-vrt" data-p2variant="'+_variant+'" title="model variant">'+_variant+'</span>'):'');
           const _lblHtml=/#\d+/.test(label)?_pnX(label).replace(/#(\d+)/,(m,n)=>_runLink(n)):(_pnX(label)+(_srcRun?(' '+_runLink(_srcRun)):''));
           const _op0=open[0],_opSide=_op0?_pnDir(_op0.side):'';
