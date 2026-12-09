@@ -437,6 +437,9 @@ var CASES=__CASES__, FIX=__FIX__, CANNED=__CANNED__, FIXX=__FIXX__;
         r.t3OldTabs=det?!!det.querySelector('[data-a2doors],[data-a2top3],[data-a2eqrb]'):false;
         r.t3Tag=(txt.indexOf('EQUAL RISK · every line sized')>=0);
         r.t3Factors=(txt.match(/×[0-9]/g)||[]).length;
+        // DD % (v94.45, board 259): the DD % | DD $ switch, and with no pref set the strip's worst-drawdown pill reads in %
+        r.t3DdSw=det?!!det.querySelector('[data-a2ddu="pct"]')&&!!det.querySelector('[data-a2ddu="usd"]'):false;
+        r.t3DdPct=det?Array.prototype.some.call(det.querySelectorAll('[data-pg="dd"]'),function(e){return /%$/.test(String(e.textContent||'').trim());}):false;
         // THE HOVER (#582). The sentence is the only place a reader learns what the factor was
         //   computed OFF and that DD5 here comes off a thinned curve of a known length, so it is
         //   checked separately from the factor label: a build that dropped it would satisfy both
@@ -1553,6 +1556,10 @@ def _attempt(chrome, root, alt_index, fixture):
                              'TOP 3 may have thrown and fallen back to ONE CURVE' % nm)
             if not (r.get('t3Factors') or 0):
                 fails.append('%s: EQUAL RISK is on but no TOP 3 pill carries a size factor' % nm)
+            if not r.get('t3DdSw'):
+                fails.append('%s: the DD %% / DD $ switch is missing from the funnel header' % nm)
+            if not r.get('t3DdPct'):
+                fails.append('%s: the drawdown strip is not in %% by default (its worst-drawdown pill does not end in %%)' % nm)
         if nm == 'funnel-eqr':
             if not r.get('eqrOn'):
                 fails.append('%s: EQUAL RISK was set in prefs but the chip did not read as on' % nm)
