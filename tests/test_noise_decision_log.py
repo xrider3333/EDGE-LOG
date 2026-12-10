@@ -244,22 +244,35 @@ def _strip_state(state):
     return s
 
 
-def test_step_with_and_without_logging_decides_identically(tmp_path, monkeypatch):
+# Split by leg group (12-09): the whole five-leg replay, twice, ran 111 s alone and over the
+#   5-minute post-push cap under load. Legs keep separate ledger rows and state, so each group
+#   proves the same 'logging changes no decision' property on its own: the dense NOISE_T pair
+#   and the stub need only 2 sessions (8 trades each); the crown files need 3 to trade at all.
+_DEC_GROUPS = {"dense": (("NOISE_T", "NOISE_T_LAG", "STUB"), 2),
+               "crown": (("NOISE_382", "NOISE_422_PLAIN"), 3)}
+
+
+@pytest.mark.parametrize("group", sorted(_DEC_GROUPS))
+def test_step_with_and_without_logging_decides_identically(tmp_path, monkeypatch, group):
+    names, n_sessions = _DEC_GROUPS[group]
     df = _df()
     runs = {}
     for flag in (False, True):
         monkeypatch.setattr(cs, "LOG_DECISION_BARS", flag)
         paths = _home(tmp_path, f"log_{flag}", df)
-        events = _replay(paths, _clean_legs(), df, 3, bar_sources={"5m": "webull"})
+        legs = {k: v for k, v in _clean_legs().items() if k in names}
+        events = _replay(paths, legs, df, n_sessions, bar_sources={"5m": "webull"})
         header, rows = _ledger(paths)
         runs[flag] = (events, rows, _strip_state(cs._load_state(paths)))
     (ev_off, rows_off, st_off), (ev_on, rows_on, st_on) = runs[False], runs[True]
 
     trade_rows = [r for r in rows_on if r["event"] in ("ENTRY", "EXIT")]
-    by_leg = {k: [r for r in trade_rows if r["leg"] == k] for k in _legs()}
-    assert len(by_leg["NOISE_T"]) >= 6 and by_leg["STUB"], "fixture too quiet to prove anything"
-    assert len(by_leg["NOISE_T_LAG"]) >= 6
-    assert by_leg["NOISE_382"] or by_leg["NOISE_422_PLAIN"], "no crown-file trade in the window"
+    by_leg = {k: [r for r in trade_rows if r["leg"] == k] for k in names}
+    if group == "dense":
+        assert len(by_leg["NOISE_T"]) >= 6 and by_leg["STUB"], "fixture too quiet to prove anything"
+        assert len(by_leg["NOISE_T_LAG"]) >= 6
+    else:
+        assert by_leg["NOISE_382"] or by_leg["NOISE_422_PLAIN"], "no crown-file trade in the window"
 
     # every decision field of every row and the whole state is identical
     assert [{k: e.get(k, "") for k in NON_DEC} for e in ev_off] == \
