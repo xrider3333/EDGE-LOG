@@ -57,16 +57,28 @@ def test_site_version_reads_index(tmp_path):
     assert wt.site_version(str(tmp_path / 'nope')) is None
 
 
-def test_post_push_waits_for_1300_on_market_days():
+def test_post_push_waits_for_1405_on_market_days():
+    """Owner 12-02 (no heavy Python before 14:00 MST) + MANAGER 12-10: full tiers wait for 14:05 on a
+    market day; weekends and market holidays run at once."""
     import time as _t
     import post_push_tests as pp
-    clock = [_t.struct_time((2026, 10, 29, 12, 58, 0, 3, 302, 0))]   # Thu 12:58
+    clock = [_t.struct_time((2026, 12, 10, 14, 4, 0, 3, 344, 0))]   # Thu 14:04
 
     def sleep(s):
-        clock[0] = _t.struct_time((2026, 10, 29, 13, 0, 0, 3, 302, 0))
+        clock[0] = _t.struct_time((2026, 12, 10, 14, 5, 0, 3, 344, 0))
     assert pp.wait_for_window(now=lambda: clock[0], sleep=sleep) == 60
+    one = _t.struct_time((2026, 12, 10, 13, 30, 0, 3, 344, 0))       # 13:30: the old 13:00 gate let this run
+    assert pp._is_market_day(one)
+    try:
+        pp.wait_for_window(now=lambda: one, sleep=lambda s: 1 / 0)
+        assert False, "ran at 13:30 on a market day"
+    except ZeroDivisionError:
+        pass
     sat = _t.struct_time((2026, 10, 31, 9, 0, 0, 5, 304, 0))
     assert pp.wait_for_window(now=lambda: sat, sleep=lambda s: 1 / 0) == 0
+    xmas = _t.struct_time((2026, 12, 25, 9, 0, 0, 4, 359, 0))        # Friday, market holiday
+    assert not pp._is_market_day(xmas)
+    assert pp.wait_for_window(now=lambda: xmas, sleep=lambda s: 1 / 0) == 0
 
 
 def test_post_push_one_at_a_time(tmp_path):

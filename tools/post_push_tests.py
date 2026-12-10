@@ -51,19 +51,35 @@ def alert(label, sha, tail, root):
         log('inbox post failed: %s: %s' % (type(e).__name__, e))
 
 
-AFTER_HOUR = 13                 # MST, market days (MANAGER #138, owner 10-29)
+AFTER_HOUR, AFTER_MIN = 14, 5   # MST, market days: 14:05 (owner 12-02 no heavy Python before 14:00; MANAGER 12-10 GO)
 LOCK = os.path.join(os.environ.get('EDGELOG_HOME') or r'C:\EdgeLog', 'state', 'post_push.lock')
 
 
-def wait_for_window(now=time.localtime, sleep=time.sleep):
-    """Mon-Fri before 13:00 local: wait. Returns the seconds it waited (0 = none)."""
+def _is_market_day(t):
+    """A US equity session day (weekends and NYSE/Nasdaq holidays are not); a calendar that cannot load
+    = weekday (the safe side: waiting on a holiday costs a few hours, running on a session day costs RAM)."""
+    import datetime
+    d = datetime.date(t.tm_year, t.tm_mon, t.tm_mday)
+    try:
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        if root not in sys.path:
+            sys.path.insert(0, root)
+        from api import market_calendar
+        return bool(market_calendar.is_session(d))
+    except Exception:
+        return d.weekday() < 5
+
+
+def wait_for_window(now=time.localtime, sleep=time.sleep, market_day=_is_market_day):
+    """Market day before 14:05 local (MST): wait. Weekends and market holidays run at once.
+    Returns the seconds it waited (0 = none)."""
     waited = 0
     while True:
         t = now()
-        if t.tm_wday >= 5 or t.tm_hour >= AFTER_HOUR:
+        if not market_day(t) or (t.tm_hour, t.tm_min) >= (AFTER_HOUR, AFTER_MIN):
             return waited
         if waited == 0:
-            log('market day before %02d:00 - full tiers wait' % AFTER_HOUR)
+            log('market day before %02d:%02d - full tiers wait' % (AFTER_HOUR, AFTER_MIN))
         sleep(60)
         waited += 60
 
