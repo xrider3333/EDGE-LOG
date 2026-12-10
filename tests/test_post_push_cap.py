@@ -98,3 +98,25 @@ def test_unsplittable_slow_file_stays_whole():
     files, _ = P.split_slow_files(['tests/one.py'], {'tests/one.py': 700.0}, '.',
                                   collect=lambda rel: ['tests/one.py::only'])
     assert files == ['tests/one.py']
+
+
+def test_split_pieces_cost_their_own_measured_time():
+    """12-09: test_noise_decision_log.py (300 s) was split into 14 ids costed 21 s each, so its one
+    111 s test was packed with others and the shard died at 5:00. Known per-id times win."""
+    ids = ['tests/n.py::slow'] + ['tests/n.py::t%d' % i for i in range(13)]
+    files, cost = P.split_slow_files(['tests/n.py'], {'tests/n.py': 300.0, 'tests/n.py::slow': 111.0}, '.',
+                                     collect=lambda rel: ids)
+    assert cost['tests/n.py::slow'] == 111.0
+    assert abs(cost['tests/n.py::t0'] - (300.0 - 111.0) / 13) < 1e-9
+    sh = P.make_shards(files, cost, target=120.0, max_files=P.MAX_FILES * 4)
+    assert ['tests/n.py::slow'] in sh
+
+
+def test_junit_ids_keyed_by_test_id(tmp_path):
+    x = tmp_path / 'j.xml'
+    x.write_text('<testsuites><testsuite>'
+                 '<testcase file="tests/a.py" classname="tests.a" name="test_x[1]" time="2.5"/>'
+                 '<testcase file="tests/a.py" classname="tests.a.TestK" name="test_y" time="1.0"/>'
+                 '</testsuite></testsuites>')
+    assert P._junit_secs(str(x)) == {'tests/a.py': 3.5}
+    assert P._junit_secs(str(x), ids=True) == {'tests/a.py::test_x[1]': 2.5, 'tests/a.py::TestK::test_y': 1.0}

@@ -205,8 +205,13 @@ def split_slow_files(files, secs, tmp, env=None, target=SHARD_TARGET_S, collect=
         t = float(secs.get(f, 0.0))
         ids = collect(f) if t > target else []
         if len(ids) > 1:
+            # a piece with its own measured time is costed at that (a 111 s test must not be
+            # packed as 'one fourteenth of the file'); the rest share what is left of the file
+            known = {i: float(secs[i]) for i in ids if secs.get(i) is not None}
+            rest = [i for i in ids if i not in known]
+            share = (max(t - sum(known.values()), 0.0) / len(rest)) if rest else 0.0
             for i in ids:
-                cost[i] = t / len(ids)
+                cost[i] = known.get(i, share if known else t / len(ids))
             out.extend(ids)
             log('splitting %s (%.0f s) into %d test ids' % (f, t, len(ids)))
         else:
@@ -221,14 +226,20 @@ def kill_tree(pid):
         pass
 
 
-def _junit_secs(path):
+def _junit_secs(path, ids=False):
+    """Seconds per test FILE from a junit xml; with ids=True, per test ID (file::[Class::]name)
+    instead - split_slow_files costs each piece of a split file by its own measured time."""
     try:
         import xml.etree.ElementTree as ET
         out = {}
         for tc in ET.parse(path).getroot().iter('testcase'):
             f = (tc.get('file') or '').replace('\\', '/')
             if f:
-                out[f] = out.get(f, 0.0) + float(tc.get('time') or 0)
+                k = f
+                if ids:
+                    cls = (tc.get('classname') or '').split('.')[-1]
+                    k = f + '::' + (cls + '::' if cls[:4] == 'Test' else '') + (tc.get('name') or '')
+                out[k] = out.get(k, 0.0) + float(tc.get('time') or 0)
         return out
     except Exception:
         return {}
@@ -267,6 +278,8 @@ def run_shards(tmp, shards, env, par, cap=CHECK_CAP_S, popen=subprocess.Popen, c
                 for f in sh:
                     k = f.split('::')[0]
                     learned[k] = max(learned.get(k, 0.0), float(cap) / len(sh))
+                    if '::' in f:                       # the piece itself, so the next split packs it alone
+                        learned[f] = max(learned.get(f, 0.0), float(cap) / len(sh))
             else:
                 status = 'pass' if rc in (0, 5) else 'fail'      # 5 = no tests collected
                 js = _junit_secs(junit)
@@ -275,6 +288,7 @@ def run_shards(tmp, shards, env, par, cap=CHECK_CAP_S, popen=subprocess.Popen, c
                         learned[k] = learned.get(k, 0.0) + v
                 else:
                     learned.update(js)
+                learned.update(_junit_secs(junit, ids=True))     # and every test id's own time
             try:
                 os.remove(junit)
             except Exception:

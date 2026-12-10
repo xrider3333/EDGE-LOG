@@ -168,18 +168,19 @@ def test_keel_walk_smoke(ground_truth):
 
 
 # ── 1. EXHAUSTIVE exactness: every cut point k, not a sample ─────────────────────────
-def test_build_state_and_score_match_keel_walk_at_every_cut_point(ground_truth):
+#   Still every cut point: the sweep is cut into _PARTS chunks of k (one test id each) only so
+#   the post-push runner can put them in different 5-minute shards (owner rule: no check over
+#   5 min; the whole sweep took 160 s alone and 300+ s under a 6-shard load, 12-09).
+_PARTS = 4
+
+
+@pytest.mark.parametrize("part", range(_PARTS))
+def test_build_state_and_score_match_keel_walk_at_every_cut_point(ground_truth, part):
     feats, kw = ground_truth
     sizes_full = kw["size"]
     T_sorted = kw["trades"]
-
-    names = feats[1]
-    sq_idx = names.index("sq60_on")
-    idxdt = _ARRAYS["index"]
-    fomc_hit = friday_hit = comp_hit = refit_hit = shade_hit = 0
     mismatches = []
-
-    for k in range(_N):
+    for k in range(part * _N // _PARTS, (part + 1) * _N // _PARTS):
         prefix = T_sorted[:k]
         state = K.keel_build_state(_ARRAYS, prefix, feats=feats, version="v12")
         entry_bar = int(T_sorted[k][0])
@@ -188,7 +189,22 @@ def test_build_state_and_score_match_keel_walk_at_every_cut_point(ground_truth):
         true_size = float(sizes_full[k])
         if abs(size - true_size) > 1e-12:
             mismatches.append((k, size, true_size, diag))
+    assert not mismatches, (
+        "mismatches at %d of %d cut points (first 5): %s"
+        % (len(mismatches), _N, mismatches[:5]))
 
+
+def test_exactness_sweep_covers_each_boundary(ground_truth):
+    """The chunks above together walk every k; this checks the walk actually passes through
+    each kind of boundary the design calls out (Friday entry, compressed bar, FOMC morning),
+    so 'no mismatches' cannot mean 'nothing interesting happened'. Cheap: no state builds."""
+    feats, kw = ground_truth
+    T_sorted = kw["trades"]
+    sq_idx = feats[1].index("sq60_on")
+    idxdt = _ARRAYS["index"]
+    fomc_hit = friday_hit = comp_hit = 0
+    for k in range(_N):
+        entry_bar = int(T_sorted[k][0])
         ts = idxdt[entry_bar]
         if ts.date() == _FOMC_TEST_DATE and ts.hour < 14:
             fomc_hit += 1
@@ -196,30 +212,14 @@ def test_build_state_and_score_match_keel_walk_at_every_cut_point(ground_truth):
             friday_hit += 1
         if feats[0][entry_bar, sq_idx] > 0:
             comp_hit += 1
-        if diag.get("refit"):
-            refit_hit += 1
-        if diag.get("t_fast") is not None and diag["t_fast"] < K.CFG["v12"]["shade"]["t"]:
-            shade_hit += 1
-
-    assert not mismatches, (
-        "mismatches at %d of %d cut points (first 5): %s"
-        % (len(mismatches), _N, mismatches[:5]))
-    # the exhaustive sweep is only meaningful if it actually walked through each kind of
-    # boundary the design calls out -- assert real coverage, not just "no mismatches
-    # because nothing interesting happened".
     assert friday_hit > 0, "synthetic series produced no Friday-entry trade to test"
     assert comp_hit > 0, "synthetic series produced no compressed (sq60_on) trade to test"
     assert fomc_hit > 0, "synthetic series produced no FOMC pre-statement trade to test"
-    # refit_hit is (correctly) always 0 here: keel_build_state's own end-of-walk bake-in
-    # already performs the refit due for trade k using the SAME nd keel_score_from_state
-    # will compute (no overlaps -> same-series nd == build's own n at every k, proved by
-    # the mismatch-free sweep above), so _maybe_refit's "already satisfied" branch inside
-    # keel_score_from_state never has anything left to do -- see
-    # test_maybe_refit_fires_when_due below for a direct unit test of that branch, and
-    # ml_keel.py's keel_score_from_state docstring for when it WOULD matter (an
-    # overlapping/same-bar-reversal trade list, never observed in the real #382 walk).
-    print(f"\n[exactness] {_N} cut points, 0 mismatches. friday={friday_hit} "
-         f"fomc={fomc_hit} comp={comp_hit} refit_at_score={refit_hit} shade={shade_hit}")
+    # a refit at score time is (correctly) never due here: keel_build_state's own end-of-walk
+    # bake-in already performs the refit due for trade k using the SAME nd
+    # keel_score_from_state will compute (no overlaps -> same-series nd == build's own n at
+    # every k, proved by the mismatch-free sweep above) -- see
+    # test_maybe_refit_fires_when_due below for a direct unit test of that branch.
 
 
 def test_cross_series_matches_same_series_at_the_final_trade(ground_truth):
