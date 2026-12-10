@@ -120,3 +120,30 @@ def test_junit_ids_keyed_by_test_id(tmp_path):
                  '</testsuite></testsuites>')
     assert P._junit_secs(str(x)) == {'tests/a.py': 3.5}
     assert P._junit_secs(str(x), ids=True) == {'tests/a.py::test_x[1]': 2.5, 'tests/a.py::TestK::test_y': 1.0}
+
+
+def test_file_time_never_below_its_pieces_sum():
+    """A file whose learned total fell under target is still split when its pieces' own times add
+    up over it (the 2268ea05 flip-flop: split run -> low total -> whole run -> killed)."""
+    ids = ['tests/k.py::a', 'tests/k.py::b', 'tests/k.py::c']
+    secs = {'tests/k.py': 150.0, 'tests/k.py::a': 120.0, 'tests/k.py::b': 110.0}
+    files, cost = P.split_slow_files(['tests/k.py'], secs, '.', collect=lambda rel: ids)
+    assert files == ids and cost['tests/k.py::a'] == 120.0
+
+
+def test_killed_piece_adds_to_the_file_total():
+    import itertools
+    t = itertools.count(0, 50)
+
+    class Pr:
+        def __init__(self, a):
+            self.pid, self.a = 1, a
+
+        def poll(self):
+            return None if any('hang' in x for x in self.a) else 0
+    learned = {'x': 0}
+    P.run_shards('.', [['tests/f.py::hang'], ['tests/f.py::ok']], {}, 2, cap=100,
+                 popen=lambda a, **k: Pr(a), clock=lambda: next(t), sleep=lambda s: None,
+                 kill=lambda pid: None, learned=learned)
+    assert learned['tests/f.py'] >= 100 and learned['tests/f.py::hang'] >= 100
+

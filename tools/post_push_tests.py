@@ -202,7 +202,11 @@ def split_slow_files(files, secs, tmp, env=None, target=SHARD_TARGET_S, collect=
     collect = collect or (lambda rel: collect_ids(tmp, rel, env))
     out, cost = [], dict(secs)
     for f in files:
-        t = float(secs.get(f, 0.0))
+        # a file's time is at least the sum of its own pieces' measured times: a run that split it
+        # and lost a piece to the cap can leave the file total under target, and the next run would
+        # then run it whole and die again (12-09: 2268ea05 ran keel_state / noise_decision_log whole)
+        pre = f + '::'
+        t = max(float(secs.get(f, 0.0)), sum(float(v) for k, v in secs.items() if k.startswith(pre)))
         ids = collect(f) if t > target else []
         if len(ids) > 1:
             # a piece with its own measured time is costed at that (a 111 s test must not be
@@ -277,7 +281,10 @@ def run_shards(tmp, shards, env, par, cap=CHECK_CAP_S, popen=subprocess.Popen, c
                 status = 'SLOW'
                 for f in sh:
                     k = f.split('::')[0]
-                    learned[k] = max(learned.get(k, 0.0), float(cap) / len(sh))
+                    if '::' in f:                       # a piece: ADD its share, like a passing piece adds its time
+                        learned[k] = learned.get(k, 0.0) + float(cap) / len(sh)
+                    else:
+                        learned[k] = max(learned.get(k, 0.0), float(cap) / len(sh))
                     if '::' in f:                       # the piece itself, so the next split packs it alone
                         learned[f] = max(learned.get(f, 0.0), float(cap) / len(sh))
             else:
