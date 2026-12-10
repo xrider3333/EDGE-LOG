@@ -2580,7 +2580,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='94.47';
+const VERSION='94.48';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -33727,7 +33727,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         +kpi('Trades',fi(H.n),(H.n&&H.yrs)?(fi(H.n/H.yrs)+' a year'):'','',1)
         +kpi('LB net',S.lb?fk(S.lb.net):'&ndash;',S.lb?(S.lb.pf!=null?('PF '+fn(S.lb.pf)):''):'not run',S.lb?cl(S.lb.net):'',1)
         +'</div>';
-      const tabsDef=[['overview','Summary'],['charts','Charts','performance, risk'],['deep','Deep dive','trades, config search, ML, checks'],['setup','Setup']];
+      const tabsDef=[['overview','Summary'],['charts','Charts','performance, risk, trades, config search, ML'],['deep','Deep dive','matrix, top configs, checks'],['setup','Setup']];
       const tabs='<div class="ttabs">'+tabsDef.map(t=>'<span class="ttab'+(tab===t[0]?' on':'')+'" data-teartab="'+t[0]+'">'+t[1]+(t[2]?('<small>'+t[2]+'</small>'):'')+'</span>').join('')+'</div>';
       const card=(title,note,body,pad)=>'<section class="tc"><header><h3>'+title+'</h3>'+(note?('<p>'+note+'</p>'):'')+'</header>'+(pad===false?('<div class="tw">'+body+'</div>'):('<div class="tb">'+body+'</div>'))+'</section>';
       const lg=h=>(h&&String(h).replace(/\s/g,''))?('<div class="tlg"><div style="'+X.colStyle+'">'+h+'</div></div>'):'';
@@ -33855,7 +33855,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       if(tab==='charts'){
         const pms=x=>{const t=Date.parse(x);return isFinite(t)?t:null;};
         TD.ch={id:String(d.id),hasWf:(typeof rtsHasWf==='function')?rtsHasWf(d):false,wf:pms(win.wf_split),lb:pms(lb0),S0:100000};
-        body+='<div class="tjump"><span>Jump to</span>'+[['perf','Performance'],['risk','Risk']].map(j=>'<span data-tearjump="'+j[0]+'">'+j[1]+'</span>').join('')+'</div>';
+        body+='<div class="tjump"><span>Jump to</span>'+[['perf','Performance'],['risk','Risk'],['trades','Trades'],['configs','Config search'],['ml','ML']].map(j=>'<span data-tearjump="'+j[0]+'">'+j[1]+'</span>').join('')+'</div>';
         body+='<h3 class="tsech" id="tear-s-perf" style="margin-top:4px">Performance</h3>';
         const rollC=card('Rolling 12 months','net over the trailing 12 months, and its Sortino &middot; daily series, one contract','<div class="tchart" data-tearc="roll"></div>');
         let fC='';
@@ -33875,17 +33875,16 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
               +'<p class="tmut" style="margin:10px 0 0;font-size:12px">% = of a $100k account. Real = the worst fall of the crowned config, its trades in the order they came (the 5 worst falls card reads the re-tuned WF chain, so its #1 can be deeper).'+(pw!=null?(' The real fall is deeper than '+fp(100-pw)+' of the reshuffles'+(pw<5?': the losses bunch together in time, so size off the real fall (the yellow sizing line on Summary does).':'.')):'')+'</p>');}}
         body+='<div class="tgrid'+(mcC?' tg2':'')+'">'+dd5C+mcC+'</div>';
       }
-      if(tab==='deep'){
-        body+='<div class="tjump"><span>Jump to</span>'+[['trades','Trades'],['configs','Config search'],['ml','ML'],['robust','Checks']].map(j=>'<span data-tearjump="'+j[0]+'">'+j[1]+'</span>').join('')+'</div>';
-        body+='<h3 class="tsech" id="tear-s-trades" style="margin-top:4px">Trades</h3>';
+      if(tab==='charts'){
+        body+='<h3 class="tsech" id="tear-s-trades">Trades</h3>';
         body+=(lgRaw(X.P.distInner)||'<div class="tmut">This run saved no trade distribution.</div>');
       }
-      if(tab==='deep'){
+      if(tab==='charts'){
         body+='<h3 class="tsech" id="tear-s-configs">Config search</h3>';const _b0=body.length;
-        body+=lgRaw(X.P.matrix)+lgRow([X.P.funnel,X.P.corr])+lgRow([X.P.p3,X.P.surr])+lg(X.P.top)+lgRow([X.P.nb,X.P.dist]);
+        body+=lgRow([X.P.funnel,X.P.corr])+lgRow([X.P.p3,X.P.surr])+lgRow([X.P.nb,X.P.dist]);
         if(body.length===_b0)body+='<div class="tmut">This run saved no config search.</div>';
       }
-      if(tab==='deep'){
+      if(tab==='charts'){
         body+='<h3 class="tsech" id="tear-s-ml">ML</h3>';
         // ML: does a trade filter or a sizing model beat the plain strategy? every row is the SAME trades, filtered or re-sized
         if(!hasML)body+='<div class="tmut">This run has no ML test. A validate run adds one: gate models that skip trades, and sizing models that lean on the better ones.</div>';
@@ -33903,6 +33902,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           if(K)vars.push({nm:'KEEL'+(K.version?(' '+E(K.version)):''),note:E(K.scheme||'sizing model')+(n(K.trust_mean)!=null?(' &middot; trust '+fn(K.trust_mean)):''),pre:gs(K.pre),wl:gs(K.wf_lb),lb:gs(K.lockbox),rec:n(K.pre_rec),kept:n(K.kept_pre),size:n(K.avg_size)});
           const dlt=(v,u)=>(v==null||u==null)?'':(' <span class="'+(v>=u?'tpos':'tneg')+'" style="font-weight:400;font-size:11px">'+(v>=u?'+':'')+(v-u).toFixed(2)+'</span>');
           const vdTxt=String(G.verdict||'').replace(/[^\x20-\x7e]+/g,' - ').replace(/\s+/g,' ').trim();
+          {const vb=vars.filter(v=>v.rec!=null);if(vb.length>1){TD.mlv=vb.map(v=>({v:v.rec,l:String(v.nm).replace(/<[^>]*>/g,''),tip:String(v.nm).replace(/<[^>]*>/g,'')+'\nNet / max DD '+v.rec.toFixed(2)+(v.pre&&v.pre.net!=null?('\nNet $'+Math.round(v.pre.net*mlt).toLocaleString('en-US')):'')+'\nIS + WF, before LB'}));
+            body+='<div class="tgrid">'+card('Net / max DD by version','one bar per version &middot; IS + WF, before LB &middot; higher is better','<div class="tchart" data-tearc="mlv"></div>')+'</div>';}}
           if(vars.length)body+='<div class="tgrid">'+card('Does ML earn its keep?',(G.gate_earns_pre===false?'<span class="tst"><span class="tdot warn"></span>No lift</span>':(G.gate_earns_pre===true?'<span class="tst"><span class="tdot ok"></span>Gate earns</span>':'')),
             '<table class="tt"><thead><tr><th>Version</th><th class="l">What it does</th><th>Trades kept</th><th>Avg size</th><th class="wf">Net / max DD<small>IS + WF</small></th><th>Net<small>IS + WF</small></th><th>PF</th><th>Sortino</th><th>Net<small>WF + LB</small></th><th>Net<small>LB</small></th></tr></thead><tbody>'
             +vars.map(v=>'<tr><td style="font-weight:600">'+v.nm+'</td><td class="why" style="min-width:180px">'+v.note+'</td><td>'+fi(v.kept)+((v.kept!=null&&U.n&&!v.base)?(' <span class="tmut">'+Math.round(v.kept/U.n*100)+'%</span>'):'')+'</td><td>'+(v.size!=null?('x'+fn(v.size)):'&ndash;')+'</td><td class="wf">'+fn(v.rec)+(v.base?'':dlt(v.rec,uRec))+'</td><td class="'+cl(v.pre.net)+'">'+fk(v.pre.net!=null?v.pre.net*mlt:null)+'</td><td>'+fn(v.pre.pf)+'</td><td>'+fn(v.pre.so)+'</td><td class="'+cl(v.wl.net)+'">'+fk(v.wl.net!=null?v.wl.net*mlt:null)+'</td><td class="'+cl(v.lb.net)+'">'+fk(v.lb.net!=null?v.lb.net*mlt:null)+'</td></tr>').join('')
@@ -33918,6 +33919,10 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         }
       }
       if(tab==='deep'){
+        body+='<div class="tjump"><span>Jump to</span>'+[['search','Matrix and top configs'],['robust','Checks']].map(j=>'<span data-tearjump="'+j[0]+'">'+j[1]+'</span>').join('')+'</div>';
+        body+='<h3 class="tsech" id="tear-s-search" style="margin-top:4px">Matrix and top configs</h3>';const _b2=body.length;
+        body+=lgRaw(X.P.matrix)+lg(X.P.top);
+        if(body.length===_b2)body+='<div class="tmut">This run saved no config table.</div>';
         body+='<h3 class="tsech" id="tear-s-robust">Checks</h3>';const _b1=body.length;
         const ord={bad:0,warn:1,info:2,ok:3},lab={ok:'Pass',warn:'Caution',bad:'Flag',info:'Note'};
         const openK=window._diagOpenKey;
@@ -33947,10 +33952,10 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       const f$=v=>(v<0?'-$':'$')+Math.abs(Math.round(v)).toLocaleString('en-US');
       const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
       const nice=(max,k)=>{const raw=(max||1)/(k||4),p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<=1?1:(m<=2?2:(m<=2.5?2.5:(m<=5?5:10))))*p;};
-      const bars=(el,items,H)=>{const Wd=el.clientWidth||600,pL=46,pR=6,pT=14,pB=34,iw=Wd-pL-pR,ih=H-pT-pB;
+      const bars=(el,items,H,fmt)=>{const fy=fmt||fk;const Wd=el.clientWidth||600,pL=46,pR=6,pT=14,pB=34,iw=Wd-pL-pR,ih=H-pT-pB;
         const mx=Math.max.apply(null,[0].concat(items.map(i=>i.v))),mn=Math.min.apply(null,[0].concat(items.map(i=>i.v))),stp=nice(Math.max(mx,-mn),3);
         const top=Math.ceil(mx/stp)*stp||stp,bot=Math.floor(mn/stp)*stp,y=v=>pT+(top-v)/((top-bot)||1)*ih,bw=iw/items.length,w=Math.max(2,Math.min(46,bw-6));
-        let g='';for(let v=bot;v<=top+1e-9;v+=stp)g+='<line x1="'+pL+'" x2="'+(Wd-pR)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--border)" stroke-width="'+(Math.abs(v)<1e-9?1.2:.6)+'"/><text x="'+(pL-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+fk(v)+'</text>';
+        let g='';for(let v=bot;v<=top+1e-9;v+=stp)g+='<line x1="'+pL+'" x2="'+(Wd-pR)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--border)" stroke-width="'+(Math.abs(v)<1e-9?1.2:.6)+'"/><text x="'+(pL-8)+'" y="'+(y(v)+4)+'" text-anchor="end">'+fy(v)+'</text>';
         const every=Math.ceil(items.length/Math.max(1,Math.floor(iw/52)));
         items.forEach((it,i)=>{const x=pL+i*bw+(bw-w)/2,y0=y(0),y1=y(it.v),h=Math.max(1,Math.abs(y1-y0));
           g+='<rect x="'+x+'" y="'+Math.min(y0,y1)+'" width="'+w+'" height="'+h+'" rx="2" fill="var(--'+(it.v<0?'red':'green')+')"><title>'+esc(it.tip||'')+'</title></rect>';
@@ -34157,7 +34162,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         el.innerHTML='<table class="tt"><thead><tr><th>Sizing</th><th>WF ROC %/yr</th><th>WF DD %</th><th>LB ROC %/yr</th><th>LB DD %</th><th>Fwd ROC %/yr</th><th>Fwd DD %</th></tr></thead><tbody>'+rows+'</tbody></table>'
           +'<div class="tmut" style="font-size:12px;padding:8px 14px 12px">Start $100k. Fixed position: every trade at its tested size, ROC = average yearly net over $100k. Fixed 1% risk: each trade risks 1% of equity on its stop (contracts rounded down, capped), ROC = compound yearly growth. DD % = the deepest fall from a running high, over that high. WF = the re-tuned chain, LB = the crowned config, Fwd = the crowned config after the run end date (trades still open left out). Hover a dash for why.</div>';};
       root.querySelectorAll('[data-tearc]').forEach(el=>{try{const k=el.getAttribute('data-tearc');
-        if(k==='sz'){if(TD.sz)sizing(el,TD.sz);}else if(k==='roll'){if(TD.ch)roll(el,TD.ch);}else if(k==='dd5'){if(TD.ch)dd5(el,TD.ch);}else if(k==='hero'){if(TD.hero)hero(el,TD.hero);}else if(k==='eq'&&TD.eq)equity(el,TD.eq);else if(k==='folds'&&TD.folds)bars(el,TD.folds,176);else if(Array.isArray(TD[k])&&TD[k].length)bars(el,TD[k],176);}catch(e){console.error('tearsheet chart failed',e);}});
+        if(k==='sz'){if(TD.sz)sizing(el,TD.sz);}else if(k==='roll'){if(TD.ch)roll(el,TD.ch);}else if(k==='dd5'){if(TD.ch)dd5(el,TD.ch);}else if(k==='hero'){if(TD.hero)hero(el,TD.hero);}else if(k==='eq'&&TD.eq)equity(el,TD.eq);else if(k==='folds'&&TD.folds)bars(el,TD.folds,176);else if(k==='mlv'&&TD.mlv)bars(el,TD.mlv,176,v=>(+v).toFixed(1));else if(Array.isArray(TD[k])&&TD[k].length)bars(el,TD[k],176);}catch(e){console.error('tearsheet chart failed',e);}});
     };
     if(!window._tearRz){window._tearRz=1;let _tz;window.addEventListener('resize',()=>{clearTimeout(_tz);_tz=setTimeout(()=>{if(document.querySelector('[data-tearc]'))window._tearDraw(document);},150);});}
     const runDetail=(d)=>{
@@ -60571,7 +60576,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       content.querySelectorAll('[data-teardlim]').forEach(c=>{c.onchange=()=>{savePref('tearDdLim',+c.value);renderApp();};});
       if(!window._tearReqL){window._tearReqL=1;document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('.tear [data-rts-req]');if(t)setTimeout(()=>{try{window._tearDraw(document);}catch(_e){}},80);});}
       // TEARSHEET jump links: go to a section of Deep dive (switching to it first when on Summary)
-      content.querySelectorAll('[data-tearjump]').forEach(j=>{j.onclick=(e)=>{e.stopPropagation();const k=j.dataset.tearjump,t=document.getElementById('tear-s-'+k);if(t){t.scrollIntoView({block:'start',behavior:'smooth'});return;}window._tearJump=k;savePref('tearTab','deep');renderApp();};});
+      content.querySelectorAll('[data-tearjump]').forEach(j=>{j.onclick=(e)=>{e.stopPropagation();const k=j.dataset.tearjump,t=document.getElementById('tear-s-'+k);if(t){t.scrollIntoView({block:'start',behavior:'smooth'});return;}window._tearJump=k;savePref('tearTab',(k==='search'||k==='robust')?'deep':'charts');renderApp();};});
       if(window._tearJump){const _tj=window._tearJump;window._tearJump=null;setTimeout(()=>{const t=document.getElementById('tear-s-'+_tj);if(t)t.scrollIntoView({block:'start'});},60);}
       // TEARSHEET: tab + breakdown picks are saved settings; its charts draw now, at the real width
       content.querySelectorAll('[data-teartab]').forEach(b=>{b.onclick=()=>{savePref('tearTab',b.dataset.teartab);renderApp();};});
