@@ -1106,6 +1106,8 @@ select option:checked{background:var(--bg3);color:var(--text)}
 #res-detail span[data-reptab]{box-shadow:none!important;border-radius:0!important;margin:0!important;padding:7px 12px!important;font-size:10px!important;font-weight:700!important;letter-spacing:1.4px!important;color:var(--text4)!important;background:transparent!important;border-bottom:1.6px solid transparent}
 #res-detail span[data-reptab]:hover{color:var(--text)!important}#res-detail span[data-reptab][data-on]{color:var(--text)!important;border-bottom-color:var(--text)}
 /* Runs side list: its search, pickers and All / Pass / Weak / Fail set */
+.prrail{font-size:10px!important}.prrail .prh b{font-size:10px!important}.prrail .prh span{font-size:8.5px!important}.prrail .prr{padding:4px 6px!important;gap:7px!important}.prrail .pr1{font-size:10px!important;gap:5px!important}.prrail .pr1 b{font-size:10px!important}.prrail .pr2,.prrail .prs,.prrail .prl{font-size:8.5px!important}.prrail .prn b{font-size:10px!important;font-weight:400!important}.prrail .prn small{font-size:8px!important}
+.prrail .prh select{margin-left:auto;margin-right:8px;background:transparent;border:0;outline:0;color:var(--text4);font:inherit;font-size:8.5px;cursor:pointer;padding:0}.prrail .prh select option{background:var(--bg2);color:var(--text)}
 .prrail .pri{height:18px!important;border-radius:6px!important}.prrail .pri input,.prrail .pri select{font-size:8.5px!important;height:16px!important}
 .prrail .prseg{height:18px;box-sizing:border-box;padding:0!important;gap:0!important;border-radius:7px!important;background:transparent!important;border:1px solid var(--border)!important}
 .prrail .prseg span{font-size:8.5px!important;line-height:16px;padding:0 6px!important;border-radius:999px!important;color:var(--text5)!important}
@@ -2751,7 +2753,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='94.94';
+const VERSION='94.95';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2772,6 +2774,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'94.95',date:'2026-12-11',notes:['RESULTS (CLASSIC): 2A-2D sit under the 1E matrix and 2H / 2I under 2F, so section 2 is two columns; the cautions fold into the ROBUSTNESS menu at the left of the header; the split-layout buttons join COLUMNS at the right and the empty row under the nav is gone.','2A crown bar is yellow; 2F lines use an eight-colour worst-to-best ramp with a key; SURFACE 2 opens in 3-D again; the Runs list is smaller and its right-hand figure is your pick (Auto, ROC $30k, Net $, Sortino, DD %, DD5).']},
 {v:'94.94',date:'2026-12-11',notes:['RESULTS: the section 2 chart-text pass does one layout read per redraw and skips charts whose box did not change, so dragging the window or a divider stays smooth.']},
 {v:'94.93',date:'2026-12-11',notes:['RESULTS: 1B daily bars no longer let one outsized day flatten every other day (scale = ordinary days; a bigger day is cut at the edge with a light cap, true figure on hover); 2E flat heat map has no blank bands; 2A axis titles sit where the other charts put theirs; tiny 2G cells drop their unreadable numbers.']},
 {v:'94.92',date:'2026-12-11',notes:['RESULTS section 2: chart numbers and labels drawn at one size and true shape; 2A highlights the mean and crown bars (IS max and marker lines gone); 2E 3-D surface gets a shaded curtain to the floor and one 3D switch for both surfaces; 2F lines coloured worst to best; 2I matches 2H; Robustness column and column labels removed (checks stay in the header menu).','RESULTS section 1: ROC @ $30K DD added to the 1E table, scatter and KPI views; CONFIG FUNNEL options sit on the title row; every selector is smaller.']},
@@ -25901,7 +25904,7 @@ function renderApp(){
         let thits='';
         // owner 12-11: no IS max line and no marker lines - the bar that holds the mean and the bar that holds each crown are filled in the key colour
         const _bOf=x=>Math.min(nb-1,Math.max(0,Math.floor((x-lo)/span*nb))),_hlB={};_hlB[_bOf(mean)]='var(--blue)';
-        (Array.isArray(xmarks)?xmarks:[]).forEach(m=>{const xv=(+m.v)*mult;if(xv>lo&&xv<hi)_hlB[_bOf(xv)]=m.col;});
+        (Array.isArray(xmarks)?xmarks:[]).forEach(m=>{const xv=(+m.v)*mult;if(xv>lo&&xv<hi)_hlB[_bOf(xv)]='var(--yellow)';});
         const tbars=bins.map((c,i)=>{const h=c>0?Math.max(1.5,(c/yMax)*TPH):0,x=i*tbw,blo=lo+span*i/nb,bhi=lo+span*(i+1)/nb,bc=lo+span*(i+0.5)/nb,col=bc>=0?'#1d9e75':'#e24b4a';thits+='<rect x="'+x.toFixed(2)+'" y="0" width="'+tbw.toFixed(2)+'" height="'+TH+'" fill="transparent" style="cursor:pointer" data-tip="'+fmtUsd(Math.round(blo))+' to '+fmtUsd(Math.round(bhi))+' net<br><b>'+c+'</b> config'+(c===1?'':'s')+'"/>';return c>0?'<rect x="'+(x+0.2).toFixed(2)+'" y="'+(TH-h).toFixed(1)+'" width="'+Math.max(0.8,tbw-0.4).toFixed(2)+'" height="'+h.toFixed(1)+'" fill="'+(_hlB[i]||col)+'" opacity="'+(_hlB[i]?1:0.5)+'"'+(_hlB[i]?' data-2ahl="1"':'')+'/>':'';}).join('');
         const tgrid=[0.25,0.5,0.75,1].map(fr=>'<line x1="0" y1="'+(TH-fr*TPH).toFixed(1)+'" x2="'+TW+'" y2="'+(TH-fr*TPH).toFixed(1)+'" stroke="var(--border)" stroke-width="0.5" opacity="0.4" vector-effect="non-scaling-stroke"/>').join('');
         let tbell=[];for(let i=0;i<=160;i++){const x=lo+span*i/160,y=pdf(x)*n*binW;tbell.push(TXv(x).toFixed(1)+','+Math.max(0,TH-(y/yMax)*TPH).toFixed(1));}
@@ -25934,7 +25937,7 @@ function renderApp(){
         //   deploy-book run) still claimed a crown it never earned.
         const _labOfM=m=>{const p=String(m.lab||'👑 crown').split(' ');return [p[0],p.slice(1).join(' ')||'crown'];};
         const _keyItems=[['&#9632;','mean',mean,'var(--blue)']];
-        (Array.isArray(xmarks)?xmarks:[]).forEach(m=>{const xv=(+m.v)*mult,L=_labOfM(m);_keyItems.push([L[0],L[1],xv,m.col]);});
+        (Array.isArray(xmarks)?xmarks:[]).forEach(m=>{const xv=(+m.v)*mult,L=_labOfM(m);_keyItems.push([L[0],L[1],xv,'var(--yellow)']);});
         const tover=[-2,-1,1,2].map(k=>{const xx=mean+k*sd;return (xx>lo&&xx<hi)?tlbl(xx,'top:2px;transform:translateX(-50%);font-size:8px;color:var(--text5);',(k>0?'+':'')+k+'σ'):'';}).join('')
           +((lo<0&&hi>0)?tlbl(0,'bottom:2px;transform:translateX(-50%);font-size:8px;color:var(--text4);','BE'):'')
           +'<div style="position:absolute;top:3px;left:6px;background:color-mix(in srgb,var(--bg1) 82%,transparent);border:1px solid var(--border);border-radius:6px;padding:2px 6px;font-size:7.5px;line-height:1.55;pointer-events:none">'
@@ -31639,10 +31642,11 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       const pts=points.map((p,i)=>({p,_i:i})).sort((a,b)=>a.p.pnl-b.p.pnl);   // best drawn last (on top)
       // owner 12-11 ("cant see the correlation, all the lines are the same colour"): colour = the config's RANK on net $ - worst red, middle amber, best green -
       //   and the middle of the pack is drawn faint, so where the winners and the losers cross each axis stands out
-      const _pcN=Math.max(1,pts.length-1),_pcRk=q=>{const a=[226,75,74],m=[232,190,88],b=[33,193,121],t=q<0.5?q*2:(q-0.5)*2,c0=q<0.5?a:m,c1=q<0.5?m:b;return 'rgba('+[0,1,2].map(i=>Math.round(c0[i]+(c1[i]-c0[i])*t)).join(',')+',';};
+      const _pcN=Math.max(1,pts.length-1),_pcStops=[[215,48,62],[244,109,67],[253,190,80],[166,217,106],[38,196,130],[44,170,205],[66,120,245],[150,95,255]],
+        _pcRk=q=>{const f=Math.max(0,Math.min(1,q))*(_pcStops.length-1),i=Math.min(_pcStops.length-2,Math.floor(f)),t=f-i,a=_pcStops[i],b=_pcStops[i+1];return 'rgba('+[0,1,2].map(j=>Math.round(a[j]+(b[j]-a[j])*t)).join(',')+',';};
       const lines=pts.map(({p,_i},_ri)=>{const ys=axes.map(k=>Y(k,k==='pnl'?p.pnl*mult:p[k]));
         const dd=ys.map((y,i)=>(i?'L':'M')+ax(i).toFixed(1)+' '+y.toFixed(1)).join(' ');
-        const _q=_ri/_pcN,col=_pcRk(_q),op=(0.12+0.6*Math.abs(2*_q-1)).toFixed(2);
+        const _q=_ri/_pcN,col=_pcRk(_q),op=(0.2+0.55*Math.abs(2*_q-1)).toFixed(2);
         const tip='net <b style=&quot;color:'+(p.pnl>=0?'#1d9e75':'#e24b4a')+'&quot;>'+fmtUsd(Math.round(p.pnl*mult))+'</b><br>'+keys.map(k=>_pp(k)+' <b>'+rnd(p[k])+'</b>').join(' · ');
         return '<path class="pcline" data-cfg="'+_i+'" data-ys="'+ys.map(y=>y.toFixed(1)).join(',')+'" data-net="'+Math.round(p.pnl*mult)+'" d="'+dd+'" fill="none" stroke="'+col+op+')" stroke-width="0.6" style="pointer-events:stroke;transition:opacity .12s" data-tip="'+tip+'"/>';}).join('');
       // DATA-POINT dots: one dot per config at its crossing on every axis, so brushing an axis
@@ -31665,7 +31669,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         return '<rect class="pc-track" data-ax="'+i+'" data-key="'+k+'" data-mn="'+dom[k][0]+'" data-mx="'+dom[k][1]+'" data-ylo="'+(H-padB)+'" data-yhi="'+padT+'" x="'+(x-8).toFixed(1)+'" y="'+padT+'" width="16" height="'+((H-padB)-padT).toFixed(1)+'" fill="transparent" style="cursor:ns-resize"/>'
           +'<rect class="pc-brush" data-ax="'+i+'" x="'+(x-6).toFixed(1)+'" y="0" width="12" height="0" fill="var(--blue)" fill-opacity="0.2" stroke="var(--blue)" stroke-width="0.6" rx="2" style="display:none;pointer-events:none"/>';}).join('');
       const _pcTip='Every tested config drawn as one line across a vertical axis per parameter, ending on the NET $ axis — green lines made money, red lost. Lines that bunch through the same parameter values = the settings winners share. DRAG up/down on any axis to brush a range (lines outside grey out, and the scatter dots dim with them); click an axis to clear its brush. Below: per-knob PDP curves — the smoothed avg $ each parameter produces on its own, sorted by influence.';
-      return (tag?'<div style="margin:8px 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;overflow:hidden;font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px;min-height:22px">'+tag+' '+_infoIc('<div style="color:var(--text2)">'+_pcTip+'</div>')+' PARALLEL COORDS <span style="font-weight:400;color:var(--text4);font-size:8px;flex-shrink:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">· <span class="pc-count" data-total="'+points.length+'">'+points.length+' configs</span></span>'+(hdrCtl?'<span style="margin-left:auto;display:inline-flex;gap:5px;align-items:center;flex-shrink:0">'+hdrCtl+'</span>':'')+'</div>':'<div class="lbl" title="'+_pcTip+'" style="cursor:help;margin:8px 0 6px">PARALLEL COORDS · <span class="pc-count" data-total="'+points.length+'">'+points.length+' configs</span> <span style="font-size:9px;color:var(--text4);font-weight:400">ⓘ</span></div>')
+      return (tag?'<div style="margin:8px 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;overflow:hidden;font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px;min-height:22px">'+tag+' '+_infoIc('<div style="color:var(--text2)">'+_pcTip+'</div>')+' PARALLEL COORDS <span style="font-weight:400;color:var(--text4);font-size:8px;flex-shrink:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">· <span class="pc-count" data-total="'+points.length+'">'+points.length+' configs</span></span><span data-pckey title="line colour = where the config ranks on net $" style="display:inline-flex;align-items:center;gap:4px;font-weight:400;font-size:8px;letter-spacing:0;color:var(--text5);flex-shrink:0">worst<span style="width:64px;height:4px;border-radius:2px;background:linear-gradient(90deg,'+_pcStops.map(c=>'rgb('+c.join(',')+')').join(',')+')"></span>best</span>'+(hdrCtl?'<span style="margin-left:auto;display:inline-flex;gap:5px;align-items:center;flex-shrink:0">'+hdrCtl+'</span>':'')+'</div>':'<div class="lbl" title="'+_pcTip+'" style="cursor:help;margin:8px 0 6px">PARALLEL COORDS · <span class="pc-count" data-total="'+points.length+'">'+points.length+' configs</span> <span style="font-size:9px;color:var(--text4);font-weight:400">ⓘ</span></div>')
         +(function(){const _pm=dom['pnl'],_mY=((padT+(H-padB))/2).toFixed(1);
           // NET $ scale labels live IN the svg's right gutter (shared §2 chrome) so the plot
           //   width lines up with 2a/2b above it.
@@ -35117,6 +35121,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // the numbered checklist "tiles" now live INLINE in the header (fill the middle, squish to fit)
         +'<span id="res-pills" data-warnstrip style="display:flex;gap:5px;align-items:center;flex:1 1 auto;min-width:40px;overflow:hidden"><!--HDRCHIPS--></span>'
         +'<span style="display:flex;gap:6px;align-items:center;flex:0 0 auto;padding-left:4px">'
+          +(function(){var rv=(APREF.resView==='stack')?'stack':'side';return '<span data-resviewgrp title="split layout" style="display:inline-flex;gap:1px;align-items:center">'+[['side','&#9703;','Side-by-side split'],['stack','&#9636;','Stacked layout']].map(function(o){var on=rv===o[0];
+            return '<button data-resview="'+o[0]+'" title="'+o[2]+'" onclick="savePref(\'resView\',\''+o[0]+'\');renderApp()" style="cursor:pointer;user-select:none;display:inline-flex;align-items:center;justify-content:center;width:23px;height:21px;padding:0;border:0;border-radius:6px;font-family:inherit;font-size:11px;line-height:1;background:'+(on?'color-mix(in srgb,var(--text) 12%,transparent)':'transparent')+';color:'+(on?'var(--text)':'var(--text4)')+'">'+o[1]+'</button>';}).join('')+'</span>';})()
           +((_repLay==='classic'||_repLay==='neo')?_colSel:'')+_actSelHtml()
         +'</span>'
         +'</div>';
@@ -35236,7 +35242,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       const _corr=corrPanelHtml(d.points,_cfgN+'H',d.relationship,(d.surrogate&&d.surrogate.knob_screen));
       // 2E is view-toggleable (APREF.hm3d, DEFAULT 3-D per owner): flat heatmap ⇄ 3-D surface.
       if(!APREF.flat2eV1){APREF.hm3d=0;APREF.sc3d=0;APREF.flat2eV1=1;try{localStorage.setItem('augurPrefs',JSON.stringify(APREF));}catch(_f2e){}}
-      const _hm3dOn=(APREF.hm3d==null?0:+APREF.hm3d);
+      const _hm3dOn=(APREF.hm3d==null?(String(APREF.p3view||'')==='i'?1:0):+APREF.hm3d);
       const _hm=(_hm3dOn?surface3dPanelHtml(_PTS,mlt,_cfgN+'E',d.best_params):heatmapPanelHtml(_PTS,mlt,_cfgN+'E'));
       // scatter is view-toggleable too (APREF.sc3d, DEFAULT 3-D per owner): raw config dots in
       //   space (two params × net $ height) ⇄ the flat scatter with density contours.
@@ -35324,6 +35330,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       //   The column HEADINGS name the group so the grouping reads without hunting.
       const _col2=_stack([_p3inner,((_parc&&_parc.replace(/\s/g,''))?((_pmBtns?'':_pmTog)+_parc):'')]);
       const _col2x=_stack([_corr,_nbInner,_barsInner,_surrInner,_topInner]);
+      // owner 12-11 ("place 2h and 2i under the 2f ... so section two just has two columns"): the CLASSIC two-column grouping
+      const _col2M=_stack([_p3inner,((_parc&&_parc.replace(/\s/g,''))?((_pmBtns?'':_pmTog)+_parc):''),_corr,_nbInner]);
+      const _col2xM=_stack([_barsInner,_surrInner,_topInner]);
       // §2 header verdict line (redesign #22): the cluster question answered up front —
       //   neighbours held / plateau agreement / PBO, colored, before any chart is read.
       const _pboR=(d.validate&&d.validate.pbo&&d.validate.pbo.pbo!=null)?d.validate.pbo.pbo:((d.pbo&&d.pbo.pbo!=null)?d.pbo.pbo:null);
@@ -35459,7 +35468,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const rows=_chips.map(c=>{const dot=_dcDot(c);return '<span data-hdrchip="'+c.k+'" title="'+q(c.q)+'" style="display:flex;align-items:center;gap:8px;padding:4px 12px;font-size:8.5px;cursor:pointer;white-space:nowrap"><span style="flex:0 0 6px;width:6px;height:6px;border-radius:50%;background:'+dot+'"></span><span style="flex:0 0 118px;color:var(--text3);font-weight:700;letter-spacing:.4px;overflow:hidden;text-overflow:ellipsis">'+c.nm+'</span><span style="font-weight:700;color:'+(c.cc||dot)+'">'+c.chip+'</span></span>';}).join('');
         const rob='<span style="'+_semVars+'position:relative;display:inline-flex;align-items:center;flex:0 0 auto"><span data-tbcur style="cursor:pointer;user-select:none;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);border-radius:7px;background:var(--bg1);padding:2px 8px;font-size:8.5px;font-weight:700;white-space:nowrap"><span style="color:var(--text3);letter-spacing:.8px">ROBUSTNESS</span>'+lab+' <span style="font-size:6px;color:var(--text4)">&#9660;</span></span>'
           +'<span data-tbmenu data-dvopts="hdrrob" style="'+_semVars+'display:none;position:fixed;z-index:9999;background:var(--bg2);border:1px solid var(--border);border-radius:7px;overflow:auto;max-height:70vh;box-shadow:0 6px 18px rgba(0,0,0,.45)">'+rows+'</span></span>';
-        return cau+rob;}catch(_e){console.warn('header chips',_e);return '';}})());
+        return rob;}catch(_e){console.warn('header chips',_e);return '';}})());
       const _chipHtml=c=>{const dot=_dcDot(c);const open=window._diagOpenKey===c.k;
         return '<div data-diagchip="'+c.k+'" title="'+String(c.q||'').replace(/"/g,'&quot;')+' — click to expand" style="cursor:pointer;border-radius:8px;padding:5px 8px;background:'+(open?'color-mix(in srgb,var(--text) 10%,transparent)':'transparent')+';user-select:none">'
         +'<div style="display:flex;align-items:center;gap:6px;font-size:8.5px;color:var(--text5)"><span style="flex:0 0 6px;width:6px;height:6px;border-radius:50%;background:'+dot+'"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+c.nm+'</span></div>'
@@ -35879,6 +35888,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       //   matrix duplicate. Claiming _distInner only in that case is what stops the same stack
       //   from drawing TWICE on runs that render it up in §1.
       const _c1=_stack([_dist,(_kpiInner?_distInner:''),_dsrInner]);
+      // owner 12-11 ("2a through 2d: place under the 1e matrix"): in CLASSIC, on a run that has the 1E card, the distributions stack is drawn under 1E in section 1
+      const _s2Under1E=(_repLay==='classic'&&!!_kpiInner&&!!(_c1&&_c1.replace(/\s/g,'')));
       const _col1=(_c1&&_c1.replace(/\s/g,''))?_c1:(_eqInner?'':(_eq?('<div style="font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px;margin:8px 0 0">'+(_eqSink.info||'')+' '+(_eqSink.title||'CONFIG FUNNEL')+'</div>'+_eq):''));
       const _col2b=_col2;
       // the standalone CONFIGS card (only built when there is no 1E card for it to live inside)
@@ -35917,9 +35928,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           return sib?{id:sib.id,n:+sib.n_evaluated}:null;}catch(_e){return null;}})();
         const _sibNote=_sibLand?(' Run #'+_sibLand.id+' searched '+_sibLand.n.toLocaleString()+' configs on the same family and carries the full landscape - open that one to read it.'):'';
         const _noPop=(tag,lbl)=>_onePop?('<div style="'+_colStyle+'">'+((tag==='2E-2G'&&_gateLand)?_gateLand:_naTile(tag,lbl,'this run validated ONE pinned config (n_evaluated = 1) - nothing was searched, so there is no config landscape to draw. Re-run it as Auto-Validate with discovery (a grid or trials above 1) to get the 3-D surface, parallel coords, PDP, knob importance and neighbours.'+_sibNote))+'</div>'):'';
-        const _colsIn=[[_col1,'c2col1','1.15 1 300px','DISTRIBUTIONS','the spread &mdash; configs, trades, excursions'],
+        const _colsIn=(_s2Under1E?[[_col2M||_noPop('2E-2G','SURFACES'),'c2col2','1.5 1 340px','',''],[(_cfgSec?_stack([_cfgSec,rsRow,_col2xM]):_col2xM),'c2col3','1 1 320px','','']]:[[_col1,'c2col1','1.15 1 300px','DISTRIBUTIONS','the spread &mdash; configs, trades, excursions'],
                        [_col2b||_noPop('2E-2G','SURFACES'),'c2col2','1.5 1 340px','SURFACES &amp; CURVES','the config space drawn as geometry'],
-                       [_col3||_noPop('2H-2I','KNOBS &amp; NEIGHBOURS'),'c2col3','1.35 1 320px','BARS &amp; TABLES','ranked readouts and the numbers behind them']]
+                       [_col3||_noPop('2H-2I','KNOBS &amp; NEIGHBOURS'),'c2col3','1.35 1 320px','BARS &amp; TABLES','ranked readouts and the numbers behind them']])
                       .filter(c=>c[0]&&c[0].replace(/\s/g,''));
         if(!_colsIn.length)return _surrErr;
         const _g2=(Array.isArray(APREF.s2cols)&&APREF.s2cols.length===_colsIn.length)?APREF.s2cols.map(x=>Math.max(260,+x||260)):null;
@@ -36339,6 +36350,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             if(_cfgInnerB){_panelMatrixB='1';_panelMatrix='<div data-mtxcard="1" style="'+_cardSty+';box-sizing:border-box;overflow:visible"><div data-mtxpart="a" style="overflow:auto;box-sizing:border-box">'+_cfgInner+'</div>'
               +'<div data-tilerow="3" title="drag to resize the table above &#183; double-click = back to auto" style="cursor:ns-resize;touch-action:none"><div></div></div><div data-mtxpart="b">'+_cfgInnerB+'</div></div>';}
           }
+          var _s2Card=_s2Under1E?('<div data-ck="c2col1" data-s2under1e="1" style="'+_colStyle+';margin-top:8px">'+_c1+'</div>'):'';
           var _nCol=3;
           var _g=(Array.isArray(APREF.s1cols)&&APREF.s1cols.length===_nCol)?APREF.s1cols.map(function(x){return Math.max(260,+x||260);}):null;
           // column floor MUST match the _card min-width (260px) — a smaller floor let a squeezed
@@ -36365,10 +36377,10 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             return '<div data-colskey="s1colsT" style="display:flex;gap:2px;align-items:flex-start;flex-wrap:wrap">'
               // owner 12-11: one row - 1A on the left, the first 1E card on the right with the scatter-only card directly under it. New tile
               //   slots (3, 4) so a height dragged in the old two-row layout does not squash the cards here.
-              +_wT(0,0,'1.3 1 360px')+_panelEquity+_th(0)+'</div>'+_sp+_wT(2,1,'1 1 300px')+_panelMatrix+_panelRegime+'</div></div>';
+              +_wT(0,0,'1.3 1 360px')+_panelEquity+_th(0)+'</div>'+_sp+_wT(2,1,'1 1 300px')+_panelMatrix+_panelRegime+_s2Card+'</div></div>';
           }
           return '<div data-colskey="s1cols" style="display:flex;gap:2px;align-items:flex-start;flex-wrap:wrap">'+_w(0,'1.7 1 360px')+_panelEquity+_th(0)+'</div>'
-            +_sp+_w(1,(String(APREF.cfgTab||'')==='all'?'1.5 1 470px':'1 1 280px'))+_panelMatrix+_panelRegime+_th(1)+'</div>'
+            +_sp+_w(1,(String(APREF.cfgTab||'')==='all'?'1.5 1 470px':'1 1 280px'))+_panelMatrix+_panelRegime+_s2Card+_th(1)+'</div>'
             // v73.349 (owner: "put the 2b 2c back to where it was"): with the twin closed the third
             //   column must NOT fall back to the distributions tile on a validate run - that stack
             //   already lives in the SECTION 2 DISTRIBUTIONS column as 2B / 2C. Only a non-validate
@@ -57597,11 +57609,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _rlRows=_rlAll.length>_prShow?_rlAll.slice(0,_prShow):_rlAll;
         const _rlMon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
         const _rlDate=t=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(t||''));return m?((+m[3])+' '+_rlMon[+m[2]-1]+(m[1]===String(new Date().getFullYear())?'':(" '"+m[1].slice(2)))):'';};
+        // owner 12-11: the figure on the right is the reader's pick (APREF.rlFig); Auto = follow the sort, as before
+        const _rlFig=['roc','net','so','ddp','dd5'].indexOf(String(APREF.rlFig||''))>=0?String(APREF.rlFig):'';
+        const _rlKey=_rlFig||(fSort==='wfso'?'so':(fSort==='wfddp'?'ddp':(fSort==='wfdd5'?'dd5':(fSort==='pnl'?'net':'roc'))));
         const _rlNum=r=>{const w=_prWf4(r),T=_T(r),N=['&ndash;','',''];
-          if(fSort==='wfso')return w.so==null?N:[w.so.toFixed(2),'Sortino',''];
-          if(fSort==='wfddp')return w.ddp==null?N:[w.ddp.toFixed(1)+'%','DD %',''];
-          if(fSort==='wfdd5')return w.dd5==null?N:['~'+_dd5Usd(w.dd5),'DD5',''];
-          if(fSort==='pnl'||w.roc==null)return (T.net==null)?N:[fmtAx(T.net,1),'net',T.net<0?'neg':'pos'];
+          if(_rlKey==='so')return w.so==null?N:[w.so.toFixed(2),'Sortino',''];
+          if(_rlKey==='ddp')return w.ddp==null?N:[w.ddp.toFixed(1)+'%','DD %',''];
+          if(_rlKey==='dd5')return w.dd5==null?N:['~'+_dd5Usd(w.dd5),'DD5',''];
+          if(_rlKey==='net'||w.roc==null)return (T.net==null)?N:[fmtAx(T.net,1),'net',T.net<0?'neg':'pos'];
           return [w.roc.toFixed(1)+'%','ROC $30k',w.roc<0?'neg':'pos'];};
         const _rlRow=(r,pin)=>{const on=String(r.id)===String(d&&d.id),vd=String((r.validate&&r.validate.verdict)||'').toUpperCase(),i=stratInfo(r.strategy),nv=_rlNum(r);
           return '<div class="prr'+(on?' on':'')+'" data-run="'+_c2TagEsc(String(r.id))+'"'+(pin?' data-rfpin="1"':'')+' title="'+_c2TagEsc((vd||'no verdict')+(pin?' - opened from another screen; the filters above hide it':''))+'">'
@@ -57642,7 +57657,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           +'.prrail .prn b{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:500;line-height:1.3}.prrail .prn small{font-size:9px;color:var(--text5)}.prrail .pre{font-size:10.5px}'
           +'</style>';
         const railTile=_rlCss+'<div class="prrail">'
-          +'<div class="prh"><b>Runs</b><span>'+_rlAll.length+' of '+allRuns.length+'</span></div>'
+          +'<div class="prh"><b>Runs</b><select data-prfig title="the figure shown on the right of each run" onchange="savePref(\'rlFig\',this.value);renderApp()">'+[['','Auto'],['roc','ROC $30k'],['net','Net $'],['so','Sortino'],['ddp','DD %'],['dd5','DD5']].map(o=>'<option value="'+o[0]+'"'+(_rlFig===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select><span>'+_rlAll.length+' of '+allRuns.length+'</span></div>'
           +'<div class="prf">'
             +'<label class="pri"><span style="color:var(--text4)">&#8981;</span><input data-rfq type="text" value="'+_rfQv+'" spellcheck="false" autocomplete="off" placeholder="Search run number, family or file" title="A run number is found even when it is not one of the runs loaded here. Any other text narrows by strategy, family, market, timeframe or mode. Esc clears it.">'+(APREF.rfQ?'<span data-rfqx title="clear the search" style="cursor:pointer;color:var(--text4)">&#10005;</span>':'')+'</label>'
             +'<div class="prfr"><label class="pri"><select data-prfam title="family">'+'<option value="">All families</option>'+_famsAll.map(f=>'<option value="'+_c2TagEsc(f)+'"'+(fFam===f?' selected':'')+'>'+_c2TagEsc((famNum(f)!=null?famNum(f)+' · ':'')+f)+'</option>').join('')+'</select></label>'
@@ -61432,6 +61447,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       if(!window._dvDocClose){window._dvDocClose=1;document.addEventListener('click',function(){
         document.querySelectorAll('[data-dvopts]').forEach(o=>{o.style.display='none';});});}
       // §4 verdict chips (redesign #27): click toggles that check's full readout open/closed
+      // owner 12-11 ("remove the horizontal blank row"): with a report open its header carries the split-layout buttons, so the row under the nav that held only those two goes
+      try{const _sb=document.querySelector('.nav-subrow');if(_sb&&document.getElementById('res-head')&&document.querySelector('[data-resviewgrp]')&&_sb.children.length===1&&_sb.querySelector('#res-side'))_sb.remove();}catch(_sbe){}
       content.querySelectorAll('[data-hdrchip]').forEach(b=>{b.onclick=e=>{e.stopPropagation();window._diagOpenKey=b.dataset.hdrchip;const _tb=(APREF.repLayout==='tabs');if(_tb){savePref('repTab','checks');if(APREF.rtSlot&&APREF.rtSlot.chk&&APREF.rtSlot.chk!=='read')savePref('rtSlot',Object.assign({},APREF.rtSlot,{chk:'read'}));}renderApp();if(!_tb)setTimeout(()=>{const t=document.getElementById('res-step-diag');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});},80);};});
       content.querySelectorAll('[data-diagchip]').forEach(b=>{b.onclick=()=>{window._diagOpenKey=(window._diagOpenKey===b.dataset.diagchip)?null:b.dataset.diagchip;if(APREF.rtSlot&&APREF.rtSlot.chk&&APREF.rtSlot.chk!=='read')savePref('rtSlot',Object.assign({},APREF.rtSlot,{chk:'read'}));renderApp();};});
       // §2 3-D explorer chips (redesign #24): pick which 3-D view the single tile renders
