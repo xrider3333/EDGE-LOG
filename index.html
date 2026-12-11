@@ -2801,7 +2801,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='95.04';
+const VERSION='95.05';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -35975,8 +35975,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           const leg='<div style="font-size:8px;color:var(--text4);margin:4px 0 10px">gate_model axis: '+names.map((n,i)=>'<b>'+(i+1)+'</b>='+n).join(' &middot; ')+' &middot; height = PRE-LOCKBOX net $ per cut-off ('+pts.length+' cells); the strategy knobs were pinned, so this is the only space the run searched</div>';
           // owner 12-11 ("why is there two of them? this was supposed to be something selected"): one chart, picked beside the title
           const _glv=(APREF.glView==='scatter'?'scatter':'surface');
-          const _glSel='<select data-glview title="which view of the gate landscape to draw" onchange="savePref(\'glView\',this.value);renderApp()" style="margin-left:8px">'+[['surface','SURFACE'],['scatter','SCATTER']].map(o=>'<option value="'+o[0]+'"'+(o[0]===_glv?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>';
-          return '<div class="lbl" style="margin:0 0 6px;display:flex;align-items:center">&#9968; 2E ML GATE LANDSCAPE &mdash; model &times; cut-off'+_glSel+'</div>'+leg+(_glv==='scatter'?sc:sv)+'<div data-glnote="1" style="font-size:8.5px;color:var(--text5);margin-top:6px">one config tested &middot; 2A and 2F&ndash;2I need a searched run</div>';})();
+          const _glSel='<select data-glview title="which view of the gate landscape to draw" onchange="savePref(\'glView\',this.value);renderApp()" style="margin-left:8px;flex:0 0 auto;width:auto!important;max-width:90px">'+[['surface','SURFACE'],['scatter','SCATTER']].map(o=>'<option value="'+o[0]+'"'+(o[0]===_glv?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>';
+          return '<div class="lbl" style="margin:0 0 6px;display:flex;align-items:center;justify-content:flex-start"><span style="white-space:nowrap;flex:0 0 auto">&#9968; 2E ML GATE LANDSCAPE &mdash; model &times; cut-off</span>'+_glSel+'</div>'+leg+(_glv==='scatter'?sc:sv)+'<div data-glnote="1" style="font-size:8.5px;color:var(--text5);margin-top:6px">one config tested &middot; 2A and 2F&ndash;2I need a searched run</div>';})();
         // v73.385 (owner: "why doesnt 243 have the p2p param curve and parallel lines?"): a run
         //   that validated ONE configuration has a one-point landscape, so the param curves, the
         //   PDP finder and the surfaces genuinely cannot be drawn - there is nothing to draw them
