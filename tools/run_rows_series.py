@@ -29,6 +29,10 @@ WHERE IT GOES
 
     python tools/run_rows_series.py 482                 dry: replay, verify, write the local json only
     python tools/run_rows_series.py 482 --write         ...and publish to Firestore
+    python tools/run_rows_series.py 482 --write --gated  wait for the close first (see below)
+
+--gated (owner 12-02: no heavy python on the trading-day PC before 14:00 MST): on a weekday between 05:30 and 14:05
+Denver time the tool sleeps - before anything heavy is imported - until 14:05, then runs.
 
 Run it from the SHARED checkout (master registry + serviceAccount.json). Heavy: it re-walks every gate model - minutes
 per run, after the close only. Never prints serviceAccount.json.
@@ -272,11 +276,32 @@ def one(db, run_id, write=False, log=_say):
     return summ["built"] > 0
 
 
+def wait_for_close(log=_say, now=None, sleep=None):
+    """Sleep until 14:05 Denver on a weekday morning / session (05:30-14:05). Stdlib only. -> seconds slept."""
+    import time
+    import zoneinfo
+    tz = zoneinfo.ZoneInfo("America/Denver")
+    n = now or dt.datetime.now(tz)
+    if n.weekday() >= 5:
+        return 0
+    lo = n.replace(hour=5, minute=30, second=0, microsecond=0)
+    hi = n.replace(hour=14, minute=5, second=0, microsecond=0)
+    if not (lo <= n < hi):
+        return 0
+    secs = int((hi - n).total_seconds()) + 1
+    log("gated: trading day - sleeping %d min until 14:05 Denver" % (secs // 60))
+    (sleep or time.sleep)(secs)
+    return secs
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("runs", nargs="+")
     ap.add_argument("--write", action="store_true")
+    ap.add_argument("--gated", action="store_true")
     a = ap.parse_args(argv)
+    if a.gated:
+        wait_for_close()
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     import backfill_lb_tails as B
     db = B._db()
