@@ -92,6 +92,9 @@ def same_curve(a, b, tol=PT_TOL):
         return False
 
 
+APPROX_TOL = 0.10          # --nearest: a row's rebuilt end must sit within 10% of its saved end
+
+
 def full_for(rows_full, kind, rebuilt_cum):
     """The full curve the engine handed out for one replayed row: by identity of its saved-shape list, else by value."""
     hit = [f for k, c, f in rows_full if k == kind and c is rebuilt_cum]
@@ -111,8 +114,9 @@ def daily_points(full, exit_days):
     return acc
 
 
-def verify_row(saved_row, rebuilt_row, rows_full, kind, exit_days):
-    """-> ({day: points}, None) or (None, why)."""
+def verify_row(saved_row, rebuilt_row, rows_full, kind, exit_days, approx=False):
+    """-> ({day: points}, None) or (None, why). approx (a --nearest rebuild): the replayed curve need not be the saved one point for
+    point - it must end within APPROX_TOL of the saved curve's end, and the row is published as approximate."""
     s_eq = saved_row.get("equity") if isinstance(saved_row, dict) else None
     r_eq = rebuilt_row.get("equity") if isinstance(rebuilt_row, dict) else None
     s_cum = s_eq.get("cum") if isinstance(s_eq, dict) else None
@@ -121,6 +125,17 @@ def verify_row(saved_row, rebuilt_row, rows_full, kind, exit_days):
         return None, "the saved row has no curve"
     if not isinstance(r_cum, list):
         return None, "the replay built no curve for this row"
+    if approx:
+        full = full_for(rows_full, kind, r_cum)
+        if full is None:
+            return None, "the engine handed out no full curve for this row"
+        if len(full) != len(exit_days):
+            return None, "full curve has %d steps, the book has %d trades" % (len(full), len(exit_days))
+        gap = abs(float(full[-1]) - float(s_cum[-1]))
+        if gap > APPROX_TOL * max(1.0, abs(float(s_cum[-1]))):
+            return None, "approximate rebuild ends on %.1f, the saved curve on %.1f (more than %d%% apart)" % (
+                float(full[-1]), float(s_cum[-1]), int(APPROX_TOL * 100))
+        return daily_points(full, exit_days), None
     if not same_curve(s_cum, r_cum):
         n_bad = sum(1 for x, y in zip(s_cum, r_cum) if abs(float(x) - float(y)) > PT_TOL) if len(s_cum) == len(r_cum) else -1
         return None, ("the replayed 300-point curve is not the saved one (%s)"
@@ -191,7 +206,7 @@ def candidate_tapes(master, explicit=None):
     return out + [("backup", p) for p in found]
 
 
-def replay(plan, log=_say, tapes=None):
+def replay(plan, log=_say, tapes=None, nearest=False):
     """The champion book and the gate bake-off on the pinned window, with the full curves. -> (gv, full_out, exit_days)."""
     import backfill_lb_tails as B
     from augur_engine.data import find_master, load_master_arrays
@@ -202,6 +217,7 @@ def replay(plan, log=_say, tapes=None):
         raise B.ReplaySkip("no master for %s %s %s %s (the master registry lives in the shared checkout)"
                            % (plan["instrument"], plan["timeframe"], plan["session"], plan["source"]))
     arr = trades = None
+    best = None                                           # --nearest: the closest price file seen (trade count first, then net)
     for kind, path in candidate_tapes(master, tapes):
         try:
             a2 = load_master_arrays(dict(master, filename=os.path.abspath(path)),
@@ -218,6 +234,17 @@ def replay(plan, log=_say, tapes=None):
             arr, trades = a2, t2
             plan["tape"] = None if kind == "today" else os.path.abspath(path)
             break
+        if nearest and t2:
+            net = float(sum(float(t[2]) for t in t2 if len(t) >= 3))
+            score = (abs(len(t2) - int(plan["expect_n"])), abs(net - float(plan["expect_net"])))
+            if best is None or score < best[0]:
+                best = (score, a2, t2, kind, path, net)
+    if arr is None and nearest and best is not None:
+        _sc, arr, trades, kind, path, net = best
+        plan["tape"] = None if kind == "today" else os.path.abspath(path)
+        plan["approx"] = {"trades": [len(trades), int(plan["expect_n"])], "net": [round(net, 1), round(float(plan["expect_net"]), 1)]}
+        log("  NEAREST (owner 12-11): no price file reproduces the book exactly - using %s (%d vs %d trades, net %.1f vs %.1f pts); every row is written as APPROXIMATE"
+            % (path, len(trades), int(plan["expect_n"]), net, float(plan["expect_net"])))
     if arr is None:
         raise B.ReplaySkip("the champion book does not reproduce on today's master or any backup of it")
     full_out = {}
@@ -229,18 +256,19 @@ def replay(plan, log=_say, tapes=None):
     return gv, full_out, exit_days
 
 
-def build(doc, run_id, log=_say, replay_fn=None, tapes=None):
+def build(doc, run_id, log=_say, replay_fn=None, tapes=None, nearest=False):
     """-> (docs, summary) ; raises backfill_lb_tails.ReplaySkip when the run cannot be replayed faithfully."""
     import backfill_lb_tails as B
     plan, why = B.rebuild_plan(doc)
     if plan is None:
         raise B.ReplaySkip(why)
     saved = doc["gate_validate"]
-    gv, full_out, exit_days = replay_fn(plan, log) if replay_fn else replay(plan, log, tapes)
+    gv, full_out, exit_days = replay_fn(plan, log) if replay_fn else replay(plan, log, tapes, nearest)
+    approx = bool(plan.get("approx"))
     ok, lines = B.check_reproduction(saved, gv)
     for ln in lines:
         log("  " + ln)
-    if not ok:
+    if not ok and not approx:
         raise B.ReplaySkip("the ungated blocks do not reproduce")
     rows_full = full_out.get("rows") or []
     rows, refused = {}, {}
@@ -256,14 +284,14 @@ def build(doc, run_id, log=_say, replay_fn=None, tapes=None):
             if B.row_key(kind, s) is None or len(twins) != 1:
                 refused[key] = "no single replayed twin for this row"
                 continue
-            days, why = verify_row(s, twins[0], rows_full, kind, exit_days)
+            days, why = verify_row(s, twins[0], rows_full, kind, exit_days, approx)
             if days is None:
                 refused[key] = why
             else:
                 rows[key] = days
     sk, rk = saved.get("keel"), gv.get("keel")
     if isinstance(sk, dict) and not sk.get("error") and isinstance(sk.get("equity"), dict):
-        days, why = verify_row(sk, rk if isinstance(rk, dict) else {}, rows_full, "keel", exit_days)
+        days, why = verify_row(sk, rk if isinstance(rk, dict) else {}, rows_full, "keel", exit_days, approx)
         if days is None:
             refused["keel"] = why
         else:
@@ -271,6 +299,8 @@ def build(doc, run_id, log=_say, replay_fn=None, tapes=None):
     dates = sorted(set(exit_days))
     meta = {"trades": len(exit_days), "window": [plan["date_from"], plan["date_to"]],
             "multiplier": plan["multiplier"], "tape": plan.get("tape")}
+    if approx:
+        meta["approx"] = plan["approx"]
     docs = build_docs(run_id, rows, refused, dates, meta)
     return docs, {"built": len(rows), "refused": refused, "days": len(dates), "trades": len(exit_days)}
 
@@ -284,7 +314,7 @@ def publish(db, run_id, docs, log=_say):
     log("  published users/<uid>/runs/%s/series/{%s}" % (run_id, ",".join(d for d, _ in docs)))
 
 
-def one(db, run_id, write=False, log=_say, tapes=None):
+def one(db, run_id, write=False, log=_say, tapes=None, nearest=False):
     import backfill_lb_tails as B
     snap = B._run_ref(db, run_id).get()
     if not snap.exists:
@@ -293,7 +323,7 @@ def one(db, run_id, write=False, log=_say, tapes=None):
     doc = snap.to_dict()
     log("run %s: replaying ..." % run_id)
     try:
-        docs, summ = build(doc, run_id, log, tapes=tapes)
+        docs, summ = build(doc, run_id, log, tapes=tapes, nearest=nearest)
     except B.ReplaySkip as e:
         log("run %s: REFUSED - %s" % (run_id, e))
         return False
@@ -337,6 +367,8 @@ def main(argv=None):
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--gated", action="store_true")
     ap.add_argument("--tape", action="append", help="try ONLY this price file (repeatable), in the order given")
+    ap.add_argument("--nearest", action="store_true",
+                    help="owner 12-11: when no price file reproduces the book exactly, rebuild on the closest one and publish every row as approximate")
     a = ap.parse_args(argv)
     if a.gated:
         wait_for_close()
@@ -346,7 +378,7 @@ def main(argv=None):
     ok = True
     for rid in a.runs:
         try:
-            ok = one(db, rid, write=a.write, tapes=a.tape) and ok
+            ok = one(db, rid, write=a.write, tapes=a.tape, nearest=a.nearest) and ok
         except Exception as e:                       # one run never takes the batch down
             ok = False
             _say("run %s: FAILED - %s: %s" % (rid, type(e).__name__, e))
