@@ -1080,7 +1080,7 @@ select option:checked{background:var(--bg3);color:var(--text)}
 [data-eqcard] .rschart-box,[data-eqcard] .rschart-box>div:first-child,[data-eqcard] #eq-rs svg{border-radius:4px!important}
 [data-eqcard] [data-wfocurve]{margin-right:50px!important;padding:0!important}
 [data-eqcard] [data-pt]{line-height:13px!important;gap:5px!important;font-size:9px!important;color:var(--text3)!important}
-[data-eqcard] [data-pt] [data-tbcur],[data-eqcard] [data-pt] [data-dvcur]{padding:0 6px!important;font-size:8px!important;line-height:13px!important;border-radius:7px!important}
+#res-detail [data-eqcard] [data-pt] [data-tbcur],#res-detail [data-eqcard] [data-pt] [data-dvcur]{padding:0 6px!important;font-size:8px!important;line-height:13px!important;min-height:0!important;height:13px!important;border-radius:7px!important}
 [data-eqcard] [data-rsrow]{height:5px!important;margin:0!important}[data-eqcard] [data-rsrow]>div{width:100%!important;height:1px!important;border-radius:0!important;background:color-mix(in srgb,var(--text) 14%,transparent)!important}
 [data-eqcard]>div>div:is([style^="margin:8px 0 6px"],[style^="margin: 8px 0px 6px"]){margin:2px 0 4px!important}
 /* the 1A option line: a shorter slider and picker so title, view, GRAPH DETAIL and DRAWN share one line on a narrow card */
@@ -2631,7 +2631,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='94.81';
+const VERSION='94.82';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
