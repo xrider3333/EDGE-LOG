@@ -30,11 +30,22 @@ from datetime import datetime, timedelta, timezone
 from .nt_sync import _split_crossings   # shared position-flip splitter (close + new open)
 from .nt_sync import owner_safe         # never re-send blank owner fields for an existing trade
 
-try:
-    from zoneinfo import ZoneInfo
-    _NY = ZoneInfo("America/New_York")
-except Exception:
-    _NY = None
+# EXCHANGE CLOCK - REFUSE AT IMPORT, NEVER FALL BACK (board 278 finding 4A, owner GO 2026-12-11).
+# This used to be a try/except that set the zone to None when zoneinfo was unavailable, and every
+# use site below then had a branch returning a UTC time instead. A missing tz database therefore
+# did not fail: it silently returned UTC, 4 or 5 hours off, by a margin that changes with the
+# season. In the live path that dated a 20:00 ET after-hours fill (01:00 UTC) on the WRONG day.
+# Source: the clock defect of alphaXiv 2610.21846 (defect 4) crossed with its defect 5 (a missing
+# input falling back to a neutral-looking value). zoneinfo ships with 3.9+ and this repo runs
+# 3.13, so this import cannot fail in a working install - and if it ever does, stopping is the
+# only safe answer.
+#
+# The `_NY is None` / `is not None` guards further down are NOT removed here, deliberately: the
+# zone can no longer be None, so each is a dead branch, and sweeping ~20 of them through the live
+# order path would be a far larger diff than the fix needs. They are a tidy-up, not a defect.
+from zoneinfo import ZoneInfo
+
+_NY = ZoneInfo("America/New_York")   # never None: see the banner above
 
 import logging
 # Keep secrets out of runner.log: on any API error the SDK's client logger dumps the full
