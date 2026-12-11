@@ -2615,7 +2615,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='94.77';
+const VERSION='94.78';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2636,6 +2636,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'94.78',date:'2026-12-11',notes:['RESULTS 1A CHAMPION: the equity line is drawn from the daily series - one point per trading day, placed on its own date - when that series adds up to the saved curve. The drawdown pane and the crosshair follow it.']},
 {v:'94.77',date:'2026-12-11',notes:['RESULTS 1A: WF P&L is a choice in the 1A view menu (the walk-forward chart with daily bars and its sizing table); it no longer sits as a separate block under the chart.','RESULTS run report: every card puts its dropdowns right after the title instead of at the far edge.']},
 {v:'94.76',date:'2026-12-11',notes:['RESULTS 1C WALK-FORWARD TEST: the row of figures under the curve is one dropdown - the button shows NET, the menu lists PF, MAX DD, MAR, SHARPE, SORTINO, WIN %, TRADES, dates and folds.']},
 {v:'94.75',date:'2026-12-11',notes:['RESULTS 1A (owner 12-11): the day-by-day P&L bars are back on the equity chart, solid and on the chart $0 line, with room under it for losing days - the same picture as WALK-FORWARD P&L. A picked row draws its curve steps the same way.','RESULTS 1B DAILY: $0 sits where the data puts it; the axis shows the best and worst day.','RESULTS WALK-FORWARD P&L: CURVE / DAILY and the sizing choice are dropdowns.']},
@@ -19576,6 +19577,10 @@ if(!window._tbMenuOn){window._tbMenuOn=1;
     const r=b.getBoundingClientRect(),w=m.offsetWidth||160,h=m.offsetHeight||0;
     m.style.left=Math.round(Math.max(4,Math.min(r.left,innerWidth-w-6)))+'px';
     m.style.top=Math.round((r.bottom+3+h>innerHeight-4&&r.top-h-3>4)?(r.top-h-3):(r.bottom+3))+'px';},true);}
+// the daily series landed after 1A was drawn from the saved curve: redraw the report once (scroll kept) so the line uses it
+function _1aCurveRe(rid){try{window._1aCurveDone=window._1aCurveDone||{};if(window._1aCurveDone[rid])return;
+  if(!document.querySelector('[data-1abox][data-1acurve="saved"][data-1arid="'+rid+'"]'))return;
+  window._1aCurveDone[rid]=1;setTimeout(()=>{try{const y=window.scrollY;renderApp();window.scrollTo(0,y);}catch(e){}},0);}catch(e){}}
 function _1aBarsFill(root){try{
   try{document.querySelectorAll('[data-eqblot]').forEach(e=>{try{const B=JSON.parse(decodeURIComponent(e.getAttribute('data-eqblot')||''));if(B&&B.run_id!=null){window._1aBlotP=window._1aBlotP||{};window._1aBlotP[String(B.run_id)]=B;}}catch(_e){}});}catch(_e){}
   (root||document).querySelectorAll('g[data-1abars]').forEach(g=>{
@@ -19585,14 +19590,14 @@ function _1aBarsFill(root){try{
       // a TRADES click since then may have cached the list: look again (IndexedDB only, never the runner twice)
       if(typeof _blotGet==='function')_blotGet(rid).then(c=>{const days=(c&&c.rows)?_1aDailyFromRows(c.rows):[];
         if(days.length){C[rid]={days:days,src:'the champion trade list, summed by exit date'+(c.capped?' (capped list)':'')};
-          document.querySelectorAll('g[data-1abars="'+rid+'"]').forEach(x=>_1aBarsDraw(x,C[rid]));}}).catch(()=>{});
+          document.querySelectorAll('g[data-1abars="'+rid+'"]').forEach(x=>_1aBarsDraw(x,C[rid]));_1aCurveRe(rid);}}).catch(()=>{});
       return;}
     if(C[rid]&&C[rid].busy){_1aNote(rid,'loading bars ... (champion trade list)','wait');return;}
     C[rid]={busy:true};_1aNote(rid,'loading bars ... (champion trade list)','wait');
     const fromRep=r=>(r&&r.rows&&r.rows.length)?r:null;
     const done=c=>{const days=c?_1aDailyFromRows(c.rows):[];
       if(days.length){C[rid]={days:days,src:'the champion trade list, summed by exit date'+(c.capped?' (capped list)':'')};
-        document.querySelectorAll('g[data-1abars="'+rid+'"]').forEach(x=>_1aBarsDraw(x,C[rid]));return;}
+        document.querySelectorAll('g[data-1abars="'+rid+'"]').forEach(x=>_1aBarsDraw(x,C[rid]));_1aCurveRe(rid);return;}
       throw new Error('the trade list came back empty');};
     const ask=()=>{const B=_1aBlotPay(rid);
       if(!B||!B.strategy)throw new Error('this run carries no blotter request (older run doc)');
@@ -31609,6 +31614,21 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       let eq=_er,li=_lr;
       if(_det<1&&_er.length>40){const _m=Math.max(20,Math.round(_er.length*_det)),_s=_er.length/_m;eq=Array.from({length:_m},(_,i)=>_er[Math.min(_er.length-1,Math.round(i*_s))]);li=Math.round(_lr/_s);}
       const EW=600,EH=130,pd=6;
+      // owner 12-11: the CHAMPION line is drawn from the daily series (one point per trading day, placed on its own date) when that series
+      //   is on hand and adds up to the saved curve (within 2 %); otherwise the saved curve (about 400 points) is drawn as before. Only the
+      //   drawn copy changes - V.equity, the section totals and the stated DD figure are untouched.
+      let _tArr=null;
+      try{const _D1=(_o.rid&&!_o.alt&&window._1aDaily&&window._1aDaily[_o.rid]&&window._1aDaily[_o.rid].days)||null;
+        const _wd=x=>x?+new Date(x):0,_w0=_wd(W.optimize&&W.optimize[0]),_we=_wd(W.optimize&&W.optimize[1]),_wl=_wd((W.lockbox&&W.lockbox[0])||lb.from),_w1=_wd((W.lockbox&&W.lockbox[1])||lb.to);
+        if(_D1&&_w0&&_we&&_wl&&_w1&&_w1>_w0&&_er.length>2){
+          const _dd=_D1.filter(x=>x.t>=_w0-864e5&&x.t<=_w1+864e5),_cv=[0],_ct=[_w0];let _c=0;
+          _dd.forEach(x=>{_c+=x.v;_cv.push(_c);_ct.push(Math.min(_w1,Math.max(_w0,x.t)));});
+          const _end=_er[_er.length-1];
+          if(_dd.length>=20&&_dd.length===_D1.length&&Math.abs(_c-_end)<=Math.max(50,0.02*Math.abs(_end))){
+            let _ix=_cv.map((_,i)=>i);
+            if(_det<1&&_cv.length>40){const _m=Math.max(20,Math.round(_cv.length*_det)),_s=(_cv.length-1)/(_m-1);_ix=Array.from({length:_m},(_,i)=>Math.min(_cv.length-1,Math.round(i*_s)));}
+            eq=_ix.map(i=>_cv[i]);_tArr=_ix.map(i=>_ct[i]);li=_tArr.findIndex(t=>t>=_wl);if(li<0)li=eq.length;}}
+      }catch(_e){_tArr=null;eq=_er;li=_lr;}
       if(eq.length<=2)return '';
       // owner 12-11: a curve that never dips left no room under $0, so the day bars were parked in a strip off the zero line.
       //   With bars on, the scale always keeps about a fifth of the plot under $0 (the WALK-FORWARD P&L chart does the same).
@@ -31624,7 +31644,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       //   optimize pts across [optS,optE] and lockbox pts across [lbS,lbE] of one [optS,lbE] span.
       const timeOk=!!(optS&&optE&&lbS&&lbE&&lbE>optS);
       const T0=timeOk?optS:0,T1=timeOk?lbE:(eq.length-1);
-      const tAt=i=>{if(!timeOk)return i; if(i<li){const f=(li>1)?(i/(li-1)):0;return optS+f*(optE-optS);} const k=(eq.length-1-li);const f=(k>0)?((i-li)/k):0;return lbS+f*(lbE-lbS);};
+      const tAt=i=>{if(!timeOk)return i; if(_tArr)return _tArr[i]; if(i<li){const f=(li>1)?(i/(li-1)):0;return optS+f*(optE-optS);} const k=(eq.length-1-li);const f=(k>0)?((i-li)/k):0;return lbS+f*(lbE-lbS);};
       const xAt=v=>pd+(EW-2*pd)*((v-T0)/((T1-T0)||1));
       // v64.10 (owner): 13px of headroom above the curve so the in-plot IS/WF/LB labels never
       //   sit ON the equity line — the y-scale tops out just below the label strip.
@@ -31769,7 +31789,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       return (bare?'':'<div style="margin:13px 0 5px"><div style="font-weight:700;font-size:11px;color:var(--text2)">Champion equity + drawdown <span style="font-weight:400;color:var(--text5);font-size:9px">· best config · 1 contract</span></div><div style="font-size:8px;color:var(--text5);margin-top:1px">chronological — <span style="color:var(--green)">in-sample</span> + walk-forward, then the <span style="color:#a78bfa">lockbox</span> holdout · <span style="color:#d6557a">underwater drawdown</span> below · ⛶ expands with live crosshair</div></div>')
         +'<div id="eq-rs" style="display:flex;gap:7px;height:250px;min-height:120px;max-height:1400px;overflow:hidden;padding-bottom:3px;position:relative">'
         +'<div'+(_o.rid?(' data-1axh="'+_xhPay+'"'):'')+' style="flex:1;min-width:0;display:flex;flex-direction:column;height:100%;position:relative'+(_o.rid?';touch-action:pan-y':'')+'">'
-        +'<div data-1abox="1" style="flex:3.2;min-height:0;position:relative">'+anno+svg+_barsNote+_drawnTag+'</div>'
+        +'<div data-1abox="1"'+((_o.rid&&!_o.alt)?(' data-1acurve="'+(_tArr?'daily':'saved')+'" data-1arid="'+String(_o.rid).replace(/"/g,'')+'"'):'')+' style="flex:3.2;min-height:0;position:relative">'+anno+svg+_barsNote+_drawnTag+'</div>'
         +'<div style="height:5px"></div>'
         +'<div style="flex:1;min-height:0;position:relative">'+ddSvg+_ddTg+'</div>'
         +'<div style="height:12px">'+dateAxis+'</div>'+_xhEls+'</div>'
