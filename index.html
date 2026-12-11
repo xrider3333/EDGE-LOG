@@ -2538,35 +2538,45 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 [data-rexp] .lbl{font-size:13px!important;font-weight:500!important;color:var(--text)!important;text-transform:none}
 [data-rexp] .tile,[data-rexp] div[style*="background:var(--bg2)"][style*="border-radius:12px"]{border-color:transparent!important;background:color-mix(in srgb,var(--text) 4%,transparent)!important;border-radius:14px!important}
 /* the toolbar: one card, a row of labelled dropdowns, actions on the right */
-.rx-bar{background:color-mix(in srgb,var(--text) 4%,transparent);border-radius:14px;padding:12px 16px;margin:0 0 12px}
-.rx-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 18px}
+.rx-bar{background:color-mix(in srgb,var(--text) 4%,transparent);border-radius:12px;padding:10px 14px;margin:0 0 12px}
+.rx-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:9px 16px}
 .rx-more{margin-top:12px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--border) 55%,transparent)}
 .rx-acts{margin-left:auto;display:flex;align-items:center;gap:8px;align-self:flex-end}
 .rx-grp{display:flex;flex-direction:column;gap:4px;min-width:0}
-.rx-lbl{font-size:10px;color:var(--text4);white-space:nowrap;line-height:1}
+.rx-lbl{font-size:9.5px;color:var(--text5);white-space:nowrap;line-height:1}
 .rx-btns{display:inline-flex;flex-wrap:wrap;gap:1px}
 .rx-dd,.rx-sel,.rx-morebtn,[data-rexp] [data-reclear],[data-rexp] [data-rehelptog],[data-rexp] [data-c2marks]{
-  display:inline-flex;align-items:center;gap:6px;height:28px;box-sizing:border-box;padding:0 12px!important;border-radius:999px!important;
-  border:0!important;background:color-mix(in srgb,var(--text) 8%,transparent)!important;color:var(--text2)!important;
-  font:400 12px/1 var(--lg-sans)!important;cursor:pointer;white-space:nowrap;max-width:260px;transition:background .12s,color .12s}
-.rx-dd:hover,.rx-sel:hover,.rx-morebtn:hover,[data-rexp] [data-reclear]:hover,[data-rexp] [data-rehelptog]:hover,[data-rexp] [data-c2marks]:hover{background:color-mix(in srgb,var(--text) 13%,transparent)!important;color:var(--text)!important}
-.rx-dd.open{background:color-mix(in srgb,var(--blue) 18%,transparent)!important;color:var(--text)!important}
-.rx-dd.set{color:var(--text)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--blue) 45%,transparent)}
+  display:inline-flex;align-items:center;gap:5px;height:22px;box-sizing:border-box;padding:0 9px!important;border-radius:8px!important;
+  border:1px solid var(--border)!important;background:transparent!important;color:var(--text3)!important;text-transform:uppercase;
+  font:400 10px/1 var(--lg-sans)!important;letter-spacing:.3px!important;cursor:pointer;white-space:nowrap;max-width:220px;transition:background .12s,color .12s,border-color .12s}
+.rx-dd:hover,.rx-sel:hover,.rx-morebtn:hover,[data-rexp] [data-reclear]:hover,[data-rexp] [data-rehelptog]:hover,[data-rexp] [data-c2marks]:hover{border-color:var(--text5)!important;color:var(--text)!important}
+.rx-dd.open{background:var(--bg1)!important;border-color:var(--text4)!important;color:var(--text)!important}
+.rx-dd.set{color:var(--text)!important;background:var(--bg1)!important}
 .rx-dd svg{flex:none;opacity:.6}
 .rx-face{overflow:hidden;text-overflow:ellipsis}
 .rx-sel{appearance:auto;padding-right:8px!important;max-width:260px!important;width:auto!important}
 .rx-grp{flex:none}
-.rx-morebtn.on{background:color-mix(in srgb,var(--blue) 18%,transparent)!important;color:var(--text)!important}
-.rx-cnt{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--blue);color:var(--bg);font-size:10px}
+.rx-morebtn.on{background:var(--bg1)!important;border-color:var(--text4)!important;color:var(--text)!important}
+.rx-cnt{display:inline-flex;align-items:center;justify-content:center;min-width:13px;height:13px;padding:0 3px;border-radius:999px;background:var(--text3);color:var(--bg);font-size:8.5px}
+/* the LEDGER segmented row (.lg-seg / the 1M 3M YTD strip) and the LEDGER switch (.lg-sw) */
+.rx-seg{display:inline-flex;align-items:center;gap:1px;border:1px solid var(--border);border-radius:8px;padding:1px;height:22px;box-sizing:border-box}
+.rx-seg>button{background:transparent;border:0;height:18px;padding:0 8px;border-radius:6px;font:400 10px/1 var(--lg-sans);letter-spacing:.3px;text-transform:uppercase;color:var(--text5);cursor:pointer;white-space:nowrap}
+.rx-seg>button:hover{color:var(--text2)}
+.rx-seg>button.on{background:var(--bg1);color:var(--text);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 10%,transparent)}
+.rx-sw{position:relative;width:30px;height:17px;border-radius:9px;background:var(--border);border:none;padding:0;cursor:pointer;flex:none;margin:2px 0}
+.rx-sw::after{content:'';position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:var(--text5);transition:left .15s ease}
+.rx-sw.on{background:color-mix(in srgb,var(--green) 60%,transparent)}
+.rx-sw.on::after{left:15px;background:var(--bg)}
+.rx-grp-sw{flex-direction:row!important;align-items:center;gap:7px!important;align-self:flex-end;height:22px}
 [data-rexp] [data-reclear]{color:var(--red)!important}
 [data-rexp] [data-rehelptog]{color:var(--text4)!important}
 /* the menu */
-.rx-pop{position:fixed;z-index:10000;min-width:180px;max-width:320px;background:var(--bg2);border:1px solid color-mix(in srgb,var(--border) 60%,transparent);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:6px;font-size:12px;color:var(--text2)}
+.rx-pop{position:fixed;z-index:10000;min-width:170px;max-width:320px;font-size:11px!important;background:var(--bg2);border:1px solid color-mix(in srgb,var(--border) 60%,transparent);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:6px;font-size:12px;color:var(--text2)}
 .rx-ph{display:flex;justify-content:space-between;gap:12px;padding:4px 8px 6px;font-size:10px;color:var(--text5)}
 .rx-q{width:100%;box-sizing:border-box;margin:0 0 6px;padding:6px 9px;border-radius:8px;border:1px solid color-mix(in srgb,var(--border) 70%,transparent);background:var(--bg1);color:var(--text);font:400 12px var(--lg-sans);outline:none}
 .rx-q:focus{border-color:color-mix(in srgb,var(--blue) 60%,transparent)}
 .rx-list{max-height:min(58vh,420px);overflow-y:auto}
-.rx-opt{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:7px;cursor:pointer;white-space:nowrap;color:var(--text3)}
+.rx-opt{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:7px;cursor:pointer;white-space:nowrap;color:var(--text3)}
 .rx-opt[hidden]{display:none}
 .rx-opt:hover{background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text)}
 .rx-opt.on{color:var(--text)}
@@ -2579,7 +2589,7 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 /* the table, on the 1E matrix scale: one readable size, quiet headings, hairline rows, a hover */
 .rx-tblctl{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 14px;margin:8px 0 10px;width:100%}
 .rx-tblctl .rx-lbl{font-size:9.5px}
-.rx-tblctl .rx-dd{height:24px;font-size:11px!important;padding:0 10px!important}
+.rx-tblctl .rx-lbl{font-size:9px}
 [data-rexp] [data-rescroll]{border-color:transparent!important;border-radius:10px!important;background:color-mix(in srgb,var(--bg1) 55%,transparent)}
 [data-rexp] [data-rescroll] table{font-size:var(--fsxs)!important}
 [data-rexp] [data-rescroll] table th{font:500 9px/1.2 var(--lg-sans)!important;letter-spacing:.4px!important;color:var(--text4)!important;padding:7px 8px!important;
@@ -2590,6 +2600,9 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 [data-rexp] [data-rescroll] table tbody tr[data-rerow]:hover>td{background-color:color-mix(in srgb,var(--text) 5%,var(--bg2))}
 [data-rexp] [data-rescroll] table col{background:none!important}
 #rx-mvline{display:none}
+[data-rexp] .rx-key{gap:6px 14px!important;padding:2px 2px 8px;border-bottom:1px solid color-mix(in srgb,var(--border) 40%,transparent);margin-bottom:8px!important}
+[data-rexp] .rx-key span{font-size:10px!important;font-weight:400!important}
+[data-rexp] .rx-key svg{width:12px;height:12px}
 [data-rexp] [data-revirt],[data-rexp] [data-refitnote]{font:400 10px/1 var(--lg-sans)!important;border:0!important;border-radius:999px!important;padding:4px 9px!important;background:color-mix(in srgb,var(--text) 6%,transparent)!important;color:var(--text4)!important}
 [data-rexp] [data-c2screen],[data-rexp] [data-c2view],[data-rexp] [data-c2tab]{font-weight:400!important}
 /* owner 11-30 (board 198 item 6, from the board 197 draft): from 1100 px the four KPI tiles (Net P&L, Win rate, Profit factor, Max
@@ -2708,7 +2721,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='94.89';
+const VERSION='94.90';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2729,6 +2742,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'94.90',date:'2026-12-11',notes:['LEADERBOARD (owner 12-11): a KPI table like 1E - R / YR, MAR, PF, WIN %, TRADES and NET side by side per champion, coloured by kind; click a heading to rank on it, drag it to move the column.','EXPLORE and LEADERBOARD controls take the LEDGER look: a switch for on / off, a small outlined segmented row for short choices, a dropdown only for long lists - all one smaller size.','EXPLORE scatter: the key (what each colour and shape is) now sits on top of the chart instead of below the P&L curves.']},
 {v:'94.89',date:'2026-12-11',notes:['RESULTS section 2 in the ledger look: charts sit flat in their column (no dark boxes), a thin divider under each chart, column sub-lines gone, robustness chips are a status dot and plain text.']},
 {v:'94.88',date:'2026-12-11',notes:['EXPLORE redesigned (owner 12-11): ledger look - one toolbar of labelled dropdowns (month, source, stage, strategy, runs, config, study), the rest behind MORE FILTERS; tick-set menus stay open with checkboxes and a search box on long lists.','Table settings sit on the TABLES card, chart settings on the chart card - every pill row is a dropdown.','The table follows the 1E matrix: one readable size, quiet headings, KPI colours by kind, and drag a column heading to move it (remembered; double-click RANK to reset).']},
 {v:'94.86',date:'2026-12-11',notes:['RESULTS: the two 1E parts share one card with a thin divider (second title gone); scatter axis text small and regular at any width; Runs side list on the ledger type scale.']},
@@ -36401,7 +36415,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
     //   draw their navigation with inline styles because they could not see this, which is why
     //   the strip changed height and the page jumped as you moved between views.
     const _c2Css='<style id="c2css">'
-    +'.c2{max-width:1040px}'
+    +'.c2{max-width:1040px}.c2[data-rexp="lead"]{max-width:1120px}'
     +'.c2-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}'
     +'.c2-seg{display:inline-flex;background:var(--bg2);border:1px solid var(--border2);border-radius:9px;padding:2px;gap:2px}'
     +'.c2-seg>span{font-size:10px;font-weight:700;letter-spacing:.5px;padding:5px 11px;border-radius:7px;color:var(--text4);cursor:pointer;user-select:none;white-space:nowrap;line-height:1}'
@@ -36438,6 +36452,25 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
     +'.c2-act:hover{color:var(--text);border-color:var(--text5)}'
     +'.c2-act.on{color:var(--blue);border-color:color-mix(in srgb,var(--blue) 50%,transparent)}'
     +'.c2-note{font-size:9.5px;color:var(--text5);margin-top:8px;line-height:1.6}'
+    // owner 12-11 ("assess the ledger and make options toggles/switches look like it"): the segmented pickers take the LEDGER's
+    //   small outlined strip (the TODAY 1W 1M ... row) - Inter 10px, one thin outline, the picked one filled - on every screen
+    //   of this tab. The LEADERBOARD rows become a KPI table (c2-lbr): name, then the six 1E measures in fixed columns.
+    +'.c2-seg{background:transparent!important;border:1px solid var(--border)!important;border-radius:8px!important;padding:1px!important;gap:1px!important}'
+    +'.c2-seg>span{font:400 10px/1 var(--lg-sans)!important;letter-spacing:.3px!important;padding:4px 8px!important;border-radius:6px!important;color:var(--text5)}'
+    +'.c2-seg>span.on{background:var(--bg1)!important;color:var(--text)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 10%,transparent)!important}'
+    +'.c2-seg.sub{border:0!important;padding:0!important}.c2-seg.sub>span{border-radius:0!important;padding:7px 12px!important;box-shadow:none!important}.c2-seg.sub>span.on{background:transparent!important;box-shadow:none!important}'
+    +'.c2-lbl{font:400 9.5px/1 var(--lg-sans)!important;letter-spacing:normal!important;color:var(--text5)!important;text-transform:none}'
+    +'[data-c2top]{font:400 10px/1 var(--lg-sans)!important;letter-spacing:.3px!important;padding:4px 8px!important;border-radius:8px!important}'
+    +'[data-rexp="lead"] .c2-card{border-color:transparent;background:color-mix(in srgb,var(--text) 4%,transparent);border-radius:12px}'
+    +'.c2-row.c2-lbr{grid-template-columns:14px minmax(220px,1fr) repeat(6,minmax(54px,74px)) 14px;gap:0 10px;min-height:38px;padding:5px 14px;border-top:1px solid color-mix(in srgb,var(--border) 45%,transparent)}'
+    +'.c2-row.sub.c2-lbr{padding-left:30px}'
+    +'.c2-k{font:400 var(--fsxs)/1 var(--lg-num);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}'
+    +'.c2-k.rk{font-weight:600;font-size:calc(var(--fsxs) + 2px)}'
+    +'.c2-hd{cursor:default;min-height:28px!important;position:sticky;top:0;z-index:2;background:var(--bg2)}.c2-hd:hover{background:var(--bg2)!important}'
+    +'.c2-hd>span{font:500 9px/1.2 var(--lg-sans)!important;letter-spacing:.4px;color:var(--text4)!important;text-transform:uppercase}'
+    +'.c2-hd>.c2-k{cursor:grab;user-select:none}.c2-hd>.c2-k:hover{color:var(--text)!important}.c2-hd>.c2-k.rk{color:var(--text)!important;box-shadow:inset 0 -2px 0 var(--text4)}'
+    +'[data-rexp="lead"] .c2-nm{font-size:12px;font-weight:500}[data-rexp="lead"] .c2-pill{font:400 8.5px/1.3 var(--lg-sans);letter-spacing:.2px;padding:1px 6px}'
+    +'@media (max-width:760px){.c2-row.c2-lbr{grid-template-columns:14px minmax(140px,1fr) repeat(6,48px) 14px;overflow-x:auto}}'
     +'.c2-hold{padding:34px 20px;text-align:center;color:var(--text5);font-size:10px;letter-spacing:2px}'
     +'.c2-scroll{overflow-x:auto}'
     +'.c2-mx{border-collapse:collapse;width:100%;font-size:11px}'
@@ -45309,22 +45342,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             // the how-to is on the chip below, NOT a title on the <svg>: a title here would hang
             //   off an element whose text is the whole chart, and every check that reads a flag by
             //   its hover would then find the chart as well (caught by a4_short_window).
-            +'<svg data-rezoomsvg="1" data-replot="'+L+','+T+','+R+','+B+'" viewBox="0 0 980 '+CH+'" xmlns="http://www.w3.org/2000/svg" aria-label="'
-            +_reEsc('scatter chart - scroll to zoom, drag to move, double-click to fit')
-            +'" style="width:100%;height:auto;display:block;touch-action:none;cursor:'+(window._reVwGeom&&window._reVwGeom.on?'grab':'crosshair')+'">'+g+'</svg>'
-            +(window._reVwGeom
-              ?('<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px">'
-                +'<span title="'+_reEsc('Scroll to zoom where the pointer is. Drag to move. Shift-drag to box-zoom a region. Double-click to zoom in, and double-click again to put every dot back. On a phone: pinch to zoom, drag with one finger.')
-                +'" style="font-size:9px;color:var(--text4);letter-spacing:.3px;cursor:help">SCROLL TO ZOOM · DRAG TO MOVE</span>'
-                +(window._reVwGeom.on?('<span data-revwfit="1" title="'+_reEsc('put every dot back on the chart - the same as double-clicking it')
-                +'" style="font-size:9px;font-weight:700;letter-spacing:.4px;padding:4px 9px;border-radius:6px;cursor:pointer;border:1px solid color-mix(in srgb,var(--blue) 55%,transparent);color:var(--blue)">FIT ALL</span>'
-                +'<span style="font-size:9px;color:var(--text4);letter-spacing:.3px">ZOOMED · '+window._reVwGeom.shown+' dot'+(window._reVwGeom.shown===1?'':'s')+' in view'
-                +(window._reVwGeom.out?(' · '+window._reVwGeom.out+' outside it'):'')+'</span>'):'')
-                +'</div>')
-              :'')
-            +'<div data-rechh="board" title="'+_reEsc('Drag up or down to make the chart shorter or taller. The size is remembered and survives a reload. Double-click to put it back to the standard height.')+'" style="height:10px;margin:5px 0 1px;cursor:ns-resize;display:flex;align-items:center;justify-content:center;touch-action:none"><div style="width:52px;height:3px;border-radius:2px;background:var(--border)"></div></div>'
-            +_reCurveBody(pts)
-            +'<div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:5px">'
+            // owner 12-11: "theres no key showing what is what on the scatter plot" - the key sat under the P&L curves, below the fold; it leads the chart now
+            +'<div class="rx-key" style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 8px">'
             +(_reShowCfg
                 ?((function(){
                     const _legChip=function(k){
@@ -45349,7 +45368,23 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +(mixed?('<span title="'+_reEsc(mixed)+'" style="font-size:8px;color:'+_reWarnC+';cursor:help">\u26a0 IN-SAMPLE is not one thing here</span>'):'')
             +(hidden.length?('<span data-reunhide="1" title="'+_reEsc(hidden.slice(0,10).map(function(h){return h.name;}).join(', ')+(hidden.length>10?(' and '+(hidden.length-10)+' more'):''))+'" style="font-size:8px;color:var(--text4);cursor:pointer;text-decoration:underline">'+hidden.length+' DOT'+(hidden.length===1?'':'S')+' HIDDEN \u00b7 SHOW ALL</span>'):'')
             +_reZoomChip(pts)
-            +'</div></div>';};
+            +'</div>'
+            +'<svg data-rezoomsvg="1" data-replot="'+L+','+T+','+R+','+B+'" viewBox="0 0 980 '+CH+'" xmlns="http://www.w3.org/2000/svg" aria-label="'
+            +_reEsc('scatter chart - scroll to zoom, drag to move, double-click to fit')
+            +'" style="width:100%;height:auto;display:block;touch-action:none;cursor:'+(window._reVwGeom&&window._reVwGeom.on?'grab':'crosshair')+'">'+g+'</svg>'
+            +(window._reVwGeom
+              ?('<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px">'
+                +'<span title="'+_reEsc('Scroll to zoom where the pointer is. Drag to move. Shift-drag to box-zoom a region. Double-click to zoom in, and double-click again to put every dot back. On a phone: pinch to zoom, drag with one finger.')
+                +'" style="font-size:9px;color:var(--text4);letter-spacing:.3px;cursor:help">SCROLL TO ZOOM · DRAG TO MOVE</span>'
+                +(window._reVwGeom.on?('<span data-revwfit="1" title="'+_reEsc('put every dot back on the chart - the same as double-clicking it')
+                +'" style="font-size:9px;font-weight:700;letter-spacing:.4px;padding:4px 9px;border-radius:6px;cursor:pointer;border:1px solid color-mix(in srgb,var(--blue) 55%,transparent);color:var(--blue)">FIT ALL</span>'
+                +'<span style="font-size:9px;color:var(--text4);letter-spacing:.3px">ZOOMED · '+window._reVwGeom.shown+' dot'+(window._reVwGeom.shown===1?'':'s')+' in view'
+                +(window._reVwGeom.out?(' · '+window._reVwGeom.out+' outside it'):'')+'</span>'):'')
+                +'</div>')
+              :'')
+            +'<div data-rechh="board" title="'+_reEsc('Drag up or down to make the chart shorter or taller. The size is remembered and survives a reload. Double-click to put it back to the standard height.')+'" style="height:10px;margin:5px 0 1px;cursor:ns-resize;display:flex;align-items:center;justify-content:center;touch-action:none"><div style="width:52px;height:3px;border-radius:2px;background:var(--border)"></div></div>'
+            +_reCurveBody(pts)
+            +'</div>';};
         let _reShown=0,_reHidden=0,_reFiltOut=0,_reScopeOut=0,_reNoDate=[],_reWinAll=[],_reWinNone=[];
         // how many rows the SELECTED comparison basis can actually place, counted honestly so the
         //   line under the controls can say what the basis reaches and what it cannot.
@@ -49594,6 +49629,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       const _c2Screen=(['lead','cmp','explore'].indexOf(APREF.c2Screen)>=0)?APREF.c2Screen:'lead';
       const _c2Stage=(['is','wf','lb','full'].indexOf(APREF.c2Stage)>=0)?APREF.c2Stage:'wf';
       const _c2Rank=(['rpy','mar','pf','net'].indexOf(APREF.c2Rank)>=0)?APREF.c2Rank:'rpy';
+      const _c2RankP=_c2Rank;
       window._c2Open=window._c2Open||new Set();
       const _c2StageOf=r=>(_c2Stage==='is')?_c2is(r):(_c2Stage==='wf')?_c2wfO(r):(_c2Stage==='full')?_c2full(r):_c2lb(r);
       const _c2StageNm={is:'IS (TUNING SCORE)',wf:'WF',lb:'LB',full:'FULL'}[_c2Stage];   // w130 #34: this IS is best_pnl_usd, the tuning score, not FULL minus WF minus LB
@@ -49606,7 +49642,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       //   - RUNBOARD now shares this exact rule instead of keeping an older one that
       //   let a book steal a strategy's slot. Same names, same behaviour, callable
       //   from both COMPARE branches.
-      const _c2Val=r=>{const S=_c2StageOf(r);if(!S)return {v:null,why:'This run saved no '+({is:'in-sample',wf:'walk-forward',lb:'lockbox',full:'whole-run'}[_c2Stage])+' figures.'};
+      const _c2Val=(r,_rk)=>{const _c2Rank=_rk||_c2RankP;const S=_c2StageOf(r);if(!S)return {v:null,why:'This run saved no '+({is:'in-sample',wf:'walk-forward',lb:'lockbox',full:'whole-run'}[_c2Stage])+' figures.'};
         // A LOCKBOX THAT TOOK ZERO TRADES HAS NO READING ON ANY RANK (item 11) - net, PF, MAR
         //   and R per year are all built on money and a drawdown this stretch never had a
         //   chance to make, not a genuine $0.
@@ -49642,8 +49678,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const e=_evInR(S.wr,S.pf,S.tr);if(e==null)return {v:null,why:((_c2Stage==='wf')&&_wfFoldWhy(r))||'Expectancy in R needs a win rate and a profit factor on this stretch.'};
         if(S.yrs==null)return {v:null,why:((_c2Stage==='wf')?(_wfOosWhy(r,'yrs')||'The walk-forward window length is not saved on the run summary, so R per year cannot be annualised here.'):('The '+_c2StageNm+' window length is not saved on the run summary, so R per year cannot be annualised here.'))};
         return {v:_rPerYr(e,S.tr,S.yrs),why:'',apx:!!S.pfApx,thinWf:_c2ThinR(r)};};
-      const _c2Fmt=v=>{if(v==null||!isFinite(v))return '\u2014';if(_c2Rank==='net')return (v<0?'-$':'$')+Math.round(Math.abs(v)).toLocaleString();
-        if(_c2Rank==='rpy')return v.toFixed(1);return v.toFixed(2);};
+      const _c2Fmt=(v,_rk)=>{const _c2R=_rk||_c2Rank;if(v==null||!isFinite(v))return '\u2014';if(_c2R==='net')return (v<0?'-$':'$')+Math.round(Math.abs(v)).toLocaleString();
+        if(_c2R==='rpy')return v.toFixed(1);return v.toFixed(2);};
       const _c2Unit={rpy:'R / YR',mar:'MAR',pf:'PF',net:'NET'}[_c2Rank]+' \u00b7 '+_c2StageNm;
       const _c2Col=v=>(_c2Rank==='net'&&v!=null)?(v>=0?'var(--green)':'var(--red)'):'var(--text)';
       // ── the overlay (phase 3) ──────────────────────────────────
@@ -50274,6 +50310,24 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _wfoAnyN=(_c2Stage==='wf')?fams.filter(f=>!!_wfOosOf(f.ch,_c2mc(f.ch))).length:0;
         // (D29) only champions saved before the walk-forward test existed - not books, not a test that took no trades
         const _wfoNoN=(_c2Stage==='wf')?fams.filter(f=>!_c2IsBook(f.ch)&&_wfOosChk(f.ch).st==='absent').length:0;
+        // ── LEADERBOARD AS A TABLE (owner 12-11: "do the same for the leaderboard tab"). Each champion row now carries the
+        //    1E matrix KPIs side by side - R / YR, MAR, PF, WIN %, TRADES and NET on the picked STAGE - instead of the one ranked
+        //    figure, coloured by kind the way 1E colours them (green / red only on money). The ranked column is lit; click a
+        //    heading to rank on it, drag a heading to move the column (remembered, APREF.c2ColOrd; double-click one to reset).
+        const _LBK=[{k:'rpy',nm:'R / YR',kind:'rate',rank:1},{k:'mar',nm:'MAR',kind:'ratio',rank:1},{k:'pf',nm:'PF',kind:'ratio',rank:1},
+          {k:'wr',nm:'WIN %',kind:'edge'},{k:'tr',nm:'TRADES',kind:'count'},{k:'net',nm:'NET',kind:'money',rank:1}];
+        const _lbOrd=(function(){const sv=Array.isArray(APREF.c2ColOrd)?APREF.c2ColOrd:[],pos={};sv.forEach((k,i)=>{pos[k]=i;});
+          const w=c=>(c.k in pos)?pos[c.k]:(50+_LBK.indexOf(c));return _LBK.slice().sort((a,b)=>w(a)-w(b));})();
+        const _lbHue={ratio:'#7aa7ff',edge:'#c4a1ff',rate:'#4fd1c5',count:'var(--text3)'};
+        const _lbCell=r=>{const S=_c2StageOf(r)||{};return _lbOrd.map(c=>{let v=null,t='—',why='',col='var(--text5)';
+            if(c.rank){const o=_c2Val(r,c.k)||{};v=o.v;why=o.why||'';t=((o.apx&&v!=null)?'~':'')+_c2Fmt(v,c.k);}
+            else if(c.k==='wr'){v=(S.wr!=null&&isFinite(S.wr))?((S.wr>1)?+S.wr:S.wr*100):null;if(v!=null)t=Math.round(v)+'%';}
+            else if(c.k==='tr'){v=(S.tr!=null&&isFinite(S.tr))?+S.tr:null;if(v!=null)t=Math.round(v).toLocaleString();}
+            if(v!=null&&isFinite(v))col=(c.kind==='money')?(v>=0?'var(--green)':'var(--red)'):((v<0)?('color-mix(in srgb,'+_lbHue[c.kind]+' 55%,var(--text5))'):_lbHue[c.kind]);
+            return '<span class="c2-k'+((c.k===_c2Rank)?' rk':'')+'" style="color:'+col+'"'+((v==null&&why)?(' title="'+_reEscC2(why)+'"'):'')+'>'+t+'</span>';}).join('');};
+        const _lbHead='<div class="c2-row c2-lbr c2-hd"><span></span><span>Strategy · '+_reEscC2(_c2StageNm)+'</span>'
+          +_lbOrd.map(c=>'<span class="c2-k'+((c.k===_c2Rank)?' rk':'')+'" data-c2col="'+c.k+'"'+(c.rank?(' data-c2rank="'+c.k+'" title="'+_reEscC2('rank on '+c.nm+' - drag to move the column, double-click to reset')+'"'):(' title="drag to move the column, double-click to reset"'))+'>'+c.nm+'</span>').join('')
+          +'<span></span></div>';
         const _c2RunRow=(r,isChamp)=>{const val=_c2Val(r),S=_c2StageOf(r),vv=r.validate?r.validate.verdict:'';
           const inCmp=(Array.isArray(APREF.cmpIds)?APREF.cmpIds:[]).map(String).indexOf(String(r.id))>=0;
           // the colour is the strategy's own, so a run is findable by eye in a long list the
@@ -50283,12 +50337,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const _alias=(r.famKey&&r.famSeq!=null)?(r.famKey+'-'+r.famSeq):'';
           const _sc=(typeof scoreRun==='function')?scoreRun(r):null;
           const _scOk=(_sc!=null&&isFinite(_sc));
-          return '<div class="c2-row sub" data-c2run="'+r.id+'" title="open run #'+r.id+'">'
+          return '<div class="c2-row sub c2-lbr" data-c2run="'+r.id+'" title="open run #'+r.id+'">'
             +'<span class="c2-chev">'+(isChamp?'\u2605':'')+'</span>'
             +'<div><div class="c2-nm"><span style="flex:0 0 8px;height:8px;border-radius:2px;background:'+_sw+'"></span>#'+r.id+' <span style="font-weight:500;color:var(--text3)">'+_reEscC2(String(r.strategy||'').replace(/\.py$/,''))+'</span>'+_c2Pill(vv)+_c2MarkTags(r)+_c2Drift(r)+((_c2Stage==='wf')?_c2GapPill(r):'')+(val.thinWf?('<span style="font-size:8px;color:var(--yellow)" title="'+_reEscC2(_c2ThinWfWhy((S&&S.tr)))+'">⚠ thin</span>'):'')+(r.starred?'<span class="c2-pill" style="color:var(--yellow);border-color:color-mix(in srgb,var(--yellow) 45%,transparent)">CROWN</span>':'')+(_alias?('<span style="font-size:8px;font-weight:700;color:var(--text5)" title="the family run number - what the studies board and the notes call this run">'+_reEscC2(_alias)+'</span>'):'')+(_scOk?('<span style="font-size:8px;font-weight:700;color:'+((_sc>=70)?'var(--green)':((_sc>=45)?'var(--yellow)':'var(--red)'))+'" title="robustness score, 0 to 100, measured on the WHOLE run whatever stage is picked above">'+Math.round(_sc)+'</span>'):'')+'</div>'
             +'<div class="c2-who">'+_reEscC2(String(r.instrument||'')+' '+String(r.timeframe||''))+' \u00b7 '+String(r.timestamp||'').slice(0,10)+(S&&S.tr?' \u00b7 '+S.tr+' trades':'')
             +' <span class="c2-act'+(inCmp?' on':'')+'" data-c2add="'+r.id+'" title="'+(inCmp?'picked - click to remove':'pick this run - up to 8 stack up under PICK RUNS')+'">'+(inCmp?'\u2713 PICKED':'+ PICK')+'</span></div></div>'
-            +'<div><div class="c2-big" style="color:'+_c2Col(val.v)+'"'+(val.v==null?(' title="'+_reEscC2(val.why)+'"'):'')+'>'+(val.apx?'~':'')+_c2Fmt(val.v)+'</div><div class="c2-sm">'+_c2Unit+'</div></div>'
+            +_lbCell(r)
             +'<span class="c2-chev">\u203a</span></div>';};
         // ── TOP RUNS ─────────────────────────────────────────────
         //    The list above only ever shows champions. This ranks INDIVIDUAL runs across every
@@ -50324,34 +50378,34 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +((o[0]===_c2Top)?'color-mix(in srgb,var(--blue) 55%,transparent);color:var(--blue)':'var(--border);color:var(--text3)')+'">'+o[1]+'</span>').join('')
           +(_c2Top?('<span style="font-size:9px;color:var(--text5)">'+(( _c2Top==='recent')?'the ten newest runs, whatever they scored':('ranked on '+_c2Unit+' \u00b7 individual runs, not family champions'))+'</span>'):'')
           +'</div>';
-        const _c2TopList=!_c2Top?'':('<div class="c2-card" style="margin-top:6px">'+(_c2TopRows.length?_c2TopRows.map((o,i)=>{
+        const _c2TopList=!_c2Top?'':('<div class="c2-card" style="margin-top:6px">'+(_c2TopRows.length?_lbHead:'')+(_c2TopRows.length?_c2TopRows.map((o,i)=>{
           const r=o.r,vv=r.validate?r.validate.verdict:'';
           const sw=((typeof stratColor==='function')&&stratColor(r.strategy))||'var(--text4)';
           const yrs=(typeof _runYrs==='function')?_runYrs(r):null;
           const shrt=(yrs!=null&&yrs<2);
-          return '<div class="c2-row sub" data-c2run="'+r.id+'" title="open run #'+r.id+'">'
+          return '<div class="c2-row sub c2-lbr" data-c2run="'+r.id+'" title="open run #'+r.id+'">'
             +'<span class="c2-chev" style="color:var(--text5)">'+(i+1)+'</span>'
             +'<div><div class="c2-nm"><span style="flex:0 0 8px;height:8px;border-radius:2px;background:'+sw+'"></span>#'+r.id
-            +' <span style="font-weight:500;color:var(--text3)">'+_reEscC2(String(r.strategy||'').replace(/\.py$/,''))+'</span>'+_c2Pill(vv)+_c2MarkTags(r)
+            +' <span style="font-weight:500;color:var(--text3)">'+_reEscC2(String(r.strategy||'').replace(/\.py$/,''))+'</span>'+_c2Pill(vv)+_c2MarkTags(r)+_c2LbWarmTag(r,_c2StageOf(r))
             +(shrt?('<span style="font-size:8px;color:var(--yellow)" title="this run window is under two years, so its figures rest on a short sample - shown here as a caveat, not left out">\u26a0 '+yrs.toFixed(1)+'y</span>'):'')
             +(o.v.thinWf?('<span style="font-size:8px;color:var(--yellow)" title="'+_reEscC2(_c2ThinWfWhy((_c2StageOf(r)||{}).tr))+'">⚠ thin</span>'):'')+'</div>'
             +'<div class="c2-who">'+_reEscC2(String(r.instrument||'')+' '+String(r.timeframe||''))+' \u00b7 '+String(r.timestamp||'').slice(0,10)+'</div></div>'
-            +'<div><div class="c2-big" style="color:'+_c2Col(o.v.v)+'">'+(o.v.apx?'~':'')+_c2Fmt(o.v.v)+_c2LbWarmTag(r,_c2StageOf(r))+'</div><div class="c2-sm">'+_c2Unit+'</div></div>'
+            +_lbCell(r)
             +'<span class="c2-chev">\u203a</span></div>';}).join('')
           :('<div class="c2-hold">NO RUN CARRIES THAT MEASUREMENT ON THIS STAGE</div>'))+'</div>');
         const rows=fams.map((f,i)=>{const open=window._c2Open.has(f.k),ch=f.ch,vv=ch.validate?ch.validate.verdict:'',S=_c2StageOf(ch);
           const eq=(ch.equity&&Array.isArray(ch.equity.cum)&&ch.equity.cum.length>2)?ch.equity.cum:null;
-          return '<div class="c2-row" data-c2fam="'+encodeURIComponent(f.k)+'">'
+          return '<div class="c2-row c2-lbr" data-c2fam="'+encodeURIComponent(f.k)+'">'
             +'<span class="c2-chev">'+(open?'\u25be':'\u25b8')+'</span>'
             +'<div><div class="c2-nm"><span style="color:var(--text5);font-weight:500;width:16px">'+(i+1)+'</span>'+((f.k==='BOOKS')?'<span style="font-weight:600;letter-spacing:.04em">BOOKS</span>':(((typeof _canonFam==='function')&&_canonFam(ch.strategy))?((typeof stratTag==='function')?stratTag(ch.strategy):_reEscC2(f.k)):_reEscC2(f.k)))+_c2Pill(vv)+_c2Drift(ch)+_c2ShortPill(ch)+_c2ThinPill(ch,S)+_c2MarkTags(ch)+((_c2SinkTier(ch)>0)?('<span class="c2-pill" style="color:var(--text4);border-color:var(--border)" title="'+_reEscC2('This row sorts LAST whatever its figure: its champion is '+((_c2SinkTier(ch)===2)?'VOID':'a PRE-FIX TTM run (made before the TTM fix)')+', so its numbers are shown but never ranked.')+'">sorted last</span>'):'')+(eq?_c2Spark(eq,64,18):'')+'</div>'
             +'<div class="c2-who">'+(ch.starred?'<span title="you starred this run">\u2605 your crown #':'<span title="'+_reEscC2('No run in this family is starred, so this is only the top '+((f.k==='BOOKS')?'book on pre-lockbox net over drawdown':'robustness score')+'. Star the run you actually trade in Past Runs and it takes this place.')+'" style="cursor:help">top pick, no \u2605 crown #')+ch.id+'</span>'+((f.k==='BOOKS')?((function(){const _bn=String((ch.book&&ch.book.name)||ch.strategy||'').replace(/^BOOK:\s*/i,'');return ' <span title="'+_reEscC2(_bn)+'">'+_reEscC2(_bn.length>48?_bn.slice(0,47).trimEnd()+'…':_bn)+'</span> ·';})()):'')+' of '+f.runs.length+' run'+(f.runs.length===1?'':'s')+(S&&S.zeroTr?' \u00b7 no '+_c2StageNm+' trades':(S&&S.net!=null?' \u00b7 '+_c2StageNm+' '+(S.net<0?'-$':'$')+Math.round(Math.abs(S.net)).toLocaleString()+_c2LbWarmTag(ch,S):''))+'</div></div>'
-            +'<div><div class="c2-big" style="color:'+_c2Col(f.val.v)+'"'+(f.val.v==null?(' title="'+_reEscC2(f.val.why)+'"'):'')+'>'+(f.val.apx?'~':'')+_c2Fmt(f.val.v)+'</div><div class="c2-sm">'+_c2Unit+'</div></div>'
+            +_lbCell(ch)
             +'<span class="c2-chev">'+(open?'':'\u203a')+'</span></div>'
             +(open?f.runs.map((r,j)=>_c2RunRow(r,!!r.starred)).join(''):'');}).join('');
         _c2Body='<div class="c2-top" style="margin-bottom:8px">'
           +'<span class="c2-lbl">RANK ON</span>'+_c2Seg('c2rank',[['rpy','R / YR','expectancy in R times trades per year - the cross-strategy read'],['mar','MAR','net per year over the worst drawdown'],['pf','PF','gross wins over gross losses'],['net','NET','money']],_c2Rank)
           +'<span class="c2-lbl" style="margin-left:6px">STAGE</span>'+_c2Seg('c2stage',[['is','IS','the tuning score - the search picks the config scored on the first 75% of the tuning years, overlapping the walk-forward years; EXPLORE IS is the years before walk-forward'],['wf','WF','the walk-forward folds, each re-tuned on its own past, their unseen trades joined in fold order. This is the POOLED FOLD reading, not the champion held constant across the same years - that second figure is usually the larger one, and it is the one a run write-up often quotes, so the two will not agree'],['lb','LB','the lockbox - the honest read'],['full','FULL','the whole run, end to end']],_c2Stage)
-          +'</div><div class="c2-card">'+(rows||((typeof window._runsLoadedLimit!=='number')?'<div class="c2-hold">LOADING RUNS\u2026</div>':'<div class="c2-hold">NO RUNS YET</div>'))+'</div>'
+          +'</div><div class="c2-card">'+(rows?_lbHead:'')+(rows||((typeof window._runsLoadedLimit!=='number')?'<div class="c2-hold">LOADING RUNS\u2026</div>':'<div class="c2-hold">NO RUNS YET</div>'))+'</div>'
           +_c2TopBar+_c2TopList+'<div class="c2-note">'+fams.length+' strategies \u00b7 '+rs.length+' runs \u00b7 champion = your crown (★ starred) where one exists, else the highest robustness score · books sit in their own row and rank on pre-lockbox net ÷ drawdown, never the lockbox · a run labelled KNOB TEST is never champion unless starred · an expanded family lists its runs by crown, then robustness score, then in-sample $ (books: by pre-lockbox net ÷ drawdown)'
           +(noFig?(' \u00b7 <b>'+noFig+' without a '+_c2StageNm+' figure</b> (hover the dash for why) - they sort last, never hidden'):'')
           +((_c2Stage==='is')?' \u00b7 IS is the tuning score: the search pick scored on the first 75% of the tuning years, which overlap the walk-forward years':'')
@@ -50370,7 +50424,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 :' \u00b7 MAR needs a walk-forward drawdown that none of these runs saved yet')
               :''))+'</div>';
       }
-      body=_c2Css+'<div class="c2">'+_c2Top()+_c2Body+'</div>';
+      body=_c2Css+'<div class="c2"'+((_c2Screen==='lead')?' data-rexp="lead"':'')+'>'+_c2Top()+_c2Body+'</div>';
     }else if(augurSub==='rank'){
       // THE SAME VIEW RAIL AS COMPARE (owner 2026-08-28: rankings is one of the views).
       //   Rankings renders here rather than inside the compare renderer, so the rail is
@@ -58363,6 +58417,23 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       //    search box. Replaces the 11-xx native-select pass, which only reached the FILTERS sheet and left tick-sets as chips.
       (function(){
         document.querySelectorAll('body>.rx-pop').forEach(p=>p.remove());
+        // LEADERBOARD columns move by drag (owner 12-11, the same as the EXPLORE table and 1E): drag a heading of the KPI table
+        //   left or right; double-click any heading to put the order back. A drag never also ranks on the column it dropped.
+        if(!window._c2ColDragOn){window._c2ColDragOn=1;let D=null;
+          const ln=()=>{let l=document.getElementById('rx-mvline');if(!l){l=document.createElement('div');l.id='rx-mvline';document.body.appendChild(l);}return l;};
+          const fin=()=>{if(D&&D.el)D.el.style.opacity='';const l=document.getElementById('rx-mvline');if(l)l.style.display='none';document.documentElement.style.userSelect='';D=null;};
+          document.addEventListener('dblclick',e=>{const h=e.target.closest&&e.target.closest('.c2-hd [data-c2col]');if(!h||!Array.isArray(APREF.c2ColOrd))return;savePref('c2ColOrd',null);renderApp();});
+          document.addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType==='touch')return;const h=e.target.closest&&e.target.closest('.c2-hd [data-c2col]');if(!h)return;
+            D={el:h,hd:h.parentNode,x0:e.clientX,on:false,tgt:null};},true);
+          document.addEventListener('pointermove',e=>{if(!D)return;if(!D.on){if(Math.abs(e.clientX-D.x0)<6)return;D.on=true;D.el.style.opacity='.45';document.documentElement.style.userSelect='none';}
+            let best=null;D.hd.querySelectorAll('[data-c2col]').forEach(c=>{const r=c.getBoundingClientRect();[[r.left-5,'before'],[r.right+5,'after']].forEach(p=>{const d=Math.abs(e.clientX-p[0]);if(!best||d<best.d)best={d:d,x:p[0],c:c,side:p[1]};});});
+            if(!best)return;D.tgt=best;const hr=D.hd.getBoundingClientRect(),card=D.hd.parentNode.getBoundingClientRect();
+            ln().style.cssText='position:fixed;z-index:9500;pointer-events:none;display:block;background:var(--blue);width:2px;left:'+Math.round(best.x-1)+'px;top:'+Math.round(hr.top)+'px;height:'+Math.round(Math.min(card.bottom,innerHeight)-hr.top)+'px';},true);
+          document.addEventListener('pointerup',()=>{if(!D)return;const d=D;fin();if(!d.on||!d.tgt)return;
+            const eat=ev=>{ev.stopPropagation();ev.preventDefault();};window.addEventListener('click',eat,{capture:true,once:true});setTimeout(()=>window.removeEventListener('click',eat,true),0);
+            const names=[].map.call(d.hd.querySelectorAll('[data-c2col]'),c=>c.getAttribute('data-c2col'));const from=d.el.getAttribute('data-c2col'),to=d.tgt.c.getAttribute('data-c2col');if(from===to)return;
+            const arr=names.filter(n=>n!==from);let i=arr.indexOf(to);if(i<0)return;if(d.tgt.side==='after')i++;arr.splice(i,0,from);savePref('c2ColOrd',arr);renderApp();},true);
+          document.addEventListener('pointercancel',fin,true);}
         const root=content.querySelector('[data-rexp]');
         if(!root){window._rxOpen=null;return;}
         const ONE=/^(MONTH|SOURCE|CHART|COMPARE FOR|VERTICAL AXIS|HORIZONTAL AXIS|PLOT FAILURES|MIN TRADES|RANGE|DATE|VIEW|COLUMNS|ORDER|SPLIT BY RUN|COMPARE ON)$/;
@@ -58370,7 +58441,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const isOpt=el=>el.tagName==='SPAN'&&/cursor:\s*pointer/.test(sty(el))&&[].some.call(el.attributes,a=>a.name.indexOf('data-')===0);
         const isOn=el=>/(^|;)\s*color:\s*var\(--text\)/.test(sty(el));
         const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-        const label=el=>String(el.textContent||'').replace(/\s+/g,' ').trim();
+        // a shape-only option (the VERDICT marks) has no text: its name is the head of its own hover
+        const label=el=>{const t=String(el.textContent||'').replace(/\s+/g,' ').trim();if(t)return t;const h=String(el.getAttribute('title')||'').split(/\s+[\u2014-]\s+/)[0].trim();return h.length<=28?h:'';};
         const chev='<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         const close=()=>{window._rxOpen=null;window._rxQ='';document.querySelectorAll('body>.rx-pop').forEach(p=>p.remove());
           document.querySelectorAll('.rx-dd.open').forEach(b=>b.classList.remove('open'));};
@@ -58418,11 +58490,28 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           box.setAttribute('data-rxdone','1');
           const sel=box.querySelector('select');
           if(sel){sel.classList.add('rx-sel');return;}
-          const opts=[].slice.call(box.querySelectorAll('span')).filter(isOpt);
+          const opts=[].slice.call(box.querySelectorAll('span')).filter(isOpt).filter(o=>label(o));
           if(opts.length<2)return;
           const capKey=cap.replace(/·.*$/,'').trim().toUpperCase();
           const multi=!ONE.test(capKey);
           const on=opts.filter(isOn);
+          // LEDGER CONTROLS (owner 12-11: "the pills are a bit too big ... make options toggles/switches look like it"): the
+          //   LEDGER uses a switch for on / off and a small outlined segmented row for a short set of choices; only a long
+          //   list is a menu. So: ON + OFF -> a switch; up to 6 short choices -> a segmented row; anything longer -> dropdown.
+          const proxy=(o,e)=>o.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,shiftKey:!!(e&&e.shiftKey),ctrlKey:!!(e&&e.ctrlKey),metaKey:!!(e&&e.metaKey)}));
+          const labs=opts.map(label);
+          if(opts.length===2&&labs.every(t=>/^(ON|OFF)$/i.test(t))){
+            const oOn=opts[labs.findIndex(t=>/^ON$/i.test(t))],oOff=opts[labs.findIndex(t=>/^OFF$/i.test(t))],lit=isOn(oOn);
+            const sw=document.createElement('button');sw.type='button';sw.className='rx-sw'+(lit?' on':'');sw.setAttribute('role','switch');
+            sw.setAttribute('aria-checked',lit?'true':'false');sw.title=(g.getAttribute('title')||cap);
+            box.style.display='none';box.parentNode.insertBefore(sw,box.nextSibling);g.classList.add('rx-grp-sw');
+            sw.onclick=e=>{e.stopPropagation();proxy(lit?oOff:oOn,e);};return;}
+          if(opts.length<=6&&labs.join('').length<=30){
+            const seg=document.createElement('span');seg.className='rx-seg';
+            opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=labs[i];
+              if(isOn(o))b.className='on';if(o.closest('[data-refail]'))b.style.opacity='.55';b.title=o.getAttribute('title')||'';
+              b.onclick=e=>{e.stopPropagation();close();proxy(o,e);};seg.appendChild(b);});
+            box.style.display='none';box.parentNode.insertBefore(seg,box.nextSibling);return;}
           const allOn=on.filter(o=>/^ALL\b/i.test(label(o)))[0];
           let face;
           if(!on.length)face=multi?'All':(capKey==='COMPARE FOR'?'Custom':'—');
