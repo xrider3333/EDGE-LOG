@@ -273,7 +273,7 @@ CASES = [
     ('cfg-labels-482-nogrid', {'prefs': {'repCols': '3', 'cfgTab': 'all', 'mtxView': 'table'}, 'win': {}, 'cfgRows': 1, 'fix': 'run_482',
                                'pre': "delete doc.points;delete doc.gate_validate.ungated_pre;delete doc.gate_validate.ungated_full;"
                                       "delete doc.best_pnl_pts;if(doc.validate)delete doc.validate.champion;"}),
-    ('a1-ddpct', {'prefs': {'repCols': '3'}, 'win': {}, 'a1': 1, 'wait': '[data-1abarsnote][data-1abarsstate="none"]'}),
+    ('a1-ddpct', {'prefs': {'b1mode': 'daily', 'repCols': '3'}, 'win': {}, 'a1': 1, 'wait': '[data-1abarsnote][data-1abarsstate="none"]'}),
     # COMPACT PAST RUNS (owner 11-23): the same report drawn NORMAL and COMPACT (Settings density = prefs.density); see the dens- checks
     ('dens-normal', {'prefs': {'repCols': '3'}, 'win': {}, 'dens': 'normal', 'pre': "prefs.density='normal';applyTheme();"}),
     ('dens-compact', {'prefs': {'repCols': '3'}, 'win': {}, 'dens': 'compact', 'pre': "prefs.density='compact';applyTheme();"}),
@@ -296,7 +296,7 @@ CASES = [
     ('a1-click-resort', {'prefs': {'repCols': '3', 'cfgTab': 'all', 'mtxView': 'table'}, 'win': {}, 'a1': 1,
                          'clicks': ['th[data-mtxallsort="net"]', 'tr[data-1apick^="raw:"]:not([data-1apick="raw:0"])'], 'clickWant': 'raw:'}),
     # EXPANDED VIEW: double-click the 1A chart; the modal keeps the drawn config, the bars, the DD mode and the crosshair readout
-    ('a1-expand-daily', {'prefs': {'repCols': '3'}, 'win': {}, 'a1': 1, 'wait': 'rect[data-1abar]', 'expand': 1,
+    ('a1-expand-daily', {'prefs': {'b1mode': 'daily', 'repCols': '3'}, 'win': {}, 'a1': 1, 'wait': 'rect[data-1abar]', 'expand': 1,
                          'pre': "(function(){var d0=Date.parse('2012-01-03T00:00:00Z'),D=[],P=[];for(var i=0;i<60;i++){var t=new Date(d0+i*86400000*60);"
                                 "D.push(t.toISOString().slice(0,10));P.push(i%3===0?-180:240);}doc.daily={d:D,p:P};})();"}),
     ('a1-expand-cfg-usd', {'prefs': {'repCols': '3', 'dd1a': 'usd', 'cfg1a': {'306': 'gate:0'}}, 'win': {}, 'a1': 1, 'expand': 1}),
@@ -305,7 +305,7 @@ CASES = [
                                   'a2kAll': 1, 'a2cfgAll': 1, 'a2doors': 0, 'a2legacy': 1, 'a2top3': 0, 'a2eqr': 1}, 'win': {}, 'fix': 'run_482', 'funGeo': 1}),
     # NEVER '.0' (owner 11-23: the NT8 ledger read 'ENGU-Q #335.0 raw'): every paper leg and book leg label the page builds
     ('leg-labels', {'prefs': {'repCols': '3'}, 'win': {}, 'legLabels': 1}),
-    ('a1-daily', {'prefs': {'repCols': '3'}, 'win': {}, 'a1': 1, 'wait': 'rect[data-1abar]',
+    ('a1-daily', {'prefs': {'b1mode': 'daily', 'repCols': '3'}, 'win': {}, 'a1': 1, 'wait': 'rect[data-1abar]',
                   'pre': "(function(){var d0=Date.parse('2012-01-03T00:00:00Z'),D=[],P=[];for(var i=0;i<60;i++){var t=new Date(d0+i*86400000*60);"
                          "D.push(t.toISOString().slice(0,10));P.push(i%3===0?-180:240);}doc.daily={d:D,p:P};})();"}),
 ]
