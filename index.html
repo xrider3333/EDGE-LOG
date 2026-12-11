@@ -1080,6 +1080,10 @@ select option:checked{background:var(--bg3);color:var(--text)}
 [data-eqcard] .rschart-box,[data-eqcard] .rschart-box>div:first-child,[data-eqcard] #eq-rs svg{border-radius:4px!important}
 [data-eqcard] [data-wfocurve]{margin-right:50px!important;padding:0!important}
 [data-eqcard] [data-wfoblk]{display:none!important}
+/* owner 12-11: the two 1E parts share one card - a thin divider between them (the 1A card pane divider), the scatter sits flat in the card */
+[data-mtxcard]>[data-tilerow]{height:5px!important;margin:6px 0 4px!important;display:flex;align-items:center}[data-mtxcard]>[data-tilerow]>div{width:100%!important;height:1px!important;border-radius:0!important;background:color-mix(in srgb,var(--text) 14%,transparent)!important}
+[data-mtxcard]>[data-tilerow]:hover>div{height:3px!important;background:color-mix(in srgb,var(--text) 34%,transparent)!important}
+[data-mtxsonly]>div{background:transparent!important;padding:0!important;border-radius:0!important}
 [data-eqcard] [data-pt]{line-height:13px!important;gap:5px!important;font-size:9px!important;color:var(--text3)!important}
 #res-detail [data-eqcard] [data-pt] [data-tbcur],#res-detail [data-eqcard] [data-pt] [data-dvcur]{padding:0 6px!important;font-size:8px!important;line-height:13px!important;min-height:0!important;height:13px!important;border-radius:7px!important}
 [data-eqcard] [data-rsrow]{height:5px!important;margin:0!important}[data-eqcard] [data-rsrow]>div{width:100%!important;height:1px!important;border-radius:0!important;background:color-mix(in srgb,var(--text) 14%,transparent)!important}
@@ -2632,7 +2636,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='94.85';
+const VERSION='94.86';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2653,6 +2657,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'94.86',date:'2026-12-11',notes:['RESULTS: the two 1E parts share one card with a thin divider (second title gone); scatter axis text small and regular at any width; Runs side list on the ledger type scale.']},
 {v:'94.85',date:'2026-12-11',notes:['RESULTS CLASSIC: WALK-FORWARD TEST pane removed from the 1A card; the second 1E card sits under the first and shows only the scatter; DRAWN label removed from inside the 1A chart.']},
 {v:'94.83',date:'2026-12-11',notes:['RESULTS 1A: a drawn 1E row (GATE / TILT / HYBRID / KEEL) now draws one point per trading day with real daily bars, on runs whose row series has been built (run 482 first).']},
 {v:'94.81',date:'2026-12-11',notes:['RESULTS 1A card panes: every pane ends at the same right edge, same corners, same small title and dropdown size.']},
@@ -19635,6 +19640,12 @@ function _rowSerFor(d,pick,cv,mlt){
     const out=[];for(let i=0;i<a.length;i++){if(a[i]==='')continue;const v=+a[i];if(!isFinite(v))continue;out.push({d:R.dates[i],t:R.t[i],v:Math.round(v*f*mlt*100)/100});}
     R.days[ck]=out;window._1aDaily[ck]={days:out,src:'this row, replayed and checked against its saved curve'};}
   return {days:R.days[ck],ck:ck};}
+// SCATTER TEXT AT TRUE SIZE (owner 12-11: the 1E scatter axis text read big and bold). The chart is one SVG stretched to its card, so
+//   its text grew with the card. Every <text data-fpx=N> is held at N screen pixels: font-size = N x (viewBox width / drawn width).
+function _fpxFit(root){try{(root||document).querySelectorAll('svg').forEach(sv=>{if(!sv.querySelector('text[data-fpx]'))return;
+  const fit=()=>{try{const vb=sv.viewBox&&sv.viewBox.baseVal,w=sv.getBoundingClientRect().width;if(!vb||!vb.width||!(w>20))return;const k=vb.width/w;
+    sv.querySelectorAll('text[data-fpx]').forEach(t=>{t.setAttribute('font-size',(+t.getAttribute('data-fpx')*k).toFixed(2));});}catch(e){}};
+  fit();if(!sv._fpxRO&&window.ResizeObserver){sv._fpxRO=new ResizeObserver(fit);sv._fpxRO.observe(sv);}});}catch(e){}}
 // the daily series landed after 1A was drawn from the saved curve: redraw the report once (scroll kept) so the line uses it
 function _1aCurveRe(rid){try{window._1aCurveDone=window._1aCurveDone||{};if(window._1aCurveDone[rid])return;
   if(!document.querySelector('[data-1abox][data-1acurve="saved"][data-1arid="'+rid+'"]'))return;
@@ -30987,13 +30998,13 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       let g='';
       [0,0.25,0.5,0.75,1].forEach(f=>{const gy=plotB-f*plotH,cv=yr[0]+(yr[1]-yr[0])*f;
         g+='<line x1="'+padL+'" y1="'+gy.toFixed(1)+'" x2="'+(padL+Wp)+'" y2="'+gy.toFixed(1)+'" stroke="var(--border)" stroke-width="0.5" opacity="0.4"/>'
-          +'<text x="'+(padL+2)+'" y="'+(gy-2).toFixed(1)+'" font-size="9" fill="var(--text4)">'+ay.fmt(cv)+'</text>';
+          +'<text x="'+(padL+2)+'" y="'+(gy-2).toFixed(1)+'" font-size="8" data-fpx="8" fill="var(--text5)">'+ay.fmt(cv)+'</text>';
         const gx=padL+f*Wp,cx=xr[0]+(xr[1]-xr[0])*f;
         g+='<line x1="'+gx.toFixed(1)+'" y1="'+plotT+'" x2="'+gx.toFixed(1)+'" y2="'+plotB+'" stroke="var(--border)" stroke-width="0.5" opacity="0.25"/>'
-          +'<text x="'+gx.toFixed(1)+'" y="'+(plotB+13)+'" text-anchor="middle" font-size="10" fill="var(--text3)">'+ax.fmt(cx)+'</text>';});
-      const zx=(xr[0]<=0&&xr[1]>=0)?('<line x1="'+X(0).toFixed(1)+'" y1="'+plotT+'" x2="'+X(0).toFixed(1)+'" y2="'+plotB+'" stroke="var(--text3)" stroke-width="1" stroke-dasharray="3 2"/>'):'';
-      const zy=(yr[0]<=0&&yr[1]>=0)?('<line x1="'+padL+'" y1="'+Y(0).toFixed(1)+'" x2="'+(padL+Wp)+'" y2="'+Y(0).toFixed(1)+'" stroke="var(--text3)" stroke-width="1" stroke-dasharray="3 2"/>'
-        +'<text x="'+(padL+Wp-2)+'" y="'+(Y(0)-3).toFixed(1)+'" text-anchor="end" font-size="8" fill="var(--text4)">0</text>'):'';
+          +'<text x="'+gx.toFixed(1)+'" y="'+(plotB+13)+'" text-anchor="middle" font-size="8" data-fpx="8" fill="var(--text5)">'+ax.fmt(cx)+'</text>';});
+      const zx=(xr[0]<=0&&xr[1]>=0)?('<line x1="'+X(0).toFixed(1)+'" y1="'+plotT+'" x2="'+X(0).toFixed(1)+'" y2="'+plotB+'" stroke="var(--border)" stroke-width="1" vector-effect="non-scaling-stroke"/>'):'';
+      const zy=(yr[0]<=0&&yr[1]>=0)?('<line x1="'+padL+'" y1="'+Y(0).toFixed(1)+'" x2="'+(padL+Wp)+'" y2="'+Y(0).toFixed(1)+'" stroke="var(--border)" stroke-width="1" vector-effect="non-scaling-stroke"/>'
+        +'<text x="'+(padL+Wp-2)+'" y="'+(Y(0)-3).toFixed(1)+'" text-anchor="end" font-size="8" data-fpx="7" fill="var(--text5)">0</text>'):'';
       let dots='',rings='';
       // how many points already sit on this exact spot - see the note above
       const _seenAt={};let _stacked=0;
@@ -31010,11 +31021,11 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // the crowned gold ring fades with its own dot, or a crowned config reads as
         //   permanently highlighted while everything around it dims.
         if(p.r.crowned)rings+='<circle'+(_hk?(' data-hlkey="'+_hk+'"'):'')+' cx="'+cx+'" cy="'+cy+'" r="'+(rad+3)+'" fill="none" stroke="#f5c542" stroke-width="1.4"/>';
-        if(p.r.big)rings+='<text x="'+cx+'" y="'+(+cy-rad-4).toFixed(1)+'" text-anchor="middle" font-size="8" font-weight="800" fill="'+col+'">'+p.r.big+'</text>';});
+        if(p.r.big)rings+='<text x="'+cx+'" y="'+(+cy-rad-4).toFixed(1)+'" text-anchor="middle" font-size="8" data-fpx="8" font-weight="500" fill="'+col+'">'+p.r.big+'</text>';});
       const _good=a=>a.inv?'lower is better':'higher is better';
       const svg='<svg data-keepaspect data-katag="1e" viewBox="0 0 '+W+' '+H+'" width="100%" preserveAspectRatio="xMidYMid meet" style="display:block;height:auto">'+g+zx+zy+dots+rings
-        +'<text x="'+(padL+Wp/2).toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text2)">'+ax.nm.replace(' &#8595;','')+' <tspan font-weight="400" fill="var(--text5)">&middot; '+_good(ax)+'</tspan></text>'
-        +'<text x="10" y="'+(plotT+plotH/2).toFixed(1)+'" transform="rotate(-90 10 '+(plotT+plotH/2).toFixed(1)+')" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text2)">'+ay.nm.replace(' &#8595;','')+' <tspan font-weight="400" fill="var(--text5)">&middot; '+_good(ay)+'</tspan></text></svg>';
+        +'<text x="'+(padL+Wp/2).toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" font-size="9" data-fpx="8.5" font-weight="400" fill="var(--text3)">'+ax.nm.replace(' &#8595;','')+' <tspan font-weight="400" fill="var(--text5)">&middot; '+_good(ax)+'</tspan></text>'
+        +'<text x="10" y="'+(plotT+plotH/2).toFixed(1)+'" transform="rotate(-90 10 '+(plotT+plotH/2).toFixed(1)+')" text-anchor="middle" font-size="9" data-fpx="8.5" font-weight="400" fill="var(--text3)">'+ay.nm.replace(' &#8595;','')+' <tspan font-weight="400" fill="var(--text5)">&middot; '+_good(ay)+'</tspan></text></svg>';
       return '<div style="background:var(--bg2);border-radius:8px;padding:8px 8px 6px">'
         +'<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px;font-size:8px;color:var(--text4)">'+(head||'')
         +(_stacked?('<span style="color:var(--text4)" title="'+_stacked+' point'+(_stacked>1?'s':'')+' land on a spot another point already occupies, so they are drawn as open rings around it instead of hiding underneath it. On ratio axes this is usually a recycled hybrid sitting on its parent: recycling scales the money and the drawdown by the same factor, so every ratio comes out identical.">&#9678; '+_stacked+' on the same spot</span>'):'')
@@ -35566,7 +35577,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           if(sOnly){_MTXK={view:'mtxViewS',cols:'mtxColsB',sx:'mtxSXB',sy:'mtxSYB'};APREF.mtxViewS='scatter';
             const _pbS=(function(){const _p=(d.validate&&d.validate.pbo)||d.pbo;return (_p&&_p.pbo!=null&&isFinite(+_p.pbo))?+_p.pbo:null;})();
             let _scS='';try{_scS=poolParallelHtml(_mtxScatterPts,_pbS,_mtxDropN)||_mtxPoolTile(_mtxScatterPts,_mtxDropN)||'';}catch(_se){_scS='';}
-            return _scS?('<div data-mtxsonly="1" style="margin:0;font-size:9px;color:var(--text2);letter-spacing:.5px">1E MATRIX SCATTER</div><div style="margin-top:6px">'+_scS+'</div>'):'';}
+            return _scS?('<div data-mtxsonly="1">'+_scS+'</div>'):'';}
           let tb=String(APREF[prefKey]||'');
           if(!_tabDefs.some(function(t){return t[0]===tb;}))tb=(_tabDefs.some(function(t){return t[0]===fallback;})?fallback:(_tabDefs.length?_tabDefs[0][0]:'raw'));
           const isAll=(tb==='all');
@@ -36151,7 +36162,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           var _panelMatrixB='';
           if(_kpiInner&&_cfgInner){
             _panelMatrix='<div style="'+_cardSty+';height:100%;box-sizing:border-box">'+_cfgInner+'</div>';
-            if(_cfgInnerB)_panelMatrixB='<div style="'+_cardSty+';height:100%;box-sizing:border-box">'+_cfgInnerB+'</div>';
+            // owner 12-11: with the second 1E on, ONE card - the first 1E, a thin divider (drag = the first part's height), the scatter
+            if(_cfgInnerB){_panelMatrixB='1';_panelMatrix='<div data-mtxcard="1" style="'+_cardSty+';box-sizing:border-box;overflow:visible"><div data-mtxpart="a" style="overflow:auto;box-sizing:border-box">'+_cfgInner+'</div>'
+              +'<div data-tilerow="3" title="drag to resize the table above &#183; double-click = back to auto" style="cursor:ns-resize;touch-action:none"><div></div></div><div data-mtxpart="b">'+_cfgInnerB+'</div></div>';}
           }
           var _nCol=3;
           var _g=(Array.isArray(APREF.s1cols)&&APREF.s1cols.length===_nCol)?APREF.s1cols.map(function(x){return Math.max(260,+x||260);}):null;
@@ -36179,7 +36192,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             return '<div data-colskey="s1colsT" style="display:flex;gap:2px;align-items:flex-start;flex-wrap:wrap">'
               // owner 12-11: one row - 1A on the left, the first 1E card on the right with the scatter-only card directly under it. New tile
               //   slots (3, 4) so a height dragged in the old two-row layout does not squash the cards here.
-              +_wT(0,0,'1.3 1 360px')+_panelEquity+_th(0)+'</div>'+_sp+_wT(2,1,'1 1 300px')+_panelMatrix+_panelRegime+_th(3)+_panelMatrixB+_th(4)+'</div></div>';
+              +_wT(0,0,'1.3 1 360px')+_panelEquity+_th(0)+'</div>'+_sp+_wT(2,1,'1 1 300px')+_panelMatrix+_panelRegime+'</div></div>';
           }
           return '<div data-colskey="s1cols" style="display:flex;gap:2px;align-items:flex-start;flex-wrap:wrap">'+_w(0,'1.7 1 360px')+_panelEquity+_th(0)+'</div>'
             +_sp+_w(1,(String(APREF.cfgTab||'')==='all'?'1.5 1 470px':'1 1 280px'))+_panelMatrix+_panelRegime+_th(1)+'</div>'
@@ -36187,7 +36200,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             //   column must NOT fall back to the distributions tile on a validate run - that stack
             //   already lives in the SECTION 2 DISTRIBUTIONS column as 2B / 2C. Only a non-validate
             //   run (no 1E KPI card at all) still hosts it here, exactly as it did before.
-            +((_panelMatrixB||(_kpiInner?'':_distTile))?(_sp+_w(2,'1 1 280px')+(_panelMatrixB||(_kpiInner?'':_distTile))+_th(2)+'</div>'):'')+'</div>';};
+            +((!_kpiInner&&_distTile)?(_sp+_w(2,'1 1 280px')+_distTile+_th(2)+'</div>'):'')+'</div>';};
       // TABS layout (owner 12-10; five tabs since 12-11): one screen, nothing scrolls. Stage 1 = the shell: the SAME cards the
       //   CLASSIC report builds, regrouped into a grid that fills the window. Any throw, or a run it cannot lay
       //   out, falls through to CLASSIC, so this layout can never blank a report.
@@ -57381,6 +57394,15 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           +'.prrail .pr2{display:block;font-size:11px;color:var(--text4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
           +'.prrail .prn{text-align:right}.prrail .prn b{display:block;font-weight:600}.prrail .prn b.pos{color:var(--green)}.prrail .prn b.neg{color:var(--red)}.prrail .prn small{font-size:11px;color:var(--text4)}'
           +'.prrail .pre{padding:18px 8px;color:var(--text4);font-size:12px}'
+          // owner 12-11 ("format the ui a bit more like our ledger layouts. the side tile as well. font is too big"): the LEDGER side list's type
+          //   scale - 11 px names, 9.5 px second lines, regular weight, figures in mono 11 px, tighter rows and controls.
+          +'.prrail{font-size:11px}.prrail .prh{margin:0 0 6px}.prrail .prh b{font-size:11px;font-weight:500;color:var(--text2)}.prrail .prh span{font-size:9.5px;color:var(--text5)}'
+          +'.prrail .prf{gap:5px;margin:0 0 6px}.prrail .prfr{gap:5px}.prrail .pri{height:24px;padding:0 7px;border-color:transparent;background:color-mix(in srgb,var(--text) 6%,transparent)}.prrail .pri input,.prrail .pri select{font-size:10.5px;height:22px}'
+          +'.prrail .prseg{border-color:transparent;background:color-mix(in srgb,var(--text) 6%,transparent)}.prrail .prseg span{font-size:10px;padding:2px 6px}.prrail .prseg span.on{font-weight:400;box-shadow:none;background:color-mix(in srgb,var(--text) 12%,transparent)}'
+          +'.prrail .prl{font-size:9.5px;color:var(--text5);gap:3px 10px}.prrail .prl span{text-decoration:none}.prrail .prl span:hover{color:var(--text2)}'
+          +'.prrail .prr{padding:6px 6px;gap:8px;grid-template-columns:6px minmax(0,1fr) auto;border-bottom-color:color-mix(in srgb,var(--border) 45%,transparent)}.prrail .prd{width:6px;height:6px}'
+          +'.prrail .pr1{gap:6px;font-size:11px;line-height:1.3}.prrail .pr1 b{font-weight:400;font-size:11px}.prrail .pr2{font-size:9.5px;line-height:1.3;color:var(--text5)}.prrail .prs{font-size:9.5px}'
+          +'.prrail .prn b{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:500;line-height:1.3}.prrail .prn small{font-size:9px;color:var(--text5)}.prrail .pre{font-size:10.5px}'
           +'</style>';
         const railTile=_rlCss+'<div class="prrail">'
           +'<div class="prh"><b>Runs</b><span>'+_rlAll.length+' of '+allRuns.length+'</span></div>'
@@ -60785,6 +60807,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           content.querySelectorAll('th[data-mtxcol],td[data-mtxcol]').forEach(c=>{if(c.getAttribute('data-mtxcol')===_dkey)c.style.background='color-mix(in srgb,var(--yellow) 14%,transparent)';});}}catch(_dme){}
       content.querySelectorAll('th[data-mtxcol],td[data-mtxcol]').forEach(c=>{const k=c.getAttribute('data-mtxcol');if(k)_1aClick(c,k);});
       try{_1aBarsFill(content);}catch(_bfe){}
+      try{_fpxFit(content);}catch(_fpe){}
       try{_1aXhBind(content);}catch(_xhe){}
       // 1A card TRADES tab → the standalone blotter modal (payload = the SAME data-eqblot the
       // expanded 1A reads; no chart expansion involved).
