@@ -2632,6 +2632,39 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 [data-rexp] [data-rescroll] table tbody tr[data-rerow]:hover>td{background-color:color-mix(in srgb,var(--text) 5%,var(--bg2))}
 [data-rexp] [data-rescroll] table col{background:none!important}
 #rx-mvline{display:none}
+/* ── BOARD 2 LOOK (owner 12-11: "look at the edgelog board for ui / format / font / selecting toggles and apply that ... a bit of a
+   translucent theme ... keep small"). Board 2's glass: tiles are a 5.5% white wash with an 11% white hairline and 14px corners;
+   pickers sit on a dark 20% track and the picked one is a 13% white pill; warm ink, Inter for words, JetBrains Mono for figures.
+   Same recipe here, one size smaller. */
+[data-rexp]{--b2ink:#f2ede6;--b2ink2:#d9d2c8;--b2mut:#ada59a;--b2fnt:#8f887e;--b2ln:rgba(255,255,255,.11);--b2pn:rgba(255,255,255,.055);--b2pn2:rgba(255,255,255,.09);--b2trk:rgba(0,0,0,.2)}
+[data-rexp] .hero-card,[data-rexp] .rx-bar,[data-rexp="lead"] .c2-card{background:var(--b2pn)!important;border:1px solid var(--b2ln)!important;border-radius:14px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+[data-rexp] [data-rescroll]{background:transparent!important}
+[data-rexp] .rx-lbl,[data-rexp] .c2-lbl{font:500 10.5px/1 var(--lg-sans)!important;color:var(--b2fnt)!important;letter-spacing:0!important;text-transform:none!important}
+.rx-seg,[data-rexp] .c2-seg,[data-rexp] .c2-seg.sub{background:var(--b2trk,rgba(0,0,0,.2))!important;border:0!important;border-radius:9px!important;padding:3px!important;gap:2px!important;height:auto!important}
+.rx-seg>button,[data-rexp] .c2-seg>span,[data-rexp] .c2-seg.sub>span{font:500 11px/1 var(--lg-sans)!important;letter-spacing:0!important;text-transform:none!important;color:var(--b2mut,#ada59a)!important;
+  background:none!important;border:0!important;border-radius:6px!important;padding:5px 10px!important;height:auto!important;box-shadow:none!important}
+.rx-seg>button:hover,[data-rexp] .c2-seg>span:hover{color:var(--b2ink,#f2ede6)!important}
+.rx-seg>button.on,[data-rexp] .c2-seg>span.on,[data-rexp] .c2-seg.sub>span.on{color:#fff!important;background:rgba(255,255,255,.13)!important}
+.rx-dd,.rx-sel,.rx-morebtn,[data-rexp] [data-reclear],[data-rexp] [data-rehelptog],[data-rexp] [data-c2marks],[data-rexp] [data-c2top]{
+  height:25px!important;padding:0 10px!important;border-radius:8px!important;border:1px solid var(--b2ln,rgba(255,255,255,.11))!important;background:var(--b2trk,rgba(0,0,0,.2))!important;
+  color:var(--b2ink,#f2ede6)!important;font:500 11px/1 var(--lg-sans)!important;letter-spacing:0!important;text-transform:none!important}
+.rx-dd:hover,.rx-morebtn:hover,[data-rexp] [data-reclear]:hover,[data-rexp] [data-rehelptog]:hover,[data-rexp] [data-c2top]:hover{background:var(--b2pn2,rgba(255,255,255,.09))!important;border-color:rgba(255,255,255,.18)!important}
+.rx-dd.open,.rx-dd.set,.rx-morebtn.on{background:rgba(255,255,255,.13)!important;color:#fff!important;border-color:rgba(255,255,255,.18)!important}
+.rx-cnt{background:rgba(255,255,255,.25)!important;color:#fff!important}
+.rx-sw{background:rgba(255,255,255,.16)!important}.rx-sw::after{background:#f2ede6!important}.rx-sw.on{background:color-mix(in srgb,#86e3b5 70%,transparent)!important}.rx-sw.on::after{background:#1d2129!important}
+.rx-pop{background:rgba(43,48,59,.92)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:12px!important;color:#f2ede6;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 48px rgba(0,0,0,.4)!important;backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%)}
+.rx-opt{color:#ada59a!important}.rx-opt:hover,.rx-opt.on{color:#f2ede6!important}.rx-opt:hover{background:rgba(255,255,255,.07)!important}
+.rx-q{background:rgba(0,0,0,.2)!important;border:1px solid rgba(255,255,255,.11)!important;color:#f2ede6!important}
+[data-rexp] [data-rescroll] table th{font:600 9.5px/1.2 var(--lg-sans)!important;color:var(--b2fnt)!important;letter-spacing:.04em!important;text-transform:uppercase;border-bottom:1px solid var(--b2ln)!important}
+[data-rexp] [data-rescroll] table td{border-bottom:1px solid rgba(255,255,255,.05)!important}
+[data-rexp] [data-rescroll] table tbody tr:hover td{background:rgba(255,255,255,.05)!important}
+[data-rexp] .c2-hd{background:transparent!important}[data-rexp] .c2-hd>span{font:600 9.5px/1.2 var(--lg-sans)!important;color:var(--b2fnt)!important;letter-spacing:.04em!important}
+[data-rexp] .c2-row.c2-lbr{border-top:1px solid rgba(255,255,255,.06)!important}[data-rexp] .c2-row.c2-lbr:hover{background:rgba(255,255,255,.05)!important}
+[data-rexp] .c2-nm{color:var(--b2ink)}[data-rexp] .c2-who{color:var(--b2fnt)!important}
+[data-rexp] .c2-pill{background:rgba(255,255,255,.07)!important;border-color:var(--b2ln)!important;border-radius:999px!important;font:500 9.5px/1.4 var(--lg-sans)!important;letter-spacing:0!important;text-transform:none!important;padding:0 7px!important}
+[data-rexp] .lbl{color:var(--b2ink2)!important;font-weight:600!important}
 [data-rexp] .rx-key{gap:6px 14px!important;padding:2px 2px 8px;border-bottom:1px solid color-mix(in srgb,var(--border) 40%,transparent);margin-bottom:8px!important}
 [data-rexp] .rx-key span{font-size:10px!important;font-weight:400!important}
 [data-rexp] .rx-key svg{width:12px;height:12px}
@@ -2753,7 +2786,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='94.96';
+const VERSION='94.97';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2774,6 +2807,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'94.97',date:'2026-12-11',notes:['EXPLORE + LEADERBOARD take the Board 2 look: see-through glass panels, pickers on a dark track with the chosen one lit, warm text, sentence case, all kept small.','EXPLORE table: no more empty gaps between columns - each column keeps its own width.','LEADERBOARD: the figures sit next to the names instead of across the page.']},
 {v:'94.96',date:'2026-12-11',notes:['RESULTS 1A: a row whose daily series was rebuilt on the closest price file (no copy reproduces the run exactly) is drawn in full and says approximate, with both trade counts, in the bar note.']},
 {v:'94.95',date:'2026-12-11',notes:['RESULTS (CLASSIC): 2A-2D sit under the 1E matrix and 2H / 2I under 2F, so section 2 is two columns; the cautions fold into the ROBUSTNESS menu at the left of the header; the split-layout buttons join COLUMNS at the right and the empty row under the nav is gone.','2A crown bar is yellow; 2F lines use an eight-colour worst-to-best ramp with a key; SURFACE 2 opens in 3-D again; the Runs list is smaller and its right-hand figure is your pick (Auto, ROC $30k, Net $, Sortino, DD %, DD5).']},
 {v:'94.94',date:'2026-12-11',notes:['RESULTS: the section 2 chart-text pass does one layout read per redraw and skips charts whose box did not change, so dragging the window or a divider stays smooth.']},
@@ -36560,7 +36594,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
     +'.c2-lbl{font:400 9.5px/1 var(--lg-sans)!important;letter-spacing:normal!important;color:var(--text5)!important;text-transform:none}'
     +'[data-c2top]{font:400 10px/1 var(--lg-sans)!important;letter-spacing:.3px!important;padding:4px 8px!important;border-radius:8px!important}'
     +'[data-rexp="lead"] .c2-card{border-color:transparent;background:color-mix(in srgb,var(--text) 4%,transparent);border-radius:12px}'
-    +'.c2-row.c2-lbr{grid-template-columns:14px minmax(220px,1fr) repeat(6,minmax(54px,74px)) 14px;gap:0 10px;min-height:38px;padding:5px 14px;border-top:1px solid color-mix(in srgb,var(--border) 45%,transparent)}'
+    +'[data-rexp="lead"] .c2-card{width:fit-content;max-width:100%}'
+    +'.c2-row.c2-lbr{grid-template-columns:14px minmax(300px,430px) repeat(6,64px) 14px;gap:0 10px;min-height:38px;padding:5px 14px;border-top:1px solid color-mix(in srgb,var(--border) 45%,transparent)}'
     +'.c2-row.sub.c2-lbr{padding-left:30px}'
     +'.c2-k{font:400 var(--fsxs)/1 var(--lg-num);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}'
     +'.c2-k.rk{font-weight:600;font-size:calc(var(--fsxs) + 2px)}'
@@ -58543,7 +58578,15 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const isOn=el=>/(^|;)\s*color:\s*var\(--text\)/.test(sty(el));
         const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
         // a shape-only option (the VERDICT marks) has no text: its name is the head of its own hover
-        const label=el=>{const t=String(el.textContent||'').replace(/\s+/g,' ').trim();if(t)return t;const h=String(el.getAttribute('title')||'').split(/\s+[\u2014-]\s+/)[0].trim();return h.length<=28?h:'';};
+        // SENTENCE CASE (owner 12-11, Board 2's look): plain words read in sentence case; a short code (IS, WF, LB, ROC, DD, R),
+        //   a family tag (NOISE, ORB) and anything with a figure in it keep their capitals
+        const RXW=new Set('ALL TIME TODAY WK MO SELECT DISCOVERED DATE RAN ONE TABLE BY STUDY STUDIES KEY RESULT RATIOS AS PER YEAR SCATTER PARALLEL RADAR LATTICE DOTS FOUR NUMBERS SORTINO SHARPE CALMAR OFF ON CANDIDATES CLEAR FILTERS HOW TO READ CUSTOM EXPLORE OVERLAY RUNBOARD PICK RUNS FEATURES BOOKS LEADERBOARD NEWEST LOAD MORE TRADES WIN NET PROFIT FACTOR DRAWDOWN RANK BEST WORST TOP RAW TREE CHAMPION FAILED WORKS BUT FRAGILE BEAT IT AND HELD UP SHOW HIDE FULL RANGE MONTH ZOOM IN OUT OF THE A FOR STAGE'.split(' '));
+        window._rxNice=t=>{const w=String(t).split(/(\s+)/);let any=false;const o=w.map(x=>{if(RXW.has(x)){any=true;return x.toLowerCase();}return x;}).join('');
+          if(!any)return t;const i=o.search(/[A-Za-z]/);return (i<0)?o:(o.slice(0,i)+o.charAt(i).toUpperCase()+o.slice(i+1));};
+        const label=el=>window._rxNice(_rxLab0(el));
+        const _rxLab0=el=>{const t=String(el.textContent||'').replace(/\s+/g,' ').trim();if(t)return t;const h=String(el.getAttribute('title')||'').split(/\s+[\u2014-]\s+/)[0].trim();return h.length<=28?h:'';};
+        document.querySelectorAll('[data-rexp] .c2-lbl,[data-rexp] .c2-seg>span,[data-rexp] [data-reclear],[data-rexp] [data-rehelptog],[data-rexp] [data-c2top],[data-rexp] [data-c2sub]').forEach(el=>{
+          [].forEach.call(el.childNodes,n=>{if(n.nodeType===3&&/[A-Z]{2}/.test(n.nodeValue)){const v=window._rxNice(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}});});
         const chev='<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         const close=()=>{window._rxOpen=null;window._rxQ='';document.querySelectorAll('body>.rx-pop').forEach(p=>p.remove());
           document.querySelectorAll('.rx-dd.open').forEach(b=>b.classList.remove('open'));};
@@ -59385,6 +59428,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             show.forEach((s,i)=>{if(s&&!STK[nm[i]]&&lim(i)>fin[i]){cut.push(i);need+=lim(i)-fin[i];}});
             if(need>0){const give=Math.min(extra,need);let g2=0;
               cut.forEach((i,k)=>{const a=(k===cut.length-1)?(give-g2):Math.floor(give*(lim(i)-fin[i])/need);fin[i]+=a;g2+=a;});extra-=give;}}
+          // EXPLORE (owner 12-11 "too much gaps"): the columns keep their own width there; spare room stays at the right edge
+          //   instead of being spread over every column as empty space between the figures
+          if(extra>0&&t0.closest('[data-rexp]'))extra=0;
           if(extra>0){const fl=[];let fs=0;show.forEach((s,i)=>{if(s&&!STK[nm[i]]&&!(short&&CAP[nm[i]])){fl.push(i);fs+=fin[i];}});
             if(fs>0){let g3=0;const ex=extra;fl.forEach((i,k)=>{const a=(k===fl.length-1)?(ex-g3):Math.floor(ex*fin[i]/fs);fin[i]+=a;g3+=a;});}}
           let total=0;show.forEach((s,i)=>{if(s)total+=fin[i];});
