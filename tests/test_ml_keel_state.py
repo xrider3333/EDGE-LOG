@@ -171,7 +171,20 @@ def test_keel_walk_smoke(ground_truth):
 #   Still every cut point: the sweep is cut into _PARTS chunks of k (one test id each) only so
 #   the post-push runner can put them in different 5-minute shards (owner rule: no check over
 #   5 min; the whole sweep took 160 s alone and 300+ s under a 6-shard load, 12-09).
-_PARTS = 4
+#   Each build replays trades[:k], so a chunk's cost grows with k: equal-k chunks left the last
+#   one with ~44 pct of the work (killed at 300 s, 12-10). Bounds are equal-COST instead
+#   (cumulative cost ~ k^2 -> bound i = N*sqrt(i/P)), so every chunk is ~1/P of the sweep.
+_PARTS = 8
+
+
+def _part_bounds(part, n=None, parts=_PARTS):
+    n = _N if n is None else n
+    return (int(round(n * (part / parts) ** 0.5)), int(round(n * ((part + 1) / parts) ** 0.5)))
+
+
+def test_part_bounds_cover_every_cut_point_once():
+    ks = [k for p in range(_PARTS) for k in range(*_part_bounds(p))]
+    assert ks == list(range(_N))
 
 
 @pytest.mark.parametrize("part", range(_PARTS))
@@ -180,7 +193,7 @@ def test_build_state_and_score_match_keel_walk_at_every_cut_point(ground_truth, 
     sizes_full = kw["size"]
     T_sorted = kw["trades"]
     mismatches = []
-    for k in range(part * _N // _PARTS, (part + 1) * _N // _PARTS):
+    for k in range(*_part_bounds(part)):
         prefix = T_sorted[:k]
         state = K.keel_build_state(_ARRAYS, prefix, feats=feats, version="v12")
         entry_bar = int(T_sorted[k][0])
