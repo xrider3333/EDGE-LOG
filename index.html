@@ -2520,6 +2520,70 @@ th.recg{box-shadow:inset 0 -2px 0 var(--recg)}
 col.recg-perf{background:color-mix(in srgb,var(--green) 4%,transparent)}
 col.recg-risk{background:color-mix(in srgb,var(--red) 6%,transparent)}
 col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
+/* EXPLORE REDESIGN (owner 12-11: "all this is a mess. redesign it with human in mind ... UI overall like our ledger pages").
+   The screen follows the LEDGER boards and the freshened run report: Inter for words, mono only for figures, regular weight,
+   no letter-spaced caps, cards as a faint fill with no outline, controls as soft round dropdowns. Scoped to [data-rexp]. */
+[data-rexp],[data-rexp] button,[data-rexp] input,[data-rexp] select,.rx-pop{font-family:var(--lg-sans)}
+[data-rexp] td{font-family:var(--lg-num);font-variant-numeric:tabular-nums}
+[data-rexp] *:not(svg):not(svg *){letter-spacing:normal!important}
+[data-rexp] :is([style*="font-weight:700"],[style*="font-weight: 700"],[style*="font-weight:600"]):not(td):not(svg *){font-weight:500!important}
+[data-rexp] .lbl{font-size:13px!important;font-weight:500!important;color:var(--text)!important;text-transform:none}
+[data-rexp] .tile,[data-rexp] div[style*="background:var(--bg2)"][style*="border-radius:12px"]{border-color:transparent!important;background:color-mix(in srgb,var(--text) 4%,transparent)!important;border-radius:14px!important}
+/* the toolbar: one card, a row of labelled dropdowns, actions on the right */
+.rx-bar{background:color-mix(in srgb,var(--text) 4%,transparent);border-radius:14px;padding:12px 16px;margin:0 0 12px}
+.rx-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 18px}
+.rx-more{margin-top:12px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--border) 55%,transparent)}
+.rx-acts{margin-left:auto;display:flex;align-items:center;gap:8px;align-self:flex-end}
+.rx-grp{display:flex;flex-direction:column;gap:4px;min-width:0}
+.rx-lbl{font-size:10px;color:var(--text4);white-space:nowrap;line-height:1}
+.rx-btns{display:inline-flex;flex-wrap:wrap;gap:1px}
+.rx-dd,.rx-sel,.rx-morebtn,[data-rexp] [data-reclear],[data-rexp] [data-rehelptog],[data-rexp] [data-c2marks]{
+  display:inline-flex;align-items:center;gap:6px;height:28px;box-sizing:border-box;padding:0 12px!important;border-radius:999px!important;
+  border:0!important;background:color-mix(in srgb,var(--text) 8%,transparent)!important;color:var(--text2)!important;
+  font:400 12px/1 var(--lg-sans)!important;cursor:pointer;white-space:nowrap;max-width:260px;transition:background .12s,color .12s}
+.rx-dd:hover,.rx-sel:hover,.rx-morebtn:hover,[data-rexp] [data-reclear]:hover,[data-rexp] [data-rehelptog]:hover,[data-rexp] [data-c2marks]:hover{background:color-mix(in srgb,var(--text) 13%,transparent)!important;color:var(--text)!important}
+.rx-dd.open{background:color-mix(in srgb,var(--blue) 18%,transparent)!important;color:var(--text)!important}
+.rx-dd.set{color:var(--text)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--blue) 45%,transparent)}
+.rx-dd svg{flex:none;opacity:.6}
+.rx-face{overflow:hidden;text-overflow:ellipsis}
+.rx-sel{appearance:auto;padding-right:8px!important;max-width:260px!important;width:auto!important}
+.rx-grp{flex:none}
+.rx-morebtn.on{background:color-mix(in srgb,var(--blue) 18%,transparent)!important;color:var(--text)!important}
+.rx-cnt{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--blue);color:var(--bg);font-size:10px}
+[data-rexp] [data-reclear]{color:var(--red)!important}
+[data-rexp] [data-rehelptog]{color:var(--text4)!important}
+/* the menu */
+.rx-pop{position:fixed;z-index:10000;min-width:180px;max-width:320px;background:var(--bg2);border:1px solid color-mix(in srgb,var(--border) 60%,transparent);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:6px;font-size:12px;color:var(--text2)}
+.rx-ph{display:flex;justify-content:space-between;gap:12px;padding:4px 8px 6px;font-size:10px;color:var(--text5)}
+.rx-q{width:100%;box-sizing:border-box;margin:0 0 6px;padding:6px 9px;border-radius:8px;border:1px solid color-mix(in srgb,var(--border) 70%,transparent);background:var(--bg1);color:var(--text);font:400 12px var(--lg-sans);outline:none}
+.rx-q:focus{border-color:color-mix(in srgb,var(--blue) 60%,transparent)}
+.rx-list{max-height:min(58vh,420px);overflow-y:auto}
+.rx-opt{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:7px;cursor:pointer;white-space:nowrap;color:var(--text3)}
+.rx-opt[hidden]{display:none}
+.rx-opt:hover{background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text)}
+.rx-opt.on{color:var(--text)}
+.rx-opt.dim{opacity:.55}
+.rx-ot{overflow:hidden;text-overflow:ellipsis}
+.rx-ck{flex:none;width:13px;height:13px;border-radius:4px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--text) 35%,transparent)}
+.rx-opt.on .rx-ck{background:var(--blue);box-shadow:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-4.9' fill='none' stroke='white' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:100%}
+.rx-tick{flex:none;width:12px;height:12px}
+.rx-opt.on .rx-tick{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-4.9' fill='none' stroke='%237aa7ff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:100%}
+/* the table, on the 1E matrix scale: one readable size, quiet headings, hairline rows, a hover */
+.rx-tblctl{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 14px;margin:8px 0 10px;width:100%}
+.rx-tblctl .rx-lbl{font-size:9.5px}
+.rx-tblctl .rx-dd{height:24px;font-size:11px!important;padding:0 10px!important}
+[data-rexp] [data-rescroll]{border-color:transparent!important;border-radius:10px!important;background:color-mix(in srgb,var(--bg1) 55%,transparent)}
+[data-rexp] [data-rescroll] table{font-size:var(--fsxs)!important}
+[data-rexp] [data-rescroll] table th{font:500 9px/1.2 var(--lg-sans)!important;letter-spacing:.4px!important;color:var(--text4)!important;padding:7px 8px!important;
+  border-bottom:1px solid color-mix(in srgb,var(--border) 70%,transparent)!important;box-shadow:none!important;text-transform:uppercase}
+[data-rexp] [data-rescroll] table th[data-recol]:not([data-recol="RANK"]):not([data-recol="FAMILY"]):not([data-recol="RUN"]){cursor:grab}
+[data-rexp] [data-rescroll] table th[data-resort]:hover{color:var(--text)!important}
+[data-rexp] [data-rescroll] table td{font-size:var(--fsxs)!important;padding:4px 8px!important;border-bottom-color:color-mix(in srgb,var(--border) 35%,transparent)!important}
+[data-rexp] [data-rescroll] table tbody tr[data-rerow]:hover>td{background-color:color-mix(in srgb,var(--text) 5%,var(--bg2))}
+[data-rexp] [data-rescroll] table col{background:none!important}
+#rx-mvline{display:none}
+[data-rexp] [data-revirt],[data-rexp] [data-refitnote]{font:400 10px/1 var(--lg-sans)!important;border:0!important;border-radius:999px!important;padding:4px 9px!important;background:color-mix(in srgb,var(--text) 6%,transparent)!important;color:var(--text4)!important}
+[data-rexp] [data-c2screen],[data-rexp] [data-c2view],[data-rexp] [data-c2tab]{font-weight:400!important}
 /* owner 11-30 (board 198 item 6, from the board 197 draft): from 1100 px the four KPI tiles (Net P&L, Win rate, Profit factor, Max
    drawdown) are ONE row across the top of the main column, above the chart | calendar; the left column keeps the equity number and the
    strategies. REAL, NT8 PAPER and WEBULL PAPER, every theme. Under 1100 px nothing moves (REAL's phone order puts the row back at 3). */
@@ -2636,7 +2700,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='94.87';
+const VERSION='94.88';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2657,6 +2721,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'94.88',date:'2026-12-11',notes:['EXPLORE redesigned (owner 12-11): ledger look - one toolbar of labelled dropdowns (month, source, stage, strategy, runs, config, study), the rest behind MORE FILTERS; tick-set menus stay open with checkboxes and a search box on long lists.','Table settings sit on the TABLES card, chart settings on the chart card - every pill row is a dropdown.','The table follows the 1E matrix: one readable size, quiet headings, KPI colours by kind, and drag a column heading to move it (remembered; double-click RANK to reset).']},
 {v:'94.86',date:'2026-12-11',notes:['RESULTS: the two 1E parts share one card with a thin divider (second title gone); scatter axis text small and regular at any width; Runs side list on the ledger type scale.']},
 {v:'94.85',date:'2026-12-11',notes:['RESULTS CLASSIC: WALK-FORWARD TEST pane removed from the 1A card; the second 1E card sits under the first and shows only the scatter; DRAWN label removed from inside the 1A chart.']},
 {v:'94.83',date:'2026-12-11',notes:['RESULTS 1A: a drawn 1E row (GATE / TILT / HYBRID / KEEL) now draws one point per trading day with real daily bars, on runs whose row series has been built (run 482 first).']},
@@ -46638,7 +46703,15 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   block is simply about a third shorter.
         //   the caption is on the wrapper so the menu pass can find each group and name it,
         //   and the buttons are in a marked box so it can hide exactly those.
-        const _reCtl=(num,cap,tip,items,tone,span)=>'<div data-regrp="'+_reEsc(String(cap).replace(/<[^>]*>/g,''))+'" title="'+_reEsc(tip)+'" style="display:grid;grid-template-columns:72px minmax(0,1fr);gap:6px;align-items:start;min-width:0">'
+        // EXPLORE (owner 12-11: "toggle pill rows to just a dropdown ... with human user in mind"): on the EXPLORE screen a control
+        //   is a small sentence-case label over one dropdown (built after render by _rxMenus from these same buttons, so every
+        //   handler is the one that was already here). The numbered pill-row form stays for the older sidebar layout.
+        const _rxCap=c=>{const s=String(c).replace(/<[^>]*>/g,'').replace(/·.*$/,'').trim().toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1).replace(/\broc\b/g,'ROC').replace(/\bdd\b/g,'DD');};
+        const _reCtl=(num,cap,tip,items,tone,span)=>_c2Exp
+          ?('<div data-regrp="'+_reEsc(String(cap).replace(/<[^>]*>/g,''))+'" class="rx-grp" title="'+_reEsc(tip)+'">'
+            +'<div class="rx-lbl">'+_reEsc(_rxCap(cap))+'</div>'
+            +'<div data-regrpbtns class="rx-btns">'+items+'</div></div>')
+          :'<div data-regrp="'+_reEsc(String(cap).replace(/<[^>]*>/g,''))+'" title="'+_reEsc(tip)+'" style="display:grid;grid-template-columns:72px minmax(0,1fr);gap:6px;align-items:start;min-width:0">'
           +'<div title="'+_reEsc(tip)+'" style="font-size:6.5px;font-weight:700;letter-spacing:.3px;line-height:1.35;color:'+(tone?('color-mix(in srgb,'+tone+' 62%,var(--text5))'):'var(--text5)')+';cursor:help;padding-top:3px;overflow:hidden;white-space:nowrap">'
           +'<span style="color:var(--text5);opacity:.6;margin-right:3px">'+num+'</span>'+cap+'</div>'
           +'<div data-regrpbtns style="display:inline-flex;justify-self:start;flex-wrap:wrap;gap:1px;min-width:0;padding:1px;border-radius:6px;background:color-mix(in srgb,var(--text) 6%,transparent)">'+items+'</div></div>';
@@ -47053,6 +47126,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +((_rePrep.length-_reWithRows.length)?(' \u00b7 '+(_rePrep.length-_reWithRows.length)+' more are empty under the current controls and are not listed'):'')
             +((_reShowCfg&&_reCfgEmpty.length)?(' \u00b7 '+_reCfgEmpty.length+' of '+_reCfgIds.length+' picked runs saved no configuration records (#'+_reCfgEmpty.join(', #')+') - each is listed once, as the run itself (RAW)'):'')
             +(_reOneTbl?'':(_reSolo?' \u00b7 the only study left is open':''))+'</span>'
+            // owner 12-11: the table's own settings sit on the table card, as dropdowns
+            +(_c2Exp?('<div class="rx-tblctl">'+_reViewBtns+_reColBtns+_reOrdBtns+_reSplitRunBtns+_reBasBtns+'</div>'):'')
             +'<span data-revirt="'+(_reVirt?'0':'1')+'" title="'+_reEsc('WINDOWED ROWS: when ON a long table holds only the rows around what is on screen and swaps them in as you scroll, so a big board opens and re-sorts about three seconds sooner. When OFF every row is in the page, which a page search or a print needs. Remembered in this browser.')+'" style="font-size:8px;font-weight:700;letter-spacing:.6px;color:'+(_reVirt?'var(--text)':'var(--text4)')+';border:1px solid var(--border2);border-radius:4px;padding:1px 6px;cursor:pointer">WINDOWED ROWS \u00b7 '+(_reVirt?'ON':'OFF')+'</span>'
             // filled by the fit pass when KEY had to leave columns out for this width; a click opens ALL
             +(_reFull?'':'<span data-refitnote data-rescols="all" style="display:none;margin-left:auto;font-size:8px;font-weight:700;letter-spacing:.6px;color:var(--text3);border:1px solid var(--border2);border-radius:4px;padding:1px 6px;cursor:pointer"></span>')+'</div>'
@@ -48158,7 +48233,21 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   is tables-left. This is the old structure verbatim, minus the sidebar it sat
           //   beside. With the tables turned off there is nothing to split, so it stacks.
           const _c2CanSplit=(_reSplit&&!!_reBody);
-          body=_c2ExpTop+_c2Bar+_c2SheetWrap+_c2Keep
+          // ONE TOOLBAR (owner 12-11: "all this is a mess. redesign it with human in mind ... like our ledger pages"): the
+          //   controls that decide what is on the board sit in one row of labelled dropdowns; the narrowing filters fold
+          //   behind MORE FILTERS (it says how many are set); the table's own settings moved onto the TABLES card and the
+          //   chart's onto the chart card. _c2Bar / _c2SheetWrap / _c2Keep above are kept for the record, not drawn.
+          void _c2Bar;void _c2SheetWrap;void _c2Keep;
+          const _rxMoreBtn='<span data-c2sheet="filters" class="rx-morebtn'+(_c2Sheet?' on':'')+'" title="'+_reEsc('Plot failures, min trades, range, date and the column filters. They narrow the chart and the tables together.')+'">'
+            +'<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4h12M4.5 8h7M7 12h2"/></svg>'
+            +'More filters'+(_c2FiltN?('<span class="rx-cnt">'+_c2FiltN+'</span>'):'')+'</span>';
+          const _rxBar='<div data-rexbar class="rx-bar">'
+            +'<div class="rx-row">'+_reMonBtns+_reSrcBtns+_reStageBtns+_reRecStgBtns+_reFamRail
+              +(_reShowCfg?(_reCfgSel+_reCfgFamBtns):'')+_reStudySel
+              +'<div class="rx-acts">'+_rxMoreBtn+(_reClear||'')+_reHelpBtn+'</div></div>'
+            +(_c2Sheet?('<div data-remenus class="rx-row rx-more">'+_reFailBtns+_reMinTrdBtns+_reScopeBtns+_reSBasisBtns+_reFiltBtns+'</div>'):'')
+            +'</div>';
+          body='<div data-rexp="1">'+_c2ExpTop+_rxBar
             +'<div style="min-width:0">'
               +(_c2CanSplit?('<div style="display:flex;align-items:flex-start;flex-wrap:nowrap">'
                   +'<div data-resplitl style="width:'+_reSplitW+'%;min-width:280px">')
@@ -48168,7 +48257,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                   +'<div style="flex:1 1 0;min-width:280px;overflow:hidden">'):('</div>'+(_reBody?_reStackBar:'')))
               +_reChartTile
               +(_c2CanSplit?'</div>':'')
-            +'</div>';
+            +'</div></div>';
         }else{
         body=_c2ExpTop+'<div style="display:flex;align-items:stretch;gap:2px;min-height:calc(100vh - 96px)">'+_reSideBar+_reSideBarDrag
           +'<div style="flex:1 1 0;min-width:0">'
@@ -58256,48 +58345,95 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         savePref('c2Src',b.dataset.c2src);renderApp();};});
       content.querySelectorAll('[data-c2top]').forEach(b=>{b.onclick=()=>{
         const k=b.dataset.c2top;savePref('c2Top',(APREF.c2Top===k)?'':k);renderApp();};});
-      // ── CONTROLS AS MENUS ───────────────────────────────────────────────────────
-      //    The sheet was a tall stack of button rows; this puts a menu in front of each
-      //    group and lays them out across the width. The real buttons stay in the page,
-      //    hidden, and the menu clicks the one you pick - so every handler, preference and
-      //    tooltip is the one that was already there. A group where several things can be
-      //    on at once keeps its chips, because a closed menu cannot show three answers.
+      // ── EXPLORE CONTROLS AS DROPDOWNS (owner 12-11: "toggle pill rows to just a toggle dropdown ... the page is busy with many
+      //    toggles showing all options ... refrom with human user in mind. make it professional"). Every control group on the
+      //    EXPLORE screen (data-rexp) becomes ONE button that says what is set, opening a menu of the same choices. The real
+      //    buttons stay in the page, hidden, and a menu row clicks its button - so every handler, preference, shift-click and
+      //    tooltip is the one that was already there. A tick-set (strategy, runs, config, stages, the column filters) keeps its
+      //    menu open across the redraw a tick causes, with checkboxes; a one-of-many choice closes on pick. Long lists get a
+      //    search box. Replaces the 11-xx native-select pass, which only reached the FILTERS sheet and left tick-sets as chips.
       (function(){
-        const host=content.querySelector('[data-remenus]');
-        if(!host)return;
-        const groups=[].slice.call(host.querySelectorAll('[data-regrp]'));
-        groups.forEach(function(g){
+        document.querySelectorAll('body>.rx-pop').forEach(p=>p.remove());
+        const root=content.querySelector('[data-rexp]');
+        if(!root){window._rxOpen=null;return;}
+        const ONE=/^(MONTH|SOURCE|CHART|COMPARE FOR|VERTICAL AXIS|HORIZONTAL AXIS|PLOT FAILURES|MIN TRADES|RANGE|DATE|VIEW|COLUMNS|ORDER|SPLIT BY RUN|COMPARE ON)$/;
+        const sty=el=>String(el.getAttribute('style')||'');
+        const isOpt=el=>el.tagName==='SPAN'&&/cursor:\s*pointer/.test(sty(el))&&[].some.call(el.attributes,a=>a.name.indexOf('data-')===0);
+        const isOn=el=>/(^|;)\s*color:\s*var\(--text\)/.test(sty(el));
+        const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+        const label=el=>String(el.textContent||'').replace(/\s+/g,' ').trim();
+        const chev='<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        const close=()=>{window._rxOpen=null;window._rxQ='';document.querySelectorAll('body>.rx-pop').forEach(p=>p.remove());
+          document.querySelectorAll('.rx-dd.open').forEach(b=>b.classList.remove('open'));};
+        const place=(pop,btn)=>{const r=btn.getBoundingClientRect();const w=pop.offsetWidth,h=pop.offsetHeight;
+          pop.style.left=Math.round(Math.max(6,Math.min(r.left,innerWidth-w-8)))+'px';
+          pop.style.top=Math.round((r.bottom+4+h>innerHeight-6&&r.top-h-4>6)?(r.top-h-4):(r.bottom+4))+'px';};
+        const open=(G,keepScroll)=>{
+          document.querySelectorAll('body>.rx-pop').forEach(p=>p.remove());
+          document.querySelectorAll('.rx-dd.open').forEach(b=>b.classList.remove('open'));
+          window._rxOpen=G.cap;G.btn.classList.add('open');
+          const pop=document.createElement('div');pop.className='rx-pop';pop.setAttribute('role','listbox');
+          const q=(window._rxQ||'').toLowerCase();
+          const srch=G.opts.length>12?('<input class="rx-q" type="text" placeholder="Search '+esc(G.nice.toLowerCase())+'" value="'+esc(window._rxQ||'')+'">'):'';
+          const rows=G.opts.map((o,i)=>{const t=label(o),dim=!!o.closest('[data-refail]');
+            return '<div class="rx-opt'+(isOn(o)?' on':'')+(dim?' dim':'')+'" data-rxi="'+i+'" title="'+esc(o.getAttribute('title')||'')+'"'
+              +((q&&t.toLowerCase().indexOf(q)<0)?' hidden':'')+'>'
+              +(G.multi?'<span class="rx-ck"></span>':'<span class="rx-tick"></span>')+'<span class="rx-ot">'+esc(t)+'</span></div>';}).join('');
+          pop.innerHTML='<div class="rx-ph">'+esc(G.nice)+(G.multi?'<span>tick any</span>':'')+'</div>'+srch+'<div class="rx-list">'+rows+'</div>';
+          document.body.appendChild(pop);place(pop,G.btn);
+          const list=pop.querySelector('.rx-list');if(keepScroll&&window._rxScroll)list.scrollTop=window._rxScroll;
+          list.addEventListener('scroll',()=>{window._rxScroll=list.scrollTop;},{passive:true});
+          const qi=pop.querySelector('.rx-q');
+          if(qi){qi.oninput=()=>{window._rxQ=qi.value;const v=qi.value.toLowerCase();
+              list.querySelectorAll('.rx-opt').forEach(r=>{r.hidden=!!v&&r.textContent.toLowerCase().indexOf(v)<0;});};
+            if(keepScroll&&window._rxQ){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length);}}
+          pop.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.rx-opt');if(!r)return;e.stopPropagation();
+            const o=G.opts[+r.getAttribute('data-rxi')];if(!o)return;
+            window._rxScroll=list.scrollTop;
+            if(G.multi)window._rxOpen=G.cap;else close();
+            o.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,metaKey:e.metaKey}));
+            // a tick that did not redraw the board (a fetch still on its way) still shows its new state when it lands
+            if(G.multi&&G.btn.isConnected)open(G,true);});};
+        if(!window._rxMenuOn){window._rxMenuOn=1;
+          document.addEventListener('mousedown',e=>{if(!document.querySelector('body>.rx-pop'))return;
+            if(e.target.closest&&(e.target.closest('.rx-pop')||e.target.closest('.rx-dd')))return;close();},true);
+          document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('body>.rx-pop'))close();});
+          window.addEventListener('resize',()=>{if(document.querySelector('body>.rx-pop'))close();});
+          window.addEventListener('scroll',e=>{const p=document.querySelector('body>.rx-pop');if(!p||(e.target&&e.target.closest&&e.target.closest('.rx-pop')))return;
+            const b=document.querySelector('.rx-dd.open');if(b&&b.isConnected)place(p,b);else close();},true);}
+        let reopen=null;
+        root.querySelectorAll('[data-regrp]').forEach(function(g){
           const cap=g.getAttribute('data-regrp')||'';
-          const box=g.querySelector('[data-regrpbtns]');
-          if(!box)return;
-          const btns=[].slice.call(box.children).filter(function(el){
-            return el.attributes&&[].some.call(el.attributes,function(a){return a.name.indexOf('data-')===0;});});
-          if(btns.length<2)return;
-          const isOn=el=>String(el.style.color||'').indexOf('--text)')>=0;
-          const on=btns.filter(isOn);
-          if(on.length>1){
-            // several at once - keep the chips, but say how many are set
-            const tag=document.createElement('span');
-            tag.textContent=on.length+' of '+btns.length;
-            tag.style.cssText='font-size:7px;font-weight:700;color:var(--blue);margin-left:6px;white-space:nowrap';
-            g.appendChild(tag);return;}
-          const sel=document.createElement('select');
-          sel.style.cssText='background:var(--bg1);color:var(--text);border:1px solid var(--border);border-radius:6px;font-size:9px;font-weight:700;letter-spacing:.3px;padding:3px 6px;max-width:190px;cursor:pointer';
-          sel.title=(box.getAttribute('title')||g.getAttribute('title')||cap);
-          btns.forEach(function(b2,i2){const o=document.createElement('option');
-            o.value=String(i2);
-            o.textContent=(b2.textContent||'').trim()||('option '+(i2+1));
-            if(isOn(b2))o.selected=true;
-            sel.appendChild(o);});
-          if(!on.length){const o0=document.createElement('option');
-            // a filter with nothing ticked is not blank, it is ALL - and saying so is the
-            //   whole point of putting what is set on the face of the control.
-            o0.value='';o0.textContent='ALL';o0.selected=true;sel.insertBefore(o0,sel.firstChild);}
-          sel.onchange=function(){const i3=parseInt(sel.value,10);
-            if(isFinite(i3)&&btns[i3])btns[i3].click();};
+          const box=g.querySelector(':scope>[data-regrpbtns]')||g.querySelector('[data-regrpbtns]');
+          if(!box||box.hasAttribute('data-rxdone'))return;
+          box.setAttribute('data-rxdone','1');
+          const sel=box.querySelector('select');
+          if(sel){sel.classList.add('rx-sel');return;}
+          const opts=[].slice.call(box.querySelectorAll('span')).filter(isOpt);
+          if(opts.length<2)return;
+          const capKey=cap.replace(/·.*$/,'').trim().toUpperCase();
+          const multi=!ONE.test(capKey);
+          const on=opts.filter(isOn);
+          const allOn=on.filter(o=>/^ALL\b/i.test(label(o)))[0];
+          let face;
+          if(!on.length)face=multi?'All':(capKey==='COMPARE FOR'?'Custom':'—');
+          else if(allOn)face=label(allOn);
+          else if(on.length===1)face=label(on[0]);
+          else{const j=on.map(label).join(', ');face=(j.length<=18)?j:(label(on[0])+' +'+(on.length-1));}
+          const lbl=g.querySelector('.rx-lbl');
+          const nice=lbl?lbl.textContent:cap;
+          const btn=document.createElement('button');btn.type='button';
+          btn.className='rx-dd'+((on.length&&!allOn&&multi)?' set':'');
+          btn.setAttribute('aria-haspopup','listbox');
+          btn.title=(g.getAttribute('title')||cap);
+          btn.innerHTML='<span class="rx-face">'+esc(face)+'</span>'+chev;
           box.style.display='none';
-          g.appendChild(sel);
+          box.parentNode.insertBefore(btn,box.nextSibling);
+          const G={cap:cap,nice:nice,opts:opts,multi:multi,btn:btn};
+          btn.onclick=e=>{e.stopPropagation();if(btn.classList.contains('open')){close();return;}window._rxQ='';window._rxScroll=0;open(G,false);};
+          if(window._rxOpen===cap)reopen=G;
         });
+        if(reopen)open(reopen,true);else if(window._rxOpen)window._rxOpen=null;
       })();
       content.querySelectorAll('[data-c2marks]').forEach(b=>{b.onclick=()=>{
         savePref('resMarks',(APREF.resMarks==='shape')?'dot':'shape');renderApp();};});
@@ -58969,6 +59105,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   back its full width.
         const CAP={CONFIG:200};
         window._reFitCols=function(){try{
+          if(window._rxColApply)window._rxColApply();
           const css=document.getElementById('reFitCss')||(function(){const s=document.createElement('style');s.id='reFitCss';document.head.appendChild(s);return s;})();
           const tbls=Array.prototype.slice.call(document.querySelectorAll('table[data-retbl]'));
           if(!tbls.length){css.textContent='';return null;}
@@ -59585,7 +59722,71 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   above covers everything that lives inside the chart box instead.
         // ONE PLACE WIRES A ROW, because rows now arrive twice: with the page, and again each time a
         //   scroll box swaps its window (_reVWire). A row already wired is left alone.
+        // ── EXPLORE TABLE = THE 1E MATRIX (owner 12-11: "make this table in explore just like that in terms of UI, formatting,
+        //    user changing of the rows ... data displayed"). Two things the 1E card does, done here the same way:
+        //    (1) DRAG A COLUMN HEADER left or right to move it; the order is kept per viewer (APREF.rxColOrd, by column name) and
+        //        used for every table on the board. RANK, FAMILY and RUN stay pinned first - they are the sticky identity columns.
+        //        Double-click the RANK heading to put the order back. A click without a drag still sorts, as before.
+        //    (2) KPI COLOURS BY KIND, the 1E palette: green / red stays for money and drawdown; ratios, edge, rates and counts each
+        //        get their own hue (negative values muted), so the eye finds a kind of measure without reading the heading.
+        //    Applied to the DOM before every fit pass and to every windowed row swap, so the nth-child width rules of the fit
+        //    pass always see the moved order.
+        const RX_PIN={RANK:1,FAMILY:1,RUN:1};
+        const RX_HUE={ratio:'#7aa7ff',edge:'#c4a1ff',rate:'#4fd1c5',count:'var(--text3)'};
+        const RX_KIND={MAR:'ratio',SHARPE:'ratio',SORTINO:'ratio',PF:'ratio','MAR / YR':'ratio',
+          'WIN %':'edge','EV R':'edge','$/TRD':'edge','ROC % / YR':'rate','R / YR':'rate','ROC @ $30K DD':'rate',
+          TRADES:'count','TRADES / YR':'count',YEARS:'count'};
+        const rxNames=t=>{const h=t.tHead&&t.tHead.rows[0];return h?[].map.call(h.cells,c=>c.getAttribute('data-recol')||''):[];};
+        const rxPlan=(cur)=>{const saved=Array.isArray(APREF.rxColOrd)?APREF.rxColOrd:null;if(!saved||!saved.length)return null;
+          const pos={};saved.forEach((k,i)=>{if(!(k in pos))pos[k]=i;});let last=-1;
+          const w=cur.map((k,i)=>{if(RX_PIN[k])return -1e6+i;if(k in pos){last=pos[k];return pos[k];}return last+0.5;});
+          const ord=w.map((x,i)=>i).sort((a,b)=>(w[a]-w[b])||(a-b));return ord.every((v,i)=>v===i)?null:ord;};
+        const rxPerm=(cells,ord)=>{if(cells.length!==ord.length)return;const par=cells[0].parentNode,arr=[].slice.call(cells);ord.forEach(i=>par.appendChild(arr[i]));};
+        const rxTint=(tr,nm)=>{if(tr._rxC)return;tr._rxC=1;[].forEach.call(tr.cells,(td,i)=>{const k=RX_KIND[nm[i]];if(!k)return;
+          const t=String(td.textContent||'').trim();if(!t||t==='—'||t==='-')return;
+          const neg=/^[-−]/.test(t),hue=RX_HUE[k];td.style.color=neg?('color-mix(in srgb,'+hue+' 55%,var(--text5))'):hue;});};
+        window._rxColApply=function(scope){try{
+          (scope?[scope]:[].slice.call(document.querySelectorAll('[data-rexp] table[data-retbl]'))).forEach(t=>{
+            if(!t||!t.tHead||!t.closest('[data-rexp]'))return;const h=t.tHead.rows[0];if(!h)return;
+            const N=h.cells.length;let nm=rxNames(t);const ord=rxPlan(nm);
+            if(ord){rxPerm(h.cells,ord);
+              const cg=t.querySelector(':scope>colgroup');if(cg&&cg.children.length===N)rxPerm(cg.children,ord);
+              [].forEach.call(t.tBodies,tb=>[].forEach.call(tb.rows,tr=>{if(tr.cells.length===N&&tr.hasAttribute('data-rerow'))rxPerm(tr.cells,ord);}));
+              nm=rxNames(t);}
+            [].forEach.call(t.tBodies,tb=>[].forEach.call(tb.rows,tr=>{if(tr.cells.length===N&&tr.hasAttribute('data-rerow'))rxTint(tr,nm);}));
+            const c0=h.cells[0];if(c0&&!c0._rxTip){c0._rxTip=1;c0.title=(c0.title?c0.title+' · ':'')+'drag a column heading to move it - double-click here to put the columns back';}
+          });}catch(e){console.warn('[explore] column order',e&&e.message);}};
+        if(!window._rxColDragOn){window._rxColDragOn=1;
+          let D=null;
+          const line=()=>{let l=document.getElementById('rx-mvline');if(!l){l=document.createElement('div');l.id='rx-mvline';document.body.appendChild(l);}return l;};
+          const end=()=>{if(D&&D.th)D.th.style.opacity='';const l=document.getElementById('rx-mvline');if(l)l.style.display='none';document.documentElement.style.userSelect='';D=null;};
+          document.addEventListener('dblclick',e=>{const th=e.target.closest&&e.target.closest('[data-rexp] table[data-retbl] th[data-recol="RANK"]');
+            if(!th||!Array.isArray(APREF.rxColOrd))return;savePref('rxColOrd',null);renderApp();});
+          document.addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType==='touch')return;
+            if(e.target.closest&&e.target.closest('[data-recolgrip],.refun,input,select'))return;
+            const th=e.target.closest&&e.target.closest('[data-rexp] table[data-retbl] th[data-recol]');if(!th)return;
+            const nm=th.getAttribute('data-recol');if(RX_PIN[nm])return;
+            D={th:th,t:th.closest('table'),x0:e.clientX,y0:e.clientY,on:false,to:-1};},true);
+          document.addEventListener('pointermove',e=>{if(!D)return;
+            if(!D.on){if(Math.abs(e.clientX-D.x0)<6)return;D.on=true;D.th.style.opacity='.45';document.documentElement.style.userSelect='none';}
+            const h=D.t.tHead.rows[0],cs=[].slice.call(h.cells).filter(c=>c.offsetParent!==null&&getComputedStyle(c).display!=='none');
+            let best=null;cs.forEach(c=>{if(RX_PIN[c.getAttribute('data-recol')])return;const r=c.getBoundingClientRect();
+              [[r.left,c,'before'],[r.right,c,'after']].forEach(p=>{const d=Math.abs(e.clientX-p[0]);if(!best||d<best.d)best={d:d,x:p[0],c:p[1],side:p[2]};});});
+            if(!best)return;D.tgt=best;const tr=D.t.getBoundingClientRect(),hr=h.getBoundingClientRect();
+            const sc=D.t.closest('[data-rescroll]'),sb=sc?sc.getBoundingClientRect():tr;
+            line().style.cssText='position:fixed;z-index:9500;pointer-events:none;display:block;background:var(--blue);width:2px;left:'+Math.round(best.x-1)+'px;top:'+Math.round(hr.top)+'px;height:'+Math.round(Math.min(tr.bottom,sb.bottom)-hr.top)+'px';},true);
+          document.addEventListener('pointerup',()=>{if(!D)return;const d=D;end();if(!d.on||!d.tgt)return;
+            // swallow the click that follows a drag, so dropping a column does not also sort on it
+            const eat=ev=>{ev.stopPropagation();ev.preventDefault();};window.addEventListener('click',eat,{capture:true,once:true});setTimeout(()=>window.removeEventListener('click',eat,true),0);
+            const names=rxNames(d.t),from=d.th.getAttribute('data-recol'),to=d.tgt.c.getAttribute('data-recol');if(from===to)return;
+            const arr=names.filter(n=>n!==from);let i=arr.indexOf(to);if(i<0)return;if(d.tgt.side==='after')i++;arr.splice(i,0,from);
+            // keep the saved order of columns this table does not show, so a KEY / ALL switch never forgets them
+            const prev=Array.isArray(APREF.rxColOrd)?APREF.rxColOrd.filter(n=>arr.indexOf(n)<0):[];
+            savePref('rxColOrd',arr.filter(n=>!RX_PIN[n]).concat(prev));
+            window._rxColApply();if(typeof window._reFitCols==='function')window._reFitCols();},true);
+          document.addEventListener('pointercancel',end,true);}
         window._reWireRows=function(root){
+          if(window._rxColApply){const _t=root.closest?root.closest('table[data-retbl]'):null;window._rxColApply(_t||undefined);}
           root.querySelectorAll('tr[data-rerow]').forEach(t=>{const k=t.getAttribute('data-rerow');
             if(t._reWired)return;t._reWired=1;
             // A ROW SLIDING UNDER A STILL POINTER IS NOT A HOVER (owner 2026-10-09: scroll lag). While the board scrolls the
