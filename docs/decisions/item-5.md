@@ -47,3 +47,4 @@ View switches together, every filter on one line, NEW TRADE + chart link togethe
 - 2026-12-07: board changed to [done] LIVE v73.1210
 - 2026-12-08: board changed to [done] LIVE v73.1210
 - 2026-12-09: board changed to [done] LIVE v73.1210
+- 2026-12-10: board changed to [done] LIVE v73.1210
