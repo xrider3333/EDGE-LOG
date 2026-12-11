@@ -79,3 +79,83 @@ def test_read_survives_a_cp1252_console_on_non_ascii_text(tmp_path):
     r = subprocess.run([sys.executable, TOOL, "done", "MANAGER", "1", "fixed → done"], env=env,
                        capture_output=True)
     assert r.returncode == 0, r.stderr
+
+
+# ---- handoff fields (owner 2026-12-11): --session / --re / --where / --status, all optional ----
+import json  # noqa: E402
+
+
+def run8(box, *args):
+    """run() decoding the tool's UTF-8 output as UTF-8 (text=True would use the cp1252 locale)."""
+    env = dict(os.environ, EDGELOG_CHAT_INBOX=str(box))
+    return subprocess.run([sys.executable, TOOL, *args], capture_output=True, encoding="utf-8", env=env)
+
+
+def _items(box, chat):
+    return [json.loads(ln) for ln in (box / (chat + ".jsonl")).read_text(encoding="utf-8").splitlines() if ln.strip()]
+
+
+def test_post_with_all_four_handoff_fields_is_stored_and_read_shows_one_line(tmp_path):
+    run(tmp_path, "post", "MANAGER", "seed", "--from", "TBIS", "--new")
+    r = run(tmp_path, "post", "MANAGER", "roll clear done", "--from", "TBIS", "--session", "TBIS",
+            "--re", "#3322", "--where", "wt tbis-rollclear @62c6e26d", "--status", "ran")
+    assert r.returncode == 0 and "posted #2 to MANAGER" in r.stdout, r.stderr
+    it = _items(tmp_path, "MANAGER")[-1]
+    assert it["re"] == "#3322" and it["run_status"] == "ran" and it["status"] == "open"
+    assert it["where"] == "wt tbis-rollclear @62c6e26d" and it["session"] == "TBIS"
+    out = run8(tmp_path, "read", "MANAGER").stdout
+    lines = out.splitlines()
+    k = next(n for n, ln in enumerate(lines) if "roll clear done" in ln)
+    assert lines[k + 1].strip() == "re #3322 · ran · wt tbis-rollclear @62c6e26d · from TBIS"
+    assert "re #3322 · ran" in run8(tmp_path, "all").stdout
+
+
+def test_post_without_handoff_fields_stays_back_compatible(tmp_path):
+    """Old records (no fields) and a plain post() call from another tool keep working and print no extra line."""
+    (tmp_path / "MANAGER.jsonl").write_text(
+        json.dumps({"id": 1, "at": "2026-12-01 09:00", "from": "TV", "text": "old item", "status": "open"}) + "\n",
+        encoding="utf-8")
+    sys.path.insert(0, os.path.dirname(TOOL))
+    import chat_inbox
+    old = chat_inbox.BOX
+    try:
+        chat_inbox.BOX = str(tmp_path)
+        assert chat_inbox.post("MANAGER", "plain call", "TV") == 2
+    finally:
+        chat_inbox.BOX = old
+    it = _items(tmp_path, "MANAGER")[-1]
+    assert set(it) == {"id", "at", "from", "text", "status"}
+    env = {k: v for k, v in os.environ.items()
+           if k not in ("CLAUDE_SESSION_NAME", "EDGELOG_SESSION", "CLAUDE_CODE_SESSION_ID")}
+    env["EDGELOG_CHAT_INBOX"] = str(tmp_path)
+    r = subprocess.run([sys.executable, TOOL, "post", "MANAGER", "cli plain", "--from", "TV",
+                        "--where", "", "--session", ""], capture_output=True, text=True, env=env)
+    assert r.returncode == 0, r.stderr
+    assert set(_items(tmp_path, "MANAGER")[-1]) == {"id", "at", "from", "text", "status"}
+    out = run8(tmp_path, "read", "MANAGER").stdout.splitlines()
+    assert len(out) == 4 and all(" · " not in ln for ln in out), out
+
+
+def test_where_and_session_default_from_cwd_git_and_env(tmp_path):
+    run(tmp_path, "post", "MANAGER", "seed", "--from", "TV", "--new")
+    env = dict(os.environ, EDGELOG_CHAT_INBOX=str(tmp_path), CLAUDE_SESSION_NAME="LANE-X")
+    repo = os.path.dirname(os.path.dirname(TOOL))
+    r = subprocess.run([sys.executable, TOOL, "post", "MANAGER", "defaults", "--from", "TV"],
+                       capture_output=True, text=True, env=env, cwd=repo)
+    assert r.returncode == 0, r.stderr
+    it = _items(tmp_path, "MANAGER")[-1]
+    head = subprocess.run(["git", "rev-parse", "--short=8", "HEAD"], cwd=repo, capture_output=True, text=True).stdout.strip()
+    assert it["session"] == "LANE-X" and it["where"].endswith(" @" + head)
+    assert "re" not in it and "run_status" not in it
+
+
+def test_invalid_status_is_rejected(tmp_path):
+    run(tmp_path, "post", "MANAGER", "seed", "--from", "TV", "--new")
+    r = run(tmp_path, "post", "MANAGER", "x", "--from", "TV", "--status", "maybe")
+    assert r.returncode != 0 and "invalid choice" in r.stderr
+    assert len(_items(tmp_path, "MANAGER")) == 1
+    sys.path.insert(0, os.path.dirname(TOOL))
+    import chat_inbox
+    import pytest
+    with pytest.raises(ValueError):
+        chat_inbox.post("MANAGER", "x", "TV", status="maybe")
