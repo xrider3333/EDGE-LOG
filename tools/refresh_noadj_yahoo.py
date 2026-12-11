@@ -57,6 +57,10 @@ RESTATE_WINDOW_S = 3 * 24 * 60 * 60
 REGISTRY_BUSY_MS = 120_000
 
 
+def _bar_secs_of(tf):
+    return {"1m": 60, "2m": 120, "5m": 300, "15m": 900, "30m": 1800, "60m": 3600}.get(tf, 60)
+
+
 def _connect(db):
     conn = sqlite3.connect(db, timeout=REGISTRY_BUSY_MS / 1000)
     conn.execute(f"PRAGMA busy_timeout = {REGISTRY_BUSY_MS}")
@@ -214,7 +218,25 @@ def main(now_s=None):
         # Refuse a bar that spans a contract switch. Everything from the suspect bar
         # onwards is held back, not lost: the next run sees it again, once a human has
         # either confirmed the roll or cleared the false alarm.
+        new_all = new
         new, hit = roll_guard.split_tv_frame(new, after_time=last, root=inst)
+        # A >1m bar the guard suspects is checked against Yahoo's own 1-minute tape: steady
+        # minutes = a real move (12-09 / 12-10 09:30 ET), cleared and the scan goes on.
+        _mins = None
+        for _ in range(20):
+            if hit is None or tf == "1m":
+                break
+            if _mins is None:
+                try:
+                    _mins = _to_tv(yf.Ticker(YTK[inst]).history(period="7d", interval="1m"))
+                except Exception as e:
+                    print(f"  {fn}: 1-minute cross-check pull failed: {str(e)[:50]}")
+                    break
+            if not roll_guard.cleared_by_minutes(hit, _mins, _bar_secs_of(tf)):
+                break
+            print(f"  {fn}: CLEARED a suspect roll bar by the 1-minute tape (no step reaches "
+                  f"{hit['body_floor']:.0f} pts): " + roll_guard.describe(hit))
+            new, hit = roll_guard.split_tv_frame(new_all, after_time=hit["time"], root=inst)
         if hit is not None:
             alert = roll_guard.write_alert(fn, tf, hit)
             print(f"  {fn}: REFUSED an in-bar contract switch. " + roll_guard.describe(hit))

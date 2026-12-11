@@ -317,6 +317,42 @@ def split_tv_frame(df, after_time, other=None, root=None, table_dir=None):
     return df[df["time"] < hit["time"]].reset_index(drop=True), hit
 
 
+def cleared_by_minutes(hit, minutes, bar_secs):
+    """True when the 1-minute tape inside a suspect bar shows plain price action, not a roll.
+
+    WHY (TBIS 2026-12-10). On 12-09 and 12-10 the NQ 5m RTH 09:30 ET bar moved +180 points in
+    expiry week and this guard held the whole day back, so the PC's push sent nothing and
+    KEEL trained a session behind two nights running. In both cases the minutes climbed
+    step by step (largest 1m body ~120, volume 4-7k each). A real in-bar switch is ONE
+    minute that jumps by the carry: that minute's body, or the gap from one minute's close
+    to the next minute's open, clears the same carry floor the bar did.
+
+    Clears only when the minutes are COMPLETE for the bar (one per minute, no hole a step
+    could hide in) and no minute body and no minute-to-minute gap reaches hit['body_floor'].
+    `minutes` is a TV frame (time, open, close) of start-stamped 1m bars. Anything missing
+    or unreadable -> False (the refusal stands).
+    """
+    try:
+        t0 = int(hit["time"]); floor = float(hit["body_floor"])
+        n = int(bar_secs) // 60
+        if n < 2 or minutes is None or not len(minutes):
+            return False
+        m = minutes[(minutes["time"] >= t0) & (minutes["time"] < t0 + int(bar_secs))]
+        m = m.sort_values("time").drop_duplicates("time")
+        if len(m) != n or int(m["time"].iloc[0]) != t0:
+            return False
+        o = m["open"].astype("float64").to_numpy(); c = m["close"].astype("float64").to_numpy()
+        if not (np.isfinite(o).all() and np.isfinite(c).all()):
+            return False
+        if abs(o[0] - float(hit["open"])) >= floor or abs(c[-1] - float(hit["close"])) >= floor:
+            return False          # the minutes are not this bar's prices
+        steps = np.abs(c - o)
+        gaps = np.abs(o[1:] - c[:-1]) if n > 1 else np.zeros(0)
+        return bool(steps.max() < floor and (not len(gaps) or gaps.max() < floor))
+    except Exception:
+        return False
+
+
 def split_indexed_frame(df, after_ts, root=None, table_dir=None):
     """Split a datetime-indexed OHLCV frame at the first suspect bar.
 
