@@ -1060,6 +1060,10 @@ select option:checked{background:var(--bg3);color:var(--text)}
 [data-tbmenu]>span:not([data-hdrchip]){background:transparent!important;color:var(--text3)!important;font-weight:400!important}
 [data-tbmenu]>span[data-tbon]:not([data-hdrchip]){color:var(--text)!important;background:color-mix(in srgb,var(--text) 10%,transparent)!important}
 [data-tbmenu]>span:not([data-hdrchip]):hover{color:var(--text)!important;background:color-mix(in srgb,var(--text) 7%,transparent)!important}
+[data-tbmenu]>button{display:block;width:100%;text-align:left;background:transparent;border:0;margin:0;padding:5px 12px;font:inherit;font-size:8px;color:var(--text3);white-space:nowrap;cursor:pointer}
+[data-tbmenu]>button.active{color:var(--text);background:color-mix(in srgb,var(--text) 10%,transparent)}
+[data-tbmenu]>button:hover{color:var(--text);background:color-mix(in srgb,var(--text) 7%,transparent)}
+.rts-ctl{align-items:center}
 #res-detail [data-reptab]{box-shadow:none!important;border-radius:999px;padding:4px 12px!important;margin:3px 1px}
 #res-detail [data-reptab]:is([style*="font-weight:700"],[style*="font-weight: 700"]){background:color-mix(in srgb,var(--text) 12%,transparent)}
 /* header cautions keep their colour, lose the outline */
@@ -2607,7 +2611,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='94.74';
+const VERSION='94.75';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2628,6 +2632,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'94.75',date:'2026-12-11',notes:['RESULTS 1A (owner 12-11): the day-by-day P&L bars are back on the equity chart, solid and on the chart $0 line, with room under it for losing days - the same picture as WALK-FORWARD P&L. A picked row draws its curve steps the same way.','RESULTS 1B DAILY: $0 sits where the data puts it; the axis shows the best and worst day.','RESULTS WALK-FORWARD P&L: CURVE / DAILY and the sizing choice are dropdowns.']},
 {v:'94.74',date:'2026-12-11',notes:['RESULTS run report: freshened to match the LEDGER boards - regular-weight Inter labels, no letter-spaced bold caps, cards without outlines, soft round dropdowns and pills. Style only, nothing moved.']},
 {v:'94.73',date:'2026-12-11',notes:['RESULTS 1B DAILY: each day is one thin bar at its true height, in the card and when enlarged (the enlarged view drew a solid band along $0).']},
 {v:'94.72',date:'2026-12-11',notes:['RESULTS run report (owner 12-11): the remaining pill groups are dropdowns too - the 2B / 2C stretch ticks, the 2E view, the 1C scheme and COLUMNS.']},
@@ -6312,8 +6317,9 @@ function rtsInner(id){const c=window._rtsCache[String(id)];
   let sel=_rtsPref('size','fixed');if(!Z||!Z.cols||!Z.cols[sel])sel='fixed';
   const inst=_rtsEsc(S.instrument||'');
   const tg=(k,v,lab,on,tip)=>'<button type="button" data-rts-'+k+'="'+v+'" data-rts-id="'+_rtsEsc(id)+'" class="'+(on?'active':'')+'" title="'+tip+'">'+lab+'</button>';
-  const modeH='<div class="hm-mode">'+tg('mode','curve','CURVE',mode==='curve','the running total')+tg('mode','daily','DAILY',mode==='daily','one bar per day plus the running total')+'</div>';
-  const sizeH=(Z&&Z.cols)?'<div class="hm-mode rts-size">'+RTS_COLS.map(([k,l])=>tg('size',k,k==='fixed'?('FIXED 1 '+inst):l,sel===k,k==='fixed'?'one contract every trade':('risk '+k.slice(1)+' % of the account on each trade'))).join('')+'</div>':'';
+  const modeH=_tbDD(mode==='daily'?'DAILY':'CURVE',tg('mode','curve','CURVE',mode==='curve','the running total')+tg('mode','daily','DAILY',mode==='daily','one bar per day plus the running total'));
+  const _szL=k=>{const r=RTS_COLS.filter(x=>x[0]===k)[0];return k==='fixed'?('FIXED 1 '+inst):(r?r[1]:k);};
+  const sizeH=(Z&&Z.cols)?_tbDD(_szL(sel),RTS_COLS.map(([k,l])=>tg('size',k,k==='fixed'?('FIXED 1 '+inst):l,sel===k,k==='fixed'?'one contract every trade':('risk '+k.slice(1)+' % of the account on each trade'))).join('')):'';
   const v=S.verify||{};
   const vline='Replayed '+(S.n_trades||0)+' trades, every fold matched this run ('+_rtsUsd(v.replay_usd)+' vs '+_rtsUsd(v.doc_usd)+' at 1 contract)'+(S.from?' &middot; '+_rtsEsc(S.from)+' to '+_rtsEsc(S.to):'');
   let tab='';
@@ -19518,16 +19524,24 @@ function _1aBarsDraw(g,D){try{
   const box=g.closest('[data-1abox]'),note=box?box.querySelector('[data-1abarsnote]'):null;
   const days=((D&&D.days)||[]).filter(x=>x.t>=T0-864e5&&x.t<=T1+864e5);
   if(!days.length||!(T1>T0)){g.innerHTML='';if(note){note.textContent='daily bars: no trading days inside this chart window - line only';note.setAttribute('data-1abarsstate','none');}return;}
-  // the bars get their own scale (the LEDGER chart's DAY axis), sharing the curve's $0 line; the tallest bar takes 35% of the room above it
+  // the bars get their own scale (the LEDGER chart's DAY axis) on the curve's $0 line: the best day takes 40% of the room above it and
+  //   the worst day nearly all the room under it. 1B (fit) uses the whole box and puts $0 where the data puts it.
   const fitM=g.getAttribute('data-kf')==='fit',mxP=Math.max.apply(null,days.map(x=>x.v>0?x.v:0)),mxN=Math.max.apply(null,days.map(x=>x.v<0?-x.v:0));
-  const mx=Math.max.apply(null,days.map(x=>Math.abs(x.v)))||1,k=fitM?(Math.min(mxP>0?up/mxP:Infinity,mxN>0?dn/mxN:Infinity,1e9)):(0.35*Math.max(up,dn)/mx);
-  const slot=pw*864e5/(T1-T0),bw=fitM?0.02:Math.max(0.35,Math.min(6,slot*0.7));   // 1B (fit): the width comes from a screen-pixel stroke, see the rect below
+  let zz=z,uu=up,dd=dn,k;
+  if(fitM){const tot=up+dn,top=z-up;if(mxP+mxN>0){uu=tot*mxP/(mxP+mxN);dd=tot-uu;zz=top+uu;}k=(mxP+mxN>0)?tot/(mxP+mxN):0;
+    const sv=g.ownerSVGElement,zl=sv&&sv.querySelector('[data-1bz]'),H=sv&&sv.viewBox&&sv.viewBox.baseVal?sv.viewBox.baseVal.height:0,zs=box&&box.querySelector('[data-1bax="z"]');
+    if(zl){zl.setAttribute('y1',zz.toFixed(1));zl.setAttribute('y2',zz.toFixed(1));}
+    if(zs&&H>0){const f=zz/H;zs.style.top='calc('+(f*100).toFixed(1)+'% - 5px)';zs.style.display=(f<0.16||f>0.84)?'none':'';}}
+  else{k=Math.min(mxP>0?0.4*up/mxP:Infinity,mxN>0?0.9*dn/mxN:Infinity);if(!isFinite(k))k=0;}
+  // a long run packs several days into one pixel: those are hairlines whose width is set in screen pixels (non-scaling stroke), so
+  //   they read solid at any chart size; a short run gets real bars
+  const slot=pw*864e5/(T1-T0),thin=slot*0.7<1.6,bw=thin?0.02:Math.min(6,slot*0.7);
   const dl=s=>{try{return _hmFmtDateLong(s);}catch(e){return s;}},sg=v=>{try{return ledgerSigned(v);}catch(e){return (v<0?'-$':'+$')+Math.abs(Math.round(v));}};
-  let h='';days.forEach(x=>{const cx=px+pw*((x.t-T0)/(T1-T0)),hh=Math.max(fitM?0.01:0.6,Math.min(x.v>=0?up:dn,Math.abs(x.v)*k)),yy=x.v>=0?z-hh:z;
-    h+='<rect x="'+(cx-bw/2).toFixed(2)+'" y="'+yy.toFixed(2)+'" width="'+bw.toFixed(2)+'" height="'+hh.toFixed(2)+'"'+(bw>2?' rx="1.5"':'')+' fill="'+(x.v>=0?'#21c179':'#e24b4a')+'" opacity="'+(fitM?'1':'0.85')+'"'+(fitM?(' stroke="'+(x.v>=0?'#21c179':'#e24b4a')+'" stroke-width="1.3" vector-effect="non-scaling-stroke"'):'')+' data-1abar="1" data-tip="'+dl(x.d)+': <b>'+sg(x.v)+'</b> day"/>';});
+  let h='';days.forEach(x=>{const cx=px+pw*((x.t-T0)/(T1-T0)),hh=Math.max(thin?0.01:0.6,Math.min(x.v>=0?uu:dd,Math.abs(x.v)*k)),yy=x.v>=0?zz-hh:zz,col=(x.v>=0?'#21c179':'#e24b4a');
+    h+='<rect x="'+(cx-bw/2).toFixed(2)+'" y="'+yy.toFixed(2)+'" width="'+bw.toFixed(2)+'" height="'+hh.toFixed(2)+'"'+(bw>2?' rx="1.5"':'')+' fill="'+col+'"'+(thin?(' stroke="'+col+'" stroke-width="'+(fitM?'1.3':'1.1')+'" vector-effect="non-scaling-stroke"'):'')+' data-1abar="1" data-tip="'+dl(x.d)+': <b>'+sg(x.v)+'</b> day"/>';});
   g.innerHTML=h;g.setAttribute('data-1abarsn',String(days.length));
   if(fitM&&box&&k>0&&isFinite(k)){const f=v=>{const a=Math.abs(v);return (v<0?'-$':'$')+(a>=10000?Math.round(a/1000)+'k':a>=1000?(a/1000).toFixed(1)+'k':Math.round(a));};
-    const hi=box.querySelector('[data-1bax="hi"]'),lo=box.querySelector('[data-1bax="lo"]');if(hi)hi.textContent=f(up/k);if(lo)lo.textContent=f(-dn/k);}
+    const hi=box.querySelector('[data-1bax="hi"]'),lo=box.querySelector('[data-1bax="lo"]');if(hi)hi.textContent=mxP>0?f(mxP):'';if(lo)lo.textContent=mxN>0?f(-mxN):'';}
   if(note){note.textContent='daily P&L bars · '+days.length.toLocaleString()+' days · '+D.src;note.setAttribute('data-1abarsstate','ok');}
 }catch(e){console.warn('1A daily bars skipped',e);}}
 // after every render: draw from the cache, else the cached blotter, else the COST AND LIMITS ask already out, else (owner 11-23 #2)
@@ -31589,7 +31603,10 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       if(_det<1&&_er.length>40){const _m=Math.max(20,Math.round(_er.length*_det)),_s=_er.length/_m;eq=Array.from({length:_m},(_,i)=>_er[Math.min(_er.length-1,Math.round(i*_s))]);li=Math.round(_lr/_s);}
       const EW=600,EH=130,pd=6;
       if(eq.length<=2)return '';
-      const mn=Math.min(0,...eq),mx=Math.max(0,...eq),rg=(mx-mn)||1;
+      // owner 12-11: a curve that never dips left no room under $0, so the day bars were parked in a strip off the zero line.
+      //   With bars on, the scale always keeps about a fifth of the plot under $0 (the WALK-FORWARD P&L chart does the same).
+      const _mx0=Math.max(0,...eq),_mn0=Math.min(0,...eq);
+      const mn=(_o.rid&&_mn0>-0.3*_mx0)?-0.3*_mx0:_mn0,mx=_mx0,rg=(mx-mn)||1;
       const _of=(W.optimize&&W.optimize[0])||'',_ot=(W.optimize&&W.optimize[1])||'';
       const _lf=(W.lockbox&&W.lockbox[0])||lb.from||'',_lt=(W.lockbox&&W.lockbox[1])||lb.to||'';
       const optS=_of?+new Date(_of):null,optE=_ot?+new Date(_ot):null,lbS=_lf?+new Date(_lf):null,lbE=_lt?+new Date(_lt):null;
@@ -31660,17 +31677,18 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const _tF=i=>{if(!timeOk)return null;if(i<_li){const f=(_li>1)?(i/(_li-1)):0;return optS+f*(optE-optS);}const k=(_n-1-_li);const f=(k>0)?((i-_li)/k):0;return lbS+f*(lbE-lbS);};
         const _xF=i=>timeOk?xAt(_tF(i)):(pd+(EW-2*pd)*(i/Math.max(1,_n-1)));
         const st=[];for(let i=1;i<_n;i++){const v=_er[i]-_er[i-1];if(isFinite(v)&&Math.abs(v)>1e-9)st.push([_xF(i),v,_tF(i)]);}
-        const mx=Math.max.apply(null,st.map(a=>Math.abs(a[1])).concat([1e-9])),k=0.35*Math.max(_bUp,_bDn)/mx;
+        const _mP=Math.max.apply(null,st.map(a=>a[1]>0?a[1]:0).concat([0])),_mN=Math.max.apply(null,st.map(a=>a[1]<0?-a[1]:0).concat([0]));
+        let k=Math.min(_mP>0?0.4*_bUp/_mP:Infinity,_mN>0?0.9*_bDn/_mN:Infinity);if(!isFinite(k))k=0;
         const bw=Math.max(0.35,Math.min(6,(EW-2*pd)/Math.max(1,_n)*0.7));
         _altBars=st.map(a=>{const hh=Math.max(0.6,Math.min(a[1]>=0?_bUp:_bDn,Math.abs(a[1])*k)),yy=a[1]>=0?_bz-hh:_bz;
-          return '<rect x="'+(a[0]-bw/2).toFixed(2)+'" y="'+yy.toFixed(2)+'" width="'+bw.toFixed(2)+'" height="'+hh.toFixed(2)+'" fill="'+(a[1]>=0?'#1d9e75':'#e24b4a')+'" opacity="0.85" data-1abar="1" data-1aapprox="1" data-tip="'+(a[2]?('~'+_mdy(a[2])+': '):'')+'<b>'+fmtUsd(Math.round(a[1]))+'</b> curve step (approx)"/>';}).join('');
+          return '<rect x="'+(a[0]-bw/2).toFixed(2)+'" y="'+yy.toFixed(2)+'" width="'+bw.toFixed(2)+'" height="'+hh.toFixed(2)+'" fill="'+(a[1]>=0?'#21c179':'#e24b4a')+'" data-1abar="1" data-1aapprox="1" data-tip="'+(a[2]?('~'+_mdy(a[2])+': '):'')+'<b>'+fmtUsd(Math.round(a[1]))+'</b> curve step (approx)"/>';}).join('');
         _altN=st.length;}
-      const _barsG=(_o.rid&&_o.alt)?(   // owner 12-11: the champion daily bars moved to 1B (MONTHLY / DAILY); only a picked row keeps its approx steps here
+      const _barsG=(_o.rid&&(timeOk||_o.alt))?(   // owner 12-11 (second note): the champion day bars are back on 1A, solid, on the $0 line; 1B DAILY shows them alone
         ((!_zOk)?'<line x1="'+pd+'" y1="'+_bz.toFixed(1)+'" x2="'+(EW-pd)+'" y2="'+_bz.toFixed(1)+'" stroke="var(--border)" stroke-width="0.5" opacity="0.35"/>':'')
         +(_o.alt?('<g data-1abarsalt="1">'+_altBars+'</g>')
           :('<g data-1abars="'+String(_o.rid).replace(/"/g,'')+'" data-t0="'+T0+'" data-t1="'+T1+'" data-px="'+pd+'" data-pw="'+(EW-2*pd)+'" data-z="'+_bz.toFixed(2)+'" data-up="'+Math.max(0,_bUp).toFixed(2)+'" data-dn="'+Math.max(0,_bDn).toFixed(2)+'"></g>'))):'';
-      const _barsNote=(!_o.rid||!_o.alt)?'':('<div data-1abarsnote="1" data-1abarsstate="'+(_o.alt?(_altN?'approx':'none'):(timeOk?'wait':'none'))+'" style="position:absolute;left:6px;bottom:2px;max-width:62%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:7px;color:var(--text5);pointer-events:none;z-index:1">'
-        +(_o.alt?(_altN?('approx bars (curve steps) &middot; '+_altN+' steps of this row&rsquo;s saved curve - the run stores no per-trade sizes for it'):'no bars: this row&rsquo;s saved curve has no steps')
+      const _barsNote=!_o.rid?'':('<div data-1abarsnote="1" data-1abarsstate="'+(_o.alt?(_altN?'approx':'none'):(timeOk?'wait':'none'))+'" style="position:absolute;left:6px;bottom:2px;max-width:62%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:7px;color:var(--text5);pointer-events:none;z-index:1">'
+        +(_o.alt?(_altN?('approx bars &middot; '+_altN+' points of this row&rsquo;s saved curve &middot; only CHAMPION has daily bars'):'no bars: this row&rsquo;s saved curve has no steps')
           :(timeOk?'loading bars ...':'no bars: this run saved no window dates - line only'))+'</div>');
       const _drawnTag=_o.alt?('<div data-1adrawn="1" style="position:absolute;right:6px;bottom:2px;max-width:45%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:8px;font-weight:700;color:var(--yellow);pointer-events:none;z-index:1">'+_o.alt+'</div>'):'';
       const svg='<svg width="100%" height="100%" viewBox="0 0 '+EW+' '+EH+'" preserveAspectRatio="none" style="display:block;width:100%;height:100%;border-radius:8px;background:var(--bg1)"'+(timeOk?' data-xh="'+encodeURIComponent(JSON.stringify({xt:'date',x0:T0,x1:T1,yt:'usd',y0:mn,y1:mx,px:pd,py:pd,pw:EW-2*pd,ph:EH-2*pd,yl:'equity'}))+'"':'')+'>'
@@ -31787,9 +31805,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       const _b1Can=!!(rid!=null&&timeOk),_b1D=_b1Can&&String(APREF.b1mode||'')==='daily';
       const _b1Rail=_b1Can?('<span style="margin-left:auto">'+_distViewRail('b1mode',_b1D?'daily':'monthly',[['monthly','MONTHLY','one bar per calendar month'],['daily','DAILY','one bar per trading day - the champion trade list summed by exit date']])+'</span>'):'';
       if(_b1D){const z2=padT+plotH*0.5;
-        const svgD='<svg viewBox="0 0 '+EW+' '+H+'" preserveAspectRatio="none" style="display:block;width:100%;height:100%"><line x1="0" y1="'+z2.toFixed(1)+'" x2="'+EW+'" y2="'+z2.toFixed(1)+'" stroke="var(--border)" stroke-width="1" opacity="0.6"/>'
+        const svgD='<svg viewBox="0 0 '+EW+' '+H+'" preserveAspectRatio="none" style="display:block;width:100%;height:100%"><line data-1bz="1" x1="0" y1="'+z2.toFixed(1)+'" x2="'+EW+'" y2="'+z2.toFixed(1)+'" stroke="var(--border)" stroke-width="1" opacity="0.6"/>'
           +'<g data-1abars="'+String(rid).replace(/"/g,'')+'" data-kf="fit" data-t0="'+T0+'" data-t1="'+T1+'" data-px="'+pd+'" data-pw="'+(EW-2*pd)+'" data-z="'+z2.toFixed(2)+'" data-up="'+(z2-padT).toFixed(2)+'" data-dn="'+(H-padB-z2).toFixed(2)+'"></g></svg>';
-        const yD='<div style="width:44px;min-width:44px;height:100%;position:relative;font-size:8px;color:var(--text5)"><span data-1bax="hi" style="position:absolute;left:3px;top:0;white-space:nowrap"></span><span style="position:absolute;left:3px;top:calc(50% - 5px);color:var(--text4)">$0</span><span data-1bax="lo" style="position:absolute;left:3px;bottom:0;white-space:nowrap"></span></div>';
+        const yD='<div style="width:44px;min-width:44px;height:100%;position:relative;font-size:8px;color:var(--text5)"><span data-1bax="hi" style="position:absolute;left:3px;top:0;white-space:nowrap"></span><span data-1bax="z" style="position:absolute;left:3px;top:calc(50% - 5px);color:var(--text4)">$0</span><span data-1bax="lo" style="position:absolute;left:3px;bottom:0;white-space:nowrap"></span></div>';
         return '<div style="margin:0 0 5px;font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px;display:flex;align-items:center;gap:5px">1B '+_infoIc(_ipAB('Net $ per trading day: the champion trade list summed by exit date, on the same time axis as 1A.','the bars share one scale; the axis shows the largest day up and down'))+' DAILY P&amp;L'+_b1Rail+'</div>'
           +'<div class="rschart-box" data-1abox="1" style="position:relative;display:flex;gap:7px;height:56px;min-height:34px;max-height:220px;overflow:hidden">'
           +'<div style="flex:1;min-width:0;background:var(--bg1);border-radius:8px;overflow:hidden">'+svgD+'</div>'+yD
