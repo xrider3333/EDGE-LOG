@@ -2581,7 +2581,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='94.55';
+const VERSION='94.56';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2602,6 +2602,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'94.56',date:'2026-12-10',notes:['RESULTS: new TABS report layout (owner 12-10) - one screen, nine tabs (OVERVIEW, EQUITY, CONFIGS, PARAMETERS, TRADES, REGIME, ML, CHECKS, CODE), the page no longer scrolls and each chart grows to fill its card. Stage 1: same cards as CLASSIC, regrouped; long tables scroll inside their card for now.','RESULTS: the report layout picker moved to a menu on the RESULTS button (the small arrow) - it no longer takes a row in the report header. Every older layout is still there.','RESULTS 2E PARAM SURFACE: opens as the flat heat map by default; the 3-D button on the card brings the surface back.']},
 {v:'94.45',date:'2026-12-08',notes:['RESULTS 1A CONFIG FUNNEL: the drawdown strip under the lines now reads in % by default - each line&rsquo;s fall from its own high, on a $100k start plus its P&amp;L - with a DD % | DD $ switch on the header (owner 12-08, board 259). In dollars, late-run drops looked deep because one NQ contract now risks 3-4x the 2016 dollars. EQUAL RISK reads the % on each line&rsquo;s scaled equity. Hovers give the % with the peak and trough dates.']},
 {v:'94.38',date:'2026-12-06',notes:['RESULTS tearsheet: runs on the price-adjusted (FADJ) futures masters can now get in-sample, lockbox and forward series, built only when the replay reproduces the run first.']},
 {v:'94.36',date:'2026-12-04',notes:['RESULTS tearsheet Sizing card: a stretch shorter than a year also shows its plain return over the stretch beside the yearly rate, e.g. +28.3% (2 mo, to 2026-09-08, +5.4% over the stretch).']},
@@ -3554,6 +3555,20 @@ let instrumentFees=_lsJSON('el_fees',JSON.parse(JSON.stringify(DEFAULT_FEES)));
 let customSetups=_lsJSON('el_setups',JSON.parse(JSON.stringify(DEFAULT_SETUPS)),Array.isArray(DEFAULT_SETUPS));
 let userLogo=localStorage.getItem('el_logo')||null;
 
+// REPORT LAYOUT menu (owner 12-10): the layout picker hangs off the RESULTS nav button instead of taking a row in every report.
+function _layMenuOpen(a){const old=document.getElementById('lay-menu');if(old){old.remove();return;}
+  const rd=()=>{try{return JSON.parse(localStorage.getItem('augurPrefs')||'{}')||{};}catch(_e){return {};}};
+  const cur=rd().repLayout||'classic';
+  const opts=[['tabs','TABS'],['tear','TEARSHEET'],['classic','CLASSIC'],['neo','NEO'],['dense','DASHBOARD'],['funnel','FUNNEL'],['gauges','GAUGES'],['pills','PILLS']];
+  const r=(a.closest('button')||a).getBoundingClientRect();const m=document.createElement('div');m.id='lay-menu';
+  m.style.cssText='position:fixed;z-index:9999;left:'+Math.round(r.left)+'px;top:'+Math.round(r.bottom+4)+'px;min-width:150px;background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:5px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:10px;letter-spacing:.8px';
+  m.innerHTML='<div style="padding:4px 9px 6px;font-size:8px;letter-spacing:1px;color:var(--text5)">REPORT LAYOUT</div>'+opts.map(o=>'<div data-laypick="'+o[0]+'" style="cursor:pointer;padding:6px 9px;border-radius:6px;display:flex;align-items:center;gap:8px;color:'+(o[0]===cur?'var(--text)':'var(--text3)')+'"><span style="width:9px;color:var(--green)">'+(o[0]===cur?'&#10003;':'')+'</span>'+o[1]+'</div>').join('');
+  document.body.appendChild(m);
+  const off=ev=>{if(!m.contains(ev.target)){m.remove();document.removeEventListener('pointerdown',off,true);}};
+  m.querySelectorAll('[data-laypick]').forEach(x=>{x.onmouseenter=()=>{x.style.background='var(--bg1)';};x.onmouseleave=()=>{x.style.background='';};
+    x.onclick=()=>{const p=rd();p.repLayout=x.dataset.laypick;try{localStorage.setItem('augurPrefs',JSON.stringify(p));}catch(_e){}
+      m.remove();document.removeEventListener('pointerdown',off,true);activeTab='augur';augurSub='runs';renderApp();};});
+  setTimeout(()=>document.addEventListener('pointerdown',off,true),0);}
 function savePref(k,v){prefs[k]=v;localStorage.setItem('el_prefs',JSON.stringify(prefs));}
 // ── remember the last VIEW so a page refresh lands where you left off: which tab, the backtester
 //    sub-tab + open run, and the analytics/chart selections. Written every render; restored once on load. ──
@@ -23501,7 +23516,7 @@ function renderApp(){
   const _navBtn=([k,id,lbl])=>{
     const on=id==='home'?_homeLit:(k==='tab'?activeTab===id:(activeTab==='augur'&&(augurSub===id||(id==='exec2'&&_libLit)||(id==='research'&&_refLit))));
     const attr=id==='home'?'data-hometab="1"':(k==='tab'?`data-tab="${id}"`:`data-asubtop="${id}"`);
-    return `<button class="btn-ghost nav-btn${on?' active':''}" ${attr} style="font-size:var(--fsxs);padding:2px 8px;line-height:1.15"><span class="nav-ic" style="margin-right:6px;font-size:12px;opacity:.7;font-variant-emoji:text">${(k==='tab'?_logIc[id]:ASUB_ICON[id])||''}</span>${lbl}</button>`;
+    return `<button class="btn-ghost nav-btn${on?' active':''}" ${attr} style="font-size:var(--fsxs);padding:2px 8px;line-height:1.15"><span class="nav-ic" style="margin-right:6px;font-size:12px;opacity:.7;font-variant-emoji:text">${(k==='tab'?_logIc[id]:ASUB_ICON[id])||''}</span>${lbl}${id==='runs'?'<span data-laymenu title="report layout" style="margin-left:6px;padding:0 3px;font-size:9px;opacity:.75">&#9662;</span>':''}</button>`;
   };
   // the tab buttons are written into the TOP row now, not into this one
   {const _navHtml=(!_oldStrip)?NAV_ROW.map(_navBtn).join(''):((_master==='log')
@@ -23604,6 +23619,7 @@ function renderApp(){
   // strip button and the inner toggle row is not drawn, so BUILDER must always open exactly itself.
   // RESEARCH always opens on its RESEARCH toggle (owner 2026-10-11, MANAGER): the ML RESEARCH
   // section lives there, and REFERENCE stays one click away on the inner toggle.
+  document.querySelectorAll('[data-laymenu]').forEach(c=>{c.onclick=(e)=>{e.stopPropagation();e.preventDefault();_layMenuOpen(c);};});
   wrap.querySelectorAll('[data-asubtop]').forEach(b=>{b.onclick=()=>{activeTab='augur';augurSub=b.dataset.asubtop;
     if(augurSub==='paper2'){let _lp='';try{_lp=localStorage.getItem('el_paperSub')||'';}catch(e){}if(_lp==='qqqpaper')augurSub='qqqpaper';}
     else if(!_oldStrip&&augurSub==='exec2'){let _lb='';try{_lb=localStorage.getItem('el_builderSub')||'';}catch(e){}if(_lb==='lib')augurSub='lib';}
@@ -34444,7 +34460,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       let _eqInner='',_kpiInner='',_cardSty='',_mtipRef='',_distInner='',_barsInner='';
       // v70.5: the 1A card splits into the CHART (what the 1A / 2A tab swaps) and the REST
       //   (1B monthly, 1C walk-forward, 1D stress) which stays on screen either way.
-      let _eqChart='',_eqRest='',_eqcInfo='',_eq1aArgs=null;
+      let _eqChart='',_eqRest='',_eqcInfo='',_eq1aArgs=null;let _tP={};
       if(d.validate){const _V=d.validate,_lb=_V.lockbox||{};
         // 1D/1G/1I show WHOLE-RUN champion behaviour on new runs (engine full-window pass); older runs fall back to the in-sample slice.
         // v64.21: runs saved BEFORE the 2026-07-22 runner fix never carried the scope tag —
@@ -34470,11 +34486,12 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           +'<div id="res-step-8" style="scroll-margin-top:64px"'+_eqxA+'>'+championEquityHtml(_vLbWarm(d),mlt,d.top10_results,1,_wfOosOf(d,mlt),{rid:String(d.id),ddMode:APREF.dd1a})+'</div>';
         // owner 11-23: what the 1A config picker needs once the 1E rows exist (see _eq1aSwap), and the run's own daily series when it carries one
         _eq1aArgs={V:_vLbWarm(d),folds:d.top10_results,eqxA:_eqxA};try{const _dd0=_1aDailyOfDoc(d);if(_dd0)window._1aDaily[String(d.id)]=_dd0;}catch(_e1){}
+        _tP.rs=runSeriesPanelHtml(d)||'';_tP.mo=monthlyPnlHtml(d.regime,mlt,_V)||'';_tP.wf=isOosFoldsHtml(d,mlt)||'';_tP.st=stressPanelHtml(d.stress,mlt,'1D',_dscope)||'';
         _eqRest=''
-          +runSeriesPanelHtml(d)   // owner 11-22 board 131/132: WF P&L CURVE | DAILY + SIZING (series/wf)
-          +((mo=>mo?'<div style="margin-top:9px">'+mo+'</div>':'')(monthlyPnlHtml(d.regime,mlt,_V)))
-          +((wf=>wf?'<div style="margin-top:4px"><div id="res-step-5" style="scroll-margin-top:64px"></div>'+wf+'</div>':'')(isOosFoldsHtml(d,mlt)))
-          +((st=>st?'<div style="margin-top:5px">'+st+'</div>':'')(stressPanelHtml(d.stress,mlt,'1D',_dscope)));
+          +_tP.rs   // owner 11-22 board 131/132: WF P&L CURVE | DAILY + SIZING (series/wf)
+          +(_tP.mo?'<div style="margin-top:9px">'+_tP.mo+'</div>':'')
+          +(_tP.wf?'<div style="margin-top:4px"><div id="res-step-5" style="scroll-margin-top:64px"></div>'+_tP.wf+'</div>':'')
+          +(_tP.st?'<div style="margin-top:5px">'+_tP.st+'</div>':'');
         _eqInner=_eqChart+_eqRest;
         _panelEquity='<div style="'+_card+';height:100%;box-sizing:border-box"><div style="font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px;margin-bottom:6px">1A '+_eqcInfo+' CHAMPION EQUITY</div>'+_eqInner+'</div>';
         // (hoisted above _inS2 below: that flag asks whether the 1E matrix card exists,
@@ -34501,6 +34518,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const _ctxH=contextPanelHtml(d.context,'1J');
         const _ctxBlock=((_ctxH&&_ctxH.replace(/\s/g,''))?'<div style="margin-top:14px;padding-top:13px;border-top:1px solid var(--border)">'+_numHdr(_dT('1J','2K'),'TRADE CONTEXT','Each market feature (measured the PRIOR day, so it was knowable before the trade) scored against every trade net $. Bar = correlation, faint band = 95% confidence, and a feature only reads helps / hurts when it survives the false-lead check that accounts for testing many features at once. Most features SHOULD read no signal — that is the check working.')+_ctxH+'</div>':'');
         _mtipRef=_mtip;
+        if(APREF.repLayout==='tabs')_tP.kpi=kpiMatrixHtml(d,mlt,1,_mHdr)+verdictPowerHtml(_V,mlt);
         _panelMatrix='<div style="'+_card+';height:100%;box-sizing:border-box">'+kpiMatrixHtml(d,mlt,1,_mHdr)
           +verdictPowerHtml(_V,mlt)
           +'</div>';
@@ -34569,6 +34587,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   TRADE CONTEXT chart are bar readouts, so they leave this stack and join the bars
         //   column; the distributions (trade PnL · MAE/MFE · deflated Sharpe) stay together. In
         //   §1 (no 1E duplicate) nothing moves — the stack renders exactly as it always did.
+        _tP.td=_td;_tP.mae=_mae;_tP.dsr=((dsrHtml&&dsrHtml.replace(/\s/g,''))?_dsrBlock:'');_tP.reg=_regBlock;_tP.ctx=_ctxBlock;_tP.exit=_exitBtn;
         _barsInner=_inS2?(_regBlock+_ctxBlock):'';
         _distInner=(_td||_mae||_ctxBlock)?(_td+((_td&&_mae)?'<div style="height:10px"></div>':'')+_mae+((dsrHtml&&dsrHtml.replace(/\s/g,''))?_dsrBlock:'')+(_inS2?'':(_regBlock+_ctxBlock))+_exitBtn):'';
         _distTile=_distInner?('<div style="'+_card+';height:100%;box-sizing:border-box">'+_distInner+'</div>'):'';
@@ -34621,7 +34640,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       // ── Compact report header (owner): ONE sticky row = REPORT: id + strategy + the checklist
       //    "tiles" (numbered section pills, middle, fill) + the action buttons. The repeated run-meta
       //    (instrument · configs · took · cost · ran-date) is DROPPED — it already lives in Past Runs.
-      const _repLay=(APREF.repLayout==='funnel')?'funnel':((APREF.repLayout==='gauges')?'gauges':((APREF.repLayout==='pills')?'pills':((APREF.repLayout==='dense')?'dense':((APREF.repLayout==='neo')?'neo':((APREF.repLayout==='tear')?'tear':'classic')))));
+      const _repLay=(APREF.repLayout==='tabs')?'tabs':(APREF.repLayout==='funnel')?'funnel':((APREF.repLayout==='gauges')?'gauges':((APREF.repLayout==='pills')?'pills':((APREF.repLayout==='dense')?'dense':((APREF.repLayout==='neo')?'neo':((APREF.repLayout==='tear')?'tear':'classic')))));
       const _repColsSel=repColsPref();
       // v71.39 (owner: "make the report layout a drop down on the same row, anchored right with
       //   the other icons"): the whole REPORT LAYOUT / COLUMNS strip collapses into two compact
@@ -34635,7 +34654,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       // v73.30 (owner: "revamp the results tab... modernize... make it its new tab so we dont
       //   loose the old one"): NEO = the CLASSIC report wearing a scoped modern skin (see the
       //   _neoCss block above the classic return). Same DOM, so the rail entry is all it needs.
-      const _layOpts=[['tear','TEARSHEET','one page: verdict, the four numbers, equity, stretches, folds, years, ML and checks together. Every chart from CLASSIC is under Deep dive'],['classic','CLASSIC'],['neo','NEO','the modern skin - the CLASSIC report restyled: glass panels, neon hairlines, blueprint grid. Same charts, sections, splitters and columns; flip back any time'],['dense','DASHBOARD'],['funnel','FUNNEL'],['gauges','GAUGES'],['pills','PILLS']];
+      const _layOpts=[['tabs','TABS','one screen, nine tabs, nothing scrolls - the same cards regrouped'],['tear','TEARSHEET','one page: verdict, the four numbers, equity, stretches, folds, years, ML and checks together. Every chart from CLASSIC is under Deep dive'],['classic','CLASSIC'],['neo','NEO','the modern skin - the CLASSIC report restyled: glass panels, neon hairlines, blueprint grid. Same charts, sections, splitters and columns; flip back any time'],['dense','DASHBOARD'],['funnel','FUNNEL'],['gauges','GAUGES'],['pills','PILLS']];
       const _laySel=_railWrap('var(--green)',_layOpts.map(function(o){return _rail('data-replay',o[0],o[1],_repLay===o[0],'var(--green)','REPORT LAYOUT - '+(o[2]||o[1]));}).join(''));
       const _colSel='<span style="font-size:8px;letter-spacing:.6px;color:var(--text5);font-weight:700;margin-right:1px">COLUMNS</span>'+_railWrap('var(--blue)',[['3','3'],['2','2'],['1','1']].map(function(o){return _rail('data-repcolbtn',o[0],o[1],_repColsSel===o[0],'var(--blue)','how many tiles sit side by side in the CLASSIC report - '+o[1]+(o[0]==='2'?' (two per row)':(o[0]==='1'?' (every tile full width)':' across')));}).join(''));
       // v71.86 (owner: "finish the ui on the last four buttons - we adjusted the view and column
@@ -34680,7 +34699,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // the numbered checklist "tiles" now live INLINE in the header (fill the middle, squish to fit)
         +'<span id="res-pills" title="validation checklist · green = passed · red = not met · outline = n/a · click a numbered step to jump to its section" style="display:flex;gap:4px;flex:1 1 auto;min-width:40px;overflow:hidden">'+segs+'</span>'
         +'<span style="display:flex;gap:6px;align-items:center;flex:0 0 auto;padding-left:4px">'
-          +_laySel+_colSel+_actSelHtml()
+          +((_repLay==='classic'||_repLay==='neo')?_colSel:'')+_actSelHtml()
         +'</span>'
         +'</div>';
       // ── Numbered checklist sections: group each Results panel under its deploy step
@@ -34798,11 +34817,12 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       const _parc=parallelCoordsHtml(_PTS,mlt,_cfgN+'F',_kOrd,_pdp,_pmBtns);
       const _corr=corrPanelHtml(d.points,_cfgN+'H',d.relationship,(d.surrogate&&d.surrogate.knob_screen));
       // 2E is view-toggleable (APREF.hm3d, DEFAULT 3-D per owner): flat heatmap ⇄ 3-D surface.
-      const _hm3dOn=(APREF.hm3d==null?1:+APREF.hm3d);
+      if(!APREF.flat2eV1){APREF.hm3d=0;APREF.sc3d=0;APREF.flat2eV1=1;try{localStorage.setItem('augurPrefs',JSON.stringify(APREF));}catch(_f2e){}}
+      const _hm3dOn=(APREF.hm3d==null?0:+APREF.hm3d);
       const _hm=(_hm3dOn?surface3dPanelHtml(_PTS,mlt,_cfgN+'E',d.best_params):heatmapPanelHtml(_PTS,mlt,_cfgN+'E'));
       // scatter is view-toggleable too (APREF.sc3d, DEFAULT 3-D per owner): raw config dots in
       //   space (two params × net $ height) ⇄ the flat scatter with density contours.
-      const _sc3dOn=(APREF.sc3d==null?1:+APREF.sc3d);
+      const _sc3dOn=(APREF.sc3d==null?0:+APREF.sc3d);
       const _sc=(_sc3dOn?scatter3dPanelHtml(_PTS,mlt,_cfgN+'E',d.best_params):scatterPanelHtml(_PTS,mlt,_cfgN+'E'));
       // second 3-D surface on its OWN param pair (hm2X × hm2Y, defaults to the 3rd × 4th knob)
       //   so it never duplicates the first; hides itself under 3 numeric params.
@@ -35819,11 +35839,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         +'.rep-neo tbody tr:hover td{background:color-mix(in srgb,var(--green) 4%,transparent)}'
         +'.rep-neo [data-s1col="0"]>div:first-child{box-shadow:inset 0 1px 0 rgba(255,255,255,.05),inset 0 0 0 1px color-mix(in srgb,var(--green) 14%,transparent),0 14px 40px rgba(0,0,0,.45)!important}'
         +'</style>';
-      const _classicOut=hdrHtml
-        +valBannerHtml(d)+_warnHtml
-        // §1 renders the SAME three-column skeleton for EVERY run type — both branches above populate
-        //   _panelEquity / _panelMatrix / _distTile (with n/a cards where a tile doesn't apply).
-        +_sec('1','Strategy Performance','',_summaryPanel+(function(){
+      const _s1Fn=function(){
           // v64.16 (owner): the three S1 tiles share ONE width budget — slim vertical splitter
           //   bars between them (the chart handle-row idea, rotated) drag width OUT of one tile
           //   INTO its neighbour so no gap ever opens. Tiles stay separate; ratios persist.
@@ -35863,6 +35879,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
               //   is where you look for ALL of them, one click away, not split across two cards.
               +'<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span style="font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px;flex-shrink:0">1A '+(_eqTitles[_eqTab]||_eqTitles.chart)+'</span><span style="margin-left:auto;flex-shrink:0">'+_eqTabs+'</span></div>'
               +(_eqBodies[_eqTab]||_eqChart)+_eqRest+'</div>';
+            _tP.eqHead='<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span style="font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px;flex-shrink:0">1A '+(_eqTitles[_eqTab]||_eqTitles.chart)+'</span><span style="margin-left:auto;flex-shrink:0">'+_eqTabs+'</span></div>';_tP.eqBody=(_eqBodies[_eqTab]||_eqChart);
           }
           var _panelMatrixB='';
           if(_kpiInner&&_cfgInner){
@@ -35903,7 +35920,48 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             //   column must NOT fall back to the distributions tile on a validate run - that stack
             //   already lives in the SECTION 2 DISTRIBUTIONS column as 2B / 2C. Only a non-validate
             //   run (no 1E KPI card at all) still hosts it here, exactly as it did before.
-            +((_panelMatrixB||(_kpiInner?'':_distTile))?(_sp+_w(2,'1 1 280px')+(_panelMatrixB||(_kpiInner?'':_distTile))+_th(2)+'</div>'):'')+'</div>';})())
+            +((_panelMatrixB||(_kpiInner?'':_distTile))?(_sp+_w(2,'1 1 280px')+(_panelMatrixB||(_kpiInner?'':_distTile))+_th(2)+'</div>'):'')+'</div>';};
+      // TABS layout (owner 12-10): one screen, nine tabs, nothing scrolls. Stage 1 = the shell: the SAME cards the
+      //   CLASSIC report builds, regrouped into a grid that fills the window. Any throw, or a run it cannot lay
+      //   out, falls through to CLASSIC, so this layout can never blank a report.
+      if(_repLay==='tabs'){try{const _tabsOut=(function(){
+        _s1Fn();
+        const _ne=x=>!!(x&&String(x).replace(/\s/g,''));
+        const _V=!!d.validate;
+        const _flat=h=>String(h||'').replace('margin-top:14px;padding-top:13px;border-top:1px solid var(--border)','').replace('<div style="margin-top:14px">','<div>');
+        const _eqCard=_tP.eqBody?(_tP.eqHead+_tP.eqBody):(_eqChart?('<div style="font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px;margin-bottom:6px">1A '+_eqcInfo+' CHAMPION EQUITY</div>'+_eqChart):'');
+        const _chipCol=_chips.length?('<div style="font-weight:800;font-size:9px;letter-spacing:1.2px;color:var(--text2);margin:0 0 8px">ROBUSTNESS '+(_dVerd||'')+'</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;'+_semVars+'">'+_chips.map(_chipHtml).join('')+'</div>'):'';
+        const _readout=_chips.length?('<div style="'+_semVars+'">'+(_openChip?_openChip.html:'<div style="font-size:9px;color:var(--text5);margin-bottom:10px">click a check - its readout opens here</div>')+_flat(_tP.dsr)+'</div>'):_flat(_tP.dsr);
+        // [html, columns, rows, fill (chart grows to the card), raw (already a card)]
+        const _defs=[
+          ['overview','OVERVIEW',['3fr','1fr'],(_V&&_eqCard)?[[_eqCard,7,2,1],[(valBannerHtml(d)||'')+(_tP.kpi||''),5,1,0],[(_warnHtml||'')+(_tP.st||''),5,1,1]]:[[_panelEquity,7,2,0,1],[_panelMatrix,5,2,0,1]]],
+          ['equity','EQUITY',['1fr','1fr'],[[_tP.rs,7,2,1],[_tP.mo,5,1,1],[_tP.wf,5,1,1]]],
+          ['configs','CONFIGS',['1fr','1fr'],[[(_kpiInner&&_cfgInner)?_cfgInner:_cfgSec,8,2,0],[_dist,4,1,1],[_topInner,4,1,0]]],
+          ['params','PARAMETERS',['1.1fr','1fr'],[[_p3inner,5,1,1],[(_ne(_parc)?((_pmBtns?'':_pmTog)+_parc):''),7,1,1],[_corr,5,1,0],[_nbInner,7,1,0]]],
+          ['trades','TRADES',['1fr','1fr'],_V?[[_tP.td,6,1,1],[(_tP.mae||'')+(_tP.exit||''),6,1,1],[_flat(_tP.ctx),12,1,0]]:[[_distTile,12,2,0,1]]],
+          ['regime','REGIME',['1fr'],[[_flat(_tP.reg),8,1,0],[_tP.st,4,1,1]]],
+          ['ml','ML',['1fr'],[[_surrInner,_ne(_gateCard)?7:12,1,0],[_gateCard,5,1,0]]],
+          ['checks','CHECKS',['1fr'],[[_chipCol,4,1,0],[_readout,8,1,0]]],
+          ['code','CODE',['1fr'],[[runCodeHtml(d),12,1,0]]]
+        ].map(t=>[t[0],t[1],t[2],t[3].filter(c=>_ne(c[0]))]).filter(t=>t[3].length);
+        if(!_defs.length||_defs[0][0]!=='overview')return '';
+        let _cur=String(APREF.repTab||'overview');if(!_defs.some(t=>t[0]===_cur))_cur=_defs[0][0];
+        const _A=_defs.filter(t=>t[0]===_cur)[0];const _nR=_A[2].length;let _cs=_A[3].map(c=>c.slice());
+        if(_cs.length===1){_cs[0][1]=12;_cs[0][2]=_nR;}
+        else if(_cs.length===2){_cs.forEach(c=>{c[2]=_nR;});if(_cs[0][1]+_cs[1][1]!==12){_cs[0][1]=7;_cs[1][1]=5;}}
+        const _tc=c=>'<div data-rtcard'+(c[3]?' data-rtfill="1"':'')+' style="grid-column:span '+c[1]+';grid-row:span '+c[2]+';min-width:0;min-height:0;box-sizing:border-box;overflow:auto;'+(c[4]?'':('background:var(--bg2);border:1px solid color-mix(in srgb,var(--border) 75%,transparent);border-radius:12px;padding:10px 12px;'))+'">'+c[0]+'</div>';
+        const _bar='<div data-rtbar style="flex:none;display:flex;align-items:stretch;gap:2px;margin:0 0 8px;border-bottom:1px solid color-mix(in srgb,var(--border) 60%,transparent);white-space:nowrap;overflow-x:auto">'
+          +_defs.map(t=>{const on=t[0]===_cur;const bd=(t[0]==='checks'&&(_nWr+_nBd))?(' <span style="color:var(--yellow);font-weight:700">'+(_nWr+_nBd)+'</span>'):'';
+            return '<span data-reptab="'+t[0]+'" style="cursor:pointer;user-select:none;padding:6px 13px;font-size:10px;letter-spacing:1px;color:'+(on?'var(--text)':'var(--text4)')+';font-weight:'+(on?700:400)+';box-shadow:inset 0 -2px 0 '+(on?'var(--green)':'transparent')+'">'+t[1]+bd+'</span>';}).join('')+'</div>';
+        return '<style>@media (max-width:900px){#res-detail [data-reptabs]{height:auto!important}#res-detail [data-rtgrid]{display:flex!important;flex-direction:column}#res-detail [data-rtcard]{overflow:visible!important}}</style>'
+          +'<div data-reptabs="'+_cur+'" style="display:flex;flex-direction:column;height:calc(100vh - 190px);min-height:480px"><div style="flex:none">'+hdrHtml+'</div>'+_bar
+          +'<div data-rtgrid style="flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:'+_A[2].map(x=>'minmax(0,'+x+')').join(' ')+';gap:8px">'+_cs.map(_tc).join('')+'</div></div>';})();
+        if(_tabsOut)return _tabsOut;}catch(_tbe){console.error('tabs layout failed, showing CLASSIC',_tbe);}}
+      const _classicOut=hdrHtml
+        +valBannerHtml(d)+_warnHtml
+        // §1 renders the SAME three-column skeleton for EVERY run type — both branches above populate
+        //   _panelEquity / _panelMatrix / _distTile (with n/a cards where a tile doesn't apply).
+        +_sec('1','Strategy Performance','',_summaryPanel+_s1Fn())
         +_sec('2','In-sample','the candidate config & how it performed',_sec2)
         // §3 is a fixed slot too (universal layout): show an n/a card when the run swept no config grid.
         +_sec('3','Configuration Analysis',(_s2Verd||'robust params — a cluster, not a lonely spike'),((_sec3&&_sec3.replace(/\s/g,''))?_sec3:('<div style="'+_card2+';margin-bottom:14px">'+_naTile('2A','CONFIG SEARCH','this run type did not sweep a parameter grid — no config landscape, top-configs table or robustness map to show')+'</div>')),_cfgN)
@@ -57183,6 +57241,25 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
     _wireInfoPop();
     (function _rsCharts(){
       const root=document.getElementById('res-detail');if(!root)return;
+      // TABS layout (owner 12-10): the report is exactly as tall as the window, so the page never scrolls; the
+      //   run list scrolls inside its own rail. Chart boxes in a [data-rtfill] card take up the card's slack.
+      (function(){const rt=root.querySelector('[data-reptabs]');if(!rt)return;
+        const fit=()=>{const r=document.querySelector('#res-detail [data-reptabs]');if(!r||innerWidth<=900)return;
+          const tp=r.getBoundingClientRect().top+(window.scrollY||0);let hh=Math.max(480,Math.round(innerHeight-tp-24));r.style.height=hh+'px';
+          const rl=document.getElementById('res-left');if(rl){const lt=rl.getBoundingClientRect().top+(window.scrollY||0);rl.style.maxHeight=Math.max(300,Math.round(innerHeight-lt-34))+'px';}
+          const ov=document.documentElement.scrollHeight-innerHeight;if(ov>0&&ov<160&&hh-ov>=480)r.style.height=(hh-ov)+'px';};
+        const fill=()=>{const r=document.querySelector('#res-detail [data-reptabs]');if(!r||innerWidth<=900)return;
+          r.querySelectorAll('[data-rtfill]').forEach(card=>{
+            const bx=[...card.querySelectorAll('#eq-rs,.rschart-box')].filter(b=>b.offsetHeight>0);if(!bx.length)return;
+            const cs=getComputedStyle(card),cr=card.getBoundingClientRect();card.scrollTop=0;
+            let bot=0;[...card.children].forEach(ch=>{const q=ch.getBoundingClientRect();if(q.height>0)bot=Math.max(bot,q.bottom);});
+            const slack=(cr.bottom-(parseFloat(cs.paddingBottom)||0)-(parseFloat(cs.borderBottomWidth)||0))-bot;if(Math.abs(slack)<6)return;
+            const sum=bx.reduce((a,b)=>a+b.offsetHeight,0)||1;
+            bx.forEach(b=>{const h=b.offsetHeight;b.style.maxHeight='none';b.style.minHeight='0';b.style.height=Math.max(70,Math.round(h+slack*h/sum))+'px';});
+            for(let i=0;i<3;i++){const over=card.scrollHeight-card.clientHeight;if(over<=0)break;const sm=bx.reduce((a,b)=>a+b.offsetHeight,0)||1;bx.forEach(b=>{const h=b.offsetHeight;b.style.height=Math.max(70,Math.round(h-(over+1)*h/sm))+'px';});}});};
+        fit();[90,450,1300].forEach(ms=>setTimeout(()=>{try{fit();fill();}catch(_e){}},ms));
+        window._rtFit=()=>{try{fit();fill();}catch(_e){}};
+        if(!window._rtFitOn){window._rtFitOn=1;window.addEventListener('resize',()=>{clearTimeout(window._rtFitT);window._rtFitT=setTimeout(()=>{if(window._rtFit)window._rtFit();},160);});}})();
       const made=[];
       // ── PERSIST per-chart resize heights (owner request): each chart's dragged height is
       //    saved under a stable key derived from its header TAG (1A / 2C / …) so it survives
@@ -57195,7 +57272,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           s=s.previousElementSibling;}
         n=n.parentElement;}return null;};
       let _rszT=null;
-      const _saveRszH=(rk,h)=>{if(!rk||!(h>50))return;clearTimeout(_rszT);_rszT=setTimeout(()=>{const m=Object.assign({},APREF.rszH||{});if(m[rk]!==h){m[rk]=h;savePref('rszH',m);}},180);};
+      const _saveRszH=(rk,h)=>{if(!rk||!(h>50)||root.querySelector('[data-reptabs]'))return;clearTimeout(_rszT);_rszT=setTimeout(()=>{const m=Object.assign({},APREF.rszH||{});if(m[rk]!==h){m[rk]=h;savePref('rszH',m);}},180);};
       // the fit height for this box at its CURRENT column width: the height at which the chart
       //   exactly fills the width. It is both the resting height and the ceiling the grip stops
       //   at - taller than this and the chart could only grow by going off the side.
@@ -60565,6 +60642,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       content.querySelectorAll('[data-g2heat]').forEach(b=>{b.onclick=(e)=>{e.stopPropagation();savePref('g2heat',(+(APREF.g2heat||0))?0:1);renderApp();};});
       // report layout toggle: CLASSIC ⇄ FUNNEL β ⇄ GAUGES β (value-generic)
       content.querySelectorAll('[data-replay]').forEach(b=>{b.onclick=()=>{savePref('repLayout',b.dataset.replay);renderApp();};});
+      content.querySelectorAll('[data-reptab]').forEach(b=>{b.onclick=()=>{savePref('repTab',b.dataset.reptab);renderApp();};});
       content.querySelectorAll('[data-replaysel]').forEach(s=>{s.onchange=()=>{savePref('repLayout',s.value);renderApp();};});
       // TEARSHEET main chart: show / hide a family, actual $ or equal risk; a daily-series request redraws the chart's status line
       content.querySelectorAll('[data-tearfam]').forEach(c=>{c.onclick=()=>{const k=c.dataset.tearfam,a=String(APREF.tearFamOff||'').split(',').filter(Boolean),i=a.indexOf(k);if(i>=0)a.splice(i,1);else a.push(k);savePref('tearFamOff',a.join(','));renderApp();};});
