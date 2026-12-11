@@ -25,7 +25,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import run_trades_series as T  # noqa: E402
 
-TOOL = "tools/run_is_series.py v3"
+TOOL = "tools/run_is_series.py v4"
 
 
 def _say(*a):
@@ -56,6 +56,30 @@ def store_ids():
         except (TypeError, ValueError):
             pass
     return sorted(set(out))
+
+
+def run_end(doc, eth=False):
+    """The last session the run's validate actually SAW (YYYY-MM-DD, or None): the earliest of its date_to /
+    date_to_pinned / data.date_to / lockbox end, cut further to the session of data_fp.last_ts when the tape the run loaded
+    stopped earlier. The LB / IS replays cut the tape here and the forward starts the day after.
+    12-11: #575 has date_to 2026-12-10, but the master it validated on (03:13) ended 2026-12-04 (data_fp hash
+    0ff4b1b36a72e79b = today's master cut at 12-04); the 12-07..12-10 sessions filled in later added 3 LB trades
+    (242 vs 239) and the LB replay refused on every tape."""
+    win = (doc.get("validate") or {}).get("windows") or {}
+    lb = win.get("lockbox") or []
+    ends = [doc.get("date_to_pinned"), doc.get("date_to"), (doc.get("data") or {}).get("date_to"),
+            lb[1] if len(lb) > 1 else None]
+    ends = [str(x)[:10] for x in ends if x]
+    end = min(ends) if ends else None             # the earliest of them: never replay past any of the run's ends
+    lt = (doc.get("data_fp") or {}).get("last_ts")
+    if lt:
+        try:
+            import pandas as pd
+            seen = T.session_day(pd.Timestamp(int(lt), unit="s", tz="UTC"), eth)
+            end = min(end, seen) if end else seen
+        except (TypeError, ValueError):
+            pass
+    return end
 
 
 def _edge(doc, day, tz, at="midnight"):
@@ -139,7 +163,7 @@ def build_is(doc, log=_say):
         try:
             from augur_engine.engine import run_backtest as _RB
             o0 = (win.get("optimize") or [plan["date_from"]])[0]
-            dto = doc.get("date_to") or plan["date_to"]
+            dto = run_end(doc, eth) or plan["date_to"]      # the run's own end, not the tape's (12-11 #575)
             m2 = dict(master, filename=os.path.abspath(path))
             full = _RB(plan["strategy"], instrument=plan["instrument"], timeframe=plan["timeframe"],
                        session=plan["session"], source=plan["source"], master=m2, params=dict(bp),
@@ -210,7 +234,7 @@ def window_g(doc, s):
     V = doc.get("validate") or {}
     G = V.get("gate_bakeoff") or {}
     lb0 = str(G.get("lockbox_from") or ((V.get("windows") or {}).get("lockbox") or [""])[0])[:10]
-    dto = str(doc.get("date_to") or (doc.get("data") or {}).get("date_to") or s.get("to") or "")[:10]
+    dto = str(s.get("run_end") or doc.get("date_to") or (doc.get("data") or {}).get("date_to") or s.get("to") or "")[:10]
     one = _d.timedelta(days=1)
     if s.get("stretch") == "lb":
         first, last = _d.date.fromisoformat(lb0) + one, dto
@@ -285,7 +309,7 @@ def build_lb(doc, log=_say, fwd=False):
     eth = str(plan["session"]).lower() == "eth"
     want_n, want_p = int(U["num_trades"]), float(U["total_pnl"])
     o0 = (win.get("optimize") or [plan["date_from"]])[0]
-    dto = doc.get("date_to") or plan["date_to"]
+    dto = run_end(doc, eth) or plan["date_to"]    # LB cut / forward start = the last session the run SAW (12-11 #575)
     tried = []
     ends = []                 # fwd: tapes that stop by the run's date_to (e.g. the Bitstamp BTC masters end 2026-06-30)
     today_days = None
@@ -376,7 +400,7 @@ def build_lb(doc, log=_say, fwd=False):
                 "built_at": dt.datetime.now(dt.timezone.utc).isoformat(),
                 "what": ("crowned config (best_params) after the run's date_to, to the tape's last bar (open trades left out)"
                          if fwd else "crowned config (best_params) on LB: trades entering on or after the lockbox start"),
-                "open_left_out": n_open, "tape_end": str(idx[n - 1]),
+                "open_left_out": n_open, "tape_end": str(idx[n - 1]), "run_end": str(dto)[:10],
                 "tape": None if kind == "today" else path, "arm": "cold", "mult": mult, "cost_pts": plan["cost_pts"],
                 "from": daily["d"][0] if daily["d"] else None, "to": daily["d"][-1] if daily["d"] else None,
                 "n_trades": len(keep), "risk_src": rsrc if n_r else None, "risk_n": n_r,
