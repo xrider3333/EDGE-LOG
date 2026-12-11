@@ -1079,6 +1079,7 @@ select option:checked{background:var(--bg3);color:var(--text)}
 /* owner 12-11 (standardise the panes): every pane ends at the same right edge (the WALK-FORWARD TEST pane had no axis gutter and ran 50 px wider), one corner radius, one small title style */
 [data-eqcard] .rschart-box,[data-eqcard] .rschart-box>div:first-child,[data-eqcard] #eq-rs svg{border-radius:4px!important}
 [data-eqcard] [data-wfocurve]{margin-right:50px!important;padding:0!important}
+[data-eqcard] [data-wfoblk]{display:none!important}
 [data-eqcard] [data-pt]{line-height:13px!important;gap:5px!important;font-size:9px!important;color:var(--text3)!important}
 #res-detail [data-eqcard] [data-pt] [data-tbcur],#res-detail [data-eqcard] [data-pt] [data-dvcur]{padding:0 6px!important;font-size:8px!important;line-height:13px!important;min-height:0!important;height:13px!important;border-radius:7px!important}
 [data-eqcard] [data-rsrow]{height:5px!important;margin:0!important}[data-eqcard] [data-rsrow]>div{width:100%!important;height:1px!important;border-radius:0!important;background:color-mix(in srgb,var(--text) 14%,transparent)!important}
@@ -2631,7 +2632,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='94.84';
+const VERSION='94.85';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2652,6 +2653,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'94.85',date:'2026-12-11',notes:['RESULTS CLASSIC: WALK-FORWARD TEST pane removed from the 1A card; the second 1E card sits under the first and shows only the scatter; DRAWN label removed from inside the 1A chart.']},
 {v:'94.83',date:'2026-12-11',notes:['RESULTS 1A: a drawn 1E row (GATE / TILT / HYBRID / KEEL) now draws one point per trading day with real daily bars, on runs whose row series has been built (run 482 first).']},
 {v:'94.81',date:'2026-12-11',notes:['RESULTS 1A card panes: every pane ends at the same right edge, same corners, same small title and dropdown size.']},
 {v:'94.80',date:'2026-12-11',notes:['RESULTS 1A card: 1B, 1C, WALK-FORWARD TEST and 1D are panes - each title sits inside the top-left of its own chart and only a thin drag bar separates them.','RESULTS 1C WALK-FORWARD TEST: the NET figures dropdown is removed.']},
@@ -31655,7 +31657,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // v64.12 (owner): pre-boxed like 1A/1B — the resize row wraps chart + gutter, so the
         //   drag grip sits at bottom-right UNDER the y axis on every section-1 chart.
         +'<div class="rschart-box" style="display:flex;gap:6px;height:130px;min-height:34px;max-height:500px;overflow:hidden"><div style="flex:1;min-width:0;background:var(--bg1);border-radius:8px;padding:5px 0;box-sizing:border-box"><svg viewBox="0 0 '+W+' '+H+'" width="100%" preserveAspectRatio="none" style="display:block;width:100%;height:100%" data-xh="'+encodeURIComponent(JSON.stringify({xt:'int',x0:0.5,x1:fs.length+0.5,yt:'usd',y0:_vmin,y1:_vmax,px:0,py:_top,pw:W,ph:_plotH,xl:'fold',yl:'PnL'}))+'">'+_gridW+'<line x1="0" y1="'+baseY.toFixed(1)+'" x2="'+W+'" y2="'+baseY.toFixed(1)+'" stroke="var(--border)"/>'+bars+hits+'</svg></div>'+_yLabW+'</div>'
-        +'<div style="display:flex;margin:2px 0 0;padding-right:50px">'+fs.map(f=>'<div style="flex:1;text-align:center;font-size:8px;line-height:1.3"><div style="color:'+(f.pf>1?_G:_R)+'">PF '+f.pf.toFixed(2)+'</div><div style="color:var(--text5)">f'+f.fold+'</div></div>').join('')+'</div>'+rsRow+_wfoBlk;
+        +'<div style="display:flex;margin:2px 0 0;padding-right:50px">'+fs.map(f=>'<div style="flex:1;text-align:center;font-size:8px;line-height:1.3"><div style="color:'+(f.pf>1?_G:_R)+'">PF '+f.pf.toFixed(2)+'</div><div style="color:var(--text5)">f'+f.fold+'</div></div>').join('')+'</div>'+rsRow+(_wfoBlk?('<div data-wfoblk="1">'+_wfoBlk+'</div>'):'');
     };
     // Champion equity curve (walk-forward in-sample → lockbox holdout), with WF test-window
     //   bands + a lockbox region. Extracted so the MASTER panel and the Builder's validate card
@@ -31774,7 +31776,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       const _barsNote=!_o.rid?'':('<div data-1abarsnote="1" data-1abarsstate="'+((_o.alt&&!_rowD)?(_altN?'approx':'none'):(timeOk?'wait':'none'))+'" style="position:absolute;left:6px;bottom:2px;max-width:62%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:7px;color:var(--text5);pointer-events:none;z-index:1">'
         +((_o.alt&&!_rowD)?(_altN?('approx bars &middot; '+_altN+' points of this row&rsquo;s saved curve'+(_o.rowNote?(' &middot; '+_o.rowNote):'')):'no bars: this row&rsquo;s saved curve has no steps')
           :(timeOk?'loading bars ...':'no bars: this run saved no window dates - line only'))+'</div>');
-      const _drawnTag=_o.alt?('<div data-1adrawn="1" style="position:absolute;right:6px;bottom:2px;max-width:45%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:8px;font-weight:700;color:var(--yellow);pointer-events:none;z-index:1">'+_o.alt+'</div>'):'';
+      const _drawnTag=_o.alt?('<div data-1adrawn="1" style="display:none">'+_o.alt+'</div>'+(_o.altNote?('<div data-1adrawnnote="1" style="position:absolute;right:6px;bottom:2px;max-width:45%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:7px;color:var(--text5);pointer-events:none;z-index:1">'+_o.altNote+'</div>'):'')):'';
       const svg='<svg width="100%" height="100%" viewBox="0 0 '+EW+' '+EH+'" preserveAspectRatio="none" style="display:block;width:100%;height:100%;border-radius:8px;background:var(--bg1)"'+(timeOk?' data-xh="'+encodeURIComponent(JSON.stringify({xt:'date',x0:T0,x1:T1,yt:'usd',y0:mn,y1:mx,px:pd,py:pd,pw:EW-2*pd,ph:EH-2*pd,yl:'equity'}))+'"':'')+'>'
         +wfBands
         +'<rect x="'+bx.toFixed(1)+'" y="0" width="'+(EW-bx).toFixed(1)+'" height="'+EH+'" fill="rgba(167,139,250,.16)" style="cursor:pointer" data-tip="'+_lbTip+'"/>'
@@ -35542,7 +35544,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
                 if(_P0){const _eqA=_cv.cum.map(x=>Math.round(x*mlt));
                   _ax=' data-eqx="'+encodeURIComponent(JSON.stringify(Object.assign({},_P0,{eq:_eqA,li:Math.min(_cv.li,_eqA.length),mcDD:null,mcP:null,alt:1,
                     title:'RUN #'+_rid+' CONFIG EQUITY · '+_lab(_pick)})))+'"';}}catch(_ae){}
-              _body='<div id="res-step-8" style="scroll-margin-top:64px" data-1aalt="'+_esc1(_pick.key)+'"'+_ax+'>'+championEquityHtml(_V1,mlt,_eq1aArgs.folds,1,null,{rid:_rid,ddMode:APREF.dd1a,days:(_rd&&_rd.days)||null,daysKey:(_rd&&_rd.days)?_rd.ck:null,rowNote:(_rd&&_rd.note)||'',alt:'DRAWN: '+_nm+(_cv.noLb?' &middot; no lockbox curve saved':'')+(_mc1!=null?(' &middot; MC line = champion P95'+(_sz1!==1?(' x'+_sz1.toFixed(2)+' avg size'):'')):'')})+'</div>';}
+              _body='<div id="res-step-8" style="scroll-margin-top:64px" data-1aalt="'+_esc1(_pick.key)+'"'+_ax+'>'+championEquityHtml(_V1,mlt,_eq1aArgs.folds,1,null,{rid:_rid,ddMode:APREF.dd1a,days:(_rd&&_rd.days)||null,daysKey:(_rd&&_rd.days)?_rd.ck:null,rowNote:(_rd&&_rd.note)||'',alt:'DRAWN: '+_nm,altNote:[(_cv.noLb?'no lockbox curve saved':''),(_mc1!=null?('MC line = champion P95'+(_sz1!==1?(' x'+_sz1.toFixed(2)+' avg size'):'')):'')].filter(Boolean).join(' &middot; ')})+'</div>';}
             else _body='<div id="res-step-8" style="scroll-margin-top:64px" data-1aalt="'+_esc1(_pick.key)+'"><div id="eq-rs" data-1anocurve="1" style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;height:250px;min-height:120px;overflow:hidden;border-radius:8px;background:var(--bg1);font-size:9px;color:var(--text4);text-align:center;padding:0 16px;box-sizing:border-box">'
               +'<div><b style="color:var(--yellow)">'+_nm+'</b> saved no equity curve, so there is nothing to draw for it.</div>'
               +'<button type="button" data-1aback="'+_esc1(_rid)+'" style="font-size:8px;font-weight:700;padding:2px 8px;border-radius:5px;cursor:pointer;border:1px solid var(--yellow);background:var(--bg2);color:var(--yellow)">&#8617; BACK TO CHAMPION</button></div>'
@@ -35552,13 +35554,19 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         catch(_c1e){console.warn('1A config picker skipped',_c1e);}
         // v70.6 (owner: "duplicate 1E and place its duplicate next to it... so i can compare two
         //   tabs"): one builder, two cards, each with its own remembered tab.
-        const _mkCfg=function(prefKey,attr,fallback,showScatter){
+        const _mkCfg=function(prefKey,attr,fallback,showScatter,sOnly){
           // v73.392: FIRST statement on purpose - the tab body (and the KPI matrix it calls)
           //   is built below, so this has to be in place before any of it runs. Setting it
           //   further down left the twin card rendering with the primary card's view pref,
           //   which is exactly the coupling this change exists to remove.
           _MTXK=showScatter?{view:'mtxView',cols:'mtxCols',sx:'mtxSX',sy:'mtxSY'}
                            :{view:'mtxViewB',cols:'mtxColsB',sx:'mtxSXB',sy:'mtxSYB'};
+          // owner 12-11 ("put the second 1e matrix below the first one. make it just the scatter plot"): the second card is the pooled
+          //   SCATTER and nothing else - no tabs, no view rail. It keeps its own axis picks (the B keys).
+          if(sOnly){_MTXK={view:'mtxViewS',cols:'mtxColsB',sx:'mtxSXB',sy:'mtxSYB'};APREF.mtxViewS='scatter';
+            const _pbS=(function(){const _p=(d.validate&&d.validate.pbo)||d.pbo;return (_p&&_p.pbo!=null&&isFinite(+_p.pbo))?+_p.pbo:null;})();
+            let _scS='';try{_scS=poolParallelHtml(_mtxScatterPts,_pbS,_mtxDropN)||_mtxPoolTile(_mtxScatterPts,_mtxDropN)||'';}catch(_se){_scS='';}
+            return _scS?('<div data-mtxsonly="1" style="margin:0;font-size:9px;color:var(--text2);letter-spacing:.5px">1E MATRIX SCATTER</div><div style="margin-top:6px">'+_scS+'</div>'):'';}
           let tb=String(APREF[prefKey]||'');
           if(!_tabDefs.some(function(t){return t[0]===tb;}))tb=(_tabDefs.some(function(t){return t[0]===fallback;})?fallback:(_tabDefs.length?_tabDefs[0][0]:'raw'));
           const isAll=(tb==='all');
@@ -35650,7 +35658,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   necessarily need both shown at the same time but nice to have occasionally"): the twin is
         //   OFF by default and the COMPARE chip on the first card opens it; with it closed the third
         //   column goes back to the distributions stack.
-        _cfgInnerB=(_kpiInner&&APREF.mtxTwin)?_mvTag(_mkCfg('cfgTabB','data-cfgtabb','raw',false)):'';
+        _cfgInnerB=(_kpiInner&&APREF.mtxTwin)?_mvTag(_mkCfg('cfgTabB','data-cfgtabb','raw',false,true)):'';
         // Only stands alone in §2 when there is no 1E card to live inside.
         _cfgSec=_kpiInner?'':('<div style="'+_colStyle+';margin-bottom:0;resize:vertical;min-height:52px;max-height:900px">'+_cfgInner+'</div>');
       }
@@ -36169,9 +36177,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             var _gT=(Array.isArray(APREF.s1colsT)&&APREF.s1colsT.length===2)?APREF.s1colsT.map(function(x){return Math.max(260,+x||260);}):null;
             var _wT=function(i,k,def){return '<div data-s1col="'+i+'" style="'+(_gT?('flex:'+_gT[k]+' 1 0px'):('flex:'+def))+';min-width:260px;overflow:hidden">';};
             return '<div data-colskey="s1colsT" style="display:flex;gap:2px;align-items:flex-start;flex-wrap:wrap">'
-              +_wT(0,0,'1.3 1 360px')+_panelEquity+_th(0)+'</div>'+_sp+_wT(2,1,'1 1 300px')+_panelMatrixB+_th(2)+'</div></div>'
-              +'<div data-colskey="s1colsM" style="display:flex;gap:2px;align-items:flex-start;flex-wrap:wrap;margin-top:10px">'
-              +'<div data-s1col="1" style="flex:1 1 100%;min-width:260px;overflow:hidden">'+_panelMatrix+_panelRegime+_th(1)+'</div></div>';
+              // owner 12-11: one row - 1A on the left, the first 1E card on the right with the scatter-only card directly under it. New tile
+              //   slots (3, 4) so a height dragged in the old two-row layout does not squash the cards here.
+              +_wT(0,0,'1.3 1 360px')+_panelEquity+_th(0)+'</div>'+_sp+_wT(2,1,'1 1 300px')+_panelMatrix+_panelRegime+_th(3)+_panelMatrixB+_th(4)+'</div></div>';
           }
           return '<div data-colskey="s1cols" style="display:flex;gap:2px;align-items:flex-start;flex-wrap:wrap">'+_w(0,'1.7 1 360px')+_panelEquity+_th(0)+'</div>'
             +_sp+_w(1,(String(APREF.cfgTab||'')==='all'?'1.5 1 470px':'1 1 280px'))+_panelMatrix+_panelRegime+_th(1)+'</div>'
