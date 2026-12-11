@@ -2581,7 +2581,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='94.60';
+const VERSION='94.61';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2602,6 +2602,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'94.61',date:'2026-12-10',notes:['RESULTS TABS layout (owner 12-10): the EQUITY walk-forward table and its chart now read on a $100k start, the same account as the header numbers, with a ROC %/YR row that matches the header. Other layouts keep the $30k table.']},
 {v:'94.59',date:'2026-12-10',notes:['RESULTS TABS layout, stage 3 (owner 12-10): the run list is a drawer - RUNS on the report header opens it, Esc or a click outside closes it - so the report has the whole width.','RESULTS TABS layout: SIZING and STRETCH switches on the tab bar with the numbers beside them - ROC per year and DD % for the picked stretch in both sizings ($100k start, same maths as the tearsheet Sizing card); ALL shows IS, WF and LB at the picked sizing. SIZING also sets the EQUITY walk-forward chart, STRETCH also sets the TRADES charts.','RESULTS TABS layout: EQUITY puts the figures table beside the walk-forward chart; keys 1-9 switch tabs.']},
 {v:'94.58',date:'2026-12-10',notes:['RESULTS TABS layout: the EQUITY walk-forward P&amp;L chart is drawn at the height its card has, so its figures table no longer needs a second page; a scatter too tall for its card is rebuilt shorter instead of paging the card.']},
 {v:'94.57',date:'2026-12-10',notes:['RESULTS TABS layout, stage 2 (owner 12-10): charts are drawn at true size - the plot fits its card while labels, dots and line weights keep their own pixel size, so nothing reads squashed or stretched; scatter charts are rebuilt in the shape of their card.','RESULTS TABS layout: no scrollbars inside cards - a card that is a few rows too long is drawn slightly smaller, and a longer one gets a page control in its corner (the mouse wheel pages it too). EQUITY and REGIME give their time charts full-width cards; the chart drag handles are hidden in this layout.']},
@@ -6235,6 +6236,35 @@ function runSeriesPanelHtml(d){if(!rtsHasWf(d))return '';const id=String(d.id);
   if(c0&&c0.asked&&c0.st==='none')setTimeout(()=>{if(!(Date.now()-(+c0.at||0)<60000))rtsLoad(id,true);rtsPollAfterAsk(id);},0);
   return '<div class="rts-panel" data-rts-run="'+id+'">'+rtsInner(id)+'</div>';}
 function _rtsHead(right,win){return '<div class="rts-hd"><span class="rts-ttl">WALK-FORWARD P&amp;L'+(win?'<span class="rts-win" data-rts-win="1" style="margin-left:8px;font-weight:400;letter-spacing:.3px;color:var(--text4)">'+win+'</span>':'')+'</span>'+(right||'')+'</div>';}
+// TABS layout (owner 12-10): the sizing table and its chart read on the header numbers' $100k account, re-sized here from the
+//   saved trade series. Twin of augur_engine/risk_sizing.size_chain + read_chain (FIXED = 1 contract; RISK n % = floor(equity x n % /
+//   (stop pts x point value)) in micro steps, capped; a trade with no stop takes the run's fallback risk). ROC %/YR is the header's:
+//   fixed = average yearly net over the start, risk = compound yearly growth. Other layouts keep the engine's saved $30k columns.
+function _rtsTabsOn(){try{return JSON.parse(localStorage.getItem('augurPrefs')||'{}').repLayout==='tabs';}catch(e){return false;}}
+function _rtsAt(c,start){const S=c&&c.S,T=S&&S.trades,Z=(S&&S.sizing)||{};
+  if(!T||!Array.isArray(T.e)||!Array.isArray(T.x)||!Array.isArray(T.p)||!Array.isArray(T.d)||!Z.cols)return null;
+  if(c._at&&c._at.start===start)return c._at;
+  const N=T.e.length,pv=+S.mult||0,D=(S.daily&&S.daily.d)||[];if(!(pv>0)||!N||D.length<2)return null;
+  const cap=+Z.max_contracts_cap||10,mic=+Z.micro||0.1,fb=+Z.fallback_risk_pts||0;
+  const ix=[...Array(N).keys()],ord=ix.slice().sort((a,b)=>(T.e[a]-T.e[b])||(a-b)),bx=ix.slice().sort((a,b)=>(T.x[a]-T.x[b])||(a-b));
+  const chain=pct=>{const usd=new Array(N).fill(0),ok=new Array(N).fill(false),gone=new Array(N).fill(false);let real=0,xp=0,tk=0,sk=0,mx=0,lo=start;
+    const bank=j=>{real+=usd[j];if(start+real<lo)lo=start+real;};
+    for(const i of ord){while(xp<N&&T.x[bx[xp]]<=T.e[i]){const j=bx[xp];if(ok[j])bank(j);else gone[j]=true;xp++;}
+      const z=(T.z?+T.z[i]:1)||1,npc=(+T.p[i]||0)/z;let k=1;
+      if(pct!=null){let rk=T.r?+T.r[i]:NaN;if(!(rk>0))rk=fb;const eq=start+real;k=(eq>0&&rk>0)?Math.min(cap,Math.round(Math.floor(eq*pct/(rk*pv)/mic+1e-9)*mic*1e6)/1e6):0;}
+      if(!(k>0)){sk++;continue;}
+      usd[i]=npc*pv*k;ok[i]=true;tk++;if(k>mx)mx=k;if(gone[i])bank(i);}
+    while(xp<N){const j=bx[xp];if(ok[j])bank(j);xp++;}
+    const acc={};for(let i=0;i<N;i++)if(ok[i])acc[T.d[i]]=(acc[T.d[i]]||0)+usd[i];
+    const ds=Array.from(new Set(D.concat(Object.keys(acc)))).sort(),cum=[],by={};let e=start,pk=start,dd=0,neg=0;
+    ds.forEach(d=>{const v=acc[d]||0;e+=v;if(e>pk)pk=e;const f=pk>0?(pk-e)/pk:0;if(f>dd)dd=f;if(v<0)neg+=v*v;cum.push(e-start);by[d]=e;});
+    const n=ds.length,net=e-start,y0=(Date.parse(ds[n-1])-Date.parse(ds[0]))/(365.25*864e5),yrs=Math.max(1/365.25,y0+1/365.25);
+    const d5=(typeof _dd5Of==='function')?_dd5Of(cum,5):null,dn=Math.sqrt(neg/n);
+    return {net:net,end_equity:e,dd_pct:dd*100,roc:(pct==null)?net/yrs/start*100:((e>0?Math.pow(e/start,1/yrs):0)-1)*100,
+      roc30:(d5&&d5.max>0&&y0>0)?30*(net/y0)/d5.max:null,dd5:d5?d5.dd5:null,sortino:dn>0?(net/n)/dn*Math.sqrt(252):null,
+      trades:tk,skipped:sk,max_contracts:mx,ruin:lo<0.5*start,min_equity:lo,eq:D.map(d=>by[d])};};
+  try{c._at={start:start,cols:{fixed:chain(null),r1:chain(0.01),r2:chain(0.02),r3:chain(0.03)}};}catch(e){console.warn('rts re-size failed:',e&&e.message);return null;}
+  return c._at;}
 function rtsInner(id){const c=window._rtsCache[String(id)];
   if(!c||c.st==='loading')return _rtsHead()+'<div class="rts-msg">Reading the daily series ...</div>';
   if(c.st==='err')return _rtsHead()+'<div class="rts-msg">Could not read the daily series: '+_rtsEsc(c.why)+'</div>';
@@ -6251,15 +6281,15 @@ function rtsInner(id){const c=window._rtsCache[String(id)];
   const v=S.verify||{};
   const vline='Replayed '+(S.n_trades||0)+' trades, every fold matched this run ('+_rtsUsd(v.replay_usd)+' vs '+_rtsUsd(v.doc_usd)+' at 1 contract)'+(S.from?' &middot; '+_rtsEsc(S.from)+' to '+_rtsEsc(S.to):'');
   let tab='';
-  if(Z&&Z.cols){const st=Z.start||30000;
-    const warn=k=>{const x=Z.cols[k];return k==='r3'&&!!x&&(!!x.ruin||(x.dd_pct!=null&&+x.dd_pct>RTS_DD_WARN));};
-    const rows=[['NET',x=>_rtsUsd(x.net,1)],['END EQUITY',x=>_rtsUsd(x.end_equity)],['DD % FROM PEAK',x=>_rtsNum(x.dd_pct,1)+(x.dd_pct!=null?'%':'')],
+  if(Z&&Z.cols){const A=_rtsTabsOn()?_rtsAt(c,100000):null,st=A?A.start:(Z.start||30000),COL=k=>A?A.cols[k]:Z.cols[k];
+    const warn=k=>{const x=COL(k);return k==='r3'&&!!x&&(!!x.ruin||(x.dd_pct!=null&&+x.dd_pct>RTS_DD_WARN));};
+    const rows=[['NET',x=>_rtsUsd(x.net,1)],['END EQUITY',x=>_rtsUsd(x.end_equity)]].concat(A?[['ROC %/YR',x=>(x.roc>=0?'+':'')+_rtsNum(x.roc,1)+'%']]:[]).concat([['DD % FROM PEAK',x=>_rtsNum(x.dd_pct,1)+(x.dd_pct!=null?'%':'')],
       ['ROC @ $30K',x=>_rtsNum(x.roc30,1)+(x.roc30!=null&&isFinite(+x.roc30)?'%':'')],['DD5',x=>_rtsUsd(x.dd5)],['SORTINO',x=>_rtsNum(x.sortino,2)],['TRADES',x=>String(x.trades)],
-      ['SKIPPED',x=>String(x.skipped)],['MAX CONTRACTS',x=>_rtsNum(x.max_contracts,1)]];
+      ['SKIPPED',x=>String(x.skipped)],['MAX CONTRACTS',x=>_rtsNum(x.max_contracts,1)]]);
     const cls=k=>(k===sel?'rts-sel':'')+(warn(k)?' rts-warn':'');
     tab='<table class="rts-kpi"><thead><tr><th></th>'+RTS_COLS.map(([k,l])=>'<th class="'+cls(k)+'" data-rts-col="'+k+'">'+(k==='fixed'?('FIXED 1 '+inst):l)+(warn(k)?' &#9888;':'')+'</th>').join('')+'</tr></thead><tbody>'
-      +rows.map(([n,f])=>'<tr><td>'+n+'</td>'+RTS_COLS.map(([k])=>{const x=Z.cols[k];return '<td class="'+cls(k)+'">'+(x?f(x):'-')+'</td>';}).join('')+'</tr>').join('')+'</tbody></table>';
-    const r3=Z.cols.r3;
+      +rows.map(([n,f])=>'<tr><td>'+n+'</td>'+RTS_COLS.map(([k])=>{const x=COL(k);return '<td class="'+cls(k)+'">'+(x?f(x):'-')+'</td>';}).join('')+'</tr>').join('')+'</tbody></table>';
+    const r3=COL('r3');
     if(r3&&warn('r3')){const parts=[];if(r3.ruin)parts.push('the account fell below half its $'+(st/1000).toFixed(0)+'k start (low '+_rtsUsd(r3.min_equity)+')');
       if(r3.dd_pct!=null&&+r3.dd_pct>RTS_DD_WARN)parts.push('a '+_rtsNum(r3.dd_pct,1)+'% fall from a high, over '+RTS_DD_WARN+'%');
       tab+='<div class="rts-warnline" data-rts-warn="r3">&#9888; RISK 3 %: '+parts.join('; ')+'.</div>';}
@@ -6274,7 +6304,9 @@ function rtsInner(id){const c=window._rtsCache[String(id)];
 function rtsDraw(el,id){const c=window._rtsCache[String(id)];if(!c||c.st!=='ok')return;const wrap=el.querySelector('[data-rts-chart]');if(!wrap)return;
   const S=c.S,Z=S.sizing,D=(S.daily&&S.daily.d)||[];if(!D.length){wrap.innerHTML='<div class="rts-msg">No days in the series.</div>';return;}
   let sel=_rtsPref('size','fixed');if(!Z||!Z.cols||!Z.cols[sel])sel='fixed';
-  let cum;if(Z&&Z.cols&&Z.cols[sel]&&Array.isArray(Z.cols[sel].eq)&&Z.cols[sel].eq.length===D.length){const st=Z.start||30000;cum=Z.cols[sel].eq.map(v=>+v-st);}
+  let cum;const A=_rtsTabsOn()?_rtsAt(c,100000):null;
+  if(A&&A.cols[sel]&&A.cols[sel].eq.length===D.length)cum=A.cols[sel].eq.map(v=>+v-A.start);
+  else if(Z&&Z.cols&&Z.cols[sel]&&Array.isArray(Z.cols[sel].eq)&&Z.cols[sel].eq.length===D.length){const st=Z.start||30000;cum=Z.cols[sel].eq.map(v=>+v-st);}
   else{let s=0;cum=(S.daily.p||[]).map(v=>(s+=(+v||0)));}
   const _tH=(document.querySelector('#res-detail [data-reptabs]')&&+window._rtsH>=120)?Math.round(+window._rtsH):0;
   if(_rtsPref('mode','curve')==='daily'){const pts=D.map((d,i)=>({date:d,v:cum[i]}));
