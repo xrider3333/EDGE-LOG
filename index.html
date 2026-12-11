@@ -2631,7 +2631,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='94.82';
+const VERSION='94.83';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2652,6 +2652,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'94.83',date:'2026-12-11',notes:['RESULTS 1A: a drawn 1E row (GATE / TILT / HYBRID / KEEL) now draws one point per trading day with real daily bars, on runs whose row series has been built (run 482 first).']},
 {v:'94.81',date:'2026-12-11',notes:['RESULTS 1A card panes: every pane ends at the same right edge, same corners, same small title and dropdown size.']},
 {v:'94.80',date:'2026-12-11',notes:['RESULTS 1A card: 1B, 1C, WALK-FORWARD TEST and 1D are panes - each title sits inside the top-left of its own chart and only a thin drag bar separates them.','RESULTS 1C WALK-FORWARD TEST: the NET figures dropdown is removed.']},
 {v:'94.79',date:'2026-12-11',notes:['RESULTS 1A card: the charts from 1B down to 1D sit right under each other, separated by one thin drag bar.','RESULTS 1A and 1E: every option sits on the title line.','RESULTS 1A: thinner equity line, so each day shows as its own step.']},
@@ -19596,6 +19597,42 @@ if(!window._tbMenuOn){window._tbMenuOn=1;
     const r=b.getBoundingClientRect(),w=m.offsetWidth||160,h=m.offsetHeight||0;
     m.style.left=Math.round(Math.max(4,Math.min(r.left,innerWidth-w-6)))+'px';
     m.style.top=Math.round((r.bottom+3+h>innerHeight-4&&r.top-h-3>4)?(r.top-h-3):(r.bottom+3))+'px';},true);}
+// ROW DAILY SERIES (owner 12-11: "remove the 300pt limit ... i want to see proper equity on 482"). A 1E row saves a 300-point curve on
+//   the run doc (1 MiB cap). tools/run_rows_series.py replays the run, checks every row against that saved curve and writes each row's
+//   daily P&L (points) to side docs: runs/<id>/series/rows = {dates, keys:{key:{c}}} and rows_<c> = {rows:{key:'v,v,,v'}}. Read on demand:
+//   the index when a row is first drawn, then the one chunk that row lives in. A run with no side docs keeps the saved curve.
+window._rowSer=window._rowSer||{};
+function _rowSerRe(rid){try{if(!document.querySelector('[data-1aalt]'))return;setTimeout(()=>{try{const y=window.scrollY;renderApp();window.scrollTo(0,y);}catch(e){}},0);}catch(e){}}
+function _rowSerCol(rid){const u=(typeof auth!=='undefined'&&auth&&auth.currentUser&&auth.currentUser.uid)||null;
+  if(!u||typeof db==='undefined'||!db)return null;return db.collection('users').doc(u).collection('runs').doc(String(rid)).collection('series');}
+function _rowSerLoad(rid){const C=window._rowSer;if(C[rid])return;const col=_rowSerCol(rid);if(!col)return;C[rid]={st:'loading'};
+  col.doc('rows').get().then(sn=>{const D=sn&&sn.exists?sn.data():null;
+    if(!D||typeof D.dates!=='string'||!D.keys){C[rid]={st:'none'};return;}
+    const dates=D.dates.split(',');C[rid]={st:'ok',dates:dates,t:dates.map(x=>Date.parse(x+'T00:00:00Z')),keys:D.keys,refused:D.refused||{},ch:{},days:{}};_rowSerRe(rid);
+  }).catch(e=>{delete C[rid];});}
+function _rowSerChunk(rid,c){const R=window._rowSer[rid];if(!R||R.ch[c])return;const col=_rowSerCol(rid);if(!col)return;R.ch[c]='loading';
+  col.doc('rows_'+c).get().then(sn=>{const D=sn&&sn.exists?sn.data():null;R.ch[c]=(D&&D.rows)?D.rows:'none';if(R.ch[c]!=='none')_rowSerRe(rid);}).catch(e=>{delete R.ch[c];});}
+// -> {days:[{d,t,v $}],ck} for a picked 1E row, {note} while loading / when the run has none, or null
+function _rowSerFor(d,pick,cv,mlt){
+  const rid=String(d.id),g=d.gate_validate,it=pick&&pick._mlItem;if(!g||!it)return null;
+  let key=null;if(g.keel===it)key='keel';else for(const k of ['candidates','tilts','hybrids']){const i=Array.isArray(g[k])?g[k].indexOf(it):-1;if(i>=0){key=k+':'+i;break;}}
+  if(!key)return null;
+  const R=window._rowSer[rid];if(!R){_rowSerLoad(rid);return {note:'loading daily series ...'};}
+  if(R.st==='loading')return {note:'loading daily series ...'};
+  if(R.st!=='ok')return {note:'no daily series built for this run yet'};
+  const K=R.keys[key];if(!K)return {note:'no daily series for this row'+(R.refused[key]?(' ('+String(R.refused[key]).replace(/[<>&"]/g,'')+')'):'')};
+  const ch=R.ch[K.c];if(!ch){_rowSerChunk(rid,K.c);return {note:'loading daily series ...'};}
+  if(ch==='loading')return {note:'loading daily series ...'};
+  if(ch==='none'||typeof ch[key]!=='string')return {note:'no daily series for this row'};
+  // the same hybrid at another size (HYBRID redeploy / equal-DD) draws the row's curve times one factor: scale the days by it
+  const sc=(it.equity&&Array.isArray(it.equity.cum)&&it.equity.cum.length)?+it.equity.cum[it.equity.cum.length-1]:null,ce=cv&&cv.cum&&cv.cum.length?+cv.cum[cv.cum.length-1]:null;
+  let f=1;if(sc&&ce!=null&&isFinite(sc)&&isFinite(ce)&&Math.abs(ce-sc)>1.5){f=ce/sc;
+    const m=Math.floor(Math.min(it.equity.cum.length,cv.cum.length)/2);if(!(m>1)||Math.abs(+cv.cum[m]-f*(+it.equity.cum[m]))>Math.max(2,0.01*Math.abs(+cv.cum[m])))return {note:'no daily series at this size'};}
+  const ck=rid+'|'+key+'|'+f.toFixed(4);
+  if(!R.days[ck]){const a=ch[key].split(',');if(a.length!==R.dates.length)return {note:'no daily series for this row'};
+    const out=[];for(let i=0;i<a.length;i++){if(a[i]==='')continue;const v=+a[i];if(!isFinite(v))continue;out.push({d:R.dates[i],t:R.t[i],v:Math.round(v*f*mlt*100)/100});}
+    R.days[ck]=out;window._1aDaily[ck]={days:out,src:'this row, replayed and checked against its saved curve'};}
+  return {days:R.days[ck],ck:ck};}
 // the daily series landed after 1A was drawn from the saved curve: redraw the report once (scroll kept) so the line uses it
 function _1aCurveRe(rid){try{window._1aCurveDone=window._1aCurveDone||{};if(window._1aCurveDone[rid])return;
   if(!document.querySelector('[data-1abox][data-1acurve="saved"][data-1arid="'+rid+'"]'))return;
@@ -31637,10 +31674,10 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       //   is on hand and adds up to the saved curve (within 2 %); otherwise the saved curve (about 400 points) is drawn as before. Only the
       //   drawn copy changes - V.equity, the section totals and the stated DD figure are untouched.
       let _tArr=null;
-      try{const _D1=(_o.rid&&!_o.alt&&window._1aDaily&&window._1aDaily[_o.rid]&&window._1aDaily[_o.rid].days)||null;
+      try{const _D1=(_o.alt?(Array.isArray(_o.days)&&_o.days.length?_o.days:null):((_o.rid&&window._1aDaily&&window._1aDaily[_o.rid]&&window._1aDaily[_o.rid].days)||null)),_pad=_o.alt?5*864e5:864e5;
         const _wd=x=>x?+new Date(x):0,_w0=_wd(W.optimize&&W.optimize[0]),_we=_wd(W.optimize&&W.optimize[1]),_wl=_wd((W.lockbox&&W.lockbox[0])||lb.from),_w1=_wd((W.lockbox&&W.lockbox[1])||lb.to);
         if(_D1&&_w0&&_we&&_wl&&_w1&&_w1>_w0&&_er.length>2){
-          const _dd=_D1.filter(x=>x.t>=_w0-864e5&&x.t<=_w1+864e5),_cv=[0],_ct=[_w0];let _c=0;
+          const _dd=_D1.filter(x=>x.t>=_w0-_pad&&x.t<=_w1+_pad),_cv=[0],_ct=[_w0];let _c=0;
           _dd.forEach(x=>{_c+=x.v;_cv.push(_c);_ct.push(Math.min(_w1,Math.max(_w0,x.t)));});
           const _end=_er[_er.length-1];
           if(_dd.length>=20&&_dd.length===_D1.length&&Math.abs(_c-_end)<=Math.max(50,0.02*Math.abs(_end))){
@@ -31719,7 +31756,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       //   are the steps of its OWN saved curve at that curve's resolution, placed where the chart places those points - labelled
       //   "approx bars (curve steps)", never passed off as daily.
       let _altBars='',_altN=0;
-      if(_o.alt&&_o.rid){const _n=_er.length,_li=Math.min(_lr,_n);
+      const _rowD=!!(_o.alt&&_o.rid&&_tArr&&_o.daysKey);
+      if(_o.alt&&_o.rid&&!_rowD){const _n=_er.length,_li=Math.min(_lr,_n);
         const _tF=i=>{if(!timeOk)return null;if(i<_li){const f=(_li>1)?(i/(_li-1)):0;return optS+f*(optE-optS);}const k=(_n-1-_li);const f=(k>0)?((i-_li)/k):0;return lbS+f*(lbE-lbS);};
         const _xF=i=>timeOk?xAt(_tF(i)):(pd+(EW-2*pd)*(i/Math.max(1,_n-1)));
         const st=[];for(let i=1;i<_n;i++){const v=_er[i]-_er[i-1];if(isFinite(v)&&Math.abs(v)>1e-9)st.push([_xF(i),v,_tF(i)]);}
@@ -31731,10 +31769,10 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         _altN=st.length;}
       const _barsG=(_o.rid&&(timeOk||_o.alt))?(   // owner 12-11 (second note): the champion day bars are back on 1A, solid, on the $0 line; 1B DAILY shows them alone
         ((!_zOk)?'<line x1="'+pd+'" y1="'+_bz.toFixed(1)+'" x2="'+(EW-pd)+'" y2="'+_bz.toFixed(1)+'" stroke="var(--border)" stroke-width="0.5" opacity="0.35"/>':'')
-        +(_o.alt?('<g data-1abarsalt="1">'+_altBars+'</g>')
-          :('<g data-1abars="'+String(_o.rid).replace(/"/g,'')+'" data-t0="'+T0+'" data-t1="'+T1+'" data-px="'+pd+'" data-pw="'+(EW-2*pd)+'" data-z="'+_bz.toFixed(2)+'" data-up="'+Math.max(0,_bUp).toFixed(2)+'" data-dn="'+Math.max(0,_bDn).toFixed(2)+'"></g>'))):'';
-      const _barsNote=!_o.rid?'':('<div data-1abarsnote="1" data-1abarsstate="'+(_o.alt?(_altN?'approx':'none'):(timeOk?'wait':'none'))+'" style="position:absolute;left:6px;bottom:2px;max-width:62%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:7px;color:var(--text5);pointer-events:none;z-index:1">'
-        +(_o.alt?(_altN?('approx bars &middot; '+_altN+' points of this row&rsquo;s saved curve &middot; only CHAMPION has daily bars'):'no bars: this row&rsquo;s saved curve has no steps')
+        +((_o.alt&&!_rowD)?('<g data-1abarsalt="1">'+_altBars+'</g>')
+          :('<g data-1abars="'+String(_rowD?_o.daysKey:_o.rid).replace(/"/g,'')+'" data-t0="'+T0+'" data-t1="'+T1+'" data-px="'+pd+'" data-pw="'+(EW-2*pd)+'" data-z="'+_bz.toFixed(2)+'" data-up="'+Math.max(0,_bUp).toFixed(2)+'" data-dn="'+Math.max(0,_bDn).toFixed(2)+'"></g>'))):'';
+      const _barsNote=!_o.rid?'':('<div data-1abarsnote="1" data-1abarsstate="'+((_o.alt&&!_rowD)?(_altN?'approx':'none'):(timeOk?'wait':'none'))+'" style="position:absolute;left:6px;bottom:2px;max-width:62%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:7px;color:var(--text5);pointer-events:none;z-index:1">'
+        +((_o.alt&&!_rowD)?(_altN?('approx bars &middot; '+_altN+' points of this row&rsquo;s saved curve'+(_o.rowNote?(' &middot; '+_o.rowNote):'')):'no bars: this row&rsquo;s saved curve has no steps')
           :(timeOk?'loading bars ...':'no bars: this run saved no window dates - line only'))+'</div>');
       const _drawnTag=_o.alt?('<div data-1adrawn="1" style="position:absolute;right:6px;bottom:2px;max-width:45%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:8px;font-weight:700;color:var(--yellow);pointer-events:none;z-index:1">'+_o.alt+'</div>'):'';
       const svg='<svg width="100%" height="100%" viewBox="0 0 '+EW+' '+EH+'" preserveAspectRatio="none" style="display:block;width:100%;height:100%;border-radius:8px;background:var(--bg1)"'+(timeOk?' data-xh="'+encodeURIComponent(JSON.stringify({xt:'date',x0:T0,x1:T1,yt:'usd',y0:mn,y1:mx,px:pd,py:pd,pw:EW-2*pd,ph:EH-2*pd,yl:'equity'}))+'"':'')+'>'
@@ -31808,7 +31846,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       return (bare?'':'<div style="margin:13px 0 5px"><div style="font-weight:700;font-size:11px;color:var(--text2)">Champion equity + drawdown <span style="font-weight:400;color:var(--text5);font-size:9px">· best config · 1 contract</span></div><div style="font-size:8px;color:var(--text5);margin-top:1px">chronological — <span style="color:var(--green)">in-sample</span> + walk-forward, then the <span style="color:#a78bfa">lockbox</span> holdout · <span style="color:#d6557a">underwater drawdown</span> below · ⛶ expands with live crosshair</div></div>')
         +'<div id="eq-rs" style="display:flex;gap:7px;height:250px;min-height:120px;max-height:1400px;overflow:hidden;padding-bottom:3px;position:relative">'
         +'<div'+(_o.rid?(' data-1axh="'+_xhPay+'"'):'')+' style="flex:1;min-width:0;display:flex;flex-direction:column;height:100%;position:relative'+(_o.rid?';touch-action:pan-y':'')+'">'
-        +'<div data-1abox="1"'+((_o.rid&&!_o.alt)?(' data-1acurve="'+(_tArr?'daily':'saved')+'" data-1arid="'+String(_o.rid).replace(/"/g,'')+'"'):'')+' style="flex:3.2;min-height:0;position:relative">'+anno+svg+_barsNote+_drawnTag+'</div>'
+        +'<div data-1abox="1"'+((_o.rid&&(!_o.alt||_o.daysKey))?(' data-1acurve="'+(_tArr?'daily':'saved')+'" data-1arid="'+String(_o.rid).replace(/"/g,'')+'"'):'')+' style="flex:3.2;min-height:0;position:relative">'+anno+svg+_barsNote+_drawnTag+'</div>'
         +'<div style="height:5px"></div>'
         +'<div style="flex:1;min-height:0;position:relative">'+ddSvg+_ddTg+'</div>'
         +'<div style="height:12px">'+dateAxis+'</div>'+_xhEls+'</div>'
@@ -35497,12 +35535,14 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
               const _sz1=(_it1&&isFinite(+_it1.avg_size)&&+_it1.avg_size>0)?+_it1.avg_size:1;
               const _mc1=(_szOk&&_eq1aArgs.V&&_eq1aArgs.V.mc_p95!=null&&isFinite(+_eq1aArgs.V.mc_p95))?(+_eq1aArgs.V.mc_p95)*_sz1:null;
               const _V1=Object.assign({},_eq1aArgs.V,{equity:_cv.cum,lb_idx:_cv.li,mc_p95:_mc1});
+              // owner 12-11: the row's FULL daily series (tools/run_rows_series.py, side docs beside the run) when it exists - one point per trading day
+              let _rd=null;try{_rd=_rowSerFor(d,_pick,_cv,mlt);}catch(_re){_rd=null;}
               // round 3: the expanded view opens on THIS row's curve (no blotter - a 1E row has no trade list)
               let _ax='';try{const _m=/data-eqx="([^"]*)"/.exec(_eq1aArgs.eqxA||'');const _P0=_m?JSON.parse(decodeURIComponent(_m[1])):null;
                 if(_P0){const _eqA=_cv.cum.map(x=>Math.round(x*mlt));
                   _ax=' data-eqx="'+encodeURIComponent(JSON.stringify(Object.assign({},_P0,{eq:_eqA,li:Math.min(_cv.li,_eqA.length),mcDD:null,mcP:null,alt:1,
                     title:'RUN #'+_rid+' CONFIG EQUITY · '+_lab(_pick)})))+'"';}}catch(_ae){}
-              _body='<div id="res-step-8" style="scroll-margin-top:64px" data-1aalt="'+_esc1(_pick.key)+'"'+_ax+'>'+championEquityHtml(_V1,mlt,_eq1aArgs.folds,1,null,{rid:_rid,ddMode:APREF.dd1a,alt:'DRAWN: '+_nm+(_cv.noLb?' &middot; no lockbox curve saved':'')+(_mc1!=null?(' &middot; MC line = champion P95'+(_sz1!==1?(' x'+_sz1.toFixed(2)+' avg size'):'')):'')})+'</div>';}
+              _body='<div id="res-step-8" style="scroll-margin-top:64px" data-1aalt="'+_esc1(_pick.key)+'"'+_ax+'>'+championEquityHtml(_V1,mlt,_eq1aArgs.folds,1,null,{rid:_rid,ddMode:APREF.dd1a,days:(_rd&&_rd.days)||null,daysKey:(_rd&&_rd.days)?_rd.ck:null,rowNote:(_rd&&_rd.note)||'',alt:'DRAWN: '+_nm+(_cv.noLb?' &middot; no lockbox curve saved':'')+(_mc1!=null?(' &middot; MC line = champion P95'+(_sz1!==1?(' x'+_sz1.toFixed(2)+' avg size'):'')):'')})+'</div>';}
             else _body='<div id="res-step-8" style="scroll-margin-top:64px" data-1aalt="'+_esc1(_pick.key)+'"><div id="eq-rs" data-1anocurve="1" style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;height:250px;min-height:120px;overflow:hidden;border-radius:8px;background:var(--bg1);font-size:9px;color:var(--text4);text-align:center;padding:0 16px;box-sizing:border-box">'
               +'<div><b style="color:var(--yellow)">'+_nm+'</b> saved no equity curve, so there is nothing to draw for it.</div>'
               +'<button type="button" data-1aback="'+_esc1(_rid)+'" style="font-size:8px;font-weight:700;padding:2px 8px;border-radius:5px;cursor:pointer;border:1px solid var(--yellow);background:var(--bg2);color:var(--yellow)">&#8617; BACK TO CHAMPION</button></div>'

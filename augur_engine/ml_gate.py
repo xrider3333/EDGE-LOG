@@ -418,7 +418,7 @@ def gate_validate(arrays, trades, gates=("logistic", "rf", "xgb", "tree", "et"),
                   min_kept=50, min_keep_frac=0.10, windows=4, min_history=30,
                   refit_every=25, wf_from=None, wf_to=None,
                   seed=42, lb_from=None, keel=True, lb_tail_cap=LB_TAIL_CAP,
-                  keel_version=None, mtm=None):
+                  keel_version=None, mtm=None, full_out=None):
     """The honest way to pick a gate (board 4.10, ROADMAP #25).
 
     Discipline, by construction:
@@ -455,6 +455,22 @@ def gate_validate(arrays, trades, gates=("logistic", "rf", "xgb", "tree", "et"),
     idx = arrays["index"]
     T = sorted([(int(t[0]), int(t[1]), float(t[2])) for t in trades if len(t) >= 3],
                key=lambda t: t[0])
+
+    # full_out (owner 12-11, tools/run_rows_series.py): None (the default) changes nothing. A dict
+    #   receives "T" (entry bar, exit bar of every trade, in the order every curve below steps
+    #   through them) and "rows": one (kind, the row's saved <=300-point list, its FULL
+    #   one-step-per-trade cumulative) per gate / tilt / hybrid / KEEL row. The run doc keeps the
+    #   300-point curves (the 1 MiB doc cap); the full curves leave only through this dict, for a
+    #   side doc. Reporting only - nothing the chooser reads is touched, and a failure is swallowed.
+    def _full(kind, row, cf):
+        try:
+            if isinstance(full_out, dict) and cf is not None and isinstance(row.get("equity"), dict):
+                full_out.setdefault("rows", []).append(
+                    (kind, row["equity"].get("cum"), np.asarray(cf, float).copy()))
+        except Exception:
+            pass
+    if isinstance(full_out, dict):
+        full_out["T"] = [(t[0], t[1]) for t in T]
     nb = len(idx)
     entry_ts = np.array([idx[min(t[0], nb - 1)] for t in T])
     pnls_all = np.array([t[2] for t in T], float)
@@ -710,6 +726,7 @@ def gate_validate(arrays, trades, gates=("logistic", "rf", "xgb", "tree", "et"),
                         cand["equity"]["lb_tail"] = _lt
             except Exception:
                 pass
+            _full("candidates", cand, _cf)
             _dd_add(cand, cand_keep, None)                  # item 51 (no-op unless mtm)
             cands.append(cand)
 
@@ -783,6 +800,7 @@ def gate_validate(arrays, trades, gates=("logistic", "rf", "xgb", "tree", "et"),
                             t["equity"]["lb_tail"] = _lt
                 except Exception:
                     pass
+                _full("tilts", t, _cf)
                 _dd_add(t, None, w)                         # item 51 (no-op unless mtm)
                 tilts.append(t)
             except Exception:
@@ -866,6 +884,7 @@ def gate_validate(arrays, trades, gates=("logistic", "rf", "xgb", "tree", "et"),
                             hrow["equity"]["lb_tail"] = _lt
                 except Exception:
                     pass
+                _full("hybrids", hrow, _cf)
                 _dd_add(hrow, keep, w)                      # item 51 (no-op unless mtm)
                 if mtm is not None:
                     _dd_hyb.append((hrow, keep, w))         # board 171: + its sized readings
@@ -893,6 +912,7 @@ def gate_validate(arrays, trades, gates=("logistic", "rf", "xgb", "tree", "et"),
             _kw = _kso.get("w")
             if (_kw is not None and len(_kw) == len(T)
                     and np.array_equal(np.asarray(_kso.get("E")), np.array([t[0] for t in T]))):
+                _full("keel", keel_row, np.cumsum(np.array([t[2] for t in T], float) * np.asarray(_kw, float)))
                 _dd_add(keel_row, None, _kw)
         except Exception as _ke:                          # never fail the gate over KEEL
             keel_row = {"error": f"{type(_ke).__name__}: {_ke}"}
