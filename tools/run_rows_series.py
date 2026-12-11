@@ -15,6 +15,11 @@ NOTHING IS WRITTEN ON TRUST (the tools/backfill_lb_tails.py discipline, whose pl
               for rounding), the full curve must end on the saved final value, and the daily series must sum to it.
               A row that fails is left out and named in `refused`; the others are still written.
 
+TAPES (12-11, run 482): a master gets bars restored / spliced after a run, and then the champion book no longer has the
+run's trade count (482: 4,906 trades on today's file, 4,902 saved). So the book is tried on today's master first and then
+on every dated backup of it (newest first, the tools/run_trades_series.py list), or only on the files given with --tape;
+the first tape whose book reproduces is the one the rows are rebuilt on, and it is named in the index doc.
+
 DAILY: a trade is dated by its EXIT bar on the New York session day (ETH: an exit at or after 18:00 ET belongs to the
 next session) - the run_trades_series convention. Values are POINTS at the run's own 1-contract unit, after the row's
 own sizes (a tilt / hybrid / KEEL row trades more or less than one contract); the page multiplies by the run's
@@ -52,6 +57,8 @@ if ROOT not in sys.path:
 TOOL = "tools/run_rows_series.py v1"
 OUT_DIR = os.environ.get("EDGELOG_RUN_SERIES_DIR", r"C:\EdgeLog\run_series")
 DOC_BUDGET = 200_000          # bytes of JSON per rows_k doc (Firestore cap 1 MiB)
+TAPE_DIRS = (r"C:\EdgeLog\_research_cache", r"C:\EdgeLog\_anatomy_cache\prefill",
+             r"C:\EdgeLog\manager\paperwb_1007")      # = tools/run_trades_series.TAPE_DIRS
 PT_TOL = 1.0                  # saved curves are whole points: a replayed point may round the other way
 ETH_ROLL_H = 18
 
@@ -165,7 +172,26 @@ def build_docs(run_id, rows, refused, dates, meta):
                                for i, c in enumerate(chunks)]
 
 
-def replay(plan, log=_say):
+def candidate_tapes(master, explicit=None):
+    """Today's master, then every dated backup carrying its file name, newest first; or only the files given."""
+    import glob
+    import augur_engine.data as _data
+    if explicit:
+        return [("given", p) for p in explicit]
+    out = [("today", os.path.join(_data.UPLOADS, master["filename"]))]
+    stem = os.path.splitext(master["filename"])[0]
+    seen, found = set(), []
+    for d in TAPE_DIRS:
+        for p in glob.glob(os.path.join(d, "**", stem + "*.csv"), recursive=True):
+            rp = os.path.normcase(os.path.abspath(p))
+            if rp not in seen:
+                seen.add(rp)
+                found.append(p)
+    found.sort(key=lambda p: os.path.getmtime(p), reverse=True)
+    return out + [("backup", p) for p in found]
+
+
+def replay(plan, log=_say, tapes=None):
     """The champion book and the gate bake-off on the pinned window, with the full curves. -> (gv, full_out, exit_days)."""
     import backfill_lb_tails as B
     from augur_engine.data import find_master, load_master_arrays
@@ -175,14 +201,25 @@ def replay(plan, log=_say):
     if master is None:
         raise B.ReplaySkip("no master for %s %s %s %s (the master registry lives in the shared checkout)"
                            % (plan["instrument"], plan["timeframe"], plan["session"], plan["source"]))
-    arr = load_master_arrays(master, date_from=plan["date_from"], date_to=plan["date_to"])
-    res = run_backtest(plan["strategy"], arrays=arr, params=plan["params"],
-                       cost_pts=plan["cost_pts"], return_trades=True)
-    trades = list((res or {}).get("trades") or [])
-    ok, msg = B.check_trade_book(plan, trades)
-    log("  " + msg + ("" if ok else "  <- MISMATCH"))
-    if not ok:
-        raise B.ReplaySkip("the champion book does not reproduce on the pinned window")
+    arr = trades = None
+    for kind, path in candidate_tapes(master, tapes):
+        try:
+            a2 = load_master_arrays(dict(master, filename=os.path.abspath(path)),
+                                    date_from=plan["date_from"], date_to=plan["date_to"])
+            res = run_backtest(plan["strategy"], arrays=a2, params=plan["params"],
+                               cost_pts=plan["cost_pts"], return_trades=True)
+        except Exception as e:
+            log("  tape %s %s: %s: %s" % (kind, path, type(e).__name__, str(e)[:120]))
+            continue
+        t2 = list((res or {}).get("trades") or [])
+        ok, msg = B.check_trade_book(plan, t2)
+        log("  tape %s %s: %s%s" % (kind, path, msg, "" if ok else "  <- MISMATCH"))
+        if ok:
+            arr, trades = a2, t2
+            plan["tape"] = None if kind == "today" else os.path.abspath(path)
+            break
+    if arr is None:
+        raise B.ReplaySkip("the champion book does not reproduce on today's master or any backup of it")
     full_out = {}
     gv = gate_validate(arr, trades, full_out=full_out, **plan["kwargs"])
     idx = arr["index"]
@@ -192,14 +229,14 @@ def replay(plan, log=_say):
     return gv, full_out, exit_days
 
 
-def build(doc, run_id, log=_say, replay_fn=None):
+def build(doc, run_id, log=_say, replay_fn=None, tapes=None):
     """-> (docs, summary) ; raises backfill_lb_tails.ReplaySkip when the run cannot be replayed faithfully."""
     import backfill_lb_tails as B
     plan, why = B.rebuild_plan(doc)
     if plan is None:
         raise B.ReplaySkip(why)
     saved = doc["gate_validate"]
-    gv, full_out, exit_days = (replay_fn or replay)(plan, log)
+    gv, full_out, exit_days = replay_fn(plan, log) if replay_fn else replay(plan, log, tapes)
     ok, lines = B.check_reproduction(saved, gv)
     for ln in lines:
         log("  " + ln)
@@ -233,7 +270,7 @@ def build(doc, run_id, log=_say, replay_fn=None):
             rows["keel"] = days
     dates = sorted(set(exit_days))
     meta = {"trades": len(exit_days), "window": [plan["date_from"], plan["date_to"]],
-            "multiplier": plan["multiplier"]}
+            "multiplier": plan["multiplier"], "tape": plan.get("tape")}
     docs = build_docs(run_id, rows, refused, dates, meta)
     return docs, {"built": len(rows), "refused": refused, "days": len(dates), "trades": len(exit_days)}
 
@@ -247,7 +284,7 @@ def publish(db, run_id, docs, log=_say):
     log("  published users/<uid>/runs/%s/series/{%s}" % (run_id, ",".join(d for d, _ in docs)))
 
 
-def one(db, run_id, write=False, log=_say):
+def one(db, run_id, write=False, log=_say, tapes=None):
     import backfill_lb_tails as B
     snap = B._run_ref(db, run_id).get()
     if not snap.exists:
@@ -256,7 +293,7 @@ def one(db, run_id, write=False, log=_say):
     doc = snap.to_dict()
     log("run %s: replaying ..." % run_id)
     try:
-        docs, summ = build(doc, run_id, log)
+        docs, summ = build(doc, run_id, log, tapes=tapes)
     except B.ReplaySkip as e:
         log("run %s: REFUSED - %s" % (run_id, e))
         return False
@@ -299,6 +336,7 @@ def main(argv=None):
     ap.add_argument("runs", nargs="+")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--gated", action="store_true")
+    ap.add_argument("--tape", action="append", help="try ONLY this price file (repeatable), in the order given")
     a = ap.parse_args(argv)
     if a.gated:
         wait_for_close()
@@ -308,7 +346,7 @@ def main(argv=None):
     ok = True
     for rid in a.runs:
         try:
-            ok = one(db, rid, write=a.write) and ok
+            ok = one(db, rid, write=a.write, tapes=a.tape) and ok
         except Exception as e:                       # one run never takes the batch down
             ok = False
             _say("run %s: FAILED - %s: %s" % (rid, type(e).__name__, e))
