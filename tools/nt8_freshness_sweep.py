@@ -207,6 +207,14 @@ def check_box_push(now_local, log_path=None):
     return [_item("box_push", "pass", "NQ master push to the box", f"last OK {when:%m-%d %H:%M}")]
 
 
+def _roster_missing(rows):
+    """12-11: a strategy re-added through the bridge gets a NEW Id (ENGU-Q 386606474 -> ...469/473 since 12-02),
+    so match a roster strategy by its Id OR its Name; only a strategy with neither is missing."""
+    ids = {int(r.get("Id")) for r in rows if r.get("Id") is not None}
+    names = {r.get("Name") for r in rows}
+    return [n for i, n in ROSTER_IDS.items() if i not in ids and n not in names]
+
+
 def check_nt_backup(now_local, root=None):
     root = root or os.path.join(EL, "_ntbackup")
     dated = sorted(d for d in glob.glob(os.path.join(root, "20??-??-??")) if os.path.isdir(d))
@@ -221,8 +229,7 @@ def check_nt_backup(now_local, root=None):
     try:
         rows = json.load(open(os.path.join(newest, "edgelog_strategy_rows.json"), encoding="utf-8"))
         rows = rows if isinstance(rows, list) else rows.get("rows", [])
-        ids = {int(r.get("Id")) for r in rows if r.get("Id") is not None}
-        missing = [n for i, n in ROSTER_IDS.items() if i not in ids]
+        missing = _roster_missing(rows)
     except Exception as e:
         missing = [f"(unreadable: {type(e).__name__})"]
     if missing:
@@ -231,7 +238,7 @@ def check_nt_backup(now_local, root=None):
             try:
                 rr = json.load(open(os.path.join(d, "edgelog_strategy_rows.json"), encoding="utf-8"))
                 rr = rr if isinstance(rr, list) else rr.get("rows", [])
-                if set(ROSTER_IDS) <= {int(r.get("Id")) for r in rr if r.get("Id") is not None}:
+                if not _roster_missing(rr):
                     good = os.path.basename(d); break
             except Exception:
                 continue
@@ -353,6 +360,11 @@ def check_capture_lag(now_ts, addon_dir=None, max_lag=120):
     now_et = dt.datetime.fromtimestamp(now_ts, ET)
     if not cme_open(now_et) or _night(now_ts):
         return [_item("capture_lag", "pass", "10s capture lag NQ/ES", "market closed - not checked")]
+    # 12-11: the add-on's NQ BarsRequest rides NQ's default RTH template, so outside 09:30-16:00 ET NQ writes no
+    # live bars while ES (ETH template) does - every pre-open sweep false-failed "NQ ... min behind".
+    m = now_et.hour * 60 + now_et.minute
+    if now_et.weekday() >= 5 or not (9 * 60 + 32 <= m < 16 * 60):
+        return [_item("capture_lag", "pass", "10s capture lag NQ/ES", "outside RTH - NQ add-on is RTH-only, not checked")]
     last = {}
     for sym in ("NQ", "ES"):
         try:

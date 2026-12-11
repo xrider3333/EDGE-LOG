@@ -454,3 +454,21 @@ def test_capture_lag_fails_when_one_symbol_stops(tmp_path, monkeypatch):
     assert S.check_capture_lag(WED_10, str(d))[0]["status"] == "pass"
     (d / "ES_10s.csv").unlink()
     assert S.check_capture_lag(WED_10, str(d))[0]["status"] == "fail"
+
+
+def test_backup_roster_matches_by_name_after_a_bridge_readd(tmp_path):
+    # 12-11: ENGU-Q re-added via /strategy/add got Id 386606473, not 386606474
+    (tmp_path / "2026-10-05").mkdir()
+    (tmp_path / "2026-10-05" / "edgelog_strategy_rows.json").write_text(json.dumps(
+        [{"Id": 386606468, "Name": "EdgeLogNOISE"}, {"Id": 386606473, "Name": "EdgeLogENGUQ1m"}]))
+    assert S.check_nt_backup(NOW, str(tmp_path))[0]["status"] == "pass"
+
+
+def test_capture_lag_not_checked_before_rth(tmp_path):
+    d = tmp_path / "ohlc_addon"
+    d.mkdir()
+    pre = WED_10 - 2 * 3600     # 08:00 ET: Globex open, NQ add-on (RTH template) silent
+    _capture_csv(d / "NQ_10s.csv", pre, classified=1.0, last_age=600 * 60)
+    _capture_csv(d / "ES_10s.csv", pre, classified=1.0)
+    r = S.check_capture_lag(pre, str(d))[0]
+    assert r["status"] == "pass" and "RTH" in r["detail"]
