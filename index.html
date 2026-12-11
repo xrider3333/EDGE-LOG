@@ -1066,6 +1066,10 @@ select option:checked{background:var(--bg3);color:var(--text)}
 .rts-ctl{align-items:center}
 #res-detail [data-reptab]{box-shadow:none!important;border-radius:999px;padding:4px 12px!important;margin:3px 1px}
 #res-detail [data-reptab]:is([style*="font-weight:700"],[style*="font-weight: 700"]){background:color-mix(in srgb,var(--text) 12%,transparent)}
+/* owner 12-11: every card's dropdowns and pills sit right after its title, not at the far edge (the report header keeps its right-hand tools) */
+#res-detail>:not(#res-head) :is([style*="margin-left:auto"],[style*="margin-left: auto"]):has([data-tbcur],[data-dvcur],[data-tb]),#res-detail .rts-ctl{margin-left:4px!important}
+/* WALK-FORWARD P&L shown as a 1A view: the card title already names it, so the panel keeps only its date window */
+[data-rs1a] .rts-panel{margin-top:0;padding-top:0;border-top:0}[data-rs1a] .rts-ttl{font-size:0}[data-rs1a] .rts-ttl .rts-win{font-size:9px;margin-left:0!important}
 /* header cautions keep their colour, lose the outline */
 #res-detail #res-pills [data-hdrchip]{border-color:transparent!important;border-radius:999px!important}
 .lg-chip{display:inline-flex;align-items:center;gap:5px;font-size:10px;letter-spacing:.4px;padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--bg1);white-space:nowrap}
@@ -2611,7 +2615,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='94.76';
+const VERSION='94.77';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2632,6 +2636,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'94.77',date:'2026-12-11',notes:['RESULTS 1A: WF P&L is a choice in the 1A view menu (the walk-forward chart with daily bars and its sizing table); it no longer sits as a separate block under the chart.','RESULTS run report: every card puts its dropdowns right after the title instead of at the far edge.']},
 {v:'94.76',date:'2026-12-11',notes:['RESULTS 1C WALK-FORWARD TEST: the row of figures under the curve is one dropdown - the button shows NET, the menu lists PF, MAX DD, MAR, SHARPE, SORTINO, WIN %, TRADES, dates and folds.']},
 {v:'94.75',date:'2026-12-11',notes:['RESULTS 1A (owner 12-11): the day-by-day P&L bars are back on the equity chart, solid and on the chart $0 line, with room under it for losing days - the same picture as WALK-FORWARD P&L. A picked row draws its curve steps the same way.','RESULTS 1B DAILY: $0 sits where the data puts it; the axis shows the best and worst day.','RESULTS WALK-FORWARD P&L: CURVE / DAILY and the sizing choice are dropdowns.']},
 {v:'94.74',date:'2026-12-11',notes:['RESULTS run report: freshened to match the LEDGER boards - regular-weight Inter labels, no letter-spaced bold caps, cards without outlines, soft round dropdowns and pills. Style only, nothing moved.']},
@@ -36014,7 +36019,10 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           // v70.4 (owner): 2A rides inside 1A as a tab, 2B (and its own tabs) inside 1E.
           if(_eqInner&&_eq){
             var _mtxHasPts=!!(_mtxScatterPts&&_mtxScatterPts.length>=2);
+            // owner 12-11: the WALK-FORWARD P&L chart is a 1A view (the TABS layout keeps it as its own EQUITY card)
+            var _rsOpt=!!_tP.rs&&APREF.repLayout!=='tabs';
             var _eqTabDefs=[['chart','CHAMPION',true,'the champion config equity curve, chronological - in-sample, walk-forward, then the sealed lockbox'],
+                            ['wfpnl','WF P&amp;L',_rsOpt,'the walk-forward test replayed trade by trade: running total, one bar per day, and the sizing table'],
                             ['funnel','FUNNEL',true,'every tested config drawn as a funnel: many at the in-sample door, the top-K past it, the survivors through the lockbox'],
                             // v73.7x (owner: "relable all pools scatter, and pnl vs dd bar. if
                             //   those terminaloly make sence"). They did not.
@@ -36030,8 +36038,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
                            .filter(function(t){return t[2];});
             var _eqTab=String(APREF.eqTab||'');
             if(!_eqTabDefs.some(function(t){return t[0]===_eqTab;}))_eqTab='chart';
-            var _eqTitles={chart:(_eqcInfo+' CHAMPION EQUITY'),funnel:((_eqSink.info||'')+' '+(_eqSink.title||'CONFIG FUNNEL')),pools:'ALL CANDIDATES &middot; NET PNL vs DRAWDOWN',bars:'ALL CANDIDATES &middot; RANKED BY NET PNL'};
-            var _eqBodies={chart:_eqChart,funnel:_eq,pools:_mtxScatter,bars:_mtxBars};
+            var _eqTitles={chart:(_eqcInfo+' CHAMPION EQUITY'),funnel:((_eqSink.info||'')+' '+(_eqSink.title||'CONFIG FUNNEL')),pools:'ALL CANDIDATES &middot; NET PNL vs DRAWDOWN',bars:'ALL CANDIDATES &middot; RANKED BY NET PNL',wfpnl:'WALK-FORWARD P&amp;L'};
+            var _eqBodies={chart:_eqChart,funnel:_eq,pools:_mtxScatter,bars:_mtxBars,wfpnl:'<div data-rs1a="1">'+_tP.rs+'</div>'};
             var _eqTabs=_tabStrip(_eqTabDefs.map(function(t){return _tabBtn('data-eqtab="'+t[0]+'"',t[1],_eqTab===t[0],t[3]);}).join('')
               // v71.63 (owner: "open it without expanding the chart") — TRADES is an ACTION tab:
               // it opens the standalone blotter modal, it never becomes the card's active tab.
@@ -36046,7 +36054,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
               //   tab body; moved so the card that already owns config-comparison charts (1A)
               //   is where you look for ALL of them, one click away, not split across two cards.
               +'<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span style="font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px;flex-shrink:0">1A '+(_eqTitles[_eqTab]||_eqTitles.chart)+'</span><span style="margin-left:auto;flex-shrink:0">'+_eqTabs+'</span></div>'
-              +(_eqBodies[_eqTab]||_eqChart)+_eqRest+'</div>';
+              +(_eqBodies[_eqTab]||_eqChart)+(_rsOpt?_eqRest.split(_tP.rs).join(''):_eqRest)+'</div>';
             _tP.eqHead='<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px"><span style="font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px;flex-shrink:0">1A '+(_eqTitles[_eqTab]||_eqTitles.chart)+'</span><span style="margin-left:auto;flex-shrink:0">'+_eqTabs+'</span></div>';_tP.eqBody=(_eqBodies[_eqTab]||_eqChart);
           }
           var _panelMatrixB='';
