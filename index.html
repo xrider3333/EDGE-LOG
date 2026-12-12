@@ -2706,6 +2706,7 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 [data-rexp] :is(.rx-seg>button,.c2-seg>span):not(#z):not(#z){padding:3px 9px!important;border-radius:999px!important;line-height:14px!important;color:var(--text5)!important;background:none!important;border:0!important}
 [data-rexp] :is(.rx-seg>button.on,.rx-seg>button[aria-pressed=true],.c2-seg>span.on):not(#z):not(#z){background:color-mix(in srgb,var(--text) 12%,transparent)!important;color:var(--text)!important}
 [data-rexp] .rx-lbl:not(#z):not(#z){color:var(--text5)!important}
+[data-rexp] table[data-retbl]>tbody>tr[data-rerow]>td{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 [data-rexp] [data-rescroll] table th{font:600 9.5px/1.2 var(--lg-sans)!important;color:var(--b2fnt)!important;letter-spacing:.04em!important;text-transform:uppercase;border-bottom:1px solid var(--b2ln)!important}
 [data-rexp] [data-rescroll] table td{border-bottom:1px solid rgba(255,255,255,.05)!important}
 [data-rexp] [data-rescroll] table tbody tr:hover td{background:rgba(255,255,255,.05)!important}
@@ -2841,7 +2842,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='95.27';
+const VERSION='95.28';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2862,6 +2863,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'95.28',date:'2026-12-12',notes:['EXPLORE: table columns work like a spreadsheet - drag a heading edge and that width stays (wider or narrower than the content), double-click the edge to fit it; WHEN is one single-pick list (All time, Today, Last 7/30/90 days, a month, Custom range) so month and range can no longer disagree.']},
 {v:'95.27',date:'2026-12-11',notes:['EXPLORE: table columns never narrow on a re-sort or a chart change - each keeps its widest width this session, so nothing shifts sideways.']},
 {v:'95.26',date:'2026-12-11',notes:['EXPLORE: no row is dimmed any more (thin lockbox, few trades, VOID, short window rows read at full strength; their tag still says why).']},
 {v:'95.25',date:'2026-12-11',notes:['EXPLORE: the table shows one fixed set of columns (all KEY columns plus TOTAL, DRAWDOWN, DD5, TRADES / YR) whatever it is sorted on or the scatter plots, scrolling sideways when it does not fit; RUN is capped at 230px; PROFIT STAGE, MIN TRADES and DATE are dropdowns.']},
@@ -47804,11 +47806,15 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         // (MONTH ONLY was here until 2026-10-20. One question, one control: see the pref note above.)
         // owner 12-11: on EXPLORE, MONTH and RANGE are ONE dropdown ("combine the month and range dropdowns"): the month list,
         //   then the range list under its own heading. The same buttons, so every handler is the one already wired.
-        const _reWhenBtns=!_c2Exp?'':_reCtl(6,'WHEN','which months this board reads, then how far back from today it narrows to',
-            '<span data-rxsec="Month">'+_reMonDefs.map(o=>_reBtn('data-remonth="'+o[0]+'"',o[1],_reMonPick.indexOf(o[0])>=0,'read '+o[2],_TONE.samp)).join('')
-           +_reBtn('data-remonth="30d"','30 DAYS',_reMonPick[0]==='30d','read the last 30 days, rolling',_TONE.samp)
-           +_reBtn('data-remonth="all"','ALL TIME',_reMonPick[0]==='all','every month the board can reach',_TONE.samp)+'</span>'
-           +'<span data-rxsec="Range">'+_reScopeItems+'</span>',_TONE.samp)
+        // owner 12-12: WHEN is ONE single-pick list - all time, a rolling stretch, or one month, or a custom range. Picking
+        //   one clears the other kind, so MONTH and RANGE can never disagree (ALL TIME lit beside WK).
+        const _reWhenM=(_reMonPick.length===1&&_reMonPick[0]!=='all'&&_reMonPick[0]!=='30d')?_reMonPick[0]:'';
+        const _reWhenAll=(_reScope==='all'&&!_reWhenM);
+        const _reWhenBtns=!_c2Exp?'':_reCtl(6,'WHEN','which stretch of time the board reads - one choice',
+            '<span data-rxsec="Recent">'+_reBtn('data-rewhen="all"','ALL TIME',_reWhenAll,'everything the board can reach',_TONE.samp)
+           +_reScopeDefs.filter(o=>o[0]!=='all'&&o[0]!=='sel').map(o=>_reBtn('data-rewhen="s:'+o[0]+'"',({'1':'TODAY','7':'LAST 7 DAYS','30':'LAST 30 DAYS','90':'LAST 90 DAYS'})[o[0]]||o[1],_reScope===o[0],'rows dated within the last '+o[2]+' day'+(o[2]===1?'':'s'),_TONE.samp)).join('')+'</span>'
+           +'<span data-rxsec="Month">'+_reMonDefs.map(o=>_reBtn('data-rewhen="m:'+o[0]+'"',o[1],_reScope==='all'&&_reWhenM===o[0],'read '+o[2],_TONE.samp)).join('')+'</span>'
+           +'<span data-rxsec="Custom">'+_reBtn('data-rewhen="s:sel"','CUSTOM RANGE',_reScope==='sel','pick a from and to date',_TONE.samp)+'</span>',_TONE.samp)
           +((_reScope==='sel')?('<div class="rx-grp rx-dates">'+_reSelInputs+'</div>'):'');
         const _reSBasisBtns=_reCtl(7,'DATE','WHICH of the two dates a row carries the board means, asked once. It sets the date column in every table, what ORDER BY DATE sorts on, and what TIME SCOPE reads - one answer everywhere instead of the same question in two places',
             _reBtn('data-ressbasis="disc"','DISCOVERED',_reSOn!=='ran','the date the result was found in research. EVERY row on the board has one, so nothing is ever held back for want of it',_TONE.heat)
@@ -58803,7 +58809,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           document.addEventListener('pointercancel',fin,true);}
         const root=content.querySelector('[data-rexp]');
         if(!root){window._rxOpen=null;return;}
-        const ONE=/^(MONTH|SOURCE|CHART|COMPARE FOR|VERTICAL AXIS|HORIZONTAL AXIS|PLOT FAILURES|MIN TRADES|RANGE|DATE|VIEW|COLUMNS|ORDER|SPLIT BY RUN|COMPARE ON)$/;
+        const ONE=/^(WHEN|MONTH|SOURCE|CHART|COMPARE FOR|VERTICAL AXIS|HORIZONTAL AXIS|PLOT FAILURES|MIN TRADES|RANGE|DATE|VIEW|COLUMNS|ORDER|SPLIT BY RUN|COMPARE ON)$/;
         const sty=el=>String(el.getAttribute('style')||'');
         const isOpt=el=>el.tagName==='SPAN'&&/cursor:\s*pointer/.test(sty(el))&&[].some.call(el.attributes,a=>a.name.indexOf('data-')===0);
         const isOn=el=>/(^|;)\s*color:\s*var\(--text\)/.test(sty(el));
@@ -59205,7 +59211,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   added after that seed (ROC @ $30K DD) came to hold a ~900px empty band. The fit pass gives every column
           //   its width now, so a drag stores one number: how narrow THIS column may go while room is short. It never
           //   goes below its heading (data-rehw) and a drag past its own content (data-renat) adds nothing.
-          const lo=Math.max(28,+th.getAttribute('data-rehw')||28),hi=Math.max(lo,+th.getAttribute('data-renat')||760);
+          const _xp=!!th.closest('[data-rexp]');
+          const lo=Math.max(_xp?24:28,+th.getAttribute('data-rehw')||28),hi=_xp?900:Math.max(lo,+th.getAttribute('data-renat')||760);
           const x0=e.clientX,w0=th.getBoundingClientRect().width;let w=w0;
           const tws=[].map.call(content.querySelectorAll('table[data-retbl]'),t=>[t,t.getBoundingClientRect().width]);
           const mv=ev=>{w=Math.max(lo,Math.min(Math.max(hi,w0),w0+(ev.clientX-x0)));
@@ -59221,7 +59228,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             renderApp();};
           window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);});
         gp.addEventListener('dblclick',e=>{e.preventDefault();e.stopPropagation();
-          const o=Object.assign({},APREF.resColW||{});delete o[nm];savePref('resColW',o);renderApp();});
+          // double-click the edge = fit the column to its content (Google Sheets)
+          const o=Object.assign({},APREF.resColW||{});delete o[nm];savePref('resColW',o);
+          if(window._reExpW&&window._reExpW.w)delete window._reExpW.w[nm];window._reFitM=null;renderApp();});
         // the grip is not a sort click
         gp.addEventListener('click',e=>{e.stopPropagation();});});
       // one click, both axes - the pairing is the part worth naming
@@ -59520,6 +59529,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       //   persisted through savePref exactly like every other view preference on this board, so
       //   they survive a reload and a re-render.
       content.querySelectorAll('[data-resscope]').forEach(b=>{b.onclick=()=>{savePref('resScope',b.dataset.resscope);renderApp();};});
+      // WHEN (Explore): one pick sets BOTH prefs, so month and range never disagree
+      content.querySelectorAll('[data-rewhen]').forEach(b=>{b.onclick=()=>{const v=b.dataset.rewhen;
+        if(v==='all'){savePref('c2Month','all');savePref('resScope','all');}
+        else if(v.indexOf('s:')===0){savePref('c2Month','all');savePref('resScope',v.slice(2));}
+        else if(v.indexOf('m:')===0){savePref('resScope','all');savePref('c2Month',v.slice(2));}
+        renderApp();};});
       // W47: the month chips. Picking a month only writes the pref - the render asks for the read,
       //   and the read calls renderApp once when it lands (see _monFetch).
       //   MULTI-SELECT (w127): a calendar month toggles on or off and the others stay; ALL TIME and
@@ -59650,13 +59665,15 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             rem[i]=+(th.getAttribute('data-recolw')||0);xt[i]=th.hasAttribute('data-rextra');});
           const want=nat.map((w,i)=>{
             if(nm[i]==='FAMILY'){const lo=Math.max(hw[i],fmn||w);return Math.max(lo,Math.min(w,(rem[i]>0)?rem[i]:lo));}
+            // EXPLORE = spreadsheet columns (owner 12-12): a dragged width is THE width, wider or narrower than the content
+            if(isExp&&rem[i]>0)return Math.max(24,rem[i]);
             if(isExp&&nm[i]==='RUN')return Math.max(hw[i],Math.min(w,RUNCAP));
             if(STK[nm[i]])return Math.max(hw[i],w);
             let v=w;if(rem[i]>0)v=Math.min(v,rem[i]);if(CAP[nm[i]])v=Math.min(v,CAP[nm[i]]);return Math.max(hw[i],v);});
           // EXPLORE (owner 12-11 "fix it"): a column never narrows on a re-sort - each keeps the widest width it has had this
           //   session at this window width, so changing the sort or the chart never shifts a column sideways
           if(isExp){const vk=(window.innerWidth||0)+'|'+all;if(!window._reExpW||window._reExpW.vk!==vk)window._reExpW={vk:vk,w:{}};const W=window._reExpW.w;
-            want.forEach((w,i)=>{const k=nm[i];if(!(W[k]>=w))W[k]=w;else want[i]=W[k];});}
+            want.forEach((w,i)=>{if(rem[i]>0)return;const k=nm[i];if(!(W[k]>=w))W[k]=w;else want[i]=W[k];});}
           const avail=Math.floor(Math.min.apply(null,vis.map(t=>t.parentElement.clientWidth)));
           const show=want.map(()=>all||isExp);
           if(!all&&!isExp){let used=0;
@@ -59686,7 +59703,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // the pinned columns' widths and left offsets for every table at once - one rule each, not a write per cell
           const sw={},stkCss=[];let off=0;
           [iR,iF,iN].forEach(i=>{if(i<0)return;sw[nm[i]]=fin[i];
-            stkCss.push(sel(i)+'{width:'+fin[i]+'px!important;min-width:'+fin[i]+'px!important;max-width:'+fin[i]+'px!important;left:'+off+'px!important'+((isExp&&nm[i]==='RUN')?';overflow:hidden;text-overflow:ellipsis;white-space:nowrap':'')+'}');off+=fin[i];});
+            stkCss.push(sel(i)+'{width:'+fin[i]+'px!important;min-width:'+fin[i]+'px!important;max-width:'+fin[i]+'px!important;left:'+off+'px!important'+(isExp?';overflow:hidden;text-overflow:ellipsis;white-space:nowrap':'')+'}');off+=fin[i];});
           // the column group tints ride on <col> elements, so a hidden column hides its <col> too
           const cssT=(hid.length?(hid.map(i=>sel(i)+',table[data-retbl]>colgroup>col:nth-child('+(i+1)+')').join(',')+'{display:none}'):'')+stkCss.join('');
           if(css.textContent!==cssT)css.textContent=cssT;
@@ -59700,7 +59717,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             if((t.style.getPropertyValue('--restk')||'').trim()!==(stk?'sticky':'')){if(stk)t.style.setProperty('--restk','sticky');else t.style.removeProperty('--restk');}
             Array.prototype.forEach.call(hr.cells,(th,i)=>{
               // a drag never narrows RANK or RUN below their figures, nor FAMILY below its strategy name
-              const lo=(nm[i]==='FAMILY')?Math.max(hw[i],fmn||0):((isExp&&nm[i]==='RUN')?fin[i]:(STK[nm[i]]?nat[i]:hw[i]));
+              const lo=isExp?24:((nm[i]==='FAMILY')?Math.max(hw[i],fmn||0):(STK[nm[i]]?nat[i]:hw[i]));
               if(th.getAttribute('data-renat')!==String(nat[i]))th.setAttribute('data-renat',String(nat[i]));
               if(th.getAttribute('data-rehw')!==String(lo))th.setAttribute('data-rehw',String(lo));
               // the drag grip hangs 3px past its heading edge; on the last visible heading that overhang made the box scroll 3px sideways
