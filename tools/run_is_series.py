@@ -516,6 +516,8 @@ def main(argv=None):
                 (", %d with a stop" % pay.get("risk_n", 0)) if st in ("lb", "fwd") else "", time.time() - t0))
             if db is not None:
                 publish(db, rid, pay, doc_name=st)
+                if st == "lb":            # board 293: the lockbox joins the "Size it can carry" read
+                    T.post_sizing(rid, db)
             ty["built"].append(rid)
     for st in stretches:
         ty = tally[st]

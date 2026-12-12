@@ -1,8 +1,8 @@
 r"""tools/sizing_sweep.py -- "how much size can this strategy carry" (owner 12-11): the RISK-PER-TRADE LEVERAGE CURVE.
 
 WHAT. One run's replayed trade series (C:/EdgeLog/run_series/<id>_wf.json / <id>_lb.json, built by
-tools/run_trades_series.py / tools/run_is_series.py) is re-sized at every risk per trade from 0.25 % to 20 %
-(0.25 steps to 5 %, then 1 % steps). Each level compounds from a fresh $100k. Per level:
+tools/run_trades_series.py / tools/run_is_series.py) is re-sized at every risk per trade from 0.1 % to 20 %
+(0.1 steps to 4 %, then 0.5 % steps; board 293 fine grid). Each level compounds from a fresh $100k. Per level:
 CAGR %/yr, max DD % peak-to-trough (with dates), the gain needed to climb back out of that DD, end equity, trades
 taken / skipped, the most contracts used, and RUIN (equity ever under 50 % of the start, or under zero).
 The curve is a hump: growth rises with risk up to the growth-optimal (Kelly-like) point, then falls.
@@ -19,12 +19,22 @@ Per level: median CAGR, 5th-pct CAGR, median and 95th-pct max DD, ruin probabili
   growth-optimal = the risk % with the highest CAGR on the WF trades in their real order.
   RECOMMENDED (per house DD limit 20 % and 30 %) = the largest risk % whose MC 95th-pct DD <= the limit, and never
   above HALF the growth-optimal risk. Fitted on WF only, then re-read on the lockbox (out of sample).
+  SAFE SIZE (board 293, per stretch): the INTERPOLATED risk % where (a) the real-order max DD (safe_real_20 / _30) and
+  (b) the bad-luck MC 95th-pct DD (safe_bad_20 / _30) cross 20 % and 30 %, capped at half the growth-optimal risk.
+  The WF safe sizes are re-read on the lockbox at exactly those risks (lb_at: CAGR %/yr + DD %).
 
 REFUSES (no curve) when the trades have no real stop: risk_source "median" / risk_n 0, or under 95 % of trades
 carry r. The median-losing-trade proxy overstates 1 % risk ~2x (ROLL-STEP AUDIT 12-04) - a curve on it lies.
+Owner rule: a strategy with no stop is never considered, so the refusal reads "no stop - not eligible".
+
+STORE (board 293): --store (and the post-step tools/run_trades_series.py / run_is_series.py call after they publish a
+series) puts a SMALL doc in the PC store at runs/<id>/series/sizing (Firestore follows via the publisher): per stretch
+the DD curve (real + MC p95) for 0.1-3 %, the growth curve (MC median) for 0.1-16 %, the safe sizes and the
+growth-optimal. The run report's "Size it can carry" card draws it.
 
     python tools/sizing_sweep.py 575                 WF + LB + chained, JSON + markdown to C:/EdgeLog/run_series
     python tools/sizing_sweep.py 575 --stretch wf --sims 200 --cap 10
+    python tools/sizing_sweep.py 575 555 557 --store  ...and put runs/<id>/series/sizing in the PC store
 Output: C:/EdgeLog/run_series/<id>_sizing.json (+ <id>_sizing.md). Read-only on the series files.
 """
 from __future__ import annotations
@@ -43,7 +53,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 SERIES_DIR = "C:/EdgeLog/run_series"
-TOOL = "tools/sizing_sweep.py v1"
+TOOL = "tools/sizing_sweep.py v2"
 START = 100_000.0
 MICRO = 0.1
 HOUSE_CAP = 10.0
@@ -52,7 +62,10 @@ DD_LIMITS = (20.0, 30.0)
 SIMS = 1000
 SEED = 1211
 MIN_STOP_COVER = 0.95
-GRID = tuple([round(0.25 * k, 2) for k in range(1, 21)] + [float(k) for k in range(6, 21)])
+GRID = tuple([round(0.1 * k, 2) for k in range(1, 41)] + [round(4.0 + 0.5 * k, 2) for k in range(1, 33)])
+NOT_ELIGIBLE = "no stop - not eligible"
+DOC_DD_MAX = 3.0          # store doc: DD curve 0.1 .. 3 %
+DOC_G_MAX = 16.0          # store doc: growth curve 0.1 .. 16 %
 TABLE_PCTS = (0.5, 1.0, 2.0, 10.0)
 
 
@@ -85,6 +98,22 @@ def stop_check(payload):
         return ("stops on only %d of %d trades (< %d%%); the rest would size off the median-loss proxy"
                 % (have, n, int(MIN_STOP_COVER * 100)))
     return None
+
+
+def stop_info(payloads):
+    """{with, n, median_pts}: how many trades carry a real per-trade stop (r > 0), and its median in points."""
+    rs, n = [], 0
+    for pl in payloads:
+        tr = pl["trades"]
+        n += len(tr["p"])
+        rs += [float(v) for v in tr["r"] if v is not None and float(v) > 0]
+    return {"with": len(rs), "n": n, "median_pts": (round(float(np.median(rs)), 2) if rs else None)}
+
+
+def stops_line(si):
+    if not si or not si.get("with"):
+        return "Stops: %s (no real per-trade stop on any of %d trades)" % (NOT_ELIGIBLE, (si or {}).get("n", 0))
+    return "Stops: real per-trade stop on %d of %d trades (median %s pts)" % (si["with"], si["n"], _f(si["median_pts"], 2))
 
 
 def chain(payloads):
@@ -276,11 +305,35 @@ def markers(rows, limits=DD_LIMITS):
     if rows and "mc" in rows[0]:
         bm = max(rows, key=lambda r: r["mc"]["cagr_p50"])
         m["growth_optimal_mc"] = bm["risk_pct"] if bm["mc"]["cagr_p50"] > 0 else None
+    go = m["growth_optimal"]
+    m["half_growth_optimal"] = (round(go / 2.0, 4) if go is not None else None)
     for L in limits:
         ok = [r["risk_pct"] for r in rows if r["max_dd_pct"] <= L]
         m["max_risk_dd_under_%d" % L] = max(ok) if ok else None
-        m["recommended_%d" % L] = recommend(rows, L, m["growth_optimal"])
+        m["recommended_%d" % L] = recommend(rows, L, go)
+        m["safe_real_%d" % L] = safe_cross(rows, lambda r: r["max_dd_pct"], L, m["half_growth_optimal"])
+        m["safe_bad_%d" % L] = (safe_cross(rows, lambda r: r["mc"]["dd_p95"], L, m["half_growth_optimal"])
+                                if rows and "mc" in rows[0] else None)
     return m
+
+
+def safe_cross(rows, key, limit, cap):
+    """The INTERPOLATED risk % where key(row) (a DD %) first rises past `limit`, read on a line through (0, 0) and the
+    grid; capped at `cap` (half the growth-optimal). Never crossing inside the grid -> the grid's last risk (capped).
+    None when there is no cap (no positive growth anywhere: no size is safe)."""
+    if cap is None or not rows:
+        return None
+    x0, y0 = 0.0, 0.0
+    hit = None
+    for r in rows:
+        x1, y1 = float(r["risk_pct"]), float(key(r))
+        if y1 > limit:
+            hit = x0 + (limit - y0) * (x1 - x0) / (y1 - y0) if y1 != y0 else x0
+            break
+        x0, y0 = x1, y1
+    if hit is None:
+        hit = float(rows[-1]["risk_pct"])
+    return round(min(hit, float(cap)), 2)
 
 
 def recommend(rows, limit, growth_opt):
@@ -326,9 +379,37 @@ def table_rows(res):
     return [(lab, p, row_at(res, p) if p is not None else None) for p, lab in want]
 
 
+SAFE_KEYS = ("safe_bad_20", "safe_real_20", "safe_bad_30", "safe_real_30")
+
+
+def lb_at_safe(wf, lb_parts, *, start=START, cap=None):
+    """The WF safe sizes (and the growth-optimal) read on the lockbox at EXACTLY those risks (real order, no MC)."""
+    m = wf["markers"]
+    want = {k: m.get(k) for k in SAFE_KEYS + ("growth_optimal",)}
+    pcts = sorted({v for v in want.values() if v is not None and v > 0})
+    if not pcts:
+        return {k: None for k in want}
+    cols, days, mult, cost = chain(lb_parts)
+    res = sweep(cols, days, mult, cost, grid=tuple(pcts), sims=0, start=start, cap=cap)
+    by = {r["risk_pct"]: r for r in res["rows"]}
+    return {k: (None if v is None or v <= 0 else {"risk_pct": v, "lb_cagr": by[v]["cagr"],
+                                                  "lb_max_dd_pct": by[v]["max_dd_pct"], "lb_ruin": by[v]["ruin"]})
+            for k, v in want.items()}
+
+
+def safe_line(m):
+    return ("Safe risk/trade: DD 20 %% -> %s %% (bad luck) to %s %% (real order); DD 30 %% -> %s %% (bad luck) to %s %% "
+            "(real order); capped at half the growth-optimal (%s %%)" % (
+                _f(m.get("safe_bad_20"), 2), _f(m.get("safe_real_20"), 2), _f(m.get("safe_bad_30"), 2),
+                _f(m.get("safe_real_30"), 2), _f(m.get("half_growth_optimal"), 2)))
+
+
 def markdown(rid, out):
     L = ["## Run #%s - risk per trade sweep ($%dk start, compounding, %s)" % (
         rid, int(out["start"] / 1000), "cap %g contracts" % out["cap"] if out["cap"] else "no contract cap")]
+    if out.get("stops"):
+        L.append("")
+        L.append(stops_line(out["stops"]))
     for st in ("wf", "lb", "both"):
         res = out["stretches"].get(st)
         if not res:
@@ -341,6 +422,8 @@ def markdown(rid, out):
                      _f(res["fixed_1"]["roc_pct_yr"]), _f(res["fixed_1"]["max_dd_pct"]),
                      _f(m.get("growth_optimal"), 2), _f(m.get("growth_optimal_mc"), 2),
                      _f(m.get("recommended_20"), 2), _f(m.get("recommended_30"), 2)))
+        L.append("")
+        L.append(safe_line(m))
         L.append("")
         L.append("| Risk/trade | CAGR %/yr | Max DD % | Gain to recover % | MC median CAGR | MC 5th-pct CAGR | "
                  "MC 95th-pct DD % | Ruin |")
@@ -367,7 +450,104 @@ def markdown(rid, out):
                     _f(v["lb_max_dd_pct"]), _f(v["lb_recover_gain_pct"])))
             else:
                 L.append("| %s | - | - | - | - | - | - |" % k)
+    la = out.get("lb_at")
+    if la:
+        L.append("")
+        L.append("**WF safe sizes on the lockbox (exact risk, real order)**")
+        L.append("")
+        L.append("| Choice | Risk % | LB CAGR %/yr | LB DD % |")
+        L.append("|---|---|---|---|")
+        for k in SAFE_KEYS + ("growth_optimal",):
+            v = la.get(k)
+            L.append("| %s | %s | %s | %s |" % (k, _f(v and v["risk_pct"], 2), _f(v and v["lb_cagr"]),
+                                               _f(v and v["lb_max_dd_pct"])))
     return "\n".join(L) + "\n"
+
+
+# ------------------------------------------------------------------------------------------------ store (board 293)
+def _pts(rows, xmax, fn):
+    return [fn(r) for r in rows if r["risk_pct"] <= xmax + 1e-9]
+
+
+def compact(out):
+    """The small doc the run report draws (runs/<id>/series/sizing): curves + safe sizes, no tables."""
+    doc = {"v": 1, "state": "built", "run": out["run"], "tool": TOOL, "built_at": out["built_at"],
+           "start": out["start"], "sims": out["sims"], "seed": out["seed"], "dd_limits": out["dd_limits"],
+           "stops": out.get("stops"), "st": {}}
+    for st, res in out["stretches"].items():
+        rows, m = res["rows"], res["markers"]
+        r1 = row_at(res, 1.0)
+        doc["st"][st] = {
+            "from": res["from"], "to": res["to"], "years": res["years"], "n": res["n_trades"],
+            "x_dd": _pts(rows, DOC_DD_MAX, lambda r: r["risk_pct"]),
+            "dd_real": _pts(rows, DOC_DD_MAX, lambda r: r["max_dd_pct"]),
+            "dd_bad": _pts(rows, DOC_DD_MAX, lambda r: (r.get("mc") or {}).get("dd_p95")),
+            "x_g": _pts(rows, DOC_G_MAX, lambda r: r["risk_pct"]),
+            "g_mc": _pts(rows, DOC_G_MAX, lambda r: (r.get("mc") or {}).get("cagr_p50")),
+            "go": m.get("growth_optimal"), "go_mc": m.get("growth_optimal_mc"), "half_go": m.get("half_growth_optimal"),
+            "fixed": {"roc": res["fixed_1"]["roc_pct_yr"], "dd": res["fixed_1"]["max_dd_pct"]},
+            "r1": ({"roc": r1["cagr"], "dd": r1["max_dd_pct"]} if r1 else None)}
+        for k in SAFE_KEYS:
+            doc["st"][st][k] = m.get(k)
+    la = out.get("lb_at")
+    if la:
+        doc["lb_at"] = {k: (None if v is None else {"risk": v["risk_pct"], "roc": v["lb_cagr"], "dd": v["lb_max_dd_pct"]})
+                        for k, v in la.items()}
+    return doc
+
+
+def refused_doc(rid, why, stops=None):
+    return {"v": 1, "state": "refused", "run": int(rid), "tool": TOOL,
+            "built_at": dt.datetime.now(dt.timezone.utc).isoformat(),
+            "why": NOT_ELIGIBLE if NOT_ELIGIBLE in str(why) else str(why)[:300], "detail": str(why)[:600],
+            "stops": stops}
+
+
+def store(rid, doc, db=None, log=print):
+    """PC store first (runs/<id>/series/sizing; the publisher sends it to Firestore within a minute). A PC with no
+    store (the desktop) writes Firestore directly when it was handed a client. -> where it went."""
+    path = "runs/%s/series/sizing" % rid
+    from tools import fs_mirror as M
+    if M.enabled() and os.path.exists(M.db_path()):
+        con = M.connect()
+        try:
+            M.put(con, path, doc, "sizing_sweep", merge=False)
+        finally:
+            con.close()
+        log("  sizing -> PC store %s" % path)
+        return "store"
+    if db is not None:
+        db.collection("users").document(M.UID).collection("runs").document(str(rid)).collection(
+            "series").document("sizing").set(doc)
+        log("  sizing -> Firestore %s" % path)
+        return "firestore"
+    log("  sizing: no PC store and no Firestore client - local json only")
+    return None
+
+
+def post_series(rid, db=None, folder=SERIES_DIR, sims=SIMS, log=print):
+    """The post-step after a run's WF / LB series is (re)built: sweep, write <id>_sizing.json, store the small doc.
+    A run with no real stop stores a 'no stop - not eligible' doc instead. Never raises."""
+    try:
+        try:
+            out = run_id(rid, "all", sims=sims, folder=folder, write=True)
+            doc = compact(out)
+            log("  sizing #%s: %s" % (rid, stops_line(out.get("stops"))))
+            for st in ("wf", "lb"):
+                if st in out["stretches"]:
+                    log("  sizing #%s %s: %s" % (rid, st.upper(), safe_line(out["stretches"][st]["markers"])))
+        except Refused as ex:
+            pls = [load_series(rid, s, folder) for s in ("wf", "lb")
+                   if os.path.exists(os.path.join(folder, "%s_%s.json" % (rid, s)))]
+            if not pls:
+                log("  sizing #%s skipped: %s" % (rid, ex))
+                return None
+            doc = refused_doc(rid, ex, stop_info(pls))
+            log("  sizing #%s: %s" % (rid, doc["why"]))
+        return store(rid, doc, db, log)
+    except Exception as ex:                     # a post-step must never break the series build
+        log("  sizing #%s FAILED %s: %s" % (rid, type(ex).__name__, ex))
+        return None
 
 
 # ------------------------------------------------------------------------------------------------ main
@@ -386,14 +566,14 @@ def run_id(rid, stretch="all", *, sims=SIMS, seed=SEED, start=START, cap=None, f
     for s, pl in pls.items():
         why = stop_check(pl)
         if why:
-            raise Refused("run #%s %s: %s" % (rid, s, why))
-    out = {"v": 1, "run": int(rid), "tool": TOOL, "built_at": dt.datetime.now(dt.timezone.utc).isoformat(),
+            raise Refused("run #%s %s: %s - %s" % (rid, s, NOT_ELIGIBLE, why))
+    out = {"v": 2, "run": int(rid), "tool": TOOL, "built_at": dt.datetime.now(dt.timezone.utc).isoformat(),
            "start": start, "cap": cap, "house_cap": HOUSE_CAP, "micro": MICRO, "ruin_frac": RUIN_FRAC,
            "dd_limits": list(DD_LIMITS), "grid": list(GRID), "sims": sims, "seed": seed,
            "mc_method": "outcome (net pts + own stop) reshuffled across the run's own trade slots",
            "rule": "recommended = largest risk % with MC 95th-pct DD <= limit, capped at half the WF growth-optimal",
            "strategy": (pls.get("wf") or {}).get("strategy"), "instrument": (pls.get("wf") or {}).get("instrument"),
-           "stretches": {}}
+           "stops": stop_info([pls[s] for s in sorted(pls)]), "stretches": {}}
     for w in want:
         parts = [pls[s] for s in (("wf", "lb") if w == "both" else (w,)) if s in pls]
         if w == "both" and len(parts) < 2:
@@ -404,6 +584,7 @@ def run_id(rid, stretch="all", *, sims=SIMS, seed=SEED, start=START, cap=None, f
         out["stretches"][w] = sweep(cols, days, mult, cost, sims=sims, seed=seed, start=start, cap=cap)
     if "wf" in out["stretches"] and "lb" in out["stretches"]:
         out["oos_check"] = oos_check(out["stretches"]["wf"], out["stretches"]["lb"])
+        out["lb_at"] = lb_at_safe(out["stretches"]["wf"], [pls["lb"]], start=start, cap=cap)
     out["md"] = markdown(rid, out)
     if write:
         p = os.path.join(folder, "%s_sizing.json" % rid)
@@ -425,9 +606,16 @@ def main(argv=None):
     ap.add_argument("--cap", type=float, default=None, help="max contracts (house cap 10); default no cap")
     ap.add_argument("--folder", default=SERIES_DIR)
     ap.add_argument("--no-write", action="store_true")
+    ap.add_argument("--store", action="store_true",
+                    help="put the small doc in the PC store at runs/<id>/series/sizing (board 293); a run with no stop "
+                         "stores 'no stop - not eligible'")
     a = ap.parse_args(argv)
     rc = 0
     for rid in a.runs:
+        if a.store:
+            where = post_series(rid, folder=a.folder, sims=a.sims)
+            rc = rc if where else 2
+            continue
         try:
             out = run_id(rid, a.stretch, sims=a.sims, seed=a.seed, start=a.start, cap=a.cap, folder=a.folder,
                          write=not a.no_write)

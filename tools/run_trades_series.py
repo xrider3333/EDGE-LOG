@@ -759,6 +759,17 @@ def _pinned_child(db, rid, a, why_today):
     return "refused", "%s | pinned %s also refused" % (why_today, sha[:8])
 
 
+def post_sizing(rid, db, log=_say):
+    """Board 293 post-step: once a run's series is published, the "Size it can carry" read (tools/sizing_sweep.py) is
+    re-swept from the local series and stored at runs/<id>/series/sizing. Never breaks the series build."""
+    try:
+        from tools import sizing_sweep
+        return sizing_sweep.post_series(rid, db=db, log=log)
+    except Exception as e:
+        log("  sizing post-step FAILED %s: %s" % (type(e).__name__, e))
+        return None
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="run_trades_series.py", description=__doc__.split("\n\n")[0])
     ap.add_argument("runs", nargs="*", type=int)
@@ -807,6 +818,7 @@ def main(argv=None):
             _say("#%s: sizing recomputed from %s" % (rid, p))
             if a.write:
                 publish(db, rid, chunk_payload(payload))
+                post_sizing(rid, db)
         return rc
     for rid in runs:
         if a.skip_built and os.path.exists(os.path.join(OUT_DIR, "%s_wf.json" % rid)):
@@ -821,6 +833,8 @@ def main(argv=None):
             st, why = "failed", str(e)
         if st == "refused" and pin:
             st, why = _pinned_child(db, rid, a, why)
+        if st == "built" and a.write:
+            post_sizing(rid, db)
         if st != "built":
             rc = 1
         if st in ("built", "refused", "nodoc"):

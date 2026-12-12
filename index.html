@@ -2801,7 +2801,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='95.06';
+const VERSION='95.07';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2822,6 +2822,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'95.07',date:'2026-12-11',notes:['RESULTS: new SIZE IT CAN CARRY card (board 293) - worst drawdown and yearly growth against risk per trade, with the safe size for a 20 % and a 30 % drawdown and the lockbox read at those sizes. Strategies with no stop say not eligible.']},
 {v:'95.03',date:'2026-12-11',notes:['RESULTS section 2: the 3-D surface drops a grey curtain to the floor; 2F lines no longer fade out; the ML gate landscape shows one chart with a SURFACE / SCATTER picker.']},
 {v:'95.01',date:'2026-12-11',notes:['RESULTS 1A: a picked 1E row with an approximate daily series (rebuilt on the closest price file) now draws in full detail and is marked approximate; before, the page fell back to the 300-point curve.']},
 {v:'95.00',date:'2026-12-11',notes:['RESULTS: the report and Runs list take the LEDGER translucent look (dusk). 2A / 2B / 2C sit side by side under 1E; double-click a chart to expand it. 2E opens on the 3-D surface again, with a FLAT / 3D switch. 2F lines run red (worst) to green (best), lighter so crossings read.']},
@@ -6470,10 +6471,10 @@ function rtsLoad(id,force){const C=window._rtsCache;id=String(id);if(C[id]&&!for
   if(!u||typeof db==='undefined'||!db){C[id]={st:'err',why:'not signed in',at:Date.now(),asked:asked};rtsFill(id);return;}
   const col=db.collection('users').doc(u).collection('runs').doc(id).collection('series');
   // board 214 (owner 12-02): series/is = the crowned config's IS days, replayed and checked against the run (tools/run_is_series.py)
-  Promise.all([col.doc('wf').get(),col.doc('wf_status').get(),col.doc('is').get().catch(()=>null),col.doc('lb').get().catch(()=>null),col.doc('fwd').get().catch(()=>null),col.doc('lb_status').get().catch(()=>null),col.doc('fwd_status').get().catch(()=>null)]).then(([a,b,c,l,f,ls,fs])=>{
-    const IS=(c&&c.exists)?c.data():null,LB=(l&&l.exists)?l.data():null,FW=(f&&f.exists)?f.data():null;
+  Promise.all([col.doc('wf').get(),col.doc('wf_status').get(),col.doc('is').get().catch(()=>null),col.doc('lb').get().catch(()=>null),col.doc('fwd').get().catch(()=>null),col.doc('lb_status').get().catch(()=>null),col.doc('fwd_status').get().catch(()=>null),col.doc('sizing').get().catch(()=>null)]).then(([a,b,c,l,f,ls,fs,sz])=>{
+    const IS=(c&&c.exists)?c.data():null,LB=(l&&l.exists)?l.data():null,FW=(f&&f.exists)?f.data():null,SZ=(sz&&sz.exists)?sz.data():null;
     const LBW=(ls&&ls.exists)?(ls.data().reason||''):'',FWW=(fs&&fs.exists)?(fs.data().reason||''):'';
-    C[id]=(a&&a.exists)?{st:'ok',S:a.data(),IS:IS,LB:LB,FW:FW,LBW:LBW,FWW:FWW}:{st:'none',status:(b&&b.exists)?b.data():null,asked:asked,at:Date.now(),IS:IS,LB:LB,FW:FW,LBW:LBW,FWW:FWW};rtsFill(id);
+    C[id]=(a&&a.exists)?{st:'ok',S:a.data(),IS:IS,LB:LB,FW:FW,LBW:LBW,FWW:FWW,SZ:SZ}:{st:'none',status:(b&&b.exists)?b.data():null,asked:asked,at:Date.now(),IS:IS,LB:LB,FW:FW,LBW:LBW,FWW:FWW,SZ:SZ};rtsFill(id);
   }).catch(e=>{C[id]={st:'err',why:(e&&e.message)||String(e),at:Date.now(),asked:asked};rtsFill(id);});}
 // board 144 item 5: an error is never final. A redraw retries it (at most every 5 s), signing in retries every errored run, and after
 // BUILD DAILY SERIES the panel re-reads once a minute (up to an hour) while it is on screen, so the series shows up without a reload.
@@ -6482,7 +6483,7 @@ function rtsPollAfterAsk(id){id=String(id);const P=window._rtsPoll=window._rtsPo
   P[id]=setInterval(()=>{const c=window._rtsCache[id];n++;
     if(!c||c.st==='ok'||(c.st==='none'&&c.status&&c.status.state==='refused')||n>60||!document.querySelector('[data-rts-run="'+id+'"]')){clearInterval(P[id]);delete P[id];return;}
     if(c.st!=='loading')rtsLoad(id,true);},60000);}
-function rtsFill(id){document.querySelectorAll('[data-rts-run="'+id+'"]').forEach(el=>{el.innerHTML=rtsInner(id);rtsDraw(el,id);});if(window._rtTblApply)window._rtTblApply();}
+function rtsFill(id){document.querySelectorAll('[data-rts-run="'+id+'"]').forEach(el=>{el.innerHTML=rtsInner(id);rtsDraw(el,id);});document.querySelectorAll('[data-szc-run="'+id+'"]').forEach(el=>{el.innerHTML=szcInner(id);});if(window._rtTblApply)window._rtTblApply();}
 function runSeriesPanelHtml(d){if(!rtsHasWf(d))return '';const id=String(d.id);
   const c0=window._rtsCache[id];
   if(!c0||(c0.st==='err'&&!(Date.now()-(+c0.at||0)<5000)))setTimeout(()=>rtsLoad(id),0);
@@ -6583,6 +6584,76 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.targ
   if(t.hasAttribute('data-rts-mode'))_rtsSetPref('mode',t.getAttribute('data-rts-mode'));
   if(t.hasAttribute('data-rts-size'))_rtsSetPref('size',t.getAttribute('data-rts-size'));
   if(id)rtsFill(id);});
+// board 293 (owner 12-11 "Build it"): SIZE IT CAN CARRY - how much risk per trade the strategy's own trades can take. READ from
+//   users/<uid>/runs/<id>/series/sizing (tools/sizing_sweep.py: the WF / LB trade series re-sized at 0.1 .. 20 % risk per trade,
+//   compounding $100k, 1000 seeded reshuffles). Left: worst DD % vs risk (solid = real order, dashed = bad-luck 95th pct, dotted =
+//   20 / 30 % limits, dots = crossings). Right: growth (MC median %/yr) vs risk, peak marked, safe zone shaded. Under: the safe sizes
+//   (interpolated, capped at half the growth peak) and the lockbox read at those sizes. ROC %/yr + DD % only. No stop = not eligible.
+function _szcPref(){try{const v=localStorage.getItem('el_szc_st');return (v==='lb'||v==='both')?v:'wf';}catch(e){return 'wf';}}
+function _szcN(v,dp){return (v==null||!isFinite(+v))?'-':(+v).toFixed(dp==null?2:dp);}
+function _szcRoc(v){return (v==null||!isFinite(+v))?'-':((+v>=0?'+':'')+(+v).toFixed(1));}
+function _szcCross(xs,ys,L){let x0=0,y0=0;for(let i=0;i<xs.length;i++){const x1=+xs[i],y1=ys[i]==null?NaN:+ys[i];if(!isFinite(y1))return null;if(y1>L)return y1===y0?x0:x0+(L-y0)*(x1-x0)/(y1-y0);x0=x1;y0=y1;}return null;}
+function _szcDD(T){const W=440,H=210,P={l:36,r:10,t:10,b:30},cw=W-P.l-P.r,ch=H-P.t-P.b,X=T.x_dd||[],R=T.dd_real||[],B=T.dd_bad||[];
+  const all=R.concat(B).filter(v=>v!=null&&isFinite(+v)).map(Number);
+  const xm=3,ym=Math.max(40,Math.ceil(Math.max(0,...all)/10)*10);
+  const sx=v=>P.l+v/xm*cw,sy=v=>P.t+ch-Math.min(v,ym)/ym*ch;
+  const line=(ys,dash,col)=>{const pts=[[0,0]].concat(X.map((x,i)=>[+x,ys[i]==null?NaN:+ys[i]])).filter(p=>isFinite(p[1]));return pts.length<2?'':'<path d="M'+pts.map(p=>sx(p[0]).toFixed(1)+','+sy(p[1]).toFixed(1)).join('L')+'" fill="none" stroke="'+col+'" stroke-width="2"'+(dash?' stroke-dasharray="6,4"':'')+' stroke-linecap="round"/>';};
+  let g='';for(let v=0;v<=ym;v+=10){const y=sy(v);g+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="color-mix(in srgb,var(--border) 55%,transparent)"/><text x="'+(P.l-5)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" font-size="10" fill="var(--text4)">'+v+'%</text>';}
+  [0,0.5,1,1.5,2,2.5,3].forEach(v=>{g+='<text x="'+sx(v).toFixed(1)+'" y="'+(H-14)+'" text-anchor="middle" font-size="10" fill="var(--text4)">'+v+'%</text>';});
+  g+='<text x="'+(P.l+cw/2)+'" y="'+(H-2)+'" text-anchor="middle" font-size="9.5" fill="var(--text5)">risk per trade (% of equity)</text>';
+  [20,30].forEach(L=>{const y=sy(L);g+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="var(--text4)" stroke-dasharray="1,3"/><text x="'+(P.l+4)+'" y="'+(y-3).toFixed(1)+'" font-size="9" fill="var(--text4)">'+L+'% DD</text>';});
+  let dots='';[[R,'var(--text)','real order'],[B,'var(--text3)','bad luck']].forEach(([ys,col,nm])=>{[20,30].forEach(L=>{const c=_szcCross(X,ys,L);if(c!=null&&c<=xm)dots+='<circle cx="'+sx(c).toFixed(1)+'" cy="'+sy(L).toFixed(1)+'" r="4" fill="'+col+'" stroke="var(--bg2)" stroke-width="1.5"><title>'+nm+': '+c.toFixed(2)+' % risk hits '+L+' % DD</title></circle>';});});
+  return '<svg data-szc-dd viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block;font-family:\'JetBrains Mono\',monospace" role="img" aria-label="worst drawdown vs risk per trade">'+g+line(B,1,'var(--text3)')+line(R,0,'var(--text)')+dots+'</svg>';}
+function _szcG(T){const W=300,H=210,P={l:42,r:10,t:16,b:30},cw=W-P.l-P.r,ch=H-P.t-P.b,X=(T.x_g||[]).map(Number),Y=(T.g_mc||[]).map(v=>v==null?NaN:+v);
+  const ok=Y.filter(v=>isFinite(v));if(ok.length<2||!X.length)return '';
+  const xm=Math.max(...X),hi=Math.max(...ok),lo=Math.min(0,...ok),ymx=hi>0?hi*1.18:1,ymn=lo<0?lo*1.05:0,rg=(ymx-ymn)||1;
+  const sx=v=>P.l+v/xm*cw,sy=v=>P.t+ch-(Math.max(ymn,Math.min(ymx,v))-ymn)/rg*ch;
+  const safe=+T.safe_bad_20;let g='';
+  if(safe>0)g+='<rect x="'+sx(0).toFixed(1)+'" y="'+P.t+'" width="'+Math.max(1,sx(safe)-sx(0)).toFixed(1)+'" height="'+ch+'" fill="color-mix(in srgb,var(--text) 14%,transparent)"><title>safe zone: bad-luck DD under 20 % (up to '+safe.toFixed(2)+' % risk)</title></rect>';
+  const st=(()=>{const r=rg/4,m=Math.pow(10,Math.floor(Math.log10(r))),k=r/m;return (k<1.5?1:k<3.5?2:k<7.5?5:10)*m;})();
+  for(let v=Math.ceil(ymn/st)*st;v<=ymx+1e-9;v+=st){const y=sy(v),z=Math.abs(v)<st/1e3;g+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="color-mix(in srgb,var(--border) '+(z?'100':'55')+'%,transparent)"/><text x="'+(P.l-5)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" font-size="10" fill="var(--text4)">'+(z?0:(Math.abs(v)>=100?v.toFixed(0):+v.toFixed(1)))+'%</text>';}
+  [0,4,8,12,16].filter(v=>v<=xm).forEach(v=>{g+='<text x="'+sx(v).toFixed(1)+'" y="'+(H-14)+'" text-anchor="middle" font-size="10" fill="var(--text4)">'+v+'%</text>';});
+  g+='<text x="'+(P.l+cw/2)+'" y="'+(H-2)+'" text-anchor="middle" font-size="9.5" fill="var(--text5)">risk per trade</text>';
+  const pts=X.map((x,i)=>[x,Y[i]]).filter(p=>isFinite(p[1]));
+  g+='<path d="M'+pts.map(p=>sx(p[0]).toFixed(1)+','+sy(p[1]).toFixed(1)).join('L')+'" fill="none" stroke="var(--text2)" stroke-width="2" stroke-linecap="round"/>';
+  let pk=pts[0];pts.forEach(p=>{if(p[1]>pk[1])pk=p;});
+  if(pk[1]>0){const px=sx(pk[0]),py=sy(pk[1]);g+='<circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="4" fill="var(--text)" stroke="var(--bg2)" stroke-width="1.5"/><text x="'+Math.min(W-P.r-30,Math.max(P.l+30,px)).toFixed(1)+'" y="'+(py-7).toFixed(1)+'" text-anchor="middle" font-size="10" fill="var(--text2)">peak '+pk[0]+'%</text>';}
+  return '<svg data-szc-g viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block;font-family:\'JetBrains Mono\',monospace" role="img" aria-label="growth per year vs risk per trade">'+g+'</svg>';}
+function szcInner(id){const c=(window._rtsCache||{})[String(id)];
+  const hd=r=>'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px"><span style="font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px">SIZE IT CAN CARRY</span>'+(r||'')+'</div>';
+  const msg=t=>hd()+'<div class="rts-msg">'+t+'</div>';
+  if(!c||c.st==='loading')return msg('Reading the sizing read ...');
+  if(c.st==='err')return msg('Could not read the sizing read: '+_rtsEsc(c.why));
+  const Z=c.SZ;
+  if(!Z)return msg(c.st==='ok'?'Not built yet: the next series pass adds it.':'Built with the daily series.');
+  const si=Z.stops||{};
+  const stopsL=si.with?('Stops: real per-trade stop on '+si.with+' of '+si.n+' trades (median '+_szcN(si.median_pts)+' pts)'):'';
+  if(Z.state==='refused')return hd()+'<div class="rts-msg" data-szc-refused="1"><b>No stop - not eligible.</b> '+(si.n?('No real per-trade stop on '+(si.n-(si.with||0))+' of '+si.n+' trades.'):_rtsEsc(Z.detail||''))+'</div>';
+  const ST=Z.st||{},have=['wf','lb','both'].filter(q=>ST[q]);if(!have.length)return msg('No stretch in the sizing read.');
+  let k=_szcPref();if(!ST[k])k=have[0];const T=ST[k];
+  const lab={wf:'WF',lb:'LB',both:'ALL'};
+  const tg='<span style="margin-left:auto;display:inline-flex;gap:1px;padding:1px;border-radius:7px;background:color-mix(in srgb,var(--border) 30%,transparent)">'+have.map(q=>'<span data-szc-st="'+q+'" data-szc-id="'+_rtsEsc(id)+'" title="'+({wf:'walk-forward (the fit)',lb:'lockbox (sealed)',both:'walk-forward + lockbox chained'})[q]+'" style="cursor:pointer;user-select:none;padding:2px 8px;border-radius:6px;font-size:9px;letter-spacing:.6px;'+(q===k?'background:var(--bg1);color:var(--text);font-weight:600':'color:var(--text4)')+'">'+lab[q]+'</span>').join('')+'</span>';
+  const win='<span style="font-size:9px;color:var(--text4)">'+_rtsEsc(T.from||'')+' &ndash; '+_rtsEsc(T.to||'')+' &middot; '+(T.n||0)+' trades &middot; $100k compounding</span>';
+  const half=+T.half_go,cap=v=>(v!=null&&half>0&&Math.abs(+v-half)<0.006)?'*':'';
+  const capd=['safe_bad_20','safe_real_20','safe_bad_30','safe_real_30'].some(q=>cap(T[q]));
+  const hv=v=>'<span style="color:var(--text)">'+_szcN(v)+cap(v)+' %</span>';
+  const safeL='Safe risk/trade: DD 20 % &rarr; '+hv(T.safe_bad_20)+' (bad luck) to '+hv(T.safe_real_20)+' (real order); DD 30 % &rarr; '+hv(T.safe_bad_30)+' to '+hv(T.safe_real_30)
+    +(capd?' <span style="color:var(--text5)">(* capped at half the real-order growth peak: '+_szcN(T.go,1)+' % / 2)</span>':'');
+  const LA=Z.lb_at||{};
+  const lbL=(k==='wf'&&(LA.safe_bad_20||LA.safe_real_20))?('Lockbox at those sizes: '+[['safe_bad_20','DD 20 % bad luck'],['safe_real_20','DD 20 % real order'],['safe_bad_30','DD 30 % bad luck'],['safe_real_30','DD 30 % real order']].filter(q=>LA[q[0]]).map(q=>{const v=LA[q[0]];return '<span title="'+q[1]+'">'+_szcN(v.risk)+' % &rarr; ROC '+_szcRoc(v.roc)+' %/yr, DD '+_szcN(v.dd,1)+' %</span>';}).join(' &middot; ')):'';
+  const fx=T.fixed||{},r1=T.r1||{};
+  const bothL=lab[k]+' sizings: Fixed 1 contract ROC '+_szcRoc(fx.roc)+' %/yr, DD '+_szcN(fx.dd,1)+' % &middot; Fixed 1 % risk ROC '+_szcRoc(r1.roc)+' %/yr, DD '+_szcN(r1.dd,1)+' %';
+  const key='<div style="font-size:9px;color:var(--text5);margin:2px 0 0">solid = trades in their real order &middot; dashed = bad luck (95th worst of '+(Z.sims||1000)+' reshuffles) &middot; dots = where each hits 20 / 30 % &middot; shaded = safe zone (bad-luck DD under 20 %)</div>';
+  return hd(win+tg)
+    +'<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start"><div style="flex:1.45 1 260px;min-width:0"><div style="font-size:9px;color:var(--text4);margin:0 0 2px">WORST DRAWDOWN vs RISK PER TRADE</div>'+_szcDD(T)+'</div>'
+    +'<div style="flex:1 1 200px;min-width:0"><div style="font-size:9px;color:var(--text4);margin:0 0 2px">GROWTH %/YR (MEDIAN) vs RISK</div>'+_szcG(T)+'</div></div>'+key
+    +'<div data-szc-nums style="font-size:11px;color:var(--text2);line-height:1.65;margin:6px 2px 0">'+safeL+(lbL?'<br>'+lbL:'')+'<br><span style="color:var(--text4)">'+bothL+(stopsL?' &middot; '+stopsL:'')+'</span></div>';}
+function szcPanelHtml(d){if(!rtsHasWf(d))return '';const id=String(d.id);
+  if(!(window._rtsCache||{})[id])setTimeout(()=>rtsLoad(id),0);
+  return '<div class="rts-panel" data-szc-run="'+id+'">'+szcInner(id)+'</div>';}
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-szc-st]');if(!t)return;
+  try{localStorage.setItem('el_szc_st',t.getAttribute('data-szc-st'));}catch(_e){}
+  const id=t.getAttribute('data-szc-id');if(id)document.querySelectorAll('[data-szc-run="'+id+'"]').forEach(el=>{el.innerHTML=szcInner(id);});});
 // calm-down 9 (owner 11-18): caveat hatch hidden by default; a small CAVEATS toggle on the chart shows it, remembered per viewer
 function ledgerCavOn(){try{return localStorage.getItem('el_lg_cav')==='1';}catch(e){return false;}}
 function ledgerCavSet(on){try{localStorage.setItem('el_lg_cav',on?'1':'0');}catch(e){}}
@@ -34963,9 +35034,10 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           +'<div id="res-step-8" style="scroll-margin-top:64px"'+_eqxA+'>'+championEquityHtml(_vLbWarm(d),mlt,d.top10_results,1,_wfOosOf(d,mlt),{rid:String(d.id),ddMode:APREF.dd1a})+'</div>';
         // owner 11-23: what the 1A config picker needs once the 1E rows exist (see _eq1aSwap), and the run's own daily series when it carries one
         _eq1aArgs={V:_vLbWarm(d),folds:d.top10_results,eqxA:_eqxA};try{const _dd0=_1aDailyOfDoc(d);if(_dd0)window._1aDaily[String(d.id)]=_dd0;}catch(_e1){}
-        _tP.rs=runSeriesPanelHtml(d)||'';_tP.mo=monthlyPnlHtml(d.regime,mlt,_V,d.id)||'';_tP.wf=isOosFoldsHtml(d,mlt)||'';_tP.st=stressPanelHtml(d.stress,mlt,'1D',_dscope)||'';
+        _tP.rs=runSeriesPanelHtml(d)||'';_tP.sz=szcPanelHtml(d)||'';_tP.mo=monthlyPnlHtml(d.regime,mlt,_V,d.id)||'';_tP.wf=isOosFoldsHtml(d,mlt)||'';_tP.st=stressPanelHtml(d.stress,mlt,'1D',_dscope)||'';
         _eqRest=''
           +_tP.rs   // owner 11-22 board 131/132: WF P&L CURVE | DAILY + SIZING (series/wf)
+          +_tP.sz   // board 293: SIZE IT CAN CARRY (series/sizing)
           +(_tP.mo?'<div style="margin-top:9px">'+_tP.mo+'</div>':'')
           +(_tP.wf?'<div style="margin-top:4px"><div id="res-step-5" style="scroll-margin-top:64px"></div>'+_tP.wf+'</div>':'')
           +(_tP.st?'<div style="margin-top:5px">'+_tP.st+'</div>':'');
@@ -36475,7 +36547,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const _trB=[_flat(_tP.ctx),_flat(_tP.reg)].filter(_ne);
         const _defs=[
           ['overview','OVERVIEW',['3fr','1fr'],(_V&&_eqCard)?((innerHeight>=980)?[[_eqCard,7,2,1],[(valBannerHtml(d)||'')+(_tP.kpi||''),5,1,0],[(_warnHtml||'')+(_tP.st||''),5,1,1]]:[[_eqCard,7,2,1],[(valBannerHtml(d)||'')+(_warnHtml||'')+(_tP.kpi||''),5,2,0]]):[[_panelEquity,7,2,0,1],[_panelMatrix,5,2,0,1]]],
-          ['equity','EQUITY',['1.3fr','1fr'],[[_tP.rs,12,1,1],[_tP.mo,7,1,1]].concat(_slots(['eq'],[['1c','1C','1C WALK-FORWARD',_tP.wf,1],['1d','1D','1D STRESS ACROSS TIME',_tP.st,1]],[[5,1]]))],
+          ['equity','EQUITY',['1.3fr','1fr'],[[_tP.rs,12,1,1],[_tP.mo,7,1,1]].concat(_slots(['eqsz'],[['sz','SIZE','SIZE IT CAN CARRY',_tP.sz,0],['1c','1C','1C WALK-FORWARD',_tP.wf,1],['1d','1D','1D STRESS ACROSS TIME',_tP.st,1]],[[5,1]]))],
           ['configs','CONFIGS',['1fr','1fr'],[[(_kpiInner&&_cfgInner)?_cfgInner:_cfgSec,6,2,0]].concat(_slots(['cfgA','cfgB'],[['2e','2E','2E HEATMAP',_p3inner,1],['2a','2A','2A CONFIG DISTRIBUTION',_dist,1],['2f','2F','2F PARALLEL COORDS',(_ne(_parc)?((_pmBtns?'':_pmTog)+_parc):''),1],['2h','2H','2H KNOB IMPORTANCE',_corr,0],['2i','2I','2I NEIGHBOUR ROBUSTNESS',_nbInner,0],['2m','2M','2M TOP CONFIGS',_topInner,0]],[[6,1],[6,1]]))],
           ['trades','TRADES',['1fr','1fr'],_V?[[_tP.td,6,1,1],[(_tP.mae||'')+(_tP.exit||''),6,1,1]].concat(_trB.map(h=>[h,_trB.length>1?6:12,1,0])):[[_distTile,12,2,0,1]].concat(_trB.slice(1).map(h=>[h,12,1,0]))],
           ['checks','CHECKS',['1fr'],[[_chipCol,4,1,0]].concat(_slots(['chk'],[['read','READOUT','CHECK READOUT',_readout,0],['2l','2L','2L ML CONFIG BUILDER',_surrInner,0],['gate','ML GATE','ML GATE',_gateCard,0]],[[8,1]]))]

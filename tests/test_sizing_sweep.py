@@ -168,8 +168,105 @@ def test_recover_gain():
 
 
 def test_grid():
-    assert S.GRID[0] == 0.25 and S.GRID[19] == 5.0 and S.GRID[20] == 6.0 and S.GRID[-1] == 20.0
-    assert len(S.GRID) == 35
+    # board 293 fine grid: 0.1 steps to 4 %, then 0.5 steps to 20 %
+    assert S.GRID[0] == 0.1 and S.GRID[9] == 1.0 and S.GRID[39] == 4.0 and S.GRID[40] == 4.5 and S.GRID[-1] == 20.0
+    assert len(S.GRID) == 72
+    assert all(b > a for a, b in zip(S.GRID, S.GRID[1:]))
+
+
+def test_safe_cross_interpolates_and_caps():
+    rows = [{"risk_pct": x, "dd": d} for x, d in [(0.5, 10.0), (1.0, 18.0), (1.5, 26.0), (2.0, 34.0)]]
+    key = lambda r: r["dd"]  # noqa: E731
+    assert S.safe_cross(rows, key, 20, 5.0) == 1.12               # 1.0 + (20 - 18) / (26 - 18) x 0.5 = 1.125
+    assert S.safe_cross(rows, key, 30, 5.0) == 1.75
+    assert S.safe_cross(rows, key, 30, 1.6) == 1.6                # half the growth-optimal binds
+    assert S.safe_cross(rows, key, 5, 5.0) == 0.25                # crosses before the first grid point: from (0, 0)
+    assert S.safe_cross(rows, key, 50, 5.0) == 2.0                # never crosses: the grid's last risk
+    assert S.safe_cross(rows, key, 20, None) is None              # no positive growth: nothing is safe
+
+
+def test_markers_carry_safe_sizes():
+    p, r = _coin(110, 90)
+    res = S.sweep(*S.chain([_payload(p, r)]), sims=30)
+    m = res["markers"]
+    half = m["growth_optimal"] / 2.0
+    assert m["half_growth_optimal"] == half
+    for k in ("safe_real_20", "safe_bad_20", "safe_real_30", "safe_bad_30"):
+        assert m[k] is not None and 0 < m[k] <= half + 1e-9, k
+    assert m["safe_real_20"] <= m["safe_real_30"] and m["safe_bad_20"] <= m["safe_bad_30"]
+    # interpolated, so it sits between the grid point that held and the one that broke the limit
+    rows = res["rows"]
+    if m["safe_real_20"] < half:
+        lo = max(x["risk_pct"] for x in rows if x["max_dd_pct"] <= 20)
+        assert lo <= m["safe_real_20"] <= lo + 0.5
+
+
+def test_stops_line_and_not_eligible(tmp_path):
+    p, _ = _coin(30, 20)
+    r = [2.0] * 25 + [4.0] * 25
+    si = S.stop_info([_payload(p, r)])
+    assert si == {"with": 50, "n": 50, "median_pts": 3.0}
+    assert S.stops_line(si) == "Stops: real per-trade stop on 50 of 50 trades (median 3.00 pts)"
+    assert "no stop - not eligible" in S.stops_line(S.stop_info([_payload(p, [None] * 50, risk_n=0)]))
+    # no stop: the refusal says it, and the post-step stores a 'not eligible' doc, never a curve
+    (tmp_path / "8_wf.json").write_text(json.dumps(_payload(p, [None] * 50, risk_n=0, risk_source="median")))
+    with pytest.raises(S.Refused, match="no stop - not eligible"):
+        S.run_id(8, "all", sims=0, folder=str(tmp_path), write=False)
+    seen = {}
+    import tools.fs_mirror as M
+    orig = S.store
+    S.store = lambda rid, doc, db=None, log=print: seen.setdefault("doc", doc) and "store"
+    try:
+        assert S.post_series(8, folder=str(tmp_path), sims=0, log=lambda *a: None) == "store"
+    finally:
+        S.store = orig
+    d = seen["doc"]
+    assert d["state"] == "refused" and d["why"] == "no stop - not eligible" and d["stops"]["with"] == 0
+    assert "st" not in d
+    assert M.UID
+
+
+def test_compact_doc_and_lb_at(tmp_path):
+    p, r = _coin(110, 90)
+    (tmp_path / "5_wf.json").write_text(json.dumps(_payload(p, r)))
+    (tmp_path / "5_lb.json").write_text(json.dumps(_payload(p[:60], r[:60])))
+    out = S.run_id(5, "all", sims=20, folder=str(tmp_path), write=True)
+    md = (tmp_path / "5_sizing.md").read_text()
+    assert "Stops: real per-trade stop on 260 of 260 trades (median 1.00 pts)" in md
+    assert "Safe risk/trade: DD 20 % ->" in md
+    wm = out["stretches"]["wf"]["markers"]
+    la = out["lb_at"]
+    for k in ("safe_bad_20", "safe_real_20", "safe_bad_30", "safe_real_30"):
+        assert la[k]["risk_pct"] == wm[k]
+        one = S.sweep(*S.chain([_payload(p[:60], r[:60])]), grid=(wm[k],), sims=0)["rows"][0]
+        assert la[k]["lb_cagr"] == one["cagr"] and la[k]["lb_max_dd_pct"] == one["max_dd_pct"]
+    doc = S.compact(out)
+    assert doc["state"] == "built" and set(doc["st"]) == {"wf", "lb", "both"}
+    w = doc["st"]["wf"]
+    assert w["x_dd"][0] == 0.1 and w["x_dd"][-1] == 3.0 and len(w["x_dd"]) == len(w["dd_real"]) == len(w["dd_bad"]) == 30
+    assert w["x_g"][-1] == 16.0 and len(w["g_mc"]) == len(w["x_g"]) == 64
+    assert w["safe_bad_20"] == wm["safe_bad_20"] and w["go"] == wm["growth_optimal"]
+    assert w["r1"]["roc"] == S.row_at(out["stretches"]["wf"], 1.0)["cagr"]
+    assert doc["lb_at"]["safe_bad_20"]["risk"] == wm["safe_bad_20"]
+    assert len(json.dumps(doc)) < 20000                         # small: the page reads it per run
+
+
+def test_store_goes_to_the_pc_store_first(tmp_path, monkeypatch):
+    import tools.fs_mirror as M
+    calls = []
+    monkeypatch.setattr(M, "enabled", lambda: True)
+    monkeypatch.setattr(M, "db_path", lambda: str(tmp_path / "mirror.db"))
+    (tmp_path / "mirror.db").write_text("")
+
+    class _Con:
+        def close(self):
+            calls.append("close")
+    monkeypatch.setattr(M, "connect", lambda *a, **k: _Con())
+    monkeypatch.setattr(M, "put", lambda con, path, data, sender, merge=True: calls.append((path, sender, merge)))
+    assert S.store(575, {"v": 1}, log=lambda *a: None) == "store"
+    assert calls[0] == ("runs/575/series/sizing", "sizing_sweep", False) and calls[-1] == "close"
+    monkeypatch.setattr(M, "enabled", lambda: False)
+    assert S.store(575, {"v": 1}, log=lambda *a: None) is None    # no store, no client: local json only
 
 
 def test_oos_check_reads_wf_choice_on_lb():
