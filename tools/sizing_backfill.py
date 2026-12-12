@@ -23,6 +23,8 @@ RUNS FROM ANY CLONE (the desktop's D: checkout): the tool finds its own checkout
   --snapshot          a runs_snapshot.db (copied into --out; the LB reads run docs from it, the PC store untouched)
 
     python tools/sizing_backfill.py --runs 335,443 --dry
+    python tools/sizing_backfill.py --runs <ids> --out <folder holding series\> --sweep-only --replace-refused
+        (the Razer's store step for a desktop pass run with --no-store: the PC store stays the master)
     python tools/sizing_backfill.py --runs <pack>\runs.json --snapshot <pack>\runs_snapshot.db --out D:\sz\out ^
            --replay-wt D:\EdgeLog\replay_wt --return-dir "I:\My Drive\EdgeLog-data\jobs_out\<job>" --replace-refused
 --runs: comma ids, or a json {"runs": [{"run", "cls": BUILD|SWEEP, "fam", "strategy"}]} (or a plain id list).
@@ -238,6 +240,9 @@ def main(argv=None):
     ap.add_argument("--replace-refused", action="store_true",
                     help="replace an existing REFUSED sizing doc with a SIZED one (default: add only)")
     ap.add_argument("--no-store", action="store_true", help="write no sizing doc anywhere (local json only)")
+    ap.add_argument("--sweep-only", action="store_true",
+                    help="no replay: sweep + store from the series already in OUT/series (e.g. a desktop pass's "
+                         "returned json copied there) - the Razer's light store step after a --no-store desktop run")
     ap.add_argument("--dry", action="store_true", help="preflight + list the runs, no replay, no write")
     a = ap.parse_args(argv)
     out = os.path.abspath(a.out)
@@ -307,7 +312,9 @@ def main(argv=None):
         rec = {"run": rid, "fam": r["fam"], "cls": r["cls"], "strategy": r["strategy"], "start": now()}
         wfp, lbp = os.path.join(ser, "%s_wf.json" % rid), os.path.join(ser, "%s_lb.json" % rid)
         wlog = os.path.join(out, "logs", "%s_wf.log" % rid)
-        if not os.path.exists(wfp):
+        if a.sweep_only:
+            rec["wf"] = {"state": "have" if os.path.exists(wfp) else "none (sweep only)"}
+        elif not os.path.exists(wfp):
             rc, line, secs = step([py, "-u", rts, rid, "--pin"], wlog, ROOT)
             if not os.path.exists(wfp) and "Traceback" in line:
                 time.sleep(20)                 # one retry (e.g. two streams creating the same pinned worktree)
@@ -319,7 +326,9 @@ def main(argv=None):
                          "line": line, "s": secs}
         else:
             rec["wf"] = {"state": "have"}
-        if not os.path.exists(lbp):
+        if a.sweep_only:
+            rec["lb"] = {"state": "have" if os.path.exists(lbp) else "none (sweep only)"}
+        elif not os.path.exists(lbp):
             cmd = [py, "-u", ris, rid, "--stretch", "lb"] + (["--allow-gap-tape"] if a.allow_gap_tape else [])
             rc, line, secs = step(cmd, os.path.join(out, "logs", "%s_lb.log" % rid), ROOT)
             rec["lb"] = {"state": "built" if os.path.exists(lbp) else "refused/skipped", "rc": rc, "line": line,

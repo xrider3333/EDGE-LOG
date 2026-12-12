@@ -281,3 +281,14 @@ def test_wf_needs_stops(tmp_path):
     p.write_text(json.dumps({"engine_root": None, "risk_n": 0, "trades": {"r": [None]}}))
     assert not BF.wf_needs_stops(str(p))
     assert not BF.wf_needs_stops(str(tmp_path / "nope.json"))
+
+
+def test_sweep_only_replays_nothing(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(BF, "preflight", lambda a: [])
+    monkeypatch.setattr(BF, "step", lambda *a, **k: calls.append(a) or (0, "", 0))
+    monkeypatch.setattr(BF, "sweep", lambda S_, rid, ser: (None, "no series", "x"))
+    rc = BF.main(["--runs", "1,2", "--out", str(tmp_path / "o"), "--sweep-only", "--no-store"])
+    assert rc == 0 and calls == []
+    lines = [json.loads(x) for x in open(tmp_path / "o" / "results.jsonl")]
+    assert [x["wf"]["state"] for x in lines] == ["none (sweep only)"] * 2
