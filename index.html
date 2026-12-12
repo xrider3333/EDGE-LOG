@@ -2842,7 +2842,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='95.28';
+const VERSION='95.29';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2863,6 +2863,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'95.29',date:'2026-12-12',notes:['RESULTS: the 2E view menu lists only the views a run can draw (a one-knob run lost 2E when SCATTER 3D was picked - it now falls back to the flat scatter); 1B daily bars scale to the true biggest day - only a lone freak day is cut, marked in its own colour; the empty row under the tabs no longer flashes while a run loads; TRADES is its own button beside the 1A view menu.']},
 {v:'95.28',date:'2026-12-12',notes:['EXPLORE: table columns work like a spreadsheet - drag a heading edge and that width stays (wider or narrower than the content), double-click the edge to fit it; WHEN is one single-pick list (All time, Today, Last 7/30/90 days, a month, Custom range) so month and range can no longer disagree.']},
 {v:'95.27',date:'2026-12-11',notes:['EXPLORE: table columns never narrow on a re-sort or a chart change - each keeps its widest width this session, so nothing shifts sideways.']},
 {v:'95.26',date:'2026-12-11',notes:['EXPLORE: no row is dimmed any more (thin lockbox, few trades, VOID, short window rows read at full strength; their tag still says why).']},
@@ -19893,7 +19894,9 @@ function _1aBarsDraw(g,D){try{
   // owner 12-11 ("seems to be a mistake in the daily bar section"): one outsized exit day (a trade held for months books on ONE day) set the whole
   //   scale and flattened every other day to nothing. 1B now scales to 2.5x the 90th-percentile day; a bigger day is cut at the edge with a light cap
   //   (its true figure stays on hover) and the axis figure reads with a +.
-  const _cap=a=>{if(a.length<8)return a.length?Math.max.apply(null,a):0;const q=a.slice().sort((x,y)=>x-y),p=q[Math.floor(q.length*0.9)];return Math.min(q[q.length-1],p*2.5);};
+  // owner 12-12 ("some have white marks and stop at the same spot as others"): that rule cut dozens of ordinary big days at one height. Now the
+  //   scale is the true biggest day; only a lone freak day (over 4x the top-1 % day - at most 1 % of days) is cut, marked in its own colour.
+  const _cap=a=>{if(!a.length)return 0;const q=a.slice().sort((x,y)=>y-x),mx=q[0];if(q.length<40)return mx;const r=q[Math.min(q.length-1,Math.max(3,Math.ceil(q.length*0.01)))];return (r>0&&mx>4*r)?r*1.5:mx;};
   const cP=fitM?_cap(days.filter(x=>x.v>0).map(x=>x.v)):mxP,cN=fitM?_cap(days.filter(x=>x.v<0).map(x=>-x.v)):mxN;
   let zz=z,uu=up,dd=dn,k;
   if(fitM){const tot=up+dn,top=z-up;if(cP+cN>0){uu=tot*cP/(cP+cN);dd=tot-uu;zz=top+uu;}k=(cP+cN>0)?tot/(cP+cN):0;
@@ -19907,7 +19910,7 @@ function _1aBarsDraw(g,D){try{
   const dl=s=>{try{return _hmFmtDateLong(s);}catch(e){return s;}},sg=v=>{try{return ledgerSigned(v);}catch(e){return (v<0?'-$':'+$')+Math.abs(Math.round(v));}};
   let h='';days.forEach(x=>{const cx=px+pw*((x.t-T0)/(T1-T0)),hh=Math.max(thin?0.01:0.6,Math.min(x.v>=0?uu:dd,Math.abs(x.v)*k)),yy=x.v>=0?zz-hh:zz,col=(x.v>=0?'#21c179':'#e24b4a');
     h+='<rect x="'+(cx-bw/2).toFixed(2)+'" y="'+yy.toFixed(2)+'" width="'+bw.toFixed(2)+'" height="'+hh.toFixed(2)+'"'+(bw>2?' rx="1.5"':'')+' fill="'+col+'"'+(thin?(' stroke="'+col+'" stroke-width="'+(fitM?'1.3':'1.1')+'" vector-effect="non-scaling-stroke"'):'')+' data-1abar="1" data-tip="'+dl(x.d)+': <b>'+sg(x.v)+'</b> day"/>';
-    if(fitM&&Math.abs(x.v)>(x.v>=0?cP:cN)*1.001){const cw=Math.max(bw,pw*0.004);h+='<rect data-1bclip="1" x="'+(cx-cw/2).toFixed(2)+'" y="'+(x.v>=0?yy:yy+hh-1.4).toFixed(2)+'" width="'+cw.toFixed(2)+'" height="1.4" fill="var(--text)" opacity="0.85" pointer-events="none"/>';}});
+    if(fitM&&Math.abs(x.v)>(x.v>=0?cP:cN)*1.001){const cw=Math.max(bw,pw*0.004);h+='<rect data-1bclip="1" x="'+(cx-cw/2).toFixed(2)+'" y="'+(x.v>=0?yy:yy+hh-1.4).toFixed(2)+'" width="'+cw.toFixed(2)+'" height="1.4" fill="'+(x.v>=0?'#8ff5c4':'#ff9d9c')+'" pointer-events="none"/>';}});
   g.innerHTML=h;g.setAttribute('data-1abarsn',String(days.length));
   if(fitM&&box&&k>0&&isFinite(k)){const f=v=>{const a=Math.abs(v);return (v<0?'-$':'$')+(a>=10000?Math.round(a/1000)+'k':a>=1000?(a/1000).toFixed(1)+'k':Math.round(a));};
     const hi=box.querySelector('[data-1bax="hi"]'),lo=box.querySelector('[data-1bax="lo"]');if(hi)hi.textContent=cP>0?(f(cP)+(mxP>cP*1.001?'+':'')):'';if(lo)lo.textContent=cN>0?(f(-cN)+(mxN>cN*1.001?'+':'')):'';}
@@ -35468,15 +35471,16 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       if(!APREF.flat2eV1){APREF.hm3d=0;APREF.sc3d=0;APREF.flat2eV1=1;try{localStorage.setItem('augurPrefs',JSON.stringify(APREF));}catch(_f2e){}}
       // owner 12-11 ("what happened to the 3d surface ... its still not there"): 2E opens on the 3-D surface again, once; FLAT / 3D beside the title still switches it
       if(!APREF.s3dV2){APREF.hm3d=1;APREF.s3dV2=1;try{localStorage.setItem('augurPrefs',JSON.stringify(APREF));}catch(_s3e){}}
-      const _hm3dOn=(APREF.hm3d==null?1:+APREF.hm3d);
-      const _hm=(_hm3dOn?surface3dPanelHtml(_PTS,mlt,_cfgN+'E',d.best_params):heatmapPanelHtml(_PTS,mlt,_cfgN+'E',0,d.best_params));
-      // scatter is view-toggleable too (APREF.sc3d, DEFAULT 3-D per owner): raw config dots in
-      //   space (two params × net $ height) ⇄ the flat scatter with density contours.
-      const _sc3dOn=(APREF.sc3d==null?0:+APREF.sc3d);
-      const _sc=(_sc3dOn?scatter3dPanelHtml(_PTS,mlt,_cfgN+'E',d.best_params):scatterPanelHtml(_PTS,mlt,_cfgN+'E'));
-      // second 3-D surface on its OWN param pair (hm2X × hm2Y, defaults to the 3rd × 4th knob)
-      //   so it never duplicates the first; hides itself under 3 numeric params.
-      const _p3d=(_hm3dOn?surface3dPanelHtml(_PTS,mlt,_cfgN+'E',d.best_params,1):heatmapPanelHtml(_PTS,mlt,_cfgN+'E',1,d.best_params));
+      // owner 12-12 ("the param view ... disappeared when clicking its options on run 578"): a run with ONE numeric knob has a flat scatter and
+      //   nothing else - the menu offered SCATTER 3D, that drew nothing, and with 2E gone there was no menu left to switch back. Both forms of
+      //   each view are built, the menu lists only the ones with a drawing, and a saved pick this run cannot draw falls back to the other form.
+      const _ne2=x=>!!(x&&x.replace(/\s/g,''));
+      const _p3var={h:[heatmapPanelHtml(_PTS,mlt,_cfgN+'E',0,d.best_params),surface3dPanelHtml(_PTS,mlt,_cfgN+'E',d.best_params)],
+        i:[heatmapPanelHtml(_PTS,mlt,_cfgN+'E',1,d.best_params),surface3dPanelHtml(_PTS,mlt,_cfgN+'E',d.best_params,1)],
+        j:[scatterPanelHtml(_PTS,mlt,_cfgN+'E'),scatter3dPanelHtml(_PTS,mlt,_cfgN+'E',d.best_params)]};
+      const _p3m=(k,w)=>_ne2(_p3var[k][w])?w:(_ne2(_p3var[k][1-w])?(1-w):w);
+      const _hm3dOn=_p3m('h',(APREF.hm3d==null?1:+APREF.hm3d)?1:0),_i3dOn=_p3m('i',(APREF.hm3d==null?1:+APREF.hm3d)?1:0),_sc3dOn=_p3m('j',(APREF.sc3d==null?0:+APREF.sc3d)?1:0);
+      const _hm=_p3var.h[_hm3dOn],_sc=_p3var.j[_sc3dOn],_p3d=_p3var.i[_i3dOn];
       // _pdp is computed above and rendered INSIDE 2F's card as its footer (owner: 2G = same sub-chart under 2F).
       // lay non-empty panels in a row (1, 2 or 3 across); single panel = full-width. stretch=true makes
       //   the cards equal-height (good for similar charts); otherwise they top-align at natural height.
@@ -35524,8 +35528,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       const _p3ex='the same config space in 3-D — height and colour = the chart metric. SURFACE = the strongest param pair, SURFACE 2 = the next pair, SCATTER = every sampled config as a dot. Drag to turn it, SHIFT + scroll changes the height, double-click opens the full-screen view. Faded tiles were never tested (filled in from their neighbours).';
       // owner 12-11: ONE view menu on 2E (SURFACE / SURFACE 2 / SCATTER, each 3D or FLAT), the parameter pickers right beside it (not floating in
       //   the chart corner), the info icon after the chart number like every other tile, and the section finding on its own line under the title.
-      const _p3mode=((_p3v==='j')?_sc3dOn:_hm3dOn)?1:0,_p3lab={h:'SURFACE',i:'SURFACE 2',j:'SCATTER'};
-      const _p3pick=_p3opts.length?_tbDD((_p3lab[_p3v]||'')+' \u00b7 '+(_p3mode?'3D':'FLAT'),_p3opts.map(o=>[1,0].map(m=>'<span data-p3pick="'+o[0]+m+'"'+((o[0]===_p3v&&m===_p3mode)?' data-tbon="1"':'')+' style="cursor:pointer;display:block;padding:5px 12px;font-size:9px;white-space:nowrap;user-select:none">'+_p3lab[o[0]]+' \u00b7 '+(m?'3D':'FLAT')+'</span>').join('')).join('')):'';
+      const _p3mode=((_p3v==='j')?_sc3dOn:(_p3v==='i'?_i3dOn:_hm3dOn))?1:0,_p3lab={h:'SURFACE',i:'SURFACE 2',j:'SCATTER'};
+      const _p3items=_p3opts.map(o=>[1,0].filter(m=>_ne2(_p3var[o[0]][m])).map(m=>'<span data-p3pick="'+o[0]+m+'"'+((o[0]===_p3v&&m===_p3mode)?' data-tbon="1"':'')+' style="cursor:pointer;display:block;padding:5px 12px;font-size:9px;white-space:nowrap;user-select:none">'+_p3lab[o[0]]+' \u00b7 '+(m?'3D':'FLAT')+'</span>').join('')).join('');
+      const _p3pick=((_p3items.match(/data-p3pick=/g)||[]).length>1)?_tbDD((_p3lab[_p3v]||'')+' \u00b7 '+(_p3mode?'3D':'FLAT'),_p3items):'';
       const _p3inner=(function(){if(!_p3cur)return '';
         const tg=_cfgN+'E',e0=_p3cur.indexOf('</div>'),s0=_p3cur.indexOf('>'+tg+' ');
         if(e0<0||s0<0||s0>e0)return _p3cur.replace('</div>',_p3pick+'</div>');
@@ -36571,7 +36576,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
               // it opens the standalone blotter modal, it never becomes the card's active tab.
               // The tab CARRIES ITS OWN blotter payload (sliced out of _eqxA) so it works from
               // the FUNNEL tab too, where the equity host (and its attrs) is not in the DOM.
-              +_tabBtn('data-eqblotopen="1" '+((_eqxA.match(/data-eqblot="[^"]*"/)||[''])[0]),'▦ TRADES',false,'open the champion trade blotter in its own window - no chart expansion needed','var(--blue)'),false);
+              ,false)+'<span data-eqblotbtn="1" style="display:inline-flex;margin-left:4px">'+_tabBtn('data-eqblotopen="1" '+((_eqxA.match(/data-eqblot="[^"]*"/)||[''])[0]),'TRADES',false,'open the champion trade blotter in its own window - no chart expansion needed','var(--blue)')+'</span>';
             _panelEquity='<div data-eqcard="1" style="'+_cardSty+';height:100%;box-sizing:border-box">'
               // v71.6 (owner: "this should be just be 1A, 1B is the Monthly pnl underneath"):
               //   the NUMBER belongs to the card, the tabs keep their plain names.
@@ -57950,7 +57955,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         try{_detailInner=(_runLoading&&window._runFail&&window._runFail[String(d.id)])
           ?('<div style="padding:40px 18px;text-align:center;font-size:var(--fsxs);color:var(--text4);letter-spacing:1px">RUN #'+d.id+' COULD NOT BE OPENED<br><span style="font-size:9px;letter-spacing:0;color:var(--text5)">'+String(window._runFail[String(d.id)]).replace(/</g,'&lt;')+'. Pick another run from the list, or </span><span style="cursor:pointer;color:var(--blue);font-size:9px" onclick="delete window._runFail[&quot;'+String(d.id).replace(/[^\w-]/g,'')+'&quot;];_hydrateRun(&quot;'+String(d.id).replace(/[^\w-]/g,'')+'&quot;);renderApp()">RETRY</span></div>')
           :_runLoading
-          ?('<div style="padding:40px 18px;text-align:center;font-size:var(--fsxs);color:var(--text5);letter-spacing:2px">LOADING RUN #'+d.id+' REPORT&hellip;</div>')
+          ?('<div data-runloading="1" style="padding:40px 18px;text-align:center;font-size:var(--fsxs);color:var(--text5);letter-spacing:2px">LOADING RUN #'+d.id+' REPORT&hellip;</div>')
           :runDetail(d);}
         catch(_de){console.error('runDetail failed for run',d&&d.id,_de);
           _detailInner='<div style="padding:22px 18px;font-size:var(--fsm)"><div style="color:var(--red);margin-bottom:6px">⚠ This run\'s detail couldn\'t render</div>'
@@ -61761,7 +61766,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         document.querySelectorAll('[data-dvopts]').forEach(o=>{o.style.display='none';});});}
       // §4 verdict chips (redesign #27): click toggles that check's full readout open/closed
       // owner 12-11 ("remove the horizontal blank row"): with a report open its header carries the split-layout buttons, so the row under the nav that held only those two goes
-      try{const _sb=document.querySelector('.nav-subrow');if(_sb&&document.getElementById('res-head')&&document.querySelector('[data-resviewgrp]')&&_sb.children.length===1&&_sb.querySelector('#res-side'))_sb.remove();}catch(_sbe){}
+      try{const _sb=document.querySelector('.nav-subrow');if(_sb&&((document.getElementById('res-head')&&document.querySelector('[data-resviewgrp]'))||document.querySelector('#res-detail [data-runloading]'))&&_sb.children.length===1&&_sb.querySelector('#res-side'))_sb.remove();}catch(_sbe){}
       content.querySelectorAll('[data-hdrchip]').forEach(b=>{b.onclick=e=>{e.stopPropagation();window._diagOpenKey=b.dataset.hdrchip;const _tb=(APREF.repLayout==='tabs');if(_tb){savePref('repTab','checks');if(APREF.rtSlot&&APREF.rtSlot.chk&&APREF.rtSlot.chk!=='read')savePref('rtSlot',Object.assign({},APREF.rtSlot,{chk:'read'}));}renderApp();if(!_tb)setTimeout(()=>{const t=document.getElementById('res-step-diag');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});},80);};});
       content.querySelectorAll('[data-diagchip]').forEach(b=>{b.onclick=()=>{window._diagOpenKey=(window._diagOpenKey===b.dataset.diagchip)?null:b.dataset.diagchip;if(APREF.rtSlot&&APREF.rtSlot.chk&&APREF.rtSlot.chk!=='read')savePref('rtSlot',Object.assign({},APREF.rtSlot,{chk:'read'}));renderApp();};});
       // §2 3-D explorer chips (redesign #24): pick which 3-D view the single tile renders
