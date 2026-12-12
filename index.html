@@ -2676,6 +2676,31 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 .rx-dd.open,.rx-dd.set,.rx-morebtn.on{background:color-mix(in srgb,var(--text) 12%,transparent)!important;color:var(--text)!important}
 [data-rexp] .rx-lbl,[data-rexp] .c2-lbl{font:500 9.5px/1 var(--lg-sans)!important;letter-spacing:.6px!important;text-transform:uppercase!important;color:var(--text5)!important}
 .rx-sw{width:24px!important;height:14px!important;border-radius:7px!important}.rx-sw::after{width:10px!important;height:10px!important}.rx-sw.on::after{left:12px!important}
+/* owner 12-11: ONE ROW per bar - label beside its control, More filters on the same row, tile headers one line */
+[data-rexbar] .rx-row{flex-wrap:wrap;align-items:center!important;gap:6px 14px!important}
+[data-rexp] :is([data-rexbar],.rx-tilehd,.rx-tblctl) .rx-grp{flex-direction:row!important;align-items:center!important;gap:6px!important}
+[data-rexp] .rx-tilehd{align-items:center!important;gap:6px 14px!important;flex-wrap:wrap}
+[data-rexp] .rx-tilehd .rx-tilecap{display:none}
+[data-rexp] .rx-tblctl{width:auto!important;margin:0!important;flex:0 1 auto;align-items:center!important;gap:6px 14px!important}
+[data-rexbar] .rx-sel{max-width:170px!important;width:auto!important;min-width:0!important}
+[data-rexbar] .rx-row,[data-rexp] .rx-tilehd,[data-rexp] .rx-tblctl{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+[data-rexbar] .rx-row::-webkit-scrollbar,[data-rexp] .rx-tilehd::-webkit-scrollbar{display:none}
+[data-rexp] :is([data-rexbar],.rx-tilehd) > *, [data-rexp] .rx-row > *, [data-rexp] .rx-tblctl > *{flex:none}
+[data-rexp] .rx-tilehd [data-revirt]{flex:none;white-space:nowrap}
+[data-rexp] .rx-tilehd [data-regrp="CHART"]>.rx-lbl{display:none}
+[data-rexbar] .rx-acts{margin-left:auto}
+.rx-pop .rx-sec{border-top:1px solid rgba(255,255,255,.08);margin-top:4px;padding-top:6px}
+.rx-pop .rx-sec:first-child{border-top:0;margin-top:0}
+/* the one tab row, moved into the sticky top bar: the ledger chart pills */
+.c2-onenav{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;min-width:0;width:100%}
+.c2-onenav>span[style*='margin-left:auto']{margin-left:0!important}
+.c2-onenav .c2-seg{display:inline-flex;gap:2px;background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
+.c2-onenav .c2-seg>span{font:500 9.5px/14px var(--lg-sans);letter-spacing:.6px;text-transform:uppercase;padding:3px 9px;border-radius:999px;color:var(--text5);cursor:pointer;white-space:nowrap;user-select:none}
+.c2-onenav .c2-seg>span:hover{color:var(--text2)}
+.c2-onenav .c2-seg>span.on{background:color-mix(in srgb,var(--text) 12%,transparent);color:var(--text)}
+.c2-onenav .c2-lbl{font:500 9.5px/1 var(--lg-sans);letter-spacing:.6px;color:var(--text5)}
+.c2-onenav [data-c2loadruns]{font:500 9.5px/14px var(--lg-sans)!important;letter-spacing:.6px!important;border:0!important;border-radius:999px!important;padding:3px 9px!important;background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text3)!important}
+.c2-onenav [data-c2loadruns]:hover{background:color-mix(in srgb,var(--text) 12%,transparent);color:var(--text)!important}
 [data-rexp] [data-rescroll] table th{font:600 9.5px/1.2 var(--lg-sans)!important;color:var(--b2fnt)!important;letter-spacing:.04em!important;text-transform:uppercase;border-bottom:1px solid var(--b2ln)!important}
 [data-rexp] [data-rescroll] table td{border-bottom:1px solid rgba(255,255,255,.05)!important}
 [data-rexp] [data-rescroll] table tbody tr:hover td{background:rgba(255,255,255,.05)!important}
@@ -2811,7 +2836,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='95.11';
+const VERSION='95.12';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2832,6 +2857,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'95.12',date:'2026-12-11',notes:['EXPLORE layout (owner 12-11): LEADERBOARD .. BOOKS are one tab row in the sticky top bar with the run loader beside them; MONTH and RANGE are one WHEN dropdown; the filter bar (More filters included), the TABLES header and the SCATTER header are each one row.']},
   {v:'95.10',date:'2026-12-11',notes:['RESULTS section 2: 2F to 2I are back in view (an old saved column height was cutting them off); the grey floor shading on the 3-D surface stays while you rotate it; the flat map outlines the champion square in yellow; a one-config run links to the searched run that holds the full landscape.']},
 {v:'95.09',date:'2026-12-11',notes:['EXPLORE + LEADERBOARD selectors (owner 12-11): same size and style as the NT8 / WB PAPER ledger chart pills - no track, small caps, picked option a soft round pill; dropdowns and labels match; smaller on/off switch.']},
 {v:'95.07',date:'2026-12-11',notes:['RESULTS: new SIZE IT CAN CARRY card (board 293) - worst drawdown and yearly growth against risk per trade, with the safe size for a 20 % and a 30 % drawdown and the lockbox read at those sizes. Strategies with no stop say not eligible.']},
@@ -24032,7 +24058,9 @@ function renderApp(){
     const cur=activeTab==='home'?'real':augurSub;if(cur!=='qqqpaper'&&cur!=='paper2')return '';
     return '<span class="tb-paperwarn" id="tb-paperwarn"><span style="color:'+d.col+'">&#9679;</span>'
       +'<span class="tb-paperwarn-t">'+d.txt+'</span>'+(d.chips||'')+'</span>';}catch(_e){return '';}})();
-  sub.innerHTML=_subPills+_pwarn+_acctTog+_splitTog;
+  // owner 12-11: COMPARE beta's one tab row (LEADERBOARD .. BOOKS + the run loader) lives in this top bar; renderApp moves it in after wiring
+  const _c2Slot=(activeTab==='augur'&&augurSub==='cmp2')?'<span data-c2navslot style="display:flex;align-items:center;min-width:0;flex:1 1 auto"></span>':'';
+  sub.innerHTML=_subPills+_pwarn+_c2Slot+_acctTog+_splitTog;
   // PHONE (see .tbstat): the status chips move to the second row, so that row is drawn on a phone
   //   even when the open tab has no sub-tabs of its own - it is the status line there.
   const _phone=(+window.innerWidth||1366)<=700;
@@ -36647,10 +36675,13 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
     //   DELIBERATELY GENERIC, not named for any screen: COMPARE may be retired and EXPLORE kept,
     //   and this bar has to outlive that either way. `right` is for a compact control that
     //   belongs to the second level - the STAGE picker - aligned to the same bar.
-    const _c2TabBar=(top,sub,right)=>'<div class="c2-tabs">'
-      +(top?('<div class="c2-top c2-tabtop">'+top+'</div>'):'')
-      +((sub||right)?('<div class="c2-subbar">'+(sub||'')+(right?('<span class="c2-tabright">'+right+'</span>'):'')+'</div>'):'')
-      +'</div>';
+    // owner 12-11: ONE tab row, LEADERBOARD through BOOKS, with the run loader beside it - drawn here, then moved
+    //   into the sticky top bar ([data-c2navslot]) by _wireC2. `right` (the BOOKS stage picker) stays on the page.
+    const _c2OneNav=()=>{const sc=APREF.c2Screen,cur=(sc==='lead'||!sc)?'lead':(sc==='explore'?'xplore':_c2View);
+      return '<div data-c2navmove class="c2-onenav"><span class="c2-seg">'
+        +[['lead','LEADERBOARD']].concat(_C2VIEWS).map(o=>'<span '+(o[0]==='lead'?'data-c2screen="lead"':('data-c2view="'+o[0]+'"'))+' class="'+(o[0]===cur?'on':'')+'">'+o[1]+'</span>').join('')
+        +'</span>'+_c2RunWin+'</div>';};
+    const _c2TabBar=(top,sub,right)=>_c2OneNav()+(right?('<div class="c2-subbar c2-subright">'+right+'</div>'):'');
     //   BY STRATEGY is on this list because the LEADERBOARD has not absorbed it yet, and a
     //   button that promises one curve per family must not quietly open something else.
     // THE STUDY TABLES ARE BUILT ON DEMAND on the EXPLORE screen, and that is a speed
@@ -47004,7 +47035,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         // EXPLORE (owner 12-11: "toggle pill rows to just a dropdown ... with human user in mind"): on the EXPLORE screen a control
         //   is a small sentence-case label over one dropdown (built after render by _rxMenus from these same buttons, so every
         //   handler is the one that was already here). The numbered pill-row form stays for the older sidebar layout.
-        const _rxCap=c=>{const s=String(c).replace(/<[^>]*>/g,'').replace(/·.*$/,'').trim().toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1).replace(/\broc\b/g,'ROC').replace(/\bdd\b/g,'DD');};
+        const _rxCap=c=>{const s=String(c).replace(/<[^>]*>/g,'').replace(/·.*$/,'').trim().toLowerCase();const o=s.charAt(0).toUpperCase()+s.slice(1).replace(/\broc\b/g,'ROC').replace(/\bdd\b/g,'DD');return o==='Vertical axis'?'Y axis':(o==='Horizontal axis'?'X axis':o);};
         const _reCtl=(num,cap,tip,items,tone,span)=>_c2Exp
           ?('<div data-regrp="'+_reEsc(String(cap).replace(/<[^>]*>/g,''))+'" class="rx-grp" title="'+_reEsc(tip)+'">'
             +'<div class="rx-lbl">'+_reEsc(_rxCap(cap))+'</div>'
@@ -47418,9 +47449,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                      +nt.map(function(n){return '<li style="margin-bottom:4px">'+_reEsc(n)+'</li>';}).join('')+'</ul>'):'')
                   +(s.liveIndex?_reLiveIndex(s):'')+'</div>');});
               return out.join('');})();};
-        const _reBody=(_c2Exp&&!_c2Tbl)?'':tile('<div style="display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:2px">'
+        const _reBody=(_c2Exp&&!_c2Tbl)?'':tile('<div class="rx-tilehd" style="display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:2px">'
             +'<span class="lbl" style="font-size:12px;letter-spacing:1.6px;color:var(--text2)">TABLES</span>'
-            +'<span style="font-size:8px;color:var(--text5)">'+(_reOneTbl?(_reWithRows.length+' stud'+(_reWithRows.length===1?'y':'ies')+' pooled into one table'):(_reWithRows.length+' stud'+(_reWithRows.length===1?'y':'ies')+' \u00b7 click one to open it'))
+            +'<span class="rx-tilecap" style="font-size:8px;color:var(--text5)">'+(_reOneTbl?(_reWithRows.length+' stud'+(_reWithRows.length===1?'y':'ies')+' pooled into one table'):(_reWithRows.length+' stud'+(_reWithRows.length===1?'y':'ies')+' \u00b7 click one to open it'))
             +((_rePrep.length-_reWithRows.length)?(' \u00b7 '+(_rePrep.length-_reWithRows.length)+' more are empty under the current controls and are not listed'):'')
             +((_reShowCfg&&_reCfgEmpty.length)?(' \u00b7 '+_reCfgEmpty.length+' of '+_reCfgIds.length+' picked runs saved no configuration records (#'+_reCfgEmpty.join(', #')+') - each is listed once, as the run itself (RAW)'):'')
             +(_reOneTbl?'':(_reSolo?' \u00b7 the only study left is open':''))+'</span>'
@@ -47678,16 +47709,19 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _reFailBtns=_reCtl(5,'PLOT FAILURES','whether rows judged a failure are drawn on the chart. They are always in the tables either way - this only decides whether they are plotted. OFF is the default because a few very deep drawdowns were setting the width of the axis for every other row, which flattened everything else into the left edge',
             _reBtn('data-resfail="1"','ON',_reFailOn,'draw every row, failures included. The axis then has to reach the deepest drawdown on the board',_TONE.samp)
            +_reBtn('data-resfail="0"','OFF',!_reFailOn,'leave failed rows off the chart so the axis fits the rows that worked. Nothing is deleted - the count and the deepest drawdown left off are named under the chart, and every row keeps its place in the tables',_TONE.samp),_TONE.samp);
-        const _reScopeBtns=_reCtl(6,'RANGE','narrow the whole board to a stretch of time - it applies to the chart and the tables together, and the board always states how many rows it is holding back. It reads whichever of the two dates control 6 names. This used to be two controls, a rolling TIME SCOPE and a list of every distinct discovery date; they asked the same question twice.',
+        const _reScopeItems=
             _reScopeDefs.map(o=>_reBtn('data-resscope="'+o[0]+'"',o[1],_reScope===o[0],
               (o[0]==='all')?'no range at all - every row on the board is eligible whatever date it carries'
               :((o[0]==='sel')?'pick an explicit from and to on the calendar. Either end may be left blank, which means open-ended on that side'
-              :('show only rows dated within the last '+o[2]+' day'+(o[2]===1?'':'s'))),_TONE.samp)).join('')
+              :('show only rows dated within the last '+o[2]+' day'+(o[2]===1?'':'s'))),_TONE.samp)).join('');
+        const _reSelInputs=''
            +(_reScope==='sel'?('<span style="display:inline-flex;align-items:center;gap:4px;margin-left:6px">'
               +'<input type="date" data-reselfrom value="'+_reEsc(_reSelFrom)+'" title="from this date onward - leave blank for no lower bound" style="font-size:8px;padding:2px 4px;border-radius:5px;border:1px solid var(--border);background:var(--bg1);color:var(--text3);width:auto;margin:0">'
               +'<span style="font-size:8px;color:var(--text5)">\u2192</span>'
               +'<input type="date" data-reselto value="'+_reEsc(_reSelTo)+'" title="up to and including this date - leave blank for no upper bound" style="font-size:8px;padding:2px 4px;border-radius:5px;border:1px solid var(--border);background:var(--bg1);color:var(--text3);width:auto;margin:0">'
-              +'</span>'):''),_TONE.samp);
+              +'</span>'):'');
+        const _reScopeBtns=_reCtl(6,'RANGE','narrow the whole board to a stretch of time - it applies to the chart and the tables together, and the board always states how many rows it is holding back. It reads whichever of the two dates control 6 names. This used to be two controls, a rolling TIME SCOPE and a list of every distinct discovery date; they asked the same question twice.',
+            _reScopeItems+_reSelInputs,_TONE.samp);
         // ── MONTH (control 6b, W47, owner 2026-10-18: "make a month seletcor for it"). It does not
         //    filter by itself: it decides WHICH MONTH IS READ, and its runs and lane records join
         //    the board. MONTH ONLY, beside it, narrows to that window and says what it holds back.
@@ -47698,6 +47732,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
            +_reBtn('data-remonth="all"','ALL TIME',_reMonPick[0]==='all','clear every month and show everything the board can reach',_TONE.samp)
           ,_TONE.samp);
         // (MONTH ONLY was here until 2026-10-20. One question, one control: see the pref note above.)
+        // owner 12-11: on EXPLORE, MONTH and RANGE are ONE dropdown ("combine the month and range dropdowns"): the month list,
+        //   then the range list under its own heading. The same buttons, so every handler is the one already wired.
+        const _reWhenBtns=!_c2Exp?'':_reCtl(6,'WHEN','which months this board reads, then how far back from today it narrows to',
+            '<span data-rxsec="Month">'+_reMonDefs.map(o=>_reBtn('data-remonth="'+o[0]+'"',o[1],_reMonPick.indexOf(o[0])>=0,'read '+o[2],_TONE.samp)).join('')
+           +_reBtn('data-remonth="30d"','30 DAYS',_reMonPick[0]==='30d','read the last 30 days, rolling',_TONE.samp)
+           +_reBtn('data-remonth="all"','ALL TIME',_reMonPick[0]==='all','every month the board can reach',_TONE.samp)+'</span>'
+           +'<span data-rxsec="Range">'+_reScopeItems+'</span>',_TONE.samp)
+          +((_reScope==='sel')?('<div class="rx-grp rx-dates">'+_reSelInputs+'</div>'):'');
         const _reSBasisBtns=_reCtl(7,'DATE','WHICH of the two dates a row carries the board means, asked once. It sets the date column in every table, what ORDER BY DATE sorts on, and what TIME SCOPE reads - one answer everywhere instead of the same question in two places',
             _reBtn('data-ressbasis="disc"','DISCOVERED',_reSOn!=='ran','the date the result was found in research. EVERY row on the board has one, so nothing is ever held back for want of it',_TONE.heat)
            +_reBtn('data-ressbasis="ran"','DATE RAN',_reSOn==='ran','the date the real validate run finished, read from run history. Only a row persisted as a run has one at all - the rest show a dash, and under a time scope they are counted and named by row number rather than dropped without a word',_TONE.heat),_TONE.heat);
@@ -48361,24 +48403,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _reMarkChip='<span data-c2marks="1" title="'+_reEsc('DOTS draws every point the same shape and lets colour carry the verdict - easier to read when the chart is crowded, which it usually is. SHAPES gives each verdict its own outline as well, which helps on a sparse chart and for anyone who reads shape faster than colour.')+'" style="font-size:9px;font-weight:700;letter-spacing:.4px;padding:4px 9px;border-radius:6px;cursor:pointer;border:1px solid '
             +(_reDots?'var(--border);color:var(--text3)':'color-mix(in srgb,var(--blue) 55%,transparent);color:var(--blue)')+'">'+(_reDots?'DOTS':'SHAPES')+'</span>';
         const _reChartTile=tile(
-            '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:7px">'
+            // owner 12-11: title, chart type, marks and both axes on ONE row
+            '<div class="rx-tilehd" style="display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:7px;min-width:0">'
             +'<span class="lbl" style="font-size:12px;letter-spacing:1.6px;color:var(--text2)">'
             +(_reLatOn?'LATTICE':(_reRadOn?'RADAR':(_reParOn?'PARALLEL COORDINATES':'SCATTER PLOT')))+'</span>'
-            +'</div>'
-            +'<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:7px;min-width:0">'
-            +_reChartBtns+_reMarkChip+'</div>'
+            +_reChartBtns+_reMarkChip
+            +((_reParOn||_reRadOn||_reLatOn)?'':(_rePreBtns+_reAxisBtns+_reXAxisBtns))+'</div>'
             // the two axis pickers sit ON the chart: they are its own questions, and nothing
             //   else on the page reads them.
-            +((_reParOn||_reRadOn||_reLatOn)?'':('<div style="margin-top:7px;padding:7px 9px;border:1px solid var(--border2);border-radius:8px;background:color-mix(in srgb,var(--text) 3%,transparent)">'
-               // ONE LINE, SIDE BY SIDE (owner 2026-08-28: "why does vertical axis and
-               //   horizontal axis take up two lines?"). _reGrid gives each control its own
-               //   row because that is what a stacked sidebar wants; these two are a pair and
-               //   belong beside each other.
-               +'<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start">'
-               +'<div style="margin-bottom:3px">'+_rePreBtns+'</div>'
-               +'<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start">'
-               +_reAxisBtns+_reXAxisBtns+'</div>'
-               +''+'</div>'))
             +_reSumNote
             +'<div data-redetbox style="'+(_reDetOpen?'':'display:none')+'">'
             +_reLevLegend
@@ -48536,14 +48568,15 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   behind MORE FILTERS (it says how many are set); the table's own settings moved onto the TABLES card and the
           //   chart's onto the chart card. _c2Bar / _c2SheetWrap / _c2Keep above are kept for the record, not drawn.
           void _c2Bar;void _c2SheetWrap;void _c2Keep;
-          const _rxMoreBtn='<span data-c2sheet="filters" class="rx-morebtn'+(_c2Sheet?' on':'')+'" title="'+_reEsc('Plot failures, min trades, range, date and the column filters. They narrow the chart and the tables together.')+'">'
+          const _rxMoreBtn='<span data-c2sheet="filters" class="rx-morebtn'+(_c2Sheet?' on':'')+'" title="'+_reEsc('Plot failures, min trades, date and the column filters. They narrow the chart and the tables together.')+'">'
             +'<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4h12M4.5 8h7M7 12h2"/></svg>'
             +'More filters'+(_c2FiltN?('<span class="rx-cnt">'+_c2FiltN+'</span>'):'')+'</span>';
           const _rxBar='<div data-rexbar class="rx-bar">'
-            +'<div class="rx-row">'+_reMonBtns+_reSrcBtns+_reStageBtns+_reRecStgBtns+_reFamRail
+            // owner 12-11: ONE ROW - the More filters groups join the same row instead of a second one
+            +'<div class="rx-row">'+_reWhenBtns+_reSrcBtns+_reStageBtns+_reRecStgBtns+_reFamRail
               +(_reShowCfg?(_reCfgSel+_reCfgFamBtns):'')+_reStudySel
+              +(_c2Sheet?('<span data-remenus style="display:contents">'+_reFailBtns+_reMinTrdBtns+_reSBasisBtns+_reFiltBtns+'</span>'):'')
               +'<div class="rx-acts">'+_rxMoreBtn+(_reClear||'')+_reHelpBtn+'</div></div>'
-            +(_c2Sheet?('<div data-remenus class="rx-row rx-more">'+_reFailBtns+_reMinTrdBtns+_reScopeBtns+_reSBasisBtns+_reFiltBtns+'</div>'):'')
             +'</div>';
           body='<div data-rexp="1">'+_c2ExpTop+_rxBar
             +'<div style="min-width:0">'
@@ -49992,7 +50025,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       const _c2TopInner=_c2Seg('c2screen',[['lead','LEADERBOARD','the champion of every strategy, ranked'],['explore','EXPLORE','every configuration ever tested, on one scatter']],(_c2Screen==='lead'?'lead':'explore'))
         +_c2RunWin;
       let _c2TopUsed=false;
-      const _c2Top=()=>_c2TopUsed?'':('<div class="c2-top">'+_c2TopInner+'</div>');
+      const _c2Top=()=>_c2TopUsed?'':_c2OneNav();
       let _c2Body='';
       // RUN EXPOSURE TABLE: the LEADERBOARD is the page a visit usually opens on, and its rows wear the exposure tag - the same idle-guarded one read per page load.
       if(window._runExpo.state==='idle')_loadRunExpo();
@@ -58628,7 +58661,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         // one load at a time: a second click while one is out would race it
         if(window._c2RunsLoading&&(Date.now()-window._c2RunsLoading)<30000)return;
         window._c2RunsLoading=Date.now();window._c2RunsLen=(Array.isArray(runHistory)?runHistory.length:0);
-        content.querySelectorAll('[data-c2loadruns]').forEach(x=>{x.style.pointerEvents='none';x.style.opacity='.5';});
+        document.querySelectorAll('[data-c2loadruns]').forEach(x=>{x.style.pointerEvents='none';x.style.opacity='.5';});
         b.textContent='LOADING\u2026';
         if(b.dataset.c2loadruns==='all'){if(typeof _subscribeRuns==='function'&&_runsUid)_subscribeRuns(_runsUid,5000);}
         else if(typeof window._loadMoreRuns==='function')window._loadMoreRuns();};});
@@ -58721,8 +58754,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const pop=document.createElement('div');pop.className='rx-pop';pop.setAttribute('role','listbox');
           const q=(window._rxQ||'').toLowerCase();
           const srch=G.opts.length>12?('<input class="rx-q" type="text" placeholder="Search '+esc(G.nice.toLowerCase())+'" value="'+esc(window._rxQ||'')+'">'):'';
+          let _sec0=null;
           const rows=G.opts.map((o,i)=>{const t=label(o),dim=!!o.closest('[data-refail]');
-            return '<div class="rx-opt'+(isOn(o)?' on':'')+(dim?' dim':'')+'" data-rxi="'+i+'" title="'+esc(o.getAttribute('title')||'')+'"'
+            const _se=o.closest('[data-rxsec]'),_sn=_se?_se.getAttribute('data-rxsec'):null,_sh=(_sn&&_sn!==_sec0)?('<div class="rx-ph rx-sec">'+esc(_sn)+'</div>'):'';_sec0=_sn;
+            return _sh+'<div class="rx-opt'+(isOn(o)?' on':'')+(dim?' dim':'')+'" data-rxi="'+i+'" title="'+esc(o.getAttribute('title')||'')+'"'
               +((q&&t.toLowerCase().indexOf(q)<0)?' hidden':'')+'>'
               +(G.multi?'<span class="rx-ck"></span>':'<span class="rx-tick"></span>')+'<span class="rx-ot">'+esc(t)+'</span></div>';}).join('');
           pop.innerHTML='<div class="rx-ph">'+esc(G.nice)+(G.multi?'<span>tick any</span>':'')+'</div>'+srch+'<div class="rx-list">'+rows+'</div>';
@@ -58779,14 +58814,15 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             box.style.display='none';box.parentNode.insertBefore(seg,box.nextSibling);return;}
           const allOn=on.filter(o=>/^ALL\b/i.test(label(o)))[0];
           let face;
-          if(!on.length)face=multi?'All':(capKey==='COMPARE FOR'?'Custom':'—');
+          if(capKey==='WHEN'){const fx=on.map(label).filter(t=>!/^all\b/i.test(t));face=fx.length?fx.join(' \u00b7 '):'All time';}
+          else if(!on.length)face=multi?'All':(capKey==='COMPARE FOR'?'Custom':'—');
           else if(allOn)face=label(allOn);
           else if(on.length===1)face=label(on[0]);
           else{const j=on.map(label).join(', ');face=(j.length<=18)?j:(label(on[0])+' +'+(on.length-1));}
           const lbl=g.querySelector('.rx-lbl');
           const nice=lbl?lbl.textContent:cap;
           const btn=document.createElement('button');btn.type='button';
-          btn.className='rx-dd'+((on.length&&!allOn&&multi)?' set':'');
+          btn.className='rx-dd'+((capKey==='WHEN')?(on.some(o=>!/^all\b/i.test(label(o)))?' set':''):((on.length&&!allOn&&multi)?' set':''));
           btn.setAttribute('aria-haspopup','listbox');
           btn.title=(g.getAttribute('title')||cap);
           btn.innerHTML='<span class="rx-face">'+esc(face)+'</span>'+chev;
@@ -58842,6 +58878,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         savePref('c2View',_v);savePref('c2Screen','cmp');renderApp();};});
       // the same two, on the new tab: the SETS sheet on the overlay and the launcher on BOOKS.
       _wireCmpSets(content);_wireBookNew(content);
+      {const m=content.querySelector('[data-c2navmove]'),sl=document.querySelector('[data-c2navslot]');if(m&&sl){sl.innerHTML='';sl.appendChild(m);}}
     };
     // THE RUNBOARD ROC-ROW TOGGLE, WIRED FOR EVERY HOST (hotfix 2026-09-28, found in the live check
     //   of v73.936): the matrix renders on the RUNBOARD tab AND inside COMPARE beta's board, whose
