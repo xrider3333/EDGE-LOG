@@ -117,10 +117,12 @@ def overlay(trades, o, h, l, c, did, ks, ke, n_atr, shape, start):
 
 
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, return_trades=False,
-                 td_k_start=3.0, td_k_end=1.0, td_atr_len=14, td_shape="linear", td_start_min=0, **kw):
+                 td_k_start=3.0, td_k_end=1.0, td_atr_len=14, td_shape="linear", td_start_min=0, return_levels=False,
+                 **kw):
     p = dict(_CHAMP)
     p.update({k: v for k, v in kw.items() if k in _CHAMP})
-    r = _base.run_backtest(opens, highs, lows, closes, volumes=volumes, day_id=day_id, return_trades=True, **p)
+    r = _base.run_backtest(opens, highs, lows, closes, volumes=volumes, day_id=day_id, return_trades=True,
+                           **(dict(p, return_levels=True) if (return_trades and return_levels) else p))
     if r is None:
         return None
     o, h, l, c = (np.asarray(x, float) for x in (opens, highs, lows, closes))
@@ -137,4 +139,6 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, return_t
            "avg_pnl": float(pn.mean()) if len(pn) else 0.0, "wins": int(len(wins)), "losses": int(len(losses))}
     if return_trades:
         out["trades"] = T
+        if return_levels:      # board 293: the base's INITIAL stop per trade, same order (the trail only moves exits)
+            out["levels"] = list(r.get("levels") or [])
     return out

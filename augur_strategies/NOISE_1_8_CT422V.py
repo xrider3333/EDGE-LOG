@@ -96,13 +96,15 @@ def _in_set(p):
 
 
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None,
-                 return_trades=False, _stop_event=None, _pause_event=None, **kw):
+                 return_trades=False, _stop_event=None, _pause_event=None, return_levels=False, **kw):
     p = {k: kw.get(k, v) for k, v in _CENTER.items()}
     if not _in_set(p):
         return None          # outside the pre-registered set - refused, never clamped
     if day_id is None or index is None:
         return None
     call = dict(_FROZEN, vol_skip_pct=float(p["vol_skip_pct"]))
+    if return_trades and return_levels:
+        call["return_levels"] = True       # board 293: NOISE_1_0's initial stop per trade (logging only)
     r = _base(int(round(float(p["vol_ref_sessions"])))).run_backtest(
         opens, highs, lows, closes, volumes=volumes, day_id=day_id, return_trades=True,
         _stop_event=_stop_event, _pause_event=_pause_event, **call)
@@ -136,4 +138,6 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
         out["trades"] = out_trades
         out["trade_sizes"] = sizes
         out["size_cost_pts"] = _COST_PTS
+        if return_levels:
+            out["levels"] = list(r.get("levels") or [])
     return out

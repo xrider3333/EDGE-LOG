@@ -69,7 +69,7 @@ def overlay(trades, levels, o, h, l, c, did, arm_R, or_n):
 
 
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, return_trades=False,
-                 m4_arm_R=1.0, m4_or_bars=6, **kw):
+                 m4_arm_R=1.0, m4_or_bars=6, return_levels=False, **kw):
     p = {k: v for k, v in kw.items() if k in _BASE_KEYS}
     r = _base.run_backtest(opens, highs, lows, closes, volumes=volumes, day_id=day_id, return_trades=True,
                            return_levels=True, **p)
@@ -89,4 +89,6 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, return_t
            "avg_pnl": float(pn.mean()) if len(pn) else 0.0, "wins": int(len(wins)), "losses": int(len(losses))}
     if return_trades:
         out["trades"] = T
+        if return_levels:      # board 293: the base's INITIAL stop per trade, same order (the lock only moves exits)
+            out["levels"] = list(r.get("levels") or [])
     return out
