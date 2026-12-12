@@ -2842,7 +2842,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='95.20';
+const VERSION='95.21';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2863,6 +2863,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'95.21',date:'2026-12-11',notes:['RESULTS: 2E has one view menu (SURFACE / SURFACE 2 / SCATTER, 3D or FLAT) with the parameter pickers beside it and the finding line under its title; the 3-D chart is drawn at its real size, so labels are never stretched, and it looks the same before and after a turn (SHIFT + scroll for height). SIZE IT CAN CARRY is pane 1F under 1D with an info icon and its findings under the title. The dividers under 2A, 2B and 2C sit on one line.']},
   {v:'95.20',d:'2026-12-11',t:'Explore + Leaderboard text back from spaced mono to a condensed font (Barlow Semi Condensed); top tab row unchanged; numbers unchanged'},
 {v:'95.18',date:'2026-12-11',notes:['RESULTS: SIZE IT CAN CARRY says No stop - not eligible only for a strategy whose code has no stop; a run whose stop is not in its trades yet says Stop not recorded yet - sizing pending.']},
 {v:'95.16',date:'2026-12-11',notes:['RESULTS: SIZE IT CAN CARRY now has its own spot - first card under the 1A chart, and top-left of the EQUITY tab (no longer behind the 1C / 1D pills); a run with no size chart yet says so in one line.']},
@@ -6648,10 +6649,10 @@ function _szcDD(T){const W=440,H=210,P={l:36,r:10,t:10,b:30},cw=W-P.l-P.r,ch=H-P
   const xm=3,ym=Math.max(40,Math.ceil(Math.max(0,...all)/10)*10);
   const sx=v=>P.l+v/xm*cw,sy=v=>P.t+ch-Math.min(v,ym)/ym*ch;
   const line=(ys,dash,col)=>{const pts=[[0,0]].concat(X.map((x,i)=>[+x,ys[i]==null?NaN:+ys[i]])).filter(p=>isFinite(p[1]));return pts.length<2?'':'<path d="M'+pts.map(p=>sx(p[0]).toFixed(1)+','+sy(p[1]).toFixed(1)).join('L')+'" fill="none" stroke="'+col+'" stroke-width="2"'+(dash?' stroke-dasharray="6,4"':'')+' stroke-linecap="round"/>';};
-  let g='';for(let v=0;v<=ym;v+=10){const y=sy(v);g+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="color-mix(in srgb,var(--border) 55%,transparent)"/><text x="'+(P.l-5)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" font-size="10" fill="var(--text4)">'+v+'%</text>';}
-  [0,0.5,1,1.5,2,2.5,3].forEach(v=>{g+='<text x="'+sx(v).toFixed(1)+'" y="'+(H-14)+'" text-anchor="middle" font-size="10" fill="var(--text4)">'+v+'%</text>';});
-  g+='<text x="'+(P.l+cw/2)+'" y="'+(H-2)+'" text-anchor="middle" font-size="9.5" fill="var(--text5)">risk per trade (% of equity)</text>';
-  [20,30].forEach(L=>{const y=sy(L);g+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="var(--text4)" stroke-dasharray="1,3"/><text x="'+(P.l+4)+'" y="'+(y-3).toFixed(1)+'" font-size="9" fill="var(--text4)">'+L+'% DD</text>';});
+  let g='';for(let v=0;v<=ym;v+=10){const y=sy(v);g+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="color-mix(in srgb,var(--border) 55%,transparent)"/><text x="'+(P.l-5)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" font-size="8.5" fill="var(--text4)">'+v+'%</text>';}
+  [0,0.5,1,1.5,2,2.5,3].forEach(v=>{g+='<text x="'+sx(v).toFixed(1)+'" y="'+(H-14)+'" text-anchor="middle" font-size="8.5" fill="var(--text4)">'+v+'%</text>';});
+  g+='<text x="'+(P.l+cw/2)+'" y="'+(H-2)+'" text-anchor="middle" font-size="8.5" fill="var(--text5)">risk per trade (% of equity)</text>';
+  [20,30].forEach(L=>{const y=sy(L);g+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="var(--text4)" stroke-dasharray="1,3"/><text x="'+(P.l+4)+'" y="'+(y-3).toFixed(1)+'" font-size="8.5" fill="var(--text4)">'+L+'% DD</text>';});
   let dots='';[[R,'var(--text)','real order'],[B,'var(--text3)','bad luck']].forEach(([ys,col,nm])=>{[20,30].forEach(L=>{const c=_szcCross(X,ys,L);if(c!=null&&c<=xm)dots+='<circle cx="'+sx(c).toFixed(1)+'" cy="'+sy(L).toFixed(1)+'" r="4" fill="'+col+'" stroke="var(--bg2)" stroke-width="1.5"><title>'+nm+': '+c.toFixed(2)+' % risk hits '+L+' % DD</title></circle>';});});
   return '<svg data-szc-dd viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block;font-family:\'JetBrains Mono\',monospace" role="img" aria-label="worst drawdown vs risk per trade">'+g+line(B,1,'var(--text3)')+line(R,0,'var(--text)')+dots+'</svg>';}
 function _szcG(T){const W=300,H=210,P={l:42,r:10,t:16,b:30},cw=W-P.l-P.r,ch=H-P.t-P.b,X=(T.x_g||[]).map(Number),Y=(T.g_mc||[]).map(v=>v==null?NaN:+v);
@@ -6661,16 +6662,16 @@ function _szcG(T){const W=300,H=210,P={l:42,r:10,t:16,b:30},cw=W-P.l-P.r,ch=H-P.
   const safe=+T.safe_bad_20;let g='';
   if(safe>0)g+='<rect x="'+sx(0).toFixed(1)+'" y="'+P.t+'" width="'+Math.max(1,sx(safe)-sx(0)).toFixed(1)+'" height="'+ch+'" fill="color-mix(in srgb,var(--text) 14%,transparent)"><title>safe zone: bad-luck DD under 20 % (up to '+safe.toFixed(2)+' % risk)</title></rect>';
   const st=(()=>{const r=rg/4,m=Math.pow(10,Math.floor(Math.log10(r))),k=r/m;return (k<1.5?1:k<3.5?2:k<7.5?5:10)*m;})();
-  for(let v=Math.ceil(ymn/st)*st;v<=ymx+1e-9;v+=st){const y=sy(v),z=Math.abs(v)<st/1e3;g+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="color-mix(in srgb,var(--border) '+(z?'100':'55')+'%,transparent)"/><text x="'+(P.l-5)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" font-size="10" fill="var(--text4)">'+(z?0:(Math.abs(v)>=100?v.toFixed(0):+v.toFixed(1)))+'%</text>';}
-  [0,4,8,12,16].filter(v=>v<=xm).forEach(v=>{g+='<text x="'+sx(v).toFixed(1)+'" y="'+(H-14)+'" text-anchor="middle" font-size="10" fill="var(--text4)">'+v+'%</text>';});
-  g+='<text x="'+(P.l+cw/2)+'" y="'+(H-2)+'" text-anchor="middle" font-size="9.5" fill="var(--text5)">risk per trade</text>';
+  for(let v=Math.ceil(ymn/st)*st;v<=ymx+1e-9;v+=st){const y=sy(v),z=Math.abs(v)<st/1e3;g+='<line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="color-mix(in srgb,var(--border) '+(z?'100':'55')+'%,transparent)"/><text x="'+(P.l-5)+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="end" font-size="8.5" fill="var(--text4)">'+(z?0:(Math.abs(v)>=100?v.toFixed(0):+v.toFixed(1)))+'%</text>';}
+  [0,4,8,12,16].filter(v=>v<=xm).forEach(v=>{g+='<text x="'+sx(v).toFixed(1)+'" y="'+(H-14)+'" text-anchor="middle" font-size="8.5" fill="var(--text4)">'+v+'%</text>';});
+  g+='<text x="'+(P.l+cw/2)+'" y="'+(H-2)+'" text-anchor="middle" font-size="8.5" fill="var(--text5)">risk per trade</text>';
   const pts=X.map((x,i)=>[x,Y[i]]).filter(p=>isFinite(p[1]));
   g+='<path d="M'+pts.map(p=>sx(p[0]).toFixed(1)+','+sy(p[1]).toFixed(1)).join('L')+'" fill="none" stroke="var(--text2)" stroke-width="2" stroke-linecap="round"/>';
   let pk=pts[0];pts.forEach(p=>{if(p[1]>pk[1])pk=p;});
-  if(pk[1]>0){const px=sx(pk[0]),py=sy(pk[1]);g+='<circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="4" fill="var(--text)" stroke="var(--bg2)" stroke-width="1.5"/><text x="'+Math.min(W-P.r-30,Math.max(P.l+30,px)).toFixed(1)+'" y="'+(py-7).toFixed(1)+'" text-anchor="middle" font-size="10" fill="var(--text2)">peak '+pk[0]+'%</text>';}
+  if(pk[1]>0){const px=sx(pk[0]),py=sy(pk[1]);g+='<circle cx="'+px.toFixed(1)+'" cy="'+py.toFixed(1)+'" r="4" fill="var(--text)" stroke="var(--bg2)" stroke-width="1.5"/><text x="'+Math.min(W-P.r-30,Math.max(P.l+30,px)).toFixed(1)+'" y="'+(py-7).toFixed(1)+'" text-anchor="middle" font-size="8.5" fill="var(--text2)">peak '+pk[0]+'%</text>';}
   return '<svg data-szc-g viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block;font-family:\'JetBrains Mono\',monospace" role="img" aria-label="growth per year vs risk per trade">'+g+'</svg>';}
 function szcInner(id){const c=(window._rtsCache||{})[String(id)];
-  const hd=r=>'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px"><span style="font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px">SIZE IT CAN CARRY</span>'+(r||'')+'</div>';
+  const hd=(r,inf)=>'<div data-szc-hd style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 4px;font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px">1F '+(inf?('<span data-infopop="'+encodeURIComponent(inf)+'" style="cursor:pointer;font-weight:400;color:var(--text5);font-size:9px;user-select:none">\u24D8</span> '):'')+'SIZE IT CAN CARRY'+(r||'')+'</div>';
   const msg=t=>hd()+'<div class="rts-msg">'+t+'</div>';
   if(!c||c.st==='loading')return msg('Reading the sizing read ...');
   if(c.st==='err')return msg('Could not read the sizing read: '+_rtsEsc(c.why));
@@ -6682,22 +6683,25 @@ function szcInner(id){const c=(window._rtsCache||{})[String(id)];
   const ST=Z.st||{},have=['wf','lb','both'].filter(q=>ST[q]);if(!have.length)return msg('No stretch in the sizing read.');
   let k=_szcPref();if(!ST[k])k=have[0];const T=ST[k];
   const lab={wf:'WF',lb:'LB',both:'ALL'};
-  const tg='<span style="margin-left:auto;display:inline-flex;gap:1px;padding:1px;border-radius:7px;background:color-mix(in srgb,var(--border) 30%,transparent)">'+have.map(q=>'<span data-szc-st="'+q+'" data-szc-id="'+_rtsEsc(id)+'" title="'+({wf:'walk-forward (the fit)',lb:'lockbox (sealed)',both:'walk-forward + lockbox chained'})[q]+'" style="cursor:pointer;user-select:none;padding:2px 8px;border-radius:6px;font-size:9px;letter-spacing:.6px;'+(q===k?'background:var(--bg1);color:var(--text);font-weight:600':'color:var(--text4)')+'">'+lab[q]+'</span>').join('')+'</span>';
+  const tg=_tbDD(lab[k],have.map(q=>'<button type="button" data-szc-st="'+q+'" data-szc-id="'+_rtsEsc(id)+'" class="'+(q===k?'active':'')+'" title="'+({wf:'walk-forward (the fit)',lb:'lockbox (sealed)',both:'walk-forward + lockbox chained'})[q]+'">'+lab[q]+'</button>').join(''));
   const win='<span style="font-size:9px;color:var(--text4)">'+_rtsEsc(T.from||'')+' &ndash; '+_rtsEsc(T.to||'')+' &middot; '+(T.n||0)+' trades &middot; $100k compounding</span>';
   const half=+T.half_go,cap=v=>(v!=null&&half>0&&Math.abs(+v-half)<0.006)?'*':'';
   const capd=['safe_bad_20','safe_real_20','safe_bad_30','safe_real_30'].some(q=>cap(T[q]));
   const hv=v=>'<span style="color:var(--text)">'+_szcN(v)+cap(v)+' %</span>';
   const safeL='Safe risk/trade: DD 20 % &rarr; '+hv(T.safe_bad_20)+' (bad luck) to '+hv(T.safe_real_20)+' (real order); DD 30 % &rarr; '+hv(T.safe_bad_30)+' to '+hv(T.safe_real_30)
-    +(capd?' <span style="color:var(--text5)">(* capped at half the real-order growth peak: '+_szcN(T.go,1)+' % / 2)</span>':'');
+    +(capd?' <span style="color:var(--text5)">*</span>':'');
   const LA=Z.lb_at||{};
   const lbL=(k==='wf'&&(LA.safe_bad_20||LA.safe_real_20))?('Lockbox at those sizes: '+[['safe_bad_20','DD 20 % bad luck'],['safe_real_20','DD 20 % real order'],['safe_bad_30','DD 30 % bad luck'],['safe_real_30','DD 30 % real order']].filter(q=>LA[q[0]]).map(q=>{const v=LA[q[0]];return '<span title="'+q[1]+'">'+_szcN(v.risk)+' % &rarr; ROC '+_szcRoc(v.roc)+' %/yr, DD '+_szcN(v.dd,1)+' %</span>';}).join(' &middot; ')):'';
   const fx=T.fixed||{},r1=T.r1||{};
   const bothL=lab[k]+' sizings: Fixed 1 contract ROC '+_szcRoc(fx.roc)+' %/yr, DD '+_szcN(fx.dd,1)+' % &middot; Fixed 1 % risk ROC '+_szcRoc(r1.roc)+' %/yr, DD '+_szcN(r1.dd,1)+' %';
   const key='<div style="font-size:9px;color:var(--text5);margin:2px 0 0">solid = trades in their real order &middot; dashed = bad luck (95th worst of '+(Z.sims||1000)+' reshuffles) &middot; dots = where each hits 20 / 30 % &middot; shaded = safe zone (bad-luck DD under 20 %)</div>';
-  return hd(win+tg)
-    +'<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start"><div style="flex:1.45 1 260px;min-width:0"><div style="font-size:9px;color:var(--text4);margin:0 0 2px">WORST DRAWDOWN vs RISK PER TRADE</div>'+_szcDD(T)+'</div>'
-    +'<div style="flex:1 1 200px;min-width:0"><div style="font-size:9px;color:var(--text4);margin:0 0 2px">GROWTH %/YR (MEDIAN) vs RISK</div>'+_szcG(T)+'</div></div>'+key
-    +'<div data-szc-nums style="font-size:11px;color:var(--text2);line-height:1.65;margin:6px 2px 0">'+safeL+(lbL?'<br>'+lbL:'')+'<br><span style="color:var(--text4)">'+bothL+(stopsL?' &middot; '+stopsL:'')+'</span></div>';}
+  const inf='<div style="color:var(--text2)">How much risk per trade the strategy\u2019s own trades can carry: the trade list re-sized from 0.1 to 20 % risk per trade, compounding $100k. Left: worst drawdown against risk. Right: growth per year (median) against risk.</div>'
+    +'<div style="margin-top:8px;padding-top:7px;border-top:1px solid color-mix(in srgb,var(--border) 60%,transparent);color:var(--text3)">'+win+'<br>solid = trades in their real order &middot; dashed = bad luck (95th worst of '+(Z.sims||1000)+' reshuffles) &middot; dots = where each hits 20 / 30 % &middot; shaded = safe zone (bad-luck DD under 20 %)'+(stopsL?'<br>'+stopsL:'')+(capd?'<br>* capped at half the real-order growth peak: '+_szcN(T.go,1)+' % / 2':'')+'</div>';
+  const cl='font-size:8.5px;color:var(--text4);margin:0 0 2px';
+  return hd(tg,inf)
+    +'<div data-szc-nums style="font-size:9.5px;color:var(--text3);line-height:1.6;margin:0 0 6px">'+safeL+(lbL?'<br>'+lbL:'')+'<br><span style="color:var(--text4)">'+bothL+'</span></div>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start"><div style="flex:1.45 1 260px;min-width:0"><div style="'+cl+'">Worst drawdown vs risk per trade</div>'+_szcDD(T)+'</div>'
+    +'<div style="flex:1 1 200px;min-width:0"><div style="'+cl+'">Growth %/yr (median) vs risk</div>'+_szcG(T)+'</div></div>';}
 function szcPanelHtml(d){if(!rtsHasWf(d))return '';const id=String(d.id);
   if(!(window._rtsCache||{})[id])setTimeout(()=>rtsLoad(id),0);
   return '<div class="rts-panel" data-szc-run="'+id+'">'+szcInner(id)+'</div>';}
@@ -19188,7 +19192,9 @@ window._projSurf3D=function(D,W,H,yaw,pitch,zhF){
   if(isPts){D.P.forEach(p=>{if(p[2]<zmn)zmn=p[2];if(p[2]>zmx)zmx=p[2];});zmn=Math.min(0,zmn);zmx=Math.max(0,zmx);}
   else{for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){if(Z[i][j]<zmn)zmn=Z[i][j];if(Z[i][j]>zmx)zmx=Z[i][j];}}
   const zsp=(zmx-zmn)||1,zn=(i,j)=>(Z[i][j]-zmn)/zsp;
-  const rampC=v=>{const m=Math.max(Math.abs(zmn),Math.abs(zmx))||1,t=Math.max(-1,Math.min(1,v/m));const neg=[226,75,74],pos=[31,186,124],mid=[56,63,76],c=t>=0?pos:neg,a=Math.abs(t);return 'rgb('+Math.round(mid[0]+(c[0]-mid[0])*a)+','+Math.round(mid[1]+(c[1]-mid[1])*a)+','+Math.round(mid[2]+(c[2]-mid[2])*a)+')';};
+  const rampC=(v,k)=>{const m=Math.max(Math.abs(zmn),Math.abs(zmx))||1,t=Math.max(-1,Math.min(1,v/m));const neg=[226,75,74],pos=[31,186,124],mid=[56,63,76],c=t>=0?pos:neg,a=Math.abs(t),q=k||1,f=x=>Math.max(0,Math.min(255,Math.round(x*q)));return 'rgb('+f(mid[0]+(c[0]-mid[0])*a)+','+f(mid[1]+(c[1]-mid[1])*a)+','+f(mid[2]+(c[2]-mid[2])*a)+')';};
+  const _shd=(i,j)=>Math.max(0.55,Math.min(1.25,0.86+0.55*(((zn(i,j)+zn(i+1,j))/2)-((zn(i,j+1)+zn(i+1,j+1))/2))));
+  const _unt=(i,j)=>{const I=D.I;return !!(I&&((I[i]&&(I[i][j]||I[i][j+1]))||(I[i+1]&&(I[i+1][j]||I[i+1][j+1]))));};
   const fmt$=v=>(v<0?'-$':'$')+Math.abs(Math.round(v)).toLocaleString();
   const _hr=v=>Number.isInteger(+v)?v:(+v).toFixed(2);
   const cs=Math.cos(yaw),sn=Math.sin(yaw),ci=(nx-1)/2,cj=(ny-1)/2;
@@ -19211,14 +19217,15 @@ window._projSurf3D=function(D,W,H,yaw,pitch,zhF){
     s+='<polygon points="'+fl.map(c=>PX(c[0],c[1]).toFixed(1)+','+PY(c[0],c[1],0).toFixed(1)).join(' ')+'" fill="rgb(150,157,170)" fill-opacity="0.07" stroke="none"/>';
     fl.forEach(c=>{s+='<line x1="'+PX(c[0],c[1]).toFixed(1)+'" y1="'+PY(c[0],c[1],0).toFixed(1)+'" x2="'+PX(c[0],c[1]).toFixed(1)+'" y2="'+PY(c[0],c[1],zn(c[0],c[1])).toFixed(1)+'" stroke="var(--border)" stroke-width="0.5" opacity="0.4" stroke-dasharray="2,2"/>';});
     const order=[];for(let i=0;i<nx-1;i++)for(let j=0;j<ny-1;j++)order.push([i,j,V(i+0.5,j+0.5)]);order.sort((a,b)=>a[2]-b[2]);
-    order.forEach(q=>{const i=q[0],j=q[1],avg=(Z[i][j]+Z[i+1][j]+Z[i+1][j+1]+Z[i][j+1])/4,tip=(D.xl||'x')+' '+_hr(xv[i])+'–'+_hr(xv[i+1])+'<br>'+(D.yl||'y')+' '+_hr(yv[j])+'–'+_hr(yv[j+1])+'<br>avg net <b>'+fmt$(avg)+'</b>';s+='<polygon points="'+PX(i,j).toFixed(1)+','+PY(i,j,zn(i,j)).toFixed(1)+' '+PX(i+1,j).toFixed(1)+','+PY(i+1,j,zn(i+1,j)).toFixed(1)+' '+PX(i+1,j+1).toFixed(1)+','+PY(i+1,j+1,zn(i+1,j+1)).toFixed(1)+' '+PX(i,j+1).toFixed(1)+','+PY(i,j+1,zn(i,j+1)).toFixed(1)+'" fill="'+rampC(avg)+'" opacity="0.95" stroke="rgba(10,14,20,0.5)" stroke-width="0.5" data-tip="'+tip+'"/>';});
+    order.forEach(q=>{const i=q[0],j=q[1],avg=(Z[i][j]+Z[i+1][j]+Z[i+1][j+1]+Z[i][j+1])/4,tip=(D.xl||'x')+' '+_hr(xv[i])+'–'+_hr(xv[i+1])+'<br>'+(D.yl||'y')+' '+_hr(yv[j])+'–'+_hr(yv[j+1])+'<br>avg net <b>'+fmt$(avg)+'</b>';s+='<polygon points="'+PX(i,j).toFixed(1)+','+PY(i,j,zn(i,j)).toFixed(1)+' '+PX(i+1,j).toFixed(1)+','+PY(i+1,j,zn(i+1,j)).toFixed(1)+' '+PX(i+1,j+1).toFixed(1)+','+PY(i+1,j+1,zn(i+1,j+1)).toFixed(1)+' '+PX(i,j+1).toFixed(1)+','+PY(i,j+1,zn(i,j+1)).toFixed(1)+'" fill="'+rampC(avg,_shd(i,j))+'" opacity="'+(_unt(i,j)?0.5:0.95)+'" stroke="rgba(10,14,20,0.5)" stroke-width="0.5" data-tip="'+tip+'"/>';});
     const _wl=(i0,j0,i1,j1,wo)=>{s+='<polygon data-p3wall="1" points="'+PX(i0,j0).toFixed(1)+','+PY(i0,j0,zn(i0,j0)).toFixed(1)+' '+PX(i1,j1).toFixed(1)+','+PY(i1,j1,zn(i1,j1)).toFixed(1)+' '+PX(i1,j1).toFixed(1)+','+PY(i1,j1,0).toFixed(1)+' '+PX(i0,j0).toFixed(1)+','+PY(i0,j0,0).toFixed(1)+'" fill="rgb(150,157,170)" fill-opacity="'+wo.toFixed(2)+'" stroke="rgb(150,157,170)" stroke-opacity="0.35" stroke-width="0.4" pointer-events="none"/>';};const _jf=(cs>=0?ny-1:0),_if=(sn>=0?nx-1:0);for(let i=0;i<nx-1;i++)_wl(i,_jf,i+1,_jf,0.2+0.16*Math.abs(cs));for(let j=0;j<ny-1;j++)_wl(_if,j,_if,j+1,0.2+0.16*Math.abs(sn));
     let mi=0,mj=0;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)if(Z[i][j]>Z[mi][mj]){mi=i;mj=j;}
-    s+='<circle cx="'+PX(mi,mj).toFixed(1)+'" cy="'+PY(mi,mj,zn(mi,mj)).toFixed(1)+'" r="2.6" fill="#27c08a"/><text x="'+PX(mi,mj).toFixed(1)+'" y="'+(PY(mi,mj,zn(mi,mj))-6).toFixed(1)+'" text-anchor="middle" font-size="8" font-weight="700" fill="#27c08a">peak '+fmt$(zmx)+'</text>';
+    s+='<circle cx="'+PX(mi,mj).toFixed(1)+'" cy="'+PY(mi,mj,zn(mi,mj)).toFixed(1)+'" r="2.6" fill="#27c08a"/><text x="'+PX(mi,mj).toFixed(1)+'" y="'+(PY(mi,mj,zn(mi,mj))-6).toFixed(1)+'" text-anchor="middle" font-size="8" fill="#27c08a">peak '+fmt$(zmx)+'</text>';
+    if(D.ch&&(D.ch[0]!==mi||D.ch[1]!==mj)&&Z[D.ch[0]]&&Z[D.ch[0]][D.ch[1]]!=null){const hx=PX(D.ch[0],D.ch[1]),hy=PY(D.ch[0],D.ch[1],zn(D.ch[0],D.ch[1]));s+='<line x1="'+hx.toFixed(1)+'" y1="'+hy.toFixed(1)+'" x2="'+hx.toFixed(1)+'" y2="'+(hy-14).toFixed(1)+'" stroke="var(--yellow)" stroke-width="1" stroke-dasharray="2,2"/><circle cx="'+hx.toFixed(1)+'" cy="'+hy.toFixed(1)+'" r="2.4" fill="var(--yellow)"/><text x="'+hx.toFixed(1)+'" y="'+(hy-17).toFixed(1)+'" text-anchor="middle" font-size="8" fill="var(--yellow)">champion</text>';}
   }
   const _x0=isPts?D.x0:xv[0],_x1=isPts?D.x1:xv[nx-1],_y0=isPts?D.y0:yv[0],_y1=isPts?D.y1:yv[ny-1];
-  s+='<text x="'+PX((nx-1)/2,ny-1).toFixed(1)+'" y="'+(PY((nx-1)/2,ny-1,0)+13).toFixed(1)+'" text-anchor="middle" font-size="8" font-weight="700" fill="var(--text3)">'+(D.xl||'x')+' '+_hr(_x0)+' → '+_hr(_x1)+'</text>';
-  s+='<text x="'+PX(nx-1,(ny-1)/2).toFixed(1)+'" y="'+(PY(nx-1,(ny-1)/2,0)+13).toFixed(1)+'" text-anchor="middle" font-size="8" font-weight="700" fill="var(--text3)">'+(D.yl||'y')+' '+_hr(_y0)+' → '+_hr(_y1)+'</text>';
+  s+='<text x="'+PX((nx-1)/2,ny-1).toFixed(1)+'" y="'+(PY((nx-1)/2,ny-1,0)+13).toFixed(1)+'" text-anchor="middle" font-size="8" fill="var(--text3)">'+(D.xl||'x')+' '+_hr(_x0)+' → '+_hr(_x1)+'</text>';
+  s+='<text x="'+PX(nx-1,(ny-1)/2).toFixed(1)+'" y="'+(PY(nx-1,(ny-1)/2,0)+13).toFixed(1)+'" text-anchor="middle" font-size="8" fill="var(--text3)">'+(D.yl||'y')+' '+_hr(_y0)+' → '+_hr(_y1)+'</text>';
   s+='<text x="8" y="13" font-size="8" fill="var(--text3)">'+fmt$(zmx)+' peak</text><text x="8" y="24" font-size="8" fill="var(--text4)">'+fmt$(zmn)+' trough</text>';
   return s;
 };
@@ -19227,17 +19234,26 @@ window._wireSurf3D=function(root){
     if(svg._orbWired)return;svg._orbWired=1;
     let D=null;try{D=JSON.parse(decodeURIComponent(svg.getAttribute('data-s3d')||''));}catch(_){}
     if(!D)return;
-    const vb=(svg.getAttribute('viewBox')||'0 0 560 300').split(/\s+/).map(Number),W=vb[2]||560,H=vb[3]||300;
-    const Y0=Math.PI/4,P0=0.5,ZH0=0.34;let yaw=Y0,pitch=P0,zhF=ZH0,drag=null;
+    const vb=(svg.getAttribute('viewBox')||'0 0 560 300').split(/\s+/).map(Number);let W=vb[2]||560,H=vb[3]||300;
+    const Y0=Math.PI/4,P0=0.5,ZH0=0.34;let yaw=Y0,pitch=P0,zhF=ZH0,drag=null,_raf=0;
     const draw=()=>{svg.innerHTML=window._projSurf3D(D,W,H,yaw,pitch,zhF);};
-    svg.style.cursor='grab';svg.style.touchAction='none';
-    svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,yaw:yaw,pitch:pitch};svg.style.cursor='grabbing';try{svg.setPointerCapture(e.pointerId);}catch(_){}e.preventDefault();});
-    svg.addEventListener('pointermove',e=>{if(!drag)return;yaw=drag.yaw+(e.clientX-drag.x)*0.008;pitch=Math.max(0.18,Math.min(0.95,drag.pitch+(e.clientY-drag.y)*0.003));draw();});
+    const sched=()=>{if(_raf)return;_raf=requestAnimationFrame(()=>{_raf=0;draw();});};
+    // owner 12-11 ("axis labels, numbers, peak ... are stretched and dont reformat", "controls feel wonky"): the tile is DRAWN at its
+    //   real size (the view box follows the tile), so nothing is stretched and 8 px text is 8 px at any width - before and after a turn.
+    const fit=()=>{if(!svg.isConnected)return;const r=svg.getBoundingClientRect(),w=Math.round(r.width),h=Math.round(r.height);if(w<80||h<60)return;
+      if(svg._fw===w&&svg._fh===h)return;svg._fw=w;svg._fh=h;W=w;H=h;svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('preserveAspectRatio','xMidYMid meet');draw();};
+    try{new ResizeObserver(()=>fit()).observe(svg);}catch(_){}
+    setTimeout(fit,80);setTimeout(fit,700);
+    svg.style.cursor='grab';svg.style.touchAction='none';svg.style.userSelect='none';svg.style.webkitUserSelect='none';
+    // a drag turns it only after 4 px of travel (a click or double-click never nudges it); redraws once per frame
+    svg.addEventListener('pointerdown',e=>{if(e.button)return;drag={x:e.clientX,y:e.clientY,yaw:yaw,pitch:pitch,on:0};});
+    svg.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+      if(!drag.on){if(Math.abs(dx)+Math.abs(dy)<4)return;drag.on=1;svg.style.cursor='grabbing';try{svg.setPointerCapture(e.pointerId);}catch(_){}}
+      yaw=drag.yaw+dx*0.006;pitch=Math.max(0.18,Math.min(0.95,drag.pitch+dy*0.004));sched();});
     const end=e=>{if(!drag)return;drag=null;svg.style.cursor='grab';try{svg.releasePointerCapture(e.pointerId);}catch(_){}};
     svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
-    // no dbl-click reset here — double-click is reserved for opening the fullscreen view (global);
-    //   the fullscreen modal has its own ↺ reset. Wheel still exaggerates the height inline.
-    svg.addEventListener('wheel',e=>{e.preventDefault();zhF=Math.max(0.08,Math.min(0.8,zhF*(e.deltaY<0?1.12:0.89)));draw();},{passive:false});
+    // no dbl-click reset here - double-click opens the fullscreen view. SHIFT + wheel changes the height; a plain wheel scrolls the page.
+    svg.addEventListener('wheel',e=>{if(!e.shiftKey)return;e.preventDefault();const dl=e.deltaY||e.deltaX;zhF=Math.max(0.08,Math.min(0.8,zhF*(dl<0?1.12:0.89)));sched();},{passive:false});
   });
 };
 window.expandSurface3D=function(host){
@@ -30188,7 +30204,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       const defs='<defs><linearGradient id="'+_gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgb('+g1.map(Math.round).join(',')+')"/><stop offset="0.5" stop-color="rgb('+g2.map(Math.round).join(',')+')"/><stop offset="1" stop-color="rgb('+g3.map(Math.round).join(',')+')"/></linearGradient></defs>';
       // orbit payload for the ⛶ drag-to-rotate view (window.expandSurface3D): the binned Z grid
       //   + axes — small (≤ ~12×12 numbers), so the modal can re-project it at any yaw/pitch.
-      const _s3d=encodeURIComponent(JSON.stringify({Z:Z.map(r=>r.map(v=>Math.round(v))),xv:xv,yv:yv,
+      const _s3d=encodeURIComponent(JSON.stringify({Z:Z.map(r=>r.map(v=>Math.round(v))),xv:xv,yv:yv,I:interp.map(r=>r.map(v=>v?1:0)),ch:((bpx&&typeof bpx[xk]==='number'&&typeof bpx[yk]==='number')?[near(xv,bpx[xk]),near(yv,bpx[yk])]:null),
         xl:_pp(xk),yl:_pp(yk),title:(tag?tag+' ':'')+'PARAM SURFACE 3-D · '+_pp(xk)+' × '+_pp(yk)}));
       // When this surface IS the 2H tile (hm3d toggle on), it carries the param pickers +
       //   a ▦ 2D chip so you can flip back — the standalone 2J keeps its lean header.
@@ -35109,11 +35125,11 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         _eq1aArgs={V:_vLbWarm(d),folds:d.top10_results,eqxA:_eqxA};try{const _dd0=_1aDailyOfDoc(d);if(_dd0)window._1aDaily[String(d.id)]=_dd0;}catch(_e1){}
         _tP.rs=runSeriesPanelHtml(d)||'';_tP.sz=szcPanelHtml(d)||'';_tP.mo=monthlyPnlHtml(d.regime,mlt,_V,d.id)||'';_tP.wf=isOosFoldsHtml(d,mlt)||'';_tP.st=stressPanelHtml(d.stress,mlt,'1D',_dscope)||'';
         _eqRest=''
-          +_tP.sz   // board 293: SIZE IT CAN CARRY (series/sizing) - owner 12-11 "where's the size graph": first card under the 1A chart
           +_tP.rs   // owner 11-22 board 131/132: WF P&L CURVE | DAILY + SIZING (series/wf)
           +(_tP.mo?'<div style="margin-top:9px">'+_tP.mo+'</div>':'')
           +(_tP.wf?'<div style="margin-top:4px"><div id="res-step-5" style="scroll-margin-top:64px"></div>'+_tP.wf+'</div>':'')
-          +(_tP.st?'<div style="margin-top:5px">'+_tP.st+'</div>':'');
+          +(_tP.st?'<div style="margin-top:5px">'+_tP.st+'</div>':'')
+          +_tP.sz;  // board 293 SIZE IT CAN CARRY (series/sizing) - owner 12-11: its own numbered pane, 1F, under 1D
         _eqInner=_eqChart+_eqRest;
         _panelEquity='<div style="'+_card+';height:100%;box-sizing:border-box"><div style="font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px;margin-bottom:6px">1A '+_eqcInfo+' CHAMPION EQUITY</div>'+_eqInner+'</div>';
         // (hoisted above _inS2 below: that flag asks whether the 1E matrix card exists,
@@ -35487,6 +35503,10 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       const _colCard=(inner,ck,fx)=>(inner&&inner.replace(/\s/g,''))?('<div style="flex:'+fx+';min-width:0"><div data-ck="'+ck+'" style="'+_colStyle+'">'+inner+'</div></div>'):'';
       const _nbInner=(nbHtml&&nbHtml.replace(/\s/g,''))?(_numHdr('2I','🎯 NEIGHBOUR ROBUSTNESS',nbTip,nbSub)+nbHtml):'';
       // 3-D EXPLORER inner (2E/2F/2G via chips) — content only, no per-tile card (it stacks in col 3).
+      const _pboR=(d.validate&&d.validate.pbo&&d.validate.pbo.pbo!=null)?d.validate.pbo.pbo:((d.pbo&&d.pbo.pbo!=null)?d.pbo.pbo:null);
+      const _s2Verd=[(nbSub?('<b style="color:var(--green)">'+nbSub+'</b>'):''),
+        (d.plateau_pick?('plateau '+(d.plateau_pick.same_as_best?'<b style="color:var(--green)">agrees</b>':'<b style="color:var(--text3)">differs</b>')):''),
+        (_pboR!=null?('PBO <b style="color:'+(_pboR<=0.3?'var(--green)':_pboR<=0.5?'var(--yellow)':'var(--red)')+'">'+Math.round(_pboR*100)+'%</b>'):'<span title="Not measured — a single-config run has nothing for CSCV to rank, so the selection-luck check was skipped rather than passed.">PBO <b style="color:var(--text5)">n/a</b></span>')].filter(function(x){return x;}).join(' <span style="color:var(--text5)">·</span> ');
       const _p3opts=[['h','⛰ SURFACE',_hm],['i','⛰ SURFACE 2',_p3d],['j','• SCATTER',_sc]].filter(o=>o[2]&&o[2].replace(/\s/g,''));
       const _p3v=(function(){const w=APREF.p3view;return _p3opts.some(o=>o[0]===w)?w:(_p3opts.length?_p3opts[0][0]:null);})();
       const _p3cur=(_p3opts.filter(o=>o[0]===_p3v)[0]||[])[2]||'';
@@ -35494,8 +35514,20 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       // v64.40 (owner): the separate 3-D EXPLORER label row is GONE — the view chips + the
       //   explorer info ride the ACTIVE panel's own title row (spliced into its first header
       //   div, which is single-level for all three panels).
-      const _p3ex='the same config space in 3-D — height and colour = the chart metric. SURFACE = the strongest param pair, SURFACE 2 = the next pair, SCATTER = every sampled config as a dot. Click-hold to spin, scroll to exaggerate, double-click for fullscreen orbit.';
-      const _p3inner=_p3cur?_p3cur.replace('</div>','<span style="margin-left:auto;display:inline-flex;gap:4px;align-items:center;flex-shrink:0">'+_infoIc('<div style="color:var(--text2)">'+_p3ex+'</div>')+_p3chips+'</span></div>'):'';
+      const _p3ex='the same config space in 3-D — height and colour = the chart metric. SURFACE = the strongest param pair, SURFACE 2 = the next pair, SCATTER = every sampled config as a dot. Drag to turn it, SHIFT + scroll changes the height, double-click opens the full-screen view. Faded tiles were never tested (filled in from their neighbours).';
+      // owner 12-11: ONE view menu on 2E (SURFACE / SURFACE 2 / SCATTER, each 3D or FLAT), the parameter pickers right beside it (not floating in
+      //   the chart corner), the info icon after the chart number like every other tile, and the section finding on its own line under the title.
+      const _p3mode=((_p3v==='j')?_sc3dOn:_hm3dOn)?1:0,_p3lab={h:'SURFACE',i:'SURFACE 2',j:'SCATTER'};
+      const _p3pick=_p3opts.length?_tbDD((_p3lab[_p3v]||'')+' \u00b7 '+(_p3mode?'3D':'FLAT'),_p3opts.map(o=>[1,0].map(m=>'<span data-p3pick="'+o[0]+m+'"'+((o[0]===_p3v&&m===_p3mode)?' data-tbon="1"':'')+' style="cursor:pointer;display:block;padding:5px 12px;font-size:9px;white-space:nowrap;user-select:none">'+_p3lab[o[0]]+' \u00b7 '+(m?'3D':'FLAT')+'</span>').join('')).join('')):'';
+      const _p3inner=(function(){if(!_p3cur)return '';
+        const tg=_cfgN+'E',e0=_p3cur.indexOf('</div>'),s0=_p3cur.indexOf('>'+tg+' ');
+        if(e0<0||s0<0||s0>e0)return _p3cur.replace('</div>',_p3pick+'</div>');
+        let inner=_p3cur.slice(s0+2+tg.length,e0),body=_p3cur.slice(e0+6),pick='';
+        const lt=inner.indexOf('<');inner=lt<0?'':inner.slice(lt);
+        inner=inner.replace(/<span style="font-weight:400;color:var\(--text[45]\);font-size:8px">[^<]*<\/span>/g,'').replace(/<span data-(?:hm3d|sc3d)="[01]"[^>]*>[^<]*<\/span>/g,'');
+        body=body.replace(/<div style="position:absolute;top:6px;right:8px;[^>]*>([\s\S]*?)<\/div>/,function(m,g){pick=g;return '';});
+        const fnd=_s2Verd?('<div data-p3find style="font-size:9px;color:var(--text4);margin:-2px 0 6px">'+_s2Verd+'</div>'):'';
+        return '<div data-p3hdr style="margin:8px 0 6px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px;min-height:22px">'+tg+' '+_infoIc('<div style="color:var(--text2)">'+_p3ex+'</div>')+' PARAM '+(_p3v==='j'?'SCATTER':'SURFACE')+inner+pick+_p3pick+'</div>'+fnd+body;})();
       // 2H SURROGATE BAKE-OFF inner (#31 P1): surrogatePanelHtml returns '' for absent/undefined
       //   (old runs render byte-identical); {error:...} → a one-line muted note via _surrErr.
       // #36: 🎯 badge — was THIS run's search model-steered? v64.40 (owner): rides UNDER the
@@ -35540,10 +35572,6 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       const _col2xM=_stack([_barsInner,_surrInner,_topInner]);
       // §2 header verdict line (redesign #22): the cluster question answered up front —
       //   neighbours held / plateau agreement / PBO, colored, before any chart is read.
-      const _pboR=(d.validate&&d.validate.pbo&&d.validate.pbo.pbo!=null)?d.validate.pbo.pbo:((d.pbo&&d.pbo.pbo!=null)?d.pbo.pbo:null);
-      const _s2Verd=[(nbSub?('<b style="color:var(--green)">'+nbSub+'</b>'):''),
-        (d.plateau_pick?('plateau '+(d.plateau_pick.same_as_best?'<b style="color:var(--green)">agrees</b>':'<b style="color:var(--text3)">differs</b>')):''),
-        (_pboR!=null?('PBO <b style="color:'+(_pboR<=0.3?'var(--green)':_pboR<=0.5?'var(--yellow)':'var(--red)')+'">'+Math.round(_pboR*100)+'%</b>'):'<span title="Not measured — a single-config run has nothing for CSCV to rank, so the selection-luck check was skipped rather than passed.">PBO <b style="color:var(--text5)">n/a</b></span>')].filter(function(x){return x;}).join(' <span style="color:var(--text5)">·</span> ');
       // (v64.5: the LEGACY §2 copy builder — every chart re-tagged L2x — is DELETED; the LEGACY
       //  block itself was retired from the CLASSIC view in v64.4.)
       // regHtml (regime report card + monthly P&L) moved into §1 (under the WF folds) per request.
@@ -36228,7 +36256,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         _funnel=_fHd('1','#1d9e75','Performance &amp; Validation','does it make money, and does it hold on unseen data?')
           +_summaryPanel+'<div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px"><div style="flex:1.7 1 360px;min-width:0">'+_panelEquity+'</div><div style="flex:1 1 280px;min-width:0">'+_panelMatrix+_panelRegime+'</div><div style="flex:1.1 1 300px;min-width:0">'+_distTile+'</div></div>'
           +((_sec2&&_sec2.replace(/\s/g,''))?_sec2:'')
-          +_fHd('2','#7f77dd','Config Robustness',(_s2Verd||'is the winning config a cluster, not a lucky spike?'))
+          +_fHd('2','#7f77dd','Config Robustness',(_p3inner?'':(_s2Verd||'is the winning config a cluster, not a lucky spike?')))
           +(((_f2||'').replace(/\s/g,''))?_f2:('<div style="'+_card2+';margin-bottom:14px">'+_naTile('','CONFIG SEARCH','this run type did not sweep a parameter grid')+'</div>'))
           +_fHd('3','#d85a30','What Drives the Edge','which knobs matter, and can a model map the space?')
           +(((_f3||'').replace(/\s/g,''))?_f3:('<div style="'+_card2+';margin-bottom:14px">'+_naTile('','KNOB ANALYSIS','no per-knob data saved for this run')+'</div>'))
@@ -36660,7 +36688,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         +_sec('1','Strategy Performance','',_summaryPanel+_s1Fn())
         +_sec('2','In-sample','the candidate config & how it performed',_sec2)
         // §3 is a fixed slot too (universal layout): show an n/a card when the run swept no config grid.
-        +_sec('3','Configuration Analysis',(_s2Verd||'robust params — a cluster, not a lonely spike'),((_sec3&&_sec3.replace(/\s/g,''))?_sec3:('<div style="'+_card2+';margin-bottom:14px">'+_naTile('2A','CONFIG SEARCH','this run type did not sweep a parameter grid — no config landscape, top-configs table or robustness map to show')+'</div>')),_cfgN)
+        +_sec('3','Configuration Analysis',(_p3inner?'':(_s2Verd||'robust params — a cluster, not a lonely spike')),((_sec3&&_sec3.replace(/\s/g,''))?_sec3:('<div style="'+_card2+';margin-bottom:14px">'+_naTile('2A','CONFIG SEARCH','this run type did not sweep a parameter grid — no config landscape, top-configs table or robustness map to show')+'</div>')),_cfgN)
         // v64.40 (owner): the ML gate is stacked INSIDE the §2 card (col 3, under 2H) now — no standalone section.
         +_sec('4','Stress','profit spread across time, not one lucky stretch',_sec4,_strN)
         +_sec('8','Drawdown','size for the worst-case equity path',_sec8)
@@ -58466,6 +58494,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       // v64.14 (owner): [data-rsrow] slim HANDLE ROWS under the section-1 charts — dragging the
       //   bar resizes the chart row directly above it (heights persist via the ResizeObserver
       //   already watching that row). Replaces the native corner grip that sat on the y axis.
+      // owner 12-11 ("the line across the 2s dont line up"): in the 2A | 2B | 2C row the three charts end on one line - the shorter ones grow to
+      //   the lowest divider; dragging one divider moves the other two with it.
+      const _trioAlign=refG=>{try{root.querySelectorAll('[data-s2trio]').forEach(t=>{const gs=[].slice.call(t.querySelectorAll('[data-rsrow]')).filter(g=>g._rsRow&&g.offsetParent);
+        if(gs.length<2||(refG&&gs.indexOf(refG)<0))return;const tp=g=>g.getBoundingClientRect().top,ref=refG?tp(refG):Math.max.apply(null,gs.map(tp));
+        gs.forEach(g=>{const dd=Math.round(ref-tp(g));if(Math.abs(dd)>=1)g._rsRow.style.height=Math.max(60,g._rsRow.offsetHeight+dd)+'px';});});}catch(_e){}};
+      setTimeout(()=>_trioAlign(),450);setTimeout(()=>_trioAlign(),1500);
       root.querySelectorAll('[data-rsrow]').forEach(g=>{if(g.dataset.gw)return;g.dataset.gw='1';
         // drag target: the chart BOX (stashed at creation) — falling back to the previous
         //   sibling for the pre-boxed §1 rows. Dragging the outer panel instead of the box
@@ -58482,7 +58516,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         if(row&&!(row.classList&&row.classList.contains('rschart-box'))&&row.id!=='eq-rs'){
           const _p3=row.previousElementSibling;
           if(_p3&&((_p3.classList&&_p3.classList.contains('rschart-box'))||_p3.id==='eq-rs'))row=_p3;}
-        if(!row)return;
+        if(!row)return;g._rsRow=row;
         const px=s=>{const m=/([0-9.]+)px/.exec(s||'');return m?+m[1]:null;};
         g.addEventListener('pointerdown',e=>{e.preventDefault();
           const y0=e.clientY,h0=row.offsetHeight;
@@ -58490,7 +58524,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const mv=ev=>{row.style.height=Math.max(mn,Math.min(mx,h0+(ev.clientY-y0)))+'px';};
           const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);
             // an aspect-locked chart rebuilds itself in the dragged shape the moment the drag ends
-            if(row&&typeof row._kaCommit==='function')row._kaCommit();};
+            if(row&&typeof row._kaCommit==='function')row._kaCommit();_trioAlign(g);};
           window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);});});
       // v64.16 (owner): [data-vsplit] vertical splitter bars between the S1 tiles — dragging
       //   trades width between the two neighbouring tiles (both move, no gap). On first drag all
@@ -61691,6 +61725,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       content.querySelectorAll('[data-diagchip]').forEach(b=>{b.onclick=()=>{window._diagOpenKey=(window._diagOpenKey===b.dataset.diagchip)?null:b.dataset.diagchip;if(APREF.rtSlot&&APREF.rtSlot.chk&&APREF.rtSlot.chk!=='read')savePref('rtSlot',Object.assign({},APREF.rtSlot,{chk:'read'}));renderApp();};});
       // §2 3-D explorer chips (redesign #24): pick which 3-D view the single tile renders
       content.querySelectorAll('[data-p3view]').forEach(b=>{b.onclick=()=>{savePref('p3view',b.dataset.p3view);renderApp();};});
+      content.querySelectorAll('[data-p3pick]').forEach(b=>{b.onclick=()=>{const v=b.dataset.p3pick,k=v.charAt(0),m=+v.slice(1)?1:0;savePref('p3view',k);savePref(k==='j'?'sc3d':'hm3d',m);renderApp();};});
       // compact-pass expanders (#29/#30/#32): 2F table · §3 candidates table · 2L charts
       content.querySelectorAll('[data-cfgtbl]').forEach(b=>{b.onclick=()=>{savePref('cfgTblOpen',APREF.cfgTblOpen?0:1);renderApp();};});
       content.querySelectorAll('[data-seldetail]').forEach(b=>{b.onclick=()=>{savePref('selDetail',APREF.selDetail?0:1);renderApp();};});
