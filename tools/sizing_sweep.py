@@ -68,6 +68,7 @@ GRID = tuple([round(0.1 * k, 2) for k in range(1, 41)] + [round(4.0 + 0.5 * k, 2
 NOT_ELIGIBLE = "no stop - not eligible"                    # the strategy's CODE has no stop (stopless list)
 NOT_RECORDED = "Stop not recorded yet - sizing pending"    # the code has a stop the run's trades do not report yet
 NO_STOP_TAG = "no real stop in the trades"                 # a stop_check refusal (either label, by the list)
+SET_NONE_TAG = "the run's own settings set no stop"         # partial: the file's levels say no stop -> NOT_ELIGIBLE
 STOPLESS_JSON = os.path.join(ROOT, "tools", "data", "stopless_strategies.json")
 DOC_DD_MAX = 3.0          # store doc: DD curve 0.1 .. 3 %
 DOC_G_MAX = 16.0          # store doc: growth curve 0.1 .. 16 %
@@ -100,9 +101,48 @@ def stop_check(payload):
         return ("no real stop: risk comes from the median losing trade (risk_source %s, risk on %d of %d trades); "
                 "that proxy overstates 1%% risk ~2x, so a leverage curve on it would be wrong" % (rs, have, n))
     if have < MIN_STOP_COVER * n:
+        none = set_none(payload)
+        if none and have + none >= MIN_STOP_COVER * n:
+            return ("stops on only %d of %d trades (< %d%%): %s on %d of them%s - those trades have no stop to size "
+                    "off, so the run is not eligible" % (have, n, int(MIN_STOP_COVER * 100), SET_NONE_TAG, none,
+                                                         folds_line(payload)))
         return ("stops on only %d of %d trades (< %d%%); the rest would size off the median-loss proxy"
                 % (have, n, int(MIN_STOP_COVER * 100)))
     return None
+
+
+def set_none(payload):
+    """Trades whose stop the strategy's OWN levels report as none (e.g. NOISE #362 / #344: folds whose crowned params
+    have stop_mode 'off'), as opposed to trades whose stop was never read. risk_source 'stop' = every trade's levels
+    row was read (None = the file set no stop); 'stop_from_current_file' = only the matched trades were. -> int."""
+    tr = payload["trades"]
+    n = len(tr["p"])
+    have = sum(1 for v in tr["r"] if v is not None and float(v) > 0)
+    rs = payload.get("risk_source") or (payload.get("sizing") or {}).get("risk_source")
+    if rs == "stop":
+        return n - have
+    if rs == "stop_from_current_file":
+        m = (payload.get("risk_match") or {}).get("matched")
+        return max(0, int(m) - have) if m is not None else 0
+    return 0
+
+
+def folds_line(payload):
+    """' (folds 1, 7, 8 have none)' - the walk-forward folds with no stop on any trade, else ''."""
+    tr = payload["trades"]
+    fs = tr.get("f") or []
+    if not fs or len(fs) != len(tr["r"]):
+        return ""
+    tot, got = {}, {}
+    for f, r in zip(fs, tr["r"]):
+        tot[f] = tot.get(f, 0) + 1
+        if r is not None and float(r) > 0:
+            got[f] = got.get(f, 0) + 1
+    empty = sorted(f for f in tot if not got.get(f))
+    if not empty or len(tot) < 2:
+        return ""
+    return " (fold%s %s ha%s none)" % ("s" if len(empty) > 1 else "", ", ".join(str(f) for f in empty),
+                                       "ve" if len(empty) > 1 else "s")
 
 
 def stopless_files(path=STOPLESS_JSON):
@@ -540,7 +580,8 @@ def refused_doc(rid, why, stops=None, strategy=None):
     """A stop refusal says NOT_ELIGIBLE (the code has no stop: stopless list) or NOT_RECORDED (the file's stop is not
     in the trades yet); any other refusal keeps its own reason."""
     w = str(why)
-    lab = stop_label(strategy) if NO_STOP_TAG in w else w[:300]
+    # the run's own settings turn the stop off on part of its trades: the run has no stop there - not eligible
+    lab = NOT_ELIGIBLE if SET_NONE_TAG in w else (stop_label(strategy) if NO_STOP_TAG in w else w[:300])
     return {"v": 1, "state": "refused", "run": int(rid), "tool": TOOL,
             "built_at": dt.datetime.now(dt.timezone.utc).isoformat(),
             "why": lab, "detail": w[:600], "strategy": strategy, "stops": stops}

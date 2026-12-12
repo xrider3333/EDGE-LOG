@@ -27,9 +27,13 @@ WHAT EACH TRADE CARRIES (columnar, so the Firestore doc stays small):
   p       NET points at the run's own 1-contract unit, after the run's cost_pts (exactly the engine's chain value)
   z       the file's own per-trade size where it reports one (NOISE's tilt), else 1 - so p / z is per contract
   r       initial risk in points (|entry - initial stop|) from the strategy's return_levels rows, else null.
-          A pinned replay from before return_levels (2026-10-31) takes r from the CURRENT file run on the same tape,
-          folds, arm and params, matched on entry time + side (>= 95 pct must match or the run is refused);
-          risk_source on the doc and on sizing says which: stop / stop_from_current_file / median
+          A pinned replay from before return_levels (2026-10-31) takes r from the LEVELS OVERLAY first (board 293,
+          12-12): <REPLAY_WT>/<sha8>_lv = the pinned checkout with today's strategy file(s) copied in, replayed on
+          the same tape; every fold must verify AND every trade must equal the pinned one (entry, exit, side,
+          points, fold) - then r is the strategy's own stop (risk_source stop, risk_match.via pinned_overlay).
+          Else from the CURRENT file run with today's engine on the same tape, folds, arm and params, matched on
+          entry time + side (>= 95 pct must match or the run is refused): risk_source stop_from_current_file.
+          No stop either way: risk_source median.
   f       walk-forward fold number
 DAILY: {d: [YYYY-MM-DD], p: [$ a day at 1 contract], n: [trades closed that day]}, every weekday of the WF span,
 zero days included (the house four-numbers convention). A trade is dated by its EXIT on the New York session day
@@ -47,6 +51,11 @@ WHERE IT GOES
     python tools/run_trades_series.py 314 422 532 --write        ...and publish to Firestore
     python tools/run_trades_series.py --requests --write         serve the page's requests
     python tools/run_trades_series.py 335 --engine-root C:/EdgeLog/replay_wt/f681adb7 --tape <csv>
+
+ENV (a non-shared clone, e.g. the desktop's D: checkout): EDGELOG_SHARED = the data checkout (uploads, registry,
+the git dir --pin cuts worktrees from), EDGELOG_REPLAY_WT = where pinned / overlay checkouts go (default
+C:/EdgeLog/replay_wt), EDGELOG_TAPE_DIRS = extra dated-tape folders (os.pathsep list), EDGELOG_RUN_SERIES_DIR = the
+local json folder. tools/sizing_backfill.py drives all of this for a list of runs (board 293 backfills).
 
 Read-only on the master registry (find_master reads it; nothing writes it) and on optimizer_history.db. Never prints
 serviceAccount.json. Heavy: a 1m ETH run replays 8 folds of ~400k bars, minutes each; run many on the desktop.
@@ -86,11 +95,21 @@ for _p in ([ROOT] + ([_ER] if _ER else [])):
 
 UID = "IO0K35JpLIcH9YK4C0pMNYUzZOM2"
 OUT_DIR = os.environ.get("EDGELOG_RUN_SERIES_DIR", r"C:\EdgeLog\run_series")
-TAPE_DIRS = (r"C:\EdgeLog\_research_cache", r"C:\EdgeLog\_anatomy_cache\prefill",
-             r"C:\EdgeLog\manager\paperwb_1007")
+# extra dated-tape folders first (EDGELOG_TAPE_DIRS, os.pathsep-separated), then the house ones
+TAPE_DIRS = tuple(p for p in (os.environ.get("EDGELOG_TAPE_DIRS") or "").split(os.pathsep) if p) + (
+    r"C:\EdgeLog\_research_cache", r"C:\EdgeLog\_anatomy_cache\prefill", r"C:\EdgeLog\manager\paperwb_1007")
 TOOL = "tools/run_trades_series.py v1"
 WARM_STARTS_FROM = "2026-09-20"   # = backfill_wf_oos.WARM_STARTS_FROM (7a95b816)
-REPLAY_WT = r"C:/EdgeLog/replay_wt"   # pinned detached checkouts, one per commit (git worktree add --detach)
+# pinned detached checkouts, one per commit (git worktree add --detach); EDGELOG_REPLAY_WT moves them (desktop: D:)
+REPLAY_WT = os.environ.get("EDGELOG_REPLAY_WT") or r"C:/EdgeLog/replay_wt"
+OVERLAY_SUFFIX = "_lv"            # <sha8>_lv = the pinned checkout + today's strategy file(s) (stops from return_levels)
+OUT_TAG = ""                      # --out-tag: the overlay child writes <run>_wf.<tag>.json beside the pinned payload
+# data_source -> session, a copy of today's tools/backfill_wf_oos.SESSION (tests/test_run_trades_series.py keeps them in
+# step). A PINNED backfill_wf_oos can predate a key: #443 (db_adj_eth, pin 6866fb56) was refused "unknown data_source"
+# by a dictionary that did not know the source yet, not by anything in the run. The fold match still decides.
+SOURCE_SESSION = {"db_noadj_rth": "rth", "db_noadj_eth": "eth", "db_adj_rth": "rth", "db_adj_eth": "eth",
+                  "alpaca_split_rth": "rth", "bitstamp_spot_rth": "rth", "bitstamp_spot_24h": "eth",
+                  "db_fadj_rth": "rth", "db_fadj_eth": "eth", "yahoo_adj": "rth"}
 RUN_TZ = "-07:00"                 # run docs stamp the runner PC's local time (MST, no DST)
 USD_TOL = 1.0                 # chain total vs the doc's fold sum, dollars
 DOC_BUDGET = 900_000          # bytes of JSON per Firestore doc (cap 1 MiB)
@@ -381,13 +400,26 @@ def _wants_levels(mod):
         return False
 
 
-def replay_run(doc, tapes=None, log=_say):
-    """-> dict(plan, matches, trades, verify, tape, arm, risk_src, index_eth). Raises Refused with the reason."""
+def teach_sources(B):
+    """Add today's data_source -> session keys a PINNED backfill_wf_oos never had (SOURCE_SESSION). Only fills gaps:
+    a key the pinned module maps keeps its own value."""
+    ses = getattr(B, "SESSION", None)
+    if isinstance(ses, dict):
+        for k, v in SOURCE_SESSION.items():
+            ses.setdefault(k, v)
+
+
+def replay_run(doc, tapes=None, log=_say, pin_root=None):
+    """-> dict(plan, matches, trades, verify, tape, arm, risk_src, index_eth). Raises Refused with the reason.
+    `pin_root` (the levels overlay child): the PINNED checkout the run replayed on; fold rows missing a knob that
+    today's file declares are filled with today's default only when the pinned file never named it
+    (knobs_the_pin_never_had) - every fold must still reproduce the doc."""
     import pandas as pd
     from tools import backfill_wf_oos as B
     from augur_engine.strategies import load_strategy
     from augur_engine.auto import _auto_space_from_params
     from augur_engine.data import find_master
+    teach_sources(B)
     plan, reason = B.rebuild_plan(doc)
     if reason:
         raise Refused(reason)
@@ -396,8 +428,15 @@ def replay_run(doc, tapes=None, log=_say):
     if mult <= 0:
         raise Refused("no multiplier on the doc")
     mod = load_strategy(plan["strategy"])
-    pkeys = list(_auto_space_from_params(getattr(mod, "DEFAULT_PARAMS", {}) or {}).keys())
-    params_list, reason = B.fold_params(pkeys, [fb["row"] for fb in plan["folds"]])
+    dp = getattr(mod, "DEFAULT_PARAMS", {}) or {}
+    pkeys = list(_auto_space_from_params(dp).keys())
+    rows, filled = [fb["row"] for fb in plan["folds"]], {}
+    if pin_root:
+        rows, filled = knobs_the_pin_never_had({"engine_root": pin_root}, plan["strategy"], pkeys, dp, rows)
+        if filled:
+            log("  knobs the pinned %s never had, run at today's default: %s"
+                % (plan["strategy"], ", ".join("%s=%r" % kv for kv in sorted(filled.items()))))
+    params_list, reason = B.fold_params(pkeys, rows)
     if reason:
         raise Refused(reason)
     levels = _wants_levels(mod)
@@ -419,7 +458,8 @@ def replay_run(doc, tapes=None, log=_say):
         log("  tape %s %s: %d bars %s..%s" % (kind, path, n, plan["date_from"], plan["date_to"]))
         res = _replay_on(plan, mod, arrays, folds, params_list, levels, mult, eth, log)
         if res is not None:
-            res.update(tape=(None if kind == "today" else path), tape_kind=kind, plan=plan, mult=mult)
+            res.update(tape=(None if kind == "today" else path), tape_kind=kind, plan=plan, mult=mult,
+                       params_filled=filled or None)
             return res
         tried.append("%s (%s): the tape matched but the folds did not reproduce" % (kind, path))
     raise Refused("no tape reproduces the run | " + " | ".join(tried[-6:]))
@@ -605,19 +645,180 @@ def knobs_the_pin_never_had(payload, strategy, pkeys, default_params, rows):
     return [dict(fill, **r) for r in rows], fill
 
 
-def fill_missing_stops(doc, payload, log=_say):
-    """When the replay's code returned no stop for some trades (a pin from before return_levels), take them from the
-    CURRENT file (current_file_stops + apply_current_stops). No-op when every trade already has one, or when the
-    current file has no stop rule either (the median fallback is then the honest read)."""
+# ── levels overlay (board 293, 12-12) ──────────────────────────────────────────────────────────────────────
+# A pin from before return_levels replays the run to the dollar but returns no stops. The old way took the stops
+# from TODAY's file run with TODAY's engine on the same tape - which refuses when today's loader reads the tape
+# differently (12-11 desktop: 9 ENGU-Q 1m ETH runs, prerepair tape 5085953 bars today vs 5086313 on the pinned
+# loader). The overlay keeps the PINNED engine, loader and tape and swaps in only today's strategy file(s), which
+# report return_levels: <REPLAY_WT>/<sha8>_lv = a second detached checkout of the pin + those files. The overlay
+# replay must verify every fold against the doc AND give the very same trades as the pinned payload (entry, exit,
+# side, points, fold); only then are its stops taken.
+
+def strategy_family_files(name, strat_dir):
+    """The strategy file plus every sibling .py it names in a string literal (a wrapper's _SRC parent, _AUGUR_PARENT),
+    followed recursively - the files an overlay must carry so the wrapper loads today's parent, not the pinned one."""
+    import re
+    out, todo = [], [os.path.basename(str(name))]
+    while todo:
+        f = todo.pop(0)
+        p = os.path.join(strat_dir, f)
+        if f in out or not os.path.isfile(p):
+            continue
+        out.append(f)
+        with open(p, encoding="utf-8", errors="replace") as fh:
+            src = fh.read()
+        for m in re.findall(r"[\"']([A-Za-z0-9_.\-]+\.py)[\"']", src):
+            if m not in out and os.path.isfile(os.path.join(strat_dir, m)):
+                todo.append(m)
+    return out
+
+
+def _root_sha(root):
+    import subprocess
+    r = subprocess.run(["git", "-C", root, "rev-parse", "HEAD"], capture_output=True, text=True)
+    sha = (r.stdout or "").strip()
+    if r.returncode != 0 or len(sha) < 8:
+        raise Refused("levels overlay: %s is not a git checkout (%s)" % (root, (r.stderr or "").strip()[-200:]))
+    return sha
+
+
+def ensure_overlay_root(pin_root, strategy, strat_dir=None, git_dir=None, log=_say):
+    """<REPLAY_WT>/<sha8>_lv: a detached checkout of the pin's commit with TODAY's strategy file(s) copied in (only
+    those; refreshed whenever today's bytes differ). Never committed to. -> (path, [files copied])."""
+    import shutil
+    import subprocess
+    strat_dir = strat_dir or os.path.join(ROOT, "augur_strategies")
+    git_dir = git_dir or SHARED
+    sha = _root_sha(pin_root)
+    path = os.path.join(REPLAY_WT, sha[:8] + OVERLAY_SUFFIX)
+    if not os.path.isdir(os.path.join(path, "augur_engine")):
+        log("  creating the levels overlay %s at %s" % (path, sha[:8]))
+        r = subprocess.run(["git", "-C", git_dir, "worktree", "add", "--detach", path, sha], capture_output=True,
+                           text=True)
+        if not os.path.isdir(os.path.join(path, "augur_engine")):   # (a second stream may have made it meanwhile)
+            raise Refused("levels overlay: could not create %s: %s" % (path, (r.stderr or "").strip()[-300:]))
+    files = strategy_family_files(strategy, strat_dir)
+    if not files:
+        raise Refused("levels overlay: today's %s not found in %s" % (strategy, strat_dir))
+    for f in files:
+        src, dst = os.path.join(strat_dir, f), os.path.join(path, "augur_strategies", f)
+        with open(src, "rb") as fh:
+            want = fh.read()
+        have = None
+        if os.path.exists(dst):
+            with open(dst, "rb") as fh:
+                have = fh.read()
+        if have != want:
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copyfile(src, dst + ".tmp")
+            os.replace(dst + ".tmp", dst)
+    return path, files
+
+
+def overlay_parity(pinned, overlay, tol=1e-6):
+    """-> None when the overlay replay's trades are the pinned payload's trades (same count; per trade the same entry,
+    exit, side and fold, points within `tol`), else why not. `pinned` / `overlay`: payload["trades"] columns."""
+    n, m = len(pinned.get("e") or []), len(overlay.get("e") or [])
+    if n != m:
+        return "%d trades on the overlay vs %d pinned" % (m, n)
+    bad = []
+    for i in range(n):
+        if any(pinned[k][i] != overlay[k][i] for k in ("e", "x", "s", "f")) or \
+                abs(float(pinned["p"][i]) - float(overlay["p"][i])) > tol:
+            bad.append(i)
+    if bad:
+        i = bad[0]
+        return ("%d of %d trades differ (first #%d: pinned e %s x %s p %s, overlay e %s x %s p %s)"
+                % (len(bad), n, i, pinned["e"][i], pinned["x"][i], pinned["p"][i], overlay["e"][i],
+                   overlay["x"][i], overlay["p"][i]))
+    return None
+
+
+def apply_overlay_stops(payload, overlay, files=None, root=None):
+    """Take r (and z when the pinned payload carries no size) from the overlay payload after overlay_parity passes.
+    Raises Refused when it does not. A trade the overlay's file set no stop on keeps r null (the file's own answer).
+    -> risk_match info."""
+    why = overlay_parity(payload["trades"], overlay["trades"])
+    if why:
+        raise Refused("levels overlay: trades changed with today's file on the pinned engine - %s" % why)
+    tr, ot = payload["trades"], overlay["trades"]
+    n = len(tr["e"])
+    tr["r"] = [tr["r"][i] if tr["r"][i] is not None else ot["r"][i] for i in range(n)]
+    info = {"source": "levels overlay: pinned %s + today's %s" % (os.path.basename(str(payload.get("engine_root") or "")),
+                                                                   ", ".join(files or [])),
+            "via": "pinned_overlay", "overlay_root": root, "matched": n, "n": n, "pct": 100.0,
+            "current_trades": len(ot["e"]), "params_filled": overlay.get("params_filled")}
+    oz = ot.get("z") or []
+    if all(float(v or 1) == 1.0 for v in tr["z"]) and any(v is not None and float(v) != 1.0 for v in oz):
+        tr["z"] = [round(float(oz[i]), 6) if oz[i] else tr["z"][i] for i in range(n)]
+        info["sizes_from_overlay"] = sum(1 for v in tr["z"] if float(v or 1) != 1.0)
+    nz = sum(1 for v in tr["r"] if v is not None)
+    info.update(with_stop=nz, median_fallback=n - nz)
+    payload["risk_n"] = nz
+    payload["risk_src"] = "stop" if nz else None          # real stops off the strategy's own levels (the page's
+    payload["risk_source"] = "stop" if nz else "median"   # 'real stops'); risk_match says how they were read
+    payload["risk_match"] = info
+    return info
+
+
+def levels_from_overlay(doc, payload, log=_say):
+    """Replay the run on <sha8>_lv (pinned engine + today's file with return_levels) in a child process, on the tape
+    the pinned replay verified on, and take its stops (apply_overlay_stops). Raises Refused with the reason."""
+    import subprocess
+    from augur_engine.strategies import load_strategy
+    pin_root = payload.get("engine_root")
+    strategy = payload.get("strategy") or doc.get("strategy")
+    if not pin_root or not os.path.isdir(str(pin_root)):
+        raise Refused("levels overlay: the pinned checkout %s is not on this PC" % pin_root)
+    if not _wants_levels(load_strategy(strategy)):
+        raise Refused("the current %s has no return_levels" % strategy)
+    root, files = ensure_overlay_root(pin_root, strategy, log=log)
+    rid = int(payload.get("run") or doc.get("id"))
+    log("  levels overlay: replaying #%s on %s (pinned engine + today's %s)" % (rid, root, ", ".join(files)))
+    cmd = [sys.executable, "-u", os.path.abspath(__file__), str(rid), "--engine-root", root, "--pin-root",
+           str(pin_root), "--out-tag", "lv"]
+    if payload.get("tape"):
+        cmd += ["--tape", payload["tape"]]
+    p = series_path(rid, "lv")
+    if os.path.exists(p):
+        os.remove(p)
+    r = subprocess.run(cmd, env=os.environ.copy())
+    if r.returncode != 0 or not os.path.exists(p):
+        raise Refused("levels overlay: the replay on %s did not reproduce the run (see the log above)" % root)
+    with open(p, encoding="utf-8") as fh:
+        ovl = json.load(fh)
+    info = apply_overlay_stops(payload, ovl, files, root)
+    log("  stops from the levels overlay: %d of %d trades identical, %d carry a stop, %d set none"
+        % (info["matched"], info["n"], info["with_stop"], info["median_fallback"]))
+    return info
+
+
+def fill_missing_stops(doc, payload, log=_say, overlay=True):
+    """When the replay's code returned no stop for some trades (a pin from before return_levels): first the levels
+    overlay (the pinned engine + today's file, trades must be identical), else the CURRENT file on today's engine
+    (current_file_stops + apply_current_stops). No-op when every trade already has one, or when the current file has
+    no stop rule either (the median fallback is then the honest read)."""
     tr = payload["trades"]
     if all(v is not None for v in tr["r"]):
         return None
+    first = None
+    if overlay and payload.get("engine_root") and not payload.get("risk_n"):
+        try:
+            return levels_from_overlay(doc, payload, log)
+        except Refused as e:
+            if "has no return_levels" in str(e):
+                log("  %s - risk stays the median losing trade" % e)
+                return None
+            first = str(e)
+            log("  %s - trying the current-file stop pass" % e)
     try:
         cur, name = current_file_stops(doc, payload, log)
     except Refused as e:
         if "has no return_levels" in str(e):
             log("  %s - risk stays the median losing trade" % e)
             return None
+        if first:
+            raise Refused("%s | %s" % (first, e))
         raise
     info = apply_current_stops(payload, cur, "current " + name)
     log("  stops from the current file: %d of %d trades matched (%.2f pct), %d carry a stop, %d on the median"
@@ -709,7 +910,13 @@ def ensure_pinned_root(sha, git_dir=SHARED, log=_say):
     return path
 
 
-def build_one(db, rid, tapes=None, write=False, engine_root=None, log=_say, publish_refused=True):
+def series_path(rid, tag=None):
+    """OUT_DIR/<run>_wf.json, or <run>_wf.<tag>.json for a side replay (the levels overlay child: tag 'lv')."""
+    tag = OUT_TAG if tag is None else tag
+    return os.path.join(OUT_DIR, "%s_wf%s.json" % (rid, ("." + tag) if tag else ""))
+
+
+def build_one(db, rid, tapes=None, write=False, engine_root=None, log=_say, publish_refused=True, pin_root=None):
     """-> ('built'|'refused'|'nodoc', payload-or-reason)."""
     snap = _run_ref(db, rid).get()
     if not getattr(snap, "exists", False):
@@ -725,7 +932,7 @@ def build_one(db, rid, tapes=None, write=False, engine_root=None, log=_say, publ
         plan, reason = B.rebuild_plan(doc)
         if reason:
             raise Refused(reason)
-        res = replay_run(dict(doc), tapes=tapes, log=log)
+        res = replay_run(dict(doc), tapes=tapes, log=log, pin_root=pin_root)
         plan = res["plan"]
         ok, info = verify_chain(res["matches"], res["mult"], wf.get("net"))
         if not ok:
@@ -740,6 +947,8 @@ def build_one(db, rid, tapes=None, write=False, engine_root=None, log=_say, publ
         daily = daily_from_trades(days, usd, f0, f1)
         payload = series_payload(rid, plan, res["mult"], tr, daily, info,
                                  "replay", res.get("tape"), res["arm"], res["risk_src"], engine_root)
+        if res.get("params_filled"):
+            payload["params_filled"] = res["params_filled"]
         if engine_root is None:
             add_sizing(payload)          # a pinned child leaves this to its parent (today's risk_sizing)
     except Refused as e:
@@ -748,7 +957,7 @@ def build_one(db, rid, tapes=None, write=False, engine_root=None, log=_say, publ
             publish_refusal(db, rid, e)
         return "refused", str(e)
     os.makedirs(OUT_DIR, exist_ok=True)
-    p = os.path.join(OUT_DIR, "%s_wf.json" % rid)
+    p = series_path(rid)
     with open(p + ".tmp", "w", encoding="utf-8") as f:
         json.dump(payload, f, separators=(",", ":"))
     os.replace(p + ".tmp", p)
@@ -758,7 +967,7 @@ def build_one(db, rid, tapes=None, write=False, engine_root=None, log=_say, publ
         % (len(v["folds"]), v["replay_usd"], v["doc_usd"], v["d_usd"], payload["n_trades"], len(payload["daily"]["d"]),
            payload["risk_n"], res["arm"]))
     log("  local %s (%d bytes, %d Firestore doc(s)) in %.0f s" % (p, os.path.getsize(p), len(docs), time.time() - t0))
-    if write:
+    if write and not OUT_TAG:
         publish(db, rid, docs, log)
     return "built", payload
 
@@ -834,7 +1043,11 @@ def main(argv=None):
     ap.add_argument("--pin", action="store_true",
                     help="when today's code refuses a run, replay it again on a detached checkout of the commit the "
                          "run started on (C:/EdgeLog/replay_wt/<sha8>, created when missing) in a child process")
+    ap.add_argument("--pin-root", help=argparse.SUPPRESS)    # levels overlay child: the pinned checkout (knob fill)
+    ap.add_argument("--out-tag", default="", help=argparse.SUPPRESS)   # levels overlay child: <run>_wf.<tag>.json
     a = ap.parse_args(argv)
+    global OUT_TAG
+    OUT_TAG = a.out_tag or ""
     _setup_data_env()
     import augur_engine
     _say("engine from %s" % os.path.dirname(augur_engine.__file__))
@@ -877,14 +1090,14 @@ def main(argv=None):
             continue
         pin = a.pin and not a.engine_root
         try:
-            st, why = build_one(db, rid, tapes=a.tape, write=a.write, engine_root=a.engine_root,
-                                publish_refused=not pin)
+            st, why = build_one(db, rid, tapes=a.tape, write=a.write and not OUT_TAG, engine_root=a.engine_root,
+                                publish_refused=not pin, pin_root=a.pin_root)
         except Exception as e:
             _say("#%s: FAILED %s: %s" % (rid, type(e).__name__, e))
             st, why = "failed", str(e)
         if st == "refused" and pin:
             st, why = _pinned_child(db, rid, a, why)
-        if st == "built" and a.write:
+        if st == "built" and a.write and not OUT_TAG:
             post_sizing(rid, db)
         if st != "built":
             rc = 1

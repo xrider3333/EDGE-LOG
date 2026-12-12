@@ -26,6 +26,11 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import run_trades_series as T  # noqa: E402
 
 TOOL = "tools/run_is_series.py v4"
+# --allow-gap-tape / EDGELOG_LB_ALLOW_GAP_TAPE=1 (board 293, 12-12): an LB replay may use a dated backup that LACKS
+# sessions today's master has (default: refused, TBIS 12-04), tried only after every complete tape failed and kept
+# only when it reproduces the run's own lockbox figure to the cent - the run validated on that same gappy tape. The
+# payload names the sessions (gap_sessions). Never for the forward stretch.
+ALLOW_GAP = os.environ.get("EDGELOG_LB_ALLOW_GAP_TAPE") == "1"
 
 
 def _say(*a):
@@ -329,18 +334,27 @@ def build_lb(doc, log=_say, fwd=False):
     tried = []
     ends = []                 # fwd: tapes that stop by the run's date_to (e.g. the Bitstamp BTC masters end 2026-06-30)
     today_days = None
-    for kind, path in T.candidate_tapes(master, None):
+    gap_of = {}               # backup path -> sessions of the stretch it lacks (today's master has them)
+    today_read = None         # (today's LB trade count, entry dates) for the refusal's diagnosis
+    cands = list(T.candidate_tapes(master, None))
+    ci = 0
+    while ci < len(cands):
+        kind, path = cands[ci]
+        ci += 1
         m2 = dict(master, filename=os.path.abspath(path))
         try:
-            if kind != "today":
+            if kind != "today" and path not in gap_of:
                 if today_days is None:
                     ta = load_master_arrays(master, date_from=lb0, date_to=(None if fwd else dto))
                     today_days = set(pd.DatetimeIndex(ta["index"]).date)
                 ba = load_master_arrays(m2, date_from=lb0, date_to=(None if fwd else dto))
                 gone = sorted(today_days - set(pd.DatetimeIndex(ba["index"]).date))
                 if gone:
+                    gap_of[path] = [str(g) for g in gone]
                     tried.append("%s (%s): tape lacks %d session(s) of the stretch, e.g. %s" % (
                         kind, path, len(gone), ", ".join(str(g) for g in gone[:3])))
+                    if ALLOW_GAP and not fwd:
+                        cands.append(("gap backup", path))      # after every complete tape
                     continue
             full = _RB(plan["strategy"], instrument=plan["instrument"], timeframe=plan["timeframe"],
                        session=plan["session"], source=plan["source"], master=m2, params=dict(bp),
@@ -369,6 +383,8 @@ def build_lb(doc, log=_say, fwd=False):
         log("  %s tape, engine whole window%s, entry >= %s: %d trades $%.3f | run %d trades $%.3f%s" % (
             kind, " to tape end" if fwd else "", str(lb0)[:10], len(lbk), got * mult, want_n, want_p * mult,
             (" (%d cut by date_to, net not compared)" % len(cutk)) if cutk else ""))
+        if kind == "today":
+            today_read = (len(lbk), [str(pd.Timestamp(idx[min(int(raw[k][0]), n - 1)]).date()) for k in lbk])
         if len(lbk) != want_n or (wantp is not None and abs(got - wantp) * mult > 0.01):
             tried.append("%s (%s): replay did not reproduce ungated_lockbox" % (kind, path))
             continue
@@ -417,7 +433,10 @@ def build_lb(doc, log=_say, fwd=False):
         f1 = max([str(pd.Timestamp(idx[n - 1] if fwd else dto).date())] + D)
         daily = T.daily_from_trades(D, [p * mult for p in P], days_from, f1)
         n_r = sum(1 for r in R if r is not None)
-        return window_g(doc, {"v": 1, "run": int(doc.get("id")), "tool": TOOL, "stretch": "fwd" if fwd else "lb",
+        gap_note = ({"gap_sessions": gap_of[path],
+                     "gap_note": "the run's own tape lacked these sessions (today's master has them); this tape "
+                                 "reproduces the run's lockbox to the cent"} if kind == "gap backup" else {})
+        return window_g(doc, dict(gap_note, **{"v": 1, "run": int(doc.get("id")), "tool": TOOL, "stretch": "fwd" if fwd else "lb",
                 "built_at": dt.datetime.now(dt.timezone.utc).isoformat(),
                 "what": ("crowned config (best_params) after the run's date_to, to the tape's last bar (open trades left out)"
                          if fwd else "crowned config (best_params) on LB: trades entering on or after the lockbox start"),
@@ -430,10 +449,35 @@ def build_lb(doc, log=_say, fwd=False):
                            "cut_by_date_to": len(cutk)},
                 "trades": {"e": E, "x": X, "p": P, "z": Z, "r": R, "d": D},
                 "sizing": {"max_contracts_cap": 10.0, "micro": 0.1},
-                "daily": daily})
+                "daily": daily}))
     if fwd and ends and len(ends) == len(tried):
         raise T.Refused("price data ends %s, at the run's end date: no forward bars to replay yet" % max(ends))
-    raise T.Refused("no tape reproduces the LB figure%s | " % (" with forward bars" if fwd else "") + " | ".join(tried[-4:]))
+    diag = gap_diagnosis(gap_of, today_read, want_n, master, ALLOW_GAP and not fwd)
+    raise T.Refused("no tape reproduces the LB figure%s%s | " % (" with forward bars" if fwd else "", diag)
+                    + " | ".join(tried[-4:]))
+
+
+def gap_diagnosis(gap_of, today_read, want_n, master, tried_gap):
+    """' - <why>' for an LB refusal where dated backups lack sessions today's master has (board 293, 12-12: NOISE
+    #362 / #344 and the ENGU-Q 1m ETH runs; every backup lacks 2026-06-19 (+ 07-03 / 06-07) - the sessions were filled
+    into the master after those copies, so the run's own tape most likely lacked them too). '' when no backup did."""
+    if not gap_of:
+        return ""
+    common = sorted(set.intersection(*[set(v) for v in gap_of.values()]))
+    miss = common or sorted(set().union(*[set(v) for v in gap_of.values()]))
+    out = " - session(s) %s: on today's master (%s) but on %s of the %d dated backup(s)" % (
+        ", ".join(miss[:6]), master.get("filename"), "none" if common else "not all", len(gap_of))
+    if today_read is not None:
+        n_today, days = today_read
+        hit = sum(1 for d in days if d in set(miss))
+        out += "; today's master gives %d LB trades vs the run's %d (%d enter on those sessions)" % (n_today, want_n,
+                                                                                                    hit)
+    if tried_gap:
+        out += "; no gappy backup reproduces the run either"
+    else:
+        out += ("; the run's own tape likely lacked them - rerun with --allow-gap-tape to try the backups without "
+                "them (kept only if one reproduces the run's lockbox to the cent)")
+    return out
 
 
 def publish(db, rid, payload, log=_say, doc_name="is"):
@@ -484,9 +528,14 @@ def main(argv=None):
     ap.add_argument("--all", action="store_true", help="every validated run in the PC store, newest first")
     ap.add_argument("--write", action="store_true", help="publish to Firestore (default: local json only)")
     ap.add_argument("--skip-built", action="store_true", help="skip runs whose local <id>_<stretch>.json exists")
+    ap.add_argument("--allow-gap-tape", action="store_true",
+                    help="LB: also try dated backups lacking sessions today's master has (kept only if one reproduces "
+                         "the run's lockbox to the cent; the payload names the sessions)")
     ap.add_argument("--stretch", choices=["is", "lb", "fwd", "both", "lbfwd"], default="is",
                     help="is = IS days (series/is); lb = LB trades with stops (series/lb, board 249); fwd = after date_to (series/fwd); both = is+lb; lbfwd = lb+fwd")
     a = ap.parse_args(argv)
+    global ALLOW_GAP
+    ALLOW_GAP = ALLOW_GAP or a.allow_gap_tape
     T._setup_data_env()
     runs = list(a.runs)
     if a.all:
