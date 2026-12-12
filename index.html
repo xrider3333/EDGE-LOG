@@ -2836,7 +2836,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='95.12';
+const VERSION='95.13';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2857,6 +2857,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+  {v:'95.11',date:'2026-12-11',notes:['RESULTS: a one-config run (243, 226, 257) now draws 2A and 2E to 2H from the full search already run on its parent file, same window and price file (runs 304, 198, 404), with this config flagged; the source run is named and linked above the charts.']},
 {v:'95.12',date:'2026-12-11',notes:['EXPLORE layout (owner 12-11): LEADERBOARD .. BOOKS are one tab row in the sticky top bar with the run loader beside them; MONTH and RANGE are one WHEN dropdown; the filter bar (More filters included), the TABLES header and the SCATTER header are each one row.']},
   {v:'95.10',date:'2026-12-11',notes:['RESULTS section 2: 2F to 2I are back in view (an old saved column height was cutting them off); the grey floor shading on the 3-D surface stays while you rotate it; the flat map outlines the champion square in yellow; a one-config run links to the searched run that holds the full landscape.']},
 {v:'95.09',date:'2026-12-11',notes:['EXPLORE + LEADERBOARD selectors (owner 12-11): same size and style as the NT8 / WB PAPER ledger chart pills - no track, small caps, picked option a soft round pill; dropdowns and labels match; smaller on/off switch.']},
@@ -34775,6 +34776,19 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
     };
     if(!window._tearRz){window._tearRz=1;let _tz;window.addEventListener('resize',()=>{clearTimeout(_tz);_tz=setTimeout(()=>{if(document.querySelector('[data-tearc]'))window._tearDraw(document);},150);});}
     const runDetail=(d)=>{
+      // owner 12-11 ("re-run 243 and 226 on the parent file so they get 2f-2i"): those searches already exist on the same window and price file,
+      //   so a one-config run DRAWS its landscape (2A, 2E-2H) from that run. Declared pairs first; else a same-window sibling. This run's own figures are untouched.
+      const _LANDOF={'243':'304','226':'198','257':'404'};
+      const _brw=(function(){try{
+        if(!d||d.n_evaluated==null||+d.n_evaluated>1)return null;
+        let sid=_LANDOF[String(d.id)]||null;
+        if(!sid){const p=_famSweepPick(d);if(!p||p.basis==='newest')return null;sid=p.id;}
+        sid=String(sid);const S=window._runFull&&window._runFull[sid];
+        if(!S){if(!(window._runFail&&window._runFail[sid])){try{_hydrateRun(sid);}catch(_h){}}return null;}
+        if(!Array.isArray(S.points)||S.points.length<6)return null;
+        return {id:sid,S:S,n:(+S.n_evaluated||S.points.length)};}catch(_e){return null;}})();
+      const dL=_brw?Object.assign({},d,{points:_brw.S.points,dist:_brw.S.dist,relationship:_brw.S.relationship,plateau_pick:_brw.S.plateau_pick,auto_expand:_brw.S.auto_expand}):d;
+      const _brwNote=_brw?('<div data-brw="'+_brw.id+'" style="font-size:8.5px;color:var(--text4);margin:0 0 6px">2A, 2E&ndash;2H drawn from <span onclick="augurRunSel=String('+(+_brw.id)+');renderApp()" style="cursor:pointer;color:var(--blue)">run #'+(+_brw.id)+'</span> &middot; '+_brw.n.toLocaleString()+' configs searched on the same window and price file &middot; this config flagged on 2A and 2E</div>'):'';
       window._a2EqSeries=null;   // rebuilt below by the config-funnel payload; the TEARSHEET main chart reads it
       _mtxDocNow=d||null;window._1aRidNow=(d&&d.id!=null)?String(d.id):null;   // round 3: the 1E labels read THIS report's document (see _mtxCfgId)
       if(!d)return '<div style="color:var(--text5);font-size:var(--fsxs);padding:48px 20px;text-align:center;border:1px dashed var(--border);border-radius:10px">select a run on the left to load its report card</div>';
@@ -35361,7 +35375,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       // v64.31 (owner): 4B histograms the LARGEST saved population — on pre-v64.30 docs the
       //   points array (171 configs on #173) beats the old 73-config dist sample; on v64.30+
       //   docs dist already holds every evaluated config.
-      const _distSrc=((d.points&&d.points.length>(d.dist||[]).length)?d.points.map(p=>p.pnl):d.dist);
+      const _distSrc=((dL.points&&dL.points.length>(dL.dist||[]).length)?dL.points.map(p=>p.pnl):dL.dist);
       // v64.38 (owner): 4B carries the 2A crown — the walk-forward-checked champion's IS net,
       //   from the #88b crown pool when present, else the headline champion (best) itself.
       // v64.64 (owner, run #175): the old fallback read `d.best.total_pnl` — but saved run docs
@@ -35387,22 +35401,22 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       //    lets the same charts plot MAX DD (as negative $, so greener = smaller DD) or MAR
       //    (net÷DD, ×100 so the $ scales keep precision: $2,150 = MAR 21.5). The transform maps
       //    the chosen metric INTO the pnl field of a copy, so every panel works unchanged. ──
-      const _pmAvail=!!(d.points&&d.points.length&&(typeof d.points[0].dd==='number'));
+      const _pmAvail=!!(dL.points&&dL.points.length&&(typeof dL.points[0].dd==='number'));
       const _pMet=(_pmAvail&&(APREF.pMetric==='dd'||APREF.pMetric==='mar'))?APREF.pMetric:'pnl';
-      const _PTS=(_pMet==='pnl')?d.points:(d.points||[]).map(p=>{const q={};for(const k in p){if(k!=='pnl'&&k!=='dd')q[k]=p[k];}q.pnl=(_pMet==='dd')?-Math.abs(p.dd||0):+((((p.dd>1e-9)?(p.pnl/p.dd):0)*100)/mlt).toFixed(3);return q;});
+      const _PTS=(_pMet==='pnl')?dL.points:(dL.points||[]).map(p=>{const q={};for(const k in p){if(k!=='pnl'&&k!=='dd')q[k]=p[k];}q.pnl=(_pMet==='dd')?-Math.abs(p.dd||0):+((((p.dd>1e-9)?(p.pnl/p.dd):0)*100)/mlt).toFixed(3);return q;});
       const _pmBtn=(v,lab,tip)=>'<span data-pmet="'+v+'"'+(_pMet===v?' data-on="1"':'')+' title=""'+tip.replace(/"/g,'&quot;')+'" style="cursor:pointer;padding:3px 10px;border-radius:9px;font-size:9px;user-select:none;white-space:nowrap;border:1px solid '+(_pMet===v?'var(--green)':'var(--border)')+';color:'+(_pMet===v?'var(--text)':'var(--text4)')+';background:'+(_pMet===v?'color-mix(in srgb,var(--green) 14%,transparent)':'var(--bg2)')+'">'+lab+'</span>';
       // v64.25 (owner): the metric buttons ride the 2B title row (hdrCtl) in classic; _pmTog
       //   stays for the other layouts that still stack it as its own row.
-      const _pmBtns=(_pmAvail&&d.points.length>1)?(_pmBtn('pnl','NET $','each config colored / ranked by its net PnL (the original view)')
+      const _pmBtns=(_pmAvail&&dL.points.length>1)?(_pmBtn('pnl','NET $','each config colored / ranked by its net PnL (the original view)')
         +_pmBtn('dd','MAX DD','each config by its max drawdown, shown as NEGATIVE $ — higher / greener = smaller drawdown. Risk levers (e.g. be_after_R) that look flat on the PnL view become visible here.')
         +_pmBtn('mar','MAR ×100','net PnL ÷ max drawdown, ×100 so the $ scales keep precision ($2,150 = MAR 21.5). Higher = better risk-adjusted.')
         +((_pMet!=='pnl')?'<span style="font-size:8px;color:var(--text5)">plotting '+(_pMet==='dd'?'−MAX DD $':'MAR ×100')+'</span>':'')):'';
       const _pmTog=_pmBtns?('<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:9px"><span style="font-size:8px;letter-spacing:1px;color:var(--text5)">CHART METRIC</span>'+_pmBtns+'</div>')
-        :((d.points&&d.points.length>1)?'<div style="font-size:8px;color:var(--text5);margin-bottom:9px">chart-metric toggle (NET / MAX DD / MAR) needs per-config drawdown — re-run this sweep to record it</div>':'');
+        :((dL.points&&dL.points.length>1)?'<div style="font-size:8px;color:var(--text5);margin-bottom:9px">chart-metric toggle (NET / MAX DD / MAR) needs per-config drawdown — re-run this sweep to record it</div>':'');
       // ── 2K influence ranking drives BOTH the 2C axis order and the aligned 2K cells: the
       //    most-$-swing knob sits leftmost, and each PDP mini-chart lands under its own axis. ──
-      const _pdpD=pdpCurvesData(_PTS,mlt,(_pMet==='pnl'?d.plateau_pick:null));
-      const _allK=(d.points&&d.points.length)?Object.keys(d.points[0]).filter(k=>k!=='pnl'&&k!=='dd'&&typeof d.points[0][k]==='number'):[];
+      const _pdpD=pdpCurvesData(_PTS,mlt,(_pMet==='pnl'?dL.plateau_pick:null));
+      const _allK=(dL.points&&dL.points.length)?Object.keys(dL.points[0]).filter(k=>k!=='pnl'&&k!=='dd'&&typeof dL.points[0][k]==='number'):[];
       const _kOrd=_pdpD.map(c=>c.k).concat(_allK.filter(k=>!_pdpD.some(c=>c.k===k)));
       // v71.79 (owner: "bars in one section, graphs in another ... 2e would be 2a since its the
       //   first in the section"): §2 re-lettered to READING order over the NEW three columns —
@@ -35413,9 +35427,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       //                             context · 2L ML config builder · 2M top configs
       //   (Dragged chart sizes are keyed by tag, so they reset once on this rename — same as the
       //    v64.41 re-letter.)
-      const _pdp=pdpCurvesPanelHtml(_PTS,mlt,_cfgN+'G',(_pMet==='pnl'?d.plateau_pick:null),((_kOrd&&_kOrd.length>=2)?_kOrd:null),true,(_pMet==='pnl'?d.auto_expand:null));
+      const _pdp=pdpCurvesPanelHtml(_PTS,mlt,_cfgN+'G',(_pMet==='pnl'?dL.plateau_pick:null),((_kOrd&&_kOrd.length>=2)?_kOrd:null),true,(_pMet==='pnl'?dL.auto_expand:null));
       const _parc=parallelCoordsHtml(_PTS,mlt,_cfgN+'F',_kOrd,_pdp,_pmBtns);
-      const _corr=corrPanelHtml(d.points,_cfgN+'H',d.relationship,(d.surrogate&&d.surrogate.knob_screen));
+      const _corr=corrPanelHtml(dL.points,_cfgN+'H',dL.relationship,((_brw?_brw.S.surrogate:d.surrogate)||{}).knob_screen);
       // 2E is view-toggleable (APREF.hm3d, DEFAULT 3-D per owner): flat heatmap ⇄ 3-D surface.
       if(!APREF.flat2eV1){APREF.hm3d=0;APREF.sc3d=0;APREF.flat2eV1=1;try{localStorage.setItem('augurPrefs',JSON.stringify(APREF));}catch(_f2e){}}
       // owner 12-11 ("what happened to the 3d surface ... its still not there"): 2E opens on the 3-D surface again, once; FLAT / 3D beside the title still switches it
@@ -36096,7 +36110,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           // owner 12-11 ("why is there two of them? this was supposed to be something selected"): one chart, picked beside the title
           const _glv=(APREF.glView==='scatter'?'scatter':'surface');
           const _glSel='<select data-glview title="which view of the gate landscape to draw" onchange="savePref(\'glView\',this.value);renderApp()" style="margin-left:8px;flex:0 0 auto;width:auto!important;max-width:90px">'+[['surface','SURFACE'],['scatter','SCATTER']].map(o=>'<option value="'+o[0]+'"'+(o[0]===_glv?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>';
-          return '<div class="lbl" style="margin:0 0 6px;display:flex;align-items:center;justify-content:flex-start"><span style="white-space:nowrap;flex:0 0 auto">&#9968; 2E ML GATE LANDSCAPE &mdash; model &times; cut-off</span>'+_glSel+'</div>'+leg+(_glv==='scatter'?sc:sv)+'<div data-glnote="1" style="font-size:8.5px;color:var(--text5);margin-top:6px">one config tested &middot; 2A and 2F&ndash;2I need a searched run</div>';})();
+          return '<div class="lbl" style="margin:0 0 6px;display:flex;align-items:center;justify-content:flex-start"><span style="white-space:nowrap;flex:0 0 auto">&#9968; 2E ML GATE LANDSCAPE &mdash; model &times; cut-off</span>'+_glSel+'</div>'+leg+(_glv==='scatter'?sc:sv)+(_brw?'':'<div data-glnote="1" style="font-size:8.5px;color:var(--text5);margin-top:6px">one config tested &middot; 2A and 2F&ndash;2I need a searched run</div>');})();
         // v73.385 (owner: "why doesnt 243 have the p2p param curve and parallel lines?"): a run
         //   that validated ONE configuration has a one-point landscape, so the param curves, the
         //   PDP finder and the surfaces genuinely cannot be drawn - there is nothing to draw them
@@ -36109,8 +36123,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           return sib?{id:sib.id,n:+sib.n_evaluated}:null;}catch(_e){return null;}})();
         const _sibNote=_sibLand?(' Run #'+_sibLand.id+' searched '+_sibLand.n.toLocaleString()+' configs on the same family and carries the full landscape - open that one to read it.'):'';
         const _noPop=(tag,lbl)=>_onePop?('<div style="'+_colStyle+'">'+((tag==='2E-2G'&&_gateLand)?(_gateLand+(_sibLand?('<div data-glsib="1" style="font-size:8.5px;color:var(--text4);margin-top:3px">full landscape: <span onclick="augurRunSel=String('+(+_sibLand.id)+');renderApp()" style="cursor:pointer;color:var(--blue)">run #'+(+_sibLand.id)+'</span> &middot; '+_sibLand.n.toLocaleString()+' configs</div>'):'')):_naTile(tag,lbl,'this run validated ONE pinned config (n_evaluated = 1) - nothing was searched, so there is no config landscape to draw. Re-run it as Auto-Validate with discovery (a grid or trials above 1) to get the 3-D surface, parallel coords, PDP, knob importance and neighbours.'+_sibNote))+'</div>'):'';
-        const _colsIn=(_s2Under1E?[[_col2M||_noPop('2E-2G','SURFACES'),'c2col2','1.5 1 340px','',''],[(_cfgSec?_stack([_cfgSec,rsRow,_col2xM]):_col2xM),'c2col3','1 1 320px','','']]:[[_col1,'c2col1','1.15 1 300px','DISTRIBUTIONS','the spread &mdash; configs, trades, excursions'],
-                       [_col2b||_noPop('2E-2G','SURFACES'),'c2col2','1.5 1 340px','SURFACES &amp; CURVES','the config space drawn as geometry'],
+        const _c2of=x=>(_brw&&x&&x.replace(/\s/g,''))?(_gateLand?_stack([_gateLand,_brwNote+x]):(_brwNote+x)):(x||_noPop('2E-2G','SURFACES'));
+        const _colsIn=(_s2Under1E?[[_c2of(_col2M),'c2col2','1.5 1 340px','',''],[(_cfgSec?_stack([_cfgSec,rsRow,_col2xM]):_col2xM),'c2col3','1 1 320px','','']]:[[_col1,'c2col1','1.15 1 300px','DISTRIBUTIONS','the spread &mdash; configs, trades, excursions'],
+                       [_c2of(_col2b),'c2col2','1.5 1 340px','SURFACES &amp; CURVES','the config space drawn as geometry'],
                        [_col3||_noPop('2H-2I','KNOBS &amp; NEIGHBOURS'),'c2col3','1.35 1 320px','BARS &amp; TABLES','ranked readouts and the numbers behind them']])
                       .filter(c=>c[0]&&c[0].replace(/\s/g,''));
         if(!_colsIn.length)return _surrErr;
