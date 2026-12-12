@@ -90,7 +90,7 @@ def _session_ordinal(day_id):
 
 
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None,
-                 return_trades=False, **kw):
+                 return_trades=False, return_levels=False, **kw):
     """The book leg with 1.5 contracts on entries that fill on the session's first available bar.
 
     The parent has already applied the deep-squeeze tilt and the engine's single cost subtraction is
@@ -101,8 +101,9 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
     if not _ss._in_neighbourhood(kw):
         return None
     kw["gate_len"] = _GATE_LEN
+    lv = bool(return_trades and return_levels)     # board 293: the parent's initial-stop rows + sizes (logging only)
     res = _ss.run_backtest(opens, highs, lows, closes, volumes=volumes, day_id=day_id,
-                           index=index, return_trades=True, **kw)
+                           index=index, return_trades=True, **(dict(kw, return_levels=True) if lv else kw))
     if not res or not res.get("trades"):
         return res
     if day_id is None:
@@ -112,17 +113,23 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
     deep = _ss._deep_state(highs, lows, closes, day_id, index)
     nn = len(deep)
     out = []
+    sizes = []
     for t in res["trades"]:
         eb = int(t[0])
+        s_parent = float(_ss._TILT_MULT) if bool(deep[min(max(eb - 1, 0), nn - 1)]) else 1.0
         if ordinal[eb] != _OPEN_ORDINAL:
             out.append(tuple(t))
+            sizes.append(s_parent)
             continue
         # undo the parent's pricing for this trade, then re-price at s * _OPEN_MULT
-        s_parent = float(_ss._TILT_MULT) if bool(deep[min(max(eb - 1, 0), nn - 1)]) else 1.0
         raw = (float(t[2]) + (s_parent - 1.0) * cost) / s_parent
         s = s_parent * float(_OPEN_MULT)
         out.append((eb, int(t[1]), s * raw - (s - 1.0) * cost) + tuple(t[3:]))
-    return _ss._rescore(out)
+        sizes.append(s)
+    r = _ss._rescore(out)
+    if r is not None and lv:
+        r.update(_ss._levels(out, sizes))      # same trades, same order: the open-bar tilt only re-sizes
+    return r
 
 
 squeeze_indicators = _ss.squeeze_indicators

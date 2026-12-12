@@ -1,0 +1,21 @@
+{
+ "_what": "Board 293 (owner 12-11): strategy files whose CODE has no protective stop - checked in the code, not the run's trades. tools/sizing_sweep.py labels a stopless run of these 'no stop - not eligible'; any other run whose trades carry no stop reads 'Stop not recorded yet - sizing pending' (its file has a stop it does not report yet). Add a file only after reading its exit code.",
+ "files": {
+  "NQDIP_1_0.py": "exit signals on a close, filled next open; docstring 'No stop' (hold-for-days)",
+  "NQDIP_1_1.py": "as NQDIP_1_0 ('No stop')",
+  "NQDIP_1_2.py": "as NQDIP_1_0 ('No stop')",
+  "NQDIP_1_3.py": "as NQDIP_1_0 ('No stop')",
+  "TTIBS_1_0.py": "exit_mode next_close / strength / ibs_exit + hold_cap; 'No stop-loss in v1.0'",
+  "TTIBS_1_1.py": "same exit scan as 1.0, no stop-loss",
+  "TTIBS_1_3.py": "exit scan unchanged from 1.1 (next_close / strength / ibs_exit, hold_cap)",
+  "MISC_EODREV_1_0.py": "PICK6: 15:30 in, exit at the closing print",
+  "MISC_EODREV_1_1.py": "PICK6: exit at the closing print",
+  "MISC_EODREV_1_2.py": "PICK6 (strategy 23): 15:30 in, exit at the close",
+  "MISC_OHABIT_1_0.py": "basket: opening-auction in, exit at o09:35 / o09:45 / o10:00 by market order",
+  "MISC_AUCHABIT_1_0.py": "basket: 15:50 in, MOC exit",
+  "MISC_SMALLLEGS_1_0.py": "basket of time-exit legs (09:55 close, 15:30 open, 15:55 open)",
+  "MISC_SMALLLEGS_1_1.py": "basket of time-exit legs, as 1.0",
+  "MISC_BTCSWING_1_0.py": "stop-and-reverse on the breakout; 'held overnight and over the weekend with no stop'",
+  "MISC_DEFROT_1_0.py": "'No stop, no target'; exit at the 15:55 bar close"
+ }
+}

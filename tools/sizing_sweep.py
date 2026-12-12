@@ -25,7 +25,9 @@ Per level: median CAGR, 5th-pct CAGR, median and 95th-pct max DD, ruin probabili
 
 REFUSES (no curve) when the trades have no real stop: risk_source "median" / risk_n 0, or under 95 % of trades
 carry r. The median-losing-trade proxy overstates 1 % risk ~2x (ROLL-STEP AUDIT 12-04) - a curve on it lies.
-Owner rule: a strategy with no stop is never considered, so the refusal reads "no stop - not eligible".
+Owner rule (12-11): a strategy with no stop IN ITS CODE is never considered - its refusal reads "no stop - not
+eligible", and only for a file listed in tools/data/stopless_strategies.json (read in the code). A run whose FILE has a
+stop it does not report yet (trades without r) reads "Stop not recorded yet - sizing pending".
 
 STORE (board 293): --store (and the post-step tools/run_trades_series.py / run_is_series.py call after they publish a
 series) puts a SMALL doc in the PC store at runs/<id>/series/sizing (Firestore follows via the publisher): per stretch
@@ -63,7 +65,10 @@ SIMS = 1000
 SEED = 1211
 MIN_STOP_COVER = 0.95
 GRID = tuple([round(0.1 * k, 2) for k in range(1, 41)] + [round(4.0 + 0.5 * k, 2) for k in range(1, 33)])
-NOT_ELIGIBLE = "no stop - not eligible"
+NOT_ELIGIBLE = "no stop - not eligible"                    # the strategy's CODE has no stop (stopless list)
+NOT_RECORDED = "Stop not recorded yet - sizing pending"    # the code has a stop the run's trades do not report yet
+NO_STOP_TAG = "no real stop in the trades"                 # a stop_check refusal (either label, by the list)
+STOPLESS_JSON = os.path.join(ROOT, "tools", "data", "stopless_strategies.json")
 DOC_DD_MAX = 3.0          # store doc: DD curve 0.1 .. 3 %
 DOC_G_MAX = 16.0          # store doc: growth curve 0.1 .. 16 %
 TABLE_PCTS = (0.5, 1.0, 2.0, 10.0)
@@ -100,6 +105,41 @@ def stop_check(payload):
     return None
 
 
+def stopless_files(path=STOPLESS_JSON):
+    """{strategy file: why} - files whose code has no stop (board 293, verified in the code)."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return dict(json.load(fh).get("files") or {})
+    except (OSError, ValueError):
+        return {}
+
+
+def run_strategy(rid, payloads=()):
+    """The run's strategy file: off a series payload, else the run doc in the PC store (an LB payload carries none)."""
+    for pl in payloads:
+        if (pl or {}).get("strategy"):
+            return pl["strategy"]
+    try:
+        from tools import fs_mirror as M
+        if M.enabled() and os.path.exists(M.db_path()):
+            con = M.connect()
+            try:
+                return (M.get(con, "runs/%s" % rid) or {}).get("strategy")
+            finally:
+                con.close()
+    except Exception:
+        pass
+    return None
+
+
+def stop_label(strategy):
+    """NOT_ELIGIBLE only for a file whose code has no stop; anything else is a stop not recorded yet."""
+    s = os.path.basename(str(strategy or ""))
+    if s and not s.endswith(".py"):
+        s += ".py"
+    return NOT_ELIGIBLE if s in stopless_files() else NOT_RECORDED
+
+
 def stop_info(payloads):
     """{with, n, median_pts}: how many trades carry a real per-trade stop (r > 0), and its median in points."""
     rs, n = [], 0
@@ -112,7 +152,7 @@ def stop_info(payloads):
 
 def stops_line(si):
     if not si or not si.get("with"):
-        return "Stops: %s (no real per-trade stop on any of %d trades)" % (NOT_ELIGIBLE, (si or {}).get("n", 0))
+        return "Stops: none recorded (no real per-trade stop on any of %d trades)" % ((si or {}).get("n", 0))
     return "Stops: real per-trade stop on %d of %d trades (median %s pts)" % (si["with"], si["n"], _f(si["median_pts"], 2))
 
 
@@ -496,11 +536,14 @@ def compact(out):
     return doc
 
 
-def refused_doc(rid, why, stops=None):
+def refused_doc(rid, why, stops=None, strategy=None):
+    """A stop refusal says NOT_ELIGIBLE (the code has no stop: stopless list) or NOT_RECORDED (the file's stop is not
+    in the trades yet); any other refusal keeps its own reason."""
+    w = str(why)
+    lab = stop_label(strategy) if NO_STOP_TAG in w else w[:300]
     return {"v": 1, "state": "refused", "run": int(rid), "tool": TOOL,
             "built_at": dt.datetime.now(dt.timezone.utc).isoformat(),
-            "why": NOT_ELIGIBLE if NOT_ELIGIBLE in str(why) else str(why)[:300], "detail": str(why)[:600],
-            "stops": stops}
+            "why": lab, "detail": w[:600], "strategy": strategy, "stops": stops}
 
 
 def store(rid, doc, db=None, log=print):
@@ -527,7 +570,8 @@ def store(rid, doc, db=None, log=print):
 
 def post_series(rid, db=None, folder=SERIES_DIR, sims=SIMS, log=print):
     """The post-step after a run's WF / LB series is (re)built: sweep, write <id>_sizing.json, store the small doc.
-    A run with no real stop stores a 'no stop - not eligible' doc instead. Never raises."""
+    A run with no real stop stores a refused doc instead ('no stop - not eligible' only for a stopless file, else
+    'Stop not recorded yet - sizing pending'). Never raises."""
     try:
         try:
             out = run_id(rid, "all", sims=sims, folder=folder, write=True)
@@ -542,7 +586,7 @@ def post_series(rid, db=None, folder=SERIES_DIR, sims=SIMS, log=print):
             if not pls:
                 log("  sizing #%s skipped: %s" % (rid, ex))
                 return None
-            doc = refused_doc(rid, ex, stop_info(pls))
+            doc = refused_doc(rid, ex, stop_info(pls), run_strategy(rid, pls))
             log("  sizing #%s: %s" % (rid, doc["why"]))
         return store(rid, doc, db, log)
     except Exception as ex:                     # a post-step must never break the series build
@@ -566,7 +610,7 @@ def run_id(rid, stretch="all", *, sims=SIMS, seed=SEED, start=START, cap=None, f
     for s, pl in pls.items():
         why = stop_check(pl)
         if why:
-            raise Refused("run #%s %s: %s - %s" % (rid, s, NOT_ELIGIBLE, why))
+            raise Refused("run #%s %s: %s - %s" % (rid, s, NO_STOP_TAG if why != "no trades" else "refused", why))
     out = {"v": 2, "run": int(rid), "tool": TOOL, "built_at": dt.datetime.now(dt.timezone.utc).isoformat(),
            "start": start, "cap": cap, "house_cap": HOUSE_CAP, "micro": MICRO, "ruin_frac": RUIN_FRAC,
            "dd_limits": list(DD_LIMITS), "grid": list(GRID), "sims": sims, "seed": seed,
@@ -608,7 +652,7 @@ def main(argv=None):
     ap.add_argument("--no-write", action="store_true")
     ap.add_argument("--store", action="store_true",
                     help="put the small doc in the PC store at runs/<id>/series/sizing (board 293); a run with no stop "
-                         "stores 'no stop - not eligible'")
+                         "stores 'no stop - not eligible' (stopless file) or 'Stop not recorded yet - sizing pending'")
     a = ap.parse_args(argv)
     rc = 0
     for rid in a.runs:

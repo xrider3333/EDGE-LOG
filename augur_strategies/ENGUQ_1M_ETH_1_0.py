@@ -163,7 +163,7 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
                  tl_len=20, vol_mult=1.5, stop_mult=1.0, act_R=1.0, trail_frac=2.0,
                  buf_atr=0.1, min_brk=0.5, ema_len=200, atr_len=14, regime_len=0,
                  breakeven_R=0.0, freeze_overnight=False,
-                 return_trades=False, _stop_event=None, _pause_event=None, **_ignore):
+                 return_trades=False, _stop_event=None, _pause_event=None, return_levels=False, **_ignore):
     o = np.asarray(opens, float); h = np.asarray(highs, float)
     l = np.asarray(lows, float);  c = np.asarray(closes, float)
     n = len(c)
@@ -225,6 +225,7 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
 
     x = np.arange(tl_len); xm = x.mean(); xd = x - xm; xss = (xd ** 2).sum()
     pnl_list, trade_log = [], []
+    levels = [] if (return_trades and return_levels) else None   # board 293: initial stop per trade (logging only)
     # RE-ENTRY COOLDOWN (owner item 896, 2026-08-26): "no strategy should be messing up by
     # taking 5 trades in a row like that". After an exit, refuse new entries for this many
     # bars. Strictly causal -- it reads only the index of an exit that has already
@@ -279,6 +280,8 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
             continue
         ep = c[i]
         pos = {"bar": i, "ep": ep, "risk": risk, "sl": ep - stop_mult * risk, "act": False}
+        if levels is not None:
+            levels.append({"entry_bar": int(i), "side": 1, "entry": float(ep), "stop": float(ep - stop_mult * risk), "risk": float(stop_mult * risk)})
 
     if pos is not None:
         pnl = c[-1] - pos["ep"]; pnl_list.append(pnl)
@@ -298,4 +301,6 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
     }
     if return_trades:
         out["trades"] = trade_log
+        if levels is not None:
+            out["levels"] = levels         # one row per trade, same order (every position becomes one trade)
     return out

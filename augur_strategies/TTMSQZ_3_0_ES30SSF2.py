@@ -64,12 +64,12 @@ _ss._FROZEN = dict(_ss._FROZEN, fade_bars=_FADE_BARS)
 
 
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None,
-                 return_trades=False, **kw):
+                 return_trades=False, return_levels=False, **kw):
     """The book leg with the momentum-fade exit waiting for a second fading bar. Out-of-set
     configurations are refused by the parent file, never clamped."""
     kw["gate_len"] = _GATE_LEN
     return _ss.run_backtest(opens, highs, lows, closes, volumes=volumes, day_id=day_id,
-                            index=index, return_trades=return_trades, **kw)
+                            index=index, return_trades=return_trades, return_levels=return_levels, **kw)
 
 
 squeeze_indicators = _ss.squeeze_indicators

@@ -207,23 +207,48 @@ def test_stops_line_and_not_eligible(tmp_path):
     si = S.stop_info([_payload(p, r)])
     assert si == {"with": 50, "n": 50, "median_pts": 3.0}
     assert S.stops_line(si) == "Stops: real per-trade stop on 50 of 50 trades (median 3.00 pts)"
-    assert "no stop - not eligible" in S.stops_line(S.stop_info([_payload(p, [None] * 50, risk_n=0)]))
-    # no stop: the refusal says it, and the post-step stores a 'not eligible' doc, never a curve
+    assert "none recorded" in S.stops_line(S.stop_info([_payload(p, [None] * 50, risk_n=0)]))
+    # no stop in the trades: refused, never a curve
     (tmp_path / "8_wf.json").write_text(json.dumps(_payload(p, [None] * 50, risk_n=0, risk_source="median")))
-    with pytest.raises(S.Refused, match="no stop - not eligible"):
+    with pytest.raises(S.Refused, match="no real stop in the trades"):
         S.run_id(8, "all", sims=0, folder=str(tmp_path), write=False)
-    seen = {}
     import tools.fs_mirror as M
     orig = S.store
-    S.store = lambda rid, doc, db=None, log=print: seen.setdefault("doc", doc) and "store"
-    try:
-        assert S.post_series(8, folder=str(tmp_path), sims=0, log=lambda *a: None) == "store"
-    finally:
-        S.store = orig
-    d = seen["doc"]
+
+    def stored(strategy):
+        seen = {}
+        pl = dict(_payload(p, [None] * 50, risk_n=0, risk_source="median"), strategy=strategy)
+        (tmp_path / "8_wf.json").write_text(json.dumps(pl))
+        S.store = lambda rid, doc, db=None, log=print: seen.setdefault("doc", doc) and "store"
+        try:
+            assert S.post_series(8, folder=str(tmp_path), sims=0, log=lambda *a: None) == "store"
+        finally:
+            S.store = orig
+        return seen["doc"]
+    # owner 12-11: 'not eligible' ONLY for a file whose code has no stop (the stopless list) ...
+    d = stored("NQDIP_1_0.py")
     assert d["state"] == "refused" and d["why"] == "no stop - not eligible" and d["stops"]["with"] == 0
-    assert "st" not in d
+    assert "st" not in d and d["strategy"] == "NQDIP_1_0.py"
+    # ... a file with a stop it does not report yet is pending, never 'no stop'
+    d = stored("ENGUQ_1M_ETH_1_0.py")
+    assert d["why"] == "Stop not recorded yet - sizing pending" and "st" not in d
     assert M.UID
+
+
+def test_stopless_list_is_read_in_the_code():
+    # every listed file exists, none takes return_levels, and the list carries the board 293 'no stop in code' set
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    files = S.stopless_files()
+    for fn in ("NQDIP_1_0.py", "NQDIP_1_3.py", "TTIBS_1_0.py", "TTIBS_1_3.py", "MISC_EODREV_1_2.py",
+               "MISC_OHABIT_1_0.py", "MISC_AUCHABIT_1_0.py", "MISC_SMALLLEGS_1_1.py", "MISC_BTCSWING_1_0.py",
+               "MISC_DEFROT_1_0.py"):
+        assert fn in files
+    for fn in files:
+        src = open(os.path.join(root, "augur_strategies", fn), encoding="utf-8").read()
+        assert "return_levels" not in src, fn
+    for fn in ("ENGUQ_1M_ETH_1_0.py", "TTMSQZ_3_0_ES30SS.py", "MISC_BTCEXPAND24_1_0.py"):
+        assert fn not in files and S.stop_label(fn) == S.NOT_RECORDED
+    assert S.stop_label("NQDIP_1_2") == S.NOT_ELIGIBLE and S.stop_label(None) == S.NOT_RECORDED
 
 
 def test_compact_doc_and_lb_at(tmp_path):

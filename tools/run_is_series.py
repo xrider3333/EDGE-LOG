@@ -386,7 +386,7 @@ def build_lb(doc, log=_say, fwd=False):
         else:
             keep = lbk
         # stops: the strategy's own return_levels on the SAME bars and params, matched to the engine trades by entry bar
-        rmap, rsrc = {}, None
+        rmap, rsrc, zmap = {}, None, {}
         if T._wants_levels(mod):
             try:
                 ev = T._evaluator(mod, fa, plan["cost_pts"], 0)
@@ -396,6 +396,10 @@ def build_lb(doc, log=_say, fwd=False):
                 if rk:
                     rmap = stops_by_trade(tl, rk)
                     rsrc = "stop"
+                # board 293: a file that reports its own size only with return_levels (TTM's 1.5x tilt) - read it here
+                zs = (om or {}).get("trade_sizes")
+                if sizes is None and isinstance(zs, list) and len(zs) == len(tl):
+                    zmap = stops_by_trade(tl, zs)
             except Exception as e:
                 log("  stops not read: %s: %s" % (type(e).__name__, str(e)[:160]))
         E, X, P, Z, R, D = [], [], [], [], [], []
@@ -405,7 +409,8 @@ def build_lb(doc, log=_say, fwd=False):
             E.append(int(et.timestamp()))
             X.append(int(xt.timestamp()))
             P.append(round(float(t[2]), 6))
-            Z.append(float(sizes[k]) if sizes and sizes[k] else 1)
+            zk = take_stop(zmap, t) if zmap else None
+            Z.append(float(sizes[k]) if sizes and sizes[k] else (float(zk) if zk else 1))
             R.append(take_stop(rmap, t))
             D.append(T.session_day(xt, eth))
         days_from = str(edge.date())

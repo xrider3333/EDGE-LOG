@@ -300,10 +300,29 @@ def _in_neighbourhood(kw):
     return True
 
 
+def _levels(trades, sizes):
+    """board 293 (12-11): one initial-stop row per trade, same order, from field 6 (|entry - stop|, a distance) - the
+    structural stop is static once the trade is open. `sizes` = each trade's own size (the 1.5x deep-squeeze tilt),
+    returned as trade_sizes so a sizer reads t[2] / size per contract. Logging only: trades and P&L are unchanged."""
+    rows = []
+    for t in trades:
+        sd = t[6] if len(t) > 6 else None
+        side = int(t[3]) if len(t) > 3 else 1
+        if sd is None or not np.isfinite(float(sd)):
+            rows.append({"entry_bar": int(t[0]), "side": side, "entry": float(t[4]), "stop": None, "risk": None})
+            continue
+        rows.append({"entry_bar": int(t[0]), "side": side, "entry": float(t[4]),
+                     "stop": float(t[4]) - side * float(sd), "risk": float(sd)})
+    return {"levels": rows, "trade_sizes": [float(z) for z in sizes], "size_cost_pts": float(_COST_PTS)}
+
+
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None,
-                 return_trades=False, **kw):
+                 return_trades=False, return_levels=False, **kw):
     """Run #299's neighbourhood, structural stop instead of the ATR stop, deep-squeeze
     entries still sized 1.5.
+
+    return_levels (board 293, with return_trades): adds `levels` (each trade's initial structural stop) and
+    `trade_sizes` (1.0 / 1.5 per trade). Trades and every headline number are identical off and on.
 
     `index` is named explicitly because the fire/gate construction and the tilt both read
     the clock. An out-of-set configuration is REFUSED (None), never clamped. A stray
@@ -336,13 +355,18 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
     deep = _deep_state(highs, lows, closes, day_id, index)
     nn = len(deep)
     out = []
+    sizes = []
     for t in trade_log:
         eb = int(t[0])
         d = bool(deep[min(max(eb - 1, 0), nn - 1)])      # the DECISION bar, one before the fill
         s = float(_TILT_MULT) if d else 1.0
         pnl = s * float(t[2]) - (s - 1.0) * float(_COST_PTS)
         out.append((eb, int(t[1]), pnl) + tuple(t[3:]))
-    return _rescore(out)
+        sizes.append(s)
+    res = _rescore(out)
+    if res is not None and return_trades and return_levels:
+        res.update(_levels(out, sizes))
+    return res
 
 
 squeeze_indicators = _t3.squeeze_indicators

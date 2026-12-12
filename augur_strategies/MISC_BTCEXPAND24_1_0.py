@@ -99,7 +99,8 @@ def _ride(o, h, l, side, e, x, ep, stop):
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None,
                  break_k: float = 0.50, last_entry_min: int = 60,
                  notional: int = 100000, cost_bps: float = 4.0,
-                 return_trades: bool = False, _stop_event=None, _pause_event=None, **_ignore):
+                 return_trades: bool = False, _stop_event=None, _pause_event=None, return_levels: bool = False,
+                 **_ignore):
     n = len(closes)
     if n < 500 or index is None or len(index) != n:
         return None
@@ -109,6 +110,7 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
     cutoff = _CLOSE_MIN - int(last_entry_min)
     hist = []
     trades = []
+    levels = []      # board 293 (12-11): the initial stop (the 18:00 open) per trade, risk in DOLLARS (t[2]'s unit)
     for bars in sessions:
         if _stop_event is not None and _stop_event.is_set():
             return None
@@ -133,10 +135,15 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
                         xb, xp = _ride(o, h, l, side, j, x, ep, O)
                         usd = float(notional) * side * (float(xp) / ep - 1.0) - float(notional) * float(cost_bps) / 10000.0
                         trades.append((j, int(xb), float(usd), side, ep, float(xp)))
+                        levels.append({"entry_bar": j, "side": side, "entry": ep, "stop": O,
+                                       "risk": float(notional) * abs(ep - O) / ep, "risk_units": "usd"})
                         break
         if m[0] == _OPEN_MIN and m[-1] == _CLOSE_MIN - _STEP and len(bars) >= full_bars - 2 and o[a] > 0:
             hist.append(float((h[bars].max() - l[bars].min()) / o[a]))
-    return _score(trades, return_trades)
+    out = _score(trades, return_trades)
+    if out is not None and return_trades and return_levels:
+        out["levels"] = levels
+    return out
 
 
 def _score(trades, return_trades):

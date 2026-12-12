@@ -160,28 +160,32 @@ def risk_from_levels(levels, n_trades, entry_bars=None):
 STOP_MATCH_MIN = 0.95         # current file's trades must line up with the pinned replay's on this share (entry, side)
 
 
-def match_stops(trades, current):
-    """Stops for a pinned replay whose code returned none (REPLAY A RUN = PIN THE CODE: a pin from before the
-    2026-10-31 return_levels overlay), read off the CURRENT strategy file's own trades on the same bars and params.
-    `trades`: the payload's trades (dicts with e, s); `current`: dicts with e, s, r from the current file.
-    A trade matches on the same entry time AND side (side compared only when both carry one); several current trades
-    at one entry are taken in order. -> (risks list aligned to `trades` (None = unmatched), matched count)."""
+def match_rows(trades, current):
+    """The CURRENT file's trade matched to each payload trade: same entry time AND side (side compared only when both
+    carry one); several current trades at one entry are taken in order. -> list aligned to `trades` (None = unmatched)."""
     pool = {}
     for c in current:
         pool.setdefault(int(c["e"]), []).append(c)
-    out, hit = [], 0
+    out = []
     for t in trades:
         cands = pool.get(int(t["e"]), [])
         k = next((i for i, c in enumerate(cands)
                   if t.get("s") is None or c.get("s") is None or int(c["s"]) == int(t["s"])), None)
-        if k is None:
-            out.append(None)
-            continue
-        c = cands.pop(k)
-        hit += 1
-        rk = c.get("r")
+        out.append(None if k is None else cands.pop(k))
+    return out
+
+
+def match_stops(trades, current):
+    """Stops for a pinned replay whose code returned none (REPLAY A RUN = PIN THE CODE: a pin from before the
+    2026-10-31 return_levels overlay), read off the CURRENT strategy file's own trades on the same bars and params.
+    `trades`: the payload's trades (dicts with e, s); `current`: dicts with e, s, r from the current file.
+    -> (risks list aligned to `trades` (None = unmatched), matched count)."""
+    rows = match_rows(trades, current)
+    out = []
+    for c in rows:
+        rk = None if c is None else c.get("r")
         out.append(round(float(rk), 6) if rk is not None and float(rk) > 0 else None)
-    return out, hit
+    return out, sum(1 for c in rows if c is not None)
 
 
 def apply_current_stops(payload, current, source, min_match=STOP_MATCH_MIN):
@@ -201,6 +205,15 @@ def apply_current_stops(payload, current, source, min_match=STOP_MATCH_MIN):
     nz = sum(1 for v in tr["r"] if v is not None)
     info = {"source": source, "matched": hit, "n": n, "pct": round(100.0 * pct, 2), "current_trades": len(current),
             "with_stop": nz, "median_fallback": n - nz}
+    # board 293 (12-11): a file that folds its own size into p (TTM's 1.5x deep-squeeze / open-bar tilt) and whose
+    # pinned code reported no trade_sizes left z = 1 on every trade, so p / z was 1.5x a contract on the tilted ones.
+    # The current file's own size for the same trade (same entry time and side) is taken - only when the payload
+    # carries no size of its own at all.
+    zs = [(c or {}).get("z") for c in match_rows(rows, current)]
+    if all(float(v or 1) == 1.0 for v in tr["z"]) and any(v is not None and float(v) != 1.0 for v in zs):
+        tr["z"] = [round(float(zs[i]), 6) if zs[i] else tr["z"][i] for i in range(n)]
+        info["sizes_from_current_file"] = sum(1 for v in zs if v is not None)
+        info["sized_trades"] = sum(1 for v in tr["z"] if float(v or 1) != 1.0)
     payload["risk_n"] = nz
     payload["risk_src"] = "stop_from_current_file" if nz else None
     payload["risk_source"] = "stop_from_current_file" if nz else "median"
@@ -231,7 +244,10 @@ def verify_chain(matches, mult, wf_net_pts=None):
         why = "chain total off by $%.2f (> $%.0f)" % (d_usd, USD_TOL)
     if ok and wf_net_pts is not None:
         try:
-            if abs(rep - float(wf_net_pts)) > 0.06:
+            # validate.wf_oos.net is the SUM OF THE FOLD NETS EACH ROUNDED TO 0.1 (#545: 8 folds 39350.035 exact ->
+            # 39350.1), so it is also compared the way the doc built it; either reading within 0.06 pts passes.
+            rr = sum(round(float(m.get("oos_pnl") or 0.0), 1) for m in matches)
+            if abs(rep - float(wf_net_pts)) > 0.06 and abs(rr - float(wf_net_pts)) > 0.06:
                 ok, why = False, "replayed %.3f pts vs validate.wf_oos.net %.1f" % (rep, float(wf_net_pts))
         except (TypeError, ValueError):
             pass
@@ -484,8 +500,11 @@ def _trades_from(raw, index, eth, levels):
     for fb, om in raw:
         tl = list((om or {}).get("trades") or [])
         sizes = (om or {}).get("trade_sizes")
-        sizes = sizes if isinstance(sizes, list) and len(sizes) == len(tl) else None
         rk = risk_from_levels((om or {}).get("levels"), len(tl), [t[0] for t in tl]) if levels else None
+        if isinstance(sizes, list) and len(sizes) > len(tl) and rk is not None and len((om or {}).get("levels") or []) \
+                == len(sizes):
+            sizes = sizes[-len(tl):]      # a warm replay trims leading trades; the levels lined up on this same tail
+        sizes = sizes if isinstance(sizes, list) and len(sizes) == len(tl) else None
         any_risk = any_risk or bool(rk and any(v is not None for v in rk))
         a, b = int(fb["te_s"]), int(fb["te_e"])
         for k, t in enumerate(tl):
@@ -522,10 +541,16 @@ def current_file_stops(doc, payload, log=_say):
     mod = load_strategy(plan["strategy"])
     if not _wants_levels(mod):
         raise Refused("the current %s has no return_levels" % plan["strategy"])
-    pkeys = list(_auto_space_from_params(getattr(mod, "DEFAULT_PARAMS", {}) or {}).keys())
-    params_list, reason = B.fold_params(pkeys, [fb["row"] for fb in plan["folds"]])
+    dp = getattr(mod, "DEFAULT_PARAMS", {}) or {}
+    pkeys = list(_auto_space_from_params(dp).keys())
+    rows, filled = knobs_the_pin_never_had(payload, plan["strategy"], pkeys, dp, [fb["row"] for fb in plan["folds"]])
+    if filled:
+        log("  knobs the pinned %s never had, run at today's default (= the code the run used): %s"
+            % (plan["strategy"], ", ".join("%s=%r" % kv for kv in sorted(filled.items()))))
+    params_list, reason = B.fold_params(pkeys, rows)
     if reason:
         raise Refused(reason)
+    payload["params_filled"] = filled or None
     master = _data.find_master(plan["instrument"], plan["timeframe"], plan["session"], plan["source"])
     if master is None:
         raise Refused("no master for the current-file stop pass")
@@ -551,7 +576,33 @@ def current_file_stops(doc, payload, log=_say):
     trades, _ = _trades_from(raw, index, str(plan["session"]).lower() == "eth", True)
     log("  current %s (%s, %s): %d trades, %d with a stop"
         % (plan["strategy"], arm, os.path.basename(path), len(trades), sum(1 for t in trades if t["r"] is not None)))
-    return [{"e": t["e"], "s": t["s"], "r": t["r"]} for t in trades], plan["strategy"]
+    return [{"e": t["e"], "s": t["s"], "r": t["r"], "z": t["z"]} for t in trades], plan["strategy"]
+
+
+def knobs_the_pin_never_had(payload, strategy, pkeys, default_params, rows):
+    """Fold rows missing a knob today's file declares (it was added after the run, e.g. #198 ENGUQ_1M_ETH_1_0:
+    cooldown_bars 08-26, freeze_overnight 08-18) can only be filled when the knob name appears NOWHERE in the PINNED
+    file the run replayed on (payload engine_root) - then the run cannot have set it, and today's default is taken.
+    The >= 95 pct entry/side match in apply_current_stops is the check that the default is the old behaviour.
+    -> (rows, {knob: default}) - rows untouched (and {}) when nothing qualifies."""
+    root = payload.get("engine_root")
+    missing = sorted({k for r in rows for k in pkeys if k not in r})
+    if not missing or not root:
+        return rows, {}
+    try:
+        with open(os.path.join(root, "augur_strategies", strategy), encoding="utf-8") as fh:
+            src = fh.read()
+    except OSError:
+        return rows, {}
+    fill = {}
+    for k in missing:
+        if k in src:
+            return rows, {}                  # the pinned file knew the knob: the doc's missing value is unknown
+        spec = default_params.get(k)
+        if not isinstance(spec, dict) or "default" not in spec:
+            return rows, {}
+        fill[k] = spec["default"]
+    return [dict(fill, **r) for r in rows], fill
 
 
 def fill_missing_stops(doc, payload, log=_say):
