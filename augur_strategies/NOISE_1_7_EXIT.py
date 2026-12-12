@@ -428,6 +428,22 @@ def _daytype_pos(h, l, c, sess_bounds):
     return cp
 
 
+# STOP LEVELS (board 293 (12-12)): opt-in runtime kwarg as in NOISE_1_0.py - one row per out["trades"] entry, same order, its
+# INITIAL protective stop (risk = |entry - initial stop|, the R unit be_r / trail_frac use; None where the entry set no
+# stop). be_trigger / be_stop / trail say which devices were on; the moves themselves are not logged. Logging only:
+# never read by the loop; trades, P&L and every metric are identical off and on.
+def _levels_row(entry_bar, pos, entry_px, stop_level, be_r=0.0, trail_frac=0.0):
+    if stop_level is None or stop_level != stop_level:
+        return None
+    risk = abs(entry_px - stop_level)
+    be = be_r > 0.0 and risk > 0.0
+    return {"entry_bar": int(entry_bar), "side": int(pos), "entry": float(entry_px),
+            "risk": float(risk), "stop": float(stop_level), "target": None,
+            "be_trigger": float(entry_px + pos * be_r * risk) if be else None,
+            "be_stop": float(entry_px) if be else None, "be_bar": None,
+            "trail": bool(trail_frac > 0.0 and risk > 0.0), "partial": False}
+
+
 def run_backtest(
     opens, highs, lows, closes,
     volumes=None,
@@ -441,6 +457,7 @@ def run_backtest(
     be_r: float = 0.0, trail_frac: float = 0.0,
     day_id=None,
     return_trades: bool = False, _stop_event=None, _pause_event=None,
+    return_levels: bool = False,
 ):
     o = np.asarray(opens, float); h = np.asarray(highs, float)
     l = np.asarray(lows, float);  c = np.asarray(closes, float)
@@ -491,6 +508,7 @@ def run_backtest(
     dt_pos = _daytype_pos(h, l, c, sess_bounds) if daytype_mode != "off" else None
 
     pnl_list, trade_log = [], []
+    _lv = {} if (return_trades and return_levels) else None   # entry bar -> levels row (logging only)
     prev_close = None
     for si, (a, b) in enumerate(sess_bounds):
         if _stop_event is not None and _stop_event.is_set():
@@ -575,6 +593,8 @@ def run_backtest(
                 # below untouched, so the file is byte-identical to the parent when off.
                 entry_risk = abs(entry_px - stop_level) if stop_level is not None and not np.isnan(stop_level) else 0.0
                 best_px = entry_px
+                if _lv is not None:
+                    _lv[a + k] = _levels_row(a + k, pos, entry_px, stop_level, be_r, trail_frac)
 
             # STEP A2 -- protective stop (stop_mode != 'off'), checked intrabar EVERY
             # bar AFTER the entry bar (never on k == entry_k). Stop-first pessimism:
@@ -728,6 +748,8 @@ def run_backtest(
     }
     if return_trades:
         out["trades"] = trade_log
+    if _lv is not None:
+        out["levels"] = [_lv.get(int(t[0])) for t in trade_log]
     return out
 
 

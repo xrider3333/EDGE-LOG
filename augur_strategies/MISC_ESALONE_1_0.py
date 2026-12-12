@@ -386,7 +386,7 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
                  tl_len=206, limit_atr=0.55, vol_mult=1.1, stop_mult=1.0, act_R=1.5, trail_frac=2.5,
                  buf_atr=0.3, min_brk=1.6, ema_len=220, atr_len=52, regime_len=10, breakeven_R=2.0,
                  er_len=100, er_th=0.0, nq_gate=0,
-                 return_trades=False, _stop_event=None, _pause_event=None, **_ignore):
+                 return_trades=False, _stop_event=None, _pause_event=None, return_levels=False, **_ignore):
     o = np.asarray(opens, float); h = np.asarray(highs, float)
     l = np.asarray(lows, float); c = np.asarray(closes, float)
     n = len(c)
@@ -406,6 +406,7 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
     limit_atr = float(limit_atr); stop_mult = float(stop_mult); act_R = float(act_R)
     trail_frac = float(trail_frac); breakeven_R = float(breakeven_R)
     trades = []
+    levels = []      # board 293 (12-12): initial stop per KEPT trade (fill - stop_mult x risk), logging only
     k = 0
     ns = len(sig)
     while k < ns:
@@ -436,10 +437,15 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
         keep = not (gate == 1 and flag[fj - 1] == 1)
         if keep:
             trades.append((int(fj), int(x), float(xp - fp), 1, fp, xp))
+            levels.append({"entry_bar": int(fj), "side": 1, "entry": float(fp),
+                           "stop": float(fp - stop_mult * risk), "risk": float(stop_mult * risk)})
         if x >= n - 1:
             break
         k = int(np.searchsorted(sig, x + 1))
-    return _score(trades, return_trades)
+    out = _score(trades, return_trades)
+    if out is not None and return_trades and return_levels:
+        out["levels"] = levels
+    return out
 
 
 def _score(trades, return_trades):

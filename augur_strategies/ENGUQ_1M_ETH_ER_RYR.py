@@ -105,11 +105,13 @@ PARAM_GRID_PRESETS = {
 _BASE_ARGS = set(_inspect.signature(_base.run_backtest).parameters)
 
 
-def run_backtest(opens, highs, lows, closes, **kw):
+def run_backtest(opens, highs, lows, closes, return_levels=False, **kw):
     """Entry/exit math is the parent's, unchanged - this file only shapes the search
     space. The plateau centre is applied here too, so calling this file with NO params
     reproduces the R / YR search leader exactly rather than falling back to the
     parent's own signature defaults, which are a different configuration."""
     p = dict(_CENTRE)
     p.update({k: v for k, v in kw.items() if k in _BASE_ARGS})
+    if return_levels:
+        p["return_levels"] = True       # board 293 (12-12): the parent's initial-stop rows, logging only
     return _base.run_backtest(opens, highs, lows, closes, **p)

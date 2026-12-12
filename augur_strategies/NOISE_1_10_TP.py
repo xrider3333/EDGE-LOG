@@ -503,6 +503,20 @@ def _f_or_none(x):
     return None if x != x else x
 
 
+# STOP LEVELS (board 293 (12-12)): the same opt-in runtime kwarg as NOISE_1_0.py (rows in its _levels_row shape, one per
+# out["trades"] entry, same order; None where the entry set no stop). `target` is the resting tp_r limit when on.
+# Logging only: never read by the loop; trades, P&L and every metric are identical off and on.
+def _levels_row(entry_bar, pos, entry_px, stop_level, tp_r=0.0):
+    if stop_level is None or stop_level != stop_level:
+        return None
+    risk = abs(entry_px - stop_level)
+    tgt = float(entry_px + pos * tp_r * risk) if (tp_r > 0 and risk > 0) else None
+    return {"entry_bar": int(entry_bar), "side": int(pos), "entry": float(entry_px),
+            "risk": float(risk), "stop": float(stop_level),
+            "target": tgt, "be_trigger": None, "be_stop": None, "be_bar": None,
+            "trail": False, "partial": False}
+
+
 def run_backtest(
     opens, highs, lows, closes,
     volumes=None,
@@ -518,6 +532,7 @@ def run_backtest(
     day_id=None,
     return_trades: bool = False, _stop_event=None, _pause_event=None,
     return_decisions: bool = False,
+    return_levels: bool = False,
 ):
     o = np.asarray(opens, float); h = np.asarray(highs, float)
     l = np.asarray(lows, float);  c = np.asarray(closes, float)
@@ -578,6 +593,7 @@ def run_backtest(
     # DECISION RECORD (see above run_backtest): None unless asked for -- then one
     # (session, rule, decided bar, level) per trade_log row, in the same order.
     _dl = [] if (return_trades and return_decisions) else None
+    _lv = {} if (return_trades and return_levels) else None   # entry bar -> levels row (logging only)
     _sess_ctx = {}
     _pend_exit = None
     prev_close = None
@@ -659,6 +675,8 @@ def run_backtest(
                 elif stop_mode == "fixed":
                     P = stop_k * 100.0
                     stop_level = (entry_px - P) if pos > 0 else (entry_px + P)
+                if _lv is not None:
+                    _lv[a + k] = _levels_row(a + k, pos, entry_px, stop_level, tp_r)
 
             # STEP A2 -- protective stop (stop_mode != 'off'), checked intrabar EVERY
             # bar AFTER the entry bar (never on k == entry_k). Stop-first pessimism:
@@ -829,6 +847,8 @@ def run_backtest(
     }
     if return_trades:
         out["trades"] = trade_log
+    if _lv is not None:
+        out["levels"] = [_lv.get(int(t[0])) for t in trade_log]
     if _dl is not None and len(_dl) == len(trade_log):
         # Logging only: a fault building the record must never cost the caller its trades.
         try:

@@ -57,13 +57,14 @@ def _session_ordinal(day_id):
 
 
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None,
-                 return_trades=False, **kw):
+                 return_trades=False, return_levels=False, **kw):
     """Run #299's neighbourhood with fade-after-2 and the multiplied 1.0 / 1.5 / 2.25 size ladder."""
     if not _es30t._in_neighbourhood(kw):
         return None
     kw.update(_FROZEN)
+    want = bool(return_trades and return_levels)      # board 293 (12-12): initial stops + sizes, logging only
     res = _t3.run_backtest(opens, highs, lows, closes, volumes=volumes, day_id=day_id,
-                           index=index, return_trades=True, **kw)
+                           index=index, return_trades=True, return_levels=want, **kw)
     if not res or not res.get("trades"):
         return res
     if index is None or day_id is None:
@@ -72,13 +73,18 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
     ordinal = _session_ordinal(day_id)
     n = len(deep)
     out = []
+    sizes = []
     for t in res["trades"]:
         eb = int(t[0])
         s = _DEEP_MULT if bool(deep[min(max(eb - 1, 0), n - 1)]) else 1.0   # the DECISION bar
         if ordinal[min(eb, n - 1)] == _OPEN_ORDINAL:
             s *= _OPEN_MULT
         out.append((eb, int(t[1]), s * float(t[2]) - (s - 1.0) * _COST_PTS) + tuple(t[3:]))
-    return _es30t._rescore(out)
+        sizes.append(s)
+    sc = _es30t._rescore(out)
+    if sc is not None and want:
+        sc.update(_es30t._sized_levels(res, sizes))
+    return sc
 
 
 squeeze_indicators = _t3.squeeze_indicators

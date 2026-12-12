@@ -132,7 +132,7 @@ def _in_neighbourhood(kw):
 
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None,
                  gate_len=20, gate_ratio=1.15, tilt_mult=1.75, tp="off",
-                 return_trades=False, **kw):
+                 return_trades=False, return_levels=False, **kw):
     gate_tf_min = _GATE_TF_MIN
     if not _in_neighbourhood(dict(gate_len=gate_len,
                                   gate_ratio=gate_ratio, tilt_mult=tilt_mult)):
@@ -168,6 +168,10 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
         and ("return_decisions" in sp or hk)
     if want_decisions:
         call["return_decisions"] = True
+    # return_levels (board 293 (12-12)): NOISE_1_10_TP's initial stop (+ target) per trade, logging only; off = never forwarded.
+    want_levels = bool(return_levels) and return_trades and ("return_levels" in sp or hk)
+    if want_levels:
+        call["return_levels"] = True
     r = _base.run_backtest(opens, highs, lows, closes, return_trades=True, **call)
     if not r or not r.get("trades"):
         return None
@@ -226,4 +230,7 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
         dec = r.get("decisions") if want_decisions else None
         if isinstance(dec, list) and len(dec) == len(out_trades):
             out["decisions"] = dec
+        lv = r.get("levels") if want_levels else None
+        if isinstance(lv, list) and len(lv) == len(out_trades):
+            out["levels"] = lv
     return out

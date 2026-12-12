@@ -935,7 +935,7 @@ NO_TABLE_FUTURES = frozenset({"CL", "MCL", "GC", "MGC", "SI", "HG", "NG", "ZB", 
 ROLL_AWARE_SHA = {          # basename -> sha256 of the file's LF content (re-pin only with the parity test)
     "NQDIP_1_2.py": "c3a2e34249a77ce8ad423b71fc11da8687695f2dcfd37ddfdf64c7ed63df242b",
     "NQDIP_1_3.py": "c6ba58a423cdc56127cbbb3fdbb7ea01579518767f8518db8f11d7c7dec8aba3",
-    "NQDIP_1_4.py": "14e3b6e3a2a4c0cb068d07b8c937c03702a5953e8ccb8e1a06609558a8fd336c",
+    "NQDIP_1_4.py": "6727e377cc7659f9b01956ac5b2b7a1b95ca2a088e73987efff1df363109df23",
 }
 SIGNAL_METHODS = ("difference", "ratio", "raw")
 ADJUSTED_KINDS = ("difference-adjusted signals", "ratio-adjusted signals")

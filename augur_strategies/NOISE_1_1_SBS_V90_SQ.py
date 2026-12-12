@@ -178,7 +178,7 @@ def _compression(highs, lows, closes, day_id, index, gate_tf_min, gate_len, gate
 
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None,
                  gate_tf_min=60, gate_len=20, gate_ratio=1.0,
-                 return_trades=False, **kw):
+                 return_trades=False, return_levels=False, **kw):
     if not _in_neighbourhood(dict(gate_tf_min=gate_tf_min, gate_len=gate_len,
                                   gate_ratio=gate_ratio)):
         return None          # outside the pre-registered set - refused, never clamped
@@ -194,6 +194,9 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
         call["day_id"] = day_id
     if index is not None and ("index" in sp or hk):
         call["index"] = index
+    want_levels = bool(return_levels) and bool(return_trades)
+    if want_levels:
+        call["return_levels"] = True       # board 293 (12-12): the parent's initial stop per trade (logging only)
     r = _base.run_backtest(opens, highs, lows, closes, return_trades=True, **call)
     if not r or not r.get("trades"):
         return None
@@ -226,4 +229,9 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
     }
     if return_trades:
         out["trades"] = kept
+        if want_levels:
+            lv = r.get("levels") or []
+            if len(lv) == len(r["trades"]):
+                out["levels"] = [row for t, row in zip(r["trades"], lv)
+                                 if 0 <= int(t[0]) - 1 < n and comp[int(t[0]) - 1]]
     return out

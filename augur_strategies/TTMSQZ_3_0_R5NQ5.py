@@ -35,7 +35,8 @@ _t3 = _u.module_from_spec(_sp); _sp.loader.exec_module(_t3)
 _FROZEN = {'bb_mult': 2.0, 'min_sq_bars': 1, 'entry_fill': 'range_break', 'exit_mode': 'ride', 'fade_bars': 1, 'stop_atr': 2.0, 'eod_cutoff': 3, 'gate_tf_min': 60, 'gate_mode': 'sq_on', 'gate_bars': 12, 'gate_fired_k': 3, 'direction': 'both'}
 
 
-def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None, **kw):
+def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None,
+                 return_levels=False, **kw):
     """The searched knobs arrive in kw; the mechanism is frozen and cannot be overridden.
 
     `index` is named explicitly because the engine only hands bar timestamps to a strategy
@@ -44,8 +45,9 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
     if not _in_neighbourhood(kw):
         return None          # outside the pre-registered neighbourhood - refused, not clamped
     kw.update(_FROZEN)
+    # return_levels (board 293, 12-12): the parent's initial ATR stop per trade, forwarded (logging only)
     return _t3.run_backtest(opens, highs, lows, closes, volumes=volumes, day_id=day_id,
-                            index=index, **kw)
+                            index=index, return_levels=return_levels, **kw)
 
 
 # ── THE NEIGHBOURHOOD IS BINDING (added 2026-08-23 after run 290) ─────────────

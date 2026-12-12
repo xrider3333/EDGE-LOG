@@ -140,6 +140,11 @@ def _ema(a, n):
     return out
 
 
+def _lv_row(bar, ep, sd):
+    """board 293 (12-12): one initial-stop row (risk = |entry - initial stop| = stop_mult x risk, points)."""
+    return {"entry_bar": int(bar), "side": 1, "entry": float(ep), "stop": float(ep) - float(sd), "risk": float(sd)}
+
+
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None,
                  max_hold_bars=0,
                  er_len=60, er_th=0.0, limit_atr=0.0,
@@ -147,7 +152,7 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None,
                  buf_atr=0.9, min_brk=1.3, ema_len=1380, atr_len=106, regime_len=0,
                  breakeven_R=1.5,
                  return_trades=False, _stop_event=None, _pause_event=None,
-                 _signal_probe=None, _fill_probe=None, **_ignore):
+                 _signal_probe=None, _fill_probe=None, return_levels=False, **_ignore):
     """_signal_probe / _fill_probe: optional lists (research instrumentation only, not part
     of the strategy contract). _signal_probe gets one entry appended per bar that clears
     every entry filter (a "signal"), regardless of whether limit_atr fills it -- lets a
@@ -202,6 +207,7 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None,
     x = np.arange(tl_len); xm = x.mean(); xd = x - xm; xss = (xd ** 2).sum()
 
     pnl_list, trade_log = [], []
+    levels = [] if (return_trades and return_levels) else None   # board 293: initial stop per trade (logging only)
     pos = None
     i = tl_len + 1
 
@@ -216,9 +222,12 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None,
             vv if have_vol else None, vavg if have_vol else None,
             tl_len=tl_len, buf_atr=buf_atr, min_brk=min_brk, vol_mult=vol_mult,
             limit_atr=limit_atr, stop_mult=stop_mult, act_R=act_R, trail_frac=trail_frac,
-            breakeven_R=breakeven_R, n_scan=_N_SCAN, max_hold_bars=int(max_hold_bars))
+            breakeven_R=breakeven_R, n_scan=_N_SCAN, max_hold_bars=int(max_hold_bars),
+            return_stop=levels is not None)
         if _fast is not None:
-            _e, _x, _p, _ep = _fast
+            _e, _x, _p, _ep = _fast[:4]
+            if levels is not None and len(_fast) > 4:
+                levels = [_lv_row(_e[q], _ep[q], _fast[4][q]) for q in range(len(_e))]
             pnl_list = [float(v) for v in _p]
             if return_trades:
                 trade_log = [(int(_e[q]), int(_x[q]), float(_p[q]), 1, float(_ep[q]))
@@ -289,6 +298,8 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None,
                 i += 1; continue
             ep = c[i]
             pos = {"bar": i, "ep": ep, "risk": risk, "sl": ep - stop_mult * risk, "act": False}
+            if levels is not None:
+                levels.append(_lv_row(pos["bar"], pos["ep"], stop_mult * pos["risk"]))
             i += 1
             continue
 
@@ -309,6 +320,8 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None,
         if risk < max(0.25, 0.5):
             i = fill_j + 1; continue
         pos = {"bar": fill_j, "ep": fill_price, "risk": risk, "sl": fill_price - stop_mult * risk, "act": False}
+        if levels is not None:
+            levels.append(_lv_row(pos["bar"], pos["ep"], stop_mult * pos["risk"]))
         i = fill_j + 1  # management starts the bar AFTER the fill bar (parent convention)
         continue
 
@@ -332,4 +345,6 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None,
     }
     if return_trades:
         out["trades"] = trade_log
+        if levels is not None:
+            out["levels"] = levels         # one row per trade, same order (every position becomes one trade)
     return out

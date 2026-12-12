@@ -29,7 +29,8 @@ _t3 = _u.module_from_spec(_sp); _sp.loader.exec_module(_t3)
 _FROZEN = {'length': 20, 'bb_mult': 2.0, 'min_sq_bars': 1, 'entry_fill': 'open', 'exit_mode': 'fade', 'fade_bars': 1, 'gate_tf_min': 60, 'gate_mode': 'sq_on', 'gate_fired_k': 3, 'gate_bars': 2, 'direction': 'both'}
 
 
-def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None, **kw):
+def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None,
+                 return_levels=False, **kw):
     """Neighbourhood wrapper: the searched knobs arrive in kw, everything else is frozen at
     the pocket configuration (kw never overrides _FROZEN), and anything outside the declared
     set is refused.
@@ -39,8 +40,9 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
     if not _in_neighbourhood(kw):
         return None          # outside the pre-registered neighbourhood - refused, not clamped
     kw.update(_FROZEN)
+    # return_levels (board 293, 12-12): the parent's initial ATR stop per trade, forwarded (logging only)
     return _t3.run_backtest(opens, highs, lows, closes, volumes=volumes, day_id=day_id,
-                            index=index, **kw)
+                            index=index, return_levels=return_levels, **kw)
 
 
 # ── THE NEIGHBOURHOOD IS BINDING (added 2026-08-23 after runs 290 and 293) ────

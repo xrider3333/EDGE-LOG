@@ -146,7 +146,7 @@ def _side_of(t):
 
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None,
                  mom_bars=24, mom_atr=4.25, tilt_x=2.0,
-                 return_trades=False, **kw):
+                 return_trades=False, return_levels=False, **kw):
     if not _in_neighbourhood(dict(mom_bars=mom_bars, mom_atr=mom_atr, tilt_x=tilt_x)):
         return None          # outside the pre-registered set - refused, never clamped
 
@@ -159,6 +159,9 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
         call["day_id"] = day_id
     if index is not None and ("index" in sp or hk):
         call["index"] = index
+    want_levels = bool(return_levels) and bool(return_trades)
+    if want_levels:
+        call["return_levels"] = True       # board 293 (12-12): the parent's initial stop per trade (logging only)
     r = _base.run_backtest(opens, highs, lows, closes, return_trades=True, **call)
     if not r or not r.get("trades"):
         return None
@@ -168,6 +171,7 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
     n = len(c)
     mb = int(mom_bars)
     tilted = []
+    sizes = []
     n_tilt = 0
     for t in r["trades"]:
         dec = int(t[0]) - 1                       # the decision bar is the one before the fill
@@ -181,6 +185,7 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
             n_tilt += 1
             pnl = pnl * size - (size - 1.0) * HOUSE_COST_PTS
         tilted.append((t[0], t[1], pnl) + tuple(t[3:]))
+        sizes.append(size)
 
     pnls = _np.array([float(t[2]) for t in tilted], float)
     wins = pnls[pnls > 0]
@@ -199,4 +204,13 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
     }
     if return_trades:
         out["trades"] = tilted
+        if want_levels:
+            # one row per trade; risk in t[2]'s units = size x |entry - stop| (the tilt is folded into t[2]);
+            # `size` says what it was. No trade_sizes key: the engine re-prices a result that carries one
+            # (augur_engine/rolls.py), which would move P&L with levels on (logging only here).
+            lv = r.get("levels") or []
+            if len(lv) == len(tilted):
+                out["levels"] = [None if row is None else
+                                 dict(row, risk=float(row["risk"]) * z, size=float(z), risk_units="pts_x_size")
+                                 for row, z in zip(lv, sizes)]
     return out

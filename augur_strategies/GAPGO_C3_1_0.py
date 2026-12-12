@@ -55,7 +55,9 @@ PARAM_GRID_PRESETS = {"Short (r2 arm C3)": {"be_R": [0.5], "target_R": [5.0], "e
 
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None,
                  be_R=0.5, target_R=5.0, earliest_min=580, latest_min=955, min_gap_atr=0.6,
-                 return_trades=False, _stop_event=None, _pause_event=None, **_ignore):
+                 return_trades=False, _stop_event=None, _pause_event=None, return_levels=False, **_ignore):
+    # return_levels (board 293, 12-12; with return_trades): out["levels"], one row per trade, same order -- the initial
+    # stop (the prior close) and its distance in points. Logging only: trades and headline numbers identical off/on.
     o = np.asarray(opens, float); h = np.asarray(highs, float); l = np.asarray(lows, float); c = np.asarray(closes, float)
     n = len(c)
     if n < 200 or index is None:
@@ -84,6 +86,7 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
         pmh[dk] = max(pmh.get(dk, -np.inf), h[k]); pml[dk] = min(pml.get(dk, np.inf), l[k])
     be_R, target_R = float(be_R), float(target_R); e_min, l_min = int(earliest_min), int(latest_min)
     pnl, log = [], []
+    levels = [] if (return_trades and return_levels) else None
     for s in range(1, len(ud)):
         a, b = st[s], ends[s]
         r = rth[a:b]
@@ -128,6 +131,9 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
         pnl.append(p)
         if return_trades:
             log.append((int(r[ek]), int(xi), float(p), int(side), float(ep)))
+            if levels is not None:
+                levels.append({"entry_bar": int(r[ek]), "side": int(side), "entry": float(ep),
+                               "stop": float(ep - side * risk), "risk": float(risk), "target": float(tg)})
         if _stop_event is not None and _stop_event.is_set():
             return None
     if not pnl:
@@ -140,4 +146,6 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
            "wins": int(len(w)), "losses": int(len(ls))}
     if return_trades:
         out["trades"] = log
+        if levels is not None:
+            out["levels"] = levels
     return out

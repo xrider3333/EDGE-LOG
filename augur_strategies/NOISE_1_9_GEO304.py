@@ -74,17 +74,19 @@ def _in_set(p):
 
 
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None,
-                 return_trades=False, _stop_event=None, _pause_event=None, **kw):
+                 return_trades=False, _stop_event=None, _pause_event=None, return_levels=False, **kw):
     p = {k: kw.get(k, v) for k, v in _CENTER.items()}
     if not _in_set(p):
         return None          # outside the pre-registered set - refused, never clamped
     if day_id is None or index is None:
         return None
+    # board 293 (12-12): NOISE_1_0's initial stop per trade, logging only; off = the parent call is unchanged
+    _lvk = {"return_levels": True} if (return_trades and return_levels) else {}
     call = dict(_FROZEN)
     call.update({k: (int(round(float(v))) if k == "lookback" else float(v)) for k, v in p.items()})
     r = _base.run_backtest(opens, highs, lows, closes, volumes=volumes, day_id=day_id,
                            return_trades=True, _stop_event=_stop_event, _pause_event=_pause_event,
-                           **call)
+                           **call, **_lvk)
     if not r or not r.get("trades"):
         return None
     comp = _sq._compression(_np.asarray(highs, float), _np.asarray(lows, float),
@@ -108,4 +110,9 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
     }
     if return_trades:
         out["trades"] = kept
+        if _lvk:
+            lv = r.get("levels") or []
+            if len(lv) == len(r["trades"]):
+                out["levels"] = [row for t, row in zip(r["trades"], lv)
+                                 if 0 <= int(t[0]) - 1 < n and comp[int(t[0]) - 1]]
     return out

@@ -122,7 +122,7 @@ def _rescore(trades):
 
 
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None,
-                 return_trades=False, **kw):
+                 return_trades=False, return_levels=False, **kw):
     """Run #299's neighbourhood, with deep-squeeze entries sized 1.5.
 
     `index` is named explicitly because the engine only hands bar timestamps to a strategy
@@ -131,8 +131,9 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
     if not _in_neighbourhood(kw):
         return None
     kw.update(_FROZEN)
+    want = bool(return_trades and return_levels)
     res = _t3.run_backtest(opens, highs, lows, closes, volumes=volumes, day_id=day_id,
-                           index=index, return_trades=True, **kw)
+                           index=index, return_trades=True, return_levels=want, **kw)
     if not res or not res.get("trades"):
         return res
     if index is None or day_id is None:
@@ -140,13 +141,28 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
     deep = _deep_state(highs, lows, closes, day_id, index)
     n = len(deep)
     out = []
+    sizes = []
     for t in res["trades"]:
         eb = int(t[0])
         d = bool(deep[min(max(eb - 1, 0), n - 1)])      # the DECISION bar, one before the fill
         s = float(_TILT_MULT) if d else 1.0
         pnl = s * float(t[2]) - (s - 1.0) * float(_COST_PTS)
         out.append((eb, int(t[1]), pnl) + tuple(t[3:]))
-    return _rescore(out)
+        sizes.append(s)
+    sc = _rescore(out)
+    if sc is not None and want:
+        sc.update(_sized_levels(res, sizes))
+    return sc
+
+
+def _sized_levels(res, sizes):
+    """board 293 (12-12): the parent's initial-stop rows (one per trade, same order - the tilt re-sizes, never
+    drops or reorders) plus each trade's own size as trade_sizes, so a sizer reads t[2] / size per contract
+    (the TTMSQZ_3_0_ES30SS convention). Logging only: trades and P&L are unchanged."""
+    lv = res.get("levels")
+    if not isinstance(lv, list) or len(lv) != len(sizes):
+        return {}
+    return {"levels": lv, "trade_sizes": [float(z) for z in sizes], "size_cost_pts": float(_COST_PTS)}
 
 
 # ── THE NEIGHBOURHOOD IS BINDING (same set as TTMSQZ_3_0_ES30N.py) ───────────

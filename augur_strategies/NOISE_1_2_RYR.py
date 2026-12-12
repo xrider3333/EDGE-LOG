@@ -107,11 +107,15 @@ PARAM_GRID_PRESETS = {
 _BASE_ARGS = set(_inspect.signature(_base.run_backtest).parameters)
 
 
-def run_backtest(opens, highs, lows, closes, **kw):
+def run_backtest(opens, highs, lows, closes, *, return_levels=False, **kw):
     """Entry/exit math is NOISE_1_0's, unchanged - this file only shapes the search
     space. The plateau centre is applied here too, so calling this file with NO params
     reproduces the R / YR search leader exactly rather than falling back to NOISE_1_0's
     own signature defaults, which are a different configuration."""
     p = dict(_CENTRE)
     p.update({k: v for k, v in kw.items() if k in _BASE_ARGS})
+    # return_levels (board 293 (12-12)): named here so _wants_levels / paper's reflection sees it; NOISE_1_0's
+    # initial stop per trade, logging only (off = the call is exactly as before).
+    if return_levels:
+        p["return_levels"] = True
     return _base.run_backtest(opens, highs, lows, closes, **p)

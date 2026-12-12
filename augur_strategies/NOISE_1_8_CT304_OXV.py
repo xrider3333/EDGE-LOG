@@ -97,7 +97,9 @@ def aligned_counts(closes, day_id, index):
 
 
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None,
-                 veto_k=4, return_trades=False, **kw):
+                 veto_k=4, return_trades=False, return_levels=False, **kw):
+    if return_levels and return_trades:
+        kw["return_levels"] = True    # board 293 (12-12): CT304's levels, filtered below with the trades (logging only)
     out = _P.run_backtest(opens, highs, lows, closes, volumes=volumes, day_id=day_id,
                           index=index, return_trades=True, **kw)
     if out is None or int(veto_k) >= 5 or index is None or len(index) != len(closes):

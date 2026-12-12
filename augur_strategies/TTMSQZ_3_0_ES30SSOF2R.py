@@ -99,15 +99,17 @@ def roll_offsets(index):
 
 
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None,
-                 return_trades=False, **kw):
+                 return_trades=False, return_levels=False, **kw):
     """Run #369 on a roll-continuous price series. Without a bar index there is no way to place the
     switches, so the file refuses rather than silently running unguarded."""
     if index is None:
         return None
     add = roll_offsets(index)
     o, h, l, c = (np.asarray(x, float) + add for x in (opens, highs, lows, closes))
+    # return_levels (board 293, 12-12): the parent's stop rows + trade_sizes, forwarded. Prices (t[4] and the
+    # rows' entry / stop alike) are on this roll-continuous series; risk is a distance, the same on either.
     return _base.run_backtest(o, h, l, c, volumes=volumes, day_id=day_id, index=index,
-                              return_trades=return_trades, **kw)
+                              return_trades=return_trades, return_levels=return_levels, **kw)
 
 
 squeeze_indicators = _base.squeeze_indicators

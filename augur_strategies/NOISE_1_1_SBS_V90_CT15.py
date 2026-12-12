@@ -60,10 +60,11 @@ def _in_neighbourhood(kw):
 
 
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None,
-                 gate_tf_min=60, gate_len=20, gate_ratio=1.0, return_trades=False, **kw):
+                 gate_tf_min=60, gate_len=20, gate_ratio=1.0, return_trades=False, return_levels=False, **kw):
     if not _in_neighbourhood(dict(gate_tf_min=gate_tf_min, gate_len=gate_len, gate_ratio=gate_ratio)):
         return None          # outside the pre-registered set - refused, never clamped
     kw.pop("tilt_mult", None)   # the size is not a knob here
     return _ct.run_backtest(opens, highs, lows, closes, volumes=volumes, day_id=day_id, index=index,
                             gate_tf_min=gate_tf_min, gate_len=gate_len, gate_ratio=gate_ratio,
-                            tilt_mult=_TILT, return_trades=return_trades)
+                            tilt_mult=_TILT, return_trades=return_trades,
+                            return_levels=bool(return_levels))   # board 293 (12-12): CT's levels, logging only

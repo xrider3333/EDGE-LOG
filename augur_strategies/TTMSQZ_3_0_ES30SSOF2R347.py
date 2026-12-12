@@ -36,14 +36,16 @@ _LADDER = {1.0: 3, 1.5: 4, 2.25: 7}   # the trade's own size -> whole ES contrac
 
 
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None,
-                 return_trades=False, **kw):
+                 return_trades=False, return_levels=False, **kw):
     """Run #428's roll-guarded leg, each trade re-priced at 3, 4 or 7 contracts by its own size."""
+    want = bool(return_trades and return_levels)      # board 293 (12-12): stops + 3/4/7 sizes, logging only
     res = _guard.run_backtest(opens, highs, lows, closes, volumes=volumes, day_id=day_id,
-                              index=index, return_trades=True, **kw)
+                              index=index, return_trades=True, return_levels=want, **kw)
     if not res or not res.get("trades"):
         return res
     cost = float(_ss._COST_PTS)
     out = []
+    sizes = []
     for t in res["trades"]:
         g, side, epx, xpx = float(t[2]), int(t[3]), float(t[4]), float(t[5])
         raw = side * (xpx - epx)
@@ -53,7 +55,13 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
             s = (g - cost) / (raw - cost)
         c = _LADDER[min(_LADDER, key=lambda k: abs(k - s))]
         out.append((int(t[0]), int(t[1]), c * raw - (c - 1.0) * cost) + tuple(t[3:]))
-    return _ss._rescore(out)
+        sizes.append(float(c))
+    sc = _ss._rescore(out)
+    lv = res.get("levels")
+    if sc is not None and want and isinstance(lv, list) and len(lv) == len(sizes):
+        # the trade's whole-contract count IS its size here: t[2] = c x raw - (c - 1) x cost
+        sc.update({"levels": lv, "trade_sizes": sizes, "size_cost_pts": cost})
+    return sc
 
 
 squeeze_indicators = _guard.squeeze_indicators

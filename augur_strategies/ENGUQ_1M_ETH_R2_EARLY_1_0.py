@@ -54,15 +54,36 @@ PARAM_GRID_PRESETS = {
 }
 
 
+def _levels(trades, sizes):
+    """board 293 (12-12): one initial-stop row per trade from the parent's field 6 (|entry - initial stop|,
+    stop_mult x risk), plus each trade's early-window size as trade_sizes. Logging only."""
+    rows = []
+    for t in trades:
+        sd = t[6] if len(t) > 6 else None
+        if sd is None or not np.isfinite(float(sd)):
+            rows.append({"entry_bar": int(t[0]), "side": 1, "entry": float(t[4]), "stop": None, "risk": None})
+            continue
+        rows.append({"entry_bar": int(t[0]), "side": 1, "entry": float(t[4]),
+                     "stop": float(t[4]) - float(sd), "risk": float(sd)})
+    return {"levels": rows, "trade_sizes": [float(z) for z in sizes], "size_cost_pts": float(_COST_PTS)}
+
+
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None,
-                 t_end_min=600, return_trades=False, **params):
+                 t_end_min=600, return_trades=False, return_levels=False, **params):
+    """return_levels (board 293, 12-12, with return_trades): one initial-stop row per trade (same order, from the
+    parent's t[6]) plus trade_sizes (the early-window size folded into t[2]) and size_cost_pts, so a sizer reads t[2] / size
+    per contract. Logging only: trades and every headline number are identical off and on."""
     want = bool(return_trades)
-    params.pop("return_levels", None)
+    lv_on = want and bool(return_levels)
+    params.pop("return_levels", None)    # the parent is NOT asked for levels: its levels pass leaves the compiled
+    #   walk (np.float64 vs float in the trade tuples); its trades already carry |entry - initial stop| in t[6]
     out = _P.run_backtest(opens, highs, lows, closes, volumes=volumes, day_id=day_id,
                           return_trades=True, **params)
     if out is None or int(t_end_min) <= 0 or index is None or len(index) != len(closes):
         if out is not None and not want:
             out.pop("trades", None)
+        if out is not None and lv_on:
+            out.update(_levels(out["trades"], [1.0] * len(out["trades"])))
         return out
     tr = out["trades"]
     ts = index.tz_convert("US/Eastern") if getattr(index, "tz", None) is not None else index
@@ -89,4 +110,6 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
     }
     if want:
         res["trades"] = new_tr
+    if lv_on:
+        res.update(_levels(tr, size))          # one row per trade, same order (the tilt never drops a trade)
     return res

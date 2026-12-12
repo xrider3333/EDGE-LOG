@@ -69,7 +69,10 @@ def overlay(trades, levels, o, h, l, c, arm_R, n_bars, be_R):
 
 
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, return_trades=False,
-                 ta_arm_R=0.25, ta_bars=3, **kw):
+                 ta_arm_R=0.25, ta_bars=3, return_levels=False, **kw):
+    """return_levels (board 293, 12-12; with return_trades): out["levels"] = the parent's rows (one per trade, same
+    order - the overlay keeps every parent trade), i.e. the INITIAL stop; trail=True because this file's bar trail can
+    move it. Logging only: the parent is always asked for its levels, so trades are identical off and on."""
     p = dict(_CHAMP)
     p.update({k: v for k, v in kw.items() if k in _CHAMP})
     r = _base.run_backtest(opens, highs, lows, closes, volumes=volumes, day_id=day_id, return_trades=True,
@@ -89,4 +92,7 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, return_t
            "avg_pnl": float(pn.mean()) if len(pn) else 0.0, "wins": int(len(wins)), "losses": int(len(losses))}
     if return_trades:
         out["trades"] = T
+        lv = r.get("levels") or []
+        if return_levels and len(lv) == len(T):
+            out["levels"] = [dict(row, trail=True) for row in lv]
     return out

@@ -159,6 +159,18 @@ PARAM_GRID_PRESETS = {
 }
 
 
+def _levels_row(eb, pos, entry, risk, tgt, trail_bars, partial_exit_R, be_after_R, be_after_bars):
+    """One out["levels"] entry (return_levels). `pos` is the side still held when the trade is logged; the initial
+    stop is rebuilt with the entry's own expression (entry -/+ risk). `trail`/`partial`/`be` say the stop can move
+    later (breakeven by R or by bars, bar trail) -- the row is the INITIAL stop only."""
+    tg = float(tgt)
+    return {"entry_bar": int(eb), "side": int(pos), "entry": float(entry), "risk": float(risk),
+            "stop": float(entry - risk) if pos > 0 else float(entry + risk),
+            "target": tg if np.isfinite(tg) else None,
+            "trail": bool(trail_bars > 0), "partial": bool(partial_exit_R > 0),
+            "be": bool(be_after_R > 0 or be_after_bars > 0)}
+
+
 def run_backtest(
     opens, highs, lows, closes,
     volumes=None,
@@ -171,7 +183,11 @@ def run_backtest(
     flat_eod: bool = True, skip_holidays: bool = True,
     day_id=None,
     return_trades: bool = False, _stop_event=None, _pause_event=None,
+    return_levels: bool = False,
 ):
+    """return_levels (board 293, 12-12; runtime-only, with return_trades): adds out["levels"], one row per trade, same
+    order -- the INITIAL stop (entry -/+ stop_frac x range, the very float the entry set) plus target, ORB_3_6's row
+    shape. Logging only: trades and every headline number are identical off and on."""
     o = np.asarray(opens, float); h = np.asarray(highs, float)
     l = np.asarray(lows, float);  c = np.asarray(closes, float)
     v = np.asarray(volumes, float) if volumes is not None else None
@@ -229,6 +245,7 @@ def run_backtest(
             _pace_ref[_si, :] = np.nanmean(_pref[_si - 20:_si, :], axis=0)
 
     pnl_list, trade_log = [], []
+    levels_log = [] if (return_trades and return_levels) else None   # board 293: one row per trade_log entry
     i = 0
     while i < n:
         if _stop_event is not None and _stop_event.is_set():
@@ -320,6 +337,7 @@ def run_backtest(
                                 pnl   = (p_pnl * 0.5 + raw * 0.5) if p_done else raw
                                 pnl_list.append(pnl)
                                 if return_trades: trade_log.append((i + ek, i + k, pnl, 1, entry))
+                                if levels_log is not None: levels_log.append(_levels_row(i + ek, pos, entry, risk, tgt, trail_bars, partial_exit_R, be_after_R, be_after_bars))
                                 pos = 0
                                 if reenter_stop > 0 and _stops_taken < reenter_stop and raw <= -0.5 * risk:
                                     _stops_taken += 1
@@ -339,6 +357,7 @@ def run_backtest(
                                 pnl = (p_pnl * 0.5 + raw * 0.5) if p_done else raw
                                 pnl_list.append(pnl)
                                 if return_trades: trade_log.append((i + ek, i + k, pnl, 1, entry))
+                                if levels_log is not None: levels_log.append(_levels_row(i + ek, pos, entry, risk, tgt, trail_bars, partial_exit_R, be_after_R, be_after_bars))
                                 pos = 0; break
                         else:
                             if sh[k] >= stop:
@@ -347,6 +366,7 @@ def run_backtest(
                                 pnl   = (p_pnl * 0.5 + raw * 0.5) if p_done else raw
                                 pnl_list.append(pnl)
                                 if return_trades: trade_log.append((i + ek, i + k, pnl, -1, entry))
+                                if levels_log is not None: levels_log.append(_levels_row(i + ek, pos, entry, risk, tgt, trail_bars, partial_exit_R, be_after_R, be_after_bars))
                                 pos = 0
                                 if reenter_stop > 0 and _stops_taken < reenter_stop and raw <= -0.5 * risk:
                                     _stops_taken += 1
@@ -363,12 +383,14 @@ def run_backtest(
                                 pnl = (p_pnl * 0.5 + raw * 0.5) if p_done else raw
                                 pnl_list.append(pnl)
                                 if return_trades: trade_log.append((i + ek, i + k, pnl, -1, entry))
+                                if levels_log is not None: levels_log.append(_levels_row(i + ek, pos, entry, risk, tgt, trail_bars, partial_exit_R, be_after_R, be_after_bars))
                                 pos = 0; break
                 if pos != 0:                                        # EOD flat
                     raw = (sc[-1] - entry) if pos > 0 else (entry - sc[-1])
                     pnl = (p_pnl * 0.5 + raw * 0.5) if p_done else raw
                     pnl_list.append(pnl)
                     if return_trades: trade_log.append((i + ek, j - 1, pnl, 1 if pos > 0 else -1, entry))
+                    if levels_log is not None: levels_log.append(_levels_row(i + ek, pos, entry, risk, tgt, trail_bars, partial_exit_R, be_after_R, be_after_bars))
         i = j
 
     if not pnl_list:
@@ -386,6 +408,8 @@ def run_backtest(
     }
     if return_trades:
         out["trades"] = trade_log
+        if levels_log is not None:
+            out["levels"] = levels_log
     return out
 
 

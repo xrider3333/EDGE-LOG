@@ -16,6 +16,10 @@
   "MISC_SMALLLEGS_1_0.py": "basket of time-exit legs (09:55 close, 15:30 open, 15:55 open)",
   "MISC_SMALLLEGS_1_1.py": "basket of time-exit legs, as 1.0",
   "MISC_BTCSWING_1_0.py": "stop-and-reverse on the breakout; 'held overnight and over the weekend with no stop'",
-  "MISC_DEFROT_1_0.py": "'No stop, no target'; exit at the 15:55 bar close"
+  "MISC_DEFROT_1_0.py": "'No stop, no target'; exit at the 15:55 bar close",
+  "ETFDIP_DBL7_1_0.py": "daily: exit on the N-day closing high, close signal filled next open; 'No stop' (r18b: stops harmful)",
+  "ETFDIP_RSI2_1_0.py": "daily: exit on a close back through SMA(rsi_exit), filled next open; 'No stop (r17/r18b)'",
+  "ETFDIP_PB20_1_0.py": "daily: exit on a close above the signal day's high or after pb_hold days (time stop only); 'No stop'",
+  "MISC_LATE30_1_0.py": "15:00 open in, exit at the open exit_min later; 'No stop, no target', never overnight"
  }
 }

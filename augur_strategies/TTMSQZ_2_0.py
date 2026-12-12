@@ -158,6 +158,7 @@ def run_backtest(
     target_mult: float = 1.0, stop_atr: float = 2.0, eod_cutoff: int = 3,
     direction: str = "both",
     return_trades: bool = False, _stop_event=None, _pause_event=None,
+    return_levels: bool = False,
     **_ignore,
 ):
     o = np.asarray(opens, float); h = np.asarray(highs, float)
@@ -216,12 +217,21 @@ def run_backtest(
     pending = None      # ("exit",) / ("mkt",side) / ("stop",side,level,expiry,rh,rl)
     fade_cnt = 0
     pnl_list, trade_log = [], []
+    # board 293 (12-12): the initial ATR stop (+ range target) per trade, one row per booked trade (logging only)
+    levels = [] if (return_trades and return_levels) else None
+    lv0 = [None, None]                  # stop, target as set at the fill
 
     def _book(exit_i, px, side, ep, eb):
         p = (px - ep) if side > 0 else (ep - px)
         pnl_list.append(p)
         if return_trades:
             trade_log.append((int(eb), int(exit_i), float(p), int(side), float(ep), float(px)))
+            if levels is not None:
+                sp, tp = lv0
+                levels.append({"entry_bar": int(eb), "side": int(side), "entry": float(ep),
+                               "stop": None if sp is None else float(sp),
+                               "risk": None if sp is None else float(abs(ep - sp)),
+                               "target": None if tp is None else float(tp)})
 
     for u in range(warm, n):
         if _stop_event is not None and _stop_event.is_set():
@@ -240,6 +250,7 @@ def run_backtest(
                     pos = side; entry_px = o[u]; entry_bar = u; fade_cnt = 0
                     aa = atr[u - 1]
                     stop_px = entry_px - side * stop_atr * aa if (stop_atr > 0 and np.isfinite(aa)) else None
+                    lv0[0], lv0[1] = stop_px, tgt_px
                 pending = None
             else:
                 _, side, lvl, expiry, rh, rl = pending
@@ -256,6 +267,7 @@ def run_backtest(
                     stop_px = entry_px - side * stop_atr * aa if (stop_atr > 0 and np.isfinite(aa)) else None
                     if exit_mode == "target" and np.isfinite(rh) and np.isfinite(rl):
                         tgt_px = entry_px + side * target_mult * (rh - rl)
+                    lv0[0], lv0[1] = stop_px, tgt_px
                     pending = None
                 elif u >= expiry or eod:
                     pending = None
@@ -344,4 +356,6 @@ def run_backtest(
     }
     if return_trades:
         out["trades"] = trade_log
+        if levels is not None:
+            out["levels"] = levels         # one row per trade, same order (every position books one trade)
     return out

@@ -144,11 +144,16 @@ def _ema(a, n):
     return out
 
 
+def _lv_row(bar, ep, sd):
+    """board 293 (12-12): one initial-stop row (risk = |entry - initial stop| = stop_mult x risk, points)."""
+    return {"entry_bar": int(bar), "side": 1, "entry": float(ep), "stop": float(ep) - float(sd), "risk": float(sd)}
+
+
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None,
                  tl_len=20, vol_mult=1.5, stop_mult=1.0, act_R=1.0, trail_frac=2.0,
                  buf_atr=0.1, min_brk=0.5, ema_len=200, atr_len=14, regime_len=0,
                  breakeven_R=0.0,
-                 return_trades=False, _stop_event=None, _pause_event=None, **_ignore):
+                 return_trades=False, _stop_event=None, _pause_event=None, return_levels=False, **_ignore):
     o = np.asarray(opens, float); h = np.asarray(highs, float)
     l = np.asarray(lows, float);  c = np.asarray(closes, float)
     n = len(c)
@@ -180,6 +185,7 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None,
 
     x = np.arange(tl_len); xm = x.mean(); xd = x - xm; xss = (xd ** 2).sum()
     pnl_list, trade_log = [], []
+    levels = [] if (return_trades and return_levels) else None   # board 293: initial stop per trade (logging only)
     pos = None
     for i in range(tl_len + 1, n):
         if _stop_event is not None and _stop_event.is_set():
@@ -223,6 +229,8 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None,
             continue
         ep = c[i]
         pos = {"bar": i, "ep": ep, "risk": risk, "sl": ep - stop_mult * risk, "act": False}
+        if levels is not None:
+            levels.append(_lv_row(pos["bar"], pos["ep"], stop_mult * pos["risk"]))
 
     if pos is not None:
         pnl = c[-1] - pos["ep"]; pnl_list.append(pnl)
@@ -242,4 +250,6 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None,
     }
     if return_trades:
         out["trades"] = trade_log
+        if levels is not None:
+            out["levels"] = levels         # one row per trade, same order (every position becomes one trade)
     return out

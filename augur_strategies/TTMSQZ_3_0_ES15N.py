@@ -40,15 +40,17 @@ _FROZEN = {'length': 20, 'bb_mult': 2.0, 'min_sq_bars': 1, 'entry_fill': 'open',
            'gate_bars': 4, 'direction': 'both'}
 
 
-def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None, **kw):
+def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None,
+                 return_levels=False, **kw):
     """The inherited neighbourhood on 15-minute bars. `index` is named explicitly because the engine
     only hands bar timestamps to a strategy that declares them, and the hourly verification prefers
     the wall clock. An out-of-set configuration is REFUSED, never clamped."""
     if not _in_neighbourhood(kw):
         return None
     kw.update(_FROZEN)
+    # return_levels (board 293, 12-12): the parent's initial ATR stop per trade, forwarded (logging only)
     return _t3.run_backtest(opens, highs, lows, closes, volumes=volumes, day_id=day_id,
-                            index=index, **kw)
+                            index=index, return_levels=return_levels, **kw)
 
 
 # Admissibility is enforced here, where Auto-Validate's range widening cannot reach it (runs 290

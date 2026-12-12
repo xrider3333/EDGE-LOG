@@ -274,8 +274,12 @@ def run_backtest(
     cap_mult: float = 1.5, cap_q: float = 0.25, cap_hold: int = 5,
     use_rsi: bool = True, use_dbl: bool = True, use_pb: bool = True, use_cap: bool = True,
     stop_atr: float = 0.0,
-    return_trades: bool = False, _stop_event=None, _pause_event=None, **_ignore,
+    return_trades: bool = False, _stop_event=None, _pause_event=None, return_levels: bool = False, **_ignore,
 ):
+    """return_levels (board 293, 12-12; with return_trades): out["levels"], one row per trade in the trades' own
+    (exit) order -- the catastrophe stop fixed at entry, risk in DOLLARS (t[2]'s unit: stop_atr x ATR20 points x the
+    trade's own $/pt). With stop_atr 0 there is NO stop: every row carries stop None / risk None (genuinely stopless).
+    Logging only: trades and every headline number are identical off and on."""
     o = np.asarray(opens, float); h = np.asarray(highs, float)
     l = np.asarray(lows, float); c = np.asarray(closes, float)
     n = len(c)
@@ -337,6 +341,15 @@ def run_backtest(
 
     legs = [("RSI", use_rsi), ("DBL", use_dbl), ("PB", use_pb), ("CAP", use_cap)]
     trade_log = []
+    lv_log = [] if (return_trades and return_levels) else None   # parallel to trade_log until the exit-order sort
+
+    def _lv(de):
+        ep = float(do_raw[de])
+        if not (stop_atr > 0) or np.isnan(atr20[de]):
+            return {"entry_bar": int(open_bar[de]), "side": 1, "entry": ep, "stop": None, "risk": None}
+        dist = float(stop_atr * atr20[de])
+        return {"entry_bar": int(open_bar[de]), "side": 1, "entry": ep, "stop": ep - dist,
+                "risk": dist * size(ep)[0], "risk_units": "usd"}
     for mech, on in legs:
         if not on:
             continue
@@ -374,6 +387,8 @@ def run_backtest(
                         entry_px = float(do_raw[de])
                         trade_log.append((int(open_bar[de]), xb, float(chain_to(de, xb, xadj, entry_px)), 1,
                                           entry_px, float(xadj - shift[xb])))
+                        if lv_log is not None:
+                            lv_log.append(_lv(de))
                         pos = 0; d += 1; continue
                 ex = False
                 if mech == "RSI":
@@ -392,10 +407,15 @@ def run_backtest(
                     # per-mechanism order.
                     trade_log.append((int(open_bar[de]), int(open_bar[d + 1]), float(pnl), 1,
                                       entry_px, exit_px))
+                    if lv_log is not None:
+                        lv_log.append(_lv(de))
                     pos = 0
             d += 1
     if not trade_log:
         return None
+    if lv_log is not None:                              # the same stable sort, applied to the rows
+        _ord = sorted(range(len(trade_log)), key=lambda k: (trade_log[k][1], trade_log[k][0]))
+        lv_log = [lv_log[k] for k in _ord]
     trade_log.sort(key=lambda t: (t[1], t[0]))          # realization (exit) order
     pnls = np.array([t[2] for t in trade_log], float)
     wins = pnls[pnls > 0]; losses = pnls[pnls < 0]
@@ -410,6 +430,8 @@ def run_backtest(
     }
     if return_trades:
         out["trades"] = trade_log
+        if lv_log is not None:
+            out["levels"] = lv_log
     return out
 
 
