@@ -16,7 +16,9 @@ augur_strategies/ has no __init__.py), each at fixed settings, then only trades 
 The window filter is applied AFTER each file's own walk, exactly as the harness did, so each file's per-session caps
 and one-position rule still count trades later in the day (they cannot fill inside the window anyway: the window
 starts at the open, and a later fill can never block an earlier one).
-The sibling files are NOT modified. Only `window_min` is searched (hard bounds 5..90).
+The sibling files' rules are NOT modified. Only `window_min` is searched (hard bounds 5..90).
+return_levels (board 249, 12-11): each kept trade carries its own leg's initial stop row (setup_kit.levels_row);
+trades, exits and P&L are identical with it off or on (tests/test_setup_return_levels.py).
 """
 import importlib.util as _ilu
 import os as _os
@@ -67,7 +69,7 @@ def _defaults(m):
 
 
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None, window_min=30,
-                 return_trades=False, _stop_event=None, _pause_event=None, **_ignore):
+                 return_trades=False, return_levels=False, _stop_event=None, _pause_event=None, **_ignore):
     if index is None or len(index) != len(closes):
         raise ValueError("DISC_OPENLONGS_1_0: run_backtest needs `index` matching the price arrays' length")
     if volumes is None:
@@ -77,14 +79,29 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
         raise ValueError("DISC_OPENLONGS_1_0: window_min must be %d..%d, got %r" % (_WIN_MIN, _WIN_MAX, window_min))
     minute = SK.sessions(index)[1]
     out = []
+    lv = [] if return_levels else None          # parallel to out: each kept trade's own leg levels row
     for fn, kw in _LEGS:
         m = _sub(fn)
         p = _defaults(m)
         p.update(kw)
+        if return_levels:
+            p['return_levels'] = True
         r = m.run_backtest(opens, highs, lows, closes, volumes=volumes, index=index, return_trades=True, **p)
-        for t in ((r or {}).get('trades') or []):
+        tl = (r or {}).get('trades') or []
+        rows = (r or {}).get('levels') if return_levels else None
+        if return_levels and tl and (not isinstance(rows, list) or len(rows) != len(tl)):
+            raise RuntimeError("DISC_OPENLONGS_1_0: %s returned no levels row per trade" % fn)
+        for k, t in enumerate(tl):
             mm = int(minute[int(t[0])])
             if _RTH_OPEN <= mm < _RTH_OPEN + w:
                 out.append(tuple(t))
-    out.sort(key=lambda t: (int(t[0]), int(t[1])))
-    return SK.stats(out, return_trades=return_trades)
+                if lv is not None:
+                    lv.append(rows[k])
+    if lv is None:
+        out.sort(key=lambda t: (int(t[0]), int(t[1])))
+    else:                                       # the SAME stable sort on the same keys, rows riding along
+        order = sorted(range(len(out)), key=lambda q: (int(out[q][0]), int(out[q][1])))
+        out = [out[q] for q in order]
+        lv = [lv[q] for q in order]
+    res = SK.stats(out, return_trades=return_trades)
+    return SK.attach_levels(res, lv, return_trades, return_levels)

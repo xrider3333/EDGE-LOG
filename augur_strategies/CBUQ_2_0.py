@@ -273,7 +273,7 @@ def _walk(o, h, l, c, k0, kend, entry, stop, risk, exit_mode):
 
 
 def _core(opens, highs, lows, closes, volumes, index, *, base='any', window='am', exit_mode='ride',
-          vol_mult=1.5, range_atr=1.2, body_atr=0.7):
+          vol_mult=1.5, range_atr=1.2, body_atr=0.7, levels_out=None):
     """[(fill_bar, exit_bar, pnl_pts, entry_px)], long only."""
     if exit_mode not in _EXITS:
         raise ValueError("CBUQ_2_0: exit_mode must be one of %s, got %r" % (", ".join(_EXITS), exit_mode))
@@ -304,6 +304,8 @@ def _core(opens, highs, lows, closes, volumes, index, *, base='any', window='am'
             continue
         xb, pnl = _walk(o, h, l, c, k0, kend, entry, stop, risk, exit_mode)
         trades.append((k0, xb, pnl, float(entry)))
+        if levels_out is not None:
+            levels_out.append(SK.levels_row(k0, entry, stop, risk, exit_mode, _BE_R, _TARGET_R))
         count += 1
         free_from = xb
     return trades
@@ -311,11 +313,13 @@ def _core(opens, highs, lows, closes, volumes, index, *, base='any', window='am'
 
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None,
                  base='any', window='am', exit_mode='ride', vol_mult=1.5, range_atr=1.2, body_atr=0.7,
-                 return_trades=False, _stop_event=None, _pause_event=None, **_ignore):
+                 return_trades=False, return_levels=False, _stop_event=None, _pause_event=None, **_ignore):
     if index is None or len(index) != len(closes):
         raise ValueError("CBUQ_2_0: run_backtest needs `index` (bar timestamps) matching the price arrays' length")
     if volumes is None:
         raise ValueError("CBUQ_2_0: the volume rule needs `volumes`")
+    levels = [] if return_levels else None
     t4 = _core(opens, highs, lows, closes, volumes, index, base=base, window=window, exit_mode=exit_mode,
-               vol_mult=vol_mult, range_atr=range_atr, body_atr=body_atr)
-    return SK.stats([(fb, xb, pnl, 1, e) for (fb, xb, pnl, e) in t4], return_trades=return_trades)
+               vol_mult=vol_mult, range_atr=range_atr, body_atr=body_atr, levels_out=levels)
+    out = SK.stats([(fb, xb, pnl, 1, e) for (fb, xb, pnl, e) in t4], return_trades=return_trades)
+    return SK.attach_levels(out, levels, return_trades, return_levels)

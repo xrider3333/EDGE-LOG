@@ -256,7 +256,7 @@ def _candidates(opens, highs, lows, closes, volumes, index, filt='none', min_win
 
 
 def _core(opens, highs, lows, closes, volumes, index, *, filt='none', exit_mode='ride',
-          min_win=5, stop_buf_atr=0.0):
+          min_win=5, stop_buf_atr=0.0, levels_out=None):
     """The long-side core: a list of (fill_bar, exit_bar, pnl_pts, entry_px) 4-tuples (no side --
     run_backtest below adds side=1; CBDQ_PTS_1_0.py calls this SAME function on inverted arrays
     via setup_kit.mirror_short, which adds side=-1 and flips the entry price back positive)."""
@@ -270,18 +270,21 @@ def _core(opens, highs, lows, closes, volumes, index, *, filt='none', exit_mode=
     o = np.asarray(opens, float); h = np.asarray(highs, float)
     l = np.asarray(lows, float);  c = np.asarray(closes, float)
     return SK.run(o, h, l, c, P, mask, exit_mode, _BE_R, _TRAIL_BARS, _TARGET_R,
-                  float(stop_buf_atr), 0.0)
+                  float(stop_buf_atr), 0.0, levels_out=levels_out)
 
 
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None,
                  filt='none', exit_mode='ride', min_win=5, stop_buf_atr=0.0,
-                 return_trades=False, _stop_event=None, _pause_event=None, **_ignore):
+                 return_trades=False, return_levels=False, _stop_event=None, _pause_event=None,
+                 **_ignore):
     if index is None or len(index) != len(closes):
         raise ValueError("CBUQ_PTS_1_0: run_backtest needs `index` (bar timestamps) matching "
                          "the price arrays' length")
     if volumes is None:
         raise ValueError("CBUQ_PTS_1_0: the trigger needs `volumes`")
+    levels = [] if return_levels else None
     trades4 = _core(opens, highs, lows, closes, volumes, index, filt=filt, exit_mode=exit_mode,
-                    min_win=min_win, stop_buf_atr=stop_buf_atr)
+                    min_win=min_win, stop_buf_atr=stop_buf_atr, levels_out=levels)
     trades = [(fb, xb, pnl, 1, entry) for (fb, xb, pnl, entry) in trades4]
-    return SK.stats(trades, return_trades=return_trades)
+    out = SK.stats(trades, return_trades=return_trades)
+    return SK.attach_levels(out, levels, return_trades, return_levels)

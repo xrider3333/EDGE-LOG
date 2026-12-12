@@ -274,6 +274,22 @@ def build_fwd(doc, log=_say):
     return build_lb(doc, log, fwd=True)
 
 
+def stops_by_trade(trades, risks):
+    """{(entry_bar, exit_bar): [risk, ...]} in trade order. Keyed on BOTH bars, a list per key: a file whose legs can
+    fill on the same bar (DISC_OPENLONGS: CBU and ENGU at 09:31) used to collapse to one entry-bar key, so the later
+    leg's stop was handed to both (board 249, 12-11)."""
+    out = {}
+    for t, r in zip(trades, risks):
+        out.setdefault((int(t[0]), int(t[1])), []).append(r)
+    return out
+
+
+def take_stop(rmap, t):
+    """The next unused stop for engine trade `t` (same entry and exit bar, in order), else None."""
+    q = rmap.get((int(t[0]), int(t[1])))
+    return q.pop(0) if q else None
+
+
 def build_lb(doc, log=_say, fwd=False):
     """LB series (board 249, owner 12-04: every result in Fixed position AND Fixed 1% risk): the crowned config's
     trades that ENTER on or after the lockbox start, from the validate's own whole-window engine backtest, checked
@@ -378,7 +394,7 @@ def build_lb(doc, log=_say, fwd=False):
                 tl = list((om or {}).get("trades") or [])
                 rk = T.risk_from_levels((om or {}).get("levels"), len(tl), [t[0] for t in tl])
                 if rk:
-                    rmap = {int(t[0]): r for t, r in zip(tl, rk) if r is not None}
+                    rmap = stops_by_trade(tl, rk)
                     rsrc = "stop"
             except Exception as e:
                 log("  stops not read: %s: %s" % (type(e).__name__, str(e)[:160]))
@@ -390,7 +406,7 @@ def build_lb(doc, log=_say, fwd=False):
             X.append(int(xt.timestamp()))
             P.append(round(float(t[2]), 6))
             Z.append(float(sizes[k]) if sizes and sizes[k] else 1)
-            R.append(rmap.get(int(t[0])))
+            R.append(take_stop(rmap, t))
             D.append(T.session_day(xt, eth))
         days_from = str(edge.date())
         f1 = max([str(pd.Timestamp(idx[n - 1] if fwd else dto).date())] + D)

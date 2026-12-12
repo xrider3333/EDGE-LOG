@@ -109,7 +109,7 @@ PARAM_GRID_PRESETS = {
 def _core(opens, highs, lows, closes, volumes, index, *,
          exit_mode='ride', be_R=1.0, trail_bars=15, target_R=2.0,
          stop_buf_atr=0.0, min_risk_atr=0.0, end_min=360, vol_mult=0.0,
-         body_frac=0.6, body_mult=2.0, eng_n=1, pb_atr=0.0):
+         body_frac=0.6, body_mult=2.0, eng_n=1, pb_atr=0.0, levels_out=None):
     o = np.asarray(opens, float); h = np.asarray(highs, float)
     l = np.asarray(lows, float);  c = np.asarray(closes, float)
     v = None if volumes is None else np.asarray(volumes, float)
@@ -139,23 +139,26 @@ def _core(opens, highs, lows, closes, volumes, index, *,
         cand = cand & vok
 
     return SK.run(o, h, l, c, P, cand, exit_mode, be_R, trail_bars, target_R,
-                 stop_buf_atr, min_risk_atr)
+                 stop_buf_atr, min_risk_atr, levels_out=levels_out)
 
 
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None,
                  exit_mode='ride', be_R=1.0, trail_bars=15, target_R=2.0,
                  stop_buf_atr=0.0, min_risk_atr=0.0, end_min=360, vol_mult=0.0,
                  body_frac=0.6, body_mult=2.0, eng_n=1, pb_atr=0.0,
-                 return_trades=False, _stop_event=None, _pause_event=None, **_ignore):
+                 return_trades=False, return_levels=False, _stop_event=None, _pause_event=None,
+                 **_ignore):
     if index is None or len(index) != len(closes):
         raise ValueError("ENGU_2_0: run_backtest needs `index` (bar timestamps) matching the "
                          "price arrays' length")
     if vol_mult and float(vol_mult) > 0 and volumes is None:
         raise ValueError("ENGU_2_0: vol_mult>0 needs `volumes`")
+    levels = [] if return_levels else None
     trades4 = _core(opens, highs, lows, closes, volumes, index,
                     exit_mode=exit_mode, be_R=be_R, trail_bars=trail_bars, target_R=target_R,
                     stop_buf_atr=stop_buf_atr, min_risk_atr=min_risk_atr, end_min=end_min,
                     vol_mult=vol_mult, body_frac=body_frac, body_mult=body_mult, eng_n=eng_n,
-                    pb_atr=pb_atr)
+                    pb_atr=pb_atr, levels_out=levels)
     trades = [(fb, xb, pnl, 1, entry) for (fb, xb, pnl, entry) in trades4]
-    return SK.stats(trades, return_trades=return_trades)
+    out = SK.stats(trades, return_trades=return_trades)
+    return SK.attach_levels(out, levels, return_trades, return_levels)

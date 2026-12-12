@@ -44,13 +44,16 @@ def _clear_caches():
 
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None,
                  filt='none', exit_mode='ride', min_win=5, stop_buf_atr=0.0,
-                 return_trades=False, _stop_event=None, _pause_event=None, **_ignore):
+                 return_trades=False, return_levels=False, _stop_event=None, _pause_event=None,
+                 **_ignore):
     if index is None or len(index) != len(closes):
         raise ValueError("CBDQ_PTS_1_0: run_backtest needs `index` (bar timestamps) matching "
                          "the price arrays' length")
     if volumes is None:
         raise ValueError("CBDQ_PTS_1_0: the trigger needs `volumes`")
+    levels = [] if return_levels else None
     trades = SK.mirror_short(_base._core, opens, highs, lows, closes, volumes, index,
-                             filt=filt, exit_mode=exit_mode, min_win=min_win,
+                             levels_out=levels, filt=filt, exit_mode=exit_mode, min_win=min_win,
                              stop_buf_atr=stop_buf_atr)
-    return SK.stats(trades, return_trades=return_trades)
+    out = SK.stats(trades, return_trades=return_trades)
+    return SK.attach_levels(out, levels, return_trades, return_levels)

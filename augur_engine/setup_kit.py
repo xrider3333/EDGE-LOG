@@ -520,13 +520,49 @@ def walk_trade(o, h, l, c, k0, entry, stop, risk, exit_mode, be_R, trail_bars, t
     return int(idx[-1]), float(cc[-1] - entry)
 
 
+def levels_row(entry_bar, entry, stop, risk, exit_mode=None, be_R=None, target_R=None, side=1):
+    """One `return_levels` row (the ORB_3_6 / MISC_PIVOTBRK contract read by
+    tools/run_trades_series.risk_from_levels): the trade's INITIAL stop and risk in points,
+    plus the breakeven trigger / target the walk arms from them. Long-side numbers; a short
+    file's rows are flipped by mirror_short. Never changes a trade -- a pure record."""
+    entry = float(entry); stop = float(stop); risk = float(risk)
+    tgt = (entry + float(target_R) * risk) if (exit_mode in ('target', 'be2r') and target_R is not None) else None
+    bet = (entry + float(be_R) * risk) if (exit_mode in ('ride', 'trail', 'be2r') and be_R is not None) else None
+    return {"entry_bar": int(entry_bar), "side": int(side), "entry": entry, "risk": risk, "stop": stop,
+            "target": tgt, "be_trigger": bet, "be_stop": (entry if bet is not None else None), "be_bar": None,
+            "trail": exit_mode == 'trail', "partial": False}
+
+
+def _mirror_row(r):
+    """A long-walk levels row on the inverted tape -> the real short row (prices negated back,
+    side -1; risk is a distance and keeps its sign)."""
+    out = dict(r)
+    for k in ("entry", "stop", "target", "be_trigger", "be_stop"):
+        if out.get(k) is not None:
+            out[k] = -float(out[k])
+    out["side"] = -1
+    return out
+
+
+def attach_levels(out, levels, return_trades, return_levels):
+    """stats() result + the levels rows (only when both return_trades and return_levels are on,
+    the same rule ORB_3_6 / MISC_PIVOTBRK use). The rows are parallel to out['trades']."""
+    if out is not None and return_trades and return_levels and levels is not None:
+        if len(levels) != len(out.get("trades") or []):
+            raise RuntimeError("setup_kit: %d levels rows for %d trades" % (len(levels), len(out.get("trades") or [])))
+        out["levels"] = list(levels)
+    return out
+
+
 def run(o, h, l, c, P, candidate_mask, exit_mode, be_R, trail_bars, target_R,
-       stop_buf_atr, min_risk_atr):
+       stop_buf_atr, min_risk_atr, levels_out=None):
     """Session scan + risk check + walk. One trade per session: the FIRST candidate bar
     whose risk check ALSO passes (a candidate that only fails the risk check does not use
     up the session -- SETUPS_PREREG.md section 3/6 clarification, deviations log).
     Returns a list of (fill_bar, exit_bar, pnl_pts, entry_px) 4-tuples (side is added by
-    the caller: 1 for the long files, or via mirror_short for the short ones)."""
+    the caller: 1 for the long files, or via mirror_short for the short ones).
+    `levels_out` (a list, board 249 12-11): when given, one levels_row per trade is appended
+    to it, parallel to the returned trades -- the trades themselves are unchanged."""
     atr14 = P['atr14']; sess = P['sess']; last_rth_idx = P['last_rth_idx']
     n = len(c)
     lo_roll_trail = rolling_min_incl(l, trail_bars, P['fp']) if exit_mode == 'trail' else None
@@ -563,20 +599,29 @@ def run(o, h, l, c, P, candidate_mask, exit_mode, be_R, trail_bars, target_R,
             exit_bar, pnl = walk_trade(o, h, l, c, k0, entry, stop, risk, exit_mode, be_R,
                                        trail_bars, target_R, kend, lo_roll_trail=lo_roll_trail)
             trades.append((k0, exit_bar, float(pnl), float(entry)))
+            if levels_out is not None:
+                levels_out.append(levels_row(k0, entry, stop, risk, exit_mode, be_R, target_R))
             break                                          # one trade per session
     return trades
 
 
-def mirror_short(long_fn, opens, highs, lows, closes, volumes, index, **kwargs):
+def mirror_short(long_fn, opens, highs, lows, closes, volumes, index, levels_out=None, **kwargs):
     """Runs `long_fn` (a file's own long-side core, returning 4-tuples (fill, exit, pnl,
     entry) same as run()'s output) on (o,h,l,c) -> (-o,-l,-h,-c). Volume is unchanged.
     The long walk's points P&L on the inverted tape IS the real short P&L already
     (exit2-entry2 = (-real_exit)-(-real_entry) = real_entry-real_exit), so only the entry
-    price needs to flip back to positive and side is tagged -1."""
+    price needs to flip back to positive and side is tagged -1.
+    `levels_out` (a list): passed to the core as levels_out= ONLY when given (cores without
+    it keep working), and its long rows come back flipped to the real short side."""
     o = np.asarray(opens, float); h = np.asarray(highs, float)
     l = np.asarray(lows, float);  c = np.asarray(closes, float)
     o2, h2, l2, c2 = -o, -l, -h, -c
-    trades = long_fn(o2, h2, l2, c2, volumes, index, **kwargs)
+    if levels_out is None:
+        trades = long_fn(o2, h2, l2, c2, volumes, index, **kwargs)
+    else:
+        tmp = []
+        trades = long_fn(o2, h2, l2, c2, volumes, index, levels_out=tmp, **kwargs)
+        levels_out.extend(_mirror_row(r) for r in tmp)
     return [(fb, xb, pnl, -1, -entry) for (fb, xb, pnl, entry) in trades]
 
 
