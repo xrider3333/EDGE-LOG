@@ -246,6 +246,8 @@ def test_gap_diagnosis_names_the_sessions_and_todays_extra_trade():
     assert "2026-06-19, 2026-07-03" in d and "none of the 2 dated backup" in d
     assert "252 LB trades vs the run's 251 (1 enter on those sessions)" in d and "--allow-gap-tape" in d
     assert IS.gap_diagnosis({}, None, 1, {}, False) == ""
+    d2 = IS.gap_diagnosis(gap, (149, ["2025-07-01"] * 149), 128, {"filename": "NOADJ_NQ_1m_ETH.csv"}, False)
+    assert "(0 enter on those sessions)" in d2 and "gap does not explain" in d2 and "--allow-gap-tape" not in d2
     assert "no gappy backup reproduces" in IS.gap_diagnosis(gap, None, 251, {"filename": "x"}, True)
 
 

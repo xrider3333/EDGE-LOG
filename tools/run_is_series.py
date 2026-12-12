@@ -467,11 +467,18 @@ def gap_diagnosis(gap_of, today_read, want_n, master, tried_gap):
     miss = common or sorted(set().union(*[set(v) for v in gap_of.values()]))
     out = " - session(s) %s: on today's master (%s) but on %s of the %d dated backup(s)" % (
         ", ".join(miss[:6]), master.get("filename"), "none" if common else "not all", len(gap_of))
+    hit = None
     if today_read is not None:
         n_today, days = today_read
         hit = sum(1 for d in days if d in set(miss))
         out += "; today's master gives %d LB trades vs the run's %d (%d enter on those sessions)" % (n_today, want_n,
                                                                                                     hit)
+        if hit == 0 and n_today != want_n:
+            # 12-12: #335 149 vs 128, #362 252 vs 251 with no trade on the gap sessions - the gap is not the cause;
+            #   the LB replays TODAY's code, so a strategy file changed since the run (or data inside the stretch) is
+            return out + ("; the gap does not explain the difference - the LB replay runs today's code, so the "
+                          "strategy file or bars inside the stretch changed since the run (a pinned LB replay would be "
+                          "needed)")
     if tried_gap:
         out += "; no gappy backup reproduces the run either"
     else:
