@@ -2850,7 +2850,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='95.60';
+const VERSION='95.61';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2871,6 +2871,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'95.61',date:'2026-12-12',notes:['CHART Settings match TradingView tab for tab (Symbol, Status line, Scales and lines, Canvas, Trading, Alerts, Events) with the same labels and the owner TradingView values as defaults: previous-close bar colours, session and its background, title as symbol or description, chart / bar change / volume / last day change values, indicator inputs and background opacity, scale-mode buttons, no overlapping labels, countdown, symbol / previous day close / high and low price lines, indicator values on the scale, day of week, date and 12/24 hour formats, solid or gradient background, separate grid lines, pane separators, cursor line colour, watermark, scale text size and line colour, navigation and pane buttons, top / bottom / right margins, alert line colour and volume, toasts, session break colour, contract switch marks. Order controls stay greyed; what Lightweight Charts cannot do is greyed with the reason. New zoom / scroll / reset buttons at the bottom of each pane.']},
 {v:'95.60',date:'2026-12-12',notes:['RESULTS speed: the report draw no longer re-measures the page once per chart (8 to 13 percent faster per click, measured on runs 335 and 482).','RESULTS on a laptop-width screen: 2A, 2B and 2C wrap onto extra lines instead of squeezing to 70 px each; the 2K and 2L small tables stay inside their card; a 1E scatter axis title longer than its axis keeps just its name.']},
 {v:'95.59',date:'2026-12-12',notes:['RESULTS, from the owner page notes: 2E menu has one 3D option (the surface); the flat 2E scatter draws round dots instead of ovals; the second line under 1D is gone; 2C bars stop short of the top and its stop / target labels stay inside the chart; 2A, 2B and 2C share one height (2A sets it, 2B is rebuilt in that shape) with their dividers on one line; count labels on a small search read 1 / 2, not 2 / 2 / 1 / 1.']},
 {v:'95.58',date:'2026-12-12',notes:['CHART volume around a contract roll: the NinjaTrader 10-second capture switched to the next contract before the price files did (2026-12-11 from 08:34 ET, and 2026-09-14/15), so those 10s bars are about 1 percent away in price and carry that contract volume (a few percent of the front month). Those bars now show grey volume, no heatmap colour, and the legend says next contract, not comparable, instead of a false normal. MNQ and MES panes say their volume is NQ / ES volume.']},
@@ -13965,7 +13966,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     return String(t).replace('T',' ').slice(0,19).replace(/[^0-9: -].*$/,'');};   // seconds kept (10-second bars)
   const splitDays=(bars,ext)=>{const days={};
     const put=(b,isExt)=>{if(!b)return;const t=normT(b.t);if(t.length<16||!isFinite(+b.o))return;const d=t.slice(0,10),m=minOf(t);
-      const D=days[d]||(days[d]={bars:[],ext:[],coarse:false,doc:null}),row={t:t,o:+b.o,h:+b.h,l:+b.l,c:+b.c,v:+b.v||0};if(b.nc)row.nc=1;
+      const D=days[d]||(days[d]={bars:[],ext:[],coarse:false,doc:null}),row={t:t,o:+b.o,h:+b.h,l:+b.l,c:+b.c,v:+b.v||0};if(b.nc)row.nc=1;if(b.nc)row.nc=1;
       if(isExt||m<ANCHOR||m>=960)D.ext.push(row);else D.bars.push(row);};
     (bars||[]).forEach(b=>put(b,false));(ext||[]).forEach(b=>put(b,true));
     const byT=(a,b)=>a.t<b.t?-1:(a.t>b.t?1:0);Object.keys(days).forEach(d=>{days[d].bars.sort(byT);days[d].ext.sort(byT);});
@@ -14829,6 +14830,8 @@ window.candleSVG=function(bars,overlays,markers,opts){
       loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
       // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
       loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
+      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
+      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
       what:()=>''};
     Object.defineProperty(src,'symbol',{enumerable:true,get:()=>sy});
     Object.defineProperty(src,'base',{enumerable:true,get:()=>stk()?'5m':(tenS()?'10s':'1m')});
@@ -15071,6 +15074,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
               +'<canvas data-mcoc style="position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none"></canvas>'
               +'<div data-mcia style="position:absolute;inset:0;z-index:6;display:none;cursor:crosshair;touch-action:none"></div>'
               +'<div data-mcro style="position:absolute;left:6px;top:4px;z-index:7;pointer-events:none;font-size:11px;line-height:15px;color:var(--text4);max-width:calc(100% - 64px);text-shadow:0 0 3px var(--bg1),0 0 3px var(--bg1)"></div>'
+              +'<div data-mcnav style="position:absolute;left:50%;bottom:36px;transform:translateX(-50%);z-index:8;display:flex;gap:4px">'+[['zo','zoom out','<path d="M6 12h12" stroke="currentColor" stroke-width="1.8"/>'],['zi','zoom in','<path d="M6 12h12M12 6v12" stroke="currentColor" stroke-width="1.8"/>'],['l','scroll left','<path d="M14 6l-6 6 6 6" stroke="currentColor" stroke-width="1.8" fill="none"/>'],['r','scroll right','<path d="M10 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" fill="none"/>'],['x','reset chart view','<path d="M5 12a7 7 0 1 0 2-5M5 4v4h4" stroke="currentColor" stroke-width="1.7" fill="none"/>']].map(q=>'<button type="button" data-mcnavk="'+q[0]+'" title="'+q[1]+'" aria-label="'+q[1]+'">'+mcSvg(q[2],14)+'</button>').join('')+'</div>'
               +'<div data-mcmsg style="position:absolute;left:8px;right:60px;top:42%;text-align:center;z-index:4;pointer-events:none;font-size:11px;color:var(--text4)"></div></div>').join('')
           +'</div>'
           // the replay bar (TradingView: a floating bar at the bottom of the chart)
@@ -15099,7 +15103,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
           +'<button type="button" data-mcgo style="'+pb+';border:1px solid var(--border);color:var(--text)">Go</button></div></div>'
         +'<span data-mcstatus style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 0;font-size:9.5px;color:var(--text5)"></span>'
         +'<select data-mctz aria-label="timezone" title="timezone of the time axis" style="'+sel+'">'+MC_TZ.map(z=>'<option value="'+z[0]+'" style="background:var(--bg1);color:var(--text)">'+(z[0]==='UTC'?'UTC':z[1]+' ('+z[0]+')')+'</option>').join('')+'</select>'
-        +'<div style="'+grp+'">'
+        +'<div style="'+grp+'" data-mcpsg>'
           +'<button type="button" data-mcps="pct" title="percent price scale on the selected pane" style="'+pb+';height:22px;padding:0 6px">%</button>'
           +'<button type="button" data-mcps="log" title="log price scale on the selected pane" style="'+pb+';height:22px;padding:0 6px">log</button>'
           +'<button type="button" data-mcps="auto" title="price scale back to automatic" style="'+pb+';height:22px;padding:0 6px">auto</button></div>'
@@ -15192,10 +15196,14 @@ window.candleSVG=function(bars,overlays,markers,opts){
   const mcTzT=(P,t)=>{const z=(MC.cfg&&MC.cfg.tz)||'ET';if((TFMIN[P.tf]||1)>=1440)return t;   // a daily bar is its date in every zone
     return z==='CT'?t-3600:(z==='MT'?t-7200:(z==='PT'?t-10800:(z==='UTC'?t+mcNyOff(t):t)));};
   const MC_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const mcFmtOpts=P=>({localization:{priceFormatter:p=>(+p).toFixed(mcPr(P)),timeFormatter:t=>{const d=new Date(mcTzT(P,+t)*1000);
-      return pad2(d.getUTCDate())+' '+MC_MON[d.getUTCMonth()]+" '"+String(d.getUTCFullYear()).slice(2)+((TFMIN[P.tf]||1)>=1440?'':'  '+pad2(d.getUTCHours())+':'+pad2(d.getUTCMinutes())+((TFMIN[P.tf]||1)<1?':'+pad2(d.getUTCSeconds()):''));}},
-    timeScale:{tickMarkFormatter:(t,k)=>{const d=new Date(mcTzT(P,+t)*1000);
-      return k===0?String(d.getUTCFullYear()):(k===1?MC_MON[d.getUTCMonth()]:(k===2?String(d.getUTCDate()):pad2(d.getUTCHours())+':'+pad2(d.getUTCMinutes())+(k===4?':'+pad2(d.getUTCSeconds()):'')));}}});
+  const MC_DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const mcHm=(d,S,sec)=>{let h=d.getUTCHours();const mm=pad2(d.getUTCMinutes())+(sec?':'+pad2(d.getUTCSeconds()):'');if(S.tfmt!=='12')return pad2(h)+':'+mm;const ap=h<12?' AM':' PM';h=h%12||12;return h+':'+mm+ap;};
+  const mcDfmt=(d,S)=>{const D=pad2(d.getUTCDate()),M=pad2(d.getUTCMonth()+1),Y=String(d.getUTCFullYear()),y=Y.slice(2),f=S.dfmt;
+    const s=f==='ymd'?Y+'-'+M+'-'+D:(f==='mdy'?M+'/'+D+'/'+y:(f==='dmyn'?D+'/'+M+'/'+y:D+' '+MC_MON[d.getUTCMonth()]+" '"+y));return (S.dow?MC_DOW[d.getUTCDay()]+' ':'')+s;};
+  const mcFmtOpts=P=>({localization:{priceFormatter:p=>(+p).toFixed(mcPr(P)),timeFormatter:t=>{const d=new Date(mcTzT(P,+t)*1000),S=mcS(P),n=TFMIN[P.tf]||1;
+      return mcDfmt(d,S)+(n>=1440?'':'  '+mcHm(d,S,n<1));}},
+    timeScale:{tickMarkFormatter:(t,k)=>{const d=new Date(mcTzT(P,+t)*1000),S=mcS(P);
+      return k===0?String(d.getUTCFullYear()):(k===1?MC_MON[d.getUTCMonth()]:(k===2?String(d.getUTCDate()):mcHm(d,S,k===4)));}}});
   const mcDt=(P,t)=>{const d=new Date(mcTzT(P,t)*1000);return pad2(d.getUTCMonth()+1)+'/'+pad2(d.getUTCDate())+((TFMIN[P.tf]||1)>=1440?'':' '+pad2(d.getUTCHours())+':'+pad2(d.getUTCMinutes())+((TFMIN[P.tf]||1)<1?':'+pad2(d.getUTCSeconds()):''));};
 
   // ── CHART TYPE per pane (TradingView: candles, hollow, bars, line, area, Heikin Ashi) ──
@@ -15296,26 +15304,52 @@ window.candleSVG=function(bars,overlays,markers,opts){
   // ── CHART SETTINGS (TradingView: the gear, or right-click the chart > Settings). Per pane; Apply to all copies them to every pane;
   // templates are named copies. HARD LIMIT (owner 12-12): no order controls here - the TradingView trading items that place or
   // change orders are shown greyed, "not available: this chart never places orders". ──
-  const MC_SETDEF={body:true,border:true,wick:true,bodyUp:'',bodyDn:'',bordUp:'',bordDn:'',wickUp:'',wickDn:'',src:'close',prec:'auto',
-    title:true,ohlc:true,chg:true,vol:true,indT:true,indV:true,lbg:false,lastLbl:true,lastLine:false,xh:'dashed',grid:'horz',bgc:'',gridc:'',txtc:'',wm:false,
-    pnl:'pts',exec:true,execLbl:true,extl:false,alTag:true,alToast:true,alSound:false,brk:false};
+  // defaults = the owner's TradingView chart settings (layout 1. NT Trade, every tab read 12-12; see NEXT.md); '' = the theme's own colour
+  const MC_SETDEF={body:true,border:true,wick:true,bodyUp:'',bodyDn:'',bordUp:'',bordDn:'',wickUp:'',wickDn:'',src:'close',prec:'auto',prevClr:false,ethBg:'rgba(128,128,128,0.11)',
+    title:true,titleM:'sym',ohlc:false,chg:false,vol:false,dayChg:false,indT:true,indI:true,indV:true,lbg:true,lbgA:85,
+    slMode:'hover',noOv:true,cd:true,symLbl:'value',symC:'rgba(255,235,59,0.59)',pdc:'hidden',pdcC:'rgba(149,117,205,1)',indLbl:'hidden',hl:'hidden',hlC:'rgba(12,50,153,1)',
+    dow:true,dfmt:'dmy3',tfmt:'24',lastLbl:true,lastLine:false,
+    bgT:'',bgc:'',bgc2:'',vg:false,hg:true,vgc:'',hgc:'',grid:'',gridc:'',sepC:'',xh:'dashed',xhC:'',wmT:'ticker',wmC:'rgba(255,255,255,0.004)',wm:false,txtc:'',txtS:11,lnC:'',navB:'hover',paneB:'hover',mT:19,mB:10,mR:10,
+    pnl:'money',pos:true,exec:true,execLbl:true,extl:true,alTag:true,alC:'',alAct:true,alToast:true,alHide:true,alSound:true,alVol:60,brk:false,brkC:'rgba(73,133,231,1)',ccs:false,ccsB:false};
   const MC_NOORD='not available: this chart never places orders';
+  const MC_VIS3=[['hover','Visible on mouse over'],['always','Always visible'],['hidden','Always invisible']];
+  const MC_VL4=[['both','Value, line'],['value','Value'],['line','Line'],['hidden','Hidden']];
+  // extras after a row: a select (MC_SOPT), a slider (MC_SRNG) or a colour
+  const MC_SOPT={titleM:[['sym','Symbol'],['desc','Description'],['both','Ticker and description']],txtS:[10,11,12,13,14,16].map(v=>[String(v),String(v)])};
+  const MC_SRNG={lbgA:[0,100],alVol:[0,100]};
   const MC_SETT=[
-    ['sym','Symbol',[['h','CANDLES'],['chk','body','Body',['bodyUp','bodyDn']],['chk','border','Borders',['bordUp','bordDn']],['chk','wick','Wick',['wickUp','wickDn']],
-      ['h','DATA MODIFICATION'],['sel','src','Price source (line and area)',[['close','Close'],['open','Open'],['high','High'],['low','Low'],['hl2','(H + L) / 2'],['hlc3','(H + L + C) / 3'],['ohlc4','(O + H + L + C) / 4']]],
+    ['sym','Symbol',[['h','CANDLES'],['chk','prevClr','Color bars based on previous close'],['chk','body','Body',['bodyUp','bodyDn']],['chk','border','Borders',['bordUp','bordDn']],['chk','wick','Wick',['wickUp','wickDn']],
+      ['h','DATA MODIFICATION'],['sel','sess','Session',[['eth','Electronic trading hours'],['rth','Regular trading hours']]],['col','ethBg','Electronic trading hours background'],
+      ['off','Adjust for contract changes','set by the price files (10s and 1m are not adjusted)'],
+      ['sel','src','Price source (line and area)',[['close','Close'],['open','Open'],['high','High'],['low','Low'],['hl2','(H + L) / 2'],['hlc3','(H + L + C) / 3'],['ohlc4','(O + H + L + C) / 4']]],
       ['sel','prec','Precision',[['auto','Default'],['0','1'],['1','1 / 10'],['2','1 / 100'],['3','1 / 1000'],['4','1 / 10000']]],
-      ['sel','tz','Time zone',[['ET','New York (ET)'],['CT','Chicago (CT)'],['MT','Denver (MT)'],['PT','Los Angeles (PT)'],['UTC','UTC']]]]],
-    ['sl','Status line',[['h','SYMBOL'],['chk','title','Title'],['chk','ohlc','OHLC values'],['chk','chg','Bar change values'],['chk','vol','Volume'],
-      ['h','INDICATORS'],['chk','indT','Titles'],['chk','indV','Values'],['chk','lbg','Background']]],
-    ['sc','Scales and lines',[['h','PRICE SCALE'],['sel','scale','Scale',[['','Regular'],['pct','Percent'],['log','Logarithmic']]],['chk','lastLbl','Symbol last price label'],['chk','lastLine','Symbol last price line'],
-      ['off','Countdown to bar close','not in this viewer yet'],['h','LINES'],['sel','xh','Crosshair',[['dashed','Dashed'],['dotted','Dotted'],['solid','Solid']]],['sel','grid','Grid lines',[['both','Vert and horz'],['vert','Vert only'],['horz','Horz only'],['none','None']]]]],
-    ['cv','Canvas',[['h','CHART BASIC STYLES'],['col','bgc','Background'],['col','gridc','Grid lines'],['col','txtc','Scales text'],['chk','wm','Watermark (symbol, interval)']]],
-    ['tr','Trading',[['note','Order controls are not available: this chart is display only and never places, changes or cancels an order. Your ledger trades show as execution marks.'],['h','GENERAL'],['off','Buy / sell buttons',MC_NOORD],['off','One-click trading',MC_NOORD],['off','Multiple exit levels',MC_NOORD],['off','Execution sound',MC_NOORD],['off','Show only rejection notifications',MC_NOORD],
-      ['h','APPEARANCE'],['off','Positions and orders: reverse button, trading controls',MC_NOORD],['off','Project order for market orders',MC_NOORD],
-      ['sel','pnl','Profit and loss value on exits',[['pts','Points'],['money','Money'],['off','Off']]],['chk','exec','Execution marks (your ledger trades)'],['chk','execLbl','Execution labels'],
-      ['chk','extl','Extended price lines (entry / exit across the chart)'],['off','Order and position alignment',MC_NOORD],['off','Orders, executions and positions in chart snapshots','always in the layout picture']]],
-    ['al','Alerts',[['h','ALERTS'],['chk','alTag','Alert lines: the word alert on the price tag'],['chk','alToast','Show a note when an alert fires'],['chk','alSound','Play a sound when an alert fires']]],
-    ['ev','Events',[['h','SESSIONS'],['chk','brk','Session breaks'],['h','EVENTS'],['off','Ideas','not in this viewer'],['off','Dividends, splits, earnings','not in this viewer'],['off','Economic events','not in this viewer']]]];
+      ['sel','tz','Timezone',[['ET','(UTC-5) New York'],['CT','(UTC-6) Chicago'],['MT','(UTC-7) Denver'],['PT','(UTC-8) Los Angeles'],['UTC','UTC']]]]],
+    ['sl','Status line',[['h','INSTRUMENT'],['off','Logo','no logos in this viewer'],['chk','title','Title',['titleM']],['chk','ohlc','Chart values'],['chk','chg','Bar change values'],['chk','vol','Volume'],['chk','dayChg','Last day change values'],
+      ['off','Buy/sell buttons',MC_NOORD],
+      ['h','INDICATORS'],['chk','indT','Titles'],['chk','indI','Inputs'],['chk','indV','Values'],['chk','lbg','Background',['lbgA']]]],
+    ['sc','Scales and lines',[['h','PRICE SCALE'],['off','Currency and Unit','futures prices in USD, no conversion'],['sel','slMode','Scale modes (A and L)',MC_VIS3],
+      ['off','Lock price to bar ratio','Lightweight Charts cannot lock it'],['off','Scales placement','right only (studies share the right scale)'],
+      ['sel','scale','Scale',[['','Regular'],['pct','Percent'],['log','Logarithmic']]],
+      ['h','PRICE LABELS & LINES'],['chk','noOv','No overlapping labels'],['off','Plus button','not in this viewer'],['chk','cd','Countdown to bar close'],
+      ['sel','symLbl','Symbol',MC_VL4,['symC']],['off','Value according to scale','always the bar value'],['sel','pdc','Previous day close',MC_VL4,['pdcC']],
+      ['sel','indLbl','Indicators and financials',[['value','Value'],['hidden','Hidden']]],['sel','hl','High and low',MC_VL4,['hlC']],['off','Bid and ask','no quotes here, bars only'],
+      ['h','TIME SCALE'],['chk','dow','Day of week on labels'],['sel','dfmt','Date format',[['dmy3','Mon 29 Sep \x2797'],['dmy','29 Sep \x2797'],['ymd','1997-09-29'],['mdy','09/29/97'],['dmyn','29/09/97']]],
+      ['sel','tfmt','Time hours format',[['24','24-hours'],['12','12-hours']]],['off','Save chart left edge position when changing interval','not in this viewer yet']]],
+    ['cv','Canvas',[['h','CHART BASIC STYLES'],['sel','bgT','Background',[['','Theme default'],['solid','Solid'],['grad','Gradient']],['bgc','bgc2']],
+      ['chk','vg','Vertical grid lines',['vgc']],['chk','hg','Horizontal grid lines',['hgc']],['col','sepC','Pane separators'],['sel','xh','Cursor lines',[['dashed','Dashed'],['dotted','Dotted'],['solid','Solid']],['xhC']],
+      ['sel','wmT','Watermark',[['hidden','Hidden'],['ticker','Ticker'],['tickerI','Ticker and interval'],['desc','Ticker and description']],['wmC']],
+      ['h','SCALES'],['col','txtc','Text',['txtS']],['col','lnC','Lines'],
+      ['h','BUTTONS'],['sel','navB','Navigation',MC_VIS3],['sel','paneB','Pane',MC_VIS3],
+      ['h','MARGINS'],['num','mT','Top','%',0,60],['num','mB','Bottom','%',0,60],['num','mR','Right','bars',0,200]]],
+    ['tr','Trading',[['note','Order controls are not available: this chart is display only and never places, changes or cancels an order. Your ledger trades show as execution marks.'],
+      ['h','GENERAL'],['off','Buy/sell buttons',MC_NOORD],['off','One-click trading',MC_NOORD],['off','Execution sound',MC_NOORD],['off','Show only rejection notifications',MC_NOORD],
+      ['h','APPEARANCE'],['chk','pos','Positions and orders (the trade you opened: box, stop ladder, MFE / MAE)'],['off','Reverse position button',MC_NOORD],['off','Trading controls',MC_NOORD],['off','Project order for market orders',MC_NOORD],
+      ['sel','pnl','Profit and loss value',[['money','Money'],['pts','Points'],['off','Off']]],['chk','exec','Execution marks (your ledger trades)'],['chk','execLbl','Execution labels'],
+      ['chk','extl','Extended price lines across the entire chart width'],['off','Order and position alignment',MC_NOORD],['off','Orders, executions, and positions in chart snapshots','always in the layout picture']]],
+    ['al','Alerts',[['h','CHART LINE VISIBILITY'],['chk','alTag','Alert lines',['alC']],['chk','alAct','Only active alerts'],
+      ['h','NOTIFICATIONS'],['chk','alSound','Alert volume',['alVol']],['chk','alHide','Automatically hide toasts'],['chk','alToast','Show a note when an alert fires']]],
+    ['ev','Events',[['h','EVENTS'],['off','Ideas','not in this viewer'],['chk','brk','Session breaks',['brkC']],['chk','ccs','Continuous contract switch'],['chk','ccsB','Contract switch breaks'],
+      ['off','Latest news','no news feed here'],['off','News notification','no news feed here']]]];
   const MC_SETIC={sym:'<path d="M7 4v16M17 4v16" stroke="currentColor" stroke-width="1.3"/><rect x="5" y="7" width="4" height="9" fill="currentColor"/><rect x="15" y="9" width="4" height="7" fill="none" stroke="currentColor" stroke-width="1.3"/>',
     sl:'<path d="M4 7h16M4 12h10M4 17h13" stroke="currentColor" stroke-width="1.6"/>',sc:'<path d="M18 3v18M14 6h4M14 10h4M14 14h4M14 18h4M3 15l4-5 3 3 3-4" stroke="currentColor" stroke-width="1.4" fill="none"/>',
     cv:'<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 15l5-4 4 3 4-5 5 4" stroke="currentColor" stroke-width="1.3" fill="none"/>',
@@ -15327,8 +15361,10 @@ window.candleSVG=function(bars,overlays,markers,opts){
   const mcSrcV=(b,k)=>k==='open'?b.open:k==='high'?b.high:k==='low'?b.low:k==='hl2'?(b.high+b.low)/2:k==='hlc3'?(b.high+b.low+b.close)/3:k==='ohlc4'?(b.open+b.high+b.low+b.close)/4:b.close;
   // the series part (it is rebuilt on a chart-type change)
   const mcTvSym=()=>({bodyUp:'rgba(255,255,255,0)',bodyDn:'rgba(126,87,194,1)',bordUp:mcC('rgba(255,255,255,0.4019)'),bordDn:'rgba(126,87,194,0.5828)',wickUp:'rgba(156,156,156,1)',wickDn:'rgba(156,156,156,1)'});
-  const mcBg=S=>S.bgc?{type:'solid',color:S.bgc}:(mcDark()?{type:'gradient',topColor:'#060606',bottomColor:'#000000'}:{type:'solid',color:MC.th.bg});
-  const mcSetSeries=P=>{if(!P.cs)return;const S=mcS(P),th=MC.th,ty=P.type||'candles',pr=mcPr(P),o={lastValueVisible:!!S.lastLbl,priceLineVisible:!!S.lastLine,priceFormat:{type:'price',precision:pr,minMove:Math.pow(10,-pr)}};
+  const mcBg=S=>{const t=S.bgT||(S.bgc?'solid':''),dk=mcDark();if(t==='solid')return {type:'solid',color:S.bgc||(dk?'#000000':MC.th.bg)};
+    if(t==='grad'||(!t&&dk))return {type:'gradient',topColor:S.bgc||(dk?'#060606':MC.th.bg),bottomColor:S.bgc2||(dk?'#000000':MC.th.bg)};return {type:'solid',color:MC.th.bg};};
+  const mcSetSeries=P=>{if(!P.cs)return;const S=mcS(P),th=MC.th,ty=P.type||'candles',pr=mcPr(P),sl=S.symLbl||'value',o={lastValueVisible:sl==='value'||sl==='both',priceLineVisible:sl==='line'||sl==='both',priceFormat:{type:'price',precision:pr,minMove:Math.pow(10,-pr)}};
+    if(S.symC)o.priceLineColor=mcC(S.symC);
     // candles default to the owner's TradingView symbol settings (layout 1. NT Trade, read 12-12): hollow up bodies, purple down bodies,
     // white 40% / purple 58% borders, grey wicks. Hollow candles and bars keep TradingView's own green / red defaults.
     const T=mcTvSym(),hol=ty==='hollow',U=S.bodyUp||(hol?th.green:T.bodyUp),D=S.bodyDn||(hol?th.red:T.bodyDn);
@@ -15336,14 +15372,44 @@ window.candleSVG=function(bars,overlays,markers,opts){
       borderUpColor:S.bordUp||(hol?U:T.bordUp),borderDownColor:S.bordDn||(hol?D:T.bordDn),wickVisible:!!S.wick,wickUpColor:S.wickUp||(hol?U:T.wickUp),wickDownColor:S.wickDn||(hol?D:T.wickDn)});
     else if(ty==='bars')Object.assign(o,{upColor:S.bodyUp||'#26a69a',downColor:S.bodyDn||'#ef5350'});
     try{P.cs.applyOptions(o);}catch(_e){}};
-  const mcSetChart=P=>{if(!P.chart||!MC.LW)return;const S=mcS(P),th=MC.th,ls={dashed:3,dotted:1,solid:0}[S.xh];
-    const gc=S.gridc||(mcDark()?'rgba(99,99,99,0.0764)':rgba(th.border,0.4));(P.sub||[]).forEach(o=>{try{o.C.applyOptions({layout:{background:mcBg(S)},grid:{vertLines:{visible:false},horzLines:{color:gc}}});}catch(_e){}});
-    try{P.chart.applyOptions({layout:{background:mcBg(S),textColor:S.txtc||th.text3},
-      grid:{vertLines:{visible:S.grid==='both'||S.grid==='vert',color:gc},horzLines:{visible:S.grid==='both'||S.grid==='horz',color:gc}},
-      crosshair:{vertLine:{style:ls==null?3:ls},horzLine:{style:ls==null?3:ls}},
-      watermark:{visible:!!S.wm,text:P.sym+', '+P.tf,fontSize:Math.max(24,Math.min(64,Math.round((P.el.clientWidth||600)/10))),color:rgba(th.text4,0.13),horzAlign:'center',vertAlign:'center'}});
+  // CSS for the settings that act on page parts (navigation buttons, pane buttons, scale-mode buttons), injected once
+  const mcSetCss=()=>{if(document.getElementById('mc-set-css'))return;const st=document.createElement('style');st.id='mc-set-css';
+    st.textContent='[data-mcpane][data-navm="hover"] [data-mcnav]{opacity:0;transition:opacity .15s}[data-mcpane][data-navm="hover"]:hover [data-mcnav]{opacity:1}[data-mcpane][data-navm="hidden"] [data-mcnav]{display:none!important}'
+      +'[data-mcro][data-pb="hidden"] [data-mclb]{display:none!important}[data-mcro][data-pb="always"] [data-mclb]{display:inline-flex!important}'
+      +'[data-mcpsg][data-slm="hover"]{opacity:.4;transition:opacity .15s}[data-mcpsg][data-slm="hover"]:hover{opacity:1}[data-mcpsg][data-slm="hidden"]{display:none!important}'
+      +'[data-mcnav] button{width:26px;height:26px;border-radius:6px;border:1px solid var(--border);background:color-mix(in srgb,var(--bg1) 88%,transparent);color:var(--text2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}';
+    document.head.appendChild(st);};
+  const mcSetChart=P=>{if(!P.chart||!MC.LW)return;mcSetCss();const S=mcS(P),th=MC.th,dk=mcDark(),ls={dashed:3,dotted:1,solid:0}[S.xh];
+    const gd=dk?'rgba(99,99,99,0.075)':rgba(th.border,0.4),old=S.grid,vg=old?(old==='both'||old==='vert'):!!S.vg,hg=old?(old==='both'||old==='horz'):!!S.hg;
+    const vgc=S.vgc?mcC(S.vgc):(S.gridc||gd),hgc=S.hgc?mcC(S.hgc):(S.gridc||gd),xc=S.xhC?mcC(S.xhC):(dk?'rgba(178,181,190,0.35)':th.text5);
+    const lc=S.lnC?mcC(S.lnC):(dk?'rgba(240,243,250,0)':th.border),lcOn=!/rgba\([^)]*,\s*0\)$/.test(lc);
+    (P.sub||[]).forEach(o=>{try{o.C.applyOptions({layout:{background:mcBg(S),fontSize:+S.txtS||11},grid:{vertLines:{visible:false},horzLines:{color:hgc,visible:hg}}});}catch(_e){}});
+    const wt=S.wm&&S.wmT==='hidden'?'tickerI':S.wmT,wtx=wt==='tickerI'?P.sym+', '+P.tf:(wt==='desc'?P.sym+' · '+String(MC_DESC[P.sym]||'').replace(/&amp;/g,'&'):P.sym);
+    try{P.chart.applyOptions({layout:{background:mcBg(S),textColor:S.txtc?mcC(S.txtc):th.text3,fontSize:+S.txtS||11},
+      grid:{vertLines:{visible:vg,color:vgc},horzLines:{visible:hg,color:hgc}},
+      crosshair:{vertLine:{style:ls==null?3:ls,color:xc},horzLine:{style:ls==null?3:ls,color:xc}},
+      rightPriceScale:{borderVisible:lcOn,borderColor:lcOn?lc:th.border,alignLabels:!!S.noOv,scaleMargins:{top:Math.max(0,Math.min(0.6,(+S.mT||0)/100)),bottom:Math.max(0,Math.min(0.6,(+S.mB||0)/100))}},
+      timeScale:{borderVisible:lcOn,borderColor:lcOn?lc:th.border,rightOffset:Math.max(0,Math.min(200,+S.mR||0))},
+      watermark:{visible:wt!=='hidden'&&!!(S.wm||S.wmT),text:wtx,fontSize:Math.max(24,Math.min(64,Math.round((P.el.clientWidth||600)/10))),color:S.wmC?mcC(S.wmC):rgba(th.text4,0.13),horzAlign:'center',vertAlign:'center'}});
       P.chart.applyOptions(mcFmtOpts(P));}catch(_e){}
-    if(P.el)P.el.style.background=S.bgc||'';};
+    // indicator last values on the price scale (TradingView: Indicators and financials)
+    [P.ma1,P.ma2,P.stl,P.bbu,P.bbm,P.bbl,P.vw].forEach(s=>{if(s)try{s.applyOptions({lastValueVisible:S.indLbl==='value'});}catch(_e){}});
+    if(P.el){P.el.style.background='';P.el.setAttribute('data-navm',S.navB||'hover');const ro=P.el.querySelector('[data-mcro]');if(ro)ro.setAttribute('data-pb',S.paneB||'hover');}
+    if(MC.act===P.i&&MC.ov){const g=MC.ov.querySelector('[data-mcgrid]');if(g)g.style.background=S.sepC?mcC(S.sepC):'';const ps=MC.ov.querySelector('[data-mcpsg]');if(ps)ps.setAttribute('data-slm',S.slMode||'hover');}
+    P.dirty=true;};
+  // TradingView price lines: previous day close and the high / low of the bars on screen (Value / Line / both / hidden)
+  const mcLvLines=P=>{if(!P.cs||!(P.bars||[]).length)return;const S=mcS(P),B=P.bars,n=TFMIN[P.tf]||1;P.lvL=P.lvL||{};
+    const put=(k,on,px,c,title)=>{const L=P.lvL[k];if(!on||px==null||!isFinite(px)){if(L){try{P.cs.removePriceLine(L.l);}catch(_e){}delete P.lvL[k];}return;}
+      const o={price:px,color:c,lineWidth:1,lineStyle:2,lineVisible:on==='line'||on==='both',axisLabelVisible:on==='value'||on==='both',title:title};const sg=JSON.stringify(o);
+      if(L&&L.sg===sg)return;if(L)try{P.cs.removePriceLine(L.l);}catch(_e){}try{P.lvL[k]={l:P.cs.createPriceLine(o),sg:sg};}catch(_e){}};
+    const lr=P.lr,a=lr?Math.max(0,Math.floor(lr.from)):0,z=lr?Math.min(B.length-1,Math.ceil(lr.to)):B.length-1;
+    let pd=null;if(n<1440){const lastD=dayOf(B[Math.max(0,Math.min(z,B.length-1))].time);for(let i=Math.min(z,B.length-1);i>=0;i--){if(dayOf(B[i].time)!==lastD){pd=B[i].close;break;}}}else if(z>0)pd=B[z-1].close;
+    const ok=v=>v==='hidden'?null:v;put('pdc',ok(S.pdc),pd,mcC(S.pdcC||'#9575cd'),'Prev close');
+    let hi=null,lo=null;for(let i=a;i<=z;i++){const b=B[i];if(!b)continue;if(hi==null||b.high>hi)hi=b.high;if(lo==null||b.low<lo)lo=b.low;}
+    put('hi',ok(S.hl),hi,mcC(S.hlC||'#0c3299'),'High');put('lo',ok(S.hl),lo,mcC(S.hlC||'#0c3299'),'Low');};
+  // countdown to bar close: only while the last bar is still open (the PC bars are usually finished bars, so it is mostly off)
+  const mcNowNy=()=>{try{const s=new Date().toLocaleString('en-US',{timeZone:'America/New_York',hour12:false});const q=s.match(/(\d+)\/(\d+)\/(\d+),\s*(\d+):(\d+):(\d+)/);if(!q)return null;
+    return Date.UTC(+q[3],+q[1]-1,+q[2],(+q[4])%24,+q[5],+q[6])/1000;}catch(_e){return null;}};
   // extended price lines: entry and exit of the ledger trades on screen, across the whole chart (display only)
   const mcExtL=P=>{(P.tpl||[]).forEach(l=>{try{P.cs.removePriceLine(l);}catch(_e){}});P.tpl=[];const S=mcS(P);if(!S.extl||!P.cs||!(P.bars||[]).length)return;
     const B=P.bars,t0=B[0].time,t1=B[B.length-1].time,th=MC.th;let T=[];try{T=(P.src.trades()||[]);}catch(_e){T=[];}
@@ -15351,7 +15417,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
       const long=String(x._side||'long')!=='short';[[x._ep,long?'Long':'Short',long?th.green:th.red],[x._xp,'Exit',th.text4]].forEach(q=>{const v=+q[0];if(!isFinite(v)||!q[0])return;
         try{P.tpl.push(P.cs.createPriceLine({price:v,color:rgba(q[2],0.75),lineWidth:1,lineStyle:2,axisLabelVisible:true,title:q[1]}));}catch(_e){}});});};
   const mcSetApplyP=P=>{if(!P.chart)return;mcSetSeries(P);mcSetChart(P);mcPsApply(P);mcDraw(P,'stay');mcExtL(P);mcRo(P,null);P.dirty=true;};
-  const mcBeep=()=>{try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;MC.ac=MC.ac||new A();const o=MC.ac.createOscillator(),g=MC.ac.createGain();o.frequency.value=880;g.gain.value=0.06;
+  const mcBeep=(vol)=>{try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;MC.ac=MC.ac||new A();const o=MC.ac.createOscillator(),g=MC.ac.createGain();o.frequency.value=880;g.gain.value=0.12*Math.max(0,Math.min(100,vol==null?50:+vol))/100;
     o.connect(g);g.connect(MC.ac.destination);o.start();o.stop(MC.ac.currentTime+0.18);}catch(_e){}};
   const mcTplAll=()=>{let o={};try{o=JSON.parse(localStorage.getItem('el_mc_settpl')||'{}')||{};}catch(_e){o={};}return (o&&typeof o==='object')?o:{};};
   // the dialog
@@ -15379,32 +15445,43 @@ window.candleSVG=function(bars,overlays,markers,opts){
       else if(b.hasAttribute('data-mcstsave'))mcTplSave();else if(a.mcstload!=null)mcTplLoad(a.mcstload);else if(a.mcstdel!=null)mcTplDel(a.mcstdel);
       else if(b.hasAttribute('data-mcstdef'))mcTplLoad('__def');});
     box.addEventListener('pointerdown',e=>{e.stopPropagation();const m=box.querySelector('[data-mcstplm]');if(m&&m.style.display==='flex'&&!e.target.closest('[data-mcstplm]')&&!e.target.closest('[data-mcstpl]'))m.style.display='none';});
-    box.addEventListener('change',e=>{const el=e.target,k=el&&el.getAttribute('data-mcsk');if(!k)return;mcSetVal(k,el.type==='checkbox'?el.checked:el.value);});
-    box.addEventListener('input',e=>{const el=e.target,k=el&&el.getAttribute('data-mcsk');if(!k||el.type!=='color')return;mcSetVal(k,el.value);});
+    box.addEventListener('change',e=>{const el=e.target,k=el&&el.getAttribute('data-mcsk');if(!k||el.type==='color'||el.type==='range')return;mcSetVal(k,el.type==='checkbox'?el.checked:el.value);});
+    box.addEventListener('input',e=>{const el=e.target,k=el&&el.getAttribute('data-mcsk');if(!k||(el.type!=='color'&&el.type!=='range'))return;const W=MC.setW,P=W&&MC.P[W.i];mcSetVal(k,el.type==='color'?mcKeepA(k,el.value,P?mcS(P):null):el.value);});
     box.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.hasAttribute('data-mcstname')){e.preventDefault();mcTplSave();}e.stopPropagation();});
     mcSetPaint();};
   const mcSetVal=(k,v)=>{const W=MC.setW;if(!W)return;const P=MC.P[W.i];if(!P)return;
     if(k==='scale'){P.ps=v;mcPsApply(P);mcCtl();return;}
+    if(k==='sess'){if((v==='eth')!==!!MC.cfg.eth)mcEth();return;}
+    if(typeof MC_SETDEF[k]==='number')v=+v||0;
     if(k==='tz'){MC.cfg.tz=v;const z=MC.ov.querySelector('[data-mctz]');if(z)z.value=v;mcVis().forEach(Q=>{if(Q.chart){Q.chart.applyOptions(mcFmtOpts(Q));(Q.sub||[]).forEach(o=>o.C.applyOptions(mcFmtOpts(Q)));mcRo(Q,null);Q.dirty=true;}});return;}
-    P.set=Object.assign({},P.set||{});if(v===MC_SETDEF[k])delete P.set[k];else P.set[k]=v;mcSetApplyP(P);mcSetPaint();};
-  const mcSetPaint=()=>{const box=MC.setBox,W=MC.setW;if(!box||!W)return;const P=MC.P[W.i],S=mcS(P),th=MC.th,ph=mcPh();
+    P.set=Object.assign({},P.set||{});if(v===MC_SETDEF[k])delete P.set[k];else P.set[k]=v;if(k==='vg'||k==='hg')delete P.set.grid;mcSetApplyP(P);if(!MC_SRNG[k]&&!/^(bgc|bgc2|vgc|hgc|sepC|xhC|wmC|txtc|lnC|symC|pdcC|hlC|alC|brkC|ethBg|body|bord|wick)/.test(k))mcSetPaint();};
+  const mcHexOf=c=>{c=String(c||'');if(/^#[0-9a-f]{6}$/i.test(c))return c;if(/^#[0-9a-f]{3}$/i.test(c))return '#'+c.slice(1).split('').map(h=>h+h).join('');const q=c.match(/rgba?\((\d+)\D+(\d+)\D+(\d+)/);if(q)return '#'+[q[1],q[2],q[3]].map(v=>(+v).toString(16).padStart(2,'0')).join('');return '#808080';};
+  // a picked colour keeps the opacity the setting had (TradingView colours carry their transparency)
+  const mcKeepA=(k,hex,S)=>{const was=String((S&&S[k])||MC_SETDEF[k]||''),q=was.match(/rgba\([^,]+,[^,]+,[^,]+,\s*([0-9.]+)\)/),h=String(hex||'').match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
+    if(!q||!h||+q[1]>=1)return hex;const a=Math.max(+q[1],0.05);return 'rgba('+parseInt(h[1],16)+','+parseInt(h[2],16)+','+parseInt(h[3],16)+','+a+')';};
+  const mcSetPaint=()=>{const box=MC.setBox,W=MC.setW;if(!box||!W)return;const P=MC.P[W.i],S=mcS(P),th=MC.th,ph=mcPh(),dk=mcDark();
     box.querySelector('[data-mcsetp]').textContent='pane '+(W.i+1)+': '+P.sym+' '+P.tf;
     box.querySelector('[data-mcsettabs]').innerHTML=MC_SETT.map(t=>'<button type="button" data-mcst="'+t[0]+'" style="background:'+(t[0]===W.tab?'var(--bg2)':'transparent')+';border:0;color:'+(t[0]===W.tab?'var(--text)':'var(--text3)')+';height:36px;padding:0 14px;cursor:pointer;font-family:inherit;font-size:12.5px;display:flex;align-items:center;gap:10px;text-align:left;white-space:nowrap;flex:0 0 auto">'+mcSvg(MC_SETIC[t[0]],17)+t[1]+'</button>').join('');
-    const hexOf=c=>{c=String(c||'');if(/^#[0-9a-f]{6}$/i.test(c))return c;if(/^#[0-9a-f]{3}$/i.test(c))return '#'+c.slice(1).split('').map(h=>h+h).join('');const m=c.match(/rgba?\((\d+)\D+(\d+)\D+(\d+)/);if(m)return '#'+[m[1],m[2],m[3]].map(v=>(+v).toString(16).padStart(2,'0')).join('');return '#808080';};
-    const T=mcTvSym(),defC={bodyUp:'#ffffff',bodyDn:T.bodyDn,bordUp:T.bordUp,bordDn:T.bordDn,wickUp:T.wickUp,wickDn:T.wickDn,bgc:mcDark()?'#000000':th.bg,gridc:mcDark()?'#636363':th.border,txtc:th.text3};
-    const col=k=>'<input type="color" data-mcsk="'+k+'" value="'+hexOf(S[k]||defC[k])+'" title="colour" style="width:30px;height:24px;padding:0;border:1px solid var(--border);border-radius:4px;background:transparent;cursor:pointer">';
+    const T=mcTvSym(),defC={bodyUp:'#ffffff',bodyDn:T.bodyDn,bordUp:T.bordUp,bordDn:T.bordDn,wickUp:T.wickUp,wickDn:T.wickDn,bgc:dk?'#060606':th.bg,bgc2:dk?'#000000':th.bg,gridc:dk?'#636363':th.border,
+      vgc:dk?'#636363':th.border,hgc:dk?'#636363':th.border,sepC:dk?'#000000':th.border,xhC:dk?'#b2b5be':th.text5,txtc:dk?'#ffffff':th.text3,lnC:dk?'#f0f3fa':th.border,alC:'#2962ff'};
+    const col=k=>{const v=S[k]||defC[k]||MC_SETDEF[k];return '<input type="color" data-mcsk="'+k+'" value="'+mcHexOf(v)+'" title="colour'+(/rgba/.test(String(v))?' (opacity kept)':'')+'" style="width:30px;height:24px;padding:0;border:1px solid var(--border);border-radius:4px;background:transparent;cursor:pointer;flex:0 0 auto">';};
+    const selB='background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;height:28px;padding:0 6px;font-family:inherit;font-size:12px;width:auto;flex:0 0 auto';
+    const xtra=k=>{if(MC_SOPT[k])return '<select data-mcsk="'+k+'" style="'+selB+'">'+MC_SOPT[k].map(o=>'<option value="'+o[0]+'"'+(String(S[k])===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>';
+      if(MC_SRNG[k])return '<input type="range" data-mcsk="'+k+'" min="'+MC_SRNG[k][0]+'" max="'+MC_SRNG[k][1]+'" value="'+(+S[k]||0)+'" style="width:'+(ph?'90':'130')+'px;accent-color:var(--text2)">';return col(k);};
     const lab='font-size:12.5px;color:var(--text2);display:flex;align-items:center;gap:9px;min-height:32px';
-    const val={scale:P.ps||'',tz:MC.cfg.tz};const t=MC_SETT.find(q=>q[0]===W.tab)||MC_SETT[0];
+    const val={scale:P.ps||'',tz:MC.cfg.tz,sess:MC.cfg.eth?'eth':'rth'};const t=MC_SETT.find(q=>q[0]===W.tab)||MC_SETT[0];
+    const row=(a,b)=>'<div style="display:flex;align-items:center;gap:8px;flex-wrap:'+(ph?'wrap':'nowrap')+'">'+a+b+'</div>';
     box.querySelector('[data-mcsetbody]').innerHTML=t[2].map(it=>{const ty=it[0];
       if(ty==='h')return '<div style="font-size:10px;color:var(--text5);letter-spacing:.7px;padding:14px 0 4px">'+it[1]+'</div>';
-      if(ty==='chk')return '<div style="display:flex;align-items:center;gap:10px"><label style="'+lab+';flex:1 1 0;cursor:pointer"><input type="checkbox" data-mcsk="'+it[1]+'"'+(S[it[1]]?' checked':'')+' style="width:15px;height:15px;accent-color:var(--text2);margin:0">'+it[2]+'</label>'+(it[3]||[]).map(col).join('')+'</div>';
-      if(ty==='sel'){const v=it[1] in val?val[it[1]]:S[it[1]];return '<div style="display:flex;align-items:center;gap:10px"><span style="'+lab+';flex:1 1 0">'+it[2]+'</span><select data-mcsk="'+it[1]+'" style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;height:28px;padding:0 6px;font-family:inherit;font-size:12px;width:auto;flex:0 0 auto;min-width:'+(ph?'120':'170')+'px">'
-        +it[3].map(o=>'<option value="'+o[0]+'"'+(String(v)===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>';}
-      if(ty==='col')return '<div style="display:flex;align-items:center;gap:10px"><span style="'+lab+';flex:1 1 0">'+it[2]+'</span>'+col(it[1])+(S[it[1]]?'<button type="button" data-mcsreset="'+it[1]+'" style="background:transparent;border:0;color:var(--text4);font-size:11px;cursor:pointer">reset</button>':'')+'</div>';
-      if(ty==='off')return '<div style="display:flex;align-items:center;gap:10px;opacity:.55" title="'+it[2]+'"><label style="'+lab+';flex:1 1 0;cursor:not-allowed"><input type="checkbox" disabled style="width:15px;height:15px;margin:0">'+it[1]+'</label><span style="font-size:10.5px;color:var(--text5);white-space:nowrap">'+(it[2]===MC_NOORD?'not available':it[2])+'</span></div>';
+      if(ty==='chk')return row('<label style="'+lab+';flex:1 1 0;cursor:pointer"><input type="checkbox" data-mcsk="'+it[1]+'"'+(S[it[1]]?' checked':'')+' style="width:15px;height:15px;accent-color:var(--text2);margin:0">'+it[2]+'</label>',(it[3]||[]).map(xtra).join(''));
+      if(ty==='sel'){const v=it[1] in val?val[it[1]]:S[it[1]];return row('<span style="'+lab+';flex:1 1 0">'+it[2]+'</span>','<select data-mcsk="'+it[1]+'" style="'+selB+';min-width:'+(ph?'120':'170')+'px">'
+        +it[3].map(o=>'<option value="'+o[0]+'"'+(String(v)===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>'+(it[4]||[]).map(xtra).join(''));}
+      if(ty==='col')return row('<span style="'+lab+';flex:1 1 0">'+it[2]+'</span>',col(it[1])+(it[3]||[]).map(xtra).join('')+(S[it[1]]&&S[it[1]]!==MC_SETDEF[it[1]]?'<button type="button" data-mcsreset="'+it[1]+'" style="background:transparent;border:0;color:var(--text4);font-size:11px;cursor:pointer">reset</button>':''));
+      if(ty==='num')return row('<span style="'+lab+';flex:1 1 0">'+it[2]+'</span>','<input type="number" data-mcsk="'+it[1]+'" min="'+it[4]+'" max="'+it[5]+'" value="'+(+S[it[1]]||0)+'" style="'+selB+';width:80px"><span style="font-size:11.5px;color:var(--text4);min-width:30px">'+it[3]+'</span>');
+      if(ty==='off')return '<div style="display:flex;align-items:center;gap:10px;opacity:.55" title="'+it[2]+'"><label style="'+lab+';flex:1 1 0;cursor:not-allowed"><input type="checkbox" disabled style="width:15px;height:15px;margin:0">'+it[1]+'</label><span style="font-size:10.5px;color:var(--text5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%">'+(it[2]===MC_NOORD?'not available':it[2])+'</span></div>';
       if(ty==='note')return '<div style="font-size:11.5px;color:var(--text3);border:1px solid var(--border);border-radius:6px;padding:8px 10px;margin:10px 0 2px;line-height:1.5">'+it[1]+'</div>';
       return '';}).join('');
-    box.querySelectorAll('[data-mcsreset]').forEach(b=>{b.onclick=e=>{e.stopPropagation();mcSetVal(b.getAttribute('data-mcsreset'),'');};});};
+    box.querySelectorAll('[data-mcsreset]').forEach(b=>{b.onclick=e=>{e.stopPropagation();mcSetVal(b.getAttribute('data-mcsreset'),MC_SETDEF[b.getAttribute('data-mcsreset')]);};});};
   const mcSetClose=ok=>{const W=MC.setW,box=MC.setBox;MC.setW=null;MC.setBox=null;if(box)try{box.remove();}catch(_e){}if(!W||ok==null)return;const P=MC.P[W.i];
     if(ok===false&&P){let o={};try{o=JSON.parse(W.orig);}catch(_e){o={};}P.set=o;P.ps=W.ps;if(MC.cfg.tz!==W.tz)mcSetValTz(W.tz);mcSetApplyP(P);mcCtl();return;}
     mcSave();};
@@ -15563,19 +15640,21 @@ window.candleSVG=function(bars,overlays,markers,opts){
   // PRICE ALERTS: a horizontal line with its alert on - when a new bar (or the replay) takes price through it, a note on screen
   const mcToast=h=>{if(!mcAlive())return;const box=MC.ov.querySelector('[data-mctoast]');if(!box)return;const e=document.createElement('div');
     e.style.cssText='background:var(--bg1);border:1px solid var(--border);border-left:3px solid var(--blue);border-radius:6px;padding:7px 10px;font-size:11.5px;color:var(--text);box-shadow:0 6px 20px rgba(0,0,0,.4);pointer-events:auto';
-    e.innerHTML=h;box.appendChild(e);MC.alerts=(MC.alerts||0)+1;setTimeout(()=>{try{e.remove();}catch(_e){}},9000);};
+    e.innerHTML=h;box.appendChild(e);MC.alerts=(MC.alerts||0)+1;e.title='click to close';e.style.cursor='pointer';e.onclick=()=>{try{e.remove();}catch(_e){}};
+    const P0=MC.P[MC.act];if(!P0||mcS(P0).alHide)setTimeout(()=>{try{e.remove();}catch(_e){}},9000);};
   const mcAlerts=P=>{const B=P.bars||[];if(B.length<2)return;const b=B[B.length-1],sig=b.time+'|'+b.close+'|'+(P.rT!=null),was=P.alSig;P.alSig=sig;
     if(was==null||was===sig||was.split('|')[2]!==sig.split('|')[2])return;   // first draw, nothing new, or replay just started / stopped
     const pc=B[B.length-2].close,m=mcMk(P);MC.alSeen=MC.alSeen||{};
     mcDGet(m).forEach(d=>{if(d.t!=='hline'||!d.alert)return;const v=d.p[0].v;if(!((pc<v&&b.high>=v)||(pc>v&&b.low<=v)))return;
       const key=d.id+'|'+Math.floor(b.time/300);if(MC.alSeen[key])return;MC.alSeen[key]=1;
-      if(mcS(P).alSound)mcBeep();if(!mcS(P).alToast){MC.alerts=(MC.alerts||0)+1;return;}mcToast('<b>'+esc(P.sym)+'</b> crossed <b>'+v.toFixed(2)+'</b> '+(pc<v?'upward':'downward')+' <span style="color:var(--text4)">&middot; '+mcDt(P,b.time)+(P.rT!=null?' (replay)':'')+'</span>');});};
+      if(mcS(P).alSound)mcBeep(mcS(P).alVol);if(!mcS(P).alToast){MC.alerts=(MC.alerts||0)+1;return;}mcToast('<b>'+esc(P.sym)+'</b> crossed <b>'+v.toFixed(2)+'</b> '+(pc<v?'upward':'downward')+' <span style="color:var(--text4)">&middot; '+mcDt(P,b.time)+(P.rT!=null?' (replay)':'')+'</span>');});};
   // one drawing on the overlay (g: the 2d context, pw / ph: the plot area)
   const mcPaintD=(P,g,d,pw,ph,pre)=>{const th=MC.th,c0=mcDCol(d.c),c=pre?rgba(c0,0.7):c0,X=p=>mcT2X(P,p.t),Y=p=>P.cs.priceToCoordinate(p.v),p=d.p;
     g.strokeStyle=c;g.fillStyle=c;g.lineWidth=d.w||1.5;g.setLineDash([]);g.font='10.5px '+th.font;g.textBaseline='middle';
     const dot=(x,y)=>{g.beginPath();g.arc(x,y,2.5,0,Math.PI*2);g.fill();};
     const tag=(txt,x,y,al)=>{const w=g.measureText(txt).width+8,xx=al==='right'?x-w:x;g.fillStyle=rgba(th.bg,0.85);g.fillRect(xx,y-8,w,16);g.fillStyle=c;g.textAlign='left';g.fillText(txt,xx+4,y);};
-    if(d.t==='hline'){const y=Y(p[0]);if(y==null)return;g.beginPath();g.moveTo(0,y);g.lineTo(pw,y);g.stroke();tag((d.alert&&mcS(P).alTag?'alert ':'')+p[0].v.toFixed(2),pw-2,y,'right');return;}
+    if(d.t==='hline'&&d.alert){const S=mcS(P);if(!S.alTag||(S.alAct&&d.paused))return;if(S.alC){g.strokeStyle=mcC(S.alC);g.fillStyle=mcC(S.alC);}}
+    if(d.t==='hline'){const y=Y(p[0]);if(y==null)return;g.beginPath();g.moveTo(0,y);g.lineTo(pw,y);g.stroke();tag((d.alert?'alert ':'')+p[0].v.toFixed(2),pw-2,y,'right');return;}
     if(d.t==='hray'){const y=Y(p[0]),x=X(p[0]);if(y==null||x==null)return;g.beginPath();g.moveTo(x,y);g.lineTo(pw,y);g.stroke();dot(x,y);tag(p[0].v.toFixed(2),pw-2,y,'right');return;}
     if(d.t==='vline'){const x=X(p[0]);if(x==null)return;g.beginPath();g.moveTo(x,0);g.lineTo(x,ph);g.stroke();return;}
     if(d.t==='cross'){const x=X(p[0]),y=Y(p[0]);if(x==null||y==null)return;g.beginPath();g.moveTo(x,0);g.lineTo(x,ph);g.moveTo(0,y);g.lineTo(pw,y);g.stroke();tag(p[0].v.toFixed(2),pw-2,y,'right');return;}
@@ -15717,8 +15796,9 @@ window.candleSVG=function(bars,overlays,markers,opts){
       +(P.nMk?' &middot; '+P.nMk+' ledger fills marked':'')+(P.endLo&&P.moreErr?' &middot; more days did not load ('+esc(P.moreErr)+')':'');};
 
   // the OHLC legend of a pane (TradingView: top left): the bar under the crosshair, else the last one on screen
-  const mcRo=(P,bar)=>{const ro=P.el&&P.el.querySelector('[data-mcro]');if(!ro)return;const S=mcS(P),pr=mcPr(P);ro.style.background=S.lbg?'color-mix(in srgb,var(--bg1) 88%,transparent)':'';ro.style.borderRadius='4px';P.xhOn=!!bar;const B=P.bars||[];
-    const nm='<span style="color:var(--text2)">'+esc(P.sym)+'</span> <span style="color:var(--text4)">&middot; '+P.tf+(P.rT!=null?' &middot; replay':'')+'</span>';
+  const mcRo=(P,bar)=>{const ro=P.el&&P.el.querySelector('[data-mcro]');if(!ro)return;const S=mcS(P),pr=mcPr(P);ro.style.background=S.lbg?'color-mix(in srgb,var(--bg1) '+Math.max(0,Math.min(100,+S.lbgA||0))+'%,transparent)':'';ro.setAttribute('data-pb',S.paneB||'hover');ro.style.borderRadius='4px';P.xhOn=!!bar;const B=P.bars||[];
+    const dsc=String(MC_DESC[P.sym]||''),tl=S.titleM==='desc'&&dsc?dsc:(S.titleM==='both'&&dsc?esc(P.sym)+' &middot; '+dsc:esc(P.sym));
+    const nm='<span style="color:var(--text2)">'+tl+'</span> <span style="color:var(--text4)">&middot; '+P.tf+(P.rT!=null?' &middot; replay':'')+'</span>';
     if(!bar){if(!B.length){ro.innerHTML=nm;return;}let i=B.length-1;const lr=P.lr;if(lr)i=Math.max(0,Math.min(B.length-1,Math.floor(lr.to)));bar=B[i];}
     const j=B.indexOf(bar),pv=j>0?B[j-1].close:bar.open,ch=bar.close-pv,cp=pv?ch/pv*100:0,c=pnlCol(ch);
     const dt=mcDt(P,bar.time);
@@ -15727,6 +15807,8 @@ window.candleSVG=function(bars,overlays,markers,opts){
     ro.innerHTML=(S.title?nm+' <span style="color:var(--text4)">&middot; '+dt+'</span> ':'')
       +(S.ohlc?(sm?k('C',bar.close.toFixed(pr)):[k('O',bar.open.toFixed(pr)),k('H',bar.high.toFixed(pr)),k('L',bar.low.toFixed(pr)),k('C',bar.close.toFixed(pr))].join(' ')):'')
       +(S.chg?' <span style="color:'+c+'">'+(ch>=0?'+':'')+ch.toFixed(pr)+(sm?'':' ('+(ch>=0?'+':'')+cp.toFixed(2)+'%)')+'</span>':'')
+      +(S.vol?' '+k('Vol ',fv(bar.volume)):'')
+      +(S.dayChg&&j>=0?(()=>{const d0=dayOf(bar.time);let q=null;for(let i=j;i>=0;i--){if(dayOf(B[i].time)!==d0){q=B[i].close;break;}}if(q==null)return '';const dc=bar.close-q,c2=pnlCol(dc);return ' <span style="color:var(--text5)">D</span> <span style="color:'+c2+'">'+(dc>=0?'+':'')+dc.toFixed(pr)+' ('+(dc>=0?'+':'')+(dc/q*100).toFixed(2)+'%)</span>';})():'')
       +mcLeg(P,bar);};
   // the study legend under the OHLC line (TradingView status line): every study added, its value at the bar, an eye to hide it on
   // this pane, a caret to fold the list (small panes start folded)
@@ -15860,7 +15942,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     vwapb:'VWAP bands',cmma:'CM_Ultimate_MA_MTF_V2',madrid:'Madrid Ribbon',msb:'MSB-OB',lsr:'LuxAlgo - Support Resistance',smc:'LuxAlgo - Smart Money Concepts (partial)',rsi:'RSI',macd:'MACD',stoch:'Stoch'};
   const MC_EYE='<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/>';
   const MC_EYEX=MC_EYE+'<path d="M4 4l16 16" stroke="currentColor" stroke-width="1.6"/>';
-  const mcLeg=(P,bar)=>{const S=mcS(P);if(!S.indT)return '';const I=MC.cfg.ind,t=bar.time,hid=P.hid||{},rmv=P.rm||{},ks=Object.keys(MC_LEGN).filter(k=>I[k]&&!rmv[k]&&(k!=='vol'||S.vol));if(!ks.length&&!P.cmp)return '';
+  const mcLeg=(P,bar)=>{const S=mcS(P);if(!S.indT)return '';const I=MC.cfg.ind,t=bar.time,hid=P.hid||{},rmv=P.rm||{},ks=Object.keys(MC_LEGN).filter(k=>I[k]&&!rmv[k]);if(!ks.length&&!P.cmp)return '';
     if(P.legC==null)P.legC=(P.el.clientHeight||0)<300;
     const val=k=>{const f=v=>(v==null||!isFinite(v))?'':(+v).toFixed(2);
       if(k==='vol')return fv(bar.volume)+(bar.nc?' (next contract, not comparable)':'');if(k==='ma')return f(P.maAt&&P.maAt[t]);if(k==='vwap')return f(P.vwAt&&P.vwAt[t]);if(k==='st')return f(P.stAt&&P.stAt[t]);
@@ -15872,7 +15954,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     const G='<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="currentColor" stroke-width="1.6"/>';
     const X='<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.7"/>',MO='<circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/>';
     const ph=mcPh();
-    const rows=P.legC?'':ks.map(k=>{const off=!!hid[k],v=(off||!S.indV)?'':val(k),args=MC_IPD[k]?mcLegIn(P,k):'',pi=' data-mcpi="'+P.i+'"';
+    const rows=P.legC?'':ks.map(k=>{const off=!!hid[k],v=(off||!S.indV)?'':val(k),args=(MC_IPD[k]&&S.indI)?mcLegIn(P,k):'',pi=' data-mcpi="'+P.i+'"';
       return '<div data-mclr style="pointer-events:auto;display:flex;align-items:center;max-width:100%;white-space:nowrap;'+(off?'opacity:.5':'')+'"><span data-mcln="'+k+'"'+pi+' title="double-click for settings" style="user-select:none;-webkit-user-select:none;overflow:hidden;text-overflow:ellipsis;cursor:default;color:'+(off?'var(--text5)':'var(--text3)')+'">'+MC_LEGN[k]+((vr&&(k==='vol'||k==='hvol'))?' <span style="color:var(--text4)">'+vr+' vol</span>':'')+(args?' <span style="color:var(--text4)">'+args+'</span>':'')+'</span>'
       +(v?'&nbsp;<span style="color:'+(col[k]||'var(--text2)')+'">'+v+'</span>':'')
       +'<span data-mclb'+((ph||off)?' data-mclbon':'')+' style="margin-left:3px"><button type="button" data-mceye="'+k+'"'+pi+' title="'+(off?'show':'hide')+' on this pane" style="'+eb+'">'+mcSvg(off?MC_EYEX:MC_EYE,12)+'</button>'
@@ -16046,10 +16128,11 @@ window.candleSVG=function(bars,overlays,markers,opts){
     const th=MC.th,ua=rgba(th.green,0.45),da=rgba(th.red,mono()?0.85:0.45);
     try{P.chart.applyOptions({timeScale:{timeVisible:n<1440,secondsVisible:n<1}});}catch(_e){}
     const I=mcI(P),B=P.bars,hp=mcIP(P,'hvol'),hv=I.hvol?mcHvLv(B,hp):null;P.hvAt={};
-    const ty=P.type||'candles',HB=ty==='ha'?mcHa(B):B;
+    const ty=P.type||'candles',HB=ty==='ha'?mcHa(B):B,SP=mcS(P),TV=mcTvSym();
     if(hv)B.forEach((b,i)=>{P.hvAt[b.time]=hv[i];});
     if(ty==='line'||ty==='area'){const sk=mcS(P).src;P.cs.setData(B.map(b=>({time:b.time,value:mcSrcV(b,sk)})));}
     else P.cs.setData(HB.map((b,i)=>{const o={time:b.time,open:b.open,high:b.high,low:b.low,close:b.close};
+      if(SP.prevClr&&i>0&&ty!=='ha'){const up=B[i].close>=B[i-1].close;o.color=up?(SP.bodyUp||TV.bodyUp):(SP.bodyDn||TV.bodyDn);o.borderColor=up?(SP.bordUp||TV.bordUp):(SP.bordDn||TV.bordDn);o.wickColor=up?(SP.wickUp||TV.wickUp):(SP.wickDn||TV.wickDn);}
       if(hv&&hp.bars&&hv[i]!=null){const c=mcHvCol(B[i],hv[i],hp);if(ty!=='bars'||c.a>0)o.color=c.s;}return o;}));   // TradingView barcolor: the body only; borders and wicks keep the symbol colours
     const vp0=mcIP(P,'vol'),vu=vp0.up?mcC(vp0.up):ua,vdn=vp0.dn?mcC(vp0.dn):da;
     P.vs.setData((I.vol||(I.hvol&&hp.pVol))?B.map((b,i)=>{let c=b.close>=b.open?vu:vdn;if(hv&&hp.pVol&&hv[i]!=null)c=mcHvCol(b,hv[i],hp).s;if(b.nc)c=mcDark()?'rgba(150,150,150,0.28)':'rgba(120,120,120,0.28)';return {time:b.time,value:b.volume,color:c};}):[]);
@@ -16072,6 +16155,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     const SS=mcS(P);let mk=[];mcTPrep(P);
     const tmk=[];if(mcTOn(P)){const x=MC.T.x;try{markerSpec(x,null,P.bars,n,P.rT!=null).forEach(m=>tmk.push(mcMkTxt(m,x,Object.assign({},SS,{execLbl:true}))));}catch(_e){}}   // the focused trade: always its arrows
     try{(P.src.trades()||[]).filter(t=>!(mcTOn(P)&&t&&t._et===MC.T.x._et&&+t._ep===+MC.T.x._ep)).forEach(t=>{try{markerSpec(t,null,P.bars,n,P.rT!=null).forEach(m=>mk.push(mcMkTxt(m,t,SS)));}catch(_e){}});}catch(_e){mk=[];}if(!SS.exec)mk=[];mk=mk.concat(tmk);
+    if(SS.ccs)for(let i=1;i<P.bars.length;i++){if(!!P.bars[i].nc!==!!P.bars[i-1].nc)mk.push({time:P.bars[i].time,position:'aboveBar',shape:'square',color:MC.th.text3,text:'C',size:0.6});}   // continuous contract switch
     if(P.rT!=null&&P.bars.length){const lt=P.bars[P.bars.length-1].time;mk=mk.filter(m=>m.time<=lt);}
     mk=mk.filter(m=>!m.flag).sort((a,b)=>a.time-b.time);P.nMk=mk.length;
     const small=(P.el.clientHeight||0)<320;   // a small pane keeps the arrows, drops their words (they pile up)
@@ -16107,8 +16191,8 @@ window.candleSVG=function(bars,overlays,markers,opts){
     const xOf=i=>{const v=ts0.logicalToCoordinate(i);return v==null?null:+v;};const x0=xOf(0),x1=xOf(1);if(x0==null||x1==null)return;const bw=Math.max(0.5,x1-x0);
     const cx=v=>Math.max(-10,Math.min(pw+10,v)),xL=i=>cx(xOf(i)-bw/2),xR=i=>cx(xOf(i)+bw/2);
     g.save();g.beginPath();g.rect(0,0,pw,ph);g.clip();
-    if(MC.cfg.eth&&n<1440)(P.runs||[]).forEach(r=>{if(r.s==='rth')return;const a=xL(r.i0),b=xR(r.i1);if(b<0||a>pw)return;g.fillStyle=rgba(th.text4,mono()?0.08:0.07);g.fillRect(a,0,b-a,ph);});
-    if(mcS(P).brk&&n<1440&&P.lr){const a=Math.max(1,Math.floor(P.lr.from)),z=Math.min(B.length-1,Math.ceil(P.lr.to));g.strokeStyle=rgba(th.blue,0.5);g.lineWidth=1;g.setLineDash([4,4]);
+    if(MC.cfg.eth&&n<1440)(P.runs||[]).forEach(r=>{if(r.s==='rth')return;const a=xL(r.i0),b=xR(r.i1);if(b<0||a>pw)return;g.fillStyle=mcC(mcS(P).ethBg||'rgba(128,128,128,0.11)');g.fillRect(a,0,b-a,ph);});
+    if(mcS(P).brk&&n<1440&&P.lr){const a=Math.max(1,Math.floor(P.lr.from)),z=Math.min(B.length-1,Math.ceil(P.lr.to));g.strokeStyle=mcC(mcS(P).brkC||'rgba(73,133,231,1)');g.lineWidth=1;g.setLineDash([4,4]);
       for(let i=a;i<=z;i++){const t0=B[i-1].time,t1=B[i].time,h0=(t0%86400)/3600,h1=(t1%86400)/3600;if(t1-t0>7200||(h0<18&&h1>=18)||(!MC.cfg.eth&&dayOf(t1)!==dayOf(t0))){const x=xL(i);g.beginPath();g.moveTo(x,0);g.lineTo(x,ph);g.stroke();}}g.setLineDash([]);}
     if(mcI(P).orb&&n<1440)(P.orbs||[]).forEach(o=>{const y0=P.cs.priceToCoordinate(o.h),y1=P.cs.priceToCoordinate(o.l);if(y0==null||y1==null)return;const a=xL(o.i0),b=xR(o.iEnd);if(b<0||a>pw)return;
       g.fillStyle=rgba(th.text4,0.06);g.fillRect(a,y0,b-a,y1-y0);g.strokeStyle=rgba(th.text4,0.55);g.lineWidth=1;g.setLineDash([2,3]);g.strokeRect(a+0.5,y0+0.5,Math.max(0,b-a-1),Math.max(0,y1-y0-1));g.setLineDash([]);});
@@ -16121,13 +16205,18 @@ window.candleSVG=function(bars,overlays,markers,opts){
         g.fillStyle=va[r]?rgba(th.blue,mono()?0.22:0.28):rgba(th.text4,0.16);g.fillRect(pw-w,Math.min(y0,y1)+0.5,w,Math.max(1,Math.abs(y1-y0)-1));});
       const yp=P.cs.priceToCoordinate(lo+(poc+0.5)*st);if(yp!=null){g.strokeStyle=rgba(th.red,0.8);g.lineWidth=1;g.beginPath();g.moveTo(pw-wmax*1.1,yp);g.lineTo(pw,yp);g.stroke();}}}
     if(mcI(P).msb||mcI(P).smc)mcPaint4(P,g,xL,xR,pw,ph);
-    if(P.tq)mcTPaint(P,g,pw,ph,xL,xR,bw);
+    if(mcS(P).ccsB&&P.lr){const a=Math.max(1,Math.floor(P.lr.from)),z=Math.min(B.length-1,Math.ceil(P.lr.to));g.strokeStyle=rgba(th.text3,0.6);g.lineWidth=1;g.setLineDash([2,3]);   // where the bars switch contract
+      for(let i=a;i<=z;i++){if(!!B[i].nc!==!!B[i-1].nc){const x=xL(i);g.beginPath();g.moveTo(x,0);g.lineTo(x,ph);g.stroke();}}g.setLineDash([]);}
+    {const S=mcS(P),lb=B[B.length-1],nw=S.cd&&P.rT==null?mcNowNy():null,rem=nw==null?null:lb.time+n*60-nw;P.cdLive=rem!=null&&rem>0&&rem<=n*60;
+      if(P.cdLive){const y=P.cs.priceToCoordinate(lb.close);if(y!=null){const s=Math.floor(rem),tx=(s>=3600?Math.floor(s/3600)+':':'')+pad2(Math.floor(s/60)%60)+':'+pad2(s%60);g.font='10.5px '+th.font;g.textAlign='right';g.textBaseline='top';
+        const w=g.measureText(tx).width+8;g.fillStyle=rgba(th.bg,0.85);g.fillRect(pw-w-1,y+9,w,15);g.fillStyle=th.text2;g.fillText(tx,pw-5,y+11);}}}
+    if(P.tq&&mcS(P).pos)mcTPaint(P,g,pw,ph,xL,xR,bw);
     mcPaintAllD(P,g,pw,ph);
     if(P.rT!=null){const xr=xR(B.length-1);g.strokeStyle=rgba(th.blue,0.85);g.lineWidth=1;g.setLineDash([3,3]);g.beginPath();g.moveTo(xr,0);g.lineTo(xr,ph);g.stroke();g.setLineDash([]);}
-    g.restore();};
+    g.restore();try{mcLvLines(P);}catch(_e){}};
   const mcWatch=()=>{if(!mcAlive())return;
     MC.P.forEach(P=>{if(!P.chart||P.el.style.display==='none')return;try{const lr=P.lr,B=P.bars||[];
-      const sig=[lr?lr.from.toFixed(2):'',lr?lr.to.toFixed(2):'',B.length?P.cs.priceToCoordinate(B[B.length-1].close):'',P.el.clientWidth,P.el.clientHeight,P.chart.priceScale('right').width()].join('|');
+      const sig=[lr?lr.from.toFixed(2):'',lr?lr.to.toFixed(2):'',B.length?P.cs.priceToCoordinate(B[B.length-1].close):'',P.el.clientWidth,P.el.clientHeight,P.chart.priceScale('right').width(),P.cdLive?Math.floor(Date.now()/1000):''].join('|');
       if(sig!==P.sig||P.dirty){P.sig=sig;P.dirty=false;mcPaint(P);}}catch(_e){}});
     MC.raf=requestAnimationFrame(mcWatch);};
 
@@ -16151,7 +16240,10 @@ window.candleSVG=function(bars,overlays,markers,opts){
     const t=B[i].time+(n>=1440?(15*60+59)*60-0:Math.floor(n*30));   // the middle of the clicked bar (a daily bar: its 15:59)
     mcVis().forEach(Q=>{if(Q!==P)mcCentre(Q,t);});};
 
+  const mcNav=(P,k)=>{if(!P.chart)return;const T=P.chart.timeScale(),lr=T.getVisibleLogicalRange();if(k==='x'){mcDraw(P,'latest');return;}if(!lr)return;const w=lr.to-lr.from;P.userAt=Date.now();
+    if(k==='zo'||k==='zi'){const f=k==='zo'?1.25:0.8,nw=Math.max(10,w*f);T.setVisibleLogicalRange({from:lr.to-nw,to:lr.to});}else{const d=w*0.2*(k==='l'?-1:1);T.setVisibleLogicalRange({from:lr.from+d,to:lr.to+d});}P.dirty=true;};
   const mcMake=P=>{if(P.chart||!MC.LW)return;const LW=MC.LW,th=MC.th,el=P.el.querySelector('[data-mcch]');P.chEl=el;
+    {const nv=P.el.querySelector('[data-mcnav]');if(nv&&!nv.__on){nv.__on=1;nv.addEventListener('click',e=>{const b=e.target.closest('[data-mcnavk]');if(!b)return;e.stopPropagation();if(MC.act!==P.i)mcAct(P.i);mcNav(P,b.getAttribute('data-mcnavk'));});nv.addEventListener('pointerdown',e=>e.stopPropagation());}}
     const C=LW.createChart(el,{autoSize:true,
       layout:{background:{type:'solid',color:th.bg},textColor:th.text3,fontFamily:th.font,fontSize:10.5,attributionLogo:false},
       grid:{vertLines:{color:rgba(th.border,0.4)},horzLines:{color:rgba(th.border,0.4)}},
