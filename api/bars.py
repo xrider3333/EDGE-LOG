@@ -84,6 +84,70 @@ def _fresh_tail(timeframe, session, last_master_ts, log, instrument="NQ"):
     return bars
 
 
+
+# Board 294 (12-12): the chart platform asks for a few sessions near the END of a master many times
+# a minute (every pane, every scroll back). load_master_arrays parses the WHOLE CSV each time - the
+# 1-minute 24-hour NQ file is 5.5 million rows, about 6 s per request, and a 10s pane paid it twice
+# (its contract check reads the 1m master too). The masters are time-ascending, so the last months
+# sit in the last few MB of the file: read only that tail, keep it per (file, size, mtime), and slice
+# windows from memory. A window older than the cached tail still goes to the full load.
+_TAIL_DAYS = 200
+_TAIL = {}            # path -> (key, DataFrame indexed by US/Eastern time)
+
+
+def _tail_frame(m, log=print):
+    from augur_engine.data import UPLOADS
+    path = os.path.join(UPLOADS, m["filename"])
+    st = os.stat(path)
+    key = (st.st_size, st.st_mtime)
+    hit = _TAIL.get(path)
+    if hit and hit[0] == key:
+        return hit[1]
+    with open(path, "r", encoding="utf-8", errors="replace") as f:
+        header = f.readline()
+    rows = int(m.get("rows") or 0)
+    bpr = (st.st_size / rows) if rows > 0 else 60.0
+    tf = str(m.get("timeframe") or "1m")
+    per_day = {"10s": 8300, "1m": 1400, "5m": 280, "30m": 50}.get(tf, 1400)
+    want = int(bpr * per_day * _TAIL_DAYS * 0.75) + 65536
+    import io
+    with open(path, "rb") as f:
+        start = max(0, st.st_size - want)
+        f.seek(start)
+        raw = f.read().decode("utf-8", "replace")
+    if start > 0:
+        raw = raw.split("\n", 1)[1] if "\n" in raw else ""
+        raw = header + raw
+    df = pd.read_csv(io.StringIO(raw), usecols=lambda c: c in ("time", "open", "high", "low", "close", "volume"))
+    df = df[pd.to_numeric(df["time"], errors="coerce").notna()]
+    df.index = pd.to_datetime(df["time"].astype("int64"), unit="s", utc=True).dt.tz_convert("US/Eastern")
+    df = df.drop(columns=["time"])
+    df.attrs["whole"] = start == 0
+    if len(_TAIL) > 12:
+        _TAIL.clear()
+    _TAIL[path] = (key, df)
+    return df
+
+
+def _window_arrays(m, date_from, date_to, log=print):
+    """load_master_arrays(m, date_from, date_to) for the keys this module reads, served from the
+    cached file tail when the window lies inside it (identical bars: same CSV rows, same slicing)."""
+    try:
+        from augur_engine.data import window_end_ts
+        df = _tail_frame(m, log)
+        lo = pd.Timestamp(date_from, tz="US/Eastern") if date_from else None
+        if len(df.index) and (df.attrs.get("whole") or (lo is not None and df.index[0] < lo)):
+            w = df
+            if lo is not None:
+                w = w[w.index >= lo]
+            if date_to:
+                w = w[w.index < window_end_ts(m, date_to)]
+            return {"index": w.index, "open": w["open"].values, "high": w["high"].values, "low": w["low"].values,
+                    "close": w["close"].values, "volume": w["volume"].values if "volume" in w else None}
+    except Exception as e:
+        log(f"    -> tail cache skipped ({type(e).__name__}: {e}); reading the whole master")
+    return load_master_arrays(m, date_from=date_from, date_to=date_to)
+
 def _master_last_ts(m, log=print):
     """The master's LAST bar time, read from the TAIL of its CSV.
 
@@ -132,7 +196,7 @@ def _contract_gaps(instrument, bars, log=print):
         if not m1 or not bars:
             return {}
         days = sorted({b["t"][:10] for b in bars})
-        a = load_master_arrays(m1, date_from=days[0], date_to=days[-1])
+        a = _window_arrays(m1, days[0], days[-1], log)
         if a["index"] is None or len(a["index"]) == 0:
             return {}
         ix = a["index"].tz_localize(None) if a["index"].tz is not None else a["index"]
@@ -213,7 +277,7 @@ def load_session_bars(root, payload, log=print) -> dict:
     date_from = (pd.Timestamp(trade_date) - pd.Timedelta(days=pad_days)).strftime("%Y-%m-%d")
     date_to = (pd.Timestamp(trade_date) + pd.Timedelta(days=pad_days)).strftime("%Y-%m-%d")
 
-    a = load_master_arrays(m, date_from=date_from, date_to=date_to)
+    a = _window_arrays(m, date_from, date_to, log)
     idx = a["index"]
 
     n_fresh = 0

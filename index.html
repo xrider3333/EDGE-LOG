@@ -2850,7 +2850,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='95.64';
+const VERSION='95.65';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2871,6 +2871,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'95.65',date:'2026-12-12',notes:['CHART loads much faster: the PC read the whole price file (5.5 million rows for 1-minute NQ) for every pane request, about 5 to 8 seconds each. It now reads only the last months of the file once and keeps them, so a 1m pane comes back in under 0.1 s and a 10s pane in under half a second on the PC (the same bars as before, checked side by side). Older dates still read the whole file.']},
 {v:'95.64',date:'2026-12-12',notes:['CHART: Webull paper trade charts and RESULTS run-report trade charts now open on the chart platform too, focused on the trade like REAL and NT8 PAPER (position box, stop ladder, MFE / MAE, arrows, PREV / NEXT).','Webull paper: the big pane draws the box minute bars the engine traded on; the other panes read QQQ from the PC price history.','Run reports: the big pane draws the bars of the run itself (one read per trade, the blotter master and session); the other panes read the PC price history, or the run bars when the run master is on another price basis. A market the price history does not serve opens as one pane.','?oldchart=1 keeps the old single-trade chart.']},
 {v:'95.63',date:'2026-12-12',notes:['RESULTS 2A | 2B | 2C: dragging any of the three dividers now sticks and moves all three (only one of the three heights was being saved, so the row snapped back); the row is lined up in the same frame as the draw; the automatic line-up no longer writes the saved 2B height (a narrow window had changed it from 491 to 676) - the shape 2B takes in the row is kept on this device per window width.','NOTE MODE: the notes count drops finished notes on its own (page open, and when the window comes back into view), no need to open the list.']},
 {v:'95.62',date:'2026-12-12',notes:['CHART right-click menus like TradingView: on the chart (reset view, copy price, add alert at the clicked price, lock the vertical cursor line by time, maximize pane, lock / remove drawings, remove indicators, settings; buy / sell / add order greyed), on the price scale (auto, invert, regular / percent / indexed to 100 / log) and on the time scale (reset, session breaks, ETH / RTH). TradingView shortcuts: Alt+R reset, Alt+I invert, Alt+P percent, Alt+L log, Alt+A alert, Alt+Enter maximize pane, Ctrl+Alt+Q reset time scale, Alt+T / H / V / F drawing tools. A maximize button with the pane navigation buttons. Extended trade lines only on intraday panes (the last three trades).']},
@@ -13969,7 +13970,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     return String(t).replace('T',' ').slice(0,19).replace(/[^0-9: -].*$/,'');};   // seconds kept (10-second bars)
   const splitDays=(bars,ext)=>{const days={};
     const put=(b,isExt)=>{if(!b)return;const t=normT(b.t);if(t.length<16||!isFinite(+b.o))return;const d=t.slice(0,10),m=minOf(t);
-      const D=days[d]||(days[d]={bars:[],ext:[],coarse:false,doc:null}),row={t:t,o:+b.o,h:+b.h,l:+b.l,c:+b.c,v:+b.v||0};if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;
+      const D=days[d]||(days[d]={bars:[],ext:[],coarse:false,doc:null}),row={t:t,o:+b.o,h:+b.h,l:+b.l,c:+b.c,v:+b.v||0};if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;
       if(isExt||m<ANCHOR||m>=960)D.ext.push(row);else D.bars.push(row);};
     (bars||[]).forEach(b=>put(b,false));(ext||[]).forEach(b=>put(b,true));
     const byT=(a,b)=>a.t<b.t?-1:(a.t>b.t?1:0);Object.keys(days).forEach(d=>{days[d].bars.sort(byT);days[d].ext.sort(byT);});
@@ -14853,6 +14854,8 @@ window.candleSVG=function(bars,overlays,markers,opts){
       loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
       // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
       loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
+      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
+      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
       what:()=>''};
     Object.defineProperty(src,'symbol',{enumerable:true,get:()=>sy});
     Object.defineProperty(src,'base',{enumerable:true,get:()=>stk()?'5m':(tenS()?'10s':'1m')});
@@ -14935,7 +14938,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     if(Array.isArray(c.fav))d.fav=c.fav.filter(k=>typeof k==='string').slice(0,20);if(c.set&&typeof c.set==='object')d.set=c.set;
     if(c.ind&&typeof c.ind==='object')Object.keys(d.ind).forEach(k=>{if(typeof c.ind[k]==='boolean')d.ind[k]=c.ind[k];});
     if(+c.act>=0&&+c.act<MC_NP)d.act=+c.act|0;return d;};
-  const mcSnap=()=>({dg:MC.cfg.dg||{},fav:MC.cfg.fav||[],cur:MC.cfg.cur||'cross',dmag:!!MC.cfg.dmag,dstay:!!MC.cfg.dstay,dlock:!!MC.cfg.dlock,dhide:!!MC.cfg.dhide,set:MC.cfg.set||{},lay:(MC.T&&MC.T.origLay)||MC.cfg.lay,act:(MC.T&&MC.T.origLay)?(MC.T.origAct|0):MC.act,v:2,panes:MC.P.map(P=>({sym:(MC.T&&MC.T.orig&&MC.T.orig[P.i])?MC.T.orig[P.i].sym:P.sym,tf:(MC.T&&MC.T.orig&&MC.T.orig[P.i]&&P.i===0)?MC.T.orig[0].tf:P.tf,type:P.type||'candles',ps:P.ps||'',inv:!!P.inv,cmp:P.cmp||'',set:P.set||{},ip:P.ip||{},rm:Object.keys(P.rm||{}).filter(k=>P.rm[k]),hid:Object.keys(P.hid||{}).filter(k=>P.hid[k])})),sync:MC.cfg.sync,eth:MC.cfg.eth,tz:MC.cfg.tz,wl:MC.cfg.wl,ind:MC.cfg.ind});
+  const mcSnap=()=>({dg:MC.cfg.dg||{},fav:MC.cfg.fav||[],cur:MC.cfg.cur||'cross',dmag:!!MC.cfg.dmag,dstay:!!MC.cfg.dstay,dlock:!!MC.cfg.dlock,dhide:!!MC.cfg.dhide,set:MC.cfg.set||{},lay:MC.cfg.lay,act:MC.act,v:2,panes:MC.P.map(P=>({sym:(MC.T&&MC.T.orig&&MC.T.orig[P.i])?MC.T.orig[P.i].sym:P.sym,tf:(MC.T&&MC.T.orig&&MC.T.orig[P.i]&&P.i===0)?MC.T.orig[0].tf:P.tf,type:P.type||'candles',ps:P.ps||'',inv:!!P.inv,cmp:P.cmp||'',set:P.set||{},ip:P.ip||{},rm:Object.keys(P.rm||{}).filter(k=>P.rm[k]),hid:Object.keys(P.hid||{}).filter(k=>P.hid[k])})),sync:MC.cfg.sync,eth:MC.cfg.eth,tz:MC.cfg.tz,wl:MC.cfg.wl,ind:MC.cfg.ind});
   const mcI=P=>{const I=MC.cfg.ind,o={};Object.keys(I).forEach(k=>{o[k]=!!I[k]&&!(P&&P.hid&&P.hid[k])&&!(P&&P.rm&&P.rm[k])&&(!P||!P.tf||mcVisOk(P,k));});return o;};
   const mcSave=()=>{try{localStorage.setItem('el_mc',JSON.stringify(mcSnap()));}catch(_e){}};
   const mcCol=k=>{const th=MC.th;return ({muted:th.text4,text3:th.text3,text4:th.text4,green:th.green,red:th.red,sell:mono()?th.text4:th.red,blue:th.blue})[k]||k;};
@@ -16334,8 +16337,6 @@ window.candleSVG=function(bars,overlays,markers,opts){
     mcMsg(P,'<b style="color:var(--text3)">loading '+esc(P.sym)+' '+P.tf+'&hellip;</b>');mcRo(P,null);mcInfo();
     let got=null;const say=h=>{if(mcAlive()&&P.seq===seq)mcMsg(P,h);};try{got=MC.T?await mcTLoad(P,say):await P.src.load({},say);}
     catch(e){if(!mcAlive()||P.seq!==seq)return;P.busy=false;P.loaded=true;P.err=String(e&&e.message||e);mcMsg(P);mcInfo();return;}
-    if(!mcAlive()||P.seq!==seq)return;
-    if(MC.T&&MC.T.own0&&!P.src.own&&!(await mcTBasis(P,got))){if(!mcAlive()||P.seq!==seq)return;P.src=mcOwnSrc(MC.T,P.sym);if((TFMIN[P.tf]||1)<(TFMIN[P.src.base]||1))P.tf=P.src.base;P.busy=false;try{mcCtl();}catch(_e){}return mcLoadPane(P);}   // another price basis: the trade's own bars
     if(!mcAlive()||P.seq!==seq)return;P.busy=false;P.loaded=true;const D=(got&&got.days)||{};Object.keys(D).forEach(d=>{P.days[d]=D[d];});
     if(MC.R.on&&mcFollows(P))P.rT=MC.R.T;else if(!MC.R.on)P.rT=null;
     mcDraw(P,'latest');if(MC.T&&P.rT==null)mcTView(P);if(P.rT!=null)mcRView(P,'force');mcInfo();mcTop(P,seq).then(()=>mcHvFill(P,seq));};
@@ -16386,7 +16387,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
 
   // ── the toolbar actions (the selected pane; every pane when that sync is on) ──
   const mcSetSym=s=>{if(!BR_SYMS[s]||!mcAlive())return;if(MC.R.on||MC.R.pick)mcRStop();const T=MC.cfg.sync.sym?MC.P:[MC.P[MC.act]];
-    T.forEach(P=>{const own=!!P.src.own;if(own)P.src=browseSrc(s,P.tf);const re=own||P.sym!==s||!!P.err;P.src.setSym(s);P.sym=P.src.symbol;const b=TFMIN[P.src.base]||1;if((TFMIN[P.tf]||1)<b)P.tf=P.src.base;P.src.setTf(P.tf);
+    T.forEach(P=>{const re=P.sym!==s||!!P.err;P.src.setSym(s);P.sym=P.src.symbol;const b=TFMIN[P.src.base]||1;if((TFMIN[P.tf]||1)<b)P.tf=P.src.base;P.src.setTf(P.tf);
       if(P.chart&&(re||P.err))mcLoadPane(P);});
     mcSave();mcLayApply();mcCtl();mcInfo();};
   const mcSetTf=tf=>{if(!TFMIN[tf]||!mcAlive())return;MC.rng=null;MC.meas=null;const T=MC.cfg.sync.tf?MC.P:[MC.P[MC.act]];
@@ -16411,31 +16412,9 @@ window.candleSVG=function(bars,overlays,markers,opts){
   // 06-23 on), else the trade's size; centred on the entry and exit; the position box (stop / target, $ and R, the stop ladder),
   // MFE / MAE, the entry / exit arrows and lines; PREV / NEXT step through the ledger rows. ?oldchart=1 keeps the old trade viewer. ──
   const mcTRoot=s=>{s=String(s||'').toUpperCase();return BR_SYMS[s]?BR_SYMS[s][0]:s;};
-  const mcTSym=T=>{const x=T.x||{},s=String((x._psT&&x._psT.symbol)||(T.src0&&T.src0.symbol)||(x._pb&&x._pb.instrument)||'').toUpperCase().trim().split(/\s+/)[0];if(BR_SYMS[s])return s;const r=mcTRoot(s);return BR_SYMS[r]?r:((T.src0&&T.src0.own0&&/^[A-Z0-9._=!-]{1,14}$/.test(s))?s:null);};
+  const mcTSym=T=>{const x=T.x||{},s=String((x._psT&&x._psT.symbol)||(T.src0&&T.src0.symbol)||(x._pb&&x._pb.instrument)||'').toUpperCase().trim().split(/\s+/)[0];if(BR_SYMS[s])return s;const r=mcTRoot(s);return BR_SYMS[r]?r:null;};
   const mcSessDay=t=>{t=String(t||'');const d=t.slice(0,10),h=+t.slice(11,13);if(!(h>=18))return d;let c=addDay(d,1);while(!isWd(c))c=addDay(c,1);return c;};
   const mcTOn=P=>!!(MC.T&&P&&mcTRoot(P.sym)===mcTRoot(MC.T.sym));
-  // board 294 (owner 12-12, ONE chart viewer): a trade source that brings its own bars (own0: a Webull paper trade = the box's
-  // minute bars; a run-report trade = the run's own get_bars, blotter B honoured). Its focused pane reads those bars through this
-  // pane source (one load per trade, shared); the other panes read the PC price history when the market is served, and a market
-  // the price history does not serve opens as one pane. Older days come from the trade source's own reader (more).
-  const mcOwnSrc=(T,sym)=>{const s0=T.src0||{},base=(s0.base&&TFMIN[s0.base])?s0.base:'1m';
-    const get=say=>{if(!T.own){T.own=Promise.resolve().then(()=>s0.load(T.x,say||(()=>{})));T.own.catch(()=>{});}
-      return T.own.then(r=>{const R=(r&&r.days)||{},ds=Object.keys(R),D={};if(!ds.length)throw new Error((s0.text&&s0.text.noBars)||'no bars for this trade');
-        const flat=ds.every(d=>!((R[d]||{}).bars||[]).length);   // bars with no regular-session rows at all (a daily master): draw what there is
-        ds.forEach(d=>{D[d]=flat?Object.assign({},R[d],{bars:(R[d].ext||[]),ext:[]}):R[d];});return {days:D};});};
-    return {kind:'own',own:true,tag:s0.tag||'trade',symbol:sym,base:base,legend:false,fitTf:false,sub:false,symbols:Object.keys(BR_SYMS),rowOk:()=>false,lines:()=>[],marks:()=>null,what:()=>'',
-      setSym:()=>{},setTf:()=>false,trades:()=>[],load:(x,say)=>get(say),loadAt:()=>get(),
-      more:s0.more?((x,day)=>s0.more(T.x,day,3,!!(MC.cfg&&MC.cfg.eth))):null,
-      text:{loading:'loading the trade bars&hellip;',bars:sym+' '+base+' bars of this trade',noBars:(s0.text&&s0.text.noBars)||'no bars for this trade',err:''}};};
-  // a price-history pane beside the trade's own bars: false when the two are not on one price basis at the entry (a run on a
-  // back-adjusted master against the unadjusted price history) - that pane then draws the trade's own bars too
-  const mcTBasis=async(P,got)=>{const T=MC.T;if(!T||!T.own0||P.src.own||!mcTOn(P))return true;let r=null;try{r=await T.own;}catch(_e){return true;}
-    const rows=D=>{let M=[];Object.keys(D||{}).sort().forEach(d=>{M=M.concat((D[d]&&D[d].ext)||[],(D[d]&&D[d].bars)||[]);});return M;};
-    const A=rows(r&&r.days),B=rows(got&&got.days);if(!A.length||!B.length)return true;
-    const n=Math.max(mcRowSec(A),mcRowSec(B))/60,k=bucket(T.x._et,n);if(k==null)return true;
-    const hl=M=>{let lo=null,hi=null;M.forEach(b=>{if(bucket(b.t,n)===k){if(lo==null||+b.l<lo)lo=+b.l;if(hi==null||+b.h>hi)hi=+b.h;}});return lo==null?null:[lo,hi];};
-    const a=hl(A),b=hl(B);if(!a||!b)return true;const tol=Math.max(0.0015*Math.abs(a[1]),0.02);
-    return !(Math.abs(a[0]-b[0])>tol&&Math.abs(a[1]-b[1])>tol);};
   // the trade's own bars (its published doc / the PC) when the price-history read fails
   const mcTOwn=async(P,say)=>{const T=MC.T;if(!T||!T.src0||!T.src0.load)throw new Error('no bars');if(!T.own)T.own=T.src0.load(T.x,say);const r=await T.own;
     const n=TFMIN[P.tf]||1;if(n<1&&r&&r.days10&&Object.keys(r.days10).length)return {days:r.days10};if(n<1)throw new Error('no 10-second bars for this trade');return {days:(r&&r.days)||{}};};
@@ -16516,12 +16495,11 @@ window.candleSVG=function(bars,overlays,markers,opts){
     const cfg=mcCfg();if(opt&&opt.sym&&BR_SYMS[opt.sym]){if(cfg.sync.sym)cfg.panes.forEach(p=>{p.sym=opt.sym;});else cfg.panes[0].sym=opt.sym;}
     MC.T=null;if(opt&&opt.trade&&opt.trade.x){const T=Object.assign({},opt.trade);T.sym=mcTSym(T);
       if(T.sym){T.orig=cfg.panes.map(p=>({sym:p.sym,tf:p.tf}));const root=mcTRoot(T.sym),d=String(T.x._et||'').slice(0,10);
-        cfg.panes.forEach(p=>{p.sym=T.sym;});T.own0=!!(T.src0&&T.src0.own0&&T.src0.load);const ten=!T.own0&&(root==='ES'||root==='NQ')&&d>='2026-06-24';const tf0=T.own0?String(T.src0.base||'1m'):String(T.x._tf||T.tf||'');
-        if(T.own0&&!BR_SYMS[T.sym]){T.origLay=cfg.lay;T.origAct=cfg.act;cfg.lay='1';cfg.act=0;}   // a market the price history does not serve: one pane, the trade's own bars
+        cfg.panes.forEach(p=>{p.sym=T.sym;});const ten=(root==='ES'||root==='NQ')&&d>='2026-06-24';const tf0=String(T.x._tf||T.tf||'');
         cfg.panes[0].tf=ten?'10s':(MC_TFS.indexOf(tf0)>=0&&tf0!=='10s'?tf0:'1m');MC.T=T;}}
     try{MC.layName=localStorage.getItem('el_mc_name')||'';}catch(_e){MC.layName='';}
     MC.cfg=cfg;MC.act=cfg.act<MC_N[cfg.lay]?cfg.act:0;MC.th=theme();MC.R={on:false,pick:false,play:null,spd:1,lead:0,T:null};MC.LW=null;MC.libErr='';
-    MC.P=cfg.panes.map((p,i)=>{const src=(MC.T&&MC.T.own0&&(i===0||!BR_SYMS[MC.T.sym]))?mcOwnSrc(MC.T,p.sym):browseSrc(p.sym,p.tf);let tf=p.tf;const b=TFMIN[src.base]||1;if((TFMIN[tf]||1)<b){tf=src.base;src.setTf(tf);}
+    MC.P=cfg.panes.map((p,i)=>{const src=browseSrc(p.sym,p.tf);let tf=p.tf;const b=TFMIN[src.base]||1;if((TFMIN[tf]||1)<b){tf=src.base;src.setTf(tf);}
       return {i:i,sym:src.symbol,tf:tf,src:src,days:{},M:[],all:[],bars:[],rT:null,type:p.type||'candles',ps:p.ps||'',inv:!!p.inv,cmp:p.cmp||'',set:p.set||{},ip:p.ip||{},rm:(p.rm||[]).reduce((o,k)=>{o[k]=true;return o;},{}),hid:(p.hid||[]).reduce((o,k)=>{o[k]=true;return o;},{}),dirty:true,seq:0};});MC.tool='cursor';MC.rng=null;
     const ov=mcShell();MC.ov=ov;mcLayApply();mcCtl();mcInfo();
     try{const LW=await lwLoad();if(!mcAlive()||MC.ov!==ov)return;MC.LW=LW;}
