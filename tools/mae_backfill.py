@@ -144,8 +144,12 @@ def main(argv=None):
             except Exception as e:
                 print("#%s %s REFUSED  %s" % (rid, fld, str(e)[:220]), flush=True)
                 tally["refused"]["%s.%s" % (rid, fld)] = str(e)[:220]
-        if put and a.write:
+        refused = {k.split(".", 1)[1]: v for k, v in tally["refused"].items() if k.split(".", 1)[0] == str(rid)}
+        if (put or refused) and a.write:
+            # a refusal is written too (sweep 12-13): report_audit lists it as KNOWN - the page already shows the
+            #   "saved on roll-adjusted prices" note on 2B / 2C, and only a re-run can rebuild it - not as an open hole
             put["mae_mfe_fix"] = {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "fields": sorted(put),
+                                  "refused": refused,
                                   "why": "re-measured on raw prices (roll-adjusted before v96.16)", "tool": "tools/mae_backfill.py"}
             M.put(con, "runs/%s" % rid, put, "mae_backfill", merge=True)
         if put:

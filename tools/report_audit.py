@@ -47,7 +47,9 @@ def audit_run(con, rid, doc):
     holes = []
     has = lambda *names: any(F.get(con, "runs/%s/series/%s" % (rid, n)) for n in names)
     if not has("sizing"):
-        holes.append(("1F size chart", "sizing_autofill / sizing_backfill"))
+        gone = not os.path.exists(os.path.join(ROOT, "augur_strategies", str(doc.get("strategy") or "")))
+        holes.append(("1F size chart" + (" (strategy file not on this PC)" if gone else ""),
+                      "sizing_autofill / sizing_backfill", "known" if gone else "open"))
     if not has("is", "is_status"):
         holes.append(("IS daily series", "run_is_series --stretch is"))
     if not has("lb", "lb_status"):
@@ -58,13 +60,17 @@ def audit_run(con, rid, doc):
     mk = moving_knobs(doc)
     if n > 1 and (len(doc.get("points") or []) < 6 or len(mk) < 2):
         holes.append(("thin landscape (%d configs, knobs moving: %s)" % (n, ",".join(mk) or "none"),
-                      "re-run with two open knobs"))
+                      "re-run with two open knobs", "known"))   # the runner refuses these since v96.16; the page says why
     mm = doc.get("mae_mfe")
     if not mm:
         holes.append(("2B / 2C excursions missing", "re-run"))
+    tried = ((doc.get("mae_mfe_fix") or {}).get("refused") or {})
     for fld, lab in (("mae_mfe", "whole run"), ("mae_mfe_wf", "WF"), ("mae_mfe_lb", "LB"), ("mae_mfe_is", "IS")):
         if (doc.get(fld) or {}).get("mae") and excursions_bad(doc[fld]):
-            holes.append(("2B / 2C %s on roll-adjusted prices" % lab, "mae_backfill"))
+            if fld in tried:   # mae_backfill could not reproduce the trades; the page flags the card
+                holes.append(("2B / 2C %s on roll-adjusted prices, cannot be rebuilt" % lab, "re-run", "known"))
+            else:
+                holes.append(("2B / 2C %s on roll-adjusted prices" % lab, "mae_backfill"))
     v = doc.get("validate") or {}
     if not (v.get("lockbox") or {}).get("trades"):
         holes.append(("lockbox", "re-run"))
@@ -89,16 +95,24 @@ def main(argv=None):
         seen += 1
         if seen > a.look and not a.runs:
             break
-        h = audit_run(con, str(rid), doc)
+        h = [x if len(x) == 3 else x + ("open",) for x in audit_run(con, str(rid), doc)]
         if h:
             out[str(rid)] = h
+    # OPEN = a tool can fix it now (exit 1). KNOWN = the page already explains it and only a re-run fixes it (exit 0).
+    opn = {r: [x for x in h if x[2] == "open"] for r, h in out.items()}
+    opn = {r: h for r, h in opn.items() if h}
+    kno = {r: [x for x in h if x[2] == "known"] for r, h in out.items()}
+    kno = {r: h for r, h in kno.items() if h}
     if a.json:
-        print(json.dumps({"checked": seen, "holes": out}))
+        print(json.dumps({"checked": seen, "open": opn, "known": kno}))
     else:
-        print("report audit: %d validated runs checked, %d with holes" % (min(seen, a.look) if not a.runs else seen, len(out)))
-        for rid, h in out.items():
-            print("  #%s  %s" % (rid, " | ".join("%s -> %s" % x for x in h)))
-    return 1 if out else 0
+        print("report audit: %d validated runs checked, %d with open holes, %d with known (re-run only) gaps"
+              % (min(seen, a.look) if not a.runs else seen, len(opn), len(kno)))
+        for rid, h in opn.items():
+            print("  OPEN  #%s  %s" % (rid, " | ".join("%s -> %s" % x[:2] for x in h)))
+        for rid, h in kno.items():
+            print("  known #%s  %s" % (rid, " | ".join(x[0] for x in h)))
+    return 1 if opn else 0
 
 
 if __name__ == "__main__":
