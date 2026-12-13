@@ -15251,6 +15251,8 @@ window.candleSVG=function(bars,overlays,markers,opts){
     MC.P.forEach(P=>{P.el=ov.querySelector('[data-mcpane="'+P.i+'"]');P.oc=P.el.querySelector('[data-mcoc]');P.ia=P.el.querySelector('[data-mcia]');mcIa(P);});
     const menus=()=>ov.querySelectorAll('[data-mcmenu]');
     const menuShow=w=>{menus().forEach(m=>{m.style.display=(m.getAttribute('data-mcmenu')===w)?'flex':'none';});MC.menu=w||null;
+      // a closed menu gives the keyboard back to the chart (typing after picking a symbol went into the hidden search box)
+      {const ae=document.activeElement,m=ae&&ae.closest&&ae.closest('[data-mcmenu]');if(m&&m.style.display==='none'){try{ae.blur();}catch(_e){}}}
       // a menu never runs off the screen (a phone): nudge it back inside
       menus().forEach(m=>{m.style.transform='';m.style.maxWidth='calc(100vw - 8px)';if(m.style.display==='none')return;const r=m.getBoundingClientRect(),W=window.innerWidth||1024;if(r.left<4)m.style.transform='translateX('+Math.round(4-r.left)+'px)';else if(r.right>W-4)m.style.transform='translateX('+Math.round(W-4-r.right)+'px)';});
       if(w==='ind')mcItFill();
@@ -15345,7 +15347,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
       if(e.key==='Tab'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){const V=mcVis();if(V.length>1){hit();const n=V.length,j=(V.findIndex(Q=>Q.i===MC.act)+(e.shiftKey?n-1:1))%n;mcAct(V[j].i);}return;}
       // TradingView: any letter opens symbol search with it, any number (or a comma) opens the interval box
       if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&!MC.R.on&&e.key&&e.key.length===1&&!(e.shiftKey&&c==='KeyF')){
-        if(/^[a-zA-Z]$/.test(e.key)&&MC.menuShow){hit();MC.menuShow('sym');const q=MC.ov.querySelector('[data-mcsymq]');if(q){q.value=e.key.toUpperCase();mcSymList(q.value);}return;}
+        if(/^[a-zA-Z]$/.test(e.key)&&MC.menuShow){hit();MC.menuShow('sym');const q=MC.ov.querySelector('[data-mcsymq]');if(q){q.value=e.key.toUpperCase();mcSymList(q.value);try{q.focus();q.setSelectionRange(1,1);}catch(_e){}}return;}   // focus now: a fast second letter went to the page and replaced the first
         if(/^[0-9,]$/.test(e.key)){hit();mcTfBox(e.key===','?'':e.key);return;}}
       if(e.shiftKey&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&c==='KeyF'){hit();try{const q=document.fullscreenElement?document.exitFullscreen():MC.ov.requestFullscreen();if(q&&q.catch)q.catch(()=>mcToast('The browser did not allow fullscreen (F11 works)'));}catch(_e){}return;}};
     document.addEventListener('keydown',mcKey0,true);MC.key0=mcKey0;
@@ -15965,7 +15967,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     const show=()=>{const tf=mcTfParse(inp.value);hint.textContent=!inp.value?'5 = 5 minutes, 1h, 10s, 1D, 1W':(tf&&TFMIN[tf]?tf:'not available here ('+MC_TFS.join(' ')+')');hint.style.color=(tf&&TFMIN[tf])||!inp.value?'var(--text4)':'var(--red)';};
     inp.addEventListener('input',show);inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();w.remove();}else if(e.key==='Enter'){e.preventDefault();const tf=mcTfParse(inp.value);if(tf&&TFMIN[tf]){w.remove();mcSetTf(tf);}else show();}});
     inp.addEventListener('blur',()=>setTimeout(()=>{if(w.isConnected)w.remove();},150));w.addEventListener('pointerdown',e=>e.stopPropagation());
-    show();setTimeout(()=>{try{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}catch(_e){}},0);};
+    show();try{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}catch(_e){}};
   // Quick search (TradingView Ctrl+K): one box for intervals, chart types, indicators, drawing tools, settings pages and chart commands
   const mcQuickItems=()=>{const P=MC.P[MC.act],L=[];const add=(g,t,f)=>L.push({g:g,t:t,f:f});
     MC_TFS.forEach(tf=>add('Interval',tf,()=>mcSetTf(tf)));MC_TYPES.forEach(q=>add('Chart type',q[1],()=>mcType(q[0])));
