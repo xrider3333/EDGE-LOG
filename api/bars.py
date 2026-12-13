@@ -18,6 +18,14 @@ def _bar_key(ts):
     return str(ts)[:16]
 
 
+def _sub_minute_secs(timeframe):
+    """'10s' -> 10, '1s' -> 1; None for minute and longer sizes."""
+    tf = str(timeframe or "")
+    if tf.endswith("s") and tf[:-1].isdigit():
+        return int(tf[:-1])
+    return None
+
+
 def _nearest_at_or_before(bars, ts):
     """Exact match on the first 16 chars of `ts` against each bar's `t`; else the
     nearest bar at-or-before it. `bars` must already be time-ascending. None if `ts`
@@ -132,6 +140,13 @@ def load_session_bars(root, payload, log=print) -> dict:
     entry_time = payload.get("entry_time")
     exit_time = payload.get("exit_time")
     pad_sessions = int(payload.get("pad_sessions") or 1)
+    # Sub-minute sizes (the NinjaTrader 10s capture, board 294): one session is ~8,000 bars, so
+    # pad_sessions 0 is honoured here (a whole session either side would pass the result doc cap),
+    # bar times carry their seconds, and the capture's bar-END stamp becomes the bar START
+    # (api/paper.py _resample has the same rule) so a 10s candle sits where TradingView draws it.
+    sub_s = _sub_minute_secs(timeframe)
+    if sub_s is not None and payload.get("pad_sessions") is not None:
+        pad_sessions = max(0, int(payload.get("pad_sessions")))
 
     if not instrument or not entry_time:
         return {"ok": False, "error": "instrument and entry_time are required"}
@@ -187,6 +202,11 @@ def load_session_bars(root, payload, log=print) -> dict:
 
     o, h, l, c = a["open"], a["high"], a["low"], a["close"]
     v = a.get("volume")
+    key = _bar_key
+    if sub_s is not None:
+        if str(m.get("source") or "").startswith("nt_"):
+            idx = pd.DatetimeIndex(idx) - pd.Timedelta(seconds=sub_s)
+        key = lambda x: str(x)[:19]
 
     bar_dates = [_session_date(x) for x in idx]
     # Distinct session dates in the order they first appear — the arrays are time-
@@ -220,7 +240,7 @@ def load_session_bars(root, payload, log=print) -> dict:
         cum_pv = cum_v = 0.0
         for p in positions:
             bars.append({
-                "t": _bar_key(idx[p]),
+                "t": key(idx[p]),
                 "o": round(float(o[p]), 2),
                 "h": round(float(h[p]), 2),
                 "l": round(float(l[p]), 2),
