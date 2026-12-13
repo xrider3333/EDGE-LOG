@@ -2850,7 +2850,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.04';
+const VERSION='96.05';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -15041,7 +15041,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     if(c.dg&&typeof c.dg==='object'){d.dg={};Object.keys(c.dg).forEach(g=>{if(MC_DGDEF[g]&&typeof c.dg[g]==='string')d.dg[g]=c.dg[g];});}
     if(Array.isArray(c.fav))d.fav=c.fav.filter(k=>typeof k==='string').slice(0,20);if(c.set&&typeof c.set==='object')d.set=c.set;
     if(c.ind&&typeof c.ind==='object')Object.keys(d.ind).forEach(k=>{if(typeof c.ind[k]==='boolean')d.ind[k]=c.ind[k];});
-    if(c.sz&&typeof c.sz==='object'){d.sz={};Object.keys(c.sz).forEach(k=>{const z=c.sz[k],L=MC_LAYS[k],ok=a=>Array.isArray(a)&&a.every(v=>typeof v==='number'&&v>0&&isFinite(v));if(L&&z&&ok(z.c)&&ok(z.r)&&z.c.length===L.c.length&&z.r.length===L.r.length)d.sz[k]={c:z.c,r:z.r};});}
+    if(c.sz&&typeof c.sz==='object'){d.sz={};Object.keys(c.sz).forEach(k=>{const z=c.sz[k],L=MC_LAYS[k],ok=a=>Array.isArray(a)&&a.every(v=>typeof v==='number'&&v>0&&isFinite(v));if(L&&z&&ok(z.c)&&ok(z.r)&&z.c.length===L.c.length&&z.r.length===L.r.length){d.sz[k]={c:z.c,r:z.r};['cl','rl'].forEach(f=>{const m=z[f];if(m&&typeof m==='object'&&!Array.isArray(m)){const o={};Object.keys(m).forEach(i=>{if(/^\d+$/.test(i)&&typeof m[i]==='number'&&isFinite(m[i])&&m[i]>=0&&m[i]<=1)o[i]=m[i];});if(Object.keys(o).length)d.sz[k][f]=o;}});}});}
     if(!(c.v>=3)){const off=o=>{if(o&&typeof o==='object'){delete o.exec;delete o.extl;}};off(d.set);d.panes.forEach(p=>off(p.set));}
     if(+c.act>=0&&+c.act<MC_NP)d.act=+c.act|0;return d;};
   const mcSnap=()=>({dg:MC.cfg.dg||{},fav:MC.cfg.fav||[],cur:MC.cfg.cur||'cross',dmag:!!MC.cfg.dmag,dstay:!!MC.cfg.dstay,dlock:!!MC.cfg.dlock,dhide:!!MC.cfg.dhide,ihide:!!MC.cfg.ihide,set:MC.cfg.set||{},lay:(MC.T&&MC.T.origLay)||MC.cfg.lay,act:(MC.T&&MC.T.origLay)?(MC.T.origAct|0):MC.act,v:3,panes:MC.P.map(P=>({sym:(MC.T&&MC.T.orig&&MC.T.orig[P.i])?MC.T.orig[P.i].sym:P.sym,tf:(MC.T&&MC.T.orig&&MC.T.orig[P.i]&&P.i===0)?MC.T.orig[0].tf:(P.tfWas||P.tf),type:P.type||'candles',ps:P.ps||'',inv:!!P.inv,cmp:P.cmp||'',set:P.set||{},ip:P.ip||{},rm:Object.keys(P.rm||{}).filter(k=>P.rm[k]),hid:Object.keys(P.hid||{}).filter(k=>P.hid[k]),oo:(P.oo||[]).slice(),vpane:!!P.vpane})),sync:MC.cfg.sync,eth:MC.cfg.eth,tz:MC.cfg.tz,wl:MC.cfg.wl,ind:MC.cfg.ind,sz:MC.cfg.sz||{}});
