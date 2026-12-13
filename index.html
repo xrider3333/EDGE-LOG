@@ -2850,7 +2850,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='95.59';
+const VERSION='95.60';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2871,6 +2871,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'95.60',date:'2026-12-12',notes:['RESULTS speed: the report draw no longer re-measures the page once per chart (8 to 13 percent faster per click, measured on runs 335 and 482).','RESULTS on a laptop-width screen: 2A, 2B and 2C wrap onto extra lines instead of squeezing to 70 px each; the 2K and 2L small tables stay inside their card; a 1E scatter axis title longer than its axis keeps just its name.']},
 {v:'95.59',date:'2026-12-12',notes:['RESULTS, from the owner page notes: 2E menu has one 3D option (the surface); the flat 2E scatter draws round dots instead of ovals; the second line under 1D is gone; 2C bars stop short of the top and its stop / target labels stay inside the chart; 2A, 2B and 2C share one height (2A sets it, 2B is rebuilt in that shape) with their dividers on one line; count labels on a small search read 1 / 2, not 2 / 2 / 1 / 1.']},
 {v:'95.58',date:'2026-12-12',notes:['CHART volume around a contract roll: the NinjaTrader 10-second capture switched to the next contract before the price files did (2026-12-11 from 08:34 ET, and 2026-09-14/15), so those 10s bars are about 1 percent away in price and carry that contract volume (a few percent of the front month). Those bars now show grey volume, no heatmap colour, and the legend says next contract, not comparable, instead of a false normal. MNQ and MES panes say their volume is NQ / ES volume.']},
 {v:'95.57',date:'2026-12-12',notes:['CHART Heatmap Volume reads enough older sessions (off screen, to the left) for its 610-bar mean and standard deviation, so a pane with one or two sessions colours its candles like TradingView. A trade chart daily pane no longer jumps months away when older days load (it showed May for a November trade).']},
@@ -21631,12 +21632,15 @@ function _rowSerFor(d,pick,cv,mlt){
 //   its text grew with the card. Every <text data-fpx=N> is held at N screen pixels: font-size = N x (viewBox width / drawn width).
 function _fpxFit(root){try{(root||document).querySelectorAll('svg').forEach(sv=>{if(!sv.querySelector('text[data-fpx]'))return;
   const fit=()=>{try{const vb=sv.viewBox&&sv.viewBox.baseVal,w=sv.getBoundingClientRect().width;if(!vb||!vb.width||!(w>20))return;const k=vb.width/w;
-    sv.querySelectorAll('text[data-fpx]').forEach(t=>{t.setAttribute('font-size',(+t.getAttribute('data-fpx')*k).toFixed(2));});}catch(e){}};
+    sv.querySelectorAll('text[data-fpx]').forEach(t=>{t.setAttribute('font-size',(+t.getAttribute('data-fpx')*k).toFixed(2));});
+    // an axis title longer than its axis (a short 1E scatter: 'SORTINO \u00b7 higher is better' ran off both ends) keeps just its name
+    const br=sv.getBoundingClientRect();sv.querySelectorAll('text[data-fpx]').forEach(t=>{if(!t.hasAttribute('data-full0'))t.setAttribute('data-full0',t.textContent||'');const full=t.getAttribute('data-full0');if(full.indexOf(' \u00b7 ')<0)return;
+      if(t.textContent!==full)t.textContent=full;const r=t.getBoundingClientRect();if(r.height>br.height-2||r.width>br.width-2||r.top<br.top-1||r.bottom>br.bottom+1)t.textContent=full.split(' \u00b7 ')[0];});}catch(e){}};
   fit();if(!sv._fpxRO&&window.ResizeObserver){sv._fpxRO=new ResizeObserver(fit);sv._fpxRO.observe(sv);}});}catch(e){}}
 // SECTION 2 CHART TEXT (owner 12-11: "axis titles / labels are not standardized in font"): these charts are stretched to their box (0.5x wide, 1.2x tall on a
 //   three-column page), which stretched every number with them. Each text is drawn back at its true shape and at one size, 8 px, whatever the box does;
 //   a label that carries data-maxw (its slot, in chart units) is cut to fit that slot and keeps its full name on hover.
-function _svgTextFit(sv,w,h){try{const vb=sv.viewBox&&sv.viewBox.baseVal;if(!vb||!vb.width||!vb.height||!(w>0))return;
+function _svgTextFit(sv,w,h,q){try{const vb=sv.viewBox&&sv.viewBox.baseVal;if(!vb||!vb.width||!vb.height||!(w>0))return;
   const key=Math.round(w)+'x'+Math.round(h);if(sv._stdK===key)return;sv._stdK=key;   // same box as last time = nothing to redo (a window drag fires this every frame)
   const ts=sv.querySelectorAll('text');
   if(w<60||h<24){ts.forEach(t=>{t.style.display='none';});return;}
@@ -21651,18 +21655,21 @@ function _svgTextFit(sv,w,h){try{const vb=sv.viewBox&&sv.viewBox.baseVal;if(!vb|
     if(t.hasAttribute('data-maxw')){if(!t.hasAttribute('data-full'))t.setAttribute('data-full',t.textContent||'');const full=t.getAttribute('data-full'),mc=Math.max(2,Math.floor(+t.getAttribute('data-maxw')*sx/4.4));
       const cut=full.length>mc?(full.slice(0,Math.max(1,mc-1))+'\u2026'):full;if(t.getAttribute('data-cut')!==cut){t.setAttribute('data-cut',cut);t.textContent=cut;if(cut!==full){const ti=document.createElementNS('http://www.w3.org/2000/svg','title');ti.textContent=full;t.appendChild(ti);}}}});
   // a label that would hang over the left or right edge of its chart is slid back inside (2C: 'stop 35p (90%)' lost its first letters in a narrow tile)
-  try{const br=sv.getBoundingClientRect();if(br.width>60)ts.forEach(t=>{if(t.style.display==='none'||!t.hasAttribute('data-std0')||t.getAttribute('data-std0'))return;
-    const r=t.getBoundingClientRect();if(!r.width||r.width>br.width-4)return;const dx=r.left<br.left+1?(br.left+1-r.left):(r.right>br.right-1?(br.right-1-r.right):0);if(Math.abs(dx)<1.5)return;
-    t.setAttribute('transform','translate('+(dx/sx).toFixed(2)+' 0) '+t.getAttribute('transform'));});}catch(e){}
+  //   SPEED 12-12: measured for every chart first and written afterwards (_svgClampRead / _svgClampWrite) - done one chart at a time it cost a full page layout per chart
+  if(q)q.push([sv,ts,sx]);else _svgClampWrite(_svgClampRead(sv,ts,sx));
   // dots stay round at their own size in a stretched chart (owner 12-12: the flat 2E scatter read squashed - its dots were 11 x 6 px ovals)
   if(Math.abs(sx/sy-1)>0.06)sv.querySelectorAll('circle').forEach(c=>{if(c.closest('g[transform]'))return;if(!c.hasAttribute('data-std0'))c.setAttribute('data-std0',c.getAttribute('transform')||'');if(c.getAttribute('data-std0'))return;
     const cx=+c.getAttribute('cx')||0,cy=+c.getAttribute('cy')||0;c.setAttribute('transform','translate('+cx.toFixed(2)+' '+cy.toFixed(2)+') scale('+(1/sx).toFixed(4)+' '+(1/sy).toFixed(4)+') translate('+(-cx).toFixed(2)+' '+(-cy).toFixed(2)+')');});
 }catch(e){}}
+function _svgClampRead(sv,ts,sx){const out=[];try{const br=sv.getBoundingClientRect();if(br.width>60)ts.forEach(t=>{if(t.style.display==='none'||!t.hasAttribute('data-std0')||t.getAttribute('data-std0'))return;
+    const r=t.getBoundingClientRect();if(!r.width||r.width>br.width-4)return;const dx=r.left<br.left+1?(br.left+1-r.left):(r.right>br.right-1?(br.right-1-r.right):0);if(Math.abs(dx)<1.5)return;out.push([t,dx/sx]);});}catch(e){}return out;}
+function _svgClampWrite(w){w.forEach(a=>{try{a[0].setAttribute('transform','translate('+a[1].toFixed(2)+' 0) '+a[0].getAttribute('transform'));}catch(e){}});}
 function _svgTextStd(root){try{const svs=[].slice.call((root||document).querySelectorAll('#res-detail [data-ck^="c2col"] svg'));
   const rs=svs.map(sv=>sv.getBoundingClientRect());   // every box is read before anything is written: one layout, not one per chart
-  svs.forEach((sv,i)=>{_svgTextFit(sv,rs[i].width,rs[i].height);
+  const _q=[];svs.forEach((sv,i)=>{_svgTextFit(sv,rs[i].width,rs[i].height,_q);
     if(!sv._stdRO&&window.ResizeObserver){sv._stdRO=new ResizeObserver(es=>{sv._stdC=es[es.length-1].contentRect;if(sv._stdRaf)return;
-      sv._stdRaf=requestAnimationFrame(()=>{sv._stdRaf=0;const c=sv._stdC;if(c)_svgTextFit(sv,c.width,c.height);});});sv._stdRO.observe(sv);}});}catch(e){}}
+      sv._stdRaf=requestAnimationFrame(()=>{sv._stdRaf=0;const c=sv._stdC;if(c)_svgTextFit(sv,c.width,c.height);});});sv._stdRO.observe(sv);}});
+  const _w=[];_q.forEach(j=>{[].push.apply(_w,_svgClampRead(j[0],j[1],j[2]));});_svgClampWrite(_w);}catch(e){}}
 // the daily series landed after 1A was drawn from the saved curve: redraw the report once (scroll kept) so the line uses it
 function _1aCurveRe(rid){try{window._1aCurveDone=window._1aCurveDone||{};if(window._1aCurveDone[rid])return;
   if(!document.querySelector('[data-1abox][data-1acurve="saved"][data-1arid="'+rid+'"]'))return;
@@ -32280,7 +32287,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             +'<span style="position:absolute;'+(pos?'left:50%':'right:50%')+';top:1px;height:9px;width:'+half(o.rho).toFixed(1)+'%;background:'+sc+';opacity:.75;border-radius:2px"></span>'
           +'</span>'
           +'<span style="flex:0 0 62px;text-align:right;font-weight:700;color:'+vd.c+'">'+vd.t+'</span></div>';};
-      const hdr='<div style="display:flex;gap:9px;align-items:baseline;font-size:8px;font-weight:700;margin:2px 0 3px;color:var(--text4)"><span style="flex:0 0 122px">MARKET FEATURE</span><span style="flex:0 0 34px;text-align:right">corr</span><span style="flex:1;text-align:center">hurt &lt;-- --&gt; helped (bar = correlation, band = confidence)</span><span style="flex:0 0 62px;text-align:right">verdict</span></div>';
+      const hdr='<div style="display:flex;gap:9px;align-items:baseline;font-size:8px;font-weight:700;margin:2px 0 3px;color:var(--text4)"><span style="flex:0 0 122px">MARKET FEATURE</span><span style="flex:0 0 34px;text-align:right">corr</span><span style="flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center">hurt &lt;-- --&gt; helped (bar = correlation, band = confidence)</span><span style="flex:0 0 62px;text-align:right">verdict</span></div>';
       // v67.9 (owner: "make 1J not stack so high"): the scan lists EVERY market feature and most of
       //   them read "no signal" by design, so a 20-feature run built a 20-row tower. Show the rows
       //   that carry a verdict (through the last survivor, min 6) and fold the silent tail into a
@@ -35747,8 +35754,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
                         :('extrapolation guard (#91): the pick is in-range but in THIN territory - only '+(ex.neighbors!=null?ex.neighbors:'?')+' sampled configs sit nearby, so the predicted $ rests on few data points.');
               return '<span style="flex:0 0 16px;text-align:center;cursor:help;color:'+(isX?'#e0a04b':'var(--text5)')+';font-weight:700" title="'+t.replace(/"/g,'&quot;')+'">'+(isX?'⚠':'◌')+'</span>';})()
             +'</div>';};
-        const _scHdr='<div style="display:flex;align-items:center;gap:7px;font-size:7px;letter-spacing:.5px;color:var(--text5);padding:0 0 2px"><span style="flex:0 0 84px">MODEL</span><span style="flex:1">pred $ (bar) · real ▏green · search ┊grey</span><span style="flex:0 0 94px;text-align:right">pred → real</span><span style="flex:0 0 36px;text-align:right">R²</span><span style="flex:0 0 16px;text-align:center">beat</span><span style="flex:0 0 16px;text-align:center" title="extrapolation guard (#91): ⚠ = pick outside the sampled territory · ◌ = thin territory (few samples nearby) · blank = solidly inside">terr</span></div>';
-        const cardsRow='<div style="background:var(--bg1);border-radius:8px;padding:8px 10px;margin-bottom:10px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span style="font-size:8px;font-weight:700;letter-spacing:.5px;color:var(--text3)">MODEL PICKS <span style="font-weight:400;color:var(--text5)">— ▸ highlighted = winner</span></span><span style="margin-left:auto"></span>'+statusIc+'</div>'+_scHdr+models.map(_scRow).join('')+'</div>';
+        const _scHdr='<div style="display:flex;align-items:center;gap:7px;font-size:7px;letter-spacing:.5px;color:var(--text5);padding:0 0 2px"><span style="flex:0 0 84px">MODEL</span><span style="flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">pred $ (bar) · real ▏green · search ┊grey</span><span style="flex:0 0 94px;text-align:right">pred → real</span><span style="flex:0 0 36px;text-align:right">R²</span><span style="flex:0 0 16px;text-align:center">beat</span><span style="flex:0 0 16px;text-align:center" title="extrapolation guard (#91): ⚠ = pick outside the sampled territory · ◌ = thin territory (few samples nearby) · blank = solidly inside">terr</span></div>';
+        const cardsRow='<div style="background:var(--bg1);border-radius:8px;padding:8px 10px;margin-bottom:10px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span style="font-size:8px;font-weight:700;letter-spacing:.5px;color:var(--text3)">MODEL PICKS <span style="font-weight:400;color:var(--text5)">— ▸ highlighted = winner</span></span><span style="margin-left:auto"></span>'+statusIc+'</div><div style="overflow-x:auto"><div style="min-width:300px">'+_scHdr+models.map(_scRow).join('')+'</div></div></div>';   /* a column under 300 px scrolls this small table instead of letting it run off the card */
         const ks2=ksKeys.map(k=>({k:k,m:(surr.knob_screen[k]&&surr.knob_screen[k].probe_margin!=null)?+surr.knob_screen[k].probe_margin:null,v:(surr.knob_screen[k]&&surr.knob_screen[k].verdict)||'weak',note:_fullTip(surr.knob_screen[k])})).filter(x=>x.m!=null).sort((a,b)=>b.m-a.m);
         let knob2='';
         if(ks2.length){const mmax=Math.max.apply(null,ks2.map(x=>Math.abs(x.m)).concat([0.05]));
@@ -38400,7 +38407,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           }
           // owner 12-11 ("place the 2a/2b/2c next to each other"): one row of three under 1E (double-click a chart = the expanded view), 2D under them
           var _s2Trio=[_dist,_tP.td,_tP.mae].filter(function(x){return x&&x.replace(/\s/g,'');});
-          var _s2Body=(_s2Trio.length>1)?('<div data-s2trio="1" style="display:flex;gap:12px;align-items:flex-start">'+_s2Trio.map(function(x){return '<div style="flex:1 1 0;min-width:0">'+x+'</div>';}).join('')+'</div>'+[(_tP.dsr||'')+(_tP.exit||''),_dsrInner].filter(function(x){return x&&x.replace(/\s/g,'');}).map(function(x){return '<div style="margin-top:13px">'+x+'</div>';}).join('')):_c1;
+          var _s2Body=(_s2Trio.length>1)?('<div data-s2trio="1" style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">'+_s2Trio.map(function(x){return '<div style="flex:1 1 210px;min-width:0">'+x+'</div>';}).join('')+'</div>'+[(_tP.dsr||'')+(_tP.exit||''),_dsrInner].filter(function(x){return x&&x.replace(/\s/g,'');}).map(function(x){return '<div style="margin-top:13px">'+x+'</div>';}).join('')):_c1;
           var _s2Card=_s2Under1E?('<div data-ck="c2col1" data-s2under1e="1" style="'+_colStyle+';margin-top:8px">'+_s2Body+'</div>'):'';
           var _nCol=3;
           var _g=(Array.isArray(APREF.s1cols)&&APREF.s1cols.length===_nCol)?APREF.s1cols.map(function(x){return Math.max(260,+x||260);}):null;
@@ -60129,6 +60136,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       const _persistResize=(box,rk)=>{if(!rk)return;let skip=true;
         try{const ro=new ResizeObserver(()=>{if(skip){skip=false;return;}_saveRszH(rk,box.offsetHeight);});ro.observe(box);}
         catch(_e){box.addEventListener('pointerup',()=>_saveRszH(rk,box.offsetHeight));box.addEventListener('mouseup',()=>_saveRszH(rk,box.offsetHeight));}};
+      // SPEED 12-12: each authored chart box had its position read right after the previous box was written, which made the browser re-style the
+      //   whole report once per box (about 70 ms each on a 15,000-node report). All of them are read here in one go, before anything is written.
+      const _posOf=new Map();try{root.querySelectorAll('#eq-rs,.rschart-box').forEach(b=>{_posOf.set(b,getComputedStyle(b).position);});}catch(_pe){}
       root.querySelectorAll('svg').forEach(svg=>{
         const vb=(svg.getAttribute('viewBox')||'').split(/\s+/);if(vb.length<4)return;
         const vw=+vb[2]||0,vh=+vb[3]||0;if(vw<200)return;
@@ -60144,7 +60154,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         let box;
         if(pre){ // 1A / 1B carry their own sized box — no wrap, just wire double-click (once per box)
           box=pre;if(box.dataset.xpWired)return;box.dataset.xpWired='1';
-          if(getComputedStyle(box).position==='static')box.style.position='relative';
+          if((_posOf.has(box)?_posOf.get(box):getComputedStyle(box).position)==='static')box.style.position='relative';
           const _rk=_dK(_keyOf(box)),_sv=_savedH(_rk);if(_sv)box.style.height=_sv+'px';_persistResize(box,_rk);
         }else if(svg.getAttribute('data-distscroll')){
           // wide scrollable distribution (1G): keep NATURAL width + horizontal scroll (no aspect
@@ -60320,8 +60330,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       const _trioAlign=refG=>{try{root.querySelectorAll('[data-s2trio]').forEach(t=>{
         // the three title rows take one height (2C's is one line, 2A / 2B wrap to two), so charts of one height line their dividers up
         const tl=[].slice.call(t.children).map(c=>c.firstElementChild).filter(Boolean);tl.forEach(x=>{x.style.removeProperty('min-height');});
-        const th=Math.max.apply(null,tl.map(x=>x.offsetHeight));if(th>0&&th<90)tl.forEach(x=>{x.style.setProperty('min-height',th+'px','important');});   /* a page rule pins title rows to min-height:0, so this one has to out-rank it */
-        const gs=[].slice.call(t.querySelectorAll('[data-rsrow]')).filter(g=>g._rsRow&&g.offsetParent);
+        const _one=[].slice.call(t.children).every(c=>Math.abs(c.getBoundingClientRect().top-t.children[0].getBoundingClientRect().top)<6);
+        const th=Math.max.apply(null,tl.map(x=>x.offsetHeight));if(_one&&th>0&&th<90)tl.forEach(x=>{x.style.setProperty('min-height',th+'px','important');});   /* a page rule pins title rows to min-height:0, so this one has to out-rank it */
+        const gsAll=[].slice.call(t.querySelectorAll('[data-rsrow]')).filter(g=>g._rsRow&&g.offsetParent);
+        // on a narrow column the three wrap onto two or three lines: only charts on the SAME line share a height
+        const _tile=g=>{let p=g;while(p.parentElement&&p.parentElement!==t)p=p.parentElement;return p;},_rowOf={};gsAll.forEach(g=>{const k=Math.round(_tile(g).getBoundingClientRect().top/6);(_rowOf[k]=_rowOf[k]||[]).push(g);});
+        Object.keys(_rowOf).forEach(_rk=>{const gs=_rowOf[_rk];
         if(gs.length<2||(refG&&gs.indexOf(refG)<0))return;const tp=g=>g.getBoundingClientRect().top,_ka0=g=>g._rsRow.dataset&&g._rsRow.dataset.kaw!=null,_lead=gs.find(g=>!_ka0(g));
         // the shared height is the one being dragged, else 2A's saved height: 2B used to set it, and in a wide column its shape pushed all three to 600 px
         const ref=refG?tp(refG):(_lead?tp(_lead):Math.max.apply(null,gs.map(tp)));if(!refG)window._rszQuiet=Date.now()+700;
@@ -60334,7 +60348,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             const K=window._trioKa=window._trioKa||{n:0,t:0};if(Date.now()-K.t>6000)K.n=0;
             if(Math.abs(need-2)>4&&typeof r._kaCommit==='function'&&K.n<2&&!_done){K.n++;K.t=Date.now();_done=1;r.style.marginBottom='2px';r.style.height=Math.max(100,r.offsetHeight+need-2)+'px';r._kaCommit();return;}
             r.style.marginBottom=Math.max(0,need)+'px';}
-          else r.style.height=Math.max(60,r.offsetHeight+dd)+'px';});});}catch(_e){}};
+          else r.style.height=Math.max(60,r.offsetHeight+dd)+'px';});});});}catch(_e){}};
       setTimeout(()=>_trioAlign(),450);setTimeout(()=>_trioAlign(),1500);setTimeout(()=>_trioAlign(),3500);setTimeout(()=>_trioAlign(),7000);   // late passes: on a first page load 2B settles its shape after the early ones
       root.querySelectorAll('[data-rsrow]').forEach(g=>{if(g.dataset.gw)return;g.dataset.gw='1';
         // drag target: the chart BOX (stashed at creation) — falling back to the previous
