@@ -2850,7 +2850,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='95.62';
+const VERSION='95.63';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2871,6 +2871,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'95.63',date:'2026-12-12',notes:['RESULTS 2A | 2B | 2C: dragging any of the three dividers now sticks and moves all three (only one of the three heights was being saved, so the row snapped back); the row is lined up in the same frame as the draw; the automatic line-up no longer writes the saved 2B height (a narrow window had changed it from 491 to 676) - the shape 2B takes in the row is kept on this device per window width.','NOTE MODE: the notes count drops finished notes on its own (page open, and when the window comes back into view), no need to open the list.']},
 {v:'95.62',date:'2026-12-12',notes:['CHART right-click menus like TradingView: on the chart (reset view, copy price, add alert at the clicked price, lock the vertical cursor line by time, maximize pane, lock / remove drawings, remove indicators, settings; buy / sell / add order greyed), on the price scale (auto, invert, regular / percent / indexed to 100 / log) and on the time scale (reset, session breaks, ETH / RTH). TradingView shortcuts: Alt+R reset, Alt+I invert, Alt+P percent, Alt+L log, Alt+A alert, Alt+Enter maximize pane, Ctrl+Alt+Q reset time scale, Alt+T / H / V / F drawing tools. A maximize button with the pane navigation buttons. Extended trade lines only on intraday panes (the last three trades).']},
 {v:'95.61',date:'2026-12-12',notes:['CHART Settings match TradingView tab for tab (Symbol, Status line, Scales and lines, Canvas, Trading, Alerts, Events) with the same labels and the owner TradingView values as defaults: previous-close bar colours, session and its background, title as symbol or description, chart / bar change / volume / last day change values, indicator inputs and background opacity, scale-mode buttons, no overlapping labels, countdown, symbol / previous day close / high and low price lines, indicator values on the scale, day of week, date and 12/24 hour formats, solid or gradient background, separate grid lines, pane separators, cursor line colour, watermark, scale text size and line colour, navigation and pane buttons, top / bottom / right margins, alert line colour and volume, toasts, session break colour, contract switch marks. Order controls stay greyed; what Lightweight Charts cannot do is greyed with the reason. New zoom / scroll / reset buttons at the bottom of each pane.']},
 {v:'95.60',date:'2026-12-12',notes:['RESULTS speed: the report draw no longer re-measures the page once per chart (8 to 13 percent faster per click, measured on runs 335 and 482).','RESULTS on a laptop-width screen: 2A, 2B and 2C wrap onto extra lines instead of squeezing to 70 px each; the 2K and 2L small tables stay inside their card; a 1E scatter axis title longer than its axis keeps just its name.']},
@@ -21785,6 +21786,12 @@ function _svgTextFit(sv,w,h,q){try{const vb=sv.viewBox&&sv.viewBox.baseVal;if(!v
   if(Math.abs(sx/sy-1)>0.06)sv.querySelectorAll('circle').forEach(c=>{if(c.closest('g[transform]'))return;if(!c.hasAttribute('data-std0'))c.setAttribute('data-std0',c.getAttribute('transform')||'');if(c.getAttribute('data-std0'))return;
     const cx=+c.getAttribute('cx')||0,cy=+c.getAttribute('cy')||0;c.setAttribute('transform','translate('+cx.toFixed(2)+' '+cy.toFixed(2)+') scale('+(1/sx).toFixed(4)+' '+(1/sy).toFixed(4)+') translate('+(-cx).toFixed(2)+' '+(-cy).toFixed(2)+')');});
 }catch(e){}}
+// 2B INSIDE THE 2A | 2B | 2C ROW (12-12): its shape there follows 2A's height, so it is worked out by the page and kept on THIS device per window width
+//   (localStorage elKaAuto) - it used to be written into the owner's own saved 2B height on every load at a new width (491 became 676 in a narrow window).
+function _kaAutoMap(){try{return window._kaAutoM||(window._kaAutoM=JSON.parse(localStorage.getItem('elKaAuto')||'{}')||{});}catch(e){return window._kaAutoM={};}}
+function _kaAutoGet(tag){try{const v=+_kaAutoMap()[tag+'@'+innerWidth];return (v>=110&&v<=1400)?Math.round(v):0;}catch(e){return 0;}}
+function _kaAutoSet(tag,h){try{const m=_kaAutoMap();if(h)m[tag+'@'+innerWidth]=h;else Object.keys(m).forEach(k=>{if(k.split('@')[0]===tag)delete m[k];});
+  const ks=Object.keys(m);if(ks.length>24)delete m[ks[0]];localStorage.setItem('elKaAuto',JSON.stringify(m));}catch(e){}}
 function _svgClampRead(sv,ts,sx){const out=[];try{const br=sv.getBoundingClientRect();if(br.width>60)ts.forEach(t=>{if(t.style.display==='none'||!t.hasAttribute('data-std0')||t.getAttribute('data-std0'))return;
     const r=t.getBoundingClientRect();if(!r.width||r.width>br.width-4)return;const dx=r.left<br.left+1?(br.left+1-r.left):(r.right>br.right-1?(br.right-1-r.right):0);if(Math.abs(dx)<1.5)return;out.push([t,dx/sx]);});}catch(e){}return out;}
 function _svgClampWrite(w){w.forEach(a=>{try{a[0].setAttribute('transform','translate('+a[1].toFixed(2)+' 0) '+a[0].getAttribute('transform'));}catch(e){}});}
@@ -25815,10 +25822,16 @@ function mlResearchHtml(){
       row.appendChild(tx);row.appendChild(x);l.appendChild(row);});
     document.body.appendChild(l);
     // the saved list is the truth when it can be read: notes the chat has finished drop off here
-    if(sync){const r=ref();if(r)r.get().then(s=>{const d=(s&&s.exists&&s.data())||{};const m=d.notes||{};
+    if(sync)pull(true);};
+  // the count follows the saved list on its own (owner 12-12: five finished notes still read '5 notes' until the list was opened): checked when the page
+  //   opens and when the window comes back into view, at most once every two minutes - one small read each time
+  let _pullT=0;const pull=force=>{if(!force&&(!load().length||Date.now()-_pullT<120000))return;const r=ref();if(!r)return;_pullT=Date.now();
+    r.get().then(s=>{const d=(s&&s.exists&&s.data())||{};const m=d.notes||{};
       const open=Object.keys(m).map(k=>m[k]).filter(x=>x&&x.status!=='done').sort((p,q)=>String(p.at).localeCompare(String(q.at)));
+      // a note typed in the last minute may not have reached the saved list yet: it stays
+      const ids={};open.forEach(x=>{ids[x.id]=1;});load().forEach(x=>{if(!ids[x.id]&&!m[x.id]&&Date.now()-Date.parse(x.at||0)<60000)open.push(x);});
       const had=JSON.stringify(load().map(x=>x.id));save(open);chip();
-      if(JSON.stringify(open.map(x=>x.id))!==had&&document.querySelector('[data-notelist]'))list(false);}).catch(()=>{});}};
+      if(JSON.stringify(open.map(x=>x.id))!==had&&document.querySelector('[data-notelist]'))list(false);}).catch(()=>{});};
   const commit=(d,text)=>{const id='n'+Date.now().toString(36);
     const note=Object.assign({id:id,text:text,at:new Date().toISOString(),status:'open'},d,{text0:d.text});note.text=text;
     const a=load();a.push(note);save(a);chip();
@@ -25844,6 +25857,8 @@ function mlResearchHtml(){
     const t=e.target;if(!t||!t.closest||own(t))return;
     e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();open(t,e.clientX,e.clientY);},true);
   if(document.body)chip();else document.addEventListener('DOMContentLoaded',chip);
+  [4000,15000].forEach(ms=>setTimeout(()=>{if(!_pullT)pull(false);},ms));   // sign-in is not ready the moment the page opens
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull(false);});
 })();
 function renderApp(){
   if(window._finishLoad){window._finishLoad();delete window._finishLoad;}
@@ -28405,7 +28420,7 @@ function renderApp(){
     // A chart that keeps its aspect can still be TALLER: its authored viewBox height is read
     //   through here, so a height the owner dragged to (APREF.kaH[tag], saved by the chart box
     //   below) rebuilds the chart re-projected into that shape instead of stretching it.
-    const _kaH=(tag,def)=>{try{const m=(APREF.repLayout==='tabs'?APREF.kaHT:APREF.kaH)||{};const v=+m[tag];return (v>=110&&v<=1400)?Math.round(v):def;}catch(_e){return def;}};
+    const _kaH=(tag,def)=>{try{if(APREF.repLayout!=='tabs'){const au=_kaAutoGet(tag);if(au)return au;}const m=(APREF.repLayout==='tabs'?APREF.kaHT:APREF.kaH)||{};const v=+m[tag];return (v>=110&&v<=1400)?Math.round(v):def;}catch(_e){return def;}};
     const tradeScatterHtml=(sp,mult,tag,scope,ctl)=>{
       if(!sp||sp.nPair<8)return '';
       // v73.225 (owner: "losses arent in the lower left quadrant"): x = reach MINUS heat (favourable
@@ -60206,6 +60221,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           s=s.previousElementSibling;}
         n=n.parentElement;}return null;};
       let _rszT=null;
+      // several heights saved at once, now (a divider drag in the 2A | 2B | 2C row): the timed saver below keeps only the LAST height it is handed, so a drag
+      //   used to save one chart of the three and the row snapped back on the next draw
+      const _saveRszNow=list=>{try{if(root.querySelector('[data-reptabs]'))return;const m=Object.assign({},APREF.rszH||{});let ch=0;
+        list.forEach(a=>{if(a[0]&&a[1]>50&&m[a[0]]!==a[1]){m[a[0]]=a[1];ch=1;}});if(ch)savePref('rszH',m);}catch(_e){}};
       const _saveRszH=(rk,h)=>{if(!rk||!(h>50)||root.querySelector('[data-reptabs]')||Date.now()<(window._rszQuiet||0))return;   /* _rszQuiet: the automatic 2A | 2B | 2C line-up is not a user resize, it saves nothing */
         clearTimeout(_rszT);_rszT=setTimeout(()=>{const m=Object.assign({},APREF.rszH||{});if(m[rk]!==h){m[rk]=h;savePref('rszH',m);}},180);};
       // the fit height for this box at its CURRENT column width: the height at which the chart
@@ -60234,17 +60253,19 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       //   stretched, nothing cropped. A width change alone re-fits without rebuilding (the
       //   implied height equals the current one, so nothing is saved).
       const _kaPersist=(box)=>{let skip=true,_kt=null;
-        const commit=()=>{const w=box.clientWidth||0,vw=+box.dataset.kaw||0,vh=+box.dataset.kah||0,tag=box.dataset.katag||'';
+        const commit=(auto)=>{const w=box.clientWidth||0,vw=+box.dataset.kaw||0,vh=+box.dataset.kah||0,tag=box.dataset.katag||'';
           if(w<60||!vw||!vh||!tag)return;
           const Hn=Math.max(110,Math.min(1400,Math.round(vw*box.offsetHeight/w)));
           if(Math.abs(Hn-vh)<=3)return;
           if(!box.isConnected)return;
           const _kk=document.querySelector('#res-detail [data-reptabs]')?'kaHT':'kaH';
+          if(auto){if(_kk==='kaH'){_kaAutoSet(tag,Hn);renderApp();}return;}   // the row line-up: this device only, nothing saved to the owner's settings
+          if(_kk==='kaH')_kaAutoSet(tag,0);   // a shape the owner drags to wins over the worked-out one
           if(_kk==='kaHT'){const _n=Date.now();window._rtKaLog=(window._rtKaLog||[]).filter(t=>_n-t<6000);if(window._rtKaLog.length>=5)return;window._rtKaLog.push(_n);}
           const m=Object.assign({},APREF[_kk]||{});m[tag]=Hn;savePref(_kk,m);renderApp();};
         // the grip calls this straight from its pointer-up (deterministic - no observer
         //   timing); the observer below only catches a resize that came some other way.
-        box._kaCommit=()=>{clearTimeout(_kt);commit();};
+        box._kaCommit=(auto)=>{clearTimeout(_kt);commit(auto===true);};
         // forget the dragged shape for this chart and rebuild at its authored height, which
         //   then fits the column width again
         box._kaReset=()=>{clearTimeout(_kt);const tag=box.dataset.katag||'';const _kk=document.querySelector('#res-detail [data-reptabs]')?'kaHT':'kaH';const m=Object.assign({},APREF[_kk]||{});
@@ -60258,7 +60279,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           document.querySelectorAll('.rschart-box[data-kaw]').forEach(b=>_kaFit(b));},120);});}
       const _savedH=rk=>{const v=rk&&APREF.rszH&&APREF.rszH[rk];return (typeof v==='number'&&v>50&&v<1200)?v:null;};
       const _persistResize=(box,rk)=>{if(!rk)return;let skip=true;
-        try{const ro=new ResizeObserver(()=>{if(skip){skip=false;return;}_saveRszH(rk,box.offsetHeight);});ro.observe(box);}
+        try{const ro=new ResizeObserver(()=>{if(skip){skip=false;return;}if(box._rszAuto!=null&&Math.abs(box.offsetHeight-box._rszAuto)<2)return;_saveRszH(rk,box.offsetHeight);});ro.observe(box);}
         catch(_e){box.addEventListener('pointerup',()=>_saveRszH(rk,box.offsetHeight));box.addEventListener('mouseup',()=>_saveRszH(rk,box.offsetHeight));}};
       // SPEED 12-12: each authored chart box had its position read right after the previous box was written, which made the browser re-style the
       //   whole report once per box (about 70 ms each on a 15,000-node report). All of them are read here in one go, before anything is written.
@@ -60451,7 +60472,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       //   already watching that row). Replaces the native corner grip that sat on the y axis.
       // owner 12-11 ("the line across the 2s dont line up"): in the 2A | 2B | 2C row the three charts end on one line - the shorter ones grow to
       //   the lowest divider; dragging one divider moves the other two with it.
-      const _trioAlign=refG=>{try{root.querySelectorAll('[data-s2trio]').forEach(t=>{
+      const _trioAlign=(refG,noCommit)=>{try{root.querySelectorAll('[data-s2trio]').forEach(t=>{
         // the three title rows take one height (2C's is one line, 2A / 2B wrap to two), so charts of one height line their dividers up
         const tl=[].slice.call(t.children).map(c=>c.firstElementChild).filter(Boolean);tl.forEach(x=>{x.style.removeProperty('min-height');});
         const _one=[].slice.call(t.children).every(c=>Math.abs(c.getBoundingClientRect().top-t.children[0].getBoundingClientRect().top)<6);
@@ -60459,20 +60480,26 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const gsAll=[].slice.call(t.querySelectorAll('[data-rsrow]')).filter(g=>g._rsRow&&g.offsetParent);
         // on a narrow column the three wrap onto two or three lines: only charts on the SAME line share a height
         const _tile=g=>{let p=g;while(p.parentElement&&p.parentElement!==t)p=p.parentElement;return p;},_rowOf={};gsAll.forEach(g=>{const k=Math.round(_tile(g).getBoundingClientRect().top/6);(_rowOf[k]=_rowOf[k]||[]).push(g);});
-        Object.keys(_rowOf).forEach(_rk=>{const gs=_rowOf[_rk];
+        Object.keys(_rowOf).forEach(_rk=>{const gs=_rowOf[_rk].slice().sort((p,q)=>((p._rsRow.dataset&&p._rsRow.dataset.kaw!=null)?1:0)-((q._rsRow.dataset&&q._rsRow.dataset.kaw!=null)?1:0));   /* 2B last: its rebuild redraws the report */
         if(gs.length<2||(refG&&gs.indexOf(refG)<0))return;const tp=g=>g.getBoundingClientRect().top,_ka0=g=>g._rsRow.dataset&&g._rsRow.dataset.kaw!=null,_lead=gs.find(g=>!_ka0(g));
         // the shared height is the one being dragged, else 2A's saved height: 2B used to set it, and in a wide column its shape pushed all three to 600 px
         const ref=refG?tp(refG):(_lead?tp(_lead):Math.max.apply(null,gs.map(tp)));if(!refG)window._rszQuiet=Date.now()+700;
         // a shape-keeping chart (2B) cannot grow past its fit height and saves its own height: it is lined up with space under it instead, so
         //   nothing is written to its saved size (the first version pushed that saved height up on every load)
         const ka=g=>g._rsRow.dataset&&g._rsRow.dataset.kaw!=null;
+        const _sv=[];if(refG&&!ka(refG)){try{_sv.push([_keyOf(refG._rsRow),refG._rsRow.offsetHeight]);}catch(_ke){}}
         let _done=0;gs.forEach(g=>{if(_done)return;const dd=Math.round(ref-tp(g));if(Math.abs(dd)<1)return;const r=g._rsRow;
           if(ka(g)){const mb=parseFloat(r.style.marginBottom)||0,need=mb+dd;
+            if(_sv.length){_saveRszNow(_sv);_sv.length=0;}   // before 2B's rebuild redraws the report
+            if(noCommit&&Math.abs(need-2)>4)return;   // the same-frame pass leaves a 2B that needs rebuilding to the timed passes
             // 2B keeps its shape, so it is REBUILT in the shape that fills the shared height (owner 12-12: 2B did not match 2A / 2C); only a few px of leftover become space under it
             const K=window._trioKa=window._trioKa||{n:0,t:0};if(Date.now()-K.t>6000)K.n=0;
-            if(Math.abs(need-2)>4&&typeof r._kaCommit==='function'&&K.n<2&&!_done){K.n++;K.t=Date.now();_done=1;r.style.marginBottom='2px';r.style.height=Math.max(100,r.offsetHeight+need-2)+'px';r._kaCommit();return;}
+            if(Math.abs(need-2)>4&&!noCommit&&typeof r._kaCommit==='function'&&K.n<2&&!_done){K.n++;K.t=Date.now();_done=1;r.style.marginBottom='2px';r.style.height=Math.max(100,r.offsetHeight+need-2)+'px';r._kaCommit(true);return;}
             r.style.marginBottom=Math.max(0,need)+'px';}
-          else r.style.height=Math.max(60,r.offsetHeight+dd)+'px';});});});}catch(_e){}};
+          else{const nh=Math.max(60,r.offsetHeight+dd);if(!refG)r._rszAuto=nh;r.style.height=nh+'px';   /* _rszAuto: this height came from the line-up, its observer must not save it (a timer was not enough in a background tab) */
+            // a divider the owner dragged: the charts that follow it save that height too (their own observers never fire when 2B's rebuild redraws the report first)
+            if(refG){try{_sv.push([_keyOf(r),nh]);}catch(_se){}}}});
+        if(_sv.length)_saveRszNow(_sv);});});}catch(_e){}};
       setTimeout(()=>_trioAlign(),450);setTimeout(()=>_trioAlign(),1500);setTimeout(()=>_trioAlign(),3500);setTimeout(()=>_trioAlign(),7000);   // late passes: on a first page load 2B settles its shape after the early ones
       root.querySelectorAll('[data-rsrow]').forEach(g=>{if(g.dataset.gw)return;g.dataset.gw='1';
         // drag target: the chart BOX (stashed at creation) — falling back to the previous
@@ -60498,8 +60525,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const mv=ev=>{row.style.height=Math.max(mn,Math.min(mx,h0+(ev.clientY-y0)))+'px';};
           const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);
             // an aspect-locked chart rebuilds itself in the dragged shape the moment the drag ends
-            if(row&&typeof row._kaCommit==='function')row._kaCommit();_trioAlign(g);};
+            // inside the 2A | 2B | 2C row the other two follow first (and save), then 2B takes that shape - saved to this device only
+            if(row&&row.closest&&row.closest('[data-s2trio]')){_trioAlign(g);if(typeof row._kaCommit==='function')row._kaCommit(true);}
+            else{if(row&&typeof row._kaCommit==='function')row._kaCommit();_trioAlign(g);}};
           window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);});});
+      try{_trioAlign(null,true);}catch(_ta){}   // lined up in the same frame as the draw (no visible settle 0.45 s later); 2B's own rebuild waits for the timed passes above
       // v64.16 (owner): [data-vsplit] vertical splitter bars between the S1 tiles — dragging
       //   trades width between the two neighbouring tiles (both move, no gap). On first drag all
       //   three columns switch to proportional grow (basis 0) so the row stays fluid; the final
