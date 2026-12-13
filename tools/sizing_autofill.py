@@ -79,6 +79,13 @@ def extras(look=60, mx=8):
     return cfg[:mx * 4], ser[:mx]
 
 
+def _audit(py, log):
+    """End of every pass: tools/report_audit.py lists any run whose report still has a hole (owner 12-13, run #590)."""
+    log.write("--- report audit\n"); log.flush()
+    subprocess.run([py, "-u", os.path.join(ROOT, "tools", "report_audit.py"), "--look", "40"],
+                   cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
+
+
 def _locked():
     try:
         d = json.load(open(LOCK, encoding="utf-8"))
@@ -112,7 +119,7 @@ def main():
     cfg, ser = extras(a.look, a.max)
     print("sizing autofill: %d to build: %s" % (len(c), ", ".join("#%s %s" % x for x in c) or "none"), flush=True)
     print("config ids: %s | IS / LB series: %s" % (",".join(cfg) or "none", ",".join(ser) or "none"), flush=True)
-    if a.dry or not (c or cfg or ser):
+    if a.dry:
         return 0
     lk = _locked()
     if lk:
@@ -129,16 +136,22 @@ def main():
             subprocess.run([py, "-u", os.path.join(ROOT, "tools", "run_is_series.py")] + ser
                            + ["--stretch", "both", "--write", "--skip-built"],
                            cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
+        # 2B / 2C excursions saved on roll-adjusted prices (before v96.16): re-measure on the raw tape (tools/mae_backfill.py)
+        log.write("--- excursion repair\n"); log.flush()
+        subprocess.run([py, "-u", os.path.join(ROOT, "tools", "mae_backfill.py"), "--bad", "--look", str(a.look), "--write"],
+                       cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
         for rid in cfg:
             log.write("--- config ids #%s\n" % rid); log.flush()
             subprocess.run([py, "-u", os.path.join(ROOT, "tools", "config_ids.py"), rid, "--write"],
                            cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
         if not c:
+            _audit(py, log)
             return 0
         r = subprocess.run([py, "-u",
                             os.path.join(ROOT, "tools", "sizing_backfill.py"),
                             "--runs", ",".join(x[0] for x in c), "--out", OUT, "--streams", "1"],
                            cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
+        _audit(py, log)
         return r.returncode
     finally:
         try:
