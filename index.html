@@ -2850,7 +2850,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='95.75';
+const VERSION='95.76';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2871,6 +2871,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'95.76',date:'2026-12-12',notes:['CHART bug sweep: Go to date reads the day directly (it walked back 12 requests, stopped short and said your PC had no earlier bars); a weekend goes to its Friday, a day still to come to today.','Settings Cancel now also undoes a session switch and the saved copy; Esc on a study settings box closes the box, not the whole chart; the All range fits everything (it showed the oldest year); a pane no longer lands days back after a symbol change; an alert fires once, not once a pane, and not when history loads.','Also: a 1m pane returns to 1m after a visit to a stock (5m only); a study removed from one pane comes back with one click on Indicators; panes first drawn hidden (phone width) open on the latest bars; 1h / 4h / W / M panes read history in fewer, bigger requests.']},
 {v:'95.75',date:'2026-12-12',notes:['CHART speed (owner: the crosshair took 1-2 seconds to follow the mouse, scrolling was slow). Cause: every mouse move rebuilt the status line and study legend of all 5 panes and forced a page layout each time, and every scroll frame walked back through the whole day of 10s bars to find the previous close. Now the status lines are written once per frame and only when they change, and the previous close is worked out once per set of bars. Measured with 5 panes, 8 days of 10s bars: a crosshair move 22 ms before, 2 ms now; scrolling 24 frames a second before, 60 now; zooming 12 before, 60 now. Nothing on the chart looks different.']},
 {v:'95.74',date:'2026-12-12',notes:['RESULTS 2E flat scatter: when every config is profitable the net-$ axis starts just under the worst one instead of at $0 (run 482 now spans $140k to $194k and fills the chart). A run with winners and losers still spans $0.']},
 {v:'95.73',date:'2026-12-12',notes:['CHART bars on this PC no longer go through the cloud: with the local switch on (?local=1) the chart asks the PC directly (same bars, same next-contract marks), all panes at once, with no cloud reads. Phone and other computers still ask through the cloud as before. The PC also stops re-reading the whole request queue for every chart request, and a request the page gave up on is cancelled instead of being read again on every later pass (this is what used up the daily cloud quota today).']},
@@ -14840,7 +14841,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     return brMemo.get(k);};
   const brNotIn=e=>/not found in master|no bars in the padded window/.test(String(e&&e.message||e));
   const brBack=(d,k)=>{let c=d,i=0;while(i<k){c=addDay(c,-1);if(isWd(c))i++;}return c;};
-  const browseSrc=(sym0,tf0)=>{let sy=BR_SYMS[sym0]?sym0:'NQ',grp='5';
+  const browseSrc=(sym0,tf0)=>{let sy=BR_SYMS[sym0]?sym0:'NQ',grp='5',curTf=tf0;
     const M=()=>BR_SYMS[sy],stk=()=>!!M()[1];
     // NQ / ES (and MNQ / MES) also have the NinjaTrader 10-second capture (board 294): a sub-minute size reads it, one session a request
     const tenS=()=>!stk()&&(M()[0]==='NQ'||M()[0]==='ES');
@@ -14851,7 +14852,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     const src={kind:'browse',browse:true,tag:'price',legend:false,fitTf:false,sub:false,symbols:Object.keys(BR_SYMS),rowOk:()=>false,
       lines:()=>[],marks:()=>null,
       setSym:s=>{if(BR_SYMS[s]){sy=s;try{localStorage.setItem('el_lw_bsym',s);}catch(_e){}}},
-      setTf:tf=>{const g=grpOf(tf),ch=g!==grp;grp=g;return ch;},   // true = another master: read it fresh
+      setTf:tf=>{const g=grpOf(tf),ch=g!==grp;grp=g;curTf=tf;return ch;},   // true = another master: read it fresh
       trades:()=>{let rows=window._hmCandleRows;
         if(!rows||!rows.length){try{rows=(typeof trades!=='undefined'&&Array.isArray(trades)?trades:[]).map(t=>window._hmCandleRow?window._hmCandleRow(t):null).filter(Boolean);}catch(_e){rows=[];}}
         const inst=M()[0];
@@ -14866,12 +14867,15 @@ window.candleSVG=function(bars,overlays,markers,opts){
           throw last||new Error('no bars came back');}
         finally{clearInterval(tk);}},
       // a 10-second request is one session: the next older one is the weekday before (a day the PC was off is skipped, up to 4)
-      more:async(x,day)=>{if(grp==='D'&&M()[2])return brGet(pay(day,Object.assign({},req(),{pad:300})));   // daily history in one read (the 610-day heatmap mean took 16 reads of 40)
-      if(grp!=='S')return brGet(pay(day,req()));let last=null;for(let k=1;k<=4;k++){try{return await brGet(pay(brBack(day,k),req()));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
+      more:async(x,day)=>{if(grp!=='S'){
+          // older history in few reads (a 4h pane took 21 reads of 5 sessions, a weekly pane 21 of 40): a daily read is 300 sessions, an
+          // hourly pane reads 10-20; and the read is centred BEFORE the oldest day held, so most of what comes back is new
+          const n=TFMIN[curTf]||5,R0=req(),R=(grp==='D'&&M()[2])?Object.assign({},R0,{pad:300}):((grp==='5'&&!stk()&&n>=60)?Object.assign({},R0,{pad:n>=240?20:10}):R0);
+          let last=null;for(const bk of [Math.floor(R.pad*0.6),Math.floor(R.pad*0.6)-1,Math.floor(R.pad*0.6)+1,0]){if(bk<0)continue;
+            try{return await brGet(pay(bk?brBack(day,bk):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}
+          throw last;}let last=null;for(let k=1;k<=4;k++){try{return await brGet(pay(brBack(day,k),req()));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
       // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async(day,exact)=>{const R=req();let last=null;for(let k=0;k<=(exact?0:4);k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
-      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
+      loadAt:async(day,exact)=>{const R=req();let last=null;for(let k=0;k<=(exact===true?0:4);k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
       what:()=>''};
     Object.defineProperty(src,'symbol',{enumerable:true,get:()=>sy});
     Object.defineProperty(src,'base',{enumerable:true,get:()=>stk()?'5m':(tenS()?'10s':'1m')});
@@ -15166,7 +15170,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!ov.contains(b))return;const a=b.dataset;
       if(a.mcdgb){const same=MC.menu==='dg'&&MC.dgOpen===a.mcdgb;MC.dgOpen=a.mcdgb;if(same){menuShow(null);return;}mcDgFill(b);menuShow('dg');return;}
       for(const k of Object.keys(opener))if(b.matches(opener[k])){menuShow(MC.menu===k?null:k);return;}
-      if(a.mctf){if(MC.menu==='tfm')menuShow(null);mcSetTf(a.mctf);}else if(a.mclay)mcLay(a.mclay);else if(a.mcsync)mcSync(a.mcsync);else if(a.mcind)mcInd(a.mcind);
+      if(a.mctf){if(MC.menu==='tfm')menuShow(null);mcSetTf(a.mctf);}else if(a.mclay)mcLay(a.mclay);else if(a.mcsync)mcSync(a.mcsync);else if(a.mcind)mcInd(a.mcind,!!b.closest('[data-mcmenu="ind"]'));
       else if(a.mcspd)mcRSpeed(+a.mcspd);else if(a.mctab!=null)mcAct(+a.mctab);
       else if(a.mcr){const r=a.mcr;if(r==='play')mcRPlay();else if(r==='back'||r==='fwd'){mcRPause();mcRStep(r==='back'?-1:1);}else if(r==='now')mcRNow();else mcRStop();}
       else if(a.mcsympick){menuShow(null);mcSetSym(a.mcsympick);}
@@ -15213,7 +15217,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     MC.focusBack=document.activeElement;document.body.appendChild(ov);
     MC.bodyOv=document.body.style.overflow;document.body.style.overflow='hidden';
     MC.key=e=>{if(!mcAlive())return;const t=e.target;
-      if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(MC.setW){mcSetClose(false);return;}if(MC.ov.querySelector('[data-mctable]')){MC.ov.querySelector('[data-mctable]').remove();return;}if(MC.ov.querySelector('[data-mcctx]')){mcCtxHide();return;}if(MC.menu){menuShow(null);return;}if(MC.sel){mcDSel(null);return;}if(MC.dr||MC.meas||(MC.tool&&MC.tool!=='cursor')){MC.dr=null;MC.meas=null;mcTool('cursor');return;}if(MC.R.on||MC.R.pick){mcRStop();return;}mcClose();return;}
+      if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();if(MC.setW){mcSetClose(false);return;}if(MC.isW){mcIsClose(false);return;}if(MC.ov.querySelector('[data-mctable]')){MC.ov.querySelector('[data-mctable]').remove();return;}if(MC.ov.querySelector('[data-mcctx]')){mcCtxHide();return;}if(MC.menu){menuShow(null);return;}if(MC.sel){mcDSel(null);return;}if(MC.dr||MC.meas||(MC.tool&&MC.tool!=='cursor')){MC.dr=null;MC.meas=null;mcTool('cursor');return;}if(MC.R.on||MC.R.pick){mcRStop();return;}mcClose();return;}
       if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
       if(MC.setW)return;
       if(MC.sel&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();e.stopImmediatePropagation();mcDDel();}
@@ -15271,7 +15275,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     try{localStorage.setItem('el_lw_log',P.ps==='log'?'1':'0');}catch(_e){}mcSave();mcCtl();};
 
   // ── DATE RANGES (TradingView bottom bar: the range picks its bar size too) and GO TO DATE ──
-  const mcPaneTf=async(P,tf)=>{P.tfWas=null;if(P.tf===tf&&P.bars.length&&!P.jumped)return;const b=TFMIN[P.src.base]||1;if(TFMIN[tf]<b)tf=P.src.base;P.tf=tf;const ch=P.src.setTf(tf);
+  const mcPaneTf=async(P,tf)=>{P.tfWas=null;P.tfAsk=null;if(P.tf===tf&&P.bars.length&&!P.jumped)return;const b=TFMIN[P.src.base]||1;if(TFMIN[tf]<b)tf=P.src.base;P.tf=tf;const ch=P.src.setTf(tf);
     if(ch||!P.bars.length)await mcLoadPane(P);else mcDraw(P,'latest');};
   // the days held decide when to stop (P.bars is only rebuilt by a draw, and these reads are quiet); a wait on a busy pane is not a step
   const mcBack=async(P,t,max,live)=>{const d=dayOf(t),ok=()=>mcAlive()&&(!live||live());
@@ -15282,14 +15286,17 @@ window.candleSVG=function(bars,overlays,markers,opts){
     MC.rng=k;MC.meas=null;mcCtl();await mcPaneTf(P,r[1]);mcSave();mcCtl();mcLayApply();if(!mcAlive()||!P.bars.length)return;
     const B=()=>P.bars,last=B()[B().length-1].time,ld=dayOf(last);
     let from=null;if(r[2]==='ytd')from=ts(ld.slice(0,4)+'-01-01',0);else if(r[2]>0){const d0=addDay(ld,-Math.round(r[2]*7/5)+1);from=ts(d0,0);}
-    if(r[2]===0){for(let g=0;g<8&&mcAlive()&&!P.endLo;g++){if(P.busy){await new Promise(q=>setTimeout(q,200));continue;}await mcMore(P,true);}if(mcAlive()){mcDraw(P,'stay');try{P.chart.timeScale().fitContent();}catch(_e){}}return;}
+    if(r[2]===0){for(let g=0;g<8&&mcAlive()&&!P.endLo;g++){if(P.busy){await new Promise(q=>setTimeout(q,200));continue;}await mcMore(P,true);}if(mcAlive()){mcDraw(P,'stay');mcRange(P,-3,P.bars.length+7);}return;}   // through mcRange: the draw's own pending view re-sets would undo a bare fitContent
     await mcBack(P,from,8);if(!mcAlive())return;let i=B().findIndex(b=>b.time>=from);if(i<0)i=0;mcRange(P,i-0.5,B().length+3)
     if(MC.cfg.sync.range)mcVis().forEach(async Q=>{if(Q===P||!Q.chart)return;await mcBack(Q,from,8);if(!mcAlive()||!(Q.bars||[]).length)return;let j=Q.bars.findIndex(b=>b.time>=from);if(j<0)j=0;mcRange(Q,j-0.5,Q.bars.length+3);});};
   const mcGoto=async d=>{if(!mcAlive()||!/^\d{4}-\d{2}-\d{2}$/.test(d))return;const P=MC.P[MC.act];if(!P.chart)return;if(MC.R.on||MC.R.pick)mcRStop();
-    const t=ts(d,ANCHOR);await mcBack(P,t,12);if(!mcAlive()||!P.bars.length)return;let i=snap(P.bars,t);if(i==null)i=0;
-    const lr=P.lr,w=lr?Math.max(30,lr.to-lr.from):100;mcRange(P,i-w*0.3,i+w*0.7);P.userAt=Date.now();if(MC.cfg.sync.time)mcTimeSync(P);
-    if(MC.cfg.sync.range)mcVis().forEach(async Q=>{if(Q===P||!Q.chart)return;await mcBack(Q,t,12);if(!mcAlive()||!(Q.bars||[]).length)return;let j=snap(Q.bars,t);if(j==null)j=0;const l2=Q.lr,w2=l2?Math.max(30,l2.to-l2.from):100;mcRange(Q,j-w2*0.3,j+w2*0.7);});
-    if(P.bars[0].time>t)mcInfo2('your PC has no earlier '+P.sym+' '+P.src.text.bars.split(' ')[1]+' bars than '+dayOf(P.bars[0].time));};
+    // a day outside what is held is read directly (one request), the same as a time-sync jump; only a near day walks back
+    {const td=new Date().toISOString().slice(0,10);if(d>td)d=td;const wd=new Date(d+'T12:00:00Z').getUTCDay();if(wd===6)d=addDay(d,-1);else if(wd===0)d=addDay(d,-2);}   // a day still to come = today; a weekend = its Friday
+    const t=ts(d,ANCHOR),go=async(Q,fin)=>{if(!(Q.bars||[]).length)return;if(Q.src.loadAt&&mcOut(Q,t)){Q.jumpD=null;Q.jumpMiss=null;mcJumpLoad(Q,t,fin);return;}await mcBack(Q,t,12);fin();};
+    const win=Q=>{if(!mcAlive()||!Q.chart||!(Q.bars||[]).length)return;let i=snap(Q.bars,t);if(i==null)i=0;const lr=Q.lr,w=lr?Math.max(30,Math.min(400,lr.to-lr.from)):100;mcRange(Q,i-w*0.3,i+w*0.7);};
+    await go(P,()=>{if(!mcAlive()||!P.bars.length)return;win(P);P.userAt=Date.now();if(MC.cfg.sync.time)mcTimeSync(P);
+      if(dayOf(P.bars[0].time)>d)mcInfo2('your PC has no earlier '+P.sym+' '+P.src.text.bars.split(' ')[1]+' bars than '+dayOf(P.bars[0].time));});
+    if(MC.cfg.sync.range&&!MC.cfg.sync.time)mcVis().forEach(Q=>{if(Q===P||!Q.chart)return;go(Q,()=>win(Q));});};
   const mcInfo2=h=>{if(!mcAlive())return;const e=MC.ov.querySelector('[data-mcstatus]');if(e)e.innerHTML='<span style="color:var(--text3)">'+esc(h)+'</span>';};
 
   // ── COMPARE (TradingView: Compare or Add Symbol): another market as a line on the selected pane, the scale in percent ──
@@ -15470,7 +15477,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
   const mcTplAll=()=>{let o={};try{o=JSON.parse(localStorage.getItem('el_mc_settpl')||'{}')||{};}catch(_e){o={};}return (o&&typeof o==='object')?o:{};};
   // the dialog
   const mcSetOpen=(tab)=>{if(!mcAlive())return;const P=MC.P[MC.act];if(!P)return;MC.menuShow(null);mcCtxHide();mcSetClose(null);
-    MC.setW={i:P.i,orig:JSON.stringify(P.set||{}),ps:P.ps||'',inv:!!P.inv,tz:MC.cfg.tz,tab:tab||MC.setTab||'sym'};
+    MC.setW={i:P.i,orig:JSON.stringify(P.set||{}),ps:P.ps||'',inv:!!P.inv,tz:MC.cfg.tz,eth:!!MC.cfg.eth,tab:tab||MC.setTab||'sym'};
     const ph=mcPh(),box=document.createElement('div');box.setAttribute('data-mcset','1');
     box.style.cssText='position:absolute;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45)';
     box.innerHTML='<div role="dialog" aria-label="Chart settings" style="width:min(740px,96vw);height:min(580px,92vh);background:var(--bg1);border:1px solid var(--border);border-radius:10px;display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.5);overflow:hidden">'
@@ -15531,7 +15538,8 @@ window.candleSVG=function(bars,overlays,markers,opts){
       return '';}).join('');
     box.querySelectorAll('[data-mcsreset]').forEach(b=>{b.onclick=e=>{e.stopPropagation();mcSetVal(b.getAttribute('data-mcsreset'),MC_SETDEF[b.getAttribute('data-mcsreset')]);};});};
   const mcSetClose=ok=>{const W=MC.setW,box=MC.setBox;MC.setW=null;MC.setBox=null;if(box)try{box.remove();}catch(_e){}if(!W||ok==null)return;const P=MC.P[W.i];
-    if(ok===false&&P){let o={};try{o=JSON.parse(W.orig);}catch(_e){o={};}P.set=o;P.ps=W.ps;if(MC.cfg.tz!==W.tz)mcSetValTz(W.tz);mcSetApplyP(P);mcCtl();return;}
+    if(ok===false&&P){let o={};try{o=JSON.parse(W.orig);}catch(_e){o={};}P.set=o;P.ps=W.ps;P.inv=W.inv;if(MC.cfg.tz!==W.tz)mcSetValTz(W.tz);mcSetApplyP(P);try{mcPsApply(P);}catch(_e){}
+      if(!!MC.cfg.eth!==W.eth)mcEth();mcSave();mcCtl();return;}   // Cancel really cancels: the session switch too, and the stored copy (a session switch saved the preview)
     mcSave();};
   const mcSetValTz=v=>{MC.cfg.tz=v;const z=MC.ov.querySelector('[data-mctz]');if(z)z.value=v;mcVis().forEach(Q=>{if(Q.chart){Q.chart.applyOptions(mcFmtOpts(Q));mcRo(Q,null);Q.dirty=true;}});};
   const mcSetAll=()=>{const W=MC.setW;if(!W)return;const P=MC.P[W.i];MC.P.forEach(Q=>{if(Q===P)return;Q.set=JSON.parse(JSON.stringify(P.set||{}));Q.ps=P.ps;if(Q.chart)mcSetApplyP(Q);});mcSave();mcSetClose(true);mcCtl();};
@@ -15743,7 +15751,8 @@ window.candleSVG=function(bars,overlays,markers,opts){
     if(was==null||was===sig||was.split('|')[2]!==sig.split('|')[2])return;   // first draw, nothing new, or replay just started / stopped
     const pc=B[B.length-2].close,m=mcMk(P);MC.alSeen=MC.alSeen||{};
     mcDGet(m).forEach(d=>{if(d.t!=='hline'||!d.alert||d.paused)return;const v=d.p[0].v;if(!((pc<v&&b.high>=v)||(pc>v&&b.low<=v)))return;
-      const key=d.id+'|'+Math.floor(b.time/300);if(MC.alSeen[key])return;MC.alSeen[key]=1;mcRlFire(P,d,v,pc<v,b);
+      const key=d.id+'|'+(P.rT!=null?'r'+Math.floor((MC.R.T||b.time)/300):'w'+Math.floor(Date.now()/300000));if(MC.alSeen[key])return;   // one firing a crossing, not one a pane (each pane's last bar sat in its own 5-minute slot)
+      MC.alSeen[key]=1;mcRlFire(P,d,v,pc<v,b);
       if(mcS(P).alSound)mcBeep(mcS(P).alVol);if(!mcS(P).alToast){MC.alerts=(MC.alerts||0)+1;return;}mcToast('<b>'+esc(P.sym)+'</b> crossed <b>'+v.toFixed(2)+'</b> '+(pc<v?'upward':'downward')+' <span style="color:var(--text4)">&middot; '+mcDt(P,b.time)+(P.rT!=null?' (replay)':'')+'</span>');});};
   // one drawing on the overlay (g: the 2d context, pw / ph: the plot area)
   const mcPaintD=(P,g,d,pw,ph,pre)=>{const th=MC.th,c0=mcDCol(d.c),c=pre?rgba(c0,0.7):c0,X=p=>mcT2X(P,p.t),Y=p=>P.cs.priceToCoordinate(p.v),p=d.p;
@@ -16066,7 +16075,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     if(MC.act>=cnt)MC.act=0;if(MC.max!=null&&MC.max>=cnt)MC.max=null;const one=ph||MC.max!=null,oneI=ph?MC.act:MC.max;
     g.style.gridTemplateColumns=one?'minmax(0,1fr)':G[0].replace(/(\d(\.\d)?)fr/g,'minmax(0,$1fr)');g.style.gridTemplateRows=one?'minmax(0,1fr)':G[1];
     MC.P.forEach(P=>{const on=P.i<cnt&&(!one||P.i===oneI);P.el.style.display=on?'':'none';P.el.style.gridArea=one?'1/1/2/2':(G[2][P.i]||'1/1/2/2');
-      P.el.style.borderColor=(cnt>1&&P.i===MC.act&&!ph)?'color-mix(in srgb,var(--blue) 70%,transparent)':'var(--border)';if(on)P.dirty=true;});
+      P.el.style.borderColor=(cnt>1&&P.i===MC.act&&!ph)?'color-mix(in srgb,var(--blue) 70%,transparent)':'var(--border)';if(on){P.dirty=true;if(P.needView&&P.chart){P.needView=false;setTimeout(()=>{if(mcAlive()&&P.chart&&(P.bars||[]).length&&P.rT==null&&!MC.T)mcDraw(P,'latest');},80);}}});   // a pane first drawn while hidden (phone width, a maximised neighbour) had no width to set its view in
     const tf=ov.querySelector('[data-mctfs]'),tsel=ov.querySelector('[data-mctfsel]');if(tf)tf.style.display=ph?'none':'flex';if(tsel)tsel.style.display=ph?'':'none';
     const tb=ov.querySelector('[data-mctabs]');
     if(tb){tb.style.display=(ph&&cnt>1)?'flex':'none';
@@ -16298,8 +16307,8 @@ window.candleSVG=function(bars,overlays,markers,opts){
       +mcSvg(P.legC?'<path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/>':'<path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2"/>',11)+(P.legC?(ks.length+(P.cmp?1:0)):'')+'</button></div>';};
 
   const mcRange=(P,f,t)=>{if(!P.chart)return;const n=(P.bars||[]).length;if(!n)return;const t0=Date.now()+Math.random()*1e-3;P.quiet=t0+320;P.rangeAt=t0;   // only the newest call's re-sets run
-    if(t-f>=n+10){try{P.chart.timeScale().fitContent();}catch(_e){}return;}
-    if(t>n+7){f-=t-(n+7);t=n+7;}if(f<-3){t+=-3-f;f=-3;}const r={from:f,to:t};
+    P.rangeR=null;if(t-f>=n+10){try{P.chart.timeScale().fitContent();}catch(_e){}return;}
+    if(t>n+7){f-=t-(n+7);t=n+7;}if(f<-3){t+=-3-f;f=-3;}const r={from:f,to:t};P.rangeR={from:f,to:t,at:t0};
     const set=()=>{if(!mcAlive()||!P.chart||P.rangeAt!==t0||(P.userAt||0)>t0)return;try{P.chart.timeScale().setVisibleLogicalRange(r);}catch(_e){}};
     set();requestAnimationFrame(set);setTimeout(set,90);setTimeout(set,260);};
 
@@ -16454,6 +16463,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
   // (re)draw a pane; keep: 'latest' = the newest bars, 'stay' = the same bars on screen, 'shift' = days came in at the left
   const mcDraw=(P,keep)=>{if(!P.chart)return;const n=TFMIN[P.tf]||1,ts0=P.chart.timeScale();P.quiet=Date.now()+220;
     let lr=null;const first=(P.bars&&P.bars.length)?P.bars[0].time:null;try{lr=ts0.getVisibleLogicalRange();}catch(_e){}
+    {const q=P.rangeR;if(q&&q.at===P.rangeAt&&Date.now()-q.at<300&&!((P.userAt||0)>q.at))lr={from:q.from,to:q.to};}   // a view set moments ago is not in the chart yet (a second draw in the same tick read a stale one and landed days off)
     P.M=mcRows(P);P.rowSec=mcRowSec(P.M);P.all=agg(P.M,n);
     // replay: only the rows that had closed by the replay time exist; the bars (a still-forming one too) are built from them
     let M=P.M;if(P.rT!=null){const rs=P.rowSec||60,T=P.rT;M=P.M.filter(b=>bucket(b.t,1/60)+rs<=T);P.bars=agg(M,n);}else P.bars=P.all;
@@ -16512,7 +16522,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     P.dirty=true;
     if(keep==='shift'&&lr&&first!=null){const k=P.bars.findIndex(b=>b.time>=first);if(k>0)mcRange(P,lr.from+k,lr.to+k);}
     else if(keep==='stay'&&lr)mcRange(P,lr.from,lr.to);
-    else if(keep==='latest'||!lr){const L=P.bars.length,w=mcPh()?70:(mcCnt()===1?150:(P.i===0&&(MC.cfg.lay==='5'||MC.cfg.lay==='3')?130:90));mcRange(P,L-w,L+5);}
+    else if(keep==='latest'||!lr){if(!P.el.clientWidth)P.needView=true;const L=P.bars.length,w=mcPh()?70:(mcCnt()===1?150:(P.i===0&&(MC.cfg.lay==='5'||MC.cfg.lay==='3')?130:90));mcRange(P,L-w,L+5);}
     mcRo(P,null);mcMsg(P);try{mcAlerts(P);}catch(_e){}};
 
   // the overlay canvas: ETH shading, the opening range boxes, the replay line - never over the axes
@@ -16581,7 +16591,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
       if(Date.now()-t0>MC_JUMP_MS){clearInterval(tk);Q.jumpTok++;Q.jumpD=null;
         mcNote(Q,'<span style="color:var(--red)">'+esc(Q.sym)+' '+Q.tf+' '+d+' did not load in '+Math.round(MC_JUMP_MS/1000)+'s</span><br>is the runner awake? click the bar again to retry',10000);return;}
       say();},500);
-    const put=r=>{const D=(r&&r.days)||{};Q.seq=(Q.seq||0)+1;Q.busy=false;Q.endLo=false;Q.moreErr='';Q.days={};Object.keys(D).forEach(k=>{Q.days[k]=D[k];});Q.jumped=true;};
+    const put=r=>{const D=(r&&r.days)||{};Q.seq=(Q.seq||0)+1;Q.busy=false;Q.endLo=false;Q.moreErr='';Q.days={};Object.keys(D).forEach(k=>{Q.days[k]=D[k];});Q.jumped=true;Q.alSig=null;};
     (async()=>{let note='';try{
         if(Q.tfWas){const s0=browseSrc(Q.sym,Q.tfWas);let r0=null;try{r0=await s0.loadAt(d,true);}catch(_e){}if(!live())return;
           if(r0&&mcHasDay(r0.days,d)){Q.tf=Q.tfWas;Q.tfWas=null;Q.src.setTf(Q.tf);put(r0);mcCtl();}}
@@ -16646,7 +16656,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
       if(MC.cfg.sync.time&&mcCnt()>1&&now-(P.userAt||0)<2000)mcTimeSync(P);});};
 
   const mcLoadPane=async P=>{if(!P.chart)return;P.seq=(P.seq||0)+1;const seq=P.seq;
-    P.days={};P.endLo=false;P.busy=true;P.err='';P.moreErr='';P.loaded=false;P.jumped=false;P.jumpMiss=null;P.jumpD=null;P.jumpTok=(P.jumpTok||0)+1;P.bars=[];P.all=[];P.M=[];P.nMk=0;
+    P.days={};P.endLo=false;P.busy=true;P.err='';P.moreErr='';P.loaded=false;P.alSig=null;P.jumped=false;P.jumpMiss=null;P.jumpD=null;P.jumpTok=(P.jumpTok||0)+1;P.bars=[];P.all=[];P.M=[];P.nMk=0;
     try{P.cs.setData([]);P.vs.setData([]);P.vw.setData([]);P.cs.setMarkers([]);}catch(_e){}
     mcMsg(P,'<b style="color:var(--text3)">loading '+esc(P.sym)+' '+P.tf+'&hellip;</b>');mcRo(P,null);mcInfo();
     let got=null;const say=h=>{if(mcAlive()&&P.seq===seq)mcMsg(P,h);};try{got=MC.T?await mcTLoad(P,say):await P.src.load({},say);}
@@ -16703,11 +16713,11 @@ window.candleSVG=function(bars,overlays,markers,opts){
 
   // ── the toolbar actions (the selected pane; every pane when that sync is on) ──
   const mcSetSym=s=>{if(!BR_SYMS[s]||!mcAlive())return;if(MC.R.on||MC.R.pick)mcRStop();const T=MC.cfg.sync.sym?MC.P:[MC.P[MC.act]];
-    T.forEach(P=>{const own=!!P.src.own;if(own)P.src=browseSrc(s,P.tf);const re=own||P.sym!==s||!!P.err;P.src.setSym(s);P.sym=P.src.symbol;const b=TFMIN[P.src.base]||1;if((TFMIN[P.tf]||1)<b)P.tf=P.src.base;P.src.setTf(P.tf);
+    T.forEach(P=>{const own=!!P.src.own;if(own)P.src=browseSrc(s,P.tf);const re=own||P.sym!==s||!!P.err;P.src.setSym(s);P.sym=P.src.symbol;const b=TFMIN[P.src.base]||1;const want=P.tfAsk||P.tf;if((TFMIN[want]||1)<b){P.tfAsk=want;P.tf=P.src.base;}else{P.tf=want;P.tfAsk=null;}P.src.setTf(P.tf);
       if(P.chart&&(re||P.err))mcLoadPane(P);});
     mcSave();mcLayApply();mcCtl();mcInfo();};
   const mcSetTf=tf=>{if(!TFMIN[tf]||!mcAlive())return;MC.rng=null;MC.meas=null;const T=MC.cfg.sync.tf?MC.P:[MC.P[MC.act]];
-    T.forEach(P=>{const b=TFMIN[P.src.base]||1;if(TFMIN[tf]<b||P.tf===tf)return;P.tf=tf;const ch=P.src.setTf(tf);if(!P.chart)return;
+    T.forEach(P=>{const b=TFMIN[P.src.base]||1;if(TFMIN[tf]>=b)P.tfAsk=null;if(TFMIN[tf]<b||P.tf===tf)return;P.tf=tf;const ch=P.src.setTf(tf);if(!P.chart)return;
       if(ch)mcLoadPane(P);else{mcDraw(P,'latest');if(P.rT!=null)mcRView(P,'force');const q=P.seq;mcTop(P,q).then(()=>mcHvFill(P,q));}});
     mcSave();mcLayApply();mcCtl();mcInfo();mcRBar();};
   const mcLay=k=>{if(!MC_N[k]||!mcAlive())return;if(MC.R.on&&MC.R.lead>=MC_N[k])mcRStop();MC.cfg.lay=k;mcLayApply();mcCtl();mcSave();mcInfo();
@@ -16720,7 +16730,9 @@ window.candleSVG=function(bars,overlays,markers,opts){
     if(k==='time'&&!MC.cfg.sync.time&&MC.R.on)mcRApply(false);
     if(k==='xh'&&!MC.cfg.sync.xh)MC.P.forEach(Q=>{if(Q.chart){try{Q.chart.clearCrosshairPosition();}catch(_e){}}});
     mcSave();mcCtl();mcLayApply();};
-  const mcInd=k=>{if(!mcAlive())return;mcImHide();MC.cfg.ind[k]=!MC.cfg.ind[k];if(MC.cfg.ind[k])MC.P.forEach(Q=>{if(Q.rm)delete Q.rm[k];});if(k==='hvol'&&MC.cfg.ind[k])setTimeout(()=>mcVis().forEach(Q=>mcHvFill(Q,Q.seq)),50);mcVis().forEach(P=>{if(P.chart)mcDraw(P,'stay');});mcSave();mcCtl();};
+  const mcInd=(k,menu)=>{if(!mcAlive())return;mcImHide();const A=MC.P[MC.act];
+    if(menu&&MC.cfg.ind[k]&&A&&A.rm&&A.rm[k])MC.cfg.ind[k]=false;   // on, but removed from this pane: one click on the Indicators menu puts it back (it took two: off, then on)
+    MC.cfg.ind[k]=!MC.cfg.ind[k];if(MC.cfg.ind[k])MC.P.forEach(Q=>{if(Q.rm)delete Q.rm[k];});if(k==='hvol'&&MC.cfg.ind[k])setTimeout(()=>mcVis().forEach(Q=>mcHvFill(Q,Q.seq)),50);mcVis().forEach(P=>{if(P.chart)mcDraw(P,'stay');});mcSave();mcCtl();};
   const mcEth=()=>{if(!mcAlive())return;MC.cfg.eth=!MC.cfg.eth;mcVis().forEach(P=>{if(!P.chart)return;mcDraw(P,P.rT!=null?'stay':'latest');if(P.rT!=null)mcRView(P,'force');});mcSave();mcCtl();mcRBar();};
 
   // ── A LEDGER TRADE ON THE PLATFORM (stage 6, owner 12-12): a trade chart opened from the ledger opens this screen on the trade's
