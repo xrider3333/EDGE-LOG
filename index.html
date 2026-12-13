@@ -2850,7 +2850,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='95.74';
+const VERSION='95.75';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2871,6 +2871,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'95.75',date:'2026-12-12',notes:['CHART speed (owner: the crosshair took 1-2 seconds to follow the mouse, scrolling was slow). Cause: every mouse move rebuilt the status line and study legend of all 5 panes and forced a page layout each time, and every scroll frame walked back through the whole day of 10s bars to find the previous close. Now the status lines are written once per frame and only when they change, and the previous close is worked out once per set of bars. Measured with 5 panes, 8 days of 10s bars: a crosshair move 22 ms before, 2 ms now; scrolling 24 frames a second before, 60 now; zooming 12 before, 60 now. Nothing on the chart looks different.']},
 {v:'95.74',date:'2026-12-12',notes:['RESULTS 2E flat scatter: when every config is profitable the net-$ axis starts just under the worst one instead of at $0 (run 482 now spans $140k to $194k and fills the chart). A run with winners and losers still spans $0.']},
 {v:'95.73',date:'2026-12-12',notes:['CHART bars on this PC no longer go through the cloud: with the local switch on (?local=1) the chart asks the PC directly (same bars, same next-contract marks), all panes at once, with no cloud reads. Phone and other computers still ask through the cloud as before. The PC also stops re-reading the whole request queue for every chart request, and a request the page gave up on is cancelled instead of being read again on every later pass (this is what used up the daily cloud quota today).']},
 {v:'95.72',date:'2026-12-12',notes:['CHART: the right-edge icon rail (watchlist + details, alerts + log, object tree + data window) is back; v95.68 had dropped it by mistake.']},
@@ -15450,7 +15451,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
       const o={price:px,color:c,lineWidth:1,lineStyle:2,lineVisible:on==='line'||on==='both',axisLabelVisible:on==='value'||on==='both',title:title};const sg=JSON.stringify(o);
       if(L&&L.sg===sg)return;if(L)try{P.cs.removePriceLine(L.l);}catch(_e){}try{P.lvL[k]={l:P.cs.createPriceLine(o),sg:sg};}catch(_e){}};
     const lr=P.lr,a=lr?Math.max(0,Math.floor(lr.from)):0,z=lr?Math.min(B.length-1,Math.ceil(lr.to)):B.length-1;
-    let pd=null;if(n<1440){const lastD=dayOf(B[Math.max(0,Math.min(z,B.length-1))].time);for(let i=Math.min(z,B.length-1);i>=0;i--){if(dayOf(B[i].time)!==lastD){pd=B[i].close;break;}}}else if(z>0)pd=B[z-1].close;
+    let pd=null;if(n<1440)pd=mcDayPc(B)[Math.max(0,Math.min(z,B.length-1))];else if(z>0)pd=B[z-1].close;
     const ok=v=>v==='hidden'?null:v;put('pdc',ok(S.pdc),pd,mcC(S.pdcC||'#9575cd'),'Prev close');
     let hi=null,lo=null;for(let i=a;i<=z;i++){const b=B[i];if(!b)continue;if(hi==null||b.high>hi)hi=b.high;if(lo==null||b.low<lo)lo=b.low;}
     put('hi',ok(S.hl),hi,mcC(S.hlC||'#0c3299'),'High');put('lo',ok(S.hl),lo,mcC(S.hlC||'#0c3299'),'Low');};
@@ -16116,20 +16117,31 @@ window.candleSVG=function(bars,overlays,markers,opts){
       +(P.nMk?' &middot; '+P.nMk+' ledger fills marked':'')+(P.endLo&&P.moreErr?' &middot; more days did not load ('+esc(P.moreErr)+')':'');};
 
   // the OHLC legend of a pane (TradingView: top left): the bar under the crosshair, else the last one on screen
-  const mcRo=(P,bar)=>{const ro=P.el&&P.el.querySelector('[data-mcro]');if(!ro)return;const S=mcS(P),pr=mcPr(P);ro.style.background=S.lbg?'color-mix(in srgb,var(--bg1) '+Math.max(0,Math.min(100,+S.lbgA||0))+'%,transparent)':'';ro.setAttribute('data-pb',S.paneB||'hover');ro.style.borderRadius='4px';P.xhOn=!!bar;const B=P.bars||[];
+  // board 294 (owner 12-12: the crosshair lagged 1-2 s): the status line used to be rebuilt on EVERY mouse move for EVERY pane (style writes,
+  // innerHTML with the study buttons, then a width read = a forced page layout, 5 times a move). Now a move only notes the bar; one
+  // redraw per frame writes all panes, the pane width comes from the frame watcher, and an unchanged line is not written at all.
+  const mcDayPc=B=>{const n=B.length;let c=B._pdc;if(c&&c.n===n&&n&&c.t0===B[0].time&&c.t1===B[n-1].time)return c.a;const a=new Array(n);let pd=null;
+    for(let i=0;i<n;i++){if(i&&Math.floor(B[i].time/86400)!==Math.floor(B[i-1].time/86400))pd=B[i-1].close;a[i]=pd;}
+    try{Object.defineProperty(B,'_pdc',{value:{n:n,t0:n?B[0].time:0,t1:n?B[n-1].time:0,a:a},writable:true,configurable:true,enumerable:false});}catch(_e){}return a;};   // the close before each bar's day, once per bar set
+  const mcRo=(P,bar)=>{P.xhOn=!!bar;P.roBar=bar||null;P.roQ=true;if(MC.roRaf)return;
+    MC.roRaf=requestAnimationFrame(()=>{MC.roRaf=0;if(!mcAlive())return;MC.P.forEach(Q=>{if(!Q.roQ)return;Q.roQ=false;const b=Q.roBar;Q.roBar=null;try{mcRoNow(Q,b);}catch(_e){}});});};
+  const mcRoNow=(P,bar)=>{let ro=P.roEl;if(!ro||!ro.isConnected||ro.parentNode!==P.el&&!P.el.contains(ro)){ro=P.el&&P.el.querySelector('[data-mcro]');P.roEl=ro;}if(!ro)return;const S=mcS(P),pr=mcPr(P);
+    const sk=(S.lbg?Math.max(0,Math.min(100,+S.lbgA||0)):'')+'|'+(S.paneB||'hover');if(ro._sk!==sk){ro._sk=sk;ro.style.background=S.lbg?'color-mix(in srgb,var(--bg1) '+Math.max(0,Math.min(100,+S.lbgA||0))+'%,transparent)':'';ro.setAttribute('data-pb',S.paneB||'hover');ro.style.borderRadius='4px';ro.style.contain='layout style';}
+    const B=P.bars||[];const put=h=>{if(ro._h!==h||!ro.firstChild&&h){ro._h=h;ro.innerHTML=h;}};
+    if(bar){const q=snap(B,bar.time);if(q==null||B[q]!==bar)bar=null;}
     const dsc=String(MC_DESC[P.sym]||''),tl=S.titleM==='desc'&&dsc?dsc:(S.titleM==='both'&&dsc?esc(P.sym)+' &middot; '+dsc:esc(P.sym));
     const nm='<span style="color:var(--text2)">'+tl+'</span> <span style="color:var(--text4)">&middot; '+P.tf+(P.rT!=null?' &middot; replay':'')+'</span>';
-    if(!bar){if(!B.length){ro.innerHTML=nm;return;}let i=B.length-1;const lr=P.lr;if(lr)i=Math.max(0,Math.min(B.length-1,Math.floor(lr.to)));bar=B[i];}
-    const j=B.indexOf(bar),pv=j>0?B[j-1].close:bar.open,ch=bar.close-pv,cp=pv?ch/pv*100:0,c=pnlCol(ch);
+    if(!bar){if(!B.length){put(nm);return;}let i=B.length-1;const lr=P.lr;if(lr)i=Math.max(0,Math.min(B.length-1,Math.floor(lr.to)));bar=B[i];}
+    const j=snap(B,bar.time),pv=j>0?B[j-1].close:bar.open,ch=bar.close-pv,cp=pv?ch/pv*100:0,c=pnlCol(ch);
     const dt=mcDt(P,bar.time);
     const k=(l,v)=>'<span style="color:var(--text5)">'+l+'</span><span style="color:'+c+'">'+v+'</span>';
-    const sm=mcPh()||(P.el.clientWidth||0)<460;
-    ro.innerHTML=(S.title?nm+' <span style="color:var(--text4)">&middot; '+dt+'</span> ':'')
+    const sm=mcPh()||(P.cw||P.el.clientWidth||0)<460;
+    put((S.title?nm+' <span style="color:var(--text4)">&middot; '+dt+'</span> ':'')
       +(S.ohlc?(sm?k('C',bar.close.toFixed(pr)):[k('O',bar.open.toFixed(pr)),k('H',bar.high.toFixed(pr)),k('L',bar.low.toFixed(pr)),k('C',bar.close.toFixed(pr))].join(' ')):'')
       +(S.chg?' <span style="color:'+c+'">'+(ch>=0?'+':'')+ch.toFixed(pr)+(sm?'':' ('+(ch>=0?'+':'')+cp.toFixed(2)+'%)')+'</span>':'')
       +(S.vol?' '+k('Vol ',fv(bar.volume)):'')
-      +(S.dayChg&&j>=0?(()=>{const d0=dayOf(bar.time);let q=null;for(let i=j;i>=0;i--){if(dayOf(B[i].time)!==d0){q=B[i].close;break;}}if(q==null)return '';const dc=bar.close-q,c2=pnlCol(dc);return ' <span style="color:var(--text5)">D</span> <span style="color:'+c2+'">'+(dc>=0?'+':'')+dc.toFixed(pr)+' ('+(dc>=0?'+':'')+(dc/q*100).toFixed(2)+'%)</span>';})():'')
-      +mcLeg(P,bar);};
+      +(S.dayChg&&j>=0?(()=>{const q=mcDayPc(B)[j];if(q==null)return '';const dc=bar.close-q,c2=pnlCol(dc);return ' <span style="color:var(--text5)">D</span> <span style="color:'+c2+'">'+(dc>=0?'+':'')+dc.toFixed(pr)+' ('+(dc>=0?'+':'')+(dc/q*100).toFixed(2)+'%)</span>';})():'')
+      +mcLeg(P,bar));};
   // the study legend under the OHLC line (TradingView status line): every study added, its value at the bar, an eye to hide it on
   // this pane, a caret to fold the list (small panes start folded)
   // ── STUDY SETTINGS (TradingView): hover a study in the legend for its eye, gear, remove and more buttons; the gear or a double-click
@@ -16537,7 +16549,8 @@ window.candleSVG=function(bars,overlays,markers,opts){
     g.restore();try{mcLvLines(P);}catch(_e){}};
   const mcWatch=()=>{if(!mcAlive())return;
     MC.P.forEach(P=>{if(!P.chart||P.el.style.display==='none')return;try{const lr=P.lr,B=P.bars||[];
-      const sig=[lr?lr.from.toFixed(2):'',lr?lr.to.toFixed(2):'',B.length?P.cs.priceToCoordinate(B[B.length-1].close):'',P.el.clientWidth,P.el.clientHeight,P.chart.priceScale('right').width(),P.cdLive?Math.floor(Date.now()/1000):''].join('|');
+      P.cw=P.el.clientWidth;P.chh=P.el.clientHeight;
+      const sig=[lr?lr.from.toFixed(2):'',lr?lr.to.toFixed(2):'',B.length?P.cs.priceToCoordinate(B[B.length-1].close):'',P.cw,P.chh,P.chart.priceScale('right').width(),P.cdLive?Math.floor(Date.now()/1000):''].join('|');
       if(sig!==P.sig||P.dirty){P.sig=sig;P.dirty=false;mcPaint(P);}}catch(_e){}});
     MC.raf=requestAnimationFrame(mcWatch);};
 
