@@ -2850,7 +2850,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.57';
+const VERSION='96.58';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2871,6 +2871,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'96.58',date:'2026-12-13',notes:['Charts: indicator on/off with many charts open is lighter again: unchanged lines are not redrawn, and the other charts redraw one per frame']},
 {v:'96.56',date:'2026-12-13',notes:['Charts: turning an indicator on or off with many charts open no longer freezes the page (12 charts: up to 5 s a click, now under 0.3 s; the other charts redraw right after)']},
 {v:'96.55',date:'2026-12-13',notes:['Explore bug sweep: WHEN ranges now filter run rows on All / Validated; strategy chip counts match the table; CONFIGS chips say runs; the edge note counts every row; run rows show their run date; DD5 and other figures never clipped','Explore speed: about 35% less work per click - closed studies build no rows, fewer rows per window, column fit and box sizing no longer lay the page out twice']},
   {v:'96.54',date:'2026-12-13',notes:['RESULTS 2E: the champion label on the 3D surface and the flat map stays inside the chart when the champion sits at the top edge.']},
@@ -15958,8 +15959,8 @@ window.candleSVG=function(bars,overlays,markers,opts){
   // now, the others one per task after it (the page answers between them); clicks in a row merge into one pass
   const mcDrawAll=()=>{const A=MC.P[MC.act],V=mcVis();if(A&&A.chart&&V.indexOf(A)>=0)mcDraw(A,'stay');
     if(!MC.drQ)MC.drQ=new Set();V.forEach(P=>{if(P!==A&&P.chart)MC.drQ.add(P);});MC.drQ.delete(A);if(MC.drT||!MC.drQ.size)return;
-    const step=()=>{MC.drT=null;if(!mcAlive()||!MC.drQ.size)return;const P=MC.drQ.values().next().value;MC.drQ.delete(P);if(P.chart&&mcVis().indexOf(P)>=0)mcDraw(P,'stay');if(MC.drQ.size)MC.drT=setTimeout(step,0);};
-    MC.drT=setTimeout(step,0);};
+    const step=()=>{MC.drT=null;if(!mcAlive()||!MC.drQ.size)return;const P=MC.drQ.values().next().value;MC.drQ.delete(P);if(P.chart&&mcVis().indexOf(P)>=0)mcDraw(P,'stay');if(MC.drQ.size)MC.drT=requestAnimationFrame(step);};
+    MC.drT=requestAnimationFrame(step);};   // one pane a frame: its paint lands in the next frame, not all 12 in one
   const mcIndPut=js=>{let o=null;try{o=JSON.parse(js);}catch(_e){}if(!o)return;Object.keys(o.ind||{}).forEach(k=>{MC.cfg.ind[k]=!!o.ind[k];});
     MC.P.forEach((P,i)=>{const q=(o.p||[])[i];if(!q)return;P.ip=q.ip||{};P.rm=q.rm||{};P.hid=q.hid||{};});
     if(MC.cfg.ind.hvol)setTimeout(()=>mcVis().forEach(Q=>mcHvFill(Q,Q.seq)),50);mcDrawAll();mcSave();mcCtl();};
@@ -17263,15 +17264,21 @@ window.candleSVG=function(bars,overlays,markers,opts){
         for(let q=0;q<3&&src.more;q++){const ds=Object.keys(D).sort();if(!ds.length||agg(mcRows({days:D,eth:E}),1440).length>=70)break;try{const r=await src.more({},ds[0]);Object.assign(D,(r&&r.days)||{});}catch(_e){break;}}
         MC.dly[key]={B:agg(mcRows({days:D,eth:E}),1440)};if(!mcAlive())return;mcVis().forEach(Q=>{if(Q.chart&&Q.sym+'|'+mcEthP(Q)===key&&mcI(Q).piv){Q.dly=MC.dly[key].B;mcGsDraw(Q);}});}
       catch(_e){MC.dly[key]={B:[]};}})();};
+  // an indicator on / off redrew every series on every pane (the chart library's setData was most of a 2 s task on 12 panes, sweep 12-13):
+  // a series whose data has not changed (same points, values, colours) is not sent again
+  const mcDH=d=>{let h=(d.length|0)^0x811c9dc5;for(let i=0;i<d.length;i++){const p=d[i];h=Math.imul(h^(p.time|0),16777619);const v=p.value!=null?p.value:p.close;
+      if(v!=null)h=Math.imul(h^((v*1e4)|0),16777619);if(p.open!=null)h=Math.imul(h^(((p.open+p.high*3+p.low*7)*1e4)|0),16777619);
+      const c=p.color;if(c)for(let j=0;j<c.length;j++)h=Math.imul(h^c.charCodeAt(j),16777619);}return h;};
+  const mcSD=(s,d)=>{if(!s)return;const h=mcDH(d||[]);if(s.__dh===h&&s.__dn===(d||[]).length)return;try{s.setData(d);s.__dh=h;s.__dn=d.length;}catch(_e){s.__dh=null;}};
   const mcGsDraw=P=>{const I=mcI(P),B=P.bars||[],th=MC.th;P.gsS=P.gsS||{};P.gsAt={};P.gsFill=[];P.gsVp=[];P.gsTxt=[];
     P.gsFut=0;MC_GSOV.forEach(k=>{const G=MC_GS[k],on=!!I[k]&&B.length>1;let r={};if(on){try{r=G.f(B,mcIP(P,k),P)||{};}catch(_e){r={};}}const op=mcIP(P,k);if(on&&r._dly)mcDlyNeed(P);
       const FT=r._fut?mcFutT(P,B,Math.max(...Object.values(r._fut).map(a=>a.length))):null;if(FT){P.gsFut=Math.max(P.gsFut,FT.length);Object.keys(r._fut).forEach(lk=>{r[lk]=(r[lk]||[]).slice(0,B.length).concat(r._fut[lk]);});}
-      G.lines.forEach(lk=>{const id=k+'.'+lk;let s=P.gsS[id];if(!on){if(s)try{s.setData([]);}catch(_e){}return;}
+      G.lines.forEach(lk=>{const id=k+'.'+lk;let s=P.gsS[id];if(!on){if(s)mcSD(s,[]);return;}
         if(!s){s=mcLn(P,mcC(op[lk+'C']),+op[lk+'W']||1,(G.dots&&G.dots[lk])?{lineVisible:false,pointMarkersVisible:true,pointMarkersRadius:1.6}:{});P.gsS[id]=s;}
         try{s.applyOptions({color:mcC(op[lk+'C']),lineWidth:+op[lk+'W']||1,visible:op[lk+'On']!==false});}catch(_e){}
         const v=r[lk]||[],brk=r._brk;let d;if(r._gap){d=[];B.forEach((b,i)=>{if(v[i]!=null&&isFinite(v[i]))d.push({time:b.time,value:v[i]});});}else d=mcLD(B,v,brk?(i=>brk[i+1]?'rgba(0,0,0,0)':mcC(op[lk+'C'])):null);
         if(FT&&r._fut[lk])r._fut[lk].forEach((x,j)=>{if(j<FT.length)d.push(x!=null&&isFinite(x)?{time:FT[j],value:x}:{time:FT[j]});});
-        try{s.setData(d);}catch(_e){}});
+        mcSD(s,d);});
       if(!on)return;const at={};B.forEach((b,i)=>{const row=G.lines.map(lk=>(r[lk]||[])[i]);if(row.some(x=>x!=null))at[b.time]=row;});P.gsAt[k]=at;
       (r._fill||[]).forEach(f=>P.gsFill.push({u:r[f[0]],l:r[f[1]],c:f[2],c2:f[3],a:f[4]}));if(r._vp)P.gsVp.push({k:k,S:r._vp,p:op});if(r._txt)P.gsTxt.push(r._txt);
       if(r._lbl){const L=B.length-1;r._lbl.forEach(lk=>{const v=(r[lk]||[])[L];if(v!=null&&op[lk+'On']!==false)P.gsTxt.push([lk,L,v,1]);});}});
@@ -17282,7 +17289,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     (P.gsVp||[]).forEach(V=>V.S.forEach(s=>{if(s[1]<i0||s[0]>i1)return;const R=gsVpRows(B,s[0],s[1],V.p.rows);if(!R)return;const xa=xOf(Math.max(s[0],i0)),xb=xOf(Math.min(s[1],i1));if(xa==null||xb==null)return;const W=Math.max(8,(xb-xa)*Math.max(5,Math.min(100,+V.p.w||30))/100);
       R.tot.forEach((t,j)=>{if(!t)return;const yt=Y(R.lo+(j+1)*R.st),yb=Y(R.lo+j*R.st);if(yt==null||yb==null)return;const h=Math.max(1,yb-yt-1),wu=W*R.up[j]/R.max,wd=W*R.dn[j]/R.max;g.fillStyle=j===R.poc?mcC(V.p.poc):mcC(V.p.upc);g.fillRect(xa,yt,wu,h);if(j!==R.poc){g.fillStyle=mcC(V.p.dnc);}g.fillRect(xa+wu,yt,wd,h);});}));
     (P.gsTxt||[]).forEach(q=>{const x=xOf(q[1]),y=Y(q[2]);if(x==null||y==null)return;g.font='10.5px '+th.font;g.textAlign=q[3]?'left':'center';g.fillStyle=th.text3;g.fillText(String(q[0]),q[3]?x+6:x,q[3]?y-7:y+12);});};
-  const mcStudies4=P=>{const I=mcI(P),B=P.bars,th=MC.th,sd=(s,d)=>{try{if(s)s.setData(d);}catch(_e){}};P.cmAt={};P.zz=null;P.smc=null;P.lsrMk=[];
+  const mcStudies4=P=>{const I=mcI(P),B=P.bars,th=MC.th,sd=mcSD;P.cmAt={};P.zz=null;P.smc=null;P.lsrMk=[];
     // CM Ultimate MA MTF V2 as read: current chart resolution, length 50, type 7 = TEMA, coloured by direction
     if(I.cmma&&B.length>3){const cp=mcIP(P,'cmma');if(!P.cm)P.cm=mcLn(P,'#00ff00',3);try{P.cm.applyOptions({lineWidth:+cp.w||3});}catch(_e){}const c=B.map(b=>b.close),t=mcMaV(c,cp.len,cp.type);
       sd(P.cm,mcLD(B,t,i=>(i>0&&t[i]<t[i-1])?mcC(cp.dn):mcC(cp.up)));B.forEach((b,i)=>{P.cmAt[b.time]=t[i];});}else sd(P.cm,[]);
@@ -17399,7 +17406,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     const last=dn.length?dn[dn.length-1]:'price';
     try{P.chart.applyOptions({timeScale:{visible:last==='price'}});P.chart.priceScale('right').applyOptions({minimumWidth:72});}catch(_e){}
     P.sub.forEach(o=>{try{o.C.applyOptions({timeScale:{visible:o.k===last}});}catch(_e){}});
-    const B=P.bars,sd=(s,d)=>{try{s.setData(d);}catch(_e){}},th=MC.th;P.oscAt={};const at=(t,k,v)=>{(P.oscAt[t]=P.oscAt[t]||{})[k]=v;};
+    const B=P.bars,sd=mcSD,th=MC.th;P.oscAt={};const at=(t,k,v)=>{(P.oscAt[t]=P.oscAt[t]||{})[k]=v;};
     P.sub.forEach(o=>{const S=o.S;
       const op=mcIP(P,o.k);
       if(o.k==='vol'){sd(S.a,P.vdat||[]);B.forEach(b=>at(b.time,'vol',[b.volume]));   // + the Heatmap Volume lines (mean + threshold x standard deviation) on this pane's scale
@@ -17449,7 +17456,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     {const ln=I.hvol&&(hp.zone==='Lines'||hp.zone==='Both')&&hv;if(P.hvl){P.hvl.forEach(S2=>{try{P.chart.removeSeries(S2);}catch(_e){}});P.hvl=null;}
       P.hvL=ln?[0,1,2,3].filter(j=>hp['L'+j+'On']).map(j=>{const c=mcC(hp['L'+j+'C']);return {t:+hp['t'+j]||0,c:c,a:mcAl(c),w:+hp['L'+j+'W']||1};}):null;P.hvMu=ln?hv.mu:null;P.hvSd=ln?hv.sd:null;}
     // CA_-_MA_cross as on the owner's layout: EMA 200 of the close drawn (its EMA 10 is hidden there); Supertrend 10, 3; Bollinger 20, 2
-    const sd=(s,d)=>{try{s.setData(d);}catch(_e){}};P.maAt={};P.stAt={};
+    const sd=mcSD;P.maAt={};P.stAt={};
     {const mp=mcIP(P,'ma'),cv=B.map(b=>mcSrcV(b,mp.src));if(!P.ma1)P.ma1=mcLn(P,'rgba(0,0,0,0)',1);
       try{P.ma2.applyOptions({color:mcC(mp.LC),lineWidth:+mp.LW||2});P.ma1.applyOptions({color:mcC(mp.SC),lineWidth:+mp.SW||1});}catch(_e){}
       if(I.ma&&B.length){const e=mcMaV(cv,mp.long,mp.type);B.forEach((b,i)=>{P.maAt[b.time]=e[i];});sd(P.ma2,mp.LOn?mcLD(B,e):[]);sd(P.ma1,mp.SOn?mcLD(B,mcMaV(cv,mp.short,mp.type)):[]);}else{sd(P.ma2,[]);sd(P.ma1,[]);}}
