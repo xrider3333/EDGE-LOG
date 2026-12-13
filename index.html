@@ -14045,7 +14045,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     return String(t).replace('T',' ').slice(0,19).replace(/[^0-9: -].*$/,'');};   // seconds kept (10-second bars)
   const splitDays=(bars,ext)=>{const days={};
     const put=(b,isExt)=>{if(!b)return;const t=normT(b.t);if(t.length<16||!isFinite(+b.o))return;const d=t.slice(0,10),m=minOf(t);
-      const D=days[d]||(days[d]={bars:[],ext:[],coarse:false,doc:null}),row={t:t,o:+b.o,h:+b.h,l:+b.l,c:+b.c,v:+b.v||0};if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;
+      const D=days[d]||(days[d]={bars:[],ext:[],coarse:false,doc:null}),row={t:t,o:+b.o,h:+b.h,l:+b.l,c:+b.c,v:+b.v||0};if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;
       if(isExt||m<ANCHOR||m>=960)D.ext.push(row);else D.bars.push(row);};
     (bars||[]).forEach(b=>put(b,false));(ext||[]).forEach(b=>put(b,true));
     const byT=(a,b)=>a.t<b.t?-1:(a.t>b.t?1:0);Object.keys(days).forEach(d=>{days[d].bars.sort(byT);days[d].ext.sort(byT);});
@@ -14940,6 +14940,8 @@ window.candleSVG=function(bars,overlays,markers,opts){
       loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
       // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
       loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
+      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
+      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
       what:()=>''};
     Object.defineProperty(src,'symbol',{enumerable:true,get:()=>sy});
     Object.defineProperty(src,'base',{enumerable:true,get:()=>stk()?'5m':(tenS()?'10s':'1m')});
@@ -15822,8 +15824,9 @@ window.candleSVG=function(bars,overlays,markers,opts){
     const mi='background:transparent;border:0;height:26px;padding:0 8px;border-radius:5px;cursor:pointer;font-family:inherit;font-size:12px;text-align:left;color:var(--text2);flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
     box.innerHTML='<div style="font-size:9.5px;color:var(--text5);letter-spacing:.4px;padding:4px 8px 2px">INDICATOR TEMPLATES</div>'
       +ks.map(k=>'<div style="display:flex;align-items:center"><button type="button" data-mctpll="'+esc(k)+'" title="load: '+esc(k)+'" style="'+mi+'">'+esc(k)+' <span style="color:var(--text5);font-size:10.5px">'+Object.keys((T[k]||{}).ind||{}).length+'</span></button><button type="button" data-mctpld="'+esc(k)+'" title="delete this template" style="background:transparent;border:0;color:var(--text4);cursor:pointer;width:24px;height:24px">&times;</button></div>').join('')
-      +'<button type="button" data-mctpls="1" style="'+mi+';color:var(--blue)">+ Save indicator template...</button>';};
-  const mcItSave=()=>{const P=MC.P[MC.act];if(!P)return;const n=(window.prompt('Template name','')||'').trim().slice(0,40);if(!n)return;const T=mcItAll(),ind={},ip={};
+      +'<div style="display:flex;gap:4px;padding:2px 6px 4px"><input data-mctplname maxlength="40" placeholder="Template name" style="flex:1 1 0;min-width:0;height:24px;background:var(--bg2,transparent);color:var(--text);border:1px solid var(--border);border-radius:5px;padding:0 6px;font-family:inherit;font-size:12px"><button type="button" data-mctpls="1" style="height:24px;padding:0 9px;border:1px solid var(--border);border-radius:5px;background:transparent;color:var(--blue);cursor:pointer;font-family:inherit;font-size:12px">Save</button></div>';
+    const q=box.querySelector('[data-mctplname]');if(q)q.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();mcItSave();}});};
+  const mcItSave=()=>{const P=MC.P[MC.act];if(!P)return;const qn=MC.ov&&MC.ov.querySelector('[data-mctplname]'),n=String(qn&&qn.value||'').trim().slice(0,40);if(!n){if(qn)qn.focus();return;}const T=mcItAll(),ind={},ip={};
     Object.keys(MC.cfg.ind).forEach(k=>{if(MC.cfg.ind[k]&&!(P.rm||{})[k]){ind[k]=true;if(P.ip&&P.ip[k])ip[k]=P.ip[k];}});T[n]={ind:ind,ip:ip,oo:P.oo||[],vpane:!!P.vpane,at:Date.now()};
     try{localStorage.setItem(MC_TPLK,JSON.stringify(T));}catch(_e){}mcItFill();mcToast('Indicator template <b>'+esc(n)+'</b> saved ('+Object.keys(ind).length+' indicators)');};
   const mcItLoad=n=>{const T=mcItAll()[n];if(!T)return;mcIndStep(()=>{Object.keys(MC.cfg.ind).forEach(k=>{MC.cfg.ind[k]=!!(T.ind||{})[k];});
@@ -16653,7 +16656,8 @@ window.candleSVG=function(bars,overlays,markers,opts){
     ichi:{n:'Ichimoku Cloud',pane:'o',in:[['int','conv','Conversion Line Length',9],['int','base','Base Line Length',26],['int','lead','Leading Span B Length',52],['int','disp','Lagging Span',26]],
       st:[gsLs('cv','Conversion Line','#2962FF'),gsLs('bs','Base Line','#B71C1C'),gsLs('lg','Lagging Span','#43A047'),gsLs('la','Leading Span A','#A5D6A7'),gsLs('lb','Leading Span B','#EF9A9A'),['chk','fill','Cloud fill',true]],
       f:(B,p)=>{const dc=n=>{const h=gsHH(B,n),l=gsLL(B,n);return h.map((x,i)=>x==null?null:(x+l[i])/2);},cv=dc(p.conv),bs=dc(p.base),a=cv.map((x,i)=>(x==null||bs[i]==null)?null:(x+bs[i])/2),d=(p.disp|0)-1;
-        return {cv:cv,bs:bs,lg:gsShift(B.map(b=>b.close),-d),la:gsShift(a,d),lb:gsShift(dc(p.lead),d),_fill:p.fill?[['la','lb','#43A047','#F44336',0.12]]:[]};}},
+        const lbv=dc(p.lead),L=B.length,fut=k=>{const o=[];for(let j=1;j<=d;j++){const s=L-1-d+j;o.push(s>=0?k[s]:null);}return o;};
+        return {cv:cv,bs:bs,lg:gsShift(B.map(b=>b.close),-d),la:gsShift(a,d),lb:gsShift(lbv,d),_fut:d>0?{la:fut(a),lb:fut(lbv)}:null,_fill:p.fill?[['la','lb','#43A047','#F44336',0.12]]:[]};}},
     kc:{n:'Keltner Channels',pane:'o',in:[['int','len','Length',20],['num','mult','Multiplier',2],['sel','src','Source','close',MC_SRCS],['chk','exp','Use Exponential MA',true],gsSel('bs','Bands Style','Average True Range',['Average True Range','True Range','Range']),['int','atr','ATR Length',10]],
       st:[gsLs('u','Upper','#2962FF'),gsLs('m','Basis','#2962FF'),gsLs('l','Lower','#2962FF'),['chk','fill','Background',true]],
       f:(B,p)=>{const s=gsSrc(B,p.src),ma=p.exp?gsEma(s,p.len):gsSma(s,p.len),r=p.bs==='True Range'?gsTr(B,true):p.bs==='Range'?gsRma(B.map(b=>b.high-b.low),p.len):gsRma(gsTr(B,true),p.atr);
@@ -16661,23 +16665,31 @@ window.candleSVG=function(bars,overlays,markers,opts){
     dc:{n:'Donchian Channels',pane:'o',in:[['int','len','Length',20]],st:[gsLs('u','Upper','#2962FF'),gsLs('m','Basis','#FF6D00'),gsLs('l','Lower','#2962FF'),['chk','fill','Background',true]],
       f:(B,p)=>{const u=gsHH(B,p.len),l=gsLL(B,p.len);return {u:u,l:l,m:u.map((x,i)=>x==null?null:(x+l[i])/2),_fill:p.fill?[['u','l','#2196F3','',0.05]]:[]};}},
     psar:{n:'Parabolic SAR',pane:'o',in:[['num','start','Start',0.02],['num','inc','Increment',0.02],['num','max','Max value',0.2]],st:[gsLs('s','ParabolicSAR','#2962FF')],dots:{s:1},f:(B,p)=>({s:gsSar(B,+p.start,+p.inc,+p.max)})},
-    zz:{n:'Zig Zag',pane:'o',in:[['num','dev','Price deviation for reversals (%)',5],['int','depth','Pivot legs',10]],st:[gsLs('z','Line','#2962FF',2)],
-      f:(B,p)=>{const n=Math.max(2,p.depth|0),dev=Math.max(0,+p.dev)/100,o=new Array(B.length).fill(null),pv=[];
-        for(let i=n;i<B.length-n;i++){let ish=true,isl=true;for(let j=i-n;j<=i+n;j++){if(B[j].high>B[i].high)ish=false;if(B[j].low<B[i].low)isl=false;}
-          const add=(hi,v)=>{const L=pv[pv.length-1];if(L&&L.hi===hi){if(hi?v>L.v:v<L.v){L.i=i;L.v=v;}return;}if(L&&Math.abs(v-L.v)/L.v<dev)return;pv.push({i:i,v:v,hi:hi});};if(ish)add(true,B[i].high);if(isl)add(false,B[i].low);}
-        pv.forEach(q=>{o[q.i]=q.v;});return {z:o,_gap:1};}},
-    piv:{n:'Pivot Points Standard',pane:'o',in:[gsSel('type','Type','Traditional',['Traditional','Fibonacci','Classic','Camarilla']),gsSel('tf','Pivots Timeframe','Auto',['Auto','Daily','Weekly','Monthly','Yearly']),['int','back','Number of Pivots Back',15]],
+    zz:{n:'Zig Zag',pane:'o',in:[['num','dev','Price deviation for reversals (%)',5],['int','depth','Pivot legs',10],['chk','ext','Extend to last bar',true]],st:[gsLs('z','Line','#2962FF',2)],
+      f:(B,p)=>{const n=Math.max(2,Math.floor((p.depth|0)/2)),thr=Math.max(0,+p.dev),o=new Array(B.length).fill(null),pv=[];
+        const piv=(t,hi)=>{const c=t-n,v=hi?B[c].high:B[c].low;for(let j=c+1;j<=t;j++){const x=hi?B[j].high:B[j].low;if(hi?x>v:x<v)return null;}for(let j=c-n;j<c;j++){const x=hi?B[j].high:B[j].low;if(hi?x>=v:x<=v)return null;}return v;};
+        const add=(i,v,hi)=>{const L=pv[pv.length-1];if(!L){pv.push({i:i,v:v,hi:hi});return;}if(L.hi===hi){if(hi?v>L.v:v<L.v){L.i=i;L.v=v;}return;}
+          const dv=100*(v-L.v)/Math.abs(L.v);if((!L.hi&&dv>=thr)||(L.hi&&dv<=-thr))pv.push({i:i,v:v,hi:hi});};
+        for(let t=2*n;t<B.length;t++){const h=piv(t,true);if(h!=null)add(t-n,h,true);const l=piv(t,false);if(l!=null)add(t-n,l,false);}
+        pv.forEach(q=>{o[q.i]=q.v;});if(p.ext!==false&&pv.length){const L=B.length-1;if(pv[pv.length-1].i<L)o[L]=B[L].close;}return {z:o,_gap:1,_pv:pv};}},
+    piv:{n:'Pivot Points Standard',pane:'o',in:[gsSel('type','Type','Traditional',['Traditional','Fibonacci','Woodie','Classic','DM','Camarilla']),gsSel('tf','Pivots Timeframe','Auto',['Auto','Daily','Weekly','Monthly','Yearly']),['int','back','Number of Pivots Back',15]],
       st:[gsLs('P','P','#FB8C00'),gsLs('R1','R1','#FB8C00'),gsLs('S1','S1','#FB8C00'),gsLs('R2','R2','#FB8C00'),gsLs('S2','S2','#FB8C00'),gsLs('R3','R3','#FB8C00'),gsLs('S3','S3','#FB8C00'),['chk','lbl','Show Labels',true]],
       f:(B,p,P)=>{const n=TFMIN[P&&P.tf]||1,u=p.tf==='Daily'?'D':p.tf==='Weekly'?'W':p.tf==='Monthly'?'M':p.tf==='Yearly'?'Y':(n<=15?'D':n<1440?'W':n===1440?'M':'Y');
-        const K=['P','R1','S1','R2','S2','R3','S3'],o={};K.forEach(k=>{o[k]=new Array(B.length).fill(null);});const brk=new Array(B.length).fill(false);let prev=null,cur=null,key=null,lev=null,starts=[];
-        for(let i=0;i<B.length;i++){const b=B[i],k=gsPer(b.time,u);if(k!==key){if(cur)prev=cur;cur={h:b.high,l:b.low,c:b.close};key=k;brk[i]=true;lev=null;
-            if(prev){const H=prev.h,L=prev.l,C=prev.c,Pp=(H+L+C)/3,R=H-L,t=p.type;let v;
-              if(t==='Fibonacci')v=[Pp,Pp+0.382*R,Pp-0.382*R,Pp+0.618*R,Pp-0.618*R,Pp+R,Pp-R];
-              else if(t==='Camarilla')v=[Pp,C+1.1*R/12,C-1.1*R/12,C+1.1*R/6,C-1.1*R/6,C+1.1*R/4,C-1.1*R/4];
-              else if(t==='Classic')v=[Pp,2*Pp-L,2*Pp-H,Pp+R,Pp-R,Pp+2*R,Pp-2*R];
-              else v=[Pp,2*Pp-L,2*Pp-H,Pp+R,Pp-R,H+2*(Pp-L),L-2*(H-Pp)];lev=v;starts.push(i);}}
-          else{cur.h=Math.max(cur.h,b.high);cur.l=Math.min(cur.l,b.low);cur.c=b.close;}if(lev)K.forEach((k,j)=>{o[k][i]=lev[j];});}
-        const keep=starts.slice(-Math.max(1,p.back|0))[0];if(keep!=null)K.forEach(k=>{for(let i=0;i<keep;i++)o[k][i]=null;});o._brk=brk;o._lbl=p.lbl?K:null;return o;}},
+        const K=['P','R1','S1','R2','S2','R3','S3'],o={};K.forEach(k=>{o[k]=new Array(B.length).fill(null);});const brk=new Array(B.length).fill(false);
+        // the periods (open / high / low / close): a pane under a day reads them from the daily bars when it has them (TradingView reads the higher timeframe)
+        const S=(n<1440&&P&&P.dly&&P.dly.length)?P.dly:B,per={},ks=[];S.forEach(b=>{const k=gsPer(b.time,u);const q=per[k];if(!q){per[k]={o:b.open,h:b.high,l:b.low,c:b.close};ks.push(k);}else{q.h=Math.max(q.h,b.high);q.l=Math.min(q.l,b.low);q.c=b.close;}});
+        const prevOf=k=>{let lo=0,hi=ks.length-1,r=-1;while(lo<=hi){const md=(lo+hi)>>1;if(ks[md]<k){r=md;lo=md+1;}else hi=md-1;}return r>=0?per[ks[r]]:null;};
+        const lv=(q,O)=>{const H=q.h,L=q.l,C=q.c,R=H-L,t=p.type;let Pp=(H+L+C)/3;
+          if(t==='Fibonacci')return [Pp,Pp+0.382*R,Pp-0.382*R,Pp+0.618*R,Pp-0.618*R,Pp+R,Pp-R];
+          if(t==='Camarilla')return [Pp,C+1.1*R/12,C-1.1*R/12,C+1.1*R/6,C-1.1*R/6,C+1.1*R/4,C-1.1*R/4];
+          if(t==='Classic')return [Pp,2*Pp-L,2*Pp-H,Pp+R,Pp-R,Pp+2*R,Pp-2*R];
+          if(t==='Woodie'){Pp=(H+L+2*O)/4;return [Pp,2*Pp-L,2*Pp-H,Pp+R,Pp-R,H+2*(Pp-L),L-2*(H-Pp)];}
+          if(t==='DM'){const X=C<q.o?H+2*L+C:C>q.o?2*H+L+C:H+L+2*C;return [X/4,X/2-L,X/2-H,null,null,null,null];}
+          return [Pp,2*Pp-L,2*Pp-H,Pp+R,Pp-R,H+2*(Pp-L),L-2*(H-Pp)];};
+        let key=null,lev=null,starts=[];
+        for(let i=0;i<B.length;i++){const k=gsPer(B[i].time,u);if(k!==key){key=k;brk[i]=true;const q=prevOf(k),cu=per[k];lev=q?lv(q,cu?cu.o:B[i].open):null;if(lev)starts.push(i);}
+          if(lev)K.forEach((kk,j)=>{o[kk][i]=lev[j];});}
+        const keep=starts.slice(-Math.max(1,p.back|0))[0];if(keep!=null)K.forEach(k=>{for(let i=0;i<keep;i++)o[k][i]=null;});o._brk=brk;o._lbl=p.lbl?K:null;o._dly=n<1440;return o;}},
     vwma:{n:'Volume Weighted Moving Average',pane:'o',in:[['int','len','Length',20],['sel','src','Source','close',MC_SRCS]],st:[gsLs('v','VWMA','#2962FF')],
       f:(B,p)=>{const s=gsSrc(B,p.src),a=gsSma(B.map((b,i)=>s[i]*(+b.volume||0)),p.len),v=gsSma(B.map(b=>+b.volume||0),p.len);return {v:a.map((x,i)=>(x==null||!v[i])?null:x/v[i])};}},
     hma:{n:'Hull Moving Average',pane:'o',in:[['int','len','Length',9],['sel','src','Source','close',MC_SRCS]],st:[gsLs('v','Plot','#2962FF')],
@@ -16711,8 +16723,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     cmf:{n:'Chaikin Money Flow',pane:'s',in:[['int','len','Length',20]],st:[gsLs('c','MF','#43A047')],lv:[0],
       f:(B,p)=>{const ad=B.map(b=>(b.high===b.low)?0:((2*b.close-b.low-b.high)/(b.high-b.low))*(+b.volume||0)),A=gsSum(ad,p.len),V=gsSum(B.map(b=>+b.volume||0),p.len);return {c:A.map((x,i)=>(x==null||!V[i])?null:x/V[i])};}},
     adr:{n:'Average Day Range',pane:'s',in:[['int','len','Length',14]],st:[gsLs('a','ADR','#2962FF')],
-      f:(B,p)=>{const o=new Array(B.length).fill(null),R=[];let k=null,h=0,l=0;for(let i=0;i<B.length;i++){const b=B[i],kk=gsDay(b.time);if(kk!==k){k=kk;h=b.high;l=b.low;R.push(h-l);}else{h=Math.max(h,b.high);l=Math.min(l,b.low);R[R.length-1]=h-l;}
-          const n=p.len|0;if(R.length>=n){let s=0;for(let j=R.length-n;j<R.length;j++)s+=R[j];o[i]=s/n;}}return {a:o};}}};
+      f:(B,p)=>({a:gsSma(B.map(b=>b.high-b.low),p.len)})}};
   const MC_GSOV=Object.keys(MC_GS).filter(k=>MC_GS[k].pane==='o'),MC_GSSUB=Object.keys(MC_GS).filter(k=>MC_GS[k].pane==='s');
   const MC_GSSN={'ichi':'Ichimoku','kc':'KC','dc':'DC','psar':'SAR','zz':'ZigZag','piv':'Pivots','vwma':'VWMA','hma':'HMA','wma':'WMA','dema':'DEMA','tema':'TEMA','lrc':'LinReg','svp':'SVP','atr':'ATR','dmi':'DMI','obv':'OBV','wr':'%R','cci':'CCI','mfi':'MFI','roc':'ROC','mom':'Mom','cmf':'CMF','adr':'ADR'};
   Object.keys(MC_GS).forEach(k=>{const G=MC_GS[k];G.sn=MC_GSSN[k]||G.n;G.lines=G.st.filter(s=>s[0]==='line').map(s=>s[1]);MC_DEF.ind[k]=false;});
@@ -16942,18 +16953,30 @@ window.candleSVG=function(bars,overlays,markers,opts){
   // a value line with gaps: null -> a whitespace row (the bar stays in the time scale)
   const mcLD=(B,v,col)=>B.map((b,i)=>(v[i]==null||!isFinite(v[i]))?{time:b.time}:(col?{time:b.time,value:v[i],color:col(i)}:{time:b.time,value:v[i]}));
   // the built-in overlays: line series per plot (dots for Parabolic SAR, breaks at each new period for pivots), fills + profiles painted on the drawings canvas
+  // the times of n bars after the last one (a daily pane skips weekends; intraday steps by the bar size)
+  const mcFutT=(P,B,n)=>{if(!n||!B.length)return null;const L=B[B.length-1].time,m=TFMIN[P.tf]||1,o=[];let t=L;
+    for(let j=0;j<n;j++){if(m>=43200){const d=new Date(t*1000);d.setUTCMonth(d.getUTCMonth()+1);t=d.getTime()/1000;}else if(m>=10080)t+=7*86400;else if(m>=1440){do{t+=86400;}while([0,6].includes(new Date(t*1000).getUTCDay()));}else t+=Math.max(1,Math.round(m*60));o.push(t);}return o;};
+  // pivots on a pane under a day read the earlier days / weeks / months from the daily bars of the same market (once per market + session)
+  MC.dly=MC.dly||{};
+  const mcDlyNeed=P=>{const key=P.sym+'|'+MC.cfg.eth,c=MC.dly[key];if(c&&c.B){P.dly=c.B;return;}P.dly=null;if(c)return;MC.dly[key]={};
+    (async()=>{try{const src=browseSrc(P.sym,'D');src.setTf('D');const g=await src.load({},()=>{});const D=Object.assign({},(g&&g.days)||{});
+        for(let q=0;q<3&&src.more;q++){const ds=Object.keys(D).sort();if(!ds.length||agg(mcRows({days:D}),1440).length>=70)break;try{const r=await src.more({},ds[0]);Object.assign(D,(r&&r.days)||{});}catch(_e){break;}}
+        MC.dly[key]={B:agg(mcRows({days:D}),1440)};if(!mcAlive())return;mcVis().forEach(Q=>{if(Q.chart&&Q.sym+'|'+MC.cfg.eth===key&&mcI(Q).piv){Q.dly=MC.dly[key].B;mcGsDraw(Q);}});}
+      catch(_e){MC.dly[key]={B:[]};}})();};
   const mcGsDraw=P=>{const I=mcI(P),B=P.bars||[],th=MC.th;P.gsS=P.gsS||{};P.gsAt={};P.gsFill=[];P.gsVp=[];P.gsTxt=[];
-    MC_GSOV.forEach(k=>{const G=MC_GS[k],on=!!I[k]&&B.length>1;let r={};if(on){try{r=G.f(B,mcIP(P,k),P)||{};}catch(_e){r={};}}const op=mcIP(P,k);
+    P.gsFut=0;MC_GSOV.forEach(k=>{const G=MC_GS[k],on=!!I[k]&&B.length>1;let r={};if(on){try{r=G.f(B,mcIP(P,k),P)||{};}catch(_e){r={};}}const op=mcIP(P,k);if(on&&r._dly)mcDlyNeed(P);
+      const FT=r._fut?mcFutT(P,B,Math.max(...Object.values(r._fut).map(a=>a.length))):null;if(FT){P.gsFut=Math.max(P.gsFut,FT.length);Object.keys(r._fut).forEach(lk=>{r[lk]=(r[lk]||[]).slice(0,B.length).concat(r._fut[lk]);});}
       G.lines.forEach(lk=>{const id=k+'.'+lk;let s=P.gsS[id];if(!on){if(s)try{s.setData([]);}catch(_e){}return;}
         if(!s){s=mcLn(P,mcC(op[lk+'C']),+op[lk+'W']||1,(G.dots&&G.dots[lk])?{lineVisible:false,pointMarkersVisible:true,pointMarkersRadius:1.6}:{});P.gsS[id]=s;}
         try{s.applyOptions({color:mcC(op[lk+'C']),lineWidth:+op[lk+'W']||1,visible:op[lk+'On']!==false});}catch(_e){}
         const v=r[lk]||[],brk=r._brk;let d;if(r._gap){d=[];B.forEach((b,i)=>{if(v[i]!=null&&isFinite(v[i]))d.push({time:b.time,value:v[i]});});}else d=mcLD(B,v,brk?(i=>brk[i+1]?'rgba(0,0,0,0)':mcC(op[lk+'C'])):null);
+        if(FT&&r._fut[lk])r._fut[lk].forEach((x,j)=>{if(j<FT.length)d.push(x!=null&&isFinite(x)?{time:FT[j],value:x}:{time:FT[j]});});
         try{s.setData(d);}catch(_e){}});
       if(!on)return;const at={};B.forEach((b,i)=>{const row=G.lines.map(lk=>(r[lk]||[])[i]);if(row.some(x=>x!=null))at[b.time]=row;});P.gsAt[k]=at;
       (r._fill||[]).forEach(f=>P.gsFill.push({u:r[f[0]],l:r[f[1]],c:f[2],c2:f[3],a:f[4]}));if(r._vp)P.gsVp.push({k:k,S:r._vp,p:op});if(r._txt)P.gsTxt.push(r._txt);
       if(r._lbl){const L=B.length-1;r._lbl.forEach(lk=>{const v=(r[lk]||[])[L];if(v!=null&&op[lk+'On']!==false)P.gsTxt.push([lk,L,v,1]);});}});
     P.dirty=true;};
-  const mcGsPaint=(P,g,pw,ph,xOf)=>{const B=P.bars||[],th=MC.th;if(!B.length)return;const lr=P.lr||{from:0,to:B.length-1},i0=Math.max(1,Math.floor(lr.from)-1),i1=Math.min(B.length-1,Math.ceil(lr.to)+1),Y=v=>P.cs.priceToCoordinate(v);
+  const mcGsPaint=(P,g,pw,ph,xOf)=>{const B=P.bars||[],th=MC.th;if(!B.length)return;const lr=P.lr||{from:0,to:B.length-1},i0=Math.max(1,Math.floor(lr.from)-1),i1=Math.min(B.length-1+(P.gsFut|0),Math.ceil(lr.to)+1),Y=v=>P.cs.priceToCoordinate(v);
     (P.gsFill||[]).forEach(f=>{for(let i=i0;i<=i1;i++){const a=f.u[i-1],b=f.l[i-1],c=f.u[i],d=f.l[i];if([a,b,c,d].some(v=>v==null))continue;const x0=xOf(i-1),x1=xOf(i),ya=Y(a),yb=Y(b),yc=Y(c),yd=Y(d);if([x0,x1,ya,yb,yc,yd].some(v=>v==null))continue;
         g.fillStyle=rgba(f.c2&&c<d?f.c2:f.c,f.a||0.08);g.beginPath();g.moveTo(x0,ya);g.lineTo(x1,yc);g.lineTo(x1,yd);g.lineTo(x0,yb);g.closePath();g.fill();}});
     (P.gsVp||[]).forEach(V=>V.S.forEach(s=>{if(s[1]<i0||s[0]>i1)return;const R=gsVpRows(B,s[0],s[1],V.p.rows);if(!R)return;const xa=xOf(Math.max(s[0],i0)),xb=xOf(Math.min(s[1],i1));if(xa==null||xb==null)return;const W=Math.max(8,(xb-xa)*Math.max(5,Math.min(100,+V.p.w||30))/100);
@@ -17586,7 +17609,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
   window._lwBrowse=sym=>mcOpen({sym:sym});
   window._mcClose=mcClose;
   // test hook: what the multi-chart holds
-  window._mcGsCalc=(k,pi)=>{const P=MC.P&&MC.P[pi||0];if(!P||!MC_GS[k])return null;const r=MC_GS[k].f(P.bars,mcIP(P,k),P)||{},o={};Object.keys(r).forEach(q=>{if(q[0]!=='_')o[q]=r[q];});return {tf:P.tf,bars:P.bars.map(b=>[b.time,b.open,b.high,b.low,b.close,+b.volume||0]),r:o};};
+  window._mcGsCalc=(k,pi,ip)=>{const P=MC.P&&MC.P[pi||0];if(!P||!MC_GS[k])return null;const r=MC_GS[k].f(P.bars,Object.assign({},mcIP(P,k),ip||{}),P)||{},o={};Object.keys(r).forEach(q=>{if(q[0]!=='_')o[q]=r[q];});return {tf:P.tf,bars:P.bars.map(b=>[b.time,b.open,b.high,b.low,b.close,+b.volume||0]),r:o,fut:r._fut||null,pv:r._pv||null,dly:(P.dly||[]).map(b=>[b.time,b.open,b.high,b.low,b.close])};};
   window._mcHitAt=(cx,cy)=>{const P=MC.P&&MC.P[MC.act];if(!P||!P.oc)return null;const r=P.oc.getBoundingClientRect(),x=cx-r.left,y=cy-r.top;return mcDGet(mcMk(P)).map(d=>({t:d.t,id:d.id,h:Math.round(mcHit(P,d,x,y)*10)/10,p:d.p.map(q=>[Math.round(mcT2X(P,q.t)),Math.round(P.cs.priceToCoordinate(q.v))]),x:Math.round(x),y:Math.round(y)}));};
   window._mcState=()=>mcAlive()?{ial:(MC.cfg.ial||[]).map(q=>[q.src,q.op,q.tgt,q.v,q.n||0]),lay:MC.cfg.lay,act:MC.act,sync:Object.assign({},MC.cfg.sync),eth:MC.cfg.eth,ind:Object.assign({},MC.cfg.ind),lib:!!MC.LW,
     panes:mcVis().map(P=>({sym:P.sym,tf:P.tf,chart:!!P.chart,vt:(()=>{try{const r=P.chart&&P.chart.timeScale().getVisibleLogicalRange();if(!r||!(P.bars||[]).length)return null;return [Math.round(mcL2T(P,r.from).t),Math.round(mcL2T(P,r.to).t)];}catch(_e){return null;}})(),lr:(()=>{let r=null;try{r=P.chart&&P.chart.timeScale().getVisibleLogicalRange();}catch(_e){}return r?[Math.round(r.from*100)/100,Math.round(r.to*100)/100]:null;})(),bars:(P.bars||[]).length,all:(P.all||[]).length,days:Object.keys(P.days||{}).length,busy:!!P.busy,err:P.err||null,rT:P.rT,marks:P.nMk||0,cmp:P.cmp||'',cmpN:Object.keys(P.cmpAt||{}).length,ps:P.ps||'',inv:!!P.inv,sl:!!P.sl,lw:mcLW(P),sub:(P.sub||[]).map(o=>o.k).join('+'),subH:P.subEl?P.subEl.clientHeight:0,zz:P.zz?[P.zz.lines.length,P.zz.obs.length]:null,smc:P.smc?[P.smc.lines.length,P.smc.obs.length]:null,lsr:(P.lsrMk||[]).length,shown:P.el&&P.el.style.display!=='none',w:P.el?P.el.clientWidth:0,h:P.el?P.el.clientHeight:0})),
