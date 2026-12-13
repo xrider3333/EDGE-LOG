@@ -2850,7 +2850,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='95.53';
+const VERSION='95.54';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2871,6 +2871,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'95.54',date:'2026-12-12',notes:['RESULTS: picking a view in a chart menu (e.g. 2E SCATTER / SURFACE) no longer makes the page jump - the clicked control stays where it is while the report redraws.','NOTE MODE: Alt + click anything on the page, type what should change, Enter. Open notes show as a small count at the bottom right; the x removes one.']},
 {v:'95.53',date:'2026-12-12',notes:['LEDGER trade charts (REAL and NT8 PAPER) now open in the new chart platform on the trade market and your layout, focused on the trade: the big pane on 10 s where the NinjaTrader capture covers the day, centred on the entry and exit, with the position box (stop, target, dollars and R, the stop ladder), MFE / MAE, the entry and exit arrows and lines, and PREV / NEXT. ?oldchart=1 opens the old single-trade chart, ?oldchart=2 the oldest one. Webull paper and run-report charts stay on the single-trade chart.']},
 {v:'95.52',date:'2026-12-12',notes:['CHART study settings like TradingView: hover a study in the legend for eye, gear, remove and more; the gear or a double-click on its name opens Inputs, Style and Visibility (saved per pane, Defaults, Apply to all). Every ported study has real inputs and colours.','CHART candles and Heatmap Volume now match the TradingView layout 1. NT Trade exactly: hollow up bodies, purple down bodies, white 40 / purple 58 borders, grey wicks; the heatmap colours only the body (TradingView barcolor), its exact Up / Down colours incl. the transparent ones, its threshold lines; black background, faint horizontal grid.']},
 {v:'95.51',date:'2026-12-12',notes:['CHART time sync like TradingView: with Time on, clicking a bar on any pane centres the other panes on that time (a 10s or 1m pane reads back to that day first); scrolling a pane to a day another pane has not read yet loads it and lines up.']},
@@ -25556,6 +25557,137 @@ function mlResearchHtml(){
     +'<div style="font-size:var(--fsxs);color:var(--text4);line-height:1.6;margin:0 2px 10px;display:flex;flex-wrap:wrap;gap:2px 8px">'+tally+'<span style="color:var(--text5)">- DEAD = closed for good · FAIL = missed its bar · PASS-small = a real but small gain, not adopted as is · OPEN = still being read forward</span></div>'
     +rows+'</section>';
 }
+// ── SCROLL HOLD (owner 12-12: "the page jumps") ── a click in the run report can redraw it,
+//   and charts above come back at a first-guess height for a few frames before their saved
+//   height is put back. The clicked control is held at the same spot on screen through that.
+(function(){
+  if(window._scrollHoldOn)return;window._scrollHoldOn=1;
+  let menuA=null,hold=null;
+  const MENU='[data-tbmenu],[data-dvopts],[data-binsopts]',OPEN='[data-tbcur],[data-dvcur],[data-binscur]';
+  const sig=n=>n.tagName+'|'+Array.prototype.filter.call(n.attributes,a=>a.name.indexOf('data-')===0).map(a=>a.name).join(',');
+  const mk=el=>{let n=el;const path=[];
+    for(let i=0;i<12&&n&&n.id!=='res-detail'&&n!==document.body;i++){
+      for(const a of Array.from(n.attributes)){if(a.name.indexOf('data-')!==0||a.value.length>60||/["\\\n\r]/.test(a.value))continue;
+        const sel='#res-detail ['+a.name+(a.value?'="'+a.value+'"':'')+']';
+        try{if(document.querySelectorAll(sel).length===1)return {sel:sel,path:path.slice(),sig:sig(el),topT:el.getBoundingClientRect().top,topA:n.getBoundingClientRect().top};}catch(_e){}}
+      const p=n.parentElement;if(!p)break;path.unshift(Array.prototype.indexOf.call(p.children,n));n=p;}
+    return null;};
+  const vis=n=>{const r=n.getBoundingClientRect();return r.width+r.height>0;};
+  // the clicked thing after a redraw: same place under the same uniquely-named parent, else that parent
+  const res=a=>{const anc=document.querySelector(a.sel);if(!anc)return null;let m=anc;
+    for(const i of a.path){m=m&&m.children[i];if(!m)break;}
+    if(m&&m!==anc&&sig(m)===a.sig&&vis(m))return {el:m,top:a.topT};
+    if(!a.path.length&&vis(anc))return {el:anc,top:a.topT};
+    return vis(anc)?{el:anc,top:a.topA}:null;};
+  const start=a=>{const sc=document.scrollingElement;if(!sc)return;
+    const h={y:sc.scrollTop,until:performance.now()+1600,dead:0,ro:null};hold=h;
+    const stop=()=>{h.dead=1;if(h.ro){try{h.ro.disconnect();}catch(_e){}h.ro=null;}};
+    const fix=()=>{if(hold!==h||h.dead)return;
+      if(Math.abs(sc.scrollTop-h.y)>1){
+        // a shorter page can push the scroll position up by itself; anything else is the owner or a jump link - let go
+        if(sc.scrollTop<h.y&&sc.scrollTop>=sc.scrollHeight-sc.clientHeight-2)h.y=sc.scrollTop;else{stop();return;}}
+      const r=res(a);if(!r)return;const d=r.el.getBoundingClientRect().top-r.top;
+      if(Math.abs(d)<1||Math.abs(d)>1500)return;
+      sc.scrollTop=h.y+d;h.y=sc.scrollTop;};
+    const loop=()=>{if(hold!==h||h.dead)return;if(performance.now()>h.until){stop();return;}fix();requestAnimationFrame(loop);};
+    try{h.ro=new ResizeObserver(fix);h.ro.observe(document.body);}catch(_e){}
+    requestAnimationFrame(loop);};
+  ['wheel','touchmove','keydown'].forEach(ev=>window.addEventListener(ev,()=>{if(hold)hold.dead=1;},{passive:true,capture:true}));
+  document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest||e.altKey)return;
+    let a=null;
+    if(t.closest(MENU)&&menuA&&Date.now()-menuA.ts<90000){a=menuA.a;const anc=document.querySelector(a.sel);if(!anc)return;
+      let m=anc;for(const i of a.path){m=m&&m.children[i];if(!m)break;}
+      a=Object.assign({},a,{topA:anc.getBoundingClientRect().top,topT:(m||anc).getBoundingClientRect().top});}
+    else if(t.closest('#res-detail')){a=mk(t);if(t.closest(OPEN))menuA=a?{a:a,ts:Date.now()}:null;}
+    if(a)start(a);},true);
+})();
+// ── NOTE MODE (owner 12-12) ── Alt + click anything, type what should change, Enter. The note
+//   (where it was, which run, which control, the words) goes to users/{uid}/meta/ui_notes,
+//   which the RESULTS chat reads at the start of each turn. A small count chip lists open notes.
+(function(){
+  if(window._noteModeOn)return;window._noteModeOn=1;
+  const LS='elUiNotes';
+  const load=()=>{try{const a=JSON.parse(localStorage.getItem(LS)||'[]');return Array.isArray(a)?a:[];}catch(_e){return [];}};
+  const save=a=>{try{localStorage.setItem(LS,JSON.stringify(a.slice(-60)));}catch(_e){}};
+  const ref=()=>{try{const u=(typeof auth!=='undefined'&&auth&&auth.currentUser&&auth.currentUser.uid)||null;
+    return (u&&typeof db!=='undefined'&&db)?db.collection('users').doc(u).collection('meta').doc('ui_notes'):null;}catch(_e){return null;}};
+  const g=n=>{try{return n==='activeTab'?(typeof activeTab!=='undefined'?activeTab:''):n==='augurSub'?(typeof augurSub!=='undefined'?augurSub:''):n==='augurRunSel'?(typeof augurRunSel!=='undefined'?augurRunSel:''):n==='VERSION'?(typeof VERSION!=='undefined'?VERSION:''):'';}catch(_e){return '';}};
+  const mkEl=(tag,css,txt)=>{const d=document.createElement(tag);if(css)d.style.cssText=css;if(txt!=null)d.textContent=txt;return d;};
+  const FONT='font-family:var(--lg-sans,inherit);letter-spacing:normal;';
+  const describe=el=>{
+    const attrs=Array.prototype.filter.call(el.attributes||[],a=>a.name.indexOf('data-')===0).slice(0,6).map(a=>a.name+(a.value?'='+a.value.slice(0,40):'')).join(' ');
+    const text=(el.textContent||'').replace(/\s+/g,' ').trim().slice(0,90);
+    let card='',n=el;
+    for(let i=0;i<16&&n&&n!==document.body&&!card;i++){
+      if(n.dataset&&n.dataset.rszk){card=n.dataset.rszk.replace(/^rsz_/,'');break;}
+      const t0=(n.textContent||'').replace(/\s+/g,' ').trim();const m0=t0.match(/^([0-9]{1,2}[A-Z])\b/);
+      if(m0){card=m0[1];break;}
+      let s=n.previousElementSibling,k=0;
+      while(s&&k<8){if(s.dataset&&s.dataset.rszk){card=s.dataset.rszk.replace(/^rsz_/,'');break;}
+        const t=(s.textContent||'').replace(/\s+/g,' ').trim();const m=t.length<220&&t.match(/^([0-9]{1,2}[A-Z])\b/);if(m){card=m[1];break;}
+        s=s.previousElementSibling;k++;}
+      n=n.parentElement;}
+    const path=[];n=el;
+    for(let i=0;i<7&&n&&n!==document.body;i++){const a=Array.prototype.find.call(n.attributes||[],x=>x.name.indexOf('data-')===0);
+      const p=n.parentElement;const idx=p?Array.prototype.indexOf.call(p.children,n):0;
+      path.unshift(n.tagName.toLowerCase()+(n.id?'#'+n.id:'')+(a?'['+a.name+(a.value?'='+a.value.slice(0,24):'')+']':'')+':'+idx);n=p;}
+    const r=el.getBoundingClientRect();
+    return {card:card,tag:el.tagName.toLowerCase(),attrs:attrs,text:text,path:path.join(' > ').slice(0,400),
+      rect:[Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)],view:[innerWidth,innerHeight],scrollY:Math.round((document.scrollingElement||{}).scrollTop||0),
+      tab:String(g('activeTab')||''),sub:String(g('augurSub')||''),run:String(g('augurRunSel')||''),ver:String(g('VERSION')||'')};};
+  const flash=msg=>{const f=mkEl('div',FONT+'position:fixed;z-index:99999;right:14px;bottom:44px;background:var(--bg1,#14171d);color:var(--text,#eee);border:1px solid var(--border,#333);border-radius:8px;padding:5px 10px;font-size:10px;box-shadow:0 6px 20px rgba(0,0,0,.4)',msg);
+    document.body.appendChild(f);setTimeout(()=>{f.remove();},1600);};
+  let ui=null;
+  const close=()=>{if(ui){ui.forEach(x=>x.remove());ui=null;}};
+  const closeList=()=>{const l=document.querySelector('[data-notelist]');if(l)l.remove();};
+  const chip=()=>{let c=document.querySelector('[data-notechip]');const n=load().length;
+    if(!n){if(c)c.remove();closeList();return;}
+    if(!c){c=mkEl('div',FONT+'position:fixed;z-index:99990;right:14px;bottom:14px;background:color-mix(in srgb,#f5c518 16%,var(--bg1,#14171d));color:var(--text2,#ccc);border-radius:999px;padding:3px 10px;font-size:9.5px;cursor:pointer;user-select:none;box-shadow:0 4px 14px rgba(0,0,0,.35)');
+      c.setAttribute('data-notechip','1');c.onclick=()=>{if(document.querySelector('[data-notelist]'))closeList();else list(true);};document.body.appendChild(c);}
+    c.textContent=n+(n===1?' note':' notes');};
+  const drop=id=>{save(load().filter(x=>x.id!==id));chip();if(document.querySelector('[data-notelist]'))list(false);
+    const r=ref();if(r){const u={};u['notes.'+id]=firebase.firestore.FieldValue.delete();r.update(u).catch(e=>console.warn('ui_notes delete failed:',e&&e.message));}};
+  const list=sync=>{closeList();const a=load();if(!a.length)return;
+    const l=mkEl('div',FONT+'position:fixed;z-index:99991;right:14px;bottom:40px;width:300px;max-height:50vh;overflow:auto;background:var(--bg1,#14171d);border:1px solid color-mix(in srgb,var(--border,#333) 60%,transparent);border-radius:10px;padding:4px 0;box-shadow:0 8px 28px rgba(0,0,0,.45)');
+    l.setAttribute('data-notelist','1');
+    a.slice().reverse().forEach(nt=>{const row=mkEl('div','display:flex;gap:8px;align-items:flex-start;padding:5px 10px');
+      const tx=mkEl('div','flex:1;min-width:0');
+      tx.appendChild(mkEl('div','font-size:10.5px;color:var(--text,#eee);line-height:1.35;white-space:pre-wrap;word-break:break-word',nt.text));
+      tx.appendChild(mkEl('div','font-size:8.5px;color:var(--text4,#888);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis',[nt.run?'#'+nt.run:'',nt.card,nt.text0||''].filter(Boolean).join(' \u00b7 ')));
+      const x=mkEl('span','cursor:pointer;color:var(--text4,#888);font-size:12px;line-height:14px;padding:0 2px','\u00d7');x.onclick=ev=>{ev.stopPropagation();drop(nt.id);};
+      row.appendChild(tx);row.appendChild(x);l.appendChild(row);});
+    document.body.appendChild(l);
+    // the saved list is the truth when it can be read: notes the chat has finished drop off here
+    if(sync){const r=ref();if(r)r.get().then(s=>{const d=(s&&s.exists&&s.data())||{};const m=d.notes||{};
+      const open=Object.keys(m).map(k=>m[k]).filter(x=>x&&x.status!=='done').sort((p,q)=>String(p.at).localeCompare(String(q.at)));
+      const had=JSON.stringify(load().map(x=>x.id));save(open);chip();
+      if(JSON.stringify(open.map(x=>x.id))!==had&&document.querySelector('[data-notelist]'))list(false);}).catch(()=>{});}};
+  const commit=(d,text)=>{const id='n'+Date.now().toString(36);
+    const note=Object.assign({id:id,text:text,at:new Date().toISOString(),status:'open'},d,{text0:d.text});note.text=text;
+    const a=load();a.push(note);save(a);chip();
+    const r=ref();if(!r){flash('Not sent - sign in first');return;}
+    const body={ts:note.at,by:'page',notes:{}};body.notes[id]=note;
+    r.set(body,{merge:true}).then(()=>flash('Noted')).catch(e=>{console.warn('ui_notes write failed:',e&&e.message);flash('Not sent');});};
+  const open=(el,x,y)=>{close();closeList();const d=describe(el);const r=el.getBoundingClientRect();
+    const hl=mkEl('div','position:fixed;z-index:99998;pointer-events:none;border:1.5px solid #f5c518;border-radius:4px;background:rgba(245,197,24,.10);left:'+(r.left-2)+'px;top:'+(r.top-2)+'px;width:'+(r.width+4)+'px;height:'+(r.height+4)+'px');
+    const bx=Math.min(innerWidth-296,Math.max(8,x+12)),by=Math.min(innerHeight-130,Math.max(8,y+12));
+    const box=mkEl('div',FONT+'position:fixed;z-index:99999;left:'+bx+'px;top:'+by+'px;width:280px;background:var(--bg1,#14171d);border:1px solid color-mix(in srgb,var(--border,#333) 60%,transparent);border-radius:10px;padding:8px;box-shadow:0 8px 28px rgba(0,0,0,.45)');
+    box.setAttribute('data-notebox','1');
+    box.appendChild(mkEl('div','font-size:9px;color:var(--text4,#888);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis',[d.run&&d.tab==='augur'?'#'+d.run:'',d.card,d.text||d.tag].filter(Boolean).join(' \u00b7 ')));
+    const ta=mkEl('textarea','width:100%;box-sizing:border-box;resize:vertical;background:color-mix(in srgb,var(--text,#fff) 6%,transparent);color:var(--text,#eee);border:0;border-radius:7px;padding:6px;font:11px/1.35 var(--lg-sans,inherit);outline:none');
+    ta.rows=3;ta.setAttribute('placeholder','What should change?');box.appendChild(ta);
+    const go=()=>{const v=ta.value.trim();if(!v)return;close();commit(d,v.slice(0,1500));};
+    ta.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();go();}else if(ev.key==='Escape'){ev.preventDefault();close();}});
+    ['keyup','keypress'].forEach(k=>ta.addEventListener(k,ev=>ev.stopPropagation()));
+    document.body.appendChild(hl);document.body.appendChild(box);ui=[hl,box];setTimeout(()=>{try{ta.focus();}catch(_e){}},0);};
+  const own=t=>!!(t&&t.closest&&t.closest('[data-notebox],[data-notechip],[data-notelist]'));
+  ['pointerdown','mousedown','mouseup','pointerup'].forEach(ev=>document.addEventListener(ev,e=>{if(e.altKey&&!e.ctrlKey&&!e.metaKey&&!own(e.target))e.stopPropagation();},true));
+  document.addEventListener('click',e=>{
+    if(!e.altKey||e.ctrlKey||e.metaKey){if(ui&&!own(e.target))close();if(!own(e.target))closeList();return;}
+    const t=e.target;if(!t||!t.closest||own(t))return;
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();open(t,e.clientX,e.clientY);},true);
+  if(document.body)chip();else document.addEventListener('DOMContentLoaded',chip);
+})();
 function renderApp(){
   if(window._finishLoad){window._finishLoad();delete window._finishLoad;}
   // WEBULL PAPER (LEDGER step 9): its trade panel lives in <body>; anywhere but the board it is closed here, before the screen is replaced
@@ -60038,6 +60170,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           _hostA.parentNode.insertBefore(_gripA,_hostA.nextSibling);
           // own key namespace: a height dragged back when these charts were STRETCHED to fill
           //   the tile means something else now, and reusing it would open them wildly zoomed.
+          _kaFit(box);   /* real fit height straight away when the column is already laid out: no flash of the first guess on a redraw */
           _kaWatch(box,null);
           _kaPersist(box);
         }else{
