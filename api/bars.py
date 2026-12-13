@@ -118,6 +118,50 @@ def _master_last_ts(m, log=print):
     return None
 
 
+
+def _contract_gaps(instrument, bars, log=print):
+    """Board 294 (owner 12-12): the NinjaTrader 10s capture follows NT's own contract rollover, which is
+    not the day the 1m masters (and TradingView's continuous chart) roll. Around a roll the capture
+    can record the OTHER contract for a day or two (2026-09-14 11:30 .. 09-15 and 2026-12-11 from 08:34
+    ET): prices sit a roll gap (~1%) away and the volume is that contract's (12-11 NQ: ~18% of the
+    front month). Flags each such bar in place with nc=1 (minutes where the 10s close is more than
+    0.4% from the 1m master close, plus runs between them) and returns per-day
+    {gap (median points), from (first flagged time), vol_ratio}. {} when the capture agrees."""
+    try:
+        m1 = find_master(instrument, "1m", "eth") or find_master(instrument, "1m")
+        if not m1 or not bars:
+            return {}
+        days = sorted({b["t"][:10] for b in bars})
+        a = load_master_arrays(m1, date_from=days[0], date_to=days[-1])
+        if a["index"] is None or len(a["index"]) == 0:
+            return {}
+        ix = a["index"].tz_localize(None) if a["index"].tz is not None else a["index"]
+        one = pd.DataFrame({"c1": a["close"], "v1": a["volume"]}, index=ix)
+        ten = pd.DataFrame([(pd.Timestamp(b["t"]), b["c"], b["v"]) for b in bars], columns=["t", "c", "v"]).set_index("t")
+        j = ten.resample("1min", label="left").agg({"c": "last", "v": "sum"}).dropna().join(one, how="inner")
+        if j.empty:
+            return {}
+        bad = ((j["c"] - j["c1"]).abs() / j["c1"]) > 0.004
+        # a roll lasts hours: keep runs of 20+ flagged minutes (a single wild print is not a roll)
+        run = bad.groupby((bad != bad.shift()).cumsum()).transform("size")
+        bad = bad & (run >= 20)
+        if not bad.any():
+            return {}
+        flagged = set(j.index[bad].strftime("%Y-%m-%d %H:%M"))
+        for b in bars:
+            if b["t"][:16] in flagged:
+                b["nc"] = 1
+        out = {}
+        for d, g in j[bad].groupby(j[bad].index.strftime("%Y-%m-%d")):
+            v1 = float(g["v1"].sum())
+            out[d] = {"gap": round(float((g["c"] - g["c1"]).median()), 2), "from": g.index[0].strftime("%H:%M"),
+                      "minutes": int(len(g)), "vol_ratio": round(float(g["v"].sum()) / v1, 3) if v1 > 0 else None}
+        return out
+    except Exception as e:  # never let the check break the candles
+        log(f"    -> contract-gap check skipped: {e}")
+        return {}
+
+
 def load_session_bars(root, payload, log=print) -> dict:
     """Serve one trade's session candles to the web (get_bars runner command).
 
@@ -270,5 +314,6 @@ def load_session_bars(root, payload, log=print) -> dict:
         "entry_idx": entry_idx,
         "exit_idx": exit_idx,
         "meta": {"master": m.get("name"), "source": m.get("source"),
-                 "sessions": sessions_str, "n": len(bars), "n_fresh": n_fresh},
+                 "sessions": sessions_str, "n": len(bars), "n_fresh": n_fresh,
+                 "contract_gap": (_contract_gaps(m.get("instrument") or instrument, bars, log) if sub_s is not None else {})},
     }
