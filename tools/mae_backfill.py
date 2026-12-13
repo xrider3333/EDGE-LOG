@@ -34,8 +34,9 @@ def remeasure(doc, log=print):
     old = doc.get("mae_mfe") or {}
     w = (doc.get("validate") or {}).get("windows") or {}
     mod = load_strategy(doc["strategy"])
-    m = find_master(doc["instrument"], doc["timeframe"], doc.get("session") or "rth",
-                    doc.get("data_source") or doc.get("source"))
+    src = doc.get("data_source") or doc.get("source")
+    sess = doc.get("session") or ("eth" if "eth" in str(src).lower() else "rth")    # older docs carry no session field
+    m = find_master(doc["instrument"], doc["timeframe"], sess, src)
     if not m:
         raise R.Refused("no master for the run")
     rng_old = [round(b - a, 2) for a, b in zip(old.get("mae") or [], old.get("mfe") or [])]
@@ -45,6 +46,8 @@ def remeasure(doc, log=print):
         if not d0:
             continue
         ar = load_master_arrays(m, date_from=d0, date_to=d1)
+        if ar.get("meta") is None:       # the engine plans the roll adjustment off the master (auto.py run_auto)
+            ar = dict(ar, meta=m)
         rv = rolls.raw_view(ar)
         ev = R._evaluator(mod, ar, float(doc.get("cost_pts") or 0.0), 0)
         om = ev(0, len(ar["close"]), doc.get("best_params") or {}, keep_trades=True)
