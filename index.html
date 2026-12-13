@@ -7610,7 +7610,7 @@ window._ensureRunsHeavy=function(lim){
 // 'probe', and both are skipped here so a gate never talks to the real store.
 const EL_LOCAL='http://127.0.0.1:8791';
 function _elUnfs(v){if(v&&typeof v==='object'){if(Array.isArray(v))return v.map(_elUnfs);if(v.__fs__)return v.__fs__==='num'?Number(v.v):v.v;const o={};for(const k in v)o[k]=_elUnfs(v[k]);return o;}return v;}
-function _elLocalOk(){
+function _elLocalOk(wait){
   let uid='';try{uid=(typeof currentUser!=='undefined'&&currentUser&&currentUser.uid)||'';}catch(e){}
   if(!uid)return Promise.resolve(false);
   if(window._elLocalP&&window._elLocalUid===uid)return window._elLocalP;
@@ -7623,8 +7623,18 @@ function _elLocalOk(){
   window._elLocalUid=uid;
   window._elLocalP=!ok?Promise.resolve(false):Promise.race([
     fetch(EL_LOCAL+'/v1/whoami',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{const k=!!(j&&j.uid===uid&&j.pulled&&j.pulled.runs);if(k){_elL.colls=(j.local||[]).slice().sort();_elL.seq=j.seq|0;}return k;}).catch(()=>false),
-    new Promise(res=>setTimeout(()=>res(false),4000))]).then(v=>{window._elLocal=!!v;if(!v&&ok)setTimeout(()=>{if(!window._elLocal&&window._elLocalUid===uid)window._elLocalP=null;},20000);if(v){console.log('[local] reading from this PC: '+((_elL.colls||[]).join(', ')||'runs only'));if(!_elL.timer)_elL.timer=setInterval(_elWho,60000);}return !!v;});
+    new Promise(res=>setTimeout(()=>res(false),+wait>0?+wait:4000))]).then(v=>{window._elLocal=!!v;if(!v&&ok)setTimeout(()=>{if(!window._elLocal&&window._elLocalUid===uid)window._elLocalP=null;},20000);if(v){console.log('[local] reading from this PC: '+((_elL.colls||[]).join(', ')||'runs only'));if(!_elL.timer)_elL.timer=setInterval(_elWho,60000);}return !!v;});
   return window._elLocalP;
+}
+// board 294 (owner 12-13: "sometimes I have to reload it to populate"): on a busy PC the page's first check of the PC store can
+// take over 4 s; it then counted the store as away for 20 s and every chart pane asked Firestore instead (a 150 s wait, or an
+// error with the quota out) and never asked again. A chart lookup on a browser switched to the PC store now checks again with
+// more patience (one shared check, up to 15 s) before it falls back to Firestore.
+function _elLocalRecheck(){
+  try{if(localStorage.getItem('el_local')!=='1')return Promise.resolve(false);}catch(e){return Promise.resolve(false);}
+  if(window._elLocal)return Promise.resolve(true);
+  if(!window._elRechkP){window._elLocalP=null;window._elRechkP=_elLocalOk(15000).then(v=>{window._elRechkP=null;return v;},()=>{window._elRechkP=null;return false;});}
+  return window._elRechkP;
 }
 function _elLocalGet(path){return fetch(EL_LOCAL+path,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('local '+r.status);return r.json();});}
 function _elLocalRuns(q){
@@ -11264,12 +11274,15 @@ function _libDownload(name,content){try{const a=document.createElement('a');a.hr
 const _RO_CMDS={get_bars:1,get_blotter:1,similar_setups:1,config_trades:1};
 function _runCmd(action,payload,toMs){
   if(!_RO_CMDS[action]||typeof _elLocalOk!=='function')return _runCmdFs(action,payload,toMs);
-  return _elLocalOk().then(ok=>{if(!ok)return _runCmdFs(action,payload,toMs);
-    const t0=Date.now(),ac=typeof AbortController==='function'?new AbortController():null,tm=setTimeout(()=>{try{ac&&ac.abort();}catch(_){}},(+toMs>0?+toMs:90000));
+  return _elLocalOk().then(ok=>ok||_elLocalRecheck()).then(ok=>{if(!ok)return _runCmdFs(action,payload,toMs);
+    // a dropped connection on a busy PC (the PC store answers again a moment later) is tried once more before Firestore
+    const go=n=>{const t0=Date.now(),ac=typeof AbortController==='function'?new AbortController():null,tm=setTimeout(()=>{try{ac&&ac.abort();}catch(_){}},(+toMs>0?+toMs:90000));
     return fetch(EL_LOCAL+'/v1/cmd/'+action,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload||{}),signal:ac?ac.signal:undefined})
       .then(r=>{clearTimeout(tm);if(r.status===404||r.status===403||r.status>=500)throw Object.assign(new Error('local '+r.status),{_fallback:1});return r.json();})
       .then(r=>{window._elCmdLocal=(window._elCmdLocal||0)+1;window._elCmdLocalMs=Date.now()-t0;if(!r||!r.ok)throw new Error((r&&r.error)||'failed');return r;})
-      .catch(e=>{clearTimeout(tm);if(e&&e._fallback||e&&e.name==='TypeError'||e&&e.name==='AbortError'){console.warn('[local] '+action+' from this PC failed ('+((e&&e.message)||e)+'), asking through Firestore');return _runCmdFs(action,payload,toMs);}throw e;});
+      .catch(e=>{clearTimeout(tm);if(e&&e.name==='TypeError'&&!n)return new Promise(r=>setTimeout(r,1500)).then(()=>go(1));
+        if(e&&e._fallback||e&&e.name==='TypeError'||e&&e.name==='AbortError'){console.warn('[local] '+action+' from this PC failed ('+((e&&e.message)||e)+'), asking through Firestore');return _runCmdFs(action,payload,toMs);}throw e;});};
+    return go(0);
   });
 }
 function _runCmdFs(action,payload,toMs){return new Promise((resolve,reject)=>{
@@ -16448,8 +16461,10 @@ window.candleSVG=function(bars,overlays,markers,opts){
 
   const mcMsg=(P,h)=>{const e=P.el&&P.el.querySelector('[data-mcmsg]');if(!e)return;
     if(h!=null){e.innerHTML=h;return;}
-    if(P.err){e.innerHTML='<span style="color:var(--red)">'+esc(P.err)+'</span><br>is the runner awake? pick the market again to retry';return;}
-    e.innerHTML=(!P.busy&&!(P.bars||[]).length&&P.chart&&P.loaded)?((P.rT!=null)?'no '+esc(P.sym)+' bars before the replay time':'no '+esc(P.sym)+' bars came back from your PC'):'';};
+    const rt='<br><button data-mcretry style="pointer-events:auto;cursor:pointer;margin-top:6px;padding:3px 12px;font:inherit;font-size:11px;color:var(--text);background:var(--bg2);border:1px solid var(--border);border-radius:4px">retry</button>';
+    const wire=()=>{const r=e.querySelector('[data-mcretry]');if(r)r.onclick=ev=>{ev.stopPropagation();mcLoadPane(P);};};
+    if(P.err){e.innerHTML='<span style="color:var(--red)">'+esc(P.err)+'</span><br>is the runner awake?'+rt;wire();return;}
+    e.innerHTML=(!P.busy&&!(P.bars||[]).length&&P.chart&&P.loaded)?((P.rT!=null)?'no '+esc(P.sym)+' bars before the replay time':'no '+esc(P.sym)+' bars came back from your PC'+rt):'';wire();};
   const mcInfo=()=>{if(!mcAlive())return;const e=MC.ov.querySelector('[data-mcstatus]');if(!e)return;const P=MC.P[MC.act];
     if(!MC.LW){e.innerHTML=MC.libErr?'<span style="color:var(--red)">the chart library did not load ('+esc(MC.libErr)+')</span>':'loading the chart&hellip;';return;}
     if(P.err){e.innerHTML='<span style="color:var(--red)">'+esc(P.err)+'</span>';return;}
@@ -17101,12 +17116,21 @@ window.candleSVG=function(bars,overlays,markers,opts){
       if(lr.from<Math.max(6,(lr.to-lr.from)*0.75)&&!P.endLo&&!P.busy&&!P.pend&&now-(P.moreAt||0)>400){P.moreAt=now;mcMore(P);}   // reads the next older stretch most of a screen before the edge
       if((MC.cfg.sync.time||MC.cfg.sync.range)&&mcCnt()>1&&now-(P.userAt||0)<2000)mcTimeSync(P);}};
 
-  const mcLoadPane=async P=>{if(!P.chart)return;P.seq=(P.seq||0)+1;const seq=P.seq;
+  // owner 12-13 ("sometimes I have to reload it to populate"): a pane whose read failed asked once and stayed empty. A failed read
+  // (not a market / day the PC does not hold) now tries again after 2, 5 and 10 s, then shows a retry button.
+  const mcNotHeld=m=>/not found in master|no bars in the padded window/.test(String(m||''));
+  const mcLoadPane=async P=>{if(!P.chart)return;P.seq=(P.seq||0)+1;const seq=P.seq,rn=P.rtN|0;P.rtN=0;if(P.rtT){clearTimeout(P.rtT);P.rtT=null;}
     P.days={};P.pend=false;P.endLo=false;P.busy=true;P.err='';P.moreErr='';P.loaded=false;P.alSig=null;P.jumped=false;P.jumpMiss=null;P.jumpD=null;P.jumpTok=(P.jumpTok||0)+1;P.bars=[];P.all=[];P.M=[];P.nMk=0;
     try{P.cs.setData([]);P.vs.setData([]);P.vw.setData([]);P.cs.setMarkers([]);}catch(_e){}
     mcMsg(P,'<b style="color:var(--text3)">loading '+esc(P.sym)+' '+P.tf+'&hellip;</b>');mcRo(P,null);mcInfo();
     let got=null;const tl0=performance.now();P.loadMs=null;P.drawMs=null;const say=h=>{if(mcAlive()&&P.seq===seq)mcMsg(P,h);};try{got=MC.T?await mcTLoad(P,say):await P.src.load({},say);P.loadMs=performance.now()-tl0;}
-    catch(e){if(!mcAlive()||P.seq!==seq)return;P.busy=false;P.loaded=true;P.err=String(e&&e.message||e);mcMsg(P);mcInfo();return;}
+    catch(e){if(!mcAlive()||P.seq!==seq)return;const em=String(e&&e.message||e);
+      if(rn<3&&!mcNotHeld(em)){const t1=Date.now()+[2,5,10][rn]*1000;
+        const tick=()=>{P.rtT=null;if(!mcAlive()||P.seq!==seq)return;const s=Math.ceil((t1-Date.now())/1000);
+          if(s>0){mcMsg(P,'<b style="color:var(--text3)">'+esc(P.sym)+' '+esc(P.tf)+' did not load ('+esc(em.slice(0,80))+')<br>trying again in '+s+'s</b>');P.rtT=setTimeout(tick,500);return;}
+          P.rtN=rn+1;mcLoadPane(P);};
+        tick();return;}
+      P.busy=false;P.loaded=true;P.err=em;mcMsg(P);mcInfo();return;}
     if(!mcAlive()||P.seq!==seq)return;
     if(MC.T&&MC.T.own0&&!P.src.own&&!(await mcTBasis(P,got))){if(!mcAlive()||P.seq!==seq)return;P.src=mcOwnSrc(MC.T,P.sym);if((TFMIN[P.tf]||1)<(TFMIN[P.src.base]||1))P.tf=P.src.base;P.busy=false;try{mcCtl();}catch(_e){}return mcLoadPane(P);}   // another price basis: the trade's own bars
     if(!mcAlive()||P.seq!==seq)return;P.busy=false;P.loaded=true;const D=(got&&got.days)||{};Object.keys(D).forEach(d=>{P.days[d]=D[d];});
@@ -17122,7 +17146,9 @@ window.candleSVG=function(bars,overlays,markers,opts){
     while(g<(n>=1440?16:8)&&w<100&&mcAlive()&&P.seq===seq&&(P.all||[]).length<need&&!P.endLo){if(P.busy){w++;await new Promise(r=>setTimeout(r,200));continue;}g++;did=true;await mcMore(P,true);P.all=agg(mcRows(P),n);}
     if(did&&mcAlive()&&P.seq===seq){mcDraw(P,P.rT!=null?'stay':'shift');if(P.rT!=null)mcRView(P,'force');}};
   const mcMore=async(P,quiet)=>{if(P.busy||P.endLo||!P.src.more)return;const ds=Object.keys(P.days).sort();if(!ds.length)return;P.busy=true;mcInfo();const seq=P.seq;
-    try{const r=await P.src.more({},ds[0]);if(!mcAlive()||P.seq!==seq)return;const D=(r&&r.days)||{};
+    try{let r=null;for(let k=0;;k++){try{r=await P.src.more({},ds[0]);break;}   // a failed read (not the end of the master) is tried twice more
+        catch(e){if(k>=2||!mcAlive()||P.seq!==seq||mcNotHeld(e&&e.message||e))throw e;await new Promise(q=>setTimeout(q,k?4000:1500));}}
+      if(!mcAlive()||P.seq!==seq)return;const D=(r&&r.days)||{};
       const add=Object.keys(D).filter(d=>!P.days[d]&&d<ds[0]&&((D[d].bars&&D[d].bars.length)||(D[d].ext&&D[d].ext.length)));add.forEach(d=>{P.days[d]=D[d];});
       if(!add.length)P.endLo=true;P.busy=false;if(add.length&&!quiet)P.pend=true;}   // drawn by the frame watcher at a still moment (a 45k-bar redraw is 0.4 s: never in the middle of a drag)
     catch(e){if(!mcAlive()||P.seq!==seq)return;P.busy=false;P.endLo=true;P.moreErr=String(e&&e.message||e);}
