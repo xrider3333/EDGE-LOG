@@ -14018,7 +14018,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     return String(t).replace('T',' ').slice(0,19).replace(/[^0-9: -].*$/,'');};   // seconds kept (10-second bars)
   const splitDays=(bars,ext)=>{const days={};
     const put=(b,isExt)=>{if(!b)return;const t=normT(b.t);if(t.length<16||!isFinite(+b.o))return;const d=t.slice(0,10),m=minOf(t);
-      const D=days[d]||(days[d]={bars:[],ext:[],coarse:false,doc:null}),row={t:t,o:+b.o,h:+b.h,l:+b.l,c:+b.c,v:+b.v||0};if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;
+      const D=days[d]||(days[d]={bars:[],ext:[],coarse:false,doc:null}),row={t:t,o:+b.o,h:+b.h,l:+b.l,c:+b.c,v:+b.v||0};if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;
       if(isExt||m<ANCHOR||m>=960)D.ext.push(row);else D.bars.push(row);};
     (bars||[]).forEach(b=>put(b,false));(ext||[]).forEach(b=>put(b,true));
     const byT=(a,b)=>a.t<b.t?-1:(a.t>b.t?1:0);Object.keys(days).forEach(d=>{days[d].bars.sort(byT);days[d].ext.sort(byT);});
@@ -14924,6 +14924,8 @@ window.candleSVG=function(bars,overlays,markers,opts){
       loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
       // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
       loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
+      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
+      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
       what:()=>''};
     Object.defineProperty(src,'symbol',{enumerable:true,get:()=>sy});
     Object.defineProperty(src,'base',{enumerable:true,get:()=>stk()?'5m':(tenS()?'10s':'1m')});
@@ -15102,7 +15104,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
   const MC_HK={trend:'Alt + T',hline:'Alt + H',hray:'Alt + J',vline:'Alt + V',cross:'Alt + C',fib:'Alt + F',rect:'Alt + Shift + R'};
   const MC_KEYS=[['DRAWINGS',''],['Trend line','Alt + T'],['Horizontal line (at the mouse)','Alt + H'],['Horizontal ray (at the mouse)','Alt + J  or  Ctrl + J'],['Vertical line (at the mouse)','Alt + V'],['Cross line (at the mouse)','Alt + C'],['Fib retracement','Alt + F'],['Rectangle','Alt + Shift + R'],
     ['45 degrees or flat while drawing','hold Shift'],['Move the selected drawing','Arrow keys'],['Copy / paste a drawing','Ctrl + C / Ctrl + V'],['Select several drawings','Ctrl + click'],['Clone a drawing','Ctrl + drag'],['Remove the selected drawing','Delete or Backspace'],['Hide all drawings','Ctrl + Alt + H'],['Cancel','Esc'],['Undo / redo','Ctrl + Z / Ctrl + Y'],
-    ['CHART',''],['Reset chart view','Alt + R'],['Reset time scale','Ctrl + Alt + Q'],['Invert scale','Alt + I'],['Percent scale','Alt + P'],['Log scale','Alt + L'],['Add alert','Alt + A'],['Maximize pane','Alt + Enter'],['Go to date','Alt + G'],['Change symbol','type any letter'],['Change interval','type a number (5, 1h, 10s, 1D)'],['Next / previous chart','Tab / Shift + Tab'],['Fullscreen','Shift + F'],
+    ['CHART',''],['Reset chart view','Alt + R'],['Reset time scale','Ctrl + Alt + Q'],['Invert scale','Alt + I'],['Percent scale','Alt + P'],['Log scale','Alt + L'],['Add alert','Alt + A'],['Maximize pane','Alt + Enter'],['Quick search','Ctrl + K'],['Go to date','Alt + G'],['Change symbol','type any letter'],['Change interval','type a number (5, 1h, 10s, 1D)'],['Next / previous chart','Tab / Shift + Tab'],['Fullscreen','Shift + F'],
     ['Replay: step / play','Arrow left / right, Space'],['Speed meter','Ctrl + Alt + P']];
   const MC_ONE={hline:1,hray:1,vline:1,cross:1,aup:1,adn:1,plabel:1,text:1};   // one click
   const MC_THREE={channel:1,fibext:1};                                           // three clicks
@@ -15315,6 +15317,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
       const st={KeyT:['trend','Trend line: click two points'],KeyF:['fib','Fib retracement: click two points']}[c];
       if(st&&e.altKey&&!e.ctrlKey&&!e.shiftKey){hit();mcTool(st[0]);mcToast(st[1]);return;}
       if(MC.sel&&!MC.R.on&&!e.altKey&&!e.ctrlKey&&/^Arrow(Left|Right|Up|Down)$/.test(e.key)){hit();mcDNudge(e.key);return;}
+      if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&c==='KeyK'){hit();mcQuick();return;}
       if(e.altKey&&!e.ctrlKey&&!e.shiftKey&&c==='KeyG'){hit();if(MC.menuShow){MC.menuShow('goto');setTimeout(()=>{const q=MC.ov.querySelector('[data-mcdate]');if(q){q.focus();try{q.showPicker&&q.showPicker();}catch(_e){}}},30);}return;}
       if(e.key==='Tab'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){const V=mcVis();if(V.length>1){hit();const n=V.length,j=(V.findIndex(Q=>Q.i===MC.act)+(e.shiftKey?n-1:1))%n;mcAct(V[j].i);}return;}
       // TradingView: any letter opens symbol search with it, any number (or a comma) opens the interval box
@@ -15864,6 +15867,26 @@ window.candleSVG=function(bars,overlays,markers,opts){
     inp.addEventListener('input',show);inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();w.remove();}else if(e.key==='Enter'){e.preventDefault();const tf=mcTfParse(inp.value);if(tf&&TFMIN[tf]){w.remove();mcSetTf(tf);}else show();}});
     inp.addEventListener('blur',()=>setTimeout(()=>{if(w.isConnected)w.remove();},150));w.addEventListener('pointerdown',e=>e.stopPropagation());
     show();setTimeout(()=>{try{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}catch(_e){}},0);};
+  // Quick search (TradingView Ctrl+K): one box for intervals, chart types, indicators, drawing tools, settings pages and chart commands
+  const mcQuickItems=()=>{const P=MC.P[MC.act],L=[];const add=(g,t,f)=>L.push({g:g,t:t,f:f});
+    MC_TFS.forEach(tf=>add('Interval',tf,()=>mcSetTf(tf)));MC_TYPES.forEach(q=>add('Chart type',q[1],()=>mcType(q[0])));
+    MC_INDS.forEach(q=>add('Indicator',(MC.cfg.ind[q[0]]?'Remove ':'Add ')+q[1],()=>mcInd(q[0])));
+    MC_DG.forEach(g=>g[2].forEach(t=>{if(t[0]!=='#'&&t[0].charAt(0)!=='-'&&t[0].indexOf('cur:')!==0&&t[0]!=='erase')add('Drawing',t[1],()=>mcTool(t[0]));}));
+    MC_SETT.forEach(t=>add('Settings',t[1],()=>mcSetOpen(t[0])));
+    [['Go to date',()=>{MC.menuShow('goto');}],['Bar replay',()=>mcRPick()],['Reset chart view',()=>mcCmd(P,'reset',{})],['Invert scale',()=>mcCmd(P,'inv',{})],['Log scale',()=>mcCmd(P,'ps:log',{})],['Percent scale',()=>mcCmd(P,'ps:pct',{})],
+     ['Add alert',()=>mcCmd(P,'alert',{})],['Maximize chart',()=>mcCmd(P,'max',{})],['Take a snapshot',()=>mcShot()],['Keyboard shortcuts',()=>mcKeysShow()],['Hide / show drawings',()=>{MC.cfg.dhide=!MC.cfg.dhide;mcSave();MC.P.forEach(Q=>{Q.dirty=true;});mcCtl();}]].forEach(q=>add('Chart',q[0],q[1]));
+    Object.keys(MC_N).forEach(k=>add('Layout',MC_N[k]+' chart'+(MC_N[k]===1?'':'s')+' ('+k+')',()=>mcLay(k)));return L;};
+  const mcQuick=()=>{let w=MC.ov.querySelector('[data-mcquick]');if(w){w.remove();return;}const L=mcQuickItems();w=document.createElement('div');w.setAttribute('data-mcquick','1');
+    w.style.cssText='position:absolute;left:50%;top:12%;transform:translateX(-50%);z-index:86;width:min(460px,94%);background:var(--bg1);border:1px solid var(--border);border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;overflow:hidden';
+    w.innerHTML='<input data-mcqin type="text" placeholder="Search commands, intervals, indicators, drawings, settings" autocomplete="off" spellcheck="false" style="background:var(--bg);color:var(--text);border:0;border-bottom:1px solid var(--border);padding:10px 12px;font-size:13.5px;font-family:inherit;outline:none"><div data-mcqls style="max-height:52vh;overflow:auto;padding:4px"></div>';
+    MC.ov.appendChild(w);const inp=w.querySelector('input'),ls=w.querySelector('[data-mcqls]');let hits=[],sel=0;
+    const draw=()=>{const q=inp.value.trim().toLowerCase().split(/\s+/).filter(Boolean);hits=L.filter(it=>{const s=(it.g+' '+it.t).toLowerCase();return q.every(x=>s.indexOf(x)>=0);}).slice(0,60);if(sel>=hits.length)sel=0;
+      ls.innerHTML=hits.length?hits.map((it,i)=>'<div data-mcqi="'+i+'" style="display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:12.5px;color:var(--text);'+(i===sel?'background:var(--bg2)':'')+'"><span style="flex:1">'+esc(it.t)+'</span><span style="font-size:10.5px;color:var(--text5)">'+it.g+'</span></div>').join(''):'<div style="padding:10px;font-size:12px;color:var(--text4)">Nothing found</div>';};
+    const run=i=>{const it=hits[i];if(!it)return;w.remove();try{it.f();}catch(_e){}};
+    inp.addEventListener('input',()=>{sel=0;draw();});
+    inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();w.remove();}else if(e.key==='Enter'){e.preventDefault();run(sel);}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(hits.length){sel=(sel+(e.key==='ArrowDown'?1:hits.length-1))%hits.length;draw();const el=ls.querySelector('[data-mcqi="'+sel+'"]');if(el)el.scrollIntoView({block:'nearest'});}}});
+    ls.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const d=e.target.closest('[data-mcqi]');if(d)run(+d.getAttribute('data-mcqi'));});
+    inp.addEventListener('blur',()=>setTimeout(()=>{if(w.isConnected)w.remove();},150));draw();setTimeout(()=>{try{inp.focus();}catch(_e){}},0);};
   const mcHovP=()=>{const P=MC.hov!=null?MC.P[MC.hov]:null;return (P&&P.chart&&P.el&&P.el.style.display!=='none')?P:MC.P[MC.act];};
   // TradingView Alt+H / Alt+J / Alt+V / Alt+C: the line drops at once where the mouse is (no click); off the chart: the last bar
   const mcQuickD=(P,tool)=>{if(!P||!P.chart||!(P.bars||[]).length)return;if(MC.cfg.dlock){mcToast('Drawings are locked');return;}let pt=null;
