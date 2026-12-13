@@ -91,6 +91,11 @@ def decide_store(existing, doc, replace_refused):
         return "add"
     if replace_refused and (existing or {}).get("state") == "refused" and (doc or {}).get("state") != "refused":
         return "replace"
+    # an LB-only read (written by the IS / LB series step before the WF replay existed) is replaced by a read that
+    # also covers WF: owner 12-13, runs 595-600 kept a 1F with no walk-forward because the full read was 'left alone'
+    have = set(((existing or {}).get("st") or {}).keys()); new = set(((doc or {}).get("st") or {}).keys())
+    if (existing or {}).get("state") != "refused" and (doc or {}).get("state") != "refused" and have < new:
+        return "replace"
     return "keep"
 
 
@@ -117,7 +122,7 @@ class Store:
                 if act == "keep":
                     return "exists - left alone"
                 M.put(con, path, doc, "sizing_backfill", merge=False)
-                return ("ADDED " if act == "add" else "REPLACED refused ") + path + " (PC store)"
+                return ("ADDED " if act == "add" else "REPLACED ") + path + " (PC store)"
             finally:
                 con.close()
         from tools.fs_mirror import UID

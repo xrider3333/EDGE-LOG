@@ -151,6 +151,15 @@ def main():
                             os.path.join(ROOT, "tools", "sizing_backfill.py"),
                             "--runs", ",".join(x[0] for x in c), "--out", OUT, "--streams", "1"],
                            cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
+        # the WF replay lands in OUT/series; the house series folder (trade rows, stops, the sizing sweep) needs it too
+        import shutil
+        for rid, *_ in c:
+            src = os.path.join(OUT, "series", "%s_wf.json" % rid); dst = os.path.join("C:/EdgeLog/run_series", "%s_wf.json" % rid)
+            if os.path.exists(src) and not os.path.exists(dst):
+                try:
+                    shutil.copy2(src, dst)
+                except Exception as e:
+                    log.write("copy %s failed: %s\n" % (src, e))
         _audit(py, log)
         return r.returncode
     finally:
