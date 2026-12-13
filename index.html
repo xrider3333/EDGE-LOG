@@ -2850,7 +2850,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.32';
+const VERSION='96.33';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2871,6 +2871,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'96.33',date:'2026-12-13',notes:['Charts: Smart Money Concepts like LuxAlgo - swing structure (solid) and internal structure (dashed, size 5) with BOS / CHoCH, swings found the LuxAlgo way, equal highs / lows (EQH / EQL within 0.1 ATR), fair value gaps (auto threshold, gone once filled), premium / equilibrium / discount zones; Colored or Monochrome; each part can be switched off in the settings']},
 {v:'96.32',date:'2026-12-13',notes:['Charts: drawing Visibility like TradingView - each interval unit (seconds, minutes, hours, days, weeks, months) has its own from - to range, so a line can show on 1m to 15m only; a template or the default from the toolbar More menu applies to every selected drawing, and colour / width / style / opacity changes go to the whole selection']},
 {v:'96.31',date:'2026-12-13',notes:['Charts: tidy - a build step had repeated two price-history lines on every chart ship (a ledger-trade day loader 9 times, a no-contract flag 10 times); now once each, same behaviour']},
 {v:'96.30',date:'2026-12-13',notes:['Charts: drawing fills and Fibonacci settings like TradingView - rectangles, circles, ellipses, triangles, channels, pitchforks, regression: Background on / off, fill colour (palette), fill opacity; Fib retracement and extension: levels list (tick on / off, edit each value, 0.236 to 4.236), extend lines right, reverse, prices and levels labels; drawing colour and width now apply to Fib levels; palette closes when the settings open']},
@@ -16939,7 +16940,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     madrid:{in:[],st:[]},
     msb:{in:[['int','zz','Zigzag length',26]],st:[]},
     lsr:{in:[['int','l','Left bars',15],['int','thr','Volume threshold',20]],st:[['col','res','Resistance','#FF0000'],['col','sup','Support','#233dee']]},
-    smc:{in:[['int','len','Swing length',50]],st:[]},
+    smc:{in:[['sel','sty','Style','Colored',mcO(['Colored','Monochrome'])],['chk','int','Internal structure',true],['int','len','Swing length',50],['chk','eq','Equal highs / lows',true],['int','eqn','Bars confirmation',3],['num','eqt','Threshold (ATR)',0.1],['chk','fvg','Fair value gaps',true],['int','fvx','Extend FVG',1],['chk','pd','Premium / discount zones',true]],st:[]},
     rsi:{in:[['int','len','RSI Length',14]],st:[]},
     macd:{in:[['int','f','Fast Length',12],['int','s','Slow Length',26],['int','sig','Signal Smoothing',9]],st:[]},
     stoch:{in:[['int','k','%K Length',14],['int','ks','%K Smoothing',3],['int','d','%D Smoothing',3]],st:[]}};
@@ -17035,7 +17036,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     mcVis().forEach(Q=>{if(Q.chart)mcDraw(Q,'stay');});mcRo(P,null);mcSave();mcCtl();};
   const mcICopy=(i,k)=>{const P=MC.P[i],o=(P.ip||{})[k];MC.P.forEach(Q=>{if(Q===P)return;Q.ip=Object.assign({},Q.ip||{});if(o)Q.ip[k]=JSON.parse(JSON.stringify(o));else delete Q.ip[k];if(Q.chart)mcIsApply(Q);});mcSave();};
   const MC_LEGN={vol:'Vol',hvol:'Heatmap Volume [xdecow]',ma:'CA_-_MA_cross',vwap:'VWAP Session',st:'Supertrend',bb:'BB 20 2',vp:'VP',orb:'Opening range',
-    vwapb:'VWAP bands',cmma:'CM_Ultimate_MA_MTF_V2',madrid:'Madrid Ribbon',msb:'MSB-OB',lsr:'LuxAlgo - Support Resistance',smc:'LuxAlgo - Smart Money Concepts (partial)',rsi:'RSI',macd:'MACD',stoch:'Stoch'};MC_GSOV.forEach(k=>{MC_LEGN[k]=MC_GS[k].sn;});
+    vwapb:'VWAP bands',cmma:'CM_Ultimate_MA_MTF_V2',madrid:'Madrid Ribbon',msb:'MSB-OB',lsr:'LuxAlgo - Support Resistance',smc:'LuxAlgo - Smart Money Concepts',rsi:'RSI',macd:'MACD',stoch:'Stoch'};MC_GSOV.forEach(k=>{MC_LEGN[k]=MC_GS[k].sn;});
   const MC_EYE='<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/>';
   const MC_EYEX=MC_EYE+'<path d="M4 4l16 16" stroke="currentColor" stroke-width="1.6"/>';
   const mcLeg=(P,bar)=>{const S=mcS(P);if(!S.indT)return '';const I=MC.cfg.ind,t=bar.time,hid=P.hid||{},rmv=P.rm||{},ks=Object.keys(MC_LEGN).filter(k=>I[k]&&!rmv[k]);if(!ks.length&&!P.cmp)return '';
@@ -17118,14 +17119,34 @@ window.candleSVG=function(bars,overlays,markers,opts){
     return {lines:lines.slice(-12),obs:obs.filter(o=>!o.mit).slice(-6).concat(obs.filter(o=>o.mit).slice(-3))};};
   // SMC (partial, LuxAlgo style): swing structure (pivots 50) - BOS in the trend's direction, CHoCH against it - and the order
   // block of each break (the extreme candle between the broken swing and the break)
-  const mcSmc=(B,len)=>{const ph=mcPiv(B,len,true),pl=mcPiv(B,len,false),lines=[],obs=[];let tr=0,hi=null,lo=null,a=0,b=0;
-    for(let k=0;k<B.length;k++){while(a<ph.length&&ph[a].k<=k){hi=Object.assign({x:false},ph[a]);a++;}while(b<pl.length&&pl[b].k<=k){lo=Object.assign({x:false},pl[b]);b++;}
-      const c=B[k].close;
-      if(hi&&!hi.x&&c>hi.v){hi.x=true;lines.push({i0:hi.i,i1:k,v:hi.v,bull:true,t:tr===-1?'CHoCH':'BOS'});tr=1;
-        let m=hi.i;for(let j=hi.i;j<k;j++)if(B[j].low<B[m].low)m=j;const e=mcObEnd(B,m,B[m].high,B[m].low,true);obs.push({i0:m,i1:e.i1,top:B[m].high,bot:B[m].low,bull:true,mit:e.mit});}
-      if(lo&&!lo.x&&c<lo.v){lo.x=true;lines.push({i0:lo.i,i1:k,v:lo.v,bull:false,t:tr===1?'CHoCH':'BOS'});tr=-1;
-        let m=lo.i;for(let j=lo.i;j<k;j++)if(B[j].high>B[m].high)m=j;const e=mcObEnd(B,m,B[m].high,B[m].low,false);obs.push({i0:m,i1:e.i1,top:B[m].high,bot:B[m].low,bull:false,mit:e.mit});}}
-    return {lines:lines.slice(-14),obs:obs.filter(o=>!o.mit).slice(-5)};};
+  // SMC (LuxAlgo Smart Money Concepts): legs as LuxAlgo finds them (a high is a swing when no later bar of the next `size` tops it),
+  // swing structure (size 50, solid) and internal structure (size 5, dashed) - BOS with the trend, CHoCH against it, the swing
+  // order block of each break; equal highs / lows (size 3, within 0.1 ATR 200); fair value gaps (auto threshold, removed when
+  // filled); premium / equilibrium / discount zones of the trailing swing range
+  const mcSmcLegs=(B,size)=>{const P=[];let leg=null;for(let k=size;k<B.length;k++){const i=k-size;let mx=-Infinity,mn=Infinity;for(let j=i+1;j<=k;j++){if(B[j].high>mx)mx=B[j].high;if(B[j].low<mn)mn=B[j].low;}
+      const nl=B[i].high>mx?0:(B[i].low<mn?1:leg);if(nl!==leg&&leg!==null){if(nl===0)P.push({i:i,v:B[i].high,k:k,hi:true});else P.push({i:i,v:B[i].low,k:k,hi:false});}leg=nl;}return P;};
+  const mcSmcStr=(B,size,skipLv)=>{const L=mcSmcLegs(B,size),lines=[],brk=[];let tr=0,hi=null,lo=null,a=0;
+    for(let k=1;k<B.length;k++){while(a<L.length&&L[a].k<=k){const q=L[a];if(q.hi)hi={i:q.i,v:q.v,x:false};else lo={i:q.i,v:q.v,x:false};a++;}
+      const c=B[k].close,c1=B[k-1].close;
+      if(hi&&!hi.x&&c>hi.v&&c1<=hi.v&&!(skipLv&&skipLv(true,hi.v))){hi.x=true;lines.push({i0:hi.i,i1:k,v:hi.v,bull:true,t:tr===-1?'CHoCH':'BOS'});brk.push({k:k,p:hi,bull:true});tr=1;}
+      if(lo&&!lo.x&&c<lo.v&&c1>=lo.v&&!(skipLv&&skipLv(false,lo.v))){lo.x=true;lines.push({i0:lo.i,i1:k,v:lo.v,bull:false,t:tr===1?'CHoCH':'BOS'});brk.push({k:k,p:lo,bull:false});tr=-1;}}
+    return {lines:lines,brk:brk,legs:L};};
+  const mcSmc=(B,len,o)=>{o=o||{};const S=mcSmcStr(B,len),obs=[];
+    S.brk.forEach(r=>{const k=r.k,p=r.p;if(r.bull){let m=p.i;for(let j=p.i;j<k;j++)if(B[j].low<B[m].low)m=j;const e=mcObEnd(B,m,B[m].high,B[m].low,true);obs.push({i0:m,i1:e.i1,top:B[m].high,bot:B[m].low,bull:true,mit:e.mit});}
+      else{let m=p.i;for(let j=p.i;j<k;j++)if(B[j].high>B[m].high)m=j;const e=mcObEnd(B,m,B[m].high,B[m].low,false);obs.push({i0:m,i1:e.i1,top:B[m].high,bot:B[m].low,bull:false,mit:e.mit});}});
+    const R={lines:S.lines.slice(-14),obs:obs.filter(q=>!q.mit).slice(-5),ilines:[],eq:[],fvg:[],pd:null,mono:o.sty==='Monochrome'};
+    if(o.int!==false){const lv={};S.legs.forEach(q=>{lv[(q.hi?'h':'l')+q.v]=1;});R.ilines=mcSmcStr(B,5,(up,v)=>!!lv[(up?'h':'l')+v]).lines.slice(-30);}
+    if(o.eq!==false){let tr=0,atr=null;const A=[];for(let i=0;i<B.length;i++){const b=B[i],pc=i?B[i-1].close:b.close,t=Math.max(b.high-b.low,Math.abs(b.high-pc),Math.abs(b.low-pc));atr=atr==null?t:(atr*199+t)/200;A.push(atr);}
+      const E=mcSmcLegs(B,Math.max(1,o.eqn|0||3)),th=+o.eqt||0.1;let ph=null,pl=null;
+      E.forEach(q=>{const prev=q.hi?ph:pl;if(prev&&Math.abs(q.v-prev.v)<th*A[q.k])R.eq.push({i0:prev.i,i1:q.i,v0:prev.v,v1:q.v,hi:q.hi});if(q.hi)ph=q;else pl=q;});R.eq=R.eq.slice(-8);}
+    if(o.fvg!==false){let cum=0;const ext=Math.max(0,o.fvx|0);for(let i=2;i<B.length;i++){const l=B[i-1],dp=(l.close-l.open)/(l.open*100);cum+=Math.abs(dp);const thr=cum/i*2;
+        if(B[i].low>B[i-2].high&&l.close>B[i-2].high&&dp>thr)R.fvg.push({i0:i-1,top:B[i].low,bot:B[i-2].high,bull:true});
+        if(B[i].high<B[i-2].low&&l.close<B[i-2].low&&-dp>thr)R.fvg.push({i0:i-1,top:B[i-2].low,bot:B[i].high,bull:false});}
+      R.fvg=R.fvg.filter(f=>{for(let j=f.i0+2;j<B.length;j++){if(f.bull?B[j].low<f.bot:B[j].high>f.top)return false;}return true;}).map(f=>Object.assign(f,{i1:Math.min(B.length-1,f.i0+1+ext)})).slice(-12);}
+    if(o.pd!==false&&S.legs.length){let th=null,tl=null;S.legs.forEach(q=>{if(q.hi)th={i:q.i,v:q.v};else tl={i:q.i,v:q.v};});
+      if(th&&tl){let top=th.v,bot=tl.v,it=th.i,ib=tl.i;for(let j=Math.min(th.i,tl.i);j<B.length;j++){if(j>th.i&&B[j].high>top){top=B[j].high;it=j;}if(j>tl.i&&B[j].low<bot){bot=B[j].low;ib=j;}}
+        R.pd={i0:Math.max(it,ib),top:top,bot:bot};}}
+    return R;};
   // Support and Resistance Levels with Breaks (LuxAlgo, left 15 / right 15, volume threshold 20): the last pivot high / low as
   // step lines; a close through one with the volume oscillator (EMA 5 vs EMA 10 of volume) over 20 is a break (B)
   const mcLsr=(B,len,thr)=>{const ph=mcPiv(B,len,true),pl=mcPiv(B,len,false),vo5=mcEmaV(B.map(b=>+b.volume||0),5),vo10=mcEmaV(B.map(b=>+b.volume||0),10);
@@ -17178,7 +17199,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
       MC_MAD.forEach((L,j)=>{const e=mcEmaV(c,L);sd(P.mad[j],mcLD(B,e,i=>{const up=i>0&&e[i]>=e[i-1],ab=e[i]>=ref[i];return ab?(up?'rgba(0,255,0,.7)':'rgba(128,0,0,.75)'):(up?'rgba(0,128,0,.75)':'rgba(255,0,0,.7)');}));});}
     else if(P.mad)P.mad.forEach(s=>sd(s,[]));
     if(I.msb&&B.length>30)P.zz=mcMsb(B,Math.max(2,mcIP(P,'msb').zz|0));
-    if(I.smc&&B.length>110)P.smc=mcSmc(B,Math.max(2,mcIP(P,'smc').len|0));
+    if(I.smc&&B.length>110){const o=mcIP(P,'smc');P.smc=mcSmc(B,Math.max(2,o.len|0),o);}
     if(I.lsr&&B.length>32){if(!P.lsrR){P.lsrR=mcLn(P,'#FF0000',2);P.lsrS=mcLn(P,'#233dee',2);}const lp=mcIP(P,'lsr'),L=mcLsr(B,Math.max(2,lp.l|0),+lp.thr);P.lsrMk=L.mk;
       const step=(A,cc)=>B.map((b,i)=>{const p=A[i],nx=A[i+1];if(p.v==null)return {time:b.time};return {time:b.time,value:p.v,color:(nx&&nx.ch)?'rgba(0,0,0,0)':cc};});
       sd(P.lsrR,step(L.R,mcC(lp.res)));sd(P.lsrS,step(L.S,mcC(lp.sup)));}else{sd(P.lsrR,[]);sd(P.lsrS,[]);}
@@ -17190,7 +17211,17 @@ window.candleSVG=function(bars,overlays,markers,opts){
       (o.lines||[]).forEach(l=>{const y=yOf(l.v);if(y==null)return;const a=xL(l.i0),z=xR(l.i1);if(z<0||a>pw)return;const c=l.bull?G:Rd;
         g.strokeStyle=rgba(c,0.85);g.lineWidth=1;g.setLineDash([4,3]);g.beginPath();g.moveTo(a,y);g.lineTo(z,y);g.stroke();g.setLineDash([]);
         g.fillStyle=c;g.fillText(l.t,(a+z)/2,y+(l.bull?-7:7));});};
-    draw(P.zz,null);draw(P.smc,'mono');g.textAlign='left';};
+    draw(P.zz,null);
+    const S=P.smc;if(S){const G=S.mono?'#b2b5be':'#089981',Rd=S.mono?'#5d606b':'#F23645',BB=P.bars||[];
+      if(S.pd){const z=pw,a=Math.max(0,xL(S.pd.i0)),T=S.pd.top,Bo=S.pd.bot,Z=[[T,0.95*T+0.05*Bo,Rd,'Premium'],[0.525*T+0.475*Bo,0.525*Bo+0.475*T,'#878b94','Equilibrium'],[0.95*Bo+0.05*T,Bo,G,'Discount']];
+        if(a<z)Z.forEach(q=>{const y0=yOf(q[0]),y1=yOf(q[1]);if(y0==null||y1==null)return;g.fillStyle=rgba(q[2],0.2);g.fillRect(a,Math.min(y0,y1),z-a,Math.abs(y1-y0));g.fillStyle=q[2];g.textAlign='right';g.fillText(q[3],z-4,(y0+y1)/2);g.textAlign='center';});}
+      (S.fvg||[]).forEach(f=>{const y0=yOf(f.top),y1=yOf(f.bot);if(y0==null||y1==null)return;const a=xL(f.i0),z=xR(f.i1);if(z<0||a>pw)return;g.fillStyle=rgba(f.bull?'#00ff68':'#ff0008',0.3);g.fillRect(a,Math.min(y0,y1),z-a,Math.abs(y1-y0));});
+      (S.ilines||[]).forEach(l=>{const y=yOf(l.v);if(y==null)return;const a=xL(l.i0),z=xR(l.i1);if(z<0||a>pw)return;const c=l.bull?G:Rd;g.strokeStyle=rgba(c,0.8);g.lineWidth=1;g.setLineDash([3,3]);g.beginPath();g.moveTo(a,y);g.lineTo(z,y);g.stroke();g.setLineDash([]);
+        g.font='8.5px '+th.font;g.fillStyle=c;g.fillText(l.t,(a+z)/2,y+(l.bull?-6:6));g.font='9.5px '+th.font;});
+      (S.obs||[]).forEach(b=>{const y0=yOf(b.top),y1=yOf(b.bot);if(y0==null||y1==null)return;const a=xL(b.i0),z=xR(b.i1);if(z<0||a>pw)return;const c=b.bull?'#1848cc':'#b22833';g.fillStyle=rgba(c,0.2);g.fillRect(a,y0,z-a,y1-y0);g.strokeStyle=rgba(c,0.5);g.lineWidth=1;g.strokeRect(a+0.5,y0+0.5,Math.max(0,z-a-1),Math.max(0,y1-y0-1));});
+      (S.lines||[]).forEach(l=>{const y=yOf(l.v);if(y==null)return;const a=xL(l.i0),z=xR(l.i1);if(z<0||a>pw)return;const c=l.bull?G:Rd;g.strokeStyle=c;g.lineWidth=1;g.beginPath();g.moveTo(a,y);g.lineTo(z,y);g.stroke();g.fillStyle=c;g.fillText(l.t,(a+z)/2,y+(l.bull?-7:7));});
+      (S.eq||[]).forEach(q=>{const y0=yOf(q.v0),y1=yOf(q.v1);if(y0==null||y1==null)return;const a=xL(q.i0),z=xL(q.i1);if(z<0||a>pw)return;const c=q.hi?Rd:G;g.strokeStyle=c;g.lineWidth=1;g.setLineDash([2,2]);g.beginPath();g.moveTo(a,y0);g.lineTo(z,y1);g.stroke();g.setLineDash([]);g.fillStyle=c;g.fillText(q.hi?'EQH':'EQL',(a+z)/2,(y0+y1)/2+(q.hi?-7:7));});}
+    g.textAlign='left';};
 
   // ── OSCILLATOR PANES (TradingView: RSI, MACD, Stoch each in its own pane under the price): one small chart per study, stacked
   // under the pane's price chart, on the same bars, scrolled / zoomed / crosshaired with it; the bottom one carries the time axis ──
@@ -17804,6 +17835,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     sel:MC.sel?MC.sel.id:null,alerts:MC.alerts||0,tool:MC.tool,tz:MC.cfg.tz,wl:!!MC.cfg.wl,wlq:Object.keys(MC.wlq||{}).length,draw:Object.keys(MC.D||{}).reduce((a,k)=>a+MC.D[k].length,0),types:MC.P.map(P=>P.type),
     replay:{on:!!MC.R.on,pick:!!MC.R.pick,play:!!MC.R.play,spd:MC.R.spd,lead:MC.R.lead,T:MC.R.T}}:null;
   window._mcPickT=k=>mcPick(k);
+  window._mcSmcN=i=>{const P=MC.P&&MC.P[i];const S=P&&P.smc;return S?{sw:S.lines.length,int:S.ilines.length,eq:S.eq.length,fvg:S.fvg.length,ob:S.obs.length,pd:S.pd?[+S.pd.top.toFixed(2),+S.pd.bot.toFixed(2)]:null,last:S.lines.slice(-3).map(l=>l.t+(l.bull?'+':'-')),ilast:S.ilines.slice(-4).map(l=>l.t+(l.bull?'+':'-'))}:null;};
   window._mcReplayAt=(i,k)=>{const P=MC.P&&MC.P[i];if(P)mcRStart(P,k);};   // test hook: start a replay at bar k of pane i
 })();
 
