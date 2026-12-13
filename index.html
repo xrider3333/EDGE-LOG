@@ -15032,14 +15032,14 @@ window.candleSVG=function(bars,overlays,markers,opts){
     if(c.sync&&typeof c.sync==='object')['sym','tf','xh','time','range'].forEach(k=>{if(typeof c.sync[k]==='boolean')d.sync[k]=c.sync[k];});
     if(typeof c.eth==='boolean')d.eth=c.eth;
     if(Array.isArray(c.ial))d.ial=c.ial.filter(q=>q&&typeof q==='object'&&q.id&&q.k).slice(0,100);
-    ['dmag','dstay','dlock','dhide','ihide','phide'].forEach(k=>{if(typeof c[k]==='boolean')d[k]=c[k];});if(['cross','dot','arrow'].indexOf(c.cur)>=0)d.cur=c.cur;
+    ['dmag','dstay','dlock','dhide','ihide','phide'].forEach(k=>{if(typeof c[k]==='boolean')d[k]=c[k];});if(c.dmag==='weak'||c.dmag==='strong')d.dmag=c.dmag;if(c.dmagM==='weak'||c.dmagM==='strong')d.dmagM=c.dmagM;if(['cross','dot','arrow'].indexOf(c.cur)>=0)d.cur=c.cur;
     if(c.dg&&typeof c.dg==='object'){d.dg={};Object.keys(c.dg).forEach(g=>{if(MC_DGDEF[g]&&typeof c.dg[g]==='string')d.dg[g]=c.dg[g];});}
     if(Array.isArray(c.fav))d.fav=c.fav.filter(k=>typeof k==='string').slice(0,20);if(c.set&&typeof c.set==='object')d.set=c.set;
     if(c.ind&&typeof c.ind==='object')Object.keys(d.ind).forEach(k=>{if(typeof c.ind[k]==='boolean')d.ind[k]=c.ind[k];});
     if(c.sz&&typeof c.sz==='object'){d.sz={};Object.keys(c.sz).forEach(k=>{const z=c.sz[k],L=MC_LAYS[k],ok=a=>Array.isArray(a)&&a.every(v=>typeof v==='number'&&v>0&&isFinite(v));if(L&&z&&ok(z.c)&&ok(z.r)&&z.c.length===L.c.length&&z.r.length===L.r.length){d.sz[k]={c:z.c,r:z.r};['cl','rl'].forEach(f=>{const m=z[f];if(m&&typeof m==='object'&&!Array.isArray(m)){const o={};Object.keys(m).forEach(i=>{if(/^\d+$/.test(i)&&typeof m[i]==='number'&&isFinite(m[i])&&m[i]>=0&&m[i]<=1)o[i]=m[i];});if(Object.keys(o).length)d.sz[k][f]=o;}});}});}
     if(!(c.v>=3)){const off=o=>{if(o&&typeof o==='object'){delete o.exec;delete o.extl;}};off(d.set);d.panes.forEach(p=>off(p.set));}
     if(+c.act>=0&&+c.act<MC_NP)d.act=+c.act|0;return d;};
-  const mcSnap=()=>({dg:MC.cfg.dg||{},fav:MC.cfg.fav||[],cur:MC.cfg.cur||'cross',dmag:!!MC.cfg.dmag,dstay:!!MC.cfg.dstay,dlock:!!MC.cfg.dlock,dhide:!!MC.cfg.dhide,ihide:!!MC.cfg.ihide,phide:!!MC.cfg.phide,ial:MC.cfg.ial||[],set:MC.cfg.set||{},lay:(MC.T&&MC.T.origLay)||MC.cfg.lay,act:(MC.T&&MC.T.origLay)?(MC.T.origAct|0):MC.act,v:3,panes:MC.P.map(P=>({sym:(MC.T&&MC.T.orig&&MC.T.orig[P.i])?MC.T.orig[P.i].sym:P.sym,tf:(MC.T&&MC.T.orig&&MC.T.orig[P.i]&&P.i===0)?MC.T.orig[0].tf:(P.tfWas||P.tf),type:P.type||'candles',ps:P.ps||'',inv:!!P.inv,sl:!!P.sl,cmp:P.cmp||'',set:P.set||{},ip:P.ip||{},rm:Object.keys(P.rm||{}).filter(k=>P.rm[k]),hid:Object.keys(P.hid||{}).filter(k=>P.hid[k]),oo:(P.oo||[]).slice(),vpane:!!P.vpane})),sync:MC.cfg.sync,eth:MC.cfg.eth,tz:MC.cfg.tz,wl:MC.cfg.wl,ind:MC.cfg.ind,sz:MC.cfg.sz||{}});
+  const mcSnap=()=>({dg:MC.cfg.dg||{},fav:MC.cfg.fav||[],cur:MC.cfg.cur||'cross',dmag:MC.cfg.dmag||false,dmagM:MC.cfg.dmagM||'weak',dstay:!!MC.cfg.dstay,dlock:!!MC.cfg.dlock,dhide:!!MC.cfg.dhide,ihide:!!MC.cfg.ihide,phide:!!MC.cfg.phide,ial:MC.cfg.ial||[],set:MC.cfg.set||{},lay:(MC.T&&MC.T.origLay)||MC.cfg.lay,act:(MC.T&&MC.T.origLay)?(MC.T.origAct|0):MC.act,v:3,panes:MC.P.map(P=>({sym:(MC.T&&MC.T.orig&&MC.T.orig[P.i])?MC.T.orig[P.i].sym:P.sym,tf:(MC.T&&MC.T.orig&&MC.T.orig[P.i]&&P.i===0)?MC.T.orig[0].tf:(P.tfWas||P.tf),type:P.type||'candles',ps:P.ps||'',inv:!!P.inv,sl:!!P.sl,cmp:P.cmp||'',set:P.set||{},ip:P.ip||{},rm:Object.keys(P.rm||{}).filter(k=>P.rm[k]),hid:Object.keys(P.hid||{}).filter(k=>P.hid[k]),oo:(P.oo||[]).slice(),vpane:!!P.vpane})),sync:MC.cfg.sync,eth:MC.cfg.eth,tz:MC.cfg.tz,wl:MC.cfg.wl,ind:MC.cfg.ind,sz:MC.cfg.sz||{}});
   const mcI=P=>{const I=MC.cfg.ind,o={};Object.keys(I).forEach(k=>{o[k]=!!I[k]&&!MC.cfg.ihide&&!(P&&P.hid&&P.hid[k])&&!(P&&P.rm&&P.rm[k])&&(!P||!P.tf||mcVisOk(P,k));});return o;};
   const mcSave=()=>{try{localStorage.setItem('el_mc',JSON.stringify(mcSnap()));}catch(_e){}};
   const mcCol=k=>{const th=MC.th;return ({muted:th.text4,text3:th.text3,text4:th.text4,green:th.green,red:th.red,sell:mono()?th.text4:th.red,blue:th.blue})[k]||k;};
@@ -15196,11 +15196,11 @@ window.candleSVG=function(bars,overlays,markers,opts){
           +'<div style="display:flex;align-items:center"><button type="button" data-mctool="zoomin" title="Zoom in: click the start and the end of the stretch" aria-label="Zoom in" style="'+tb+'">'+mcSvg(MC_TI.zoomin,17)+'</button><span style="width:9px"></span></div>'
           +'<div style="display:flex;align-items:center"><button type="button" data-mczout title="Zoom out" aria-label="Zoom out" style="'+tb+'">'+mcSvg('<circle cx="10" cy="10" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14.5 14.5L21 21M7 10h6" stroke="currentColor" stroke-width="1.6"/>',17)+'</button><span style="width:9px"></span></div>'
           +'<div style="width:20px;border-top:1px solid var(--border);margin:3px 0"></div>'
-          +[['dmag','Magnet: points snap to the nearest open / high / low / close','<path d="M6 4v8a6 6 0 0012 0V4h-4v8a2 2 0 01-4 0V4z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 7h4M14 7h4" stroke="currentColor" stroke-width="1.6"/>'],
+          +[['dmag','Magnet (weak / strong in the arrow menu; hold Ctrl while drawing for a magnet now)','<path d="M6 4v8a6 6 0 0012 0V4h-4v8a2 2 0 01-4 0V4z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 7h4M14 7h4" stroke="currentColor" stroke-width="1.6"/>'],
             ['dstay','Stay in drawing mode: the tool stays on after a drawing','<path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="19" cy="19" r="2.5" fill="currentColor"/>'],
             ['dlock','Lock all drawings','<rect x="5" y="11" width="14" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 11V8a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="1.6"/>'],
             ['dhide','Hide all drawings','<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 4l16 16" stroke="currentColor" stroke-width="1.6"/>']]
-            .map(q=>'<div'+(q[0]==='dhide'?' data-mcdgw="hide"':'')+' style="display:flex;align-items:center"><button type="button" data-mcdtog="'+q[0]+'" title="'+q[1]+'" aria-label="'+q[1]+'" style="'+tb+'">'+mcSvg(q[2],17)+'</button>'+(q[0]==='dhide'?'<button type="button" data-mcdgb="hide" title="hide options" aria-haspopup="true" style="background:transparent;border:0;color:var(--text5);width:9px;height:30px;padding:0;cursor:pointer;font-size:8px">&#9656;</button>':'<span style="width:9px"></span>')+'</div>').join('')
+            .map(q=>{const fo=q[0]==='dhide'?'hide':(q[0]==='dmag'?'mag':'');return '<div'+(fo?' data-mcdgw="'+fo+'"':'')+' style="display:flex;align-items:center"><button type="button" data-mcdtog="'+q[0]+'" title="'+q[1]+'" aria-label="'+q[1]+'" style="'+tb+'">'+mcSvg(q[2],17)+'</button>'+(fo?'<button type="button" data-mcdgb="'+fo+'" title="'+(fo==='mag'?'magnet options':'hide options')+'" aria-haspopup="true" style="background:transparent;border:0;color:var(--text5);width:9px;height:30px;padding:0;cursor:pointer;font-size:8px">&#9656;</button>':'<span style="width:9px"></span>')+'</div>';}).join('')
           +'<div data-mcdgw="del" style="display:flex;align-items:center"><button type="button" data-mcclear title="Remove drawings" aria-label="Remove drawings" style="'+tb+'">'+mcSvg('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="1.6"/>',17)+'</button>'
             +'<button type="button" data-mcdgb="del" title="remove drawings / indicators" aria-haspopup="true" style="background:transparent;border:0;color:var(--text5);width:9px;height:30px;padding:0;cursor:pointer;font-size:8px">&#9656;</button></div>'
           +'<div data-mcfav style="display:none;flex-direction:column;align-items:center;gap:2px;border-top:1px solid var(--border);margin-top:3px;padding-top:3px"></div></div>'
@@ -15278,6 +15278,8 @@ window.candleSVG=function(bars,overlays,markers,opts){
       else if(a.mctpls!=null){mcItSave();}else if(a.mctpll!=null){menuShow(null);mcItLoad(a.mctpll);}else if(a.mctpld!=null){mcItDel(a.mctpld);}
       else if(a.mcdpick){menuShow(null);mcPick(a.mcdpick);}
       else if(a.mcdfav){const f=MC.cfg.fav||(MC.cfg.fav=[]),i=f.indexOf(a.mcdfav);if(i>=0)f.splice(i,1);else f.push(a.mcdfav);mcSave();mcFav();const o=ov.querySelector('[data-mcdgb="'+MC.dgOpen+'"]');if(o)mcDgFill(o);}
+      else if(a.mcdtog==='dmag'){MC.cfg.dmag=MC.cfg.dmag?false:(MC.cfg.dmagM==='strong'?'strong':'weak');mcSave();MC.P.forEach(P=>{P.dirty=true;});mcCtl();mcToast(MC.cfg.dmag?(MC.cfg.dmag==='strong'?'Strong magnet on':'Weak magnet on'):'Magnet off');}
+      else if(a.mcmagk){menuShow(null);const k=a.mcmagk;MC.cfg.dmagM=k;MC.cfg.dmag=(mcMagBase()===k)?false:k;mcSave();MC.P.forEach(P=>{P.dirty=true;});mcCtl();}
       else if(a.mcdtog){MC.cfg[a.mcdtog]=!MC.cfg[a.mcdtog];if(a.mcdtog==='dlock'&&MC.cfg.dlock&&MC.sel)mcDSel(null);mcSave();MC.P.forEach(P=>{P.dirty=true;});mcCtl();}
       else if(b.hasAttribute('data-mczout'))mcZoomOut();
       else if(a.mchidek){menuShow(null);const h=a.mchidek,all=!!MC.cfg.dhide&&!!MC.cfg.ihide&&!!MC.cfg.phide;if(h==='draw')MC.cfg.dhide=!MC.cfg.dhide;else if(h==='ind')MC.cfg.ihide=!MC.cfg.ihide;else if(h==='pos')MC.cfg.phide=!MC.cfg.phide;else{MC.cfg.dhide=!all;MC.cfg.ihide=!all;MC.cfg.phide=!all;}if(MC.cfg.dhide&&MC.sel)mcDSel(null);mcSave();mcVis().forEach(Q=>{Q.dirty=true;if(Q.chart)mcDraw(Q,'stay');});mcCtl();}
@@ -15355,7 +15357,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     document.addEventListener('keydown',mcKey0,true);MC.key0=mcKey0;
     // Chrome on Windows focuses its own menu when Alt is released: swallow that keyup after one of our Alt keys
     MC.keyUp=e=>{if(e.key==='Alt'&&MC.altEat){e.preventDefault();MC.altEat=false;}};document.addEventListener('keyup',MC.keyUp,true);
-    ov.addEventListener('pointermove',e=>{MC.mxy={x:e.clientX,y:e.clientY};const pe=e.target&&e.target.closest&&e.target.closest('[data-mcpane]');MC.hov=pe?+pe.getAttribute('data-mcpane'):null;},{capture:true,passive:true});
+    ov.addEventListener('pointermove',e=>{MC.mxy={x:e.clientX,y:e.clientY};const pe=e.target&&e.target.closest&&e.target.closest('[data-mcpane]');MC.hov=pe?+pe.getAttribute('data-mcpane'):null;if(!MC.hovRaf)MC.hovRaf=requestAnimationFrame(mcHov);},{capture:true,passive:true});
     document.addEventListener('keydown',MC.key,true);
     MC.rs=()=>{clearTimeout(MC.rst);MC.rst=setTimeout(()=>{if(mcAlive()){mcLayApply();if(MC.T)mcTBar();}},120);};window.addEventListener('resize',MC.rs);
     ov.addEventListener('pointerdown',e=>{const d=e.target&&e.target.closest&&e.target.closest('[data-mcsplit]');if(d&&e.button===0)mcSplitDown(e,d);},true);
@@ -15486,9 +15488,15 @@ window.candleSVG=function(bars,overlays,markers,opts){
     if(l<=0)return B[0].time+l*n;if(l>=L)return B[L].time+(l-L)*n;const i=Math.floor(l);return Math.round(B[i].time+(l-i)*(B[i+1].time-B[i].time));};
   const mcPt=(P,e)=>{const r=(P.oc||P.el).getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const t=mcX2T(P,x);let v=null;try{v=P.cs.coordinateToPrice(y);}catch(_e){}
     if(t==null||v==null||!isFinite(v))return null;
-    if(MC.cfg.dmag&&MC.tool&&MC.tool!=='cursor'){const B=P.bars||[],i=snap(B,t);if(i!=null&&B[i]){const b=B[i];let best=b.close,bd=1e18;[b.open,b.high,b.low,b.close].forEach(q=>{const dd=Math.abs(q-v);if(dd<bd){bd=dd;best=q;}});
-      const yq=P.cs.priceToCoordinate(best);if(yq!=null&&Math.abs(yq-y)<=30)return {t:b.time,v:+best.toFixed(2)};}}
+    MC.snapHit=false;const md=((MC.tool&&MC.tool!=='cursor')||MC.dragA)?mcMagOf(e):'';
+    if(md){const B=P.bars||[],i=snap(B,t);if(i!=null&&B[i]){const b=B[i];let best=b.close,bd=1e18;[b.open,b.high,b.low,b.close].forEach(q=>{const dd=Math.abs(q-v);if(dd<bd){bd=dd;best=q;}});
+      const yq=P.cs.priceToCoordinate(best);if(yq!=null&&(md==='strong'||Math.abs(yq-y)<=30)){MC.snapHit=true;return {t:b.time,v:+best.toFixed(2)};}}}
     return {t:Math.round(t),v:+(+v).toFixed(2)};};
+  // owner note 12-13 (magnet "doesn't work"): TradingView weak magnet (snaps to the bar's open / high / low / close near the cursor),
+  // strong magnet (always the nearest of the four); Ctrl held while drawing turns it on (strong) / off for that moment; dragging an
+  // anchor of a drawing snaps too, and a dot shows the point the magnet will use before the click
+  const mcMagBase=()=>{const m=MC.cfg.dmag;return m===true||m==='weak'?'weak':(m==='strong'?'strong':'');};
+  const mcMagOf=e=>{const b=mcMagBase();return (e&&e.ctrlKey&&!MC.dragA)?(b?'':'strong'):b;};
   // ── CHART SETTINGS (TradingView: the gear, or right-click the chart > Settings). Per pane; Apply to all copies them to every pane;
   // templates are named copies. HARD LIMIT (owner 12-12): no order controls here - the TradingView trading items that place or
   // change orders are shown greyed, "not available: this chart never places orders". ──
@@ -15699,13 +15707,15 @@ window.candleSVG=function(bars,overlays,markers,opts){
     const it='background:transparent;border:0;color:var(--text2);height:30px;padding:0 12px;border-radius:5px;cursor:pointer;font-family:inherit;font-size:12px;text-align:left;display:flex;align-items:center;gap:10px;width:100%';
     c.style.cssText='position:fixed;z-index:90;min-width:250px;background:var(--bg1);border:1px solid var(--border);border-radius:8px;padding:5px;box-shadow:0 10px 30px rgba(0,0,0,.45);display:flex;flex-direction:column';
     const el=P.chEl||P.el,R=el.getBoundingClientRect();let psw=0,tsh=0,lsw=mcLW(P);try{psw=mcRW(P);tsh=P.chart.timeScale().height();}catch(_e){}
-    const zone=(lsw?e.clientX<R.left+lsw:e.clientX>R.right-psw)?'price':(e.clientY>R.bottom-tsh&&e.clientY<=R.bottom?'time':'chart');
+    const zone=e._plus?'plus':((lsw?e.clientX<R.left+lsw:e.clientX>R.right-psw)?'price':(e.clientY>R.bottom-tsh&&e.clientY<=R.bottom?'time':'chart'));
     let px=null;try{px=P.cs.coordinateToPrice(e.clientY-R.top);}catch(_e){}const pr=mcPr(P),pxs=(px!=null&&isFinite(px))?(+px).toFixed(pr):'';
     const B=(k,lab,key,on,dis)=>'<button type="button" data-mcctxk="'+k+'"'+(dis?' disabled title="'+MC_NOORD+'"':'')+' style="'+it+(dis?';opacity:.45;cursor:not-allowed':'')+'"><span style="width:14px;color:var(--text3)">'+(on?'&#10003;':'')+'</span><span style="flex:1 1 0">'+lab+'</span>'+(key?'<span style="color:var(--text5);font-size:10.5px">'+key+'</span>':'')+'</button>';
     const sep='<div style="border-top:1px solid var(--border);margin:4px 0"></div>';
     const vb=x=>x==='value'||x==='both',lb=x=>x==='line'||x==='both';
     const nD=mcDGet(mcMk(P)).length,nI=Object.keys(MC.cfg.ind).filter(q=>MC.cfg.ind[q]&&!(P.rm||{})[q]).length,S=mcS(P);
-    if(zone==='price')c.innerHTML=B('auto','Auto (fits data to screen)','',true)+B('inv','Invert scale','Alt + I',!!P.inv)+sep
+    if(zone==='plus')c.innerHTML=(pxs?B('alert','Add alert on '+esc(P.sym)+' at '+pxs+'...','Alt + A'):'')+(pxs?B('hlpx','Draw horizontal line at '+pxs,'Alt + H'):'')+(pxs?B('copy','Copy price '+pxs,''):'')+sep
+      +B('x','Buy 1 '+esc(P.sym)+(pxs?' @ '+pxs+' limit':''),'',false,true)+B('x','Sell 1 '+esc(P.sym)+(pxs?' @ '+pxs+' stop':''),'',false,true)+B('x','Add order on '+esc(P.sym)+(pxs?' at '+pxs:'')+'...','',false,true);
+    else if(zone==='price')c.innerHTML=B('auto','Auto (fits data to screen)','',true)+B('inv','Invert scale','Alt + I',!!P.inv)+sep
       +B('ps:','Regular','',!P.ps)+B('ps:pct','Percent','Alt + P',P.ps==='pct')+B('ps:idx','Indexed to 100','',P.ps==='idx')+B('ps:log','Logarithmic','Alt + L',P.ps==='log')+sep
       +B('sl',P.sl?'Move scale to right':'Move scale to left','',false)+sep
       +'<div style="font-size:10px;color:var(--text5);letter-spacing:.6px;padding:4px 12px">LABELS</div>'+B('lb:symLbl:v','Symbol last price label','',vb(S.symLbl))+B('lb:pdc:v','Previous day close price label','',vb(S.pdc))+B('lb:hl:v','High and low price labels','',vb(S.hl))+B('lbI','Indicators and financials value labels','',S.indLbl==='value')
@@ -15735,6 +15745,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     else if(k==='eth'||k==='rth'){if((k==='eth')!==!!MC.cfg.eth)mcEth();}
     else if(k==='copy'){const v=o.px!=null?(+o.px).toFixed(mcPr(P)):'';try{navigator.clipboard.writeText(v);}catch(_e){}mcToast('Copied <b>'+v+'</b>');}
     else if(k==='alert')mcAlertNew(o.px);
+    else if(k==='hlpx'){if(o.px==null||!isFinite(o.px)||!(P.bars||[]).length)return;if(MC.cfg.dlock){mcToast('Drawings are locked');return;}const d={t:'hline',p:[{t:o.t!=null?o.t:P.bars[P.bars.length-1].time,v:+(+o.px).toFixed(mcPr(P))}]};mcAddD(P,d);mcDSel({m:mcMk(P),id:d.id});MC.P.forEach(Q=>{Q.dirty=true;});}
     else if(k==='vlock'){MC.vlock=MC.vlock!=null?null:o.t;MC.P.forEach(Q=>{Q.dirty=true;});}
     else if(k==='max'){MC.max=MC.max!=null?null:P.i;mcLayApply();mcCtl();}
     else if(k.indexOf('lb:')===0){const q=k.split(':'),key=q[1],bit=q[2],S=mcS(P),cur=S[key]||'hidden';let v=cur==='both',l=cur==='line'||v,va=cur==='value'||v;if(bit==='v')va=!va;else l=!l;
@@ -15769,15 +15780,28 @@ window.candleSVG=function(bars,overlays,markers,opts){
   // pick from the toolbar: a cursor style or a drawing tool (it becomes its group's face)
   const mcPick=k=>{if(!mcAlive()||!k||k.charAt(0)==='-')return;const g=MC_DG.find(q=>q[2].some(t=>t[0]===k));if(g){MC.cfg.dg=MC.cfg.dg||{};MC.cfg.dg[g[0]]=k;}
     if(k.indexOf('cur:')===0){MC.cfg.cur=k.slice(4);mcCurApply();mcTool('cursor');}else mcTool(k);mcSave();};
+  const mcCurOne=P=>{const c=MC.cfg.cur||'cross';if(P.el)P.el.style.cursor=c==='arrow'?'default':(c==='dot'?'cell':'crosshair');};
   const mcCurApply=()=>{const c=MC.cfg.cur||'cross';MC.P.forEach(P=>{if(!P.chart)return;try{P.chart.applyOptions({crosshair:{vertLine:{visible:c==='cross',labelVisible:c!=='arrow'},horzLine:{visible:c==='cross',labelVisible:c!=='arrow'}}});}catch(_e){}
-    if(P.el)P.el.style.cursor=c==='arrow'?'default':(c==='dot'?'cell':'crosshair');});};
+    P.hovCur='';mcCurOne(P);});};
+  // owner note 12-13 ("when I move over the horizontal line, TradingView changes the mouse icon"): with the cursor tool, a drawing
+  // under the mouse shows a pointer and its handles (faint), a handle of the selected drawing shows a resize / move cursor, a drag
+  // shows 'move'. One hit test per animation frame, not per mouse event.
+  const mcHov=()=>{MC.hovRaf=0;if(!mcAlive()||!MC.mxy)return;const P=MC.hov!=null?MC.P[MC.hov]:null;let cur='',hd=null;
+    if(P&&P.chart&&P.oc&&(MC.tool||'cursor')==='cursor'&&!MC.cfg.dlock&&!MC.cfg.dhide&&!MC.R.pick&&!MC.dragging){
+      const r=P.oc.getBoundingClientRect(),x=MC.mxy.x-r.left,y=MC.mxy.y-r.top;let pw=r.width,ph=r.height;try{pw=r.width-mcRW(P);ph=(P.chEl||P.el).clientHeight-P.chart.timeScale().height();}catch(_e){}
+      if(x>=0&&y>=0&&x<=pw&&y<=ph){const m=mcMk(P),a=mcDGet(m);
+        if(MC.sel&&MC.sel.m===m){const d=a.find(q=>q.id===MC.sel.id);if(d&&!d.lock)mcHandles(P,d).forEach(h=>{if(!cur&&h&&Math.hypot(h.x-x,h.y-y)<=8)cur=(d.t==='hline'||d.t==='hray')?'ns-resize':(d.t==='vline'?'ew-resize':'move');});}
+        if(!cur){let bd=6,bi=-1;a.forEach((d,i)=>{if(d.hide)return;const h=mcHit(P,d,x,y);if(h<bd){bd=h;bi=i;}});if(bi>=0){hd={m:m,id:a[bi].id,P:P};cur=a[bi].lock?'not-allowed':'pointer';}}}}
+    const was=MC.hovD;if((hd&&hd.id)!==(was&&was.id)){MC.hovD=hd;if(was&&was.P)was.P.dirty=true;if(hd)hd.P.dirty=true;}
+    MC.P.forEach(Q=>{if(!Q.el)return;const want=(Q===P&&cur)?cur:'';if((Q.hovCur||'')!==want){Q.hovCur=want;if(want)Q.el.style.cursor=want;else mcCurOne(Q);}});};
   const mcDgFill=btn=>{const m=MC.ov&&MC.ov.querySelector('[data-mcmenu="dg"]');if(!m||!btn)return;const k=MC.dgOpen,fav=MC.cfg.fav||[];
     const mi='background:transparent;border:0;height:28px;padding:0 6px 0 8px;border-radius:5px;cursor:pointer;font-family:inherit;font-size:12px;display:flex;align-items:center;gap:8px;text-align:left;flex:1 1 0;min-width:0';
     const row=(key,name)=>{const off=key.charAt(0)==='-',cur=(key.indexOf('cur:')===0&&(MC.cfg.cur||'cross')===key.slice(4))||(MC.tool===key),fv=fav.indexOf(key)>=0;
       return '<div style="display:flex;align-items:center"><button type="button" '+(off?'disabled title="not in this viewer yet"':'data-mcdpick="'+key+'"')+' style="'+mi+';color:'+(off?'var(--text5)':(cur?'var(--text)':'var(--text3)'))+(off?';cursor:not-allowed;opacity:.6':'')+(cur?';background:var(--bg2)':'')+'">'
         +'<span style="display:inline-flex;flex:0 0 auto">'+mcSvg(mcTIc(key),17)+'</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+name+'</span>'+(off?'<span style="margin-left:auto;font-size:9.5px;color:var(--text5)">soon</span>':(MC_HK[key]?'<span style="margin-left:auto;padding-left:14px;font-size:10px;color:var(--text5);white-space:nowrap">'+MC_HK[key]+'</span>':''))+'</button>'
         +(off?'<span style="width:24px;flex:0 0 auto"></span>':'<button type="button" data-mcdfav="'+key+'" title="'+(fv?'remove from favourites':'add to favourites')+'" style="background:transparent;border:0;width:24px;height:24px;flex:0 0 auto;cursor:pointer;color:'+(fv?'#ff9800':'var(--text5)')+';font-size:13px;padding:0">'+(fv?'&#9733;':'&#9734;')+'</button>')+'</div>';};
-    if(k==='hide'){const on=[!!MC.cfg.dhide,!!MC.cfg.ihide,!!MC.cfg.phide];m.innerHTML=[['draw','Hide drawings',on[0]],['ind','Hide indicators',on[1]],['pos','Hide positions and trades',on[2]],['all','Hide all',on[0]&&on[1]&&on[2]]].map(q=>'<button type="button" data-mchidek="'+q[0]+'" style="'+mi+';color:'+(q[2]?'var(--text)':'var(--text3)')+';flex:0 0 auto"><span style="width:14px;color:var(--blue)">'+(q[2]?'&#10003;':'')+'</span>'+q[1]+'</button>').join('');}
+    if(k==='mag'){const md=mcMagBase();m.innerHTML=[['weak','Weak magnet','snaps to open / high / low / close near the cursor'],['strong','Strong magnet','always snaps to the nearest open / high / low / close']].map(q=>'<button type="button" data-mcmagk="'+q[0]+'" title="'+q[2]+'" style="'+mi+';color:'+(md===q[0]?'var(--text)':'var(--text3)')+';flex:0 0 auto"><span style="width:14px;color:var(--blue)">'+(md===q[0]?'&#10003;':'')+'</span>'+q[1]+'</button>').join('')+'<div style="font-size:10px;color:var(--text5);padding:4px 8px 2px">hold Ctrl while drawing: magnet on / off for that moment</div>';}
+    else if(k==='hide'){const on=[!!MC.cfg.dhide,!!MC.cfg.ihide,!!MC.cfg.phide];m.innerHTML=[['draw','Hide drawings',on[0]],['ind','Hide indicators',on[1]],['pos','Hide positions and trades',on[2]],['all','Hide all',on[0]&&on[1]&&on[2]]].map(q=>'<button type="button" data-mchidek="'+q[0]+'" style="'+mi+';color:'+(q[2]?'var(--text)':'var(--text3)')+';flex:0 0 auto"><span style="width:14px;color:var(--blue)">'+(q[2]?'&#10003;':'')+'</span>'+q[1]+'</button>').join('');}
     else if(k==='del')m.innerHTML=[['draw','Remove drawings'],['ind','Remove indicators'],['all','Remove drawings and indicators']].map(q=>'<button type="button" data-mcdelk="'+q[0]+'" style="'+mi+';color:var(--text3);flex:0 0 auto">'+q[1]+'</button>').join('');
     else{const g=MC_DG.find(q=>q[0]===k);if(!g)return;m.innerHTML=g[2].map(t=>t[0]==='#'?'<div style="font-size:9.5px;color:var(--text5);letter-spacing:.6px;padding:7px 8px 3px">'+t[1]+'</div>':row(t[0],t[1])).join('');}
     const host=m.parentNode.getBoundingClientRect(),r=btn.getBoundingClientRect();m.style.left=Math.round(r.right-host.left+4)+'px';m.style.top=Math.max(0,Math.min(Math.round(r.top-host.top-4),Math.round(host.height-Math.min(m.scrollHeight,host.height))))+'px';};
@@ -15928,7 +15952,8 @@ window.candleSVG=function(bars,overlays,markers,opts){
       else if(tool==='long'||tool==='short')mcAddD(P,mcPos(tool,MC.dr.a,pt));else mcAddD(P,{t:tool,p:[MC.dr.a,pt]});
       if(tool==='measure'){MC.dr=null;P.dirty=true;MC.P.forEach(Q=>{if(Q.ia)Q.ia.style.display='none';});MC.tool='cursor';mcCtl();return;}
       done();});
-    ia.addEventListener('pointermove',e=>{if(MC.dr&&MC.dr.P===P){let pt=mcPt(P,e);if(pt&&e.shiftKey&&!MC.dr.c&&/^(trend|ray|xline|channel|arrow)$/.test(MC.dr.tool))pt=mcSnap45(P,MC.dr.a,pt,e)||pt;if(pt&&MC.dr.pts){MC.dr.cur=pt;P.dirty=true;}else if(pt){if(MC.dr.c){MC.dr.b0=MC.dr.b0||MC.dr.b;MC.dr.c=pt;}else MC.dr.b=pt;P.dirty=true;}}});
+    ia.addEventListener('pointermove',e=>{{const was=MC.magDot;let q=null;if(mcMagOf(e)){const pt=mcPt(P,e);if(pt&&MC.snapHit)q={P:P,t:pt.t,v:pt.v};}if(q||was){MC.magDot=q;P.dirty=true;if(was&&was.P!==P)was.P.dirty=true;}}
+      if(MC.dr&&MC.dr.P===P){let pt=mcPt(P,e);if(pt&&e.shiftKey&&!MC.dr.c&&/^(trend|ray|xline|channel|arrow)$/.test(MC.dr.tool))pt=mcSnap45(P,MC.dr.a,pt,e)||pt;if(pt&&MC.dr.pts){MC.dr.cur=pt;P.dirty=true;}else if(pt){if(MC.dr.c){MC.dr.b0=MC.dr.b0||MC.dr.b;MC.dr.c=pt;}else MC.dr.b=pt;P.dirty=true;}}});
     // SELECT + DRAG with the cursor (TradingView): click a drawing to select it (handles show), drag a handle to reshape, drag the line to move it
     P.el.addEventListener('pointerdown',e=>{if(!mcAlive()||!P.chart||(MC.tool||'cursor')!=='cursor'||e.button!==0||MC.cfg.dlock||MC.cfg.dhide)return;if(mcInSub(P,e.target))return;
       const r=(P.oc||P.el).getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(y<0||x<0)return;let pw=r.width,ph=r.height;try{pw=r.width-mcRW(P);ph=(P.chEl||P.el).clientHeight-P.chart.timeScale().height();}catch(_e){}if(x>pw||y>ph)return;
@@ -15939,7 +15964,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
       e.preventDefault();e.stopPropagation();const ck=e.ctrlKey||e.metaKey,inSel=MC.sel&&MC.sel.m===m&&(MC.sel.id===hit.d.id||(MC.msel||[]).indexOf(hit.d.id)>=0);
       if(!(inSel&&hit.k<0)&&!(ck&&MC.sel&&MC.sel.m===m))mcDSel({m:m,id:hit.d.id});
       const grp=(hit.k<0&&!ck)?mcDSelAll().filter(q=>q!==hit.d):[],gorig=grp.map(q=>JSON.parse(JSON.stringify(q.p)));
-      const st=mcPt(P,e),orig=JSON.parse(JSON.stringify(hit.d.p));let moved=false,cloned=false;
+      MC.dragA=hit.k>=0;MC.dragging=true;if(hit.k<0&&!(e.ctrlKey||e.metaKey)&&!hit.d.lock){P.hovCur='move';P.el.style.cursor='move';}const st=mcPt(P,e),orig=JSON.parse(JSON.stringify(hit.d.p));let moved=false,cloned=false;
       const mv=ev=>{const pt=mcPt(P,ev);if(!pt||!st)return;moved=true;const d=hit.d;
         if(ck&&hit.k<0&&!cloned){cloned=true;mcDHist(m);const c=JSON.parse(JSON.stringify(d));c.id=Date.now()+'_'+Math.round(Math.random()*1e6);c.p=JSON.parse(JSON.stringify(orig));a.splice(a.indexOf(d),0,c);mcDSel({m:m,id:d.id});}
         if(d.t==='atext'){const r=P.oc.getBoundingClientRect();d.sx=+((ev.clientX-r.left)/Math.max(1,r.width)).toFixed(4);d.sy=+((ev.clientY-r.top)/Math.max(1,r.height)).toFixed(4);mcDirtyM(m);return;}
@@ -15948,7 +15973,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
         else if((d.t==='channel'||d.t==='fibext')&&hit.k===2)d.p[2]=pt;
         else d.p[hit.k]=pt;
         mcDirtyM(m);};
-      const up=()=>{window.removeEventListener('pointermove',mv,true);window.removeEventListener('pointerup',up,true);if(moved){mcDSave(m);mcDBar();return;}
+      const up=()=>{MC.dragA=false;MC.dragging=false;P.hovCur='_';mcHov();window.removeEventListener('pointermove',mv,true);window.removeEventListener('pointerup',up,true);if(moved){mcDSave(m);mcDBar();return;}
         if(ck&&MC.sel&&MC.sel.m===m){const id=hit.d.id;if(MC.sel.id===id){const nx=(MC.msel||[])[0];if(nx){const rest=MC.msel.slice(1);mcDSel({m:m,id:nx});MC.msel=rest;}else mcDSel(null);}
           else{const L=MC.msel||[],i=L.indexOf(id);if(i>=0)L.splice(i,1);else L.push(id);MC.msel=L;}mcDirtyM(m);mcDBar();}};
       window.addEventListener('pointermove',mv,true);window.addEventListener('pointerup',up,true);},true);
@@ -16183,9 +16208,11 @@ window.candleSVG=function(bars,overlays,markers,opts){
       const txt=only==='drange'?nb+' bars, '+du:(only==='prange'?(dv>=0?'+':'')+dv.toFixed(2)+' ('+(pc>=0?'+':'')+pc.toFixed(2)+'%)':(dv>=0?'+':'')+dv.toFixed(2)+' ('+(pc>=0?'+':'')+pc.toFixed(2)+'%)  '+nb+' bars, '+du),w=g.measureText(txt).width+10,xx=Math.max(2,Math.min(pw-w-2,(x1+x2)/2-w/2)),yy=up?Math.min(y1,y2)-14:Math.max(y1,y2)+14;
       g.fillStyle=cc;g.fillRect(xx,yy-9,w,18);g.fillStyle=th.bg;g.textAlign='left';g.fillText(txt,xx+5,yy);}};
   const mcPaintAllD=(P,g,pw,ph)=>{try{const m=mcMk(P);(MC.cfg.dhide?[]:mcDGet(m)).forEach(d=>{if(d.hide)return;mcPaintD(P,g,d,pw,ph,false);
-      if(MC.sel&&MC.sel.m===m&&(MC.sel.id===d.id||(MC.msel||[]).indexOf(d.id)>=0))mcHandles(P,d).forEach(h=>{if(!h)return;g.fillStyle=MC.th.bg;g.strokeStyle=mcDCol(d.c);g.lineWidth=1.5;g.fillRect(h.x-4,h.y-4,8,8);g.strokeRect(h.x-4,h.y-4,8,8);});});
+      if(MC.sel&&MC.sel.m===m&&(MC.sel.id===d.id||(MC.msel||[]).indexOf(d.id)>=0))mcHandles(P,d).forEach(h=>{if(!h)return;g.fillStyle=MC.th.bg;g.strokeStyle=mcDCol(d.c);g.lineWidth=1.5;g.fillRect(h.x-4,h.y-4,8,8);g.strokeRect(h.x-4,h.y-4,8,8);});
+      else if(MC.hovD&&MC.hovD.P===P&&MC.hovD.id===d.id)mcHandles(P,d).forEach(h=>{if(!h)return;g.globalAlpha=0.55;g.fillStyle=MC.th.bg;g.strokeStyle=mcDCol(d.c);g.lineWidth=1.2;g.beginPath();g.arc(h.x,h.y,3.5,0,Math.PI*2);g.fill();g.stroke();g.globalAlpha=1;});});
     if(MC.dr&&MC.dr.P===P){const r=MC.dr,t=r.tool;if(r.free)mcPaintD(P,g,r.free,pw,ph,true);else if(r.pts)mcPaintD(P,g,{t:t,p:r.pts.concat([r.cur||r.pts[r.pts.length-1]])},pw,ph,true);else mcPaintD(P,g,MC_THREE[t]?{t:t,p:r.c?[r.a,r.b0||r.b,r.c]:[r.a,r.b]}:(t==='zoomin'?{t:'zoombox',p:[r.a,r.b]}:((t==='long'||t==='short')?mcPos(t,r.a,r.b):{t:t,p:[r.a,r.b]})),pw,ph,true);}
-    if(MC.meas&&MC.meas.P===P)mcPaintD(P,g,{t:'measure',p:[MC.meas.a,MC.meas.b]},pw,ph,false);}catch(_e){}};
+    if(MC.meas&&MC.meas.P===P)mcPaintD(P,g,{t:'measure',p:[MC.meas.a,MC.meas.b]},pw,ph,false);
+    {const q=MC.magDot;if(q&&q.P===P&&MC.tool&&MC.tool!=='cursor'){const x=mcT2X(P,q.t),y=P.cs.priceToCoordinate(q.v);if(x!=null&&y!=null){g.beginPath();g.arc(x,y,4,0,Math.PI*2);g.fillStyle=MC.th.bg;g.fill();g.lineWidth=1.5;g.strokeStyle='#2962ff';g.stroke();}}}}catch(_e){}};
 
   // ── WATCHLIST: the markets served, last price and change against the session before (from the same PC bars) ──
   const mcWl=async()=>{if(!mcAlive())return;const l=MC.ov.querySelector('[data-mcwll]');if(!l)return;MC.wlq=MC.wlq||{};
@@ -17301,7 +17328,20 @@ window.candleSVG=function(bars,overlays,markers,opts){
   // CME equity-index holidays with a 13:00 ET halt or a 13:15 early close (Thanksgiving + the day after, 24 Dec, MLK, Presidents, Memorial, Juneteenth, 3-5 Jul, Labor Day)
   const mcHol=d=>{const y=+d.slice(0,4),mo=+d.slice(5,7),da=+d.slice(8,10),wd=new Date(d+'T12:00:00Z').getUTCDay(),nth=Math.ceil(da/7),last=da+7>new Date(Date.UTC(y,mo,0)).getUTCDate();
     return (mo===11&&wd===4&&nth===4)||(mo===11&&wd===5&&da>=23&&da<=29)||(mo===12&&da===24)||(mo===1&&wd===1&&nth===3)||(mo===2&&wd===1&&nth===3)||(mo===5&&wd===1&&last)||(mo===6&&da===19)||(mo===7&&da>=3&&da<=5)||(mo===9&&wd===1&&nth===1);};
-  const mcXhMove=(P,p)=>{{
+  // owner note 12-13 (TradingView: a "+" where the crosshair meets the price scale): click it for alert / horizontal line at that
+  // price; order items greyed (this chart never places orders). Left or right scale, every pane.
+  const mcPlus=(P,p)=>{let bt=P.plusEl;if(!P.el)return;
+    if(!bt){bt=document.createElement('button');bt.type='button';bt.setAttribute('data-mcplus','1');bt.title='Alert / horizontal line at this price';bt.innerHTML='+';
+      bt.style.cssText='position:absolute;z-index:8;width:18px;height:18px;padding:0;display:none;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:3px;background:var(--bg1);color:var(--text2);font-size:14px;line-height:14px;cursor:pointer;font-family:inherit';
+      bt.addEventListener('pointerdown',e=>e.stopPropagation());bt.addEventListener('pointerleave',()=>{bt.style.display='none';});
+      bt.addEventListener('click',e=>{e.stopPropagation();const r=bt.getBoundingClientRect();mcCtx(P,{_plus:true,clientX:r.right+2,clientY:r.top+r.height/2});});
+      P.el.appendChild(bt);P.plusEl=bt;}
+    const ok=!!(p&&p.point&&p.time!=null)&&(MC.tool||'cursor')==='cursor'&&!MC.R.pick;
+    if(!ok){if(!bt.matches(':hover'))bt.style.display='none';return;}
+    const el=P.chEl||P.el,er=el.getBoundingClientRect(),pr=P.el.getBoundingClientRect(),lw=mcLW(P);let psw=0;try{psw=mcRW(P);}catch(_e){}
+    const y=er.top-pr.top+p.point.y;if(y<10||y>el.clientHeight-8){bt.style.display='none';return;}
+    bt.style.left=(lw?(er.left-pr.left+lw+2):(er.left-pr.left+er.width-psw-20))+'px';bt.style.top=Math.round(y-9)+'px';bt.style.display='flex';};
+  const mcXhMove=(P,p)=>{{try{mcPlus(P,p);}catch(_e){}
       const ok=!!(p&&p.time!=null&&p.point);const i=ok?snap(P.bars||[],p.time):null;mcRo(P,i!=null?P.bars[i]:null);mcSubXh(P,i!=null?P.bars[i].time:null);
       if(!MC.cfg.sync.xh||mcCnt()<2)return;
       mcVis().forEach(Q=>{if(Q===P||!Q.chart)return;const clr=()=>{Q.xhSetAt=Date.now();try{Q.chart.clearCrosshairPosition();}catch(_e){}mcRo(Q,null);};
