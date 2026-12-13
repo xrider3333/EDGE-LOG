@@ -14018,7 +14018,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     return String(t).replace('T',' ').slice(0,19).replace(/[^0-9: -].*$/,'');};   // seconds kept (10-second bars)
   const splitDays=(bars,ext)=>{const days={};
     const put=(b,isExt)=>{if(!b)return;const t=normT(b.t);if(t.length<16||!isFinite(+b.o))return;const d=t.slice(0,10),m=minOf(t);
-      const D=days[d]||(days[d]={bars:[],ext:[],coarse:false,doc:null}),row={t:t,o:+b.o,h:+b.h,l:+b.l,c:+b.c,v:+b.v||0};if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;
+      const D=days[d]||(days[d]={bars:[],ext:[],coarse:false,doc:null}),row={t:t,o:+b.o,h:+b.h,l:+b.l,c:+b.c,v:+b.v||0};if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;
       if(isExt||m<ANCHOR||m>=960)D.ext.push(row);else D.bars.push(row);};
     (bars||[]).forEach(b=>put(b,false));(ext||[]).forEach(b=>put(b,true));
     const byT=(a,b)=>a.t<b.t?-1:(a.t>b.t?1:0);Object.keys(days).forEach(d=>{days[d].bars.sort(byT);days[d].ext.sort(byT);});
@@ -14928,6 +14928,8 @@ window.candleSVG=function(bars,overlays,markers,opts){
       loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
       // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
       loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
+      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
+      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
       what:()=>''};
     Object.defineProperty(src,'symbol',{enumerable:true,get:()=>sy});
     Object.defineProperty(src,'base',{enumerable:true,get:()=>stk()?'5m':(tenS()?'10s':'1m')});
@@ -15150,7 +15152,6 @@ window.candleSVG=function(bars,overlays,markers,opts){
         +'<button type="button" data-mcundo title="undo (Ctrl+Z)" aria-label="undo" style="'+pb+';padding:0 5px">'+mcSvg('<path d="M9 6L4 11l5 5M4 11h10a6 6 0 010 12" fill="none" stroke="currentColor" stroke-width="1.6"/>',15)+'</button>'
         +'<button type="button" data-mcredo title="redo (Ctrl+Y)" aria-label="redo" style="'+pb+';padding:0 5px">'+mcSvg('<path d="M15 6l5 5-5 5M20 11H10a6 6 0 000 12" fill="none" stroke="currentColor" stroke-width="1.6"/>',15)+'</button>'
         +'<div style="flex:1 1 0;min-width:0"></div>'
-        +'<button type="button" data-mceth title="session: ETH = overnight and after-hours bars too (shaded) &middot; RTH = 09:30-16:00 ET only" style="'+pb+'">ETH</button>'
         // the layout picker (TradingView): every arrangement per pane count, then SYNC IN LAYOUT
         +'<div style="position:relative;display:flex;flex:0 0 auto"><button type="button" data-mclayb aria-haspopup="true" title="layout and sync" style="'+pb+';padding:0 5px"><span data-mclayt style="display:inline-flex"></span>&#9662;</button>'
           +'<div data-mcmenu="lay" style="'+mbox+';right:0;min-width:300px;max-height:min(84vh,760px);overflow-y:auto">'
@@ -15224,6 +15225,8 @@ window.candleSVG=function(bars,overlays,markers,opts){
           +'<button type="button" data-mcgo style="'+pb+';border:1px solid var(--border);color:var(--text)">Go</button></div></div>'
         +'<span data-mcstatus style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 0;font-size:9.5px;color:var(--text5)"></span>'
         +'<select data-mctz aria-label="timezone" title="timezone of the time axis" style="'+sel+'">'+MC_TZ.map(z=>'<option value="'+z[0]+'" style="background:var(--bg1);color:var(--text)">'+(z[0]==='UTC'?'UTC':z[1]+' ('+z[0]+')')+'</option>').join('')+'</select>'
+        +'<button type="button" data-mceth title="session (TradingView bottom bar): ETH = overnight and after-hours bars too (shaded) &middot; RTH = 09:30-16:00 ET only" style="'+pb+';height:22px;padding:0 6px">ETH</button>'
+        +'<button type="button" disabled title="back-adjusted contract: set by the price files (10s and 1m are not adjusted)" style="'+pb+';height:22px;padding:0 6px;opacity:.55;cursor:default">ADJ</button>'
         +'<div style="'+grp+'" data-mcpsg>'
           +'<button type="button" data-mcps="pct" title="percent price scale on the selected pane" style="'+pb+';height:22px;padding:0 6px">%</button>'
           +'<button type="button" data-mcps="log" title="log price scale on the selected pane" style="'+pb+';height:22px;padding:0 6px">log</button>'
@@ -15820,7 +15823,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
       if(tool==='text'||tool==='plabel'){const s0=tool==='plabel'?pt.v.toFixed(2):'',s=window.prompt(tool==='plabel'?'Price label text':'Text on the chart',s0);if(s&&s.trim())mcAddD(P,{t:tool,p:[pt],text:s.trim().slice(0,80)});done();return;}
       if(tool==='brush'||tool==='hl'){if(MC.cfg.dlock)return;const d={t:tool,p:[pt]};MC.dr={P:P,tool:tool,free:d,a:pt,b:pt};   // freehand: drag to draw (TradingView brush / highlighter)
         const mv=ev=>{const q=mcPt(P,ev);if(!q)return;const l=d.p[d.p.length-1];if(q.t!==l.t||q.v!==l.v){d.p.push({t:q.t,v:+q.v.toFixed(4)});P.dirty=true;}};
-        const up=()=>{window.removeEventListener('pointermove',mv,true);window.removeEventListener('pointerup',up,true);MC.dr=null;if(d.p.length>1){mcAddD(P,d);if(d.p.length>400)d.p=d.p.filter((q,i)=>i%2===0||i===d.p.length-1);}P.dirty=true;if(!MC.cfg.dstay)mcTool('cursor');};
+        const up=()=>{window.removeEventListener('pointermove',mv,true);window.removeEventListener('pointerup',up,true);MC.dr=null;if(d.p.length>400)d.p=d.p.filter((q,i)=>i%2===0||i===d.p.length-1);if(d.p.length>1)mcAddD(P,d);P.dirty=true;if(!MC.cfg.dstay)mcTool('cursor');};
         window.addEventListener('pointermove',mv,true);window.addEventListener('pointerup',up,true);return;}
       if(MC_ONE[tool]){mcAddD(P,{t:tool,p:[pt]});done();return;}
       if(!MC.dr||MC.dr.P!==P){MC.dr={P:P,tool:tool,a:pt,b:pt};MC.meas=null;P.dirty=true;return;}
