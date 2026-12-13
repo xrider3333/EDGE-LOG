@@ -64,7 +64,7 @@ SLIM_FIELDS = ['id', 'strategy', 'famKey', 'famSeq', 'timestamp', 'date_from', '
                'instrument', 'timeframe', 'session', 'archived', 'starred', 'book', 'scope',
                'source_name', 'multiplier', 'cost_pts', 'commission_usd', 'slippage_pts',
                'best_pnl_usd', 'best_dd_usd', 'best_pf', 'best_trades', 'best_win_rate',
-               'best_pnl_per_day', 'best_oos_pnl', 'days_in_test', 'bars', 'n_evaluated']
+               'best_pnl_per_day', 'best_oos_pnl', 'days_in_test', 'bars', 'n_evaluated', 'label_id']
 
 
 def lite_fields():
