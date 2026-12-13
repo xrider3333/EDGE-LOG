@@ -545,6 +545,29 @@ def make_server(port=PORT):
     return srv
 
 
+WARM_DELAY = 20.0     # seconds after the server starts before the price file tails are read
+
+
+def warm_bars(log=print, delay=None):
+    """Board 294: pre-read the chart's price file tails on a daemon thread, a little after start, so the
+    first chart open is warm. Runs beside everything else (no lock taken, nothing waits for it)."""
+    def _run():
+        try:
+            time.sleep(max(0.0, float(WARM_DELAY if delay is None else delay)))
+            if REPO not in sys.path:
+                sys.path.insert(0, REPO)
+            from api import bars
+            bars.warm(log)
+        except Exception as e:            # warming is optional: never let it reach the caller
+            try:
+                log("[mirror] bars warm-up skipped (%s: %s)" % (type(e).__name__, e))
+            except Exception:
+                pass
+    t = threading.Thread(target=_run, daemon=True, name="bars-warm")
+    t.start()
+    return t
+
+
 def serve_in_thread(port=PORT, log=print):
     """Start the server on a daemon thread. Returns it, or None when the port is taken."""
     try:
@@ -554,6 +577,7 @@ def serve_in_thread(port=PORT, log=print):
         return None
     threading.Thread(target=srv.serve_forever, daemon=True, name="fs-mirror-server").start()
     log("[mirror] local server: ON at http://127.0.0.1:%s" % port)
+    warm_bars(log)
     return srv
 
 

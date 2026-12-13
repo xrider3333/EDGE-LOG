@@ -55,3 +55,29 @@ def test_memo_serves_the_same_answer_until_the_master_file_changes(monkeypatch, 
     bars.load_session_bars(".", dict(p, pad_sessions=1), log=lambda *a: None)      # another request: its own answer
     assert len(calls) == 3
     bars._MEMO.clear()
+
+
+def test_warm_reads_each_chart_master_tail_and_never_raises(monkeypatch):
+    """Board 294: warm() fills the tail cache for the chart's masters; a missing or broken one is skipped."""
+    seen = []
+    monkeypatch.setattr(bars, "find_master", lambda i, tf, se=None, *a, **k: None if i == "NQ" else {"filename": i + tf + ".csv", "name": i + tf})
+
+    def tail(m, log=print):
+        if m["filename"].startswith("ES5m"):
+            raise OSError("gone")
+        seen.append(m["filename"])
+    monkeypatch.setattr(bars, "_tail_frame", tail)
+    n = bars.warm(log=lambda *a: None)
+    assert n == 3 and seen == ["ES10s.csv", "ES1m.csv", "ES30m.csv"]
+
+
+def test_warm_thread_runs_beside_the_caller(monkeypatch):
+    import threading
+    import os
+    import sys
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
+    import fs_mirror_server as srv
+    done = threading.Event()
+    monkeypatch.setattr(bars, "warm", lambda log=print: done.set())
+    t = srv.warm_bars(log=lambda *a: None, delay=0)
+    assert t.daemon and done.wait(10)

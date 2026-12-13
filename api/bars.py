@@ -151,6 +151,30 @@ def _window_arrays(m, date_from, date_to, log=print):
         log(f"    -> tail cache skipped ({type(e).__name__}: {e}); reading the whole master")
     return load_master_arrays(m, date_from=date_from, date_to=date_to)
 
+# Board 294 (chart speed): the first chart request after a runner start paid for reading the price file
+# tails (13.5 s for a 10s pane on 12-12). warm() reads them ahead of time; the local server calls it on a
+# background thread at start. The chart's masters: 10s / 1m / 5m 24-hour and the 30m regular session
+# (5m, 15m and daily panes are built from the 5m and 30m files).
+WARM_SET = [(i, tf, se) for i in ("ES", "NQ") for tf, se in (("10s", "eth"), ("1m", "eth"), ("5m", "eth"), ("30m", "rth"))]
+
+
+def warm(log=print, masters=None):
+    """Read the tail of each chart master into the tail cache. Never raises. Returns how many were read."""
+    n = 0
+    for instrument, timeframe, session in (masters or WARM_SET):
+        try:
+            m = find_master(instrument, timeframe, session) or find_master(instrument, timeframe)
+            if not m or not m.get("filename"):
+                continue
+            t0 = time.time()
+            _tail_frame(m, log)
+            n += 1
+            log(f"[bars] warm: {instrument} {timeframe} tail read in {time.time() - t0:.1f}s")
+        except Exception as e:
+            log(f"[bars] warm: {instrument} {timeframe} skipped ({type(e).__name__}: {e})")
+    return n
+
+
 def _master_last_ts(m, log=print):
     """The master's LAST bar time, read from the TAIL of its CSV.
 
