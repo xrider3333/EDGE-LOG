@@ -2850,7 +2850,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.48';
+const VERSION='96.49';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2871,6 +2871,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'96.49',date:'2026-12-13',notes:['Charts: with Time sync on and Date range sync off, scrolling or dragging a chart no longer moves the other charts; only a click syncs, and only charts that do not show the clicked time move (as TradingView)']},
 {v:'96.48',date:'2026-12-13',notes:['Charts: with Time sync on, a chart that has to read the clicked day now keeps its zoom (it came back at the default width)']},
 {v:'96.47',date:'2026-12-13',notes:['CHART changing the interval on a chart set to RTH while others are on ETH kept the wrong session open for a daily bar (it read the all-charts ETH switch); it now reads that chart setting.']},
 {v:'96.46',date:'2026-12-13',notes:['Charts: Time sync - a click on a pane (even with a little hand movement) no longer counts as a scroll: only a real drag (5 px or more), a wheel or a key makes the other panes follow; a clicked time another pane already shows leaves that pane where it is']},
@@ -15876,7 +15877,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
   const mcFav=()=>{const f=MC.ov&&MC.ov.querySelector('[data-mcfav]');if(!f)return;const L=(MC.cfg.fav||[]).filter(k=>MC_DN[k]);f.style.display=L.length?'flex':'none';
     const tb='background:transparent;border:0;color:var(--text4);width:30px;height:28px;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0';
     f.innerHTML=L.map(k=>'<button type="button" data-mcdpick="'+k+'" title="'+MC_DN[k]+' (favourite)" style="'+tb+'">'+mcSvg(mcTIc(k),16)+'</button>').join('');};
-  const mcZoomOut=()=>{if(!mcAlive())return;const P=MC.P[MC.act],lr=P.lr;if(!P.chart||!lr)return;const w=lr.to-lr.from,c=(lr.from+lr.to)/2;mcRange(P,c-w,c+w);P.userAt=Date.now();if(MC.cfg.sync.time||MC.cfg.sync.range)mcTimeSync(P);};
+  const mcZoomOut=()=>{if(!mcAlive())return;const P=MC.P[MC.act],lr=P.lr;if(!P.chart||!lr)return;const w=lr.to-lr.from,c=(lr.from+lr.to)/2;mcRange(P,c-w,c+w);P.userAt=Date.now();if(MC.cfg.sync.range)mcTimeSync(P);};
   const mcTool=k=>{if(!mcAlive())return;MC.tool=k||'cursor';if(MC.menu==='dg')MC.menuShow(null);MC.dr=null;if(MC.tool!=='measure')MC.meas=null;
     MC.P.forEach(P=>{if(P.ia){P.ia.style.display=MC.tool==='cursor'?'none':'';P.ia.style.cursor=MC.tool==='erase'?'pointer':'crosshair';}P.dirty=true;});mcCtl();};
   // ── INDICATOR TEMPLATES (TradingView: Indicators > Templates): the set of indicators + their inputs, saved by name ──
@@ -16017,7 +16018,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
       if(MC_THREE[tool]&&!MC.dr.c){MC.dr.b=pt;MC.dr.c=pt;P.dirty=true;return;}
       MC.dr.b=pt;
       if(tool==='zoomin'){const B=P.bars||[],i1=snap(B,MC.dr.a.t),i2=snap(B,pt.t);MC.dr=null;P.dirty=true;
-        if(i1!=null&&i2!=null&&i1!==i2){mcRange(P,Math.min(i1,i2)-0.5,Math.max(i1,i2)+0.5);P.userAt=Date.now();if(MC.cfg.sync.time||MC.cfg.sync.range)mcTimeSync(P);}
+        if(i1!=null&&i2!=null&&i1!==i2){mcRange(P,Math.min(i1,i2)-0.5,Math.max(i1,i2)+0.5);P.userAt=Date.now();if(MC.cfg.sync.range)mcTimeSync(P);}
         if(!MC.cfg.dstay)mcTool('cursor');return;}
       if(tool==='measure')MC.meas={P:P,a:MC.dr.a,b:pt};else if(MC_THREE[tool])mcAddD(P,{t:tool,p:[MC.dr.a,MC.dr.b0||MC.dr.b,pt]});
       else if(tool==='long'||tool==='short')mcAddD(P,mcPos(tool,MC.dr.a,pt));else mcAddD(P,{t:tool,p:[MC.dr.a,pt]});
@@ -17611,7 +17612,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
   const mcCentre=(Q,t,w0)=>{if(!Q.chart||!(Q.bars||[]).length)return;if(mcOut(Q,t)){const c0=Q.lr,ww=c0?c0.to-c0.from:0;mcJumpLoad(Q,t,()=>mcCentre(Q,t,ww));return;}
     let j=snap(Q.bars,mcTdT(Q,t));if(j==null)j=0;const cur=Q.lr,w=w0>2?Math.max(20,w0):(cur?Math.max(20,cur.to-cur.from):100);Q.quiet=Date.now()+250;Q.rangeAt=Date.now()+Math.random();Q.rangeR={from:j-w/2,to:j+w/2,at:Q.rangeAt};
     try{Q.chart.timeScale().setVisibleLogicalRange({from:j-w/2,to:j+w/2});}catch(_e){}Q.dirty=true;};
-  const mcClickSync=(P,p)=>{if(!MC.cfg.sync.time||MC.cfg.sync.range||mcCnt()<2||MC.R.on||MC.R.pick||(MC.tool||'cursor')!=='cursor'||!p||p.logical==null)return;
+  const mcClickSync=(P,p)=>{if(!MC.cfg.sync.time||MC.cfg.sync.range||mcCnt()<2||MC.R.on||MC.R.pick||(MC.tool||'cursor')!=='cursor'||!p||p.logical==null)return;if(P.dragMv)return;   // a press that turned into a drag is a scroll, not a click
     const B=P.bars||[];if(!B.length)return;const i=Math.max(0,Math.min(B.length-1,Math.round(p.logical))),n=TFMIN[P.tf]||1;
     // TradingView: the clicked bar's open time (a daily / weekly bar: its session open - 18:00 ET the evening before on ETH, 09:30 on RTH)
     const t=n>=1440?B[i].time+(mcEthP(P)?-6*3600:9.5*3600):B[i].time;
@@ -17646,9 +17647,9 @@ window.candleSVG=function(bars,overlays,markers,opts){
     const ln=(c,w,ex)=>C.addLineSeries(Object.assign({color:c,lineWidth:w,lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false,priceFormat:{type:'price',precision:2,minMove:0.01},autoscaleInfoProvider:()=>null},ex||{}));
     P.ma2=ln(mono()?rgba(th.text3,0.8):'rgba(59,179,228,0.65)',2);P.stl=ln(th.green,1.5);
     P.bbu=ln(rgba(th.blue,0.6),1);P.bbm=ln(rgba(th.vwap,0.6),1);P.bbl=ln(rgba(th.blue,0.6),1);
-    // a scroll that the other panes follow (Time sync) is a real drag (5 px+), a wheel or a key - never the jitter of a click (owner 12-13)
-    P.el.addEventListener('pointerdown',e=>{P.pDn=[e.clientX,e.clientY];},{passive:true,capture:true});
-    P.el.addEventListener('pointermove',e=>{const q=P.pDn;if(q&&(e.buttons&1)&&Math.abs(e.clientX-q[0])+Math.abs(e.clientY-q[1])>=5)P.userMv=Date.now();},{passive:true,capture:true});
+    // a scroll that the other panes follow (Date range sync only) is a real drag (5 px+), a wheel or a key - never the jitter of a click (owner 12-13)
+    P.el.addEventListener('pointerdown',e=>{P.pDn=[e.clientX,e.clientY];P.dragMv=false;},{passive:true,capture:true});
+    P.el.addEventListener('pointermove',e=>{const q=P.pDn;if(q&&(e.buttons&1)&&Math.abs(e.clientX-q[0])+Math.abs(e.clientY-q[1])>=5){P.userMv=Date.now();P.dragMv=true;}},{passive:true,capture:true});
     P.el.addEventListener('pointerup',()=>{if(P.pDn&&P.userMv&&Date.now()-P.userMv<2000)P.userMv=Date.now();P.pDn=null;},{passive:true,capture:true});
     ['pointerdown','wheel','touchstart'].forEach(ev=>P.el.addEventListener(ev,()=>{P.userAt=Date.now();if(ev!=='pointerdown')P.userMv=Date.now();if(MC.act!==P.i)mcAct(P.i);
       if(ev==='pointerdown'&&MC.meas&&(MC.tool||'cursor')==='cursor'){MC.meas=null;MC.P.forEach(Q=>{Q.dirty=true;});}},{passive:true,capture:true}));
@@ -17701,7 +17702,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
       const now=Date.now();if(P.sub&&now>=(P.mainQ||0))P.sub.forEach(o=>{o.q=now+150;try{o.C.timeScale().setVisibleLogicalRange(lr);}catch(_e){}});if(now<(P.quiet||0))return;
       if(lr.from<Math.max(6,(lr.to-lr.from)*0.75)&&!P.endLo&&!P.busy&&!P.pend&&now-(P.moreAt||0)>400){P.moreAt=now;mcMore(P);}
       else mcFwdChk(P,lr,now);   // a jumped pane: the next newer stretch   // reads the next older stretch most of a screen before the edge
-      if((MC.cfg.sync.time||MC.cfg.sync.range)&&mcCnt()>1&&now-(P.userAt||0)<2000&&now-(P.userMv||0)<2000)mcTimeSync(P);}};
+      if(MC.cfg.sync.range&&mcCnt()>1&&now-(P.userAt||0)<2000&&now-(P.userMv||0)<2000)mcTimeSync(P);}};   // owner 12-13: a scroll / drag / wheel moves the other panes only under Date range sync (TV); Time sync acts on a click only
 
   // owner 12-13 ("sometimes I have to reload it to populate"): a pane whose read failed asked once and stayed empty. A failed read
   // (not a market / day the PC does not hold) now tries again after 2, 5 and 10 s, then shows a retry button.
