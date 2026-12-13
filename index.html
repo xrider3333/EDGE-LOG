@@ -14018,7 +14018,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     return String(t).replace('T',' ').slice(0,19).replace(/[^0-9: -].*$/,'');};   // seconds kept (10-second bars)
   const splitDays=(bars,ext)=>{const days={};
     const put=(b,isExt)=>{if(!b)return;const t=normT(b.t);if(t.length<16||!isFinite(+b.o))return;const d=t.slice(0,10),m=minOf(t);
-      const D=days[d]||(days[d]={bars:[],ext:[],coarse:false,doc:null}),row={t:t,o:+b.o,h:+b.h,l:+b.l,c:+b.c,v:+b.v||0};if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;
+      const D=days[d]||(days[d]={bars:[],ext:[],coarse:false,doc:null}),row={t:t,o:+b.o,h:+b.h,l:+b.l,c:+b.c,v:+b.v||0};if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;
       if(isExt||m<ANCHOR||m>=960)D.ext.push(row);else D.bars.push(row);};
     (bars||[]).forEach(b=>put(b,false));(ext||[]).forEach(b=>put(b,true));
     const byT=(a,b)=>a.t<b.t?-1:(a.t>b.t?1:0);Object.keys(days).forEach(d=>{days[d].bars.sort(byT);days[d].ext.sort(byT);});
@@ -14926,6 +14926,8 @@ window.candleSVG=function(bars,overlays,markers,opts){
       loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
       // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
       loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
+      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
+      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
       what:()=>''};
     Object.defineProperty(src,'symbol',{enumerable:true,get:()=>sy});
     Object.defineProperty(src,'base',{enumerable:true,get:()=>stk()?'5m':(tenS()?'10s':'1m')});
@@ -15094,7 +15096,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
       ['#','ELLIOTT WAVES'],['-ew','Elliott impulse wave (12345)'],['-ewc','Elliott correction wave (ABC)'],['#','CYCLES'],['-cyc','Cyclic lines'],['-tcyc','Time cycles'],['-sine','Sine line']]],
     ['fc','Forecasting and measurement tools',[['#','PROJECTION'],['long','Long position'],['short','Short position'],['-fcst','Forecast'],['-bpat','Bars pattern'],['-ghost','Ghost feed'],['-proj','Projection'],
       ['#','MEASURERS'],['prange','Price range'],['drange','Date range'],['dprange','Date and price range']]],
-    ['shp','Geometric shapes',[['#','BRUSHES'],['-brush','Brush'],['-hl','Highlighter'],['#','ARROWS'],['arrow','Arrow'],['aup','Arrow mark up'],['adn','Arrow mark down'],
+    ['shp','Geometric shapes',[['#','BRUSHES'],['brush','Brush'],['hl','Highlighter'],['#','ARROWS'],['arrow','Arrow'],['aup','Arrow mark up'],['adn','Arrow mark down'],
       ['#','SHAPES'],['rect','Rectangle'],['-rrect','Rotated rectangle'],['-path','Path'],['circle','Circle'],['-ell','Ellipse'],['-poly','Polyline'],['-tri2','Triangle'],['-arc','Arc'],['-curve','Curve']]],
     ['txt','Annotation tools',[['#','TEXT AND NOTES'],['text','Text'],['-atext','Anchored text'],['-note','Note'],['plabel','Price label'],['-callout','Callout'],['-comment','Comment'],['-sign','Signpost'],['-flag','Flag mark']]],
     ['icon','Icons',[['-icons','Icons, emojis and stickers']]]];
@@ -15786,7 +15788,8 @@ window.candleSVG=function(bars,overlays,markers,opts){
   // the distance (px) from a screen point to a drawing, for the remove tool
   const mcHit=(P,d,x,y)=>{if(d.hide||d.lock)return 1e9;const X=p=>mcT2X(P,p.t),Y=p=>P.cs.priceToCoordinate(p.v),p=d.p;
     const seg=(x1,y1,x2,y2)=>{const dx=x2-x1,dy=y2-y1,L=dx*dx+dy*dy;let u=L?((x-x1)*dx+(y-y1)*dy)/L:0;u=Math.max(0,Math.min(1,u));return Math.hypot(x-(x1+u*dx),y-(y1+u*dy));};
-    try{if(d.t==='hline'){const yy=Y(p[0]);return yy==null?1e9:Math.abs(y-yy);}
+    try{if(d.t==='brush'||d.t==='hl'){let b=1e9;for(let i=1;i<p.length;i++){const x1=X(p[i-1]),y1=Y(p[i-1]),x2=X(p[i]),y2=Y(p[i]);if(x1==null||y1==null||x2==null||y2==null)continue;b=Math.min(b,seg(x1,y1,x2,y2));}return d.t==='hl'?Math.max(0,b-6):b;}
+      if(d.t==='hline'){const yy=Y(p[0]);return yy==null?1e9:Math.abs(y-yy);}
       if(d.t==='hray'){const yy=Y(p[0]),xx=X(p[0]);return (yy==null||xx==null||x<xx-4)?1e9:Math.abs(y-yy);}
       if(d.t==='vline'){const xx=X(p[0]);return xx==null?1e9:Math.abs(x-xx);}
       if(d.t==='cross'){const xx=X(p[0]),yy=Y(p[0]);return (xx==null||yy==null)?1e9:Math.min(Math.abs(x-xx),Math.abs(y-yy));}
@@ -15815,6 +15818,10 @@ window.candleSVG=function(bars,overlays,markers,opts){
       if(tool==='erase'){if(MC.cfg.dlock)return;const r=P.el.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,m=mcMk(P),a=mcDGet(m);let bi=-1,bd=8;
         a.forEach((d,i)=>{const h=mcHit(P,d,x,y);if(h<bd){bd=h;bi=i;}});if(bi>=0){a.splice(bi,1);mcDSave(m);}return;}
       if(tool==='text'||tool==='plabel'){const s0=tool==='plabel'?pt.v.toFixed(2):'',s=window.prompt(tool==='plabel'?'Price label text':'Text on the chart',s0);if(s&&s.trim())mcAddD(P,{t:tool,p:[pt],text:s.trim().slice(0,80)});done();return;}
+      if(tool==='brush'||tool==='hl'){if(MC.cfg.dlock)return;const d={t:tool,p:[pt]};MC.dr={P:P,tool:tool,free:d,a:pt,b:pt};   // freehand: drag to draw (TradingView brush / highlighter)
+        const mv=ev=>{const q=mcPt(P,ev);if(!q)return;const l=d.p[d.p.length-1];if(q.t!==l.t||q.v!==l.v){d.p.push({t:q.t,v:+q.v.toFixed(4)});P.dirty=true;}};
+        const up=()=>{window.removeEventListener('pointermove',mv,true);window.removeEventListener('pointerup',up,true);MC.dr=null;if(d.p.length>1){mcAddD(P,d);if(d.p.length>400)d.p=d.p.filter((q,i)=>i%2===0||i===d.p.length-1);}P.dirty=true;if(!MC.cfg.dstay)mcTool('cursor');};
+        window.addEventListener('pointermove',mv,true);window.addEventListener('pointerup',up,true);return;}
       if(MC_ONE[tool]){mcAddD(P,{t:tool,p:[pt]});done();return;}
       if(!MC.dr||MC.dr.P!==P){MC.dr={P:P,tool:tool,a:pt,b:pt};MC.meas=null;P.dirty=true;return;}
       if(MC_THREE[tool]&&!MC.dr.c){MC.dr.b=pt;MC.dr.c=pt;P.dirty=true;return;}
@@ -15916,7 +15923,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
   const mcChOff=d=>{const p=d.p,a=p[0],b=p[1],c=p[2];if(!c)return 0;const k=(b.t-a.t)?(c.t-a.t)/(b.t-a.t):0;return c.v-(a.v+(b.v-a.v)*k);};
   // the handle points (screen) of a drawing
   const mcHandles=(P,d)=>{const X=p=>mcT2X(P,p.t),Y=p=>P.cs.priceToCoordinate(p.v),q=v=>(v==null?null:+v),pt=p=>{const x=q(X(p)),y=q(Y(p));return (x==null||y==null)?null:{x:x,y:y};};
-    const p=d.p;if(MC_ONE[d.t])return [pt(p[0])];
+    const p=d.p;if(MC_ONE[d.t])return [pt(p[0])];if(d.t==='brush'||d.t==='hl')return [];
     if(d.t==='fibext')return [pt(p[0]),pt(p[1]),pt(p[2])];
     if(d.t==='long'||d.t==='short')return [pt(p[0]),pt(p[1]),pt({t:p[1].t,v:p[2].v})];
     if(d.t==='channel')return [pt(p[0]),pt(p[1]),pt(p[2])];return [pt(p[0]),pt(p[1])];};
@@ -15937,6 +15944,8 @@ window.candleSVG=function(bars,overlays,markers,opts){
     g.strokeStyle=c;g.fillStyle=c;g.lineWidth=d.w||1.5;g.setLineDash([]);g.font='10.5px '+th.font;g.textBaseline='middle';
     const dot=(x,y)=>{g.beginPath();g.arc(x,y,2.5,0,Math.PI*2);g.fill();};
     const tag=(txt,x,y,al)=>{const w=g.measureText(txt).width+8,xx=al==='right'?x-w:x;g.fillStyle=rgba(th.bg,0.85);g.fillRect(xx,y-8,w,16);g.fillStyle=c;g.textAlign='left';g.fillText(txt,xx+4,y);};
+    if(d.t==='brush'||d.t==='hl'){g.beginPath();let s=0;p.forEach(q=>{const x=X(q),y=Y(q);if(x==null||y==null)return;if(!s){g.moveTo(x,y);s=1;}else g.lineTo(x,y);});g.lineJoin='round';g.lineCap='round';
+      if(d.t==='hl'){g.strokeStyle=rgba(c0,0.28);g.lineWidth=(d.w||1.5)*8;}g.stroke();g.lineCap='butt';g.lineJoin='miter';return;}
     if(d.t==='hline'&&d.alert){const S=mcS(P);if(!S.alTag||(S.alAct&&d.paused))return;if(S.alC){g.strokeStyle=mcC(S.alC);g.fillStyle=mcC(S.alC);}}
     if(d.t==='hline'){const y=Y(p[0]);if(y==null)return;g.beginPath();g.moveTo(0,y);g.lineTo(pw,y);g.stroke();tag((d.alert?'alert ':'')+p[0].v.toFixed(2),pw-2,y,'right');return;}
     if(d.t==='hray'){const y=Y(p[0]),x=X(p[0]);if(y==null||x==null)return;g.beginPath();g.moveTo(x,y);g.lineTo(pw,y);g.stroke();dot(x,y);tag(p[0].v.toFixed(2),pw-2,y,'right');return;}
@@ -15986,7 +15995,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
       g.fillStyle=cc;g.fillRect(xx,yy-9,w,18);g.fillStyle=th.bg;g.textAlign='left';g.fillText(txt,xx+5,yy);}};
   const mcPaintAllD=(P,g,pw,ph)=>{try{const m=mcMk(P);(MC.cfg.dhide?[]:mcDGet(m)).forEach(d=>{if(d.hide)return;mcPaintD(P,g,d,pw,ph,false);
       if(MC.sel&&MC.sel.m===m&&(MC.sel.id===d.id||(MC.msel||[]).indexOf(d.id)>=0))mcHandles(P,d).forEach(h=>{if(!h)return;g.fillStyle=MC.th.bg;g.strokeStyle=mcDCol(d.c);g.lineWidth=1.5;g.fillRect(h.x-4,h.y-4,8,8);g.strokeRect(h.x-4,h.y-4,8,8);});});
-    if(MC.dr&&MC.dr.P===P){const r=MC.dr,t=r.tool;mcPaintD(P,g,MC_THREE[t]?{t:t,p:r.c?[r.a,r.b0||r.b,r.c]:[r.a,r.b]}:(t==='zoomin'?{t:'zoombox',p:[r.a,r.b]}:((t==='long'||t==='short')?mcPos(t,r.a,r.b):{t:t,p:[r.a,r.b]})),pw,ph,true);}
+    if(MC.dr&&MC.dr.P===P){const r=MC.dr,t=r.tool;if(r.free)mcPaintD(P,g,r.free,pw,ph,true);else mcPaintD(P,g,MC_THREE[t]?{t:t,p:r.c?[r.a,r.b0||r.b,r.c]:[r.a,r.b]}:(t==='zoomin'?{t:'zoombox',p:[r.a,r.b]}:((t==='long'||t==='short')?mcPos(t,r.a,r.b):{t:t,p:[r.a,r.b]})),pw,ph,true);}
     if(MC.meas&&MC.meas.P===P)mcPaintD(P,g,{t:'measure',p:[MC.meas.a,MC.meas.b]},pw,ph,false);}catch(_e){}};
 
   // ── WATCHLIST: the markets served, last price and change against the session before (from the same PC bars) ──
