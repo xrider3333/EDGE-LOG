@@ -14849,8 +14849,6 @@ window.candleSVG=function(bars,overlays,markers,opts){
       more:async(x,day)=>{if(grp!=='S')return brGet(pay(day,req()));let last=null;for(let k=1;k<=4;k++){try{return await brGet(pay(brBack(day,k),req()));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
       // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
       loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
-      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
       what:()=>''};
     Object.defineProperty(src,'symbol',{enumerable:true,get:()=>sy});
     Object.defineProperty(src,'base',{enumerable:true,get:()=>stk()?'5m':(tenS()?'10s':'1m')});
@@ -14933,7 +14931,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     if(Array.isArray(c.fav))d.fav=c.fav.filter(k=>typeof k==='string').slice(0,20);if(c.set&&typeof c.set==='object')d.set=c.set;
     if(c.ind&&typeof c.ind==='object')Object.keys(d.ind).forEach(k=>{if(typeof c.ind[k]==='boolean')d.ind[k]=c.ind[k];});
     if(+c.act>=0&&+c.act<MC_NP)d.act=+c.act|0;return d;};
-  const mcSnap=()=>({dg:MC.cfg.dg||{},fav:MC.cfg.fav||[],cur:MC.cfg.cur||'cross',dmag:!!MC.cfg.dmag,dstay:!!MC.cfg.dstay,dlock:!!MC.cfg.dlock,dhide:!!MC.cfg.dhide,set:MC.cfg.set||{},lay:(MC.T&&MC.T.origLay)||MC.cfg.lay,act:(MC.T&&MC.T.origLay)?(MC.T.origAct|0):MC.act,v:2,panes:MC.P.map(P=>({sym:(MC.T&&MC.T.orig&&MC.T.orig[P.i])?MC.T.orig[P.i].sym:P.sym,tf:(MC.T&&MC.T.orig&&MC.T.orig[P.i]&&P.i===0)?MC.T.orig[0].tf:P.tf,type:P.type||'candles',ps:P.ps||'',inv:!!P.inv,cmp:P.cmp||'',set:P.set||{},ip:P.ip||{},rm:Object.keys(P.rm||{}).filter(k=>P.rm[k]),hid:Object.keys(P.hid||{}).filter(k=>P.hid[k])})),sync:MC.cfg.sync,eth:MC.cfg.eth,tz:MC.cfg.tz,wl:MC.cfg.wl,ind:MC.cfg.ind});
+  const mcSnap=()=>({dg:MC.cfg.dg||{},fav:MC.cfg.fav||[],cur:MC.cfg.cur||'cross',dmag:!!MC.cfg.dmag,dstay:!!MC.cfg.dstay,dlock:!!MC.cfg.dlock,dhide:!!MC.cfg.dhide,set:MC.cfg.set||{},lay:(MC.T&&MC.T.origLay)||MC.cfg.lay,act:(MC.T&&MC.T.origLay)?(MC.T.origAct|0):MC.act,v:2,panes:MC.P.map(P=>({sym:(MC.T&&MC.T.orig&&MC.T.orig[P.i])?MC.T.orig[P.i].sym:P.sym,tf:(MC.T&&MC.T.orig&&MC.T.orig[P.i]&&P.i===0)?MC.T.orig[0].tf:(P.tfWas||P.tf),type:P.type||'candles',ps:P.ps||'',inv:!!P.inv,cmp:P.cmp||'',set:P.set||{},ip:P.ip||{},rm:Object.keys(P.rm||{}).filter(k=>P.rm[k]),hid:Object.keys(P.hid||{}).filter(k=>P.hid[k])})),sync:MC.cfg.sync,eth:MC.cfg.eth,tz:MC.cfg.tz,wl:MC.cfg.wl,ind:MC.cfg.ind});
   const mcI=P=>{const I=MC.cfg.ind,o={};Object.keys(I).forEach(k=>{o[k]=!!I[k]&&!(P&&P.hid&&P.hid[k])&&!(P&&P.rm&&P.rm[k])&&(!P||!P.tf||mcVisOk(P,k));});return o;};
   const mcSave=()=>{try{localStorage.setItem('el_mc',JSON.stringify(mcSnap()));}catch(_e){}};
   const mcCol=k=>{const th=MC.th;return ({muted:th.text4,text3:th.text3,text4:th.text4,green:th.green,red:th.red,sell:mono()?th.text4:th.red,blue:th.blue})[k]||k;};
@@ -15249,11 +15247,13 @@ window.candleSVG=function(bars,overlays,markers,opts){
     try{localStorage.setItem('el_lw_log',P.ps==='log'?'1':'0');}catch(_e){}mcSave();mcCtl();};
 
   // ── DATE RANGES (TradingView bottom bar: the range picks its bar size too) and GO TO DATE ──
-  const mcPaneTf=async(P,tf)=>{if(P.tf===tf&&P.bars.length)return;const b=TFMIN[P.src.base]||1;if(TFMIN[tf]<b)tf=P.src.base;P.tf=tf;const ch=P.src.setTf(tf);
+  const mcPaneTf=async(P,tf)=>{P.tfWas=null;if(P.tf===tf&&P.bars.length&&!P.jumped)return;const b=TFMIN[P.src.base]||1;if(TFMIN[tf]<b)tf=P.src.base;P.tf=tf;const ch=P.src.setTf(tf);
     if(ch||!P.bars.length)await mcLoadPane(P);else mcDraw(P,'latest');};
-  const mcBack=async(P,t,max)=>{for(let g=0;g<(max||8)&&mcAlive()&&!P.endLo;g++){const B=P.bars||[];if(B.length&&B[0].time<=t)break;
-      if(P.busy){await new Promise(r=>setTimeout(r,200));continue;}await mcMore(P,true);}
-    if(mcAlive())mcDraw(P,'stay');};
+  // the days held decide when to stop (P.bars is only rebuilt by a draw, and these reads are quiet); a wait on a busy pane is not a step
+  const mcBack=async(P,t,max,live)=>{const d=dayOf(t),ok=()=>mcAlive()&&(!live||live());
+    for(let g=0,w=0;g<(max||8)&&w<900&&ok()&&!P.endLo;){const e=Object.keys(P.days).sort()[0];if(e&&e<=d)break;
+      if(P.busy){w++;await new Promise(r=>setTimeout(r,200));continue;}g++;await mcMore(P,true);}
+    if(ok())mcDraw(P,'stay');};
   const mcRng=async k=>{if(!mcAlive())return;const r=MC_RNG.find(x=>x[0]===k);if(!r)return;const P=MC.P[MC.act];if(!P.chart)return;if(MC.R.on||MC.R.pick)mcRStop();
     MC.rng=k;MC.meas=null;mcCtl();await mcPaneTf(P,r[1]);mcSave();mcCtl();mcLayApply();if(!mcAlive()||!P.bars.length)return;
     const B=()=>P.bars,last=B()[B().length-1].time,ld=dayOf(last);
@@ -16297,16 +16297,49 @@ window.candleSVG=function(bars,overlays,markers,opts){
   // TIME sync: the other panes scroll so their right edge sits on the same time (each keeps its own zoom)
   // TIME SYNC (TradingView): scrolling a pane keeps the others at the same time (their right edges line up); a pane that has not
   // read that day yet reads back to it first (the Go to date path), then lines up. A CLICK on a pane centres the others on the clicked time.
+  const mcWd=(a,b)=>{let c=a,k=0;while(c<b&&k<900){c=addDay(c,1);if(isWd(c))k++;}return k;};   // weekday steps from day a up to day b
+  const mcHasDay=(D,d)=>{const x=D&&D[d];return !!(x&&((x.bars||[]).length||(x.ext||[]).length));};
+  const mcNote=(Q,h,ms)=>{mcMsg(Q,h);const k=Q.noteK=(Q.noteK||0)+1;setTimeout(()=>{if(mcAlive()&&Q.noteK===k&&!Q.jumpD&&!Q.busy)mcMsg(Q);},ms||7000);};
+  // is time t outside what pane Q holds? before its first bar, or (a pane that jumped to one day) on a later day than it holds
+  const mcOut=(Q,t)=>{if(Q.noJump)return false;if(t<Q.bars[0].time)return true;if(!Q.jumped)return false;const ds=Object.keys(Q.days).sort();return dayOf(t)>ds[ds.length-1];};
   const mcTimeSync=P=>{const lr=P.lr,B=P.bars||[];if(!lr||!B.length)return;const k=Math.max(0,Math.min(B.length-1,Math.floor(lr.to))),t=B[k].time+(TFMIN[P.tf]||1)*60-1;
     const over=Math.max(0,Math.min(10,lr.to-(B.length-1)));
     mcVis().forEach(Q=>{if(Q===P||!Q.chart||!(Q.bars||[]).length)return;const cur=Q.lr;if(!cur)return;
-      if(t<Q.bars[0].time){mcJumpLoad(Q,t,()=>mcTimeSync(P));return;}
+      if(mcOut(Q,t)){mcJumpLoad(Q,t,()=>mcTimeSync(P));return;}
       const j=snap(Q.bars,t);if(j==null)return;const w=cur.to-cur.from,to=j+0.5+over;
       Q.quiet=Date.now()+250;try{Q.chart.timeScale().setVisibleLogicalRange({from:to-w,to:to});}catch(_e){}});};
-  // read back to time t (one older session a step), once per target; then call done
-  const mcJumpLoad=(Q,t,done)=>{if(Q.endLo||Q.jumpT===t)return;Q.jumpT=t;mcMsg(Q,'<b style="color:var(--text3)">loading '+esc(Q.sym)+' '+Q.tf+' back to '+dayOf(t)+'&hellip;</b>');
-    mcBack(Q,t,40).then(()=>{if(!mcAlive()||Q.jumpT!==t)return;Q.jumpT=null;mcMsg(Q);if(Q.bars.length&&t>=Q.bars[0].time)done();});};
-  const mcCentre=(Q,t)=>{if(!Q.chart||!(Q.bars||[]).length)return;if(t<Q.bars[0].time){mcJumpLoad(Q,t,()=>mcCentre(Q,t));return;}
+  // JUMP to the day of time t (owner 12-12: a click 1-14 days back left the 10s pane on "loading ... back to" for minutes: it walked back one
+  // session a request, every pane at once, each request ~10 s on the PC). Now: a 10s / 1m pane reads the TARGET day in one request and
+  // sits on it (Q.jumped; reset view reads the latest again); larger sizes walk back (they read 5-40 sessions a request) and jump when the
+  // day is far. The newest click wins (token), the wait shows seconds and ends with a message after MC_JUMP_MS, and a day the 10s capture
+  // does not hold shows 1m with a note (the pane goes back to 10s on the next jump).
+  const MC_JUMP_MS=75000;
+  const mcJumpLoad=(Q,t,done)=>{const d=dayOf(t);if(Q.jumpD===d||Q.jumpMiss===d||(Q.endLo&&!Q.src.loadAt))return;
+    const tok=Q.jumpTok=(Q.jumpTok||0)+1,t0=Date.now(),live=()=>mcAlive()&&Q.jumpTok===tok;Q.jumpD=d;
+    const say=()=>mcMsg(Q,'<b style="color:var(--text3)">loading '+esc(Q.sym)+' '+(Q.tfWas||Q.tf)+' '+d+'&hellip; '+Math.round((Date.now()-t0)/1000)+'s</b>');say();
+    const tk=setInterval(()=>{if(!live()){clearInterval(tk);return;}
+      if(Date.now()-t0>MC_JUMP_MS){clearInterval(tk);Q.jumpTok++;Q.jumpD=null;
+        mcNote(Q,'<span style="color:var(--red)">'+esc(Q.sym)+' '+Q.tf+' '+d+' did not load in '+Math.round(MC_JUMP_MS/1000)+'s</span><br>is the runner awake? click the bar again to retry',10000);return;}
+      say();},500);
+    const put=r=>{const D=(r&&r.days)||{};Q.seq=(Q.seq||0)+1;Q.busy=false;Q.endLo=false;Q.moreErr='';Q.days={};Object.keys(D).forEach(k=>{Q.days[k]=D[k];});Q.jumped=true;};
+    (async()=>{let note='';try{
+        if(Q.tfWas){const s0=browseSrc(Q.sym,Q.tfWas);let r0=null;try{r0=await s0.loadAt(d);}catch(_e){}if(!live())return;
+          if(r0&&mcHasDay(r0.days,d)){Q.tf=Q.tfWas;Q.tfWas=null;Q.src.setTf(Q.tf);put(r0);mcCtl();}}
+        const n=TFMIN[Q.tf]||1,ds=Object.keys(Q.days).sort(),per=n<5?1:(n<1440?5:40);
+        const gap=(!ds.length||d>ds[ds.length-1])?999:mcWd(d,ds[0]);
+        let direct=!!Q.src.loadAt&&!mcHasDay(Q.days,d)&&(Q.endLo||gap>(n<5?1:per*8));
+        if(!direct&&!mcHasDay(Q.days,d)){await mcBack(Q,t,10,live);if(!live())return;if(Object.keys(Q.days).sort()[0]>d&&Q.src.loadAt)direct=true;}
+        if(direct){let r=null,er=null;try{r=await Q.src.loadAt(d);}catch(e){er=e;}if(!live())return;
+          if(!(r&&mcHasDay(r.days,d))&&n<1&&!Q.tfWas){let r1=null;try{r1=await browseSrc(Q.sym,'1m').loadAt(d);}catch(_e){}if(!live())return;
+            if(r1&&mcHasDay(r1.days,d)){Q.tfWas=Q.tf;Q.tf='1m';Q.src.setTf('1m');r=r1;note='no '+esc(Q.tfWas)+' bars for '+d+': showing 1m';}}
+          if(!r)throw er||new Error('no bars came back');
+          put(r);mcCtl();}
+        clearInterval(tk);Q.jumpD=null;if(!mcHasDay(Q.days,d)){Q.jumpMiss=d;if(!note)note='no '+esc(Q.sym)+' '+Q.tf+' bars on '+d+': nearest day shown';}
+        mcDraw(Q,direct?'latest':'stay');if(note)mcNote(Q,'<b style="color:var(--text3)">'+note+'</b>',7000);else mcMsg(Q);
+        if((Q.bars||[]).length){Q.noJump=true;try{done();}finally{Q.noJump=false;}}mcInfo();if(direct)mcHvFill(Q,Q.seq);}
+      catch(e){if(!live())return;clearInterval(tk);Q.jumpD=null;
+        mcNote(Q,'<span style="color:var(--red)">'+esc(Q.sym)+' '+Q.tf+' '+d+' did not load ('+esc(String(e&&e.message||e).slice(0,90))+')</span><br>click the bar again to retry',10000);}})();};
+  const mcCentre=(Q,t)=>{if(!Q.chart||!(Q.bars||[]).length)return;if(mcOut(Q,t)){mcJumpLoad(Q,t,()=>mcCentre(Q,t));return;}
     let j=snap(Q.bars,t);if(j==null)j=0;const cur=Q.lr,w=cur?Math.max(20,cur.to-cur.from):100;Q.quiet=Date.now()+250;
     try{Q.chart.timeScale().setVisibleLogicalRange({from:j-w/2,to:j+w/2});}catch(_e){}Q.dirty=true;};
   const mcClickSync=(P,p)=>{if(!MC.cfg.sync.time||mcCnt()<2||MC.R.on||MC.R.pick||(MC.tool||'cursor')!=='cursor'||!p||p.logical==null)return;
@@ -16314,7 +16347,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     const t=B[i].time+(n>=1440?(15*60+59)*60-0:Math.floor(n*30));   // the middle of the clicked bar (a daily bar: its 15:59)
     mcVis().forEach(Q=>{if(Q!==P)mcCentre(Q,t);});};
 
-  const mcNav=(P,k)=>{if(!P.chart)return;const T=P.chart.timeScale(),lr=T.getVisibleLogicalRange();if(k==='x'){mcDraw(P,'latest');return;}if(k==='m'){mcCmd(P,'max');return;}if(!lr)return;const w=lr.to-lr.from;P.userAt=Date.now();
+  const mcNav=(P,k)=>{if(!P.chart)return;const T=P.chart.timeScale(),lr=T.getVisibleLogicalRange();if(k==='x'){if(P.jumped||P.tfWas){if(P.tfWas){P.tf=P.tfWas;P.tfWas=null;P.src.setTf(P.tf);mcCtl();}mcLoadPane(P);}else mcDraw(P,'latest');return;}if(k==='m'){mcCmd(P,'max');return;}if(!lr)return;const w=lr.to-lr.from;P.userAt=Date.now();
     if(k==='zo'||k==='zi'){const f=k==='zo'?1.25:0.8,nw=Math.max(10,w*f);T.setVisibleLogicalRange({from:lr.to-nw,to:lr.to});}else{const d=w*0.2*(k==='l'?-1:1);T.setVisibleLogicalRange({from:lr.from+d,to:lr.to+d});}P.dirty=true;};
   const mcMake=P=>{if(P.chart||!MC.LW)return;const LW=MC.LW,th=MC.th,el=P.el.querySelector('[data-mcch]');P.chEl=el;
     {const nv=P.el.querySelector('[data-mcnav]');if(nv&&!nv.__on){nv.__on=1;nv.addEventListener('click',e=>{const b=e.target.closest('[data-mcnavk]');if(!b)return;e.stopPropagation();if(MC.act!==P.i)mcAct(P.i);mcNav(P,b.getAttribute('data-mcnavk'));});nv.addEventListener('pointerdown',e=>e.stopPropagation());}}
@@ -16353,7 +16386,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
       if(MC.cfg.sync.time&&mcCnt()>1&&now-(P.userAt||0)<2000)mcTimeSync(P);});};
 
   const mcLoadPane=async P=>{if(!P.chart)return;P.seq=(P.seq||0)+1;const seq=P.seq;
-    P.days={};P.endLo=false;P.busy=true;P.err='';P.moreErr='';P.loaded=false;P.bars=[];P.all=[];P.M=[];P.nMk=0;
+    P.days={};P.endLo=false;P.busy=true;P.err='';P.moreErr='';P.loaded=false;P.jumped=false;P.jumpMiss=null;P.jumpD=null;P.jumpTok=(P.jumpTok||0)+1;P.bars=[];P.all=[];P.M=[];P.nMk=0;
     try{P.cs.setData([]);P.vs.setData([]);P.vw.setData([]);P.cs.setMarkers([]);}catch(_e){}
     mcMsg(P,'<b style="color:var(--text3)">loading '+esc(P.sym)+' '+P.tf+'&hellip;</b>');mcRo(P,null);mcInfo();
     let got=null;const say=h=>{if(mcAlive()&&P.seq===seq)mcMsg(P,h);};try{got=MC.T?await mcTLoad(P,say):await P.src.load({},say);}
@@ -16365,7 +16398,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     mcDraw(P,'latest');if(MC.T&&P.rT==null)mcTView(P);if(P.rT!=null)mcRView(P,'force');mcInfo();mcTop(P,seq).then(()=>mcHvFill(P,seq));};
   // a 30m / 4h / daily pane wants some history: read back a few sessions more
   const mcTop=async(P,seq)=>{const n=TFMIN[P.tf]||1,need=n>=43200?18:(n>=10080?40:(n>=1440?60:(n>=240?40:(n>=30?80:0))));if(!need)return;let did=false;
-    for(let g=0;g<(n>=10080?12:5)&&mcAlive()&&P.seq===seq&&(P.bars||[]).length<need&&!P.endLo;g++){if(P.busy){await new Promise(r=>setTimeout(r,200));continue;}did=true;await mcMore(P,true);}
+    for(let g=0;g<(n>=10080?12:5)&&mcAlive()&&P.seq===seq&&agg(mcRows(P),n).length<need&&!P.endLo;g++){if(P.busy){await new Promise(r=>setTimeout(r,200));continue;}did=true;await mcMore(P,true);}
     if(did&&mcAlive()&&P.seq===seq){mcDraw(P,P.rT!=null?'stay':(MC.T?'shift':'latest'));if(P.rT!=null)mcRView(P,'force');}};   // a trade view keeps the same bars on screen as older days come in
   // Heatmap Volume needs its 610-bar mean / std from real history (TradingView has months): read older sessions, off screen to the left,
   // until the pane holds the study's length (a daily pane reads up to 16 more requests)
@@ -16374,7 +16407,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     if(did&&mcAlive()&&P.seq===seq){mcDraw(P,P.rT!=null?'stay':'shift');if(P.rT!=null)mcRView(P,'force');}};
   const mcMore=async(P,quiet)=>{if(P.busy||P.endLo||!P.src.more)return;const ds=Object.keys(P.days).sort();if(!ds.length)return;P.busy=true;mcInfo();const seq=P.seq;
     try{const r=await P.src.more({},ds[0]);if(!mcAlive()||P.seq!==seq)return;const D=(r&&r.days)||{};
-      const add=Object.keys(D).filter(d=>!P.days[d]&&d<ds[0]&&D[d].bars&&D[d].bars.length);add.forEach(d=>{P.days[d]=D[d];});
+      const add=Object.keys(D).filter(d=>!P.days[d]&&d<ds[0]&&((D[d].bars&&D[d].bars.length)||(D[d].ext&&D[d].ext.length)));add.forEach(d=>{P.days[d]=D[d];});
       if(!add.length)P.endLo=true;P.busy=false;if(add.length&&!quiet)mcDraw(P,'shift');}
     catch(e){if(!mcAlive()||P.seq!==seq)return;P.busy=false;P.endLo=true;P.moreErr=String(e&&e.message||e);}
     mcInfo();};
