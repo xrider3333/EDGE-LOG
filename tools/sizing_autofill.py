@@ -60,6 +60,25 @@ def candidates(look=60, mx=8):
     return out[:mx]
 
 
+def extras(look=60, mx=8):
+    """Run-report pieces that were ALSO only ever built by hand batches (owner 12-13, run #590 audit): the config ids
+    (tools/config_ids.py, every 1E row's id) and the IS / LB daily series (tools/run_is_series.py --stretch both).
+    18 / 19 of the newest 40 validated runs had neither. A refused series leaves an <x>_status doc, so it is not retried."""
+    con = F.connect()
+    rows = F.ls(con, "runs", order_by="id", desc=True, limit=look,
+                fields=["id", "validate.n_folds", "config_ids.v"])
+    cfg, ser = [], []
+    for rid, r in rows:
+        if not r.get("validate.n_folds"):
+            continue
+        if not r.get("config_ids.v"):
+            cfg.append(str(rid))
+        if not any(F.get(con, "runs/%s/series/%s" % (rid, x)) for x in ("is", "is_status")) or \
+           not any(F.get(con, "runs/%s/series/%s" % (rid, x)) for x in ("lb", "lb_status")):
+            ser.append(str(rid))
+    return cfg[:mx * 4], ser[:mx]
+
+
 def _locked():
     try:
         d = json.load(open(LOCK, encoding="utf-8"))
@@ -90,8 +109,10 @@ def main():
         return install()
     os.makedirs(OUT, exist_ok=True)
     c = candidates(a.look, a.max)
+    cfg, ser = extras(a.look, a.max)
     print("sizing autofill: %d to build: %s" % (len(c), ", ".join("#%s %s" % x for x in c) or "none"), flush=True)
-    if a.dry or not c:
+    print("config ids: %s | IS / LB series: %s" % (",".join(cfg) or "none", ",".join(ser) or "none"), flush=True)
+    if a.dry or not (c or cfg or ser):
         return 0
     lk = _locked()
     if lk:
@@ -102,7 +123,19 @@ def main():
         log = open(os.path.join(HOME, "autofill.log"), "a", encoding="utf-8")
         log.write("\n=== %s pass: %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), ",".join(x[0] for x in c)))
         log.flush()
-        r = subprocess.run([sys.executable.replace("pythonw.exe", "python.exe"), "-u",
+        py = sys.executable.replace("pythonw.exe", "python.exe")
+        if ser:   # IS / LB series first: the size chart reads the LB series when it exists
+            log.write("--- IS / LB series: %s\n" % ",".join(ser)); log.flush()
+            subprocess.run([py, "-u", os.path.join(ROOT, "tools", "run_is_series.py")] + ser
+                           + ["--stretch", "both", "--write", "--skip-built"],
+                           cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
+        for rid in cfg:
+            log.write("--- config ids #%s\n" % rid); log.flush()
+            subprocess.run([py, "-u", os.path.join(ROOT, "tools", "config_ids.py"), rid, "--write"],
+                           cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
+        if not c:
+            return 0
+        r = subprocess.run([py, "-u",
                             os.path.join(ROOT, "tools", "sizing_backfill.py"),
                             "--runs", ",".join(x[0] for x in c), "--out", OUT, "--streams", "1"],
                            cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)

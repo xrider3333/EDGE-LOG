@@ -33,7 +33,7 @@ def build_job(a):
         instrument=a.instrument, timeframe=a.timeframe, session=a.session, source=a.source,
         commission_usd=0.0, slippage_pts=0.0, cost_pts=a.cost, mult=a.mult,
         date_from=a.date_from, date_to=a.date_to, date_to_pinned=a.date_to,
-        lockbox_months=12, wf_folds=8, warm_days=300,
+        lockbox_months=(48 if getattr(a, "av2", False) else 12), wf_folds=8, warm_days=300,
         n_trials=900, min_trades=30, mc_sims=2000, n_rounds=0, select_oos_topk=10,
         discover="auto", provider="ollama",
         dsr=True, neighbors=True, regime=True, pills=True, context=True, equity_points=400,
@@ -72,6 +72,8 @@ def main(argv=None):
     ap.add_argument("--date-from", required=True)
     ap.add_argument("--date-to", required=True)
     ap.add_argument("--dry", action="store_true")
+    # AUTO-VALIDATE 2 (row 57; owner 12-13 "i also want auto validate two on there"): same search, 4-YEAR lockbox
+    ap.add_argument("--av2", action="store_true", help="Auto-Validate 2: variant validate2, 48-month lockbox")
     a = ap.parse_args(argv)
 
     pre = a.prereg if os.path.isabs(a.prereg) else os.path.join(PREREG_DIR, a.prereg)
@@ -97,13 +99,16 @@ def main(argv=None):
     tag = "GAUNTLET %s co-tuned [%s]" % (os.path.splitext(os.path.basename(pre))[0],
                                          ",".join(a.knob))
     job = apply_host(build_job(a), a)
+    if a.av2:
+        job["variant"] = "validate2"
+        tag = tag.replace("GAUNTLET ", "GAUNTLET AV2 ", 1)
     job.update(status="queued", progress=0, preset=tag,
                note=("%s. Prereg %s. Knob(s) %s IN the search space next to every crown knob "
-                     "(scope C3). %s %s %s %s, window %s..%s pinned, 12-month lockbox, 8 folds, "
+                     "(scope C3). %s %s %s %s, window %s..%s pinned, %d-month lockbox, 8 folds, "
                      "900 trials (OWNER RULE), cost %s pts x %s. Verdict by tools/verdict.py; "
                      "lockbox veto-only. Driver tools/gauntlet_queue.py."
                      % (tag, pre, ",".join(a.knob), a.instrument, a.timeframe, a.session,
-                        a.source, a.date_from, a.date_to, a.cost, a.mult)))
+                        a.source, a.date_from, a.date_to, job["lockbox_months"], a.cost, a.mult)))
     if a.dry:
         for k in sorted(job):
             print("    %-16s %s" % (k, job[k]))
@@ -135,7 +140,8 @@ def main(argv=None):
         if (x.get("strategy") == a.strategy and x.get("instrument") == a.instrument
                 and str(x.get("date_from")) == a.date_from
                 and str(x.get("date_to")) == a.date_to):
-            sys.exit("ABORT - %s already %s for this window" % (did, x.get("status")))
+            if (x.get("variant") == "validate2") == bool(a.av2):
+                sys.exit("ABORT - %s already %s for this window" % (did, x.get("status")))
     if len(live) >= MAX_DEPTH:
         sys.exit("ABORT - queue too deep (%d)" % len(live))
     job["createdAt"] = datetime.datetime.now(datetime.timezone.utc)
