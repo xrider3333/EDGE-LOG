@@ -2645,7 +2645,7 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 [data-rexp] [data-rescroll] table[data-rxwrap] td{padding-left:4px!important;padding-right:4px!important}
 [data-rexp] [data-rescroll] table.rx-mnw thead,[data-rexp] [data-rescroll] table.rx-mnh tbody{display:none}
 [data-rexp] [data-rescroll] table.rx-mnh thead th,[data-rexp] [data-rescroll] table.rx-mnh thead th *{white-space:normal!important;padding-left:4px!important;padding-right:4px!important}
-[data-rexp] [data-rescroll] table.rx-mnw td{padding-left:4px!important;padding-right:4px!important}
+[data-rexp] [data-rescroll] table.rx-mnw td{padding-left:4px!important;padding-right:4px!important;white-space:nowrap!important}
 [data-rexp] [data-rescroll] table td{font-size:var(--fsxs)!important;padding:4px 8px!important;border-bottom-color:color-mix(in srgb,var(--border) 35%,transparent)!important}
 [data-rexp] [data-rescroll] table tbody tr[data-rerow]:hover>td{background-color:color-mix(in srgb,var(--text) 5%,var(--bg2))}
 [data-rexp] [data-rescroll] table col{background:none!important}
@@ -2850,7 +2850,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.54';
+const VERSION='96.55';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2871,6 +2871,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'96.55',date:'2026-12-13',notes:['Explore bug sweep: WHEN ranges now filter run rows on All / Validated; strategy chip counts match the table; CONFIGS chips say runs; the edge note counts every row; run rows show their run date; DD5 and other figures never clipped','Explore speed: about 35% less work per click - closed studies build no rows, fewer rows per window, column fit and box sizing no longer lay the page out twice']},
   {v:'96.54',date:'2026-12-13',notes:['RESULTS 2E: the champion label on the 3D surface and the flat map stays inside the chart when the champion sits at the top edge.']},
   {v:'96.53',date:'2026-12-13',notes:['RESULTS (TABS layout): chart labels no longer scaled twice in wide cards, never under 7.5 px, and slid back inside the chart edge.']},
   {v:'96.52',date:'2026-12-13',notes:['RESULTS (TABS layout): CONFIGS and TRADES charts get the same label sizing as CLASSIC - the 2C stop label stays inside, 2F labels no longer shrink.']},
@@ -27585,7 +27586,10 @@ function renderApp(){
   // pin the sub-tab strip directly under the topbar, whatever height the topbar renders
   // PIN THE SECOND ROW to the real height of the first (owner 11-17 bug: the sub-tabs vanished
   //   on scroll). Both rows are sticky, so the sub-tab row has to be told where the top row ends.
-  {const _pinSub=()=>{const tb=wrap.querySelector('.topbar');if(tb&&_hasSub)sub.style.top=tb.offsetHeight+'px';};
+  // (speed sweep 12-13) the last height is applied up front and a frame only writes when it CHANGED: writing it every render
+  //   left the freshly-built page dirty right after its first layout, so the next reader laid the whole board out again
+  {if(_hasSub&&window._subTopPx)sub.style.top=window._subTopPx;
+   const _pinSub=()=>{const tb=wrap.querySelector('.topbar');if(tb&&_hasSub){const v=tb.offsetHeight+'px';window._subTopPx=v;if(sub.style.top!==v)sub.style.top=v;}};
    requestAnimationFrame(_pinSub);setTimeout(_pinSub,400);
    try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(_pinSub,0));}catch(_e){}
    if(!window._subPinWired){window._subPinWired=1;window.addEventListener('resize',()=>{const w=document.getElementById('app');const tb=w&&w.querySelector('.topbar'),sb=w&&w.querySelector('.nav-subrow');if(typeof _placeStat==='function')_placeStat();if(tb&&sb)sb.style.top=tb.offsetHeight+'px';});}}
@@ -45974,6 +45978,12 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // ── THE SCOPE TEST. Says whether the row is inside the selected stretch, and whether it
         //    fell out because it has no date of the kind being scoped on at all — the caller counts
         //    and names those separately so they are never lost without a word.
+        // (sweep 12-13) A RUN ROW'S DISCOVERED DATE IS ITS RUN DATE. A run row and a lane record ARE the run - there is no
+        //   separate write-up to date them by - so DISCOVERED reads the run's own date instead of a dash, and ORDER BY DATE
+        //   places them among the rest instead of sinking every run under every write-up.
+        const _reDiscOf=(st,rw)=>{if(!rw)return '';if(rw._rec)return String(rw._ts||'').slice(0,10);
+          if(st&&st.key==='runs'&&Array.isArray(rw.runs)&&rw.runs.length)return String(_reRunDate(rw.runs[0])||'');
+          return String(rw.disc||(st&&st.disc)||'');};
         const _reInScope=(st,rw)=>{
           // W47: MONTH ONLY narrows on the row own date. A lane or lab record carries ONE date
           //   that is both when it ran and when it was found, so it reads on either basis - the
@@ -45986,7 +45996,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           if(!_reScopeN&&!_reSelOn)return {ok:true,nod:false};
           const d=rw._rec?String(rw._ts||'').slice(0,10):((_reSOn==='ran')
             ?((Array.isArray(rw.runs)&&rw.runs.length)?_reRunDate(rw.runs[0]):'')
-            :String(rw.disc||st.disc||''));
+            :_reDiscOf(st,rw));
           if(!d)return {ok:false,nod:true};
           if(_reSelOn)return {ok:((!_reSelFrom||d>=_reSelFrom)&&(!_reSelTo||d<=_reSelTo)),nod:false};
           return {ok:(d>=_reCut),nod:false};};
@@ -47835,7 +47845,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             :('<span title="'+_reEsc('Local research only. This was computed on the machine and never persisted as an Auto-Validate run, so it has no run number and no date ran.')+'" style="color:var(--text5);font-style:italic;cursor:help">local</span>');
           const dCell=(_reSOn==='ran')
             ?(runs.length?(_reRunDate(runs[0])||_reDash('This run exists but its saved date could not be read from run history.')):_reDash('This row was never run as a validate run, so it has no date ran.'))
-            :(rw.disc||st.disc||_reDash('No discovery date was recorded for this row.'));
+            :(_reDiscOf(st,rw)||_reDash('No discovery date was recorded for this row.'));
           // DATA WINDOW: the stretch of history this row's figures actually cover. Read from the
           //   real run document when the row has a run number, from the registry when it does not,
           //   and left as a dash that says so when neither records one. A row reaching outside the
@@ -49271,7 +49281,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           trd:{t:'num',nm:'TRADES',get:(st,r)=>{const t=_reTrd(r);return t?t.v:null;}},
           tpy:{t:'num',nm:'TRADES / YR',get:(st,r)=>_reTpy(st,r)},
           what:{t:'set',nm:'WHAT IT DOES',get:(st,r)=>String((r&&r.what)||'')},
-          date:{t:'date',nm:_reSOnNm,get:(st,r)=>((_reSOn==='ran')?((Array.isArray(r.runs)&&r.runs.length)?String(_reRunDate(r.runs[0])||''):''):String((r&&r.disc)||st.disc||''))},
+          date:{t:'date',nm:_reSOnNm,get:(st,r)=>((_reSOn==='ran')?((Array.isArray(r.runs)&&r.runs.length)?String(_reRunDate(r.runs[0])||''):''):_reDiscOf(st,r))},
           tone:{t:'set',nm:'READ',get:(st,r)=>String(_reToneNm[(r&&r.tone)||'ref']||(r&&r.tone)||'')},
           cfg:{t:'set',nm:'CONFIG',get:(st,r)=>String((r&&r.name)||'')}};
         // heading text -> column key (the first money heading reads PRE-LOCKBOX on some studies)
@@ -49720,12 +49730,18 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   date is the run document's own timestamp; a row whose date cannot be read is HELD
           //   BACK and counted, never shown as if it were inside the window.
           const _reMonHeld={runs:0,recs:0,nodate:0};
-          const _reMonOk=function(r){
-            if(!_reMonWin)return true;
+          // (sweep 12-13) ...and the WHEN range (today / 7 / 30 / 90 days, a custom range), not just a month: LAST 7 DAYS on
+          //   ALL or AUTO-VALIDATED used to keep every run row, so the table still opened on runs from months ago.
+          const _reWhenOk=function(r){
+            if(!_reMonWin&&!_reScopeN&&!_reSelOn)return 1;
             const d=r._rec?String(r._ts||'').slice(0,10)
               :((Array.isArray(r.runs)&&r.runs.length)?_reRunDate(r.runs[0]):'');
-            if(!d){_reMonHeld.nodate++;return false;}
-            return _reMonWin.has(d);};
+            if(!d)return 0;
+            if(_reMonWin&&!_reMonWin.has(d))return 2;
+            if(_reSelOn)return ((!_reSelFrom||d>=_reSelFrom)&&(!_reSelTo||d<=_reSelTo))?1:2;
+            if(_reScopeN)return (d>=_reCut)?1:2;
+            return 1;};
+          const _reMonOk=function(r){const v=_reWhenOk(r);if(v===0)_reMonHeld.nodate++;return v===1;};
           // WHICH RUNS THIS CHIP MEANS. A run document either carries a validate block or does
           //   not, and that is the only thing on it that says Auto-Validate - there is no job-type
           //   field (measured over the newest 120 runs on 2026-10-20: 114 carry one, 6 do not).
@@ -49760,7 +49776,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   and AUTO-VALIDATED printed the same per-family numbers over disjoint rows. The facet
           //   and month filters are NOT applied: the rail sets the family, so counting after it
           //   would leave exactly one button on screen.
-          if(!_reShowCfg)RR.filter(_reRunSrcOk).forEach(function(r){_reRunFam[r.fam]=(_reRunFam[r.fam]||0)+1;});
+          if(!_reShowCfg)RR.filter(_reRunSrcOk).filter(function(r){return _reWhenOk(r)===1;}).forEach(function(r){_reRunFam[r.fam]=(_reRunFam[r.fam]||0)+1;});
           keep.forEach(function(r){_reItems.push({st:runSt,r:r});});
           if(keep.length){_rePrep.push({st:runSt,all:RR,kept:keep,rows:keep,filtOut:RR.length-keep.length,outSc:[]});
             _reShown+=keep.length;}
@@ -50806,7 +50822,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //    the render gates expect; with it on a 1,700-row table opens and re-sorts about three
         //    seconds sooner, measured 11-06 (180 rows build + parse in 200 ms, so the whole board
         //    cost ~3 s a click).
-        const _reVN=60;window._reVN=_reVN;
+        // (speed sweep 12-13) 40, not 60: a window of 120 rows still covers three screens of a box that shows ~40, and a third
+        //   fewer rows to build, style and lay out on every click
+        const _reVN=40;window._reVN=_reVN;
         // WINDOWED ROWS IS NOW ON UNLESS IT WAS TURNED OFF (owner 11-06: "why still laggy").
         //   It shipped off because a page search, a print and the render gates all expect every
         //   row to be in the page; the owner is the one paying three seconds a click for that, so
@@ -50827,16 +50845,20 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           return T.html(0);};
         const _reTile=(p,com)=>{
           const st=p.st,all=p.all,rows=p.rows,filtOut=p.filtOut,outSc=p.outSc;
-          const rank=_reRank(st,rows,com);
+          // (speed sweep 12-13) A CLOSED STUDY BUILDS NO ROWS. BY STUDY drew every row of all ~110 studies on each click and
+          //   hid all but the open ones; a closed one now carries only its header, and opening it draws it (data-relazy)
+          const _lazy=!((_reSolo===st.key)||(_reOpenSet.indexOf(String(st.key))>=0));
+          const rank=_lazy?{}:_reRank(st,rows,com);
           let bodyRows;
-          if(!rows.length){
+          if(_lazy){bodyRows='';
+          }else if(!rows.length){
             bodyRows='<tr><td colspan="'+_reNColsF()+'" style="padding:16px 8px;color:var(--text5);font-size:10px">Every row in this study is held back by the filters or the time scope above. Clear a filter, or widen the scope, to bring them back.</td></tr>';
           }else{
             // ORDER and SPLIT BY RUN are independent now. Sort first, then group if asked - so a
             //   split table is still ordered the way ORDER says, inside each of its two blocks.
             const _dOf=r=>(_reSOn==='ran')
               ?((Array.isArray(r.runs)&&r.runs.length)?_reRunDate(r.runs[0]):'')
-              :String(r.disc||st.disc||'');
+              :_reDiscOf(st,r);
             const sorted=rows.slice();
             if(_reOrd==='res'){
               // best first on the stage and axis now selected; a row with no figure for it sits
@@ -50925,9 +50947,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 const f=[];rows.forEach(function(r){const k=_reFamOf(st,r);if(f.indexOf(k)<0)f.push(k);});
                 return (f.length===1)?f[0]:(f.length+' families');})())+' \u00b7 '+rows.length+'/'+all.length+(filtOut||outSc.length?' \u00b7 filtered':'')+'</span>'
             +'<span style="margin-left:auto;font-size:8px;color:var(--text5)">'+_reEsc(st.disc||'')+'</span></div>'
-            +'<div data-rebody="'+_reEsc(st.key)+'" style="'+(open?'':'display:none;')+'padding:0 0 11px">'
+            +'<div data-rebody="'+_reEsc(st.key)+'"'+(_lazy?' data-relazy="1"':'')+' style="'+(open?'':'display:none;')+'padding:0 0 11px">'
             +'<div style="font-size:9px;color:var(--text4);line-height:1.6;margin:0 0 7px;max-width:960px">'+_reEsc(st.sub)+'</div>'
-            +'<div data-rescroll="'+_reEsc(st.key)+'" style="position:relative;max-height:'+_reBoxH(_reSplit?520:430)+'px;overflow:auto;border:1px solid var(--border2);border-radius:8px"><table data-retbl="'+(_reFull?'all':'key')+'" style="'+_reTblFix+_reTblSty+'border-collapse:separate;border-spacing:0;font-size:8.5px"><colgroup>'+_reColsOf(hd)+'</colgroup><thead>'+hd+'</thead><tbody>'+bodyRows+'</tbody></table></div>'
+            +'<div data-rescroll="'+_reEsc(st.key)+'" data-remh0="'+_reBoxH(_reSplit?520:430)+'" style="position:relative;max-height:'+((_reSplit&&window._reBoxMH&&window._reBoxMH[st.key])||(_reBoxH(_reSplit?520:430)+'px'))+';overflow:auto;border:1px solid var(--border2);border-radius:8px"><table data-retbl="'+(_reFull?'all':'key')+'"'+(window._reFitWrap?' data-rxwrap':'')+' style="'+_reTblFix+_reTblSty+'border-collapse:separate;border-spacing:0;font-size:8.5px"><colgroup>'+_reColsOf(hd)+'</colgroup><thead>'+hd+'</thead><tbody>'+bodyRows+'</tbody></table></div>'
             +_reCutNoteHtml(st.key)
             +(notes.length?('<ul style="font-size:9px;color:var(--text5);line-height:1.75;margin:8px 0 0;padding-left:15px;max-width:960px">'
                 +notes.map(n=>'<li style="margin-bottom:4px">'+_reEsc(n)+'</li>').join('')+'</ul>'):'')
@@ -50956,7 +50978,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           if(!items.length)return '<div style="padding:14px 6px;color:var(--text5);font-size:10px">Every row is held back by the controls above.</div>';
           const _dOf=it=>(_reSOn==='ran')
             ?((Array.isArray(it.r.runs)&&it.r.runs.length)?_reRunDate(it.r.runs[0]):'')
-            :String(it.r.disc||it.st.disc||'');
+            :_reDiscOf(it.st,it.r);
           const sorted=items.slice();
           if(_reOrd==='res'){
             const _skK2=String(APREF.reSortK||'');
@@ -50998,7 +51020,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   2026-08-28: "remove text after the tables"). The count is already on the
           //   TABLES heading and the VIEW control is two inches away in the sidebar.
           return ''
-            +'<div data-rescroll="__merged__" style="position:relative;max-height:'+_reBoxH(_reSplit?560:520)+'px;overflow:auto;border:1px solid var(--border2);border-radius:8px"><table data-retbl="'+(_reFull?'all':'key')+'" style="'+_reTblFix+_reTblSty+'border-collapse:separate;border-spacing:0;font-size:8.5px">'+(function(){const h=_reHd(synth,1);return '<colgroup>'+_reColsOf(h)+'</colgroup><thead>'+h+'</thead>';})()+'<tbody>'+bodyRows+'</tbody></table></div>'
+            +'<div data-rescroll="__merged__" data-remh0="'+_reBoxH(_reSplit?560:520)+'" style="position:relative;max-height:'+((_reSplit&&window._reBoxMH&&window._reBoxMH.__merged__)||(_reBoxH(_reSplit?560:520)+'px'))+';overflow:auto;border:1px solid var(--border2);border-radius:8px"><table data-retbl="'+(_reFull?'all':'key')+'"'+(window._reFitWrap?' data-rxwrap':'')+' style="'+_reTblFix+_reTblSty+'border-collapse:separate;border-spacing:0;font-size:8.5px">'+(function(){const h=_reHd(synth,1);return '<colgroup>'+_reColsOf(h)+'</colgroup><thead>'+h+'</thead>';})()+'<tbody>'+bodyRows+'</tbody></table></div>'
             +_reCutNoteHtml('__merged__')
             // THE STUDY NOTES AND THE PAPER POINTERS FOLLOW THE POOLED TABLE (11-07). Flat became the
             //   default for STRATEGY = ALL, and the chart gate caught what that cost: the notes each
@@ -51353,23 +51375,20 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   on, which is what threw the strategy pick away and left the owner unable to tell
         //   what he was looking at. The 1E families have their own control now.
         if(_reLvl==='valid'||_reLvl==='crown'||_reLvl==='all'){
-          rs.forEach(function(x){const f=_canonFam(x.strategy)||'UNTAGGED';
-            if(_reCfgPick.indexOf(x)>=0||_reRunFam[f])_reFamCnt[f]=(_reFamCnt[f]||0)+1;});}
+          // (sweep 12-13) the run rows the table holds, one per run: it used to count EVERY loaded run of a family that had
+          //   one qualifying run, whatever its source or date, so the chip and the table disagreed (DIP 19 beside 32 rows)
+          if(_reShowCfg)rs.forEach(function(x){const f=_canonFam(x.strategy)||'UNTAGGED';
+            if(_reCfgPick.indexOf(x)>=0)_reFamCnt[f]=(_reFamCnt[f]||0)+1;});
+          else Object.keys(_reRunFam).forEach(function(f){_reFamCnt[f]=(_reFamCnt[f]||0)+_reRunFam[f];});}
         // ISSUE 118, the registry half: same rule - count the rows this board will actually hold,
-        //   through the same facet test and the same month test, with the FAMILY pick lifted.
-        //   _reMonOk itself lives inside the row-prep block and counts what it holds back as a
-        //   side effect, so counting through it would both be out of scope here and corrupt that
-        //   tally. This is the same test without the counter.
-        const _reMonOkC=function(r){if(!_reMonWin)return true;
-          const d=r._rec?String(r._ts||'').slice(0,10)
-            :((Array.isArray(r.runs)&&r.runs.length)?_reRunDate(r.runs[0]):'');
-          return d?_reMonWin.has(d):false;};
+        //   through the same facet test and the same WHEN test (_reInScope, which has no counter), with the FAMILY pick lifted.
         if(_reLvl!=='valid'&&_reLvl!=='crown'){const _famSave=_reFilt.fam;if(_famSave)delete _reFilt.fam;
           RESEARCH_STUDIES.forEach(function(st){const _rws=st.rows||[];const _keepC=_reFacetKeep(st,_rws);
             _rws.forEach(function(r){
-              if(_reLvl==='all'&&_reIsEL(r))return;   // on ALL the runs are counted above, not their write-ups
+              // (sweep 12-13) ALL SHOWS ALL: a write-up that cites a run is its own row on the table, so it counts here too;
+              //   and the WHEN range narrows the count as it narrows the rows (it used to follow the month only)
               if(!_keepC(r))return;
-              if(!_reMonOkC(r))return;
+              if(!_reInScope(st,r).ok)return;
               const f=_reFamOf(st,r);_reFamCnt[f]=(_reFamCnt[f]||0)+1;});});
           if(_famSave)_reFilt.fam=_famSave;}
         // AND THE LANE RECORDS, which were counted nowhere: 425 of them draw on CHAT SWEEPS and
@@ -51392,12 +51411,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             //   about the code, not the screen: once a strategy was ticked there was nothing on this rail
             //   to click to get back, and CLEAR, which does it, lives elsewhere and drops the month, the
             //   study and the range with it. The click handler has always read an empty value as ALL.
-            _reBtn('data-refam=""','ALL \u00b7 '+_reFamAll,!_reFamPick.length&&!_reFamNone,
+            _reBtn('data-refam=""','ALL \u00b7 '+_reFamAll+(_reShowCfg?' runs':''),!_reFamPick.length&&!_reFamNone,
               ((!_reFamPick.length&&!_reFamNone)
                 ?('every strategy is on: click to turn them ALL OFF (an empty board - then pick the strategies you want). ')
                 :('click to turn EVERY strategy on: all '+_reFamAll+' rows on this chip. '))
               +'Click one strategy to add or drop just that one; shift-click one to keep just that one. The month, the study and the range stay exactly as they are',_TONE.samp)
-            +(Object.keys(_reFamCnt).length?Object.keys(_reFamCnt).sort():_reOpts.fam).map(v=>_reBtn('data-refam="'+_reEsc(v)+'"',_reEsc(v)+' \u00b7 '+(_reFamCnt[v]||0),!_reFamNone&&(!_reFamPick.length||_reFamPick.indexOf(v)>=0),
+            +(Object.keys(_reFamCnt).length?Object.keys(_reFamCnt).sort():_reOpts.fam).map(v=>_reBtn('data-refam="'+_reEsc(v)+'"',_reEsc(v)+' \u00b7 '+(_reFamCnt[v]||0)+(_reShowCfg?' runs':''),!_reFamNone&&(!_reFamPick.length||_reFamPick.indexOf(v)>=0),
               // sweep 7 #3: the hover says what the CLICK does. From ALL a click drops this one and keeps the rest;
               //   a ticked chip unticks; an unticked one is added. Shift-click is always 'just this one'.
               (_reFamNone?('add '+_reEsc(v)+' to the pick')
@@ -51408,7 +51427,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 +((_reSrc==='valid')?' Auto-Validate runs in Past Runs.'
                  :(_reSrc==='el')?' rows on this chip: EDGELOG runs that are not Auto-Validate jobs, plus the runs a lane recorded on the runner or the box.'
                  :(_reSrc==='chat')?(' chat sweeps: write-ups in the registry plus the runs a lane or the Qwen Lab recorded for itself, across '+_reFamStudies(v)+' studies.')
-                 :(_reSrc==='cfg')?(((_reFamCnt[v]||0)===1?' configuration':' configurations')+' of this family inside the runs ticked below. This chip counts CONFIGURATIONS, not runs, so it will not match the per-family run count on the LEADERBOARD - one run can try many configurations of the same family.')
+                 :(_reSrc==='cfg')?(((_reFamCnt[v]||0)===1?' Auto-Validate run':' Auto-Validate runs')+' of this family in the time range - the runs whose configurations the table lists. The table holds every configuration of the runs ticked on RUNS, so it has more rows than this count.')
                  :' rows on ALL: its runs in Past Runs, its sweeps and write-ups in the registry, and its lane records.')
                 +'  This is what the strategy finders actually tried for this family, whether or not it was ever saved as a real validate run',_TONE.samp)).join(''),_TONE.samp);
         // 9 STUDY as a drop-down. The value is still written into the same filter the chips
@@ -52152,7 +52171,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           body='<div data-rexp="1">'+_c2ExpTop+_rxBar
             +'<div style="min-width:0">'
               +(_c2CanSplit?('<div style="display:flex;align-items:flex-start;flex-wrap:nowrap">'
-                  +'<div data-resplitl style="width:'+_reSplitW+'%;min-width:280px">')
+                  +'<div data-resplitl style="width:'+_reSplitW+'%;min-width:280px;position:sticky;top:0px;overflow:auto'+(window._reSplitLH?(';max-height:'+window._reSplitLH):'')+'">')
                 :(_reBody?('<div data-restackl style="max-height:'+_reStackH+'px;overflow:auto">'):'<div>'))
               +_reBody
               +(_c2CanSplit?('</div>'+_reSplitBar
@@ -52164,7 +52183,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         body=_c2ExpTop+'<div style="display:flex;align-items:stretch;gap:2px;min-height:calc(100vh - 96px)">'+_reSideBar+_reSideBarDrag
           +'<div style="flex:1 1 0;min-width:0">'
             +(_reSplit?('<div style="display:flex;align-items:flex-start;flex-wrap:nowrap">'
-                +'<div data-resplitl style="width:'+_reSplitW+'%;min-width:280px">')
+                +'<div data-resplitl style="width:'+_reSplitW+'%;min-width:280px;position:sticky;top:0px;overflow:auto'+(window._reSplitLH?(';max-height:'+window._reSplitLH):'')+'">')
                 :('<div data-restackl style="max-height:'+_reStackH+'px;overflow:auto">'))
             +_reBody
             +(_reSplit?('</div>'+_reSplitBar
@@ -63024,6 +63043,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       //   position does not move - and the open set is remembered for next time.
       const _reSetOpen=(key,on)=>{
         const bd=content.querySelector('[data-rebody="'+CSS.escape(key)+'"]');
+        // a study that was closed when the board drew has no rows yet: remember it open and draw it
+        if(on&&bd&&bd.hasAttribute('data-relazy')){const a0=(Array.isArray(APREF.resOpen)?APREF.resOpen:[]).map(String).filter(k=>k!==String(key));
+          a0.push(String(key));savePref('resOpen',a0);renderApp();return;}
         const hd=content.querySelector('[data-restoggle="'+CSS.escape(key)+'"]');
         if(bd)bd.style.display=on?'':'none';
         if(hd){const ch=hd.querySelector('[data-rechev]');if(ch)ch.textContent=on?'\u25be':'\u25b8';}
@@ -63181,12 +63203,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   long configuration label - and these three columns must never cut their text. Reads text only, no layout.
           {const seen={},tx=(tr,i)=>(i>=0&&tr.cells[i])?String(tr.cells[i].textContent||'').replace(/[0-9]/g,'0'):'';
             rowsAll.forEach(tr=>{['r'+tx(tr,iR),'f'+tx(tr,iF),'n'+tx(tr,iN)].forEach(k=>{if(!seen[k]){seen[k]=1;pick.push(tr);}});});}
-          const hdSig=Array.prototype.map.call(hr0.cells,th=>(th.getAttribute('data-recol')||'')+','+(th.getAttribute('data-recolp')||'')+','+(th.getAttribute('data-recolw')||'')+','+(th.hasAttribute('data-rextra')?1:0)+','+(th.textContent||'')).join('|');
+          const hdSig=Array.prototype.map.call(hr0.cells,th=>(th.getAttribute('data-recol')||'')+','+(isExp?'':(th.getAttribute('data-recolp')||''))+','+(th.getAttribute('data-recolw')||'')+','+(th.hasAttribute('data-rextra')?1:0)+','+(isExp?String(th.textContent||'').replace(/[\u2190-\u21ff\u25b2-\u25bf]/g,'').trim():(th.textContent||''))).join('|');
           // ONE MEASUREMENT PER CHANGE OF WHAT IS MEASURED (owner 2026-10-09: "scrolling the TABLES is laggy"). The natural
           //   widths depend on the headings and the sampled rows only, so a render that redraws the same board - a click on
           //   a control that changes no row, a background refresh - reuses the last measurement instead of laying a clone
           //   of the board out again. The box width is read every time: the choice of columns below is cheap.
           const cs0=getComputedStyle(t0);
+          // (speed sweep 12-13) the measurement is keyed on the measured rows' own text, as everywhere: a key built from row
+          //   ids and settings missed stage / level changes that rewrite the figures, and left them clipped
           const msig=[window.innerWidth||0,!!document.querySelector('[data-resplitl]'),cs0.fontSize,cs0.fontFamily].join('|')+'#'+hdSig+'#'+pick.map(tr=>tr.textContent).join('\u0001');
           let M=(window._reFitM&&window._reFitM.sig===msig)?window._reFitM:null;const remeasured=!M;
           if(!M){
@@ -63205,7 +63229,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             mths.forEach((th,i)=>{
               const g=th.querySelector('[data-recolgrip]'),rg=document.createRange();
               rg.setStart(th,0);if(g)rg.setEndBefore(g);else rg.setEnd(th,th.childNodes.length);
-              hw[i]=Math.ceil(rg.getBoundingClientRect().width)+12;
+              // EXPLORE: room for the sort arrow on every sortable heading, so the measurement holds whichever column is sorted
+              hw[i]=Math.ceil(rg.getBoundingClientRect().width)+12+((isExp&&th.hasAttribute('data-resort')&&!/[\u2190-\u21ff\u25b2-\u25bf]/.test(th.textContent||''))?9:0);
               nat[i]=Math.ceil(th.getBoundingClientRect().width);});
             // FAMILY never narrower than its widest strategy name: the name, the 4px gap, 10px of the type (room for its
             //   ellipsis) and the cell's 5px padding
@@ -63262,16 +63287,18 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           if(isExp){let tot0=0;show.forEach((s,i)=>{if(s)tot0+=fin[i];});let over=tot0-avail;
             // three steps, each only as far as needed: the text columns (RUN, READ, CONFIG) first, then the figures down to
             //   their heading wrapped onto two lines, and only last below the heading (it then ends in '...')
-            const txt=i=>/^(RUN|READ|CONFIG)$/.test(nm[i])||(mnw[i]||0)>120;
+            // (sweep 12-13) a TEXT column is a left-aligned one; a wide FIGURE (DD5 with its 1 EPISODE chip) is not text and
+            //   never narrows below its figures - it used to be squeezed to 56 px and cut '$30.4k 1 EPISODE' off
+            const txt=i=>/^(RUN|READ|CONFIG)$/.test(nm[i])||(hr0.cells[i]&&getComputedStyle(hr0.cells[i]).textAlign==='left');
             const lvl=[i=>txt(i)?((nm[i]==='RUN')?Math.min(fin[i],110):56):fin[i],
                        i=>txt(i)?fin[i]:Math.max(28,mnw[i]||0,mnh[i]||0),
                        i=>txt(i)?fin[i]:Math.max(28,mnw[i]||0)];
             lvl.forEach(L=>{if(over<=0)return;const cs=[];let room=0;show.forEach((s,i)=>{if(!s||rem[i]>0)return;const lo=Math.min(fin[i],L(i));if(fin[i]>lo){cs.push([i,fin[i]-lo]);room+=fin[i]-lo;}});
               if(room>0){const take=Math.min(over,room);let g=0;cs.forEach((c,k)=>{const a=(k===cs.length-1)?(take-g):Math.floor(take*c[1]/room);fin[c[0]]-=a;g+=a;});over-=take;}});
-            const wr=fin.some((w,i)=>show[i]&&w<hw[i]-1);tbls.forEach(t=>{if(t.hasAttribute('data-rxwrap')!==wr)t.toggleAttribute('data-rxwrap',wr);});
+            const wr=fin.some((w,i)=>show[i]&&w<hw[i]-1);tbls.forEach(t=>{if(t.hasAttribute('data-rxwrap')!==wr)t.toggleAttribute('data-rxwrap',wr);});window._reFitWrap=wr;
             // and down to the bottom of the window beside the chart (owner 12-12 "plenty of room"): re-sized once the
             //   columns are final, so a layout that moved after the first sizing still ends at the window's bottom edge
-            if(typeof window._reSizeSplitL==='function')requestAnimationFrame(()=>window._reSizeSplitL());}
+            if(typeof window._reSizeSplitL==='function')window._reSizeSplitL();}
           let total=0;show.forEach((s,i)=>{if(s)total+=fin[i];});
           const hid=[];show.forEach((s,i)=>{if(!s)hid.push(i);});
           const sel=i=>'table[data-retbl]>thead>tr>:nth-child('+(i+1)+'),table[data-retbl]>tbody>tr[data-rerow]>:nth-child('+(i+1)+')';
@@ -63296,7 +63323,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               if(th.getAttribute('data-renat')!==String(nat[i]))th.setAttribute('data-renat',String(nat[i]));
               if(th.getAttribute('data-rehw')!==String(lo))th.setAttribute('data-rehw',String(lo));
               // the drag grip hangs 3px past its heading edge; on the last visible heading that overhang made the box scroll 3px sideways
-              const g=th.querySelector('[data-recolgrip]'),gr=(i===lv)?'0px':'';if(g&&g.style.right!==gr)g.style.right=gr;
+              const g=th.querySelector('[data-recolgrip]'),gr=(i===lv)?'0px':'-3px';if(g&&g.style.right!==gr)g.style.right=gr;   // (sweep 12-13) '-3px', as drawn: '' dropped every grip off its heading edge
               if(STK[nm[i]]||!show[i])return;const fw=fin[i]+'px';
               if(th.style.width!==fw)th.style.width=fw;if(th.style.maxWidth!==fw)th.style.maxWidth=fw;if(th.style.minWidth)th.style.minWidth='';});
             Array.prototype.forEach.call(t.querySelectorAll('td[colspan]'),td=>{const cs=Math.max(1,N-hid.length);if(td.colSpan!==cs)td.colSpan=cs;});
@@ -63371,19 +63398,24 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   SCREEN at that moment, so its bottom edge - and the horizontal scrollbar of the table inside it -
         //   always lands just inside the bottom of the window, and scrolling the page hands the tables the
         //   room the sheet was taking. Kept in step on scroll as well as on resize.
+        // (speed sweep 12-13) ONE LAYOUT, NOT THREE: every position is read first and every size written after, and a size
+        //   that has not changed is not written again. Reading between writes forced the whole board (table and chart) to lay
+        //   out three times per call - 400 ms a click on a 1,800-row board.
         const _reSizeSplitL=()=>{
           const sl=document.querySelector('[data-resplitl]');
           if(!sl)return;
           if(sl.style.position!=='sticky'){sl.style.position='sticky';sl.style.top='0px';}
-          const wh=window.innerHeight||900,top=Math.max(0,Math.round(sl.getBoundingClientRect().top));
+          const wh=window.innerHeight||900,sr=sl.getBoundingClientRect(),top=Math.max(0,Math.round(sr.top));
           const h=Math.max(260,Math.min(wh-12,wh-top-12));
-          sl.style.maxHeight=h+'px';sl.style.overflow='auto';
-          const cTop=sl.getBoundingClientRect().top;
-          sl.querySelectorAll('[data-rescroll]').forEach(bx=>{
-            if(bx.offsetParent===null)return;   // inside a closed study: sized when it opens
-            if(bx._reMh0==null)bx._reMh0=parseFloat(bx.style.maxHeight)||560;
-            const room=Math.floor(h-(bx.getBoundingClientRect().top-cTop+sl.scrollTop));
-            bx.style.maxHeight=Math.max(120,Math.min(bx._reMh0,(room>=200)?room:h))+'px';});
+          const bxs=Array.prototype.filter.call(sl.querySelectorAll('[data-rescroll]'),bx=>bx.offsetParent!==null);   // a closed study: sized when it opens
+          const rel=bxs.map(bx=>bx.getBoundingClientRect().top-sr.top+sl.scrollTop);
+          const hs=h+'px';if(sl.style.maxHeight!==hs)sl.style.maxHeight=hs;if(sl.style.overflow!=='auto')sl.style.overflow='auto';
+          bxs.forEach((bx,i)=>{
+            if(bx._reMh0==null)bx._reMh0=(+bx.getAttribute('data-remh0'))||parseFloat(bx.style.maxHeight)||560;
+            const room=Math.floor(h-rel[i]);
+            const v=Math.max(120,Math.min(bx._reMh0,(room>=200)?room:h))+'px';if(bx.style.maxHeight!==v)bx.style.maxHeight=v;
+            (window._reBoxMH||(window._reBoxMH={}))[bx.getAttribute('data-rescroll')||'']=v;});
+          window._reSplitLH=hs;
         };
         window._reSizeSplitL=_reSizeSplitL;
         window.addEventListener('resize',()=>{clearTimeout(_reSplitLT);_reSplitLT=setTimeout(_reSizeSplitL,120);});
@@ -63401,7 +63433,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const k=Math.round(sl.getBoundingClientRect().top)+'x'+(window.innerHeight||0);
           if(k===_reSplitLK)return;
           _reSplitLK=k;_reSizeSplitL();},{passive:true});}
-      if(typeof window._reSizeSplitL==='function')window._reSizeSplitL();
+      // (speed sweep 12-13) a fit queued for this frame sizes the column itself, after the columns are final - sizing it here
+      //   as well laid the whole board out once more inside the render
+      if(typeof window._reSizeSplitL==='function'&&!window._reFitRaf)window._reSizeSplitL();
       // (D16) STACK GETS THE SPLIT TREATMENT. Its column is capped (resStackH, 420px by default) but the table boxes inside
       //   kept their own taller caps (520px for ONE TABLE, 430px by study), so a table's sideways scrollbar sat below the
       //   column's bottom edge and could only be reached by scrolling the column itself. Each open box is capped to the room
@@ -63412,7 +63446,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const col=document.querySelector('[data-restackl]');if(!col)return;
         const bxs=Array.prototype.filter.call(col.querySelectorAll('[data-rescroll]'),bx=>bx.offsetParent!==null);
         if(!bxs.length)return;
-        bxs.forEach(bx=>{if(bx._reMh0==null)bx._reMh0=parseFloat(bx.style.maxHeight)||560;bx.style.maxHeight=bx._reMh0+'px';});
+        bxs.forEach(bx=>{if(bx._reMh0==null)bx._reMh0=(+bx.getAttribute('data-remh0'))||parseFloat(bx.style.maxHeight)||560;bx.style.maxHeight=bx._reMh0+'px';});
         const H=col.clientHeight,cTop=col.getBoundingClientRect().top+col.clientTop;
         bxs.forEach(bx=>{const room=Math.floor(H-(bx.getBoundingClientRect().top-cTop+col.scrollTop));
           bx.style.maxHeight=Math.max(120,Math.min(bx._reMh0,(room>=200)?room:H))+'px';});};
@@ -63456,11 +63490,15 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             const sc=document.querySelector('[data-rescroll="'+CSS.escape(key)+'"]');const tb=sc&&sc.querySelector('table>tbody');if(!tb)return;
             sc.scrollTop=Math.max(0,i*T.h-sc.clientHeight/2);tb.innerHTML=T.html(i);if(window._reWireRows)window._reWireRows(tb);hit=true;});
           return hit;};
+        // (speed sweep 12-13) RESTORED IN THE NEXT FRAME, NOT INSIDE THE RENDER: setting a scroll position and measuring a row
+        //   lay the whole board out, and doing it here cost a full extra layout per click (~260 ms on an 1,800-row board).
+        //   A frame callback runs before the paint, after the column fit, so the board is never seen at the wrong scroll.
         const _reKeep=(sc,key)=>{
           const pos=window._reScrollPos[key];
-          if(pos){sc.scrollLeft=pos.l;sc.scrollTop=pos.t;}
           sc.addEventListener('scroll',()=>{window._reLastScroll=performance.now();window._reScrollPos[key]={l:sc.scrollLeft,t:sc.scrollTop};},{passive:true});
-          if(sc.hasAttribute('data-rescroll'))window._reVWire(sc);};
+          const run=()=>{if(!sc.isConnected)return;if(pos){sc.scrollLeft=pos.l;sc.scrollTop=pos.t;}
+            if(sc.hasAttribute('data-rescroll'))window._reVWire(sc);};
+          if(typeof requestAnimationFrame==='function')requestAnimationFrame(run);else run();};
         if(!window._reScrollStamp){window._reScrollStamp=1;window.addEventListener('scroll',()=>{window._reLastScroll=performance.now();},{passive:true});}
         content.querySelectorAll('[data-restackl]').forEach(sc=>_reKeep(sc,'__stackl__'));
         content.querySelectorAll('[data-resplitl]').forEach(sc=>_reKeep(sc,'__splitl__'));
@@ -63473,16 +63511,21 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const key=sc.getAttribute('data-rescroll')||'';
           const el=sc.parentNode?sc.parentNode.querySelector('[data-recut="'+CSS.escape(key)+'"]'):null;
           if(!el)return;
-          const rows=sc.querySelectorAll('table>tbody>tr');
+          // (sweep 12-13) WINDOWED ROWS: the body holds only a window of rows, so the count and the rows below come from
+          //   the whole list (_reVTbl), not from what is assembled - it used to say '181 rows' on a 1,836-row table
+          const rows=sc.querySelectorAll('table>tbody>tr[data-rerow]');
           const over=sc.scrollHeight-sc.clientHeight;
           if(!rows.length||over<=2){el.style.display='none';el.textContent='';return;}
-          const bot=sc.scrollTop+sc.clientHeight;let below=0;
-          for(let i=0;i<rows.length;i++){const r=rows[i];if(r.offsetTop+r.offsetHeight-2>bot)below++;}
+          const bot=sc.scrollTop+sc.clientHeight;let below=0,total=rows.length;
+          const VT=window._reVTbl&&window._reVTbl[key];
+          if(VT&&!VT.full){total=VT.n;const th=sc.querySelector('table>thead');const h=VT.h||21;
+            below=Math.max(0,Math.min(VT.n,VT.n-Math.floor((bot-(th?th.offsetHeight:0))/h)));}
+          else for(let i=0;i<rows.length;i++){const r=rows[i];if(r.offsetTop+r.offsetHeight-2>bot)below++;}
           const atEnd=(over-sc.scrollTop)<=2;
           el.style.display='';
-          el.textContent=rows.length+' rows \u00b7 '+(atEnd?'at the end of the table':(below+' more below this edge \u2014 the table scrolls'));};
+          el.textContent=total.toLocaleString()+' rows \u00b7 '+(atEnd?'at the end of the table':(below+' more below this edge \u2014 the table scrolls'));};
         content.querySelectorAll('[data-rescroll]').forEach(sc=>{
-          window._reCutNote(sc);
+          if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{if(sc.isConnected)window._reCutNote(sc);});else window._reCutNote(sc);
           if(!sc._reCutWired){sc._reCutWired=1;
             sc.addEventListener('scroll',()=>{window._reCutNote(sc);},{passive:true});}});
       }
@@ -63778,6 +63821,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             p.addEventListener('click',()=>{
               // the row may be outside the assembled window of its table - bring that window to it first
               if(!document.querySelector('tr[data-rerow="'+CSS.escape(k)+'"]')&&window._reVReveal)window._reVReveal(k);
+              // ...or in a closed study, which builds no rows until it opens (speed sweep 12-13): open it, then find the row
+              if(!document.querySelector('tr[data-rerow="'+CSS.escape(k)+'"]')){const sk=String(k).replace(/:[^:]*$/,'');
+                if(document.querySelector('[data-rebody="'+CSS.escape(sk)+'"][data-relazy]')&&typeof _reSetOpen==='function'){_reSetOpen(sk,true);
+                  if(!document.querySelector('tr[data-rerow="'+CSS.escape(k)+'"]')&&window._reVReveal)window._reVReveal(k);}}
               document.querySelectorAll('tr[data-rerow="'+CSS.escape(k)+'"]').forEach(t=>{
                 // the row may live in a study table that is closed. Open it first, otherwise the
                 // click looks like it did nothing: the row is in the DOM but its section is not
