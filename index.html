@@ -2641,6 +2641,11 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
   border-bottom:1px solid color-mix(in srgb,var(--border) 70%,transparent)!important;box-shadow:none!important;text-transform:uppercase}
 [data-rexp] [data-rescroll] table th[data-recol]:not([data-recol="RANK"]):not([data-recol="FAMILY"]):not([data-recol="RUN"]){cursor:grab}
 [data-rexp] [data-rescroll] table th[data-resort]:hover{color:var(--text)!important}
+[data-rexp] [data-rescroll] table[data-rxwrap] thead th{white-space:normal!important;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;line-height:1.15!important;padding-left:4px!important;padding-right:4px!important}
+[data-rexp] [data-rescroll] table[data-rxwrap] td{padding-left:4px!important;padding-right:4px!important}
+[data-rexp] [data-rescroll] table.rx-mnw thead,[data-rexp] [data-rescroll] table.rx-mnh tbody{display:none}
+[data-rexp] [data-rescroll] table.rx-mnh thead th,[data-rexp] [data-rescroll] table.rx-mnh thead th *{white-space:normal!important;padding-left:4px!important;padding-right:4px!important}
+[data-rexp] [data-rescroll] table.rx-mnw td{padding-left:4px!important;padding-right:4px!important}
 [data-rexp] [data-rescroll] table td{font-size:var(--fsxs)!important;padding:4px 8px!important;border-bottom-color:color-mix(in srgb,var(--border) 35%,transparent)!important}
 [data-rexp] [data-rescroll] table tbody tr[data-rerow]:hover>td{background-color:color-mix(in srgb,var(--text) 5%,var(--bg2))}
 [data-rexp] [data-rescroll] table col{background:none!important}
@@ -2845,7 +2850,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='95.45';
+const VERSION='95.46';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2866,6 +2871,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'95.46',date:'2026-12-12',notes:['Explore: the table fits its tile beside the scatter plot - columns you have not dragged narrow (text first, then figures, headings wrap) so no column is cut off the right edge']},
 {v:'95.45',date:'2026-12-12',notes:['RESULTS: the automatic 2A / 2B / 2C divider line-up no longer saves chart heights (only a drag does).']},
 {v:'95.44',date:'2026-12-12',notes:['RESULTS: the 1A trade blotter button reads TRADE BLOTTER and is drawn as a blue button (it looked like a grey label).']},
 {v:'95.43',date:'2026-12-12',notes:['CHART fixes: the RSI / MACD / Stoch panes stay lined up with the price pane when more history loads; a compare market draws as soon as its first sessions arrive (earlier ones fill in after) with a loading note.']},
@@ -44098,7 +44104,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   the FLOOR, and a tall window gets ~62% of its height instead. Never shorter than today,
         //   and the SPLIT / STACK resizers still have the last word - they read this inline cap as
         //   the most a box may take and then fit it inside their own column.
-        const _reBoxH=base=>Math.max(base,Math.min(900,Math.round((window.innerHeight||900)*0.62)));
+        const _reBoxH=base=>(_reSplit&&typeof augurSub!=='undefined'&&augurSub==='cmp2')?Math.max(base,Math.round((window.innerHeight||900)-150)):Math.max(base,Math.min(900,Math.round((window.innerHeight||900)*0.62)));
         // (2) the line under a box that overflowed. Drawn empty and filled in after layout, so a
         //   box whose rows all fit says NOTHING - the line appearing is itself the signal that
         //   there is more below. The count comes from the laid-out rows, never from a row height.
@@ -60653,7 +60659,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const msig=[window.innerWidth||0,!!document.querySelector('[data-resplitl]'),cs0.fontSize,cs0.fontFamily].join('|')+'#'+hdSig+'#'+pick.map(tr=>tr.textContent).join('\u0001');
           let M=(window._reFitM&&window._reFitM.sig===msig)?window._reFitM:null;const remeasured=!M;
           if(!M){
-            const box0=t0.parentElement,mt=t0.cloneNode(false);mt.removeAttribute('data-retbl');
+            const box0=t0.parentElement,mt=t0.cloneNode(false);mt.removeAttribute('data-retbl');mt.removeAttribute('data-rxwrap');
             mt.style.tableLayout='auto';mt.style.width='auto';mt.style.position='absolute';mt.style.left='0';mt.style.top='0';
             mt.style.visibility='hidden';mt.style.pointerEvents='none';
             const mh=t0.tHead.cloneNode(true),mb=document.createElement('tbody');
@@ -60675,9 +60681,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             let fmn=0;
             if(iF>=0)Array.prototype.forEach.call(mb.rows,tr=>{const c=tr.cells[iF],s=c&&c.querySelector('[data-restrat]');if(!s)return;
               const v=Math.ceil(s.getBoundingClientRect().right-c.getBoundingClientRect().left)+4+10+5+1;if(v>fmn)fmn=v;});
+            // EXPLORE FIT (owner 12-12): each column's narrowest width from its FIGURES alone (tight padding) - when squeezed
+            //   the heading wraps at its spaces or ends in '...', the figures never break
+            const mnw=[],M0h=[];if(isExp){mt.classList.add('rx-mnw');mt.style.width='1px';const r0=mb.rows[0];
+              if(r0)Array.prototype.forEach.call(r0.cells,(c,i)=>{mnw[i]=Math.ceil(c.getBoundingClientRect().width);});
+              mt.classList.remove('rx-mnw');mt.classList.add('rx-mnh');mths.forEach((th,i)=>{M0h[i]=Math.ceil(th.getBoundingClientRect().width);});}
             box0.removeChild(mt);
-            M=window._reFitM={sig:msig,nat:nat,hw:hw,fmn:fmn};}
-          const nat=M.nat,hw=M.hw,fmn=M.fmn;
+            M=window._reFitM={sig:msig,nat:nat,hw:hw,fmn:fmn,mnw:mnw,mnh:M0h};}
+          const nat=M.nat,hw=M.hw,fmn=M.fmn,mnw=M.mnw||[],mnh=M.mnh||[];
           const nm=nmH,pr=[],rem=[],xt=[];
           Array.prototype.forEach.call(hr0.cells,(th,i)=>{pr[i]=+(th.getAttribute('data-recolp')||99);
             rem[i]=+(th.getAttribute('data-recolw')||0);xt[i]=th.hasAttribute('data-rextra');});
@@ -60715,6 +60726,21 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           if(extra>0&&t0.closest('[data-rexp]'))extra=0;
           if(extra>0){const fl=[];let fs=0;show.forEach((s,i)=>{if(s&&!STK[nm[i]]&&!(short&&CAP[nm[i]])){fl.push(i);fs+=fin[i];}});
             if(fs>0){let g3=0;const ex=extra;fl.forEach((i,k)=>{const a=(k===fl.length-1)?(ex-g3):Math.floor(ex*fin[i]/fs);fin[i]+=a;g3+=a;});}}
+          // EXPLORE FIT (owner 12-12 "make the tables fit"): wider than its tile -> every column you have not dragged gives
+          //   back width toward its narrowest (headings wrap onto two lines), so the whole table fits beside the chart
+          if(isExp){let tot0=0;show.forEach((s,i)=>{if(s)tot0+=fin[i];});let over=tot0-avail;
+            // three steps, each only as far as needed: the text columns (RUN, READ, CONFIG) first, then the figures down to
+            //   their heading wrapped onto two lines, and only last below the heading (it then ends in '...')
+            const txt=i=>/^(RUN|READ|CONFIG)$/.test(nm[i])||(mnw[i]||0)>120;
+            const lvl=[i=>txt(i)?((nm[i]==='RUN')?Math.min(fin[i],110):56):fin[i],
+                       i=>txt(i)?fin[i]:Math.max(28,mnw[i]||0,mnh[i]||0),
+                       i=>txt(i)?fin[i]:Math.max(28,mnw[i]||0)];
+            lvl.forEach(L=>{if(over<=0)return;const cs=[];let room=0;show.forEach((s,i)=>{if(!s||rem[i]>0)return;const lo=Math.min(fin[i],L(i));if(fin[i]>lo){cs.push([i,fin[i]-lo]);room+=fin[i]-lo;}});
+              if(room>0){const take=Math.min(over,room);let g=0;cs.forEach((c,k)=>{const a=(k===cs.length-1)?(take-g):Math.floor(take*c[1]/room);fin[c[0]]-=a;g+=a;});over-=take;}});
+            const wr=fin.some((w,i)=>show[i]&&w<hw[i]-1);tbls.forEach(t=>{if(t.hasAttribute('data-rxwrap')!==wr)t.toggleAttribute('data-rxwrap',wr);});
+            // and down to the bottom of the window beside the chart (owner 12-12 "plenty of room"): re-sized once the
+            //   columns are final, so a layout that moved after the first sizing still ends at the window's bottom edge
+            if(typeof window._reSizeSplitL==='function')requestAnimationFrame(()=>window._reSizeSplitL());}
           let total=0;show.forEach((s,i)=>{if(s)total+=fin[i];});
           const hid=[];show.forEach((s,i)=>{if(!s)hid.push(i);});
           const sel=i=>'table[data-retbl]>thead>tr>:nth-child('+(i+1)+'),table[data-retbl]>tbody>tr[data-rerow]>:nth-child('+(i+1)+')';
