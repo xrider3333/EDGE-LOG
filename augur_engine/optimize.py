@@ -146,6 +146,9 @@ def run_grid(strategy, *, instrument=None, timeframe="5m", session="rth", source
     _rplan = _R.plan_for(mod, arrays, _sname, (combos[0] if combos else {}))
     arrays = _R.apply_plan(arrays, _rplan)
     O, H, L, C = arrays["open"], arrays["high"], arrays["low"], arrays["close"]
+    # MAE / MFE on RAW prices: the bound strategy re-prices entries to raw contract prices (owner note run 590, 12-13)
+    _RV = _R.raw_view(arrays)
+    Hx, Lx = _RV["high"], _RV["low"]
     _rmeta = arrays.get("meta") or {}
     _rtimes, _rtf = _rplan["times"], _rplan["tf"]
     _rctx = _rplan["ctx_root"]
@@ -413,7 +416,7 @@ def run_grid(strategy, *, instrument=None, timeframe="5m", session="rth", source
             try:    # MAE/MFE (needs rich 5-tuple trades; None for legacy strategies)
                 _wm = fn(O, H, L, C, return_trades=True, **extras, **best[0])
                 if _wm and _wm.get("trades"):
-                    _mm = mae_mfe(_wm["trades"], H, L)
+                    _mm = mae_mfe(_wm["trades"], Hx, Lx)
                     if _mm:
                         out["mae_mfe"] = _mm
             except Exception:
@@ -463,7 +466,7 @@ def run_grid(strategy, *, instrument=None, timeframe="5m", session="rth", source
         try:
             _wm = fn(O, H, L, C, return_trades=True, **extras, **best[0])
             if _wm and _wm.get("trades"):
-                _mm = mae_mfe(_wm["trades"], H, L)
+                _mm = mae_mfe(_wm["trades"], Hx, Lx)
                 if _mm:
                     out["mae_mfe"] = _mm
         except Exception:

@@ -1380,6 +1380,12 @@ def _run_auto_search(strategy, *, instrument=None, timeframe="5m", session="rth"
     _rplan = _R.plan_for(mod, arrays, getattr(mod, "__file__", None), {})
     arrays = _R.apply_plan(arrays, _rplan)
     O, H, L, C = arrays["open"], arrays["high"], arrays["low"], arrays["close"]
+    # MAE / MFE IN RAW PRICES (owner note on run 590, 2026-12-13: 2C read STOP 3847p). A roll-adjusted plan
+    #   re-prices every trade's entry to the RAW contract price (rolls.bind -> reprice_result), so excursions must
+    #   be measured on the RAW highs / lows too - measured on the adjusted ones each trade carried the whole
+    #   roll gap (3,700 NQ points in 2010, 0 today). raw_view returns the arrays untouched when nothing is adjusted.
+    _RV = _R.raw_view(arrays)
+    Hx, Lx = _RV["high"], _RV["low"]
     fn = _R.bind(fn, _rplan["ctx_root"], _rplan["times"], _rplan["tf"],
                  strategy=getattr(mod, "__file__", None), plan=_rplan)
     has_kw = any(p.kind == p.VAR_KEYWORD for p in sp.values())
@@ -1474,7 +1480,7 @@ def _run_auto_search(strategy, *, instrument=None, timeframe="5m", session="rth"
                 if progress_cb and _done[0] % 10 == 0:
                     progress_cb(_done[0], n_total)
             for (f, tr_start, tr_end, te_s, te_e) in fold_specs:
-                row = _wf_fold_row(_ev, H, L, space, dp, pkeys, seed, n_trials, min_trades,
+                row = _wf_fold_row(_ev, Hx, Lx, space, dp, pkeys, seed, n_trials, min_trades,
                                    cost_pts, f, tr_start, tr_end, te_s, te_e, tick=_tick,
                                    index=IDX, warm=_warm)
                 _keep_fold(f, row)
@@ -2011,7 +2017,7 @@ def _run_auto_search(strategy, *, instrument=None, timeframe="5m", session="rth"
                     _exf["index"] = IDX
                 _wm = fn(O, H, L, C, return_trades=True, **_exf, **bp)
                 if _wm and _wm.get("trades"):
-                    _mm = mae_mfe(_wm["trades"], H, L)
+                    _mm = mae_mfe(_wm["trades"], Hx, Lx)
                     if _mm:
                         out["mae_mfe"] = _mm
             except Exception:
@@ -2067,7 +2073,7 @@ def _run_auto_search(strategy, *, instrument=None, timeframe="5m", session="rth"
                 _exf["index"] = IDX
             _wm = fn(O, H, L, C, return_trades=True, **_exf, **_bp)
             if _wm and _wm.get("trades"):
-                _mm = mae_mfe(_wm["trades"], H, L)
+                _mm = mae_mfe(_wm["trades"], Hx, Lx)
                 if _mm:
                     out["mae_mfe"] = _mm
         except Exception:

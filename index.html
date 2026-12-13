@@ -2850,7 +2850,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.15';
+const VERSION='96.16';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2871,6 +2871,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'96.16',date:'2026-12-13',notes:['RESULTS 1B daily bars: no bar is cut any more - the scale is the biggest day either side, no white cap marks.','RESULTS section 2: a run that searched only one moving setting (like 590) gets the same treatment as a one-config run - a searched run on the same window is borrowed, else one line says why.','Engine: MAE / MFE (2B / 2C) are measured on raw contract prices; on roll-adjusted runs every trade carried the whole roll gap (2C read STOP 3847p on 590).','Runner: Auto-Validate refuses a file with fewer than two open settings (the 2E surface and 2F need two).']},
 {v:'96.15',date:'2026-12-13',notes:['CHART the + menu on the price scale also adds a text note at that price.']},
 {v:'96.14',date:'2026-12-13',notes:['CHART a + button follows the crosshair on the price scale (left or right): click it to add an alert or draw a horizontal line at that price (order items shown greyed).','CHART magnet now works like TradingView: weak (snaps to open / high / low / close near the cursor) or strong (always snaps) from the arrow next to the magnet button, a dot shows the snap point, dragging a point of a drawing snaps too, and holding Ctrl while drawing turns the magnet on (or off) for that click; the choice is saved.','CHART the mouse pointer changes over a drawing (pointer, a resize arrow on a selected line point, move while dragging) and the drawing shows faint handles before you click it.']},
 {v:'96.13',date:'2026-12-13',notes:['Explore: WHEN today / last 7 / 30 / 90 days and custom range now narrow ALL CANDIDATES too (by the run date) - before, only a month did']},
@@ -22769,7 +22770,9 @@ function _1aBarsDraw(g,D){try{
   // owner 12-12 ("some have white marks and stop at the same spot as others"): that rule cut dozens of ordinary big days at one height. Now the
   //   scale is the true biggest day; only a lone freak day (over 4x the top-1 % day - at most 1 % of days) is cut, marked in its own colour.
   const _cap=a=>{if(!a.length)return 0;const q=a.slice().sort((x,y)=>y-x),mx=q[0];if(q.length<40)return mx;const r=q[Math.min(q.length-1,Math.max(3,Math.ceil(q.length*0.01)))];return (r>0&&mx>4*r)?r*1.5:mx;};
-  const cP=fitM?_cap(days.filter(x=>x.v>0).map(x=>x.v)):mxP,cN=fitM?_cap(days.filter(x=>x.v<0).map(x=>-x.v)):mxN;
+  // owner note on run 590, 12-13 ("why are daily pnl capped out with white spots. just have them go to their y axis"): no cut at all now -
+  //   the scale is the true biggest day either side, so no bar is clipped and no cap mark is drawn.
+  const cP=mxP,cN=mxN;
   let zz=z,uu=up,dd=dn,k;
   if(fitM){const tot=up+dn,top=z-up;if(cP+cN>0){uu=tot*cP/(cP+cN);dd=tot-uu;zz=top+uu;}k=(cP+cN>0)?tot/(cP+cN):0;
     const sv=g.ownerSVGElement,zl=sv&&sv.querySelector('[data-1bz]'),H=sv&&sv.viewBox&&sv.viewBox.baseVal?sv.viewBox.baseVal.height:0,zs=box&&box.querySelector('[data-1bax="z"]');
@@ -30042,6 +30045,14 @@ function renderApp(){
     // PAST RUNS list (2026-08-31: "check auto validate 243 ... i dont see it"). n_evaluated
     // is on the lite projection, so the list can answer it without opening anything.
     const _isPin1Run=(r)=>!!(r&&r.n_evaluated!=null&&+r.n_evaluated===1);
+    // THIN LANDSCAPE (owner note on run 590, 12-13: "lots of missing data ... everything in section 2"): run 590 searched 4 configs
+    //   on ONE knob, so it was not a one-config run, yet there was no surface and no parallel coordinates to draw. A landscape is
+    //   thin when fewer than 6 configs were saved or fewer than two knobs move across them; thin runs get the same handling as
+    //   one-config runs (a borrowed searched run on the same window, else one line saying why).
+    window._landMoving=(d)=>{try{const P=Array.isArray(d&&d.points)?d.points:[];if(P.length<2)return [];const skip={pnl:1,dd:1,pf:1,trades:1,wr:1,sharpe:1};
+      return Object.keys(P[0]||{}).filter(k=>!skip[k]&&new Set(P.map(p=>JSON.stringify(p[k]))).size>1);}catch(_e){return [];}};
+    window._landThin=(d)=>{if(!d)return false;const n=+d.n_evaluated||(Array.isArray(d.points)?d.points.length:0)||0;if(n<=1)return true;
+      const P=Array.isArray(d.points)?d.points.length:0;return P<6||window._landMoving(d).length<2;};
     // THE VISIBLE POINTER. Until now this lived only in a hover on a small chip and in one
     // line inside the 1E RAW tab, so a reader on the runs list had no way to learn either
     // that the run holds one configuration or where the landscape for it lives. The run
@@ -37863,7 +37874,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       //   so a one-config run DRAWS its landscape (2A, 2E-2H) from that run. Declared pairs first; else a same-window sibling. This run's own figures are untouched.
       const _LANDOF={'243':'304','226':'198','257':'404'};
       const _brw=(function(){try{
-        if(!d||d.n_evaluated==null||+d.n_evaluated>1)return null;
+        if(!d||!window._landThin(d))return null;
         let sid=_LANDOF[String(d.id)]||null;
         if(!sid){const p=_famSweepPick(d);if(!p||p.basis==='newest')return null;sid=p.id;}
         sid=String(sid);const S=window._runFull&&window._runFull[sid];
@@ -39194,7 +39205,10 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // v73.212 (owner: "auto validate runs (like 241) arent producing full report - cant see 3d
         //   surfaces"): run 241 validated ONE pinned config (n_evaluated = 1), so there is no config
         //   population and the SURFACES / BARS columns used to vanish silently. Say why instead.
-        const _onePop=((+d.n_evaluated||(Array.isArray(d.points)?d.points.length:0)||0)<=1);
+        const _onePop=window._landThin(d);
+        const _thinWhy=(()=>{const n=+d.n_evaluated||(Array.isArray(d.points)?d.points.length:0)||0,mv=window._landMoving(d);
+          return n<=1?'this run validated ONE pinned config (n_evaluated = 1) - nothing was searched, so there is no config landscape to draw. Re-run it as Auto-Validate with discovery (a grid or trials above 1) to get the 3-D surface, parallel coords, PDP, knob importance and neighbours.'
+            :('this run searched '+n+' configs on '+(mv.length?('ONE knob ('+mv.join(', ')+')'):'no moving knob')+' - the 3-D surface and parallel coords need two knobs that move. Re-run it with a second knob open to get them.');})();
         // v73.226 (owner, run 226: "you already have the data"): a pinned run DID search one
         //   space - the ML gate bake-off (every model x every cut-off, pre-lockbox net and
         //   recovery saved per cell). Draw THAT landscape with the same 3-D surface + scatter
@@ -39222,11 +39236,11 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
                      .sort(function(a,b){return (+b.n_evaluated||0)-(+a.n_evaluated||0);})[0];
           return sib?{id:sib.id,n:+sib.n_evaluated}:null;}catch(_e){return null;}})();
         const _sibNote=_sibLand?(' Run #'+_sibLand.id+' searched '+_sibLand.n.toLocaleString()+' configs on the same family and carries the full landscape - open that one to read it.'):'';
-        const _noPop=(tag,lbl)=>_onePop?('<div style="'+_colStyle+'">'+((tag==='2E-2G'&&_gateLand)?(_gateLand+(_sibLand?('<div data-glsib="1" style="font-size:8.5px;color:var(--text4);margin-top:3px">full landscape: <span onclick="augurRunSel=String('+(+_sibLand.id)+');renderApp()" style="cursor:pointer;color:var(--blue)">run #'+(+_sibLand.id)+'</span> &middot; '+_sibLand.n.toLocaleString()+' configs</div>'):'')):_naTile(tag,lbl,'this run validated ONE pinned config (n_evaluated = 1) - nothing was searched, so there is no config landscape to draw. Re-run it as Auto-Validate with discovery (a grid or trials above 1) to get the 3-D surface, parallel coords, PDP, knob importance and neighbours.'+_sibNote))+'</div>'):'';
+        const _noPop=(tag,lbl)=>_onePop?('<div style="'+_colStyle+'">'+((tag==='2E-2G'&&_gateLand)?(_gateLand+(_sibLand?('<div data-glsib="1" style="font-size:8.5px;color:var(--text4);margin-top:3px">full landscape: <span onclick="augurRunSel=String('+(+_sibLand.id)+');renderApp()" style="cursor:pointer;color:var(--blue)">run #'+(+_sibLand.id)+'</span> &middot; '+_sibLand.n.toLocaleString()+' configs</div>'):'')):_naTile(tag,lbl,_thinWhy+_sibNote))+'</div>'):'';
         // owner 12-11 ("i just want one of these"): one surface at a time - PARAMS (the borrowed 2E) or ML GATE, switched beside the source line
         const _lv=(APREF.landView==='gate')?'gate':'params';
         const _lvPills=_gateLand?('<span style="margin-left:8px;display:inline-flex;gap:2px;vertical-align:middle"><span data-landv="params"'+(_lv==='params'?' data-on="1"':'')+' style="cursor:pointer">PARAMS</span><span data-landv="gate"'+(_lv==='gate'?' data-on="1"':'')+' style="cursor:pointer">ML GATE</span></span>'):'';
-        const _c2of=(x,rest)=>(_brw&&x&&x.replace(/\s/g,''))?(_brwNote.replace('</div>',_lvPills+'</div>')+((_gateLand&&_lv==='gate')?_stack([_gateLand,rest]):x)):(x||_noPop('2E-2G','SURFACES'));
+        const _c2of=(x,rest)=>(_brw&&x&&x.replace(/\s/g,''))?(_brwNote.replace('</div>',_lvPills+'</div>')+((_gateLand&&_lv==='gate')?_stack([_gateLand,rest]):x)):(x?((_onePop&&(+d.n_evaluated||0)>1)?('<div data-thinwhy="1" style="font-size:8.5px;color:var(--text4);margin:0 0 6px">'+_thinWhy+_sibNote+'</div>'+x):x):_noPop('2E-2G','SURFACES'));
         const _colsIn=(_s2Under1E?[[_c2of(_col2M,_col2Mrest),'c2col2','1.5 1 340px','',''],[(_cfgSec?_stack([_cfgSec,rsRow,_col2xM]):_col2xM),'c2col3','1 1 320px','','']]:[[_col1,'c2col1','1.15 1 300px','DISTRIBUTIONS','the spread &mdash; configs, trades, excursions'],
                        [_c2of(_col2b,_col2rest),'c2col2','1.5 1 340px','SURFACES &amp; CURVES','the config space drawn as geometry'],
                        [_col3||_noPop('2H-2I','KNOBS &amp; NEIGHBOURS'),'c2col3','1.35 1 320px','BARS &amp; TABLES','ranked readouts and the numbers behind them']])

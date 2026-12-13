@@ -1020,8 +1020,15 @@ def _process_job(job: dict, progress_cb=None) -> dict:
                 #   comes from the strategy file DEFAULT_PARAMS via _auto_space_from_params, so a grid
                 #   attached to a validate job is silently ignored. Letting a pinned file through on the
                 #   strength of a grid it cannot use is exactly the failure this guard exists to stop.
-                if _space_n == 0:
+                # owner note on run 590 (2026-12-13, "lots of missing data ... everything in section 2"): ORB_LEAD_1_0 opened ONE
+                #   knob (lead_min, 4 values), passed the old `== 0` test, and its report had no 2E surface, no 2F parallel
+                #   coordinates and a one-row 2I. Those need at least TWO knobs that move, so a file must open two.
+                if _space_n is not None and _space_n < 2:
                     raise ValueError(
+                        ("ONE OPEN KNOB in %s (%s) - the 2E surface and 2F parallel coordinates need at least two knobs "
+                         "that move, so the report would ship without them. Open a second knob (a range on one the parent "
+                         "file searches), or run it as SINGLE or GATE VALIDATE." % (job["strategy"], ", ".join(_open)))
+                        if _space_n == 1 else
                         "NO SEARCH SPACE in %s - every numeric knob has min == max, so Auto-Validate "
                         "would record ONE config and the report would ship without the config-params "
                         "parallel coordinates, the PDP finder, the 2E-2G surfaces, knob importance and "

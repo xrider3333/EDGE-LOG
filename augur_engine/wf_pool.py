@@ -50,7 +50,11 @@ def init_worker(strategy, master, date_from, date_to, arrays, cost_pts, session,
     _W["ev"] = make_slice_evaluator(mod, arrays, cost_pts, cache_ctx=ctx,
                                     warm_days=int(warm_days or 0))
     _W["warm"] = int(warm_days or 0) > 0
-    _W["H"], _W["L"] = arrays["high"], arrays["low"]
+    # MAE / MFE are measured on RAW prices: fold trades carry raw entry prices (rolls.reprice_result). raw_view is a
+    #   no-op on arrays no roll plan adjusted (owner note on run 590, 2026-12-13).
+    from . import rolls as _R
+    _rv = _R.raw_view(arrays)
+    _W["H"], _W["L"] = _rv["high"], _rv["low"]
     _W["IDX"] = arrays.get("index")
     _W["cost_pts"] = float(cost_pts or 0.0)
 
