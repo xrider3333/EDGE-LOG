@@ -2850,7 +2850,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.07';
+const VERSION='96.08';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2871,7 +2871,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
-{v:'96.07',date:'2026-12-13',notes:['CHART a deleted (or moved-back) volume or indicator pane no longer comes back collapsed the next time it is added.']},
+{v:'96.08',date:'2026-12-13',notes:['CHART daily / weekly / monthly futures panes on ETH now follow the CME trading day (18:00 ET the evening before to 17:00), built from the ETH bars: Thanksgiving and other holiday / half-day sessions have their bar, and an evening minute belongs to the next day (as on TradingView); on RTH the daily bars are the regular session as before. A synced crosshair lights the bar that contains the time and nothing when no bar does (26 Nov lit 25 Nov). Also from the bug sweep: Hide all (drawings + indicators together) could blank every pane until something redrew the bars; a deleted or moved-back volume / indicator pane no longer comes back collapsed the next time it is added; pasting several drawings is one undo step.']},
 {v:'96.07',date:'2026-12-12',notes:['CHART the rest of the TradingView drawing tools: flat top / bottom, disjoint channel, Schiff and inside pitchfork, fib channel / spiral / speed resistance arcs / wedge, Gann square, XABCD, cypher, head and shoulders, ABCD, triangle pattern, three drives, Elliott impulse and correction waves, time cycles, sine line, forecast, bars pattern, ghost feed, projection, rotated rectangle, path, polyline, arc, curve, anchored text, comment and 12 icons, each with its own toolbar icon (multi-point tools: click each point; path, polyline and ghost feed end with a double click or Enter); Hide positions and trades in the hide menu (ledger arrows and exit lines); every drawing can now be grabbed at any of its points and circles, fib circles and ellipses also from inside']},
 {v:'96.06',date:'2026-12-12',notes:['CHART TradingView pane layout: indicator panes can now sit above the price pane (pane menu Move pane up / down walks past the price chart, order is saved), drawings, legend, zoom buttons and the drawings layer follow the price pane wherever it sits; Move scale to left on the price-scale menu (right-click the price axis), indicator panes follow and it is saved per chart; proper toolbar icons for the 16 tools added in v96.04 plus brush and highlighter']},
 {v:'96.05',date:'2026-12-12',notes:['CHART pane dividers: each row of a 4-over-5 (or any uneven) layout now resizes on its own - a divider goes as far as its two panes allow, not just to the other row divider.','CHART Go to date on a zoomed-out pane now always moves: a day near the right edge zooms in so it sits a third from the left.']},
@@ -14024,7 +14024,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     return String(t).replace('T',' ').slice(0,19).replace(/[^0-9: -].*$/,'');};   // seconds kept (10-second bars)
   const splitDays=(bars,ext)=>{const days={};
     const put=(b,isExt)=>{if(!b)return;const t=normT(b.t);if(t.length<16||!isFinite(+b.o))return;const d=t.slice(0,10),m=minOf(t);
-      const D=days[d]||(days[d]={bars:[],ext:[],coarse:false,doc:null}),row={t:t,o:+b.o,h:+b.h,l:+b.l,c:+b.c,v:+b.v||0};if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;
+      const D=days[d]||(days[d]={bars:[],ext:[],coarse:false,doc:null}),row={t:t,o:+b.o,h:+b.h,l:+b.l,c:+b.c,v:+b.v||0};if(b.nc)row.nc=1;
       if(isExt||m<ANCHOR||m>=960)D.ext.push(row);else D.bars.push(row);};
     (bars||[]).forEach(b=>put(b,false));(ext||[]).forEach(b=>put(b,true));
     const byT=(a,b)=>a.t<b.t?-1:(a.t>b.t?1:0);Object.keys(days).forEach(d=>{days[d].bars.sort(byT);days[d].ext.sort(byT);});
@@ -14862,23 +14862,34 @@ window.candleSVG=function(bars,overlays,markers,opts){
   // trade chart arrows, wherever they fall in the bars loaded.
   const BR_SYMS={NQ:['NQ',0,1],MNQ:['NQ',0,1],ES:['ES',0,1],MES:['ES',0,1],RTY:['RTY',0,0],YM:['YM',0,0],QQQ:['QQQ',1,0],SPY:['SPY',1,0],GLD:['GLD',1,0]};   // [master, stock, has 30m RTH]
   const brMemo=new Map(),brAnchor={};
-  const brGet=p=>{const k=JSON.stringify(p);
+  // owner 12-13 (Thanksgiving, no daily bar): a futures D / W / M pane on ETH is built from the 5-minute ETH master by CME trading day
+  // (18:00 ET the evening before to 17:00), one row a day, so a holiday / half-day session has its bar and an evening minute belongs
+  // to the NEXT day's bar (TradingView). The first day of a read has no evening before it and an evening-only last day is the start
+  // of a day the read does not hold: both are left out (the neighbouring read has them whole).
+  const brTd=bars=>{const out=[];let cur=null;const rows=(bars||[]).map(b=>({b:b,t:normT(b.t)})).filter(x=>x.t.length>=16&&isFinite(+x.b.o)).sort((a,b)=>a.t<b.t?-1:(a.t>b.t?1:0));
+    for(const x of rows){const m=minOf(x.t),b=x.b;let d=x.t.slice(0,10);if(m>=1080)d=addDay(d,1);
+      if(!cur||cur.d!==d){cur={d:d,t:d+' 09:30',o:+b.o,h:+b.h,l:+b.l,c:+b.c,v:+b.v||0,eve:m>=1080,day:m<1080};out.push(cur);}
+      else{if(+b.h>cur.h)cur.h=+b.h;if(+b.l<cur.l)cur.l=+b.l;cur.c=+b.c;cur.v+=(+b.v||0);if(m<1080)cur.day=true;}}
+    if(out.length&&!out[0].eve)out.shift();if(out.length&&!out[out.length-1].day)out.pop();return out;};
+  const brEth=()=>{try{return !!(MC.cfg&&MC.cfg.eth);}catch(_e){return false;}};
+  const brGet=(p,td)=>{const k=JSON.stringify(p)+(td?'#td':'');
     if(!brMemo.has(k)){const pr=_runCmd('get_bars',p,150000).then(r=>{if(!r||r.ok===false||!Array.isArray(r.bars))throw new Error((r&&r.error)||'no bars came back');
-        return {days:splitDays(r.bars,null)};});
+        return {days:splitDays(td?brTd(r.bars):r.bars,null)};});
       brMemo.set(k,pr);pr.catch(()=>{brMemo.delete(k);});}
     return brMemo.get(k);};
   const brNotIn=e=>/not found in master|no bars in the padded window/.test(String(e&&e.message||e));
   const brBack=(d,k)=>{let c=d,i=0;while(i<k){c=addDay(c,-1);if(isWd(c))i++;}return c;};
-  const browseSrc=(sym0,tf0)=>{let sy=BR_SYMS[sym0]?sym0:'NQ',grp='5',curTf=tf0;
+  const browseSrc=(sym0,tf0,bo)=>{let sy=BR_SYMS[sym0]?sym0:'NQ',grp='5',curTf=tf0;
     const M=()=>BR_SYMS[sy],stk=()=>!!M()[1];
     // NQ / ES (and MNQ / MES) also have the NinjaTrader 10-second capture (board 294): a sub-minute size reads it, one session a request
     const tenS=()=>!stk()&&(M()[0]==='NQ'||M()[0]==='ES');
-    const grpOf=tf=>{const n=TFMIN[tf]||5;return n>=1440?'D':((n>=5||stk())?'5':((n<1&&tenS())?'S':'1'));};
+    const ethD=()=>!stk()&&!(bo&&bo.rth)&&brEth();
+    const grpOf=tf=>{const n=TFMIN[tf]||5;return n>=1440?(ethD()?'E':'D'):((n>=5||stk())?'5':((n<1&&tenS())?'S':'1'));};
     // the request for the size group: master timeframe, session, sessions read per request
-    const req=()=>grp==='S'?{tf:'10s',sess:'eth',pad:0}:grp==='1'?{tf:'1m',sess:'eth',pad:1}:(grp==='D'?(M()[2]?{tf:'30m',sess:'rth',pad:40}:{tf:'5m',sess:stk()?'rth':'eth',pad:15}):{tf:'5m',sess:stk()?'rth':'eth',pad:5});
+    const req=()=>grp==='E'?{tf:'5m',sess:'eth',pad:window._elLocal?40:20,td:true}:grp==='S'?{tf:'10s',sess:'eth',pad:0}:grp==='1'?{tf:'1m',sess:'eth',pad:1}:(grp==='D'?(M()[2]?{tf:'30m',sess:'rth',pad:40}:{tf:'5m',sess:stk()?'rth':'eth',pad:15}):{tf:'5m',sess:stk()?'rth':'eth',pad:5});
     const pay=(day,R)=>({instrument:M()[0],timeframe:R.tf,session:R.sess,entry_time:day+' 12:00',exit_time:null,pad_sessions:R.pad});
     const src={kind:'browse',browse:true,tag:'price',legend:false,fitTf:false,sub:false,symbols:Object.keys(BR_SYMS),rowOk:()=>false,
-      lines:()=>[],marks:()=>null,
+      lines:()=>[],marks:()=>null,td:()=>grp==='E',
       setSym:s=>{if(BR_SYMS[s]){sy=s;try{localStorage.setItem('el_lw_bsym',s);}catch(_e){}}},
       setTf:tf=>{const g=grpOf(tf),ch=g!==grp;grp=g;curTf=tf;return ch;},   // true = another master: read it fresh
       trades:()=>{let rows=window._hmCandleRows;
@@ -14887,73 +14898,23 @@ window.candleSVG=function(bars,overlays,markers,opts){
         return rows.filter(r=>r&&!r._missed&&r._pb&&r._pb.instrument===inst).map(r=>Object.assign({},r,{_qty:(r._psT&&r._psT.size!=null&&r._psT.size!=='')?r._psT.size:null}));},
       load:async(x,say)=>{const R=req(),key=M()[0]+'|'+R.tf+'|'+R.sess,t0=Date.now();
         const tk=setInterval(()=>{try{say('<b style="color:var(--text3)">loading '+sy+' from your PC&hellip; '+Math.round((Date.now()-t0)/1000)+'s</b>');}catch(_e){}},500);
-        try{if(brAnchor[key])return await brGet(pay(brAnchor[key],R));
+        try{if(brAnchor[key])return await brGet(pay(brAnchor[key],R),R.td);
           // the newest session the master holds: yesterday (or Friday), then further back in growing steps
           const base=brBack(etToday(),1);let last=null;
           for(const off of [0,1,2,3,5,8,13,21,34,55,89,144]){const d=brBack(base,off);
-            try{const r=await brGet(pay(d,R));brAnchor[key]=d;return r;}catch(e){last=e;if(!brNotIn(e))throw e;}}
+            try{const r=await brGet(pay(d,R),R.td);brAnchor[key]=d;return r;}catch(e){last=e;if(!brNotIn(e))throw e;}}
           throw last||new Error('no bars came back');}
         finally{clearInterval(tk);}},
       // a 10-second request is one session: the next older one is the weekday before (a day the PC was off is skipped, up to 4)
       more:async(x,day)=>{if(grp!=='S'){
           // older history in few reads (a 4h pane took 21 reads of 5 sessions, a weekly pane 21 of 40): a daily read is 300 sessions, an
           // hourly pane reads 10-20; and the read is centred BEFORE the oldest day held, so most of what comes back is new
-          const n=TFMIN[curTf]||5,R0=req(),R=(grp==='D'&&M()[2])?Object.assign({},R0,{pad:300}):((grp==='5'&&!stk()&&n>=60)?Object.assign({},R0,{pad:n>=240?20:10}):R0);
+          const n=TFMIN[curTf]||5,R0=req(),R=grp==='E'?Object.assign({},R0,{pad:window._elLocal?150:20}):(grp==='D'&&M()[2])?Object.assign({},R0,{pad:300}):((grp==='5'&&!stk()&&n>=60)?Object.assign({},R0,{pad:n>=240?20:10}):R0);
           let last=null;for(const bk of [Math.floor(R.pad*0.6),Math.floor(R.pad*0.6)-1,Math.floor(R.pad*0.6)+1,0]){if(bk<0)continue;
-            try{return await brGet(pay(bk?brBack(day,bk):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}
-          throw last;}let last=null;for(let k=1;k<=4;k++){try{return await brGet(pay(brBack(day,k),req()));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
+            try{return await brGet(pay(bk?brBack(day,bk):day,R),R.td);}catch(e){last=e;if(!brNotIn(e))throw e;}}
+          throw last;}let last=null;for(let k=1;k<=4;k++){try{return await brGet(pay(brBack(day,k),req()),req().td);}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
       // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async(day,exact)=>{const R=req();let last=null;for(let k=0;k<=(exact===true?0:4);k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
-      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
-      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
-      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
-      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
-      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
-      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
-      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
-      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
-      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
-      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
-      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
-      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
-      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
-      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
-      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
-      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
-      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
-      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
-      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
-      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
-      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
-      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
-      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
-      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
-      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
-      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
+      loadAt:async(day,exact)=>{const R=req();let last=null;for(let k=0;k<=(exact===true?0:4);k++){try{return await brGet(pay(k?brBack(day,k):day,R),R.td);}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
       what:()=>''};
     Object.defineProperty(src,'symbol',{enumerable:true,get:()=>sy});
     Object.defineProperty(src,'base',{enumerable:true,get:()=>stk()?'5m':(tenS()?'10s':'1m')});
@@ -15758,7 +15719,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     else if(k==='indall'){const cp=o=>JSON.parse(JSON.stringify(o||{}));MC.P.forEach(Q=>{if(Q===P)return;Q.rm=cp(P.rm);Q.ip=cp(P.ip);Q.hid=cp(P.hid);if(Q.chart){mcIsApply(Q);mcDraw(Q,'stay');}});mcSave();mcToast('Indicators of pane '+(P.i+1)+' applied to every pane');}};
   // copy / paste a drawing (Ctrl+C / Ctrl+V, TradingView): the copy lands on the selected pane, same times and prices
   const mcCopyD=()=>{const L=mcDSelAll();if(!L.length)return false;MC.clip=JSON.parse(JSON.stringify(L.length===1?L[0]:L));(Array.isArray(MC.clip)?MC.clip:[MC.clip]).forEach(q=>{delete q.id;});return true;};
-  const mcPaste=P=>{if(!MC.clip||!P||!P.chart)return;const L=[].concat(JSON.parse(JSON.stringify(MC.clip)));L.forEach(d=>mcAddD(P,d));mcDSel({m:mcMk(P),id:L[0].id});MC.msel=L.slice(1).map(d=>d.id);MC.P.forEach(Q=>{Q.dirty=true;});};
+  const mcPaste=P=>{if(!MC.clip||!P||!P.chart)return;const L=[].concat(JSON.parse(JSON.stringify(MC.clip)));{const m=mcMk(P),a=mcDGet(m);mcDHist(m);L.forEach((d,i)=>{d.id=Date.now()+'_'+i+'_'+Math.round(Math.random()*1e4);a.push(d);});mcDSave(m);}mcDSel({m:mcMk(P),id:L[0].id});MC.msel=L.slice(1).map(d=>d.id);MC.P.forEach(Q=>{Q.dirty=true;});};
   // TradingView Table view: the bars of the selected pane as rows (newest first)
   const mcKeysShow=()=>{const old=MC.ov.querySelector('[data-mckeys]');if(old)old.remove();const w=document.createElement('div');w.setAttribute('data-mckeys','1');
     w.style.cssText='position:absolute;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45)';
@@ -15819,7 +15780,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
   const mcIndStep=fn=>{if(!mcAlive())return;const b=mcIndGet();fn();const a=mcIndGet();if(a===b)return;const m=mcMk(MC.P[MC.act]),H=mcDHist(m),js=JSON.stringify(mcDGet(m));
     H.m=H.m||[];{H.s=H.s.slice(0,H.i+1);H.m=H.m.slice(0,H.i+1);H.s.push(js);H.i=H.s.length-1;H.m[H.i]={b:b,a:a};if(H.s.length>200){H.s.shift();H.m.shift();H.i--;}}};
   const mcHistGo=k=>{if(!mcAlive())return;const m=mcMk(MC.P[MC.act]),a=mcDGet(m),H=mcDHist(m),j=H.i+k;if(j<0||j>=H.s.length)return;const q=H.m&&H.m[k<0?H.i:j];H.i=j;if(q)mcIndPut(k<0?q.b:q.a);
-    let v=[];try{v=JSON.parse(H.s[j]);}catch(_e){v=[];}a.length=0;v.forEach(x=>a.push(x));MC.sel=null;mcDSave(m,true);mcDBar();};
+    let v=[];try{v=JSON.parse(H.s[j]);}catch(_e){v=[];}a.length=0;v.forEach(x=>a.push(x));MC.sel=null;MC.msel=[];mcDSave(m,true);mcDBar();};
   const mcClear=()=>{if(!mcAlive())return;const m=mcMk(MC.P[MC.act]),a=mcDGet(m);if(!a.length)return;
     if(!window.confirm('Remove all '+a.length+' drawing'+(a.length>1?'s':'')+' on '+m+'?'))return;a.length=0;mcDSave(m);mcDBar();};
   // the distance (px) from a screen point to a drawing, for the remove tool
@@ -16147,7 +16108,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     if(MC.wlBusy)return;MC.wlBusy=true;
     for(let g=0;g<60&&mcAlive()&&mcVis().some(P=>P.busy);g++)await new Promise(r=>setTimeout(r,500));   // the panes first, then the list
     for(const k of syms){if(!mcAlive())return;if(MC.wlq[k]&&(MC.wlq[k].last!=null||MC.wlq[k].err))continue;
-      try{const src=browseSrc(k,'D'),g=await src.load({},()=>{});const D=(g&&g.days)||{},ds=Object.keys(D).filter(d=>(D[d].bars||[]).length).sort();
+      try{const src=browseSrc(k,'D',{rth:true}),g=await src.load({},()=>{});const D=(g&&g.days)||{},ds=Object.keys(D).filter(d=>(D[d].bars||[]).length).sort();
         const lastOf=d=>{const b=D[d].bars;return +b[b.length-1].c;};
         MC.wlq[k]=ds.length?{last:lastOf(ds[ds.length-1]),prev:ds.length>1?lastOf(ds[ds.length-2]):null,d:ds[ds.length-1]}:{err:true};}
       catch(_e){MC.wlq[k]={err:true};}
@@ -16945,6 +16906,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
           if(o.h==null||+b.h>o.h)o.h=+b.h;if(o.l==null||+b.l<o.l)o.l=+b.l;}
         Object.keys(by).forEach(d=>{const i0=snap(P.bars,ts(d,ANCHOR)),e=snap(P.bars,ts(d,960)-1);if(i0==null||e==null||dayOf(P.bars[i0].time)!==d)return;P.orbs.push({h:by[d].h,l:by[d].l,i0:i0,iEnd:e});});}}
     P.dirty=true;
+    try{if(P.bars.length&&ts0.getVisibleLogicalRange()==null&&ts0.width()>0)P.cs.setData(P.cs.data().slice());}catch(_e){}   // emptying every other series at once (Hide all) could leave the chart with no time axis: blank pane until something redrew the bars
     if(keep==='shift'&&lr&&first!=null){const k=P.bars.findIndex(b=>b.time>=first);if(k>0)mcRange(P,lr.from+k,lr.to+k);}
     else if(keep==='stay'&&lr)mcRange(P,lr.from,lr.to);
     else if(keep==='latest'||!lr){if(!P.el.clientWidth)P.needView=true;const L=P.bars.length,w=mcPh()?70:(mcCnt()===1?150:(P.i===0&&(MC.cfg.lay==='5'||MC.cfg.lay==='3')?130:90));mcRange(P,L-w,L+5);}
@@ -17025,7 +16987,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
   // line marks the spot); a pane that does not is scrolled the least that brings t into view, same zoom, its day read first when needed.
   const mcTShow=(Q,t,how,fresh)=>{if(!Q.chart||!(Q.bars||[]).length)return;if(mcOut(Q,t)){mcJumpLoad(Q,t,()=>mcTShow(Q,t,how,true));return;}
     let cur=Q.lr;{const q=Q.rangeR;if(q&&q.at===Q.rangeAt&&(Q.lrAt||0)<q.at)cur={from:q.from,to:q.to};}if(!cur)return;
-    let k=snap(Q.bars,t);if(k==null)k=0;if(k>=cur.from-0.4&&k<=cur.to+0.4)return;
+    let k=snap(Q.bars,mcTdT(Q,t));if(k==null)k=0;if(k>=cur.from-0.4&&k<=cur.to+0.4)return;
     const w=cur.to-cur.from,pad=Math.min(3,w/4);let d=k<cur.from?(k-pad)-cur.from:(k+pad)-cur.to;
     if(fresh)d=(how==='edge'?(k+pad)-cur.to:k-(cur.from+cur.to)/2);   // a pane that just read the day has no view to keep: a click is centred, a followed right edge sits at the right
     const r={from:cur.from+d,to:cur.to+d};
@@ -17062,7 +17024,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
       catch(e){if(!live())return;clearInterval(tk);Q.jumpD=null;
         mcNote(Q,'<span style="color:var(--red)">'+esc(Q.sym)+' '+Q.tf+' '+d+' did not load ('+esc(String(e&&e.message||e).slice(0,90))+')</span><br>click the bar again to retry',10000);}})();};
   const mcCentre=(Q,t)=>{if(!Q.chart||!(Q.bars||[]).length)return;if(mcOut(Q,t)){mcJumpLoad(Q,t,()=>mcCentre(Q,t));return;}
-    let j=snap(Q.bars,t);if(j==null)j=0;const cur=Q.lr,w=cur?Math.max(20,cur.to-cur.from):100;Q.quiet=Date.now()+250;Q.rangeAt=Date.now()+Math.random();Q.rangeR={from:j-w/2,to:j+w/2,at:Q.rangeAt};
+    let j=snap(Q.bars,mcTdT(Q,t));if(j==null)j=0;const cur=Q.lr,w=cur?Math.max(20,cur.to-cur.from):100;Q.quiet=Date.now()+250;Q.rangeAt=Date.now()+Math.random();Q.rangeR={from:j-w/2,to:j+w/2,at:Q.rangeAt};
     try{Q.chart.timeScale().setVisibleLogicalRange({from:j-w/2,to:j+w/2});}catch(_e){}Q.dirty=true;};
   const mcClickSync=(P,p)=>{if(!MC.cfg.sync.time||MC.cfg.sync.range||mcCnt()<2||MC.R.on||MC.R.pick||(MC.tool||'cursor')!=='cursor'||!p||p.logical==null)return;
     const B=P.bars||[];if(!B.length)return;const i=Math.max(0,Math.min(B.length-1,Math.round(p.logical))),n=TFMIN[P.tf]||1;
@@ -17109,13 +17071,17 @@ window.candleSVG=function(bars,overlays,markers,opts){
       const tx0=performance.now();try{mcXhMove(P,p);}finally{mcPfT('xh',performance.now()-tx0);}});
     C.subscribeClick(p=>{if(!mcAlive()||!p||p.logical==null)return;if(!MC.R.pick){mcClickSync(P,p);return;}mcRStart(P,Math.round(p.logical));});
     C.timeScale().subscribeVisibleLogicalRangeChange(lr=>{const tr0=performance.now();try{mcRgMove(P,lr);}finally{mcPfT('rg',performance.now()-tr0);}});};
+  // an intraday time on a daily / weekly / monthly pane built by CME trading day: 18:00 ET and later is the next day's bar
+  const mcTdT=(Q,t,nP)=>((TFMIN[Q.tf]||1)>=1440&&(nP==null||nP<1440)&&Q.src&&Q.src.td&&Q.src.td()&&(((t%86400)+86400)%86400)>=64800)?t+86400:t;
+  const mcHolds=(Q,j,t)=>{const n=TFMIN[Q.tf]||1,b=Q.bars[j].time;if(n>=43200){const x=new Date(b*1000),y=new Date(t*1000);return x.getUTCFullYear()===y.getUTCFullYear()&&x.getUTCMonth()===y.getUTCMonth();}return t<b+(n>=10080?604800:n>=1440?86400:Math.round(n*60));};
   const mcXhMove=(P,p)=>{{
       const ok=!!(p&&p.time!=null&&p.point);const i=ok?snap(P.bars||[],p.time):null;mcRo(P,i!=null?P.bars[i]:null);mcSubXh(P,i!=null?P.bars[i].time:null);
       if(!MC.cfg.sync.xh||mcCnt()<2)return;
       mcVis().forEach(Q=>{if(Q===P||!Q.chart)return;const clr=()=>{Q.xhSetAt=Date.now();try{Q.chart.clearCrosshairPosition();}catch(_e){}mcRo(Q,null);};
         if(!ok||!(Q.bars||[]).length){clr();return;}
-        let t=+p.time;if((TFMIN[P.tf]||1)>=1440&&(TFMIN[Q.tf]||1)<1440)t+=57599;   // a daily bar -> the intraday pane's 15:59
-        const j=snap(Q.bars,t);if(j==null){clr();return;}
+        let t=+p.time;const nP=TFMIN[P.tf]||1,nQ=TFMIN[Q.tf]||1;if(nP>=1440&&nQ<1440)t+=57599;   // a daily bar -> the intraday pane's 15:59
+        else t=mcTdT(Q,t,nP);
+        const j=snap(Q.bars,t);if(j==null||(nQ>nP&&!mcHolds(Q,j,t))){clr();return;}   // the bar that CONTAINS the time, else no highlight (a holiday with no daily bar lit the day before)
         let px=Q.bars[j].close;if(mcMk(Q)===mcMk(P)){try{const v=P.cs.coordinateToPrice(p.point.y);if(v!=null&&isFinite(v))px=+v;}catch(_e){}}
         Q.xhSetAt=Date.now();try{Q.chart.setCrosshairPosition(px,Q.bars[j].time,Q.cs);}catch(_e){}mcRo(Q,Q.bars[j]);});}};
   const mcRgMove=(P,lr)=>{{P.lr=lr;P.lrAt=Date.now();P.dirty=true;if(!lr||!mcAlive())return;if(!P.xhOn&&!(MC.ptr&&Date.now()-(P.roAt||0)<125))mcRo(P,null);
@@ -17205,7 +17171,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
   const mcInd=(k,menu)=>{if(!mcAlive())return;mcImHide();const A=MC.P[MC.act];
     if(menu&&MC.cfg.ind[k]&&A&&A.rm&&A.rm[k])MC.cfg.ind[k]=false;   // on, but removed from this pane: one click on the Indicators menu puts it back (it took two: off, then on)
     MC.cfg.ind[k]=!MC.cfg.ind[k];if(MC.cfg.ind[k])MC.P.forEach(Q=>{if(Q.rm)delete Q.rm[k];});if(k==='hvol'&&MC.cfg.ind[k])setTimeout(()=>mcVis().forEach(Q=>mcHvFill(Q,Q.seq)),50);mcVis().forEach(P=>{if(P.chart)mcDraw(P,'stay');});mcSave();mcCtl();};
-  const mcEth=()=>{if(!mcAlive())return;MC.cfg.eth=!MC.cfg.eth;mcVis().forEach(P=>{if(!P.chart)return;mcDraw(P,P.rT!=null?'stay':'latest');if(P.rT!=null)mcRView(P,'force');});mcSave();mcCtl();mcRBar();};
+  const mcEth=()=>{if(!mcAlive())return;MC.cfg.eth=!MC.cfg.eth;MC.P.forEach(P=>{if(P.src&&P.src.browse&&(TFMIN[P.tf]||1)>=1440&&P.src.setTf(P.tf)&&P.chart&&mcVis().indexOf(P)>=0){P.ethRe=1;mcLoadPane(P);}});mcVis().forEach(P=>{if(!P.chart)return;if(P.ethRe){P.ethRe=0;return;}mcDraw(P,P.rT!=null?'stay':'latest');if(P.rT!=null)mcRView(P,'force');});mcSave();mcCtl();mcRBar();};
 
   // ── A LEDGER TRADE ON THE PLATFORM (stage 6, owner 12-12): a trade chart opened from the ledger opens this screen on the trade's
   // market, the owner's layout, focused on the trade: the big pane on 10 s where the NT capture covers the day (ES / NQ family,
