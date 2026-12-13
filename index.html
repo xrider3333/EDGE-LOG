@@ -2842,7 +2842,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='95.41';
+const VERSION='95.42';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2863,6 +2863,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'95.42',date:'2026-12-12',notes:['CHART layouts: Layouts menu (top right) saves the whole screen under a name - panes, markets, sizes, studies, sync, session, timezone - and loads it back; 1. NT trade (your TradingView layout) is always there.','Compare: the circled plus next to the symbol puts another market on the selected pane as an orange line, the scale switches to percent (TradingView Compare); remove it from the same menu.','Menus stay on screen on a phone.']},
 {v:'95.41',date:'2026-12-12',notes:['CHART drawings like TradingView: click a drawing to select it, drag its handles to reshape or the line to move it; a bar on top sets its colour and width, Delete removes it.','New tools: parallel channel (three clicks), long position and short position (entry, target; the stop mirrors the target, every level draggable, R:R shown).','Price alerts: select a horizontal line, press Alert - a note pops up on the chart when price crosses it (new bars or bar replay).','Fix: the oscillator panes no longer reset the price pane zoom when they open.']},
 {v:'95.40',date:'2026-12-12',notes:['CHART indicators: the rest of your TradingView layout, off by default as they were there (Indicators menu): VWAP bands 1 / 2 / 3 standard deviations, CM Ultimate MA (TEMA 50, lime up / red down), Madrid MA Ribbon, MSB-OB (zigzag 26, structure breaks and order blocks), LuxAlgo support / resistance levels with breaks (15 / 15, volume 20), SMC (partial: BOS / CHoCH and order blocks on 50-bar swings, monochrome).','Oscillator panes like TradingView: RSI 14, MACD 12 26 9 and Stochastic 14 3 3 each get their own pane under the price, scrolled, zoomed and crosshaired with it, in replay too.']},
 {v:'95.39',date:'2026-12-12',notes:['CHART fixes: replay at 10x keeps the replay bar on screen; leaving replay (the x) goes back to the latest bars like TradingView; small panes keep the trade arrows without their words; the watchlist loads after the charts.']},
@@ -14835,13 +14836,14 @@ window.candleSVG=function(bars,overlays,markers,opts){
     if(!c||typeof c!=='object')return d;
     if(MC_N[c.lay])d.lay=String(c.lay);
     if(Array.isArray(c.panes))c.panes.slice(0,5).forEach((p,i)=>{if(p&&BR_SYMS[p.sym])d.panes[i].sym=p.sym;if(p&&MC_TFS.indexOf(p.tf)>=0)d.panes[i].tf=p.tf;
-      if(p&&['candles','hollow','bars','line','area','ha'].indexOf(p.type)>=0)d.panes[i].type=p.type;if(p&&(p.ps==='pct'||p.ps==='log'))d.panes[i].ps=p.ps;});
+      if(p&&['candles','hollow','bars','line','area','ha'].indexOf(p.type)>=0)d.panes[i].type=p.type;if(p&&(p.ps==='pct'||p.ps==='log'))d.panes[i].ps=p.ps;if(p&&p.cmp&&BR_SYMS[p.cmp])d.panes[i].cmp=p.cmp;});
     if(['ET','CT','MT','PT','UTC'].indexOf(c.tz)>=0)d.tz=c.tz;if(typeof c.wl==='boolean')d.wl=c.wl;
     if(c.sync&&typeof c.sync==='object')['sym','tf','xh','time'].forEach(k=>{if(typeof c.sync[k]==='boolean')d.sync[k]=c.sync[k];});
     if(typeof c.eth==='boolean')d.eth=c.eth;
     if(c.ind&&typeof c.ind==='object')Object.keys(d.ind).forEach(k=>{if(typeof c.ind[k]==='boolean')d.ind[k]=c.ind[k];});
     if(+c.act>=0&&+c.act<5)d.act=+c.act|0;return d;};
-  const mcSave=()=>{try{localStorage.setItem('el_mc',JSON.stringify({lay:MC.cfg.lay,act:MC.act,panes:MC.P.map(P=>({sym:P.sym,tf:P.tf,type:P.type||'candles',ps:P.ps||''})),sync:MC.cfg.sync,eth:MC.cfg.eth,tz:MC.cfg.tz,wl:MC.cfg.wl,ind:MC.cfg.ind}));}catch(_e){}};
+  const mcSnap=()=>({lay:MC.cfg.lay,act:MC.act,panes:MC.P.map(P=>({sym:P.sym,tf:P.tf,type:P.type||'candles',ps:P.ps||'',cmp:P.cmp||''})),sync:MC.cfg.sync,eth:MC.cfg.eth,tz:MC.cfg.tz,wl:MC.cfg.wl,ind:MC.cfg.ind});
+  const mcSave=()=>{try{localStorage.setItem('el_mc',JSON.stringify(mcSnap()));}catch(_e){}};
   const mcCol=k=>{const th=MC.th;return ({muted:th.text4,text3:th.text3,text4:th.text4,green:th.green,red:th.red,sell:mono()?th.text4:th.red,blue:th.blue})[k]||k;};
   const mcRowSec=M=>{let best=null,prev=null;for(let i=0;i<Math.min(M.length,300);i++){const t=bucket(M[i].t,1/60);if(prev!=null&&t>prev&&(best==null||t-prev<best))best=t-prev;prev=t;}return best||60;};
   const mcRows=P=>{const DD=P.days,ext=MC.cfg.eth;let M=[];
@@ -14893,6 +14895,8 @@ window.candleSVG=function(bars,overlays,markers,opts){
         +'<div style="position:relative;display:flex;flex:0 0 auto"><button type="button" data-mcsymb aria-haspopup="true" title="symbol search" style="'+pb+';color:var(--text);font-size:12.5px;height:26px;border:1px solid var(--border)">'+mag+'<span data-mcsymt>MES</span></button>'
           +'<div data-mcmenu="sym" style="'+mbox+';left:0;min-width:260px"><input data-mcsymq type="text" placeholder="symbol search" autocomplete="off" spellcheck="false" style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:5px;height:26px;padding:0 8px;font-family:inherit;font-size:12px;outline:none;margin-bottom:3px;width:auto">'
           +'<div data-mcsyml style="display:flex;flex-direction:column;gap:1px;max-height:300px;overflow:auto"></div></div></div>'
+        +'<div style="position:relative;display:flex;flex:0 0 auto"><button type="button" data-mccmpb aria-haspopup="true" title="compare: another market on this pane, in percent" style="'+pb+';height:26px;border:1px solid var(--border);padding:0 6px">'+mcSvg('<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.6"/>',14)+'<span data-mccmpt></span></button>'
+          +'<div data-mcmenu="cmp" style="'+mbox+';left:0;min-width:220px"><div style="font-size:9.5px;color:var(--text5);padding:4px 8px 2px">compare on the selected pane (percent scale)</div><div data-mccmpl style="display:flex;flex-direction:column;gap:1px;max-height:300px;overflow:auto"></div></div></div>'
         +'<div data-mctfs style="'+grp+'">'+MC_TFS.map(k=>'<button type="button" data-mctf="'+k+'" style="'+pb+';min-width:28px;justify-content:center">'+k+'</button>').join('')+'</div>'
         +'<select data-mctfsel aria-label="bar size" style="'+sel+';color:var(--text);font-size:12px;display:none"></select>'
         +'<div style="'+grp+'">'
@@ -14904,6 +14908,9 @@ window.candleSVG=function(bars,overlays,markers,opts){
           +'<button type="button" data-mcrp title="bar replay: click a bar, the bars after it are hidden; then play, step, speed" style="'+pb+'">'+mcIc.rp+'Replay</button></div>'
         +'<div style="flex:1 1 0;min-width:0"></div>'
         +'<div data-mclays style="'+grp+'">'+['1','2','3','4','5'].map(k=>'<button type="button" data-mclay="'+k+'" title="'+({'1':'one chart','2':'two side by side','3':'one big, two on the right','4':'four (2 x 2)','5':'one big, four on the right (your TradingView layout)'})[k]+'" style="'+pb+';padding:0 5px">'+mcLayIc(k)+'</button>').join('')+'</div>'
+        +'<div style="position:relative;display:flex;flex:0 0 auto"><button type="button" data-mclaysb aria-haspopup="true" title="save and load named layouts" style="'+pb+'">Layouts &#9662;</button>'
+          +'<div data-mcmenu="lays" style="'+mbox+';right:0;min-width:250px"><div style="display:flex;gap:4px;margin-bottom:3px"><input data-mclayq type="text" maxlength="40" placeholder="name this layout" autocomplete="off" spellcheck="false" style="flex:1 1 0;min-width:0;width:auto;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:5px;height:26px;padding:0 8px;font-family:inherit;font-size:12px;outline:none">'
+          +'<button type="button" data-mclaysave style="'+pb+';border:1px solid var(--border);color:var(--text)">Save</button></div><div data-mclayl style="display:flex;flex-direction:column;gap:1px;max-height:320px;overflow:auto"></div></div></div>'
         +'<div style="position:relative;display:flex;flex:0 0 auto"><button type="button" data-mcsyncb aria-haspopup="true" title="sync across panes (TradingView: symbol, interval, crosshair, time)" style="'+pb+'">Sync &#9662;</button>'
           +'<div data-mcmenu="sync" style="'+mbox+';right:0">'
             +'<button type="button" data-mcsync="sym" style="'+mi+'">'+ck+'Symbol</button>'
@@ -14966,9 +14973,12 @@ window.candleSVG=function(bars,overlays,markers,opts){
     MC.P.forEach(P=>{P.el=ov.querySelector('[data-mcpane="'+P.i+'"]');P.oc=P.el.querySelector('[data-mcoc]');P.ia=P.el.querySelector('[data-mcia]');mcIa(P);});
     const menus=()=>ov.querySelectorAll('[data-mcmenu]');
     const menuShow=w=>{menus().forEach(m=>{m.style.display=(m.getAttribute('data-mcmenu')===w)?'flex':'none';});MC.menu=w||null;
+      // a menu never runs off the screen (a phone): nudge it back inside
+      menus().forEach(m=>{m.style.transform='';m.style.maxWidth='calc(100vw - 8px)';if(m.style.display==='none')return;const r=m.getBoundingClientRect(),W=window.innerWidth||1024;if(r.left<4)m.style.transform='translateX('+Math.round(4-r.left)+'px)';else if(r.right>W-4)m.style.transform='translateX('+Math.round(W-4-r.right)+'px)';});
       if(w==='sym'){mcSymList('');const q=ov.querySelector('[data-mcsymq]');if(q){q.value='';setTimeout(()=>{try{q.focus();}catch(_e){}},0);}}
+      if(w==='cmp')mcCmpList();if(w==='lays'){mcLaysList();const q=ov.querySelector('[data-mclayq]');if(q)setTimeout(()=>{try{q.focus();}catch(_e){}},0);}
       if(w==='goto'){const q=ov.querySelector('[data-mcdate]');if(q&&!q.value){const P=MC.P[MC.act],B=P.bars||[];if(B.length)q.value=dayOf(B[B.length-1].time);}}};MC.menuShow=menuShow;
-    const opener={ind:'[data-mcindb]',sync:'[data-mcsyncb]',sym:'[data-mcsymb]',type:'[data-mctypeb]',goto:'[data-mcgotob]'};
+    const opener={ind:'[data-mcindb]',sync:'[data-mcsyncb]',cmp:'[data-mccmpb]',lays:'[data-mclaysb]',sym:'[data-mcsymb]',type:'[data-mctypeb]',goto:'[data-mcgotob]'};
     ov.addEventListener('pointerdown',e=>{MC.downOv=(e.target===ov);if(MC.menu&&!e.target.closest('[data-mcmenu]')&&!e.target.closest(opener[MC.menu]))menuShow(null);},true);
     ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!ov.contains(b))return;const a=b.dataset;
       for(const k of Object.keys(opener))if(b.matches(opener[k])){menuShow(MC.menu===k?null:k);return;}
@@ -14978,6 +14988,9 @@ window.candleSVG=function(bars,overlays,markers,opts){
       else if(a.mcsympick){menuShow(null);mcSetSym(a.mcsympick);}
       else if(a.mctype){menuShow(null);mcType(a.mctype);}
       else if(a.mctool)mcTool(a.mctool);
+      else if(a.mccmp!=null){menuShow(null);mcCmpSet(a.mccmp);}
+      else if(a.mclayload){menuShow(null);mcLayLoad(a.mclayload);}else if(a.mclaydel){mcLayDel(a.mclaydel);}
+      else if(b.hasAttribute('data-mclaysave'))mcLaySave();
       else if(a.mcdc)mcDSet('c',a.mcdc);else if(a.mcdw)mcDSet('w',+a.mcdw);
       else if(b.hasAttribute('data-mcdal'))mcDSet('alert',null);else if(b.hasAttribute('data-mcddel'))mcDDel();
       else if(a.mcrng)mcRng(a.mcrng);
@@ -14993,6 +15006,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
       else if(b.hasAttribute('data-mcclose'))mcClose();});
     const sq=ov.querySelector('[data-mcsymq]');
     sq.addEventListener('input',()=>mcSymList(sq.value));
+    ov.querySelector('[data-mclayq]').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();mcLaySave();}});
     sq.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const f=ov.querySelector('[data-mcsympick]');if(f){menuShow(null);mcSetSym(f.getAttribute('data-mcsympick'));}}});
     ov.querySelector('[data-mcdate]').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const v=e.target.value;menuShow(null);if(v)mcGoto(v);}});
     ov.querySelector('[data-mctfsel]').onchange=e=>mcSetTf(e.target.value);
@@ -15063,6 +15077,43 @@ window.candleSVG=function(bars,overlays,markers,opts){
     const lr=P.lr,w=lr?Math.max(30,lr.to-lr.from):100;mcRange(P,i-w*0.3,i+w*0.7);P.userAt=Date.now();if(MC.cfg.sync.time)mcTimeSync(P);
     if(P.bars[0].time>t)mcInfo2('your PC has no earlier '+P.sym+' '+P.src.text.bars.split(' ')[1]+' bars than '+dayOf(P.bars[0].time));};
   const mcInfo2=h=>{if(!mcAlive())return;const e=MC.ov.querySelector('[data-mcstatus]');if(e)e.innerHTML='<span style="color:var(--text3)">'+esc(h)+'</span>';};
+
+  // ── COMPARE (TradingView: Compare or Add Symbol): another market as a line on the selected pane, the scale in percent ──
+  const MC_CMPC='#ff9800';
+  const mcCmpList=()=>{if(!mcAlive())return;const l=MC.ov.querySelector('[data-mccmpl]');if(!l)return;const P=MC.P[MC.act];
+    const it='background:transparent;border:0;color:var(--text);text-align:left;height:26px;padding:0 8px;border-radius:5px;cursor:pointer;font-family:inherit;font-size:12px;display:flex;align-items:center;gap:10px';
+    l.innerHTML=Object.keys(BR_SYMS).filter(k=>mcMk({sym:k})!==mcMk(P)).map(k=>'<button type="button" data-mccmp="'+k+'" style="'+it+(P.cmp===k?';background:var(--bg2)':'')+'"><span style="min-width:40px">'+k+'</span><span style="color:var(--text4);font-size:11px">'+(MC_DESC[k]||'')+'</span></button>').join('')
+      +(P.cmp?'<button type="button" data-mccmp="" style="'+it+';color:var(--text3);border-top:1px solid var(--border);margin-top:3px">remove '+esc(P.cmp)+'</button>':'');};
+  const mcCmpSet=k=>{if(!mcAlive())return;const P=MC.P[MC.act];if(!P.chart)return;k=BR_SYMS[k]?k:'';if(k===(P.cmp||''))return;
+    if(k&&!P.cmp){P.psCmp=P.ps||'';P.ps='pct';}else if(!k){P.ps=P.psCmp||'';}P.cmp=k;P.cmpKey=null;mcPsApply(P);mcDraw(P,'stay');mcSave();mcCtl();};
+  const mcCmpDraw=P=>{if(!P.chart)return;if(!P.cmp){if(P.cmpS){try{P.chart.removeSeries(P.cmpS);}catch(_e){}P.cmpS=null;}P.cmpAt={};return;}
+    if(!P.cmpS)P.cmpS=P.chart.addLineSeries({color:MC_CMPC,lineWidth:1.5,lastValueVisible:true,priceLineVisible:false,crosshairMarkerVisible:false,title:P.cmp,priceFormat:{type:'price',precision:2,minMove:0.01}});
+    try{P.cmpS.applyOptions({title:P.cmp});}catch(_e){}
+    const key=P.cmp+'|'+P.tf+'|'+MC.cfg.eth;if(P.cmpKey!==key){P.cmpKey=key;P.cmpB=null;mcCmpLoad(P,key);}
+    const C=P.cmpB,B=P.bars||[];P.cmpAt={};if(!C||!C.length){try{P.cmpS.setData([]);}catch(_e){}return;}
+    // each pane bar takes the compare market at or before its time, the same day (bar sizes may differ: QQQ is 5m and up)
+    try{P.cmpS.setData(B.map(b=>{const j=snap(C,b.time);if(j==null||dayOf(C[j].time)!==dayOf(b.time))return {time:b.time};P.cmpAt[b.time]=C[j].close;return {time:b.time,value:C[j].close};}));}catch(_e){}};
+  const mcCmpLoad=async(P,key)=>{const sym=P.cmp,n=TFMIN[P.tf]||1;try{const src=browseSrc(sym,P.tf);const b=TFMIN[src.base]||1;if(n>=b)src.setTf(P.tf);
+      const g=await src.load({},()=>{});if(!mcAlive()||P.cmpKey!==key)return;const D=Object.assign({},(g&&g.days)||{});
+      const first=()=>Object.keys(D).sort()[0],want=Object.keys(P.days||{}).sort()[0];
+      for(let k=0;k<6&&src.more&&want&&first()&&first()>want;k++){const r=await src.more({},first());if(!mcAlive()||P.cmpKey!==key)return;const R=(r&&r.days)||{},add=Object.keys(R).filter(d=>!D[d]&&(R[d].bars||[]).length);if(!add.length)break;add.forEach(d=>{D[d]=R[d];});}
+      P.cmpB=agg(mcRows({days:D}),Math.max(n,b));}
+    catch(e){if(P.cmpKey!==key)return;P.cmpB=[];mcInfo2('compare '+sym+': no bars came back ('+String(e&&e.message||e)+')');}
+    if(mcAlive()&&P.chart&&P.cmpKey===key){mcCmpDraw(P);mcRo(P,null);}};
+
+  // ── NAMED LAYOUTS (TradingView: Save layout as / Load layout): every pane, layout, sync, studies, session, zone; kept in this browser ──
+  const mcLays=()=>{let a=[];try{a=JSON.parse(localStorage.getItem('el_mc_layouts')||'[]');}catch(_e){a=[];}return Array.isArray(a)?a.filter(x=>x&&x.n&&x.c):[];};
+  const mcLaysList=()=>{if(!mcAlive())return;const l=MC.ov.querySelector('[data-mclayl]');if(!l)return;
+    const it='background:transparent;border:0;color:var(--text);text-align:left;height:26px;padding:0 8px;border-radius:5px;cursor:pointer;font-family:inherit;font-size:12px;display:flex;align-items:center;flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+    const lays=mcLays();l.innerHTML='<div style="display:flex"><button type="button" data-mclayload="__def" style="'+it+'">1. NT trade <span style="color:var(--text5);font-size:10px;margin-left:6px">your TradingView layout</span></button></div>'
+      +lays.map(x=>'<div style="display:flex;align-items:center"><button type="button" data-mclayload="'+esc(x.n)+'" style="'+it+'">'+esc(x.n)+' <span style="color:var(--text5);font-size:10px;margin-left:6px">'+esc(String(x.c.lay||''))+' pane'+(x.c.lay==='1'?'':'s')+'</span></button><button type="button" data-mclaydel="'+esc(x.n)+'" title="delete this layout" style="background:transparent;border:0;color:var(--text5);cursor:pointer;height:24px;width:24px;border-radius:5px;font-size:12px">&#10005;</button></div>').join('')
+      +(lays.length?'':'<div style="color:var(--text5);font-size:10.5px;padding:4px 8px">no saved layouts yet - name this one and Save</div>');};
+  const mcLaySave=()=>{if(!mcAlive())return;const q=MC.ov.querySelector('[data-mclayq]');const n=String(q&&q.value||'').replace(/[<>"]/g,'').trim().slice(0,40);if(!n){if(q)q.focus();return;}
+    const a=mcLays().filter(x=>x.n!==n);a.push({n:n,c:mcSnap(),at:Date.now()});try{localStorage.setItem('el_mc_layouts',JSON.stringify(a));}catch(_e){}
+    if(q)q.value='';mcLaysList();mcInfo2('layout saved: '+n);};
+  const mcLayDel=n=>{const a=mcLays().filter(x=>x.n!==n);try{localStorage.setItem('el_mc_layouts',JSON.stringify(a));}catch(_e){}mcLaysList();};
+  const mcLayLoad=n=>{let c=null;if(n==='__def')c=JSON.parse(JSON.stringify(MC_DEF));else{const x=mcLays().find(y=>y.n===n);if(x)c=x.c;}if(!c)return;
+    try{localStorage.setItem('el_mc',JSON.stringify(c));}catch(_e){}mcClose();mcOpen({});};
 
   // ── DRAWINGS (left toolbar): kept per market in this browser (el_mc_draw_<market>), drawn on every pane of that market ──
   // a point is {t: bar time (New York wall clock, seconds), v: price}; two clicks for lines / boxes / fib / measure, one for a level or text
@@ -15253,7 +15304,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
 
   const mcCtl=()=>{if(!mcAlive())return;const ov=MC.ov,P=MC.P[MC.act],base=TFMIN[P.src.base]||1;
     const lit=(b,on)=>{b.style.background=on?'var(--bg2)':'transparent';b.style.color=on?'var(--text)':'var(--text4)';b.setAttribute('aria-pressed',on?'true':'false');};
-    const st=ov.querySelector('[data-mcsymt]');if(st)st.textContent=P.sym;
+    const st=ov.querySelector('[data-mcsymt]');if(st)st.textContent=P.sym;const ct=ov.querySelector('[data-mccmpt]');if(ct)ct.textContent=P.cmp?' '+P.cmp:'';
     const ty=MC_TYPES.find(q=>q[0]===(P.type||'candles'));const tt=ov.querySelector('[data-mctypet]');if(tt)tt.textContent=ty?ty[1]:'Candles';
     ov.querySelectorAll('[data-mctool]').forEach(b=>lit(b,b.getAttribute('data-mctool')===(MC.tool||'cursor')));
     ov.querySelectorAll('[data-mcps]').forEach(b=>{const k=b.getAttribute('data-mcps');lit(b,k!=='auto'&&P.ps===k);});
@@ -15300,6 +15351,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
         if(I.ma&&P.maAt&&P.maAt[t]!=null)q.push('<span style="color:'+(mono()?'var(--text3)':'#3BB3E4')+'">EMA 200 '+P.maAt[t].toFixed(2)+'</span>');
         if(I.vwap&&P.vwAt&&P.vwAt[t]!=null)q.push('<span style="color:'+(mono()?'var(--text3)':'var(--vwap)')+'">VWAP '+P.vwAt[t].toFixed(2)+'</span>');
         if(I.st&&P.stAt&&P.stAt[t]!=null)q.push('<span style="color:var(--text3)">ST '+P.stAt[t].toFixed(2)+'</span>');
+        if(P.cmp&&P.cmpAt&&P.cmpAt[t]!=null)q.push('<span style="color:'+MC_CMPC+'">'+esc(P.cmp)+' '+P.cmpAt[t].toFixed(2)+'</span>');
         if(I.cmma&&P.cmAt&&P.cmAt[t]!=null)q.push('<span style="color:var(--text3)">CM TEMA 50 '+P.cmAt[t].toFixed(2)+'</span>');
         if(I.hvol&&P.hvAt&&P.hvAt[t]!=null)q.push('<span style="color:var(--text4)">HVol '+['extra high','high','medium','normal','low'][P.hvAt[t]]+'</span>');
         return q.length?'<br>'+q.join(' &middot; '):'';})();};
@@ -15473,7 +15525,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     if(I.st&&B.length>2){const st=mcSt(B,10,3),G=th.green,Rr=th.red;sd(P.stl,st.map((p,i)=>{P.stAt[p.time]=p.value;const nx=st[i+1],c=(nx&&nx.dir!==p.dir)?'rgba(0,0,0,0)':(p.dir===1?G:Rr);return {time:p.time,value:p.value,color:c};}));}else sd(P.stl,[]);
     if(I.bb&&B.length){const R=mcRoll(B.map(b=>b.close),20);const mk3=k=>B.map((b,i)=>({time:b.time,value:R[0][i]+k*2*R[1][i]}));if(B.length>=20){sd(P.bbu,mk3(1).slice(19));sd(P.bbm,mk3(0).slice(19));sd(P.bbl,mk3(-1).slice(19));}else{sd(P.bbu,[]);sd(P.bbm,[]);sd(P.bbl,[]);}}
     else{sd(P.bbu,[]);sd(P.bbm,[]);sd(P.bbl,[]);}
-    mcStudies4(P);
+    mcStudies4(P);mcCmpDraw(P);
     // every ledger trade on this market: the same arrows as the trade chart (in replay only what had happened by then)
     let mk=[];try{(P.src.trades()||[]).forEach(t=>{try{markerSpec(t,null,P.bars,n,P.rT!=null).forEach(m=>mk.push(m));}catch(_e){}});}catch(_e){mk=[];}
     if(P.rT!=null&&P.bars.length){const lt=P.bars[P.bars.length-1].time;mk=mk.filter(m=>m.time<=lt);}
@@ -15647,7 +15699,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     const cfg=mcCfg();if(opt&&opt.sym&&BR_SYMS[opt.sym]){if(cfg.sync.sym)cfg.panes.forEach(p=>{p.sym=opt.sym;});else cfg.panes[0].sym=opt.sym;}
     MC.cfg=cfg;MC.act=cfg.act<MC_N[cfg.lay]?cfg.act:0;MC.th=theme();MC.R={on:false,pick:false,play:null,spd:1,lead:0,T:null};MC.LW=null;MC.libErr='';
     MC.P=cfg.panes.map((p,i)=>{const src=browseSrc(p.sym,p.tf);let tf=p.tf;const b=TFMIN[src.base]||1;if((TFMIN[tf]||1)<b){tf=src.base;src.setTf(tf);}
-      return {i:i,sym:src.symbol,tf:tf,src:src,days:{},M:[],all:[],bars:[],rT:null,type:p.type||'candles',ps:p.ps||'',dirty:true,seq:0};});MC.tool='cursor';MC.rng=null;
+      return {i:i,sym:src.symbol,tf:tf,src:src,days:{},M:[],all:[],bars:[],rT:null,type:p.type||'candles',ps:p.ps||'',cmp:p.cmp||'',dirty:true,seq:0};});MC.tool='cursor';MC.rng=null;
     const ov=mcShell();MC.ov=ov;mcLayApply();mcCtl();mcInfo();
     try{const LW=await lwLoad();if(!mcAlive()||MC.ov!==ov)return;MC.LW=LW;}
     catch(e){if(!mcAlive()||MC.ov!==ov)return;MC.libErr=String(e&&e.message||e);mcInfo();return;}
@@ -15657,7 +15709,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
   window._mcClose=mcClose;
   // test hook: what the multi-chart holds
   window._mcState=()=>mcAlive()?{lay:MC.cfg.lay,act:MC.act,sync:Object.assign({},MC.cfg.sync),eth:MC.cfg.eth,ind:Object.assign({},MC.cfg.ind),lib:!!MC.LW,
-    panes:mcVis().map(P=>({sym:P.sym,tf:P.tf,chart:!!P.chart,bars:(P.bars||[]).length,all:(P.all||[]).length,days:Object.keys(P.days||{}).length,busy:!!P.busy,err:P.err||null,rT:P.rT,marks:P.nMk||0,sub:(P.sub||[]).map(o=>o.k).join('+'),subH:P.subEl?P.subEl.clientHeight:0,zz:P.zz?[P.zz.lines.length,P.zz.obs.length]:null,smc:P.smc?[P.smc.lines.length,P.smc.obs.length]:null,lsr:(P.lsrMk||[]).length,shown:P.el&&P.el.style.display!=='none',w:P.el?P.el.clientWidth:0,h:P.el?P.el.clientHeight:0})),
+    panes:mcVis().map(P=>({sym:P.sym,tf:P.tf,chart:!!P.chart,bars:(P.bars||[]).length,all:(P.all||[]).length,days:Object.keys(P.days||{}).length,busy:!!P.busy,err:P.err||null,rT:P.rT,marks:P.nMk||0,cmp:P.cmp||'',cmpN:Object.keys(P.cmpAt||{}).length,ps:P.ps||'',sub:(P.sub||[]).map(o=>o.k).join('+'),subH:P.subEl?P.subEl.clientHeight:0,zz:P.zz?[P.zz.lines.length,P.zz.obs.length]:null,smc:P.smc?[P.smc.lines.length,P.smc.obs.length]:null,lsr:(P.lsrMk||[]).length,shown:P.el&&P.el.style.display!=='none',w:P.el?P.el.clientWidth:0,h:P.el?P.el.clientHeight:0})),
     sel:MC.sel?MC.sel.id:null,alerts:MC.alerts||0,tool:MC.tool,tz:MC.cfg.tz,wl:!!MC.cfg.wl,wlq:Object.keys(MC.wlq||{}).length,draw:Object.keys(MC.D||{}).reduce((a,k)=>a+MC.D[k].length,0),types:MC.P.map(P=>P.type),
     replay:{on:!!MC.R.on,pick:!!MC.R.pick,play:!!MC.R.play,spd:MC.R.spd,lead:MC.R.lead,T:MC.R.T}}:null;
   window._mcReplayAt=(i,k)=>{const P=MC.P&&MC.P[i];if(P)mcRStart(P,k);};   // test hook: start a replay at bar k of pane i
