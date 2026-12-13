@@ -1,7 +1,10 @@
 """Per-trade session candles — serve one trade's OHLCV bars + a VWAP overlay for the
 web's candle modal (docs/VISUAL_TRADE_REPORT.md §3, Phase A). No Firestore dependency
 here; the caller passes the payload. Kept dependency-light like api/blotter.py."""
+import json
 import os
+import threading
+import time
 
 import pandas as pd
 
@@ -226,7 +229,58 @@ def _contract_gaps(instrument, bars, log=print):
         return {}
 
 
+# Board 294 (chart speed): the chart asks for the SAME window again and again (every pane on open, every
+# interval switch back, every re-open), and a 10s day costs ~0.2 s of Python each time. Keep the finished
+# answer per (master file size + mtime, request) for a short while: a changed master or a new request
+# builds it fresh. Requests that append the live tail (include_fresh) are never kept.
+_MEMO = {}            # key -> (made_at, result)
+_MEMO_MAX = 24
+_MEMO_TTL = 120.0
+_MEMO_LOCK = threading.Lock()
+
+
+def _memo_key(payload):
+    try:
+        if payload.get("include_fresh"):
+            return None
+        instrument = payload.get("instrument")
+        timeframe = payload.get("timeframe") or "5m"
+        session = payload.get("session") or "rth"
+        source = payload.get("source")
+        if not instrument or not payload.get("entry_time"):
+            return None
+        m = ((find_master(instrument, timeframe, session, source) if source else None)
+             or find_master(instrument, timeframe, session) or find_master(instrument, timeframe))
+        if not m or not m.get("filename"):
+            return None
+        from augur_engine.data import UPLOADS
+        st = os.stat(os.path.join(UPLOADS, m["filename"]))
+        return (m["filename"], st.st_size, st.st_mtime, json.dumps(payload, sort_keys=True, default=str))
+    except Exception:
+        return None
+
+
 def load_session_bars(root, payload, log=print) -> dict:
+    """get_bars with a short-lived memo of finished answers (see _MEMO); the work is _load_session_bars."""
+    key = _memo_key(payload)
+    now = time.time()
+    if key is not None:
+        with _MEMO_LOCK:
+            hit = _MEMO.get(key)
+        if hit and now - hit[0] < _MEMO_TTL:
+            return dict(hit[1])
+    res = _load_session_bars(root, payload, log)
+    if key is not None and isinstance(res, dict) and res.get("ok"):
+        with _MEMO_LOCK:
+            if len(_MEMO) >= _MEMO_MAX:
+                for k in sorted(_MEMO, key=lambda k: _MEMO[k][0])[:max(1, len(_MEMO) - _MEMO_MAX + 1)]:
+                    _MEMO.pop(k, None)
+            _MEMO[key] = (now, res)
+        return dict(res)
+    return res
+
+
+def _load_session_bars(root, payload, log=print) -> dict:
     """Serve one trade's session candles to the web (get_bars runner command).
 
     payload: instrument, timeframe (default '5m'), session (default 'rth'), source
@@ -316,7 +370,10 @@ def load_session_bars(root, payload, log=print) -> dict:
             idx = pd.DatetimeIndex(idx) - pd.Timedelta(seconds=sub_s)
         key = lambda x: str(x)[:19]
 
-    bar_dates = [_session_date(x) for x in idx]
+    try:
+        bar_dates = list(pd.DatetimeIndex(idx).date)      # same dates as _session_date(x) per bar, in one pass
+    except Exception:
+        bar_dates = [_session_date(x) for x in idx]
     # Distinct session dates in the order they first appear — the arrays are time-
     # ascending, so this IS ascending chronological order.
     distinct_dates = list(dict.fromkeys(bar_dates))
