@@ -433,10 +433,18 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         """POST /v1/record/<doc>?op=set|merge|update|delete - a page that just wrote this to
-        Firestore tells the local store. Local only: nothing is queued for the publisher."""
+        Firestore tells the local store. Local only: nothing is queued for the publisher.
+
+        POST /v1/cmd/<action> (board 294) - a read-only chart lookup (get_bars, get_blotter,
+        similar_setups, config_trades) answered straight from this PC, body = the same payload the
+        page would put in a users/{uid}/commands doc. Same code path as the runner's CommandThread,
+        so the bars, next-contract flags and meta are identical - but no Firestore read or write,
+        and requests run in parallel (one thread each) instead of one at a time."""
         if not self._guard():
             return
         parts, q = self._route()
+        if parts[:2] == ["v1", "cmd"] and len(parts) == 3:
+            return self._cmd(parts[2])
         op = q.get("op") or "merge"
         if parts[:2] != ["v1", "record"] or len(parts) < 4 or op not in ("set", "merge", "update", "delete"):
             return self._send(404, {"error": "unknown route"})
@@ -457,6 +465,28 @@ class Handler(BaseHTTPRequestHandler):
             self._send(500, {"error": "%s: %s" % (type(e).__name__, e)})
         finally:
             con.close()
+
+    def _cmd(self, action):
+        if action not in CMD_ACTIONS:
+            return self._send(404, {"error": "unknown action"})
+        if "json" not in (self.headers.get("Content-Type") or "").lower():
+            return self._send(415, {"error": "Content-Type must be application/json"})
+        n = int(self.headers.get("Content-Length") or 0)
+        if n < 0 or n > MAX_BODY:
+            return self._send(413, {"error": "body too large"})
+        try:
+            payload = json.loads(self.rfile.read(n).decode("utf-8") or "{}") if n else {}
+            if not isinstance(payload, dict):
+                return self._send(400, {"error": "body must be a JSON object"})
+            t0 = time.time()
+            res = run_cmd(action, payload)
+            res = dict(res or {})
+            res.setdefault("ok", False)
+            res["served_by"] = "local"
+            res["served_ms"] = int((time.time() - t0) * 1000)
+            self._send(200, res)
+        except Exception as e:
+            self._send(500, {"ok": False, "error": "%s: %s" % (type(e).__name__, e)})
 
     def do_PUT(self):
         if not self._guard():
@@ -483,6 +513,30 @@ class Handler(BaseHTTPRequestHandler):
             self._send(500, {"error": "%s: %s" % (type(e).__name__, e)})
         finally:
             con.close()
+
+
+CMD_ACTIONS = ("get_bars", "get_blotter", "similar_setups", "config_trades")
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def run_cmd(action, payload, root=REPO, log=None):
+    """The runner CommandThread's _serve, minus Firestore: same modules, same arguments."""
+    if REPO not in sys.path:
+        sys.path.insert(0, REPO)
+    log = log or (lambda *a, **k: None)
+    if action == "get_bars":
+        from api.bars import load_session_bars
+        return load_session_bars(root, payload, log)
+    if action == "get_blotter":
+        from api.blotter import load_blotter_rows
+        return load_blotter_rows(root, payload, log)
+    if action == "similar_setups":
+        from api.similar import find_similar_setups
+        return find_similar_setups(root, payload, log)
+    if action == "config_trades":
+        from api.configs import load_config_trades
+        return load_config_trades(root, payload, log)
+    return {"ok": False, "error": "unsupported action %r" % action}
 
 
 def make_server(port=PORT):

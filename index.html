@@ -2850,7 +2850,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='95.72';
+const VERSION='95.73';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2871,6 +2871,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'95.73',date:'2026-12-12',notes:['CHART bars on this PC no longer go through the cloud: with the local switch on (?local=1) the chart asks the PC directly (same bars, same next-contract marks), all panes at once, with no cloud reads. Phone and other computers still ask through the cloud as before. The PC also stops re-reading the whole request queue for every chart request, and a request the page gave up on is cancelled instead of being read again on every later pass (this is what used up the daily cloud quota today).']},
 {v:'95.72',date:'2026-12-12',notes:['CHART: the right-edge icon rail (watchlist + details, alerts + log, object tree + data window) is back; v95.68 had dropped it by mistake.']},
 {v:'95.71',date:'2026-12-12',notes:['CHART time-sync jump, second pass: the pane now lands centred on the clicked time (a late view re-set put it on the end of the day); a 5m / 15m pane jumps straight to a day more than 10 sessions back; a day with no 10s capture asks once, not five times, before showing 1m; reset view with Time sync on takes every jumped pane back to the latest bars.','CHART opens with far fewer PC requests: the daily pane reads its heatmap history in 2 requests, not 17.']},
 {v:'95.70',date:'2026-12-12',notes:['CHART: Webull paper and run-report trade charts on the platform draw the trade bars on the big pane again (the box minute bars / the bars of the run), and a market the price history does not serve opens as one pane - a later change had dropped that part.','The big pane shows the seconds counter while the bars of a run trade come from your PC.']},
@@ -11224,7 +11225,22 @@ if(!window._qbFreshTimer){window._qbFreshTimer=setInterval(qbFreshTick,30000);}
 if(!window._qbNetWired){window._qbNetWired=true;try{window.addEventListener('offline',qbFreshTick);window.addEventListener('online',qbFreshTick);}catch(e){}}
 function _libDownload(name,content){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));a.download=name||'strategy.txt';document.body.appendChild(a);a.click();a.remove();}catch(e){}}
 // ── Master CSV viewer + download (no Firebase Storage; data fetched via the runner) ──
-function _runCmd(action,payload,toMs){return new Promise((resolve,reject)=>{
+// Board 294 (12-12): the chart burned the Firestore quota (~18k reads on commands in one evening). On the
+// owner's PC with the local switch on (?local=1) a read-only chart lookup goes straight to the PC's local
+// server (same code as the runner, no Firestore read or write, requests in parallel); anywhere else, or if
+// the PC cannot answer, it goes through a Firestore command exactly as before.
+const _RO_CMDS={get_bars:1,get_blotter:1,similar_setups:1,config_trades:1};
+function _runCmd(action,payload,toMs){
+  if(!_RO_CMDS[action]||typeof _elLocalOk!=='function')return _runCmdFs(action,payload,toMs);
+  return _elLocalOk().then(ok=>{if(!ok)return _runCmdFs(action,payload,toMs);
+    const t0=Date.now(),ac=typeof AbortController==='function'?new AbortController():null,tm=setTimeout(()=>{try{ac&&ac.abort();}catch(_){}},(+toMs>0?+toMs:90000));
+    return fetch(EL_LOCAL+'/v1/cmd/'+action,{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload||{}),signal:ac?ac.signal:undefined})
+      .then(r=>{clearTimeout(tm);if(r.status===404||r.status===403||r.status>=500)throw Object.assign(new Error('local '+r.status),{_fallback:1});return r.json();})
+      .then(r=>{window._elCmdLocal=(window._elCmdLocal||0)+1;window._elCmdLocalMs=Date.now()-t0;if(!r||!r.ok)throw new Error((r&&r.error)||'failed');return r;})
+      .catch(e=>{clearTimeout(tm);if(e&&e._fallback||e&&e.name==='TypeError'||e&&e.name==='AbortError'){console.warn('[local] '+action+' from this PC failed ('+((e&&e.message)||e)+'), asking through Firestore');return _runCmdFs(action,payload,toMs);}throw e;});
+  });
+}
+function _runCmdFs(action,payload,toMs){return new Promise((resolve,reject)=>{
   if(!cmdRef){reject(new Error('sign in first'));return;}
   // pending-command counter — the update checker reads it so a background hardReload can
   // never wipe the page while a runner round trip is in flight.
@@ -11260,7 +11276,7 @@ function _runCmd(action,payload,toMs){return new Promise((resolve,reject)=>{
     // callers that show live progress (candle/blotter fetch) pass a longer patience — a
     // command queued behind a RUNNING backtest job can legitimately take minutes.
     const _to=(+toMs>0)?+toMs:90000;
-    setTimeout(()=>{if(!done){try{unsub();}catch(_){}rej2(new Error('no response in '+Math.round(_to/1000)+'s — the runner may be off (EdgeLog.bat) or busy with a backtest'));}},_to);
+    setTimeout(()=>{if(!done){try{unsub();}catch(_){}try{ref.update({status:'cancelled',cancelledAt:Date.now()}).catch(()=>{});}catch(_){}rej2(new Error('no response in '+Math.round(_to/1000)+'s — the runner may be off (EdgeLog.bat) or busy with a backtest'));}},_to);
   }).catch(rej2);
 });}
 async function _gunzipB64(b64){const bin=atob(b64);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
@@ -13977,7 +13993,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     return String(t).replace('T',' ').slice(0,19).replace(/[^0-9: -].*$/,'');};   // seconds kept (10-second bars)
   const splitDays=(bars,ext)=>{const days={};
     const put=(b,isExt)=>{if(!b)return;const t=normT(b.t);if(t.length<16||!isFinite(+b.o))return;const d=t.slice(0,10),m=minOf(t);
-      const D=days[d]||(days[d]={bars:[],ext:[],coarse:false,doc:null}),row={t:t,o:+b.o,h:+b.h,l:+b.l,c:+b.c,v:+b.v||0};if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;
+      const D=days[d]||(days[d]={bars:[],ext:[],coarse:false,doc:null}),row={t:t,o:+b.o,h:+b.h,l:+b.l,c:+b.c,v:+b.v||0};if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;if(b.nc)row.nc=1;
       if(isExt||m<ANCHOR||m>=960)D.ext.push(row);else D.bars.push(row);};
     (bars||[]).forEach(b=>put(b,false));(ext||[]).forEach(b=>put(b,true));
     const byT=(a,b)=>a.t<b.t?-1:(a.t>b.t?1:0);Object.keys(days).forEach(d=>{days[d].bars.sort(byT);days[d].ext.sort(byT);});
@@ -14852,6 +14868,8 @@ window.candleSVG=function(bars,overlays,markers,opts){
       if(grp!=='S')return brGet(pay(day,req()));let last=null;for(let k=1;k<=4;k++){try{return await brGet(pay(brBack(day,k),req()));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
       // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
       loadAt:async(day,exact)=>{const R=req();let last=null;for(let k=0;k<=(exact?0:4);k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
+      // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
+      loadAt:async day=>{const R=req();let last=null;for(let k=0;k<=4;k++){try{return await brGet(pay(k?brBack(day,k):day,R));}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
       what:()=>''};
     Object.defineProperty(src,'symbol',{enumerable:true,get:()=>sy});
     Object.defineProperty(src,'base',{enumerable:true,get:()=>stk()?'5m':(tenS()?'10s':'1m')});

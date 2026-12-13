@@ -1371,6 +1371,36 @@ _READS = _ReadMeter()
 _READ_BUCKETS = ("poll", "listener", "claim", "orphan", "cmd", "other")
 
 
+
+def _snapshot_wants_wake(changes, readonly=None):
+    """Board 294 (12-12): the chart burned ~18k Firestore reads on users/{uid}/commands in one
+    evening. Every get_bars doc goes queued -> running -> done, and each move out of the
+    'status == queued' watch delivered a REMOVED change that woke the loops, which then re-read
+    every queued doc (up to CMD_POLL_LIMIT) - several reads per chart request, times every doc
+    still waiting in a burst. A snapshot only needs a pass when a doc ENTERED the queue (ADDED /
+    MODIFIED); with `readonly` given (the main loop's commands watch), only when that doc is not
+    one of the read-only chart lookups the CommandThread serves. An empty or unreadable change
+    list (the initial attach, a reconnect, a test) still wakes, as before."""
+    try:
+        if not changes:
+            return True
+        for ch in changes:
+            t = str(getattr(getattr(ch, "type", None), "name", getattr(ch, "type", ""))).upper()
+            if "REMOVED" in t:
+                continue
+            if readonly is None:
+                return True
+            try:
+                action = (ch.document.to_dict() or {}).get("action")
+            except Exception:
+                return True
+            if action not in readonly:
+                return True
+        return False
+    except Exception:
+        return True
+
+
 def _note_reads(bucket: str, n) -> None:
     """Call at every site that returns documents from a Firestore .stream()/.get()/
     snapshot callback. Never raises — accounting must never break a real read.
@@ -1501,7 +1531,7 @@ class FirestoreQueue:
         self._watches = []
         self._last_event_ts = 0.0
 
-    def _on_snapshot(self, _col_snapshot, _changes, _read_time):
+    def _on_snapshot(self, _col_snapshot, _changes, _read_time, wake=True):
         """Firestore background-thread callback for both the backtests and commands
         watches. Must stay cheap — no engine work, no Firestore writes here.
 
@@ -1516,7 +1546,8 @@ class FirestoreQueue:
             fs_heal.HEALTH.note_ok()     # a snapshot only arrives from a live connection
         except Exception:
             pass
-        self.wake.set()
+        if wake:
+            self.wake.set()
 
     def start_listeners(self, log=print, ready_timeout=15.0):
         """Attach on_snapshot listeners on status=='queued' for every allowlisted
@@ -1534,12 +1565,19 @@ class FirestoreQueue:
             ready.set()
             self._on_snapshot(col_snapshot, changes, read_time)
 
+        def _cb_cmd(col_snapshot, changes, read_time):
+            # the commands watch: a chart lookup (READONLY_ACTIONS) or a doc leaving the queue is
+            # the CommandThread's business - meter it, but do not wake the main loop's full poll
+            ready.set()
+            self._on_snapshot(col_snapshot, changes, read_time,
+                              wake=_snapshot_wants_wake(changes, READONLY_ACTIONS))
+
         ok = 0
         for uid in self.allow:
             for coll in (self.col, "commands"):
                 try:
                     ref = self.db.collection("users").document(uid).collection(coll)
-                    watch = ref.where(filter=qf).on_snapshot(_cb)
+                    watch = ref.where(filter=qf).on_snapshot(_cb_cmd if coll == "commands" else _cb)
                     self._watches.append(watch)
                     ok += 1
                 except Exception as e:
@@ -3136,7 +3174,8 @@ class CommandThread:
             fs_heal.HEALTH.note_ok()     # a snapshot only arrives from a live connection
         except Exception:
             pass
-        self.wake.set()
+        if _snapshot_wants_wake(_changes):
+            self.wake.set()
 
     def start_listeners(self, log=print, ready_timeout=15.0):
         """Attach an on_snapshot listener on status=='queued' for every allowlisted
