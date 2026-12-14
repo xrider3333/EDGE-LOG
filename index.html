@@ -2856,7 +2856,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.72';
+const VERSION='96.73';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2877,6 +2877,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'96.73',date:'2026-12-14',notes:['RESULTS speed (tab sweep): a page that opens straight onto a run report draws it as soon as that run is read (1.8 s after sign-in, was 6.3 s) instead of waiting for the whole run list; the starred-runs list is read once, not twice; number formatting with a named locale is cached too; DD % memo now hits when a row is rebuilt']},
 {v:'96.71',date:'2026-12-14',notes:['LEDGER speed: NT8 PAPER range switch 3-5x faster (YTD ~1.1 s -> ~0.25 s), board open ~0.7 s -> ~0.25 s - "today in New York" and each trade time are no longer rebuilt per trade on every redraw']},
 {v:'96.70',date:'2026-12-14',notes:['RESULTS speed (tab sweep): a run report opens 35-60% faster - numbers are formatted with one shared formatter instead of building one per figure, each config\'s DD % is worked out once per draw, and the 2F parallel-coordinates dots are drawn as one shape per config (run 335: 7,900 dots became 1,000 shapes, 2.5 MB less page). Same look.']},
 {v:'96.68',date:'2026-12-14',notes:['LEDGER: a calendar day tap always lands on that day (a redraw arriving during the scroll used to stop it short); on a phone the open Webull row shows "unrealized" under its figure instead of running off the screen']},
@@ -4042,7 +4043,10 @@ function _saveView(){try{if(document.hidden)return;localStorage.setItem('el_view
 // SPEED 12-14 (tab sweep): a plain n.toLocaleString() builds the number format from scratch on every call (19 us each in Chrome, 136 call sites,
 //   thousands per report draw); the same default format, built once, is 40x faster and prints the same text. Calls with a locale or options are untouched.
 (function(){try{const _tl=Number.prototype.toLocaleString,_nf=new Intl.NumberFormat();if(_nf.format(1234567.891)!==(1234567.891).toLocaleString())return;
-  Number.prototype.toLocaleString=function(l,o){return (l===undefined&&o===undefined)?_nf.format(+this):_tl.call(this,l,o);};}catch(e){}})();
+  // the same for a named locale and / or options ('en-US', {maximumFractionDigits:0} ...): one formatter per distinct (locale, options), built once
+  const _nfC={'':_nf};let _nfN=0;
+  Number.prototype.toLocaleString=function(l,o){let k;try{k=(l===undefined?'':(typeof l==='string'?l:null));if(k!==null&&o!==undefined)k=(o&&typeof o==='object')?k+'|'+JSON.stringify(o):null;}catch(_k){k=null;}
+    if(k===null)return _tl.call(this,l,o);let f=_nfC[k];if(!f){if(_nfN>200)return _tl.call(this,l,o);f=_nfC[k]=new Intl.NumberFormat(l,o);_nfN++;}return f.format(+this);};}catch(e){}})();
 function applyTheme(){document.documentElement.setAttribute('data-theme',prefs.theme||'dark');document.documentElement.setAttribute('data-density',prefs.density||'normal');}
 applyTheme();
 
@@ -7766,8 +7770,11 @@ function _runsLiteFetch(uid,lim){
   });
 }
 function _starRunsFetch(uid){
-  return _elLocalOk().then(ok=>{if(!ok)return _starRunsFetchFs(uid);
+  // tab sweep 12-14: two loaders asked for the same starred list a few ms apart, so the store answered it twice (5-6 s each on a cold store); one read is shared now
+  const P=window._starRunsP;if(P&&P.uid===uid&&P.pending&&Date.now()-P.t<1500)return P.p;   // only a read started moments ago (a star toggle needs a fresh one)
+  const p=_elLocalOk().then(ok=>{if(!ok)return _starRunsFetchFs(uid);
     return _elLocalRuns('where='+encodeURIComponent(JSON.stringify([['starred','==',1]]))).catch(()=>_starRunsFetchFs(uid));});
+  const me={uid:uid,p:p,pending:true,t:Date.now()};window._starRunsP=me;const end=()=>{me.pending=false;};p.then(end,end);return p;
 }
 function _runsLiteFetchFs(uid,lim){
   const pid=((firebase.app().options||{}).projectId)||'edge-tracker-b55af';
@@ -23192,10 +23199,12 @@ function _ddPctOfCfg(c,mult){
   const cum=(c.equity&&Array.isArray(c.equity.cum)&&c.equity.cum.length>1)?c.equity.cum:null;
   if(!cum)return null;
   // SPEED 12-14 (tab sweep): the matrix, its sort and the scatter ask for the same config's figure many times per draw - each one walked the whole curve
-  const _mk=S+'|'+mult+'|'+cum.length;let _m=_ddPctMemo.get(cum);if(_m&&_mk in _m)return _m[_mk];
+  //   the rows' curves are rebuilt on every draw, so the memo is keyed on the curve's content (length + nine sampled points), not the array
+  const n=cum.length,_mk=S+'|'+mult+'|'+n+'|'+[0,1,2,3,4,5,6,7,8].map(i=>cum[Math.min(n-1,Math.floor(i*(n-1)/8))]).join(',');
+  if(_ddPctMemo.has(_mk))return _ddPctMemo.get(_mk);
   const r=_ddPctPeakOf(cum,mult,S);const v=(r&&isFinite(r.pct))?r.pct:null;
-  if(!_m){_m={};_ddPctMemo.set(cum,_m);}_m[_mk]=v;return v;}
-const _ddPctMemo=new WeakMap();
+  if(_ddPctMemo.size>5000)_ddPctMemo.clear();_ddPctMemo.set(_mk,v);return v;}
+const _ddPctMemo=new Map();
 const DD_PCT_LABEL='DD % from peak (start $100k)';
 // The owner asked for this note wherever the figure is shown: a fixed contract size means the
 //   same dollar fall is a smaller percentage as the account grows, so the percentage is NOT a
@@ -61200,7 +61209,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       }
     }else{
       const allRuns=runHistory.slice().concat((typeof _c2StarExtra==='function')?_c2StarExtra(runHistory):[]);   // F1: the selection pool includes starred runs outside the loaded window too
-      if(!allRuns.length){body='<div style="border:1px dashed var(--border);padding:60px;text-align:center;color:var(--text5);font-size:11px;letter-spacing:3px">NO RUN HISTORY YET — run the runner with --sync-runs</div>';}
+      // SPEED 12-14 (tab sweep): a page that opens straight onto a run report no longer waits for the whole run list - the picked run's own
+      //   document is read at once and its report drawn the moment it lands (the list fills in when it comes; a cold store took 5-6 s to send it)
+      if(!allRuns.length&&augurRunSel!=null&&!(window._runFail&&window._runFail[String(augurRunSel)])){const _f0=(window._runFull||{})[String(augurRunSel)];if(_f0)allRuns.push(_f0);else{try{_hydrateRun(String(augurRunSel));}catch(_h){}}}
+      if(!allRuns.length){body='<div style="border:1px dashed var(--border);padding:60px;text-align:center;color:var(--text5);font-size:11px;letter-spacing:3px">'+((augurRunSel!=null&&!window._runsLoadedLimit)?('LOADING RUN #'+String(augurRunSel)+' …'):'NO RUN HISTORY YET — run the runner with --sync-runs')+'</div>';}
       else{
         // ── filters + sort over Past Runs (full-width table, legacy-AUGUR style) ──
         if(APREF.hf){delete APREF.hf;try{localStorage.setItem('augurPrefs',JSON.stringify(APREF));}catch(e){}}   // purge the removed v49.5 exclusion-filter state (it could hide every run)
