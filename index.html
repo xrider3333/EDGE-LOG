@@ -2856,7 +2856,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.70';
+const VERSION='96.71';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2877,6 +2877,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'96.71',date:'2026-12-14',notes:['LEDGER speed: NT8 PAPER range switch 3-5x faster (YTD ~1.1 s -> ~0.25 s), board open ~0.7 s -> ~0.25 s - "today in New York" and each trade time are no longer rebuilt per trade on every redraw']},
 {v:'96.70',date:'2026-12-14',notes:['RESULTS speed (tab sweep): a run report opens 35-60% faster - numbers are formatted with one shared formatter instead of building one per figure, each config\'s DD % is worked out once per draw, and the 2F parallel-coordinates dots are drawn as one shape per config (run 335: 7,900 dots became 1,000 shapes, 2.5 MB less page). Same look.']},
 {v:'96.68',date:'2026-12-14',notes:['LEDGER: a calendar day tap always lands on that day (a redraw arriving during the scroll used to stop it short); on a phone the open Webull row shows "unrealized" under its figure instead of running off the screen']},
 {v:'96.67',date:'2026-12-14',notes:['Cold PC store in the morning: the LEDGER boards and an open chart now fill in by themselves (about 20 s) once the PC data answers - no reload. The page keeps checking for the PC store, moves its live feeds back to it, re-reads an empty paper board, and a chart pane that failed reads again (a failed read is no longer remembered as "no bars"; a Webull trade no longer draws only the day before)']},
@@ -4709,7 +4710,12 @@ function statT(list){return (list||[]).filter(t=>!(t&&t.statsExcluded));}
 //   * a $0 trade is neither a win nor a loss: win rate = wins / (wins + losses), and it never breaks a streak;
 //   * trades are walked in the order they CLOSED (close day, then exit time), so drawdown and streaks
 //     follow the real sequence, not the order the database happens to return.
-function ledgerTodayNY(){return new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});}
+// ledger sweep 12-14 (perf): this is asked once per trade per leg on every NT8 range switch - each toLocaleDateString with a time zone
+//   builds a new formatter, ~9 of the ~13 s profiled. One formatter, and the answer is reused for a second (a day boundary is late by <= 1 s).
+const _lgNYFmt=(()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'});}catch(e){return null;}})();
+let _lgTodayAt=0,_lgTodayV='';
+function ledgerTodayNY(){const n=Date.now();if(_lgTodayV&&n-_lgTodayAt<1000&&n>=_lgTodayAt)return _lgTodayV;
+  _lgTodayAt=n;_lgTodayV=_lgNYFmt?_lgNYFmt.format(new Date(n)):new Date(n).toLocaleDateString('en-CA',{timeZone:'America/New_York'});return _lgTodayV;}
 function ledgerShiftDay(ds,n){const d=new Date(String(ds).slice(0,10)+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
 const LEDGER_RANGE_DAYS={'1W':7,'1M':30,'3M':90,'1Y':365};
 function ledgerCutoff(range){
@@ -59089,7 +59095,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         if(f.indexOf('ETFBOOK')===0)return {timeframe:'1d',session:'rth'};
         return {timeframe:'5m',session:'rth'};          // ORB and anything new
       };
-      const _etKey=sec=>{if(!sec)return '';try{
+      // ledger sweep 12-14 (perf): a pure function of the stamp, asked twice per trade on every NT8 redraw (two time-zone formatters each) - remembered
+      const _etKeyM=window._etKeyM||(window._etKeyM=new Map());
+      const _etKey=sec=>{if(!sec)return '';const hit=_etKeyM.get(sec);if(hit!==undefined)return hit;const v=_etKey0(sec);if(_etKeyM.size>20000)_etKeyM.clear();_etKeyM.set(sec,v);return v;};
+      const _etKey0=sec=>{try{
         const d=new Date(sec*1000);
         const day=d.toLocaleDateString('en-CA',{timeZone:'America/New_York'});
         const hm=d.toLocaleTimeString('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',hour12:false});
@@ -59209,7 +59218,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const X=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
         const SEL=()=>(window._ptSel instanceof Set)?window._ptSel:(window._ptSel=new Set());
         // the New York HH:MM:SS of an epoch-seconds stamp (the shared close order reads a time of day as text)
-        const hms=sec=>{if(!sec)return '';try{return new Date(sec*1000).toLocaleTimeString('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});}catch(e){return '';}};
+        const _hmsM=window._hmsM||(window._hmsM=new Map());
+        const hms=sec=>{if(!sec)return '';const hit=_hmsM.get(sec);if(hit!==undefined)return hit;const v=hms0(sec);if(_hmsM.size>20000)_hmsM.clear();_hmsM.set(sec,v);return v;};
+        const hms0=sec=>{try{return new Date(sec*1000).toLocaleTimeString('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});}catch(e){return '';}};
         // a trade doc as the frame reads it. The runner writes the side as +1 / -1 and both times as epoch SECONDS, so the side, the
         // times of day, the hold (seconds) and the close day (in exitDate, as section 1 of the contract says) are mapped in here
         const mk=t=>{
