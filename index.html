@@ -375,6 +375,7 @@ button{cursor:pointer;font-family:'JetBrains Mono',monospace;border:none;transit
   /* on the second row the chips are STUCK to its right edge, so the sub-tabs scroll under them and
      the status is still a glance away; they carry that row's background for the pills to pass behind */
   .nav-subrow .tbstat{padding-left:8px;position:sticky;right:0;background:linear-gradient(to right,transparent,var(--bg1) 12px)}
+  .nav-subrow .tbstat.tbstat-flow{position:static;background:none;padding-left:12px}
   /* the logo swap is a once-a-year thing and it is in SETTINGS > APPEARANCE as well: on a phone its
      icon is only taking width away from the tabs */
   .tblogoup{display:none!important}
@@ -1631,7 +1632,7 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
 .lg-tl-row .lg-c-size{flex:0 0 40px;text-align:right;font-size:12px;color:var(--text3)}
 .lg-tl-row .lg-c-pnl{flex:0 0 96px;text-align:right;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lg-tl-row .lg-c-pts{flex:0 0 92px;text-align:right;font-size:11px;color:var(--text4);font-variant-numeric:tabular-nums;white-space:nowrap}
-.lg-tl-row .lg-c-strat{flex:1 1 110px;font-size:11px;color:var(--text4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg-tl-row .lg-c-strat{flex:1 1 110px;font-size:11px;color:var(--text4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-block:4px}
 .lg-tl-row .lg-c-chart{flex:0 0 46px;text-align:center;white-space:nowrap}
 /* W131: a chart under every row (CHARTS), and the one that pops up over the candle icon.
    Both are drawn by the same renderer and read the same bars, so a row already drawn
@@ -1764,7 +1765,8 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
   .hm-wrap.lg-frame.hm-top-2col{display:grid;--lgf-side:264px;grid-template-columns:var(--lgf-side) minmax(0,1fr);column-gap:28px}
   .hm-lside>.lg-frame-top,.hm-lside>.lg-frame-side,.hm-lside>.lg-frame-rest{order:0}
   .hm-lside>.lg-frame-side{display:block;grid-column:1;grid-row:1;min-height:0;align-self:stretch}
-  .hm-lside>.lg-frame-side>.lg-frame-side-in{display:block;position:sticky;top:96px;bottom:auto;overflow:visible;font-size:11px;
+  /* ledger sweep 12-13: a sidebar taller than the window scrolls inside itself; stuck at top 96 px its lower part (strategies, folds) was out of reach until the very end of the page */
+  .hm-lside>.lg-frame-side>.lg-frame-side-in{display:block;position:sticky;top:96px;bottom:auto;overflow-x:hidden;overflow-y:auto;max-height:calc(100vh - 104px);scrollbar-width:thin;font-size:11px;
     background:var(--bg1);border:1px solid var(--border);border-radius:12px;padding:14px 14px 8px;box-sizing:border-box}
   .hm-lside .lg-frame-side .lg-more,.hm-lside .lg-frame-side .hm-fold{font-size:9.5px;padding-top:8px;padding-bottom:8px}
   .hm-lside .lg-frame-side .lg-more-panel{padding:10px 8px;margin:0 0 8px;font-size:10.5px}
@@ -1789,7 +1791,7 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
 @media (min-width:1100px){
   .lg-frame.lg-lside{display:grid;max-width:none;--lgf-side:264px;grid-template-columns:var(--lgf-side) minmax(0,1fr);column-gap:28px;align-items:start}
   .lg-lside>.lg-frame-side{grid-column:1;grid-row:1/3;min-height:0;align-self:stretch;position:relative}
-  .lg-lside>.lg-frame-side>.lg-frame-side-in{position:sticky;top:96px;bottom:auto;overflow:visible;font-size:11px;background:var(--bg1);
+  .lg-lside>.lg-frame-side>.lg-frame-side-in{position:sticky;top:96px;bottom:auto;overflow-x:hidden;overflow-y:auto;max-height:calc(100vh - 104px);scrollbar-width:thin;font-size:11px;background:var(--bg1);
     border:1px solid var(--border);border-radius:12px;padding:14px 14px 8px;box-sizing:border-box}
   .lg-lside>.lg-frame-top{grid-column:2;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,40%);column-gap:28px;align-items:stretch}
   .lg-lside>.lg-frame-top>:first-child{grid-column:1;grid-row:1;min-width:0}
@@ -2253,6 +2255,8 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
 .lg-paper .lg-tl-row .lg-c-sym,.lg-paper .lg-tl-row .lg-c-sym *{white-space:normal!important;overflow-wrap:anywhere}
 /* the filter chips wrap at a narrow width instead of running the page sideways */
 .lg-paper .lg-tl-bar,.lg-paper .lg-tl-chips{flex-wrap:wrap}
+/* ledger sweep 12-13: ...but not on a one-row bar from 800 px (REAL sits in .lg-paper too): LOSSES dropped onto a line of its own at every width */
+@media (min-width:800px){.lg-paper .lg-tl-onerow .lg-tl-chips{flex-wrap:nowrap;flex-shrink:0}}
 .qbx-ctl-row>*{margin:0!important}
 .qbx-ctl-row .lgv-bar{margin:0;flex:0 0 auto}
 .qbx-ctl-row .qbx-range-row{margin:0;flex:0 0 auto}
@@ -2850,7 +2854,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.62';
+const VERSION='96.63';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2871,6 +2875,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'96.63',date:'2026-12-13',notes:['LEDGER fixes: the trade filter chips stay on one line (LOSSES had dropped below), on a phone REAL / NT8 PAPER / WEBULL PAPER can be tapped again (the status chips covered them), a sidebar taller than the window scrolls inside itself, WEBULL strategy pills are no longer cut in half, and closing a chart right after opening it no longer throws an error']},
 {v:'96.60',date:'2026-12-13',notes:['Charts: taking an RSI / MACD / Stoch pane off is instant: the pane is kept aside and comes back as it was']},
 {v:'96.59',date:'2026-12-13',notes:['Charts: removing an RSI / MACD / Stoch pane is quick again (candles and volume with unchanged data are not redrawn)']},
 {v:'96.58',date:'2026-12-13',notes:['Charts: indicator on/off with many charts open is lighter again: unchanged lines are not redrawn, and the other charts redraw one per frame']},
@@ -16491,12 +16496,16 @@ window.candleSVG=function(bars,overlays,markers,opts){
     const paint=()=>{if(mcAlive()&&l.isConnected)l.innerHTML=syms.map(row).join('');};paint();MC.wlPaint=paint;
     if(MC.wlBusy)return;MC.wlBusy=true;
     for(let g=0;g<60&&mcAlive()&&mcVis().some(P=>P.busy);g++)await new Promise(r=>setTimeout(r,500));   // the panes first, then the list
-    for(const k of syms){if(!mcAlive())return;if(MC.wlq[k]&&(MC.wlq[k].last!=null||MC.wlq[k].err))continue;
-      try{const src=browseSrc(k,'D',{rth:true}),g=await src.load({},()=>{});const D=(g&&g.days)||{},ds=Object.keys(D).filter(d=>(D[d].bars||[]).length).sort();
+    // ledger sweep 12-13: the chart can be closed (MC emptied) or closed and opened again while a read is out - that read
+    //   belongs to a chart that is gone: stop, never write into the new one (was an uncaught 'setting YM' error on a quick close)
+    const wq=MC.wlq;
+    for(const k of syms){if(!mcAlive()||MC.wlq!==wq)return;if(wq[k]&&(wq[k].last!=null||wq[k].err))continue;
+      let v;try{const src=browseSrc(k,'D',{rth:true}),g=await src.load({},()=>{});const D=(g&&g.days)||{},ds=Object.keys(D).filter(d=>(D[d].bars||[]).length).sort();
         const lastOf=d=>{const b=D[d].bars;return +b[b.length-1].c;};
-        MC.wlq[k]=ds.length?{last:lastOf(ds[ds.length-1]),prev:ds.length>1?lastOf(ds[ds.length-2]):null,d:ds[ds.length-1]}:{err:true};}
-      catch(_e){MC.wlq[k]={err:true};}
-      paint();}
+        v=ds.length?{last:lastOf(ds[ds.length-1]),prev:ds.length>1?lastOf(ds[ds.length-2]):null,d:ds[ds.length-1]}:{err:true};}
+      catch(_e){v={err:true};}
+      if(!mcAlive()||MC.wlq!==wq)return;
+      wq[k]=v;paint();}
     MC.wlBusy=false;};
   // ── RIGHT RAIL (TradingView right edge, board 294): three toggles - watchlist + details, alerts + log, object tree + data window.
   // One panel at a time; a phone gets a full-width sheet. State in this browser (el_mc_rail); the fired-alert log in el_mc_allog.
@@ -27585,7 +27594,11 @@ function renderApp(){
     //   backtest, so no hard-coded padding can be right. Instead a spacer the exact width of the
     //   cluster sits in front of it, which gives the scroller that much more to scroll - the last
     //   sub-tab can always be brought out from under the chips.
-    if(phone&&row&&st.parentElement===row){
+    // ledger sweep 12-13: a cluster wider than ~60% of the row (four gauges at 400 px = the whole row) covered REAL / NT8 PAPER /
+    //   WEBULL PAPER and Chart at every scroll position: then it is not stuck at all and scrolls with the row like the tabs
+    const flow=!!(phone&&row&&st.parentElement===row&&st.getBoundingClientRect().width>row.clientWidth*0.6);
+    st.classList.toggle('tbstat-flow',flow);
+    if(phone&&row&&st.parentElement===row&&!flow){
       let gap=row.querySelector('.tbstat-gap');
       if(!gap){gap=document.createElement('span');gap.className='tbstat-gap';
         gap.style.cssText='flex:0 0 auto;pointer-events:none';row.insertBefore(gap,st);}
