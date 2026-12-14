@@ -6134,17 +6134,21 @@ function ledgerTradeListHtml(o){
       +'</tr>'
       // the strip is its own row in the table, spanning every column (a div between two <tr> is not allowed)
       +(chartsOn?'<tr class="lg-rowchart-tr"><td colspan="'+nCols+'"><div class="lg-rowchart pend" data-lgrowchart="'+esc(tid(t))+'"><span class="lg-mini-msg">chart</span></div></td></tr>':'');
-    let trs='';
+    let trs='';const _lz=[];let _lzN=0;const _lzOn=rows.length>LG_LAZY_MIN;
+    // ledger sweep 12-14 (perf, MANAGER pre-approved): a list of more than LG_LAZY_MIN trades is drawn a screenful first; the rest sits in
+    //   hidden chunks (no style or layout spent on them inside the click) that ledgerLazyRun shows one per frame right after. The rows
+    //   are all in the page from the start - counts, wiring, selection and the CSV read them as before; a jump shows everything first.
+    const _lzPush=(h,isRow)=>{if(!_lzOn){trs+=h;return;}if(isRow)_lzN++;if(_lzN<=LG_LAZY_FIRST)trs+=h;else{const c=Math.floor((_lzN-LG_LAZY_FIRST-1)/LG_LAZY_CHUNK);(_lz[c]=_lz[c]||[]).push(h);}};
     if(o.dayHeaders){
       const g=byDay(closeOrder());let i=0;
       g.order.forEach(ds=>{
-        trs+='<tr class="lg-tl-dayhdrow'+(dayOn?' lg-tl-daydiv':'')+'" data-lgday="'+ds+'"'+dA(ds,g.m[ds])+'><td colspan="'+nCols+'">'+dayHd(ds,g.m[ds])+'</td></tr>';
+        _lzPush('<tr class="lg-tl-dayhdrow'+(dayOn?' lg-tl-daydiv':'')+'" data-lgday="'+ds+'"'+dA(ds,g.m[ds])+'><td colspan="'+nCols+'">'+dayHd(ds,g.m[ds])+'</td></tr>',false);
         const dn=net2(real(g.m[ds])),dl=real(g.m[ds]).length,fj=g.m[ds].findIndex(t=>!G(t));
-        g.m[ds].forEach((t,j)=>{trs+=trow(t,i++,(dayOn&&j===fj)?'<span class="lg-tl-daynet '+ledgerPnlCls(dn)+'" title="'+esc(ledgerDayLabel(ds).replace(/<[^>]*>/g,''))+': '+dl+' trade'+(dl===1?'':'s')+'">'+ledgerSigned(dn)+'</span>':'');});
+        g.m[ds].forEach((t,j)=>{_lzPush(trow(t,i++,(dayOn&&j===fj)?'<span class="lg-tl-daynet '+ledgerPnlCls(dn)+'" title="'+esc(ledgerDayLabel(ds).replace(/<[^>]*>/g,''))+': '+dl+' trade'+(dl===1?'':'s')+'">'+ledgerSigned(dn)+'</span>':''),true);});
       });
-    }else trs=rows.map(trow).join('');
+    }else rows.forEach((t,i)=>_lzPush(trow(t,i),true));
     body=(o.topScroll?'<div class="lg-tl-topscroll'+(o.topCls?' '+o.topCls:'')+'" id="'+esc(id)+'-table-topscroll"><div style="height:1px"></div></div>':'')
-      +'<div class="lg-tl-wrap'+(o.wrapCls?' '+o.wrapCls:'')+'"><table class="lg-tl-table'+(o.tableCls?' '+o.tableCls:'')+'"><thead>'+head+'</thead><tbody>'+trs+'</tbody></table></div>'
+      +'<div class="lg-tl-wrap'+(o.wrapCls?' '+o.wrapCls:'')+'"><table class="lg-tl-table'+(o.tableCls?' '+o.tableCls:'')+'"><thead>'+head+'</thead><tbody>'+trs+'</tbody>'+_lz.map(c=>'<tbody data-lglazy style="display:none">'+c.join('')+'</tbody>').join('')+'</table></div>'
       +(rows.length?'':empty);
   }else if(!rows.length){
     body=empty;
@@ -6168,10 +6172,13 @@ function ledgerTradeListHtml(o){
           return '<span class="'+cellCls(c[0],'list')+'"'+(attrs[c[0]]&&c[0]==='time'?' '+attrs[c[0]](t):'')+'>'+h+'</span>';
         }).join('')
         +(o.rowSlot?'<span class="lg-c lg-c-slot lg-nph">'+o.rowSlot(t)+'</span>':'')+'</div>'+_strip(t);
-      body=g.order.map(ds=>{
+      const _lzOn=rows.length>LG_LAZY_MIN;let _lzN=0,cur=-1;const head=[],lz=[];
+      g.order.forEach(ds=>{
         const ts=g.m[ds];
-        return '<div class="lg-tl-day" data-lgday="'+ds+'"'+dA(ds,ts)+'>'+dayHd(ds,ts)+evs.filter(e=>e.date===ds).map(e=>e.html).join('')+ts.map(lrow).join('')+'</div>';
-      }).join('');
+        const h='<div class="lg-tl-day" data-lgday="'+ds+'"'+dA(ds,ts)+'>'+dayHd(ds,ts)+evs.filter(e=>e.date===ds).map(e=>e.html).join('')+ts.map(lrow).join('')+'</div>';
+        if(!_lzOn||_lzN<LG_LAZY_FIRST)head.push(h);else{const c=Math.floor((_lzN-LG_LAZY_FIRST)/LG_LAZY_CHUNK);if(c!==cur){cur=c;lz.push([]);}lz[lz.length-1].push(h);}
+        _lzN+=ts.length;});
+      body=head.join('')+lz.map(c=>'<div data-lglazy style="display:none">'+c.join('')+'</div>').join('');
     }
   }
   const chips=LEDGER_TL_CHIPS.map(k=>({k:k,label:k})).concat(o.pick?[]:(o.chips||[]));   // o.pick: the board's own chips live in ONE Filter menu
@@ -6242,10 +6249,19 @@ function ledgerTlPickWire(fr,id,o){
       Object.keys(LG_TL_FOPEN).forEach(k=>{LG_TL_FOPEN[k]=false;});
       document.querySelectorAll('[data-lgfmenu] .lg-tl-fpop:not([hidden])').forEach(p=>{p.hidden=true;const b=p.parentNode.querySelector('[data-lgfbtn]');if(b)b.setAttribute('aria-expanded','false');});});}
 }
+const LG_LAZY_MIN=80,LG_LAZY_FIRST=40,LG_LAZY_CHUNK=40;
+// show the hidden chunks of a freshly drawn list, one per frame (each is ~40 rows of style and layout, a few ms)
+function ledgerLazyRun(fr){if(!fr)return;const seq=(fr._lzSeq=(fr._lzSeq||0)+1);
+  const step=()=>{if(!fr.isConnected||fr._lzSeq!==seq)return;const c=fr.querySelector('[data-lglazy]');if(!c)return;
+    c.removeAttribute('data-lglazy');c.style.display='';setTimeout(()=>requestAnimationFrame(step),0);};
+  if(fr.querySelector('[data-lglazy]'))requestAnimationFrame(()=>setTimeout(step,0));}
+// everything at once (a calendar jump, a find, anything that needs a row that may still be hidden)
+function ledgerLazyFlush(root){try{(root||document).querySelectorAll('[data-lglazy]').forEach(c=>{c.removeAttribute('data-lglazy');c.style.display='';});}catch(e){}}
 function ledgerTradeListWire(root,o){
   o=o||{};const id=o.id||'lg';
   const fr=root&&root.querySelector('[data-lglist-frame="'+id+'"]');
   if(!fr)return null;
+  ledgerLazyRun(fr);
   const q=fr.querySelector('[data-lgsearch]');
   if(q){
     // registered before the board's own input handler, so the cursor is noted before a redraw replaces the box
@@ -24515,6 +24531,7 @@ function _hmSortLabel(){return 'SORTED BY '+(_HM_SORT_LBL[sortCol]||String(sortC
 // Scrolls HOME's table to the first row whose trade passes `pred` and flashes every such row
 // for 2s - what the old TRADES tab did after a calendar-day or chart-dot jump.
 function _hmFlashRows(pred,color,cls){
+  ledgerLazyFlush();
   const c=document.getElementById('hm-feed-container');if(!c)return 0;
   const byId=new Map(trades.map(t=>[String(t.id),t]));
   const rows=[...c.querySelectorAll('tbody tr[data-hmid]')].filter(tr=>{const t=byId.get(tr.dataset.hmid);return !!t&&pred(t);});
@@ -24988,6 +25005,7 @@ function ledgerJumpCheck(find){
   [700,1500].forEach(ms=>setTimeout(()=>{try{const e=find();if(!e||!e.isConnected)return;const t=e.getBoundingClientRect().top,h=window.innerHeight||800;
     if(t<-8||t>Math.min(160,h*0.3))e.scrollIntoView({block:'start'});}catch(_e){}},ms));}
 function _hmJumpToDay(ds){
+  ledgerLazyFlush();
   const c=document.getElementById('hm-feed-container');
   // the list's day groups and the table's day header rows both carry [data-lgday]
   const el=c?c.querySelector('[data-lgday="'+ds+'"]'):null;
@@ -58544,10 +58562,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       const _nShown=_bookDefs.filter(d=>_legShown(d.k)).length;
       const ORB_LA_TIP='The ORB engine\'s volume filter is look-ahead (see PAPER_TRADING.md) — these shadow numbers are NOT live-achievable. The live candidate is ORB V2 on NinjaTrader.';
       // BLEND is the owner's fixed ORB+ENGUQ baseline — NOISE never joins it, even though it shares the same trade collection.
-      const _legRowsAll=name=>name==='BLEND'?_pt.filter(t=>{const l=legOf(t);return l==='ORB'||l==='ENGUQ';}):_pt.filter(t=>legOf(t)===name);
+      // ledger sweep 12-14 (perf): one draw asks for the same leg's rows / totals dozens of times - each answer is worked out once per draw
+      //   (the trades do not change inside one draw; nothing writes to these arrays or totals)
+      const _lgByLeg=(()=>{const m={};_pt.forEach(t=>{const l=legOf(t);(m[l]=m[l]||[]).push(t);});return m;})();
+      const _lraM={},_lrM={},_loM={};
+      const _legRowsAll=name=>_lraM[name]||(_lraM[name]=name==='BLEND'?_pt.filter(t=>{const l=legOf(t);return l==='ORB'||l==='ENGUQ';}):(_lgByLeg[name]||[]).slice());
       // Realised money only: a trade still open is a mark and counts on no day, so it stays out of every total, curve and count.
-      const legRows=name=>_legRowsAll(name).filter(t=>t.open!==true);
-      const legOpen=name=>_legRowsAll(name).filter(t=>t.open===true);
+      const legRows=name=>_lrM[name]||(_lrM[name]=_legRowsAll(name).filter(t=>t.open!==true));
+      const legOpen=name=>_loM[name]||(_loM[name]=_legRowsAll(name).filter(t=>t.open===true));
       // BACKFILL vs FORWARD (owner 2026-08-16: "are you just assuming they were live from
       // the get go?"). No -- and the tile has to say so. The runner re-runs the whole window
       // since PAPER_START every night, so a leg added this morning instantly shows trades
@@ -58573,7 +58595,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       // dollar figure came from here and ignored the tab completely, so TODAY showed the
       // all-time number under a TODAY label -- the worst kind of wrong, because it looks
       // like an answer.
-      const legAgg=(name,scope)=>{
+      const _laM={};
+      const legAgg=(name,scope)=>{const k=name+'|'+(scope||'');return _laM[k]||(_laM[k]=_legAgg0(name,scope));};
+      const _legAgg0=(name,scope)=>{
         const rows=legRows(name).filter(t=>_inScope(t,scope));
         const days=new Set(rows.map(t=>_closeDay(t)).filter(Boolean));
         const net=rows.reduce((s,t)=>s+(+t.pnl_usd||0),0);
@@ -58606,9 +58630,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       const PSCOPE=_rangeSel;
       const _rangeFrom=ledgerCutoff(PSCOPE)||'';
       // a trade is in scope on the day it CLOSED (the close-day rule); a trade still open is in no range
+      const _cutM={};
       const _inScope=(t,scope)=>{if(!scope||scope==='ALL')return true;
         const d=_closeDay(t);if(!d)return false;
-        const c=ledgerCutoff(scope);return !c||d>=c;};
+        const c=(scope in _cutM)?_cutM[scope]:(_cutM[scope]=ledgerCutoff(scope));return !c||d>=c;};
       // the trades table also keeps OPEN rows (they sit under OPEN NOW, in no total) whatever the range
       const _rowInRange=t=>{if(!_rangeFrom)return true;const d=_closeDay(t);return !d||d>=_rangeFrom;};
       // ── PROVENANCE — which run + which config each leg came from ──────────────
@@ -59498,7 +59523,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           window._ptChip='ALL';window._ptFams=[];window._ptQuery='';window._ptReach=ds;
           const sel=SEL();sel.clear();
           model().display.forEach(r=>{if(r._cd===ds)sel.add(r.id);});
-          draw();
+          draw();ledgerLazyFlush();
           const g=document.querySelector('#'+ID+'-tl [data-lgday="'+ds+'"]');
           if(g){g.scrollIntoView({behavior:'smooth',block:'start'});g.classList.remove('lg-flash');void g.offsetWidth;g.classList.add('lg-flash');setTimeout(()=>g.classList.remove('lg-flash'),1700);
             ledgerJumpCheck(()=>document.querySelector('#'+ID+'-tl [data-lgday="'+ds+'"]'));}
@@ -64458,10 +64483,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       // the chosen range, a tap on a day scrolls the trade list to that day's newest trade and flashes it (SHOW MORE draws every
       // row first when the day's rows are not on the page yet); the fold and the month are remembered per viewer
       const qbJumpToDay=ds=>{
+        ledgerLazyFlush();
         let el=content.querySelector('[data-qbday="'+ds+'"]');
-        if(!el&&(window._qeTradesShown||50)<1e6){window._qeTradesShown=1e6;renderApp();el=document.querySelector('[data-qbday="'+ds+'"]');}
+        if(!el&&(window._qeTradesShown||50)<1e6){window._qeTradesShown=1e6;renderApp();ledgerLazyFlush();el=document.querySelector('[data-qbday="'+ds+'"]');}
         // a search or chip that hides that day is cleared first
-        if(!el&&(window._qeTradesQuery||(window._qeTradesChip&&window._qeTradesChip!=='ALL')||(window._qeTradesLegs||[]).length)){window._qeTradesQuery='';window._qeTradesChip='ALL';window._qeTradesLegs=[];window._qeTradesShown=1e6;renderApp();el=document.querySelector('[data-qbday="'+ds+'"]');}
+        if(!el&&(window._qeTradesQuery||(window._qeTradesChip&&window._qeTradesChip!=='ALL')||(window._qeTradesLegs||[]).length)){window._qeTradesQuery='';window._qeTradesChip='ALL';window._qeTradesLegs=[];window._qeTradesShown=1e6;renderApp();ledgerLazyFlush();el=document.querySelector('[data-qbday="'+ds+'"]');}
         const t=el||document.getElementById('qe-trades-section');
         if(!t)return;
         t.scrollIntoView({block:'start',behavior:'smooth'});
