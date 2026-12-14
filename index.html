@@ -2854,7 +2854,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.64';
+const VERSION='96.65';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2875,6 +2875,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'96.65',date:'2026-12-13',notes:['Explore speed sweep 2: about 25-40% less work per click again - no forced page layout for the tab row, columns re-measure only rows not seen before, per-row figures computed once per draw, number formatting cached, the row window sized to the screen','Explore: CHAT SWEEPS strategy counts match the table']},
 {v:'96.64',date:'2026-12-13',notes:['LEDGER: a table header menu (sort / filter) near the bottom of the window opens above the header instead of running off the screen']},
 {v:'96.63',date:'2026-12-13',notes:['LEDGER fixes: the trade filter chips stay on one line (LOSSES had dropped below), on a phone REAL / NT8 PAPER / WEBULL PAPER can be tapped again (the status chips covered them), a sidebar taller than the window scrolls inside itself, WEBULL strategy pills are no longer cut in half, and closing a chart right after opening it no longer throws an error']},
 {v:'96.60',date:'2026-12-13',notes:['Charts: taking an RSI / MACD / Stoch pane off is instant: the pane is kept aside and comes back as it was']},
@@ -27634,7 +27635,15 @@ function renderApp(){
   //   left the freshly-built page dirty right after its first layout, so the next reader laid the whole board out again
   {if(_hasSub&&window._subTopPx)sub.style.top=window._subTopPx;
    const _pinSub=()=>{const tb=wrap.querySelector('.topbar');if(tb&&_hasSub){const v=tb.offsetHeight+'px';window._subTopPx=v;if(sub.style.top!==v)sub.style.top=v;}};
-   requestAnimationFrame(_pinSub);setTimeout(_pinSub,400);
+   // (speed sweep 12-13) a ResizeObserver reports the top row's height after the browser's own layout, so no frame has to
+   //   force one: the rAF read here laid the whole page out a second time on every Explore click (~160 ms)
+   if(_hasSub&&typeof ResizeObserver==='function'){const tb0=wrap.querySelector('.topbar');
+     if(tb0){if(window._subTopRO)window._subTopRO.disconnect();
+       window._subTopRO=new ResizeObserver(en=>{const e=en[en.length-1];const bs=e.borderBoxSize&&e.borderBoxSize[0];
+         const v=Math.round(bs?bs.blockSize:e.target.offsetHeight)+'px';window._subTopPx=v;if(sub.style.top!==v)sub.style.top=v;});
+       window._subTopRO.observe(tb0);}}
+   else requestAnimationFrame(_pinSub);
+   setTimeout(_pinSub,400);
    try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(_pinSub,0));}catch(_e){}
    if(!window._subPinWired){window._subPinWired=1;window.addEventListener('resize',()=>{const w=document.getElementById('app');const tb=w&&w.querySelector('.topbar'),sb=w&&w.querySelector('.nav-subrow');if(typeof _placeStat==='function')_placeStat();if(tb&&sb)sb.style.top=tb.offsetHeight+'px';});}}
 
@@ -46274,7 +46283,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   year only (ROC % / YR, MAR, PER YEAR, $ / YEAR). skipPartial skipped only the dash, so a loaded run still
         //   divided 2,607 whole-run trades by a one-year lockbox: TRADES / YR 2,609 and R / YR 420R, against 161 and
         //   25.9R. Configuration and run rows never take either branch: their count is the ticked stretch's own.
-        const _reYrs=(st,rw,segOv,wholeRow)=>{
+        const _reYrsRaw=(st,rw,segOv,wholeRow)=>{
           // W47: A LANE RECORD STATES THE WINDOW OF ITS OWN STRETCH. The partial-write-up rule
           //   further down is right for a registry write-up - one window for the whole row but
           //   money for only part of it, so the years would not match the money - and wrong here:
@@ -46310,6 +46319,11 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             if(_reWrPartial(rw,segOv))return null;}
           const w=_reWinOf(st,rw);if(!w)return null;
           const d=_reDayGap(w.f,w.t);return (d&&d>0)?(d/365.25):null;};
+        // (speed sweep 12-13) remembered per row for this render: the table, the chart, the sort and the axis each asked
+        //   for the same row's figure again
+        const _reYrsM=new WeakMap();
+        const _reYrs=(st,rw,segOv,wholeRow)=>{if(!rw||typeof rw!=='object')return _reYrsRaw(st,rw,segOv,wholeRow);let m=_reYrsM.get(rw);if(!m){m=new Map();_reYrsM.set(rw,m);}
+          const k=((st&&st.key)||'')+'|'+(segOv?String(segOv):'')+'|'+(wholeRow?1:0);if(m.has(k))return m.get(k);const v=_reYrsRaw(st,rw,segOv,wholeRow);m.set(k,v);return v;};
         // can this basis place this row at all? drives the coverage sentence under the controls.
         const _reBasCan=(st,rw,com)=>(_reBasis==='year')?(_reYrs(st,rw)!=null):true;
         const _reDash=why=>'<span title="'+_reEsc(why||'This figure was never measured for this row.')+'" style="color:var(--text5);cursor:help">—</span>';
@@ -46334,7 +46348,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           if(a>=1e4)return String(Math.round(a/1e3))+'k';
           if(a>=1e3)return (a/1e3).toFixed(1)+'k';
           return String(Math.round(a));};
-        const _reExact=v=>((v<0?'-$':'$')+Math.round(Math.abs(v)).toLocaleString());
+        const _reNF=(window._reNF||(window._reNF=new Intl.NumberFormat()));   // (speed sweep 12-13) one formatter, not one per call
+        const _reExact=v=>((v<0?'-$':'$')+_reNF.format(Math.round(Math.abs(v))));
         // every abbreviated figure carries its exact value on hover, so the saving is space only
         const _reMoney=v=>'<span title="'+_reExact(v)+'" style="cursor:help;color:'+((v>=0)?_reUp:_reDn)+'">'+(v>=0?'$':'-$')+_reAbbr(v)+'</span>';
         const _reMoneyPlain=(v,colr)=>'<span title="'+_reExact(v)+'" style="cursor:help;color:'+(colr||'var(--text3)')+'">$'+_reAbbr(v)+'</span>';
@@ -46470,7 +46485,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           if(a>=1e6)return sg+(a/1e6).toFixed(1).replace(/\.0$/,'')+'M';
           if(a>=1000)return sg+Math.round(a/1000).toLocaleString()+'k';
           return sg+Math.round(a).toLocaleString();};
-        const _reVal=(v,fm)=>(fm==='money')?((v<0?'-$':'$')+Math.round(Math.abs(v)).toLocaleString()):((Math.abs(v)>=1000)?Math.round(v).toLocaleString():v.toFixed(2));
+        const _reVal=(v,fm)=>(fm==='money')?((v<0?'-$':'$')+_reNF.format(Math.round(Math.abs(v)))):((Math.abs(v)>=1000)?_reNF.format(Math.round(v)):v.toFixed(2));
         // ── STAGE. One selected stage drives the chart height, the emphasised table column and
         //    the profit-divided-by-drawdown column, so every row on screen is read on the same
         //    stretch of history. The in-sample heading follows each study, because a study whose
@@ -46632,7 +46647,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   box whose rows all fit says NOTHING - the line appearing is itself the signal that
         //   there is more below. The count comes from the laid-out rows, never from a row height.
         const _reCutNoteHtml=key=>'<div data-recut="'+_reEsc(String(key))+'" style="display:none;font-size:8px;color:var(--text5);padding:4px 2px 0;letter-spacing:.3px"></div>';
-        const _reRoc30=(st,rw,segOv)=>{
+        const _reRoc30Raw=(st,rw,segOv)=>{
           // W47: a lane record carries the ROC its own lane measured through four_numbers - the
           //   house definition, on that stretch's daily series. Reading it is the point; deriving
           //   it here would need net, drawdown and years, which the real records almost never
@@ -46650,6 +46665,11 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           const p=_reSegVal(rw,segOv),d=_reNum(rw,'dd'),y=_reYrs(st,rw,segOv);
           const m=(p==null||d==null||!d||!(y>0))?null:_marAnn(p,y,d);
           return (m==null||!isFinite(m))?null:(m*30000/_rocAcct()*100);};
+        // (speed sweep 12-13) remembered per row for this render: the table, the chart, the sort and the axis each asked
+        //   for the same row's figure again
+        const _reRoc30M=new WeakMap();
+        const _reRoc30=(st,rw,segOv)=>{if(!rw||typeof rw!=='object')return _reRoc30Raw(st,rw,segOv);let m=_reRoc30M.get(rw);if(!m){m=new Map();_reRoc30M.set(rw,m);}
+          const k=((st&&st.key)||'')+'|'+(segOv?String(segOv):'');if(m.has(k))return m.get(k);const v=_reRoc30Raw(st,rw,segOv);m.set(k,v);return v;};
         // DD % FROM PEAK (v73.1146, owner 2026-10-08; this axis caught up 2026-10-09). The fall from the highest the account
         //   has been, the way a broker states it - the page twin _ddPctPeakOf through _ddPctOfCfg, exactly as the run report
         //   tables read it - on the curve the row saved for the ticked stretch (the same curve DD5 reads), the account starting
@@ -47568,7 +47588,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           //   lost: it keeps a single-family board, where there is no family to tell apart and
           //   it is the only question left, and it stays one click away on the COLOUR chip.
           const _multiFam=(_reFamsOn&&_reFamsOn.length>1);
-          if((_reItems||[]).some(it=>it.r&&it.r._rec))return _multiFam?'family':'where';
+          // (speed sweep 12-13) asked once per dot: whether the board holds a record is read once per item list, not per dot
+          const _its=_reItems||[];if(_reDotMode._its!==_its){_reDotMode._its=_its;_reDotMode._rec=_its.some(it=>it.r&&it.r._rec);}
+          if(_reDotMode._rec)return _multiFam?'family':'where';
           // On run rows the colour only repeated the verdict the shape already carries, so
           //   with several families up it is free to carry the family instead.
           // (w130 #80 tried verdict colour on plain dots; reverted - the owner's 11-06 rule is FAMILY colour
@@ -50866,9 +50888,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //    the render gates expect; with it on a 1,700-row table opens and re-sorts about three
         //    seconds sooner, measured 11-06 (180 rows build + parse in 200 ms, so the whole board
         //    cost ~3 s a click).
-        // (speed sweep 12-13) 40, not 60: a window of 120 rows still covers three screens of a box that shows ~40, and a third
-        //   fewer rows to build, style and lay out on every click
-        const _reVN=40;window._reVN=_reVN;
+        // (speed sweep 12-13) SIZED TO THE WINDOW, not a fixed 60: a third of a window's height in rows (a row is ~23 px), so the window of three
+        //   blocks always covers about a screen above and below what shows, and a short screen builds fewer rows
+        const _reVN=Math.max(24,Math.min(60,Math.ceil((window.innerHeight||900)/30)));window._reVN=_reVN;
         // WINDOWED ROWS IS NOW ON UNLESS IT WAS TURNED OFF (owner 11-06: "why still laggy").
         //   It shipped off because a page search, a print and the render gates all expect every
         //   row to be in the page; the owner is the one paying three seconds a click for that, so
@@ -51432,6 +51454,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               // (sweep 12-13) ALL SHOWS ALL: a write-up that cites a run is its own row on the table, so it counts here too;
               //   and the WHEN range narrows the count as it narrows the rows (it used to follow the month only)
               if(!_keepC(r))return;
+              if(!_reLvlPass(st,r))return;   // CHAT SWEEPS holds only the write-ups that cite no run (sweep 12-13: 1716 counted, 1556 shown)
               if(!_reInScope(st,r).ok)return;
               const f=_reFamOf(st,r);_reFamCnt[f]=(_reFamCnt[f]||0)+1;});});
           if(_famSave)_reFilt.fam=_famSave;}
@@ -63257,6 +63280,16 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   ids and settings missed stage / level changes that rewrite the figures, and left them clipped
           const msig=[window.innerWidth||0,!!document.querySelector('[data-resplitl]'),cs0.fontSize,cs0.fontFamily].join('|')+'#'+hdSig+'#'+pick.map(tr=>tr.textContent).join('\u0001');
           let M=(window._reFitM&&window._reFitM.sig===msig)?window._reFitM:null;const remeasured=!M;
+          // (speed sweep 12-13) EXPLORE MEASURES ONLY ROWS IT HAS NOT SEEN. Its widths only ever grow this session (_reExpW), so a
+          //   row measured once never needs measuring again: a re-sort that brings back rows already seen lays out no clone, and
+          //   one that brings new rows measures just those and keeps the widest of old and new
+          const _xBase=[window.innerWidth||0,!!document.querySelector('[data-resplitl]'),cs0.fontSize,cs0.fontFamily].join('|')+'#'+hdSig;
+          const _xP=(isExp&&!M&&window._reFitX&&window._reFitX.base===_xBase&&window._reFitM)?window._reFitX:null;
+          let _xPick=pick;
+          // a row's identity for this is its text with the RANK figure read as its shape: a re-sort renumbers every row
+          const _xK=tr=>{const c=(iR>=0)?tr.cells[iR]:null;const t=tr.textContent;if(!c)return t;const r=c.textContent||'';return r.replace(/[0-9]/g,'0')+'\u0002'+t.replace(r,'');};
+          if(_xP){_xPick=pick.filter(tr=>!_xP.seen.has(_xK(tr)));
+            if(!_xPick.length){M=window._reFitM=Object.assign({},window._reFitM,{sig:msig});}}
           if(!M){
             const box0=t0.parentElement,mt=t0.cloneNode(false);mt.removeAttribute('data-retbl');mt.removeAttribute('data-rxwrap');
             mt.style.tableLayout='auto';mt.style.width='auto';mt.style.position='absolute';mt.style.left='0';mt.style.top='0';
@@ -63266,6 +63299,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             mt.appendChild(mh);mt.appendChild(mb);
             const mths=Array.prototype.slice.call(mh.rows[0].cells);
             mths.forEach(th=>{th.style.width='';th.style.maxWidth='';th.style.minWidth='';});
+            if(_xP){while(mb.firstChild)mb.removeChild(mb.firstChild);_xPick.forEach(tr=>mb.appendChild(tr.cloneNode(true)));}
             // the pinned columns carry their width on every body cell too: cleared here, so their natural width shows
             [iR,iF,iN].forEach(i=>{if(i<0)return;Array.prototype.forEach.call(mb.rows,tr=>{const c=tr.cells[i];if(c){c.style.width='';c.style.maxWidth='';c.style.minWidth='';}});});
             box0.appendChild(mt);
@@ -63287,7 +63321,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               if(r0)Array.prototype.forEach.call(r0.cells,(c,i)=>{mnw[i]=Math.ceil(c.getBoundingClientRect().width);});
               mt.classList.remove('rx-mnw');mt.classList.add('rx-mnh');mths.forEach((th,i)=>{M0h[i]=Math.ceil(th.getBoundingClientRect().width);});}
             box0.removeChild(mt);
-            M=window._reFitM={sig:msig,nat:nat,hw:hw,fmn:fmn,mnw:mnw,mnh:M0h};}
+            if(_xP){const P0=window._reFitM,mx=(a,b)=>a.map((v,i)=>Math.max(v||0,(b&&b[i])||0));
+              M=window._reFitM={sig:msig,nat:mx(nat,P0.nat),hw:hw,fmn:Math.max(fmn||0,P0.fmn||0),mnw:mx(mnw,P0.mnw),mnh:M0h};}
+            else M=window._reFitM={sig:msig,nat:nat,hw:hw,fmn:fmn,mnw:mnw,mnh:M0h};}
+          if(isExp){if(!window._reFitX||window._reFitX.base!==_xBase||(remeasured&&!_xP))window._reFitX={base:_xBase,seen:new Set()};
+            pick.forEach(tr=>window._reFitX.seen.add(_xK(tr)));}
           const nat=M.nat,hw=M.hw,fmn=M.fmn,mnw=M.mnw||[],mnh=M.mnh||[];
           const nm=nmH,pr=[],rem=[],xt=[];
           Array.prototype.forEach.call(hr0.cells,(th,i)=>{pr[i]=+(th.getAttribute('data-recolp')||99);
