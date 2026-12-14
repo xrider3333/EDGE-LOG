@@ -77,3 +77,70 @@ def test_a_finished_request_is_not_queued_again(tmp_path, monkeypatch):
     req = os.path.join(H.qdir(), made[0] + ".req")
     os.replace(req, req + ".done")                     # what the add-on leaves behind (rows appended)
     assert H.queue(now_ts=base + 3600, ohlc_dir=str(d), log=lambda m: None) == []
+
+
+# ---- deep: the one-off fill of OLDER holes (owner 12-13, PAPER-NT8 #622) ----------------------------------------
+def _old_runs(base, n_runs, rows=40):
+    """n_runs separate no-split runs, one per day, oldest first."""
+    out = []
+    for k in range(n_runs):
+        t0 = base + k * 86400
+        out += [_row(t0 + 10 * i, 5, 10, 1) for i in range(3)]
+        out += [_row(t0 + 100 + 10 * i, 5, 0, 3) for i in range(rows)]
+        out += [_row(t0 + 100 + 10 * rows + 10 * i, 5, 10, 1) for i in range(3)]
+    return out
+
+
+def test_deep_queues_old_holes_newest_first_and_caps_what_waits(tmp_path, monkeypatch):
+    monkeypatch.setattr(H, "EL", str(tmp_path))
+    base = 1_790_000_000                                                       # 2026-09-21
+    d = _capture(tmp_path, _old_runs(base, 5))
+    now = base + 30 * 86400
+    made = H.deep(now_ts=now, ohlc_dir=str(d), since="2026-09-01", max_new=2, log=lambda m: None)
+    assert len(made) == 2 and all(m.endswith("_deep") for m in made)
+    assert made[0] > made[1]                                                   # newest first (names carry the time)
+    # nothing finished yet: the two still waiting fill the cap, so a pass while NinjaTrader is off adds nothing
+    assert H.deep(now_ts=now, ohlc_dir=str(d), since="2026-09-01", max_new=2, log=lambda m: None) == []
+
+
+def test_deep_leaves_recent_holes_to_queue(tmp_path, monkeypatch):
+    monkeypatch.setattr(H, "EL", str(tmp_path))
+    base = 1_790_000_000
+    d = _capture(tmp_path, _old_runs(base, 1))
+    assert H.deep(now_ts=base + 3600, ohlc_dir=str(d), since="2026-09-01", log=lambda m: None) == []
+
+
+def _finish(name, rows):
+    p = os.path.join(H.qdir(), name + ".req")
+    with open(p, "a") as f:
+        f.write(f"# result=done {rows} rows -> x\n")
+    os.replace(p, p + ".done")
+
+
+def test_two_empty_answers_set_the_tick_history_floor(tmp_path, monkeypatch):
+    monkeypatch.setattr(H, "EL", str(tmp_path))
+    base = 1_790_000_000
+    d = _capture(tmp_path, _old_runs(base, 5, rows=400))
+    now = base + 30 * 86400
+    kw = dict(now_ts=now, ohlc_dir=str(d), since="2026-09-01", max_new=2, log=lambda m: None)
+    a = H.deep(**kw)
+    _finish(a[0], 0)                                       # one empty answer alone is not a floor
+    _finish(a[1], 401)
+    assert H.tick_floor()[0] is None
+    b = H.deep(**kw)
+    assert len(b) == 2
+    _finish(b[0], 0)                                       # second empty answer -> floor at the older of the two
+    _finish(b[1], 0)
+    floor, filled = H.tick_floor()
+    assert floor is not None and filled is not None
+    assert H.deep(**kw) == []                              # day 1 is older than the floor: never asked for
+
+
+def test_an_empty_gap_request_is_not_a_floor(tmp_path, monkeypatch):
+    """A span with NO rows may be a holiday: an empty answer to it must not stop the fill."""
+    monkeypatch.setattr(H, "EL", str(tmp_path))
+    os.makedirs(H.qdir())
+    for nm in ("NQ_20261126T1759_1434_gap_deep", "NQ_20261127T1814_1344_gap_deep"):
+        with open(os.path.join(H.qdir(), nm + ".req.done"), "w") as f:
+            f.write("from=2026-11-26T17:59:50Z\n# result=done 0 rows -> x\n")
+    assert H.tick_floor() == (None, None)

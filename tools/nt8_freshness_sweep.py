@@ -707,6 +707,7 @@ def run_backfill():
     HB.EL = EL                             # same home folder as the sweep
     HB.queue(log=lambda m: None)
     HB.merge(log=lambda m: None)
+    HB.deep(log=lambda m: None)            # owner 12-13: older holes too, a few per pass, down to the tick floor
 
 
 def main(argv=None):

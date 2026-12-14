@@ -7,7 +7,8 @@
 # Mirrors the refresh_noadj_yahoo.py pattern: talks to optimizer_history.db +
 # augur_uploads directly via sqlite3/pandas — it does NOT import the Streamlit app.
 # Idempotent + additive: re-running EXTENDS the matching master (dedupe by time,
-# existing rows win on overlap), exactly like the Yahoo refresher.
+# existing rows win on overlap - except a no-split row loses to a back-filled row
+# with the buy/sell split, see merge_prefer_split).
 #
 # Run:  python tools/import_nt_ohlc.py
 import os, sys, sqlite3, glob, uuid, re
@@ -131,6 +132,35 @@ def is_nt_capture(columns):
     return all(c in columns for c in NT_CAPTURE_COLS)
 
 
+def _no_split(df):
+    """Rows that traded but carry no buy/sell split: rt=3 bars NinjaTrader rebuilt from bar history while
+    the capture was off (PC off / night mode), and pre-v2 zero-flow rows."""
+    vol = pd.to_numeric(df.get("volume"), errors="coerce").fillna(0)
+    flow = (pd.to_numeric(df.get("buy_vol"), errors="coerce").fillna(0)
+            + pd.to_numeric(df.get("sell_vol"), errors="coerce").fillna(0))
+    return (vol > 0) & (flow == 0)
+
+
+def merge_prefer_split(cur, new):
+    """Merge the capture into the master. Existing rows win on overlap, EXCEPT a master row with no buy/sell
+    split loses to a capture row for the same bar that has one.
+
+    WHY (owner 12-13, PAPER-NT8 #622). Until today existing rows won outright. The capture is repaired after
+    the fact - EdgeLogHistFetch rebuilds the nights the PC was off from NinjaTrader tick history (rt=4) and
+    tools/repair_10s_from_replay.py rewrites the capture's rt=3 rows - but the master had already taken the
+    rt=3 rows 15 minutes after they were written, so no repair ever reached it: on 12-13 the NQ master held
+    225,526 rt=3 rows against 23,246 left in the capture (06-23..12-11). Returns (merged, n_upgraded)."""
+    a = cur.assign(_new=0, _ns=_no_split(cur).astype(int))
+    b = new.assign(_new=1, _ns=_no_split(new).astype(int))
+    cat = pd.concat([a, b], ignore_index=True)
+    cat = cat.sort_values(["time", "_ns", "_new"], kind="mergesort")
+    merged = cat.drop_duplicates(subset="time", keep="first")
+    cur_t = set(cur["time"].tolist())
+    upgraded = int(((merged["_new"] == 1) & merged["time"].isin(cur_t)).sum())
+    merged = merged.drop(columns=["_new", "_ns"]).reset_index(drop=True)
+    return merged, upgraded
+
+
 def main():
     files = sorted(glob.glob(os.path.join(SRC_DIR, "*.csv")))
     if not files:
@@ -179,9 +209,10 @@ def main():
         if row:
             mid, fn = row
             cur = pd.read_csv(os.path.join(UP, fn))
-            merged = (pd.concat([cur, new], ignore_index=True)
-                        .drop_duplicates(subset="time")          # existing wins on overlap
-                        .sort_values("time").reset_index(drop=True))
+            merged, upgraded = merge_prefer_split(cur, new)
+            if upgraded:
+                log(f"  {os.path.basename(f)}: {upgraded:,} master rows had no buy/sell split - "
+                    f"replaced by the back-filled row (rt=4) for the same bar")
         else:
             mid, fn = None, f"master_{uuid.uuid4().hex[:8]}.csv"
             merged = new.drop_duplicates(subset="time").sort_values("time").reset_index(drop=True)

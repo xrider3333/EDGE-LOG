@@ -9,8 +9,11 @@ but no market-day start has loaded any Tick Replay history since 10-04. The add-
           C:\\EdgeLog\\nt_hist\\queue (idempotent: a run already requested is not requested again)
   merge   every finished request whose file has not been merged yet -> tools/repair_10s_from_replay.py
           --master <capture> --sidecar <file> (the existing, guarded merge: never deletes, backs up first)
+  deep    the ONE-OFF fill of OLDER holes (owner 12-13, PAPER-NT8 #622): the same holes over the WHOLE capture,
+          newest first, at most --max new requests per call; stops at NinjaTrader's tick-history floor once a deep
+          request for a full stretch comes back empty (see tick_floor). The sweep calls it after queue + merge.
   bars    queue a plain history pull, e.g. two 2020 ES minute sessions for the TBIS lane
-  status  what is queued, running, done, failed
+  status  what is queued, running, done, failed; 'depth' = the oldest stretch history did / did not fill
 
 Run by the NT8 sweep every 30 minutes (queue + merge); safe to run by hand any time.
   python tools/nt_hist_backfill.py                      # queue + merge
@@ -70,10 +73,11 @@ def _session_bars(a, b):
     return n
 
 
-def holes(path, now_ts, reach_days=REACH_DAYS):
+def holes(path, now_ts, reach_days=REACH_DAYS, with_kind=False):
     """[(first_end, last_end, n_rows)] holes in the capture: runs of rows that traded but carry no buy/sell
     split, and spans inside CME hours with no rows at all (NinjaTrader off: night mode, sleep, a dead feed).
-    For a missing span first/last are the rows either side of it; n_rows is the number of missing bars."""
+    For a missing span first/last are the rows either side of it; n_rows is the number of missing bars.
+    with_kind=True adds a 4th field: 'run' (rows there, no split) or 'gap' (no rows - may be a holiday)."""
     lo = now_ts - reach_days * 86400
     runs, cur, prev = [], None, None
     try:
@@ -93,7 +97,7 @@ def holes(path, now_ts, reach_days=REACH_DAYS):
                         if cur:
                             runs.append(tuple(cur))
                             cur = None
-                        runs.append((prev, t, miss))
+                        runs.append((prev, t, miss, "gap"))
                 prev = t
                 if vol > 0 and flow == 0:
                     if cur and t - cur[1] <= JOIN_GAP_SEC:
@@ -101,12 +105,12 @@ def holes(path, now_ts, reach_days=REACH_DAYS):
                     else:
                         if cur:
                             runs.append(tuple(cur))
-                        cur = [t, t, 1]
+                        cur = [t, t, 1, "run"]
     except OSError:
         return []
     if cur:
         runs.append(tuple(cur))
-    return [r for r in runs if r[2] >= MIN_RUN_ROWS]
+    return [r if with_kind else r[:3] for r in runs if r[2] >= MIN_RUN_ROWS]
 
 
 # The add-on renames <name>.req -> .req.running -> .req.done | .req.failed. Until 2026-10-15 only '.done' / '.failed'
@@ -146,6 +150,97 @@ def queue(now_ts=None, ohlc_dir=None, dry_run=False, log=print):
             if not dry_run:
                 write_req(name, fields)
             made.append(name)
+    return made
+
+
+DEEP_TAG = "_deep"
+DEEP_PER_CALL = 6         # new deep requests per call; the add-on takes one per 30 s, the sweep calls every 30 min
+DEEP_SINCE = "2026-06-23" # first day of the 10 s capture
+EMPTY_MIN_ROWS = 360      # an empty answer for a stretch of an hour+ of traded bars = past the history floor
+
+
+def _result_rows(path):
+    """Rows the add-on wrote for a finished request ('# result=done N rows ...'); None when unknown/failed."""
+    try:
+        for line in open(path, encoding="utf-8", errors="replace"):
+            if line.startswith("# result=done"):
+                return int(line.split("done", 1)[1].split()[0])
+    except (OSError, ValueError, IndexError):
+        pass
+    return None
+
+
+def tick_floor():
+    """(floor_ts, oldest_filled_ts) over finished DEEP requests. floor_ts = start of the SECOND newest stretch of
+    EMPTY_MIN_ROWS+ traded bars that NinjaTrader returned nothing for (two, so one odd empty answer - a wrong
+    contract in a roll week, a hiccup - cannot cut the fill short): deep stops queuing at or before it. Only a
+    stretch the capture saw TRADE counts (runs of no-split rows); a '_gap_' request (no rows at all) may be a
+    holiday and never counts."""
+    empties, filled = [], None
+    for p in glob.glob(os.path.join(qdir(), "*" + DEEP_TAG + ".req.done")):
+        d = _read_req(p)
+        try:
+            n_req = int(os.path.basename(p).split("_")[2])         # <SYM>_<from>_<rows>_deep.req.done
+        except (IndexError, ValueError):
+            n_req = 0
+        got = _result_rows(p)
+        try:
+            frm = int(dt.datetime.strptime(d.get("from", ""), "%Y-%m-%dT%H:%M:%SZ")
+                      .replace(tzinfo=dt.timezone.utc).timestamp())
+        except ValueError:
+            continue
+        if got == 0 and n_req >= EMPTY_MIN_ROWS and "_gap_" not in os.path.basename(p):
+            empties.append(frm)
+        elif got:
+            filled = frm if filled is None else min(filled, frm)
+    empties.sort(reverse=True)
+    return (empties[1] if len(empties) >= 2 else None), filled
+
+
+def deep(now_ts=None, ohlc_dir=None, since=DEEP_SINCE, max_new=DEEP_PER_CALL, dry_run=False, log=print):
+    """One-off fill of holes OLDER than REACH_DAYS (queue() covers the recent ones), newest first, a few per call
+    so a start-up never meets a wall of requests. Read-only history: the add-on never touches an order or account."""
+    now_ts = now_ts or int(dt.datetime.now(dt.timezone.utc).timestamp())
+    ohlc_dir = ohlc_dir or os.path.join(EL, "ohlc")
+    since_ts = int(dt.datetime.strptime(since, "%Y-%m-%d").replace(tzinfo=ET).timestamp())
+    reach = max(1, (now_ts - since_ts) // 86400 + 1)
+    recent = now_ts - REACH_DAYS * 86400
+    floor, _ = tick_floor()
+    cands = []
+    for sym in SYMS:
+        for first, last, n, kind in holes(os.path.join(ohlc_dir, f"{sym}_10s.csv"), now_ts, reach_days=reach,
+                                          with_kind=True):
+            if first >= recent or last < since_ts:
+                continue
+            if floor is not None and first <= floor:
+                continue                                    # past NinjaTrader's tick history: cannot be filled
+            cands.append((first, last, n, sym, kind))
+    # Never let deep requests pile up while NinjaTrader is off (night mode, weekend): the sweep calls every 30 min,
+    # so without this cap a weekend would leave hundreds waiting for the Monday start.
+    pending = len(glob.glob(os.path.join(qdir(), "*" + DEEP_TAG + ".req"))) + \
+        len(glob.glob(os.path.join(qdir(), "*" + DEEP_TAG + ".req.running")))
+    room = max(0, max_new - pending)
+    made = []
+    for first, last, n, sym, kind in sorted(cands, key=lambda c: -c[0]):
+        if len(made) >= room:
+            break
+        frm, to = first - 10, last + 1
+        day = dt.datetime.fromtimestamp(first, ET).date()
+        # a 'gap' (no rows at all) may be a holiday or early close the plain CME clock does not know: it is asked
+        # for too, but an empty answer to it never counts towards the history floor
+        name = f"{sym}_{dt.datetime.fromtimestamp(frm, dt.timezone.utc):%Y%m%dT%H%M}_{n}{'_gap' if kind == 'gap' else ''}{DEEP_TAG}"
+        if _already(name):
+            continue
+        fields = {"instrument": front_contract(sym, day), "kind": "ticks10s", "from": _iso(frm), "to": _iso(to),
+                  "hours": ETH_HOURS, "out": os.path.join(ohlc_dir, "replay", f"{name}_backfill.csv"), "sym": sym}
+        log(("would queue " if dry_run else "queued ") + f"{name}: {fields['instrument']} {fields['from']}..{fields['to']} ({n} rows)")
+        if not dry_run:
+            write_req(name, fields)
+        made.append(name)
+    left = len(cands) - len(made)
+    if floor is not None:
+        log(f"deep: tick-history floor {_iso(floor)} - older stretches are left as they are (no ticks to rebuild from)")
+    log(f"deep: {len(made)} queued ({pending} already waiting), {left} stretch(es) not yet asked for")
     return made
 
 
@@ -207,8 +302,10 @@ def status():
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("cmd", nargs="?", default="run", choices=["run", "queue", "merge", "bars", "status"])
+    ap.add_argument("cmd", nargs="?", default="run", choices=["run", "queue", "merge", "bars", "status", "deep"])
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--max", type=int, default=DEEP_PER_CALL, help="deep: new requests per call")
+    ap.add_argument("--since", default=DEEP_SINCE, help="deep: oldest day to look at (ET date)")
     ap.add_argument("--instrument")
     ap.add_argument("--period", default="Minute")
     ap.add_argument("--value", default="1")
@@ -220,7 +317,14 @@ def main(argv=None):
     ap.add_argument("--hours", default=ETH_HOURS, help="NT trading-hours template (default: the ETH one)")
     a = ap.parse_args(argv)
     if a.cmd == "status":
-        print(json.dumps(status(), indent=1))
+        st = status()
+        floor, filled = tick_floor()
+        st["depth"] = {"oldest_filled_from": _iso(filled) if filled else None,
+                       "newest_empty_from": _iso(floor) if floor else None}
+        print(json.dumps(st, indent=1))
+        return 0
+    if a.cmd == "deep":
+        deep(dry_run=a.dry_run, max_new=a.max, since=a.since)
         return 0
     if a.cmd == "bars":
         if not (a.instrument and a.frm and a.to and a.out):
