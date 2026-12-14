@@ -210,7 +210,7 @@ window._pfHtml=function(v){var n=+v;if(v==null||!isFinite(n))return String(v==nu
 /* AND A BLANKET REFUSAL OF BLUR, so a panel styled somewhere else in this file - or added
    later by any lane - cannot quietly put the cost back on this theme. This is the one rule
    that makes PAPER DARK a promise rather than a colour scheme. */
-[data-theme="paperdark"] *{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}
+</style><style data-themecss="paperdark" media="not all">[data-theme="paperdark"] *{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}</style><style>
 /* ──── FROST-STYLE EFFECTS APPLIED TO ALL MODERN THEMES ──── */
 [data-theme="glass"] .section, [data-theme="glass"] .kpi-strip, [data-theme="glass"] .breakdown-strip,
 [data-theme="aurora"] .section, [data-theme="aurora"] .kpi-strip, [data-theme="aurora"] .breakdown-strip,
@@ -2582,8 +2582,8 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
    no letter-spaced caps, cards as a faint fill with no outline, controls as soft round dropdowns. Scoped to [data-rexp]. */
 [data-rexp],[data-rexp] button,[data-rexp] input,[data-rexp] select,.rx-pop{font-family:var(--lg-sans)}
 [data-rexp] td{font-family:var(--lg-num);font-variant-numeric:tabular-nums}
-[data-rexp] *:not(svg):not(svg *){letter-spacing:normal!important}
-[data-rexp] :is([style*="font-weight:700"],[style*="font-weight: 700"],[style*="font-weight:600"]):not(td):not(svg *){font-weight:500!important}
+[data-rexp] :not(svg,g,text,tspan,textPath):not(svg){letter-spacing:normal!important}
+[data-rexp] :is([style*="font-weight:700"],[style*="font-weight: 700"],[style*="font-weight:600"]):not(td):not(g,text,tspan,textPath){font-weight:500!important}
 [data-rexp] .lbl{font-size:13px!important;font-weight:500!important;color:var(--text)!important;text-transform:none}
 [data-rexp] .tile,[data-rexp] div[style*="background:var(--bg2)"][style*="border-radius:12px"]{border-color:transparent!important;background:color-mix(in srgb,var(--text) 4%,transparent)!important;border-radius:14px!important}
 /* the toolbar: one card, a row of labelled dropdowns, actions on the right */
@@ -2714,7 +2714,7 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 [data-rexp] .c2-hd .c2-k,[data-rexp] .c2-hd .c2-k *{font-family:'Barlow Semi Condensed','Inter',sans-serif!important;font-size:10px!important;font-weight:500!important;letter-spacing:.5px!important;text-transform:uppercase!important}
 [data-rexp] :is(.rx-seg>button,.c2-seg>span,.rx-dd,.rx-sel,.rx-morebtn,[data-reclear],[data-rehelptog]){line-height:14px!important}
 /* owner 12-11 (r9): controls = the WB ledger chart pills (TODAY 1W ... ALL, DAILY BARS) exactly; the :not(#z) pair outranks the Barlow text rule above */
-:is([data-rexp],.rx-pop) :is(.rx-seg>button,.c2-seg>span,.rx-dd,.rx-dd *,.rx-sel,.rx-morebtn,.rx-morebtn *,[data-reclear],[data-rehelptog],.rx-lbl,.c2-lbl,.rx-ph):not(#z):not(#z),.rx-pop :is(button,label,span,div,input):not(#z):not(#z){font-family:var(--lg-sans)!important;font-size:9.5px!important;font-weight:500!important;letter-spacing:.6px!important;text-transform:uppercase!important}
+:is([data-rexp],.rx-pop) :is(.rx-seg>button,.c2-seg>span,.rx-dd,.rx-sel,.rx-morebtn,[data-reclear],[data-rehelptog],.rx-lbl,.c2-lbl,.rx-ph):not(#z):not(#z),:is([data-rexp],.rx-pop) .rx-dd *:is(*,b):not(#z):not(#z),:is([data-rexp],.rx-pop) .rx-morebtn *:is(*,b):not(#z):not(#z),.rx-pop :is(button,label,span,div,input):not(#z):not(#z){font-family:var(--lg-sans)!important;font-size:9.5px!important;font-weight:500!important;letter-spacing:.6px!important;text-transform:uppercase!important}
 [data-rexp] :is(.rx-seg>button,.c2-seg>span):not(#z):not(#z){padding:3px 9px!important;border-radius:999px!important;line-height:14px!important;color:var(--text5)!important;background:none!important;border:0!important}
 [data-rexp] :is(.rx-seg>button.on,.rx-seg>button[aria-pressed=true],.c2-seg>span.on):not(#z):not(#z){background:color-mix(in srgb,var(--text) 12%,transparent)!important;color:var(--text)!important}
 [data-rexp] .rx-lbl:not(#z):not(#z){color:var(--text5)!important}
@@ -2806,10 +2806,10 @@ html[data-theme="dusk"]:has(.lg-frame){background:radial-gradient(1100px 380px a
    headers, buttons, body text. Every number keeps its own font: the list below (P&L, prices, dates, times, calendar days, table
    cells, chart axes) is left alone, and any figure left inside sans text still gets tabular digits. Dusk only. */
 [data-theme="dusk"] body{font-family:var(--lg-sans);font-variant-numeric:tabular-nums}
-[data-theme="dusk"] *:not(svg,svg *,td,td *,pre,pre *,code,input[type=number],.lg-cal-day,.lg-cal-day *,.lg-cal-sum,.lg-cal-sum *,.lg-up,.lg-up *,.lg-down,.lg-down *,.hm-up,.hm-up *,.hm-down,.hm-down *,.lg-nofig,.lg-stat-val,.lg-stat-val *,.lg-stat-sub,.lg-stat-sub *,.lg-hero-big,.lg-hero-big *,.lg-hero-today,.lg-hero-today *,.lg-hero-tile,.lg-hero-tile *,.lg-hero-range,.lg-hero-range *,.lg-hero-under,.lg-hero-under *,.lg-hl,.lg-hl *,.lg-row-val,.lg-row-val *,.qb-row-value,.qb-row-value *,.qb-tile-val,.qb-tile-val *,.lg-tl-daynet,.lg-c-pnl,.lg-c-pnl *,.lg-c-pts,.lg-c-pts *,.lg-c-time,.lg-c-time *,.lg-c-size,.lg-c-size *,.lg-panel-net,.lg-panel-dd,.lg-panel-dd *,.lg-ms-row .v,.hm-hero-value,.hm-hero-value *,.hm-hero-delta,.hm-hero-delta *,.hm-pts-score,.hm-pts-grid,.hm-pts-grid *,.hm-rowend .r1,.hm-rowend .r2,.hm-dl-row .dd,.hm-d,.num,.bka-val,.bka-val *,.bka-bval,.bka-bval *,.lgv-szq,.retd,.qbx-bk-l2,.qbx-bk-l3,.qbx-bk-leg,.qbx-bk-usd,.qbx-bk-was,.qbx-pct,.qbx-num,.ov-rail .rail-net,.grade-A,.grade-B,.grade-C,.grade-D,.grade-F,.grade-x,.score-pill){font-family:var(--lg-sans)}
+</style><style data-themecss="dusk" media="not all">[data-theme="dusk"] *:not(svg,svg *,td,td *,pre,pre *,code,input[type=number],.lg-cal-day,.lg-cal-day *,.lg-cal-sum,.lg-cal-sum *,.lg-up,.lg-up *,.lg-down,.lg-down *,.hm-up,.hm-up *,.hm-down,.hm-down *,.lg-nofig,.lg-stat-val,.lg-stat-val *,.lg-stat-sub,.lg-stat-sub *,.lg-hero-big,.lg-hero-big *,.lg-hero-today,.lg-hero-today *,.lg-hero-tile,.lg-hero-tile *,.lg-hero-range,.lg-hero-range *,.lg-hero-under,.lg-hero-under *,.lg-hl,.lg-hl *,.lg-row-val,.lg-row-val *,.qb-row-value,.qb-row-value *,.qb-tile-val,.qb-tile-val *,.lg-tl-daynet,.lg-c-pnl,.lg-c-pnl *,.lg-c-pts,.lg-c-pts *,.lg-c-time,.lg-c-time *,.lg-c-size,.lg-c-size *,.lg-panel-net,.lg-panel-dd,.lg-panel-dd *,.lg-ms-row .v,.hm-hero-value,.hm-hero-value *,.hm-hero-delta,.hm-hero-delta *,.hm-pts-score,.hm-pts-grid,.hm-pts-grid *,.hm-rowend .r1,.hm-rowend .r2,.hm-dl-row .dd,.hm-d,.num,.bka-val,.bka-val *,.bka-bval,.bka-bval *,.lgv-szq,.retd,.qbx-bk-l2,.qbx-bk-l3,.qbx-bk-leg,.qbx-bk-usd,.qbx-bk-was,.qbx-pct,.qbx-num,.ov-rail .rail-net,.grade-A,.grade-B,.grade-C,.grade-D,.grade-F,.grade-x,.score-pill){font-family:var(--lg-sans)}</style><style>
 [data-theme="dusk"] .lg-panel-sym{font-weight:600;letter-spacing:0}
 /* outside the ledger boards (where words were already sans) a number used to take the page's monospace by inheritance - keep it */
-[data-theme="dusk"] :is(td,pre,code,input[type=number],.lg-cal-day,.lg-cal-sum,.lg-up,.lg-down,.hm-up,.hm-down,.lg-nofig,.lg-stat-val,.lg-stat-sub,.lg-hero-today,.lg-hero-tile,.lg-hero-range,.lg-hero-under,.lg-hl,.lg-row-val,.qb-row-value,.qb-tile-val,.lg-c-pnl,.lg-c-pts,.lg-c-time,.lg-c-size,.lg-panel-dd,.lg-ms-row .v,.hm-hero-delta,.hm-pts-grid,.hm-rowend .r1,.hm-rowend .r2,.hm-dl-row .dd,.hm-d,.num,.bka-val,.bka-bval,.lgv-szq,.retd,.qbx-bk-l2,.qbx-bk-l3,.qbx-bk-leg,.qbx-bk-usd,.qbx-bk-was,.qbx-pct,.qbx-num):not(.lg-frame *,.p2rh *,.lg-hero-big,.lg-hero-big *,.hm-hero-value,.hm-hero-value *,.hm-pts-score,.lg-tl-daynet,.lg-panel-net,.rail-net,.lg-panel-sym){font-family:var(--lg-num)}
+</style><style data-themecss="dusk" media="not all">[data-theme="dusk"] :is(td,pre,code,input[type=number],.lg-cal-day,.lg-cal-sum,.lg-up,.lg-down,.hm-up,.hm-down,.lg-nofig,.lg-stat-val,.lg-stat-sub,.lg-hero-today,.lg-hero-tile,.lg-hero-range,.lg-hero-under,.lg-hl,.lg-row-val,.qb-row-value,.qb-tile-val,.lg-c-pnl,.lg-c-pts,.lg-c-time,.lg-c-size,.lg-panel-dd,.lg-ms-row .v,.hm-hero-delta,.hm-pts-grid,.hm-rowend .r1,.hm-rowend .r2,.hm-dl-row .dd,.hm-d,.num,.bka-val,.bka-bval,.lgv-szq,.retd,.qbx-bk-l2,.qbx-bk-l3,.qbx-bk-leg,.qbx-bk-usd,.qbx-bk-was,.qbx-pct,.qbx-num):not(.lg-frame *,.p2rh *,.lg-hero-big,.lg-hero-big *,.hm-hero-value,.hm-hero-value *,.hm-pts-score,.lg-tl-daynet,.lg-panel-net,.rail-net,.lg-panel-sym){font-family:var(--lg-num)}</style><style>
 </style>
 </head>
 <body>
@@ -4034,7 +4034,7 @@ function savePref(k,v){prefs[k]=v;localStorage.setItem('el_prefs',JSON.stringify
 //   so a second tab left parked on COMPARE kept stamping COMPARE over the tab you were actually
 //   using, and the next refresh restored that. Only the VISIBLE tab writes now.
 function _saveView(){try{if(document.hidden)return;localStorage.setItem('el_view',JSON.stringify({activeTab:activeTab,augurSub:augurSub,augurRunSel:augurRunSel,analyticsSubTab:analyticsSubTab,activeChart:activeChart,chartTF:chartTF,chartMode:chartMode,distMetric:distMetric,dataSub:window._dataSubTab||null,lastLogTab:window._lastLogTab||null,homeRange:homeRange,homeChartMode:homeChartMode,homeFeedMode:homeFeedMode,homeView:homeView,homeChip:homeChip}));}catch(e){}}
-function applyTheme(){document.documentElement.setAttribute('data-theme',prefs.theme||'dark');document.documentElement.setAttribute('data-density',prefs.density||'normal');}
+function applyTheme(){document.documentElement.setAttribute('data-theme',prefs.theme||'dark');/* (speed sweep 12-14) a theme's page-wide rules (data-themecss) are switched on only while that theme is: their selectors were matched against every element on every style pass whatever the theme */document.querySelectorAll('style[data-themecss]').forEach(function(st){const m=(st.getAttribute('data-themecss')===(prefs.theme||'dark'))?'all':'not all';if(st.media!==m)st.media=m;});document.documentElement.setAttribute('data-density',prefs.density||'normal');}
 applyTheme();
 
 // State
@@ -50934,7 +50934,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //    cost ~3 s a click).
         // (speed sweep 12-13) SIZED TO THE WINDOW, not a fixed 60: a third of a window's height in rows (a row is ~23 px), so the window of three
         //   blocks always covers about a screen above and below what shows, and a short screen builds fewer rows
-        const _reVN=Math.max(24,Math.min(60,Math.ceil((window.innerHeight||900)/30)));window._reVN=_reVN;
+        const _reVN=Math.max(18,Math.min(60,Math.ceil((window.innerHeight||900)/42)));   // (sweep 12-14) ~23 rows a block at 950 px: a frame lays out ~70 rows, not ~100window._reVN=_reVN;
         // WINDOWED ROWS IS NOW ON UNLESS IT WAS TURNED OFF (owner 11-06: "why still laggy").
         //   It shipped off because a page search, a print and the render gates all expect every
         //   row to be in the page; the owner is the one paying three seconds a click for that, so
@@ -63334,6 +63334,13 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const _xK=tr=>{const c=(iR>=0)?tr.cells[iR]:null;const t=tr.textContent;if(!c)return t;const r=c.textContent||'';return r.replace(/[0-9]/g,'0')+'\u0002'+t.replace(r,'');};
           if(_xP){_xPick=pick.filter(tr=>!_xP.seen.has(_xK(tr)));
             if(!_xPick.length){M=window._reFitM=Object.assign({},window._reFitM,{sig:msig});}}
+          // (speed sweep 12-14) ...AND NOT IN THE FRAME THAT DRAWS THE CLICK. The rows not seen yet are measured in a task of
+          //   their own just after it: the click's frame lays the board out at the widths it already has (every column only
+          //   ever grows), so the clone's layout no longer adds ~100 ms to the frame. The follow-up widens a column only if a
+          //   new figure needs it.
+          let _xDefer=false;
+          if(_xP&&!M&&!window.__reFitNow){_xDefer=true;M=window._reFitM;
+            clearTimeout(window._reFitDT);window._reFitDT=setTimeout(()=>{window.__reFitNow=1;try{window._reFitCols();}finally{window.__reFitNow=0;}},0);}
           if(!M){
             const box0=t0.parentElement,mt=t0.cloneNode(false);mt.removeAttribute('data-retbl');mt.removeAttribute('data-rxwrap');
             mt.style.tableLayout='auto';mt.style.width='auto';mt.style.position='absolute';mt.style.left='0';mt.style.top='0';
@@ -63368,7 +63375,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             if(_xP){const P0=window._reFitM,mx=(a,b)=>a.map((v,i)=>Math.max(v||0,(b&&b[i])||0));
               M=window._reFitM={sig:msig,nat:mx(nat,P0.nat),hw:hw,fmn:Math.max(fmn||0,P0.fmn||0),mnw:mx(mnw,P0.mnw),mnh:M0h};}
             else M=window._reFitM={sig:msig,nat:nat,hw:hw,fmn:fmn,mnw:mnw,mnh:M0h};}
-          if(isExp){if(!window._reFitX||window._reFitX.base!==_xBase||(remeasured&&!_xP))window._reFitX={base:_xBase,seen:new Set()};
+          if(isExp&&!_xDefer){if(!window._reFitX||window._reFitX.base!==_xBase||(remeasured&&!_xP))window._reFitX={base:_xBase,seen:new Set()};
             pick.forEach(tr=>window._reFitX.seen.add(_xK(tr)));}
           const nat=M.nat,hw=M.hw,fmn=M.fmn,mnw=M.mnw||[],mnh=M.mnh||[];
           const nm=nmH,pr=[],rem=[],xt=[];
