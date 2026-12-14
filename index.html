@@ -2850,7 +2850,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.59';
+const VERSION='96.60';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2871,6 +2871,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'96.60',date:'2026-12-13',notes:['Charts: taking an RSI / MACD / Stoch pane off is instant: the pane is kept aside and comes back as it was']},
 {v:'96.59',date:'2026-12-13',notes:['Charts: removing an RSI / MACD / Stoch pane is quick again (candles and volume with unchanged data are not redrawn)']},
 {v:'96.58',date:'2026-12-13',notes:['Charts: indicator on/off with many charts open is lighter again: unchanged lines are not redrawn, and the other charts redraw one per frame']},
 {v:'96.56',date:'2026-12-13',notes:['Charts: turning an indicator on or off with many charts open no longer freezes the page (12 charts: up to 5 s a click, now under 0.3 s; the other charts redraw right after)']},
@@ -16763,7 +16764,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     catch(e){mcInfo2('the picture could not be made ('+String(e&&e.message||e)+')');}};
 
   const mcClose=()=>{if(!MC.ov)return;try{if(MC.key0)document.removeEventListener('keydown',MC.key0,true);if(MC.keyUp)document.removeEventListener('keyup',MC.keyUp,true);}catch(_e){}const R=MC.R||{};if(R.play)clearInterval(R.play);clearInterval(mcPf.tm);mcPf.el=null;try{if(mcPf.po)mcPf.po.disconnect();}catch(_e){}mcPf.po=null;try{if(MC.raf)cancelAnimationFrame(MC.raf);}catch(_e){}
-    (MC.P||[]).forEach(P=>{P.seq=(P.seq||0)+1;(P.sub||[]).forEach(o=>{try{o.C.remove();}catch(_e){}});P.sub=null;try{if(P.chart)P.chart.remove();}catch(_e){}P.chart=null;});
+    (MC.P||[]).forEach(P=>{P.seq=(P.seq||0)+1;(P.sub||[]).forEach(o=>{try{o.C.remove();}catch(_e){}});P.sub=null;Object.keys(P.subPool||{}).forEach(k=>{try{P.subPool[k].C.remove();}catch(_e){}});P.subPool=null;try{if(P.chart)P.chart.remove();}catch(_e){}P.chart=null;});
     try{MC.ov.remove();}catch(_e){}document.removeEventListener('keydown',MC.key,true);window.removeEventListener('resize',MC.rs);clearTimeout(MC.rst);
     document.body.style.overflow=MC.bodyOv||'';const fb=MC.focusBack;Object.keys(MC).forEach(k=>{delete MC[k];});
     try{if(fb&&document.body.contains(fb))fb.focus({preventScroll:true});}catch(_e){}};
@@ -17327,7 +17328,14 @@ window.candleSVG=function(bars,overlays,markers,opts){
   // under the pane's price chart, on the same bars, scrolled / zoomed / crosshaired with it; the bottom one carries the time axis ──
   const MC_OSC=['rsi','macd','stoch'].concat(MC_GSSUB);
   const MC_OSCN={rsi:'RSI 14',macd:'MACD 12 26 9',stoch:'Stoch 14 3 3',vol:'Volume'};MC_GSSUB.forEach(k=>{MC_OSCN[k]=MC_GS[k].sn;});
-  const mcSubOne=(P,k)=>{const LW=MC.LW,th=MC.th,d=document.createElement('div');d.setAttribute('data-mcsubk',k);
+  // owner 12-13 (faster than TV): the chart library's remove() of an indicator pane took 0.7-0.9 s in his Chrome. A pane taken off is
+  // parked (detached, kept) and put back when the indicator comes back with the same settings; the overlay close removes them
+  const mcSubSig=(P,k)=>{let o='';try{o=JSON.stringify(mcIP(P,k)||{});}catch(_e){}return k+'|'+o+'|'+MC.th.text4+'|'+MC.th.border+'|'+MC.th.font;};
+  const mcSubPark=(P,o)=>{try{o.el.remove();}catch(_e){}P.subPool=P.subPool||{};const old=P.subPool[o.k];if(old&&old!==o)try{old.C.remove();}catch(_e){}P.subPool[o.k]=o;};
+  const mcSubOne=(P,k)=>{{const pk=P.subPool&&P.subPool[k];if(pk){delete P.subPool[k];
+      if(pk.sig===mcSubSig(P,k)){try{pk.C.applyOptions(mcFmtOpts(P));pk.C.applyOptions({layout:{background:mcBg(mcS(P))}});mcSideSet(pk.C,!!P.sl);}catch(_e){}return pk;}
+      try{pk.C.remove();}catch(_e){}}}
+    const LW=MC.LW,th=MC.th,d=document.createElement('div');d.setAttribute('data-mcsubk',k);
     d.style.cssText='position:relative;flex:1 1 0;min-height:0;border-top:1px solid var(--border)';
     const ro=document.createElement('div');ro.style.cssText='position:absolute;left:6px;top:2px;z-index:5;pointer-events:none;font-size:10.5px;line-height:14px;color:var(--text4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 84px);text-shadow:0 0 3px var(--bg1)';d.appendChild(ro);
     const C=LW.createChart(d,{autoSize:true,layout:{background:mcBg(mcS(P)),textColor:th.text3,fontFamily:th.font,fontSize:10,attributionLogo:false},
@@ -17343,7 +17351,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     if(k==='stoch'){S.a=L('#2962ff');S.b=L('#ff6d00');[80,20].forEach(v=>S.a.createPriceLine({price:v,color:rgba(th.text4,0.55),lineWidth:1,lineStyle:2,axisLabelVisible:true}));}
     if(MC_GS[k]){const G=MC_GS[k],op=mcIP(P,k);G.lines.forEach(lk=>{S[lk]=C.addLineSeries({color:mcC(op[lk+'C']),lineWidth:+op[lk+'W']||1,lastValueVisible:true,priceLineVisible:false,crosshairMarkerVisible:false,priceFormat:G.vol?{type:'volume'}:pf});});S.a=S[G.lines[0]];
       (G.lv||[]).forEach(v=>S.a.createPriceLine({price:v,color:rgba(th.text4,0.55),lineWidth:1,lineStyle:2,axisLabelVisible:true}));}
-    const sb={k:k,C:C,el:d,ro:ro,S:S,q:0,xh:0,ua:0};
+    const sb={k:k,C:C,el:d,ro:ro,S:S,q:0,xh:0,ua:0,sig:mcSubSig(P,k)};
     const bt=document.createElement('button');bt.type='button';bt.setAttribute('data-mcoscb',k);bt.title='More';bt.innerHTML='&middot;&middot;&middot;';
     bt.style.cssText='position:absolute;right:80px;top:2px;z-index:7;width:24px;height:20px;padding:0;border:1px solid var(--border);border-radius:4px;background:var(--bg1);color:var(--text3);font-size:12px;line-height:16px;cursor:pointer;opacity:0;transition:opacity .12s';
     const mb=document.createElement('div');mb.setAttribute('data-mcoscm',k);mb.style.cssText='position:absolute;right:80px;top:24px;z-index:9;display:none;flex-direction:column;min-width:230px;padding:4px 0;background:var(--bg1);border:1px solid var(--border);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.35)';
@@ -17387,11 +17395,11 @@ window.candleSVG=function(bars,overlays,markers,opts){
     if(P.oc){P.oc.style.top=z(topS)?'0':topS;P.oc.style.height=(z(topS)&&z(botS))?'100%':'calc(100% - '+(z(topS)?'0px':topS)+' - '+(z(botS)?'0px':botS)+')';}
     const ro=P.el.querySelector('[data-mcro]');if(ro)ro.style.top=z(topS)?'4px':'calc('+topS+' + 4px)';
     const nv=P.el.querySelector('[data-mcnav]');if(nv)nv.style.bottom=z(botS)?'':'calc('+botS+' + 10px)';P.dirty=true;};
-  const mcSubDrop=P=>{(P.sub||[]).forEach(o=>{try{o.C.remove();}catch(_e){}});P.sub=null;if(P.subEl){try{P.subEl.remove();}catch(_e){}P.subEl=null;}if(P.subTop){try{P.subTop.remove();}catch(_e){}P.subTop=null;}
+  const mcSubDrop=P=>{(P.sub||[]).forEach(o=>mcSubPark(P,o));P.sub=null;if(P.subEl){try{P.subEl.remove();}catch(_e){}P.subEl=null;}if(P.subTop){try{P.subTop.remove();}catch(_e){}P.subTop=null;}
     mcPlace(P,'','');try{if(P.chart)P.chart.applyOptions({timeScale:{visible:true}});}catch(_e){}};
   const mcOsc=P=>{const I=mcI(P),oo=P.oo||[],rk=k=>{const j=oo.indexOf(k);return j>=0?j:50+MC_OSC.indexOf(k);},on=MC_OSC.filter(k=>I[k]).concat(P.vpane&&(P.vdat||[]).length?['vol']:[]).sort((a,b)=>rk(a)-rk(b));if(!on.length||!MC.LW||!P.chart){mcSubDrop(P);return;}
     if(!P.subEl){const c=document.createElement('div');c.setAttribute('data-mcsub','1');c.style.cssText='position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;flex-direction:column';P.el.insertBefore(c,P.oc);P.subEl=c;}
-    let have=P.sub||[];have.filter(o=>on.indexOf(o.k)<0).forEach(o=>{try{o.C.remove();}catch(_e){}try{o.el.remove();}catch(_e){}});have=have.filter(o=>on.indexOf(o.k)>=0);
+    let have=P.sub||[];have.filter(o=>on.indexOf(o.k)<0).forEach(o=>mcSubPark(P,o));have=have.filter(o=>on.indexOf(o.k)>=0);
     P.sub=on.map(k=>have.find(o=>o.k===k)||mcSubOne(P,k));
     // TradingView pane order: indicator panes may sit above the price pane ('price' in the saved order)
     const pr=oo.indexOf('price'),full=on.slice();{let at=0;if(pr>=0)at=on.filter(k=>{const q=oo.indexOf(k);return q>=0&&q<pr;}).length;else at=0;full.splice(at,0,'price');}
