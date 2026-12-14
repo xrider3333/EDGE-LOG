@@ -4037,6 +4037,10 @@ function savePref(k,v){prefs[k]=v;localStorage.setItem('el_prefs',JSON.stringify
 //   so a second tab left parked on COMPARE kept stamping COMPARE over the tab you were actually
 //   using, and the next refresh restored that. Only the VISIBLE tab writes now.
 function _saveView(){try{if(document.hidden)return;localStorage.setItem('el_view',JSON.stringify({activeTab:activeTab,augurSub:augurSub,augurRunSel:augurRunSel,analyticsSubTab:analyticsSubTab,activeChart:activeChart,chartTF:chartTF,chartMode:chartMode,distMetric:distMetric,dataSub:window._dataSubTab||null,lastLogTab:window._lastLogTab||null,homeRange:homeRange,homeChartMode:homeChartMode,homeFeedMode:homeFeedMode,homeView:homeView,homeChip:homeChip}));}catch(e){}}
+// SPEED 12-14 (tab sweep): a plain n.toLocaleString() builds the number format from scratch on every call (19 us each in Chrome, 136 call sites,
+//   thousands per report draw); the same default format, built once, is 40x faster and prints the same text. Calls with a locale or options are untouched.
+(function(){try{const _tl=Number.prototype.toLocaleString,_nf=new Intl.NumberFormat();if(_nf.format(1234567.891)!==(1234567.891).toLocaleString())return;
+  Number.prototype.toLocaleString=function(l,o){return (l===undefined&&o===undefined)?_nf.format(+this):_tl.call(this,l,o);};}catch(e){}})();
 function applyTheme(){document.documentElement.setAttribute('data-theme',prefs.theme||'dark');document.documentElement.setAttribute('data-density',prefs.density||'normal');}
 applyTheme();
 
@@ -23179,8 +23183,11 @@ function _ddPctOfCfg(c,mult){
   if(c.dd_pct_peak!=null&&isFinite(c.dd_pct_peak)&&S===DD_PCT_START_USD)return +c.dd_pct_peak;
   const cum=(c.equity&&Array.isArray(c.equity.cum)&&c.equity.cum.length>1)?c.equity.cum:null;
   if(!cum)return null;
-  const r=_ddPctPeakOf(cum,mult,S);
-  return (r&&isFinite(r.pct))?r.pct:null;}
+  // SPEED 12-14 (tab sweep): the matrix, its sort and the scatter ask for the same config's figure many times per draw - each one walked the whole curve
+  const _mk=S+'|'+mult+'|'+cum.length;let _m=_ddPctMemo.get(cum);if(_m&&_mk in _m)return _m[_mk];
+  const r=_ddPctPeakOf(cum,mult,S);const v=(r&&isFinite(r.pct))?r.pct:null;
+  if(!_m){_m={};_ddPctMemo.set(cum,_m);}_m[_mk]=v;return v;}
+const _ddPctMemo=new WeakMap();
 const DD_PCT_LABEL='DD % from peak (start $100k)';
 // The owner asked for this note wherever the figure is shown: a fixed contract size means the
 //   same dollar fall is a smaller percentage as the account grows, so the percentage is NOT a
