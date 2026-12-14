@@ -724,6 +724,8 @@ select option:checked{background:var(--bg3);color:var(--text)}
 /* owner 10-31 (row 76): the model word (raw / keel / fixed / hybrid / tilt / comp) and 'set ?' are PART OF THE STRATEGY NAME - same colour as its chart line, never a grey tag */
 .qbx-vrt{white-space:nowrap}
 .qbx-opensec{margin-bottom:4px}.qbx-opensec .lg-tl-daylbl{white-space:nowrap}.qbx-opensec .lg-tl-daymeta{min-width:0}.qbx-openrow{cursor:default}.qbx-unr{font-size:9px;color:var(--text5)}
+/* ledger sweep 12-14: on a phone the open row's P&L cell is ~78 px; "+$12.34 unrealized" ran past it and off the screen - the word goes under the figure */
+@media (max-width:700px){.qbx-openrow .lg-c-pnl .qbx-unr{display:block;line-height:1.1}}
 /* owner 10-31: a WARNING on a paper tab (KEEL stale, NOT READY, HELD ...) is an outlined pill in its own token --warn, never the gold of a strategy line */
 .lg-warn-pill{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.04em;line-height:14px;padding:0 7px;border-radius:999px;border:1px solid var(--warn);color:var(--warn);white-space:nowrap;vertical-align:1px}
 .qbx-sh-seed{display:inline-block;font-size:9px;line-height:13px;padding:0 6px;border-radius:999px;border:1px dashed currentColor;white-space:nowrap;vertical-align:1px}
@@ -2854,7 +2856,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.67';
+const VERSION='96.68';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2875,6 +2877,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'96.68',date:'2026-12-14',notes:['LEDGER: a calendar day tap always lands on that day (a redraw arriving during the scroll used to stop it short); on a phone the open Webull row shows "unrealized" under its figure instead of running off the screen']},
 {v:'96.67',date:'2026-12-14',notes:['Cold PC store in the morning: the LEDGER boards and an open chart now fill in by themselves (about 20 s) once the PC data answers - no reload. The page keeps checking for the PC store, moves its live feeds back to it, re-reads an empty paper board, and a chart pane that failed reads again (a failed read is no longer remembered as "no bars"; a Webull trade no longer draws only the day before)']},
 {v:'96.66',date:'2026-12-14',notes:['Phone: the board tabs (NT8 PAPER / WEBULL PAPER) and Chart no longer hide under the status chips when backtest gauges appear, and the board you are on is always in view']},
 {v:'96.65',date:'2026-12-13',notes:['Explore speed sweep 2: about 25-40% less work per click again - no forced page layout for the tab row, columns re-measure only rows not seen before, per-row figures computed once per draw, number formatting cached, the row window sized to the screen','Explore: CHAT SWEEPS strategy counts match the table']},
@@ -24949,6 +24952,13 @@ function _hmCalBare(){try{return (window.innerWidth||0)>=1100;}catch(e){return f
 }
 // tap a calendar day: scroll the feed to that day's header and flash it; the table view (or a day the
 // search / chips hide) goes through the long-standing jump that widens the range and flashes the rows
+// ledger sweep 12-14: a calendar day tap scrolled smoothly; a redraw landing during the scroll (data arriving on an open board, which
+//   keeps the old scroll position) stopped it short - the list stayed where it was (the day 1,000 px below the window). The jump now
+//   checks where it ended and, if the day header is not at the top, finishes the move at once. find() re-reads the header (a redraw
+//   replaces it).
+function ledgerJumpCheck(find){
+  [700,1500].forEach(ms=>setTimeout(()=>{try{const e=find();if(!e||!e.isConnected)return;const t=e.getBoundingClientRect().top,h=window.innerHeight||800;
+    if(t<-8||t>Math.min(160,h*0.3))e.scrollIntoView({block:'start'});}catch(_e){}},ms));}
 function _hmJumpToDay(ds){
   const c=document.getElementById('hm-feed-container');
   // the list's day groups and the table's day header rows both carry [data-lgday]
@@ -24959,6 +24969,7 @@ function _hmJumpToDay(ds){
   el.scrollIntoView({behavior:'smooth',block:'start'});
   el.classList.remove('lg-flash');void el.offsetWidth;el.classList.add('lg-flash');
   setTimeout(()=>el.classList.remove('lg-flash'),1700);
+  ledgerJumpCheck(()=>{const k=document.getElementById('hm-feed-container');return k&&k.querySelector('[data-lgday="'+ds+'"]');});
 }
 // REAL on the shared stats (unify step 6): win / loss by the gross-or-net switch, money by the trade's own P&L,
 // trades marked IGNORE IN METRICS stay in net and drawdown only - the same split calcStats has always made
@@ -59448,7 +59459,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           model().display.forEach(r=>{if(r._cd===ds)sel.add(r.id);});
           draw();
           const g=document.querySelector('#'+ID+'-tl [data-lgday="'+ds+'"]');
-          if(g){g.scrollIntoView({behavior:'smooth',block:'start'});g.classList.remove('lg-flash');void g.offsetWidth;g.classList.add('lg-flash');setTimeout(()=>g.classList.remove('lg-flash'),1700);}
+          if(g){g.scrollIntoView({behavior:'smooth',block:'start'});g.classList.remove('lg-flash');void g.offsetWidth;g.classList.add('lg-flash');setTimeout(()=>g.classList.remove('lg-flash'),1700);
+            ledgerJumpCheck(()=>document.querySelector('#'+ID+'-tl [data-lgday="'+ds+'"]'));}
         };
         // ══ LEDGER step 9 on NT8 PAPER: the shared trade panel ══
         // A row click (onRow) opens ledgerTradePanelOpen for that trade id; window._ntPanelId holds the open trade. The panel lives in <body>,
@@ -64412,7 +64424,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const t=el||document.getElementById('qe-trades-section');
         if(!t)return;
         t.scrollIntoView({block:'start',behavior:'smooth'});
-        if(el){el.classList.remove('lg-flash');void el.offsetWidth;el.classList.add('lg-flash');setTimeout(()=>el.classList.remove('lg-flash'),1700);}
+        if(el){el.classList.remove('lg-flash');void el.offsetWidth;el.classList.add('lg-flash');setTimeout(()=>el.classList.remove('lg-flash'),1700);
+          ledgerJumpCheck(()=>document.querySelector('[data-qbday="'+ds+'"]'));}
       };
       content.querySelectorAll('[data-lgcalfold="qb"]').forEach(el=>{el.onclick=()=>{
         let o=window._qbCalOpen!=null?!!window._qbCalOpen:(window.innerWidth||1200)>600;
