@@ -2854,7 +2854,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.65';
+const VERSION='96.66';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2875,6 +2875,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'96.66',date:'2026-12-14',notes:['Phone: the board tabs (NT8 PAPER / WEBULL PAPER) and Chart no longer hide under the status chips when backtest gauges appear, and the board you are on is always in view']},
 {v:'96.65',date:'2026-12-13',notes:['Explore speed sweep 2: about 25-40% less work per click again - no forced page layout for the tab row, columns re-measure only rows not seen before, per-row figures computed once per draw, number formatting cached, the row window sized to the screen','Explore: CHAT SWEEPS strategy counts match the table']},
 {v:'96.64',date:'2026-12-13',notes:['LEDGER: a table header menu (sort / filter) near the bottom of the window opens above the header instead of running off the screen']},
 {v:'96.63',date:'2026-12-13',notes:['LEDGER fixes: the trade filter chips stay on one line (LOSSES had dropped below), on a phone REAL / NT8 PAPER / WEBULL PAPER can be tapped again (the status chips covered them), a sidebar taller than the window scrolls inside itself, WEBULL strategy pills are no longer cut in half, and closing a chart right after opening it no longer throws an error']},
@@ -27605,7 +27606,8 @@ function renderApp(){
     //   sub-tab can always be brought out from under the chips.
     // ledger sweep 12-13: a cluster wider than ~60% of the row (four gauges at 400 px = the whole row) covered REAL / NT8 PAPER /
     //   WEBULL PAPER and Chart at every scroll position: then it is not stuck at all and scrolls with the row like the tabs
-    const flow=!!(phone&&row&&st.parentElement===row&&st.getBoundingClientRect().width>row.clientWidth*0.6);
+    // ledger sweep 12-14: measured WITHOUT its own padding (8 sticky / 12 flowing) so a cluster right at the line cannot flip back and forth
+    const flow=!!(phone&&row&&st.parentElement===row&&(st.getBoundingClientRect().width-(parseFloat(getComputedStyle(st).paddingLeft)||0))>row.clientWidth*0.6);
     st.classList.toggle('tbstat-flow',flow);
     if(phone&&row&&st.parentElement===row&&!flow){
       let gap=row.querySelector('.tbstat-gap');
@@ -27614,6 +27616,11 @@ function renderApp(){
       else if(gap.nextElementSibling!==st)row.insertBefore(gap,st);
       gap.style.width=Math.ceil(st.getBoundingClientRect().width)+'px';
     }else{const g=w.querySelector('.tbstat-gap');if(g)g.remove();}
+    // ledger sweep 12-14: #tb-status / #tb-queue repaint in place (gauges come and go with the PC's backtests), so the cluster
+    //   grew AFTER this ran and the spacer kept its old width: NT8 PAPER / WEBULL PAPER / Chart sat under the chips at every
+    //   scroll position. Re-run whenever the cluster changes size.
+    if(window.ResizeObserver&&!st._psRO){st._psRO=1;let _lw=-1;new ResizeObserver(()=>{const cw=Math.round(st.getBoundingClientRect().width);
+      if(cw!==_lw){_lw=cw;requestAnimationFrame(()=>{if(st.isConnected&&typeof window._placeStat==='function')window._placeStat();});}}).observe(st);}
     // AND WHATEVER TAB YOU ARE ON IS THE ONE YOU CAN SEE. The strip is a sideways scroller by
     //   design, so on a phone the tabs past the third are off the side; landing on BUILDER and
     //   seeing LEDGER is what reads as a clipped tab. Bring the active one into view, in both rows.
@@ -27622,7 +27629,9 @@ function renderApp(){
         const a=sc.querySelector('.nav-btn.active,.active[data-tab],[data-hometab].active,.btn-ghost.on,[aria-current="page"]');
         if(a&&sc.scrollWidth>sc.clientWidth+1){
           const ar=a.getBoundingClientRect(),sr=sc.getBoundingClientRect();
-          if(ar.left<sr.left||ar.right>sr.right)sc.scrollLeft+=(ar.left-sr.left)-12;}});
+          // on the phone's second row the stuck chip cluster covers the right end: the visible part stops where it starts
+          const rEdge=(sc===row&&st.parentElement===row&&!flow)?Math.min(sr.right,st.getBoundingClientRect().left):sr.right;
+          if(ar.left<sr.left||ar.right>rEdge)sc.scrollLeft+=(ar.left-sr.left)-12;}});
     }catch(e){}
   }catch(e){}};
   const content=document.createElement('div');content.className='content';wrap.appendChild(content);
