@@ -2856,7 +2856,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.71';
+const VERSION='96.72';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -7424,10 +7424,11 @@ function _elDataHtml(){try{
     +tile('LAST BACKUP',H&&H.backup_h!=null?(H.backup_h.toFixed(1)+' h ago'):'—')+'</div>';
   if(H){
     h+='<div style="background:var(--bg2);border-radius:8px;padding:12px;font-size:10px;color:var(--text3);line-height:1.9;margin-top:8px">'
+      // (PC sweep 12-14) the rows wrap on a phone: 190+70+70 px columns and 'read from Firestore' ran the page sideways to 436 px at 400
       +H.held.map(function(c){const live=(_elL.colls||[]).indexOf(c.coll)>=0;
-        return '<div style="display:flex;gap:10px"><span style="min-width:190px;color:var(--text4)">'+esc(c.name)+'</span><span style="min-width:70px;text-align:right;color:var(--text)">'+num(c.n)+'</span><span style="min-width:70px;text-align:right">'+c.mb.toFixed(1)+' MB</span><span style="color:var(--text5)">'+(live?'read from this PC':'read from Firestore')+'</span></div>';}).join('')+'</div>';
+        return '<div style="display:flex;flex-wrap:wrap;column-gap:10px"><span style="min-width:190px;color:var(--text4)">'+esc(c.name)+'</span><span style="min-width:70px;text-align:right;color:var(--text)">'+num(c.n)+'</span><span style="min-width:70px;text-align:right">'+c.mb.toFixed(1)+' MB</span><span style="color:var(--text5)">'+(live?'read from this PC':'read from Firestore')+'</span></div>';}).join('')+'</div>';
     h+='<div style="background:var(--bg2);border-radius:8px;padding:12px;font-size:10px;color:var(--text3);line-height:1.9;margin-top:8px"><div style="color:var(--text4);margin-bottom:2px">Latest changes</div>'
-      +(D.recent.length?D.recent.map(function(c){return '<div style="display:flex;gap:10px"><span style="min-width:90px;color:var(--text5)">'+ago(c.ts)+'</span><span>'+esc(c.path)+(c.op==='delete'?' (removed)':'')+'</span></div>';}).join(''):'none yet')+'</div>';
+      +(D.recent.length?D.recent.map(function(c){return '<div style="display:flex;gap:10px"><span style="min-width:90px;color:var(--text5)">'+ago(c.ts)+'</span><span style="overflow-wrap:anywhere;min-width:0">'+esc(c.path)+(c.op==='delete'?' (removed)':'')+'</span></div>';}).join(''):'none yet')+'</div>';
   }
   h+='<div style="font-size:9px;color:var(--text5);margin-top:6px"><a href="http://127.0.0.1:8791/" target="_blank" rel="noopener" style="color:var(--text4)">Open the plain data browser</a> (every item on the PC, searchable).</div>';
   return h;
