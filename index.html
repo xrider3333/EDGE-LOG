@@ -2856,7 +2856,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.68';
+const VERSION='96.69';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -7702,6 +7702,10 @@ function _elLocalOk(wait){
 // more patience (one shared check, up to 15 s) before it falls back to Firestore.
 function _elLocalBack(){try{
   _elResync();
+  // (PC sweep 12-14) the PC tab's two reads failed while the store was away and backed off (30 s / 20 s): it showed 'Could not read'
+  //   for ~17 s after the store answered. They read again now.
+  window._qtFailAt=0;window._elDataAt=0;
+  if(activeTab==='augur'&&augurSub==='pc'&&typeof loadQuiet==='function'){loadQuiet(null,true);renderApp();}
   try{window.dispatchEvent(new Event('el-local-back'));}catch(_e){}
   if(window._paperLoaded&&!window._paperLoading&&(window._paperErr||!(window._paperTrades||[]).length)&&typeof loadPaper==='function')loadPaper(null,true);
   if(window._qqqPaperLoaded&&!window._qqqPaperLoading&&(window._qqqPaperErr||!window._qqqPaper)&&typeof loadQqqPaper==='function')loadQqqPaper(null,true);
@@ -9627,7 +9631,9 @@ function bdAct(rid,act){
            mine:['needs-you','owner needs to do this '+md]}[act];
   if(!A)return;
   window._bdSaving=rid;window._bdActErr=null;renderApp();
-  const wr={statusText:A[1],updated_at:(new Date()).toISOString().slice(0,19).replace('T',' '),
+  // (board sweep 12-14) stamped in UTC WITH its Z, as tools/board.py writes it: the zoneless '2026-12-14 15:40:00' it used to
+  //   write was read back as MST, so a row the owner had just answered sat 7 h in the future ('last change 0 s ago' all morning)
+  const wr={statusText:A[1],updated_at:(new Date()).toISOString().slice(0,19)+'Z',
             updated_by:'owner (web)'};
   if(A[0])wr.status=A[0];
   else {wr.confirmedAt=(new Date()).toISOString();wr.confirmedBy='owner (web)';}
@@ -9773,7 +9779,8 @@ function boardHtml(){
       +'<span style="font-size:12px;font-weight:600;color:var(--text);flex:1;min-width:180px">'+esc(r.title||'')+'</span>';
     if(nums)x+='<span style="font-size:var(--fsxs);color:var(--text3);font-variant-numeric:tabular-nums;white-space:nowrap">'
       +['roc','dd5','ddpct','sortino'].map(key=>(r[key]==null||r[key]==='')?'\u2013':esc(r[key])).join(' \u00b7 ')+'</span>';
-    x+='<span style="font-size:var(--fsxs);color:'+C[d[0]]+';white-space:nowrap">'+esc(r.statusText||wordOf(r))+'</span>'
+    // (board sweep 12-14) a long status wraps inside its row: nowrap ran 1,000-px lane notes past the row and, on a phone, the page sideways
+    x+='<span style="font-size:var(--fsxs);color:'+C[d[0]]+';overflow-wrap:anywhere;min-width:0">'+esc(r.statusText||wordOf(r))+'</span>'
       +'</div>';
     return x+(open?why(r):'');}
   const list=(rows,none,nums,step)=>rows.length?rows.map(r=>row(r,false,nums,step)).join('')
@@ -9788,7 +9795,7 @@ function boardHtml(){
       +dot(r)+'<span style="font-weight:700;color:var(--text4);min-width:34px;font-size:var(--fsxs)">'+esc(tabOf(r)==='LIVE'?stepOf(r):lab(r))+'</span>'
       +chip(r)
       +'<span style="flex:1;min-width:160px;color:var(--text)">'+esc(r.title||'')+'</span>'
-      +'<span style="font-size:var(--fsxs);color:var(--red)">'+esc(r.statusText||'NEEDS YOU')+'</span></div>';}).join('')
+      +'<span style="font-size:var(--fsxs);color:var(--red);overflow-wrap:anywhere;min-width:0">'+esc(r.statusText||'NEEDS YOU')+'</span></div>';}).join('')
     +'</div>');
   if(boardSub==='board'){
     h+=needBox();
@@ -9864,6 +9871,11 @@ function pcDashHtml(){
     if(!isFinite(t))return null;return Math.max(0,Math.round((Date.now()-t)/1000));};
   const agoTx=s=>(s==null)?'never':((s<90)?(s+' s ago'):((s<5400)?(Math.round(s/60)+' min ago'):(Math.round(s/3600)+' h ago')));
   const seen=S?age(S.runner_seen_at):null;
+  // (PC sweep 12-14) the runner writes its quiet window in UTC ('2026-12-14T16:00:00Z'); read out raw it said 'lifts at 16:00' for
+  //   a 09:00 MST end. Shown in this computer's own clock, with its zone, and the date only when it is not today.
+  const clk=iso=>{const t=Date.parse(String(iso).replace(' ','T'));if(!isFinite(t))return String(iso);const d=new Date(t);
+    const o={hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZoneName:'short'};if(d.toDateString()!==new Date().toDateString()){o.month='short';o.day='numeric';}
+    try{return d.toLocaleString('en-US',o);}catch(e){return String(iso);}};
   const stale=(seen==null)||(seen>180);
   const quiet=!!(S&&S.quiet);
   const list=(a,none)=>{const x=Array.isArray(a)?a.filter(v=>v!=null&&v!==''):[];
@@ -9883,7 +9895,7 @@ function pcDashHtml(){
     +'<div style="font-size:20px;font-weight:700;color:'+(quiet?'var(--yellow)':'var(--text)')+'">'+(quiet?'QUIET':'RUNNING NORMALLY')+'</div>'
     +'<div style="font-size:10px;color:var(--text3);line-height:1.6;margin-top:3px">'
     +(S?(quiet
-          ?('Heavy work is held back'+(S.why?(' because of '+esc(S.why)):'')+(S.since?(', since '+esc(S.since)):'')+(S.until?('. It lifts at '+esc(S.until)):'. It stays until it is switched off.'))
+          ?('Heavy work is held back'+(S.why?(' because of '+esc(S.why)):'')+(S.since?(', since '+esc(clk(S.since))):'')+(S.until?('. It lifts at '+esc(clk(S.until))):'. It stays until it is switched off.'))
           :'The runner is claiming jobs and running refreshes as usual.')
         :'Unknown until the runner writes its state.')
     +'</div></div>'
@@ -27276,6 +27288,12 @@ const ML_RESEARCH_ROWS=[
 {n:'Standalone xgboost model',d:'2026-09-24',v:'DEAD',led:'2.17',t:'xgboost on 24 causal features at every 30-minute mark (10:00-15:30), refit yearly on past years only, trading the predicted sign.',r:'Best cell MAR 0.39 over 2016-25 vs 1.09 for a plain noise-momentum rule on the same decisions.',l:[['model','tools/rocfrontier/wf_model.py']]},
 {n:'ML overlays: gate, tilt, hybrid',d:'2026-08',v:'DEAD',led:'2.10',t:'Learned trade scores used to skip trades (gate), resize them (tilt) or both (hybrid).',r:'The original gate edge was a look-ahead leak, now fixed; as a size tilt, 0 of 12 forms cleared on causal scores.',l:[]},
 ];
+// (PAPERS sweep 12-14) the stack page grew past the frame's fixed 1,500 px (1,968 at 1500 wide): its last ~470 px sat behind a
+//   second scrollbar inside the frame. The frame now takes the height of the page it holds, and follows it (side / stack, width).
+function _stackFit(f){try{const d=f.contentDocument,w=f.contentWindow;if(!d||!d.body)return;
+  const fit=()=>{const h=Math.ceil(d.body.getBoundingClientRect().height);if(h>100){f.style.minHeight='0';f.style.height=(h+2)+'px';}};
+  fit();try{new w.ResizeObserver(fit).observe(d.body);}catch(e){w.addEventListener('resize',fit);}
+}catch(e){}}
 function mlResearchHtml(){
   const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const href=p=>/^https?:\/\//.test(p)?p:ML_RESEARCH_GH+p;
@@ -54503,7 +54521,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       // ML RESEARCH first and open (owner 10-11): the stack frame below is 1500px tall, so anything under it is off-screen
       body=mlResearchHtml()+'<div class="lbl" style="margin-bottom:6px;display:flex;justify-content:space-between;align-items:center">EDGELOG BACKTESTING STACK<a href="method_stack.html" target="_blank" style="font-size:var(--fsxs);letter-spacing:1px;color:var(--blue);text-decoration:none">OPEN FULL PAGE ↗</a></div>'
         +'<div style="font-size:var(--fsxs);color:var(--text3);line-height:1.6;margin:0 2px 10px">The 7-stage backtest pipeline and the roadmap of validation &amp; model-building methods — <span style="color:var(--green)">green = live in EDGELOG</span>, <span style="color:var(--yellow)">amber = planned</span>. Updated as each piece ships.</div>'
-        +'<iframe id="stack-frame" src="method_stack.html#'+(_ap.stackView==='side'?'side':'stack')+'" title="Method Stack" style="width:100%;height:calc(100vh - 230px);min-height:1500px;border:1px solid var(--border);border-radius:10px;background:var(--bg)"></iframe>'
+        +'<iframe id="stack-frame" src="method_stack.html#'+(_ap.stackView==='side'?'side':'stack')+'" title="Method Stack" onload="_stackFit(this)" style="width:100%;height:calc(100vh - 230px);min-height:1500px;border:1px solid var(--border);border-radius:10px;background:var(--bg)"></iframe>'
         ;
     }else if(augurSub==='board'){
       // the LIVE board (owner 10-30). loadBoard attaches onSnapshot ONCE and every later change
