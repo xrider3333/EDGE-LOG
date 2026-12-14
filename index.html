@@ -432,6 +432,9 @@ button{cursor:pointer;font-family:'JetBrains Mono',monospace;border:none;transit
    here so a stale collapsed strip does not get stretched into a blank full-width tile before
    the next re-render restores its real content -- its chip is left visible (not hidden like the
    explicit 2x2/1 rules above) as a recovery tap target. */
+/* ANALYTICS ON A PHONE (tab sweep 12-14): the breakdown cards (3 across), KPI SCORES | AI ANALYSIS and BY SYMBOL | BY SETUP
+   (2 across) kept their desktop columns at 400 px - the page scrolled sideways to 1,090 px. One card per row on a phone. */
+@media (max-width:700px){.an-grid{grid-template-columns:minmax(0,1fr)!important}}
 @media (max-width:700px){
   #res-detail[data-repcols] [data-colskey]{display:grid!important;grid-template-columns:1fr!important;gap:12px!important}
   #res-detail[data-repcols] [data-colskey] [data-s1col]:not([data-s1cs]){flex:none!important;min-width:0!important;max-width:none!important;width:100%!important}
@@ -1439,6 +1442,10 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
 /* owner 11-17: a sub-tab row (REAL / NT8 PAPER / WEBULL PAPER, BUILDER / LIBRARY, ...) is ATTACHED to its parent tab row: same band,
    no gap, no line between them - site wide, every tab that has sub-tabs uses this one rule */
 .nav-subrow{display:flex;gap:2px;align-items:center;flex-wrap:nowrap;padding:3px 14px 6px;margin-top:-1px;background:var(--bg1);border-bottom:1px solid var(--border);position:sticky;top:46px;z-index:98;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+/* NET / GROSS ON A PHONE (tab sweep 12-14): _placeStat moves the toggle to the front of this row, and as a flex item with overflow:hidden
+   it shrank to 2 px whenever the row was wider than the screen (every tab at 400 px): NET and GROSS sat under the next pills and could
+   not be seen or tapped. The row scrolls sideways, so nothing in it needs to shrink. */
+.nav-subrow>.tbnet{flex:0 0 auto}
 .nav-subrow::-webkit-scrollbar{height:0;display:none}
 .lg-frame{max-width:1320px;margin:0 auto;box-sizing:border-box}
 .lg-frame-top,.lg-frame-side,.lg-frame-side-in,.lg-frame-rest{min-width:0}
@@ -2856,7 +2863,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.74';
+const VERSION='96.75';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -27613,8 +27620,10 @@ function renderApp(){
   // least one broker is tagged on trades. Right-aligned; clicking sets the global scope.
   const _brokers=[...new Set(trades.map(t=>t.broker).filter(Boolean))].sort();
   let _acctTog='';
+  // tab sweep 12-14: the lit ACCOUNT pill carries the .on marker too, so the phone's bring-the-active-pill-into-view finds it (with NET /
+  //   GROSS full width again the scope pills start under the stuck status chips at 400 px - ALL loaded hidden)
   if(_master==='log'&&_brokers.length&&activeTab!=='home'){
-    const _pill=(v,l)=>`<button class="btn-ghost" onclick="setBroker('${String(v).replace(/'/g,"\\'")}')" title="Show ${l} only" style="padding:3px 9px;font-size:var(--fsxs);border-radius:6px;${activeBroker===v?'background:var(--green);color:#04120d;font-weight:600':'color:var(--text4)'}">${l}</button>`;
+    const _pill=(v,l)=>`<button class="btn-ghost${activeBroker===v?' on':''}" onclick="setBroker('${String(v).replace(/'/g,"\\'")}')" title="Show ${l} only" style="padding:3px 9px;font-size:var(--fsxs);border-radius:6px;${activeBroker===v?'background:var(--green);color:#04120d;font-weight:600':'color:var(--text4)'}">${l}</button>`;
     _acctTog=`<span style="margin-left:auto;display:flex;gap:3px;align-items:center"><span class="lbl" style="font-size:8px;margin-right:3px">ACCOUNT</span>${_pill('','ALL')}${_brokers.map(b=>_pill(b,b)).join('')}</span>`;
   }
   // TABS-NAV COLLAPSE (2026-09-26): ?oldtabs=1 shows the full pre-collapse strips
@@ -29015,7 +29024,7 @@ function renderApp(){
         })();
         const breakdownGrid=document.createElement('div');
         breakdownGrid.id='an-breakdown-grid';
-        breakdownGrid.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px';
+        breakdownGrid.className='an-grid';breakdownGrid.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px';
         breakdownGrid.innerHTML=`
           <div class="section">${stackBar('MONTHLY', Object.entries(S.monthly).sort(([a],[b])=>b>a?1:-1).slice(0,8).map(([m,d])=>({label:new Date(m+'-01T12:00:00').toLocaleString('en',{month:'short'}).toUpperCase(),count:d.trades,wins:d.wins,pnl:d.pnl})))}</div>
           <div class="section">${stackBar('BY SYMBOL', Object.entries(S.syms).sort(([,a],[,b])=>b.pnl-a.pnl).map(([sym,s])=>({label:sym,count:s.count,wins:s.wins,pnl:s.pnl})))}</div>
@@ -29126,7 +29135,7 @@ function renderApp(){
       const kelly=S.kelly||0,halfKelly=S.halfKelly||0,er=S.expectancyRatio||0;
       const advice={'WIN RATE':'Too many trades are losing. Be more selective — only take A/B grade setups that match your best-performing type.','PROFIT FACTOR':'Gross profit does not exceed gross loss enough. Cut losses faster (tighter stops) or let winners run longer.','EXP VALUE':'EV is the composite of WR and R:R. Fix whichever of those two is worse first.','RISK:REWARD':'Average loss exceeds average win. Set a minimum 1.5R target before entering any trade.','SHARPE':'Returns are inconsistent relative to their size. Reduce overtrading and take only high-grade setups.','FEE DRAG':'Commissions are eating too much gross profit. Reduce frequency or negotiate lower fees.','DRAWDOWN':'Drawdown is high relative to profits. Implement a daily loss limit and reduce size during losing streaks.'};
       const summDiv=document.createElement('div');
-      summDiv.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px';
+      summDiv.className='an-grid';summDiv.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px';
       summDiv.innerHTML=`
         <div style="display:flex;flex-direction:column;gap:8px">
           <!-- KPI scores strip -->
@@ -29225,7 +29234,7 @@ function renderApp(){
             ${[['EXP VALUE','WR×AvgWin − LossRate×AvgLoss. North star. Fix this last — fix its components first.','#00e5a0'],['PROFIT FACTOR','Gross profit ÷ gross loss. >1.5 healthy, >2 excellent.','#4a9eff'],['WIN RATE','% of trades profitable. Below 40% critical without very high R:R.','#f5c842'],['RISK:REWARD','AvgWin ÷ AvgLoss. Target 1.5R+ minimum per trade.','#a78bfa'],['SHARPE','Risk-adjusted return annualized. >1 acceptable, >2 good.','#4a9eff'],['CONSISTENCY','Long streaks = overtrading or rule breaks.','#f5c842'],['FEE DRAG','Commissions as % gross. >15% = significant drag.','#f5c842'],['DRAWDOWN','Recovery factor = Net ÷ MaxDD. >2 is healthy.','#ff3d5a']].map(([n,d,c])=>`<div style="background:var(--bg3);border:1px solid var(--border2);padding:7px 10px"><div style="font-size:var(--fsxs);color:${c};margin-bottom:2px">${n}</div><div style="font-size:9px;color:var(--text4);line-height:1.6">${d}</div></div>`).join('')}
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="an-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
           <div class="section">
             <div class="sec-hd">BY SYMBOL (detailed)</div>
             <table><thead><tr><th>SYM</th><th>TRADES</th><th>WR</th><th>GROSS</th><th>FEES</th><th>NET</th></tr></thead><tbody>
@@ -29319,7 +29328,7 @@ function renderApp(){
             ${[['EXP VALUE','WR×AvgWin − LossRate×AvgLoss. North star. Fix this last — fix its components first.','#00e5a0'],['PROFIT FACTOR','Gross profit ÷ gross loss. >1.5 healthy, >2 excellent.','#4a9eff'],['WIN RATE','% of trades profitable. Below 40% critical without very high R:R.','#f5c842'],['RISK:REWARD','AvgWin ÷ AvgLoss. Target 1.5R+ minimum per trade.','#a78bfa'],['SHARPE','Risk-adjusted return annualized. >1 acceptable, >2 good.','#4a9eff'],['CONSISTENCY','Long streaks = overtrading or rule breaks.','#f5c842'],['FEE DRAG','Commissions as % gross. >15% = significant drag.','#f5c842'],['DRAWDOWN','Recovery factor = Net ÷ MaxDD. >2 is healthy.','#ff3d5a']].map(([n,d,c])=>`<div style="background:var(--bg3);border:1px solid var(--border2);padding:7px 10px"><div style="font-size:var(--fsxs);color:${c};margin-bottom:2px">${n}</div><div style="font-size:9px;color:var(--text4);line-height:1.6">${d}</div></div>`).join('')}
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="an-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
           <div class="section">
             <div class="sec-hd">BY SYMBOL (detailed)</div>
             <table><thead><tr><th>SYM</th><th>TRADES</th><th>WR</th><th>GROSS</th><th>FEES</th><th>NET</th></tr></thead><tbody>
@@ -66175,12 +66184,20 @@ try{document.addEventListener('scroll',function(ev){const t=ev.target;if(!t||t==
   const _sy=window.scrollY||document.documentElement.scrollTop||0;
   // owner 11-18: inner scroll boxes (the paper boards' trade table scrolls on its own) keep their place across a refresh too. Only boxes the
   // reader actually scrolled are tracked (a capture listener below), found again after the redraw by tag + classes + order
-  const _isv=[];try{(window._elScrolled||[]).forEach(function(e){if(e.isConnected&&(e.scrollTop>0||e.scrollLeft>0)&&e.className){
+  // tab sweep 12-14 (perf): a restore still waiting for its frame (two renders in one task) is carried over as it is - its boxes are new
+  //   and still at 0, so reading them would lose the place
+  const _isv=[];if(window._elIsvPend){Array.prototype.push.apply(_isv,window._elIsvPend);window._elIsvPend=null;}
+  else try{(window._elScrolled||[]).forEach(function(e){if(e.isConnected&&(e.scrollTop>0||e.scrollLeft>0)&&e.className){
     const sel=e.tagName.toLowerCase()+'.'+String(e.className).trim().split(/\s+/).map(function(c){return CSS.escape(c);}).join('.');
     _isv.push([sel,Array.prototype.indexOf.call(document.querySelectorAll(sel),e),e.scrollTop,e.scrollLeft]);}});}catch(_i0){}
   const r=_raw.apply(this,arguments);
-  try{if(_isv.length&&_tabB===activeTab&&_subB===(typeof augurSub!=='undefined'?augurSub:null)){window._elScrolled=[];_isv.forEach(function(v){
-    const e=document.querySelectorAll(v[0])[v[1]];if(e){e.scrollTop=v[2];e.scrollLeft=v[3];window._elScrolled.push(e);}});}}catch(_i1){}
+  // tab sweep 12-14 (perf, MANAGER OK): setting scrollTop / scrollLeft right after the redraw forced a full layout of the new page INSIDE
+  //   this task (the phone's second row is always a scrolled box), so the redraw and its layout became one long task - LIBRARY 176-269 ms
+  //   at 400 px. The boxes are put back in the next animation frame instead: that runs before the frame is painted (no flash) and the
+  //   layout happens once, in the frame. The window's own scroll below stays here - callers do renderApp() then scrollTo themselves.
+  try{if(_isv.length&&_tabB===activeTab&&_subB===(typeof augurSub!=='undefined'?augurSub:null)){window._elScrolled=[];window._elIsvPend=_isv;
+    requestAnimationFrame(function(){try{if(window._elIsvPend!==_isv)return;window._elIsvPend=null;_isv.forEach(function(v){
+      const e=document.querySelectorAll(v[0])[v[1]];if(e){e.scrollTop=v[2];e.scrollLeft=v[3];window._elScrolled.push(e);}});}catch(_i2){}});}}catch(_i1){}
   // Same view as before => an in-place update, so keep the reader where they were.
   // A genuine tab / sub-tab change still lands at the top.
   if(_sy>0&&_tabB===activeTab&&_subB===(typeof augurSub!=='undefined'?augurSub:null)){
