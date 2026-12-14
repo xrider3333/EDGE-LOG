@@ -2856,7 +2856,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.73';
+const VERSION='96.74';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -27279,7 +27279,10 @@ function _tbSwap(id,html){try{const el=document.getElementById(id);if(!el)return
 //   redrew the whole app - the board was rebuilt back to back for as long as a job ran. On those screens a tick now redraws
 //   only what it changes: the queue dials, the NT GATE chip, or nothing (a Webull sync shows on the trading log only).
 function _onResTables(){try{return activeTab==='augur'&&!!document.querySelector('table[data-retbl]');}catch(e){return false;}}
-function _jobsRedraw(){if(activeTab!=='augur')return;if(_onResTables()&&_tbSwap('tb-queue',_tbQueueHtml()))return;renderApp();}
+// (PAPERS sweep 12-14) PAPERS / REFERENCE draw nothing from the job feed either, and a full redraw there rebuilt the backtesting-stack
+//   frame - it reloaded every ~20 s while a job ran: the pill the owner had opened closed and the page height jumped. A tick
+//   swaps the queue dials only.
+function _jobsRedraw(){if(activeTab!=='augur')return;if((_onResTables()||augurSub==='research'||augurSub==='ref')&&_tbSwap('tb-queue',_tbQueueHtml()))return;renderApp();}
 // ── ML RESEARCH (RESEARCH tab, the first section, OPEN by default - no fold). Owner 2026-10-11: "add our ML
 //    researched/links etc to the research section of our site and make sure that tab is opened".
 //    DATA-DRIVEN: one row per study, newest first. A lane adds a study with a ONE-LINE EDIT - copy a row, keep the
