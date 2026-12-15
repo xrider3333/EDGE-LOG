@@ -34,7 +34,9 @@ Firestore SDK's own write path in this process (the same place api/fs_usage.py c
     most `every` seconds behind the PC for that doc - keep `every` under each reader's stale limit.
 
   "server" / "publish": the primary runner also hosts the local HTTP server and the one publisher
-    (tools/fs_mirror_server.py).
+    (tools/fs_mirror_server.py). "standalone" (store scope 12-15): the HTTP server is its own
+    process instead; the runner only guards it (launches it when nothing answers 8791, serves 8791
+    itself after GUARD_GRACE if it still does not). Publisher + live feed stay here either way.
 
 SWITCHES: <EDGELOG_HOME>/fs_mirror/config.json  {"server": true, "publish": true,
   "write_through": true, "dedupe": false}  - every switch defaults to OFF, so this file is inert
@@ -67,7 +69,7 @@ def _fm():
 
 def config():
     cfg = {"server": False, "publish": False, "write_through": False, "dedupe": False, "live": False,
-           "local_reads": False, "throttle": {}}
+           "local_reads": False, "standalone": False, "throttle": {}}
     if os.environ.get("EDGELOG_FS_LOCAL") == "0":
         return cfg
     if "pytest" in sys.modules and not os.environ.get("EDGELOG_FS_MIRROR_DB"):
@@ -381,6 +383,18 @@ def uninstall():
         undo()
 
 
+def launch_store():
+    """Start the standalone 8791 store through C:\\EdgeLog\\detach.py (a Task Scheduler parent, so
+    it outlives this runner and the Claude app). It steps aside if one is already serving."""
+    import subprocess
+    home = os.environ.get("EDGELOG_HOME") or r"C:\EdgeLog"
+    repo = os.path.dirname(_TOOLS)
+    subprocess.run([sys.executable, os.path.join(home, "detach.py"), "store8791", "--cwd", repo,
+                    "--log", os.path.join(home, "store8791.log"), "--",
+                    sys.executable, "-u", os.path.join("tools", "fs_mirror_server.py"), "--port", "8791", "--wait"],
+                   capture_output=True, text=True, timeout=60, check=True)
+
+
 def start(db, primary=True, log=print):
     """Called once by the runner after its Firestore client exists. Never raises."""
     try:
@@ -389,7 +403,10 @@ def start(db, primary=True, log=print):
             if _TOOLS not in sys.path:
                 sys.path.insert(0, _TOOLS)
             import fs_mirror_server as srv
-            if cfg.get("server"):
+            if cfg.get("server") and cfg.get("standalone"):
+                srv.guard(launch_store, log=log)        # the store is its own process; the runner keeps it up
+                log("[mirror] local server: standalone process (runner guard ON, fallback = serve here)")
+            elif cfg.get("server"):
                 srv.serve_in_thread(log=log)
             if cfg.get("publish"):
                 threading.Thread(target=srv.publish_loop, args=(db,),

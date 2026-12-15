@@ -63,7 +63,7 @@ def _pass(db, n=3, pnl=1.0, boom=False):
 def test_off_by_default_changes_nothing(env):
     db, sent = env
     assert fs_local.config() == {"server": False, "publish": False, "write_through": False, "dedupe": False, "live": False, "local_reads": False,
-                                 "throttle": {}}
+                                 "standalone": False, "throttle": {}}
     fs_local.install(log=lambda m: None)
     _pass(db)
     _pass(db)

@@ -257,14 +257,22 @@ class LiveFeed(object):
                 self.log("[mirror] live feed %s: attaching again" % coll)
                 self._attach(coll, q, mode)
         if con is not None:
-            try:
-                ok = [c for c, st in LIVE.items() if st.get("ok")]
-                with con:
-                    fs_mirror.begin(con)
-                    con.execute("DELETE FROM live")
-                    con.executemany("INSERT INTO live(coll, at) VALUES(?,?)", [(c, time.time()) for c in ok])
-            except Exception:
-                pass
+            self.stamp(con)
+
+    def stamp(self, con):
+        """Stamp each healthy feed in the `live` table (a closed listener is not healthy). The page's
+        whoami reads these stamps too - the 8791 store may run in its own process (store scope
+        12-15) - so they are renewed every STAMP_EVERY by their own thread, not only on a publisher
+        pass that a long read-whole can hold up for minutes."""
+        try:
+            ok = [c for c, st in LIVE.items() if st.get("ok") and not st.get("redo")
+                  and not getattr((self.watches.get(c) or (None, None, None))[2], "_closed", False)]
+            with con:
+                fs_mirror.begin(con)
+                con.execute("DELETE FROM live")
+                con.executemany("INSERT INTO live(coll, at) VALUES(?,?)", [(c, time.time()) for c in ok])
+        except Exception:
+            pass
 
     def stop(self):
         for _q, _m, w in self.watches.values():
@@ -276,12 +284,21 @@ class LiveFeed(object):
             st["ok"] = False
 
 
+LIVE_MAX_AGE = 150.0                   # a `live` stamp older than this = that feed is not known healthy (as api/fs_local.py)
+
+
 def local_colls(con):
     """Collections a page may read from here instead of Firestore: read whole at least once, and -
-    where other machines write them - with the live feed attached right now."""
+    where other machines write them - with the live feed attached right now. The feed runs in the
+    primary runner; this server may be its own process (store scope 12-15), where LIVE is empty -
+    so a feed also counts as attached when the runner stamped it healthy in the `live` table within
+    LIVE_MAX_AGE. Without that a standalone store would drop meta / board / trades / ... from
+    `local` and every tab would read them from Firestore (the 50k/day quota)."""
     need = set(LIVE_FULL) | set(LIVE_WINDOW) | {"backtests"}
     have = [r["coll"] for r in con.execute("SELECT coll FROM pulls")]
-    return sorted(c for c in have if c not in need or (LIVE.get(c) or {}).get("ok"))
+    now = time.time()
+    fresh = {r["coll"] for r in con.execute("SELECT coll, at FROM live") if now - (r["at"] or 0) <= LIVE_MAX_AGE}
+    return sorted(c for c in have if c not in need or c in fresh or (LIVE.get(c) or {}).get("ok"))
 
 
 def doc_fields(con, p, names):
@@ -468,6 +485,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self._guard():
             return
         parts, q = self._route()
+        if parts == ["v1", "ping"]:                 # who serves 8791 - answered without the store
+            return self._send(200, dict(SERVED, ok=True, store="edgelog"))
         con = reader()
         try:
             if parts == [""]:
@@ -668,17 +687,45 @@ def warm_bars(log=print, delay=None):
     return t
 
 
-def serve_in_thread(port=PORT, log=print):
+SERVED = {"mode": "runner", "pid": os.getpid(), "since": time.time()}   # /v1/ping
+
+
+def serve_in_thread(port=PORT, log=print, mode="runner"):
     """Start the server on a daemon thread. Returns it, or None when the port is taken."""
     try:
         srv = make_server(port)
     except OSError as e:
         log("[mirror] local server NOT started on 127.0.0.1:%s (%s)" % (port, e))
         return None
+    SERVED.update(mode=mode, pid=os.getpid(), since=time.time())
     threading.Thread(target=srv.serve_forever, daemon=True, name="fs-mirror-server").start()
     log("[mirror] local server: ON at http://127.0.0.1:%s" % port)
     warm_bars(log)
     return srv
+
+
+STAMP_EVERY = 30.0
+
+
+def _stamp_loop(feed, stop, every=None):
+    """Keep the `live` stamps current between publisher passes (see LiveFeed.stamp). Local only."""
+    con = None
+    try:
+        while not stop.wait(STAMP_EVERY if every is None else every):
+            try:
+                if con is None:
+                    con = fs_mirror.connect()
+                feed.stamp(con)
+            except Exception:
+                if con is not None:
+                    try:
+                        con.close()
+                    except Exception:
+                        pass
+                con = None
+    finally:
+        if con is not None:
+            con.close()
 
 
 def publish_loop(db, stop=None, every=PUBLISH_EVERY, log=print, live=False):
@@ -704,6 +751,7 @@ def publish_loop(db, stop=None, every=PUBLISH_EVERY, log=print, live=False):
                 feed.check(c0)
             finally:
                 c0.close()
+            threading.Thread(target=_stamp_loop, args=(feed, stop), daemon=True, name="fs-mirror-stamp").start()
         except Exception as e:
             log("[mirror] live feed NOT started: %s: %s" % (type(e).__name__, e))
             feed = None
@@ -764,12 +812,140 @@ def publish_loop(db, stop=None, every=PUBLISH_EVERY, log=print, live=False):
                 con.close()
 
 
+# ---- THE STORE IN ITS OWN PROCESS (store scope 12-15, step 3) -------------------------------------
+# In the runner the server shared one GIL with boot chores, paper EOD and 11 listener streams: a
+# doc read that takes ms alone took 1-30 s there. With "standalone": true in config.json the store
+# runs as its own process (`--wait`, below; started at logon by Startup\EdgeLogStore8791.vbs and,
+# when it is not answering, by the runner's guard through C:\EdgeLog\detach.py). The publisher and
+# the live feed STAY in the primary runner (one publisher, one listener set; whoami reads their
+# health from the `live` table stamps). If the standalone store does not answer, the guard serves
+# 8791 from the runner as before - the site never silently loses its local data.
+GUARD_EVERY = 30.0                     # the runner's guard looks this often
+GUARD_GRACE = 90.0                     # standalone store missing this long -> the runner serves 8791 itself
+RELAUNCH_EVERY = 300.0                 # at most one launch of the standalone store per this
+
+
+def probe(port=PORT, timeout=5.0):
+    """Who answers 127.0.0.1:<port>: the /v1/ping mode ('standalone', 'runner', ...), 'edgelog' for a
+    store too old to have /v1/ping, 'busy' for a socket that took the connection but did not answer
+    in time, or None when nothing listens."""
+    import socket
+    import urllib.error
+    import urllib.request
+    try:                                 # (a refused connect takes ~2 s on Windows: it is retried)
+        socket.create_connection(("127.0.0.1", int(port)), timeout=timeout).close()
+    except OSError:
+        return None
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:%d/v1/ping" % int(port), timeout=timeout) as r:
+            j = json.loads(r.read().decode("utf-8") or "{}")
+            return (j.get("mode") or "edgelog") if j.get("store") == "edgelog" else "other"
+    except urllib.error.HTTPError as e:
+        return "edgelog" if "edgelog-mirror" in (e.headers.get("Server") or "") else "other"
+    except ConnectionError:
+        return None
+    except urllib.error.URLError as e:
+        return None if isinstance(e.reason, ConnectionError) else "busy"
+    except OSError:
+        return "busy"
+
+
+def guard(launch, log=print, stop=None, port=PORT, every=None, grace=None, probe_fn=None, serve_fn=None):
+    """The primary runner's side of a standalone store: keep it answering, or serve 8791 here.
+    launch() starts the standalone process (detached). Runs on a daemon thread; never raises."""
+    stop = stop or threading.Event()
+    probe_fn = probe_fn or probe
+    serve_fn = serve_fn or (lambda: serve_in_thread(port, log=log, mode="runner-fallback"))
+    st = {"srv": None, "down_since": None, "launched": 0.0, "said": 0.0}
+
+    def one():
+        if st["srv"] is not None:                        # serving 8791 here until the next runner start
+            return
+        who = probe_fn(port)
+        now = time.time()
+        if who is not None:
+            if st["down_since"] is not None:
+                log("[mirror] store 8791: answering again (%s)" % who)
+            st["down_since"] = None
+            return
+        if st["down_since"] is None:
+            st["down_since"] = now
+        if now - st["launched"] >= RELAUNCH_EVERY:
+            st["launched"] = now
+            try:
+                launch()
+                log("[mirror] store 8791: nothing answering - standalone store launched")
+            except Exception as e:
+                log("[mirror] store 8791: standalone launch FAILED: %s: %s" % (type(e).__name__, e))
+        if now - st["down_since"] >= (GUARD_GRACE if grace is None else grace):
+            st["srv"] = serve_fn()
+            if st["srv"] is not None:
+                log("[mirror] store 8791: standalone store NOT answering for %d s - the RUNNER serves 8791 "
+                    "(fallback, until the next runner start)" % (now - st["down_since"]))
+            elif now - st["said"] > 600:
+                st["said"] = now
+                log("[mirror] store 8791: NOT answering and the port is held - the site reads Firestore")
+
+    def run():
+        while True:
+            try:
+                one()
+            except Exception as e:
+                try:
+                    log("[mirror] store guard: %s: %s" % (type(e).__name__, e))
+                except Exception:
+                    pass
+            if stop.wait(GUARD_EVERY if every is None else every):
+                return
+
+    t = threading.Thread(target=run, daemon=True, name="fs-mirror-guard")
+    t.start()
+    return t, st
+
+
+def standalone(port=PORT, log=print, retry=1.0, stop=None):
+    """Bind 8791 as the standalone store. While another server holds the port (the runner before
+    its restart, or its fallback) wait and take it the moment it is free; when it is already a
+    standalone store, step aside (exit). Returns the server, or None."""
+    stop = stop or threading.Event()
+    said = 0.0
+    while not stop.is_set():
+        try:
+            srv = make_server(port)
+            SERVED.update(mode="standalone", pid=os.getpid(), since=time.time())
+            return srv
+        except OSError as e:
+            who = probe(port)
+            if who == "standalone":
+                log("[mirror] store 8791: another standalone store is serving - this one exits")
+                return None
+            if time.time() - said > 600:
+                said = time.time()
+                log("[mirror] store 8791: port held (%s, %s) - waiting to take it" % (who, e))
+        stop.wait(retry)
+    return None
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Local EDGE-LOG store over HTTP (127.0.0.1 only)")
     ap.add_argument("--port", type=int, default=PORT)
     ap.add_argument("--publish", action="store_true", help="also run the publisher to Firestore")
+    ap.add_argument("--wait", action="store_true",
+                    help="the standalone store: wait for the port, step aside for another standalone store")
     a = ap.parse_args(argv)
     fs_mirror.OWN_PROCESS = True
+    log = lambda m: print(time.strftime("%Y-%m-%d %H:%M:%S ") + m, flush=True)  # noqa: E731
+    if a.wait:
+        srv = standalone(a.port, log=log)
+        if srv is None:
+            return 0
+        log("[mirror] standalone store at http://127.0.0.1:%d (pid %d)" % (a.port, os.getpid()))
+        warm_bars(log)
+        try:
+            srv.serve_forever()
+        except KeyboardInterrupt:
+            pass
+        return 0
     if a.publish:
         threading.Thread(target=publish_loop, args=(fs_mirror.firestore_client(),), daemon=True,
                          name="fs-mirror-publish").start()
