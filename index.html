@@ -4185,6 +4185,8 @@ function _localStamp(d){const p=n=>String(n).padStart(2,'0');let z='';
   try{z=((new Intl.DateTimeFormat('en-US',{timeZoneName:'short'}).formatToParts(d)).find(x=>x.type==='timeZoneName')||{}).value||'';}catch(e){}
   return _localYmd(d)+' '+p(d.getHours())+':'+p(d.getMinutes())+(z?' '+z:'');}
 // (ABPT 12-15, review #11) '2026-12-14T23:30:00Z'.slice(0,10) printed the UTC day - after 17:00 MST that is tomorrow
+// (ABPT 12-15, review #10) whole dollars with the sign in front: '$-50' / '+$-50' read as typos
+function _usd0(v){v=+v||0;return (v<0?'-$':'$')+Math.abs(v).toFixed(0);}
 function _isoLocalDay(v){const x=String(v==null?'':v);if(!/T\d\d:\d\d.*([zZ]|[+-]\d\d:?\d\d)$/.test(x))return x.slice(0,10);const d=new Date(x);return isNaN(d)?x.slice(0,10):_localYmd(d);}
 function _localYmd(d0){const d=(d0 instanceof Date)?d0:new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 let accountEquity=0,calMonth=_localYmd().slice(0,7);
@@ -29203,7 +29205,7 @@ function renderApp(){
         histSection.innerHTML=`<div class="sec-hd" style="flex-wrap:wrap;gap:8px">
             <span>P&L DISTRIBUTION</span>
             <div style="display:flex;gap:14px;font-size:var(--fsxs);align-items:center">
-              <span style="color:var(--text4)">MEAN <span style="color:${_anMean>=0?'var(--green)':'var(--red)'}">${_anMean>=0?'+':''}$${_anMean.toFixed(2)}</span></span>
+              <span style="color:var(--text4)">MEAN <span style="color:${_anMean>=0?'var(--green)':'var(--red)'}">${_anMean>=0?'+$':'-$'}${Math.abs(_anMean).toFixed(2)}</span></span>
               <span style="color:var(--text4)">STD DEV <span style="color:var(--yellow)">$${_anStd.toFixed(2)}</span></span>
               <span style="color:var(--text4)">−1σ <span style="color:var(--yellow)">${(_anMean-_anStd)<0?'-$'+Math.abs(_anMean-_anStd).toFixed(0):'$'+(_anMean-_anStd).toFixed(0)}</span></span>
               <span style="color:var(--text4)">+1σ <span style="color:var(--yellow)">${(_anMean+_anStd)<0?'-$'+Math.abs(_anMean+_anStd).toFixed(0):'+$'+(_anMean+_anStd).toFixed(0)}</span></span>
@@ -29222,11 +29224,11 @@ function renderApp(){
                 const by=210-bh;
                 const binMid=_anMin+(i+0.5)*_anBinSize;
                 const color=binMid>=0?'#00e5a0':'#ff3d5a';
-                return `<rect x="${bx+1.5}" y="${by}" width="${bw}" height="${bh}" fill="${color}" opacity=".75"><title>$${(_anMin+i*_anBinSize).toFixed(0)} to $${(_anMin+(i+1)*_anBinSize).toFixed(0)}: ${cnt} trade${cnt!==1?'s':''}</title></rect>${cnt>0?`<text x="${bx+bw/2+1.5}" y="${by-4}" fill="var(--text3)" font-size="11" text-anchor="middle">${cnt}</text>`:''}`;
+                return `<rect x="${bx+1.5}" y="${by}" width="${bw}" height="${bh}" fill="${color}" opacity=".75"><title>${_usd0(_anMin+i*_anBinSize)} to ${_usd0(_anMin+(i+1)*_anBinSize)}: ${cnt} trade${cnt!==1?'s':''}</title></rect>${cnt>0?`<text x="${bx+bw/2+1.5}" y="${by-4}" fill="var(--text3)" font-size="11" text-anchor="middle">${cnt}</text>`:''}`;
               }).join('')}
-              <text x="4" y="230" fill="var(--text4)" font-size="11">$${_anMin.toFixed(0)}</text>
-              <text x="700" y="230" fill="var(--text4)" font-size="11" text-anchor="middle">$${((_anMin+_anMax)/2).toFixed(0)}</text>
-              <text x="1396" y="230" fill="var(--text4)" font-size="11" text-anchor="end">$${_anMax.toFixed(0)}</text>
+              <text x="4" y="230" fill="var(--text4)" font-size="11">${_usd0(_anMin)}</text>
+              <text x="700" y="230" fill="var(--text4)" font-size="11" text-anchor="middle">${_usd0((_anMin+_anMax)/2)}</text>
+              <text x="1396" y="230" fill="var(--text4)" font-size="11" text-anchor="end">${_usd0(_anMax)}</text>
             </svg>
           </div>`;
         content.appendChild(histSection);
@@ -29240,8 +29242,8 @@ function renderApp(){
         const cs={innerHTML:''};
 // Build dataset based on selected metric
         const DIST_METRICS={
-          pnl:{label:'Net P&L per Trade',unit:'$',vals:()=>trades.map(t=>t.pnl),fmt:v=>'$'+v.toFixed(0),desc:'Distribution of net profit/loss per trade. Positive skew (tail right) is ideal — means occasional large wins relative to losses.'},
-          gross:{label:'Gross P&L per Trade',unit:'$',vals:()=>trades.map(t=>t.grossPnl||t.pnl),fmt:v=>'$'+v.toFixed(0),desc:'Distribution of gross P&L before fees. Reveals your raw edge before commissions.'},
+          pnl:{label:'Net P&L per Trade',unit:'$',vals:()=>trades.map(t=>t.pnl),fmt:v=>_usd0(v),desc:'Distribution of net profit/loss per trade. Positive skew (tail right) is ideal — means occasional large wins relative to losses.'},
+          gross:{label:'Gross P&L per Trade',unit:'$',vals:()=>trades.map(t=>t.grossPnl||t.pnl),fmt:v=>_usd0(v),desc:'Distribution of gross P&L before fees. Reveals your raw edge before commissions.'},
           pts:{label:'Points / Ticks per Trade',unit:'pts',vals:()=>trades.map(t=>{const p=PRESETS[t.symbol];const dir=t.type==='LONG'?1:-1;const raw=(t.exit-t.entry)*dir;return+(p?raw/p.ts:raw).toFixed(1);}),fmt:v=>v.toFixed(1)+'pts',desc:'Raw tick/point movement captured per trade. Separates P&L from position sizing and fees.'},
           pct:{label:'% Account Gain/Loss',unit:'%',vals:()=>{let bal=accountEquity>0?accountEquity:50000;return trades.map(t=>{const p=(t.pnl/bal)*100;bal+=t.pnl;return+p.toFixed(3);});},fmt:v=>v.toFixed(2)+'%',desc:'P&L as % of account equity at time of trade. Shows risk exposure and position sizing consistency.'},
           dur:{label:'Trade Duration (minutes)',unit:'min',vals:()=>trades.filter(t=>t.durationMins>0).map(t=>t.durationMins),fmt:v=>v.toFixed(0)+'m',desc:'Time held per trade in minutes. Clusters reveal your typical holding period and whether longer holds correlate with better outcomes.'},
@@ -29420,8 +29422,8 @@ function renderApp(){
       if(activeChart==='dist'){
         // Build dataset based on selected metric
         const DIST_METRICS={
-          pnl:{label:'Net P&L per Trade',unit:'$',vals:()=>trades.map(t=>t.pnl),fmt:v=>'$'+v.toFixed(0),desc:'Distribution of net profit/loss per trade. Positive skew (tail right) is ideal — means occasional large wins relative to losses.'},
-          gross:{label:'Gross P&L per Trade',unit:'$',vals:()=>trades.map(t=>t.grossPnl||t.pnl),fmt:v=>'$'+v.toFixed(0),desc:'Distribution of gross P&L before fees. Reveals your raw edge before commissions.'},
+          pnl:{label:'Net P&L per Trade',unit:'$',vals:()=>trades.map(t=>t.pnl),fmt:v=>_usd0(v),desc:'Distribution of net profit/loss per trade. Positive skew (tail right) is ideal — means occasional large wins relative to losses.'},
+          gross:{label:'Gross P&L per Trade',unit:'$',vals:()=>trades.map(t=>t.grossPnl||t.pnl),fmt:v=>_usd0(v),desc:'Distribution of gross P&L before fees. Reveals your raw edge before commissions.'},
           pts:{label:'Points / Ticks per Trade',unit:'pts',vals:()=>trades.map(t=>{const p=PRESETS[t.symbol];const dir=t.type==='LONG'?1:-1;const raw=(t.exit-t.entry)*dir;return+(p?raw/p.ts:raw).toFixed(1);}),fmt:v=>v.toFixed(1)+'pts',desc:'Raw tick/point movement captured per trade. Separates P&L from position sizing and fees.'},
           pct:{label:'% Account Gain/Loss',unit:'%',vals:()=>{let bal=accountEquity>0?accountEquity:50000;return trades.map(t=>{const p=(t.pnl/bal)*100;bal+=t.pnl;return+p.toFixed(3);});},fmt:v=>v.toFixed(2)+'%',desc:'P&L as % of account equity at time of trade. Shows risk exposure and position sizing consistency.'},
           dur:{label:'Trade Duration (minutes)',unit:'min',vals:()=>trades.filter(t=>t.durationMins>0).map(t=>t.durationMins),fmt:v=>v.toFixed(0)+'m',desc:'Time held per trade in minutes. Clusters reveal your typical holding period and whether longer holds correlate with better outcomes.'},
