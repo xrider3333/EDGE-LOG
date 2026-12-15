@@ -2869,7 +2869,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.94';
+const VERSION='96.95';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -11002,7 +11002,7 @@ function bkaPanelHtml(ctx){
       let cw=null;try{const K=board==='qb'?window._lgvConcQb:null;if(on&&K&&K.id===String(id))
         cw='Carries '+Math.round(K.share*100)+' % of the sized net ('+ledgerSigned(K.net)+' of '+ledgerSigned(K.tot)+')'+(K.atCap?(', at the 10-NQ size cap on '+K.atCap+' of '+K.n+' trades'):'')
           +': its worst backtest loss is small next to the live stops, so RISK % buys it the most size. Read the view with it switched off too.';}catch(e){}
-      return {key:'bka:'+id,div:true,name:esc(bkaLegCfg(id).label),xlines:xl,warn:cw||undefined,tag:ledgerKindTag('shadow')+tags+String(v.nmExtra||'').replace(/\s?<span class="bka-why"(?:[^>"]|"[^"]*")*>[^<]*<\/span>/g,''),
+      return {key:'bka:'+id,div:true,name:esc(bkaLegCfg(id).label),xlines:xl,warn:cw||undefined,tag:ledgerKindTag('shadow')+tags+(LL&&LL.no_stop?' <small class="bka-tex" data-bkatimeexit="'+esc(id)+'" title="its strategy exits on time (the close / a set minute) and carries no price stop">time exit &middot; no price stop</small>':'')+String(v.nmExtra||'').replace(/\s?<span class="bka-why"(?:[^>"]|"[^"]*")*>[^<]*<\/span>/g,''),
         desc:un(v.tip),nilWhy:kind==='nodata'?why:((ff&&!ff.n)?'No as-if trades in the chosen range.':null),more:{open:null,html:facts},
         value:vm[2]!=null?vm[2]:'&mdash;',cls:String(vm[1]||'').trim(),title:un(v.tip)+(xtra?(' \u00b7 '+xtra):''),color:col,
         sw:(swl||swb)?{on:/\bon\b/.test(swc),rem:/\brem\b/.test(swc)}:undefined,swKey:swl?un(swl[1]):undefined,
