@@ -236,7 +236,11 @@ def _qe_cfg(tmp_path, **kw):
     cfg = json.loads(json.dumps(qe.DEFAULT_CONFIG))
     cfg.update(signal_source="engine", max_shares_per_leg=60, slippage_per_share=0.0,
                daily_loss_limit_usd=400, kill_file=str(tmp_path / "KILL"),
-               orb_resting={"mode": "off"})
+               orb_resting={"mode": "off"},
+               # COMBINED ORDERS (2026-12-15) off: these tests pin each leg's OWN send
+               # (a run of one, a re-send, a flatten still take it); the combined send
+               # of one tick's same-direction legs: tests/test_qqq_exec_combined_orders.py
+               combined_orders=False)
     cfg["shares"].update({"ORB": 10, "ENGUQ": 10, "NOISE": 10})
     cfg["session"] = {"open": "09:31", "last_entry": "15:55", "flat_by": "15:59"}
     cfg.update(kw)

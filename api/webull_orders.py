@@ -877,6 +877,201 @@ def _part_client_order_id(base, index, total):
     return base[:max(0, CLIENT_ORDER_ID_MAX - len(suffix))] + suffix
 
 
+# ── COMBINED ORDERS (2026-12-15, OWNER GO via MANAGER) ──────────────────────────────────
+# WHY. Several legs often act on ONE signal (NOISE #382 / NOISE555 / NOISE545 enter and exit
+# together; ORB / TTM / DIP can coincide). Each leg's order went out on its own, one after
+# another on qqq_exec's single send worker, each waiting ~1 s for Webull's answer: on
+# 2026-12-09 10:30 ET the three exits filled at :01 / :02 / :03 -- the first 8c from the
+# backtest, the next two 34c (a fast minute). place_stock_orders_combined sends ONE order for
+# every leg of one same-direction burst and books each leg exactly as if it had sent its own.
+#
+# THE SHAPE. Each leg keeps its OWN signal id / client_order_id (the id it would have sent
+# under), its own "orders" record and its own order part (state["order_parts"], leg, qty,
+# booked, pending -- every booking path is per part, unchanged). The one order Webull sees
+# goes under a combined id ("qc" + 30 hex, COMBINED_ID_PREFIX, _combined_client_order_id);
+# state["combo_orders"][combined id] = {legs: [[leg client_order_id, qty], ...] in send
+# order, qty, side, symbol, account_id, ts, leg_names}, and each leg part carries
+# combo=<combined id>, combo_qty=<total>. Every lookup of a leg id (order_status,
+# _lookup_order: fill capture, the PENDING pass, close-retry verification, the gateway, the
+# same-order wait) asks Webull for the COMBINED order and answers for the leg alone
+# (_leg_answer / _leg_response): its quantity, its share of the filled quantity
+# (allocate_fill), the same average price, a status read for the leg (_leg_status).
+#
+# ALLOCATION (allocate_fill): a partial fill is shared pro rata, one share at a time, each
+# share to the leg with the smallest (allocated + 0.5) / qty -- the Sainte-Lague (Webster)
+# rule; ties go to the EARLIER leg in send order. Deterministic, never past a leg's own qty,
+# and monotone: a later, larger filled quantity never takes a share back from any leg (the
+# books only ever move forward as the fill grows).
+#
+# WHAT IS NEVER COMBINED (the caller sends those one at a time, exactly as before): one
+# request (nothing to combine), opposite directions, a leg twice in one burst, OFF mode,
+# a remainder re-send, a plan that would cross zero (_plan_broker_parts gives more than one
+# part for the total) -- and any doubt before the send (an unexpected error there falls
+# back to one-at-a-time sends; nothing has been sent or recorded for those legs yet).
+COMBINED_ID_PREFIX = "qc"
+
+
+def _combined_client_order_id(leg_coids):
+    """The client_order_id of one combined order: "qc" + 30 hex of sha1 over its legs' own
+    ids in send order -- deterministic (a restart re-sending the same burst re-derives the
+    same id, so Webull's uniqueness catches a double send) and 32 characters, letters and
+    digits only, never one of the "qx..." / "sig..." shapes a single leg sends under."""
+    raw = "|".join(str(c) for c in leg_coids)
+    n = CLIENT_ORDER_ID_MAX - len(COMBINED_ID_PREFIX)
+    return COMBINED_ID_PREFIX + hashlib.sha1(raw.encode("utf-8")).hexdigest()[:n]
+
+
+def allocate_fill(qtys, filled):
+    """Share `filled` shares of a combined order among legs wanting `qtys` (send order):
+    one share at a time to the leg with the smallest (allocated + 0.5) / qty that is not
+    full yet, ties to the earlier leg. Returns a list of ints summing to min(filled, sum).
+    Pure; never raises (bad input reads as 0)."""
+    try:
+        q = [max(0, int(round(float(x or 0)))) for x in qtys]
+    except (TypeError, ValueError):
+        q = [0 for _ in qtys]
+    try:
+        f = float(filled or 0)
+        f = int(math.floor(f + 1e-9)) if math.isfinite(f) and f > 0 else 0
+    except (TypeError, ValueError):
+        f = 0
+    a = [0] * len(q)
+    for _ in range(min(f, sum(q))):
+        best, best_key = None, None
+        for i, qi in enumerate(q):
+            if a[i] >= qi:
+                continue
+            key = (a[i] + 0.5) / qi
+            if best is None or key < best_key - 1e-12:
+                best, best_key = i, key
+        if best is None:
+            break
+        a[best] += 1
+    return a
+
+
+def _leg_status(status, alloc, qty):
+    """A combined order's status read for one leg: FILLED once the leg's share is its whole
+    qty (or the order is FILLED), else the order's own status."""
+    st = _norm_status(status)
+    if st == "FILLED":
+        return "FILLED"
+    if alloc is not None and qty and int(alloc) >= int(qty):
+        return "FILLED"
+    return st
+
+
+def _leg_answer(ans, legs, idx):
+    """A _lookup_order answer about the COMBINED order -> the answer for leg `idx` of
+    `legs` ([[client_order_id, qty], ...]). None stays None."""
+    if not isinstance(ans, dict):
+        return ans
+    qtys = [int(q) for _c, q in legs]
+    qty = qtys[idx]
+    st = ans.get("status")
+    filled = ans.get("filled")
+    if _norm_status(st) == "FILLED":
+        leg_filled = float(qty)
+    elif filled is None:
+        leg_filled = None
+    else:
+        leg_filled = float(allocate_fill(qtys, filled)[idx])
+    out = dict(ans)
+    out["filled"] = leg_filled
+    if st not in (None, "NOT_FOUND"):
+        out["status"] = _leg_status(st, leg_filled, qty)
+    return out
+
+
+_QTY_KEYS = ("quantity", "total_quantity", "totalQuantity", "qty")
+_FILLED_KEYS = ("filled_quantity", "filledQuantity", "filled_qty", "filled")
+_STATUS_KEYS = ("status", "order_status", "orderStatus")
+
+
+def _scale_num(v, k):
+    """`v` (a number or numeric string) times k, as a 4-decimal string; unparseable as is."""
+    try:
+        return f"{float(v) * k:.4f}".rstrip("0").rstrip(".") or "0"
+    except (TypeError, ValueError):
+        return v
+
+
+def _leg_response(resp, combo_coid, leg_coid, legs, idx):
+    """A Webull response about the COMBINED order rewritten as if it were about leg `idx`
+    alone: every order dict carrying `combo_coid` gets the leg's client_order_id, its qty,
+    its share of the filled quantity (allocate_fill), the leg's status (_leg_status) and its
+    share of fees / commission (by filled shares, else by qty); prices and times are left as
+    they are (the same average price for every leg). A deep copy -- `resp` is not touched.
+    Anything not shaped like that is returned unchanged. Never raises."""
+    try:
+        out = json.loads(json.dumps(resp, default=str))
+    except Exception:
+        return resp
+    qtys = [int(q) for _c, q in legs]
+    qty, total = qtys[idx], max(1, sum(qtys))
+
+    def fix(d, force=False):
+        if not isinstance(d, dict):
+            return False
+        c = _field(d, "client_order_id", "clientOrderId")
+        if not force and (c is None or str(c) != str(combo_coid)):
+            return False
+        for k in ("client_order_id", "clientOrderId"):
+            if k in d:
+                d[k] = leg_coid
+        st = _field(d, *_STATUS_KEYS)
+        f_raw = _field(d, *_FILLED_KEYS)
+        f_all = _to_qty(f_raw)
+        if _norm_status(st) == "FILLED":
+            alloc = qty
+        elif f_all is not None:
+            alloc = allocate_fill(qtys, f_all)[idx]
+        else:
+            alloc = None
+        for k in _QTY_KEYS:
+            if k in d:
+                d[k] = str(qty)
+        if alloc is not None:
+            for k in _FILLED_KEYS:
+                if k in d:
+                    d[k] = str(alloc)
+        if st is not None:
+            leg_st = _leg_status(st, alloc, qty)
+            for k in _STATUS_KEYS:
+                if k in d and leg_st:
+                    d[k] = leg_st
+        share = (alloc / f_all) if (alloc is not None and f_all) else qty / total
+        fees = d.get("fees")
+        if isinstance(fees, list):
+            for fe in fees:
+                if isinstance(fe, dict):
+                    for k in ("actual_value", "receivable_value", "value"):
+                        if fe.get(k) not in (None, ""):
+                            fe[k] = _scale_num(fe[k], share)
+        com = d.get("commission")
+        if isinstance(com, dict):
+            for k in ("actual_commission", "receivable_commission"):
+                if com.get(k) not in (None, ""):
+                    com[k] = _scale_num(com[k], share)
+        return True
+
+    items = _order_items(out)
+    hit = [fix(o) for o in items]
+    if not any(hit):
+        # no order dict names the combined id: rewrite the one order_status_fields reads
+        # (never leave the combined order's full quantity readable as this leg's)
+        item = _order_item(out, combo_coid)
+        if isinstance(item, dict) and item is not out:
+            fix(item, force=True)
+    if isinstance(out, dict) and _field(out, "client_order_id", "clientOrderId") is not None:
+        fix(out)
+    elif isinstance(out, dict) and not items:
+        fix(out, force=True)   # a flat (pre-v3-shaped) answer about this one order
+    if isinstance(out, dict):
+        out["combined_order_id"] = combo_coid
+    return out
+
+
 # ── THE ORDER PATH NEVER GUESSES (2026-09-26, WEBULL_PAPER_TODO item 17) ─────────────
 # Each broker part is in state["order_parts"] (by its own id) BEFORE it is sent, with
 # `booked` (shares the books count) and `pending` (Webull's answer not known). Only a
@@ -1621,8 +1816,17 @@ class OrderAdapter:
             return True
         return now.strftime("%H:%M:%S") < (str(end) + ":00" if len(str(end)) == 5 else str(end))
 
-    def _believed_total_shares(self):
-        return sum(abs(p.get("qty", 0)) for p in (self._state.get("believed_positions") or {}).values())
+    def _believed_total_shares(self, extra=None):
+        """`extra` (COMBINED ORDERS, 2026-12-15): {leg: signed qty} of the legs an earlier
+        request of the same combined send will add -- counted as if already booked, so the
+        total cap judges each leg exactly as one-after-another sends would. None: unchanged."""
+        if not extra:
+            return sum(abs(p.get("qty", 0)) for p in (self._state.get("believed_positions") or {}).values())
+        held = {leg: float((p or {}).get("qty", 0) or 0)
+                for leg, p in (self._state.get("believed_positions") or {}).items()}
+        for leg, d in extra.items():
+            held[leg] = held.get(leg, 0.0) + float(d or 0)
+        return sum(abs(q) for q in held.values())
 
     def total_position_room(self):
         """(room, believed_total, cap): how many shares an OPEN can still take before
@@ -1641,7 +1845,8 @@ class OrderAdapter:
         except Exception:
             return None
 
-    def _check_rails(self, leg, qty, intent, remainder=False):
+    def _check_rails(self, leg, qty, intent, remainder=False, extra=None):
+        """`extra`: see _believed_total_shares (a combined send's earlier legs)."""
         rails = self.cfg.get("rails") or DEFAULT_RAILS
         # CLOSE (flattening) is checked FIRST and unconditionally passes -- a halted
         # adapter (kill file, reconcile mismatch) must still be able to flatten,
@@ -1666,7 +1871,7 @@ class OrderAdapter:
             return False, f"qty {qty} exceeds max_shares_per_leg {max_shares}"
         max_total = int(rails.get("max_total_position_shares", 0) or 0)
         if max_total:
-            projected = self._believed_total_shares() + qty
+            projected = self._believed_total_shares(extra) + qty
             if projected > max_total:
                 return False, f"projected total position {projected} exceeds max_total_position_shares {max_total}"
         limit = float(rails.get("daily_loss_limit_usd", 0) or 0)
@@ -1951,6 +2156,10 @@ class OrderAdapter:
         parts = self._parts()
         for coid in [c for c, p in parts.items() if float(p.get("ts") or 0) < cutoff]:
             parts.pop(coid, None)
+        combos = self._state.get("combo_orders")
+        if combos:   # COMBINED ORDERS: kept exactly as long as their legs' parts
+            for coid in [c for c, v in combos.items() if float((v or {}).get("ts") or 0) < cutoff]:
+                combos.pop(coid, None)
 
     def _unsettled_parts(self, symbol=None, fresh_sec=CROSS_FRESH_PART_SEC,
                          pending_max_age=None, acked_only=False):
@@ -2015,10 +2224,44 @@ class OrderAdapter:
         self._save_state()
         return delta
 
+    def _combo_for(self, coid):
+        """COMBINED ORDERS: (combined id, legs [[client_order_id, qty], ...], index) when
+        `coid` is one leg of a combined order this adapter sent, else None. Reads state
+        without the lock (lookups run with it let go): a copy, tried twice. Never raises."""
+        want = str(coid or "")
+        if not want:
+            return None
+        for _ in range(2):
+            try:
+                combos = self._state.get("combo_orders") or {}
+                for ccoid, info in list(combos.items()):
+                    legs = [list(x) for x in (info or {}).get("legs") or []]
+                    for i, (lc, _q) in enumerate(legs):
+                        if str(lc) == want:
+                            return ccoid, legs, i
+                return None
+            except RuntimeError:   # changed size while read by another thread: read again
+                continue
+            except Exception:
+                return None
+        return None
+
     def _lookup_order(self, client, account_id, coid, detail=False):
         """Webull's record of one order -> {"status", "filled"}, or None when there is no
         clear answer. Never raises. `detail` (resting orders) adds "price" (filled_price)
-        and "stop_price", and reads a "no such order" error as status NOT_FOUND."""
+        and "stop_price", and reads a "no such order" error as status NOT_FOUND.
+
+        COMBINED ORDERS (2026-12-15): a leg id of a combined order is looked up as the
+        combined order and answered for that leg alone (_leg_answer)."""
+        combo = self._combo_for(coid)
+        if combo is not None:
+            ccoid, legs, idx = combo
+            return _leg_answer(self._lookup_order_one(client, account_id, ccoid, detail=detail),
+                               legs, idx)
+        return self._lookup_order_one(client, account_id, coid, detail=detail)
+
+    def _lookup_order_one(self, client, account_id, coid, detail=False):
+        """_lookup_order for exactly the order Webull knows under `coid`."""
         try:
             resp = _safe_response(client.order_v3.get_order_detail(account_id, coid))
             item = _order_item(resp, coid)
@@ -2887,7 +3130,9 @@ class OrderAdapter:
                 ((c, p) for c, p in self._unsettled_parts(symbol, fresh_sec=DUP_WAIT_FRESH_SEC,
                                                           pending_max_age=DUP_WAIT_FRESH_SEC,
                                                           acked_only=True)
-                 if (str(p.get("side", "")).upper(), int(p.get("qty") or 0)) in want
+                 # a combined order's leg part: Webull compares the COMBINED order's qty
+                 if (str(p.get("side", "")).upper(),
+                     int(p.get("combo_qty") or p.get("qty") or 0)) in want
                  and str(p.get("order_type", "MARKET")).upper() == order_type
                  and str(p.get("session", TRADING_SESSION_CORE)).upper() == TRADING_SESSION_CORE
                  and p.get("leg") != leg
@@ -3677,7 +3922,9 @@ class OrderAdapter:
             out["open_orders_read"] = True
             wanted = {str(s).upper() for s in symbols or ()}
             with self._lock:
-                known = set(self._resting()) | set(self._parts())
+                # a combined order is known under its combined id (its legs' parts carry theirs)
+                known = (set(self._resting()) | set(self._parts())
+                         | set(self._state.get("combo_orders") or {}))
             unknown = [o for o in opens if o["symbol"] in wanted and o["client_order_id"] not in known]
             if not unknown:
                 return out
@@ -3874,6 +4121,387 @@ class OrderAdapter:
             with self._sends_lock:
                 self._stock_sends -= 1
 
+    def place_stock_orders_combined(self, requests, *, symbol, order_type="MARKET", tif="DAY",
+                                    market="US", dup_wait_until=None):
+        """COMBINED ORDERS (2026-12-15, see the module comment above COMBINED_ID_PREFIX): send
+        ONE market order for every request in `requests` -- [{leg, signal_id, side, qty,
+        intent}, ...] in send order, every one the SAME direction (BUY, or SELL/SHORT) on
+        `symbol`, each leg at most once -- and return one record per request, in that order,
+        each shaped exactly like place_stock_order's own record for that leg (its signal id,
+        client_order_id, rails, mode, gateway, nothing-to-close and CLOSE clamp, parts, ok /
+        sent / outcome), plus record["combined"] = {client_order_id, qty, side, legs} for a leg
+        that went out in the combined order.
+
+        Each request first goes through the same checks a single send runs (_prepare_send),
+        in order; a leg's total-cap rail counts the legs before it as already booked. A leg
+        those checks finish (blocked, duplicate, nothing to close, held back by the gateway)
+        gets that record and is left out. Two or more left, on one plan that does not cross
+        zero (_plan_broker_parts gives ONE part for their total): one order, under
+        _combined_client_order_id, booked per leg (each leg's part, belief and sent books
+        move by that leg's own qty). Otherwise -- or on any error before the send -- the legs
+        left are sent one at a time through place_stock_order's own path, in order, exactly
+        as before. Once the combined order may have reached Webull nothing is ever re-sent
+        here: each leg's id is cached UNKNOWN first (as a single send does).
+
+        Outcomes per leg, from the ONE answer: accepted -> every leg ok (booked in full, like
+        an acked single order); a 4xx -> every leg refused with that reason; an exception
+        without a 4xx -> Webull's own record of the combined order is looked up and each leg
+        gets its share (_leg_answer): FILLED / working -> ok, dead with a filled qty -> that
+        leg's share booked and outcome the dead status, no clear answer -> outcome UNKNOWN,
+        kept PENDING. Later lookups of a leg id (fill capture, the PENDING pass, close-retry
+        verification) are answered the same way (_lookup_order, order_status).
+
+        No SAME-ORDER WAIT for the combined order (one order for the burst; a 417 duplicate
+        refusal of it is re-sent per leg by the caller's own queue) -- `dup_wait_until` is
+        passed only to a leg sent alone. No extended hours, MARKET only. A leg sent alone
+        whose send raises gets {"ok": False, "sent": False, "mode": "ERROR", "error"} (what
+        the caller records for a failed adapter call) -- the other legs still go."""
+        with self._sends_lock:
+            self._stock_sends += 1
+        try:
+            return self._place_combined(list(requests or []), symbol=symbol,
+                                        order_type=order_type, tif=tif, market=market,
+                                        dup_wait_until=dup_wait_until)
+        finally:
+            with self._sends_lock:
+                self._stock_sends -= 1
+
+    def _place_combined(self, requests, *, symbol, order_type, tif, market, dup_wait_until=None):
+        """place_stock_orders_combined's body (see its docstring)."""
+        order_type = str(order_type).upper()
+        tif = str(tif).upper()
+        if order_type not in ORDER_TYPES:
+            raise ValueError(f"order_type must be one of {ORDER_TYPES}, got {order_type!r}")
+        if tif not in ORDER_TIFS:
+            raise ValueError(f"tif must be one of {ORDER_TIFS}, got {tif!r}")
+        reqs = []
+        for r in requests:
+            side = str(r["side"]).upper()
+            intent = str(r.get("intent") or "OPEN").upper()
+            if side not in ORDER_SIDES:
+                raise ValueError(f"side must be one of {ORDER_SIDES}, got {side!r}")
+            if intent not in ("OPEN", "CLOSE"):
+                raise ValueError(f"intent must be OPEN or CLOSE, got {intent!r}")
+            reqs.append({"leg": r["leg"], "signal_id": r["signal_id"], "side": side,
+                         "qty": r["qty"], "intent": intent})
+        n = len(reqs)
+        out = [None] * n
+        single = list(range(n))
+        directions = {"BUY" if r["side"] == "BUY" else "SELL" for r in reqs}
+        if n >= 2 and len(directions) == 1 and len({r["leg"] for r in reqs}) == n \
+                and order_type == "MARKET":
+            try:
+                single = self._combined_send(reqs, out, symbol=symbol, order_type=order_type,
+                                             tif=tif, market=market)
+            except Exception as e:
+                # only BEFORE any leg id is cached (see _combined_send): nothing was sent
+                single = [i for i in range(n) if out[i] is None]
+                self.log(f"  [webull-orders] COMBINED send not made ({type(e).__name__}: {e}) "
+                         f"-- {len(single)} leg(s) sent one at a time")
+        for i in single:
+            r = reqs[i]
+            try:
+                out[i] = self._place_stock_order(
+                    leg=r["leg"], signal_id=r["signal_id"], symbol=symbol, side=r["side"],
+                    qty=r["qty"], intent=r["intent"], order_type=order_type, limit_price=None,
+                    tif=tif, extended_hours=False, market=market, account_id=None,
+                    instrument_id=None, remainder=False, dup_wait_until=dup_wait_until)
+            except Exception as e:
+                out[i] = {"ok": False, "sent": False, "mode": "ERROR",
+                          "error": f"{type(e).__name__}: {e}"}
+                self.log(f"  [webull-orders] send for {r['leg']} failed: {out[i]['error']}")
+        return out
+
+    def _combined_send(self, reqs, out, *, symbol, order_type, tif, market):
+        """The combined send itself. Fills `out[i]` for every request it settles and returns
+        the indices still to be sent one at a time (nothing recorded or sent for those). An
+        exception escapes only before any leg id is cached UNKNOWN; from then on every error
+        becomes that leg's not-ok record (sent=True: it may have reached Webull)."""
+        send_started = time.time()
+        with self._lock:
+            mode, _mode_reason = self.effective_mode()
+            if mode not in (MODE_PAPER, MODE_LIVE):
+                return list(range(len(reqs)))
+            goes, extra = [], {}
+            for i, r in enumerate(reqs):
+                prep = self._prepare_send(
+                    leg=r["leg"], signal_id=r["signal_id"], symbol=symbol, side=r["side"],
+                    qty=r["qty"], intent=r["intent"], order_type=order_type, limit_price=None,
+                    tif=tif, trading_session=TRADING_SESSION_CORE, remainder=False,
+                    send_started=send_started, skip_gateway=False, rails_extra=dict(extra))
+                if prep["done"]:
+                    out[i] = prep["record"]
+                    continue
+                q = int(round(float(prep["qty"] or 0)))
+                if q <= 0 or prep["mode"] not in (MODE_PAPER, MODE_LIVE):
+                    return [j for j in range(len(reqs)) if out[j] is None]
+                goes.append({"i": i, "leg": r["leg"], "coid": prep["coid"], "qty": q,
+                             "intent": r["intent"], "side": r["side"],
+                             "record": prep["record"]})
+                extra[r["leg"]] = extra.get(r["leg"], 0) + (q if r["side"] == "BUY" else -q)
+            if len(goes) < 2:
+                return [g["i"] for g in goes]
+            client = self._client(mode)
+            if client is None:
+                return [g["i"] for g in goes]   # the single path records "no client" per leg
+            account_id = self._account_id(mode, client)
+            net_before = self._account_net(symbol, account_id)
+            direction = "BUY" if goes[0]["side"] == "BUY" else "SELL"
+            total = sum(g["qty"] for g in goes)
+            plan = _plan_broker_parts(net_before, direction, total)
+            combo = _combined_client_order_id([g["coid"] for g in goes])
+            if len(plan) != 1 or combo in (self._state.get("combo_orders") or {}) \
+                    or combo in (self._state.get("orders") or {}):
+                self.log(f"  [webull-orders] COMBINED {symbol} {direction} {total} not made "
+                         f"(account net {net_before:g}: "
+                         + ("would cross zero" if len(plan) != 1 else f"id {combo} already used")
+                         + ") -- legs sent one at a time")
+                return [g["i"] for g in goes]
+            broker_side = plan[0][0]
+            info = {"client_order_id": combo, "qty": total, "side": broker_side,
+                    "legs": [[g["leg"], g["coid"], g["qty"]] for g in goes]}
+            # a crash from here on must never re-send any leg: cache each UNKNOWN first
+            self._prune_parts()
+            for g in goes:
+                self._record_order(g["coid"], dict(
+                    g["record"], ok=False, sent=True, outcome="UNKNOWN", combined=info,
+                    reason="combined send in progress (process stopped mid-send?)"))
+            try:
+                parts = self._send_combined(client, account_id, mode, symbol, broker_side,
+                                            goes, combo, order_type, tif, market,
+                                            stop_at=send_started + SEND_LOOKUP_BUDGET_SEC)
+            except Exception as e:
+                err = f"{type(e).__name__}: {e}"
+                self._last_error = err
+                self.log(f"  [webull-orders] {mode} COMBINED place_order FAILED for {symbol} "
+                         f"{broker_side} {total}: {err}")
+                for g in goes:
+                    rec = g["record"]
+                    rec.update(ok=False, sent=True, error=err, account_id=account_id,
+                               combined=info)
+                    self._record_order(g["coid"], rec)
+                    out[g["i"]] = rec
+                return []
+            for g, p in zip(goes, parts):
+                rec = g["record"]
+                rec.update(ok=bool(p["ok"]), sent=True, account_id=account_id, parts=[p],
+                           combined=info, response=p["response"])
+                if not p["ok"]:
+                    rec["error"] = p["reason"]
+                    rec["http_status"] = p.get("http_status")
+                    self._last_error = p["reason"]
+                if p.get("outcome") == "UNKNOWN":
+                    rec["outcome"] = "UNKNOWN"
+                self._record_order(g["coid"], rec)
+                self._last_order = rec
+                out[g["i"]] = rec
+            return []
+
+    def _send_combined(self, client, account_id, mode, symbol, side, goes, combo, order_type,
+                       tif, market, stop_at=None):
+        """Send the ONE combined order (every leg's part PENDING on disk first) and book it
+        per leg -- _send_part's rules, applied to each leg's share of the one answer. Returns
+        one part record per leg ({side, qty, client_order_id (the leg's), combined_order_id,
+        ok, sent, reason, response (rewritten for the leg), ...}). Caller holds the lock."""
+        now = time.time()
+        legs = [[g["coid"], int(g["qty"])] for g in goes]
+        total = sum(q for _c, q in legs)
+        self._state.setdefault("combo_orders", {})[combo] = {
+            "legs": legs, "qty": total, "side": side, "symbol": symbol,
+            "account_id": account_id, "ts": now, "leg_names": [g["leg"] for g in goes]}
+        for g in goes:
+            self._parts()[g["coid"]] = {"leg": g["leg"], "symbol": symbol, "side": side,
+                                        "qty": int(g["qty"]), "intent": g["intent"],
+                                        "account_id": account_id, "ts": now, "booked": 0,
+                                        "pending": True, "order_type": order_type,
+                                        "session": TRADING_SESSION_CORE, "combo": combo,
+                                        "combo_qty": total}
+        self._save_state()
+        new_order = {
+            "combo_type": "NORMAL", "client_order_id": combo, "symbol": symbol,
+            "instrument_type": "EQUITY", "market": market, "order_type": order_type,
+            "quantity": str(total), "support_trading_session": TRADING_SESSION_CORE,
+            "side": side, "time_in_force": tif, "entrust_type": "QTY",
+        }
+        recs = [{"side": side, "qty": int(g["qty"]), "client_order_id": g["coid"],
+                 "combined_order_id": combo, "sent": True, "response": None} for g in goes]
+        what = " + ".join(f"{g['leg']} {g['qty']}" for g in goes)
+        try:
+            resp = client.order_v3.place_order(account_id, [new_order])
+        except Exception as e:
+            reason = f"{type(e).__name__}: {e}"
+            self.log(f"  [webull-orders] {mode} COMBINED place_order FAILED for {symbol} {side} "
+                     f"{total} ({what}, {combo}): {reason}")
+            http = _http_status(e)
+            for r in recs:
+                r["http_status"] = http
+            if _definite_refusal(e):
+                for g, r in zip(goes, recs):
+                    self._parts()[g["coid"]]["pending"] = False
+                    r.update(ok=False, reason=reason)
+                self._save_state()
+                return recs
+            ans = self._poll_order(client, account_id, combo, UNKNOWN_LOOKUP_TRIES,
+                                   UNKNOWN_LOOKUP_WINDOW_SEC, _conclusive, stop_at=stop_at)
+            for j, (g, r) in enumerate(zip(goes, recs)):
+                coid, qty = g["coid"], int(g["qty"])
+                la = _leg_answer(ans, legs, j) if ans else None
+                st = la["status"] if la else None
+                if st == "FILLED" or (st in DEAD_STATUSES and la["filled"] is not None):
+                    self._mark_final(coid, st)
+                if st == "FILLED" or st in LIVE_STATUSES:
+                    self._book_part(coid, qty, pending=False)
+                    r.update(ok=True, resolved_by_lookup=st,
+                             reason=f"send raised ({reason}) but Webull's own record of the "
+                                    f"combined order {combo} shows it {st}")
+                elif st in DEAD_STATUSES and la["filled"] is not None:
+                    self._book_part(coid, la["filled"], pending=False)
+                    r.update(ok=False, outcome=st, filled=la["filled"],
+                             reason=f"{reason}; Webull's own record of the combined order "
+                                    f"{combo} shows it {st} ({la['filled']:g} of {qty} filled "
+                                    f"for this leg)")
+                else:
+                    r.update(ok=False, outcome="UNKNOWN",
+                             reason=f"{reason}; Webull's own record of the combined order "
+                                    f"{combo} could not confirm it (status "
+                                    f"{st or 'unreadable'}) -- outcome UNKNOWN, kept PENDING")
+                self.log(f"  [webull-orders] {coid} ({g['leg']}, in {combo}) after lookup: "
+                         f"{r['reason']}")
+            return recs
+        safe = _safe_response(resp)
+        try:
+            acked_filled = _norm_status(order_status_fields(safe, combo).get("status")) == "FILLED"
+        except Exception:
+            acked_filled = False
+        for j, (g, r) in enumerate(zip(goes, recs)):
+            self._apply_intent_to_belief(g["leg"], symbol, side, g["qty"], g["intent"])
+            self._apply_intent_to_sent(g["leg"], symbol, side, g["qty"], account_id, g["intent"])
+            self._parts()[g["coid"]].update(booked=int(g["qty"]), pending=False)
+            if acked_filled:
+                self._mark_final(g["coid"], "FILLED")
+            r.update(ok=True, reason="", response=_leg_response(safe, combo, g["coid"], legs, j))
+        self._save_state()
+        self.log(f"  [webull-orders] {mode} COMBINED {symbol} {side} {total} = {what} "
+                 f"as ONE order {combo}")
+        return recs
+
+    def _prepare_send(self, *, leg, signal_id, symbol, side, qty, intent, order_type,
+                      limit_price, tif, trading_session, remainder, send_started, skip_gateway,
+                      rails_extra=None):
+        """The checks before a stock send (moved out of _place_stock_order unchanged,
+        2026-12-15, so a COMBINED send runs exactly the same ones for each of its legs):
+        the idempotency cache, the rails, the mode, the gateway, nothing-to-close and the
+        CLOSE clamp. {"done": True, "record"} when the record is final (already recorded
+        where the old code recorded it); else {"done": False, "record", "coid", "qty" (a
+        CLOSE may be clamped), "mode", "mode_reason"} -- nothing recorded yet. `rails_extra`:
+        see _believed_total_shares. Caller holds the lock."""
+        coid = _sanitize_client_order_id(signal_id)
+        cached = (self._state.get("orders") or {}).get(coid)
+        if cached is not None:
+            self.log(f"  [webull-orders] duplicate signal {signal_id!r} -> "
+                     f"client_order_id {coid} already recorded (mode={cached.get('mode')}); "
+                     "not sending again")
+            out = dict(cached)
+            out["duplicate"] = True
+            return {"done": True, "record": out}
+
+        record = {"signal_id": signal_id, "leg": leg, "symbol": symbol, "side": side,
+                  "qty": qty, "intent": intent, "order_type": order_type,
+                  "limit_price": limit_price, "tif": tif, "client_order_id": coid,
+                  "ts": time.time()}
+        if trading_session != "CORE":
+            # EXTENDED HOURS: only then -- a regular order's record keeps its old keys
+            record["extended_hours"] = True
+            record["support_trading_session"] = trading_session
+
+        ok, reason = self._check_rails(leg, qty, intent, remainder=remainder,
+                                        extra=rails_extra)
+        if not ok:
+            record.update(mode="BLOCKED", ok=False, sent=False, reason=reason)
+            self._record_order(coid, record)
+            self._last_error = reason
+            self.log(f"  [webull-orders] BLOCKED {symbol} {side} {qty} (leg {leg}): {reason}")
+            return {"done": True, "record": record}
+
+        mode, mode_reason = self.effective_mode()
+        record["mode"] = mode
+
+        if mode == MODE_LIVE and intent != "CLOSE" and mode_reason.startswith("CLOSE-ONLY"):
+            record.update(ok=False, sent=False, blocked=True, reason=mode_reason)
+            self._record_order(coid, record)
+            self._last_error = mode_reason
+            self.log(f"  [webull-orders] BLOCKED {symbol} {side} {qty} (leg {leg}): {mode_reason}")
+            return {"done": True, "record": record}
+
+        if mode == MODE_OFF:
+            record.update(ok=True, sent=False, reason=mode_reason)
+            self._record_order(coid, record)
+            self._apply_intent_to_belief(leg, symbol, side, qty, intent)
+            self._last_order = record
+            self.log(f"  [webull-orders] OFF -- recorded would-be order {symbol} {side} "
+                     f"{qty} (leg {leg}, signal {signal_id}); nothing sent ({mode_reason})")
+            return {"done": True, "record": record}
+
+        # GATEWAY (2026-09-29): cancel-first, then previous-order-terminal -- see the
+        # module comment RESTING ORDERS AND THE ORDER GATEWAY. Runs before the
+        # nothing-to-close check so a resting fill it finds is booked first.
+        if not skip_gateway and (self._live_resting(symbol) or self._prev_terminal_on()):
+            held_back = self._order_gateway(mode, symbol, send_started, leg=leg,
+                                            intent=intent)
+            if held_back is not None:
+                record.update(mode=mode, ok=False, sent=False, busy=True, **held_back)
+                self._record_order(coid, record)
+                self._last_error = record["reason"]
+                self.log(f"  [webull-orders] NOT SENT {symbol} {side} {qty} (leg {leg}): "
+                         f"{record['reason']}")
+                return {"done": True, "record": record}
+
+        # NOTHING TO CLOSE (2026-09-21). A CLOSE goes to the broker only for shares
+        # THIS adapter actually put there for this leg (broker_sent_positions, the
+        # same book reconcile() trusts). On 2026-09-21 NOISE's buy was BLOCKED by a
+        # reconcile halt while the shadow book still opened the lot, so when the book
+        # later closed it the old code would have sent SELL 10 QQQ for shares Webull
+        # never held -- a CLOSE skips every rail on purpose ("never trap a position"),
+        # so nothing stood in the way. On the cash account that is refused at best;
+        # wherever shorting is allowed it opens a short nobody tracks. A CLOSE larger
+        # than what was sent is clamped to it for the same reason.
+        if intent == "CLOSE":
+            held = float(((self._state.get("broker_sent_positions") or {}).get(leg) or {})
+                         .get("qty", 0) or 0)
+            closes_long = side == "SELL"
+            closed = (None if (closes_long and held > 1e-9) or (not closes_long and held < -1e-9)
+                      else self._closed_by_resting(leg, coid))
+            if closed:
+                # RESTING ORDERS (2026-09-29): the leg's resting stop/target already
+                # closed it at Webull -- nothing to send, and nothing went wrong.
+                record.update(mode=mode, ok=True, sent=False, closed_by_resting=closed,
+                              reason=f"already closed at Webull by the resting "
+                                     f"{closed['kind']} {closed['client_order_id']} -- "
+                                     f"no market close sent")
+                self._record_order(coid, record)
+                self._last_order = record
+                self.log(f"  [webull-orders] {symbol} {side} {qty} (leg {leg}): {record['reason']}")
+                return {"done": True, "record": record}
+            if not ((closes_long and held > 1e-9) or (not closes_long and held < -1e-9)):
+                reason = (f"nothing to close at the broker for leg {leg!r}: no position "
+                          f"this adapter sent is held there (sent qty {held:g}) -- its OPEN "
+                          f"was blocked or failed, so this {side} would only open a new "
+                          f"position")
+                record.update(mode="BLOCKED", ok=False, sent=False, reason=reason,
+                              nothing_to_close=True)
+                self._record_order(coid, record)
+                self._last_error = reason
+                self.log(f"  [webull-orders] NOT SENT {symbol} {side} {qty} (leg {leg}): {reason}")
+                return {"done": True, "record": record}
+            if qty > abs(held) + 1e-9:
+                self.log(f"  [webull-orders] CLOSE {symbol} {side} {qty} (leg {leg}) clamped "
+                         f"to {abs(held):g} -- only that much of this leg reached the broker")
+                record["qty_requested"] = qty
+                qty = int(round(abs(held)))
+                record["qty"] = qty
+        return {"done": False, "record": record, "coid": coid, "qty": qty, "mode": mode,
+                "mode_reason": mode_reason}
+
     def _place_stock_order(self, *, leg, signal_id, symbol, side, qty, intent, order_type,
                            limit_price, tif, extended_hours, market, account_id,
                            instrument_id, remainder, dup_wait_until=None,
@@ -3895,109 +4523,15 @@ class OrderAdapter:
 
         send_started = time.time()   # SEND_LOOKUP_BUDGET_SEC counts from here (lock wait too)
         with self._lock:
-            coid = _sanitize_client_order_id(signal_id)
-            cached = (self._state.get("orders") or {}).get(coid)
-            if cached is not None:
-                self.log(f"  [webull-orders] duplicate signal {signal_id!r} -> "
-                         f"client_order_id {coid} already recorded (mode={cached.get('mode')}); "
-                         "not sending again")
-                out = dict(cached)
-                out["duplicate"] = True
-                return out
-
-            record = {"signal_id": signal_id, "leg": leg, "symbol": symbol, "side": side,
-                      "qty": qty, "intent": intent, "order_type": order_type,
-                      "limit_price": limit_price, "tif": tif, "client_order_id": coid,
-                      "ts": time.time()}
-            if trading_session != "CORE":
-                # EXTENDED HOURS: only then -- a regular order's record keeps its old keys
-                record["extended_hours"] = True
-                record["support_trading_session"] = trading_session
-
-            ok, reason = self._check_rails(leg, qty, intent, remainder=remainder)
-            if not ok:
-                record.update(mode="BLOCKED", ok=False, sent=False, reason=reason)
-                self._record_order(coid, record)
-                self._last_error = reason
-                self.log(f"  [webull-orders] BLOCKED {symbol} {side} {qty} (leg {leg}): {reason}")
-                return record
-
-            mode, mode_reason = self.effective_mode()
-            record["mode"] = mode
-
-            if mode == MODE_LIVE and intent != "CLOSE" and mode_reason.startswith("CLOSE-ONLY"):
-                record.update(ok=False, sent=False, blocked=True, reason=mode_reason)
-                self._record_order(coid, record)
-                self._last_error = mode_reason
-                self.log(f"  [webull-orders] BLOCKED {symbol} {side} {qty} (leg {leg}): {mode_reason}")
-                return record
-
-            if mode == MODE_OFF:
-                record.update(ok=True, sent=False, reason=mode_reason)
-                self._record_order(coid, record)
-                self._apply_intent_to_belief(leg, symbol, side, qty, intent)
-                self._last_order = record
-                self.log(f"  [webull-orders] OFF -- recorded would-be order {symbol} {side} "
-                         f"{qty} (leg {leg}, signal {signal_id}); nothing sent ({mode_reason})")
-                return record
-
-            # GATEWAY (2026-09-29): cancel-first, then previous-order-terminal -- see the
-            # module comment RESTING ORDERS AND THE ORDER GATEWAY. Runs before the
-            # nothing-to-close check so a resting fill it finds is booked first.
-            if not skip_gateway and (self._live_resting(symbol) or self._prev_terminal_on()):
-                held_back = self._order_gateway(mode, symbol, send_started, leg=leg,
-                                                intent=intent)
-                if held_back is not None:
-                    record.update(mode=mode, ok=False, sent=False, busy=True, **held_back)
-                    self._record_order(coid, record)
-                    self._last_error = record["reason"]
-                    self.log(f"  [webull-orders] NOT SENT {symbol} {side} {qty} (leg {leg}): "
-                             f"{record['reason']}")
-                    return record
-
-            # NOTHING TO CLOSE (2026-09-21). A CLOSE goes to the broker only for shares
-            # THIS adapter actually put there for this leg (broker_sent_positions, the
-            # same book reconcile() trusts). On 2026-09-21 NOISE's buy was BLOCKED by a
-            # reconcile halt while the shadow book still opened the lot, so when the book
-            # later closed it the old code would have sent SELL 10 QQQ for shares Webull
-            # never held -- a CLOSE skips every rail on purpose ("never trap a position"),
-            # so nothing stood in the way. On the cash account that is refused at best;
-            # wherever shorting is allowed it opens a short nobody tracks. A CLOSE larger
-            # than what was sent is clamped to it for the same reason.
-            if intent == "CLOSE":
-                held = float(((self._state.get("broker_sent_positions") or {}).get(leg) or {})
-                             .get("qty", 0) or 0)
-                closes_long = side == "SELL"
-                closed = (None if (closes_long and held > 1e-9) or (not closes_long and held < -1e-9)
-                          else self._closed_by_resting(leg, coid))
-                if closed:
-                    # RESTING ORDERS (2026-09-29): the leg's resting stop/target already
-                    # closed it at Webull -- nothing to send, and nothing went wrong.
-                    record.update(mode=mode, ok=True, sent=False, closed_by_resting=closed,
-                                  reason=f"already closed at Webull by the resting "
-                                         f"{closed['kind']} {closed['client_order_id']} -- "
-                                         f"no market close sent")
-                    self._record_order(coid, record)
-                    self._last_order = record
-                    self.log(f"  [webull-orders] {symbol} {side} {qty} (leg {leg}): {record['reason']}")
-                    return record
-                if not ((closes_long and held > 1e-9) or (not closes_long and held < -1e-9)):
-                    reason = (f"nothing to close at the broker for leg {leg!r}: no position "
-                              f"this adapter sent is held there (sent qty {held:g}) -- its OPEN "
-                              f"was blocked or failed, so this {side} would only open a new "
-                              f"position")
-                    record.update(mode="BLOCKED", ok=False, sent=False, reason=reason,
-                                  nothing_to_close=True)
-                    self._record_order(coid, record)
-                    self._last_error = reason
-                    self.log(f"  [webull-orders] NOT SENT {symbol} {side} {qty} (leg {leg}): {reason}")
-                    return record
-                if qty > abs(held) + 1e-9:
-                    self.log(f"  [webull-orders] CLOSE {symbol} {side} {qty} (leg {leg}) clamped "
-                             f"to {abs(held):g} -- only that much of this leg reached the broker")
-                    record["qty_requested"] = qty
-                    qty = int(round(abs(held)))
-                    record["qty"] = qty
+            prep = self._prepare_send(
+                leg=leg, signal_id=signal_id, symbol=symbol, side=side, qty=qty, intent=intent,
+                order_type=order_type, limit_price=limit_price, tif=tif,
+                trading_session=trading_session, remainder=remainder, send_started=send_started,
+                skip_gateway=skip_gateway)
+            if prep["done"]:
+                return prep["record"]
+            record, coid, qty = prep["record"], prep["coid"], prep["qty"]
+            mode, mode_reason = prep["mode"], prep["mode_reason"]
 
             client = self._client(mode)
             if client is None:
@@ -4214,6 +4748,14 @@ class OrderAdapter:
             return cached or {"ok": False, "reason": f"no {mode} client", "client_order_id": coid}
         try:
             account_id = account_id or self._account_id(mode, client)
+            combo = self._combo_for(coid)
+            if combo is not None:
+                # COMBINED ORDERS: Webull knows the combined order -- answer for this leg
+                ccoid, legs, idx = combo
+                resp = _leg_response(_safe_response(client.order_v3.get_order_detail(
+                    account_id, ccoid)), ccoid, coid, legs, idx)
+                return {"ok": True, "mode": mode, "response": resp, "cached": cached,
+                        "client_order_id": coid, "combined_order_id": ccoid}
             resp = client.order_v3.get_order_detail(account_id, coid)
             return {"ok": True, "mode": mode, "response": _safe_response(resp), "cached": cached,
                    "client_order_id": coid}

@@ -71,6 +71,7 @@ like the nt-bridge watchdog thread) and by hand for verification.
 """
 import argparse
 import concurrent.futures
+import contextlib
 import re
 import csv
 import json
@@ -1983,7 +1984,11 @@ BROKER_ORDER_COLS = ["ts_et", "leg", "intent", "side", "shares", "signal_id",
                      # no engine row started; send_ts / ack_ts around the place call;
                      # place_ts / fill_ts = Webull's own place_time / filled_time (ms ->
                      # s) once the fill capture reads the order detail.
-                     "bar_end_ts", "decision_ts", "send_ts", "ack_ts", "place_ts", "fill_ts"]
+                     "bar_end_ts", "decision_ts", "send_ts", "ack_ts", "place_ts", "fill_ts",
+                     # COMBINED ORDERS (2026-12-15): the client_order_id of the ONE Webull
+                     # order this leg went out in with other legs (blank: its own order).
+                     # Appended at the END (same back-compat rule).
+                     "combined_id"]
 
 _ORDER_ADAPTER = None
 
@@ -3607,6 +3612,225 @@ def _place_stock_order_with_timeout(adapter, *, leg, signal_id, symbol, side, qt
         raise
 
 
+# -- COMBINED ORDERS (2026-12-15, OWNER GO via MANAGER) ------------------------------------
+# WHY. Legs that act on ONE signal used to go to Webull one order at a time on the single
+# send worker above, each waiting ~1 s for Webull's answer before the next could start: on
+# 2026-12-09 10:30 ET NOISE #382 / NOISE555 / NOISE545 exited at :01 / :02 / :03, the first
+# 8c from the backtest, the next two 34c (a fast minute).
+#
+# WHAT. tick() routes a pass of engine events inside _combined_send_batch: each ordinary first
+# send (_batchable_send) waits in _SEND_BATCH until the pass ends; _flush_send_batch then goes
+# through them IN ORDER, cuts them into runs of neighbouring sends in the SAME direction (BUY,
+# or SELL/SHORT) by DIFFERENT legs, and sends each run of two or more as ONE Webull order
+# (api/webull_orders.py place_stock_orders_combined, on this same single worker, behind the
+# same no-queue-behind-a-hung-send rule: _place_combined_with_timeout). Opposite directions
+# are never netted: a new direction starts a new run, and so does a leg already in the run.
+# Each leg then gets its OWN record back, shaped exactly as its own send's, and goes through
+# _mirror_to_broker's whole after-send path with it (_rec=...): its own broker_orders.csv row
+# (signal_id, client_order_id as always; combined_id = the one order), fill capture, re-send
+# queue, close_retry, alerts and phone notes -- so per-leg books, trade ids, parity, P&L and
+# reconcile stay per leg. A fill is shared back by allocate_fill (pro rata, one share at a
+# time, ties to the earlier leg); every leg's fill price is the combined order's average.
+#
+# NOT COMBINED (sent alone, exactly as before): a run of one; a re-send (close_retry,
+# duplicate, remainder, after_close, ...); the orphan repair (requeue=False); ORB while its
+# resting stop is live (state["orb_resting"]["live_seen"]: the resting gateway books its
+# fills around its own send); and the whole run whenever the adapter is OFF / not the real
+# OrderAdapter, the lease gate would hold a send, or the session is closed -- those go through
+# _mirror_to_broker one by one, whose own gates then decide exactly as before. A send that
+# cannot wait (anything above, met while the batch holds sends) first flushes the batch, so
+# the order of sends never changes.
+_SEND_BATCH = {"items": None, "state": None}
+
+
+def _combined_orders_on(cfg):
+    """config "combined_orders" (default true): false = every leg's order goes alone."""
+    try:
+        v = (cfg or {}).get("combined_orders", True)
+        return not (v is False or str(v).strip().lower() in ("false", "0", "off", "no"))
+    except Exception:
+        return True
+
+
+def _batch_pending_open_shares():
+    """Shares of the OPEN sends waiting in the current send batch (0 outside one)."""
+    try:
+        return sum(int(round(float(it.get("shares") or 0)))
+                   for it in (_SEND_BATCH.get("items") or [])
+                   if str(it.get("intent")).upper() == "OPEN")
+    except Exception:
+        return 0
+
+
+def _batchable_send(state, leg, resend, requeue, remainder):
+    """True for a send that may wait for the batch's end (see COMBINED ORDERS above)."""
+    try:
+        return (not resend and requeue and not remainder and _SEND_BATCH["state"] is state
+                and not (leg == RESTING_LEG
+                         and (state.get("orb_resting") or {}).get("live_seen")))
+    except Exception:
+        return False
+
+
+class _combined_send_batch:
+    """`with _combined_send_batch(state, log):` -- hold this block's ordinary sends and send
+    them at its end (_flush_send_batch), even when the block raises. A nested batch joins
+    the outer one."""
+
+    def __init__(self, state, log=print):
+        self.state, self.log, self.outer = state, log, False
+
+    def __enter__(self):
+        if _SEND_BATCH["items"] is not None:
+            self.outer = True
+            return self
+        _SEND_BATCH["items"], _SEND_BATCH["state"] = [], self.state
+        return self
+
+    def __exit__(self, *exc):
+        if self.outer:
+            return False
+        held = _SEND_BATCH["items"] or []
+        _SEND_BATCH["items"], _SEND_BATCH["state"] = None, None
+        if held:
+            _flush_send_batch(self.state, held, log=self.log)
+        return False
+
+
+def _send_runs(items):
+    """The batch cut into runs: neighbouring sends in one direction by different legs."""
+    runs = []
+    for it in items:
+        d = "BUY" if _broker_side(it.get("side"), it.get("intent")) == "BUY" else "SELL"
+        if runs and runs[-1]["dir"] == d and it.get("leg") not in runs[-1]["legs"]:
+            runs[-1]["items"].append(it)
+            runs[-1]["legs"].add(it.get("leg"))
+        else:
+            runs.append({"dir": d, "items": [it], "legs": {it.get("leg")}})
+    return runs
+
+
+def _flush_send_batch(state, items, log=print):
+    """Send the batch's held sends in order -- a run of two or more as ONE order
+    (_mirror_combined), the rest one by one. Never raises; a send that failed to go
+    combined before reaching Webull goes alone (the adapter's per-signal cache stops any
+    second send of an order that did go)."""
+    for run in _send_runs(items):
+        its = run["items"]
+        done = 0
+        if len(its) >= 2:
+            try:
+                done = _mirror_combined(state, its, log=log)
+            except Exception as e:
+                log(f"[qqq-exec] combined send failed ({type(e).__name__}: {e}) -- "
+                    f"its legs go one by one")
+                done = 0
+        for it in its[done:]:
+            try:
+                _mirror_to_broker(state, _nodefer=True, **it)
+            except Exception as e:
+                log(f"[qqq-exec] broker send for {it.get('leg')} failed (non-fatal): "
+                    f"{type(e).__name__}: {e}")
+
+
+def _mirror_combined(state, its, log=print):
+    """ONE Webull order for the run `its` (held _mirror_to_broker calls, one direction,
+    different legs), then each leg's own after-send path with its own record. Returns how
+    many of `its` it handled: 0 = none (nothing sent; the caller sends them one by one), else
+    all. Only the plain case combines: a real OrderAdapter in PAPER/LIVE, the lease gate
+    open, the session not closed."""
+    nowdt = its[0].get("nowdt")
+    if nowdt is not None and _market_closed_for_orders(nowdt):
+        return 0
+    adapter = _get_broker_adapter(log=log)
+    if not isinstance(adapter, webull_orders.OrderAdapter) \
+            or not callable(getattr(adapter, "place_stock_orders_combined", None)):
+        return 0
+    mode, _why = adapter.effective_mode()
+    if mode not in (webull_orders.MODE_PAPER, webull_orders.MODE_LIVE):
+        return 0
+    if not state.get("_broker_lease_ok", True):
+        return 0
+    at_send = _LEASE.send_gate(_LEASE.uid)
+    if at_send is not None and not at_send[0]:
+        return 0
+    reqs = [{"leg": it["leg"],
+             "signal_id": _broker_signal_id(it["leg"], it.get("ts"), it["intent"],
+                                            seq=it.get("seq") or 0, trade_id=it.get("trade_id")),
+             "side": _broker_side(it["side"], it["intent"]),
+             "qty": int(round(float(it["shares"]))), "intent": it["intent"]} for it in its]
+    t0, t0_et = time.time(), _now_et()
+    recs = _place_combined_with_timeout(adapter, reqs, mode=mode, log=log,
+                                        dup_wait_until=_dup_wait_until(state, nowdt))
+    lat = (t0, time.time(), t0_et)
+    combined = next((r.get("combined") for r in recs if isinstance(r, dict) and r.get("combined")),
+                    None)
+    if combined:
+        log(f"[qqq-exec] COMBINED broker order {combined.get('client_order_id')}: "
+            f"{combined.get('side')} {combined.get('qty')} QQQ for "
+            + ", ".join(f"{lg} {q}" for lg, _c, q in combined.get("legs") or []))
+    for it, rec in zip(its, recs):
+        try:
+            _mirror_to_broker(state, _nodefer=True, _rec=rec, _lat=lat, **it)
+        except Exception as e:
+            log(f"[qqq-exec] after-send for {it.get('leg')} failed (non-fatal): "
+                f"{type(e).__name__}: {e}")
+    return len(its)
+
+
+def _place_combined_with_timeout(adapter, reqs, *, mode, log=print, dup_wait_until=None):
+    """adapter.place_stock_orders_combined(reqs, symbol=BROKER_SYMBOL) on the shared single
+    send worker, bounded to BROKER_SEND_HARD_TIMEOUT_SEC -- _place_stock_order_with_timeout's
+    rules for the whole run: nothing is submitted while an earlier send still hangs (each leg
+    gets that function's inflight_blocked record), a timeout gives each leg an UNKNOWN record
+    (sent=True) under its own id, the worker keeps reading as in flight until the call ends.
+    Always one record per request, in order. An exception from the call itself gives each leg
+    the same not-sent ERROR record _mirror_to_broker writes for a failed adapter call.
+    `dup_wait_until` (SAME-ORDER WAIT) reaches only a leg the adapter sends alone."""
+    def one(r, **kw):
+        return dict({"leg": r["leg"], "symbol": BROKER_SYMBOL, "side": r["side"],
+                     "qty": r["qty"], "intent": r["intent"], "signal_id": r["signal_id"],
+                     "client_order_id": webull_orders._sanitize_client_order_id(r["signal_id"]),
+                     "duplicate": False}, **kw)
+    legs_txt = "+".join(str(r["leg"]) for r in reqs)
+    intent_txt = "/".join(sorted({str(r["intent"]) for r in reqs}))
+    if _send_inflight_future() is not None:
+        reason = ("previous broker send still in flight (hung) -- not queuing another "
+                  "send behind it")
+        log(f"[qqq-exec] {reason} (combined {legs_txt} {intent_txt})")
+        return [one(r, mode="BLOCKED", ok=False, sent=False, reason=reason, inflight_blocked=True)
+                for r in reqs]
+    fut = _place_order_executor.submit(adapter.place_stock_orders_combined, reqs,
+                                       symbol=BROKER_SYMBOL, dup_wait_until=dup_wait_until)
+    _inflight_send["future"] = fut
+    _inflight_send["leg"] = legs_txt
+    _inflight_send["intent"] = intent_txt
+    try:
+        result = fut.result(timeout=BROKER_SEND_HARD_TIMEOUT_SEC)
+        _inflight_send["future"] = None
+    except concurrent.futures.TimeoutError:
+        fut.cancel()
+        reason = (f"broker send timed out after {BROKER_SEND_HARD_TIMEOUT_SEC:g}s -- "
+                  f"Webull may or may not have received this order, outcome unknown")
+        log(f"[qqq-exec] {reason} (combined {legs_txt} {intent_txt})")
+        return [one(r, mode=mode, ok=False, sent=True, outcome="UNKNOWN", reason=reason)
+                for r in reqs]
+    except Exception as e:
+        _inflight_send["future"] = None
+        err = f"{type(e).__name__}: {e}"
+        log(f"[qqq-exec] combined broker adapter call failed ({legs_txt}): {err}")
+        return [one(r, mode="ERROR", ok=False, sent=False, error=err) for r in reqs]
+    if not isinstance(result, list) or len(result) != len(reqs):
+        err = f"combined send returned {type(result).__name__} for {len(reqs)} legs"
+        log(f"[qqq-exec] {err} -- outcome unknown for every leg")
+        return [one(r, mode=mode, ok=False, sent=True, outcome="UNKNOWN", reason=err)
+                for r in reqs]
+    return [rec if isinstance(rec, dict) else
+            one(r, mode=mode, ok=False, sent=True, outcome="UNKNOWN",
+                reason="combined send gave no record for this leg")
+            for r, rec in zip(reqs, result)]
+
+
 # OWN-BAR LATENCY STAMPS (2026-11-21): the engine row being routed right now (set per event
 # by _route_engine_events, same thread as every send it causes). A send with no engine row
 # behind it (EOD flatten, a resend, a resting fill) carries the last one only within
@@ -3640,7 +3864,7 @@ def _latency_stamps(send_ts, ack_ts):
 
 def _mirror_to_broker(state, *, leg, side, shares, shadow_px, intent, ts=None, seq=0,
                       trade_id=None, resend=0, requeue=True, nowdt=None, log=print,
-                      remainder=False):
+                      remainder=False, _rec=None, _lat=None, _nodefer=False, _ctx=None):
     """Call after the shadow's own order/trade row is already recorded. Never raises.
 
     `nowdt` (EXIT SAFETY item 4 minor, 2026-09-26 review): the calling tick's OWN
@@ -3697,6 +3921,27 @@ def _mirror_to_broker(state, *, leg, side, shares, shadow_px, intent, ts=None, s
     _lat_send = _lat_ack = None
     if not shares or shares <= 0:
         return
+    if _rec is None and not _nodefer and _SEND_BATCH["items"] is not None:
+        # COMBINED ORDERS (2026-12-15): inside a send batch (_combined_send_batch) an
+        # ordinary first send waits for the batch's end, where same-direction neighbours go
+        # out as ONE order (_flush_send_batch). Anything else goes now -- after what the
+        # batch already holds, so the send order never changes.
+        if _batchable_send(state, leg, resend, requeue, remainder):
+            _SEND_BATCH["items"].append(dict(
+                leg=leg, side=side, shares=shares, shadow_px=shadow_px, intent=intent, ts=ts,
+                seq=seq, trade_id=trade_id, resend=resend, requeue=requeue, nowdt=nowdt,
+                log=log, remainder=remainder, _ctx=dict(_LATENCY_CTX)))
+            return
+        if _SEND_BATCH["items"]:
+            held, _SEND_BATCH["items"] = _SEND_BATCH["items"], []
+            _flush_send_batch(state, held, log=log)
+    if _ctx is not None:
+        # a held send: its own engine row's latency context, as when it was held
+        _LATENCY_CTX.clear()
+        _LATENCY_CTX.update(_ctx)
+    if _lat is not None:
+        # a combined order's leg: its send started (and was answered) with the combined one
+        _t_send0, _t_send0_et = _lat[0], _lat[2]
     signal_id = _broker_signal_id(leg, ts, intent, seq=seq, trade_id=trade_id)
     if resend:
         # 28 + 2 chars for NOISE/ENGUQ, 27 + 2 for every DIP slot id -- inside 32, never hashed
@@ -3712,86 +3957,94 @@ def _mirror_to_broker(state, *, leg, side, shares, shadow_px, intent, ts=None, s
     if market_closed:
         requeue = False
     try:
-        if market_closed:
+        if market_closed and _rec is None:
             raise _MarketClosed()
-        adapter = _get_broker_adapter(log=log)
-        mode, _mode_reason = adapter.effective_mode()
-        armed = mode in (webull_orders.MODE_PAPER, webull_orders.MODE_LIVE)
-        at_send = _LEASE.send_gate(_LEASE.uid) if armed else None
-        lease_reason = None
-        if armed:
-            if not state.get("_broker_lease_ok", True):
-                lease_reason = state.get("_broker_lease_reason") or "lease unverifiable"
-            elif at_send is not None and not at_send[0]:
-                lease_reason = at_send[1]
-        # EXIT SAFETY item 3 (2026-09-26; NARROWED 2026-09-26 review -- see the finding
-        # this fixed): a CLOSE must never be the thing an OUTAGE-unverifiable Firestore
-        # lease blocks while THIS process is the serving host. A genuine hand-off to
-        # another host already makes THIS process stand down entirely (_stand_down stops
-        # ticking/publishing/sending outright) -- so by the time this line runs, a
-        # genuinely UNVERIFIABLE lease (a Firestore read failing/timing out, or this
-        # process's own stamp not landing) means an OUTAGE, not a real second host about
-        # to send the same order.
-        #
-        # This must NEVER exempt (a) a CONFIRMED fresh foreign lease -- reason text
-        # "host 'X' holds a fresh lease (...)" from _check_lease_for_broker means another
-        # host has POSITIVELY taken over and may send the identical CLOSE right now, or
-        # (b) this process's own _LEASE genuinely having been marked lost mid-tick --
-        # send_gate's "lease lost: ..." (held=False is this process's own confirmed
-        # stand-down, not an outage). Exempting either risks the exact cross-host
-        # double-sell this gate exists to prevent -- the local SERVING_LOCK only
-        # arbitrates between two processes on ONE machine, never between the PC and the
-        # cloud VM. So the exemption fires only when the actual reason text starts with
-        # "lease unverifiable" AND this process's own _LEASE (if it is lease-managed at
-        # all -- a direct call/test with no lease loop has uid=None) still believes it
-        # holds the lease. _is_serving_standalone() is true only while THIS process
-        # itself holds the LOCAL SERVING_LOCK (single process per machine, enforced by
-        # serve()/_acquire_host_slot regardless of Firestore) -- so this can never widen
-        # the gate for a caller/test with no such lock. The gate is UNCHANGED for an OPEN.
-        #
-        # REVIEW FIX (2026-09-26 review, minor, flagged for the lead as a residual risk):
-        # two of _check_lease_for_broker's OWN "lease unverifiable"-prefixed reasons are
-        # actually a FOREIGN claim, not an outage on our side -- "host 'X' claims the
-        # lease but its timestamp is missing/unreadable" (that host's leased_at could not
-        # be parsed, so its age could not be judged stale-or-fresh). That is a positive
-        # sign another host may genuinely hold the lease right now, so it must be
-        # excluded from the exemption exactly like the CONFIRMED-fresh-foreign-lease
-        # reason already is above -- both name another host ("claims the lease"), so a
-        # single substring check keeps them out.
-        reason_text = str(lease_reason or "")
-        close_lease_exempt = (
-            intent == "CLOSE" and lease_reason is not None
-            and reason_text.startswith("lease unverifiable")
-            and "claims the lease" not in reason_text
-            and (_LEASE.uid is None or _LEASE.held)
-            and _is_serving_standalone())
-        if armed and lease_reason is not None and not close_lease_exempt:
-            log(f"[qqq-exec] broker {intent} for {leg} BLOCKED before send (mode={mode}): "
-                f"{lease_reason} -- shadow record above stands, broker mirror suppressed")
-            rec = {"ok": False, "sent": False, "mode": "BLOCKED", "reason": lease_reason,
-                  "side": _broker_side(side, intent), "client_order_id": "",
-                  "duplicate": False}
-        else:
-            # SAME-ORDER WAIT (2026-10-20): a real send may wait (bounded) for another leg's
-            # identical order still working at Webull -- only an armed, real adapter; OFF
-            # mode, a test double and the after-hours sell (_ah_send) never wait
-            dup_until = (_dup_wait_until(state, nowdt)
-                         if armed and isinstance(adapter, webull_orders.OrderAdapter) else None)
-            _lat_send = time.time()
-            rec = _place_stock_order_with_timeout(
-                adapter, leg=leg, signal_id=signal_id, symbol=BROKER_SYMBOL,
-                side=_broker_side(side, intent), qty=int(round(shares)), intent=intent,
-                mode=mode, log=log, **({"remainder": True} if remainder else {}),
-                **({"order_kwargs": {"dup_wait_until": dup_until}}
-                   if dup_until is not None else {}))
-            _lat_ack = time.time()
+        if _rec is not None:
+            # COMBINED ORDERS: this leg's own record of the one combined send
+            rec = _rec
+            _lat_send, _lat_ack = _lat[0], _lat[1]
             _note_dup_wait(state, rec, leg, intent, nowdt, log=log)
             if ((rec or {}).get("dup_wait") or {}).get("changed") and not (rec or {}).get("duplicate"):
-                # the wait booked ANOTHER leg's terminal answer (say its acked sell died) as a
-                # part event -- fill capture no longer reports that change (the books already
-                # moved), so hand it on THIS tick: a dead close's unsold shares are re-queued
-                # now, not after the next reconcile (30 s after the last send)
-                _push_pending_changes(state, adapter, log=log, nowdt=nowdt)
+                _push_pending_changes(state, _get_broker_adapter(log=log), log=log, nowdt=nowdt)
+        else:
+            adapter = _get_broker_adapter(log=log)
+            mode, _mode_reason = adapter.effective_mode()
+            armed = mode in (webull_orders.MODE_PAPER, webull_orders.MODE_LIVE)
+            at_send = _LEASE.send_gate(_LEASE.uid) if armed else None
+            lease_reason = None
+            if armed:
+                if not state.get("_broker_lease_ok", True):
+                    lease_reason = state.get("_broker_lease_reason") or "lease unverifiable"
+                elif at_send is not None and not at_send[0]:
+                    lease_reason = at_send[1]
+            # EXIT SAFETY item 3 (2026-09-26; NARROWED 2026-09-26 review -- see the finding
+            # this fixed): a CLOSE must never be the thing an OUTAGE-unverifiable Firestore
+            # lease blocks while THIS process is the serving host. A genuine hand-off to
+            # another host already makes THIS process stand down entirely (_stand_down stops
+            # ticking/publishing/sending outright) -- so by the time this line runs, a
+            # genuinely UNVERIFIABLE lease (a Firestore read failing/timing out, or this
+            # process's own stamp not landing) means an OUTAGE, not a real second host about
+            # to send the same order.
+            #
+            # This must NEVER exempt (a) a CONFIRMED fresh foreign lease -- reason text
+            # "host 'X' holds a fresh lease (...)" from _check_lease_for_broker means another
+            # host has POSITIVELY taken over and may send the identical CLOSE right now, or
+            # (b) this process's own _LEASE genuinely having been marked lost mid-tick --
+            # send_gate's "lease lost: ..." (held=False is this process's own confirmed
+            # stand-down, not an outage). Exempting either risks the exact cross-host
+            # double-sell this gate exists to prevent -- the local SERVING_LOCK only
+            # arbitrates between two processes on ONE machine, never between the PC and the
+            # cloud VM. So the exemption fires only when the actual reason text starts with
+            # "lease unverifiable" AND this process's own _LEASE (if it is lease-managed at
+            # all -- a direct call/test with no lease loop has uid=None) still believes it
+            # holds the lease. _is_serving_standalone() is true only while THIS process
+            # itself holds the LOCAL SERVING_LOCK (single process per machine, enforced by
+            # serve()/_acquire_host_slot regardless of Firestore) -- so this can never widen
+            # the gate for a caller/test with no such lock. The gate is UNCHANGED for an OPEN.
+            #
+            # REVIEW FIX (2026-09-26 review, minor, flagged for the lead as a residual risk):
+            # two of _check_lease_for_broker's OWN "lease unverifiable"-prefixed reasons are
+            # actually a FOREIGN claim, not an outage on our side -- "host 'X' claims the
+            # lease but its timestamp is missing/unreadable" (that host's leased_at could not
+            # be parsed, so its age could not be judged stale-or-fresh). That is a positive
+            # sign another host may genuinely hold the lease right now, so it must be
+            # excluded from the exemption exactly like the CONFIRMED-fresh-foreign-lease
+            # reason already is above -- both name another host ("claims the lease"), so a
+            # single substring check keeps them out.
+            reason_text = str(lease_reason or "")
+            close_lease_exempt = (
+                intent == "CLOSE" and lease_reason is not None
+                and reason_text.startswith("lease unverifiable")
+                and "claims the lease" not in reason_text
+                and (_LEASE.uid is None or _LEASE.held)
+                and _is_serving_standalone())
+            if armed and lease_reason is not None and not close_lease_exempt:
+                log(f"[qqq-exec] broker {intent} for {leg} BLOCKED before send (mode={mode}): "
+                    f"{lease_reason} -- shadow record above stands, broker mirror suppressed")
+                rec = {"ok": False, "sent": False, "mode": "BLOCKED", "reason": lease_reason,
+                      "side": _broker_side(side, intent), "client_order_id": "",
+                      "duplicate": False}
+            else:
+                # SAME-ORDER WAIT (2026-10-20): a real send may wait (bounded) for another leg's
+                # identical order still working at Webull -- only an armed, real adapter; OFF
+                # mode, a test double and the after-hours sell (_ah_send) never wait
+                dup_until = (_dup_wait_until(state, nowdt)
+                             if armed and isinstance(adapter, webull_orders.OrderAdapter) else None)
+                _lat_send = time.time()
+                rec = _place_stock_order_with_timeout(
+                    adapter, leg=leg, signal_id=signal_id, symbol=BROKER_SYMBOL,
+                    side=_broker_side(side, intent), qty=int(round(shares)), intent=intent,
+                    mode=mode, log=log, **({"remainder": True} if remainder else {}),
+                    **({"order_kwargs": {"dup_wait_until": dup_until}}
+                       if dup_until is not None else {}))
+                _lat_ack = time.time()
+                _note_dup_wait(state, rec, leg, intent, nowdt, log=log)
+                if ((rec or {}).get("dup_wait") or {}).get("changed") and not (rec or {}).get("duplicate"):
+                    # the wait booked ANOTHER leg's terminal answer (say its acked sell died) as a
+                    # part event -- fill capture no longer reports that change (the books already
+                    # moved), so hand it on THIS tick: a dead close's unsold shares are re-queued
+                    # now, not after the next reconcile (30 s after the last send)
+                    _push_pending_changes(state, adapter, log=log, nowdt=nowdt)
     except _MarketClosed:
         reason = (f"market closed: after today's session close, no broker order is sent "
                   f"(tick {nowdt.strftime('%H:%M:%S')} ET)")
@@ -3867,6 +4120,8 @@ def _mirror_to_broker(state, *, leg, side, shares, shadow_px, intent, ts=None, s
         "send_start_et": _t_send0_et.strftime("%Y-%m-%d %H:%M:%S.%f")[:-3],
         "ack_ms": round((time.time() - _t_send0) * 1000),
         "fill_seen_et": "",
+        # COMBINED ORDERS (2026-12-15): the one Webull order this leg went out in ("" alone)
+        "combined_id": ((rec.get("combined") or {}).get("client_order_id") or ""),
     }
     row.update(_latency_stamps(_lat_send, _lat_ack))
     _append_csv(BROKER_ORDERS_CSV, BROKER_ORDER_COLS, row, BROKER_ORDERS_KEEP)
@@ -9210,7 +9465,10 @@ def _broker_total_room(log=print):
         room = adapter.total_position_room()
         if not room:
             return None
-        return int(room[0]), int(room[1]), int(room[2])
+        # COMBINED ORDERS (2026-12-15): an OPEN still waiting in this tick's send batch is not
+        # booked yet -- count it as held, as a one-after-another send would have booked it
+        held_back = _batch_pending_open_shares()
+        return int(room[0]) - held_back, int(room[1]) + held_back, int(room[2])
     except Exception as e:
         log(f"[qqq-exec] the Webull total cap could not be read ({type(e).__name__}: {e}) -- "
             f"no clamp; the adapter's own rail still guards")
@@ -18027,8 +18285,13 @@ def tick(*, fills_path=DEFAULT_FILLS, now=None, quote_fn=default_webull_quote,
             events = _consume_engine_signals(state, cfg, nowdt, log=log)
             if events:
                 try:
-                    _route_engine_events(state, cfg, events, entries_blocked, log=log, now=nowdt,
-                                         dip_entries_blocked=dip_entries_blocked)
+                    # COMBINED ORDERS (2026-12-15): this pass's same-direction sends by
+                    # different legs go to Webull as ONE order at its end (config
+                    # "combined_orders": false sends each alone, as before)
+                    with (_combined_send_batch(state, log=log) if _combined_orders_on(cfg)
+                          else contextlib.nullcontext()):
+                        _route_engine_events(state, cfg, events, entries_blocked, log=log,
+                                             now=nowdt, dip_entries_blocked=dip_entries_blocked)
                 finally:
                     _LATENCY_CTX.clear()
         else:
