@@ -2865,7 +2865,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.85';
+const VERSION='96.86';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2886,6 +2886,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'96.86',date:'2026-12-15',notes:['LEDGER speed: NT8 PAPER range switch and board open faster - each strategy\'s trades and totals are worked out once per draw instead of dozens of times. Same look, same numbers.']},
 {v:'96.85',date:'2026-12-15',notes:['EXPLORE: a failed run-config read no longer redraws the page in an endless loop (waits 60 s before retrying)','EXPLORE: figures no longer clipped - rows scrolled or jumped into view, and each column\'s longest figure, are measured','EXPLORE: faster - dusk / paper-dark theme styles switched off unless that theme is on, cheaper text-style rules, smaller row window, column fit after the frame']},
 {v:'96.80',date:'2026-12-14',notes:['RESULTS (owner, #590): 2E and 2F use only the knobs the search actually moved - a pinned knob (one value in every config) no longer becomes a flat 2F axis or a 2E surface axis (#593 / #594 now plot Stop Frac x Lead Min); 2E menu reads SURFACE 2D / SURFACE 3D / SCATTER and is the first control on the 2E row; opening the original one-knob #590 (archived) lands on its full re-run #590 AV1 (run 593), with a link back, and the original carries a SUPERSEDED banner linking AV1 / AV2; the 3D surface champion label no longer sits on the peak label']},
 {v:'96.77',date:'2026-12-14',notes:['RESULTS speed (tab sweep): while a job runs, its progress writes (about every 1.5 s) no longer redraw the whole run report (~250-450 ms each) - the queue dials update in place; the report redraws only when a job starts, ends or changes state']},
@@ -58655,10 +58656,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       const _nShown=_bookDefs.filter(d=>_legShown(d.k)).length;
       const ORB_LA_TIP='The ORB engine\'s volume filter is look-ahead (see PAPER_TRADING.md) — these shadow numbers are NOT live-achievable. The live candidate is ORB V2 on NinjaTrader.';
       // BLEND is the owner's fixed ORB+ENGUQ baseline — NOISE never joins it, even though it shares the same trade collection.
-      const _legRowsAll=name=>name==='BLEND'?_pt.filter(t=>{const l=legOf(t);return l==='ORB'||l==='ENGUQ';}):_pt.filter(t=>legOf(t)===name);
+      // ledger sweep 12-14 (perf): one draw asks for the same leg's rows / totals dozens of times - each answer is worked out once per draw
+      //   (the trades do not change inside one draw; nothing writes to these arrays or totals)
+      const _lgByLeg=(()=>{const m={};_pt.forEach(t=>{const l=legOf(t);(m[l]=m[l]||[]).push(t);});return m;})();
+      const _lraM={},_lrM={},_loM={};
+      const _legRowsAll=name=>_lraM[name]||(_lraM[name]=name==='BLEND'?_pt.filter(t=>{const l=legOf(t);return l==='ORB'||l==='ENGUQ';}):(_lgByLeg[name]||[]).slice());
       // Realised money only: a trade still open is a mark and counts on no day, so it stays out of every total, curve and count.
-      const legRows=name=>_legRowsAll(name).filter(t=>t.open!==true);
-      const legOpen=name=>_legRowsAll(name).filter(t=>t.open===true);
+      const legRows=name=>_lrM[name]||(_lrM[name]=_legRowsAll(name).filter(t=>t.open!==true));
+      const legOpen=name=>_loM[name]||(_loM[name]=_legRowsAll(name).filter(t=>t.open===true));
       // BACKFILL vs FORWARD (owner 2026-08-16: "are you just assuming they were live from
       // the get go?"). No -- and the tile has to say so. The runner re-runs the whole window
       // since PAPER_START every night, so a leg added this morning instantly shows trades
@@ -58684,7 +58689,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       // dollar figure came from here and ignored the tab completely, so TODAY showed the
       // all-time number under a TODAY label -- the worst kind of wrong, because it looks
       // like an answer.
-      const legAgg=(name,scope)=>{
+      const _laM={};
+      const legAgg=(name,scope)=>{const k=name+'|'+(scope||'');return _laM[k]||(_laM[k]=_legAgg0(name,scope));};
+      const _legAgg0=(name,scope)=>{
         const rows=legRows(name).filter(t=>_inScope(t,scope));
         const days=new Set(rows.map(t=>_closeDay(t)).filter(Boolean));
         const net=rows.reduce((s,t)=>s+(+t.pnl_usd||0),0);
@@ -58717,9 +58724,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       const PSCOPE=_rangeSel;
       const _rangeFrom=ledgerCutoff(PSCOPE)||'';
       // a trade is in scope on the day it CLOSED (the close-day rule); a trade still open is in no range
+      const _cutM={};
       const _inScope=(t,scope)=>{if(!scope||scope==='ALL')return true;
         const d=_closeDay(t);if(!d)return false;
-        const c=ledgerCutoff(scope);return !c||d>=c;};
+        const c=(scope in _cutM)?_cutM[scope]:(_cutM[scope]=ledgerCutoff(scope));return !c||d>=c;};
       // the trades table also keeps OPEN rows (they sit under OPEN NOW, in no total) whatever the range
       const _rowInRange=t=>{if(!_rangeFrom)return true;const d=_closeDay(t);return !d||d>=_rangeFrom;};
       // ── PROVENANCE — which run + which config each leg came from ──────────────
