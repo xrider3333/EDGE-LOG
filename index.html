@@ -2865,7 +2865,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.80';
+const VERSION='96.81';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -64355,7 +64355,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       const ls0=el('lib-listscroll');
       if(ls0){
         // restore the list scroll position so selecting a row doesn't jump to the top
-        if(window._libScrollTop!=null)ls0.scrollTop=window._libScrollTop;
+        // (ABPT sweep 12-14) set in the next frame (still before it paints): set here it forced a layout of the whole 6k-node
+        //   LIBRARY inside the render task (BUILDER -> LIBRARY 228-295 ms after the list had been scrolled)
+        if(window._libScrollTop){const _lst=window._libScrollTop;requestAnimationFrame(()=>{if(el('lib-listscroll')===ls0&&!ls0.scrollTop)ls0.scrollTop=_lst;});}
         ls0.addEventListener('scroll',()=>{window._libScrollTop=ls0.scrollTop;},{passive:true});
         // after arrow-key nav, keep focus on the list and bring the selected row into view
         if(window._libFocusList){ls0.focus();ls0.querySelectorAll('[data-strat]').forEach(r=>{if(r.dataset.strat===augurLibSel)r.scrollIntoView({block:'nearest'});});window._libFocusList=false;}
