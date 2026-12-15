@@ -194,8 +194,17 @@ def test_real_store_copy_equivalence(tmp_path, monkeypatch):
     shutil.copyfile(src, dst)
     monkeypatch.setenv("EDGELOG_FS_MIRROR_DB", str(dst))
     con = fs_mirror.connect()
+    import re
+    html = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "index.html"), encoding="utf-8").read()
+    lite = re.search(r"const RUNS_LITE_FIELDS='([^']*)'", html).group(1).split(",")
     try:
         cases = [("runs", dict(limit=5)), ("runs", dict(limit=5, desc=True)),
+                 # BUILDER 'Latest result' / run list (index.html _runsLiteFetch): newest 10 / 75 lite runs, + the
+                 # 3-run Firestore check that _elRestLocal answers here (fs=1)
+                 ("runs", dict(order_by="timestamp", desc=True, limit=10, fields=lite)),
+                 ("runs", dict(order_by="timestamp", desc=True, limit=75, fields=lite)),
+                 ("runs", dict(order_by="timestamp", desc=True, limit=3, fields=lite, strict=True)),
+                 ("backtests", dict(order_by="createdAt", desc=True, limit=12)),
                  ("runs", dict(order_by="timestamp", desc=True, limit=75)),
                  ("runs", dict(order_by="timestamp", desc=True, limit=75, fields=["name", "famKey", "timestamp"])),
                  ("runs", dict(order_by="id", desc=True, limit=40)),
