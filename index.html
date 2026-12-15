@@ -4184,6 +4184,8 @@ function _navToImportExport(sub){if(typeof window.openImportExport==='function')
 function _localStamp(d){const p=n=>String(n).padStart(2,'0');let z='';
   try{z=((new Intl.DateTimeFormat('en-US',{timeZoneName:'short'}).formatToParts(d)).find(x=>x.type==='timeZoneName')||{}).value||'';}catch(e){}
   return _localYmd(d)+' '+p(d.getHours())+':'+p(d.getMinutes())+(z?' '+z:'');}
+// (ABPT 12-15, review #11) '2026-12-14T23:30:00Z'.slice(0,10) printed the UTC day - after 17:00 MST that is tomorrow
+function _isoLocalDay(v){const x=String(v==null?'':v);if(!/T\d\d:\d\d.*([zZ]|[+-]\d\d:?\d\d)$/.test(x))return x.slice(0,10);const d=new Date(x);return isNaN(d)?x.slice(0,10):_localYmd(d);}
 function _localYmd(d0){const d=(d0 instanceof Date)?d0:new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 let accountEquity=0,calMonth=_localYmd().slice(0,7);
 const _storedEquity=parseFloat(localStorage.getItem('el_equity')||'0');
@@ -7108,6 +7110,7 @@ function calcStats(tds){
   let peak=0,maxDD=0,cur=0;allTds.forEach(t=>{cur+=t.pnl;if(cur>peak)peak=cur;maxDD=Math.max(maxDD,peak-cur);});
   let maxWS=0,maxLS=0,cW=0,cL=0,streak=0,sdir=0;
   for(let i=tds.length-1;i>=0;i--){const pv=pnlVal(tds[i]);if(!pv)continue;const d=pv>0?1:-1;if(!streak){streak=1;sdir=d;}else if(d===sdir)streak++;else break;}
+  // (ABPT 12-15, review #10) vpnl = the same sums in the NET / GROSS mode the W / L count uses (pnl stays net for every other reader)
   tds.forEach(t=>{const pv=pnlVal(t);if(pv>0){cW++;cL=0;maxWS=Math.max(maxWS,cW);}else if(pv<0){cL++;cW=0;maxLS=Math.max(maxLS,cL);}});
   const byDay={};tds.forEach(t=>{const k=ledgerCloseDay(t);byDay[k]=(byDay[k]||0)+t.pnl;});
   const dv=Object.values(byDay),meanD=dv.length?dv.reduce((a,b)=>a+b,0)/dv.length:0;
@@ -7120,13 +7123,13 @@ function calcStats(tds){
   const syms={},setups={},monthly={},byGrade={},byTF={};
   const dowK=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],dow={Mon:{pnl:0,t:0},Tue:{pnl:0,t:0},Wed:{pnl:0,t:0},Thu:{pnl:0,t:0},Fri:{pnl:0,t:0}};
   tds.forEach(t=>{
-    if(!syms[t.symbol])syms[t.symbol]={count:0,pnl:0,grossPnl:0,wins:0,fees:0};
+    if(!syms[t.symbol])syms[t.symbol]={count:0,pnl:0,vpnl:0,grossPnl:0,wins:0,fees:0};const _v=pnlVal(t);syms[t.symbol].vpnl+=_v;
     syms[t.symbol].count++;syms[t.symbol].pnl+=t.pnl;syms[t.symbol].grossPnl+=(t.grossPnl||t.pnl);syms[t.symbol].fees+=(t.fees||0);if(pnlVal(t)>0)syms[t.symbol].wins++;
-    const k=t.setup||'—';if(!setups[k])setups[k]={count:0,pnl:0,wins:0};setups[k].count++;setups[k].pnl+=t.pnl;if(pnlVal(t)>0)setups[k].wins++;
-    const cd=ledgerCloseDay(t),mo=cd?cd.slice(0,7):'?';if(!monthly[mo])monthly[mo]={pnl:0,trades:0,wins:0};monthly[mo].pnl+=t.pnl;monthly[mo].trades++;if(pnlVal(t)>0)monthly[mo].wins++;
-    const g=t.grade||'—';if(!byGrade[g])byGrade[g]={count:0,pnl:0,wins:0};byGrade[g].count++;byGrade[g].pnl+=t.pnl;if(pnlVal(t)>0)byGrade[g].wins++;
-    (tfList(t.timeframe).length?tfList(t.timeframe):['—']).forEach(tf=>{if(!byTF[tf])byTF[tf]={count:0,pnl:0,wins:0};byTF[tf].count++;byTF[tf].pnl+=t.pnl;if(pnlVal(t)>0)byTF[tf].wins++;});
-    if(cd){const dk=dowK[new Date(cd+'T12:00:00').getDay()];if(dow[dk]){dow[dk].pnl+=t.pnl;dow[dk].t++;}}
+    const k=t.setup||'—';if(!setups[k])setups[k]={count:0,pnl:0,vpnl:0,wins:0};setups[k].count++;setups[k].vpnl+=_v;setups[k].pnl+=t.pnl;if(pnlVal(t)>0)setups[k].wins++;
+    const cd=ledgerCloseDay(t),mo=cd?cd.slice(0,7):'?';if(!monthly[mo])monthly[mo]={pnl:0,vpnl:0,trades:0,wins:0};monthly[mo].pnl+=t.pnl;monthly[mo].vpnl+=_v;monthly[mo].trades++;if(pnlVal(t)>0)monthly[mo].wins++;
+    const g=t.grade||'—';if(!byGrade[g])byGrade[g]={count:0,pnl:0,vpnl:0,wins:0};byGrade[g].count++;byGrade[g].vpnl+=_v;byGrade[g].pnl+=t.pnl;if(pnlVal(t)>0)byGrade[g].wins++;
+    (tfList(t.timeframe).length?tfList(t.timeframe):['—']).forEach(tf=>{if(!byTF[tf])byTF[tf]={count:0,pnl:0,vpnl:0,wins:0};byTF[tf].count++;byTF[tf].vpnl+=_v;byTF[tf].pnl+=t.pnl;if(pnlVal(t)>0)byTF[tf].wins++;});
+    if(cd){const dk=dowK[new Date(cd+'T12:00:00').getDay()];if(dow[dk]){dow[dk].pnl+=t.pnl;dow[dk].vpnl=(dow[dk].vpnl||0)+_v;dow[dk].t++;}}
   });
   const wD=tds.filter(t=>t.durationMins>0);
   const avgDur=wD.length?wD.reduce((s,t)=>s+t.durationMins,0)/wD.length:0;
@@ -29126,7 +29129,7 @@ function renderApp(){
         content.appendChild(_anLabel);
 
         const _anCalHTML=(()=>{
-          const cm=calMonth||_localYmd().slice(0,7);
+          const cm=calMonth||ledgerTodayNY().slice(0,7);
           const [cyr,cmo]=cm.split('-').map(Number);
           const yr=cyr,mo=cmo;
           const firstDay=new Date(yr,mo-1,1),daysInMonth=new Date(yr,mo,0).getDate(),startDow=firstDay.getDay();
@@ -29141,7 +29144,7 @@ function renderApp(){
           for(let day=1;day<=daysInMonth;day++){
             const ds=yr+'-'+String(mo).padStart(2,'0')+'-'+String(day).padStart(2,'0');
             const dt=tbd[ds]||[];const dp=dt.reduce((s,t)=>s+t.pnl,0);
-            const isToday=ds===_localYmd();
+            const isToday=ds===ledgerTodayNY();
             const bg=dt.length?(dp>=0?'#00e5a020':'#ff3d5a20'):'transparent';
             const border=isToday?'1px solid var(--yellow)':dt.length?`1px solid ${dp>=0?'#00e5a050':'#ff3d5a50'}`:'1px solid transparent';
             cells+=`<div class="cal-day-cell" data-date="${ds}" style="text-align:center;font-size:11px;padding:5px 3px;background:${bg};border:${border};min-height:52px;display:flex;flex-direction:column;justify-content:center;position:relative;cursor:${dt.length?'pointer':'default'}" onmouseenter="window.showCalHover('${ds}')" onmouseleave="window.hideCalHover()" onclick="${dt.length?`window.gotoTradesByDate('${ds}')`:''}">
@@ -29169,22 +29172,23 @@ function renderApp(){
         const _anByDuration=(()=>{
           const buckets={'<1m':[],'1-5m':[],'5-15m':[],'15-30m':[],'30-60m':[],'1h+':[],'unknown':[]};
           statT(_anTrades).forEach(t=>{const d=t.durationMins;if(d==null||d===0)buckets['unknown'].push(t);else if(d<1)buckets['<1m'].push(t);else if(d<5)buckets['1-5m'].push(t);else if(d<15)buckets['5-15m'].push(t);else if(d<30)buckets['15-30m'].push(t);else if(d<60)buckets['30-60m'].push(t);else buckets['1h+'].push(t);});
-          return Object.entries(buckets).filter(([,arr])=>arr.length>0).map(([range,arr])=>({label:range,count:arr.length,wins:arr.filter(t=>t.pnl>0).length,pnl:arr.reduce((s,t)=>s+t.pnl,0)}));
+          return Object.entries(buckets).filter(([,arr])=>arr.length>0).map(([range,arr])=>({label:range,count:arr.length,wins:arr.filter(t=>pnlVal(t)>0).length,pnl:arr.reduce((s,t)=>s+pnlVal(t),0)}));
         })();
         const breakdownGrid=document.createElement('div');
         breakdownGrid.id='an-breakdown-grid';
         breakdownGrid.className='an-grid';breakdownGrid.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px';
         breakdownGrid.innerHTML=`
-          <div class="section">${stackBar('MONTHLY', Object.entries(S.monthly).sort(([a],[b])=>b>a?1:-1).slice(0,8).map(([m,d])=>({label:new Date(m+'-01T12:00:00').toLocaleString('en',{month:'short'}).toUpperCase(),count:d.trades,wins:d.wins,pnl:d.pnl})))}</div>
-          <div class="section">${stackBar('BY SYMBOL', Object.entries(S.syms).sort(([,a],[,b])=>b.pnl-a.pnl).map(([sym,s])=>({label:sym,count:s.count,wins:s.wins,pnl:s.pnl})))}</div>
-          <div class="section">${stackBar('BY TIMEFRAME', Object.entries(S.byTF).sort(([,a],[,b])=>b.pnl-a.pnl).slice(0,8).map(([tf,d])=>({label:tf,count:d.count,wins:d.wins,pnl:d.pnl})))}</div>
-          <div class="section">${stackBar('BY SETUP', Object.entries(S.setups).sort(([,a],[,b])=>b.pnl-a.pnl).slice(0,8).map(([s,d])=>({label:s,count:d.count,wins:d.wins,pnl:d.pnl})))}</div>
+          <div class="section">${stackBar('MONTHLY', Object.entries(S.monthly).sort(([a],[b])=>b>a?1:-1).slice(0,8).map(([m,d])=>({label:new Date(m+'-01T12:00:00').toLocaleString('en',{month:'short'}).toUpperCase(),count:d.trades,wins:d.wins,pnl:d.vpnl})))}</div>
+          <div class="section">${stackBar('BY SYMBOL', Object.entries(S.syms).sort(([,a],[,b])=>b.vpnl-a.vpnl).map(([sym,s])=>({label:sym,count:s.count,wins:s.wins,pnl:s.vpnl})))}</div>
+          <div class="section">${stackBar('BY TIMEFRAME', Object.entries(S.byTF).sort(([,a],[,b])=>b.vpnl-a.vpnl).slice(0,8).map(([tf,d])=>({label:tf,count:d.count,wins:d.wins,pnl:d.vpnl})))}</div>
+          <div class="section">${stackBar('BY SETUP', Object.entries(S.setups).sort(([,a],[,b])=>b.vpnl-a.vpnl).slice(0,8).map(([s,d])=>({label:s,count:d.count,wins:d.wins,pnl:d.vpnl})))}</div>
           <div class="section">${stackBar('BY DURATION', _anByDuration)}</div>
-          <div class="section">${stackBar('BY GRADE', (()=>{const order={A:1,B:2,C:3,D:4,F:5,'—':6};return Object.entries(S.byGrade).sort(([a],[b])=>(order[a]||9)-(order[b]||9)).map(([g,d])=>({label:g,count:d.count,wins:d.wins,pnl:d.pnl}));})())}</div>
+          <div class="section">${stackBar('BY GRADE', (()=>{const order={A:1,B:2,C:3,D:4,F:5,'—':6};return Object.entries(S.byGrade).sort(([a],[b])=>(order[a]||9)-(order[b]||9)).map(([g,d])=>({label:g,count:d.count,wins:d.wins,pnl:d.vpnl}));})())}</div>
         `;
         content.appendChild(breakdownGrid);
 
-        const _anPnls=_anTrades.map(t=>useGross?(t.grossPnl||t.pnl):t.pnl).filter(p=>p!=null);
+        // (ABPT 12-15, review #10) the trades every other stat counts (IGNORE-IN-METRICS out)
+        const _anPnls=statT(_anTrades).map(t=>pnlVal(t)).filter(p=>p!=null);
         const _anMean=_anPnls.length?_anPnls.reduce((a,b)=>a+b,0)/_anPnls.length:0;
         const _anStd=_anPnls.length>1?Math.sqrt(_anPnls.reduce((a,b)=>a+(b-_anMean)**2,0)/(_anPnls.length-1)):0;
         const _anMin=Math.min(..._anPnls,0),_anMax=Math.max(..._anPnls,0);
@@ -29201,8 +29205,8 @@ function renderApp(){
             <div style="display:flex;gap:14px;font-size:var(--fsxs);align-items:center">
               <span style="color:var(--text4)">MEAN <span style="color:${_anMean>=0?'var(--green)':'var(--red)'}">${_anMean>=0?'+':''}$${_anMean.toFixed(2)}</span></span>
               <span style="color:var(--text4)">STD DEV <span style="color:var(--yellow)">$${_anStd.toFixed(2)}</span></span>
-              <span style="color:var(--text4)">−1σ <span style="color:var(--yellow)">$${(_anMean-_anStd).toFixed(0)}</span></span>
-              <span style="color:var(--text4)">+1σ <span style="color:var(--yellow)">+$${(_anMean+_anStd).toFixed(0)}</span></span>
+              <span style="color:var(--text4)">−1σ <span style="color:var(--yellow)">${(_anMean-_anStd)<0?'-$'+Math.abs(_anMean-_anStd).toFixed(0):'$'+(_anMean-_anStd).toFixed(0)}</span></span>
+              <span style="color:var(--text4)">+1σ <span style="color:var(--yellow)">${(_anMean+_anStd)<0?'-$'+Math.abs(_anMean+_anStd).toFixed(0):'+$'+(_anMean+_anStd).toFixed(0)}</span></span>
             </div>
           </div>
           <div class="dist-chart" style="padding:14px 12px;cursor:zoom-in" ondblclick="expandChart('P&L DISTRIBUTION', this.innerHTML)">
@@ -29407,10 +29411,10 @@ function renderApp(){
       const cs=document.createElement('div');cs.className='section';
       if(activeChart==='equity'){let c=accountEquity>0?accountEquity:0,pk=c,c2=c,pk2=c;const eqP=[{y:c,pnl:0},...trades.map(t=>{c+=t.pnl;if(c>pk)pk=c;return{y:+c.toFixed(2),pnl:t.pnl};})];const ddP=[{y:0,pnl:0},...trades.map(t=>{c2+=t.pnl;if(c2>pk2)pk2=c2;return{y:+(pk2-c2).toFixed(2),pnl:0};})];cs.innerHTML=`<div class="sec-hd"><span>CUMULATIVE P&L</span><span style="color:var(--red)">MAX DD -$${S.maxDD.toFixed(2)}</span></div><div style="padding:12px 4px 4px;overflow-x:auto">${svgLineLabeled(eqP,'#00e5a0',940,170,true)}<div style="padding:5px 14px 3px;font-size:var(--fsxs);color:var(--text5);border-top:1px solid var(--text5);margin-top:6px">DRAWDOWN</div>${svgLine(ddP,'#ff3d5a',940,90)}</div>`;}
       if(activeChart==='daily'){const bars=Object.entries(S.byDay).sort(([a],[b])=>a>b?1:-1).map(([d,v])=>({d:d.slice(5),v:+v.toFixed(2)}));cs.innerHTML=`<div class="sec-hd"><span>DAILY P&L</span><span>${bars.length} days</span></div><div style="padding:12px 4px 8px;overflow-x:auto">${svgBar(bars,940,240)}</div>`;}
-      if(activeChart==='monthly'){const months=Object.entries(S.monthly).sort(([a],[b])=>a>b?1:-1);cs.innerHTML=`<div class="sec-hd">MONTHLY P&L</div><table><thead><tr><th>MONTH</th><th>TRADES</th><th>WR</th><th>NET P&L</th><th></th></tr></thead><tbody>${months.map(([m,d])=>`<tr class="tr-row"><td style="color:var(--text);font-family:'Bebas Neue',monospace;font-size:15px">${m}</td><td>${d.trades}</td><td style="color:${d.wins/d.trades>=.5?'var(--green)':'var(--red)'}">${(d.wins/d.trades*100).toFixed(0)}%</td><td style="color:${gch(d.pnl)};font-family:'Bebas Neue',monospace;font-size:16px">${fmt(d.pnl)}</td><td><span style="font-size:var(--fsxs);padding:1px 8px;background:${d.pnl>=0?'#00e5a018':'#ff3d5a18'};color:${d.pnl>=0?'#00e5a0':'#ff3d5a'}">${d.pnl>=0?'PROFIT':'LOSS'}</span></td></tr>`).join('')}</tbody></table>`;}
-      if(activeChart==='dow'){const order=['Mon','Tue','Wed','Thu','Fri'],maxA=Math.max(...order.map(d=>Math.abs(S.dow[d].pnl)),1);cs.innerHTML=`<div class="sec-hd">DAY OF WEEK</div><div style="padding:18px;display:flex;flex-direction:column;gap:11px">${order.map(d=>{const{pnl,t}=S.dow[d],bw=Math.round(Math.abs(pnl)/maxA*100);return`<div style="display:grid;grid-template-columns:48px 1fr 60px 90px;gap:12px;align-items:center"><div style="font-family:'Bebas Neue',monospace;font-size:18px;color:var(--text2)">${d}</div><div style="background:var(--bg2);height:10px"><div style="width:${bw}%;height:100%;background:${pnl>=0?'#00e5a030':'#ff3d5a30'};border-right:2px solid ${pnl>=0?'#00e5a0':'#ff3d5a'}"></div></div><div style="font-size:var(--fsxs);color:var(--text4)">${t} trades</div><div style="font-family:'Bebas Neue',monospace;font-size:16px;color:${gch(pnl)};text-align:right">${fmt(pnl)}</div></div>`;}).join('')}</div>`;}
-      if(activeChart==='grade'){const entries=Object.entries(S.byGrade).sort(([a],[b])=>GRADES.indexOf(a)-GRADES.indexOf(b));cs.innerHTML=`<div class="sec-hd">BY GRADE</div><div style="padding:14px;display:flex;flex-direction:column;gap:6px">${entries.map(([g,s])=>`<div class="an-row5" style="display:grid;grid-template-columns:70px 70px 70px 1fr 100px;gap:10px;align-items:center;padding:9px 14px;background:var(--bg3);border:1px solid var(--border2)"><span class="${gradeClass(g)}">${g}</span><span style="font-size:var(--fsxs);color:var(--text3)">${s.count} trades</span><span style="color:${s.wins/s.count>=.5?'var(--green)':'var(--red)'}">${(s.wins/s.count*100).toFixed(0)}% WR</span><div style="background:var(--bg2);height:8px"><div style="width:${Math.min(100,Math.round(Math.abs(s.pnl)/Math.max(...entries.map(([,x])=>Math.abs(x.pnl)),1)*100))}%;height:100%;background:${gch(s.pnl)}"></div></div><div style="font-family:'Bebas Neue',monospace;font-size:16px;color:${gch(s.pnl)};text-align:right">${fmt(s.pnl)}</div></div>`).join('')}</div>`;}
-      if(activeChart==='tf'){const entries=Object.entries(S.byTF).sort(([,a],[,b])=>b.pnl-a.pnl);cs.innerHTML=`<div class="sec-hd">BY TIMEFRAME</div><div style="padding:14px;display:flex;flex-direction:column;gap:6px">${entries.map(([tf,s])=>`<div class="an-row5" style="display:grid;grid-template-columns:70px 70px 70px 1fr 100px;gap:10px;align-items:center;padding:9px 14px;background:var(--bg3);border:1px solid var(--border2)"><span class="tag">${tf}</span><span style="font-size:var(--fsxs);color:var(--text3)">${s.count} trades</span><span style="color:${s.wins/s.count>=.5?'var(--green)':'var(--red)'}">${(s.wins/s.count*100).toFixed(0)}% WR</span><div style="background:var(--bg2);height:8px"><div style="width:${Math.min(100,Math.round(Math.abs(s.pnl)/Math.max(...entries.map(([,x])=>Math.abs(x.pnl)),1)*100))}%;height:100%;background:${gch(s.pnl)}"></div></div><div style="font-family:'Bebas Neue',monospace;font-size:16px;color:${gch(s.pnl)};text-align:right">${fmt(s.pnl)}</div></div>`).join('')}</div>`;}
+      if(activeChart==='monthly'){const months=Object.entries(S.monthly).sort(([a],[b])=>a>b?1:-1);cs.innerHTML=`<div class="sec-hd">MONTHLY P&L</div><table><thead><tr><th>MONTH</th><th>TRADES</th><th>WR</th><th>${useGross?'GROSS':'NET'} P&L</th><th></th></tr></thead><tbody>${months.map(([m,d])=>`<tr class="tr-row"><td style="color:var(--text);font-family:'Bebas Neue',monospace;font-size:15px">${m}</td><td>${d.trades}</td><td style="color:${d.wins/d.trades>=.5?'var(--green)':'var(--red)'}">${(d.wins/d.trades*100).toFixed(0)}%</td><td style="color:${gch(d.vpnl)};font-family:'Bebas Neue',monospace;font-size:16px">${fmt(d.vpnl)}</td><td><span style="font-size:var(--fsxs);padding:1px 8px;background:${d.vpnl>=0?'#00e5a018':'#ff3d5a18'};color:${d.vpnl>=0?'#00e5a0':'#ff3d5a'}">${d.vpnl>=0?'PROFIT':'LOSS'}</span></td></tr>`).join('')}</tbody></table>`;}
+      if(activeChart==='dow'){const order=['Mon','Tue','Wed','Thu','Fri'],maxA=Math.max(...order.map(d=>Math.abs(S.dow[d].vpnl)),1);cs.innerHTML=`<div class="sec-hd">DAY OF WEEK</div><div style="padding:18px;display:flex;flex-direction:column;gap:11px">${order.map(d=>{const{pnl,t}=S.dow[d],bw=Math.round(Math.abs(pnl)/maxA*100);return`<div style="display:grid;grid-template-columns:48px 1fr 60px 90px;gap:12px;align-items:center"><div style="font-family:'Bebas Neue',monospace;font-size:18px;color:var(--text2)">${d}</div><div style="background:var(--bg2);height:10px"><div style="width:${bw}%;height:100%;background:${pnl>=0?'#00e5a030':'#ff3d5a30'};border-right:2px solid ${pnl>=0?'#00e5a0':'#ff3d5a'}"></div></div><div style="font-size:var(--fsxs);color:var(--text4)">${t} trades</div><div style="font-family:'Bebas Neue',monospace;font-size:16px;color:${gch(pnl)};text-align:right">${fmt(pnl)}</div></div>`;}).join('')}</div>`;}
+      if(activeChart==='grade'){const entries=Object.entries(S.byGrade).sort(([a],[b])=>GRADES.indexOf(a)-GRADES.indexOf(b));cs.innerHTML=`<div class="sec-hd">BY GRADE</div><div style="padding:14px;display:flex;flex-direction:column;gap:6px">${entries.map(([g,s])=>`<div class="an-row5" style="display:grid;grid-template-columns:70px 70px 70px 1fr 100px;gap:10px;align-items:center;padding:9px 14px;background:var(--bg3);border:1px solid var(--border2)"><span class="${gradeClass(g)}">${g}</span><span style="font-size:var(--fsxs);color:var(--text3)">${s.count} trades</span><span style="color:${s.wins/s.count>=.5?'var(--green)':'var(--red)'}">${(s.wins/s.count*100).toFixed(0)}% WR</span><div style="background:var(--bg2);height:8px"><div style="width:${Math.min(100,Math.round(Math.abs(s.vpnl)/Math.max(...entries.map(([,x])=>Math.abs(x.vpnl)),1)*100))}%;height:100%;background:${gch(s.vpnl)}"></div></div><div style="font-family:'Bebas Neue',monospace;font-size:16px;color:${gch(s.vpnl)};text-align:right">${fmt(s.vpnl)}</div></div>`).join('')}</div>`;}
+      if(activeChart==='tf'){const entries=Object.entries(S.byTF).sort(([,a],[,b])=>b.vpnl-a.vpnl);cs.innerHTML=`<div class="sec-hd">BY TIMEFRAME</div><div style="padding:14px;display:flex;flex-direction:column;gap:6px">${entries.map(([tf,s])=>`<div class="an-row5" style="display:grid;grid-template-columns:70px 70px 70px 1fr 100px;gap:10px;align-items:center;padding:9px 14px;background:var(--bg3);border:1px solid var(--border2)"><span class="tag">${tf}</span><span style="font-size:var(--fsxs);color:var(--text3)">${s.count} trades</span><span style="color:${s.wins/s.count>=.5?'var(--green)':'var(--red)'}">${(s.wins/s.count*100).toFixed(0)}% WR</span><div style="background:var(--bg2);height:8px"><div style="width:${Math.min(100,Math.round(Math.abs(s.vpnl)/Math.max(...entries.map(([,x])=>Math.abs(x.vpnl)),1)*100))}%;height:100%;background:${gch(s.vpnl)}"></div></div><div style="font-family:'Bebas Neue',monospace;font-size:16px;color:${gch(s.vpnl)};text-align:right">${fmt(s.vpnl)}</div></div>`).join('')}</div>`;}
       if(activeChart==='wr_ev'){const data=Array.from({length:21},(_,i)=>{const w=i/20;return{x:+(w*100).toFixed(0),y:+(w*S.avgW-(1-w)*(S.avgL||0)).toFixed(2)};});cs.innerHTML=`<div class="sec-hd">WIN RATE → EV</div><div style="padding:12px 4px 8px;overflow-x:auto">${svgXY(data,'#f5c842',v=>v+'%',940,240,+(S.wr*100).toFixed(0))}</div>`;}
       if(activeChart==='pf_ev'){const data=Array.from({length:20},(_,i)=>{const pf=0.25+i*0.2;return{x:+pf.toFixed(2),y:+(S.wr*(pf*(S.avgL||1))-(1-S.wr)*(S.avgL||1)).toFixed(2)};});cs.innerHTML=`<div class="sec-hd">PROFIT FACTOR → EV</div><div style="padding:12px 4px 8px;overflow-x:auto">${svgXY(data,'#2196f3',v=>v+'×',940,240,isFinite(S.pf)?+S.pf.toFixed(2):null)}</div>`;}
       if(activeChart==='dist'){
@@ -41242,7 +41246,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       Object.keys(runsByFile).forEach(k=>runsByFile[k].sort((x,y)=>(y.id||0)-(x.id||0)));
       const _escH=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
       const runLine=r=>{const net=fmtUsd(r.best_pnl_usd||0);const pf=(r.best_pf!=null&&!isNaN(+r.best_pf))?(+r.best_pf).toFixed(2):'—';
-        const dt=(''+(r.timestamp||'')).slice(0,10)||'—';const sc=_escH(r.scope||r.preset||'run');const pc=(r.best_pnl_usd||0)>=0?'var(--green)':'var(--red)';
+        const dt=_isoLocalDay(r.timestamp||'')||'—';const sc=_escH(r.scope||r.preset||'run');const pc=(r.best_pnl_usd||0)>=0?'var(--green)':'var(--red)';
         return '<div class="librun" data-openrun="'+r.id+'" title="double-click to open run #'+r.id+' report" style="display:flex;gap:9px;align-items:center;padding:3px 7px;cursor:pointer;white-space:nowrap;overflow:hidden">'
           +'<span style="color:var(--text5);font-weight:700;min-width:66px">#'+r.id+((r.famKey&&r.famSeq!=null)?' <span style="color:var(--text4);font-size:8px" title="family run id — stable per-family number">'+r.famKey+'-'+r.famSeq+'</span>':'')+'</span>'
           +'<span style="color:var(--text3);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">'+sc+'</span>'
@@ -41262,7 +41266,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         +'<td style="text-align:center">'+chip(s.has_py!==false,'PY')+'</td>'
         +'<td style="text-align:center">'+pineCell(s)+'</td>'
         +'<td style="font-size:var(--fsxs);color:var(--text4);white-space:nowrap">'+fmtD(s.added)+'</td>'
-        +'<td style="font-size:var(--fsxs);color:var(--text4);white-space:nowrap">'+(lr?(''+lr).slice(0,10):'—')+'</td>'
+        +'<td style="font-size:var(--fsxs);color:var(--text4);white-space:nowrap">'+(lr?_isoLocalDay(lr):'—')+'</td>'
         +'<td style="text-align:right;font-size:var(--fsxs);color:var(--text4)">'+((s.presets||[]).length)+'</td></tr>';
         return on?base+expOf(s):base;}).join('');
       // Friendly SOURCE label: the DB stores cryptic codes (nt_noadj_eth, db_noadj_rth,
@@ -41367,7 +41371,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       const menu=(id,lbl,open,items)=>'<span class="lib-menu-wrap" style="position:relative;display:inline-block">'
         +'<button class="btn-ghost" id="'+id+'" style="padding:5px 12px;font-size:var(--fsxs);border-radius:6px;border:1px solid var(--border)'+(open?';background:var(--bg1);color:var(--text)':'')+'">'+lbl+' ▾</button>'
         +(open?'<div style="position:absolute;z-index:60;top:100%;right:0;margin-top:4px;background:var(--bg1);border:1px solid var(--border);border-radius:8px;padding:4px;min-width:180px;box-shadow:0 8px 24px rgba(0,0,0,.45)">'+(items||'<div style="padding:6px 10px;font-size:var(--fsxs);color:var(--text5)">nothing available</div>')+'</div>':'')+'</span>';
-      const selStat=(()=>{if(!selS)return '';const s=statOf[selS.file];return s?'<span style="font-size:9px;color:var(--text5);margin-left:8px">'+s.runs+' run'+(s.runs!=1?'s':'')+' · best PF '+(s.bestPf||0).toFixed(2)+' · best '+fmtUsd(s.bestPnl)+(s.last?' · last '+s.last.slice(0,10):'')+'</span>':'<span style="font-size:9px;color:var(--text5);margin-left:8px">no runs yet</span>';})();
+      const selStat=(()=>{if(!selS)return '';const s=statOf[selS.file];return s?'<span style="font-size:9px;color:var(--text5);margin-left:8px">'+s.runs+' run'+(s.runs!=1?'s':'')+' · best PF '+(s.bestPf||0).toFixed(2)+' · best '+fmtUsd(s.bestPnl)+(s.last?' · last '+_isoLocalDay(s.last):'')+'</span>':'<span style="font-size:9px;color:var(--text5);margin-left:8px">no runs yet</span>';})();
       const selLabel=selS?('<span style="font-size:var(--fsxs);color:var(--text3);white-space:nowrap">'+stratTag(selS.file)+'</span>'+selStat):'<span style="font-size:var(--fsxs);color:var(--text5)">no strategy selected</span>';
       const msgLine=augurLibMsg?'<div style="font-size:var(--fsxs);color:var(--text4);margin-top:7px;border-top:1px solid var(--border);padding-top:7px;white-space:pre-wrap;max-height:220px;overflow:auto">'+augurLibMsg+'</div>':'';
       const dlItems=mItem('dl-py','▼ Download .py')+(selS&&selS.has_pine?mItem('dl-pine','▼ Download .pine'):'');
