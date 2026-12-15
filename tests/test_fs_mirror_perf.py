@@ -214,3 +214,12 @@ def test_real_store_copy_equivalence(tmp_path, monkeypatch):
             print("%-12s %-70s new %.3fs old %.3fs rows %d" % (coll, kw, t1 - t0, t2 - t1, len(new)))
     finally:
         con.close()
+
+
+def test_a_second_server_cannot_share_the_port(store):
+    a = S.make_server(0)                            # never 8791
+    try:
+        with pytest.raises(OSError):
+            S.make_server(a.server_address[1])
+    finally:
+        a.server_close()

@@ -633,10 +633,16 @@ def run_cmd(action, payload, root=REPO, log=None):
     return {"ok": False, "error": "unsupported action %r" % action}
 
 
+class _Server(ThreadingHTTPServer):
+    # Windows: SO_REUSEADDR lets a SECOND socket bind a port another one is listening on (checked
+    # 12-15: two make_server(p) both succeeded), so two stores could share 8791 and answer at random.
+    # Without it a second bind fails (WinError 10048) and a restart still binds at once.
+    allow_reuse_address = os.name != "nt"
+    daemon_threads = True
+
+
 def make_server(port=PORT):
-    srv = ThreadingHTTPServer(("127.0.0.1", int(port)), Handler)
-    srv.daemon_threads = True
-    return srv
+    return _Server(("127.0.0.1", int(port)), Handler)
 
 
 WARM_DELAY = 20.0     # seconds after the server starts before the price file tails are read
