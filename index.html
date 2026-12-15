@@ -1077,6 +1077,9 @@ select option:checked{background:var(--bg3);color:var(--text)}
 .rts-ctl{align-items:center}
 /* owner 12-11: every card's dropdowns and pills sit right after its title, not at the far edge (the report header keeps its right-hand tools) */
 #res-detail>:not(#res-head) :is([style*="margin-left:auto"],[style*="margin-left: auto"]):has([data-tbcur],[data-dvcur],[data-tb]),#res-detail .rts-ctl{margin-left:4px!important}
+/* RESULTS sweep 12-15: on a phone the report header (star, number, family, AV1 / AV2, ROBUSTNESS, layout + run buttons) is wider than the screen
+   and pushed the whole page sideways (155-200 px at 375-400 px): it wraps onto a second line there instead */
+@media (max-width:700px){#res-head{flex-wrap:wrap!important;white-space:normal!important;row-gap:4px}#res-head>*{white-space:nowrap}}
 /* WALK-FORWARD P&L shown as a 1A view: the card title already names it, so the panel keeps only its date window */
 [data-eqcard]>[data-szc-run]{border-top:0!important}[data-rs1a] .rts-panel{margin-top:0;padding-top:0;border-top:0}[data-rs1a] .rts-ttl{font-size:0}[data-rs1a] .rts-ttl .rts-win{font-size:9px;margin-left:0!important}
 /* owner 12-11: the charts in the 1A card (1A, 1B, 1C, WALK-FORWARD TEST, 1D) sit right under each other; the drag handle between them is one thin full-width bar */
@@ -2865,7 +2868,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.91';
+const VERSION='96.92';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2886,6 +2889,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'96.92',date:'2026-12-15',notes:['RESULTS: a run that cannot be read is no longer re-read on every redraw (it looped while the report was open); WF DD % / WF DD5 sorts put runs with no figure last; ROC at $30k in the header and run rail follows the ACCT chip like 1E and EXPLORE (same number at the default $100k); 2E / 2F / 2G say what they plot (NET $, -MAX DD $ or MAR); the open run is pinned when it sits past the row cut or outside the rail verdict pick; a cached run reloads when the list says it was superseded, archived or re-judged; DD % memo can no longer mix two configs; phone: the report header wraps instead of pushing the page sideways; speed: runs likely to be opened next are read ahead, and a first open draws once with its daily series']},
 {v:'96.91',date:'2026-12-15',notes:['EXPLORE: WIN % sorts on the figure it prints (a 62% stored as 0.62 sorted below 41%)','EXPLORE: ONE TABLE rank reads each row once (was ~40k reads per redraw)','EXPLORE: on a phone the table and chart stack (side by side made the page scroll sideways)']},
 {v:'96.86',date:'2026-12-15',notes:['LEDGER speed: NT8 PAPER range switch and board open faster - each strategy\'s trades and totals are worked out once per draw instead of dozens of times. Same look, same numbers.']},
 {v:'96.85',date:'2026-12-15',notes:['EXPLORE: a failed run-config read no longer redraws the page in an endless loop (waits 60 s before retrying)','EXPLORE: figures no longer clipped - rows scrolled or jumped into view, and each column\'s longest figure, are measured','EXPLORE: faster - dusk / paper-dark theme styles switched off unless that theme is on, cheaper text-style rules, smaller row window, column fit after the frame']},
@@ -7655,8 +7659,13 @@ const _wfoSig=x=>{const V=x&&x.validate;if(!V||!('wf_oos' in V))return 'absent';
 function _wfoDropStale(list){
   if(!Array.isArray(list)||!window._runFull)return 0;
   let n=0;
-  list.forEach(r=>{if(!r||r.id==null)return;const id=String(r.id),f=window._runFull[id];
-    if(!f||_wfoSig(f)===_wfoSig(r))return;
+  list.forEach(r=>{if(!r||r.id==null)return;const id=String(r.id),f=window._runFull[id];if(!f)return;
+    // code review 12-15 #8: also when the list copy says the run was superseded, archived or re-judged since its full document was read
+    //   (only fields the list copy carries are compared, so a projected row never looks changed)
+    const _lc=(k,a,b)=>(k in r)&&String(a==null?'':a)!==String(b==null?'':b);
+    const _stale=_lc('superseded_by',r.superseded_by,f.superseded_by)||_lc('archived',!!r.archived,!!f.archived)
+      ||(r.validate&&r.validate.verdict!=null&&String(r.validate.verdict)!==String((f.validate&&f.validate.verdict)||''));
+    if(!f||(!_stale&&_wfoSig(f)===_wfoSig(r)))return;
     delete window._runFull[id];n++;
     if(window._runCfg)delete window._runCfg[id];
     if(window._runCfgPts)delete window._runCfgPts[id];   // sweep 6 #5: the run changed - its saved grid too
@@ -8239,6 +8248,9 @@ function _hydrateRun(id){
   //   next render ask again - marking it failed here stuck every early pick on COULD NOT BE OPENED (row 128)
   if(!runsRef)return;
   if(window._runFull[id]||window._runHydrating[id])return;
+  // code review 12-15 #1: a run that failed to load is not asked for again on every redraw (that looped: fail -> redraw -> fetch -> fail, reading
+  //   for as long as the report stayed open). RETRY on the failure card clears the mark first.
+  if(window._runFail&&window._runFail[id])return;
   if(window._runHydrateQ.indexOf(id)>=0)return;
   if(Object.keys(window._runHydrating).length>=3){window._runHydrateQ.push(id);return;}
   window._runHydrating[id]=1;
@@ -8247,14 +8259,23 @@ function _hydrateRun(id){
     if(!snap.exists){window._runFail[id]='no run with this number on this account - it may have been deleted';renderApp();return;}
     delete window._runFail[id];
     window._runFull[id]=_bookUnitsOnRead(_isoTs(Object.assign({id:id},snap.data())));
-    window._runFullOrder.push(id);
+    // SPEED 12-15 (RESULTS sweep, MANAGER-approved partial redraw): a run read ahead of a click (_runPrefetch) is only stored - no redraw
+    //   unless it is the run on screen; the run that IS on screen waits up to 150 ms for its champion day series from this device's
+    //   trade-list cache, so 1A draws its daily line in this one redraw instead of a second full redraw when the series lands
+    const _pfOnly=!!(window._runPfSilent&&window._runPfSilent[id]);if(_pfOnly)delete window._runPfSilent[id];
+    //   a read-ahead joins the FRONT of the keep-order (first to go), so it never pushes out a run the reader has opened
+    if(_pfOnly&&String(augurRunSel)!==id)window._runFullOrder.unshift(id);else window._runFullOrder.push(id);
     // THE CAP IS A FLOOR OF EIGHT, RAISED BY WHOEVER NEEDS MORE. The studies board can
     //   ask for a dozen runs at once; with a fixed eight it evicted one to load the next,
     //   the 'all loaded' test never came true, and the chart sat on LOADING for ever while
     //   the table underneath filled up. Owner-reported 2026-08-30.
     const _cap=Math.max(8,+window._runFullCap||0);
-    while(window._runFullOrder.length>_cap){const old=window._runFullOrder.shift();if(old!==id)delete window._runFull[old];}
-    renderApp();
+    const _keep=String(typeof augurRunSel!=='undefined'?augurRunSel:'');
+    for(let _g=window._runFullOrder.length;window._runFullOrder.length>_cap&&_g>0;_g--){const old=window._runFullOrder.shift();
+      if((old===id&&!_pfOnly)||old===_keep){window._runFullOrder.push(old);continue;}delete window._runFull[old];}
+    if(_pfOnly&&String(augurRunSel)!==id){if(window._runFull[id])_1aDailyWarm(id);return;}
+    let _rd=false;const _go=()=>{if(_rd)return;_rd=true;renderApp();};
+    Promise.race([_1aDailyWarm(id),new Promise(r=>setTimeout(r,150))]).then(_go,_go);
   }).catch(e=>{delete window._runHydrating[id];_runHydrateNext();console.warn('[run] full document fetch failed for',id,(e&&e.message)||e);
     // A DENIED READ IS A SIGN-IN PROBLEM, NOT A BROKEN RUN (owner 2026-11-15: PAST RUNS listed
     //   432 runs and #512 said "could not be read (permission-denied)"). The list is drawn from
@@ -18752,8 +18773,8 @@ window._wireParcoords=function(scope){
         if(!isP){const cell=scope.querySelector('[data-pdpk="'+key+'"]');
           if(cell){const vs=(cell.getAttribute('data-vs')||'').split(',').map(Number).filter(v=>v>=vLo-1e-9&&v<=vHi+1e-9);
             if(vs.length)steps=' <span style="color:var(--text5)">{'+vs.map(_rnd).join(', ')+'}</span>';}}
-        const rng=isP?(_usd(vLo)+' – '+_usd(vHi)):(_rnd(vLo)+' – '+_rnd(vHi));
-        return '<span style="display:inline-block;background:var(--bg1);border:1px solid color-mix(in srgb,var(--blue) 45%,var(--border));border-radius:6px;padding:1px 7px;margin:0 5px 3px 0"><b style="color:var(--text3)">'+(isP?'NET $':_ppr(key))+'</b> '+rng+steps+'</span>';}).join('');
+        const rng=isP?(_p3MetW(_usd,window._p3MLast).f(vLo)+' – '+_p3MetW(_usd,window._p3MLast).f(vHi)):(_rnd(vLo)+' – '+_rnd(vHi));
+        return '<span style="display:inline-block;background:var(--bg1);border:1px solid color-mix(in srgb,var(--blue) 45%,var(--border));border-radius:6px;padding:1px 7px;margin:0 5px 3px 0"><b style="color:var(--text3)">'+(isP?_p3MetW(_usd,window._p3MLast).ax:_ppr(key))+'</b> '+rng+steps+'</span>';}).join('');
       readout.innerHTML='<b style="color:var(--blue);margin-right:5px">HIGHLIGHTING</b>'+chips+'<span style="color:var(--text5)">'+shown+' / '+total+' configs · click an axis to clear</span>';
       readout.style.display='block';};
     const apply=()=>{const ks=Object.keys(brushes);let shown=0;
@@ -22691,16 +22712,16 @@ window._projSurf3D=function(D,W,H,yaw,pitch,zhF){
     s+='<polygon points="'+fl.map(c=>PX(c[0],c[1]).toFixed(1)+','+PY(c[0],c[1],0).toFixed(1)).join(' ')+'" fill="rgb(150,157,170)" fill-opacity="0.07" stroke="none"/>';
     fl.forEach(c=>{s+='<line x1="'+PX(c[0],c[1]).toFixed(1)+'" y1="'+PY(c[0],c[1],0).toFixed(1)+'" x2="'+PX(c[0],c[1]).toFixed(1)+'" y2="'+PY(c[0],c[1],zn(c[0],c[1])).toFixed(1)+'" stroke="var(--border)" stroke-width="0.5" opacity="0.4" stroke-dasharray="2,2"/>';});
     const order=[];for(let i=0;i<nx-1;i++)for(let j=0;j<ny-1;j++)order.push([i,j,V(i+0.5,j+0.5)]);order.sort((a,b)=>a[2]-b[2]);
-    order.forEach(q=>{const i=q[0],j=q[1],avg=(Z[i][j]+Z[i+1][j]+Z[i+1][j+1]+Z[i][j+1])/4,tip=(D.xl||'x')+' '+_hr(xv[i])+'–'+_hr(xv[i+1])+'<br>'+(D.yl||'y')+' '+_hr(yv[j])+'–'+_hr(yv[j+1])+'<br>avg net <b>'+fmt$(avg)+'</b>';s+='<polygon points="'+PX(i,j).toFixed(1)+','+PY(i,j,zn(i,j)).toFixed(1)+' '+PX(i+1,j).toFixed(1)+','+PY(i+1,j,zn(i+1,j)).toFixed(1)+' '+PX(i+1,j+1).toFixed(1)+','+PY(i+1,j+1,zn(i+1,j+1)).toFixed(1)+' '+PX(i,j+1).toFixed(1)+','+PY(i,j+1,zn(i,j+1)).toFixed(1)+'" fill="'+rampC(avg,_shd(i,j))+'" opacity="'+(_unt(i,j)?0.5:0.95)+'" stroke="rgba(10,14,20,0.5)" stroke-width="0.5" data-tip="'+tip+'"/>';});
+    order.forEach(q=>{const i=q[0],j=q[1],avg=(Z[i][j]+Z[i+1][j]+Z[i+1][j+1]+Z[i][j+1])/4,tip=(D.xl||'x')+' '+_hr(xv[i])+'–'+_hr(xv[i+1])+'<br>'+(D.yl||'y')+' '+_hr(yv[j])+'–'+_hr(yv[j+1])+'<br>avg '+_p3MetW(fmt$,D.met||'pnl').w+' <b>'+_p3MetW(fmt$,D.met||'pnl').f(avg)+'</b>';s+='<polygon points="'+PX(i,j).toFixed(1)+','+PY(i,j,zn(i,j)).toFixed(1)+' '+PX(i+1,j).toFixed(1)+','+PY(i+1,j,zn(i+1,j)).toFixed(1)+' '+PX(i+1,j+1).toFixed(1)+','+PY(i+1,j+1,zn(i+1,j+1)).toFixed(1)+' '+PX(i,j+1).toFixed(1)+','+PY(i,j+1,zn(i,j+1)).toFixed(1)+'" fill="'+rampC(avg,_shd(i,j))+'" opacity="'+(_unt(i,j)?0.5:0.95)+'" stroke="rgba(10,14,20,0.5)" stroke-width="0.5" data-tip="'+tip+'"/>';});
     const _wl=(i0,j0,i1,j1,wo)=>{s+='<polygon data-p3wall="1" points="'+PX(i0,j0).toFixed(1)+','+PY(i0,j0,zn(i0,j0)).toFixed(1)+' '+PX(i1,j1).toFixed(1)+','+PY(i1,j1,zn(i1,j1)).toFixed(1)+' '+PX(i1,j1).toFixed(1)+','+PY(i1,j1,0).toFixed(1)+' '+PX(i0,j0).toFixed(1)+','+PY(i0,j0,0).toFixed(1)+'" fill="rgb(150,157,170)" fill-opacity="'+wo.toFixed(2)+'" stroke="rgb(150,157,170)" stroke-opacity="0.35" stroke-width="0.4" pointer-events="none"/>';};const _jf=(cs>=0?ny-1:0),_if=(sn>=0?nx-1:0);for(let i=0;i<nx-1;i++)_wl(i,_jf,i+1,_jf,0.2+0.16*Math.abs(cs));for(let j=0;j<ny-1;j++)_wl(_if,j,_if,j+1,0.2+0.16*Math.abs(sn));
     let mi=0,mj=0;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)if(Z[i][j]>Z[mi][mj]){mi=i;mj=j;}
-    s+='<circle cx="'+PX(mi,mj).toFixed(1)+'" cy="'+PY(mi,mj,zn(mi,mj)).toFixed(1)+'" r="2.6" fill="#27c08a"/><text x="'+PX(mi,mj).toFixed(1)+'" y="'+(PY(mi,mj,zn(mi,mj))-6).toFixed(1)+'" text-anchor="middle" font-size="8" fill="#27c08a">peak '+fmt$(zmx)+'</text>';
+    s+='<circle cx="'+PX(mi,mj).toFixed(1)+'" cy="'+PY(mi,mj,zn(mi,mj)).toFixed(1)+'" r="2.6" fill="#27c08a"/><text x="'+PX(mi,mj).toFixed(1)+'" y="'+(PY(mi,mj,zn(mi,mj))-6).toFixed(1)+'" text-anchor="middle" font-size="8" fill="#27c08a">peak '+_p3MetW(fmt$,D.met||'pnl').f(zmx)+'</text>';
     if(D.ch&&(D.ch[0]!==mi||D.ch[1]!==mj)&&Z[D.ch[0]]&&Z[D.ch[0]][D.ch[1]]!=null){const hx=PX(D.ch[0],D.ch[1]),hy=PY(D.ch[0],D.ch[1],zn(D.ch[0],D.ch[1]));s+='<line x1="'+hx.toFixed(1)+'" y1="'+hy.toFixed(1)+'" x2="'+hx.toFixed(1)+'" y2="'+(hy-14).toFixed(1)+'" stroke="var(--yellow)" stroke-width="1" stroke-dasharray="2,2"/><circle cx="'+hx.toFixed(1)+'" cy="'+hy.toFixed(1)+'" r="2.4" fill="var(--yellow)"/><text x="'+hx.toFixed(1)+'" y="'+Math.max(9,hy-17).toFixed(1)+'" text-anchor="middle" font-size="8" fill="var(--yellow)">champion</text>';}
   }
   const _x0=isPts?D.x0:xv[0],_x1=isPts?D.x1:xv[nx-1],_y0=isPts?D.y0:yv[0],_y1=isPts?D.y1:yv[ny-1];
   s+='<text x="'+PX((nx-1)/2,ny-1).toFixed(1)+'" y="'+(PY((nx-1)/2,ny-1,0)+13).toFixed(1)+'" text-anchor="middle" font-size="8" fill="var(--text3)">'+(D.xl||'x')+' '+_hr(_x0)+' → '+_hr(_x1)+'</text>';
   s+='<text x="'+PX(nx-1,(ny-1)/2).toFixed(1)+'" y="'+(PY(nx-1,(ny-1)/2,0)+13).toFixed(1)+'" text-anchor="middle" font-size="8" fill="var(--text3)">'+(D.yl||'y')+' '+_hr(_y0)+' → '+_hr(_y1)+'</text>';
-  s+='<text x="8" y="13" font-size="8" fill="var(--text3)">'+fmt$(zmx)+' peak</text><text x="8" y="24" font-size="8" fill="var(--text4)">'+fmt$(zmn)+' trough</text>';
+  s+='<text x="8" y="13" font-size="8" fill="var(--text3)">'+_p3MetW(fmt$,D.met||'pnl').f(zmx)+' peak</text><text x="8" y="24" font-size="8" fill="var(--text4)">'+_p3MetW(fmt$,D.met||'pnl').f(zmn)+' trough</text>';
   return s;
 };
 window._wireSurf3D=function(root){
@@ -22803,12 +22824,12 @@ window.expandSurface3D=function(host){
       order.sort((a,b)=>a[2]-b[2]);
       order.forEach(q=>{const i=q[0],j=q[1];
         const avg=(Z[i][j]+Z[i+1][j]+Z[i+1][j+1]+Z[i][j+1])/4;
-        const tip=(D.xl||'x')+' '+_hr(xv[i])+'–'+_hr(xv[i+1])+'<br>'+(D.yl||'y')+' '+_hr(yv[j])+'–'+_hr(yv[j+1])+'<br>avg net <b>'+fmt$(avg)+'</b>';
+        const tip=(D.xl||'x')+' '+_hr(xv[i])+'–'+_hr(xv[i+1])+'<br>'+(D.yl||'y')+' '+_hr(yv[j])+'–'+_hr(yv[j+1])+'<br>avg '+_p3MetW(fmt$,D.met||'pnl').w+' <b>'+_p3MetW(fmt$,D.met||'pnl').f(avg)+'</b>';
         s+='<polygon points="'+PX(i,j).toFixed(1)+','+PY(i,j,zn(i,j)).toFixed(1)+' '+PX(i+1,j).toFixed(1)+','+PY(i+1,j,zn(i+1,j)).toFixed(1)+' '+PX(i+1,j+1).toFixed(1)+','+PY(i+1,j+1,zn(i+1,j+1)).toFixed(1)+' '+PX(i,j+1).toFixed(1)+','+PY(i,j+1,zn(i,j+1)).toFixed(1)+'" fill="'+rampC(avg)+'" opacity="0.95" stroke="rgba(10,14,20,0.55)" stroke-width="0.6" data-tip="'+tip+'"/>';});
       // peak flag
       const _wl=(i0,j0,i1,j1,wo)=>{s+='<polygon data-p3wall="1" points="'+PX(i0,j0).toFixed(1)+','+PY(i0,j0,zn(i0,j0)).toFixed(1)+' '+PX(i1,j1).toFixed(1)+','+PY(i1,j1,zn(i1,j1)).toFixed(1)+' '+PX(i1,j1).toFixed(1)+','+PY(i1,j1,0).toFixed(1)+' '+PX(i0,j0).toFixed(1)+','+PY(i0,j0,0).toFixed(1)+'" fill="rgb(150,157,170)" fill-opacity="'+wo.toFixed(2)+'" stroke="rgb(150,157,170)" stroke-opacity="0.35" stroke-width="0.4" pointer-events="none"/>';};const _jf=(cs>=0?ny-1:0),_if=(sn>=0?nx-1:0);for(let i=0;i<nx-1;i++)_wl(i,_jf,i+1,_jf,0.2+0.16*Math.abs(cs));for(let j=0;j<ny-1;j++)_wl(_if,j,_if,j+1,0.2+0.16*Math.abs(sn));
       let mi=0,mj=0;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)if(Z[i][j]>Z[mi][mj]){mi=i;mj=j;}
-      s+='<circle cx="'+PX(mi,mj).toFixed(1)+'" cy="'+PY(mi,mj,zn(mi,mj)).toFixed(1)+'" r="3.5" fill="#27c08a"/><text x="'+PX(mi,mj).toFixed(1)+'" y="'+(PY(mi,mj,zn(mi,mj))-8).toFixed(1)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#27c08a" style="paint-order:stroke;stroke:var(--bg2);stroke-width:3px">peak '+fmt$(zmx)+'</text>';
+      s+='<circle cx="'+PX(mi,mj).toFixed(1)+'" cy="'+PY(mi,mj,zn(mi,mj)).toFixed(1)+'" r="3.5" fill="#27c08a"/><text x="'+PX(mi,mj).toFixed(1)+'" y="'+(PY(mi,mj,zn(mi,mj))-8).toFixed(1)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#27c08a" style="paint-order:stroke;stroke:var(--bg2);stroke-width:3px">peak '+_p3MetW(fmt$,D.met||'pnl').f(zmx)+'</text>';
     }
     // rotating axis labels on the two floor edges adjacent to the FRONT corner
     const _xr0=isPts?D.x0:xv[0],_xr1=isPts?D.x1:xv[nx-1],_yr0=isPts?D.y0:yv[0],_yr1=isPts?D.y1:yv[ny-1];
@@ -22816,7 +22837,7 @@ window.expandSurface3D=function(host){
     s+='<text x="'+xm[0].toFixed(1)+'" y="'+(xm[1]+16).toFixed(1)+'" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text3)" style="paint-order:stroke;stroke:var(--bg2);stroke-width:3px">'+(D.xl||'x')+' '+_hr(_xr0)+' → '+_hr(_xr1)+'</text>';
     s+='<text x="'+ym[0].toFixed(1)+'" y="'+(ym[1]+16).toFixed(1)+'" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text3)" style="paint-order:stroke;stroke:var(--bg2);stroke-width:3px">'+(D.yl||'y')+' '+_hr(_yr0)+' → '+_hr(_yr1)+'</text>';
     // $ legend
-    s+='<text x="12" y="20" font-size="10" fill="var(--text3)">'+fmt$(zmx)+' peak</text><text x="12" y="34" font-size="10" fill="var(--text4)">'+fmt$(zmn)+' trough</text>';
+    s+='<text x="12" y="20" font-size="10" fill="var(--text3)">'+_p3MetW(fmt$,D.met||'pnl').f(zmx)+' peak</text><text x="12" y="34" font-size="10" fill="var(--text4)">'+_p3MetW(fmt$,D.met||'pnl').f(zmn)+' trough</text>';
     svgEl.setAttribute('viewBox','0 0 '+W+' '+H);
     svgEl.innerHTML=s;
   };
@@ -23295,11 +23316,16 @@ function _ddPctOfCfg(c,mult){
   if(!cum)return null;
   // SPEED 12-14 (tab sweep): the matrix, its sort and the scatter ask for the same config's figure many times per draw - each one walked the whole curve
   //   the rows' curves are rebuilt on every draw, so the memo is keyed on the curve's content (length + nine sampled points), not the array
-  const n=cum.length,_mk=S+'|'+mult+'|'+n+'|'+[0,1,2,3,4,5,6,7,8].map(i=>cum[Math.min(n-1,Math.floor(i*(n-1)/8))]).join(',');
-  if(_ddPctMemo.has(_mk))return _ddPctMemo.get(_mk);
+  // code review 12-15 #11: keyed on the curve ARRAY (WeakMap), not nine sampled points - two configs whose curves differ only between samples shared a figure
+  const _mk=S+'|'+mult;let _mm=_ddPctMemoW.get(cum);if(_mm&&_mm.has(_mk))return _mm.get(_mk);
   const r=_ddPctPeakOf(cum,mult,S);const v=(r&&isFinite(r.pct))?r.pct:null;
-  if(_ddPctMemo.size>5000)_ddPctMemo.clear();_ddPctMemo.set(_mk,v);return v;}
-const _ddPctMemo=new Map();
+  if(!_mm){_mm=new Map();_ddPctMemoW.set(cum,_mm);}_mm.set(_mk,v);return v;}
+const _ddPctMemo=new Map(),_ddPctMemoW=new WeakMap();
+// code review 12-15 #3: ROC at $30k from a MAR, the ONE rule every place uses (1E matrix, EXPLORE, PC tables already did): MAR x $30k over the
+//   ACCT chip's account (default $100k = 30 x MAR, so nothing moves until the chip is changed). The report header and the run rail used a flat 30 x MAR.
+function _roc30Of(mar){let a=100000;try{if(typeof APREF!=='undefined'){const v=+(APREF&&APREF.rocAcct);if(isFinite(v)&&v>0)a=v;}}catch(e){}return (+mar)*30000/a*100;}
+// code review 12-15 #5: words + number format for what 2E / 2F plot (CHART METRIC): NET $, -MAX DD $ or MAR (points carry MAR x100 / mult)
+function _p3MetW(fmt,m){m=m||window._p3M||'pnl';return m==='dd'?{ax:'−MAX DD $',w:'−max DD',f:v=>fmt(Math.round(v))}:m==='mar'?{ax:'MAR',w:'MAR',f:v=>(Math.round(v)/100).toFixed(2)}:{ax:'NET $',w:'net',f:v=>fmt(Math.round(v))};}
 const DD_PCT_LABEL='DD % from peak (start $100k)';
 // The owner asked for this note wherever the figure is shown: a fixed contract size means the
 //   same dollar fall is a smaller percentage as the account grows, so the percentage is NOT a
@@ -23522,6 +23548,18 @@ function _svgTextStd(root){try{const svs=[].slice.call((root||document).querySel
     if(!sv._stdRO&&window.ResizeObserver){sv._stdRO=new ResizeObserver(es=>{sv._stdC=es[es.length-1].contentRect;if(sv._stdRaf)return;
       sv._stdRaf=requestAnimationFrame(()=>{sv._stdRaf=0;const c=sv._stdC;if(c)_svgTextFit(sv,c.width,c.height);});});sv._stdRO.observe(sv);}});
   const _w=[];_q.forEach(j=>{[].push.apply(_w,_svgClampRead(j[0],j[1],j[2]));});_svgClampWrite(_w);}catch(e){}}
+// SPEED 12-15: read a run's champion day series from this device's trade-list cache (IndexedDB only - never asks the PC runner) before
+//   its report is drawn, so 1A is drawn once with it. Same series, same numbers the later fill would put there.
+function _1aDailyWarm(rid){try{rid=String(rid);const C=window._1aDaily;if(C[rid]||typeof _blotGet!=='function')return Promise.resolve();
+  return _blotGet(rid).then(c=>{if(C[rid]||!c||!c.rows||!c.rows.length)return;const days=_1aDailyFromRows(c.rows);
+    if(days.length)C[rid]={days:days,src:'the champion trade list, summed by exit date'+(c.capped?' (capped list)':'')};}).catch(()=>{});}catch(e){return Promise.resolve();}}
+// SPEED 12-15: read the runs a click is likely to open next (the AV1/AV2 twin, the rows either side in PAST RUNS, a row the pointer
+//   rests on) while the page is idle - stored only, nothing redrawn, at most 2 in flight - so opening one draws the report at once
+function _runPrefetch(ids){try{if(typeof runsRef==='undefined'||!runsRef)return;window._runPfSilent=window._runPfSilent||{};
+  (ids||[]).map(String).filter(Boolean).slice(0,3).forEach(id=>{
+    if(window._runFull[id]){_1aDailyWarm(id);return;}
+    if(window._runHydrating[id]||window._runFail[id]||Object.keys(window._runHydrating).length>=2)return;
+    window._runPfSilent[id]=1;_hydrateRun(id);});}catch(e){}}
 // the daily series landed after 1A was drawn from the saved curve: redraw the report once (scroll kept) so the line uses it
 function _1aCurveRe(rid){try{window._1aCurveDone=window._1aCurveDone||{};if(window._1aCurveDone[rid])return;
   if(!document.querySelector('[data-1abox][data-1acurve="saved"][data-1arid="'+rid+'"]'))return;
@@ -33856,12 +33894,12 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       // full shared-chrome canvas (560 wide, 46px right gutter) so 2h's plot + x-axis line
       //   up with every other §2 chart; cells become 64×35 tiles (treemap-style), same data.
       const S=280,cwx=C2P/NBx,cwy=S/NBy;let cells='';const _hr=v=>Number.isInteger(v)?v:(+v).toFixed(2);
-      for(let cy=0;cy<NBy;cy++)for(let cx=0;cx<NBx;cx++){const a=grid[cx+','+cy];if(!a)continue;const av=a.reduce((s,x)=>s+x,0)/a.length,t=av/maxAbs,col=(t>=0?'rgba(39,192,138,':'rgba(226,75,74,'),op=Math.min(0.85,Math.abs(t)*0.8+0.12);const xa=xmn+cx*(xmx-xmn)/NB,xb=xmn+(cx+1)*(xmx-xmn)/NB,ya=ymn+cy*(ymx-ymn)/NB,yb=ymn+(cy+1)*(ymx-ymn)/NB;const tip=_pp(xk)+' '+(_xd?_hr(dxs[cx]):(_hr(xa)+'–'+_hr(xb)))+'<br>'+_pp(yk)+' '+(_yd?_hr(dys[cy]):(_hr(ya)+'–'+_hr(yb)))+'<br>avg net <b>'+fmtUsd(Math.round(av))+'</b> · '+a.length+' config'+(a.length===1?'':'s');cells+='<rect x="'+(cx*cwx).toFixed(1)+'" y="'+(S-(cy+1)*cwy).toFixed(1)+'" width="'+cwx.toFixed(1)+'" height="'+cwy.toFixed(1)+'" fill="'+col+op+')" style="cursor:pointer" data-hmc="1" data-tip="'+tip+'"/>';}
+      for(let cy=0;cy<NBy;cy++)for(let cx=0;cx<NBx;cx++){const a=grid[cx+','+cy];if(!a)continue;const av=a.reduce((s,x)=>s+x,0)/a.length,t=av/maxAbs,col=(t>=0?'rgba(39,192,138,':'rgba(226,75,74,'),op=Math.min(0.85,Math.abs(t)*0.8+0.12);const xa=xmn+cx*(xmx-xmn)/NB,xb=xmn+(cx+1)*(xmx-xmn)/NB,ya=ymn+cy*(ymx-ymn)/NB,yb=ymn+(cy+1)*(ymx-ymn)/NB;const tip=_pp(xk)+' '+(_xd?_hr(dxs[cx]):(_hr(xa)+'–'+_hr(xb)))+'<br>'+_pp(yk)+' '+(_yd?_hr(dys[cy]):(_hr(ya)+'–'+_hr(yb)))+'<br>avg '+_p3MetW(fmtUsd).w+' <b>'+_p3MetW(fmtUsd).f(av)+'</b> · '+a.length+' config'+(a.length===1?'':'s');cells+='<rect x="'+(cx*cwx).toFixed(1)+'" y="'+(S-(cy+1)*cwy).toFixed(1)+'" width="'+cwx.toFixed(1)+'" height="'+cwy.toFixed(1)+'" fill="'+col+op+')" style="cursor:pointer" data-hmc="1" data-tip="'+tip+'"/>';}
       // owner 12-11 ("the 2d need to highlight the square that selected"): the champion square is outlined in yellow, as the 3-D view flags it
       if(bpx&&typeof bpx[xk]==='number'&&typeof bpx[yk]==='number'){const _near=(arr,v)=>{let bi=0,bd=1e18;arr.forEach((a,i)=>{const q=Math.abs(a-v);if(q<bd){bd=q;bi=i;}});return bi;};const _cx=_xd?_near(dxs,bpx[xk]):cell(bpx[xk],xmn,xmx),_cy=_yd?_near(dys,bpx[yk]):cell(bpx[yk],ymn,ymx);cells+='<rect data-hmchamp="1" x="'+(_cx*cwx+1).toFixed(1)+'" y="'+(S-(_cy+1)*cwy+1).toFixed(1)+'" width="'+(cwx-2).toFixed(1)+'" height="'+(cwy-2).toFixed(1)+'" fill="none" stroke="var(--yellow)" stroke-width="2" vector-effect="non-scaling-stroke" pointer-events="none"/>';}
       const mk=(a,dk)=>'<select data-'+dk+' style="width:auto;display:inline-block;padding:2px 6px;font-size:var(--fsxs)">'+keys.map(k=>'<option value="'+k+'"'+(k===a?' selected':'')+'>'+_pp(k)+'</option>').join('')+'</select>';
       const ymid=_hr((ymn+ymx)/2);
-      return (tag?'<div title="Each square is a region of the two chosen parameters (x across, y up). Its colour = the AVERAGE net $ of every tested config that landed in that square — green = profit, red = loss, brighter = bigger. A large green block means the edge holds across a whole zone of settings (robust); a lone green square means it only worked at one exact setting (fragile). Pick which two params to compare with the dropdowns." style="cursor:help;margin:8px 0 6px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px">'+tag+' HEATMAP <span style="font-weight:400;color:var(--text4);font-size:8px">ⓘ</span>'+mk(xk,alt?'hm2x':'hmx')+'<span style="color:var(--text5)">×</span>'+mk(yk,alt?'hm2y':'hmy')+(tag?('<span data-hm3d="0"'+(0?'':' data-on="1"')+' title="flat heat map: colour = average net of the configs in each square" style="cursor:pointer;font-weight:700;font-size:8px;padding:2px 7px;border-radius:6px;margin-left:2px">FLAT</span><span data-hm3d="1"'+(0?' data-on="1"':'')+' title="3-D surface: the same squares stood up, height = average net" style="cursor:pointer;font-weight:700;font-size:8px;padding:2px 7px;border-radius:6px">3D</span>'):'')+'</div>':'<div class="lbl" style="margin:8px 0 6px;display:flex;align-items:center;gap:4px;flex-wrap:wrap">HEATMAP · '+mk(xk,'hmx')+' × '+mk(yk,'hmy')+' → avg PnL ($)</div>')
+      return (tag?'<div title="Each square is a region of the two chosen parameters (x across, y up). Its colour = the AVERAGE '+_p3MetW(fmtUsd).ax+' of every tested config that landed in that square — green = profit, red = loss, brighter = bigger. A large green block means the edge holds across a whole zone of settings (robust); a lone green square means it only worked at one exact setting (fragile). Pick which two params to compare with the dropdowns." style="cursor:help;margin:8px 0 6px;display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px">'+tag+' HEATMAP <span style="font-weight:400;color:var(--text4);font-size:8px">ⓘ</span>'+mk(xk,alt?'hm2x':'hmx')+'<span style="color:var(--text5)">×</span>'+mk(yk,alt?'hm2y':'hmy')+(tag?('<span data-hm3d="0"'+(0?'':' data-on="1"')+' title="flat heat map: colour = average net of the configs in each square" style="cursor:pointer;font-weight:700;font-size:8px;padding:2px 7px;border-radius:6px;margin-left:2px">FLAT</span><span data-hm3d="1"'+(0?' data-on="1"':'')+' title="3-D surface: the same squares stood up, height = average net" style="cursor:pointer;font-weight:700;font-size:8px;padding:2px 7px;border-radius:6px">3D</span>'):'')+'</div>':'<div class="lbl" style="margin:8px 0 6px;display:flex;align-items:center;gap:4px;flex-wrap:wrap">HEATMAP · '+mk(xk,'hmx')+' × '+mk(yk,'hmy')+' → avg PnL ($)</div>')
         +'<div style="background:'+(tag?'var(--bg1)':'var(--bg2)')+';border-radius:8px;padding:10px;'+(tag?'flex:1;min-height:0':'margin-bottom:14px')+'">'
         +'<svg viewBox="0 0 '+C2W+' '+S+'" width="100%" preserveAspectRatio="xMidYMid meet" style="display:block;height:auto"'
         +' data-xh="'+encodeURIComponent(JSON.stringify({xt:'num',x0:xmn,x1:xmx,yt:'num',y0:ymn,y1:ymx,px:0,py:0,pw:C2P,ph:S,xl:_pp(xk),yl:_pp(yk)}))+'">'+cells
@@ -33934,7 +33972,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const fill='rgb('+Math.round(rgb[0]*sh)+','+Math.round(rgb[1]*sh)+','+Math.round(rgb[2]*sh)+')';
         const isInt=interp[i][j]||interp[i+1][j]||interp[i+1][j+1]||interp[i][j+1];
         const n2=cnt[i][j]+cnt[i+1][j]+cnt[i+1][j+1]+cnt[i][j+1];
-        const tip=_pp(xk)+' '+_hr(xv[i])+'–'+_hr(xv[i+1])+'<br>'+_pp(yk)+' '+_hr(yv[j])+'–'+_hr(yv[j+1])+'<br>avg net <b>'+fmtUsd(Math.round(avg))+'</b>'+(isInt?'<br><i>partly interpolated — combo not fully tested</i>':' · '+n2+' configs');
+        const tip=_pp(xk)+' '+_hr(xv[i])+'–'+_hr(xv[i+1])+'<br>'+_pp(yk)+' '+_hr(yv[j])+'–'+_hr(yv[j+1])+'<br>avg '+_p3MetW(fmtUsd).w+' <b>'+_p3MetW(fmtUsd).f(avg)+'</b>'+(isInt?'<br><i>partly interpolated — combo not fully tested</i>':' · '+n2+' configs');
         svg+='<polygon points="'+PX(i,j).toFixed(1)+','+PY(i,j,z00).toFixed(1)+' '+PX(i+1,j).toFixed(1)+','+PY(i+1,j,z10).toFixed(1)+' '+PX(i+1,j+1).toFixed(1)+','+PY(i+1,j+1,z11).toFixed(1)+' '+PX(i,j+1).toFixed(1)+','+PY(i,j+1,z01).toFixed(1)+'" fill="'+fill+'" opacity="'+(isInt?0.5:0.96)+'" stroke="rgba(10,14,20,0.5)" stroke-width="0.5" style="cursor:pointer" data-tip="'+tip+'"/>';});
       // owner 12-11: the two front edges drop a shaded curtain to the floor (the surface colour fading out), so the height reads against the ground
       let wdefs='',wn=0;const _wid='p3w'+String(tag||'').replace(/[^\w]/g,'')+(alt?'b':'a');
@@ -33949,25 +33987,25 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       // peak flag + champion stem (drawn on top)
       let mi=0,mj=0;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)if(Z[i][j]>Z[mi][mj]){mi=i;mj=j;}
       const pxk=PX(mi,mj).toFixed(1),pyk=PY(mi,mj,zn(mi,mj)).toFixed(1);
-      svg+='<circle cx="'+pxk+'" cy="'+pyk+'" r="2.6" fill="#27c08a"/><text x="'+pxk+'" y="'+(+pyk-5)+'" text-anchor="middle" font-size="7.5" font-weight="700" fill="#27c08a">peak '+fmtUsd(Math.round(zmx))+'</text>';
+      svg+='<circle cx="'+pxk+'" cy="'+pyk+'" r="2.6" fill="#27c08a"/><text x="'+pxk+'" y="'+(+pyk-5)+'" text-anchor="middle" font-size="7.5" font-weight="700" fill="#27c08a">peak '+_p3MetW(fmtUsd).f(zmx)+'</text>';
       if(bpx&&typeof bpx[xk]==='number'&&typeof bpx[yk]==='number'){
         const ci=near(xv,bpx[xk]),cj=near(yv,bpx[yk]);
         if(ci!==mi||cj!==mj){const cx2=PX(ci,cj).toFixed(1),cy2=PY(ci,cj,zn(ci,cj)).toFixed(1);
           // sweep 12-14: a champion one cell from the peak put its label on top of the peak's - it hangs below its dot then
-          const _cNear=Math.abs(+cx2-(+pxk))<62&&Math.abs((+cy2-17)-(+pyk-5))<11;
-          svg+=(_cNear?'':'<line x1="'+cx2+'" y1="'+cy2+'" x2="'+cx2+'" y2="'+(+cy2-14)+'" stroke="var(--yellow)" stroke-width="1" stroke-dasharray="2,2"/>')+'<circle cx="'+cx2+'" cy="'+cy2+'" r="2.4" fill="var(--yellow)"/><text x="'+cx2+'" y="'+(_cNear?(+cy2+11):Math.max(9,+cy2-17))+'" text-anchor="middle" font-size="7" font-weight="700" fill="var(--yellow)">champion</text>';}}
+          const _cNear=Math.abs(+cx2-(+pxk))<90&&Math.abs((+cy2-17)-(+pyk-5))<22;
+          svg+=(_cNear?'':'<line x1="'+cx2+'" y1="'+cy2+'" x2="'+cx2+'" y2="'+(+cy2-14)+'" stroke="var(--yellow)" stroke-width="1" stroke-dasharray="2,2"/>')+'<circle cx="'+cx2+'" cy="'+cy2+'" r="2.4" fill="var(--yellow)"/><text x="'+(_cNear?((+cx2<+pxk)?(+cx2-5):(+cx2+5)):cx2)+'" y="'+(_cNear?(+cy2+2.5):Math.max(9,+cy2-17))+'" text-anchor="'+(_cNear?((+cx2<+pxk)?'end':'start'):'middle')+'" font-size="7" font-weight="700" fill="var(--yellow)">champion</text>';}}
       // axis labels along the two front floor edges
       const xm=[PX((nx-1)/2,ny-1),PY((nx-1)/2,ny-1,0)],ym=[PX(nx-1,(ny-1)/2),PY(nx-1,(ny-1)/2,0)];
       svg+='<text x="'+(xm[0]-8).toFixed(1)+'" y="'+(xm[1]+14).toFixed(1)+'" text-anchor="middle" font-size="8" font-weight="700" fill="var(--text3)">'+_pp(xk)+' '+_hr(xv[0])+' → '+_hr(xv[nx-1])+'</text>';
       svg+='<text x="'+(ym[0]+8).toFixed(1)+'" y="'+(ym[1]+14).toFixed(1)+'" text-anchor="middle" font-size="8" font-weight="700" fill="var(--text3)">'+_pp(yk)+' '+_hr(yv[0])+' → '+_hr(yv[ny-1])+'</text>';
       // height legend
       const _gid='p3g'+String(tag||'').replace(/[^\w]/g,'');   // unique per tile — 2H + 2J can both render
-      svg+='<rect x="10" y="'+padT+'" width="6" height="54" rx="2" fill="url(#'+_gid+')"/><text x="20" y="'+(padT+6)+'" font-size="7" fill="var(--text3)">'+fmtUsd(Math.round(zmx))+'</text><text x="20" y="'+(padT+54)+'" font-size="7" fill="var(--text3)">'+fmtUsd(Math.round(zmn))+'</text>';
+      svg+='<rect x="10" y="'+padT+'" width="6" height="54" rx="2" fill="url(#'+_gid+')"/><text x="20" y="'+(padT+6)+'" font-size="7" fill="var(--text3)">'+_p3MetW(fmtUsd).f(zmx)+'</text><text x="20" y="'+(padT+54)+'" font-size="7" fill="var(--text3)">'+_p3MetW(fmtUsd).f(zmn)+'</text>';
       const g1=rampC(zmx),g2=rampC(0),g3=rampC(zmn);
       const defs='<defs><linearGradient id="'+_gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgb('+g1.map(Math.round).join(',')+')"/><stop offset="0.5" stop-color="rgb('+g2.map(Math.round).join(',')+')"/><stop offset="1" stop-color="rgb('+g3.map(Math.round).join(',')+')"/></linearGradient></defs>';
       // orbit payload for the ⛶ drag-to-rotate view (window.expandSurface3D): the binned Z grid
       //   + axes — small (≤ ~12×12 numbers), so the modal can re-project it at any yaw/pitch.
-      const _s3d=encodeURIComponent(JSON.stringify({Z:Z.map(r=>r.map(v=>Math.round(v))),xv:xv,yv:yv,I:interp.map(r=>r.map(v=>v?1:0)),ch:((bpx&&typeof bpx[xk]==='number'&&typeof bpx[yk]==='number')?[near(xv,bpx[xk]),near(yv,bpx[yk])]:null),
+      const _s3d=encodeURIComponent(JSON.stringify({met:(window._p3M||'pnl'),Z:Z.map(r=>r.map(v=>Math.round(v))),xv:xv,yv:yv,I:interp.map(r=>r.map(v=>v?1:0)),ch:((bpx&&typeof bpx[xk]==='number'&&typeof bpx[yk]==='number')?[near(xv,bpx[xk]),near(yv,bpx[yk])]:null),
         xl:_pp(xk),yl:_pp(yk),title:(tag?tag+' ':'')+'PARAM SURFACE 3-D · '+_pp(xk)+' × '+_pp(yk)}));
       // When this surface IS the 2H tile (hm3d toggle on), it carries the param pickers +
       //   a ▦ 2D chip so you can flip back — the standalone 2J keeps its lean header.
@@ -34084,7 +34122,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const pts2=cv.c.map((r,i)=>X(i).toFixed(1)+','+Y(r.m).toFixed(1)).join(' ');
         const pk=ys.indexOf(mx);
         const _bf=cv.bflag;
-        const dots=cv.c.map((r,i)=>{const isPk=i===pk,warnDot=isPk&&_bf;return '<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(r.m).toFixed(1)+'" r="'+(isPk?3.2:1.7)+'" fill="'+(warnDot?'#e2b93b':(isPk?'#1d9e75':'var(--text4)'))+'" style="cursor:pointer" data-tip="'+_pp(cv.k)+' <b>'+r.v+'</b><br>avg net <b>'+fmtUsd(Math.round(r.m))+'</b>'+(r.n?'<br>across '+r.n+' configs':'')+(warnDot?'<br><span style=&quot;color:var(--yellow)&quot;>⚠ '+_bf.msg.replace(/"/g,'&quot;')+'</span>':'')+'"/>';}).join('');
+        const dots=cv.c.map((r,i)=>{const isPk=i===pk,warnDot=isPk&&_bf;return '<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(r.m).toFixed(1)+'" r="'+(isPk?3.2:1.7)+'" fill="'+(warnDot?'#e2b93b':(isPk?'#1d9e75':'var(--text4)'))+'" style="cursor:pointer" data-tip="'+_pp(cv.k)+' <b>'+r.v+'</b><br>avg '+_p3MetW(fmtUsd).w+' <b>'+_p3MetW(fmtUsd).f(r.m)+'</b>'+(r.n?'<br>across '+r.n+' configs':'')+(warnDot?'<br><span style=&quot;color:var(--yellow)&quot;>⚠ '+_bf.msg.replace(/"/g,'&quot;')+'</span>':'')+'"/>';}).join('');
         // PICKED-value ring (blue): where the plateau pick actually SET this knob — the
         //   green dot is the raw curve max, and the two deliberately differ (broad high
         //   ground beats a lone spike). Owner: the found param was not visible on the chart.
@@ -34116,7 +34154,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       };
       const cells=show.map(cv=>cellOf(cv,false)).join('');
       const src=(pp&&pp.curves)?'server curves (3C.1)':'recomputed from this run\'s stored configs';
-      const hdr=noHdr?'':'<div title="PARTIAL DEPENDENCE (1-D): one mini-chart per parameter — smoothed avg $ per value with the other params averaged out, sorted by influence'+(alignKeys?', each aligned under its own 2F axis':'')+' ('+src+'). The line = the AVERAGE net $ of every tested config at each value of that parameter. The green dot marks where the knob TOPS OUT — pushing it further stops paying. A flat line = the knob barely matters, so don\'t spend optimisation budget on it. NOTE: the 3C.1 plateau pick maximises the SUM of these smoothed curves — deliberately NOT the raw best config, because a lone spike gets dragged down by its weak neighbours.'+(aeNote?' AUTO-EXPAND: '+aeNote:'')+'" style="cursor:help;margin:6px 0 4px;font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px">'+tag+' PDP — WHERE EACH KNOB TOPS OUT <span style="font-weight:400;color:var(--text5);font-size:8px">ⓘ</span></div>';
+      const hdr=noHdr?'':'<div title="PARTIAL DEPENDENCE (1-D): one mini-chart per parameter — smoothed avg $ per value with the other params averaged out, sorted by influence'+(alignKeys?', each aligned under its own 2F axis':'')+' ('+src+'). The line = the AVERAGE '+_p3MetW(fmtUsd).ax+' of every tested config at each value of that parameter. The green dot marks where the knob TOPS OUT — pushing it further stops paying. A flat line = the knob barely matters, so don\'t spend optimisation budget on it. NOTE: the 3C.1 plateau pick maximises the SUM of these smoothed curves — deliberately NOT the raw best config, because a lone spike gets dragged down by its weak neighbours.'+(aeNote?' AUTO-EXPAND: '+aeNote:'')+'" style="cursor:help;margin:6px 0 4px;font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px">'+tag+' PDP — WHERE EACH KNOB TOPS OUT <span style="font-weight:400;color:var(--text5);font-size:8px">ⓘ</span></div>';
       if(Array.isArray(alignKeys)&&alignKeys.length){
         // mirror 2C's geometry exactly: padX gutters + n equal columns over the C2P plot width
         // (2C's axes are column-centred, so column i here = axis i there). Last column = NET $.
@@ -35592,7 +35630,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         +'<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:7px"><span id="cfg-brush-cut" style="font-size:var(--fsxs);color:var(--text3)">cut ≥ '+fmtUsd(mn)+'</span><span id="cfg-brush-n" style="font-size:var(--fsxs);font-weight:700;color:var(--green)">'+points.length+' / '+points.length+' configs shown</span></div>'
         +'</div>';
     };
-    const parallelCoordsHtml=(points,mult,tag,keyOrder,footerHtml,hdrCtl)=>{
+    const parallelCoordsHtml=(points,mult,tag,keyOrder,footerHtml,hdrCtl)=>{const _W3=_p3MetW(fmtUsd);
       if(!points||points.length<6)return '';
       let keys=Object.keys(points[0]).filter(k=>k!=='pnl'&&k!=='dd'&&typeof points[0][k]==='number');
       if(keys.length<2)return '';
@@ -35615,7 +35653,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       const lines=pts.map(({p,_i},_ri)=>{const ys=axes.map(k=>Y(k,k==='pnl'?p.pnl*mult:p[k]));
         const dd=ys.map((y,i)=>(i?'L':'M')+ax(i).toFixed(1)+' '+y.toFixed(1)).join(' ');
         const _q=_ri/_pcN,col=_pcRk(_q),_ob=(pts.length<=20?0.5:(pts.length<=60?0.36:0.24)),op=(_ob+0.18*Math.abs(2*_q-1)).toFixed(2);
-        const tip='net <b style=&quot;color:'+(p.pnl>=0?'#1d9e75':'#e24b4a')+'&quot;>'+fmtUsd(Math.round(p.pnl*mult))+'</b><br>'+keys.map(k=>_pp(k)+' <b>'+rnd(p[k])+'</b>').join(' · ');
+        const tip=_W3.w+' <b style=&quot;color:'+(p.pnl>=0?'#1d9e75':'#e24b4a')+'&quot;>'+_W3.f(p.pnl*mult)+'</b><br>'+keys.map(k=>_pp(k)+' <b>'+rnd(p[k])+'</b>').join(' · ');
         return '<path class="pcline" data-cfg="'+_i+'" data-ys="'+ys.map(y=>y.toFixed(1)).join(',')+'" data-net="'+Math.round(p.pnl*mult)+'" d="'+dd+'" fill="none" stroke="'+col+op+')" stroke-width="'+(pts.length<=20?'1':'0.7')+'" style="pointer-events:stroke;transition:opacity .12s" data-tip="'+tip+'"/>';}).join('');
       // DATA-POINT dots: one dot per config at its crossing on every axis, so brushing an axis
       //   surfaces the actual sampled values as points (owner). Faint by default; the brush
@@ -35627,7 +35665,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       // 2C spans the FULL card width now, so its 560-unit viewBox scales ~2× — text sizes are
       //   authored SMALL (≈4.6 units → ~10px on screen) so the labels don't render massive.
       const axled=axes.map((k,i)=>{const x=ax(i);const isP=k==='pnl';return '<line x1="'+x.toFixed(1)+'" y1="'+padT+'" x2="'+x.toFixed(1)+'" y2="'+(H-padB)+'" stroke="var(--border)" stroke-width="1"/>'
-        +'<text x="'+x.toFixed(1)+'" y="'+(H-padB+8)+'" text-anchor="middle" font-size="4.6" data-maxw="'+((C2P-2*padX)/n).toFixed(1)+'" fill="'+(isP?'var(--text2)':'var(--text3)')+'">'+(isP?'NET $':_pp(k))+'</text>'
+        +'<text x="'+x.toFixed(1)+'" y="'+(H-padB+8)+'" text-anchor="middle" font-size="4.6" data-maxw="'+((C2P-2*padX)/n).toFixed(1)+'" fill="'+(isP?'var(--text2)':'var(--text3)')+'">'+(isP?_W3.ax:_pp(k))+'</text>'
         +(isP?'':'<text x="'+x.toFixed(1)+'" y="'+(padT-2)+'" text-anchor="middle" font-size="4.2" fill="var(--text3)">'+rnd(dom[k][1])+'</text>'
         +'<text x="'+x.toFixed(1)+'" y="'+(H-padB-2)+'" text-anchor="middle" font-size="4.2" fill="var(--text3)">'+rnd(dom[k][0])+'</text>');}).join('');
       // BRUSH layer (legacy-AUGUR parcoords): an invisible drag-track over each axis + a
@@ -35639,7 +35677,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         return '<rect class="pc-track" data-ax="'+i+'" data-key="'+k+'" data-mn="'+dom[k][0]+'" data-mx="'+dom[k][1]+'" data-ylo="'+(H-padB)+'" data-yhi="'+padT+'" x="'+(x-8).toFixed(1)+'" y="'+padT+'" width="16" height="'+((H-padB)-padT).toFixed(1)+'" fill="transparent" style="cursor:ns-resize"/>'
           +'<rect class="pc-brush" data-ax="'+i+'" x="'+(x-6).toFixed(1)+'" y="0" width="12" height="0" fill="var(--blue)" fill-opacity="0.2" stroke="var(--blue)" stroke-width="0.6" rx="2" style="display:none;pointer-events:none"/>';}).join('');
       const _pcTip='Every tested config drawn as one line across a vertical axis per parameter, ending on the NET $ axis — green lines made money, red lost. Lines that bunch through the same parameter values = the settings winners share. DRAG up/down on any axis to brush a range (lines outside grey out, and the scatter dots dim with them); click an axis to clear its brush. Below: per-knob PDP curves — the smoothed avg $ each parameter produces on its own, sorted by influence.';
-      return (tag?'<div style="margin:8px 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;overflow:hidden;font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px;min-height:22px">'+tag+' '+_infoIc('<div style="color:var(--text2)">'+_pcTip+'</div>')+' PARALLEL COORDS <span style="font-weight:400;color:var(--text4);font-size:8px;flex-shrink:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">· <span class="pc-count" data-total="'+points.length+'">'+points.length+' configs</span></span><span data-pckey title="line colour = where the config ranks on net $" style="display:inline-flex;align-items:center;gap:4px;font-weight:400;font-size:8px;letter-spacing:0;color:var(--text5);flex-shrink:0">worst<span style="width:64px;height:4px;border-radius:2px;background:linear-gradient(90deg,'+_pcStops.map(c=>'rgb('+c.join(',')+')').join(',')+')"></span>best</span>'+(hdrCtl?'<span style="margin-left:auto;display:inline-flex;gap:5px;align-items:center;flex-shrink:0">'+hdrCtl+'</span>':'')+'</div>':'<div class="lbl" title="'+_pcTip+'" style="cursor:help;margin:8px 0 6px">PARALLEL COORDS · <span class="pc-count" data-total="'+points.length+'">'+points.length+' configs</span> <span style="font-size:9px;color:var(--text4);font-weight:400">ⓘ</span></div>')
+      return (tag?'<div style="margin:8px 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;overflow:hidden;font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px;min-height:22px">'+tag+' '+_infoIc('<div style="color:var(--text2)">'+_pcTip+'</div>')+' PARALLEL COORDS <span style="font-weight:400;color:var(--text4);font-size:8px;flex-shrink:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">· <span class="pc-count" data-total="'+points.length+'">'+points.length+' configs</span></span><span data-pckey title="line colour = where the config ranks on '+_W3.ax+'" style="display:inline-flex;align-items:center;gap:4px;font-weight:400;font-size:8px;letter-spacing:0;color:var(--text5);flex-shrink:0">worst<span style="width:64px;height:4px;border-radius:2px;background:linear-gradient(90deg,'+_pcStops.map(c=>'rgb('+c.join(',')+')').join(',')+')"></span>best</span>'+(hdrCtl?'<span style="margin-left:auto;display:inline-flex;gap:5px;align-items:center;flex-shrink:0">'+hdrCtl+'</span>':'')+'</div>':'<div class="lbl" title="'+_pcTip+'" style="cursor:help;margin:8px 0 6px">PARALLEL COORDS · <span class="pc-count" data-total="'+points.length+'">'+points.length+' configs</span> <span style="font-size:9px;color:var(--text4);font-weight:400">ⓘ</span></div>')
         +(function(){const _pm=dom['pnl'],_mY=((padT+(H-padB))/2).toFixed(1);
           // NET $ scale labels live IN the svg's right gutter (shared §2 chrome) so the plot
           //   width lines up with 2a/2b above it.
@@ -35647,7 +35685,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           const _pnlX=ax(axes.length-1)+5;
           const _sTxt=(y,s2)=>'<text x="'+_pnlX.toFixed(1)+'" y="'+y+'" text-anchor="start" font-size="4.6" fill="var(--text3)">'+s2+'</text>';
           return '<div style="background:'+(tag?'var(--bg1)':'var(--bg2)')+';border-radius:8px;padding:10px;'+(tag?'flex:1;min-height:0':'margin-bottom:14px')+'"><svg class="pcoords-svg" viewBox="0 0 '+W+' '+(footerHtml?(H-5):H)+'" width="100%" preserveAspectRatio="xMidYMid meet" style="display:block;height:auto">'+lines+axled+dots+brush
-          +_sTxt((padT+2.5).toFixed(1),fmtUsd(Math.round(_pm[1])))+_sTxt(_mY,fmtUsd(Math.round((_pm[0]+_pm[1])/2)))+_sTxt((H-padB+2.5).toFixed(1),fmtUsd(Math.round(_pm[0])))+'</svg>'+(footerHtml||'')+'</div>';})();
+          +_sTxt((padT+2.5).toFixed(1),_W3.f(_pm[1]))+_sTxt(_mY,_W3.f((_pm[0]+_pm[1])/2))+_sTxt((H-padB+2.5).toFixed(1),_W3.f(_pm[0]))+'</svg>'+(footerHtml||'')+'</div>';})();
     };
     // WALK-FORWARD IS vs OOS — grouped bars per fold: in-sample champion PnL vs out-of-sample.
     const isOosFoldsHtml=(d,mult)=>{
@@ -38066,7 +38104,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       if(S.all&&S.all.net==null)S.all=null;
       // the walk-forward headline reads the SAME checked block PAST RUNS sorts on, so the list and the report agree
       let O=null;try{O=_wfOosOf(d,mlt);}catch(e){}
-      if(S.wf&&O&&n(O.mar)!=null){S.wf.mar=+O.mar;S.wf.roc=30*O.mar;}
+      if(S.wf&&O&&n(O.mar)!=null){S.wf.mar=+O.mar;S.wf.roc=_roc30Of(O.mar);}
       let dd5=null;try{if(O&&O.curve&&O.curve.length>1){const D5=_dd5Of(O.curve,5);if(D5&&D5.n)dd5=D5.dd5;}}catch(e){}
       // DD % FROM HIGH with no engine figure (owner 12-01, #511 showed a dash: the engine marks stock runs UNSIZED): read off
       //   the saved curves at the house $100k start - WF off the re-tuned chain, IS / LB / whole run off the crowned config's
@@ -39229,6 +39267,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         :((dL.points&&dL.points.length>1)?'<div style="font-size:8px;color:var(--text5);margin-bottom:9px">chart-metric toggle (NET / MAX DD / MAR) needs per-config drawdown — re-run this sweep to record it</div>':'');
       // ── 2K influence ranking drives BOTH the 2C axis order and the aligned 2K cells: the
       //    most-$-swing knob sits leftmost, and each PDP mini-chart lands under its own axis. ──
+      window._p3M=_pMet;window._p3MLast=_pMet;
       const _pdpD=pdpCurvesData(_PTS,mlt,(_pMet==='pnl'?dL.plateau_pick:null));
       const _allK=(dL.points&&dL.points.length)?Object.keys(dL.points[0]).filter(k=>k!=='pnl'&&k!=='dd'&&typeof dL.points[0][k]==='number'):[];
       const _kOrd=_pdpD.map(c=>c.k).concat(_allK.filter(k=>!_pdpD.some(c=>c.k===k)));
@@ -39243,6 +39282,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       //    v64.41 re-letter.)
       const _pdp=pdpCurvesPanelHtml(_PTS,mlt,_cfgN+'G',(_pMet==='pnl'?dL.plateau_pick:null),((_kOrd&&_kOrd.length>=2)?((_PTSv!==_PTS)?_kOrd.filter(k=>_openK.indexOf(k)>=0):_kOrd):null),true,(_pMet==='pnl'?dL.auto_expand:null));
       const _kOrdV=(_PTSv!==_PTS&&_kOrd)?_kOrd.filter(k=>_openK.indexOf(k)>=0):_kOrd;
+      window._p3M=_pMet;window._p3MLast=_pMet;
       const _parc=parallelCoordsHtml(_PTSv,mlt,_cfgN+'F',_kOrdV,_pdp,_pmBtns);
       const _corr=corrPanelHtml(dL.points,_cfgN+'H',dL.relationship,((_brw?_brw.S.surrogate:d.surrogate)||{}).knob_screen);
       // 2E is view-toggleable (APREF.hm3d, DEFAULT 3-D per owner): flat heatmap ⇄ 3-D surface.
@@ -39256,6 +39296,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       const _p3var={h:[heatmapPanelHtml(_PTSv,mlt,_cfgN+'E',0,d.best_params),surface3dPanelHtml(_PTSv,mlt,_cfgN+'E',d.best_params)],
         i:['',''],   /* owner 12-14: the 2E menu is SURFACE 2D / SURFACE 3D / SCATTER; the second-pair surface is reached with the axis pickers */
         j:[scatterPanelHtml(_PTSv,mlt,_cfgN+'E'),'']};   /* owner 12-12: one 3D option only (the surface); the 3D scatter showed bare points */
+      window._p3M='pnl';
       const _p3two=k=>[1,0].filter(q=>_ne2(_p3var[k][q])).length>1;
       const _p3m=(k,w)=>_ne2(_p3var[k][w])?w:(_ne2(_p3var[k][1-w])?(1-w):w);
       const _hm3dOn=_p3m('h',(APREF.hm3d==null?1:+APREF.hm3d)?1:0),_i3dOn=_p3m('i',(APREF.hm3d==null?1:+APREF.hm3d)?1:0),_sc3dOn=_p3m('j',(APREF.sc3d==null?0:+APREF.sc3d)?1:0);
@@ -61456,22 +61497,22 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         // matrix TOTAL column (1b). Plain sweeps fall back to their single-config best_* fields.
         const _TM={};allRuns.forEach(r=>{_TM[r.id]=runTotals(r,r.multiplier||20);});
         const _T=r=>_TM[r.id]||runTotals(r,r.multiplier||20);
-        const _scN=v=>(v!=null&&isFinite(+v))?+v:null;const _scD=(x,y)=>{x=_scN(x);y=_scN(y);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return y-x;};const _scMar=r=>{const T=_T(r);return (T.net!=null&&T.dd)?_marAnn(T.net,(T.days?T.days/365.25:null),Math.abs(T.dd)):null;};const SC={id:(a,b)=>b.id-a.id,date:(a,b)=>String(b.timestamp||'').localeCompare(String(a.timestamp||'')),num:(a,b)=>_num(a)-_num(b),score:(a,b)=>_scD(scoreRun(a),scoreRun(b)),pnl:(a,b)=>_scD(_T(a).net,_T(b).net),pf:(a,b)=>_scD(_T(a).pf,_T(b).pf),wr:(a,b)=>_scD(_T(a).wr,_T(b).wr),trd:(a,b)=>_scD(_T(a).trades,_T(b).trades),strat:(a,b)=>String(stratInfo(a.strategy).label).localeCompare(String(stratInfo(b.strategy).label)),maxdd:(a,b)=>_scD(_T(a).dd!=null?Math.abs(_T(a).dd):null,_T(b).dd!=null?Math.abs(_T(b).dd):null),sharpe:(a,b)=>_scD(_T(a).sharpe,_T(b).sharpe),perday:(a,b)=>_scD(_T(a).perDay,_T(b).perDay),days:(a,b)=>(b.days_in_test||0)-(a.days_in_test||0),took:(a,b)=>(b.elapsed_s||0)-(a.elapsed_s||0),mar:(a,b)=>_scD(_scMar(a),_scMar(b))};   // w130: every sort reads the SAME whole-run figure its column prints (WIN%, MAX DD, annualised MAR), missing values last, never NaN
+        const _scN=v=>(v!=null&&isFinite(+v))?+v:null;const _scD=(x,y)=>{x=_scN(x);y=_scN(y);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return y-x;};const _scA=(x,y)=>{x=_scN(x);y=_scN(y);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return x-y;};   /* lowest first, missing still last (review 12-15 #2) */const _scMar=r=>{const T=_T(r);return (T.net!=null&&T.dd)?_marAnn(T.net,(T.days?T.days/365.25:null),Math.abs(T.dd)):null;};const SC={id:(a,b)=>b.id-a.id,date:(a,b)=>String(b.timestamp||'').localeCompare(String(a.timestamp||'')),num:(a,b)=>_num(a)-_num(b),score:(a,b)=>_scD(scoreRun(a),scoreRun(b)),pnl:(a,b)=>_scD(_T(a).net,_T(b).net),pf:(a,b)=>_scD(_T(a).pf,_T(b).pf),wr:(a,b)=>_scD(_T(a).wr,_T(b).wr),trd:(a,b)=>_scD(_T(a).trades,_T(b).trades),strat:(a,b)=>String(stratInfo(a.strategy).label).localeCompare(String(stratInfo(b.strategy).label)),maxdd:(a,b)=>_scD(_T(a).dd!=null?Math.abs(_T(a).dd):null,_T(b).dd!=null?Math.abs(_T(b).dd):null),sharpe:(a,b)=>_scD(_T(a).sharpe,_T(b).sharpe),perday:(a,b)=>_scD(_T(a).perDay,_T(b).perDay),days:(a,b)=>(b.days_in_test||0)-(a.days_in_test||0),took:(a,b)=>(b.elapsed_s||0)-(a.elapsed_s||0),mar:(a,b)=>_scD(_scMar(a),_scMar(b))};   // w130: every sort reads the SAME whole-run figure its column prints (WIN%, MAX DD, annualised MAR), missing values last, never NaN
         // THE FOUR NUMBERS ON THE WALK-FORWARD STRETCH (board 145, owner GO 11-22): ROC @ $30k DD (30 x WF MAR, the house
         //   four_numbers definition the COMPARE board plots), DD5 and DD % from peak off the saved WF curve (thinned, so ~),
         //   the engine's own validate.dd_pct.wf where it wrote one, and the WF Sortino. All read off the checked validate.wf_oos
         //   block (_wfOosOf via runTotals); a run with no accepted block shows a dash.
         const _prW4M={};
         const _prWf4=r=>{const k=String(r.id);if(_prW4M[k])return _prW4M[k];const O=_T(r).wf;const o={roc:null,dd5:null,ddp:null,ddpEx:false,so:null,O:O||null};
-          if(O){if(O.mar!=null&&isFinite(O.mar))o.roc=30*O.mar;
+          if(O){if(O.mar!=null&&isFinite(O.mar))o.roc=_roc30Of(O.mar);
             const D=(O.curve&&O.curve.length>1)?_dd5Of(O.curve,5):null;if(D&&D.n)o.dd5=D.dd5;
             const B=r.validate&&r.validate.dd_pct&&r.validate.dd_pct.wf;
             if(B&&B.dd_pct_peak!=null&&isFinite(+B.dd_pct_peak)&&B.marked!==false){o.ddp=+B.dd_pct_peak;o.ddpEx=true;}
             else if(O.curve&&O.curve.length>1){const p=_ddPctPeakOf(O.curve,1,DD_PCT_START_USD);if(p&&isFinite(p.pct))o.ddp=p.pct;}
             if(O.sortino!=null&&isFinite(+O.sortino))o.so=+O.sortino;}
           _prW4M[k]=o;return o;};
-        SC.wfroc=(a,b)=>_scD(_prWf4(a).roc,_prWf4(b).roc);SC.wfdd5=(a,b)=>_scD(_prWf4(b).dd5,_prWf4(a).dd5);
-        SC.wfddp=(a,b)=>_scD(_prWf4(b).ddp,_prWf4(a).ddp);SC.wfso=(a,b)=>_scD(_prWf4(a).so,_prWf4(b).so);
+        SC.wfroc=(a,b)=>_scD(_prWf4(a).roc,_prWf4(b).roc);SC.wfdd5=(a,b)=>_scA(_prWf4(a).dd5,_prWf4(b).dd5);
+        SC.wfddp=(a,b)=>_scA(_prWf4(a).ddp,_prWf4(b).ddp);SC.wfso=(a,b)=>_scD(_prWf4(a).so,_prWf4(b).so);
         SC.verdict=(a,b)=>String((a.validate&&a.validate.verdict)||'~').localeCompare(String((b.validate&&b.validate.verdict)||'~'));
         sorted.sort(SC[fSort]||SC.id);
         // v73.203 (owner 2026-08-21: "pin any starred ones to the top - i dont want to go
@@ -61497,6 +61538,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         let _runLoading=false;
         if(d&&d._lite){const _full=(window._runFull||{})[String(d.id)];
           if(_full)d=_full;else{_hydrateRun(d.id);_runLoading=true;}}
+        // SPEED 12-15: the run on screen moves to the back of the keep-order (most recent), so read-aheads go before it does
+        try{if(d&&!d._lite&&window._runFullOrder){const _oi=window._runFullOrder.lastIndexOf(String(d.id));if(_oi>=0&&_oi<window._runFullOrder.length-1){window._runFullOrder.splice(_oi,1);window._runFullOrder.push(String(d.id));}}}catch(_lo){}
         // owner 12-14 (#590): a run another run replaces (superseded_by, e.g. the one-knob #590 -> its full re-runs #593 AV1 / #594 AV2)
         //   opens the replacement; the original stays one click away (its banner says it is superseded, the replacement links back)
         if(d&&!_runLoading&&d.superseded_by!=null&&!(window._supView||{})[String(d.id)]){const _sid=String(d.superseded_by);
@@ -61535,7 +61578,13 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   above the groups in the group view) with an OPENED mark, and a one-line note says in plain words why it is pinned. The filters are NOT changed
         //   unless show all is clicked, and then only the ones that hide THIS run. While the run is in the list there is no pin and no note (the normal
         //   highlight stays). Ranking, sorting and the report are untouched.
-        const _pinOn=(augurRunSel!=null&&d!=null&&!sorted.some(r=>String(r.id)===String(d.id)));
+        // code review 12-15 #7: pinned when the open run is not among the rows actually DRAWN - past the 75-row cut, or (run rail) outside its verdict pick -
+        //   not only when it is missing from the sorted list
+        const _pinIx=(d!=null)?sorted.findIndex(r=>String(r.id)===String(d.id)):-1;
+        const _pinShowN=(function(){const n=+(window._runsShowN||0);return (n>0)?n:75;})();
+        const _pinRailV=((APREF.prView==='rail')||(APREF.prView!=='table'&&APREF.repLayout==='tear'))&&(APREF.rfVer==='PASS'||APREF.rfVer==='WEAK'||APREF.rfVer==='FAIL')?APREF.rfVer:'';
+        const _pinOn=(augurRunSel!=null&&d!=null&&(_pinIx<0||(sorted.length>_pinShowN&&(_pinRailV?sorted.filter(r=>String((r.validate&&r.validate.verdict)||'').toUpperCase()===_pinRailV).findIndex(r=>String(r.id)===String(d.id)):_pinIx)>=_pinShowN)
+          ||(_pinRailV&&String((sorted[_pinIx].validate&&sorted[_pinIx].validate.verdict)||'').toUpperCase()!==_pinRailV)));
         const _pinId=_pinOn?String(d.id):'';
         const _pinRec=_pinOn?(allRuns.filter(r=>String(r.id)===_pinId)[0]||(window._runFull||{})[_pinId]||null):null;
         const _pinOld=_pinOn&&!allRuns.some(r=>String(r.id)===_pinId);
@@ -64974,6 +65023,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       // keep the list scroll position when selecting a run (don't jump to top)
       const _rls=el('res-listscroll');if(_rls){if(window._resScrollTop!=null)_rls.scrollTop=window._resScrollTop;_rls.addEventListener('scroll',()=>{window._resScrollTop=_rls.scrollTop;},{passive:true});}
       content.querySelectorAll('[data-run]').forEach(tr=>{tr.onclick=()=>{augurRunSel=String(tr.dataset.run).replace(/^#/,'');augurSub='runs';renderApp();};});   // always lands on the report, from any host
+      // SPEED 12-15: a row the pointer rests on (120 ms) is read ahead; so are the open run's AV twin and its neighbours in the list, when idle
+      try{const _rl=el('res-listscroll');if(_rl&&!_rl._pfOn){_rl._pfOn=1;let _pt=null;
+        _rl.addEventListener('pointerover',ev=>{const tr=ev.target.closest&&ev.target.closest('[data-run]');clearTimeout(_pt);if(!tr)return;
+          _pt=setTimeout(()=>_runPrefetch([String(tr.dataset.run).replace(/^#/,'')]),120);},{passive:true});}
+        const _sel=String(augurRunSel==null?'':augurRunSel);if(_sel&&_rl){const rows=[].slice.call(_rl.querySelectorAll('[data-run]')).map(t=>String(t.dataset.run).replace(/^#/,''));
+          const i=rows.indexOf(_sel),d0=(window._runFull||{})[_sel],sib=(d0&&window._avSib)?window._avSib(d0):null;
+          const want=[sib?String(sib.id):null,i>=0?rows[i+1]:null,i>0?rows[i-1]:null].filter(x=>x&&x!==_sel);
+          const _ric=window.requestIdleCallback||(f=>setTimeout(f,400));if(want.length)_ric(()=>_runPrefetch(want),{timeout:2500});}}catch(_pf){}
       // The one-config pointer sits INSIDE a row that opens its own run, so it has to stop the
       // click travelling - a chip that says #304 and opens #243 is worse than no chip at all.
       content.querySelectorAll('[data-sibrun]').forEach(el=>{el.onclick=(ev)=>{
