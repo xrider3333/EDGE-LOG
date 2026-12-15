@@ -2872,7 +2872,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='97.05';
+const VERSION='97.06';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -9566,7 +9566,9 @@ function p2FoldApply(btn,on){
 //    copy of every trade into users/<uid>/paper_bundle/<n> - about 1 read per 1,200 trades - and this reads
 //    those, plus the newest 40 trade docs directly for freshness, merged by doc id. Before the first nightly
 //    run after that shipped there is no bundle, and it falls back to the old newest-500 read.
-function _paperTradesLoad(base){
+// ABPT 12-15: early(tl) gets the bundle's trades the moment the bundle lands (0.7 s), so the board draws without waiting on the
+//   newest-40 query (41 s on a busy PC store); the merged result still resolves the promise as before
+function _paperTradesLoad(base,early){
   const NEWEST=40;
   const bundleP=base.collection('paper_bundle').doc('0').get().then(d0=>{
     if(!d0.exists)return null;
@@ -9580,7 +9582,10 @@ function _paperTradesLoad(base){
       docs.forEach(c=>{const F=c.fields||[];JSON.parse(c.rows).forEach(r=>{const o={};for(let i=0;i<F.length;i++){if(r[i]!==null&&r[i]!==undefined)o[F[i]]=r[i];}out.push(o);});});
       return {rows:out,parts:parts,n_total:+m0.n_total||out.length,written:m0.written_at||null};
     });
-  }).catch(()=>null);
+  }).catch(()=>null).then(bd=>{
+    if(bd&&typeof early==='function'){try{const tr=bd.rows.slice().sort((a,b)=>(+b.entryTime||0)-(+a.entryTime||0));
+      early({trades:tr,info:{bundle:true,early:true,n_total:bd.n_total,parts:bd.parts,written:bd.written,loaded:tr.length,reads:bd.parts}});}catch(e){}}
+    return bd;});
   return bundleP.then(bd=>base.collection('paper_trades').orderBy('entryTime','desc').limit(bd?NEWEST:500).get().then(ts=>{
     const mp=new Map();
     if(bd)bd.rows.forEach(r=>mp.set(r.id,r));
@@ -10102,7 +10107,9 @@ function loadPaper(uidArg,force){
   window._paperLoading=true;window._paperErr=null;
   const base=db.collection('users').doc(u);
   Promise.all([
-    _paperTradesLoad(base),
+    _paperTradesLoad(base,tl=>{if(!window._paperLoading)return;   // ABPT 12-15: draw from the bundle at once
+      window._paperTrades=tl.trades;window._paperTradeInfo=tl.info;
+      if(activeTab==='augur'&&(augurSub==='paper'||augurSub==='paper2'))renderApp();}),
     base.collection('paper_reports').where(firebase.firestore.FieldPath.documentId(),'>=',new Date(Date.now()-60*86400000).toLocaleDateString('en-CA')).limit(90).get(),
     base.collection('meta').doc('nt_bridge').get(),
     base.collection('meta').doc('nt_preflight').get(),
