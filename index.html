@@ -2865,7 +2865,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.88';
+const VERSION='96.89';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -7680,7 +7680,8 @@ function _runsIndexFetch(uid){
   const get=(doc,tok)=>_elFsFetch(base+doc,{headers:{'Authorization':'Bearer '+tok}})
     .then(r=>{if(!r.ok)throw new Error('index '+doc+' '+r.status);return r.json();})
     .then(j=>_fsFields((j||{}).fields||{}));
-  return _idToken().then(tok=>get('runs_index',tok).then(head=>{
+  // (ABPT sweep 12-15) the PC store needs no token: with no token (offline refresh) the index is still read from it
+  return _idToken().catch(e=>{if(window._elLocal&&_elCovers('meta'))return '';throw e;}).then(tok=>get('runs_index',tok).then(head=>{
     const k=+head.shards||0;
     if(!k||!(+head.n))throw new Error('index header empty');
     const want=[];for(let i=0;i<k;i++)want.push(get('runs_index_'+i,tok));
@@ -7760,7 +7761,9 @@ function _elLocalBack(){try{
   try{window.dispatchEvent(new Event('el-local-back'));}catch(_e){}
   // (ABPT sweep 12-14) runs never ride the local listener: their reads failed while the store was away and fell back to a
   //   Firestore listener, so with the quota out BUILDER's 'Latest result' / Recent stayed empty until a reload. Read them again.
-  if(_runsUid&&(window._runsLiteOk===false||!(runHistory||[]).length)&&typeof _subscribeRuns==='function')_subscribeRuns(_runsUid,Math.min(runsLimit||75,75));
+  //   The runs index failed only because the store was away: turn it back on, so this re-read is the index's 3 doc reads and not a
+  //   projected scan of every run (557 docs / 183 MB on the busy in-runner store: no answer in 70 s on 12-15)
+  if(_runsUid&&(window._runsLiteOk===false||!(runHistory||[]).length)&&typeof _subscribeRuns==='function'){window._runsIndexOff=false;_subscribeRuns(_runsUid,Math.min(runsLimit||75,75));}
   if(window._paperLoaded&&!window._paperLoading&&(window._paperErr||!(window._paperTrades||[]).length)&&typeof loadPaper==='function')loadPaper(null,true);
   if(window._qqqPaperLoaded&&!window._qqqPaperLoading&&(window._qqqPaperErr||!window._qqqPaper)&&typeof loadQqqPaper==='function')loadQqqPaper(null,true);
   if(window._qqqExecLoaded&&!window._qqqExecLoading&&(window._qqqExecErr||!window._qqqExec)&&typeof loadQqqExec==='function')loadQqqExec(null,true);
@@ -27363,7 +27366,8 @@ function _onResTables(){try{return activeTab==='augur'&&!!document.querySelector
 //   runs) redrew the whole report (~250 ms on run 482). On RESULTS a tick swaps the dials; the report redraws only when a job starts, ends or
 //   changes state.
 function _jobsSig(){try{return (backtests||[]).map(b=>b.id+':'+b.status).join(',');}catch(e){return '';}}
-function _jobsRedraw(){if(activeTab!=='augur')return;if((_onResTables()||augurSub==='research'||augurSub==='ref')&&_tbSwap('tb-queue',_tbQueueHtml()))return;
+// (ABPT 12-15, review #7) LIBRARY / BOARD / PC read nothing from the job feed either: a tick redrew all of LIBRARY (140-270 ms) every ~1.5 s
+function _jobsRedraw(){if(activeTab!=='augur')return;if((_onResTables()||augurSub==='research'||augurSub==='ref'||augurSub==='lib'||augurSub==='board'||augurSub==='pc')&&_tbSwap('tb-queue',_tbQueueHtml()))return;
   if(augurSub==='runs'){const sg=_jobsSig(),was=window._jobsSigRuns;window._jobsSigRuns=sg;if(was===sg&&_tbSwap('tb-queue',_tbQueueHtml()))return;}
   renderApp();}
 // ── ML RESEARCH (RESEARCH tab, the first section, OPEN by default - no fold). Owner 2026-10-11: "add our ML
@@ -27796,8 +27800,9 @@ function renderApp(){
     // ledger sweep 12-14: #tb-status / #tb-queue repaint in place (gauges come and go with the PC's backtests), so the cluster
     //   grew AFTER this ran and the spacer kept its old width: NT8 PAPER / WEBULL PAPER / Chart sat under the chips at every
     //   scroll position. Re-run whenever the cluster changes size.
-    if(window.ResizeObserver&&!st._psRO){st._psRO=1;let _lw=-1;new ResizeObserver(()=>{const cw=Math.round(st.getBoundingClientRect().width);
-      if(cw!==_lw){_lw=cw;requestAnimationFrame(()=>{if(st.isConnected&&typeof window._placeStat==='function')window._placeStat();});}}).observe(st);}
+    // (ABPT 12-15, review #8) one observer, moved to each render's new cluster (one per render was made and never disconnected)
+    if(window.ResizeObserver&&!st._psRO){st._psRO=1;let _lw=-1;if(window._psROo)window._psROo.disconnect();window._psROo=new ResizeObserver(()=>{const cw=Math.round(st.getBoundingClientRect().width);
+      if(cw!==_lw){_lw=cw;requestAnimationFrame(()=>{if(st.isConnected&&typeof window._placeStat==='function')window._placeStat();});}});window._psROo.observe(st);}
     // AND WHATEVER TAB YOU ARE ON IS THE ONE YOU CAN SEE. The strip is a sideways scroller by
     //   design, so on a phone the tabs past the third are off the side; landing on BUILDER and
     //   seeing LEDGER is what reads as a clipped tab. Bring the active one into view, in both rows.
@@ -27820,7 +27825,7 @@ function renderApp(){
   // (speed sweep 12-13) the last height is applied up front and a frame only writes when it CHANGED: writing it every render
   //   left the freshly-built page dirty right after its first layout, so the next reader laid the whole board out again
   {if(_hasSub&&window._subTopPx)sub.style.top=window._subTopPx;
-   const _pinSub=()=>{const tb=wrap.querySelector('.topbar');if(tb&&_hasSub){const v=tb.offsetHeight+'px';window._subTopPx=v;if(sub.style.top!==v)sub.style.top=v;}};
+   const _pinSub=()=>{if(!wrap.isConnected)return;const tb=wrap.querySelector('.topbar');if(tb&&_hasSub){const v=tb.offsetHeight+'px';window._subTopPx=v;if(sub.style.top!==v)sub.style.top=v;}};
    // (speed sweep 12-13) a ResizeObserver reports the top row's height after the browser's own layout, so no frame has to
    //   force one: the rAF read here laid the whole page out a second time on every Explore click (~160 ms)
    if(_hasSub&&typeof ResizeObserver==='function'){const tb0=wrap.querySelector('.topbar');
@@ -66323,7 +66328,6 @@ function _setWire(pane){
 // refresh the modal, otherwise the pane behind the overlay shows the pre-edit state.
 try{document.addEventListener('scroll',function(ev){const t=ev.target;if(!t||t===document||!t.nodeType||t===document.documentElement)return;const L=window._elScrolled=(window._elScrolled||[]).filter(function(x){return x.isConnected;});if(L.indexOf(t)<0)L.push(t);},true);}catch(_se){}
 (function(){const _raw=renderApp;renderApp=function(){
-  const _tabB=activeTab, _subB=(typeof augurSub!=='undefined'?augurSub:null);
   const _sy=window.scrollY||document.documentElement.scrollTop||0;
   // owner 11-18: inner scroll boxes (the paper boards' trade table scrolls on its own) keep their place across a refresh too. Only boxes the
   // reader actually scrolled are tracked (a capture listener below), found again after the redraw by tag + classes + order
@@ -66334,16 +66338,20 @@ try{document.addEventListener('scroll',function(ev){const t=ev.target;if(!t||t==
     const sel=e.tagName.toLowerCase()+'.'+String(e.className).trim().split(/\s+/).map(function(c){return CSS.escape(c);}).join('.');
     _isv.push([sel,Array.prototype.indexOf.call(document.querySelectorAll(sel),e),e.scrollTop,e.scrollLeft]);}});}catch(_i0){}
   const r=_raw.apply(this,arguments);
+  // (ABPT 12-15, review #2) every tab / sub-tab handler sets activeTab / augurSub BEFORE it calls renderApp, so comparing with the
+  //   view at entry was always 'same': a tab switch kept the old page scroll and put the old second row's scroll back over the new
+  //   tab's pill-into-view. Compare with the view this wrapper last DREW.
+  const _vA=activeTab+'|'+(typeof augurSub!=='undefined'?augurSub:''),_same=(window._elLastView===_vA);window._elLastView=_vA;
   // tab sweep 12-14 (perf, MANAGER OK): setting scrollTop / scrollLeft right after the redraw forced a full layout of the new page INSIDE
   //   this task (the phone's second row is always a scrolled box), so the redraw and its layout became one long task - LIBRARY 176-269 ms
   //   at 400 px. The boxes are put back in the next animation frame instead: that runs before the frame is painted (no flash) and the
   //   layout happens once, in the frame. The window's own scroll below stays here - callers do renderApp() then scrollTo themselves.
-  try{if(_isv.length&&_tabB===activeTab&&_subB===(typeof augurSub!=='undefined'?augurSub:null)){window._elScrolled=[];window._elIsvPend=_isv;
+  try{if(_isv.length&&_same){window._elScrolled=[];window._elIsvPend=_isv;
     requestAnimationFrame(function(){try{if(window._elIsvPend!==_isv)return;window._elIsvPend=null;_isv.forEach(function(v){
       const e=document.querySelectorAll(v[0])[v[1]];if(e){e.scrollTop=v[2];e.scrollLeft=v[3];window._elScrolled.push(e);}});}catch(_i2){}});}}catch(_i1){}
   // Same view as before => an in-place update, so keep the reader where they were.
   // A genuine tab / sub-tab change still lands at the top.
-  if(_sy>0&&_tabB===activeTab&&_subB===(typeof augurSub!=='undefined'?augurSub:null)){
+  if(_sy>0&&_same){
     try{window.scrollTo(0,_sy);}catch(_e1){}
     // AND THE SECOND ONE YIELDS TO A READER WHO HAS ALREADY MOVED (owner 2026-10-27, same report).
     //   This retry lands a FRAME LATER, by which time a wheel turn has moved the page - so every
