@@ -63487,6 +63487,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   long configuration label - and these three columns must never cut their text. Reads text only, no layout.
           {const seen={},tx=(tr,i)=>(i>=0&&tr.cells[i])?String(tr.cells[i].textContent||'').replace(/[0-9]/g,'0'):'';
             rowsAll.forEach(tr=>{['r'+tx(tr,iR),'f'+tx(tr,iF),'n'+tx(tr,iN)].forEach(k=>{if(!seen[k]){seen[k]=1;pick.push(tr);}});});}
+          // (sweep 12-15) EXPLORE: ...and one row for the LONGEST figure of every column. The sample above can miss the one row with a
+          //   4-digit TRADES / YR or a minus-signed MAR in a long ONE TABLE board, and that figure was then cut off at the column's
+          //   sampled width. Text lengths only, no layout; the row joins the measured sample.
+          if(isExp&&rowsAll.length>pick.length){const best=new Array(N).fill(-1),bt=new Array(N).fill(null);
+            rowsAll.forEach(tr=>{const c=tr.cells;for(let i=0;i<N;i++){const l=(c[i].textContent||'').length;if(l>best[i]){best[i]=l;bt[i]=tr;}}});
+            const inP=new Set(pick);bt.forEach(tr=>{if(tr&&!inP.has(tr)){inP.add(tr);pick.push(tr);}});}
           const hdSig=Array.prototype.map.call(hr0.cells,th=>(th.getAttribute('data-recol')||'')+','+(isExp?'':(th.getAttribute('data-recolp')||''))+','+(th.getAttribute('data-recolw')||'')+','+(th.hasAttribute('data-rextra')?1:0)+','+(isExp?String(th.textContent||'').replace(/[\u2190-\u21ff\u25b2-\u25bf]/g,'').trim():(th.textContent||''))).join('|');
           // ONE MEASUREMENT PER CHANGE OF WHAT IS MEASURED (owner 2026-10-09: "scrolling the TABLES is laggy"). The natural
           //   widths depend on the headings and the sampled rows only, so a render that redraws the same board - a click on
