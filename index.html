@@ -1193,7 +1193,8 @@ svg rect[data-hmc]:hover{stroke:rgba(255,255,255,.75);stroke-width:1.2px}[data-s
 .lg-x-line.lg-x-desc{display:block;color:var(--text4)}
 .lg-pastrun{cursor:pointer;font-weight:600;color:var(--text2);text-decoration:underline dotted;text-underline-offset:2px}.lg-pastrun:hover{color:var(--text)}
 .lg-list.lg-list-row1[data-lglist] .lg-row.lg-row-div[aria-expanded]{cursor:pointer}
-.lg-legend.lg-legend-row{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:4px 12px;margin:0 0 4px;padding:0 2px;scrollbar-width:none}
+.lg-legend.lg-legend-row{flex-wrap:wrap;overflow:visible;gap:4px 12px;margin:0 0 4px;padding:0 2px}
+.lg-legend.lg-legend-row button.lg-leg-all{color:var(--text5);text-decoration:none;opacity:1}
 .lg-legend.lg-legend-row::-webkit-scrollbar{display:none}
 .lg-legend.lg-legend-row button{font-size:9px;white-space:nowrap;flex:none}
 .lg-legend i{display:inline-block;width:12px;height:2px;border-radius:1px}
@@ -2869,7 +2870,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.97';
+const VERSION='96.98';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -7042,7 +7043,8 @@ function ledgerChartRender(wrap,o){
     // on top of the lines - it is ONE line above the plot (and above the day strip), scrolling sideways when the names do not fit.
     const lgIn=o.stratLines!==undefined;let lgRow='';
     if(lgIn){if(le)le.innerHTML='';
-      if(o.stratLines!==false&&lg)lgRow=lg.replace('<div class="lg-legend">','<div class="lg-legend lg-legend-row" data-lglegin="1">');}
+      if(o.stratLines!==false&&lg)lgRow=lg.replace('<div class="lg-legend">','<div class="lg-legend lg-legend-row" data-lglegin="1">'
+        +((o.lines.length>=3)?'<button type="button" class="lg-leg-all" data-lglegall="1" title="show every strategy line">all</button><button type="button" class="lg-leg-all" data-lglegall="0" title="hide every strategy line">none</button>':''));}
     else if(le)le.innerHTML=lg;else h+=lg;
     // v91.91: with DAILY BARS on, the hover also reads the day out in a strip above the plot (never over the bars): the date, the day,
     // the total and each strategy's piece of the day in its colour - the same readout the old DAILY chart had
@@ -7090,6 +7092,8 @@ function ledgerChartRender(wrap,o){
     sv.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse')hide();});
     [].slice.call(wrap.querySelectorAll('[data-lgline]')).concat(le?[].slice.call(le.querySelectorAll('[data-lgline]')):[]).forEach(b=>{b.onclick=()=>{const l=o.lines[+b.getAttribute('data-lgline')];l.on=(l.on===false);
       if(o.onToggle)o.onToggle(l.name,l.on);draw();};});
+    [].slice.call(wrap.querySelectorAll('[data-lglegall]')).forEach(b=>{b.onclick=()=>{const on=b.getAttribute('data-lglegall')==='1';
+      (o.lines||[]).forEach(l=>{if(!l||(l.on!==false)===on)return;l.on=on;if(o.onToggle)o.onToggle(l.name,on);});draw();};});
     if(!o._fitBusy)fit();
   };
   // the chart card and the calendar card one height (see _lgCardFit / _lgFitRun)
