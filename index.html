@@ -2869,7 +2869,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.96';
+const VERSION='96.97';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -7477,8 +7477,11 @@ function _elFsFetch(url,opts){
 //   at most once a minute, and only every 3 minutes when the last read took over a second (a busy store). One read at a time.
 function _elDataLoad(){if(!window._elLocal||window._elDataBusy||Date.now()-(window._elDataAt||0)<((window._elDataMs||0)>1000?180000:60000))return;window._elDataBusy=1;
   const t0=Date.now();
-  Promise.all([_elLocalGet('/v1/home'),_elLocalGet('/v1/recent?limit=12')]).then(function(a){window._elData={home:a[0],recent:a[1].changes||[]};}).catch(function(){})
-    .then(function(){window._elDataBusy=0;window._elDataAt=Date.now();window._elDataMs=Date.now()-t0;try{if(activeTab==='augur'&&augurSub==='pc')renderApp();}catch(e){}});}
+  // (sweep 11) only a read that ANSWERED earns the long wait: a failed or timed-out one is tried again in 20 s (it set the
+  //   3-minute wait, so a first open on a busy store showed no data block for minutes)
+  let okd=false;
+  Promise.all([_elLocalGet('/v1/home'),_elLocalGet('/v1/recent?limit=12')]).then(function(a){window._elData={home:a[0],recent:a[1].changes||[]};okd=true;}).catch(function(){})
+    .then(function(){window._elDataBusy=0;window._elDataMs=okd?(Date.now()-t0):0;window._elDataAt=okd?Date.now():(Date.now()-40000);try{if(activeTab==='augur'&&augurSub==='pc')renderApp();}catch(e){}});}
 function _elDataHtml(){try{
   if(!window._elLocal)return '';
   _elDataLoad();
