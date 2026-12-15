@@ -2865,7 +2865,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.82';
+const VERSION='96.83';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -7425,9 +7425,12 @@ function _elFsFetch(url,opts){
       .then(function(r){_elL.gets++;return r;}).catch(fb);});}
 // PC tab: what the PC holds and where this page is reading from. Shown only in a browser that reads
 // the PC (the owner's PC with ?local=1) - on the phone or any other computer the PC tab is unchanged.
-function _elDataLoad(){if(!window._elLocal||window._elDataBusy||Date.now()-(window._elDataAt||0)<20000)return;window._elDataBusy=1;
+// (PC sweep 12-15) /v1/home sums the size of every stored doc (a whole-store scan, ~1.5 s of SQLite on 12-15): it is re-read
+//   at most once a minute, and only every 3 minutes when the last read took over a second (a busy store). One read at a time.
+function _elDataLoad(){if(!window._elLocal||window._elDataBusy||Date.now()-(window._elDataAt||0)<((window._elDataMs||0)>1000?180000:60000))return;window._elDataBusy=1;
+  const t0=Date.now();
   Promise.all([_elLocalGet('/v1/home'),_elLocalGet('/v1/recent?limit=12')]).then(function(a){window._elData={home:a[0],recent:a[1].changes||[]};}).catch(function(){})
-    .then(function(){window._elDataBusy=0;window._elDataAt=Date.now();try{if(activeTab==='augur'&&augurSub==='pc')renderApp();}catch(e){}});}
+    .then(function(){window._elDataBusy=0;window._elDataAt=Date.now();window._elDataMs=Date.now()-t0;try{if(activeTab==='augur'&&augurSub==='pc')renderApp();}catch(e){}});}
 function _elDataHtml(){try{
   if(!window._elLocal)return '';
   _elDataLoad();
@@ -54633,7 +54636,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       body=pcDashHtml()+_elDataHtml();
       // (PC sweep 12-15) the tab kept itself fresh only while something else redrew the app: on a quiet morning (no job ticks) the
       //   runner's age sat at '39 s ago' for minutes. While the tab is open: every 15 s the age is re-counted in place, and on the
-      //   PC (reads are local, free) the tab redraws, which re-reads the runner state (30 s) and the data block (20 s) as they fall due.
+      //   PC the tab redraws, which re-reads the runner state (2 small docs, 30 s) and the data block (60 s+) as they fall due -
+      //   each guarded by its own in-flight flag (_qtLoading / _elDataBusy), so a slow store never stacks reads.
       if(!window._pcTick)window._pcTick=setInterval(function(){
         if(!(activeTab==='augur'&&augurSub==='pc')){clearInterval(window._pcTick);window._pcTick=null;return;}
         if(document.hidden)return;
