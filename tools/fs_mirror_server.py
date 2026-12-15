@@ -91,8 +91,24 @@ def home_html():
         return f.read()
 
 
+HELD_TTL = 60.0                        # /v1/home's per-collection count + size (a whole-store scan) is reused this long
+_HELD = {}                             # db path -> (at, rows)
+
+
+def _held(con):
+    key, now = fs_mirror.db_path(), time.time()
+    hit = _HELD.get(key)
+    if hit and now - hit[0] < HELD_TTL:
+        return hit[1]
+    rows = [(r["coll"], r["n"], r["b"]) for r in con.execute(
+        "SELECT coll, COUNT(*) n, SUM(LENGTH(data)) b FROM docs GROUP BY coll ORDER BY n DESC")]
+    _HELD.clear()
+    _HELD[key] = (now, rows)
+    return rows
+
+
 def home_data(con):
-    rows = con.execute("SELECT coll, COUNT(*) n, SUM(LENGTH(data)) b FROM docs GROUP BY coll ORDER BY n DESC").fetchall()
+    rows = [{"coll": c, "n": n, "b": b} for c, n, b in _held(con)]
     r, w = fs_mirror.day_totals()
     return {"now": time.time(), "last": con.execute("SELECT MAX(ts) m FROM changes").fetchone()["m"],
             "waiting": len(fs_mirror.pending(con)), "backup_h": fs_mirror.last_backup_age_h(),
@@ -311,6 +327,87 @@ def origin_ok(origin):
     return (not origin) or origin in ORIGINS or bool(_LOCAL.match(origin))
 
 
+# ---- READ CONNECTIONS (store scope 12-15) ---------------------------------------------------------
+# A GET used to open a new connection (PRAGMA journal_mode + the whole CREATE-IF-NOT-EXISTS schema,
+# ~10 statements, each a GIL handoff in the runner process). Reads now borrow a READ-ONLY connection
+# from a small pool: no schema script, no write lock ever taken. WAL readers see every commit made
+# before each statement, so a reused connection is never behind. Writes (PUT / POST) keep their own
+# fs_mirror.connect().
+POOL_IDLE = 8                          # idle read connections kept
+_POOL = {"path": None, "idle": []}
+_POOL_LOCK = threading.Lock()
+
+
+def _open_reader(path):
+    if path == ":memory:":
+        return fs_mirror.connect(path)
+    from urllib.request import pathname2url
+    con = sqlite3.connect("file:%s?mode=ro" % pathname2url(os.path.abspath(path)), uri=True, timeout=30,
+                          check_same_thread=False)
+    con.row_factory = sqlite3.Row
+    return con
+
+
+def reader():
+    """A read-only connection to the store (give it back with release())."""
+    path = fs_mirror.db_path()
+    with _POOL_LOCK:
+        if _POOL["path"] != path:              # first use, or the store moved (tests): start over
+            old, _POOL["idle"], _POOL["path"] = _POOL["idle"], [], None
+            for c in old:
+                try:
+                    c.close()
+                except Exception:
+                    pass
+            fs_mirror.connect(path).close()    # the file and its tables exist before a read-only open
+            _POOL["path"] = path
+        if _POOL["idle"]:
+            return _POOL["idle"].pop()
+    return _open_reader(path)
+
+
+def release(con):
+    if con is None:
+        return
+    with _POOL_LOCK:
+        if (_POOL["path"] == fs_mirror.db_path() and len(_POOL["idle"]) < POOL_IDLE
+                and not con.in_transaction):
+            _POOL["idle"].append(con)
+            return
+    try:
+        con.close()
+    except Exception:
+        pass
+
+
+def close_readers():
+    with _POOL_LOCK:
+        old, _POOL["idle"], _POOL["path"] = _POOL["idle"], [], None
+    for c in old:
+        try:
+            c.close()
+        except Exception:
+            pass
+
+
+WHO_TTL = 2.0                          # whoami's "pulled" + "local" are reused this long ("now" / "seq" are always fresh)
+_WHO = {}
+
+
+def whoami(con):
+    key, now = fs_mirror.db_path(), time.time()
+    hit = _WHO.get(key)
+    if not hit or now - hit[0] >= WHO_TTL:
+        hit = (now, {r["coll"]: r["at"] for r in con.execute("SELECT coll, at FROM pulls")}, local_colls(con))
+        _WHO.clear()
+        _WHO[key] = hit
+    return {"uid": fs_mirror.UID, "pulled": dict(hit[1]), "now": time.time(), "local": list(hit[2]),
+            "seq": con.execute("SELECT MAX(seq) m FROM changes").fetchone()["m"] or 0}
+
+
+CHANGES_POLL = 1.0                     # a waiting /v1/changes looks again this often (was 0.2 s: ~5 handoffs a second per idle tab)
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "edgelog-mirror/1"
     protocol_version = "HTTP/1.1"
@@ -371,7 +468,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self._guard():
             return
         parts, q = self._route()
-        con = fs_mirror.connect()
+        con = reader()
         try:
             if parts == [""]:
                 return self._send(200, home_html(), html=True)
@@ -388,10 +485,7 @@ class Handler(BaseHTTPRequestHandler):
             if parts == ["v1", "status"]:
                 return self._send(200, fs_mirror.status(con))
             if parts == ["v1", "whoami"]:
-                pulls = {r["coll"]: r["at"] for r in con.execute("SELECT coll, at FROM pulls")}
-                return self._send(200, {"uid": fs_mirror.UID, "pulled": pulls, "now": time.time(),
-                                        "local": local_colls(con),
-                                        "seq": con.execute("SELECT MAX(seq) m FROM changes").fetchone()["m"] or 0})
+                return self._send(200, whoami(con))
             if parts[:2] == ["v1", "doc"] and len(parts) > 2:
                 p = fs_mirror.doc_path("/".join(parts[2:]))
                 d = doc_fields(con, p, [f for f in q["fields"].split(",") if f]) if q.get("fields") \
@@ -422,14 +516,14 @@ class Handler(BaseHTTPRequestHandler):
                     seq, rows = fs_mirror.changes_since(con, since)
                     if rows or time.time() >= end:
                         return self._send(200, {"seq": seq, "changes": rows})
-                    time.sleep(0.2)
+                    time.sleep(min(CHANGES_POLL, max(0.0, end - time.time())))
             self._send(404, {"error": "unknown route"})
         except (fs_mirror.MirrorError, ValueError) as e:
             self._send(400, {"error": str(e)})
         except Exception as e:
             self._send(500, {"error": "%s: %s" % (type(e).__name__, e)})
         finally:
-            con.close()
+            release(con)
 
     def do_POST(self):
         """POST /v1/record/<doc>?op=set|merge|update|delete - a page that just wrote this to

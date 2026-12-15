@@ -269,6 +269,17 @@ def ls(con, coll, where=None, order_by=None, desc=False, limit=None, fields=None
         if len(w) != 3 or w[1] not in OPS:
             raise MirrorError("where items are [field, op, value] with op in %s" % (OPS,))
     cp = coll_path(coll)
+    # LIMIT PUSHED INTO SQL (store scope 12-15): with no filter, SQLite orders the collection and
+    # applies the limit in ONE statement, so `runs?limit=5` no longer steps through every id (one
+    # GIL handoff per row in the runner process) and only the rows kept are read in full. Same rows,
+    # same order, same values as the scan below; anything it cannot order exactly goes to the scan.
+    if not where and limit is not None:
+        try:
+            got = _ls_sql(con, cp, order_by, desc, limit, fields, strict)
+        except (sqlite3.Error, ValueError):
+            got = None
+        if got is not None:
+            return got
     # FAST PATH: have SQLite pull out only the fields the filter / order / projection needs, so a
     # collection of large docs (runs = 150 MB) is not parsed in Python; whole docs are then loaded
     # only for the rows that survive the limit. Falls back to the plain scan if SQLite cannot
@@ -321,6 +332,61 @@ def ls(con, coll, where=None, order_by=None, desc=False, limit=None, fields=None
 
 def _jpath(name):
     return "$" + "".join('."%s"' % p.replace('"', "") for p in name.split("."))
+
+
+# The scan's _sort_key, in SQL: group 0 = missing / null, 1 = a number or bool (compared as a float),
+# 2 = text (a timestamp / ref / repr compares as its "v" text); ties keep id order. Group 3 = a value
+# the scan would compare by its Python repr (a map, a list, an odd marker): the query is then
+# answered by the scan instead (the window flag says so before any row is used).
+_SORT_G = ("CASE json_type(data, :p) WHEN 'integer' THEN 1 WHEN 'real' THEN 1 WHEN 'true' THEN 1 "
+           "WHEN 'false' THEN 1 WHEN 'text' THEN 2 WHEN 'object' THEN CASE WHEN json_extract(data, :pfs) "
+           "IN ('ts','ref','repr') AND json_type(data, :pv) = 'text' THEN 2 ELSE 3 END "
+           "WHEN 'array' THEN 3 ELSE 0 END")
+_SORT_K = ("CASE json_type(data, :p) WHEN 'text' THEN json_extract(data, :p) WHEN 'object' THEN "
+           "json_extract(data, :pv) WHEN 'array' THEN NULL ELSE CAST(json_extract(data, :p) AS REAL) END")
+_IDS_CHUNK = 200
+
+
+def _ls_sql(con, cp, order_by, desc, limit, fields, strict):
+    """ls() without a filter but with a limit, ordered and limited by SQLite. None = use the scan."""
+    n = max(0, int(limit))
+    if n == 0:
+        return []
+    if not order_by or order_by == "__id__":
+        ids = [r[0] for r in con.execute("SELECT id FROM docs WHERE coll=? ORDER BY id %s LIMIT ?"
+                                         % ("DESC" if desc else "ASC"), (cp, n))]
+    else:
+        p = _jpath(order_by)
+        args = {"p": p, "pfs": p + '."__fs__"', "pv": p + '."v"', "c": cp, "n": n}
+        d = "DESC" if desc else "ASC"
+        sql = ("SELECT id, MAX(g = 3) OVER () AS odd FROM (SELECT id, %s AS g, %s AS k FROM docs WHERE coll=:c)"
+               "%s ORDER BY g %s, k %s, id ASC LIMIT :n" % (_SORT_G, _SORT_K, " WHERE g != 0" if strict else "", d, d))
+        rows = con.execute(sql, args).fetchall()
+        if rows and rows[0][1]:
+            return None
+        ids = [r[0] for r in rows]
+    return _rows_for(con, cp, ids, fields)
+
+
+def _rows_for(con, cp, ids, fields):
+    """[(id, data)] for these ids in this order: whole docs, or (fields) the same projection the scan
+    builds - SQLite picks the fields out, a doc is not parsed here."""
+    got = {}
+    for i in range(0, len(ids), _IDS_CHUNK):
+        part = [cp + "/" + x for x in ids[i:i + _IDS_CHUNK]]
+        marks = ",".join("?" * len(part))
+        if fields:
+            sql = "SELECT id%s FROM docs WHERE path IN (%s)" % ("".join(", data -> ?" for _ in fields), marks)
+            for r in con.execute(sql, [_jpath(f) for f in fields] + part):
+                d = {}
+                for f, v in zip(fields, tuple(r)[1:]):
+                    if v is not None:
+                        _set_path(d, f, json.loads(v))
+                got[r[0]] = {f: field(d, f) for f in fields}
+        else:
+            for r in con.execute("SELECT id, data FROM docs WHERE path IN (%s)" % marks, part):
+                got[r[0]] = json.loads(r[1])
+    return [(x, got[x]) for x in ids if x in got]
 
 
 def _note(con, path, op):
