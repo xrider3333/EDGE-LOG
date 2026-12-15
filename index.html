@@ -2865,7 +2865,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.79';
+const VERSION='96.80';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2886,6 +2886,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'96.80',date:'2026-12-14',notes:['RESULTS (owner, #590): 2E and 2F use only the knobs the search actually moved - a pinned knob (one value in every config) no longer becomes a flat 2F axis or a 2E surface axis (#593 / #594 now plot Stop Frac x Lead Min); 2E menu reads SURFACE 2D / SURFACE 3D / SCATTER and is the first control on the 2E row; opening the original one-knob #590 (archived) lands on its full re-run #590 AV1 (run 593), with a link back, and the original carries a SUPERSEDED banner linking AV1 / AV2; the 3D surface champion label no longer sits on the peak label']},
 {v:'96.77',date:'2026-12-14',notes:['RESULTS speed (tab sweep): while a job runs, its progress writes (about every 1.5 s) no longer redraw the whole run report (~250-450 ms each) - the queue dials update in place; the report redraws only when a job starts, ends or changes state']},
 {v:'96.76',date:'2026-12-14',notes:['RESULTS speed (tab sweep): 1A / 1B daily bars on a long run are drawn as two shapes instead of one per day (run 482: 2,492 bars, half the report page weight) - same bars, the day tip is looked up on hover; the DD % helper no longer throws and catches an error on every config (about 125 ms per report draw)']},
 {v:'96.73',date:'2026-12-14',notes:['RESULTS speed (tab sweep): a page that opens straight onto a run report draws it as soon as that run is read (1.8 s after sign-in, was 6.3 s) instead of waiting for the whole run list; the starred-runs list is read once, not twice; number formatting with a named locale is cached too; DD % memo now hits when a row is rebuilt']},
@@ -33879,7 +33880,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       if(bpx&&typeof bpx[xk]==='number'&&typeof bpx[yk]==='number'){
         const ci=near(xv,bpx[xk]),cj=near(yv,bpx[yk]);
         if(ci!==mi||cj!==mj){const cx2=PX(ci,cj).toFixed(1),cy2=PY(ci,cj,zn(ci,cj)).toFixed(1);
-          svg+='<line x1="'+cx2+'" y1="'+cy2+'" x2="'+cx2+'" y2="'+(+cy2-14)+'" stroke="var(--yellow)" stroke-width="1" stroke-dasharray="2,2"/><circle cx="'+cx2+'" cy="'+cy2+'" r="2.4" fill="var(--yellow)"/><text x="'+cx2+'" y="'+Math.max(9,+cy2-17)+'" text-anchor="middle" font-size="7" font-weight="700" fill="var(--yellow)">champion</text>';}}
+          // sweep 12-14: a champion one cell from the peak put its label on top of the peak's - it hangs below its dot then
+          const _cNear=Math.abs(+cx2-(+pxk))<62&&Math.abs((+cy2-17)-(+pyk-5))<11;
+          svg+=(_cNear?'':'<line x1="'+cx2+'" y1="'+cy2+'" x2="'+cx2+'" y2="'+(+cy2-14)+'" stroke="var(--yellow)" stroke-width="1" stroke-dasharray="2,2"/>')+'<circle cx="'+cx2+'" cy="'+cy2+'" r="2.4" fill="var(--yellow)"/><text x="'+cx2+'" y="'+(_cNear?(+cy2+11):Math.max(9,+cy2-17))+'" text-anchor="middle" font-size="7" font-weight="700" fill="var(--yellow)">champion</text>';}}
       // axis labels along the two front floor edges
       const xm=[PX((nx-1)/2,ny-1),PY((nx-1)/2,ny-1,0)],ym=[PX(nx-1,(ny-1)/2),PY(nx-1,(ny-1)/2,0)];
       svg+='<text x="'+(xm[0]-8).toFixed(1)+'" y="'+(xm[1]+14).toFixed(1)+'" text-anchor="middle" font-size="8" font-weight="700" fill="var(--text3)">'+_pp(xk)+' '+_hr(xv[0])+' → '+_hr(xv[nx-1])+'</text>';
@@ -39038,6 +39041,16 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           +((_repLay==='classic'||_repLay==='neo')?_colSel:'')+_actSelHtml()
         +'</span>'
         +'</div>';
+      // owner 12-14 (#590): a superseded run says so and links its replacement; the replacement, opened from it, links back
+      try{const _bs='display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-4px 0 10px;padding:6px 10px;border-radius:8px;font-size:9px;line-height:1.4;';
+        const _ln=(id,txt)=>'<span data-avgo="'+(+id)+'" style="cursor:pointer;color:var(--blue);font-weight:700;text-decoration:underline">'+txt+'</span>';
+        if(d.superseded_by!=null){const _sd=(runHistory||[]).filter(r=>String(r.id)===String(d.superseded_by))[0]||(window._runFull||{})[String(d.superseded_by)]||null;
+          const _sk=_sd?window._avKind(_sd):null,_lb=_sd?window._runLbl(_sd):String(d.superseded_by);let _sb=_sd?window._avSib(_sd):null;if(!_sb&&_sd){const _pool=(runHistory||[]).concat(Object.values(window._runFull||{}));_pool.forEach(r=>{if(r&&!r.archived&&String(r.id)!==String(_sd.id)&&String(r.id)!==String(d.id)&&window._runLbl(r)===_lb&&(!_sb||(+r.id)>(+_sb.id)))_sb=r;});}
+          hdrHtml+='<div data-supbanner="1" style="'+_bs+'border:1px solid color-mix(in srgb,var(--yellow) 45%,transparent);background:color-mix(in srgb,var(--yellow) 10%,transparent);color:var(--text2)"><b style="color:var(--yellow);letter-spacing:.5px">SUPERSEDED</b>'
+            +'<span>this is the original run (stored as '+d.id+')'+((window._landMoving&&d.points)?(' - '+window._landMoving(d).length+' knob'+(window._landMoving(d).length===1?'':'s')+' moved in its search'):'')+'. The full re-run is</span>'
+            +_ln(d.superseded_by,'#'+_lb+(_sk?(' '+_sk):''))+(_sb?(' <span>/</span> '+_ln(_sb.id,'#'+window._runLbl(_sb)+' '+(window._avKind(_sb)||(_sk==='AV1'?'AV2':(_sk==='AV2'?'AV1':''))))):'')+'</div>';}
+        else{const _fr=(window._supFrom||{})[String(d.id)];if(_fr)hdrHtml+='<div data-supfrom="1" style="'+_bs+'color:var(--text4);padding:0 2px">opened in place of the original run '+_fr+' (now archived) -'
+          +'<span data-supview="'+_fr+'" style="cursor:pointer;color:var(--blue);text-decoration:underline">view the original</span></div>';}}catch(_sbE){}
       // ── Numbered checklist sections: group each Results panel under its deploy step
       //    (2 In-sample · 3 Plateau · 4 Stress · 5 Out-of-sample · 8 Drawdown) so the
       //    report cross-references the validation checklist. Empty steps are omitted. ──
@@ -39126,6 +39139,12 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       const _pmAvail=!!(dL.points&&dL.points.length&&(typeof dL.points[0].dd==='number'));
       const _pMet=(_pmAvail&&(APREF.pMetric==='dd'||APREF.pMetric==='mar'))?APREF.pMetric:'pnl';
       const _PTS=(_pMet==='pnl')?dL.points:(dL.points||[]).map(p=>{const q={};for(const k in p){if(k!=='pnl'&&k!=='dd')q[k]=p[k];}q.pnl=(_pMet==='dd')?-Math.abs(p.dd||0):+((((p.dd>1e-9)?(p.pnl/p.dd):0)*100)/mlt).toFixed(3);return q;});
+      // owner 12-14 (#590 / #593 / #594): a knob the search never moved (one value in every config) made 2E draw a surface against a
+      //   pinned axis (0.80 to 0.80) and gave 2F a flat axis per pinned knob. 2E and 2F now use only the knobs that took more than one value.
+      const _openK=(function(){const P0=(_PTS&&_PTS[0])||null;if(!P0)return null;const ks=Object.keys(P0).filter(k=>k!=='pnl'&&k!=='dd'&&typeof P0[k]==='number');
+        return ks.filter(k=>{const v0=P0[k];for(let q=1;q<_PTS.length;q++){const v=_PTS[q][k];if(typeof v==='number'&&Math.abs(v-v0)>1e-12)return true;}return false;});})();
+      const _PTSv=(_openK&&_openK.length&&_PTS[0]&&_openK.length<Object.keys(_PTS[0]).filter(k=>k!=='pnl'&&k!=='dd'&&typeof _PTS[0][k]==='number').length)
+        ?_PTS.map(p=>{const q={};_openK.forEach(k=>{q[k]=p[k];});q.pnl=p.pnl;if(p.dd!=null)q.dd=p.dd;return q;}):_PTS;
       const _pmBtn=(v,lab,tip)=>'<span data-pmet="'+v+'"'+(_pMet===v?' data-on="1"':'')+' title=""'+tip.replace(/"/g,'&quot;')+'" style="cursor:pointer;padding:3px 10px;border-radius:9px;font-size:9px;user-select:none;white-space:nowrap;border:1px solid '+(_pMet===v?'var(--green)':'var(--border)')+';color:'+(_pMet===v?'var(--text)':'var(--text4)')+';background:'+(_pMet===v?'color-mix(in srgb,var(--green) 14%,transparent)':'var(--bg2)')+'">'+lab+'</span>';
       // v64.25 (owner): the metric buttons ride the 2B title row (hdrCtl) in classic; _pmTog
       //   stays for the other layouts that still stack it as its own row.
@@ -39149,8 +39168,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       //                             context · 2L ML config builder · 2M top configs
       //   (Dragged chart sizes are keyed by tag, so they reset once on this rename — same as the
       //    v64.41 re-letter.)
-      const _pdp=pdpCurvesPanelHtml(_PTS,mlt,_cfgN+'G',(_pMet==='pnl'?dL.plateau_pick:null),((_kOrd&&_kOrd.length>=2)?_kOrd:null),true,(_pMet==='pnl'?dL.auto_expand:null));
-      const _parc=parallelCoordsHtml(_PTS,mlt,_cfgN+'F',_kOrd,_pdp,_pmBtns);
+      const _pdp=pdpCurvesPanelHtml(_PTS,mlt,_cfgN+'G',(_pMet==='pnl'?dL.plateau_pick:null),((_kOrd&&_kOrd.length>=2)?((_PTSv!==_PTS)?_kOrd.filter(k=>_openK.indexOf(k)>=0):_kOrd):null),true,(_pMet==='pnl'?dL.auto_expand:null));
+      const _kOrdV=(_PTSv!==_PTS&&_kOrd)?_kOrd.filter(k=>_openK.indexOf(k)>=0):_kOrd;
+      const _parc=parallelCoordsHtml(_PTSv,mlt,_cfgN+'F',_kOrdV,_pdp,_pmBtns);
       const _corr=corrPanelHtml(dL.points,_cfgN+'H',dL.relationship,((_brw?_brw.S.surrogate:d.surrogate)||{}).knob_screen);
       // 2E is view-toggleable (APREF.hm3d, DEFAULT 3-D per owner): flat heatmap ⇄ 3-D surface.
       if(!APREF.flat2eV1){APREF.hm3d=0;APREF.sc3d=0;APREF.flat2eV1=1;try{localStorage.setItem('augurPrefs',JSON.stringify(APREF));}catch(_f2e){}}
@@ -39160,9 +39180,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       //   nothing else - the menu offered SCATTER 3D, that drew nothing, and with 2E gone there was no menu left to switch back. Both forms of
       //   each view are built, the menu lists only the ones with a drawing, and a saved pick this run cannot draw falls back to the other form.
       const _ne2=x=>!!(x&&x.replace(/\s/g,''));
-      const _p3var={h:[heatmapPanelHtml(_PTS,mlt,_cfgN+'E',0,d.best_params),surface3dPanelHtml(_PTS,mlt,_cfgN+'E',d.best_params)],
-        i:[heatmapPanelHtml(_PTS,mlt,_cfgN+'E',1,d.best_params),surface3dPanelHtml(_PTS,mlt,_cfgN+'E',d.best_params,1)],
-        j:[scatterPanelHtml(_PTS,mlt,_cfgN+'E'),'']};   /* owner 12-12: one 3D option only (the surface); the 3D scatter showed bare points */
+      const _p3var={h:[heatmapPanelHtml(_PTSv,mlt,_cfgN+'E',0,d.best_params),surface3dPanelHtml(_PTSv,mlt,_cfgN+'E',d.best_params)],
+        i:['',''],   /* owner 12-14: the 2E menu is SURFACE 2D / SURFACE 3D / SCATTER; the second-pair surface is reached with the axis pickers */
+        j:[scatterPanelHtml(_PTSv,mlt,_cfgN+'E'),'']};   /* owner 12-12: one 3D option only (the surface); the 3D scatter showed bare points */
       const _p3two=k=>[1,0].filter(q=>_ne2(_p3var[k][q])).length>1;
       const _p3m=(k,w)=>_ne2(_p3var[k][w])?w:(_ne2(_p3var[k][1-w])?(1-w):w);
       const _hm3dOn=_p3m('h',(APREF.hm3d==null?1:+APREF.hm3d)?1:0),_i3dOn=_p3m('i',(APREF.hm3d==null?1:+APREF.hm3d)?1:0),_sc3dOn=_p3m('j',(APREF.sc3d==null?0:+APREF.sc3d)?1:0);
@@ -39215,8 +39235,10 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       // owner 12-11: ONE view menu on 2E (SURFACE / SURFACE 2 / SCATTER, each 3D or FLAT), the parameter pickers right beside it (not floating in
       //   the chart corner), the info icon after the chart number like every other tile, and the section finding on its own line under the title.
       const _p3mode=((_p3v==='j')?_sc3dOn:(_p3v==='i'?_i3dOn:_hm3dOn))?1:0,_p3lab={h:'SURFACE',i:'SURFACE 2',j:'SCATTER'};
-      const _p3items=_p3opts.map(o=>[1,0].filter(m=>_ne2(_p3var[o[0]][m])).map(m=>'<span data-p3pick="'+o[0]+m+'"'+((o[0]===_p3v&&m===_p3mode)?' data-tbon="1"':'')+' style="cursor:pointer;display:block;padding:5px 12px;font-size:9px;white-space:nowrap;user-select:none">'+_p3lab[o[0]]+(_p3two(o[0])?(' \u00b7 '+(m?'3D':'FLAT')):'')+'</span>').join('')).join('');
-      const _p3pick=((_p3items.match(/data-p3pick=/g)||[]).length>1)?_tbDD((_p3lab[_p3v]||'')+(_p3two(_p3v)?(' \u00b7 '+(_p3mode?'3D':'FLAT')):''),_p3items):'';
+      // owner 12-14: the menu reads SURFACE 2D / SURFACE 3D / SCATTER and is the FIRST control on the 2E row
+      const _p3name=(k,m)=>k==='j'?(_p3two('j')?('SCATTER'+(m?' 3D':'')):'SCATTER'):(_p3lab[k]+(m?' 3D':' 2D'));
+      const _p3items=_p3opts.map(o=>[0,1].filter(m=>_ne2(_p3var[o[0]][m])).map(m=>'<span data-p3pick="'+o[0]+m+'"'+((o[0]===_p3v&&m===_p3mode)?' data-tbon="1"':'')+' style="cursor:pointer;display:block;padding:5px 12px;font-size:9px;white-space:nowrap;user-select:none">'+_p3name(o[0],m)+'</span>').join('')).join('');
+      const _p3pick=((_p3items.match(/data-p3pick=/g)||[]).length>1)?_tbDD((_p3v?_p3name(_p3v,_p3mode):''),_p3items):'';
       const _p3inner=(function(){if(!_p3cur)return '';
         const tg=_cfgN+'E',e0=_p3cur.indexOf('</div>'),s0=_p3cur.indexOf('>'+tg+' ');
         if(e0<0||s0<0||s0>e0)return _p3cur.replace('</div>',_p3pick+'</div>');
@@ -39225,7 +39247,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         inner=inner.replace(/<span style="font-weight:400;color:var\(--text[45]\);font-size:8px">[^<]*<\/span>/g,'').replace(/<span data-(?:hm3d|sc3d)="[01]"[^>]*>[^<]*<\/span>/g,'');
         body=body.replace(/<div style="position:absolute;top:6px;right:8px;[^>]*>([\s\S]*?)<\/div>/,function(m,g){pick=g;return '';});
         const fnd=_s2Verd?('<div data-p3find data-rszk="rsz_'+tg+'" style="font-size:9px;color:var(--text4);margin:-2px 0 6px">'+_s2Verd+'</div>'):'';
-        return '<div data-p3hdr data-rszk="rsz_'+tg+'" style="margin:8px 0 6px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px;min-height:22px">'+tg+' '+_infoIc('<div style="color:var(--text2)">'+_p3ex+'</div>')+' PARAM '+(_p3v==='j'?'SCATTER':'SURFACE')+inner+pick+_p3pick+'</div>'+fnd+body;})();
+        return '<div data-p3hdr data-rszk="rsz_'+tg+'" style="margin:8px 0 6px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px;min-height:22px">'+tg+' '+_infoIc('<div style="color:var(--text2)">'+_p3ex+'</div>')+' PARAM'+(_p3pick?' ':(' '+(_p3v==='j'?'SCATTER':'SURFACE')))+_p3pick+inner+pick+'</div>'+fnd+body;})();
       // 2H SURROGATE BAKE-OFF inner (#31 P1): surrogatePanelHtml returns '' for absent/undefined
       //   (old runs render byte-identical); {error:...} → a one-line muted note via _surrErr.
       // #36: 🎯 badge — was THIS run's search model-steered? v64.40 (owner): rides UNDER the
@@ -61383,6 +61405,13 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         let _runLoading=false;
         if(d&&d._lite){const _full=(window._runFull||{})[String(d.id)];
           if(_full)d=_full;else{_hydrateRun(d.id);_runLoading=true;}}
+        // owner 12-14 (#590): a run another run replaces (superseded_by, e.g. the one-knob #590 -> its full re-runs #593 AV1 / #594 AV2)
+        //   opens the replacement; the original stays one click away (its banner says it is superseded, the replacement links back)
+        if(d&&!_runLoading&&d.superseded_by!=null&&!(window._supView||{})[String(d.id)]){const _sid=String(d.superseded_by);
+          window._supFrom=window._supFrom||{};window._supFrom[_sid]=String(d.id);augurRunSel=_sid;let _s=null;
+          for(let i=0;i<allRuns.length;i++){if(String(allRuns[i].id)===_sid)_s=allRuns[i];}
+          d=_s||{id:_sid,_lite:true};
+          if(d._lite){const _full=(window._runFull||{})[_sid];if(_full)d=_full;else{_hydrateRun(_sid);_runLoading=true;}}}
         const _anyF=fStratSet.size||fInst||fTf||fScope||fStar||fFam||fChamp;
         // sortable header — click the label to sort (▾ marks the active column).
         const sh=(k,lbl,al)=>'<th data-rsort="'+k+'" title="sort by '+lbl+'" style="cursor:pointer;white-space:nowrap;user-select:none;vertical-align:bottom;'+(al?'text-align:'+al+';':'')+(fSort===k?'color:var(--text)':'')+'">'+lbl+(fSort===k?' ▾':'')+'</th>';
@@ -65584,6 +65613,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       const _hx=content.querySelector('[data-hmx]');if(_hx)_hx.onchange=()=>{savePref('hmX',_hx.value);renderApp();};
       const _hy=content.querySelector('[data-hmy]');if(_hy)_hy.onchange=()=>{savePref('hmY',_hy.value);renderApp();};
       content.querySelectorAll('[data-avgo]').forEach(_avb=>{_avb.onclick=(e)=>{e.stopPropagation();augurRunSel=String(_avb.dataset.avgo);renderApp();};});
+      content.querySelectorAll('[data-supview]').forEach(_svb=>{_svb.onclick=(e)=>{e.stopPropagation();const k=String(_svb.dataset.supview);window._supView=window._supView||{};window._supView[k]=1;augurRunSel=k;renderApp();};});
       content.querySelectorAll('[data-landv]').forEach(_lvb=>{_lvb.onclick=(e)=>{e.stopPropagation();savePref('landView',_lvb.dataset.landv);renderApp();};});
       content.querySelectorAll('select[data-glview]').forEach(_gs=>{_gs.onchange=()=>{savePref('glView',_gs.value);renderApp();};});
       content.querySelectorAll('[data-hm3d]').forEach(_h3=>{_h3.onclick=(e)=>{e.stopPropagation();savePref('hm3d',+_h3.dataset.hm3d);renderApp();};});
