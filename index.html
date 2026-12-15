@@ -2865,7 +2865,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.81';
+const VERSION='96.82';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -9927,7 +9927,7 @@ function pcDashHtml(){
   h+='<div class="lbl" style="margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'
     +'<span>THIS PC</span>'
     +'<span style="font-size:var(--fsxs);color:var(--text4);letter-spacing:0">'
-    +(S?('the runner last spoke '+esc(agoTx(seen))):'no word from the runner yet')+'</span></div>';
+    +(S?('the runner last spoke <span data-pcage="'+esc(S.runner_seen_at||'')+'">'+esc(agoTx(seen))+'</span>'):'no word from the runner yet')+'</span></div>';
   if(window._qtErr)h+='<div style="background:var(--bg2);border-radius:8px;padding:10px 12px;font-size:10px;color:var(--yellow);margin-bottom:8px">Could not read the PC state: '+esc(window._qtErr)+'</div>';
   if(!S&&!window._qtErr)h+='<div style="background:var(--bg2);border-radius:8px;padding:10px 12px;font-size:10px;color:var(--text4);margin-bottom:8px">'
     +(window._qtLoading?'Reading the PC state\u2026':'The runner has not written a state document yet. It writes one when it starts and whenever the quiet state changes, so this page fills in from its next boot.')+'</div>';
@@ -54631,6 +54631,16 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       if(!window._qtLoaded&&!window._qtLoading)loadQuiet();
       else if(!window._qtLoading&&Date.now()-(window._qtAt||0)>30000)loadQuiet(null,true);
       body=pcDashHtml()+_elDataHtml();
+      // (PC sweep 12-15) the tab kept itself fresh only while something else redrew the app: on a quiet morning (no job ticks) the
+      //   runner's age sat at '39 s ago' for minutes. While the tab is open: every 15 s the age is re-counted in place, and on the
+      //   PC (reads are local, free) the tab redraws, which re-reads the runner state (30 s) and the data block (20 s) as they fall due.
+      if(!window._pcTick)window._pcTick=setInterval(function(){
+        if(!(activeTab==='augur'&&augurSub==='pc')){clearInterval(window._pcTick);window._pcTick=null;return;}
+        if(document.hidden)return;
+        if(window._elLocal){renderApp();return;}
+        document.querySelectorAll('[data-pcage]').forEach(function(e){const t=Date.parse(String(e.getAttribute('data-pcage')).replace(' ','T'));if(!isFinite(t))return;
+          const s=Math.max(0,Math.round((Date.now()-t)/1000));e.textContent=(s<90)?(s+' s ago'):((s<5400)?(Math.round(s/60)+' min ago'):(Math.round(s/3600)+' h ago'));});
+      },15000);
     }else if(augurSub==='qqqpaper'){
       // ── QQQ SHADOW BOOK — modernized 2026-09-03 (owner ask: "modernize the qqq paper
       // tab"). Two Firestore feeds, one tab:
