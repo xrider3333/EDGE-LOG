@@ -2869,7 +2869,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.95';
+const VERSION='96.96';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -4686,7 +4686,7 @@ function ntRealDaysBadge(){
       if(day<floor||day>=today)continue;
       const realized=+((acc[acct][day]||{}).realized||0);
       if(Math.abs(realized)<=0.005)continue;
-      const tr=trades.filter(t=>(t.broker||'NinjaTrader')==='NinjaTrader'&&String(t.account)===acct&&t.date===day);
+      const tr=trades.filter(t=>(t.broker||'NinjaTrader')==='NinjaTrader'&&String(t.account)===acct&&ledgerCloseDay(t)===day);
       const net=tr.reduce((s,t)=>s+(t.pnl||0),0),gross=tr.reduce((s,t)=>s+(t.grossPnl||t.pnl||0),0);
       if(tr.length&&Math.min(Math.abs(realized-net),Math.abs(realized-gross))<=2.5)continue;
       bad.push({acct,day,realized,net,n:tr.length});
@@ -4712,7 +4712,7 @@ function ntReconToday(){
   const realized=(rec.realized!=null)?+rec.realized:null;
   if(realized==null)return '';
   const today=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});
-  const dayTr=trades.filter(t=>(t.broker||'NinjaTrader')==='NinjaTrader'&&t.date===today);
+  const dayTr=trades.filter(t=>(t.broker||'NinjaTrader')==='NinjaTrader'&&ledgerCloseDay(t)===today&&(!t.account||String(t.account)===String(acct)));
   const net=+dayTr.reduce((s,t)=>s+(t.pnl||0),0).toFixed(2);
   const gross=+dayTr.reduce((s,t)=>s+(t.grossPnl||t.pnl||0),0).toFixed(2);
   const diff=Math.min(Math.abs(realized-net),Math.abs(realized-gross));
@@ -4809,7 +4809,8 @@ function ledgerSpanDays(a,b){const t0=Date.parse(String(a||'')+'T12:00:00Z'),t1=
 // the weekdays (Mon-Fri) from a to b, both counted, as 'YYYY-MM-DD' - the market days a daily Sharpe / Sortino reads (board 144 item 20)
 function ledgerBizDays(a,b){const out=[],t0=Date.parse(String(a||'')+'T12:00:00Z'),t1=Date.parse(String(b||'')+'T12:00:00Z');
   if(!isFinite(t0)||!isFinite(t1)||t1<t0||(t1-t0)/864e5>40000)return out;
-  for(let t=t0;t<=t1;t+=864e5){const d=new Date(t),w=d.getUTCDay();if(w>0&&w<6)out.push(d.toISOString().slice(0,10));}return out;}
+  // review 12-15 #7: market holidays (the page's own CME / NYSE table) are not $0 trading days for Sharpe / Sortino
+  for(let t=t0;t<=t1;t+=864e5){const d=new Date(t),w=d.getUTCDay();if(w>0&&w<6){const k=d.toISOString().slice(0,10);if(typeof qbIsSessionDay!=='function'||qbIsSessionDay(k))out.push(k);}}return out;}
 // the range a board shows: o.from / o.to when given, else o.range's cutoff (ALL = the first trade day) to today, else first..last trade day
 function ledgerRangeSpan(o,firstDay,lastDay){o=o||{};
   const from=o.from||(o.range&&typeof ledgerCutoff==='function'?ledgerCutoff(o.range):null)||firstDay||null;
@@ -4917,6 +4918,8 @@ const LEDGER_NO_FIGURE='no figure';
 const LEDGER_NO_FIGURE_SHORT='n/a';
 // r2 step 1 (item 17): ONE empty-state string on every board, every slot (calendar month, More stats, trade list, a strategy row, a list header)
 const LEDGER_NO_TRADES='No trades';
+// review 12-15 (routed from ABPT): money with the sign FIRST ('-$50', never '$-50' / '+$-50'); plus = a '+' on zero and up
+function _lgSgnUsd(v,dp,plus){const r=+(+v||0).toFixed(dp);return (r<0?'-':(plus?'+':''))+'$'+Math.abs(r).toFixed(dp);}
 function ledgerNum(v){if(v==null||v==='')return null;const n=+v;return isFinite(n)?n:null;}
 // COMPARE 'only raw shown' (owner 11-18): CONFIG starts on RAW - one row per run - until the owner picks another or ALL.
 function _resCfgFamPref(P){return Array.isArray(P&&P.resCfgFam)?P.resCfgFam.map(String):['RAW'];}
@@ -6363,7 +6366,10 @@ function ledgerTradeListWire(root,o){
       el.addEventListener('touchstart',()=>{if(tmr)clearTimeout(tmr);tmr=setTimeout(()=>{tmr=0;show(el);},380);},{passive:true});
       ['touchend','touchmove','touchcancel'].forEach(ev=>el.addEventListener(ev,hide,{passive:true}));
     });
-    window.addEventListener('scroll',hide,{passive:true});
+    // review 12-15 #1: ONE page-scroll listener per list (the redraw before's is removed) - each wire used to add one that was never
+    //   removed, holding the old board in memory (WEBULL live: ~720 an hour) and running them all on every scroll
+    try{const AC=window._lgPopAC=window._lgPopAC||{};if(AC[id])AC[id].abort();AC[id]=new AbortController();
+      window.addEventListener('scroll',hide,{passive:true,signal:AC[id].signal});}catch(e){window.addEventListener('scroll',hide,{passive:true});}
   })();
   return fr;
 }
@@ -7104,18 +7110,18 @@ function calcStats(tds){
   const avgW=wins.length?wins.reduce((s,t)=>s+pnlVal(t),0)/wins.length:0;
   const avgL=losses.length?Math.abs(losses.reduce((s,t)=>s+pnlVal(t),0)/losses.length):0;
   const grossW=wins.reduce((s,t)=>s+pnlVal(t),0),grossL=Math.abs(losses.reduce((s,t)=>s+pnlVal(t),0));
-  const net=allTds.reduce((s,t)=>s+t.pnl,0),grossNet=allTds.reduce((s,t)=>s+(t.grossPnl||t.pnl),0);
+  const net=allTds.reduce((s,t)=>s+(ledgerNum(t.pnl)||0),0),grossNet=allTds.reduce((s,t)=>s+(ledgerNum(t.grossPnl)||ledgerNum(t.pnl)||0),0);
   const totalFees=allTds.reduce((s,t)=>s+(t.fees||0),0);
   // B2: no losing trade means the ratio is unbounded, not 99. Infinity, which every reader of this field now
   // draws as 'no losses' / the infinity sign (ledgerPfText), instead of a 99.00 that looks measured.
   const pf=grossL>0?grossW/grossL:(grossW>0?Infinity:0),ev=wr*avgW-(1-wr)*(avgL||0);
   const feeImpact=Math.abs(grossNet)>0?(totalFees/Math.abs(grossNet))*100:0;
-  let peak=0,maxDD=0,cur=0;allTds.forEach(t=>{cur+=t.pnl;if(cur>peak)peak=cur;maxDD=Math.max(maxDD,peak-cur);});
+  let peak=0,maxDD=0,cur=0;allTds.forEach(t=>{cur+=(ledgerNum(t.pnl)||0);if(cur>peak)peak=cur;maxDD=Math.max(maxDD,peak-cur);});
   let maxWS=0,maxLS=0,cW=0,cL=0,streak=0,sdir=0;
   for(let i=tds.length-1;i>=0;i--){const pv=pnlVal(tds[i]);if(!pv)continue;const d=pv>0?1:-1;if(!streak){streak=1;sdir=d;}else if(d===sdir)streak++;else break;}
   // (ABPT 12-15, review #10) vpnl = the same sums in the NET / GROSS mode the W / L count uses (pnl stays net for every other reader)
   tds.forEach(t=>{const pv=pnlVal(t);if(pv>0){cW++;cL=0;maxWS=Math.max(maxWS,cW);}else if(pv<0){cL++;cW=0;maxLS=Math.max(maxLS,cL);}});
-  const byDay={};tds.forEach(t=>{const k=ledgerCloseDay(t);byDay[k]=(byDay[k]||0)+t.pnl;});
+  const byDay={};tds.forEach(t=>{const k=ledgerCloseDay(t);byDay[k]=(byDay[k]||0)+(ledgerNum(t.pnl)||0);});
   const dv=Object.values(byDay),meanD=dv.length?dv.reduce((a,b)=>a+b,0)/dv.length:0;
   // B4: a zero spread between the day totals gives no ratio. 0 is this engine's existing 'not measurable'
   // (one trading day already returns 0); the old `||1` printed meanD*15.87 as if it had been measured.
@@ -24531,7 +24537,7 @@ function _hmFullSeries(mode){
 // addLedgerEvent), so a deposit dated BEFORE the window is already baked in and must not be
 // re-added; only subtracting the IN-WINDOW net pnl + net deposits peels the window back off.
 function _hmWindowNet(list,range){
-  return +(_hmTradesInRange(list||[],range)||[]).reduce((s,x)=>s+(x.pnl!=null?x.pnl:(x.amount||0)),0).toFixed(2);
+  return +(_hmTradesInRange(list||[],range)||[]).reduce((s,x)=>s+(x.pnl!=null?(ledgerNum(x.pnl)||0):(ledgerNum(x.amount)||0)),0).toFixed(2);
 }
 // The ONE place start-of-range equity is computed - the chart baseline (_hmEquitySeriesForRange)
 // and the MORE STATS "START EQUITY" row both call this, so they can never drift apart again.
@@ -24568,8 +24574,8 @@ function _hmEquitySeriesForRange(range){
   const windowDep=_hmTradesInRange(scopedLedger(),range);
   const events=[
     ...windowDep.map(e=>({date:e.date,ord:0,key:'',amt:e.amount,id:null})),
-    ...windowTr.map(t=>({date:ledgerCloseDay(t),ord:1,key:ledgerCloseKey(t),amt:t.pnl,id:t.id}))
-  ].sort((a,b)=>a.date!==b.date?(a.date<b.date?-1:1):(a.ord-b.ord||(a.key<b.key?-1:(a.key>b.key?1:0))));
+    ...windowTr.map(t=>({date:ledgerCloseDay(t),ord:1,key:ledgerCloseKey(t),amt:ledgerNum(t.pnl),id:t.id}))
+  ].filter(ev=>ev.amt!=null).sort((a,b)=>a.date!==b.date?(a.date<b.date?-1:1):(a.ord-b.ord||(a.key<b.key?-1:(a.key>b.key?1:0))));
   let bal=_hmWindowStartEquity(range);
   const pts=[{v:+bal.toFixed(2),date:null}];
   events.forEach(ev=>{bal=+(bal+ev.amt).toFixed(2);pts.push({v:bal,date:ev.date,id:ev.id});});
@@ -25049,7 +25055,7 @@ function _hmBrokerLines(ser){
   let off={};try{off=JSON.parse(localStorage.getItem('el_lg_lines_real')||'{}')||{};}catch(e){}
   const colors=['var(--blue)','var(--purple)','var(--yellow)','var(--text3)'];
   return names.map((nm,k)=>{let c=0,j=0;const vals=ser.map((p,i)=>{if(i===0)return 0;
-      while(j<tr.length&&ledgerCloseDay(tr[j])<=p.date){if((tr[j].broker||'Other')===nm)c+=tr[j].pnl;j++;}return +c.toFixed(2);});
+      while(j<tr.length&&ledgerCloseDay(tr[j])<=p.date){if((tr[j].broker||'Other')===nm)c+=(ledgerNum(tr[j].pnl)||0);j++;}return +c.toFixed(2);});
     return {name:nm,color:colors[k%colors.length],vals:vals,on:!off[nm]};});
 }
 // draws the chart; the scrub handler below writes straight to the hero nodes and NEVER calls renderApp() (a repaint on every mousemove
@@ -25229,17 +25235,24 @@ function _hmDisciplineGroup(rangeTrades){
   return [{title:'Discipline',rows:rows}];
 }
 function _hmOwnStatGroups(stats,rangeTrades){
-  if(!stats)return [];
+  // review 12-15 #6: no stats gate - a range whose every trade is IGNORE IN METRICS still has an account (balance, start, Max DD %, SPY);
+  //   only the gross / fee rows need stats and read '--' without them
+  if(!stats&&!(rangeTrades||[]).length)return [];   // no trades in the range at all: nothing to show, as before
+  const S=stats||null,M='&mdash;';
   const a=_hmVsSpyValue();
   // LEDGER redesign step 3: the time-of-day strip is the LAST group of MORE STATS now, on its own full-width row (it left the calendar panel)
   const tod=_hmTodStripHtml(rangeTrades);
   // r2 step 13: Max DD % = the deepest fall from the account's HIGHEST balance inside the range (the equity series the chart draws), the
   // four-numbers' DD % from peak. Only REAL has an account level; the paper boards print no such row.
-  const ddPct=(()=>{try{const ser=_hmRangeSeries(homeRange,'equity')||[];let pk=null,mx=0;ser.forEach(p=>{const v=+p.v;if(!isFinite(v))return;if(pk==null||v>pk)pk=v;if(pk>0&&(pk-v)/pk>mx)mx=(pk-v)/pk;});return pk==null?null:mx*100;}catch(e){return null;}})();
+  // review 12-15 #3: a deposit / withdrawal (a series point with no trade id) moves the high by the same amount as the balance, so cash
+  //   in or out is never a fall (a $5,000 withdrawal from a $10,000 high read Max DD 50% with no losing trade); only trading P&L falls
+  const ddPct=(()=>{try{const ser=_hmRangeSeries(homeRange,'equity')||[];let pk=null,mx=0,prev=null;ser.forEach((p,i)=>{const v=+p.v;if(!isFinite(v))return;
+    if(i>0&&p.id==null&&prev!=null&&pk!=null)pk+=v-prev;
+    prev=v;if(pk==null||v>pk)pk=v;if(pk>0&&(pk-v)/pk>mx)mx=(pk-v)/pk;});return pk==null?null:mx*100;}catch(e){return null;}})();
   // r2 step 16 (item 22): 'Gross P&L', 'Fee drag', 'Start balance'
   return [{title:'Account',rows:[['Account balance',_hmMoney(liveBalance())],['<span title="the balance where the chosen range began">Start balance</span>',_hmMoney(_hmWindowStartEquity(homeRange))],
-    ['<span title="before fees">Gross P&amp;L</span>',_hmSigned(stats.grossNet),_hmCls(stats.grossNet).replace('hm-','lg-')],['Total fees',_hmMoney(stats.totalFees)],
-    ['<span title="fees as a percentage of gross P&amp;L">Fee drag</span>',stats.feeImpact.toFixed(1)+'%'],
+    ['<span title="before fees">Gross P&amp;L</span>',S?_hmSigned(S.grossNet):M,S?_hmCls(S.grossNet).replace('hm-','lg-'):''],['Total fees',S?_hmMoney(S.totalFees):M],
+    ['<span title="fees as a percentage of gross P&amp;L">Fee drag</span>',S?S.feeImpact.toFixed(1)+'%':M],
     ['<span title="the deepest fall from the account\'s highest balance in this range, as a percentage of that high">Max DD %</span>',ddPct==null?'--':ddPct.toFixed(1)+'%',ddPct>0?'lg-down':''],
     ['vs SPY',a==null?'&mdash;':_hmPct(a),a==null?'':_hmCls(a).replace('hm-','lg-')]]}]
     .concat(_hmEdgeGroups(rangeTrades),_hmDisciplineGroup(rangeTrades),_hmMissedGroup(),_hmFeesGroup(rangeTrades),
@@ -28276,10 +28289,10 @@ function renderApp(){
       <div class="sec-hd" style="flex-wrap:wrap;gap:8px">
         <span>P&L DISTRIBUTION</span>
         <div style="display:flex;gap:14px;font-size:var(--fsxs);align-items:center">
-          <span style="color:var(--text4)">MEAN <span style="color:${_mean>=0?'var(--green)':'var(--red)'}">${_mean>=0?'+':''}$${_mean.toFixed(2)}</span></span>
+          <span style="color:var(--text4)">MEAN <span style="color:${_mean>=0?'var(--green)':'var(--red)'}">${_lgSgnUsd(_mean,2,true)}</span></span>
           <span style="color:var(--text4)">STD DEV <span style="color:var(--yellow)">$${_std.toFixed(2)}</span></span>
-          <span style="color:var(--text4)">−1σ <span style="color:var(--yellow)">$${(_mean-_std).toFixed(0)}</span></span>
-          <span style="color:var(--text4)">+1σ <span style="color:var(--yellow)">+$${(_mean+_std).toFixed(0)}</span></span>
+          <span style="color:var(--text4)">−1σ <span style="color:var(--yellow)">${_lgSgnUsd(_mean-_std,0,false)}</span></span>
+          <span style="color:var(--text4)">+1σ <span style="color:var(--yellow)">${_lgSgnUsd(_mean+_std,0,true)}</span></span>
         </div>
       </div>
       <div class="dist-chart" style="padding:14px 12px;cursor:zoom-in" ondblclick="expandChart('P&L DISTRIBUTION', this.innerHTML)">
@@ -28578,10 +28591,10 @@ function renderApp(){
       <div class="sec-hd" style="flex-wrap:wrap;gap:8px">
         <span>P&L DISTRIBUTION</span>
         <div style="display:flex;gap:14px;font-size:var(--fsxs);align-items:center">
-          <span style="color:var(--text4)">MEAN <span style="color:${_mean>=0?'var(--green)':'var(--red)'}">${_mean>=0?'+':''}$${_mean.toFixed(2)}</span></span>
+          <span style="color:var(--text4)">MEAN <span style="color:${_mean>=0?'var(--green)':'var(--red)'}">${_lgSgnUsd(_mean,2,true)}</span></span>
           <span style="color:var(--text4)">STD DEV <span style="color:var(--yellow)">$${_std.toFixed(2)}</span></span>
-          <span style="color:var(--text4)">−1σ <span style="color:var(--yellow)">$${(_mean-_std).toFixed(0)}</span></span>
-          <span style="color:var(--text4)">+1σ <span style="color:var(--yellow)">+$${(_mean+_std).toFixed(0)}</span></span>
+          <span style="color:var(--text4)">−1σ <span style="color:var(--yellow)">${_lgSgnUsd(_mean-_std,0,false)}</span></span>
+          <span style="color:var(--text4)">+1σ <span style="color:var(--yellow)">${_lgSgnUsd(_mean+_std,0,true)}</span></span>
         </div>
       </div>
       <div class="dist-chart" style="padding:14px 12px;cursor:zoom-in" ondblclick="expandChart('P&L DISTRIBUTION', this.innerHTML)">
@@ -55735,7 +55748,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const recovery=maxDD>0?net/maxDD:(net>0?Infinity:0);   // B2
           return {n,wins:winsA.length,losses:lossA.length,wr,pf,ev,avgW,avgL,payoff,best,worst,streak,sdir,net,maxDD,recovery};
         };
-        const QST=qqqStats(trades);
+        // review 12-15 #9: QST (qqqStats of every trade) was worked out on every live redraw and read nowhere - no longer built
         // THE CHOSEN RANGE (LEDGER unify step 4): the trades that CLOSED inside it, through the shared
         // ledgerInRange / ledgerCloseDay rules (counted back from today in New York). The chart, the
         // stats and the trade list follow it, as on REAL; the big number, the today line, the
@@ -61051,7 +61064,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _pnStatsOpen=_pnLs('el_lg_stats_nt8')==='1';
         const _pnStrip=ledgerStatStripHtml(_pnS,{id:'p2-stat-strip',short:true});
         // r2 step 15: the entry-time strip (epoch seconds -> New York clock) as a full-width group; step 13: the range goes in for DD5 / ROC
-        const _pnTodAt=t=>{const e=+t.entryTime;if(!(e>0))return '';try{const p=new Date(e*1000).toLocaleTimeString('en-GB',{timeZone:'America/New_York',hour12:false,hour:'2-digit',minute:'2-digit'});return p.replace(/^24/,'00');}catch(x){return '';}};
+        // review 12-15 #4: one shared New York HH:MM formatter (was one built per trade on every NT8 draw)
+        const _pnTodAt=t=>{const e=+t.entryTime;if(!(e>0))return '';try{const p=(window._lgNYHM=window._lgNYHM||new Intl.DateTimeFormat('en-GB',{timeZone:'America/New_York',hour12:false,hour:'2-digit',minute:'2-digit'})).format(new Date(e*1000));return p.replace(/^24/,'00');}catch(x){return '';}};
         const _pnTod=ledgerTodStripHtml(_pnRows,_pnTodAt,_pnPnl);
         const _pnMore=ledgerMoreStatsHtml(_pnS,[{title:'Strategy vs control',rows:_pnVs}].concat(_pnTod?[{title:'Time of day',rows:[],wide:true,html:_pnTod}]:[]),{open:_pnStatsOpen,id:'p2',range:PSCOPE,
           note:'Counted trades only: the shown book legs at their weights, closed in the chosen range. Strategy vs control reads the same range - each listed strategy against its matched control, with its forward and backfilled trades apart.'});
