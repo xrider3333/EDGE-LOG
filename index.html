@@ -2868,7 +2868,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.93';
+const VERSION='96.94';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -13305,7 +13305,7 @@ function svgBellCurve(pnls, W, H, fmt){
   }
   const zeroX=PAD.l+(0-minV)/range*cw;
   const zeroLine=minV<0&&maxV>0?`<line x1="${zeroX.toFixed(1)}" y1="${PAD.t}" x2="${zeroX.toFixed(1)}" y2="${PAD.t+ch}" stroke="var(--text4)" stroke-dasharray="4,4"/>
-    <text x="${zeroX.toFixed(1)}" y="${H-8}" text-anchor="middle" fill="var(--text4)" font-size="9">$0</text>`:'';
+    <text x="${zeroX.toFixed(1)}" y="${H-8}" text-anchor="middle" fill="var(--text4)" font-size="9">${(fmt||_usd0)(0)}</text>`:'';
   return`<svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="display:block">${yaxis}${bars}${curve}${zeroLine}${meanLine}${stdLines}${xLabels}</svg>`;
 }
 
