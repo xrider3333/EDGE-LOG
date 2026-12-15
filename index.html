@@ -2865,7 +2865,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.83';
+const VERSION='96.84';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -7323,7 +7323,11 @@ function _elPlainVal(v){if(v===null||typeof v==='string'||typeof v==='number'||t
 function _elUrl(rel){return rel.split('/').map(encodeURIComponent).join('/');}
 function _elDocFetch(rel){return fetch(EL_LOCAL+'/v1/doc/'+_elUrl(rel),{cache:'no-store'}).then(r=>{if(r.status===404)return null;if(!r.ok)throw new Error('local '+r.status);return r.json().then(j=>j.data||{});});}
 function _elQFetch(q){let u='/v1/coll/'+_elUrl(q.coll)+'?fs=1';if(q.where.length)u+='&where='+encodeURIComponent(JSON.stringify(q.where));if(q.order)u+='&order_by='+encodeURIComponent(q.order)+(q.desc?'&desc=1':'');if(q.limit!=null)u+='&limit='+q.limit;
-  return _elLocalGet(u).then(j=>(j.docs||[]).map(x=>({id:String(x.id),data:x.data||{},_j:JSON.stringify(x.data||{})})));}
+  // the same query already being read, asked since the last change the page heard of, answers this one too (same rows)
+  const fl=_elL.qin||(_elL.qin={}),hit=fl[u];let pr;
+  if(hit&&hit.seq>=_elL.seq)pr=hit.p;
+  else{const ent={seq:_elL.seq,p:null};pr=ent.p=_elLocalGet(u);fl[u]=ent;const clr=function(){if(fl[u]===ent)delete fl[u];};pr.then(clr,clr);}
+  return pr.then(j=>(j.docs||[]).map(x=>({id:String(x.id),data:x.data||{},_j:JSON.stringify(x.data||{})})));}
 function _elDocSnap(ref,data){const ex=data!=null;
   return {id:ref.id,ref:ref,exists:ex,metadata:{fromCache:true,hasPendingWrites:false,elLocal:true},
     data:function(){return ex?_elDec(data):undefined;},
@@ -7347,6 +7351,12 @@ function _elSubPull(e){if(e.dead||e.mode!=='local')return;if(e.busy){e.again=tru
       e.tries=(e.tries|0)+1;if(e.tries<=3){setTimeout(function(){if(!e.dead&&e.mode==='local'&&e.last===undefined)_elSubPull(e);},1000*Math.pow(2,e.tries-1));return;}
       e.mode='fs';_elL.fs++;try{e.un=e.fsAttach();}catch(_){}}})
    .then(function(){e.busy=false;if(e.last!==undefined)e.tries=0;if(e.again){e.again=false;_elSubPull(e);}});}
+// (ABPT sweep 12-14, MANAGER store scope 12-15) any change to any doc in a collection re-ran every query on it, at once and in
+//   full - the live feed's bursts (board 319 / trades 111 changes in 10 min after a runner start) turned into full store scans
+//   on the slow in-runner 8791. A collection listener now re-reads once per EL_REQ_MS window (changes inside it fold into one
+//   read; still one read in flight per listener), and listeners asking the same query share one read started after the change.
+const EL_REQ_MS=1500;
+function _elSubKick(e){if(e.dead||e.kt)return;e.kt=setTimeout(function(){e.kt=null;_elSubPull(e);},EL_REQ_MS);}
 function _elSubSet(e){if(e.dead)return;const want=(_elMine(e.path)&&_elCovers(e.coll))?'local':'fs';if(e.mode===want)return;
   if(e.un){try{e.un();}catch(_){}e.un=null;}
   e.mode=want;
@@ -7366,7 +7376,7 @@ function _elPollStart(){if(_elL.polling)return;_elL.polling=true;
     fetch(EL_LOCAL+'/v1/changes?since='+_elL.seq+'&wait=20',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('poll');return r.json();}).then(j=>{
       _elL.pollFail=0;const ch=j.changes||[];if((j.seq|0)>_elL.seq)_elL.seq=j.seq|0;
       if(ch.length){const docs={},colls={};ch.forEach(c=>{docs[c.path]=1;colls[c.path.slice(0,c.path.lastIndexOf('/'))]=1;});
-        _elL.subs.forEach(e=>{if(e.mode==='local'&&(e.doc?docs[e.rel]:colls[e.coll]))_elSubPull(e);});}
+        _elL.subs.forEach(e=>{if(e.mode==='local'&&(e.doc?docs[e.rel]:colls[e.coll]))(e.doc?_elSubPull(e):_elSubKick(e));});}
       loop();
     }).catch(function(){
       // the PC's data stopped answering (a runner restart takes under a minute): after three misses
