@@ -2868,7 +2868,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.92';
+const VERSION='96.93';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -13276,7 +13276,7 @@ function svgBellCurve(pnls, W, H){
     bars+=`<rect x="${(x+1).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw-2).toFixed(1)}" height="${barH.toFixed(1)}" fill="${isWin?'#00e5a040':'#ff3d5a40'}" stroke="${isWin?'#00e5a0':'#ff3d5a'}" stroke-width="1" rx="1"/>`;
     bars+=`<text x="${(x+bw/2).toFixed(1)}" y="${(y-3).toFixed(1)}" text-anchor="middle" fill="${isWin?'#00e5a0':'#ff3d5a'}" font-size="8" font-family="JetBrains Mono,monospace" opacity="${cnt>0?'1':'0'}">${cnt}</text>`;
     if(i%(Math.ceil(bins/6))===0){
-      xLabels+=`<text x="${(x+bw/2).toFixed(1)}" y="${H-8}" text-anchor="middle" fill="var(--text3)" font-size="9" font-family="JetBrains Mono,monospace">$${binCenter.toFixed(0)}</text>`;
+      xLabels+=`<text x="${(x+bw/2).toFixed(1)}" y="${H-8}" text-anchor="middle" fill="var(--text3)" font-size="9" font-family="JetBrains Mono,monospace">${_usd0(binCenter)}</text>`;
     }
   });
   // Normal curve overlay
