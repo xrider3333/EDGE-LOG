@@ -2865,7 +2865,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.78';
+const VERSION='96.79';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -7339,8 +7339,13 @@ function _elCall(next,snap){try{next(snap);}catch(x){setTimeout(function(){throw
 function _elSubPull(e){if(e.dead||e.mode!=='local')return;if(e.busy){e.again=true;return;}e.busy=true;
   const p=e.doc?_elDocFetch(e.rel).then(d=>{const j=JSON.stringify(d);if(e.dead||e.mode!=='local'||j===e.last)return;e.last=j;_elL.snaps++;_elCall(e.next,_elDocSnap(e.ref,d));})
     :_elQFetch(e.q).then(rows=>{const j=rows.map(r=>r.id+':'+r._j).join('|');if(e.dead||e.mode!=='local'||j===e.last)return;e.last=j;const prev=e.prev;e.prev={};rows.forEach(r=>{e.prev[r.id]=r._j;});_elL.snaps++;_elCall(e.next,_elQSnap(e.q,rows,prev));});
-  p.catch(function(){if(!e.dead&&e.mode==='local'&&e.last===undefined){e.mode='fs';_elL.fs++;try{e.un=e.fsAttach();}catch(_){}}})
-   .then(function(){e.busy=false;if(e.again){e.again=false;_elSubPull(e);}});}
+  // (ABPT sweep 12-14) when the store comes back the page asks it ~12 reads at once; a busy PC store refuses some of them, and a
+  //   refused FIRST read sent that listener to Firestore for the whole session - with the quota out ANALYTICS / LEDGER stayed
+  //   'ADD TRADES' until a reload. A first read that fails now asks the store again (1 s, 2 s, 4 s) before it falls back.
+  p.catch(function(){if(!e.dead&&e.mode==='local'&&e.last===undefined){
+      e.tries=(e.tries|0)+1;if(e.tries<=3){setTimeout(function(){if(!e.dead&&e.mode==='local'&&e.last===undefined)_elSubPull(e);},1000*Math.pow(2,e.tries-1));return;}
+      e.mode='fs';_elL.fs++;try{e.un=e.fsAttach();}catch(_){}}})
+   .then(function(){e.busy=false;if(e.last!==undefined)e.tries=0;if(e.again){e.again=false;_elSubPull(e);}});}
 function _elSubSet(e){if(e.dead)return;const want=(_elMine(e.path)&&_elCovers(e.coll))?'local':'fs';if(e.mode===want)return;
   if(e.un){try{e.un();}catch(_){}e.un=null;}
   e.mode=want;
@@ -7413,7 +7418,10 @@ function _elRestLocal(url,opts){
 function _elFsFetch(url,opts){
   return _elLocalOk().then(function(ok){let p=null;if(ok){try{p=_elRestLocal(url,opts||{});}catch(e){p=null;}}
     if(!p)return fetch(url,opts);
-    return p.then(function(r){_elL.gets++;return r;}).catch(function(){_elL.fs++;return fetch(url,opts);});});}
+    // (ABPT sweep 12-14) a busy PC store can refuse a connection (TypeError, not an HTTP error): ask it once more before Firestore
+    const fb=function(){_elL.fs++;return fetch(url,opts);};
+    return p.catch(function(e){if(!(e instanceof TypeError))throw e;return new Promise(function(res){setTimeout(res,1500);}).then(function(){const p2=_elRestLocal(url,opts||{});if(!p2)throw e;return p2;});})
+      .then(function(r){_elL.gets++;return r;}).catch(fb);});}
 // PC tab: what the PC holds and where this page is reading from. Shown only in a browser that reads
 // the PC (the owner's PC with ?local=1) - on the phone or any other computer the PC tab is unchanged.
 function _elDataLoad(){if(!window._elLocal||window._elDataBusy||Date.now()-(window._elDataAt||0)<20000)return;window._elDataBusy=1;
@@ -7734,6 +7742,9 @@ function _elLocalBack(){try{
   window._qtFailAt=0;window._elDataAt=0;
   if(activeTab==='augur'&&augurSub==='pc'&&typeof loadQuiet==='function'){loadQuiet(null,true);renderApp();}
   try{window.dispatchEvent(new Event('el-local-back'));}catch(_e){}
+  // (ABPT sweep 12-14) runs never ride the local listener: their reads failed while the store was away and fell back to a
+  //   Firestore listener, so with the quota out BUILDER's 'Latest result' / Recent stayed empty until a reload. Read them again.
+  if(_runsUid&&(window._runsLiteOk===false||!(runHistory||[]).length)&&typeof _subscribeRuns==='function')_subscribeRuns(_runsUid,Math.min(runsLimit||75,75));
   if(window._paperLoaded&&!window._paperLoading&&(window._paperErr||!(window._paperTrades||[]).length)&&typeof loadPaper==='function')loadPaper(null,true);
   if(window._qqqPaperLoaded&&!window._qqqPaperLoading&&(window._qqqPaperErr||!window._qqqPaper)&&typeof loadQqqPaper==='function')loadQqqPaper(null,true);
   if(window._qqqExecLoaded&&!window._qqqExecLoading&&(window._qqqExecErr||!window._qqqExec)&&typeof loadQqqExec==='function')loadQqqExec(null,true);
