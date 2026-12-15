@@ -2675,6 +2675,8 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
    pickers sit on a dark 20% track and the picked one is a 13% white pill; warm ink, Inter for words, JetBrains Mono for figures.
    Same recipe here, one size smaller. */
 [data-rexp]{--b2ink:#f2ede6;--b2ink2:#d9d2c8;--b2mut:#ada59a;--b2fnt:#8f887e;--b2ln:rgba(255,255,255,.11);--b2pn:rgba(255,255,255,.055);--b2pn2:rgba(255,255,255,.09);--b2trk:rgba(0,0,0,.2)}
+/* sweep 12-15: paper is the one light theme - the warm-white ink above made LEADERBOARD names invisible on it (contrast 1.07); its ink is dark */
+[data-theme="paper"] [data-rexp]{--b2ink:#1d1b18;--b2ink2:#3a3631;--b2mut:#5f5950;--b2fnt:#6f6961}
 [data-rexp] .hero-card,[data-rexp] .rx-bar,[data-rexp="lead"] .c2-card{background:var(--b2pn)!important;border:1px solid var(--b2ln)!important;border-radius:14px!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
 [data-rexp] [data-rescroll]{background:transparent!important}
