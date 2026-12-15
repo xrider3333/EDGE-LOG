@@ -2865,7 +2865,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.86';
+const VERSION='96.87';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -9604,8 +9604,11 @@ function _bdOnHead(u,head,paint,fallback){
       window._bdRev=rev;window._bdAt=Date.now();window._bdLoaded=true;window._bdErr=null;paint();
       return 'inline';
     }
-    if(window._bdFetching)return 'same';
-    window._bdFetching=true;
+    // (review 12-15 #9) a head that lands while the shards are being read (23-31 s on a busy PC store) is KEPT and
+    //   replayed once they land - it used to be dropped, leaving its rows missing and auditing against the older head
+    //   (a false 'index behind' -> stale mark + whole-collection reads)
+    if(window._bdFetching){window._bdPendHead={u:u,head:head,paint:paint,fallback:fallback};return 'queued';}
+    window._bdFetching=true;window._bdPendHead=null;
     _bdIndexFetch(u,+head.shards).then(function(parts){
       let rows=[];parts.forEach(function(q){rows=rows.concat((q||{}).rows||[]);});
       if(!rows.length)throw new Error('board index shards empty');
@@ -9615,10 +9618,17 @@ function _bdOnHead(u,head,paint,fallback){
       // the head may have moved on since the shards were built - its inline rows win
       all.slice().sort(function(a,b){return (+(a.rev||0))-(+(b.rev||0));}).forEach(_bdTake);
       window._bdRev=rev;window._bdAt=Date.now();window._bdLoaded=true;window._bdErr=null;
-      window._bdFetching=false;paint();
+      window._bdFetching=false;
+      const pend=window._bdPendHead;window._bdPendHead=null;
+      if(pend&&(+pend.head.rev||0)>rev){
+        // the newest head: applied inline when it carries the gap, else it reads the shards again (and audits itself)
+        if(_bdOnHead(pend.u,pend.head,pend.paint,pend.fallback)==='inline')_bdAudit(pend.u,pend.head,pend.fallback);
+        else paint();
+        return;}
+      paint();
       _bdAudit(u,head,fallback);
     }).catch(function(e){
-      window._bdFetching=false;
+      window._bdFetching=false;window._bdPendHead=null;
       console.warn('[board] index read failed, listening to the collection instead:',(e&&e.message)||e);
       fallback('shard read failed');});
     return 'shards';
@@ -9814,7 +9824,8 @@ function boardHtml(){
     if(r.result)bits.push('<b>Result</b> '+esc(r.result));
     if(r.updated_by)bits.push('set by '+esc(r.updated_by));
     // the confirm is its own fact, so it gets its own line and never replaces the verdict word
-    if(r.confirmedAt)bits.push('<b>CONFIRMED</b> '+esc(String(r.confirmedAt).slice(0,10))
+    // (review 12-15 #11) confirmedAt is UTC ('...Z'): shown as the LOCAL date (a 17:00+ MST confirm read as tomorrow)
+    if(r.confirmedAt)bits.push('<b>CONFIRMED</b> '+esc((function(v){const t=/[zZ]|[+-]\d\d:?\d\d$/.test(v)?Date.parse(v):NaN;return isFinite(t)?_localYmd(new Date(t)):v.slice(0,10);})(String(r.confirmedAt)))
       +(r.confirmedBy?(' by '+esc(r.confirmedBy)):''));
     // HIS THREE ANSWERS (owner 10-31). Everything else on this page is written from the PC; these
     //   are the one thing only he can say, so they are the only controls on the board: the row is
