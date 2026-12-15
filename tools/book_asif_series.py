@@ -132,7 +132,9 @@ LEG_SPECS = {
     "OPUS58c":   {"run": 543, "params": _EXPCAL_ONLY, "params_from": _EXPCAL_FROM},
     "OPUS58c_h": {"run": 543, "weight": 0.5, "note": "half size", "params": _EXPCAL_ONLY,
                   "params_from": _EXPCAL_FROM},
-    "OPUS86a":   {"run": 526, "note": "$100k a side = the file's pinned notional; cost charged inside the file"},
+    "OPUS86a":   {"run": 526, "paper_usd_per_side": 10000.0, "size": "$10k a side (paper size)",
+                  "note": "MANAGER GO 12-15 (owner flag): sized to the Webull paper account like PICK6 - the #526 champion is $100k "
+                          "a side (x2 in 40_nogold = $200k), so the as-if runs at 0.1x; cost stays charged inside the file"},
     "PICK6":     {"run": 511, "paper_usd_per_side": 10000.0, "size": "$10k a side (paper size)",
                   "note": "Webull paper PICK6 trades $10k a side (api/eodrev_exec.py); the #511 champion is $100k a "
                           "side, so the as-if runs at 0.1x",
@@ -1243,6 +1245,17 @@ def stale_alarm(out_legs, expected, live):
         print("stale alarm post failed: %s" % e)
 
 
+def _stopless_files():
+    """tools/data/stopless_strategies.json (board 293): strategy files whose code has no price stop. Read once."""
+    if not hasattr(_stopless_files, "v"):
+        try:
+            with open(os.path.join(HERE, "tools", "data", "stopless_strategies.json"), encoding="utf-8") as fh:
+                _stopless_files.v = set((json.load(fh).get("files") or {}).keys())
+        except Exception:
+            _stopless_files.v = set()
+    return _stopless_files.v
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--src", default=BOOK_TABLE)
@@ -1347,6 +1360,8 @@ def main(argv=None):
             print("  %s not in the book table" % lid)
             continue
         rec, ch = build_leg(lid, legs[lid], force=a.force)
+        if isinstance(rec, dict) and rec.get("strategy") in _stopless_files():
+            rec = dict(rec, no_stop=True)   # owner 12-15: the row says 'time exit · no price stop' (kept on the as-if)
         if out_legs.get(lid) != rec:
             st["changed"] = True
         out_legs[lid] = rec

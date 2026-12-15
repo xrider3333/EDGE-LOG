@@ -1942,6 +1942,7 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
 .bka[data-lglist] .bka-nm *{white-space:nowrap!important}
 .bka .bka-val{font-size:11.5px}
 .bka-why{font-size:9.5px;color:var(--text5);cursor:help}
+.bka-tex{font-size:9px;color:var(--text4);white-space:nowrap;font-weight:400}
 .bka-stale{cursor:help}
 @media (max-width:600px){.bka-bbody{padding-left:8px}}
 .p2rh .lg-stat-sub,.qbx-lgstats .lg-stat-sub{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
@@ -10884,7 +10885,10 @@ function bkaPanelHtml(ctx){
       const z=bkaSizedNet(board,id,from,to);return (z&&z.n)?Object.assign({},f0,{net:z.net,n:z.n}):f0;})();   // v91.92 E2: sized under a RISK %
     // v91.91 ONE LABEL: FAMILY #RUN.CFG raw (the book table's own name and size ride in the hover)
     const _bc=bkaLegCfg(id);
-    const nm='<span class="bka-nmt" data-bkalbl="'+esc(_bc.label)+'">'+esc(_bc.label)+'</span>'+(tags||'');   // board 154: the chips of the books that hold it
+    const nm='<span class="bka-nmt" data-bkalbl="'+esc(_bc.label)+'">'+esc(_bc.label)+'</span>'
+      // owner 12-15: a leg whose strategy file has no price stop (tools/data/stopless_strategies.json, stamped no_stop by book_asif_series)
+      +(L&&L.no_stop?' <small class="bka-tex" data-bkatimeexit="'+esc(id)+'" title="its strategy exits on time (the close / a set minute) and carries no price stop">time exit &middot; no price stop</small>':'')
+      +(tags||'');   // board 154: the chips of the books that hold it
     const size=esc(String((l&&l.size)||''))+((l&&l.name&&String(l.name)!==id)?(' · book table: '+esc(String(l.name))):'')
       +(_bc.cell==null?(' · run #'+esc(_bc.run)+' champion (its set number is not in the page)'):(' · set '+_bc.cell+(_bc.cell===0?' = the file own config (the run stored no champion)':' = run #'+esc(_bc.run)+' champion')));
     // v91.79: a shadow row leads with its colour swatch, the same colour and dash its line draws on the chart
