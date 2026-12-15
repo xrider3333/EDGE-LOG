@@ -2865,7 +2865,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.87';
+const VERSION='96.88';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -7710,7 +7710,7 @@ window._ensureRunsHeavy=function(lim){
       if(!Array.isArray(list)||!list.length)return;
       window._runsSlim=false;_wfoDropStale(list);runHistory=list;
       window._runsLoadedLimit=list.length;
-      if(activeTab==='augur')renderApp();})
+      _augurRunsRedraw();})
     .catch(e=>{console.warn('[runs] heavy list read failed:',(e&&e.message)||e);window._runsHeavyAsked=0;});
   return true;
 };
@@ -7877,6 +7877,12 @@ function _keyRunIds(){const ids={};
   try{if(typeof BKA_PARAMS_RUN!=='undefined')Object.keys(BKA_PARAMS_RUN).forEach(function(k){const v=BKA_PARAMS_RUN[k];if(v!=null&&/^\d+$/.test(String(v)))ids[String(v)]=1;});}catch(e){}
   try{if(typeof PAPER_LEG_PARAMS!=='undefined')Object.keys(PAPER_LEG_PARAMS).forEach(function(k){const v=(PAPER_LEG_PARAMS[k]||{}).run;if(v!=null&&/^\d+$/.test(String(v)))ids[String(v)]=1;});}catch(e){}
   return Object.keys(ids).sort(function(a,b){return (+a)-(+b);});}
+// (PAPERS sweep 12-15) a run list that lands (runs index, newest 75, starred, key runs) redraws the views that show runs - not
+//   PAPERS / REFERENCE / PC / BOARD, which never read them. On a busy store these reads land minutes in, and the redraw rebuilt
+//   the PAPERS stack frame under the owner (open notes shut, scroll lost) and redrew PC / BOARD for nothing.
+function _augurRunsRedraw(){try{if(typeof activeTab==='undefined'||activeTab!=='augur'||typeof renderApp!=='function')return;
+  if(['research','ref','pc','board'].indexOf(augurSub)>=0&&!(typeof _onResTables==='function'&&_onResTables()))return;
+  renderApp();}catch(e){}}
 function _keyRunsLoad(uid){
   if(window._keyRunsState!=='idle'||!uid)return;
   const ids=_keyRunIds();if(!ids.length){window._keyRunsState='ok';return;}
@@ -7885,7 +7891,7 @@ function _keyRunsLoad(uid){
     if(_gen!==window._keyRunsGen)return;   // sweep 6 #2: signed out (or re-signed in) while this read was in flight - drop it
     window._keyRuns=Array.isArray(rows)?rows.map(function(r){r._keyRun=true;return r;}):[];
     window._keyRunsState=Array.isArray(rows)?'ok':'err';
-    if(Array.isArray(rows)&&rows.length&&typeof activeTab!=='undefined'&&activeTab==='augur'&&typeof renderApp==='function')renderApp();});}
+    if(Array.isArray(rows)&&rows.length)_augurRunsRedraw();});}
 function _rbWatchRunsFetch(uid,ids){
   const pid=((firebase.app().options||{}).projectId)||'edge-tracker-b55af';
   const url='https://firestore.googleapis.com/v1/projects/'+pid+'/databases/(default)/documents/users/'+uid+':runQuery';
@@ -8254,7 +8260,7 @@ function _refreshRunsLite(){
       fresh.forEach(x=>{by[String(x.id)]=x;});
       const merged=Object.keys(by).map(k=>by[k]).sort((a,b)=>String(b.timestamp||'').localeCompare(String(a.timestamp||'')));
       _wfoDropStale(merged);runHistory=merged;
-      if(activeTab==='augur')renderApp();
+      _augurRunsRedraw();
     }).catch(e=>{console.warn('[runs] newest-75 refresh failed:',(e&&e.message)||e);});
   },2500);
 }
@@ -8274,7 +8280,7 @@ function _subscribeRuns(uid,lim){
   // STARRED RUNS (item 4) - independent of the main list and of whether it succeeds, so a
   //   crowned run's own read never depends on this one's, or the other way round.
   try{_keyRunsLoad(uid);}catch(e){console.warn('[runs] book / live runs read skipped:',(e&&e.message)||e);}   // board 164
-  {const g=++window._starRunsGen;_starRunsFetch(uid).then(sr=>{if(_starRunsApply(sr,g)&&activeTab==='augur')renderApp();})
+  {const g=++window._starRunsGen;_starRunsFetch(uid).then(sr=>{if(_starRunsApply(sr,g))_augurRunsRedraw();})
     .catch(e=>{console.warn('[runs] starred read skipped:',(e&&e.message)||e);_starRunsApply(null,g);});}
   // THE INDEX FIRST (3 reads for every run), the projected query only when it is missing.
   //   A LOAD ALL / LOAD MORE click asks for the heavy list by name (lim>75 below), so it
@@ -8289,7 +8295,7 @@ function _subscribeRuns(uid,lim){
       runHistory=ix.rows;
       window._runsLoadedLimit=ix.rows.length;
       try{window._setStage('RUNS LOADED ('+ix.rows.length+' from the index)');}catch(_){}
-      if(activeTab==='augur')renderApp();
+      _augurRunsRedraw();
       // THE NEWEST FEW, LIVE. The index is rebuilt by a tool, so a run saved since then is
       //   not in it; ten projected reads put the newest runs on the board whatever the
       //   index's age, and they are the heavy rows, so the newest run is complete.
@@ -8300,7 +8306,7 @@ function _subscribeRuns(uid,lim){
         const merged=Object.keys(by).map(k=>by[k])
           .sort((a,b)=>String(b.timestamp||'').localeCompare(String(a.timestamp||'')));
         _wfoDropStale(merged);runHistory=merged;window._runsLoadedLimit=merged.length;
-        if(added&&activeTab==='augur')renderApp();
+        if(added)_augurRunsRedraw();
       }).catch(e=>{console.warn('[runs] newest-runs top-up failed:',(e&&e.message)||e);});
     }).catch(e=>{
       console.warn('[runs] index read failed, using the projected query:',(e&&e.message)||e);
@@ -8317,7 +8323,7 @@ function _subscribeRuns(uid,lim){
     runHistory=list;
     window._runsLoadedLimit=_fetchLim;
     try{window._setStage('RUNS LOADED ('+list.length+')');}catch(_){}
-    if(activeTab==='augur')renderApp();
+    _augurRunsRedraw();
   }).catch(e=>{
     console.warn('[runs] projected read failed, falling back to the whole-document listener:',(e&&e.message)||e);
     window._runsLiteOk=false;
@@ -8374,7 +8380,7 @@ function _subscribeRunsFull(uid,lim){
   //   instead of REST, since this fallback path is already off the REST route.
   {const g=++window._starRunsGen;
   runsRef.where('starred','==',1).get().then(snap=>{
-    if(_starRunsApply(snap.docs.map(d=>{const x={id:d.id,...d.data()};x._lite=true;return _bookUnitsOnRead(_isoTs(x));}),g)&&activeTab==='augur')renderApp();
+    if(_starRunsApply(snap.docs.map(d=>{const x={id:d.id,...d.data()};x._lite=true;return _bookUnitsOnRead(_isoTs(x));}),g))_augurRunsRedraw();
   }).catch(e=>{console.warn('[runs] starred fallback read failed:',(e&&e.message)||e);_starRunsApply(null,g);});}
   // normalize timestamp to an ISO STRING on read - some docs carry a Firestore Timestamp
   //   object instead (crashed Rankings: "(r.timestamp||'').slice is not a function").
