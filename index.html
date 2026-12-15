@@ -2865,7 +2865,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.89';
+const VERSION='96.90';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -7243,7 +7243,7 @@ function _lsMsToReset(){try{
 function _lsResetClock(){try{return new Date(Date.now()+_lsMsToReset()).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});}catch(e){return 'the daily reset';}}
 function _lsQuotaStop(){try{
   _lsQuota.dead=true;window._fsQuotaOut=true;_ls.quota_stops=(_ls.quota_stops|0)+1;
-  _ls.reg.forEach(function(e){try{if(e.timer){clearTimeout(e.timer);e.timer=null;}e.held=false;
+  _ls.reg.forEach(function(e){try{if(_lsLocal(e))return;if(e.timer){clearTimeout(e.timer);e.timer=null;}e.held=false;
     if(e.unsub){e.unsub();e.unsub=null;}}catch(_e){}});
   try{_tbSwap('tb-load',_tbLoadHtml());}catch(_e){}
   _lsQuotaBar();
@@ -7282,9 +7282,12 @@ function _lsPause(){try{
   //   back THROUGH a listener, and the owner is owed that answer even in a hidden tab.
   if((window._pendingCmds|0)>0)return;
   _ls.paused=true;_ls.at=Date.now();window._lsPaused=true;
-  _ls.reg.forEach(function(e){try{if(e.unsub){e.unsub();e.unsub=null;}}catch(_e){}});
+  _ls.reg.forEach(function(e){try{if(_lsLocal(e))return;if(e.unsub){e.unsub();e.unsub=null;}}catch(_e){}});
   try{_tbSwap('tb-load',_tbLoadHtml());}catch(_e){}
 }catch(e){}}
+// (shared review 12-15) a listener the PC store answers costs no Firestore reads: the breaker and the hidden-tab pause leave
+//   it attached (it moves to Firestore only through _elGoFs, which detaches it instead while the page is paused or stopped)
+function _lsLocal(e){const x=e&&e.unsub&&e.unsub._el;return !!(x&&!x.dead&&x.mode!=='fs');}
 function _lsResume(){try{
   if(!_ls.paused)return;
   _ls.paused=false;window._lsPaused=false;_ls.resumes++;
@@ -7330,6 +7333,8 @@ function _elQFetch(q){let u='/v1/coll/'+_elUrl(q.coll)+'?fs=1';if(q.where.length
   if(hit&&hit.seq>=_elL.seq)pr=hit.p;
   else{const ent={seq:_elL.seq,p:null};pr=ent.p=_elLocalGet(u);fl[u]=ent;const clr=function(){if(fl[u]===ent)delete fl[u];};pr.then(clr,clr);}
   return pr.then(j=>(j.docs||[]).map(x=>({id:String(x.id),data:x.data||{},_j:JSON.stringify(x.data||{})})));}
+// (shared review 12-15) one-off gets: a refused connection (busy store) asks the store once more after 1.5 s before Firestore, like _elFsFetch
+function _elRetry1(f){return f().catch(function(x){if(!(x instanceof TypeError))throw x;return new Promise(function(res){setTimeout(res,1500);}).then(f);});}
 function _elDocSnap(ref,data){const ex=data!=null;
   return {id:ref.id,ref:ref,exists:ex,metadata:{fromCache:true,hasPendingWrites:false,elLocal:true},
     data:function(){return ex?_elDec(data):undefined;},
@@ -7342,6 +7347,9 @@ function _elQSnap(q,rows,prev){const docs=rows.map(r=>_elDocSnap(q.ref.doc(r.id)
       for(const id in pm)if(!seen[id])out.push({type:'removed',doc:_elDocSnap(q.ref.doc(id),null),oldIndex:-1,newIndex:-1});return out;}};}
 // what a query asks for, carried along as where / orderBy / limit are chained (null = not a plain collection query)
 function _elQOf(q){if(q.__elq)return q.__elq;if(q&&typeof q.doc==='function'&&typeof q.path==='string')return {ref:q,path:q.path,where:[],order:null,desc:false,limit:null,bad:false};return null;}
+// would the local hook answer this listener from the PC store right now (same test the hook makes)
+function _elServes(ref,isDoc){try{if(isDoc){const rel=_elRel(ref.path);return !!rel&&_elMine(ref.path)&&_elCovers(rel.slice(0,rel.lastIndexOf('/')));}
+  const b=_elQOf(ref);if(!b||b.bad)return false;const rel=_elRel(b.path);return !!rel&&rel!=='runs'&&_elMine(b.path)&&_elCovers(rel);}catch(e){return false;}}
 function _elCall(next,snap){try{next(snap);}catch(x){setTimeout(function(){throw x;},0);}}
 function _elSubPull(e){if(e.dead||e.mode!=='local')return;if(e.busy){e.again=true;return;}e.busy=true;
   const p=e.doc?_elDocFetch(e.rel).then(d=>{const j=JSON.stringify(d);if(e.dead||e.mode!=='local'||j===e.last)return;e.last=j;_elL.snaps++;_elCall(e.next,_elDocSnap(e.ref,d));})
@@ -7349,9 +7357,11 @@ function _elSubPull(e){if(e.dead||e.mode!=='local')return;if(e.busy){e.again=tru
   // (ABPT sweep 12-14) when the store comes back the page asks it ~12 reads at once; a busy PC store refuses some of them, and a
   //   refused FIRST read sent that listener to Firestore for the whole session - with the quota out ANALYTICS / LEDGER stayed
   //   'ADD TRADES' until a reload. A first read that fails now asks the store again (1 s, 2 s, 4 s) before it falls back.
-  p.catch(function(){if(!e.dead&&e.mode==='local'&&e.last===undefined){
+  // (shared review 12-15) a later read that fails (one coalesced read stands for a whole burst of changes) asks again 1.5 / 3 / 6 s
+  p.then(function(){e.rt=0;},function(){if(e.dead||e.mode!=='local')return;
+    if(e.last!==undefined){e.rt=(e.rt|0)+1;if(e.rt<=3)setTimeout(function(){if(!e.dead&&e.mode==='local')_elSubPull(e);},1500*Math.pow(2,e.rt-1));return;}
       e.tries=(e.tries|0)+1;if(e.tries<=3){setTimeout(function(){if(!e.dead&&e.mode==='local'&&e.last===undefined)_elSubPull(e);},1000*Math.pow(2,e.tries-1));return;}
-      e.mode='fs';_elL.fs++;try{e.un=e.fsAttach();}catch(_){}}})
+      _elGoFs(e);})
    .then(function(){e.busy=false;if(e.last!==undefined)e.tries=0;if(e.again){e.again=false;_elSubPull(e);}});}
 // (ABPT sweep 12-14, MANAGER store scope 12-15) any change to any doc in a collection re-ran every query on it, at once and in
 //   full - the live feed's bursts (board 319 / trades 111 changes in 10 min after a runner start) turned into full store scans
@@ -7362,12 +7372,21 @@ function _elSubKick(e){if(e.dead||e.kt)return;e.kt=setTimeout(function(){e.kt=nu
 function _elSubSet(e){if(e.dead)return;const want=(_elMine(e.path)&&_elCovers(e.coll))?'local':'fs';if(e.mode===want)return;
   if(e.un){try{e.un();}catch(_){}e.un=null;}
   e.mode=want;
-  if(want==='fs'){_elL.fs++;try{e.un=e.fsAttach();}catch(_){}}
-  else{e.last=undefined;e.prev=null;_elSubPull(e);_elPollStart();}}
+  if(want==='fs')_elGoFs(e);
+  else{e.last=undefined;e.prev=null;e.tries=0;e.rt=0;_elSubPull(e);_elPollStart();}}
+function _elGoFs(e){const r=e.reg;e.mode='fs';
+  // a page the breaker stopped or the hidden-tab pause detached does not open a Firestore listener: the listener is detached
+  //   instead and comes back (local or Firestore, whichever answers then) when the page re-attaches
+  if(r&&!r.dead&&(_ls.paused||_lsQuota.dead)){try{if(r.unsub)r.unsub();}catch(_){}r.unsub=null;return;}
+  _elL.fs++;try{e.un=e.fsAttach();}catch(_){}}
+// (shared review 12-15) a listener that fell back to Firestore while the store was busy but up stayed there all session: the
+//   60 s check reads it from the store once, and moves it home when that read answers
+function _elFsBack(){_elL.subs.forEach(function(e){if(e.dead||e.mode!=='fs'||e.probe||!_elMine(e.path)||!_elCovers(e.coll))return;e.probe=1;
+  (e.doc?_elDocFetch(e.rel):_elQFetch(e.q)).then(function(){e.probe=0;_elSubSet(e);},function(){e.probe=0;});});}
 function _elResync(){_elL.subs.forEach(e=>{const was=e.mode;_elSubSet(e);if(was==='local'&&e.mode==='local')_elSubPull(e);});}
 function _elWho(){return fetch(EL_LOCAL+'/v1/whoami',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||j.uid!==window._elLocalUid)throw new Error('who');
     const c=(j.local||[]).slice().sort(),ch=JSON.stringify(c)!==JSON.stringify(_elL.colls||[]);_elL.colls=c;if(!_elL.seq)_elL.seq=j.seq|0;
-    if(_elL.down){_elL.down=false;_elL.pollFail=0;_elLocalBack();_elPollStart();}else if(ch)_elResync();return true;})
+    if(_elL.down){_elL.down=false;_elL.pollFail=0;_elLocalBack();_elPollStart();}else if(ch)_elResync();else _elFsBack();return true;})
   .catch(function(){return false;});}
 // ledger sweep 12-14: while the PC store is down, look for it every 5 s (not only the once-a-minute check), so a store that
 //   restarts in seconds brings the listeners and the chart's reads home in seconds
@@ -7486,12 +7505,12 @@ function _elHook(F,DR,Q){try{
     if(!rel||(args[0]&&args[0].source))return dget.apply(self,args);
     const coll=rel.slice(0,rel.lastIndexOf('/'));
     return _elLocalOk().then(function(ok){if(!ok||!_elMine(self.path)||!_elCovers(coll))return dget.apply(self,args);
-      return _elDocFetch(rel).then(function(d){_elL.gets++;return _elDocSnap(self,d);}).catch(function(){_elL.fs++;return dget.apply(self,args);});});};
+      return _elRetry1(function(){return _elDocFetch(rel);}).then(function(d){_elL.gets++;return _elDocSnap(self,d);}).catch(function(){_elL.fs++;return dget.apply(self,args);});});};
   const qget=Q.get;Q.get=function(){const self=this,args=arguments;let b=null,rel=null;try{b=_elQOf(self);if(b&&!b.bad)rel=_elRel(b.path);}catch(_){}
     if(!rel||rel==='runs'||(args[0]&&args[0].source))return qget.apply(self,args);
     return _elLocalOk().then(function(ok){if(!ok||!_elMine(b.path)||!_elCovers(rel))return qget.apply(self,args);
       const q=Object.assign({},b,{coll:rel});
-      return _elQFetch(q).then(function(rows){_elL.gets++;return _elQSnap(q,rows,null);}).catch(function(){_elL.fs++;return qget.apply(self,args);});});};
+      return _elRetry1(function(){return _elQFetch(q);}).then(function(rows){_elL.gets++;return _elQSnap(q,rows,null);}).catch(function(){_elL.fs++;return qget.apply(self,args);});});};
   const mk=function(P,isDoc){const o=P.onSnapshot;P.onSnapshot=function(){const self=this,args=[...arguments];
     let next=null,err=null;
     for(const x of args){if(typeof x==='function'){if(!next)next=x;else if(!err)err=x;}else if(x&&typeof x.next==='function'){next=x.next.bind(x);if(typeof x.error==='function')err=x.error.bind(x);}}
@@ -7502,7 +7521,7 @@ function _elHook(F,DR,Q){try{
       next:next,err:err,mode:null,un:null,dead:false,last:undefined,prev:null,busy:false,again:false,fsAttach:function(){return o.apply(self,args);}};
     _elL.subs.add(e);
     _elLocalOk().then(function(){_elSubSet(e);});
-    return function(){e.dead=true;_elL.subs.delete(e);if(e.un){try{e.un();}catch(_){}e.un=null;}};};};
+    const un=function(){e.dead=true;_elL.subs.delete(e);if(e.un){try{e.un();}catch(_){}e.un=null;}};un._el=e;return un;};};
   mk(DR,true);mk(Q,false);
 }catch(e){console.warn('[local] read hook off:',e);}}
 function _fsuInstall(){if(_fsu.on)return;try{const F=firebase.firestore;const DR=F.DocumentReference&&F.DocumentReference.prototype,Q=F.Query&&F.Query.prototype,WB=F.WriteBatch&&F.WriteBatch.prototype;if(!DR||!Q)return;
@@ -7525,20 +7544,22 @@ function _fsuInstall(){if(_fsu.on)return;try{const F=firebase.firestore;const DR
   //   behind another window for a moment never pauses at all.
   //   This sits on the COUNTER'S wrapper, so it catches every listener in the app, including
   //   any added later, without touching the twenty-odd places that attach one.
-  const wrapReg=(P)=>{const o=P.onSnapshot;P.onSnapshot=function(){
+  const wrapReg=(P,isDoc)=>{const o=P.onSnapshot;P.onSnapshot=function(){
     const self=this,args=[...arguments];
     const e={ref:self,args:args,unsub:null,dead:false};
     for(let i=0;i<args.length;i++){const x=args[i];
       if(typeof x==='function'&&i>0){const ox=x;args[i]=function(er){_lsErr(er,e);return ox.apply(this,arguments);};break;}
       if(x&&typeof x.error==='function'){const oe=x.error;args[i]=Object.assign({},x,{error:function(er){_lsErr(er,e);return oe.apply(x,arguments);}});break;}}
-    if(_ls.paused||_lsQuota.dead){_ls.reg.add(e);}else{_ls.attach++;e.unsub=o.apply(self,args);_ls.reg.add(e);}
+    // (shared review 12-15) a listener the PC store will answer attaches even while paused or stopped (it reads no Firestore)
+    if((_ls.paused||_lsQuota.dead)&&!_elServes(self,isDoc)){_ls.reg.add(e);}else{_ls.attach++;e.unsub=o.apply(self,args);_ls.reg.add(e);}
+    try{if(e.unsub&&e.unsub._el)e.unsub._el.reg=e;}catch(_e){}
     e.raw=o;
     // ONE STABLE handle for the caller. Re-attaching makes a new underlying unsubscribe,
     //   and the caller still holds this one - so it must always detach whatever is current
     //   and make sure a resume never brings the listener back from the dead.
     return function(){try{e.dead=true;_ls.reg.delete(e);if(e.unsub){e.unsub();e.unsub=null;}}catch(_e){}};
   };};
-  wrapReg(DR);wrapReg(Q);
+  wrapReg(DR,true);wrapReg(Q,false);
   _fsu.raw=DR.set;['set','update','delete'].forEach(m=>{const o=DR[m];DR[m]=function(){_fsu.writes+=1;const _r=o.apply(this,arguments);try{const _t=this,_a=arguments;if(_r&&_r.then)_r.then(()=>_elLocalRecord(m,_t,_a)).catch(()=>{});}catch(e){}return _r;};});
   const oadd=F.CollectionReference&&F.CollectionReference.prototype.add;if(oadd)F.CollectionReference.prototype.add=function(){_fsu.writes+=1;return oadd.apply(this,arguments);};
   if(WB){const oc=WB.commit;WB.commit=function(){try{const m=(this._delegate&&this._delegate._mutations)||[];_fsu.writes+=Math.max(1,m.length||0);}catch(e){_fsu.writes+=1;}return oc.apply(this,arguments);};}
@@ -7736,18 +7757,26 @@ function _elLocalOk(wait){
   try{const u=new URLSearchParams(location.search).get('local');if(u==='1'||u==='0')localStorage.setItem('el_local',u);if(localStorage.getItem('el_local')!=='1')ok=false;}catch(e){ok=false;}
   try{if(((firebase.app().options||{}).projectId)==='probe')ok=false;if(!/\[native code\]/.test(Function.prototype.toString.call(window.fetch)))ok=false;}catch(e){ok=false;}
   window._elLocalUid=uid;
-  window._elLocalP=!ok?Promise.resolve(false):Promise.race([
-    fetch(EL_LOCAL+'/v1/whoami',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{const k=!!(j&&j.uid===uid&&j.pulled&&j.pulled.runs);if(k){_elL.colls=(j.local||[]).slice().sort();_elL.seq=j.seq|0;}return k;}).catch(()=>false),
-    new Promise(res=>setTimeout(()=>res(false),+wait>0?+wait:4000))]).then(v=>{window._elLocal=!!v;
+  // (shared review 12-15) a whoami slower than the wait (1-4 s on a busy store today) was thrown away and every boot read went to
+  //   Firestore (~450 reads): the wait is 8 s, and an answer that lands after it is adopted the moment it arrives
+  const who=!ok?null:fetch(EL_LOCAL+'/v1/whoami',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{const k=!!(j&&j.uid===uid&&j.pulled&&j.pulled.runs);if(k){_elL.colls=(j.local||[]).slice().sort();_elL.seq=j.seq|0;}return k;}).catch(()=>false);
+  window._elLocalP=!ok?Promise.resolve(false):Promise.race([who,
+    new Promise(res=>setTimeout(()=>res(false),+wait>0?+wait:8000))]).then(v=>{if(!v&&window._elLocal&&window._elLocalUid===uid)return true;window._elLocal=!!v;
+    if(!v&&ok)who.then(k=>{if(k&&!window._elLocal&&window._elLocalUid===uid)_elLocalAdopt();});
     // ledger sweep 12-14 (MANAGER: the owner meets a cold PC store every morning): a first check that missed counted the store as
     //   away and nothing ever asked again - the trade listeners stayed on Firestore all session (empty with the quota out, billed
     //   reads with it in) and the NT8 board read once and kept its empty answer until a reload. Now a miss checks again every 20 s,
     //   and the moment the store answers every listener moves home and an empty paper read is read again.
-    if(!v&&ok){window._elLocalMissed=true;setTimeout(()=>{if(!window._elLocal&&window._elLocalUid===uid){window._elLocalP=null;_elLocalOk();}},20000);}
+    //   (shared review 12-15) one retry clock for the page: every failed check (and every chart-pane recheck) used to start its own
+    if(!v&&ok){window._elLocalMissed=true;if(!window._elRetryT)window._elRetryT=setTimeout(()=>{window._elRetryT=null;if(!window._elLocal&&window._elLocalUid===uid){window._elLocalP=null;_elLocalOk();}},20000);}
     if(v&&window._elLocalMissed){window._elLocalMissed=false;setTimeout(_elLocalBack,0);}
     if(v){console.log('[local] reading from this PC: '+((_elL.colls||[]).join(', ')||'runs only'));if(!_elL.timer)_elL.timer=setInterval(_elWho,60000);}return !!v;});
   return window._elLocalP;
 }
+function _elLocalAdopt(){window._elLocalP=Promise.resolve(true);window._elLocal=true;window._elLocalMissed=false;
+  if(window._elRetryT){clearTimeout(window._elRetryT);window._elRetryT=null;}
+  console.log('[local] reading from this PC (late answer): '+((_elL.colls||[]).join(', ')||'runs only'));
+  if(!_elL.timer)_elL.timer=setInterval(_elWho,60000);setTimeout(_elLocalBack,0);}
 // board 294 (owner 12-13: "sometimes I have to reload it to populate"): on a busy PC the page's first check of the PC store can
 // take over 4 s; it then counted the store as away for 20 s and every chart pane asked Firestore instead (a 150 s wait, or an
 // error with the quota out) and never asked again. A chart lookup on a browser switched to the PC store now checks again with
