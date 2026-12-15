@@ -2870,7 +2870,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='96.98';
+const VERSION='96.99';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -8498,10 +8498,15 @@ function _btFetchRecent(){
       const _sig=(_btRecent||[]).filter(b=>b.status==='done').map(b=>b.id).join(',');
       if(window._btDoneSig!=null&&_sig!==window._btDoneSig)_refreshRunsLite();
       window._btDoneSig=_sig;
+      window._btRecentErr=false;
       _jobsRedraw();
-    }).catch(e=>{console.warn('[jobs] recent-jobs read failed:',(e&&e.message)||e);});
+    }).catch(e=>{window._btRecentErr=true;console.warn('[jobs] recent-jobs read failed:',(e&&e.message)||e);});
   },300);
 }
+// (ABPT sweep 12-15) cold PC store: the login read above ran while 8791 refused, fell to Firestore (offline / quota out) and
+//   failed, and nothing read it again - BUILDER's 'Latest result' and Recent stayed empty until a reload (a warm load has them).
+//   Read the finished list again when the PC store comes back, if that read failed or came back empty.
+window.addEventListener('el-local-back',()=>{try{if(btRef&&(window._btRecentErr||!(_btRecent||[]).length))_btFetchRecent();}catch(_e){}});
 // ── ONE SOURCE OF TRUTH for "what is the runner doing right now" ─────────────
 // The top-bar QUEUE chip and the BUILDER build-queue sidebar both read THIS, so the two
 // can never disagree again. `waiting` comes back in the order the runner will actually
