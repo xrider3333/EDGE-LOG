@@ -7931,6 +7931,11 @@ function _runCfgNext(){const n=window._runCfgQ.shift();if(n)_hydrateCfg(n);}
 function _hydrateCfg(id){
   id=String(id);
   if(window._runCfg[id]||window._runCfgBusy[id])return;
+  // (sweep 12-14) A READ THAT JUST FAILED IS NOT ASKED AGAIN ON THE NEXT DRAW. A failure redraws the page (so LOADING clears),
+  //   and that draw asked for the same run again: with Firestore out (cold start, read quota spent) the page fetched, failed
+  //   and redrew in a loop, a ~300 ms draw after another, and every click waited behind them. Now a failed run waits 60 s.
+  window._runCfgFail=window._runCfgFail||{};
+  if(window._runCfgFail[id]&&Date.now()-window._runCfgFail[id]<60000)return;
   // the whole document may already be in hand from opening the report - use it and skip
   //   the network entirely.
   if(window._runFull&&window._runFull[id]){window._runCfg[id]=window._runFull[id];return;}
@@ -7976,6 +7981,7 @@ function _hydrateCfg(id){
       // a mask the rules refuse, an old document without these fields, or the 30s timeout
       //   above: fall back to the whole-document path rather than leaving the view stuck on
       //   LOADING for ever.
+      window._runCfgFail=window._runCfgFail||{};window._runCfgFail[id]=Date.now();
       console.warn('[cfg] projected fetch failed for',id,(e&&e.message)||e);
       if(typeof _hydrateRun==='function')_hydrateRun(id);
       _runCfgSettled();});
@@ -63768,6 +63774,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   real row, work out which row is at the top of the box, and when the assembled window no
         //   longer covers the screen plus a margin, swap the body for the window around it. The
         //   spacer rows keep the scroll height steady, so the thumb never jumps.
+        window._reVFitSoon=function(){if(typeof window._reFitCols!=='function')return;clearTimeout(window._reVFitT);
+          window._reVFitT=setTimeout(function(){window.__reFitNow=1;try{window._reFitCols();}finally{window.__reFitNow=0;}},0);};
         window._reVWire=function(sc){
           const key=sc.getAttribute('data-rescroll')||'';const T=window._reVTbl&&window._reVTbl[key];
           if(!T||T.full)return;
@@ -63778,7 +63786,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             const first=Math.floor(sc.scrollTop/T2.h),vis=Math.ceil(sc.clientHeight/T2.h)+1;
             const need=(first<T2.a+Math.floor(VN/3)&&T2.a>0)||(first+vis>T2.b-Math.floor(VN/3)&&T2.b<T2.n);
             if(!need)return;
-            tb.innerHTML=T2.html(first);if(window._reWireRows)window._reWireRows(tb);};
+            tb.innerHTML=T2.html(first);if(window._reWireRows)window._reWireRows(tb);
+            // (sweep 12-14) rows scrolled into the window are measured too: a figure wider than any seen so far (a '-0.02' MAR
+            //   further down) was cut off until the next full draw. Its own task, after this frame; only new rows are laid out
+            window._reVFitSoon();};
           // one pass per frame; a timer backs the frame up, because a hidden tab gets no frames
           let pend=false;const go=()=>{if(!pend)return;pend=false;upd();};
           sc.addEventListener('scroll',()=>{if(pend)return;pend=true;requestAnimationFrame(go);setTimeout(go,60);},{passive:true});
@@ -63788,7 +63799,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         window._reVReveal=function(k){let hit=false;
           Object.keys(window._reVTbl||{}).forEach(key=>{const T=window._reVTbl[key];if(hit||!T||T.full)return;const i=T.keys.indexOf(k);if(i<0)return;
             const sc=document.querySelector('[data-rescroll="'+CSS.escape(key)+'"]');const tb=sc&&sc.querySelector('table>tbody');if(!tb)return;
-            sc.scrollTop=Math.max(0,i*T.h-sc.clientHeight/2);tb.innerHTML=T.html(i);if(window._reWireRows)window._reWireRows(tb);hit=true;});
+            sc.scrollTop=Math.max(0,i*T.h-sc.clientHeight/2);tb.innerHTML=T.html(i);if(window._reWireRows)window._reWireRows(tb);window._reVFitSoon();hit=true;});
           return hit;};
         // (speed sweep 12-13) RESTORED IN THE NEXT FRAME, NOT INSIDE THE RENDER: setting a scroll position and measuring a row
         //   lay the whole board out, and doing it here cost a full extra layout per click (~260 ms on an 1,800-row board).
