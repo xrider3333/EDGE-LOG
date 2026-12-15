@@ -13251,7 +13251,7 @@ function kpiCard(label,val,sub,color,sparkData,sparkColor,big,showAxisOnSpark){
 }
 
 // ── Bell curve / P&L distribution histogram ──────────────────────
-function svgBellCurve(pnls, W, H){
+function svgBellCurve(pnls, W, H, fmt){
   if(!pnls||pnls.length<3)return'<p style="color:var(--text5);font-size:11px;padding:20px;text-align:center">Need at least 3 trades</p>';
   const mean=pnls.reduce((a,b)=>a+b,0)/pnls.length;
   const std=Math.sqrt(pnls.reduce((s,v)=>s+(v-mean)**2,0)/pnls.length)||1;
@@ -13276,7 +13276,7 @@ function svgBellCurve(pnls, W, H){
     bars+=`<rect x="${(x+1).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw-2).toFixed(1)}" height="${barH.toFixed(1)}" fill="${isWin?'#00e5a040':'#ff3d5a40'}" stroke="${isWin?'#00e5a0':'#ff3d5a'}" stroke-width="1" rx="1"/>`;
     bars+=`<text x="${(x+bw/2).toFixed(1)}" y="${(y-3).toFixed(1)}" text-anchor="middle" fill="${isWin?'#00e5a0':'#ff3d5a'}" font-size="8" font-family="JetBrains Mono,monospace" opacity="${cnt>0?'1':'0'}">${cnt}</text>`;
     if(i%(Math.ceil(bins/6))===0){
-      xLabels+=`<text x="${(x+bw/2).toFixed(1)}" y="${H-8}" text-anchor="middle" fill="var(--text3)" font-size="9" font-family="JetBrains Mono,monospace">${_usd0(binCenter)}</text>`;
+      xLabels+=`<text x="${(x+bw/2).toFixed(1)}" y="${H-8}" text-anchor="middle" fill="var(--text3)" font-size="9" font-family="JetBrains Mono,monospace">${(fmt||_usd0)(binCenter)}</text>`;
     }
   });
   // Normal curve overlay
@@ -13293,7 +13293,7 @@ function svgBellCurve(pnls, W, H){
   const meanX=PAD.l+(mean-minV)/range*cw;
   const std1X_pos=PAD.l+(mean+std-minV)/range*cw;
   const std1X_neg=PAD.l+(mean-std-minV)/range*cw;
-  const meanLine=`<line x1="${meanX.toFixed(1)}" y1="${PAD.t}" x2="${meanX.toFixed(1)}" y2="${PAD.t+ch}" stroke="var(--yellow)" stroke-width="1.5" stroke-dasharray="4,3"/><text x="${meanX.toFixed(1)}" y="${PAD.t-3}" text-anchor="middle" fill="var(--yellow)" font-size="8" font-family="JetBrains Mono,monospace">μ $${mean.toFixed(0)}</text>`;
+  const meanLine=`<line x1="${meanX.toFixed(1)}" y1="${PAD.t}" x2="${meanX.toFixed(1)}" y2="${PAD.t+ch}" stroke="var(--yellow)" stroke-width="1.5" stroke-dasharray="4,3"/><text x="${meanX.toFixed(1)}" y="${PAD.t-3}" text-anchor="middle" fill="var(--yellow)" font-size="8" font-family="JetBrains Mono,monospace">μ ${(fmt||_usd0)(mean)}</text>`;
   const stdLines=`<line x1="${std1X_pos.toFixed(1)}" y1="${PAD.t}" x2="${std1X_pos.toFixed(1)}" y2="${PAD.t+ch}" stroke="var(--text4)" stroke-width="1" stroke-dasharray="3,4"/><line x1="${std1X_neg.toFixed(1)}" y1="${PAD.t}" x2="${std1X_neg.toFixed(1)}" y2="${PAD.t+ch}" stroke="var(--text4)" stroke-width="1" stroke-dasharray="3,4"/><text x="${std1X_pos.toFixed(1)}" y="${PAD.t-3}" text-anchor="middle" fill="var(--text4)" font-size="7" font-family="JetBrains Mono,monospace">+1σ</text><text x="${std1X_neg.toFixed(1)}" y="${PAD.t-3}" text-anchor="middle" fill="var(--text4)" font-size="7" font-family="JetBrains Mono,monospace">-1σ</text>`;
   // Y axis
   let yaxis='';
@@ -29241,13 +29241,14 @@ function renderApp(){
         distSection.style.cssText='margin-bottom:14px';
         const cs={innerHTML:''};
 // Build dataset based on selected metric
+        const _dT=statT(bScope(trades));   // (ABPT 12-15) the account pill + IGNORE-IN-METRICS apply here too, like every other stat
         const DIST_METRICS={
-          pnl:{label:'Net P&L per Trade',unit:'$',vals:()=>trades.map(t=>t.pnl),fmt:v=>_usd0(v),desc:'Distribution of net profit/loss per trade. Positive skew (tail right) is ideal — means occasional large wins relative to losses.'},
-          gross:{label:'Gross P&L per Trade',unit:'$',vals:()=>trades.map(t=>t.grossPnl||t.pnl),fmt:v=>_usd0(v),desc:'Distribution of gross P&L before fees. Reveals your raw edge before commissions.'},
-          pts:{label:'Points / Ticks per Trade',unit:'pts',vals:()=>trades.map(t=>{const p=PRESETS[t.symbol];const dir=t.type==='LONG'?1:-1;const raw=(t.exit-t.entry)*dir;return+(p?raw/p.ts:raw).toFixed(1);}),fmt:v=>v.toFixed(1)+'pts',desc:'Raw tick/point movement captured per trade. Separates P&L from position sizing and fees.'},
-          pct:{label:'% Account Gain/Loss',unit:'%',vals:()=>{let bal=accountEquity>0?accountEquity:50000;return trades.map(t=>{const p=(t.pnl/bal)*100;bal+=t.pnl;return+p.toFixed(3);});},fmt:v=>v.toFixed(2)+'%',desc:'P&L as % of account equity at time of trade. Shows risk exposure and position sizing consistency.'},
-          dur:{label:'Trade Duration (minutes)',unit:'min',vals:()=>trades.filter(t=>t.durationMins>0).map(t=>t.durationMins),fmt:v=>v.toFixed(0)+'m',desc:'Time held per trade in minutes. Clusters reveal your typical holding period and whether longer holds correlate with better outcomes.'},
-          rr:{label:'Realized R:R per Trade',unit:'R',vals:()=>trades.map(t=>{const avgL=trades.filter(x=>x.pnl<0).reduce((s,x)=>s+Math.abs(x.pnl),0)/Math.max(1,trades.filter(x=>x.pnl<0).length)||1;return+(t.pnl/avgL).toFixed(2);}),fmt:v=>v.toFixed(2)+'R',desc:"P&L as a multiple of avg loss. How often you achieve 1R, 2R, etc."},
+          pnl:{label:'Net P&L per Trade',unit:'$',vals:()=>_dT.map(t=>t.pnl),fmt:v=>_usd0(v),desc:'Distribution of net profit/loss per trade. Positive skew (tail right) is ideal — means occasional large wins relative to losses.'},
+          gross:{label:'Gross P&L per Trade',unit:'$',vals:()=>_dT.map(t=>t.grossPnl||t.pnl),fmt:v=>_usd0(v),desc:'Distribution of gross P&L before fees. Reveals your raw edge before commissions.'},
+          pts:{label:'Points / Ticks per Trade',unit:'pts',vals:()=>_dT.map(t=>{const p=PRESETS[t.symbol];const dir=t.type==='LONG'?1:-1;const raw=(t.exit-t.entry)*dir;return+(p?raw/p.ts:raw).toFixed(1);}),fmt:v=>v.toFixed(1)+'pts',desc:'Raw tick/point movement captured per trade. Separates P&L from position sizing and fees.'},
+          pct:{label:'% Account Gain/Loss',unit:'%',vals:()=>{let bal=accountEquity>0?accountEquity:50000;return _dT.map(t=>{const p=(t.pnl/bal)*100;bal+=t.pnl;return+p.toFixed(3);});},fmt:v=>v.toFixed(2)+'%',desc:'P&L as % of account equity at time of trade. Shows risk exposure and position sizing consistency.'},
+          dur:{label:'Trade Duration (minutes)',unit:'min',vals:()=>_dT.filter(t=>t.durationMins>0).map(t=>t.durationMins),fmt:v=>v.toFixed(0)+'m',desc:'Time held per trade in minutes. Clusters reveal your typical holding period and whether longer holds correlate with better outcomes.'},
+          rr:{label:'Realized R:R per Trade',unit:'R',vals:()=>_dT.map(t=>{const avgL=_dT.filter(x=>x.pnl<0).reduce((s,x)=>s+Math.abs(x.pnl),0)/Math.max(1,_dT.filter(x=>x.pnl<0).length)||1;return+(t.pnl/avgL).toFixed(2);}),fmt:v=>v.toFixed(2)+'R',desc:"P&L as a multiple of avg loss. How often you achieve 1R, 2R, etc."},
         };
         const dm=DIST_METRICS[distMetric]||DIST_METRICS.pnl;
         const vals=dm.vals().filter(v=>!isNaN(v)&&isFinite(v));
@@ -29268,7 +29269,7 @@ function renderApp(){
             <span>DISTRIBUTION — ${dm.label}</span>
             <div style="display:flex;gap:4px;flex-wrap:wrap">${metricBtns}</div>
           </div>
-          <div style="padding:12px 4px 6px;overflow-x:auto">${svgBellCurve(vals,940,240)}</div>
+          <div style="padding:12px 4px 6px;overflow-x:auto">${svgBellCurve(vals,940,240,dm.fmt)}</div>
           <div style="padding:0 14px 12px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
             ${[['MEAN',dm.fmt(mean),mean>=0?'var(--green)':'var(--red)'],['STD DEV',dm.fmt(std),'var(--text2)'],['SKEWNESS',skew.toFixed(3),skew>0?'var(--green)':'var(--red)'],['KURTOSIS',kurt.toFixed(3),Math.abs(kurt)<1?'var(--green)':kurt>0?'var(--yellow)':'var(--text2)']].map(([l,v,c])=>`<div style="background:var(--bg3);padding:8px 10px;border:1px solid var(--border2)"><div class="stat-lbl">${l}</div><div style="font-family:'Bebas Neue',monospace;font-size:18px;color:${c}">${v}</div></div>`).join('')}
           </div>
@@ -29421,13 +29422,14 @@ function renderApp(){
       if(activeChart==='pf_ev'){const data=Array.from({length:20},(_,i)=>{const pf=0.25+i*0.2;return{x:+pf.toFixed(2),y:+(S.wr*(pf*(S.avgL||1))-(1-S.wr)*(S.avgL||1)).toFixed(2)};});cs.innerHTML=`<div class="sec-hd">PROFIT FACTOR → EV</div><div style="padding:12px 4px 8px;overflow-x:auto">${svgXY(data,'#2196f3',v=>v+'×',940,240,isFinite(S.pf)?+S.pf.toFixed(2):null)}</div>`;}
       if(activeChart==='dist'){
         // Build dataset based on selected metric
+        const _dT=statT(bScope(trades));   // (ABPT 12-15) the account pill + IGNORE-IN-METRICS apply here too, like every other stat
         const DIST_METRICS={
-          pnl:{label:'Net P&L per Trade',unit:'$',vals:()=>trades.map(t=>t.pnl),fmt:v=>_usd0(v),desc:'Distribution of net profit/loss per trade. Positive skew (tail right) is ideal — means occasional large wins relative to losses.'},
-          gross:{label:'Gross P&L per Trade',unit:'$',vals:()=>trades.map(t=>t.grossPnl||t.pnl),fmt:v=>_usd0(v),desc:'Distribution of gross P&L before fees. Reveals your raw edge before commissions.'},
-          pts:{label:'Points / Ticks per Trade',unit:'pts',vals:()=>trades.map(t=>{const p=PRESETS[t.symbol];const dir=t.type==='LONG'?1:-1;const raw=(t.exit-t.entry)*dir;return+(p?raw/p.ts:raw).toFixed(1);}),fmt:v=>v.toFixed(1)+'pts',desc:'Raw tick/point movement captured per trade. Separates P&L from position sizing and fees.'},
-          pct:{label:'% Account Gain/Loss',unit:'%',vals:()=>{let bal=accountEquity>0?accountEquity:50000;return trades.map(t=>{const p=(t.pnl/bal)*100;bal+=t.pnl;return+p.toFixed(3);});},fmt:v=>v.toFixed(2)+'%',desc:'P&L as % of account equity at time of trade. Shows risk exposure and position sizing consistency.'},
-          dur:{label:'Trade Duration (minutes)',unit:'min',vals:()=>trades.filter(t=>t.durationMins>0).map(t=>t.durationMins),fmt:v=>v.toFixed(0)+'m',desc:'Time held per trade in minutes. Clusters reveal your typical holding period and whether longer holds correlate with better outcomes.'},
-          rr:{label:'Realized R:R per Trade',unit:'R',vals:()=>trades.map(t=>{const avgL=trades.filter(x=>x.pnl<0).reduce((s,x)=>s+Math.abs(x.pnl),0)/Math.max(1,trades.filter(x=>x.pnl<0).length)||1;return+(t.pnl/avgL).toFixed(2);}),fmt:v=>v.toFixed(2)+'R',desc:"P&L as a multiple of avg loss. How often you achieve 1R, 2R, etc."},
+          pnl:{label:'Net P&L per Trade',unit:'$',vals:()=>_dT.map(t=>t.pnl),fmt:v=>_usd0(v),desc:'Distribution of net profit/loss per trade. Positive skew (tail right) is ideal — means occasional large wins relative to losses.'},
+          gross:{label:'Gross P&L per Trade',unit:'$',vals:()=>_dT.map(t=>t.grossPnl||t.pnl),fmt:v=>_usd0(v),desc:'Distribution of gross P&L before fees. Reveals your raw edge before commissions.'},
+          pts:{label:'Points / Ticks per Trade',unit:'pts',vals:()=>_dT.map(t=>{const p=PRESETS[t.symbol];const dir=t.type==='LONG'?1:-1;const raw=(t.exit-t.entry)*dir;return+(p?raw/p.ts:raw).toFixed(1);}),fmt:v=>v.toFixed(1)+'pts',desc:'Raw tick/point movement captured per trade. Separates P&L from position sizing and fees.'},
+          pct:{label:'% Account Gain/Loss',unit:'%',vals:()=>{let bal=accountEquity>0?accountEquity:50000;return _dT.map(t=>{const p=(t.pnl/bal)*100;bal+=t.pnl;return+p.toFixed(3);});},fmt:v=>v.toFixed(2)+'%',desc:'P&L as % of account equity at time of trade. Shows risk exposure and position sizing consistency.'},
+          dur:{label:'Trade Duration (minutes)',unit:'min',vals:()=>_dT.filter(t=>t.durationMins>0).map(t=>t.durationMins),fmt:v=>v.toFixed(0)+'m',desc:'Time held per trade in minutes. Clusters reveal your typical holding period and whether longer holds correlate with better outcomes.'},
+          rr:{label:'Realized R:R per Trade',unit:'R',vals:()=>_dT.map(t=>{const avgL=_dT.filter(x=>x.pnl<0).reduce((s,x)=>s+Math.abs(x.pnl),0)/Math.max(1,_dT.filter(x=>x.pnl<0).length)||1;return+(t.pnl/avgL).toFixed(2);}),fmt:v=>v.toFixed(2)+'R',desc:"P&L as a multiple of avg loss. How often you achieve 1R, 2R, etc."},
         };
         const dm=DIST_METRICS[distMetric]||DIST_METRICS.pnl;
         const vals=dm.vals().filter(v=>!isNaN(v)&&isFinite(v));
@@ -29448,7 +29450,7 @@ function renderApp(){
             <span>DISTRIBUTION — ${dm.label}</span>
             <div style="display:flex;gap:4px;flex-wrap:wrap">${metricBtns}</div>
           </div>
-          <div style="padding:12px 4px 6px;overflow-x:auto">${svgBellCurve(vals,940,240)}</div>
+          <div style="padding:12px 4px 6px;overflow-x:auto">${svgBellCurve(vals,940,240,dm.fmt)}</div>
           <div style="padding:0 14px 12px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
             ${[['MEAN',dm.fmt(mean),mean>=0?'var(--green)':'var(--red)'],['STD DEV',dm.fmt(std),'var(--text2)'],['SKEWNESS',skew.toFixed(3),skew>0?'var(--green)':'var(--red)'],['KURTOSIS',kurt.toFixed(3),Math.abs(kurt)<1?'var(--green)':kurt>0?'var(--yellow)':'var(--text2)']].map(([l,v,c])=>`<div style="background:var(--bg3);padding:8px 10px;border:1px solid var(--border2)"><div class="stat-lbl">${l}</div><div style="font-family:'Bebas Neue',monospace;font-size:18px;color:${c}">${v}</div></div>`).join('')}
           </div>
