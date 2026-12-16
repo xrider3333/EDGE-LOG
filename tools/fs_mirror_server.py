@@ -442,11 +442,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Private-Network", "true")
             self.send_header("Access-Control-Max-Age", "600")
 
-    def _send(self, code, obj, html=False):
+    def _send(self, code, obj, html=False, raw_json=False):
         body = (obj if isinstance(obj, str) else _json(obj)).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "text/html; charset=utf-8" if html
-                         else "text/plain; charset=utf-8" if isinstance(obj, str)
+                         else "text/plain; charset=utf-8" if isinstance(obj, str) and not raw_json
                          else "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
@@ -592,7 +592,12 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(payload, dict):
                 return self._send(400, {"error": "body must be a JSON object"})
             t0 = time.time()
-            res = run_cmd(action, payload)
+            text, res = cmd_in_worker(action, payload)
+            if text is not None:            # built and encoded by the chart worker: add the store's two keys
+                return self._send(200, text[:-1] + ', "served_by": "local", "served_ms": %d}'
+                                  % int((time.time() - t0) * 1000), raw_json=True)
+            if res is None:
+                res = run_cmd(action, payload)
             res = dict(res or {})
             res.setdefault("ok", False)
             res["served_by"] = "local"
@@ -650,6 +655,112 @@ def run_cmd(action, payload, root=REPO, log=None):
         from api.configs import load_config_trades
         return load_config_trades(root, payload, log)
     return {"ok": False, "error": "unsupported action %r" % action}
+
+
+# ---- CHART LOOKUPS IN THEIR OWN PROCESS (12-15, ledger repro) ------------------------------------------
+# get_bars builds tens of thousands of candles in Python (ES 5m pad 150 = 60k bars, ~0.4 s) and encodes
+# 6 MB of JSON. In the store's process that holds the GIL: 3 charts opening at once pushed 30 parallel
+# whoami from ~0.03 s to 1-2 s. The standalone store therefore runs the /v1/cmd lookups in ONE worker
+# process (spawned at start; it keeps the chart caches and warms the price file tails). The worker sends
+# back the JSON text _send would write minus the two keys the store adds, so the reply bytes are the same.
+# Any trouble with the worker (it died, it cannot start): that request runs in-process, as before, and
+# the next one starts a fresh worker.
+CMD_WORKER = {"on": False, "pool": None, "log": print}
+_CMD_POOL_LOCK = threading.Lock()
+
+
+def _cmd_text(action, payload):
+    """In the worker: (the reply's JSON text without served_by / served_ms, None), or (None, the dict)
+    when the answer carries those keys itself (the store's assignment would then keep their place)."""
+    return _cmd_encode(run_cmd(action, payload))
+
+
+def _cmd_encode(res):
+    res = dict(res or {})
+    res.setdefault("ok", False)
+    if "served_by" in res or "served_ms" in res:
+        return None, res
+    text = _json(res)
+    return (text, None) if text.endswith("}") and len(text) > 2 else (None, res)
+
+
+def _cmd_warm():
+    """In the worker: read the chart masters' tails (the store's warm_bars, done where the charts are built)."""
+    if REPO not in sys.path:
+        sys.path.insert(0, REPO)
+    from api import bars
+    return bars.warm(lambda m: print(time.strftime("%Y-%m-%d %H:%M:%S ") + m + " (chart worker)", flush=True))
+
+
+def _cmd_worker_init():
+    """In the worker: exit when the store process is gone (a hard kill - the guard's or a restart's
+    taskkill - would otherwise leave an idle worker holding the chart caches; checked 12-15)."""
+    import multiprocessing
+    parent = multiprocessing.parent_process()
+    if parent is None:
+        return
+
+    def watch():
+        try:
+            parent.join()
+        finally:
+            os._exit(0)
+    threading.Thread(target=watch, daemon=True, name="store-watch").start()
+
+
+def _cmd_pool():
+    with _CMD_POOL_LOCK:
+        if CMD_WORKER["pool"] is None:
+            import multiprocessing
+            from concurrent.futures import ProcessPoolExecutor
+            CMD_WORKER["pool"] = ProcessPoolExecutor(max_workers=1, mp_context=multiprocessing.get_context("spawn"),
+                                                     initializer=_cmd_worker_init)
+        return CMD_WORKER["pool"]
+
+
+def _cmd_pool_reset(why):
+    with _CMD_POOL_LOCK:
+        pool, CMD_WORKER["pool"] = CMD_WORKER["pool"], None
+    try:
+        CMD_WORKER["log"]("[mirror] chart worker restarted (%s)" % why)
+    except Exception:
+        pass
+    if pool is not None:
+        try:
+            pool.shutdown(wait=False, cancel_futures=True)
+        except Exception:
+            pass
+
+
+def start_cmd_worker(log=print):
+    """Standalone store: from now on /v1/cmd runs in the chart worker; it warms the price file tails first."""
+    CMD_WORKER.update(on=True, log=log)
+    try:
+        _cmd_pool().submit(_cmd_warm)
+        log("[mirror] chart lookups run in their own worker process")
+        return True
+    except Exception as e:
+        CMD_WORKER["on"] = False
+        log("[mirror] chart worker not started (%s: %s) - chart lookups stay in this process" % (type(e).__name__, e))
+        return False
+
+
+def cmd_in_worker(action, payload):
+    """(text, None) / (None, dict) from the chart worker; (None, None) = run it here instead. An error
+    raised by the lookup itself is raised here, the same as running it in-process."""
+    if not CMD_WORKER["on"]:
+        return None, None
+    from concurrent.futures.process import BrokenProcessPool
+    try:
+        fut = _cmd_pool().submit(_cmd_text, action, payload)
+    except Exception as e:                  # shut down / broken: start over next time, answer here now
+        _cmd_pool_reset("%s: %s" % (type(e).__name__, e))
+        return None, None
+    try:
+        return fut.result(timeout=300)
+    except BrokenProcessPool as e:
+        _cmd_pool_reset("%s: %s" % (type(e).__name__, e))
+        return None, None
 
 
 class _Server(ThreadingHTTPServer):
@@ -962,7 +1073,8 @@ def main(argv=None):
             return 0
         log("[mirror] standalone store at http://127.0.0.1:%d (pid %d)" % (a.port, os.getpid()))
         migrate(log)
-        warm_bars(log)
+        if not start_cmd_worker(log):
+            warm_bars(log)
         try:
             srv.serve_forever()
         except KeyboardInterrupt:
