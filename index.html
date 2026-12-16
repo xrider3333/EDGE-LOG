@@ -1680,6 +1680,7 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
 .lg-tl-dayend .lg-tl-daynet{margin-left:0;font-size:18px}
 .lg-tl-tag{display:inline-block;padding:1px 6px;border-radius:4px;background:var(--bg2);color:var(--text4);font-size:9px;letter-spacing:.5px}
 .lg-tl-wrap{overflow:auto;max-height:72vh}
+.lg-tl-table tr.lg-defer{display:none}
 .lg-tl-topscroll{overflow-x:auto;overflow-y:hidden;margin-bottom:2px}
 .lg-tl-table{border-collapse:collapse;width:100%;font-size:11px}
 .lg-tl-table th{position:sticky;top:0;z-index:2;background:var(--bg2);text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text5);padding:9px 10px;border-bottom:1px solid var(--border2);white-space:nowrap;cursor:default}
@@ -2874,7 +2875,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='97.22';
+const VERSION='97.23';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -6179,17 +6180,20 @@ function ledgerTradeListHtml(o){
       +(o.numbered?th('num',o.numLabel||'#','num lg-c lg-c-num lg-nph'+(colCls.num?' '+colCls.num:'')):'')
       +ucols.map(c=>c.h).join('')
       +'</tr>';
-    const trow=(t,i,dc)=>'<tr data-lgtrade="'+tid(t)+'"'+(G(t)?' class="lg-tl-ghost"':'')+(o.rowAttr?' '+o.rowAttr(t):'')+'>'
+    // ledger sweep 12-16 (speed): o.deferFrom = rows from this index on are drawn hidden (tr.lg-defer) and shown a few at a time right after
+    //   the first paint (ledgerTradeListWire -> _lgDeferShow), so a 200-row board opens in one short task, not one 250-390 ms task
+    const dfr=(view==='table'&&o.deferFrom>0)?o.deferFrom:1e9,dCls=i=>i>=dfr?' lg-defer':'';
+    const trow=(t,i,dc)=>'<tr data-lgtrade="'+tid(t)+'"'+((G(t)||i>=dfr)?' class="'+((G(t)?'lg-tl-ghost':'')+dCls(i)).trim()+'"':'')+(o.rowAttr?' '+o.rowAttr(t):'')+'>'
       +(o.numbered?'<td class="num lg-c lg-c-num lg-nph'+(colCls.num?' '+colCls.num:'')+'">'+String(rows.length-i).padStart(2,'0')+'</td>':'')
       +ucols.map(c=>c.d(t,i,dc)).join('')
       +'</tr>'
       // the strip is its own row in the table, spanning every column (a div between two <tr> is not allowed)
-      +(chartsOn?'<tr class="lg-rowchart-tr"><td colspan="'+nCols+'"><div class="lg-rowchart pend" data-lgrowchart="'+esc(tid(t))+'"><span class="lg-mini-msg">chart</span></div></td></tr>':'');
+      +(chartsOn?'<tr class="lg-rowchart-tr'+dCls(i)+'"><td colspan="'+nCols+'"><div class="lg-rowchart pend" data-lgrowchart="'+esc(tid(t))+'"><span class="lg-mini-msg">chart</span></div></td></tr>':'');
     let trs='';
     if(o.dayHeaders){
       const g=byDay(closeOrder());let i=0;
       g.order.forEach(ds=>{
-        trs+='<tr class="lg-tl-dayhdrow'+(dayOn?' lg-tl-daydiv':'')+'" data-lgday="'+ds+'"'+dA(ds,g.m[ds])+'><td colspan="'+nCols+'">'+dayHd(ds,g.m[ds])+'</td></tr>';
+        trs+='<tr class="lg-tl-dayhdrow'+(dayOn?' lg-tl-daydiv':'')+dCls(i)+'" data-lgday="'+ds+'"'+dA(ds,g.m[ds])+'><td colspan="'+nCols+'">'+dayHd(ds,g.m[ds])+'</td></tr>';
         const dn=net2(real(g.m[ds])),dl=real(g.m[ds]).length,fj=g.m[ds].findIndex(t=>!G(t));
         g.m[ds].forEach((t,j)=>{trs+=trow(t,i++,(dayOn&&j===fj)?'<span class="lg-tl-daynet '+ledgerPnlCls(dn)+'" title="'+esc(ledgerDayLabel(ds).replace(/<[^>]*>/g,''))+': '+dl+' trade'+(dl===1?'':'s')+'">'+ledgerSigned(dn)+'</span>':'');});
       });
@@ -6293,10 +6297,20 @@ function ledgerTlPickWire(fr,id,o){
       Object.keys(LG_TL_FOPEN).forEach(k=>{LG_TL_FOPEN[k]=false;});
       document.querySelectorAll('[data-lgfmenu] .lg-tl-fpop:not([hidden])').forEach(p=>{p.hidden=true;const b=p.parentNode.querySelector('[data-lgfbtn]');if(b)b.setAttribute('aria-expanded','false');});});}
 }
+// the hidden rows of o.deferFrom, shown 40 a task from the first frame on. A scroll place the page is about to put back inside this list
+//   (renderApp's wrapper, next frame) needs every row first: then they are all shown at once, as before
+function _lgDeferShow(fr){
+  if(fr._lgDefer)return;fr._lgDefer=1;
+  const all=()=>{[].slice.call(fr.querySelectorAll('tr.lg-defer')).forEach(r=>{r.classList.remove('lg-defer');if(!r.className)r.removeAttribute('class');});};
+  const step=()=>{if(!fr.isConnected)return;const L=fr.querySelectorAll('tr.lg-defer');for(let k=0;k<L.length&&k<40;k++){L[k].classList.remove('lg-defer');if(!L[k].className)L[k].removeAttribute('class');}if(L.length>40)setTimeout(step,0);};
+  requestAnimationFrame(()=>{try{if(!fr.isConnected)return;
+    const P=window._elIsvPend;if(P&&P.some(v=>v[2]>0&&/lg-tl-wrap/.test(v[0])&&[].slice.call(document.querySelectorAll(v[0])).some(e=>fr.contains(e))))return all();
+    setTimeout(step,0);}catch(e){all();}});}
 function ledgerTradeListWire(root,o){
   o=o||{};const id=o.id||'lg';
   const fr=root&&root.querySelector('[data-lglist-frame="'+id+'"]');
   if(!fr)return null;
+  if(fr.querySelector('tr.lg-defer'))_lgDeferShow(fr);
   const q=fr.querySelector('[data-lgsearch]');
   if(q){
     // registered before the board's own input handler, so the cursor is noted before a redraw replaces the box
@@ -59809,7 +59823,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             labels:{time:'ENTRY (ET)',sym:'STRATEGY',pnl:'NET $'},
             attr:{time:()=>'title="entry time, New York time (the date is in ENTRY DATE, the exit in EXIT). The day header is the day the trade CLOSED"'},
             rowAttr:rowAttr,rowSlot:eng,dayHeaders:m.dayOn,dayCol:true,dayAsc:m.dayAsc,th:th,cols:cols,ghost:r=>!!r._shRow,
-            order:['chart','edt','xdt','time','xt','epx','xpx','sym','side','size','hold','pts','pnl','cum','dlt','slip','eng']});
+            order:['chart','edt','xdt','time','xt','epx','xpx','sym','side','size','hold','pts','pnl','cum','dlt','slip','eng'],
+            deferFrom:(m.view==='table'&&m.shown.length>90&&!(window.matchMedia&&matchMedia('(max-width:600px)').matches))?40:0});
         };
         // ticks: repaint in place (no redraw), so a keyboard user keeps the focus and the page keeps its scroll
         const paint=root=>{
