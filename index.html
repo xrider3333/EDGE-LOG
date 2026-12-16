@@ -2874,7 +2874,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='97.18';
+const VERSION='97.19';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -7811,12 +7811,15 @@ function _elLocalOk(wait){
     //   reads with it in) and the NT8 board read once and kept its empty answer until a reload. Now a miss checks again every 20 s,
     //   and the moment the store answers every listener moves home and an empty paper read is read again.
     //   (shared review 12-15) one retry clock for the page: every failed check (and every chart-pane recheck) used to start its own
-    if(!v&&ok){window._elLocalMissed=true;if(!window._elRetryT)window._elRetryT=setTimeout(()=>{window._elRetryT=null;if(!window._elLocal&&window._elLocalUid===uid){window._elLocalP=null;_elLocalOk();}},20000);}
+    //   (ABPT sweep 12-15) the first minute asks every 3 s, then every 20 s: with the store back after a 10 s outage the tab sat empty
+    //   until the 20 s check (fill at 20-21 s); a refused local ask costs nothing
+    if(!v&&ok){window._elLocalMissed=true;if(!window._elRetryT){const n=window._elRetryN=(window._elRetryN|0)+1;window._elRetryT=setTimeout(()=>{window._elRetryT=null;if(!window._elLocal&&window._elLocalUid===uid){window._elLocalP=null;_elLocalOk();}},n<=20?3000:20000);}}
+    if(v)window._elRetryN=0;
     if(v&&window._elLocalMissed){window._elLocalMissed=false;setTimeout(_elLocalBack,0);}
     if(v){console.log('[local] reading from this PC: '+((_elL.colls||[]).join(', ')||'runs only'));if(!_elL.timer)_elL.timer=setInterval(_elWho,60000);}return !!v;});
   return window._elLocalP;
 }
-function _elLocalAdopt(){window._elLocalP=Promise.resolve(true);window._elLocal=true;window._elLocalMissed=false;
+function _elLocalAdopt(){window._elLocalP=Promise.resolve(true);window._elLocal=true;window._elLocalMissed=false;window._elRetryN=0;
   if(window._elRetryT){clearTimeout(window._elRetryT);window._elRetryT=null;}
   console.log('[local] reading from this PC (late answer): '+((_elL.colls||[]).join(', ')||'runs only'));
   if(!_elL.timer)_elL.timer=setInterval(_elWho,60000);setTimeout(_elLocalBack,0);}
