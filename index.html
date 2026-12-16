@@ -2874,7 +2874,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='97.15';
+const VERSION='97.16';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -16756,7 +16756,10 @@ window.candleSVG=function(bars,overlays,markers,opts){
       return '<button type="button" data-mcwlsym="'+k+'" title="'+(MC_DESC[k]||k).replace(/&amp;/g,'and')+(q&&q.d?' &middot; last session '+q.d:'')+'" style="display:flex;align-items:center;gap:6px;width:100%;background:'+(on?'var(--bg2)':'transparent')+';border:0;border-bottom:1px solid color-mix(in srgb,var(--border) 50%,transparent);padding:6px 8px;cursor:pointer;font-family:inherit;font-size:11px;font-variant-numeric:tabular-nums;color:var(--text3);text-align:left"><span style="flex:1 1 0;color:var(--text2)">'+k+'</span>'+r+'</button>';};
     const paint=()=>{if(mcAlive()&&l.isConnected)l.innerHTML=syms.map(row).join('');};paint();MC.wlPaint=paint;
     if(MC.wlBusy)return;MC.wlBusy=true;
-    for(let g=0;g<60&&mcAlive()&&mcVis().some(P=>P.busy);g++)await new Promise(r=>setTimeout(r,500));   // the panes first, then the list
+    // ledger sweep 12-15: mcWl runs inside mcOpen BEFORE any pane has started its read, so 'no pane busy' was true at once and the 7-symbol
+    //   list (~25 reads) went out beside the panes' first reads: the trade's 10s pane took 2.5-5 s+ instead of 0.2 s. A pane that has not
+    //   finished its first read (!P.loaded) now counts as busy too (same 30 s cap).
+    for(let g=0;g<60&&mcAlive()&&mcVis().some(P=>P.busy||!P.loaded);g++)await new Promise(r=>setTimeout(r,500));   // the panes first, then the list
     // ledger sweep 12-13: the chart can be closed (MC emptied) or closed and opened again while a read is out - that read
     //   belongs to a chart that is gone: stop, never write into the new one (was an uncaught 'setting YM' error on a quick close)
     const wq=MC.wlq;
