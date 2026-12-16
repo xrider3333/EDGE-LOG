@@ -245,3 +245,17 @@ def test_panel_refresh_once_per_master_day(monkeypatch):
     assert b.panels_to_refresh(legs, "2026-11-19", {}, "2026-11-20") == []      # panel already at the master's end
     assert b.panels_to_refresh(legs, "2026-11-21", {}, "2026-11-19") == []      # today's session is not complete yet
     assert b.panels_to_refresh(legs, None, {}, "2026-11-20") == []
+
+
+def test_stock_extend_stops_at_midnight_et_today():
+    """12-15: an unbounded pull at 08:00 MST on 12-14 wrote 3 bars of the open session; the master then 'ended 12-14',
+    so the next day's extend never fired. The extend must stop at midnight ET today (completed sessions only)."""
+    import datetime as dt
+    from zoneinfo import ZoneInfo
+    ny = ZoneInfo("America/New_York")
+    cmd = b.stock_extend_cmd("2026-12-11", now=dt.datetime(2026, 12, 14, 10, 0, tzinfo=ny))
+    assert cmd[cmd.index("--end") + 1] == "2026-12-14T05:00:00Z"          # 00:00 EST
+    assert cmd[cmd.index("--start") + 1] == "2026-12-06"
+    assert "--rth" in cmd and cmd[cmd.index("--symbols") + 1] == "SPY,GLD,QQQ"
+    cmd = b.stock_extend_cmd("2026-07-01", now=dt.datetime(2026, 7, 6, 9, 0, tzinfo=ny))
+    assert cmd[cmd.index("--end") + 1] == "2026-07-06T04:00:00Z"          # 00:00 EDT

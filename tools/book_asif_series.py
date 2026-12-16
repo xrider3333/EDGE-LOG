@@ -1110,6 +1110,20 @@ def _last_completed_session_et(now=None):
     return (now.date() - dt.timedelta(days=1)).isoformat()
 
 
+def stock_extend_cmd(master_end, now=None):
+    """The import_alpaca_stocks.py command that extends the SPY / GLD / QQQ 5m masters, capped at MIDNIGHT ET TODAY.
+    12-15: with no --end the importer pulls to now-20min, so the 08:00 MST run on 12-14 wrote 3 bars of the session
+    still trading; the master then read 'ends 12-14', the `mend < yesterday` gate never fired on 12-15, and AUCHABIT's
+    panel marked 12-14 not FULL (last SPY bar 09:40). Completed sessions only, like the panels themselves."""
+    from zoneinfo import ZoneInfo
+    ny = ZoneInfo("America/New_York")
+    now = now or dt.datetime.now(ny)
+    end = dt.datetime.combine(now.astimezone(ny).date(), dt.time(0, 0), tzinfo=ny).astimezone(dt.timezone.utc)
+    start = (dt.date.fromisoformat(master_end) - dt.timedelta(days=5)).isoformat()
+    return [sys.executable, os.path.join(HERE, "tools", "import_alpaca_stocks.py"), "--symbols", STOCK_MASTER_SYMBOLS,
+            "--timeframe", "5Min", "--start", start, "--end", end.strftime("%Y-%m-%dT%H:%M:%SZ"), "--rth"]
+
+
 def panels_to_refresh(leg_ids, master_end, stamp, today_cap):
     """[(leg, what)] whose extension panel ends before the stock master's last COMPLETED session and that were not
     already tried for that session (the stamp: one try per panel per master day, so the 30-min task never loops)."""
@@ -1140,9 +1154,7 @@ def refresh_ext_panels(leg_ids, say=print, runner=None):
     # 11-26: the SPY / GLD / QQQ 5m stock masters had no scheduled extend (last a one-off pull on 11-21), so every
     # panel stayed capped at 11-20 for four sessions. Extend them here first when they end before the last session.
     if mend and mend < _last_completed_session_et() and not runner:
-        start = (dt.date.fromisoformat(mend) - dt.timedelta(days=5)).isoformat()
-        cmd = [sys.executable, os.path.join(HERE, "tools", "import_alpaca_stocks.py"), "--symbols", STOCK_MASTER_SYMBOLS,
-               "--timeframe", "5Min", "--start", start, "--rth"]
+        cmd = stock_extend_cmd(mend)
         say("stock master ends %s - extending %s" % (mend, STOCK_MASTER_SYMBOLS))
         try:
             rc = subprocess.run(cmd, cwd=HERE, timeout=PANEL_BUILD_TIMEOUT).returncode
