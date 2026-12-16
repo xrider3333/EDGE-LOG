@@ -658,6 +658,10 @@ class _Server(ThreadingHTTPServer):
     # Without it a second bind fails (WinError 10048) and a restart still binds at once.
     allow_reuse_address = os.name != "nt"
     daemon_threads = True
+    # 12-15 (ledger repro): socketserver's default listen backlog is 5. With 3 chart get_bars holding the
+    # GIL, 30 parallel whoami overflowed it and Windows REFUSED the rest (17 of 30, page fell back to
+    # Firestore). Queue them instead.
+    request_queue_size = 128
 
 
 def make_server(port=PORT):

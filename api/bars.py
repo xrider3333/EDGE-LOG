@@ -6,6 +6,7 @@ import os
 import threading
 import time
 
+import numpy as np
 import pandas as pd
 
 from augur_engine.data import find_master, load_master_arrays
@@ -98,21 +99,37 @@ _TAIL_DAYS = 200
 _TAIL = {}            # path -> (key, DataFrame indexed by US/Eastern time)
 
 
-def _tail_frame(m, log=print):
+# A window older than the tail (the chart's "load more sessions", pad 150 on a 5m master) re-read the WHOLE
+# CSV on every request (~1 s of parse for the 67 MB ES 5m file, holding the GIL). For a master up to
+# _WHOLE_MAX_BYTES the whole file is read once instead and kept in place of its tail (same rows, same
+# columns: a superset of the tail); bigger masters (NQ 1m, 330 MB) still take the full load per request.
+_WHOLE_MAX_BYTES = 160 * 1024 * 1024
+_TAIL_LOCK = threading.Lock()
+
+
+def _tail_frame(m, log=print, whole=False):
     from augur_engine.data import UPLOADS
     path = os.path.join(UPLOADS, m["filename"])
     st = os.stat(path)
     key = (st.st_size, st.st_mtime)
     hit = _TAIL.get(path)
-    if hit and hit[0] == key:
+    if hit and hit[0] == key and (not whole or hit[1].attrs.get("whole")):
         return hit[1]
+    with _TAIL_LOCK:                       # one parse per file state, however many panes ask at once
+        hit = _TAIL.get(path)
+        if hit and hit[0] == key and (not whole or hit[1].attrs.get("whole")):
+            return hit[1]
+        return _read_frame(m, path, st, key, whole)
+
+
+def _read_frame(m, path, st, key, whole):
     with open(path, "r", encoding="utf-8", errors="replace") as f:
         header = f.readline()
     rows = int(m.get("rows") or 0)
     bpr = (st.st_size / rows) if rows > 0 else 60.0
     tf = str(m.get("timeframe") or "1m")
     per_day = {"10s": 8300, "1m": 1400, "5m": 280, "30m": 50}.get(tf, 1400)
-    want = int(bpr * per_day * _TAIL_DAYS * 0.75) + 65536
+    want = st.st_size if whole else int(bpr * per_day * _TAIL_DAYS * 0.75) + 65536
     import io
     with open(path, "rb") as f:
         start = max(0, st.st_size - want)
@@ -132,6 +149,11 @@ def _tail_frame(m, log=print):
     return df
 
 
+def _uploads():
+    from augur_engine.data import UPLOADS
+    return UPLOADS
+
+
 def _window_arrays(m, date_from, date_to, log=print):
     """load_master_arrays(m, date_from, date_to) for the keys this module reads, served from the
     cached file tail when the window lies inside it (identical bars: same CSV rows, same slicing)."""
@@ -139,6 +161,9 @@ def _window_arrays(m, date_from, date_to, log=print):
         from augur_engine.data import window_end_ts
         df = _tail_frame(m, log)
         lo = pd.Timestamp(date_from, tz="US/Eastern") if date_from else None
+        if (len(df.index) and not df.attrs.get("whole") and not (lo is not None and df.index[0] < lo)
+                and os.path.getsize(os.path.join(_uploads(), m["filename"])) <= _WHOLE_MAX_BYTES):
+            df = _tail_frame(m, log, whole=True)
         if len(df.index) and (df.attrs.get("whole") or (lo is not None and df.index[0] < lo)):
             w = df
             if lo is not None:
@@ -284,16 +309,33 @@ def _memo_key(payload):
         return None
 
 
+_INFLIGHT = {}        # key -> Event: the same request asked again while it is being built waits for it
+
+
 def load_session_bars(root, payload, log=print) -> dict:
     """get_bars with a short-lived memo of finished answers (see _MEMO); the work is _load_session_bars."""
     key = _memo_key(payload)
     now = time.time()
+    mine = None
     if key is not None:
-        with _MEMO_LOCK:
-            hit = _MEMO.get(key)
-        if hit and now - hit[0] < _MEMO_TTL:
-            return dict(hit[1])
-    res = _load_session_bars(root, payload, log)
+        for _ in range(2):
+            with _MEMO_LOCK:
+                hit = _MEMO.get(key)
+                if hit and time.time() - hit[0] < _MEMO_TTL:
+                    return dict(hit[1])
+                busy = _INFLIGHT.get(key)
+                if busy is None:
+                    mine = _INFLIGHT[key] = threading.Event()
+                    break
+            busy.wait(120)                 # then read its answer from the memo (or build it, if it failed)
+    try:
+        res = _load_session_bars(root, payload, log)
+    finally:
+        if mine is not None:
+            with _MEMO_LOCK:
+                if _INFLIGHT.get(key) is mine:
+                    del _INFLIGHT[key]
+            mine.set()
     if key is not None and isinstance(res, dict) and res.get("ok"):
         with _MEMO_LOCK:
             if len(_MEMO) >= _MEMO_MAX:
@@ -395,6 +437,19 @@ def _load_session_bars(root, payload, log=print) -> dict:
         key = lambda x: str(x)[:19]
 
     try:
+        built = _build_fast(idx, o, h, l, c, v, sub_s is not None, trade_date, pad_sessions)
+    except Exception as e:
+        log(f"    -> fast bar build skipped ({type(e).__name__}: {e})")
+        built = None
+    if built is not None:
+        if built == "missing":
+            return {"ok": False,
+                    "error": f"trade date {trade_date_str} not found in master '{m.get('name')}' "
+                             f"(padded window {date_from}..{date_to})"}
+        bars, vwaps, sessions_str = built
+        return _finish(m, instrument, bars, vwaps, sessions_str, entry_time, exit_time, n_fresh, sub_s, log)
+
+    try:
         bar_dates = list(pd.DatetimeIndex(idx).date)      # same dates as _session_date(x) per bar, in one pass
     except Exception:
         bar_dates = [_session_date(x) for x in idx]
@@ -445,10 +500,14 @@ def _load_session_bars(root, payload, log=print) -> dict:
                 cum_v += vol
                 vwaps.append(round(cum_pv / cum_v, 2) if cum_v > 0 else None)
 
+    sessions_str = [d.strftime("%Y-%m-%d") for d in kept_dates]
+    return _finish(m, instrument, bars, vwaps, sessions_str, entry_time, exit_time, n_fresh, sub_s, log)
+
+
+def _finish(m, instrument, bars, vwaps, sessions_str, entry_time, exit_time, n_fresh, sub_s, log):
     entry_idx = _nearest_at_or_before(bars, entry_time)
     exit_idx = _nearest_at_or_before(bars, exit_time) if exit_time else None
 
-    sessions_str = [d.strftime("%Y-%m-%d") for d in kept_dates]
     log(f"    -> bars served: {len(bars)} bars over sessions "
         f"{sessions_str[0]}..{sessions_str[-1]} from master '{m.get('name')}'")
 
@@ -462,3 +521,56 @@ def _load_session_bars(root, payload, log=print) -> dict:
                  "sessions": sessions_str, "n": len(bars), "n_fresh": n_fresh,
                  "contract_gap": (_contract_gaps(m.get("instrument") or instrument, bars, log) if sub_s is not None else {})},
     }
+
+
+def _build_fast(idx, o, h, l, c, v, sub_minute, trade_date, pad_sessions):
+    """The candle loop of _load_session_bars without a pandas Timestamp per bar (12-15: 60k bars of ES 5m
+    pad 150 took 2-4 s, holding the GIL, while 8791 refused connections). Bar keys and session dates come
+    from one numpy datetime64 -> text conversion of the local wall times (= str(ts)[:16], or [:19] for a
+    sub-minute size, and pd.Timestamp(ts).date()); prices go through tolist() once. Same floats, same
+    rounding, same order: the bars, VWAP and sessions are identical. Returns (bars, vwaps, sessions) or
+    "missing" (the trade's session is not in the window); raises on anything unusual - the caller then
+    builds the old way."""
+    di = pd.DatetimeIndex(idx)
+    if di.tz is not None:
+        di = di.tz_localize(None)
+    if di.hasnans:
+        raise ValueError("NaT in the bar times")
+    keys = [x.replace("T", " ") for x in
+            di.values.astype("datetime64[s]" if sub_minute else "datetime64[m]").astype(str).tolist()]
+    if keys and len(keys[0]) != (19 if sub_minute else 16):
+        raise ValueError("unexpected bar time text %r" % keys[0])
+    days = [k[:10] for k in keys]
+    distinct = list(dict.fromkeys(days))
+    td = trade_date.isoformat()
+    if td not in distinct:
+        return "missing"
+    center_i = distinct.index(td)
+    lo_i = max(0, center_i - pad_sessions)
+    hi_i = min(len(distinct) - 1, center_i + pad_sessions)
+    kept = distinct[lo_i:hi_i + 1]
+    kept_set = set(kept)
+    by_session = {}
+    for pos, d in enumerate(days):
+        if d in kept_set:
+            by_session.setdefault(d, []).append(pos)
+    O, H, L, C = (np.asarray(x, dtype=float).tolist() for x in (o, h, l, c))
+    V = None if v is None else np.asarray(v).tolist()
+    bars, vwaps = [], []
+    for d in kept:
+        positions = by_session.get(d, [])
+        session_vol_total = sum(float(V[p]) for p in positions) if V is not None else 0.0
+        no_vol = (V is None) or session_vol_total <= 0
+        cum_pv = cum_v = 0.0
+        for p in positions:
+            hp, lp, cp = H[p], L[p], C[p]
+            bars.append({"t": keys[p], "o": round(O[p], 2), "h": round(hp, 2), "l": round(lp, 2),
+                         "c": round(cp, 2), "v": (int(V[p]) if V is not None else 0.0)})
+            if no_vol:
+                vwaps.append(None)
+            else:
+                vol = float(V[p])
+                cum_pv += (hp + lp + cp) / 3.0 * vol
+                cum_v += vol
+                vwaps.append(round(cum_pv / cum_v, 2) if cum_v > 0 else None)
+    return bars, vwaps, kept
