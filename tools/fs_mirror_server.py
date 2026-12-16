@@ -926,6 +926,23 @@ def standalone(port=PORT, log=print, retry=1.0, stop=None):
     return None
 
 
+def migrate(log=print):
+    """The store's schema migration at start (fs_mirror.connect -> ensure_indexes): builds any missing
+    hot-field index before the first request is served; logs what it built and how long it took."""
+    t0 = time.time()
+    try:
+        fs_mirror.connect().close()
+    except Exception as e:
+        log("[mirror] store migration failed: %s: %s" % (type(e).__name__, e))
+        return
+    m = dict(fs_mirror.LAST_MIGRATION)
+    if m.get("built") or m.get("errors"):
+        log("[mirror] store indexes: built %s in %.2f s%s" % (", ".join(m.get("built") or []) or "none",
+            m.get("sec") or 0.0, ("; FAILED " + "; ".join(m["errors"])) if m.get("errors") else ""))
+    else:
+        log("[mirror] store indexes: all present (%.2f s)" % (time.time() - t0))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Local EDGE-LOG store over HTTP (127.0.0.1 only)")
     ap.add_argument("--port", type=int, default=PORT)
@@ -940,6 +957,7 @@ def main(argv=None):
         if srv is None:
             return 0
         log("[mirror] standalone store at http://127.0.0.1:%d (pid %d)" % (a.port, os.getpid()))
+        migrate(log)
         warm_bars(log)
         try:
             srv.serve_forever()

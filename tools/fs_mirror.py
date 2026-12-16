@@ -208,6 +208,17 @@ CREATE TABLE IF NOT EXISTS live(coll TEXT PRIMARY KEY, at REAL NOT NULL);
 """
 CHANGES_KEEP = 200000                        # change-feed rows kept (older ones are trimmed)
 
+# HOT ORDER FIELDS (store scope step 4, 12-15): the page's "newest first" reads - BUILDER latest-10,
+# the 3-run check and lite-75 (runs by timestamp), backtests newest-12 (createdAt), the paper board's
+# newest trades (paper_trades by entryTime) - order a collection by a field INSIDE docs.data, so SQLite
+# parsed every doc of the collection (runs 183 MB) for each one. Each pair gets a partial expression
+# index on the scan's own sort key (_SORT_G / _SORT_K below, the paths written into the SQL), and
+# _ls_sql asks with the identical text, so the planner reads the newest rows straight off the index.
+# The index is a speedup only: without it (an old store, a failed build) the same SQL gives the same rows.
+HOT_ORDER = (("runs", "timestamp"), ("backtests", "createdAt"), ("paper_trades", "entryTime"))
+_MIGRATED = set()                            # store files this process has checked the indexes of
+LAST_MIGRATION = {}                          # {path, built, errors, sec} of the last check (the store logs it)
+
 
 def connect(path=None):
     p = path or db_path()
@@ -217,6 +228,11 @@ def connect(path=None):
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA journal_mode=WAL")
     con.executescript(SCHEMA)
+    if p not in _MIGRATED:                   # the hot-field indexes: checked once per process per store
+        _MIGRATED.add(p)
+        t0 = time.time()
+        built, errors = ensure_indexes(con)
+        LAST_MIGRATION.update(path=p, built=built, errors=errors, sec=round(time.time() - t0, 2))
     return con
 
 
@@ -355,6 +371,15 @@ def _ls_sql(con, cp, order_by, desc, limit, fields, strict):
     if not order_by or order_by == "__id__":
         ids = [r[0] for r in con.execute("SELECT id FROM docs WHERE coll=? ORDER BY id %s LIMIT ?"
                                          % ("DESC" if desc else "ASC"), (cp, n))]
+    elif (cp, order_by) in HOT_ORDER:
+        # same groups, keys and order as the query below, in the exact text of the hot index
+        g, k = _sort_sql(order_by)
+        c, d = _lit(cp), ("DESC" if desc else "ASC")
+        if con.execute("SELECT 1 FROM docs WHERE coll=%s AND (%s) = 3 LIMIT 1" % (c, g)).fetchone():
+            return None
+        ids = [r[0] for r in con.execute(
+            "SELECT id FROM docs WHERE coll=%s%s ORDER BY (%s) %s, (%s) %s, id ASC LIMIT ?"
+            % (c, (" AND (%s) != 0" % g) if strict else "", g, d, k, d), (n,))]
     else:
         p = _jpath(order_by)
         args = {"p": p, "pfs": p + '."__fs__"', "pv": p + '."v"', "c": cp, "n": n}
@@ -366,6 +391,53 @@ def _ls_sql(con, cp, order_by, desc, limit, fields, strict):
             return None
         ids = [r[0] for r in rows]
     return _rows_for(con, cp, ids, fields)
+
+
+def _lit(s):
+    return "'" + str(s).replace("'", "''") + "'"
+
+
+def _sort_sql(order_by):
+    """(_SORT_G, _SORT_K) for this field with its JSON paths written in as SQL literals: an index
+    expression cannot hold a bound parameter, and the planner uses an expression index only for the
+    identical expression text."""
+    p = _jpath(order_by)
+    out = []
+    for e in (_SORT_G, _SORT_K):
+        for name, path in ((":pfs", p + '."__fs__"'), (":pv", p + '."v"'), (":p", p)):   # :p last (a prefix)
+            e = e.replace(name, _lit(path))
+        out.append(e)
+    return tuple(out)
+
+
+def _hot_index(coll, order_by):
+    name = "docs_ord_" + "".join(ch if ch.isalnum() else "_" for ch in "%s__%s" % (coll, order_by))
+    g, k = _sort_sql(order_by)
+    return name, ("CREATE INDEX IF NOT EXISTS %s ON docs(coll, (%s), (%s)) WHERE coll=%s"
+                  % (name, g, k, _lit(coll)))
+
+
+def ensure_indexes(con):
+    """The store's migration: create any missing HOT_ORDER index (IF NOT EXISTS, idempotent; a build
+    holds the write lock about 1 s per 150 MB collection). Returns ([names built], [errors]); never
+    raises - a store without an index still answers the same rows, only slower."""
+    try:
+        have = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='index'")}
+    except sqlite3.Error as e:
+        return [], ["%s: %s" % (type(e).__name__, e)]
+    built, errors, was = [], [], con.in_transaction
+    for coll, f in HOT_ORDER:
+        name, sql = _hot_index(coll, f)
+        if name in have:
+            continue
+        try:
+            con.execute(sql)
+            if con.in_transaction and not was:
+                con.commit()
+            built.append(name)
+        except sqlite3.Error as e:
+            errors.append("%s: %s: %s" % (name, type(e).__name__, e))
+    return built, errors
 
 
 def _rows_for(con, cp, ids, fields):
