@@ -1944,6 +1944,8 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
 .bka .bka-val{font-size:11.5px}
 .bka-why{font-size:9.5px;color:var(--text5);cursor:help}
 .bka-tex{font-size:9px;color:var(--text4);white-space:nowrap;font-weight:400}
+/* sweep 12-15: the sidebar's 'everything wraps' rule (.lg-lside .lg-frame-side .lg-list *{white-space:normal!important}) split the badge as 'time' / 'exit · no price stop' - it stays whole */
+.lg-lside .lg-frame-side .lg-list .bka-tex,.lg-lside .lg-frame-side [data-lglist] .bka-tex{white-space:nowrap!important}
 .bka-stale{cursor:help}
 @media (max-width:600px){.bka-bbody{padding-left:8px}}
 .p2rh .lg-stat-sub,.qbx-lgstats .lg-stat-sub{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
@@ -2872,7 +2874,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='97.06';
+const VERSION='97.07';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
