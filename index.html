@@ -1076,7 +1076,7 @@ select option:checked{background:var(--bg3);color:var(--text)}
 [data-tbmenu]>button:hover{color:var(--text);background:color-mix(in srgb,var(--text) 7%,transparent)}
 .rts-ctl{align-items:center}
 /* owner 12-11: every card's dropdowns and pills sit right after its title, not at the far edge (the report header keeps its right-hand tools) */
-#res-detail>:not(#res-head) :is([style*="margin-left:auto"],[style*="margin-left: auto"]):has([data-tbcur],[data-dvcur],[data-tb]),#res-detail .rts-ctl{margin-left:4px!important}
+#res-detail>:not(#res-head) :is([style*="margin-left:auto"],[style*="margin-left: auto"]):has([data-tbcur],[data-dvcur],[data-tb]),#res-detail .rts-ctl{margin-left:4px!important}@media (max-width:430px){#res-detail .sc2l{gap:4px!important}#res-detail .sc2l>span:first-child{flex-basis:58px!important}#res-detail .sc2l>span:nth-child(3){flex-basis:80px!important}#res-detail .sc2l>span:nth-child(4){flex-basis:28px!important}#res-detail .sc2l{padding-left:3px!important;padding-right:3px!important}}
 /* RESULTS sweep 12-15: on a phone the report header (star, number, family, AV1 / AV2, ROBUSTNESS, layout + run buttons) is wider than the screen
    and pushed the whole page sideways (155-200 px at 375-400 px): it wraps onto a second line there instead */
 @media (max-width:700px){#res-head{flex-wrap:wrap!important;white-space:normal!important;row-gap:4px}#res-head>*{white-space:nowrap}}
@@ -2874,7 +2874,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='97.10';
+const VERSION='97.11';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2895,6 +2895,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'97.11',date:'2026-12-15',notes:['RESULTS: a run opened while the PC store was briefly down now opens by itself once it is back (was stuck on COULD NOT BE OPENED until a reload)','RESULTS: ROBUSTNESS count stays the same after a reload once the real trade list has been measured','RESULTS phone: 2L model rows fit the screen (no sideways scroll); 2E champion label no longer sits on the peak label']},
 {v:'97.10',date:'2026-12-15',notes:['PC store with no sign-in token: the run list waits for the store check instead of falling back to the newest 75 runs (LEADERBOARD showed 35 strategies of 63)']},
 {v:'97.08',date:'2026-12-15',notes:['RESULTS run switch faster: the run list is kept and patched in place instead of rebuilt on every click (same look, same numbers)']},
 {v:'97.05',date:'2026-12-15',notes:['EXPLORE opens faster: the study notes below the table (~200k characters) are laid out only when scrolled into view']},
@@ -8309,7 +8310,7 @@ function _hydrateRun(id){
   _elRunDoc(id).then(snap=>{
     delete window._runHydrating[id];_runHydrateNext();
     if(!snap.exists){window._runFail[id]='no run with this number on this account - it may have been deleted';renderApp();return;}
-    delete window._runFail[id];
+    delete window._runFail[id];if(window._runFailN)delete window._runFailN[id];
     window._runFull[id]=_bookUnitsOnRead(_isoTs(Object.assign({id:id},snap.data())));
     // SPEED 12-15 (RESULTS sweep, MANAGER-approved partial redraw): a run read ahead of a click (_runPrefetch) is only stored - no redraw
     //   unless it is the run on screen; the run that IS on screen waits up to 150 ms for its champion day series from this device's
@@ -8348,7 +8349,13 @@ function _hydrateRun(id){
     }
     if(_denied&&!_signedIn){
       window._runFail[id]='sign in again - this page is no longer signed in';_fsSignedOutNote();renderApp();return;}
-    window._runFail[id]='the run could not be read ('+_code.slice(0,60)+')';renderApp();});
+    // sweep 12-15 (cold store): a read that failed because the PC store was briefly down (restart, outage) is asked for again on its own,
+    //   while the run is still the one on screen - 3, 6, 12, 24 s apart, then it stops (no endless loop: review #1). Before this, the mark
+    //   above kept the report on COULD NOT BE OPENED after the store came back, until a reload.
+    window._runFailN=window._runFailN||{};const _k=(window._runFailN[id]=(window._runFailN[id]||0)+1);
+    window._runFail[id]='the run could not be read ('+_code.slice(0,60)+')'+(_k<=4?' - trying again':'');
+    if(_k<=4)setTimeout(()=>{if(String(augurRunSel)!==id||!window._runFail[id]||window._runFull[id])return;delete window._runFail[id];_hydrateRun(id);},3000*Math.pow(2,_k-1));
+    renderApp();});
 }
 // Re-read the projected list after the runner finishes a job (a new run doc appears). The
 // listen channel used to do this for free; a debounce keeps it to one read burst per job.
@@ -22782,8 +22789,8 @@ window._projSurf3D=function(D,W,H,yaw,pitch,zhF){
     order.forEach(q=>{const i=q[0],j=q[1],avg=(Z[i][j]+Z[i+1][j]+Z[i+1][j+1]+Z[i][j+1])/4,tip=(D.xl||'x')+' '+_hr(xv[i])+'–'+_hr(xv[i+1])+'<br>'+(D.yl||'y')+' '+_hr(yv[j])+'–'+_hr(yv[j+1])+'<br>avg '+_p3MetW(fmt$,D.met||'pnl').w+' <b>'+_p3MetW(fmt$,D.met||'pnl').f(avg)+'</b>';s+='<polygon points="'+PX(i,j).toFixed(1)+','+PY(i,j,zn(i,j)).toFixed(1)+' '+PX(i+1,j).toFixed(1)+','+PY(i+1,j,zn(i+1,j)).toFixed(1)+' '+PX(i+1,j+1).toFixed(1)+','+PY(i+1,j+1,zn(i+1,j+1)).toFixed(1)+' '+PX(i,j+1).toFixed(1)+','+PY(i,j+1,zn(i,j+1)).toFixed(1)+'" fill="'+rampC(avg,_shd(i,j))+'" opacity="'+(_unt(i,j)?0.5:0.95)+'" stroke="rgba(10,14,20,0.5)" stroke-width="0.5" data-tip="'+tip+'"/>';});
     const _wl=(i0,j0,i1,j1,wo)=>{s+='<polygon data-p3wall="1" points="'+PX(i0,j0).toFixed(1)+','+PY(i0,j0,zn(i0,j0)).toFixed(1)+' '+PX(i1,j1).toFixed(1)+','+PY(i1,j1,zn(i1,j1)).toFixed(1)+' '+PX(i1,j1).toFixed(1)+','+PY(i1,j1,0).toFixed(1)+' '+PX(i0,j0).toFixed(1)+','+PY(i0,j0,0).toFixed(1)+'" fill="rgb(150,157,170)" fill-opacity="'+wo.toFixed(2)+'" stroke="rgb(150,157,170)" stroke-opacity="0.35" stroke-width="0.4" pointer-events="none"/>';};const _jf=(cs>=0?ny-1:0),_if=(sn>=0?nx-1:0);for(let i=0;i<nx-1;i++)_wl(i,_jf,i+1,_jf,0.2+0.16*Math.abs(cs));for(let j=0;j<ny-1;j++)_wl(_if,j,_if,j+1,0.2+0.16*Math.abs(sn));
     let mi=0,mj=0;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)if(Z[i][j]>Z[mi][mj]){mi=i;mj=j;}
-    s+='<circle cx="'+PX(mi,mj).toFixed(1)+'" cy="'+PY(mi,mj,zn(mi,mj)).toFixed(1)+'" r="2.6" fill="#27c08a"/><text x="'+PX(mi,mj).toFixed(1)+'" y="'+(PY(mi,mj,zn(mi,mj))-6).toFixed(1)+'" text-anchor="middle" font-size="8" fill="#27c08a">peak '+_p3MetW(fmt$,D.met||'pnl').f(zmx)+'</text>';
-    if(D.ch&&(D.ch[0]!==mi||D.ch[1]!==mj)&&Z[D.ch[0]]&&Z[D.ch[0]][D.ch[1]]!=null){const hx=PX(D.ch[0],D.ch[1]),hy=PY(D.ch[0],D.ch[1],zn(D.ch[0],D.ch[1]));s+='<line x1="'+hx.toFixed(1)+'" y1="'+hy.toFixed(1)+'" x2="'+hx.toFixed(1)+'" y2="'+(hy-14).toFixed(1)+'" stroke="var(--yellow)" stroke-width="1" stroke-dasharray="2,2"/><circle cx="'+hx.toFixed(1)+'" cy="'+hy.toFixed(1)+'" r="2.4" fill="var(--yellow)"/><text x="'+hx.toFixed(1)+'" y="'+Math.max(9,hy-17).toFixed(1)+'" text-anchor="middle" font-size="8" fill="var(--yellow)">champion</text>';}
+    s+='<circle cx="'+PX(mi,mj).toFixed(1)+'" cy="'+PY(mi,mj,zn(mi,mj)).toFixed(1)+'" r="2.6" fill="#27c08a"/><text x="'+PX(mi,mj).toFixed(1)+'" y="'+(PY(mi,mj,zn(mi,mj))-6).toFixed(1)+'" text-anchor="middle" font-size="8" fill="#27c08a" data-p3pk="1">peak '+_p3MetW(fmt$,D.met||'pnl').f(zmx)+'</text>';
+    if(D.ch&&(D.ch[0]!==mi||D.ch[1]!==mj)&&Z[D.ch[0]]&&Z[D.ch[0]][D.ch[1]]!=null){const hx=PX(D.ch[0],D.ch[1]),hy=PY(D.ch[0],D.ch[1],zn(D.ch[0],D.ch[1]));s+='<line x1="'+hx.toFixed(1)+'" y1="'+hy.toFixed(1)+'" x2="'+hx.toFixed(1)+'" y2="'+(hy-14).toFixed(1)+'" stroke="var(--yellow)" stroke-width="1" stroke-dasharray="2,2"/><circle cx="'+hx.toFixed(1)+'" cy="'+hy.toFixed(1)+'" r="2.4" fill="var(--yellow)"/><text x="'+hx.toFixed(1)+'" y="'+Math.max(9,hy-17).toFixed(1)+'" text-anchor="middle" font-size="8" fill="var(--yellow)" data-p3ch="1" data-cx="'+hx.toFixed(1)+'" data-cy="'+hy.toFixed(1)+'">champion</text>';}
   }
   const _x0=isPts?D.x0:xv[0],_x1=isPts?D.x1:xv[nx-1],_y0=isPts?D.y0:yv[0],_y1=isPts?D.y1:yv[ny-1];
   s+='<text x="'+PX((nx-1)/2,ny-1).toFixed(1)+'" y="'+(PY((nx-1)/2,ny-1,0)+13).toFixed(1)+'" text-anchor="middle" font-size="8" fill="var(--text3)">'+(D.xl||'x')+' '+_hr(_x0)+' → '+_hr(_x1)+'</text>';
@@ -22798,7 +22805,7 @@ window._wireSurf3D=function(root){
     if(!D)return;
     const vb=(svg.getAttribute('viewBox')||'0 0 560 300').split(/\s+/).map(Number);let W=vb[2]||560,H=vb[3]||300;
     const Y0=Math.PI/4,P0=0.5,ZH0=0.34;let yaw=Y0,pitch=P0,zhF=ZH0,drag=null,_raf=0;
-    const draw=()=>{svg.innerHTML=window._projSurf3D(D,W,H,yaw,pitch,zhF);};
+    const draw=()=>{svg.innerHTML=window._projSurf3D(D,W,H,yaw,pitch,zhF);if(svg.isConnected&&svg.querySelector('text[data-p3ch]'))try{_p3LblFix(svg);}catch(_){}};
     const sched=()=>{if(_raf)return;_raf=requestAnimationFrame(()=>{_raf=0;draw();});};
     // owner 12-11 ("axis labels, numbers, peak ... are stretched and dont reformat", "controls feel wonky"): the tile is DRAWN at its
     //   real size (the view box follows the tile), so nothing is stretched and 8 px text is 8 px at any width - before and after a turn.
@@ -23608,6 +23615,18 @@ function _svgClampRead(sv,ts,sx){const out=[];try{const br=sv.getBoundingClientR
 function _svgClampWrite(w){w.forEach(a=>{try{a[0].setAttribute('transform','translate('+a[1].toFixed(2)+' 0) '+a[0].getAttribute('transform'));}catch(e){}});}
 // sweep 12-13: the TABS layout holds the same section 2 charts in its CONFIGS and TRADES cards, which this never reached (2C stop label hung off
 //   the chart, 2F labels drew at 5.6 px in a stretched box)
+// sweep 12-15: 2E - when the champion label still lands on the peak label (phones scale the chart down, so the two meet more often), try it
+//   below its dot, then to either side, then above; the first spot whose on-screen box touches neither the peak label nor the chart edge wins.
+//   Runs after _svgTextStd, which rescales chart text, so it measures what is actually on screen.
+function _p3LblFix(root){(root&&root.nodeName==='svg'?root.querySelectorAll('text[data-p3ch]'):(root||document).querySelectorAll('#res-detail text[data-p3ch]')).forEach(t=>{const svg=t.ownerSVGElement,pk=svg&&svg.querySelector('text[data-p3pk]');if(!pk)return;
+  const hit=(a,b)=>!(a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top);
+  const P=pk.getBoundingClientRect(),S=svg.getBoundingClientRect();if(!hit(t.getBoundingClientRect(),P))return;
+  const cx=+t.getAttribute('data-cx'),cy=+t.getAttribute('data-cy'),tf=t.getAttribute('transform');
+  const spots=[[cx,cy+11,'middle'],[cx+5,cy+3,'start'],[cx-5,cy+3,'end'],[cx,cy-8,'middle'],[cx,cy+20,'middle']];
+  for(const sp of spots){t.setAttribute('x',sp[0]);t.setAttribute('y',sp[1]);t.setAttribute('text-anchor',sp[2]);
+    // _svgTextStd scales each label about its own anchor point: move that anchor with the label
+    if(tf&&/scale/.test(tf))t.setAttribute('transform',tf.replace(/translate\(([-0-9.e]+)[ ,]+([-0-9.e]+)\)\s*scale\(([^)]*)\)\s*translate\(([-0-9.e]+)[ ,]+([-0-9.e]+)\)/,(m,a,b,k)=>'translate('+sp[0]+' '+sp[1]+') scale('+k+') translate('+(-sp[0])+' '+(-sp[1])+')'));
+    const B=t.getBoundingClientRect();if(!hit(B,P)&&B.left>=S.left&&B.right<=S.right)break;}});}
 function _svgTextStd(root){try{const svs=[].slice.call((root||document).querySelectorAll('#res-detail [data-ck^="c2col"] svg, #res-detail [data-reptabs="configs"] [data-rtcard] svg, #res-detail [data-reptabs="trades"] [data-rtcard] svg'))
     .filter(sv=>!(sv.closest('[data-rtcard]')&&sv.closest('.rschart-box,#eq-rs')));   // TABS charts in a chart box are sized by its own TRUE SIZE pass (both = text scaled twice)
   const rs=svs.map(sv=>sv.getBoundingClientRect());   // every box is read before anything is written: one layout, not one per chart
@@ -34070,13 +34089,13 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       // peak flag + champion stem (drawn on top)
       let mi=0,mj=0;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)if(Z[i][j]>Z[mi][mj]){mi=i;mj=j;}
       const pxk=PX(mi,mj).toFixed(1),pyk=PY(mi,mj,zn(mi,mj)).toFixed(1);
-      svg+='<circle cx="'+pxk+'" cy="'+pyk+'" r="2.6" fill="#27c08a"/><text x="'+pxk+'" y="'+(+pyk-5)+'" text-anchor="middle" font-size="7.5" font-weight="700" fill="#27c08a">peak '+_p3MetW(fmtUsd).f(zmx)+'</text>';
+      svg+='<circle cx="'+pxk+'" cy="'+pyk+'" r="2.6" fill="#27c08a"/><text x="'+pxk+'" y="'+(+pyk-5)+'" text-anchor="middle" font-size="7.5" font-weight="700" fill="#27c08a" data-p3pk="1">peak '+_p3MetW(fmtUsd).f(zmx)+'</text>';
       if(bpx&&typeof bpx[xk]==='number'&&typeof bpx[yk]==='number'){
         const ci=near(xv,bpx[xk]),cj=near(yv,bpx[yk]);
         if(ci!==mi||cj!==mj){const cx2=PX(ci,cj).toFixed(1),cy2=PY(ci,cj,zn(ci,cj)).toFixed(1);
           // sweep 12-14: a champion one cell from the peak put its label on top of the peak's - it hangs below its dot then
           const _cNear=Math.abs(+cx2-(+pxk))<90&&Math.abs((+cy2-17)-(+pyk-5))<22;
-          svg+=(_cNear?'':'<line x1="'+cx2+'" y1="'+cy2+'" x2="'+cx2+'" y2="'+(+cy2-14)+'" stroke="var(--yellow)" stroke-width="1" stroke-dasharray="2,2"/>')+'<circle cx="'+cx2+'" cy="'+cy2+'" r="2.4" fill="var(--yellow)"/><text x="'+(_cNear?((+cx2<+pxk)?(+cx2-5):(+cx2+5)):cx2)+'" y="'+(_cNear?(+cy2+2.5):Math.max(9,+cy2-17))+'" text-anchor="'+(_cNear?((+cx2<+pxk)?'end':'start'):'middle')+'" font-size="7" font-weight="700" fill="var(--yellow)">champion</text>';}}
+          svg+=(_cNear?'':'<line x1="'+cx2+'" y1="'+cy2+'" x2="'+cx2+'" y2="'+(+cy2-14)+'" stroke="var(--yellow)" stroke-width="1" stroke-dasharray="2,2"/>')+'<circle cx="'+cx2+'" cy="'+cy2+'" r="2.4" fill="var(--yellow)"/><text x="'+(_cNear?((+cx2<+pxk)?(+cx2-5):(+cx2+5)):cx2)+'" y="'+(_cNear?(+cy2+2.5):Math.max(9,+cy2-17))+'" text-anchor="'+(_cNear?((+cx2<+pxk)?'end':'start'):'middle')+'" font-size="7" font-weight="700" fill="var(--yellow)" data-p3ch="1" data-cx="'+cx2+'" data-cy="'+cy2+'">champion</text>';}}
       // axis labels along the two front floor edges
       const xm=[PX((nx-1)/2,ny-1),PY((nx-1)/2,ny-1,0)],ym=[PX(nx-1,(ny-1)/2),PY(nx-1,(ny-1)/2,0)];
       svg+='<text x="'+(xm[0]-8).toFixed(1)+'" y="'+(xm[1]+14).toFixed(1)+'" text-anchor="middle" font-size="8" font-weight="700" fill="var(--text3)">'+_pp(xk)+' '+_hr(xv[0])+' → '+_hr(xv[nx-1])+'</text>';
@@ -37810,9 +37829,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   pred/real numbers sit beside the bar, with R² accuracy and the beat-search tick.
         const _sbw=Math.min(100,Math.abs(surr.sampled_best_pnl||0)/gmax*100);
         const _scRow=m=>{const best=m.model===surr.best_model,col=_mcl(m.model);
-          if(m.cv_r2==null)return '<div style="display:flex;align-items:center;gap:7px;padding:4px 6px;font-size:8px;color:var(--text5);opacity:.6;border-top:1px solid color-mix(in srgb,var(--border) 35%,transparent)"><span style="flex:0 0 84px;font-weight:700;color:'+col+'">'+_esS(m.model)+'</span><span style="flex:1">skipped'+(m.skipped?' — '+_esS(m.skipped):'')+'</span></div>';
+          if(m.cv_r2==null)return '<div class="sc2l" style="display:flex;align-items:center;gap:7px;padding:4px 6px;font-size:8px;color:var(--text5);opacity:.6;border-top:1px solid color-mix(in srgb,var(--border) 35%,transparent)"><span style="flex:0 0 84px;font-weight:700;color:'+col+'">'+_esS(m.model)+'</span><span style="flex:1">skipped'+(m.skipped?' — '+_esS(m.skipped):'')+'</span></div>';
           const pw=Math.min(100,Math.abs(m.predicted_best_pnl||0)/gmax*100),rw=Math.min(100,Math.abs(m.ground_truth_pnl||0)/gmax*100);
-          return '<div style="display:flex;align-items:center;gap:7px;padding:4px 6px;font-size:8px;border-top:1px solid color-mix(in srgb,var(--border) 35%,transparent)'+(best?';background:color-mix(in srgb,'+col+' 13%,transparent);border-left:3px solid '+col:'')+'">'
+          return '<div class="sc2l" style="display:flex;align-items:center;gap:7px;padding:4px 6px;font-size:8px;border-top:1px solid color-mix(in srgb,var(--border) 35%,transparent)'+(best?';background:color-mix(in srgb,'+col+' 13%,transparent);border-left:3px solid '+col:'')+'">'
             +'<span style="flex:0 0 84px;font-weight:'+(best?'800':'700')+';color:'+col+';overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+_esS(m.model)+(best?' — winner (best cross-validated model)':'')+'">'+(best?'▸ ':'')+_esS(m.model)+'</span>'
             +'<span style="flex:1;position:relative;height:12px;background:var(--bg2);border-radius:3px;min-width:40px;cursor:help" title="'+_esS(m.model)+' — bar = PREDICTED '+$(m.predicted_best_pnl)+'; green line = REAL (verified backtest) '+$(m.ground_truth_pnl)+'; grey dashed = SEARCH BEST '+$(surr.sampled_best_pnl)+' (the bar to beat).">'
               +'<span style="position:absolute;left:0;top:0;height:100%;width:'+pw.toFixed(1)+'%;background:'+col+';opacity:.5;border-radius:3px"></span>'
@@ -37830,8 +37849,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
                         :('extrapolation guard (#91): the pick is in-range but in THIN territory - only '+(ex.neighbors!=null?ex.neighbors:'?')+' sampled configs sit nearby, so the predicted $ rests on few data points.');
               return '<span style="flex:0 0 16px;text-align:center;cursor:help;color:'+(isX?'#e0a04b':'var(--text5)')+';font-weight:700" title="'+t.replace(/"/g,'&quot;')+'">'+(isX?'⚠':'◌')+'</span>';})()
             +'</div>';};
-        const _scHdr='<div style="display:flex;align-items:center;gap:7px;font-size:7px;letter-spacing:.5px;color:var(--text5);padding:0 0 2px"><span style="flex:0 0 84px">MODEL</span><span style="flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">pred $ (bar) · real ▏green · search ┊grey</span><span style="flex:0 0 94px;text-align:right">pred → real</span><span style="flex:0 0 36px;text-align:right">R²</span><span style="flex:0 0 16px;text-align:center">beat</span><span style="flex:0 0 16px;text-align:center" title="extrapolation guard (#91): ⚠ = pick outside the sampled territory · ◌ = thin territory (few samples nearby) · blank = solidly inside">terr</span></div>';
-        const cardsRow='<div style="background:var(--bg1);border-radius:8px;padding:8px 10px;margin-bottom:10px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span style="font-size:8px;font-weight:700;letter-spacing:.5px;color:var(--text3)">MODEL PICKS <span style="font-weight:400;color:var(--text5)">— ▸ highlighted = winner</span></span><span style="margin-left:auto"></span>'+statusIc+'</div><div style="overflow-x:auto"><div style="min-width:300px">'+_scHdr+models.map(_scRow).join('')+'</div></div></div>';   /* a column under 300 px scrolls this small table instead of letting it run off the card */
+        const _scHdr='<div class="sc2l" style="display:flex;align-items:center;gap:7px;font-size:7px;letter-spacing:.5px;color:var(--text5);padding:0 0 2px"><span style="flex:0 0 84px">MODEL</span><span style="flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">pred $ (bar) · real ▏green · search ┊grey</span><span style="flex:0 0 94px;text-align:right">pred → real</span><span style="flex:0 0 36px;text-align:right">R²</span><span style="flex:0 0 16px;text-align:center">beat</span><span style="flex:0 0 16px;text-align:center" title="extrapolation guard (#91): ⚠ = pick outside the sampled territory · ◌ = thin territory (few samples nearby) · blank = solidly inside">terr</span></div>';
+        const cardsRow='<div style="background:var(--bg1);border-radius:8px;padding:8px 10px;margin-bottom:10px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span style="font-size:8px;font-weight:700;letter-spacing:.5px;color:var(--text3)">MODEL PICKS <span style="font-weight:400;color:var(--text5)">— ▸ highlighted = winner</span></span><span style="margin-left:auto"></span>'+statusIc+'</div><div style="overflow-x:auto"><div style="min-width:min(300px,100%)">'+_scHdr+models.map(_scRow).join('')+'</div></div></div>';   /* a column under 300 px scrolls this small table instead of letting it run off the card */
         const ks2=ksKeys.map(k=>({k:k,m:(surr.knob_screen[k]&&surr.knob_screen[k].probe_margin!=null)?+surr.knob_screen[k].probe_margin:null,v:(surr.knob_screen[k]&&surr.knob_screen[k].verdict)||'weak',note:_fullTip(surr.knob_screen[k])})).filter(x=>x.m!=null).sort((a,b)=>b.m-a.m);
         let knob2='';
         if(ks2.length){const mmax=Math.max.apply(null,ks2.map(x=>Math.abs(x.m)).concat([0.05]));
@@ -39534,6 +39553,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       //   preferred here, so the chip, the CAUTIONS strip and the section-3 pass/warn/flag
       //   counts are all built from measured figures on the FIRST paint of every later render
       //   instead of flashing the sampled wording and being corrected a moment later.
+      if(!window._concExactLd){window._concExactLd=1;try{window._concExact=Object.assign(JSON.parse(localStorage.getItem('el_concExact')||'{}'),window._concExact||{});}catch(_le){}}
       const _cc=((window._concExact||{})[String(d.id!=null?d.id:'')])||concStats(d.win_dist,mlt,d.trade_conc,_ccNet,_ccN);
       // THE CHIP SHOWS WHENEVER THERE IS A READ AT ALL. It used to be suppressed on the
       //   'info' state, which was fine when info meant 'net is not positive' - and wrong
@@ -65535,7 +65555,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   Only the chip's text and three colours are touched - never the element - so the
           //   click-to-expand handler bound on it during the render pass survives.
           if(_capped||cc.half==null||!isFinite(cc.s5))return;
-          if(rid)(window._concExact=window._concExact||{})[rid]=cc;
+          if(rid){(window._concExact=window._concExact||{})[rid]=cc;
+            // sweep 12-15: kept on this device too - the ROBUSTNESS count read 6 pass / 4 warn once the card had measured, then 7 / 3 again after a
+            //   reload (the sampled reading came back). Small stats only (no per-trade rank list), newest 80 runs.
+            try{const _cs=Object.assign({},cc);delete _cs.rank;const _j=JSON.stringify(_cs);if(_j.length<20000){const _k='el_concExact',_m=JSON.parse(localStorage.getItem(_k)||'{}');delete _m[rid];_m[rid]=_cs;
+              const _ks=Object.keys(_m);while(_ks.length>80)delete _m[_ks.shift()];localStorage.setItem(_k,JSON.stringify(_m));}}catch(_le){}}
           const _cTxt='half the profit came from '+cc.half.toLocaleString()+' of '+cc.halfOf.toLocaleString()+' trades';
           const _cCol=cc.st==='bad'?'var(--red)':cc.st==='warn'?'var(--yellow)':cc.st==='ok'?'var(--green)':'var(--text4)';
           content.querySelectorAll('[data-diagchip="conc"]').forEach(ch=>{
@@ -65668,7 +65692,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           content.querySelectorAll('th[data-mtxcol],td[data-mtxcol]').forEach(c=>{if(c.getAttribute('data-mtxcol')===_dkey)c.style.background='color-mix(in srgb,var(--yellow) 14%,transparent)';});}}catch(_dme){}
       content.querySelectorAll('th[data-mtxcol],td[data-mtxcol]').forEach(c=>{const k=c.getAttribute('data-mtxcol');if(k)_1aClick(c,k);});
       try{_1aBarsFill(content);}catch(_bfe){}
-      try{_fpxFit(content);}catch(_fpe){}try{_svgTextStd(content);}catch(_ste){}
+      try{_fpxFit(content);}catch(_fpe){}try{_svgTextStd(content);}catch(_ste){}try{_p3LblFix(content);}catch(_plf){}
       try{_1aXhBind(content);}catch(_xhe){}
       // 1A card TRADES tab → the standalone blotter modal (payload = the SAME data-eqblot the
       // expanded 1A reads; no chart expansion involved).
