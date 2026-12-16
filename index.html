@@ -2875,7 +2875,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='97.23';
+const VERSION='97.24';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -11260,7 +11260,14 @@ function _qqqExecEnsureLive(){
 //    window.__qbNowMs (a number) stands in for the clock in tools/webull_board_probe.py only.
 function qbNowMs(){const o=window.__qbNowMs;return (typeof o==='number'&&isFinite(o))?o:Date.now();}
 let _qbNyFmt=null;
+// ledger sweep 12-16 (speed): the same stamps are read on every WEBULL draw - formatToParts is the cost, so each answer is kept (a copy
+//   is handed out: a caller may change its own)
+const _qbNyM=new Map();
 function qbNyParts(ms){
+  const hit=_qbNyM.get(ms);if(hit)return Object.assign({},hit);
+  const r=_qbNyParts0(ms);if(_qbNyM.size>20000)_qbNyM.clear();_qbNyM.set(ms,r);return Object.assign({},r);
+}
+function _qbNyParts0(ms){
   if(!_qbNyFmt)_qbNyFmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
   const o={};_qbNyFmt.formatToParts(new Date(ms)).forEach(p=>{o[p.type]=p.value;});
   const h=(+o.hour)%24,mi=+o.minute,s=+o.second;
@@ -55512,8 +55519,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const qpErr=window._qqqPaperErr;
         const qpLoading=window._qqqPaperLoading;
         const naSm=v=>(v===null||v===undefined||v==='')?'n/a':v;
-        const qpFmtET=(iso)=>{if(!iso)return 'n/a';try{return new Date(iso).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})+' ET';}catch(e){return String(iso);}};
-        const qpFmtETTime=(iso)=>{if(!iso)return 'n/a';try{return new Date(iso).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});}catch(e){return String(iso);}};
+        // ledger sweep 12-16 (speed): toLocaleString with options builds a new formatter on every call (~13 ms a WEBULL draw); one kept
+        //   formatter, same options = the same text ('Invalid Date' kept for a stamp that does not parse)
+        const _qpEtF=window._qpEtF||(window._qpEtF=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}));
+        const _qpEt=iso=>{const d=new Date(iso);return isNaN(d.getTime())?'Invalid Date':_qpEtF.format(d);};
+        const qpFmtET=(iso)=>{if(!iso)return 'n/a';try{return _qpEt(iso)+' ET';}catch(e){return String(iso);}};
+        const qpFmtETTime=(iso)=>{if(!iso)return 'n/a';try{return _qpEt(iso);}catch(e){return String(iso);}};
         const qpMoney=v=>(v===null||v===undefined||isNaN(v))?'n/a':('$'+Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}));
         const qpNum=(v,d)=>(v===null||v===undefined||isNaN(v))?'n/a':Number(v).toFixed(d===undefined?0:d);
         const LEGS_QP=[['ORB_234','ORB'],['ENGUQ_149','ENGU-Q'],['NOISE_243','NOISE']];
@@ -56139,6 +56150,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             if(qeRepriced(t))c.rep++;const v=qbFpV(t);
             if(v){if(v.band)c.band++;if(v.omr)c.omr++;}else if(qeParityFailed(t))c.par++;
             if(t.book_only){const k=t.book_only_kind||'';if(k==='broker')c.bob++;else if(k==='infra')c.boi++;else c.bo++;}});
+          // owner 11-20: today's feed verdict is provisional until the close - never hatch a day still trading (the clock read once, not per day)
+          const _etNow=(()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());}catch(e){return '';}})();
           Object.keys(fl).concat(Object.keys(feedByDate)).forEach(d=>{
             const c=fl[d]||{rep:0,par:0,band:0,omr:0,bo:0,bob:0,boi:0},fd=feedByDate[d],why=[];
             if(c.rep)why.push({k:'tape_reprice',t:c.rep+' priced from the 1-minute tape (the adapter could not mark the exit)'});
@@ -56148,8 +56161,6 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             if(c.bob)why.push({k:'book_only_broker',t:c.bob+' refused by the broker (book only)'});
             if(c.boi)why.push({k:'book_only_infra',t:c.boi+' never sent - our system failed (book only)'});
             if(c.bo)why.push({k:'book_only',t:c.bo+' never reached the broker (book only)'});
-            // owner 11-20: today's feed verdict is provisional until the close - never hatch a day still trading
-            const _etNow=(()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());}catch(e){return '';}})();
             const _live=_etNow.slice(0,10)===d&&_etNow.slice(12)<'16:10';
             if(fd&&fd.valid===false&&!_live&&(!cut||d>=cut))why.push({k:'feed_invalid',t:'FEED INVALID'+(fd.note?(': '+esc(fd.note)):'')});
             if(why.length)out[d]=why;
@@ -59485,10 +59496,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       // ledger sweep 12-14 (perf): a pure function of the stamp, asked twice per trade on every NT8 redraw (two time-zone formatters each) - remembered
       const _etKeyM=window._etKeyM||(window._etKeyM=new Map());
       const _etKey=sec=>{if(!sec)return '';const hit=_etKeyM.get(sec);if(hit!==undefined)return hit;const v=_etKey0(sec);if(_etKeyM.size>20000)_etKeyM.clear();_etKeyM.set(sec,v);return v;};
+      // ledger sweep 12-16 (speed): kept formatters, same options as toLocaleDateString / toLocaleTimeString (each of those built a new one: the
+      //   first NT8 draw after a load asked ~400 of them)
+      const _etDF=window._etDF||(window._etDF=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'}));
+      const _etHF=window._etHF||(window._etHF=new Intl.DateTimeFormat('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',hour12:false}));
       const _etKey0=sec=>{try{
-        const d=new Date(sec*1000);
-        const day=d.toLocaleDateString('en-CA',{timeZone:'America/New_York'});
-        const hm=d.toLocaleTimeString('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',hour12:false});
+        const d=new Date(sec*1000);if(isNaN(d.getTime()))return 'Invalid Date Invalid Date';
+        const day=_etDF.format(d);
+        const hm=_etHF.format(d);
         return day+' '+hm;}catch(e){return '';}};
       const _pCandleRows=[];window._paperCandleRows=_pCandleRows;
       // ── WHICH ENGINES PICKED UP THIS TRADE (owner 2026-08-15: "annotate which engines
@@ -59607,7 +59622,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         // the New York HH:MM:SS of an epoch-seconds stamp (the shared close order reads a time of day as text)
         const _hmsM=window._hmsM||(window._hmsM=new Map());
         const hms=sec=>{if(!sec)return '';const hit=_hmsM.get(sec);if(hit!==undefined)return hit;const v=hms0(sec);if(_hmsM.size>20000)_hmsM.clear();_hmsM.set(sec,v);return v;};
-        const hms0=sec=>{try{return new Date(sec*1000).toLocaleTimeString('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});}catch(e){return '';}};
+        const _hmsF=window._hmsF||(window._hmsF=new Intl.DateTimeFormat('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}));   // one kept formatter (12-16 speed)
+        const hms0=sec=>{try{const d=new Date(sec*1000);return isNaN(d.getTime())?'Invalid Date':_hmsF.format(d);}catch(e){return '';}};
         // a trade doc as the frame reads it. The runner writes the side as +1 / -1 and both times as epoch SECONDS, so the side, the
         // times of day, the hold (seconds) and the close day (in exitDate, as section 1 of the contract says) are mapped in here
         const mk=t=>{
