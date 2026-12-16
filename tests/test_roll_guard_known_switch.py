@@ -84,9 +84,10 @@ def test_it_is_still_DETECTED_just_not_refused(root, switch_et, body):
 # ------------------------------------------------------------- what must STILL be refused
 
 def test_an_unrecorded_switch_in_a_future_window_still_blocks():
-    """December 2026 is not in the table yet. Until roll_watch measures it that evening,
-    a carry-sized jump inside a bar is exactly what the guard is for."""
-    times, o, c, v = _bars("2026-12-14 11:30", 380.0)
+    """March 2027 is not in the table yet (December 2026 was measured and recorded on
+    12-15). Until roll_watch measures it that evening, a carry-sized jump inside a bar
+    is exactly what the guard is for."""
+    times, o, c, v = _bars("2027-03-15 11:30", 380.0)
     hit = roll_guard.first_suspect_after(times, o, c, after_time=times[0],
                                          volumes=v, root="NQ", table_dir=TABLE_DIR)
     assert hit is not None and not hit.get("known")
