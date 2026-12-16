@@ -2874,7 +2874,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='97.21';
+const VERSION='97.22';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -4025,11 +4025,17 @@ const ASUB_ICON={lib:'◫',exec:'▸',exec2:'▸',runs:'▦',rank:'▤',cmp:'◧
 const DEFAULT_SETUPS=['—','Breakout','Pullback','Reversal','Trend','Gap Fill','VWAP','S/D Zone','Momentum','ICT','Order Block','FVG'];
 // owner 10-12 ('what happened to all the setups i annotated'): the saved setup list is per device (el_setups), so a device without
 // ENGU / CBU / ... drew a stored ENGU as '—' in every picker. The options are now that list + every setup stored on a trade + this one.
+// ledger sweep 12-16 (speed): the REAL table asks this once per row (twice in FULL), and each call walked every trade - 116 rows x every
+//   trade on ALL. The list without the row's own value is kept for 250 ms (one redraw) and rebuilt when the trades or setups change.
+let _setupOptsM=null;
 function setupOpts(cur){
-  const out=[],seen={},add=v=>{v=String(v==null?'':v);if(!v||seen[v])return;seen[v]=1;out.push(v);};
-  add('\u2014');(customSetups||[]).forEach(add);
-  try{(trades||[]).forEach(t=>{if(t&&t.setup)add(t.setup);});}catch(e){}
-  add(cur);return out;
+  const T=(typeof trades!=='undefined'&&trades)||[],C=customSetups||[];let M=_setupOptsM;
+  if(!M||M.t!==T||M.n!==T.length||M.c!==C||M.cn!==C.length||Date.now()-M.at>250){
+    const out=[],seen={},add=v=>{v=String(v==null?'':v);if(!v||seen[v])return;seen[v]=1;out.push(v);};
+    add('\u2014');C.forEach(add);
+    try{T.forEach(t=>{if(t&&t.setup)add(t.setup);});}catch(e){}
+    M=_setupOptsM={t:T,n:T.length,c:C,cn:C.length,at:Date.now(),out:out,seen:seen};}
+  const v=String(cur==null?'':cur);return (!v||M.seen[v])?M.out.slice():M.out.concat([v]);
 }
 const KPI_INFO={
   'WIN RATE':{info:'% of trades that are profitable. Must be paired with good R:R — a 40% WR can be profitable with 2R+.',warn:v=>v<0.4?'danger':v<0.5?'warn':null,msg:v=>v<0.4?'Win rate below 40% — review entries':'Below 50% — ensure R:R compensates'},
@@ -25767,8 +25773,14 @@ function _hmFrameCells(full){
 }
 // REAL's own table columns, after the common ones: SIMPLE = score, points, grade, setup, notes; FULL = every other column
 function _hmFrameCols(full){
-  const grade=t=>`<select class="inline-sel" data-hmfield="grade" data-hmid="${t.id}">${GRADES.map(g=>`<option${g===(t.grade||'—')?' selected':''}>${g}</option>`).join('')}</select>`;
-  const setup=t=>`<select class="inline-sel" data-hmfield="setup" data-hmid="${t.id}" title="${_hmEsc(t.setup||'')}">${setupOpts(t.setup).map(s=>`<option${s===(t.setup||'—')?' selected':''}>${s}</option>`).join('')}</select>`;
+  // ledger sweep 12-16 (speed): a closed select shows only its chosen option, but the table drew every option of every row (25 a row,
+  //   2,900 elements on ALL = 4 in 10 of the table). Now a row carries its chosen option and the longest one (the select keeps its width);
+  //   the full list goes in the moment the select is pressed, focused or keyed (_hmSelFill), before it opens.
+  const lz=(opts,cur)=>{if(opts.indexOf(cur)<0)return opts.map(o=>'<option>'+o+'</option>').join('');   // a value not in the list: as before
+    let lg='';opts.forEach(o=>{if(String(o).length>String(lg).length)lg=o;});
+    return '<option selected>'+cur+'</option>'+(lg!==cur?'<option>'+lg+'</option>':'');};
+  const grade=t=>`<select class="inline-sel" data-hmfield="grade" data-hmid="${t.id}" data-hmlz="grade">${lz(GRADES,t.grade||'—')}</select>`;
+  const setup=t=>`<select class="inline-sel" data-hmfield="setup" data-hmid="${t.id}" data-hmlz="setup" title="${_hmEsc(t.setup||'')}">${lz(setupOpts(t.setup),t.setup||'—')}</select>`;
   const ttl=t=>'title="'+_hmEsc(t.notes||'')+'"';
   if(!full){
     return [
@@ -26740,6 +26752,7 @@ function _hmWireTableUi(feedC){
     const extrasBtn=feedC.querySelector('#hm-table-extras');
     if(extrasBtn)extrasBtn.onclick=()=>{homeExtras=!homeExtras;renderApp();};
     feedC.querySelectorAll('.inline-sel').forEach(sel=>{
+      if(sel.dataset.hmlz){const f=()=>_hmSelFill(sel);sel.addEventListener('pointerdown',f);sel.addEventListener('mousedown',f);sel.addEventListener('focus',f);sel.addEventListener('keydown',f);}
       sel.onchange=async()=>{
         const field=sel.dataset.hmfield,id=sel.dataset.hmid,val=sel.value;
         sel.style.opacity='.5';
@@ -26763,6 +26776,12 @@ function _hmWireTableUi(feedC){
     feedC.querySelectorAll('[data-hmdel]').forEach(td=>{td.onclick=(e)=>{e.stopPropagation();deleteTrade(td.dataset.hmdel);};});
 }
 // wires a drawn frame: the TABLE cells, or the chart glyphs on the LIST rows
+// the REAL table's grade / setup selects carry only their chosen option until used (see _hmFrameCols): the whole list, same order,
+//   same chosen value, goes in here
+function _hmSelFill(sel){try{const k=sel&&sel.dataset.hmlz;if(!k)return;delete sel.dataset.hmlz;
+  if(sel.options.length>2)return;   // already the whole list (a value that is not in it)
+  const cur=sel.value,opts=k==='grade'?GRADES:setupOpts(cur==='—'?'':cur);
+  sel.innerHTML=opts.map(o=>'<option'+(o===cur?' selected':'')+'>'+o+'</option>').join('');sel.value=cur;}catch(e){}}
 function _hmWireFrame(feedC){
   if(homeView==='table'){_hmPinColumns(feedC);_hmWireTableUi(feedC);return;}
   feedC.querySelectorAll('[data-hmcandle]').forEach(g=>{
@@ -26776,16 +26795,23 @@ function _hmRenderHome(content){
   const rangeTrades=_hmTradesInRange(trades,homeRange);
   const rangeStats=calcStats(rangeTrades);
   const list=_hmFeedList();
-  // the candle viewer's PREV / NEXT walk your futures trades in the order the ledger shows them
-  try{window._hmCandleRows=_hmFrameRows(list).map(t=>window._hmCandleRow?window._hmCandleRow(t):null).filter(Boolean);
-    const _seen=new Set(window._hmCandleRows.map(r=>r._tid));
-    trades.forEach(t=>{if(!_seen.has(String(t.id))){const r=window._hmCandleRow?window._hmCandleRow(t):null;if(r)window._hmCandleRows.push(r);}});
-    _hmMissedSorted().forEach(m=>{const r=window._hmMissedCandleRow?window._hmMissedCandleRow(m):null;if(r)window._hmCandleRows.push(r);});}catch(_e){window._hmCandleRows=[];}
+  _hmCandleRowsSet(list);
   // an open chart window redraws its POINTS chip from the same trades this render draws the ledger from
   try{if(window._cndlPtsRefresh)window._cndlPtsRefresh();}catch(_e){}
   // LEDGER step 11: the board is built in ONE fixed order (_hmPageHtml)
   content.innerHTML=_hmPageHtml(list,rangeStats,rangeTrades);
-
+  _hmWireHome(content,false);
+}
+// the candle viewer's PREV / NEXT walk your futures trades in the order the ledger shows them
+function _hmCandleRowsSet(list){
+  try{window._hmCandleRows=_hmFrameRows(list).map(t=>window._hmCandleRow?window._hmCandleRow(t):null).filter(Boolean);
+    const _seen=new Set(window._hmCandleRows.map(r=>r._tid));
+    trades.forEach(t=>{if(!_seen.has(String(t.id))){const r=window._hmCandleRow?window._hmCandleRow(t):null;if(r)window._hmCandleRows.push(r);}});
+    _hmMissedSorted().forEach(m=>{const r=window._hmMissedCandleRow?window._hmMissedCandleRow(m):null;if(r)window._hmCandleRows.push(r);});}catch(_e){window._hmCandleRows=[];}
+}
+// ledger sweep 12-16 (speed): every control of the board is wired here. part = the root is only the trade list (#hm-feed-container),
+//   redrawn on its own by _hmListRedraw: the controls outside it keep the handlers they already have, the chart is not redrawn.
+function _hmWireHome(content,part){
   content.querySelectorAll('[data-hmrange]').forEach(b=>{b.onclick=()=>{homeRange=b.dataset.hmrange;window._hmNote=null;renderApp();};});
   content.querySelectorAll('[data-hmmode]').forEach(b=>{b.onclick=()=>{homeChartMode=b.dataset.hmmode;renderApp();};});
   content.querySelectorAll('[data-hmprice]').forEach(b=>{b.onclick=()=>{if(window._lwMulti)window._lwMulti();else if(window._lwBrowse)window._lwBrowse();};});
@@ -26827,12 +26853,12 @@ function _hmRenderHome(content){
   if(homeNewTradeOpen)_hmWireNewTradeForm();
   _hmWireJournalSection(content);
 
-  const feedC=content.querySelector('#hm-feed-container');
+  const feedC=part?content:content.querySelector('#hm-feed-container');
   // the shared trade list frame (LEDGER unify step 8) is already drawn into #hm-feed-container
   ledgerTradeListWire(content,{id:'hm',
     onCharts:()=>renderApp(),
     onChip:c=>{homeChip=c;renderApp();},
-    onView:v=>{window._hmJumpPrevView=null;homeView=(v==='table')?'table':'feed';renderApp();},
+    onView:v=>{window._hmJumpPrevView=null;homeView=(v==='table')?'table':'feed';if(!_hmListRedraw())renderApp();},
     onRow:rid=>{homeSheetId=rid;_hmSyncPanel();}});
   _hmWireFrame(feedC);
   // Empty-state buttons (_hmEmptyStateHtml) and the toolbar's MORE OUTSIDE link.
@@ -26844,15 +26870,29 @@ function _hmRenderHome(content){
   const _hmNoteEl=content.querySelector('#hm-note');
   if(_hmNoteEl&&window._hmNote)setTimeout(()=>{if(_hmNoteEl.isConnected)_hmNoteEl.remove();},Math.max(0,window._hmNote.until-Date.now()));
 
-  _hmRenderChartInto(content);
+  if(!part)_hmRenderChartInto(content);
 
   // LEDGER step 9: the shared trade panel (in <body>, outside this redraw) is made to match homeSheetId
   _hmSyncPanel();
   // Filled in the same pass (it is pure local math): the old 100ms delay painted a short
   // "Loading insights..." box first, then grew it ~300px, shoving the table down after every edit.
-  if(document.getElementById('overview-ai-output'))runOverviewAI();
+  if(!part&&document.getElementById('overview-ai-output'))runOverviewAI();
   _hmRestoreFocus(); // the field that had the cursor before this redraw gets it back
 }
+// ledger sweep 12-16 (speed): LIST <-> TABLE changes only the trade list, but rebuilt the whole board (chart, calendar, hero, the top
+//   bar): REAL TABLE on ALL was one 250-330 ms task. Now only #hm-feed-container is built again and wired; anything unexpected = the full
+//   redraw as before. window._hmNoPartial=1 turns it off.
+function _hmListRedraw(){try{
+  if(window._hmNoPartial||activeTab!=='home')return false;
+  const app=document.getElementById('app'),content=app&&app.querySelector('.content'),old=content&&content.querySelector('#hm-feed-container');
+  if(!old)return false;
+  try{_hmBeforeRender();}catch(e){}
+  const list=_hmFeedList();_hmCandleRowsSet(list);
+  const T=document.createElement('template');T.innerHTML=_hmFrameBlockHtml(list);const nu=T.content.firstElementChild;
+  if(!nu||nu.id!=='hm-feed-container'||T.content.childElementCount!==1)return false;
+  old.replaceWith(nu);_hmWireHome(nu,true);try{_saveView();}catch(e){}
+  window._hmPartialN=(window._hmPartialN||0)+1;return true;
+}catch(e){console.warn('[ledger] list-only redraw failed, full redraw',e);return false;}}
 
 // LAST MANUAL IMPORT RESULT (2026-09-26). The box under MANUAL IMPORT (the summary, a held
 // file's time-zone question, drift warnings) is kept here, not in the DOM. Every trade a drop
