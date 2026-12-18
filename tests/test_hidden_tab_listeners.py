@@ -74,8 +74,12 @@ def test_becoming_visible_resumes_at_once_and_cancels_a_pending_pause():
 
 def test_the_registry_wraps_the_prototype_so_no_listener_is_missed():
     s = src()
-    assert "wrapReg(DR);wrapReg(Q);" in s, "document AND query listeners"
-    assert s.index("wrapSnap(DR);wrapSnap(Q);") < s.index("wrapReg(DR);wrapReg(Q);"), \
+    # since 12-15 the wrapper is told which kind it wraps, because "would the PC store answer
+    # this one" is asked differently for a document and a query (_elServes)
+    both = "wrapReg(DR,true);wrapReg(Q,false);"
+    assert "const wrapReg=(P,isDoc)=>" in s
+    assert both in s, "document AND query listeners, each named for what it is"
+    assert s.index("wrapSnap(DR);wrapSnap(Q);") < s.index(both), \
         "the registry sits ON TOP of the read counter, so counted reads stay counted"
 
 

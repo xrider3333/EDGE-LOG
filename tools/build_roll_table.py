@@ -15,9 +15,10 @@ recovered from `databento_raw` by the max-volume-per-UTC-day rule. This script t
      2026-06-14 18:10 and 2026-09-13 18:10 are ordinary weekend gaps on the still-June and
      still-September contract - NOT rolls. Leaving them in would back-adjust 412 and -384.5
      points of real weekend price move out of the series.
-  2. **The four real 2026 tail switches are added**, which the raw feed cannot see because it
-     stops on 2026-06-07. They are IN-BAR: the switch happened inside a single bar, so the
-     bar opens on one contract and closes on the next.
+  2. **The six real 2026 tail switches are added**, which the raw feed cannot see because it
+     stops on 2026-06-07. June and September are IN-BAR: the switch happened inside a single
+     bar, so the bar opens on one contract and closes on the next. December was timed to the
+     minute (MID_SESSION): it fell between two 1-minute bars.
   3. **Explicit not-a-roll rows** for the tail events that look like rolls, so a future reader
      does not have to re-litigate them.
 
@@ -59,10 +60,16 @@ COLUMNS = ["root", "old", "new", "switch_sec", "switch_et", "offset_pts", "offse
 # Figures and reasoning: ROLL_AUDIT.md 2.7 (the event table and the "Offsets (V)" notes).
 # ---------------------------------------------------------------------------------------
 
-# Real switches, inside a single bar. `offset_pts` is the central estimate and
-# `offset_ci_pts` the range the two independent methods agree on.
+# Real switches, inside a single bar unless the entry says otherwise. `offset_pts` is the
+# central estimate and `offset_ci_pts` the range the two independent methods agree on.
+#
+# A NEW SWITCH GOES HERE TOO, not only into the csv. `tools/roll_watch.py --append` and a hand
+# edit both write tools/data/rolls_<root>.csv alone; until the same row is in this list, the
+# next plain run of this script rewrites the csv WITHOUT it and the switch is lost (the
+# December 2026 rows were in that state from 12-15 to 12-18). `--check` says so.
 TAIL_ROLLS = [
     # root, ET timestamp of the bar the switch happened inside, old, new, offset, ci, source, note
+    # [, status (default "estimated") [, kind (default "in_bar")]]
     ("NQ", "2026-06-15 03:30", "NQM6", "NQU6", 293.0, "288..300", "cross_root",
      "In-bar: the 03:30 ET bar opens 30,252.00 and closes 30,563.00 on 5m (24h masters only; "
      "on RTH masters this switch falls cleanly between the 06-12 close and the 06-15 open). "
@@ -85,6 +92,20 @@ TAIL_ROLLS = [
      "on 5m. MEASURED 2026-09-28 by tools/roll_watch.py: the master-minus-capture spread is "
      "flat at 0.00 over the 600 minutes before and +67.75 over the 539 after, with a p5..p95 "
      "width of 0.50. This confirms the original estimate to the tick.", "measured"),
+    ("NQ", "2026-12-14 11:31", "NQZ6", "NQH7", 278.75, "275.25..282.75", "capture_spread",
+     "Yahoo switched between two 1-minute bars at 11:31 ET; on 5m it lands inside the 11:30 ET "
+     "5m RTH bar (open 26,487.50, close 26,681.25), which roll_guard refused 12-14. MEASURED "
+     "2026-12-15 by MANAGER (roll_watch method, master extended by the refresh path's own Yahoo "
+     "1m pull): master-minus-capture spread median -278.75 over 621 minutes before, 0.00 over "
+     "260 after (p5..p95 before -282.75..-275.25). The NinjaTrader capture had already rolled "
+     "12-11. NQZ6/NQH7 from the quarterly cycle, not observed.", "measured", "mid_session"),
+    ("ES", "2026-12-14 05:31", "ESZ6", "ESH7", 63.75, "63.50..64.50", "capture_spread",
+     "Yahoo switched between two 1-minute bars at 05:31 ET; on 5m it lands inside the 05:30 ET "
+     "5m ETH bar (open 7,075.75, close 7,142.75), which roll_guard refused 12-14. MEASURED "
+     "2026-12-15 by MANAGER (roll_watch method, master extended by the refresh path's own Yahoo "
+     "1m pull): master-minus-capture spread median -63.75 over 679 minutes before, 0.00 over 628 "
+     "after (p5..p95 before -64.50..-63.50). The NinjaTrader capture had already rolled 12-11. "
+     "ESZ6/ESH7 from the quarterly cycle, not observed.", "measured", "mid_session"),
 ]
 
 # Events that look like rolls and are NOT. Recorded so nobody adjusts them out again.
@@ -177,11 +198,12 @@ def rows_for(root, src_dir=DATA):
         # The September 2026 pair were upgraded to `measured` on 2026-09-28; June cannot be,
         # because the NinjaTrader capture only starts 2026-06-23, after that switch.
         status = entry[8] if len(entry) > 8 else "estimated"
+        kind = entry[9] if len(entry) > 9 else "in_bar"
         if rt != root:
             continue
         out.append(dict(root=root, old=old, new=new, switch_sec=_et_to_sec(stamp),
                         switch_et=stamp, offset_pts="%.2f" % off, offset_ci_pts=ci,
-                        offset_sec=stamp, kind="in_bar", source=source,
+                        offset_sec=stamp, kind=kind, source=source,
                         status=status, note=note))
 
     for rt, stamp, kind, note in NOT_ROLLS:

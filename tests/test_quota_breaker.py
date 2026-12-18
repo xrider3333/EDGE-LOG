@@ -82,8 +82,27 @@ def test_a_held_listener_is_not_revived_by_looking_at_the_tab():
 
 
 def test_a_stopped_page_does_not_attach_new_listeners_either():
+    """Registered, not attached - unless the PC's own store will answer it, which costs no
+    Firestore read (12-15). That exception is only safe while three things hold: the question
+    asked is "does the PC store serve this", anything doubtful counts as NO, and a listener that
+    later has to move to Firestore on a stopped page is detached instead of moved."""
     s = src()
-    assert "if(_ls.paused||_lsQuota.dead){_ls.reg.add(e);}" in s
+    i = s.index("const wrapReg=")
+    reg = s[i:s.index("wrapReg(DR,true)", i)]
+    assert "if((_ls.paused||_lsQuota.dead)&&!_elServes(self,isDoc)){_ls.reg.add(e);}else{" in reg
+    assert reg.count("o.apply(self,args)") == 1, "no second way to attach around the check"
+
+    i = s.index("function _elServes(ref,isDoc)")
+    serves = s[i:s.index("function _elCall(", i)]
+    assert serves.count("_elCovers(") == 2 and serves.count("_elMine(") == 2, \
+        "both a document and a query must be this account's, in a collection the PC store covers"
+    assert "catch(e){return false;}" in serves, "a question that fails is a NO"
+
+    i = s.index("function _elGoFs(e)")
+    go = s[i:s.index("function _elFsBack()", i)]
+    stopped = go.index("(_ls.paused||_lsQuota.dead)")
+    assert "r.unsub=null;return;}" in go[stopped:go.index("e.fsAttach()")], \
+        "a stopped page never opens the Firestore listener behind a PC-served one"
 
 
 def test_the_way_back_is_a_click_or_the_pacific_reset():

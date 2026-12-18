@@ -277,7 +277,14 @@ def test_latency_stamps_and_webull_times(monkeypatch):
     qe._stash_order_times(resp, "C1", "S1")
     t = qe._order_times_for({"signal_id": "S1"})
     assert t == {"place_ts": round(CLOSE + 0.3, 3), "fill_ts": round(CLOSE + 0.9, 3)}
-    assert "fill_ts" in qe.BROKER_ORDER_COLS and qe.BROKER_ORDER_COLS[-6] == "bar_end_ts"
+    # The six stamps stay one block, in order, straight after the 11-04 latency columns. Counted from
+    # what is BEFORE them, never from the end: the rule is append-only, so later columns (combined_id,
+    # 12-15) go after the block and must not fail this - a column inserted before or inside it must.
+    cols = qe.BROKER_ORDER_COLS
+    i = cols.index("bar_end_ts")
+    assert cols[i - 1] == "fill_seen_et" and i == 20
+    assert cols[i:i + 6] == ["bar_end_ts", "decision_ts", "send_ts", "ack_ts", "place_ts", "fill_ts"]
+    assert set(st) <= set(cols), "every stamp has a column to land in"
 
 
 def test_daily_latency_line():

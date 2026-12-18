@@ -19,6 +19,8 @@ import urllib.request
 
 import pytest
 
+from _threadwait import join_done
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "tools"))
 import fs_mirror  # noqa: E402
@@ -88,10 +90,11 @@ def test_stamp_loop_renews_between_publisher_passes(store):
     t = threading.Thread(target=S._stamp_loop, args=(feed, stop, 0.05), daemon=True)
     t.start()
     time.sleep(0.4)
+    stopped = time.time()
     stop.set()
-    t.join(5)
+    assert join_done(t), "the stamp loop must end when it is told to stop"
     r = store.execute("SELECT at FROM live WHERE coll='meta'").fetchone()
-    assert r and time.time() - r["at"] < 2
+    assert r and stopped - r["at"] < 2                              # from the stop, so a slow join is not a stale stamp
 
 
 def test_probe_and_ping(store):
@@ -117,7 +120,7 @@ def test_guard_launches_then_falls_back_and_leaves_a_live_store_alone(store):
                     probe_fn=lambda p: next(answers), serve_fn=lambda: served.append(1) or object())
     time.sleep(0.5)
     stop.set()
-    t.join(5)
+    assert join_done(t), "the guard must end when it is told to stop"
     assert launched == [1]                                          # once per RELAUNCH_EVERY
     assert served == [1] and st["srv"] is not None                  # then the runner serves 8791
     assert any("RUNNER serves 8791" in m for m in said)
@@ -127,7 +130,7 @@ def test_guard_launches_then_falls_back_and_leaves_a_live_store_alone(store):
                       grace=0.0, probe_fn=lambda p: "standalone", serve_fn=lambda: served2.append(1))
     time.sleep(0.2)
     stop2.set()
-    t2.join(5)
+    assert join_done(t2), "the guard must end when it is told to stop"
     assert launched2 == [] and served2 == [] and st2["srv"] is None
 
 

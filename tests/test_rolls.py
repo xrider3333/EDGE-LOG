@@ -94,9 +94,10 @@ def test_row_and_status_counts_per_root():
     or the exact/estimated split ever moves without anyone noticing, that decision is made on
     stale assumptions - this pins the exact numbers ROLL_AUDIT.md counted by hand."""
     neg_counts = {"NQ": 33, "ES": 39}
+    december = {"NQ": "2026-12-14 11:31", "ES": "2026-12-14 05:31"}
     for root, neg_expected in neg_counts.items():
         table = rolls.load_table(root)
-        assert len(table) == 71, "%s: expected 66 real + 5 not-a-roll = 71 rows" % root
+        assert len(table) == 72, "%s: expected 67 real + 5 not-a-roll = 72 rows" % root
 
         not_a_roll = [r for r in table if r["kind"] == "not_a_roll"]
         assert len(not_a_roll) == 5
@@ -104,7 +105,7 @@ def test_row_and_status_counts_per_root():
             assert r["offset_pts"] == 0.0, "a not-a-roll row must never carry a real offset"
 
         real = rolls.real_switches(root)
-        assert len(real) == 66
+        assert len(real) == 67
         assert all(r["kind"] != "not_a_roll" for r in real), (
             "real_switches() must exclude every not-a-roll row")
 
@@ -115,11 +116,14 @@ def test_row_and_status_counts_per_root():
         # 2026-09-28: the September pair were MEASURED against the NinjaTrader capture and are
         # no longer estimates. Only the June pair remains estimated, and always will - the
         # capture starts 2026-06-23, after that switch, so nothing we hold can measure it.
-        assert len(measured) == 1, "%s: the September 2026 switch should be measured" % root
+        # 2026-12-15: the December 2026 pair were measured the same way, to the minute, so they
+        # are mid_session rather than in_bar. NQ and ES switched six hours apart.
+        assert len(measured) == 2, "%s: September and December 2026 should be measured" % root
         assert len(estimated) == 1, "%s: only June 2026 should still be an estimate" % root
         assert estimated[0]["switch_et"].startswith("2026-06")
-        assert measured[0]["switch_et"] == "2026-09-14 11:30"
-        assert rolls.is_trustworthy(measured[0]) and rolls.is_trustworthy(exact[0])
+        assert [(r["switch_et"], r["kind"]) for r in measured] == [
+            ("2026-09-14 11:30", "in_bar"), (december[root], "mid_session")]
+        assert all(rolls.is_trustworthy(r) for r in measured) and rolls.is_trustworthy(exact[0])
         assert not rolls.is_trustworthy(estimated[0])
 
         neg = [r for r in exact if r["offset_pts"] < 0]
@@ -449,7 +453,7 @@ def test_table_cache_does_not_leak_between_table_dirs(tmp_path):
     committed production table - and because both answer to the same root name, nothing
     downstream would notice until the numbers were already wrong."""
     real = rolls.load_table("NQ")               # primes the cache for the real table first
-    assert len(real) == 71
+    assert len(real) == 72
 
     _write_roll_table(tmp_path, "NQ", [_row("NQ", 999_999 * 3600, 42.0, kind="mid_session")])
     custom = rolls.load_table("NQ", table_dir=str(tmp_path))
@@ -458,7 +462,7 @@ def test_table_cache_does_not_leak_between_table_dirs(tmp_path):
 
     # reading the differently-keyed table must not have disturbed the real one
     assert rolls.load_table("NQ") is real
-    assert len(rolls.load_table("NQ")) == 71
+    assert len(rolls.load_table("NQ")) == 72
 
 
 # ── 13. degenerate input does not raise ────────────────────────────────────────────────
