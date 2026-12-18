@@ -2896,7 +2896,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
-{v:'97.31',date:'2026-12-18',notes:['EXPLORE: a click on a scrolled table builds its rows once, not twice, and scrolling no longer rebuilds them on every frame','EXPLORE: the stacked layout is sized once per click']},
+{v:'97.31',date:'2026-12-18',notes:['EXPLORE: a click on a scrolled table builds its rows once, not twice, and scrolling no longer rebuilds them on every frame','EXPLORE: the stacked layout is sized once per click','EXPLORE: a click answers first and the page redraws right after it, so the two no longer add up to one pause','EXPLORE: a redraw builds only the rows in view; the two layouts each remember their column widths, so switching between them is quicker']},
 {v:'97.29',date:'2026-12-18',notes:['RESULTS: a run report opens, switches and redraws faster. The top of the report comes first, the configuration section right after it. Nothing looks different.']},
 {v:'97.28',date:'2026-12-18',notes:['EXPLORE: a click redraws only what it changes - a sort leaves the chart alone, an axis leaves the rows alone','EXPLORE: dropping a dragged column no longer puts back settings changed since the page opened','EXPLORE: deep in a long table the rows on screen no longer jump by about a dozen when the page redraws']},
 {v:'97.26',date:'2026-12-18',notes:['CHART: right-click a candle (Alt + M, long-press on a phone) to save a note on it: Should have traded or Look at this. It shows on every chart of that market; click the marker to edit or delete.','Alt + click expands a chart, Alt + click again or Esc puts it back. Page notes moved to Ctrl + Alt + click.']},
@@ -46828,6 +46828,10 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   layout - every cell of every row measured - and again after the fit pass fixes the widths. Drawn straight
         //   at the widths the last fit gave it at this window width, layout and column mode, it is laid out ONCE, in
         //   fixed layout, and the fit pass finds nothing to change. A column the last fit never saw keeps the old way.
+        // (speed sweep 12-18) ...and each layout (side by side, stacked) keeps its own last fit: going back to one draws it at the widths it had,
+        //   pinned-column rules included, instead of fitting it and laying the board out again
+        {const L0=window._reFitLast,B=L0&&L0.split!==_reSplit&&window._reFitBy&&window._reFitBy[_reSplit?1:0];
+          if(B&&B.vw===(window.innerWidth||0)&&B.all===_reFull){window._reFitLast=B;window._reFitWrap=B.wrap;const c=document.getElementById('reFitCss');if(c&&c.textContent!==B.css)c.textContent=B.css;}}
         const _reFitC=(function(){const L=window._reFitLast||null;
           return (L&&L.cw&&L.tot>0&&L.vw===(window.innerWidth||0)&&L.split===_reSplit&&L.all===_reFull)?L:null;})();
         const _reTblSty=(_reFitC?('table-layout:fixed;width:'+_reFitC.tot+'px;'):'width:100%;')+((_reFull||(_reFitC&&_reFitC.stk))?'--restk:sticky;':'');
@@ -51574,9 +51578,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _reVBody=(key,list,gen)=>{
           const n=list.length,prev=window._reVTbl[key];
           const T={key:key,n:n,keys:list.map(o=>o.st.key+':'+o.r.n),ncol:_reNColsF(),h:(prev&&prev.h>4)?prev.h:21,hm:!!(prev&&prev.hm),vis:(prev&&prev.vis)||0,a:0,b:0,cache:new Array(n),full:(!_reVirt||n<=_reVN*3)};
-          T.html=function(first){
+          T.html=function(first,rows,lead){
             let a=0,b=n;
-            if(!T.full){a=Math.max(0,first-((T.vis>0)?Math.max(4,Math.floor((_reVN*3-T.vis)/2)):_reVN));   // the rows on screen sit in the middle of the window
+            if(!T.full&&rows>0){a=Math.max(0,first-lead);b=Math.min(n,a+rows);a=Math.max(0,Math.min(a,b-rows));}
+            else if(!T.full){a=Math.max(0,first-((T.vis>0)?Math.max(4,Math.floor((_reVN*3-T.vis)/2)):_reVN));   // the rows on screen sit in the middle of the window
               b=Math.min(n,a+_reVN*3);a=Math.max(0,Math.min(a,b-_reVN*3));}
             T.a=a;T.b=b;
             const sp=(h,w)=>(h>0)?('<tr data-revsp="'+w+'"><td colspan="'+T.ncol+'" style="padding:0;border:0;height:'+Math.round(h)+'px"></td></tr>'):'';
@@ -51586,7 +51591,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // (speed sweep 12-18) DRAWN WHERE THE TABLE IS SCROLLED TO. The rows at the top were built on every redraw and thrown away a frame later,
           //   when the scroll position came back and the rows there were built instead: two tables per click on a scrolled board
           const sp0=(window._reScrollSig===JSON.stringify([String(APREF.resLvl||''),String(APREF.resShow||''),String(APREF.resFilt||'')]))?(window._reScrollPos||{})['box:'+key]:null;
-          return T.html((sp0&&sp0.t>0&&T.hm)?Math.floor(sp0.t/T.h):0);};
+          // ...AND ONLY THE ROWS THE BOX SHOWS, plus 12 above and below: the first scroll builds the full window. A redraw laid out 69 rows
+          //   for a stacked box that shows 17
+          const cap=parseFloat(((_reSplit?window._reBoxMH:window._reBoxMHk)||{})[key])||_reBoxH(_reSplit?560:520),v0=Math.ceil(cap/T.h)+1,w0=(v0+24<_reVN*3)?(v0+24):0;
+          return T.html((sp0&&sp0.t>0&&T.hm)?Math.floor(sp0.t/T.h):0,w0,12);};
         const _reTile=(p,com)=>{
           const st=p.st,all=p.all,rows=p.rows,filtOut=p.filtOut,outSc=p.outSc;
           // (speed sweep 12-13) A CLOSED STUDY BUILDS NO ROWS. BY STUDY drew every row of all ~110 studies on each click and
@@ -51693,7 +51701,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +'<span style="margin-left:auto;font-size:8px;color:var(--text5)">'+_reEsc(st.disc||'')+'</span></div>'
             +'<div data-rebody="'+_reEsc(st.key)+'"'+(_lazy?' data-relazy="1"':'')+' style="'+(open?'':'display:none;')+'padding:0 0 11px">'
             +'<div style="font-size:9px;color:var(--text4);line-height:1.6;margin:0 0 7px;max-width:960px">'+_reEsc(st.sub)+'</div>'
-            +'<div data-rescroll="'+_reEsc(st.key)+'" data-remh0="'+_reBoxH(_reSplit?520:430)+'" style="position:relative;max-height:'+((_reSplit&&window._reBoxMH&&window._reBoxMH[st.key])||(_reBoxH(_reSplit?520:430)+'px'))+';overflow:auto;border:1px solid var(--border2);border-radius:8px"><table data-retbl="'+(_reFull?'all':'key')+'"'+(window._reFitWrap?' data-rxwrap':'')+' style="'+_reTblFix+_reTblSty+'border-collapse:separate;border-spacing:0;font-size:8.5px"><colgroup>'+_reColsOf(hd)+'</colgroup><thead>'+hd+'</thead><tbody>'+bodyRows+'</tbody></table></div>'
+            +'<div data-rescroll="'+_reEsc(st.key)+'" data-remh0="'+_reBoxH(_reSplit?520:430)+'" style="position:relative;max-height:'+((_reSplit&&window._reBoxMH&&window._reBoxMH[st.key])||(!_reSplit&&window._reBoxMHk&&window._reBoxMHk[st.key])||(_reBoxH(_reSplit?520:430)+'px'))+';overflow:auto;border:1px solid var(--border2);border-radius:8px"><table data-retbl="'+(_reFull?'all':'key')+'"'+(window._reFitWrap?' data-rxwrap':'')+' style="'+_reTblFix+_reTblSty+'border-collapse:separate;border-spacing:0;font-size:8.5px"><colgroup>'+_reColsOf(hd)+'</colgroup><thead>'+hd+'</thead><tbody>'+bodyRows+'</tbody></table></div>'
             +_reCutNoteHtml(st.key)
             +(notes.length?('<ul style="font-size:9px;color:var(--text5);line-height:1.75;margin:8px 0 0;padding-left:15px;max-width:960px">'
                 +notes.map(n=>'<li style="margin-bottom:4px">'+_reEsc(n)+'</li>').join('')+'</ul>'):'')
@@ -51765,7 +51773,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   2026-08-28: "remove text after the tables"). The count is already on the
           //   TABLES heading and the VIEW control is two inches away in the sidebar.
           return ''
-            +'<div data-rescroll="__merged__" data-remh0="'+_reBoxH(_reSplit?560:520)+'" style="position:relative;max-height:'+((_reSplit&&window._reBoxMH&&window._reBoxMH.__merged__)||(_reBoxH(_reSplit?560:520)+'px'))+';overflow:auto;border:1px solid var(--border2);border-radius:8px"><table data-retbl="'+(_reFull?'all':'key')+'"'+(window._reFitWrap?' data-rxwrap':'')+' style="'+_reTblFix+_reTblSty+'border-collapse:separate;border-spacing:0;font-size:8.5px">'+(function(){const h=_reHd(synth,1);return '<colgroup>'+_reColsOf(h)+'</colgroup><thead>'+h+'</thead>';})()+'<tbody>'+bodyRows+'</tbody></table></div>'
+            +'<div data-rescroll="__merged__" data-remh0="'+_reBoxH(_reSplit?560:520)+'" style="position:relative;max-height:'+((_reSplit&&window._reBoxMH&&window._reBoxMH.__merged__)||(!_reSplit&&window._reBoxMHk&&window._reBoxMHk.__merged__)||(_reBoxH(_reSplit?560:520)+'px'))+';overflow:auto;border:1px solid var(--border2);border-radius:8px"><table data-retbl="'+(_reFull?'all':'key')+'"'+(window._reFitWrap?' data-rxwrap':'')+' style="'+_reTblFix+_reTblSty+'border-collapse:separate;border-spacing:0;font-size:8.5px">'+(function(){const h=_reHd(synth,1);return '<colgroup>'+_reColsOf(h)+'</colgroup><thead>'+h+'</thead>';})()+'<tbody>'+bodyRows+'</tbody></table></div>'
             +_reCutNoteHtml('__merged__')
             // THE STUDY NOTES AND THE PAPER POINTERS FOLLOW THE POOLED TABLE (11-07). Flat became the
             //   default for STRATEGY = ALL, and the chart gate caught what that cost: the notes each
@@ -52187,10 +52195,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           if(n||_reStudyPick===t)_reStudyList.push(t);});
         const _reStudyReach=_reStudyList.reduce((a,t)=>a+(_reStudyCnt[t]||0),0);
         const _reStudySel=_reCtl(10,'STUDY','which piece of research the rows came from. One strategy can have five studies behind it, and this is how you read them one at a time on the one chart. It lists ONLY the studies that still have a row under the strategy picked in 1 - it used to offer all sixteen, so picking an ORB study while the rail said NOISE emptied the board. The count beside each title is how many of its rows survive that pick. It narrows the chart and the tables together; ALL STUDIES puts them back.',
-          '<select data-restudysel style="font-size:8px;font-weight:700;letter-spacing:.4px;padding:3px 6px;border-radius:6px;color:var(--text3);background:var(--bg1);border:1px solid var(--border);max-width:100%">'
+          ((typeof augurSub!=='undefined'&&augurSub==='cmp2'&&APREF.c2Screen==='explore')?'<template data-reselt>':'')+'<select data-restudysel style="font-size:8px;font-weight:700;letter-spacing:.4px;padding:3px 6px;border-radius:6px;color:var(--text3);background:var(--bg1);border:1px solid var(--border);max-width:100%">'
           +'<option value=""'+(_reStudyPick?'':' selected')+'>ALL STUDIES \u00b7 '+_reStudyReach+'</option>'
           +_reStudyList.map(v=>'<option value="'+_reEsc(v)+'"'+((_reStudyPick===v)?' selected':'')+'>'+_reEsc(v)+' \u00b7 '+(_reStudyCnt[v]||0)+'</option>').join('')
-          +'</select>',_reFT);
+          +'</select>'+((typeof augurSub!=='undefined'&&augurSub==='cmp2'&&APREF.c2Screen==='explore')?'</template>':''),_reFT);
         const _reClear=_reFiltOn?('<span data-reclear title="drop every filter and show all rows again" style="cursor:pointer;font-size:8px;font-weight:700;letter-spacing:.4px;padding:3px 8px;border-radius:6px;color:var(--text3);background:color-mix(in srgb,var(--red) 16%,transparent)">CLEAR FILTERS</span>'):'';
         const _reCountTx=(_reHidden?(_reHidden+' of the '+_reTotal+' rows on this board are not shown — '+_reFiltOut+' held back by the filters and '+_reScopeOut+' by the range. '+_reShown+' are shown, on the chart and in the tables alike.')
                      :('All '+_reTotal+' rows on this board are shown. Neither the filters nor the range is narrowing anything.'));
@@ -63243,7 +63251,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             const o=G.opts[+r.getAttribute('data-rxi')];if(!o)return;
             window._rxScroll=list.scrollTop;
             if(G.multi)window._rxOpen=G.cap;else close();
-            o.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,metaKey:e.metaKey}));
+            window._rxMenuClk=e.isTrusted;try{o.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,metaKey:e.metaKey}));}finally{window._rxMenuClk=false;}
             // a tick that did not redraw the board (a fetch still on its way) still shows its new state when it lands
             if(G.multi&&G.btn.isConnected)open(G,true);});};
         if(!window._rxMenuOn){window._rxMenuOn=1;
@@ -63269,7 +63277,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // LEDGER CONTROLS (owner 12-11: "the pills are a bit too big ... make options toggles/switches look like it"): the
           //   LEDGER uses a switch for on / off and a small outlined segmented row for a short set of choices; only a long
           //   list is a menu. So: ON + OFF -> a switch; up to 6 short choices -> a segmented row; anything longer -> dropdown.
-          const proxy=(o,e)=>o.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,shiftKey:!!(e&&e.shiftKey),ctrlKey:!!(e&&e.ctrlKey),metaKey:!!(e&&e.metaKey)}));
+          const proxy=(o,e)=>{window._rxMenuClk=!!(e&&e.isTrusted);try{o.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,shiftKey:!!(e&&e.shiftKey),ctrlKey:!!(e&&e.ctrlKey),metaKey:!!(e&&e.metaKey)}));}finally{window._rxMenuClk=false;}};
           const labs=opts.map(label);
           if(opts.length===2&&labs.every(t=>/^(ON|OFF)$/i.test(t))){
             const oOn=opts[labs.findIndex(t=>/^ON$/i.test(t))],oOff=opts[labs.findIndex(t=>/^OFF$/i.test(t))],lit=isOn(oOn);
@@ -63882,10 +63890,16 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       //   and ALL clears the family filter while leaving every other filter alone.
       content.querySelectorAll('[data-resview]').forEach(b=>{b.onclick=()=>{savePref('resView',b.dataset.resview);renderApp();};});
       content.querySelectorAll('[data-rescols]').forEach(b=>{b.onclick=()=>{savePref('resCols',b.dataset.rescols);renderApp();};});
-      content.querySelectorAll('[data-restudysel]').forEach(sl=>{sl.onchange=()=>{
+      const _reSelWire=sl=>{sl.onchange=()=>{
         let o={};try{const _rf=APREF.resFilt;o=(_rf&&typeof _rf==='object'&&!Array.isArray(_rf))?JSON.parse(JSON.stringify(_rf)):(JSON.parse(_rf||'{}')||{});}catch(e){o={};}
         if(sl.value)o.study=[sl.value];else delete o.study;
-        savePref('resFilt',JSON.stringify(o));renderApp();};});
+        savePref('resFilt',JSON.stringify(o));renderApp();};};
+      content.querySelectorAll('[data-restudysel]').forEach(_reSelWire);
+      // (speed sweep 12-18) EXPLORE'S STUDIES DROPDOWN ENTERS THE PAGE IN THE FRAME. Chrome lays the whole page out right after a script that put a
+      //   <select> in it, so a redraw that built this one again (the two layout buttons) carried the board's layout too: 210-330 ms in one task. It
+      //   comes in a <template>, which is not part of the page, and takes its place just before the column fit and before anything is painted
+      window._reSelBack=()=>{window._reSelBack=null;content.querySelectorAll('template[data-reselt]').forEach(t=>{const s=document.importNode(t.content,true).firstElementChild;if(!s)return;
+        s.classList.add('rx-sel');_reSelWire(s);t.replaceWith(s);});};
       content.querySelectorAll('[data-refam]').forEach(b=>{b.onclick=(ev)=>{
         let o={};try{const _rf=APREF.resFilt;o=(_rf&&typeof _rf==='object'&&!Array.isArray(_rf))?JSON.parse(JSON.stringify(_rf)):(JSON.parse(_rf||'{}')||{});}catch(e){o={};}
         const v=b.dataset.refam;
@@ -64202,6 +64216,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           window._reFitLast={vw:window.innerWidth||0,split:!!document.querySelector('[data-resplitl]'),box:avail,keySum:keySum,
             wantX:wantX,wantN:wantN,more:more,hidden:hid.map(i=>nm[i]),left:left,all:all,stk:stk,sw:sw,measured:remeasured,
             cw:(function(){const o={};show.forEach((s,i)=>{if(s&&!STK[nm[i]])o[nm[i]]=fin[i];});return o;})(),tot:total};
+          window._reFitLast.css=cssT;window._reFitLast.wrap=!!window._reFitWrap;
+          (window._reFitBy||(window._reFitBy={}))[window._reFitLast.split?1:0]=window._reFitLast;
           return window._reFitLast;}catch(e){try{console.warn('column fit',e);}catch(_){}return null;}};
         let _reFitT=null,_reFitVW=window.innerWidth||0;
         window.addEventListener('resize',()=>{
@@ -64217,7 +64233,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       //   replaces before it is ever painted (a burst of control clicks, or a render probe walking 150 states) never
       //   needed that layout at all - done here it tripled the COMPARE beta gate. A frame is the latest it can run
       //   without the table being seen unfitted; a table drawn at the last fit's widths (_reFitC) looks right even before.
-      {const _go=()=>{window._reFitRaf=0;const L=window._reFitCols();
+      {const _go=()=>{window._reFitRaf=0;if(window._reSelBack)window._reSelBack();const L=window._reFitCols();
           // the first render at a width guessed short and left a freed-width column out though it fits: build it, once
           if(L&&L.more&&window._reFitRe!==(L.vw+'|'+L.split)){window._reFitRe=L.vw+'|'+L.split;
             setTimeout(()=>{if(typeof renderApp==='function')renderApp();},0);}};
@@ -64292,10 +64308,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const col=document.querySelector('[data-restackl]');if(!col)return;
         const bxs=Array.prototype.filter.call(col.querySelectorAll('[data-rescroll]'),bx=>bx.offsetParent!==null);
         if(!bxs.length)return;
-        bxs.forEach(bx=>{if(bx._reMh0==null)bx._reMh0=(+bx.getAttribute('data-remh0'))||parseFloat(bx.style.maxHeight)||560;bx.style.maxHeight=bx._reMh0+'px';});
+        // (speed sweep 12-18) a box is drawn at the cap it had (_reBoxMHk). One box in a column already at its full height measures the same either way,
+        //   so it is not put back to its tall cap first: that cost a layout per click
+        const full=bxs.length===1&&col.offsetHeight>=(parseFloat(col.style.maxHeight)||1e9)-1;
+        bxs.forEach(bx=>{if(bx._reMh0==null)bx._reMh0=(+bx.getAttribute('data-remh0'))||parseFloat(bx.style.maxHeight)||560;if(!full)bx.style.maxHeight=bx._reMh0+'px';});
         const H=col.clientHeight,cTop=col.getBoundingClientRect().top+col.clientTop;
         bxs.forEach(bx=>{const room=Math.floor(H-(bx.getBoundingClientRect().top-cTop+col.scrollTop));
-          bx.style.maxHeight=Math.max(120,Math.min(bx._reMh0,(room>=200)?room:H))+'px';});};
+          const v=Math.max(120,Math.min(bx._reMh0,(room>=200)?room:H))+'px';if(bx.style.maxHeight!==v)bx.style.maxHeight=v;
+          (window._reBoxMHk||(window._reBoxMHk={}))[bx.getAttribute('data-rescroll')||'']=v;});};
       // (speed sweep 12-18) with the column fit, in the frame that shows the redraw and before the scroll position comes back: sizing it
       //   inside the click laid the whole board out there (~85 ms) and the fit laid it out again
       if(window._reFitRaf&&document.querySelector('[data-restackl]'))requestAnimationFrame(()=>{window._reSizeStackL();});else window._reSizeStackL();
@@ -64918,6 +64938,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       if(typeof window.cmpOvlMount==='function')window.cmpOvlMount('cmp-ovl-host');}
     else if(augurSub==='cmp2'){
       _wireC2(content);
+      if(!window._reFitRaf&&window._reSelBack)window._reSelBack();
     }
     else if(augurSub==='rank'){
       // THE VIEW RAIL WORKS FROM RANKINGS TOO. Its buttons were only ever wired inside the
@@ -66869,7 +66890,17 @@ function _setWire(pane){
 // A settings control that calls renderApp() (theme, add a setup, save a balance…) must also
 // refresh the modal, otherwise the pane behind the overlay shows the pre-edit state.
 try{document.addEventListener('scroll',function(ev){const t=ev.target;if(!t||t===document||!t.nodeType||t===document.documentElement)return;const L=window._elScrolled=(window._elScrolled||[]).filter(function(x){return x.isConnected;});if(L.indexOf(t)<0)L.push(t);},true);}catch(_se){}
+// (speed sweep 12-18) EXPLORE REDRAWS JUST AFTER THE CLICK, NOT INSIDE IT. After a real mouse click Chrome lays out whatever the click changed, in the
+//   same task, to find what is under the pointer: the redraw and the layout of the new page became one 160-330 ms task. A redraw asked for by a click on
+//   the EXPLORE page, its menus or its two layout buttons runs as the next task instead; the settings are saved in the click as before, and
+//   two clicks before it runs are one redraw.
+function _reClickWaits(){const e=window.event;if(!e||e.type!=='click'||!(e.isTrusted||window._rxMenuClk))return false;
+  if(activeTab!=='augur'||augurSub!=='cmp2'||!document.querySelector('[data-rexp="1"]'))return false;
+  const t=e.target;if(!(t&&t.closest&&t.closest('[data-rexp="1"],.rx-pop,#res2-side,#res2-stack')))return false;
+  try{return JSON.parse(localStorage.getItem('augurPrefs')||'{}').c2Screen==='explore';}catch(_e){return false;}}
 (function(){const _raw=renderApp;renderApp=function(){
+  if(_reClickWaits()){if(!window._reClickT)window._reClickT=setTimeout(function(){window._reClickT=0;renderApp();},0);return;}
+  if(window._reClickT){clearTimeout(window._reClickT);window._reClickT=0;}
   let _sy=window.scrollY||document.documentElement.scrollTop||0;
   // a second draw before the first one's frame: the half-finished page has other heights, so its scroll reads a little off - keep the place the
   //   first draw was holding (a jump to the top in between is kept as it is)
