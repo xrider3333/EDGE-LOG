@@ -8307,8 +8307,23 @@ window._runFail=window._runFail||{};
 //   _rsScope = a list of sibling nodes that answers querySelector(All) like one element, so the draw passes can run on just those nodes.
 function _rsScope(nodes){const els=nodes.filter(n=>n.nodeType===1),all=q=>{const o=[];els.forEach(n=>{if(n.matches(q))o.push(n);n.querySelectorAll(q).forEach(x=>o.push(x));});return o;};
   return {_rs3:1,querySelectorAll:all,querySelector:q=>all(q)[0]||null,contains:x=>els.some(n=>n.contains(x))};}
-function _rs3Ok(id){try{return !window._rsOneStep&&!document.hidden&&(window._rs3Shown!==String(id)||window._rs3Pend===String(id))
-  &&!window._diagOpenKey&&!window._mtxScrollKey&&(window.scrollY||0)<innerHeight*0.4;}catch(_e){return false;}}
+//   Same run drawn again (a control was clicked): the section already on screen stays where it is until the new one is ready (_rsKeep3), at any scroll.
+function _rs3Keep(id){const n=window._rs3Nodes;return !!(n&&n.id===String(id)&&n.els.length&&n.els.every(x=>x.isConnected));}
+function _rs3Ok(id){try{if(window._rsOneStep||document.hidden||window._diagOpenKey||window._mtxScrollKey)return false;
+  if(window._rs3Shown===String(id)&&window._rs3Pend!==String(id))return _rs3Keep(id);
+  return (window.scrollY||0)<innerHeight*0.4;}catch(_e){return false;}}
+// x (on screen) becomes y (new, off-screen). Where they hold the report of the same run, #res-detail and its section-3 nodes stay in place and only
+//   what is around them is swapped; anything else is replaced whole.
+function _rsSwap(x,y){const K=window._rs3Nodes,ph=window._rs3Html&&y.nodeType===1&&y.querySelector('[data-rs3ph]');
+  const D=ph&&window._rs3Shown===window._rs3Id&&_rs3Keep(window._rs3Id)&&K.els[0].parentNode,N=ph&&ph.parentNode;
+  if(!D||D.id!=='res-detail'||N.id!=='res-detail'||!x.contains(D)||K.els.some(e=>e.parentNode!==D)){x.replaceWith(y);return;}
+  const pairs=[];let u=D,v=N;while(u!==x&&v!==y){pairs.push([u,v]);u=u.parentNode;v=v.parentNode;
+    if(!u||!v||u.nodeName!==v.nodeName||u.childNodes.length!==v.childNodes.length){x.replaceWith(y);return;}}
+  if(u!==x||v!==y){x.replaceWith(y);return;}
+  for(const [c,e] of pairs){const p=c.parentNode,q=e.parentNode;_rsSyncAttrs(p,q);Array.from(p.childNodes).forEach(n=>{if(n!==c)n.remove();});
+    let w=0;Array.from(q.childNodes).forEach(n=>{if(n===e)w=1;else if(w)p.appendChild(n);else p.insertBefore(n,c);});}
+  _rsSyncAttrs(D,N);const first=K.els[0],keep=new Set(K.els);Array.from(D.childNodes).forEach(n=>{if(!keep.has(n))n.remove();});
+  while(N.firstChild!==ph)D.insertBefore(N.firstChild,first);ph.remove();while(N.firstChild)D.appendChild(N.firstChild);}
 function _rsSyncAttrs(x,y){const ya=y.attributes,xa=x.attributes;
   for(let i=xa.length-1;i>=0;i--){const n=xa[i].name;if(!y.hasAttribute(n))x.removeAttribute(n);}
   for(let i=0;i<ya.length;i++){const n=ya[i].name,v=ya[i].value;if(x.getAttribute(n)!==v)x.setAttribute(n,v);}}
@@ -8373,7 +8388,7 @@ function _rsMorphWrite(content,html){try{
     if(!bn||bn.nodeName!==node.nodeName||(node.id||'')!==(bn.id||''))return false;a=node;b=bn;}
   a=content;b=F;
   for(const node of path){const ac=Array.from(a.childNodes),bc=Array.from(b.childNodes),i=ac.indexOf(node);
-    for(let k=0;k<ac.length;k++){if(k!==i)a.replaceChild(bc[k],ac[k]);}
+    for(let k=0;k<ac.length;k++){if(k!==i){if(ac[k].nodeType===1)_rsSwap(ac[k],bc[k]);else a.replaceChild(bc[k],ac[k]);}}
     _rsSyncAttrs(node,bc[i]);a=node;b=bc[i];}
   _rsMorphKids(L,b);window._rsMorphN=(window._rsMorphN||0)+1;return true;
 }catch(e){console.warn('[results] partial redraw fell back',e);return false;}}
@@ -66085,7 +66100,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         window.addEventListener('scroll',window._resHeadScroll,{passive:true});window._resHeadScroll();}
       // Interactive chart tooltips: any [data-tip] element (incl. SVG shapes) shows a floating
       //   styled tooltip that follows the cursor. data-tip holds HTML. Reusable across all charts.
-      (function(){const _det=el('res-detail');if(!_det||_s3p)return;let tip=document.getElementById('chart-tip');
+      (function(){const _det=el('res-detail');if(!_det||_s3p||_det._tipOn)return;_det._tipOn=1;let tip=document.getElementById('chart-tip');
         if(!tip){tip=document.createElement('div');tip.id='chart-tip';tip.style.cssText='position:fixed;z-index:9999;pointer-events:none;display:none;max-width:280px;padding:6px 9px;border-radius:8px;background:var(--bg1);border:1px solid var(--border);color:var(--text2);font-size:10px;line-height:1.55;box-shadow:0 6px 22px rgba(0,0,0,.45)';document.body.appendChild(tip);}
         _det.addEventListener('mousemove',e=>{const t=e.target&&e.target.closest?e.target.closest('[data-tip]'):null;if(!t){tip.style.display='none';return;}tip.innerHTML=t.getAttribute('data-tip');tip.style.display='block';const r=tip.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;tip.style.left=Math.max(4,x)+'px';tip.style.top=Math.max(4,y)+'px';},{passive:true});
         _det.addEventListener('mouseleave',()=>{tip.style.display='none';},{passive:true});})();
@@ -66346,14 +66361,17 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       // step two of the TWO-STEP REPORT DRAW: after the first paint, unless another draw came first
       const _h3=window._rs3Html,_ph=_h3&&content.querySelector('[data-rs3ph]'),_rd=content.querySelector('#res-detail');
       const _lb=el('res-listscroll'),_lt=_lb&&window._rs3Tail&&(_lb.closest('.prrail')?window._rs3Tail.rail:window._rs3Tail.tbl),_lh=_lt&&(_lb.closest('.prrail')?_lb:_lb.querySelector('tbody'));
+      // _old = this run's section still on screen from the draw before (kept by _rsSwap); a blank where one was expected is filled at once
+      const _same=window._rs3Shown===window._rs3Id&&window._rs3Pend!==window._rs3Id,_old=(_h3&&!_ph&&_rd&&_rs3Keep(window._rs3Id))?window._rs3Nodes.els:null;
       window._rs3Html='';window._rs3Tail=null;window._rs3Pend='';
       if(_rd&&!_rd.querySelector('[data-runloading]'))window._rs3Shown=window._rs3Id;
-      if(_ph||_lh){const _g=window._rs3Gen;if(_ph)window._rs3Pend=window._rs3Id;let _dn=0;
+      if(_ph||_old||_lh){const _g=window._rs3Gen,_id=window._rs3Id;if(_ph)window._rs3Pend=_id;let _dn=0;
         const _go=()=>{if(_dn||_g!==window._rs3Gen||!content.isConnected)return;_dn=1;window._rs3Pend='';let ns=[],rs=[];
           if(_lh){const n0=_lh.children.length;_lh.insertAdjacentHTML('beforeend',_lt());rs=Array.from(_lh.children).slice(n0);}
-          if(_ph){const T=document.createElement('template');T.innerHTML=_h3;ns=Array.from(T.content.childNodes);_ph.replaceWith.apply(_ph,ns);_rsCharts(_rsScope(ns));}
+          if(_ph||_old){const T=document.createElement('template');T.innerHTML=_h3;ns=Array.from(T.content.childNodes);const at=_ph||_old[0];
+            if(_old)_old.slice(1).forEach(n=>n.remove());at.replaceWith.apply(at,ns);window._rs3Nodes={id:_id,els:ns};_rsCharts(_rsScope(ns));}
           _repWire(_rsScope(rs.concat(ns)),true);window._rs3N=(window._rs3N||0)+1;};
-        requestAnimationFrame(()=>setTimeout(_go,0));setTimeout(_go,400);}}
+        if(_ph&&_same)_go();else{requestAnimationFrame(()=>setTimeout(_go,0));setTimeout(_go,400);}}}
     return;
   }
 
