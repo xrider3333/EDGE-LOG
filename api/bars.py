@@ -288,6 +288,20 @@ _MEMO_TTL = 120.0
 _MEMO_LOCK = threading.Lock()
 
 
+# Charts only: SPY and GLD have never split, so their split-adjusted Alpaca bars ARE the traded prices.
+# Kept out of augur_engine.data.UNPINNED_SPLIT_ADJUSTED_OK so no strategy or live lookup changes.
+CHART_SPLIT_ADJUSTED_OK = {"SPY", "GLD"}
+
+
+def _chart_master(instrument, timeframe, session, source=None):
+    """The master a chart request reads: the named source, else the session's, else any session's."""
+    m = ((find_master(instrument, timeframe, session, source) if source else None)
+         or find_master(instrument, timeframe, session) or find_master(instrument, timeframe))
+    if not m and str(instrument) in CHART_SPLIT_ADJUSTED_OK:
+        m = find_master(instrument, timeframe, source="alpaca_split_rth")
+    return m
+
+
 def _memo_key(payload):
     try:
         if payload.get("include_fresh"):
@@ -298,8 +312,7 @@ def _memo_key(payload):
         source = payload.get("source")
         if not instrument or not payload.get("entry_time"):
             return None
-        m = ((find_master(instrument, timeframe, session, source) if source else None)
-             or find_master(instrument, timeframe, session) or find_master(instrument, timeframe))
+        m = _chart_master(instrument, timeframe, session, source)
         if not m or not m.get("filename"):
             return None
         from augur_engine.data import UPLOADS
@@ -379,8 +392,7 @@ def _load_session_bars(root, payload, log=print) -> dict:
     if not instrument or not entry_time:
         return {"ok": False, "error": "instrument and entry_time are required"}
 
-    m = ((find_master(instrument, timeframe, session, source) if source else None)
-         or find_master(instrument, timeframe, session) or find_master(instrument, timeframe))
+    m = _chart_master(instrument, timeframe, session, source)
     if not m:
         return {"ok": False, "error": f"no master for instrument={instrument} timeframe={timeframe}"}
 

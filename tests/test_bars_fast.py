@@ -193,3 +193,16 @@ def test_a_failed_build_lets_the_waiters_build_their_own(monkeypatch, tmp_path):
     assert len(errs) == 1 and len(out) == 2 and all(o["ok"] for o in out)
     assert bars._INFLIGHT == {}
     bars._MEMO.clear()
+
+
+def test_charts_find_spy_and_gld_without_a_named_source(monkeypatch):
+    """The chart watchlist asks for SPY / GLD with no source; only the Alpaca split master exists.
+    Other tickers and the engine's own lookup stay strict."""
+    from augur_engine import data
+    rows = [dict(instrument=i, timeframe="5m", session="rth", source="alpaca_split_rth", filename=i + ".csv")
+            for i in ("SPY", "GLD", "NVDA")]
+    monkeypatch.setattr(data, "list_masters", lambda *a, **k: rows)
+    for sym in ("SPY", "GLD"):
+        assert bars._chart_master(sym, "5m", "rth")["filename"] == sym + ".csv"
+        assert data.find_master(sym, "5m", "rth") is None
+    assert bars._chart_master("NVDA", "5m", "rth") is None
