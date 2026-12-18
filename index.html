@@ -39318,11 +39318,11 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // 1E title rides on the matrix's own verdict/gates/DSR row (one line) instead of a separate header above it.
         const _mHdr='<span style="font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px;white-space:nowrap">1E '+_infoIc('<div style="color:var(--text2)">'+_mtip+'</div>')+' KPI MATRIX</span>';
         // v64.33 (owner): 1F moved OUT of the matrix tile — it now lives under 1I in tile 3.
-        const _regBlock=((regHtml&&regHtml.replace(/\s/g,''))?'<div style="margin-top:14px;padding-top:13px;border-top:1px solid var(--border)">'+_numHdr(_dT('1F','2J'),'REGIME REPORT CARD','Net $ split by market regime, one pill per dimension — segment width = that bucket share of the net $ (green made money, red lost; hover a segment for trades, net and PF). Scope: '+_dscope+'. Weakest vol bucket: '+((d.regime&&d.regime.worst_vol)||'—'))+regHtml+'</div>':'');
+        const _regBlock=((regHtml&&/\S/.test(regHtml))?'<div style="margin-top:14px;padding-top:13px;border-top:1px solid var(--border)">'+_numHdr(_dT('1F','2J'),'REGIME REPORT CARD','Net $ split by market regime, one pill per dimension — segment width = that bucket share of the net $ (green made money, red lost; hover a segment for trades, net and PF). Scope: '+_dscope+'. Weakest vol bucket: '+((d.regime&&d.regime.worst_vol)||'—'))+regHtml+'</div>':'');
         // 1J TRADE CONTEXT — sits under 1F: same family (what the market was doing), but
         //   scored per FEATURE with confidence bands instead of bucketed by regime.
         const _ctxH=contextPanelHtml(d.context,'1J');
-        const _ctxBlock=((_ctxH&&_ctxH.replace(/\s/g,''))?'<div style="margin-top:14px;padding-top:13px;border-top:1px solid var(--border)">'+_numHdr(_dT('1J','2K'),'TRADE CONTEXT','Each market feature (measured the PRIOR day, so it was knowable before the trade) scored against every trade net $. Bar = correlation, faint band = 95% confidence, and a feature only reads helps / hurts when it survives the false-lead check that accounts for testing many features at once. Most features SHOULD read no signal — that is the check working.')+_ctxH+'</div>':'');
+        const _ctxBlock=((_ctxH&&/\S/.test(_ctxH))?'<div style="margin-top:14px;padding-top:13px;border-top:1px solid var(--border)">'+_numHdr(_dT('1J','2K'),'TRADE CONTEXT','Each market feature (measured the PRIOR day, so it was knowable before the trade) scored against every trade net $. Bar = correlation, faint band = 95% confidence, and a feature only reads helps / hurts when it survives the false-lead check that accounts for testing many features at once. Most features SHOULD read no signal — that is the check working.')+_ctxH+'</div>':'');
         _mtipRef=_mtip;
         if(APREF.repLayout==='tabs')_tP.kpi=kpiMatrixHtml(d,mlt,1,_mHdr)+verdictPowerHtml(_V,mlt);
         _panelMatrix='<div style="'+_card+';height:100%;box-sizing:border-box">'+kpiMatrixHtml(d,mlt,1,_mHdr)
@@ -39393,9 +39393,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   TRADE CONTEXT chart are bar readouts, so they leave this stack and join the bars
         //   column; the distributions (trade PnL · MAE/MFE · deflated Sharpe) stay together. In
         //   §1 (no 1E duplicate) nothing moves — the stack renders exactly as it always did.
-        _tP.td=_td;_tP.mae=_mae;_tP.dsr=((dsrHtml&&dsrHtml.replace(/\s/g,''))?_dsrBlock:'');_tP.reg=_regBlock;_tP.ctx=_ctxBlock;_tP.exit=_exitBtn;
+        _tP.td=_td;_tP.mae=_mae;_tP.dsr=((dsrHtml&&/\S/.test(dsrHtml))?_dsrBlock:'');_tP.reg=_regBlock;_tP.ctx=_ctxBlock;_tP.exit=_exitBtn;
         _barsInner=_inS2?(_regBlock+_ctxBlock):'';
-        _distInner=(_td||_mae||_ctxBlock)?(_td+((_td&&_mae)?'<div style="height:10px"></div>':'')+_mae+((dsrHtml&&dsrHtml.replace(/\s/g,''))?_dsrBlock:'')+(_inS2?'':(_regBlock+_ctxBlock))+_exitBtn):'';
+        _distInner=(_td||_mae||_ctxBlock)?(_td+((_td&&_mae)?'<div style="height:10px"></div>':'')+_mae+((dsrHtml&&/\S/.test(dsrHtml))?_dsrBlock:'')+(_inS2?'':(_regBlock+_ctxBlock))+_exitBtn):'';
         _distTile=_distInner?('<div style="'+_card+';height:100%;box-sizing:border-box">'+_distInner+'</div>'):'';
       }else{
         // NON-Auto-Validate runs (grid / auto / walk-forward / single) render the SAME three-column
@@ -39422,18 +39422,18 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         _panelMatrix='<div style="'+_card+';height:100%;box-sizing:border-box">'
           +(_mtx?(_numHdr('1E','KPI MATRIX')+_mtx):(_numHdr('1E','KPI MATRIX')+_champTbl))
           +verdictPowerHtml(d.validate||{},mlt)
-          +'<div style="margin-top:14px;padding-top:13px;border-top:1px solid color-mix(in srgb,var(--border) 60%,transparent)">'+((regHtml&&regHtml.replace(/\s/g,''))?regHtml:_naTile('1F','REGIME REPORT CARD','no regime / volatility breakdown saved for this run'))+'</div>'
+          +'<div style="margin-top:14px;padding-top:13px;border-top:1px solid color-mix(in srgb,var(--border) 60%,transparent)">'+((regHtml&&/\S/.test(regHtml))?regHtml:_naTile('1F','REGIME REPORT CARD','no regime / volatility breakdown saved for this run'))+'</div>'
           +'</div>';
         // Col C — 1D trade-PnL distribution · 1G MAE/MFE · 1H deflated Sharpe
         const _v2b=(APREF.distView2b==='scatter'||APREF.distView2b==='pts')?APREF.distView2b:'hist',_v2c=(APREF.distView2c==='scatter')?'scatter':'dist';
         const _r2b=_distViewRail('distView2b',_v2b,[['hist','HIST'],['scatter','SCATTER'],['pts','PTS']]),_r2c=_distViewRail('distView2c',_v2c,[['dist','DIST'],['scatter','SCATTER']]);
         const _sp0=_slicePairs(d,['all'],mlt);
         const _td=(_v2b==='scatter'?tradeScatterHtml(_sp0,mlt,'1G',_sc,_r2b):(_v2b==='pts'?ptsScatterHtml(_sp0,mlt,'1G',_sc,_r2b):''))||tradeDistPanelHtml(d.win_dist,mlt,'1G',_sc,_r2b),_mae=(_v2c==='scatter'?maeScatterHtml({mae:_sp0.mae,mfe:_sp0.mfe,won:_sp0.won},_sp0.pairPts,mlt,'1H',_sc,_r2c):'')||maeMfePanelHtml(d.mae_mfe,mlt,'1H',_sc,_r2c);
-        const _dsrBlk=(dsrHtml&&dsrHtml.replace(/\s/g,''))?('<div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 6px"><span title="'+dsrTip+'" style="cursor:help;font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px">1I · DEFLATED SHARPE <span style="font-weight:400;color:var(--text5)">ⓘ</span></span><span style="margin-left:auto;font-size:8px;color:var(--text4)">'+dsrStats+'</span></div>'+dsrHtml):_naTile('1I','DEFLATED SHARPE','no deflated-Sharpe computed (needs a multi-config search)');
+        const _dsrBlk=(dsrHtml&&/\S/.test(dsrHtml))?('<div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 6px"><span title="'+dsrTip+'" style="cursor:help;font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px">1I · DEFLATED SHARPE <span style="font-weight:400;color:var(--text5)">ⓘ</span></span><span style="margin-left:auto;font-size:8px;color:var(--text4)">'+dsrStats+'</span></div>'+dsrHtml):_naTile('1I','DEFLATED SHARPE','no deflated-Sharpe computed (needs a multi-config search)');
         const _div='<div style="height:12px"></div>';
         // 1J TRADE CONTEXT — same panel as the validate layout, for grid / auto runs.
         const _ctxH2=contextPanelHtml(d.context,'1J');
-        const _ctxBlock2=((_ctxH2&&_ctxH2.replace(/\s/g,''))?'<div style="margin-top:14px;padding-top:13px;border-top:1px solid var(--border)">'+_numHdr('1J','TRADE CONTEXT','Each market feature (measured the PRIOR day, so it was knowable before the trade) scored against every trade net $. Bar = correlation, faint band = 95% confidence, and a feature only reads helps / hurts when it survives the false-lead check that accounts for testing many features at once. Most features SHOULD read no signal — that is the check working.')+_ctxH2+'</div>':'');
+        const _ctxBlock2=((_ctxH2&&/\S/.test(_ctxH2))?'<div style="margin-top:14px;padding-top:13px;border-top:1px solid var(--border)">'+_numHdr('1J','TRADE CONTEXT','Each market feature (measured the PRIOR day, so it was knowable before the trade) scored against every trade net $. Bar = correlation, faint band = 95% confidence, and a feature only reads helps / hurts when it survives the false-lead check that accounts for testing many features at once. Most features SHOULD read no signal — that is the check working.')+_ctxH2+'</div>':'');
         _distInner=(_td||_naTile('1G','TRADE-PNL DISTRIBUTION','no per-trade P&L distribution saved for this run'))+_div+(_mae||_naTile('1H','MAE / MFE','no MAE / MFE (max adverse / favourable excursion) saved for this run'))+_div+_dsrBlk+_ctxBlock2;
         _distTile='<div style="'+_card+';height:100%;box-sizing:border-box">'+_distInner+'</div>';
       }
@@ -39529,12 +39529,12 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       //    (2 In-sample · 3 Plateau · 4 Stress · 5 Out-of-sample · 8 Drawdown) so the
       //    report cross-references the validation checklist. Empty steps are omitted. ──
       const _step=(n,label,sub,disp)=>{const _k=(VSTEPS[(+n)-1]||[])[1];const _st=_k?vstat[_k]:'na';const _bb=_st==='pass'?'var(--green)':_st==='fail'?'var(--red)':'var(--bg1)';const _bf=_st==='pass'?'#04130c':_st==='fail'?'#fff':'var(--text2)';const _bd=(_st==='pass'||_st==='fail')?'0':'1px solid var(--border)';return '<div id="res-step-'+n+'" data-vstep-back="1" class="lbl" title="click to jump back to the checklist pills" style="margin:'+(+n===1?'4px':'22px')+' 0 8px;'+(+n===1?'':'padding-top:16px;border-top:1px solid color-mix(in srgb,var(--border) 55%,transparent);')+'display:flex;align-items:baseline;gap:8px;scroll-margin-top:8px;cursor:pointer"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;border-radius:50%;background:'+_bb+';border:'+_bd+';font-size:9px;font-weight:800;color:'+_bf+'">'+(disp!=null?disp:n)+'</span><span style="font-weight:800;font-size:11px;color:var(--text);letter-spacing:0;text-transform:none">'+label+'</span>'+(sub?'<span style="font-weight:400;color:var(--text4);font-size:9px">'+sub+'</span>':'')+'<span style="margin-left:auto;font-size:8px;color:var(--text5);font-weight:600">↑ checklist</span></div>';};
-      const _sec=(n,label,sub,content,disp)=>(content&&content.replace(/\s/g,''))?(_step(n,label,sub,disp)+content):'';
+      const _sec=(n,label,sub,content,disp)=>(content&&/\S/.test(content))?(_step(n,label,sub,disp)+content):'';
       // subsection wrapper — a number header (2a, 2b…) above each panel, optionally "· Name",
       //   so every chart/table in a section is individually addressable. Empty panels drop out.
-      const _sub=(tag,html,label)=>(html&&html.replace(/\s/g,''))?'<div style="margin:5px 0 14px"><div style="font-size:10px;font-weight:800;color:var(--text3);letter-spacing:1px;margin-bottom:3px">'+tag+(label?' <span style="font-weight:600;color:var(--text4)">· '+label+'</span>':'')+'</div>'+html+'</div>':'';
+      const _sub=(tag,html,label)=>(html&&/\S/.test(html))?'<div style="margin:5px 0 14px"><div style="font-size:10px;font-weight:800;color:var(--text3);letter-spacing:1px;margin-bottom:3px">'+tag+(label?' <span style="font-weight:600;color:var(--text4)">· '+label+'</span>':'')+'</div>'+html+'</div>':'';
       // auto-letter the non-empty panels of a section (2a,2b,2c…) so dropping a panel leaves no gap.
-      const _secOf=(n,arr,off)=>arr.map(e=>Array.isArray(e)?e:[e,'']).filter(e=>e[0]&&e[0].replace(/\s/g,'')).map((e,i)=>_sub(n+String.fromCharCode(97+i+(off||0)),e[0],e[1])).join('');
+      const _secOf=(n,arr,off)=>arr.map(e=>Array.isArray(e)?e:[e,'']).filter(e=>e[0]&&/\S/.test(e[0])).map((e,i)=>_sub(n+String.fromCharCode(97+i+(off||0)),e[0],e[1])).join('');
       // 2 In-sample = the CHAMPION (metrics, trade-level behaviour, top configs). The whole-run
       //   equity is shown ONLY when there's no Auto-Validate chart 1 — chart 1 already plots the
       //   champion equity split IS vs lockbox, so this avoids two near-identical equity curves.
@@ -39655,7 +39655,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       // owner 12-12 ("the param view ... disappeared when clicking its options on run 578"): a run with ONE numeric knob has a flat scatter and
       //   nothing else - the menu offered SCATTER 3D, that drew nothing, and with 2E gone there was no menu left to switch back. Both forms of
       //   each view are built, the menu lists only the ones with a drawing, and a saved pick this run cannot draw falls back to the other form.
-      const _ne2=x=>!!(x&&x.replace(/\s/g,''));
+      const _ne2=x=>!!(x&&/\S/.test(x));
       const _p3var={h:[heatmapPanelHtml(_PTSv,mlt,_cfgN+'E',0,d.best_params),surface3dPanelHtml(_PTSv,mlt,_cfgN+'E',d.best_params)],
         i:['',''],   /* owner 12-14: the 2E menu is SURFACE 2D / SURFACE 3D / SCATTER; the second-pair surface is reached with the axis pickers */
         j:[scatterPanelHtml(_PTSv,mlt,_cfgN+'E'),'']};   /* owner 12-12: one 3D option only (the surface); the 3D scatter showed bare points */
@@ -39669,7 +39669,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       //   the cards equal-height (good for similar charts); otherwise they top-align at natural height.
       // (owner 2026-07-18: individual subtile resize handles were "too many toggles" — reverted.
       //  The row fills the card again; the ONE outer card corner resizes everything, all directions.)
-      const _wrap=(arr,stretch)=>{const xs=arr.filter(x=>x&&x.replace(/\s/g,''));if(!xs.length)return '';const inner=(xs.length>1)?'<div style="display:flex;gap:12px;align-items:'+(stretch?'stretch':'flex-start')+';flex-wrap:wrap">'+xs.map(x=>'<div style="flex:1 1 260px;min-width:0;display:flex;flex-direction:column">'+x+'</div>').join('')+'</div>':xs[0];return '<div style="margin-bottom:12px">'+inner+'</div>';};
+      const _wrap=(arr,stretch)=>{const xs=arr.filter(x=>x&&/\S/.test(x));if(!xs.length)return '';const inner=(xs.length>1)?'<div style="display:flex;gap:12px;align-items:'+(stretch?'stretch':'flex-start')+';flex-wrap:wrap">'+xs.map(x=>'<div style="flex:1 1 260px;min-width:0;display:flex;flex-direction:column">'+x+'</div>').join('')+'</div>':xs[0];return '<div style="margin-bottom:12px">'+inner+'</div>';};
       // Tile 1: 2a TOP CONFIGS PNL | 2b CONFIG DISTRIBUTION (row), then 2c PARALLEL COORDINATES
       //   full-width with the 2K PDP top-out curves DIRECTLY beneath it (owner request — the PDP
       //   mini-charts are the per-knob read of the same config space 2C fans out).
@@ -39677,7 +39677,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       //    spacing (§1-style border-top dividers), and a RIGHT column tile stacking 2D / 2E. ──
       // v64.20 (owner): §2 columns stack with SPACING only — the chart handle rows are the separators.
       const _bt2='margin-top:13px';
-      const _stack=arr=>arr.filter(x=>x&&x.replace(/\s/g,'')).map((x,i)=>i?('<div style="'+_bt2+'">'+x+'</div>'):x).join('');
+      const _stack=arr=>arr.filter(x=>x&&/\S/.test(x)).map((x,i)=>i?('<div style="'+_bt2+'">'+x+'</div>'):x).join('');
       // ── §2 THREE-COLUMN LAYOUT (owner: mirror §1's 1A-1D column). Three equal-height column
       //    cards, each stacking its charts with §1-style border-top dividers:
       //      col1 CONFIG LANDSCAPE — 2A top-config equities · 2B parallel coords (+2C PDP footer)
@@ -39694,14 +39694,14 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       //   style without that substring keeps the handler off them: columns grow to fit ALL their
       //   charts, top-aligned (align-items:flex-start), nothing clipped. Charts resize individually.
       const _colStyle='background:var(--bg2);border:1px solid color-mix(in srgb,var(--border) 75%,transparent);border-radius:12px;padding:12px 14px;box-sizing:border-box;overflow:auto';
-      const _colCard=(inner,ck,fx)=>(inner&&inner.replace(/\s/g,''))?('<div style="flex:'+fx+';min-width:0"><div data-ck="'+ck+'" style="'+_colStyle+'">'+inner+'</div></div>'):'';
-      const _nbInner=(nbHtml&&nbHtml.replace(/\s/g,''))?(_numHdr('2I','🎯 NEIGHBOUR ROBUSTNESS',nbTip,nbSub)+nbHtml):'';
+      const _colCard=(inner,ck,fx)=>(inner&&/\S/.test(inner))?('<div style="flex:'+fx+';min-width:0"><div data-ck="'+ck+'" style="'+_colStyle+'">'+inner+'</div></div>'):'';
+      const _nbInner=(nbHtml&&/\S/.test(nbHtml))?(_numHdr('2I','🎯 NEIGHBOUR ROBUSTNESS',nbTip,nbSub)+nbHtml):'';
       // 3-D EXPLORER inner (2E/2F/2G via chips) — content only, no per-tile card (it stacks in col 3).
       const _pboR=(d.validate&&d.validate.pbo&&d.validate.pbo.pbo!=null)?d.validate.pbo.pbo:((d.pbo&&d.pbo.pbo!=null)?d.pbo.pbo:null);
       const _s2Verd=[(nbSub?('<b style="color:var(--green)">'+nbSub+'</b>'):''),
         (d.plateau_pick?('plateau '+(d.plateau_pick.same_as_best?'<b style="color:var(--green)">agrees</b>':'<b style="color:var(--text3)">differs</b>')):''),
         (_pboR!=null?('PBO <b style="color:'+(_pboR<=0.3?'var(--green)':_pboR<=0.5?'var(--yellow)':'var(--red)')+'">'+Math.round(_pboR*100)+'%</b>'):'<span title="Not measured — a single-config run has nothing for CSCV to rank, so the selection-luck check was skipped rather than passed.">PBO <b style="color:var(--text5)">n/a</b></span>')].filter(function(x){return x;}).join(' <span style="color:var(--text5)">·</span> ');
-      const _p3opts=[['h','⛰ SURFACE',_hm],['i','⛰ SURFACE 2',_p3d],['j','• SCATTER',_sc]].filter(o=>o[2]&&o[2].replace(/\s/g,''));
+      const _p3opts=[['h','⛰ SURFACE',_hm],['i','⛰ SURFACE 2',_p3d],['j','• SCATTER',_sc]].filter(o=>o[2]&&/\S/.test(o[2]));
       const _p3v=(function(){const w=APREF.p3view;return _p3opts.some(o=>o[0]===w)?w:(_p3opts.length?_p3opts[0][0]:null);})();
       const _p3cur=(_p3opts.filter(o=>o[0]===_p3v)[0]||[])[2]||'';
       const _p3chips=_p3opts.length>1?_tbDD(((_p3opts.filter(o=>o[0]===_p3v)[0]||[])[1])||'',_p3opts.map(o=>'<span data-p3view="'+o[0]+'" style="cursor:pointer;padding:3px 10px;border-radius:9px;font-size:9px;user-select:none;white-space:nowrap;border:1px solid '+(_p3v===o[0]?'var(--green)':'var(--border)')+';color:'+(_p3v===o[0]?'var(--text)':'var(--text4)')+';background:'+(_p3v===o[0]?'color-mix(in srgb,var(--green) 14%,transparent)':'var(--bg2)')+'">'+o[1]+'</span>').join(''),'var(--green)'):'';
@@ -39731,14 +39731,14 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       //   2H chart title (passed into the panel), not above the whole panel.
       const _steerBadge=(d.steering&&d.steering.used)?('<div style="display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:9px;color:#3a9bdc;font-weight:700" title="P2 steered search (#36): the first batch of configs was sampled at random, then a Gaussian-Process model was re-fit on every result so far and CHOSE each next batch (predicted-high-PnL regions plus regions it was still unsure about). Every proposed config was still evaluated by the same real backtest as always.">🎯 MODEL-STEERED SEARCH <span style="font-weight:400;color:var(--text4)">'+(d.steering.seed_trials||0)+' random seed + '+(d.steering.steered_trials||0)+' GP-aimed trials'+((d.steering.fallback_random||0)>0?' · '+d.steering.fallback_random+' fell back to random':' · 0 fallbacks')+'</span></div>'):'';
       const _surrHtml=surrogatePanelHtml(d.surrogate,mlt,_cfgN+'L',_steerBadge);
-      const _surrInner=(_surrHtml&&_surrHtml.replace(/\s/g,''))?_surrHtml:'';
+      const _surrInner=(_surrHtml&&/\S/.test(_surrHtml))?_surrHtml:'';
       const _surrErr=(d.surrogate&&d.surrogate.error)?'<div style="font-size:8px;color:var(--text5);margin-bottom:8px">'+_cfgN+'L · ML CONFIG BUILDER — skipped: '+String(d.surrogate.error).replace(/</g,'&lt;')+'</div>':'';
       // #29: 2J is a reference table the owner rarely reads — one-line strip, click to expand (cfgTblOpen).
       const _tfOpen=!!APREF.cfgTblOpen;
       const _topInner=(t10.length?('<div data-cfgtbl title="the numeric detail behind the 2A curves — every top config with its full parameter set and stats. Click to '+(_tfOpen?'collapse':'open')+'." style="cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px;font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px">'+_cfgN+'M 🏆 TOP CONFIGS <span style="font-weight:400;color:var(--text4);font-size:8px">· '+t10.length+' configs ⓘ</span><span style="margin-left:auto;font-size:8px;color:var(--text4)">'+(_tfOpen?'▴ hide':'▾ show')+'</span></div>'
         +(_tfOpen?('<div style="margin-top:8px"><style>.cfgtbl th,.cfgtbl td{padding:2px 5px!important;font-size:8px!important;border-right:1px solid color-mix(in srgb,var(--border) 45%,transparent)}.cfgtbl th:last-child,.cfgtbl td:last-child{border-right:none}.cfgtbl th{white-space:nowrap!important;max-width:70px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;color:var(--text4);letter-spacing:0;cursor:help}</style><div style="overflow-x:auto"><table class="table cfgtbl" style="width:auto;white-space:nowrap">'+thead+'<tbody>'+trows+'</tbody></table></div></div>'):'')):'');
       // 3A DEFLATED SHARPE inner — non-validate sweeps only (validate runs show it in §1/1I).
-      const _dsrInner=(!d.validate&&dsrHtml&&dsrHtml.replace(/\s/g,''))?('<div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 6px"><span style="font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px">'+_cfgN+'D '+_infoIc(_ipAB(dsrTip,dsrStats))+' DEFLATED SHARPE</span><span style="margin-left:auto;font-size:8px;color:var(--text4)">'+dsrStats+'</span></div>'+dsrHtml):'';
+      const _dsrInner=(!d.validate&&dsrHtml&&/\S/.test(dsrHtml))?('<div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 6px"><span style="font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px">'+_cfgN+'D '+_infoIc(_ipAB(dsrTip,dsrStats))+' DEFLATED SHARPE</span><span style="margin-left:auto;font-size:8px;color:var(--text4)">'+dsrStats+'</span></div>'+dsrHtml):'';
       // stack each column with §1-style dividers, then wrap in one equal-height card
       // 2D (param relationships) moved UNDER 2C in col1 (owner) — it's a per-knob view like 2C,
       //   and col1 is the widest column so its bars stop squishing.
@@ -39760,12 +39760,12 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       //     _col2  SURFACES & CURVES — the config space drawn as geometry (3-D, parallel coords, PDP)
       //     _col3  BARS & TABLES     — every ranked-bar readout and the two big tables
       //   The column HEADINGS name the group so the grouping reads without hunting.
-      const _col2=_stack([_p3inner,((_parc&&_parc.replace(/\s/g,''))?((_pmBtns?'':_pmTog)+_parc):'')]);
+      const _col2=_stack([_p3inner,((_parc&&/\S/.test(_parc))?((_pmBtns?'':_pmTog)+_parc):'')]);
       const _col2x=_stack([_corr,_nbInner,_barsInner,_surrInner,_topInner]);
       // owner 12-11 ("place 2h and 2i under the 2f ... so section two just has two columns"): the CLASSIC two-column grouping
-      const _col2rest=((_parc&&_parc.replace(/\s/g,''))?((_pmBtns?'':_pmTog)+_parc):'');
+      const _col2rest=((_parc&&/\S/.test(_parc))?((_pmBtns?'':_pmTog)+_parc):'');
       const _col2Mrest=_stack([_col2rest,_corr,_nbInner]);
-      const _col2M=_stack([_p3inner,((_parc&&_parc.replace(/\s/g,''))?((_pmBtns?'':_pmTog)+_parc):''),_corr,_nbInner]);
+      const _col2M=_stack([_p3inner,((_parc&&/\S/.test(_parc))?((_pmBtns?'':_pmTog)+_parc):''),_corr,_nbInner]);
       const _col2xM=_stack([_barsInner,_surrInner,_topInner]);
       // §2 header verdict line (redesign #22): the cluster question answered up front —
       //   neighbours held / plateau agreement / PBO, colored, before any chart is read.
@@ -39861,9 +39861,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
          const _stAt=Math.max(_chips.findIndex(c=>c.k==='expo'),_chips.findIndex(c=>c.k==='roll'),_chips.findIndex(c=>c.k==='rd'));
          _chips.splice(_stAt>=0?_stAt+1:0,0,_stChip);}}
       const _ensH=ensembleCardHtml(d.ensemble,mlt);
-      if(_ensH&&_ensH.replace(/\s/g,''))_chips.push({k:'ens',ic:'🧩',nm:'ENSEMBLE',q:'blend of top-K vs the single best config',st:(d.ensemble&&d.ensemble.improved)?'ok':'info',cc:(d.ensemble&&d.ensemble.improved)?'var(--green)':'var(--text3)',chip:(d.ensemble&&d.ensemble.improved)?'blend wins':'single best',html:_ensH});
+      if(_ensH&&/\S/.test(_ensH))_chips.push({k:'ens',ic:'🧩',nm:'ENSEMBLE',q:'blend of top-K vs the single best config',st:(d.ensemble&&d.ensemble.improved)?'ok':'info',cc:(d.ensemble&&d.ensemble.improved)?'var(--green)':'var(--text3)',chip:(d.ensemble&&d.ensemble.improved)?'blend wins':'single best',html:_ensH});
       const _plH=plateauCardHtml(d.plateau_pick,d.best_params,mlt);
-      if(_plH&&_plH.replace(/\s/g,''))_chips.push({k:'plat',ic:'🏔',nm:'PLATEAU PICK',q:'broad high ground vs the champion spike',st:(d.plateau_pick&&d.plateau_pick.same_as_best)?'ok':'info',cc:(d.plateau_pick&&d.plateau_pick.same_as_best)?'var(--green)':'var(--text3)',chip:(d.plateau_pick&&d.plateau_pick.same_as_best)?'agrees':'differs',html:_plH});
+      if(_plH&&/\S/.test(_plH))_chips.push({k:'plat',ic:'🏔',nm:'PLATEAU PICK',q:'broad high ground vs the champion spike',st:(d.plateau_pick&&d.plateau_pick.same_as_best)?'ok':'info',cc:(d.plateau_pick&&d.plateau_pick.same_as_best)?'var(--green)':'var(--text3)',chip:(d.plateau_pick&&d.plateau_pick.same_as_best)?'agrees':'differs',html:_plH});
       // v73.225 (owner: if any ML line ends above the top raw config in total PnL, do not say the ML failed):
       //   score every ML family 1A draws by where its line ENDS (full window, lockbox included): cut gates at
       //   one lot, hybrids at one lot, hybrids REDEPLOYED (sized so they spend the same contracts as raw, the
@@ -40235,7 +40235,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           const _pboAll=(function(){const _p=(d.validate&&d.validate.pbo)||d.pbo;return (_p&&_p.pbo!=null&&isFinite(+_p.pbo))?+_p.pbo:null;})();
           const body=(tb==='all')
             ?(_mtxAllTableHtml(_mtxScatterPts,_pboAll,_mtxDropN)||_mtxPoolTile(_mtxScatterPts,_mtxDropN)||_tabDefs.filter(function(t){return t[0]!=='all';}).map(function(t){const b=_bodyOf(t[0]);
-               return (b&&b.replace(/\s/g,''))?('<div style="margin-top:10px;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--border) 55%,transparent)"><div style="font-size:8px;font-weight:800;letter-spacing:1.2px;color:var(--text3);margin-bottom:6px">'+_capOf(t[0])+'</div>'+b+'</div>'):'';}).join(''))
+               return (b&&/\S/.test(b))?('<div style="margin-top:10px;padding-top:8px;border-top:1px solid color-mix(in srgb,var(--border) 55%,transparent)"><div style="font-size:8px;font-weight:800;letter-spacing:1.2px;color:var(--text3);margin-bottom:6px">'+_capOf(t[0])+'</div>'+b+'</div>'):'';}).join(''))
             :_bodyOf(tb);
           const note=isAll?'':isK?'':isG?''
                    :isKeel?((_gvP&&_gvP.keelNote)||'')
@@ -40320,8 +40320,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       //   from drawing TWICE on runs that render it up in §1.
       const _c1=_stack([_dist,(_kpiInner?_distInner:''),_dsrInner]);
       // owner 12-11 ("2a through 2d: place under the 1e matrix"): in CLASSIC, on a run that has the 1E card, the distributions stack is drawn under 1E in section 1
-      const _s2Under1E=(_repLay==='classic'&&!!_kpiInner&&!!(_c1&&_c1.replace(/\s/g,'')));
-      const _col1=(_c1&&_c1.replace(/\s/g,''))?_c1:(_eqInner?'':(_eq?('<div style="font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px;margin:8px 0 0">'+(_eqSink.info||'')+' '+(_eqSink.title||'CONFIG FUNNEL')+'</div>'+_eq):''));
+      const _s2Under1E=(_repLay==='classic'&&!!_kpiInner&&!!(_c1&&/\S/.test(_c1)));
+      const _col1=(_c1&&/\S/.test(_c1))?_c1:(_eqInner?'':(_eq?('<div style="font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px;margin:8px 0 0">'+(_eqSink.info||'')+' '+(_eqSink.title||'CONFIG FUNNEL')+'</div>'+_eq):''));
       const _col2b=_col2;
       // the standalone CONFIGS card (only built when there is no 1E card for it to live inside)
       //   is a table, so it leads the tables column rather than taking a column of its own.
@@ -40368,11 +40368,11 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // owner 12-11 ("i just want one of these"): one surface at a time - PARAMS (the borrowed 2E) or ML GATE, switched beside the source line
         const _lv=(APREF.landView==='gate')?'gate':'params';
         const _lvPills=_gateLand?('<span style="margin-left:8px;display:inline-flex;gap:2px;vertical-align:middle"><span data-landv="params"'+(_lv==='params'?' data-on="1"':'')+' style="cursor:pointer">PARAMS</span><span data-landv="gate"'+(_lv==='gate'?' data-on="1"':'')+' style="cursor:pointer">ML GATE</span></span>'):'';
-        const _c2of=(x,rest)=>(_brw&&x&&x.replace(/\s/g,''))?(_brwNote.replace('</div>',_lvPills+'</div>')+((_gateLand&&_lv==='gate')?_stack([_gateLand,rest]):x)):(x?((_onePop&&(+d.n_evaluated||0)>1)?('<div data-thinwhy="1" style="font-size:8.5px;color:var(--text4);margin:0 0 6px">'+_thinWhy+_sibNote+'</div>'+x):x):_noPop('2E-2G','SURFACES'));
+        const _c2of=(x,rest)=>(_brw&&x&&/\S/.test(x))?(_brwNote.replace('</div>',_lvPills+'</div>')+((_gateLand&&_lv==='gate')?_stack([_gateLand,rest]):x)):(x?((_onePop&&(+d.n_evaluated||0)>1)?('<div data-thinwhy="1" style="font-size:8.5px;color:var(--text4);margin:0 0 6px">'+_thinWhy+_sibNote+'</div>'+x):x):_noPop('2E-2G','SURFACES'));
         const _colsIn=(_s2Under1E?[[_c2of(_col2M,_col2Mrest),'c2col2','1.5 1 340px','',''],[(_cfgSec?_stack([_cfgSec,rsRow,_col2xM]):_col2xM),'c2col3','1 1 320px','','']]:[[_col1,'c2col1','1.15 1 300px','DISTRIBUTIONS','the spread &mdash; configs, trades, excursions'],
                        [_c2of(_col2b,_col2rest),'c2col2','1.5 1 340px','SURFACES &amp; CURVES','the config space drawn as geometry'],
                        [_col3||_noPop('2H-2I','KNOBS &amp; NEIGHBOURS'),'c2col3','1.35 1 320px','BARS &amp; TABLES','ranked readouts and the numbers behind them']])
-                      .filter(c=>c[0]&&c[0].replace(/\s/g,''));
+                      .filter(c=>c[0]&&/\S/.test(c[0]));
         if(!_colsIn.length)return _surrErr;
         const _g2=(Array.isArray(APREF.s2cols)&&APREF.s2cols.length===_colsIn.length)?APREF.s2cols.map(x=>Math.max(260,+x||260)):null;
         // v64.88 (item 5, owner ask): per-column COLLAPSE — a small ⟨/⟩ chip shrinks a column to
@@ -40442,21 +40442,21 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const _F2c=_chipsOf(['pbo','plat']),_F4c=_chipsOf(['ens']),_F5c=_chips.filter(c=>['pbo','plat','ens','gval','mlg'].indexOf(c.k)<0);
         // F2 CONFIG ROBUSTNESS: 2A + 2B/2C | 2D + 2G + 2F, plus the config-overfit chips (PBO · plateau)
         const _f2='<div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px">'
-          +(((_eq||'')+(_parc||'')).replace(/\s/g,'')?('<div style="flex:1.6 1 380px;min-width:0"><div style="'+_colStyle+'">'+_stack([_eq,((_parc&&_parc.replace(/\s/g,''))?(_pmTog+_parc):'')])+'</div></div>'):'')
+          +(((_eq||'')+(_parc||'')).replace(/\s/g,'')?('<div style="flex:1.6 1 380px;min-width:0"><div style="'+_colStyle+'">'+_stack([_eq,((_parc&&/\S/.test(_parc))?(_pmTog+_parc):'')])+'</div></div>'):'')
           +(((_dist||'')+(_nbInner||'')+(_topInner||'')).replace(/\s/g,'')?('<div style="flex:1 1 300px;min-width:0"><div style="'+_colStyle+'">'+_stack([_dist,_nbInner,_topInner])+'</div></div>'):'')
           +'</div>'
           +(_F2c.length?('<div data-ck="fF2chips" style="'+_card2+';margin-bottom:14px">'+_grid(_F2c)+'</div>'):'');
         // F3 WHAT DRIVES: knob importance | 3-D explorer, then the 2L surrogate
         const _f3='<div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px">'
-          +((_corr&&_corr.replace(/\s/g,''))?('<div style="flex:1 1 380px;min-width:0"><div style="'+_colStyle+'">'+_corr+'</div></div>'):'')
+          +((_corr&&/\S/.test(_corr))?('<div style="flex:1 1 380px;min-width:0"><div style="'+_colStyle+'">'+_corr+'</div></div>'):'')
           +(_p3inner?('<div style="flex:1 1 360px;min-width:0;max-width:760px"><div style="'+_colStyle+'">'+_p3inner+'</div></div>'):'')
           +'</div>'
-          +((_surrInner&&_surrInner.replace(/\s/g,''))?('<div style="'+_colStyle+';margin-bottom:14px">'+_surrInner+'</div>'):'');
+          +((_surrInner&&/\S/.test(_surrInner))?('<div style="'+_colStyle+';margin-bottom:14px">'+_surrInner+'</div>'):'');
         const _f4Body=(_gateCard||'')+(_F4c.length?('<div data-ck="fF4chips" style="'+_card2+';margin-bottom:14px">'+_grid(_F4c)+'</div>'):'');
         const _f5Body=_F5c.length?('<div data-ck="fF5chips" style="'+_card2+';margin-bottom:14px">'+_grid(_F5c)+'</div>'):('<div style="'+_card2+';margin-bottom:14px">'+_naTile('','TRUST CHECKS','no distribution-free checks saved for this run')+'</div>');
         _funnel=_fHd('1','#1d9e75','Performance &amp; Validation','does it make money, and does it hold on unseen data?')
           +_summaryPanel+'<div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px"><div style="flex:1.7 1 360px;min-width:0">'+_panelEquity+'</div><div style="flex:1 1 280px;min-width:0">'+_panelMatrix+_panelRegime+'</div><div style="flex:1.1 1 300px;min-width:0">'+_distTile+'</div></div>'
-          +((_sec2&&_sec2.replace(/\s/g,''))?_sec2:'')
+          +((_sec2&&/\S/.test(_sec2))?_sec2:'')
           +_fHd('2','#7f77dd','Config Robustness',(_p3inner?'':(_s2Verd||'is the winning config a cluster, not a lucky spike?')))
           +(((_f2||'').replace(/\s/g,''))?_f2:('<div style="'+_card2+';margin-bottom:14px">'+_naTile('','CONFIG SEARCH','this run type did not sweep a parameter grid')+'</div>'))
           +_fHd('3','#d85a30','What Drives the Edge','which knobs matter, and can a model map the space?')
@@ -40607,8 +40607,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           //   in the classic §1 three-column layout (equity | matrix+regime | distributions).
           if(c[0]==='p'){_gaug+='<div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-top:13px"><div style="flex:1.7 1 360px;min-width:0">'+_panelEquity+'</div><div style="flex:1 1 280px;min-width:0">'+_panelMatrix+_panelRegime+'</div><div style="flex:1.1 1 300px;min-width:0">'+_distTile+'</div></div>';}
           if(_exp){const opG=gl.filter(g=>g.ok&&window._gaugeKey===g.k)[0];
-            if(opG){const dh=opG.det||'';const inner=opG.wrap?((dh&&dh.replace(/\s/g,''))?('<div style="'+_colStyle+'">'+dh+'</div>'):''):dh;
-              if(inner&&inner.replace(/\s/g,''))_gaug+='<div style="margin-top:9px;padding:3px;border:1px dashed color-mix(in srgb,'+_ggStat(opG)+' 40%,var(--border));border-radius:11px">'+inner+'</div>';}}
+            if(opG){const dh=opG.det||'';const inner=opG.wrap?((dh&&/\S/.test(dh))?('<div style="'+_colStyle+'">'+dh+'</div>'):''):dh;
+              if(inner&&/\S/.test(inner))_gaug+='<div style="margin-top:9px;padding:3px;border:1px dashed color-mix(in srgb,'+_ggStat(opG)+' 40%,var(--border));border-radius:11px">'+inner+'</div>';}}
         });
       }else{
         _gaug='<div style="font-size:8px;color:var(--text5);margin:2px 0 6px">the dashboard read — needle on the value, ticks mark where bad / concerning / acceptable start. Tap any gauge for the full chart behind it.</div>';
@@ -40635,8 +40635,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           if(c[0]==='p'&&_ggEqHtml)_gaug+=_ggEqHtml;   // 1A champion equity leads Strategy Performance
           _gaug+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:7px">'+gl.map(_ggCard).join('')+'</div>';
           const opG=gl.filter(g=>g.ok&&window._gaugeKey===g.k)[0];
-          if(opG){const dh=opG.det||'';const inner=opG.wrap?((dh&&dh.replace(/\s/g,''))?('<div style="'+_colStyle+'">'+dh+'</div>'):''):dh;
-            if(inner&&inner.replace(/\s/g,''))_gaug+='<div style="margin-top:7px;padding:3px;border:1px dashed color-mix(in srgb,'+_ggStat(opG)+' 40%,var(--border));border-radius:11px">'+inner+'</div>';}
+          if(opG){const dh=opG.det||'';const inner=opG.wrap?((dh&&/\S/.test(dh))?('<div style="'+_colStyle+'">'+dh+'</div>'):''):dh;
+            if(inner&&/\S/.test(inner))_gaug+='<div style="margin-top:7px;padding:3px;border:1px dashed color-mix(in srgb,'+_ggStat(opG)+' 40%,var(--border));border-radius:11px">'+inner+'</div>';}
         });
         }
       }
@@ -40655,20 +40655,20 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       let _dense='';
       if(_repLay==='dense'){
         const _dHd=(n,col,label,q)=>'<div class="lbl" style="margin:16px 0 7px;padding-top:11px;border-top:1px solid color-mix(in srgb,var(--border) 55%,transparent);display:flex;align-items:baseline;gap:8px"><span style="display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;border-radius:50%;background:'+col+';font-size:11px;font-weight:800;color:#fff">'+n+'</span><span style="font-weight:800;font-size:14px;color:var(--text);letter-spacing:0;text-transform:none">'+label+'</span><span style="font-weight:400;color:var(--text4);font-size:9px">'+q+'</span></div>';
-        const _dCell=(h,basis)=>((h&&h.replace(/\s/g,''))?('<div style="flex:'+(basis||'1 1 340px')+';min-width:0"><div style="'+_colStyle+'">'+h+'</div></div>'):'');
-        const _dRow=cells=>{const c=cells.filter(x=>x&&x.replace(/\s/g,''));return c.length?('<div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px">'+c.join('')+'</div>'):'';};
+        const _dCell=(h,basis)=>((h&&/\S/.test(h))?('<div style="flex:'+(basis||'1 1 340px')+';min-width:0"><div style="'+_colStyle+'">'+h+'</div></div>'):'');
+        const _dRow=cells=>{const c=cells.filter(x=>x&&/\S/.test(x));return c.length?('<div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-bottom:10px">'+c.join('')+'</div>'):'';};
         const _dChips=_chips.length?('<div data-ck="ddiag" style="'+_card2+';margin-bottom:10px;'+_semVars+'"><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px">'+_chips.map(_chipHtml).join('')+'</div>'+(_openChip?('<div style="margin-top:6px;padding:0 4px 4px;border:1px dashed color-mix(in srgb,'+_dcDot(_openChip)+' 45%,var(--border));border-radius:8px">'+_openChip.html+'</div>'):'')+'</div>'):'';
         const _d1=_dHd('1','#1d9e75','Strategy Performance','does the champion make money?')
-          +((_summaryPanel&&_summaryPanel.replace(/\s/g,''))?_summaryPanel:'')
+          +((_summaryPanel&&/\S/.test(_summaryPanel))?_summaryPanel:'')
           +_dRow([_dCell(_panelEquity,'1.6 1 380px'),_dCell(_panelMatrix+_panelRegime,'1 1 300px'),_dCell(_distTile,'1.1 1 300px')])
-          +((_sec2&&_sec2.replace(/\s/g,''))?_sec2:'');
+          +((_sec2&&/\S/.test(_sec2))?_sec2:'');
         const _d2=_dHd('2','#d85a30','Param Performance','which knobs actually drive the edge?')
-          +_dRow([_dCell(_stack([_eq,((_parc&&_parc.replace(/\s/g,''))?(_pmTog+_parc):'')]),'1.6 1 380px'),_dCell(_corr,'1 1 300px')])
+          +_dRow([_dCell(_stack([_eq,((_parc&&/\S/.test(_parc))?(_pmTog+_parc):'')]),'1.6 1 380px'),_dCell(_corr,'1 1 300px')])
           +_dRow([_dCell(_p3inner,'1.3 1 360px'),_dCell(_surrInner,'1 1 320px')])
-          +((_topInner&&_topInner.replace(/\s/g,''))?('<div style="'+_colStyle+';margin-bottom:10px">'+_topInner+'</div>'):'');
+          +((_topInner&&/\S/.test(_topInner))?('<div style="'+_colStyle+';margin-bottom:10px">'+_topInner+'</div>'):'');
         const _d3=_dHd('3','#378add','Strategy Robustness','does the edge survive unseen data and luck checks?')
-          +((_gateCard&&_gateCard.replace(/\s/g,''))?_gateCard:'')
-          +((_dsrInner&&_dsrInner.replace(/\s/g,''))?('<div style="'+_colStyle+';margin-bottom:10px">'+_dsrInner+'</div>'):'')
+          +((_gateCard&&/\S/.test(_gateCard))?_gateCard:'')
+          +((_dsrInner&&/\S/.test(_dsrInner))?('<div style="'+_colStyle+';margin-bottom:10px">'+_dsrInner+'</div>'):'')
           +_dChips;
         const _d4=_dHd('4','#7f77dd','Param Robustness','is the winning config a plateau, not a lucky spike?')
           +_dRow([_dCell(_nbInner,'1 1 320px'),_dCell(_dist,'1 1 320px')]);
@@ -40677,7 +40677,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       // TEARSHEET (owner 11-26): its own shell, the existing panels brought over under tabs. A run it cannot lay out
       //   or any throw falls through to CLASSIC, so this layout can never blank a report.
       if(_repLay==='tear'){try{const _tearOut=tearsheetHtml(d,mlt,{lay:_laySel,layOpts:_layOpts,act:_actSelHtml(),chips:_chips,semVars:_semVars,colStyle:_colStyle,banner:valBannerHtml(d),code:runCodeHtml(d),
-        P:{equity:_panelEquity,matrix:_panelMatrix,distInner:_distTile,funnel:_stack([_eq,((_parc&&_parc.replace(/\s/g,''))?(_pmTog+_parc):'')]),corr:_corr,p3:_p3inner,surr:_surrInner,top:_topInner,nb:_nbInner,dist:_dist,gate:_gateCard,dsr:_dsrInner}});
+        P:{equity:_panelEquity,matrix:_panelMatrix,distInner:_distTile,funnel:_stack([_eq,((_parc&&/\S/.test(_parc))?(_pmTog+_parc):'')]),corr:_corr,p3:_p3inner,surr:_surrInner,top:_topInner,nb:_nbInner,dist:_dist,gate:_gateCard,dsr:_dsrInner}});
         if(_tearOut)return _tearOut;}catch(_te){console.error('tearsheet layout failed, showing CLASSIC',_te);}}
       if(_repLay==='dense')return hdrHtml+valBannerHtml(d)+_warnHtml+_dense+runCodeHtml(d);
       if(_repLay==='gauges'||_repLay==='pills')return hdrHtml+valBannerHtml(d)+_warnHtml+_gaug+runCodeHtml(d);
@@ -40792,8 +40792,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
               +'<div data-tilerow="3" title="drag to resize the table above &#183; double-click = back to auto" style="cursor:ns-resize;touch-action:none"><div></div></div><div data-mtxpart="b">'+_cfgInnerB+'</div></div>';}
           }
           // owner 12-11 ("place the 2a/2b/2c next to each other"): one row of three under 1E (double-click a chart = the expanded view), 2D under them
-          var _s2Trio=[_dist,_tP.td,_tP.mae].filter(function(x){return x&&x.replace(/\s/g,'');});
-          var _s2Body=(_s2Trio.length>1)?('<div data-s2trio="1" style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">'+_s2Trio.map(function(x){return '<div style="flex:1 1 210px;min-width:0">'+x+'</div>';}).join('')+'</div>'+[(_tP.dsr||'')+(_tP.exit||''),_dsrInner].filter(function(x){return x&&x.replace(/\s/g,'');}).map(function(x){return '<div style="margin-top:13px">'+x+'</div>';}).join('')):_c1;
+          var _s2Trio=[_dist,_tP.td,_tP.mae].filter(function(x){return x&&/\S/.test(x);});
+          var _s2Body=(_s2Trio.length>1)?('<div data-s2trio="1" style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">'+_s2Trio.map(function(x){return '<div style="flex:1 1 210px;min-width:0">'+x+'</div>';}).join('')+'</div>'+[(_tP.dsr||'')+(_tP.exit||''),_dsrInner].filter(function(x){return x&&/\S/.test(x);}).map(function(x){return '<div style="margin-top:13px">'+x+'</div>';}).join('')):_c1;
           var _s2Card=_s2Under1E?('<div data-ck="c2col1" data-s2under1e="1" style="'+_colStyle+';margin-top:8px">'+_s2Body+'</div>'):'';
           var _nCol=3;
           var _g=(Array.isArray(APREF.s1cols)&&APREF.s1cols.length===_nCol)?APREF.s1cols.map(function(x){return Math.max(260,+x||260);}):null;
@@ -40890,7 +40890,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         +_sec('1','Strategy Performance','',_summaryPanel+_s1Fn())
         +_sec('2','In-sample','the candidate config & how it performed',_sec2)
         // §3 is a fixed slot too (universal layout): show an n/a card when the run swept no config grid.
-        +_s3Held(_sec('3','Configuration Analysis',(_p3inner?'':(_s2Verd||'robust params — a cluster, not a lonely spike')),((_sec3&&_sec3.replace(/\s/g,''))?_sec3:('<div style="'+_card2+';margin-bottom:14px">'+_naTile('2A','CONFIG SEARCH','this run type did not sweep a parameter grid — no config landscape, top-configs table or robustness map to show')+'</div>')),_cfgN))
+        +_s3Held(_sec('3','Configuration Analysis',(_p3inner?'':(_s2Verd||'robust params — a cluster, not a lonely spike')),((_sec3&&/\S/.test(_sec3))?_sec3:('<div style="'+_card2+';margin-bottom:14px">'+_naTile('2A','CONFIG SEARCH','this run type did not sweep a parameter grid — no config landscape, top-configs table or robustness map to show')+'</div>')),_cfgN))
         // v64.40 (owner): the ML gate is stacked INSIDE the §2 card (col 3, under 2H) now — no standalone section.
         +_sec('4','Stress','profit spread across time, not one lucky stretch',_sec4,_strN)
         +_sec('8','Drawdown','size for the worst-case equity path',_sec8)
