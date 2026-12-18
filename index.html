@@ -8308,6 +8308,51 @@ function _rsMorphKids(a,b){const ac=Array.from(a.childNodes),bc=Array.from(b.chi
   for(let i=0;i<ac.length;i++){const x=ac[i],y=bc[i];
     if(x.nodeType!==y.nodeType||x.nodeName!==y.nodeName||(x.nodeType===1&&/^(INPUT|TEXTAREA|SELECT|OPTION|BUTTON|CANVAS|IFRAME)$/.test(x.nodeName))){a.replaceChild(y,x);continue;}
     if(x.nodeType===1){_rsSyncAttrs(x,y);_rsMorphKids(x,y);}else if(x.nodeType===3||x.nodeType===8){if(x.data!==y.data)x.data=y.data;}}}
+// EXPLORE, PATCHED IN PLACE 12-18 (MANAGER-approved): the page source of the last redraw is kept as it was parsed (_reSrc). A redraw parses the new
+//   source, compares old source with new, and touches only the parts that differ - a sort leaves the chart alone, an axis leaves the rows
+//   alone. The page itself is changed after it is drawn (column fit, row window, notes), so the sources are compared, never the page; a part
+//   whose elements were added, removed or moved since (a MutationObserver keeps the list) is always drawn new. A kept element is wired again
+//   by every redraw, so its listeners go through _reOn, which replaces the last one. window._reNoMorph=1 = the old full rebuild.
+function _reOn(el,tag,t,f,o){const L=el._reL||(el._reL={}),k=tag+'|'+t;if(L[k])el.removeEventListener(t,L[k][0],L[k][1]);L[k]=[f,o];el.addEventListener(t,f,o);}
+function _reMorphOff(){if(window._reMO)window._reMO.disconnect();window._reMO=null;window._reMOr=[];window._reSrc=null;window._reSrcRoot=null;}
+function _reMorphOn(root,src){
+  if(window._reMO)window._reMO.disconnect();
+  window._reSrc=src;window._reSrcRoot=root;window._reMOr=[];
+  const mo=window._reMO=new MutationObserver(r=>{for(let i=0;i<r.length;i++)window._reMOr.push(r[i].target);});
+  mo.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['open','hidden']});}
+function _reMorphWrite(content,html){try{
+  const oldS=window._reSrc,live=window._reSrcRoot;
+  if(window._reNoMorph||activeTab!=='augur'||augurSub!=='cmp2'||html.indexOf('data-rexp="1"')<0){if(oldS)_reMorphOff();return false;}
+  const T=document.createElement('template');T.innerHTML=html;const F=T.content,kids=Array.from(F.childNodes);
+  const nu=kids.filter(n=>n.nodeType===1&&n.getAttribute('data-rexp')==='1')[0];
+  if(!nu){_reMorphOff();return false;}
+  if(!oldS||!live||live.parentNode!==content){const c=document.importNode(F,true),i=kids.indexOf(nu),r=c.childNodes[i];
+    content.replaceChildren(c);_reMorphOn(r,nu);return true;}
+  // a redraw has always put a lit row and an active chart back to rest
+  if(window._reHLLit&&window._reHLLit.size&&window._reSetHL)Array.from(window._reHLLit).forEach(k=>window._reSetHL(k,false));
+  if(window._reChartCur&&window._reChartDisarm)window._reChartDisarm(window._reChartCur);
+  const own=new Set(window._reMOr),up=new Set();window._reMO.takeRecords().forEach(r=>own.add(r.target));
+  own.forEach(n=>{for(let x=n;x&&x!==content&&!up.has(x);x=x.parentNode)up.add(x);});
+  // a table whose columns the reader has moved is one piece: its heading and its rows are re-ordered together
+  let moved=false;try{const a=JSON.parse(localStorage.getItem('augurPrefs')||'{}').rxColOrd;moved=Array.isArray(a)&&a.length>0;}catch(_e){}
+  const go=(x,a,b)=>{
+    const same=a.isEqualNode(b);if(same&&!up.has(x))return;
+    if(x.nodeType===3&&b.nodeType===3){if(x.data!==b.data)x.data=b.data;return;}
+    if(x.nodeType===1&&!own.has(x)&&x.nodeName===a.nodeName&&a.nodeName===b.nodeName&&x.nodeName!=='TR'&&!(moved&&x.nodeName==='TABLE')   // a row is one piece too: its figures are coloured after it is drawn
+      &&x.childNodes.length===a.childNodes.length&&a.childNodes.length===b.childNodes.length){
+      if(!same){const an=a.attributes,bn=b.attributes;
+        for(let i=0;i<an.length;i++)if(!b.hasAttribute(an[i].name))x.removeAttribute(an[i].name);
+        for(let i=0;i<bn.length;i++)if(a.getAttribute(bn[i].name)!==bn[i].value)x.setAttribute(bn[i].name,bn[i].value);}
+      const xc=Array.from(x.childNodes),ac=Array.from(a.childNodes),bc=Array.from(b.childNodes);
+      for(let i=0;i<xc.length;i++)go(xc[i],ac[i],bc[i]);return;}
+    const n=document.importNode(b,true);x.parentNode.replaceChild(n,x);if(x===live)window._reSrcRoot=n;};
+  go(live,oldS,nu);const root=window._reSrcRoot;
+  const i=kids.indexOf(nu);Array.from(content.childNodes).forEach(n=>{if(n!==root)content.removeChild(n);});
+  kids.forEach((n,k)=>{if(k<i)content.insertBefore(n,root);else if(k>i)content.appendChild(n);});
+  root.querySelectorAll('input,textarea').forEach(e=>{if(e.value!==e.defaultValue)e.value=e.defaultValue;if(e.checked!==e.defaultChecked)e.checked=e.defaultChecked;});
+  root.querySelectorAll('select').forEach(e=>{const o=Array.from(e.options),d=o.filter(q=>q.defaultSelected)[0]||o[0];if(d&&!d.selected)d.selected=true;});
+  _reMorphOn(root,nu);window._reMorphN=(window._reMorphN||0)+1;return true;
+}catch(e){console.warn('[explore] partial redraw fell back',e);_reMorphOff();return false;}}
 // see the PARTIAL REDRAW note where RESULTS writes its page: returns false (caller writes the page as before) unless it could keep the run list
 function _rsMorphWrite(content,html){try{
   if(window._rsNoMorph||typeof activeTab==='undefined'||activeTab!=='augur'||typeof augurSub==='undefined'||augurSub!=='runs')return false;
@@ -28179,8 +28224,9 @@ function renderApp(){
   // PARTIAL REDRAW 12-15: on RESULTS the page root and its content box stay in place (their other parts are swapped for the new ones) so the run
   //   list inside can be patched rather than rebuilt - see _rsMorphWrite. Anything unexpected = the old full rebuild.
   let _rsKeep=false;
-  try{if(!window._rsNoMorph&&activeTab==='augur'&&augurSub==='runs'&&app.childNodes.length===1){const oW=app.firstElementChild,oC=oW&&oW.querySelector(':scope > .content');
-    if(oC&&oC.querySelector('#res-left,#res-top')){const oc=Array.from(oW.childNodes),nc=Array.from(wrap.childNodes);
+  try{const _xK=!window._reNoMorph&&activeTab==='augur'&&augurSub==='cmp2'&&_ap.c2Screen==='explore'&&!!window._reSrcRoot;   // EXPLORE the same way (12-18, _reMorphWrite)
+    if((_xK||(!window._rsNoMorph&&activeTab==='augur'&&augurSub==='runs'))&&app.childNodes.length===1){const oW=app.firstElementChild,oC=oW&&oW.querySelector(':scope > .content');
+    if(oC&&(_xK?(window._reSrcRoot.parentNode===oC):!!oC.querySelector('#res-left,#res-top'))){const oc=Array.from(oW.childNodes),nc=Array.from(wrap.childNodes);
       const ic=nc.indexOf(content);if(ic>=0){_rsSyncAttrs(oW,wrap);oc.forEach(n=>{if(n!==oC)oW.removeChild(n);});nc.forEach((n,k)=>{if(k<ic)oW.insertBefore(n,oC);else if(k>ic)oW.appendChild(n);});_rsSyncAttrs(oC,content);wrap=oW;content=oC;_rsKeep=true;}}}}catch(_rk){_rsKeep=false;}
   if(!_rsKeep){app.innerHTML='';app.appendChild(wrap);}
   window._placeStat();   // only now is the new tree the one #app holds
@@ -62293,7 +62339,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
     //   and the browser re-styled and re-laid-out all of it on every switch. Now the new page is built off-screen, every part of it replaces
     //   the old one as before EXCEPT the run list, which is patched in place (only the rows / attributes / text that changed are touched;
     //   form controls are always replaced). window._rsNoMorph=1 turns it off.
-    if(!_rsMorphWrite(content,nav+body))content.innerHTML=nav+body;
+    if(!_rsMorphWrite(content,nav+body)&&!_reMorphWrite(content,nav+body))content.innerHTML=nav+body;
     // Give EVERY report chart double-click-to-expand (the old drag-to-resize grips are GONE —
     // owner request: double-click opens the modal with the live crosshair readout).
     // Generic post-render pass — avoids hand-editing ~9 chart builders. Wrapped charts render
@@ -63084,10 +63130,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         document.querySelectorAll('body>.rx-pop').forEach(p=>p.remove());
         // LEADERBOARD columns move by drag (owner 12-11, the same as the EXPLORE table and 1E): drag a heading of the KPI table
         //   left or right; double-click any heading to put the order back. A drag never also ranks on the column it dropped.
+        window._reP=[APREF,savePref];   // (12-18) the page-wide column-drag listeners are added once: with the first draw's own copy of the settings, a dropped column put every setting changed since back
         if(!window._c2ColDragOn){window._c2ColDragOn=1;let D=null;
           const ln=()=>{let l=document.getElementById('rx-mvline');if(!l){l=document.createElement('div');l.id='rx-mvline';document.body.appendChild(l);}return l;};
           const fin=()=>{if(D&&D.el)D.el.style.opacity='';const l=document.getElementById('rx-mvline');if(l)l.style.display='none';document.documentElement.style.userSelect='';D=null;};
-          document.addEventListener('dblclick',e=>{const h=e.target.closest&&e.target.closest('.c2-hd [data-c2col]');if(!h||!Array.isArray(APREF.c2ColOrd))return;savePref('c2ColOrd',null);renderApp();});
+          document.addEventListener('dblclick',e=>{const h=e.target.closest&&e.target.closest('.c2-hd [data-c2col]');const P=window._reP||[APREF,savePref];if(!h||!Array.isArray(P[0].c2ColOrd))return;P[1]('c2ColOrd',null);renderApp();});
           document.addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType==='touch')return;const h=e.target.closest&&e.target.closest('.c2-hd [data-c2col]');if(!h)return;
             D={el:h,hd:h.parentNode,x0:e.clientX,on:false,tgt:null};},true);
           document.addEventListener('pointermove',e=>{if(!D)return;if(!D.on){if(Math.abs(e.clientX-D.x0)<6)return;D.on=true;D.el.style.opacity='.45';document.documentElement.style.userSelect='none';}
@@ -63097,7 +63144,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           document.addEventListener('pointerup',()=>{if(!D)return;const d=D;fin();if(!d.on||!d.tgt)return;
             const eat=ev=>{ev.stopPropagation();ev.preventDefault();};window.addEventListener('click',eat,{capture:true,once:true});setTimeout(()=>window.removeEventListener('click',eat,true),0);
             const names=[].map.call(d.hd.querySelectorAll('[data-c2col]'),c=>c.getAttribute('data-c2col'));const from=d.el.getAttribute('data-c2col'),to=d.tgt.c.getAttribute('data-c2col');if(from===to)return;
-            const arr=names.filter(n=>n!==from);let i=arr.indexOf(to);if(i<0)return;if(d.tgt.side==='after')i++;arr.splice(i,0,from);savePref('c2ColOrd',arr);renderApp();},true);
+            const arr=names.filter(n=>n!==from);let i=arr.indexOf(to);if(i<0)return;if(d.tgt.side==='after')i++;arr.splice(i,0,from);(window._reP||[APREF,savePref])[1]('c2ColOrd',arr);renderApp();},true);
           document.addEventListener('pointercancel',fin,true);}
         const root=content.querySelector('[data-rexp]');
         if(!root){window._rxOpen=null;return;}
@@ -63497,7 +63544,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       content.querySelectorAll('[data-recolgrip]').forEach(gp=>{
         const th=gp.parentElement;if(!th)return;
         const nm=th.getAttribute('data-recol')||'';if(!nm)return;
-        gp.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();
+        _reOn(gp,'s1','pointerdown',e=>{e.preventDefault();e.stopPropagation();
           // ONLY THE DRAGGED COLUMN IS REMEMBERED (owner 2026-10-07). Every column used to be seeded with its width of
           //   the moment, because fixed layout handed all the spare room to any column without one - and a column
           //   added after that seed (ROC @ $30K DD) came to hold a ~900px empty band. The fit pass gives every column
@@ -63519,12 +63566,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             const o=Object.assign({},APREF.resColW||{});o[nm]=Math.round(w);savePref('resColW',o);
             renderApp();};
           window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);});
-        gp.addEventListener('dblclick',e=>{e.preventDefault();e.stopPropagation();
+        _reOn(gp,'s2','dblclick',e=>{e.preventDefault();e.stopPropagation();
           // double-click the edge = fit the column to its content (Google Sheets)
           const o=Object.assign({},APREF.resColW||{});delete o[nm];savePref('resColW',o);
           if(window._reExpW&&window._reExpW.w)delete window._reExpW.w[nm];window._reFitM=null;renderApp();});
         // the grip is not a sort click
-        gp.addEventListener('click',e=>{e.stopPropagation();});});
+        _reOn(gp,'s3','click',e=>{e.stopPropagation();});});
       // one click, both axes - the pairing is the part worth naming
       // THE AXIS FOLD REMEMBERS ITSELF. It has to be a pref rather than a <details>: clicking an
       //   axis re-renders the whole board, and a native fold would snap shut under the very click
@@ -63633,14 +63680,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         // LETTING GO. mouseover only fires when the cursor lands ON something, so moving
         //   from a line into empty plot left the last row lit. Every mouseover that is not
         //   on a row now clears, and so does leaving the chart or the tables entirely.
-        wrap.addEventListener('mouseover',function(e){
+        _reOn(wrap,'s4','mouseover',function(e){
           const g=e.target.closest?e.target.closest('.repar-row'):null;
           if(g)focus(g.getAttribute('data-prow'));else clear();});
-        wrap.addEventListener('mouseleave',clear);
+        _reOn(wrap,'s5','mouseleave',clear);
         content.querySelectorAll('[data-rerow]').forEach(function(tr){
           const n=String(tr.getAttribute('data-rerow')||'').split(':')[1];if(!n)return;
-          tr.addEventListener('mouseenter',function(){focus(n,true);});
-          tr.addEventListener('mouseleave',clear);});
+          _reOn(tr,'s6','mouseenter',function(){focus(n,true);});
+          _reOn(tr,'s7','mouseleave',clear);});
       })();
       // ticking a run adds or removes it; the last one cannot be untucked, because an
       //   empty pick would leave the level with nothing to read and no way back.
@@ -63724,36 +63771,36 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       //   Live while dragging, persisted on release, double-click restores half.
       content.querySelectorAll('[data-restackbar]').forEach(bar=>{
         const box=content.querySelector('[data-restackl]');if(!box)return;
-        bar.addEventListener('pointerdown',e=>{e.preventDefault();
+        _reOn(bar,'s8','pointerdown',e=>{e.preventDefault();
           const y0=e.clientY,h0=box.getBoundingClientRect().height;let h=h0;
           const mv=ev=>{h=Math.max(180,Math.min(1400,h0+(ev.clientY-y0)));box.style.maxHeight=h+'px';};
           const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);
             if(typeof window._reSizeStackL==='function')window._reSizeStackL();
             savePref('resStackH',Math.round(h));};
           window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);});
-        bar.addEventListener('dblclick',()=>{box.style.maxHeight='420px';if(typeof window._reSizeStackL==='function')window._reSizeStackL();savePref('resStackH',420);});});
+        _reOn(bar,'s9','dblclick',()=>{box.style.maxHeight='420px';if(typeof window._reSizeStackL==='function')window._reSizeStackL();savePref('resStackH',420);});});
       content.querySelectorAll('[data-residebar]').forEach(bar=>{
         const side=content.querySelector('[data-residel]');if(!side)return;
-        bar.addEventListener('pointerdown',e=>{e.preventDefault();
+        _reOn(bar,'s10','pointerdown',e=>{e.preventDefault();
           const x0=e.clientX,w0=side.getBoundingClientRect().width;let w=w0;
           const mv=ev=>{w=Math.max(150,Math.min(420,w0+(ev.clientX-x0)));
             side.style.flex='0 0 '+w+'px';side.style.minWidth=w+'px';};
           const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);
             savePref('resSideW',Math.round(w));if(typeof window._reFitCols==='function')window._reFitCols();};
           window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);});
-        bar.addEventListener('dblclick',()=>{side.style.flex='0 0 208px';side.style.minWidth='208px';
+        _reOn(bar,'s11','dblclick',()=>{side.style.flex='0 0 208px';side.style.minWidth='208px';
           savePref('resSideW',208);});});
       content.querySelectorAll('[data-resplitbar]').forEach(bar=>{
         const row=bar.parentElement,left=content.querySelector('[data-resplitl]');
         if(!row||!left)return;
-        bar.addEventListener('pointerdown',e=>{e.preventDefault();
+        _reOn(bar,'s12','pointerdown',e=>{e.preventDefault();
           const rr=row.getBoundingClientRect();let pct=parseFloat(left.style.width)||48;
           const mv=ev=>{pct=Math.max(22,Math.min(78,(ev.clientX-rr.left)/(rr.width||1)*100));
             left.style.width=pct.toFixed(1)+'%';};
           const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);
             savePref('resSplitW',Math.round(pct));if(typeof window._reFitCols==='function')window._reFitCols();};
           window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);});
-        bar.addEventListener('dblclick',()=>{left.style.width='48%';savePref('resSplitW',48);if(typeof window._reFitCols==='function')window._reFitCols();});});
+        _reOn(bar,'s13','dblclick',()=>{left.style.width='48%';savePref('resSplitW',48);if(typeof window._reFitCols==='function')window._reFitCols();});});
       content.querySelectorAll('[data-rehelptog]').forEach(b=>{b.onclick=()=>{savePref('resHelp',!APREF.resHelp);renderApp();};});
       // STUDIES board: a study table opens and closes on its header. Closed is the default,
       //   because sixteen open tables were most of the length of this page. This is a plain DOM
@@ -63766,6 +63813,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           a0.push(String(key));savePref('resOpen',a0);renderApp();return;}
         const hd=content.querySelector('[data-restoggle="'+CSS.escape(key)+'"]');
         if(bd)bd.style.display=on?'':'none';
+        if(window._reMOr&&bd)window._reMOr.push(bd);   // changed on the page, not in its source: the next redraw draws it new
         if(hd){const ch=hd.querySelector('[data-rechev]');if(ch)ch.textContent=on?'\u25be':'\u25b8';}
         let arr=(Array.isArray(APREF.resOpen)?APREF.resOpen:[]).map(String).filter(k=>k!==String(key));
         if(on)arr.push(String(key));
@@ -64235,7 +64283,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             window._reVFitSoon();};
           // one pass per frame; a timer backs the frame up, because a hidden tab gets no frames
           let pend=false;const go=()=>{if(!pend)return;pend=false;upd();};
-          sc.addEventListener('scroll',()=>{if(pend)return;pend=true;requestAnimationFrame(go);setTimeout(go,60);},{passive:true});
+          _reOn(sc,'s14','scroll',()=>{if(pend)return;pend=true;requestAnimationFrame(go);setTimeout(go,60);},{passive:true});
           upd();};
         // A POINT CLICK ON A ROW THAT IS NOT ASSEMBLED YET: scroll its box to where the row sits and
         //   assemble the window there; the caller then finds it like any other row.
@@ -64249,7 +64297,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   A frame callback runs before the paint, after the column fit, so the board is never seen at the wrong scroll.
         const _reKeep=(sc,key)=>{
           const pos=window._reScrollPos[key];
-          sc.addEventListener('scroll',()=>{window._reLastScroll=performance.now();window._reScrollPos[key]={l:sc.scrollLeft,t:sc.scrollTop};},{passive:true});
+          _reOn(sc,'s15','scroll',()=>{window._reLastScroll=performance.now();window._reScrollPos[key]={l:sc.scrollLeft,t:sc.scrollTop};},{passive:true});
           const run=()=>{if(!sc.isConnected)return;if(pos){sc.scrollLeft=pos.l;sc.scrollTop=pos.t;}
             if(sc.hasAttribute('data-rescroll'))window._reVWire(sc);};
           if(typeof requestAnimationFrame==='function')requestAnimationFrame(run);else run();};
@@ -64547,7 +64595,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const svg=(prev&&prev.tagName&&prev.tagName.toLowerCase()==='svg')?prev:(prev?prev.querySelector('svg'):null);
         if(!svg)return;
         const _map=()=>Object.assign({},(APREF.resChH&&typeof APREF.resChH==='object')?APREF.resChH:{});
-        g.addEventListener('pointerdown',e=>{e.preventDefault();
+        _reOn(g,'s16','pointerdown',e=>{e.preventDefault();
           const r0=svg.getBoundingClientRect(),y0=e.clientY,h0=r0.height,w=r0.width||1;
           const vb=(svg.getAttribute('viewBox')||'0 0 980 440').split(/\s+/),vbW=(+vb[2])||980;
           let hpx=h0;svg.style.height=h0+'px';
@@ -64556,7 +64604,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             const m=_map();m[key]=Math.max(260,Math.min(1400,Math.round(hpx*vbW/w)));
             savePref('resChH',m);renderApp();};
           window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);});
-        g.addEventListener('dblclick',()=>{const m=_map();delete m[key];savePref('resChH',m);renderApp();});});
+        _reOn(g,'s17','dblclick',()=>{const m=_map();delete m[key];savePref('resChH',m);renderApp();});});
           // A LEGEND CHIP IS THE SAME SWITCH AS 1E FAMILY - click a config type in the chart
           //   legend to hide it, click again to bring it back. resCfgFam keeps its existing
           //   meaning: empty = show everything, a list = show only those ticked.
@@ -64570,9 +64618,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         savePref('resCfgFam',(shown.length===ALL.length)?[]:ALL.filter(t=>shown.indexOf(t)>=0));
         renderApp();};});
           root.querySelectorAll('[data-repoint]').forEach(p=>{const k=p.getAttribute('data-repoint'),hk=p.getAttribute('data-rehide')||k;
-            p.addEventListener('mouseenter',()=>window._reSetHL(k,true));
-            p.addEventListener('mouseleave',()=>{if(!window._reHLTimer)window._reSetHL(k,false);});
-            p.addEventListener('click',()=>{
+            _reOn(p,'s18','mouseenter',()=>window._reSetHL(k,true));
+            _reOn(p,'s19','mouseleave',()=>{if(!window._reHLTimer)window._reSetHL(k,false);});
+            _reOn(p,'s20','click',()=>{
               // the row may be outside the assembled window of its table - bring that window to it first
               if(!document.querySelector('tr[data-rerow="'+CSS.escape(k)+'"]')&&window._reVReveal)window._reVReveal(k);
               // ...or in a closed study, which builds no rows until it opens (speed sweep 12-13): open it, then find the row
@@ -64597,7 +64645,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             //   an option to where i can temporaily remove said dot on the chart and the chart
             //   will then reconfigure"). window._reHidePts is memory-only - see _reChartAll - so
             //   a reload brings every dot back, and SHOW ALL under the chart clears it sooner.
-            p.addEventListener('contextmenu',e=>{e.preventDefault();
+            _reOn(p,'s21','contextmenu',e=>{e.preventDefault();
               window._reHidePts=window._reHidePts||{};window._reHidePts[hk]=1;
               _reRedrawChart();});});
           root.querySelectorAll('[data-reunhide]').forEach(b=>{b.onclick=()=>{window._reHidePts={};_reRedrawChart();};});
@@ -64646,7 +64694,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const line=()=>{let l=document.getElementById('rx-mvline');if(!l){l=document.createElement('div');l.id='rx-mvline';document.body.appendChild(l);}return l;};
           const end=()=>{if(D&&D.th)D.th.style.opacity='';const l=document.getElementById('rx-mvline');if(l)l.style.display='none';document.documentElement.style.userSelect='';D=null;};
           document.addEventListener('dblclick',e=>{const th=e.target.closest&&e.target.closest('[data-rexp] table[data-retbl] th[data-recol="RANK"]');
-            if(!th||!Array.isArray(APREF.rxColOrd))return;savePref('rxColOrd',null);renderApp();});
+            const P=window._reP||[APREF,savePref];if(!th||!Array.isArray(P[0].rxColOrd))return;P[1]('rxColOrd',null);renderApp();});
           document.addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType==='touch')return;
             if(e.target.closest&&e.target.closest('[data-recolgrip],.refun,input,select'))return;
             const th=e.target.closest&&e.target.closest('[data-rexp] table[data-retbl] th[data-recol]');if(!th)return;
@@ -64666,13 +64714,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             const names=rxNames(d.t),from=d.th.getAttribute('data-recol'),to=d.tgt.c.getAttribute('data-recol');if(from===to)return;
             const arr=names.filter(n=>n!==from);let i=arr.indexOf(to);if(i<0)return;if(d.tgt.side==='after')i++;arr.splice(i,0,from);
             // keep the saved order of columns this table does not show, so a KEY / ALL switch never forgets them
-            const prev=Array.isArray(APREF.rxColOrd)?APREF.rxColOrd.filter(n=>arr.indexOf(n)<0):[];
-            savePref('rxColOrd',arr.filter(n=>!RX_PIN[n]).concat(prev));
+            const P=window._reP||[APREF,savePref],prev=Array.isArray(P[0].rxColOrd)?P[0].rxColOrd.filter(n=>arr.indexOf(n)<0):[];
+            P[1]('rxColOrd',arr.filter(n=>!RX_PIN[n]).concat(prev));
             window._rxColApply();if(typeof window._reFitCols==='function')window._reFitCols();},true);
           document.addEventListener('pointercancel',end,true);}
         window._reWireRows=function(root){
           if(window._rxColApply){const _t=root.closest?root.closest('table[data-retbl]'):null;window._rxColApply(_t||undefined);}
           root.querySelectorAll('tr[data-rerow]').forEach(t=>{const k=t.getAttribute('data-rerow');
+            if(t.hasAttribute('data-rank-run'))t.onclick=(e)=>{_rankOpenRun(t.dataset.rankRun,e);};   // a kept row gets this redraw's handler
             if(t._reWired)return;t._reWired=1;
             // A ROW SLIDING UNDER A STILL POINTER IS NOT A HOVER (owner 2026-10-09: scroll lag). While the board scrolls the
             //   browser sends an enter for every row that passes under the pointer, and each one lit a row and its chart point.
