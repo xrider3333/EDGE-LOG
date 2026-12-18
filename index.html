@@ -27989,7 +27989,7 @@ function mlResearchHtml(){
     big=Array.from(document.body.children).find(x=>had.indexOf(x)<0&&x.style&&x.style.position==='fixed')||null;},true);
 })();
 function renderApp(){
-  window._rs3Gen=(window._rs3Gen||0)+1;window._rs3Html='';
+  window._rs3Gen=(window._rs3Gen||0)+1;window._rs3Html='';window._rs3Tail=null;
   if(window._finishLoad){window._finishLoad();delete window._finishLoad;}
   // WEBULL PAPER (LEDGER step 9): its trade panel lives in <body>; anywhere but the board it is closed here, before the screen is replaced
   try{if(!(activeTab==='augur'&&augurSub==='qqqpaper'))ledgerTradePanelClose('wb','leave');}catch(e){}
@@ -62087,7 +62087,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _prShow=(function(){const n=+(window._runsShowN||0);return (n>0)?n:75;})();
         const _prCut=sorted.length>_prShow;
         const _prRows=_prCut?sorted.slice(0,_prShow):sorted;
-        const trows=_pinRowHtml+(_prRows.length?_prRows.map(r=>_flatRow(r,false)).join(''):_emptyWhy);
+        // TWO-STEP REPORT DRAW: arriving from another tab (no list on screen yet), only the rows that fit the list box are drawn now; the rest of the
+        //   same rows are added with section 3, after the first paint. Not when the open run sits further down or the list was left scrolled.
+        const _lzK=Math.ceil(innerHeight*0.8/22)+2,_lzOn=!!d&&_rs3Ok(d.id)&&!window._resScrollTop&&!document.getElementById('res-listscroll');window._rs3Tail={};
+        const _lzCut=(k,rows,fn)=>{if(!_lzOn||rows.length<_lzK+8||rows.findIndex(r=>String(r.id)===String(d.id))>_lzK-4)return rows;
+          window._rs3Tail[k]=()=>rows.slice(_lzK).map(fn).join('');return rows.slice(0,_lzK);};
+        const trows=_pinRowHtml+(_prRows.length?_lzCut('tbl',_prRows,r=>_flatRow(r,false)).map(r=>_flatRow(r,false)).join(''):_emptyWhy);
         // RUN RAIL: on when picked, or by default alongside the TEARSHEET report; it always sits BESIDE the report
         const _railOn=(APREF.prView==='rail')||(APREF.prView!=='table'&&APREF.repLayout==='tear');
         const rv=_railOn?'side':(APREF.resView==='stack'?'stack':'side');const _grp=!!APREF.resGroup;
@@ -62228,7 +62233,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +'<span data-prview="table" title="the full table: every column, column sorts and the grouped view" style="margin-left:auto">table view</span></div>'
           +'<div id="res-listscroll" style="overflow:auto;max-height:76vh">'
             +((_pinOn&&_pinRec)?_rlRow(_pinRec,true):'')
-            +(_rlRows.length?_rlRows.map(r=>_rlRow(r,false)).join(''):'<div class="pre">No runs match. Clear the search or a filter.</div>')
+            +(_rlRows.length?_lzCut('rail',_rlRows,r=>_rlRow(r,false)).map(r=>_rlRow(r,false)).join(''):'<div class="pre">No runs match. Clear the search or a filter.</div>')
           +'</div>'+_runsMoreRowX+'</div>';
         const listTile=tile('<div class="lbl" style="font-size:14px;letter-spacing:2px;color:var(--text4)">PAST RUNS · '+sorted.length+(sorted.length!==allRuns.length?' / '+allRuns.length:'')+'</div>'+_rfBar(_prMoreBtn)+_pinNote+tbl+_runsMoreRowX);
         // overflow:visible is REQUIRED — the themed .hero-card sets overflow:hidden, which
@@ -66340,12 +66345,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       _repWire(content,false);
       // step two of the TWO-STEP REPORT DRAW: after the first paint, unless another draw came first
       const _h3=window._rs3Html,_ph=_h3&&content.querySelector('[data-rs3ph]'),_rd=content.querySelector('#res-detail');
-      window._rs3Html='';window._rs3Pend='';
+      const _lb=el('res-listscroll'),_lt=_lb&&window._rs3Tail&&(_lb.closest('.prrail')?window._rs3Tail.rail:window._rs3Tail.tbl),_lh=_lt&&(_lb.closest('.prrail')?_lb:_lb.querySelector('tbody'));
+      window._rs3Html='';window._rs3Tail=null;window._rs3Pend='';
       if(_rd&&!_rd.querySelector('[data-runloading]'))window._rs3Shown=window._rs3Id;
-      if(_ph){const _g=window._rs3Gen;window._rs3Pend=window._rs3Id;let _dn=0;
-        const _go=()=>{if(_dn||_g!==window._rs3Gen||!_ph.isConnected)return;_dn=1;window._rs3Pend='';
-          const T=document.createElement('template');T.innerHTML=_h3;const ns=Array.from(T.content.childNodes);_ph.replaceWith.apply(_ph,ns);
-          const S=_rsScope(ns);_rsCharts(S);_repWire(S,true);window._rs3N=(window._rs3N||0)+1;};
+      if(_ph||_lh){const _g=window._rs3Gen;if(_ph)window._rs3Pend=window._rs3Id;let _dn=0;
+        const _go=()=>{if(_dn||_g!==window._rs3Gen||!content.isConnected)return;_dn=1;window._rs3Pend='';let ns=[],rs=[];
+          if(_lh){const n0=_lh.children.length;_lh.insertAdjacentHTML('beforeend',_lt());rs=Array.from(_lh.children).slice(n0);}
+          if(_ph){const T=document.createElement('template');T.innerHTML=_h3;ns=Array.from(T.content.childNodes);_ph.replaceWith.apply(_ph,ns);_rsCharts(_rsScope(ns));}
+          _repWire(_rsScope(rs.concat(ns)),true);window._rs3N=(window._rs3N||0)+1;};
         requestAnimationFrame(()=>setTimeout(_go,0));setTimeout(_go,400);}}
     return;
   }
