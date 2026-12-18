@@ -8308,6 +8308,12 @@ window._runFail=window._runFail||{};
 function _rsScope(nodes){const els=nodes.filter(n=>n.nodeType===1),all=q=>{const o=[];els.forEach(n=>{if(n.matches(q))o.push(n);n.querySelectorAll(q).forEach(x=>o.push(x));});return o;};
   return {_rs3:1,querySelectorAll:all,querySelector:q=>all(q)[0]||null,contains:x=>els.some(n=>n.contains(x))};}
 //   Same run drawn again (a control was clicked): the section already on screen stays where it is until the new one is ready (_rsKeep3), at any scroll.
+//   _rsSameFrame = run fn inside an animation frame; what fn itself asks for 'in the next frame' still runs in THIS one, as it did when the draw was one
+//   task. Without it the automatic height changes came one frame late and the size watchers saved them as if the reader had dragged the chart (1A, run 533).
+function _rsSameFrame(fn){const R=window.requestAnimationFrame,C=window.cancelAnimationFrame,q=[];
+  window.requestAnimationFrame=f=>{q.push({f:f});return -q.length;};window.cancelAnimationFrame=i=>{if(i<0){if(q[-i-1])q[-i-1].x=1;}else C.call(window,i);};
+  try{fn();}finally{window.requestAnimationFrame=R;window.cancelAnimationFrame=C;
+    q.forEach(o=>{if(!o.x)try{o.f(performance.now());}catch(e){setTimeout(()=>{throw e;},0);}});}}
 function _rs3Keep(id){const n=window._rs3Nodes;return !!(n&&n.id===String(id)&&n.els.length&&n.els.every(x=>x.isConnected));}
 function _rs3Ok(id){try{if(window._rsOneStep||document.hidden||window._diagOpenKey||window._mtxScrollKey)return false;
   if(window._rs3Shown===String(id)&&window._rs3Pend!==String(id))return _rs3Keep(id);
@@ -66375,7 +66381,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             if(_old)_old.slice(1).forEach(n=>n.remove());at.replaceWith.apply(at,ns);window._rs3Nodes={id:_id,els:ns};_rsCharts(_rsScope(ns));}
           _repWire(_rsScope(rs.concat(ns)),true);window._rs3N=(window._rs3N||0)+1;};
         if(_ph&&_same)_go();else{requestAnimationFrame(()=>setTimeout(_go,0));setTimeout(_go,400);}}};
-      if(_finLater){const _fg=window._rs3Gen;let _fd=0;const _f1=()=>{if(_fd||_fg!==window._rs3Gen||!content.isConnected)return;_fd=1;_fin();};requestAnimationFrame(_f1);setTimeout(_f1,400);}
+      if(_finLater){const _fg=window._rs3Gen;let _fd=0;const _f1=()=>{if(_fd||_fg!==window._rs3Gen||!content.isConnected)return;_fd=1;_rsSameFrame(_fin);};requestAnimationFrame(_f1);setTimeout(_f1,400);}
       else _fin();}
     return;
   }
