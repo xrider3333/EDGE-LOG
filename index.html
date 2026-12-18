@@ -28010,7 +28010,7 @@ function mlResearchHtml(){
     big=Array.from(document.body.children).find(x=>had.indexOf(x)<0&&x.style&&x.style.position==='fixed')||null;},true);
 })();
 function renderApp(){
-  window._rs3Gen=(window._rs3Gen||0)+1;window._rs3Html='';window._rs3Tail=null;
+  window._rs3Gen=(window._rs3Gen||0)+1;window._rsFinWait=0;window._rs3Html='';window._rs3Tail=null;
   if(window._finishLoad){window._finishLoad();delete window._finishLoad;}
   // WEBULL PAPER (LEDGER step 9): its trade panel lives in <body>; anywhere but the board it is closed here, before the screen is replaced
   try{if(!(activeTab==='augur'&&augurSub==='qqqpaper'))ledgerTradePanelClose('wb','leave');}catch(e){}
@@ -62981,9 +62981,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);});
         g.addEventListener('dblclick',()=>{const m=Object.assign({},APREF.s1th||{});delete m[k];savePref('s1th',m);renderApp();});});
     };
-    // TWO-STEP REPORT DRAW: with the page at its top, sizing the charts and wiring the report wait for the next animation frame. That is still before
-    //   the first paint (nothing unsized is ever shown), but it is a second, shorter task. Scrolled pages do it here: the scroll is put back right after. (_rsSy0 = scroll before the draw: reading it now would force a full layout.)
-    const _finLater=augurSub==='runs'&&!window._rsOneStep&&!document.hidden&&!(window._rsSy0>0)&&!window._diagOpenKey&&!window._mtxScrollKey&&!!document.getElementById('res-detail');
+    // TWO-STEP REPORT DRAW: sizing the charts and wiring the report wait for the next animation frame. That is still before the first paint (nothing
+    //   unsized is ever shown), but it is a second, shorter task. A scrolled page gets its place back at the end of that frame's work (_rsScPend).
+    //   (_rsSy0 = scroll before the draw: reading it now would force a full layout.)
+    const _finLater=augurSub==='runs'&&!window._rsOneStep&&!document.hidden&&(!(window._rsSy0>0)||window._elLastView==='augur|runs')&&!window._diagOpenKey&&!window._mtxScrollKey&&!!document.getElementById('res-detail');
     if(!_finLater)_rsCharts(document.getElementById('res-detail'));
     content.querySelectorAll('[data-asub]').forEach(b=>{b.onclick=()=>{augurSub=b.dataset.asub;augurRunSel=null;augurLibSel=null;augurLibDel=false;augurLibMsg='';renderApp();};});
     // the COMPARE BETA buttons, in a function because two branches now render them: the
@@ -66381,7 +66382,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             if(_old)_old.slice(1).forEach(n=>n.remove());at.replaceWith.apply(at,ns);window._rs3Nodes={id:_id,els:ns};_rsCharts(_rsScope(ns));}
           _repWire(_rsScope(rs.concat(ns)),true);window._rs3N=(window._rs3N||0)+1;};
         if(_ph&&_same)_go();else{requestAnimationFrame(()=>setTimeout(_go,0));setTimeout(_go,400);}}};
-      if(_finLater){const _fg=window._rs3Gen;let _fd=0;const _f1=()=>{if(_fd||_fg!==window._rs3Gen||!content.isConnected)return;_fd=1;_rsSameFrame(_fin);};requestAnimationFrame(_f1);setTimeout(_f1,400);}
+      if(_finLater){const _fg=window._rs3Gen;let _fd=0;const _f1=()=>{if(_fd||_fg!==window._rs3Gen||!content.isConnected)return;_fd=1;window._rsFinWait=0;const _sp=window._rsScPend;window._rsScPend=0;
+        // put the scroll back only if nothing moved the page since: still there, or cut short by a page that was briefly lower
+        const _n=_sp?window.scrollY:0,_mv=_sp&&Math.abs(_n-_sp)>2&&_n<document.documentElement.scrollHeight-innerHeight-2;
+        _rsSameFrame(_fin);if(_sp&&!_mv)window.scrollTo(0,_sp);};window._rsFinWait=_fg;requestAnimationFrame(_f1);setTimeout(_f1,400);}
       else _fin();}
     return;
   }
@@ -66856,7 +66860,11 @@ function _setWire(pane){
 // refresh the modal, otherwise the pane behind the overlay shows the pre-edit state.
 try{document.addEventListener('scroll',function(ev){const t=ev.target;if(!t||t===document||!t.nodeType||t===document.documentElement)return;const L=window._elScrolled=(window._elScrolled||[]).filter(function(x){return x.isConnected;});if(L.indexOf(t)<0)L.push(t);},true);}catch(_se){}
 (function(){const _raw=renderApp;renderApp=function(){
-  const _sy=window._rsSy0=window.scrollY||document.documentElement.scrollTop||0;
+  let _sy=window.scrollY||document.documentElement.scrollTop||0;
+  // a second draw before the first one's frame: the half-finished page has other heights, so its scroll reads a little off - keep the place the
+  //   first draw was holding (a jump to the top in between is kept as it is)
+  if(window._rsScPend){if(_sy>0)_sy=window._rsScPend;window._rsScPend=0;}
+  window._rsSy0=_sy;
   // owner 11-18: inner scroll boxes (the paper boards' trade table scrolls on its own) keep their place across a refresh too. Only boxes the
   // reader actually scrolled are tracked (a capture listener below), found again after the redraw by tag + classes + order
   // tab sweep 12-14 (perf): a restore still waiting for its frame (two renders in one task) is carried over as it is - its boxes are new
@@ -66879,7 +66887,8 @@ try{document.addEventListener('scroll',function(ev){const t=ev.target;if(!t||t==
       const e=document.querySelectorAll(v[0])[v[1]];if(e){e.scrollTop=v[2];e.scrollLeft=v[3];window._elScrolled.push(e);}});}catch(_i2){}});}}catch(_i1){}
   // Same view as before => an in-place update, so keep the reader where they were.
   // A genuine tab / sub-tab change still lands at the top.
-  if(_sy>0&&_same){
+  if(_sy>0&&_same&&window._rsFinWait&&window._rsFinWait===window._rs3Gen)window._rsScPend=_sy;   // RESULTS finishes this draw in the next frame and puts the scroll back there
+  else if(_sy>0&&_same){
     try{window.scrollTo(0,_sy);}catch(_e1){}
     // AND THE SECOND ONE YIELDS TO A READER WHO HAS ALREADY MOVED (owner 2026-10-27, same report).
     //   This retry lands a FRAME LATER, by which time a wheel turn has moved the page - so every
