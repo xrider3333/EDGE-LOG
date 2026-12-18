@@ -8301,6 +8301,14 @@ function _runHydrateNext(){const n=window._runHydrateQ.shift();if(n)_hydrateRun(
 // w130 #73: a run that cannot be read (deleted, stale saved id, quota error) is remembered here so the
 //   report says so instead of LOADING for ever; RETRY clears it
 window._runFail=window._runFail||{};
+// TWO-STEP REPORT DRAW 12-18 (MANAGER GO): on the first draw of a report, section 3 (about 1,600 elements, below the fold) is built but not put
+//   on the page until the first paint is out: a same-size blank keeps its place, then the section goes in and only ITS nodes are measured and
+//   wired. The finished page is the same page: same HTML, no wrapper. window._rsOneStep=1 turns it off.
+//   _rsScope = a list of sibling nodes that answers querySelector(All) like one element, so the draw passes can run on just those nodes.
+function _rsScope(nodes){const els=nodes.filter(n=>n.nodeType===1),all=q=>{const o=[];els.forEach(n=>{if(n.matches(q))o.push(n);n.querySelectorAll(q).forEach(x=>o.push(x));});return o;};
+  return {_rs3:1,querySelectorAll:all,querySelector:q=>all(q)[0]||null,contains:x=>els.some(n=>n.contains(x))};}
+function _rs3Ok(id){try{return !window._rsOneStep&&!document.hidden&&(window._rs3Shown!==String(id)||window._rs3Pend===String(id))
+  &&!window._diagOpenKey&&!window._mtxScrollKey&&(window.scrollY||0)<innerHeight*0.4;}catch(_e){return false;}}
 function _rsSyncAttrs(x,y){const ya=y.attributes,xa=x.attributes;
   for(let i=xa.length-1;i>=0;i--){const n=xa[i].name;if(!y.hasAttribute(n))x.removeAttribute(n);}
   for(let i=0;i<ya.length;i++){const n=ya[i].name,v=ya[i].value;if(x.getAttribute(n)!==v)x.setAttribute(n,v);}}
@@ -27981,6 +27989,7 @@ function mlResearchHtml(){
     big=Array.from(document.body.children).find(x=>had.indexOf(x)<0&&x.style&&x.style.position==='fixed')||null;},true);
 })();
 function renderApp(){
+  window._rs3Gen=(window._rs3Gen||0)+1;window._rs3Html='';
   if(window._finishLoad){window._finishLoad();delete window._finishLoad;}
   // WEBULL PAPER (LEDGER step 9): its trade panel lives in <body>; anywhere but the board it is closed here, before the screen is replaced
   try{if(!(activeTab==='augur'&&augurSub==='qqqpaper'))ledgerTradePanelClose('wb','leave');}catch(e){}
@@ -28003,6 +28012,7 @@ function renderApp(){
   activeTab=_liveLogTab(activeTab);
   if(window._lastLogTab)window._lastLogTab=_liveLogTab(window._lastLogTab);
   if(augurSub==='set')augurSub='lib';
+  if(!(activeTab==='augur'&&augurSub==='runs')){window._rs3Shown='';window._rs3Pend='';}
   // v73.378: the two paper tabs merged (owner: "there are still two paper tabs. redo
   // this"). 'paper' no longer has a button, so a browser restoring the old saved view
   // is routed to the merged tab instead of landing somewhere unreachable.
@@ -40872,6 +40882,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           +'<div data-reptabs="'+_cur+'" style="display:flex;flex-direction:column;height:calc(100vh - 190px);min-height:480px"><div style="flex:none">'+hdrHtml+'</div>'+_bar
           +'<div data-rtgrid style="flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:'+_A[2].map(x=>'minmax(0,'+x+')').join(' ')+';gap:8px">'+_cs.map(_tc).join('')+'</div><div data-rtcode>'+_codeH+'</div></div>';})();
         if(_tabsOut)return _tabsOut;}catch(_tbe){console.error('tabs layout failed, showing CLASSIC',_tbe);}}
+      const _s3Held=h=>{if(_repLay!=='classic'||!window._rs3Want||h.length<20000)return h;window._rs3Html=h;return '<div id="res-step-3" data-rs3ph="1" style="height:900px"></div>';};
       const _classicOut=hdrHtml
         +valBannerHtml(d)+_warnHtml
         // §1 renders the SAME three-column skeleton for EVERY run type — both branches above populate
@@ -40879,7 +40890,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         +_sec('1','Strategy Performance','',_summaryPanel+_s1Fn())
         +_sec('2','In-sample','the candidate config & how it performed',_sec2)
         // §3 is a fixed slot too (universal layout): show an n/a card when the run swept no config grid.
-        +_sec('3','Configuration Analysis',(_p3inner?'':(_s2Verd||'robust params — a cluster, not a lonely spike')),((_sec3&&_sec3.replace(/\s/g,''))?_sec3:('<div style="'+_card2+';margin-bottom:14px">'+_naTile('2A','CONFIG SEARCH','this run type did not sweep a parameter grid — no config landscape, top-configs table or robustness map to show')+'</div>')),_cfgN)
+        +_s3Held(_sec('3','Configuration Analysis',(_p3inner?'':(_s2Verd||'robust params — a cluster, not a lonely spike')),((_sec3&&_sec3.replace(/\s/g,''))?_sec3:('<div style="'+_card2+';margin-bottom:14px">'+_naTile('2A','CONFIG SEARCH','this run type did not sweep a parameter grid — no config landscape, top-configs table or robustness map to show')+'</div>')),_cfgN))
         // v64.40 (owner): the ML gate is stacked INSIDE the §2 card (col 3, under 2H) now — no standalone section.
         +_sec('4','Stress','profit spread across time, not one lucky stretch',_sec4,_strN)
         +_sec('8','Drawdown','size for the worst-case equity path',_sec8)
@@ -62231,7 +62242,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           ?('<div style="padding:40px 18px;text-align:center;font-size:var(--fsxs);color:var(--text4);letter-spacing:1px">RUN #'+d.id+' COULD NOT BE OPENED<br><span style="font-size:9px;letter-spacing:0;color:var(--text5)">'+String(window._runFail[String(d.id)]).replace(/</g,'&lt;')+'. Pick another run from the list, or </span><span style="cursor:pointer;color:var(--blue);font-size:9px" onclick="delete window._runFail[&quot;'+String(d.id).replace(/[^\w-]/g,'')+'&quot;];_hydrateRun(&quot;'+String(d.id).replace(/[^\w-]/g,'')+'&quot;);renderApp()">RETRY</span></div>')
           :_runLoading
           ?('<div data-runloading="1" style="padding:40px 18px;text-align:center;font-size:var(--fsxs);color:var(--text5);letter-spacing:2px">LOADING RUN #'+d.id+' REPORT&hellip;</div>')
-          :runDetail(d);}
+          :(window._rs3Html='',window._rs3Id=String(d.id),window._rs3Want=_rs3Ok(d.id),runDetail(d));}
         catch(_de){console.error('runDetail failed for run',d&&d.id,_de);
           _detailInner='<div style="padding:22px 18px;font-size:var(--fsm)"><div style="color:var(--red);margin-bottom:6px">⚠ This run\'s detail couldn\'t render</div>'
             +'<div style="color:var(--text4);font-size:var(--fsxs);margin-bottom:8px">Likely a legacy or partial record. The other runs are unaffected — pick another from the list.</div>'
@@ -62347,8 +62358,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
     // at their natural aspect; pre-boxed charts (1A #eq-rs, 1B .rschart-box) keep their own
     // box and just get the button.
     _wireInfoPop();
-    (function _rsCharts(){
-      const root=document.getElementById('res-detail');if(!root)return;
+    const _rsCharts=(root)=>{if(!root)return;
       // TABS layout (owner 12-10): the report is exactly as tall as the window, so the page never scrolls; the
       //   run list scrolls inside its own rail. Chart boxes in a [data-rtfill] card take up the card's slack.
       {
@@ -62944,7 +62954,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             const m=Object.assign({},APREF.s1th||{});m[k]=Math.round(card.offsetHeight);_s1th[k]=m[k];savePref('s1th',m);};
           window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);});
         g.addEventListener('dblclick',()=>{const m=Object.assign({},APREF.s1th||{});delete m[k];savePref('s1th',m);renderApp();});});
-    })();
+    };
+    _rsCharts(document.getElementById('res-detail'));
     content.querySelectorAll('[data-asub]').forEach(b=>{b.onclick=()=>{augurSub=b.dataset.asub;augurRunSel=null;augurLibSel=null;augurLibDel=false;augurLibMsg='';renderApp();};});
     // the COMPARE BETA buttons, in a function because two branches now render them: the
     //   tab's own screens, and the EXPLORE screen, which is drawn by the old tab's branch.
@@ -65388,7 +65399,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       // LEDGER step 8: the shared trade list frame on NT8 PAPER - the controller the render built wires its toolbar, tick boxes, chips and rows
       if(window._ntTl&&content.querySelector('[data-lglist-frame="nt8"]'))window._ntTl.wire(content);
     }
-    else{const vs=el('res-side'),vk=el('res-stack');if(vs)vs.onclick=()=>{savePref('resView','side');renderApp();};if(vk)vk.onclick=()=>{savePref('resView','stack');renderApp();};
+    else{const _pg=content,_repWire=(content,_s3p)=>{const vs=el('res-side'),vk=el('res-stack');if(vs)vs.onclick=()=>{savePref('resView','side');renderApp();};if(vk)vk.onclick=()=>{savePref('resView','stack');renderApp();};
       const _vg=content.querySelector('[data-resgroup]');if(_vg)_vg.onclick=()=>{savePref('resGroup',!APREF.resGroup);renderApp();};
       content.querySelectorAll('[data-grp]').forEach(h=>{h.onclick=()=>{const k=decodeURIComponent(h.dataset.grp);if(window._resGroupOpen.has(k))window._resGroupOpen.delete(k);else window._resGroupOpen.add(k);renderApp();};});
       content.querySelectorAll('[data-grpall]').forEach(x=>{x.onclick=(e)=>{e.stopPropagation();window._resGroupAll.add(decodeURIComponent(x.dataset.grpall));renderApp();};});
@@ -65399,10 +65410,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const up=()=>{document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);savePref(view==='side'?'splitH':'splitV',view==='side'?APREF.splitH:APREF.splitV);};
         document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);};}
       // keep the list scroll position when selecting a run (don't jump to top)
-      const _rls=el('res-listscroll');if(_rls){if(window._resScrollTop!=null)_rls.scrollTop=window._resScrollTop;if(!_rls._scOn){_rls._scOn=1;_rls.addEventListener('scroll',()=>{window._resScrollTop=_rls.scrollTop;},{passive:true});}}
+      const _rls=_s3p?null:el('res-listscroll');if(_rls){if(window._resScrollTop!=null)_rls.scrollTop=window._resScrollTop;if(!_rls._scOn){_rls._scOn=1;_rls.addEventListener('scroll',()=>{window._resScrollTop=_rls.scrollTop;},{passive:true});}}
       content.querySelectorAll('[data-run]').forEach(tr=>{tr.onclick=()=>{augurRunSel=String(tr.dataset.run).replace(/^#/,'');augurSub='runs';renderApp();};});   // always lands on the report, from any host
       // SPEED 12-15: a row the pointer rests on (120 ms) is read ahead; so are the open run's AV twin and its neighbours in the list, when idle
-      try{const _rl=el('res-listscroll');if(_rl&&!_rl._pfOn){_rl._pfOn=1;let _pt=null;
+      if(!_s3p)try{const _rl=el('res-listscroll');if(_rl&&!_rl._pfOn){_rl._pfOn=1;let _pt=null;
         _rl.addEventListener('pointerover',ev=>{const tr=ev.target.closest&&ev.target.closest('[data-run]');clearTimeout(_pt);if(!tr)return;
           _pt=setTimeout(()=>_runPrefetch([String(tr.dataset.run).replace(/^#/,'')]),120);},{passive:true});}
         const _sel=String(augurRunSel==null?'':augurRunSel);if(_sel&&_rl){const rows=[].slice.call(_rl.querySelectorAll('[data-run]')).map(t=>String(t.dataset.run).replace(/^#/,''));
@@ -65420,8 +65431,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       //   column header, so the list's overflow / sticky header can't clip or collapse it. Does BOTH
       //   a "sort by strategy" row and color-coded per-strategy filter checkboxes.
       const _toggleStrat=(v)=>{const cur=Array.isArray(APREF.rfStrat)?APREF.rfStrat.slice():(APREF.rfStrat?[String(APREF.rfStrat)]:[]);const i=cur.indexOf(v);if(i>=0)cur.splice(i,1);else cur.push(v);savePref('rfStrat',cur);};
-      if(window._stratCloseH){document.removeEventListener('mousedown',window._stratCloseH);window._stratCloseH=null;}
-      {const _old=document.getElementById('strat-dropdown');if(_old)_old.remove();}
+      if(!_s3p&&window._stratCloseH){document.removeEventListener('mousedown',window._stratCloseH);window._stratCloseH=null;}
+      if(!_s3p){const _old=document.getElementById('strat-dropdown');if(_old)_old.remove();}
       const _smTrig=content.querySelector('[data-stratmenu]');
       if(_smTrig)_smTrig.onclick=(e)=>{e.stopPropagation();window._stratMenuOpen=!window._stratMenuOpen;if(!window._stratMenuOpen)window._stratSearch='';renderApp();};
       if(window._stratMenuOpen&&_smTrig){
@@ -65831,7 +65842,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               const _ks=Object.keys(_m);while(_ks.length>80)delete _m[_ks.shift()];localStorage.setItem(_k,JSON.stringify(_m));}}catch(_le){}}
           const _cTxt='half the profit came from '+cc.half.toLocaleString()+' of '+cc.halfOf.toLocaleString()+' trades';
           const _cCol=cc.st==='bad'?'var(--red)':cc.st==='warn'?'var(--yellow)':cc.st==='ok'?'var(--green)':'var(--text4)';
-          content.querySelectorAll('[data-diagchip="conc"]').forEach(ch=>{
+          _pg.querySelectorAll('[data-diagchip="conc"]').forEach(ch=>{
             const hd=ch.firstElementChild,lab=ch.lastElementChild;
             if(lab&&lab!==hd){lab.textContent=_cTxt;lab.style.color=_cCol;}
             if(hd&&hd.lastElementChild)hd.lastElementChild.style.background=_cCol;
@@ -65865,11 +65876,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             //   tint it, so a hover also finds its column when 1E is not on the ALL tab
             +'[data-mtxcol="'+esc(k)+'"]{background:color-mix(in srgb,var(--text) 12%,transparent)!important}'):'';};
         window._hlSet=set;   // the hold-up ladder drives this same highlighter from its nearest-line hover
-        if(!content._hlOn){content._hlOn=1;   // a content box kept across redraws (PARTIAL REDRAW 12-15) keeps its listeners: added once
-        content.addEventListener('mouseover',e=>{const t=e.target&&e.target.closest?e.target.closest('[data-hlkey]'):null;
+        if(!_pg._hlOn){_pg._hlOn=1;   // a content box kept across redraws (PARTIAL REDRAW 12-15) keeps its listeners: added once
+        _pg.addEventListener('mouseover',e=>{const t=e.target&&e.target.closest?e.target.closest('[data-hlkey]'):null;
           if(t)set(t.getAttribute('data-hlkey'));});
-        content.addEventListener('mouseleave',()=>set(''),true);
-        content.addEventListener('mouseout',e=>{const t=e.target&&e.target.closest?e.target.closest('[data-hlkey]'):null;
+        _pg.addEventListener('mouseleave',()=>set(''),true);
+        _pg.addEventListener('mouseout',e=>{const t=e.target&&e.target.closest?e.target.closest('[data-hlkey]'):null;
           const to=e.relatedTarget&&e.relatedTarget.closest?e.relatedTarget.closest('[data-hlkey]'):null;
           if(t&&!to)set('');});}
       })();
@@ -65949,14 +65960,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       //   wired; the family tabs (RAW / GATE / TILT / KEEL / HYBRID) show a config as a COLUMN (th/td data-mtxcol="<same key>"), and
       //   those clicks did nothing. Every mode is now bound (ALL rows, family columns, TABLE and BOTH views), after every render, and
       //   the click always lands on the 1A CHAMPION tab. The run is the REPORT's own (window._1aRidNow), not the run list's selection.
-      const _1aRidOf=()=>{const s1=content.querySelector('select[data-1acfg]');if(s1)return s1.getAttribute('data-1acfg');
+      const _1aRidOf=()=>{const s1=_pg.querySelector('select[data-1acfg]');if(s1)return s1.getAttribute('data-1acfg');
         if(window._1aRidNow)return window._1aRidNow;return (typeof augurRunSel!=='undefined'&&augurRunSel!=null)?String(augurRunSel):'';};
       const _1aClick=(el,key)=>{el.style.cursor='pointer';if(!el.title)el.title='click to draw this config in the 1A chart';
         el.addEventListener('click',(e)=>{if(e.target&&e.target.closest&&e.target.closest('a,button,input,select,[data-infopop],[data-mtxallsort],[data-mtxsort]'))return;
           _1aSet(_1aRidOf(),key,true);});};
       content.querySelectorAll('tr[data-1apick]').forEach(tr=>_1aClick(tr,tr.getAttribute('data-1apick')));
       // the row drawn in 1A is marked in 1E (owner 11-26: the matrix did not follow the selection)
-      try{const _dn=content.querySelector('[data-1aalt]'),_dkey=_dn?_dn.getAttribute('data-1aalt'):'';
+      try{const _dn=_pg.querySelector('[data-1aalt]'),_dkey=_dn?_dn.getAttribute('data-1aalt'):'';
         if(_dkey){content.querySelectorAll('tr[data-1apick]').forEach(tr=>{if(tr.getAttribute('data-1apick')===_dkey){tr.style.background='color-mix(in srgb,var(--yellow) 20%,transparent)';tr.style.boxShadow='inset 3px 0 0 var(--yellow)';tr.setAttribute('data-1adrawn','1');}});
           content.querySelectorAll('th[data-mtxcol],td[data-mtxcol]').forEach(c=>{if(c.getAttribute('data-mtxcol')===_dkey)c.style.background='color-mix(in srgb,var(--yellow) 14%,transparent)';});}}catch(_dme){}
       content.querySelectorAll('th[data-mtxcol],td[data-mtxcol]').forEach(c=>{const k=c.getAttribute('data-mtxcol');if(k)_1aClick(c,k);});
@@ -65969,7 +65980,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         // payload: the tab's own attr first (present on both card tabs), the equity host as
         // fallback. NO alert here — a native dialog blocks the whole page and reads as a
         // freeze; a missing payload just marks the tab dead with the reason on hover.
-        const h=(b.getAttribute('data-eqblot')?b:content.querySelector('[data-eqblot]'));let B2=null;
+        const h=(b.getAttribute('data-eqblot')?b:_pg.querySelector('[data-eqblot]'));let B2=null;
         try{B2=h?JSON.parse(decodeURIComponent(h.getAttribute('data-eqblot')||'')):null;}catch(_e){}
         if(B2&&window.openBlotterModal)window.openBlotterModal(B2);
         else{b.style.opacity='0.4';b.title='this run does not carry a blotter payload (older run doc)';}};});
@@ -65988,7 +65999,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       // Charts are SVGs whose height follows their width (aspect-locked), so a vertical drag
       //   alone changed nothing — _fitSvgs scales every chart height to the dragged card
       //   height (letterboxed, aspect kept), making vertical/diagonal drags actually work.
-      (function(){const cards=[...content.querySelectorAll('div[style*="resize:both"]')];if(!cards.length)return;
+      (function(){const _cAll=[..._pg.querySelectorAll('div[style*="resize:both"]')],cards=_cAll.filter(c=>!_s3p||content.contains(c));if(!cards.length)return;
         let saved={};try{saved=JSON.parse(localStorage.getItem('elCardLayout')||'{}');}catch(_e){saved={};}
         // one-time purge of the old POSITIONAL keys (c0..cN) — the card list changes across
         //   versions, so a positional size could land on the WRONG card (owner: 2L squeezed
@@ -66014,7 +66025,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const f=Math.max(0.2,(newH-20)/(natH-20));
           svgs.forEach(s=>{if(s._elNat==null){const bh=s.getBoundingClientRect().height;if(bh>0)s._elNat=bh;}
             if(s._elNat>40)s.style.height=Math.max(28,Math.round(s._elNat*f))+'px';});};
-        cards.forEach((c,i)=>{const _ck=c.dataset.ck||('u'+i);const s=saved[_ck],nat=c.offsetHeight;
+        cards.forEach((c,i)=>{const _ck=c.dataset.ck||('u'+_cAll.indexOf(c));const s=saved[_ck],nat=c.offsetHeight;
           if(s&&s.w)c.style.width=s.w+'px';
           if(s&&s.h){c.style.height=s.h+'px';_fitSvgs(c,nat,s.h);}
           c.addEventListener('mouseup',()=>setTimeout(()=>{const w=parseInt(c.style.width)||0,h=parseInt(c.style.height)||0;
@@ -66023,14 +66034,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           c.addEventListener('dblclick',e=>{if(e.target!==c)return;delete saved[_ck];c.style.width='';c.style.height='';_fitSvgs(c,nat,0);_save();});});
         // second apply pass on the next frame — a same-tick re-render can rebuild the cards
         //   after the first pass ran, which left saved sizes silently unapplied (owner hit this).
-        requestAnimationFrame(()=>{cards.forEach((c,i)=>{const s=saved[c.dataset.ck||('u'+i)];if(!s||!c.isConnected)return;
+        requestAnimationFrame(()=>{cards.forEach((c,i)=>{const s=saved[c.dataset.ck||('u'+_cAll.indexOf(c))];if(!s||!c.isConnected)return;
           if(s.w&&!c.style.width)c.style.width=s.w+'px';
           if(s.h&&!c.style.height)c.style.height=s.h+'px';});});
       })();
       // CONFIG-FILTER brush: grey out config marks (.cfgmark, data-net=$) below the slider cut
       //   across the parallel-coords + scatter charts. Pure DOM — no re-render, no state save.
-      const _brush=el('cfg-brush');
-      if(_brush){const _marks=content.querySelectorAll('.cfgmark'),_nm=_marks.length,_cut=el('cfg-brush-cut'),_cn=el('cfg-brush-n');
+      const _brush=content.querySelector('#cfg-brush');
+      if(_brush){const _marks=_pg.querySelectorAll('.cfgmark'),_nm=_marks.length,_cut=el('cfg-brush-cut'),_cn=el('cfg-brush-n');
         // each config draws one mark per chart (parcoords line + scatter dot) → divide mark
         //   counts by chart-instances so the readout is CONFIGS, not marks.
         const _total=+_brush.dataset.total||_nm,_inst=Math.max(1,Math.round(_nm/_total));
@@ -66057,7 +66068,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       //   its BACKGROUND becomes evident once you scroll DOWN and it pins under the topbar —
       //   transparent / blended at the top, opaque + soft shadow when pinned so content reads cleanly
       //   sliding beneath it. A window scroll listener toggles the bg (removed/re-added on re-render).
-      if(_rpEl){const tbH=_tbEl?_tbEl.offsetHeight:64;_rpEl.style.position='sticky';_rpEl.style.top=(tbH-1)+'px';_rpEl.style.zIndex='6';_rpEl.style.transition='background .15s,box-shadow .15s';
+      if(_rpEl&&!_s3p){const tbH=_tbEl?_tbEl.offsetHeight:64;_rpEl.style.position='sticky';_rpEl.style.top=(tbH-1)+'px';_rpEl.style.zIndex='6';_rpEl.style.transition='background .15s,box-shadow .15s';
         const _det=el('res-detail');
         const _reveal=on=>{_rpEl.style.background=on?'var(--bg2)':'transparent';_rpEl.style.boxShadow=on?'0 6px 14px -8px rgba(0,0,0,.55)':'none';};
         if(window._resHeadScroll)window.removeEventListener('scroll',window._resHeadScroll);
@@ -66069,7 +66080,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         window.addEventListener('scroll',window._resHeadScroll,{passive:true});window._resHeadScroll();}
       // Interactive chart tooltips: any [data-tip] element (incl. SVG shapes) shows a floating
       //   styled tooltip that follows the cursor. data-tip holds HTML. Reusable across all charts.
-      (function(){const _det=el('res-detail');if(!_det)return;let tip=document.getElementById('chart-tip');
+      (function(){const _det=el('res-detail');if(!_det||_s3p)return;let tip=document.getElementById('chart-tip');
         if(!tip){tip=document.createElement('div');tip.id='chart-tip';tip.style.cssText='position:fixed;z-index:9999;pointer-events:none;display:none;max-width:280px;padding:6px 9px;border-radius:8px;background:var(--bg1);border:1px solid var(--border);color:var(--text2);font-size:10px;line-height:1.55;box-shadow:0 6px 22px rgba(0,0,0,.45)';document.body.appendChild(tip);}
         _det.addEventListener('mousemove',e=>{const t=e.target&&e.target.closest?e.target.closest('[data-tip]'):null;if(!t){tip.style.display='none';return;}tip.innerHTML=t.getAttribute('data-tip');tip.style.display='block';const r=tip.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;tip.style.left=Math.max(4,x)+'px';tip.style.top=Math.max(4,y)+'px';},{passive:true});
         _det.addEventListener('mouseleave',()=>{tip.style.display='none';},{passive:true});})();
@@ -66130,7 +66141,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       // MAE/MFE exit sweep: queue the pinned-champion + stop×target grid to the runner (Backtests collection).
       const _es=el('det-exitsweep');if(_es)_es.onclick=async()=>{let job;try{job=JSON.parse(decodeURIComponent(_es.dataset.exitjob));}catch(e){return;}const ns=((job.grid&&job.grid.stop_mult)||[]).length,nt=((job.grid&&job.grid.tp_mult)||[]).length;if(!confirm('Queue an exit sweep for '+job.strategy+' ('+job.instrument+' '+job.timeframe+') on your PC?\n\nRe-runs the champion with a stop × target grid ('+ns+'×'+nt+' = '+(ns*nt)+' combos). Results stream into Backtests.'))return;job.status='queued';job.createdAt=firebase.firestore.FieldValue.serverTimestamp();_es.textContent='QUEUED…';_es.disabled=true;try{await btRef.add(job);}catch(e){alert('Queue failed: '+e.message);}renderApp();};
       // SPY buy-&-hold benchmark over the run's window (async; cached) — context for the equity.
-      const _spy=el('det-spy');if(_spy){const a=_spy.dataset.spyFrom,b=_spy.dataset.spyTo;_spy.textContent='benchmark · loading SPY…';fetchSPYData(a,b).then(data=>{const sp=el('det-spy');if(!sp)return;const ret=spyReturnReal(a,b,data)*100;if(!isFinite(ret)){sp.textContent='';return;}sp.innerHTML='Benchmark · SPY buy-&-hold '+a+' → '+b+': <b style="color:'+(ret>=0?'var(--green)':'var(--red)')+'">'+(ret>=0?'+':'')+ret.toFixed(1)+'%</b> <span style="opacity:.7">(context for the equity curve above)</span>';}).catch(()=>{const sp=el('det-spy');if(sp)sp.textContent='';});}
+      const _spy=content.querySelector('#det-spy');if(_spy){const a=_spy.dataset.spyFrom,b=_spy.dataset.spyTo;_spy.textContent='benchmark · loading SPY…';fetchSPYData(a,b).then(data=>{const sp=el('det-spy');if(!sp)return;const ret=spyReturnReal(a,b,data)*100;if(!isFinite(ret)){sp.textContent='';return;}sp.innerHTML='Benchmark · SPY buy-&-hold '+a+' → '+b+': <b style="color:'+(ret>=0?'var(--green)':'var(--red)')+'">'+(ret>=0?'+':'')+ret.toFixed(1)+'%</b> <span style="opacity:.7">(context for the equity curve above)</span>';}).catch(()=>{const sp=el('det-spy');if(sp)sp.textContent='';});}
       // CONFIG DISTRIBUTION bin slider — more/fewer bars (data points) for the config landscape.
       //   onchange (release) not oninput, so we don't re-render the whole report on every drag tick.
       const _cb=content.querySelector('[data-cfgpts]');if(_cb)_cb.onchange=()=>{savePref('cfgPts',+_cb.value);renderApp();};
@@ -66202,7 +66213,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       // click anywhere else closes them
       // a menu re-homed on the body outlives the re-render that replaced its card, so clear any
       //   left over from the previous render before wiring this one.
-      document.querySelectorAll('body > [data-dvopts]').forEach(o=>{o.remove();});
+      if(!_s3p)document.querySelectorAll('body > [data-dvopts]').forEach(o=>{o.remove();});
       if(!window._dvDocClose){window._dvDocClose=1;document.addEventListener('click',function(){
         document.querySelectorAll('[data-dvopts]').forEach(o=>{o.style.display='none';});});}
       // §4 verdict chips (redesign #27): click toggles that check's full readout open/closed
@@ -66256,7 +66267,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       //   which has no such property, before placing. Handlers are already bound by this point and
       //   travel with the node. Stale panels from the previous render are cleared first.
       Array.prototype.forEach.call(document.body.children,function(){});
-      document.querySelectorAll('body > [data-g2menu]').forEach(x=>x.remove());
+      if(!_s3p)document.querySelectorAll('body > [data-g2menu]').forEach(x=>x.remove());
       content.querySelectorAll('[data-g2menu]').forEach(m=>{
         const btn=content.querySelector('[data-g2d="'+m.getAttribute('data-g2menu')+'"]');
         if(btn)document.body.appendChild(m);
@@ -66325,7 +66336,17 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       content.querySelectorAll('[data-surrcharts]').forEach(b=>{b.onclick=()=>{savePref('surrCharts',APREF.surrCharts?0:1);renderApp();};});
       // KNOB IMPORTANCE (2E) compact ⇄ detail toggle
       content.querySelectorAll('[data-knobdetail]').forEach(b=>{b.onclick=()=>{savePref('knobDetail',APREF.knobDetail?0:1);renderApp();};});
-      const _wfv=content.querySelectorAll('[data-wfview]');_wfv.forEach(ch=>{ch.onclick=(e)=>{e.stopPropagation();savePref('wfView',ch.dataset.wfview);renderApp();};});}
+      const _wfv=content.querySelectorAll('[data-wfview]');_wfv.forEach(ch=>{ch.onclick=(e)=>{e.stopPropagation();savePref('wfView',ch.dataset.wfview);renderApp();};});};
+      _repWire(content,false);
+      // step two of the TWO-STEP REPORT DRAW: after the first paint, unless another draw came first
+      const _h3=window._rs3Html,_ph=_h3&&content.querySelector('[data-rs3ph]'),_rd=content.querySelector('#res-detail');
+      window._rs3Html='';window._rs3Pend='';
+      if(_rd&&!_rd.querySelector('[data-runloading]'))window._rs3Shown=window._rs3Id;
+      if(_ph){const _g=window._rs3Gen;window._rs3Pend=window._rs3Id;let _dn=0;
+        const _go=()=>{if(_dn||_g!==window._rs3Gen||!_ph.isConnected)return;_dn=1;window._rs3Pend='';
+          const T=document.createElement('template');T.innerHTML=_h3;const ns=Array.from(T.content.childNodes);_ph.replaceWith.apply(_ph,ns);
+          const S=_rsScope(ns);_rsCharts(S);_repWire(S,true);window._rs3N=(window._rs3N||0)+1;};
+        requestAnimationFrame(()=>setTimeout(_go,0));setTimeout(_go,400);}}
     return;
   }
 
