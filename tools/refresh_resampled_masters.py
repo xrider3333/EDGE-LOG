@@ -603,7 +603,7 @@ def main(argv=None):
     ap.add_argument("--apply", action="store_true", help="write the extended masters (default is dry-run only)")
     args = ap.parse_args(argv)
 
-    conn = sqlite3.connect(args.db)
+    conn = sqlite3.connect(args.db, timeout=120)   # the library db is shared: wait for a writer, do not die
     targets = find_masters(conn)
     if not targets:
         print("No stale resampled masters found (or empty/missing registry at --db).")

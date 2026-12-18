@@ -3749,6 +3749,7 @@ def main(argv=None):
     # keeps two refreshes from ever overlapping, which matters more than it used to:
     # a refresh WRITES masters while five runner processes are reading them.
     _refresh_busy = threading.Event()
+    _refresh_gate = threading.Lock()   # main loop and after-close thread both start refreshes
     # QUIET MODE (OWNER 10-27, tools/quiet.py). Built below once the queue exists; until then
     # (and on the LocalQueue path) nothing is gated.
     _quiet = [None]
@@ -3762,10 +3763,12 @@ def main(argv=None):
                                                      lambda: _run_deferred_refresh(
                                                          _refresh_busy, _refresh_async, tag)):
             return True
-        if _refresh_busy.is_set():
-            print(f"[{tag}] skipped: the previous refresh is still running")
-            return False
-        _refresh_busy.set()
+        with _refresh_gate:
+            if _refresh_busy.is_set():
+                if tag != "after-close":      # the slot watch retries every 20 s: no log spam
+                    print(f"[{tag}] skipped: the previous refresh is still running")
+                return False
+            _refresh_busy.set()
 
         def _go():
             try:
@@ -4008,8 +4011,16 @@ def main(argv=None):
         _ac_fired = set()
         if a.refresh_min > 0:
             try:
-                from api.augur_refresh import after_close_slots_passed
+                from api.augur_refresh import after_close_slots_passed, after_close_watch
                 _ac_fired = after_close_slots_passed()
+
+                def _ac_push_back():
+                    nonlocal next_refresh
+                    next_refresh = time.time() + a.refresh_min * 60
+                # Its own thread: the paper end-of-day pass holds the main loop for up to an hour
+                # right at the close (12-18: the 16:15 ET refresh ran 52 min late).
+                threading.Thread(target=after_close_watch, args=(_refresh_async, _ac_fired, _ac_push_back),
+                                 daemon=True, name="after-close").start()
             except Exception as _e:
                 print(f"[after-close] slot setup skipped: {type(_e).__name__}: {_e}")
         next_trades = 0.0
@@ -4113,17 +4124,6 @@ def main(argv=None):
                 next_sweep = time.time() + ORPHAN_SWEEP_SEC
             if a.refresh_min > 0 and time.time() >= next_refresh:
                 _refresh_async(); next_refresh = time.time() + a.refresh_min * 60
-            if a.refresh_min > 0:
-                try:
-                    from api.augur_refresh import after_close_slot_due
-                    _ac = after_close_slot_due(fired=_ac_fired)
-                    if _ac and not _refresh_busy.is_set() and _refresh_async("after-close"):
-                        print(f"[after-close] {_ac[0]} {_ac[1][0]:02d}:{_ac[1][1]:02d} ET slot: "
-                              f"refreshing every master to the close")
-                        _ac_fired.add(_ac)
-                        next_refresh = time.time() + a.refresh_min * 60
-                except Exception as _e:
-                    print(f"[after-close] skipped: {type(_e).__name__}: {_e}")
             if a.firestore and a.trades_sec > 0 and time.time() >= next_trades:
                 try:
                     done += q.sync_trades()

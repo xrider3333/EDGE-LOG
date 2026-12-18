@@ -11,6 +11,7 @@ the `#  AUGUR v4.0  —  UI Layer` marker), and call its auto_refresh_masters() 
 This keeps the refresh logic SINGLE-SOURCED in optimizer.py (the app and the runner share
 the exact same Yahoo/ingest/master-save code), so they can never drift.
 """
+import datetime
 import json
 import os
 import sys
@@ -156,6 +157,34 @@ def after_close_slots_passed(now=None):
     if now.weekday() >= 5:
         return set()
     return {(str(now.date()), hm) for hm in AFTER_CLOSE_SLOTS_ET if (now.hour, now.minute) >= hm}
+
+
+def after_close_watch(start, fired, on_fired=None, log=print, sleep=None, every=20.0, passes=None):
+    """Fire the after-close slots from a thread of their own.
+
+    12-18: the check sat on the runner's main loop, and the paper end-of-day pass (ML sizing
+    training) held that loop from 14:08 to about 15:07 MST, so the 14:15 MST refresh came 52
+    minutes late. `start(tag)` is the runner's _refresh_async: False = a refresh is already
+    running, so the slot stays open and is tried again on the next pass. One bad pass never
+    ends the watch. `passes` bounds the loop for tests."""
+    import time as _time
+    sleep = sleep or _time.sleep
+    n = 0
+    while passes is None or n < passes:
+        n += 1
+        try:
+            key = after_close_slot_due(fired=fired)
+            if key and start("after-close"):
+                fired.add(key)
+                log(f"[after-close] {key[0]} {key[1][0]:02d}:{key[1][1]:02d} ET slot: "
+                    f"refreshing every master to the close")
+                if on_fired:
+                    on_fired()
+        except Exception as e:
+            log(f"[after-close] skipped: {type(e).__name__}: {e}")
+        sleep(every)
+
+
 COARSE_STATE = os.path.join(os.environ.get("EDGELOG_STATE_DIR", r"C:\EdgeLog"),
                             "coarse_refresh_state.json")
 
@@ -268,12 +297,36 @@ ADJUSTED_STATE = os.path.join(os.environ.get("EDGELOG_STATE_DIR", r"C:\EdgeLog")
                               "adjusted_refresh_state.json")
 
 
-def adjusted_refresh_due(now=None, state_path=None):
-    """Same rule as the coarse masters: once per ET day, after the evening cutoff."""
-    return coarse_refresh_due(now, state_path or ADJUSTED_STATE)
+def _marker_at(path):
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return datetime.datetime.fromisoformat(json.load(fh)["at"])
+    except Exception:
+        return None
 
 
-def run_adjusted_refresh(force=False, now=None, state_path=None):
+def adjusted_refresh_due(now=None, state_path=None, coarse_state_path=None):
+    """Once per ET day after the evening cutoff, like the coarse masters - and AGAIN when the
+    coarse masters were finished by a LATER pass than the one that built the adjusted twins.
+    12-18: the first pass stopped at NQ 2m ("database is locked"), the twins were built from the
+    old NQ 2m / 30m / 60m parents and marked done, and the retry that fixed the parents never
+    reached the twins."""
+    now = now or _et_now()
+    adj = state_path or ADJUSTED_STATE
+    if coarse_refresh_due(now, adj):
+        return True
+    if (now.hour, now.minute) < COARSE_AFTER_ET:
+        return False
+    # a custom adjusted marker never gets compared with the fleet's real coarse marker
+    cp = coarse_state_path or (COARSE_STATE if state_path in (None, ADJUSTED_STATE) else None)
+    c, d = (_marker_at(cp) if cp else None), _marker_at(adj)
+    try:
+        return bool(c and d and c > d)
+    except TypeError:
+        return False
+
+
+def run_adjusted_refresh(force=False, now=None, state_path=None, coarse_state_path=None):
     """Rebuild the ADJ_/FADJ_ masters from the current no-adjust parents.
 
     Reuses tools/build_adjusted_masters.py --apply unchanged, so a human at a prompt and the
@@ -281,7 +334,7 @@ def run_adjusted_refresh(force=False, now=None, state_path=None):
     would leave any adjusted master with fewer rows than it already has.
     """
     state_path = state_path or ADJUSTED_STATE
-    if not force and not coarse_refresh_due(now, state_path):
+    if not force and not adjusted_refresh_due(now, state_path, coarse_state_path):
         return []
     import subprocess
     tool = os.path.join(ROOT, "tools", "build_adjusted_masters.py")

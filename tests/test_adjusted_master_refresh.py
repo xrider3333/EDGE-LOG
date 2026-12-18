@@ -68,7 +68,10 @@ def test_the_marker_records_the_ET_day(tmp_path):
     assert json.load(open(st, encoding="utf-8"))["last_et_date"] == "2026-09-30"
 
 
-def test_a_normal_pass_consults_the_gate(monkeypatch):
+def test_a_normal_pass_consults_the_gate(monkeypatch, tmp_path):
+    # the real markers on this PC must not decide the test
+    monkeypatch.setattr(augur_refresh, "COARSE_STATE", str(tmp_path / "c.json"))
+    monkeypatch.setattr(augur_refresh, "ADJUSTED_STATE", str(tmp_path / "a.json"))
     calls = []
     monkeypatch.setattr(augur_refresh, "coarse_refresh_due",
                         lambda *a, **k: calls.append("gated") or False)

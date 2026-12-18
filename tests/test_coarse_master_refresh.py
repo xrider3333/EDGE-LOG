@@ -224,3 +224,43 @@ def test_a_chain_that_pulled_before_the_slot_does_not_use_up_the_day(tmp_path, m
     assert augur_refresh.coarse_refresh_due(T("2026-12-17 16:20"), st)
     augur_refresh.run_coarse_refresh(now=T("2026-12-17 16:15"), state_path=st)
     assert not augur_refresh.coarse_refresh_due(T("2026-12-17 16:40"), st)
+
+
+def test_the_after_close_watch_fires_once_retries_when_busy_and_survives_an_error(monkeypatch):
+    """12-18: the slot check sat on the main loop behind the paper end-of-day pass and came 52 min late."""
+    T = pd.Timestamp("2026-12-18 16:15", tz="US/Eastern")
+    monkeypatch.setattr(augur_refresh, "_et_now", lambda: T)
+    answers = [RuntimeError("boom"), False, True, True]
+    calls, pushed, fired = [], [], set()
+
+    def start(tag):
+        calls.append(tag)
+        r = answers.pop(0)
+        if isinstance(r, Exception):
+            raise r
+        return r
+    augur_refresh.after_close_watch(start, fired, lambda: pushed.append(1), log=lambda *_: None,
+                                    sleep=lambda s: None, passes=6)
+    assert calls == ["after-close"] * 3            # error, busy, started - then nothing more to fire
+    assert fired == {("2026-12-18", (16, 15))} and pushed == [1]
+
+
+def test_the_runner_watches_the_slots_outside_its_main_loop():
+    src = open(os.path.join(ROOT, "api", "runner.py"), encoding="utf-8").read()
+    assert "target=after_close_watch" in src
+    assert "after_close_slot_due(" not in src
+
+
+def test_adjusted_twins_are_rebuilt_when_a_later_pass_finished_the_coarse_masters(tmp_path):
+    """12-18: pass 1 failed on NQ 2m, the twins were built from old parents and marked done; pass 2 fixed the parents."""
+    T = lambda s: pd.Timestamp(s, tz="US/Eastern")
+    co, ad = str(tmp_path / "c.json"), str(tmp_path / "a.json")
+    now = T("2026-12-18 17:30")
+    augur_refresh._mark_coarse_done(T("2026-12-18 17:07"), ad)
+    assert not augur_refresh.adjusted_refresh_due(now, ad, co)         # no coarse marker: nothing newer
+    augur_refresh._mark_coarse_done(T("2026-12-18 17:07"), co)
+    assert not augur_refresh.adjusted_refresh_due(now, ad, co)         # same pass: done
+    augur_refresh._mark_coarse_done(T("2026-12-18 17:21"), co)
+    assert augur_refresh.adjusted_refresh_due(now, ad, co)
+    augur_refresh._mark_coarse_done(T("2026-12-18 17:21"), ad)
+    assert not augur_refresh.adjusted_refresh_due(now, ad, co)
