@@ -121,9 +121,41 @@ def run_auto_refresh(progress_cb=None):
 # ONCE AN EVENING, NOT EVERY PASS. Nothing reads a 30m or 60m bar intraday: the paper legs
 # and the backtests want them after the close. Rebuilding them on every 30-minute pass would
 # rewrite millions of rows for no reader, so this self-gates to one run per ET day, after
-# the 17:20 ET data refresh -- plus one at runner start, so a fresh fleet is never serving
-# a stale coarse master.
-COARSE_AFTER_ET = (17, 25)        # just behind the 17:20 ET refresh + push
+# the 16:15 ET after-close refresh -- plus one at runner start, so a fresh fleet is never
+# serving a stale coarse master.
+COARSE_AFTER_ET = (16, 15)        # 12-17 owner: full session in every master at the close
+                                  # (was 17:25 ET; with the primary on --refresh-min 240 and the
+                                  # PC off most evenings the day's run often never came)
+
+# AFTER-CLOSE SLOTS (owner 12-17: "at the min they should run the candle updates at least COB NYT
+# time bc markets closed and im not seeing the full day"). The primary's timed refresh runs every
+# --refresh-min (240), so the evening refresh used to land whenever that timer happened to fire -
+# often after the PC was off. The runner now also fires the whole chain at fixed ET times on
+# weekdays: 16:15 ET (14:15 MST, the regular session is complete -> 1m/5m + 2m-60m + ADJ_/FADJ_)
+# and 17:10 ET (the CME day closed at 17:00 -> the 24-hour 1m/5m masters get their last hour).
+AFTER_CLOSE_SLOTS_ET = ((16, 15), (17, 10))
+
+
+def after_close_slot_due(now=None, fired=()):
+    """The (ET date, slot) key of the latest after-close slot that has passed today and is not in
+    `fired`, else None. Weekdays only. The runner fires a refresh for it and records the key."""
+    now = now or _et_now()
+    if now.weekday() >= 5:
+        return None
+    for hm in reversed(AFTER_CLOSE_SLOTS_ET):
+        if (now.hour, now.minute) >= hm:
+            key = (str(now.date()), hm)
+            return None if key in fired else key
+    return None
+
+
+def after_close_slots_passed(now=None):
+    """Every slot key already passed today - a runner that boots after them marks them fired,
+    because its startup refresh (forced coarse + adjusted) already covers them."""
+    now = now or _et_now()
+    if now.weekday() >= 5:
+        return set()
+    return {(str(now.date()), hm) for hm in AFTER_CLOSE_SLOTS_ET if (now.hour, now.minute) >= hm}
 COARSE_STATE = os.path.join(os.environ.get("EDGELOG_STATE_DIR", r"C:\EdgeLog"),
                             "coarse_refresh_state.json")
 

@@ -3698,8 +3698,12 @@ def main(argv=None):
         (reusing optimizer.py's exact logic), then re-publish meta so the web Library
         shows the updated data + sync time. Network/IO errors never kill the runner."""
         try:
-            from api.augur_refresh import (run_adjusted_refresh, run_auto_refresh,
+            from api.augur_refresh import (_et_now, run_adjusted_refresh, run_auto_refresh,
                                            run_coarse_refresh)
+            # The once-a-day gates are judged on when the PULL started, not on when the rebuild
+            # ended: a chain that pulled at 16:05 ET and finished at 16:20 must not use up the
+            # day, or the 16:15 ET after-close refresh would skip the rebuild it exists for.
+            t0 = _et_now()
             print(f"[{tag}] refreshing masters (Yahoo + watch-folder)…")
             changes = run_auto_refresh()
             # EVERY line, not the first 12 (MANAGER review 2026-09-30, finding 6). On the
@@ -3715,7 +3719,7 @@ def main(argv=None):
             # A worker never reaches here (it runs with --refresh-min 0), so only the
             # primary writes them and two processes cannot collide.
             try:
-                coarse = run_coarse_refresh(force=(tag == "startup"))
+                coarse = run_coarse_refresh(force=(tag == "startup"), now=t0)
                 for line in coarse[:20]:
                     print("   " + log_safe(line))
                 if coarse:
@@ -3726,7 +3730,7 @@ def main(argv=None):
             # the two steps above just wrote. Its own once-a-day marker, so a failed
             # coarse step cannot make it skip a day (or run twice).
             try:
-                adj = run_adjusted_refresh(force=(tag == "startup"))
+                adj = run_adjusted_refresh(force=(tag == "startup"), now=t0)
                 for line in adj[:24]:
                     print("   " + log_safe(line))
                 if adj:
@@ -3752,13 +3756,15 @@ def main(argv=None):
     def _refresh_async(tag="auto-refresh"):
         # QUIET: the whole refresh chain (auto-refresh, coarse 2m-60m, build_adjusted_masters)
         # is deferred while quiet and runs ONCE when quiet ends (QuietMonitor.tick).
+        # Returns True when the refresh was started (or handed to quiet mode), False when a
+        # refresh was already running - the after-close slot then retries on the next pass.
         if _quiet[0] is not None and _quiet[0].defer("master refresh",
                                                      lambda: _run_deferred_refresh(
                                                          _refresh_busy, _refresh_async, tag)):
-            return
+            return True
         if _refresh_busy.is_set():
             print(f"[{tag}] skipped: the previous refresh is still running")
-            return
+            return False
         _refresh_busy.set()
 
         def _go():
@@ -3767,6 +3773,7 @@ def main(argv=None):
             finally:
                 _refresh_busy.clear()
         threading.Thread(target=_go, daemon=True, name="master-refresh").start()
+        return True
 
     if a.firestore:
         q = FirestoreQueue(a.cred, a.collection, a.allow_uid, nt_fills=a.nt_fills,
@@ -3995,6 +4002,16 @@ def main(argv=None):
         next_refresh = 0.0
         if a.refresh_min > 0:
             next_refresh = time.time() + a.refresh_min * 60
+        # AFTER-CLOSE SLOTS (owner 12-17): the whole refresh chain at 16:15 ET and 17:10 ET on
+        # weekdays, whatever --refresh-min says. Slots already passed at boot count as fired:
+        # the startup refresh (forced coarse + adjusted) is this boot's catch-up.
+        _ac_fired = set()
+        if a.refresh_min > 0:
+            try:
+                from api.augur_refresh import after_close_slots_passed
+                _ac_fired = after_close_slots_passed()
+            except Exception as _e:
+                print(f"[after-close] slot setup skipped: {type(_e).__name__}: {_e}")
         next_trades = 0.0
         if a.firestore and a.trades_sec > 0:
             try:
@@ -4096,6 +4113,17 @@ def main(argv=None):
                 next_sweep = time.time() + ORPHAN_SWEEP_SEC
             if a.refresh_min > 0 and time.time() >= next_refresh:
                 _refresh_async(); next_refresh = time.time() + a.refresh_min * 60
+            if a.refresh_min > 0:
+                try:
+                    from api.augur_refresh import after_close_slot_due
+                    _ac = after_close_slot_due(fired=_ac_fired)
+                    if _ac and not _refresh_busy.is_set() and _refresh_async("after-close"):
+                        print(f"[after-close] {_ac[0]} {_ac[1][0]:02d}:{_ac[1][1]:02d} ET slot: "
+                              f"refreshing every master to the close")
+                        _ac_fired.add(_ac)
+                        next_refresh = time.time() + a.refresh_min * 60
+                except Exception as _e:
+                    print(f"[after-close] skipped: {type(_e).__name__}: {_e}")
             if a.firestore and a.trades_sec > 0 and time.time() >= next_trades:
                 try:
                     done += q.sync_trades()

@@ -131,7 +131,7 @@ def test_the_real_nq_15m_row_is_the_case_this_was_written_for():
 def test_not_due_before_the_evening_cutoff(tmp_path):
     """Nothing reads a 30m bar intraday, so a midday pass must not rebuild them."""
     st = str(tmp_path / "state.json")
-    for t in ("2026-09-30 09:35", "2026-09-30 13:00", "2026-09-30 17:24"):
+    for t in ("2026-09-30 09:35", "2026-09-30 13:00", "2026-09-30 16:14"):
         assert not augur_refresh.coarse_refresh_due(pd.Timestamp(t, tz="US/Eastern"), st)
 
 
@@ -185,3 +185,42 @@ def test_the_runner_calls_the_coarse_refresh_after_the_yahoo_one():
     i_yahoo = src.index("changes = run_auto_refresh()")
     i_coarse = src.index("run_coarse_refresh(force=")
     assert i_yahoo < i_coarse
+
+
+# ----------------------------------------------- 3. after-close slots (owner 12-17)
+
+def test_after_close_slots_fire_once_each_on_weekdays():
+    """16:15 ET and 17:10 ET on a weekday, each once; nothing on a weekend or before the close."""
+    T = lambda s: pd.Timestamp(s, tz="US/Eastern")
+    assert augur_refresh.after_close_slot_due(T("2026-12-17 16:14")) is None
+    k1 = augur_refresh.after_close_slot_due(T("2026-12-17 16:15"))
+    assert k1 == ("2026-12-17", (16, 15))
+    assert augur_refresh.after_close_slot_due(T("2026-12-17 16:40"), {k1}) is None
+    k2 = augur_refresh.after_close_slot_due(T("2026-12-17 17:10"), {k1})
+    assert k2 == ("2026-12-17", (17, 10))
+    assert augur_refresh.after_close_slot_due(T("2026-12-17 23:00"), {k1, k2}) is None
+    assert augur_refresh.after_close_slot_due(T("2026-12-19 16:30")) is None          # Saturday
+    assert augur_refresh.after_close_slots_passed(T("2026-12-17 16:30")) == {k1}
+    assert augur_refresh.after_close_slots_passed(T("2026-12-17 10:00")) == set()
+
+
+def test_the_first_after_close_slot_makes_the_coarse_masters_due(tmp_path):
+    """The 16:15 ET slot is pointless unless the once-a-day gate is open at 16:15 ET."""
+    st = str(tmp_path / "state.json")
+    h, m = augur_refresh.AFTER_CLOSE_SLOTS_ET[0]
+    assert augur_refresh.coarse_refresh_due(pd.Timestamp("2026-12-17 %02d:%02d" % (h, m), tz="US/Eastern"), st)
+
+
+def test_a_chain_that_pulled_before_the_slot_does_not_use_up_the_day(tmp_path, monkeypatch):
+    """The gate and the marker are judged on the time the PULL started (the runner passes it): a timed pass that pulled
+    at 16:05 ET and finished after 16:15 would otherwise leave the 16:15 ET refresh with nothing due."""
+    import subprocess
+    import types
+    T = lambda s: pd.Timestamp(s, tz="US/Eastern")
+    st = str(tmp_path / "state.json")
+    monkeypatch.setattr(augur_refresh, "_et_now", lambda: T("2026-12-17 16:20"))
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: types.SimpleNamespace(returncode=0, stdout="", stderr=""))
+    augur_refresh.run_coarse_refresh(force=True, now=T("2026-12-17 16:05"), state_path=st)
+    assert augur_refresh.coarse_refresh_due(T("2026-12-17 16:20"), st)
+    augur_refresh.run_coarse_refresh(now=T("2026-12-17 16:15"), state_path=st)
+    assert not augur_refresh.coarse_refresh_due(T("2026-12-17 16:40"), st)

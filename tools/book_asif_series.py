@@ -1110,6 +1110,27 @@ def _last_completed_session_et(now=None):
     return (now.date() - dt.timedelta(days=1)).isoformat()
 
 
+STOCK_CLOSE_READY_ET = (16, 20)   # 12-17 owner: the stock masters take TODAY's session once it is closed
+                                  # (16:00 ET) and the free Alpaca plan can serve its last bar (15 min delay)
+
+
+def _stock_session_ready_today(now=None):
+    from zoneinfo import ZoneInfo
+    ny = ZoneInfo("America/New_York")
+    now = (now or dt.datetime.now(ny)).astimezone(ny)
+    return now.weekday() < 5 and (now.hour, now.minute) >= STOCK_CLOSE_READY_ET
+
+
+def _last_stock_session_et(now=None):
+    """The last session the SPY / GLD / QQQ 5m masters should hold: today once the close is pullable (16:20 ET on a
+    weekday), else yesterday - the panels keep their own yesterday rule (_last_completed_session_et)."""
+    from zoneinfo import ZoneInfo
+    now = now or dt.datetime.now(ZoneInfo("America/New_York"))
+    if _stock_session_ready_today(now):
+        return now.astimezone(ZoneInfo("America/New_York")).date().isoformat()
+    return _last_completed_session_et(now)
+
+
 def stock_extend_cmd(master_end, now=None):
     """The import_alpaca_stocks.py command that extends the SPY / GLD / QQQ 5m masters, capped at MIDNIGHT ET TODAY.
     12-15: with no --end the importer pulls to now-20min, so the 08:00 MST run on 12-14 wrote 3 bars of the session
@@ -1118,7 +1139,10 @@ def stock_extend_cmd(master_end, now=None):
     from zoneinfo import ZoneInfo
     ny = ZoneInfo("America/New_York")
     now = now or dt.datetime.now(ny)
-    end = dt.datetime.combine(now.astimezone(ny).date(), dt.time(0, 0), tzinfo=ny).astimezone(dt.timezone.utc)
+    # 12-17: after the close (16:20 ET on a weekday) the cap moves to 16:00 ET today, so today's whole session lands the
+    # same evening instead of the next morning; before it, midnight ET today as before (no bar of an open session)
+    cap = dt.time(16, 0) if _stock_session_ready_today(now) else dt.time(0, 0)
+    end = dt.datetime.combine(now.astimezone(ny).date(), cap, tzinfo=ny).astimezone(dt.timezone.utc)
     start = (dt.date.fromisoformat(master_end) - dt.timedelta(days=5)).isoformat()
     return [sys.executable, os.path.join(HERE, "tools", "import_alpaca_stocks.py"), "--symbols", STOCK_MASTER_SYMBOLS,
             "--timeframe", "5Min", "--start", start, "--end", end.strftime("%Y-%m-%dT%H:%M:%SZ"), "--rth"]
@@ -1153,7 +1177,7 @@ def refresh_ext_panels(leg_ids, say=print, runner=None):
         return []
     # 11-26: the SPY / GLD / QQQ 5m stock masters had no scheduled extend (last a one-off pull on 11-21), so every
     # panel stayed capped at 11-20 for four sessions. Extend them here first when they end before the last session.
-    if mend and mend < _last_completed_session_et() and not runner:
+    if mend and mend < _last_stock_session_et() and not runner:
         cmd = stock_extend_cmd(mend)
         say("stock master ends %s - extending %s" % (mend, STOCK_MASTER_SYMBOLS))
         try:

@@ -41,7 +41,7 @@ def test_it_has_its_own_day_marker_not_the_coarse_one():
 
 def test_not_due_before_the_evening_cutoff(tmp_path):
     st = str(tmp_path / "adj.json")
-    for t in ("2026-09-30 09:35", "2026-09-30 16:10", "2026-09-30 17:24"):
+    for t in ("2026-09-30 09:35", "2026-09-30 16:10", "2026-09-30 16:14"):
         assert not augur_refresh.adjusted_refresh_due(pd.Timestamp(t, tz="US/Eastern"), st)
 
 
@@ -108,7 +108,7 @@ def test_the_runner_forces_it_at_startup():
     """A freshly restarted fleet must not serve a stale corrected master while it waits for
     the evening."""
     src = open(os.path.join(ROOT, "api", "runner.py"), encoding="utf-8").read()
-    assert 'run_adjusted_refresh(force=(tag == "startup"))' in src
+    assert 'run_adjusted_refresh(force=(tag == "startup"), now=t0)' in src
 
 
 # ------------------------------------------------- 3. the regression this must never reopen

@@ -259,3 +259,21 @@ def test_stock_extend_stops_at_midnight_et_today():
     assert "--rth" in cmd and cmd[cmd.index("--symbols") + 1] == "SPY,GLD,QQQ"
     cmd = b.stock_extend_cmd("2026-07-01", now=dt.datetime(2026, 7, 6, 9, 0, tzinfo=ny))
     assert cmd[cmd.index("--end") + 1] == "2026-07-06T04:00:00Z"          # 00:00 EDT
+
+
+def test_stock_extend_takes_today_after_the_close():
+    """12-17 owner: the full session the same evening. From 16:20 ET on a weekday the cap is 16:00 ET today and the
+    master is due to hold today; before it (and on a weekend) the midnight / yesterday rule stands."""
+    import datetime as dt
+    from zoneinfo import ZoneInfo
+    ny = ZoneInfo("America/New_York")
+    after = dt.datetime(2026, 12, 17, 16, 30, tzinfo=ny)
+    cmd = b.stock_extend_cmd("2026-12-16", now=after)
+    assert cmd[cmd.index("--end") + 1] == "2026-12-17T21:00:00Z"          # 16:00 EST
+    assert b._last_stock_session_et(after) == "2026-12-17"
+    before = dt.datetime(2026, 12, 17, 16, 10, tzinfo=ny)
+    cmd = b.stock_extend_cmd("2026-12-16", now=before)
+    assert cmd[cmd.index("--end") + 1] == "2026-12-17T05:00:00Z"          # still midnight before 16:20
+    assert b._last_stock_session_et(before) == "2026-12-16"
+    sat = dt.datetime(2026, 12, 19, 18, 0, tzinfo=ny)
+    assert b._last_stock_session_et(sat) == "2026-12-18"
