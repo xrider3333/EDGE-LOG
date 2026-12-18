@@ -62975,7 +62975,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);});
         g.addEventListener('dblclick',()=>{const m=Object.assign({},APREF.s1th||{});delete m[k];savePref('s1th',m);renderApp();});});
     };
-    _rsCharts(document.getElementById('res-detail'));
+    // TWO-STEP REPORT DRAW: with the page at its top, sizing the charts and wiring the report wait for the next animation frame. That is still before
+    //   the first paint (nothing unsized is ever shown), but it is a second, shorter task. Scrolled pages do it here: the scroll is put back right after. (_rsSy0 = scroll before the draw: reading it now would force a full layout.)
+    const _finLater=augurSub==='runs'&&!window._rsOneStep&&!document.hidden&&!(window._rsSy0>0)&&!window._diagOpenKey&&!window._mtxScrollKey&&!!document.getElementById('res-detail');
+    if(!_finLater)_rsCharts(document.getElementById('res-detail'));
     content.querySelectorAll('[data-asub]').forEach(b=>{b.onclick=()=>{augurSub=b.dataset.asub;augurRunSel=null;augurLibSel=null;augurLibDel=false;augurLibMsg='';renderApp();};});
     // the COMPARE BETA buttons, in a function because two branches now render them: the
     //   tab's own screens, and the EXPLORE screen, which is drawn by the old tab's branch.
@@ -66357,7 +66360,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       // KNOB IMPORTANCE (2E) compact ⇄ detail toggle
       content.querySelectorAll('[data-knobdetail]').forEach(b=>{b.onclick=()=>{savePref('knobDetail',APREF.knobDetail?0:1);renderApp();};});
       const _wfv=content.querySelectorAll('[data-wfview]');_wfv.forEach(ch=>{ch.onclick=(e)=>{e.stopPropagation();savePref('wfView',ch.dataset.wfview);renderApp();};});};
-      _repWire(content,false);
+      const _fin=()=>{if(_finLater)_rsCharts(document.getElementById('res-detail'));_repWire(content,false);
       // step two of the TWO-STEP REPORT DRAW: after the first paint, unless another draw came first
       const _h3=window._rs3Html,_ph=_h3&&content.querySelector('[data-rs3ph]'),_rd=content.querySelector('#res-detail');
       const _lb=el('res-listscroll'),_lt=_lb&&window._rs3Tail&&(_lb.closest('.prrail')?window._rs3Tail.rail:window._rs3Tail.tbl),_lh=_lt&&(_lb.closest('.prrail')?_lb:_lb.querySelector('tbody'));
@@ -66371,7 +66374,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           if(_ph||_old){const T=document.createElement('template');T.innerHTML=_h3;ns=Array.from(T.content.childNodes);const at=_ph||_old[0];
             if(_old)_old.slice(1).forEach(n=>n.remove());at.replaceWith.apply(at,ns);window._rs3Nodes={id:_id,els:ns};_rsCharts(_rsScope(ns));}
           _repWire(_rsScope(rs.concat(ns)),true);window._rs3N=(window._rs3N||0)+1;};
-        if(_ph&&_same)_go();else{requestAnimationFrame(()=>setTimeout(_go,0));setTimeout(_go,400);}}}
+        if(_ph&&_same)_go();else{requestAnimationFrame(()=>setTimeout(_go,0));setTimeout(_go,400);}}};
+      if(_finLater){const _fg=window._rs3Gen;let _fd=0;const _f1=()=>{if(_fd||_fg!==window._rs3Gen||!content.isConnected)return;_fd=1;_fin();};requestAnimationFrame(_f1);setTimeout(_f1,400);}
+      else _fin();}
     return;
   }
 
@@ -66845,7 +66850,7 @@ function _setWire(pane){
 // refresh the modal, otherwise the pane behind the overlay shows the pre-edit state.
 try{document.addEventListener('scroll',function(ev){const t=ev.target;if(!t||t===document||!t.nodeType||t===document.documentElement)return;const L=window._elScrolled=(window._elScrolled||[]).filter(function(x){return x.isConnected;});if(L.indexOf(t)<0)L.push(t);},true);}catch(_se){}
 (function(){const _raw=renderApp;renderApp=function(){
-  const _sy=window.scrollY||document.documentElement.scrollTop||0;
+  const _sy=window._rsSy0=window.scrollY||document.documentElement.scrollTop||0;
   // owner 11-18: inner scroll boxes (the paper boards' trade table scrolls on its own) keep their place across a refresh too. Only boxes the
   // reader actually scrolled are tracked (a capture listener below), found again after the redraw by tag + classes + order
   // tab sweep 12-14 (perf): a restore still waiting for its frame (two renders in one task) is carried over as it is - its boxes are new
