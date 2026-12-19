@@ -222,9 +222,17 @@ def fetch_bars(symbols, timeframe, start, end, feed="sip", adjustment="split", k
             if token:
                 q["page_token"] = token
             for attempt in range(6):
-                r = requests.get(BARS_URL, headers=heads, params=q, timeout=60, allow_redirects=False)
+                # a rebuild is ~1,000 requests: one dropped connection or 5xx must not lose all of it
+                try:
+                    r = requests.get(BARS_URL, headers=heads, params=q, timeout=60, allow_redirects=False)
+                except (requests.ConnectionError, requests.Timeout):
+                    if attempt == 5:
+                        raise
+                    time.sleep(2 * (attempt + 1)); continue
                 if r.status_code == 429:
                     time.sleep(20); continue
+                if r.status_code >= 500 and attempt < 5:
+                    time.sleep(2 * (attempt + 1)); continue
                 break
             if r.status_code != 200:
                 raise RuntimeError("Alpaca bars HTTP %s: %s" % (r.status_code, r.text[:200]))

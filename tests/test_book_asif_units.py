@@ -245,6 +245,48 @@ def test_panel_refresh_once_per_master_day(monkeypatch):
     assert b.panels_to_refresh(legs, "2026-11-19", {}, "2026-11-20") == []      # panel already at the master's end
     assert b.panels_to_refresh(legs, "2026-11-21", {}, "2026-11-19") == []      # today's session is not complete yet
     assert b.panels_to_refresh(legs, None, {}, "2026-11-20") == []
+    # 12-19: a FAILED build is tried again, three times a session at most
+    failed = {"PICK6": "2026-11-20", "PICK6_rc": "1"}
+    assert b.panels_to_refresh(["PICK6"], "2026-11-20", failed, "2026-11-20") == [("PICK6", "eodrev")]
+    assert b.panels_to_refresh(["PICK6"], "2026-11-20", dict(failed, PICK6_tries=3), "2026-11-20") == []
+    assert b.panels_to_refresh(["PICK6"], "2026-11-20", dict(failed, PICK6_rc="0"), "2026-11-20") == []
+
+
+def test_fetch_bars_survives_a_dropped_connection(monkeypatch):
+    import time
+    import types
+    import importlib.util
+    import requests
+    # by path: book_asif_series puts the shared checkout first on sys.path
+    spec = importlib.util.spec_from_file_location("eodrev_live_here", os.path.join(ROOT, "api", "eodrev_live.py"))
+    L = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(L)
+    seq = [requests.ConnectionError("dropped"), types.SimpleNamespace(status_code=502, text="bad gateway"),
+           types.SimpleNamespace(status_code=200, json=lambda: {"bars": {"SPY": [{"t": "x", "c": 1.0}]}})]
+
+    def get(*a, **k):
+        x = seq.pop(0)
+        if isinstance(x, Exception):
+            raise x
+        return x
+    monkeypatch.setattr(requests, "get", get)
+    monkeypatch.setattr(time, "sleep", lambda s: None)
+    out = L.fetch_bars(["SPY"], "1Day", "a", "b", keys=("k", "s"))
+    assert list(out["SPY"]["c"]) == [1.0] and not seq
+
+
+def test_refresh_counts_tries_and_keeps_the_error(monkeypatch, tmp_path):
+    monkeypatch.setattr(b, "PANEL_STAMP", str(tmp_path / "s.json"))
+    monkeypatch.setattr(b, "stock_master_end", lambda: "2026-11-20")
+    monkeypatch.setattr(b, "_last_completed_session_et", lambda now=None: "2026-11-20")
+    monkeypatch.setattr(b, "_last_stock_session_et", lambda now=None: "2026-11-20")
+    monkeypatch.setattr(b, "panel_ext_info", lambda *a: {"end": "2026-11-19"})
+    import subprocess
+    import types
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: types.SimpleNamespace(returncode=1, stderr="boom: why"))
+    assert [len(b.refresh_ext_panels(["PICK6"], say=lambda s: None)) for _ in range(4)] == [1, 1, 1, 0]
+    st = b._load_json(b.PANEL_STAMP, {})
+    assert st["PICK6_tries"] == 3 and st["PICK6_err"] == "boom: why"
 
 
 def test_stock_extend_stops_at_midnight_et_today():

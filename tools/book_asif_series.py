@@ -1148,9 +1148,12 @@ def stock_extend_cmd(master_end, now=None):
             "--timeframe", "5Min", "--start", start, "--end", end.strftime("%Y-%m-%dT%H:%M:%SZ"), "--rth"]
 
 
+PANEL_TRIES = 3          # failed builds per panel per session (12-19: one failure on 12-18 left two legs stuck until Monday)
+
+
 def panels_to_refresh(leg_ids, master_end, stamp, today_cap):
     """[(leg, what)] whose extension panel ends before the stock master's last COMPLETED session and that were not
-    already tried for that session (the stamp: one try per panel per master day, so the 30-min task never loops)."""
+    already built for that session. A FAILED build gets PANEL_TRIES tries per session, so the 30-min task never loops."""
     if not master_end:
         return []
     target = min(master_end, today_cap)
@@ -1160,7 +1163,9 @@ def panels_to_refresh(leg_ids, master_end, stamp, today_cap):
             continue
         info = panel_ext_info(*_PANEL_EXT[lid])
         end = info.get("end") or ""
-        if end >= target or (stamp or {}).get(lid) == target:
+        st = stamp or {}
+        if end >= target or (st.get(lid) == target and (st.get(lid + "_rc", "0") == "0"
+                                                        or int(st.get(lid + "_tries", 1)) >= PANEL_TRIES)):
             continue
         out.append((lid, _PANEL_BUILD[lid]))
     return out
@@ -1194,13 +1199,18 @@ def refresh_ext_panels(leg_ids, say=print, runner=None):
         cmd = [sys.executable, os.path.join(HERE, "tools", "asif_ext_panels.py"), what]
         say("panel refresh: %s panel ends before %s - %s" % (lid, target, " ".join(cmd[1:])))
         t0 = time.time()
+        err = ""
         try:
             if runner:
                 rc = runner(cmd)
-            else:
-                rc = subprocess.run(cmd, cwd=HERE, timeout=PANEL_BUILD_TIMEOUT).returncode
+            else:                     # the task has no console or log: keep the reason in the stamp
+                p = subprocess.run(cmd, cwd=HERE, timeout=PANEL_BUILD_TIMEOUT, stderr=subprocess.PIPE,
+                                   text=True, encoding="utf-8", errors="replace")
+                rc, err = p.returncode, (p.stderr or "").strip()[-600:]
         except Exception as e:
             rc = "%s: %s" % (type(e).__name__, e)
+        stamp[lid + "_tries"] = int(stamp.get(lid + "_tries", 1)) + 1 if stamp.get(lid) == target else 1
+        stamp[lid + "_err"] = err if str(rc) != "0" else ""
         say("panel refresh: %s -> %s (%.0fs)" % (what, rc, time.time() - t0))
         stamp[lid] = target
         stamp[lid + "_rc"] = str(rc)
