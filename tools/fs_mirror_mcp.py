@@ -7,6 +7,7 @@ Owner ask 2026-11-29. The wire is tools/local_llm_mcp.py's Server, as in tools/e
 TOOLS
   data_status {}                                     what is mirrored, how old, the outbox, today's quota
   data_get    {path, fields?}                        one doc, e.g. runs/382 or meta/runboard_watch
+                                                     (data_get / data_list: a 2nd text block = its age)
   data_list   {collection, where?, order_by?, desc?, limit?, fields?}   docs of one collection
   data_put    {path, data, from, replace?}           local now + queued; live paths REFUSED
   data_sync   {push?, pull?, full?}                  the only tool that touches Firestore (budgeted)
@@ -121,6 +122,19 @@ def _strs(args, key):
     return v
 
 
+def _ages(con, paths):
+    """One age line per path, from the mirror's own rows (no network)."""
+    got = fs_mirror.updated_at(con, paths)
+    out = []
+    for p in paths:
+        at, stamp = got.get(fs_mirror.doc_path(p), (None, None))
+        line = local_llm_mcp.age_text(at)
+        if stamp:
+            line += " (saved on this PC; Firestore's own stamp: %s)" % local_llm_mcp.age_text(stamp)
+        out.append(line)
+    return out
+
+
 def _run(fn):
     con = fs_mirror.connect()
     try:
@@ -145,7 +159,7 @@ def tool_mirror_get(args):
         fields = _strs(args, "fields")
         if fields:
             d = {f: fs_mirror.field(d, f) for f in fields}
-        return _text(_cap(json.dumps(d, ensure_ascii=False, indent=1)))
+        return _text(_cap(json.dumps(d, ensure_ascii=False, indent=1)), note=_ages(con, [args["path"]])[0])
     return _run(go)
 
 
@@ -163,7 +177,10 @@ def tool_mirror_list(args):
                 out.append("%s %s" % (i, json.dumps({f: fs_mirror.field(d, f) for f in fields}, ensure_ascii=False)))
             else:
                 out.append("%s  fields: %s" % (i, ", ".join(sorted(d))[:300]))
-        return _text(_cap("\n".join(out)))
+        coll = fs_mirror.coll_path(args.get("collection"))
+        ages = _ages(con, [coll + "/" + i for i, _d in rows])
+        return _text(_cap("\n".join(out)),
+                     note=_cap("\n".join("%s %s" % (i, a) for (i, _d), a in zip(rows, ages))))
     return _run(go)
 
 

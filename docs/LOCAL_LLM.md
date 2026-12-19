@@ -84,7 +84,9 @@ can outlast a client's tool timeout - narrow the read, or warm the model first w
 `tools/edgelog_mcp.py` (server `edgelog`, same stdio wire as local_llm_mcp). Tools:
 `inbox_read {lane, all?}`, `inbox_post {to, text}` (sender always QWEN, existing inboxes only,
 1-4000 chars), `board_read {grep?, max_chars?}` (default cap 20000), `task_list {}`,
-`task_result {name}` (basename .md/.txt in `manager\qwen_tasks` only). Paths from
+`task_result {name}` (basename .md/.txt in `manager\qwen_tasks` only). The last three also say how
+old the file is, in a second text block; `board_read` reads a text COPY of the board - the live
+board is the Open Board page. Paths from
 `EDGELOG_HOME` (default `C:\EdgeLog`); inbox folder `EDGELOG_CHAT_INBOX` if set.
 
 Registration - MANAGER runs this once after review (not registered yet):

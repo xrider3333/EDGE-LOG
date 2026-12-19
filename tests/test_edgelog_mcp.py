@@ -120,3 +120,38 @@ def test_task_result_refuses_traversal(home):
     _, res = rpc(home, [("task_result", {"name": n}) for n in bad])
     assert all(r["isError"] for r in res)
     assert not any("SECRET" in txt(r) for r in res)
+
+
+def test_task_tools_say_how_old_the_file_is(home):
+    then = time.time() - 3 * 3600 - 60
+    os.utime(home / "manager" / "qwen_tasks" / "t01.md", (then, then))
+    _, (a, b) = rpc(home, [("task_list", {}), ("task_result", {"name": "t01.md"})])
+    ages = a["content"][1]["text"].splitlines()
+    assert ages[0].startswith("t01.md updated ") and ages[0].endswith(" MST, 3 hours ago")
+    assert ages[1].startswith("t02.md updated ") and ages[1].endswith("just now")
+    assert b["content"][1]["text"].endswith(" MST, 3 hours ago")
+    assert txt(b) == "# T01 read the log\nbody\n## RESULT\ndone\n"       # the file itself is unchanged
+
+
+def test_board_read_gives_its_age_and_names_the_live_board(home):
+    p = home / "manager" / "open_board" / "board.md"
+    then = time.time() - 5 * 86400 - 60
+    os.utime(p, (then, then))
+    _, (a,) = rpc(home, [("board_read", {"grep": "yellow"})])
+    assert "5 days ago" in a["content"][1]["text"] and "Open Board page: https://" in a["content"][1]["text"]
+    assert "Open Board page: https://" in txt(a).splitlines()[0]
+    p.unlink()
+    _, (b,) = rpc(home, [("board_read", {})])
+    assert b["isError"] and "Open Board page: https://" in txt(b)
+
+
+def test_age_text():
+    sys.path.insert(0, os.path.dirname(SERVER))
+    import local_llm_mcp
+    now = 1797712800.0                                                     # 2026-12-19 13:40 MST
+    age = lambda ts: local_llm_mcp.age_text(ts, now)                       # noqa: E731
+    assert age(now - 7200) == "updated 12-19 11:40 MST, 2 hours ago"
+    assert age(now - 61) == "updated 12-19 13:38 MST, 1 minute ago"
+    assert age(now - 5) == "updated 12-19 13:39 MST, just now"
+    assert age(now - 400 * 86400) == "updated 2025-11-14 13:40 MST, 400 days ago"
+    assert [age(x) for x in (None, 0, "x", now + 9999)] == ["age unknown"] * 4

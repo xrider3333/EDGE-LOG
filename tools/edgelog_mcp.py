@@ -7,9 +7,11 @@ Owner GO 10-28 (MANAGER #195). The wire is tools/local_llm_mcp.py's Server (hand
 TOOLS
   inbox_read  {lane: string, all?: bool}   open items of one lane's inbox (all=true: done too)
   inbox_post  {to: string, text: string}   post to an EXISTING inbox; the sender is always QWEN
-  board_read  {grep?: string, max_chars?: int}   <home>/manager/open_board/board.md
+  board_read  {grep?: string, max_chars?: int}   <home>/manager/open_board/board.md - a text COPY;
+                                           the live board is the Open Board page (LIVE_BOARD)
   task_list   {}                           <home>/manager/qwen_tasks/* (first heading, RESULT?)
   task_result {name: string}               one task file, by basename only (read-only)
+  board_read / task_list / task_result say how old each file is in a 2nd text block.
 
 PATHS: EDGELOG_HOME (default C:\\EdgeLog). The inbox folder is EDGELOG_CHAT_INBOX when set (the
 variable tools/chat_inbox.py reads), else <home>/chat_inbox.
@@ -37,6 +39,7 @@ SENDER = "QWEN"                 # hard-coded: the caller cannot choose who a pos
 MAX_POST = 4000
 BOARD_CAP = 20000
 TASK_EXTS = (".md", ".txt")
+LIVE_BOARD = "the live board is the Open Board page: https://claude.ai/artifact/RwA5eVitpvd2sQKWYAwoJS"
 
 INSTRUCTIONS = (
     "EDGE-LOG chat inboxes, the open board and the Qwen task folder. Read your task with "
@@ -60,8 +63,9 @@ TOOLS = [
                      "required": ["to", "text"], "additionalProperties": False},
      "annotations": {"readOnlyHint": False, "destructiveHint": False, "openWorldHint": False}},
     {"name": "board_read", "title": "Read the open board",
-     "description": "Read the MANAGER open board (board.md). grep = case-insensitive substring "
-                    "line filter; output capped at max_chars (default %d)." % BOARD_CAP,
+     "description": "Read the text COPY of the MANAGER open board (board.md); it can be weeks old and "
+                    "says how old - the live board is the Open Board page. grep = case-insensitive "
+                    "substring line filter; output capped at max_chars (default %d)." % BOARD_CAP,
      "inputSchema": {"type": "object",
                      "properties": {"grep": _STR, "max_chars": {"type": "integer", "minimum": 1}},
                      "additionalProperties": False},
@@ -99,6 +103,13 @@ def tasks_dir():
 
 def _use_box():
     chat_inbox.BOX = inbox_dir()            # chat_inbox reads its module global at call time
+
+
+def _age(p):
+    try:
+        return local_llm_mcp.age_text(os.path.getmtime(p))
+    except OSError:
+        return "age unknown"
 
 
 def _read(p):
@@ -150,18 +161,18 @@ def tool_board_read(args):
         return _text(str(e), True)
     p = board_path()
     if not os.path.isfile(p):
-        return _text("board not found: %s" % p, True)
+        return _text("board copy not found: %s - %s" % (p, LIVE_BOARD), True)
     txt = _read(p)
     days = int((time.time() - os.path.getmtime(p)) // 86400)
-    old = ("(OLD COPY: board.md was last written %d days ago; the live board is the Open Board artifact)\n"
-           % days) if days >= 2 else ""
+    old = ("(OLD COPY: board.md was last written %d days ago; %s)\n"
+           % (days, LIVE_BOARD)) if days >= 2 else ""
     if grep:
         g = grep.lower()
         lines = [ln for ln in txt.splitlines() if g in ln.lower()]
         txt = "\n".join(lines) if lines else "(no line matches %r)" % grep
     if len(txt) > cap:
         txt = txt[:cap] + "\n...[truncated at %d of %d chars]" % (cap, len(txt))
-    return _text(old + txt)
+    return _text(old + txt, note="board.md copy %s; %s" % (_age(p), LIVE_BOARD))
 
 
 def _task_files():
@@ -187,7 +198,7 @@ def tool_task_list(args):
         has = any("RESULT" in ln and (ln.lstrip().startswith("#") or ln.strip().rstrip(":") == "RESULT")
                   for ln in lines)
         rows.append("%s | %s | RESULT: %s" % (fn, head, "yes" if has else "no"))
-    return _text("\n".join(rows))
+    return _text("\n".join(rows), note="\n".join("%s %s" % (fn, _age(os.path.join(d, fn))) for fn in files))
 
 
 def tool_task_result(args):
@@ -201,7 +212,8 @@ def tool_task_result(args):
     d, files = _task_files()
     if not files or name not in files:
         return _text("no task file named %s in %s" % (name, d), True)
-    return _text(_read(os.path.join(d, name)))
+    p = os.path.join(d, name)
+    return _text(_read(p), note=_age(p))
 
 
 HANDLERS = {"inbox_read": tool_inbox_read, "inbox_post": tool_inbox_post,

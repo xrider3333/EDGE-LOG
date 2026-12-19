@@ -245,6 +245,35 @@ def get(con, path):
     return json.loads(r["data"]) if r else None
 
 
+def updated_at(con, paths):
+    """{path: (unix time of the last known change or None, older Firestore stamp or None)}.
+
+    Neither stored time is the answer alone: a local write moves pulled_at but leaves update_time (the
+    Firestore stamp) where it was, and a pull moves pulled_at on docs nobody changed. So: a doc last
+    stored by its collection's pull, or stored within 2 minutes of its stamp, is as old as the stamp;
+    any other was saved on this PC after it, and the stamp is returned beside that time. A data_put
+    moves neither, so its outbox time counts too."""
+    paths, out = [doc_path(p) for p in paths], {}
+    pulls = {r["coll"]: r["at"] for r in con.execute("SELECT coll, at FROM pulls")}
+    for i in range(0, len(paths), _IDS_CHUNK):
+        part = paths[i:i + _IDS_CHUNK]
+        marks = ",".join("?" * len(part))
+        puts = dict(tuple(r) for r in con.execute(
+            "SELECT path, MAX(ts) FROM outbox WHERE path IN (%s) GROUP BY path" % marks, part))
+        for r in con.execute("SELECT path, coll, update_time, pulled_at FROM docs WHERE path IN (%s)" % marks, part):
+            w = _when(r["update_time"])
+            if w is not None and w.tzinfo is None:
+                w = w.replace(tzinfo=datetime.timezone.utc)
+            stamp, at = w.timestamp() if w else None, r["pulled_at"]
+            if stamp and (at is None or at == pulls.get(r["coll"]) or at - stamp < 120):
+                at = stamp
+            put_ts = puts.get(r["path"])
+            if put_ts and (at is None or put_ts > at):
+                at = put_ts
+            out[r["path"]] = (at, stamp if stamp and at - stamp >= 120 else None)
+    return out
+
+
 def _match(d, did, where):
     for f, op, want in where:
         have = did if f == "__id__" else _plain(field(d, f))

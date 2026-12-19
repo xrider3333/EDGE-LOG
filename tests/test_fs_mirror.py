@@ -4,6 +4,7 @@ import io
 import json
 import os
 import sys
+import time
 
 import pytest
 
@@ -253,3 +254,37 @@ def test_drive_copy_and_adopt(env, tmp_path, monkeypatch):
     (tmp_path / "other" / "config.json").write_text('{"publish": true}')
     with pytest.raises(fs_mirror.MirrorError):                     # the master never adopts
         fs_mirror.adopt(log=quiet)
+
+
+def test_mcp_reads_say_how_old_the_data_is(env):
+    con, _db = env
+    now = time.time()
+    iso = lambda ago: datetime.datetime.fromtimestamp(now - ago, datetime.timezone.utc).isoformat()   # noqa: E731
+    day = 86400
+
+    def doc(i, pulled, stamp):
+        con.execute("INSERT INTO docs(path,coll,id,data,update_time,pulled_at) VALUES(?,?,?,?,?,?)",
+                    ("board/" + i, "board", i, '{"v": 1}', stamp, pulled))
+    with con:
+        con.execute("INSERT INTO pulls(coll,at,n,mode) VALUES('board',?,5,'full')", (now - 3600,))
+        doc("a_pulled", now - 3600, iso(10 * day + 60))       # re-pulled an hour ago, changed 10 days ago
+        doc("b_local", now - 120, iso(20 * day + 60))         # written here since, Firestore stamp left behind
+        doc("c_nostamp", now - 2 * 3600 - 60, None)
+        doc("d_unknown", None, None)
+        doc("e_put", now - 3600, iso(9 * day))
+    fs_mirror.put(con, "board/e_put", {"v": 2}, "T")          # data_put moves neither stored time
+
+    def call(name, args):
+        return _call([{"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                       "params": {"name": name, "arguments": args}}])[0]["result"]["content"]
+    got = call("data_list", {"collection": "board", "fields": ["v"]})
+    assert got[0]["text"].splitlines()[0] == 'a_pulled {"v": 1}'           # rows as before
+    ages = dict(ln.split(" ", 1) for ln in got[1]["text"].splitlines())
+    assert ages["a_pulled"].endswith("MST, 10 days ago")
+    assert "MST, 2 minutes ago (saved on this PC; Firestore's own stamp: updated" in ages["b_local"]
+    assert "20 days ago)" in ages["b_local"]
+    assert ages["c_nostamp"].endswith("MST, 2 hours ago")
+    assert ages["d_unknown"] == "age unknown"
+    assert "just now" in ages["e_put"]
+    one = call("data_get", {"path": "board/a_pulled"})
+    assert json.loads(one[0]["text"]) == {"v": 1} and one[1]["text"] == ages["a_pulled"]

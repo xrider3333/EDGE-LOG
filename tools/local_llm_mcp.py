@@ -29,10 +29,12 @@ Stdlib only.
 """
 from __future__ import annotations
 
+import datetime
 import json
 import os
 import sys
 import threading
+import time
 import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -103,8 +105,31 @@ def log(msg):
     print("[local-llm-mcp] %s" % msg, file=sys.stderr, flush=True)
 
 
-def _text(text, is_error=False):
-    return {"content": [{"type": "text", "text": str(text)}], "isError": bool(is_error)}
+def _text(text, is_error=False, note=None):
+    """A tool result. `note` (how old the data is) goes in a SECOND text block, so the first block
+    stays exactly what callers parse (data_get's is one JSON document)."""
+    content = [{"type": "text", "text": str(text)}]
+    if note:
+        content.append({"type": "text", "text": str(note)})
+    return {"content": content, "isError": bool(is_error)}
+
+
+_MST = datetime.timezone(datetime.timedelta(hours=-7), "MST")
+
+
+def age_text(ts, now=None):
+    """'updated 12-19 13:40 MST, 2 hours ago' for a unix time; 'age unknown' without a usable one."""
+    now = time.time() if now is None else now
+    if isinstance(ts, bool) or not isinstance(ts, (int, float)) or ts <= 0 or ts > now + 300:
+        return "age unknown"
+    t, y = datetime.datetime.fromtimestamp(ts, _MST), datetime.datetime.fromtimestamp(now, _MST).year
+    sec, ago = now - ts, "just now"
+    for size, name in ((86400, "day"), (3600, "hour"), (60, "minute")):
+        if sec >= size:
+            n = int(sec // size)
+            ago = "%d %s%s ago" % (n, name, "" if n == 1 else "s")
+            break
+    return "updated %s MST, %s" % (t.strftime("%m-%d %H:%M" if t.year == y else "%Y-%m-%d %H:%M"), ago)
 
 
 def _int_arg(args, key, lo=None, hi=None):
