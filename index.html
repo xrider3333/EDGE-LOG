@@ -2899,6 +2899,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'97.44',date:'2026-12-18',notes:['EXPLORE: the first opening no longer pauses - columns are measured from the rows that can widen them, in a step of their own. Same widths.']},
 {v:'97.43',date:'2026-12-18',notes:['RESULTS: the report is built in one step and put on the page in the next, so the freeze when a run opens or a menu is picked is shorter. Same report, same numbers.']},
 {v:'97.42',date:'2026-12-18',notes:['EXPLORE: side by side, the chart header takes a second line when its axis menus do not fit (windows under 1920 px)','EXPLORE: the first opening is about twice as fast: the page draws right after the click, and a list that lands joins that draw instead of adding its own','EXPLORE: on the first opening the chart shows a moment before the table']},
 {v:'97.38',date:'2026-12-18',notes:['RESULTS opens faster the first time: the strategy library is looked up once instead of once per run name. Same names, same report.']},
@@ -64083,6 +64084,15 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const _xK=tr=>{const c=(iR>=0)?tr.cells[iR]:null;const t=tr.textContent;if(!c)return t;const r=c.textContent||'';return r.replace(/[0-9]/g,'0')+'\u0002'+t.replace(r,'');};
           if(_xP){_xPick=pick.filter(tr=>!_xP.seen.has(_xK(tr)));
             if(!_xPick.length){M=window._reFitM=Object.assign({},window._reFitM,{sig:msig});}}
+          // (speed sweep 12-18) ONLY ROWS THAT CAN WIDEN A COLUMN ARE LAID OUT. A row whose every cell reads like one measured before (same column, same
+          //   markup, same text with digits alike - the figures are tabular) has the same widths, so it stays out of the clone: the first opening laid
+          //   out 100 rows twice over, 140 ms of one frame. window._reFitAllRows=1 measures every row (tests compare the two)
+          const _xSh=(isExp&&!M&&!window._reFitAllRows)?((_xP&&_xP.shape)?new Set(_xP.shape):new Set()):null;
+          const _xKeep=rows=>{if(!_xSh)return rows;return rows.filter(tr=>{let nw=false;const cs=tr.cells;
+            for(let i=0;i<cs.length;i++){const c=cs[i],k=i+'|'+c.className+'|'+(c.getAttribute('style')||'').replace(/(^|;)\s*(?:color|background|background-color)\s*:[^;]*/g,'')+'|'
+                +c.innerHTML.replace(/ (?:title|data-[\w-]+|aria-[\w-]+)="[^"]*"/g,'').replace(/([";])\s*(?:color|background|background-color)\s*:[^;"]*/g,'$1').replace(/(^|>)[^<]+/g,m=>m.replace(/[0-9]/g,'0'));
+              if(!_xSh.has(k)){_xSh.add(k);nw=true;}}
+            return nw;});};
           // (speed sweep 12-14) ...AND NOT IN THE FRAME THAT DRAWS THE CLICK. The rows not seen yet are measured in a task of
           //   their own just after it: the click's frame lays the board out at the widths it already has (every column only
           //   ever grows), so the clone's layout no longer adds ~100 ms to the frame. The follow-up widens a column only if a
@@ -64098,11 +64108,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             mt.style.tableLayout='auto';mt.style.width='auto';mt.style.position='absolute';mt.style.left='0';mt.style.top='0';
             mt.style.visibility='hidden';mt.style.pointerEvents='none';
             const mh=t0.tHead.cloneNode(true),mb=document.createElement('tbody');
-            pick.forEach(tr=>mb.appendChild(tr.cloneNode(true)));
+            const _xRows=_xKeep(_xP?_xPick:pick);window._reFitN=[pick.length,_xRows.length];
+            _xRows.forEach(tr=>mb.appendChild(tr.cloneNode(true)));
             mt.appendChild(mh);mt.appendChild(mb);
             const mths=Array.prototype.slice.call(mh.rows[0].cells);
             mths.forEach(th=>{th.style.width='';th.style.maxWidth='';th.style.minWidth='';});
-            if(_xP){while(mb.firstChild)mb.removeChild(mb.firstChild);_xPick.forEach(tr=>mb.appendChild(tr.cloneNode(true)));}
             // the pinned columns carry their width on every body cell too: cleared here, so their natural width shows
             [iR,iF,iN].forEach(i=>{if(i<0)return;Array.prototype.forEach.call(mb.rows,tr=>{const c=tr.cells[i];if(c){c.style.width='';c.style.maxWidth='';c.style.minWidth='';}});});
             box0.appendChild(mt);
@@ -64128,6 +64138,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               M=window._reFitM={sig:msig,nat:mx(nat,P0.nat),hw:hw,fmn:Math.max(fmn||0,P0.fmn||0),mnw:mx(mnw,P0.mnw),mnh:M0h};}
             else M=window._reFitM={sig:msig,nat:nat,hw:hw,fmn:fmn,mnw:mnw,mnh:M0h};}
           if(isExp&&!_xDefer){if(!window._reFitX||window._reFitX.base!==_xBase||(remeasured&&!_xP))window._reFitX={base:_xBase,seen:new Set()};
+            if(_xSh&&remeasured)window._reFitX.shape=_xSh;
             pick.forEach(tr=>window._reFitX.seen.add(_xK(tr)));}
           const nat=M.nat,hw=M.hw,fmn=M.fmn,mnw=M.mnw||[],mnh=M.mnh||[];
           const nm=nmH,pr=[],rem=[],xt=[];
@@ -64259,16 +64270,16 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       //   needed that layout at all - done here it tripled the COMPARE beta gate. A frame is the latest it can run
       //   without the table being seen unfitted; a table drawn at the last fit's widths (_reFitC) looks right even before.
       {const _go=()=>{window._reFitRaf=0;if(window._reSelBack)window._reSelBack();const L=window._reFitCols(),_dc=document.documentElement.classList;
-          if(_dc.contains('rx-fit0')){_dc.remove('rx-fit0');window._reFit0F=1;requestAnimationFrame(()=>{window._reFit0F=0;});}   // the scroll wiring follows a frame later
+          if(_dc.contains('rx-fit0'))window._reFitRaf=requestAnimationFrame(()=>{window._reFitRaf=0;_dc.remove('rx-fit0');window._reFit0F=1;requestAnimationFrame(()=>{window._reFit0F=0;});});   // the table shows in the next frame, its scroll wiring a frame later
           // the first render at a width guessed short and left a freed-width column out though it fits: build it, once
           if(L&&L.more&&window._reFitRe!==(L.vw+'|'+L.split)){window._reFitRe=L.vw+'|'+L.split;
             setTimeout(()=>{if(typeof renderApp==='function')renderApp();},0);}};
-        if(typeof requestAnimationFrame==='function'){if(window._reFitRaf)cancelAnimationFrame(window._reFitRaf);
-          // (speed sweep 12-18) THE FIRST DRAW OF EXPLORE TAKES TWO FRAMES: page and chart are laid out and painted, then the columns are measured and the
-          //   table shows, already fitted. Both in one frame was a 190-300 ms pause. Later draws start from the widths measured here
+        if(typeof requestAnimationFrame==='function'){if(window._reFitRaf)cancelAnimationFrame(window._reFitRaf);clearTimeout(window._reFit0T);
+          // (speed sweep 12-18) THE FIRST DRAW OF EXPLORE TAKES TWO FRAMES: page and chart are laid out and painted, then the columns are measured in a
+          //   task of their own and the table shows in the next frame, already fitted. Both in one frame was a 190-300 ms pause. Later draws start from the widths measured here
           const _f0=!window._reFitLast&&!!content.querySelector('[data-rexp="1"] [data-rescroll]');
           if(_f0){document.documentElement.classList.add('rx-fit0');setTimeout(()=>document.documentElement.classList.remove('rx-fit0'),1500);}
-          window._reFitRaf=requestAnimationFrame(_f0?()=>{window._reFitRaf=requestAnimationFrame(_go);}:_go);}
+          window._reFitRaf=requestAnimationFrame(_f0?()=>{window._reFit0T=setTimeout(_go,0);}:_go);}
         else _go();}
       if(!window._reSplitLWired){window._reSplitLWired=1;let _reSplitLT=null;
         // REVIEW ROUND 5. (i) The column is measured from where it sits on the PAGE - its on-screen top plus how far the
