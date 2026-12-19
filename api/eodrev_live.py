@@ -40,6 +40,8 @@ import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+sys.path.insert(0, ROOT)
+from api.eodrev_push import own_data_skip  # noqa: E402
 UNIVERSE_JSON = os.path.join(ROOT, "tools", "data", "eodrev_universe_pit100.json")
 EXCHANGES_JSON = os.path.join(ROOT, "tools", "data", "eodrev_exchanges.json")
 DEFAULT_PANEL = os.environ.get("EODREV_LIVE_PANEL",
@@ -405,7 +407,12 @@ def cmd_signal(a):
         if not reason:
             px = live_prices_1520(syms, day)
             if "SPY" not in px:
-                reason = "no SPY 15:10-15:19 bars: not a full session (holiday or half day)"
+                from api import market_calendar
+                iso = "%s-%s-%s" % (str(day)[:4], str(day)[4:6], str(day)[6:])
+                if market_calendar.is_session(iso) and market_calendar.session_close_et(iso) == "16:00":
+                    reason = "price data missing: no SPY 15:10-15:19 bars on a full session"
+                else:
+                    reason = "no SPY 15:10-15:19 bars: not a full session (holiday or half day)"
             elif not a.skip_stale_check:
                 # stale panel: any completed session between the panel's last day and today
                 st = dt.datetime.strptime(str(last), "%Y%m%d") + dt.timedelta(days=1)
@@ -416,6 +423,11 @@ def cmd_signal(a):
                     if spy is not None and len(spy):
                         reason = "stale panel: ends %s, missing %d session(s)" % (last, len(spy))
         sig = build_signal(z, day, ps_today=px or None, panel_sha=sha, status_reason=reason)
+    if not getattr(a, "on_box", False) and own_data_skip(sig):
+        # ON THE PC this is no verdict on the day, only on the PC: the box has its own panel. Kept
+        # under another name so no push can put it over the box's file (it did 12-15, 12-16, 12-18).
+        path = path[:-len(".json")] + ".own_data_skip.json"
+        print("NOT HANDED OFF: this PC's own data is bad (%s); the box uses its own panel" % sig["reason"])
     _write_atomic(path, sig)
     print(json.dumps({"file": path, "status": sig["status"], "reason": sig["reason"],
                       "long": [x["sym"] for x in sig["long"]], "short": [x["sym"] for x in sig["short"]]}))
@@ -451,7 +463,7 @@ def cmd_box(a):
         # inclusive, so a midday refresh with today=D would pull D's partial bar and the signal would
         # SKIP ("panel already holds today"). today=D-1 gives the same panel the PC's evening build does.
         refresh_panel(a.panel, a.days_back, today=dt.date.fromisoformat(day_iso) - dt.timedelta(days=1))
-    a.force = False
+    a.force, a.on_box = False, True
     if os.path.exists(os.path.join(a.out_dir, "signal_%s.json" % day_iso)):
         if valid_signal_exists(a.out_dir, day_iso):     # the PC push landed during the refresh
             print("box: valid file arrived meanwhile - nothing to do"); return 0

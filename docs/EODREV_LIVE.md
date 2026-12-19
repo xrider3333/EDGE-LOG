@@ -8,6 +8,7 @@ Owner GO 2026-11-14 via MANAGER: stage strategy 23 to Webull PAPER. This file co
 |---|---|---|
 | nightly / any time before 15:00 | `python -m api.eodrev_live refresh` | live panel `eodrev_u100_panel_live.npz` (rebuilt from scratch from Alpaca SIP, ~10-15 min) |
 | 15:21 (sleeps to it itself) | `python -m api.eodrev_live signal --out-dir <dir>` | `signal_YYYY-MM-DD.json`, atomic, by ~15:24 |
+| right after the signal (PC only, `C:/EdgeLog/eodrev_live/signal.cmd`) | `python -m api.eodrev_push` (until that file is switched: its old `push_signal.py`) | copies the file over the box's own (scp + `mv -f`) |
 
 The live panel is a SEPARATE file. The engine's pinned research panel (`eodrev_u100_panel_v1.npz`, SHA-pinned in
 the plugin) is never written.
@@ -22,6 +23,9 @@ the plugin) is never written.
   from its own 15:30 quote.
 - SKIP (no trade, no alert): holiday / half day (no SPY bars 15:10-15:19), fewer than 12 names scored, stale panel
   (a completed session is missing between the panel's last day and today).
+- A SKIP that only means the PC's OWN data is bad (stale panel, panel already holds today, no SPY bars on a full
+  session) never goes to the box: the PC writes it as `signal_YYYY-MM-DD.own_data_skip.json` and `api/eodrev_push.py`
+  refuses such a file too. The box then uses the file it built from its own panel. Genuine SKIPs are pushed.
 - PAPER-WB gate at 15:29: file missing / wrong date / stale = no trade + alert. Entries 15:30, MOC by 15:45
   (inside NYSE 15:50 and Nasdaq 15:55 cutoffs), MARKET fallback 15:58.
 
