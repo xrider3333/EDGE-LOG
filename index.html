@@ -2881,7 +2881,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='97.50';
+const VERSION='97.51';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2902,6 +2902,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'97.51',date:'2026-12-19',notes:['EXPLORE: a STRATEGY pick stays applied when you change SOURCE. If the new source has no rows of it, the table is empty and a short note says so (it used to show every row while the menu still named the pick).']},
 {v:'97.50',date:'2026-12-19',notes:['EXPLORE: side by side, the table menus (ORDER, SPLIT BY RUN, COMPARE ON) and the chart X AXIS menu move to a second line when they do not fit, at any window width.']},
 {v:'97.48',date:'2026-12-18',notes:['EXPLORE: no figure stays cut off when the web font arrives late (slow connection): the columns are fitted again once it is in.']},
 {v:'97.47',date:'2026-12-18',notes:['EXPLORE: columns settle at their right widths when the web font arrives late (slow connection).']},
@@ -50194,7 +50195,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             if(!(sel&&sel.length))return true;
             if(sel.indexOf(RE_NONE)>=0)return false;   // ALL toggled off: nothing on this rail is picked
             const here=rows.some(function(x){return sel.indexOf(f.val(st,x))>=0;});
-            return here?(sel.indexOf(f.val(st,r))>=0):true;});};
+            return (here||f.k==='fam')?(sel.indexOf(f.val(st,r))>=0):true;});};   // owner 12-19: a STRATEGY pick always applies; a source without it shows an empty table and says so (_reFamGone)
         // CHAT SWEEPS builds no run rows (every one is filtered out below) but DOES build the
         //   lane and lab records, so the gate opens for it as well.
         if(((_reLvl==='valid'||_reLvl==='all')||_reShowCfg)||_reSrc==='chat'){
@@ -50713,6 +50714,17 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 filtOut:_recRows.length-recKeep.length,outSc:[]});
                 _reShown+=recKeep.length;}}}
         }
+        // owner 12-19: the picked strategy has no rows in this SOURCE. Said only once the lists are in, and only when no other
+        //   control is what holds its rows back ('' = not that case)
+        const _reFamGone=(function(){const pk=(_reFilt.fam||[]).filter(function(f){return f!==RE_NONE;});
+          if(!pk.length||_reItems.length||_reShowCfg||_reFamNone||!(rs&&rs.length))return '';
+          const recs=(_reSrc==='valid')?'ok':String((_reRecSt&&_reRecSt.state)||'busy');if(recs==='busy')return '';
+          if(pk.some(function(f){return _reRunFam[f]||_reRecFam[f];}))return '';
+          if(_reLvl!=='valid'&&RESEARCH_STUDIES.some(function(st){return (st.rows||[]).some(function(r){return pk.indexOf(_reFamOf(st,r))>=0&&_reLvlPass(st,r)&&_reInScope(st,r).ok;});}))return '';
+          const nm={all:'ALL',chat:'CHAT SWEEPS',el:'EDGE LOG RUNS',valid:'VALIDATED RUNS'}[_reSrc]||'this source';
+          // only the newest runs may be loaded: then it says so, never 'none at all'
+          const lim=(typeof window._runsLoadedLimit==='number')?window._runsLoadedLimit:runsLimit,nh=(runHistory||[]).length,cap=_reSrc!=='chat'&&(nh>=lim||lim!==runsLimit);
+          return pk.join(' + ')+(pk.length>1?' have':' has')+' no rows in '+nm+((_reMonWin||_reScope!=='all')?' in this time range':'')+(cap?' among the '+nh+' runs loaded':'')+(recs==='ok'?'':' (the chat and lane records did not load)')+'. Pick another source or strategy.';})();
         // -- LEVEL 3: THE CONFIGS INSIDE ONE AUTO-VALIDATE RUN (owner ask 2026-08-27) -----
         //    Everything above this line is registry data. These rows are not: they are read
         //    live out of one run document - its RAW candidates, its GATE candidates, its TILT
@@ -51783,7 +51795,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   would bury the study structure the notes live in.
         const _reMerged=(com)=>{
           const items=[];_rePrep.forEach(p=>p.rows.forEach(r=>items.push({st:p.st,r:r})));
-          if(!items.length)return '<div style="padding:14px 6px;color:var(--text5);font-size:10px">Every row is held back by the controls above.</div>';
+          if(!items.length)return '<div style="padding:14px 6px;color:var(--text5);font-size:10px"'+(_reFamGone?' data-refamgone="1"':'')+'>'+(_reEsc(_reFamGone)||'Every row is held back by the controls above.')+'</div>';
           const _dOf=it=>(_reSOn==='ran')
             ?((Array.isArray(it.r.runs)&&it.r.runs.length)?_reRunDate(it.r.runs[0]):'')
             :_reDiscOf(it.st,it.r);
@@ -51864,7 +51876,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             // A study the controls have emptied is not listed at all. A header reading 0 of 9
             //   is a line of text that answers nothing, and the count above already says how
             //   many were dropped.
-            +(_reOneTbl?_reMerged(_reComAll):_reWithRows.map(p=>_reTile(p,_reComAll)).join('')),0);
+            +((_reOneTbl||_reFamGone)?_reMerged(_reComAll):_reWithRows.map(p=>_reTile(p,_reComAll)).join('')),0);
         // one control = one grid line: its name on the left, its buttons on the right. A group
         //   that runs out of width now wraps INSIDE its own cell instead of pushing the next
         //   control onto a new line away from its label.
@@ -52277,7 +52289,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //    slipped through.
         const _reEmptyNote=()=>{
           if(_reShown>0)return '';
-          if(!_reTotal)return '';
+          if(!_reTotal||_reFamGone)return '';   // the chart and the table already say it
           const why=[];
           if(_reScopeOut>0)why.push(_reScopeOut+' of the '+_reTotal+' rows fall outside RANGE \u00b7 '+_reScopeNm
             +', which reads each row\u2019s '+_reSOnNm+' date');
@@ -52426,7 +52438,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         // ALL toggled off on a chip row (owner 11-23): an empty board that says what to pick, never a broken chart
         const _reNoneMsg=_reFamNone?'Nothing picked on STRATEGY - pick a strategy on the rail, or click ALL to show every one.'
           :(_reShowCfg&&_reCfgFam.indexOf(RE_NONE)>=0)?'Nothing picked on CONFIG - pick a configuration stage, or click ALL to show every stage.'
-          :(_reShowCfg&&_reCfgRunNoneOn)?'Nothing picked on RUNS - pick a run, or click ALL to tick every run offered.':'';
+          :(_reShowCfg&&_reCfgRunNoneOn)?'Nothing picked on RUNS - pick a run, or click ALL to tick every run offered.':_reFamGone;
         const _reChartBody=_reNoneMsg?('<div data-renone="1" style="border:1px dashed var(--border);padding:44px 20px;text-align:center;color:var(--text4);font-size:10.5px;line-height:1.9">'+_reEsc(_reNoneMsg)+'</div>'):(_reCfgStateOn?_reCfgState:
           (_reChartAllOn?_reAllCharts():
           (_reLatOn?_reLatAll(_reItems):(_reRadOn?_reRadAll(_reItems):(_reParOn?_reParAll(_reItems):_reChartAll(_reItems,_reComAll))))));
