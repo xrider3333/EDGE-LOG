@@ -25,6 +25,7 @@ import contextlib
 import io
 import os
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import chat_inbox  # noqa: E402
@@ -151,13 +152,16 @@ def tool_board_read(args):
     if not os.path.isfile(p):
         return _text("board not found: %s" % p, True)
     txt = _read(p)
+    days = int((time.time() - os.path.getmtime(p)) // 86400)
+    old = ("(OLD COPY: board.md was last written %d days ago; the live board is the Open Board artifact)\n"
+           % days) if days >= 2 else ""
     if grep:
         g = grep.lower()
         lines = [ln for ln in txt.splitlines() if g in ln.lower()]
         txt = "\n".join(lines) if lines else "(no line matches %r)" % grep
     if len(txt) > cap:
         txt = txt[:cap] + "\n...[truncated at %d of %d chars]" % (cap, len(txt))
-    return _text(txt)
+    return _text(old + txt)
 
 
 def _task_files():

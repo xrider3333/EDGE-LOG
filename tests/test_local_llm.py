@@ -290,6 +290,16 @@ def test_ollama_down_is_one_clear_message(tmp_path, monkeypatch):
     assert "Ollama not reachable" in text and tps == 0.0
 
 
+def test_mcp_status_does_not_load_the_model(monkeypatch):
+    import local_llm_mcp
+    seen = []
+    monkeypatch.setattr(local_llm_mcp.local_llm, "status",
+                        lambda warm_test=True: (seen.append(warm_test), (True, "ok"))[1])
+    local_llm_mcp.tool_local_status({})
+    local_llm_mcp.tool_local_status({"warm_test": True})
+    assert seen == [False, True]
+
+
 def test_status_reports_cpu_only_and_a_warm_test(fake):
     ok, txt = local_llm.status()
     assert ok

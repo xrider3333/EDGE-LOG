@@ -11,7 +11,8 @@ TOOLS
       read files/globs (text + PDF), redact key/token/password lines, map-reduce a short
       answer. Can take minutes on a cold model or a big read.
   local_status    {warm_test?: bool}
-      is Ollama up, is the model installed / loaded / on the GPU, 1-line warm test.
+      is Ollama up, is the model installed / loaded / on the GPU. warm_test=true adds a
+      1-line test, which LOADS the model (13 GB of graphics memory, up to a minute cold).
 
 PROTOCOL: MCP over stdio, hand-written JSON-RPC 2.0 (the `mcp` package is not installed and
 not needed): one JSON message per line on stdin/stdout. Handles initialize (echoes the
@@ -84,13 +85,13 @@ TOOLS = [
         "name": "local_status",
         "title": "Local model: status",
         "description": (
-            "Is Ollama up at 127.0.0.1:11434, is qwen3.8 installed / loaded / on the GPU, and "
-            "a one-line warm test with tokens/sec (the warm test loads the model if cold - "
-            "minutes; pass warm_test=false to skip it)."),
+            "Is Ollama up at 127.0.0.1:11434, is qwen3.8 installed / loaded / on the GPU. Instant. "
+            "warm_test=true adds a one-line test with tokens/sec, which LOADS the model if cold "
+            "(up to a minute, 13 GB of graphics memory)."),
         "inputSchema": {
             "type": "object",
             "properties": {"warm_test": {"type": "boolean",
-                                         "description": "run the 1-line warm test (default true)"}},
+                                         "description": "run the 1-line warm test (default false)"}},
             "additionalProperties": False,
         },
         "annotations": {"readOnlyHint": True, "openWorldHint": False},
@@ -149,7 +150,7 @@ def tool_local_summarize(args):
 
 
 def tool_local_status(args):
-    warm = args.get("warm_test", True)
+    warm = args.get("warm_test", False)     # a status question must not load 13 GB
     ok, txt = local_llm.status(warm_test=bool(warm))
     return _text(txt, not ok)
 

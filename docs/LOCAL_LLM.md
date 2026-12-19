@@ -65,7 +65,7 @@ reloads the 17 GB weights when it changes.
 ## MCP (for the chats)
 
 Tools: `local_summarize {paths: string[], question: string, words?, tail?, grep?}` and
-`local_status {warm_test?: bool}`. Errors come back as isError text, never as a crash.
+`local_status {warm_test?: bool}` (default false: a status question does not load the model). Errors come back as isError text, never as a crash.
 
 Registration - MANAGER runs this once after review (user scope, every chat gets it):
 

@@ -3,6 +3,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 
 import pytest
 
@@ -95,6 +96,15 @@ def test_board_read(home):
     assert len(txt(a)) < 20100 and "truncated at 20000" in txt(a)
     assert txt(b).splitlines() == ["item 52 yellow", "Test 32 yellow"]
     assert txt(c).startswith("# Board\nit")
+
+
+def test_board_read_says_when_the_copy_is_old(home):
+    p = home / "manager" / "open_board" / "board.md"
+    then = time.time() - 5 * 86400
+    os.utime(p, (then, then))
+    _, (a, b) = rpc(home, [("board_read", {"max_chars": 10}), ("board_read", {"grep": "YELLOW"})])
+    assert txt(a).startswith("(OLD COPY: board.md was last written 5 days ago")
+    assert txt(b).splitlines()[1:] == ["item 52 yellow", "Test 32 yellow"]
 
 
 def test_task_list_and_result(home):
