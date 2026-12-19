@@ -368,7 +368,8 @@ def _quiet(s, now, mid=None, spread=0.02):
     px = s.builders[60]._bars[s.symbols[0]]["close"]
     s._last_trade = types.SimpleNamespace(price=px)
     m = px if mid is None else px + mid
-    s._last_quote = types.SimpleNamespace(bid=m - spread / 2, ask=m + spread / 2, epoch=now - 0.05)
+    s._last_quote = types.SimpleNamespace(bid=m - spread / 2, ask=m + spread / 2)
+    s._last_quote_wall = now - 0.05
     return px
 
 
@@ -433,7 +434,7 @@ def test_live_clock_bar_needs_real_prints_and_a_fresh_two_sided_quote(tmp_path, 
             (lambda s: setattr(s, "_last_print_wall", now - 181), "no trade print for over 8s"),
             (lambda s: setattr(s._last_quote, "bid", 0.0), "no two-sided quote"),
             (lambda s: setattr(s, "_last_quote", None), "no two-sided quote"),
-            (lambda s: setattr(s._last_quote, "epoch", now - 30), "quote over 3s old")):
+            (lambda s: setattr(s, "_last_quote_wall", now - 30), "quote over 3s old")):
         p = run(break_it)
         assert p["ok"] is False and why in p["reason"], p["reason"]
     mins = _minutes()

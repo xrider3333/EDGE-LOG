@@ -753,6 +753,7 @@ class WebullBarStreamer:
         self._handoff_last_published = {secs: None for secs in all_secs}
         self._last_trade = None      # QuoteUpdate (TICK/SNAPSHOT-derived; ANY session, not RTH-gated)
         self._last_quote = None      # TopOfBook (QUOTE-derived)
+        self._last_quote_wall = None # when it ARRIVED (board 203: its age never rests on Webull's stamp)
         self._message_times = deque(maxlen=4096)
         self._reconnect_count = 0
         self._session_label_counts = {}   # trading_session value (or None) -> count seen
@@ -767,7 +768,7 @@ class WebullBarStreamer:
         # never a quote/snapshot), and that print's own event epoch. The 2 s rule reads these.
         self._last_print_wall = None
         self._last_print_event_epoch = None
-        # STOP WATCH (board 203): on_print(price, event_epoch, bid, ask, quote_epoch) for every
+        # STOP WATCH (board 203): on_print(price, event_epoch, bid, ask, quote_wall) for every
         # regular-session TRADE print, on the feed's own thread -- see api/order_speed.py
         self.on_print = None
         # board 203 CLOCK-CLOSE SHADOW (log only): print-gap histogram per 5m bar, and which
@@ -805,6 +806,7 @@ class WebullBarStreamer:
                 return
             with self._lock:
                 self._last_quote = bq
+                self._last_quote_wall = self._clock()
             return
 
         update = None
@@ -841,7 +843,7 @@ class WebullBarStreamer:
             q = self._last_quote
             try:
                 self.on_print(update.price, update.epoch, getattr(q, "bid", None),
-                              getattr(q, "ask", None), getattr(q, "epoch", None))
+                              getattr(q, "ask", None), self._last_quote_wall)
             except Exception as e:
                 self.log(f"[webull-stream] print hook failed: {type(e).__name__}: {e}")
         with self._lock:
@@ -1068,11 +1070,11 @@ class WebullBarStreamer:
                 wide = now - bar_end >= ownbar.CLOCK_WIDE_S
                 cbar, creason = self._clock_bar(now, bar_start, wide=wide)
                 with self._lock:
-                    lq = self._last_quote
+                    lq, lq_wall = self._last_quote, self._last_quote_wall
                 why = ownbar.clock_live_refusal(
                     self.own_minutes(bar_start), bar_start, now, self._last_print_wall,
                     getattr(lq, "bid", None), getattr(lq, "ask", None),
-                    getattr(lq, "epoch", None))
+                    lq_wall)
                 if why:
                     cbar, creason = None, why
                 if cbar is not None:

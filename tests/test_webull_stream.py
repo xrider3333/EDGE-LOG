@@ -503,6 +503,28 @@ def test_on_message_quote_updates_last_quote_only_not_last_trade_or_bars():
     assert streamer.current_bar("1m") is None
 
 
+def test_print_hook_gets_trades_only_with_the_quotes_arrival_time():
+    """board 203: the stop watch is fed regular-session TRADE prints, and the quote's age is when it
+    arrived here, whatever time Webull stamped on it."""
+    streamer, box = _mk_streamer()
+    box["t"] = _epoch(2026, 1, 5, 10, 0, 1)
+    got = []
+    streamer.on_print = lambda *a: got.append(a)
+    ms = int(box["t"] * 1000)
+    streamer._on_message("quote", _FakeQuote(ms - 60_000, bids=[_FakeBookLevel(499.9, 1)],
+                                              asks=[_FakeBookLevel(500.1, 1)]))
+    streamer._on_message("snapshot", _FakeSnapshot(ms, 400.0, 10, trading_session="RTH"))
+    quote_at = box["t"]
+    box["t"] += 1.0
+    streamer._on_message("tick", _FakeTick(ms + 900, 500.0, 1, trading_session="RTH"))
+    assert got == [(500.0, ms / 1000 + 0.9, 499.9, 500.1, quote_at)]
+    streamer._on_message("tick", _FakeTick(ms + 950, 300.0, 1, trading_session="PRE"))
+    assert len(got) == 1
+    streamer.on_print = lambda *a: 1 / 0                  # a broken hook never costs a bar
+    streamer._on_message("tick", _FakeTick(ms + 990, 501.0, 1, trading_session="RTH"))
+    assert streamer.current_bar("5m")["close"] == 501.0
+
+
 def test_bar_rollover_produces_closed_bar_on_both_timeframes():
     streamer, box = _mk_streamer()
     t0 = int(_epoch(2026, 1, 5, 9, 34, 59) * 1000)
