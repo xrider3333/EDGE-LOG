@@ -4,8 +4,11 @@
 > **Created 2026-08-20** (Claude Code). Background: memory `engu-q-project`,
 > forward-test wiring in `PAPER_TRADING.md`.
 
-**The family CROWN, as of 2026-09-05, is run #309** — see the CROWN CHANGE section
-directly below for the full evidence. It runs `augur_strategies/ENGUQ_1M_ETH_ER_1_0.py`
+**The family CROWN, since 2026-09-08, is run #335** (R2) — see CROWN CHANGE 2026-09-08 below.
+**Its paper cell was RETIRED on 2026-12-09**: four trailing-12-month reads in a row under the -4.0 retire
+line, on the filled tape (rule and tables: `C:/EdgeLog/manager/hunt1204/ENGUQ_DROP_LINE.md`).
+
+The crown before it, from 2026-09-05, was run #309 (now the control). It runs `augur_strategies/ENGUQ_1M_ETH_ER_1_0.py`
 (the same file as the efficiency-gated #265 leg, but a different cell of its search
 space — the efficiency gate is OFF, `er_th=0.0`), every knob pinned:
 

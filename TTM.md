@@ -20,7 +20,8 @@
 > - **THE BOOK LEG IS `TTM_299_SSOF2` since 2026-09-09**, at weight 3 — the combined leg: structural
 >   stop, deep-squeeze tilt, **plus 1.5 contracts on the session open-bar entry (run #368) and the
 >   momentum-fade exit waiting for a second fading bar (run #364)**, validated together as run #369
->   (overfit probability 0.099, the lowest this family has recorded) and cleared in the book by
+>   (**#369 is VOID since 2026-09-27: same-bar stop bug, b3242e77. The fixed leg is run #459,
+>   re-validated 12-04 as run #572, PASS 6/6: quote #572, not the #369 / #371 figures here**) and cleared in the book by
 >   **BOOK #371**: MAR ×1.0798 on a ×1.05 bar, lockbox +7.5%, **lockbox drawdown identical**, 8/8
 >   slices. Three swaps in one day, each on a complete evidence chain.
 > - `TTM_299_SS`, `TTM_299_T` and `TTM_299` all keep running beside it as matched controls.
@@ -91,7 +92,7 @@ paper legs (see `KEEL.md` / memory `edgelog-keel-overlay`).
 | #361 | BOOK, structural-stop leg | **clears the canonical bar** | $1,267,621 · DD $34,329 · MAR 3.034 | $229,124 · LB DD $22,226 | vs #341: MAR x1.0795, lockbox +15%, **lockbox drawdown 18% LOWER**. 8/8 slices |
 | #364 | `TTMSQZ_3_0_ES30SSF2.py` | **PASS + bar cleared** | 354 · $101,795 · PF 2.80 · DD $4,277 | $17,452 · PF 7.82 | Leave on the SECOND fading bar. Better on every base measured; whole-run PF is the one number it costs |
 | #368 | `TTMSQZ_3_0_ES30SSO.py` | **PASS + bar cleared** | 357 · $136,043 · PF 3.28 · MAR 1.589 | $22,321 · PF 8.52 · DD $2,003 | 1.5x on the session open-bar entry — the 87 trades averaging $805 against $115 |
-| #369 | `TTMSQZ_3_0_ES30SSOF2.py` | **PASS, PBO 0.099** | 354 · $135,884 · PF 3.12 · MAR **1.826** | $22,739 · PF 9.89 · DD $1,978 | Both changes at once; bar set against the better parent. THE BOOK LEG |
+| #369 | `TTMSQZ_3_0_ES30SSOF2.py` | **VOID 2026-09-27** (was PASS, PBO 0.099) | 354 · $135,884 · PF 3.12 · MAR **1.826** | $22,739 · PF 9.89 · DD $1,978 | Both changes at once; bar set against the better parent. **Inflated by the same-bar stop bug (b3242e77); the book leg is now #459 / #572** |
 | #371 | BOOK, combined leg | **clears the canonical bar** | $1,372,225 · DD $34,416 · MAR 3.276 | $246,409 · LB DD $22,226 | vs #361: MAR ×1.0798, lockbox +7.5%, **lockbox drawdown identical**. 8/8 slices |
 | #352 | `TTMSQZ_3_0_ES30SS.py` | **PASS, bar missed** | 665 · $109,651 · PF 2.00 · DD $7,143 | $22,404 · PF 2.94 · 40 trades | Search walked to gate length 16; drawdown 57% over the cap for a dead-heat MAR |
 | #353 | `TTMSQZ_3_0_ES30SS20.py` | **PASS + every clause cleared** | 357 · $101,017 · PF 2.91 · DD $4,338 · MAR 1.450 | $16,977 · PF 6.72 · DD $2,003 | The structural stop with the verification length pinned at 20. Lower drawdown than the leg it challenges, in the whole run and the lockbox |

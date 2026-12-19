@@ -244,10 +244,11 @@ Three forks, about 110 configs, none adopted:
   stop and a farther target) loses money in every window, worse the harder it is pushed. The inverted
   version wins on the dollar gates at one grid corner and then collapses at its own neighbour.
 * **A different entry threshold.** Measuring the buffer in volatility instead of range width, and demanding
-  two or three confirming closes, are both pure cost. The diagnostic is the keeper: bucket the crown's own
+  two or three confirming closes, are both pure cost. The diagnostic looked like the keeper but was
+  WITHDRAWN on 2026-09-09, when it failed its null (Round 11b, next section). As first read: bucket the crown's own
   trades by how far the confirming close cleared the level, and money falls monotonically from the nearest
-  quartile ($98,954, PF 1.73) to the farthest ($60,282, PF 1.29). The edge lives in barely-clearing
-  entries. Never add an entry threshold.
+  quartile ($98,954, PF 1.73) to the farthest ($60,282, PF 1.29). That the edge lives in
+  barely-clearing entries is NOT established. Still never add an entry threshold: adding one lost money.
 * **A different yardstick entirely.** Body width instead of high-low, blends of the two, an ATR width,
   and body-based trigger levels: 34 alternatives, all losing, the best still 21% below the crown's net.
   Wicks are signal, not noise — the opening range is half wick on a typical day (median high-low to body

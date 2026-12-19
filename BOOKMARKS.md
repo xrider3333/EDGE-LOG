@@ -90,7 +90,7 @@ plateau check) -> only if the plateau holds, a fenced neighbourhood file -> full
 
 | # | What | Numbers (pre-lockbox, 2010-06..2025-06) | Where | Status |
 |---|---|---|---|---|
-| **B17** | **EV R RECORD — ENGU-Q 24h ER frontier config** | n=833 · $257,557 · PF 2.553 · win 9.8% · DD $17,583 · MAR 14.65 · **EV R 1.40** · 55 tr/yr · R / YR 77.4 · 7/8 slices | `augur_strategies/ENGUQ_1M_ETH_ER_RYR.py` (fenced 243-cell nbhd, parity-verified); search `tools/r16_results/ryr_search_enguq_er.csv` | **Auto-Validate queued `B88YSrSDg9KtupQXjJdI`** |
+| **B17** | **WITHDRAWN 2026-09-08 (ten trades = 101% of net; see RETRACTION of B17 and B19 below)** — was: EV R RECORD, ENGU-Q 24h ER frontier config | n=833 · $257,557 · PF 2.553 · win 9.8% · DD $17,583 · MAR 14.65 · **EV R 1.40** · 55 tr/yr · R / YR 77.4 · 7/8 slices | `augur_strategies/ENGUQ_1M_ETH_ER_RYR.py` (fenced 243-cell nbhd, parity-verified); search `tools/r16_results/ryr_search_enguq_er.csv` | **WITHDRAWN** despite run #320 PASS 6/6 |
 | **B18** | **R / YR RECORD for NOISE** | n=5,548 · $146,392 · PF 1.325 · win 14.3% · DD $16,345 · MAR 8.96 · EV R 0.279 · **368 tr/yr · R / YR 102.6** · 7/8 slices | `augur_strategies/NOISE_1_2_RYR.py`; search `ryr_search_noise.csv` | **Auto-Validate queued `Sl7Gxvj6cktTeQnOPRmZ`** |
 
 Plateau evidence (before any validate was spent): ENGU-Q 26/26 one-step neighbours keep PF>=1.25
@@ -109,11 +109,12 @@ scored as ONE strategy (`tools/book_ryr_frontier.py`).
 | # | Book | n | Net | PF | MaxDD | MAR | EV R | tr/yr | **R / YR** | slices |
 |---|---|---|---|---|---|---|---|---|---|---|
 | — | CROWNED pair (NOISE crown #305 + ENGU-Q LIM #310) — baseline | 6,128 | $630,450 | 1.344 | $64,540 | 9.77 | 0.231 | 407 | 94.1 | 8/8 |
-| **B19** | **FRONTIER pair (NOISE R/YR + ENGU-Q EV R 1.40)** | 6,381 | $403,949 | **1.656** | **$17,900** | **22.57** | **0.566** | 424 | **239.7** | 7/8 |
+| **B19** | **WITHDRAWN 2026-09-08 (see RETRACTION of B17 and B19 below)** — was: FRONTIER pair (NOISE R/YR + ENGU-Q EV R 1.40) | 6,381 | $403,949 | **1.656** | **$17,900** | **22.57** | **0.566** | 424 | **239.7** | 7/8 |
 | B20 | FRONTIER trio (+ legal ORB #234) | 8,792 | $704,728 | 1.421 | $30,956 | 22.77 | 0.324 | 584 | 189.4 | 7/8 |
 | — | All five legs | 14,920 | $1,335,177 | 1.380 | $75,417 | 17.70 | 0.278 | 991 | 275.4 | 8/8 |
 
-**B19 beats the crowned baseline on EV R, R / YR, PF, drawdown AND MAR simultaneously**, on
+**WITHDRAWN 2026-09-08: without its ten biggest trades B19 is PF 1.23 / EV R 0.20 (see RETRACTION of B17 and B19 below).** As first read:
+B19 beats the crowned baseline on EV R, R / YR, PF, drawdown AND MAR simultaneously, on
 legs that are effectively independent (daily correlation +0.022). Book cards queued:
 `UQI8tV4YPyZh7DqCCdSv` (2-leg), `w60azTVlKDptxfCwfJRS` (3-leg).
 
