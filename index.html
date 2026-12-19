@@ -2899,6 +2899,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'97.39',date:'2026-12-18',notes:['RESULTS: the report is built in one step and put on the page in the next, so the freeze when a run opens or a menu is picked is shorter. Same report, same numbers.']},
 {v:'97.42',date:'2026-12-18',notes:['EXPLORE: side by side, the chart header takes a second line when its axis menus do not fit (windows under 1920 px)','EXPLORE: the first opening is about twice as fast: the page draws right after the click, and a list that lands joins that draw instead of adding its own','EXPLORE: on the first opening the chart shows a moment before the table']},
 {v:'97.38',date:'2026-12-18',notes:['RESULTS opens faster the first time: the strategy library is looked up once instead of once per run name. Same names, same report.']},
 {v:'97.37',date:'2026-12-18',notes:['RESULTS: chart labels no longer overlap in narrow report tiles (1E no-gate label, 2B points line, 2C target and trade counts).']},
@@ -8442,7 +8443,7 @@ function _hydrateRun(id){
     for(let _g=window._runFullOrder.length;window._runFullOrder.length>_cap&&_g>0;_g--){const old=window._runFullOrder.shift();
       if((old===id&&!_pfOnly)||old===_keep){window._runFullOrder.push(old);continue;}delete window._runFull[old];}
     if(_pfOnly&&String(augurRunSel)!==id){if(window._runFull[id])_1aDailyWarm(id);return;}
-    let _rd=false;const _go=()=>{if(_rd)return;_rd=true;renderApp();};
+    let _rd=false;const _go=()=>{if(_rd)return;_rd=true;window._rsSplit=1;renderApp();};
     Promise.race([_1aDailyWarm(id),new Promise(r=>setTimeout(r,150))]).then(_go,_go);
   }).catch(e=>{delete window._runHydrating[id];_runHydrateNext();console.warn('[run] full document fetch failed for',id,(e&&e.message)||e);
     // A DENIED READ IS A SIGN-IN PROBLEM, NOT A BROKEN RUN (owner 2026-11-15: PAST RUNS listed
@@ -23546,7 +23547,7 @@ function _loadRunExpo(){
       const runs=(data&&data.runs&&typeof data.runs==='object'&&!Array.isArray(data.runs))?data.runs:{};
       const ok=Object.keys(runs).length>0;
       window._runExpo={state:(ok?'ok':'none'),runs:runs,at:Date.now()};
-      if(ok)renderApp();   // only a doc with entries changes anything drawn
+      if(ok){window._rsSplit=1;renderApp();}   // only a doc with entries changes anything drawn
     })
     .catch(e=>{window._runExpo={state:'err',runs:{},at:Date.now()};});
 }
@@ -23881,7 +23882,7 @@ function _runPrefetch(ids){try{if(typeof runsRef==='undefined'||!runsRef)return;
 // the daily series landed after 1A was drawn from the saved curve: redraw the report once (scroll kept) so the line uses it
 function _1aCurveRe(rid){try{window._1aCurveDone=window._1aCurveDone||{};if(window._1aCurveDone[rid])return;
   if(!document.querySelector('[data-1abox][data-1acurve="saved"][data-1arid="'+rid+'"]'))return;
-  window._1aCurveDone[rid]=1;setTimeout(()=>{try{const y=window.scrollY;renderApp();window.scrollTo(0,y);}catch(e){}},0);}catch(e){}}
+  window._1aCurveDone[rid]=1;setTimeout(()=>{try{const y=window.scrollY;window._rsSplit=1;renderApp();window.scrollTo(0,y);}catch(e){}},0);}catch(e){}}
 function _1aBarsFill(root){try{
   try{document.querySelectorAll('[data-eqblot]').forEach(e=>{try{const B=JSON.parse(decodeURIComponent(e.getAttribute('data-eqblot')||''));if(B&&B.run_id!=null){window._1aBlotP=window._1aBlotP||{};window._1aBlotP[String(B.run_id)]=B;}}catch(_e){}});}catch(_e){}
   (root||document).querySelectorAll('g[data-1abars]').forEach(g=>{
@@ -28029,6 +28030,7 @@ function mlResearchHtml(){
     big=Array.from(document.body.children).find(x=>had.indexOf(x)<0&&x.style&&x.style.position==='fixed')||null;},true);
 })();
 function renderApp(){
+  const _split=window._rsSplit===1;window._rsSplit=0;window._rsPostG=0;
   window._rs3Gen=(window._rs3Gen||0)+1;window._rsFinWait=0;window._rs3Html='';window._rs3Tail=null;
   if(window._finishLoad){window._finishLoad();delete window._finishLoad;}
   // WEBULL PAPER (LEDGER step 9): its trade panel lives in <body>; anywhere but the board it is closed here, before the screen is replaced
@@ -62412,6 +62414,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
     //   and the browser re-styled and re-laid-out all of it on every switch. Now the new page is built off-screen, every part of it replaces
     //   the old one as before EXCEPT the run list, which is patched in place (only the rows / attributes / text that changed are touched;
     //   form controls are always replaced). window._rsNoMorph=1 turns it off.
+    // THREE-STEP DRAW 12-18: a redraw that already runs on its own (a run's data landing, the task after a click) builds the report in one task and puts it
+    //   on the page in the next; the page on screen stays as it was in between. A newer draw drops this one. window._rsNoSplit=1 turns it off.
+    const _rsPut=()=>{
     if(!_rsMorphWrite(content,nav+body)&&!_reMorphWrite(content,nav+body))content.innerHTML=nav+body;
     // Give EVERY report chart double-click-to-expand (the old drag-to-resize grips are GONE —
     // owner request: double-click opens the modal with the live crosshair readout).
@@ -66448,6 +66453,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _n=_sp?window.scrollY:0,_mv=_sp&&Math.abs(_n-_sp)>2&&_n<document.documentElement.scrollHeight-innerHeight-2;
         _rsSameFrame(_fin);if(_sp&&!_mv)window.scrollTo(0,_sp);};window._rsFinWait=_fg;requestAnimationFrame(_f1);setTimeout(_f1,400);}
       else _fin();}
+    };
+    if(_split&&_rsKeep&&augurSub==='runs'&&!window._rsNoSplit&&!window._rsOneStep&&!document.hidden&&!window._mtxScrollKey&&window._elLastView==='augur|runs'){
+      const _pg=window._rsPostG=window._rs3Gen;
+      setTimeout(()=>{if(_pg!==window._rs3Gen||!content.isConnected)return;window._rsPostG=0;
+        try{_rsPut();}catch(_pe){console.error('[results] split draw fell back',_pe);window._rsNoSplit=1;renderApp();return;}
+        if(window._rsScPend&&window._rsFinWait!==window._rs3Gen){const y=window._rsScPend;window._rsScPend=0;window.scrollTo(0,y);}
+        const a=window._rsPostAfter;window._rsPostAfter=null;if(a)a();},0);
+    }else _rsPut();
     return;
   }
 
@@ -66946,8 +66959,8 @@ function _rsMenuWaits(){
   if(n-window._rsMenuT0>5000){window._rsMenuT0=0;return false;}
   return true;}
 (function(){const _raw=renderApp;renderApp=function(){
-  if(_reClickWaits()){if(!window._reClickT)window._reClickT=setTimeout(function(){window._reClickT=0;window._reClickNow=1;try{renderApp();}finally{window._reClickNow=0;}},0);return;}
-  if(!window._reClickNow&&_rsMenuWaits()){if(!window._rsMenuT)window._rsMenuT=setTimeout(function(){window._rsMenuT=0;renderApp();},150);return;}
+  if(_reClickWaits()){window._rsSplit=0;if(!window._reClickT)window._reClickT=setTimeout(function(){window._reClickT=0;window._reClickNow=1;window._rsSplit=1;try{renderApp();}finally{window._reClickNow=0;}},0);return;}
+  if(!window._reClickNow&&_rsMenuWaits()){window._rsSplit=0;if(!window._rsMenuT)window._rsMenuT=setTimeout(function(){window._rsMenuT=0;window._rsSplit=1;renderApp();},150);return;}
   if(window._rsMenuT){clearTimeout(window._rsMenuT);window._rsMenuT=0;}window._rsMenuT0=0;
   if(window._reClickT){clearTimeout(window._reClickT);window._reClickT=0;}
   let _sy=window.scrollY||document.documentElement.scrollTop||0;
@@ -66972,12 +66985,15 @@ function _rsMenuWaits(){
   //   this task (the phone's second row is always a scrolled box), so the redraw and its layout became one long task - LIBRARY 176-269 ms
   //   at 400 px. The boxes are put back in the next animation frame instead: that runs before the frame is painted (no flash) and the
   //   layout happens once, in the frame. The window's own scroll below stays here - callers do renderApp() then scrollTo themselves.
-  try{if(_isv.length&&_same){window._elScrolled=[];window._elIsvPend=_isv;
+  // a split draw puts its page up in the next task: the boxes and the page scroll are put back after that too
+  const _pw=window._rsPostG&&window._rsPostG===window._rs3Gen;window._rsPostAfter=null;
+  const _isvBack=function(){window._elScrolled=[];window._elIsvPend=_isv;
     requestAnimationFrame(function(){try{if(window._elIsvPend!==_isv)return;window._elIsvPend=null;_isv.forEach(function(v){
-      const e=document.querySelectorAll(v[0])[v[1]];if(e){e.scrollTop=v[2];e.scrollLeft=v[3];window._elScrolled.push(e);}});}catch(_i2){}});}}catch(_i1){}
+      const e=document.querySelectorAll(v[0])[v[1]];if(e){e.scrollTop=v[2];e.scrollLeft=v[3];window._elScrolled.push(e);}});}catch(_i2){}});};
+  try{if(_isv.length&&_same){_isvBack();if(_pw)window._rsPostAfter=_isvBack;}}catch(_i1){}
   // Same view as before => an in-place update, so keep the reader where they were.
   // A genuine tab / sub-tab change still lands at the top.
-  if(_sy>0&&_same&&window._rsFinWait&&window._rsFinWait===window._rs3Gen)window._rsScPend=_sy;   // RESULTS finishes this draw in the next frame and puts the scroll back there
+  if(_sy>0&&_same&&(_pw||(window._rsFinWait&&window._rsFinWait===window._rs3Gen)))window._rsScPend=_sy;   // RESULTS finishes this draw in the next frame and puts the scroll back there
   else if(_sy>0&&_same){
     try{window.scrollTo(0,_sy);}catch(_e1){}
     // AND THE SECOND ONE YIELDS TO A READER WHO HAS ALREADY MOVED (owner 2026-10-27, same report).
