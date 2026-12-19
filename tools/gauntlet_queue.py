@@ -20,7 +20,15 @@ import os
 import sys
 import time
 
-REPO = r"C:\Users\xride\OneDrive\Desktop\EDGE-LOG"
+# the checkout this PC's runner reads: the Razer's shared one, else the desktop workers' (board 303)
+REPOS = (r"C:\Users\xride\OneDrive\Desktop\EDGE-LOG", r"C:\EdgeLog\repo")
+
+
+def pick_repo(repos=REPOS, isdir=os.path.isdir):
+    return next((r for r in repos if isdir(os.path.join(r, "augur_strategies"))), repos[0])
+
+
+REPO = pick_repo()
 UID = "IO0K35JpLIcH9YK4C0pMNYUzZOM2"
 PREREG_DIR = r"C:\EdgeLog\manager\prereg"
 LOG = r"C:\EdgeLog\_anatomy_cache\gauntlet\queued.txt"
