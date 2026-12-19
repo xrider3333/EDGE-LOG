@@ -7916,6 +7916,944 @@
    ],
    "overall": 71,
    "summary": "You shorted a rejection of the opening-range high, which was a good read, but you sold 11 points into the bar so the stop at 7538.0 was 17 points away. You took 5.5 points in 17 seconds and left about 9 more down to 7506.75. The quick cover was reasonable because price bounced back to 7537.5 within five minutes."
+  },
+  {
+   "sym": "MES",
+   "date": "2026-11-10",
+   "dir": "SHORT",
+   "key_time": true,
+   "interval": "1m",
+   "entry_time": "08:30",
+   "exit_time": "08:30",
+   "entry": 7543.0,
+   "exit": 7541.0,
+   "qty": 1,
+   "entry_ts": "08:30:34",
+   "exit_ts": "08:30:51",
+   "breakout_candle": "08:30",
+   "stop": 7595.0,
+   "setup": [
+    {
+     "label": "Trend / context",
+     "weight": 20,
+     "score": 10,
+     "note": "Premarket drifted up from 7566 to 7579 into the 08:30 release, so the short faded the prior drift."
+    },
+    {
+     "label": "Entry location",
+     "weight": 20,
+     "score": 8,
+     "note": "Short at 7543 sat near the 08:30 bar low 7536.75, about 52 points below its 7595 high."
+    },
+    {
+     "label": "Risk definition",
+     "weight": 15,
+     "score": 5,
+     "note": "The structural stop at the 08:30 high 7595 was 52 points away, far too wide for a scalp."
+    },
+    {
+     "label": "R:R to a real level",
+     "weight": 10,
+     "score": 4,
+     "note": "The nearest support was the 08:30 low 7536.75, only 6 points of room against 52 of risk."
+    },
+    {
+     "label": "Setup match",
+     "weight": 15,
+     "score": 10,
+     "note": "The 08:30 bar opened 7579.25 and closed 7545, below the 08:29 low 7576.25, a valid engulfing down bar."
+    },
+    {
+     "label": "Liquidity / volatility",
+     "weight": 10,
+     "score": 7,
+     "note": "The news bar traded 8,484 contracts across a 58-point range, liquid but whippy."
+    },
+    {
+     "label": "Time of day",
+     "weight": 10,
+     "score": 4,
+     "note": "Entry came 34 seconds into the 08:30 data release, before the cash open."
+    }
+   ],
+   "exec": [
+    {
+     "label": "Entry timing",
+     "weight": 25,
+     "score": 12,
+     "note": "You sold at 08:30:34 while the release bar was still forming instead of waiting for its close."
+    },
+    {
+     "label": "Risk control / MAE",
+     "weight": 25,
+     "score": 20,
+     "note": "The 17-second hold from 08:30:34 to 08:30:51 kept heat small inside a 58-point bar."
+    },
+    {
+     "label": "Exit vs MFE",
+     "weight": 25,
+     "score": 6,
+     "note": "You covered at 7541 while the next 15 minutes ran to 7509 at 08:42, 32 more points."
+    },
+    {
+     "label": "Sizing",
+     "weight": 15,
+     "score": 12,
+     "note": "One micro contract was sensible given the 52-point structural stop."
+    },
+    {
+     "label": "Plan adherence",
+     "weight": 10,
+     "score": 6,
+     "note": "Your note says you meant to trade MNQ, so this MES fill was off plan."
+    }
+   ],
+   "overall": 52,
+   "summary": "You caught the right direction on the 08:30 engulfing down bar, but you sold near its low with the structural stop 52 points away. You covered for 2 points while the market kept falling to 7509 by 08:42. Next time wait for the bar to close and let a runner work toward the next level."
+  },
+  {
+   "sym": "MNQ",
+   "date": "2026-11-10",
+   "dir": "SHORT",
+   "key_time": true,
+   "interval": "1m",
+   "entry_time": "09:30",
+   "exit_time": "09:32",
+   "entry": 27678.0,
+   "exit": 27675.75,
+   "qty": 1,
+   "entry_ts": "09:30:50",
+   "exit_ts": "09:32:10",
+   "breakout_candle": "09:30",
+   "stop": 27788.0,
+   "setup": [
+    {
+     "label": "Trend / context",
+     "weight": 20,
+     "score": 9,
+     "note": "Premarket climbed from 27652 at 09:00 to 27757 by 09:27, so the short went against the morning drift."
+    },
+    {
+     "label": "Entry location",
+     "weight": 20,
+     "score": 9,
+     "note": "Short at 27678 sat near the 09:30 bar low 27670.75, 110 points below its 27788 high."
+    },
+    {
+     "label": "Risk definition",
+     "weight": 15,
+     "score": 5,
+     "note": "The structural stop at the 09:30 high 27788 was 110 points away, very wide for a micro scalp."
+    },
+    {
+     "label": "R:R to a real level",
+     "weight": 10,
+     "score": 4,
+     "note": "The 09:30 low 27670.75 was only 7 points under the entry, little room against 110 points of risk."
+    },
+    {
+     "label": "Setup match",
+     "weight": 15,
+     "score": 11,
+     "note": "The 09:30 bar opened 27743.5 and closed 27695, below the 09:29 low 27734.25, a valid engulfing down bar."
+    },
+    {
+     "label": "Liquidity / volatility",
+     "weight": 10,
+     "score": 7,
+     "note": "The opening bar traded 18,883 contracts across a 117-point range, liquid but very fast."
+    },
+    {
+     "label": "Time of day",
+     "weight": 10,
+     "score": 6,
+     "note": "Entry came in the first minute of the cash open, the most erratic minute of the day."
+    }
+   ],
+   "exec": [
+    {
+     "label": "Entry timing",
+     "weight": 25,
+     "score": 12,
+     "note": "You sold at 09:30:50 before the opening bar closed, chasing price near its low."
+    },
+    {
+     "label": "Risk control / MAE",
+     "weight": 25,
+     "score": 18,
+     "note": "Heat stayed modest, with the 09:31 high at 27703.5 about 25 points above your entry."
+    },
+    {
+     "label": "Exit vs MFE",
+     "weight": 25,
+     "score": 13,
+     "note": "You covered at 27675.75 while 09:32 dipped to 27637.25, then price ripped to 27786 by 09:34 so the exit avoided the reversal."
+    },
+    {
+     "label": "Sizing",
+     "weight": 15,
+     "score": 12,
+     "note": "One micro contract fit the 110-point structural stop."
+    },
+    {
+     "label": "Plan adherence",
+     "weight": 10,
+     "score": 6,
+     "note": "Your note says stopped out, yet the exit was a 2.25-point gain, so the stop was moved or the exit was discretionary."
+    }
+   ],
+   "overall": 56,
+   "summary": "You shorted the 09:30 engulfing down bar near its low, against a premarket that had been rising. You got out with a small gain at 27675.75 just before the 09:33 to 09:34 reversal ripped 150 points higher. The direction held only briefly, so a tighter entry on a retest of the bar would give better risk."
+  },
+  {
+   "sym": "MNQ",
+   "date": "2026-11-19",
+   "dir": "SHORT",
+   "key_time": true,
+   "interval": "1m",
+   "entry_time": "15:00",
+   "exit_time": "15:00",
+   "entry": 26642.25,
+   "exit": 26609,
+   "qty": 1,
+   "breakout_candle": "14:59",
+   "stop": 26699.25,
+   "setup": [
+    {
+     "label": "Trend / context",
+     "weight": 20,
+     "score": 18,
+     "note": "Price had slid from the 26861.75 high at 14:32 to the 26661.25 low at 14:58, a clean intraday downtrend."
+    },
+    {
+     "label": "Entry location",
+     "weight": 20,
+     "score": 12,
+     "note": "The short filled at 26642.25, about 37 points below the 14:59 signal close of 26679.5, so the entry chased the flush."
+    },
+    {
+     "label": "Risk definition",
+     "weight": 15,
+     "score": 11,
+     "note": "The structural stop sits at the 14:59 high of 26699.25, about 57 points above the fill."
+    },
+    {
+     "label": "R:R to a real level",
+     "weight": 10,
+     "score": 6,
+     "note": "There was no clear support until the 26558-26571 area hit at 15:03-15:11, roughly 1.3R from the fill."
+    },
+    {
+     "label": "Setup match",
+     "weight": 15,
+     "score": 12,
+     "note": "The 14:59 bar closed at 26679.5, the lowest close of the move, which fits the close-at-new-low rule."
+    },
+    {
+     "label": "Liquidity / volatility",
+     "weight": 10,
+     "score": 9,
+     "note": "The 15:00 bar traded 14809 contracts across an 85-point range, ample liquidity."
+    },
+    {
+     "label": "Time of day",
+     "weight": 10,
+     "score": 7,
+     "note": "A 15:00 entry is in the late session, when moves are fast but reversals come quickly."
+    }
+   ],
+   "exec": [
+    {
+     "label": "Entry timing",
+     "weight": 25,
+     "score": 16,
+     "note": "You entered inside the 15:00 flush bar after it had already dropped from 26678 toward 26642."
+    },
+    {
+     "label": "Risk control / MAE",
+     "weight": 25,
+     "score": 21,
+     "note": "The trade opened and closed within the 15:00 bar and was never near the 26699.25 stop."
+    },
+    {
+     "label": "Exit vs MFE",
+     "weight": 25,
+     "score": 15,
+     "note": "You covered at 26609 for 33 points, while the next 15 minutes reached 26558 at 15:11, about 84 points from the fill."
+    },
+    {
+     "label": "Sizing",
+     "weight": 15,
+     "score": 13,
+     "note": "One micro contract kept the 57-point structural risk small."
+    },
+    {
+     "label": "Plan adherence",
+     "weight": 10,
+     "score": 8,
+     "note": "The trade matched the tagged CBD setup and was closed for a profit."
+    }
+   ],
+   "overall": 74,
+   "summary": "You read the afternoon downtrend correctly and the 14:59 close-at-new-low was a valid CBD signal. The fill came about 37 points below that close, so you were chasing the flush, and you covered at 26609 while price kept working down to 26558 by 15:11. Getting in closer to the signal close, or holding a runner toward the next level, would have earned more from the same read."
+  },
+  {
+   "sym": "MNQ",
+   "date": "2026-11-25",
+   "dir": "SHORT",
+   "key_time": true,
+   "interval": "1m",
+   "entry_time": "09:31",
+   "exit_time": "09:31",
+   "entry": 25341.0,
+   "exit": 25289.25,
+   "qty": 1,
+   "entry_ts": "09:31:12",
+   "exit_ts": "09:31:32",
+   "breakout_candle": "09:31",
+   "stop": 25378.25,
+   "setup": [
+    {
+     "label": "Trend / context",
+     "weight": 20,
+     "score": 15,
+     "note": "Premarket chopped flat between 25394.25 and 25464.25, then the 09:30 bar flushed to 25362.25 on 17,651 contracts."
+    },
+    {
+     "label": "Entry location",
+     "weight": 20,
+     "score": 13,
+     "note": "Short at 25341.00 was 53 points under the 25394.25 premarket low and 37 under the 09:30 close of 25378.25."
+    },
+    {
+     "label": "Risk definition",
+     "weight": 15,
+     "score": 12,
+     "note": "The 09:31 bar high of 25378.25 sat 37.25 points above the entry, about $75 on one contract."
+    },
+    {
+     "label": "R:R to a real level",
+     "weight": 10,
+     "score": 6,
+     "note": "No support level showed under the premarket low, and the exit at 25289.25 paid 51.75 points against 37.25 of risk."
+    },
+    {
+     "label": "Setup match",
+     "weight": 15,
+     "score": 13,
+     "note": "The 09:30 bar closed at 25378.25, a new low under the whole premarket range, which fits a close-at-new-low short."
+    },
+    {
+     "label": "Liquidity / volatility",
+     "weight": 10,
+     "score": 10,
+     "note": "The 09:31 bar traded 23,285 contracts across a 102.75 point range."
+    },
+    {
+     "label": "Time of day",
+     "weight": 10,
+     "score": 8,
+     "note": "Entry came 72 seconds after the 09:30 open, the most active but least orderly minute."
+    }
+   ],
+   "exec": [
+    {
+     "label": "Entry timing",
+     "weight": 25,
+     "score": 20,
+     "note": "Filled at 25341.00 at 09:31:12, mid-flush, with 65.5 points still left to the 25275.50 bar low."
+    },
+    {
+     "label": "Risk control / MAE",
+     "weight": 25,
+     "score": 21,
+     "note": "Price never got back above the 25378.25 bar high during the 20 second hold."
+    },
+    {
+     "label": "Exit vs MFE",
+     "weight": 25,
+     "score": 15,
+     "note": "Exit at 25289.25 took 51.75 of the 65.5 points to 25275.50 and dodged the 09:32 bounce to 25371.00, but the next 15 minutes reached 25027.00."
+    },
+    {
+     "label": "Sizing",
+     "weight": 15,
+     "score": 12,
+     "note": "One MNQ contract kept the risk near $75 on a fast open."
+    },
+    {
+     "label": "Plan adherence",
+     "weight": 10,
+     "score": 8,
+     "note": "Graded A and tagged CBD with no notes; the short matched the new-low close and was closed in 20 seconds."
+    }
+   ],
+   "overall": 77,
+   "summary": "You shorted the opening flush at 25341.00 after the 09:30 bar closed under the whole premarket range, and took 51.75 points in 20 seconds. Getting out at 25289.25 skipped an 82 point bounce to 25371.00 in the next minute. The move later ran to 25027.00 by 09:45, so a second entry after the bounce failed was the bigger trade."
+  },
+  {
+   "sym": "MNQ",
+   "date": "2026-11-30",
+   "dir": "LONG",
+   "key_time": true,
+   "interval": "1m",
+   "entry_time": "15:50",
+   "exit_time": "15:50",
+   "entry": 27192.25,
+   "exit": 27195.25,
+   "qty": 1,
+   "entry_ts": "15:50:11",
+   "exit_ts": "15:50:31",
+   "breakout_candle": "15:50",
+   "stop": 27126.0,
+   "setup": [
+    {
+     "label": "Trend / context",
+     "weight": 20,
+     "score": 11,
+     "note": "Price had slid from 27185.50 at 15:44 to 27127.25 at 15:49 before the 15:50 bar reversed it, so the long fought the last-hour drift."
+    },
+    {
+     "label": "Entry location",
+     "weight": 20,
+     "score": 9,
+     "note": "The fill at 27192.25 sat about 66 points above the 15:50 bar low of 27126.00, well into the move."
+    },
+    {
+     "label": "Risk definition",
+     "weight": 15,
+     "score": 9,
+     "note": "The structural stop under the 15:50 low at 27126.00 was 66 points away, far wider than the 3-point result."
+    },
+    {
+     "label": "R:R to a real level",
+     "weight": 10,
+     "score": 5,
+     "note": "The 15:43-15:44 highs near 27185 were already behind price, leaving no clear target above 27220."
+    },
+    {
+     "label": "Setup match",
+     "weight": 15,
+     "score": 10,
+     "note": "The 15:50 bar engulfed 15:49 (open 27127.00, close 27218.25), but the 10-second close entry was missed."
+    },
+    {
+     "label": "Liquidity / volatility",
+     "weight": 10,
+     "score": 8,
+     "note": "The 15:50 bar traded 13,176 contracts across a 94-point range, so fills were easy but swings were fast."
+    },
+    {
+     "label": "Time of day",
+     "weight": 10,
+     "score": 4,
+     "note": "Entry came at 15:50, ten minutes before the cash close, when the tape flushed to 27030.50 by 16:00."
+    }
+   ],
+   "exec": [
+    {
+     "label": "Entry timing",
+     "weight": 25,
+     "score": 13,
+     "note": "You filled at 15:50:11, after the 10-second signal close, as your note says."
+    },
+    {
+     "label": "Risk control / MAE",
+     "weight": 25,
+     "score": 18,
+     "note": "The trade lasted 20 seconds, from 15:50:11 to 15:50:31, and closed above the 27192.25 entry."
+    },
+    {
+     "label": "Exit vs MFE",
+     "weight": 25,
+     "score": 8,
+     "note": "You exited at 27195.25 while the next 15 minutes reached 27238.00 at 15:52, about 46 points of room, before a drop to 27030.50."
+    },
+    {
+     "label": "Sizing",
+     "weight": 15,
+     "score": 12,
+     "note": "One MNQ contract kept the 66-point structural risk small in dollars."
+    },
+    {
+     "label": "Plan adherence",
+     "weight": 10,
+     "score": 5,
+     "note": "Your note says the stop was not moved to breakeven as planned and the entry was late."
+    }
+   ],
+   "overall": 56,
+   "summary": "You caught the 15:50 reversal bar on MNQ but entered late at 27192.25 and were out 20 seconds later for 3 points. The tape ran to 27238.00 by 15:52, so a 1:1 target was there before the close-of-day flush. Enter on the 10-second close and set the breakeven stop the moment you are in."
+  },
+  {
+   "sym": "MNQ",
+   "date": "2026-12-08",
+   "dir": "LONG",
+   "key_time": true,
+   "interval": "1m",
+   "entry_time": "09:43",
+   "exit_time": "09:44",
+   "entry": 26721.0,
+   "exit": 26721.5,
+   "qty": 1,
+   "entry_ts": "09:43:21",
+   "exit_ts": "09:44:56",
+   "breakout_candle": "09:42",
+   "stop": 26677.5,
+   "setup": [
+    {
+     "label": "Trend / context",
+     "weight": 20,
+     "score": 15,
+     "note": "Price reversed off the 09:31 low of 26544.25 into a run of higher lows, so the long was with the open drive."
+    },
+    {
+     "label": "Entry location",
+     "weight": 20,
+     "score": 7,
+     "note": "You bought 26721.0, about 20 points above the 09:42 high of 26700.5 and near the 09:43 bar high of 26728.75."
+    },
+    {
+     "label": "Risk definition",
+     "weight": 15,
+     "score": 7,
+     "note": "The structural stop under the 09:42 low at 26677.5 sat 43.5 points away, wide for a chased entry."
+    },
+    {
+     "label": "R:R to a real level",
+     "weight": 10,
+     "score": 5,
+     "note": "Price was already through the 26706.75 high at 09:39, so there was no clear overhead target to measure against."
+    },
+    {
+     "label": "Setup match",
+     "weight": 15,
+     "score": 5,
+     "note": "No setup was tagged; the trade reads as a breakout of the 09:42 high bought late."
+    },
+    {
+     "label": "Liquidity / volatility",
+     "weight": 10,
+     "score": 9,
+     "note": "Opening bars traded 12k-17k contracts with 30-50 point ranges, ample liquidity for 1 MNQ."
+    },
+    {
+     "label": "Time of day",
+     "weight": 10,
+     "score": 8,
+     "note": "Entry at 09:43 fell inside the opening drive, a good window for momentum longs."
+    }
+   ],
+   "exec": [
+    {
+     "label": "Entry timing",
+     "weight": 25,
+     "score": 10,
+     "note": "The fill came after a 40-point push inside the 09:43 bar, which then closed at 26697.0 below your entry."
+    },
+    {
+     "label": "Risk control / MAE",
+     "weight": 25,
+     "score": 18,
+     "note": "The 09:44 bar dipped to 26692.5, about 28 points of heat, and you held through it without taking a loss."
+    },
+    {
+     "label": "Exit vs MFE",
+     "weight": 25,
+     "score": 5,
+     "note": "You scratched at 26721.5 at 09:44, while the next 15 minutes ran to 26820.5 at 09:50, about 99 points of open profit."
+    },
+    {
+     "label": "Sizing",
+     "weight": 15,
+     "score": 13,
+     "note": "One MNQ kept the 43.5-point structural risk to about $87."
+    },
+    {
+     "label": "Plan adherence",
+     "weight": 10,
+     "score": 4,
+     "note": "No setup, grade or notes were logged, so the trade cannot be checked against a plan."
+    }
+   ],
+   "overall": 53,
+   "summary": "You were on the right side of a strong opening rally, but you bought late, near the top of the 09:43 bar and well above the breakout level. You sat through about 28 points of heat and then got out at breakeven just before the market ran another 99 points to 26820.5. Next time enter closer to the 09:42 breakout and let a working trade reach at least the next push before scratching."
+  },
+  {
+   "sym": "MES",
+   "date": "2026-12-09",
+   "dir": "SHORT",
+   "key_time": true,
+   "interval": "1m",
+   "entry_time": "14:06",
+   "exit_time": "14:06",
+   "entry": 7207.25,
+   "exit": 7216.0,
+   "qty": 2,
+   "entry_ts": "14:06:21",
+   "exit_ts": "14:06:51",
+   "breakout_candle": "14:05",
+   "stop": 7232.25,
+   "setup": [
+    {
+     "label": "Trend / context",
+     "weight": 20,
+     "score": 14,
+     "note": "The 14:00 Fed release flushed price from 7252.5 to 7220.75 and the 14:05 bar extended the drop to 7214.5, so the short was with the move."
+    },
+    {
+     "label": "Entry location",
+     "weight": 20,
+     "score": 6,
+     "note": "You sold 7207.25, about 45 points below the 13:59 close of 7252.75 and 2 points off the 14:06 low of 7205.25, chasing the extension."
+    },
+    {
+     "label": "Risk definition",
+     "weight": 15,
+     "score": 5,
+     "note": "The structural stop was the 14:05 high at 7232.25, 25 points away, but the trade was closed 8.75 points in, inside normal bar noise."
+    },
+    {
+     "label": "R:R to a real level",
+     "weight": 10,
+     "score": 4,
+     "note": "With the 14:00 low of 7220.75 already broken there was no clear target below, against 25 points of structural risk."
+    },
+    {
+     "label": "Setup match",
+     "weight": 15,
+     "score": 5,
+     "note": "No setup was tagged, and the entry was a momentum chase rather than a defined pattern."
+    },
+    {
+     "label": "Liquidity / volatility",
+     "weight": 10,
+     "score": 5,
+     "note": "Volume was heavy (10,943 on the 14:06 bar) but bars were swinging 10 to 20 points in both directions."
+    },
+    {
+     "label": "Time of day",
+     "weight": 10,
+     "score": 4,
+     "note": "The entry came six minutes after the 14:00 Fed release, the most whipsaw-prone window of the day."
+    }
+   ],
+   "exec": [
+    {
+     "label": "Entry timing",
+     "weight": 25,
+     "score": 7,
+     "note": "You filled at 14:06:21 near the bar low, and the same bar closed at 7216.5, nine points against you."
+    },
+    {
+     "label": "Risk control / MAE",
+     "weight": 25,
+     "score": 14,
+     "note": "The loss was cut at 7216.0 after 30 seconds for 8.75 points, small and controlled but inside the bar's range."
+    },
+    {
+     "label": "Exit vs MFE",
+     "weight": 25,
+     "score": 6,
+     "note": "In the next 15 minutes price bounced to 7222.0 at 14:10, then fell to 7185.0 at 14:19, 22 points below your entry."
+    },
+    {
+     "label": "Sizing",
+     "weight": 15,
+     "score": 11,
+     "note": "Two MES contracts kept the loss to $91 in a very fast tape."
+    },
+    {
+     "label": "Plan adherence",
+     "weight": 10,
+     "score": 4,
+     "note": "No setup, grade or notes were logged, so the trade cannot be checked against a plan."
+    }
+   ],
+   "overall": 43,
+   "summary": "You shorted the Fed sell-off after it had already run about 45 points and sold within 2 points of the bar low. The direction was right, since price reached 7185 by 14:19, but the stop was too tight for a post-announcement tape and the bounce to 7216 took you out in 30 seconds. Next time wait for a pullback toward the broken 7220 level, or size down and use the 14:05 high as the stop."
+  },
+  {
+   "sym": "MNQ",
+   "date": "2026-12-14",
+   "dir": "LONG",
+   "key_time": true,
+   "interval": "1m",
+   "entry_time": "10:03",
+   "exit_time": "10:06",
+   "entry": 26688.25,
+   "exit": 26634.0,
+   "qty": 1,
+   "entry_ts": "10:03:10",
+   "exit_ts": "10:06:40",
+   "breakout_candle": "10:02",
+   "stop": 26612.25,
+   "setup": [
+    {
+     "label": "Trend / context",
+     "weight": 20,
+     "score": 8,
+     "note": "Price had sold from the 26718 high at 09:48 to 26562.25 at 09:58, so the long was a bounce inside a fresh pullback, not a trend leg."
+    },
+    {
+     "label": "Entry location",
+     "weight": 20,
+     "score": 4,
+     "note": "Filled 26688.25 near the top of the 10:03 spike bar (high 26693.75), 40 points above the 10:02 close of 26648."
+    },
+    {
+     "label": "Risk definition",
+     "weight": 15,
+     "score": 6,
+     "note": "The structural stop under the 10:02 signal bar low 26612.25 sat 76 points away and no stop was logged."
+    },
+    {
+     "label": "R:R to a real level",
+     "weight": 10,
+     "score": 2,
+     "note": "The 26706-26718 morning highs were only 18-30 points overhead against 76 points of structural risk."
+    },
+    {
+     "label": "Setup match",
+     "weight": 15,
+     "score": 3,
+     "note": "No setup was tagged, and buying the top of a one-bar spike into resistance fits no defined entry rule."
+    },
+    {
+     "label": "Liquidity / volatility",
+     "weight": 10,
+     "score": 8,
+     "note": "Volume was healthy at 7905 on the 10:03 bar, though 30-50 point one-minute ranges made the risk wide."
+    },
+    {
+     "label": "Time of day",
+     "weight": 10,
+     "score": 6,
+     "note": "10:03 is right after the 10:00 turn, when the opening swings were still unsettled."
+    }
+   ],
+   "exec": [
+    {
+     "label": "Entry timing",
+     "weight": 25,
+     "score": 6,
+     "note": "You bought 10 seconds into the 10:03 bar after a 45-point pop, and that bar closed back at 26655.25."
+    },
+    {
+     "label": "Risk control / MAE",
+     "weight": 25,
+     "score": 17,
+     "note": "You cut it at 26634 at 10:06:40, about 54 points down and before the 26612.25 structural stop was hit."
+    },
+    {
+     "label": "Exit vs MFE",
+     "weight": 25,
+     "score": 20,
+     "note": "The trade never got back to entry; over the next 15 minutes the high was 26674 and price fell to 26570.5 at 10:15, so the exit saved about 64 points."
+    },
+    {
+     "label": "Sizing",
+     "weight": 15,
+     "score": 12,
+     "note": "One micro contract kept the loss to $110 on a 76-point structural stop."
+    },
+    {
+     "label": "Plan adherence",
+     "weight": 10,
+     "score": 4,
+     "note": "No setup, notes or grade were logged, so there is no plan to measure the trade against."
+    }
+   ],
+   "overall": 48,
+   "summary": "You chased a fast pop on the 10:03 bar and bought near its high, right under the 26706-26718 morning highs that had just rejected price. The bounce faded immediately, but you got out at 26634 before the structural stop, and price kept falling to 26570 over the next 15 minutes, so the exit was a good save. Next time wait for a pullback after a spike bar, and log the setup and stop before you enter."
+  },
+  {
+   "sym": "MES",
+   "date": "2026-12-15",
+   "dir": "SHORT",
+   "key_time": true,
+   "interval": "1m",
+   "entry_time": "15:50",
+   "exit_time": "15:51",
+   "entry": 6979.0,
+   "exit": 6978.75,
+   "qty": 1,
+   "entry_ts": "15:50:10",
+   "exit_ts": "15:51:41",
+   "breakout_candle": "15:49",
+   "stop": 6989.75,
+   "setup": [
+    {
+     "label": "Trend / context",
+     "weight": 20,
+     "score": 16,
+     "note": "Price slid from 7006.00 at 15:21 to 6986.75 by 15:49 with lower highs, so the short was with the late-day trend."
+    },
+    {
+     "label": "Entry location",
+     "weight": 20,
+     "score": 8,
+     "note": "The 6979.00 fill was 13 points below the 6992 shelf that broke at 15:48 and only 3.75 above the 15:50 flush low of 6975.25."
+    },
+    {
+     "label": "Risk definition",
+     "weight": 15,
+     "score": 7,
+     "note": "The nearest structural stop was the 15:49 high at 6989.75, 10.75 points above the entry."
+    },
+    {
+     "label": "R:R to a real level",
+     "weight": 10,
+     "score": 5,
+     "note": "No nearby support was visible below 6975.25, and the 10.75 point stop needed a run to about 6957 for 2R."
+    },
+    {
+     "label": "Setup match",
+     "weight": 15,
+     "score": 4,
+     "note": "No setup was tagged, and the entry was a chase inside the 15:50 flush bar rather than a retest of 6987-6992."
+    },
+    {
+     "label": "Liquidity / volatility",
+     "weight": 10,
+     "score": 9,
+     "note": "The 15:50 bar traded 8,499 contracts across a 12 point range, plenty for one MES."
+    },
+    {
+     "label": "Time of day",
+     "weight": 10,
+     "score": 6,
+     "note": "15:50 is the closing imbalance window, which moves fast but whips both ways."
+    }
+   ],
+   "exec": [
+    {
+     "label": "Entry timing",
+     "weight": 25,
+     "score": 9,
+     "note": "You sold 6979.00 ten seconds into the 15:50 flush, after 8 of its 12 points had already printed."
+    },
+    {
+     "label": "Risk control / MAE",
+     "weight": 25,
+     "score": 17,
+     "note": "Heat stayed near 3.75 points, with the 15:51 bar topping at 6982.75 against a 6989.75 structural stop."
+    },
+    {
+     "label": "Exit vs MFE",
+     "weight": 25,
+     "score": 5,
+     "note": "You covered at 6978.75 for 0.25 points, and within 8 minutes of the exit price reached 6957.50 at 15:59."
+    },
+    {
+     "label": "Sizing",
+     "weight": 15,
+     "score": 12,
+     "note": "One MES contract kept the 10.75 point structural risk to about 54 dollars."
+    },
+    {
+     "label": "Plan adherence",
+     "weight": 10,
+     "score": 4,
+     "note": "No setup, grade or note was logged, and the trade was closed flat after 91 seconds."
+    }
+   ],
+   "overall": 51,
+   "summary": "You shorted with the late-day downtrend, but you sold 6979.00 inside the 15:50 flush bar, well below the 6992 shelf that had already broken. The bounce to 6982.75 shook you out for a quarter point, and price then dropped to 6957.50 by 15:59. The read was right; a retest entry nearer 6987 with the stop above 6989.75 would have let you hold it."
+  },
+  {
+   "sym": "MNQ",
+   "date": "2026-12-16",
+   "dir": "LONG",
+   "key_time": true,
+   "interval": "1m",
+   "entry_time": "09:30",
+   "exit_time": "09:30",
+   "entry": 26390.0,
+   "exit": 26395.0,
+   "qty": 1,
+   "entry_ts": "09:30:12",
+   "exit_ts": "09:30:30",
+   "breakout_candle": "09:29",
+   "stop": 26357.5,
+   "setup": [
+    {
+     "label": "Trend / context",
+     "weight": 20,
+     "score": 7,
+     "note": "Premarket had faded from 26424.75 at 09:15 to 26351.50 at 09:25 and was chopping near 26370, so there was no uptrend behind the long."
+    },
+    {
+     "label": "Entry location",
+     "weight": 20,
+     "score": 7,
+     "note": "The 26390.00 fill was 13 points above the 09:29 high of 26377.00, in the first 12 seconds of the open."
+    },
+    {
+     "label": "Risk definition",
+     "weight": 15,
+     "score": 5,
+     "note": "The structural stop at the 09:29 low of 26357.50 was 32.5 points away, and the 09:30 bar went on to 26319.50."
+    },
+    {
+     "label": "R:R to a real level",
+     "weight": 10,
+     "score": 3,
+     "note": "The 09:15 high at 26424.75 was the only real target, about 35 points up against 32.5 points of risk."
+    },
+    {
+     "label": "Setup match",
+     "weight": 15,
+     "score": 3,
+     "note": "No setup was tagged, and buying the first seconds of the bell meets no logged rule."
+    },
+    {
+     "label": "Liquidity / volatility",
+     "weight": 10,
+     "score": 6,
+     "note": "The 09:30 bar traded 28,456 contracts but spanned 94.5 points, from 26414.00 to 26319.50."
+    },
+    {
+     "label": "Time of day",
+     "weight": 10,
+     "score": 4,
+     "note": "Entry came 12 seconds after the 09:30 bell, before any opening range had formed."
+    }
+   ],
+   "exec": [
+    {
+     "label": "Entry timing",
+     "weight": 25,
+     "score": 9,
+     "note": "You bought 26390.00 at 09:30:12 into the opening pop, with no pullback or confirmation bar."
+    },
+    {
+     "label": "Risk control / MAE",
+     "weight": 25,
+     "score": 18,
+     "note": "You were out in 18 seconds, before the 09:30 bar reversed from 26414.00 to 26319.50."
+    },
+    {
+     "label": "Exit vs MFE",
+     "weight": 25,
+     "score": 15,
+     "note": "You took 5 points at 26395.00; the next 15 minutes offered 26417.75 at 09:33 but also fell to 26293.75 by 09:44."
+    },
+    {
+     "label": "Sizing",
+     "weight": 15,
+     "score": 12,
+     "note": "One MNQ contract kept the 32.5 point structural risk to about 65 dollars."
+    },
+    {
+     "label": "Plan adherence",
+     "weight": 10,
+     "score": 3,
+     "note": "No setup, grade or note was logged for an 18-second trade at the bell."
+    }
+   ],
+   "overall": 46,
+   "summary": "You bought the first 12 seconds of the open at 26390.00 with no trend behind it and no opening range to lean on. Taking 5 points after 18 seconds kept you out of the drop to 26319.50 that followed in the same minute. The profit came from a fast exit, not from the setup, so treat it as a lucky scalp rather than a repeatable trade."
   }
  ],
  "na": [
