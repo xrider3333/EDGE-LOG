@@ -883,6 +883,10 @@ def test_cloud_signal_thread_writes_ok_true_heartbeat_with_cache_write_failed_no
     # (0.25 s), take a 2nd fetch=False tick and overwrite the heartbeat without the flag
     from api import cloud_signal_stream as _css
     monkeypatch.setattr(_css, "in_handoff_window", lambda *a, **k: False)
+    # ... and the two other wall-clock caps on that sleep (the fetch window after a 5m close, the
+    # warm-up 20 s before one, board 203): under 1 s they too let a 2nd tick in
+    monkeypatch.setattr(_css, "prewarm_sleep_cap", lambda *a, **k: 300.0)
+    monkeypatch.setattr(cs._close_fetch.CloseFetchClock, "sleep_cap", lambda *a, **k: 30.0)
 
     real_replace = cs.os.replace
     stop = threading.Event()
