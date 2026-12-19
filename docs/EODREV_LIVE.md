@@ -26,6 +26,8 @@ the plugin) is never written.
 - A SKIP that only means the PC's OWN data is bad (stale panel, panel already holds today, no SPY bars on a full
   session) never goes to the box: the PC writes it as `signal_YYYY-MM-DD.own_data_skip.json` and `api/eodrev_push.py`
   refuses such a file too. The box then uses the file it built from its own panel. Genuine SKIPs are pushed.
+- Box side: the box builder also writes `signal_YYYY-MM-DD.box.json`, which no push replaces. If the hand-off file is
+  an own-data SKIP and that copy is tradable, the 15:29 gate uses the copy; the box's own stale SKIP still refuses.
 - PAPER-WB gate at 15:29: file missing / wrong date / stale = no trade + alert. Entries 15:30, MOC by 15:45
   (inside NYSE 15:50 and Nasdaq 15:55 cutoffs), MARKET fallback 15:58.
 

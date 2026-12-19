@@ -390,8 +390,11 @@ def cmd_signal(a):
             time.sleep(wait)
     now = dt.datetime.now(tz)
     day = int(a.day.replace("-", "")) if a.day else int(now.strftime("%Y%m%d"))
-    path = os.path.join(a.out_dir, "signal_%s-%s-%s.json" % (str(day)[:4], str(day)[4:6], str(day)[6:]))
-    if os.path.exists(path) and not a.force:
+    iso = "%s-%s-%s" % (str(day)[:4], str(day)[4:6], str(day)[6:])
+    path = os.path.join(a.out_dir, "signal_%s.json" % iso)
+    on_box = getattr(a, "on_box", False)
+    # on the box a file that landed during the wait counts only when the gate would accept it
+    if (valid_signal_exists(a.out_dir, iso) if on_box else os.path.exists(path)) and not a.force:
         print("exists, not rewritten:", path); return 0
     z = _load(a.panel)
     sha = sha256(a.panel)
@@ -408,7 +411,6 @@ def cmd_signal(a):
             px = live_prices_1520(syms, day)
             if "SPY" not in px:
                 from api import market_calendar
-                iso = "%s-%s-%s" % (str(day)[:4], str(day)[4:6], str(day)[6:])
                 if market_calendar.is_session(iso) and market_calendar.session_close_et(iso) == "16:00":
                     reason = "price data missing: no SPY 15:10-15:19 bars on a full session"
                 else:
@@ -423,11 +425,14 @@ def cmd_signal(a):
                     if spy is not None and len(spy):
                         reason = "stale panel: ends %s, missing %d session(s)" % (last, len(spy))
         sig = build_signal(z, day, ps_today=px or None, panel_sha=sha, status_reason=reason)
-    if not getattr(a, "on_box", False) and own_data_skip(sig):
+    if not on_box and own_data_skip(sig):
         # ON THE PC this is no verdict on the day, only on the PC: the box has its own panel. Kept
         # under another name so no push can put it over the box's file (it did 12-15, 12-16, 12-18).
         path = path[:-len(".json")] + ".own_data_skip.json"
         print("NOT HANDED OFF: this PC's own data is bad (%s); the box uses its own panel" % sig["reason"])
+    if on_box:
+        from api import eodrev_exec          # the copy a push cannot replace; the gate falls back to it
+        _write_atomic(eodrev_exec.box_copy_path(dt.date.fromisoformat(iso), a.out_dir), sig)
     _write_atomic(path, sig)
     print(json.dumps({"file": path, "status": sig["status"], "reason": sig["reason"],
                       "long": [x["sym"] for x in sig["long"]], "short": [x["sym"] for x in sig["short"]]}))
@@ -435,12 +440,16 @@ def cmd_signal(a):
 
 
 def valid_signal_exists(out_dir, day_iso, k=PARAMS["k"]):
-    """True when <out_dir>/signal_<day>.json is one the executor would accept as read (OK or SKIP).
-    Uses the executor's own reader, so 'valid' means exactly what the gate means."""
+    """True when <out_dir>/signal_<day>.json is one the executor would accept as read (OK or a
+    genuine SKIP). Uses the executor's own reader, so 'valid' means exactly what the gate means. A SKIP
+    for its writer's own stale data is not valid: the box builds its own file instead."""
     sys.path.insert(0, ROOT)
     from api import eodrev_exec
     sig, why = eodrev_exec.read_signal(dt.date.fromisoformat(day_iso), {"k": k}, base=out_dir)
-    return sig is not None or (why is not None and why[0] == "skip")
+    if sig is not None or why[0] != "skip":
+        return sig is not None
+    with open(eodrev_exec.signal_path(dt.date.fromisoformat(day_iso), out_dir), encoding="utf-8") as fh:
+        return not own_data_skip(json.load(fh))
 
 
 def cmd_box(a):

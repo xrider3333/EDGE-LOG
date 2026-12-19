@@ -181,6 +181,57 @@ def test_box_still_refuses_when_its_own_panel_is_stale(w):
     assert sig is None and why[0] == "skip" and "stale panel: ends 20261211" in why[1]
 
 
+# ---- the box's own guard (second commit): a stale-PC SKIP that arrives anyway is ignored
+PC_SKIP = {"date": ISO, "status": "SKIP", "reason": "stale panel: ends 20261211, missing 2 session(s)"}
+
+
+def test_gate_uses_the_box_copy_when_a_stale_pc_skip_lands_on_top(w):
+    w.box_job()
+    good = json.loads((w.box / NAME).read_text())
+    (w.box / NAME).write_text(json.dumps(PC_SKIP))              # an old PC pusher: mv -f
+    sig, why = w.gate()
+    assert why is None and sig["long"] == good["long"] and sig["short"] == good["short"]
+    assert sig["box_copy_over"] == PC_SKIP["reason"]
+
+
+def test_box_builds_its_own_when_a_stale_pc_skip_came_first(w):
+    (w.box / NAME).write_text(json.dumps(PC_SKIP))
+    w.box_job()
+    assert json.loads((w.box / NAME).read_text())["status"] == "OK" and w.gate()[1] is None
+
+
+def test_box_builds_its_own_when_a_stale_pc_skip_lands_during_its_refresh(w, monkeypatch):
+    real = L.valid_signal_exists
+    seen = []
+
+    def check(*a, **k):                                         # lands right after the last look in cmd_box
+        r = real(*a, **k)
+        if not seen:
+            (w.box / NAME).write_text(json.dumps(PC_SKIP))
+        seen.append(r)
+        return r
+    monkeypatch.setattr(L, "valid_signal_exists", check)
+    w.box_job()
+    assert json.loads((w.box / NAME).read_text())["status"] == "OK"
+
+
+def test_genuine_skip_still_beats_the_box_copy(w):
+    w.box_job()
+    (w.box / NAME).write_text(json.dumps({"date": ISO, "status": "SKIP", "reason": "manual: owner"}))
+    assert w.gate()[1] == ("skip", "signal SKIP: manual: owner")
+
+
+def test_no_usable_box_copy_means_no_trade(w):
+    (w.box / NAME).write_text(json.dumps(PC_SKIP))              # the box builder never ran
+    assert w.gate()[0] is None
+    w.box_job(STALE)                                            # it ran, on a stale panel of its own
+    (w.box / NAME).write_text(json.dumps(PC_SKIP))
+    assert w.gate()[0] is None
+    copy = w.box / NAME.replace(".json", ".box.json")           # a copy that is not today's
+    copy.write_text(json.dumps({"date": "2026-12-15", "status": "OK"}))
+    assert w.gate()[0] is None
+
+
 def test_a_hung_ssh_is_retried_not_a_crash(w, monkeypatch):
     w.pc_job()
     real, n = subprocess.run, []

@@ -166,10 +166,20 @@ def signal_path(day, base=None):
     return os.path.join(base or EODREV_DIR, f"signal_{day.isoformat()}.json")
 
 
-def read_signal(day, cfg, base=None):
+def box_copy_path(day, base=None):
+    """The box builder's own copy of today's signal (api/eodrev_live box). No push writes it."""
+    return os.path.join(base or EODREV_DIR, f"signal_{day.isoformat()}.box.json")
+
+
+def read_signal(day, cfg, base=None, path=None):
     """(signal, None) to trade; (None, ("skip", why)) = no trade, no alert;
-    (None, ("alert", why)) = no trade + phone alert."""
-    path = signal_path(day, base)
+    (None, ("alert", why)) = no trade + phone alert.
+
+    A SKIP that only says its writer's price data was old or missing is no verdict on the day:
+    when the box's own copy is tradable, that is the signal. The box's own stale SKIP is in both
+    files, so it still refuses. `path`: read that file only."""
+    own_copy = path is None
+    path = path or signal_path(day, base)
     if not os.path.exists(path):
         return None, ("alert", f"signal file missing at gate ({os.path.basename(path)})")
     try:
@@ -180,6 +190,12 @@ def read_signal(day, cfg, base=None):
     if str(sig.get("date")) != day.isoformat():
         return None, ("alert", f"signal file date {sig.get('date')!r} is not today")
     if str(sig.get("status", "OK")).upper() == "SKIP":
+        if own_copy:
+            from api.eodrev_push import own_data_skip
+            if own_data_skip(sig):
+                box = read_signal(day, cfg, path=box_copy_path(day, base))[0]
+                if box is not None:
+                    return dict(box, box_copy_over=sig.get("reason")), None
         return None, ("skip", f"signal SKIP: {sig.get('reason') or 'no reason given'}")
     k = int(cfg.get("k") or 3)
     longs, shorts = sig.get("long") or [], sig.get("short") or []
@@ -511,6 +527,8 @@ def run_day(p=None, now_fn=_et_now, adapter=None, log=print, notify=_notify, sle
             else:
                 notify(missing_signal_msg(text), log=log)
         return finish("no trade", why=text)
+    if sig.get("box_copy_over"):
+        log(f"[PICK6 #511] pushed file ignored (SKIP: {sig['box_copy_over']}) - using the box's own signal")
     if os.path.exists(p["kill"]):
         return finish("no trade", why="kill file present")
     plan = plan_entries(sig, cfg, day)
