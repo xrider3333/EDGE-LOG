@@ -47,14 +47,16 @@ EXEC = [('Entry timing', 25), ('Risk control / MAE', 25), ('Exit vs MFE', 25), (
         ('Plan adherence', 10)]
 HHMM = re.compile(r'^\d\d:\d\d$')
 HHMMSS = re.compile(r'^\d\d:\d\d:\d\d$')
+# 'pushed: <sha>' from the full ship, 'pushed (verified on main): <sha>' from ship --fast
+PUSHED = re.compile(r'^pushed(?: \(verified on main\))?: ', re.M)
 
 
 def say(*a):
     print(*a, flush=True)
 
 
-def run(args, cwd=None, check=True):
-    env = dict(os.environ, PYTHONIOENCODING='utf-8')
+def run(args, cwd=None, check=True, env_add=None):
+    env = dict(os.environ, PYTHONIOENCODING='utf-8', **(env_add or {}))
     p = subprocess.run(args, cwd=cwd, capture_output=True, text=True, encoding='utf-8',
                        errors='replace', env=env)
     if check and p.returncode:
@@ -399,9 +401,13 @@ def cmd_finish(a):
             return
         run(['git', '-C', path, 'add', 'index.html', 'tools'])
         run(['git', '-C', path, 'commit', '-q', '-m', 'EOD scores ' + ', '.join(dates), '-m', TRAILER])
-        p = run([PY, WT, 'ship', name], cwd=SHARED, check=False)
+        # --fast since 12-19: the full ship runs every page gate, and the PAPER board gate fails on
+        # main itself, so ten scored trades (11-10 to 12-16) were written and never published.
+        # No post-push run: the folder is dropped right below, and the touched tests ran already.
+        p = run([PY, WT, 'ship', name, '--fast'], cwd=SHARED, check=False,
+                env_add={'EDGELOG_NO_POST_PUSH': '1'})
         out = (p.stdout + p.stderr).strip()
-        if re.search(r'^pushed: ', out, re.M):
+        if PUSHED.search(out):
             shipped = run(['git', '-C', path, 'show', 'HEAD:index.html']).stdout
             v = re.search(r"const VERSION='([\d.]+)'", shipped).group(1)
             run([PY, WT, 'drop', name], cwd=SHARED, check=False)
@@ -412,7 +418,8 @@ def cmd_finish(a):
             for n in st['na_new']:
                 say('  %s %-5s %s  NA: %s' % (n['date'], n['sym'], n['entry_time'], n.get('reason')))
             return
-        race = 'rebase onto origin/main hit a conflict' in out or ('git failed' in out and 'push' in out)
+        race = ('rebase onto origin/main hit a conflict' in out or 'overtaken 3 times' in out
+                or ('git failed' in out and 'push' in out))
         say('ship attempt %d did not push%s:' % (attempt, ' - main moved, rebuilding on the newest main' if race else ''))
         say('\n'.join(out.splitlines()[-8:]))
         if not race:

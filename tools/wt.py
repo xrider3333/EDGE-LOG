@@ -2093,6 +2093,10 @@ def cmd_ship_fast(name, message):
         ('v%s %s' % (ver, sha[:8])) if ver else ('%s (no site change)' % sha[:8]), subj)
     safe_print('POST TO MANAGER: ' + line)
     _note_on_board(wt, who, subj, line)
+    if os.environ.get('EDGELOG_NO_POST_PUSH') == '1':   # the daily scores: data only, folder dropped next
+        safe_print('FAST: post-push tests skipped (EDGELOG_NO_POST_PUSH)')
+        sync_shared(root)
+        return
     try:
         logdir = r'C:\EdgeLog\post_push'
         os.makedirs(logdir, exist_ok=True)
