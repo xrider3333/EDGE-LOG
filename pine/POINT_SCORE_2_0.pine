@@ -671,8 +671,7 @@ if barstate.islast
         float tot = array.get(sv, 10)
         float mx  = array.get(sv, 11)
         color bc  = na(tot) ? C_NA : (tot >= 7 ? C_GOOD : (tot >= 5 ? C_MID : C_NA))
-        table.cell(tb, 0, 0, f_sideTxt(snapLong) + " " + f_sc(tot, mx) + (sideIn == "Auto" ? "  (auto side)" : "  (forced side)"), text_color = C_WHITE, text_size = size.large, bgcolor = bc, tooltip = f_tip(sv, snapLong) + LEGEND + (sideIn == "Auto" ? "
-Auto side: LONG when the 1-minute bar closed up, SHORT when it closed down. Set Side = Long to always score longs." : ""))
+        table.cell(tb, 0, 0, f_sideTxt(snapLong) + " " + f_sc(tot, mx) + (sideIn == "Auto" ? "  (auto side)" : "  (forced side)"), text_color = C_WHITE, text_size = size.large, bgcolor = bc, tooltip = f_tip(sv, snapLong) + LEGEND + (sideIn == "Auto" ? "\nAuto side: LONG when the 1-minute bar closed up, SHORT when it closed down. Set Side = Long to always score longs." : ""))
         table.cell(tb, 1, 0, "", bgcolor = bc)
         table.cell(tb, 2, 0, "", bgcolor = bc)
         table.cell(tb, 3, 0, "", bgcolor = bc)
