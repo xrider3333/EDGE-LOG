@@ -2721,6 +2721,9 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 [data-rexbar] .rx-row::-webkit-scrollbar,[data-rexp] .rx-tilehd::-webkit-scrollbar{display:none}
 [data-rexp] :is([data-rexbar],.rx-tilehd) > *, [data-rexp] .rx-row > *, [data-rexp] .rx-tblctl > *{flex:none}
 [data-rexp] .rx-tilehd [data-revirt]{flex:none;white-space:nowrap}
+/* owner 12-18 (via MANAGER): side by side, the chart's header takes a second line when its axis menus do not fit; 1920 px and wider stays as it was */
+@media (max-width:1919px){[data-rexp] .rx-tilehd.rx-hdw{flex-wrap:wrap!important;overflow:visible}}
+html.rx-fit0 [data-rexp="1"] [data-rescroll]{visibility:hidden}
 [data-rexp] .rx-tilehd [data-regrp="CHART"]>.rx-lbl{display:none}
 [data-rexbar] .rx-acts{margin-left:auto}
 .rx-pop .rx-sec{border-top:1px solid rgba(255,255,255,.08);margin-top:4px;padding-top:6px}
@@ -2875,7 +2878,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='97.41';
+const VERSION='97.42';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2896,6 +2899,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'97.42',date:'2026-12-18',notes:['EXPLORE: side by side, the chart header takes a second line when its axis menus do not fit (windows under 1920 px)','EXPLORE: the first opening is about twice as fast: the page draws right after the click, and a list that lands joins that draw instead of adding its own','EXPLORE: on the first opening the chart shows a moment before the table']},
 {v:'97.38',date:'2026-12-18',notes:['RESULTS opens faster the first time: the strategy library is looked up once instead of once per run name. Same names, same report.']},
 {v:'97.37',date:'2026-12-18',notes:['RESULTS: chart labels no longer overlap in narrow report tiles (1E no-gate label, 2B points line, 2C target and trade counts).']},
 {v:'97.35',date:'2026-12-18',notes:['RESULTS: a menu you have open in a report no longer closes by itself when new data lands; the report redraws once the menu is closed.']},
@@ -7991,7 +7995,7 @@ function _keyRunIds(){const ids={};
 //   the PAPERS stack frame under the owner (open notes shut, scroll lost) and redrew PC / BOARD for nothing.
 function _augurRunsRedraw(){try{if(typeof activeTab==='undefined'||activeTab!=='augur'||typeof renderApp!=='function')return;
   if(['research','ref','pc','board'].indexOf(augurSub)>=0&&!(typeof _onResTables==='function'&&_onResTables()))return;
-  renderApp();}catch(e){}}
+  _reSoon();}catch(e){}}
 function _keyRunsLoad(uid){
   if(window._keyRunsState!=='idle'||!uid)return;
   const ids=_keyRunIds();if(!ids.length){window._keyRunsState='ok';return;}
@@ -8282,12 +8286,12 @@ function _monFetch(col,store,key,from,xto,fields,norm){
       // THE CAP IS NEVER SILENT. A month at the cap means rows were left unread, and a chart
       //   that quietly shows part of a month is the thing this release exists to end.
       slot[key]={state:'ok',rows:out,at:Date.now(),capped:(out.length>=MON_CAP)};
-      renderApp();})
+      _reSoon();})
     .catch(e=>{
       clearTimeout(to);
       console.warn('['+col+' month] read failed for',key,(e&&e.message)||e);
       slot[key]={state:'err',rows:[],at:Date.now(),why:String((e&&e.message)||e)};
-      renderApp();});}
+      _reSoon();});}
 // THE MONTH RUNS, as run documents: the same projection and the same normalising the ordinary
 //   list read does (_bookUnitsOnRead over _isoTs, _lite so a report pulls the whole document).
 function _monRunsWant(key,from,xto){
@@ -23493,11 +23497,11 @@ function _loadRbWatch(){
       // fetch whatever the doc names that neither pool already has - once per successful doc
       //   read (this page load, and again on every WATCH-chip refresh), never from a render path.
       if(window._rbWatch.state==='ok')_rbWatchRunsMaybeLoad(uid);
-      renderApp();
+      _reSoon();
     })
     .catch(e=>{console.warn('MANAGER watch list not available:',(e&&e.message)||e);
       window._rbWatch={state:'err',runs:[],research:[],at:Date.now()};
-      renderApp();});
+      _reSoon();});
 }
 // Diff the watched ids against runHistory + window._starRuns (compared as strings) and fetch
 // only what is missing from both. A no-op when nothing is missing.
@@ -46713,7 +46717,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   (or as a starred row) is in `rs` and not in runHistory, and reading only the latter
         //   left those runs with no DATE RAN at all - a dash in the table and no date for any
         //   scope test to read. _reRunDoc below already reads `rs`, so this matches it.
-        const _reRunRec=id=>(rs||[]).find(x=>x&&String(x.id)===String(id));
+        // (speed sweep 12-18) LOOKED UP, NOT SEARCHED: every row asks for its run several times a draw, and each ask walked the whole list. First match, as before
+        const _reRunById=new Map();(rs||[]).forEach(x=>{if(x){const k=String(x.id);if(!_reRunById.has(k))_reRunById.set(k,x);}});
+        const _reRunRec=id=>_reRunById.get(String(id));
         const _reRunDate=id=>{const r=_reRunRec(id);
           return (r&&r.timestamp)?String(r.timestamp).slice(0,10):'';};
         // ── THE SCOPE TEST. Says whether the row is inside the selected stretch, and whether it
@@ -47672,8 +47678,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   LITE projection, which does carry validate.total_win_rate and validate.total_sharpe
         //   - the two figures the registry itself has never held.
         const _reRunDoc=r=>{if(!_reIsEL(r))return null;
-          for(let i=0;i<r.runs.length;i++){const want=String(r.runs[i]);
-            for(let j=0;j<rs.length;j++)if(String(rs[j].id)===want)return rs[j];}
+          for(let i=0;i<r.runs.length;i++){const x=_reRunRec(r.runs[i]);if(x)return x;}
           return null;};
         const _reLvlPass=(st,r)=>{
           // ALL SHOWS ALL (owner 2026-10-20, item 1: "all shows all"). A write-up used to be DROPPED
@@ -52763,7 +52768,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +(_reDots?'var(--border);color:var(--text3)':'color-mix(in srgb,var(--blue) 55%,transparent);color:var(--blue)')+'">'+(_reDots?'DOTS':'SHAPES')+'</span>';
         const _reChartTile=tile(
             // owner 12-11: title, chart type, marks and both axes on ONE row
-            '<div class="rx-tilehd" style="display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:7px;min-width:0">'
+            '<div class="rx-tilehd'+(_reSplit?' rx-hdw':'')+'" style="display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:7px;min-width:0">'
             +'<span class="lbl" style="font-size:12px;letter-spacing:1.6px;color:var(--text2)">'
             +(_reLatOn?'LATTICE':(_reRadOn?'RADAR':(_reParOn?'PARALLEL COORDINATES':'SCATTER PLOT')))+'</span>'
             +_reChartBtns+_reMarkChip
@@ -64248,11 +64253,17 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       //   replaces before it is ever painted (a burst of control clicks, or a render probe walking 150 states) never
       //   needed that layout at all - done here it tripled the COMPARE beta gate. A frame is the latest it can run
       //   without the table being seen unfitted; a table drawn at the last fit's widths (_reFitC) looks right even before.
-      {const _go=()=>{window._reFitRaf=0;if(window._reSelBack)window._reSelBack();const L=window._reFitCols();
+      {const _go=()=>{window._reFitRaf=0;if(window._reSelBack)window._reSelBack();const L=window._reFitCols(),_dc=document.documentElement.classList;
+          if(_dc.contains('rx-fit0')){_dc.remove('rx-fit0');window._reFit0F=1;requestAnimationFrame(()=>{window._reFit0F=0;});}   // the scroll wiring follows a frame later
           // the first render at a width guessed short and left a freed-width column out though it fits: build it, once
           if(L&&L.more&&window._reFitRe!==(L.vw+'|'+L.split)){window._reFitRe=L.vw+'|'+L.split;
             setTimeout(()=>{if(typeof renderApp==='function')renderApp();},0);}};
-        if(typeof requestAnimationFrame==='function'){if(window._reFitRaf)cancelAnimationFrame(window._reFitRaf);window._reFitRaf=requestAnimationFrame(_go);}
+        if(typeof requestAnimationFrame==='function'){if(window._reFitRaf)cancelAnimationFrame(window._reFitRaf);
+          // (speed sweep 12-18) THE FIRST DRAW OF EXPLORE TAKES TWO FRAMES: page and chart are laid out and painted, then the columns are measured and the
+          //   table shows, already fitted. Both in one frame was a 190-300 ms pause. Later draws start from the widths measured here
+          const _f0=!window._reFitLast&&!!content.querySelector('[data-rexp="1"] [data-rescroll]');
+          if(_f0){document.documentElement.classList.add('rx-fit0');setTimeout(()=>document.documentElement.classList.remove('rx-fit0'),1500);}
+          window._reFitRaf=requestAnimationFrame(_f0?()=>{window._reFitRaf=requestAnimationFrame(_go);}:_go);}
         else _go();}
       if(!window._reSplitLWired){window._reSplitLWired=1;let _reSplitLT=null;
         // REVIEW ROUND 5. (i) The column is measured from where it sits on the PAGE - its on-screen top plus how far the
@@ -64387,7 +64398,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _reKeep=(sc,key)=>{
           const pos=window._reScrollPos[key];
           _reOn(sc,'s15','scroll',()=>{window._reLastScroll=performance.now();window._reScrollPos[key]={l:sc.scrollLeft,t:sc.scrollTop};},{passive:true});
-          const run=()=>{if(!sc.isConnected)return;if(pos){sc.scrollLeft=pos.l;sc.scrollTop=pos.t;}
+          const run=()=>{if(!sc.isConnected)return;if(window._reFit0F||document.documentElement.classList.contains('rx-fit0')){requestAnimationFrame(run);return;}if(pos){sc.scrollLeft=pos.l;sc.scrollTop=pos.t;}
             if(sc.hasAttribute('data-rescroll'))window._reVWire(sc);};
           if(typeof requestAnimationFrame==='function')requestAnimationFrame(run);else run();};
         if(!window._reScrollStamp){window._reScrollStamp=1;window.addEventListener('scroll',()=>{window._reLastScroll=performance.now();},{passive:true});}
@@ -66914,11 +66925,17 @@ try{document.addEventListener('scroll',function(ev){const t=ev.target;if(!t||t==
 //   the EXPLORE page, its menus or its two layout buttons runs as the next task instead; the settings are saved in the click as before, and
 //   two clicks before it runs are one redraw.
 //   RESULTS does the same for a click in the runs list or the report. window._rsClkAll=1 = scripted clicks too (tests).
+//   _reSoon = the same wait for a list that lands (runs, the month read, the watch list): on EXPLORE a landing joins a redraw already asked for
+//   instead of drawing the page a second time in the same task.
+function _reSoon(){let x=false;try{x=activeTab==='augur'&&augurSub==='cmp2'&&JSON.parse(localStorage.getItem('augurPrefs')||'{}').c2Screen==='explore';}catch(_e){}
+  if(!x){renderApp();return;}
+  if(!window._reClickT)window._reClickT=setTimeout(function(){window._reClickT=0;window._reClickNow=1;try{renderApp();}finally{window._reClickNow=0;}},0);}
 function _reClickWaits(){const e=window.event;if(!e||e.type!=='click'||!(e.isTrusted||window._rxMenuClk||window._rsClkAll))return false;
   if(activeTab==='augur'&&augurSub==='runs'){const t=e.target;
     return !window._rsOneStep&&window._elLastView==='augur|runs'&&!!(t&&t.closest&&t.closest('#res-detail,#res-left,#res-top,[data-tbmenu],[data-dvopts],[data-binsopts]'));}
-  if(activeTab!=='augur'||augurSub!=='cmp2'||!document.querySelector('[data-rexp="1"]'))return false;
-  const t=e.target;if(!(t&&t.closest&&t.closest('[data-rexp="1"],.rx-pop,#res2-side,#res2-stack')))return false;
+  const t=e.target;if(activeTab!=='augur'||augurSub!=='cmp2'||!t||!t.closest)return false;
+  // the EXPLORE button on the other COMPARE screens too: the first opening was the click, the draw and its layout in one 380-820 ms task
+  if(!t.closest('[data-c2screen],[data-c2view]')&&!(document.querySelector('[data-rexp="1"]')&&t.closest('[data-rexp="1"],.rx-pop,#res2-side,#res2-stack')))return false;
   try{return JSON.parse(localStorage.getItem('augurPrefs')||'{}').c2Screen==='explore';}catch(_e){return false;}}
 // RESULTS: a redraw nobody asked for (a series or the runs list landing) put away the menu the reader had just opened. It waits until the menu is closed,
 //   5 s at most. A redraw that comes from a click, a key or a pick, another run or another tab is never held.
