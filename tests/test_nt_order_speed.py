@@ -15,11 +15,19 @@ def _between(src, a, b):
     return src[i:src.index(b, i)]
 
 
-def test_enguq_stop_stays_off_on_the_fill_bar_like_the_tested_rule():
-    # fastloop._walk_jit resumes at fill_j + 1, so the port must not place a stop from a fill event.
-    src = _src("EdgeLogENGUQ1m.cs")
-    assert "OnExecutionUpdate" not in src
-    assert "ExitLongStopMarket" not in _between(src, "override void OnOrderUpdate", "override void OnStateChange")
+def test_enguq_first_stop_goes_out_at_the_fill_live_only():
+    # board 304, owner GO 12-19. The engine still starts at fill_j + 1, so historical fills must not arm it.
+    src = _src("EdgeLogENGUQ1m.cs").replace("\r\n", "\n")
+    arm = _between(src, "private void ArmFillStop(", "override void OnExecutionUpdate")
+    assert "State != State.Realtime" in arm
+    assert 'ExitLongStopMarket(0, true, qty, stop, "EQx", "")' in arm       # same name + "" = one order, never two
+    for state in ("inPos =", " ep =", " risk =", " sl =", "SaveState"):      # places orders only
+        assert state not in arm, state
+    assert "ArmFillStop(" in _between(src, "override void OnExecutionUpdate", "override void OnPositionUpdate")
+    assert "ArmFillStop(" in _between(src, "override void OnPositionUpdate", "private static bool OrderLive")
+    bar = src[src.index("override void OnBarUpdate"):]
+    for order in ('EnterLongMIT(', 'EnterLong(Qty, "EQ")'):
+        assert "fillStopDue" in bar[bar.rindex("limitPending  = true" if "MIT" in order else "ep = Close[0]", 0, bar.index(order)):bar.index(order)]
     eng = open(os.path.join(NT, "..", "..", "augur_engine", "fastloop.py"), encoding="utf-8").read()
     assert "p_sl = fill_price - stop_mult * risk\n        p_act = False\n        i = fill_j + 1" in eng
 

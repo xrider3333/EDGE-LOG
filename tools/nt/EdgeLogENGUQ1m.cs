@@ -40,6 +40,10 @@
 //    same-bar spike-up-then-down exits at the PREVIOUS stop level.
 //  • Stops anchor on the SIGNAL CLOSE (engine's entry px), not the actual fill,
 //    so the logic stays aligned to the engine and slippage shows only in PnL.
+//  • LIVE ONLY, since 2026-12-19 (owner GO, board 304): the first stop goes out at the
+//    moment of the fill. The engine starts checking the stop on the bar AFTER the fill
+//    bar, so a trade stopped inside its own fill minute exits here and not in the engine:
+//    4 of 1,822 walk-forward trades of run #335. Historical fills keep the engine rule.
 //  • ATR here = simple mean of True Range over 30 (the engine's), NOT NT's
 //    Wilder-smoothed ATR indicator.
 // =============================================================================
@@ -90,6 +94,11 @@ namespace NinjaTrader.NinjaScript.Strategies
         private int    limitBar;          // CurrentBar when the limit was submitted
         private double limitSwingLow;     // risk anchor, measured at the SIGNAL bar
         private const int LimitScanBars = 10;
+
+        // STOP AT THE FILL (2026-12-19, board 304). See ArmFillStop.
+        private bool  fillStopDue;        // an entry is out and its first stop is not placed yet
+        private bool  limitClosed;        // the resting entry filled AND was stopped out inside the same bar
+        private Order fillExit;           // market exit sent because price was already through the stop
 
         // CARRY A TRADE ACROSS A RESTART. This strategy holds positions across sessions
         // and the machine is powered down overnight, so a live trade routinely outlives
@@ -294,6 +303,65 @@ namespace NinjaTrader.NinjaScript.Strategies
             catch (Exception ex) { Print("ENGUQ resume: OnOrderUpdate failed: " + ex.Message); }
         }
 
+        /// <summary>Place the first stop the moment the entry fills, not at that bar's close.
+        /// Same price, order name and entry signal ("") as the bar-close call, so NinjaTrader
+        /// changes ONE order and never holds two. Places orders only: entry price, risk and the
+        /// trail still start in OnBarUpdate. If price is already at or through the stop, a sell
+        /// stop would be rejected and NT would switch the strategy off, so sell at market.
+        /// Live only, so the parity blotter keeps the engine's rule. Never throws.</summary>
+        private void ArmFillStop(double avgFill, int qty, bool complete)
+        {
+            if (!fillStopDue || State != State.Realtime || qty <= 0) return;
+            try
+            {
+                double stop = sl;                                   // market entry: set at the signal
+                bool noRoom = false;                                // filled at or under the swing low
+                if (LimitAtr > 0)                                   // also a fill that beats our own cancel
+                {
+                    double r = avgFill - limitSwingLow;
+                    noRoom = r < 0.5;                               // the bar close would sell it too: do it now
+                    stop = avgFill - StopMult * r;
+                }
+                else if (!inPos) return;
+                stop = Instrument.MasterInstrument.RoundToTickSize(stop);
+                double bid = GetCurrentBid();
+                bool through = noRoom || (bid > 0 && bid <= stop);
+                Order o = through ? ExitLong(qty, "EQx", "")
+                                  : ExitLongStopMarket(0, true, qty, stop, "EQx", "");
+                if (o == null) { Print("ENGUQ fill stop: not placed yet, trying again on the position update"); return; }
+                if (through) fillExit = o;
+                if (through || complete) fillStopDue = false;       // never send the market exit twice
+                Print("ENGUQ fill stop: filled " + avgFill.ToString("F2") + ", "
+                    + (through ? "price already through the stop, selling at market, stop " : "stop placed at ")
+                    + stop.ToString("F2"));
+            }
+            catch (Exception ex) { Print("ENGUQ fill stop failed, the bar close will place it: " + ex.Message); }
+        }
+
+        protected override void OnExecutionUpdate(Execution execution, string executionId, double price,
+            int quantity, MarketPosition marketPosition, string orderId, DateTime time)
+        {
+            if (execution == null || execution.Order == null) return;
+            Order o = execution.Order;
+            if (o.Name == "EQ")
+                ArmFillStop(o.AverageFillPrice, o.Filled, o.OrderState == OrderState.Filled);
+            else if (o.Name == "EQx" && o.OrderState == OrderState.Filled && limitPending)
+                limitClosed = true;
+        }
+
+        // Second chance: NinjaTrader ignores an exit while it still counts the strategy as flat.
+        protected override void OnPositionUpdate(Position position, double averagePrice, int quantity,
+            MarketPosition marketPosition)
+        {
+            if (marketPosition == MarketPosition.Long) ArmFillStop(averagePrice, quantity, quantity >= Qty);
+        }
+
+        private static bool OrderLive(Order o)
+        {
+            return o != null && o.OrderState != OrderState.Filled && o.OrderState != OrderState.Cancelled
+                && o.OrderState != OrderState.Rejected && o.OrderState != OrderState.Unknown;
+        }
+
         protected override void OnStateChange()
         {
             if (State == State.SetDefaults)
@@ -357,6 +425,7 @@ namespace NinjaTrader.NinjaScript.Strategies
                 for (int j = 0; j < TlLen; j++) xss += (j - xm) * (j - xm);
                 inPos = false; SaveState();
                 limitPending = false;
+                fillStopDue = false; limitClosed = false; fillExit = null;
             }
             else if (State == State.Terminated)
             {
@@ -485,6 +554,13 @@ namespace NinjaTrader.NinjaScript.Strategies
                 if (regReady) regValue = regSum / regBars;
             }
 
+            // a market exit from the fill handler is still working: add no second sell order
+            if (fillExit != null)
+            {
+                if (Position.MarketPosition == MarketPosition.Long && OrderLive(fillExit)) return;
+                fillExit = null;
+            }
+
             // re-sync flat state if the position closed via the resting stop
             if (inPos && Position.MarketPosition == MarketPosition.Flat && !PendingEntry())
                 inPos = false;
@@ -497,8 +573,16 @@ namespace NinjaTrader.NinjaScript.Strategies
             // than the market-entry path above, which anchors on the signal close.
             if (limitPending)
             {
+                if (limitClosed && Position.MarketPosition == MarketPosition.Flat)
+                {
+                    // filled and stopped out inside one bar: the trade is over, and the next
+                    // signal may come from the NEXT bar on (same as the tested variant).
+                    limitPending = false; limitClosed = false; fillStopDue = false;
+                    return;
+                }
                 if (Position.MarketPosition == MarketPosition.Long)
                 {
+                    fillStopDue = false; limitClosed = false;       // from here the bar close owns the stop
                     ep   = Position.AveragePrice;
                     risk = ep - limitSwingLow;
                     if (risk < 0.5)
@@ -542,6 +626,7 @@ namespace NinjaTrader.NinjaScript.Strategies
             // ── manage an open position (engine order: activate → trail → BE → stop) ─
             if (inPos && Position.MarketPosition == MarketPosition.Long)
             {
+                fillStopDue = false;
                 if (!trailActive && High[0] - ep >= ActR * risk) trailActive = true;
                 if (trailActive) sl = Math.Max(sl, High[0] - TrailFrac * risk);
                 if (BreakevenR > 0 && High[0] - ep >= BreakevenR * risk) sl = Math.Max(sl, ep);
@@ -652,6 +737,7 @@ namespace NinjaTrader.NinjaScript.Strategies
                 limitSwingLow = swingLow;
                 limitBar      = CurrentBar;
                 limitPending  = true;
+                fillStopDue   = true; limitClosed = false;          // before the order: a fill can be instant
                 // 2026-11-20: MIT, not Limit. The book (fastloop.py ~205-225) fills when a
                 // later bar's low <= limit, at the limit (or the open on a gap through).
                 // An NT resting limit needs price to TRADE THROUGH, so a touch-only bar
@@ -663,6 +749,7 @@ namespace NinjaTrader.NinjaScript.Strategies
             {
                 // ── enter: market at the close (engine enters AT the close) ──────
                 ep = Close[0]; risk = r; sl = ep - StopMult * risk; trailActive = false; inPos = true;
+                fillStopDue = true;                                 // before the order: a fill can be instant
                 SaveState();
                 EnterLong(Qty, "EQ");
                 ExitLongStopMarket(0, true, Qty,
