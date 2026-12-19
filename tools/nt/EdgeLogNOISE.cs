@@ -127,6 +127,18 @@ namespace NinjaTrader.NinjaScript.Strategies
         // recorded once per session instead of once per bar.
         private DateTime ledgerSessionDay = DateTime.MinValue;
 
+        // ── order-path warm-up (2026-12-18) ──────────────────────────────────
+        // The first order after a start went out 0.4-1.1 s late while .NET compiled code it
+        // had never run. This compiles it early, on a background thread: once at Realtime,
+        // then WarmLeadSeconds before every bar close. It places no order, writes no file,
+        // touches no strategy state, and never calls /gate/check (which logs a decision) --
+        // only the same service's read-only /gate/health.
+        private const int WarmLeadSeconds = 15;
+        private readonly object warmLock = new object();
+        private System.Threading.Timer warmTimer;    // null = not running
+        private string warmUrl;                      // set once at Realtime, read by the timer
+        private long   warmStepTicks;
+
         // ── ML gate (the "bouncer", owner-approved 2026-08-16) ───────────────
         // Just before entering, ask the local gate service (api/gate_live.py on this
         // same PC) "take this trade, and how big?". FAIL-OPEN by design: any error,
@@ -329,6 +341,84 @@ namespace NinjaTrader.NinjaScript.Strategies
                 Print("EdgeLogNOISE gate: FAIL-OPEN (" + ex.Message + ") -> " + Qty);
                 return a;
             }
+        }
+
+        private void StartWarmUp()
+        {
+            try
+            {
+                if (IsInStrategyAnalyzer) return;
+                warmUrl = null;
+                if (GateEnabled && !string.IsNullOrEmpty(GateUrl))
+                    warmUrl = new Uri(GateUrl).GetLeftPart(UriPartial.Authority) + "/gate/health";
+                bool minutes = BarsPeriod != null && BarsPeriod.BarsPeriodType == BarsPeriodType.Minute
+                               && BarsPeriod.Value > 0;
+                warmStepTicks = minutes ? BarsPeriod.Value * TimeSpan.TicksPerMinute : 0;
+                lock (warmLock)
+                {
+                    if (warmTimer != null) return;
+                    warmTimer = new System.Threading.Timer(WarmUp, null,
+                        System.Threading.Timeout.Infinite, System.Threading.Timeout.Infinite);
+                    warmTimer.Change(0, System.Threading.Timeout.Infinite);
+                }
+            }
+            catch (Exception ex) { Print("EdgeLogNOISE warm-up not started: " + ex.Message); }
+        }
+
+        private void StopWarmUp()
+        {
+            lock (warmLock)
+            {
+                if (warmTimer == null) return;
+                warmTimer.Dispose();
+                warmTimer = null;
+            }
+        }
+
+        /// <summary>One background pass. Never throws: an escaped exception on a timer
+        /// thread would take NinjaTrader down.</summary>
+        private void WarmUp(object unused)
+        {
+            try
+            {
+                // Compile this class's own methods WITHOUT running them (a no-op once done).
+                foreach (var m in typeof(EdgeLogNOISE).GetMethods(
+                             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static
+                           | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic
+                           | System.Reflection.BindingFlags.DeclaredOnly))
+                    try { System.Runtime.CompilerServices.RuntimeHelpers.PrepareMethod(m.MethodHandle); }
+                    catch { }                            // one method refusing must not skip the rest
+            }
+            catch { }
+            try
+            {
+                if (warmUrl != null)
+                {
+                    var req = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(
+                        warmUrl + "?warm=" + Uri.EscapeDataString(Iso(DateTime.Now)));
+                    req.Method  = "GET";
+                    req.Timeout = 2000;                  // background only: nothing waits on this
+                    req.ReadWriteTimeout = 2000;
+                    req.Proxy   = null;
+                    using (var resp = (System.Net.HttpWebResponse)req.GetResponse())
+                    using (var sr = new System.IO.StreamReader(resp.GetResponseStream()))
+                        JsonRaw(sr.ReadToEnd(), "ok");
+                }
+            }
+            catch { }                                    // service down: AskGate fails open as always
+            try
+            {
+                if (warmStepTicks <= 0) return;          // not a minute chart: the start pass is all
+                long now  = DateTime.UtcNow.Ticks;
+                long due  = (now / warmStepTicks + 1) * warmStepTicks
+                            - WarmLeadSeconds * TimeSpan.TicksPerSecond;
+                if (due - now < TimeSpan.TicksPerSecond) due += warmStepTicks;
+                lock (warmLock)
+                    if (warmTimer != null)
+                        warmTimer.Change((due - now) / TimeSpan.TicksPerMillisecond,
+                                         System.Threading.Timeout.Infinite);
+            }
+            catch { }
         }
 
         /// <summary>Clamp an answer to the most contracts this leg may order right now.
@@ -821,7 +911,10 @@ namespace NinjaTrader.NinjaScript.Strategies
                 EntriesPerDirection = 1;
                 EntryHandling = EntryHandling.AllEntries;
                 IsExitOnSessionCloseStrategy = true;     // engine is flat every session close
-                ExitOnSessionCloseSeconds = 30;
+                // 32, not 30 (2026-12-18): NT starts this 0.0-1.1 s late and then cancels the
+                // stop first (~0.2-0.3 s), so 30 sent the exit up to 1.4 s after 15:59:30.
+                // NOTE a saved row or spec overrides this default.
+                ExitOnSessionCloseSeconds = 32;
                 IsInstantiatedOnEachOptimizationIteration = false;
                 StartBehavior = StartBehavior.WaitUntilFlat;
                 // Lets the watchdog start NOISE with StartBehavior=AdoptAccountPosition when the
@@ -864,8 +957,13 @@ namespace NinjaTrader.NinjaScript.Strategies
                 history   = new List<double[]>();
                 volHist   = new List<double>();
             }
+            else if (State == State.Realtime)
+            {
+                StartWarmUp();
+            }
             else if (State == State.Terminated)
             {
+                StopWarmUp();
                 DumpBlotter();
             }
         }
@@ -1160,7 +1258,8 @@ namespace NinjaTrader.NinjaScript.Strategies
 
             stopPlaced = false; stopLevel = double.NaN;
             adopted = false; foreign = false;
-            if (savedInPos) SaveState(false);
+            // (the flat state file and the heartbeat row are written at the END of this bar,
+            // after any entry order is out -- 2026-12-18)
 
             // ── flat: look for a band-break entry at this bar's close ────────
             // Skipped on the session's first bar and on the session's LAST bar —
@@ -1181,7 +1280,7 @@ namespace NinjaTrader.NinjaScript.Strategies
             // nothing", "NinjaTrader was not running" and "the strategy was disabled" all
             // look identical from the audit's side, and that ambiguity is the whole reason
             // 2026-08-24 took a log grep to explain.
-            LedgerSessionOnce(bandsOk ? "session_start" : "not_warm", barTime);
+            // (Written below, after the entry order.)
             if (!bandsOk)
             {
                 // No noise estimate yet -> no bands -> not one signal all day. A chart loaded
@@ -1257,6 +1356,10 @@ namespace NinjaTrader.NinjaScript.Strategies
                     }
                 }
             }
+
+            // File writes that used to sit in front of the entry order. Neither feeds a decision.
+            if (savedInPos) SaveState(false);
+            LedgerSessionOnce(bandsOk ? "session_start" : "not_warm", barTime);
 
             barOfDay++;
             prevSessionClose = Close[0];
