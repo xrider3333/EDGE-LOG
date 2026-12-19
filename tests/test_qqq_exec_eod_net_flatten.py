@@ -315,7 +315,7 @@ def test_orb_short_against_bigger_noise_long_crosses_10_and_sells_only_the_rest(
     assert [(r["leg"], r["signal_id"], r["shares"]) for r in real] == [("NOISE", noise_base, "16")]
 
 
-# ── same side: nothing to cross, two closing orders, never refused ───────────────────
+# ── same side: nothing to cross, one closing order (board 203), never refused ───────────────────
 
 def test_same_side_legs_are_not_crossed_and_both_close_without_a_refusal(book):
     adapter, fake = book
@@ -329,7 +329,7 @@ def test_same_side_legs_are_not_crossed_and_both_close_without_a_refusal(book):
     qe._close_all(state, cfg, "EOD", None, None, log=NOOP, nowdt=FLAT_AT)
 
     assert sorted((o["side"], o["qty"], o["opening"]) for o in fake.sent[opens_sent:]) == \
-        [("SELL", 10, False), ("SELL", 20, False)]
+        [("SELL", 30, False)]
     assert fake.refused == []
     assert not [r for r in _rows(qe.BROKER_ORDERS_CSV) if r["outcome"] == "NETTED"]
     fake.fill_pending()

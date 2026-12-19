@@ -342,23 +342,22 @@ def test_compare_decisions_treats_a_sub_half_cent_ref_price_gap_as_the_same_deci
     assert "735.66" in detail and "735.6599" in detail
 
 
-def test_compare_decisions_half_a_cent_is_in_whatever_the_float_arithmetic_says():
-    """Exactly half a cent apart is a match however the subtraction rounds in binary:
-    735.70 - 735.695 computes just UNDER 0.005 (passed before only by that luck), and
-    730.19 - 730.185 just OVER it (a false DISAGREEMENT before REF_PRICE_EPS). The live
-    pair 735.66 vs 735.6599 stays a match; a hair over half a cent stays a mismatch."""
-    assert abs(735.70 - 735.695) < css.REF_PRICE_TOLERANCE < abs(730.19 - 730.185)
-    for stream, rest in ((735.70, 735.695), (735.695, 735.70), (730.19, 730.185),
-                         (735.66, 735.6599)):
+def test_compare_decisions_five_cents_is_in_whatever_the_float_arithmetic_says():
+    """board 203 (12-18): the same action priced up to 5 cents apart is agreement -- exactly
+    5 cents too, however the subtraction rounds in binary; a hair over is not."""
+    assert css.REF_PRICE_TOLERANCE == 0.05
+    assert abs(735.70 - 735.65) > css.REF_PRICE_TOLERANCE      # float noise, absorbed by the EPS
+    for stream, rest in ((735.70, 735.65), (735.65, 735.70), (730.19, 730.14),
+                         (735.66, 735.6599), (671.73, 671.71), (676.99, 676.98)):
         match, detail = css.compare_decisions([_ev(stream)], [_ev(rest)])
         assert match is True, (stream, rest, detail)
-    assert css.compare_decisions([_ev(735.70)], [_ev(735.6949)])[0] is False
-    assert css.compare_decisions([_ev(735.66)], [_ev(735.6549)])[0] is False
-    assert css._prices_close("735.70", "735.695") is True
+    assert css.compare_decisions([_ev(735.70)], [_ev(735.6499)])[0] is False
+    assert css.compare_decisions([_ev(671.73)], [_ev(671.57)])[0] is False     # 12-03: 16 cents
+    assert css._prices_close("735.70", "735.65") is True
 
 
 def test_compare_decisions_still_flags_real_price_and_field_differences():
-    assert css.compare_decisions([_ev(735.66)], [_ev(735.65)])[0] is False, "a full cent is real"
+    assert css.compare_decisions([_ev(735.66)], [_ev(735.60)])[0] is False, "6 cents is real"
     assert css.compare_decisions([_ev(735.66)], [_ev(735.6599, side="long")])[0] is False
     assert css.compare_decisions([_ev(735.66)], [_ev(735.6599, size=3.0)])[0] is False
     assert css.compare_decisions([_ev(735.66)], [_ev(735.6599, trade_id="other")])[0] is False
@@ -549,3 +548,94 @@ def test_a_committed_stream_decision_logs_not_taken_once_and_step_does_not_repea
     cs.step(now=later, legs=_legs(), paths=paths, fetch=False)
     assert NOT_TAKEN not in capsys.readouterr().out
     assert [m for m in logs if NOT_TAKEN in m] == [WANT_LINE]
+
+
+# ── one pass, one write, one wake (board 203, 2026-12-18) ─────────────────────────────────
+def _three_legs(bad=None):
+    legs = {k: _leg_cfg() for k in ("LEGA", "LEGB", "LEGC")}
+    if bad:
+        def boom(*a, **k):
+            raise RuntimeError("leg down")
+        mod = types.ModuleType("boom_stub")
+        mod.STRATEGY_NAME, mod.DEFAULT_PARAMS, mod.run_backtest = "BOOM", {}, boom
+        legs[bad] = dict(legs[bad], strategy=mod)
+    return legs
+
+
+def _own(bar4_epoch, close=710.0):
+    return {"time": bar4_epoch, "open": close - 0.5, "high": close + 0.2, "low": close - 0.7,
+            "close": close, "volume": 500.0}
+
+
+def test_all_legs_of_a_bar_are_written_once_and_wake_the_executor_once(tmp_path, monkeypatch):
+    paths, base, bar4_epoch = _setup(tmp_path)
+    cs._write_state({"legs": {k: {"trades": {}, "seeded": True} for k in _three_legs()}}, paths)
+    writes, wakes = [], []
+    real = cs._append_signals
+    monkeypatch.setattr(cs, "_append_signals", lambda ev, p: (writes.append(len(ev)), real(ev, p))[1])
+
+    def on_commit(le):
+        with open(paths["signals_path"], encoding="utf-8", newline="") as f:
+            wakes.append(([k for k, _ in le], [r["leg"] for r in csv.DictReader(f)]))
+    css._handle_handoff_window(_now_after(base), _three_legs(), paths, {}, lambda *_: None,
+                               payload=_own(bar4_epoch), force_live=True, bar_source="ownbar",
+                               on_commit=on_commit)
+    assert writes == [3]
+    assert wakes == [(["LEGA", "LEGB", "LEGC"],) * 2]      # every row is on disk at the one wake
+    st = cs._load_state(paths)["legs"]
+    assert all(st[k]["last_bar_epoch"] == bar4_epoch and len(st[k]["trades"]) == 1 for k in st)
+
+
+def test_a_leg_that_raises_is_left_to_step_and_the_others_commit(tmp_path):
+    paths, base, bar4_epoch = _setup(tmp_path)
+    cs._write_state({"legs": {k: {"trades": {}, "seeded": True} for k in _three_legs()}}, paths)
+    logs = []
+    css._handle_handoff_window(_now_after(base), _three_legs(bad="LEGB"), paths, {}, logs.append,
+                               payload=_own(bar4_epoch), force_live=True, bar_source="ownbar")
+    with open(paths["signals_path"], encoding="utf-8", newline="") as f:
+        assert [r["leg"] for r in csv.DictReader(f)] == ["LEGA", "LEGC"]
+    st = cs._load_state(paths)["legs"]
+    assert st["LEGB"].get("last_bar_epoch") is None and st["LEGC"]["last_bar_epoch"] == bar4_epoch
+    assert any("LEGB" in m and "leg down" in m for m in logs)
+
+
+def test_prewarm_runs_once_before_a_close_and_writes_nothing(tmp_path):
+    paths, base, bar4_epoch = _setup(tmp_path)
+    css._PREWARMED["bar_end"] = None
+    before = {f: open(os.path.join(r, f), "rb").read() for r, _, fs in os.walk(paths["home"]) for f in fs}
+    close = bar4_epoch + 300
+    assert css.prewarm(None, _legs(), paths, lambda *_: None, wall=close - 40) is False
+    assert css.prewarm(None, _legs(), paths, lambda *_: None, wall=close - 20) is True
+    assert css.prewarm(None, _legs(), paths, lambda *_: None, wall=close - 10) is False
+    after = {f: open(os.path.join(r, f), "rb").read() for r, _, fs in os.walk(paths["home"]) for f in fs}
+    assert before == after
+
+
+def test_prewarm_leaves_the_once_a_day_log_marks_alone(tmp_path, monkeypatch):
+    paths, base, bar4_epoch = _setup(tmp_path)
+    css._PREWARMED["bar_end"] = None
+    monkeypatch.setattr(cs, "_HALF_DAY_REFUSAL_LOGGED", {"A": "2026-12-17"})
+    monkeypatch.setattr(css, "_dry_run_decision",
+                        lambda *a, **k: cs._HALF_DAY_REFUSAL_LOGGED.update(A="2026-12-18"))
+    assert css.prewarm(None, _legs(), paths, lambda *_: None, wall=bar4_epoch + 280) is True
+    assert cs._HALF_DAY_REFUSAL_LOGGED == {"A": "2026-12-17"}
+
+
+def test_the_engine_sleep_never_steps_over_the_warm_up():
+    b = 1_800_000_000
+    assert css.prewarm_sleep_cap(b + 250) == 30.0          # close - 50 s -> wake at close - 20 s
+    assert css.prewarm_sleep_cap(b + 281) == 300.0         # past it: the next caps decide
+    for s in range(0, 280):
+        wake = b + s + min(30.0, css.prewarm_sleep_cap(b + s))
+        assert wake <= b + 280
+
+
+def test_one_share_of_rounding_goes_with_the_price_gap():
+    """Review 12-18: shares = whole shares of fixed dollars; 704.21 -> 142, 704.23 -> 141."""
+    def ev(px, sh, side="long"):
+        return [{"event": "ENTRY", "side": side, "ref_time": "t", "ref_price": px, "shares": sh,
+                 "trade_id": "x", "size": 1.0, "keel_size": 1.0}]
+    assert css.compare_decisions(ev(704.21, 142), ev(704.23, 141))[0] is True
+    assert css.compare_decisions(ev(704.21, 142), ev(704.21, 141))[0] is False
+    assert css.compare_decisions(ev(704.21, 142), ev(704.23, 140))[0] is False
+    assert css.compare_decisions(ev(704.21, 142), ev(704.40, 141))[0] is False

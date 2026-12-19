@@ -575,3 +575,114 @@ def test_the_total_cap_room_counts_held_opens(env):
                              nowdt=at(DAY, 10, 50, 1), log=e.log)
         after = qe._broker_total_room()
     assert after[0] == before[0] - 10 and after[1] == before[1] + 10
+
+
+# -- board 203 (2026-12-18, OWNER: orders inside 1 second): the flatten and the stop watch --------
+
+def test_the_end_of_day_flatten_is_one_order(env):
+    e = env
+    three_noise(e)
+    total, start = e.fake.pos, len(e.fake.sent)
+    e.tick(at(DAY, 15, 59, 0))
+    assert e.sent(start) == [("SELL", total)]
+    closes = [r for r in e.broker_rows() if r["intent"] == "CLOSE"]
+    assert [r["leg"] for r in closes] == [leg for _eng, leg in NOISES]
+    assert len(_combined_ids(closes)) == 1 and e.fake.pos == 0 and e.state["legs"] == {}
+
+
+def _stopped(e, side="long", stop=690.0):
+    """three_noise with the engine's stop on each ENTRY row, then one live print on it."""
+    import zoneinfo
+    from api import order_speed
+    e.price = e.fake.fill_px = 700.0
+    rows = [dict(entry(eng, DAY, 10, 45, side, 700.0), stop_px=stop) for eng, _leg in NOISES]
+    e.tick(at(DAY, 10, 50, 1), events=rows)
+    armed = qe._STOP_WATCH.armed()
+    bar_after = datetime(*DAY, 10, 50, tzinfo=zoneinfo.ZoneInfo("America/New_York")).timestamp()
+    assert set(armed) == {leg for _e, leg in NOISES}
+    assert {i["from_epoch"] for i in armed.values()} == {bar_after}
+    e.mp.setattr(qe._STOP_WATCH, "_clock", lambda: bar_after + 60)
+    e.mp.setattr(qe._STOP_WATCH, "on_hit", None)
+    assert order_speed.BAR_S == 300
+    return rows, bar_after + 60
+
+
+def test_a_touched_stop_is_one_order_now_and_the_engine_exit_sends_nothing(env):
+    e = env
+    rows, t = _stopped(e)
+    total, start = e.fake.pos, len(e.fake.sent)
+    e.tick(at(DAY, 10, 51, 0))
+    assert len(e.fake.sent) == start
+    assert len(qe._STOP_WATCH.on_print(689.98, t, 689.97, 689.99, t)) == 3
+    e.price = e.fake.fill_px = 689.95
+    e.tick(at(DAY, 10, 51, 1))
+    assert e.sent(start) == [("SELL", total)] and e.fake.pos == 0
+    assert all(e.lot(leg)["broker_closed"]["ok"] is True for _e, leg in NOISES), "the book waits"
+    closes = [r for r in e.broker_rows() if r["intent"] == "CLOSE"]
+    assert [r["signal_id"] for r in closes] == [_close_id(leg, row) for (_e, leg), row in zip(NOISES, rows)]
+    # nothing more while the bar runs, nor when the engine's own exits arrive
+    qe._STOP_WATCH.on_print(680.0, t, 680.0, 680.1, t)
+    e.tick(at(DAY, 10, 51, 6))
+    e.tick(at(DAY, 10, 55, 1), events=[an_exit(r, DAY, 10, 50, 690.0) for r in rows])
+    assert len(e.fake.sent) == start + 1 and e.state["legs"] == {} and e.fake.pos == 0
+    assert e.adapter.reconcile()["ok"] is True and e.alarms() == []
+
+
+def test_a_stop_close_webull_refuses_stays_with_the_old_path(env):
+    e = env
+    rows, t = _stopped(e)
+    total = e.fake.pos
+    e.fake.refuse_next = [(total, "OPENAPI_TEST_REFUSAL")]
+    qe._STOP_WATCH.on_print(689.98, t, 689.97, 689.99, t)
+    e.tick(at(DAY, 10, 51, 1))
+    assert all(e.lot(leg)["broker_closed"]["ok"] is False for _e, leg in NOISES)
+    for s in range(6, 59, 5):
+        e.tick(at(DAY, 10, 51, s))
+    e.tick(at(DAY, 10, 55, 1), events=[an_exit(r, DAY, 10, 50, 690.0) for r in rows])
+    for s in range(6, 59, 5):
+        e.tick(at(DAY, 10, 55, s))
+    assert e.fake.pos == 0 and e.state["legs"] == {}, "sold once, never twice"
+    sells = sum(int(q) for side, q in e.sent(0) if side == "SELL")
+    assert sells == total, "the engine's exits added no second sell"
+    refused = [r for r in e.broker_rows() if r["intent"] == "CLOSE" and "REFUS" in str(r).upper()]
+    assert len(refused) <= 3, "the stored refusal is not written again at the exit"
+    assert e.books() == {leg: 0 for _e, leg in NOISES}
+
+
+def test_a_stop_close_that_cannot_be_sent_does_not_spin(env):
+    e = env
+    _rows_, t = _stopped(e)
+    e.state["_broker_resend"] = {"x:" + leg: {"leg": leg, "intent": "HOLD", "first_at": 0}
+                                 for _e, leg in NOISES}
+    woken = []
+    e.mp.setattr(qe._STOP_WATCH, "on_hit", woken.append)
+    start = len(e.fake.sent)
+    for _ in range(10):
+        qe._STOP_WATCH.on_print(689.0, t, 689.0, 689.1, t)
+        qe._stop_watch_step(e.state, e.cfg, at(DAY, 10, 51, 1), log=e.log)
+        qe._stop_watch_arm(e.state, e.cfg, at(DAY, 10, 51, 1), True)
+    assert len(woken) == 1 and len(e.fake.sent) == start
+
+
+def test_the_stop_watch_never_acts_on_live_money_or_when_switched_off(env, monkeypatch):
+    e = env
+    _rows_, t = _stopped(e)
+    start = len(e.fake.sent)
+    monkeypatch.setattr(e.adapter, "effective_mode", lambda: ("LIVE", "test"))
+    qe._STOP_WATCH.on_print(689.0, t, 689.0, 689.1, t)
+    qe._stop_watch_step(e.state, e.cfg, at(DAY, 10, 51, 1), log=e.log)
+    assert len(e.fake.sent) == start
+    qe._stop_watch_arm(e.state, dict(e.cfg, stop_watch=False), at(DAY, 10, 51, 1), True)
+    assert qe._STOP_WATCH.armed() == {}
+
+
+def test_slow_reads_stand_aside_while_an_order_may_be_due(env, monkeypatch):
+    e, ran = env, []
+    for name in ("_run_broker_housekeeping", "_maybe_capture_broker_fills",
+                 "_maybe_read_account_equity", "_maybe_run_reprice"):
+        monkeypatch.setattr(qe, name, lambda *a, _n=name, **k: ran.append(_n))
+    now = at(DAY, 10, 50, 1)
+    qe.tick(cfg=e.cfg, state=e.state, now=now, quiet=lambda: True, log=e.log)
+    assert ran == []
+    qe.tick(cfg=e.cfg, state=e.state, now=now, quiet=lambda: False, log=e.log)
+    assert len(ran) == 4

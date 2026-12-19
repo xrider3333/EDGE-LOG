@@ -235,8 +235,9 @@ def test_usable_own_bar_commits_with_ownbar_source_and_wakes_executor(engine, mo
         assert css.handle_ownbar(None, {"NOISE_382": {}}, paths, NOOP, wall=CLOSE + 0.07)
         k = handled[0]
         assert k["force_live"] is True and k["bar_source"] == "ownbar" and k["payload"] == bar
-        k["on_commit"]("NOISE_382", [{"event": "ENTRY"}])
-        assert sock.wait(1.0) == f"NOISE_382:{CLOSE}".encode()
+        k["on_commit"]([("NOISE_382", [{"event": "ENTRY"}]), ("NOISE_555", [{"event": "ENTRY"}])])
+        assert sock.wait(1.0) == f"NOISE_382+NOISE_555:{CLOSE}".encode()
+        assert sock.wait(0.05) is None            # ONE wake for the bar, not one per leg
         # handled once per boundary
         assert css.handle_ownbar(None, {"NOISE_382": {}}, paths, NOOP, wall=CLOSE + 0.2) is False
     finally:
@@ -357,6 +358,89 @@ def test_streamer_waits_for_fifth_minute_evidence_then_falls_back(tmp_path, monk
     assert ownbar.read_handoff(str(tmp_path)) is None   # nothing published while retrying
     p = s._ownbar_pass(CLOSE + 1.0, final=True)
     assert p["ok"] is False and ownbar.NOT_CONFIRMED in p["reason"]
+
+
+def _quiet(s, now, mid=None, spread=0.02):
+    """A live stream (a push just now) with no trade print after the boundary."""
+    import types
+    s._last_print_event_epoch = CLOSE - 0.5
+    s._last_message_epoch = now - 0.05
+    px = s.builders[60]._bars[s.symbols[0]]["close"]
+    s._last_trade = types.SimpleNamespace(price=px)
+    m = px if mid is None else px + mid
+    s._last_quote = types.SimpleNamespace(bid=m - spread / 2, ask=m + spread / 2, epoch=now - 0.05)
+    return px
+
+
+def test_quiet_tape_is_decided_from_the_clock_bar_at_the_first_pass(tmp_path, monkeypatch):
+    """board 203: no print after the boundary used to send the bar to REST, 6-40 s late."""
+    monkeypatch.setenv("EDGELOG_OWNBAR_ENGINE_PORT", str(_free_port()))
+    s = _streamer(tmp_path, CLOSE + 0.31)
+    px = _quiet(s, CLOSE + 0.31)
+    p = s._ownbar_pass(CLOSE + 0.31, final=False)
+    assert p["ok"] is True and p["source"] == "clock" and p["bar"]["close"] == px
+    assert ownbar.read_handoff(str(tmp_path))["bar"]["time"] == B0
+    # a print older than the 2 s limit, on a live stream, is the same case
+    s = _streamer(tmp_path, CLOSE + 0.31)
+    _quiet(s, CLOSE + 0.31)
+    s._last_print_wall = CLOSE - 2.5
+    p = s._ownbar_pass(CLOSE + 0.31, final=False)
+    assert p["ok"] is True and p["source"] == "clock"
+
+
+def test_clock_bar_quote_guard_is_strict_then_wide_then_refuses(tmp_path, monkeypatch):
+    monkeypatch.setenv("EDGELOG_OWNBAR_ENGINE_PORT", str(_free_port()))
+    s = _streamer(tmp_path, CLOSE + 0.31)
+    _quiet(s, CLOSE + 0.31, mid=0.08)                     # quote 8 cents off the last print
+    assert s._ownbar_pass(CLOSE + 0.31, final=False).get("retry") is True
+    p = s._ownbar_pass(CLOSE + 0.46, final=False)
+    assert p["ok"] is True and p["source"] == "clock"
+    s = _streamer(tmp_path, CLOSE + 0.31)
+    _quiet(s, CLOSE + 0.9, mid=0.30)                      # 30 cents: prints are being missed
+    assert s._ownbar_pass(CLOSE + 0.46, final=False).get("retry") is True
+    p = s._ownbar_pass(CLOSE + 1.0, final=True)
+    assert p["ok"] is False and "stalled" in p["reason"] and ownbar.NOT_CONFIRMED in p["reason"]
+
+
+def test_clock_bar_never_replaces_a_dead_or_reconnected_stream(tmp_path, monkeypatch):
+    monkeypatch.setenv("EDGELOG_OWNBAR_ENGINE_PORT", str(_free_port()))
+    s = _streamer(tmp_path, CLOSE + 0.31)
+    _quiet(s, CLOSE - 3)                                  # nothing at all for over 3 s
+    assert s._ownbar_pass(CLOSE + 1.0, final=True)["ok"] is False
+    s = _streamer(tmp_path, CLOSE + 0.31)
+    _quiet(s, CLOSE + 0.31)
+    s._last_connect_epoch = B0 + 10
+    assert s._ownbar_pass(CLOSE + 0.31, final=False)["ok"] is False
+    monkeypatch.setenv("EDGELOG_CLOCKBAR_DECIDE", "0")    # the switch: shadow only again
+    s = _streamer(tmp_path, CLOSE + 0.31)
+    _quiet(s, CLOSE + 0.31)
+    assert s._ownbar_pass(CLOSE + 0.31, final=False).get("retry") is True
+
+
+def test_live_clock_bar_needs_real_prints_and_a_fresh_two_sided_quote(tmp_path, monkeypatch):
+    """Review 12-18: quotes alive while the trade feed is dead is not a quiet tape."""
+    monkeypatch.setenv("EDGELOG_OWNBAR_ENGINE_PORT", str(_free_port()))
+    now = CLOSE + 0.46
+
+    def run(break_it):
+        s = _streamer(tmp_path, now)
+        _quiet(s, now)
+        s._last_print_wall = now - 3.0
+        break_it(s)
+        return s._ownbar_pass(CLOSE + 1.0, final=True)
+    assert run(lambda s: None)["source"] == "clock"
+    for break_it, why in (
+            (lambda s: setattr(s, "_last_print_wall", now - 181), "no trade print for over 8s"),
+            (lambda s: setattr(s._last_quote, "bid", 0.0), "no two-sided quote"),
+            (lambda s: setattr(s, "_last_quote", None), "no two-sided quote"),
+            (lambda s: setattr(s._last_quote, "epoch", now - 30), "quote over 3s old")):
+        p = run(break_it)
+        assert p["ok"] is False and why in p["reason"], p["reason"]
+    mins = _minutes()
+    args = (B0, now, now - 1, 100.0, 100.02, now)
+    assert ownbar.clock_live_refusal(mins, *args) is None
+    mins.pop(B0 + 120)
+    assert "minute 3/5" in ownbar.clock_live_refusal(mins, *args)
 
 
 def test_fifth_minute_evidence_print_or_rolled_builder(tmp_path):

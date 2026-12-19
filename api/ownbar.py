@@ -12,8 +12,8 @@ under its one-engine-per-host lock, the executor owns the stream and the order a
     ohlc_stream/QQQ_5m_ownbar.json and sends one UDP datagram to the engine (ENGINE_PORT).
   * edgelog-cloud-signal (cloud_signal_thread): sleeps on that UDP socket instead of
     time.sleep, so it wakes within ~1 ms; api/cloud_signal_stream.py runs the SAME engine
-    path step() uses on the own bar, commits rows to signals.csv per leg, and sends one UDP
-    datagram per committed leg to the executor (EXEC_PORT).
+    path step() uses on the own bar, commits every leg's rows to signals.csv in one write, and
+    sends ONE UDP datagram to the executor (EXEC_PORT): legs of one side leave as one order.
   * edgelog-qqq-exec's _wait_next_tick sleeps on its own UDP socket in the post-close
     window, so it reads signals.csv and sends at once.
   UDP on 127.0.0.1 is fire-and-forget: a lost datagram only costs the old 0.25 s polls.
@@ -61,6 +61,50 @@ def grace_s():
 # VERIFIER 11-21: no proof the 5th minute is complete by boundary + CONFIRM_BY_S -> REST
 CONFIRM_BY_S = 1.0
 NOT_CONFIRMED = "last 1m bar not confirmed closed"
+
+
+# CLOCK BAR LIVE (board 203, owner GO 2026-12-18). 14 shadow sessions: the own bar was not usable
+# at its first pass on 318 of 1,092 bars (a quiet tape: no print just after the boundary), and the
+# clock bar of the same moment closed within 1 cent of the official bar on 268 of the 272 it built.
+# So a bar the trade tape cannot confirm is decided from the clock bar, not from REST 6-40 s later.
+# The quote guard is strict at the first pass and widens to CLOCK_WIDE_TOL from +CLOCK_WIDE_S.
+# REVIEW 12-18: a quote feed that lives while the trade feed is dead must not pass for a quiet tape.
+# So a LIVE clock bar also needs a print in every one of its five minutes, the last one at most
+# CLOCK_PRINT_AGE_S old (the 272 shadow bars: 7.7 s at worst), and a two-sided quote at most
+# CLOCK_QUOTE_AGE_S old to hold the last price against.
+CLOCK_WIDE_S = 0.45
+CLOCK_WIDE_TOL = 0.10
+CLOCK_PRINT_AGE_S = 8.0
+CLOCK_QUOTE_AGE_S = 3.0
+
+
+def clock_enabled():
+    """EDGELOG_CLOCKBAR_DECIDE=0 switches the clock bar back to shadow. Default ON."""
+    return str(os.environ.get("EDGELOG_CLOCKBAR_DECIDE", "1")).strip().lower() in (
+        "1", "true", "on", "yes")
+
+
+def clock_live_refusal(minutes, bar_start, now, last_print_epoch, bid, ask, quote_epoch):
+    """None when the clock bar may be traded on, else why not (the shadow row is logged either
+    way). Pure."""
+    for k in range(5):
+        m = minutes.get(bar_start + MINUTE * k)
+        if m is None or not _minute_ok(m):
+            return f"minute {k + 1}/5 has no real prints"
+    if last_print_epoch is None or now - last_print_epoch > CLOCK_PRINT_AGE_S:
+        return f"no trade print for over {CLOCK_PRINT_AGE_S:g}s"
+    if not bid or not ask or not 0 < bid <= ask:
+        return "no two-sided quote"
+    if quote_epoch is None or abs(now - quote_epoch) > CLOCK_QUOTE_AGE_S:
+        return f"quote over {CLOCK_QUOTE_AGE_S:g}s old"
+    return None
+
+
+def clock_may_replace(reason):
+    """The own-bar refusals a live, quiet stream produces. Every other one (not connected,
+    reconnected inside the bar, a minute missing) stays a refusal."""
+    r = str(reason or "")
+    return r.startswith(NOT_CONFIRMED) or r.startswith("stream stale: last QQQ print")
 
 
 def engine_port():
@@ -149,10 +193,9 @@ def fold_own_bar(minutes, bar_start, now, last_update_epoch, connected, connect_
     return bar, "ok"
 
 
-# -- CLOCK-CLOSE SHADOW (board 203, owner GO 11-30) ----------------------------------------
-# SHADOW ONLY: logged beside the REST final bar for 10 sessions (BAR FINAL GATE) before it may
-# drive anything. Liveness = ANY push on the socket (quote / snapshot / tick), not only trade
-# prints, so a quiet tape is told apart from a dead stream. Nothing here is read by orders.
+# -- CLOCK BAR (board 203: shadow from 11-30, LIVE from 12-18 -- see CLOCK BAR LIVE above) ----
+# Liveness = ANY push on the socket (quote / snapshot / tick), not only trade prints, so a quiet
+# tape is told apart from a dead stream. Still logged once per bar beside the own bar.
 ALIVE_S = 2.0
 GAP_EDGES = (0.5, 1.0, 2.0, 3.0, 5.0, 10.0)
 
@@ -165,11 +208,12 @@ def gap_bucket(gap):
 
 
 def fold_clock_bar(minutes, bar_start, now, last_any_epoch, connected, connect_epoch,
-                   last_price=None, quote_mid=None, quote_spread=None, alive_s=ALIVE_S):
+                   last_price=None, quote_mid=None, quote_spread=None, alive_s=ALIVE_S,
+                   extra_tol=0.01):
     """(bar, reason) for the CLOCK close: alive (any push within alive_s) -> fold the five
     minutes, a minute with no print carried flat at the prior close with volume 0 (a quiet
     minute IS flat); nothing for alive_s -> None 'stream dead'. Stall guard: if the QQQ quote
-    mid sits more than one spread + 1 cent away from the last trade price, prints are
+    mid sits more than one spread + `extra_tol` (1 cent) away from the last trade price, prints are
     probably being missed -> None. Pure."""
     if not connected:
         return None, "stream not connected"
@@ -180,7 +224,7 @@ def fold_clock_bar(minutes, bar_start, now, last_any_epoch, connected, connect_e
     if connect_epoch is None or connect_epoch > bar_start:
         return None, "stream (re)connected inside this bar -- partial"
     if last_price is not None and quote_mid is not None:
-        tol = (quote_spread or 0.0) + 0.01
+        tol = (quote_spread or 0.0) + float(extra_tol)
         if abs(float(quote_mid) - float(last_price)) > tol + 1e-9:
             return None, (f"trade topic stalled? quote mid {quote_mid:.3f} vs last print "
                           f"{last_price:.3f} (tol {tol:.3f})")

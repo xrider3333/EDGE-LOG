@@ -67,6 +67,7 @@ import os
 import time
 
 from api import cloud_signal as cs                                          # noqa: E402
+from api import leg_memo                                                    # noqa: E402
 from api import webull_stream as _wstream                                   # noqa: E402
 
 # How long after each 5m boundary a fresh stream bar is still worth acting on -- design
@@ -329,7 +330,13 @@ def _canonical_events(events):
 # 730.19 - 730.185 to 0.0050000000001091 (out). REF_PRICE_EPS absorbs that representation
 # error (a billionth of a dollar, far below any real price step), so half a cent is always in
 # and 0.0051 is always out, whatever the two prices are.
-REF_PRICE_TOLERANCE = 0.005
+#
+# FIVE CENTS (board 203, owner GO 2026-12-18): a trip sends the leg back to REST bars for the rest
+# of the day (orders 6-40 s late). On 12-14 and 12-17 it tripped on the SAME action priced 2 and 1
+# cents apart. 560 of 568 own bars closed within 5 cents of the official one, so a price gap up
+# to 5 cents on the same action, side, size and trade is agreement; a different action, or a
+# bigger gap (12-03: 16 cents), still trips and pages.
+REF_PRICE_TOLERANCE = 0.05
 REF_PRICE_EPS = 1e-9
 _REF_PRICE_AT = _DECISION_FIELDS.index("ref_price")
 
@@ -341,8 +348,22 @@ def _prices_close(a, b):
         return a == b
 
 
+_SHARES_AT = _DECISION_FIELDS.index("shares")
+
+
+def _shares_close(a, b, pa, pb):
+    """Shares = whole shares of a fixed dollar amount, so a cent on the price can move them by
+    one: that is the price gap again, not a second difference."""
+    try:
+        return a == b or (pa != pb and abs(float(a) - float(b)) <= 1.0)
+    except (TypeError, ValueError):
+        return a == b
+
+
 def _same_event(ea, eb):
-    return all(_prices_close(x, y) if i == _REF_PRICE_AT else x == y
+    pa, pb = ea[_REF_PRICE_AT], eb[_REF_PRICE_AT]
+    return all(_prices_close(x, y) if i == _REF_PRICE_AT
+               else _shares_close(x, y, pa, pb) if i == _SHARES_AT else x == y
                for i, (x, y) in enumerate(zip(ea, eb)))
 
 
@@ -484,82 +505,101 @@ def _handle_handoff_window(now, five_m_legs, paths, stream_cfg, log, state=None,
         # snapshot (would roll state.json back and double-write signals.csv): shadow only.
         want_live = False
 
-    state_changed = False
-    keel_events = []          # committed rows for the KEEL entry note, AFTER the loop
+    keel_events = []          # committed rows for the KEEL entry note, after the commit
     arrays_memo = {}          # one closed_arrays per warm-up for this bar (FAST NOISE)
-    for leg_key, cfg in five_m_legs.items():
-        if already_shadowed(paths, leg_key, bar_epoch):
-            continue
-        if state is None:
-            state = cs._load_state(paths)
-            state.setdefault("legs", {})
-        leg_state = state["legs"].setdefault(leg_key, {"trades": {}})
-        if leg_state.get("last_bar_epoch") == bar_epoch:
-            continue   # this leg already has a real decision for this bar
-        if _daily_cache_may_still_change(cfg, now, paths):
-            # real `now`, not effective_now: the question is whether step() on THIS tick
-            # (or a later one today) may still rewrite QQQ_1d.csv -- see the helper.
-            if _DAILY_GATE_LOGGED.get(leg_key) != bar_epoch:
-                _DAILY_GATE_LOGGED[leg_key] = bar_epoch
-                log(f"[cloud-signal-stream] {leg_key} @ {bar_epoch}: no stream decision -- "
-                   "QQQ daily cache not yet refreshed today (vol_prior_ranges); classic "
-                   "step() decides this bar")
-            continue
-        baseline = copy.deepcopy(leg_state)
-        not_taken = []        # "not taken: the market is closed" lines -- logged on commit only
-        stages = {"start_ms": (time.perf_counter() - t_pass0) * 1000}
-        events, mutated = _dry_run_decision(leg_key, cfg, augmented, effective_now, leg_state,
-                                            bar_source, log, paths=paths,
-                                            not_taken_log=not_taken.append,
-                                            arrays_memo=arrays_memo, stages=stages)
-        if stage_out is not None:
-            stage_out[leg_key] = stages
-        if events is None:
-            continue
-        committed = False
-        levels = any(str(e.get("event") or "").upper() == "LEVELS" for e in events)
-        if want_live and levels:
-            # RESTING LEVELS (2026-09-29 review): a bar that moves a resting stop (a LEVELS
-            # row) is never committed from the stream close -- if REST's close for the same
-            # bar did not arm breakeven, the live stop would move while the backtest kept
-            # its stop, and rec["be_emitted"] would block the correction. REST step()
-            # decides this bar (a breakeven move can wait the few seconds).
-            log(f"[cloud-signal-stream] {leg_key} @ {bar_epoch}: stream decision carries a "
-               f"LEVELS row -- not fired live; classic step() decides this bar")
-        elif want_live and not _is_disagreement_tripped(paths, leg_key, today):
-            mutated["last_bar_epoch"] = bar_epoch
-            state["legs"][leg_key] = mutated
-            cs._append_signals(events, paths)
-            if on_commit is not None and events:
-                try:
-                    on_commit(leg_key, events)   # OWN-BAR: wake the executor per leg
-                except Exception:
-                    pass
+    # ONE PASS, ONE WRITE, ONE WAKE (board 203, owner 2026-12-18 "anything over 1 second is
+    # unacceptable"): every leg is decided first, then all rows are appended in one write and the
+    # executor is woken once. Committed leg by leg, the first leg's order held the executor for
+    # Webull's answer (0.2-1.7 s) while the next legs waited: the third NOISE leg left 2-3 s
+    # after the bar end. Together, legs of one side leave as ONE order. A leg whose decision
+    # raises is left to step() alone; the others still commit.
+    done = []                 # one dict per decided leg, in leg order
+    leg_memo.prepare([c.get("strategy") for c in five_m_legs.values()], log=log)
+    with leg_memo.shared_pass():
+        for leg_key, cfg in five_m_legs.items():
+            if already_shadowed(paths, leg_key, bar_epoch):
+                continue
+            if state is None:
+                state = cs._load_state(paths)
+                state.setdefault("legs", {})
+            leg_state = state["legs"].setdefault(leg_key, {"trades": {}})
+            if leg_state.get("last_bar_epoch") == bar_epoch:
+                continue   # this leg already has a real decision for this bar
+            if _daily_cache_may_still_change(cfg, now, paths):
+                # real `now`, not effective_now: the question is whether step() on THIS tick
+                # (or a later one today) may still rewrite QQQ_1d.csv -- see the helper.
+                if _DAILY_GATE_LOGGED.get(leg_key) != bar_epoch:
+                    _DAILY_GATE_LOGGED[leg_key] = bar_epoch
+                    log(f"[cloud-signal-stream] {leg_key} @ {bar_epoch}: no stream decision -- "
+                       "QQQ daily cache not yet refreshed today (vol_prior_ranges); classic "
+                       "step() decides this bar")
+                continue
+            d = {"leg": leg_key, "cfg": cfg, "baseline": copy.deepcopy(leg_state),
+                 "not_taken": [],   # "not taken: the market is closed" lines -- on commit only
+                 "stages": {"start_ms": (time.perf_counter() - t_pass0) * 1000}}
+            try:
+                d["events"], d["mutated"] = _dry_run_decision(
+                    leg_key, cfg, augmented, effective_now, leg_state, bar_source, log,
+                    paths=paths, not_taken_log=d["not_taken"].append, arrays_memo=arrays_memo,
+                    stages=d["stages"])
+            except Exception as e:
+                log(f"[cloud-signal-stream] {leg_key} @ {bar_epoch}: stream decision failed "
+                   f"({type(e).__name__}: {e}) -- classic step() decides this bar")
+                continue
+            if stage_out is not None:
+                stage_out[leg_key] = d["stages"]
+            if d["events"] is None:
+                continue
+            levels = any(str(e.get("event") or "").upper() == "LEVELS" for e in d["events"])
+            d["commit"] = False
+            if want_live and levels:
+                # RESTING LEVELS (2026-09-29 review): a bar that moves a resting stop (a LEVELS
+                # row) is never committed from the stream close -- if REST's close for the same
+                # bar did not arm breakeven, the live stop would move while the backtest kept
+                # its stop, and rec["be_emitted"] would block the correction. REST step()
+                # decides this bar (a breakeven move can wait the few seconds).
+                log(f"[cloud-signal-stream] {leg_key} @ {bar_epoch}: stream decision carries a "
+                   f"LEVELS row -- not fired live; classic step() decides this bar")
+            elif want_live and not _is_disagreement_tripped(paths, leg_key, today):
+                d["commit"] = True
+            elif want_live:
+                log(f"[cloud-signal-stream] {leg_key}: stream decision computed but not fired "
+                   f"live -- disagreement latch tripped today ({today})")
+            done.append(d)
+    live = [d for d in done if d["commit"]]
+    decided_epoch = _wall_now() if bar_source == "ownbar" else now.timestamp()
+    if live:
+        rows = [e for d in live for e in d["events"]]
+        cs._append_signals(rows, paths)
+        if on_commit is not None and rows:
+            try:
+                on_commit([(d["leg"], d["events"]) for d in live if d["events"]])
+            except Exception:
+                pass
+        for d in live:
+            d["mutated"]["last_bar_epoch"] = bar_epoch
+            state["legs"][d["leg"]] = d["mutated"]
+        state["generated_at"] = now.isoformat()
+        cs._write_state(state, paths)
+    for d in done:
+        leg_key = d["leg"]
+        if d["commit"]:
             # KEEL ENTRY EXTRAS (MANAGER #76): a committed stream ENTRY is the leg's real
             # entry (step() will not emit it again), so its KEEL log line / size-diff alert
-            # goes out from here -- after the loop and the state write, see below
-            keel_events.extend(events)
-            state_changed = True
-            committed = True
+            # goes out from here -- after the state write, see below
+            keel_events.extend(d["events"])
             log(f"[cloud-signal-stream] LIVE from the stream: {leg_key} @ {bar_epoch} -- "
-               f"{len(events)} event(s), bar_source={bar_source}")
-            for line in not_taken:   # this commit IS the leg's real decision (see above)
+               f"{len(d['events'])} event(s), bar_source={bar_source}")
+            for line in d["not_taken"]:   # this commit IS the leg's real decision (see above)
                 log(line)
             # LATE SKIPS ARE NEVER SILENT (owner 2026-10-14): the dry run could not page
             # (fetch=False) and step() never re-diffs this bar -- the commit pages instead
-            cs._push_committed_late_skips(leg_key, cfg, baseline, mutated, effective_now,
-                                          paths=paths, log=log)
-        elif want_live:
-            log(f"[cloud-signal-stream] {leg_key}: stream decision computed but not fired "
-               f"live -- disagreement latch tripped today ({today})")
-        record_shadow_decision(paths, leg_key, bar_epoch, events, bar, baseline,
-                               _wall_now() if bar_source == "ownbar" else now.timestamp(),
-                               committed, log=log, source=bar_source)
+            cs._push_committed_late_skips(leg_key, d["cfg"], d["baseline"], d["mutated"],
+                                          effective_now, paths=paths, log=log)
+        record_shadow_decision(paths, leg_key, bar_epoch, d["events"], bar, d["baseline"],
+                               decided_epoch, d["commit"], log=log, source=bar_source)
         log(f"[cloud-signal-stream] shadow: {leg_key} stream decision @ {bar_epoch} -> "
-           f"{len(events)} event(s)")
-    if state_changed:
-        state["generated_at"] = now.isoformat()
-        cs._write_state(state, paths)
+           f"{len(d['events'])} event(s)")
     if keel_events:
         # once, after every leg is committed and state.json is written, and the push on a
         # daemon thread -- a slow ntfy can never delay another leg's row or the state write.
@@ -771,13 +811,16 @@ def handle_ownbar(now, five_m_legs, paths, log, wall=None):
 
     stage_out = {}
 
-    def _wake_exec(leg_key, events):
-        ob.wake(ob.exec_port(), f"{leg_key}:{bar_end}".encode())
+    def _wake_exec(legs_events):
+        names = "+".join(k for k, _ in legs_events)
+        ob.wake(ob.exec_port(), f"{names}:{bar_end}".encode())
         t_now = _t.time()
-        log(f"[cloud-signal-stream] own bar {leg_key} @ close {bar_end}: decided "
-            f"{(t_now - bar_end) * 1000:.0f} ms after bar end "
-            f"(decision {(t_now - t_dec0) * 1000:.0f} ms), executor woken"
-            f"{_stage_text(stage_out.get(leg_key), t_dec0 - bar_end, t_now - t_dec0)}")
+        src = " (clock bar)" if payload.get("source") == "clock" else ""
+        for leg_key, _ in legs_events:
+            log(f"[cloud-signal-stream] own bar{src} {leg_key} @ close {bar_end}: decided "
+                f"{(t_now - bar_end) * 1000:.0f} ms after bar end "
+                f"(decision {(t_now - t_dec0) * 1000:.0f} ms), executor woken"
+                f"{_stage_text(stage_out.get(leg_key), t_dec0 - bar_end, t_now - t_dec0)}")
 
     # EXEC LEGS OFF (GO 2026-11-25): a leg the executor has off sends no order -- not decided
     # here; step() decides it on the REST bar (its ledger rows unchanged, just later)
@@ -794,6 +837,72 @@ def handle_ownbar(now, five_m_legs, paths, log, wall=None):
     _handle_handoff_window(now, five_m_legs, paths, {}, log, payload=bar, force_live=True,
                            bar_source="ownbar", on_commit=_wake_exec, stage_out=stage_out)
     return True
+
+
+# WARM UP (board 203, 2026-12-18): the first own-bar pass after a KEEL rebuild or a restart read the
+# model files and imported sklearn ON the bar (+0.3-0.5 s on the day's first entry). One throwaway
+# pass before each close keeps code, files and caches hot. Reads only: the dry run works on copies
+# and its result is dropped. It ends well before the close: the same thread decides the own bar.
+PREWARM_FROM_S, PREWARM_AT_S, PREWARM_TO_S = 36.0, 20.0, 13.0
+_PREWARMED = {"bar_end": None}
+
+
+def prewarm_sleep_cap(wall):
+    """Seconds to the next close - PREWARM_AT_S, so the engine's 30 s sleep cannot step over it."""
+    return max(0.05, (float(wall) // 300 + 1) * 300 - PREWARM_AT_S - float(wall)) \
+        if 300 - float(wall) % 300 > PREWARM_AT_S else 300.0
+
+
+def _once_a_day_marks():
+    """The engine's "already logged today" marks: a silent pass must not use them up."""
+    return copy.deepcopy((cs._HALF_DAY_REFUSAL_LOGGED, cs._DAILY_CALIBRATION_LOG,
+                          cs._VOL_WINDOW_STASH))
+
+
+def _restore_marks(marks):
+    for d, old in zip((cs._HALF_DAY_REFUSAL_LOGGED, cs._DAILY_CALIBRATION_LOG,
+                       cs._VOL_WINDOW_STASH), marks):
+        d.clear()
+        d.update(old)
+
+
+def prewarm(now, five_m_legs, paths, log, wall=None):
+    """One throwaway decision pass PREWARM_FROM_S..PREWARM_TO_S before a 5m close, once per
+    close. True when it ran. Never raises."""
+    marks = None
+    try:
+        wall = time.time() if wall is None else wall
+        bar_end = (int(wall // 300) + 1) * 300
+        if not PREWARM_TO_S <= bar_end - wall <= PREWARM_FROM_S \
+                or _PREWARMED["bar_end"] == bar_end or not _rth_bar(bar_end - 300):
+            return False
+        _PREWARMED["bar_end"] = bar_end
+        quiet = lambda *a, **k: None
+        marks = _once_a_day_marks()
+        df = cs.historical_bars("5m", paths)
+        if df is None or not len(df):
+            return False
+        eff = _effective_now_for_bar(int(df["time"].iloc[-1]) + cs.TIMEFRAME_SECONDS["5m"],
+                                     cs.CLOSE_GRACE_SECONDS)
+        legs_state = (cs._load_state(paths).get("legs") or {})
+        memo = {}
+        leg_memo.prepare([c.get("strategy") for c in five_m_legs.values()], log=log)
+        with leg_memo.shared_pass():
+            for k, cfg in five_m_legs.items():
+                _dry_run_decision(k, cfg, df, eff, legs_state.get(k) or {"trades": {}}, "ownbar",
+                                  quiet, paths=paths, arrays_memo=memo)
+                arrays = memo.get(cs.leg_warmup_sessions(cfg))
+                if cfg.get("keel") and arrays is not None:
+                    last = len(arrays["close"]) - 1
+                    cs._keel_size_for_entry(cfg["keel"], arrays, last,
+                                            arrays["index"][last].isoformat(), log=quiet)
+        return True
+    except Exception as e:
+        log(f"[cloud-signal-stream] warm-up pass failed (non-fatal): {type(e).__name__}: {e}")
+        return False
+    finally:
+        if marks is not None:
+            _restore_marks(marks)
 
 
 def _ownbar_audit(paths, leg_key, bar_epoch, rec, rest_bar, rest_events, match, detail, log):
@@ -843,7 +952,8 @@ def run_stream_aware_step(now=None, legs=None, paths=None, fetch=True, warnings=
                        if v.get("timeframe") == "5m" and v.get("runner") != cs.DIP_RUNNER}
         try:
             if five_m_legs and not cs.bar_cache_refusal("5m", paths):
-                handle_ownbar(now, five_m_legs, paths, log)
+                if not handle_ownbar(now, five_m_legs, paths, log):
+                    prewarm(now, five_m_legs, paths, log)
         except Exception as e:
             log(f"[cloud-signal-stream] own-bar pass failed (REST path decides): "
                f"{type(e).__name__}: {e}")

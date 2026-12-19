@@ -8396,6 +8396,8 @@ def _engine_thread_body(stop=None, log=print):
         if in_session:
             try:                         # CLOSEFETCH: never sleep through a bar's fast window
                 sleep_s = min(sleep_s, close_clock.sleep_cap(_dt.datetime.now(tz=_zi(TZ))))
+                if _stream_mod is not None:      # board 203: be awake for the warm-up pass
+                    sleep_s = min(sleep_s, _stream_mod.prewarm_sleep_cap(_time.time()))
             except Exception:
                 pass
         _engine_sleep(sleep_s, in_session)

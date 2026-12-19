@@ -345,7 +345,9 @@ def test_orb_and_enguq_long_at_flat_by_survive_webull_s_duplicate_order_check(ac
 
     fake.async_fills = True                    # the first SELL is still working at Webull
     flat_at = _at(15, 59, 1)
-    qe._close_all(state, _cfg(), "EOD", None, None, log=NOOP, nowdt=flat_at)
+    # one order a leg (combined_orders off): the case the re-send queue still has to carry
+    qe._close_all(state, dict(_cfg(), combined_orders=False), "EOD", None, None, log=NOOP,
+                  nowdt=flat_at)
     assert _orders(fake, n) == [("SELL", 10)], "ORB's SELL 10 went out"
     assert fake.refused == [("SELL", 10, "OPENAPI_ORDER_RISK_RULE_DUPLICATE_ORDER_CHECK")], \
         "ENGU-Q's identical SELL 10 in the same instant is Webull's duplicate"
@@ -361,6 +363,20 @@ def test_orb_and_enguq_long_at_flat_by_survive_webull_s_duplicate_order_check(ac
     fake.fill_pending()
     assert fake.pos == 0 and _books(adapter) == {"ORB": 0, "ENGUQ": 0}
     assert state.get("_broker_resend") == {}
+
+
+def test_orb_and_enguq_long_at_flat_by_close_as_one_order(account):
+    """board 203 (2026-12-18): the flatten is one order, so there is no identical twin to refuse."""
+    adapter, fake, _clock = account
+    state = {"legs": {}, "events": [], "_px_source": "test"}
+    _route(state, _entry("ORB_R6", "09:45", "long"), _at(9, 50, 10))
+    _route(state, _entry("ENGUQ_335", "10:31", "long"), _at(10, 32, 5))
+    n = len(fake.sent)
+    fake.async_fills = True
+    qe._close_all(state, _cfg(), "EOD", None, None, log=NOOP, nowdt=_at(15, 59, 0))
+    assert _orders(fake, n) == [("SELL", 20)] and fake.refused == []
+    fake.fill_pending()
+    assert fake.pos == 0 and _books(adapter) == {"ORB": 0, "ENGUQ": 0} and state["legs"] == {}
 
 
 # ── 5. refused by the session window: nothing sent, ONE plain log line ──────────────────

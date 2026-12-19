@@ -767,6 +767,9 @@ class WebullBarStreamer:
         # never a quote/snapshot), and that print's own event epoch. The 2 s rule reads these.
         self._last_print_wall = None
         self._last_print_event_epoch = None
+        # STOP WATCH (board 203): on_print(price, event_epoch, bid, ask, quote_epoch) for every
+        # regular-session TRADE print, on the feed's own thread -- see api/order_speed.py
+        self.on_print = None
         # board 203 CLOCK-CLOSE SHADOW (log only): print-gap histogram per 5m bar, and which
         # symbol label the pushes carry (proof needed before SPY/TQQQ join the subscription --
         # the decoders stamp every push as symbols[0] today).
@@ -819,9 +822,10 @@ class WebullBarStreamer:
         if update.price is None:
             return
 
+        is_print = topic == "tick" or (topic != "snapshot" and hasattr(payload, "get_volume"))
         with self._lock:
             self._last_trade = update
-            if topic == "tick" or (topic != "snapshot" and hasattr(payload, "get_volume")):
+            if is_print:
                 # board 203 print-gap log (shadow): gap since the previous QQQ trade print
                 if self._last_print_wall is not None:
                     self._gap_hist[_ob_gap_bucket(now - self._last_print_wall)] = (
@@ -833,6 +837,13 @@ class WebullBarStreamer:
         if not is_regular_session(update.trading_session, update.epoch):
             return   # extended-hours (or otherwise non-RTH) print: seen in last_trade(),
                      # but must never enter an RTH bar (crowned configs are regular-session only)
+        if is_print and self.on_print is not None:
+            q = self._last_quote
+            try:
+                self.on_print(update.price, update.epoch, getattr(q, "bid", None),
+                              getattr(q, "ask", None), getattr(q, "epoch", None))
+            except Exception as e:
+                self.log(f"[webull-stream] print hook failed: {type(e).__name__}: {e}")
         with self._lock:
             for secs, builder in self.builders.items():
                 closed = builder.ingest(update)
@@ -1020,6 +1031,22 @@ class WebullBarStreamer:
             return True
         return cur is not None and int(cur["time"]) >= int(bar_end)
 
+    def _clock_bar(self, now, bar_start, wide=False):
+        """(bar, reason): ownbar.fold_clock_bar off this stream's own state. `wide` = the
+        looser quote guard (ownbar.CLOCK_WIDE_TOL)."""
+        from api import ownbar
+        with self._lock:
+            last_any = self._last_message_epoch
+            lt, lq = self._last_trade, self._last_quote
+        mid = spread = None
+        if lq is not None and lq.bid is not None and lq.ask is not None:
+            mid, spread = (lq.bid + lq.ask) / 2.0, max(0.0, lq.ask - lq.bid)
+        return ownbar.fold_clock_bar(
+            self.own_minutes(bar_start), bar_start, now, last_any, self._client is not None,
+            self._last_connect_epoch, last_price=(lt.price if lt is not None else None),
+            quote_mid=mid, quote_spread=spread,
+            extra_tol=ownbar.CLOCK_WIDE_TOL if wide else 0.01)
+
     def _ownbar_pass(self, now=None, final=True):
         """Fold the 5m bar that just closed, publish it (or why not) and wake the engine.
         Returns the payload. Never raises."""
@@ -1035,20 +1062,41 @@ class WebullBarStreamer:
                 self.own_minutes(bar_start), bar_start, now, self._last_print_wall,
                 self._client is not None, self._last_connect_epoch,
                 fifth_closed=self.fifth_minute_closed(bar_end))
-            if bar is None and not final and reason.startswith(ownbar.NOT_CONFIRMED):
-                # board 203 SHADOW: the clock-close bar, once per bar, at the FIRST pass
-                # (boundary + grace) -- the time it would decide at. Logged only.
-                self._clock_shadow_pass(now, bar_start, bar_end, {"ok": False, "reason": reason})
+            own_reason, source = reason, "own"
+            if bar is None and ownbar.clock_enabled() and ownbar.clock_may_replace(reason):
+                # CLOCK BAR LIVE (board 203, owner GO 12-18): a quiet tape, not a dead stream
+                wide = now - bar_end >= ownbar.CLOCK_WIDE_S
+                cbar, creason = self._clock_bar(now, bar_start, wide=wide)
+                with self._lock:
+                    lq = self._last_quote
+                why = ownbar.clock_live_refusal(
+                    self.own_minutes(bar_start), bar_start, now, self._last_print_wall,
+                    getattr(lq, "bid", None), getattr(lq, "ask", None),
+                    getattr(lq, "epoch", None))
+                if why:
+                    cbar, creason = None, why
+                if cbar is not None:
+                    bar, reason, source = cbar, f"clock bar ({own_reason})", "clock"
+                else:
+                    reason = f"{own_reason}; clock bar: {creason}"
+            if bar is None and not final and (
+                    own_reason.startswith(ownbar.NOT_CONFIRMED)
+                    or (ownbar.clock_enabled() and ownbar.clock_may_replace(own_reason))):
+                # board 203: the clock bar's own log row, once per bar, at the FIRST pass
+                self._clock_shadow_pass(now, bar_start, bar_end,
+                                        {"ok": False, "reason": own_reason})
                 return {"retry": True, "reason": reason}
             payload = {"bar_start": bar_start, "bar_end": bar_end, "ok": bar is not None,
-                       "reason": reason, "bar": bar, "built_ts": now,
+                       "reason": reason, "bar": bar, "built_ts": now, "source": source,
                        "last_print_age_s": (None if self._last_print_wall is None
                                             else round(now - self._last_print_wall, 3))}
             ownbar.write_handoff(self.handoff_home or edgelog_home(), payload)
             ownbar.wake(ownbar.engine_port(), str(bar_end).encode())
             # board 203 SHADOW (after the hand-off + wake, so the live path never waits on it;
             # once per bar -- a retried bar was already logged at its first pass)
-            self._clock_shadow_pass(now, bar_start, bar_end, payload)
+            self._clock_shadow_pass(now, bar_start, bar_end,
+                                    {"ok": payload["ok"] and source == "own",
+                                     "reason": own_reason})
             if bar is None:
                 self.log(f"[webull-stream] own bar @ {bar_start} NOT usable: {reason} -- "
                          "REST path decides this bar")

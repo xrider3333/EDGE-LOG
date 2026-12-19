@@ -8,10 +8,10 @@ reply already holds the just-closed 5m bar, final, at close+0.77 s.
 Two pieces, both pure and testable without a network:
 
 CloseFetchClock -- decides do_fetch for each loop tick. From close+FAST_START_S (1 s)
-    it allows one REST fetch every FAST_STEP_S (1 s) until the just-closed 5m slot is
+    it allows one REST fetch at each FAST_READS_S second until the just-closed 5m slot is
     in the cache (merged), then the classic 30 s clock again. Hard stops: close+
-    FAST_STOP_S (20 s), FAST_MAX_CALLS_PER_BAR calls, any fetch error / 429 in the
-    window (backed off for that bar). In all of those the classic 30 s clock carries on,
+    FAST_STOP_S (20 s), FAST_MAX_CALLS_PER_BAR calls, FAST_MAX_FAILS failed reads
+    (each retried after FAST_RETRY_S). In all of those the classic 30 s clock carries on,
     so the bar is still picked up by the normal path -- never skipped. Only bars inside
     the real session (api.market_calendar: a half day ends at 13:00, its last bar is the
     12:55 slot closing 13:00) get a fast window; outside it there is no fast fetch.
@@ -39,6 +39,16 @@ FAST_START_S = 1.0
 FAST_STEP_S = 1.0
 FAST_STOP_S = 20.0
 FAST_MAX_CALLS_PER_BAR = 20
+# FEWER READS (board 203, 2026-12-18): one read a second ran into Webull's 429 limit, and one
+# failed read then left the bar to the 30 s clock (12-14: orders 38-45 s late most of the day). A bar
+# needs two identical reads >= STABLE_S apart, so these are the only seconds after the close worth a
+# read; a failed read is tried again FAST_RETRY_S later, FAST_MAX_FAILS times.
+FAST_READS_S = (1.0, 3.0, 6.2, 8.3, 11.5, 14.0, 17.0)
+FAST_RETRY_S = 2.5
+FAST_MAX_FAILS = 3
+# No free-running read in the last seconds before a 5m close: one that hangs there would hold
+# the engine thread past the boundary and the own bar would wait for it.
+HOLD_BEFORE_CLOSE_S = 12.0
 STABLE_S = 5.0                  # MANAGER 11-20: two identical reads >= 5 s apart
 SLOW_STEP_S = 30.0
 
@@ -75,6 +85,8 @@ class CloseFetchClock:
         self.slot_close_wall = None
         self.calls = 0
         self.state = None           # None (chasing) | "merged" | "fallback:<why>"
+        self.next_due = FAST_READS_S[0]   # seconds after the close of the next fast read
+        self.fails = 0
         self.day = None
         self.day_calls = 0
 
@@ -98,7 +110,9 @@ class CloseFetchClock:
         and still chasing, else the seconds to the next 5m close + FAST_START_S."""
         fast = self.fast_slot(now_et)
         if fast is not None and not (self.slot == fast[0] and self.state is not None):
-            return FAST_STEP_S
+            if self.slot != fast[0]:
+                return 0.05
+            return min(max(0.05, self.next_due - (now_et.timestamp() - fast[1])), 30.0)
         _, close = _slot_bounds(now_et)
         nxt = close + _dt.timedelta(seconds=FAST_START_S)
         if now_et >= nxt:
@@ -114,6 +128,7 @@ class CloseFetchClock:
         if fast is not None and fast[0] != self.slot:
             self._summarise()
             self.slot, self.calls, self.state = fast[0], 0, None
+            self.next_due, self.fails = FAST_READS_S[0], 0
             self.slot_close_wall = now_wall - (now_et.timestamp() - fast[1])
         if (self.slot is not None and self.state is None and merged_newest is not None
                 and merged_newest >= self.slot):
@@ -125,25 +140,47 @@ class CloseFetchClock:
         if (fast is not None and self.state is None and self.calls >= FAST_MAX_CALLS_PER_BAR):
             self.state = "fallback:call cap %d" % FAST_MAX_CALLS_PER_BAR
             self._summarise()
-        do_fast = (fast is not None and self.state is None
+        elapsed = None if fast is None else now_et.timestamp() - fast[1]
+        do_fast = (fast is not None and self.state is None and elapsed >= self.next_due
                    and (now_wall - self.last_fast_wall) >= FAST_STEP_S)
-        do_fetch = do_fast or (now_wall - self.last_fetch_wall) >= self.slow_step_s
+        do_fetch = do_fast or ((now_wall - self.last_fetch_wall) >= self.slow_step_s
+                               and not self._hold(now_et))
         if do_fetch:
             self.last_fetch_wall = now_wall
             if do_fast:
                 self.last_fast_wall = now_wall
                 self.calls += 1
                 self.day_calls += 1
+                self.next_due = next((x for x in FAST_READS_S if x > elapsed + 0.5),
+                                     FAST_STOP_S + 1.0)
         return do_fetch
+
+    def _hold(self, now_et):
+        """True in the last HOLD_BEFORE_CLOSE_S before an in-session 5m close and the first
+        FAST_START_S after it: the free-running 30 s read waits for the fast window."""
+        slot_open, close = _slot_bounds(now_et)
+        since = (now_et - close).total_seconds()
+        win = _session_window(now_et.date(), self.rth_open, self.calendar)
+        if win is None or not (win[0] <= now_et.time() <= win[1]):
+            return False
+        return since >= BAR_SECONDS - HOLD_BEFORE_CLOSE_S or (
+            since < FAST_START_S and slot_open.time() >= win[0])
 
     def after_fetch(self, ok, merged_newest=None, now_wall=None):
         """Report a fetch's outcome. A failed fetch (error, 429, yfinance fallback) in the
-        fast window backs off to the 30 s clock for this bar."""
+        fast window is tried again FAST_RETRY_S later; after FAST_MAX_FAILS the 30 s clock has
+        this bar."""
         if self.slot is None or self.state is not None:
             return
         if not ok:
-            self.state = "fallback:fetch error"
-            self._summarise()
+            self.fails += 1
+            if self.fails >= FAST_MAX_FAILS:
+                self.state = "fallback:fetch error"
+                self._summarise()
+                return
+            at = _time.time() if now_wall is None else now_wall
+            since = at - self.slot_close_wall if self.slot_close_wall is not None else 0.0
+            self.next_due = since + FAST_RETRY_S
             return
         if merged_newest is not None and merged_newest >= self.slot:
             self.state = "merged"

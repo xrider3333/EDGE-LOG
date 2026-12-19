@@ -86,7 +86,10 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
     if not r or not r.get("trades"):
         return None
     cost = float(r["size_cost_pts"])
-    dow = _pd.DatetimeIndex(_pd.to_datetime(_np.asarray(index))).dayofweek
+    # a DatetimeIndex already knows its weekday: the round trip below turns 10k bars into Python
+    # Timestamps and back, 75 ms on the live box inside every order (board 203). Same weekdays.
+    dow = (index if isinstance(index, _pd.DatetimeIndex)
+           else _pd.DatetimeIndex(_pd.to_datetime(_np.asarray(index)))).dayofweek
     n = len(closes)
     out_trades, pnls, sizes = [], [], []
     for t, s0 in zip(r["trades"], r["trade_sizes"]):

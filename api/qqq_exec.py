@@ -92,6 +92,7 @@ from . import market_calendar
 from . import nt_sync
 from . import ntfy_push
 from . import books_toggle
+from . import order_speed
 from . import trade_id as _trade_id
 from . import webull_orders
 
@@ -401,6 +402,10 @@ DEFAULT_CONFIG = {
     # checks the stop first inside a bar -- a 5m bar touching both is a stop in the
     # backtest and may be a target fill at Webull (flagged afterwards as "diverged").
     "orb_resting": {"mode": "log_only"},
+    # STOP WATCH (board 203, 2026-12-18, OWNER: orders inside 1 second): close ORB / NOISE at
+    # Webull the moment the live tape touches the trade's stop (ORB: breakeven and 5R target
+    # too) instead of at the 5m bar's close. PAPER only. False = the bar's close, as before.
+    "stop_watch": True,
 }
 
 
@@ -2098,9 +2103,34 @@ def _ensure_ownbar_warm_thread():
     th.start()
 
 
+# ORDERS INSIDE 1 SECOND (board 203, 2026-12-18) -- see api/order_speed.py. "wall" = today's
+# flat_by while a lot that closes then is open (set by every tick), else None.
+_FLAT_BY_AT = {"wall": None}
+
+
+def _note_flat_by(state, cfg, nowdt, today):
+    """Remember when this session's flatten is due, for _wait_next_tick. Never raises."""
+    try:
+        hold = set(_hold_legs(cfg))
+        due = (state.get("flat_by_done_date") != today
+               and any(leg not in hold for leg in state.get("legs") or {}))
+        _FLAT_BY_AT["wall"] = (order_speed.flat_by_wall(
+            nowdt, (cfg.get("session") or {}).get("flat_by", "15:58")) if due else None)
+    except Exception:
+        _FLAT_BY_AT["wall"] = None
+
+
+def _quiet_now():
+    """True while an order may be due any moment (qqq_exec_thread hands this to tick)."""
+    return order_speed.near_order_moment(time.time(), _FLAT_BY_AT["wall"])
+
+
 def _wait_next_tick_body(_sleep, stop, now, fill_step, fill_hot):
     try:
         t_end = time.time() + TICK_SEC
+        flat_at = _FLAT_BY_AT["wall"]
+        if flat_at is not None and time.time() < flat_at < t_end:
+            t_end = flat_at + 0.005      # the end-of-day flatten goes out at flat_by itself
         base = _signals_mtime()
         while True:
             now_s = time.time() if now is None else now
@@ -2221,6 +2251,7 @@ def _start_qqq_stream(cfg, log=print):
             try:
                 cls = _webull_stream_factory()
                 streamer = cls(symbols=[_QQQ_STREAM_SYMBOL], log=log)
+                streamer.on_print = _STOP_WATCH.on_print
                 streamer.start()
                 with _qqq_stream_lock:
                     stood_down = bool(_qqq_stream_state.get("stop_requested"))
@@ -3641,6 +3672,7 @@ def _place_stock_order_with_timeout(adapter, *, leg, signal_id, symbol, side, qt
 # cannot wait (anything above, met while the batch holds sends) first flushes the batch, so
 # the order of sends never changes.
 _SEND_BATCH = {"items": None, "state": None}
+_LAST_SEND = {}      # leg -> its newest state["_broker_last"] record (a batch sends several)
 
 
 def _combined_orders_on(cfg):
@@ -4074,6 +4106,7 @@ def _mirror_to_broker(state, *, leg, side, shares, shadow_px, intent, ts=None, s
         state["_broker_last"] = {"leg": leg, "intent": intent, "mode": rec.get("mode"),
                                  "ok": True, "reason": rec.get("reason") or msg,
                                  "closed_by_resting": True}
+        _LAST_SEND[leg] = state["_broker_last"]
         if requeue:
             _queue_broker_resend(state, rec, leg=leg, side=side, shares=shares,
                                  shadow_px=shadow_px, intent=intent, ts=ts, seq=seq,
@@ -4127,6 +4160,7 @@ def _mirror_to_broker(state, *, leg, side, shares, shadow_px, intent, ts=None, s
     _append_csv(BROKER_ORDERS_CSV, BROKER_ORDER_COLS, row, BROKER_ORDERS_KEEP)
     state["_broker_last"] = {"leg": leg, "intent": intent, "mode": rec.get("mode"),
                              "ok": rec.get("ok"), "reason": row["reason"]}
+    _LAST_SEND[leg] = state["_broker_last"]
     if rec.get("mode") in (webull_orders.MODE_PAPER, webull_orders.MODE_LIVE) \
             and rec.get("ok") and rec.get("sent"):
         # FILL-PRICE CAPTURE (feature #57, DEFERRED 2026-09-22): queued for a LATER
@@ -5135,6 +5169,7 @@ def _maybe_resend_broker_orders(state, cfg, nowdt, active, log=print):
                 believed = _believed_qty_for_leg(leg, log=log)
                 if believed == 0:
                     q.pop(key, None)
+                    _stop_watch_settled(state, leg, item.get("trade_id"), "Webull reads flat")
                     _close_fail_alert_reset(state, leg)
                     msg = (f"Re-send of the {leg} sell dropped: Webull's own position "
                           f"already reads flat for {leg} -- no send")
@@ -5218,6 +5253,7 @@ def _maybe_resend_broker_orders(state, cfg, nowdt, active, log=print):
                         if remaining is not None and remaining <= 0:
                             # everything this close asked for already landed
                             q.pop(key, None)
+                            _stop_watch_settled(state, leg, item.get("trade_id"), "filled")
                             _close_fail_alert_reset(state, leg)
                             msg = (f"Re-send of the {leg} sell dropped: Webull's own "
                                   f"order record shows the previous attempt ({ids_desc}) "
@@ -5308,6 +5344,8 @@ def _maybe_resend_broker_orders(state, cfg, nowdt, active, log=print):
                 # WEBULL PUSH PLAN 10-07, group E (fixed itself): log + timeline only
                 log(f"[qqq-exec] {msg}")
                 _log_event(state, "broker", msg, log=log)
+                if intent == "CLOSE":
+                    _stop_watch_settled(state, leg, item.get("trade_id"), "re-sent and accepted")
             elif close_retry and key in q and int(q[key].get("tries") or 0) == tries + 1:
                 # still not ok -- stays queued (see _queue_broker_resend); the per-record
                 # "NOT ok" alert from _mirror_to_broker's own call above already paged
@@ -7194,6 +7232,133 @@ def _resting_market_close(state, lot, qty, level, why, nowdt, log=print):
                      "its broker close already went out when " + why
                      + " (the close re-send queue owns it)")}
     return ok
+
+
+# -- STOP WATCH (board 203, 2026-12-18) ------------------------------------------------------
+# ORB's and NOISE's stops are intrabar in the backtest; live they closed on the engine's EXIT
+# row at the 5m bar's close, up to 5 minutes after the touch (ORB 10-14, 10-19, 10-23, 11-11,
+# 11-25; NOISE 11-12). api/order_speed.py StopWatch checks each live print and wakes this loop;
+# _stop_watch_step sends the touched legs' closes (several at once = ONE order). Broker only:
+# the shadow lot waits for the engine's EXIT (or the flatten), which then sends nothing because
+# lot["broker_closed"]["ok"] -- exactly _resting_market_close's rule. A close Webull refuses
+# stays with the close re-send queue and the engine's EXIT, as any other.
+#
+# NOT watched: DIP and ENGU-Q (their stops are not this rule); ORB while a resting stop mode
+# runs; a leg with no levels, a queued re-send or no confirmed shares at Webull; anything
+# outside PAPER mode (live money keeps today's path until the owner says otherwise).
+STOP_WATCH_LEGS = ("ORB", "NOISE", "NOISE555", "NOISE545")
+
+
+def _stop_watch_wake(_legs):
+    """On the stream's thread: end the executor's wait now. Never raises."""
+    from . import ownbar
+    ownbar.wake(ownbar.exec_port(), b"stop")
+
+
+_STOP_WATCH = order_speed.StopWatch(on_hit=_stop_watch_wake)
+
+
+def _stop_watch_on(cfg):
+    v = (cfg or {}).get("stop_watch", True)
+    return not (v is False or str(v).strip().lower() in ("false", "0", "off", "no"))
+
+
+def _stop_watch_arm(state, cfg, nowdt, active):
+    """Hand the open lots' levels to the watch (every tick; empty = nothing watched)."""
+    try:
+        items = []
+        if (active and _stop_watch_on(cfg) and market_calendar.is_session(nowdt)
+                and not _past_flat_by(nowdt, cfg.get("session") or {})
+                and _get_broker_adapter().effective_mode()[0] == webull_orders.MODE_PAPER):
+            rests = (_orb_resting_mode(cfg) in RESTING_STOP_MODES
+                     or bool((state.get("orb_resting") or {}).get("live_seen")))
+            for leg in STOP_WATCH_LEGS:
+                if leg == RESTING_LEG and rests:
+                    continue
+                items.append(order_speed.watch_item(leg, (state.get("legs") or {}).get(leg)))
+        _STOP_WATCH.arm(items)
+    except Exception:
+        _STOP_WATCH.arm([])
+
+
+def _stop_watch_settled(state, leg, trade_id, how):
+    """The re-send queue finished a stop-watch close Webull first refused: the leg is flat there, so
+    the engine's EXIT must send nothing. Never raises."""
+    lot = (state.get("legs") or {}).get(leg) or {}
+    bc = lot.get("broker_closed") or {}
+    if bc.get("by") == "stop_watch" and not bc.get("ok") and lot.get("trade_id") == trade_id:
+        bc["ok"] = True
+        bc["note"] = f"already closed at Webull by the close re-send ({how})"
+
+
+def _stop_watch_queued(state, leg, trade_id):
+    """True while the re-send queue still owns a stop-watch close of this very trade."""
+    return any((v or {}).get("leg") == leg and (v or {}).get("intent") == "CLOSE"
+               and (v or {}).get("why") == "close_retry" and (v or {}).get("trade_id") == trade_id
+               for v in (state.get("_broker_resend") or {}).values())
+
+
+def _stop_watch_step(state, cfg, nowdt, log=print):
+    """Send the closes of the legs the live tape stopped out. Never raises."""
+    try:
+        hits = _STOP_WATCH.take()
+        if not hits or not _stop_watch_on(cfg):
+            return
+        adapter = _get_broker_adapter(log=log)
+        mode, why = adapter.effective_mode()
+        if mode != webull_orders.MODE_PAPER:
+            return
+        if _past_flat_by(nowdt, cfg.get("session") or {}) or _market_closed_for_orders(nowdt):
+            return
+        busy = {str((v or {}).get("leg") or "") for v in (state.get("_broker_resend") or {}).values()}
+        due = []
+        for h in hits:
+            lot = (state.get("legs") or {}).get(h["leg"])
+            if not lot or lot.get("trade_id") != h["trade_id"] or lot.get("broker_closed"):
+                continue
+            held = _resting_broker_qty(adapter, h["leg"])
+            long_ = lot.get("side") == "long"
+            qty = int(round(abs(held))) if held and (held > 0) == long_ else 0
+            if h["leg"] in busy or qty <= 0:
+                log(f"[qqq-exec] STOP WATCH {h['leg']}: {h['kind']} {h['level']:.2f} touched at "
+                    f"{h['px']:.2f}, nothing sent -- "
+                    + ("a re-send of this leg is queued" if h["leg"] in busy else
+                       "no confirmed shares at Webull") + "; the engine's exit stays in charge")
+                continue
+            due.append((h, lot, min(qty, int(lot.get("shares_remaining") or 0))))
+        if not due:
+            return
+        _LATENCY_CTX.clear()
+        with (_combined_send_batch(state, log=log) if _combined_orders_on(cfg)
+              else contextlib.nullcontext()):
+            for h, lot, qty in due:
+                _LAST_SEND.pop(h["leg"], None)
+                _mirror_to_broker(state, leg=h["leg"], side=lot["side"], shares=qty,
+                                  shadow_px=h["level"], intent="CLOSE", ts=lot.get("entry_ts"),
+                                  trade_id=lot.get("trade_id"), nowdt=nowdt, log=log)
+        for h, lot, qty in due:
+            last = _LAST_SEND.get(h["leg"]) or {}
+            ok = bool(last.get("ok")) and last.get("intent") == "CLOSE"
+            lot["broker_closed"] = {
+                "by": "stop_watch", "ok": ok, "px": None,
+                "id": _broker_signal_id(h["leg"], None, "CLOSE", trade_id=lot.get("trade_id")),
+                "at": nowdt.strftime("%Y-%m-%d %H:%M:%S"),
+                "note": (f"already closed at Webull when the live price touched its {h['kind']} "
+                         f"{h['level']:.2f}" if ok else
+                         f"its close at the {h['kind']} {h['level']:.2f} was not accepted")}
+            msg = (f"{h['leg']} {h['kind']} {h['level']:.2f} touched (print {h['px']:.2f}): market "
+                   f"close of {qty} {'sent' if ok else 'NOT accepted by Webull'} "
+                   f"{time.time() - h['at']:.2f}s after the print; the book closes on the bar")
+            log(f"[qqq-exec] STOP WATCH {msg}")
+            _log_event(state, "stop_watch", msg, log=log)
+            if ok:
+                _say(state, f"fill:{h['leg']}", f"close {lot.get('trade_id')} {qty}",
+                     _fill_note(h["leg"], "sold" if lot.get("side") == "long" else "bought back",
+                                f"{'Sold' if lot.get('side') == 'long' else 'Bought back'} QQQ near "
+                                f"{ntfy_push.price(h['level'])} (its {h['kind']})"), log=log)
+    except Exception as e:
+        log(f"[qqq-exec] stop watch step failed (non-fatal -- the engine's exit stays in "
+            f"charge): {type(e).__name__}: {e}")
 
 
 def _resting_try_key(want):
@@ -10351,6 +10516,14 @@ def _reduce_lot(state, cfg, leg, nq_qty_closed, nq_px, qqq_px_raw, slip, reason,
                f" -- no market close sent")
         log(f"[qqq-exec] {msg}")
         _log_event(state, "broker", msg, log=log)
+    elif (broker_shares > 0 and closed_at_broker and closed_at_broker.get("by") == "stop_watch"
+          and _stop_watch_queued(state, leg, lot.get("trade_id"))):
+        # the same close is queued (or being checked at Webull): a second send here would only
+        # draw the stored refusal and restart that queue item
+        msg = (f"{leg} closed in the book ({reason}); its stop close is still in the re-send "
+               f"queue -- no second close sent")
+        log(f"[qqq-exec] {msg}")
+        _log_event(state, "broker", msg, log=log)
     elif broker_shares > 0:
         _mirror_to_broker(state, leg=leg, side=lot["side"], shares=broker_shares,
                           shadow_px=fill_px, intent="CLOSE", ts=lot["entry_ts"],
@@ -11214,22 +11387,27 @@ def _close_all(state, cfg, reason, quote_fn, ratio_fn, log=print, nowdt=None, le
             continue
         priced.append((leg, exit_nq, qqq_px, src))
     crosses = _internal_cross_for_flatten(state, priced, reason, nowdt=nowdt, log=log)
-    for leg, exit_nq, qqq_px, src in priced:
-        lot = state["legs"].get(leg)
-        if not lot:
-            continue
-        state["_px_source"] = src
-        # EXIT SAFETY item 6 (engine mode only -- the live-stream-vs-bar choice above
-        # only exists for engine/QQQ pricing): trades.csv has no dedicated
-        # price-source column, so it travels in the exit note instead (exit_reason,
-        # e.g. "EOD (px: live_stream)" vs "EOD (px: engine_cache)") -- the base reason
-        # ("EOD"/"KILL"/"BREAKER") stays the FIRST word, unchanged, for anything
-        # reading it as a tag.
-        exit_reason = f"{reason} (px: {src or 'n/a'})" if engine_mode else reason
-        _reduce_lot(state, cfg, leg, lot["nq_qty_remaining"], exit_nq,
-                   qqq_px, cfg.get("slippage_per_share", 0.0), exit_reason, log=log,
-                   signal_source=cfg.get("signal_source"), nowdt=nowdt,
-                   broker_cross=crosses.get(leg))
+    # ONE ORDER FOR THE FLATTEN (board 203, 2026-12-18): the legs' closes wait for each other
+    # and go out together, as an engine pass's do -- one by one, the last leg of 12-18 went
+    # 3.6 s after the first
+    with (_combined_send_batch(state, log=log) if _combined_orders_on(cfg)
+          else contextlib.nullcontext()):
+        for leg, exit_nq, qqq_px, src in priced:
+            lot = state["legs"].get(leg)
+            if not lot:
+                continue
+            state["_px_source"] = src
+            # EXIT SAFETY item 6 (engine mode only -- the live-stream-vs-bar choice above
+            # only exists for engine/QQQ pricing): trades.csv has no dedicated
+            # price-source column, so it travels in the exit note instead (exit_reason,
+            # e.g. "EOD (px: live_stream)" vs "EOD (px: engine_cache)") -- the base reason
+            # ("EOD"/"KILL"/"BREAKER") stays the FIRST word, unchanged, for anything
+            # reading it as a tag.
+            exit_reason = f"{reason} (px: {src or 'n/a'})" if engine_mode else reason
+            _reduce_lot(state, cfg, leg, lot["nq_qty_remaining"], exit_nq,
+                       qqq_px, cfg.get("slippage_per_share", 0.0), exit_reason, log=log,
+                       signal_source=cfg.get("signal_source"), nowdt=nowdt,
+                       broker_cross=crosses.get(leg))
 
 
 def _internal_cross_for_flatten(state, priced, reason, nowdt=None, log=print):
@@ -18022,7 +18200,7 @@ def _lease_read_fail_grace(ok, reason, uid, state, now, log=print):
 
 def tick(*, fills_path=DEFAULT_FILLS, now=None, quote_fn=default_webull_quote,
          ratio_fn=default_ratio_calibration, cfg=None, state=None, force_calib=False,
-         _now_wall=None, db=None, uid=None, log=print):
+         _now_wall=None, db=None, uid=None, quiet=None, log=print):
     """Run one adapter pass. Returns (cfg, state, doc) for callers/tests. Loads/saves
     config+state from disk unless the caller supplies them (tests inject fixed state).
 
@@ -18040,7 +18218,12 @@ def tick(*, fills_path=DEFAULT_FILLS, now=None, quote_fn=default_webull_quote,
     check, same as "no Firestore configured") so every pre-2026-09-14 caller/test that
     builds cfg/state by hand and calls tick() directly keeps working unchanged. Neither
     is threaded any further than this -- publishing still happens in run_once/
-    qqq_exec_thread exactly as before."""
+    qqq_exec_thread exactly as before.
+
+    `quiet` (board 203, 2026-12-18): a callable, True while an order may be due any moment
+    (_quiet_now; only the live loop passes it) -- the slow broker reads and the re-price then
+    wait for a later tick, so an order never queues behind them."""
+    quiet = quiet or (lambda: False)
     cfg = cfg if cfg is not None else load_config(log=log)
     state = state if state is not None else load_state(log=log)
     nowdt = now or _now_et()
@@ -18187,6 +18370,7 @@ def tick(*, fills_path=DEFAULT_FILLS, now=None, quote_fn=default_webull_quote,
     # AFTER-HOURS FALLBACK (review of 1fdde9fb, item 2): the switches its phone notes read --
     # some are sent from helpers that are not handed this tick's cfg (_ah_covers)
     _ah_note_cfg(state, cfg)
+    _note_flat_by(state, cfg, nowdt, today)
 
     # HOLD OVERNIGHT: a hold leg's lot carried from an earlier day without its flatten's hold
     # mark (the book was down at that flat_by) is adopted as held first; then today's open
@@ -18282,6 +18466,7 @@ def tick(*, fills_path=DEFAULT_FILLS, now=None, quote_fn=default_webull_quote,
         dip_entries_blocked = bool(_dip_rail_blocking(state, today) or feed_stale
                                    or px_feed_stale or kill_present)
         if src_mode == "engine":
+            _stop_watch_step(state, cfg, nowdt, log=log)
             events = _consume_engine_signals(state, cfg, nowdt, log=log)
             if events:
                 try:
@@ -18384,7 +18569,8 @@ def tick(*, fills_path=DEFAULT_FILLS, now=None, quote_fn=default_webull_quote,
     # broker adapter untouched when tick() is exercised with no db/uid at all is a
     # SEPARATE, older guarantee -- see the CROSS-HOST LEASE block above -- this one is
     # independent of Firestore entirely and always runs).
-    _run_broker_housekeeping(state, cfg, nowdt, active, log=log)
+    if not quiet():
+        _run_broker_housekeeping(state, cfg, nowdt, active, log=log)
     # BROKER RE-SEND (2026-09-21): after housekeeping, so a reconcile that just cleared a
     # halt lets the OPEN it blocked go out in the same tick -- see _maybe_resend_broker_orders.
     _maybe_resend_broker_orders(state, cfg, nowdt, active, log=log)
@@ -18399,7 +18585,8 @@ def tick(*, fills_path=DEFAULT_FILLS, now=None, quote_fn=default_webull_quote,
     _maybe_check_webull_flat_after_eod(state, cfg, nowdt, log=log)
     # BROKER FILL CAPTURE (feature #57, DEFERRED 2026-09-22): queued by _mirror_to_broker,
     # serviced here -- see _maybe_capture_broker_fills for why this is off the order path.
-    _maybe_capture_broker_fills(state, cfg, nowdt, active, log=log)
+    if not quiet():
+        _maybe_capture_broker_fills(state, cfg, nowdt, active, log=log)
     # LIVE KEEL (2026-10-12, MANAGER #143): closed NOISE_382 trades -> the KEEL inbox, in close
     # order, once their Webull fills are in (or the wait is over) -- see _maybe_emit_keel_closes
     _maybe_emit_keel_closes(state, log=log)
@@ -18414,18 +18601,22 @@ def tick(*, fills_path=DEFAULT_FILLS, now=None, quote_fn=default_webull_quote,
     _maybe_manage_resting(state, cfg, nowdt, active, log=log)
     # ACCOUNT EQUITY (2026-09-23, item 3): self-gated (at boot, then ~once/min while the
     # market is open) -- see _maybe_read_account_equity's own docstring.
-    _maybe_read_account_equity(state, cfg, nowdt, log=log)
+    if not quiet():
+        _maybe_read_account_equity(state, cfg, nowdt, log=log)
 
     # REPRICE MERGE (feature #48 half) + EOD PHONE SUMMARY (feature #55): both are
     # once-per-ET-day, time-gated jobs that must never block or crash a tick -- see
     # _maybe_run_reprice / _maybe_send_eod_summary for the schedule.
-    _maybe_run_reprice(state, nowdt, log=log)
+    if not quiet():
+        _maybe_run_reprice(state, nowdt, log=log)
     # EOD SETTLE GAVE UP (finding 30): the engine's own record -> one board event
     if src_mode == "engine":
         _maybe_note_eod_gave_up(state, nowdt, log=log)
 
     _flush_fill_notes(state, log=log)      # DIP: any family fill notes still queued
     _maybe_send_fill_digest(state, nowdt, log=log)   # one 16:05 ET fill digest (#265)
+    _note_flat_by(state, cfg, nowdt, today)
+    _stop_watch_arm(state, cfg, nowdt, active and not kill_present)
     doc = _build_doc(cfg, state, feed_stale, unrealized, log=log)
     _maybe_send_eod_summary(state, doc, nowdt, log=log)
     _maybe_log_fs_usage(state, log=log)
@@ -18882,7 +19073,8 @@ def qqq_exec_thread(db, uids, stop=None, log=print, on_tick=None):
                 # restart.
                 last_stream_start_attempt = _qqq_stream_window_step(
                     cfg, last_stream_start_attempt, log=log)
-                cfg2, state, doc = tick(cfg=cfg, state=state, db=db, uid=lease_uid, log=log)
+                cfg2, state, doc = tick(cfg=cfg, state=state, db=db, uid=lease_uid,
+                                        quiet=_quiet_now, log=log)
                 _books_toggle_step(db, lease_uid or (uids[0] if uids else None), state, log=log)
                 for uid in uids:
                     publish_async(db, uid, doc, state, log=log, cfg=cfg2)
@@ -18902,7 +19094,10 @@ def qqq_exec_thread(db, uids, stop=None, log=print, on_tick=None):
                 log(f"[qqq-exec] tick failed: {type(e).__name__}: {e}\n{traceback.format_exc()}")
                 _note_tick_result(state, False, exc=e, log=log)
             _wait_next_tick(stop, fill_step=lambda: _fast_fill_step(state, log=log),
-                            fill_hot=lambda: _fill_capture_hot(state))
+                            # not in the seconds before an order may be due (board 203)
+                            fill_hot=lambda: (_fill_capture_hot(state) and not
+                                              order_speed.near_order_moment(
+                                                  time.time(), _FLAT_BY_AT["wall"], after=0.0)))
     finally:
         # LIVE WEBULL STREAM (2026-09-23, item 3): unconditional and first -- covers a
         # normal loop exit, a mid-loop stand-down (_stand_down above returns through
