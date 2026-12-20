@@ -127,5 +127,12 @@ def test_page_redraws_only_the_marks_when_nothing_else_changes():
     assert "setTimeout(r,150)" not in HTML[HTML.index("const mcWsGo="):HTML.index("const mcWsLeave=")]
 
 
+def test_page_lets_go_of_the_reads_used_longest_ago():
+    assert "const brW=new Map(),BR_KEEP=150000;" in HTML
+    assert "if(tot<=BR_KEEP||brMemo.size<=12)break;if(!brW.has(k))continue;" in HTML      # never one still on its way
+    assert "pr.then(brTrim,()=>{brMemo.delete(k);brW.delete(k);});" in HTML               # a failed read is still forgotten at once
+    assert "else{const v=brMemo.get(k);brMemo.delete(k);brMemo.set(k,v);}" in HTML        # a read used again becomes the newest
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))

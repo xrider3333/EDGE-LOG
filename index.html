@@ -15405,6 +15405,13 @@ window.candleSVG=function(bars,overlays,markers,opts){
   // trade chart arrows, wherever they fall in the bars loaded.
   const BR_SYMS={NQ:['NQ',0,1],MNQ:['NQ',0,1],ES:['ES',0,1],MES:['ES',0,1],RTY:['RTY',0,0],YM:['YM',0,0],QQQ:['QQQ',1,0],SPY:['SPY',1,0],GLD:['GLD',1,0]};   // [master, stock, has 30m RTH]
   const brMemo=new Map(),brAnchor={};
+  // speed sweep 12-20 round 2: every read was kept for as long as the page stayed open (50 note / trade jumps added ~65 MB, and it never
+  // came back). The reads used longest ago are let go once the kept ones pass BR_KEEP bars; a pane keeps its own days, and a dropped read
+  // is simply asked for again (the PC store answers a repeat in about a millisecond).
+  const brW=new Map(),BR_KEEP=150000;
+  const brTrim=()=>{let tot=0;brW.forEach(n=>{tot+=n;});if(tot<=BR_KEEP)return;
+    for(const k of Array.from(brMemo.keys())){if(tot<=BR_KEEP||brMemo.size<=12)break;if(!brW.has(k))continue;tot-=brW.get(k);brW.delete(k);brMemo.delete(k);}};   // one still on its way (no size yet) stays
+  window._brMemo=()=>{let tot=0;brW.forEach(n=>{tot+=n;});return {n:brMemo.size,bars:tot,keep:BR_KEEP};};   // test hook
   // owner 12-13 (Thanksgiving, no daily bar): a futures D / W / M pane on ETH is built from the 5-minute ETH master by CME trading day
   // (18:00 ET the evening before to 17:00), one row a day, so a holiday / half-day session has its bar and an evening minute belongs
   // to the NEXT day's bar (TradingView). The first day of a read has no evening before it and an evening-only last day is the start
@@ -15436,8 +15443,9 @@ window.candleSVG=function(bars,overlays,markers,opts){
   window._baBars=baBars;window._baSet=baSet;window._baHas=i=>{const P=MC.P&&MC.P[i];return P?baHas(P.days):null;};window._baRolls=()=>JSON.parse(JSON.stringify(BA));   // test hooks
   const brGet=(p,td)=>{const k=JSON.stringify(p)+(td?'#td':'');
     if(!brMemo.has(k)){const pr=_runCmd('get_bars',td?Object.assign({},p,{agg:'td'}):p,150000).then(r=>{if(!r||r.ok===false||!Array.isArray(r.bars))throw new Error((r&&r.error)||'no bars came back');
-        return {days:splitDays(td?((r.meta&&r.meta.agg==='td')?baBars(r):baTd(r)):baBars(r),null)};});
-      brMemo.set(k,pr);pr.catch(()=>{brMemo.delete(k);});}
+        brW.set(k,r.bars.length);return {days:splitDays(td?((r.meta&&r.meta.agg==='td')?baBars(r):baTd(r)):baBars(r),null)};});
+      brMemo.set(k,pr);pr.then(brTrim,()=>{brMemo.delete(k);brW.delete(k);});}
+    else{const v=brMemo.get(k);brMemo.delete(k);brMemo.set(k,v);}   // read again: it becomes the newest
     return brMemo.get(k).then(g=>{baSet(g&&g.days,baOn());return g;});};
   const brNotIn=e=>/not found in master|no bars in the padded window/.test(String(e&&e.message||e));
   const brBack=(d,k)=>{let c=d,i=0;while(i<k){c=addDay(c,-1);if(isWd(c))i++;}return c;};
