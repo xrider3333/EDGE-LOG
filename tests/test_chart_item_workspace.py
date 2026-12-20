@@ -63,9 +63,9 @@ def test_storage_is_its_own_capped_doc_not_the_trade_or_the_notes():
 
 
 def test_changelog_strings_have_no_raw_apostrophes():
-    i = HTML.index("const CHANGELOG=[")
-    line = HTML[i:HTML.index("\n", i)]
-    assert "every real ledger trade has its own chart setup" in line
+    i = HTML.index("every real ledger trade has its own chart setup")       # its entry, wherever later ships have pushed it
+    line = HTML[HTML.rindex("\n", 0, i) + 1:HTML.index("\n", i)]
+    assert "{v:'97.77'," in line
     for note in re.findall(r"notes:\[(.*)\]\}", line):
         for s in note.split("','"):
             assert "'" not in s.strip("'")

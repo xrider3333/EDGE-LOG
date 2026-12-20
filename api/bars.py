@@ -762,29 +762,67 @@ def _sub_minute_contract(root, instrument, bars, t, inst, off, shift, log):
     from augur_engine import rolls as R
     near = [k for k in range(len(inst)) if (np.abs(t - inst[k]) <= 7 * 86400).any()]
     if not near:
-        return
+        return None
     ref = {}
     try:
         m1 = find_master(instrument, "1m", "eth") or find_master(instrument, "1m")
         days = sorted({b["t"][:10] for b in bars})
-        a = _window_arrays(m1, days[0], days[-1], log) if m1 else None
+        # chart sweep 12-20 (2): the window runs to the day after - a calendar day's evening (18:00 on) belongs to the next
+        # session, so the 1-minute read ended at 16:59 and every 10-second bar of the evening went without a reference
+        a = _window_arrays(m1, days[0], (pd.Timestamp(days[-1]) + pd.Timedelta(days=1)).strftime("%Y-%m-%d"), log) if m1 else None
         if a is not None and a.get("index") is not None and len(a["index"]):
             t1 = (pd.DatetimeIndex(a["index"]).asi8 // 10 ** 9).astype("int64")
             s1 = R.roll_map(t1, root, 60)["shift_close"]
             ref = dict(zip((t1 // 60).tolist(), (np.asarray(a["close"], dtype="float64") + s1).tolist()))
     except Exception as e:
         log(f"    -> back-adjust: 1m reference for 10s skipped ({type(e).__name__}: {e})")
+    # chart sweep 12-20 (2): a bar whose minute the 1-minute master does not hold (a missing minute, 12-11 14:18; the evening
+    # before the fix above) took the table shift unless nc was set - and nc needs that same minute, so the bar drew one whole
+    # switch away from its neighbours. It now takes whichever of the two shifts leaves its close nearest the bar beside it
+    # (the back-adjusted series has no step at a switch); nc decides only for a request with no reference at all.
+    suf = R._suffix_sums(off)            # suf[k] = the shift of a bar on the contract before switch k, suf[k + 1] = after it
+    kk = np.full(len(bars), -1, dtype="int64")
+    known = np.zeros(len(bars), dtype=bool)
+    alts = np.array(shift, dtype="float64")
     for i, b in enumerate(bars):
         k = int(np.argmin(np.abs(inst - t[i])))
         if k not in near or abs(int(t[i]) - int(inst[k])) > 7 * 86400:
+            known[i] = True
             continue
-        alt = shift[i] - off[k] if t[i] < inst[k] else shift[i] + off[k]
+        kk[i] = k
+        # the other contract's shift. Not "this side of the switch time": the bar the table's switch falls in (an in-bar
+        # switch sits one second into its bar) already carries the later shift at its close
+        alts[i] = suf[k] if abs(shift[i] - suf[k + 1]) < 1e-9 else suf[k + 1]
         r = ref.get(int(t[i]) // 60)
         if r is not None:
-            if abs(b["c"] + alt - r) < abs(b["c"] + shift[i] - r):
-                shift[i] = alt
-        elif b.get("nc"):
-            shift[i] = alt
+            known[i] = True
+            if abs(b["c"] + alts[i] - r) < abs(b["c"] + shift[i] - r):
+                shift[i] = alts[i]
+    if ref and known.any():
+        for order in (range(1, len(bars)), range(len(bars) - 2, -1, -1)):      # from the bar before, then (a leading stretch) the bar after
+            step = 1 if order.step > 0 else -1
+            for i in order:
+                j = i - step
+                if known[i] or not known[j]:
+                    continue
+                pc = bars[j]["c"] + shift[j]
+                if abs(bars[i]["c"] + alts[i] - pc) < abs(bars[i]["c"] + shift[i] - pc):
+                    shift[i] = alts[i]
+                known[i] = True
+    else:
+        for i, b in enumerate(bars):
+            if kk[i] >= 0 and b.get("nc"):
+                shift[i] = alts[i]
+    # the capture's own switch falls inside one bar (ES 12-11 08:34:00: opens on the old contract, closes on the new one): that
+    # bar's open takes the shift of the bar before it. The table's in-bar switches are the 1-minute master's, not the capture's.
+    inbar = {}
+    for i in range(1, len(bars)):
+        if kk[i] < 0 or shift[i] == shift[i - 1]:
+            continue
+        pc = bars[i - 1]["c"] + shift[i - 1]
+        if abs(bars[i]["o"] + shift[i - 1] - pc) < abs(bars[i]["o"] + shift[i] - pc):
+            inbar[i] = float(shift[i - 1])
+    return inbar
 
 
 def chart_back_adjust(instrument, timeframe, bars, log=print):
@@ -806,10 +844,15 @@ def chart_back_adjust(instrument, timeframe, bars, log=print):
         rm = R.roll_map(t, root, tf)
         so, sc, mixed = rm["shift_open"], rm["shift_close"], rm["mixed"]
         shift = np.array(sc, dtype="float64")
+        inbar = None
         if tf < 60:
-            _sub_minute_contract(root, instrument, bars, t, inst, off, shift, log)
+            inbar = _sub_minute_contract(root, instrument, bars, t, inst, off, shift, log)
+        if inbar is not None:
+            so, sc = np.array(so, dtype="float64"), np.array(shift, dtype="float64")
+            for i, v in inbar.items():
+                so[i] = v
         fix = {}
-        for i in np.nonzero(mixed)[0].tolist():
+        for i in (np.nonzero(mixed)[0].tolist() if inbar is None else sorted(inbar)):
             b = bars[i]
             got = None
             if tf > 60:
