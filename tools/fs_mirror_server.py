@@ -692,9 +692,50 @@ def _cmd_warm():
     return bars.warm(lambda m: print(time.strftime("%Y-%m-%d %H:%M:%S ") + m + " (chart worker)", flush=True))
 
 
+def _normal_priority():
+    """Windows: put THIS process back at normal CPU, disk and memory priority if it runs below that.
+
+    The store is started by a scheduled task, and Windows runs those 'below normal' with LOW disk priority and
+    memory priority 2 (measured 12-20 on the store and on its chart worker). So whenever a test run or a backtest
+    loaded the PC every chart read waited behind it (a 10-second day 0.1 s -> 0.9 s, opening five panes 3 s -> 5 s),
+    and the worker's memory was the first to be paged out while it sat idle. This only ever raises to what any
+    program started by hand gets, never above, and leaves a process that is already there (or higher) alone.
+    Returns what it raised ({} = nothing to do), None when it could not look. Never raises."""
+    if os.name != "nt":
+        return None
+    try:
+        import ctypes
+        from ctypes import wintypes
+        k = ctypes.WinDLL("kernel32", use_last_error=True)
+        nt = ctypes.WinDLL("ntdll")
+        k.GetCurrentProcess.restype = wintypes.HANDLE
+        k.GetPriorityClass.argtypes = [wintypes.HANDLE]
+        k.GetPriorityClass.restype = wintypes.DWORD
+        k.SetPriorityClass.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+        k.GetProcessInformation.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+        k.SetProcessInformation.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+        nt.NtQueryInformationProcess.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.ULONG, ctypes.c_void_p]
+        nt.NtSetInformationProcess.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.ULONG]
+        h, did = k.GetCurrentProcess(), {}
+        if k.GetPriorityClass(h) in (0x4000, 0x40):                      # below normal / idle -> normal
+            did["cpu"] = bool(k.SetPriorityClass(h, 0x20))
+        io = wintypes.ULONG(2)
+        if nt.NtQueryInformationProcess(h, 33, ctypes.byref(io), 4, None) == 0 and io.value < 2:   # ProcessIoPriority: 2 = normal
+            io = wintypes.ULONG(2)
+            did["disk"] = nt.NtSetInformationProcess(h, 33, ctypes.byref(io), 4) == 0
+        mem = wintypes.ULONG(5)
+        if k.GetProcessInformation(h, 0, ctypes.byref(mem), 4) and mem.value < 5:                  # ProcessMemoryPriority: 5 = normal
+            mem = wintypes.ULONG(5)
+            did["memory"] = bool(k.SetProcessInformation(h, 0, ctypes.byref(mem), 4))
+        return did
+    except Exception:
+        return None
+
+
 def _cmd_worker_init():
     """In the worker: exit when the store process is gone (a hard kill - the guard's or a restart's
     taskkill - would otherwise leave an idle worker holding the chart caches; checked 12-15)."""
+    _normal_priority()
     import multiprocessing
     parent = multiprocessing.parent_process()
     if parent is None:
@@ -736,6 +777,9 @@ def start_cmd_worker(log=print):
     """Standalone store: from now on /v1/cmd runs in the chart worker; it warms the price file tails first."""
     CMD_WORKER.update(on=True, log=log)
     try:
+        did = _normal_priority()                 # before the worker starts: it inherits what this process has
+        if did:
+            log("[mirror] store back at normal priority (%s)" % ", ".join(sorted(k for k, v in did.items() if v)))
         _cmd_pool().submit(_cmd_warm)
         log("[mirror] chart lookups run in their own worker process")
         return True

@@ -144,5 +144,32 @@ def test_rows_are_built_in_one_list_and_times_read_without_slicing():
         assert "charCodeAt(11)-48" in fn and "+t.slice(11,13)" in fn
 
 
+def test_store_puts_itself_back_at_normal_priority(monkeypatch):
+    """A scheduled task runs below normal, with low disk and memory priority: the store and its chart worker undo that."""
+    import subprocess
+    import sys
+    from tools import fs_mirror_server as F
+    got = F._normal_priority()
+    if os.name != "nt":
+        assert got is None
+        return
+    assert isinstance(got, dict)
+    assert F._normal_priority() == {}                                            # already there: nothing to do, twice is safe
+    code = ("import ctypes,sys,json;k=ctypes.WinDLL('kernel32');k.GetCurrentProcess.restype=ctypes.c_void_p;"
+            "k.SetPriorityClass.argtypes=[ctypes.c_void_p,ctypes.c_uint];k.GetPriorityClass.argtypes=[ctypes.c_void_p];"
+            "h=k.GetCurrentProcess();k.SetPriorityClass(h,0x4000);sys.path.insert(0,sys.argv[1]);"
+            "from tools import fs_mirror_server as F;a=k.GetPriorityClass(h);d=F._normal_priority();"
+            "k.SetPriorityClass(h,0x80);e=F._normal_priority();print(json.dumps([a,d,k.GetPriorityClass(h)==0x80,e]))")
+    out = subprocess.run([sys.executable, "-c", code, os.path.join(os.path.dirname(__file__), "..")], capture_output=True, text=True, timeout=120)
+    import json
+    was, did, high_kept, again = json.loads(out.stdout.strip().splitlines()[-1])
+    assert was == 0x4000 and did.get("cpu") is True                              # below normal -> normal
+    assert high_kept and "cpu" not in again                                      # a process above normal is left alone
+    calls = []
+    monkeypatch.setattr(F, "_normal_priority", lambda: calls.append(1) or {})
+    F._cmd_worker_init()                                                         # the chart worker does it as it starts
+    assert calls == [1]
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
