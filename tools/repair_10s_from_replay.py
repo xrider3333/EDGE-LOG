@@ -326,14 +326,15 @@ def _extra_tail_ok(raw, cur):
 
 
 def update_file(path, sidecar, backup_dir=None, dry_run=False, max_price_diff_pct=DEFAULT_MAX_PRICE_DIFF_PCT,
-                max_insert=DEFAULT_MAX_INSERT, max_attempts=8, sleep=time.sleep):
-    """Merge the sidecar into `path`. Returns the stats dict (plus 'backup' and 'wrote')."""
+                max_insert=DEFAULT_MAX_INSERT, max_attempts=8, sleep=time.sleep, merge=None):
+    """Merge the sidecar into `path`. Returns the stats dict (plus 'backup' and 'wrote'). `merge`: another
+    (raw bytes) -> (new bytes, stats) edit to run through the same guarded write (patch_false_bars)."""
     backup_dir = backup_dir or os.path.join(os.path.dirname(os.path.abspath(path)), "_backups")
     tmp = path + ".repair.tmp"
     bak = None
     for attempt in range(max_attempts):
         raw = _read(path)
-        merged, st = merge_bytes(raw, sidecar, max_price_diff_pct, max_insert)
+        merged, st = merge(raw) if merge else merge_bytes(raw, sidecar, max_price_diff_pct, max_insert)
         st["wrote"] = False
         st["backup"] = None
         if dry_run or merged == raw:
@@ -403,6 +404,27 @@ def update_file(path, sidecar, backup_dir=None, dry_run=False, max_price_diff_pc
             if os.path.exists(tmp):
                 _rm(tmp)
     raise Refused(f"could not replace {path} after {max_attempts} attempts (file kept changing / locked) - nothing written")
+
+
+def patch_false_bars(path, log, **kw):
+    """Write the high / low / volume that augur_engine.false_bar.rebuild worked out into the capture file. Only a row
+    that still holds the false values is touched; every other byte stays. Same guarded write as the replay merge."""
+    want = {r["time"]: r for r in log}
+
+    def edit(raw):
+        head, rows, eol, ends = _split_lines(raw)
+        n = 0
+        for i, ln in enumerate(rows):
+            r = want.get(int(ln.split(b",", 1)[0])) if ln[:1].isdigit() else None
+            p = _parse(ln) if r else None
+            if p and [p["h"], p["l"], p["v"]] == [float(x) for x in r["before"]]:
+                f = p["f"]
+                f[2], f[3], f[5] = (_fmt(x).encode() for x in r["after"])
+                rows[i] = b",".join(f)
+                n += 1
+        return (eol.join([head] + rows) + (eol if ends else b"") if n else raw), {"patched": n}
+
+    return update_file(path, {}, merge=edit, **kw)
 
 
 def _heal(path, lines, max_attempts, sleep):

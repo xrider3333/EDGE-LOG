@@ -11,7 +11,7 @@
 # with the buy/sell split, see merge_prefer_split).
 #
 # Run:  python tools/import_nt_ohlc.py
-import os, sys, sqlite3, glob, uuid, re
+import os, sys, sqlite3, glob, uuid, re, json
 from datetime import datetime
 import pandas as pd
 
@@ -22,6 +22,7 @@ UP      = os.path.join(ROOT, "augur_uploads")
 DB      = os.path.join(ROOT, "optimizer_history.db")
 
 from augur_engine.master_write import write_master_csv  # noqa: E402
+from augur_engine import false_bar  # noqa: E402
 SRC_DIR = os.environ.get("EDGELOG_NT_OHLC", r"C:\EdgeLog\ohlc")
 LOG     = os.path.join(os.path.dirname(os.path.abspath(__file__)), "import_nt_ohlc.log")
 
@@ -161,6 +162,32 @@ def merge_prefer_split(cur, new):
     return merged, upgraded
 
 
+def fix_false_bars(new, path, inst, tf):
+    """Take out bars that carry the session so far instead of 10 seconds (augur_engine/false_bar.py), before they
+    reach the master, and in the capture file itself because api/paper.py reads that directly. Originals go to
+    _false_bars.jsonl. A failure to rewrite the capture never stops the import: the frame is already clean."""
+    if tf != "10s" or not false_bar.flag(new).any():
+        return new
+    one, p1 = None, os.path.join(UP, f"NOADJ_{inst}_1m_ETH.csv")
+    if os.path.exists(p1):
+        one = pd.read_csv(p1, usecols=["time", "open", "high", "low", "close", "volume"])
+        one = one[one["time"] >= int(new["time"].min()) - 60]
+    fixed, changed = false_bar.rebuild(new, inst, one)
+    if not changed:
+        return new
+    for c in changed:
+        log(f"  FALSE BAR {os.path.basename(path)} {pd.Timestamp(c['time'], unit='s', tz='UTC').tz_convert('US/Eastern'):%Y-%m-%d %H:%M:%S} ET: "
+            f"high / low / volume {c['before']} -> {c['after']} ({c['source']})")
+    try:
+        from tools import repair_10s_from_replay as R
+        with open(os.path.join(os.path.dirname(path), "_false_bars.jsonl"), "a", encoding="utf-8") as fh:
+            fh.writelines(json.dumps({"file": os.path.basename(path), **c}) + "\n" for c in changed)
+        log(f"  {os.path.basename(path)}: {R.patch_false_bars(path, changed)['patched']} row(s) corrected in the capture")
+    except Exception as e:
+        log(f"  capture file not corrected, master is: {type(e).__name__}: {e}")
+    return fixed
+
+
 def main():
     files = sorted(glob.glob(os.path.join(SRC_DIR, "*.csv")))
     if not files:
@@ -183,6 +210,7 @@ def main():
             new["time"] = new["time"].astype("int64") - _shift
             log(f"  {os.path.basename(f)}: NT stamps at bar END - shifted {_shift}s "
                 f"to bar START ({tf})")
+        new = fix_false_bars(new, f, inst, tf)
         sess = _session(new)
         src  = f"nt_noadj_{sess}"
 
