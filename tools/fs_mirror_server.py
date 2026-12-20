@@ -700,6 +700,8 @@ def _normal_priority():
     loaded the PC every chart read waited behind it (a 10-second day 0.1 s -> 0.9 s, opening five panes 3 s -> 5 s),
     and the worker's memory was the first to be paged out while it sat idle. This only ever raises to what any
     program started by hand gets, never above, and leaves a process that is already there (or higher) alone.
+    It also opts out of Windows background throttling (a windowless process is run slowed down, on the efficiency
+    cores: the same daily-chart read took 170 ms throttled and 90 ms not, measured 12-20 on an idle PC).
     Returns what it raised ({} = nothing to do), None when it could not look. Never raises."""
     if os.name != "nt":
         return None
@@ -727,6 +729,13 @@ def _normal_priority():
         if k.GetProcessInformation(h, 0, ctypes.byref(mem), 4) and mem.value < 5:                  # ProcessMemoryPriority: 5 = normal
             mem = wintypes.ULONG(5)
             did["memory"] = bool(k.SetProcessInformation(h, 0, ctypes.byref(mem), 4))
+
+        class _Throttle(ctypes.Structure):                               # PROCESS_POWER_THROTTLING_STATE
+            _fields_ = [("Version", wintypes.ULONG), ("ControlMask", wintypes.ULONG), ("StateMask", wintypes.ULONG)]
+        th = _Throttle(1, 0, 0)                                          # ProcessPowerThrottling = 4; bit 1 = execution speed
+        if k.GetProcessInformation(h, 4, ctypes.byref(th), 12) and not (th.ControlMask & 1 and not th.StateMask & 1):
+            th = _Throttle(1, 1, 0)                                      # we decide, and the answer is: never slowed down
+            did["speed"] = bool(k.SetProcessInformation(h, 4, ctypes.byref(th), 12))
         return did
     except Exception:
         return None
