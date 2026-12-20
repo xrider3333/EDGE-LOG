@@ -523,9 +523,13 @@ def _load_session_bars(root, payload, log=print) -> dict:
             log(f"    -> daily build skipped ({type(e).__name__}: {e})")
             rows = None
         if rows is not None and rows != "missing":
+            meta = {"master": m.get("name"), "source": m.get("source"), "agg": "td",
+                    "n": len(rows), "n_fresh": n_fresh, "contract_gap": {}}
+            ba = _td_back_adjust(m.get("instrument") or instrument, idx, o, h, l, c, v, trade_date, pad_sessions, rows, log)
+            if ba:
+                meta["badj"] = ba
             return {"ok": True, "bars": rows, "overlays": {"vwap": []}, "entry_idx": None, "exit_idx": None,
-                    "meta": {"master": m.get("name"), "source": m.get("source"), "agg": "td",
-                             "n": len(rows), "n_fresh": n_fresh, "contract_gap": {}}}
+                    "meta": meta}
 
     try:
         built = _build_fast(idx, o, h, l, c, v, sub_s is not None, trade_date, pad_sessions)
@@ -538,7 +542,7 @@ def _load_session_bars(root, payload, log=print) -> dict:
                     "error": f"trade date {trade_date_str} not found in master '{m.get('name')}' "
                              f"(padded window {date_from}..{date_to})"}
         bars, vwaps, sessions_str = built
-        return _finish(m, instrument, bars, vwaps, sessions_str, entry_time, exit_time, n_fresh, sub_s, log)
+        return _finish(m, instrument, bars, vwaps, sessions_str, entry_time, exit_time, n_fresh, sub_s, log, timeframe)
 
     try:
         bar_dates = list(pd.DatetimeIndex(idx).date)      # same dates as _session_date(x) per bar, in one pass
@@ -592,26 +596,74 @@ def _load_session_bars(root, payload, log=print) -> dict:
                 vwaps.append(round(cum_pv / cum_v, 2) if cum_v > 0 else None)
 
     sessions_str = [d.strftime("%Y-%m-%d") for d in kept_dates]
-    return _finish(m, instrument, bars, vwaps, sessions_str, entry_time, exit_time, n_fresh, sub_s, log)
+    return _finish(m, instrument, bars, vwaps, sessions_str, entry_time, exit_time, n_fresh, sub_s, log, timeframe)
 
 
-def _finish(m, instrument, bars, vwaps, sessions_str, entry_time, exit_time, n_fresh, sub_s, log):
+def _finish(m, instrument, bars, vwaps, sessions_str, entry_time, exit_time, n_fresh, sub_s, log, timeframe=None):
     entry_idx = _nearest_at_or_before(bars, entry_time)
     exit_idx = _nearest_at_or_before(bars, exit_time) if exit_time else None
 
     log(f"    -> bars served: {len(bars)} bars over sessions "
         f"{sessions_str[0]}..{sessions_str[-1]} from master '{m.get('name')}'")
 
+    meta = {"master": m.get("name"), "source": m.get("source"),
+            "sessions": sessions_str, "n": len(bars), "n_fresh": n_fresh,
+            "contract_gap": (_contract_gaps(m.get("instrument") or instrument, bars, log) if sub_s is not None else {})}
+    ba = chart_back_adjust(m.get("instrument") or instrument, timeframe, bars, log) if timeframe else None
+    if ba:
+        meta["badj"] = ba
     return {
         "ok": True,
         "bars": bars,
         "overlays": {"vwap": vwaps},
         "entry_idx": entry_idx,
         "exit_idx": exit_idx,
-        "meta": {"master": m.get("name"), "source": m.get("source"),
-                 "sessions": sessions_str, "n": len(bars), "n_fresh": n_fresh,
-                 "contract_gap": (_contract_gaps(m.get("instrument") or instrument, bars, log) if sub_s is not None else {})},
+        "meta": meta,
     }
+
+
+def _td_back_adjust(instrument, idx, o, h, l, c, v, trade_date, pad_sessions, rows, log):
+    """meta.badj for the ready-made days (agg td): the same days built again from back-adjusted bars; a day whose
+    open / high / low / close all move by the same points is a run, any other (a switch inside the day) goes in fix."""
+    try:
+        from augur_engine import rolls as R
+        root = R.roll_root(instrument)
+        if not root or not rows:
+            return None
+        try:
+            R.real_switches(root)
+        except FileNotFoundError:
+            return None
+        di = pd.DatetimeIndex(idx)
+        if di.tz is not None:
+            di = di.tz_localize(None)
+        try:
+            t = (di.tz_localize("US/Eastern", ambiguous="infer", nonexistent="shift_forward").asi8 // 10 ** 9).astype("int64")
+        except Exception:
+            t = (di.tz_localize("US/Eastern", ambiguous=False, nonexistent="shift_forward").asi8 // 10 ** 9).astype("int64")
+        step = int(np.median(np.diff(t))) if len(t) > 1 else 60
+        ao, ah, al, ac, _info = R.back_adjust(t, np.asarray(o, dtype="float64"), np.asarray(h, dtype="float64"),
+                                              np.asarray(l, dtype="float64"), np.asarray(c, dtype="float64"), root, max(60, min(step, 3600)))
+        adj = _daily_td(idx, ao, ah, al, ac, v, trade_date, pad_sessions)
+        if not isinstance(adj, list):
+            return None
+        by = {r["t"]: r for r in adj}
+        runs, fix = [], {}
+        for i, r in enumerate(rows):
+            q = by.get(r["t"])
+            s = round(q["c"] - r["c"], 2) if q else 0.0
+            if q and any(abs(q[k] - r[k] - s) > 1e-6 for k in ("o", "h", "l")):
+                fix[str(i)] = [q["o"], q["h"], q["l"], q["c"]]
+            if runs and runs[-1][1] == s:
+                runs[-1][0] = i + 1
+            else:
+                runs.append([i + 1, s])
+        rws = sorted(R.real_switches(root), key=lambda r: r["switch_sec"])
+        rolls = [[r["switch_et"], r["offset_pts"], r["kind"] == "in_bar"] for r in rws if r["switch_sec"] >= int(t[0]) - 7 * 86400]
+        return {"root": root, "runs": runs, "fix": fix, "rolls": rolls}
+    except Exception as e:  # the days then draw at real prices
+        log(f"    -> daily back-adjust skipped ({type(e).__name__}: {e})")
+        return None
 
 
 def _daily_td(idx, o, h, l, c, v, trade_date, pad_sessions):
@@ -647,6 +699,141 @@ def _daily_td(idx, o, h, l, c, v, trade_date, pad_sessions):
     names = day[i0].astype("datetime64[D]").astype(str)
     return [{"t": names[k] + " 09:30", "o": round(float(O[i0[k]]), 2), "h": round(float(hi[k]), 2),
              "l": round(float(lo[k]), 2), "c": round(float(C[i1[k]]), 2), "v": int(vol[k])} for k in range(a, z)]
+
+
+# ── CHART BACK-ADJUST (owner 12-20: "keep the back adjust on", TradingView's B-ADJ) ──
+# The chart masters are UNADJUSTED; the bars sent stay the real traded prices. meta.badj tells the page how to draw them
+# back-adjusted (Panama, the newest contract keeps its real prices): runs = [[end index (exclusive), points to add], ...] over
+# the bars in order, fix = {index: [o, h, l, c]} for a bar a switch falls inside (rebuilt from the back-adjusted 1-minute bars
+# of that stretch), rolls = [[switch ET 'YYYY-MM-DD HH:MM', offset, in_bar], ...] (the switches from 7 days before the first
+# bar on, so the page can shift trade prices and notes too). 10-second bars come from the NinjaTrader capture, which rolls on
+# ITS OWN day: a bar _contract_gaps flagged nc=1 is already the other contract, so the nearest switch is undone for it.
+# Chart path only: augur_engine.rolls is read, nothing a backtest or a strategy loads changes.
+def _tf_seconds(timeframe):
+    tf = str(timeframe or "").strip()
+    try:
+        if tf.endswith("s"):
+            return int(tf[:-1])
+        if tf.endswith("m"):
+            return int(tf[:-1]) * 60
+        if tf.endswith("h"):
+            return int(tf[:-1]) * 3600
+        if tf.upper() in ("D", "1D"):
+            return 86400
+    except ValueError:
+        return None
+    return None
+
+
+def _bar_epochs(bars):
+    ts = pd.to_datetime([b["t"] for b in bars])
+    try:
+        loc = ts.tz_localize("US/Eastern", ambiguous="infer", nonexistent="shift_forward")
+    except Exception:
+        loc = ts.tz_localize("US/Eastern", ambiguous=False, nonexistent="shift_forward")
+    return (loc.asi8 // 10 ** 9).astype("int64")
+
+
+def _rebuild_from_1m(root, instrument, t0, tf, log):
+    """[o, h, l, c] of the bar [t0, t0 + tf) rebuilt from back-adjusted 1-minute bars, or None."""
+    from augur_engine import rolls as R
+    m1 = find_master(instrument, "1m", "eth") or find_master(instrument, "1m")
+    if not m1:
+        return None
+    day = pd.Timestamp(int(t0), unit="s", tz="UTC").tz_convert("US/Eastern")
+    a = _window_arrays(m1, (day - pd.Timedelta(days=1)).strftime("%Y-%m-%d"), (day + pd.Timedelta(days=1)).strftime("%Y-%m-%d"), log)
+    ix = a.get("index")
+    if ix is None or not len(ix):
+        return None
+    t1 = (pd.DatetimeIndex(ix).asi8 // 10 ** 9).astype("int64")
+    sel = (t1 >= t0) & (t1 < t0 + tf)
+    if not sel.any():
+        return None
+    o, h, l, c, _info = R.back_adjust(t1[sel], np.asarray(a["open"])[sel], np.asarray(a["high"])[sel],
+                                      np.asarray(a["low"])[sel], np.asarray(a["close"])[sel], root, 60)
+    return [round(float(o[0]), 2), round(float(h.max()), 2), round(float(l.min()), 2), round(float(c[-1]), 2)]
+
+
+def _sub_minute_contract(root, instrument, bars, t, inst, off, shift, log):
+    """10-second bars near a switch: which contract each bar is ON, bar by bar. 12-11 the NQ capture flipped between the
+    two contracts minute by minute (ES held the new one from 08:34), so the nc runs of _contract_gaps miss much of it.
+    Each bar within 7 days of a switch takes the shift (table, or table with that switch undone / added) that puts its
+    close nearest the back-adjusted 1-minute close of its minute; no 1-minute bar -> the nc flag decides. In place."""
+    from augur_engine import rolls as R
+    near = [k for k in range(len(inst)) if (np.abs(t - inst[k]) <= 7 * 86400).any()]
+    if not near:
+        return
+    ref = {}
+    try:
+        m1 = find_master(instrument, "1m", "eth") or find_master(instrument, "1m")
+        days = sorted({b["t"][:10] for b in bars})
+        a = _window_arrays(m1, days[0], days[-1], log) if m1 else None
+        if a is not None and a.get("index") is not None and len(a["index"]):
+            t1 = (pd.DatetimeIndex(a["index"]).asi8 // 10 ** 9).astype("int64")
+            s1 = R.roll_map(t1, root, 60)["shift_close"]
+            ref = dict(zip((t1 // 60).tolist(), (np.asarray(a["close"], dtype="float64") + s1).tolist()))
+    except Exception as e:
+        log(f"    -> back-adjust: 1m reference for 10s skipped ({type(e).__name__}: {e})")
+    for i, b in enumerate(bars):
+        k = int(np.argmin(np.abs(inst - t[i])))
+        if k not in near or abs(int(t[i]) - int(inst[k])) > 7 * 86400:
+            continue
+        alt = shift[i] - off[k] if t[i] < inst[k] else shift[i] + off[k]
+        r = ref.get(int(t[i]) // 60)
+        if r is not None:
+            if abs(b["c"] + alt - r) < abs(b["c"] + shift[i] - r):
+                shift[i] = alt
+        elif b.get("nc"):
+            shift[i] = alt
+
+
+def chart_back_adjust(instrument, timeframe, bars, log=print):
+    """meta.badj for these bars (see above), or None (not a rolled future, no table, no bars)."""
+    try:
+        from augur_engine import rolls as R
+        root = R.roll_root(instrument)
+        tf = _tf_seconds(timeframe)
+        if not root or not bars or not tf:
+            return None
+        try:
+            R.real_switches(root)
+        except FileNotFoundError:
+            return None
+        inst, off, _ib = R._switch_arrays(root)
+        if not len(inst):
+            return None
+        t = _bar_epochs(bars)
+        rm = R.roll_map(t, root, tf)
+        so, sc, mixed = rm["shift_open"], rm["shift_close"], rm["mixed"]
+        shift = np.array(sc, dtype="float64")
+        if tf < 60:
+            _sub_minute_contract(root, instrument, bars, t, inst, off, shift, log)
+        fix = {}
+        for i in np.nonzero(mixed)[0].tolist():
+            b = bars[i]
+            got = None
+            if tf > 60:
+                try:
+                    got = _rebuild_from_1m(root, instrument, int(t[i]), tf, log)
+                except Exception as e:
+                    log(f"    -> back-adjust: 1m rebuild of {b['t']} skipped ({type(e).__name__}: {e})")
+            if got is None:     # the body on each side of the switch, no wick (augur_engine.rolls back_adjust)
+                o2, c2 = b["o"] + float(so[i]), b["c"] + float(sc[i])
+                got = [round(o2, 2), round(max(o2, c2), 2), round(min(o2, c2), 2), round(c2, 2)]
+            fix[str(i)] = got
+        runs = []
+        for i, s in enumerate(shift.tolist()):
+            s = round(s, 2)
+            if runs and runs[-1][1] == s:
+                runs[-1][0] = i + 1
+            else:
+                runs.append([i + 1, s])
+        rows = sorted(R.real_switches(root), key=lambda r: r["switch_sec"])
+        rolls = [[r["switch_et"], r["offset_pts"], r["kind"] == "in_bar"] for r in rows if r["switch_sec"] >= int(t[0]) - 7 * 86400]
+        return {"root": root, "runs": runs, "fix": fix, "rolls": rolls}
+    except Exception as e:  # never let the adjustment break the candles: the page then draws real prices
+        log(f"    -> back-adjust skipped ({type(e).__name__}: {e})")
+        return None
 
 
 def _build_fast(idx, o, h, l, c, v, sub_minute, trade_date, pad_sessions):
