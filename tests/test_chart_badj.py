@@ -119,3 +119,11 @@ def test_studies_fold_is_saved_per_chart():
 
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
+
+
+def test_notes_and_trades_panels_toggle_their_marks():
+    assert "L=mcRlCur()==='nt'?cnFor(P):[]" in HTML
+    assert "if(!trOn)mk=[]" in HTML
+    assert "if(trOn){try{L=" in HTML
+    assert "MC.trNum=num0" in HTML and "r._tf&&TFMIN[r._tf]" in HTML
+    assert "mcVis().forEach(P=>{try{mcDraw(P,true);}catch(_e){}});};" in HTML
