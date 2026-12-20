@@ -39,7 +39,7 @@ import pyarrow.parquet as pq
 SRC = "C:/EdgeLog/alpaca_cache/siporb/min1_top"
 SIP_RAW = "C:/EdgeLog/alpaca_cache/siporb/daily_raw.parquet"
 OUT = "C:/EdgeLog/alpaca_cache/gapdn_panel/gapdn_panel_v1.npz"
-PIN = "5b3ad076d20487eb72eae352463cbf07435f1eeaed45b4dc2a862094b6c669ab"   # sha256 of the pinned panel file, not a secret
+PIN = "5b3ad076d20487eb72eae352463cbf07435f1eeaed45b4dc2a862094b6c669ab"   # secret-scan: allow (sha256 of the pinned panel file, not a secret)
 SLOTS, ATR_LEN, ADV_LEN = 20, 14, 20
 
 
