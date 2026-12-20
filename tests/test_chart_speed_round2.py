@@ -13,31 +13,64 @@ HTML = open(os.path.join(os.path.dirname(__file__), "..", "index.html"), encodin
 
 
 def _old_loop(bars, t, inst, off, shift, ref):
-    """The loop _sub_minute_contract ran before this sweep, word for word."""
+    """What _sub_minute_contract did bar by bar before this sweep (as of the 12-20 bug sweep round 2), word for word,
+    from the point where the 1-minute reference is in hand."""
+    from augur_engine import rolls as R
     near = [k for k in range(len(inst)) if (np.abs(t - inst[k]) <= 7 * 86400).any()]
     if not near:
-        return
+        return None
+    suf = R._suffix_sums(off)
+    kk = np.full(len(bars), -1, dtype="int64")
+    known = np.zeros(len(bars), dtype=bool)
+    alts = np.array(shift, dtype="float64")
     for i, b in enumerate(bars):
         k = int(np.argmin(np.abs(inst - t[i])))
         if k not in near or abs(int(t[i]) - int(inst[k])) > 7 * 86400:
+            known[i] = True
             continue
-        alt = shift[i] - off[k] if t[i] < inst[k] else shift[i] + off[k]
+        kk[i] = k
+        alts[i] = suf[k] if abs(shift[i] - suf[k + 1]) < 1e-9 else suf[k + 1]
         r = ref.get(int(t[i]) // 60)
         if r is not None:
-            if abs(b["c"] + alt - r) < abs(b["c"] + shift[i] - r):
-                shift[i] = alt
-        elif b.get("nc"):
-            shift[i] = alt
+            known[i] = True
+            if abs(b["c"] + alts[i] - r) < abs(b["c"] + shift[i] - r):
+                shift[i] = alts[i]
+    if ref and known.any():
+        for order in (range(1, len(bars)), range(len(bars) - 2, -1, -1)):
+            step = 1 if order.step > 0 else -1
+            for i in order:
+                j = i - step
+                if known[i] or not known[j]:
+                    continue
+                pc = bars[j]["c"] + shift[j]
+                if abs(bars[i]["c"] + alts[i] - pc) < abs(bars[i]["c"] + shift[i] - pc):
+                    shift[i] = alts[i]
+                known[i] = True
+    else:
+        for i, b in enumerate(bars):
+            if kk[i] >= 0 and b.get("nc"):
+                shift[i] = alts[i]
+    inbar = {}
+    for i in range(1, len(bars)):
+        if kk[i] < 0 or shift[i] == shift[i - 1]:
+            continue
+        pc = bars[i - 1]["c"] + shift[i - 1]
+        if abs(bars[i]["o"] + shift[i - 1] - pc) < abs(bars[i]["o"] + shift[i] - pc):
+            inbar[i] = float(shift[i - 1])
+    return inbar
 
 
-@pytest.mark.parametrize("seed", range(12))
+@pytest.mark.parametrize("seed", range(24))
 def test_10s_contract_choice_equals_the_old_loop(monkeypatch, seed):
+    import pandas as pd
+    from augur_engine import rolls as R
     rng = np.random.default_rng(seed)
     base = 1_780_000_000
     inst = np.sort(base + rng.choice(np.arange(-40, 40) * 86400, size=int(rng.integers(1, 5)), replace=False)).astype("int64")
     if seed % 4 == 0:
         inst = np.array([base - 86400, base + 86400], dtype="int64")           # a bar exactly between two switches: the first wins
     off = np.round(rng.normal(60, 20, len(inst)) * 4) / 4
+    suf = R._suffix_sums(off)
     n = 400
     t = np.sort(base + rng.integers(-9 * 86400, 9 * 86400, n) // 10 * 10).astype("int64")
     if seed % 4 == 0:
@@ -46,35 +79,40 @@ def test_10s_contract_choice_equals_the_old_loop(monkeypatch, seed):
     if seed == 5:
         t = t + 60 * 86400                                                      # nothing within 7 days of a switch
     px = np.round((6000 + rng.normal(0, 30, n)) * 4) / 4
-    bars = [{"t": "x", "c": float(px[i]), **({"nc": 1} if rng.random() < 0.3 else {})} for i in range(n)]
-    shift0 = np.round(rng.normal(0, 40, n) * 4) / 4
+    bars = [{"t": str(pd.Timestamp(int(t[i]), unit="s"))[:19], "c": float(px[i]), "o": float(px[i] + rng.choice([0, 0.25, -0.25, 60, -60])),
+             **({"nc": 1} if rng.random() < 0.3 else {})} for i in range(n)]
+    # the table shift of each bar (the switches still ahead of it), with a few bars already on the other contract
+    shift0 = suf[np.searchsorted(inst, t, side="right")].astype("float64")
     ref = {}
-    for i in range(n):                                                          # a 1-minute close for about half the minutes,
-        if rng.random() < 0.5:                                                  # near one candidate or the other, sometimes a dead heat
-            k = int(np.argmin(np.abs(inst - t[i])))
-            alt = shift0[i] - off[k] if t[i] < inst[k] else shift0[i] + off[k]
-            pick = rng.integers(0, 3)
-            ref[int(t[i]) // 60] = float(px[i] + (shift0[i] if pick == 0 else alt if pick == 1 else (shift0[i] + alt) / 2))
+    if seed % 6 != 3:                                                           # seed 3, 9, ...: no 1-minute reference at all (nc decides)
+        for i in range(n):                                                      # else a 1-minute close for about 60 pct of the minutes:
+            if rng.random() < 0.6:                                              # on one contract, the other, or a dead heat between them
+                k = int(np.argmin(np.abs(inst - t[i])))
+                alt = suf[k] if abs(shift0[i] - suf[k + 1]) < 1e-9 else suf[k + 1]
+                pick = rng.integers(0, 3)
+                ref[int(t[i]) // 60] = float(px[i] + (shift0[i] if pick == 0 else alt if pick == 1 else (shift0[i] + alt) / 2))
     want = shift0.copy()
-    _old_loop(bars, t, inst, off, want, ref)
-
-    class _A(dict):
-        pass
+    want_in = _old_loop(bars, t, inst, off, want, ref)
     mins = sorted(ref)
-    import pandas as pd
     arr = {"index": pd.to_datetime(np.array(mins, dtype="int64") * 60, unit="s", utc=True).tz_convert("US/Eastern"),
            "close": np.array([ref[m] for m in mins], dtype="float64")}
     monkeypatch.setattr(B, "find_master", lambda *a, **k: {"filename": "x.csv", "name": "x"})
     monkeypatch.setattr(B, "_window_arrays", lambda m, a, z, log=print: arr)
-    from augur_engine import rolls as R
     monkeypatch.setattr(R, "roll_map", lambda t1, root, tf: {"shift_close": np.zeros(len(t1))})
-    for b, tt in zip(bars, t):
-        b["t"] = str(pd.Timestamp(int(tt), unit="s"))[:19]
     got = shift0.copy()
-    B._sub_minute_contract("ES", "ES", bars, t, inst, off, got, lambda *a: None)
+    got_in = B._sub_minute_contract("ES", "ES", bars, t, inst, off, got, lambda *a: None)
     assert np.array_equal(got, want)
+    assert got_in == want_in
     if seed == 5:
-        assert np.array_equal(got, shift0)
+        assert got_in is None and np.array_equal(got, shift0)
+    elif seed in (1, 2):
+        assert not np.array_equal(got, shift0)                                  # the data does make bars change contract
+
+
+def test_10s_contract_choice_with_no_bars_or_no_switches():
+    z = np.zeros(0, dtype="int64")
+    assert B._sub_minute_contract("ES", "ES", [], z, np.array([1, 2], dtype="int64"), np.zeros(2), np.zeros(0), lambda *a: None) is None
+    assert B._sub_minute_contract("ES", "ES", [{"t": "2026-12-18 09:30:00", "c": 1.0}], np.array([5], dtype="int64"), z, np.zeros(0), np.zeros(1), lambda *a: None) is None
 
 
 def test_master_lookup_is_kept_until_the_registry_file_changes(monkeypatch, tmp_path):

@@ -777,9 +777,6 @@ def start_cmd_worker(log=print):
     """Standalone store: from now on /v1/cmd runs in the chart worker; it warms the price file tails first."""
     CMD_WORKER.update(on=True, log=log)
     try:
-        did = _normal_priority()                 # before the worker starts: it inherits what this process has
-        if did:
-            log("[mirror] store back at normal priority (%s)" % ", ".join(sorted(k for k, v in did.items() if v)))
         _cmd_pool().submit(_cmd_warm)
         log("[mirror] chart lookups run in their own worker process")
         return True
