@@ -212,6 +212,12 @@ LEG_SPECS = {
     # board 177 (owner 11-23): raw champion, no model; run #556 itself graded FAIL (lockbox -$14.7k)
     "ENGUQ556":       {"run": 556, "label": "ENGU-Q #556 champion",
                        "note": "run #556 champion (VS sizing file), 1 NQ, no gate; the run graded FAIL - record only"},
+    # board 319 (owner 12-20 "your call" -> MANAGER: shadow only): the night-map survivor at run #616's (AV1) champion.
+    # Run #615 (AV2) chose wide_k 1.25 / stop_k 0.75 / hold_min 120 - noted, not run. Review rule: prereg
+    # hunt1219-nightmap-shadow (6dca7af740a9): entries from 2026-12-21 count; 60 trades or 2027-03-31.
+    "NIGHTFADE616":   {"run": 616, "label": "Night fade #616",
+                       "note": "run #616 champion: NQ 06:00 ET fade on wide nights (wide 1.0, stop 0.625 x 20-night range, out after "
+                               "90 min), 1 NQ, no ML; both validates WEAK - record only. AV2 #615 chose wide 1.25 / stop 0.75 / 120 min"},
 }
 SOURCE_MAP = {   # a run doc's source_name -> (session, registry source)
     "rth - no-adj": ("rth", "db_noadj_rth"), "eth - no-adj": ("eth", "db_noadj_eth"),

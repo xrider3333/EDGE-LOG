@@ -27,6 +27,9 @@ figures read earlier nights only. The stop is checked from the entry bar on.
 ROLLS: every quantity is a difference of prices inside one night or a range, so the logic is point logic
 (ROLL_SIGNAL = "difference"). Run on the unadjusted NQ 5m night master (db_noadj_eth).
 
+TRADE TUPLE: (entry bar, exit bar, points, side, entry price, exit price, stop distance in points). The stop
+distance is logged so the paper ledgers can size the trade off its own stop; it does not enter the P&L.
+
 -- Costs ----------------------------------------------------------------------------------
 PnL is NQ points in the trade tuple; the job charges the round trip (night row: cost_pts 0.783, mult 20).
 """
@@ -155,7 +158,8 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
                         if sd == -1 and h[j] >= stop:
                             xp = max(float(o[j]), stop) if j != eb else stop
                             xb = int(j); break
-                    trades.append((eb, xb, float(sd * (xp - ep)), sd, ep, float(xp)))
+                    # field 6 = |entry - stop| in points (a distance, so it survives roll re-pricing): log only, P&L unchanged
+                    trades.append((eb, xb, float(sd * (xp - ep)), sd, ep, float(xp), float(risk)))
                     if return_levels:
                         levels.append(_levels_row(eb, sd, ep, risk, stop))
             so_far.append(rs)

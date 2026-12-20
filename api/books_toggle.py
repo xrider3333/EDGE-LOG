@@ -89,6 +89,7 @@ BOOK_LEG_CLASS = {
     "DISC559_cut": {"cls": "shadow", "max": "SHADOW", "exec_leg": None, "reason": "provisional book leg: DISC #559 open-longs, causal logistic 0.55 gate (cut + model picked in-sample on #525; zero 2022-07..2025-06, 4-yr lockbox) (board 180 / t118)", "gate": None, "feed": None},
     "DISC525_hybrid": {"cls": "shadow", "max": "SHADOW", "exec_leg": None, "reason": "research, selection in-sample: DISC #525 hybrid logistic; record only (board 170)", "gate": None, "feed": None},
     "ENGUQ556": {"cls": "shadow", "max": "SHADOW", "exec_leg": None, "reason": "as-if of ENGU-Q #556 champion (run FAIL); record only (board 177)", "gate": None, "feed": None},
+    "NIGHTFADE616": {"cls": "shadow", "max": "SHADOW", "exec_leg": None, "reason": "as-if of Night fade #616 (NQ 06:00 ET fade on wide nights; both validates WEAK); record only, no orders (board 319)", "gate": None, "feed": None},
     "ORB314_gate": {"cls": "shadow", "max": "SHADOW", "exec_leg": None, "reason": "QQQ executor runs ORB #314 ungated, not the gated version", "gate": None, "feed": None},
 }
 

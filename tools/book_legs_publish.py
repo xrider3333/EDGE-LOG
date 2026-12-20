@@ -70,7 +70,8 @@ def drop_gold_books(books):
 # single-leg ML shadow books. Raw-only twins, *_prov*, 35_cons* and 463_nogold are no longer published.
 LIMITS = (20, 25, 30, 35, 40, 50)
 SHADOW_BOOKS = ("382_keel", "234_gate", "314_gate", "555_keel", "545_keel", "525_hybrid", "556_raw",
-                "562", "562_keel", "561", "561_keel")   # board t123/t124: NOISE #562 / #561 as-if shadows
+                "562", "562_keel", "561", "561_keel",   # board t123/t124: NOISE #562 / #561 as-if shadows
+                "616")                                  # board 319: Night fade #616 as-if shadow (owner 12-20 via MANAGER)
 
 
 def pick_books(books):
