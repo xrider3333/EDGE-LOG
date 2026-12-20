@@ -65,3 +65,4 @@ YM,YMZ5,YMH6,1765753200,2025-12-14 18:00,391.00,,2025-12-12 16:59,reopen,databen
 YM,YMH6,YMM6,1773612000,2026-03-15 18:00,290.00,,2026-03-13 16:59,reopen,databento_raw,exact,
 YM,YMM6,YMU6,1781222400,2026-06-11 20:00,374.00,,2026-06-11 19:59,mid_session,databento_raw,exact,
 YM,YMU6,YMZ6,1789344000,2026-09-13 20:00,398.00,,2026-09-13 19:59,mid_session,databento_raw,exact,
+YM,YMZ6,YMH7,1797202800,2026-12-13 18:00,408.00,,2026-12-13 18:00,reopen,yahoo_contracts,measured,TBIS 12-20: Yahoo single-contract 5m volume crossover; offset = median YMH7-YMZ6 close over the 12 bars before
