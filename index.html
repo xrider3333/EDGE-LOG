@@ -2881,7 +2881,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='97.78';
+const VERSION='97.79';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -15413,7 +15413,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
   // speed sweep 12-20 round 2: every read was kept for as long as the page stayed open (50 note / trade jumps added ~65 MB, and it never
   // came back). The reads used longest ago are let go once the kept ones pass BR_KEEP bars; a pane keeps its own days, and a dropped read
   // is simply asked for again (the PC store answers a repeat in about a millisecond).
-  const brW=new Map(),BR_KEEP=150000;
+  const brW=new Map(),BR_KEEP=250000;   // two symbols on 16 charts hold 175k: flipping between them must not read again
   const brTrim=()=>{let tot=0;brW.forEach(n=>{tot+=n;});if(tot<=BR_KEEP)return;
     for(const k of Array.from(brMemo.keys())){if(tot<=BR_KEEP||brMemo.size<=12)break;if(!brW.has(k))continue;tot-=brW.get(k);brW.delete(k);brMemo.delete(k);}};   // one still on its way (no size yet) stays
   window._brMemo=()=>{let tot=0;brW.forEach(n=>{tot+=n;});return {n:brMemo.size,bars:tot,keep:BR_KEEP};};   // test hook
