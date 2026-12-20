@@ -107,7 +107,9 @@ def _write_master(path, days=420):
     return len(rows)
 
 
-def test_old_window_reads_the_whole_small_master_once(monkeypatch, tmp_path):
+def test_old_window_reads_only_that_stretch(monkeypatch, tmp_path):
+    """Chart sweep 12-20: a window older than the cached tail reads just its stretch of the file (bisected on
+    byte offsets), never the whole master, and the bars are the ones the full load gives."""
     import augur_engine.data as data
     n = _write_master(tmp_path / "es5.csv")
     m = {"name": "ES 5m", "source": "db_noadj_rth", "instrument": "ES", "filename": "es5.csv", "timeframe": "5m",
@@ -122,18 +124,76 @@ def test_old_window_reads_the_whole_small_master_once(monkeypatch, tmp_path):
     assert not tail.attrs["whole"]
     p = {"instrument": "ES", "timeframe": "5m", "session": "rth", "entry_time": "2025-09-10 10:00", "pad_sessions": 20}
     assert pd.Timestamp("2025-08-01", tz="US/Eastern") < tail.index[0]     # the window is older than the tail
-    new1 = bars._load_session_bars(".", dict(p), Q)
-    new2 = bars._load_session_bars(".", dict(p, pad_sessions=60), Q)
-    assert new1["ok"] and new2["ok"] and full == []                         # no per-request full load
-    assert bars._TAIL[os.path.join(str(tmp_path), "es5.csv")][1].attrs["whole"]
-    monkeypatch.setattr(bars, "_WHOLE_MAX_BYTES", 0)                        # the old way: full load per request
+    new = [bars._load_session_bars(".", dict(p, pad_sessions=k), Q) for k in (20, 60, 0)]
+    new.append(bars._load_session_bars(".", dict(p, entry_time="2025-06-02 10:00", pad_sessions=3), Q))   # the first day
+    assert all(r["ok"] for r in new) and full == []                         # no full load
+    assert not bars._TAIL[os.path.join(str(tmp_path), "es5.csv")][1].attrs["whole"]
+    monkeypatch.setattr(bars, "_range_frame", lambda *a, **k: None)         # the old way: the full load
+    old = [bars._load_session_bars(".", dict(p, pad_sessions=k), Q) for k in (20, 60, 0)]
+    old.append(bars._load_session_bars(".", dict(p, entry_time="2025-06-02 10:00", pad_sessions=3), Q))
+    assert len(full) == 4
+    assert [json.dumps(x) for x in new] == [json.dumps(x) for x in old]
     bars._TAIL.clear()
-    bars._tail_frame(m, Q)
-    old1 = bars._load_session_bars(".", dict(p), Q)
-    old2 = bars._load_session_bars(".", dict(p, pad_sessions=60), Q)
-    assert len(full) == 2
-    assert json.dumps(new1) == json.dumps(old1) and json.dumps(new2) == json.dumps(old2)
-    bars._TAIL.clear()
+
+
+def test_range_frame_equals_the_full_load(monkeypatch, tmp_path):
+    import augur_engine.data as data
+    _write_master(tmp_path / "es5.csv")
+    m = {"name": "ES 5m", "filename": "es5.csv", "timeframe": "5m", "session": "rth"}
+    monkeypatch.setattr(data, "UPLOADS", str(tmp_path))
+    full = data.load_master_arrays(m)
+    ix = full["index"]
+    T = lambda s: pd.Timestamp(s, tz="US/Eastern")
+    for lo, hi in ((None, None), (T("2025-07-01"), T("2025-07-09")), (None, T("2025-06-03")), (T("2026-07-01"), None),
+                   (T("2025-06-07"), T("2025-06-09")), (T("2025-06-02 09:30"), T("2025-06-02 09:35")), (T("2024-01-01"), T("2024-02-01"))):
+        w = bars._range_frame(m, lo, hi)
+        k = np.ones(len(ix), bool)
+        if lo is not None:
+            k &= ix >= lo
+        if hi is not None:
+            k &= ix < hi
+        assert len(w) == k.sum() and (w.index == ix[k]).all()
+        for c in ("open", "high", "low", "close", "volume"):
+            assert np.array_equal(w[c].values.astype(float), full[c][k])
+
+
+def _td_page(B):
+    """The page's brTd (index.html) on get_bars rows, line for line."""
+    out, cur = [], None
+    for b in sorted(B, key=lambda b: b["t"]):
+        mm = int(b["t"][11:13]) * 60 + int(b["t"][14:16])
+        d = b["t"][:10]
+        if mm >= 1080:
+            d = (pd.Timestamp(d) + pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+        if not cur or cur["d"] != d:
+            cur = {"d": d, "t": d + " 09:30", "o": b["o"], "h": b["h"], "l": b["l"], "c": b["c"], "v": b["v"] or 0,
+                   "eve": mm >= 1080, "day": mm < 1080}
+            out.append(cur)
+        else:
+            cur["h"], cur["l"], cur["c"] = max(cur["h"], b["h"]), min(cur["l"], b["l"]), b["c"]
+            cur["v"] += b["v"] or 0
+            cur["day"] = cur["day"] or mm < 1080
+    if out and not out[0]["eve"]:
+        out.pop(0)
+    if out and not out[-1]["day"]:
+        out.pop()
+    return [{k: x[k] for k in ("t", "o", "h", "l", "c", "v")} for x in out]
+
+
+@pytest.mark.parametrize("vol,pad,entry", [("float", 3, "2026-11-25 10:07"), ("int", 150, "2026-11-25 10:07"),
+                                           ("list", 0, "2026-11-24 23:59"), ("float", 2, "2026-11-22 10:00")])
+def test_daily_agg_equals_the_page_build(monkeypatch, vol, pad, entry):
+    arr = _arrays(freq="5min", vol=vol)
+    monkeypatch.setattr(bars, "find_master", lambda *a, **k: {"name": "ES x", "source": "db_noadj_eth", "instrument": "ES"})
+    monkeypatch.setattr(bars, "load_master_arrays", lambda m, date_from=None, date_to=None: arr)
+    monkeypatch.setattr(bars, "_contract_gaps", lambda *a, **k: {})
+    p = {"instrument": "ES", "timeframe": "5m", "session": "eth", "entry_time": entry, "exit_time": None, "pad_sessions": pad}
+    a = bars._load_session_bars(".", dict(p), Q)
+    b = bars._load_session_bars(".", dict(p, agg="td"), Q)
+    if not a["ok"]:
+        assert not b["ok"] and a["error"] == b["error"]
+        return
+    assert b["meta"]["agg"] == "td" and json.dumps(b["bars"]) == json.dumps(_td_page(a["bars"]))
 
 
 def test_the_same_request_in_flight_is_built_once(monkeypatch, tmp_path):

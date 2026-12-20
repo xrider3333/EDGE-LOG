@@ -99,37 +99,32 @@ _TAIL_DAYS = 200
 _TAIL = {}            # path -> (key, DataFrame indexed by US/Eastern time)
 
 
-# A window older than the tail (the chart's "load more sessions", pad 150 on a 5m master) re-read the WHOLE
-# CSV on every request (~1 s of parse for the 67 MB ES 5m file, holding the GIL). For a master up to
-# _WHOLE_MAX_BYTES the whole file is read once instead and kept in place of its tail (same rows, same
-# columns: a superset of the tail); bigger masters (NQ 1m, 330 MB) still take the full load per request.
-_WHOLE_MAX_BYTES = 160 * 1024 * 1024
 _TAIL_LOCK = threading.Lock()
 
 
-def _tail_frame(m, log=print, whole=False):
+def _tail_frame(m, log=print):
     from augur_engine.data import UPLOADS
     path = os.path.join(UPLOADS, m["filename"])
     st = os.stat(path)
     key = (st.st_size, st.st_mtime)
     hit = _TAIL.get(path)
-    if hit and hit[0] == key and (not whole or hit[1].attrs.get("whole")):
+    if hit and hit[0] == key:
         return hit[1]
     with _TAIL_LOCK:                       # one parse per file state, however many panes ask at once
         hit = _TAIL.get(path)
-        if hit and hit[0] == key and (not whole or hit[1].attrs.get("whole")):
+        if hit and hit[0] == key:
             return hit[1]
-        return _read_frame(m, path, st, key, whole)
+        return _read_frame(m, path, st, key)
 
 
-def _read_frame(m, path, st, key, whole):
+def _read_frame(m, path, st, key):
     with open(path, "r", encoding="utf-8", errors="replace") as f:
         header = f.readline()
     rows = int(m.get("rows") or 0)
     bpr = (st.st_size / rows) if rows > 0 else 60.0
     tf = str(m.get("timeframe") or "1m")
     per_day = {"10s": 8300, "1m": 1400, "5m": 280, "30m": 50}.get(tf, 1400)
-    want = st.st_size if whole else int(bpr * per_day * _TAIL_DAYS * 0.75) + 65536
+    want = int(bpr * per_day * _TAIL_DAYS * 0.75) + 65536
     import io
     with open(path, "rb") as f:
         start = max(0, st.st_size - want)
@@ -149,31 +144,102 @@ def _read_frame(m, path, st, key, whole):
     return df
 
 
+def _cached_frame(m):
+    """The tail already in memory for this exact file state, else None (never reads)."""
+    path = os.path.join(_uploads(), m["filename"])
+    st = os.stat(path)
+    hit = _TAIL.get(path)
+    return hit[1] if hit and hit[0] == (st.st_size, st.st_mtime) else None
+
+
+def _range_frame(m, lo, hi):
+    """The rows with lo <= time < hi (US/Eastern Timestamps, either may be None), found by bisecting the
+    time-ascending CSV on byte offsets, so only that stretch is read and parsed (chart sweep 12-20: a 1m
+    window older than the tail parsed the whole 330 MB file, ~10 s a request, and every other pane waited
+    behind it; a price file that had just been synced re-read its whole tail, 1.7 s for 10s bars). Same
+    columns and index as _tail_frame. Returns None when the file does not look as expected."""
+    import io
+    path = os.path.join(_uploads(), m["filename"])
+    a = None if lo is None else int(lo.timestamp())
+    z = None if hi is None else int(-(-hi.timestamp() // 1))
+    with open(path, "rb") as f:
+        head = f.readline()
+        names = [c.strip().strip('"') for c in head.decode("utf-8-sig", "replace").strip().split(",")]
+        if "time" not in names:
+            return None
+        ti, first = names.index("time"), len(head)
+        size = f.seek(0, 2)
+
+        def line_at(off):
+            """(offset, time) of the first whole line at or after byte `off`; time None past the end."""
+            if off > first:
+                f.seek(off - 1)
+                off = off - 1 + len(f.readline())      # `off` already on a line start stays there
+            while off < size:
+                f.seek(off)
+                ln = f.readline()
+                if ln.strip():
+                    return off, int(float(ln.split(b",")[ti]))
+                off += len(ln)
+            return size, None
+
+        def find(t):
+            """Offset of the first line whose time is >= t."""
+            l, h = first, size
+            while h - l > 4096:
+                mid = (l + h) // 2
+                at, v = line_at(mid)
+                if v is None or v >= t:
+                    h = mid
+                else:
+                    l = at
+            at, v = line_at(l)
+            while v is not None and v < t:
+                f.seek(at)
+                at, v = line_at(at + len(f.readline()))
+            return at
+
+        b0 = first if a is None else find(a)
+        b1 = size if z is None else find(z)
+        f.seek(b0)
+        raw = f.read(max(0, b1 - b0))
+    df = pd.read_csv(io.BytesIO(head + raw), usecols=lambda c: c in ("time", "open", "high", "low", "close", "volume"))
+    df = df[pd.to_numeric(df["time"], errors="coerce").notna()]
+    df["time"] = df["time"].astype("int64")
+    if not df["time"].is_monotonic_increasing:
+        return None
+    if len(df) and ((a is not None and df["time"].iloc[0] < a) or (z is not None and df["time"].iloc[-1] >= z)):
+        return None
+    df.index = pd.to_datetime(df["time"], unit="s", utc=True).dt.tz_convert("US/Eastern")
+    return df.drop(columns=["time"])
+
+
 def _uploads():
     from augur_engine.data import UPLOADS
     return UPLOADS
 
 
 def _window_arrays(m, date_from, date_to, log=print):
-    """load_master_arrays(m, date_from, date_to) for the keys this module reads, served from the
-    cached file tail when the window lies inside it (identical bars: same CSV rows, same slicing)."""
+    """load_master_arrays(m, date_from, date_to) for the keys this module reads, served from the cached
+    file tail when the window lies inside it, else from just that stretch of the file (identical bars:
+    same CSV rows, same slicing)."""
     try:
         from augur_engine.data import window_end_ts
-        df = _tail_frame(m, log)
         lo = pd.Timestamp(date_from, tz="US/Eastern") if date_from else None
-        if (len(df.index) and not df.attrs.get("whole") and not (lo is not None and df.index[0] < lo)
-                and os.path.getsize(os.path.join(_uploads(), m["filename"])) <= _WHOLE_MAX_BYTES):
-            df = _tail_frame(m, log, whole=True)
-        if len(df.index) and (df.attrs.get("whole") or (lo is not None and df.index[0] < lo)):
-            w = df
+        hi = window_end_ts(m, date_to) if date_to else None
+        w = _cached_frame(m)
+        if w is not None and len(w.index) and (w.attrs.get("whole") or (lo is not None and w.index[0] < lo)):
             if lo is not None:
                 w = w[w.index >= lo]
-            if date_to:
-                w = w[w.index < window_end_ts(m, date_to)]
+            if hi is not None:
+                w = w[w.index < hi]
+        else:
+            w = _range_frame(m, lo, hi)
+        if w is not None:
             return {"index": w.index, "open": w["open"].values, "high": w["high"].values, "low": w["low"].values,
                     "close": w["close"].values, "volume": w["volume"].values if "volume" in w else None}
     except Exception as e:
-        log(f"    -> tail cache skipped ({type(e).__name__}: {e}); reading the whole master")
+        log(f"    -> window read skipped ({type(e).__name__}: {e}); reading the whole master")
     return load_master_arrays(m, date_from=date_from, date_to=date_to)
 
 # Board 294 (chart speed): the first chart request after a runner start paid for reading the price file
@@ -253,7 +319,8 @@ def _contract_gaps(instrument, bars, log=print):
             return {}
         ix = a["index"].tz_localize(None) if a["index"].tz is not None else a["index"]
         one = pd.DataFrame({"c1": a["close"], "v1": a["volume"]}, index=ix)
-        ten = pd.DataFrame([(pd.Timestamp(b["t"]), b["c"], b["v"]) for b in bars], columns=["t", "c", "v"]).set_index("t")
+        ten = pd.DataFrame({"c": [b["c"] for b in bars], "v": [b["v"] for b in bars]},
+                           index=pd.DatetimeIndex(pd.to_datetime([b["t"] for b in bars]), name="t"))
         j = ten.resample("1min", label="left").agg({"c": "last", "v": "sum"}).dropna().join(one, how="inner")
         if j.empty:
             return {}
@@ -365,7 +432,8 @@ def _load_session_bars(root, payload, log=print) -> dict:
     payload: instrument, timeframe (default '5m'), session (default 'rth'), source
     (optional master pin), entry_time / exit_time ('YYYY-MM-DD HH:MM'-shaped strings),
     pad_sessions (int, default 1 — how many whole sessions of context to include on
-    each side of the trade's own session), include_fresh (bool — append bars the
+    each side of the trade's own session), agg ('td': the same sessions as one bar per CME
+    trading day, meta.agg says so; a daily chart pane), include_fresh (bool — append bars the
     master does not have yet from the live 10s feed; the PAPER tab needs this because
     paper trades are newer than any master).
 
@@ -447,6 +515,17 @@ def _load_session_bars(root, payload, log=print) -> dict:
         if str(m.get("source") or "").startswith("nt_"):
             idx = pd.DatetimeIndex(idx) - pd.Timedelta(seconds=sub_s)
         key = lambda x: str(x)[:19]
+
+    if payload.get("agg") == "td":
+        try:
+            rows = _daily_td(idx, o, h, l, c, v, trade_date, pad_sessions)
+        except Exception as e:                 # the page then builds the days from the bars, as before
+            log(f"    -> daily build skipped ({type(e).__name__}: {e})")
+            rows = None
+        if rows is not None and rows != "missing":
+            return {"ok": True, "bars": rows, "overlays": {"vwap": []}, "entry_idx": None, "exit_idx": None,
+                    "meta": {"master": m.get("name"), "source": m.get("source"), "agg": "td",
+                             "n": len(rows), "n_fresh": n_fresh, "contract_gap": {}}}
 
     try:
         built = _build_fast(idx, o, h, l, c, v, sub_s is not None, trade_date, pad_sessions)
@@ -535,6 +614,41 @@ def _finish(m, instrument, bars, vwaps, sessions_str, entry_time, exit_time, n_f
     }
 
 
+def _daily_td(idx, o, h, l, c, v, trade_date, pad_sessions):
+    """One bar per CME trading day (18:00 ET the evening before to 17:00) from the same bars _build_fast
+    would return: what the chart's brTd() makes of them in the page, so a daily pane gets ~25 KB instead of
+    6 MB of 5-minute bars (chart sweep 12-20). Like brTd, a first day with no evening before it and a last
+    day that is only an evening are left out. Returns the rows, "missing", or None (let the page do it)."""
+    di = pd.DatetimeIndex(idx)
+    if di.tz is not None:
+        di = di.tz_localize(None)
+    if di.hasnans or v is None or not di.is_monotonic_increasing:
+        return None
+    mins = di.values.astype("datetime64[m]").astype("int64")
+    cal, mod = mins // 1440, mins % 1440
+    days = np.unique(cal)
+    td = int(np.datetime64(trade_date.isoformat(), "D").astype("int64"))
+    at = int(np.searchsorted(days, td))
+    if at >= len(days) or days[at] != td:
+        return "missing"
+    keep = (cal >= days[max(0, at - pad_sessions)]) & (cal <= days[min(len(days) - 1, at + pad_sessions)])
+    O, H, L, C, V = (np.asarray(x, dtype=float)[keep] for x in (o, h, l, c, v))
+    if not all(np.isfinite(x).all() for x in (O, H, L, C, V)):
+        return None
+    cal, mod = cal[keep], mod[keep]
+    eve = mod >= 1080
+    day = cal + eve
+    if (np.diff(day) < 0).any():               # a clock change never reorders these; anything else: page path
+        return None
+    i0 = np.flatnonzero(np.r_[True, day[1:] != day[:-1]])
+    i1 = np.r_[i0[1:], len(day)] - 1
+    hi, lo, vol = np.maximum.reduceat(H, i0), np.minimum.reduceat(L, i0), np.add.reduceat(np.trunc(V), i0)
+    a, z = (0 if eve[i0[0]] else 1), (len(i0) - 1 if eve[i0[-1]:].all() else len(i0))
+    names = day[i0].astype("datetime64[D]").astype(str)
+    return [{"t": names[k] + " 09:30", "o": round(float(O[i0[k]]), 2), "h": round(float(hi[k]), 2),
+             "l": round(float(lo[k]), 2), "c": round(float(C[i1[k]]), 2), "v": int(vol[k])} for k in range(a, z)]
+
+
 def _build_fast(idx, o, h, l, c, v, sub_minute, trade_date, pad_sessions):
     """The candle loop of _load_session_bars without a pandas Timestamp per bar (12-15: 60k bars of ES 5m
     pad 150 took 2-4 s, holding the GIL, while 8791 refused connections). Bar keys and session dates come
@@ -548,8 +662,20 @@ def _build_fast(idx, o, h, l, c, v, sub_minute, trade_date, pad_sessions):
         di = di.tz_localize(None)
     if di.hasnans:
         raise ValueError("NaT in the bar times")
+    vals, p0, p1 = di.values, 0, len(di)
+    if p1 and di.is_monotonic_increasing:
+        # chart sweep 12-20: only the kept sessions become text (a 10s day read 11 calendar days, 55k bars, to keep one)
+        dd = vals.astype("datetime64[D]")
+        uniq = np.unique(dd)
+        tdn = np.datetime64(trade_date.isoformat(), "D")
+        at = int(np.searchsorted(uniq, tdn))
+        if at >= len(uniq) or uniq[at] != tdn:
+            return "missing"
+        p0 = int(np.searchsorted(dd, uniq[max(0, at - pad_sessions)], "left"))
+        p1 = int(np.searchsorted(dd, uniq[min(len(uniq) - 1, at + pad_sessions)], "right"))
+        vals = vals[p0:p1]
     keys = [x.replace("T", " ") for x in
-            di.values.astype("datetime64[s]" if sub_minute else "datetime64[m]").astype(str).tolist()]
+            vals.astype("datetime64[s]" if sub_minute else "datetime64[m]").astype(str).tolist()]
     if keys and len(keys[0]) != (19 if sub_minute else 16):
         raise ValueError("unexpected bar time text %r" % keys[0])
     days = [k[:10] for k in keys]
@@ -566,8 +692,8 @@ def _build_fast(idx, o, h, l, c, v, sub_minute, trade_date, pad_sessions):
     for pos, d in enumerate(days):
         if d in kept_set:
             by_session.setdefault(d, []).append(pos)
-    O, H, L, C = (np.asarray(x, dtype=float).tolist() for x in (o, h, l, c))
-    V = None if v is None else np.asarray(v).tolist()
+    O, H, L, C = (np.asarray(x, dtype=float)[p0:p1].tolist() for x in (o, h, l, c))
+    V = None if v is None else np.asarray(v)[p0:p1].tolist()
     bars, vwaps = [], []
     for d in kept:
         positions = by_session.get(d, [])
