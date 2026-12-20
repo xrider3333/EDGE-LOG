@@ -134,5 +134,15 @@ def test_page_lets_go_of_the_reads_used_longest_ago():
     assert "else{const v=brMemo.get(k);brMemo.delete(k);brMemo.set(k,v);}" in HTML        # a read used again becomes the newest
 
 
+def test_rows_are_built_in_one_list_and_times_read_without_slicing():
+    a = HTML.index("  const mcRows=P=>")
+    body = HTML[a:HTML.index("const mcIc={", a)]
+    assert "concat" not in body and "M.push(E[i])" in body and "minOf(E[i].t)<ANCHOR" in body and "minOf(E[i].t)>=960" in body
+    for name in ("minOf", "secOf"):                                              # digits read from the text, anything else the old way
+        a = HTML.index("  const %s=t=>{" % name)
+        fn = HTML[a:HTML.index("};", a)]
+        assert "charCodeAt(11)-48" in fn and "+t.slice(11,13)" in fn
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))

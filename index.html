@@ -14522,10 +14522,15 @@ window.candleSVG=function(bars,overlays,markers,opts){
   const ANCHOR=570;   // 09:30, the regular-session open every intraday bar counts from (1h bars start 09:30, 10:30, ...)
   const pad2=v=>String(v).padStart(2,'0');
   const ts=(d,m)=>Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10),Math.floor(m/60),m%60)/1000;
-  const minOf=t=>(+t.slice(11,13))*60+(+t.slice(14,16));
+  // minOf / secOf run once or twice per bar on every chart redraw: plain digits are read straight from the text (same number), anything else the old way
+  const minOf=t=>{const a=t.charCodeAt(11)-48,b=t.charCodeAt(12)-48,c=t.charCodeAt(14)-48,e=t.charCodeAt(15)-48;
+    if(a>=0&&a<=9&&b>=0&&b<=9&&c>=0&&c<=9&&e>=0&&e<=9)return (a*10+b)*60+c*10+e;return (+t.slice(11,13))*60+(+t.slice(14,16));};
   // bars are bucketed in SECONDS into the day ('YYYY-MM-DD HH:MM' or 'YYYY-MM-DD HH:MM:SS'), so a 10s / 30s size works too (a minute
   // bar has no seconds, so every minute size buckets exactly as before)
-  const secOf=t=>(+t.slice(11,13))*3600+(+t.slice(14,16))*60+((t.length>=19&&t.charAt(16)===':')?(+t.slice(17,19)||0):0);
+  const secOf=t=>{const a=t.charCodeAt(11)-48,b=t.charCodeAt(12)-48,c=t.charCodeAt(14)-48,e=t.charCodeAt(15)-48;
+    if(a>=0&&a<=9&&b>=0&&b<=9&&c>=0&&c<=9&&e>=0&&e<=9){const f=t.charCodeAt(17)-48,g=t.charCodeAt(18)-48,s=(a*10+b)*3600+(c*10+e)*60;
+      if(!(t.length>=19&&t.charCodeAt(16)===58))return s;if(f>=0&&f<=9&&g>=0&&g<=9)return s+f*10+g;}
+    return (+t.slice(11,13))*3600+(+t.slice(14,16))*60+((t.length>=19&&t.charAt(16)===':')?(+t.slice(17,19)||0):0);};
   let bkD=null,bkV=0;
   const bucket=(t,n)=>{t=String(t||'');if(t.length<16)return null;const d=t.slice(0,10);if(n>=43200)return ts(d.slice(0,8)+'01',0);   // a month bar: the 1st; a week bar: its Monday
     if(n>=10080){const w=(new Date(d+'T12:00:00Z').getUTCDay()+6)%7;return ts(d,0)-w*86400;}if(n>=1440)return ts(d,0);
@@ -15603,8 +15608,11 @@ window.candleSVG=function(bars,overlays,markers,opts){
   // the pane session (ETH / RTH): each pane its own, like TradingView; a price-history source asks its pane
   const mcEthP=P=>(P&&typeof P.eth==='boolean')?P.eth:!!(MC.cfg&&MC.cfg.eth);
   const mcSrcEth=P=>{if(P&&P.src&&P.src.browse){P.src.ethF=()=>mcEthP(P);try{P.src.setTf(P.tf);}catch(_e){}}};   // setTf again: the source picked its daily build before it knew the pane
-  const mcRows=P=>{const DD=P.days,ext=mcEthP(P);let M=[];
-    Object.keys(DD).sort().forEach(d=>{const D=DD[d];if(ext&&D.ext&&D.ext.length)M=M.concat(D.ext.filter(b=>minOf(b.t)<ANCHOR),D.bars,D.ext.filter(b=>minOf(b.t)>=960));else M=M.concat(D.bars);});return M;};
+  const mcRows=P=>{const DD=P.days,ext=mcEthP(P),M=[];   // one list filled in place (a new copy of everything so far was made per day: most of a 4h / daily pane's redraw)
+    Object.keys(DD).sort().forEach(d=>{const D=DD[d],B=D.bars,E=(ext&&D.ext&&D.ext.length)?D.ext:null;
+      if(E)for(let i=0;i<E.length;i++){if(minOf(E[i].t)<ANCHOR)M.push(E[i]);}
+      if(Array.isArray(B))for(let i=0;i<B.length;i++)M.push(B[i]);else M.push(B);
+      if(E)for(let i=0;i<E.length;i++){if(minOf(E[i].t)>=960)M.push(E[i]);}});return M;};
   const mcIc={
     play:'<svg viewBox="0 0 24 24" width="13" height="13"><path d="M7 5v14l12-7z" fill="currentColor"/></svg>',
     pause:'<svg viewBox="0 0 24 24" width="13" height="13"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>',
