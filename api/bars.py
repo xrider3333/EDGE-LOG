@@ -310,7 +310,7 @@ def _contract_gaps(instrument, bars, log=print):
     0.4% from the 1m master close, plus runs between them) and returns per-day
     {gap (median points), from (first flagged time), vol_ratio}. {} when the capture agrees."""
     try:
-        m1 = find_master(instrument, "1m", "eth") or find_master(instrument, "1m")
+        m1 = _fm(instrument, "1m", "eth") or _fm(instrument, "1m")
         if not m1 or not bars:
             return {}
         days = sorted({b["t"][:10] for b in bars})
@@ -360,12 +360,35 @@ _MEMO_LOCK = threading.Lock()
 CHART_SPLIT_ADJUSTED_OK = {"SPY", "GLD"}
 
 
+# Chart sweep 12-20 (round 2): every find_master is one SQLite read of the master registry and a chart request
+# made 3-4 of them (the memo key, the load, the 1-minute reference of a 10-second day): ~4 ms each, so even a
+# memo hit cost 8 ms. The answer is kept while the registry file is unchanged (its size and mtime; the lookup
+# functions are part of the key, so a replaced one is never answered from another's rows). With no registry
+# file the registry is asked every time, as before. Chart path only: augur_engine.data is not touched.
+_FM = {"key": None, "hit": {}}
+
+
+def _fm(instrument, timeframe, session=None, source=None):
+    try:
+        from augur_engine import data as _D
+        st = os.stat(_D.DB_PATH)
+        key = (find_master, _D.list_masters, _D.DB_PATH, st.st_size, st.st_mtime_ns)
+    except Exception:
+        return find_master(instrument, timeframe, session, source)
+    if _FM["key"] != key:
+        _FM["key"], _FM["hit"] = key, {}
+    hit, k = _FM["hit"], (str(instrument), str(timeframe), session, source)
+    if k not in hit:
+        hit[k] = find_master(instrument, timeframe, session, source)
+    return hit[k]
+
+
 def _chart_master(instrument, timeframe, session, source=None):
     """The master a chart request reads: the named source, else the session's, else any session's."""
-    m = ((find_master(instrument, timeframe, session, source) if source else None)
-         or find_master(instrument, timeframe, session) or find_master(instrument, timeframe))
+    m = ((_fm(instrument, timeframe, session, source) if source else None)
+         or _fm(instrument, timeframe, session) or _fm(instrument, timeframe))
     if not m and str(instrument) in CHART_SPLIT_ADJUSTED_OK:
-        m = find_master(instrument, timeframe, source="alpaca_split_rth")
+        m = _fm(instrument, timeframe, source="alpaca_split_rth")
     return m
 
 
@@ -737,7 +760,7 @@ def _bar_epochs(bars):
 def _rebuild_from_1m(root, instrument, t0, tf, log):
     """[o, h, l, c] of the bar [t0, t0 + tf) rebuilt from back-adjusted 1-minute bars, or None."""
     from augur_engine import rolls as R
-    m1 = find_master(instrument, "1m", "eth") or find_master(instrument, "1m")
+    m1 = _fm(instrument, "1m", "eth") or _fm(instrument, "1m")
     if not m1:
         return None
     day = pd.Timestamp(int(t0), unit="s", tz="UTC").tz_convert("US/Eastern")
@@ -758,14 +781,20 @@ def _sub_minute_contract(root, instrument, bars, t, inst, off, shift, log):
     """10-second bars near a switch: which contract each bar is ON, bar by bar. 12-11 the NQ capture flipped between the
     two contracts minute by minute (ES held the new one from 08:34), so the nc runs of _contract_gaps miss much of it.
     Each bar within 7 days of a switch takes the shift (table, or table with that switch undone / added) that puts its
-    close nearest the back-adjusted 1-minute close of its minute; no 1-minute bar -> the nc flag decides. In place."""
+    close nearest the back-adjusted 1-minute close of its minute; no 1-minute bar -> the nc flag decides. In place.
+    (Chart sweep 12-20 round 2: the same choice made for all bars at once - a Python loop with an argmin per bar was
+    60-110 ms of a 10-second day near a switch.)"""
     from augur_engine import rolls as R
-    near = [k for k in range(len(inst)) if (np.abs(t - inst[k]) <= 7 * 86400).any()]
-    if not near:
+    t = np.asarray(t, dtype="int64")
+    if not len(t) or not len(inst):
+        return None
+    k = np.abs(t[:, None] - inst[None, :]).argmin(axis=1)      # each bar's nearest switch (the first one on a tie)
+    sel = np.abs(t - inst[k]) <= 7 * 86400
+    if not sel.any():
         return None
     ref = {}
     try:
-        m1 = find_master(instrument, "1m", "eth") or find_master(instrument, "1m")
+        m1 = _fm(instrument, "1m", "eth") or _fm(instrument, "1m")
         days = sorted({b["t"][:10] for b in bars})
         # chart sweep 12-20 (2): the window runs to the day after - a calendar day's evening (18:00 on) belongs to the next
         # session, so the 1-minute read ended at 16:59 and every 10-second bar of the evening went without a reference
@@ -781,24 +810,22 @@ def _sub_minute_contract(root, instrument, bars, t, inst, off, shift, log):
     # switch away from its neighbours. It now takes whichever of the two shifts leaves its close nearest the bar beside it
     # (the back-adjusted series has no step at a switch); nc decides only for a request with no reference at all.
     suf = R._suffix_sums(off)            # suf[k] = the shift of a bar on the contract before switch k, suf[k + 1] = after it
-    kk = np.full(len(bars), -1, dtype="int64")
-    known = np.zeros(len(bars), dtype=bool)
+    # (speed sweep 12-20 round 2: this first pass is done for all bars at once - bar by bar it was 60-110 ms of a day)
+    kk = np.where(sel, k, -1).astype("int64")
     alts = np.array(shift, dtype="float64")
-    for i, b in enumerate(bars):
-        k = int(np.argmin(np.abs(inst - t[i])))
-        if k not in near or abs(int(t[i]) - int(inst[k])) > 7 * 86400:
-            known[i] = True
-            continue
-        kk[i] = k
-        # the other contract's shift. Not "this side of the switch time": the bar the table's switch falls in (an in-bar
-        # switch sits one second into its bar) already carries the later shift at its close
-        alts[i] = suf[k] if abs(shift[i] - suf[k + 1]) < 1e-9 else suf[k + 1]
-        r = ref.get(int(t[i]) // 60)
-        if r is not None:
-            known[i] = True
-            if abs(b["c"] + alts[i] - r) < abs(b["c"] + shift[i] - r):
-                shift[i] = alts[i]
-    if ref and known.any():
+    # the other contract's shift. Not "this side of the switch time": the bar the table's switch falls in (an in-bar
+    # switch sits one second into its bar) already carries the later shift at its close
+    alts[sel] = np.where(np.abs(shift - suf[k + 1]) < 1e-9, suf[k], suf[k + 1])[sel]
+    got = [ref.get(x) for x in (t // 60).tolist()]
+    has = np.array([x is not None for x in got], dtype=bool)
+    r = np.array([0.0 if x is None else x for x in got], dtype="float64")
+    c = np.array([b["c"] for b in bars], dtype="float64")
+    known = ~sel | has
+    take = sel & has & (np.abs(c + alts - r) < np.abs(c + shift - r))
+    shift[take] = alts[take]
+    if ref and known.all():
+        pass                                                                   # every bar has its reference: nothing to hand on
+    elif ref and known.any():
         for order in (range(1, len(bars)), range(len(bars) - 2, -1, -1)):      # from the bar before, then (a leading stretch) the bar after
             step = 1 if order.step > 0 else -1
             for i in order:
@@ -816,9 +843,7 @@ def _sub_minute_contract(root, instrument, bars, t, inst, off, shift, log):
     # the capture's own switch falls inside one bar (ES 12-11 08:34:00: opens on the old contract, closes on the new one): that
     # bar's open takes the shift of the bar before it. The table's in-bar switches are the 1-minute master's, not the capture's.
     inbar = {}
-    for i in range(1, len(bars)):
-        if kk[i] < 0 or shift[i] == shift[i - 1]:
-            continue
+    for i in (np.nonzero((kk[1:] >= 0) & (shift[1:] != shift[:-1]))[0] + 1).tolist():      # only where the shift changes
         pc = bars[i - 1]["c"] + shift[i - 1]
         if abs(bars[i]["o"] + shift[i - 1] - pc) < abs(bars[i]["o"] + shift[i] - pc):
             inbar[i] = float(shift[i - 1])
