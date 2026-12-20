@@ -31,3 +31,13 @@ def test_level_lines_put_the_price_on_the_axis():
         assert "pw-70" not in ln, kind
     assert "P.axT=[];mcPaintAllD(P,g,pw,ph);" in HTML
     assert "g.restore();mcAxTags(P,g,W,pw);" in HTML
+
+
+def test_note_box_has_a_timeframe_selector_that_is_saved():
+    assert HTML.count("<select data-cntf ") == 1
+    assert "Object.assign(base,{tf:q('[data-cntf]').value||tf0,type:st.type," in HTML
+
+
+def test_indicator_menu_has_a_search_box():
+    assert HTML.count("<input data-mcindq ") == 1
+    assert "q.addEventListener('input',mcIndQ)" in HTML
