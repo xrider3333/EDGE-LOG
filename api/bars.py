@@ -314,7 +314,8 @@ def _contract_gaps(instrument, bars, log=print):
         if not m1 or not bars:
             return {}
         days = sorted({b["t"][:10] for b in bars})
-        a = _window_arrays(m1, days[0], days[-1], log)
+        # to the day after: the reference is read by trading day, so a calendar day's evening (18:00 on) is the next one's
+        a = _window_arrays(m1, days[0], (pd.Timestamp(days[-1]) + pd.Timedelta(days=1)).strftime("%Y-%m-%d"), log)
         if a["index"] is None or len(a["index"]) == 0:
             return {}
         ix = a["index"].tz_localize(None) if a["index"].tz is not None else a["index"]
@@ -331,6 +332,23 @@ def _contract_gaps(instrument, bars, log=print):
         if not bad.any():
             return {}
         flagged = set(j.index[bad].strftime("%Y-%m-%d %H:%M"))
+        # a minute the 1m master does not have (12-11 14:18..14:21) cannot be compared: inside a flagged stretch it is the same
+        # contract as its neighbours (it was left unflagged: a false switch mark, and the volume read as comparable)
+        have = set(j.index.strftime("%Y-%m-%d %H:%M"))
+        keys = [b["t"][:16] for b in bars]
+        n, i = len(bars), 0
+        while i < n:
+            if keys[i] in have:
+                i += 1
+                continue
+            k = i
+            while k < n and keys[k] not in have:
+                k += 1
+            left = keys[i - 1] in flagged if i > 0 else None
+            right = keys[k] in flagged if k < n else None
+            if (left or right) and left is not False and right is not False:
+                flagged.update(keys[i:k])
+            i = k
         for b in bars:
             if b["t"][:16] in flagged:
                 b["nc"] = 1

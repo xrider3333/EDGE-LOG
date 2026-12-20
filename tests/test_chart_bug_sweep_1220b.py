@@ -139,3 +139,42 @@ def test_pivots_daily_list_survives_closing_and_reopening_the_chart():
     assert body.startswith("const mcDlyNeed=P=>{MC.dly=MC.dly||{};")
     assert "\n  MC.dly=MC.dly||{};" not in HTML
     assert "Object.keys(MC).forEach(k=>{delete MC[k];});" in HTML
+
+
+def test_10s_minutes_the_master_lacks_inside_a_next_contract_stretch_are_flagged_too(monkeypatch):
+    # 12-11 14:18..14:21: no 1-minute bar to compare with, so those 10-second bars were left without nc while both sides had
+    # it: a false contract-switch mark at 14:18 and 14:22, and their volume read as comparable
+    mins = [m for m in range(40) if m not in (18, 19, 20, 21)]
+    seen = []
+    ix = pd.DatetimeIndex(["2026-12-11 14:%02d" % m for m in mins] + ["2026-12-11 15:%02d" % m for m in range(30)])
+
+    def win(m, date_from, date_to, log=print):
+        seen.append((date_from, date_to))
+        cl = [7096.0] * len(ix)
+        return {"index": ix, "open": cl, "high": cl, "low": cl, "close": cl, "volume": [100.0] * len(ix)}
+    monkeypatch.setattr(B, "find_master", lambda *a, **k: {"filename": "x.csv"})
+    monkeypatch.setattr(B, "_window_arrays", win)
+    bars = [_b10("2026-12-11 14:%02d:%02d" % (m, s), 7160.0, 7160.0) for m in range(40) for s in (0, 30)]      # the other contract
+    bars += [_b10("2026-12-11 15:%02d:%02d" % (m, s), 7096.0, 7096.0) for m in range(30) for s in (0, 30) if m not in (5, 6)]
+    bars += [_b10("2026-12-11 15:%02d:00" % m, 7096.0, 7096.0) for m in (5, 6)]
+    bars.sort(key=lambda b: b["t"])
+    out = B._contract_gaps("ES", bars, log=lambda *a: None)
+    assert out["2026-12-11"]["from"] == "14:00"
+    assert all(b.get("nc") == 1 for b in bars if b["t"] < "2026-12-11 14:40")        # 14:18..14:21 included
+    assert not any(b.get("nc") for b in bars if b["t"] >= "2026-12-11 15:00")
+    assert seen == [("2026-12-11", "2026-12-12")]                                      # the evening is the next trading day's
+
+
+def test_contract_switch_marks_come_from_the_roll_table_on_1m_and_slower():
+    # Settings > Events > Continuous contract switch / Contract switch breaks did nothing on a 1m, 5m or daily pane: only the
+    # 10-second capture's own switch (nc) was marked
+    i = HTML.index("const mcCcsAt=")
+    fn = HTML[i:HTML.index("const mcAdj=", i)]
+    assert "R=BA[mcMk(P)]||[]" in fn and "if(n<1){for(let i=1;i<B.length;i++)if(!!B[i].nc!==!!B[i-1].nc)v.push(i);}" in fn
+    assert "const day=n>=1440;if(day)sw=Math.floor((sw+6*3600)/86400)*86400;" in fn
+    assert "if(SS.ccs)mcCcsAt(P).forEach(i=>{mk.push({time:P.bars[i].time,position:'aboveBar',shape:'square'" in HTML
+    assert "mcCcsAt(P).forEach(i=>{if(i<a||i>z)return;const x=xL(i);g.beginPath();g.moveTo(x,0);g.lineTo(x,ph);g.stroke();});" in HTML
+
+
+def test_parabolic_sar_width_is_its_dot_size():
+    assert "(G.dots&&G.dots[lk])?{pointMarkersRadius:0.6+(+op[lk+'W']||1)}:{}" in HTML
