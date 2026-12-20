@@ -2881,7 +2881,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='97.70';
+const VERSION='97.71';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2901,7 +2901,8 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'97.70',date:'2026-12-20',notes:['CHARTS (speed): a daily pane gets its days ready made from your PC (about 20 KB a read, was 6 MB of 5-minute bars), so opening the chart or changing symbol draws the daily pane in about 1.5 s instead of 4-6 s.','CHARTS (speed): going to an older date on a 1-minute or 3-minute pane reads only that stretch of the price file: about 0.1 s, was about 10 s, and the other panes no longer wait behind it. Takes effect once the PC store restarts (overnight when the PC is switched off).']},
+const CHANGELOG=[{v:'97.71',date:'2026-12-20',notes:['LEDGERS: new shadow row MISC #616 no-pick (Night fade at all 100 settings at once) beside MISC #616. Worked out from price bars: no orders, off until you switch it on (board 319).','LEDGERS: ENGU-Q #556, NOISE #562 and NOISE #561 get their shadow rows too, off until switched on.','LEDGERS: every chart line keeps one fixed colour. Adding a strategy no longer changes the others; 8 lines are back to the colour they had before v97.64.']},
+{v:'97.70',date:'2026-12-20',notes:['CHARTS (speed): a daily pane gets its days ready made from your PC (about 20 KB a read, was 6 MB of 5-minute bars), so opening the chart or changing symbol draws the daily pane in about 1.5 s instead of 4-6 s.','CHARTS (speed): going to an older date on a 1-minute or 3-minute pane reads only that stretch of the price file: about 0.1 s, was about 10 s, and the other panes no longer wait behind it. Takes effect once the PC store restarts (overnight when the PC is switched off).']},
 {v:'97.69',date:'2026-12-20',notes:['CHARTS: the first change to a drawing after opening the chart (colour, drag, Remove all) can now be undone.','CHARTS: an inverted or indexed-to-100 price scale stays that way when the chart is opened again.','CHARTS: on daily, weekly and monthly charts the drawing settings show and take the right bar number, and anchored VWAP, regression, volume profile and bar pattern start on the right bar.','CHARTS: keys no longer act on the chart behind an open box (candle note, drawing settings, alert, table): Escape still closes it.','CHARTS: the extended part of a trend line, and a fib extended right, can be clicked.','CHARTS: the day change and the day high, low and volume start at 18:00 on extended-hours futures, not at midnight.','CHARTS: the arrow keys move a drawing one bar, also over a night or a weekend.','CHARTS: a candle note shows on a regular-hours daily chart too.','CHARTS: line prices on the price axis no longer sit on top of each other or on the last price.','CHARTS: RTY and YM intraday charts open on the newest day the PC holds (they opened a week short).']},
 {v:'97.68',date:'2026-12-20',notes:['CHARTS: the candle note box has a timeframe selector. It starts on the chart you clicked; the Notes list opens the chart on the one you pick.','CHARTS: the Indicators menu has a search box (type vwap or atr).','CHARTS: the settings icon beside an indicator is now a nut like TradingView\'s.']},
 {v:'97.67',date:'2026-12-20',notes:['CHARTS: a Notes button lists your candle notes (Should have traded, Look at this). Click one and the chart goes to that candle.','CHARTS: the price of a horizontal line, ray or cross line now sits on the price axis in the line\'s colour, and right-aligned line text reaches the edge.']},
@@ -10561,6 +10562,7 @@ const BOOKS_LEG_CLASS={
   DISC525_hybrid:{cls:'shadow',max:'SHADOW',exec_leg:null,reason:'research, selection in-sample: DISC #525 hybrid logistic; record only (board 170)'},
   ENGUQ556:{cls:'shadow',max:'SHADOW',exec_leg:null,reason:'as-if of ENGU-Q #556 champion (run FAIL); record only (board 177)'},
   NIGHTFADE616:{cls:'shadow',max:'SHADOW',exec_leg:null,reason:'as-if of Night fade #616 (NQ 06:00 ET fade on wide nights; both validates WEAK); record only, no orders (board 319)'},
+  NIGHTFADE_nopick:{cls:'shadow',max:'SHADOW',exec_leg:null,reason:'as-if of the no-pick Night fade (all 100 settings of the #616 / #615 grid as one position); record only, no orders (board 319)'},
   ORB314_gate:{cls:'shadow',max:'SHADOW',exec_leg:null,reason:'QQQ executor runs ORB #314 ungated, not the gated version'}
 };
 const BOOKS_STATES=['OFF','SHADOW','PAPER'];
@@ -10646,7 +10648,12 @@ function bkaLeg(id){const D=window._bookAsif;return (D&&D.legs&&D.legs[id])||nul
 const BKA_CHAMP_CELL={234:1,257:1,300:2,304:99,314:22,335:4,369:1,382:2,398:2,406:3,421:1,422:2,511:31,518:12,524:5,526:1,528:1,541:0,543:0,546:94,547:70};
 const BKA_PARAMS_RUN={ENGUQ335:335,ENGUQ407:407,NOISE422:422,ORB234:234,TTMx3:369,NOISE406:406,NOISE304:304,NOISE398:528,NOISE382:382,ORB546:546,ORB314:314,
   ORB421:421,ORB257:257,TTIBS300:300,OPUS55a:524,OPUS107a:518,OPUS58c:543,OPUS58c_h:543,OPUS86a:526,PICK6:511,GLDNIGHT:541};
+// board 319 (12-20): a NO-PICK leg trades every setting of a run's search grid at once, so it has no champion set and no model word:
+//   'MISC #616 no-pick' (the run = the one whose grid it trades; tools/book_asif_series.py LEG_SPECS params_run).
+const BKA_NOPICK={NIGHTFADE_nopick:616};
 function bkaLegCfg(id){id=String(id==null?'':id);const L=bkaLeg(id);
+  if(Object.prototype.hasOwnProperty.call(BKA_NOPICK,id)){const fam0=window.ledgerFamWord((L&&L.strategy)||'MISC'),run0=String(BKA_NOPICK[id]);
+    return {fam:fam0,run:run0,cell:null,mode:'no-pick',label:fam0+' #'+run0+' no-pick'};}
   const run=(L&&L.params_run!=null&&L.params_run!=='')?String(L.params_run):(BKA_PARAMS_RUN[id]!=null?String(BKA_PARAMS_RUN[id]):((/(\d+)/.exec(id)||[])[1]||''));
   const cell=(run&&BKA_CHAMP_CELL[run]!=null)?BKA_CHAMP_CELL[run]:null;
   const fam=window.ledgerFamWord((L&&L.strategy)||id);
@@ -10781,9 +10788,11 @@ function bkaChartLines(board,from,dates,totalVals,skip,extra){
 // Every switched-on shadow leg gets its own hue from a fixed categorical palette of 8 (CSS --bka-c0..7: one set for the dark themes, a
 // darker set for PAPER (light), a grey ramp under MONO, where each slot also has its own dash pattern). The hues stay clear of the live
 // strategy lines (ORB blue, ENGU-Q violet, NOISE green, TTM / DIP amber): coral, magenta, cyan, lime, pink, lemon, periwinkle, tan.
-// A leg keeps its slot across toggles and reloads: the slot comes from the leg id (FNV hash), and the book table's legs are dealt their
-// slots in id order with linear probing, so the first 8 legs of the table never share a colour. Shadow is dotted (owner 11-22); the what-if total is
-// the one heavy dash-dot line in the text colour.
+// A leg keeps its slot across toggles and reloads. board 319 (12-20, owner 'Your call' via MANAGER): the slot is FIXED PER LEG ID in
+// BKA_SLOT_PIN, so adding a leg never recolours another one (the old rule dealt the whole book table's legs in id order, and a new leg
+// re-dealt 8 lines in v97.64). The 24 legs of the table before that keep the slot the old dealing gave them; a leg added later is pinned
+// here (pick a slot its neighbours do not use) or, unpinned, takes its own hash slot. bkaColorSlot is the old dealing, kept as a pure
+// helper. Shadow is dotted (owner 11-22); the what-if total is the one heavy dash-dot line in the text colour.
 const BKA_PAL_N=8;
 const BKA_DASH='2 3';   // board 152 redo B (owner 11-22): shadow lines DOTTED like the live strategy lines; the legend's 'shadow' tag marks them
 const BKA_DASH_MONO=['7 3 1.5 3','4 2','1.5 3','9 3 2 3 2 3','3 5','12 3','2 2 6 2','1 5'];
@@ -10800,7 +10809,12 @@ function bkaUniverse(){const B=window._bookLegs;if(!B||!B.books)return [];
   if(window._bkaUniSrc===B&&window._bkaUni)return window._bkaUni;
   const s=new Set();Object.keys(B.books).forEach(k=>{const b=B.books[k];(Array.isArray(b&&b.legs)?b.legs:[]).forEach(l=>{if(l&&l.id)s.add(String(l.id));});});
   window._bkaUniSrc=B;window._bkaUni=Array.from(s).sort();return window._bkaUni;}
-function bkaColorOf(id){const s=bkaColorSlot(id,bkaUniverse());return {slot:s,color:'var(--bka-c'+s+')',dashMono:BKA_DASH_MONO[s%BKA_DASH_MONO.length]};}
+const BKA_SLOT_PIN={DISC525_hybrid:5,DISC559_cut:2,ENGUQ335:3,ENGUQ556:4,NOISE304:6,NOISE382_keel:7,NOISE398:0,NOISE422:1,NOISE545_keel:5,NOISE555_keel:2,
+  NOISE561:6,NOISE561_keel:7,NOISE562:4,NOISE562_keel:0,OPUS55a:3,OPUS58c:1,OPUS86a:3,ORB234:7,ORB234_gate:0,ORB314_gate:4,ORB421:5,ORB546:1,PICK6:2,TTMx3:6,
+  NIGHTFADE616:3,NIGHTFADE_nopick:2};
+function bkaColorOf(id){id=String(id==null?'':id);
+  const s=Object.prototype.hasOwnProperty.call(BKA_SLOT_PIN,id)?BKA_SLOT_PIN[id]:bkaColorSlot(id,[]);   // unpinned: the id's own hash slot
+  return {slot:s,color:'var(--bka-c'+s+')',dashMono:BKA_DASH_MONO[s%BKA_DASH_MONO.length]};}
 function bkaLineStyle(id){const c=bkaColorOf(id);return {color:c.color,dash:BKA_DASH,dashMono:c.dashMono,width:1.5,opacity:0.95,shadow:true,slot:c.slot};}
 // the swatch: a short line in the leg's colour and dash, the same one the chart legend draws
 function bkaSwatchHtml(id,attr){const c=bkaColorOf(id),d=_lgMono()?c.dashMono:BKA_DASH;
@@ -11107,7 +11121,7 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.targ
 const BKA_LIMS=['20','25','30','35','40','50'];
 // board 319 (12-20): raw one-leg SHADOW books whose leg is a row of the ledgers' one list (shadow tag only: no book chip, no ML tag).
 // A key here must be in tools/book_legs_publish.py SHADOW_BOOKS and hold only legs classed 'shadow' (tests/test_ledger_raw_shadow_books.py).
-const BKA_RAW_BOOKS=['616'];
+const BKA_RAW_BOOKS=['616_nopick','616','556_raw','562','561'];
 function bkaPanelBooks(B){const out={chips:[],ml:[],raw:[]};const bk=(B&&B.books&&typeof B.books==='object')?B.books:null;if(!bk)return out;
   const has=k=>!!bk[k]&&!booksIsGold(B,k);
   BKA_LIMS.forEach(l=>{const k=[l+'_nogold_ml',l+'_nogold',l].find(has);if(k)out.chips.push({key:k,label:l,name:'Book '+l});});

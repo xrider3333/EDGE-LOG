@@ -34,7 +34,7 @@ def _raw_books():
 def test_raw_books_are_named_and_published():
     keys = _raw_books()
     assert keys and len(keys) == len(set(keys))
-    assert "616" in keys
+    assert keys == ["616_nopick", "616", "556_raw", "562", "561"]      # the judged no-pick row first, then its comparison
     for k in keys:
         assert k in pub.SHADOW_BOOKS, "%s is not on the publish list (tools/book_legs_publish.py SHADOW_BOOKS)" % k
         # the ML shadow books have their own rule on the page (the _keel / _gate / _hybrid key); a raw book is none of them
@@ -69,6 +69,20 @@ def test_raw_book_legs_are_shadow_only_and_have_an_as_if_spec():
             c = bt.BOOK_LEG_CLASS[leg["id"]]
             assert c["cls"] == "shadow" and c["max"] == "SHADOW" and c["exec_leg"] is None, (k, leg["id"], c)
             assert leg["id"] in asif.LEG_SPECS, "%s has no as-if spec (tools/book_asif_series.py LEG_SPECS)" % leg["id"]
+
+
+def test_no_pick_night_fade_is_its_own_file_and_shadow_only():
+    spec = asif.LEG_SPECS["NIGHTFADE_nopick"]
+    assert spec["strategy"] == "MISC_NIGHTFADE_1_1.py" and spec["params"] == {"entry_min": 360} and spec["size_is_share"] is True
+    assert spec["run"] == 616                                       # market and cost come from run #616; no run of its own
+    assert os.path.exists(os.path.join(ROOT, "augur_strategies", spec["strategy"]))
+    c = bt.BOOK_LEG_CLASS["NIGHTFADE_nopick"]
+    assert c["cls"] == "shadow" and c["max"] == "SHADOW" and c["exec_leg"] is None
+    assert "616_nopick" in pub.SHADOW_BOOKS
+    html = _html()
+    # its row reads 'MISC #616 no-pick', not a second 'MISC #616 ... raw'
+    assert "\nconst BKA_NOPICK={NIGHTFADE_nopick:616};" in html
+    assert "if(Object.prototype.hasOwnProperty.call(BKA_NOPICK,id)){" in html and "label:fam0+' #'+run0+' no-pick'" in html
 
 
 def test_night_fade_616_is_the_champion_as_if():

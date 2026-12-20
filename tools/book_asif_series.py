@@ -218,6 +218,17 @@ LEG_SPECS = {
     "NIGHTFADE616":   {"run": 616, "label": "Night fade #616",
                        "note": "run #616 champion: NQ 06:00 ET fade on wide nights (wide 1.0, stop 0.625 x 20-night range, out after "
                                "90 min), 1 NQ, no ML; both validates WEAK - record only. AV2 #615 chose wide 1.25 / stop 0.75 / 120 min"},
+    # board 319 (MANAGER 12-20 under the owner's "your call": shadow only): the NO-PICK night fade. All 100 settings of the
+    # 1.0 file's grid trade as one blended position, equal risk each (MISC_NIGHTFADE_1_1.py; test NFGRID, prereg cmlhunt1220,
+    # re-read at NOISE #422's true size in cmlhunt1220d). No run of its own: market, data source and cost come from run #616.
+    # This is the JUDGED row of the review (prereg hunt1219-nightmap-shadow-nopick); NIGHTFADE616 stays beside it as the comparison.
+    "NIGHTFADE_nopick": {"run": 616, "strategy": "MISC_NIGHTFADE_1_1.py", "params": {"entry_min": 360},
+                         "params_from": "pinned: 06:00 ET; the 100 settings are constants of the file (no run of its own, "
+                                        "market and cost from run #616)",
+                         "size_is_share": True, "label": "Night fade no-pick",
+                         "note": "all 100 settings of the #616 / #615 search grid at once (wide 5 x stop 5 x hold 4), equal risk "
+                                 "each: size = the share of the settings in the trade (0.2 to 1 NQ), exit = their blend, stop = "
+                                 "their average stop; no setting picked, no ML - record only"},
 }
 SOURCE_MAP = {   # a run doc's source_name -> (session, registry source)
     "rth - no-adj": ("rth", "db_noadj_rth"), "eth - no-adj": ("eth", "db_noadj_eth"),
@@ -309,7 +320,11 @@ def leg_spec(leg_id, book_leg):
     champ = ((doc.get("validate") or {}).get("champion")) or doc.get("best_params") or {}
     if not isinstance(champ, dict):
         champ = {}
-    if s.get("force_params") and s.get("params"):
+    if s.get("strategy"):
+        # a file with no run of its own (the no-pick night fade): the named run gives the market, the data source and the
+        # cost; the values are the ones pinned here and nothing of that run's champion is carried over
+        champ, params_from = dict(s.get("params") or {}), s.get("params_from") or "pinned in LEG_SPECS (no run of its own)"
+    elif s.get("force_params") and s.get("params"):
         champ, params_from = dict(champ, **s["params"]), s.get("params_from") or "forced in LEG_SPECS"
     elif champ:
         params_from = "champion of run #%d" % prun
@@ -327,13 +342,15 @@ def leg_spec(leg_id, book_leg):
     if mult is None:
         mult = MULT.get(inst, 1.0)
     weight = float(s["weight"]) if "weight" in s else size_weight((book_leg or {}).get("size"), s, champ)
-    spec = {"run": s["run"], "params_run": prun, "strategy": doc["strategy"], "params": dict(champ),
+    spec = {"run": s["run"], "params_run": prun, "strategy": s.get("strategy") or doc["strategy"], "params": dict(champ),
             "instrument": inst, "timeframe": doc.get("timeframe") or "5m", "session": sess, "source": src,
             "cost_pts": float(doc.get("cost_pts") or 0), "mult": mult, "weight": weight,
             "params_from": params_from, "note": s.get("note", ""), "size": s.get("size") or "",
             "stale_fix": s.get("stale_fix", "")}
     if s.get("gate"):
         spec["gate"] = dict(s["gate"])
+    if s.get("size_is_share"):   # the file's per-trade size = the share of its settings in the trade (see trade_rows)
+        spec["size_is_share"] = True
     if s.get("warm_from"):       # KEEL legs: the pre-freeze state is built on the leg's whole trade history
         spec["warm_from"] = s["warm_from"]
     if leg_id in _PANEL_EXT:
@@ -926,6 +943,8 @@ def trade_rows(spec, st, pq=None):
     r_unit = worst_loss_pts(real) if len(real) >= MIN_REAL_LOSERS else None
     risk_pts = round(r_unit, 4) if (r_unit and units != "usd") else None
     risk_usd = (round(r_unit * mult, 2) if units != "usd" else round(r_unit, 2)) if r_unit else None
+    share = bool(spec.get("size_is_share"))      # the file's size = the share of its settings in the trade (no-pick night fade)
+    share_cost = size_cost_units(spec, units, ecost, spec.get("params") or {}) if share else ecost
     rows = []
     for t, size in st.get("sized") or []:
         ei, xi = min(int(t[0]), last), min(int(t[1]), last)
@@ -939,6 +958,11 @@ def trade_rows(spec, st, pq=None):
         xp = None
         if ep is not None and sg is not None and units != "usd":
             one = (float(t[2]) + (fs - 1.0) * ecost) / fs        # one contract's net points (unfold the file's size)
+            if share:
+                # a share-of-settings file folds s x raw - (s - 1) x its own cost and the engine then charges its cost once,
+                # so one contract's net points are (t[2] + (s - 1) x file cost + engine cost) / s - engine cost (the qqq
+                # block's unfold): the blended exit price comes back exactly
+                one = (float(t[2]) + (fs - 1.0) * share_cost + ecost) / fs - ecost
             xp = round(ep + sg * (one + ecost), 2)
         r = {"et": _ts(idx, ei), "xt": _ts(idx, xi), "d": d, "side": "long" if sg == 1 else ("short" if sg == -1 else None),
              "ep": None if ep is None else round(ep, 2), "xp": xp, "size": round(float(size) * fs * float(st["weight"]), 3),
@@ -950,6 +974,12 @@ def trade_rows(spec, st, pq=None):
         if sdist is not None and ep is not None and sg is not None and units != "usd" and float(sdist) > 1e-9:
             t_rp = float(sdist)
             r.update(stop=round(ep - sg * t_rp, 2), risk_pts=round(t_rp, 4), risk_usd=round(t_rp * mult, 2), risk_src="stop")
+            if share and fs > 0:
+                # the risk unit buys this trade's SHARE of the full position, not a whole one: a trade that holds s of the
+                # settings gets s x the full size, so each setting carries the same slice of the risk on every night. One
+                # contract of it therefore stands for stop / s of risk. `stop` above stays the real average stop level.
+                t_rp = t_rp / fs
+                r.update(risk_pts=round(t_rp, 4), risk_usd=round(t_rp * mult, 2))
         if xi >= last:
             r["open"] = True
         if pq and id(t) in pq:
