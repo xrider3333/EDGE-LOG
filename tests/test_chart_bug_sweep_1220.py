@@ -38,3 +38,8 @@ def test_axis_labels_do_not_cover_each_other():
 
 def test_master_end_is_searched_between_steps():
     assert "while(hi-lo>1){const mid=(lo+hi)>>1" in HTML
+
+
+def test_notes_list_dates_a_daily_note_by_its_session_day():
+    i = HTML.index("const cnList=()=>")
+    assert "(day?mcSessDay(d):d).slice(5,10)" in HTML[i:HTML.index("const cnGo=async", i)]
