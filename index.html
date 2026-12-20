@@ -2881,7 +2881,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='97.76';
+const VERSION='97.77';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2901,7 +2901,8 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'97.75',date:'2026-12-20',notes:['CHARTS: opening the Notes panel shows the should-have-traded / look-at-this marks on the chart and closing it hides them; the Trades panel does the same for your ledger trade arrows and lines. The trade the chart was opened for always shows.','CHARTS: Trades panel numbers match the LEDGER, show the real profit or loss in dollars, open on the trade s own timeframe, and the number is on the trade s entry arrow.']},{v:'97.73',date:'2026-12-20',notes:['CHARTS: futures charts are back-adjusted like TradingView B-ADJ: older contracts move by each later switch, so there is no jump at a roll (ES 12-14 05:30 now 7142.50 instead of 7078.75). ADJ turns it off to show real traded prices; it is remembered.','CHARTS: trade arrows, entry/exit lines and note prices move with the candles. The note box shows chart prices and saves the real traded price.','CHARTS: the right sidebar has Notes and Trades. Notes are numbered (#1, #2 ...); Trades lists your ledger trades (this market or all) and jumps to the entry with a dashed line to the exit, green won, red lost.','CHARTS: a note saves a snapshot of the chart; Notes > as saved opens it without changing your layout. The studies fold on each chart is remembered.']},
+const CHANGELOG=[{v:'97.77',date:'2026-12-20',notes:['CHARTS: every should-have-traded note and every real ledger trade has its own chart setup: indicators and their settings, drawings, layout and timeframes. Click one in the Notes or Trades panel and the chart is in it (a small tag at the bottom shows which, with an x). Anything you change while in it is saved to that note or trade by itself.','CHARTS: leaving puts your own indicators, drawings and layout back exactly as they were: close the panel, open another panel, press the x on the tag, or close the chart. A reload or crash while in one does not touch your own setup.','CHARTS: this replaces Notes > as saved and its Back button. A note still starts from the chart as it was when you saved it; a trade starts from a copy of your own setup. Note numbers are unchanged.']},
+{v:'97.75',date:'2026-12-20',notes:['CHARTS: opening the Notes panel shows the should-have-traded / look-at-this marks on the chart and closing it hides them; the Trades panel does the same for your ledger trade arrows and lines. The trade the chart was opened for always shows.','CHARTS: Trades panel numbers match the LEDGER, show the real profit or loss in dollars, open on the trade s own timeframe, and the number is on the trade s entry arrow.']},{v:'97.73',date:'2026-12-20',notes:['CHARTS: futures charts are back-adjusted like TradingView B-ADJ: older contracts move by each later switch, so there is no jump at a roll (ES 12-14 05:30 now 7142.50 instead of 7078.75). ADJ turns it off to show real traded prices; it is remembered.','CHARTS: trade arrows, entry/exit lines and note prices move with the candles. The note box shows chart prices and saves the real traded price.','CHARTS: the right sidebar has Notes and Trades. Notes are numbered (#1, #2 ...); Trades lists your ledger trades (this market or all) and jumps to the entry with a dashed line to the exit, green won, red lost.','CHARTS: a note saves a snapshot of the chart; Notes > as saved opens it without changing your layout. The studies fold on each chart is remembered.']},
 {v:'97.72',date:'2026-12-20',notes:['CHARTS: the Notes list dates a daily note by its trading day (it showed the evening before on extended hours).']},
 {v:'97.71',date:'2026-12-20',notes:['LEDGERS: new shadow row MISC #616 no-pick (Night fade at all 100 settings at once) beside MISC #616. Worked out from price bars: no orders, off until you switch it on (board 319).','LEDGERS: ENGU-Q #556, NOISE #562 and NOISE #561 get their shadow rows too, off until switched on.','LEDGERS: every chart line keeps one fixed colour. Adding a strategy no longer changes the others; 8 lines are back to the colour they had before v97.64.']},
 {v:'97.70',date:'2026-12-20',notes:['CHARTS (speed): a daily pane gets its days ready made from your PC (about 20 KB a read, was 6 MB of 5-minute bars), so opening the chart or changing symbol draws the daily pane in about 1.5 s instead of 4-6 s.','CHARTS (speed): going to an older date on a 1-minute or 3-minute pane reads only that stretch of the price file: about 0.1 s, was about 10 s, and the other panes no longer wait behind it. Takes effect once the PC store restarts (overnight when the PC is switched off).']},
@@ -15584,7 +15585,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     if(+c.act>=0&&+c.act<MC_NP)d.act=+c.act|0;return d;};
   const mcSnap=()=>({dg:MC.cfg.dg||{},fav:MC.cfg.fav||[],cur:MC.cfg.cur||'cross',dmag:MC.cfg.dmag||false,dmagM:MC.cfg.dmagM||'weak',dstay:!!MC.cfg.dstay,dlock:!!MC.cfg.dlock,dhide:!!MC.cfg.dhide,ihide:!!MC.cfg.ihide,phide:!!MC.cfg.phide,ial:MC.cfg.ial||[],drec:MC.cfg.drec||[],ddef:MC.cfg.ddef||{},dtpl:MC.cfg.dtpl||{},set:MC.cfg.set||{},lay:(MC.T&&MC.T.origLay)||MC.cfg.lay,act:(MC.T&&MC.T.origLay)?(MC.T.origAct|0):MC.act,v:3,panes:MC.P.map(P=>({sym:(MC.T&&MC.T.orig&&MC.T.orig[P.i])?MC.T.orig[P.i].sym:P.sym,tf:(MC.T&&MC.T.orig&&MC.T.orig[P.i]&&P.i===0)?MC.T.orig[0].tf:(P.tfWas||P.tf),type:P.type||'candles',ps:P.ps||'',inv:!!P.inv,sl:!!P.sl,cmp:P.cmp||'',set:P.set||{},ip:P.ip||{},rm:Object.keys(P.rm||{}).filter(k=>P.rm[k]),hid:Object.keys(P.hid||{}).filter(k=>P.hid[k]),oo:(P.oo||[]).slice(),vpane:!!P.vpane,eth:mcEthP(P),legC:typeof P.legCs==='boolean'?P.legCs:undefined})),sync:MC.cfg.sync,eth:MC.cfg.eth,adj:MC.cfg.adj!==false,ethAll:!!MC.cfg.ethAll,tz:MC.cfg.tz,wl:MC.cfg.wl,ind:MC.cfg.ind,sz:MC.cfg.sz||{}});
   const mcI=P=>{const I=MC.cfg.ind,o={};Object.keys(I).forEach(k=>{o[k]=!!I[k]&&!MC.cfg.ihide&&!(P&&P.hid&&P.hid[k])&&!(P&&P.rm&&P.rm[k])&&(!P||!P.tf||mcVisOk(P,k));});return o;};
-  const mcSave=()=>{if(MC.snapV)return;try{localStorage.setItem('el_mc',JSON.stringify(mcSnap()));}catch(_e){}};   // a note opened as saved never overwrites the layout
+  const mcSave=()=>{if(MC.ws){mcWsTouch();return;}try{localStorage.setItem('el_mc',JSON.stringify(mcSnap()));}catch(_e){}};   // inside a note / trade (MC.ws) every change goes to that item's own workspace, never to the owner's layout
   const mcCol=k=>{const th=MC.th;return ({muted:th.text4,text3:th.text3,text4:th.text4,green:th.green,red:th.red,sell:mono()?th.text4:th.red,blue:th.blue})[k]||k;};
   const mcRowSec=M=>{let best=null,prev=null;for(let i=0;i<Math.min(M.length,300);i++){const t=bucket(M[i].t,1/60);if(prev!=null&&t>prev&&(best==null||t-prev<best))best=t-prev;prev=t;}return best||60;};
   // the pane session (ETH / RTH): each pane its own, like TradingView; a price-history source asks its pane
@@ -15824,7 +15825,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
       if(a.mctf){if(MC.menu==='tfm')menuShow(null);mcSetTf(a.mctf);}else if(a.mclay)mcLay(a.mclay);else if(a.mcsync)mcSync(a.mcsync);else if(a.mcind)mcInd(a.mcind,!!b.closest('[data-mcmenu="ind"]'));
       else if(a.mcspd)mcRSpeed(+a.mcspd);else if(a.mctab!=null)mcAct(+a.mctab);
       else if(a.mcr){const r=a.mcr;if(r==='play')mcRPlay();else if(r==='back'||r==='fwd'){mcRPause();mcRStep(r==='back'?-1:1);}else if(r==='now')mcRNow();else mcRStop(true);}
-      else if(a.mcnlgo){menuShow(null);cnGo(a.mcnlgo);}
+      else if(a.mcnlgo){menuShow(null);mcWsGo('n',a.mcnlgo);}
       else if(a.mcsympick){menuShow(null);mcSetSym(a.mcsympick);}
       else if(a.mctype){menuShow(null);mcType(a.mctype);}
       else if(a.mctool)mcTool(a.mctool);
@@ -15861,10 +15862,10 @@ window.candleSVG=function(bars,overlays,markers,opts){
       else if(b.hasAttribute('data-mcclear'))mcClear();
       else if(b.hasAttribute('data-mcshot'))mcShot();
       else if(b.hasAttribute('data-mcsetb'))mcSetOpen();
-      else if(b.hasAttribute('data-mcwl')){MC.cfg.wl=!MC.cfg.wl;mcSave();mcLayApply();mcCtl();}
+      else if(b.hasAttribute('data-mcwl')){if(MC.ws)mcRlSet('wl');else{MC.cfg.wl=!MC.cfg.wl;mcSave();mcLayApply();mcCtl();}}
       else if(b.hasAttribute('data-mcadj'))mcAdj();
-      else if(a.mcnlsnap){cnSnapOpen(a.mcnlsnap);}else if(b.hasAttribute('data-mcsnapback'))cnSnapBack();
-      else if(a.mctrgo){mcTrGo(a.mctrgo);}else if(b.hasAttribute('data-mctrall')){MC.trAll=!MC.trAll;mcRlDraw(2);}
+      else if(b.hasAttribute('data-mcwsx'))mcWsLeave();
+      else if(a.mctrgo){mcWsGo('t',a.mctrgo);}else if(b.hasAttribute('data-mctrall')){MC.trAll=!MC.trAll;mcRlDraw(2);}
       else if(b.hasAttribute('data-mceth'))mcEth();
       else if(b.hasAttribute('data-mcrp')){if(MC.R.on||MC.R.pick)mcRStop();else mcRPick();}
       else if(b.hasAttribute('data-mcclose'))mcClose();});
@@ -16042,14 +16043,15 @@ window.candleSVG=function(bars,overlays,markers,opts){
   // ── DRAWINGS (left toolbar): kept per market in this browser (el_mc_draw_<market>), drawn on every pane of that market ──
   // a point is {t: bar time (New York wall clock, seconds), v: price}; two clicks for lines / boxes / fib / measure, one for a level or text
   const mcDKey=m=>'el_mc_draw_'+m;
-  const mcDGet=m=>{MC.D=MC.D||{};if(!MC.D[m]){let a=[];try{a=JSON.parse(localStorage.getItem(mcDKey(m))||'[]');}catch(_e){a=[];}MC.D[m]=Array.isArray(a)?a.filter(x=>x&&x.t&&Array.isArray(x.p)):[];
+  const mcDGet=m=>{MC.D=MC.D||{};if(!MC.D[m]){let a=[];const wd=MC.ws&&MC.wsW&&MC.wsW.d&&MC.wsW.d[m];   // inside a note / trade: that item's own drawings; a market it has none for starts as a copy of the owner's
+      if(Array.isArray(wd))a=JSON.parse(JSON.stringify(wd)).map((d,i)=>Object.assign(d,{id:d.id||('w'+i),so:1}));else{try{a=JSON.parse(localStorage.getItem(mcDKey(m))||'[]');}catch(_e){a=[];}}MC.D[m]=Array.isArray(a)?a.filter(x=>x&&x.t&&Array.isArray(x.p)):[];
       // owner 12-13: drawings placed on a daily / weekly bar used to store that bar's midnight; move them to its session open (once: so=1).
       // Only a drawing whose every point sits on a midnight came from a daily+ pane (an intraday click almost never lands on 00:00 for all points)
       {const off=mcSessOff(m);let ch=0;MC.D[m].forEach(d=>{if(d.so)return;d.so=1;ch=1;const pts=d.p.filter(q=>q&&isFinite(q.t));if(pts.length&&pts.every(q=>q.t%86400===0))pts.forEach(q=>{q.t+=off;});});
-        if(ch){try{localStorage.setItem(mcDKey(m),JSON.stringify(MC.D[m]));}catch(_e){}}}mcDHist(m);}return MC.D[m];};   // the undo list starts from the drawings as read (it started at the first SAVE: the first change could not be undone)
+        if(ch&&!MC.ws){try{localStorage.setItem(mcDKey(m),JSON.stringify(MC.D[m]));}catch(_e){}}}mcDHist(m);}return MC.D[m];};   // the undo list starts from the drawings as read (it started at the first SAVE: the first change could not be undone)
   const mcDHist=m=>{MC.H=MC.H||{};if(!MC.H[m])MC.H[m]={s:[JSON.stringify(mcDGet(m))],i:0};return MC.H[m];};
   const mcDSave=(m,noHist)=>{mcDGet(m).forEach(d=>{d.so=1;});const H=mcDHist(m),js=JSON.stringify(mcDGet(m));if(!noHist&&H.s[H.i]!==js){H.s=H.s.slice(0,H.i+1);if(H.m)H.m=H.m.slice(0,H.i+1);H.s.push(js);if(H.s.length>200){H.s.shift();if(H.m)H.m.shift();}H.i=H.s.length-1;}
-    try{if(!MC.snapV)localStorage.setItem(mcDKey(m),js);}catch(_e){}mcVis().forEach(Q=>{if(mcMk(Q)===m)Q.dirty=true;});
+    try{if(MC.ws){(MC.wsDm=MC.wsDm||{})[m]=1;mcWsTouch();}else localStorage.setItem(mcDKey(m),js);}catch(_e){}mcVis().forEach(Q=>{if(mcMk(Q)===m)Q.dirty=true;});
     if(!MC.rlQ){MC.rlQ=1;setTimeout(()=>{MC.rlQ=0;if(mcAlive()&&typeof mcRlDraw==='function')mcRlDraw(0);},0);}};   // the object tree follows at once (TradingView), not on its 0.7 s tick
   // owner 12-13 ("horizontal ray extends when it should not"): a daily / weekly bar's drawing anchor is its SESSION OPEN like TradingView
   // (futures ETH: 18:00 ET the evening before; RTH and stocks: 09:30), so on a 5m / 15m pane it starts at that bar's first intraday bar.
@@ -16359,8 +16361,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
       +['entry','stop','target'].map(k=>'<input data-cnpx="'+k+'" aria-label="'+k+'" placeholder="'+k.charAt(0).toUpperCase()+k.slice(1)+'" inputmode="decimal" autocomplete="off" value="'+esc(st[k])+'" style="'+inp+'height:28px;padding:0 6px">').join('')+'</div></div>'
       +'<textarea data-cntx rows="3" aria-label="note" placeholder="Note" maxlength="1500" style="'+inp+'padding:6px 7px;resize:vertical;line-height:1.35"></textarea>'
       +(sA?'<div style="color:var(--text5);font-size:10.5px">prices shown back-adjusted ('+(sA>0?'+':'')+sA.toFixed(2)+'); saved as traded</div>':'')
-      +(x0?'<label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text4);cursor:pointer"><input type="checkbox" data-cnsnap style="width:auto;margin:0">'+(x0.snap?'Update snapshot (kept from '+esc(String(x0.snap.at||'').slice(0,16).replace('T',' '))+', '+cnSnapKb(x0.snap)+')':'Add a snapshot of this chart')+'</label>'
-        :'<div style="color:var(--text5);font-size:10.5px">Saves a snapshot of this layout with the note</div>')
+      +(x0?'':'<div style="color:var(--text5);font-size:10.5px">The note keeps this chart setup as its own</div>')
       +'<div style="display:flex;gap:4px;align-items:center">'+(x0?'<button type="button" data-cndel style="'+bt+'background:transparent;border:0;color:var(--text4)">Delete</button>':'')+'<span style="flex:1 1 0"></span><button type="button" data-cnx style="'+bt+'background:transparent;border:0;color:var(--text4)">Cancel</button><button type="button" data-cnok style="'+bt+'background:var(--bg2);border:1px solid var(--border);color:var(--text)">Save</button></div>';
     const q=s=>w.querySelector(s),ta=q('[data-cntx]');ta.value=x0?(x0.text||''):'';
     const draw=()=>{w.querySelectorAll('[data-cnseg]').forEach(s=>{const a=s.getAttribute('data-cnseg').split(':'),on=st[a[0]]===a[1];s.setAttribute('aria-pressed',on);s.style.background=on?'var(--bg2)':'transparent';s.style.color=on?'var(--text)':'var(--text4)';s.style.border='1px solid '+(on?'var(--text4)':'var(--border)');});q('[data-cntr]').style.display=st.type==='trade'?'flex':'none';};
@@ -16370,11 +16371,11 @@ window.candleSVG=function(bars,overlays,markers,opts){
       const x=Object.assign(base,{tf:q('[data-cntf]').value||tf0,type:st.type,side:tr?st.side:null,entry:tr?v.entry:null,stop:tr?v.stop:null,target:tr?v.target:null,text:ta.value.trim().slice(0,1500),status:'open'}),S=cnAll();
       {const nm=cnNums();Object.keys(S.n).forEach(k=>{if(k!==x.id&&!(+S.n[k].num>0)&&nm[k]){S.n[k]=Object.assign({},S.n[k],{num:nm[k]});S.p[k]=Date.now();}});}   // fix every older note's number now
       if(!(+x.num>0))x.num=(x0&&cnNums()[x0.id])||(cnHw()+1);if(x.num>(+S.seq||0))S.seq=x.num;
-      {const cb=q('[data-cnsnap]');if(!x0||(cb&&cb.checked)){try{x.snap=cnSnapOf(P);}catch(_e){}}}   // a re-save keeps the first snapshot unless the box is ticked
+      if(!x0){try{x.snap=cnSnapOf(P);}catch(_e){}}   // the chart as it was: what the note's own workspace starts from
       S.n[x.id]=x;S.p[x.id]=Date.now();cnKeep();cnClose();go(x.id,'Candle note #'+x.num+' saved');};
     const go=(k,msg)=>cnSend(k).then(()=>mcToast(msg),e=>{console.warn('candle_notes write failed:',e&&e.message);mcToast('Kept on this device, not sent yet');});
     w.addEventListener('click',e=>{e.stopPropagation();const s=e.target.closest('button');if(!s)return;const a=s.getAttribute('data-cnseg');if(a){const z=a.split(':');st[z[0]]=z[1];draw();if(!phn)ta.focus();}
-      else if(s.hasAttribute('data-cnx'))cnClose();else if(s.hasAttribute('data-cnok')){save();if(!mcPh()&&mcRlCur()!=='nt')mcRlSet('nt');}else if(s.hasAttribute('data-cndel')){const S=cnAll();delete S.n[x0.id];S.p[x0.id]=Date.now();cnKeep();cnClose();go(x0.id,'Candle note deleted');}});
+      else if(s.hasAttribute('data-cnx'))cnClose();else if(s.hasAttribute('data-cnok')){save();if(!mcPh()&&!MC.ws&&mcRlCur()!=='nt')mcRlSet('nt');}else if(s.hasAttribute('data-cndel')){const S=cnAll();delete S.n[x0.id];S.p[x0.id]=Date.now();cnKeep();cnClose();go(x0.id,'Candle note deleted');wsDrop('n_'+x0.id);if(MC.ws&&MC.ws.k==='n_'+x0.id){MC.ws=null;mcOpen({});}}});
     w.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.target.tagName!=='BUTTON'){e.preventDefault();save();}});
     ['pointerdown','mousedown','contextmenu','wheel'].forEach(ev=>w.addEventListener(ev,e=>e.stopPropagation()));
     draw();MC.ov.appendChild(w);const r=w.getBoundingClientRect();if(cx==null){const c=P.el.getBoundingClientRect();cx=c.left+c.width/2;cy=c.top+40;}
@@ -16386,12 +16387,12 @@ window.candleSVG=function(bars,overlays,markers,opts){
   const cnLs=()=>{const N=cnAll().n;return Object.keys(N).map(k=>N[k]).filter(x=>x&&x.id&&isFinite(cnT(x))).sort((a,b)=>cnT(b)-cnT(a));};
   const cnBtn=()=>{const e=MC.ov&&MC.ov.querySelector('[data-mcnlt]');if(!e)return;const n=cnLs().length;e.textContent=n?'Notes '+n:'Notes';};
   const cnList=()=>{const m=MC.ov&&MC.ov.querySelector('[data-mcmenu="nl"]');if(!m)return;m.innerHTML=cnGrpH(cnLs());};
-  // one row: number, bar time, market + size, side + entry (as traded), the text; 'as saved' opens the note's snapshot
+  // one row: number, bar time, market + size, side + entry (as traded), the text; a click puts the chart in that note (its own workspace)
   const cnRow=x=>{const tr=x.type==='trade',d=String(x.barNy),day=(TFMIN[x.tf]||1)>=1440,nn=cnNums()[x.id];
-    return '<div style="display:flex;align-items:center;gap:2px;flex:0 0 auto;min-width:0"><button type="button" data-mcnlgo="'+esc(x.id)+'" style="background:transparent;border:0;color:var(--text);text-align:left;padding:5px 8px;border-radius:5px;cursor:pointer;font-family:inherit;font-size:12px;flex:1 1 0;display:flex;flex-direction:column;gap:1px;min-width:0;opacity:'+(x.status==='done'?0.6:1)+'">'
+    return '<div style="display:flex;align-items:center;gap:2px;flex:0 0 auto;min-width:0"><button type="button" data-mcnlgo="'+esc(x.id)+'" style="background:'+((MC.ws&&MC.ws.k==='n_'+x.id)?'var(--bg2)':'transparent')+';border:0;color:var(--text);text-align:left;padding:5px 8px;border-radius:5px;cursor:pointer;font-family:inherit;font-size:12px;flex:1 1 0;display:flex;flex-direction:column;gap:1px;min-width:0;opacity:'+(x.status==='done'?0.6:1)+'">'
       +'<span style="display:flex;gap:8px;white-space:nowrap;font-variant-numeric:tabular-nums">'+(nn?'<span style="color:var(--text4)">#'+nn+'</span>':'')+'<span>'+esc((day?mcSessDay(d):d).slice(5,10)+(day?'':' '+d.slice(11,16)))+'</span><span style="color:var(--text3)">'+esc(x.sym+' '+x.tf)+'</span>'+(tr?'<span>'+(x.side==='short'?'Short':'Long')+(x.entry==null?'':' '+(+x.entry).toFixed(2))+'</span>':'')+'</span>'
       +(x.text?'<span style="color:var(--text3);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%">'+esc(String(x.text).replace(/\s*\n\s*/g,' '))+'</span>':'')+'</button>'
-      +(x.snap?'<button type="button" data-mcnlsnap="'+esc(x.id)+'" title="open the chart as it was when the note was saved ('+cnSnapKb(x.snap)+'); your layout is not changed" style="'+MC_RLXB+';border:1px solid var(--border);margin-right:4px">as saved</button>':'')+'</div>';};
+      +'</div>';};
   const cnGrpH=L=>{const grp=(t,G)=>G.length?'<div style="font-size:9.5px;color:var(--text5);letter-spacing:.4px;padding:6px 8px 2px">'+t+'</div>'+G.map(cnRow).join(''):'';
     return L.length?grp('SHOULD HAVE TRADED',L.filter(x=>x.type==='trade'))+grp('LOOK AT THIS',L.filter(x=>x.type!=='trade')):'<div style="padding:8px;font-size:12px;color:var(--text3)">No notes yet</div>';};
   // the right sidebar's panels (Notes, Trades): a plain title, an optional control, close
@@ -16399,28 +16400,88 @@ window.candleSVG=function(bars,overlays,markers,opts){
     +'<button type="button" data-mcrlx title="close" aria-label="close" style="'+MC_RLXB+'">'+mcSvg(MC_RLIC.x,12)+'</button></div>';
   const cnPanelHtml=()=>{const L=cnLs();return mcRlTitle('Notes'+(L.length?' <span style="color:var(--text5);margin-left:4px">'+L.length+'</span>':''))+'<div data-mcntl style="flex:1 1 0;min-height:0;overflow:auto;display:flex;flex-direction:column">'+cnGrpH(L)+'</div>';};
   // SNAPSHOT (owner 12-20, "kind of like a screenshot"): the layout, each pane's market / size / session / type / scale / studies and their
-  //   settings / view, ADJ, and a copy of the drawings on the note's market, stored in the note (x.snap). 'as saved' opens that view without
-  //   touching the saved layout (mcSave and the drawing store are off while MC.snapV is set); Back reopens the owner's own layout.
-  const cnSnapKb=sn=>(JSON.stringify(sn||{}).length/1024).toFixed(1)+' kB';
-  const cnSnapOf=P=>{const m=mcMk(P),r2=v=>Math.round(+v*100)/100;
+  //   settings, ADJ, and a copy of the drawings on the note's market, stored in the note (x.snap) when it is made. It is what the note's
+  //   own workspace starts from (below). full = the workspace form (v 2): every pane setting, every market's drawings, nothing rounded.
+  const cnSnapOf=(P,full)=>{const m=mcMk(P),r2=v=>Math.round(+v*100)/100;
     const panes=mcVis().map(Q=>{const o={s:Q.sym,tf:Q.tf,e:mcEthP(Q)?1:0};if(Q.type&&Q.type!=='candles')o.ty=Q.type;if(Q.ps)o.ps=Q.ps;if(typeof Q.legC==='boolean')o.lc=Q.legC?1:0;
-      const ip={};Object.keys(Q.ip||{}).forEach(k=>{if(MC.cfg.ind[k])ip[k]=Q.ip[k];});if(Object.keys(ip).length)o.ip=ip;
+      const ip={};Object.keys(Q.ip||{}).forEach(k=>{if(full||MC.cfg.ind[k])ip[k]=Q.ip[k];});if(Object.keys(ip).length)o.ip=ip;
       const rm=Object.keys(Q.rm||{}).filter(k=>Q.rm[k]);if(rm.length)o.rm=rm;const hd=Object.keys(Q.hid||{}).filter(k=>Q.hid[k]);if(hd.length)o.hid=hd;
-      if(Q.lr&&(Q.bars||[]).length){const B=Q.bars,at=x=>B[Math.max(0,Math.min(B.length-1,Math.round(x)))].time;o.v=[at(Q.lr.from),at(Q.lr.to)];}return o;});
-    const D=MC.cfg.dhide?[]:mcDGet(m).filter(d=>d&&!d.hide).map(d=>{const o=JSON.parse(JSON.stringify(d));['id','so','g','gn','lock','hide'].forEach(k=>{delete o[k];});o.p=(o.p||[]).map(q=>({t:q.t,v:r2(q.v)}));return o;});
-    return {at:new Date().toISOString(),lay:MC.cfg.lay,act:MC.act,adj:baOn()?1:0,ind:Object.keys(MC.cfg.ind).filter(k=>MC.cfg.ind[k]),p:panes,m:m,d:D};};
+      if(full){if(Q.inv)o.inv=1;if(Q.sl)o.sl=1;if(Q.cmp)o.cmp=Q.cmp;if(Object.keys(Q.set||{}).length)o.set=Q.set;if((Q.oo||[]).length)o.oo=Q.oo.slice();if(Q.vpane)o.vp=1;}
+      else if(Q.lr&&(Q.bars||[]).length){const B=Q.bars,at=x=>B[Math.max(0,Math.min(B.length-1,Math.round(x)))].time;o.v=[at(Q.lr.from),at(Q.lr.to)];}return o;});
+    const base={at:new Date().toISOString(),lay:MC.cfg.lay,act:MC.act,adj:baOn()?1:0,ind:Object.keys(MC.cfg.ind).filter(k=>MC.cfg.ind[k]),p:panes};
+    if(full){const d={},prev=(MC.wsW&&MC.wsW.d)||{};Object.keys(prev).forEach(k=>{if(Array.isArray(prev[k]))d[k]=prev[k];});mcVis().forEach(Q=>{const k=mcMk(Q);d[k]=mcDGet(k);});Object.keys(MC.wsDm||{}).forEach(k=>{d[k]=mcDGet(k);});   // the markets on show and any market drawn on inside the item; another market keeps following the owner's drawings
+      const hf=(MC.cfg.dhide?1:0)|(MC.cfg.ihide?2:0)|(MC.cfg.phide?4:0),sz=(MC.cfg.sz||{})[MC.cfg.lay];base.v=2;base.d=d;if(hf)base.hf=hf;base.sy=MC.cfg.sync;if(sz)base.sz=sz;base.eth=!!MC.cfg.eth;if(MC.cfg.ethAll)base.ea=1;return base;}
+    base.m=m;base.d=MC.cfg.dhide?[]:mcDGet(m).filter(d=>d&&!d.hide).map(d=>{const o=JSON.parse(JSON.stringify(d));['id','so','g','gn','lock','hide'].forEach(k=>{delete o[k];});o.p=(o.p||[]).map(q=>({t:q.t,v:r2(q.v)}));return o;});
+    return base;};
   const cnSnapCfg=(cfg,sn)=>{if(MC_N[sn.lay])cfg.lay=String(sn.lay);cfg.act=((+sn.act|0)<MC_N[cfg.lay])?(+sn.act|0):0;cfg.adj=sn.adj!==0;
     if(Array.isArray(sn.ind))Object.keys(cfg.ind).forEach(k=>{cfg.ind[k]=sn.ind.indexOf(k)>=0;});
     (sn.p||[]).forEach((q,i)=>{const p=cfg.panes[i];if(!p||!q)return;if(BR_SYMS[q.s])p.sym=q.s;if(MC_TFS.indexOf(q.tf)>=0)p.tf=q.tf;p.eth=!!q.e;p.type=q.ty||'candles';p.ps=q.ps||'';p.ip=Object.assign({},p.ip||{},q.ip||{});p.rm=q.rm||[];p.hid=q.hid||[];if(q.lc!=null)p.legC=!!q.lc;});};
-  const cnSnapOpen=async id=>{const x=cnAll().n[id];if(!x||!x.snap)return;await mcOpen({snap:x.snap,snapId:id});if(!mcAlive()||!MC.snapV)return;const tok=MC.snapV;
-    for(let k=0;k<200&&mcAlive()&&MC.snapV===tok&&mcVis().some(Q=>!Q.chart||Q.busy||!Q.loaded);k++)await new Promise(r=>setTimeout(r,150));if(!mcAlive()||MC.snapV!==tok)return;
-    const A=MC.P[MC.act];if(A&&cnIdx(A,cnT(x))<0)await cnGo(id);else{MC.cnSel=id;clearTimeout(MC.cnSelT);MC.cnSelT=setTimeout(()=>{MC.cnSel=null;if(mcAlive())MC.P.forEach(Q=>{Q.dirty=true;});},15000);}
-    if(!mcAlive()||MC.snapV!==tok)return;(x.snap.p||[]).forEach((q,i)=>{const Q=MC.P[i];if(!Q||!Q.chart||!q.v||!(Q.bars||[]).length)return;const a=snap(Q.bars,q.v[0]),b=snap(Q.bars,q.v[1]);if(a!=null&&b!=null&&b>a)mcRange(Q,a,b);Q.dirty=true;});};
-  const cnSnapBack=()=>{mcOpen({});};
-  const cnSnapBar=()=>{if(!mcAlive()||!MC.snapV)return;const nn=cnNums()[MC.snapV.id],b=document.createElement('div');b.setAttribute('data-mcsnapbar','1');
-    b.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:34px;z-index:61;display:flex;align-items:center;gap:8px;background:var(--bg1);border:1px solid var(--border);border-radius:8px;padding:4px 8px;font-size:11.5px;color:var(--text2);box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:calc(100vw - 16px)';
-    b.innerHTML='<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Note '+(nn?'#'+nn+' ':'')+'as saved '+esc(String(MC.snapV.snap.at||'').slice(0,16).replace('T',' '))+' UTC &middot; your layout is not changed</span><button type="button" data-mcsnapback style="'+MC_RLXB+';border:1px solid var(--border);color:var(--text)">Back to my layout</button>';MC.ov.appendChild(b);};
-  window._cnSnapOpen=cnSnapOpen;window._cnOpen=(pi,t,id)=>{const P=MC.P[pi];if(!P)return false;const i=t?snap(P.bars,bucket(t,TFMIN[P.tf]||1)):-1;cnOpen(P,i,id||null,200,200);return true;};   // test hooks
+  // ── ITEM WORKSPACES (owner 12-20: "ea trade on real or should have traded has thier own indicators / drawings ... i can change those so
+  //   long as im in on that trade", "coming out ... return the indicators/drawings to how i had them set up") ──
+  //   A click on a note (Notes panel) or a ledger trade (Trades panel) puts the chart IN that item: MC.ws = {k,kind,id}. Its workspace
+  //   (studies + settings, hidden / folded, drawings per market, layout, timeframes) loads; every change made inside saves to it by
+  //   itself. The owner's own setup (el_mc, el_mc_draw_<market>) is never written while MC.ws is set, so leaving (panel closed, another
+  //   panel, the chip's x, the chart closed, a reload, a crash) always finds it exactly as it was. First visit: a note starts from its
+  //   snapshot, a trade from a copy of the owner's setup; nothing is stored for an item until something in it is changed.
+  //   Kept in this browser (el_mc_ws) and in users/{uid}/meta/chart_ws, map ws.{key} = {at, j: the workspace as one JSON string}; the PC
+  //   store first, Firestore follows (the candle notes' way). Never in a trade record or in meta/candle_notes. Capped: WS_MAXN items and
+  //   WS_MAXB bytes in all, the longest-untouched dropped first; one over WS_MAX1 stays on this device.
+  const WS_LS='el_mc_ws',WS_MAXN=200,WS_MAXB=600000,WS_MAX1=200000,MC_WSPREF=['dg','fav','cur','dmag','dmagM','dstay','dlock','ial','drec','ddef','dtpl','tz','set'];let wsS=null,wsAt=0;const wsQ={};
+  const wsAll=()=>{if(!wsS){let o={};try{o=cnObj(JSON.parse(localStorage.getItem(WS_LS)||'{}'));}catch(_e){}wsS={w:cnObj(o.w),p:cnObj(o.p)};Object.keys(wsS.w).forEach(k=>{const x=wsS.w[k];if(!x||typeof x.j!=='string')delete wsS.w[k];});}return wsS;};
+  const wsKeep=()=>{try{localStorage.setItem(WS_LS,JSON.stringify(wsAll()));}catch(_e){}};
+  const wsTrim=keep=>{const S=wsAll(),ks=Object.keys(S.w).sort((a,b)=>String(S.w[a].at||'').localeCompare(String(S.w[b].at||'')));let n=ks.length,tot=ks.reduce((t,k)=>t+S.w[k].j.length,0);
+    for(const k of ks){if(n<=WS_MAXN&&tot<=WS_MAXB)break;if(k===keep)continue;tot-=S.w[k].j.length;n--;delete S.w[k];S.p[k]=Date.now();}};
+  const wsRef=u=>db.collection('users').doc(u).collection('meta').doc('chart_ws');
+  const wsPut=(body,rep)=>fetch(EL_LOCAL+'/v1/doc/meta/chart_ws?from=page'+(rep?'&replace=1':''),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error('local '+r.status);});
+  const wsSend=k=>{const S=wsAll(),mark=S.p[k],u=cnUid();if(!mark)return Promise.resolve();if(!u||typeof db==='undefined'||!db)return Promise.reject(new Error('not signed in'));
+    const x=S.w[k],ts=new Date().toISOString();if(x&&x.j.length>WS_MAX1)return Promise.resolve();   // too big to share: this device only
+    const fsw=()=>{if(x)return wsRef(u).set({ts:ts,by:'page',ws:{[k]:x}},{merge:true});const q={ts:ts};q['ws.'+k]=firebase.firestore.FieldValue.delete();return wsRef(u).update(q).catch(e=>{if(e&&e.code==='not-found')return;throw e;});};
+    const pc=()=>x?wsPut({ts:ts,by:'page',ws:{[k]:x}}):_elDocFetch('meta/chart_ws').then(d=>{if(!d)return;d=_elUnfs(d);const n=Object.assign({},cnObj(d.ws));delete n[k];return wsPut(Object.assign({},d,{ts:ts,by:'page',ws:n}),true);});
+    return _elLocalOk().then(ok=>ok?pc().catch(fsw):fsw()).then(()=>{if(S.p[k]===mark){delete S.p[k];wsKeep();}});};
+  const wsSendSoon=k=>{clearTimeout(wsQ[k]);wsQ[k]=setTimeout(()=>{delete wsQ[k];wsSend(k).catch(()=>{});},4000);};   // one write per burst of changes, not one per change
+  const wsDrop=k=>{const S=wsAll();if(!S.w[k])return;delete S.w[k];S.p[k]=Date.now();wsKeep();wsSendSoon(k);};
+  const wsPull=force=>{const u=cnUid();if(!u||typeof db==='undefined'||!db||(!force&&Date.now()-wsAt<60000))return;wsAt=Date.now();
+    _elLocalOk().then(()=>wsRef(u).get()).then(s=>{const S=wsAll(),m=cnObj(((s&&s.exists&&s.data())||{}).ws),out={};
+      Object.keys(m).forEach(k=>{if(m[k]&&typeof m[k].j==='string'&&!S.p[k])out[k]={at:String(m[k].at||''),j:m[k].j};});
+      Object.keys(S.w).forEach(k=>{if(S.p[k]||S.w[k].j.length>WS_MAX1)out[k]=S.w[k];});S.w=out;wsKeep();   // a change not sent yet wins; one dropped elsewhere goes here too
+      Object.keys(S.p).forEach(k=>{wsSend(k).catch(()=>{});});}).catch(e=>console.warn('chart_ws read failed:',e&&e.message));};
+  // the item's workspace: the stored one, else (a note) its snapshot, else nothing = the owner's setup as it is now
+  const mcWsLoad=w=>{const x=wsAll().w[w.k];if(x){try{const W=JSON.parse(x.j);if(W&&typeof W==='object')return W;}catch(_e){}}
+    if(w.kind==='n'){const n=cnAll().n[w.id],sn=n&&n.snap;if(sn&&typeof sn==='object'){const W=Object.assign({},sn,{d:{}});if(sn.m)W.d[sn.m]=Array.isArray(sn.d)?sn.d:[];return W;}}return null;};
+  const mcWsCfg=(cfg,W)=>{cnSnapCfg(cfg,W);if(W.v!==2)return;const ok=o=>o&&typeof o==='object'&&!Array.isArray(o);
+    (W.p||[]).forEach((q,i)=>{const p=cfg.panes[i];if(!p||!q)return;p.ip=ok(q.ip)?q.ip:{};p.inv=!!q.inv;p.sl=!!q.sl;p.cmp=BR_SYMS[q.cmp]?q.cmp:'';p.set=ok(q.set)?q.set:{};p.oo=Array.isArray(q.oo)?q.oo.filter(k=>['rsi','macd','stoch','vol','price'].indexOf(k)>=0):[];p.vpane=!!q.vp;});
+    const hf=W.hf|0;cfg.dhide=!!(hf&1);cfg.ihide=!!(hf&2);cfg.phide=!!(hf&4);cfg.eth=!!W.eth;cfg.ethAll=!!W.ea;
+    if(ok(W.sy))['sym','tf','xh','time','range'].forEach(k=>{if(typeof W.sy[k]==='boolean')cfg.sync[k]=W.sy[k];});
+    cfg.sz=Object.assign({},cfg.sz||{});if(ok(W.sz)&&Array.isArray(W.sz.c)&&Array.isArray(W.sz.r))cfg.sz[cfg.lay]=W.sz;else delete cfg.sz[cfg.lay];};
+  const mcWsSig=W=>{const o=Object.assign({},W);delete o.at;delete o.act;return JSON.stringify(o);};
+  // tool choices that are not part of a workspace (favourites, magnet, drawing templates, alerts, time zone): changed inside an item, they go to the owner's setup too
+  const mcWsPref=()=>{try{const c=JSON.parse(localStorage.getItem('el_mc')||'null');if(!c||typeof c!=='object')return;const s=mcSnap();let ch=0;MC_WSPREF.forEach(k=>{if(JSON.stringify(c[k])!==JSON.stringify(s[k])){c[k]=s[k];ch=1;}});if(ch)localStorage.setItem('el_mc',JSON.stringify(c));}catch(_e){}};
+  const mcWsStore=()=>{clearTimeout(MC.wsT);MC.wsT=0;const w=MC.ws;if(!w||!mcAlive()||!MC.P||!MC.P[MC.act])return;if(w.sig0==null&&!w.early)return;   // still opening and nothing changed by hand
+    let W;try{W=cnSnapOf(MC.P[MC.act],true);}catch(_e){return;}mcWsPref();
+    const S=wsAll(),sig=mcWsSig(W);if(w.sigS===sig||(!S.w[w.k]&&!w.early&&sig===w.sig0))return;   // nothing changed since it was opened / last kept: an item only looked at stores nothing
+    w.sigS=sig;MC.wsW=W;S.w[w.k]={at:W.at,j:JSON.stringify(W)};S.p[w.k]=Date.now();wsTrim(w.k);wsKeep();wsSendSoon(w.k);};
+  const mcWsTouch=()=>{const w=MC.ws;if(!w||w.jmp)return;if(w.sig0==null)w.early=1;if(!MC.wsT)MC.wsT=setTimeout(mcWsStore,250);};   // w.jmp: the jump to the candle picking its pane / bar size is not a change by hand
+  window.addEventListener('pagehide',()=>{try{if(MC.ws&&mcAlive())mcWsStore();}catch(_e){}});
+  const mcWsKey=(kind,id)=>{if(kind==='t'){const r=mcTrAll().find(q=>String(q._no)===String(id));return r?'t_'+String(r._tid||r._no).replace(/[^A-Za-z0-9_-]/g,'_'):'';}return cnAll().n[id]?'n_'+id:'';};
+  const mcWsGo=async(kind,id)=>{if(!mcAlive())return;const key=mcWsKey(kind,id),jump=()=>kind==='t'?mcTrGo(id):cnGo(id);if(!key)return;
+    if(MC.ws&&MC.ws.k===key)return jump();
+    if(MC.ws)mcWsStore();const w={k:key,kind:kind,id:id,sig0:null},o={ws:w,trAll:!!MC.trAll};
+    if(!mcPh()){const R=mcRlS();R.p=kind==='t'?'tr':'nt';mcRlSv();}   // the item's panel stays open: it is what shows its marks
+    await mcOpen(o);const live=()=>mcAlive()&&MC.ws===w;
+    for(let k=0;k<200&&live()&&mcVis().some(Q=>!Q.chart||Q.busy||!Q.loaded);k++)await new Promise(r=>setTimeout(r,150));
+    if(!live())return;let pr=null;w.jmp=1;try{pr=jump();}catch(_e){}w.jmp=0;   // the pane / market / bar size are picked before jump() returns: what the item looks like untouched
+    try{mcVis().forEach(Q=>{mcDGet(mcMk(Q));});w.sig0=mcWsSig(cnSnapOf(MC.P[MC.act],true));}catch(_e){w.sig0='';}if(w.early)mcWsStore();else w.sigS=w.sig0;mcRlDraw(0);
+    try{await pr;}catch(_e){}};
+  const mcWsLeave=()=>{if(!mcAlive()||!MC.ws)return;const o={rlPh:MC.rlPh||'',trAll:!!MC.trAll};return mcOpen(o);};   // mcClose keeps the item's last changes; the chart reopens on the owner's own setup
+  const mcWsName=()=>{const w=MC.ws;if(!w)return '';
+    if(w.kind==='n'){const x=cnAll().n[w.id]||{},nn=cnNums()[w.id];return 'Note '+(nn?'#'+nn+' ':'')+String(x.sym||'')+(x.type==='trade'?(x.side==='short'?' short':' long'):'');}
+    const r=mcTrAll().find(q=>String(q._no)===String(w.id));return r?('Trade #'+r._trN+' '+String((r._psT&&r._psT.symbol)||r._pb.instrument)+(r._side==='short'?' short':' long')):'Trade';};
+  const mcWsChip=()=>{if(!mcAlive()||!MC.ws)return;const b=document.createElement('div');b.setAttribute('data-mcwschip','1');
+    b.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:34px;z-index:61;display:flex;align-items:center;gap:6px;background:var(--bg1);border:1px solid var(--text4);border-radius:14px;padding:3px 4px 3px 10px;font-size:11.5px;color:var(--text);box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:calc(100vw - 16px)';
+    b.innerHTML='<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="changes to indicators and drawings here belong to this item; your own setup comes back when you leave">'+esc(mcWsName())+'</span><button type="button" data-mcwsx title="leave: back to your own chart setup" aria-label="leave" style="'+MC_RLXB+'">'+mcSvg(MC_RLIC.x,12)+'</button>';MC.ov.appendChild(b);};
+  window._mcWsGo=mcWsGo;window._mcWsLeave=mcWsLeave;window._mcWsFlush=()=>mcWsStore();window._mcWsT={ind:k=>mcInd(k),draw:(m,d)=>{mcDGet(m).push(d);mcDSave(m);},draws:m=>JSON.parse(JSON.stringify(mcDGet(m))),rail:p=>mcRlSet(p)};
+  window._mcWs=()=>({in:mcAlive()&&MC.ws?{k:MC.ws.k,kind:MC.ws.kind,id:MC.ws.id,name:mcWsName(),ready:MC.ws.sig0!=null}:null,stored:Object.keys(wsAll().w).reduce((o,k)=>{o[k]=wsAll().w[k].j.length;return o;},{}),wait:Object.keys(wsAll().p)});   // test hook: the item the chart is in, each kept workspace's size in bytes
+  window._cnOpen=(pi,t,id)=>{const P=MC.P[pi];if(!P)return false;const i=t?snap(P.bars,bucket(t,TFMIN[P.tf]||1)):-1;cnOpen(P,i,id||null,200,200);return true;};   // test hooks
   // TRADES (owner 12-20): the LEDGER's own trades (the page's trades list, read by the LEDGER - no read of its own), newest first, this
   //   market or all; a click jumps to the entry candle and draws that trade's arrows and its entry-to-exit line. Read-only.
   const mcTrAll=()=>{const src=(typeof trades!=='undefined'&&Array.isArray(trades))?trades:[];const c=MC.trC;if(c&&c.a===src&&c.n===src.length)return c.L;
@@ -16443,7 +16504,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     const sy=String((r._psT&&r._psT.symbol)||r._pb.instrument).toUpperCase().split(/\s+/)[0],sym=BR_SYMS[sy]?sy:r._pb.instrument,A=MC.P[MC.act],Q=(A&&A.chart&&mcMk(A)===r._pb.instrument)?A:(mcVis().find(z=>z.chart&&mcMk(z)===r._pb.instrument)||A);
     const tf=(r._tf&&TFMIN[r._tf]&&TFMIN[r._tf]<1440)?r._tf:((Q&&(TFMIN[Q.tf]||1)<1440)?Q.tf:'1m');return Promise.resolve(cnGo(null,{sym:sym,tf:tf,barNy:r._et.slice(0,16)+':00'})).then(()=>{if(mcAlive())MC.P.forEach(Z=>{if(Z.chart&&Z.el.style.display!=='none'&&(Z.bars||[]).length)mcDraw(Z,'stay');});});};
   window._mcTrGo=mcTrGo;window._mcTrRows=()=>mcTrList().map(r=>({n:r._trN,no:r._no,et:r._et,sym:(r._psT&&r._psT.symbol)||'',ep:r._ep,xp:r._xp}));   // test hooks
-  const cnGo=async(id,xo)=>{const x=xo||cnAll().n[id];if(!x||!mcAlive())return;if(!xo&&!mcPh()&&mcRlCur()!=='nt')mcRlSet('nt');   // a note's mark shows only with the Notes panel open
+  const cnGo=async(id,xo)=>{const x=xo||cnAll().n[id];if(!x||!mcAlive())return;if(!xo&&!mcPh()&&!MC.ws&&mcRlCur()!=='nt')mcRlSet('nt');   // a note's mark shows only with the Notes panel open
        // xo: a place to go that is not a note (a ledger trade: sym, tf, barNy)
    const tok=MC.cnGoN=(MC.cnGoN||0)+1,live=()=>mcAlive()&&MC.cnGoN===tok;if(MC.R.on||MC.R.pick)mcRStop();
     const mk=mcMk(x),fit=Q=>Q.chart&&mcMk(Q)===mk;let P=MC.P[MC.act];if(!(fit(P)&&P.tf===x.tf))P=mcVis().find(Q=>fit(Q)&&Q.tf===x.tf)||mcVis().find(Q=>Q.chart&&Q.tf===x.tf)||P;
@@ -17243,7 +17304,9 @@ window.candleSVG=function(bars,overlays,markers,opts){
   const mcRlLog=()=>{if(MC.rlLog)return MC.rlLog;let a=[];try{a=JSON.parse(localStorage.getItem('el_mc_allog')||'[]');}catch(_e){a=[];}MC.rlLog=Array.isArray(a)?a.filter(x=>x&&typeof x==='object').slice(0,200):[];return MC.rlLog;};
   const mcRlLogSv=()=>{try{localStorage.setItem('el_mc_allog',JSON.stringify(mcRlLog()));}catch(_e){}};
   const mcRlCur=()=>mcPh()?(MC.rlPh||''):(mcRlS().p||'');
-  const mcRlSet=p=>{if(!mcAlive())return;const R=mcRlS(),cur=mcRlCur();p=(p&&p!==cur)?p:'';R.p=p;MC.rlPh=p;MC.cfg.wl=(p==='wl');MC.rlWl=MC.cfg.wl;MC.rlForm=null;MC.rlRen=null;
+  const mcRlSet=p=>{if(!mcAlive())return;const R=mcRlS(),cur=mcRlCur();p=(p&&p!==cur)?p:'';
+    if(MC.ws&&!(mcPh()&&!p)){R.p=p;MC.rlPh=p;mcRlSv();mcWsLeave();return;}   // closing the Notes / Trades panel, or going to another one, leaves the item: the owner's own setup comes back
+    R.p=p;MC.rlPh=p;MC.cfg.wl=(p==='wl');MC.rlWl=MC.cfg.wl;MC.rlForm=null;MC.rlRen=null;
     if(p==='al'&&R.alTab==='log')R.unread=0;mcRlSv();mcSave();mcLayApply();mcCtl();
     if(['nt','tr'].indexOf(p)>=0||['nt','tr'].indexOf(cur)>=0)mcVis().forEach(P=>{try{mcDraw(P,true);}catch(_e){}});};   // owner 12-20: Notes / Trades panel toggles their marks on the chart
   const mcRlBadge=()=>{if(!mcAlive())return;const e=MC.ov.querySelector('[data-mcrlbad]');if(!e)return;const n=mcRlS().unread|0;e.style.display=n>0?'block':'none';e.textContent=n>99?'99+':String(n);
@@ -17421,7 +17484,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     C.subscribeCrosshairMove(p=>{if(!mcAlive()||P.chart!==C||Date.now()-(P.xhSetAt||0)<90)return;if(mcRlCur()!=='ot'||mcRlS().otTab!=='data')return;
       const ok=!!(p&&p.time!=null&&p.point);MC.rlXh={P:P,t:ok?+p.time:null};if(!MC.rlDwQ){MC.rlDwQ=1;requestAnimationFrame(()=>{if(!mcAlive())return;MC.rlDwQ=0;mcRlDw();});}});});};
   const mcRlSig=()=>{const cur=mcRlCur(),R=mcRlS();
-    if(cur==='nt')return 'nt|'+cnV;if(cur==='tr')return 'tr|'+mcTrSig();
+    if(cur==='nt')return 'nt|'+cnV+'|'+(MC.ws?MC.ws.k:'');if(cur==='tr')return 'tr|'+mcTrSig();
     if(cur==='al'){const L=mcRlLog();return 'al|'+R.alTab+'|'+R.unread+'|'+JSON.stringify(MC.rlForm||0)+'|'+mcRlAl().map(x=>[x.m,x.d.id,x.d.p[0].v,x.d.paused?1:0,x.d.name||'',x.d.sym||''].join(',')).join(';')+'|'+L.length+'|'+(L[0]?L[0].w:'');}
     if(R.otTab==='data')return 'ot|data';const ms=[];
     return 'ot|tree|'+JSON.stringify(MC.rlRen||0)+'|'+(MC.sel?MC.sel.id:'')+'|'+(MC.msel||[]).join(',')+'|'+MC.act+'|'+mcVis().map(P=>{const m=mcMk(P);if(ms.indexOf(m)<0)ms.push(m);return P.sym+P.tf+(P.type||'')+(P.cmp||'')+Object.keys(MC_LEGN).filter(k=>MC.cfg.ind[k]&&!(P.rm||{})[k]).map(k=>k+((P.hid||{})[k]?'-':'')).join(',');}).join('|')+'|'+ms.map(m=>JSON.stringify(mcDGet(m))).join('|');};
@@ -17481,7 +17544,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
       document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href);},1000);},'image/png');}
     catch(e){mcInfo2('the picture could not be made ('+String(e&&e.message||e)+')');}};
 
-  const mcClose=()=>{if(!MC.ov)return;try{if(MC.key0)document.removeEventListener('keydown',MC.key0,true);if(MC.keyUp)document.removeEventListener('keyup',MC.keyUp,true);}catch(_e){}const R=MC.R||{};if(R.play)clearInterval(R.play);clearInterval(mcPf.tm);mcPf.el=null;try{if(mcPf.po)mcPf.po.disconnect();}catch(_e){}mcPf.po=null;try{if(MC.raf)cancelAnimationFrame(MC.raf);}catch(_e){}
+  const mcClose=()=>{if(!MC.ov)return;if(MC.ws){try{mcWsStore();}catch(_e){}}clearTimeout(MC.wsT);try{if(MC.key0)document.removeEventListener('keydown',MC.key0,true);if(MC.keyUp)document.removeEventListener('keyup',MC.keyUp,true);}catch(_e){}const R=MC.R||{};if(R.play)clearInterval(R.play);clearInterval(mcPf.tm);mcPf.el=null;try{if(mcPf.po)mcPf.po.disconnect();}catch(_e){}mcPf.po=null;try{if(MC.raf)cancelAnimationFrame(MC.raf);}catch(_e){}
     (MC.P||[]).forEach(P=>{P.seq=(P.seq||0)+1;(P.sub||[]).forEach(o=>{try{o.C.remove();}catch(_e){}});P.sub=null;Object.keys(P.subPool||{}).forEach(k=>{try{P.subPool[k].C.remove();}catch(_e){}});P.subPool=null;try{if(P.chart)P.chart.remove();}catch(_e){}P.chart=null;});
     try{MC.ov.remove();}catch(_e){}document.removeEventListener('keydown',MC.key,true);window.removeEventListener('resize',MC.rs);clearTimeout(MC.rst);
     document.body.style.overflow=MC.bodyOv||'';const fb=MC.focusBack;Object.keys(MC).forEach(k=>{delete MC[k];});
@@ -18739,22 +18802,21 @@ window.candleSVG=function(bars,overlays,markers,opts){
   const mcTStep=d=>{const T=MC.T;if(!T)return;const R=mcTRows(),k=R.indexOf(T.row||T.x),r=R[k+d];if(!r)return;
     const src=T.mkSrc?T.mkSrc(r):T.src0;mcOpen({trade:{x:r,row:r,ctx:T.ctx,src0:src,mkSrc:T.mkSrc}});};
   const mcOpen=async opt=>{if(alive())close();if(mcAlive())mcClose();
-    const cfg=mcCfg();if(opt&&opt.snap){try{cnSnapCfg(cfg,opt.snap);}catch(_e){}}if(opt&&opt.sym&&BR_SYMS[opt.sym]){if(cfg.sync.sym)cfg.panes.forEach(p=>{p.sym=opt.sym;});else cfg.panes[0].sym=opt.sym;}
+    const cfg=mcCfg(),ws=(opt&&opt.ws&&opt.ws.k)?opt.ws:null,wsW=ws?mcWsLoad(ws):null;if(wsW){try{mcWsCfg(cfg,wsW);}catch(_e){}}if(opt&&opt.sym&&BR_SYMS[opt.sym]){if(cfg.sync.sym)cfg.panes.forEach(p=>{p.sym=opt.sym;});else cfg.panes[0].sym=opt.sym;}
     MC.T=null;if(opt&&opt.trade&&opt.trade.x){const T=Object.assign({},opt.trade);T.sym=mcTSym(T);
       if(T.sym){T.orig=cfg.panes.map(p=>({sym:p.sym,tf:p.tf}));const root=mcTRoot(T.sym),d=String(T.x._et||'').slice(0,10);
         cfg.panes.forEach(p=>{p.sym=T.sym;});T.own0=!!(T.src0&&T.src0.own0&&T.src0.load);const ten=!T.own0&&(root==='ES'||root==='NQ')&&d>='2026-06-24';const tf0=T.own0?String(T.src0.base||'1m'):String(T.x._tf||T.tf||'');
         if(T.own0&&!BR_SYMS[T.sym]){T.origLay=cfg.lay;T.origAct=cfg.act;cfg.lay='1';cfg.act=0;}   // a market the price history does not serve: one pane, the trade's own bars
         cfg.panes[0].tf=ten?'10s':(MC_TFS.indexOf(tf0)>=0&&tf0!=='10s'?tf0:'1m');MC.T=T;}}
     try{MC.layName=localStorage.getItem('el_mc_name')||'';}catch(_e){MC.layName='';}
-    MC.cfg=cfg;MC.snapV=(opt&&opt.snap)?{id:opt.snapId,snap:opt.snap}:null;
-    if(MC.snapV){MC.D={};const sm=opt.snap.m;if(sm)MC.D[sm]=JSON.parse(JSON.stringify(opt.snap.d||[])).map((d,i)=>Object.assign(d,{id:'s'+i,so:1}));}   // the snapshot's drawings, a copy: edits are not kept
+    MC.cfg=cfg;MC.ws=ws;MC.wsW=wsW;MC.D={};MC.H={};if(opt&&opt.rlPh)MC.rlPh=opt.rlPh;if(opt&&opt.trAll)MC.trAll=true;   // MC.ws: the note / trade the chart is in (its own indicators, drawings, layout); null = the owner's own setup (el_mc, el_mc_draw_*), which nothing written inside an item touches
     MC.act=cfg.act<MC_N[cfg.lay]?cfg.act:0;MC.th=theme();MC.R={on:false,pick:false,play:null,spd:1,lead:0,T:null};MC.LW=null;MC.libErr='';
     MC.P=cfg.panes.map((p,i)=>{const src=(MC.T&&MC.T.own0&&(i===0||!BR_SYMS[MC.T.sym]))?mcOwnSrc(MC.T,p.sym):browseSrc(p.sym,p.tf);let tf=p.tf;const b=TFMIN[src.base]||1;if((TFMIN[tf]||1)<b){tf=src.base;src.setTf(tf);}
       return {i:i,sym:src.symbol,tf:tf,src:src,days:{},M:[],all:[],bars:[],rT:null,type:p.type||'candles',ps:p.ps||'',inv:!!p.inv,sl:!!p.sl,cmp:p.cmp||'',set:p.set||{},ip:p.ip||{},rm:(p.rm||[]).reduce((o,k)=>{o[k]=true;return o;},{}),hid:(p.hid||[]).reduce((o,k)=>{o[k]=true;return o;},{}),oo:Array.isArray(p.oo)?p.oo.slice():[],vpane:!!p.vpane,eth:typeof p.eth==='boolean'?p.eth:!!cfg.eth,legC:typeof p.legC==='boolean'?p.legC:null,legCs:typeof p.legC==='boolean'?p.legC:null,dirty:true,seq:0};});MC.P.forEach(mcSrcEth);MC.tool='cursor';MC.rng=null;
     const ov=mcShell();MC.ov=ov;mcLayApply();mcCtl();mcInfo();
     try{const LW=await lwLoad();if(!mcAlive()||MC.ov!==ov)return;MC.LW=LW;}
     catch(e){if(!mcAlive()||MC.ov!==ov)return;MC.libErr=String(e&&e.message||e);mcInfo();return;}
-    mcVis().forEach(P=>{mcMake(P);mcLoadPane(P);});mcCtl();mcTBar();cnSnapBar();MC.raf=requestAnimationFrame(mcWatch);cnBtn();cnPull(true);
+    mcVis().forEach(P=>{mcMake(P);mcLoadPane(P);});mcCtl();mcTBar();mcWsChip();MC.raf=requestAnimationFrame(mcWatch);cnBtn();cnPull(true);if(ws||['nt','tr'].indexOf(mcRlCur())>=0)wsPull(false);
     if(!mcPf.ptrL){mcPf.ptrL=true;document.addEventListener('pointerdown',()=>{if(MC.ov)MC.ptr=true;},{capture:true,passive:true});['pointerup','pointercancel','blur'].forEach(ev=>window.addEventListener(ev,()=>{if(!MC.ov)return;MC.ptr=false;(MC.P||[]).forEach(Q=>{if(Q.chart&&!Q.xhOn)mcRo(Q,null);});},{capture:true,passive:true}));
       ['pointerdown','pointerup','keydown','input','change','click'].forEach(ev=>document.addEventListener(ev,()=>{if(MC.ov)MC.sGen=(MC.sGen|0)+1;},{capture:true,passive:true}));}
     mcPfReset();try{if(window.PerformanceObserver&&!mcPf.po){mcPf.po=new PerformanceObserver(l=>{l.getEntries().forEach(e=>{mcPf.lt++;if(e.duration>mcPf.ltMax)mcPf.ltMax=e.duration;});});mcPf.po.observe({entryTypes:['longtask']});}}catch(_e){}

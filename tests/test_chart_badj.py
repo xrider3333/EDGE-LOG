@@ -96,9 +96,8 @@ def test_notes_and_trades_panels_in_the_right_sidebar():
 def test_notes_are_numbered_and_snapshotted():
     assert "const cnNumsOf=N=>" in HTML
     assert "seq:cnHw()" in HTML
-    assert "x.snap=cnSnapOf(P)" in HTML and "data-cnsnap" in HTML
-    assert "data-mcnlsnap" in HTML and "data-mcsnapback" in HTML
-    assert "const mcSave=()=>{if(MC.snapV)return;" in HTML        # 'as saved' never overwrites the owner's layout
+    assert "x.snap=cnSnapOf(P)" in HTML                            # the snapshot: what the note's own workspace starts from
+    assert "data-mcnlsnap" not in HTML and "MC.snapV" not in HTML  # "as saved" + Back became the item workspace (test_chart_item_workspace)
     # the note box saves the real traded price
     assert "v[k]=s===''?null:baR2(+s-sA);" in HTML
 

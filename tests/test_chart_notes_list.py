@@ -13,7 +13,7 @@ def test_notes_button_menu_and_jump_are_wired():
     assert HTML.count('data-mcnlb aria-haspopup') == 1
     assert 'data-mcmenu="nl"' in HTML
     assert "nl:'[data-mcnlb]'" in HTML
-    assert "else if(a.mcnlgo){menuShow(null);cnGo(a.mcnlgo);}" in HTML
+    assert "else if(a.mcnlgo){menuShow(null);mcWsGo('n',a.mcnlgo);}" in HTML   # a click puts the chart in that note, then jumps
     assert "if(w==='nl'){cnList();cnPull(true);}" in HTML
 
 
