@@ -178,3 +178,11 @@ def test_contract_switch_marks_come_from_the_roll_table_on_1m_and_slower():
 
 def test_parabolic_sar_width_is_its_dot_size():
     assert "(G.dots&&G.dots[lk])?{pointMarkersRadius:0.6+(+op[lk+'W']||1)}:{}" in HTML
+
+
+def test_range_preset_follows_interval_sync():
+    # 1D / 5D / 1M ... pick a bar size; with Interval sync on only the clicked chart changed, the synced ones kept theirs
+    i = HTML.index("const mcRng=async k=>")
+    fn = HTML[i:HTML.index("const mcGoto=", i)]
+    assert "if(MC.cfg.sync.tf&&mcCnt()>1)MC.P.forEach(Q=>{if(Q===P||Q.tf===r[1]||!TFMIN[r[1]]||TFMIN[r[1]]<(TFMIN[Q.src.base]||1))return;" in fn
+    assert fn.index("if(MC.cfg.sync.tf&&mcCnt()>1)") < fn.index("await mcPaneTf(P,r[1]);")
