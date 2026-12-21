@@ -915,6 +915,13 @@ def start_cmd_worker(log=print):
     """Standalone store: from now on /v1/cmd runs in the chart worker; it warms the price file tails first."""
     CMD_WORKER.update(on=True, log=log)
     try:
+        # The store's OWN process too (speed round 5, 12-20): it takes every chart read off the socket and hands it to a
+        # worker, and a scheduled task starts it below normal. The call was here since round 2 and was lost when the
+        # workers became a pool, so with every core busy (a test run, a backtest) four chart reads took 7.4 s at this
+        # door while the workers sat idle; at normal priority the same reads take 0.5 s (measured on a 20-core load).
+        did = _normal_priority()
+        if did:
+            log("[mirror] store back at normal priority (%s)" % ", ".join(sorted(k for k, v in did.items() if v)))
         _cmd_pool().submit(_cmd_encode, {})      # starts the worker now (raises if it cannot: in-process then)
         _cmd_warm_chain(lambda: CMD_WORKER["pool"], False)
         n = _cmd_workers()

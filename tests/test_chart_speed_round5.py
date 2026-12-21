@@ -74,3 +74,27 @@ def test_library_is_fetched_early_only_when_the_charts_were_used():
     i = HTML.index("  // round 5: the chart library is fetched a few seconds after the page loads")
     blk = HTML[i:HTML.index("  window._mcTrade=", i)]
     assert "localStorage.getItem('el_mc')" in blk and "lwLoad().catch(()=>{})" in blk and "},3500);" in blk
+
+
+def test_store_front_process_goes_back_to_normal_priority_before_its_workers_start(monkeypatch):
+    """The process that owns the socket was left below normal (the call was lost in round 3): with every core busy
+    four chart reads took 7.4 s at the door. It is raised before the first worker starts, and says so in the log."""
+    from tools import fs_mirror_server as F
+    seen, logs = [], []
+    monkeypatch.setattr(F, "_normal_priority", lambda: seen.append("prio") or {"cpu": True, "disk": False})
+
+    class Pool:
+        def submit(self, *a, **k):
+            seen.append("worker")
+
+    monkeypatch.setattr(F, "_cmd_pool", lambda: Pool())
+    monkeypatch.setattr(F, "_cmd_warm_chain", lambda *a, **k: None)
+    monkeypatch.setattr(F, "_cmd_workers", lambda: 1)
+    was = dict(F.CMD_WORKER)
+    try:
+        assert F.start_cmd_worker(logs.append) is True
+    finally:
+        F.CMD_WORKER.clear()
+        F.CMD_WORKER.update(was)
+    assert seen[:2] == ["prio", "worker"]
+    assert any("store back at normal priority (cpu)" in m for m in logs)
