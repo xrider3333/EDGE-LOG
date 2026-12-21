@@ -186,3 +186,24 @@ def test_range_preset_follows_interval_sync():
     fn = HTML[i:HTML.index("const mcGoto=", i)]
     assert "if(MC.cfg.sync.tf&&mcCnt()>1)MC.P.forEach(Q=>{if(Q===P||Q.tf===r[1]||!TFMIN[r[1]]||TFMIN[r[1]]<(TFMIN[Q.src.base]||1))return;" in fn
     assert fn.index("if(MC.cfg.sync.tf&&mcCnt()>1)") < fn.index("await mcPaneTf(P,r[1]);")
+
+
+def test_jump_to_trade_survives_phone_pane_switch():
+    # phone (one chart on show): a trade or note whose chart is another tab was shown, then 80 ms later the tab's old view came back
+    i = HTML.index("const mcLayApply=()=>")
+    fn = HTML[i:HTML.index("try{mcSplits(one);}", i)]
+    assert "const at=Date.now(),own=()=>(P.userAt||0)<at;" in fn
+    assert "if(mcAlive()&&own()&&P.chart&&(P.bars||[]).length&&P.rT==null&&!MC.T)mcDraw(P,'latest');" in fn
+    assert "if(mcAlive()&&own()&&P.chart&&(P.bars||[]).length)mcRange(P,q.from+k,q.to+k);" in fn
+    j = HTML.index("const cnGo=async(id,xo)=>")
+    go = HTML[j:HTML.index("const cnMenu=", j)]
+    assert "mcRange(P,i-w/2,i+w/2);P.userAt=Date.now();" in go      # the jump stamps the view as moved
+
+
+def test_note_jump_brings_every_synced_chart_to_the_note_time():
+    # MANAGER 12-20: note on a 5m chart, Time sync on: the 10s and 1m charts landed on the end of the day (they followed the right edge)
+    j = HTML.index("const cnGo=async(id,xo)=>")
+    go = HTML[j:HTML.index("const cnMenu=", j)]
+    assert "if(MC.cfg.sync.range)mcTimeSync(P);else if(MC.cfg.sync.time){" in go
+    assert "mcVis().forEach(Q=>{if(Q!==P)mcTShow(Q,ti);});" in go
+    assert "if(MC.cfg.sync.time||MC.cfg.sync.range)mcTimeSync(P);};" not in go
