@@ -1,0 +1,53 @@
+# Chart viewer bug sweep (LEDGER charts, index.html mc* / cn* functions)
+
+A sweep = one full pass over the chart viewer in a real page, hunting bugs. Owner rule (12-20 / 12-21): 10 clean passes in a row
+means done; a pass that finds a bug resets the count; a pass is clean only if the TOOL-BY-CONTROL matrix is clean too.
+
+## Run it
+
+1. Serve a worktree's page with the harness injected, on your own port (never 8791, the live PC store):
+
+       python tools/chart_sweep/srv.py <worktree> <shared checkout> <port>
+
+   `srv.py` serves the worktree's `index.html` with `stub.js` added, and answers the page's bar requests from the worktree's
+   `api/bars.py` reading the price masters of the shared checkout (read only). Nothing is written anywhere.
+2. Open `http://127.0.0.1:<port>/index.html` in a test browser (not the owner's Chrome). In the page:
+
+       localStorage.clear(); await T.open({});            // opens the charts on the stubbed store
+       await T.load('set'); await T.load('draw'); await T.load('matrix');
+       T.bg('mx', () => T.matrix(0, {}));                 // about 5 minutes for all tools; poll with:
+       await T.res('mx', 40000)
+
+   `T.matrix(pane, {list:[tool, ...]})` runs a few tools only. The full sweep steps (settings, studies, layouts, sync, panels,
+   notes, trades, workspaces, jumps, fast clicks, reload) are `T.sweepA(...)` in `sweep.js` (load `ctx set persist ind draw ui ws
+   nt cond sweep` first).
+
+## The matrix (matrix.js)
+
+For EVERY drawing tool of every toolbar group, every control it shows is used once:
+
+- drawing toolbar: line colour, line opacity, background colour, background opacity, width 1 / 3 / 4, style dashed / dotted / solid
+- settings dialog: every input, select, checkbox, slider and button of every tab (Style, Text, Coordinates, Visibility), every colour
+  swatch through the colour box (colour + opacity, Esc closes the box and not the dialog), background off, save as default
+- label positions top / middle / bottom x left / centre / right for the line tools with text
+- copy / paste, drag by the body left and right (across session gaps, into the empty area right of the last bar)
+- clone, lock, hide, undo, redo, delete
+
+Each time it checks:
+
+- (a) the control changed ONLY its own stored property (`also changed ...` otherwise)
+- (b) what is drawn follows: the drawing's own draw calls are recorded (`T.cap`): stroke / fill colours and opacity, text boxes,
+  the cut around a middle label. Line colour must not move the fill, background must not move the outline.
+- (c) the stored copy (what a reload reads) equals what is on screen
+- (d) nothing is struck through by its own line or runs out of the pane; a pasted or moved drawing keeps its shape in bars
+
+Result: `{cells, tools, fails:[...], tv:[...], skipped:[...]}`. `fails` must be empty for a clean pass. `tv` lists known differences
+from TradingView (not failures). `skipped` lists checks that could not be made on this view (say why in the report).
+
+## Standing checklist additions (owner 12-21)
+
+- drawn things do not overlap or clip each other: line and ray labels vs their own line, labels vs the price scale / time scale /
+  pane edges, trade and note tags vs candles and each other, alert labels, study status lines vs the legend, crosshair labels vs
+  line labels: looked at on the 1, 4 and 16 chart layouts and at phone width, every pass
+- each style control changes only its own property (the matrix)
+- copy / paste / clone / drag into the future / drag across a gap for every tool (the matrix)

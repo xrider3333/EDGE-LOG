@@ -97,7 +97,7 @@ def test_text_tools_draw_with_their_text_tab_settings():
     # size, bold, italic and colour of the Text tab did nothing on Text, Note, Callout, Signpost, Comment, Price label, Anchored text
     p = _paint()
     assert "const tf=n=>(d.ti?'italic ':'')+(d.tb?'bold ':'')+(d.ts||n)+'px '+th.font,tk=n=>d.ts?Math.max(1,d.ts/n):1,tcol=def=>d.tc?mcDCol(d.tc):def;" in p
-    assert "g.font=tf(12);g.fillStyle=tcol(th.text);g.textAlign='left';g.fillText(String(d.text||''),x,y);return;}" in p          # text
+    assert "g.font=tf(12);g.fillStyle=tcol(d.c?c:th.text);g.textAlign='left';g.fillText(String(d.text||''),x,y);return;}" in p   # text (v97.97: the toolbar colour too)
     assert "g.font=tf(11);const txt=String(d.text||p[0].v.toFixed(2))" in p and "g.fillStyle=tcol('#fff');g.textAlign='left';g.fillText(txt,x+13,y);" in p   # price label
     assert "g.font=tf(11);const k=tk(11),bh=20*k," in p and "g.fillStyle=tcol(d.t==='note'?th.text:'#fff');" in p                # note / callout / signpost
     assert "g.font=tf(12);const k=tk(12),txt=String(d.text||'')" in p                                                           # anchored text

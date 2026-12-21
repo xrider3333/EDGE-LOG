@@ -1,0 +1,42 @@
+"""Test server for the chart sweep: static files of the worktree + POST /cmd/get_bars answered by the worktree's api/bars.py
+reading the price masters of the shared checkout (read only)."""
+import sys, os, json, threading
+WT = sys.argv[1]; SHARED = sys.argv[2]; PORT = int(sys.argv[3])
+sys.path.insert(0, WT)
+os.chdir(WT)
+import augur_engine.paths as P
+P.UPLOADS = os.path.join(SHARED, "augur_uploads"); P.DB_PATH = os.path.join(SHARED, "optimizer_history.db")
+import augur_engine.data as D
+D.UPLOADS = P.UPLOADS; D.DB_PATH = P.DB_PATH
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+LOCK = threading.Lock()
+class H(SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store"); super().end_headers()
+    def do_GET(self):
+        if self.path.split("?")[0] in ("/index.html", "/"):
+            h = open(os.path.join(WT, "index.html"), encoding="utf-8", newline="").read()
+            k = "window._mcPickT=k=>mcPick(k);"
+            assert k in h
+            h = h.replace(k, k + "window._mcEval=s=>eval(s);", 1)
+            i = h.rindex("</body>")
+            h = h[:i] + '<script src="/tools/chart_sweep/stub.js"></script>' + h[i:]
+            out = h.encode("utf-8")
+            self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out); return
+        return super().do_GET()
+    def do_POST(self):
+        n = int(self.headers.get("Content-Length") or 0); body = json.loads(self.rfile.read(n) or b"{}")
+        try:
+            if self.path.startswith("/cmd/get_bars"):
+                from api.bars import load_session_bars
+                with LOCK:
+                    res = load_session_bars(WT, body, lambda *a, **k: None)
+            else:
+                res = {"ok": False, "error": "unsupported"}
+        except Exception as e:
+            import traceback; traceback.print_exc()
+            res = {"ok": False, "error": "%s: %s" % (type(e).__name__, e)}
+        out = json.dumps(res, default=str).encode()
+        self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out)
+ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()
