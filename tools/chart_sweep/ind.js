@@ -17,7 +17,7 @@ T.indSweep=async function(pi,list,opts){opts=opts||{};const MC=E('MC'),out={noOu
         if(ty==='chk')nv=!was;else if(ty==='sel'||ty==='w'){const os=Array.from(el.options).map(o=>o.value).filter(v=>v!==was);nv=os[(opts.pick||0)%os.length];}
         else if(ty==='int')nv=String(Math.max(2,Math.round(+was*(opts.pick%2?0.5:1.6))+1));else if(ty==='num')nv=String(Math.round((+was+(opts.pick%2?-0.4:0.7))*100)/100);
         else if(ty==='col')nv=was.toLowerCase()==='#ff00aa'?'#00aaff':'#ff00aa';else if(ty==='alpha')nv=String(+was>50?25:90);else nv=was;
-        const i0=JSON.stringify(P().ip||{});const p0=T.probe(pi);T.set(el,nv);if(ty==='col'||ty==='alpha')el.dispatchEvent(new Event('change',{bubbles:true}));await T.wait(ms);const p1=T.probe(pi);out.ctl++;
+        const cc=()=>{try{const d=P().cs.data();let n=0,h=0;for(let q=Math.max(0,d.length-400);q<d.length;q++)if(d[q].color){n++;h=(h*31+String(d[q].color).length+String(d[q].color).charCodeAt(4))|0;}return n+':'+h;}catch(e){return '';}},c0=cc();const i0=JSON.stringify(P().ip||{});const p0=T.probe(pi);T.set(el,nv);if(ty==='col'||ty==='alpha')el.dispatchEvent(new Event('change',{bubbles:true}));await T.wait(ms);const p1=T.probe(pi);out.ctl++;
         {const A=JSON.parse(i0),B=P().ip||{},ch=[];Array.from(new Set(Object.keys(A).concat(Object.keys(B)))).forEach(sk=>{const a2=A[sk]||{},b2=B[sk]||{};Array.from(new Set(Object.keys(a2).concat(Object.keys(b2)))).forEach(q=>{if(JSON.stringify(a2[q])!==JSON.stringify(b2[q])&&!(sk===k&&q===key))ch.push(sk+'.'+q);});});if(ch.length)(out.also=out.also||[]).push(k+'.'+key+'('+ty+') also changed '+ch.join(','));}
         const cur=E('mcIP')(P(),k)[key];let ok=true;
         if(ty==='col')ok=E('mcHex6')(String(cur)).toLowerCase()===nv;else if(ty==='alpha')ok=Math.abs(E('mcAl')(String(cur))*100-(+nv))<1;else if(ty==='chk')ok=cur===nv;else ok=String(cur)===String(nv)||+cur===+nv;
@@ -29,7 +29,7 @@ T.indSweep=async function(pi,list,opts){opts=opts||{};const MC=E('MC'),out={noOu
           const lr=P().lr,w=lr.to-lr.from,n=P().bars.length;let hit=false;const setv=v=>{const e2=get();if(!e2)return;T.set(e2,v);if(ty==='col'||ty==='alpha')e2.dispatchEvent(new Event('change',{bubbles:true}));};
           for(const vw of [[Math.max(0,lr.from-5*w),lr.to],[Math.max(0,n-1-w),n+3]]){if(hit)break;
             try{E('mcRange')(P(),vw[0],vw[1]);setv(was);await T.wait(ms+500);const w0=T.probe(pi);setv(nv);await T.wait(ms+150);let w1=T.probe(pi);for(let q=0;q<7&&!T.diff(w0,w1).length;q++){await T.wait(150);w1=T.probe(pi);}hit=T.diff(w0,w1).length>0;}catch(e){out.errors.push(k+'.'+key+' wide: '+e.message);}}
-          E('mcRange')(P(),lr.from,lr.to);await T.wait(150);if(!hit)out.noEffect.push(k+'.'+key+'('+ty+')');}
+          E('mcRange')(P(),lr.from,lr.to);await T.wait(150);if(!hit&&cc()!==c0)hit=true;if(!hit)out.noEffect.push(k+'.'+key+'('+ty+')');}
         // put it back (so the next control is judged on the default picture), unless this sweep keeps the changes
         if(!opts.keep){el=get();if(el){T.set(el,was);if(ty==='col'||ty==='alpha')el.dispatchEvent(new Event('change',{bubbles:true}));}if(onEl&&onWas===false){const o2=E('MC.isBox').querySelector('[data-mcik="'+key.slice(0,-1)+'On"]');if(o2)T.set(o2,false);}await T.wait(60);}
       }

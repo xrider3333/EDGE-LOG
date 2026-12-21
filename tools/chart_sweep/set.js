@@ -24,7 +24,7 @@ T.setSweep=async function(pi,opts){opts=opts||{};const out={noEffect:[],notStore
       else if((el.type==='color'||el.hasAttribute('data-mccol')))nv=was.toLowerCase()==='#ff00aa'?'#00aaff':'#ff00aa';else if(el.type==='range')nv=String((+was>50)?10:90);else if(el.type==='number')nv=String(+was===25?35:25);else nv=was+'x';
       // the candle colours only show with their part on; a colour next to an off checkbox is still tested (its part is switched on first)
       const p0=T.probe(pi);await T.wait(30);
-      const e0=window._errs.length,s0=JSON.stringify(P.set||{});T.set(el,nv);await T.wait(opts.ms||260);const p1=T.probe(pi);out.n++;
+      const e0=window._errs.length,s0=JSON.stringify(P.set||{});T.set(el,nv);await T.wait(opts.ms||260);let p1=T.probe(pi);for(let q=0;q<7&&!T.diff(p0,p1).length;q++){await T.wait(180);p1=T.probe(pi);}out.n++;
       {const A=JSON.parse(s0),B=E('MC.P')[pi].set||{},ch=Array.from(new Set(Object.keys(A).concat(Object.keys(B)))).filter(q=>JSON.stringify(A[q])!==JSON.stringify(B[q])&&q!==k&&!((k==='vg'||k==='hg')&&q==='grid'));if(ch.length)(out.also=out.also||[]).push(tab+'.'+k+' also changed '+ch.join(','));}
       const d=T.diff(p0,p1);if(!d.length)out.noEffect.push(tab+'.'+k+'='+nv);
       if(window._errs.length>e0)out.errors.push(k+': '+window._errs.slice(e0).join(' | '));
