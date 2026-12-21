@@ -31,7 +31,7 @@ def test_open_starts_each_charts_first_read_before_the_library():
     assert early < lib < make
     assert "if(mcPre.on()&&!MC.T)" in op                              # not for a trade view (its own bars)
     assert "p.catch(()=>{})" in op                                    # a failed early read is the chart's to report, not an unhandled error
-    lp = _fn("mcLoadPane")
+    lp = _fn("mcLoadPane0")
     # the chart takes the early read only when it is for this very market, bar size and session; else it reads as before
     assert "const pre=P.pre;P.pre=null;" in lp
     assert "pre.k===P.sym+'|'+P.tf+'|'+mcEthP(P)" in lp
@@ -51,7 +51,7 @@ def test_idle_reads_are_bounded_and_stop_for_the_owner():
 
 
 def test_hover_reads_a_note_or_trade_day_once():
-    hov = _fn("mcPreHov")
+    hov = _fn("mcPreHov") + _fn("mcPreItem")
     assert "data-mcnlgo" in hov and "data-mctrgo" in hov
     assert "if(mcPre.seen.has(k))return;mcPre.seen.add(k);" in hov
     assert re.search(r"/\^\\d\{4\}-\\d\\d-\\d\\d\$/\.test\(day\)", hov)
