@@ -675,8 +675,9 @@ def run_cmd(action, payload, root=REPO, log=None):
 #     holds the 10-second price tails (80 MB each), a helper costs about 190 MB instead of 330.
 # The answer does not depend on who builds it (same code, same files): the reply bytes stay the same.
 # Warm-up is sent one price file at a time, so a chart opened right after a store restart is answered between two
-# files instead of behind all eight (the first open then took 6 s).
-CMD_WORKER = {"on": False, "pool": None, "log": print, "more": [], "busy": {}}
+# files instead of behind all eight (the first open then took 6 s). A worker reading a file counts as busy, and a
+# helper takes reads only once it has answered ("ready"), so no read waits for a helper that is still starting.
+CMD_WORKER = {"on": False, "pool": None, "log": print, "more": [], "busy": {}, "ready": set()}
 _CMD_POOL_LOCK = threading.Lock()
 
 
@@ -719,8 +720,9 @@ def _sub_minute(timeframe):
     return str(timeframe or "").strip().lower().endswith("s")
 
 
-def _cmd_warm_chain(get_pool, light):
-    """Thread in the store: warm a worker one file at a time (a chart read asked meanwhile runs between two files)."""
+def _cmd_warm_chain(get_pool, light, w=0):
+    """Thread in the store: warm worker w one file at a time (a chart read asked meanwhile runs between two files).
+    A helper (w > 0) is marked ready for reads once it has answered."""
     def run():
         k = 0
         try:
@@ -728,7 +730,19 @@ def _cmd_warm_chain(get_pool, light):
                 pool = get_pool()
                 if pool is None:
                     return
-                k = pool.submit(_cmd_warm_step, k, light).result(timeout=300)
+                busy = CMD_WORKER["busy"]
+                with _CMD_POOL_LOCK:
+                    busy[w] = busy.get(w, 0) + 1
+                try:
+                    if w and w not in CMD_WORKER["ready"]:
+                        pool.submit(os.getpid).result(timeout=300)
+                        if CMD_WORKER["on"]:
+                            CMD_WORKER["ready"].add(w)
+                    k = pool.submit(_cmd_warm_step, k, light).result(timeout=300)
+                finally:
+                    with _CMD_POOL_LOCK:
+                        if busy.get(w, 0) > 0:
+                            busy[w] -= 1
         except Exception:                    # warming is optional: the first read of a file then reads its tail
             pass
     t = threading.Thread(target=run, daemon=True, name="chart-warm" + ("-helper" if light else ""))
@@ -834,6 +848,9 @@ def _cmd_helper_reset(i, why):
         pool = more[i] if i < len(more) else None
         if pool is not None:
             more[i] = None
+        CMD_WORKER["ready"].discard(i + 1)
+    if CMD_WORKER["on"]:                     # a new one starts now and takes reads again once it answers
+        _cmd_warm_chain(lambda: _cmd_helper(i), True, i + 1)
     try:
         CMD_WORKER["log"]("[mirror] chart helper %d restarted (%s)" % (i + 1, why))
     except Exception:
@@ -850,8 +867,8 @@ def _cmd_pick(action, payload):
     n = _cmd_workers()
     if n <= 1 or action != "get_bars" or not isinstance(payload, dict) or _sub_minute(payload.get("timeframe")):
         return 0
-    busy = CMD_WORKER["busy"]
-    return min(range(n), key=lambda i: (busy.get(i, 0), i))
+    busy, ready = CMD_WORKER["busy"], CMD_WORKER["ready"]
+    return min([i for i in range(n) if i == 0 or i in ready], key=lambda i: (busy.get(i, 0), i))
 
 
 def stop_cmd_worker(wait=False):
@@ -859,7 +876,7 @@ def stop_cmd_worker(wait=False):
     CMD_WORKER["on"] = False
     with _CMD_POOL_LOCK:
         pools = [CMD_WORKER["pool"]] + list(CMD_WORKER["more"])
-        CMD_WORKER["pool"], CMD_WORKER["more"], CMD_WORKER["busy"] = None, [], {}
+        CMD_WORKER["pool"], CMD_WORKER["more"], CMD_WORKER["busy"], CMD_WORKER["ready"] = None, [], {}, set()
     for pool in pools:
         if pool is not None:
             try:
@@ -889,8 +906,8 @@ def start_cmd_worker(log=print):
         _cmd_pool().submit(_cmd_encode, {})      # starts the worker now (raises if it cannot: in-process then)
         _cmd_warm_chain(lambda: CMD_WORKER["pool"], False)
         n = _cmd_workers()
-        for i in range(n - 1):
-            _cmd_warm_chain(lambda i=i: _cmd_helper(i), True)
+        for i in range(n - 1):               # helpers start at once too (tried one after the other: the first open after a
+            _cmd_warm_chain(lambda i=i: _cmd_helper(i), True, i + 1)   # restart then waited longer, behind one worker)
         log("[mirror] chart lookups run in their own worker process%s" % (" (+%d helper%s)" % (n - 1, "s" if n > 2 else "") if n > 1 else ""))
         return True
     except Exception as e:

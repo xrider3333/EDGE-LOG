@@ -31,6 +31,7 @@ def test_worker_count_is_one_to_four_default_three(monkeypatch):
 def test_ten_second_reads_and_other_commands_stay_on_the_first_worker(monkeypatch):
     monkeypatch.setenv("EDGELOG_CHART_WORKERS", "3")
     monkeypatch.setitem(S.CMD_WORKER, "busy", {0: 5, 1: 0, 2: 0})
+    monkeypatch.setitem(S.CMD_WORKER, "ready", {1, 2})
     assert S._cmd_pick("get_bars", {"timeframe": "10s"}) == 0
     assert S._cmd_pick("get_bars", {"timeframe": " 30S "}) == 0
     assert S._cmd_pick("something_else", {"timeframe": "5m"}) == 0
@@ -42,6 +43,12 @@ def test_ten_second_reads_and_other_commands_stay_on_the_first_worker(monkeypatc
 def test_a_read_goes_to_the_least_busy_worker_first_worker_on_a_tie(monkeypatch):
     monkeypatch.setenv("EDGELOG_CHART_WORKERS", "3")
     p = {"timeframe": "1m"}
+    monkeypatch.setitem(S.CMD_WORKER, "busy", {0: 3})
+    monkeypatch.setitem(S.CMD_WORKER, "ready", set())           # no helper has answered yet: the first worker takes it
+    assert S._cmd_pick("get_bars", p) == 0
+    monkeypatch.setitem(S.CMD_WORKER, "ready", {2})
+    assert S._cmd_pick("get_bars", p) == 2
+    monkeypatch.setitem(S.CMD_WORKER, "ready", {1, 2})
     for busy, want in (({}, 0), ({0: 1}, 1), ({0: 1, 1: 1}, 2), ({0: 1, 1: 1, 2: 1}, 0), ({0: 2, 1: 1, 2: 1}, 1), ({0: 0, 1: 3, 2: 0}, 0)):
         monkeypatch.setitem(S.CMD_WORKER, "busy", dict(busy))
         assert S._cmd_pick("get_bars", p) == want, busy
@@ -85,6 +92,14 @@ def server(tmp_path, monkeypatch):
     S.close_readers()
 
 
+def _wait(ok, secs=90):
+    import time
+    t = time.time()
+    while not ok():
+        assert time.time() - t < secs, "timed out"
+        time.sleep(0.05)
+
+
 def _post(port, action, payload):
     req = urllib.request.Request("http://127.0.0.1:%d/v1/cmd/%s" % (port, action), data=json.dumps(payload).encode(),
                                  headers={"Content-Type": "application/json"})
@@ -99,6 +114,7 @@ def test_many_reads_at_once_get_the_in_process_replies_and_use_the_helpers(serve
                 for i in range(18)]
     here = [_post(server, "get_bars", p) for p in payloads]
     assert S.start_cmd_worker(lambda *a: None)
+    _wait(lambda: S.CMD_WORKER["ready"] == {1, 2})
     there, used, pick = [None] * len(payloads), [], S._cmd_pick
 
     def spy(action, payload):
@@ -114,9 +130,10 @@ def test_many_reads_at_once_get_the_in_process_replies_and_use_the_helpers(serve
         S._cmd_pick = pick
     assert there == here
     assert all(w == 0 for w, tf in used if tf == "10s") and len(used) == len(payloads)
-    assert S.CMD_WORKER["busy"] in ({}, {0: 0}, {0: 0, 1: 0}, {0: 0, 1: 0, 2: 0}) or not any(S.CMD_WORKER["busy"].values())
+    assert {w for w, tf in used} == {0, 1, 2}                   # the helpers really took some
+    _wait(lambda: not any(S.CMD_WORKER["busy"].values()))
     S.stop_cmd_worker(wait=True)
-    assert S.CMD_WORKER["pool"] is None and S.CMD_WORKER["more"] == [] and S.CMD_WORKER["on"] is False
+    assert S.CMD_WORKER["pool"] is None and S.CMD_WORKER["more"] == [] and S.CMD_WORKER["on"] is False and S.CMD_WORKER["ready"] == set()
     assert _post(server, "get_bars", payloads[0]) == here[0]    # stopped: answered in-process again
 
 
@@ -124,16 +141,18 @@ def test_a_dead_helper_is_replaced_and_the_read_still_answered(server):
     p = {"instrument": "ZZ_NO_SUCH", "entry_time": "2026-12-15 10:00", "timeframe": "5m"}
     here = _post(server, "get_bars", p)
     assert S.start_cmd_worker(lambda *a: None)
+    _wait(lambda: S.CMD_WORKER["ready"] == {1, 2} and not any(S.CMD_WORKER["busy"].values()))
     h = S._cmd_helper(0)
     assert h.submit(os.getpid).result(timeout=120) != os.getpid()
     for proc in list(h._processes.values()):
         proc.kill()
         proc.join(20)
-    S.CMD_WORKER["busy"] = {0: 4}                               # the first worker looks busy: the dead helper is picked
+    S.CMD_WORKER["busy"][0] = 4                                 # the first worker looks busy: the dead helper is picked
+    S.CMD_WORKER["busy"][2] = 4
+    assert _post(server, "get_bars", p) == here                 # answered in-process, the helper is started again
+    _wait(lambda: 1 in S.CMD_WORKER["ready"] and len(S.CMD_WORKER["more"]) > 0 and S.CMD_WORKER["more"][0] not in (None, h))
+    assert S._cmd_pick("get_bars", p) == 1
     assert _post(server, "get_bars", p) == here
-    S.CMD_WORKER["busy"] = {0: 4}
-    assert _post(server, "get_bars", p) == here
-    assert S.CMD_WORKER["more"][0] is not None and S.CMD_WORKER["more"][0] is not h
 
 
 # ---------- page ----------
@@ -158,7 +177,7 @@ def test_a_fallback_to_one_minute_bars_is_not_a_change_by_hand():
 def test_an_old_missing_day_is_remembered_and_a_recent_one_is_not():
     get = _fn("brGet")
     assert "const brMiss=new Map(),BR_MISS_MS=600000;" in HTML
-    assert "if(Date.now()-m[1]<BR_MISS_MS){brMiss.hit=(brMiss.hit|0)+1;return Promise.reject(new Error(m[0]));}brMiss.delete(k);" in get
+    assert "if(Date.now()-m[1]<BR_MISS_MS){brMiss.hit=(brMiss.hit|0)+1;return new Promise((_r,rej)=>setTimeout(()=>rej(new Error(m[0])),10));}brMiss.delete(k);" in get
     assert "brNotIn(e)&&" in get and "<new Date(Date.now()-7*864e5).toISOString().slice(0,10)" in get
     assert "if(brMiss.size>300)brMiss.delete(brMiss.keys().next().value);" in get
 
