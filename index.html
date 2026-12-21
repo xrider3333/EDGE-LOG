@@ -2881,7 +2881,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='97.88';
+const VERSION='97.89';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2901,7 +2901,8 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'97.88',date:'2026-12-20',notes:['CHARTS (Notes): the note box grows with the text, up to 60 percent of the screen height, so a long should have traded note shows in full while you write or edit it.']},
+const CHANGELOG=[{v:'97.89',date:'2026-12-20',notes:['CHARTS (Time sync): clicking a daily bar now takes the other charts to that day at the 09:30 New York open, with ETH on or off. Before, with ETH on, they went to 18:00 the evening before (the start of the futures session), which showed the day before. A weekly or monthly bar goes to 09:30 of its first weekday. The overnight is a scroll to the left.','CHARTS (drawings): while a line or any other drawing is dragged, the crosshair follows the mouse on the chart, its lower panes and the synced charts. Before it stayed frozen where the drag started.']},
+{v:'97.88',date:'2026-12-20',notes:['CHARTS (Notes): the note box grows with the text, up to 60 percent of the screen height, so a long should have traded note shows in full while you write or edit it.']},
 {v:'97.87',date:'2026-12-20',notes:['CHARTS (Notes): the note box is wider and its text area is three times taller, so more of the text shows while you write a should have traded note. The Notes panel now shows up to five lines of each note instead of one.']},
 {v:'97.86',date:'2026-12-20',notes:['CHARTS (Heatmap Volume, 10s): the heatmap works again on a contract change day (MES / ES 10s, Fri 11 Dec). That day the 10s feed was already on the next contract for the whole session, and bars from the next contract were left without a heatmap colour and drawn with grey volume. Now only a short run of such bars (under 30 in a row) is left out; a full session gets its colours from its own bars.']},
 {v:'97.85',date:'2026-12-20',notes:['CHARTS (Notes and Trades, Time sync on): clicking a note or a trade now brings every chart to that note or trade. Before the other charts followed the right edge of the chart that jumped, so after a note on a 5m chart the 10s and 1m charts showed the end of the day.','CHARTS (phone): tapping a trade or a note whose chart sits on another tab now stays on that trade or note. Before the tab switched, then jumped back to where that tab was last left.']},
@@ -16598,7 +16599,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
       const lr=P.lr,w=lr?Math.max(60,Math.min(300,lr.to-lr.from)):120;mcRange(P,i-w/2,i+w/2);P.userAt=Date.now();P.dirty=true;
       // Time sync: the other charts go to the item's own time. They followed this chart's right edge before, which on a 5m chart is
       // hours after the item, so a 10s or 1m chart landed on the end of the day (MANAGER 12-20). Date range sync keeps its own rule.
-      if(MC.cfg.sync.range)mcTimeSync(P);else if(MC.cfg.sync.time){const n=TFMIN[P.tf]||1,ti=P.bars[i].time+(n>=1440?(mcEthP(P)?-6*3600:9.5*3600):0);mcVis().forEach(Q=>{if(Q!==P)mcTShow(Q,ti);});}};
+      if(MC.cfg.sync.range)mcTimeSync(P);else if(MC.cfg.sync.time){const n=TFMIN[P.tf]||1,ti=P.bars[i].time+(n>=1440?9.5*3600:0);mcVis().forEach(Q=>{if(Q!==P)mcTShow(Q,ti);});}};
     if(cnIdx(P,cnT(x))>=0)fin();else if(P.src.loadAt&&mcOut(P,t)){P.jumpD=null;P.jumpMiss=null;mcJumpLoad(P,t,fin);}else{await mcBack(P,t,12,live);fin();}};
   // right-click: a marker or a candle opens the note box; a drawing, an empty spot or Shift gives the chart menu as before
   const cnMenu=(P,e)=>{if(MC.cnLp&&Date.now()-MC.cnLp<1500)return true;if(e.shiftKey||(MC.tool||'cursor')!=='cursor')return false;
@@ -16902,7 +16903,10 @@ window.candleSVG=function(bars,overlays,markers,opts){
       if(!(inSel&&hit.k<0)&&!(ck&&MC.sel&&MC.sel.m===m))mcDSel({m:m,id:hit.d.id});
       const grp=(hit.k<0&&!ck)?mcDSelAll().filter(q=>q!==hit.d):[],gorig=grp.map(q=>JSON.parse(JSON.stringify(q.p)));
       MC.dragA=hit.k>=0;MC.dragging=true;if(hit.k<0&&!(e.ctrlKey||e.metaKey)&&!hit.d.lock){P.hovCur='move';P.el.style.cursor='move';}const st=mcPt(P,e),orig=JSON.parse(JSON.stringify(hit.d.p));let moved=false,cloned=false;
-      const mv=ev=>{const pt=mcPt(P,ev);if(!pt||!st)return;moved=true;const d=hit.d;
+      // owner 12-20 ("when clicking a horizontal line to move it, it keeps the mouse crosshairs where they were right before the click"):
+      // the press is taken here (preventDefault), so the chart gets no mouse moves for the whole drag and its crosshair froze at the press
+      // point. The drag now places the crosshair itself (this chart, its lower panes, the synced charts), as TradingView does.
+      const mv=ev=>{mcXhDrag(P,ev);const pt=mcPt(P,ev);if(!pt||!st)return;moved=true;const d=hit.d;
         if(ck&&hit.k<0&&!cloned){cloned=true;mcDHist(m);const c=JSON.parse(JSON.stringify(d));c.id=Date.now()+'_'+Math.round(Math.random()*1e6);c.p=JSON.parse(JSON.stringify(orig));a.splice(a.indexOf(d),0,c);mcDSel({m:m,id:d.id});}
         if(d.t==='atext'){const r=P.oc.getBoundingClientRect();d.sx=+((ev.clientX-r.left)/Math.max(1,r.width)).toFixed(4);d.sy=+((ev.clientY-r.top)/Math.max(1,r.height)).toFixed(4);mcDirtyM(m);return;}
         // owner 12-13 ("the weak magnet doesn't work initially when moving a line around"): dragging a one-point drawing by its body
@@ -16914,12 +16918,19 @@ window.candleSVG=function(bars,overlays,markers,opts){
         else if((d.t==='channel'||d.t==='fibext')&&hit.k===2)d.p[2]=pt;
         else d.p[hit.k]=pt;
         mcDirtyM(m);};
-      const up=()=>{MC.dragA=false;MC.dragging=false;P.hovCur='_';mcHov();window.removeEventListener('pointermove',mv,true);window.removeEventListener('pointerup',up,true);if(moved){mcDSave(m);mcDBar();return;}
+      const up=ev=>{MC.dragA=false;MC.dragging=false;P.hovCur='_';mcHov();window.removeEventListener('pointermove',mv,true);window.removeEventListener('pointerup',up,true);mcXhDrag(P,ev,true);if(moved){mcDSave(m);mcDBar();return;}
         if(ck&&MC.sel&&MC.sel.m===m){const id=hit.d.id;if(MC.sel.id===id){const nx=(MC.msel||[])[0];if(nx){const rest=MC.msel.slice(1);mcDSel({m:m,id:nx});MC.msel=rest;}else mcDSel(null);}
           else{const L=MC.msel||[],i=L.indexOf(id);if(i>=0)L.splice(i,1);else L.push(id);MC.msel=L;}mcDirtyM(m);mcDBar();if(typeof mcRlDraw==='function')mcRlDraw(0);}};
       window.addEventListener('pointermove',mv,true);window.addEventListener('pointerup',up,true);},true);
     cnWire(P);
     P.el.addEventListener('contextmenu',e=>{if(!mcAlive()||mcInSub(P,e.target))return;e.preventDefault();if(cnMenu(P,e))return;mcCtx(P,e);});};
+  // the crosshair during a drawing drag: at the pointer; end=true (the release): cleared when the pointer was let go outside the chart,
+  // where the chart itself would never hear the mouse leave
+  const mcXhDrag=(P,ev,end)=>{if(!mcAlive()||!P.chart||!(P.bars||[]).length||!ev||ev.clientX==null)return;const r=(P.oc||P.el).getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;
+    let pw=r.width,ph=r.height;try{pw=r.width-mcRW(P);ph=(P.chEl||P.el).clientHeight-P.chart.timeScale().height();}catch(_e){}const out=x<0||y<0||x>pw||y>ph;
+    if(out){if(end){P.xhSetAt=Date.now();try{P.chart.clearCrosshairPosition();}catch(_e){}try{mcXhMove(P,null);}catch(_e){}}return;}
+    let v=null;try{v=P.cs.coordinateToPrice(y);}catch(_e){}const i=snap(P.bars,mcX2T(P,x));if(v==null||!isFinite(v)||i==null)return;
+    P.xhSetAt=Date.now();try{P.chart.setCrosshairPosition(+v,P.bars[i].time,P.cs);}catch(_e){}try{mcXhMove(P,{time:P.bars[i].time,point:{x:x,y:y}});}catch(_e){}};
   // ── the selected drawing: style bar (colour, width), price alert on a horizontal line, delete ──
   const MC_DCOL=['#2962ff','#f23645','#089981','#ff9800','#9c27b0','text'];
   const mcDCol=c=>(!c?MC.th.blue:(c==='text'?MC.th.text:c));
@@ -18538,11 +18549,14 @@ window.candleSVG=function(bars,overlays,markers,opts){
     try{Q.chart.timeScale().setVisibleLogicalRange({from:j-w/2,to:j+w/2});}catch(_e){}Q.dirty=true;};
   const mcClickSync=(P,p)=>{if(!MC.cfg.sync.time||MC.cfg.sync.range||mcCnt()<2||MC.R.on||MC.R.pick||(MC.tool||'cursor')!=='cursor'||!p||p.logical==null)return;if(P.dragMv)return;   // a press that turned into a drag is a scroll, not a click
     const B=P.bars||[];if(!B.length)return;const i=Math.max(0,Math.min(B.length-1,Math.round(p.logical))),n=TFMIN[P.tf]||1;
-    // TradingView: the clicked bar's open time (a daily / weekly bar: its session open - 18:00 ET the evening before on ETH, 09:30 on RTH)
-    const t=n>=1440?B[i].time+(mcEthP(P)?-6*3600:9.5*3600):B[i].time;
+    // owner 12-20 ("when clicking on thurs 10 december in daily chart the remaining charts stay on wed 9 december"): a daily / weekly /
+    // monthly bar takes the other charts to the 09:30 NY cash open of its (first) day, ETH or not. Before, ETH went to the session start,
+    // 18:00 the evening before, which reads as the wrong day; the overnight is a scroll to the left.
+    let t=n>=1440?B[i].time+9.5*3600:B[i].time;if(n>1440){const wd=new Date(B[i].time*1000).getUTCDay();if(wd===6)t+=2*86400;else if(wd===0)t+=86400;}   // a month that starts on a weekend: its first weekday
     window._mcClickT=t;
-    // owner 12-13: a pane that already shows part of the clicked bar stays put (10s parked on 12 Nov, click the 12 Nov daily bar = no move)
-    const tE=i+1<B.length?B[i+1].time+(t-B[i].time):t+n*60;
+    // owner 12-13: a pane that already shows part of the clicked bar stays put (10s parked on 12 Nov, click the 12 Nov daily bar = no move).
+    // A daily bar counts as its day from 09:30 to 16:00 here, so a pane parked on the evening before still moves.
+    const tE=n===1440?t+6.5*3600:(i+1<B.length?B[i+1].time:t+n*60);
     const shows=Q=>{if((TFMIN[Q.tf]||1)>=n||!Q.lr||!(Q.bars||[]).length)return false;try{const a=mcL2T(Q,Q.lr.from).t,b=mcL2T(Q,Q.lr.to).t;return b>=t&&a<tE;}catch(_e){return false;}};
     mcVis().forEach(Q=>{if(Q!==P&&!shows(Q))mcTShow(Q,t);});};
 

@@ -238,3 +238,42 @@ def test_heatmap_stray_rule_in_numbers():
     f = [0] * 50 + [1] * 3 + [0] * 40 + [1] * 2340 + [0] * 10
     st = stray(f)
     assert sum(st) == 3 and st[50:53] == [1, 1, 1] and sum(st[93:93 + 2340]) == 0
+
+
+def test_daily_bar_click_goes_to_the_cash_open_of_that_day():
+    # owner 12-20: "when clicking on thurs 10 december in daily chart the remaining charts stay on wed 9 december" (ETH: 18:00 the evening before)
+    i = HTML.index("const mcClickSync=(P,p)=>")
+    fn = HTML[i:HTML.index("mcVis().forEach(Q=>{if(Q!==P&&!shows(Q))mcTShow(Q,t);});", i)]
+    assert "let t=n>=1440?B[i].time+9.5*3600:B[i].time;" in fn
+    assert "if(wd===6)t+=2*86400;else if(wd===0)t+=86400;" in fn             # a weekly / monthly bar that starts on a weekend
+    assert "const tE=n===1440?t+6.5*3600:(i+1<B.length?B[i+1].time:t+n*60);" in fn   # a pane parked on the evening before still moves
+    assert "-6*3600" not in fn
+    j = HTML.index("const cnGo=async(id,xo)=>")
+    assert "ti=P.bars[i].time+(n>=1440?9.5*3600:0);" in HTML[j:HTML.index("const cnMenu=", j)]
+
+
+def test_daily_click_times_in_numbers():
+    import datetime as dt
+    def click_t(bar_day, n):
+        t0 = int(dt.datetime(*bar_day, tzinfo=dt.timezone.utc).timestamp())      # chart time = New York wall clock
+        t = t0 + int(9.5 * 3600)
+        if n > 1440:
+            wd = (dt.datetime.fromtimestamp(t0, dt.timezone.utc).weekday() + 1) % 7   # JS getUTCDay
+            t += 2 * 86400 if wd == 6 else (86400 if wd == 0 else 0)
+        return dt.datetime.fromtimestamp(t, dt.timezone.utc).strftime("%a %Y-%m-%d %H:%M")
+    assert click_t((2026, 12, 10), 1440) == "Thu 2026-12-10 09:30"
+    assert click_t((2026, 12, 14), 1440) == "Mon 2026-12-14 09:30"
+    assert click_t((2026, 12, 7), 10080) == "Mon 2026-12-07 09:30"
+    assert click_t((2026, 11, 1), 43200) == "Mon 2026-11-02 09:30"                 # November 2026 starts on a Sunday
+    assert click_t((2026, 8, 1), 43200) == "Mon 2026-08-03 09:30"                  # August 2026 starts on a Saturday
+
+
+def test_crosshair_follows_a_drawing_drag():
+    # owner 12-20: dragging a horizontal line left the crosshair frozen at the press point (the press is taken, the chart gets no mouse moves)
+    assert "const mv=ev=>{mcXhDrag(P,ev);const pt=mcPt(P,ev);" in HTML
+    assert "window.removeEventListener('pointerup',up,true);mcXhDrag(P,ev,true);" in HTML
+    i = HTML.index("const mcXhDrag=(P,ev,end)=>")
+    fn = HTML[i:i + 1400]
+    assert "P.chart.setCrosshairPosition(+v,P.bars[i].time,P.cs);" in fn
+    assert "mcXhMove(P,{time:P.bars[i].time,point:{x:x,y:y}});" in fn          # lower panes, readout and synced charts
+    assert "if(out){if(end){P.xhSetAt=Date.now();try{P.chart.clearCrosshairPosition();}catch(_e){}try{mcXhMove(P,null);}catch(_e){}}return;}" in fn
