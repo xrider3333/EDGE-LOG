@@ -23,11 +23,7 @@ def server(tmp_path, monkeypatch):
     yield srv.server_address[1]
     srv.shutdown()
     srv.server_close()
-    S.CMD_WORKER["on"] = False
-    pool = S.CMD_WORKER["pool"]
-    S.CMD_WORKER["pool"] = None
-    if pool is not None:
-        pool.shutdown(wait=True, cancel_futures=True)
+    S.stop_cmd_worker(wait=True)
     S.close_readers()
 
 

@@ -665,8 +665,26 @@ def run_cmd(action, payload, root=REPO, log=None):
 # back the JSON text _send would write minus the two keys the store adds, so the reply bytes are the same.
 # Any trouble with the worker (it died, it cannot start): that request runs in-process, as before, and
 # the next one starts a fresh worker.
-CMD_WORKER = {"on": False, "pool": None, "log": print}
+#
+# Speed sweep 12-20 round 3: ONE worker made every read of a chart open wait in line (a new symbol on 8 charts = 16
+# reads, 1.1 s of building one after another; a weekly chart 23 reads, 2 s). Helpers now take the reads the first
+# worker is too busy for: CMD_WORKERS processes in all (EDGELOG_CHART_WORKERS, 1-4, default 3). Each is its own
+# single-process pool, so a read is sent to a worker we choose:
+#   - the first worker when it is free, else the least busy one;
+#   - 10-second (any sub-minute) reads and everything that is not get_bars ALWAYS go to the first worker: only it
+#     holds the 10-second price tails (80 MB each), a helper costs about 190 MB instead of 330.
+# The answer does not depend on who builds it (same code, same files): the reply bytes stay the same.
+# Warm-up is sent one price file at a time, so a chart opened right after a store restart is answered between two
+# files instead of behind all eight (the first open then took 6 s).
+CMD_WORKER = {"on": False, "pool": None, "log": print, "more": [], "busy": {}}
 _CMD_POOL_LOCK = threading.Lock()
+
+
+def _cmd_workers():
+    try:
+        return max(1, min(4, int(os.environ.get("EDGELOG_CHART_WORKERS") or 3)))
+    except ValueError:
+        return 3
 
 
 def _cmd_text(action, payload):
@@ -684,12 +702,38 @@ def _cmd_encode(res):
     return (text, None) if text.endswith("}") and len(text) > 2 else (None, res)
 
 
-def _cmd_warm():
-    """In the worker: read the chart masters' tails (the store's warm_bars, done where the charts are built)."""
+def _cmd_warm_step(k, light=False):
+    """In a worker: read ONE price file tail (number k of the warm list; light = a helper, no 10-second files).
+    Returns the next number, or None when the list is done."""
     if REPO not in sys.path:
         sys.path.insert(0, REPO)
     from api import bars
-    return bars.warm(lambda m: print(time.strftime("%Y-%m-%d %H:%M:%S ") + m + " (chart worker)", flush=True))
+    todo = [m for m in bars.WARM_SET if not (light and _sub_minute(m[1]))]
+    if k < len(todo):
+        bars.warm(lambda m: print(time.strftime("%Y-%m-%d %H:%M:%S ") + m + " (chart worker%s)" % (" helper" if light else ""),
+                                  flush=True), masters=[todo[k]])
+    return k + 1 if k + 1 < len(todo) else None
+
+
+def _sub_minute(timeframe):
+    return str(timeframe or "").strip().lower().endswith("s")
+
+
+def _cmd_warm_chain(get_pool, light):
+    """Thread in the store: warm a worker one file at a time (a chart read asked meanwhile runs between two files)."""
+    def run():
+        k = 0
+        try:
+            while k is not None and CMD_WORKER["on"]:
+                pool = get_pool()
+                if pool is None:
+                    return
+                k = pool.submit(_cmd_warm_step, k, light).result(timeout=300)
+        except Exception:                    # warming is optional: the first read of a file then reads its tail
+            pass
+    t = threading.Thread(target=run, daemon=True, name="chart-warm" + ("-helper" if light else ""))
+    t.start()
+    return t
 
 
 def _normal_priority():
@@ -768,6 +812,62 @@ def _cmd_pool():
         return CMD_WORKER["pool"]
 
 
+def _cmd_helper(i):
+    """Helper number i (0-based) as its own one-process pool, started on first use; None = no such helper."""
+    with _CMD_POOL_LOCK:
+        more = CMD_WORKER["more"]
+        if i < 0 or i >= _cmd_workers() - 1:
+            return None
+        while len(more) <= i:
+            more.append(None)
+        if more[i] is None:
+            import multiprocessing
+            from concurrent.futures import ProcessPoolExecutor
+            more[i] = ProcessPoolExecutor(max_workers=1, mp_context=multiprocessing.get_context("spawn"),
+                                          initializer=_cmd_worker_init)
+        return more[i]
+
+
+def _cmd_helper_reset(i, why):
+    with _CMD_POOL_LOCK:
+        more = CMD_WORKER["more"]
+        pool = more[i] if i < len(more) else None
+        if pool is not None:
+            more[i] = None
+    try:
+        CMD_WORKER["log"]("[mirror] chart helper %d restarted (%s)" % (i + 1, why))
+    except Exception:
+        pass
+    if pool is not None:
+        try:
+            pool.shutdown(wait=False, cancel_futures=True)
+        except Exception:
+            pass
+
+
+def _cmd_pick(action, payload):
+    """Which worker takes this read: 0 = the first worker, n = helper n. See the note above CMD_WORKER."""
+    n = _cmd_workers()
+    if n <= 1 or action != "get_bars" or not isinstance(payload, dict) or _sub_minute(payload.get("timeframe")):
+        return 0
+    busy = CMD_WORKER["busy"]
+    return min(range(n), key=lambda i: (busy.get(i, 0), i))
+
+
+def stop_cmd_worker(wait=False):
+    """Stop every chart worker (the store going down, a test cleaning up). Lookups run in-process afterwards."""
+    CMD_WORKER["on"] = False
+    with _CMD_POOL_LOCK:
+        pools = [CMD_WORKER["pool"]] + list(CMD_WORKER["more"])
+        CMD_WORKER["pool"], CMD_WORKER["more"], CMD_WORKER["busy"] = None, [], {}
+    for pool in pools:
+        if pool is not None:
+            try:
+                pool.shutdown(wait=wait, cancel_futures=True)
+            except Exception:
+                pass
+
+
 def _cmd_pool_reset(why):
     with _CMD_POOL_LOCK:
         pool, CMD_WORKER["pool"] = CMD_WORKER["pool"], None
@@ -786,8 +886,12 @@ def start_cmd_worker(log=print):
     """Standalone store: from now on /v1/cmd runs in the chart worker; it warms the price file tails first."""
     CMD_WORKER.update(on=True, log=log)
     try:
-        _cmd_pool().submit(_cmd_warm)
-        log("[mirror] chart lookups run in their own worker process")
+        _cmd_pool().submit(_cmd_encode, {})      # starts the worker now (raises if it cannot: in-process then)
+        _cmd_warm_chain(lambda: CMD_WORKER["pool"], False)
+        n = _cmd_workers()
+        for i in range(n - 1):
+            _cmd_warm_chain(lambda i=i: _cmd_helper(i), True)
+        log("[mirror] chart lookups run in their own worker process%s" % (" (+%d helper%s)" % (n - 1, "s" if n > 2 else "") if n > 1 else ""))
         return True
     except Exception as e:
         CMD_WORKER["on"] = False
@@ -801,16 +905,29 @@ def cmd_in_worker(action, payload):
     if not CMD_WORKER["on"]:
         return None, None
     from concurrent.futures.process import BrokenProcessPool
+    busy = CMD_WORKER["busy"]
+    with _CMD_POOL_LOCK:
+        w = _cmd_pick(action, payload)
+        busy[w] = busy.get(w, 0) + 1
+    reset = (lambda why: _cmd_pool_reset(why)) if w == 0 else (lambda why: _cmd_helper_reset(w - 1, why))
     try:
-        fut = _cmd_pool().submit(_cmd_text, action, payload)
-    except Exception as e:                  # shut down / broken: start over next time, answer here now
-        _cmd_pool_reset("%s: %s" % (type(e).__name__, e))
-        return None, None
-    try:
-        return fut.result(timeout=300)
-    except BrokenProcessPool as e:
-        _cmd_pool_reset("%s: %s" % (type(e).__name__, e))
-        return None, None
+        try:
+            pool = _cmd_pool() if w == 0 else _cmd_helper(w - 1)
+            if pool is None:                # fewer workers than a moment ago
+                return None, None
+            fut = pool.submit(_cmd_text, action, payload)
+        except Exception as e:              # shut down / broken: start over next time, answer here now
+            reset("%s: %s" % (type(e).__name__, e))
+            return None, None
+        try:
+            return fut.result(timeout=300)
+        except BrokenProcessPool as e:
+            reset("%s: %s" % (type(e).__name__, e))
+            return None, None
+    finally:
+        with _CMD_POOL_LOCK:
+            if busy.get(w, 0) > 0:
+                busy[w] -= 1
 
 
 class _Server(ThreadingHTTPServer):

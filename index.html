@@ -15447,11 +15447,19 @@ window.candleSVG=function(bars,overlays,markers,opts){
     raw.forEach(q=>{const a=by[q.d];if(a&&(a.o!==q.o||a.h!==q.h||a.l!==q.l||a.c!==q.c)){q.av=[a.o,a.h,a.l,a.c];q.bs=baR2(a.c-q.c);}});return raw;};
   const baSet=(days,on)=>{Object.keys(days||{}).forEach(d=>{const D=days[d];if(!D||D.baOn===on)return;D.baOn=on;[D.bars||[],D.ext||[]].forEach(L=>L.forEach(b=>{if(!b.av)return;const v=on?b.av:b.rv;b.o=v[0];b.h=v[1];b.l=v[2];b.c=v[3];if(on&&b.bs)b.ba=b.bs;else delete b.ba;}));});};
   const baHas=days=>{for(const d in (days||{})){const D=days[d];if(!D)continue;const A=D.bars||[],E=D.ext||[];for(let i=0;i<A.length;i++)if(A[i].av)return true;for(let i=0;i<E.length;i++)if(E[i].av)return true;}return false;};   // does ADJ change any bar here
+  window._brMiss=()=>({n:brMiss.size,hit:brMiss.hit|0,keys:Array.from(brMiss.keys()).slice(0,20)});
   window._baBars=baBars;window._baSet=baSet;window._baHas=i=>{const P=MC.P&&MC.P[i];return P?baHas(P.days):null;};window._baRolls=()=>JSON.parse(JSON.stringify(BA));   // test hooks
+  // speed sweep 12-20 round 3: a read the PC answers with "that day is not in the price history" (a weekly / monthly chart reaching
+  // behind the first day on file, 2014) was asked again on every jump and every new market, 60-90 ms each time and one more read in
+  // the queue. The answer for a day more than a week old is remembered for 10 minutes and given back as the same error, with no
+  // request. A recent day is never remembered: its bars can still arrive.
+  const brMiss=new Map(),BR_MISS_MS=600000;
   const brGet=(p,td)=>{const k=JSON.stringify(p)+(td?'#td':'');
+    {const m=brMiss.get(k);if(m){if(Date.now()-m[1]<BR_MISS_MS){brMiss.hit=(brMiss.hit|0)+1;return Promise.reject(new Error(m[0]));}brMiss.delete(k);}}
     if(!brMemo.has(k)){const pr=_runCmd('get_bars',td?Object.assign({},p,{agg:'td'}):p,150000).then(r=>{if(!r||r.ok===false||!Array.isArray(r.bars))throw new Error((r&&r.error)||'no bars came back');
         brW.set(k,r.bars.length);return {days:splitDays(td?((r.meta&&r.meta.agg==='td')?baBars(r):baTd(r)):baBars(r),null)};});
-      brMemo.set(k,pr);pr.then(brTrim,()=>{brMemo.delete(k);brW.delete(k);});}
+      brMemo.set(k,pr);pr.then(brTrim,e=>{brMemo.delete(k);brW.delete(k);
+        try{if(brNotIn(e)&&/^\d{4}-\d\d-\d\d/.test(String(p&&p.entry_time||''))&&String(p.entry_time).slice(0,10)<new Date(Date.now()-7*864e5).toISOString().slice(0,10)){brMiss.set(k,[String(e&&e.message||e),Date.now()]);if(brMiss.size>300)brMiss.delete(brMiss.keys().next().value);}}catch(_e){}});}
     else{const v=brMemo.get(k);brMemo.delete(k);brMemo.set(k,v);}   // read again: it becomes the newest
     return brMemo.get(k).then(g=>{baSet(g&&g.days,baOn());return g;});};
   const brNotIn=e=>/not found in master|no bars in the padded window/.test(String(e&&e.message||e));
@@ -15491,8 +15499,13 @@ window.candleSVG=function(bars,overlays,markers,opts){
           // older history in few reads (a 4h pane took 21 reads of 5 sessions, a weekly pane 21 of 40): a daily read is 300 sessions, an
           // hourly pane reads 10-20; and the read is centred BEFORE the oldest day held, so most of what comes back is new
           const n=TFMIN[curTf]||5,R0=req(),R=grp==='E'?Object.assign({},R0,{pad:window._elLocal?150:20}):(grp==='D'&&M()[2])?Object.assign({},R0,{pad:300}):((grp==='5'&&!stk()&&n>=60)?Object.assign({},R0,{pad:n>=240?20:10}):R0);
+          // speed sweep 12-20 round 3: a weekly / monthly chart reads its history back in 150-session steps, one after the other (12
+          // reads of ~85 ms on a new market). On the PC store the steps land 280 days apart, so the next two are asked for at the same
+          // time; the store answers them side by side and the chain finds them already read. A wrong guess is only a read nobody uses.
           let last=null;for(const bk of [Math.floor(R.pad*0.6),Math.floor(R.pad*0.6)-1,Math.floor(R.pad*0.6)+1,0]){if(bk<0)continue;
-            try{return await brGet(pay(bk?brBack(day,bk):day,R),R.td);}catch(e){last=e;if(!brNotIn(e))throw e;}}
+            try{const e0=bk?brBack(day,bk):day,pr=brGet(pay(e0,R),R.td);
+              if(grp==='E'&&window._elLocal&&R.pad===150&&bk===Math.floor(R.pad*0.6)){pr.catch(()=>{});[280,560].forEach(dd=>{try{brGet(pay(addDay(e0,-dd),R),R.td).catch(()=>{});}catch(_e){}});}
+              return await pr;}catch(e){last=e;if(!brNotIn(e))throw e;}}
           throw last;}let last=null;for(let k=1;k<=4;k++){try{return await brGet(pay(brBack(day,k),req()),req().td);}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
       // a ledger trade on the platform (stage 6): the session of a given day (a day the PC was off: the weekday before, up to 4)
       loadAt:async(day,exact)=>{const R=req();let last=null;for(let k=0;k<=(exact===true?0:4);k++){try{return await brGet(pay(k?brBack(day,k):day,R),R.td);}catch(e){last=e;if(!brNotIn(e))throw e;}}throw last;},
@@ -15581,7 +15594,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
   const mcCnt=()=>MC_N[MC.cfg.lay]||1;
   const mcVis=()=>MC.P.filter(P=>P.i<mcCnt());
   const mcMk=P=>BR_SYMS[P.sym]?BR_SYMS[P.sym][0]:P.sym;   // the master: MES and ES are one market
-  const mcCfg=()=>{const d=JSON.parse(JSON.stringify(MC_DEF));let c=null;try{c=JSON.parse(localStorage.getItem('el_mc')||'null');}catch(_e){c=null;}
+  const mcCfg=src=>{const d=JSON.parse(JSON.stringify(MC_DEF));let c=null;if(src!==undefined)c=src;else try{c=JSON.parse(localStorage.getItem('el_mc')||'null');}catch(_e){c=null;}   // src: a saved setup given by hand (mcWsSwap), else the owner's own
     if(!c||typeof c!=='object')return d;
     if(MC_N[c.lay])d.lay=String(c.lay);
     if(Array.isArray(c.panes))c.panes.slice(0,MC_NP).forEach((p,i)=>{if(p&&p.set&&typeof p.set==='object'&&!Array.isArray(p.set))d.panes[i].set=p.set;if(p&&Array.isArray(p.hid))d.panes[i].hid=p.hid.filter(k=>k in d.ind);if(p&&p.ip&&typeof p.ip==='object'&&!Array.isArray(p.ip))d.panes[i].ip=p.ip;if(p&&Array.isArray(p.rm))d.panes[i].rm=p.rm.filter(k=>k in d.ind);if(p&&Array.isArray(p.oo))d.panes[i].oo=p.oo.filter(k=>k==='vol'||k==='price'||MC_OSC.indexOf(k)>=0);if(p&&p.vpane)d.panes[i].vpane=true;if(p&&BR_SYMS[p.sym])d.panes[i].sym=p.sym;if(p&&MC_TFS.indexOf(p.tf)>=0)d.panes[i].tf=p.tf;
@@ -16479,24 +16492,59 @@ window.candleSVG=function(bars,overlays,markers,opts){
     const hf=W.hf|0;cfg.dhide=!!(hf&1);cfg.ihide=!!(hf&2);cfg.phide=!!(hf&4);cfg.eth=!!W.eth;cfg.ethAll=!!W.ea;
     if(ok(W.sy))['sym','tf','xh','time','range'].forEach(k=>{if(typeof W.sy[k]==='boolean')cfg.sync[k]=W.sy[k];});
     cfg.sz=Object.assign({},cfg.sz||{});if(ok(W.sz)&&Array.isArray(W.sz.c)&&Array.isArray(W.sz.r))cfg.sz[cfg.lay]=W.sz;else delete cfg.sz[cfg.lay];};
+  // speed sweep 12-20 round 3: a pane on a day the 10-second capture does not hold shows 1-minute bars for that jump only (P.tfWas =
+  // its own bar size, back on the next jump). The workspace keeps the pane's OWN size, like the owner's setup does (mcSnap): before,
+  // the page's fallback read as a change by hand and leaving stored a workspace for about half of the trades that were only looked at.
+  const mcWsSnap=()=>{const W=cnSnapOf(MC.P[MC.act],true);try{mcVis().forEach((Q,i)=>{if(Q.tfWas&&W.p&&W.p[i]&&W.p[i].tf===Q.tf)W.p[i].tf=Q.tfWas;});}catch(_e){}return W;};
   const mcWsSig=W=>{const o=Object.assign({},W);delete o.at;delete o.act;return JSON.stringify(o);};
   // tool choices that are not part of a workspace (favourites, magnet, drawing templates, alerts, time zone): changed inside an item, they go to the owner's setup too
   const mcWsPref=()=>{try{const c=JSON.parse(localStorage.getItem('el_mc')||'null');if(!c||typeof c!=='object')return;const s=mcSnap();let ch=0;MC_WSPREF.forEach(k=>{if(JSON.stringify(c[k])!==JSON.stringify(s[k])){c[k]=s[k];ch=1;}});if(ch)localStorage.setItem('el_mc',JSON.stringify(c));}catch(_e){}};
   const mcWsStore=()=>{clearTimeout(MC.wsT);MC.wsT=0;const w=MC.ws;if(!w||!mcAlive()||!MC.P||!MC.P[MC.act])return;if(w.sig0==null&&!w.early)return;   // still opening and nothing changed by hand
-    let W;try{W=cnSnapOf(MC.P[MC.act],true);}catch(_e){return;}mcWsPref();
+    let W;try{W=mcWsSnap();}catch(_e){return;}mcWsPref();
     const S=wsAll(),sig=mcWsSig(W);if(w.sigS===sig||(!S.w[w.k]&&!w.early&&sig===w.sig0))return;   // nothing changed since it was opened / last kept: an item only looked at stores nothing
     w.sigS=sig;MC.wsW=W;S.w[w.k]={at:W.at,j:JSON.stringify(W)};S.p[w.k]=Date.now();wsTrim(w.k);wsKeep();wsSendSoon(w.k);};
   const mcWsTouch=()=>{const w=MC.ws;if(!w||w.jmp)return;if(w.sig0==null)w.early=1;if(!MC.wsT)MC.wsT=setTimeout(mcWsStore,250);};   // w.jmp: the jump to the candle picking its pane / bar size is not a change by hand
   window.addEventListener('pagehide',()=>{try{if(MC.ws&&mcAlive())mcWsStore();}catch(_e){}});
   const mcWsKey=(kind,id)=>{if(kind==='t'){const r=mcTrAll().find(q=>String(q._no)===String(id));return r?'t_'+String(r._tid||r._no).replace(/[^A-Za-z0-9_-]/g,'_'):'';}return cnAll().n[id]?'n_'+id:'';};
+  // speed sweep 12-20 round 3: going into an item closed the whole chart window and built every chart again (5 charts: about 0.23 s
+  // before the jump even started, 16 charts: 0.85 s), although an item that was never changed looks exactly like the chart already on
+  // screen. mcWsSwap goes into the item IN PLACE when - and only when - the setup the item would open with (the owner's saved setup +
+  // the item's stored workspace, the same two things mcOpen reads) is the setup on screen, key for key, and the chart is at rest: no
+  // replay, no tool picked, no dialog / menu / drawing in hand (any state field this list does not know = build again, as before).
+  // In place: the item's drawings, undo history and marks are swapped; a chart a jump had moved to another day (or to 1-minute bars)
+  // is read again from its newest day; every other chart keeps its bars and goes back to the newest bars at the opening zoom with the
+  // price axis on auto - what a freshly built chart shows. Anything else: false, and mcOpen builds it all as before.
+  const MC_WSKEEP={LW:1,P:1,R:1,act:1,cfg:1,focusBack:1,bodyOv:1,key:1,key0:1,keyUp:1,menuShow:1,ov:1,raf:1,rl:1,rlWl:1,rlPh:1,trAll:1,rs:1,rst:1,sGen:1,th:1,layName:1,tool:1,ptr:1,roRaf:1,hovRaf:1,
+    cnGoN:1,rlLog:1,wlBusy:1,wlPaint:1,wlq:1,ws:1,wsW:1,wsT:1,D:1,H:1},MC_WSDROP=['cnSel','cnSelT','trPick','trC','trNum','hov','hovD','mxy','wsDm','alerts','alSeen','dly','rlPh'];
+  const mcStab=v=>JSON.stringify(v,(k,x)=>(x&&typeof x==='object'&&!Array.isArray(x))?Object.keys(x).sort().reduce((o,q)=>{o[q]=x[q];return o;},{}):x);
+  const mcWsSwap=(w,kind)=>{try{const no=y=>{mcWsSwap.why=y;return false;};
+    if(!mcAlive()||!MC.LW||MC.T||MC.libErr||MC.tool!=='cursor'||!MC.R||MC.R.on||MC.R.pick||MC.R.play)return no('rest');
+    if(!mcPh()&&mcRlCur()!==(kind==='t'?'tr':'nt'))return no('panel');   // the item's panel is not the one on screen: the window is built again around it
+    for(const k in MC){if(MC[k]&&!MC_WSKEEP[k]&&MC_WSDROP.indexOf(k)<0)return no('state '+k);}
+    const V=mcVis();if(!V.length||V.some(Q=>!Q.chart||!Q.cs||Q.busy||!Q.loaded||Q.err||Q.rT!=null||Q.tfAsk||Q.src.own||!(Q.bars||[]).length))return no('pane');
+    const cfg=mcCfg(),wsW=mcWsLoad(w);if(wsW)mcWsCfg(cfg,wsW);
+    const cur=mcCfg(JSON.parse(JSON.stringify(mcSnap())));cur.act=cfg.act;cur.panes.forEach((p,i)=>{p.sym=cfg.panes[i].sym;p.tf=cfg.panes[i].tf;});   // the market, bar size and picked chart a jump chose are put back below
+    if(mcStab(cfg)!==mcStab(cur))return no('setup');
+    clearTimeout(MC.wsT);MC.wsT=0;clearTimeout(MC.cnSelT);MC_WSDROP.forEach(k=>{delete MC[k];});
+    MC.cfg=cfg;MC.ws=w;MC.wsW=wsW;MC.D={};MC.H={};MC.act=cfg.act<MC_N[cfg.lay]?cfg.act:0;
+    MC.P.forEach(P=>{const p=cfg.panes[P.i];if(!p)return;P.set=p.set||{};P.ip=p.ip||{};P.rm=(p.rm||[]).reduce((o,k)=>{o[k]=true;return o;},{});P.hid=(p.hid||[]).reduce((o,k)=>{o[k]=true;return o;},{});P.oo=Array.isArray(p.oo)?p.oo.slice():[];P.legCs=typeof p.legC==='boolean'?p.legC:null;P.legC=P.legCs!=null?P.legCs:(P.legC!=null?(P.el.clientHeight||0)<300:null);});   // no saved legend state: the default by height, as mcLeg sets it on a new chart
+    V.forEach(P=>{const p=cfg.panes[P.i];
+      if(P.tfWas||P.jumped||P.jumpMiss||P.jumpD||P.tf!==p.tf||P.sym!==p.sym){const src=browseSrc(p.sym,p.tf);let tf=p.tf;const b=TFMIN[src.base]||1;if((TFMIN[tf]||1)<b){tf=src.base;src.setTf(tf);}
+        P.src=src;P.sym=src.symbol;P.tf=tf;P.tfWas=null;mcSrcEth(P);mcLoadPane(P);return;}
+      try{P.chart.priceScale('right').applyOptions({autoScale:true});}catch(_e){}
+      const L=P.bars.length,wd=mcPh()?70:(mcCnt()===1?150:(P.i===0&&(MC.cfg.lay==='5'||MC.cfg.lay==='3')?130:90));mcRange(P,L-wd,L+5);mcMkDraw(P);P.dirty=true;});
+    try{const c=MC.ov.querySelector('[data-mcwschip]');if(c)c.remove();}catch(_e){}
+    mcLayApply();mcCtl();mcInfo();mcTBar();mcWsChip();cnBtn();wsPull(false);mcWsSwap.why='';return true;
+  }catch(_e){mcWsSwap.why='error '+String(_e&&_e.message||_e).slice(0,80);return false;}};
+  window._mcWsSwapN=()=>({n:mcWsSwap.n|0,why:mcWsSwap.why||''});   // test hook: how many items were entered in place, and why the last one was not
   const mcWsGo=async(kind,id)=>{if(!mcAlive())return;const key=mcWsKey(kind,id),jump=()=>kind==='t'?mcTrGo(id):cnGo(id);if(!key)return;
     if(MC.ws&&MC.ws.k===key)return jump();
     if(MC.ws)mcWsStore();const w={k:key,kind:kind,id:id,sig0:null},o={ws:w,trAll:!!MC.trAll};
     if(!mcPh()){const R=mcRlS();R.p=kind==='t'?'tr':'nt';mcRlSv();}   // the item's panel stays open: it is what shows its marks
-    await mcOpen(o);const live=()=>mcAlive()&&MC.ws===w;
+    if(mcWsSwap(w,kind))mcWsSwap.n=(mcWsSwap.n|0)+1;else await mcOpen(o);const live=()=>mcAlive()&&MC.ws===w;
     for(let k=0;k<1200&&live()&&mcVis().some(Q=>!Q.chart||Q.busy||!Q.loaded);k++)await new Promise(r=>setTimeout(r,25));
     if(!live())return;let pr=null;w.jmp=1;try{pr=jump();}catch(_e){}w.jmp=0;   // the pane / market / bar size are picked before jump() returns: what the item looks like untouched
-    try{mcVis().forEach(Q=>{mcDGet(mcMk(Q));});w.sig0=mcWsSig(cnSnapOf(MC.P[MC.act],true));}catch(_e){w.sig0='';}if(w.early)mcWsStore();else w.sigS=w.sig0;mcRlDraw(0);
+    try{mcVis().forEach(Q=>{mcDGet(mcMk(Q));});w.sig0=mcWsSig(mcWsSnap());}catch(_e){w.sig0='';}if(w.early)mcWsStore();else w.sigS=w.sig0;mcRlDraw(0);
     try{await pr;}catch(_e){}};
   const mcWsLeave=()=>{if(!mcAlive()||!MC.ws)return;const o={rlPh:MC.rlPh||'',trAll:!!MC.trAll};return mcOpen(o);};   // mcClose keeps the item's last changes; the chart reopens on the owner's own setup
   const mcWsName=()=>{const w=MC.ws;if(!w)return '';
@@ -16506,7 +16554,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     b.style.cssText='position:absolute;left:50%;transform:translateX(-50%);bottom:34px;z-index:61;display:flex;align-items:center;gap:6px;background:var(--bg1);border:1px solid var(--text4);border-radius:14px;padding:3px 4px 3px 10px;font-size:11.5px;color:var(--text);box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:calc(100vw - 16px)';
     b.innerHTML='<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="changes to indicators and drawings here belong to this item; your own setup comes back when you leave">'+esc(mcWsName())+'</span><button type="button" data-mcwsx title="leave: back to your own chart setup" aria-label="leave" style="'+MC_RLXB+'">'+mcSvg(MC_RLIC.x,12)+'</button>';MC.ov.appendChild(b);};
   window._mcWsGo=mcWsGo;window._mcWsLeave=mcWsLeave;window._mcWsFlush=()=>mcWsStore();window._mcWsT={ind:k=>mcInd(k),draw:(m,d)=>{mcDGet(m).push(d);mcDSave(m);},draws:m=>JSON.parse(JSON.stringify(mcDGet(m))),rail:p=>mcRlSet(p)};
-  window._mcWs=()=>({in:mcAlive()&&MC.ws?{k:MC.ws.k,kind:MC.ws.kind,id:MC.ws.id,name:mcWsName(),ready:MC.ws.sig0!=null}:null,stored:Object.keys(wsAll().w).reduce((o,k)=>{o[k]=wsAll().w[k].j.length;return o;},{}),wait:Object.keys(wsAll().p)});   // test hook: the item the chart is in, each kept workspace's size in bytes
+  window._mcWs=()=>({in:mcAlive()&&MC.ws?{k:MC.ws.k,kind:MC.ws.kind,id:MC.ws.id,name:mcWsName(),ready:MC.ws.sig0!=null,sig0:MC.ws.sig0}:null,stored:Object.keys(wsAll().w).reduce((o,k)=>{o[k]=wsAll().w[k].j.length;return o;},{}),wait:Object.keys(wsAll().p)});   // test hook: the item the chart is in, each kept workspace's size in bytes
   window._cnOpen=(pi,t,id)=>{const P=MC.P[pi];if(!P)return false;const i=t?snap(P.bars,bucket(t,TFMIN[P.tf]||1)):-1;cnOpen(P,i,id||null,200,200);return true;};   // test hooks
   // TRADES (owner 12-20): the LEDGER's own trades (the page's trades list, read by the LEDGER - no read of its own), newest first, this
   //   market or all; a click jumps to the entry candle and draws that trade's arrows and its entry-to-exit line. Read-only.
