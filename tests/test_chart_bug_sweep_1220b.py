@@ -207,3 +207,34 @@ def test_note_jump_brings_every_synced_chart_to_the_note_time():
     assert "if(MC.cfg.sync.range)mcTimeSync(P);else if(MC.cfg.sync.time){" in go
     assert "mcVis().forEach(Q=>{if(Q!==P)mcTShow(Q,ti);});" in go
     assert "if(MC.cfg.sync.time||MC.cfg.sync.range)mcTimeSync(P);};" not in go
+
+
+def test_heatmap_volume_levels_on_a_full_next_contract_session():
+    # owner 12-20: "heatmap isnt working for mes 10s on fri 11 Dec": all 2,340 regular-session 10s bars of 12-11 carry the next-contract
+    # flag (the capture had already rolled), and flagged bars got no level and a grey volume bar
+    i = HTML.index("const mcNcStray=B=>")
+    fn = HTML[i:HTML.index("const mcHvCol=", i)]
+    assert "if(j-i<30)for(let k=i;k<j;k++)st[k]=1;" in fn                       # only a short run is a stray
+    assert "[0,1].forEach(g=>{const ix=[];B0.forEach((b,i)=>{if(!st[i]&&(b.nc?1:0)===g)ix.push(i);});" in fn   # each contract levelled on its own bars
+    assert "B0.forEach((b,i)=>{if(!b.nc)ix.push(i);});if(ix.length<B0.length)" not in HTML   # the old rule: every flagged bar left out
+    assert "if(ncS&&ncS[i])c=mcDark()?'rgba(150,150,150,0.28)':'rgba(120,120,120,0.28)';" in HTML
+    assert "if(b.nc)c=mcDark()" not in HTML
+
+
+def test_heatmap_stray_rule_in_numbers():
+    # the same rule, in Python: runs of flagged bars under 30 are strays, longer runs are sessions
+    def stray(flags):
+        st = [0] * len(flags); i = 0
+        while i < len(flags):
+            if not flags[i]:
+                i += 1; continue
+            j = i
+            while j < len(flags) and flags[j]:
+                j += 1
+            if j - i < 30:
+                st[i:j] = [1] * (j - i)
+            i = j
+        return st
+    f = [0] * 50 + [1] * 3 + [0] * 40 + [1] * 2340 + [0] * 10
+    st = stray(f)
+    assert sum(st) == 3 and st[50:53] == [1, 1, 1] and sum(st[93:93 + 2340]) == 0
