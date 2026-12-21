@@ -518,6 +518,11 @@ def _load_session_bars(root, payload, log=print) -> dict:
     date_from = (pd.Timestamp(trade_date) - pd.Timedelta(days=pad_days)).strftime("%Y-%m-%d")
     date_to = (pd.Timestamp(trade_date) + pd.Timedelta(days=pad_days)).strftime("%Y-%m-%d")
 
+    if payload.get("agg") == "td" and sub_s is None and not payload.get("include_fresh"):
+        fast = _td_fast(m, instrument, trade_date, pad_sessions, date_from, date_to)
+        if fast is not None:
+            return fast
+
     a = _window_arrays(m, date_from, date_to, log)
     idx = a["index"]
 
@@ -740,6 +745,212 @@ def _daily_td(idx, o, h, l, c, v, trade_date, pad_sessions):
     names = day[i0].astype("datetime64[D]").astype(str)
     return [{"t": names[k] + " 09:30", "o": round(float(O[i0[k]]), 2), "h": round(float(hi[k]), 2),
              "l": round(float(lo[k]), 2), "c": round(float(C[i1[k]]), 2), "v": int(vol[k])} for k in range(a, z)]
+
+
+# Speed sweep 12-20 round 4: a weekly / monthly chart needs the whole history as daily rows, 14 reads of ~85 ms on a
+# new market, each one parsing 150 sessions of 5-minute bars again. _td_table keeps, per price file state (size,
+# mtime: any change builds it again), ONE row per trading day for the whole file, raw and back-adjusted, made by the
+# same steps as _daily_td / _td_back_adjust, plus what is needed to cut a request's window out of it exactly as those
+# do (which calendar days are in the window, which first / last day is left out). A request it cannot answer with
+# certainty (a day cut in half, another bar spacing, another roll table, the table not built yet) returns None and
+# takes the old road, so the reply is the same bytes either way. Chart path only.
+_TD_TAB = {}                  # path -> (key, table or None)
+_TD_BUSY = set()
+_TD_LOCK = threading.Lock()
+_TD_MASTERS = {}              # path -> master, for the watcher below
+_TD_WATCH = []
+TD_WARM_SET = [(i, "5m", "eth") for i in ("ES", "NQ", "RTY", "YM")]     # the futures a daily / weekly / monthly chart reads
+
+
+def _td_watch():
+    """Once td_warm has run in a process: when a price file changes (a sync, a few times a day), its table is built
+    again in the background right away, so the next chart does not find it out of date (it would take the old road)."""
+    while True:
+        time.sleep(3)
+        for path, m in list(_TD_MASTERS.items()):
+            try:
+                _td_table(m)
+            except Exception:
+                pass
+
+
+def _td_rows(i0, i1, day, O, H, L, C, V):
+    hi, lo, vol = np.maximum.reduceat(H, i0), np.minimum.reduceat(L, i0), np.add.reduceat(np.trunc(V), i0)
+    names = day[i0].astype("datetime64[D]").astype(str)
+    return [{"t": names[k] + " 09:30", "o": round(float(O[i0[k]]), 2), "h": round(float(hi[k]), 2),
+             "l": round(float(lo[k]), 2), "c": round(float(C[i1[k]]), 2), "v": int(vol[k])} for k in range(len(i0))]
+
+
+def _td_switch_sig(root):
+    from augur_engine import rolls as R
+    return tuple((r["switch_sec"], r["switch_et"], r["offset_pts"], r["kind"]) for r in R.real_switches(root))
+
+
+def _td_table_build(m):
+    """The table for this file as it is now, or None when the file is not plain enough to be sure."""
+    w = _range_frame(m, None, None)
+    if w is None or not len(w.index) or "volume" not in w:
+        return None
+    di = pd.DatetimeIndex(w.index)
+    t = (di.asi8 // 10 ** 9).astype("int64")
+    nv = di.tz_localize(None)
+    if nv.hasnans or not nv.is_monotonic_increasing or len(t) < 2:
+        return None
+    # no bar inside a repeated or skipped clock hour: every window then maps clock time to the same instants
+    if not np.array_equal((nv.tz_localize("US/Eastern", ambiguous="raise", nonexistent="raise").asi8 // 10 ** 9).astype("int64"), t):
+        return None
+    mins = nv.values.astype("datetime64[m]").astype("int64")
+    cal, mod = mins // 1440, mins % 1440
+    O, H, L, C, V = (np.asarray(w[k].values, dtype=float) for k in ("open", "high", "low", "close", "volume"))
+    if not all(np.isfinite(x).all() for x in (O, H, L, C, V)):
+        return None
+    eve = mod >= 1080
+    day = cal + eve
+    if (np.diff(day) < 0).any():
+        return None
+    i0 = np.flatnonzero(np.r_[True, day[1:] != day[:-1]])
+    i1 = np.r_[i0[1:], len(day)] - 1
+    ne = np.flatnonzero(~eve)                                  # first bar of each day that is not an evening bar
+    k = np.searchsorted(ne, i0)
+    gne = np.where(k < len(ne), ne[np.minimum(k, len(ne) - 1)], len(day))
+    gne = np.where(gne > i1, i1 + 1, gne)
+    ud, ds = np.unique(cal, return_index=True)
+    tab = {"t": t, "cal": cal.astype("int64"), "eve": eve, "gi0": i0, "gi1": i1, "gne": gne, "ud": ud,
+           "ds": np.r_[ds, len(cal)], "raw": _td_rows(i0, i1, day, O, H, L, C, V), "mode": "none", "inst": m.get("instrument")}
+    from augur_engine import rolls as R
+    root = R.roll_root(m.get("instrument")) if m.get("instrument") else None
+    if root:
+        try:
+            sig = _td_switch_sig(root)
+        except FileNotFoundError:
+            sig = None
+        if sig is not None:
+            step = max(60, min(int(np.median(np.diff(t))), 3600))
+            ao, ah, al, ac, _info = R.back_adjust(t, O, H, L, C, root, step)
+            tab.update(mode="adj", root=root, sig=sig, step=step, adj=_td_rows(i0, i1, day, ao, ah, al, ac, V))
+    return tab
+
+
+def _td_table(m, wait=False):
+    """The table for the file as it is on disk now, else None (and it is built in the background, once)."""
+    path = os.path.join(_uploads(), m["filename"])
+    st = os.stat(path)
+    key = (st.st_size, st.st_mtime)
+    hit = _TD_TAB.get(path)
+    if hit and hit[0] == key:
+        return hit[1]
+    _TD_MASTERS[path] = m
+
+    def build():
+        try:
+            try:
+                tab = _td_table_build(m)
+            except Exception:
+                tab = None
+            st2 = os.stat(path)
+            if (st2.st_size, st2.st_mtime) == key:             # the file did not change while it was read
+                if len(_TD_TAB) > 8:
+                    _TD_TAB.clear()
+                _TD_TAB[path] = (key, tab)
+        finally:
+            with _TD_LOCK:
+                _TD_BUSY.discard(path)
+    with _TD_LOCK:
+        if path in _TD_BUSY:
+            return None
+        _TD_BUSY.add(path)
+    if wait:
+        build()
+        hit = _TD_TAB.get(path)
+        return hit[1] if hit and hit[0] == key else None
+    threading.Thread(target=build, daemon=True, name="td-table").start()
+    return None
+
+
+def td_warm(masters, log=print):
+    """Build the daily-row tables of these (instrument, timeframe, session) masters now. Never raises."""
+    n = 0
+    for instrument, timeframe, session in masters:
+        try:
+            m = find_master(instrument, timeframe, session) or find_master(instrument, timeframe)
+            if not m or not m.get("filename"):
+                continue
+            t0 = time.time()
+            if _td_table(m, wait=True) is not None:
+                n += 1
+                log(f"[bars] warm: {instrument} {timeframe} daily rows of the whole file in {time.time() - t0:.1f}s")
+        except Exception as e:
+            log(f"[bars] warm: {instrument} {timeframe} daily rows skipped ({type(e).__name__}: {e})")
+    with _TD_LOCK:
+        if not _TD_WATCH:
+            _TD_WATCH.append(threading.Thread(target=_td_watch, daemon=True, name="td-watch"))
+            _TD_WATCH[0].start()
+    return n
+
+
+def _td_fast(m, instrument, trade_date, pad_sessions, date_from, date_to):
+    """The whole agg='td' reply from the table, or None = take the old road (same reply, slower)."""
+    try:
+        tab = _td_table(m)
+        if tab is None:
+            return None
+        from augur_engine.data import window_end_ts
+        from augur_engine import rolls as R
+        lo, hi = pd.Timestamp(date_from, tz="US/Eastern"), window_end_ts(m, date_to)
+        t, cal, ud, ds = tab["t"], tab["cal"], tab["ud"], tab["ds"]
+        a = int(np.searchsorted(t, int(lo.timestamp()), "left"))
+        b = int(np.searchsorted(t, int(-(-hi.timestamp() // 1)), "left"))
+        if b - a < 2:
+            return None
+        j0, j1 = int(np.searchsorted(ud, cal[a])), int(np.searchsorted(ud, cal[b - 1])) + 1
+        td = int(np.datetime64(trade_date.isoformat(), "D").astype("int64"))
+        at = int(np.searchsorted(ud[j0:j1], td))
+        if at >= j1 - j0 or ud[j0 + at] != td:
+            return None
+        klo, khi = j0 + max(0, at - pad_sessions), j0 + min(j1 - j0 - 1, at + pad_sessions)
+        ka, kb = max(a, int(ds[klo])), min(b, int(ds[khi + 1]))
+        gi0, gi1 = tab["gi0"], tab["gi1"]
+        gF, gL = int(np.searchsorted(gi1, ka, "left")), int(np.searchsorted(gi0, kb, "left")) - 1
+        first = gF + (0 if tab["eve"][ka] else 1)              # a first day with no evening before it is left out
+        end = gL + (0 if tab["gne"][gL] >= kb else 1)          # a last day that is only an evening too
+        if gL < gF or first >= end or gi0[first] < ka or gi1[end - 1] >= kb:
+            return None                                        # nothing left, or a day cut in half
+        rows = [dict(r) for r in tab["raw"][first:end]]
+        meta = {"master": m.get("name"), "source": m.get("source"), "agg": "td",
+                "n": len(rows), "n_fresh": 0, "contract_gap": {}}
+        inst = m.get("instrument") or instrument
+        root = R.roll_root(inst)
+        if tab["mode"] == "adj":
+            if not root or root != tab["root"] or _td_switch_sig(root) != tab["sig"]:
+                return None
+            if max(60, min(int(np.median(np.diff(t[a:b]))), 3600)) != tab["step"]:
+                return None
+            runs, fix = [], {}
+            for i, (r, q) in enumerate(zip(rows, tab["adj"][first:end])):
+                if q["t"] != r["t"]:
+                    return None
+                s = round(q["c"] - r["c"], 2)
+                if any(abs(q[k] - r[k] - s) > 1e-6 for k in ("o", "h", "l")):
+                    fix[str(i)] = [q["o"], q["h"], q["l"], q["c"]]
+                if runs and runs[-1][1] == s:
+                    runs[-1][0] = i + 1
+                else:
+                    runs.append([i + 1, s])
+            rws = sorted(R.real_switches(root), key=lambda r: r["switch_sec"])
+            rolls = [[r["switch_et"], r["offset_pts"], r["kind"] == "in_bar"] for r in rws if r["switch_sec"] >= int(t[a]) - 7 * 86400]
+            meta.update(badj={"root": root, "runs": runs, "fix": fix, "rolls": rolls})
+        else:
+            if inst != tab["inst"]:
+                return None
+            if root:                                           # no roll table when the table was built: still none?
+                try:
+                    R.real_switches(root)
+                    return None
+                except FileNotFoundError:
+                    pass
+        return {"ok": True, "bars": rows, "overlays": {"vwap": []}, "entry_idx": None, "exit_idx": None, "meta": meta}
+    except Exception:
+        return None
 
 
 # ── CHART BACK-ADJUST (owner 12-20: "keep the back adjust on", TradingView's B-ADJ) ──

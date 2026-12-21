@@ -703,8 +703,9 @@ def _cmd_encode(res):
     return (text, None) if text.endswith("}") and len(text) > 2 else (None, res)
 
 
-def _cmd_warm_step(k, light=False):
-    """In a worker: read ONE price file tail (number k of the warm list; light = a helper, no 10-second files).
+def _cmd_warm_step(k, light=False, td=False):
+    """In a worker: read ONE price file tail (number k of the warm list; light = a helper, no 10-second files;
+    td = this worker answers the daily-row reads: it also builds the 5-minute files' daily-row tables).
     Returns the next number, or None when the list is done."""
     if REPO not in sys.path:
         sys.path.insert(0, REPO)
@@ -713,7 +714,10 @@ def _cmd_warm_step(k, light=False):
     if k < len(todo):
         bars.warm(lambda m: print(time.strftime("%Y-%m-%d %H:%M:%S ") + m + " (chart worker%s)" % (" helper" if light else ""),
                                   flush=True), masters=[todo[k]])
-    return k + 1 if k + 1 < len(todo) else None
+    more = list(bars.TD_WARM_SET) if td else []
+    if len(todo) <= k < len(todo) + len(more):
+        bars.td_warm([more[k - len(todo)]], lambda m: print(time.strftime("%Y-%m-%d %H:%M:%S ") + m + " (chart worker%s)" % (" helper" if light else ""), flush=True))
+    return k + 1 if k + 1 < len(todo) + len(more) else None
 
 
 def _sub_minute(timeframe):
@@ -738,7 +742,7 @@ def _cmd_warm_chain(get_pool, light, w=0):
                         pool.submit(os.getpid).result(timeout=300)
                         if CMD_WORKER["on"]:
                             CMD_WORKER["ready"].add(w)
-                    k = pool.submit(_cmd_warm_step, k, light).result(timeout=300)
+                    k = pool.submit(_cmd_warm_step, k, light, w == _cmd_td_worker()).result(timeout=300)
                 finally:
                     with _CMD_POOL_LOCK:
                         if busy.get(w, 0) > 0:
@@ -862,12 +866,20 @@ def _cmd_helper_reset(i, why):
             pass
 
 
+def _cmd_td_worker():
+    """The worker that answers the daily-row reads (agg 'td'): it alone keeps the daily-row tables of the price
+    files (api/bars.py _td_table), so they are built once and not in every worker. Helper 1, else the first."""
+    return 1 if _cmd_workers() > 1 else 0
+
+
 def _cmd_pick(action, payload):
     """Which worker takes this read: 0 = the first worker, n = helper n. See the note above CMD_WORKER."""
     n = _cmd_workers()
     if n <= 1 or action != "get_bars" or not isinstance(payload, dict) or _sub_minute(payload.get("timeframe")):
         return 0
     busy, ready = CMD_WORKER["busy"], CMD_WORKER["ready"]
+    if payload.get("agg") == "td" and _cmd_td_worker() in ready:
+        return _cmd_td_worker()
     return min([i for i in range(n) if i == 0 or i in ready], key=lambda i: (busy.get(i, 0), i))
 
 
