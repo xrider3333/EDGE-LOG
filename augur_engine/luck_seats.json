@@ -1,0 +1,88 @@
+{
+ "built": "2026-12-21",
+ "data_to": "2025-06-30",
+ "method": "famdsr1222 1ea847bb88be",
+ "source_sha256": "b412cc78539e713bc4cb8232c06f2d75e5a192d3053c118d72e369c29413ef2e",
+ "seats": {
+  "NOISE": {
+   "instruments": [
+    "NQ",
+    "ES",
+    "YM",
+    "RTY",
+    "QQQ"
+   ],
+   "weeks": 786,
+   "tries": 27387,
+   "sampled": 1122,
+   "r_min": 132.57,
+   "n95": 353.79
+  },
+  "ORB": {
+   "instruments": [
+    "NQ",
+    "ES",
+    "YM",
+    "RTY",
+    "QQQ"
+   ],
+   "weeks": 786,
+   "tries": 33431,
+   "sampled": 1310,
+   "r_min": 133.0,
+   "n95": 312.38
+  },
+  "ENGU-Q": {
+   "instruments": [
+    "NQ",
+    "ES",
+    "YM",
+    "RTY",
+    "QQQ"
+   ],
+   "weeks": 786,
+   "tries": 33884,
+   "sampled": 808,
+   "r_min": 299.93,
+   "n95": 612.82
+  },
+  "TTM": {
+   "instruments": [
+    "NQ",
+    "ES",
+    "YM",
+    "RTY",
+    "QQQ"
+   ],
+   "weeks": 786,
+   "tries": 6291,
+   "sampled": 923,
+   "r_min": 242.77,
+   "n95": 449.36
+  },
+  "DISC": {
+   "instruments": [
+    "NQ",
+    "ES",
+    "YM",
+    "RTY",
+    "QQQ"
+   ],
+   "weeks": 786,
+   "tries": 285,
+   "sampled": 141,
+   "r_min": 7.48,
+   "n95": 12.51
+  },
+  "PICK6": {
+   "instruments": [
+    "SPY"
+   ],
+   "weeks": 495,
+   "tries": 3827,
+   "sampled": 287,
+   "r_min": 28.04,
+   "n95": 61.87
+  }
+ }
+}

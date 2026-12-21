@@ -2148,6 +2148,19 @@ class FirestoreQueue:
         if famkey is not None:
             doc["famKey"] = famkey
             doc["famSeq"] = famseq
+        # LUCK TEST vs the family seat (board 334, owner 12-21): a warning line beside the DSR on AV1 / AV2.
+        # Never a gate, and never the reason a run fails to save.
+        if job.get("type") == "validate" and isinstance(doc.get("validate"), dict):
+            try:
+                from augur_engine import luck_seat
+                _ls = luck_seat.for_run(job.get("strategy"), result.get("best_params"),
+                                        famkey or self._family_of(job.get("strategy", "")),
+                                        job.get("instrument"), mm, job.get("cost_pts"), df, dt,
+                                        own_tries=result.get("n_evaluated"))
+                if _ls:
+                    doc["validate"]["luck_seat"] = json_safe(_ls)
+            except Exception as _e:
+                log(f"    -> luck test line skipped: {type(_e).__name__}: {_e}")
         doc = shrink_to_fit(doc, log=log, label=f"run #{rid}")
         if _provisional:
             doc["id_provisional"] = True
