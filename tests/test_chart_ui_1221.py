@@ -136,3 +136,11 @@ def test_drawing_dialog_reads_the_chart_you_are_on():
     # several charts on one market: the Coordinates tab took its bar numbers from the FIRST chart with that market, so on a 15m
     # chart beside a 10s one the bar field was empty and typing a bar number threw the point days away
     assert "PA=MC.P[MC.act],P=(PA&&mcMk(PA)===m)?PA:(mcVis().find(Q=>mcMk(Q)===m)||PA);" in HTML
+
+
+def test_a_trade_with_no_bar_size_keeps_the_charts_bar_size():
+    # owner 12-21: NinjaTrader rows hold a dash in the timeframe field; a click on such a row in the Trades panel flipped the chart to 1m
+    assert "let own=false;try{own=(typeof tfList==='function'?tfList(r._psT&&r._psT.timeframe):[]).length>0;}catch(_e){}" in HTML
+    assert "const tf=(own&&r._tf&&TFMIN[r._tf]&&TFMIN[r._tf]<1440)?r._tf:((Q&&(TFMIN[Q.tf]||1)<1440)?Q.tf:'1m');" in HTML
+    nt = open(os.path.join(ROOT, 'tools', 'chart_sweep', 'nt.js'), encoding='utf-8').read()
+    assert 'T.newestStep=async function' in nt        # the sweep: the newest trade of a market lists, jumps and draws

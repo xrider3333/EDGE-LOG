@@ -26,6 +26,8 @@ T.sweepA=function(cfg){window._S={step:'start',r:{},eth:cfg.eth,tf:cfg.tf};const
     await step('go2',async()=>{E('mcAct')(0);if(E('mcRlCur')()){E('mcRlSet')('');await T.wait(300);}return await T.go(cfg.sym,cfg.tf,cfg.bar);});
     await step('note',()=>T.noteSweep({tag:'s'+cfg.n}));
     await step('trade',async()=>{const o=await T.tradeSweep({max:cfg.trMax||7});const rows=o.rows.length;delete o.rows;Object.keys(o).filter(k=>/^cn_/.test(k)).forEach(k=>delete o[k]);o.nrows=rows;return o;});
+    await step('newest',()=>T.newestStep());
+    await step('go3',async()=>{E('mcAct')(0);return await T.go(cfg.sym,cfg.tf,cfg.bar);});
     await step('wsT',async()=>{const o=await T.wsSweep('t',cfg.trade||'RT:t4',{ind:cfg.wsInd||'rsi'});delete o.stored;return o;});
     await step('wsN',async()=>{let ids=Object.keys(E('cnAll')().n);if(!ids.length){const k=await T.noteSweep({keep:true,tag:'ws'});if(k.bad.length)return k;if(E('mcRlCur')()){E('mcRlSet')('');await T.wait(300);}ids=[k.id];}const o=await T.wsSweep('n',ids[0],{ind:cfg.wsInd2||'macd'});delete o.stored;return o;});
     await step('cond2',()=>T.condSweep2());

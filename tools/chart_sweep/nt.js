@@ -46,4 +46,34 @@ T.tradeSweep=async function(opts){opts=opts||{};const out={bad:[],ok:[],rows:[]}
     try{const c=window._mcCn&&window._mcCn();out['cn_'+id]=c?JSON.stringify(c).slice(0,160):null;}catch(e){}}
   if(window._mcWs().in){await window._mcWsLeave();await T.ready(60000);}
   if(window._errs.length>e0)bad('errors: '+window._errs.slice(e0).join(' | ').slice(0,400));return out;};
+// owner 12-21 ("the most recent MNQ trade is not showing up"): the newest trade of a market must be listed on top with its LEDGER
+// number, a click on its row must jump to it, and its entry and exit arrows must sit on its bar at 10s / 1m / 5m with ADJ on and
+// off. The rows are shaped like the real NinjaTrader records: dash in the timeframe field, entry and exit in the same minute,
+// the first trade on a new contract, an older one before the contract switch.
+T.newestStep=async function(){const E=T.E,o={bad:[]},bad=x=>o.bad.push(x),e0=window._errs.length;const keep=window._fakeTrades;
+  const D='\u2014',L=[{id:'nt_a',symbol:'MNQ',type:'LONG',date:'2026-12-08',entryTime:'10:00',exitTime:'10:05',entry:26000,exit:26010,pnl:18,size:1,timeframe:D,setup:D,grade:D},
+    {id:'nt_b',symbol:'MNQ',type:'LONG',date:'2026-12-14',entryTime:'10:03',exitTime:'10:06',entry:26688.25,exit:26634,pnl:-110.38,size:1,timeframe:D,setup:D,grade:D,durationSecs:209},
+    {id:'nt_c',symbol:'MNQ',type:'LONG',date:'2026-12-16',entryTime:'09:30',exitTime:'09:30',entry:26390,exit:26395,pnl:8.12,size:1,timeframe:D,setup:D,grade:D,durationSecs:17,durationMins:0},
+    {id:'nt_d',symbol:'MES',type:'SHORT',date:'2026-12-15',entryTime:'13:15',exitTime:'13:15',entry:7000,exit:6999,pnl:5,size:1,timeframe:D}];
+  const put=a=>{window._fakeTrades=a;(0,eval)('trades=window._fakeTrades');window._hmCandleRows=null;};
+  const P=()=>E('MC.P')[E('MC.act')];const leave=async()=>{const x=document.querySelector('[data-mcwsx]');if(x){x.click();await T.wait(600);await T.ready(60000);}E('MC').trPick=null;};
+  try{put(L);if(E('mcRlCur')()!=='tr'){E('mcRlSet')('tr');await T.wait(300);}
+    for(const c of [['MNQ','nt_c',4,'2026-12-16','09:30'],['MES','nt_d',3,'2026-12-15','13:15']]){E('mcAct')(0);await T.wait(100);if(P().sym!==c[0]){E('mcSetSym')(c[0]);await T.ready(60000);}E('MC').trAll=false;E('mcRlDraw')(2);await T.wait(400);
+      const rows=window._mcTrRows();if(!rows.length||rows[0].no!=='RT:'+c[1])bad(c[0]+': the newest trade is not on top of the Trades panel ('+JSON.stringify(rows.map(r=>r.no))+')');
+      const want=E('mcTrAll')().find(r=>r._no==='RT:'+c[1]);if(!want){bad(c[0]+': the newest trade is not listed');continue;}
+      const btn=document.querySelector('[data-mctrgo="RT:'+c[1]+'"]');if(!btn){bad(c[0]+': no row to click');continue;}
+      const T0=Date.UTC(+c[3].slice(0,4),+c[3].slice(5,7)-1,+c[3].slice(8,10),+c[4].slice(0,2),+c[4].slice(3,5),0)/1000;
+      for(const tf of ['10s','1m','5m'])for(const adj of [true,false]){await leave();E('mcAct')(0);await T.wait(100);if(P().sym!==c[0]){E('mcSetSym')(c[0]);await T.ready(60000);}if(P().tf!==tf){E('mcSetTf')(tf);await T.ready(60000);}E('mcRlDraw')(2);await T.wait(200);if(E('baOn')()!==adj){E('mcAdj')();await T.wait(400);await T.ready(60000);}
+        if(E('mcRlCur')()!=='tr'){E('mcRlSet')('tr');await T.wait(300);}const b2=document.querySelector('[data-mctrgo="RT:'+c[1]+'"]');if(!b2){bad(c[0]+' '+tf+': row gone');continue;}b2.click();await T.wait(1200);await T.ready(90000);await T.wait(800);
+        const p=P(),n=(E('TFMIN')[p.tf]||1)*60,B=p.bars||[],tag=c[0]+' '+p.tf+(adj?' ADJ on':' ADJ off')+': ';
+        if(p.sym!==c[0])bad(tag+'the click left the chart on '+p.sym);if(p.tf!==tf)bad(c[0]+' '+tf+': the click changed the bar size to '+p.tf+' (the record has none of its own)');
+        const i=B.findIndex(b=>b.time<=T0&&T0<b.time+n);if(i<0){bad(tag+'no candle at the entry time');continue;}
+        const lr=p.chart.timeScale().getVisibleLogicalRange();if(!lr||i<lr.from-1||i>lr.to+1)bad(tag+'the entry candle is not on screen after the click (bar '+i+', view '+Math.round(lr.from)+'..'+Math.round(lr.to)+')');
+        let M=[];try{M=p.cs.markers();}catch(e){}const here=M.filter(m=>m.time>=B[i].time&&m.time<B[i].time+Math.max(n,60)&&m.shape!=='square');
+        if(!here.some(m=>m.shape==='arrowUp'||/Buy|Sell/.test(m.text||'')))bad(tag+'no entry arrow on the entry candle ('+JSON.stringify(M.slice(-4).map(m=>new Date(m.time*1000).toISOString().slice(5,19)+' '+m.text))+')');
+        if(here.length<2)bad(tag+'entry and exit arrows: '+here.length+' drawn, 2 wanted');
+        if(!String((here[0]||{}).text||'').includes('#'+c[2])&&!String((here[1]||{}).text||'').includes('#'+c[2])&&(p.el.clientHeight||0)>=320)bad(tag+'the arrow does not carry the trade number #'+c[2]);}
+      if(!E('baOn')()){E('mcAdj')();await T.wait(400);await T.ready(60000);}}
+  }catch(e){bad('STOPPED '+String(e&&e.stack||e).slice(0,300));}
+  await leave();put(keep||[]);if(E('mcRlCur')()){E('mcRlSet')('');await T.wait(300);}if(window._errs.length>e0)bad('errors: '+window._errs.slice(e0).join(' | ').slice(0,300));return o;};
 })();
