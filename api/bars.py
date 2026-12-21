@@ -432,6 +432,61 @@ def _memo_key(payload):
 
 _INFLIGHT = {}        # key -> Event: the same request asked again while it is being built waits for it
 
+# Speed round 6 (12-20): ready-made 10-second days. A 10-second day is ~8,000 bars checked against the 1-minute file and
+# the switch table: 90-130 ms to build, and the memo above forgets it after 120 s (it only pins ONE file, so it must).
+# ready_key pins EVERYTHING such a reply is built from - the request itself, the 10-second file, the 1-minute file it is
+# checked against (each by name, source, file, size and change time) and the switch table - so the store's chart worker
+# can keep the finished reply for as long as none of them changes (tools/fs_mirror_server.py: _cmd_text, _cmd_ready_step).
+READY_SET = [("ES", "10s", "eth"), ("NQ", "10s", "eth")]
+
+
+def ready_pay(instrument, timeframe, session, day):
+    """The request the chart page sends for one 10-second day (index.html browseSrc pay): same keys, same values."""
+    return {"instrument": instrument, "timeframe": timeframe, "session": session, "entry_time": day + " 12:00",
+            "exit_time": None, "pad_sessions": 0}
+
+
+def ready_key(payload):
+    """The key of a sub-minute chart reply (see above), or None: not such a read, or something cannot be pinned."""
+    try:
+        if not isinstance(payload, dict) or payload.get("include_fresh") or payload.get("agg"):
+            return None
+        timeframe = payload.get("timeframe")
+        instrument = payload.get("instrument")
+        if _sub_minute_secs(timeframe) is None or not instrument or not payload.get("entry_time"):
+            return None
+        m = _chart_master(instrument, timeframe, payload.get("session") or "rth", payload.get("source"))
+        if not m or not m.get("filename"):
+            return None
+        inst = m.get("instrument") or instrument
+        m1 = _fm(inst, "1m", "eth") or _fm(inst, "1m")
+        from augur_engine.data import UPLOADS
+        from augur_engine import rolls as R
+
+        def sig(x):
+            st = os.stat(os.path.join(UPLOADS, x["filename"]))
+            return (x.get("name"), x.get("source"), x.get("instrument"), x["filename"], st.st_size, st.st_mtime_ns)
+        root, sw = R.roll_root(inst), None
+        if root:
+            try:
+                sw = _td_switch_sig(root)
+            except FileNotFoundError:
+                sw = "no table"
+        return (json.dumps(payload, sort_keys=True, default=str), sig(m),
+                sig(m1) if m1 and m1.get("filename") else None, root, sw)
+    except Exception:
+        return None
+
+
+def ready_days(instrument, timeframe, session):
+    """The days the price file holds, newest first (from its cached tail), [] when it cannot be read."""
+    try:
+        m = _chart_master(instrument, timeframe, session, None)
+        f = _tail_frame(m, lambda *_a: None)
+        return sorted(set(f.index.strftime("%Y-%m-%d")), reverse=True)
+    except Exception:
+        return []
+
 
 def load_session_bars(root, payload, log=print) -> dict:
     """get_bars with a short-lived memo of finished answers (see _MEMO); the work is _load_session_bars."""

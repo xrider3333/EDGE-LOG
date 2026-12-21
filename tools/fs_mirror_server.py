@@ -31,6 +31,7 @@ import sqlite3
 import sys
 import threading
 import time
+import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
@@ -690,8 +691,118 @@ def _cmd_workers():
 
 def _cmd_text(action, payload):
     """In the worker: (the reply's JSON text without served_by / served_ms, None), or (None, the dict)
-    when the answer carries those keys itself (the store's assignment would then keep their place)."""
-    return _cmd_encode(run_cmd(action, payload))
+    when the answer carries those keys itself (the store's assignment would then keep their place).
+    A 10-second chart day is kept ready-made (see _READY): the same text again while nothing it is built from changed."""
+    key = _ready_key(action, payload)
+    if key is not None:
+        z = _READY.pop(key, None)
+        if z is not None:
+            _READY[key] = z                  # used again: the newest
+            _READY_ST["hit"] += 1
+            return zlib.decompress(z).decode("utf-8"), None
+    res = run_cmd(action, payload)
+    out = _cmd_encode(res)
+    if key is not None and out[0] is not None and isinstance(res, dict) and res.get("ok") is True:
+        _READY[key] = zlib.compress(out[0].encode("utf-8"), 1)
+        while len(_READY) > _READY_MAX:
+            _READY.pop(next(iter(_READY)))
+    return out
+
+
+# Speed round 6 (12-20): ready-made 10-second days, in the worker that answers the sub-minute reads (worker 0).
+# key (api.bars.ready_key: the request + every file the reply is built from + the switch table) -> the reply text,
+# zlib-packed (~0.8 MB -> ~0.1 MB). A changed price file changes the key: the old rows are dropped and built again.
+_READY = {}
+_READY_MAX = 420                  # 2 markets x ~155 days, and room for other sub-minute requests
+_READY_ST = {"stamps": None, "todo": [], "hit": 0, "built": 0}
+_READY_SETTLE = 30.0              # a file changed this recently may still be being written: wait
+
+
+def _ready_key(action, payload):
+    if action != "get_bars" or not isinstance(payload, dict) or os.environ.get("EDGELOG_CHART_READY") == "0":
+        return None
+    try:
+        if REPO not in sys.path:
+            sys.path.insert(0, REPO)
+        from api import bars
+        return bars.ready_key(payload)
+    except Exception:
+        return None
+
+
+def _cmd_ready_step():
+    """In worker 0: build ONE 10-second day that is not ready yet (newest days first). Returns how many are left
+    to look at (0 = all ready), None = not now (a file is still changing, or the keys cannot be made)."""
+    if REPO not in sys.path:
+        sys.path.insert(0, REPO)
+    from api import bars
+    stamps = {}
+    for ins, tf, se in bars.READY_SET:
+        k = bars.ready_key(bars.ready_pay(ins, tf, se, "2000-01-03"))
+        if k is None:
+            continue
+        if any(s and time.time() - s[5] / 1e9 < _READY_SETTLE for s in (k[1], k[2])):
+            return None
+        stamps[(ins, tf, se)] = k[1:]
+    if not stamps:
+        return None
+    st = _READY_ST
+    if st["stamps"] != stamps:               # first time, or a price file / the switch table changed
+        cur = set(stamps.values())
+        for k in [k for k in _READY if k[1:] not in cur]:
+            del _READY[k]
+        todo = []
+        for ins, tf, se in stamps:
+            todo += [(i, ins, tf, se, d) for i, d in enumerate(bars.ready_days(ins, tf, se)[:_READY_MAX // (2 * len(stamps))])]
+        st.update(stamps=stamps, todo=[t[1:] for t in sorted(todo)])
+    todo = st["todo"]
+    while todo:
+        ins, tf, se, d = todo.pop(0)
+        pay = bars.ready_pay(ins, tf, se, d)
+        key = bars.ready_key(pay)
+        if key is None or key in _READY:
+            continue
+        try:
+            _cmd_text("get_bars", pay)
+            st["built"] += 1
+        except Exception:
+            pass
+        return len(todo)
+    return 0
+
+
+def _cmd_ready_stats():
+    return {"n": len(_READY), "bytes": sum(len(z) for z in _READY.values()), "hit": _READY_ST["hit"], "built": _READY_ST["built"], "todo": len(_READY_ST["todo"])}
+
+
+def _cmd_ready_chain(first=20.0, idle=30.0, gap=0.05):
+    """Thread in the store: keeps the 10-second days ready-made, ONE day per worker call and only while worker 0 is
+    free (a chart read asked meanwhile waits for one day at most, ~0.1 s); looks again every 30 s for a changed file."""
+    def run():
+        time.sleep(first)
+        while CMD_WORKER["on"]:
+            left = None
+            try:
+                pool, busy = CMD_WORKER["pool"], CMD_WORKER["busy"]
+                if pool is not None and not busy.get(0, 0):
+                    with _CMD_POOL_LOCK:
+                        busy[0] = busy.get(0, 0) + 1
+                    try:
+                        left = pool.submit(_cmd_ready_step).result(timeout=300)
+                    finally:
+                        with _CMD_POOL_LOCK:
+                            if busy.get(0, 0) > 0:
+                                busy[0] -= 1
+                else:
+                    left = 1                 # busy: try again shortly
+            except Exception:
+                left = None
+            time.sleep(gap if left else idle)
+    if os.environ.get("EDGELOG_CHART_READY") == "0":
+        return None
+    t = threading.Thread(target=run, daemon=True, name="chart-ready")
+    t.start()
+    return t
 
 
 def _cmd_encode(res):
@@ -927,6 +1038,7 @@ def start_cmd_worker(log=print):
         n = _cmd_workers()
         for i in range(n - 1):               # helpers start at once too (tried one after the other: the first open after a
             _cmd_warm_chain(lambda i=i: _cmd_helper(i), True, i + 1)   # restart then waited longer, behind one worker)
+        _cmd_ready_chain()                   # 10-second days ready-made, one at a time, after the warm-up
         log("[mirror] chart lookups run in their own worker process%s" % (" (+%d helper%s)" % (n - 1, "s" if n > 2 else "") if n > 1 else ""))
         return True
     except Exception as e:
