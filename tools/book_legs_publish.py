@@ -72,7 +72,8 @@ LIMITS = (20, 25, 30, 35, 40, 50)
 SHADOW_BOOKS = ("382_keel", "234_gate", "314_gate", "555_keel", "545_keel", "525_hybrid", "556_raw",
                 "562", "562_keel", "561", "561_keel",   # board t123/t124: NOISE #562 / #561 as-if shadows
                 "616",                                  # board 319: Night fade #616 as-if shadow (owner 12-20 via MANAGER)
-                "616_nopick")                           # board 319: the no-pick Night fade (all 100 settings), the judged shadow row
+                "616_nopick",                           # board 319: the no-pick Night fade (all 100 settings), the judged shadow row
+                "511")                                  # board 327: PICK6 #511 left the books, paper only (owner 12-20)
 
 
 def pick_books(books):

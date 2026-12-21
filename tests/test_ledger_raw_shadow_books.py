@@ -34,7 +34,7 @@ def _raw_books():
 def test_raw_books_are_named_and_published():
     keys = _raw_books()
     assert keys and len(keys) == len(set(keys))
-    assert keys == ["616_nopick", "616", "556_raw", "562", "561"]      # the judged no-pick row first, then its comparison
+    assert keys == ["616_nopick", "616", "556_raw", "562", "561", "511"]      # the judged no-pick row first, then its comparison; PICK6 #511 last (board 327)
     for k in keys:
         assert k in pub.SHADOW_BOOKS, "%s is not on the publish list (tools/book_legs_publish.py SHADOW_BOOKS)" % k
         # the ML shadow books have their own rule on the page (the _keel / _gate / _hybrid key); a raw book is none of them

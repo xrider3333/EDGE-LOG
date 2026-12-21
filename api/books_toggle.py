@@ -65,7 +65,7 @@ BOOK_LEG_CLASS = {
     "NOISE406": {"cls": "shadow", "max": "SHADOW", "exec_leg": None, "reason": "QQQ executor runs NOISE #382, not #406", "gate": None, "feed": None},
     "ENGUQ335": {"cls": "shadow", "max": "SHADOW", "exec_leg": None, "reason": "order path flattens at close, the leg holds overnight; QQQ settings not tuned", "gate": None, "feed": "cloud_signal ENGUQ_335"},
     "ENGUQ407": {"cls": "shadow", "max": "SHADOW", "exec_leg": None, "reason": "QQQ executor runs ENGU-Q #335, not #407", "gate": None, "feed": None},
-    "PICK6":    {"cls": "gated", "max": "PAPER", "exec_leg": None, "reason": "gated: PICK6 probe + restart hook must-fix", "gate": "pick6", "feed": None},
+    "PICK6":    {"cls": "shadow", "max": "SHADOW", "exec_leg": None, "reason": "PICK6 #511 left every book 12-20 (real entry cost 2.15 bp a name, tested 0.69); as-if record only, its Webull paper trading runs on its own (board 327)", "gate": None, "feed": None},
     "OPUS86a":  {"cls": "gated", "max": "PAPER", "exec_leg": None, "reason": "gated: PICK6 probe + restart hook must-fix", "gate": "pick6", "feed": None},
     "GLDNIGHT": {"cls": "shadow_only", "max": "SHADOW", "exec_leg": None, "reason": "no GLD executor - owner: skip", "gate": None, "feed": None},
     "TTMx3":    {"cls": "grey", "max": "OFF", "exec_leg": None, "reason": "ES futures, paper runs on NinjaTrader, not Webull", "gate": None, "feed": None},

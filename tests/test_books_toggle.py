@@ -64,7 +64,8 @@ def test_greyed_and_gated_legs_cannot_be_paper():
         assert not ok and "not allowed" in why
     for leg in ("OPUS55a", "OPUS107a", "TTIBS300", "OPUS58c", "TTMx3"):
         assert not bt.allowed(leg, "SHADOW")
-    assert bt.allowed("PICK6", "PAPER", gates={"pick6": True})
+    assert bt.allowed("OPUS86a", "PAPER", gates={"pick6": True})
+    assert bt.allowed("PICK6", "SHADOW") and not bt.allowed("PICK6", "PAPER", gates={"pick6": True})   # board 327: shadow only
     assert bt.allowed("ORB314", "PAPER") and bt.allowed("NOISE382", "PAPER")
 
 

@@ -2881,7 +2881,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='98.01';
+const VERSION='98.02';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -10564,7 +10564,7 @@ const BOOKS_LEG_CLASS={
   NOISE406:{cls:'shadow',max:'SHADOW',exec_leg:null,reason:'QQQ executor runs NOISE #382, not #406'},
   ENGUQ335:{cls:'shadow',max:'SHADOW',exec_leg:null,reason:'order path flattens at close, the leg holds overnight; QQQ settings not tuned'},
   ENGUQ407:{cls:'shadow',max:'SHADOW',exec_leg:null,reason:'QQQ executor runs ENGU-Q #335, not #407'},
-  PICK6:{cls:'gated',max:'PAPER',exec_leg:null,reason:'gated: PICK6 probe + restart hook must-fix',gate:'pick6'},
+  PICK6:{cls:'shadow',max:'SHADOW',exec_leg:null,reason:'PICK6 #511 left every book 12-20 (real entry cost 2.15 bp a name, tested 0.69); as-if record only, its Webull paper trading runs on its own (board 327)'},
   OPUS86a:{cls:'gated',max:'PAPER',exec_leg:null,reason:'gated: PICK6 probe + restart hook must-fix',gate:'pick6'},
   GLDNIGHT:{cls:'shadow_only',max:'SHADOW',exec_leg:null,reason:'no GLD executor - owner: skip'},
   TTMx3:{cls:'grey',max:'OFF',exec_leg:null,reason:'ES futures, paper runs on NinjaTrader, not Webull'},
@@ -11147,7 +11147,7 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.targ
 const BKA_LIMS=['20','25','30','35','40','50'];
 // board 319 (12-20): raw one-leg SHADOW books whose leg is a row of the ledgers' one list (shadow tag only: no book chip, no ML tag).
 // A key here must be in tools/book_legs_publish.py SHADOW_BOOKS and hold only legs classed 'shadow' (tests/test_ledger_raw_shadow_books.py).
-const BKA_RAW_BOOKS=['616_nopick','616','556_raw','562','561'];
+const BKA_RAW_BOOKS=['616_nopick','616','556_raw','562','561','511'];
 function bkaPanelBooks(B){const out={chips:[],ml:[],raw:[]};const bk=(B&&B.books&&typeof B.books==='object')?B.books:null;if(!bk)return out;
   const has=k=>!!bk[k]&&!booksIsGold(B,k);
   BKA_LIMS.forEach(l=>{const k=[l+'_nogold_ml',l+'_nogold',l].find(has);if(k)out.chips.push({key:k,label:l,name:'Book '+l});});
