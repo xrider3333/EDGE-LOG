@@ -1963,7 +1963,7 @@ def ai_propose_next(api_key, mode, strategy_src, default_params, digest,
             "https://api.anthropic.com/v1/messages",
             headers={"x-api-key": api_key, "anthropic-version": "2023-06-01",
                      "content-type": "application/json"},
-            json={"model": "claude-sonnet-4-20250514",
+            json={"model": "claude-sonnet-5-5",
                   "max_tokens": 8000 if mode == "evolve" else 1500,
                   "system": system,
                   "messages": [{"role": "user", "content": user}]},
@@ -1971,7 +1971,8 @@ def ai_propose_next(api_key, mode, strategy_src, default_params, digest,
         )
         if resp.status_code != 200:
             return None, f"API error {resp.status_code}: {resp.text[:200]}"
-        text = resp.json()["content"][0]["text"].strip()
+        text = next((b.get("text", "") for b in resp.json().get("content", [])
+                     if b.get("type") == "text"), "").strip()
         if text.startswith("```"):
             lines = text.splitlines()
             text = "\n".join(lines[1:-1] if lines[-1].startswith("```") else lines[1:])
@@ -3634,7 +3635,7 @@ def translate_pine_to_python(pine_code: str, api_key: str) -> tuple[str | None, 
                 "content-type":      "application/json",
             },
             json={
-                "model":      "claude-sonnet-4-20250514",
+                "model":      "claude-sonnet-5-5",
                 "max_tokens": 4000,
                 "system":     _TRANSLATION_SYSTEM_PROMPT,
                 "messages":   [{"role": "user",
@@ -3645,7 +3646,8 @@ def translate_pine_to_python(pine_code: str, api_key: str) -> tuple[str | None, 
         if resp.status_code != 200:
             return None, f"API error {resp.status_code}: {resp.text[:200]}"
         data = resp.json()
-        code = data["content"][0]["text"].strip()
+        code = next((b.get("text", "") for b in data.get("content", [])
+                     if b.get("type") == "text"), "").strip()
         # Strip markdown fences if Claude added them anyway
         if code.startswith("```"):
             lines = code.splitlines()

@@ -75,12 +75,13 @@ def call_llm(provider, system, user, model=None, api_key=None, max_tokens=2000):
             r = requests.post("https://api.anthropic.com/v1/messages", timeout=120,
                               headers={"x-api-key": api_key or "", "anthropic-version": "2023-06-01",
                                        "content-type": "application/json"},
-                              json={"model": model or "claude-sonnet-4-20250514",
+                              json={"model": model or "claude-sonnet-5-5",
                                     "max_tokens": max_tokens, "system": system,
                                     "messages": [{"role": "user", "content": user}]})
             if r.status_code != 200:
                 return "", f"anthropic {r.status_code}: {r.text[:160]}"
-            return r.json()["content"][0]["text"], None
+            return next((b.get("text", "") for b in r.json().get("content", [])
+                         if b.get("type") == "text"), ""), None
         return "", f"unknown provider {provider}"
     except Exception as e:
         return "", f"{type(e).__name__}: {e}"
