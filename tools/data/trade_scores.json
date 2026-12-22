@@ -8854,6 +8854,100 @@
    ],
    "overall": 46,
    "summary": "You bought the first 12 seconds of the open at 26390.00 with no trend behind it and no opening range to lean on. Taking 5 points after 18 seconds kept you out of the drop to 26319.50 that followed in the same minute. The profit came from a fast exit, not from the setup, so treat it as a lucky scalp rather than a repeatable trade."
+  },
+  {
+   "sym": "MNQ",
+   "date": "2026-12-22",
+   "dir": "SHORT",
+   "key_time": true,
+   "interval": "1m",
+   "entry_time": "09:30",
+   "exit_time": "09:30",
+   "entry": 27797.75,
+   "exit": 27794.5,
+   "qty": 1,
+   "entry_ts": "09:30:11",
+   "exit_ts": "09:30:32",
+   "breakout_candle": "09:29",
+   "stop": 27869.75,
+   "setup": [
+    {
+     "label": "Trend / context",
+     "weight": 20,
+     "score": 10,
+     "note": "Price had climbed from 27781.00 at 09:00 to 27877.25 at 09:28, so the short went against the pre-market push, though the opening flush had just turned it down."
+    },
+    {
+     "label": "Entry location",
+     "weight": 20,
+     "score": 7,
+     "note": "The 27797.75 fill was 50.5 points under the 09:29 low of 27848.25 and only 16.75 above the 09:00 low of 27781.00, so it sold an extended move into nearby support."
+    },
+    {
+     "label": "Risk definition",
+     "weight": 15,
+     "score": 6,
+     "note": "The nearest completed-bar stop was the 09:29 high at 27869.75, a wide 72 points or $144 on one contract."
+    },
+    {
+     "label": "R:R to a real level",
+     "weight": 10,
+     "score": 3,
+     "note": "The 09:00 low at 27781.00 was the nearest real level, offering 16.75 points against 72 points of structural risk."
+    },
+    {
+     "label": "Setup match",
+     "weight": 15,
+     "score": 4,
+     "note": "No setup was tagged, and the fill came 11 seconds into the 09:30 bar before any regular-session candle had closed to confirm a signal."
+    },
+    {
+     "label": "Liquidity / volatility",
+     "weight": 10,
+     "score": 7,
+     "note": "The 09:30 bar traded 26,331 contracts, but its 87-point range made fills and stops hard to control."
+    },
+    {
+     "label": "Time of day",
+     "weight": 10,
+     "score": 5,
+     "note": "The entry at 09:30:11 caught the most active minute of the morning, but also its most erratic one."
+    }
+   ],
+   "exec": [
+    {
+     "label": "Entry timing",
+     "weight": 25,
+     "score": 11,
+     "note": "The short filled 61.5 points below the 27859.25 open, and price later bounced to 27833.50 at 09:36 before the larger drop."
+    },
+    {
+     "label": "Risk control / MAE",
+     "weight": 25,
+     "score": 17,
+     "note": "The position was open only 21 seconds and closed green, well clear of the 27869.75 structural stop, but no planned stop was logged."
+    },
+    {
+     "label": "Exit vs MFE",
+     "weight": 25,
+     "score": 5,
+     "note": "The exit at 27794.50 kept 3.25 points, while the tape reached 27707.50 at 09:43, 90.25 points below entry within the next 15 minutes."
+    },
+    {
+     "label": "Sizing",
+     "weight": 15,
+     "score": 12,
+     "note": "One MNQ contract kept the 72-point structural risk to about $144 in a very fast opening minute."
+    },
+    {
+     "label": "Plan adherence",
+     "weight": 10,
+     "score": 4,
+     "note": "No setup, notes or grade were logged, so there is no written plan to check the 21-second trade against."
+    }
+   ],
+   "overall": 45,
+   "summary": "You shorted MNQ 11 seconds after the open, after price had already dropped about 60 points, and closed 21 seconds later for 3.25 points. The direction was right, since price reached 27707.50 by 09:43, but holding for that meant sitting through a bounce to 27833.50. Waiting for the first candle to close and logging a stop and target would give you a clearer reason to enter and to stay in."
   }
  ],
  "na": [
