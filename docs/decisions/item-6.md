@@ -54,3 +54,4 @@ Every ML study, verdict and links, open by default
 - 2026-12-18: board changed to [done] LIVE v73.1206
 - 2026-12-19: board changed to [done] LIVE v73.1206
 - 2026-12-20: board changed to [done] LIVE v73.1206
+- 2026-12-21: board changed to [done] LIVE v73.1206
