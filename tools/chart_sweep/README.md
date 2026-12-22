@@ -51,3 +51,10 @@ from TradingView (not failures). `skipped` lists checks that could not be made o
   line labels: looked at on the 1, 4 and 16 chart layouts and at phone width, every pass
 - each style control changes only its own property (the matrix)
 - copy / paste / clone / drag into the future / drag across a gap for every tool (the matrix)
+
+## Dismissed flags are checked one by one (flag.js)
+
+A control that changes nothing in the sweep view (a far pivot level, a volume class with no such bar on screen, a structure mark) is
+not let go on a list. `T.flagInd(pane, study, key, type)` changes that one control, finds bars where it must show (a changed bar, a
+line inside the candles, or the level brought onto the price scale with a see-through helper line), and only a picture that changes
+there clears it. The sweep lists each one under `checked` with its reason; one that shows nowhere is reported as a failure.

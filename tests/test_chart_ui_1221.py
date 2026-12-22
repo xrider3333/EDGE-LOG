@@ -144,3 +144,14 @@ def test_a_trade_with_no_bar_size_keeps_the_charts_bar_size():
     assert "const tf=(own&&r._tf&&TFMIN[r._tf]&&TFMIN[r._tf]<1440)?r._tf:((Q&&(TFMIN[Q.tf]||1)<1440)?Q.tf:'1m');" in HTML
     nt = open(os.path.join(ROOT, 'tools', 'chart_sweep', 'nt.js'), encoding='utf-8').read()
     assert 'T.newestStep=async function' in nt        # the sweep: the newest trade of a market lists, jumps and draws
+
+
+def test_previous_day_close_fetches_the_day_before():
+    # sweep 12-21: a 10s chart opens on one day, so "Previous day close" drew nothing until 18:00 (no earlier close loaded).
+    # The page now fetches the day before once per first loaded day; the line shows when it lands.
+    assert "if(pd==null&&n<1440&&S.pdc&&S.pdc!=='hidden'&&!P.endLo&&!P.busy&&!P.pend&&P.src&&P.src.more){const d0=Object.keys(P.days||{}).sort()[0];if(d0&&P.pdcD!==P.seq+':'+d0){P.pdcD=P.seq+':'+d0;mcMore(P);}}" in HTML
+    d = os.path.join(ROOT, 'tools', 'chart_sweep')
+    assert 'no previous close line on this chart' in open(os.path.join(d, 'cond.js'), encoding='utf-8').read()
+    # every control let go as "needs the right bars on screen" is checked on its own on bars where it must show
+    assert 'T.flagInd=async function' in open(os.path.join(d, 'flag.js'), encoding='utf-8').read()
+    assert 'NOT SHOWN ANYWHERE' in open(os.path.join(d, 'sweep.js'), encoding='utf-8').read()

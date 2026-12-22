@@ -14,7 +14,14 @@ T.condSweep=async function(){const out={bad:[],ok:[],skip:[]};const e0=window._e
     if(!E('MC.cfg.ind').ma)E('mcInd')('ma');const legC0=P().legC;P().legC=false;E('mcRo')(P(),null);await T.wait(500);await flip('indI',!S('indI'));await flip('indV',!S('indV'));
     await want('lbg',true);await flip('lbgA',S('lbgA')>50?10:95);P().legC=legC0;
     await want('hl','both');await flip('hlC','#ff00aa');
-    await want('pdc','both');await flip('pdcC','#ff00aa');
+    await want('pdc','both');
+    // the previous close must show on any chart (a 10s chart opens on one day: the page fetches the day before), and its colour is
+    // judged on bars where that close lies inside the candles
+    {const t0=Date.now();while(!(P().lvL&&P().lvL.pdc)&&Date.now()-t0<25000)await T.wait(300);if(!(P().lvL&&P().lvL.pdc))bad('pdc: no previous close line on this chart');
+      const B=P().bars,pc=E('mcDayPc')(B,P()),lr0={from:P().lr.from,to:P().lr.to},w=Math.max(30,Math.round(lr0.to-lr0.from));let hit=null;
+      for(let z=B.length-1;z>=w&&hit==null;z-=Math.max(5,w>>2)){const v=pc[z];if(v==null)continue;let lo=1e18,hi=-1e18;for(let q=z-w;q<=z;q++){lo=Math.min(lo,B[q].low);hi=Math.max(hi,B[q].high);}if(v>lo+(hi-lo)*0.08&&v<hi-(hi-lo)*0.08)hit=z;}
+      if(hit==null)bad('pdcC: no stretch of loaded bars holds the previous close');else{E('mcRange')(P(),hit-w,hit);await T.wait(700);await flip('pdcC','#ff00aa');E('mcRange')(P(),lr0.from,lr0.to);await T.wait(400);}}
+    
     await want('bgT','solid');await flip('bgc','#203040');await want('bgT','grad');await flip('bgc2','#402030');
     // date labels: the crosshair / axis formatter
     {const t=P().bars[P().bars.length-5].time;const f=()=>{const o=E('mcFmtOpts')(P());return String(o.localization.timeFormatter(t))+'|'+String(o.timeScale&&o.timeScale.tickMarkFormatter?o.timeScale.tickMarkFormatter(t,2,'en'):'');};

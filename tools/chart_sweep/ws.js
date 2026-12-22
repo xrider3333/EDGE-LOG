@@ -32,4 +32,31 @@ T.wsSweep=async function(kind,id,opts){opts=opts||{};const out={bad:[],ok:[]};co
   if(E('mcPh')()){await window._mcWsLeave();}else Q('[data-mcrlb="'+(kind==='t'?'tr':'nt')+'"]').click();await T.wait(300);await T.ready(60000);if(window._mcWs().in)bad('still in the item after closing the panel');
   const v3=view();Object.keys(v0).forEach(k=>{if(v0[k]!==v3[k])bad('after closing the panel, '+k+' differs');});
   if(window._errs.length>e0)bad('errors: '+window._errs.slice(e0).join(' | ').slice(0,400));out.stored=window._mcWs().stored;return out;};
+// item to item without leaving (v98.06 speed round 7: in-place entry): each item keeps its own studies, the owner setup is untouched
+// through all of it and is back exactly after the last leave; fast hops end on the last item asked for
+T.wsHop=async function(a,b,nid,opts){opts=opts||{};const out={bad:[],ok:[]};const bad=s=>out.bad.push(s);const e0=window._errs.length;
+  if(window._mcWs().in){await window._mcWsLeave();await T.ready(60000);}
+  const o0=own(),v0=view();const on=k=>!!E('MC.cfg.ind')[k];const X=opts.x||'atr',Y=opts.y||'obv';
+  const go=async(kind,id,tag)=>{window._mcWsGo(kind,id);if(await wsReady()!=='ok'){bad(tag+': did not get into the item');return false;}await T.wait(300);const w=window._mcWs().in;if(!w||String(w.id)!==String(id)||w.kind!==kind){bad(tag+': the chart is in '+JSON.stringify(w&&[w.kind,w.id])+', wanted '+kind+' '+id);return false;}
+    const chip=Q('[data-mcwschip]');if(!chip||chip.textContent.trim()!==w.name)bad(tag+': the tag at the bottom reads '+(chip?chip.textContent.trim():'nothing')+', the item is '+w.name);
+    const ps=E('mcVis')().filter(p=>p.chart&&!(p.bars||[]).length);if(ps.length)bad(tag+': '+ps.length+' chart(s) without bars');return true;};
+  const setInd=async(k,want)=>{if(on(k)!==want){window._mcWsT.ind(k);await T.wait(350);}window._mcWsFlush();await T.wait(150);};
+  // A: X on, Y off
+  if(!await go('t',a,'A'))return out;await setInd(X,true);await setInd(Y,false);const pA=view().panes;
+  // straight to B: its own setup, Y on, X off
+  if(!await go('t',b,'A to B'))return out;await setInd(Y,true);await setInd(X,false);
+  {const o=own();if(o.mc!==o0.mc||o.dr!==o0.dr)bad('A to B wrote the owner setup');}
+  // straight to the note, then back to A, B
+  if(nid){if(!await go('n',nid,'B to note'))return out;}
+  if(!await go('t',a,'back to A'))return out;if(!on(X))bad('back in A: its study '+X+' is gone');if(on(Y))bad('back in A: it shows '+Y+', which was switched on in B');if(view().panes!==pA)bad('back in A: charts differ: '+pA.slice(0,80)+' -> '+view().panes.slice(0,80));
+  if(!await go('t',b,'A to B again'))return out;if(!on(Y))bad('back in B: its study '+Y+' is gone');if(on(X))bad('back in B: it shows '+X+', which belongs to A');
+  // fast hops, no waiting in between: the last one wins
+  window._mcWsGo('t',a);await T.wait(30);window._mcWsGo('t',b);await T.wait(30);if(nid){window._mcWsGo('n',nid);await T.wait(30);}window._mcWsGo('t',a);
+  if(await wsReady()!=='ok')bad('fast hops: did not settle');await T.wait(800);await T.ready(60000);{const w=window._mcWs().in;if(!w||String(w.id)!==String(a))bad('fast hops ended in '+JSON.stringify(w&&[w.kind,w.id])+', wanted t '+a);else{if(!on(X))bad('fast hops: A lost '+X);if(on(Y))bad('fast hops: A shows '+Y);}}
+  // leave: the owner setup is back exactly, in the page and in the store
+  Q('[data-mcwsx]').click();await T.wait(400);await T.ready(60000);if(window._mcWs().in)bad('still in an item after x');
+  const v1=view();Object.keys(v0).forEach(k=>{if(v0[k]!==v1[k])bad('after leaving, '+k+' differs: '+v0[k].slice(0,80)+' -> '+v1[k].slice(0,80));});
+  const o3=own();if(o3.dr!==o0.dr)bad('the hops changed the stored owner drawings');{const p=JSON.parse(o0.mc||'{}'),c=JSON.parse(o3.mc||'{}');const dd=T.deepDiff(p,c).filter(x=>!/^\.?(rl|wl)/.test(x));if(dd.length)bad('the hops changed the stored owner layout: '+dd.slice(0,5).join('; '));}
+  if(Q('[data-mcwschip]'))bad('tag still shown after leaving');
+  if(window._errs.length>e0)bad('errors: '+window._errs.slice(e0).join(' | ').slice(0,400));return out;};
 })();
