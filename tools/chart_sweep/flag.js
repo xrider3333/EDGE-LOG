@@ -21,6 +21,9 @@ T.flagInd=async function(pi,k,key,ty,opt){opt=opt||{};const P=()=>E('MC.P')[pi];
   const first=opt.first||{from:P().lr.from,to:P().lr.to};
   // a line's colour / width show only while the line is on
   let onKey=null,onWas=null;if(/[CW]$/.test(key)&&(ty==='col'||ty==='alpha'||ty==='w')){const oe=await ctl(pi,k,key.slice(0,-1)+'On','chk');if(oe){onKey=key.slice(0,-1)+'On';onWas=oe.checked;if(!onWas)await put(pi,k,onKey,'chk',true);}}
+  // what the control hangs on (a colour that is fully see-through by default, a colour set used in another mode): set first, put back after
+  const preWas=[];for(const pr of (opt.pre||[])){if(pr[0]===key&&pr[1]===ty)continue;const pe=await ctl(pi,k,pr[0],pr[1]);if(!pe)continue;preWas.push([pr[0],pr[1],pe.type==='checkbox'?pe.checked:pe.value]);await put(pi,k,pr[0],pr[1],pr[2]);}
+  if(preWas.length)out.pre=(opt.pre||[]).map(q=>q[0]+'='+q[2]).join(', ');
   const was=await val(pi,k,key,ty);let nv;const el=await ctl(pi,k,key,ty);
   if(ty==='chk')nv=!was;else if(ty==='col')nv=String(was).toLowerCase()==='#ff00aa'?'#00aaff':'#ff00aa';else if(ty==='alpha')nv=String(+was>50?25:90);else if(ty==='sel'||ty==='w'){nv=Array.from(el.options).map(o=>o.value).filter(v=>v!==was)[0];}else nv=String(+was+3);
   const s0=snap(pi,k);await put(pi,k,key,ty,nv);const s1=snap(pi,k);const d=cmp(s0,s1);
@@ -50,10 +53,36 @@ T.flagInd=async function(pi,k,key,ty,opt){opt=opt||{};const P=()=>E('MC.P')[pi];
   else out.view={where:'no bar or level of this kind in the loaded data',pictureChanged:null};
   // put everything back
   await put(pi,k,key,ty,was);if(onKey&&onWas===false)await put(pi,k,onKey,'chk',false);
+  for(const pr of preWas.reverse())await put(pi,k,pr[0],pr[1],pr[2]);
   const sEnd=snap(pi,k),back=cmp(s0,sEnd);out.restored=!back.bars.length&&!back.ser.length;
   if(E('MC.isBox')){const okb=E('MC.isBox').querySelector('[data-mcisok]');if(okb)okb.click();await T.wait(100);}
   if(window._errs.length>e0)out.errs=window._errs.slice(e0).join(' | ').slice(0,300);
   out.ok=!!(out.view.pictureChanged&&(d.bars.length||d.ser.length||d.zz||d.lsr||d.txt||out.view.pictureChanged));return out;};
+// the condition each standing study row hangs on
+T.flagPre=function(q){if(/^hvol\.hc\d\(/.test(q))return [['mode','sel','Heatmap']];let m=/^hvol\.((?:uc|dc)\d)\(col\)$/.exec(q);if(m)return [[m[1],'alpha','90']];if(/^hvol\.L1(On|W)\(/.test(q))return [['L1C','alpha','90']];if(/^hvol\.L1C\(col\)$/.test(q))return [['L1On','chk',true],['L1C','alpha','90']];return null;};
+// One drawing-dialog row that changed nothing in the sweep, checked on its own in the state where it must show:
+//  "Always show stats"  : a stat ticked and the drawing NOT selected (selected, the stats show anyway)
+//  a stat box           : the drawing in the middle of the view
+//  a fib level / value  : the fib squeezed so every level lies inside the view, the level ticked
+T.flagDraw=async function(pi,q){const m0=/^(.+?)\.(\w+) (data-mcd\w+)="([^"]*)"$/.exec(q);const out={flag:q};if(!m0){out.error='cannot read the flag';return out;}const t=m0[1],tab=m0[2],attr=m0[3],v=m0[4];
+  const P=()=>E('MC.P')[pi],m=E('mcMk')(P()),e0=window._errs.length;const d=T.mkD(P(),t,1,{});
+  if(E('MC_FIBD')[t]){const B=P().bars,lr=P().lr;let hi=-1e9,lo=1e9;for(let i=Math.max(0,Math.floor(lr.from));i<=Math.min(B.length-1,Math.ceil(lr.to));i++){hi=Math.max(hi,B[i].high);lo=Math.min(lo,B[i].low);}const mid=(hi+lo)/2,sp=(hi-lo)*0.035;d.p[0].v=mid-sp;d.p[1].v=mid;if(d.p[2])d.p[2].v=mid-sp*0.5;}
+  E('mcAddD')(P(),d);await T.wait(250);
+  const box=()=>document.querySelector('[data-mcddlg]');
+  const open=async()=>{E('mcDSel')({m:m,id:d.id});await T.wait(60);E('mcDDlg')();await T.wait(90);const tb=box()&&box().querySelector('[data-mcddt="'+tab+'"]');if(!tb)throw new Error('no '+tab+' tab');tb.click();await T.wait(70);};
+  const ok=async()=>{const b=box()&&box().querySelector('[data-mcddo]');if(b)b.click();await T.wait(90);};const desel=async()=>{E('mcDSel')(null);await T.wait(350);};
+  const fire=el=>{el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));};
+  const tick=async(sel,on)=>{const el=box()&&box().querySelector(sel);if(!el)throw new Error('no control '+sel);if(el.checked!==on){el.checked=on;fire(el);await T.wait(200);}};
+  const late=async(p0)=>{let p1=T.probe(pi);for(let k=0;k<8&&!T.diff(p0,p1).length;k++){await T.wait(200);p1=T.probe(pi);}return T.diff(p0,p1).length>0;};
+  try{let p0;
+    if(attr==='data-mcdk'&&v==='sa'){await open();await tick('[data-mcdstk="pr"]',true);await tick('[data-mcdk="sa"]',false);await ok();await desel();p0=T.probe(pi);await open();await tick('[data-mcdk="sa"]',true);await ok();await desel();out.changed=await late(p0);out.where='a stat ticked, the drawing not selected (selected, the stats show anyway)';}
+    else if(attr==='data-mcdstk'){await open();await tick('[data-mcdstk="'+v+'"]',false);p0=T.probe(pi);await tick('[data-mcdstk="'+v+'"]',true);out.changed=await late(p0);out.where='the drawing in the middle of the view, selected';}
+    else if(attr==='data-mcdfl'){await open();await tick('[data-mcdfl="'+v+'"]',false);p0=T.probe(pi);await tick('[data-mcdfl="'+v+'"]',true);out.changed=await late(p0);out.where='the fib squeezed so the level lies inside the view';}
+    else if(attr==='data-mcdflv'){await open();await tick('[data-mcdfl="'+v+'"]',true);p0=T.probe(pi);const el=box().querySelector('[data-mcdflv="'+v+'"]');el.value=String(Math.round((+el.value+0.07)*1000)/1000);fire(el);await T.wait(200);out.changed=await late(p0);out.where='the fib squeezed so the level lies inside the view, the level ticked';}
+    else out.error='no check written for this kind of control';
+  }catch(e){out.error=String(e.message||e);}
+  if(box())await ok();E('mcDSel')({m:m,id:d.id});await T.wait(40);E('mcDDel')();await T.wait(80);E('mcDSel')(null);
+  if(window._errs.length>e0)out.errs=window._errs.slice(e0).join(' | ').slice(0,300);return out;};
 // several flags of one study, the study switched off again at the end
 T.flagSet=async function(pi,k,list,opt){const r=[];const was=!!E('MC.cfg.ind')[k];const first={from:E('MC.P')[pi].lr.from,to:E('MC.P')[pi].lr.to};for(const it of list){try{r.push(await T.flagInd(pi,k,it[0],it[1],Object.assign({first:first},opt||{})));}catch(e){r.push({flag:k+'.'+it[0]+'('+it[1]+')',error:String(e.message||e)});}}
   if(!was&&E('MC.cfg.ind')[k]){E('mcInd')(k);await T.wait(200);}return r;};

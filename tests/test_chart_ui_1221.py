@@ -155,3 +155,27 @@ def test_previous_day_close_fetches_the_day_before():
     # every control let go as "needs the right bars on screen" is checked on its own on bars where it must show
     assert 'T.flagInd=async function' in open(os.path.join(d, 'flag.js'), encoding='utf-8').read()
     assert 'NOT SHOWN ANYWHERE' in open(os.path.join(d, 'sweep.js'), encoding='utf-8').read()
+
+
+def test_controls_that_draw_nothing_are_not_offered():
+    # sweep 12-21, the standing list re-checked row by row: 44 dialog rows changed nothing anywhere (width / style on marks with no
+    # line, an arrow end on the side of a ray / extended line that runs off the chart, the bar of a long / short stop, the
+    # coordinates of a screen-anchored text). They are no longer shown, in the box and on the floating bar.
+    assert "const MC_DNW={aup:1,adn:1,text:1,plabel:1,comment:1,bpat:1,ghost:1},MC_DNLS={aup:1,adn:1,text:1,plabel:1,comment:1,fcst:1},MC_DNC={long:1,short:1,prange:1,drange:1,dprange:1},mcDNoC=t=>!!MC_DNC[t]||String(t).indexOf('ic:')===0,mcDNoW=t=>!!MC_DNW[t]||String(t).indexOf('ic:')===0,mcDNoLs=t=>!!MC_DNLS[t]||String(t).indexOf('ic:')===0;" in HTML
+    assert "+(mcDNoW(d.t)?'':sel('w'," in HTML and "+(mcDNoLs(d.t)?'':sel('ls'," in HTML
+    assert "+(mcDNoW(d.t)?'':'<button type=\"button\" data-mcdpop=\"w\"" in HTML
+    assert "+(mcDNoLs(d.t)?'':'<button type=\"button\" data-mcdpop=\"ls\"" in HTML
+    assert "if(ln)body+=(d.t==='xline'?'':row('Line ends',sel('la'," in HTML and "+(d.t==='ray'?'':sel('ra'," in HTML
+    assert ".concat(d.t==='atext'?[]:[['coord','Coordinates']])" in HTML
+    assert "+((d.t==='hline'||((d.t==='long'||d.t==='short')&&i===2))?'':'<input type=\"number\" step=\"1\" data-mcdcb=" in HTML
+    # the paint code these rest on: an extended side draws no arrow end, the stop of a long / short has no bar of its own
+    assert "if(la&&!xl)mcArrowH(g,x2,y2,x1,y1,w);if(ra&&!xr)mcArrowH(g,x1,y1,x2,y2,w);" in HTML
+    d = os.path.join(ROOT, 'tools', 'chart_sweep')
+    fl = open(os.path.join(d, 'flag.js'), encoding='utf-8').read()
+    assert 'T.flagDraw=async function' in fl and 'T.flagPre=function' in fl
+    sw = open(os.path.join(d, 'sweep.js'), encoding='utf-8').read()
+    assert "T.flagDraw(pi,q)" in sw and 'aup|adn|text|plabel|comment' not in sw      # no standing list of dead rows any more
+    # long / short and the three range tools draw in fixed green / red: no line colour control
+    assert "MC_DNC={long:1,short:1,prange:1,drange:1,dprange:1}," in HTML and "row('Line',(mcDNoC(d.t)?'':sw('c',mcDCol(d.c)))" in HTML
+    assert "+(mcDNoC(d.t)?'':'<button type=\"button\" data-mcdpop=\"col\"" in HTML
+    assert "if(d.t==='dprange'||d.t==='prange'||d.t==='drange'){d={t:'measure',p:p,only:d.t,w:d.w};}" in HTML

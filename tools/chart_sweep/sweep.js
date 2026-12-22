@@ -15,16 +15,21 @@ T.sweepA=function(cfg){window._S={step:'start',r:{},eth:cfg.eth,tf:cfg.tf};const
     await step('ind',async()=>{const o=await T.indSweep(pi,cfg.ind||null,{});const L=left('ind',o);if(L.length){const ks=Array.from(new Set(L.map(q=>q.split('.')[0])));const o2=await T.indSweep(pi,ks,{});const s2=new Set(o2.noEffect);o.retried=L.length;o.noEffect=o.noEffect.filter(q=>L.indexOf(q)<0||s2.has(q));o.errors=(o.errors||[]).concat(o2.errors||[]);}
       // a control that changed nothing in the sweep view and is of a kind that needs the right bars on screen (a pivot level, a volume
       // class, a structure mark): each one is checked on its own, on bars where it must show. Only one that then changes the picture is let go.
-      {const V=(o.noEffect||[]).filter(q=>(T.VIEW.ind||[]).some(r=>r.test(q)));if(V.length){if(!T.flagInd)await T.load('flag');o.checked=[];const done=new Set();const P=()=>E('MC.P')[pi];const first={from:P().lr.from,to:P().lr.to};
-        const run=async(list,tag,f1)=>{for(const q of list){const m=/^(\w+)\.(\w+)\((\w+)\)$/.exec(q);if(!m)continue;const on0=!!E('MC.cfg.ind')[m[1]],ip0=JSON.stringify(P().ip||{});let r;try{r=await T.flagInd(pi,m[1],m[2],m[3],{first:f1,scan:true});}catch(e){r={error:String(e.message||e)};}
+      {if(!T.flagInd)await T.load('flag');const V=(o.noEffect||[]).filter(q=>(T.VIEW.ind||[]).concat(T.BASE.ind||[]).some(r=>r.test(q)));if(V.length){o.checked=[];const done=new Set();const P=()=>E('MC.P')[pi];const first={from:P().lr.from,to:P().lr.to};
+        const run=async(list,tag,f1)=>{for(const q of list){const m=/^(\w+)\.(\w+)\((\w+)\)$/.exec(q);if(!m)continue;const on0=!!E('MC.cfg.ind')[m[1]],ip0=JSON.stringify(P().ip||{});let r;try{r=await T.flagInd(pi,m[1],m[2],m[3],{first:f1,scan:true,pre:T.flagPre(q)});}catch(e){r={error:String(e.message||e)};}
             if(E('MC.isBox'))try{E('mcIsClose')(false);}catch(e){}P().ip=JSON.parse(ip0);if(!on0&&E('MC.cfg.ind')[m[1]])E('mcInd')(m[1]);else E('mcDrawAll')();await T.wait(250);
-            if(r.view&&r.view.pictureChanged){done.add(q);o.checked.push(q+': '+(f1&&r.first?r.first+'; ':'')+'picture changed at '+r.view.where+tag);}}};
+            if(r.view&&r.view.pictureChanged){done.add(q);o.checked.push(q+': '+(r.pre?'with '+r.pre+'; ':'')+(f1&&r.first?r.first+'; ':'')+'picture changed at '+r.view.where+tag);}}};
         await run(V,'',first);for(const tf of ['15m','1h']){const rest=V.filter(q=>!done.has(q));if(!rest.length||tf===cfg.tf)continue;await T.go(cfg.sym,tf,cfg.bar);await run(rest,' on a '+tf+' chart (no such bars loaded on '+cfg.tf+')',null);}
         await back();o.noEffect=o.noEffect.map(q=>done.has(q)?null:(V.indexOf(q)>=0?'NOT SHOWN ANYWHERE '+q:q)).filter(Boolean);}}
       return o;});
     await step('hv',()=>T.hvStep());
     await back();
-    await step('draw',async()=>{const o=await T.drawSweep(pi,cfg.draw||null,{});const L=left('draw',o);if(L.length&&L.length<60){const ks=Array.from(new Set(L.map(q=>q.split('.')[0])));const o2=await T.drawSweep(pi,ks,{});const s2=new Set(o2.noEffect);o.retried=L.length;o.noEffect=o.noEffect.filter(q=>L.indexOf(q)<0||s2.has(q));o.errors=(o.errors||[]).concat(o2.errors||[]);}return o;});
+    await step('draw',async()=>{const o=await T.drawSweep(pi,cfg.draw||null,{});const L=left('draw',o);if(L.length&&L.length<60){const ks=Array.from(new Set(L.map(q=>q.split('.')[0])));const o2=await T.drawSweep(pi,ks,{});const s2=new Set(o2.noEffect);o.retried=L.length;o.noEffect=o.noEffect.filter(q=>L.indexOf(q)<0||s2.has(q));o.errors=(o.errors||[]).concat(o2.errors||[]);}
+      // a dialog row that changed nothing: checked on its own in the state where it must show (flag.js); one that shows nowhere fails
+      {if(!T.flagDraw)await T.load('flag');const V=(o.noEffect||[]).filter(q=>(T.VIEW.draw||[]).concat(T.BASE.draw||[]).some(r=>r.test(q)));if(V.length){o.checked=[];const done=new Set();
+        for(const q of V){let r;try{r=await T.flagDraw(pi,q);}catch(e){r={error:String(e.message||e)};}if(r.changed){done.add(q);o.checked.push(q.replace(/ data-mcd/,' ').replace(/"/g,'')+': picture changed with '+r.where);}else if(r.error)(o.errors=o.errors||[]).push('flag check '+q+': '+r.error);}
+        o.noEffect=o.noEffect.map(q=>done.has(q)?null:(V.indexOf(q)>=0?'NOT SHOWN ANYWHERE '+q:q)).filter(Boolean);}}
+      return o;});
     await back();
     await step('mx',async()=>{if(!T.matrix)await T.load('matrix');const o=await T.matrix(pi,{list:cfg.mx||null});return {cells:o.cells,tools:o.tools,fails:o.fails,skip:o.skipped,tvN:o.tv.length};});
     await step('bar',async()=>{const o=await T.barSweep();delete o.tz;return o;});
@@ -81,13 +86,11 @@ const WL=[];T.sweepWL=WL;
 const SETC=['sessTo','src','lbgA','cd','pdcC','hlC','dow','dfmt','sle','pos','pnl','execLbl','extl','exec','alTag','alC','alAct','alSound','alVol','alHide','brk','brkC','ccs','ccsB','indI','indV','bgc','bgc2','border','tfmt'];
 // controls that are known to change nothing, each read in the code (listed for the owner: shown on tools they do not apply to, or
 // they need something that is not on this view)
-T.BASE={draw:[/^trend\.style data-mcdk="sa"/,/^ray\.style data-mcdk="(sa|ra)"/,/^xline\.style data-mcdk="(sa|la|ra)"/,/^arrow\.style data-mcdk="sa"/,
-  /^fib\.style data-mcdflv?="(7|8|9|10)"/,/^fibext\.style data-mcdflv?="(8|9|10|11|12)"/,/^bpat\.style data-mcdk="w"/,/^(long|short)\.coord data-mcdcb="2"/,/^fcst\.style data-mcdk="ls"/,/^ghost\.style data-mcdk="w"/,
-  /^(aup|adn|text|plabel|comment|ic:.*)\.style data-mcdk="(w|ls)"/,/^atext\.coord data-mcdc[bp]="0"/],
-  // heatmap volume: the Heatmap colours need Color Mode = Heatmap (hvStep checks them there); these Up / Down colours and the High line are fully see-through by default
+T.BASE={draw:[/^(trend|ray|xline|arrow)\.style data-mcdk="sa"/,/^fib\.style data-mcdflv?="(7|8|9|10)"/,/^fibext\.style data-mcdflv?="(8|9|10|11|12)"/],
+  // heatmap volume: the Heatmap colours need Color Mode = Heatmap; some Up / Down colours and the High line are fully see-through by default
   ind:[/^hvol\.hc\d\((col|alpha)\)$/,/^hvol\.(uc3|uc4|dc3)\(col\)$/,/^hvol\.L1(On\(chk\)|C\(col\)|W\(w\))$/]};
-// controls that need something on the view (a level inside the price range, a pattern in the bars, room for the text): each has been
-// seen working on another view; listed per sweep as 'viewdep'
+// rows that need the right bars or state on screen. NONE of these lists lets a row go any more: every row on them is checked on its
+// own by flag.js (T.flagInd / T.flagDraw) in the state where it must show, and is listed under 'checked' with its reason.
 T.VIEW={ind:[/^piv\.(R\d|S\d|P)(On|C|W)\(/,/^piv\.lbl\(/,/^smc\./,/^hvol\.(uc|dc)\d\(/,/^zz\.ext\(/,/^lrc\./,/^msb\./,/^lsr\./,/^vwapb\.B3/,/^piv\.(tf|back)\(/,/^svp\.va\(/,/^zz\.(dev|depth)\(/,/^ma\.short\(/],draw:[/^(trend|ray|xline|arrow)\.style data-mcdstk=/,/^fib\.style data-mcdflv?=/,/^fibext\.style data-mcdflv?=/],set:[]};
 T.sweepSum=function(){const R=(window._S||{}).r||{};const o={step:window._S.step,ms:{}};Object.keys(R).forEach(k=>{if(/_ms$/.test(k)){o.ms[k.slice(0,-3)]=Math.round(R[k]/1000);return;}let v=R[k];if(!v||typeof v!=='object'){o[k]=v;return;}const c={};if(k==='set'&&Array.isArray(v.noEffect)){v=Object.assign({},v,{noEffect:v.noEffect.filter(q=>SETC.indexOf(String(q).split('.')[1].split('=')[0])<0)});}if(T.BASE[k]&&Array.isArray(v.noEffect)){const b0=T.BASE[k],kn=q=>b0.some(r=>r.test(q));v=Object.assign({},v,{noEffect:v.noEffect.filter(q=>!kn(q)),known:v.noEffect.filter(kn).length});}if(T.VIEW[k]&&Array.isArray(v.noEffect)){const b1=T.VIEW[k],vd=q=>b1.some(r=>r.test(q));v=Object.assign({},v,{viewdep:v.noEffect.filter(vd).map(q=>q.replace(/ data-mcd/,' ').replace(/"/g,'')).join(' '),noEffect:v.noEffect.filter(q=>!vd(q))});}if(k==='set'&&T.E('prefs').theme==='paper'&&Array.isArray(v.noEffect))v=Object.assign({},v,{noEffect:v.noEffect.filter(q=>!/\.bgT=solid/.test(q))});if(k==='set'&&window._S.eth===false&&Array.isArray(v.noEffect))v=Object.assign({},v,{noEffect:v.noEffect.filter(q=>!/\.ethBg=/.test(q))});
     ['bad','errors','notStored','noOutput','noPaint','cancel','defaults','undo','skip','noEffect','also','fails'].forEach(f=>{if(Array.isArray(v[f])&&v[f].length)c[f]=v[f].length>40?v[f].slice(0,40).concat(['... '+v[f].length]):v[f];});

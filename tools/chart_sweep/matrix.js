@@ -27,7 +27,8 @@ const dk=(a,b)=>{const A=JSON.parse(a),B=JSON.parse(b),ks={};Object.keys(A).conc
 const fire=(el,ty)=>el.dispatchEvent(new Event(ty,{bubbles:true}));
 const pev=(ty,x,y,el)=>{(el||window).dispatchEvent(new PointerEvent(ty,{clientX:x,clientY:y,bubbles:true,cancelable:true,button:0,buttons:ty==='pointerup'?0:1,pointerId:1,pointerType:'mouse',isPrimary:true}));};
 // tools whose line is not drawn in the drawing's own colour, or that have no line (listed as TradingView differences, not failures)
-const NOLINE={long:1,short:1,dprange:1,prange:1,drange:1,ghost:1,bpat:1};
+const NOLINE={ghost:1,bpat:1};   // drawn in a dimmed shade of the line colour
+const NOCOL={long:1,short:1,dprange:1,prange:1,drange:1};   // fixed green / red: the page offers no line colour for them (nor for icons)
 T.matrix=async function(pi,opts){opts=opts||{};const out={cells:0,tools:0,fails:[],tv:[],skipped:[]};const P=()=>E('MC.P')[pi],m=E('mcMk')(P()),ms=opts.ms||50;
   const types=(opts.list||T.drawTypes()).filter(t=>t!=='erase');const get=id=>E('mcDGet')(m).find(x=>x.id===id),js=id=>JSON.stringify(get(id));
   const fail=(t,what)=>out.fails.push(t+': '+what);const bar=()=>document.querySelector('[data-mcdbar]');const stored=()=>{try{return localStorage.getItem('el_mc_draw_'+m)||'[]';}catch(e){return '[]';}};
@@ -44,8 +45,10 @@ T.matrix=async function(pi,opts){opts=opts||{};const out={cells:0,tools:0,fails:
       const slide=async(pop,v)=>{let b=bar().querySelector('[data-mcdpop="'+pop+'"]');if(!b)return false;if(E('MC.dpop')!==pop){b.click();await T.wait(ms);}const rg=bar().querySelector('[data-mcdpopbox] [data-mccpop]');if(!rg)return false;rg.value=v;fire(rg,'input');fire(rg,'change');await T.wait(ms);return true;};
       const hasBg=!!bar().querySelector('[data-mcdpop="bg"]');
       let a=js(id);const R0=T.cap(P(),get(id));
+      if((NOCOL[t]||icon)&&bar().querySelector('[data-mcdpop="col"]'))fail(t,'offers a line colour that draws nothing');
       if(await pick('col','#F23645')){cell(t,'toolbar line colour',a,js(id),['c'],true);R=T.cap(P(),get(id));const X=[242,54,69];
-        if(!icon&&!NOLINE[t]&&!R.s.concat(R.f).concat(R.t).some(q=>same(rgbOf(q.c),X)))fail(t,'line colour is stored but nothing is drawn in it');if(NOLINE[t])out.tv.push(t+': its line colour control changes nothing drawn (TradingView: own colours per part)');}
+        if(!icon&&!NOLINE[t]&&!R.s.concat(R.f).concat(R.t).some(q=>same(rgbOf(q.c),X)))fail(t,'line colour is stored but nothing is drawn in it');}
+      else if(NOCOL[t]||icon)out.tv.push(t+': no line colour control, drawn in fixed colours (TradingView: own colours per part)');
       else fail(t,'toolbar: no line colour picker');
       a=js(id);if(await slide('col',40)){cell(t,'toolbar line opacity',a,js(id),['o'],true);}
       // ---- toolbar: background on its own
