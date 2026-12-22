@@ -75,7 +75,7 @@ def call_llm(provider, system, user, model=None, api_key=None, max_tokens=2000):
             r = requests.post("https://api.anthropic.com/v1/messages", timeout=120,
                               headers={"x-api-key": api_key or "", "anthropic-version": "2023-06-01",
                                        "content-type": "application/json"},
-                              json={"model": model or "claude-sonnet-5-5",
+                              json={"model": model or "claude-sonnet-5-6",
                                     "max_tokens": max_tokens, "system": system,
                                     "messages": [{"role": "user", "content": user}]})
             if r.status_code != 200:
