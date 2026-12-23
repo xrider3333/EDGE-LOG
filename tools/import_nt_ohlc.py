@@ -24,6 +24,11 @@ DB      = os.path.join(ROOT, "optimizer_history.db")
 from augur_engine.master_write import write_master_csv  # noqa: E402
 from augur_engine import false_bar  # noqa: E402
 SRC_DIR = os.environ.get("EDGELOG_NT_OHLC", r"C:\EdgeLog\ohlc")
+# Board 336 (owner OK 12-23): the 1-second capture. The AddOn writes <ROOT>_1s.csv here; it stays a RAW file the chart
+# reads one day at a time (api/bars.py raw_1s_master). It is never registered as a master, or every 10 s rule would
+# cover it. The importer only runs the false-bar guard over its newest rows.
+RAW_1S_DIRS = [d for d in os.environ.get("EDGELOG_NT_1S", r"C:\EdgeLog\ohlc_addon").split(os.pathsep) if d]
+RAW_1S_TAIL_BYTES = 6 << 20      # ~100k rows, about two sessions: the importer runs every 15 minutes
 LOG     = os.path.join(os.path.dirname(os.path.abspath(__file__)), "import_nt_ohlc.log")
 
 
@@ -166,13 +171,14 @@ def fix_false_bars(new, path, inst, tf):
     """Take out bars that carry the session so far instead of 10 seconds (augur_engine/false_bar.py), before they
     reach the master, and in the capture file itself because api/paper.py reads that directly. Originals go to
     _false_bars.jsonl. A failure to rewrite the capture never stops the import: the frame is already clean."""
-    if tf != "10s" or not false_bar.flag(new).any():
+    period = {"10s": 10, "1s": 1}.get(tf)
+    if period is None or not false_bar.flag(new, period=period).any():
         return new
     one, p1 = None, os.path.join(UP, f"NOADJ_{inst}_1m_ETH.csv")
     if os.path.exists(p1):
         one = pd.read_csv(p1, usecols=["time", "open", "high", "low", "close", "volume"])
         one = one[one["time"] >= int(new["time"].min()) - 60]
-    fixed, changed = false_bar.rebuild(new, inst, one)
+    fixed, changed = false_bar.rebuild(new, inst, one, period=period)
     if not changed:
         return new
     for c in changed:
@@ -188,6 +194,42 @@ def fix_false_bars(new, path, inst, tf):
     return fixed
 
 
+def _tail_rows(path, nbytes=RAW_1S_TAIL_BYTES):
+    """The newest rows of a capture file (header kept), as a frame."""
+    import io
+    with open(path, "rb") as fh:
+        head = fh.readline()
+        size = fh.seek(0, 2)
+        start = max(len(head), size - nbytes)
+        fh.seek(start)
+        raw = fh.read()
+    if start > len(head):
+        raw = raw.split(b"\n", 1)[1] if b"\n" in raw else b""
+    if raw and not raw.endswith(b"\n"):
+        raw = raw.rsplit(b"\n", 1)[0] + b"\n" if b"\n" in raw else b""    # a row being written right now
+    return pd.read_csv(io.BytesIO(head + raw))
+
+
+def guard_raw_1s(dirs=None):
+    """False-bar guard over the 1-second capture files (no master, board 336). Returns {basename: rows fixed}."""
+    out = {}
+    for d in (RAW_1S_DIRS if dirs is None else dirs):
+        for f in sorted(glob.glob(os.path.join(d, "*_1s.csv"))):
+            inst = _root(f)
+            if os.path.getmtime(f) < datetime.now().timestamp() - 2 * 86400:
+                continue                                # not being written (e.g. the 08-09 NQ test)
+            try:
+                new = _tail_rows(f)
+                if new.empty or not is_nt_capture(new.columns):
+                    continue
+                before = new[["high", "low", "volume"]].to_numpy().copy()
+                fixed = fix_false_bars(new, f, inst, "1s")
+                out[os.path.basename(f)] = int((fixed[["high", "low", "volume"]].to_numpy() != before).any(axis=1).sum())
+            except Exception as e:
+                log(f"  1s guard skipped {os.path.basename(f)}: {type(e).__name__}: {e}")
+    return out
+
+
 def main():
     files = sorted(glob.glob(os.path.join(SRC_DIR, "*.csv")))
     if not files:
@@ -199,6 +241,8 @@ def main():
         inst, tf = _root(f), _tf(f)
         if not inst or not tf:
             log(f"  skip (can't parse name): {os.path.basename(f)}"); continue
+        if tf == "1s":
+            continue                                    # raw only, never a master (board 336): guard_raw_1s below
         new = pd.read_csv(f)
         if "time" not in new.columns or new.empty:
             log(f"  skip (no rows): {os.path.basename(f)}"); continue
@@ -263,6 +307,7 @@ def main():
                  1, src, "", sess))
             log(f"  NEW master {name}: {len(merged):,} rows, {d0}..{d1} -> {fn}")
     conn.commit(); conn.close()
+    guard_raw_1s([SRC_DIR] + RAW_1S_DIRS)
     _health_check(fresh)
     log("Done.")
 

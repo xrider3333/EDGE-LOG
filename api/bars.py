@@ -123,7 +123,7 @@ def _read_frame(m, path, st, key):
     rows = int(m.get("rows") or 0)
     bpr = (st.st_size / rows) if rows > 0 else 60.0
     tf = str(m.get("timeframe") or "1m")
-    per_day = {"10s": 8300, "1m": 1400, "5m": 280, "30m": 50}.get(tf, 1400)
+    per_day = {"1s": 50000, "10s": 8300, "1m": 1400, "5m": 280, "30m": 50}.get(tf, 1400)
     want = int(bpr * per_day * _TAIL_DAYS * 0.75) + 65536
     import io
     with open(path, "rb") as f:
@@ -401,8 +401,30 @@ def _fm(instrument, timeframe, session=None, source=None):
     return hit[k]
 
 
+# Board 336 (owner OK 12-23): 1-second bars. The NinjaTrader AddOn writes <ROOT>_1s.csv (config.txt "NQ 1s" / "ES 1s")
+# next to its 10 s files. It is a RAW file, never a registered master (the importer only guards it), and it is read one
+# day at a time by bisecting the file (_range_frame): ~50,000 bars a day, so no 200-day tail and no ready-made days
+# (the file grows every second while the market is open, so its key would never settle and would stall the 10 s ones).
+RAW_1S_DIR = os.environ.get("EDGELOG_NT_1S", r"C:\EdgeLog\ohlc_addon")
+RAW_1S_ROOT = {"MES": "ES", "MNQ": "NQ"}        # same prices as the full-size contract
+
+
+def raw_1s_master(instrument):
+    """A master-shaped dict for the raw 1-second capture of `instrument` (ES / NQ, MES / MNQ read those), or None."""
+    root = RAW_1S_ROOT.get(str(instrument or "").upper(), str(instrument or "").upper())
+    path = os.path.join(RAW_1S_DIR, f"{root}_1s.csv")
+    try:
+        size = os.path.getsize(path)
+    except OSError:
+        return None
+    return {"name": f"{root} 1s (NT capture, raw)", "filename": path, "instrument": root, "timeframe": "1s",
+            "source": "nt_capture_1s", "session": "eth", "rows": max(1, size // 56)}
+
+
 def _chart_master(instrument, timeframe, session, source=None):
     """The master a chart request reads: the named source, else the session's, else any session's."""
+    if str(timeframe) == "1s":
+        return raw_1s_master(instrument)
     m = ((_fm(instrument, timeframe, session, source) if source else None)
          or _fm(instrument, timeframe, session) or _fm(instrument, timeframe))
     if not m and str(instrument) in CHART_SPLIT_ADJUSTED_OK:
@@ -572,6 +594,10 @@ def _load_session_bars(root, payload, log=print) -> dict:
     pad_days = pad_sessions + 5
     date_from = (pd.Timestamp(trade_date) - pd.Timedelta(days=pad_days)).strftime("%Y-%m-%d")
     date_to = (pd.Timestamp(trade_date) + pd.Timedelta(days=pad_days)).strftime("%Y-%m-%d")
+    if str(timeframe) == "1s":
+        # board 336: ONE day per load (~50,000 bars), the same calendar day a 10 s pane shows.
+        pad_sessions = 0
+        date_from = date_to = pd.Timestamp(trade_date).strftime("%Y-%m-%d")
 
     if payload.get("agg") == "td" and sub_s is None and not payload.get("include_fresh"):
         fast = _td_fast(m, instrument, trade_date, pad_sessions, date_from, date_to)
