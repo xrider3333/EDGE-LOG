@@ -22,6 +22,7 @@ T.sweepA=function(cfg){window._S={step:'start',r:{},eth:cfg.eth,tf:cfg.tf};const
         await run(V,'',first);for(const tf of ['15m','1h']){const rest=V.filter(q=>!done.has(q));if(!rest.length||tf===cfg.tf)continue;await T.go(cfg.sym,tf,cfg.bar);await run(rest,' on a '+tf+' chart (no such bars loaded on '+cfg.tf+')',null);}
         await back();o.noEffect=o.noEffect.map(q=>done.has(q)?null:(V.indexOf(q)>=0?'NOT SHOWN ANYWHERE '+q:q)).filter(Boolean);}}
       return o;});
+    await step('live',async()=>{if(!T.liveSet)await T.load('live');return await T.liveSet();});
     await step('hv',()=>T.hvStep());
     await back();
     await step('draw',async()=>{const o=await T.drawSweep(pi,cfg.draw||null,{});const L=left('draw',o);if(L.length&&L.length<60){const ks=Array.from(new Set(L.map(q=>q.split('.')[0])));const o2=await T.drawSweep(pi,ks,{});const s2=new Set(o2.noEffect);o.retried=L.length;o.noEffect=o.noEffect.filter(q=>L.indexOf(q)<0||s2.has(q));o.errors=(o.errors||[]).concat(o2.errors||[]);}
@@ -57,6 +58,7 @@ T.sweepA=function(cfg){window._S={step:'start',r:{},eth:cfg.eth,tf:cfg.tf};const
     await step('oneS',async()=>{if(!T.oneS)await T.load('ones');const o=await T.oneS(cfg);try{E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);}catch(e){}return o;});
     await step('fast',async()=>{await T.laySweep(['1']);E('mcAct')(0);await T.go(cfg.sym,'5m',cfg.bar);return await T.fastStep(cfg);});
     await step('persist',async()=>{if(window._mcWs().in){await window._mcWsLeave();await T.ready(60000);}if(E('mcRlCur')()){E('mcRlSet')('');await T.wait(300);}return await T.persistSet(cfg.pv||0);});
+    {const okd=new Set([].concat((R.cond||{}).ok||[],(R.cond2||{}).ok||[],(R.live||{}).ok||[]).map(q=>String(q).replace(/\(.*$/,'')));((R.bar||{}).ok||[]).forEach(q=>okd.add(q==='ethto'?'sessTo':q));const L=((R.set||{}).noEffect||[]).filter(q=>{const k=String(q).split('.')[1].split('=')[0];return !okd.has(k)&&!(k==='bgT'&&E('prefs').theme==='paper')&&!(k==='ethBg'&&cfg.eth===false);});if(R.set&&L.length)R.set.bad=(R.set.bad||[]).concat(L.map(q=>'no step showed it: '+q));}
     R.errs=window._errs.slice(e0);window._S.step='done';return T.sweepSum();});};
 // fast clicking: bar sizes, layouts, markets and switches flipped with no pause; the last one wins and the bars are that market's
 T.fastStep=async function(cfg){const o={bad:[]};const bad=x=>o.bad.push(x);const e0=window._errs.length;const P=()=>E('MC.P')[E('MC.act')];

@@ -70,3 +70,9 @@ an item on another bar size ends on the item; a size picked by hand ends the 1m 
   `POST /cmd/sweep_1s {on}` to switch the stand-in file on or off). It looks for `raw1s/` and an empty `raw1s_none/` beside itself.
 - `mk1s.py <out dir> [source day] [day to carry]`: writes the stand-in `NQ_1s.csv` / `ES_1s.csv` from one day of the real 10 s capture.
   Never point it at `C:/EdgeLog/ohlc_addon`.
+
+## Settings that need a live bar or a firing alert (live.js, step live of the sweep)
+
+`T.liveSet()` holds the page clock inside the last bar and reads the countdown, checks where a bar ends against a table made by hand
+from the exchange hours, and fires a price alert to check its sound, volume and auto-hide. At the end of a sweep every chart setting
+that changed nothing in the settings pass must be named by a step that showed it; one that no step showed is a failure.

@@ -233,3 +233,20 @@ def test_the_first_read_of_a_market_stays_on_the_market_it_began_with():
     assert "catch(e){if(!brNotIn(e))throw e;delete brAnchor[key];}}" in blk
     sw = open(os.path.join(ROOT, 'tools', 'chart_sweep', 'sweep.js'), encoding='utf-8').read()
     assert "1m after the market flurry" in sw and sw.index("await step('oneS'") < sw.index("await step('fast'")
+
+
+def test_the_countdown_and_the_early_close_note_use_the_real_end_of_a_bar():
+    # it was bar start + bar size: a daily bar counted to midnight, a weekly one to Sunday night, a 1h half-day bar "ended" 13:30
+    assert "rem=nw==null?null:mcBarEnd(P,lb.time)-nw;" in HTML and "lb.time+n*60-nw" not in HTML
+    assert "const end=Math.round((mcBarEnd(P,B[li].time)-" in HTML
+    i = HTML.index("const mcSessEnd=(d,fut,eth)=>")
+    blk = HTML[i:HTML.index("const mcExtL=", i)]
+    assert "qbCloseMins(d)===780?(fut?795:780):(fut&&eth?1020:960)" in blk and "return t<c" not in blk and "t<c&&raw>c?c:raw" in blk
+
+
+def test_the_sweep_shows_every_setting_somewhere():
+    d = os.path.join(ROOT, 'tools', 'chart_sweep')
+    live = open(os.path.join(d, 'live.js'), encoding='utf-8').read()
+    assert 'T.liveSet=async function' in live and 'mcBarEnd' in live and 'alVol' in live
+    sw = open(os.path.join(d, 'sweep.js'), encoding='utf-8').read()
+    assert "await step('live'" in sw and 'no step showed it: ' in sw
