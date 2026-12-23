@@ -220,3 +220,16 @@ def test_the_sweep_has_a_1s_step():
     assert 'T.oneS=async function' in one and "/cmd/sweep_1s" in one and "max 3600" in one
     sw = open(os.path.join(d, 'sweep.js'), encoding='utf-8').read()
     assert "await step('oneS'" in sw and "'10s','1s','W'" in sw
+
+
+def test_the_first_read_of_a_market_stays_on_the_market_it_began_with():
+    # browseSrc.load: the newest-day walk used M() (the market NOW) for every step; a market picked mid-walk poisoned brAnchor
+    i = HTML.index("load:async(x,say)=>{const R=req(),inst=M()[0],key=inst+'|'+R.tf+'|'+R.sess,t0=Date.now();")
+    blk = HTML[i:HTML.index("finally{clearInterval(tk);}},", i)]
+    assert "const pay=(day,R)=>({instrument:inst,timeframe:R.tf,session:R.sess,entry_time:day+' 12:00',exit_time:null,pad_sessions:R.pad});" in blk
+    assert "M()[0]" not in blk.split("t0=Date.now();", 1)[1]
+    # same key order as the source's own pay(): the two must hit the same page-memory entry
+    assert "const pay=(day,R)=>({instrument:M()[0],timeframe:R.tf,session:R.sess,entry_time:day+' 12:00',exit_time:null,pad_sessions:R.pad});" in HTML
+    assert "catch(e){if(!brNotIn(e))throw e;delete brAnchor[key];}}" in blk
+    sw = open(os.path.join(ROOT, 'tools', 'chart_sweep', 'sweep.js'), encoding='utf-8').read()
+    assert "1m after the market flurry" in sw and sw.index("await step('oneS'") < sw.index("await step('fast'")
