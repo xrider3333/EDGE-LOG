@@ -1,5 +1,9 @@
 """Test server for the chart sweep: static files of the worktree + POST /cmd/get_bars answered by the worktree's api/bars.py
 reading the price masters of the shared checkout (read only)."""
+import os
+import os as _os
+_r=_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'raw1s')
+if _os.path.isdir(_r) and not _os.environ.get('CHART_SWEEP_NO_1S'):_os.environ['EDGELOG_NT_1S']=_r   # stand-in 1s capture for the sweep
 import sys, os, json, threading
 WT = sys.argv[1]; SHARED = sys.argv[2]; PORT = int(sys.argv[3])
 sys.path.insert(0, WT)
@@ -21,7 +25,7 @@ class H(SimpleHTTPRequestHandler):
             assert k in h
             h = h.replace(k, k + "window._mcEval=s=>eval(s);", 1)
             i = h.rindex("</body>")
-            h = h[:i] + '<script src="/tools/chart_sweep/stub.js"></script>' + h[i:]
+            h = h[:i] + '<script src="/_t/stub.js"></script>' + h[i:]
             out = h.encode("utf-8")
             self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out); return
         return super().do_GET()
@@ -32,6 +36,12 @@ class H(SimpleHTTPRequestHandler):
                 from api.bars import load_session_bars
                 with LOCK:
                     res = load_session_bars(WT, body, lambda *a, **k: None)
+            elif self.path.startswith("/cmd/sweep_1s"):
+                # the sweep's switch: the stand-in 1s capture file on, or no 1s file at all (the state before the capture line exists)
+                import api.bars as _b
+                _d = os.path.dirname(os.path.abspath(__file__))
+                _b.RAW_1S_DIR = os.path.join(_d, "raw1s" if body.get("on") else "raw1s_none")
+                res = {"ok": True, "dir": _b.RAW_1S_DIR, "has": sorted(os.listdir(_b.RAW_1S_DIR))}
             else:
                 res = {"ok": False, "error": "unsupported"}
         except Exception as e:

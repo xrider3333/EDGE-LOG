@@ -55,6 +55,7 @@ T.sweepA=function(cfg){window._S={step:'start',r:{},eth:cfg.eth,tf:cfg.tf};const
       E('mcClose')();await T.open();await T.laySweep([cfg.lay||'1']);return o;});
     await step('jsync',()=>T.jumpSync(cfg));
     await step('fast',async()=>{await T.laySweep(['1']);E('mcAct')(0);await T.go(cfg.sym,'5m',cfg.bar);return await T.fastStep(cfg);});
+    await step('oneS',async()=>{if(!T.oneS)await T.load('ones');const o=await T.oneS(cfg);try{E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);}catch(e){}return o;});
     await step('persist',async()=>{if(window._mcWs().in){await window._mcWsLeave();await T.ready(60000);}if(E('mcRlCur')()){E('mcRlSet')('');await T.wait(300);}return await T.persistSet(cfg.pv||0);});
     R.errs=window._errs.slice(e0);window._S.step='done';return T.sweepSum();});};
 // fast clicking: bar sizes, layouts, markets and switches flipped with no pause; the last one wins and the bars are that market's
@@ -64,7 +65,7 @@ T.fastStep=async function(cfg){const o={bad:[]};const bad=x=>o.bad.push(x);const
     if(r&&r.meta&&String(r.meta.master||'').indexOf(p.tf)<0)return;   // served from another bar size: not comparable here
     const q=r&&r.bars.find(x=>x.t.slice(0,16)===t.slice(0,16).replace('T',' '));if(!q)return;const real=Math.round((b.close-(b.ba||0))*100)/100;if(Math.abs(real-q.c)>0.011)bad(tag+': '+p.sym+' '+p.tf+' bar '+t.slice(0,16)+' closes '+real+', the price file says '+q.c);};
   if(E('mcRlCur')()){E('mcRlSet')('');await T.wait(200);}
-  for(const tf of ['1m','5m','15m','1h','D','5m','10s','W','30m','M','2h','5m']){E('mcSetTf')(tf);await T.wait(12);}if(await T.ready(120000)==='TIMEOUT')bad('bar sizes: did not settle '+JSON.stringify(T.st().panes[E('MC.act')]));if(P().tf!=='5m')bad('bar sizes: ended on '+P().tf);await own('after bar sizes');
+  for(const tf of ['1m','5m','15m','1h','D','5m','10s','1s','W','30m','M','1s','2h','5m']){E('mcSetTf')(tf);await T.wait(12);}if(await T.ready(120000)==='TIMEOUT')bad('bar sizes: did not settle '+JSON.stringify(T.st().panes[E('MC.act')]));if(P().tf!=='5m')bad('bar sizes: ended on '+P().tf);await own('after bar sizes');
   for(const k of ['4','1','6','2','9','3','1']){const b=Q('[data-mclay="'+k+'"]');if(b)b.click();await T.wait(15);}if(await T.ready(120000)==='TIMEOUT')bad('layouts: did not settle');if(E('MC.cfg.lay')!=='1'||E('mcVis')().length!==1)bad('layouts: ended on '+E('MC.cfg.lay')+' with '+E('mcVis')().length+' panes');await own('after layouts');
   for(const sy of ['NQ','ES','MNQ','RTY','QQQ','YM','MES',cfg.sym]){E('mcSetSym')(sy);await T.wait(15);}if(await T.ready(120000)==='TIMEOUT')bad('markets: did not settle');if(P().sym!==cfg.sym)bad('markets: ended on '+P().sym);await own('after markets');
   const eth0=E('MC.cfg.eth'),adj0=E('baOn')();for(let k=0;k<4;k++){Q('[data-mceth]').click();await T.wait(10);}for(let k=0;k<4;k++){E('mcAdj')();await T.wait(10);}for(const m of ['log','pct','log','pct']){E('mcPs')(m);await T.wait(10);}

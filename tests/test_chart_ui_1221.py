@@ -179,3 +179,44 @@ def test_controls_that_draw_nothing_are_not_offered():
     assert "MC_DNC={long:1,short:1,prange:1,drange:1,dprange:1}," in HTML and "row('Line',(mcDNoC(d.t)?'':sw('c',mcDCol(d.c)))" in HTML
     assert "+(mcDNoC(d.t)?'':'<button type=\"button\" data-mcdpop=\"col\"" in HTML
     assert "if(d.t==='dprange'||d.t==='prange'||d.t==='drange'){d={t:'measure',p:p,only:d.t,w:d.w};}" in HTML
+
+
+# -- bug sweep 12-23 (v98.13 added the 1s size): jumps between bar sizes, the 1m stand-in, the empty 1s chart ------------------
+
+def test_a_jump_to_an_item_drops_the_keep_my_place_step_of_the_size_change():
+    # mcSetTf keeps a parked chart on its place after the new size has loaded; cnGo (note / trade jump) must win over it
+    assert "const kt=P.kpTok=(P.kpTok||0)+1;const keep=()=>{if(P.kpTok!==kt)return;P.kpAt=Date.now();" in HTML
+    assert "if(P.tf!==x.tf){mcSetTf(x.tf);P.kpTok=(P.kpTok||0)+1;}" in HTML
+
+
+def test_a_size_picked_by_hand_ends_the_1m_stand_in():
+    # P.tfWas (the size a 1m stand-in day stands for) stayed set when a size was picked: tf === tfWas, and the next day the
+    # capture does not hold gave a red line, not 1m bars
+    assert "if(TFMIN[tf]>=b){P.tfAsk=null;P.tfWas=null;}if(TFMIN[tf]<b||P.tf===tf)return;" in HTML
+
+
+def test_a_1s_chart_with_no_capture_is_a_plain_empty_state(tmp_path, monkeypatch):
+    plain = ("if(P.tf==='1s'&&/^no master|has no bars in the padded window/.test(em))"
+             "{P.busy=false;P.loaded=true;P.err='';mcMsg(P);mcInfo();return;}")
+    assert plain in HTML and HTML.index(plain) < HTML.index("if(rn<3&&!mcNotHeld(em)){")      # before the retries
+    assert "(P.tf==='1s'?'no '+esc(P.sym)+' 1s bars yet':'no '+esc(P.sym)+' bars came back from your PC')+rt" in HTML
+    # the reader's two answers the page keys on
+    from api import bars as B
+    monkeypatch.setattr(B, "RAW_1S_DIR", str(tmp_path))
+    pay = {"instrument": "NQ", "timeframe": "1s", "session": "eth", "entry_time": "2026-12-22 12:00", "pad_sessions": 0}
+    r = B.load_session_bars(ROOT, dict(pay), lambda *a, **k: None)
+    assert r["ok"] is False and r["error"].startswith("no master")
+    rows = ["time,open,high,low,close,volume,delta,buy_vol,sell_vol,tick_count,rt"]
+    t0 = 1797345000 // 60 * 60                                  # 2026-12-15 ET (tests/test_bars_1s.py)
+    rows += ["%d,7075,7075.5,7074.5,7075.25,20,0,10,10,15,1" % (t0 + i + 1) for i in range(600)]
+    (tmp_path / "NQ_1s.csv").write_text("\n".join(rows) + "\n")
+    r = B.load_session_bars(ROOT, dict(pay), lambda *a, **k: None)
+    assert r["ok"] is False and "has no bars in the padded window" in r["error"]
+
+
+def test_the_sweep_has_a_1s_step():
+    d = os.path.join(ROOT, 'tools', 'chart_sweep')
+    one = open(os.path.join(d, 'ones.js'), encoding='utf-8').read()
+    assert 'T.oneS=async function' in one and "/cmd/sweep_1s" in one and "max 3600" in one
+    sw = open(os.path.join(d, 'sweep.js'), encoding='utf-8').read()
+    assert "await step('oneS'" in sw and "'10s','1s','W'" in sw

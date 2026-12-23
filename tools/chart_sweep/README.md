@@ -58,3 +58,15 @@ A control that changes nothing in the sweep view (a far pivot level, a volume cl
 not let go on a list. `T.flagInd(pane, study, key, type)` changes that one control, finds bars where it must show (a changed bar, a
 line inside the candles, or the level brought onto the price scale with a see-through helper line), and only a picture that changes
 there clears it. The sweep lists each one under `checked` with its reason; one that shows nowhere is reported as a failure.
+
+## 1-second bars (ones.js, step oneS of the sweep)
+
+`T.oneS(cfg)` checks the 1s size both ways: with no capture file (a plain "no NQ 1s bars yet" line at once, no red line, every other
+size fine after it) and with a one-day stand-in file (one day loaded, bars 1 s apart, at most 3,600 on screen, a drawing paints, session
+and ADJ switches, a jump to a day with no 1s bars shows 1m bars and comes back). It also holds the two jump faults of 12-23 (a jump to
+an item on another bar size ends on the item; a size picked by hand ends the 1m stand-in).
+
+- `srv.py <worktree> <shared checkout> <port>`: the test server (worktree page + stub, `get_bars` from the worktree reader, and
+  `POST /cmd/sweep_1s {on}` to switch the stand-in file on or off). It looks for `raw1s/` and an empty `raw1s_none/` beside itself.
+- `mk1s.py <out dir> [source day] [day to carry]`: writes the stand-in `NQ_1s.csv` / `ES_1s.csv` from one day of the real 10 s capture.
+  Never point it at `C:/EdgeLog/ohlc_addon`.
