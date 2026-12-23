@@ -167,3 +167,129 @@ def test_both_indexes_are_covered():
     s = doc_src()
     assert "'trades'" in s and "'board'" in s and "'both'" in s
     assert 'trades_index' in s and 'board_index' in s
+
+
+# ───────────────────────────────── the audit, actually run ─────────────────────────────────
+# Every test above reads the page's text. This one lifts the audit out of index.html and RUNS it
+# (board 12-22, "tests that read code but never run it"): a text check keeps passing when the
+# logic is wrong, as long as the words are still there. No browser: the audit only needs a
+# collection to ask, an index to compare with and somewhere to leave its mark, and all three are
+# stubbed below. Needs a node binary - PATH first, then the one the playwright package carries.
+_HARNESS = r'''
+const calls={fallback:[],marks:[],warns:[]};
+let scenario={};
+const console={warn:function(){calls.warns.push(Array.prototype.join.call(arguments,' '));},log:function(){}};
+const window={};
+function mkCol(rows){return {orderBy:function(f){return {limit:function(){return {get:function(){
+  const r=rows[f];
+  if(r==='refuse')return Promise.reject(new Error('quota'));
+  if(!r)return Promise.resolve({empty:true,docs:[]});
+  return Promise.resolve({empty:false,docs:[{id:r.id,data:function(){const o={};o[f]=r.stamp;return o;}}]});
+}};}};}};}
+const db={collection:function(){return {doc:function(uid){return {collection:function(name){
+  if(name==='trades')return mkCol(scenario.rows);
+  return {doc:function(d){return {set:function(o,opt){calls.marks.push({doc:d,o:o,opt:opt});return Promise.resolve();}};}};
+}};}};}};
+//__GUARD__
+(async function(){
+  const out={};
+  const cases=JSON.parse(process.argv[2]);
+  for(const c of cases.audit){
+    calls.fallback=[];calls.marks=[];
+    scenario={rows:c.rows};
+    if(c.ts)scenario.rows[c.ts].stamp=(function(iso){return {toDate:function(){return new Date(iso);}};})(scenario.rows[c.ts].stamp);
+    window._tixAuditing=false;window._tixStale='unset';
+    window._tixRows=c.held;
+    window._tixFallback=function(why){calls.fallback.push(why);};
+    _tixAudit('u1',{updated_at:c.at});
+    await new Promise(function(r){setTimeout(r,25);});
+    out[c.name]={fallback:calls.fallback.slice(),marks:calls.marks.slice(),stale:window._tixStale,auditing:window._tixAuditing};
+  }
+  for(const c of cases.behind){
+    out[c.name]=await _ixBehind(mkCol(c.rows),c.stamps,function(id){return !!c.held[id];},_ixMs(c.at));
+  }
+  process.stdout.write(JSON.stringify(out));
+})().catch(function(e){process.stderr.write(String(e&&e.stack||e));process.exit(1);});
+'''
+
+
+def _node():
+    import shutil
+    n = shutil.which('node')
+    if n:
+        return n
+    try:
+        import playwright
+        for name in ('node.exe', 'node'):
+            p = os.path.join(os.path.dirname(playwright.__file__), 'driver', name)
+            if os.path.isfile(p):
+                return p
+    except Exception:
+        pass
+    return None
+
+
+def test_the_audit_really_blocks_a_hidden_trade_and_allows_a_healthy_index(tmp_path):
+    import json
+    import subprocess
+    import pytest
+    node = _node()
+    if not node:
+        pytest.skip('no node binary on this machine - the audit cannot be executed here')
+    s = src()
+    guard = (s[s.index('function _ixMs('):s.index('function _tixFetch(')]
+             + '\n' + s[s.index('function _tixAudit('):s.index('window._tixOnHead=')])
+    AT = '2026-12-22T15:00:00Z'                      # when the index was last written
+    held = {'a': 1}                                  # the one trade the index knows
+    old = {'id': 'a', 'stamp': '2026-12-22T14:00:00Z'}
+    cases = {'audit': [
+        # MUST ALLOW: the newest row by every stamp is known and older than the index
+        {'name': 'healthy', 'at': AT, 'held': held, 'rows': {'createdAt': old, 'date': old, 'updatedAt': old}},
+        # MUST BLOCK: a trade the index has never heard of (an old writer told no index)
+        {'name': 'unknown', 'at': AT, 'held': held,
+         'rows': {'createdAt': {'id': 'zz', 'stamp': '2026-12-22T14:30:00Z'}, 'date': old, 'updatedAt': old}},
+        # MUST BLOCK: a known trade edited after the index was written (board 212), Firestore timestamp
+        {'name': 'edited_after', 'at': AT, 'held': held, 'ts': 'updatedAt',
+         'rows': {'createdAt': old, 'date': old, 'updatedAt': {'id': 'a', 'stamp': '2026-12-22T15:10:00Z'}}},
+        # MUST ALLOW: a sync writes the row, then the index a moment later (inside the 90 s allowance)
+        {'name': 'inside_skew', 'at': AT, 'held': held,
+         'rows': {'createdAt': {'id': 'a', 'stamp': '2026-12-22T15:01:00Z'}, 'date': old, 'updatedAt': old}},
+        # MUST ALLOW: a refused probe is not evidence of staleness
+        {'name': 'refused', 'at': AT, 'held': held,
+         'rows': {'createdAt': 'refuse', 'date': 'refuse', 'updatedAt': 'refuse'}},
+        # MUST ALLOW: an empty journal
+        {'name': 'empty', 'at': AT, 'held': {}, 'rows': {}},
+    ], 'behind': [
+        # the board's stamps, date-only: today's date is not newer than an index written today...
+        {'name': 'day_same', 'at': AT, 'held': held, 'stamps': ['updated_at', 'date'],
+         'rows': {'date': {'id': 'a', 'stamp': '2026-12-22'}}},
+        # ...tomorrow's is
+        {'name': 'day_after', 'at': AT, 'held': held, 'stamps': ['updated_at', 'date'],
+         'rows': {'date': {'id': 'a', 'stamp': '2026-12-23'}}},
+    ]}
+    js = tmp_path / 'guard_run.js'
+    js.write_text(_HARNESS.replace('//__GUARD__', guard), encoding='utf-8')
+    r = subprocess.run([node, str(js), json.dumps(cases)], capture_output=True, text=True,
+                       encoding='utf-8', timeout=60)
+    assert r.returncode == 0, r.stderr[-800:]
+    out = json.loads(r.stdout)
+
+    for name in ('healthy', 'inside_skew', 'refused', 'empty'):
+        o = out[name]
+        assert o['fallback'] == [] and o['marks'] == [] and o['stale'] is None, (name, o)
+        assert o['auditing'] is False, "the once-per-load latch is released"
+
+    u = out['unknown']
+    assert u['fallback'] == ['index behind: the index has never heard of zz'], u
+    assert u['stale'] == 'the index has never heard of zz'
+    assert len(u['marks']) == 1, "one write, only when something is actually wrong"
+    m = u['marks'][0]
+    assert m['doc'] == 'trades_index' and m['opt'] == {'merge': True}
+    assert m['o']['stale'] and 'zz' in m['o']['stale_why']
+
+    e = out['edited_after']
+    assert e['fallback'] == ['index behind: a was written after the index (updatedAt)'], e
+    assert len(e['marks']) == 1 and e['marks'][0]['doc'] == 'trades_index'
+
+    assert out['day_same'] is None
+    assert out['day_after'] == 'a was written after the index (date)'
