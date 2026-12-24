@@ -1,9 +1,10 @@
 r"""tools/nt_incomplete_alert.py -- one phone note when a NinjaTrader paper strategy that should run does not
 (owner yes 2026-12-24 11:58: "Phone alert when a NinjaTrader paper strategy stops running?").
 
-WHY. From 2026-12-22 07:51 MST NOISE and ENGU-Q were gone from NinjaTrader. The NT8 sweep's note said "down since
-11:09" (it reads only the last 400 log lines, so the start slides forward), repeated daily, and did not say that the
-strategies must be added again by hand. This is now the ONE phone owner of that problem: the sweep keeps it in its
+WHY. From 2026-12-22 07:51 MST NOISE and ENGU-Q could not be found in NinjaTrader. The NT8 sweep's note said "down
+since 11:09" (it reads only the last 400 log lines, so the start slides forward), repeated daily, and did not say what
+to do. "Cannot be found" is not "deleted": the tools see the strategies only while the Control Center shows its
+Strategies tab, so the note says to look there first (adding them twice would trade twice). This is now the ONE phone owner of that problem: the sweep keeps it in its
 result file and inbox post, off the phone (tools/nt8_freshness_sweep.push_items).
 
 HOW IT KNOWS. The watchdog (nt_recover.ps1) writes to <EDGELOG_HOME>\nt_recover.log every 3 minutes. This tool reads
@@ -150,8 +151,8 @@ def note(st, test=False):
         problem = "%s stopped %s and %s for you: a paper position is open" % (who, since, "wait" if many else "waits")
         do = "open NinjaTrader and look at the open position"
     elif recent("gone_at"):
-        problem = "%s %s gone from NinjaTrader since %s" % (who, "are" if many else "is", since)
-        do = "add %s to the Strategies tab again by hand" % ("them" if many else "it")
+        problem = "%s cannot be found in NinjaTrader since %s" % (who, since)
+        do = "open the Strategies tab in NinjaTrader. Add %s again only if not listed there" % ("them" if many else "it")
     else:
         problem = "%s stopped %s and %s not start again by %s" % (who, since, "do" if many else "does", "themselves" if many else "itself")
         do = "open NinjaTrader and check the Strategies tab"
