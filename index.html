@@ -15490,7 +15490,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
   // the queue. The answer for a day more than a week old is remembered for 10 minutes and given back as the same error, with no
   // request. A recent day is never remembered: its bars can still arrive. The error comes back after 10 ms, not at once: given back at
   // once, a weekly chart opened the second time showed 73 bars where the first time showed 56 (the draw order follows the read order).
-  const brMiss=new Map(),BR_MISS_MS=600000,brToday=new Map();
+  const brMiss=new Map(),BR_MISS_MS=600000;const brToday=new Map();
   const brGet=(p,td)=>{const k=JSON.stringify(p)+(td?'#td':'');
     {const m=brMiss.get(k);if(m){if(Date.now()-m[1]<BR_MISS_MS){brMiss.hit=(brMiss.hit|0)+1;return new Promise((_r,rej)=>setTimeout(()=>rej(new Error(m[0])),10));}brMiss.delete(k);}}
     // the 1s file grows every second and the 1s size opens on today: a read of today is kept 20 s (panes share it), then asked again
