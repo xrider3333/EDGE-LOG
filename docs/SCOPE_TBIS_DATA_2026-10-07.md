@@ -83,10 +83,11 @@ split-adjusted library masters scan clean (price-only and with the volume test).
   - `tools/refresh_noadj_yahoo.py` (the 17:25 ET box push runs it first): restates the last 3 days from Yahoo but never a
     row whose source starts `nt_`.
   - `tools/nt_daily_splice.py` (rebuilt 2026-12-24; between 10-16 and then it never ran, so 10-16 .. 12-24 are Yahoo's):
-    for every session from 2026-12-28 on that is not NinjaTrader's yet, up to a week back, it replaces open / high / low /
-    close of the day's own bars in the six NQ `db_noadj_rth` masters from `NQ_daily_<date>.csv`; no bar added, volume stays.
-    It runs AFTER the evening refresh and the box push (15:05 Arizona) and reads the files back. It is not scheduled until
-    the owner's yes.
+    for every session from 2026-12-28 on that is not NinjaTrader's yet, up to a week back, it puts the day's bars (price and
+    volume, up to 20 minutes Yahoo left out included) from `NQ_daily_<date>.csv` into the 1m and 5m NQ `db_noadj_rth`
+    masters, tag `nt_hist_splice`; 2/15/30/60m are then rebuilt from those two by `refresh_resampled_masters.py`, the
+    ADJ/FADJ twins after that. It runs AFTER the evening refresh and the box push (15:05 Arizona) and reads the files back.
+    It is not scheduled until the owner's yes.
   - `tools/refresh_resampled_masters.py` (nightly): re-derives 15m/30m/60m/2m from their parents and STOPS for any master
     whose settled bars no longer reproduce. After any splice or repair of a parent, dry-run it and expect PASS everywhere
     (2026-10-15: the 06-30 stub repair had stopped all six 15m/30m/60m masters; fixed with
