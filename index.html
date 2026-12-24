@@ -15989,7 +15989,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
       else if(b.hasAttribute('data-mcclear'))mcClear();
       else if(b.hasAttribute('data-mcshot'))mcShot();
       else if(b.hasAttribute('data-mcsetb'))mcSetOpen();
-      else if(b.hasAttribute('data-mcwl')){if(MC.ws)mcRlSet('wl');else{MC.cfg.wl=!MC.cfg.wl;mcSave();mcLayApply();mcCtl();}}
+      else if(b.hasAttribute('data-mcwl')){if(MC.ws)mcRlSet('wl');else{MC.cfg.wl=!MC.cfg.wl;mcSave();mcLayApply();mcCtl();if(MC.cfg.wl)mcWlNew(Object.keys(BR_SYMS),true);}}
       else if(b.hasAttribute('data-mcadj'))mcAdj();
       else if(b.hasAttribute('data-mcwsx'))mcWsLeave();
       else if(a.mctrgo){mcWsGo('t',a.mctrgo);}else if(b.hasAttribute('data-mctrall')){MC.trAll=!MC.trAll;mcRlDraw(2);}
@@ -17563,7 +17563,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
   const mcWlQ=async(k,fr)=>{const M=BR_SYMS[k],fut=!M[1],rd=async(tf,o)=>{const S=browseSrc(k,tf,o);S.ethF=()=>true;S.setTf(tf);let g=null;if(fr){try{g=await S.fresh('');}catch(_e){}}
         if(!g||!Object.keys(g.days||{}).length)g=await S.load({},()=>{});return (g&&g.days)||{};};
     const L=await Promise.all([rd('D',{rth:true})].concat(fut?[rd('5m').catch(()=>null)]:[],fut&&M[2]&&window._elLocal?[rd('10s').catch(()=>null)]:[]));
-    if(fut&&mcAlive())mcVis().forEach(P=>{if(P.src&&P.src.browse&&P.loaded&&BR_SYMS[P.sym]&&BR_SYMS[P.sym][0]===M[0]&&(TFMIN[P.tf]||1)<1440)L.push(P.days);});
+    if(mcAlive())mcVis().forEach(P=>{if(P.src&&P.src.browse&&P.loaded&&BR_SYMS[P.sym]&&BR_SYMS[P.sym][0]===M[0]&&(TFMIN[P.tf]||1)<1440)L.push(P.days);});
     let nw=null;const cl={};L.forEach(D=>{Object.keys(D||{}).forEach(d=>{const B=D[d].bars||[],E=fut?(D[d].ext||[]):[],b=B[B.length-1],e=E[E.length-1];
         if(b&&(!cl[d]||b.t>cl[d].t))cl[d]={t:b.t,c:+b.c};[b,e].forEach(x=>{if(x&&(!nw||x.t>nw.t))nw={t:x.t,c:+x.c};});});});
     if(!nw)return null;const d=nw.t.slice(0,10),td=fut&&minOf(nw.t)>=1080?addDay(d,1):d,p=Object.keys(cl).filter(x=>x<td).sort().pop();
@@ -17590,7 +17590,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     //   belongs to a chart that is gone: stop, never write into the new one (was an uncaught 'setting YM' error on a quick close)
     const wq=MC.wlq;
     for(const k of syms){if(!mcAlive()||MC.wlq!==wq)return;if(wq[k]&&(wq[k].last!=null||wq[k].err))continue;
-      let v;try{v=await mcWlQ(k)||{err:true};}catch(_e){v={err:true};}
+      let v;try{v=await mcWlQ(k,true)||{err:true};}catch(_e){v={err:true};}
       if(!mcAlive()||MC.wlq!==wq)return;
       wq[k]=v;paint();}
     MC.wlBusy=false;};
@@ -19071,7 +19071,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
       const end=m=>(day&&m+1<B.length)?B[m+1].time:B[m].time+n*60;if(sw<=B[0].time||sw>=end(B.length-1))return;
       let lo=0,hi=B.length-1;while(lo<hi){const m=(lo+hi)>>1;if(end(m)>sw)hi=m;else lo=m+1;}if(lo>=1&&v.indexOf(lo)<0)v.push(lo);});
     P.ccsC={B:B,n:B.length,r:R.length,tf:P.tf,v:v};return v;};
-  const mcAdj=()=>{if(!mcAlive())return;MC.cfg.adj=!baOn();mcSave();const on=baOn();MC.P.forEach(P=>{const ch=baHas(P.days);baSet(P.days,on);if(P.chart&&P.el&&P.el.style.display!=='none'){if(ch)mcDraw(P,'stay');else mcMkDraw(P);P.dirty=true;}});mcCtl();   // a pane with no adjusted bar keeps its candles: only its trade lines can move
+  const mcAdj=()=>{if(!mcAlive())return;MC.cfg.adj=!baOn();mcSave();const on=baOn();MC.P.forEach(P=>{const ch=baHas(P.days);baSet(P.days,on);if(P.chart&&P.el&&P.el.style.display!=='none'){if(ch)mcDraw(P,'stay');else mcMkDraw(P);P.dirty=true;}});mcCtl();mcWlNew(Object.keys(BR_SYMS));   // a pane with no adjusted bar keeps its candles: only its trade lines can move
     mcToast(on?'ADJ on: back-adjusted, contract switches taken out':'ADJ off: real traded prices');};
   window._mcAdj=()=>{mcAdj();return baOn();};
   const mcEthTo=all=>{if(!mcAlive())return;MC.cfg.ethAll=!!all;if(all){const nv=mcEthP(MC.P[MC.act]);MC.cfg.eth=nv;MC.P.forEach(Q=>mcEthOne(Q,nv));}mcSave();mcCtl();mcRBar();};
