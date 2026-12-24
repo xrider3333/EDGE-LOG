@@ -342,3 +342,61 @@ def test_main_real_run_writes_and_second_run_is_a_noop(paths, capsys):
     capsys.readouterr()
     assert R.main(["--sym", "NQ", "--ohlc-dir", str(master.parent)]) == 0
     assert "nothing to change" in capsys.readouterr().out
+
+
+# -- an answer from another hour ------------------------------------------------------------------------
+def _night(n=60, shift=0, **kw):
+    """n bars whose volumes never repeat within an hour, the answer `shift` bars late."""
+    return [_row(i, vol=50 + 7 * ((i + shift) % 90), delta=0, buy=0, sell=0, ticks=0, **kw) for i in range(n)]
+
+
+def _answer(n=60, shift=0, first=0):
+    out = []
+    for i in range(first, n):
+        v = 50 + 7 * ((i + shift) % 90)
+        out.append(_row(i, vol=v, delta=0, buy=v // 2, sell=v - v // 2, ticks=v, rt=4))
+    return out
+
+
+def test_an_answer_one_hour_off_changes_nothing_at_all(paths, capsys):
+    """22 December 2026: NinjaTrader's answer for the night of the 20th was one hour early. Every price was within the limit."""
+    master, side, backups = paths
+    _write(master, _night())
+    _write(side, _answer(shift=40) + [_row(99, vol=70, buy=35, sell=35, ticks=70, rt=4)])
+    before = master.read_bytes()
+    with pytest.raises(R.OtherHour):
+        _run(master, side, backups)
+    assert R.main(["--master", str(master), "--sidecar", str(side)]) == 4 and "another hour" in capsys.readouterr().err
+    assert master.read_bytes() == before and not backups.exists()
+    _write(side, _answer())
+    assert _run(master, side, backups)["repaired"] == 60                           # the right answer still goes in
+
+
+def test_a_short_stretch_is_not_judged_by_its_hour(paths):
+    master, side, backups = paths
+    _write(master, _night(R.HOUR_MIN_BARS - 1))
+    _write(side, _answer(R.HOUR_MIN_BARS - 1, shift=40))
+    assert _run(master, side, backups)["repaired"] == R.HOUR_MIN_BARS - 1
+
+
+def test_rows_that_still_do_not_add_up_are_counted_apart(paths, monkeypatch):
+    monkeypatch.setattr(R, "ADDS_UP_SINCE", T0)
+    master, side, backups = paths
+    _write(master, [_counted_twice(0, 1), _row(1, buy=10, sell=10, ticks=9, rt=1)])
+    _write(side, [_row(0, vol=60, buy=30, sell=30, ticks=9, rt=4), _row(1, buy=10, sell=10, ticks=9, rt=4)])
+    st = _run(master, side, backups)
+    assert (st["still_off"], st["skip_has_flow"], st["repaired"]) == (1, 1, 0)
+    assert "still not the volume: 1 bars" in R.summarize("NQ", st, 0, False, str(side))
+
+
+def test_the_first_backup_of_each_of_the_last_three_days_stays(tmp_path):
+    b = tmp_path / "b"
+    b.mkdir()
+    for day in ("20201221", "20201222", "20201223", "20201224"):
+        for h in range(9):
+            (b / f"NQ_10s.csv.pre-repair-{day}-14{h:02d}00").write_text("x")
+    R._backup(str(tmp_path / "NQ_10s.csv"), b"x", str(b))
+    left = {p.name.split("repair-")[1] for p in b.iterdir()}
+    # today's new one, the six before it, and the first of the two days before today
+    assert len(left) == R.KEEP_BACKUPS + 2 and {"20201223-140000", "20201224-140000"} <= left
+    assert not any(x.startswith(("20201221", "20201222")) for x in left)

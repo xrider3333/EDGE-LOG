@@ -77,7 +77,8 @@ def test_a_split_that_is_not_the_volume_warns(tmp_path, twice, warns):
     assert out["NQ"]["rth"]["delta_pct"] == 100.0 and out["NQ"]["rth"]["adds_up_pct"] == round(100 - 100 * n / 2340, 1)
     assert bool(out["warning"]) == warns and ("not the volume on" in CH.line("NQ", out["NQ"])) == warns
     if warns:
-        assert "buy + sell is not the volume on %d%%" % round(100 * twice) in out["warning"]
+        assert "do not add up to the volume on %d%%" % round(100 * twice) in out["warning"]
+        assert ("full day delta on 100%, buy + sell not the volume on 28%" in CH.line("NQ", out["NQ"])) == (twice == 1.0)
 
 
 def test_gap_found_and_located(tmp_path):

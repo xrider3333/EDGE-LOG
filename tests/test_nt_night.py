@@ -98,7 +98,7 @@ class World:
         mp.setattr(T, "front_contract", lambda root, day: root + " 12-26")
         self.flow = []                       # stretches whose buy + sell is not the volume
         mp.setattr(T, "queue_flow_pulls", lambda dry: self.calls.append("flow dry=%s" % dry) or list(self.flow))
-        mp.setattr(T, "merge_flow_pulls", lambda: self.calls.append("flow merge") or list(self.flow))
+        mp.setattr(T, "merge_flow_pulls", lambda: self.calls.append("flow merge") or [n + ".req" for n in self.flow])   # as the queue names them
 
     # seams
     def queue_daily(self, name, fields):

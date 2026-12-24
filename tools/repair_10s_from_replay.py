@@ -59,7 +59,8 @@ USAGE
   python tools/repair_10s_from_replay.py --sym NQ --ohlc-dir D:\\copy --dry-run
   python tools/repair_10s_from_replay.py --master X.csv --sidecar Y.csv
 
-Exit codes: 0 done (or nothing to do), 2 refused (a safety rule tripped), 3 bad / missing input.
+Exit codes: 0 done (or nothing to do), 2 refused (a safety rule tripped), 3 bad / missing input, 4 the answer is from
+another hour (nothing written: ask NinjaTrader again).
 Stdlib only.
 """
 import argparse
@@ -87,6 +88,10 @@ _hook_before_replace = None           # after the last check, right before os.re
 
 class Refused(Exception):
     """A safety rule tripped: nothing was written."""
+
+
+class OtherHour(Refused):
+    """The answer's bars are not ours: one hour off (the PC's time zone, 2026-12-22), or another contract."""
 
 
 class BadInput(Exception):
@@ -190,6 +195,18 @@ def _recount(p, s):
     return miscounted(p["t"], v, old, p["rt"]) and abs(new - v) < abs(old - v) and abs(new - v) <= RECOUNT_TOL * v
 
 
+HOUR_MIN_BARS, HOUR_MIN_SHARE = 30, 0.8      # see manager/day1224_tbis/delta/answer_hours.py
+
+
+def check_hour(parsed, sidecar):
+    """Refuse the whole answer when its volumes are not those of our bars at the same times. An answer one hour off passes
+    every rule for a single row on 3 to 4 % of the bars by chance, and its prices are within the limit all night."""
+    both = [(p["v"], sidecar[p["t"]]["v"]) for p in parsed if p is not None and p["v"] > 0 and p["t"] in sidecar]
+    same = sum(abs(n - v) <= RECOUNT_TOL * v for v, n in both)
+    if len(both) >= HOUR_MIN_BARS and same < HOUR_MIN_SHARE * len(both):
+        raise OtherHour(f"only {same:,} of {len(both):,} shared bars have our volume - another hour or another contract")
+
+
 def _has_ticks(p):
     return p["ticks"] > 0 and (p["buy"] + p["sell"]) > 0
 
@@ -212,10 +229,11 @@ def merge_bytes(raw, sidecar, max_price_diff_pct=DEFAULT_MAX_PRICE_DIFF_PCT, max
     if any(b < a for a, b in zip(times, times[1:])):
         raise Refused("master is not sorted by time - fix it first (inserting into it would be a guess)")
     present = set(times)
+    check_hour(parsed, sidecar)
 
     st = {"master_rows": sum(1 for ln in rows if ln.strip()), "sidecar_bars": len(sidecar),
           "repaired": 0, "recounted": 0, "inserted": 0, "inserted_unknown_flow": 0, "skip_no_ticks": 0,
-          "skip_price": 0, "skip_has_flow": 0, "repaired_times": [], "inserted_times": [],
+          "skip_price": 0, "skip_has_flow": 0, "still_off": 0, "repaired_times": [], "inserted_times": [],
           "vol_sum": 0.0, "flow_sum": 0.0, "reach": min(sidecar) if sidecar else None,
           "sidecar_last": max(sidecar) if sidecar else None, "healed": 0}
 
@@ -229,7 +247,7 @@ def merge_bytes(raw, sidecar, max_price_diff_pct=DEFAULT_MAX_PRICE_DIFF_PCT, max
             continue
         recount = _recount(p, s)
         if not recount and not _needs_flow(p):
-            st["skip_has_flow"] += 1
+            st["still_off" if miscounted(p["t"], p["v"], p["buy"] + p["sell"], p["rt"]) else "skip_has_flow"] += 1
             continue
         if not _has_ticks(s):
             st["skip_no_ticks"] += 1
@@ -333,7 +351,11 @@ def _backup(path, raw, backup_dir):
         fh.flush()
         os.fsync(fh.fileno())
     old = sorted(glob.glob(os.path.join(backup_dir, os.path.basename(path) + ".pre-repair-*")))
-    for stale in old[:-KEEP_BACKUPS]:
+    first = {}                                               # and the first of each of the last three days: the way back
+    for p in old:
+        first.setdefault(p.rsplit(".pre-repair-", 1)[1][:8], p)
+    keep = set(old[-KEEP_BACKUPS:]) | {first[d] for d in sorted(first)[-3:]}
+    for stale in [p for p in old if p not in keep]:
         try:
             os.remove(stale)
         except OSError:
@@ -504,6 +526,8 @@ def summarize(sym, st, side_bad, dry_run, sidecar_path):
                 if st["inserted_times"] else ""))
     L.append(f"  left alone: {st['skip_has_flow']:,} already carry buy/sell, {st['skip_no_ticks']:,} replay bars had no ticks, "
              f"{st['skip_price']:,} price mismatch")
+    if st["still_off"]:
+        L.append(f"  still not the volume: {st['still_off']:,} bars, the answer does not fit them either")
     if st["repaired"] and st["vol_sum"]:
         L.append(f"  repaired flow / volume: {st['flow_sum'] / st['vol_sum']:.2f} (1.00 = every contract classified)")
     if st.get("healed"):
@@ -563,7 +587,7 @@ def main(argv=None):
                     a.max_price_diff_pct, a.max_insert)
         except Refused as e:
             print(f"{sym}: REFUSED - {e}", file=sys.stderr)
-            rc = max(rc, 2)
+            rc = max(rc, 4 if isinstance(e, OtherHour) else 2)
         except BadInput as e:
             print(f"{sym}: {e}", file=sys.stderr)
             rc = max(rc, 3)

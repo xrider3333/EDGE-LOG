@@ -131,8 +131,17 @@ def holes(path, now_ts, reach_days=REACH_DAYS, with_kind=False, adds_up=False):
 FINISHED_EXTS = (".req.done", ".req.failed", ".done", ".failed")
 
 
+ASK_AGAIN_SEC = 12 * 3600
+
+
 def _already(name):
-    return any(os.path.exists(os.path.join(qdir(), name + ext)) for ext in (".req", ".req.running") + FINISHED_EXTS)
+    p = os.path.join(qdir(), name)
+    try:                                               # refused by the merge (another hour): asked again half a day later
+        if dt.datetime.now().timestamp() - os.path.getmtime(p + ".req.wrong_hour") < ASK_AGAIN_SEC:
+            return True
+    except OSError:
+        pass
+    return any(os.path.exists(p + ext) for ext in (".req", ".req.running") + FINISHED_EXTS)
 
 
 def write_req(name, fields):
@@ -294,6 +303,10 @@ def merge(ohlc_dir=None, dry_run=False, log=print, run=None):
         if rc == 0:
             merged.add(name)
             done.append(name)
+        elif rc == 4:
+            os.replace(p, p[:-5] + ".wrong_hour")
+            os.utime(p[:-5] + ".wrong_hour")
+            log(f"{name}: the answer is not from our hour - not merged, asked again after 12 hours")
         else:
             log(f"merge of {name} returned {rc} - left for the next run")
     if done and not dry_run:

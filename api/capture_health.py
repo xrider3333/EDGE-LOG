@@ -246,7 +246,8 @@ def capture_health(day, instruments=("NQ", "ES"), path_for=None):
             bits.append("buy/sell delta is filled in on only %d%% of session bars"
                         % round(rth["delta_pct"]))
         if rth.get("adds_up_pct") is not None and rth["adds_up_pct"] < WARN_ADDS_UP_PCT:
-            bits.append("buy + sell is not the volume on %d%% of the session bars that have both"
+            bits.append("the buy and sell counts do not add up to the volume on %d%% of the session's 10-second bars "
+                        "(usually counted twice; prices and volume are right)"
                         % round(100 - rth["adds_up_pct"]))
         if bits:
             problems.append("%s: %s" % (inst, " and ".join(bits)))
@@ -272,6 +273,8 @@ def line(inst, rec):
     eth = (rec or {}).get("eth") or {}
     if eth:
         s += "; full day delta on %d%%" % round(eth.get("delta_pct", 0))
+        if eth.get("adds_up_pct") is not None and eth["adds_up_pct"] < WARN_ADDS_UP_PCT:
+            s += ", buy + sell not the volume on %d%%" % round(100 - eth["adds_up_pct"])
         if eth.get("delta_pct", 100) < 80:
             s += (" (split starts %s ET)" % eth["delta_from_et"]) if eth.get("delta_from_et")                 else " (no split all day)"
     return s

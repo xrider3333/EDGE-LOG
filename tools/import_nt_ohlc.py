@@ -23,6 +23,7 @@ DB      = os.path.join(ROOT, "optimizer_history.db")
 
 from augur_engine.master_write import write_master_csv  # noqa: E402
 from augur_engine import false_bar  # noqa: E402
+from tools import repair_10s_from_replay as RP  # noqa: E402
 SRC_DIR = os.environ.get("EDGELOG_NT_OHLC", r"C:\EdgeLog\ohlc")
 # Board 336 (owner OK 12-23): the 1-second capture. The AddOn writes <ROOT>_1s.csv here; it stays a RAW file the chart
 # reads one day at a time (api/bars.py raw_1s_master). It is never registered as a master, or every 10 s rule would
@@ -147,17 +148,27 @@ def _no_split(df):
     return (vol > 0) & (flow == 0)
 
 
+def _split_rank(df):
+    """0 = the split is fine, 1 = buy + sell is not the volume (counted twice; same rule and start date as the night
+    repair), 2 = no split."""
+    c = lambda k: pd.to_numeric(df[k], errors="coerce").fillna(0) if k in df else 0
+    vol, flow = c("volume"), c("buy_vol") + c("sell_vol")
+    off = ((c("time") >= RP.ADDS_UP_SINCE) & (c("rt") != RP.RT_REPLAY) & (vol > 0) & (flow > 0)
+           & ((flow - vol).abs() > RP.ADDS_UP_TOL * vol))
+    return _no_split(df).astype(int) * 2 + off.astype(int)
+
+
 def merge_prefer_split(cur, new):
     """Merge the capture into the master. Existing rows win on overlap, EXCEPT a master row with no buy/sell
-    split loses to a capture row for the same bar that has one.
+    split, or a split that is not its volume, loses to a capture row for the same bar that has a better one.
 
     WHY (owner 12-13, PAPER-NT8 #622). Until today existing rows won outright. The capture is repaired after
     the fact - EdgeLogHistFetch rebuilds the nights the PC was off from NinjaTrader tick history (rt=4) and
     tools/repair_10s_from_replay.py rewrites the capture's rt=3 rows - but the master had already taken the
     rt=3 rows 15 minutes after they were written, so no repair ever reached it: on 12-13 the NQ master held
     225,526 rt=3 rows against 23,246 left in the capture (06-23..12-11). Returns (merged, n_upgraded)."""
-    a = cur.assign(_new=0, _ns=_no_split(cur).astype(int))
-    b = new.assign(_new=1, _ns=_no_split(new).astype(int))
+    a = cur.assign(_new=0, _ns=_split_rank(cur))
+    b = new.assign(_new=1, _ns=_split_rank(new))
     cat = pd.concat([a, b], ignore_index=True)
     cat = cat.sort_values(["time", "_ns", "_new"], kind="mergesort")
     merged = cat.drop_duplicates(subset="time", keep="first")
@@ -283,7 +294,7 @@ def main():
             cur = pd.read_csv(os.path.join(UP, fn))
             merged, upgraded = merge_prefer_split(cur, new)
             if upgraded:
-                log(f"  {os.path.basename(f)}: {upgraded:,} master rows had no buy/sell split - "
+                log(f"  {os.path.basename(f)}: {upgraded:,} master rows had no buy/sell split or a wrong one - "
                     f"replaced by the back-filled row (rt=4) for the same bar")
         else:
             mid, fn = None, f"master_{uuid.uuid4().hex[:8]}.csv"

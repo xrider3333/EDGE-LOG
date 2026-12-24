@@ -413,6 +413,8 @@ def _judge(rep, session_over):
         ok_all = ok_all and ok
         w = "%s %s/%s bars (%.1f%%), buy/sell on %.1f%%" % (inst, format(rth["bars"], ","), format(rth["expected"], ","),
                                                             rth["bars_pct"], rth["delta_pct"])
+        if rth.get("adds_up_pct") is not None and rth["adds_up_pct"] < 95:
+            w += " (not adding up to the volume on %.1f%%)" % (100 - rth["adds_up_pct"])
         if rth.get("longest_gap_min"):
             w += ", longest gap %.1f min from %s New York" % (rth["longest_gap_min"], rth.get("gap_start_et"))
         words.append(w)
@@ -551,7 +553,7 @@ def step_flow_pull(mode, dry, answering=True):
         while answering and late and (_mono() - t0) / 60.0 < FLOW_PULL_WAIT_MIN:
             _sleep(DAILY_PULL_POLL_S)
             late = [n for n in late if not daily_pull_result(n)]
-        merged = merge_flow_pulls()
+        merged = [m[:-4] if m.endswith(".req") else m for m in merge_flow_pulls()]
         log("2b buy/sell count: %d stretch(es) fetched, %d merged%s"
             % (len(names) - len(late), len([n for n in names if n in merged]),
                ", %d late - the sweep merges them after the next start" % len(late) if late else ""))

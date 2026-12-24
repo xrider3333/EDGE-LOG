@@ -28,3 +28,17 @@ def test_a_backfilled_row_replaces_a_no_split_master_row_and_nothing_else():
     assert list(merged["rt"]) == [4, 1, 3, 4]
     assert list(merged["open"]) == [2, 1, 1, 2]
     assert list(merged.columns) == cols
+
+
+def test_a_recounted_row_replaces_a_master_row_that_was_counted_twice():
+    """The night repair corrects the capture; the master had taken the wrong row 15 minutes after it was written."""
+    import pandas as pd
+    cols = ["time", "open", "high", "low", "close", "volume", "delta", "buy_vol", "sell_vol", "tick_count", "rt"]
+    s = I.RP.ADDS_UP_SINCE
+    twice, good = [1, 1, 1, 1, 20, 0, 20, 20, 30, 1], [2, 2, 2, 2, 20, 6, 13, 7, 21, 4]
+    cur = pd.DataFrame([[s - 10] + twice, [s] + twice, [s + 10] + twice, [s + 20] + good, [s + 30, 1, 1, 1, 1, 20, 0, 0, 0, 0, 3]],
+                       columns=cols)
+    new = pd.DataFrame([[s - 10] + good, [s] + good, [s + 10] + twice, [s + 20] + twice, [s + 30] + twice], columns=cols)
+    merged, up = I.merge_prefer_split(cur, new)
+    # before the start: untouched / recounted / both wrong: the old row / a good row never gives way / no split: anything is better
+    assert list(merged["rt"]) == [1, 4, 1, 4, 1] and up == 2
