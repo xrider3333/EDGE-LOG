@@ -143,6 +143,22 @@ def test_nothing_is_sent_when_the_state_cannot_be_saved(tmp_path, monkeypatch):
     assert A.pass_once(home=h, now=at("2026-12-22", "08:21"), send=lambda n, x: pytest.fail("sent")) == "not saved"
 
 
+def test_the_real_sender_loads_the_phone_channel_first(tmp_path, monkeypatch):
+    # the heartbeat task has no NTFY_TOPIC in its environment; without this the alert would never ring
+    from tools import nt_readiness
+    env = tmp_path / "ntfy.env"
+    env.write_text("NTFY_TOPIC=unit-test\n", encoding="utf-8")
+    monkeypatch.setenv("NTFY_TOPIC", "")
+    monkeypatch.delenv("NTFY_TOPIC")
+    monkeypatch.setattr(nt_readiness, "NTFY_ENV_PATH", str(env))
+    seen = []
+    monkeypatch.setattr(ntfy_push, "push_result",
+                        lambda m, title=None, priority=None: seen.append(A.os.environ.get("NTFY_TOPIC")) or (True, "HTTP 200"))
+    assert A._send(A.note({}, test=True), str(tmp_path)) is True and seen == ["unit-test"]
+    monkeypatch.setattr(ntfy_push, "push_result", lambda *a, **k: (None, "NTFY_TOPIC unset"))
+    assert A._send(A.note({}, test=True), str(tmp_path)) is False
+
+
 def test_an_old_down_line_does_not_ring_late(tmp_path):
     h = home(tmp_path, every3("2026-12-22", 7, 53, 10))
     assert "not told" in A.pass_once(home=h, now=at("2026-12-22", "11:00"), send=lambda n, x: pytest.fail("sent"))

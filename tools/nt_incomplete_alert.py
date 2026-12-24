@@ -193,9 +193,11 @@ def _say(home, msg):
 
 def _send(n, home):
     from api import ntfy_push as N
+    from tools.nt_readiness import _load_ntfy_env
+    _load_ntfy_env()                                      # the scheduled task has no phone channel in its environment
     ok, detail = N.push_result(n["message"], title=n["title"], priority=n["priority"])
     _say(home, "push %r -> %s %s" % (n["title"], ok, detail))
-    return bool(ok)
+    return ok is True
 
 
 def verdict(st):
