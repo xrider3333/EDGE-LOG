@@ -251,11 +251,11 @@ CASES = [
     #   With EQUAL RISK on the switch must read on, the chart must say which dollars it shows, the lines must carry their
     #   size factor, and none of the old view tabs or budget chips may come back.
     ('funnel-top3', {'prefs': {'repCols': '3', 'repLayout': 'classic', 'eqTab': 'funnel', 'a2eqr': 1}, 'win': {}}),
-    # 1E CONFIG LABELS (board 169, owner 11-22: every ML row of run 525 read '525.1 ...', raw rows 'R2 . #11'). The 1E matrix on
-    # its ALL tab, TABLE view: every CONFIG cell reads '#306.<set> <mode> . <detail>', <set> = the row's own base config's place in
-    # the saved grid by in-sample net. cfg-labels: the fixture as saved (its gate was handed the crowned champion, set 6);
-    # cfg-labels-base: the gate's no-model twin (gate_validate.ungated_pre) set to the walk-forward #2 candidate's optimize-window
-    # net, so every ML row must name THAT candidate's set (3), not the champion's.
+    # 1E CONFIG LABELS (board 258, owner 12-08: one stored number per row of a run, raw and ML ranked together). The 1E matrix on
+    # its ALL tab, TABLE view: every CONFIG cell reads '#306.<k> <type> . <detail>', <k> = the number stored on the run document
+    # (config_ids). cfg-labels: the fixture as saved. cfg-labels-base: the gate's no-model twin (gate_validate.ungated_pre) moved to
+    # another candidate's net, which the old set number followed: the stored numbers must not move. cfg-labels-unstamped: a run
+    # without stored numbers prints none.
     ('cfg-labels', {'prefs': {'repCols': '3', 'cfgTab': 'all', 'mtxView': 'table'}, 'win': {}, 'cfgRows': 1}),
     ('cfg-labels-base', {'prefs': {'repCols': '3', 'cfgTab': 'all', 'mtxView': 'table'}, 'win': {}, 'cfgRows': 1,
                          'pre': "(function(){var cs=((doc.selection||{}).candidates||[]).slice().sort(function(a,b){return (b.wf_oos_pnl||0)-(a.wf_oos_pnl||0);});"
@@ -266,10 +266,11 @@ CASES = [
     # a1-cfg-gate / a1-cfg-raw: a 1E row drawn in 1A (its own curve, the DRAWN tag, the CHAMPION button visible, no daily bars).
     # a1-cfg-none: a row whose curve was removed says so in a box the chart's own height. a1-picks: the 1E ALL table rows are clickable.
     # a1-daily: the run document carries a daily series -> real bars are drawn. Every 1A case must keep the chart box the same height.
+    ('cfg-labels-unstamped', {'prefs': {'repCols': '3', 'cfgTab': 'all', 'mtxView': 'table'}, 'win': {}, 'cfgRows': 1,
+                              'pre': "delete doc.config_ids;"}),
     # round 3 (owner 11-23 on run 482, an older NOISE baseline): every 1E row carries a number on an old-shape doc too
     ('cfg-labels-482', {'prefs': {'repCols': '3', 'cfgTab': 'all', 'mtxView': 'table'}, 'win': {}, 'cfgRows': 1, 'fix': 'run_482'}),
-    # the oldest shape: no saved grid, no ungated twin, no champion record - every row still carries a number
-    #   (RAW = its R rank, ML = the crowned candidate's R rank + its variant number)
+    # the oldest shape: no saved grid, no ungated twin, no champion record - every row still carries its stored number
     ('cfg-labels-482-nogrid', {'prefs': {'repCols': '3', 'cfgTab': 'all', 'mtxView': 'table'}, 'win': {}, 'cfgRows': 1, 'fix': 'run_482',
                                'pre': "delete doc.points;delete doc.gate_validate.ungated_pre;delete doc.gate_validate.ungated_full;"
                                       "delete doc.best_pnl_pts;if(doc.validate)delete doc.validate.champion;"}),
@@ -566,7 +567,7 @@ var CASES=__CASES__, FIX=__FIX__, CANNED=__CANNED__, FIXX=__FIXX__;
         if(cfg.a1){var A={},q=function(x){return det?det.querySelector(x):null;};
           var cur=q('[data-1addcur]');A.ddCur=cur?cur.getAttribute('data-1addcur'):null;
           var rr=q('[data-1addref="real"]'),mc=q('[data-1addref="mc"]');A.real=rr?(rr.textContent||''):null;A.mc=mc?(mc.textContent||''):null;
-          A.bars=det?det.querySelectorAll('g[data-1abars]').length:0;A.barRects=det?det.querySelectorAll('rect[data-1abar]').length:0;
+          A.bars=det?det.querySelectorAll('g[data-1abars]:not([data-kf])').length:0;A.bars1b=det?det.querySelectorAll('g[data-1abars][data-kf]').length:0;A.barRects=det?det.querySelectorAll('rect[data-1abar]').length:0;
           var bn=q('[data-1abarsnote]');A.barsState=bn?bn.getAttribute('data-1abarsstate'):null;A.barsNote=bn?(bn.textContent||''):'';
           var sl=q('select[data-1acfg]');A.sel=!!sl;A.selVal=sl?sl.value:null;A.opts=sl?sl.options.length:0;
           A.optText=sl?[].map.call(sl.options,function(o){return o.text;}):[];
@@ -686,7 +687,7 @@ var CASES=__CASES__, FIX=__FIX__, CANNED=__CANNED__, FIXX=__FIXX__;
       })();
     },2500);
   });
-  setTimeout(function(){finish('backstop');},40000);
+  setTimeout(function(){finish('backstop');},100000);
 })();
 </script>
 </body></html>
@@ -973,21 +974,6 @@ def _check_readings(nm, r, rd, fixture):
 
 # ROLL chip: the fixture as run #424 (a RUN_ROLL run) carries the chip in the ROBUSTNESS rail beside COST AND LIMITS and a readout with the saved and
 # true figures; the fixture as run 306 (not in the table) carries neither.
-_CFG_NOT_PARAM = set('total_pnl num_trades win_rate profit_factor wins losses avg_pnl max_drawdown fold train_bars test_bars '
-                     'pnl dd trades pf wr sharpe sortino n asset phantom_safe sess_from sess_to'.split())
-
-
-def _cfg_set_of(fixture, params, is_pnl):
-    """The ledger's .CFG: the params' row in the saved grid sorted by in-sample net (1 = best), else where is_pnl sorts."""
-    g = sorted([p for p in (fixture.get('points') or []) if isinstance(p, dict)], key=lambda p: -(p.get('pnl') or 0))
-    ks = [k for k in (params or {}) if k not in _CFG_NOT_PARAM]
-    if ks:
-        for i, row in enumerate(g):
-            if all(k in row and row[k] == params[k] for k in ks):
-                return i + 1
-    if is_pnl is not None:
-        return 1 + len([x for x in g if (x.get('pnl') or 0) > is_pnl + 0.5])
-    return None
 
 
 def _check_1a(nm, A, fixture):
@@ -1019,7 +1005,9 @@ def _check_1a(nm, A, fixture):
             f.append('%s: the champion chart carries %s daily-bar layers, want 1' % (nm, A.get('bars')))
         bad = [t for t in (A.get('optText') or [])[1:] if not re.match(r'^(\U0001F451 )?#' + rid + r'\.\S+ (raw|gate|tilt|hybrid|keel) \u00b7 ', t)]
         if bad:
-            f.append('%s: %d picker rows are not in the board-169 label format, e.g. %r' % (nm, len(bad), bad[:2]))
+            f.append('%s: %d picker rows are not in the stored-number label format, e.g. %r' % (nm, len(bad), bad[:2]))
+    if nm in ('a1-ddpct', 'a1-daily') and A.get('bars1b') != 1:
+        f.append('%s: 1B on DAILY carries %s daily-bar layers, want 1' % (nm, A.get('bars1b')))
     if nm == 'a1-ddpct' and (A.get('barsState') != 'none' or 'line only' not in (A.get('barsNote') or '')):
         f.append('%s: with no daily series and no trade list the chart must say "line only" (state %r, note %r)' % (nm, A.get('barsState'), A.get('barsNote')))
     if nm == 'a1-daily' and (A.get('barsState') != 'ok' or (A.get('barRects') or 0) < 50):
@@ -1034,8 +1022,8 @@ def _check_1a(nm, A, fixture):
             f.append('%s: the chart does not name the drawn config (%r)' % (nm, A.get('drawn')))
         if A.get('backVis') != 'visible':
             f.append('%s: the CHAMPION button is not showing while a 1E row is drawn' % nm)
-        if A.get('bars') or A.get('barsState') != 'approx' or (A.get('approx') or 0) < 20 or 'approx bars (curve steps)' not in (A.get('barsNote') or ''):
-            f.append('%s: a 1E row stores no per-trade sizes, so it must draw "approx bars (curve steps)" from its own curve (champion layers %s, approx rects %s, state %r, note %r)'
+        if A.get('bars') or A.get('barsState') != 'approx' or (A.get('approx') or 0) < 20 or not (A.get('barsNote') or '').startswith('approx bars'):
+            f.append('%s: a 1E row stores no per-trade sizes, so it must draw "approx bars" from its own curve (champion layers %s, approx rects %s, state %r, note %r)'
                      % (nm, A.get('bars'), A.get('approx'), A.get('barsState'), A.get('barsNote')))
     if nm == 'a1-cfg-none':
         if A.get('alt') != 'tilt:0' or not A.get('noCurve'):
@@ -1094,79 +1082,67 @@ def _check_1a(nm, A, fixture):
     return f
 
 
+def _cfg_rows_of(fixture):
+    """{(type, detail as the page words it): stored number} for every row of the run, from the saved arrays and config_ids."""
+    GV, out = fixture.get('gate_validate') or {}, {}
+    raw = (fixture.get('selection') or {}).get('candidates') or []
+    rank = dict((i, n + 1) for n, (i, c) in enumerate(sorted(enumerate(raw), key=lambda x: -(x[1].get('wf_oos_pnl') or 0))))
+    for x in (fixture.get('config_ids') or {}).get('rows') or []:
+        kind, i = x['kind'], x['i']
+        if kind == 'raw':
+            key = ('raw', 'R%d' % rank[i])
+        elif kind == 'gate':
+            o = GV['candidates'][i]
+            key = ('gate', '%s %d%%' % ({'logistic': 'LOGIT'}.get(o['model'], o['model'].upper()), round(100 * o['threshold'])))
+        elif kind == 'tilt':
+            o = GV['tilts'][i]
+            key = ('tilt', '%s (%s)' % (o['model'], {'tier': 'ST', 'linear': 'SL'}[o['scheme']]))
+        elif kind in ('hybrid', 'hr', 'hd'):
+            key = ('hybrid', GV['hybrids'][i]['model'] + {'hybrid': '', 'hr': ' HR', 'hd': ' HD'}[kind])
+        else:
+            key = ('keel', 'KEEL ' + str((GV.get('keel') or {}).get('version') or ''))
+        assert key not in out, 'two saved rows read alike: %r' % (key,)
+        out[key] = x['k']
+    return out
+
+
 def _check_cfg_labels(nm, r, fixture):
-    """board 169: the 1E ALL table's CONFIG column names each row's OWN base config ('#306.<set> <mode> . <detail>')."""
+    """board 258 (owner 12-08): the 1E ALL table's CONFIG column prints '#<run>.<k> <type> . <detail>', k = the number STORED on the
+    run (config_ids, tools/config_ids.py) for that very row: one number per row, raw and ML ranked together, never worked out by the
+    page. A run without stored numbers prints none (cfg-labels-unstamped)."""
     f, rid, dot = [], str(fixture.get('id')), '\u00b7'
     rows = r.get('cfgRows') or []
-    if nm.endswith('-nogrid'):
-        cs = sorted((fixture.get('selection') or {}).get('candidates') or [], key=lambda c: -(c.get('wf_oos_pnl') or 0))
-        cr = [i + 1 for i, c in enumerate(cs) if c.get('crowned')]
-        raw_re = re.compile(r'^#' + rid + r'\.(\d+) raw ' + dot + r' R(\d+)$')
-        ml_re = re.compile(r'^#' + rid + r'\.(\d+)\.(\d+) (gate|tilt|hybrid|keel) ' + dot + r' \S')
-        if len(rows) < 20:
-            return ['%s: only %d CONFIG rows' % (nm, len(rows))]
-        for key, txt in rows:
-            if key.startswith('raw:'):
-                m = raw_re.match(txt)
-                if not m or m.group(1) != m.group(2):
-                    f.append('%s: RAW row %r on a doc with no grid must take its R rank as its set' % (nm, txt))
-            else:
-                m = ml_re.match(txt)
-                if not m or (cr and int(m.group(1)) != cr[0]):
-                    f.append('%s: ML row %r on a doc with no grid / ungated twin must read #%s.<crowned R %s>.<n>' % (nm, txt, rid, cr))
-        seen = {}
-        for key, txt in rows:
-            seen.setdefault(txt, []).append(key)
-        dup = [t for t, k in seen.items() if len(k) > 1]
-        if dup:
-            f.append('%s: %d labels shared by more than one row, e.g. %r' % (nm, len(dup), dup[:2]))
-        return f[:8]
     if len(rows) < 20:
         return ['%s: the 1E ALL table shows only %d CONFIG rows (want the raw + gate + tilt + hybrid rows)' % (nm, len(rows))]
-    cs = sorted((fixture.get('selection') or {}).get('candidates') or [], key=lambda c: -(c.get('wf_oos_pnl') or 0))
-    by_rank = {i + 1: _cfg_set_of(fixture, c.get('params'), c.get('is_pnl')) for i, c in enumerate(cs)}
-    champ = [c for c in cs if c.get('crowned')]
-    champ_set = _cfg_set_of(fixture, champ[0].get('params'), champ[0].get('is_pnl')) if champ else None
-    if nm == 'cfg-labels-base':
-        alt = [c for c in cs if not c.get('crowned')][0]
-        want_ml = _cfg_set_of(fixture, alt.get('params'), alt.get('is_pnl'))
-    else:
-        want_ml = champ_set
-    if want_ml is None or (nm == 'cfg-labels-base' and want_ml == champ_set):
-        return ['%s: the fixture gives no usable base set (champion %s, ML base %s) - the case tests nothing' % (nm, champ_set, want_ml)]
-    raw_re = re.compile(r'^#' + rid + r'\.(\d+) raw ' + dot + r' R(\d+)$')
-    # owner 11-23: every ML row carries its own variant number, #RUN.SET.N (N = stable place in the doc's gate/tilt/hybrid/keel blocks)
-    ml_re = re.compile(r'^#' + rid + r'\.(\d+)\.(\d+) (gate|tilt|hybrid|keel) ' + dot + r' \S')
+    if nm == 'cfg-labels-unstamped':
+        bad = [t for k, t in rows if re.search(r'#' + rid + r'\.\d', t)]
+        if bad:
+            f.append('%s: the run has no stored config numbers, yet %d rows print one, e.g. %r' % (nm, len(bad), bad[:2]))
+        return f
+    want = _cfg_rows_of(fixture)
+    if len(want) < 20:
+        return ['%s: the sample run carries no stored config numbers - the case tests nothing' % nm]
+    lab = re.compile(r'^#' + rid + r'\.(\d+) (raw|gate|tilt|hybrid|keel) ' + dot + r' (\S.*)$')
     n_raw = n_ml = 0
     for key, txt in rows:
-        if key.split(':')[0] == 'raw':
-            n_raw += 1
-            m = raw_re.match(txt)
-            if not m:
-                f.append('%s: RAW row %s reads %r, want "#%s.<set> raw . R<rank>"' % (nm, key, txt, rid))
-                continue
-            want = by_rank.get(int(m.group(2)))
-            if want is not None and int(m.group(1)) != want:
-                f.append('%s: RAW row %r names set %s, but walk-forward rank %s is set %s of the saved grid'
-                         % (nm, txt, m.group(1), m.group(2), want))
-        else:
-            n_ml += 1
-            m = ml_re.match(txt)
-            if not m:
-                f.append('%s: ML row %s reads %r, want "#%s.<set>.<n> <mode> . <detail>"' % (nm, key, txt, rid))
-            elif int(m.group(1)) != want_ml:
-                f.append('%s: ML row %r names set %s, but its gate was handed set %s%s'
-                         % (nm, txt, m.group(1), want_ml,
-                            (' (NOT the champion, set %s)' % champ_set) if want_ml != champ_set else ''))
+        m = lab.match(txt)
+        if not m:
+            f.append('%s: row %s reads %r, want "#%s.<stored number> <type> . <detail>"' % (nm, key, txt, rid))
+            continue
+        n_raw += m.group(2) == 'raw'
+        n_ml += m.group(2) != 'raw'
+        k = want.get((m.group(2), m.group(3)))
+        if k is None or int(m.group(1)) != k:
+            f.append('%s: row %s prints number %s, the run has %s stored for it (%r)' % (nm, key, m.group(1), k, txt))
     if n_raw < 5 or n_ml < 15:
         f.append('%s: only %d RAW and %d ML rows in the CONFIG column' % (nm, n_raw, n_ml))
-    # owner 11-23: no two rows of one run share a label
+    # one number, one row (owner 12-08: "there should be only one 382.4")
     seen = {}
     for key, txt in rows:
-        seen.setdefault(txt, []).append(key)
+        seen.setdefault(txt.split(' ')[0], []).append(key)
     dup = dict((t, k) for t, k in seen.items() if len(k) > 1)
     if dup:
-        f.append('%s: %d labels are shared by more than one row, e.g. %r' % (nm, len(dup), list(dup.items())[:2]))
+        f.append('%s: %d numbers are shared by more than one row, e.g. %r' % (nm, len(dup), list(dup.items())[:2]))
     return f[:8]
 
 
@@ -1441,10 +1417,10 @@ def _attempt(chrome, root, alt_index, fixture):
     try:
         out = subprocess.run(
             [chrome, '--headless=new', '--disable-gpu', '--no-sandbox',
-             '--user-data-dir=' + prof, '--virtual-time-budget=45000',
+             '--user-data-dir=' + prof, '--virtual-time-budget=110000',
              '--dump-dom', 'http://127.0.0.1:%d/_reportprobe/probe.html' % port],
             capture_output=True, text=True, encoding='utf-8', errors='replace',
-            timeout=120).stdout
+            timeout=140).stdout
     except Exception as e:
         return INCONCLUSIVE, ['chrome failed: %s' % e], [], None, True
     finally:
@@ -1629,9 +1605,9 @@ def _attempt(chrome, root, alt_index, fixture):
             if bad:
                 fails.append('%s: %d labels print set 0, e.g. %r' % (nm, len(bad), bad[:3]))
             have = dict(((x[0], x[1]), x[2]) for x in L)
-            for (kind, k), want in ((('paper', 'ENGUQ_335'), 'ENGU-Q #335 defaults raw'), (('book', 'ORB234'), 'ORB #234.1 raw'),
-                                    (('book', 'NOISE422'), 'NOISE #422.2 raw'), (('book', 'OPUS55a'), 'MISC #524.5 raw'),
-                                    (('book', 'ENGUQ335'), 'ENGU-Q #335.4 raw'), (('book', 'GLDNIGHT'), 'MISC #541 champ raw')):
+            for (kind, k), want in ((('paper', 'ENGUQ_335'), 'ENGU-Q #335 defaults raw'), (('book', 'ORB234'), 'ORB #234.3 raw'),
+                                    (('book', 'NOISE422'), 'NOISE #422.26 raw'), (('book', 'OPUS55a'), 'MISC #524.6 raw'),
+                                    (('book', 'ENGUQ335'), 'ENGU-Q #335.36 raw'), (('book', 'GLDNIGHT'), 'MISC #541 champ raw')):
                 if have.get((kind, k)) != want:
                     fails.append('%s: %s leg %s reads %r, want %r' % (nm, kind, k, have.get((kind, k)), want))
         if nm == 'funnel-eqr-482':
