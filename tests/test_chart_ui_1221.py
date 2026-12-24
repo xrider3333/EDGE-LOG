@@ -325,3 +325,7 @@ def test_a_loading_chart_drops_the_old_study_lines():
     assert 'x.applyOptions({visible:false})' in w and 'mcSD(' not in w and 'P.wipeL=L.filter(' in w
     d = HTML[HTML.index('const mcDraw0=(P,keep)=>{'):]
     assert d.index('if(P.wipeL)mcUnwipe(P);') < d.index('mcSD(')
+
+
+def test_the_1s_size_looks_for_its_newest_day_from_today():
+    assert "const base=brBack(etToday(),grp==='O'?0:1);" in HTML and "grp==='O'?{tf:'1s'" in HTML

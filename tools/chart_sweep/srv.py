@@ -40,8 +40,8 @@ class H(SimpleHTTPRequestHandler):
                 # the sweep's switch: the stand-in 1s capture file on, or no 1s file at all (the state before the capture line exists)
                 import api.bars as _b
                 _d = os.path.dirname(os.path.abspath(__file__))
-                _b.RAW_1S_DIR = os.path.join(_d, "raw1s" if body.get("on") else "raw1s_none")
-                res = {"ok": True, "dir": _b.RAW_1S_DIR, "has": sorted(os.listdir(_b.RAW_1S_DIR))}
+                _b.RAW_1S_DIR = "C:/EdgeLog/ohlc_addon" if body.get("real") else os.path.join(_d, "raw1s" if body.get("on") else "raw1s_none")   # real: the live capture, read only
+                res = {"ok": True, "dir": _b.RAW_1S_DIR, "has": sorted(x for x in os.listdir(_b.RAW_1S_DIR) if x.endswith("_1s.csv"))}
             else:
                 res = {"ok": False, "error": "unsupported"}
         except Exception as e:

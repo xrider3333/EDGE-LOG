@@ -59,6 +59,7 @@ T.sweepA=function(cfg){window._S={step:'start',r:{},eth:cfg.eth,tf:cfg.tf};const
     await step('loadc',async()=>{const o=await T.loadClean();await T.laySweep([cfg.lay||'1']);return o;});
     await step('slow',async()=>{const o=await T.slowJumps({rounds:1});await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('oneS',async()=>{if(!T.oneS)await T.load('ones');const o=await T.oneS(cfg);try{E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);}catch(e){}return o;});
+    await step('real1',async()=>{if(!T.real1s)await T.load('speed');const o=await T.real1s();try{await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);}catch(e){}return o;});
     await step('fast',async()=>{await T.laySweep(['1']);E('mcAct')(0);await T.go(cfg.sym,'5m',cfg.bar);return await T.fastStep(cfg);});
     await step('persist',async()=>{if(window._mcWs().in){await window._mcWsLeave();await T.ready(60000);}if(E('mcRlCur')()){E('mcRlSet')('');await T.wait(300);}return await T.persistSet(cfg.pv||0);});
     {const okd=new Set([].concat((R.cond||{}).ok||[],(R.cond2||{}).ok||[],(R.live||{}).ok||[]).map(q=>String(q).replace(/\(.*$/,'')));((R.bar||{}).ok||[]).forEach(q=>okd.add(q==='ethto'?'sessTo':q));const L=((R.set||{}).noEffect||[]).filter(q=>{const k=String(q).split('.')[1].split('=')[0];return !okd.has(k)&&!(k==='bgT'&&E('prefs').theme==='paper')&&!(k==='ethBg'&&cfg.eth===false);});if(R.set&&L.length)R.set.bad=(R.set.bad||[]).concat(L.map(q=>'no step showed it: '+q));}
