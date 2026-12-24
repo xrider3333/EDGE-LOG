@@ -131,17 +131,8 @@ def holes(path, now_ts, reach_days=REACH_DAYS, with_kind=False, adds_up=False):
 FINISHED_EXTS = (".req.done", ".req.failed", ".done", ".failed")
 
 
-ASK_AGAIN_SEC = 12 * 3600
-
-
 def _already(name):
-    p = os.path.join(qdir(), name)
-    try:                                               # refused by the merge (another hour): asked again half a day later
-        if dt.datetime.now().timestamp() - os.path.getmtime(p + ".req.wrong_hour") < ASK_AGAIN_SEC:
-            return True
-    except OSError:
-        pass
-    return any(os.path.exists(p + ext) for ext in (".req", ".req.running") + FINISHED_EXTS)
+    return any(os.path.exists(os.path.join(qdir(), name + ext)) for ext in (".req", ".req.running") + FINISHED_EXTS)
 
 
 def write_req(name, fields):
@@ -285,6 +276,7 @@ def merge(ohlc_dir=None, dry_run=False, log=print, run=None):
         merged = set(json.load(open(state_p, encoding="utf-8")))
     except Exception:
         merged = set()
+    before = set(merged)
     if run is None:
         sys.path.insert(0, os.path.join(ROOT, "tools"))
         import repair_10s_from_replay as RP
@@ -304,12 +296,11 @@ def merge(ohlc_dir=None, dry_run=False, log=print, run=None):
             merged.add(name)
             done.append(name)
         elif rc == 4:
-            os.replace(p, p[:-5] + ".wrong_hour")
-            os.utime(p[:-5] + ".wrong_hour")
-            log(f"{name}: the answer is not from our hour - not merged, asked again after 12 hours")
+            merged.add(name)                          # final: NinjaTrader gave the same wrong hour again two days later
+            log(f"{name}: NOT merged - the answer is from another hour, the stretch stays without buy/sell")
         else:
             log(f"merge of {name} returned {rc} - left for the next run")
-    if done and not dry_run:
+    if merged != before and not dry_run:
         os.makedirs(os.path.dirname(state_p), exist_ok=True)
         with open(state_p + ".tmp", "w", encoding="utf-8") as f:
             json.dump(sorted(merged), f, indent=1)

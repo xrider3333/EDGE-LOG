@@ -60,7 +60,7 @@ USAGE
   python tools/repair_10s_from_replay.py --master X.csv --sidecar Y.csv
 
 Exit codes: 0 done (or nothing to do), 2 refused (a safety rule tripped), 3 bad / missing input, 4 the answer is from
-another hour (nothing written: ask NinjaTrader again).
+another hour (nothing written; asking again does not help).
 Stdlib only.
 """
 import argparse
@@ -91,7 +91,8 @@ class Refused(Exception):
 
 
 class OtherHour(Refused):
-    """The answer's bars are not ours: one hour off (the PC's time zone, 2026-12-22), or another contract."""
+    """The answer's bars are not ours: another contract, or one hour off. NinjaTrader keeps the night of 20 December 2026
+    one hour early (the PC's time zone jumped on the 21st) and says the same on every request."""
 
 
 class BadInput(Exception):
@@ -200,7 +201,9 @@ HOUR_MIN_BARS, HOUR_MIN_SHARE = 30, 0.8      # see manager/day1224_tbis/delta/an
 
 def check_hour(parsed, sidecar):
     """Refuse the whole answer when its volumes are not those of our bars at the same times. An answer one hour off passes
-    every rule for a single row on 3 to 4 % of the bars by chance, and its prices are within the limit all night."""
+    every rule for a single row on 3 to 4 % of the bars by chance, and a bar without volume takes its prices whole: 82 NQ
+    rows, up to 144 points off. In December right answers of 25 bars and more had our volume on 93 to 100 % of them, the
+    wrong ones on 7 to 18 %."""
     both = [(p["v"], sidecar[p["t"]]["v"]) for p in parsed if p is not None and p["v"] > 0 and p["t"] in sidecar]
     same = sum(abs(n - v) <= RECOUNT_TOL * v for v, n in both)
     if len(both) >= HOUR_MIN_BARS and same < HOUR_MIN_SHARE * len(both):

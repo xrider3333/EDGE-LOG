@@ -165,7 +165,7 @@ def test_an_empty_gap_request_is_not_a_floor(tmp_path, monkeypatch):
     assert H.tick_floor() == (None, None)
 
 
-def test_an_answer_from_another_hour_is_asked_again_half_a_day_later(tmp_path, monkeypatch):
+def test_an_answer_from_another_hour_is_neither_merged_nor_asked_again(tmp_path, monkeypatch):
     monkeypatch.setattr(H, "EL", str(tmp_path))
     os.makedirs(H.qdir())
     out = tmp_path / "side.csv"
@@ -173,9 +173,7 @@ def test_an_answer_from_another_hour_is_asked_again_half_a_day_later(tmp_path, m
     p = os.path.join(H.qdir(), "NQ_x_20_eth.req")
     with open(p + ".done", "w") as f:
         f.write(f"instrument=NQ 12-26\nkind=ticks10s\nsym=NQ\nout={out}\n# result=done 3 rows\n")
-    os.utime(p + ".done", (1, 1))
-    assert H.merge(ohlc_dir=str(tmp_path), log=lambda m: None, run=lambda argv: 4) == []
-    assert not os.path.exists(p + ".done") and H._already("NQ_x_20_eth")
-    old = os.path.getmtime(p + ".wrong_hour") - H.ASK_AGAIN_SEC - 60
-    os.utime(p + ".wrong_hour", (old, old))
-    assert not H._already("NQ_x_20_eth")
+    calls, said = [], []
+    for rc in (2, 4, 0):                               # locked file: tried again; another hour: that was the last time
+        assert H.merge(ohlc_dir=str(tmp_path), log=said.append, run=lambda argv: calls.append(argv) or rc) == []
+    assert len(calls) == 2 and H._already("NQ_x_20_eth") and sum("NOT merged" in s for s in said) == 1
