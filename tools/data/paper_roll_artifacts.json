@@ -1,5 +1,5 @@
 {
-  "_comment": "Committed list of paper_trades docs known to be fake trades from an in-bar futures contract-roll splice, not real strategy behaviour. api/paper.py's nightly upsert (api/paper._run_one_uid._emit) checks every trade it writes against this list by (leg, entry_unix) and adds roll_artifact=true / roll_note on a match. The trade is KEPT (never deleted) -- see ROLL_AUDIT.md section 'Urgent (live/paper)' item 1 and section 4.5.4/4.5.5 for the full investigation. Matched and verified against live Firestore docs on 2026-09-26 (all 17 entries: exact leg + entry_unix + recorded_pnl_usd match to the cent); see tools/mark_roll_artifacts.py for the one-off script that applied the flags. Do not remove entries here without owner sign-off -- api/paper.py's re-upsert re-applies these fields every night as long as they stay in this file.",
+  "_comment": "Committed list of paper_trades docs known to be fake trades from an in-bar futures contract-roll splice, not real strategy behaviour. api/paper.py's nightly upsert (api/paper._run_one_uid._emit) checks every trade it writes against this list by (leg, entry_unix) and adds roll_artifact=true / roll_note on a match. The trade is KEPT (never deleted) -- see ROLL_AUDIT.md section 'Urgent (live/paper)' item 1 and section 4.5.4/4.5.5 for the full investigation. Matched and verified against live Firestore docs on 2026-09-26 (all 17 entries: exact leg + entry_unix + recorded_pnl_usd match to the cent); see tools/mark_roll_artifacts.py for the one-off script that applied the flags. December 2026 switch added 2026-12-24: 96 entries (10 held across it, 86 entries that are gone on both corrected tapes), checked with C:/EdgeLog/manager/family/TV_work/switch_strict.py. Do not remove entries here without owner sign-off -- api/paper.py's re-upsert re-applies these fields every night as long as they stay in this file.",
   "version": 1,
   "entries": [
     {
@@ -103,6 +103,774 @@
       "entry_et": "2026-09-16T14:10:00-04:00", "exit_et": "2026-09-16T14:35:00-04:00",
       "recorded_pnl_usd": -2410.66,
       "reason": "2026-09 contract roll splice (ROLL_AUDIT 4.5.4/3.x): ORB's volatility filter reads the 5-session average range; the 09-14 in-bar splice raised that session's range from 430.75 to 725.75pt, letting this losing 09-16 14:10 ET long through. Gone at every offset/method tried."
+    },
+    {
+      "leg": "ENGUQ_L50",
+      "entry_unix": 1797002040,
+      "entry_et": "2026-12-11T10:14:00-05:00",
+      "exit_et": "2026-12-14T12:27:00-05:00",
+      "recorded_pnl_usd": 5010.88,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This trade was open across it, so the step is inside its result and moved its stop. Not a price move."
+    },
+    {
+      "leg": "ENGUQ_309",
+      "entry_unix": 1797204000,
+      "entry_et": "2026-12-13T18:20:00-05:00",
+      "exit_et": "2026-12-14T12:18:00-05:00",
+      "recorded_pnl_usd": -5.05,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This trade was open across it, so the step is inside its result and moved its stop. Not a price move."
+    },
+    {
+      "leg": "ENGUQ_309_C15",
+      "entry_unix": 1797204000,
+      "entry_et": "2026-12-13T18:20:00-05:00",
+      "exit_et": "2026-12-14T12:18:00-05:00",
+      "recorded_pnl_usd": -5.05,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This trade was open across it, so the step is inside its result and moved its stop. Not a price move."
+    },
+    {
+      "leg": "ENGUQ_309_CD",
+      "entry_unix": 1797204000,
+      "entry_et": "2026-12-13T18:20:00-05:00",
+      "exit_et": "2026-12-14T12:18:00-05:00",
+      "recorded_pnl_usd": -5.05,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This trade was open across it, so the step is inside its result and moved its stop. Not a price move."
+    },
+    {
+      "leg": "ENGUQ_309_CDE",
+      "entry_unix": 1797204000,
+      "entry_et": "2026-12-13T18:20:00-05:00",
+      "exit_et": "2026-12-14T12:18:00-05:00",
+      "recorded_pnl_usd": -5.05,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This trade was open across it, so the step is inside its result and moved its stop. Not a price move."
+    },
+    {
+      "leg": "ENGUQ_309_CDE2",
+      "entry_unix": 1797204000,
+      "entry_et": "2026-12-13T18:20:00-05:00",
+      "exit_et": "2026-12-14T12:18:00-05:00",
+      "recorded_pnl_usd": -5.05,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This trade was open across it, so the step is inside its result and moved its stop. Not a price move."
+    },
+    {
+      "leg": "ENGUQ_309_K",
+      "entry_unix": 1797204000,
+      "entry_et": "2026-12-13T18:20:00-05:00",
+      "exit_et": "2026-12-14T12:18:00-05:00",
+      "recorded_pnl_usd": -5.05,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This trade was open across it, so the step is inside its result and moved its stop. Not a price move."
+    },
+    {
+      "leg": "ENGUQ_309_K9",
+      "entry_unix": 1797204000,
+      "entry_et": "2026-12-13T18:20:00-05:00",
+      "exit_et": "2026-12-14T12:18:00-05:00",
+      "recorded_pnl_usd": -5.05,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This trade was open across it, so the step is inside its result and moved its stop. Not a price move."
+    },
+    {
+      "leg": "ENGUQ_ER",
+      "entry_unix": 1797248340,
+      "entry_et": "2026-12-14T06:39:00-05:00",
+      "exit_et": "2026-12-14T12:17:00-05:00",
+      "recorded_pnl_usd": 559.34,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This trade was open across it, so the step is inside its result and moved its stop. Not a price move."
+    },
+    {
+      "leg": "ENGUQ_ER_H",
+      "entry_unix": 1797248340,
+      "entry_et": "2026-12-14T06:39:00-05:00",
+      "exit_et": "2026-12-14T12:17:00-05:00",
+      "recorded_pnl_usd": 930.51,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This trade was open across it, so the step is inside its result and moved its stop. Not a price move."
+    },
+    {
+      "leg": "NOISE_225",
+      "entry_unix": 1797266100,
+      "entry_et": "2026-12-14T11:35:00-05:00",
+      "exit_et": "2026-12-14T11:50:00-05:00",
+      "recorded_pnl_usd": -2785.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_304",
+      "entry_unix": 1797266100,
+      "entry_et": "2026-12-14T11:35:00-05:00",
+      "exit_et": "2026-12-14T11:50:00-05:00",
+      "recorded_pnl_usd": -2785.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_422",
+      "entry_unix": 1797266100,
+      "entry_et": "2026-12-14T11:35:00-05:00",
+      "exit_et": "2026-12-14T11:50:00-05:00",
+      "recorded_pnl_usd": -2785.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_545_K12",
+      "entry_unix": 1797266100,
+      "entry_et": "2026-12-14T11:35:00-05:00",
+      "exit_et": "2026-12-14T11:50:00-05:00",
+      "recorded_pnl_usd": -7660.57,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_555_K12",
+      "entry_unix": 1797266100,
+      "entry_et": "2026-12-14T11:35:00-05:00",
+      "exit_et": "2026-12-14T11:50:00-05:00",
+      "recorded_pnl_usd": -4874.9,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_H_RF",
+      "entry_unix": 1797266100,
+      "entry_et": "2026-12-14T11:35:00-05:00",
+      "exit_et": "2026-12-14T11:50:00-05:00",
+      "recorded_pnl_usd": -9673.05,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90",
+      "entry_unix": 1797266100,
+      "entry_et": "2026-12-14T11:35:00-05:00",
+      "exit_et": "2026-12-14T11:50:00-05:00",
+      "recorded_pnl_usd": -2785.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_C15",
+      "entry_unix": 1797266100,
+      "entry_et": "2026-12-14T11:35:00-05:00",
+      "exit_et": "2026-12-14T11:50:00-05:00",
+      "recorded_pnl_usd": -2785.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_C15G",
+      "entry_unix": 1797266100,
+      "entry_et": "2026-12-14T11:35:00-05:00",
+      "exit_et": "2026-12-14T11:50:00-05:00",
+      "recorded_pnl_usd": -4178.49,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_H",
+      "entry_unix": 1797266100,
+      "entry_et": "2026-12-14T11:35:00-05:00",
+      "exit_et": "2026-12-14T11:50:00-05:00",
+      "recorded_pnl_usd": -4159.35,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K",
+      "entry_unix": 1797266100,
+      "entry_et": "2026-12-14T11:35:00-05:00",
+      "exit_et": "2026-12-14T11:50:00-05:00",
+      "recorded_pnl_usd": -2785.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K11",
+      "entry_unix": 1797266100,
+      "entry_et": "2026-12-14T11:35:00-05:00",
+      "exit_et": "2026-12-14T11:50:00-05:00",
+      "recorded_pnl_usd": -2785.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K12",
+      "entry_unix": 1797266100,
+      "entry_et": "2026-12-14T11:35:00-05:00",
+      "exit_et": "2026-12-14T11:50:00-05:00",
+      "recorded_pnl_usd": -2785.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K6",
+      "entry_unix": 1797266100,
+      "entry_et": "2026-12-14T11:35:00-05:00",
+      "exit_et": "2026-12-14T11:50:00-05:00",
+      "recorded_pnl_usd": -2785.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K7",
+      "entry_unix": 1797266100,
+      "entry_et": "2026-12-14T11:35:00-05:00",
+      "exit_et": "2026-12-14T11:50:00-05:00",
+      "recorded_pnl_usd": -2785.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K8",
+      "entry_unix": 1797266100,
+      "entry_et": "2026-12-14T11:35:00-05:00",
+      "exit_et": "2026-12-14T11:50:00-05:00",
+      "recorded_pnl_usd": -2785.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K9",
+      "entry_unix": 1797266100,
+      "entry_et": "2026-12-14T11:35:00-05:00",
+      "exit_et": "2026-12-14T11:50:00-05:00",
+      "recorded_pnl_usd": -2785.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_T",
+      "entry_unix": 1797266100,
+      "entry_et": "2026-12-14T11:35:00-05:00",
+      "exit_et": "2026-12-14T11:50:00-05:00",
+      "recorded_pnl_usd": -5251.98,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_225",
+      "entry_unix": 1797267300,
+      "entry_et": "2026-12-14T11:55:00-05:00",
+      "exit_et": "2026-12-14T12:00:00-05:00",
+      "recorded_pnl_usd": -10.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_304",
+      "entry_unix": 1797267300,
+      "entry_et": "2026-12-14T11:55:00-05:00",
+      "exit_et": "2026-12-14T12:00:00-05:00",
+      "recorded_pnl_usd": -10.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_422",
+      "entry_unix": 1797267300,
+      "entry_et": "2026-12-14T11:55:00-05:00",
+      "exit_et": "2026-12-14T12:00:00-05:00",
+      "recorded_pnl_usd": -10.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_545_K12",
+      "entry_unix": 1797267300,
+      "entry_et": "2026-12-14T11:55:00-05:00",
+      "exit_et": "2026-12-14T12:00:00-05:00",
+      "recorded_pnl_usd": -29.32,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_555_K12",
+      "entry_unix": 1797267300,
+      "entry_et": "2026-12-14T11:55:00-05:00",
+      "exit_et": "2026-12-14T12:00:00-05:00",
+      "recorded_pnl_usd": -18.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_H_RF",
+      "entry_unix": 1797267300,
+      "entry_et": "2026-12-14T11:55:00-05:00",
+      "exit_et": "2026-12-14T12:00:00-05:00",
+      "recorded_pnl_usd": -37.1,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90",
+      "entry_unix": 1797267300,
+      "entry_et": "2026-12-14T11:55:00-05:00",
+      "exit_et": "2026-12-14T12:00:00-05:00",
+      "recorded_pnl_usd": -10.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_C15",
+      "entry_unix": 1797267300,
+      "entry_et": "2026-12-14T11:55:00-05:00",
+      "exit_et": "2026-12-14T12:00:00-05:00",
+      "recorded_pnl_usd": -10.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_C15G",
+      "entry_unix": 1797267300,
+      "entry_et": "2026-12-14T11:55:00-05:00",
+      "exit_et": "2026-12-14T12:00:00-05:00",
+      "recorded_pnl_usd": -15.99,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_H",
+      "entry_unix": 1797267300,
+      "entry_et": "2026-12-14T11:55:00-05:00",
+      "exit_et": "2026-12-14T12:00:00-05:00",
+      "recorded_pnl_usd": -16.24,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K",
+      "entry_unix": 1797267300,
+      "entry_et": "2026-12-14T11:55:00-05:00",
+      "exit_et": "2026-12-14T12:00:00-05:00",
+      "recorded_pnl_usd": -10.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K11",
+      "entry_unix": 1797267300,
+      "entry_et": "2026-12-14T11:55:00-05:00",
+      "exit_et": "2026-12-14T12:00:00-05:00",
+      "recorded_pnl_usd": -10.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K12",
+      "entry_unix": 1797267300,
+      "entry_et": "2026-12-14T11:55:00-05:00",
+      "exit_et": "2026-12-14T12:00:00-05:00",
+      "recorded_pnl_usd": -10.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K6",
+      "entry_unix": 1797267300,
+      "entry_et": "2026-12-14T11:55:00-05:00",
+      "exit_et": "2026-12-14T12:00:00-05:00",
+      "recorded_pnl_usd": -10.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K7",
+      "entry_unix": 1797267300,
+      "entry_et": "2026-12-14T11:55:00-05:00",
+      "exit_et": "2026-12-14T12:00:00-05:00",
+      "recorded_pnl_usd": -10.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K8",
+      "entry_unix": 1797267300,
+      "entry_et": "2026-12-14T11:55:00-05:00",
+      "exit_et": "2026-12-14T12:00:00-05:00",
+      "recorded_pnl_usd": -10.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K9",
+      "entry_unix": 1797267300,
+      "entry_et": "2026-12-14T11:55:00-05:00",
+      "exit_et": "2026-12-14T12:00:00-05:00",
+      "recorded_pnl_usd": -10.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_T",
+      "entry_unix": 1797267300,
+      "entry_et": "2026-12-14T11:55:00-05:00",
+      "exit_et": "2026-12-14T12:00:00-05:00",
+      "recorded_pnl_usd": -20.1,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_225",
+      "entry_unix": 1797267900,
+      "entry_et": "2026-12-14T12:05:00-05:00",
+      "exit_et": "2026-12-14T12:10:00-05:00",
+      "recorded_pnl_usd": -960.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_304",
+      "entry_unix": 1797267900,
+      "entry_et": "2026-12-14T12:05:00-05:00",
+      "exit_et": "2026-12-14T12:10:00-05:00",
+      "recorded_pnl_usd": -960.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_422",
+      "entry_unix": 1797267900,
+      "entry_et": "2026-12-14T12:05:00-05:00",
+      "exit_et": "2026-12-14T12:10:00-05:00",
+      "recorded_pnl_usd": -960.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_545_K12",
+      "entry_unix": 1797267900,
+      "entry_et": "2026-12-14T12:05:00-05:00",
+      "exit_et": "2026-12-14T12:10:00-05:00",
+      "recorded_pnl_usd": -2641.81,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_555_K12",
+      "entry_unix": 1797267900,
+      "entry_et": "2026-12-14T12:05:00-05:00",
+      "exit_et": "2026-12-14T12:10:00-05:00",
+      "recorded_pnl_usd": -1681.16,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_H_RF",
+      "entry_unix": 1797267900,
+      "entry_et": "2026-12-14T12:05:00-05:00",
+      "exit_et": "2026-12-14T12:10:00-05:00",
+      "recorded_pnl_usd": -3413.74,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90",
+      "entry_unix": 1797267900,
+      "entry_et": "2026-12-14T12:05:00-05:00",
+      "exit_et": "2026-12-14T12:10:00-05:00",
+      "recorded_pnl_usd": -960.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_C15",
+      "entry_unix": 1797267900,
+      "entry_et": "2026-12-14T12:05:00-05:00",
+      "exit_et": "2026-12-14T12:10:00-05:00",
+      "recorded_pnl_usd": -960.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_C15G",
+      "entry_unix": 1797267900,
+      "entry_et": "2026-12-14T12:05:00-05:00",
+      "exit_et": "2026-12-14T12:10:00-05:00",
+      "recorded_pnl_usd": -1440.99,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_H",
+      "entry_unix": 1797267900,
+      "entry_et": "2026-12-14T12:05:00-05:00",
+      "exit_et": "2026-12-14T12:10:00-05:00",
+      "recorded_pnl_usd": -1443.82,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K",
+      "entry_unix": 1797267900,
+      "entry_et": "2026-12-14T12:05:00-05:00",
+      "exit_et": "2026-12-14T12:10:00-05:00",
+      "recorded_pnl_usd": -960.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K11",
+      "entry_unix": 1797267900,
+      "entry_et": "2026-12-14T12:05:00-05:00",
+      "exit_et": "2026-12-14T12:10:00-05:00",
+      "recorded_pnl_usd": -960.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K12",
+      "entry_unix": 1797267900,
+      "entry_et": "2026-12-14T12:05:00-05:00",
+      "exit_et": "2026-12-14T12:10:00-05:00",
+      "recorded_pnl_usd": -960.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K6",
+      "entry_unix": 1797267900,
+      "entry_et": "2026-12-14T12:05:00-05:00",
+      "exit_et": "2026-12-14T12:10:00-05:00",
+      "recorded_pnl_usd": -960.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K7",
+      "entry_unix": 1797267900,
+      "entry_et": "2026-12-14T12:05:00-05:00",
+      "exit_et": "2026-12-14T12:10:00-05:00",
+      "recorded_pnl_usd": -960.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K8",
+      "entry_unix": 1797267900,
+      "entry_et": "2026-12-14T12:05:00-05:00",
+      "exit_et": "2026-12-14T12:10:00-05:00",
+      "recorded_pnl_usd": -960.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K9",
+      "entry_unix": 1797267900,
+      "entry_et": "2026-12-14T12:05:00-05:00",
+      "exit_et": "2026-12-14T12:10:00-05:00",
+      "recorded_pnl_usd": -960.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_SBS_V90_T",
+      "entry_unix": 1797267900,
+      "entry_et": "2026-12-14T12:05:00-05:00",
+      "exit_et": "2026-12-14T12:10:00-05:00",
+      "recorded_pnl_usd": -1811.19,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_L50",
+      "entry_unix": 1797274080,
+      "entry_et": "2026-12-14T13:48:00-05:00",
+      "exit_et": "2026-12-14T15:55:00-05:00",
+      "recorded_pnl_usd": -4190.68,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309",
+      "entry_unix": 1797275100,
+      "entry_et": "2026-12-14T14:05:00-05:00",
+      "exit_et": "2026-12-14T15:57:00-05:00",
+      "recorded_pnl_usd": -4731.44,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309_C15",
+      "entry_unix": 1797275100,
+      "entry_et": "2026-12-14T14:05:00-05:00",
+      "exit_et": "2026-12-14T15:57:00-05:00",
+      "recorded_pnl_usd": -7097.15,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309_CD",
+      "entry_unix": 1797275100,
+      "entry_et": "2026-12-14T14:05:00-05:00",
+      "exit_et": "2026-12-14T15:57:00-05:00",
+      "recorded_pnl_usd": -9462.87,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309_CDE",
+      "entry_unix": 1797275100,
+      "entry_et": "2026-12-14T14:05:00-05:00",
+      "exit_et": "2026-12-14T15:57:00-05:00",
+      "recorded_pnl_usd": -9462.87,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309_CDE2",
+      "entry_unix": 1797275100,
+      "entry_et": "2026-12-14T14:05:00-05:00",
+      "exit_et": "2026-12-14T15:57:00-05:00",
+      "recorded_pnl_usd": -9462.87,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309_K",
+      "entry_unix": 1797275100,
+      "entry_et": "2026-12-14T14:05:00-05:00",
+      "exit_et": "2026-12-14T15:57:00-05:00",
+      "recorded_pnl_usd": -4731.44,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309_K9",
+      "entry_unix": 1797275100,
+      "entry_et": "2026-12-14T14:05:00-05:00",
+      "exit_et": "2026-12-14T15:57:00-05:00",
+      "recorded_pnl_usd": -7097.15,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309",
+      "entry_unix": 1797291960,
+      "entry_et": "2026-12-14T18:46:00-05:00",
+      "exit_et": "2026-12-15T15:50:00-05:00",
+      "recorded_pnl_usd": -5392.23,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309_C15",
+      "entry_unix": 1797291960,
+      "entry_et": "2026-12-14T18:46:00-05:00",
+      "exit_et": "2026-12-15T15:50:00-05:00",
+      "recorded_pnl_usd": -8088.34,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309_CD",
+      "entry_unix": 1797291960,
+      "entry_et": "2026-12-14T18:46:00-05:00",
+      "exit_et": "2026-12-15T15:50:00-05:00",
+      "recorded_pnl_usd": -10784.46,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309_CDE",
+      "entry_unix": 1797291960,
+      "entry_et": "2026-12-14T18:46:00-05:00",
+      "exit_et": "2026-12-15T15:50:00-05:00",
+      "recorded_pnl_usd": -10784.46,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309_CDE2",
+      "entry_unix": 1797291960,
+      "entry_et": "2026-12-14T18:46:00-05:00",
+      "exit_et": "2026-12-15T15:50:00-05:00",
+      "recorded_pnl_usd": -10784.46,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309_K",
+      "entry_unix": 1797291960,
+      "entry_et": "2026-12-14T18:46:00-05:00",
+      "exit_et": "2026-12-15T15:50:00-05:00",
+      "recorded_pnl_usd": -5392.23,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309_K9",
+      "entry_unix": 1797291960,
+      "entry_et": "2026-12-14T18:46:00-05:00",
+      "exit_et": "2026-12-15T15:50:00-05:00",
+      "recorded_pnl_usd": -8088.34,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_L50",
+      "entry_unix": 1797292500,
+      "entry_et": "2026-12-14T18:55:00-05:00",
+      "exit_et": "2026-12-15T13:41:00-05:00",
+      "recorded_pnl_usd": -4312.85,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_ER",
+      "entry_unix": 1797304020,
+      "entry_et": "2026-12-14T22:07:00-05:00",
+      "exit_et": "2026-12-15T10:12:00-05:00",
+      "recorded_pnl_usd": -3175.66,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_ER_H",
+      "entry_unix": 1797304020,
+      "entry_et": "2026-12-14T22:07:00-05:00",
+      "exit_et": "2026-12-15T10:12:00-05:00",
+      "recorded_pnl_usd": -6151.68,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309",
+      "entry_unix": 1797424440,
+      "entry_et": "2026-12-16T07:34:00-05:00",
+      "exit_et": "2026-12-16T11:03:00-05:00",
+      "recorded_pnl_usd": -4161.02,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309_C15",
+      "entry_unix": 1797424440,
+      "entry_et": "2026-12-16T07:34:00-05:00",
+      "exit_et": "2026-12-16T11:03:00-05:00",
+      "recorded_pnl_usd": -4161.02,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309_CD",
+      "entry_unix": 1797424440,
+      "entry_et": "2026-12-16T07:34:00-05:00",
+      "exit_et": "2026-12-16T11:03:00-05:00",
+      "recorded_pnl_usd": -4161.02,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309_CDE",
+      "entry_unix": 1797424440,
+      "entry_et": "2026-12-16T07:34:00-05:00",
+      "exit_et": "2026-12-16T11:03:00-05:00",
+      "recorded_pnl_usd": -4161.02,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309_CDE2",
+      "entry_unix": 1797424440,
+      "entry_et": "2026-12-16T07:34:00-05:00",
+      "exit_et": "2026-12-16T11:03:00-05:00",
+      "recorded_pnl_usd": -4161.02,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309_K",
+      "entry_unix": 1797424440,
+      "entry_et": "2026-12-16T07:34:00-05:00",
+      "exit_et": "2026-12-16T11:03:00-05:00",
+      "recorded_pnl_usd": -4161.02,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309_K9",
+      "entry_unix": 1797424440,
+      "entry_et": "2026-12-16T07:34:00-05:00",
+      "exit_et": "2026-12-16T11:03:00-05:00",
+      "recorded_pnl_usd": -4161.02,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309",
+      "entry_unix": 1797443340,
+      "entry_et": "2026-12-16T12:49:00-05:00",
+      "exit_et": "2026-12-22T11:15:00-05:00",
+      "recorded_pnl_usd": 26628.24,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309_C15",
+      "entry_unix": 1797443340,
+      "entry_et": "2026-12-16T12:49:00-05:00",
+      "exit_et": "2026-12-22T11:15:00-05:00",
+      "recorded_pnl_usd": 26628.24,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309_CD",
+      "entry_unix": 1797443340,
+      "entry_et": "2026-12-16T12:49:00-05:00",
+      "exit_et": "2026-12-22T11:15:00-05:00",
+      "recorded_pnl_usd": 26628.24,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309_CDE",
+      "entry_unix": 1797443340,
+      "entry_et": "2026-12-16T12:49:00-05:00",
+      "exit_et": "2026-12-22T11:15:00-05:00",
+      "recorded_pnl_usd": 26628.24,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309_CDE2",
+      "entry_unix": 1797443340,
+      "entry_et": "2026-12-16T12:49:00-05:00",
+      "exit_et": "2026-12-22T11:15:00-05:00",
+      "recorded_pnl_usd": 26628.24,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309_K",
+      "entry_unix": 1797443340,
+      "entry_et": "2026-12-16T12:49:00-05:00",
+      "exit_et": "2026-12-22T11:15:00-05:00",
+      "recorded_pnl_usd": 26628.24,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "ENGUQ_309_K9",
+      "entry_unix": 1797443340,
+      "entry_et": "2026-12-16T12:49:00-05:00",
+      "exit_et": "2026-12-22T11:15:00-05:00",
+      "recorded_pnl_usd": 26628.24,
+      "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). This entry followed from the step (its signal, or an exit the step moved); the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
     }
   ]
 }
