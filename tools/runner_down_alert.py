@@ -10,9 +10,11 @@ all of these, on two passes in a row:
   * no new line for QUIET_SEC (10 min);
   * no main-runner process (tools/fleet_restart.py's own inventory; "cannot tell" counts as not down);
   * no restart in the last QUIET_SEC (fleet_restart.log untouched) -- a planned restart stays silent;
-  * the PC did not come back from being off in the last WAKE_SEC (20 min) -- the runner gets time to start.
-One note per outage: the state file keeps "pushed" until the log moves again. A note counts as sent only
-when ntfy says so; a failed one is tried again on the next pass. No "it is back" note.
+  * the PC did not start or wake in the last WAKE_SEC (20 min) -- the runner gets time to start.
+One note per outage, also over a night with the PC off: the state file keeps "pushed" until the log moves
+again. It is saved BEFORE the push goes out, and without that save nothing is sent, so a full disk can
+never make it ring every 5 minutes. A push ntfy refuses is tried again on the next pass. No "it is back" note.
+Stopping the runner on purpose without tools/fleet_restart.py rings once.
 NOT covered: a runner that is alive but stuck (the log keeps its watchdog lines), and the extra workers 2-5.
 It reads files and the process list only. It never starts, stops or restarts anything.
 
@@ -63,11 +65,22 @@ def _say(home, msg):
         pass
 
 
+def uptime_sec():
+    """Seconds since Windows started, or None."""
+    try:
+        import ctypes
+        f = ctypes.windll.kernel32.GetTickCount64
+        f.restype = ctypes.c_uint64
+        return f() / 1000.0
+    except Exception:
+        return None
+
+
 def primary_alive():
     """True / False, or None when the process list could not be read (then nobody is told anything)."""
     try:
         from tools import fleet_restart as F
-        rows = F.live_rows()
+        rows = F.live_rows(timeout=60)     # a jammed PC: give up, say nothing, look again in 5 minutes
         if not rows:                       # this very script is a python process: an empty list = the read failed
             return None
         return any(r["role"] == "primary" for r in F.classify(rows))
@@ -84,10 +97,10 @@ def judge(now, last_line, last_restart, state, alive, back_recently):
         return "up", {}
     if last_restart is not None and 0 <= now - last_restart < QUIET_SEC:
         return "waiting", {}
+    if state.get("pushed") and state.get("down_since") == last_line:
+        return "told", state                 # before the wake test: an outage told in the evening stays told
     if back_recently:
         return "waiting", {}
-    if state.get("pushed"):
-        return "told", state
     a = alive()
     if a is None:
         return "unknown", state
@@ -104,7 +117,8 @@ def note(down_since, now, test=False):
         return N.simple("Test: main runner alert", "This is a test, the main runner is running",
                         trading=None, you="nothing", priority="low")
     return N.simple("Main runner stopped", "The main runner on the PC stopped at %s" % N.hhmm(down_since, now=now),
-                    trading=None, you="ask Claude to start it again", priority="high")
+                    trading="PC paper records pause, cloud orders go on",
+                    you="ask Claude to start it again", priority="high")
 
 
 def _send(n, home):
@@ -116,17 +130,22 @@ def _send(n, home):
     return ok is True
 
 
-def pass_once(home=None, now=None, alive=primary_alive, send=None, dry_run=False):
+def pass_once(home=None, now=None, alive=primary_alive, send=None, dry_run=False, uptime=uptime_sec):
     """One check. Returns the verdict ('sent' / 'send failed' after a push). Never raises."""
     try:
         from api import pc_heartbeat as PH
         now = time.time() if now is None else now
         p = _paths(home)
         st = PH._read(p["state"]) or {}
-        gaps = PH.pc_local_path(home)
-        v, new = judge(now, _mtime(p["log"]), _mtime(p["restart"]), st, alive,
-                       PH.recently_back(now, within=WAKE_SEC, path=gaps))
+        up = uptime()
+        back = (up is not None and up < WAKE_SEC) or PH.recently_back(now, within=WAKE_SEC,
+                                                                      path=PH.pc_local_path(home))
+        v, new = judge(now, _mtime(p["log"]), _mtime(p["restart"]), st, alive, back)
         if v == "push" and not dry_run:
+            if not PH._write(p["state"], dict(new, pushed="trying")):
+                _say(home, "not sent: the state file cannot be written")
+                return "cannot save"
+            st = None                               # the file changed: save the outcome below
             ok = (send or (lambda n: _send(n, home)))(note(new["down_since"], now))
             new = dict(new, pushed=bool(ok))
             v = "sent" if ok else "send failed"

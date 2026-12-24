@@ -1,8 +1,10 @@
 """tools/runner_down_alert.py: one phone note per outage of the PC's main runner, silent for a restart or a PC that was off."""
 import json
 import os
+import subprocess
 
 from api import ntfy_push as N
+from api import pc_heartbeat as PH
 from tools import fleet_restart as F
 from tools import pc_heartbeat as TPH
 from tools import runner_down_alert as R
@@ -12,7 +14,7 @@ T0 = 1_798_000_000.0
 
 class Rig:
     def __init__(self, tmp_path, alive=False):
-        self.home, self.sent, self.alive, self.ok = str(tmp_path), [], alive, True
+        self.home, self.sent, self.alive, self.ok, self.up = str(tmp_path), [], alive, True, 9e5
         os.makedirs(os.path.join(self.home, "pc_heartbeat"))
 
     def touch(self, name, at):
@@ -29,7 +31,7 @@ class Rig:
         def send(n):
             self.sent.append(n)
             return self.ok
-        return R.pass_once(self.home, now, alive=lambda: self.alive, send=send, **k)
+        return R.pass_once(self.home, now, alive=lambda: self.alive, send=send, uptime=lambda: self.up, **k)
 
 
 def test_running_log_is_up_and_never_lists_processes(tmp_path):
@@ -61,6 +63,47 @@ def test_failed_push_is_tried_again(tmp_path):
     r.ok = True
     assert r.go(T0 + 1260) == "sent"
     assert r.go(T0 + 1560) == "told"
+
+
+def test_nothing_is_sent_when_the_state_cannot_be_saved(tmp_path, monkeypatch):
+    r = Rig(tmp_path)
+    r.touch("runner.log", T0)
+    r.go(T0 + 660)
+    monkeypatch.setattr(PH, "_write", lambda p, d: False)
+    assert [r.go(T0 + 960 + 300 * k) for k in range(5)] == ["cannot save"] * 5
+    assert r.sent == []
+
+
+def test_saved_before_sent_so_a_crash_while_sending_never_rings_again(tmp_path):
+    r = Rig(tmp_path)
+    r.touch("runner.log", T0)
+    r.go(T0 + 660)
+    assert R.pass_once(r.home, T0 + 960, alive=lambda: False, send=lambda n: 1 / 0, uptime=lambda: 9e5) == "error"
+    assert r.go(T0 + 1260) == "told" and r.sent == []
+
+
+def test_told_in_the_evening_does_not_ring_again_after_the_night(tmp_path):
+    r = Rig(tmp_path)
+    r.touch("runner.log", T0)
+    assert (r.go(T0 + 660), r.go(T0 + 960)) == ("waiting", "sent")
+    r.gap(T0 + 1000, T0 + 40000)
+    assert [r.go(T0 + 40000 + 300 * k) for k in range(12)] == ["told"] * 12
+    assert len(r.sent) == 1
+
+
+def test_a_short_reboot_without_a_recorded_gap_waits_for_the_runner(tmp_path):
+    r = Rig(tmp_path)
+    r.touch("runner.log", T0)
+    r.up = 60
+    assert r.go(T0 + 700) == "waiting"
+    r.up = 360
+    assert r.go(T0 + 1000) == "waiting"
+    r.up = 1300
+    assert (r.go(T0 + 1940), r.go(T0 + 2240)) == ("waiting", "sent")
+
+
+def test_uptime_reads_a_number_on_windows():
+    assert R.uptime_sec() is None or R.uptime_sec() > 0
 
 
 def test_planned_restart_is_silent(tmp_path):
@@ -116,13 +159,20 @@ def test_no_log_is_unknown(tmp_path):
 def test_primary_alive_reads_the_fleet_inventory(monkeypatch):
     w = [{"pid": 1, "ppid": 0, "name": "cmd.exe", "cmd": "cmd /c set EDGELOG_WORKER=2 && python -m api.runner"},
          {"pid": 2, "ppid": 1, "name": "python3.13.exe", "cmd": "python -u -m api.runner --firestore"}]
-    monkeypatch.setattr(F, "live_rows", lambda: w)
+    monkeypatch.setattr(F, "live_rows", lambda timeout=None: w)
     assert R.primary_alive() is False                                     # a worker is not the main runner
-    monkeypatch.setattr(F, "live_rows", lambda: w + [{"pid": 3, "ppid": 0, "name": "python3.13.exe",
+    monkeypatch.setattr(F, "live_rows", lambda timeout=None: w + [{"pid": 3, "ppid": 0, "name": "python3.13.exe",
                                                       "cmd": "python -u -m api.runner --refresh-min 240"}])
     assert R.primary_alive() is True
-    monkeypatch.setattr(F, "live_rows", lambda: [])
+    monkeypatch.setattr(F, "live_rows", lambda timeout=None: [])
     assert R.primary_alive() is None
+    seen = []
+
+    def slow(timeout=None):
+        seen.append(timeout)
+        raise subprocess.TimeoutExpired("powershell", timeout)
+    monkeypatch.setattr(F, "live_rows", slow)
+    assert R.primary_alive() is None and seen == [60]          # a jammed PC = cannot tell, never 'down'
 
 
 def test_phone_text_passes_the_house_check():
