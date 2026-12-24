@@ -132,3 +132,10 @@ def test_as_if_rows_put_field_6_on_real_prices(monkeypatch):
     assert [r["stop"] for r in rows] == [None, None]
     rows = b.trade_rows(spec, dict(st, signal_method="difference"))
     assert rows[1]["risk_pts"] == 20.0
+
+
+def test_rows_already_on_real_prices_are_not_converted_twice():
+    basis = {"method": "ratio", "k": [1.1], "c": None, "low": [99.0], "high": [101.0]}
+    assert T.real_risks([{"entry": 100.0, "risk": 4.0}], [(0, 1, 2.0, 1, 100.0)], [4.0], basis) == ([4.0], 0)
+    got, bad = T.real_risks([{"entry": 110.0, "risk": 4.4}], [(0, 1, 2.0, 1, 100.0)], [4.4], basis)
+    assert got == pytest.approx([4.0]) and bad == 0

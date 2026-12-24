@@ -235,6 +235,8 @@ def real_risks(levels, trades, risks, basis, start=0):
             i = int(start) + int(t[0])
             k = float(basis["k"][i]) if basis["k"] is not None else 1.0
             c = float(basis["c"][i]) if basis["c"] is not None else 0.0
+            if len(t) > 4 and t[4] is not None and abs(float(row["entry"]) - float(t[4])) <= TIE_TOL:
+                k, c = 1.0, 0.0                       # already on raw prices (a raw tape, or an engine that converts)
             entry = float(row["entry"]) / k - c
             if len(t) > 4 and t[4] is not None:
                 ok = abs(entry - float(t[4])) <= TIE_TOL
