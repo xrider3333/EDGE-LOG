@@ -282,11 +282,11 @@ def test_crosshair_follows_a_drawing_drag():
 def test_synced_crosshair_survives_a_scroll_and_sends_no_echo():
     # owner 12-20: click the 5m candle at 10:20, Time sync on: the 10s chart scrolls, the chart library re-places its synced crosshair
     # from the old pixel (another bar, often the right edge), and that move was copied back to every chart
-    assert "Q.xhSetAt=Date.now();Q.xhS={px:px,t:Q.bars[j].time};try{Q.chart.setCrosshairPosition(px,Q.bars[j].time,Q.cs);}" in HTML
+    assert "Q.xhS={px:px,t:Q.bars[j].time};mcXhPut(Q);" in HTML                       # 12-24: placed by one function, only while the bar is in view
     assert "const clr=()=>{Q.xhS=null;Q.xhSetAt=Date.now();" in HTML
-    assert "const mcXhMove=(P,p)=>{{P.xhS=null;" in HTML                              # the chart under the mouse holds no synced crosshair
+    assert "const mcXhMove=(P,p,sub)=>{{P.xhS=null;" in HTML                              # the chart under the mouse holds no synced crosshair
     assert "if(P.xhS&&!(p&&p.sourceEvent)){mcXhKeep(P);return;}" in HTML               # only the real mouse moves it
     assert "finally{mcPfT('rg',performance.now()-tr0);}if(P.xhS)mcXhKeep(P);});};" in HTML   # put back on its time after a scroll
     i = HTML.index("const mcXhKeep=P=>")
-    fn = HTML[i:i + 400]
-    assert "P.xhSetAt=Date.now();try{P.chart.setCrosshairPosition(q.px,q.t,P.cs);}" in fn and "if(P.xhK)return;" in fn
+    fn = HTML[i:HTML.index("getVisibleLogicalRange", i) + 400]
+    assert "mcXhPut(P);" in fn and "P.xhSetAt=Date.now();" in fn and "P.chart.setCrosshairPosition(q.px,q.t,P.cs);" in fn and "if(P.xhK)return;" in fn
