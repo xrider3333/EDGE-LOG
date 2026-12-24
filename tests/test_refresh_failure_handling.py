@@ -135,7 +135,7 @@ def test_the_yahoo_tool_exits_with_its_own_code():
 
 def test_the_caller_keeps_the_new_failure_lines():
     src = open(os.path.join(ROOT, "api", "augur_refresh.py"), encoding="utf-8").read()
-    assert "_trouble(out)" in src and "_mark_done_if_it_counts(out.returncode" in src
+    assert "_trouble(out, " in src and "_mark_done_if_it_counts(out.returncode" in src
     assert "_mark_coarse_done(now, state_path)\n    return lines" not in src, (
         "the unconditional marker call must be gone")
 

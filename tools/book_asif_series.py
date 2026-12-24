@@ -1079,7 +1079,9 @@ def build_leg(leg_id, book_leg, force=False, say=print):
     if m is None:
         rec["reason"] = "no %s %s %s master in the registry" % (spec["instrument"], spec["timeframe"], spec["session"].upper())
         return rec, False
-    key = spec_key(spec, mend)
+    # A 2m-60m file already holds the day's first bars after a morning start: its row count belongs to the key, or the
+    # leg keeps that part of the day until tomorrow. (Not for the 1m / 5m legs: a second full replay a day costs ~45 min.)
+    key = spec_key(spec, "%s %s" % (mend, m.get("rows")) if spec["timeframe"] in ("2m", "15m", "30m", "60m") else mend)
     cpath = os.path.join(OUT_DIR, "cache", "%s.json" % leg_id)
     cached = _load_json(cpath)
     if not force and isinstance(cached, dict) and cached.get("key") == key and "series" in cached:

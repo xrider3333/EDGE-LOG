@@ -15,6 +15,7 @@ import datetime
 import json
 import os
 import sys
+import time
 import types
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -208,7 +209,7 @@ def coarse_refresh_due(now=None, state_path=None):
         return True
 
 
-def _trouble(out):
+def _trouble(out, name="the refresh tool"):
     """Lines a caller must see when the child process did not come back clean.
 
     MANAGER review 2026-09-30, finding 1: this used to keep only a few matching STDOUT lines
@@ -219,8 +220,8 @@ def _trouble(out):
     if getattr(out, "returncode", 0) == 0:
         return []
     tail = [ln.strip() for ln in (getattr(out, "stderr", "") or "").splitlines() if ln.strip()]
-    msg = ["FAILED: the refresh tool exited with code %s - this run is INCOMPLETE and the day "
-           "is NOT marked done, so the next pass will try again" % out.returncode]
+    msg = ["FAILED: %s exited with code %s - this run is INCOMPLETE and the day "
+           "is NOT marked done, so the next pass will try again" % (name, out.returncode)]
     return msg + ["  " + ln for ln in tail[-6:]]
 
 
@@ -257,6 +258,41 @@ def _mark_coarse_done(now=None, state_path=None):
         pass          # a state file we cannot write means we retry; that is the safe way round
 
 
+_TOPPED_UP = [0.0]         # when the 1m / 5m top-up last came back clean in this process (time.time())
+
+
+def _top_up_parents():
+    """The Yahoo top-up of the 1m / 5m no-adjust masters. Returns (exit code, trouble lines)."""
+    import subprocess
+    _TOPPED_UP[0] = 0.0
+    try:
+        top = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "refresh_noadj_yahoo.py")], cwd=ROOT,
+                             capture_output=True, text=True, timeout=900)
+    except Exception as e:                # no network, a hang: build from the parents as they stand, try again next pass
+        return 1, ["FAILED: the 1m / 5m top-up before the coarse masters - %s" % type(e).__name__]
+    if top.returncode == 0:
+        _TOPPED_UP[0] = time.time()
+        return 0, []
+    said = (top.stdout or "").splitlines()     # which file and why: its own list, printed after the last file
+    at = [i for i, ln in enumerate(said) if "were NOT written" in ln]
+    return top.returncode, _trouble(top, "the 1m / 5m top-up") + ["  " + ln.strip() for ln in (said[at[-1] + 1:] if at else [])
+                                                                  if " - " in ln][:8]
+
+
+def _coarse_is_old(now, state_path):
+    """True when the 2m-60m masters were last finished more than two days ago, or that is not known.
+
+    Their tool rebuilds the last ten days before the parents' newest bar and wants everything older to match exactly.
+    A parent bar that changed after the last build (Yahoo restates up to three days back, tools/nt_daily_splice.py goes
+    seven back) has to be taken over BEFORE the top-up moves the newest bar on: after days off it would count as
+    settled, not match, and the file would be refused for good."""
+    at = _marker_at(state_path or COARSE_STATE)
+    try:
+        return at is None or not datetime.timedelta(0) <= (now or _et_now()) - at <= datetime.timedelta(days=2)
+    except TypeError:
+        return True
+
+
 def run_coarse_refresh(force=False, now=None, state_path=None):
     """Top up the resampled masters. Returns the report lines, empty when not due.
 
@@ -270,22 +306,16 @@ def run_coarse_refresh(force=False, now=None, state_path=None):
     # PARENTS FIRST (2026-12-24). The Yahoo top-up of the 1m / 5m no-adjust masters sat only inside the adjusted
     # rebuild, which runs AFTER this step: on 12-21 and 12-22 the 2m-60m masters were built at 16:15 ET from parents
     # that ended in the morning (40 of 195 2m bars), marked done, and stayed like that until the next runner start.
-    lines, top_rc = [], 1
-    try:
-        top = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "refresh_noadj_yahoo.py")], cwd=ROOT,
-                             capture_output=True, text=True, timeout=900)
-        top_rc = top.returncode
-        lines += _trouble(top)
-    except Exception as e:                # no network, a hang: build from the parents as they stand, try again next pass
-        lines.append("FAILED: the 1m / 5m top-up before the coarse masters - %s" % type(e).__name__)
-    tool = os.path.join(ROOT, "tools", "refresh_resampled_masters.py")
-    out = subprocess.run([sys.executable, tool, "--apply"], cwd=ROOT,
-                         capture_output=True, text=True, timeout=1800)
+    build = [sys.executable, os.path.join(ROOT, "tools", "refresh_resampled_masters.py"), "--apply"]
+    if _coarse_is_old(now, state_path):
+        subprocess.run(build, cwd=ROOT, capture_output=True, text=True, timeout=1800)
+    top_rc, lines = _top_up_parents()
+    out = subprocess.run(build, cwd=ROOT, capture_output=True, text=True, timeout=1800)
     lines += [ln.strip() for ln in (out.stdout or "").splitlines()
              if ln.strip().startswith(("NOADJ_", "REPAIRED", "WARNING", "STOPPING",
                                        "NOT WRITTEN", "FAILED"))
              or ": backed up ->" in ln]
-    lines += _trouble(out)
+    lines += _trouble(out, "the 2m-60m build")
     _mark_done_if_it_counts(out.returncode or top_rc, now, state_path)
     return lines
 
@@ -349,13 +379,14 @@ def run_adjusted_refresh(force=False, now=None, state_path=None, coarse_state_pa
         return []
     import subprocess
     tool = os.path.join(ROOT, "tools", "build_adjusted_masters.py")
-    out = subprocess.run([sys.executable, tool, "--apply"], cwd=ROOT,
-                         capture_output=True, text=True, timeout=3600)
+    # The build tops the parents up itself. Not twice in one pass: the coarse step a moment ago has just done it.
+    cmd = [sys.executable, tool, "--apply"] + (["--no-refresh"] if time.time() - _TOPPED_UP[0] < 1800 else [])
+    out = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=3600)
     lines = [ln.strip() for ln in (out.stdout or "").splitlines()
              if "-> ADJ_" in ln or "-> FADJ_" in ln or "refusing" in ln.lower()
              or ln.strip().startswith(("NOTE:", "ERROR", "FAILED"))
              or "were NOT written" in ln]
-    lines += _trouble(out)
+    lines += _trouble(out, "the ADJ / FADJ rebuild")
     _mark_done_if_it_counts(out.returncode, now, state_path)
     return lines
 

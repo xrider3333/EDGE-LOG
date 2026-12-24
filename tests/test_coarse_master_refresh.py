@@ -233,22 +233,50 @@ def test_the_1m_and_5m_are_topped_up_before_the_coarse_masters_are_built(tmp_pat
     import types
     now, st, calls, rc = pd.Timestamp("2026-12-28 16:15", tz="US/Eastern"), str(tmp_path / "state.json"), [], {"top": 0}
 
+    said = "  A.csv: no Yahoo data\n1 master(s) were NOT written:\n   A.csv - no Yahoo data\nDone."
+
     def run(cmd, **k):
         name = os.path.basename(cmd[1])
-        calls.append(name)
+        calls.append(" ".join([name] + [c for c in cmd[2:] if c != "--apply"]))
         if rc["top"] == "hang" and "yahoo" in name:
             raise subprocess.TimeoutExpired(cmd, 900)
-        return types.SimpleNamespace(returncode=rc["top"] if "yahoo" in name else 0, stdout="", stderr="no data")
+        return types.SimpleNamespace(returncode=rc["top"] if "yahoo" in name else 0, stdout=said if "yahoo" in name else "", stderr="")
     monkeypatch.setattr(subprocess, "run", run)
+    top, build, twins = "refresh_noadj_yahoo.py", "refresh_resampled_masters.py", "build_adjusted_masters.py"
+    adj = dict(now=now, state_path=str(tmp_path / "adj.json"), force=True)
     for bad in (1, "hang"):                       # parents not topped up: built anyway, but not the day's refresh
         rc["top"] = bad
-        assert "FAILED" in augur_refresh.run_coarse_refresh(now=now, state_path=st)[0]
+        lines = augur_refresh.run_coarse_refresh(now=now, state_path=st)
+        assert "FAILED" in lines[0] and "top-up" in lines[0] and ("  A.csv - no Yahoo data" in lines) == (bad == 1)
         assert augur_refresh.coarse_refresh_due(now, st)
+        augur_refresh.run_adjusted_refresh(**adj)
+        assert calls[-1] == twins                 # it tries the top-up again
+    augur_refresh._mark_coarse_done(pd.Timestamp("2026-12-27 16:20", tz="US/Eastern"), st)
     rc["top"] = 0
     calls.clear()
     assert augur_refresh.run_coarse_refresh(now=now, state_path=st) == []
-    assert calls == ["refresh_noadj_yahoo.py", "refresh_resampled_masters.py"]
+    augur_refresh.run_adjusted_refresh(**adj)
+    assert calls == [top, build, twins + " --no-refresh"]      # one top-up a pass
     assert not augur_refresh.coarse_refresh_due(now, st)
+    monkeypatch.setattr(augur_refresh, "_TOPPED_UP", [augur_refresh.time.time() - 3600])
+    augur_refresh.run_adjusted_refresh(**adj)
+    assert calls[-1] == twins                     # an hour later: again
+
+
+@pytest.mark.parametrize("last, first", [("2026-12-24 16:20", True), ("2027-01-03 16:20", False), (None, True), ("2027-01-09 16:20", True)])
+def test_after_days_off_the_coarse_masters_are_built_before_the_top_up_as_well(tmp_path, monkeypatch, last, first):
+    """Off from 24 December to 4 January: the top-up moves the newest bar by eleven days, the bars of the 24th count as settled,
+    and one that had changed after the last build would stop the file for good. So the change is taken over first."""
+    import subprocess
+    import types
+    st, calls = str(tmp_path / "state.json"), []
+    if last:
+        augur_refresh._mark_coarse_done(pd.Timestamp(last, tz="US/Eastern"), st)
+    monkeypatch.setattr(subprocess, "run", lambda cmd, **k: calls.append(os.path.basename(cmd[1])) or types.SimpleNamespace(
+        returncode=0, stdout="", stderr=""))
+    augur_refresh.run_coarse_refresh(force=True, now=pd.Timestamp("2027-01-04 08:00", tz="US/Eastern"), state_path=st)
+    b, t = "refresh_resampled_masters.py", "refresh_noadj_yahoo.py"
+    assert calls == ([b] if first else []) + [t, b]
 
 
 def test_the_after_close_watch_fires_once_retries_when_busy_and_survives_an_error(monkeypatch):

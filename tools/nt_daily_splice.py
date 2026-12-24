@@ -16,11 +16,12 @@
 #   - our own 1m / 5m file does not hold the end of the day yet, or lacks more than MAX_MISSING minutes
 #   - the SAME DAY's highs and lows differ from ours: another contract (12-14: our files switched to March at 11:31,
 #     281 points), another day, a shifted clock. The day before says nothing about the day being written.
+#   - one of NinjaTrader's 5-minute bars reaches more than MAX_REACH points past ours: a wild price in its file
 #   - not exactly six files in the registry
 #
 # TOGETHER WITH THE OTHERS. The runner's evening refresh and the box push (14:20 Arizona, 16:20 ET in winter, 17:20 in
-# summer) rewrite the same files and there is no lock. So this runs after them (task 15:05 Arizona), never between 09:25
-# and 16:10 ET, waits until the files have been still for five minutes, and reads both files back some minutes later: a
+# summer) rewrite the same files and there is no lock. So this runs after them (task 15:05 Arizona), never starts to write
+# between 08:45 and 16:10 ET, waits until the files have been still for five minutes, and reads both files back some minutes later: a
 # day that is no longer NinjaTrader's is written again. The box gets the day with the next day's push.
 #
 # Run:  python tools/nt_daily_splice.py                      (dry run: what is open, what would be written)
@@ -60,18 +61,21 @@ ET = "US/Eastern"
 HOME = os.environ.get("EDGELOG_HOME") or r"C:\EdgeLog"
 NT_OUT = os.path.join(HOME, "nt_hist", "out")
 LOG = os.path.join(HOME, "logs", "nt_daily_splice.log")
-STATE = os.path.join(HOME, "logs", "nt_daily_splice_state.json")      # {"told": {day: what the note said}}
+STATE = os.path.join(HOME, "logs", "nt_daily_splice_state.json")      # {"told": {day: what the note said}, "seen": newest day tried}
 SOURCE, TAG = "db_noadj_rth", "nt_hist_splice"
 PARENTS, COARSE = (1, 5), (2, 15, 30, 60)
 FIRST_DAY = "2026-12-28"          # owner's line: older days stay as they are
 CATCH_UP_DAYS = 7                 # must stay under refresh_resampled_masters.UNSETTLED_DAYS: older 2-60m bars are frozen
-CLOSED_FROM, OPEN_FROM = "16:10", "09:25"       # ET; on a session day nothing is written in between
+CLOSED_FROM, OPEN_FROM = "16:10", "08:45"       # ET; on a session day no writing starts in between (a run takes up to 40 min)
 OHLC, BAR = ["open", "high", "low", "close"], ["open", "high", "low", "close", "volume"]
 MAX_MISSING = 20                  # minutes of the day Yahoo may have left out
 # Highs and lows within one tick on 95 % of the bars, and no bar with BOTH its high and its low further away than MAX_GAP.
 # Another contract moves both, by 250 to 300 points (2026-12-14). On the other 43 sessions since 10-19 both were never more
 # than 1.75 off; one of the two alone was up to 62 (11-19 12:37: trades of a hole in Yahoo's file sit in the next minute).
 MIN_SAME, MAX_GAP = 0.95, 20.0
+# A wild price in NinjaTrader's file reaches out on ONE side only. At 5m its bar never reached past ours and the two next
+# to it on those 43 sessions, not by a tick, 11-19 included (Yahoo's own 5m bars are whole where its minutes have holes).
+MAX_REACH = 10.0
 STILL_S, STILL_MAX_S = 300, 2700  # files unchanged for 5 min; stop waiting for that after 45 min
 VERIFY_AFTER_S, ROUNDS = 240, 3
 
@@ -88,33 +92,49 @@ def _log(msg):
 
 
 # ----------------------------------------------------------------------------- one note per day and reason
-def _told():
+def _state():
     try:
         with open(STATE, encoding="utf-8") as f:
-            t = json.load(f).get("told")
-        return t if isinstance(t, dict) else {}
-    except (OSError, ValueError, AttributeError):
+            s = json.load(f)
+        return s if isinstance(s, dict) else {}
+    except (OSError, ValueError):
         return {}
 
 
-def _send(problem):
-    """Inbox line (TBIS) + quiet phone note. True when at least one of them went out."""
-    ok = False
+def _keep(**new):
     try:
-        ok = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "chat_inbox.py"), "post", "TBIS", "--from",
-                             "nt_daily_splice", "NQ daily NinjaTrader prices: " + problem], cwd=ROOT, timeout=60,
-                            capture_output=True).returncode == 0
-    except Exception:
-        pass
+        os.makedirs(os.path.dirname(STATE), exist_ok=True)
+        s = dict(_state(), **new)
+        with open(STATE, "w", encoding="utf-8") as f:
+            json.dump(s, f)
+    except OSError as e:
+        _log(f"what was told is not saved ({type(e).__name__}): the next run says it again")
+
+
+def _told():
+    t = _state().get("told")
+    return t if isinstance(t, dict) else {}
+
+
+def _send(problem, action="nothing - tried again every evening for a week, after that the day stays Yahoo's"):
+    """Inbox line (TBIS) + quiet phone note. True when the phone note went out: the inbox alone reaches no person."""
     try:
-        sys.path.insert(0, os.path.join(ROOT, "api"))
-        import ntfy_push
-        ok = bool(ntfy_push.send(ntfy_push.plain(
-            "NQ prices", "Yahoo's kept", problem=problem, priority="low",
-            action="nothing - tried again every evening for a week, after that the day stays Yahoo's"))) or ok
-    except Exception:
-        pass
-    return ok
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "chat_inbox.py"), "post", "TBIS", "--from",
+                        "nt_daily_splice", "NQ daily NinjaTrader prices: " + problem], cwd=ROOT, timeout=60,
+                       capture_output=True)
+    except Exception as e:
+        _log(f"no inbox line: {type(e).__name__}")
+    try:
+        from api import ntfy_push
+        from tools.nt_readiness import _load_ntfy_env
+        _load_ntfy_env()                             # a Windows task has no phone channel in its environment
+        n = ntfy_push.plain("NQ prices", "Yahoo's kept", problem=problem, priority="low", action=action)
+        ok, detail = ntfy_push.push_result(n["message"], title=n["title"], priority=n["priority"])
+    except Exception as e:
+        ok, detail = None, type(e).__name__
+    if not ok:
+        _log(f"no phone note ({detail}): the next run sends it again")
+    return ok is True
 
 
 def tell(bad):
@@ -127,13 +147,22 @@ def tell(bad):
         more = f" (and {len(new) - 1} more: {', '.join(new[:-1])})" if len(new) > 1 else ""
         if _send(f"{new[-1]}: {str(bad[new[-1]])[:170]}{more}"):
             told.update({d: kind[d] for d in new})
-    try:
-        os.makedirs(os.path.dirname(STATE), exist_ok=True)
-        with open(STATE, "w", encoding="utf-8") as f:
-            json.dump({"told": told}, f)
-    except OSError:
-        pass
+    _keep(told=told)
     return bool(new)
+
+
+def tell_lost(first, last, bad):
+    """Days before `first` that no run may write any more: told about and never healed, or never tried (task off for more
+    than a week). Named once in the log, the untried ones also in a note. `last` = the newest day this run has tried."""
+    seen = str(_state().get("seen") or "")
+    gone = [d.strftime("%Y-%m-%d") for d in pd.date_range(max(FIRST_DAY, seen), first)] if seen < first else []
+    gone = [d for d in gone if seen < d < first and MC.is_session(d)]
+    lost = sorted({d for d in _told() if d < first and d not in bad} | set(gone))
+    if lost:
+        _log(f"older than {CATCH_UP_DAYS} days, stay Yahoo's: {', '.join(lost)}")
+    if gone and not _send(f"{len(gone)} session(s) not tried in time, {gone[0]} to {gone[-1]}", action="nothing - those days stay Yahoo's"):
+        return                                       # not sent: the next run names them again
+    _keep(seen=max(seen, last))
 
 
 # ----------------------------------------------------------------------------- reading
@@ -244,6 +273,12 @@ def plan_day(day, new, tails):
         if same < MIN_SAME or not far <= MAX_GAP:
             raise S.Refused(f"highs and lows agree on {same:.0%} of the {tf}-minute bars, furthest {far:.2f} "
                             f"points apart - another contract or another day")
+        if tf == 5:
+            past = pd.concat([x["high_nt"] - x["high"].rolling(3, center=True, min_periods=1).max(),
+                              x["low"].rolling(3, center=True, min_periods=1).min() - x["low_nt"]], axis=1).max(axis=1)
+            if past.max() > MAX_REACH:
+                t = pd.Timestamp(x["time"].iloc[int(past.values.argmax())], unit="s", tz="UTC").tz_convert(ET)
+                raise S.Refused(f"NinjaTrader's bar of {t:%H:%M} reaches {past.max():.2f} points past ours - a wild price in its file")
         out[tf] = d.reset_index(drop=True)
     return out
 
@@ -332,13 +367,17 @@ def due_days(now_et, only=None):
             and (d < today or now_et.strftime("%H:%M") >= CLOSED_FROM)]
 
 
+def market_open(now):
+    return MC.is_session(now.strftime("%Y-%m-%d")) and OPEN_FROM <= now.strftime("%H:%M") < CLOSED_FROM
+
+
 def _wait_still(paths, clock=time.time, sleep=time.sleep):
     end = clock() + STILL_MAX_S
     while clock() < end and max(os.path.getmtime(p) for p in paths) > clock() - STILL_S:
         sleep(30)
 
 
-def run(days, commit=False, db=None, uploads=None, log=_log, sleep=time.sleep, wait=True):
+def run(days, commit=False, db=None, uploads=None, log=_log, sleep=time.sleep, wait=True, clock=lambda: pd.Timestamp.now(tz=ET)):
     """-> (days that are now NinjaTrader's in all six files, {day: reason} of the others, ids of the files changed)."""
     db = db or os.path.join(ROOT, "optimizer_history.db")
     uploads = uploads or os.path.join(ROOT, "augur_uploads")
@@ -349,6 +388,9 @@ def run(days, commit=False, db=None, uploads=None, log=_log, sleep=time.sleep, w
     paths = [m[2] for m in ms.values()]
     if commit and wait:
         _wait_still(paths, sleep=sleep)
+        if market_open(clock()):
+            log("the wait ran into the morning: nothing done, the evening run does it")
+            return [], {}, set()
     tails = {tf: tail(m[2]) for tf, m in ms.items()}
     plans, files, bad, behind = {}, [], {}, []
     for d in days:
@@ -430,8 +472,8 @@ def main(argv=None, now=None):
     ap.add_argument("--commit", action="store_true", help="write; the default is a dry run")
     a = ap.parse_args(argv)
     now = now or pd.Timestamp.now(tz=ET)
-    if a.commit and MC.is_session(now.strftime("%Y-%m-%d")) and OPEN_FROM <= now.strftime("%H:%M") < CLOSED_FROM:
-        _log("the market is open: nothing done, the evening run does it")
+    if a.commit and market_open(now):
+        _log("the market is open or opens soon: nothing done, the evening run does it")
         return 0
     days = due_days(now, a.date)
     if not days:
@@ -447,9 +489,8 @@ def main(argv=None, now=None):
     _log(f"{'written' if a.commit else 'would write'}: {', '.join(written) or 'nothing new'}; "
          f"open: {', '.join(sorted(bad)) or 'none'}")
     if a.commit:
-        lost = sorted(d for d in _told() if d < days[0] and d not in bad)
-        if lost:
-            _log(f"older than {CATCH_UP_DAYS} days, stay Yahoo's: {', '.join(lost)}")
+        if not a.date:
+            tell_lost(days[0], days[-1], bad)
         tell(bad)
     return 1 if bad else 0
 

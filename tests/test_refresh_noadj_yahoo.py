@@ -271,3 +271,49 @@ def test_restatement_never_writes_over_a_ninjatrader_bar(tmp_path, monkeypatch, 
     assert out.loc[1, "close"] == 30693.5 and out.loc[1, "volume"] == 1500      # the Yahoo bar corrected
     assert out["source"].tolist() == ["nt_hist_splice", "yahoo", "nt_hist_repair"]
     assert "RESTATED" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("answer", ["refused", "empty", "none"])
+def test_a_pull_that_brings_nothing_is_a_failure_and_does_not_stop_the_next_file(tmp_path, monkeypatch, capsys, answer):
+    """Yahoo refusing the request used to end with exit code 0: the evening chain then built the 2m-60m files from half a day
+    and marked the day done, without a word."""
+    t0, now_s = 1790276100, 1790279000
+    up_dir = tmp_path / "augur_uploads"
+    up_dir.mkdir()
+    conn = sqlite3.connect(str(tmp_path / "optimizer_history.db"))
+    conn.execute("CREATE TABLE csv_files (id INTEGER PRIMARY KEY, filename TEXT, instrument TEXT, rows INTEGER, date_to TEXT,"
+                 " timeframe TEXT, is_master INTEGER, source TEXT, session TEXT)")
+    for inst in ("ES", "NQ"):
+        fn = "NOADJ_%s_5m_RTH.csv" % inst
+        pd.DataFrame({"time": [t0], "open": [100.0], "high": [101.0], "low": [99.0], "close": [100.5], "volume": [10]}
+                     ).to_csv(up_dir / fn, index=False)
+        conn.execute("INSERT INTO csv_files (filename, instrument, rows, timeframe, is_master, source, session) VALUES (?,?,?,?,?,?,?)",
+                     (fn, inst, 1, "5m", 1, "db_noadj_rth", "rth"))
+    conn.commit()
+    conn.close()
+    good = pd.DataFrame({"Open": [100.5], "High": [101.0], "Low": [100.0], "Close": [100.75], "Volume": [12]},
+                        index=pd.to_datetime([t0 + 300], unit="s", utc=True))
+
+    class _Ticker:
+        def __init__(self, symbol):
+            self.es = symbol.startswith("ES")
+
+        def history(self, period=None, interval=None):
+            if not self.es:
+                return good
+            if answer == "refused":
+                raise RuntimeError("Too Many Requests")
+            return None if answer == "none" else good.iloc[:0]
+
+    monkeypatch.setitem(sys.modules, "yfinance", types.SimpleNamespace(Ticker=_Ticker))
+    monkeypatch.setattr(R, "UP", str(up_dir))
+    monkeypatch.setattr(R, "DB", str(tmp_path / "optimizer_history.db"))
+    assert R.main(now_s=now_s) == 1
+    out = capsys.readouterr().out
+    assert "1 master(s) were NOT written:" in out and "NOADJ_ES_5m_RTH.csv - " in out
+    assert len(pd.read_csv(up_dir / "NOADJ_NQ_5m_RTH.csv")) == 2 and len(pd.read_csv(up_dir / "NOADJ_ES_5m_RTH.csv")) == 1
+
+
+def test_without_yfinance_the_run_is_a_failure(monkeypatch):
+    monkeypatch.setitem(sys.modules, "yfinance", None)
+    assert R.main() == 1

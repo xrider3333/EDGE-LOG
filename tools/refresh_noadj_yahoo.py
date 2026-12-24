@@ -168,7 +168,8 @@ def main(now_s=None):
     try:
         import yfinance as yf
     except Exception as e:
-        print("yfinance not installed:", e); return
+        print("yfinance not installed:", e)
+        return 1                                     # nothing topped up: the caller must not count this as the day's refresh
     if now_s is None:
         now_s = int(time.time())
     conn = _connect(DB)
@@ -186,9 +187,12 @@ def main(now_s=None):
             h = yf.Ticker(YTK[inst]).history(period="60d" if tf == "5m" else "7d",
                                              interval=YINT[tf])
         except Exception as e:
-            print(f"  {fn}: Yahoo pull failed: {str(e)[:50]}"); continue
+            print(f"  {fn}: Yahoo pull failed: {str(e)[:50]}")
+            failures.append((fn, "Yahoo pull failed: %s" % type(e).__name__)); continue
         if h is None or not len(h):
-            print(f"  {fn}: no Yahoo data"); continue
+            # yfinance returns an empty table when Yahoo refuses the request. Seven days of NQ / ES are never empty.
+            print(f"  {fn}: no Yahoo data")
+            failures.append((fn, "no Yahoo data")); continue
         new = _to_tv(h)
         n_before = len(new)
         new = _drop_unclosed(new, tf, now_s)
