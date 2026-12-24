@@ -169,6 +169,8 @@ class World:
 
 @pytest.fixture
 def w(monkeypatch, tmp_path):
+    # the fake world is the broker demo (its stop rests at the broker); Sim101 tests switch it themselves
+    monkeypatch.setenv("EDGELOG_NT_ACCOUNT", "DEMO7240108")
     return World(monkeypatch, tmp_path)
 
 
@@ -231,6 +233,34 @@ def test_paper_position_with_its_stop_is_force_closed_nothing_disabled_one_push(
     assert n["title"] == "NinjaTrader: night mode" and n["priority"] == nm.PRIORITY_CLOSED_WITH_POSITION
     assert "keeps its stop, but nothing trails it until 05:45" in n["message"]
     assert "stays open with its stop at the broker" in w.last()
+
+
+def test_sim101_position_with_its_stop_leaves_nt_on_never_killed(w, monkeypatch):
+    # 12-23 fix A: a Sim101 stop exists only while NinjaTrader runs, so closing NT would strip it
+    monkeypatch.setenv("EDGELOG_NT_ACCOUNT", "Sim101")
+    w.bridge["/positions"] = {"positions": [NQ_LONG]}
+    w.bridge["/orders"] = {"orders": [NQ_STOP]}
+    w.bridge["/strategies"]["strategies"][1]["position"] = "Long 1"
+    T.main(["eod"])
+    assert "kill" not in w.calls and "post /shutdown" not in w.calls and "strategies stopped" not in w.calls
+    assert (state().get("active") or None) is None
+    assert state()["eod"]["result"] == "left-on-sim-position"
+    assert len(w.pushes) == 1 and w.pushes[0]["title"] == "NinjaTrader: NinjaTrader left on"
+    assert "only works while NinjaTrader runs" in w.pushes[0]["message"]
+
+
+def test_sim101_dry_run_reports_left_on_and_changes_nothing(w, monkeypatch):
+    monkeypatch.setenv("EDGELOG_NT_ACCOUNT", "Sim101")
+    w.bridge["/positions"] = {"positions": [NQ_LONG]}
+    w.bridge["/orders"] = {"orders": [NQ_STOP]}
+    T.main(["eod", "--dry-run"])
+    assert "kill" not in w.calls and "post /shutdown" not in w.calls
+
+
+def test_stops_need_nt_only_for_the_local_simulator(monkeypatch):
+    from api import nt_account
+    assert nt_account.stops_need_nt("Sim101") is True
+    assert nt_account.stops_need_nt("DEMO7240108") is False
 
 
 def test_paper_position_without_a_stop_is_left_on_and_pages_high(w):

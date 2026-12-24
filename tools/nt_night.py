@@ -8,6 +8,8 @@ OVERNIGHT TRADING CAVEAT (also the first line of every run in C:\EdgeLog\nt_nigh
 mode on, ENGU-Q's NinjaTrader paper leg does NOT trade the evening / overnight session - it already did
 not while the PC slept - and the engine paper record (api/paper.py) still tracks it. A paper position
 that is open at the close keeps its GTC stop at the broker, but nothing trails it until the morning.
+12-23 fix A: on NinjaTrader's local Sim101 account (paper since 11-11) a stop exists only while NT runs, so
+with a Sim101 position NinjaTrader is LEFT ON instead (api/nt_account.stops_need_nt).
 
 Every time and choice is a named constant at the top of api/nt_night_mode.py (the one config).
 
@@ -40,7 +42,8 @@ THE END-OF-DAY SEQUENCE, in order, each step logged:
            push "NinjaTrader: left on" (the owner may be managing it by hand). Nothing else happens.
        a paper position WITHOUT a working stop for it -> NOT closed, push "CHECK NOW" (closing would
            leave it naked).
-       a paper position WITH its stop -> night mode, then FORCE-close NinjaTrader. Nothing is disabled
+       a paper position WITH its stop on Sim101 -> NinjaTrader LEFT ON (fix A 12-23: the stop lives in NT).
+       a paper position WITH its stop on a broker account -> night mode, then FORCE-close NinjaTrader. Nothing is disabled
            (disabling a strategy cancels its orders, which would strip the stop). The GTC stop stays at
            the broker; the trail stops until the morning, when nt_recover re-adopts ENGU-Q's own trade.
            Push "NinjaTrader: night mode" (the trade keeps its stop, loses its trail).
@@ -82,6 +85,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
 from api import nt_night_mode as nm  # noqa: E402
+from api import nt_account  # noqa: E402
 
 BRIDGE = os.environ.get("EDGELOG_BRIDGE_URL", "http://127.0.0.1:8391")
 EOD_SAFE_PS1 = os.path.join(nm.EL, "nt_eod_safe.ps1")
@@ -186,7 +190,7 @@ def nt_pids():
 
 def kill_nt():
     """Force-close NinjaTrader (TerminateProcess). A kill never runs a clean disable, so it never
-    cancels an order - the GTC stop stays at the broker."""
+    cancels an order - on a broker account the GTC stop stays at the broker (on Sim101 it dies with NT)."""
     _ps("Stop-Process -Name NinjaTrader -Force -ErrorAction SilentlyContinue")
 
 
@@ -766,7 +770,24 @@ def _step_close(mode, dry, until, started, depth):
     rc, lines = run_eod_safe(whatif=dry)
     for ln in lines:
         log("    [eod-safe] " + ln)
+    if rc == 2 and nt_account.stops_need_nt():
+        # 12-23 fix A: on the local Sim101 account the stop lives inside NinjaTrader, so closing NT would
+        # leave the trade with no stop at all. Leave NT on (the strategy keeps trailing it) and say so.
+        if dry:
+            log("4 DRY RUN: would leave NinjaTrader ON - %s is open on %s, whose stop only works while "
+                "NinjaTrader runs" % (words[0], nt_account.paper_account()))
+            return _left_on("left-on-sim-position", "DRY RUN: would leave NinjaTrader ON with %s open." % words[0])
+        _save(lambda st: nm.clear(st, _now(), "left on: paper stop needs NinjaTrader"))
+        log("4 %s is open on %s: its stop only works while NinjaTrader runs - NinjaTrader is left ON"
+            % (", ".join(words), nt_account.paper_account()))
+        return _left_on("left-on-sim-position",
+                        "NinjaTrader left ON: %s is open on %s, whose stop only works while NinjaTrader runs."
+                        % (words[0], nt_account.paper_account()),
+                        _plain("NinjaTrader left on", "%s is open" % words[0],
+                               "The paper stop only works while NinjaTrader runs, so it stays on tonight.",
+                               "nothing - it closes at the first flat end of day", nm.PRIORITY_LEFT_ON_NO_STOP))
     if rc == 2:
+        # broker accounts (DEMO7240108): the GTC stop rests at the broker and survives NinjaTrader closing
         if dry:
             log("4 DRY RUN: would force-close NinjaTrader with %s open (its stop stays at the broker)" % words[0])
             return Outcome(result="night-position", night=True, how="killed-with-position", position=words,

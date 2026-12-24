@@ -11,6 +11,7 @@ import os
 REAL_ACCOUNT = "1810769"
 DEFAULT = "Sim101"
 PAPER_ACCOUNTS = ("Sim101", "DEMO7240108")      # every account the paper legs have ever traded
+LOCAL_SIM_ACCOUNTS = ("Sim101",)              # stops on these live inside NinjaTrader: gone while NT is closed
 SWITCH_DATE = "2026-11-11"                      # DEMO7240108 history ends here; Sim101 starts
 ACCOUNT_FILE = os.path.join(os.environ.get("EDGELOG_HOME") or r"C:\EdgeLog", "nt_paper_account.txt")
 
@@ -26,3 +27,8 @@ def paper_account():
     if not acct or acct == REAL_ACCOUNT:
         return DEFAULT
     return acct
+
+
+def stops_need_nt(acct=None):
+    """True when the paper account is NinjaTrader's local simulator: its stop orders exist only while NT runs."""
+    return (acct or paper_account()) in LOCAL_SIM_ACCOUNTS
