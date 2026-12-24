@@ -250,11 +250,12 @@ NO_TICK_SEC = 300
 
 
 def in_futures_hours(now_mst):
-    """CME index futures: Sun 16:00 -> Fri 15:00 MST, daily pause 15:00-16:00 MST."""
-    wd, hm = now_mst.weekday(), (now_mst.hour, now_mst.minute)
-    if wd == 5 or (wd == 6 and hm < (16, 0)) or (wd == 4 and hm >= (15, 0)):
-        return False
-    return not ((15, 0) <= hm < (16, 0))
+    """Only for the no-price note. New York hours with the holidays: on 2026-11-27 it paged "NO PRICE DATA" at the
+    early close. Five minutes after the evening open still count as shut, the last price is an hour old then."""
+    from api import market_calendar
+    if now_mst.tzinfo is None:
+        now_mst = now_mst.replace(tzinfo=PHX)
+    return market_calendar.futures_open(now_mst.astimezone(ZoneInfo("America/New_York")), reopen_minute=5)
 
 
 def no_tick_alert(positions, ages, state, now, now_mst):

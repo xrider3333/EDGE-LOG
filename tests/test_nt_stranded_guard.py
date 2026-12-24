@@ -168,3 +168,17 @@ def test_replay_1203_1140_says_alert_not_flatten_and_close_window_too():
     assert not [a for a in acts if a[0] == "flatten"]
     acts, _ = G.decide([nq], [], {}, 1000.0, price=27582.8, price_age=5, now_mst=close, orders=[])
     assert [a for a in acts if a[0] == "flatten"]
+
+
+def test_no_price_note_is_quiet_in_a_halt_and_loud_outside_one():
+    pos = [{"account": "Sim101", "instrument": "NQ 12-26", "side": "Long", "qty": 1}]
+
+    def fires(*t):
+        return G.no_tick_alert(pos, {"NQ": 1200}, {}, 10000.0, dt.datetime(*t, tzinfo=PHX))[0] is not None
+    assert not fires(2026, 11, 27, 11, 19)          # stock half day, 13:19 New York: it paged that day
+    assert not fires(2027, 1, 18, 11, 6)            # stocks closed, futures stopped at 13:00
+    assert not fires(2026, 12, 24, 17, 0) and not fires(2026, 12, 25, 9, 0)
+    assert fires(2027, 1, 18, 10, 30) and fires(2027, 1, 18, 16, 10)          # before the halt; after the evening open
+    assert fires(2026, 12, 28, 9, 0) and fires(2026, 11, 19, 16, 10)
+    assert not fires(2026, 11, 19, 16, 2)           # first minutes of the evening: the last price is an hour old
+    assert fires(2026, 7, 15, 13, 30) and not fires(2026, 7, 15, 14, 30) and fires(2026, 7, 15, 15, 30)   # summer clock

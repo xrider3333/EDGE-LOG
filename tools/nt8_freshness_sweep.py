@@ -116,28 +116,8 @@ def _prev_trading_day(d):
 
 
 def cme_open(now_et):
-    wd, m = now_et.weekday(), now_et.hour * 60 + now_et.minute
-    if wd == 5:
-        return False
-    if wd == 6:
-        return m >= 18 * 60 + 15
-    if wd == 4 and m >= 17 * 60:
-        return False
-    if 17 * 60 <= m < 18 * 60 + 15:
-        return False
-    # holidays: the evening belongs to the next day's session
     from api import market_calendar
-    from augur_engine import session_calendar
-    day = now_et.date() + dt.timedelta(days=1 if m >= 18 * 60 else 0)
-    if day.weekday() < 5 and day in session_calendar.closed_days(day.year):
-        return False                                            # New Year, Good Friday, Christmas
-    if m < 18 * 60:
-        short = session_calendar.holiday_close(day)             # stocks closed, futures to 13:00
-        if short and m >= short[0] * 60 + short[1]:
-            return False
-        if market_calendar.is_session(day) and market_calendar.session_close_et(day) == "13:00" and m >= 13 * 60 + 15:
-            return False                                        # stock half day: the futures stop at 13:15
-    return True
+    return market_calendar.futures_open(now_et, reopen_minute=15)
 
 
 def _holiday_hours(a, b, max_h):

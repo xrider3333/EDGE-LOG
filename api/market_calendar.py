@@ -200,6 +200,29 @@ def session_close_et(d):
     return "13:00" if _is_half_day(dd) else "16:00"
 
 
+def futures_open(now_et, reopen_minute=0):
+    """Do the CME index futures trade at this New York time? Sunday 18:00 to Friday 17:00, a pause 17:00-18:00, and the
+    holidays: no session at all on New Year / Good Friday / Christmas (nor the evening before), 13:00 when only the
+    stock market is closed, 13:15 on a stock half day. `reopen_minute`: minutes after 18:00 that still count as shut,
+    for checks that wait for a first price."""
+    from augur_engine import session_calendar
+    wd, m = now_et.weekday(), now_et.hour * 60 + now_et.minute
+    if wd == 5 or (wd == 4 and m >= 17 * 60) or (wd == 6 and m < 18 * 60):
+        return False
+    if 17 * 60 <= m < 18 * 60 + reopen_minute:
+        return False
+    day = now_et.date() + timedelta(days=1 if m >= 18 * 60 else 0)      # the evening belongs to the next day's session
+    if day in session_calendar.closed_days(day.year):
+        return False
+    if m < 18 * 60:
+        short = session_calendar.holiday_close(day)
+        if short is None and is_session(day) and session_close_et(day) == "13:00":
+            short = (13, 15)
+        if short and m >= short[0] * 60 + short[1]:
+            return False
+    return True
+
+
 def sessions_between(start, end):
     """Sorted list of datetime.date -- every NYSE/Nasdaq session day in [start, end]
     inclusive."""

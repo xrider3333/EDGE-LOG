@@ -3342,11 +3342,9 @@ def _run_one_uid(q, uid, target_date, *, dry_run=False, only_legs=None):
     # not, "shadow signal with no live fill" is the designed state, and reporting it as a
     # divergence every single day is how a status field becomes wallpaper.
     try:
-        from . import market_calendar, paper_reconcile
-        # A day the stock market is closed: night mode keeps NinjaTrader shut on purpose, so a signal of the 24-hour
-        # strategy is not "the demo never took it".
+        from . import paper_reconcile
         report["reconcile"] = paper_reconcile.run(
-            target_date, report, live_expected=NT_STRATEGIES_ENABLED and market_calendar.is_session(target_date))
+            target_date, report, live_expected=NT_STRATEGIES_ENABLED)
         _v = report["reconcile"].get("verdict") or {}
         for _p in (_v.get("problems") or []):
             _log(f"uid={uid} RECONCILE {target_date.isoformat()}: {_p}")

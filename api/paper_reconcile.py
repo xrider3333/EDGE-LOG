@@ -461,6 +461,12 @@ def run(target_date, report, *, fills_path=None, live_expected=True):
         return {"ok": None, "error": f"{type(e).__name__}: {e}",
                 "note": "could not read live fills; shadow side is unaffected"}
 
+    # Stock market closed and no demo trade: night mode keeps NinjaTrader shut on purpose, so a signal of the 24-hour
+    # strategy is not "the demo never took it". With a demo trade NinjaTrader did run, then everything is compared.
+    from . import market_calendar
+    if not live and not market_calendar.is_session(target_date):
+        live_expected = False
+
     # The report's leg block holds trade_ids, not the trades; paper.py hands the trades in
     # under _trades when it calls us so this stays a pure function of what it already has.
     shadow_by_leg = {leg: (blk.get("_trades") or [])
