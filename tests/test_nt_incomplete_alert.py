@@ -92,11 +92,11 @@ def test_ninjatrader_closed_while_the_pc_is_on_rings(tmp_path):
     assert len(ev) == 1 and "closed or not answering" in ev[0][1]["message"]
 
 
-def test_the_note_says_not_found_and_to_look_at_the_tab_first(tmp_path):
+def test_the_note_says_not_found_and_to_ask_before_opening_the_tab(tmp_path):
     lines = [x for pair in zip(every3("2026-12-22", 7, 53, 7, GONE), every3("2026-12-22", 7, 53, 7)) for x in pair]
     n = notes(tmp_path, lines)[0][0][1]
     assert "NOISE and ENGU-Q cannot be found in NinjaTrader since Tue 07:53" in n["message"]
-    assert "open the Strategies tab in NinjaTrader. Add them again only if not listed there" in n["message"] and n["priority"] == "high"
+    assert "Do: tell MANAGER before you open the Strategies tab in NinjaTrader" in n["message"] and n["priority"] == "high"
 
 
 def test_the_note_says_when_a_position_is_open(tmp_path):
@@ -189,3 +189,13 @@ def test_strategies_that_run_again_end_the_outage_even_without_a_healthy_line(tm
     lines = every3("2026-12-21", 7, 53, 8) + every3("2026-12-21", 8, 20, 5, runs) + every3("2026-12-21", 9, 0, 8)
     ev, _ = notes(tmp_path, lines)
     assert [t.strftime("%H:%M") for t, _ in ev] == ["08:08", "09:15"]
+
+
+@pytest.mark.parametrize("listed,says", [("'EdgeLogNOISE'", "NOISE is not trading on paper"),
+                                         ("'EdgeLogNOISE', 'EdgeLogENGUQ1m'", "NOISE and ENGU-Q are not trading on paper")])
+def test_a_closed_ninjatrader_names_only_expected_strategies(tmp_path, monkeypatch, listed, says):
+    ps1 = tmp_path / "w.ps1"
+    ps1.write_text("$expected = @(%s)   # comment 'x'\n" % listed)
+    monkeypatch.setenv("EDGELOG_NT_RECOVER_PS1", str(ps1))
+    n = A.note({"start": "2026-12-22T07:53:00", "last": "2026-12-22T08:08:00", "nt": True})
+    assert says in n["message"] and "both" not in n["message"]

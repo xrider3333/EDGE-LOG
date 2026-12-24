@@ -186,7 +186,8 @@ def decide(stranded, managed, state, now, price=None, price_age=None, now_mst=No
             if not (state.get(k) or {}).get("pushed"):
                 acts.append(("push", f"NT paper {DEMO}: stranded but STOP HELD {key_of(p)}",
                              f"{adverse_pts(p, price):.0f} pts against with no strategy managing it, but its own "
-                             f"working stop is resting, so the guard does NOT flatten it. Re-enable its strategy."))
+                             f"working stop is resting, so the guard does NOT flatten it. Switch its strategy on "
+                             f"again, or close it by hand if that strategy is off on purpose."))
             seen[k] = {"first": now, "pushed": True}
         if naked:
             worst = max(naked, key=lambda p: adverse_pts(p, price))

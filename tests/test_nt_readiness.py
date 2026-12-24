@@ -144,7 +144,7 @@ def test_strategy_missing_pushes_once(world):
     assert world["pushes"][0]["title"] == "NinjaTrader: CHECK NOW"
     assert msg.split("\n") == ["Trading: AFFECTED - a strategy is not running.",
                                "ENGU-Q is missing from NinjaTrader.",
-                               "Do: open NinjaTrader and check the strategies are enabled."]
+                               "Do: tell MANAGER before you open the Strategies tab in NinjaTrader."]
     assert world["pushes"][0]["priority"] == "high"
 
 
@@ -528,3 +528,60 @@ def test_watchdog_held_back_last_pass_fails_and_an_older_one_does_not():
     assert R.check_watchdog(state="Ready", log_tail=held)["status"] == "fail"
     ok = held + ["2026-11-05 06:23:02  === recover start (WhatIf=False) ===", "2026-11-05 06:23:20  healthy: ..."]
     assert R.check_watchdog(state="Ready", log_tail=ok)["status"] == "pass"
+
+
+# ── 12-24: judged by the strategy that trades the contract, and by the watchdog's own list ─────
+def _pos(inst="MNQ 12-26", side="Long", qty=3, stop=True):
+    o = [{"account": R.DEMO_ACCOUNT, "instrument": inst, "type": "StopMarket", "qty": qty,
+          "action": "Sell" if side == "Long" else "BuyToCover"}] if stop else []
+    return {"positions": {"positions": [{"account": R.DEMO_ACCOUNT, "instrument": inst, "side": side, "qty": qty}]},
+            "orders": {"orders": o}}
+
+
+def _rows(noise="Long 3", enguq=None):
+    r = [{"account": R.DEMO_ACCOUNT, "name": "EdgeLogNOISE", "state": "Realtime", "instrument": "MNQ 12-26", "position": noise}]
+    if enguq:
+        r.append({"account": R.DEMO_ACCOUNT, "name": "EdgeLogENGUQ1m", "state": enguq, "instrument": "NQ 12-26", "position": "Flat 0"})
+    return {"strategies": {"strategies": r}}
+
+
+@pytest.mark.parametrize("listed", [["EdgeLogNOISE"], ["EdgeLogNOISE", "EdgeLogENGUQ1m"]])
+def test_a_noise_position_is_judged_by_noise(monkeypatch, listed):
+    monkeypatch.setattr(R, "_roster", lambda: (listed, "test"))
+    flat = {"inPos": False}
+    assert R.check_positions(dict(_pos(), **_rows()), flat)["status"] == "pass"
+    bad = R.check_positions(dict(_pos(), **_rows("Flat 0")), flat)
+    assert bad["status"] == "fail" and "no strategy owns" in str(bad) and "ENGU-Q" not in str(bad)
+    other = R.check_positions(dict(_pos(), **_rows("Short 3")), flat)
+    assert other["status"] == "fail" and "NOISE's position does not match" in str(other)
+    assert R.check_positions(dict(_pos(stop=False), **_rows()), flat)["status"] == "fail"
+
+
+def test_enguq_off_on_purpose_is_never_called_missing(monkeypatch):
+    monkeypatch.setattr(R, "_roster", lambda: (["EdgeLogNOISE"], "test"))
+    old = {"inPos": True, "instrument": "NQ 12-26", "qty": 1}
+    assert R.check_positions(dict({"positions": {}, "orders": {}}, **_rows("Flat 0")), old)["status"] == "pass"
+    assert R.check_roster(_rows("Flat 0"))["status"] == "pass"
+    nq = R.check_positions(dict(_pos("NQ 12-26", qty=1), **_rows("Flat 0")), old)
+    assert nq["status"] == "fail" and "no strategy manages" in str(nq) and "not running live" not in str(nq)
+
+
+def test_a_strategy_running_against_the_list_is_named(monkeypatch):
+    monkeypatch.setattr(R, "_roster", lambda: (["EdgeLogNOISE"], "test"))
+    assert R.check_roster(_rows("Flat 0", enguq="Disabled"))["status"] == "pass"
+    r = R.check_roster(_rows("Flat 0", enguq="Realtime"))
+    assert r["status"] == "fail" and "ENGU-Q is running although it should be off" in str(r)
+    d = R._describe(r)                                   # its own words, not "a strategy is not running, enable it"
+    assert d["affects"] == "a strategy runs that should be off" and "cancels its stop" in d["action"]
+    assert N.lint(R.build_note([r])) == []
+    both = R.check_roster({"strategies": {"strategies": [x for x in _rows("Flat 0", enguq="Realtime")["strategies"]["strategies"]
+                                                         if x["name"] != "EdgeLogNOISE"]}})
+    assert R._describe(both)["affects"] == "a strategy is not running"      # NOISE missing AND ENGU-Q running: the first counts
+
+
+def test_an_unreadable_list_means_both_strategies(monkeypatch):
+    def boom():
+        raise ImportError
+    monkeypatch.setattr(R, "_roster", boom)
+    assert R.check_roster(_rows("Flat 0", enguq="Realtime"))["status"] == "pass"
+    assert "ENGU-Q" in str(R.check_roster(_rows("Flat 0", enguq="Disabled")))

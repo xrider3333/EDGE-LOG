@@ -111,8 +111,11 @@ from api import nt_account                  # noqa: E402
 DEMO_ACCOUNT = nt_account.paper_account()     # the paper account (api/nt_account.py)
 LIVE_ACCOUNT = "1810769"
 ENGUQ_NAME = "EdgeLogENGUQ1m"
+NOISE_NAME = "EdgeLogNOISE"
+BUILTIN_NAMES = (NOISE_NAME, ENGUQ_NAME)      # only when the watchdog's own list cannot be read at all
 FRIENDLY = {"EdgeLogNOISE": "NOISE", "EdgeLogENGUQ1m": "ENGU-Q"}
 
+RUNS_OFF_LIST = "is running although it should be off"
 WINDOW_START = dt.time(8, 0)
 WINDOW_END = dt.time(9, 35)
 PUSH_STARTUP_FROM = dt.time(9, 10)   # before this ET minute a run is treated as --early (see main)
@@ -283,7 +286,7 @@ def check_roster(data):
     try:
         names, source = _roster()
     except Exception:
-        names, source = ["EdgeLogNOISE", "EdgeLogENGUQ1m"], "built-in"
+        names, source = list(BUILTIN_NAMES), "built-in"
     problems, words, live = [], [], []
     by_name = {}
     for s in strategies:
@@ -302,6 +305,10 @@ def check_roster(data):
         elif demo_rows[0].get("state") != "Realtime":
             problems.append("%s state is %s, not Realtime" % (nm, demo_rows[0].get("state")))
             words.append("%s is not running live (state %s)" % (_fname(nm), demo_rows[0].get("state")))
+    for nm in sorted(n for n in by_name if n and n not in names):     # switched off on purpose, yet running
+        if any(r.get("account") == DEMO_ACCOUNT and r.get("state") == "Realtime" for r in by_name[nm]):
+            problems.append("%s is Realtime but not on the expected list" % nm)
+            words.append("%s %s" % (_fname(nm), RUNS_OFF_LIST))
     if live:
         problems.insert(0, "LIVE ACCOUNT %s has strategies: %s" % (LIVE_ACCOUNT, ", ".join(live)))
         words.insert(0, "a strategy is attached to the LIVE account")
@@ -333,7 +340,11 @@ def check_positions(data, enguq_state):
     positions = (data.get("positions") or {}).get("positions", [])
     orders = (data.get("orders") or {}).get("orders", [])
     strategies = (data.get("strategies") or {}).get("strategies", [])
-    eq = next((s for s in strategies if s.get("name") == ENGUQ_NAME and s.get("account") == DEMO_ACCOUNT), None)
+    row = lambda name: next((s for s in strategies if s.get("name") == name and s.get("account") == DEMO_ACCOUNT), None)
+    try:
+        expected = _roster()[0]
+    except Exception:
+        expected = list(BUILTIN_NAMES)
     problems, words, held = [], [], []
 
     live_pos = [p for p in positions if p.get("account") == LIVE_ACCOUNT]
@@ -347,18 +358,26 @@ def check_positions(data, enguq_state):
         tag = "%s %s %d" % (inst, side, qty)
         held.append(tag)
         why = None
+        # the strategy that trades this contract: MNQ = NOISE, anything else = ENGU-Q (12-24)
+        name = NOISE_NAME if str(inst or "").upper().startswith("MNQ") else ENGUQ_NAME
+        eq, who = row(name), _fname(name)
         eq_side, eq_qty = _parse_side_qty((eq or {}).get("position"))
-        if eq is None or eq.get("state") != "Realtime":
-            why = ("ENGU-Q is not running live", "%s held while ENGU-Q is not Realtime" % tag)
+        if name not in expected and (eq is None or eq.get("state") != "Realtime"):
+            why = ("a %s position that no strategy manages" % inst, "%s held and %s is switched off on purpose" % (tag, who))
+        elif eq is None or eq.get("state") != "Realtime":
+            why = ("%s is not running live" % who, "%s held while %s is not Realtime" % (tag, who))
         elif _norm_inst(eq.get("instrument")) != _norm_inst(inst):
-            why = ("a position that no strategy owns", "%s is not ENGU-Q's instrument (%s)" % (tag, eq.get("instrument")))
+            why = ("a position that no strategy owns", "%s is not %s's instrument (%s)" % (tag, who, eq.get("instrument")))
+        elif name == NOISE_NAME and not eq_qty:
+            why = ("a position that no strategy owns", "%s held but NOISE itself is flat" % tag)
         elif eq_side != side or eq_qty != qty:
-            why = ("ENGU-Q's position does not match the account",
-                   "%s held but ENGU-Q's own position reads %s %d" % (tag, eq_side, eq_qty))
-        elif not enguq_state:
+            why = ("%s's position does not match the account" % who,
+                   "%s held but %s's own position reads %s %d" % (tag, who, eq_side, eq_qty))
+        elif name == ENGUQ_NAME and not enguq_state:
             why = ("ENGU-Q's saved trade file is unreadable", "%s held but enguq_state.json is unreadable" % tag)
-        elif not enguq_state.get("inPos") or _norm_inst(enguq_state.get("instrument")) != _norm_inst(inst) \
-                or int(float(enguq_state.get("qty") or 0)) != qty:
+        elif name == ENGUQ_NAME and (
+                not enguq_state.get("inPos") or _norm_inst(enguq_state.get("instrument")) != _norm_inst(inst)
+                or int(float(enguq_state.get("qty") or 0)) != qty):
             why = ("ENGU-Q's saved trade does not match the account",
                    "%s held but the state file says inPos=%s %s x%s"
                    % (tag, enguq_state.get("inPos"), enguq_state.get("instrument"), enguq_state.get("qty")))
@@ -379,7 +398,7 @@ def check_positions(data, enguq_state):
     for o in orphan:
         problems.append("working %s %s order on %s with no position behind it" % (o.get("action"), o.get("type"), o.get("instrument")))
         words.append("an order is sitting on %s with no position" % o.get("instrument"))
-    if enguq_state and enguq_state.get("inPos") and not any(
+    if ENGUQ_NAME in expected and enguq_state and enguq_state.get("inPos") and not any(
             _norm_inst(enguq_state.get("instrument")) == h for h in held_insts):
         problems.append("state file says ENGU-Q holds %s but the account is flat there" % enguq_state.get("instrument"))
         words.append("ENGU-Q thinks it holds a trade the account does not have")
@@ -388,7 +407,7 @@ def check_positions(data, enguq_state):
         return item("positions", "Positions", "fail", "; ".join(problems), "; ".join(dict.fromkeys(words)))
     if held:
         return item("positions", "Positions", "pass",
-                    "managed: %s, ENGU-Q Realtime, state matches, one exit stop" % ", ".join(held))
+                    "managed: %s, its strategy Realtime, state matches, one exit stop" % ", ".join(held))
     return item("positions", "Positions", "pass", "flat on %s, no working orders" % DEMO_ACCOUNT)
 
 
@@ -674,8 +693,13 @@ def _describe(it):
                 "problem": "NinjaTrader returned no strategy data.", "action": "check NinjaTrader is not frozen"}
     if iid == "roster":
         live = detail.startswith("LIVE ACCOUNT")
+        if not live and all(p.strip().endswith(RUNS_OFF_LIST) for p in w.split(";") if p.strip()):
+            # switching a strategy off cancels its working stop (S9 review 12-24): never without the "flat" part
+            return {"affects": "a strategy runs that should be off", "rank": 2, "problem": _plainify(w),
+                    "action": "tell MANAGER. Do not switch it off while it holds a position: that cancels its stop"}
         return {"affects": "a strategy is on your real account" if live else "a strategy is not running", "rank": 2,
-                "problem": _plainify(w), "action": "open NinjaTrader and check the strategies are enabled"}
+                "problem": _plainify(w), "action": "open NinjaTrader and check the account of each strategy" if live else
+                "tell MANAGER before you open the Strategies tab in NinjaTrader"}
     if iid == "positions":
         if all(p.strip() == "the LIVE account holds a position" for p in w.split(";") if p.strip()):
             return {"affects": None, "rank": 0, "problem": "Your real account holds a position; EdgeLog does not trade it.",

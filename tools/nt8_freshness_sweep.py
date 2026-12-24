@@ -209,10 +209,14 @@ def check_box_push(now_local, log_path=None):
 
 def _roster_missing(rows):
     """12-11: a strategy re-added through the bridge gets a NEW Id (ENGU-Q 386606474 -> ...469/473 since 12-02),
-    so match a roster strategy by its Id OR its Name; only a strategy with neither is missing."""
-    ids = {int(r.get("Id")) for r in rows if r.get("Id") is not None}
+    so match by Name; the Id counts only for a row without a Name (12-24: NOISE's old Id 386606468 now
+    belongs to EdgeLogNOISE422, so an Id match called a backup without NOISE complete).
+    12-24: only strategies on the watchdog's own list count (one switched off on purpose is not missing)."""
+    ids = {int(r.get("Id")) for r in rows if r.get("Id") is not None and not r.get("Name")}
     names = {r.get("Name") for r in rows}
-    return [n for i, n in ROSTER_IDS.items() if i not in ids and n not in names]
+    from api import nt_preflight
+    want = nt_preflight._expected_roster()[0]
+    return [n for i, n in ROSTER_IDS.items() if n in want and i not in ids and n not in names]
 
 
 def check_nt_backup(now_local, root=None):
@@ -246,7 +250,7 @@ def check_nt_backup(now_local, root=None):
                            f"newest snapshot {day} is missing {', '.join(missing)} - a restore from it would lose them; "
                            f"last complete snapshot: {good or 'none'}"))
     if not items:
-        items.append(_item("nt_backup", "pass", "NinjaTrader nightly backup", f"{day}, both strategies present"))
+        items.append(_item("nt_backup", "pass", "NinjaTrader nightly backup", f"{day}, every expected strategy present"))
     return items
 
 

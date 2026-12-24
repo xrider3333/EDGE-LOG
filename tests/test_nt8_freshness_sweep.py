@@ -472,7 +472,14 @@ def test_capture_lag_fails_when_one_symbol_stops(tmp_path, monkeypatch):
     assert S.check_capture_lag(WED_10, str(d))[0]["status"] == "fail"
 
 
-def test_backup_roster_matches_by_name_after_a_bridge_readd(tmp_path):
+def _both_expected(tmp_path, monkeypatch, listed="'EdgeLogNOISE', 'EdgeLogENGUQ1m'"):
+    p = tmp_path / "w.ps1"
+    p.write_text("$expected = @(%s)\n" % listed)
+    monkeypatch.setenv("EDGELOG_NT_RECOVER_PS1", str(p))
+
+
+def test_backup_roster_matches_by_name_after_a_bridge_readd(tmp_path, monkeypatch):
+    _both_expected(tmp_path, monkeypatch)
     # 12-11: ENGU-Q re-added via /strategy/add got Id 386606473, not 386606474
     (tmp_path / "2026-10-05").mkdir()
     (tmp_path / "2026-10-05" / "edgelog_strategy_rows.json").write_text(json.dumps(
@@ -488,3 +495,32 @@ def test_capture_lag_not_checked_before_rth(tmp_path):
     _capture_csv(d / "ES_10s.csv", pre, classified=1.0)
     r = S.check_capture_lag(pre, str(d))[0]
     assert r["status"] == "pass" and "RTH" in r["detail"]
+
+
+def test_another_strategy_with_noises_old_id_is_not_noise(tmp_path, monkeypatch):
+    # 12-24: Id 386606468 now belongs to EdgeLogNOISE422; an Id match called this backup complete
+    _both_expected(tmp_path, monkeypatch)
+    (tmp_path / "2026-10-05").mkdir()
+    (tmp_path / "2026-10-05" / "edgelog_strategy_rows.json").write_text(json.dumps(
+        [{"Id": 386606468, "Name": "EdgeLogNOISE422"}, {"Id": 386606474, "Name": "EdgeLogENGUQ1m"}]))
+    r = S.check_nt_backup(NOW, str(tmp_path))[0]
+    assert r["status"] == "fail" and "EdgeLogNOISE " in r["detail"] + " "
+
+
+def test_backup_only_misses_what_the_watchdog_expects(tmp_path, monkeypatch):
+    # 12-24: ENGU-Q switched off on purpose is not "missing"; NOISE still is
+    ps1 = tmp_path / "w.ps1"
+    monkeypatch.setenv("EDGELOG_NT_RECOVER_PS1", str(ps1))
+    d = tmp_path / "2026-10-05"
+    d.mkdir()
+    put = lambda *rows: (d / "edgelog_strategy_rows.json").write_text(json.dumps([{"Id": i, "Name": n} for i, n in rows]))
+    noise, enguq = (386606475, "EdgeLogNOISE"), (386606474, "EdgeLogENGUQ1m")
+    status = lambda: S.check_nt_backup(NOW, str(tmp_path))[0]["status"]
+    ps1.write_text("$expected = @('EdgeLogNOISE')   # EdgeLogENGUQ1m OFF\n")
+    put(noise)
+    assert status() == "pass"
+    put(enguq)
+    assert status() == "fail"
+    ps1.write_text("$expected = @('EdgeLogNOISE', 'EdgeLogENGUQ1m')\n")
+    put(noise)
+    assert status() == "fail"

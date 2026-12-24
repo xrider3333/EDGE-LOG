@@ -4,7 +4,8 @@ r"""tools/nt_incomplete_alert.py -- one phone note when a NinjaTrader paper stra
 WHY. From 2026-12-22 07:51 MST NOISE and ENGU-Q could not be found in NinjaTrader. The NT8 sweep's note said "down
 since 11:09" (it reads only the last 400 log lines, so the start slides forward), repeated daily, and did not say what
 to do. "Cannot be found" is not "deleted": the tools see the strategies only while the Control Center shows its
-Strategies tab, so the note says to look there first (adding them twice would trade twice). This is now the ONE phone
+Strategies tab (adding them twice would trade twice), and opening it lets the watchdog start them: the note says to
+tell MANAGER first. This is now the ONE phone
 owner of that problem: the sweep keeps it in its result file and inbox post, off the phone
 (tools/nt8_freshness_sweep.push_items).
 
@@ -57,6 +58,9 @@ _GONE = "no reachable strategy named"
 _HELD = ("HELD BACK for a person:", "STOP: the account is holding a position")
 _GOOD = ("healthy: bridge up", "RECOVERED:", "OUT OF SYNC - running")
 _PLANNED = ("night mode until", "breaker is TRIPPED")
+# Opening the tab makes the rows visible to the watchdog, which starts every strategy on its list within minutes, also one
+# the owner is about to switch off (S9 review 12-24). So the note never sends him there alone.
+ASK_FIRST = "tell MANAGER before you open the Strategies tab in NinjaTrader"
 WORDS = {"EdgeLogNOISE": "NOISE", "EdgeLogENGUQ1m": "ENGU-Q"}
 
 
@@ -149,16 +153,18 @@ def note(st, test=False):
     many = " and " in who
     if st.get("nt"):
         problem, do = "NinjaTrader is closed or not answering since %s" % since, "open NinjaTrader"
-        who, many = "both strategies", True
+        from api import nt_preflight                      # the watchdog's own list: one strategy or two
+        who = _names(",".join(nt_preflight._expected_roster()[0]))
+        many = " and " in who
     elif recent("held_at"):
         problem = "%s stopped %s and %s for you: a paper position is open" % (who, since, "wait" if many else "waits")
         do = "open NinjaTrader and look at the open position"
     elif recent("gone_at"):
         problem = "%s cannot be found in NinjaTrader since %s" % (who, since)
-        do = "open the Strategies tab in NinjaTrader. Add %s again only if not listed there" % ("them" if many else "it")
+        do = ASK_FIRST
     else:
         problem = "%s stopped %s and %s not start again by %s" % (who, since, "do" if many else "does", "themselves" if many else "itself")
-        do = "open NinjaTrader and check the Strategies tab"
+        do = ASK_FIRST
     return N.plain("NinjaTrader paper", "strategy down", "%s %s not trading on paper" % (who, "are" if many else "is"),
                    problem, do)
 
