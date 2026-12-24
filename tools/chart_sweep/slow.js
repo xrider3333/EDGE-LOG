@@ -117,19 +117,19 @@ T.xhView0=async function(rsi){const E=T.E,o={bad:[],n:0};if(E('mcRlCur')())E('mc
   }finally{off.forEach(f=>f());E('MC.cfg').sync.xh=sy;}if(o.n<11)o.bad.push('only '+o.n+' checks');return o;};
 
 // replay: the picked bar is the last one on show, a step adds exactly one; a day chart beside an intraday replay holds every day that has ended
-T.replayDays=async function(){const E=T.E,o={bad:[],rows:[],n:0},iso=t=>t==null?null:new Date(t*1000).toISOString().slice(0,16);if(E('mcRlCur')())E('mcRlSet')('');await T.laySweep(['2']);const V=()=>E('mcVis')();
+T.replayDays=async function(syms){syms=syms||['MES','MNQ','QQQ'];const E=T.E,o={bad:[],rows:[],n:0},iso=t=>t==null?null:new Date(t*1000).toISOString().slice(0,16);if(E('mcRlCur')())E('mcRlSet')('');await T.laySweep(['2']);const V=()=>E('mcVis')();
   const load=async(i,s,tf)=>{E('mcAct')(i);await T.wait(100);E('mcSetSym')(s);await T.ready(60000);E('mcSetTf')(tf);await T.wait(400);await T.ready(60000);await T.wait(300);};const last=P=>P.bars[P.bars.length-1].time;
   try{for(const [s,tf] of [['NQ','D'],['RTY','D'],['QQQ','D'],['NQ','4h'],['ES','5m'],['NQ','W'],['ES','M']]){await load(0,s,tf);const P=V()[0],k=P.bars.length-10,t=P.bars[k].time,t2=P.bars[k+1].time;E('mcRStart')(P,k);await T.wait(400);const a=last(P);E('mcRStep')(1);await T.wait(250);const b=last(P);E('mcRStep')(-1);await T.wait(250);const c=last(P);o.n++;
       if(a!==t||b!==t2||c!==t)o.bad.push(s+' '+tf+': picked '+iso(t)+', shows '+iso(a)+', step on '+iso(b)+' (want '+iso(t2)+'), step back '+iso(c));o.rows.push(s+' '+tf+' '+iso(a));E('mcRStop')(true);await T.wait(400);await T.ready(60000);}
     // picked by date on day and week charts: a normal day, a Friday, a half day (MANAGER 12-24)
-    for(const s of ['MES','MNQ','QQQ'])for(const tf of ['D','W']){await load(0,s,tf);const P=V()[0];for(const d of ['2026-12-16','2026-12-18','2026-11-27','2026-12-24']){let k=-1;P.bars.forEach((b,i)=>{if(iso(b.time).slice(0,10)<=d)k=i;});const t=P.bars[k].time;if(tf==='D'&&iso(t).slice(0,10)!==d){o.rows.push(s+' D '+d+': no such bar on file');continue;}
+    for(const s of syms)for(const tf of ['D','W']){await load(0,s,tf);const P=V()[0];for(const d of ['2026-12-16','2026-12-18','2026-11-27','2026-12-24']){let k=-1;P.bars.forEach((b,i)=>{if(iso(b.time).slice(0,10)<=d)k=i;});const t=P.bars[k].time;if(tf==='D'&&iso(t).slice(0,10)!==d){o.rows.push(s+' D '+d+': no such bar on file');continue;}
         const full=[P.bars[k].close,P.bars[k].volume].join();E('mcRStart')(P,k);await T.wait(300);const x=P.bars[P.bars.length-1];o.n++;if(x.time!==t||[x.close,x.volume].join()!==full)o.bad.push(s+' '+tf+' '+d+': shows '+iso(x.time)+' '+x.close+', the bar is '+iso(t)+' '+full);E('mcRStop')(true);await T.wait(300);await T.ready(60000);}}
     // months of 28, 30 and 31 days hold exactly their own days
     for(const s of ['MES','QQQ']){await load(0,s,'M');const P=V()[0];for(const m of ['2026-02','2026-04','2026-10']){const k=P.bars.findIndex(b=>iso(b.time).slice(0,7)===m);if(k<0){o.bad.push(s+' M: no '+m);continue;}const f=[P.bars[k].time,P.bars[k].close,P.bars[k].volume].join();E('mcRStart')(P,k);await T.wait(300);const x=P.bars[P.bars.length-1];o.n++;
         if([x.time,x.close,x.volume].join()!==f)o.bad.push(s+' M '+m+': shows '+iso(x.time)+' '+x.close+', the month is '+f);const nx=P.all[k+1];E('mcRStep')(1);await T.wait(250);const y=P.bars[P.bars.length-1];o.n++;if(nx&&(y.time!==nx.time||y.close!==nx.close))o.bad.push(s+' M '+m+' step: '+iso(y.time)+' '+y.close+', want '+iso(nx.time)+' '+nx.close);E('mcRStop')(true);await T.wait(300);await T.ready(60000);}}
     // 5m lead at a set time, day and week chart beside it: a day is there from the minute it has ended, never before
-    for(const s of ['MES','MNQ','QQQ'])for(const tf of ['D','W']){await load(1,s,'D');await load(0,s,'5m');const st=s==='QQQ';await load(1,s,tf);E('mcAct')(0);
-      for(const [d,pd,h0,h1] of st?[['2026-12-16','2026-12-15','15:55','16:00'],['2026-12-18','2026-12-17','15:55','16:00']]:[['2026-12-16','2026-12-15','16:55','17:00'],['2026-12-18','2026-12-17','16:55','17:00'],['2026-12-24','2026-12-23','13:10','13:15']]){const P=V()[0],D=V()[1];
+    for(const s of syms)for(const tf of ['D','W']){await load(1,s,'D');await load(0,s,'5m');const st=s==='QQQ';await load(1,s,tf);E('mcAct')(0);
+      for(const [d,pd,h0,h1] of st?[['2026-12-16','2026-12-15','15:55','16:00'],['2026-12-18','2026-12-17','15:55','16:00']]:[['2026-12-16','2026-12-15','16:55','17:00'],['2026-12-18','2026-12-17','16:55','17:00'],['2026-12-24','2026-12-23','13:10','13:15']]){const P=V()[0],D=V()[1];if(iso(last(P)).slice(0,10)<d){o.rows.push(s+' '+tf+' '+d+': no 5m bars on file');continue;}
         // what the day chart's rows say
         const byD={};D.M.forEach(b=>{const q=String(b.t).slice(0,10);byD[q]=+b.c;});
         for(const [h,w] of [[h0,pd],[h1,d]]){const t=Date.parse(d+'T'+h+':00Z')/1000,k=P.bars.length-5;E('mcRStart')(P,k);E('MC.R').T=t;E('mcRApply')('first');await T.wait(350);await T.ready(60000);const L=D.bars[D.bars.length-1],dayRows=D.rowSec>=86400;o.n++;
@@ -137,3 +137,46 @@ T.replayDays=async function(){const E=T.E,o={bad:[],rows:[],n:0},iso=t=>t==null?
           else{const rs=D.rowSec,z=D.M.filter(b=>Date.parse(String(b.t).slice(0,16).replace(' ','T')+':00Z')/1000+rs<=t).pop();if(Math.abs(L.close-(+z.c))>0.011)o.bad.push(s+' '+tf+' beside 5m at '+d+' '+h+': close '+L.close+', last closed row '+z.t+' '+z.c);}
           o.rows.push(s+' '+tf+' '+d.slice(5)+' '+h+' '+(L&&L.close));E('mcRStop')(true);await T.wait(300);await T.ready(60000);}}}
   }finally{if(E('MC.R').on)E('mcRStop')(true);await T.ready(60000);}return o;};
+
+// alerts: a crossing in any bar of a batch is told once, with its own time; another bar size, a step back or no crossing tells nothing (12-24)
+T.alertBatch=async function(){const E=T.E,o={bad:[],n:0},MC=E('MC'),P=T.P(),m=E('mcMk')(P),real=P.bars,sig=P.alSig,seen=MC.alSeen,ial=MC.cfg.ial,tf=P.tf;const box=()=>E('MC.ov').querySelector('[data-mctoast]');
+  const lg=E('mcRlLog')().slice();const N=20,t0=real[real.length-1].time-86400*3,c0=Math.round(real[real.length-1].close);
+  // flat bars at c0, range +-1; over(i) moves bar i
+  const mk=mv=>Array.from({length:N},(_,i)=>{const b={time:t0+i*60,open:c0,high:c0+1,low:c0-1,close:c0};return Object.assign(b,mv[i]||{});});
+  const go=async(name,mv,cut,v,want,opt)=>{opt=opt||{};const d={t:'hline',alert:1,p:[{t:t0,v:v}]};E('mcAddD')(P,d);E('mcDSel')(null);await T.wait(60);MC.alSeen={};P.alSig=null;const B=mk(mv);box().innerHTML='';const L0=E('mcRlLog')().length;
+    P.bars=opt.first||B.slice(0,cut);E('mcAlerts')(P);if(opt.tf)P.tf=opt.tf;P.bars=opt.then||B;E('mcAlerts')(P);E('mcAlerts')(P);P.tf=tf;const L=E('mcRlLog')(),n=L.length-L0,t=box().children.length;o.n++;
+    if(n!==want.n||t!==want.n)o.bad.push(name+': '+n+' in the log, '+t+' on screen, want '+want.n);else if(want.n&&(L[0].bt!==E('mcDt')(P,t0+want.i*60)||!!L[0].up!==want.up))o.bad.push(name+': told '+L[0].bt+(L[0].up?' up':' down')+', want bar '+want.i);
+    P.bars=real;const a=E('mcDGet')(m),i=a.findIndex(q=>q.id===d.id);if(i>=0)a.splice(i,1);E('mcDSave')(m);};
+  const up=(a,b)=>{const r={};for(let i=a;i<b;i++)r[i]={open:c0+10,high:c0+11,low:c0+9,close:c0+10};return r;};
+  try{MC.cfg.ial=[];
+    await go('crossed in the first of five new bars and stayed',up(15,20),15,c0+5,{n:1,i:15,up:true});
+    await go('up and back inside the batch',up(16,18),14,c0+5,{n:1,i:16,up:true});
+    await go('a wick in the middle',{17:{high:c0+6}},14,c0+5,{n:1,i:17,up:true});
+    await go('downward in the middle',{16:{low:c0-9,close:c0-8,open:c0},17:{open:c0-8,high:c0-7,low:c0-9,close:c0-8},18:{open:c0-8,high:c0-7,low:c0-9,close:c0-8},19:{open:c0-8,high:c0-7,low:c0-9,close:c0-8}},15,c0-5,{n:1,i:16,up:false});
+    await go('one new bar',up(19,20),19,c0+5,{n:1,i:19,up:true});
+    await go('the forming bar grows through it',up(19,20),0,c0+5,{n:1,i:19,up:true},{first:mk({})});
+    await go('no crossing',{},14,c0+5,{n:0});
+    await go('crossed before the last look',up(10,20),14,c0+5,{n:0});
+    await go('another bar size',up(19,20),19,c0+5,{n:0},{tf:tf==='5m'?'15m':'5m'});
+    await go('a step back',up(15,20),20,c0+5,{n:0},{then:mk(up(15,20)).slice(0,16)});
+    // a study alert in the middle of a batch
+    box().innerHTML='';MC.alSeen={};P.alSig=null;MC.cfg.ial=[{id:'t1',sym:P.sym,tf:P.tf,src:'close',k:'close',op:'gt',tgt:'val',v:c0+5,on:true}];const B=mk(up(16,18));P.bars=B.slice(0,14);E('mcAlerts')(P);P.bars=B;E('mcAlerts')(P);o.n++;if(MC.cfg.ial[0].n!==1)o.bad.push('study alert in the middle of a batch: fired '+(MC.cfg.ial[0].n||0));
+  }finally{P.bars=real;P.tf=tf;P.alSig=sig;MC.alSeen=seen;MC.cfg.ial=ial;box().innerHTML='';const L=E('mcRlLog')();L.length=0;lg.forEach(x=>L.push(x));E('mcRlLogSv')();E('mcSave')();E('mcDrawAll')();}return o;};
+
+// synced crosshair between markets that do not trade the same days / hours (RTY ends 12/18, QQQ has no night): every mouse bar of seven NQ sizes
+// against eight charts, judged by a plain search of its own: never a bar of an older day, always one when the chart has a bar inside the mouse bar
+T.xhOther=async function(){const E=T.E,o={bad:[],n:0,none:0,hit:0},iso=t=>new Date(t*1000).toISOString().slice(0,16);if(E('mcRlCur')())E('mcRlSet')('');await T.laySweep(['16']);const sy=E('MC.cfg').sync.sym,V=()=>E('mcVis')(),TF=E('TFMIN');E('MC.cfg').sync.sym=false;
+  const want=[['NQ','1m'],['NQ','5m'],['NQ','15m'],['NQ','1h'],['NQ','D'],['NQ','W'],['NQ','M'],['RTY','1m'],['RTY','5m'],['RTY','1h'],['RTY','D'],['QQQ','5m'],['QQQ','1h'],['QQQ','D'],['RTY','W'],['QQQ','W']];
+  try{for(let i=0;i<16;i++){E('mcAct')(i);if(V()[i].sym!==want[i][0]){E('mcSetSym')(want[i][0]);await T.ready(60000);}if(V()[i].tf!==want[i][1]){E('mcSetTf')(want[i][1]);await T.wait(60);await T.ready(60000);}}await T.wait(500);
+    const day=t=>Math.floor(t/86400),end=(P,i)=>{const n=TF[P.tf],t=P.bars[i].time;if(n>=43200){const x=new Date(t*1000);return Date.UTC(x.getUTCFullYear(),x.getUTCMonth()+1,1)/1000;}return t+n*60;};const seenBad={};
+    for(let a=0;a<7;a++){const P=V()[a],B=P.bars,N=B.length,step=Math.max(1,Math.floor(N/160));for(let i=N-1;i>0;i-=(i>N-60?1:step)){const t0=B[i].time,t1=end(P,i),nP=TF[P.tf];
+        E('mcXhMove')(P,{time:t0,point:{x:40,y:60}});
+        for(let b=7;b<16;b++){const Q=V()[b],nQ=TF[Q.tf],q=Q.xhS&&Q.xhS.t,C=Q.bars;o.n++;if(!C.length||t1<=C[0].time)continue;
+          // futures: 18:00 and later belongs to the next day's bar
+          const td=nQ>=1440&&nP<1440&&Q.sym!=='QQQ'&&t0%86400>=64800?t0+86400:t0;let why='';
+          if(q!=null){o.hit++;const j=C.findIndex(x=>x.time===q),e=end(Q,j);const over=q<=td&&td<e||q>=t0&&q<t1;const near=nP<1440&&nQ<=nP&&q<=t0&&t0-e<=900+60&&day(q)>=day(t0)-1;if(!over&&!near)why='line on '+iso(q);}
+          else{o.none++;let inside=null;for(let j=C.length-1;j>=0&&C[j].time>=t0-86400*32;j--){const x=C[j].time;if(nQ<=nP?(x>=t0&&x<t1):(x<=td&&td<end(Q,j))){inside=x;break;}}if(inside!=null)why='no line, but it has '+iso(inside);}
+          if(why){const k=P.tf+' > '+Q.sym+' '+Q.tf;seenBad[k]=(seenBad[k]||0)+1;if(seenBad[k]<=2)o.bad.push('mouse NQ '+P.tf+' '+iso(t0)+', '+Q.sym+' '+Q.tf+': '+why);}}}
+      await T.wait(0);}
+    E('mcXhMove')(V()[0],null);o.count=seenBad;
+  }finally{E('MC.cfg').sync.sym=sy;}if(o.n<5000)o.bad.push('only '+o.n+' checks');return o;};

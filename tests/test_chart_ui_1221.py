@@ -395,3 +395,25 @@ def test_replay_closes_a_day_row_at_the_end_of_its_day():
     assert "mcSessEnd(dayOf(d0),fu,true)" in z[:400]                  # half days end at 13:15 / 13:00
     assert "return rs>=86400?shut(t):t+rs<=T;" in HTML
     assert "MC.R.T=mcREnd(B[k].time,n);" in HTML and "R.T=mcREnd(L.all[j].time,n);" in HTML   # a month has its own length
+
+
+def test_alerts_look_at_every_new_bar_not_only_the_last():
+    i = HTML.index("const mcAlerts=P=>{")
+    fn = HTML[i:HTML.index("// one drawing on the overlay (g: the 2d context", i)]
+    assert "while(i0>0&&B[i0].time>was.t)i0--;" in fn and "for(let i=i0;i<n&&!q;i++)" in fn
+    assert "for(let i=i0;i<n;i++){try{mcIAlChk(P,i);}catch(_e){}}" in fn      # study alerts too
+    assert "was.k!==k||b.time<was.t" in fn                                  # another chart or a step back tells nothing
+    assert "mcRlFire(P,d,v,up,q);" in fn and "mcDt(P,q.time)" in fn          # with the time of the bar that crossed
+
+
+def test_synced_crosshair_never_lands_on_an_older_day():
+    i = HTML.index("const mcXhBar=(Q,t,t0,nP)=>{")
+    fn = HTML[i:i + 900]
+    assert "if(j!=null&&mcHolds(Q,j,t))return j;if(n>nP)return null;" in fn
+    assert "(nP>=1440?day(B[j].time)===day(t):t-mcBarEnd(Q,B[j].time)<=900)" in fn
+    assert "b.time<t0||b.time>=mcREnd(t0,nP)" in fn
+    assert "const j=mcXhBar(Q,t,+p.time,nP);if(j==null){clr();return;}" in HTML
+
+
+def test_go_to_a_day_outside_the_file_says_so():
+    assert "if(/has no bars in the padded window|not found in master/.test(String(e&&e.message||e))){mcNote(Q," in HTML

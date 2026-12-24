@@ -65,9 +65,9 @@ T.newestStep=async function(){const E=T.E,o={bad:[]},bad=x=>o.bad.push(x),e0=win
       const T0=Date.UTC(+c[3].slice(0,4),+c[3].slice(5,7)-1,+c[3].slice(8,10),+c[4].slice(0,2),+c[4].slice(3,5),0)/1000;
       for(const tf of ['10s','1m','5m'])for(const adj of [true,false]){await leave();E('mcAct')(0);await T.wait(100);if(P().sym!==c[0]){E('mcSetSym')(c[0]);await T.ready(60000);}if(P().tf!==tf){E('mcSetTf')(tf);await T.ready(60000);}E('mcRlDraw')(2);await T.wait(200);if(E('baOn')()!==adj){E('mcAdj')();await T.wait(400);await T.ready(60000);}
         if(E('mcRlCur')()!=='tr'){E('mcRlSet')('tr');await T.wait(300);}const b2=document.querySelector('[data-mctrgo="RT:'+c[1]+'"]');if(!b2){bad(c[0]+' '+tf+': row gone');continue;}b2.click();await T.wait(1200);await T.ready(90000);await T.wait(800);
-        const p=P(),n=(E('TFMIN')[p.tf]||1)*60,B=p.bars||[],tag=c[0]+' '+p.tf+(adj?' ADJ on':' ADJ off')+': ';
+        const p=P(),n=(E('TFMIN')[p.tf]||1)*60,tag=c[0]+' '+p.tf+(adj?' ADJ on':' ADJ off')+': ';let B=p.bars||[];
         if(p.sym!==c[0])bad(tag+'the click left the chart on '+p.sym);if(p.tf!==tf)bad(c[0]+' '+tf+': the click changed the bar size to '+p.tf+' (the record has none of its own)');
-        const i=B.findIndex(b=>b.time<=T0&&T0<b.time+n);if(i<0){bad(tag+'no candle at the entry time');continue;}
+        let i=-1;for(let k=0;k<150;k++){B=p.bars||[];i=B.findIndex(b=>b.time<=T0&&T0<b.time+n);if(i>=0){await T.wait(300);break;}await T.wait(200);}if(i<0){bad(tag+'no candle at the entry time after 30 s');continue;}B=p.bars;i=B.findIndex(b=>b.time<=T0&&T0<b.time+n);
         const lr=p.chart.timeScale().getVisibleLogicalRange();if(!lr||i<lr.from-1||i>lr.to+1)bad(tag+'the entry candle is not on screen after the click (bar '+i+', view '+Math.round(lr.from)+'..'+Math.round(lr.to)+')');
         let M=[];try{M=p.cs.markers();}catch(e){}const here=M.filter(m=>m.time>=B[i].time&&m.time<B[i].time+Math.max(n,60)&&m.shape!=='square');
         if(!here.some(m=>m.shape==='arrowUp'||/Buy|Sell/.test(m.text||'')))bad(tag+'no entry arrow on the entry candle ('+JSON.stringify(M.slice(-4).map(m=>new Date(m.time*1000).toISOString().slice(5,19)+' '+m.text))+')');
