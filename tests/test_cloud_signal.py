@@ -876,6 +876,8 @@ def test_cloud_signal_thread_writes_ok_true_heartbeat_with_cache_write_failed_no
     monkeypatch.setattr(cs.market_calendar, "is_session", lambda d: True)
     monkeypatch.setattr(cs, "RTH_OPEN", cs._dt.time(0, 0))
     monkeypatch.setattr(cs, "RTH_CLOSE", cs._dt.time(23, 59))
+    # ... and no half day: past 13:00 ET on 2026-12-24 the thread rightly wrote "outside session hours" instead of a step
+    monkeypatch.setattr(cs.market_calendar, "session_close_et", lambda *a, **k: "16:00")
     # the hand-off fast poll is 0.25 s since 11-04 (MANAGER #266): keep this test's
     # "end of loop" sleep >= 1 s whatever the wall clock reads
     # _stream_mod is a LOCAL inside the thread (imported there), never an attribute of cs, so
