@@ -175,10 +175,6 @@ def risk_from_levels(levels, n_trades, entry_bars=None):
             if rk is None and r.get("entry") is not None and r.get("stop") is not None:
                 rk = float(r["entry"]) - float(r["stop"])
             rk = abs(float(rk))
-            if r.get("entry") is not None and r.get("stop") is not None and not r.get("risk_units"):
-                d = abs(float(r["entry"]) - float(r["stop"]))
-                if math.isfinite(d) and d > 0 and abs(d - rk) > 0.005 * d:
-                    rk = d                      # the stop itself decides: ENGUQ_1M_ETH_R2 puts its stop at stop_mult x risk
             out.append(rk if math.isfinite(rk) and rk > 0 else None)
         except Exception:
             out.append(None)
@@ -201,7 +197,8 @@ def stop_basis(mod, arrays, log=None):
     cannot be read the basis stays raw, and rows that are not raw then fail their tie - never a guess."""
     import numpy as np
     out = {"method": "raw", "k": None, "c": None, "low": np.asarray(arrays["low"], dtype="float64"),
-           "high": np.asarray(arrays["high"], dtype="float64")}
+           "high": np.asarray(arrays["high"], dtype="float64"),
+           "stop_decides": os.path.splitext(os.path.basename(getattr(mod, "__file__", None) or ""))[0] in STOP_DECIDES}
     try:
         from augur_engine import rolls
         plan_for, apply_plan = rolls.plan_for, rolls.apply_plan
@@ -223,6 +220,11 @@ def stop_basis(mod, arrays, log=None):
     return out
 
 
+# files whose levels row reports risk WITHOUT the stop multiplier (stop = entry - stop_mult x risk). Named, not guessed from
+# a mismatch: other files report risk in dollars (risk_units) or with their own size folded in (NOISE_1_1_SBS_V90*), on purpose.
+STOP_DECIDES = ("ENGUQ_1M_ETH_R2_1_0",)
+
+
 def real_risks(levels, trades, risks, basis, start=0):
     """risk_from_levels' distances on RAW prices, tied to each trade's own entry bar (see above). `start` = the slice's
     first bar in `basis`. -> (risks, untied count). A row that does not tie gives None, never the unconverted number."""
@@ -241,6 +243,8 @@ def real_risks(levels, trades, risks, basis, start=0):
             c = float(basis["c"][i]) if basis["c"] is not None else 0.0
             if len(t) > 4 and t[4] is not None and abs(float(row["entry"]) - float(t[4])) <= TIE_TOL:
                 k, c = 1.0, 0.0                       # already on raw prices (a raw tape, or an engine that converts)
+            if basis.get("stop_decides"):
+                rk = abs(float(row["entry"]) - float(row["stop"]))
             entry = float(row["entry"]) / k - c
             if len(t) > 4 and t[4] is not None:
                 ok = abs(entry - float(t[4])) <= TIE_TOL
