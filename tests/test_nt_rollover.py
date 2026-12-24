@@ -96,3 +96,69 @@ def test_offline_roll_only_after_a_clean_flat_close_with_ninjatrader_still_close
     ok, why = ro.night_flat_offline(_night(), running=False, heartbeat_utc="2026-10-07 23:00:00")
     assert not ok and "ran after the night-mode close" in why
     assert ro.night_flat_offline({}, running=False) == (False, "night mode is not on")
+
+
+# -- rows added in the Strategies tab: their contract is only in Strategy2Instrument (2026-12-10: "ROLLED OFFLINE", nothing moved) --
+def _ticks(ym):
+    return int((dt.datetime(ym[0], ym[1], 1) - ro.TICKS_EPOCH).total_seconds()) * 10_000_000
+
+
+@pytest.fixture
+def nt_home(tmp_path, monkeypatch):
+    import sqlite3
+    ws, db = tmp_path / "workspaces", tmp_path / "NinjaTrader.sqlite"
+    ws.mkdir()
+    (ws / "_Workspaces.xml").write_text("<A><OpenWorkspace>Untitled 4</OpenWorkspace><ActiveWorkspace>Untitled</ActiveWorkspace></A>")
+    (ws / "Untitled.xml").write_text("<Instrument>NQ 12-26</Instrument>")
+    con = sqlite3.connect(db)
+    con.executescript("CREATE TABLE MasterInstruments(Id, Name); CREATE TABLE Instruments(Id, MasterInstrument, Expiry);"
+                      "CREATE TABLE Strategies(Id, Name, Userdata, IsTerminal, Workspace); CREATE TABLE Strategy2Instrument(Strategy, Instrument);")
+    con.executemany("INSERT INTO MasterInstruments VALUES(?,?)", [(1, "NQ"), (2, "MNQ"), (3, "MNQ"), (4, "CL")])
+    con.executemany("INSERT INTO Instruments VALUES(?,?,?)", [(10, 1, _ticks((2026, 12))), (11, 1, _ticks((2027, 3))), (20, 3, _ticks((2026, 12))),
+                                                              (21, 3, _ticks((2027, 3))), (40, 4, _ticks((2026, 12)))])
+    grid, chart = "<x/>", "&lt;InstrumentOrInstrumentList&gt;MNQ 12-26 (5 Minute)&lt;/InstrumentOrInstrumentList&gt;"
+    rows = [(1, "EdgeLogENGUQ1m", grid, 0, "Untitled", 10), (2, "EdgeLogNOISE", grid, 0, "Untitled", 20), (3, "OnChart", chart, 0, "Untitled", 20),
+            (4, "EdgeLogNOISE", grid, 0, "Untitled 4", 20), (5, "Finished", grid, 1, "Untitled", 20), (6, "Oil", grid, 0, "Untitled", 40)]
+    for sid, name, ud, term, w, inst in rows:
+        con.execute("INSERT INTO Strategies VALUES(?,?,?,?,?)", (sid, name, ud.encode("utf-16-le"), term, w))
+        con.execute("INSERT INTO Strategy2Instrument VALUES(?,?)", (sid, inst))
+    con.commit()
+    con.close()
+    for k, v in (("WORKSPACES", str(ws)), ("NT_DB", str(db)), ("LOG_PATH", str(tmp_path / "log"))):
+        monkeypatch.setattr(ro, k, v)
+    monkeypatch.setattr(ro, "bridge_up", lambda: False)
+    (tmp_path / "bak").mkdir()
+
+    def index():
+        c = sqlite3.connect(db)
+        try:
+            return dict(c.execute("SELECT Strategy, Instrument FROM Strategy2Instrument"))
+        finally:
+            c.close()
+    return tmp_path, index
+
+
+def test_rows_of_the_strategies_tab_are_seen_rolled_and_read_back(nt_home):
+    tmp, index = nt_home
+    assert ro.survey((2027, 3))["rows"] == {"EdgeLogENGUQ1m": ["NQ 12-26"], "EdgeLogNOISE": ["MNQ 12-26"], "OnChart": ["MNQ 12-26"]}
+    ro.apply_edits((2027, 3), str(tmp / "bak"))
+    assert index() == {1: 11, 2: 21, 3: 21, 4: 20, 5: 20, 6: 40}      # other workspace, finished and other markets stay
+    assert not any(ro.survey((2027, 3)).values())
+    ro.apply_edits((2027, 3), str(tmp / "bak"))
+    assert index()[1] == 11, "rolling twice must be a no-op"
+
+
+def test_leftover_rows_of_a_closed_workspace_never_start_a_roll(nt_home):
+    tmp, _ = nt_home
+    ro.apply_edits((2027, 3), str(tmp / "bak"))
+    assert ro.survey((2027, 3))["rows"] == {}
+    (tmp / "workspaces" / "_Workspaces.xml").unlink()                 # unreadable: then every row counts
+    assert ro.survey((2027, 3))["rows"] == {"EdgeLogNOISE": ["MNQ 12-26"]}
+
+
+def test_a_missing_new_contract_changes_no_row(nt_home):
+    tmp, index = nt_home
+    before = index()
+    with pytest.raises(SystemExit):
+        ro.apply_edits((2027, 6), str(tmp / "bak"))
+    assert index() == before

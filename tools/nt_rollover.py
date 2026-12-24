@@ -13,7 +13,11 @@ move together (the map is from tools/nt_reconfig.py, learned the hard way on 202
     the chart recreates the strategy on the chart's instrument, so this is the real lever;
   * Strategies.Userdata in NinjaTrader.sqlite (<InstrumentOrInstrumentList>) -- the master
     record NinjaTrader deserializes;
-  * Strategy2Instrument -- a derived index, repointed so the two stores never disagree.
+  * Strategy2Instrument -- the contract of a strategy added in the STRATEGIES TAB. Such a row has no chart
+    and no <InstrumentOrInstrumentList> in its Userdata: this table is the only place. Until 2026-12-24
+    the tool never looked here, so on 2026-12-10 it said "ROLLED OFFLINE to 03-27" while NOISE and
+    ENGU-Q stayed on December (they started on it the next morning and were added again by hand).
+    Rows of the workspace NinjaTrader opens are surveyed, rolled and read back.
 Every other chart in the workspace on an old contract moves too, the same thing
 NinjaTrader's own roll dialog does.
 
@@ -221,10 +225,41 @@ def db_strategies(path):
         con.close()
 
 
+def active_workspace():
+    """Name of the workspace NinjaTrader opens at its next start, or None."""
+    try:
+        s = open(os.path.join(WORKSPACES, "_Workspaces.xml"), encoding="utf-8", errors="replace").read()
+    except OSError:
+        return None
+    m = re.search(r"<ActiveWorkspace>([^<]+)</ActiveWorkspace>", s)
+    return m.group(1).strip() if m else None
+
+
+def contract_of_expiry(ticks):
+    d = TICKS_EPOCH + dt.timedelta(microseconds=ticks // 10)
+    return d.year, d.month
+
+
+def stale_rows(con, target_ym, workspace):
+    """[(strategy id, name, root, old ym, old instrument id)]: strategies stored in `workspace` whose contract in
+    Strategy2Instrument is an old quarterly one. Rows of other workspaces are leftovers NinjaTrader does not start.
+    An unreadable workspace list (None) = every row."""
+    text = lambda b: b.decode(errors="replace") if isinstance(b, bytes) else (b or "")
+    out = []
+    for sid, name, ws, root, expiry, iid in con.execute(
+            "SELECT s.Id, s.Name, s.Workspace, m.Name, i.Expiry, i.Id FROM Strategies s "
+            "JOIN Strategy2Instrument x ON x.Strategy = s.Id JOIN Instruments i ON i.Id = x.Instrument "
+            "JOIN MasterInstruments m ON m.Id = i.MasterInstrument WHERE s.IsTerminal = 0 ORDER BY s.Id"):
+        ym = contract_of_expiry(expiry or 0)
+        if workspace in (None, text(ws)) and text(root) in ROOTS and ym[1] in QUARTERS and ym < target_ym:
+            out.append((sid, text(name), text(root), ym, iid))
+    return out
+
+
 # ── what is due ────────────────────────────────────────────────────────────────────
 def survey(target_ym):
     """Every stale contract this box still references, by where it lives."""
-    found = {"workspace": {}, "db": {}, "live": {}}
+    found = {"workspace": {}, "db": {}, "rows": {}, "live": {}}
     for ws in workspace_files():
         s = open(ws, encoding="utf-8", newline="").read()
         tags = "".join(re.findall(r"<(?:Instrument|Label)>[^<]*</(?:Instrument|Label)>", s))
@@ -236,6 +271,12 @@ def survey(target_ym):
         st = stale_contracts(" ".join(insts), target_ym)
         if st:
             found["db"][name] = st
+    con = sqlite3.connect(read_db_copy())
+    try:
+        for sid, name, root, ym, _ in stale_rows(con, target_ym, active_workspace()):
+            found["rows"].setdefault(name, []).append(label(root, ym))
+    finally:
+        con.close()
     if bridge_up():
         for x in bridge("/strategies").get("strategies", []):
             st = stale_contracts(x.get("instrument", ""), target_ym)
@@ -362,6 +403,13 @@ def apply_edits(target_ym, backup_dir):
                 con.execute("UPDATE Strategy2Instrument SET Instrument=? WHERE Strategy=? AND Instrument=?",
                             (new_id, sid, old_id))
             log(f"db: {name.decode(errors='replace') if isinstance(name, bytes) else name} -> {n} instrument field(s) rolled")
+        for sid, name, root, ym, old_id in stale_rows(con, target_ym, active_workspace()):
+            new_id = instrument_id(con, root, target_ym)
+            if not new_id:
+                raise SystemExit(f"no instrument row for {label(root, target_ym)} - refusing a half roll")
+            con.execute("UPDATE Strategy2Instrument SET Instrument=? WHERE Strategy=? AND Instrument=?",
+                        (new_id, sid, old_id))
+            log(f"db: {name} (Strategies tab row {sid}) {label(root, ym)} -> {label(root, target_ym)}")
         con.commit()
     finally:
         con.close()
