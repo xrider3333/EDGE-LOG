@@ -466,8 +466,9 @@ def run(target_date, report, *, fills_path=None, live_expected=True):
     from . import market_calendar
     if not live and not market_calendar.is_session(target_date):
         try:
-            held = [o for o in open_positions([f for f in fills if nt_sync._to_ny(f["dt"]).date() <= target_date])
-                    if (target_date - date.fromisoformat(o["date"])).days <= 14]
+            upto = [f for f in fills if nt_sync._to_ny(f["dt"]).date() <= target_date]
+            held = [f for f in upto if nt_sync._to_ny(f["dt"]).date() == target_date] or \
+                   [o for o in open_positions(upto) if (target_date - date.fromisoformat(o["date"])).days <= 14]
         except Exception:
             held = []
         live_expected = bool(live_expected and held)

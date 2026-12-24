@@ -211,8 +211,9 @@ def capture_health(day, instruments=("NQ", "ES"), path_for=None):
         if rth is None:
             problems.append("%s capture unreadable (%s)" % (inst, r.get("error")))
             continue
-        if not stocks_open and not rth["bars"]:
-            continue                                # night mode keeps NinjaTrader shut on a stock holiday
+        if not stocks_open and not rth["bars"]:     # night mode keeps NinjaTrader shut on a stock holiday; no numbers,
+            out[inst] = {"closed": True}            # or the board shows "10s capture low: delta 0%"
+            continue
         bits = []
         if rth["bars_pct"] < WARN_BARS_PCT:
             bits.append("only %s of %s session bars were captured (%d%%)"
@@ -232,7 +233,7 @@ def line(inst, rec):
     """One plain-English line for facts.md / logs, e.g. '10s capture NQ: 2,331/2,340 bars, delta on 98%'."""
     rth = (rec or {}).get("rth")
     if (rec or {}).get("closed"):
-        return "10s capture %s: futures closed" % inst
+        return "10s capture %s: market holiday, nothing captured" % inst
     if not rth:
         return "10s capture %s: unavailable (%s)" % (inst, (rec or {}).get("error"))
     s = "10s capture %s: %s/%s bars, delta on %d%%" % (

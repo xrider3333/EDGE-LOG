@@ -145,8 +145,8 @@ def test_board227_open_nt_position_shows_on_its_entry_day(tmp_path):
 
 
 def test_a_stock_holiday_is_no_gap_unless_the_demo_traded(monkeypatch):
-    from datetime import date
-    from api import nt_sync, paper_reconcile as PR
+    from datetime import date, datetime, timezone
+    from api import nt_sync, paper, paper_reconcile as PR
     leg = sorted(PR.nt_legs(date(2026, 11, 27)))[0]
     report = {"legs": {leg: {"_trades": [{"side": "LONG", "entryIso": "2026-11-26T09:50:00-05:00", "entry": 1.0,
                                           "exit": 2.0, "pnl": 40.0}]}}}
@@ -157,6 +157,10 @@ def test_a_stock_holiday_is_no_gap_unless_the_demo_traded(monkeypatch):
     monkeypatch.setattr(PR, "open_positions", lambda f: [{"date": "2026-11-25", "signal": "EQ", "side": "LONG", "qty": 1}])
     assert PR.run(date(2026, 11, 26), report)["verdict"]["ok"] is False             # a trade was held: NinjaTrader was on
     monkeypatch.setattr(PR, "open_positions", lambda f: [])
+    out = datetime(2026, 11, 26, 15, 0, tzinfo=timezone.utc)                        # yesterday's trade closed on the holiday
+    monkeypatch.setattr(nt_sync, "parse_fills", lambda p: [{"account": paper.PAPER_LIVE_ACCOUNT, "dt": out}])
+    assert PR.run(date(2026, 11, 26), report)["verdict"]["ok"] is False
+    monkeypatch.setattr(nt_sync, "parse_fills", lambda p: [])
     assert PR.run(date(2026, 11, 27), report)["verdict"]["ok"] is False             # half day: a session
     demo.append({"date": "2026-11-26", "side": "LONG", "entryIso": "2026-11-26T11:00:00-05:00", "entry": 1.0,
                  "exit": 2.0, "pnl": 1.0, "signal": "??", "instrument": "NQ 12-26", "size": 1})

@@ -541,8 +541,8 @@ def check_report_and_bundle(now_ts, db=None, uid=None):
         gen = (meta.to_dict() or {}).get("gen") if meta.exists else None
         if not gen:
             out.append(_item("bundle", "warn", "Board trade bundle", "no bundle - the board shows the newest 500 only"))
-        elif now_ts - int(gen) > 30 * 3600 and int(gen) < dt.datetime.combine(want, dt.time(16, 0), ET).timestamp():
-            # older than the last session's close: that night's rebuild is missing (weekends and holidays need no rule)
+        elif int(gen) < (close := dt.datetime.combine(want, dt.time(16, 0), ET).timestamp()) and now_ts > close + 7 * 3600:
+            # older than the last session's close, and that night's rebuild had until 23:00 (weekends, holidays need no rule)
             out.append(_item("bundle", "fail", "Board trade bundle",
                              f"last rebuilt {dt.datetime.fromtimestamp(int(gen), ET):%m-%d %H:%M} ET"))
         else:
