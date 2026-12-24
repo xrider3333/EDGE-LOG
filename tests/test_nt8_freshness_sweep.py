@@ -524,3 +524,71 @@ def test_backup_only_misses_what_the_watchdog_expects(tmp_path, monkeypatch):
     ps1.write_text("$expected = @('EdgeLogNOISE', 'EdgeLogENGUQ1m')\n")
     put(noise)
     assert status() == "fail"
+
+
+# -- days the stock market is closed or closes early (12-24): no false "did not run" / "stopped" ---------------------
+def _E(y, mo, d, h, mi=0):
+    return dt.datetime(y, mo, d, h, mi, tzinfo=S.ET)
+
+
+def test_cme_hours_on_holidays_and_half_days():
+    for shut in (_E(2026, 11, 26, 13, 0), _E(2026, 11, 26, 16, 0), _E(2027, 1, 18, 14, 0),              # stocks closed: futures to 13:00
+                 _E(2026, 11, 27, 13, 15), _E(2026, 12, 24, 15, 11), _E(2026, 12, 24, 19, 0),           # half day to 13:15; no evening on 12-24
+                 _E(2026, 12, 25, 10, 0), _E(2027, 1, 1, 10, 0), _E(2026, 12, 31, 19, 0)):
+        assert not S.cme_open(shut), shut
+    for opened in (_E(2026, 11, 25, 19, 0), _E(2026, 11, 26, 12, 59), _E(2026, 11, 26, 18, 30), _E(2027, 1, 18, 10, 0),
+                   _E(2026, 12, 24, 13, 10), _E(2026, 12, 27, 18, 30), _E(2026, 12, 28, 10, 0), _E(2026, 12, 23, 19, 0)):
+        assert S.cme_open(opened), opened
+
+
+def test_readiness_is_not_due_on_a_stock_holiday(tmp_path):
+    p = tmp_path / "r.json"
+    p.write_text(json.dumps({"checked_at_et": "2026-11-25T09:15:00", "ok": True}))
+    assert S.check_readiness(_E(2026, 11, 26, 12, 3).timestamp(), str(p))[0]["status"] == "pass"
+    assert S.check_readiness(_E(2026, 12, 25, 12, 3).timestamp(), str(p))[0]["status"] == "pass"
+    assert S.check_readiness(_E(2026, 11, 27, 12, 3).timestamp(), str(p))[0]["status"] == "fail"           # a half day is a session
+
+
+def test_the_day_before_a_holiday_is_the_report_wanted_after_it():
+    assert S._prev_trading_day(dt.date(2026, 11, 27)) == dt.date(2026, 11, 25)
+    assert S._prev_trading_day(dt.date(2026, 12, 28)) == dt.date(2026, 12, 24)
+
+
+def test_weekday_tasks_get_one_more_day_per_holiday_and_only_then():
+    def one(last, now):
+        t = [{"name": "EdgeLog premarket wake", "enabled": True, "last": last, "result": 0}]
+        return S.check_tasks(now, t)[0]["status"]
+    assert one(dt.datetime(2026, 12, 24, 8, 11), dt.datetime(2026, 12, 28, 5, 50)) == "pass"               # Christmas on the Friday
+    assert one(dt.datetime(2026, 12, 10, 6, 5), dt.datetime(2026, 12, 14, 5, 50)) == "fail"                # no holiday: missed Friday
+    assert one(dt.datetime(2026, 12, 24, 8, 11), dt.datetime(2026, 12, 29, 9, 0)) == "fail"
+    assert S._holiday_hours(dt.date(2026, 12, 24), dt.date(2026, 12, 28), 0.5) == 0                         # the watchdog's half hour stays
+
+
+class _Snap:
+    exists = True
+
+    def __init__(self, d):
+        self.d = d
+
+    def to_dict(self):
+        return self.d
+
+
+class _Db:
+    def __init__(self, gen):
+        self.gen = gen
+
+    def __getattr__(self, _):
+        return lambda *a, **k: self
+
+    def get(self):
+        return _Snap({"gen": self.gen})
+
+
+def test_the_board_bundle_waits_for_the_next_session(monkeypatch):
+    def bundle(gen, now):
+        return {i["id"]: i["status"] for i in S.check_report_and_bundle(now.timestamp(), db=_Db(int(gen.timestamp())), uid="u")}["bundle"]
+    assert bundle(_E(2026, 12, 24, 17, 5), _E(2026, 12, 28, 8, 0)) == "pass"         # Thu, Christmas, weekend, Monday morning
+    assert bundle(_E(2026, 12, 18, 17, 5), _E(2026, 12, 21, 8, 0)) == "pass"         # an ordinary weekend
+    assert bundle(_E(2026, 12, 17, 17, 5), _E(2026, 12, 21, 8, 0)) == "fail"         # Friday's build missing
+    assert bundle(_E(2026, 12, 21, 17, 5), _E(2026, 12, 23, 8, 0)) == "fail"

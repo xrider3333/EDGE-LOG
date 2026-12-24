@@ -125,7 +125,7 @@ def _tick_feed_impact_clause(qqq_signal_source):
 
 
 def evaluate_tick_feed(newest_epoch, now_et, is_session_day, prior_tick=None,
-                       qqq_signal_source=None, night=None):
+                       qqq_signal_source=None, night=None, close=(16, 0)):
     """Pure function: (newest bar epoch or None, ET-aware now, is this a session day,
     prior tick_feed block, the QQQ shadow's effective signal_source or None if unknown)
     -> new tick_feed block. `alerted` latches so a single outage pages once rather than
@@ -140,9 +140,12 @@ def evaluate_tick_feed(newest_epoch, now_et, is_session_day, prior_tick=None,
     `night` (2026-10-07): the NinjaTrader NIGHT MODE window now falls in (api/nt_night_mode.quiet(),
     a dict with "end") or None. Inside it NinjaTrader is closed ON PURPOSE - the owner pressed
     "NinjaTrader OFF tonight" during the session, or the morning start is still within its grace -
-    so a silent feed is reported as "night" and never pages."""
+    so a silent feed is reported as "night" and never pages.
+
+    `close`: that day's stock close, New York (hour, minute); (13, 0) on a half day. With 16:00 fixed, every half
+    day paged "feed stopped" at 13:25 (11-27 and 12-24)."""
     prior_tick = prior_tick or {}
-    in_window = bool(is_session_day) and (9, 30) <= (now_et.hour, now_et.minute) < (16, 0)
+    in_window = bool(is_session_day) and (9, 30) <= (now_et.hour, now_et.minute) < tuple(close)
     age_min = None
     if newest_epoch is not None:
         age_min = round(max(0.0, now_et.timestamp() - float(newest_epoch)) / 60.0, 1)
@@ -155,7 +158,7 @@ def evaluate_tick_feed(newest_epoch, now_et, is_session_day, prior_tick=None,
                            "not watched" % until}
     if not in_window:
         return {"state": "idle", "age_minutes": age_min, "alerted": False,
-                "message": "outside 09:30-16:00 ET -- the 10s feed is not watched here"}
+                "message": "outside 09:30-%02d:%02d ET -- the 10s feed is not watched here" % tuple(close)}
     if age_min is None:
         return {"state": "missing", "age_minutes": None,
                 "alerted": bool(prior_tick.get("alerted")),
@@ -355,9 +358,11 @@ def publish(db, uid):
     try:
         from zoneinfo import ZoneInfo
         now_et = datetime.now(ZoneInfo("America/New_York"))
+        close = (16, 0)
         try:
             from api import market_calendar
             session_day = market_calendar.is_session(now_et.date())
+            close = tuple(int(x) for x in market_calendar.session_close_et(now_et.date()).split(":"))
         except Exception:
             session_day = now_et.weekday() < 5
         qqq_signal_source, qqq_err = _qqq_signal_source()
@@ -371,7 +376,7 @@ def publish(db, uid):
             night = None
         tick = evaluate_tick_feed(newest_tick_bar_epoch(), now_et, session_day,
                                   (prior_alert or {}).get("tick_feed"),
-                                  qqq_signal_source=qqq_signal_source, night=night)
+                                  qqq_signal_source=qqq_signal_source, night=night, close=close)
         if tick["state"] in ("stale", "missing") and not tick["alerted"]:
             _page(f"NT 10s NQ feed stopped: {tick['message']}", "EDGELOG NT FEED")
             tick["alerted"] = True

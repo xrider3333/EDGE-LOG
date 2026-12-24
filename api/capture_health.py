@@ -152,7 +152,9 @@ def _longest_gap(times, start_ts, end_ts):
 def one_instrument(path, day):
     """Health of one 10s file for trading day `day` (a datetime.date)."""
     from . import market_calendar as MC
-    close = MC.session_close_et(day) if MC.is_session(day) else "16:00"
+    from augur_engine import session_calendar as SC
+    short = SC.holiday_close(day)                    # stocks closed, futures to 13:00: a full day is 1,260 bars, not 2,340
+    close = MC.session_close_et(day) if MC.is_session(day) else "%02d:%02d" % short if short else "16:00"
     rth_start, rth_end = _et_ts(day, "09:30"), _et_ts(day, close)
     eth_start, eth_end = _et_ts(day, "18:00", -1), _et_ts(day, "17:00")
     if not os.path.exists(path):

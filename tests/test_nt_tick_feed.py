@@ -218,3 +218,12 @@ def test_night_mode_reports_night_and_never_pages():
     assert r["state"] == "night" and r["alerted"] is False and "night mode" in r["message"]
     # without the window the same silence is a stale feed
     assert h.evaluate_tick_feed(stale, now, True)["state"] == "stale"
+
+
+def test_a_half_day_ends_at_the_stock_close():
+    from datetime import datetime
+    now = datetime(2026, 12, 24, 13, 30, tzinfo=_et(10, 25).tzinfo)
+    dead = now.timestamp() - 15 * 60
+    assert h.evaluate_tick_feed(dead, now, True, close=(13, 0))["state"] == "idle"
+    noon = datetime(2026, 12, 24, 12, 30, tzinfo=now.tzinfo)
+    assert h.evaluate_tick_feed(noon.timestamp() - 45 * 60, noon, True, close=(13, 0))["state"] == "stale"

@@ -102,6 +102,14 @@ def test_half_day_expected_bars(tmp_path):
     assert rth["expected"] == 1260 and rth["bars"] == 1260
 
 
+def test_a_day_only_the_futures_trade_ends_at_13_00(tmp_path):
+    for day in (dt.date(2026, 11, 26), dt.date(2027, 1, 18)):
+        p = tmp_path / ("NQ_%s.csv" % day)
+        _write(p, day)
+        assert CH.one_instrument(str(p), day)["rth"]["expected"] == 1260
+    assert CH.one_instrument(str(p), dt.date(2026, 12, 28))["rth"]["expected"] == 2340
+
+
 def test_missing_file_is_fail_soft(tmp_path):
     out = CH.capture_health(DAY, ("NQ", "ES"), lambda i: str(tmp_path / "nope.csv"))
     assert "error" in out["NQ"] and "error" in out["ES"]

@@ -97,7 +97,15 @@ def _item(cid, status, label, detail):
 
 
 def _trading_day(d):
-    return d.weekday() < 5
+    """A day the US stock market is open: the readiness check and the nightly report skip the others. Until 12-24 every
+    weekday counted, so Thanksgiving read "the morning check did not run" and "no report"."""
+    from api import market_calendar
+    return market_calendar.is_session(d)
+
+
+def _closed_days_between(a, b):
+    """Days after date `a` up to and including date `b` with no stock session."""
+    return sum(not _trading_day(a + dt.timedelta(days=i)) for i in range(1, max(0, (b - a).days) + 1))
 
 
 def _prev_trading_day(d):
@@ -115,7 +123,29 @@ def cme_open(now_et):
         return m >= 18 * 60 + 15
     if wd == 4 and m >= 17 * 60:
         return False
-    return not (17 * 60 <= m < 18 * 60 + 15)
+    if 17 * 60 <= m < 18 * 60 + 15:
+        return False
+    # holidays: the evening belongs to the next day's session
+    from api import market_calendar
+    from augur_engine import session_calendar
+    day = now_et.date() + dt.timedelta(days=1 if m >= 18 * 60 else 0)
+    if day.weekday() < 5 and day in session_calendar.closed_days(day.year):
+        return False                                            # New Year, Good Friday, Christmas
+    if m < 18 * 60:
+        short = session_calendar.holiday_close(day)             # stocks closed, futures to 13:00
+        if short and m >= short[0] * 60 + short[1]:
+            return False
+        if market_calendar.is_session(day) and market_calendar.session_close_et(day) == "13:00" and m >= 13 * 60 + 15:
+            return False                                        # stock half day: the futures stop at 13:15
+    return True
+
+
+def _holiday_hours(a, b, max_h):
+    """More room for a weekday-only task (limit 80 h, made for a weekend) when a weekday in between was a holiday."""
+    if max_h < 80 or (b - a).days > 14:
+        return 0
+    return 24 * sum((a + dt.timedelta(days=i)).weekday() < 5 and not _trading_day(a + dt.timedelta(days=i))
+                    for i in range(1, max(0, (b - a).days) + 1))
 
 
 # ---------------------------------------------------------------------------------------------- checks
@@ -135,7 +165,7 @@ def check_tasks(now_local, tasks=None):
         last, max_h = t.get("last"), TASK_MAX_AGE_H[t["name"]]
         if last is None or last.year < 2000:
             out.append(_item("task:" + t["name"], "warn", t["name"], "has never run"))
-        elif max_h and (now_local - last).total_seconds() > max_h * 3600:
+        elif max_h and (now_local - last).total_seconds() > (max_h + _holiday_hours(last.date(), now_local.date(), max_h)) * 3600:
             out.append(_item("task:" + t["name"], "fail", t["name"],
                              f"last ran {last:%m-%d %H:%M}, more than {max_h:g} h ago"))
     if not out:
@@ -533,7 +563,7 @@ def check_report_and_bundle(now_ts, db=None, uid=None):
         gen = (meta.to_dict() or {}).get("gen") if meta.exists else None
         if not gen:
             out.append(_item("bundle", "warn", "Board trade bundle", "no bundle - the board shows the newest 500 only"))
-        elif now_ts - int(gen) > 30 * 3600 + (86400 * 2 if now_et.weekday() in (5, 6, 0) else 0):
+        elif now_ts - int(gen) > (30 + 24 * _closed_days_between(dt.datetime.fromtimestamp(int(gen), ET).date(), now_et.date())) * 3600:
             out.append(_item("bundle", "fail", "Board trade bundle",
                              f"last rebuilt {dt.datetime.fromtimestamp(int(gen), ET):%m-%d %H:%M} ET"))
         else:
