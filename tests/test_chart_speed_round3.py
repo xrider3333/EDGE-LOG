@@ -169,7 +169,7 @@ def test_going_into_an_item_reuses_the_charts_only_when_the_setup_is_the_one_on_
 
 def test_a_fallback_to_one_minute_bars_is_not_a_change_by_hand():
     snap = _fn("mcWsSnap")
-    assert "if(Q.tfWas&&W.p&&W.p[i]&&W.p[i].tf===Q.tf)W.p[i].tf=Q.tfWas;" in snap
+    assert "const p=W.p&&W.p[i];if(!p)return;if(Q.tfWas&&p.tf===Q.tf)p.tf=Q.tfWas;" in snap
     assert "cnSnapOf(MC.P[MC.act],true)" not in _fn("mcWsStore") and "mcWsSnap()" in _fn("mcWsStore")
     assert "w.sig0=mcWsSig(mcWsSnap());" in _fn("mcWsGo")
 

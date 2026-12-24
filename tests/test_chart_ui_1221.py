@@ -401,7 +401,9 @@ def test_alerts_look_at_every_new_bar_not_only_the_last():
     i = HTML.index("const mcAlerts=P=>{")
     fn = HTML[i:HTML.index("// one drawing on the overlay (g: the 2d context", i)]
     assert "while(i0>0&&B[i0].time>was.t)i0--;" in fn and "for(let i=i0;i<n&&!q;i++)" in fn
-    assert "for(let i=i0;i<n;i++){try{mcIAlChk(P,i);}catch(_e){}}" in fn      # study alerts too
+    assert "try{mcIAlChk(P,i0);}catch(_e){}" in fn and "while(i>=i0&&!mcIAlTest(P,q,i))i--;if(i<i0)return;" in HTML   # study alerts: one note for a batch
+    assert "if(P.jumped&&!P.hiEnd&&P.rT==null&&dayOf(b.time)<etToday()){P.alSig=null;return;}" in fn   # a past day read on is not news
+    assert "if(td&&!old&&x.time<td.e)continue;" in fn                          # told once, whatever the bar size
     assert "was.k!==k||b.time<was.t" in fn                                  # another chart or a step back tells nothing
     assert "mcRlFire(P,d,v,up,q);" in fn and "mcDt(P,q.time)" in fn          # with the time of the bar that crossed
 
@@ -417,3 +419,8 @@ def test_synced_crosshair_never_lands_on_an_older_day():
 
 def test_go_to_a_day_outside_the_file_says_so():
     assert "if(/has no bars in the padded window|not found in master/.test(String(e&&e.message||e))){mcNote(Q," in HTML
+
+
+def test_a_trade_only_looked_at_is_not_kept_as_changed():
+    i = HTML.index("const mcWsSnap=()=>{")
+    assert "if(typeof Q.legCs!=='boolean')delete p.lc;" in HTML[i:i + 500]
