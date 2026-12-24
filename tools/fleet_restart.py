@@ -117,8 +117,8 @@ def live_rows():
     ps = ("Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(python|cmd)' } "
           "| Select-Object @{n='pid';e={$_.ProcessId}},@{n='ppid';e={$_.ParentProcessId}},"
           "@{n='name';e={$_.Name}},@{n='cmd';e={$_.CommandLine}} | ConvertTo-Json -Compress")
-    out = subprocess.run(["powershell", "-NoProfile", "-Command", ps],
-                         capture_output=True, text=True).stdout.strip()
+    out = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True,
+                         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout.strip()
     if not out:
         return []
     data = json.loads(out)
