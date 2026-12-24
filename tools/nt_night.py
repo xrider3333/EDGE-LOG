@@ -465,12 +465,13 @@ def _prev_trading_day(day):
 
 def daily_pull_request(day):
     """(name, fields) for the day's NQ pull: previous trading day 09:30 ET .. today's close + 1 min ET (to is
-    exclusive), front month from tools/nt_rollover, NT's default trading hours."""
+    exclusive), front month from tools/nt_rollover, NT's default trading hours. On a stock half day the futures run
+    15 minutes longer (to 13:15): 13:00 to 13:14 was missing on 2026-11-27."""
     from api import market_calendar as MC
     hh, mm = (int(x) for x in MC.session_close_et(day).split(":"))
     prev = _prev_trading_day(day)
     frm = dt.datetime(prev.year, prev.month, prev.day, 9, 30, tzinfo=nm.ET)
-    to = dt.datetime(day.year, day.month, day.day, hh, mm, tzinfo=nm.ET) + dt.timedelta(minutes=1)
+    to = dt.datetime(day.year, day.month, day.day, hh, mm, tzinfo=nm.ET) + dt.timedelta(minutes=16 if hh == 13 else 1)
     z = lambda t: t.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     stamp = day.strftime("%Y%m%d")
     return "bars_NQ_daily_" + stamp, {
