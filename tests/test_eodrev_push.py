@@ -52,6 +52,8 @@ def w(tmp_path, monkeypatch):
     monkeypatch.setenv("EODREV_SIGNAL_DIR", str(pc))
     monkeypatch.setenv("PATH", "")
     monkeypatch.setattr(L.dt, "datetime", _DT)
+    thirty = L.universe_for(2026)[:30]                          # the year's list = the names of the small panel
+    monkeypatch.setattr(L, "universe_for", lambda year: list(thirty))
 
     def run(cmd, **kw):
         if cmd[0] == "scp":
@@ -101,6 +103,22 @@ def test_stale_pc_panel_pushes_nothing(w, capsys):
     assert "NOT HANDED OFF" in out and "stale panel: ends 20261211" in out
     kept = json.loads((w.pc / NAME.replace(".json", ".own_data_skip.json")).read_text())
     assert kept["status"] == "SKIP"                             # the record stays on the PC
+
+
+def test_a_pc_panel_older_than_the_years_list_never_replaces_the_boxs_file(w, monkeypatch, capsys):
+    """2027-01-04: new list on both, but the PC's panel is of 12-31 (no rebuild over the holiday)."""
+    w.box_job()
+    before = (w.box / NAME).read_bytes()
+    old = L.universe_for(2026)
+    monkeypatch.setattr(L, "universe_for", lambda year: old[:-2] + ["NEWA", "NEWB"])
+    w.panel = str(w.pc / "p.npz")
+    with monkeypatch.context() as m:
+        m.setattr(L, "universe_for", lambda year: list(old))
+        _panel(w.panel, dt.date(2026, 12, 15))
+    assert L.main(["signal", "--panel", w.panel, "--out-dir", str(w.pc), "--wait-until", ""]) == 0
+    assert P.main([ISO]) == 1
+    assert "2 of the year's names are not in it (NEWA NEWB)" in capsys.readouterr().out
+    assert (w.box / NAME).read_bytes() == before and w.gate()[0]["status"] == "OK"
 
 
 def test_stale_pc_skip_never_replaces_the_boxs_good_file(w):

@@ -67,6 +67,15 @@ def top_up(bars, symbols, last_day):
     return pd.concat([bars, new[new["date"] <= pd.Timestamp(last_day)]], ignore_index=True)
 
 
+def lacking(bars, symbols, had, last):
+    """{name: sessions missing} over the topped-up stretch (after `had`, up to `last`)."""
+    from api import market_calendar as M
+    days = [d for d in pd.date_range(had + pd.Timedelta(days=1), last) if M.is_session(d.date().isoformat())]
+    got = bars[bars["date"] > had].groupby("symbol")["date"].agg(set).to_dict()
+    n = {s: sum(d not in got.get(s, ()) for d in days) for s in symbols}
+    return {s: k for s, k in n.items() if k}
+
+
 def last_complete_session(now=None):
     from api import market_calendar as M
     from zoneinfo import ZoneInfo
@@ -90,6 +99,7 @@ def main(argv=None):
     ap.add_argument("--year", type=int, required=True)
     ap.add_argument("--top-up", type=int, default=250)
     ap.add_argument("--write", action="store_true")
+    ap.add_argument("--allow-gaps", default="", help="comma list of names that may lack a session (checked by hand)")
     a = ap.parse_args(argv)
     pinned = json.load(open(PINNED, encoding="utf-8"))
     if str(a.year) in pinned:
@@ -101,11 +111,18 @@ def main(argv=None):
         raise SystemExit("STOP: this data and rule do not give the pinned %d list back" % base)
     print("check: the pinned %d list comes back name for name" % base)
     last = min(last_complete_session(), last_session_of(src))
-    cand = rank_year(bars, src, n=a.top_up).index
+    if not len(bars[bars["date"].dt.year == src]):
+        raise SystemExit("STOP: no stored daily bars of %d - pull the year first and add the file to STORED" % src)
+    cand, had = rank_year(bars, src, n=a.top_up).index, bars["date"].max()
     bars = top_up(bars, cand, last)
+    gaps = lacking(bars, cand, had, last)
+    if gaps:
+        print("names without every session since %s: %s" % (had.date(), gaps))
+        if a.write and set(gaps) - set(a.allow_gaps.split(",")):
+            raise SystemExit("STOP, nothing written: these would be ranked on other days than the rest. "
+                             "Check each (renamed? delisted?), then --allow-gaps A,B")
     top = rank_year(bars, src, asof=last, n=N + 5)
     names = list(top.index[:N])
-    missing = [s for s in names if bars[(bars.symbol == s)]["date"].max() < pd.Timestamp(last)]
     final = last == last_session_of(src)
     old = pinned[str(base)] if a.year == base + 1 else None
     print("list %d from %d, data to %s, %s" % (a.year, src, last, "FINAL" if final else "PROVISIONAL (year not over)"))
@@ -113,8 +130,6 @@ def main(argv=None):
         print("in: ", " ".join(sorted(set(names) - set(old))), "\nout:", " ".join(sorted(set(old) - set(names))))
     print("the edge (rank, name, $m a day):", ", ".join("%d %s %.0f" % (i + 1, s, r.dv / 1e6)
                                                          for i, (s, r) in enumerate(top.iterrows()) if i >= N - 5))
-    if missing:
-        print("no bar on the last day (delisted or renamed?):", " ".join(missing))
     ex = json.load(open(EXCHANGES, encoding="utf-8"))
     assets = pd.read_csv(ASSETS).set_index("symbol")["exchange"]
     assets = assets[~assets.index.duplicated()]

@@ -218,3 +218,55 @@ def test_the_list_rule():
                    f("SPIKE", 10.0, [9_000_000] * 100 + [1] * 110)])
     assert list(E.rank_year(x, 2026).index) == ["BIG", "MID", "SPIKE"]
     assert list(E.rank_year(x, 2026, n=1).index) == ["BIG"] and not len(E.rank_year(x, 2025))
+
+
+def test_the_last_panel_of_december_already_holds_januarys_names(monkeypatch, tmp_path):
+    """Review 12-24: a panel built 12-31 lacked 17 of 100 names on 01-04, with status OK. The extra columns must not
+    move one 2026 score."""
+    _lists_on_disk(monkeypatch, tmp_path)
+    a, _, _ = _refresh(monkeypatch, tmp_path, "2026-12-31")
+    names27 = ["Q%02d" % i for i in range(100)]
+    _lists_on_disk(monkeypatch, tmp_path, {"2027": names27})
+    b, mem, _ = _refresh(monkeypatch, tmp_path, "2026-12-31")
+    assert set(names27) <= {str(x) for x in b["names"]} and not mem[names27].any().any()
+    px = {str(s): 100.0 + i % 7 for i, s in enumerate(a["names"])}
+    p = dict(P511, min_price=1)
+    ra, na = L.score_day(a, 20261231, ps_today=px, params=p)
+    rb, nb = L.score_day(b, 20261231, ps_today=dict(px, **{s: 101.0 for s in names27}), params=p)
+    assert na == nb == 20 and ra.dropna().equals(rb.dropna()[ra.dropna().index])
+
+
+def _signal(monkeypatch, tmp_path, names27, day="2027-01-04", panel_day="2026-12-31"):
+    """cmd_signal on the PC, with a panel built before the list for the new year arrived."""
+    from types import SimpleNamespace
+    _lists_on_disk(monkeypatch, tmp_path)
+    _refresh(monkeypatch, tmp_path, panel_day)
+    _lists_on_disk(monkeypatch, tmp_path, {"2027": names27, "_made": {"2027": {"final": False}}})
+    monkeypatch.setattr(L, "live_prices_1520", lambda syms, d: {s: 100.0 for s in syms})
+    monkeypatch.setattr(L, "PARAMS", dict(L.PARAMS, min_price=1))
+    out = tmp_path / "out"
+    L.cmd_signal(SimpleNamespace(wait_until=None, replay=False, day=day, out_dir=str(out), panel=str(tmp_path / "panel.npz"),
+                                 force=True, skip_stale_check=True, on_box=False))
+    return sorted(os.listdir(out)), json.load(open(out / sorted(os.listdir(out))[0]))
+
+
+def test_a_list_newer_than_the_panel_holds_the_pc_file_back(monkeypatch, tmp_path):
+    files, sig = _signal(monkeypatch, tmp_path, ["N%02d" % i for i in range(5, 25)] + ["Q%02d" % i for i in range(80)])
+    assert files == ["signal_2027-01-04.own_data_skip.json"]
+    assert sig["status"] == "SKIP" and sig["reason"].startswith("stale panel: 80 of the year's names")
+
+
+def test_the_signal_says_which_list_it_used(monkeypatch, tmp_path):
+    _lists_on_disk(monkeypatch, tmp_path, {"2027": ["Q%02d" % i for i in range(100)], "_made": {"2027": {"final": False}}})
+    assert L.list_info(2026) == (2026, True) and L.list_info(2027) == (2027, False) and L.list_info(2028) == (2027, False)
+    (tmp_path / "l.json").unlink()
+    assert L.list_info(2027) == (2026, True)
+
+
+def test_names_with_missing_sessions_are_found():
+    from tools import eodrev_universe_year as E
+    T = pd.Timestamp
+    row = lambda s, days: pd.DataFrame({"symbol": s, "date": [T(d) for d in days], "c": 1.0, "v": 1})
+    x = pd.concat([row("FULL", ["2026-12-22", "2026-12-23", "2026-12-24"]), row("GAP", ["2026-12-22", "2026-12-24"]),
+                   row("GONE", ["2026-12-22"])])
+    assert E.lacking(x, ["FULL", "GAP", "GONE"], T("2026-12-22"), T("2026-12-26")) == {"GAP": 1, "GONE": 2}

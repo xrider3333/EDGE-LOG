@@ -147,6 +147,18 @@ def universe_for(year):
     return list(U[y][:100])
 
 
+def list_info(year):
+    """(year of the list in use, True = made from a whole year). Written into the signal file, so an old or an
+    early list is visible there and not only in a log."""
+    U = _lists()
+    y = str(year) if str(year) in U else max(U)
+    try:
+        made = json.load(open(UNIVERSE_LIVE_JSON, encoding="utf-8")).get("_made", {}).get(y)
+    except Exception:
+        made = None
+    return int(y), bool(made.get("final")) if made else True
+
+
 def _exchanges():
     try:
         return json.load(open(EXCHANGES_JSON, encoding="utf-8"))
@@ -177,6 +189,7 @@ def build_signal(z, day, ps_today=None, panel_sha="", status_reason=None, params
            "strategy": STRATEGY, "run": RUN, "status": "SKIP", "reason": "", "k": int(params["k"]),
            "long": [], "short": [], "universe_n": len(universe_for(d.year)), "scored_n": 0,
            "panel_date": (dt.datetime.strptime(str(prior.max()), "%Y%m%d").date().isoformat() if len(prior) else None),
+           "list_year": list_info(d.year)[0], "list_final": list_info(d.year)[1],
            "panel_sha": panel_sha, "params": {k: v for k, v in params.items() if k != "beta_adjust"}}
     if status_reason:
         out["reason"] = status_reason
@@ -334,11 +347,12 @@ def refresh_panel(out_path=DEFAULT_PANEL, days_back=420, today=None, keys=None, 
     end = dt.datetime.combine(today, dt.time(0, 0), tzinfo=tz).astimezone(dt.timezone.utc)
     start = end - dt.timedelta(days=days_back)
     iso = lambda x: x.isoformat().replace("+00:00", "Z")
-    U = _lists()
-    for y in range(int(max(U)) + 1, today.year + 1):     # a year without its own list uses the newest one, as
+    U, soon = _lists(), (today + dt.timedelta(days=7)).year   # soon: the last panel of December must already hold
+    #                                                      January's names, or the first session scores without them
+    for y in range(int(max(U)) + 1, soon + 1):           # a year without its own list uses the newest one, as
         log("refresh: NO NAME LIST FOR %d - using %s's" % (y, max(U)))   # universe_for does; without members a
         U[str(y)] = universe_for(y)                      # day has no scores and the 60-day habit runs dry
-    years = sorted({str(today.year), str(today.year - 1), str((today - dt.timedelta(days=days_back)).year)})
+    years = [str(y) for y in range((today - dt.timedelta(days=days_back)).year, soon + 1)]
     names = sorted({s for y in years if y in U for s in U[y][:100]})
     syms = names + ["SPY"]
     log("refresh: %d names, %s .. %s" % (len(names), start.date(), today))
@@ -442,6 +456,13 @@ def cmd_signal(a):
                                      en.strftime("%Y-%m-%dT00:00:00Z"), adjustment="raw").get("SPY")
                     if spy is not None and len(spy):
                         reason = "stale panel: ends %s, missing %d session(s)" % (last, len(spy))
+        if not reason:
+            # a list newer than the panel: the names it lacks would drop out without a word (2027-01-04 on a panel
+            # of 12-31: 17 of 100). "stale panel:" = own-data skip, so the PC's file never replaces the box's.
+            have = {str(x) for x in z["names"]}
+            lack = [s for s in syms if s not in have]
+            if lack:
+                reason = "stale panel: %d of the year's names are not in it (%s)" % (len(lack), " ".join(lack[:5]))
         sig = build_signal(z, day, ps_today=px or None, panel_sha=sha, status_reason=reason)
     if not on_box and own_data_skip(sig):
         # ON THE PC this is no verdict on the day, only on the PC: the box has its own panel. Kept
