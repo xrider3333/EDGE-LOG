@@ -249,6 +249,13 @@ def test_stopless_list_is_read_in_the_code():
     for fn in ("ENGUQ_1M_ETH_1_0.py", "TTMSQZ_3_0_ES30SS.py", "MISC_BTCEXPAND24_1_0.py"):
         assert fn not in files and S.stop_label(fn) == S.NOT_RECORDED
     assert S.stop_label("NQDIP_1_2") == S.NOT_ELIGIBLE and S.stop_label(None) == S.NOT_RECORDED
+    # 12-23: the two kinds are kept apart, and only for listed files; files left out on purpose stay out
+    with open(S.STOPLESS_JSON, encoding="utf-8") as fh:
+        kinds = json.load(fh)["kinds"]
+    assert set(kinds) <= set(files) and set(kinds.values()) == {"time_exit", "opposite_signal"}
+    assert kinds["MISC_EXPCAL_1_0.py"] == "time_exit" and kinds["EMAX_1_0.py"] == "opposite_signal"
+    for fn in ("FLAWLESS_1_0.py", "SUPERTREND_3_0.py", "PMAX_1_0.py"):    # a stop in some modes / a trailing line
+        assert fn not in files
 
 
 def test_compact_doc_and_lb_at(tmp_path):

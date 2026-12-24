@@ -1,5 +1,5 @@
 {
- "_what": "Board 293 (owner 12-11): strategy files whose CODE has no protective stop - checked in the code, not the run's trades. tools/sizing_sweep.py labels a stopless run of these 'no stop - not eligible'; any other run whose trades carry no stop reads 'Stop not recorded yet - sizing pending' (its file has a stop it does not report yet). Add a file only after reading its exit code.",
+ "_what": "Board 293 (owner 12-11): strategy files whose CODE has no protective stop - checked in the code, not the run's trades. tools/sizing_sweep.py labels a stopless run of these 'no stop - not eligible'; any other run whose trades carry no stop reads 'Stop not recorded yet - sizing pending' (its file has a stop it does not report yet). Add a file only after reading its exit code. 'kinds' (12-23) says how such a file gets out, for the files read since then: time_exit = the clock caps the hold; opposite_signal = held until the opposite signal, however long. A file without a kind has not been sorted yet.",
  "files": {
   "NQDIP_1_0.py": "exit signals on a close, filled next open; docstring 'No stop' (hold-for-days)",
   "NQDIP_1_1.py": "as NQDIP_1_0 ('No stop')",
@@ -20,6 +20,44 @@
   "ETFDIP_DBL7_1_0.py": "daily: exit on the N-day closing high, close signal filled next open; 'No stop' (r18b: stops harmful)",
   "ETFDIP_RSI2_1_0.py": "daily: exit on a close back through SMA(rsi_exit), filled next open; 'No stop (r17/r18b)'",
   "ETFDIP_PB20_1_0.py": "daily: exit on a close above the signal day's high or after pb_hold days (time stop only); 'No stop'",
-  "MISC_LATE30_1_0.py": "15:00 open in, exit at the open exit_min later; 'No stop, no target', never overnight"
+  "MISC_LATE30_1_0.py": "15:00 open in, exit at the open exit_min later; 'No stop, no target', never overnight",
+  "MISC_EXPCAL_1_0.py": "long from 09:30 or 14:00, exit at the 15:55 bar open; no price is read after entry",
+  "MISC_ERFLIP_1_0.py": "exit at the open of a set minute before the close (exit_before), else the last bar held",
+  "MISC_ACREG_1_0.py": "exit at the open of one set minute the same day",
+  "MISC_AUCREV_1_0.py": "basket: 15:50 in, exit at the official close",
+  "MISC_AUCSHORT_1_0.py": "short 09:35 to the 12:55 bar open",
+  "MISC_BTCNQDRIVE_1_0.py": "exit at the open of the last session bar",
+  "MISC_EVENTCRUSH_1_0.py": "held to a set minute on the event exit day, can be several sessions",
+  "MISC_GLDMACRO_1_0.py": "exit at the release day's close",
+  "MISC_GLDNIGHT_1_0.py": "bought at the close, sold at the next open",
+  "MISC_MOCTREND_1_0.py": "exit at the last bar's close the same day",
+  "MISC_NIGHTPERSIST_1_0.py": "basket: close to next open",
+  "MISC_PAIRZ_1_0.py": "pair: exit when the spread comes back, or at the set flat time the same day; no stop if it widens",
+  "ONDRIFT_1_0.py": "bought at the close, sold at the next open",
+  "BBRSI_1_0.py": "exit only on the opposite signal, or flat the day before a contract roll; the 'stop' orders are entries",
+  "EMAX_1_0.py": "exit only on the opposite EMA cross, or flat the day before a contract roll",
+  "GOLDX_1_0.py": "exit only on the opposite SMA cross, or flat the day before a contract roll",
+  "HULL_1_0.py": "exit only when the Hull slope turns, or flat the day before a contract roll",
+  "MACD200_1_0.py": "exit only on the opposite signal, or flat the day before a contract roll; the 'stop' orders are entries"
+ },
+ "kinds": {
+  "MISC_EXPCAL_1_0.py": "time_exit",
+  "MISC_ERFLIP_1_0.py": "time_exit",
+  "MISC_ACREG_1_0.py": "time_exit",
+  "MISC_AUCREV_1_0.py": "time_exit",
+  "MISC_AUCSHORT_1_0.py": "time_exit",
+  "MISC_BTCNQDRIVE_1_0.py": "time_exit",
+  "MISC_EVENTCRUSH_1_0.py": "time_exit",
+  "MISC_GLDMACRO_1_0.py": "time_exit",
+  "MISC_GLDNIGHT_1_0.py": "time_exit",
+  "MISC_MOCTREND_1_0.py": "time_exit",
+  "MISC_NIGHTPERSIST_1_0.py": "time_exit",
+  "MISC_PAIRZ_1_0.py": "time_exit",
+  "ONDRIFT_1_0.py": "time_exit",
+  "BBRSI_1_0.py": "opposite_signal",
+  "EMAX_1_0.py": "opposite_signal",
+  "GOLDX_1_0.py": "opposite_signal",
+  "HULL_1_0.py": "opposite_signal",
+  "MACD200_1_0.py": "opposite_signal"
  }
 }
