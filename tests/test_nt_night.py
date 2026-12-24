@@ -245,7 +245,7 @@ def test_sim101_position_with_its_stop_leaves_nt_on_never_killed(w, monkeypatch)
     assert "kill" not in w.calls and "post /shutdown" not in w.calls and "strategies stopped" not in w.calls
     assert (state().get("active") or None) is None
     assert state()["eod"]["result"] == "left-on-sim-position"
-    assert len(w.pushes) == 1 and w.pushes[0]["title"] == "NinjaTrader: NinjaTrader left on"
+    assert len(w.pushes) == 1 and w.pushes[0]["title"] == "NinjaTrader: left on"
     assert "only works while NinjaTrader runs" in w.pushes[0]["message"]
 
 
@@ -255,6 +255,15 @@ def test_sim101_dry_run_reports_left_on_and_changes_nothing(w, monkeypatch):
     w.bridge["/orders"] = {"orders": [NQ_STOP]}
     T.main(["eod", "--dry-run"])
     assert "kill" not in w.calls and "post /shutdown" not in w.calls
+
+
+def test_sim101_position_is_protected_even_when_the_setting_says_demo(w):
+    # TV review: decide on the open position's own account, not only on the configured one
+    w.bridge["/positions"] = {"positions": [dict(NQ_LONG, account="Sim101")]}
+    w.bridge["/orders"] = {"orders": [dict(NQ_STOP, account="Sim101")]}
+    w.bridge["/strategies"]["strategies"][1]["position"] = "Long 1"
+    T.main(["eod"])
+    assert "kill" not in w.calls and state()["eod"]["result"] == "left-on-sim-position"
 
 
 def test_stops_need_nt_only_for_the_local_simulator(monkeypatch):

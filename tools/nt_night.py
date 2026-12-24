@@ -770,20 +770,22 @@ def _step_close(mode, dry, until, started, depth):
     rc, lines = run_eod_safe(whatif=dry)
     for ln in lines:
         log("    [eod-safe] " + ln)
-    if rc == 2 and nt_account.stops_need_nt():
+    sim_accts = sorted({str(p.get("account")) for p in paper_p if nt_account.stops_need_nt(str(p.get("account")))}
+                       | ({nt_account.paper_account()} if nt_account.stops_need_nt() else set()))
+    if rc == 2 and sim_accts:
         # 12-23 fix A: on the local Sim101 account the stop lives inside NinjaTrader, so closing NT would
         # leave the trade with no stop at all. Leave NT on (the strategy keeps trailing it) and say so.
         if dry:
             log("4 DRY RUN: would leave NinjaTrader ON - %s is open on %s, whose stop only works while "
-                "NinjaTrader runs" % (words[0], nt_account.paper_account()))
+                "NinjaTrader runs" % (words[0], "/".join(sim_accts)))
             return _left_on("left-on-sim-position", "DRY RUN: would leave NinjaTrader ON with %s open." % words[0])
         _save(lambda st: nm.clear(st, _now(), "left on: paper stop needs NinjaTrader"))
         log("4 %s is open on %s: its stop only works while NinjaTrader runs - NinjaTrader is left ON"
-            % (", ".join(words), nt_account.paper_account()))
+            % (", ".join(words), "/".join(sim_accts)))
         return _left_on("left-on-sim-position",
                         "NinjaTrader left ON: %s is open on %s, whose stop only works while NinjaTrader runs."
-                        % (words[0], nt_account.paper_account()),
-                        _plain("NinjaTrader left on", "%s is open" % words[0],
+                        % (words[0], "/".join(sim_accts)),
+                        _plain("left on", "%s is open" % words[0],
                                "The paper stop only works while NinjaTrader runs, so it stays on tonight.",
                                "nothing - it closes at the first flat end of day", nm.PRIORITY_LEFT_ON_NO_STOP))
     if rc == 2:
