@@ -72,3 +72,26 @@ T.libGuard=async function(){const run=async g=>{const d=document.createElement('
   if(b.last!==399||b.err)o.bad.push('guard: last bar at place '+b.last+' of 399, errors '+b.err);if(b.v0!==b.v1)o.bad.push('guard: view '+b.v0+' -> '+b.v1);return o;};})();
 // every script of the page file must parse (12-24: a doubled name stopped the whole page and no Python test saw it)
 T.parse=async function(){const h=await fetch('/index.html').then(r=>r.text()),o={bad:[],n:0};for(const m of h.matchAll(/<script(?![^>]*src)([^>]*)>([\s\S]*?)<\/script>/g)){if(/type="(?!text\/javascript)/.test(m[1]))continue;o.n++;try{new Function(m[2]);}catch(e){o.bad.push('script at line '+h.slice(0,m.index).split('\n').length+': '+e.message);}}return o;};
+
+// the watchlist's last price is the newest bar on file, its change is against the regular close of the trading day before; and it moves on
+T.wlStep=async function(){const L0=window._elLocal;window._elLocal=true;try{T.E('brMemo').clear();T.E('MC').wlq={};T.E('MC').wlBusy=false;if(T.E('mcRlCur')()==='wl')T.E('mcWl')();return await T.wlStep0();}finally{window._elLocal=L0;}};   // the owner's page has the PC store: only then the list reads 10s bars
+T.wlStep0=async function(){const E=T.E,bad=[],rows=[],F=window._runCmd;await T.laySweep(['1']);const P=()=>E('MC.P')[E('MC.act')];if(E('mcRlCur')()!=='wl'){E('mcRlSet')('wl');}
+  const all=()=>Object.keys(E('BR_SYMS')),wait=async(f,ms)=>{const t=Date.now();while(Date.now()-t<ms&&!f())await T.wait(200);return f();};
+  await wait(()=>all().every(k=>(E('MC').wlq||{})[k]),40000);await T.wait(600);
+  const ask=async(i,tf,s,pad,d)=>{const r=await F('get_bars',{instrument:i,timeframe:tf,session:s,entry_time:d+' 12:00',exit_time:null,pad_sessions:pad},60000).catch(e=>null);return (r&&r.bars)||[];};
+  const chk=async k=>{const M=E('BR_SYMS')[k],q=E('MC').wlq[k];if(!q||q.last==null){bad.push(k+': no price');return;}
+    const day=q.t.slice(0,10),B=await ask(M[0],'5m',M[1]?'rth':'eth',5,day);let n=B[B.length-1];if(!n){bad.push(k+': no bars of '+day);return;}
+    if(M[2]){const S=await ask(M[0],'10s','eth',0,E('etToday')()),e=S[S.length-1];if(e&&e.t>n.t)n=e;}
+    const ev=!M[1]&&+q.t.slice(11,13)>=18,td=ev?E('addDay')(day,1):day,R=B.filter(b=>{const h=b.t.slice(11,16);return h>='09:30'&&h<'16:00'&&b.t.slice(0,10)<td;}),pv=R[R.length-1];
+    if(!q.t.startsWith(String(n.t).slice(0,16))||Math.abs(q.last-n.c)>0.011)bad.push(k+': shows '+q.last+' of '+q.t+', file '+n.c+' of '+n.t);
+    if(!pv||Math.abs(q.prev-pv.c)>0.011)bad.push(k+': close before '+q.prev+', file '+(pv?pv.c+' of '+pv.t:'none'));
+    const b=E('MC').ov.querySelector('[data-mcwlsym="'+k+'"]').textContent;if(b.indexOf(q.last.toFixed(2))<0)bad.push(k+': row '+b);rows.push(k+' '+b.replace(k,'')+' '+q.t.slice(5,16)+' before '+q.prev);};
+  for(const k of all())await chk(k);
+  E('mcSetSym')('ES');await T.wait(300);await T.ready(60000);await T.wait(800);const q=E('MC').wlq.ES,det=E('MC').ov.querySelector('[data-mcrldet]').textContent;
+  if(det.indexOf('Last bar'+q.t.slice(5,7)+'/'+q.t.slice(8,10)+' '+q.t.slice(11,16))<0||det.indexOf(q.last.toFixed(2))<0)bad.push('box: '+det.slice(0,160));
+  // newer bars: first cut by two hours, then all of them on coming back to the tab
+  try{let cut=true;const D=E('etToday')(),h=q.t.slice(0,10)===D?q.t.slice(11,13):null;if(h&&+h>2){const lim=D+' '+String(+h-2).padStart(2,'0');window._runCmd=async(a,p,x)=>{const r=await F(a,p,x);return cut&&a==='get_bars'&&r&&r.bars?Object.assign({},r,{bars:r.bars.filter(b=>b.t<lim)}):r;};
+    E('brMemo').clear();E('MC').wlq={};E('MC').wlBusy=false;E('mcSetSym')('NQ');await T.wait(300);await T.ready(60000);E('mcWl')();await wait(()=>all().every(k=>E('MC').wlq[k]),40000);const a=E('MC').wlq.ES;if(!(a.t<lim))bad.push('cut list shows '+a.t);
+    cut=false;E('brAt').clear();await window._mcFresh();await wait(()=>E('MC').wlq.ES.t===q.t,8000);const b=E('MC').wlq.ES;if(b.t!==q.t)bad.push('back on the tab: list still at '+b.t);rows.push('ES '+a.t.slice(5,16)+' -> '+b.t.slice(5,16));
+    let n=0;window._runCmd=(a,p,x)=>{n++;return F(a,p,x);};E('mcRange')(P(),P().bars.length-40,P().bars.length+3);await T.wait(700);E('mcRange')(P(),P().bars.length-60,P().bars.length+3);await T.wait(900);if(n)bad.push(n+' reads on a zoom');}else rows.push('no bars of today: refresh not tried');}finally{window._runCmd=F;E('brMemo').clear();}
+  return {bad:bad,rows:rows,n:rows.length};};

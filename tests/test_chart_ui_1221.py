@@ -368,3 +368,11 @@ def test_every_chart_goes_through_the_library_guard():
 def test_a_one_day_read_with_nothing_to_draw_brings_the_day_before():
     assert "for(;k<5&&num()<150;k++)" in HTML
     assert "else if((TFMIN[P.tf]||1)<1&&(P.bars||[]).length<150&&!P.jumped&&!MC.T)mcLoadPane(P);" in HTML
+
+
+def test_watchlist_last_is_the_newest_bar_on_file():
+    z = HTML[HTML.index("const mcWlQ=async(k,fr)=>{"):HTML.index("  const mcWl=async()=>{")]
+    assert "td=fut&&minOf(nw.t)>=1080?addDay(d,1):d" in z and "filter(x=>x<td)" in z   # 18:00 ET starts the next futures day
+    assert "kv('Last bar',mcWlT(q.t))" in HTML and "'Last session'" not in HTML
+    y = HTML[HTML.index('const mcRgMove=(P,lr)=>{'):]
+    assert 'mcWl' not in y[:y.index('\n  const ')]   # nothing asked on zoom / pan
