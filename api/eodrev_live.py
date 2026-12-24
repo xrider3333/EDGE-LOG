@@ -43,6 +43,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 from api.eodrev_push import own_data_skip  # noqa: E402
 UNIVERSE_JSON = os.path.join(ROOT, "tools", "data", "eodrev_universe_pit100.json")
+UNIVERSE_LIVE_JSON = os.path.join(ROOT, "tools", "data", "eodrev_universe_live.json")   # 2027 on (tools/eodrev_universe_year.py)
 EXCHANGES_JSON = os.path.join(ROOT, "tools", "data", "eodrev_exchanges.json")
 DEFAULT_PANEL = os.environ.get("EODREV_LIVE_PANEL",
                                r"C:/EdgeLog/alpaca_cache/eodrev_panel/eodrev_u100_panel_live.npz")
@@ -126,8 +127,22 @@ def picks(row, k):
 
 
 # ------------------------------------------------------------------ universe / files
-def universe_for(year):
+def _lists():
+    """{year: names}: the pinned research lists plus the later years' live lists. A missing or bad live file
+    never stops the signal: the newest pinned list is used."""
     U = json.load(open(UNIVERSE_JSON, encoding="utf-8"))
+    try:
+        live = json.load(open(UNIVERSE_LIVE_JSON, encoding="utf-8"))
+        for y, names in live.items():
+            if y.isdigit() and y not in U and len(names) == 100 and all(isinstance(s, str) and s for s in names):
+                U[y] = names
+    except Exception:                                    # no such file yet, or not readable
+        pass
+    return U
+
+
+def universe_for(year):
+    U = _lists()
     y = str(year) if str(year) in U else max(U)          # a new year falls back to the newest list
     return list(U[y][:100])
 
@@ -319,7 +334,10 @@ def refresh_panel(out_path=DEFAULT_PANEL, days_back=420, today=None, keys=None, 
     end = dt.datetime.combine(today, dt.time(0, 0), tzinfo=tz).astimezone(dt.timezone.utc)
     start = end - dt.timedelta(days=days_back)
     iso = lambda x: x.isoformat().replace("+00:00", "Z")
-    U = json.load(open(UNIVERSE_JSON, encoding="utf-8"))
+    U = _lists()
+    for y in range(int(max(U)) + 1, today.year + 1):     # a year without its own list uses the newest one, as
+        log("refresh: NO NAME LIST FOR %d - using %s's" % (y, max(U)))   # universe_for does; without members a
+        U[str(y)] = universe_for(y)                      # day has no scores and the 60-day habit runs dry
     years = sorted({str(today.year), str(today.year - 1), str((today - dt.timedelta(days=days_back)).year)})
     names = sorted({s for y in years if y in U for s in U[y][:100]})
     syms = names + ["SPY"]

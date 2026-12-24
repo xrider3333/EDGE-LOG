@@ -114,3 +114,107 @@ def test_real_crash_is_not_a_split():
     df = pd.DataFrame({"X": [100.0, 70.0]}, index=days)
     out = L.fix_missed_splits(df, df, df, df, ["X"], log=lambda *_: None)[3]
     assert out.loc[1, "X"] == 100.0          # a -30 pct day is below the 40 pct trigger: untouched
+
+
+# ── 2026-12-24: a new year without its own name list ─────────────────────────────────────────
+def _fake_alpaca(monkeypatch, first="2026-08-03"):
+    """Synthetic daily and 15:10 / 15:30 / 15:50 bars for every weekday since `first`."""
+    def series(sym, days):
+        rng = np.random.default_rng(sum(map(ord, sym)))
+        return 100 * np.exp(np.cumsum(rng.normal(0, 0.01, len(days))))
+
+    def daily(symbols, timeframe, start, end, feed="sip", adjustment="split", keys=None, chunk=25):
+        days = pd.bdate_range(first, pd.Timestamp(end).tz_convert(L.NY).date() - pd.Timedelta(days=1))
+        t = [d.tz_localize(L.NY).tz_convert("UTC").isoformat() for d in days]
+        return {s: pd.DataFrame({"t": t, "c": series(s, days)}) for s in symbols}
+
+    def window(symbols, days, keys=None, log=print, threads=3):
+        out = {}
+        for s in symbols:
+            c = series(s, days); rows = []
+            for d, px in zip(days, c):
+                for m, f in ((910, .999), (930, 1.0), (950, 1.001)):
+                    t = pd.Timestamp(str(d)).tz_localize(L.NY) + pd.Timedelta(minutes=m)
+                    rows.append((t.tz_convert("UTC").isoformat(), px * f, px * f))
+            out[s] = pd.DataFrame(rows, columns=["t", "o", "c"])
+        return out
+    monkeypatch.setattr(L, "fetch_bars", daily)
+    monkeypatch.setattr(L, "window_bars", window)
+
+
+def _lists_on_disk(monkeypatch, tmp_path, live=None):
+    pinned = {"2025": ["N%02d" % i for i in range(20)], "2026": ["N%02d" % i for i in range(5, 25)]}
+    (tmp_path / "p.json").write_text(json.dumps(pinned))
+    if live is not None:
+        (tmp_path / "l.json").write_text(live if isinstance(live, str) else json.dumps(live))
+    monkeypatch.setattr(L, "UNIVERSE_JSON", str(tmp_path / "p.json"))
+    monkeypatch.setattr(L, "UNIVERSE_LIVE_JSON", str(tmp_path / "l.json"))
+    return pinned
+
+
+def _refresh(monkeypatch, tmp_path, today):
+    import datetime as dt
+    _fake_alpaca(monkeypatch)
+    said = []
+    L.refresh_panel(str(tmp_path / "panel.npz"), 420, today=dt.date.fromisoformat(today), keys=("k", "s"), log=said.append)
+    z = dict(np.load(tmp_path / "panel.npz", allow_pickle=False))
+    mem = pd.DataFrame(z["member"], index=z["dates"], columns=[str(x) for x in z["names"]])
+    return z, mem, said
+
+
+def test_a_year_without_a_list_keeps_its_members(monkeypatch, tmp_path):
+    pinned = _lists_on_disk(monkeypatch, tmp_path)
+    z, mem, said = _refresh(monkeypatch, tmp_path, "2027-02-10")
+    new, old = mem[mem.index >= 20270101], mem[mem.index < 20270101]
+    assert len(new) > 20 and len(old) > 80
+    for rows in (new, old):
+        assert all(sorted(rows.columns[r.values]) == sorted(pinned["2026"]) for _, r in rows.iterrows())
+    assert any("NO NAME LIST FOR 2027" in s for s in said)
+    _, n = L.score_day(z, 20270210, ps_today={s: 100.0 for s in mem.columns}, params=dict(P511, min_price=1))
+    assert n == 20                                       # before the fix: 0 from the 16th session of the year on
+
+
+def test_the_years_own_live_list_is_used_and_2026_stays(monkeypatch, tmp_path):
+    names27 = ["N%02d" % i for i in range(10, 25)] + ["Q%02d" % i for i in range(85)]
+    pinned = _lists_on_disk(monkeypatch, tmp_path, {"2027": names27, "2026": ["ZZ"] * 100, "_made": {"2027": {"final": True}}})
+    z, mem, said = _refresh(monkeypatch, tmp_path, "2027-02-10")
+    assert sorted(mem.columns[mem.loc[20270208].values]) == sorted(names27)
+    assert sorted(mem.columns[mem.loc[20261230].values]) == sorted(pinned["2026"])
+    assert L.universe_for(2027) == names27 and L.universe_for(2028) == names27
+    assert not any("NO NAME LIST" in s for s in said)
+
+
+@pytest.mark.parametrize("bad", ["", "{", "[]", '{"2027": ["A"]}', '{"2027": null}'])
+def test_a_bad_live_file_never_stops_the_signal(monkeypatch, tmp_path, bad):
+    pinned = _lists_on_disk(monkeypatch, tmp_path, bad)
+    assert L.universe_for(2027) == pinned["2026"]
+
+
+def test_before_the_new_year_nothing_changes(monkeypatch, tmp_path):
+    """Same panel in December 2026 whether a 2027 list is there or not."""
+    _lists_on_disk(monkeypatch, tmp_path)
+    a, _, _ = _refresh(monkeypatch, tmp_path, "2026-12-23")
+    _lists_on_disk(monkeypatch, tmp_path, {"2027": ["Q%02d" % i for i in range(100)]})
+    b, _, _ = _refresh(monkeypatch, tmp_path, "2026-12-23")
+    assert sorted(a) == sorted(b) and all(np.array_equal(a[k], b[k], equal_nan=a[k].dtype.kind == "f") for k in a)
+
+
+def test_the_real_live_list_is_sound():
+    if not os.path.exists(L.UNIVERSE_LIVE_JSON):
+        pytest.skip("no live list yet")
+    pinned = json.load(open(L.UNIVERSE_JSON, encoding="utf-8")); live = json.load(open(L.UNIVERSE_LIVE_JSON, encoding="utf-8"))
+    ex = json.load(open(L.EXCHANGES_JSON, encoding="utf-8"))
+    for y, names in live.items():
+        if y.isdigit():
+            assert y not in pinned and len(names) == len(set(names)) == 100
+            assert not [s for s in names if s not in ex] and "SPY" not in names
+
+
+def test_the_list_rule():
+    from tools import eodrev_universe_year as E
+    d = pd.bdate_range("2026-01-02", periods=210)
+    f = lambda s, c, v, n=210: pd.DataFrame({"symbol": s, "date": d[:n], "c": c, "v": v})
+    x = pd.concat([f("BIG", 50.0, 1000), f("MID", 20.0, 1000), f("CHEAP", 9.0, 9_000_000), f("NEW", 90.0, 9_000_000, 199),
+                   f("SPIKE", 10.0, [9_000_000] * 100 + [1] * 110)])
+    assert list(E.rank_year(x, 2026).index) == ["BIG", "MID", "SPIKE"]
+    assert list(E.rank_year(x, 2026, n=1).index) == ["BIG"] and not len(E.rank_year(x, 2025))

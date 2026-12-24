@@ -3,10 +3,13 @@
 # box is the only watcher then). Clock-aligned (OnCalendar, not OnUnitActiveSec) so the 08:30
 # and 09:15 ET pre-open slots and the 16:10 / 19:00 ET checks land on time. Persistent=false:
 # a missed pass is simply the next pass -- there is nothing to catch up.
+# Second 10, not second 0 (2026-12-24): the box has one processor, and a check that starts 0.2 to
+# 0.45 s after a 5-minute close made 77 of 77 QQQ decisions take over a second. The orders are out
+# by second 2, the warm-up runs from second 24 on.
 Description=Webull pipeline freshness monitor every 2 minutes
 
 [Timer]
-OnCalendar=*-*-* *:00/2:00
+OnCalendar=*-*-* *:00/2:10
 AccuracySec=5s
 Persistent=false
 Unit=edgelog-freshness.service

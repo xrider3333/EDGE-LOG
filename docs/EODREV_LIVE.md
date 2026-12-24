@@ -44,6 +44,7 @@ plugin file's defaults (k 5, 40, 1.0, 60, $40).
 
 ## Known limits
 - The universe is the point-in-time top-100 list per calendar year (`tools/data/eodrev_universe_pit100.json`).
-  2027 needs a new list before Jan 2; until then the newest list is used.
+  Later years: `tools/data/eodrev_universe_live.json`, made by `python tools/eodrev_universe_year.py --year 2027 --write`
+  after the last session of the year before. A year without a list uses the newest one (signal and panel, since 12-24).
 - The exchange map (`tools/data/eodrev_exchanges.json`) is today's listing, not point-in-time.
 - A split on the signal day: the signal drops any name more than 25 pct off its last panel close (listed in "dropped").
