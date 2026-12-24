@@ -94,14 +94,12 @@ def test_small_dollar_multipliers_are_found(dollars):
     """Micro NQ and micro ES dollars stay far under ten times the range, so only the scale gives them away."""
     c, h, l = _tape()
     t = [x[:2] + (dollars * x[2],) + x[3:] for x in _trades(c, RANDOM, cost=0.5)]
-    assert A._money_per_point(t, c) == pytest.approx(dollars, rel=0.01)
     assert A.causal_entry_test(t, c, units=None, highs=h, lows=l) is None
 
 
 def test_fixed_money_in_a_dear_market_is_found():
     c, h, l = _tape(drift=0.5)                                           # price rises fourfold, middle about 2,500
     t = _trades(c, RANDOM, money=5 * float(np.median(c[RANDOM])))
-    assert A._money_per_point(t, c) == pytest.approx(5, rel=0.01)
     assert A.causal_entry_test(t, c, units=None, highs=h, lows=l) is None
 
 
@@ -109,7 +107,6 @@ def test_no_scale_when_results_do_not_follow_the_chart():
     c, h, l = _tape()
     rng = np.random.default_rng(5)
     t = [x[:2] + (float(rng.normal(0, 1)),) + x[3:] for x in _trades(c, RANDOM)]
-    assert A._money_per_point(t, c) is None                              # then the range check alone decides
     assert A.causal_entry_test(t, c, units=None, highs=h, lows=l) is not None
 
 
@@ -129,3 +126,38 @@ def test_run_pills_hands_the_units_on():
     kw = dict(champ_trades=t, include_feature_select=False)
     assert "causal" not in A.run_pills(arr, **kw) or A.run_pills(arr, **kw)["causal"] is None
     assert A.run_pills(arr, pnl_units="usd", **kw)["causal"]["percentile"] < 95
+
+
+@pytest.mark.parametrize("dollars", [2, 5])
+def test_dollars_are_found_behind_a_near_stop_and_target(dollars):
+    """Out at 4 points either way: the result hardly follows the chart, only the range gives the dollars away."""
+    c, h, l = _tape()
+    t = []
+    for e in RANDOM:
+        mv = c[e + 1:e + 21] - c[e]
+        hit = np.flatnonzero(np.abs(mv) >= 4.0)
+        k = int(hit[0]) if len(hit) else 19
+        t.append((int(e), int(e + 1 + k), float(np.clip(mv[k], -4.0, 4.0)), 1))
+    assert A.causal_entry_test(t, c, units=None, highs=h, lows=l) is not None
+    assert A.causal_entry_test([x[:2] + (dollars * x[2],) + x[3:] for x in t], c, units=None, highs=h, lows=l) is None
+
+
+def test_a_file_with_its_own_sizes_reads_like_one_contract():
+    c, h, l = _tape()
+    one = _trades(c, RANDOM, cost=0.5)
+    big = [x[:2] + (3.0 * x[2],) + x[3:] for x in one]                   # engine contract: size x (points - cost)
+    kw = dict(cost_pts=0.5, units=None, highs=h, lows=l)
+    assert A.causal_entry_test(big, c, sizes=[3.0] * len(big), **kw)["percentile"] == A.causal_entry_test(one, c, **kw)["percentile"]
+    assert A.causal_entry_test(big, c, **kw) is None                     # sizes not handed back: no line
+
+
+@pytest.mark.parametrize("sizes", [[None] * 5, "none inside", "zero inside"])
+def test_unusable_sizes_count_as_one_contract(sizes):
+    c, h, l = _tape()
+    t = _trades(c, RANDOM, cost=0.5)
+    if sizes == "none inside":
+        sizes = [1.0] * (len(t) - 1) + [None]
+    elif sizes == "zero inside":
+        sizes = [1.0] * (len(t) - 1) + [0.0]
+    kw = dict(cost_pts=0.5, units=None, highs=h, lows=l)
+    assert A.causal_entry_test(t, c, sizes=sizes, **kw)["percentile"] == A.causal_entry_test(t, c, **kw)["percentile"]

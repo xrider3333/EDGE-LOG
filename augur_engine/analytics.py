@@ -1500,9 +1500,6 @@ def strategy_pnl_units(mod):
 
 
 _UNITS_MIN_CORR = 0.97      # files that trade their own chart: 0.99 and more; stock baskets: 0.73 and less (12-24)
-_UNITS_MAX_REACH = 10.0     # points times size stays under this many times the market's own range (TTM #458: 6.3)
-_UNITS_SCALE = (0.7, 1.8)   # result per point the chart moved: 0.90 to 1.79 on 64 of 65 runs known to be in points (12-24)
-_UNITS_SCALE_CORR = 0.80    # below this the result does not follow the chart closely enough to read a scale
 
 
 def _usd_price_link(T):
@@ -1527,44 +1524,23 @@ def _usd_price_link(T):
     return best[1:] if best else None
 
 
-def _money_per_point(T, closes):
-    """How much a trade makes when the chart moves one point its way (1 = the file reports points), or None when
-    the results do not follow the chart closely enough. Fixed money per trade is read at the middle price."""
-    C = np.asarray(closes, float)
-    last = len(C) - 1
-    a = np.array([min(max(int(t[0]), 0), last) for t in T])
-    b = np.array([min(max(int(t[1]), 0), last) for t in T])
-    y = np.array([float(t[2]) for t in T])
-    mv = np.array([1.0 if float(t[3]) > 0 else -1.0 for t in T]) * (C[b] - C[a])
-    best = None
-    for x, mid in ((mv, 1.0), (mv / C[a], float(np.median(C[a])))):
-        if not (np.std(x) > 0 and np.std(y) > 0):
-            continue
-        r = float(np.corrcoef(x, y)[0, 1])
-        if r >= _UNITS_SCALE_CORR and (best is None or r > best[0]):
-            best = (r, float(np.polyfit(x, y, 1)[0]) / mid)
-    return best[1] if best else None
-
-
-def _looks_like_points(T, highs, lows, cost_pts, closes):
-    """For a file that does not name its units. Two checks: money made per point the chart moved must be near 1
-    (finds 2 or 5 dollars a point, and 100,000 dollars a trade in a market at 20,000), and no trade can make much
-    more than the market moved while it was open (finds the rest, where the scale cannot be read)."""
+def _looks_like_points(T, highs, lows, cost_pts, sizes):
+    """For a file that does not name its units: per contract, a result in points can never be more than the high-low
+    range while the trade was open, plus cost. 158 judged runs: at most 0.12 % of the trades over. The same trades at
+    2 dollars a point: 11 % or more. Limit 2 %. A file with its own size rule that does not hand the sizes back gets no line."""
     if highs is None or lows is None:
-        return False
-    k = _money_per_point(T, closes)
-    if k is not None and not _UNITS_SCALE[0] <= k <= _UNITS_SCALE[1]:
         return False
     H, L = np.asarray(highs, float), np.asarray(lows, float)
     over = 0
-    for t in T:
+    for t, z in zip(T, sizes):
         a, b = max(0, int(t[0]) - 1), min(len(H), int(t[1]) + 1)
         reach = float(H[a:b].max() - L[a:b].min()) if b > a else 0.0
-        over += abs(float(t[2])) > _UNITS_MAX_REACH * reach + abs(float(cost_pts)) + 1e-9
+        over += abs(float(t[2])) > z * (reach + abs(float(cost_pts))) + 1e-9
     return over <= 0.02 * len(T)
 
 
-def causal_entry_test(trades, closes, cost_pts=0.0, n_sims=1000, seed=42, units="points", highs=None, lows=None):
+def causal_entry_test(trades, closes, cost_pts=0.0, n_sims=1000, seed=42, units="points", highs=None, lows=None,
+                      sizes=None):
     """Does the ENTRY RULE carry signal, or is the edge just market exposure? (board §7)
 
     Randomization test: keep each trade's direction (side) and holding length, but move
@@ -1584,6 +1560,11 @@ def causal_entry_test(trades, closes, cost_pts=0.0, n_sims=1000, seed=42, units=
     T = [t for t in trades if len(t) >= 4]
     if len(T) < 30 or nb < 50:
         return None
+    z = np.ones(len(T))
+    if sizes is not None and len(sizes) == len(T) == len(trades):
+        own = np.array([float(v) if v is not None else np.nan for v in sizes])
+        if np.isfinite(own).all() and (own > 0).all():
+            z = own                                      # contracts per trade, so the random trades carry the same size
     durs = np.array([max(1, int(t[1]) - int(t[0])) for t in T])
     sides = np.array([1.0 if float(t[3]) > 0 else -1.0 for t in T])
     m = len(T)
@@ -1595,7 +1576,7 @@ def causal_entry_test(trades, closes, cost_pts=0.0, n_sims=1000, seed=42, units=
         link = _usd_price_link(T)
         if link is None:
             return None
-    elif units != "points" and not _looks_like_points(T, highs, lows, cost_pts, C):
+    elif units != "points" and not _looks_like_points(T, highs, lows, cost_pts, z):
         return None
     real = float(sum(float(t[2]) for t in T))           # NET (costs already in t[2])
     rng = np.random.RandomState(int(seed))
@@ -1604,7 +1585,7 @@ def causal_entry_test(trades, closes, cost_pts=0.0, n_sims=1000, seed=42, units=
         e = rng.randint(0, nb - maxd - 1, size=m)
         move = sides * (C[e + durs] - C[e])
         if link is None:
-            nulls[s] = float(np.sum(move)) - m * float(cost_pts)
+            nulls[s] = float(np.sum(z * move)) - float(z.sum()) * float(cost_pts)
         else:                                            # the intercept is in `real` too, so it cancels out
             nulls[s] = float(np.sum(link[1] * (move / C[e] if link[0] == "share" else move))) + m * link[2]
     pct = float((nulls < real).mean()) * 100.0
@@ -2052,7 +2033,8 @@ def seasonality(arrays):
 
 def run_pills(arrays, *, champ_trades=None, cost_pts=0.0,
               instrument=None, timeframe="5m", session="rth", source=None,
-              lb_start=None, sibling=None, include_feature_select=True, pnl_units=None):
+              lb_start=None, sibling=None, include_feature_select=True, pnl_units=None,
+              trade_sizes=None):
     """Shared 'method pill' bundle — the distribution-free robustness + diagnostic
     checks that Auto-Validate layers on top of a search, so Auto-Optimize can run the
     SAME set (board §1/§2/§4/§6/§7/§8). Every entry is INFORMATIONAL — none is a gate.
@@ -2130,7 +2112,7 @@ def run_pills(arrays, *, champ_trades=None, cost_pts=0.0,
         try:
             out["causal"] = causal_entry_test(champ_trades, arrays.get("close"), cost_pts=cost_pts,
                                               units=pnl_units, highs=arrays.get("high"),
-                                              lows=arrays.get("low"))              # §7
+                                              lows=arrays.get("low"), sizes=trade_sizes)              # §7
         except Exception:
             pass
         try:

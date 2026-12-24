@@ -2094,7 +2094,7 @@ def _run_auto_search(strategy, *, instrument=None, timeframe="5m", session="rth"
                 _cexf["day_id"] = did
             if pass_idx:
                 _cexf["index"] = IDX
-            _ctrades = None
+            _ctrades = _csizes = None
             try:
                 _cwm = fn(O, H, L, C, return_trades=True, **_cexf, **_cbp)
                 # `fn` is the raw strategy plugin -- GROSS trades, no cost applied (same
@@ -2110,6 +2110,7 @@ def _run_auto_search(strategy, *, instrument=None, timeframe="5m", session="rth"
                 if _cwm and cost_pts > 0:
                     _cwm = _apply_costs(_cwm, cost_pts)
                 _ctrades = _cwm.get("trades") if _cwm else None
+                _csizes = _cwm.get("trade_sizes", _cwm.get("sizes")) if _cwm else None
             except Exception:
                 _ctrades = None
             _sib = {"NQ": "ES", "ES": "NQ", "MNQ": "MES", "MES": "MNQ",
@@ -2118,7 +2119,7 @@ def _run_auto_search(strategy, *, instrument=None, timeframe="5m", session="rth"
             _pill = run_pills(arrays, champ_trades=_ctrades, cost_pts=cost_pts,
                               instrument=instrument, timeframe=timeframe, session=session,
                               source=source, lb_start=None, sibling=_sib,
-                              pnl_units=strategy_pnl_units(mod))
+                              pnl_units=strategy_pnl_units(mod), trade_sizes=_csizes)
             for _pk, _pv in (_pill or {}).items():
                 if _pv is not None:
                     out[_pk] = _pv

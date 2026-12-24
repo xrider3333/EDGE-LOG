@@ -199,6 +199,7 @@ def _v_strategy():
     constant, letting the test assert NET-ness by exact value instead of re-deriving it."""
     mod = types.ModuleType("pills_cost_validate_probe")
     mod.STRATEGY_NAME = "PILLS COST VALIDATE PROBE"
+    mod.PNL_UNITS = "usd"
     mod.DEFAULT_PARAMS = {"knob": {"type": "float", "min": 1.0, "max": 2.0, "step": 1.0,
                                     "default": 1.0}}
 
@@ -253,3 +254,4 @@ def test_run_validate_feeds_run_pills_already_net_trades(monkeypatch):
         #   again, t[2] would read _V_GROSS_PER_TRADE (777.0) instead.
         assert t[2] == pytest.approx(_V_GROSS_PER_TRADE - COST)
     assert captured.get("cost_pts") == pytest.approx(COST)
+    assert captured.get("pnl_units") == "usd"
