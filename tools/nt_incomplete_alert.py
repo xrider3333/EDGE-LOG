@@ -4,13 +4,15 @@ r"""tools/nt_incomplete_alert.py -- one phone note when a NinjaTrader paper stra
 WHY. From 2026-12-22 07:51 MST NOISE and ENGU-Q could not be found in NinjaTrader. The NT8 sweep's note said "down
 since 11:09" (it reads only the last 400 log lines, so the start slides forward), repeated daily, and did not say what
 to do. "Cannot be found" is not "deleted": the tools see the strategies only while the Control Center shows its
-Strategies tab, so the note says to look there first (adding them twice would trade twice). This is now the ONE phone owner of that problem: the sweep keeps it in its
-result file and inbox post, off the phone (tools/nt8_freshness_sweep.push_items).
+Strategies tab, so the note says to look there first (adding them twice would trade twice). This is now the ONE phone
+owner of that problem: the sweep keeps it in its result file and inbox post, off the phone
+(tools/nt8_freshness_sweep.push_items).
 
 HOW IT KNOWS. The watchdog (nt_recover.ps1) writes to <EDGELOG_HOME>\nt_recover.log every 3 minutes. This tool reads
 the new lines (byte offset in its state file) and walks them:
   * "INCOMPLETE" / "bridge up but not Realtime" / "bridge unreachable" / "RUNNING but the bridge is dead" = down;
-  * "healthy: bridge up" = every strategy that should run is running: the outage is over;
+  * "healthy: bridge up", "RECOVERED:" and "OUT OF SYNC - running" = every strategy that should run is running:
+    the outage is over;
   * "night mode until" and "breaker is TRIPPED" = stopped on purpose; 30 min without a down line = PC or watchdog off.
     Both restart the 15-minute count of an outage nobody was told about. They do NOT end one that was told, so an
     outage over nights, weekends and holidays is one outage and rings once.
@@ -18,7 +20,8 @@ The note goes when the outage is MIN_OUTAGE old, at a down line inside the cash 
 close, api/market_calendar) that is at most FRESH old. The state is saved BEFORE the note goes out and nothing is
 sent without that save, so a full disk cannot make it ring every pass. A note ntfy refuses is tried again at the next
 pass. No "it is back" note. First run: the whole log is read silently and an open outage counts as told.
-Not covered: "OUT OF SYNC" (runs, but not what was tested) and a strategy taken off the roster by hand.
+Not covered: "OUT OF SYNC" (runs, but not what was tested), a strategy taken off the roster by hand, and the night:
+ENGU-Q can trade outside the cash session, but a stop there rings only from 09:30 New York on the next session day.
 It only reads the log and sends. It never touches NinjaTrader, the bridge, a strategy or an order.
 
 Called by the 5-minute "EdgeLog PC heartbeat" task (tools/pc_heartbeat.py): no new task, silent while the PC is off.
@@ -52,7 +55,7 @@ _STRAT = re.compile(r"^(?:INCOMPLETE: still not Realtime -> |bridge up but not R
 _NT = ("bridge unreachable", "NinjaTrader is RUNNING but the bridge is dead")
 _GONE = "no reachable strategy named"
 _HELD = ("HELD BACK for a person:", "STOP: the account is holding a position")
-_GOOD = "healthy: bridge up"
+_GOOD = ("healthy: bridge up", "RECOVERED:", "OUT OF SYNC - running")
 _PLANNED = ("night mode until", "breaker is TRIPPED")
 WORDS = {"EdgeLogNOISE": "NOISE", "EdgeLogENGUQ1m": "ENGU-Q"}
 

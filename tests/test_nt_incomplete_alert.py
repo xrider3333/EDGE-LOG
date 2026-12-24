@@ -180,3 +180,12 @@ def test_a_half_written_line_waits_and_a_missing_log_is_no_crash(tmp_path):
         f.write("time -> EdgeLogNOISE\n")
     assert A.pass_once(home=h, now=at("2026-12-22", "08:08"), send=lambda n, x: True) == "sent"
     assert A.pass_once(home=str(tmp_path / "nowhere")).startswith("error")
+
+
+@pytest.mark.parametrize("runs", ["RECOVERED: EdgeLogNOISE, EdgeLogENGUQ1m are Realtime",
+                                  "OUT OF SYNC - running, but not trading what you think:"])
+def test_strategies_that_run_again_end_the_outage_even_without_a_healthy_line(tmp_path, runs):
+    # S5, 12-24: 2026-09-30 ran 78 passes out of sync with no healthy line; a new stop after that must ring
+    lines = every3("2026-12-21", 7, 53, 8) + every3("2026-12-21", 8, 20, 5, runs) + every3("2026-12-21", 9, 0, 8)
+    ev, _ = notes(tmp_path, lines)
+    assert [t.strftime("%H:%M") for t, _ in ev] == ["08:08", "09:15"]
