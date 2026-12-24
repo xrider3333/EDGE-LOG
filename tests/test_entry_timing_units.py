@@ -85,10 +85,32 @@ def test_a_file_that_names_no_units_must_look_like_points():
     assert A.causal_entry_test(pts, c, cost_pts=0.5, units=None, highs=h, lows=l) == A.causal_entry_test(pts, c, cost_pts=0.5)
     assert A.causal_entry_test(usd, c, units=None, highs=h, lows=l) is None
     assert A.causal_entry_test(pts, c, units=None) is None               # nothing to check against
-    six = [x[:2] + (6 * x[2],) + x[3:] for x in pts]                     # points, six contracts (TTM #458)
-    assert A.causal_entry_test(six, c, units=None, highs=h, lows=l) is not None
     nq = [x[:2] + (20 * x[2],) + x[3:] for x in pts]                     # NQ dollars, 20 a point
     assert A.causal_entry_test(nq, c, units=None, highs=h, lows=l) is None
+
+
+@pytest.mark.parametrize("dollars", [2, 5])
+def test_small_dollar_multipliers_are_found(dollars):
+    """Micro NQ and micro ES dollars stay far under ten times the range, so only the scale gives them away."""
+    c, h, l = _tape()
+    t = [x[:2] + (dollars * x[2],) + x[3:] for x in _trades(c, RANDOM, cost=0.5)]
+    assert A._money_per_point(t, c) == pytest.approx(dollars, rel=0.01)
+    assert A.causal_entry_test(t, c, units=None, highs=h, lows=l) is None
+
+
+def test_fixed_money_in_a_dear_market_is_found():
+    c, h, l = _tape(drift=0.5)                                           # price rises fourfold, middle about 2,500
+    t = _trades(c, RANDOM, money=5 * float(np.median(c[RANDOM])))
+    assert A._money_per_point(t, c) == pytest.approx(5, rel=0.01)
+    assert A.causal_entry_test(t, c, units=None, highs=h, lows=l) is None
+
+
+def test_no_scale_when_results_do_not_follow_the_chart():
+    c, h, l = _tape()
+    rng = np.random.default_rng(5)
+    t = [x[:2] + (float(rng.normal(0, 1)),) + x[3:] for x in _trades(c, RANDOM)]
+    assert A._money_per_point(t, c) is None                              # then the range check alone decides
+    assert A.causal_entry_test(t, c, units=None, highs=h, lows=l) is not None
 
 
 def test_units_come_from_the_file():

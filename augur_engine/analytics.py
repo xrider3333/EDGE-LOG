@@ -1501,6 +1501,8 @@ def strategy_pnl_units(mod):
 
 _UNITS_MIN_CORR = 0.97      # files that trade their own chart: 0.99 and more; stock baskets: 0.73 and less (12-24)
 _UNITS_MAX_REACH = 10.0     # points times size stays under this many times the market's own range (TTM #458: 6.3)
+_UNITS_SCALE = (0.7, 1.8)   # result per point the chart moved: 0.90 to 1.79 on 64 of 65 runs known to be in points (12-24)
+_UNITS_SCALE_CORR = 0.80    # below this the result does not follow the chart closely enough to read a scale
 
 
 def _usd_price_link(T):
@@ -1525,9 +1527,33 @@ def _usd_price_link(T):
     return best[1:] if best else None
 
 
-def _looks_like_points(T, highs, lows, cost_pts):
-    """For a file that does not name its units: no trade can make much more than the market moved while it was open."""
+def _money_per_point(T, closes):
+    """How much a trade makes when the chart moves one point its way (1 = the file reports points), or None when
+    the results do not follow the chart closely enough. Fixed money per trade is read at the middle price."""
+    C = np.asarray(closes, float)
+    last = len(C) - 1
+    a = np.array([min(max(int(t[0]), 0), last) for t in T])
+    b = np.array([min(max(int(t[1]), 0), last) for t in T])
+    y = np.array([float(t[2]) for t in T])
+    mv = np.array([1.0 if float(t[3]) > 0 else -1.0 for t in T]) * (C[b] - C[a])
+    best = None
+    for x, mid in ((mv, 1.0), (mv / C[a], float(np.median(C[a])))):
+        if not (np.std(x) > 0 and np.std(y) > 0):
+            continue
+        r = float(np.corrcoef(x, y)[0, 1])
+        if r >= _UNITS_SCALE_CORR and (best is None or r > best[0]):
+            best = (r, float(np.polyfit(x, y, 1)[0]) / mid)
+    return best[1] if best else None
+
+
+def _looks_like_points(T, highs, lows, cost_pts, closes):
+    """For a file that does not name its units. Two checks: money made per point the chart moved must be near 1
+    (finds 2 or 5 dollars a point, and 100,000 dollars a trade in a market at 20,000), and no trade can make much
+    more than the market moved while it was open (finds the rest, where the scale cannot be read)."""
     if highs is None or lows is None:
+        return False
+    k = _money_per_point(T, closes)
+    if k is not None and not _UNITS_SCALE[0] <= k <= _UNITS_SCALE[1]:
         return False
     H, L = np.asarray(highs, float), np.asarray(lows, float)
     over = 0
@@ -1569,7 +1595,7 @@ def causal_entry_test(trades, closes, cost_pts=0.0, n_sims=1000, seed=42, units=
         link = _usd_price_link(T)
         if link is None:
             return None
-    elif units != "points" and not _looks_like_points(T, highs, lows, cost_pts):
+    elif units != "points" and not _looks_like_points(T, highs, lows, cost_pts, C):
         return None
     real = float(sum(float(t[2]) for t in T))           # NET (costs already in t[2])
     rng = np.random.RandomState(int(seed))
@@ -1579,7 +1605,7 @@ def causal_entry_test(trades, closes, cost_pts=0.0, n_sims=1000, seed=42, units=
         move = sides * (C[e + durs] - C[e])
         if link is None:
             nulls[s] = float(np.sum(move)) - m * float(cost_pts)
-        else:                                            # the file's own cost sits in the intercept
+        else:                                            # the intercept is in `real` too, so it cancels out
             nulls[s] = float(np.sum(link[1] * (move / C[e] if link[0] == "share" else move))) + m * link[2]
     pct = float((nulls < real).mean()) * 100.0
     return {"real_total_pts": round(real, 1),
