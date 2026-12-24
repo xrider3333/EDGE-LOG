@@ -281,6 +281,20 @@ def check_bridge(data):
                 "answers; demo account %s connected" % DEMO_ACCOUNT), True
 
 
+def _et_today():
+    return to_et(time.time()).date()
+
+
+def _old_contract(row):
+    """'NQ 12-26' when this strategy still trades a contract older than the front month (nt_rollover's calendar)."""
+    try:
+        from tools import nt_rollover as ro
+        c = ro.parse_contract(row.get("instrument"))
+        return ro.label(*c) if c and c[1] < ro.front_month(_et_today()) else None
+    except Exception:
+        return None                              # a calendar that cannot be read never fails the roster
+
+
 def check_roster(data):
     strategies = (data.get("strategies") or {}).get("strategies", [])
     try:
@@ -305,6 +319,9 @@ def check_roster(data):
         elif demo_rows[0].get("state") != "Realtime":
             problems.append("%s state is %s, not Realtime" % (nm, demo_rows[0].get("state")))
             words.append("%s is not running live (state %s)" % (_fname(nm), demo_rows[0].get("state")))
+        elif _old_contract(demo_rows[0]):
+            problems.append("%s trades the old contract %s" % (nm, _old_contract(demo_rows[0])))
+            words.append("%s still trades the old contract %s" % (_fname(nm), _old_contract(demo_rows[0])))
     for nm in sorted(n for n in by_name if n and n not in names):     # switched off on purpose, yet running
         if any(r.get("account") == DEMO_ACCOUNT and r.get("state") == "Realtime" for r in by_name[nm]):
             problems.append("%s is Realtime but not on the expected list" % nm)

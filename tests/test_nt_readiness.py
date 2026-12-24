@@ -32,6 +32,11 @@ def et_ts(y, m, d, hh, mm):
 WED_0915 = et_ts(2026, 10, 7, 9, 15)        # a normal trading Wednesday, inside the window
 SAT_0915 = et_ts(2026, 10, 10, 9, 15)
 
+@pytest.fixture(autouse=True)
+def _the_december_contract_is_the_front_month(monkeypatch):
+    monkeypatch.setattr(R, "_et_today", lambda: dt.date(2026, 11, 2))
+
+
 GOOD_STRATS = [
     {"account": "DEMO7240108", "name": "EdgeLogNOISE", "state": "Realtime", "instrument": "MNQ 12-26", "position": "Flat 0"},
     {"account": "DEMO7240108", "name": "EdgeLogENGUQ1m", "state": "Realtime", "instrument": "NQ 12-26", "position": "Flat 0"},
@@ -577,6 +582,16 @@ def test_a_strategy_running_against_the_list_is_named(monkeypatch):
     both = R.check_roster({"strategies": {"strategies": [x for x in _rows("Flat 0", enguq="Realtime")["strategies"]["strategies"]
                                                          if x["name"] != "EdgeLogNOISE"]}})
     assert R._describe(both)["affects"] == "a strategy is not running"      # NOISE missing AND ENGU-Q running: the first counts
+
+
+def test_a_strategy_left_on_the_old_contract_is_named(monkeypatch):
+    monkeypatch.setattr(R, "_roster", lambda: (["EdgeLogNOISE"], "test"))
+    monkeypatch.setattr(R, "_et_today", lambda: dt.date(2026, 12, 9))
+    assert R.check_roster(_rows("Flat 0"))["status"] == "pass"              # last day of December as front month
+    monkeypatch.setattr(R, "_et_today", lambda: dt.date(2026, 12, 10))
+    r = R.check_roster(_rows("Flat 0"))
+    assert r["status"] == "fail" and "NOISE still trades the old contract MNQ 12-26" in str(r)
+    assert N.lint(R.build_note([r])) == []
 
 
 def test_an_unreadable_list_means_both_strategies(monkeypatch):
