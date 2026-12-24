@@ -170,6 +170,7 @@ def build_is(doc, log=_say):
             o0 = (win.get("optimize") or [plan["date_from"]])[0]
             dto = run_end(doc, eth) or plan["date_to"]      # the run's own end, not the tape's (12-11 #575)
             m2 = dict(master, filename=os.path.abspath(path))
+            T.fresh_plans()           # this run's own settings pick the signal method, not an earlier run's
             full = _RB(plan["strategy"], instrument=plan["instrument"], timeframe=plan["timeframe"],
                        session=plan["session"], source=plan["source"], master=m2, params=dict(bp),
                        cost_pts=plan["cost_pts"], date_from=o0, date_to=dto, return_trades=True)
@@ -356,6 +357,7 @@ def build_lb(doc, log=_say, fwd=False):
                     if ALLOW_GAP and not fwd:
                         cands.append(("gap backup", path))      # after every complete tape
                     continue
+            T.fresh_plans()           # this run's own settings pick the signal method, not an earlier run's
             full = _RB(plan["strategy"], instrument=plan["instrument"], timeframe=plan["timeframe"],
                        session=plan["session"], source=plan["source"], master=m2, params=dict(bp),
                        cost_pts=plan["cost_pts"], date_from=o0, date_to=(None if fwd else dto), return_trades=True)
@@ -409,7 +411,11 @@ def build_lb(doc, log=_say, fwd=False):
                 om = ev(0, n, dict(bp, return_levels=True), keep_trades=True) if ev is not None else None
                 tl = list((om or {}).get("trades") or [])
                 rk = T.risk_from_levels((om or {}).get("levels"), len(tl), [t[0] for t in tl])
-                rk, bad = T.real_risks((om or {}).get("levels"), tl, rk, T.stop_basis(mod, fa, log))
+                basis = T.stop_basis(mod, fa, log, params=bp)
+                ran = (((full or {}).get("_meta") or {}).get("roll_stamp") or {}).get("signal_method")
+                if ran and basis["method"] != ran:
+                    raise ValueError("the trades ran on %s prices, the stops on %s" % (ran, basis["method"]))
+                rk, bad = T.real_risks((om or {}).get("levels"), tl, rk, basis)
                 if bad:
                     log("  %d stop(s) left out: they do not tie to their trade's entry bar on real prices" % bad)
                 if rk:

@@ -1742,7 +1742,10 @@ def reprice_result(res, plan, offset=0):
                 pg = (p + fc) / s_                        # one contract's gross move (x d)
                 step = 0.0
                 if xi >= ei and len(inst):
-                    j0 = int(np.searchsorted(inst, t[ei], side="right"))
+                    # both prices are divided by their bar's END factor (kc), so a switch inside the entry
+                    # bar is in the entry price already: only switches after that bar are held across.
+                    # Counted from the bar's start it was taken off twice (#406 14 Dec 2026: 278.75 pt)
+                    j0 = int(np.searchsorted(inst, t[ei] + tf, side="left"))
                     j1 = int(np.searchsorted(inst, t[xi] + tf, side="left"))
                     step = float(cum[j1] - cum[j0]) if j1 > j0 else 0.0
                 if len(nt) >= 5 and d != 0:

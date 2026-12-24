@@ -191,8 +191,23 @@ TIE_TOL = 0.02                # points; float noise and 2-decimal rounding, far 
 BAR_TOL = 0.25                # one tick, when only the bar's range can be checked
 
 
-def stop_basis(mod, arrays, log=None):
+def fresh_plans():
+    """Forget the signal methods this process has tested. The engine keeps one answer per file, market and window, NOT
+    per settings (rolls._CLASS_CACHE), and a flat stop can turn 'ratio' into 'raw' (#405, #505). Call it before each
+    run's first replay: that replay's own settings then decide, and every later question reads the same answer."""
+    try:
+        from augur_engine import rolls
+    except ImportError:
+        return
+    cache = getattr(rolls, "_CLASS_CACHE", None)
+    if cache is not None:
+        cache.clear()
+
+
+def stop_basis(mod, arrays, log=None, params=None):
     """What puts this file's levels rows back on raw prices, per bar: {method, k (divide), c (subtract), low, high}.
+    `params` = the settings the TRADES were replayed with: best_params for a lockbox / forward / later-period list. None
+    for walk-forward folds, because the walk-forward itself picks its method with empty settings (auto.make_slice_evaluator).
     Works on whichever engine is loaded; one with no roll plan (before 2026-10-08) ran on the raw tape. When the plan
     cannot be read the basis stays raw, and rows that are not raw then fail their tie - never a guess."""
     import numpy as np
@@ -205,7 +220,7 @@ def stop_basis(mod, arrays, log=None):
     except (ImportError, AttributeError):
         return out
     try:
-        pl = (apply_plan(arrays, plan_for(mod, arrays, getattr(mod, "__file__", None), {})).get("meta")
+        pl = (apply_plan(arrays, plan_for(mod, arrays, getattr(mod, "__file__", None), dict(params or {}))).get("meta")
               or {}).get("roll_plan") or {}
     except Exception as e:
         out["method"] = "raw (plan not read: %s)" % type(e).__name__
@@ -598,6 +613,7 @@ def _replay_on(plan, mod, arrays, folds, params_list, levels, mult, eth, log):
         primary = 300 if str(plan.get("timestamp") or "")[:10] >= WARM_STARTS_FROM else 0
     primary = int(primary or 0)
     arms = [primary, 0 if primary else 300]
+    fresh_plans()
     for wd in arms:
         ev = _evaluator(mod, arrays, plan["cost_pts"], wd)
         if ev is None:
@@ -716,6 +732,7 @@ def current_file_stops(doc, payload, log=_say):
         raise Refused("current-file stop pass: tape %s: %s" % (path, e))
     arm = str(payload.get("arm") or "cold")
     wd = int(arm.split()[1]) if arm.startswith("warm") else 0
+    fresh_plans()
     ev = _evaluator(mod, arrays, plan["cost_pts"], wd)
     if ev is None:
         raise Refused("current-file stop pass: no evaluator for arm %s" % arm)
