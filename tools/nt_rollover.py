@@ -17,7 +17,8 @@ move together (the map is from tools/nt_reconfig.py, learned the hard way on 202
     and no <InstrumentOrInstrumentList> in its Userdata: this table is the only place. Until 2026-12-24
     the tool never looked here, so on 2026-12-10 it said "ROLLED OFFLINE to 03-27" while NOISE and
     ENGU-Q stayed on December (they started on it the next morning and were added again by hand).
-    Rows of the workspace NinjaTrader opens are surveyed, rolled and read back.
+    A row makes a roll due only in the workspace NinjaTrader opens; a roll then moves the rows of every
+    workspace and reads all of them back.
 Every other chart in the workspace on an old contract moves too, the same thing
 NinjaTrader's own roll dialog does.
 
@@ -51,6 +52,7 @@ Run:  python tools/nt_rollover.py                # report only: what is due, wou
 import argparse
 import datetime as dt
 import glob
+import html
 import json
 import os
 import re
@@ -225,14 +227,20 @@ def db_strategies(path):
         con.close()
 
 
+def plain(name):
+    return {"EdgeLogENGUQ1m": "ENGU-Q"}.get(name, name.replace("EdgeLog", ""))
+
+
 def active_workspace():
-    """Name of the workspace NinjaTrader opens at its next start, or None."""
+    """Name of the workspace NinjaTrader opens at its next start; "" when it cannot be read."""
     try:
         s = open(os.path.join(WORKSPACES, "_Workspaces.xml"), encoding="utf-8", errors="replace").read()
     except OSError:
-        return None
+        s = ""
     m = re.search(r"<ActiveWorkspace>([^<]+)</ActiveWorkspace>", s)
-    return m.group(1).strip() if m else None
+    if not m:
+        log("the open workspace cannot be read: rows of the Strategies tab do not count for 'is a roll due'")
+    return html.unescape(m.group(1).strip()) if m else ""
 
 
 def contract_of_expiry(ticks):
@@ -240,10 +248,10 @@ def contract_of_expiry(ticks):
     return d.year, d.month
 
 
-def stale_rows(con, target_ym, workspace):
-    """[(strategy id, name, root, old ym, old instrument id)]: strategies stored in `workspace` whose contract in
-    Strategy2Instrument is an old quarterly one. Rows of other workspaces are leftovers NinjaTrader does not start.
-    An unreadable workspace list (None) = every row."""
+def stale_rows(con, target_ym, workspace=None):
+    """[(strategy id, name, root, old ym, old instrument id)]: strategies whose contract in Strategy2Instrument is an
+    old quarterly one, stored in `workspace` or (None) in any. Leftover rows of a workspace NinjaTrader does not open
+    must never start a roll of their own, so the survey asks for the open one only."""
     text = lambda b: b.decode(errors="replace") if isinstance(b, bytes) else (b or "")
     out = []
     for sid, name, ws, root, expiry, iid in con.execute(
@@ -257,8 +265,9 @@ def stale_rows(con, target_ym, workspace):
 
 
 # ── what is due ────────────────────────────────────────────────────────────────────
-def survey(target_ym):
-    """Every stale contract this box still references, by where it lives."""
+def survey(target_ym, all_rows=False):
+    """Every stale contract this box still references, by where it lives. `all_rows`: the read-back after a roll,
+    rows of every workspace."""
     found = {"workspace": {}, "db": {}, "rows": {}, "live": {}}
     for ws in workspace_files():
         s = open(ws, encoding="utf-8", newline="").read()
@@ -273,7 +282,7 @@ def survey(target_ym):
             found["db"][name] = st
     con = sqlite3.connect(read_db_copy())
     try:
-        for sid, name, root, ym, _ in stale_rows(con, target_ym, active_workspace()):
+        for sid, name, root, ym, _ in stale_rows(con, target_ym, None if all_rows else active_workspace()):
             found["rows"].setdefault(name, []).append(label(root, ym))
     finally:
         con.close()
@@ -375,6 +384,8 @@ def roll_userdata(ud, target_ym):
 
 
 def apply_edits(target_ym, backup_dir):
+    """Edit the closed files. -> names of the Strategies tab rows that moved (each once)."""
+    moved = []
     for ws in workspace_files():
         s = open(ws, encoding="utf-8", newline="").read()
         s2, n = roll_text_tags(s, target_ym)
@@ -403,16 +414,19 @@ def apply_edits(target_ym, backup_dir):
                 con.execute("UPDATE Strategy2Instrument SET Instrument=? WHERE Strategy=? AND Instrument=?",
                             (new_id, sid, old_id))
             log(f"db: {name.decode(errors='replace') if isinstance(name, bytes) else name} -> {n} instrument field(s) rolled")
-        for sid, name, root, ym, old_id in stale_rows(con, target_ym, active_workspace()):
+        for sid, name, root, ym, old_id in stale_rows(con, target_ym):
             new_id = instrument_id(con, root, target_ym)
             if not new_id:
                 raise SystemExit(f"no instrument row for {label(root, target_ym)} - refusing a half roll")
             con.execute("UPDATE Strategy2Instrument SET Instrument=? WHERE Strategy=? AND Instrument=?",
                         (new_id, sid, old_id))
             log(f"db: {name} (Strategies tab row {sid}) {label(root, ym)} -> {label(root, target_ym)}")
+            if name not in moved:
+                moved.append(name)
         con.commit()
     finally:
         con.close()
+    return moved
 
 
 def stop_nt_cleanly():
@@ -524,7 +538,13 @@ def main():
     try:
         if not offline:
             stop_nt_cleanly()
-        apply_edits(target, backup_dir)
+        try:
+            moved = apply_edits(target, backup_dir)
+        except BaseException as e:
+            log(f"ROLL STOPPED HALF WAY ({type(e).__name__}: {e}); backups in {backup_dir}")
+            page("NT roll needs attention", "The roll stopped half way: charts may be on the new contract, strategies "
+                 f"on the old one. It tries again at the next window. Backups: {backup_dir}")
+            raise
         log(f"backups in {backup_dir}")
     finally:
         try:
@@ -534,15 +554,16 @@ def main():
     if offline:
         # Night mode keeps NinjaTrader closed until the morning start, so there is nothing to relaunch:
         # confirm the closed files no longer name an old contract, and let 05:45 load them.
-        left = {k: v for k, v in survey(target).items() if v}
+        left = {k: v for k, v in survey(target, all_rows=True).items() if v}
         tgt = f"{target[1]:02d}-{target[0] % 100:02d}"
         if left:
             log("OFFLINE ROLL NEEDS ATTENTION: still stale " + json.dumps(left))
             page("NT roll needs attention", f"Offline roll to {tgt} left old contracts behind: {json.dumps(left)}. "
                  f"Backups: {backup_dir}")
             return 1
-        log(f"ROLLED OFFLINE to {tgt} (NinjaTrader closed for night mode; the morning start loads it)")
-        page("NT futures rolled", f"Rolled to {tgt} while NinjaTrader was closed for the night. It starts on the "
+        who = ", ".join(plain(n) for n in found["rows"] if n in moved) or "charts only, no strategy"
+        log(f"ROLLED OFFLINE to {tgt}: {who} (NinjaTrader closed for night mode; the morning start loads it)")
+        page("NT futures rolled", f"Rolled to {tgt} while NinjaTrader was closed for the night: {who}. It starts on the "
              "new contract at the morning start; the 09:25 New York check confirms the strategies run.")
         return 0
     bad, live = relaunch_and_verify(target)

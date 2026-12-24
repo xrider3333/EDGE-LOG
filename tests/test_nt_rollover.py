@@ -141,19 +141,31 @@ def nt_home(tmp_path, monkeypatch):
 def test_rows_of_the_strategies_tab_are_seen_rolled_and_read_back(nt_home):
     tmp, index = nt_home
     assert ro.survey((2027, 3))["rows"] == {"EdgeLogENGUQ1m": ["NQ 12-26"], "EdgeLogNOISE": ["MNQ 12-26"], "OnChart": ["MNQ 12-26"]}
-    ro.apply_edits((2027, 3), str(tmp / "bak"))
-    assert index() == {1: 11, 2: 21, 3: 21, 4: 20, 5: 20, 6: 40}      # other workspace, finished and other markets stay
-    assert not any(ro.survey((2027, 3)).values())
+    assert ro.apply_edits((2027, 3), str(tmp / "bak")) == ["EdgeLogENGUQ1m", "EdgeLogNOISE"]
+    assert index() == {1: 11, 2: 21, 3: 21, 4: 21, 5: 20, 6: 40}      # every workspace; finished and other markets stay
+    assert not any(ro.survey((2027, 3), all_rows=True).values())
     ro.apply_edits((2027, 3), str(tmp / "bak"))
     assert index()[1] == 11, "rolling twice must be a no-op"
 
 
 def test_leftover_rows_of_a_closed_workspace_never_start_a_roll(nt_home):
+    import sqlite3
     tmp, _ = nt_home
     ro.apply_edits((2027, 3), str(tmp / "bak"))
-    assert ro.survey((2027, 3))["rows"] == {}
-    (tmp / "workspaces" / "_Workspaces.xml").unlink()                 # unreadable: then every row counts
-    assert ro.survey((2027, 3))["rows"] == {"EdgeLogNOISE": ["MNQ 12-26"]}
+    con = sqlite3.connect(tmp / "NinjaTrader.sqlite")                 # row 4, workspace "Untitled 4", is back on December
+    con.execute("UPDATE Strategy2Instrument SET Instrument=20 WHERE Strategy=4")
+    con.commit()
+    con.close()
+    assert not any(ro.survey((2027, 3)).values())
+    assert ro.survey((2027, 3), all_rows=True)["rows"] == {"EdgeLogNOISE": ["MNQ 12-26"]}
+    (tmp / "workspaces" / "_Workspaces.xml").unlink()                 # unreadable or half written: no row counts
+    assert not any(ro.survey((2027, 3)).values())
+
+
+def test_a_workspace_name_with_an_ampersand(nt_home):
+    tmp, _ = nt_home
+    (tmp / "workspaces" / "_Workspaces.xml").write_text("<ActiveWorkspace>A &amp; B</ActiveWorkspace>")
+    assert ro.active_workspace() == "A & B"
 
 
 def test_a_missing_new_contract_changes_no_row(nt_home):

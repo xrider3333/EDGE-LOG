@@ -586,11 +586,13 @@ def test_a_strategy_running_against_the_list_is_named(monkeypatch):
 
 def test_a_strategy_left_on_the_old_contract_is_named(monkeypatch):
     monkeypatch.setattr(R, "_roster", lambda: (["EdgeLogNOISE"], "test"))
-    monkeypatch.setattr(R, "_et_today", lambda: dt.date(2026, 12, 9))
-    assert R.check_roster(_rows("Flat 0"))["status"] == "pass"              # last day of December as front month
-    monkeypatch.setattr(R, "_et_today", lambda: dt.date(2026, 12, 10))
+    for day in (9, 10):                      # 12-10 is the roll date: the roll runs after that day's close
+        monkeypatch.setattr(R, "_et_today", lambda day=day: dt.date(2026, 12, day))
+        assert R.check_roster(_rows("Flat 0"))["status"] == "pass"
+    monkeypatch.setattr(R, "_et_today", lambda: dt.date(2026, 12, 11))
     r = R.check_roster(_rows("Flat 0"))
     assert r["status"] == "fail" and "NOISE still trades the old contract MNQ 12-26" in str(r)
+    assert R._describe(r)["affects"] == "a strategy trades the old contract"
     assert N.lint(R.build_note([r])) == []
 
 

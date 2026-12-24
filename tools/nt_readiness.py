@@ -286,11 +286,12 @@ def _et_today():
 
 
 def _old_contract(row):
-    """'NQ 12-26' when this strategy still trades a contract older than the front month (nt_rollover's calendar)."""
+    """'NQ 12-26' when this strategy should have been rolled by now. YESTERDAY's front month counts: the roll runs
+    after the close of the roll date, so on that morning the old contract is still right."""
     try:
         from tools import nt_rollover as ro
         c = ro.parse_contract(row.get("instrument"))
-        return ro.label(*c) if c and c[1] < ro.front_month(_et_today()) else None
+        return ro.label(*c) if c and c[1] < ro.front_month(_et_today() - dt.timedelta(days=1)) else None
     except Exception:
         return None                              # a calendar that cannot be read never fails the roster
 
@@ -714,6 +715,8 @@ def _describe(it):
             # switching a strategy off cancels its working stop (S9 review 12-24): never without the "flat" part
             return {"affects": "a strategy runs that should be off", "rank": 2, "problem": _plainify(w),
                     "action": "tell MANAGER. Do not switch it off while it holds a position: that cancels its stop"}
+        if not live and all("trades the old contract" in p for p in w.split(";") if p.strip()):
+            return {"affects": "a strategy trades the old contract", "rank": 2, "problem": _plainify(w), "action": "tell MANAGER"}
         return {"affects": "a strategy is on your real account" if live else "a strategy is not running", "rank": 2,
                 "problem": _plainify(w), "action": "open NinjaTrader and check the account of each strategy" if live else
                 "tell MANAGER before you open the Strategies tab in NinjaTrader"}
