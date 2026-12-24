@@ -1020,12 +1020,17 @@ def gate_validate(arrays, trades, gates=("logistic", "rf", "xgb", "tree", "et"),
     out["consistency"] = {"held": held, "windows": int(windows), "rows": wrows}
 
     # ── the ONE look at the lockbox (chosen candidate only) ───────────────────
-    lb_helped = _rec(ch_lb) >= _rec(ung_lb)               # equal-risk yardstick
-    out["lockbox"] = {"gated": ch_lb, "ungated": ung_lb,
+    # 2026-12-24: a gate that skipped NOTHING in the lockbox is the plain strategy, so ">=" is always
+    #   true and says nothing about the gate (59 of 174 stored "HELD" labels). It is not "helped".
+    lb_skipped = int(ung_lb["num_trades"]) - int(ch_lb["num_trades"])
+    lb_helped = lb_skipped > 0 and _rec(ch_lb) >= _rec(ung_lb)      # equal-risk yardstick
+    out["lockbox"] = {"gated": ch_lb, "ungated": ung_lb, "skipped": lb_skipped,
                       "gated_rec": round(_rec(ch_lb), 2),
                       "ungated_rec": round(_rec(ung_lb), 2),
                       "helped": bool(lb_helped)}
-    out["verdict"] = ("LOCKBOX HELD — gate beat ungated on the untouched slice"
+    out["verdict"] = ("NO TRADE SKIPPED IN THE LOCKBOX — gate and ungated are the same trades, nothing shown"
+                      if lb_skipped == 0 else
+                      "LOCKBOX HELD — gate beat ungated on the untouched slice"
                       if lb_helped else
                       "LOCKBOX FAILED — gate lost to ungated out-of-sample (pre-lockbox win was likely fit)")
     _dd_finish(out)
