@@ -429,7 +429,11 @@ def process_one(uploads_dir, master, parent_row, method):
     # Bars the upstream feed may still restate are re-derived, not checked: see
     # split_settled. `existing` becomes the settled history, and everything from the cutoff
     # onwards is rebuilt from the parent as it stands now.
-    settled, unsettled = split_settled(existing, last_parent_t)
+    #
+    # Counted from the OLDER of the two newest bars (2026-12-24). After eleven days off the parent's newest bar jumps ahead,
+    # whoever tops it up first (at boot that is the box push), and every bar stored here would count as settled: one that
+    # Yahoo had changed after the last build then stopped the file for good.
+    settled, unsettled = split_settled(existing, min(last_parent_t, last_master_t))
     n_redrived = len(unsettled)
     if n_redrived:
         existing = settled

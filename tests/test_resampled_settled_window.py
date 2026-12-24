@@ -89,6 +89,23 @@ def test_a_restated_volume_OUTSIDE_the_window_still_fails_loudly():
     assert len(settled) == 1 and len(unsettled) == 0
 
 
+@pytest.mark.parametrize("days_off, changed_back, stops", [(1, 0, False), (11, 0, False), (14, 7, False), (60, 3, False), (1, 12, True), (14, 12, True)])
+def test_days_off_do_not_turn_a_changed_bar_into_settled_history(tmp_path, days_off, changed_back, stops):
+    """A 5m bar changed after the last build, then days off, then somebody tops up the 5m file first: the 15m file used to be
+    refused for good once the parent's newest bar was ten days past it."""
+    last = pd.Timestamp("2026-12-11 17:00", tz="US/Eastern").timestamp()
+    t = [int(last) - 300 * i for i in range(20 * 288)][::-1]
+    p5 = pd.DataFrame({"time": t, "open": 100.0, "high": 101.0, "low": 99.0, "close": 100.0, "volume": 10})
+    f15 = rrm.resample_grid(p5, 15)
+    f15[f15["time"] + 900 <= t[-1] + 300].to_csv(tmp_path / "m15.csv", index=False)
+    p5.loc[p5["time"] == int(last) - 300 * 3 - int(changed_back * DAY), "volume"] = 99
+    p5.loc[len(p5)] = [int(last + days_off * DAY), 100.0, 101.0, 99.0, 100.0, 10]
+    p5.to_csv(tmp_path / "m5.csv", index=False)
+    res, _, new = rrm.process_one(str(tmp_path), {"id": 1, "timeframe": "15m", "filename": "m15.csv", "session": "eth", "instrument": "NQ"},
+                                  {"timeframe": "5m", "filename": "m5.csv"}, "grid")
+    assert (new is None) == stops, res
+
+
 # --------------------------------------------------- the re-derived tail is really rewritten
 
 def test_the_new_rows_start_after_the_SETTLED_history_not_the_old_last_bar():

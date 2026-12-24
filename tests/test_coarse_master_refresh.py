@@ -263,20 +263,16 @@ def test_the_1m_and_5m_are_topped_up_before_the_coarse_masters_are_built(tmp_pat
     assert calls[-1] == twins                     # an hour later: again
 
 
-@pytest.mark.parametrize("last, first", [("2026-12-24 16:20", True), ("2027-01-03 16:20", False), (None, True), ("2027-01-09 16:20", True)])
-def test_after_days_off_the_coarse_masters_are_built_before_the_top_up_as_well(tmp_path, monkeypatch, last, first):
-    """Off from 24 December to 4 January: the top-up moves the newest bar by eleven days, the bars of the 24th count as settled,
-    and one that had changed after the last build would stop the file for good. So the change is taken over first."""
+def test_a_bar_held_back_by_the_top_up_is_said_even_when_it_ends_well(monkeypatch):
+    """12-09, 12-10 and 12-14: the contract-switch guard held NQ 5m, exit code 0, and nothing was said."""
     import subprocess
     import types
-    st, calls = str(tmp_path / "state.json"), []
-    if last:
-        augur_refresh._mark_coarse_done(pd.Timestamp(last, tz="US/Eastern"), st)
-    monkeypatch.setattr(subprocess, "run", lambda cmd, **k: calls.append(os.path.basename(cmd[1])) or types.SimpleNamespace(
-        returncode=0, stdout="", stderr=""))
-    augur_refresh.run_coarse_refresh(force=True, now=pd.Timestamp("2027-01-04 08:00", tz="US/Eastern"), state_path=st)
-    b, t = "refresh_resampled_masters.py", "refresh_noadj_yahoo.py"
-    assert calls == ([b] if first else []) + [t, b]
+    said = {"rc": 0, "out": "  NQ_5m.csv: REFUSED an in-bar contract switch. 26,487 to 26,766\n    held back 2026-12-14 onwards"}
+    monkeypatch.setattr(subprocess, "run", lambda cmd, **k: types.SimpleNamespace(returncode=said["rc"], stdout=said["out"], stderr=""))
+    assert augur_refresh._top_up_parents() == (0, ["NQ_5m.csv: REFUSED an in-bar contract switch. 26,487 to 26,766"])
+    said.update(rc=1, out="yfinance not installed: No module named 'yfinance'")
+    rc, lines = augur_refresh._top_up_parents()
+    assert rc == 1 and "FAILED" in lines[0] and "yfinance not installed" in lines[-1]
 
 
 def test_the_after_close_watch_fires_once_retries_when_busy_and_survives_an_error(monkeypatch):

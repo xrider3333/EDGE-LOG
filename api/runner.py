@@ -3733,7 +3733,7 @@ def main(argv=None):
             # primary writes them and two processes cannot collide.
             try:
                 coarse = run_coarse_refresh(force=(tag == "startup"), now=t0)
-                for line in coarse[:20]:
+                for line in coarse[:40]:
                     print("   " + log_safe(line))
                 if coarse:
                     print(f"[{tag}] coarse masters (2m-60m) refreshed.")

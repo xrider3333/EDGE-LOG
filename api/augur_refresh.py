@@ -270,27 +270,14 @@ def _top_up_parents():
                              capture_output=True, text=True, timeout=900)
     except Exception as e:                # no network, a hang: build from the parents as they stand, try again next pass
         return 1, ["FAILED: the 1m / 5m top-up before the coarse masters - %s" % type(e).__name__]
+    said = (top.stdout or "").splitlines()
+    held = [ln.strip() for ln in said if "REFUSED" in ln or "not installed" in ln]     # a bar held back leaves exit code 0
     if top.returncode == 0:
         _TOPPED_UP[0] = time.time()
-        return 0, []
-    said = (top.stdout or "").splitlines()     # which file and why: its own list, printed after the last file
-    at = [i for i, ln in enumerate(said) if "were NOT written" in ln]
-    return top.returncode, _trouble(top, "the 1m / 5m top-up") + ["  " + ln.strip() for ln in (said[at[-1] + 1:] if at else [])
-                                                                  if " - " in ln][:8]
-
-
-def _coarse_is_old(now, state_path):
-    """True when the 2m-60m masters were last finished more than two days ago, or that is not known.
-
-    Their tool rebuilds the last ten days before the parents' newest bar and wants everything older to match exactly.
-    A parent bar that changed after the last build (Yahoo restates up to three days back, tools/nt_daily_splice.py goes
-    seven back) has to be taken over BEFORE the top-up moves the newest bar on: after days off it would count as
-    settled, not match, and the file would be refused for good."""
-    at = _marker_at(state_path or COARSE_STATE)
-    try:
-        return at is None or not datetime.timedelta(0) <= (now or _et_now()) - at <= datetime.timedelta(days=2)
-    except TypeError:
-        return True
+        return 0, held[:8]
+    at = [i for i, ln in enumerate(said) if "were NOT written" in ln]      # which file and why: its own list, printed last
+    named = [ln.strip() for ln in (said[at[-1] + 1:] if at else []) if " - " in ln]
+    return top.returncode, _trouble(top, "the 1m / 5m top-up") + ["  " + ln for ln in named + held][:8]
 
 
 def run_coarse_refresh(force=False, now=None, state_path=None):
@@ -307,8 +294,6 @@ def run_coarse_refresh(force=False, now=None, state_path=None):
     # rebuild, which runs AFTER this step: on 12-21 and 12-22 the 2m-60m masters were built at 16:15 ET from parents
     # that ended in the morning (40 of 195 2m bars), marked done, and stayed like that until the next runner start.
     build = [sys.executable, os.path.join(ROOT, "tools", "refresh_resampled_masters.py"), "--apply"]
-    if _coarse_is_old(now, state_path):
-        subprocess.run(build, cwd=ROOT, capture_output=True, text=True, timeout=1800)
     top_rc, lines = _top_up_parents()
     out = subprocess.run(build, cwd=ROOT, capture_output=True, text=True, timeout=1800)
     lines += [ln.strip() for ln in (out.stdout or "").splitlines()
