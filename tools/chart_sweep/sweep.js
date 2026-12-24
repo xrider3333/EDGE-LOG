@@ -58,6 +58,8 @@ T.sweepA=function(cfg){window._S={step:'start',r:{},eth:cfg.eth,tf:cfg.tf};const
     await step('fwd',async()=>{if(!T.fwdHold)await T.load('slow');const o=await T.fwdHold();o.n=o.rows.length;delete o.rows;return o;});
     await step('loadc',async()=>{const o=await T.loadClean();await T.laySweep([cfg.lay||'1']);return o;});
     await step('lib',()=>T.libGuard());
+    await step('xh',async()=>{const o=await T.xhView();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
+    await step('rpd',async()=>{const o=await T.replayDays();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('wl',async()=>{const o=await T.wlStep();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('fresh',async()=>{const o=await T.freshStep();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('days10',async()=>{const o=await T.daysAll();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});

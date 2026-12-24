@@ -376,3 +376,20 @@ def test_watchlist_last_is_the_newest_bar_on_file():
     assert "kv('Last bar',mcWlT(q.t))" in HTML and "'Last session'" not in HTML
     y = HTML[HTML.index('const mcRgMove=(P,lr)=>{'):]
     assert 'mcWl' not in y[:y.index('\n  const ')]   # nothing asked on zoom / pan
+
+
+def test_synced_crosshair_only_where_its_bar_is_in_view():
+    z = HTML[HTML.index("const mcXhPut=P=>{"):]
+    z = z[:z.index('\n')]
+    assert "j>=r.from-0.5&&j<=r.to+0.5" in z and "clearCrosshairPosition()" in z
+    assert HTML.count("mcXhPut(") == 2   # the mouse on another chart, and the put-back after a scroll
+
+
+def test_the_real_mouse_is_never_taken_for_an_echo():
+    assert "if(!mcAlive()||(!(p&&p.sourceEvent)&&Date.now()-(P.xhSetAt||0)<90))return;" in HTML
+    assert "if(!P.chart||(!(p&&p.sourceEvent)&&(P.xhS||Date.now()-sb.xh<90)))return;" in HTML
+
+
+def test_replay_closes_a_day_row_at_the_end_of_its_day():
+    assert "dc=rs>=86400?((BR_SYMS[P.sym]||[])[1]?57600:61200):0;" in HTML
+    assert "(dc?Math.floor(t/86400)*86400+dc:t+rs)<=T" in HTML

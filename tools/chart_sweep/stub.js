@@ -1,3 +1,5 @@
+// the Browser pane is hidden now and then (the app shows another pane): to the page it always counts as on show, or it stops refreshing by design
+try{Object.defineProperty(document,'hidden',{configurable:true,get:()=>window._hid===true});Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>window._hid===true?'hidden':'visible'});}catch(_e){}
 (function(){
   window._stubN=0;window._stubLog=[];
   window._runCmd=function(a,p){window._stubN++;window._stubLog.push([a,p.instrument,p.timeframe,p.session,p.entry_time,p.pad_sessions,p.agg||'']);
