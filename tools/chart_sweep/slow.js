@@ -48,7 +48,7 @@ T.freshStep=async function(){const E=T.E,o={bad:[],rows:[],skip:[]},F=window._ru
   let cut=0,slow=0,fail=false,reads=0,mid=null;const lt=()=>P.bars.length?P.bars[P.bars.length-1].time:null;const cl=()=>P.cmpS?(P.cmpS.data().filter(x=>x.value!=null).pop()||{}).time:null;
   const old=()=>{E('brAt').forEach((v,k)=>E('brAt').set(k,1));};const calm=async()=>{await T.wait(300);await T.ready(60000);for(let k=0;k<40&&P.pend;k++)await T.wait(50);await T.wait(700);};
   try{window._runCmd=async(a,p,x)=>{if(a!=='get_bars')return F(a,p,x);reads++;const c=cut,f=fail;if(slow){await T.wait(slow);}if(f)throw new Error('made to fail');const r=await F(a,p,x);if(c&&r.bars&&r.bars.length>c+5){const last=String(r.bars[r.bars.length-1].t).slice(0,10);if(last>=t)return Object.assign({},r,{bars:r.bars.slice(0,-c)});}return r;};
-    for(const [s,tf,c] of [['NQ','5m',4],['ES','1m',40],['NQ','D',0],['QQQ','5m',4]]){cut=c;E('brMemo').clear();E('mcSetSym')(s);await T.wait(300);await T.ready(60000);E('mcSetTf')(tf==='5m'?'15m':'5m');await calm();P.cmp=(s==='ES')?'NQ':'';E('mcSetTf')(tf);await calm();E('mcDrawAll')();await calm();
+    for(const [s,tf,c] of [['NQ','5m',4],['ES','1m',40],['NQ','D',0],['QQQ','5m',4],['NQ','10s',40]]){cut=c;E('brMemo').clear();E('mcSetSym')(s);await T.wait(300);await T.ready(60000);E('mcSetTf')(tf==='5m'?'15m':'5m');await calm();P.cmp=(s==='ES')?'NQ':'';E('mcSetTf')(tf);await calm();E('mcDrawAll')();await calm();
       if(!P.days[t]){o.skip.push(s+' '+tf+': no bars of today on file');continue;}const l0=lt(),n0=P.bars.length,c0=cl();
       const A=P.chart.timeScale(),w=A.getVisibleLogicalRange();E('mcRange')(P,w.from-60,w.to-60);await T.wait(600);const v0=A.getVisibleLogicalRange(),b0=P.bars[Math.round(v0.from)];
       // zoom and pan: no read of today
@@ -61,5 +61,6 @@ T.freshStep=async function(){const E=T.E,o={bad:[],rows:[],skip:[]},F=window._ru
       if(P.cmp&&!(cl()>c0))o.bad.push(s+' '+tf+': the compare line did not follow');
       r0=reads;await window._mcFresh();await T.wait(200);if(reads!==r0)o.bad.push(s+' '+tf+': read again at once');o.rows.push([s,tf,n0+' -> '+P.bars.length]);P.cmp='';E('mcDrawAll')();}
     // by hand, as the owner does it: 5m, away to 15m, back to 5m
-    cut=4;E('brMemo').clear();E('mcSetSym')('NQ');await calm();E('mcSetTf')('5m');await calm();const a0=lt();E('mcSetTf')('15m');await calm();cut=0;old();E('mcSetTf')('5m');await calm();if(P.days[t]&&!(lt()>a0))o.bad.push('5m, 15m, 5m: still ends at the first read');
+    cut=4;E('brMemo').clear();E('mcSetSym')('NQ');await calm();E('mcSetTf')('5m');await calm();const a0=lt();E('mcSetTf')('15m');await calm();cut=0;old();E('mcSetTf')('5m');await calm();if(P.days[t]&&!(lt()>a0))o.bad.push('5m, 15m, 5m: still ends at the first read');{const v=P.chart.timeScale().getVisibleLogicalRange();if(!(v.to>=P.bars.length-2))o.bad.push('5m, 15m, 5m: the newest bar is off screen');}
+    for(const tf of ['10s','1m']){E('mcSetTf')(tf);await calm();const d=new Date(lt()*1000).toISOString().slice(0,10);o.rows.push(['opens on',tf,d]);let has=false;try{has=(await F('get_bars',{instrument:'NQ',timeframe:tf,session:'eth',entry_time:t+' 12:00',exit_time:null,pad_sessions:0})).bars.length>0;}catch(e){}if(has&&d!==t)o.bad.push(tf+' opens on '+d+', today is on file');}
   }finally{window._runCmd=F;P.cmp='';}o.n=o.rows.length;return o;};})();

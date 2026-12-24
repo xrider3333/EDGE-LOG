@@ -328,11 +328,10 @@ def test_a_loading_chart_drops_the_old_study_lines():
 
 
 def test_the_1s_size_looks_for_its_newest_day_from_today():
-    assert "const base=brBack(etToday(),grp==='O'?0:1);" in HTML and "grp==='O'?{tf:'1s'" in HTML
-    # and a read of today is not kept for good: the file grows, the chart would end at the minute it was first opened
-    assert "if(a&&Date.now()-a>20000){brToday.delete(k);brMemo.delete(k);brW.delete(k);}" in HTML
-    assert "if(p.timeframe==='1s'&&String(p.entry_time||'').slice(0,10)>=etToday())brToday.set(k,Date.now());" in HTML
-    assert "if(grp!=='O')brAnchor[key]=at;" in HTML
+    assert "const brNewest=t=>one()?t:(grp==='1'&&new Date(t+'T12:00:00Z').getUTCDay()===1?addDay(t,-1):brBack(t,1));" in HTML
+    assert "const base=brNewest(etToday());let last=null;" in HTML and "grp==='O'?{tf:'1s'" in HTML
+    # the place found holds for the day it was looked for, the next day is searched again
+    assert "if(one()&&brAncT[key]!==etToday())delete brAnchor[key];" in HTML
 
 
 def test_seconds_charts_read_sunday_evening_and_every_day_after_a_missing_one():
@@ -343,12 +342,12 @@ def test_seconds_charts_read_sunday_evening_and_every_day_after_a_missing_one():
 
 
 def test_todays_bars_are_read_again_on_return_and_never_from_zoom_or_pan():
-    f = HTML[HTML.index('const mcFreshen=async(P,seq)=>{'):HTML.index('const mcFreshAll=')]
+    f = HTML[HTML.index('const mcFreshen=async(P,seq,ld)=>{'):HTML.index('const mcFreshAll=')]
     assert "MC.T||MC.R.on||P.rT!=null" in f and "P.seq!==seq" in f
     assert "P.pend=true" in f and "mcDraw(" not in f and "P.busy" not in f and "setData" not in f   # behind the bars on screen, drawn by the frame watcher
     # asked from two places only: the end of a load, and the browser tab coming back
     assert HTML.count("mcFreshen(P,") == 2 and HTML.count("mcFreshAll()") == 1
-    assert "const fin=()=>{mcDraw(P,'latest');mcFreshen(P,seq);" in HTML
+    assert "const fin=()=>{P.pendK=null;mcDraw(P,'latest');mcFreshen(P,seq,true);" in HTML
     assert "if(!document.hidden&&mcAlive()){cnPull(false);mcFreshAll();}" in HTML
     n = HTML[HTML.index('const brNew=(p,td)=>{'):HTML.index('const brNotIn=')]
     assert n.index("throw new Error(") < n.index("brMemo.delete(k)")   # a failed read leaves the kept answer in place

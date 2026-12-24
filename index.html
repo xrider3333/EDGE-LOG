@@ -2901,7 +2901,7 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'98.24',date:'2026-12-24',notes:['CHART Volume Profile Session: the box Value Area Volume (%) did nothing, no code read it. It now sets the value area, 70 % by default as in TradingView: the rows inside keep their colour, the rows outside are fainter, and a dashed line marks the value area high and low of each session. The value is saved with the chart layout. The chart sweep now clears a setting only when the drawn chart changes with it and changes back, one changed look was enough before and that hid this box.','CHART: while a chart was loading another market or bar size, the study lines of the last one stayed on the empty chart (the blue average line of MES on a chart named NQ). They now go with the candles.','CHART 1s: the size opens on today. It looked for the newest day from yesterday backwards, so on the first day of the 1-second record it said no NQ 1s bars yet although thousands were there. It also reads today again when you come back to it.','CHART 1s / 10s: scrolling shows Sunday evening too (Monday went straight to Friday), and scrolling right past a day that is not on file no longer skips the days after it.','CHART: coming back to a bar size, a market or the browser tab reads the newest bars again. The bars on screen stay until the new ones are there and the view does not move. Before, a chart ended at the minute it was first opened until the page was reloaded.']},
+const CHANGELOG=[{v:'98.24',date:'2026-12-24',notes:['CHART Volume Profile Session: the box Value Area Volume (%) did nothing, no code read it. It now sets the value area, 70 % by default as in TradingView: the rows inside keep their colour, the rows outside are fainter, and a dashed line marks the value area high and low of each session. The value is saved with the chart layout. The chart sweep now clears a setting only when the drawn chart changes with it and changes back, one changed look was enough before and that hid this box.','CHART: while a chart was loading another market or bar size, the study lines of the last one stayed on the empty chart (the blue average line of MES on a chart named NQ). They now go with the candles.','CHART 1s / 10s: both open on today. 10s opened on yesterday and could not be scrolled to today; 1s said no NQ 1s bars yet on the first day of its record although thousands were there. With no bars today they open on the last day that has some.','CHART 1s / 10s: scrolling shows Sunday evening too (Monday went straight to Friday), and scrolling right past a day that is not on file no longer skips the days after it.','CHART: coming back to a bar size, a market or the browser tab reads the newest bars again. The bars on screen stay until the new ones are there and the view does not move. Before, a chart ended at the minute it was first opened until the page was reloaded. On Mondays the 1m chart of NQ and ES stopped at Sunday midnight; it now runs into Monday.']},
 {v:'98.22',date:'2026-12-23',notes:['CHART: a chart that had jumped to an old day could leave that day by itself. After a jump the chart reads the newer days in the background as you scroll right; when a long stretch came in, the view was thrown ahead with it, for example from Friday 11 December 16:59 to Monday 14 December 05:38 on 10s, or from 09:35 on the 11th to the night of the 14th on 1m. On a busy PC the same fault made a click on a trade or a note end on the wrong day on the 10s and 1m charts. The view now stays on the bars it shows while newer days load. The chart sweep has two new steps (slow.js): newer days coming in, and jumps while the PC is slow.']},
 {v:'98.18',date:'2026-12-23',notes:['CHART countdown to bar close (the small clock beside the last price) read the wrong time on the bigger bar sizes: a daily bar counted to midnight, so it still showed hours left after the session had closed at 17:00, a weekly bar counted to Sunday night and a monthly bar 30 days. It now counts to the real close: 17:00 New York for futures on ETH, 16:00 on RTH and for stocks, 13:15 or 13:00 on half days, the last session of the week or month, and the last 1h, 2h and 4h bar of a session ends with that session. The note on a day that closed early had the same fault on 1h, 2h and 4h charts: it named 13:30 instead of 13:15 (or 13:00 on a holiday). Found by checking by hand the settings the sweep saw no change from; tools/chart_sweep has a new step (live.js) for the countdown and for the alert sound, volume and hide settings.']},
 {v:'98.17',date:'2026-12-23',notes:['CHART bug sweep: a market picked quickly after another could leave RTY or YM unable to open on 1m until the page was reloaded (a red trade-date-not-found line asking if the runner is awake). The first read of a market looks for the newest day its price file holds, in steps; a market picked while those steps were still running sent the later steps to the new market, and its answer was kept as the old market newest day. RTY and YM files end a few days before NQ and ES, so they were given a day they do not hold. The read now stays on the market it began with, and a newest-day mark the file no longer holds is looked up again instead of shown as an error. Found by the fast-click step of tools/chart_sweep, which now opens RTY and YM after its market flurry.']},
@@ -15490,12 +15490,10 @@ window.candleSVG=function(bars,overlays,markers,opts){
   // the queue. The answer for a day more than a week old is remembered for 10 minutes and given back as the same error, with no
   // request. A recent day is never remembered: its bars can still arrive. The error comes back after 10 ms, not at once: given back at
   // once, a weekly chart opened the second time showed 73 bars where the first time showed 56 (the draw order follows the read order).
-  const brMiss=new Map(),BR_MISS_MS=600000;const brToday=new Map(),brAt=new Map();
+  const brMiss=new Map(),BR_MISS_MS=600000;const brAt=new Map();
   const brGet=(p,td)=>{const k=JSON.stringify(p)+(td?'#td':'');
     {const m=brMiss.get(k);if(m){if(Date.now()-m[1]<BR_MISS_MS){brMiss.hit=(brMiss.hit|0)+1;return new Promise((_r,rej)=>setTimeout(()=>rej(new Error(m[0])),10));}brMiss.delete(k);}}
-    // the 1s file grows every second and the 1s size opens on today: a read of today is kept 20 s (panes share it), then asked again
-    {const a=brToday.get(k);if(a&&Date.now()-a>20000){brToday.delete(k);brMemo.delete(k);brW.delete(k);}}
-    if(!brMemo.has(k)){brAt.set(k,Date.now());if(p.timeframe==='1s'&&String(p.entry_time||'').slice(0,10)>=etToday())brToday.set(k,Date.now());const pr=_runCmd('get_bars',td?Object.assign({},p,{agg:'td'}):p,150000).then(r=>{if(!r||r.ok===false||!Array.isArray(r.bars))throw new Error((r&&r.error)||'no bars came back');
+    if(!brMemo.has(k)){brAt.set(k,Date.now());const pr=_runCmd('get_bars',td?Object.assign({},p,{agg:'td'}):p,150000).then(r=>{if(!r||r.ok===false||!Array.isArray(r.bars))throw new Error((r&&r.error)||'no bars came back');
         brW.set(k,r.bars.length);return {days:splitDays(td?((r.meta&&r.meta.agg==='td')?baBars(r):baTd(r)):baBars(r),null)};});
       brMemo.set(k,pr);pr.then(brTrim,e=>{brMemo.delete(k);brW.delete(k);
         try{if(brNotIn(e)&&/^\d{4}-\d\d-\d\d/.test(String(p&&p.entry_time||''))&&String(p.entry_time).slice(0,10)<new Date(Date.now()-7*864e5).toISOString().slice(0,10)){brMiss.set(k,[String(e&&e.message||e),Date.now()]);if(brMiss.size>300)brMiss.delete(brMiss.keys().next().value);}}catch(_e){}});}
@@ -15503,6 +15501,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     return brMemo.get(k).then(g=>{baSet(g&&g.days,baOn());return g;});};
   // the same read asked again in the background (MANAGER 12-24): the kept answer stays in use until the new one is there, and stays for good
   // when the new one fails. Panes that share a read share the new one.
+  const etOf=ms=>{try{return new Date(ms).toLocaleDateString('en-CA',{timeZone:'America/New_York'});}catch(_e){return '';}};
   const brNewP=new Map(),brAncT={},BR_FRESH_MS=30000;
   const brNew=(p,td)=>{const k=JSON.stringify(p)+(td?'#td':'');if(brNewP.has(k))return brNewP.get(k);
     const pr=_runCmd('get_bars',td?Object.assign({},p,{agg:'td'}):p,150000).then(r=>{if(!r||r.ok===false||!Array.isArray(r.bars))throw new Error((r&&r.error)||'no bars came back');
@@ -15519,6 +15518,11 @@ window.candleSVG=function(bars,overlays,markers,opts){
     // 1s (board 336, owner OK 12-23): the raw 1-second capture, its own group: one day a request, never resampled from 10s
     const grpOf=tf=>{const n=TFMIN[tf]||5;return n>=1440?(ethD()?'E':'D'):((n>=5||stk())?'5':((n<1&&tenS())?(tf==='1s'?'O':'S'):'1'));};
     // the request for the size group: master timeframe, session, sessions read per request
+    // where the search for the newest day starts: the weekday before (its neighbours come with it), today on 1s and 10s
+    // (one day a read, so today never came: 10s opened on yesterday and could not be scrolled to today; MANAGER OK 12-24). 1m on a Monday starts at
+    // Sunday evening: from Friday the read ended at Sunday midnight and Monday itself was missing (review 12-24)
+    const one=()=>grp==='O'||grp==='S';
+    const brNewest=t=>one()?t:(grp==='1'&&new Date(t+'T12:00:00Z').getUTCDay()===1?addDay(t,-1):brBack(t,1));
     const req=()=>grp==='E'?{tf:'5m',sess:'eth',pad:window._elLocal?40:20,td:true}:grp==='S'?{tf:'10s',sess:'eth',pad:0}:grp==='O'?{tf:'1s',sess:'eth',pad:0}:grp==='1'?{tf:'1m',sess:'eth',pad:1}:(grp==='D'?(M()[2]?{tf:'30m',sess:'rth',pad:40}:{tf:'5m',sess:stk()?'rth':'eth',pad:15}):{tf:'5m',sess:stk()?'rth':'eth',pad:5});
     const pay=(day,R)=>({instrument:M()[0],timeframe:R.tf,session:R.sess,entry_time:day+' 12:00',exit_time:null,pad_sessions:R.pad});
     const src={kind:'browse',browse:true,tag:'price',legend:false,fitTf:false,sub:false,symbols:Object.keys(BR_SYMS),rowOk:()=>false,
@@ -15535,26 +15539,31 @@ window.candleSVG=function(bars,overlays,markers,opts){
         // NQ's newest day and showed a red not-found line until a reload; found by the 12-23 sweep's fast-click step)
         const pay=(day,R)=>({instrument:inst,timeframe:R.tf,session:R.sess,entry_time:day+' 12:00',exit_time:null,pad_sessions:R.pad});
         const tk=setInterval(()=>{try{say('<b style="color:var(--text3)">loading '+sy+' from your PC&hellip; '+Math.round((Date.now()-t0)/1000)+'s</b>');}catch(_e){}},500);
+        if(one()&&brAncT[key]!==etToday())delete brAnchor[key];
         try{if(brAnchor[key]){try{return await brGet(pay(brAnchor[key],R),R.td);}catch(e){if(!brNotIn(e))throw e;delete brAnchor[key];}}   // a newest day the file no longer holds: look for it again
           // the newest session the master holds: yesterday (or Friday), then further back in growing steps
-          // 1s: from TODAY. The capture file grows as the market trades, and on its first day it holds nothing older: the chart said
-          // 'no NQ 1s bars yet' over 4,000 bars (chart sweep 12-24)
-          const base=brBack(etToday(),grp==='O'?0:1);let last=null;
+          // 1s and 10s: from TODAY. On the first day of the 1s file nothing older was there: the chart said 'no NQ 1s bars yet' over
+          // 4,000 bars (chart sweep 12-24). No bars today: the last day that has some
+          const base=brNewest(etToday());let last=null;
           let lo=-1;for(const off of [0,1,2,3,5,8,13,21,34,55,89,144]){const d=brBack(base,off);
             try{let r=await brGet(pay(d,R),R.td),hi=off,at=d;
               // a master that ends between two steps (RTY / YM ended 11-16; the step from 21 back to 34 opened on 11-02, a week short):
               // halve the gap to the newest day it holds
               while(hi-lo>1){const mid=(lo+hi)>>1,dm=brBack(base,mid);try{r=await brGet(pay(dm,R),R.td);hi=mid;at=dm;}catch(e){if(!brNotIn(e))break;lo=mid;}}
-              brAncT[key]=etToday();if(grp!=='O')brAnchor[key]=at;return r;}catch(e){last=e;if(!brNotIn(e))throw e;lo=off;}}
+              brAncT[key]=etToday();brAnchor[key]=at;return r;}catch(e){last=e;if(!brNotIn(e))throw e;lo=off;}}
           throw last||new Error('no bars came back');}
         finally{clearInterval(tk);}},
-      // today's part again: null = nothing to ask (read less than 30 s ago, or a read that cannot hold today). A new day since the newest day
-      // was looked for (a page left open overnight) is looked for once
-      fresh:async()=>{const R=req(),inst=M()[0],key=inst+'|'+R.tf+'|'+R.sess,t=etToday(),base=brBack(t,grp==='O'?0:1),a=brAnchor[key]||base;
-        const pay=day=>({instrument:inst,timeframe:R.tf,session:R.sess,entry_time:day+' 12:00',exit_time:null,pad_sessions:R.pad});
-        if(a<base&&brAncT[key]!==t){brAncT[key]=t;try{const g=await brNew(pay(base),R.td);brAnchor[key]=base;return g;}catch(e){if(!brNotIn(e))throw e;}}
-        if(a<t&&(R.pad===0||brBack(t,R.pad+1)>a))return null;
-        const at=brAt.get(JSON.stringify(pay(a))+(R.td?'#td':''));if(at&&Date.now()-at<BR_FRESH_MS)return null;return await brNew(pay(a),R.td);},
+      // today's part again. A read less than 30 s old is given back as it is, null = no read of this chart can hold today. A new day since the
+      // newest day was looked for (a page left open overnight) is looked for once. last = the newest day the chart holds
+      fresh:async last=>{const R=req(),inst=M()[0],key=inst+'|'+R.tf+'|'+R.sess,t=etToday(),base=brNewest(t),a=brAnchor[key]||base;
+        const pay=day=>({instrument:inst,timeframe:R.tf,session:R.sess,entry_time:day+' 12:00',exit_time:null,pad_sessions:R.pad}),td=R.td;
+        const get=day=>{const k=JSON.stringify(pay(day))+(td?'#td':''),at=brAt.get(k);
+          return at&&brMemo.has(k)&&(Date.now()-at<BR_FRESH_MS||(one()&&etOf(at)>day))?brMemo.get(k):brNew(pay(day),td);};   // a one-day read made after that day ended is whole
+        if(one()){const D={};let d=last&&last<t?last:t;   // one day a read: the rest of the last day held, then every day after it
+          for(let k=0;k<8&&d<=t;k++,d=addDay(d,1)){if(isSat(d))continue;try{Object.assign(D,(await get(d)).days);}catch(e){if(!brNotIn(e))throw e;}}
+          const nw=Object.keys(D).sort().pop();if(nw&&nw>(brAnchor[key]||'')){brAnchor[key]=nw;brAncT[key]=t;}return d>t?{days:D}:null;}
+        if(a<base&&brAncT[key]!==t){try{const g=await get(base);brAnchor[key]=base;brAncT[key]=t;return g;}catch(e){if(!brNotIn(e))throw e;brAncT[key]=t;}}
+        if(a<t&&(R.pad===0||brBack(t,R.pad+1)>a))return null;return await get(a);},
       // a 10-second request is one session: the next older one is the weekday before (a day the PC was off is skipped, up to 4)
       more:async(x,day)=>{if(grp!=='S'&&grp!=='O'){
           // older history in few reads (a 4h pane took 21 reads of 5 sessions, a weekly pane 21 of 40): a daily read is 300 sessions, an
@@ -16123,10 +16132,11 @@ window.candleSVG=function(bars,overlays,markers,opts){
     const C=P.cmpB,B=P.bars||[];P.cmpAt={};if(!C||!C.length){mcSD(P.cmpS,[]);return;}
     // each pane bar takes the compare market at or before its time, the same day (bar sizes may differ: QQQ is 5m and up)
     mcSD(P.cmpS,B.map(b=>{const j=snap(C,b.time);if(j==null||dayOf(C[j].time)!==dayOf(b.time))return {time:b.time};P.cmpAt[b.time]=C[j].close;return {time:b.time,value:C[j].close};}));};
+  const mcCmpSig=g=>{const D=(g&&g.days)||{},d=Object.keys(D).sort().pop();return d?d+mcDaySig(D[d]):'';};
   const mcCmpSrc=P=>{const src=browseSrc(P.cmp,P.tf);src.ethF=()=>mcEthP(P);if((TFMIN[P.tf]||1)>=(TFMIN[src.base]||1))src.setTf(P.tf);return src;};
   const mcCmpLoad=async(P,key)=>{const sym=P.cmp,n=TFMIN[P.tf]||1;try{const src=mcCmpSrc(P),b=TFMIN[src.base]||1;
       mcInfo2('compare: loading '+sym+' from your PC...');
-      const g=await src.load({},()=>{});if(!mcAlive()||P.cmpKey!==key)return;const D=Object.assign({},(g&&g.days)||{});
+      const g=await src.load({},()=>{});if(!mcAlive()||P.cmpKey!==key)return;P.cmpSig=mcCmpSig(g);const D=Object.assign({},(g&&g.days)||{});
       const put=()=>{P.cmpB=agg(mcRows({days:D,eth:mcEthP(P)}),Math.max(n,b));mcCmpDraw(P);mcRo(P,null);};put();mcInfo2('compare: '+sym+' on pane '+(P.i+1));
       // then the earlier sessions the pane shows (drawn as each one comes in)
       const first=()=>Object.keys(D).sort()[0],want=Object.keys(P.days||{}).sort()[0];
@@ -18653,7 +18663,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
   const mcWatch=()=>{if(!mcAlive())return;MC.sGen=(MC.sGen|0)+1;const tw=performance.now();if(mcPf.last&&tw-mcPf.last<1000){mcPf.fr[mcPf.fi]=tw-mcPf.last;mcPf.fi=(mcPf.fi+1)%600;if(mcPf.fn<600)mcPf.fn++;}mcPf.last=tw;let pnt=false;
     MC.P.forEach(P=>{if(!P.chart||P.el.style.display==='none')return;try{
       if(P.fwdWant&&!P.pend&&!P.busy)mcFwdChk(P,P.lr,Date.now());
-      if(P.pend){const nw=Date.now(),l0=P.lr;if((P.bars||[]).length<6000||(!MC.ptr&&nw-(P.lrAt||0)>140)||(l0&&l0.from<2)){P.pend=false;mcDraw(P,'shift');}}
+      if(P.pend){const nw=Date.now(),l0=P.lr;if((P.bars||[]).length<6000||(!MC.ptr&&nw-(P.lrAt||0)>140)||(l0&&l0.from<2)){P.pend=false;const pk=P.pendK;P.pendK=null;mcDraw(P,pk||'shift');}}
       const lr=P.lr,B=P.bars||[];
       P.cw=P.el.clientWidth;P.chh=P.el.clientHeight;
       const sig=[lr?lr.from.toFixed(2):'',lr?lr.to.toFixed(2):'',B.length?P.cs.priceToCoordinate(B[B.length-1].close):'',P.cw,P.chh,P.chart.priceScale('right').width(),P.cdLive?Math.floor(Date.now()/1000):''].join('|');
@@ -18871,14 +18881,16 @@ window.candleSVG=function(bars,overlays,markers,opts){
   const mcUnwipe=P=>{const L=P.wipeL;P.wipeL=null;(L||[]).forEach(x=>{try{x.applyOptions({visible:true});}catch(_e){}});};
   // TODAY'S PART AGAIN (MANAGER 12-24): a read is kept until the page is reloaded, so a chart ended at the minute it was first opened. Coming
   // back to a market / bar size, or to the browser tab, asks for the newest stretch again BEHIND the bars on screen; what is new is drawn by
-  // the frame watcher with the view held. Never from zoom or pan. Not in bar replay or a trade view (they show a fixed stretch).
+  // the frame watcher with the view held (right after a load, not touched yet: on to the newest bar). Never from zoom or pan. Not in bar replay or a trade view (they show a fixed stretch).
   const mcDaySig=D=>{const f=L=>{const b=L&&L[L.length-1];return b?[L.length,b.t,b.o,b.h,b.l,b.c,b.v].join():'0';};return D?f(D.bars)+'|'+f(D.ext):'';};
-  const mcFreshen=async(P,seq)=>{const no=()=>!mcAlive()||P.seq!==seq||!P.chart||MC.T||MC.R.on||P.rT!=null;if(no()||document.hidden||!P.src||!P.src.fresh)return 0;
+  const mcFreshen=async(P,seq,ld)=>{const t0=Date.now();const no=()=>!mcAlive()||P.seq!==seq||!P.chart||MC.T||MC.R.on||P.rT!=null;if(no()||document.hidden||!P.src||!P.src.fresh)return 0;
     const t=etToday();if(P.jumped&&!(P.days||{})[t])return 0;let g=null,c=null;
-    try{[g,c]=await Promise.all([P.src.fresh(),P.cmp?mcCmpSrc(P).fresh().catch(()=>null):null]);}catch(_e){return 0;}if(no())return 0;
+    const l0=Object.keys(P.days||{}).sort().pop();
+    try{[g,c]=await Promise.all([P.src.fresh(l0),P.cmp?mcCmpSrc(P).fresh(l0).catch(()=>null):null]);}catch(_e){return 0;}if(no())return 0;
     const D=(g&&g.days)||{},ks=Object.keys(D).sort(),last=Object.keys(P.days).sort().pop();let ch=0;
     if(last&&ks.length&&ks[0]<=last)ks.forEach(d=>{const q=D[d];if(d>=last&&((q.bars||[]).length||(q.ext||[]).length)&&mcDaySig(q)!==mcDaySig(P.days[d])){P.days[d]=q;ch++;}});
-    if(c)P.cmpKey='';if(ch||c)P.pend=true;mcFreshen.n=(mcFreshen.n|0)+(ch?1:0);return ch;};
+    if(c&&P.cmpS&&P.cmpKey){const q=mcCmpSig(c);if(q!==P.cmpSig)mcCmpLoad(P,P.cmpKey);}   // its line stays until the new one is set
+    if(ch){P.pendK=ld&&!((P.userAt||0)>=t0)&&t0-(P.kpAt||0)>15000?'latest':null;P.pend=true;}mcFreshen.n=(mcFreshen.n|0)+(ch?1:0);return ch;};
   const mcFreshAll=()=>{if(document.hidden||!mcAlive())return Promise.resolve([]);return Promise.all(mcVis().filter(P=>P.loaded&&!P.busy).map(P=>mcFreshen(P,P.seq)));};
   window._mcFresh=mcFreshAll;   // test hook
   const mcLoadPane0=async P=>{if(!P.chart)return;P.seq=(P.seq||0)+1;const seq=P.seq,rn=P.rtN|0;P.rtN=0;if(P.rtT){clearTimeout(P.rtT);P.rtT=null;}
@@ -18901,7 +18913,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     if(MC.T&&MC.T.own0&&!P.src.own&&!(await mcTBasis(P,got))){if(!mcAlive()||P.seq!==seq)return;P.src=mcOwnSrc(MC.T,P.sym);if((TFMIN[P.tf]||1)<(TFMIN[P.src.base]||1))P.tf=P.src.base;P.busy=false;try{mcCtl();}catch(_e){}return mcLoadPane(P);}   // another price basis: the trade's own bars
     if(!mcAlive()||P.seq!==seq)return;P.busy=false;P.loaded=true;const D=(got&&got.days)||{};Object.keys(D).forEach(d=>{P.days[d]=D[d];});
     if(MC.R.on&&mcFollows(P))P.rT=MC.R.T;else if(!MC.R.on)P.rT=null;
-    const fin=()=>{mcDraw(P,'latest');mcFreshen(P,seq);if(MC.T&&P.rT==null)mcTView(P);if(P.rT!=null)mcRView(P,'force');mcInfo();mcTop(P,seq).then(()=>mcHvFill(P,seq)).then(()=>{try{mcPreIdle();}catch(_e){}});};
+    const fin=()=>{P.pendK=null;mcDraw(P,'latest');mcFreshen(P,seq,true);if(MC.T&&P.rT==null)mcTView(P);if(P.rT!=null)mcRView(P,'force');mcInfo();mcTop(P,seq).then(()=>mcHvFill(P,seq)).then(()=>{try{mcPreIdle();}catch(_e){}});};
     if(mcHeld()){mcHeld.n=(mcHeld.n|0)+1;mcHoldQ.push(()=>{if(mcAlive()&&P.seq===seq&&P.chart){mcHeld.ran=(mcHeld.ran|0)+1;fin();mcIdlePing();}});}else fin();};
   window._mcHeld=()=>({held:mcHeld.n|0,ran:mcHeld.ran|0});   // test hook: draws held on the way into an item, and how many of them ran after all (the rest were read again)
   // a 30m / 4h / daily pane wants some history: read back a few sessions more
