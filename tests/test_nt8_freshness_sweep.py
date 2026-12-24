@@ -176,7 +176,20 @@ def test_note_text_is_plain_and_leaves_out_order_flow():
     assert not N.lint(note)
 
 
-def test_a_strategy_down_is_the_one_high_priority_item():
+def test_a_strategy_down_never_rings_from_here_and_never_reads_as_back_to_normal():
+    # tools/nt_incomplete_alert.py owns that note since 12-24 (one per outage, with the true start)
+    roster = [_it("roster", detail="since 10-05 09:12")]
+    assert S.push_items(roster) == [] and S.decide_push(roster, {}, 1000, NOW)[0] is None
+    old = {"set": {"roster": 2}, "at": 900, "high": True, "what": "A strategy has been down since 09:12."}
+    assert S.decide_push(roster, old, 1000, NOW)[0] is None                  # still down after the change: no false OK
+    assert S.decide_push([], old, 1000, NOW)[0] is None
+    both = {"set": {"roster": 2, "bundle": 1}, "at": 900, "high": True, "what": "A strategy has been down since 09:12."}
+    a, st, _ = S.decide_push(roster + [_it("bundle")], both, 1000, NOW)
+    assert a is None and st["set"] == {"bundle": 1} and not st["high"]
+
+
+def test_a_strategy_down_is_the_one_high_priority_item(monkeypatch):
+    monkeypatch.setattr(S, "OFF_PHONE_IDS", S.NQ_UPLOAD_IDS)
     items = [_it("roster", detail="the watchdog has not reported healthy since 10-05 09:12 (STOP / INCOMPLETE) - a strategy is down"),
              _it("nt_backup_age", detail="newest snapshot is 2026-09-30")]
     note = S.build_note(items, NOW)
@@ -199,7 +212,8 @@ def test_every_item_kind_reads_plainly():
         assert not N.lint(note), (cid, note, N.lint(note))
 
 
-def test_push_repeat_rule_once_then_daily_new_at_once_back_only_after_high():
+def test_push_repeat_rule_once_then_daily_new_at_once_back_only_after_high(monkeypatch):
+    monkeypatch.setattr(S, "OFF_PHONE_IDS", S.NQ_UPLOAD_IDS)
     box = [_it("bundle")]
     a, st, n = S.decide_push(box, {}, 1000, NOW)
     assert a == "push" and n["priority"] == "default"
@@ -222,7 +236,8 @@ def test_push_repeat_rule_once_then_daily_new_at_once_back_only_after_high():
     assert S.decide_push([], st4, 7000, NOW)[0] is None
 
 
-def test_a_worse_problem_pushes_at_once_even_inside_the_day():
+def test_a_worse_problem_pushes_at_once_even_inside_the_day(monkeypatch):
+    monkeypatch.setattr(S, "OFF_PHONE_IDS", S.NQ_UPLOAD_IDS)
     a, st, _ = S.decide_push([_it("capture_ES", detail="newest bar is 9 min old")], {}, 1000, NOW)      # low
     assert a == "push"
     a2, st2, n2 = S.decide_push([_it("capture_ES", detail="newest bar is 9 min old"), _it("roster", detail="since 10-05 09:12")], st, 1500, NOW)
@@ -280,6 +295,7 @@ def test_main_failed_delivery_is_retried_next_run(monkeypatch, tmp_path):
 
 
 def test_main_dry_run_prints_the_note_and_sends_nothing(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(S, "OFF_PHONE_IDS", S.NQ_UPLOAD_IDS)
     items = [_it("roster", detail="the watchdog has not reported healthy since 10-05 09:12")]
     posted, pushed = _stub_main(monkeypatch, tmp_path, items)
     assert S.main(["--dry-run", "--no-firestore"]) == 1

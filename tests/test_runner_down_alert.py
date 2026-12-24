@@ -7,6 +7,7 @@ from api import ntfy_push as N
 from api import pc_heartbeat as PH
 from tools import fleet_restart as F
 from tools import pc_heartbeat as TPH
+from tools import nt_incomplete_alert as A
 from tools import runner_down_alert as R
 
 T0 = 1_798_000_000.0
@@ -186,7 +187,11 @@ def test_heartbeat_task_runs_the_check_and_survives_it(monkeypatch):
     logged = []
     monkeypatch.setattr(TPH, "run", lambda dry_run=False: True)
     monkeypatch.setattr(TPH, "_log", logged.append)
+    monkeypatch.setattr(A, "pass_once", lambda **k: seen.append(k) or "running")
     monkeypatch.setattr(R, "pass_once", lambda **k: seen.append(k) or "up")
-    assert TPH.main([]) == 0 and seen == [{"dry_run": False}]
+    assert TPH.main([]) == 0 and seen == [{"dry_run": False}] * 2
     monkeypatch.setattr(R, "pass_once", lambda **k: 1 / 0)
     assert TPH.main([]) == 0 and logged == ["FAIL runner check: ZeroDivisionError"]
+    assert len(seen) == 3                                      # a broken runner check does not stop the strategy check
+    monkeypatch.setattr(A, "pass_once", lambda **k: 1 / 0)
+    assert TPH.main([]) == 0 and logged[-1] == "FAIL strategy check: ZeroDivisionError"

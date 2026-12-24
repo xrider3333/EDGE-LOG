@@ -602,11 +602,14 @@ def is_orderflow(it):
 # (MANAGER #86 GO, PAPER-WB #124, 10-08). These two items stay in the inbox post and nt8_sweep.json but never
 # buzz the phone from here, or one missed NQ night buzzes twice.
 NQ_UPLOAD_IDS = ("box_push", "task:EdgeLog push NQ master to box")
+# 'a strategy is down' has ONE phone owner since 12-24: tools/nt_incomplete_alert.py (owner yes: one note per
+# outage, with the true start and what to do). Here it stays in the inbox post and nt8_sweep.json.
+OFF_PHONE_IDS = NQ_UPLOAD_IDS + ("roster",)
 
 
 def push_items(items):
-    """The items worth a phone push: FAIL only, never order flow, never the NQ upload to the box."""
-    return [i for i in items if i["status"] == "fail" and not is_orderflow(i) and i.get("id") not in NQ_UPLOAD_IDS]
+    """The items worth a phone push: FAIL only, never order flow, never what another tool rings about."""
+    return [i for i in items if i["status"] == "fail" and not is_orderflow(i) and i.get("id") not in OFF_PHONE_IDS]
 
 
 def _local_clock(text, now_local):
@@ -668,10 +671,20 @@ def _area(cur):
     return AREA
 
 
+def _without_off_phone(st):
+    """The stored push memory without the ids that no longer ring here. Without this, the first run after the
+    change would read a strategy that is STILL down as cleared and send "Paper NT8: OK"."""
+    left = {k: v for k, v in ((st or {}).get("set") or {}).items() if k not in OFF_PHONE_IDS}
+    if not st or len(left) == len(st.get("set") or {}):
+        return st or {}
+    return dict(st, set=left, high=any(v >= 2 for v in left.values())) if left else {}
+
+
 def decide_push(items, push_state, now_ts, now_local=None):
     """-> (action, new_push_state, note). action "push" | "clear" | None; see the module doc."""
     from api import ntfy_push
     cur = push_items(items)
+    push_state = _without_off_phone(push_state)
     action, st = ntfy_push.dedupe({i["id"]: _describe(i, now_local)["rank"] for i in cur}, push_state or {}, now_ts,
                                   PUSH_REPEAT_SEC)
     note = None

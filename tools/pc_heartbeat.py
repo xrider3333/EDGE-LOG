@@ -9,7 +9,9 @@ One pass:
      same clients, key and options as tools/push_nq_master_to_box.py (one try; the next pass is
      5 minutes away). Written to a temp file and renamed, so the box never reads half a stamp;
   3. looks whether the PC's MAIN RUNNER has stopped (tools/runner_down_alert.py): one phone note per
-     outage, silent for a planned restart. It cannot change this task's result.
+     outage, silent for a planned restart. It cannot change this task's result;
+  4. looks whether a NinjaTrader paper strategy has stopped (tools/nt_incomplete_alert.py): one phone note
+     per outage, silent for night mode and closed markets. It cannot change this task's result either.
 The box side (api/pc_heartbeat.pc_off / skip / step) treats a stamp older than 15 minutes as
 "the PC is off": PC-dependent alerts fold into ONE quiet "PC is off" note, then ONE "PC is back".
 
@@ -82,14 +84,25 @@ def _runner_check(dry_run=False):
         return "error"
 
 
+def _strategy_check(dry_run=False):
+    try:
+        from tools import nt_incomplete_alert
+        return nt_incomplete_alert.pass_once(dry_run=dry_run)
+    except Exception as e:
+        _log(f"FAIL strategy check: {type(e).__name__}")
+        return "error"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Write the PC alive stamp to the box.")
     ap.add_argument("--dry-run", action="store_true", help="print the remote command; write nothing")
     a = ap.parse_args(argv)
     ok = run(dry_run=a.dry_run)
-    verdict = _runner_check(dry_run=a.dry_run)
+    runner = _runner_check(dry_run=a.dry_run)
+    strategies = _strategy_check(dry_run=a.dry_run)
     if a.dry_run:
-        print("main runner:", verdict)
+        print("main runner:", runner)
+        print("NinjaTrader strategies:", strategies)
     return 0 if ok else 1
 
 

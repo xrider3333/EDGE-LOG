@@ -1,15 +1,16 @@
+"""tools/nt_incomplete_alert.py: one phone note per outage of a NinjaTrader paper strategy."""
 import datetime as dt
+import json
 
+import pytest
+
+from api import ntfy_push
 from tools import nt_incomplete_alert as A
 
 BAD = "INCOMPLETE: still not Realtime -> EdgeLogNOISE, EdgeLogENGUQ1m"
+GONE = '  [enable] status=404 {"error": "no reachable strategy named EdgeLogNOISE"}'
 GOOD = "healthy: bridge up, all expected strategies Realtime (EdgeLogNOISE, EdgeLogENGUQ1m)"
-
-
-def run(lines, st=None, ok=True):
-    st = {} if st is None else st
-    ev = A.walk(lines, st, lambda k, m: ok)
-    return [e[1] for e in ev], st
+NIGHT = "night mode until Mon 05:45 - not touching NinjaTrader"
 
 
 def every3(day, h0, m0, n, text=BAD):
@@ -17,52 +18,148 @@ def every3(day, h0, m0, n, text=BAD):
     return ["%s  %s" % ((t + dt.timedelta(minutes=3 * i)).strftime("%Y-%m-%d %H:%M:%S"), text) for i in range(n)]
 
 
-def test_two_session_outage_pushes_once_per_session_not_every_pass():
-    # 12-22 07:53 -> 14:15 failing, night mode, 12-23 07:31 -> 14:15 failing (the real outage, ~250 lines)
+def notes(tmp_path, lines):
+    p = tmp_path / "log.txt"
+    p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return A.replay(str(p))
+
+
+def home(tmp_path, lines, first=True):
+    """A fake C:\\EdgeLog whose first pass has already happened on an empty log."""
+    (tmp_path / "nt_recover.log").write_text("", encoding="utf-8")
+    if first:
+        A.pass_once(home=str(tmp_path), send=lambda n, h: pytest.fail("first pass must not send"))
+    add(tmp_path, lines)
+    return str(tmp_path)
+
+
+def add(tmp_path, lines):
+    with open(tmp_path / "nt_recover.log", "a", encoding="utf-8") as f:
+        f.write("".join(x + "\n" for x in lines))
+
+
+def at(day, hm):
+    return dt.datetime.strptime(day + " " + hm, "%Y-%m-%d %H:%M")
+
+
+def state(tmp_path):
+    return json.load(open(tmp_path / "nt_incomplete_alert.json", encoding="utf-8"))
+
+
+def test_the_real_outage_rings_once_over_nights_and_the_holiday(tmp_path):
     lines = (every3("2026-12-22", 7, 50, 1, GOOD) + every3("2026-12-22", 7, 53, 127)
-             + ["2026-12-22 14:17:03  night mode until Wed 05:45 - not touching NinjaTrader"]
-             + every3("2026-12-23", 7, 31, 135))
-    kinds, _ = run(lines)
-    assert kinds == ["down", "down"]
+             + every3("2026-12-22", 14, 17, 40, NIGHT) + every3("2026-12-23", 7, 31, 135)
+             + every3("2026-12-23", 14, 17, 40, NIGHT) + every3("2026-12-24", 8, 10, 60)
+             + every3("2026-12-28", 7, 31, 60))
+    ev, st = notes(tmp_path, lines)
+    assert [t.strftime("%m-%d %H:%M") for t, _ in ev] == ["12-22 08:08"]
+    assert st["start"].startswith("2026-12-22T07:53")
 
 
-def test_back_push_when_it_recovers():
-    kinds, st = run(every3("2026-12-22", 7, 53, 8) + every3("2026-12-22", 8, 20, 1, GOOD))
-    assert kinds == ["down", "back"] and st["start"] is None
+def test_a_new_outage_after_they_ran_again_rings_again(tmp_path):
+    ev, _ = notes(tmp_path, every3("2026-12-22", 7, 53, 8) + every3("2026-12-22", 8, 20, 1, GOOD)
+                  + every3("2026-12-22", 10, 0, 8))
+    assert len(ev) == 2
 
 
-def test_quiet_before_15_minutes_and_on_a_short_blip():
-    assert run(every3("2026-12-22", 7, 53, 4) + every3("2026-12-22", 8, 5, 1, GOOD))[0] == []
+def test_quiet_on_a_short_blip(tmp_path):
+    assert notes(tmp_path, every3("2026-12-22", 7, 53, 5) + every3("2026-12-22", 8, 8, 1, GOOD))[0] == []
 
 
-def test_quiet_outside_the_session_and_on_a_holiday():
-    assert run(every3("2026-12-22", 5, 0, 20))[0] == []          # 07:00-08:00 ET, before the open
-    assert run(every3("2026-12-25", 8, 0, 20))[0] == []          # Christmas
-    assert run(every3("2026-12-24", 11, 30, 20))[0] == []        # after the 13:00 ET half-day close
+@pytest.mark.parametrize("day,h,m", [("2026-12-22", 5, 0), ("2026-12-25", 8, 0), ("2026-12-24", 11, 1), ("2026-12-26", 8, 0)])
+def test_quiet_while_the_market_is_closed(tmp_path, day, h, m):
+    assert notes(tmp_path, every3(day, h, m, 20))[0] == []
 
 
-def test_summer_time_uses_new_york_clock():
-    # 2027-06-15 07:00 MST = 10:00 EDT (inside); the old +2 h rule would say 09:00 (outside)
-    assert run(every3("2027-06-15", 6, 45, 10))[0] == ["down"]
+def test_new_york_clock_in_summer(tmp_path):
+    assert len(notes(tmp_path, every3("2027-06-15", 6, 15, 10))[0]) == 1      # 09:30 New York = 06:30 here
 
 
-def test_silence_starts_a_fresh_outage():
-    # failing at 16:23 after the close, nothing logged overnight, failing again next morning
-    lines = every3("2026-12-17", 16, 23, 3) + every3("2026-12-18", 7, 38, 7)
-    kinds, st = run(lines)
-    assert kinds == ["down"] and st["start"].startswith("2026-12-18T07:38")
+@pytest.mark.parametrize("planned", [NIGHT, "breaker is TRIPPED and the loss still stands (-900)"])
+def test_a_planned_stop_is_silent_and_restarts_the_count(tmp_path, planned):
+    ev, st = notes(tmp_path, every3("2026-12-22", 8, 0, 4) + every3("2026-12-22", 8, 12, 5, planned)
+                   + every3("2026-12-22", 8, 27, 4))
+    assert ev == [] and st["start"].endswith("08:27:00")
 
 
-def test_failed_push_is_retried_at_the_next_failing_line():
-    lines = every3("2026-12-22", 7, 53, 7)
-    kinds, st = run(lines, ok=False)
-    assert kinds == ["down", "down"] and st["pushed"] is False
+def test_silence_starts_a_fresh_count(tmp_path):
+    ev, st = notes(tmp_path, every3("2026-12-17", 16, 23, 3) + every3("2026-12-18", 7, 38, 4))
+    assert ev == [] and st["start"].startswith("2026-12-18T07:38")
 
 
-def test_state_survives_between_runs_so_a_long_outage_is_not_re_pushed():
-    lines = every3("2026-12-22", 7, 53, 127)
-    st = {}
-    out = []
-    for i in range(0, len(lines), 10):                     # the tool runs every ~30 min on new lines only
-        out += run(lines[i:i + 10], st)[0]
-    assert out == ["down"]
+def test_ninjatrader_closed_while_the_pc_is_on_rings(tmp_path):
+    ev, _ = notes(tmp_path, every3("2026-12-22", 9, 0, 7, "bridge unreachable - NinjaTrader is down or sitting at login"))
+    assert len(ev) == 1 and "closed or not answering" in ev[0][1]["message"]
+
+
+def test_the_note_says_gone_and_what_to_do(tmp_path):
+    lines = [x for pair in zip(every3("2026-12-22", 7, 53, 7, GONE), every3("2026-12-22", 7, 53, 7)) for x in pair]
+    n = notes(tmp_path, lines)[0][0][1]
+    assert "NOISE and ENGU-Q are gone from NinjaTrader since Tue 07:53" in n["message"]
+    assert "add them to the Strategies tab again by hand" in n["message"] and n["priority"] == "high"
+
+
+def test_the_note_says_when_a_position_is_open(tmp_path):
+    held = "HELD BACK for a person: EdgeLogENGUQ1m - the account holds NQ"
+    lines = [x for pair in zip(every3("2026-12-22", 7, 53, 7, held),
+                               every3("2026-12-22", 7, 53, 7, "bridge up but not Realtime: EdgeLogENGUQ1m")) for x in pair]
+    n = notes(tmp_path, lines)[0][0][1]
+    assert "ENGU-Q stopped Tue 07:53 and waits for you: a paper position is open" in n["message"]
+
+
+def test_every_text_keeps_the_phone_format():
+    base = {"start": "2026-12-22T07:53:00", "last": "2026-12-22T08:10:00"}
+    for names in ("EdgeLogNOISE", "EdgeLogNOISE, EdgeLogENGUQ1m", "EdgeLogNOISE, EdgeLogENGUQ1m, EdgeLogORB230", ""):
+        for extra in ({}, {"nt": True}, {"gone_at": base["last"]}, {"held_at": base["last"]}):
+            assert ntfy_push.lint(A.note(dict(base, names=names, **extra))) == []
+    assert ntfy_push.lint(A.note({}, test=True)) == []
+
+
+def test_first_pass_counts_a_running_outage_as_told(tmp_path):
+    (tmp_path / "nt_recover.log").write_text("\n".join(every3("2026-12-22", 7, 53, 20)) + "\n", encoding="utf-8")
+    boom = lambda n, h: pytest.fail("must not send")
+    assert "told" in A.pass_once(home=str(tmp_path), now=at("2026-12-22", "08:51"), send=boom)
+    add(tmp_path, every3("2026-12-28", 7, 31, 20))
+    assert "told" in A.pass_once(home=str(tmp_path), now=at("2026-12-28", "08:29"), send=boom)
+    add(tmp_path, every3("2026-12-28", 8, 31, 1, GOOD) + every3("2026-12-28", 9, 0, 7))
+    got = []
+    assert A.pass_once(home=str(tmp_path), now=at("2026-12-28", "09:19"), send=lambda n, h: got.append(n) or True) == "sent"
+    assert len(got) == 1
+
+
+def test_one_note_over_many_passes_and_a_refused_note_is_tried_again(tmp_path):
+    lines = every3("2026-12-22", 7, 53, 40)
+    h, sent, ok = home(tmp_path, []), [], [False, True]
+    for i in range(0, 40, 2):
+        add(tmp_path, lines[i:i + 2])
+        A.pass_once(home=h, now=A.parse_line(lines[i + 1])[0], send=lambda n, x: sent.append(n) or ok[min(len(sent), 2) - 1])
+    assert len(sent) == 2 and state(tmp_path)["pushed"] is True
+
+
+def test_nothing_is_sent_when_the_state_cannot_be_saved(tmp_path, monkeypatch):
+    h = home(tmp_path, every3("2026-12-22", 7, 53, 10))
+    monkeypatch.setattr(A, "_save", lambda p, st: False)
+    assert A.pass_once(home=h, now=at("2026-12-22", "08:21"), send=lambda n, x: pytest.fail("sent")) == "not saved"
+
+
+def test_an_old_down_line_does_not_ring_late(tmp_path):
+    h = home(tmp_path, every3("2026-12-22", 7, 53, 10))
+    assert "not told" in A.pass_once(home=h, now=at("2026-12-22", "11:00"), send=lambda n, x: pytest.fail("sent"))
+
+
+def test_dry_run_saves_and_sends_nothing(tmp_path):
+    h = home(tmp_path, every3("2026-12-22", 7, 53, 10))
+    before = state(tmp_path)
+    assert "would send" in A.pass_once(home=h, now=at("2026-12-22", "08:21"), dry_run=True, send=lambda n, x: pytest.fail("sent"))
+    assert state(tmp_path) == before
+
+
+def test_a_half_written_line_waits_and_a_missing_log_is_no_crash(tmp_path):
+    h = home(tmp_path, every3("2026-12-22", 7, 53, 5))
+    with open(tmp_path / "nt_recover.log", "a", encoding="utf-8") as f:
+        f.write("2026-12-22 08:08:00  INCOMPLETE: still not Real")
+    A.pass_once(home=h, now=at("2026-12-22", "08:08"), send=lambda n, x: pytest.fail("sent"))
+    with open(tmp_path / "nt_recover.log", "a", encoding="utf-8") as f:
+        f.write("time -> EdgeLogNOISE\n")
+    assert A.pass_once(home=h, now=at("2026-12-22", "08:08"), send=lambda n, x: True) == "sent"
+    assert A.pass_once(home=str(tmp_path / "nowhere")).startswith("error")
