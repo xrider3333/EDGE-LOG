@@ -187,7 +187,15 @@ def test_the_years_own_live_list_is_used_and_2026_stays(monkeypatch, tmp_path):
 @pytest.mark.parametrize("bad", ["", "{", "[]", '{"2027": ["A"]}', '{"2027": null}'])
 def test_a_bad_live_file_never_stops_the_signal(monkeypatch, tmp_path, bad):
     pinned = _lists_on_disk(monkeypatch, tmp_path, bad)
-    assert L.universe_for(2027) == pinned["2026"]
+    assert L.universe_for(2027) == pinned["2026"] and L.list_info(2027) == (2026, True)
+
+
+@pytest.mark.parametrize("made", ["x", True, None, {}, {"2027": "x"}, {"2027": True}, {"2027": {}}])
+def test_a_bad_mark_never_stops_the_signal(monkeypatch, tmp_path, made):
+    """A sound list with a broken 'made' mark: the list is used and counts as not final."""
+    names = ["Q%02d" % i for i in range(100)]
+    _lists_on_disk(monkeypatch, tmp_path, {"2027": names, "_made": made})
+    assert L.universe_for(2027) == names and L.list_info(2027) == (2027, False)
 
 
 def test_before_the_new_year_nothing_changes(monkeypatch, tmp_path):

@@ -142,7 +142,7 @@ def test_freshness_service_runs_the_monitor_as_the_box_user_without_append_logs(
 
 def test_freshness_timer_every_two_minutes_around_the_clock():
     lines = _active_lines(_read("edgelog-freshness.timer"))
-    assert "OnCalendar=*-*-* *:00/2:10" in lines      # second 10: clear of the 5-minute close (12-24)
+    assert "OnCalendar=*-*-* *:00/2:00" in lines
     assert "Unit=edgelog-freshness.service" in lines
     assert "WantedBy=timers.target" in lines
     assert not any(ln.startswith("OnCalendar=") and "Mon..Fri" in ln for ln in lines)

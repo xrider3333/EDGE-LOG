@@ -153,10 +153,9 @@ def list_info(year):
     U = _lists()
     y = str(year) if str(year) in U else max(U)
     try:
-        made = json.load(open(UNIVERSE_LIVE_JSON, encoding="utf-8")).get("_made", {}).get(y)
-    except Exception:
-        made = None
-    return int(y), bool(made.get("final")) if made else True
+        return int(y), bool(json.load(open(UNIVERSE_LIVE_JSON, encoding="utf-8"))["_made"][y]["final"])
+    except Exception:                       # no live list, or no such mark in it: a pinned, whole-year list
+        return int(y), y in json.load(open(UNIVERSE_JSON, encoding="utf-8"))
 
 
 def _exchanges():
@@ -505,8 +504,13 @@ def cmd_box(a):
         print("box: valid signal_%s.json already there - nothing to do" % day_iso); return 0
     built = (dt.datetime.fromtimestamp(os.path.getmtime(a.panel), tz).date()
              if os.path.exists(a.panel) else None)
-    if built != today:
-        print("box: panel built %s, refreshing" % built, flush=True)
+    try:
+        have = {str(x) for x in _load(a.panel)["names"]}
+    except Exception:                       # missing or damaged
+        have = set()
+    lack = len(set(universe_for(int(day_iso[:4]))) - have)
+    if built != today or lack:              # lack: a new list arrived after today's build, or a damaged panel
+        print("box: panel built %s, %d of the year's names not in it, refreshing" % (built, lack), flush=True)
         # today = the day BEFORE the signal day: Alpaca's 1Day bar is stamped 00:00 ET and the end is
         # inclusive, so a midday refresh with today=D would pull D's partial bar and the signal would
         # SKIP ("panel already holds today"). today=D-1 gives the same panel the PC's evening build does.

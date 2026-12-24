@@ -868,6 +868,12 @@ def test_live_safety_is_in_the_deploys_review_diff_scope():
         assert "live_safety" in src, rel
 
 
+def test_pick6_files_are_in_the_deploys_review_diff_scope():
+    """2026-12-24: a release that changes only PICK6 showed "(none)" twice in the dry run."""
+    for rel in ("api/eodrev_live.py", "api/eodrev_exec.py", "api/eodrev_push.py", "tools/data"):
+        assert rel in box_deploy._STATIC_BOOK_PATHS and os.path.exists(os.path.join(ROOT, rel)), rel
+
+
 def test_boot_verify_accepts_local_lease_line():
     """lease_mode local logs 'LOCAL lease held', not 'lease claimed' (11-19 false VERIFY-FAILED)."""
     import inspect

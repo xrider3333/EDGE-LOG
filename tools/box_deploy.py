@@ -185,6 +185,12 @@ _STATIC_BOOK_PATHS = [
     "api/dip_live.py",
     "api/trade_id.py",
     "api/market_calendar.py",
+    # PICK6 #511 (2026-12-24): signal, order file, push rule and the yearly name lists. Without them the
+    # dry run said "already at the target" for a release that changes only this leg.
+    "api/eodrev_live.py",
+    "api/eodrev_exec.py",
+    "api/eodrev_push.py",
+    "tools/data",
     # the WHOLE engine (2026-10-12): every live leg runs through augur_engine (engine, rolls, data,
     # fastloop, ml_keel); ORB's roll-guard ship changed rolls.py / data.py and this list showed
     # only cloud_signal.py in the deploy's review diff

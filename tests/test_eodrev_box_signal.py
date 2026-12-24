@@ -5,6 +5,7 @@ import datetime as dt
 import json
 import os
 
+import numpy as np
 import pytest
 
 from api import eodrev_live as L
@@ -73,12 +74,26 @@ def test_stale_panel_is_refreshed_then_signal_written(tmp_path, calls):
     assert calls == [("refresh", str(tmp_path / "p.npz"), dt.date(2026, 12, 1)), ("signal", False)]
 
 
-def test_panel_built_today_is_not_refreshed(tmp_path, calls):
-    p = tmp_path / "p.npz"; p.write_bytes(b"x")
+def _panel_of_today(p, names):
+    np.savez(p, names=np.array(names))
     t = dt.datetime(2026, 12, 2, 8, 0, tzinfo=L._ny()).timestamp()
     os.utime(p, (t, t))
+
+
+def test_panel_built_today_is_not_refreshed(tmp_path, calls):
+    _panel_of_today(tmp_path / "p.npz", L.universe_for(2026) + ["SPY"])
     assert L.cmd_box(_args(tmp_path)) == 0
     assert calls == [("signal", False)]
+
+
+@pytest.mark.parametrize("damaged", [False, True])
+def test_todays_panel_is_rebuilt_when_it_lacks_a_name_or_is_damaged(tmp_path, calls, damaged):
+    p = tmp_path / "p.npz"
+    _panel_of_today(p, L.universe_for(2026)[1:] + ["SPY"])
+    if damaged:
+        t = os.path.getmtime(p); p.write_bytes(b"x"); os.utime(p, (t, t))
+    assert L.cmd_box(_args(tmp_path)) == 0
+    assert calls == [("refresh", str(p), dt.date(2026, 12, 1)), ("signal", False)]
 
 
 def test_broken_file_is_replaced(tmp_path, calls):
