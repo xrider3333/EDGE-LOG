@@ -1,8 +1,9 @@
-"""tools/nt_daily_splice.py: NinjaTrader's NQ day-session prices into the six NQ RTH no-adjust masters.
+"""tools/nt_daily_splice.py: NinjaTrader's NQ day session into the six NQ RTH no-adjust masters.
 
-Synthetic files in a temp registry. Pins: only open / high / low / close of the day's own bars change; the SAME day must
-agree (a contract switch inside the day is refused); half days, late days, missing or short files, a file held open, a
-Yahoo refresh that saves over the day, one phone note per bad stretch, nothing before FIRST_DAY.
+Synthetic files in a temp registry, in the state they really have in the evening: 1m and 5m whole, 2-60m only the
+morning. Pins: only the day itself changes; the SAME day must agree (a contract switch inside the day is refused); the
+coarse files follow the 1m file; half days, late days, missing or short files, a file held open, a Yahoo refresh that
+saves over the day; one note per day and reason; nothing before FIRST_DAY, nothing while the market is open.
 """
 import importlib.util
 import io
@@ -21,9 +22,12 @@ D = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(D)
 S = D.S
 
-COLS = ["id", "name", "filename", "instrument", "timeframe", "source", "rows", "date_from", "date_to", "is_master", "provenance"]
+COLS = ["id", "name", "filename", "instrument", "timeframe", "session", "source", "rows", "date_from", "date_to", "is_master",
+        "provenance"]
 DAYS = ["2026-12-23", "2026-12-24", "2026-12-28", "2026-12-29"]        # Wed, half day, Mon, Tue
+MON, TUE = DAYS[2:]
 P = ["open", "high", "low", "close"]
+TFS = (1, 2, 5, 15, 30, 60)
 
 
 def at(day, hhmm):
@@ -34,7 +38,7 @@ def minutes(days, seed=3):
     """NinjaTrader's truth, start-stamped: 09:30 to 16:00, a half day to 13:15 (the futures' own end)."""
     rows, rng, px = [], np.random.default_rng(seed), 25000.0
     for d in days:
-        for t in range(at(d, "09:30"), at(d, "13:15" if d in ("2026-12-24", "2026-11-27") else "16:00"), 60):
+        for t in range(at(d, "09:30"), at(d, "13:15" if d == "2026-12-24" else "16:00"), 60):
             o = px
             px = o + int(rng.integers(-6, 7)) * 0.25
             rows.append((t, o, max(o, px) + 0.5, min(o, px) - 0.5, px, int(rng.integers(200, 2000))))
@@ -60,20 +64,23 @@ def world(tmp_path, monkeypatch):
     for k, v in (("NT_OUT", str(nt)), ("LOG", str(tmp_path / "log")), ("STATE", str(tmp_path / "state.json"))):
         monkeypatch.setattr(D, k, v)
     y = yahooish(truth)
-    y = y[(y["time"] < at("2026-12-24", "13:00")) | (y["time"] >= at("2026-12-28", "09:30"))]         # the masters stop at 13:00
+    y = y[(y["time"] < at("2026-12-24", "13:00")) | (y["time"] >= at(MON, "09:30"))]                  # the masters stop at 13:00
     con = sqlite3.connect(db)
     con.execute(f"create table csv_files ({', '.join(COLS)})")
-    for i, tf in enumerate(D.TFS, start=1):
+    for i, tf in enumerate(TFS, start=1):
         m = pd.concat([S.derive(y, tf, "rth", d) for d in DAYS], ignore_index=True)
         if tf == 60:
             m = m[m["time"] != at("2026-12-24", "12:30")]              # the live 60m file leaves the half bucket out
-        m["source"] = ["existing" if t < at("2026-12-28", "00:00") else np.nan for t in m["time"]]
+        if tf in D.COARSE:
+            m = m[m["time"] + tf * 60 <= at(TUE, "10:50")]             # the evening pass built them before the afternoon came
+        else:
+            m["source"] = ["existing" if t < at(MON, "00:00") else np.nan for t in m["time"]]
         fn = f"NOADJ_NQ_{tf}m_RTH.csv"
         m.to_csv(up / fn, index=False)
         con.execute(f"insert into csv_files values ({','.join('?' * len(COLS))})",
-                    (i, fn, fn, "NQ", f"{tf}m", "db_noadj_rth", len(m), DAYS[0], DAYS[-1], 1, "{}"))
+                    (i, fn, fn, "NQ", f"{tf}m", "rth", "db_noadj_rth", len(m), DAYS[0], DAYS[-1], 1, "{}"))
     con.execute(f"insert into csv_files values ({','.join('?' * len(COLS))})",
-                (99, "tv", "tv.csv", "NQ", "5m", "tv", 1, DAYS[0], DAYS[-1], 1, "{}"))
+                (99, "tv", "tv.csv", "NQ", "5m", "rth", "tv", 1, DAYS[0], DAYS[-1], 1, "{}"))
     con.commit()
     con.close()
     for d in DAYS:
@@ -81,7 +88,7 @@ def world(tmp_path, monkeypatch):
     w = types.SimpleNamespace(up=up, nt=nt, db=db, truth=truth)
     w.run = lambda days, commit=True, **k: D.run(days, commit, db=db, uploads=str(up), log=lambda *_: None, **{"wait": False, **k})
     w.read = lambda tf: pd.read_csv(up / f"NOADJ_NQ_{tf}m_RTH.csv")
-    w.bytes = lambda: {f: (up / f).read_bytes() for f in os.listdir(up)}
+    w.bytes = lambda: {f: (up / f).read_bytes() for f in os.listdir(up) if f.endswith(".csv")}
     return w
 
 
@@ -94,65 +101,84 @@ def put(folder, day, truth, shift=0.0):
     x.to_csv(folder / f"NQ_daily_{day.replace('-', '')}.csv", index=False)
 
 
-@pytest.mark.parametrize("day", ["2026-12-28", "2026-12-29"])
-def test_only_the_prices_of_the_day_change(world, day):
-    before = {tf: world.read(tf) for tf in D.TFS}
-    written, bad, ids = world.run([day])
-    assert (written, bad, ids) == ([day], {}, {1, 2, 3, 4, 5, 6})
-    for tf in D.TFS:
+def is_truth(world, day, tf):
+    want, have = S.derive(world.truth, tf, "rth", day), D.day_rows(world.read(tf), day)
+    return list(have["time"]) == list(want["time"]) and np.allclose(have[D.BAR].values, want[D.BAR].values)
+
+
+@pytest.mark.parametrize("day", [MON, TUE])
+def test_the_day_is_whole_in_all_six_files_and_no_other_day_moves(world, day):
+    before = {tf: world.read(tf) for tf in TFS}
+    assert world.run([day]) == ([day], {}, {1, 2, 3, 4, 5, 6})
+    for tf in TFS:
+        assert is_truth(world, day, tf), tf
+    for tf in D.PARENTS:
         a, b = before[tf], world.read(tf)
         d = ((a["time"] >= at(day, "09:30")) & (a["time"] < at(day, "16:00"))).values
-        assert a["time"].equals(b["time"]) and a["volume"].equals(b["volume"])
+        assert a["time"].equals(b["time"])
         pd.testing.assert_frame_equal(a[~d], b[~d])                    # every other day: untouched, tag included
-        want = S.derive(world.truth, tf, "rth", day)
-        assert np.allclose(b.loc[d, P].values, want[P].values) and (b.loc[d, "source"] == "nt_hist_splice").all()
-        assert not np.allclose(a.loc[d, P].values, b.loc[d, P].values)
-    con = sqlite3.connect(world.db)
-    assert '"prices_only": true' in con.execute("select provenance from csv_files where id=3").fetchone()[0]
-    con.close()
+        assert (b.loc[d, "source"] == "nt_hist_splice").all() and not np.allclose(a.loc[d, P].values, b.loc[d, P].values)
+    for tf in D.COARSE:                                                # the other days still follow our 1-minute file
+        m1 = world.read(1)
+        for other in set(DAYS) - {day}:
+            assert D.follows(D.day_rows(world.read(tf), other), D.day_rows(m1, other), tf, other), (tf, other)
 
 
-def test_the_day_after_a_half_day_and_the_half_day_itself(world, monkeypatch):
-    monkeypatch.setattr(D, "FIRST_DAY", "2026-12-23")
-    assert world.run(["2026-12-24", "2026-12-28"])[:2] == (["2026-12-24", "2026-12-28"], {})
-    x = world.read(60)
-    assert len(D.day_rows(x, "2026-12-24")) == 3 and D.is_nt(D.day_rows(x, "2026-12-24"))
+def test_the_half_day_itself(world):
+    assert world.run(["2026-12-24", MON])[:2] == (["2026-12-24", MON], {})
+    x = D.day_rows(world.read(1), "2026-12-24")
+    assert len(x) == 210 and D.is_nt(x) and is_truth_to(world, "2026-12-24", "13:00")
+
+
+def is_truth_to(world, day, end):
+    t = world.truth
+    want = t[(t["time"] >= at(day, "09:30")) & (t["time"] < at(day, end))]
+    return np.allclose(D.day_rows(world.read(1), day)[D.BAR].values, want[D.BAR].values)
 
 
 def test_a_second_run_changes_nothing(world):
-    world.run(["2026-12-28"])
+    world.run([MON, TUE])
     b = world.bytes()
-    assert world.run(["2026-12-28"]) == ([], {}, set()) and world.bytes() == b
+    assert world.run([MON, TUE]) == ([], {}, set()) and world.bytes() == b
 
 
 def test_a_dry_run_writes_nothing(world):
     b = world.bytes()
-    assert world.run(["2026-12-28"], commit=False) == (["2026-12-28"], {}, set()) and world.bytes() == b
+    assert world.run([MON], commit=False) == ([MON], {}, set()) and world.bytes() == b
 
 
 def test_a_contract_switch_inside_the_day_is_refused(world):
     """2026-12-14: our files on December to 11:31, NinjaTrader on March from the open. The day before agreed."""
-    f = world.nt / "NQ_daily_20261228.csv"
-    x = pd.read_csv(f)
-    x.loc[(x["time"] > at("2026-12-28", "09:30")) & (x["time"] <= at("2026-12-28", "11:31")), P] += 278.75
-    x.to_csv(f, index=False)
-    b = world.bytes()
-    written, bad, _ = world.run(["2026-12-28", "2026-12-29"])
-    assert written == ["2026-12-29"] and "another contract" in bad["2026-12-28"]
-    assert D.day_rows(world.read(1), "2026-12-28").equals(D.day_rows(pd.read_csv(io.BytesIO(b["NOADJ_NQ_1m_RTH.csv"])), "2026-12-28"))
+    for f, end in (("NQ_daily_20261228.csv", "11:31"), ("NQ_daily_20261229.csv", "11:31")):
+        x = pd.read_csv(world.nt / f)
+        x.loc[x["time"].between(at(MON, "09:31"), at(MON, end)), P] += 278.75
+        x.to_csv(world.nt / f, index=False)
+    b = D.day_rows(world.read(1), MON)
+    written, bad, _ = world.run([MON, TUE])
+    assert written == [TUE] and "another contract" in bad[MON]
+    pd.testing.assert_frame_equal(D.day_rows(world.read(1), MON), b)
+
+
+def test_one_wild_high_in_our_file_is_no_other_contract(world):
+    """2026-11-19 12:37: Yahoo's bar after a hole, its high 62 points off, its low right."""
+    p = world.up / "NOADJ_NQ_1m_RTH.csv"
+    x = pd.read_csv(p)
+    x.loc[x["time"] == at(MON, "12:37"), "high"] += 62
+    x.to_csv(p, index=False)
+    assert world.run([MON])[:2] == ([MON], {}) and all(is_truth(world, MON, tf) for tf in TFS)
 
 
 def test_a_few_minutes_of_another_contract_are_enough_to_refuse(world):
-    f = world.nt / "NQ_daily_20261228.csv"
-    x = pd.read_csv(f)
-    x.loc[x["time"].between(at("2026-12-28", "15:55"), at("2026-12-28", "16:00")), P] += 278.75
-    x.to_csv(f, index=False)
-    assert "278.75 points apart" in world.run(["2026-12-28"])[1]["2026-12-28"]
+    x = pd.read_csv(world.nt / "NQ_daily_20261228.csv")
+    x.loc[x["time"].between(at(MON, "15:56"), at(MON, "16:00")), P] += 278.75
+    x.to_csv(world.nt / "NQ_daily_20261228.csv", index=False)
+    b = world.bytes()
+    assert "278.75 points apart" in world.run([MON])[1][MON] and world.bytes() == b
 
 
 @pytest.mark.parametrize("cut", ["hole", "early", "gone", "empty"])
 def test_a_missing_or_short_file_writes_nothing(world, cut):
-    f = world.nt / "NQ_daily_20261228.csv"
+    f = world.nt / "NQ_daily_20261229.csv"                             # the newest: no later file holds the day
     x = pd.read_csv(f)
     if cut == "gone":
         f.unlink()
@@ -160,20 +186,40 @@ def test_a_missing_or_short_file_writes_nothing(world, cut):
         f.write_text("")
     else:
         lo, hi = ("15:10", "15:12") if cut == "hole" else ("15:20", "16:00")
-        x[~x["time"].between(at("2026-12-28", lo), at("2026-12-28", hi))].to_csv(f, index=False)
+        x[~x["time"].between(at(TUE, lo), at(TUE, hi))].to_csv(f, index=False)
     b = world.bytes()
-    written, bad, ids = world.run(["2026-12-28"])
-    assert written == [] and list(bad) == ["2026-12-28"] and not ids and world.bytes() == b
+    written, bad, ids = world.run([TUE])
+    assert written == [] and list(bad) == [TUE] and not ids and world.bytes() == b
 
 
-@pytest.mark.parametrize("tf", [1, 5, 60])
-def test_our_own_file_without_the_whole_day_waits(world, tf):
+def test_a_day_without_its_own_file_comes_from_the_next_sessions_file(world):
+    (world.nt / "NQ_daily_20261228.csv").unlink()
+    assert world.run([MON])[:2] == ([MON], {}) and is_truth(world, MON, 1)
+
+
+def test_minutes_yahoo_left_out_are_added(world):
+    """2026-11-19: 12:29, 12:30, 12:33, 12:36 missing in our file, for good."""
+    p = world.up / "NOADJ_NQ_1m_RTH.csv"
+    x = pd.read_csv(p)
+    x[~x["time"].isin([at(TUE, h) for h in ("12:29", "12:30", "12:33", "12:36")])].to_csv(p, index=False)
+    con = sqlite3.connect(world.db)
+    con.execute("update csv_files set rows=? where id=1", (len(x) - 4,))
+    con.commit()
+    assert world.run([TUE])[:2] == ([TUE], {}) and all(is_truth(world, TUE, tf) for tf in TFS)
+    got = world.read(1)
+    assert len(got) == len(x) and got["time"].is_monotonic_increasing
+    assert con.execute("select rows from csv_files where id=1").fetchone()[0] == len(x)
+    con.close()
+
+
+@pytest.mark.parametrize("tf", [1, 5])
+def test_our_own_file_without_the_end_of_the_day_waits(world, tf):
     p = world.up / f"NOADJ_NQ_{tf}m_RTH.csv"
     x = pd.read_csv(p)
-    x[x["time"] < at("2026-12-29", "14:00")].to_csv(p, index=False)
+    x[x["time"] < at(TUE, "15:50")].to_csv(p, index=False)
     b = world.bytes()
-    written, bad, _ = world.run(["2026-12-29"])
-    assert written == [] and f"our {tf}-minute file holds" in bad["2026-12-29"] and world.bytes() == b
+    written, bad, _ = world.run([TUE])
+    assert written == [] and f"our {tf}-minute file holds" in bad[TUE] and world.bytes() == b
 
 
 def test_not_six_files_writes_nothing(world):
@@ -182,29 +228,38 @@ def test_not_six_files_writes_nothing(world):
     con.commit()
     con.close()
     b = world.bytes()
-    written, bad, _ = world.run(["2026-12-28"])
-    assert written == [] and "one file each" in bad["2026-12-28"] and world.bytes() == b
+    written, bad, _ = world.run([MON])
+    assert written == [] and "one file each" in bad[MON] and world.bytes() == b
 
 
-def test_a_file_held_open_is_tried_again(world, monkeypatch):
+@pytest.mark.parametrize("err", [PermissionError("[WinError 5] Access is denied"), "shrank"])
+def test_a_file_held_open_or_a_refused_write_is_tried_again(world, monkeypatch, err):
     real, n = S.write_master_csv, []
+    if err == "shrank":
+        import augur_engine.master_write as mw
+        err = mw.MasterShrank("another program added a bar")
 
     def held(df, path, **k):
-        n.append(path)
-        if "15m" in path and len([p for p in n if "15m" in p]) == 1:
-            raise PermissionError("[WinError 5] Access is denied")
+        n.append(os.path.basename(path))
+        if n.count("NOADJ_NQ_5m_RTH.csv") == 1 and "_5m_" in path:
+            raise err
         return real(df, path, **k)
     monkeypatch.setattr(S, "write_master_csv", held)
-    assert world.run(["2026-12-28"])[:2] == (["2026-12-28"], {})
-    assert len(n) == 7                                                 # six files, one of them twice
+    assert world.run([MON])[:2] == ([MON], {})
+    assert n == ["NOADJ_NQ_1m_RTH.csv", "NOADJ_NQ_5m_RTH.csv", "NOADJ_NQ_5m_RTH.csv"]
 
 
-def test_a_file_that_stays_held_is_named_and_the_written_ones_are_rebuilt(world, monkeypatch):
-    real = S.write_master_csv
-    monkeypatch.setattr(S, "write_master_csv", lambda df, path, **k: (_ for _ in ()).throw(PermissionError("held")) if "15m" in path else real(df, path, **k))
-    written, bad, ids = world.run(["2026-12-28"])
-    assert written == [] and "only part of the files" in bad["2026-12-28"] and "15m (PermissionError" in bad["2026-12-28"]
-    assert ids == {1, 2, 3, 5, 6}
+def test_a_file_that_stays_held_is_named_and_healed_by_the_next_run(world, monkeypatch):
+    real = D.R.write_master_csv
+    monkeypatch.setattr(D.R, "write_master_csv", lambda df, path, **k: (_ for _ in ()).throw(PermissionError("held")) if "15m" in path else real(df, path, **k))
+    written, bad, ids = world.run([MON, TUE])
+    assert written == [] and "15m" in bad[MON]                         # Monday's 15m bars were whole, but still Yahoo's
+    assert "only part of the files" in bad[TUE] and "15m (PermissionError" in bad[TUE] and ids == {1, 2, 3, 4, 5, 6}
+    monkeypatch.setattr(D.R, "write_master_csv", real)
+    parents = {f: b for f, b in world.bytes().items() if "_1m_" in f or "_5m_" in f}
+    written, bad, _ = world.run([MON, TUE])
+    assert written == [MON, TUE] and bad == {} and all(is_truth(world, d, tf) for d in (MON, TUE) for tf in TFS)
+    assert all(world.bytes()[f] == b for f, b in parents.items())      # the finished 1m and 5m are not written again
 
 
 def test_a_yahoo_refresh_that_saves_over_the_day_is_found_and_written_again(world, monkeypatch):
@@ -216,8 +271,8 @@ def test_a_yahoo_refresh_that_saves_over_the_day_is_found_and_written_again(worl
         naps.append(s)
         if len(naps) == 1:
             (world.up / "NOADJ_NQ_1m_RTH.csv").write_bytes(old)        # ... and saves after us
-    written, bad, _ = world.run(["2026-12-28"], wait=True, sleep=sleep)
-    assert written == ["2026-12-28"] and bad == {} and D.is_nt(D.day_rows(world.read(1), "2026-12-28"))
+    assert world.run([MON], wait=True, sleep=sleep)[:2] == ([MON], {})
+    assert naps == [D.VERIFY_AFTER_S] * 2 and all(is_truth(world, MON, tf) for tf in TFS)
 
 
 def test_it_waits_until_the_files_are_still(tmp_path):
@@ -228,45 +283,64 @@ def test_it_waits_until_the_files_are_still(tmp_path):
     assert D.STILL_S <= t["now"] - os.path.getmtime(p) < D.STILL_S + 60
 
 
-def test_open_days():
-    now = lambda s: pd.Timestamp(s, tz="US/Eastern")
-    assert D.open_days(now("2026-12-28 17:05")) == ["2026-12-28"]                          # nothing before Monday, ever
-    assert D.open_days(now("2026-12-28 15:00")) == []                                      # the session is not over
-    assert D.open_days(now("2027-01-04 17:05")) == ["2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-04"]
-    assert D.open_days(now("2026-12-28 17:05"), "2026-12-24") == []
-    assert D.open_days(now("2027-01-19 17:05"))[-2:] == ["2027-01-15", "2027-01-19"]       # 18 January: stock holiday
+def now(s):
+    return pd.Timestamp(s, tz="US/Eastern")
+
+
+def test_due_days():
+    assert D.due_days(now("2026-12-28 17:05")) == [MON]                                    # nothing before Monday, ever
+    assert D.due_days(now("2026-12-28 15:00")) == []                                       # the session is not over
+    assert D.due_days(now("2027-01-04 17:05")) == [MON, TUE, "2026-12-30", "2026-12-31", "2027-01-04"]
+    assert D.due_days(now("2026-12-28 17:05"), "2026-12-24") == []
+    assert D.due_days(now("2027-01-19 17:05"))[-2:] == ["2027-01-15", "2027-01-19"]        # 18 January: stock holiday
+    assert D.CATCH_UP_DAYS < D.R.UNSETTLED_DAYS                        # the house tool only rebuilds the last ten days
 
 
 @pytest.fixture
 def notes(monkeypatch, world):
-    sent = []
-    monkeypatch.setattr(D.subprocess, "run", lambda *a, **k: sent.append("inbox") or types.SimpleNamespace(returncode=0))
-    monkeypatch.setitem(sys.modules, "ntfy_push", types.SimpleNamespace(send=lambda m: sent.append(m), plain=lambda *a, **k: k["problem"]))
+    sent = types.SimpleNamespace(phone=[], ok=True)
+    monkeypatch.setattr(D.subprocess, "run", lambda *a, **k: types.SimpleNamespace(returncode=0 if sent.ok else 1))
+    monkeypatch.setitem(sys.modules, "ntfy_push", types.SimpleNamespace(
+        send=lambda m: sent.phone.append(m) or sent.ok, plain=lambda *a, **k: k["problem"]))
     return sent
 
 
-def test_one_note_per_bad_stretch(notes, monkeypatch):
-    out = {"r": ([], {"2026-12-28": "no NinjaTrader file"}, set())}
-    monkeypatch.setattr(D, "open_days", lambda *a: ["2026-12-28"])
-    monkeypatch.setattr(D, "run", lambda days, commit: out["r"])
-    assert D.main(["--commit"]) == 1 and D.main(["--commit"]) == 1
-    assert notes == ["inbox", "2026-12-28: no NinjaTrader file"]
-    out["r"] = (["2026-12-28"], {}, set())
-    assert D.main(["--commit"]) == 0
-    out["r"] = ([], {"2026-12-28": "again"}, set())
-    D.main(["--commit"])
-    assert notes[-1] == "2026-12-28: again" and len(notes) == 4
+def test_one_note_per_day_and_reason(notes):
+    assert D.tell({MON: "our file holds 380 of 390 bars"}) and not D.tell({MON: "our file holds 385 of 390 bars"})
+    assert D.tell({MON: "our file holds 385 of 390 bars", TUE: "no NinjaTrader file"})      # a second trouble is not hidden by the first
+    assert D.tell({MON: "another contract", TUE: "no NinjaTrader file"})
+    assert [n[:10] for n in notes.phone] == [MON, TUE, MON]
+    D.tell({})
+    assert D.tell({MON: "another contract"})                           # it had worked in between
 
 
-def test_a_dry_run_and_a_day_without_a_session_send_nothing(notes, monkeypatch):
-    monkeypatch.setattr(D, "open_days", lambda *a: ["2026-12-28"])
-    monkeypatch.setattr(D, "run", lambda days, commit: ([], {"2026-12-28": "x"}, set()))
-    D.main([])
-    monkeypatch.setattr(D, "open_days", lambda *a: [])
-    assert D.main(["--commit"]) == 0 and notes == []
+def test_a_note_that_did_not_go_out_is_sent_by_the_next_run(notes):
+    notes.ok = False
+    D.tell({MON: "x"})
+    notes.ok = True
+    D.tell({MON: "x"})
+    D.tell({MON: "x"})
+    assert len(notes.phone) == 2
 
 
-def test_a_crash_is_not_silent(notes, monkeypatch):
-    monkeypatch.setattr(D, "open_days", lambda *a: ["2026-12-28"])
+def test_main(notes, monkeypatch):
+    calls = []
+    monkeypatch.setattr(D, "rebuild_adjusted", lambda ids: calls.append(ids) or True)
+    monkeypatch.setattr(D, "run", lambda days, commit: calls.append(days) or ([MON], {}, {1}))
+    assert D.main(["--commit"], now("2026-12-28 11:00")) == 0 and calls == []              # market open: nothing
+    assert D.main(["--commit"], now("2026-12-26 11:00")) == 0 and calls == []              # Saturday, nothing due
+    assert D.main(["--commit"], now("2026-12-28 17:05")) == 0 and calls == [[MON], {1}] and notes.phone == []
+    monkeypatch.setattr(D, "rebuild_adjusted", lambda ids: False)
+    assert D.main(["--commit"], now("2026-12-28 17:05")) == 1 and "adjusted copies" in notes.phone[-1]
     monkeypatch.setattr(D, "run", lambda *a: (_ for _ in ()).throw(MemoryError()))
-    assert D.main(["--commit"]) == 1 and "MemoryError" in notes[-1]
+    assert D.main([], now("2026-12-28 17:05")) == 1 and len(notes.phone) == 1              # a dry run sends nothing
+    assert D.main(["--commit"], now("2026-12-28 17:05")) == 1 and "MemoryError" in notes.phone[-1]
+
+
+def test_patch_keeps_every_other_byte(world):
+    a = world.read(1)
+    b = io.StringIO()
+    D.patch(a, S.derive(world.truth, 1, "rth", MON)[["time"] + D.BAR]).to_csv(b, index=False)
+    old, new = a.to_csv(index=False).splitlines(), b.getvalue().splitlines()
+    off = [i for i, (x, y) in enumerate(zip(old, new)) if x != y]
+    assert len(old) == len(new) and len(off) == 390 and off[-1] - off[0] == 389
