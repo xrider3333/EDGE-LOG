@@ -5,7 +5,8 @@ Fixture: NQ point value $20, cost 0.5 pts, start $30,000, 1 % risk.
   T2 enters t=3 (T1 banked):      equity 30,190 -> $301.90 / (7 x 20) = 2.156 -> 2.1 MNQ steps -> -20 x 20 x 2.1 - 21 = -861
   T3 enters t=3.5, T2 STILL OPEN: equity 30,190 -> $301.90 / (100 x 20) = 0.151 -> 0.1 -> +5 x 20 x 0.1 - 1 = +9
   T4 enters t=7:                  equity 29,338 -> $293.38 / (400 x 20) = 0.037 -> 0 -> SKIPPED
-  T5 no stop -> median losing trade per contract = 20.5 pts: $293.38 / (20.5 x 20) = 0.716 -> 0.7 -> +3 x 20 x 0.7 - 7 = +35
+  T5 no stop. size_chain given a stand-in of 20.5 pts: $293.38 / (20.5 x 20) = 0.716 -> 0.7 -> +3 x 20 x 0.7 - 7 = +35.
+     sizing_table gives none (owner question 13 D, 12-24): with T5 in the list it has no RISK column.
   net -627, taken 4, skipped 1, max 2.1 contracts, worst fall $861 from the $30,190 high = 2.852 %.
 FIXED 1: +190, -410, +90, +30, +50 = -50."""
 import os
@@ -70,12 +71,33 @@ def test_fixed_one_contract():
 
 
 def test_table_columns_and_risk_src():
-    t = RS.sizing_table(TR, DAYS, point_value=20, cost_pts=0.5)
+    t = RS.sizing_table(TR[:4], DAYS, point_value=20, cost_pts=0.5)
     assert set(t["cols"]) == {"fixed", "r1", "r2", "r3"}
-    assert t["risk_src"] == "mixed" and t["fallback_risk_pts"] == 20.5
-    assert t["cols"]["fixed"]["net"] == -50.0 and t["cols"]["r1"]["net"] == -627.0
+    assert t["risk_src"] == "trade" and t["risk_missing_n"] == 0 and t["fallback_risk_pts"] is None
+    assert t["cols"]["fixed"]["net"] == -100.0 and t["cols"]["r1"]["net"] == -662.0
+    assert t["cols"]["r1"]["risk_fallback_n"] == 0
     for k in ("net", "end_equity", "dd_pct", "roc30", "dd5", "sortino", "trades", "skipped", "max_contracts", "ruin"):
         assert k in t["cols"]["r3"]
+
+
+def test_one_missing_stop_leaves_only_fixed():
+    t = RS.sizing_table(TR, DAYS, point_value=20, cost_pts=0.5)                 # T5 has no stop
+    assert set(t["cols"]) == {"fixed"} and t["cols"]["fixed"]["net"] == -50.0   # Fixed position is untouched
+    assert t["risk_src"] == "mixed" and t["risk_missing_n"] == 1 and t["fallback_risk_pts"] is None
+    none = RS.sizing_table([dict(x, r=None) for x in TR], DAYS, point_value=20, cost_pts=0.5)
+    assert set(none["cols"]) == {"fixed"} and none["risk_src"] == "none" and none["risk_missing_n"] == 5
+    zero = RS.sizing_table([dict(TR[0], r=0.0)] + TR[1:4], DAYS, point_value=20, cost_pts=0.5)
+    assert set(zero["cols"]) == {"fixed"} and zero["risk_missing_n"] == 1       # a stop of 0 points is no stop
+
+
+def test_trades_id_names_the_list():
+    cols = {k: [t[k] for t in TR] for k in ("e", "x", "p", "z", "r")}
+    a = RS.trades_id(cols)
+    assert len(a) == 12 and a == RS.trades_id(dict(cols, d=["any"] * 5, f=[1] * 5))        # days and folds do not count
+    assert a == RS.trades_id({k: [None if v is None else float(v) for v in vs] for k, vs in cols.items()})   # 1 == 1.0
+    for k in ("e", "x", "p", "z", "r"):
+        assert a != RS.trades_id(dict(cols, **{k: [3.25] + cols[k][1:]})), k
+    assert a != RS.trades_id(dict(cols, r=cols["r"][:4] + [12.0]))              # a stop filled in later = another list
 
 
 def test_size_column_divides_out_the_files_own_size():

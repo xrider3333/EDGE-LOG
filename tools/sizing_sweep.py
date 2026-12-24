@@ -23,8 +23,10 @@ Per level: median CAGR, 5th-pct CAGR, median and 95th-pct max DD, ruin probabili
   (b) the bad-luck MC 95th-pct DD (safe_bad_20 / _30) cross 20 % and 30 %, capped at half the growth-optimal risk.
   The WF safe sizes are re-read on the lockbox at exactly those risks (lb_at: CAGR %/yr + DD %).
 
-REFUSES (no curve) when the trades have no real stop: risk_source "median" / risk_n 0, or under 95 % of trades
-carry r. The median-losing-trade proxy overstates 1 % risk ~2x (ROLL-STEP AUDIT 12-04) - a curve on it lies.
+REFUSES (no curve) unless EVERY trade carries its real stop (owner question 13 D, 12-24; until then 95 % was enough and
+the rest took the median losing trade, which overstates 1 % risk ~2x, ROLL-STEP AUDIT 12-04). The doc names the trade
+lists it was made from (of: {wf: id, lb: id}, augur_engine.risk_sizing.trades_id), so the run page can say when a list
+has changed since.
 Owner rule (12-11): a strategy with no stop IN ITS CODE is never considered - its refusal reads "no stop - not
 eligible", and only for a file listed in tools/data/stopless_strategies.json (read in the code). A run whose FILE has a
 stop it does not report yet (trades without r) reads "Stop not recorded yet - sizing pending".
@@ -53,6 +55,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
+from augur_engine.risk_sizing import trades_id  # noqa: E402
 
 SERIES_DIR = "C:/EdgeLog/run_series"
 TOOL = "tools/sizing_sweep.py v2"
@@ -63,7 +66,7 @@ RUIN_FRAC = 0.5
 DD_LIMITS = (20.0, 30.0)
 SIMS = 1000
 SEED = 1211
-MIN_STOP_COVER = 0.95
+MIN_STOP_COVER = 0.95                                      # only for the wording: settings without a stop, or not saved
 GRID = tuple([round(0.1 * k, 2) for k in range(1, 41)] + [round(4.0 + 0.5 * k, 2) for k in range(1, 33)])
 NOT_ELIGIBLE = "no stop - not eligible"                    # the strategy's CODE has no stop (stopless list)
 NOT_RECORDED = "Stop not recorded yet - sizing pending"    # the code has a stop the run's trades do not report yet
@@ -98,16 +101,14 @@ def stop_check(payload):
     if n == 0:
         return "no trades"
     if rs == "median" or not payload.get("risk_n") or have == 0:
-        return ("no real stop: risk comes from the median losing trade (risk_source %s, risk on %d of %d trades); "
-                "that proxy overstates 1%% risk ~2x, so a leverage curve on it would be wrong" % (rs, have, n))
-    if have < MIN_STOP_COVER * n:
+        return "no real stop saved (risk_source %s, stops on %d of %d trades)" % (rs, have, n)
+    if have < MIN_STOP_COVER * n:                 # many without: is that the run's own settings, or stops nobody saved?
         none = set_none(payload)
         if none and have + none >= MIN_STOP_COVER * n:
-            return ("stops on only %d of %d trades (< %d%%): %s on %d of them%s - those trades have no stop to size "
-                    "off, so the run is not eligible" % (have, n, int(MIN_STOP_COVER * 100), SET_NONE_TAG, none,
-                                                         folds_line(payload)))
-        return ("stops on only %d of %d trades (< %d%%); the rest would size off the median-loss proxy"
-                % (have, n, int(MIN_STOP_COVER * 100)))
+            return ("stops on only %d of %d trades: %s on %d of them%s - those trades have no stop to size "
+                    "off, so the run is not eligible" % (have, n, SET_NONE_TAG, none, folds_line(payload)))
+    if have < n:                                  # one missing stop is enough (owner question 13 D, 12-24): no stand-in
+        return "stops on only %d of %d trades: %d missing" % (have, n, n - have)
     return None
 
 
@@ -222,13 +223,10 @@ class Book:
         z = np.array([float(v or 1.0) or 1.0 for v in cols["z"]])
         self.net_pc = np.asarray(cols["p"], dtype=float) / z
         r = np.array([float(v) if v is not None and float(v) > 0 else np.nan for v in cols["r"]])
-        self.fallback_n = int((~np.isfinite(r)).sum())
-        if self.fallback_n:                       # size_chain's rule: a trade with no stop sizes off the median loss
-            from augur_engine.risk_sizing import median_loss_pts
-            fb = median_loss_pts(self.net_pc)
-            r = np.where(np.isfinite(r), r, fb if fb else np.nan)
         self.has_r = np.isfinite(r)
-        self.r = np.where(self.has_r, r, 0.0)
+        if not self.has_r.all():                  # stop_check refuses such a list first; no stand-in stop here either
+            raise Refused("%d of %d trades have no stop" % (int((~self.has_r).sum()), n))
+        self.r = r
         self.mult, self.cost = float(mult), float(cost)
         self.order = np.argsort(e, kind="stable")                       # (e, i)
         by_exit = np.argsort(x, kind="stable")                          # (x, i)
@@ -553,7 +551,7 @@ def compact(out):
     """The small doc the run report draws (runs/<id>/series/sizing): curves + safe sizes, no tables."""
     doc = {"v": 1, "state": "built", "run": out["run"], "tool": TOOL, "built_at": out["built_at"],
            "start": out["start"], "sims": out["sims"], "seed": out["seed"], "dd_limits": out["dd_limits"],
-           "stops": out.get("stops"), "st": {}}
+           "stops": out.get("stops"), "of": out.get("of"), "st": {}}
     for st, res in out["stretches"].items():
         rows, m = res["rows"], res["markers"]
         r1 = row_at(res, 1.0)
@@ -658,7 +656,8 @@ def run_id(rid, stretch="all", *, sims=SIMS, seed=SEED, start=START, cap=None, f
            "mc_method": "outcome (net pts + own stop) reshuffled across the run's own trade slots",
            "rule": "recommended = largest risk % with MC 95th-pct DD <= limit, capped at half the WF growth-optimal",
            "strategy": (pls.get("wf") or {}).get("strategy"), "instrument": (pls.get("wf") or {}).get("instrument"),
-           "stops": stop_info([pls[s] for s in sorted(pls)]), "stretches": {}}
+           "stops": stop_info([pls[s] for s in sorted(pls)]),
+           "of": {s: trades_id(pls[s]["trades"]) for s in sorted(pls)}, "stretches": {}}
     for w in want:
         parts = [pls[s] for s in (("wf", "lb") if w == "both" else (w,)) if s in pls]
         if w == "both" and len(parts) < 2:

@@ -147,9 +147,14 @@ def test_apply_current_stops_fills_r_and_records_the_source():
     R.add_sizing(p)
     sz = p["sizing"]
     assert sz["risk_source"] == "stop_from_current_file" and sz["risk_match"]["matched"] == 39
-    assert sz["risk_src"] == "mixed" and sz["cols"]["r1"]["risk_fallback_n"] == 1
+    # one of 40 without a stop: no RISK column (owner question 13 D, 12-24), and nothing stands in for the stop
+    assert sz["risk_src"] == "mixed" and sz["risk_missing_n"] == 1 and set(sz["cols"]) == {"fixed"}
+    was = p["trades_id"]
+    p["trades"]["r"][7] = 9.0
+    R.add_sizing(p)
+    assert set(p["sizing"]["cols"]) == {"fixed", "r1", "r2", "r3"} and p["trades_id"] != was
     # an 8-11 pt stop at 1 pct of $30k = 1.3-1.8 NQ, nowhere near the 10-contract cap
-    assert sz["cols"]["r1"]["max_contracts"] < 10
+    assert p["sizing"]["cols"]["r1"]["max_contracts"] < 10
 
 
 def test_apply_current_stops_refuses_under_95_pct():

@@ -91,6 +91,10 @@ def decide_store(existing, doc, replace_refused):
         return "add"
     if replace_refused and (existing or {}).get("state") == "refused" and (doc or {}).get("state") != "refused":
         return "replace"
+    # a table made from an older version of the trade list (12-24): both name their list, and the names differ
+    was, now = (existing or {}).get("of") or {}, (doc or {}).get("of") or {}
+    if was and set(was) <= set(now) and any(was[k] != now[k] for k in was):
+        return "replace"
     # an LB-only read (written by the IS / LB series step before the WF replay existed) is replaced by a read that
     # also covers WF: owner 12-13, runs 595-600 kept a 1F with no walk-forward because the full read was 'left alone'
     have = set(((existing or {}).get("st") or {}).keys()); new = set(((doc or {}).get("st") or {}).keys())

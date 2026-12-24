@@ -235,7 +235,7 @@ def test_stop_check_says_the_runs_settings_set_no_stop_with_the_folds():
     why2 = S.stop_check(_sz_payload(r, f, "stop_from_current_file", matched=39))
     assert S.SET_NONE_TAG in why2
     why3 = S.stop_check(_sz_payload(r, f, "stop_from_current_file", matched=25))
-    assert S.SET_NONE_TAG not in why3 and "median-loss proxy" in why3
+    assert S.SET_NONE_TAG not in why3 and "stops on only 20 of 40 trades: 20 missing" in why3
     assert S.refused_doc(1, "x: %s - %s" % (S.NO_STOP_TAG, why3), None, "NOISE_1_0.py")["why"] == S.NOT_RECORDED
 
 
@@ -270,6 +270,12 @@ def test_decide_store_replaces_only_refused_by_sized():
     assert BF.decide_store(refused, sized, True) == "replace"
     assert BF.decide_store(refused, refused, True) == "keep"
     assert BF.decide_store({"v": 1, "stretches": {}}, sized, True) == "keep"   # a sized doc is never replaced
+    # ... unless both name the trade list they were made from and that list has changed (12-24)
+    a, b = {"state": "built", "of": {"wf": "aaa"}}, {"state": "built", "of": {"wf": "bbb"}}
+    assert BF.decide_store(a, b, False) == "replace" and BF.decide_store(a, dict(a), False) == "keep"
+    assert BF.decide_store({"state": "built"}, b, False) == "keep"             # an old doc names no list
+    both = {"state": "built", "of": {"wf": "aaa", "lb": "ccc"}}
+    assert BF.decide_store(both, b, False) == "keep"                           # a narrower read never replaces a wider one
 
 
 def test_wf_needs_stops(tmp_path):

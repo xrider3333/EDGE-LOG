@@ -24,6 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import run_trades_series as T  # noqa: E402
+from augur_engine.risk_sizing import trades_id  # noqa: E402
 
 TOOL = "tools/run_is_series.py v4"
 # --allow-gap-tape / EDGELOG_LB_ALLOW_GAP_TAPE=1 (board 293, 12-12): an LB replay may use a dated backup that LACKS
@@ -459,6 +460,7 @@ def build_lb(doc, log=_say, fwd=False):
                            "replay_usd": round(got * mult, 2), "doc_usd": round(want_p * mult, 2),
                            "cut_by_date_to": len(cutk)},
                 "trades": {"e": E, "x": X, "p": P, "z": Z, "r": R, "d": D},
+                "trades_id": trades_id({"e": E, "x": X, "p": P, "z": Z, "r": R}),
                 "sizing": {"max_contracts_cap": 10.0, "micro": 0.1},
                 "daily": daily}))
     if fwd and ends and len(ends) == len(tried):

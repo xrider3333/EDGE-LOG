@@ -33,7 +33,7 @@ WHAT EACH TRADE CARRIES (columnar, so the Firestore doc stays small):
           points, fold) - then r is the strategy's own stop (risk_source stop, risk_match.via pinned_overlay).
           Else from the CURRENT file run with today's engine on the same tape, folds, arm and params, matched on
           entry time + side (>= 95 pct must match or the run is refused): risk_source stop_from_current_file.
-          No stop either way: risk_source median.
+          No stop either way: risk_source median (the name is old: since 12-24 nothing is sized off the median loss).
           r is always on REAL contract prices: a levels row is used only when its entry, put back on raw prices, is
           its own trade's entry (stop_basis / real_risks). risk_basis = the prices the file saw (raw / difference /
           ratio), risk_untied = stops left out, risk_filled = {n, rows, source} for values not from the run's own
@@ -358,7 +358,7 @@ def match_stops(trades, current):
 def apply_current_stops(payload, current, source, min_match=STOP_MATCH_MIN):
     """Fill payload trades' missing r from `current` (match_stops). Refuses (Refused) when fewer than `min_match` of
     the trades line up - then the current file is not the run's rule and its stops would be a guess. Trades that do
-    not match keep r null (the sizing falls back to the median losing trade for them and counts them)."""
+    not match keep r null (one such trade and the sizing block has no RISK column, risk_missing_n counts them)."""
     tr = payload["trades"]
     n = len(tr["e"])
     rows = [{"e": tr["e"][i], "s": tr["s"][i]} for i in range(n)]
@@ -444,8 +444,9 @@ def series_payload(run_id, plan, mult, trades, daily, verify, src, tape, arm, ri
 
 def add_sizing(payload):
     """payload["sizing"]: FIXED 1 / RISK 1 / 2 / 3 % read through augur_engine.risk_sizing (board 132), every column
-    on the series' own days (the curve is `eq`, one value per payload["daily"]["d"] entry)."""
-    from augur_engine.risk_sizing import sizing_table
+    on the series' own days (the curve is `eq`, one value per payload["daily"]["d"] entry). One trade without a stop:
+    FIXED 1 only. payload["trades_id"] names this list; the size table built from it carries the same id."""
+    from augur_engine.risk_sizing import sizing_table, trades_id
     tr = payload["trades"]
     trades = [{"e": tr["e"][i], "x": tr["x"][i], "p": tr["p"][i], "z": tr["z"][i], "r": tr["r"][i], "d": tr["d"][i]}
               for i in range(len(tr["p"]))]
@@ -458,6 +459,7 @@ def add_sizing(payload):
     tab["risk_source"] = rs                       # stop / stop_from_current_file / median (where r came from)
     tab["risk_match"] = payload.get("risk_match")
     payload["sizing"] = tab
+    payload["trades_id"] = trades_id(tr)
     return payload
 
 
@@ -981,7 +983,7 @@ def fill_missing_stops(doc, payload, log=_say, overlay=True):
             return levels_from_overlay(doc, payload, log)
         except Refused as e:
             if "has no return_levels" in str(e):
-                log("  %s - risk stays the median losing trade" % e)
+                log("  %s - stops stay missing, no RISK columns" % e)
                 return None
             first = str(e)
             log("  %s - trying the current-file stop pass" % e)
@@ -989,7 +991,7 @@ def fill_missing_stops(doc, payload, log=_say, overlay=True):
         cur, name = current_file_stops(doc, payload, log)
     except Refused as e:
         if "has no return_levels" in str(e):
-            log("  %s - risk stays the median losing trade" % e)
+            log("  %s - stops stay missing, no RISK columns" % e)
             return None
         if first:
             raise Refused("%s | %s" % (first, e))

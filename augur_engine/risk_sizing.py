@@ -9,8 +9,10 @@ THE RULE (owner spec):
   * risk_usd  = equity_at_entry x pct;
   * contracts = floor(risk_usd / (risk_pts x point value)) in MICRO units (0.1 of a contract: MNQ for NQ, MES for ES),
                 capped at 10 full contracts (owner max);
-  * risk_pts  = the trade's own initial risk (|entry - initial stop|) when the strategy exposes it; otherwise the run's
-                MEDIAN LOSING TRADE in points (per contract, after cost), and the result says so (risk_fallback);
+  * risk_pts  = the trade's own initial risk (|entry - initial stop|). NO STAND-IN (owner question 13 D, 12-24): one trade
+                without a saved stop and the table has no RISK % column at all, only FIXED 1, and says how many stops are
+                missing (risk_missing_n). Until 12-24 such a trade took the run's median losing trade, which is far
+                smaller than a real stop: #488 read 60.6 %/yr / 42.4 % DD at 1 % risk, its real stops give 13.6 / 20.2;
   * 0 contracts -> the trade is SKIPPED and counted; an account at or below zero takes no trade;
   * trade $ = gross points x point value x contracts - cost per contract x contracts
             ( = net points per contract x point value x contracts ).
@@ -22,6 +24,8 @@ skipped, the most contracts any trade used, and RUIN = equity ever under 50 % of
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import math
 
 from .drawdowns import four_numbers
@@ -31,6 +35,15 @@ MAX_CONTRACTS = 10.0
 MICRO = 0.1
 RUIN_FRAC = 0.5
 PCTS = (0.01, 0.02, 0.03)
+
+
+def trades_id(tr):
+    """12 hex digits that name one saved trade list: entry, exit, net points, size and stop of every trade, in order. The list
+    and every table made from it carry the same id, so the run page can say when a table is older than its list."""
+    def num(v):
+        return None if v is None else round(float(v), 6)
+    key = [[num(v) for v in (tr.get(k) or [])] for k in ("e", "x", "p", "z", "r")]
+    return hashlib.sha256(json.dumps(key, separators=(",", ":")).encode("ascii")).hexdigest()[:12]
 
 
 def worst_loss_pts(net_pts_per_contract):
@@ -148,18 +161,18 @@ def read_chain(sized, days, start=START_USD):
 
 def sizing_table(trades, days, *, point_value, cost_pts, start=START_USD, pcts=PCTS, max_contracts=MAX_CONTRACTS,
                  micro=MICRO):
-    """FIXED 1 + RISK pct columns. -> {"start", "risk_src", "fallback_risk_pts", "cols": {"fixed": read, "r1": ...}}.
-    risk_src: "trade" (every trade carries its own stop), "mixed", or "median_loss" (none does)."""
-    net_pc = [float(t["p"]) / (float(t.get("z") or 1.0) or 1.0) for t in trades]
+    """FIXED 1 + RISK pct columns. -> {"start", "risk_src", "risk_missing_n", "cols": {"fixed": read, "r1": ...}}.
+    risk_src: "trade" (every trade carries its own stop), "mixed", or "none" (none does). The RISK columns exist only for
+    "trade": one missing stop and cols holds "fixed" alone (fallback_risk_pts stays in the shape, always None)."""
     have = sum(1 for t in trades if t.get("r") is not None and float(t["r"]) > 0)
-    fb = median_loss_pts(net_pc) if have < len(trades) else None
-    src = "trade" if have == len(trades) else ("median_loss" if have == 0 else "mixed")
+    miss = len(trades) - have
+    src = "trade" if not miss else ("none" if have == 0 else "mixed")
     cols = {"fixed": read_chain(size_chain(trades, point_value=point_value, cost_pts=cost_pts, pct=None, start=start),
                                 days, start)}
-    for p in pcts:
+    for p in (() if miss else pcts):
         k = "r%g" % (p * 100)
         cols[k] = read_chain(size_chain(trades, point_value=point_value, cost_pts=cost_pts, pct=p, start=start,
-                                        max_contracts=max_contracts, micro=micro, fallback_risk=fb), days, start)
+                                        max_contracts=max_contracts, micro=micro), days, start)
         cols[k]["pct"] = p
-    return {"start": start, "risk_src": src, "fallback_risk_pts": (round(fb, 4) if fb is not None else None),
+    return {"start": start, "risk_src": src, "risk_missing_n": miss, "fallback_risk_pts": None,
             "max_contracts_cap": max_contracts, "micro": micro, "ruin_frac": RUIN_FRAC, "cols": cols}

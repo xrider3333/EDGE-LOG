@@ -6,6 +6,9 @@ WHAT IT GATES. The RESULTS run report (section 1A) gains a panel read from users
 a SIZING selector (FIXED 1 / RISK 1 / 2 / 3 %) and a four-column KPI table with an amber warning on RISK 3 % when its ruin
 flag trips or its DD % from peak passes 35. With no series it offers BUILD DAILY SERIES (writes meta/run_series_req).
 
+Since 12-11 the panel is the WF P&L view of card 1A, so the harness picks that view first (this gate failed unseen from
+then until 12-24: a --fast ship does not run it).
+
 HOW. The same harness as tools/report_render_probe.py: the repo is served over loopback, index.html loads in an iframe, a
 real saved run (tools/fixtures/run_report.json, run 306) is put into runHistory and the report is rendered through
 renderApp(). Firestore is never touched: the panel's cache (window._rtsCache) is SEEDED before the render with a series
@@ -23,6 +26,14 @@ CASES
   none       no series: BUILD DAILY SERIES shown; a click records ONE write to meta/run_series_req with the run id, and the
              panel says Asked
   refused    a refused build: its reason shown, no button
+  nostop     (owner question 13 D, 12-24) one trade of the list has no stop, stored the OLD way (RISK columns sized with a
+             stand-in): every RISK cell is a dash, no RISK size can be picked, FIXED stays, the note counts the missing
+             stop; 1F shows no table
+  card, cardno, strip, stripno
+             the same two lists in the report card (TEAR SHEET, sizing card) and in the header strip (TABS): a figure for
+             Fixed 1% risk with every stop, a dash with one missing; Fixed position the same both times
+  sizeold    1F was made from an older trade list: it says Out of date and shows no table
+  void       run 352 carries the VOID mark in its header (306 does not), and all seven void TTM runs are on that list
 Every case: renderApp did not throw, no console.error, no uncaught error, the report did not fall to its
 "couldn't render" card.
 
@@ -77,13 +88,34 @@ def _series(warn=False):
     return p
 
 
+def _nostop(ser):
+    """The same list with one stop missing, its sizing block left as the store holds the old ones: RISK columns, sized
+    with the run's median losing trade."""
+    o = json.loads(json.dumps(ser))
+    o['trades']['r'][3] = None
+    o['risk_n'] -= 1
+    o['sizing'].update(risk_src='mixed', fallback_risk_pts=10.5)
+    o.pop('trades_id', None)
+    return o
+
+
+def _sizing_doc(ser):
+    """runs/<id>/series/sizing as tools/sizing_sweep.py stores it, made from the series."""
+    from tools import sizing_sweep as S
+    with tempfile.TemporaryDirectory(prefix='rtsprobe-sz-') as t:
+        with open(os.path.join(t, '306_wf.json'), 'w', encoding='utf-8') as fh:
+            json.dump(ser, fh)
+        return S.compact(S.run_id(306, 'all', sims=20, folder=t, write=False))
+
+
 PROBE_HTML = r"""<!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>run series probe</title></head>
 <body style="margin:0">
 <iframe id="f" src="../index.html" style="width:1500px;height:1000px;border:0"></iframe>
 <pre id="o"></pre>
 <script>
-var FIX=__FIX__, SER=__SER__, SERW=__SERW__;
+var FIX=__FIX__, SER=__SER__, SERW=__SERW__, SERO=__SERO__, SZ=__SZ__, SZO=__SZO__, SZM=__SZM__;
+var SERS={SER:SER,SERW:SERW,SERO:SERO},SZS={SZ:SZ,SZO:SZO,SZM:SZM};
 (function(){
   var out={cases:{}},reported=false,t0=Date.now();
   function finish(why){if(reported)return;reported=true;out.why=why;out.ms=Date.now()-t0;
@@ -93,20 +125,31 @@ var FIX=__FIX__, SER=__SER__, SERW=__SERW__;
     w.addEventListener('error',function(ev){s.uncaught.push(String(ev&&ev.message||ev));});
     w.addEventListener('unhandledrejection',function(ev){s.uncaught.push('rej: '+String(ev&&ev.reason));});return s;}
   var CASES=[
-    ['curve',  {seed:'ok',ser:'SER',mode:'curve',size:'fixed'}],
+    ['curve',  {seed:'ok',ser:'SER',sz:'SZ',mode:'curve',size:'fixed'}],
     ['daily',  {seed:'ok',ser:'SER',mode:'curve',size:'fixed',click:'[data-rts-mode="daily"]'}],
     ['size2',  {seed:'ok',ser:'SER',mode:'curve',size:'fixed',click:'[data-rts-size="r2"]'}],
     ['warn',   {seed:'ok',ser:'SERW',mode:'curve',size:'r3'}],
     ['none',   {seed:'none',click:'[data-rts-req]'}],
-    ['refused',{seed:'refused'}]
+    ['refused',{seed:'refused'}],
+    ['nostop', {seed:'ok',ser:'SERO',sz:'SZM',mode:'curve',size:'r1'}],
+    ['sizeold',{seed:'ok',ser:'SER',sz:'SZO',mode:'curve',size:'fixed'}],
+    ['void',   {seed:'ok',ser:'SER',sz:'SZ',mode:'curve',size:'fixed',rid:352}],
+    ['card',   {seed:'ok',ser:'SER', sz:'SZ', pref:{repLayout:'tear'},wait:'[data-tearc="sz"] tbody tr'}],
+    ['cardno', {seed:'ok',ser:'SERO',sz:'SZM',pref:{repLayout:'tear'},wait:'[data-tearc="sz"] tbody tr'}],
+    ['strip',  {seed:'ok',ser:'SER', sz:'SZ', size:'r1',pref:{repLayout:'tabs',repTab:'equity',distSecs:['wf']},wait:'[data-tearc="szx"] span'}],
+    ['stripno',{seed:'ok',ser:'SERO',sz:'SZM',size:'r1',pref:{repLayout:'tabs',repTab:'equity',distSecs:['wf']},wait:'[data-tearc="szx"] span'}]
   ];
   function digest(el){var s='';if(!el)return 0;var ps=el.querySelectorAll('svg path,svg rect');for(var i=0;i<ps.length;i++)s+=(ps[i].getAttribute('d')||'')+(ps[i].getAttribute('y')||'')+(ps[i].getAttribute('height')||'');var h=0;for(var j=0;j<s.length;j++)h=(h*31+s.charCodeAt(j))|0;return h;}
   function read(d){var r={};var det=d.getElementById('res-detail');r.detail=!!det;var txt=det?(det.innerText||det.textContent||''):'';r.cantRender=/couldn.t render/i.test(txt);
+    var vd=det?det.querySelector('[data-repvoid]'):null;r.voidId=vd?vd.getAttribute('data-repvoid'):null;r.voidTip=vd?vd.getAttribute('title'):null;
+    var Q=det?det.querySelector('[data-szc-run]'):null;r.szc=Q?{text:(Q.innerText||Q.textContent||'').slice(0,400),svg:Q.querySelectorAll('svg').length,nums:!!Q.querySelector('[data-szc-nums]'),nostop:!!Q.querySelector('[data-szc-nostop]'),old:!!Q.querySelector('[data-szc-old]')}:null;
+    var K=det?det.querySelector('[data-tearc="sz"]'):null;r.card=K?[].map.call(K.querySelectorAll('tbody tr'),function(tr){return [].map.call(tr.querySelectorAll('td'),function(x){return {t:(x.textContent||'').trim(),tip:x.getAttribute('title')||''};});}):null;
+    var X=det?det.querySelector('[data-tearc="szx"]'):null;r.strip=X?(X.textContent||''):null;
     var P=det?det.querySelector('[data-rts-run]'):null;r.panel=!!P;r.panelId=P?P.getAttribute('data-rts-run'):null;if(!P)return r;
     var pt=P.innerText||P.textContent||'';r.text=pt.slice(0,600);
     r.ths=[].map.call(P.querySelectorAll('.rts-kpi thead th'),function(t){return {c:t.getAttribute('data-rts-col'),cls:t.className,t:(t.textContent||'').trim()};});
     r.rows={};[].forEach.call(P.querySelectorAll('.rts-kpi tbody tr'),function(tr){var td=tr.querySelectorAll('td');r.rows[(td[0].textContent||'').trim()]=[].slice.call(td,1).map(function(x){return (x.textContent||'').trim();});});
-    r.warnline=!!P.querySelector('[data-rts-warn]');r.warnText=P.querySelector('[data-rts-warn]')?P.querySelector('[data-rts-warn]').textContent:'';
+    r.note=P.querySelector('[data-rts-nostop]')?P.querySelector('[data-rts-nostop]').textContent:'';r.sizeBtns=[].map.call(P.querySelectorAll('[data-rts-size]'),function(b){return b.getAttribute('data-rts-size');});r.warnline=!!P.querySelector('[data-rts-warn]');r.warnText=P.querySelector('[data-rts-warn]')?P.querySelector('[data-rts-warn]').textContent:'';
     var ch=P.querySelector('[data-rts-chart]');r.chartSvg=!!(ch&&ch.querySelector('svg'));r.chartPath=!!(ch&&ch.querySelector('svg path'));
     r.dailyBars=ch?ch.querySelectorAll('[data-rtsdaily-bar]').length:0;r.dailyLine=!!(ch&&ch.querySelector('[data-rtsdaily-line]'));r.dig=digest(ch);
     r.btn=!!P.querySelector('[data-rts-req]');r.asked=/Asked/.test(pt);
@@ -116,15 +159,15 @@ var FIX=__FIX__, SER=__SER__, SERW=__SERW__;
   function runCase(i){if(i>=CASES.length){finish('done');return;}
     var nm=CASES[i][0],cfg=CASES[i][1],r={};var fr=document.getElementById('f'),w=fr.contentWindow,d=fr.contentDocument;var sink=hook(w);sink.errors.length=0;sink.uncaught.length=0;
     try{
-      w.localStorage.setItem('el_rts_mode',cfg.mode||'curve');w.localStorage.setItem('el_rts_size',cfg.size||'fixed');
-      var S=cfg.ser==='SERW'?SERW:SER;
-      w.eval('window.__rtsWrites=[];window.__rtsS='+JSON.stringify(S||null)+';');
+      w.localStorage.setItem('augurPrefs',JSON.stringify(cfg.pref||{eqTab:'wfpnl'}));w.localStorage.setItem('el_rts_mode',cfg.mode||'curve');w.localStorage.setItem('el_rts_size',cfg.size||'fixed');
+      var S=SERS[cfg.ser]||SER,Fx=cfg.rid?Object.assign({},FIX,{id:cfg.rid}):FIX;
+      w.eval('window.__rtsWrites=[];window.__rtsS='+JSON.stringify(S||null)+';window.__rtsZ='+JSON.stringify(SZS[cfg.sz]||null)+';');
       w.eval("(function(){var mk=function(path){return {collection:function(c){return mk(path.concat([c]));},doc:function(x){return mk(path.concat([x]));},"
         +"set:function(v,o){window.__rtsWrites.push({path:path.join('/'),v:JSON.parse(JSON.stringify(v,function(k,x){return (x&&x.constructor&&x.constructor.name&&/FieldValue/i.test(x.constructor.name))?{fv:String(x._methodName||x.methodName||'fv'),el:x._elements||x.elements||null}:x;})),o:o});return Promise.resolve();},"
         +"get:function(){return Promise.resolve({exists:false,data:function(){return null;}});}};};"
         +"window.__rtsDbStub=mk([]);})()");
-      var seed=cfg.seed==='ok'?"{st:'ok',S:window.__rtsS}":(cfg.seed==='none'?"{st:'none',status:null}":"{st:'none',status:{state:'refused',why:'PROBE: no tape reproduces the run'}}");
-      r.call=w.eval("(function(){try{var F="+JSON.stringify(FIX)+";var doc=(typeof _bookUnitsOnRead==='function'&&typeof _isoTs==='function')?_bookUnitsOnRead(_isoTs(F)):F;"
+      var seed=cfg.seed==='ok'?"{st:'ok',S:window.__rtsS,SZ:window.__rtsZ}":(cfg.seed==='none'?"{st:'none',status:null}":"{st:'none',status:{state:'refused',why:'PROBE: no tape reproduces the run'}}");
+      r.call=w.eval("(function(){try{var F="+JSON.stringify(Fx)+";var doc=(typeof _bookUnitsOnRead==='function'&&typeof _isoTs==='function')?_bookUnitsOnRead(_isoTs(F)):F;"
         +"runHistory=[doc];window._runFull={};window._runFullOrder=[];window._runHydrating={};"
         +"window._rtsCache={};window._rtsCache[String(doc.id)]="+seed+";"
         +"try{db=window.__rtsDbStub;}catch(_d){window.db=window.__rtsDbStub;}"
@@ -134,8 +177,8 @@ var FIX=__FIX__, SER=__SER__, SERW=__SERW__;
         +"activeTab='augur';augurSub='runs';augurRunSel=String(doc.id);renderApp();return 'OK';}catch(e){return 'ERR '+(e&&e.stack?e.stack:e);}})()");
     }catch(e){r.call='ERR '+e;}
     var tw=Date.now();
-    (function wait(){var P=d.querySelector('#res-detail [data-rts-run]');var ok=P&&(cfg.seed!=='ok'||P.querySelector('[data-rts-chart] svg'));
-      if(!ok&&Date.now()-tw<15000){setTimeout(wait,100);return;}
+    (function wait(){var P=d.querySelector('#res-detail [data-rts-run]');var ok=cfg.wait?d.querySelector('#res-detail '+cfg.wait):(P&&(cfg.seed!=='ok'||P.querySelector('[data-rts-chart] svg')));
+      if(!ok&&Date.now()-tw<6000){setTimeout(wait,100);return;}
       r.before=read(d);
       if(cfg.click){var b=d.querySelector('#res-detail '+cfg.click);r.clicked=!!b;if(b)b.click();}
       setTimeout(function(){r.after=read(d);r.writes=w.eval('JSON.stringify(window.__rtsWrites||[])');r.errors=sink.errors.slice(0,10);r.uncaught=sink.uncaught.slice(0,10);out.cases[nm]=r;runCase(i+1);},600);})();}
@@ -144,7 +187,7 @@ var FIX=__FIX__, SER=__SER__, SERW=__SERW__;
     if(out.renderApp!=='function'){finish('noboot');return;}
     var a0=Date.now();(function waitAuth(){var fd=document.getElementById('f').contentDocument;if(!(fd&&fd.getElementById('tsu'))&&Date.now()-a0<12000){setTimeout(waitAuth,100);return;}
       try{document.getElementById('f').contentWindow.eval('renderAuth=function(){};');}catch(e){}runCase(0);})();},2500);});
-  setTimeout(function(){finish('backstop');},55000);
+  setTimeout(function(){finish('backstop');},58000);
 })();
 </script></body></html>
 """
@@ -185,6 +228,9 @@ def _usd(v, sg=False):
     return ('-' if v < 0 else ('+' if sg and v > 0 else '')) + '$' + format(abs(round(v)), ',')
 
 
+VOID_RUNS = [352, 353, 364, 368, 369, 428, 455]           # the seven TTM runs of 12-24, no other
+
+
 def check(data, ser, serw):
     msgs = []
     C = data.get('cases') or {}
@@ -192,7 +238,8 @@ def check(data, ser, serw):
     def need(c, cond, what):
         if not cond:
             msgs.append('%s: %s' % (c, what))
-    for nm in ('curve', 'daily', 'size2', 'warn', 'none', 'refused'):
+    for nm in ('curve', 'daily', 'size2', 'warn', 'none', 'refused', 'nostop', 'sizeold', 'void',
+               'card', 'cardno', 'strip', 'stripno'):
         r = C.get(nm)
         if not r:
             msgs.append('%s: case did not run' % nm)
@@ -202,7 +249,9 @@ def check(data, ser, serw):
         need(nm, not r.get('uncaught'), 'uncaught: %s' % r.get('uncaught'))
         b = r.get('before') or {}
         need(nm, b.get('detail') and not b.get('cantRender'), 'report missing or fell to its couldnt-render card')
-        need(nm, b.get('panel') and b.get('panelId') == '306', 'no WALK-FORWARD P&L panel for run 306 in #res-detail')
+        rid = '352' if nm == 'void' else '306'
+        need(nm, nm in ('card', 'cardno') or (b.get('panel') and b.get('panelId') == rid), 'no WALK-FORWARD P&L panel for run %s in #res-detail' % rid)
+        need(nm, b.get('voidId') == ('352' if nm == 'void' else None), 'VOID mark on %s' % b.get('voidId'))
     fx = ser['sizing']['cols']['fixed']
     r = (C.get('curve') or {}).get('before') or {}
     need('curve', r.get('chartPath'), 'no curve drawn')
@@ -242,6 +291,38 @@ def check(data, ser, serw):
     need('none', n1.get('asked') and not n1.get('btn'), 'panel does not say Asked after the click')
     rf = (C.get('refused') or {}).get('before') or {}
     need('refused', 'no tape reproduces' in (rf.get('text') or '') and not rf.get('btn'), 'refusal reason not shown, or a button offered')
+    # a stop missing: Fixed position as before, no 1 % risk figure anywhere, the count in words
+    c0, o = (C.get('curve') or {}).get('before') or {}, (C.get('nostop') or {}).get('before') or {}
+    n = len(ser['trades']['p'])
+    says = 'Stop missing on 1 of %d trades.' % n
+    need('nostop', o.get('sizeActive') == ['fixed'] and o.get('sizeBtns') == ['fixed'], 'RISK can still be picked: %s %s' % (o.get('sizeBtns'), o.get('sizeActive')))
+    need('nostop', o.get('chartPath') and o.get('dig') == c0.get('dig'), 'the FIXED curve is not the one of the full list')
+    for k, v in (o.get('rows') or {}).items():
+        need('nostop', v[1:] == ['-', '-', '-'] and v[0] == (rows.get(k) or [''])[0] != '-', 'row %s reads %s' % (k, v))
+    need('nostop', o.get('rows') and o.get('note', '').startswith(says) and not o.get('warnline'), 'note reads %r' % o.get('note'))
+    z = o.get('szc') or {}
+    need('nostop', z.get('nostop') and says in z.get('text', '') and not z.get('svg') and not z.get('nums'), '1F reads %s' % z)
+    # controls: with every stop there 1F draws its two charts and the note is absent
+    z = c0.get('szc') or {}
+    need('curve', z.get('nums') and z.get('svg') == 2 and not z.get('nostop') and not z.get('old'), '1F reads %s' % z)
+    need('curve', not c0.get('note') and c0.get('sizeBtns') == ['fixed', 'r1', 'r2', 'r3'], 'note %r, sizes %s' % (c0.get('note'), c0.get('sizeBtns')))
+    z = ((C.get('sizeold') or {}).get('before') or {}).get('szc') or {}
+    need('sizeold', z.get('old') and 'Out of date' in z.get('text', '') and not z.get('svg') and not z.get('nums'), '1F reads %s' % z)
+    cards = {nm: ((C.get(nm) or {}).get('before') or {}).get('card') or [] for nm in ('card', 'cardno')}
+    for nm, K in cards.items():
+        ok = len(K) == 2 and '%' in K[0][1]['t'] and [x['t'] for x in K[0][1:]] == [x['t'] for x in (cards['card'] + [[]])[0][1:]]
+        need(nm, ok, 'report card Fixed position reads %s' % K)
+        if ok and nm == 'card':
+            need(nm, '%' in K[1][1]['t'] and '(real stops)' in K[1][0]['t'], 'report card Fixed 1%% risk reads %s' % K)
+        elif ok:
+            need(nm, K[1][1]['t'] == K[1][2]['t'] == '\u2013' and K[1][1]['tip'].startswith(says) and '(stop missing)' in K[1][0]['t'],
+                 'report card Fixed 1%% risk reads %s' % K)
+    st = [((C.get(nm) or {}).get('before') or {}).get('strip') or '' for nm in ('strip', 'stripno')]
+    fixed = st[0].split('1% RISK')[0]
+    need('strip', re.search(r'%/yr.*%/yr', st[0]) and fixed != st[0], 'header strip reads %r' % st[0])
+    need('stripno', fixed and st[1].startswith(fixed) and re.fullmatch(r'1% RISK\s*\u2013', st[1][len(fixed):]), 'header strip reads %r' % st[1])
+    need('void', 'impossible exits' in (((C.get('void') or {}).get('before') or {}).get('voidTip') or ''), 'the VOID mark does not say why')
+    need('void', data.get('voidPage') == VOID_RUNS, 'void runs on the page %s' % data.get('voidPage'))
     return msgs
 
 
@@ -252,10 +333,15 @@ def run(alt_index=None, verbose=False):
         return INCONCLUSIVE
     fix = json.load(open(os.path.join(ROOT, 'tools', 'fixtures', 'run_report.json'), encoding='utf-8'))
     ser, serw = _series(False), _series(True)
+    sz = _sizing_doc(ser)
+    szo = dict(sz, of={'wf': '000000000000'})
+    szm = dict(sz, stops=dict(sz['stops'], **{'with': sz['stops']['n'] - 1}))
     pdir = os.path.join(ROOT, '_rtsprobe')
     os.makedirs(pdir, exist_ok=True)
     io.open(os.path.join(pdir, 'probe.html'), 'w', encoding='utf-8').write(
-        PROBE_HTML.replace('__FIX__', json.dumps(fix)).replace('__SER__', json.dumps(ser)).replace('__SERW__', json.dumps(serw)))
+        PROBE_HTML.replace('__FIX__', json.dumps(fix)).replace('__SER__', json.dumps(ser)).replace('__SERW__', json.dumps(serw))
+        .replace('__SERO__', json.dumps(_nostop(ser))).replace('__SZO__', json.dumps(szo)).replace('__SZM__', json.dumps(szm))
+        .replace('__SZ__', json.dumps(sz)))
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), make_handler(ROOT, alt_index))
     port = srv.server_address[1]
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -281,6 +367,9 @@ def run(alt_index=None, verbose=False):
     if data.get('why') == 'noboot':
         print('RTSPROBE: INCONCLUSIVE -- the app did not boot (preflight_boot owns that)')
         return INCONCLUSIVE
+    src = open(alt_index or os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+    vp = re.search(r'const _RUN_VOID_PAGE=\[([\d,]+)\]', src)
+    data['voidPage'] = [int(x) for x in vp.group(1).split(',')] if vp else None
     if verbose:
         print(json.dumps(data, indent=1)[:6000])
     msgs = check(data, ser, serw)
@@ -289,7 +378,7 @@ def run(alt_index=None, verbose=False):
         for x in msgs:
             print('  - ' + x)
         return FAIL
-    print('RTSPROBE: PASS -- %d cases (curve, daily, size2, warn, none, refused) in %.1fs, v%s'
+    print('RTSPROBE: PASS -- %d cases (curve, daily, size2, warn, none, refused, nostop, sizeold, void, card, cardno, strip, stripno) in %.1fs, v%s'
           % (len(data.get('cases') or {}), time.time() - t0, data.get('VERSION')))
     return PASS
 

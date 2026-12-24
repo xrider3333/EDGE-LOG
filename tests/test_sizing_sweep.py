@@ -85,6 +85,10 @@ def test_refuses_without_real_stop():
     assert S.stop_check(pl2)
     part = [1.0] * 40 + [None] * 10                              # 80 % coverage
     assert "only 40 of 50" in S.stop_check(_payload(p, part))
+    one = [1.0] * 49 + [None]                                    # 98 %: enough until 12-24, not any more
+    assert "stops on only 49 of 50 trades: 1 missing" in S.stop_check(_payload(p, one))
+    with pytest.raises(S.Refused, match="1 of 50 trades have no stop"):
+        S.Book(S.chain([_payload(p, one)])[0], S.chain([_payload(p, one)])[1], 1.0, 0.0)
     assert S.stop_check(_payload(p, [1.0] * 50)) is None
 
 
@@ -275,6 +279,8 @@ def test_compact_doc_and_lb_at(tmp_path):
         assert la[k]["lb_cagr"] == one["cagr"] and la[k]["lb_max_dd_pct"] == one["max_dd_pct"]
     doc = S.compact(out)
     assert doc["state"] == "built" and set(doc["st"]) == {"wf", "lb", "both"}
+    from augur_engine.risk_sizing import trades_id
+    assert doc["of"] == {"wf": trades_id(_payload(p, r)["trades"]), "lb": trades_id(_payload(p[:60], r[:60])["trades"])}
     w = doc["st"]["wf"]
     assert w["x_dd"][0] == 0.1 and w["x_dd"][-1] == 3.0 and len(w["x_dd"]) == len(w["dd_real"]) == len(w["dd_bad"]) == 30
     assert w["x_g"][-1] == 16.0 and len(w["g_mc"]) == len(w["x_g"]) == 64
