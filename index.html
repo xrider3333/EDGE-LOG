@@ -19034,7 +19034,8 @@ window.candleSVG=function(bars,overlays,markers,opts){
     if(menu&&MC.cfg.ind[k]&&A&&A.rm&&A.rm[k])MC.cfg.ind[k]=false;   // on, but removed from this pane: one click on the Indicators menu puts it back (it took two: off, then on)
     MC.cfg.ind[k]=!MC.cfg.ind[k];if(MC.cfg.ind[k])MC.P.forEach(Q=>{if(Q.rm)delete Q.rm[k];});if(k==='hvol'&&MC.cfg.ind[k])setTimeout(()=>mcVis().forEach(Q=>mcHvFill(Q,Q.seq)),50);mcDrawAll();mcSave();mcCtl();};
   const mcEthOne=(P,nv)=>{if(nv===mcEthP(P))return;P.eth=nv;
-    if(P.src&&P.src.browse&&(TFMIN[P.tf]||1)>=1440&&P.src.setTf(P.tf)&&P.chart&&mcVis().indexOf(P)>=0)mcLoadPane(P);else if(P.chart){mcDraw(P,P.rT!=null?'stay':'latest');if(P.rT!=null)mcRView(P,'force');}};
+    if(P.src&&P.src.browse&&(TFMIN[P.tf]||1)>=1440&&P.src.setTf(P.tf)&&P.chart&&mcVis().indexOf(P)>=0)mcLoadPane(P);else if(P.chart){mcDraw(P,P.rT!=null?'stay':'latest');if(P.rT!=null)mcRView(P,'force');
+      else if((TFMIN[P.tf]||1)<1&&(P.bars||[]).length<150&&!P.jumped&&!MC.T)mcLoadPane(P);}};   // regular hours before 09:30: today alone has nothing to draw, the load brings the day before
   // TradingView: the session belongs to the pane; the owner (12-13) also wants a choice: Apply to this chart | all charts (kept in step)
   const mcEth=(Pa,v)=>{if(!mcAlive())return;const P=Pa||MC.P[MC.act];if(!P)return;const nv=v==null?!mcEthP(P):!!v;
     if(MC.cfg.ethAll){MC.cfg.eth=nv;MC.P.forEach(Q=>mcEthOne(Q,nv));}else mcEthOne(P,nv);mcSave();mcCtl();mcRBar();};

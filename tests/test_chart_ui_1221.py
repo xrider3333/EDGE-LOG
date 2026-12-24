@@ -363,3 +363,8 @@ def test_every_chart_goes_through_the_library_guard():
     assert HTML.count('LW.createChart(') == HTML.count('lwGuard(LW.createChart(') == 3
     g = HTML[HTML.index('const lwGuard=C=>{'):HTML.index('const splitDays=')]
     assert "N.size===1" in g and g.index("set([]);set(d);") < g.index("setVisibleLogicalRange(v)")
+
+
+def test_a_one_day_read_with_nothing_to_draw_brings_the_day_before():
+    assert "for(;k<5&&num()<150;k++)" in HTML
+    assert "else if((TFMIN[P.tf]||1)<1&&(P.bars||[]).length<150&&!P.jumped&&!MC.T)mcLoadPane(P);" in HTML
