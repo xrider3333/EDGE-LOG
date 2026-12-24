@@ -34,6 +34,7 @@ COVERS:
 The three #422 variants' sizes on a synthetic series: tests/test_noise_422_shadow.py.
 """
 import csv
+import datetime
 import json
 import os
 import sys
@@ -401,9 +402,16 @@ def _run_thread(tmp_path, monkeypatch, iterations, clock):
         "SH5": {"strategy": stub, "timeframe": "5m", "params": {}, "shadow": True},
         "SH1": {"strategy": stub, "timeframe": "1m", "params": {}, "shadow": True}})
     monkeypatch.setattr(cs, "log_history_windows", lambda *a, **k: None)
-    monkeypatch.setattr(cs.market_calendar, "is_session", lambda d: True)
-    monkeypatch.setattr(cs, "RTH_OPEN", cs._dt.time(0, 0))
-    monkeypatch.setattr(cs, "RTH_CLOSE", cs._dt.time(23, 59, 59))
+    # One fixed ordinary moment, never the real clock: past 13:00 ET on the half day of 2026-12-24 the thread rightly
+    # stopped stepping and nothing was fetched; in the last seconds before a 5m close it holds its fetch as well.
+    fixed = pd.Timestamp("2026-09-29 10:03:00", tz=cs.TZ).to_pydatetime()
+
+    class FixedDT(datetime.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return fixed.astimezone(tz) if tz else fixed.replace(tzinfo=None)
+    monkeypatch.setattr(cs, "_dt", types.SimpleNamespace(
+        datetime=FixedDT, timedelta=datetime.timedelta, time=datetime.time, date=datetime.date))
     monkeypatch.setattr(cs._time, "time", clock)
     stop = threading.Event()
     left = [iterations]

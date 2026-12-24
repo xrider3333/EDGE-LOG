@@ -873,22 +873,20 @@ def test_cloud_signal_thread_writes_ok_true_heartbeat_with_cache_write_failed_no
     live, _ = fake_live
 
     monkeypatch.setattr(cs, "_fetch_webull", lambda timeframe, log=print: _fake_fresh_bars())
-    monkeypatch.setattr(cs.market_calendar, "is_session", lambda d: True)
-    monkeypatch.setattr(cs, "RTH_OPEN", cs._dt.time(0, 0))
-    monkeypatch.setattr(cs, "RTH_CLOSE", cs._dt.time(23, 59))
-    # ... and no half day: past 13:00 ET on 2026-12-24 the thread rightly wrote "outside session hours" instead of a step
-    monkeypatch.setattr(cs.market_calendar, "session_close_et", lambda *a, **k: "16:00")
-    # the hand-off fast poll is 0.25 s since 11-04 (MANAGER #266): keep this test's
-    # "end of loop" sleep >= 1 s whatever the wall clock reads
-    # _stream_mod is a LOCAL inside the thread (imported there), never an attribute of cs, so
-    # patch the stream module itself: a run inside a real 5m hand-off window used to fast-poll
-    # (0.25 s), take a 2nd fetch=False tick and overwrite the heartbeat without the flag
+    # One fixed ordinary moment, never the real clock. The thread's loop asks it for the session, the half-day close (this
+    # test failed after 13:00 ET on 2026-12-24), the 5m hand-off window, the fetch hold before a 5m close and the length of
+    # its own end-of-loop sleep, which must be >= 1 s here (MANAGER #266, board 203).
+    fixed = datetime.datetime(2026, 9, 29, 10, 3, tzinfo=zoneinfo.ZoneInfo(cs.TZ))
+
+    class FixedDT(datetime.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return fixed.astimezone(tz) if tz else fixed.replace(tzinfo=None)
+    monkeypatch.setattr(cs, "_dt", types.SimpleNamespace(
+        datetime=FixedDT, timedelta=datetime.timedelta, time=datetime.time, date=datetime.date))
+    # the warm-up cap asks time.time(), not the thread's clock
     from api import cloud_signal_stream as _css
-    monkeypatch.setattr(_css, "in_handoff_window", lambda *a, **k: False)
-    # ... and the two other wall-clock caps on that sleep (the fetch window after a 5m close, the
-    # warm-up 20 s before one, board 203): under 1 s they too let a 2nd tick in
     monkeypatch.setattr(_css, "prewarm_sleep_cap", lambda *a, **k: 300.0)
-    monkeypatch.setattr(cs._close_fetch.CloseFetchClock, "sleep_cap", lambda *a, **k: 30.0)
 
     real_replace = cs.os.replace
     stop = threading.Event()
