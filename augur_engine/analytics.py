@@ -1492,7 +1492,53 @@ def conformal_pnl_band(pnls, alpha=0.2, cal_frac=0.5, seed=42):
             "calibrated": bool(cov is not None and abs(cov - (1 - alpha)) <= 0.07)}
 
 
-def causal_entry_test(trades, closes, cost_pts=0.0, n_sims=1000, seed=42):
+def strategy_pnl_units(mod):
+    """What a strategy file says its trade results are in: "usd", "points", or None when it says nothing
+    (module constant PNL_UNITS, see docs in book.py)."""
+    u = str(getattr(mod, "PNL_UNITS", "") or "").strip().lower()
+    return u if u in ("usd", "points") else None
+
+
+_UNITS_MIN_CORR = 0.97      # files that trade their own chart: 0.99 and more; stock baskets: 0.73 and less (12-24)
+_UNITS_MAX_REACH = 10.0     # points times size stays under this many times the market's own range (TTM #458: 6.3)
+
+
+def _usd_price_link(T):
+    """(kind, slope, intercept) that prices a move of the chart in the file's own dollars, or None.
+
+    Fitted on the file's own trades: result = intercept + slope * move, with the move either as a share of the
+    entry price (fixed money per trade) or in points (fixed contracts), whichever fits better. A file whose
+    result does not follow the chart it runs on (a basket of other stocks) has no such link."""
+    if any(len(t) < 6 or t[4] is None or t[5] is None or not float(t[4]) > 0 for t in T):
+        return None
+    y = np.array([float(t[2]) for t in T])
+    ep = np.array([float(t[4]) for t in T])
+    mv = np.array([1.0 if float(t[3]) > 0 else -1.0 for t in T]) * (np.array([float(t[5]) for t in T]) - ep)
+    best = None
+    for kind, x in (("share", mv / ep), ("points", mv)):
+        if not (np.std(x) > 0 and np.std(y) > 0):
+            continue
+        r = float(np.corrcoef(x, y)[0, 1])
+        if r >= _UNITS_MIN_CORR and (best is None or r > best[0]):
+            k, a = np.polyfit(x, y, 1)
+            best = (r, kind, float(k), float(a))
+    return best[1:] if best else None
+
+
+def _looks_like_points(T, highs, lows, cost_pts):
+    """For a file that does not name its units: no trade can make much more than the market moved while it was open."""
+    if highs is None or lows is None:
+        return False
+    H, L = np.asarray(highs, float), np.asarray(lows, float)
+    over = 0
+    for t in T:
+        a, b = max(0, int(t[0]) - 1), min(len(H), int(t[1]) + 1)
+        reach = float(H[a:b].max() - L[a:b].min()) if b > a else 0.0
+        over += abs(float(t[2])) > _UNITS_MAX_REACH * reach + abs(float(cost_pts)) + 1e-9
+    return over <= 0.02 * len(T)
+
+
+def causal_entry_test(trades, closes, cost_pts=0.0, n_sims=1000, seed=42, units="points", highs=None, lows=None):
     """Does the ENTRY RULE carry signal, or is the edge just market exposure? (board §7)
 
     Randomization test: keep each trade's direction (side) and holding length, but move
@@ -1500,7 +1546,13 @@ def causal_entry_test(trades, closes, cost_pts=0.0, n_sims=1000, seed=42):
     times to build a null of 'same bets, random timing', then read where the real total
     sits. High percentile → entry timing has genuine predictive content. Needs 5-tuple
     trades (side at t[3]). CAVEAT: random trades exit at close, not the strategy's
-    stop/target — so this isolates entry-timing/direction skill, not the exit logic."""
+    stop/target — so this isolates entry-timing/direction skill, not the exit logic.
+
+    UNITS (2026-12-24). The random trades are priced from the chart, in points. A file that reports dollars was
+    compared with those points and read 100 on every run. `units` says what t[2] is: "points" = as before;
+    "usd" = the random trades are priced in the file's own dollars (see _usd_price_link), and there is no
+    answer when the file does not trade this chart; None = the file does not say, so the trades must look like
+    points or there is no answer. No answer = None, and the card shows no line."""
     C = np.asarray(closes, float)
     nb = len(C)
     T = [t for t in trades if len(t) >= 4]
@@ -1512,12 +1564,23 @@ def causal_entry_test(trades, closes, cost_pts=0.0, n_sims=1000, seed=42):
     maxd = int(durs.max())
     if nb - maxd - 1 <= 0:
         return None
+    link = None
+    if units == "usd":
+        link = _usd_price_link(T)
+        if link is None:
+            return None
+    elif units != "points" and not _looks_like_points(T, highs, lows, cost_pts):
+        return None
     real = float(sum(float(t[2]) for t in T))           # NET (costs already in t[2])
     rng = np.random.RandomState(int(seed))
     nulls = np.empty(int(n_sims))
     for s in range(int(n_sims)):
         e = rng.randint(0, nb - maxd - 1, size=m)
-        nulls[s] = float(np.sum(sides * (C[e + durs] - C[e]))) - m * float(cost_pts)
+        move = sides * (C[e + durs] - C[e])
+        if link is None:
+            nulls[s] = float(np.sum(move)) - m * float(cost_pts)
+        else:                                            # the file's own cost sits in the intercept
+            nulls[s] = float(np.sum(link[1] * (move / C[e] if link[0] == "share" else move))) + m * link[2]
     pct = float((nulls < real).mean()) * 100.0
     return {"real_total_pts": round(real, 1),
             "null_median_pts": round(float(np.median(nulls)), 1),
@@ -1963,7 +2026,7 @@ def seasonality(arrays):
 
 def run_pills(arrays, *, champ_trades=None, cost_pts=0.0,
               instrument=None, timeframe="5m", session="rth", source=None,
-              lb_start=None, sibling=None, include_feature_select=True):
+              lb_start=None, sibling=None, include_feature_select=True, pnl_units=None):
     """Shared 'method pill' bundle — the distribution-free robustness + diagnostic
     checks that Auto-Validate layers on top of a search, so Auto-Optimize can run the
     SAME set (board §1/§2/§4/§6/§7/§8). Every entry is INFORMATIONAL — none is a gate.
@@ -1988,6 +2051,7 @@ def run_pills(arrays, *, champ_trades=None, cost_pts=0.0,
     `cost_pts`    used ONLY inside causal_entry_test (to charge its null simulations —
                   see above); it is NOT applied to `champ_trades`, which must already be
                   net before this call.
+    `pnl_units`   what t[2] is, from strategy_pnl_units(module); used only by causal_entry_test.
     `lb_start`    lockbox boundary — enables the lockbox-vs-history adversarial check.
                   Pass None (Auto-Optimize has no lockbox) to skip it.
     `sibling`     a cross-instrument sibling ticker for the lead-lag / Granger check.
@@ -2038,8 +2102,9 @@ def run_pills(arrays, *, champ_trades=None, cost_pts=0.0,
         except Exception:
             pass
         try:
-            out["causal"] = causal_entry_test(champ_trades, arrays.get("close"),
-                                              cost_pts=cost_pts)                   # §7
+            out["causal"] = causal_entry_test(champ_trades, arrays.get("close"), cost_pts=cost_pts,
+                                              units=pnl_units, highs=arrays.get("high"),
+                                              lows=arrays.get("low"))              # §7
         except Exception:
             pass
         try:

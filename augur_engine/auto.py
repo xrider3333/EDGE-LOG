@@ -2085,7 +2085,7 @@ def _run_auto_search(strategy, *, instrument=None, timeframe="5m", session="rth"
     #    exactly like a validate run. Each pill self-guards; the block never fails a run. ──
     if compute_pills and best:
         try:
-            from .analytics import run_pills
+            from .analytics import run_pills, strategy_pnl_units
             _cbp = {k: best.get(k) for k in pkeys if k in best}
             _cexf = {}
             if pass_vol:
@@ -2117,7 +2117,8 @@ def _run_auto_search(strategy, *, instrument=None, timeframe="5m", session="rth"
                         str(instrument or "").upper())
             _pill = run_pills(arrays, champ_trades=_ctrades, cost_pts=cost_pts,
                               instrument=instrument, timeframe=timeframe, session=session,
-                              source=source, lb_start=None, sibling=_sib)
+                              source=source, lb_start=None, sibling=_sib,
+                              pnl_units=strategy_pnl_units(mod))
             for _pk, _pv in (_pill or {}).items():
                 if _pv is not None:
                     out[_pk] = _pv

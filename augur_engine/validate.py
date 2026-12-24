@@ -1666,7 +1666,9 @@ def run_validate(strategy, *, instrument=None, timeframe="5m", session="rth", so
     _clk.begin("pills")
     if compute_pills:
         try:
-            from .analytics import run_pills
+            from .analytics import run_pills, strategy_pnl_units
+            from .strategies import load_strategy as _load_strategy
+            _smod = _load_strategy(strategy) if isinstance(strategy, str) else strategy
             _avarr = _full_arr if _full_arr is not None else load_master_arrays(
                 master, date_from=opt_from, date_to=date_to)
             _ftr = full.get("trades") if (champ and isinstance(full, dict)) else None
@@ -1676,7 +1678,8 @@ def run_validate(strategy, *, instrument=None, timeframe="5m", session="rth", so
             _pills = run_pills(_avarr, champ_trades=_ftr, cost_pts=cost_pts,
                                instrument=instrument, timeframe=timeframe, session=session,
                                source=source, lb_start=lb_start, sibling=_sib,
-                               include_feature_select=compute_feature_select)
+                               include_feature_select=compute_feature_select,
+                               pnl_units=strategy_pnl_units(_smod))
             adversarial = _pills.get("adversarial")
             acf = _pills.get("acf")
             tailfit = _pills.get("tailfit")

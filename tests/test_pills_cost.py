@@ -70,6 +70,7 @@ def _gross_trades(n_bars):
 def _strategy():
     mod = types.ModuleType("pills_cost_probe")
     mod.STRATEGY_NAME = "PILLS COST PROBE"
+    mod.PNL_UNITS = "points"          # made-up results, larger than the tape's own moves: the file must say so
     mod.DEFAULT_PARAMS = {"k": {"type": "int", "min": 1, "max": 2, "step": 1, "default": 1}}
 
     def run_backtest(o, h, l, cl, k=1, return_trades=False, **kw):
