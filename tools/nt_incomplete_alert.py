@@ -221,6 +221,8 @@ def pass_once(home=None, now=None, dry_run=False, send=None):
             x = parse_line(ln)
             if x:
                 d = step(st, *x)
+                if d and first:
+                    st["pushed"] = True                   # history: keeps the true start over the nights since
                 due = bool(st.get("start")) and not st.get("pushed") and (due or (d and now - x[0] <= FRESH))
         st["offset"] = off
         if first:

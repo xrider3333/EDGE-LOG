@@ -116,9 +116,10 @@ def test_every_text_keeps_the_phone_format():
 
 
 def test_first_pass_counts_a_running_outage_as_told(tmp_path):
-    (tmp_path / "nt_recover.log").write_text("\n".join(every3("2026-12-22", 7, 53, 20)) + "\n", encoding="utf-8")
+    lines = every3("2026-12-22", 7, 53, 20) + every3("2026-12-22", 14, 17, 5, NIGHT) + every3("2026-12-23", 8, 0, 20)
+    (tmp_path / "nt_recover.log").write_text("\n".join(lines) + "\n", encoding="utf-8")
     boom = lambda n, h: pytest.fail("must not send")
-    assert "told" in A.pass_once(home=str(tmp_path), now=at("2026-12-22", "08:51"), send=boom)
+    assert A.pass_once(home=str(tmp_path), now=at("2026-12-23", "08:58"), send=boom) == "down since 2026-12-22T07:53:00, told"
     add(tmp_path, every3("2026-12-28", 7, 31, 20))
     assert "told" in A.pass_once(home=str(tmp_path), now=at("2026-12-28", "08:29"), send=boom)
     add(tmp_path, every3("2026-12-28", 8, 31, 1, GOOD) + every3("2026-12-28", 9, 0, 7))
