@@ -495,6 +495,18 @@ def main():
     if not a.apply:
         log("report only (no --apply)")
         return 0
+    try:
+        return roll(a, now, target, found)
+    except Exception as e:                              # a hung bridge or restart: a due roll never ends without a note
+        if not getattr(e, "paged", False):
+            log(f"ROLL STOPPED ({type(e).__name__}: {e})")
+            page("NT roll needs attention", f"The roll to {target[1]:02d}-{target[0] % 100:02d} stopped with "
+                 f"{type(e).__name__}. Check that NinjaTrader runs and which contract the strategies show.")
+        raise
+
+
+def roll(a, now, target, found):
+    """The due roll itself: window, flat check, edit, restart, read-back. Returns the exit code."""
     if not (a.ignore_window or market_shut(now)):
         log("market open -- waiting for the halt/weekend window")
         return 0
@@ -548,6 +560,7 @@ def main():
             log(f"ROLL STOPPED HALF WAY ({type(e).__name__}: {e}); backups in {backup_dir}")
             page("NT roll needs attention", "The roll stopped half way: charts may be on the new contract, strategies "
                  f"on the old one. It tries again at the next window. Backups: {backup_dir}")
+            e.paged = True
             raise
         log(f"backups in {backup_dir}")
     finally:

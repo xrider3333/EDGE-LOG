@@ -167,5 +167,8 @@ def test_a_real_gap_on_a_stock_holiday_keeps_its_numbers(tmp_path):
     assert out["NQ"]["rth"]["bars_pct"] == 100.0 and out["ES"]["rth"]["bars"] == 0 and "ES: only 0 of 1,260" in out["warning"]
     out = CH.capture_health(day, ("NQ", "ES"), lambda i: str(early))
     assert out["NQ"]["rth"]["bars"] == 0 and out["NQ"]["eth"]["bars"] > 5000 and out["warning"]
-    out = CH.capture_health(day, ("NQ", "ES"), lambda i: str(none))
-    assert out == {"NQ": {"closed": True}, "ES": {"closed": True}, "warning": None}
+    late = tmp_path / "late.csv"                          # closed late on the evening before: still shut on purpose
+    _write(late, day, skip=lambda t: t > _ts(day - dt.timedelta(days=1), 18, 30))
+    assert CH.one_instrument(str(late), day)["eth"]["bars"] == 180
+    for p in (none, late):
+        assert CH.capture_health(day, ("NQ", "ES"), lambda i: str(p)) == {"NQ": {"closed": True}, "ES": {"closed": True}, "warning": None}

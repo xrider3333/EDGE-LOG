@@ -204,6 +204,26 @@ def test_a_bridge_that_hangs_after_the_restart_still_sends_the_note(online, monk
     assert "could not read the contracts back (TimeoutError)" in notes[0][1]
 
 
+def test_a_restart_or_a_bridge_that_hangs_never_ends_a_due_roll_without_a_note(online, monkeypatch):
+    import subprocess
+    _, index, notes = online
+
+    def slow(target):
+        raise subprocess.TimeoutExpired("nt_recover.ps1", 900)
+    monkeypatch.setattr(ro, "relaunch_and_verify", slow)
+    with pytest.raises(subprocess.TimeoutExpired):
+        ro.main()
+    assert index()[1] == 11 and [t for t, _ in notes] == ["NT roll needs attention"] and "TimeoutExpired" in notes[0][1]
+
+
+def test_an_edit_that_fails_sends_one_note(online, monkeypatch):
+    _, _, notes = online
+    monkeypatch.setattr(ro, "apply_edits", lambda *a: (_ for _ in ()).throw(OSError("disk full")))
+    with pytest.raises(OSError):
+        ro.main()
+    assert len(notes) == 1 and "half way" in notes[0][1]
+
+
 def test_a_missing_contract_of_a_closed_workspace_stops_the_roll_before_the_charts(online):
     import sqlite3
     tmp, index, notes = online

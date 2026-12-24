@@ -170,6 +170,7 @@ def one_instrument(path, day):
                 "rt_bars": int((pd.to_numeric(rth["rt"], errors="coerce").fillna(0) == 1).sum()),
                 "longest_gap_min": gap_min, "gap_start_et": gap_at},
         "eth": {"bars": int(len(df)), "expected": ETH_EXPECTED,
+                "since_midnight": int((df["time"] > _et_ts(day, "00:00")).sum()),
                 "delta_pct": _delta_pct(df),
                 # traded bars with no buy/sell split, and the longest unbroken stretch of them
                 # (10-01: the 00:00-08:20 ET overnight bars had volume but zero classification)
@@ -207,9 +208,10 @@ def capture_health(day, instruments=("NQ", "ES"), path_for=None):
             recs[inst] = one_instrument(path_for(inst), day)
         except Exception as e:                      # fail-soft: a health line never costs the report
             recs[inst] = {"error": "%s: %s" % (type(e).__name__, e)}
-    if not stocks_open and recs and all("rth" in r and not r["eth"]["bars"] for r in recs.values()):
-        # night mode keeps NinjaTrader shut on a stock holiday: nothing all day, in any market. No numbers then, or the
-        # board shows "10s capture low: delta 0%". One bar anywhere means it was on, and a gap is a real one.
+    if not stocks_open and recs and all("rth" in r and not r["eth"]["since_midnight"] for r in recs.values()):
+        # night mode keeps NinjaTrader shut on a stock holiday: nothing from midnight on, in any market (it may have closed
+        # late the evening before). No numbers then, or the board shows "10s capture low: delta 0%". One bar on the day
+        # itself means NinjaTrader was on, and a gap is a real one.
         out = {inst: {"closed": True} for inst in instruments}
         out["warning"] = None
         return out
