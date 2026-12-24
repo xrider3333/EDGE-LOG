@@ -139,3 +139,15 @@ def test_rows_already_on_real_prices_are_not_converted_twice():
     assert T.real_risks([{"entry": 100.0, "risk": 4.0}], [(0, 1, 2.0, 1, 100.0)], [4.0], basis) == ([4.0], 0)
     got, bad = T.real_risks([{"entry": 110.0, "risk": 4.4}], [(0, 1, 2.0, 1, 100.0)], [4.4], basis)
     assert got == pytest.approx([4.0]) and bad == 0
+
+
+def test_the_stop_itself_decides_when_the_row_s_risk_leaves_out_the_multiplier():
+    # ENGUQ_1M_ETH_R2_1_0: stop = entry - stop_mult x risk, the row's risk is without stop_mult
+    assert T.risk_from_levels([{"entry_bar": 0, "entry": 100.0, "stop": 87.0, "risk": 10.0}], 1) == [13.0]
+    assert T.risk_from_levels([{"entry_bar": 0, "entry": 100.0, "stop": None, "risk": 10.0}], 1) == [10.0]
+
+
+def test_a_trade_that_is_itself_still_scaled_gets_no_stop():
+    # S3 12-23: row and trade agree with each other at 110, but the bar really traded 99-101
+    basis = {"method": "ratio", "k": [1.1], "c": None, "low": [99.0], "high": [101.0]}
+    assert T.real_risks([{"entry": 110.0, "risk": 4.4}], [(0, 1, 2.0, 1, 110.0)], [4.4], basis) == ([None], 1)

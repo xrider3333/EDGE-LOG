@@ -175,6 +175,10 @@ def risk_from_levels(levels, n_trades, entry_bars=None):
             if rk is None and r.get("entry") is not None and r.get("stop") is not None:
                 rk = float(r["entry"]) - float(r["stop"])
             rk = abs(float(rk))
+            if r.get("entry") is not None and r.get("stop") is not None:
+                d = abs(float(r["entry"]) - float(r["stop"]))
+                if math.isfinite(d) and d > 0 and abs(d - rk) > 0.005 * d:
+                    rk = d                      # the stop itself decides: ENGUQ_1M_ETH_R2 puts its stop at stop_mult x risk
             out.append(rk if math.isfinite(rk) and rk > 0 else None)
         except Exception:
             out.append(None)
@@ -242,7 +246,9 @@ def real_risks(levels, trades, risks, basis, start=0):
                 ok = abs(entry - float(t[4])) <= TIE_TOL
             else:
                 ok = float(basis["low"][i]) - BAR_TOL <= entry <= float(basis["high"][i]) + BAR_TOL
-            ok = ok and k > 0 and math.isfinite(rk / k)
+            # the entry must lie in the bar's REAL range: a row and a trade that are both still scaled agree with each other (S3)
+            ok = (ok and k > 0 and math.isfinite(rk / k)
+                  and float(basis["low"][i]) - BAR_TOL <= entry <= float(basis["high"][i]) + BAR_TOL)
         except (KeyError, IndexError, TypeError, ValueError, ZeroDivisionError):
             ok = False
         out.append(rk / k if ok else None)
