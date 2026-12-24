@@ -2883,7 +2883,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='98.36';
+const VERSION='98.37';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -17356,18 +17356,18 @@ window.candleSVG=function(bars,overlays,markers,opts){
   // level crossed in the middle of a batch was never told. A look on another market, bar size or session starts afresh (chart sweep 12-24)
   // A chart that sits on a past day reads later days in as it is scrolled: old bars, nothing to tell. mcAlTold: up to where a line's crossings were told,
   // so a chart of another size that catches up later does not tell the same one again (review 12-24)
-  const mcAlTold={};const mcAlAgain=()=>{const S=MC.alSeen||{};Object.keys(S).forEach(k=>{if(/\|r-?\d+$|\|true$/.test(k))delete S[k];});};   // a stretch replayed again tells again
+  const mcAlTold={};const mcAlAgain=()=>{const S=MC.alSeen||{};Object.keys(S).forEach(k=>{if(/\|r-?\d+$|\|true$/.test(k))delete S[k];});(MC.P||[]).forEach(Q=>{Q.alSig=null;});};   // a stretch replayed again tells again; going back tells nothing, also where a bigger bar shrinks back through the line
   const mcAlerts=P=>{const B=P.bars||[],n=B.length;if(n<2)return;const b=B[n-1];if(P.jumped&&!P.hiEnd&&P.rT==null&&dayOf(b.time)<etToday()){P.alSig=null;return;}
-    const k=[P.sym,P.tf,P.rT!=null,mcEthP(P),baOn()].join('|'),was=P.alSig;P.alSig={k:k,t:b.time,h:b.high,l:b.low,c:b.close};
+    const k=[P.sym,P.tf,P.rT!=null,mcEthP(P),baOn()].join('|'),was=P.alSig;P.alSig={k:k,t:b.time,h:b.high,l:b.low,c:b.close,w:Date.now()};
     if(!was||was.k!==k||b.time<was.t||(b.time===was.t&&b.close===was.c&&b.high===was.h&&b.low===was.l))return;   // first draw, another chart, a step back, nothing new
     let i0=n-1;while(i0>0&&B[i0].time>was.t)i0--;if(B[i0].time!==was.t)i0++;i0=Math.max(1,i0);
     try{mcIAlChk(P,i0);}catch(_e){}
     const m=mcMk(P);MC.alSeen=MC.alSeen||{};
     mcDGet(m).forEach(d=>{if(d.t!=='hline'||!d.alert||d.paused)return;const v=d.p[0].v,tk=d.id+'|'+v,td=P.rT==null?mcAlTold[tk]:null;let up=false,q=null;if(td&&Date.now()-td.w<300000)return;   // one firing a crossing, not one a pane
-      for(let i=i0;i<n&&!q;i++){const x=B[i],old=x.time===was.t;if(td&&!old&&x.time<td.e)continue;const pc=old?was.c:B[i-1].close;up=pc<v;
+      for(let i=i0;i<n&&!q;i++){const x=B[i],old=x.time===was.t;if(td&&(old?td.w>=was.w:x.time<td.e))continue;const pc=old?was.c:B[i-1].close;up=pc<v;
         if(pc<v?(x.high>=v&&(!old||was.h<v||x.close>=v)):(pc>v&&x.low<=v&&(!old||was.l>v||x.close<=v)))q=x;}
       if(!q)return;if(P.rT!=null){const key=d.id+'|r'+Math.floor((MC.R.T||q.time)/300);if(MC.alSeen[key])return;MC.alSeen[key]=1;}
-      else mcAlTold[tk]={w:Date.now(),e:q.time+Math.round((TFMIN[P.tf]||1)*60)};
+      else{const R=P.M||[],z=R[R.length-1],e=Math.min(mcBarEnd(P,q.time),mcNowNy()||Infinity);mcAlTold[tk]={w:Date.now(),e:z?Math.min(e,bucket(z.t,1/60)+(P.rowSec||60)):e};}   // up to where this chart has bars: a week told on Monday must not keep Tuesday's crossing quiet
       mcRlFire(P,d,v,up,q);
       if(mcS(P).alSound)mcBeep(mcS(P).alVol);if(!mcS(P).alToast){MC.alerts=(MC.alerts||0)+1;return;}mcToast('<b>'+esc(P.sym)+'</b> crossed <b>'+v.toFixed(2)+'</b> '+(up?'upward':'downward')+' <span style="color:var(--text4)">&middot; '+mcDt(P,q.time)+(P.rT!=null?' (replay)':'')+'</span>');});};
   // one drawing on the overlay (g: the 2d context, pw / ph: the plot area)

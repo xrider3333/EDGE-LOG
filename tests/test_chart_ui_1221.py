@@ -403,7 +403,7 @@ def test_alerts_look_at_every_new_bar_not_only_the_last():
     assert "while(i0>0&&B[i0].time>was.t)i0--;" in fn and "for(let i=i0;i<n&&!q;i++)" in fn
     assert "try{mcIAlChk(P,i0);}catch(_e){}" in fn and "while(i>=i0&&!mcIAlTest(P,q,i))i--;if(i<i0)return;" in HTML   # study alerts: one note for a batch
     assert "if(P.jumped&&!P.hiEnd&&P.rT==null&&dayOf(b.time)<etToday()){P.alSig=null;return;}" in fn   # a past day read on is not news
-    assert "if(td&&!old&&x.time<td.e)continue;" in fn                          # told once, whatever the bar size
+    assert "if(td&&(old?td.w>=was.w:x.time<td.e))continue;" in fn                          # told once, whatever the bar size
     assert "was.k!==k||b.time<was.t" in fn                                  # another chart or a step back tells nothing
     assert "mcRlFire(P,d,v,up,q);" in fn and "mcDt(P,q.time)" in fn          # with the time of the bar that crossed
 
@@ -424,3 +424,8 @@ def test_go_to_a_day_outside_the_file_says_so():
 def test_a_trade_only_looked_at_is_not_kept_as_changed():
     i = HTML.index("const mcWsSnap=()=>{")
     assert "if(typeof Q.legCs!=='boolean')delete p.lc;" in HTML[i:i + 500]
+
+
+def test_a_week_told_on_monday_does_not_silence_tuesday():
+    assert "e:z?Math.min(e,bucket(z.t,1/60)+(P.rowSec||60)):e};" in HTML
+    assert "(MC.P||[]).forEach(Q=>{Q.alSig=null;});};" in HTML            # a step back in replay starts every chart afresh
