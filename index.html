@@ -2901,7 +2901,7 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'98.24',date:'2026-12-24',notes:['CHART Volume Profile Session: the box Value Area Volume (%) did nothing, no code read it. It now sets the value area, 70 % by default as in TradingView: the rows inside keep their colour, the rows outside are fainter, and a dashed line marks the value area high and low of each session. The value is saved with the chart layout. The chart sweep now clears a setting only when the drawn chart changes with it and changes back, one changed look was enough before and that hid this box.','CHART: while a chart was loading another market or bar size, the study lines of the last one stayed on the empty chart (the blue average line of MES on a chart named NQ). They now go with the candles.','CHART 1s / 10s: both open on today. 10s opened on yesterday and could not be scrolled to today; 1s said no NQ 1s bars yet on the first day of its record although thousands were there. With no bars today they open on the last day that has some.','CHART 1s / 10s: scrolling shows Sunday evening too (Monday went straight to Friday), and scrolling right past a day that is not on file no longer skips the days after it.','CHART: coming back to a bar size, a market or the browser tab reads the newest bars again. The bars on screen stay until the new ones are there and the view does not move. Before, a chart ended at the minute it was first opened until the page was reloaded. On Mondays the 1m chart of NQ and ES stopped at Sunday midnight; it now runs into Monday.']},
+const CHANGELOG=[{v:'98.24',date:'2026-12-24',notes:['CHART Volume Profile Session: the box Value Area Volume (%) did nothing, no code read it. It now sets the value area, 70 % by default as in TradingView: the rows inside keep their colour, the rows outside are fainter, and a dashed line marks the value area high and low of each session. The value is saved with the chart layout. The chart sweep now clears a setting only when the drawn chart changes with it and changes back, one changed look was enough before and that hid this box.','CHART: while a chart was loading another market or bar size, the study lines of the last one stayed on the empty chart (the blue average line of MES on a chart named NQ). They now go with the candles.','CHART 1s / 10s: both open on today. 10s opened on yesterday and could not be scrolled to today; 1s said no NQ 1s bars yet on the first day of its record although thousands were there. With no bars today they open on the last day that has some.','CHART 1s / 10s: scrolling shows Sunday evening too (Monday went straight to Friday), and scrolling right past a day that is not on file no longer skips the days after it.','CHART: coming back to a bar size, a market or the browser tab reads the newest bars again. The bars on screen stay until the new ones are there and the view does not move. Before, a chart ended at the minute it was first opened until the page was reloaded. On Mondays the 1m chart of NQ and ES stopped at Sunday midnight; it now runs into Monday.','CHART: with only the candles showing (all studies and volume hidden) a redraw could make the newest bars vanish when older ones came in. A fault in the chart library, now worked around.']},
 {v:'98.22',date:'2026-12-23',notes:['CHART: a chart that had jumped to an old day could leave that day by itself. After a jump the chart reads the newer days in the background as you scroll right; when a long stretch came in, the view was thrown ahead with it, for example from Friday 11 December 16:59 to Monday 14 December 05:38 on 10s, or from 09:35 on the 11th to the night of the 14th on 1m. On a busy PC the same fault made a click on a trade or a note end on the wrong day on the 10s and 1m charts. The view now stays on the bars it shows while newer days load. The chart sweep has two new steps (slow.js): newer days coming in, and jumps while the PC is slow.']},
 {v:'98.18',date:'2026-12-23',notes:['CHART countdown to bar close (the small clock beside the last price) read the wrong time on the bigger bar sizes: a daily bar counted to midnight, so it still showed hours left after the session had closed at 17:00, a weekly bar counted to Sunday night and a monthly bar 30 days. It now counts to the real close: 17:00 New York for futures on ETH, 16:00 on RTH and for stocks, 13:15 or 13:00 on half days, the last session of the week or month, and the last 1h, 2h and 4h bar of a session ends with that session. The note on a day that closed early had the same fault on 1h, 2h and 4h charts: it named 13:30 instead of 13:15 (or 13:00 on a holiday). Found by checking by hand the settings the sweep saw no change from; tools/chart_sweep has a new step (live.js) for the countdown and for the alert sound, volume and hide settings.']},
 {v:'98.17',date:'2026-12-23',notes:['CHART bug sweep: a market picked quickly after another could leave RTY or YM unable to open on 1m until the page was reloaded (a red trade-date-not-found line asking if the runner is awake). The first read of a market looks for the newest day its price file holds, in steps; a market picked while those steps were still running sent the later steps to the new market, and its answer was kept as the old market newest day. RTY and YM files end a few days before NQ and ES, so they were given a day they do not hold. The read now stays on the market it began with, and a newest-day mark the file no longer holds is looked up again instead of shown as an error. Found by the fast-click step of tools/chart_sweep, which now opens RTY and YM after its market flurry.']},
@@ -14606,6 +14606,17 @@ window.candleSVG=function(bars,overlays,markers,opts){
   const normT=t=>{if(t==null)return '';if(typeof t==='number'&&isFinite(t)){const d=new Date((t>1e11?t:t*1000));
       try{return d.toLocaleDateString('en-CA',{timeZone:'America/New_York'})+' '+d.toLocaleTimeString('en-GB',{timeZone:'America/New_York',hour:'2-digit',minute:'2-digit',hour12:false});}catch(_e){return '';}}
     return String(t).replace('T',' ').slice(0,19).replace(/[^0-9: -].*$/,'');};   // seconds kept (10-second bars)
+  // chart library fault (lightweight-charts 4.2.3, chart sweep 12-24): when ONE series is the only one with data and gets the same bar times
+  // again (Hide all, a new colour), the library keeps its old list of times; the next longer read then drops the newest bars from the
+  // time axis ('Value is null', candles gone). So a lone series is emptied first and the view put back. Every chart is made through here.
+  const lwGuard=C=>{const N=new Map(),rm=C.removeSeries.bind(C);C.removeSeries=q=>{N.delete(q);return rm(q);};
+    ['addCandlestickSeries','addBarSeries','addLineSeries','addAreaSeries','addBaselineSeries','addHistogramSeries'].forEach(k=>{const add=C[k].bind(C);
+      C[k]=o=>{const q=add(o),set=q.setData.bind(q);
+        q.setData=d=>{const L=d?d.length:0,p=N.get(q);
+          if(L&&p&&N.size===1&&p[0]===L&&p[1]===d[0].time&&p[2]===d[L-1].time){let v=null;const ts=C.timeScale();try{v=ts.getVisibleLogicalRange();}catch(_e){}set([]);set(d);if(v)try{ts.setVisibleLogicalRange(v);}catch(_e){}}
+          else set(d);
+          if(L)N.set(q,[L,d[0].time,d[L-1].time]);else N.delete(q);};return q;};});
+    return C;};
   const splitDays=(bars,ext)=>{const days={};
     const put=(b,isExt)=>{if(!b)return;const t=normT(b.t);if(t.length<16||!isFinite(+b.o))return;const d=t.slice(0,10),m=minOf(t);
       const D=days[d]||(days[d]={bars:[],ext:[],coarse:false,doc:null}),row={t:t,o:+b.o,h:+b.h,l:+b.l,c:+b.c,v:+b.v||0};if(b.nc)row.nc=1;if(b.av){row.av=b.av;row.rv=[row.o,row.h,row.l,row.c];row.bs=+b.bs||0;}
@@ -15400,7 +15411,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     const el=ov.querySelector('[data-lwchartel]'),th=S.th;
     ['pointerdown','wheel','touchstart'].forEach(ev=>el.addEventListener(ev,()=>{S.userAt=Date.now();if(ev!=='wheel')S.down=true;},{passive:true,capture:true}));
     S.up=()=>{S.down=false;};['pointerup','pointercancel','touchend','touchcancel'].forEach(ev=>window.addEventListener(ev,S.up,{passive:true,capture:true}));
-    const C=LW.createChart(el,{autoSize:true,
+    const C=lwGuard(LW.createChart(el,{autoSize:true,
       layout:{background:{type:'solid',color:th.bg},textColor:th.text3,fontFamily:th.font,fontSize:11,attributionLogo:false},   // the credit is our own non-clickable badge (data-lwlogo) + the footer line
       grid:{vertLines:{color:rgba(th.border,0.45)},horzLines:{color:rgba(th.border,0.45)}},
       rightPriceScale:{borderColor:th.border,scaleMargins:{top:0.08,bottom:0.24},mode:S.log?LW.PriceScaleMode.Logarithmic:LW.PriceScaleMode.Normal},
@@ -15408,7 +15419,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
       crosshair:{mode:LW.CrosshairMode.Normal,vertLine:{color:th.text5,labelBackgroundColor:th.text4},horzLine:{color:th.text5,labelBackgroundColor:th.text4}},
       localization:{priceFormatter:p=>(+p).toFixed(2)},
       handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false},
-      handleScale:{axisPressedMouseMove:{time:true,price:true},axisDoubleClickReset:true,mouseWheel:true,pinch:true}});
+      handleScale:{axisPressedMouseMove:{time:true,price:true},axisDoubleClickReset:true,mouseWheel:true,pinch:true}}));
     S.chart=C;
     S.bs=C.addBaselineSeries({baseValue:{type:'price',price:0},lineWidth:1,topLineColor:'rgba(0,0,0,0)',bottomLineColor:'rgba(0,0,0,0)',
       lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false,priceFormat:{type:'price',precision:2,minMove:0.01}});
@@ -15501,7 +15512,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     return brMemo.get(k).then(g=>{baSet(g&&g.days,baOn());return g;});};
   // the same read asked again in the background (MANAGER 12-24): the kept answer stays in use until the new one is there, and stays for good
   // when the new one fails. Panes that share a read share the new one.
-  const etOf=ms=>{try{return new Date(ms).toLocaleDateString('en-CA',{timeZone:'America/New_York'});}catch(_e){return '';}};
+  const brEtDay=ms=>{try{return new Date(ms).toLocaleDateString('en-CA',{timeZone:'America/New_York'});}catch(_e){return '';}};
   const brNewP=new Map(),brAncT={},BR_FRESH_MS=30000;
   const brNew=(p,td)=>{const k=JSON.stringify(p)+(td?'#td':'');if(brNewP.has(k))return brNewP.get(k);
     const pr=_runCmd('get_bars',td?Object.assign({},p,{agg:'td'}):p,150000).then(r=>{if(!r||r.ok===false||!Array.isArray(r.bars))throw new Error((r&&r.error)||'no bars came back');
@@ -15540,7 +15551,10 @@ window.candleSVG=function(bars,overlays,markers,opts){
         const pay=(day,R)=>({instrument:inst,timeframe:R.tf,session:R.sess,entry_time:day+' 12:00',exit_time:null,pad_sessions:R.pad});
         const tk=setInterval(()=>{try{say('<b style="color:var(--text3)">loading '+sy+' from your PC&hellip; '+Math.round((Date.now()-t0)/1000)+'s</b>');}catch(_e){}},500);
         if(one()&&brAncT[key]!==etToday())delete brAnchor[key];
-        try{if(brAnchor[key]){try{return await brGet(pay(brAnchor[key],R),R.td);}catch(e){if(!brNotIn(e))throw e;delete brAnchor[key];}}   // a newest day the file no longer holds: look for it again
+        // a one-day read with next to nothing to draw (regular hours before 09:30, just after midnight, Sunday 18:00): the day before comes along
+        const oneF=async(r,day)=>{if(!one())return r;const eth=src.ethF?!!src.ethF():brEth(),D=Object.assign({},r&&r.days),num=()=>Object.keys(D).reduce((n,d)=>n+(D[d].bars||[]).length+(eth?(D[d].ext||[]).length:0),0);
+          let d=day,k=0;for(;k<5&&num()<150;k++){d=addDay(d,-1);if(isSat(d))d=addDay(d,-1);try{Object.assign(D,(await brGet(pay(d,R),R.td)).days);}catch(e){if(!brNotIn(e))break;}}return k?{days:D}:r;};
+        try{if(brAnchor[key]){try{return await oneF(await brGet(pay(brAnchor[key],R),R.td),brAnchor[key]);}catch(e){if(!brNotIn(e))throw e;delete brAnchor[key];}}   // a newest day the file no longer holds: look for it again
           // the newest session the master holds: yesterday (or Friday), then further back in growing steps
           // 1s and 10s: from TODAY. On the first day of the 1s file nothing older was there: the chart said 'no NQ 1s bars yet' over
           // 4,000 bars (chart sweep 12-24). No bars today: the last day that has some
@@ -15550,7 +15564,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
               // a master that ends between two steps (RTY / YM ended 11-16; the step from 21 back to 34 opened on 11-02, a week short):
               // halve the gap to the newest day it holds
               while(hi-lo>1){const mid=(lo+hi)>>1,dm=brBack(base,mid);try{r=await brGet(pay(dm,R),R.td);hi=mid;at=dm;}catch(e){if(!brNotIn(e))break;lo=mid;}}
-              brAncT[key]=etToday();brAnchor[key]=at;return r;}catch(e){last=e;if(!brNotIn(e))throw e;lo=off;}}
+              brAncT[key]=etToday();brAnchor[key]=at;return await oneF(r,at);}catch(e){last=e;if(!brNotIn(e))throw e;lo=off;}}
           throw last||new Error('no bars came back');}
         finally{clearInterval(tk);}},
       // today's part again. A read less than 30 s old is given back as it is, null = no read of this chart can hold today. A new day since the
@@ -15558,7 +15572,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
       fresh:async last=>{const R=req(),inst=M()[0],key=inst+'|'+R.tf+'|'+R.sess,t=etToday(),base=brNewest(t),a=brAnchor[key]||base;
         const pay=day=>({instrument:inst,timeframe:R.tf,session:R.sess,entry_time:day+' 12:00',exit_time:null,pad_sessions:R.pad}),td=R.td;
         const get=day=>{const k=JSON.stringify(pay(day))+(td?'#td':''),at=brAt.get(k);
-          return at&&brMemo.has(k)&&(Date.now()-at<BR_FRESH_MS||(one()&&etOf(at)>day))?brMemo.get(k):brNew(pay(day),td);};   // a one-day read made after that day ended is whole
+          return at&&brMemo.has(k)&&(Date.now()-at<BR_FRESH_MS||(one()&&brEtDay(at-36e5)>day))?brMemo.get(k):brNew(pay(day),td);};   // a one-day read made an hour after that day ended is whole (the 10s import runs every 15 minutes)
         if(one()){const D={};let d=last&&last<t?last:t;   // one day a read: the rest of the last day held, then every day after it
           for(let k=0;k<8&&d<=t;k++,d=addDay(d,1)){if(isSat(d))continue;try{Object.assign(D,(await get(d)).days);}catch(e){if(!brNotIn(e))throw e;}}
           const nw=Object.keys(D).sort().pop();if(nw&&nw>(brAnchor[key]||'')){brAnchor[key]=nw;brAncT[key]=t;}return d>t?{days:D}:null;}
@@ -16088,7 +16102,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
 
   // ── DATE RANGES (TradingView bottom bar: the range picks its bar size too) and GO TO DATE ──
   const mcPaneTf=async(P,tf)=>{P.tfWas=null;P.tfAsk=null;if(P.tf===tf&&P.bars.length&&!P.jumped)return;const b=TFMIN[P.src.base]||1;if(TFMIN[tf]<b)tf=P.src.base;P.tf=tf;const ch=P.src.setTf(tf);
-    if(ch||!P.bars.length)await mcLoadPane(P);else mcDraw(P,'latest');};
+    if(ch||!P.bars.length)await mcLoadPane(P);else{mcDraw(P,'latest');mcFreshen(P,P.seq,true);}};
   // the days held decide when to stop (P.bars is only rebuilt by a draw, and these reads are quiet); a wait on a busy pane is not a step
   const mcBack=async(P,t,max,live)=>{const d=dayOf(t),ok=()=>mcAlive()&&(!live||live());
     for(let g=0,w=0;g<(max||8)&&w<900&&ok()&&!P.endLo;){const e=Object.keys(P.days).sort()[0];if(e&&e<=d)break;
@@ -16098,7 +16112,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     MC.rng=k;MC.meas=null;mcCtl();if(P.minBS&&r[2]!==0&&!MC.cfg.sync.range){P.minBS=false;try{P.chart.timeScale().applyOptions({minBarSpacing:0.3});}catch(_e){}}
     // Interval sync on: the other charts take the range's bar size too (bug sweep 12-20: only the chart clicked changed, so synced
     //   charts ended on different bar sizes after 1D / 5D / 1M ...)
-    if(MC.cfg.sync.tf&&mcCnt()>1)MC.P.forEach(Q=>{if(Q===P||Q.tf===r[1]||!TFMIN[r[1]]||TFMIN[r[1]]<(TFMIN[Q.src.base]||1))return;Q.tfWas=null;Q.tfAsk=null;Q.tf=r[1];const ch=Q.src.setTf(r[1]);if(!Q.chart)return;if(ch)mcLoadPane(Q);else mcDraw(Q,'latest');});
+    if(MC.cfg.sync.tf&&mcCnt()>1)MC.P.forEach(Q=>{if(Q===P||Q.tf===r[1]||!TFMIN[r[1]]||TFMIN[r[1]]<(TFMIN[Q.src.base]||1))return;Q.tfWas=null;Q.tfAsk=null;Q.tf=r[1];const ch=Q.src.setTf(r[1]);if(!Q.chart)return;if(ch)mcLoadPane(Q);else{mcDraw(Q,'latest');mcFreshen(Q,Q.seq,true);}});
     await mcPaneTf(P,r[1]);if(mcAlive()&&P.chart&&P.jumped)await mcLoadPane(P);mcSave();mcCtl();mcLayApply();if(!mcAlive()||!P.bars.length)return;
     // Time sync on (and Date range sync off): the other panes follow to this pane's right edge (after a Go to date they stayed on the old day)
     const tsy=()=>{if((MC.cfg.sync.time||MC.cfg.sync.range)&&mcCnt()>1)setTimeout(()=>{if(!mcAlive()||!P.chart||!(P.bars||[]).length)return;const q=P.rangeR;P.lr=(q&&q.at===P.rangeAt)?{from:q.from,to:q.to}:{from:0,to:P.bars.length+3};mcTimeSync(P);},380);};   // the view just asked for (the chart reports it a frame late)
@@ -16140,7 +16154,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
       const put=()=>{P.cmpB=agg(mcRows({days:D,eth:mcEthP(P)}),Math.max(n,b));mcCmpDraw(P);mcRo(P,null);};put();mcInfo2('compare: '+sym+' on pane '+(P.i+1));
       // then the earlier sessions the pane shows (drawn as each one comes in)
       const first=()=>Object.keys(D).sort()[0],want=Object.keys(P.days||{}).sort()[0];
-      for(let k=0;k<4&&src.more&&want&&first()&&first()>want;k++){const r=await src.more({},first());if(!mcAlive()||P.cmpKey!==key)return;const R=(r&&r.days)||{},add=Object.keys(R).filter(d=>!D[d]&&(R[d].bars||[]).length);if(!add.length)break;add.forEach(d=>{D[d]=R[d];});put();}
+      for(let k=0;k<4&&src.more&&want&&first()&&first()>want;k++){const r=await src.more({},first());if(!mcAlive()||P.cmpKey!==key)return;const R=(r&&r.days)||{},add=Object.keys(R).filter(d=>!D[d]&&((R[d].bars||[]).length||(R[d].ext||[]).length));if(!add.length)break;add.forEach(d=>{D[d]=R[d];});put();}
       return;}
     catch(e){if(P.cmpKey!==key)return;P.cmpB=[];mcInfo2('compare '+sym+': no bars came back ('+String(e&&e.message||e)+')');}
     if(mcAlive()&&P.chart&&P.cmpKey===key){mcCmpDraw(P);mcRo(P,null);}};
@@ -18428,11 +18442,11 @@ window.candleSVG=function(bars,overlays,markers,opts){
     const LW=MC.LW,th=MC.th,d=document.createElement('div');d.setAttribute('data-mcsubk',k);
     d.style.cssText='position:relative;flex:1 1 0;min-height:0;border-top:1px solid var(--border)';
     const ro=document.createElement('div');ro.style.cssText='position:absolute;left:6px;top:2px;z-index:5;pointer-events:none;font-size:10.5px;line-height:14px;color:var(--text4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 84px);text-shadow:0 0 3px var(--bg1)';d.appendChild(ro);
-    const C=LW.createChart(d,{autoSize:true,layout:{background:mcBg(mcS(P)),textColor:th.text3,fontFamily:th.font,fontSize:10,attributionLogo:false},
+    const C=lwGuard(LW.createChart(d,{autoSize:true,layout:{background:mcBg(mcS(P)),textColor:th.text3,fontFamily:th.font,fontSize:10,attributionLogo:false},
       grid:{vertLines:{color:rgba(th.border,0.4)},horzLines:{color:rgba(th.border,0.25)}},rightPriceScale:{borderColor:th.border,minimumWidth:72,scaleMargins:{top:0.12,bottom:0.08}},
       timeScale:{borderColor:th.border,timeVisible:true,secondsVisible:false,rightOffset:6,barSpacing:6,minBarSpacing:0.3,shiftVisibleRangeOnNewBar:false,visible:false},
       crosshair:{mode:LW.CrosshairMode.Normal,vertLine:{color:th.text5,labelBackgroundColor:th.text4},horzLine:{color:th.text5,labelBackgroundColor:th.text4}},
-      handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false},kineticScroll:{mouse:true,touch:true},handleScale:{axisPressedMouseMove:{time:true,price:true},mouseWheel:true,pinch:true}});
+      handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false},kineticScroll:{mouse:true,touch:true},handleScale:{axisPressedMouseMove:{time:true,price:true},mouseWheel:true,pinch:true}}));
     mcScl(C);if(P.sl)mcSideSet(C,true);C.applyOptions(mcFmtOpts(P));
     const pf={type:'price',precision:2,minMove:0.01},L=(c)=>C.addLineSeries({color:c,lineWidth:1.5,lastValueVisible:true,priceLineVisible:false,crosshairMarkerVisible:false,priceFormat:pf});
     const S={};if(k==='rsi'){S.a=L('#7e57c2');[70,30].forEach(v=>S.a.createPriceLine({price:v,color:rgba(th.text4,0.55),lineWidth:1,lineStyle:2,axisLabelVisible:true}));}
@@ -18545,7 +18559,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     mcExtL(P);P.cs.setMarkers(mk.map(m=>({time:m.time,position:m.position,shape:m.shape,color:mcCol(m.color),text:small?'':m.text,size:m.size||1})).concat((P.lsrMk||[]).map(m=>Object.assign({},m,{color:mono()?th.text3:(m.color==='red'?'#FF0000':'#08998a')}))).sort((a,b)=>a.time-b.time));
   };
   const mcDraw=(P,keep)=>{const t0=performance.now();try{return mcDraw0(P,keep);}finally{P.drawMs=performance.now()-t0;}};
-  const mcDraw0=(P,keep)=>{if(!P.chart)return;if(P.wipeL)mcUnwipe(P);const n=TFMIN[P.tf]||1,ts0=P.chart.timeScale();P.quiet=Date.now()+220;
+  const mcDraw0=(P,keep)=>{if(!P.chart)return;if(P.wipeL)mcUnwipe(P);const n=TFMIN[P.tf]||1,ts0=P.chart.timeScale(),onLat=P.latAt!=null&&P.latAt===P.rangeAt;P.quiet=Date.now()+220;
     let lr=null;const nBars=(P.bars||[]).length,first=(P.bars&&P.bars.length)?P.bars[0].time:null;try{lr=ts0.getVisibleLogicalRange();}catch(_e){}
     {const q=P.rangeR,age=q?Date.now()-q.at:0;if(q&&q.at===P.rangeAt&&(age<300||(age<3000&&(P.lrAt||0)<q.at))&&!((P.userAt||0)>q.at))lr={from:q.from,to:q.to};}   // a view set moments ago is not in the chart yet (a second draw in the same tick read a stale one and landed days off)
     P.M=mcRows(P);P.rowSec=mcRowSec(P.M);P.all=agg(P.M,n);
@@ -18605,11 +18619,11 @@ window.candleSVG=function(bars,overlays,markers,opts){
         Object.keys(by).forEach(d=>{const i0=snap(P.bars,ts(d,ANCHOR)),e=snap(P.bars,ts(d,960)-1);if(i0==null||e==null||dayOf(P.bars[i0].time)!==d)return;P.orbs.push({h:by[d].h,l:by[d].l,i0:i0,iEnd:e});});}}
     P.dirty=true;
     try{if(P.bars.length&&ts0.getVisibleLogicalRange()==null&&ts0.width()>0)P.cs.setData(P.cs.data().slice());}catch(_e){}   // emptying every other series at once (Hide all) could leave the chart with no time axis: blank pane until something redrew the bars
-    if(keep==='shift'&&lr&&first!=null){const k=P.bars.findIndex(b=>b.time>=first);if(k>0||(k===0&&P.bars.length>nBars))mcRange(P,lr.from+k,lr.to+k);}
+    if(keep==='shift'&&lr&&first!=null){const k=P.bars.findIndex(b=>b.time>=first);if(k>0||(k===0&&P.bars.length>nBars)){mcRange(P,lr.from+k,lr.to+k);if(onLat)P.latAt=P.rangeAt;}}
       // k === 0 with more bars = newer days came in at the right (mcFwd). The chart library holds the view by its distance to the last bar and
       // cuts that distance at the OLD bar count, so a stretch longer than what lay left of the view threw it days ahead (chart sweep 12-23)
     else if(keep==='stay'&&lr)mcRange(P,lr.from,lr.to);
-    else if(keep==='latest'||!lr){if(!P.el.clientWidth)P.needView=true;const L=P.bars.length,w=mcPh()?70:(mcCnt()===1?150:(P.i===0&&(MC.cfg.lay==='5'||MC.cfg.lay==='3')?130:90));mcRange(P,L-w,L+5);}
+    else if(keep==='latest'||!lr){if(!P.el.clientWidth)P.needView=true;const L=P.bars.length,w=mcPh()?70:(mcCnt()===1?150:(P.i===0&&(MC.cfg.lay==='5'||MC.cfg.lay==='3')?130:90));mcRange(P,L-w,L+5);P.latAt=P.rangeAt;}   // latAt: this view is the newest stretch and nothing has moved it since
     mcRo(P,null);mcMsg(P);try{mcAlerts(P);}catch(_e){}};
 
   const mcAxTags=(P,g,W,pw)=>{const L=P.axT||[];if(!L.length||W-pw<20)return;g.save();g.setLineDash([]);g.font='11px '+MC.th.font;g.textAlign='left';g.textBaseline='middle';
@@ -18663,7 +18677,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
   const mcWatch=()=>{if(!mcAlive())return;MC.sGen=(MC.sGen|0)+1;const tw=performance.now();if(mcPf.last&&tw-mcPf.last<1000){mcPf.fr[mcPf.fi]=tw-mcPf.last;mcPf.fi=(mcPf.fi+1)%600;if(mcPf.fn<600)mcPf.fn++;}mcPf.last=tw;let pnt=false;
     MC.P.forEach(P=>{if(!P.chart||P.el.style.display==='none')return;try{
       if(P.fwdWant&&!P.pend&&!P.busy)mcFwdChk(P,P.lr,Date.now());
-      if(P.pend){const nw=Date.now(),l0=P.lr;if((P.bars||[]).length<6000||(!MC.ptr&&nw-(P.lrAt||0)>140)||(l0&&l0.from<2)){P.pend=false;const pk=P.pendK;P.pendK=null;mcDraw(P,pk||'shift');}}
+      if(P.pend){const nw=Date.now(),l0=P.lr;if((P.bars||[]).length<6000||(!MC.ptr&&nw-(P.lrAt||0)>140)||(l0&&l0.from<2)){P.pend=false;const pk=P.pendK;P.pendK=0;mcDraw(P,pk&&P.latAt===P.rangeAt&&(P.userAt||0)<pk?'latest':'shift');}}
       const lr=P.lr,B=P.bars||[];
       P.cw=P.el.clientWidth;P.chh=P.el.clientHeight;
       const sig=[lr?lr.from.toFixed(2):'',lr?lr.to.toFixed(2):'',B.length?P.cs.priceToCoordinate(B[B.length-1].close):'',P.cw,P.chh,P.chart.priceScale('right').width(),P.cdLive?Math.floor(Date.now()/1000):''].join('|');
@@ -18742,7 +18756,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
           put(r);mcCtl();}
         clearInterval(tk);Q.jumpD=null;if(!mcHasDay(Q.days,d)){Q.jumpMiss=d;if(!note)note='no '+esc(Q.sym)+' '+Q.tf+' bars on '+d+': nearest day shown';}
         mcDraw(Q,direct?'latest':'stay');if(note)mcNote(Q,'<b style="color:var(--text3)">'+note+'</b>',7000);else mcMsg(Q);
-        if((Q.bars||[]).length){Q.noJump=true;try{done();}finally{Q.noJump=false;}}mcInfo();if(direct)mcHvFill(Q,Q.seq);}
+        if((Q.bars||[]).length){Q.noJump=true;try{done();}finally{Q.noJump=false;}}mcInfo();if(direct)mcHvFill(Q,Q.seq);mcFreshen(Q,Q.seq);}
       catch(e){if(!live())return;clearInterval(tk);Q.jumpD=null;
         mcNote(Q,'<span style="color:var(--red)">'+esc(Q.sym)+' '+Q.tf+' '+d+' did not load ('+esc(String(e&&e.message||e).slice(0,90))+')</span><br>click the bar again to retry',10000);}})();};
   const mcCentre=(Q,t,w0)=>{if(!Q.chart||!(Q.bars||[]).length)return;if(mcOut(Q,t)){const c0=Q.lr,ww=c0?c0.to-c0.from:0;mcJumpLoad(Q,t,()=>mcCentre(Q,t,ww));return;}
@@ -18762,18 +18776,18 @@ window.candleSVG=function(bars,overlays,markers,opts){
     mcVis().forEach(Q=>{if(Q!==P&&!shows(Q))mcTShow(Q,t);});};
 
   // reset view with Time sync on: every pane back on its latest bars (the others stayed where a zoom / scroll had put them)
-  const mcNav=(P,k)=>{if(!P.chart)return;const T=P.chart.timeScale(),lr=T.getVisibleLogicalRange();if(k==='x'){(MC.cfg.sync.time?mcVis():[P]).forEach(Q=>{if(!Q.chart)return;if(Q.jumped||Q.tfWas){if(Q.tfWas){Q.tf=Q.tfWas;Q.tfWas=null;Q.src.setTf(Q.tf);mcCtl();}mcLoadPane(Q);}else if(Q===P||Q.rT==null){mcDraw(Q,'latest');if(MC.T&&Q.rT==null)mcTView(Q);}});return;}if(k==='m'){mcCmd(P,'max');return;}if(!lr)return;const w=lr.to-lr.from;P.userAt=Date.now();P.userMv=Date.now();
+  const mcNav=(P,k)=>{if(!P.chart)return;const T=P.chart.timeScale(),lr=T.getVisibleLogicalRange();if(k==='x'){(MC.cfg.sync.time?mcVis():[P]).forEach(Q=>{if(!Q.chart)return;if(Q.jumped||Q.tfWas){if(Q.tfWas){Q.tf=Q.tfWas;Q.tfWas=null;Q.src.setTf(Q.tf);mcCtl();}mcLoadPane(Q);}else if(Q===P||Q.rT==null){mcDraw(Q,'latest');if(MC.T&&Q.rT==null)mcTView(Q);mcFreshen(Q,Q.seq,true);}});return;}if(k==='m'){mcCmd(P,'max');return;}if(!lr)return;const w=lr.to-lr.from;P.userAt=Date.now();P.userMv=Date.now();
     if(k==='zo'||k==='zi'){const f=k==='zo'?1.25:0.8,nw=Math.max(10,w*f);T.setVisibleLogicalRange({from:lr.to-nw,to:lr.to});}else{const d=w*0.2*(k==='l'?-1:1);T.setVisibleLogicalRange({from:lr.from+d,to:lr.to+d});}P.dirty=true;};
   const mcMake=P=>{if(P.chart||!MC.LW)return;const LW=MC.LW,th=MC.th,el=P.el.querySelector('[data-mcch]');P.chEl=el;
     {const nv=P.el.querySelector('[data-mcnav]');if(nv&&!nv.__on){nv.__on=1;nv.addEventListener('click',e=>{const b=e.target.closest('[data-mcnavk]');if(!b)return;e.stopPropagation();if(MC.act!==P.i)mcAct(P.i);mcNav(P,b.getAttribute('data-mcnavk'));});nv.addEventListener('pointerdown',e=>e.stopPropagation());}}
-    const C=LW.createChart(el,{autoSize:true,
+    const C=lwGuard(LW.createChart(el,{autoSize:true,
       layout:{background:{type:'solid',color:th.bg},textColor:th.text3,fontFamily:th.font,fontSize:10.5,attributionLogo:false},
       grid:{vertLines:{color:rgba(th.border,0.4)},horzLines:{color:rgba(th.border,0.4)}},
       rightPriceScale:{borderColor:th.border,scaleMargins:{top:0.12,bottom:0.2},mode:LW.PriceScaleMode.Normal},
       timeScale:{borderColor:th.border,timeVisible:true,secondsVisible:false,rightOffset:6,barSpacing:6,minBarSpacing:0.3,shiftVisibleRangeOnNewBar:false},
       crosshair:{mode:LW.CrosshairMode.Normal,vertLine:{color:th.text5,labelBackgroundColor:th.text4},horzLine:{color:th.text5,labelBackgroundColor:th.text4}},
       handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false},kineticScroll:{mouse:true,touch:true},
-      handleScale:{axisPressedMouseMove:{time:true,price:true},axisDoubleClickReset:true,mouseWheel:true,pinch:true}});
+      handleScale:{axisPressedMouseMove:{time:true,price:true},axisDoubleClickReset:true,mouseWheel:true,pinch:true}}));
     mcScl(C);if(P.sl)mcSideSet(C,true);P.gsS={};P.chart=C;
     // debug: window._mcTrace=1 in the console logs every programmatic view move of a pane and who asked (owner sync reports)
     try{const T=C.timeScale(),o=T.setVisibleLogicalRange.bind(T);T.setVisibleLogicalRange=r=>{if(window._mcTrace)try{console.log('[mcmove] pane '+P.i+' '+P.tf+' '+JSON.stringify(r)+' '+String(new Error().stack||'').split('\n').slice(2,7).map(x=>x.trim()).join(' < '));}catch(_e){}return o(r);};}catch(_e){}
@@ -18890,7 +18904,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     const D=(g&&g.days)||{},ks=Object.keys(D).sort(),last=Object.keys(P.days).sort().pop();let ch=0;
     if(last&&ks.length&&ks[0]<=last)ks.forEach(d=>{const q=D[d];if(d>=last&&((q.bars||[]).length||(q.ext||[]).length)&&mcDaySig(q)!==mcDaySig(P.days[d])){P.days[d]=q;ch++;}});
     if(c&&P.cmpS&&P.cmpKey){const q=mcCmpSig(c);if(q!==P.cmpSig)mcCmpLoad(P,P.cmpKey);}   // its line stays until the new one is set
-    if(ch){P.pendK=ld&&!((P.userAt||0)>=t0)&&t0-(P.kpAt||0)>15000?'latest':null;P.pend=true;}mcFreshen.n=(mcFreshen.n|0)+(ch?1:0);return ch;};
+    if(ch){P.pendK=ld?t0:0;P.pend=true;}mcFreshen.n=(mcFreshen.n|0)+(ch?1:0);return ch;};
   const mcFreshAll=()=>{if(document.hidden||!mcAlive())return Promise.resolve([]);return Promise.all(mcVis().filter(P=>P.loaded&&!P.busy).map(P=>mcFreshen(P,P.seq)));};
   window._mcFresh=mcFreshAll;   // test hook
   const mcLoadPane0=async P=>{if(!P.chart)return;P.seq=(P.seq||0)+1;const seq=P.seq,rn=P.rtN|0;P.rtN=0;if(P.rtT){clearTimeout(P.rtT);P.rtT=null;}
@@ -18913,7 +18927,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     if(MC.T&&MC.T.own0&&!P.src.own&&!(await mcTBasis(P,got))){if(!mcAlive()||P.seq!==seq)return;P.src=mcOwnSrc(MC.T,P.sym);if((TFMIN[P.tf]||1)<(TFMIN[P.src.base]||1))P.tf=P.src.base;P.busy=false;try{mcCtl();}catch(_e){}return mcLoadPane(P);}   // another price basis: the trade's own bars
     if(!mcAlive()||P.seq!==seq)return;P.busy=false;P.loaded=true;const D=(got&&got.days)||{};Object.keys(D).forEach(d=>{P.days[d]=D[d];});
     if(MC.R.on&&mcFollows(P))P.rT=MC.R.T;else if(!MC.R.on)P.rT=null;
-    const fin=()=>{P.pendK=null;mcDraw(P,'latest');mcFreshen(P,seq,true);if(MC.T&&P.rT==null)mcTView(P);if(P.rT!=null)mcRView(P,'force');mcInfo();mcTop(P,seq).then(()=>mcHvFill(P,seq)).then(()=>{try{mcPreIdle();}catch(_e){}});};
+    const fin=()=>{P.pendK=0;mcDraw(P,'latest');mcFreshen(P,seq,true);if(MC.T&&P.rT==null)mcTView(P);if(P.rT!=null)mcRView(P,'force');mcInfo();mcTop(P,seq).then(()=>mcHvFill(P,seq)).then(()=>{try{mcPreIdle();}catch(_e){}});};
     if(mcHeld()){mcHeld.n=(mcHeld.n|0)+1;mcHoldQ.push(()=>{if(mcAlive()&&P.seq===seq&&P.chart){mcHeld.ran=(mcHeld.ran|0)+1;fin();mcIdlePing();}});}else fin();};
   window._mcHeld=()=>({held:mcHeld.n|0,ran:mcHeld.ran|0});   // test hook: draws held on the way into an item, and how many of them ran after all (the rest were read again)
   // a 30m / 4h / daily pane wants some history: read back a few sessions more
@@ -19002,14 +19016,14 @@ window.candleSVG=function(bars,overlays,markers,opts){
       // (a chart showing the newest bar opens on the newest bar again; a jumped pane holds a past stretch, its last bar is not the newest)
       const kt=P.kpTok=(P.kpTok||0)+1;const keep=()=>{if(P.kpTok!==kt)return;P.kpAt=Date.now();if(le)mcLeftAt(P,le.t,le.w);else if(kp)mcKeepAt(P,kp.t,kp.span);};   // P.kpTok: a jump to a note / trade drops the keep (cnGo)   // P.kpAt: mcTop then keeps the view
       P.tf=tf;const ch=P.src.setTf(tf);if(!P.chart)return;
-      if(ch){const pr=mcLoadPane(P);if((le||kp)&&pr&&pr.then)pr.then(keep);}else{mcDraw(P,'latest');if(P.rT!=null)mcRView(P,'force');else keep();const q=P.seq;mcTop(P,q).then(()=>mcHvFill(P,q));}});
+      if(ch){const pr=mcLoadPane(P);if((le||kp)&&pr&&pr.then)pr.then(keep);}else{mcDraw(P,'latest');if(P.rT!=null)mcRView(P,'force');else keep();const q=P.seq;mcFreshen(P,q,true);mcTop(P,q).then(()=>mcHvFill(P,q));}});
     mcSave();mcLayApply();mcCtl();mcInfo();mcRBar();};
   const mcLay=k=>{if(!MC_N[k]||!mcAlive())return;if(MC.R.on&&MC.R.lead>=MC_N[k])mcRStop();MC.cfg.lay=k;mcLayApply();mcCtl();mcSave();mcInfo();
     // a pane that comes back takes the synced market / size
     mcVis().forEach(P=>{if(!P.chart)return;if(MC.cfg.sync.sym&&P.sym!==MC.P[MC.act].sym){mcSetSym(MC.P[MC.act].sym);}});};
   const mcSync=k=>{if(!mcAlive())return;MC.cfg.sync[k]=!MC.cfg.sync[k];const A=MC.P[MC.act];
     if(k==='sym'&&MC.cfg.sync.sym){MC.cfg.sync.sym=false;MC.P.forEach(P=>{if(P!==A&&P.sym!==A.sym){P.src.setSym(A.sym);P.sym=P.src.symbol;const b=TFMIN[P.src.base]||1;if((TFMIN[P.tf]||1)<b)P.tf=P.src.base;P.src.setTf(P.tf);if(P.chart)mcLoadPane(P);}});MC.cfg.sync.sym=true;}
-    if(k==='tf'&&MC.cfg.sync.tf){MC.cfg.sync.tf=false;const tf=A.tf;MC.P.forEach(P=>{const b=TFMIN[P.src.base]||1;if(P===A||P.tf===tf||TFMIN[tf]<b)return;P.tf=tf;const ch=P.src.setTf(tf);if(!P.chart)return;if(ch)mcLoadPane(P);else{mcDraw(P,'latest');mcTop(P,P.seq);}});MC.cfg.sync.tf=true;}
+    if(k==='tf'&&MC.cfg.sync.tf){MC.cfg.sync.tf=false;const tf=A.tf;MC.P.forEach(P=>{const b=TFMIN[P.src.base]||1;if(P===A||P.tf===tf||TFMIN[tf]<b)return;P.tf=tf;const ch=P.src.setTf(tf);if(!P.chart)return;if(ch)mcLoadPane(P);else{mcDraw(P,'latest');mcFreshen(P,P.seq,true);mcTop(P,P.seq);}});MC.cfg.sync.tf=true;}
     if(k==='time'&&MC.cfg.sync.time){A.userAt=Date.now();mcTimeSync(A);if(MC.R.on)mcRApply('first');}
     if(k==='range'&&MC.cfg.sync.range){A.userAt=Date.now();mcTimeSync(A);}
     if(k==='range'&&!MC.cfg.sync.range)MC.P.forEach(Q=>{if(Q.minBS&&Q.chart){Q.minBS=false;try{Q.chart.timeScale().applyOptions({minBarSpacing:0.3});}catch(_e){}}});

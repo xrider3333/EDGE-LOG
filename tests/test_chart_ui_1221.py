@@ -254,7 +254,7 @@ def test_the_sweep_shows_every_setting_somewhere():
 
 def test_newer_days_coming_in_keep_the_view():
     # mcFwd appends newer days with keep 'shift' and k === 0: no range was set, the library cut its offset at the old bar count
-    assert "if(k>0||(k===0&&P.bars.length>nBars))mcRange(P,lr.from+k,lr.to+k);}" in HTML
+    assert "if(k>0||(k===0&&P.bars.length>nBars)){mcRange(P,lr.from+k,lr.to+k);if(onLat)P.latAt=P.rangeAt;}}" in HTML
     i = HTML.index("const mcDraw0=(P,keep)=>")
     blk = HTML[i:i + 3000]
     assert blk.index("nBars=(P.bars||[]).length") < blk.index("P.bars=P.all")
@@ -345,9 +345,21 @@ def test_todays_bars_are_read_again_on_return_and_never_from_zoom_or_pan():
     f = HTML[HTML.index('const mcFreshen=async(P,seq,ld)=>{'):HTML.index('const mcFreshAll=')]
     assert "MC.T||MC.R.on||P.rT!=null" in f and "P.seq!==seq" in f
     assert "P.pend=true" in f and "mcDraw(" not in f and "P.busy" not in f and "setData" not in f   # behind the bars on screen, drawn by the frame watcher
-    # asked from two places only: the end of a load, and the browser tab coming back
-    assert HTML.count("mcFreshen(P,") == 2 and HTML.count("mcFreshAll()") == 1
-    assert "const fin=()=>{P.pendK=null;mcDraw(P,'latest');mcFreshen(P,seq,true);" in HTML
+    # asked at the end of a load or a jump, on a size change that needs no load (5m / 15m share a read), on Reset view and when the tab comes back
+    assert HTML.count("mcFreshen(Q,Q.seq)") == 1 and HTML.count("mcFreshAll()") == 1
+    assert "else{mcDraw(P,'latest');mcFreshen(P,P.seq,true);}};" in HTML and "else keep();const q=P.seq;mcFreshen(P,q,true);" in HTML
+    z = HTML[HTML.index('const mcRgMove=(P,lr)=>{'):]
+    z = z[:z.index('\n  const ')]
+    assert 'mcMore(P)' in z and 'mcFresh' not in z   # zoom and pan read older bars only
+    assert "const fin=()=>{P.pendK=0;mcDraw(P,'latest');mcFreshen(P,seq,true);" in HTML
     assert "if(!document.hidden&&mcAlive()){cnPull(false);mcFreshAll();}" in HTML
     n = HTML[HTML.index('const brNew=(p,td)=>{'):HTML.index('const brNotIn=')]
     assert n.index("throw new Error(") < n.index("brMemo.delete(k)")   # a failed read leaves the kept answer in place
+    # the refresh goes on to the newest bar only while nothing (hand, note, trade, sync, range button) has moved the view since the load drew it
+    assert "mcDraw(P,pk&&P.latAt===P.rangeAt&&(P.userAt||0)<pk?'latest':'shift');" in HTML
+
+
+def test_every_chart_goes_through_the_library_guard():
+    assert HTML.count('LW.createChart(') == HTML.count('lwGuard(LW.createChart(') == 3
+    g = HTML[HTML.index('const lwGuard=C=>{'):HTML.index('const splitDays=')]
+    assert "N.size===1" in g and g.index("set([]);set(d);") < g.index("setVisibleLogicalRange(v)")
