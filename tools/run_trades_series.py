@@ -204,10 +204,22 @@ def fresh_plans():
         cache.clear()
 
 
-def stop_basis(mod, arrays, log=None, params=None):
+def planned(mod, arrays, params):
+    """`arrays` with the engine's own plan for these settings already in them. An evaluator built on that keeps the plan;
+    built on bare arrays it asks again with EMPTY settings, and then a lockbox run's levels rows can stand on other
+    prices than its trades (the engine's memory does not help: its key can change once the file's code has run)."""
+    try:
+        from augur_engine import rolls
+        return rolls.apply_plan(arrays, rolls.plan_for(mod, arrays, getattr(mod, "__file__", None), dict(params or {})))
+    except (ImportError, AttributeError):
+        return arrays
+
+
+def stop_basis(mod, arrays, log=None, params=None, seen=None):
     """What puts this file's levels rows back on raw prices, per bar: {method, k (divide), c (subtract), low, high}.
     `params` = the settings the TRADES were replayed with: best_params for a lockbox / forward / later-period list. None
     for walk-forward folds, because the walk-forward itself picks its method with empty settings (auto.make_slice_evaluator).
+    `seen` = the planned() arrays the levels rows were read from, when the caller has them: no second question then.
     Works on whichever engine is loaded; one with no roll plan (before 2026-10-08) ran on the raw tape. When the plan
     cannot be read the basis stays raw, and rows that are not raw then fail their tie - never a guess."""
     import numpy as np
@@ -220,8 +232,9 @@ def stop_basis(mod, arrays, log=None, params=None):
     except (ImportError, AttributeError):
         return out
     try:
-        pl = (apply_plan(arrays, plan_for(mod, arrays, getattr(mod, "__file__", None), dict(params or {}))).get("meta")
-              or {}).get("roll_plan") or {}
+        if seen is None:
+            seen = apply_plan(arrays, plan_for(mod, arrays, getattr(mod, "__file__", None), dict(params or {})))
+        pl = (seen.get("meta") or {}).get("roll_plan") or {}
     except Exception as e:
         out["method"] = "raw (plan not read: %s)" % type(e).__name__
         if log:
@@ -232,7 +245,26 @@ def stop_basis(mod, arrays, log=None, params=None):
             out.update(method="ratio", k=np.asarray(pl["kc"], dtype="float64"))
         elif pl.get("method") == "difference" and pl.get("sc") is not None:
             out.update(method="difference", c=np.asarray(pl["sc"], dtype="float64"))
+        if out["method"] != "raw":
+            # a bar a switch falls inside holds two contracts. An entry at its open comes back in the NEW one's price
+            # (14 Dec 2026 11:30: 26,766.25, raw bar 26,487.50 to about 26,682), so the rebuilt bar counts as real too
+            view = rolls.raw_view(seen)
+            out.update(low=np.minimum(out["low"], np.asarray(view["low"], dtype="float64")),
+                       high=np.maximum(out["high"], np.asarray(view["high"], dtype="float64")))
     return out
+
+
+def same_prices(stamp, basis):
+    """Did the trades run on the prices the stops are put back from? -> None when they did, else the reason. An adjusted
+    master is stamped 'difference' too, but nothing is adjusted on the fly there: its trades and its levels rows both
+    stand on that file's own prices, which is what stop_basis calls raw."""
+    ran = (stamp or {}).get("signal_method")
+    if not ran:
+        return None
+    if ran != "raw" and not str((stamp or {}).get("calendar") or "").endswith("-adjusted signals"):
+        ran = "raw"
+    got = str(basis["method"]).split(" ")[0]
+    return None if got == ran else "the trades ran on %s prices, the stops on %s" % (ran, basis["method"])
 
 
 # files whose levels row reports risk WITHOUT the stop multiplier (stop = entry - stop_mult x risk). Named, not guessed from
@@ -644,6 +676,9 @@ def _replay_on(plan, mod, arrays, folds, params_list, levels, mult, eth, log):
                 break
         ok, info = verify_chain(matches, mult, ((plan.get("_wf_net"))))
         if len(matches) == len(folds) and ok:
+            # NO params here, on purpose: the walk-forward itself picks raw or adjusted prices with EMPTY settings
+            # (auto.make_slice_evaluator -> plan_for(..., {})), one answer for all folds. A fold's own settings would
+            # put a flat-stop fold's stops on raw prices its trades never ran on (#505, #544, #554).
             basis = stop_basis(mod, arrays, log) if levels else None
             tally = {}
             trades, rsrc = _trades_from(raw, index, eth, levels, basis=basis, tally=tally)
@@ -743,7 +778,7 @@ def current_file_stops(doc, payload, log=_say):
         om = (ev(fb["te_s"], fb["te_e"], p, keep_trades=True, warm=True) if wd
               else ev(fb["te_s"], fb["te_e"], p, keep_trades=True))
         raw.append((fb, om))
-    basis, tally = stop_basis(mod, arrays, log), {}
+    basis, tally = stop_basis(mod, arrays, log), {}      # no params on purpose: walk-forward folds, see _replay_on
     trades, _ = _trades_from(raw, index, str(plan["session"]).lower() == "eth", True, basis=basis, tally=tally)
     payload["risk_basis"], payload["risk_untied"] = basis["method"], tally.get("untied", 0)
     if tally.get("untied"):

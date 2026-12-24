@@ -156,7 +156,7 @@ def make_key(ctx: dict, params: dict, a=None, b=None, tag=None) -> str:
     exactly like roll_guard, so every key that existed before is unchanged byte for byte
     (tests/test_tail_cache.py pins golden digests). A tagged key cannot equal an untagged
     one: the tagged list is one element longer than the same job's untagged list, and the
-    one same-length case (an untagged roll-guarded key) ends in "v4|...", which no tag
+    one same-length case (an untagged roll-guarded key) ends in "v5|...", which no tag
     family ("warm:", "etop:", "full:", "iscurve:") starts with.
     """
     ctx = ctx or {}
@@ -437,13 +437,15 @@ def build_ctx(mod, arrays, *, cost_pts=0.0, session=None, date_from=None, date_t
     # cached before that must never answer for it, and a table change must miss too - so those
     # jobs (only those) carry the guard version and the table's sha in their key. Every other
     # job's key is unchanged, byte for byte (make_key appends the field only when present).
+    # v5 (2026-12-24): rolls.reprice_result took the step of a switch inside the ENTRY bar off twice;
+    # a result stored before that fix must not answer for a run after it.
     try:
         from . import rolls as _R
         _m = (arrays or {}).get("meta") or master or {}
         _plan = _m.get("roll_plan") if isinstance(_m, dict) else None
         _root = (_plan or {}).get("root") or _R.unadjusted_futures_root(_m)
         if _root is not None:
-            ctx["roll_guard"] = "v4|%s|%s" % ((_plan or {}).get("kind") or "unplanned",
+            ctx["roll_guard"] = "v5|%s|%s" % ((_plan or {}).get("kind") or "unplanned",
                                              _R.table_sha(_root))
     except Exception:
         return None          # cannot source the roll field -> do not cache this job

@@ -159,7 +159,7 @@ def run_grid(strategy, *, instrument=None, timeframe="5m", session="rth", source
     _radj = bool(_rplan.get("adjust"))
     _rratio = _radj and _rplan.get("method") == "ratio"
     _roll_arg = dict(root=_rctx, refuse=bool(_rroot), times=_rtimes, tf=_rtf, strategy=_sname,
-                     plan=({k: _rplan.get(k) for k in ("method", "adjust", "sc", "kc", "times", "root", "tf")}
+                     plan=({k: _rplan.get(k) for k in ("method", "adjust", "sc", "kc", "close_ref", "times", "root", "tf")}
                            if _radj else None),
                      meta={k: _rmeta.get(k) for k in ("instrument", "source", "timeframe", "name")})
 

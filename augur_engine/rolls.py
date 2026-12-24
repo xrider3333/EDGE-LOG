@@ -1749,9 +1749,10 @@ def reprice_result(res, plan, offset=0):
                     j1 = int(np.searchsorted(inst, t[xi] + tf, side="left"))
                     step = float(cum[j1] - cum[j0]) if j1 > j0 else 0.0
                 priced = len(nt) >= 5
-                if d != 0 and (priced or cr is not None):
-                    # a row with no entry price is priced from its entry bar's close: only the small
-                    # difference between two factors rests on it, never the step itself
+                if d != 0 and (priced or (cr is not None and abs(d) == 1)):
+                    # a row (entry bar, exit bar, points, side) is priced from its entry bar's close: only
+                    # the small difference between two factors rests on it, never the step itself. A 4th field
+                    # that is not +1 / -1 is no side (an entry price, say) and must not multiply anything
                     e = float(nt[4]) if priced else float(cr[ei])
                     re, rx = e / kc[ei], (e + pg / d) / kc[xi]
                     nt[2] = s_ * d * (rx - re - step) - fc

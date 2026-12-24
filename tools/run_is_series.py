@@ -407,24 +407,26 @@ def build_lb(doc, log=_say, fwd=False):
         rmap, rsrc, zmap = {}, None, {}
         if T._wants_levels(mod):
             try:
-                ev = T._evaluator(mod, fa, plan["cost_pts"], 0)
+                pa = T.planned(mod, fa, bp)      # the trades' own settings pick the prices of the levels rows too
+                ev = T._evaluator(mod, pa, plan["cost_pts"], 0)
                 om = ev(0, n, dict(bp, return_levels=True), keep_trades=True) if ev is not None else None
                 tl = list((om or {}).get("trades") or [])
                 rk = T.risk_from_levels((om or {}).get("levels"), len(tl), [t[0] for t in tl])
-                basis = T.stop_basis(mod, fa, log, params=bp)
-                ran = (((full or {}).get("_meta") or {}).get("roll_stamp") or {}).get("signal_method")
-                if ran and basis["method"] != ran:
-                    raise ValueError("the trades ran on %s prices, the stops on %s" % (ran, basis["method"]))
+                # board 293: a file that reports its own size only with return_levels (TTM's 1.5x tilt) - read it here,
+                # before the stops: a refused stop must not cost the size
+                zs = (om or {}).get("trade_sizes")
+                if sizes is None and isinstance(zs, list) and len(zs) == len(tl):
+                    zmap = stops_by_trade(tl, zs)
+                basis = T.stop_basis(mod, fa, log, params=bp, seen=pa)
+                why = T.same_prices(((full or {}).get("_meta") or {}).get("roll_stamp"), basis)
+                if why:
+                    raise ValueError(why)
                 rk, bad = T.real_risks((om or {}).get("levels"), tl, rk, basis)
                 if bad:
                     log("  %d stop(s) left out: they do not tie to their trade's entry bar on real prices" % bad)
                 if rk:
                     rmap = stops_by_trade(tl, rk)
                     rsrc = "stop"
-                # board 293: a file that reports its own size only with return_levels (TTM's 1.5x tilt) - read it here
-                zs = (om or {}).get("trade_sizes")
-                if sizes is None and isinstance(zs, list) and len(zs) == len(tl):
-                    zmap = stops_by_trade(tl, zs)
             except Exception as e:
                 log("  stops not read: %s: %s" % (type(e).__name__, str(e)[:160]))
         E, X, P, Z, R, D = [], [], [], [], [], []
