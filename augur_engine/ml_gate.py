@@ -1028,7 +1028,8 @@ def gate_validate(arrays, trades, gates=("logistic", "rf", "xgb", "tree", "et"),
                       "gated_rec": round(_rec(ch_lb), 2),
                       "ungated_rec": round(_rec(ung_lb), 2),
                       "helped": bool(lb_helped)}
-    out["verdict"] = ("NO TRADE SKIPPED IN THE LOCKBOX — gate and ungated are the same trades, nothing shown"
+    out["verdict"] = (("NO LOCKBOX TRADE — nothing shown about the gate" if not ung_lb["num_trades"] else
+                       "NO TRADE SKIPPED IN THE LOCKBOX — gate and ungated are the same trades, nothing shown")
                       if lb_skipped == 0 else
                       "LOCKBOX HELD — gate beat ungated on the untouched slice"
                       if lb_helped else
