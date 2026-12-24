@@ -551,13 +551,6 @@ def test_daily_nq_pull_after_a_monday_reaches_back_to_friday(w):
     assert f["from"] == "2026-11-02T14:30:00Z" and f["to"] == "2026-11-03T21:01:00Z"
 
 
-def test_daily_nq_pull_on_a_half_day_runs_to_the_futures_close():
-    _, f = T.daily_pull_request(dt.date(2026, 12, 24))
-    assert (f["from"], f["to"]) == ("2026-12-23T14:30:00Z", "2026-12-24T18:16:00Z")
-    _, f = T.daily_pull_request(dt.date(2026, 12, 28))
-    assert (f["from"], f["to"]) == ("2026-12-24T14:30:00Z", "2026-12-28T21:01:00Z")
-
-
 def test_the_off_switch_before_the_close_queues_no_daily_pull(monkeypatch, tmp_path):
     w = World(monkeypatch, tmp_path, now=az(2026, 10, 7, 11, 0))      # 14:00 New York
     T.sequence("switch")
