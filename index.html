@@ -7138,7 +7138,7 @@ function _stopMiss(P){if(!P)return null;const T=P.trades||{},N=Array.isArray(T.p
   const have=(Array.isArray(T.r)&&T.r.length===N)?T.r.filter(v=>+v>0).length:Math.min(N,+P.risk_n||0);return have<N?{miss:N-have,n:N}:null;}
 // Why a stop is missing. Runs whose strategy file was read fold by fold on 12-24 are listed; every other run goes by its sizing document
 //   (tools/data/stopless_strategies.json). Never 'no stop' without one of the two.
-const _STOP_NONE=[432,483,508,509,510,511,516,518,519,522,523,526,527,538,551,553,596];
+const _STOP_NONE=[355,356,357,358,359,411,414,432,483,507,508,509,510,511,516,518,519,521,522,523,526,527,538,551,553,596];
 const _STOP_FOLDS={344:['folds 2, 3, 5, 6, 7 and 8',947],362:['folds 1, 7 and 8',250],451:['folds 1, 2, 3 and 4',185],544:['folds 1, 7 and 8',315]};
 function _stopKind(id,m,SZ,st){const z=SZ||{};
   if(_STOP_NONE.indexOf(+id)>=0)return 'none';
@@ -7315,15 +7315,26 @@ function szcInner(id){const c=(window._rtsCache||{})[String(id)];
   const si=Z.stops||{};
   const stopsL=si.with?('Stops: real per-trade stop on '+si.with+' of '+si.n+' trades (median '+_szcN(si.median_pts)+' pts)'):'';
   const sm=(si.n&&(+si.with||0)<si.n)?{miss:si.n-(+si.with||0),n:si.n}:null;
-  if(Z.state==='refused')return hd()+'<div class="rts-msg" data-szc-refused="1">'+((Z.why==='no stop - not eligible'||(Z.why||'Stop not recorded yet - sizing pending')==='Stop not recorded yet - sizing pending')?((Z.why==='no stop - not eligible'?'<b>Not eligible.</b> ':'')+(sm?_rtsEsc(_stopWhy(id,sm,Z)):(Z.why==='no stop - not eligible'?_rtsEsc(Z.detail||''):'Stop not recorded yet - sizing pending'))):_rtsEsc(Z.why))+'</div>';   // owner 12-11: only a stopless file is 'not eligible
+  // the SAVED lists are read too (12-24 review): a table can be older than a list whose stops were filled since, or come from a second replay
+  //   of the same trades that kept every stop while the saved list holds none (30 runs, checked 12-24: those tables are right and stay,
+  //   with a line that says so). lst = the two lists, msOf = the first of the asked ones with a missing stop.
+  const lst={wf:c.S,lb:c.LB},msOf=qs=>{for(const q of qs){const m=_stopMiss(lst[q]);if(m)return {miss:m.miss,n:m.n,st:q};}return null;};
+  const filled=!!(c.S&&!msOf(['wf','lb'])),oldTx='<b>Out of date.</b> The trade list of this run was saved again after this table was made.';
+  if(Z.state==='refused'&&sm&&filled)return hd()+'<div class="rts-msg" data-szc-old="1">'+oldTx+'</div>';
+  const rm=msOf(['wf','lb'])||sm;
+  if(Z.state==='refused')return hd()+'<div class="rts-msg" data-szc-refused="1">'+((Z.why==='no stop - not eligible'||(Z.why||'Stop not recorded yet - sizing pending')==='Stop not recorded yet - sizing pending')?((Z.why==='no stop - not eligible'?'<b>Not eligible.</b> ':'')+(rm?_rtsEsc(_stopWhy(id,rm,Z,rm.st)):(Z.why==='no stop - not eligible'?_rtsEsc(Z.detail||''):'Stop not recorded yet - sizing pending'))):_rtsEsc(Z.why))+'</div>';   // owner 12-11: only a stopless file is 'not eligible
   const ST=Z.st||{},have=['wf','lb','both'].filter(q=>ST[q]);if(!have.length)return msg('No stretch in the sizing read.');
   let k=_szcPref();if(!ST[k])k=have[0];const T=ST[k];
   // 12-24 (owner question 13 D): a table with a stand-in stop, or one made from an older trade list, is not shown
-  if(sm)return hd()+'<div class="rts-msg" data-szc-nostop="'+sm.miss+'"><b>'+_rtsEsc(_stopWhy(id,sm,Z))+'</b> This table needs the real stop of every trade.</div>';
-  const old=[['wf',c.S],['lb',c.LB]].some(([q,P])=>(k===q||k==='both')&&P&&P.trades_id&&(Z.of||{})[q]!==P.trades_id);
-  if(old)return hd()+'<div class="rts-msg" data-szc-old="1"><b>Out of date.</b> The trade list of this run has changed since this table was made.</div>';
   const lab={wf:'WF',lb:'LB',both:'ALL'};
   const tg=_tbDD(lab[k],have.map(q=>'<button type="button" data-szc-st="'+q+'" data-szc-id="'+_rtsEsc(id)+'" class="'+(q===k?'active':'')+'" title="'+({wf:'walk-forward (the fit)',lb:'lockbox (sealed)',both:'walk-forward + lockbox chained'})[q]+'">'+lab[q]+'</button>').join(''));
+  const need=k==='both'?['wf','lb']:[k];
+  const oldOf=q=>!!(lst[q]&&lst[q].trades_id&&(Z.of||{})[q]!==lst[q].trades_id);
+  const second=q=>{const m=msOf([q]);return !!(m&&!sm&&!oldOf(q)&&ST[q]&&+ST[q].n===m.n);};   // every stop in the table, same trades, not in the list
+  const km=msOf(need.filter(q=>!second(q)&&!oldOf(q)))||(filled?null:sm);
+  if(km)return hd(tg)+'<div class="rts-msg" data-szc-nostop="'+km.miss+'"><b>'+_rtsEsc(_stopWhy(id,km,Z,km.st))+'</b> This table needs the real stop of every trade.</div>';
+  if(sm||need.some(oldOf))return hd(tg)+'<div class="rts-msg" data-szc-old="1">'+oldTx+'</div>';
+  const m2=msOf(need.filter(second)),secL=m2?('<br><span data-szc-second style="color:var(--text4)">Stops from a second replay of the same trades; the saved trade list '+(m2.miss===m2.n?'has none':'misses '+m2.miss+' of '+m2.n)+'.</span>'):'';
   const win='<span style="font-size:9px;color:var(--text4)">'+_rtsEsc(T.from||'')+' &ndash; '+_rtsEsc(T.to||'')+' &middot; '+(T.n||0)+' trades &middot; $100k compounding</span>';
   const half=+T.half_go,cap=v=>(v!=null&&half>0&&Math.abs(+v-half)<0.006)?'*':'';
   const capd=['safe_bad_20','safe_real_20','safe_bad_30','safe_real_30'].some(q=>cap(T[q]));
@@ -7331,7 +7342,7 @@ function szcInner(id){const c=(window._rtsCache||{})[String(id)];
   const safeL='Safe risk/trade: DD 20 % &rarr; '+hv(T.safe_bad_20)+' (bad luck) to '+hv(T.safe_real_20)+' (real order); DD 30 % &rarr; '+hv(T.safe_bad_30)+' to '+hv(T.safe_real_30)
     +(capd?' <span style="color:var(--text5)">*</span>':'');
   const LA=Z.lb_at||{};
-  const lbL=(k==='wf'&&(LA.safe_bad_20||LA.safe_real_20))?('Lockbox at those sizes: '+[['safe_bad_20','DD 20 % bad luck'],['safe_real_20','DD 20 % real order'],['safe_bad_30','DD 30 % bad luck'],['safe_real_30','DD 30 % real order']].filter(q=>LA[q[0]]).map(q=>{const v=LA[q[0]];return '<span title="'+q[1]+'">'+_szcN(v.risk)+' % &rarr; ROC '+_szcRoc(v.roc)+' %/yr, DD '+_szcN(v.dd,1)+' %</span>';}).join(' &middot; ')):'';
+  const lbL=(k==='wf'&&(LA.safe_bad_20||LA.safe_real_20)&&(!msOf(['lb'])||second('lb'))&&!oldOf('lb'))?('Lockbox at those sizes: '+[['safe_bad_20','DD 20 % bad luck'],['safe_real_20','DD 20 % real order'],['safe_bad_30','DD 30 % bad luck'],['safe_real_30','DD 30 % real order']].filter(q=>LA[q[0]]).map(q=>{const v=LA[q[0]];return '<span title="'+q[1]+'">'+_szcN(v.risk)+' % &rarr; ROC '+_szcRoc(v.roc)+' %/yr, DD '+_szcN(v.dd,1)+' %</span>';}).join(' &middot; ')):'';
   const fx=T.fixed||{},r1=T.r1||{};
   const bothL=lab[k]+' sizings: Fixed 1 contract ROC '+_szcRoc(fx.roc)+' %/yr, DD '+_szcN(fx.dd,1)+' % &middot; Fixed 1 % risk'+(Z.cap?'':' (no contract limit)')+' ROC '+_szcRoc(r1.roc)+' %/yr, DD '+_szcN(r1.dd,1)+' %';
   const key='<div style="font-size:9px;color:var(--text5);margin:2px 0 0">solid = trades in their real order &middot; dashed = bad luck (95th worst of '+(Z.sims||1000)+' reshuffles) &middot; dots = where each hits 20 / 30 % &middot; shaded = safe zone (bad-luck DD under 20 %)</div>';
@@ -7339,7 +7350,7 @@ function szcInner(id){const c=(window._rtsCache||{})[String(id)];
     +'<div style="margin-top:8px;padding-top:7px;border-top:1px solid color-mix(in srgb,var(--border) 60%,transparent);color:var(--text3)">'+win+'<br>solid = trades in their real order &middot; dashed = bad luck (95th worst of '+(Z.sims||1000)+' reshuffles) &middot; dots = where each hits 20 / 30 % &middot; shaded = safe zone (bad-luck DD under 20 %)'+(stopsL?'<br>'+stopsL:'')+(capd?'<br>* capped at half the real-order growth peak: '+_szcN(T.go,1)+' % / 2':'')+'</div>';
   const cl='font-size:8.5px;color:var(--text4);margin:0 0 2px';
   return hd(tg,inf)
-    +'<div data-szc-nums style="font-size:9.5px;color:var(--text3);line-height:1.6;margin:0 0 6px">'+safeL+(lbL?'<br>'+lbL:'')+'<br><span style="color:var(--text4)">'+bothL+'</span></div>'
+    +'<div data-szc-nums style="font-size:9.5px;color:var(--text3);line-height:1.6;margin:0 0 6px">'+safeL+(lbL?'<br>'+lbL:'')+'<br><span style="color:var(--text4)">'+bothL+'</span>'+secL+'</div>'
     +'<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start"><div style="flex:1.45 1 260px;min-width:0"><div style="'+cl+'">Worst drawdown vs risk per trade</div>'+_szcDD(T)+'</div>'
     +'<div style="flex:1 1 200px;min-width:0"><div style="'+cl+'">Growth %/yr (median) vs risk</div>'+_szcG(T)+'</div></div>';}
 function szcPanelHtml(d){if(!rtsHasWf(d))return '';const id=String(d.id);
@@ -39721,6 +39732,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       const head='<div id="res-head" class="thead">'
         +'<span data-detstar="'+d.id+'" title="star this run" style="cursor:pointer;color:'+(d.starred?'var(--yellow)':'var(--text5)')+';font-size:15px">'+(d.starred?'★':'☆')+'</span>'
         +'<h2><span class="tid">#'+E(d.id)+'</span>'+stratTag(d.strategy,'20px',600)+'</h2>'
+        +_voidMark(d.id)
         +(vd?('<span class="tverd"><span class="tdot '+vdCls+'"></span>'+E(vd)+((n(V.n_pass)!=null&&n(V.n_gates)!=null)?(' <span class="tmut" style="font-weight:400">'+V.n_pass+' of '+V.n_gates+' gates</span>'):'')+'</span>'):'')
         +'<span id="res-pills" style="display:none"></span>'
         +'<span style="margin-left:auto;display:flex;gap:6px;align-items:center;font-family:\'JetBrains Mono\',monospace">'+_resViewGrp(APREF.resView)+((X.layOpts&&X.layOpts.length)?('<select class="tlay" data-replaysel title="report layout">'+X.layOpts.map(o=>'<option value="'+o[0]+'"'+(o[0]==='tear'?' selected':'')+'>'+o[1].charAt(0)+o[1].slice(1).toLowerCase()+'</option>').join('')+'</select>'):(X.lay||''))+(X.act||'')+'</span></div>';
@@ -40170,12 +40182,12 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           let k=0;const iv=setInterval(()=>{const c=(window._rtsCache||{})[Q.id];k++;if((c&&c.st!=='loading')||k>80){clearInterval(iv);if(document.querySelector('[data-tearc="sz"]'))window._tearDraw(document);}},250);}
         if(!C||C.st==='loading'){el.innerHTML='<div class="tmut" style="padding:18px 14px">'+(Q.hasWf?'Loading the trade series...':'This run has no walk-forward, so there is no trade series to size.')+'</div>';return;}
         const W=(C.st==='ok'&&C.S&&C.S.trades&&Array.isArray(C.S.trades.e))?C.S:null,L=(C.LB&&C.LB.trades&&Array.isArray(C.LB.trades.e))?C.LB:null,F=(C.FW&&C.FW.trades&&Array.isArray(C.FW.trades.e))?C.FW:null;
-        const one=(P,pct,st)=>{if(!P)return {R:null,why:null};const sz=P.sizing||{},cap=+sz.max_contracts_cap||10,mic=+sz.micro||0.1,pv=+P.mult||Q.pv;
+        const one=(P,pct,st)=>{if(!P)return {R:null,why:null};if(pct!=null&&!P.trades.e.length&&!(+P.n_trades))return {R:null,why:'no trades in this stretch'};const sz=P.sizing||{},cap=+sz.max_contracts_cap||10,mic=+sz.micro||0.1,pv=+P.mult||Q.pv;
           const ch=szChain(P.trades,pv,pct,Q.S0,cap,mic);
           const ms=(pct!=null)?_stopMiss(P):null;if(ms)return {R:null,why:_stopWhy(Q.id,ms,C.SZ,st)+' Fixed 1% risk is shown only when every trade has its real stop.'};
           const R=szRead(ch.acc,(P.daily&&P.daily.d)||[],Q.S0,pct!=null);
           return {R:R,why:R?null:'too few days',note:ch.sk?(ch.sk+' trades rounded to 0 contracts'):''};};
-        const srcOf=(P,st)=>{if(!P)return '';const ms=_stopMiss(P);if(ms)return _stopKind(Q.id,ms,C.SZ,st)==='none'?'no stop':'stop missing';const s=(P.sizing&&P.sizing.risk_source)||P.risk_source||P.risk_src||'';
+        const srcOf=(P,st)=>{if(!P)return '';const ms=_stopMiss(P);if(ms){const kd=_stopKind(Q.id,ms,C.SZ,st);return kd==='none'?'no stop':kd==='folds'?'no stop in some folds':'stop missing';}const s=(P.sizing&&P.sizing.risk_source)||P.risk_source||P.risk_src||'';
           return s==='stop'||s==='trade'?'real stops':s==='stop_from_current_file'?'stops from the current file':s==='mixed'?'real stops, some proxy':s?'proxy':'';};
         const srcW=srcOf(W,'wf'),srcL=srcOf(L||F,'lb'),srcT=(srcW&&srcL&&srcW!==srcL)?('WF '+srcW+', LB '+srcL):(srcW||srcL);
         const noW=C.st==='ok'?'':'No walk-forward trade series for this run yet.',noL=C.LBW?('No LB series: '+C.LBW):'No LB trade series for this run yet (built after the close, one replay per run).',noF=C.FWW?('No forward series: '+C.FWW):'No forward series yet (built after the close: the crowned config replayed past the run end date, its LB re-checked first).';
@@ -40191,13 +40203,14 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const ok=P=>(P&&P.trades&&Array.isArray(P.trades.e))?P:null;
         const SR={is:ok(C.IS),wf:(C.st==='ok')?ok(C.S):null,lb:ok(C.LB)};
         const one=(P,pct)=>{if(!P)return null;const sz=P.sizing||{},cap=+sz.max_contracts_cap||10,mic=+sz.micro||0.1,pv=+P.mult||Q.pv;
-          if(pct!=null&&_stopMiss(P))return null;const ch=szChain(P.trades,pv,pct,Q.S0,cap,mic);return szRead(ch.acc,(P.daily&&P.daily.d)||[],Q.S0,pct!=null);};
+          if(pct!=null&&(_stopMiss(P)||(!P.trades.e.length&&!(+P.n_trades))))return null;const ch=szChain(P.trades,pv,pct,Q.S0,cap,mic);return szRead(ch.acc,(P.daily&&P.daily.d)||[],Q.S0,pct!=null);};
         const fig=R=>R?('<span style="color:'+(R.roc<0?'var(--red)':'var(--green)')+'">'+(R.roc>=0?'+':'')+R.roc.toFixed(1)+'%/yr</span> <span style="color:var(--text4)">DD</span> '+R.dd.toFixed(1)+'%'):'<span style="color:var(--text5)">&ndash;</span>';
         const lab=t=>'<span style="color:var(--text4);letter-spacing:.8px;font-size:8.5px">'+t+'</span> ';
         const sep='<span style="color:var(--text5);margin:0 7px">&middot;</span>';
         el.innerHTML=(Q.st==='all')?['is','wf','lb'].map(k=>lab(k.toUpperCase())+fig(one(SR[k],Q.sz==='r1'?0.01:null))).join(sep)
           :(lab(Q.st.toUpperCase()+' FIXED POSITION')+fig(one(SR[Q.st],null))+sep+lab('1% RISK')+fig(one(SR[Q.st],0.01)));
-        el.title='ROC per year and the deepest fall from a running high, $100k start. Fixed position: every trade at its tested size, ROC = average yearly net over $100k. Fixed 1% risk: each trade risks 1% of equity on its stop, ROC = compound yearly growth. A dash = no trade series saved for that stretch, or not every trade has a saved stop.';};
+        const why=(Q.st==='all'?(Q.sz==='r1'?['is','wf','lb']:[]):[Q.st]).map(s=>{const m=_stopMiss(SR[s]);return m?(s.toUpperCase()+': '+_stopWhy(Q.id,m,C.SZ,s)+' Fixed 1% risk is shown only when every trade has its real stop. '):'';}).join('');
+        el.title=why+'ROC per year and the deepest fall from a running high, $100k start. Fixed position: every trade at its tested size, ROC = average yearly net over $100k. Fixed 1% risk: each trade risks 1% of equity on its stop, ROC = compound yearly growth. A dash = no trade series saved for that stretch, or not every trade has a saved stop.';};
       root.querySelectorAll('[data-tearc]').forEach(el=>{try{const k=el.getAttribute('data-tearc');
         if(k==='sz'){if(TD.sz)sizing(el,TD.sz);}else if(k==='szx'){if(TD.szx)szStrip(el,TD.szx);}else if(k==='roll'){if(TD.ch)roll(el,TD.ch);}else if(k==='dd5'){if(TD.ch)dd5(el,TD.ch);}else if(k==='hero'){if(TD.hero)hero(el,TD.hero);}else if(k==='eq'&&TD.eq)equity(el,TD.eq);else if(k==='folds'&&TD.folds)bars(el,TD.folds,176);else if(k==='mlv'&&TD.mlv)bars(el,TD.mlv,176,v=>(+v).toFixed(1));else if(Array.isArray(TD[k])&&TD[k].length)bars(el,TD[k],176);}catch(e){console.error('tearsheet chart failed',e);}});
     };
@@ -40747,8 +40760,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         +((APREF.repLayout==='tabs')?'<span data-rtruns title="open the run list (Esc closes it)" style="flex:0 0 auto;cursor:pointer;user-select:none;font-size:9px;letter-spacing:1px;padding:3px 9px;border-radius:7px;border:1px solid var(--border);color:var(--text2)">RUNS</span><span data-rtcodebtn title="the strategy code this run executed (Esc closes it)" style="flex:0 0 auto;cursor:pointer;user-select:none;font-size:9px;letter-spacing:1px;padding:3px 9px;border-radius:7px;border:1px solid var(--border);color:var(--text2)">CODE</span>':'')
         +'<span data-detstar="'+d.id+'" title="star this run" style="cursor:pointer;color:'+(d.starred?'var(--yellow)':'var(--text5)')+';font-size:13px;flex:0 0 auto">'+(d.starred?'★':'☆')+'</span>'
         +'<span title="'+((window._runLbl(d)!==String(d.id))?('stored as run '+d.id+'. '):'')+((d.famKey&&d.famSeq!=null)?('family run id '+d.famKey+'-'+d.famSeq):'')+'" style="font-size:11px;font-weight:800;letter-spacing:0;color:var(--text);flex:0 0 auto">REPORT '+window._runLbl(d)+':</span>'
-        // owner question 13 D (12-24): the seven void TTM runs say so on their own page too, the same words as on COMPARE
-        +(_RUN_VOID_PAGE.indexOf(+d.id)>=0?('<span data-repvoid="'+(+d.id)+'" title="'+_c2TagEsc(RUN_VOID[String(d.id)])+'" style="flex:0 0 auto;font-size:9px;font-weight:700;letter-spacing:.6px;color:var(--red);border:1px solid color-mix(in srgb,var(--red) 45%,transparent);border-radius:5px;padding:1px 6px;cursor:help">VOID</span>'):'')
+        // owner question 13 D (12-24): a run on the void list says so on its own page too, the same words as on COMPARE
+        +_voidMark(d.id)
         +'<span style="font-size:11px;font-weight:400;line-height:1;flex:0 0 auto;padding-right:2px;display:inline-flex;align-items:center">'+stratTag(d.strategy,'11px',400).replace(/\s*&middot;\s*|\s+·\s+/g,' ')+'</span>'
          +(()=>{const k=window._avKind(d);if(!k)return '';const sib=window._avSib(d);const one=(lab,yrs)=>{const on=(lab===k);const go=(!on&&sib)?(' data-avgo="'+(+sib.id)+'"'):'';
            const tip=on?('this run: '+yrs+' lockbox'):(sib?('switch to '+lab+' - '+yrs+' lockbox, same file and window (stored as run '+(+sib.id)+')'):('no '+lab+' run on this file and window yet'));
@@ -42396,7 +42409,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
     // PRE-FIX TTM: the same-bar gap-stop fix (commit b3242e77) landed 2026-09-27 14:50:59 -0700 = 2026-09-27T21:50:59Z. A run of a structural-stop TTM file
     //   (TTMSQZ_3_0_ES30SS...), or a book with such a leg, RUN BEFORE that instant carries the inflated leg. The fixed re-runs reuse the same file names,
     //   so the run's own timestamp is the only tell. A VOID run is not also tagged. The ATR-engine files (ES30N / ES30T) were never affected.
-    const _RUN_VOID_PAGE=[352,353,364,368,369,428,455];
+    const _voidMark=(id,css)=>Object.prototype.hasOwnProperty.call(RUN_VOID,String(id))?('<span data-repvoid="'+(+id)+'" title="'+_c2TagEsc(RUN_VOID[String(id)])+'" style="flex:0 0 auto;font-size:9px;font-weight:700;letter-spacing:.6px;color:var(--red);border:1px solid color-mix(in srgb,var(--red) 45%,transparent);border-radius:5px;padding:1px 6px;cursor:help'+(css||'')+'">VOID</span>'):'';
     const _TTM_FIX_MS=Date.UTC(2026,8,27,21,50,59);
     const _TTM_PREFIX_TIP='Run before the TTM same-bar gap-stop fix (2026-09-27): its structural-stop TTM leg booked impossible exits when the open gapped past the stop, so its figures read high (the book leg #369 restates from $135,884 to $87,109). It ranks after every fixed run (only VOID runs sit lower) and takes no crown or best mark. The fixed re-runs are #458, #459 and #463 onward.';
     const _ttmPreFixOf=r=>{
@@ -42750,13 +42763,13 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // RSIDIV #163 (MANAGER GO 2026-10-08; reason = DISC’s audit, AUDIT_RSIDIV163_2026-10-08): the numbers are real - no bug - but it is a leveraged buy-and-hold.
         163:'VOID - leveraged buy-and-hold (12.5% trail, up to 4 stacked lots, in market 96% of days), 0.84x a constant 3.65-lot NQ hold; no timing skill. The numbers are real, not a bug: its lockbox 27,112 NQ points on 12 trades is 4 lots riding the spring-2026 rally. Audited by DISC, VOID on MANAGER’s GO, 2026-10-08.',
         // TTM structural-stop runs voided by the TTM lane (b3242e77, 2026-09-27 14:50:59 -0700): the stop booked IMPOSSIBLE exits when the session
-        //   open gapped past it. Restated: #369 re-ran on the fixed file as #459, #455 as #458; the cell of #428 restates by script (no run).
-        352:'VOID - its structural stop booked impossible exits when the session open gapped past the stop: the exit was filled at the stop price, beyond what the bar actually traded (fixed 2026-09-27). The valid run of this family is #573. Recorded by the TTM chat and ORB’s check, 2026-12-24.',
-        353:'VOID - its structural stop booked impossible exits when the session open gapped past the stop: the exit was filled at the stop price, beyond what the bar actually traded (fixed 2026-09-27). The valid run of this family is #573. Recorded by the TTM chat and ORB’s check, 2026-12-24.',
-        364:'VOID - its structural stop booked impossible exits when the session open gapped past the stop: the exit was filled at the stop price, beyond what the bar actually traded (fixed 2026-09-27). The valid run of this family is #573. Recorded by the TTM chat and ORB’s check, 2026-12-24.',
-        368:'VOID - its structural stop booked impossible exits when the session open gapped past the stop: the exit was filled at the stop price, beyond what the bar actually traded (fixed 2026-09-27). The valid run of this family is #573. Recorded by the TTM chat and ORB’s check, 2026-12-24.',
+        //   open gapped past it. Restated: #369 re-ran on the fixed file as #459, #455 as #458, #428 as #467.
+        352:'VOID - its structural stop booked impossible exits when the session open gapped past the stop: the exit was filled at the stop price, beyond what the bar actually traded (fixed 2026-09-27). It was not run again on the fixed file; the repaired version of this strategy is #572 / #573 (same settings, two price files). Recorded by the TTM chat and ORB’s check, 2026-12-24.',
+        353:'VOID - its structural stop booked impossible exits when the session open gapped past the stop: the exit was filled at the stop price, beyond what the bar actually traded (fixed 2026-09-27). It was not run again on the fixed file; the repaired version of this strategy is #572 / #573 (same settings, two price files). Recorded by the TTM chat and ORB’s check, 2026-12-24.',
+        364:'VOID - its structural stop booked impossible exits when the session open gapped past the stop: the exit was filled at the stop price, beyond what the bar actually traded (fixed 2026-09-27). It was not run again on the fixed file; the repaired version of this strategy is #572 / #573 (same settings, two price files). Recorded by the TTM chat and ORB’s check, 2026-12-24.',
+        368:'VOID - its structural stop booked impossible exits when the session open gapped past the stop: the exit was filled at the stop price, beyond what the bar actually traded (fixed 2026-09-27). It was not run again on the fixed file; the repaired version of this strategy is #572 / #573 (same settings, two price files). Recorded by the TTM chat and ORB’s check, 2026-12-24.',
         369:'VOID - its structural stop booked impossible exits when the session open gapped past the stop: the exit was filled at the stop price, beyond what the bar actually traded (fixed 2026-09-27). Restated: #369 re-ran on the fixed file as #459. Recorded by the TTM lane.',
-        428:'VOID - its structural stop booked impossible exits when the session open gapped past the stop: the exit was filled at the stop price, beyond what the bar actually traded (fixed 2026-09-27). Restated: #428’s cell restates at MAR 0.76 by script (no run). Recorded by the TTM lane.',
+        428:'VOID - its structural stop booked impossible exits when the session open gapped past the stop: the exit was filled at the stop price, beyond what the bar actually traded (fixed 2026-09-27). Restated: #428 re-ran on the fixed file as #467. Recorded by the TTM lane.',
         455:'VOID - its structural stop booked impossible exits when the session open gapped past the stop: the exit was filled at the stop price, beyond what the bar actually traded (fixed 2026-09-27). Restated: #455 re-ran on the fixed file as #458. Recorded by the TTM lane.',
         352:'VOID - its structural stop booked impossible exits: 17 to 25 trades were booked as wins at a price that never traded, because the stop on the entry bar was filled at the stop price (fixed 2026-09-27). Found in the TTM family read, 2026-12-24.',
         353:'VOID - its structural stop booked impossible exits: 17 to 25 trades were booked as wins at a price that never traded, because the stop on the entry bar was filled at the stop price (fixed 2026-09-27). Found in the TTM family read, 2026-12-24.',

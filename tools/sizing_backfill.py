@@ -11,8 +11,10 @@ PER RUN (BUILD):
   then the sizing sweep (tools/sizing_sweep.py) and the small doc runs/<id>/series/sizing is ADDED.
 PER RUN (SWEEP): the series in --series-in are swept as they are (a missing LB is built).
 
-WRITES: only runs/<id>/series/sizing. Default = add (never overwrites). --replace-refused also replaces an existing
-sizing doc whose state is 'refused' with a SIZED one (a refused doc is never replaced by another refused doc).
+WRITES: only runs/<id>/series/sizing. Default = add. A sizing doc that is there is replaced only when (1) the new one
+was made from the trade lists SAVED for the run now (their trades_id) and the old one was not, (2) it covers the
+walk-forward and the old one only the lockbox, or (3) with --replace-refused: a 'refused' doc by a SIZED one (never
+by another refused doc). A doc made from any other copy of the lists never replaces one.
 Where: --snapshot given (a PC without the store, e.g. the desktop) -> Firestore; else the PC store (the Razer: the
 store is the master, Firestore follows). --no-store writes nothing. No run doc, series doc, master or registry write.
 
@@ -84,17 +86,20 @@ def wf_needs_stops(path):
     return bool(pl.get("engine_root")) and not pl.get("risk_n") and any(v is None for v in r)
 
 
-def decide_store(existing, doc, replace_refused):
-    """-> 'add' | 'replace' | 'keep': add when nothing is there; replace only a REFUSED doc by a SIZED one, and only
-    with --replace-refused; anything else is kept as it is."""
+def decide_store(existing, doc, replace_refused, saved=None):
+    """-> 'add' | 'replace' | 'keep': add when nothing is there; replace a REFUSED doc by a SIZED one only with
+    --replace-refused; replace a doc made from an older trade list only by one made from the lists saved for the run
+    now. saved() -> {"wf": trades_id, "lb": trades_id} of those lists; unknown (an old list names none) = keep."""
     if existing is None:
         return "add"
     if replace_refused and (existing or {}).get("state") == "refused" and (doc or {}).get("state") != "refused":
         return "replace"
-    # a table made from an older version of the trade list (12-24): both name their list, and the names differ
     was, now = (existing or {}).get("of") or {}, (doc or {}).get("of") or {}
-    if was and set(was) <= set(now) and any(was[k] != now[k] for k in was):
-        return "replace"
+    kept = set((existing or {}).get("st") or {}) <= set((doc or {}).get("st") or {})
+    if saved and now and kept and any(was.get(k) != v for k, v in now.items()):
+        ids = saved() or {}
+        if all(ids.get(k) == v for k, v in now.items()):
+            return "replace"
     # an LB-only read (written by the IS / LB series step before the WF replay existed) is replaced by a read that
     # also covers WF: owner 12-13, runs 595-600 kept a 1F with no walk-forward because the full read was 'left alone'
     have = set(((existing or {}).get("st") or {}).keys()); new = set(((doc or {}).get("st") or {}).keys())
@@ -104,7 +109,7 @@ def decide_store(existing, doc, replace_refused):
 
 
 class Store:
-    """Where the sizing doc goes: 'firestore' (create(); a refused doc replaced only by decide_store), 'pc' (the PC
+    """Where the sizing doc goes: 'firestore' (create(); a doc that is there replaced only by decide_store), 'pc' (the PC
     store via tools.fs_mirror, merge=False) or None (nothing)."""
 
     def __init__(self, kind, replace_refused):
@@ -114,6 +119,30 @@ class Store:
             from tools import run_trades_series as T
             self.db = T._db()
 
+    def saved_ids(self, rid):
+        """The trades_id of the walk-forward and lockbox lists saved for the run (None where the list names none)."""
+        out = {}
+        if self.kind == "pc":
+            from tools import fs_mirror as M
+            from tools import run_trades_series as T
+            con = M.connect()
+            try:
+                out["lb"] = (M.get(con, "runs/%s/series/lb" % rid) or {}).get("trades_id")
+            finally:
+                con.close()
+            try:                                # the walk-forward list is not in the PC store: its file is the copy
+                with open(os.path.join(T.OUT_DIR, "%s_wf.json" % rid), encoding="utf-8") as fh:
+                    out["wf"] = json.load(fh).get("trades_id")
+            except (OSError, ValueError):
+                out["wf"] = None
+            return out
+        from tools.fs_mirror import UID
+        col = self.db.collection("users").document(UID).collection("runs").document(str(rid)).collection("series")
+        for k in ("wf", "lb"):
+            snap = col.document(k).get()
+            out[k] = (snap.to_dict() or {}).get("trades_id") if getattr(snap, "exists", False) else None
+        return out
+
     def put(self, rid, doc):
         path = "runs/%s/series/sizing" % rid
         if self.kind is None:
@@ -122,7 +151,7 @@ class Store:
             from tools import fs_mirror as M
             con = M.connect()
             try:
-                act = decide_store(M.get(con, path), doc, self.replace)
+                act = decide_store(M.get(con, path), doc, self.replace, lambda: self.saved_ids(rid))
                 if act == "keep":
                     return "exists - left alone"
                 M.put(con, path, doc, "sizing_backfill", merge=False)
@@ -139,11 +168,12 @@ class Store:
             if not ("exist" in str(e).lower() or type(e).__name__ in ("AlreadyExists", "Conflict")):
                 return "store FAILED %s: %s" % (type(e).__name__, str(e)[:200])
         snap = ref.get()
-        act = decide_store(snap.to_dict() if getattr(snap, "exists", False) else None, doc, self.replace)
+        act = decide_store(snap.to_dict() if getattr(snap, "exists", False) else None, doc, self.replace,
+                           lambda: self.saved_ids(rid))
         if act != "replace":
             return "exists - left alone"
         ref.set(doc)
-        return "REPLACED refused " + path
+        return "REPLACED " + path
 
 
 def step(cmd, log_path, root):

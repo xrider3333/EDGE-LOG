@@ -270,12 +270,39 @@ def test_decide_store_replaces_only_refused_by_sized():
     assert BF.decide_store(refused, sized, True) == "replace"
     assert BF.decide_store(refused, refused, True) == "keep"
     assert BF.decide_store({"v": 1, "stretches": {}}, sized, True) == "keep"   # a sized doc is never replaced
-    # ... unless both name the trade list they were made from and that list has changed (12-24)
+    # ... unless the new one was made from the lists SAVED for the run now and the old one was not (12-24)
     a, b = {"state": "built", "of": {"wf": "aaa"}}, {"state": "built", "of": {"wf": "bbb"}}
-    assert BF.decide_store(a, b, False) == "replace" and BF.decide_store(a, dict(a), False) == "keep"
-    assert BF.decide_store({"state": "built"}, b, False) == "keep"             # an old doc names no list
-    both = {"state": "built", "of": {"wf": "aaa", "lb": "ccc"}}
-    assert BF.decide_store(both, b, False) == "keep"                           # a narrower read never replaces a wider one
+    asked = []
+
+    def saved(**ids):
+        return lambda: asked.append(1) or ids
+    assert BF.decide_store(a, b, False, saved(wf="bbb")) == "replace"
+    assert BF.decide_store(a, dict(a), False, saved(wf="aaa")) == "keep" and len(asked) == 1       # same list: not even asked
+    assert BF.decide_store(a, b, False, saved(wf="aaa")) == "keep"             # b comes from an OLDER copy of the list
+    assert BF.decide_store(a, b, False, saved(wf=None)) == "keep" == BF.decide_store(a, b, False)   # not known
+    assert BF.decide_store({"state": "built"}, b, False, saved(wf="bbb")) == "replace"              # an old doc names no list
+    both = {"state": "built", "of": {"wf": "aaa", "lb": "ccc"}, "st": {"wf": {}, "lb": {}}}
+    assert BF.decide_store(both, dict(b, st={"wf": {}}), False, saved(wf="bbb", lb="ccc")) == "keep"   # narrower
+    assert BF.decide_store(both, {"state": "built", "of": {"wf": "bbb", "lb": "ccc"}, "st": {"wf": {}, "lb": {}}}, False,
+                           saved(wf="bbb", lb="ddd")) == "keep"                # one of its two lists is not the saved one
+
+
+def test_store_reads_the_saved_lists_names_on_the_pc(tmp_path, monkeypatch):
+    """The names come from the PC store (lockbox list) and the walk-forward file; a doc made from them replaces an older
+    one, a doc made from another copy does not."""
+    from tools import fs_mirror as M
+    from tools import run_trades_series as T
+    docs = {"runs/7/series/lb": {"trades_id": "ccc"}, "runs/7/series/sizing": {"state": "built", "of": {"wf": "old", "lb": "ccc"}}}
+    monkeypatch.setattr(M, "connect", lambda *a: types.SimpleNamespace(close=lambda: None))
+    monkeypatch.setattr(M, "get", lambda con, path: docs.get(path))
+    monkeypatch.setattr(M, "put", lambda con, path, doc, who, merge=True: docs.__setitem__(path, doc))
+    monkeypatch.setattr(T, "OUT_DIR", str(tmp_path))
+    st = BF.Store("pc", False)
+    new = {"state": "built", "of": {"wf": "bbb", "lb": "ccc"}}
+    assert st.saved_ids(7) == {"wf": None, "lb": "ccc"} and st.put(7, new) == "exists - left alone"
+    (tmp_path / "7_wf.json").write_text(json.dumps({"trades_id": "bbb"}), encoding="utf-8")
+    assert st.put(7, dict(new, of={"wf": "zzz", "lb": "ccc"})) == "exists - left alone"
+    assert st.put(7, new).startswith("REPLACED") and docs["runs/7/series/sizing"] == new
 
 
 def test_wf_needs_stops(tmp_path):

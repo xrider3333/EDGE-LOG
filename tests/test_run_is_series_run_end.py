@@ -116,3 +116,20 @@ def test_fwd_starts_the_day_after_run_end(monkeypatch):
     ent = sorted(pd.Timestamp(e, unit="s", tz="UTC").tz_convert(ET).strftime("%Y-%m-%d") for e in s["trades"]["e"])
     assert ent == ["2026-12-07", "2026-12-08", "2026-12-09"]
     assert s["open_left_out"] == 2 and s["window"]["first_day"] == "2026-12-05"
+
+
+def test_the_list_is_named_after_the_day_filter(monkeypatch):
+    """Rule (g) takes out trades entered on the first lockbox day (12-24 review): the id is the one of the trades left,
+    the same tools/sizing_sweep.py works out from the saved list, or the run page calls a right size table out of date."""
+    from augur_engine.risk_sizing import trades_id
+    _fake_engine(monkeypatch)
+    d = _doc()
+    lb = S.build_lb(d, log=lambda *a: None)
+    assert lb["trades_id"] == trades_id(lb["trades"])
+    n = lb["n_trades"]
+    d["validate"]["windows"]["lockbox"][0] = d["validate"]["gate_bakeoff"]["lockbox_from"] = "2025-08-11"      # a Monday
+    lb = S.build_lb(d, log=lambda *a: None)
+    assert lb["window"]["entered_before_dropped"] == 1 and lb["n_trades"] == n - 1
+    assert lb["trades_id"] == trades_id(lb["trades"])
+    fwd = S.build_fwd(_doc("2026-12-04"), log=lambda *a: None)
+    assert fwd["n_trades"] and fwd["trades_id"] == trades_id(fwd["trades"])

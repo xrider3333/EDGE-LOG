@@ -258,6 +258,8 @@ def window_g(doc, s):
     s["daily"] = T.daily_from_trades(T2["d"], [float(x) * float(s.get("mult") or 1) for x in T2["p"]], str(first), last)
     s["from"], s["to"] = s["daily"]["d"][0] if s["daily"]["d"] else str(first), s["daily"]["d"][-1] if s["daily"]["d"] else last
     s["n_trades"] = len(keep)
+    if "trades_id" in s:
+        s["trades_id"] = trades_id(T2)       # the name of the list as it is saved, not of the replay before the filter
     if "risk_n" in s:
         s["risk_n"] = sum(1 for r in T2.get("r") or [] if r is not None)
         if not s["risk_n"]:

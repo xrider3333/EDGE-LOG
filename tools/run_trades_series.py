@@ -973,7 +973,7 @@ def fill_missing_stops(doc, payload, log=_say, overlay=True):
     """When the replay's code returned no stop for some trades (a pin from before return_levels): first the levels
     overlay (the pinned engine + today's file, trades must be identical), else the CURRENT file on today's engine
     (current_file_stops + apply_current_stops). No-op when every trade already has one, or when the current file has
-    no stop rule either (the median fallback is then the honest read)."""
+    no stop rule either (the stops then stay missing and the list gets no RISK columns)."""
     tr = payload["trades"]
     if all(v is not None for v in tr["r"]):
         return None
@@ -997,7 +997,7 @@ def fill_missing_stops(doc, payload, log=_say, overlay=True):
             raise Refused("%s | %s" % (first, e))
         raise
     info = apply_current_stops(payload, cur, "current " + name)
-    log("  stops from the current file: %d of %d trades matched (%.2f pct), %d carry a stop, %d on the median"
+    log("  stops from the current file: %d of %d trades matched (%.2f pct), %d carry a stop, %d without one"
         % (info["matched"], info["n"], info["pct"], info["with_stop"], info["median_fallback"]))
     return info
 

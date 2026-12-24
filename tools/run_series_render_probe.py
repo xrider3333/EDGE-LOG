@@ -33,7 +33,17 @@ CASES
              the same two lists in the report card (TEAR SHEET, sizing card) and in the header strip (TABS): a figure for
              Fixed 1% risk with every stop, a dash with one missing; Fixed position the same both times
   sizeold    1F was made from an older trade list: it says Out of date and shows no table
-  void       run 352 carries the VOID mark in its header (306 does not), and all seven void TTM runs are on that list
+  second     the size table counts every stop of the same trades, the SAVED list (without a name yet) misses one: the table
+             stays and says its stops come from a second replay (30 such runs, 12-24)
+  secondno   the same with another number of trades in the table: no table, the missing stops are counted
+  both       walk-forward and lockbox list both complete: 1F shows the line Lockbox at those sizes
+  lbold      only the lockbox list is newer than the table: WF keeps its charts without that line, a click on LB says Out
+             of date and the WF / LB switch stays
+  lbmiss     only the lockbox list has no stops and the table was made from other lockbox trades: no lockbox line on WF, LB
+             says how many stops are missing
+  filled     the table was refused for missing stops, the saved list has them all by now: Out of date
+  void       run 352 carries the VOID mark in its header (306 does not); the header reads the page's own void list
+  voidtear   the TEAR SHEET layout has its own header: run 369 carries the mark there too
 Every case: renderApp did not throw, no console.error, no uncaught error, the report did not fall to its
 "couldn't render" card.
 
@@ -99,12 +109,15 @@ def _nostop(ser):
     return o
 
 
-def _sizing_doc(ser):
+def _sizing_doc(ser, lb=None):
     """runs/<id>/series/sizing as tools/sizing_sweep.py stores it, made from the series."""
     from tools import sizing_sweep as S
     with tempfile.TemporaryDirectory(prefix='rtsprobe-sz-') as t:
         with open(os.path.join(t, '306_wf.json'), 'w', encoding='utf-8') as fh:
             json.dump(ser, fh)
+        if lb:
+            with open(os.path.join(t, '306_lb.json'), 'w', encoding='utf-8') as fh:
+                json.dump(lb, fh)
         return S.compact(S.run_id(306, 'all', sims=20, folder=t, write=False))
 
 
@@ -114,8 +127,8 @@ PROBE_HTML = r"""<!DOCTYPE html>
 <iframe id="f" src="../index.html" style="width:1500px;height:1000px;border:0"></iframe>
 <pre id="o"></pre>
 <script>
-var FIX=__FIX__, SER=__SER__, SERW=__SERW__, SERO=__SERO__, SZ=__SZ__, SZO=__SZO__, SZM=__SZM__;
-var SERS={SER:SER,SERW:SERW,SERO:SERO},SZS={SZ:SZ,SZO:SZO,SZM:SZM};
+var FIX=__FIX__, SER=__SER__, SERW=__SERW__, SERO=__SERO__, SZ=__SZ__, SZO=__SZO__, SZM=__SZM__, SZB=__SZB__, SZR=__SZR__, LBN=__LBN__, SZN=__SZN__, SZBN=__SZBN__;
+var SERS={SER:SER,SERW:SERW,SERO:SERO,LBN:LBN},SZS={SZ:SZ,SZO:SZO,SZM:SZM,SZB:SZB,SZR:SZR,SZN:SZN,SZBN:SZBN};
 (function(){
   var out={cases:{}},reported=false,t0=Date.now();
   function finish(why){if(reported)return;reported=true;out.why=why;out.ms=Date.now()-t0;
@@ -133,7 +146,14 @@ var SERS={SER:SER,SERW:SERW,SERO:SERO},SZS={SZ:SZ,SZO:SZO,SZM:SZM};
     ['refused',{seed:'refused'}],
     ['nostop', {seed:'ok',ser:'SERO',sz:'SZM',mode:'curve',size:'r1'}],
     ['sizeold',{seed:'ok',ser:'SER',sz:'SZO',mode:'curve',size:'fixed'}],
+    ['second', {seed:'ok',ser:'SERO',sz:'SZ',mode:'curve',size:'fixed'}],
+    ['secondno',{seed:'ok',ser:'SERO',sz:'SZN',mode:'curve',size:'fixed'}],
+    ['both',   {seed:'ok',ser:'SER',lb:'SER',sz:'SZB',mode:'curve',size:'fixed',click:'[data-szc-st="lb"]'}],
+    ['lbold',  {seed:'ok',ser:'SER',lb:'SERW',sz:'SZB',mode:'curve',size:'fixed',click:'[data-szc-st="lb"]'}],
+    ['lbmiss', {seed:'ok',ser:'SER',lb:'LBN',sz:'SZBN',mode:'curve',size:'fixed',click:'[data-szc-st="lb"]'}],
+    ['filled', {seed:'ok',ser:'SER',sz:'SZR',mode:'curve',size:'fixed'}],
     ['void',   {seed:'ok',ser:'SER',sz:'SZ',mode:'curve',size:'fixed',rid:352}],
+    ['voidtear',{seed:'ok',ser:'SER', sz:'SZ', rid:369,pref:{repLayout:'tear'},wait:'[data-tearc="sz"] tbody tr'}],
     ['card',   {seed:'ok',ser:'SER', sz:'SZ', pref:{repLayout:'tear'},wait:'[data-tearc="sz"] tbody tr'}],
     ['cardno', {seed:'ok',ser:'SERO',sz:'SZM',pref:{repLayout:'tear'},wait:'[data-tearc="sz"] tbody tr'}],
     ['strip',  {seed:'ok',ser:'SER', sz:'SZ', size:'r1',pref:{repLayout:'tabs',repTab:'equity',distSecs:['wf']},wait:'[data-tearc="szx"] span'}],
@@ -142,9 +162,9 @@ var SERS={SER:SER,SERW:SERW,SERO:SERO},SZS={SZ:SZ,SZO:SZO,SZM:SZM};
   function digest(el){var s='';if(!el)return 0;var ps=el.querySelectorAll('svg path,svg rect');for(var i=0;i<ps.length;i++)s+=(ps[i].getAttribute('d')||'')+(ps[i].getAttribute('y')||'')+(ps[i].getAttribute('height')||'');var h=0;for(var j=0;j<s.length;j++)h=(h*31+s.charCodeAt(j))|0;return h;}
   function read(d){var r={};var det=d.getElementById('res-detail');r.detail=!!det;var txt=det?(det.innerText||det.textContent||''):'';r.cantRender=/couldn.t render/i.test(txt);
     var vd=det?det.querySelector('[data-repvoid]'):null;r.voidId=vd?vd.getAttribute('data-repvoid'):null;r.voidTip=vd?vd.getAttribute('title'):null;
-    var Q=det?det.querySelector('[data-szc-run]'):null;r.szc=Q?{text:(Q.innerText||Q.textContent||'').slice(0,400),svg:Q.querySelectorAll('svg').length,nums:!!Q.querySelector('[data-szc-nums]'),nostop:!!Q.querySelector('[data-szc-nostop]'),old:!!Q.querySelector('[data-szc-old]')}:null;
+    var Q=det?det.querySelector('[data-szc-run]'):null;r.szc=Q?{text:(Q.innerText||Q.textContent||'').slice(0,400),svg:Q.querySelectorAll('svg').length,nums:!!Q.querySelector('[data-szc-nums]'),nostop:!!Q.querySelector('[data-szc-nostop]'),old:!!Q.querySelector('[data-szc-old]'),second:(Q.querySelector('[data-szc-second]')||{}).textContent||'',lbline:/Lockbox at those sizes/.test(Q.textContent||''),tabs:[].map.call(Q.querySelectorAll('[data-szc-st]'),function(b){return b.getAttribute('data-szc-st');})}:null;
     var K=det?det.querySelector('[data-tearc="sz"]'):null;r.card=K?[].map.call(K.querySelectorAll('tbody tr'),function(tr){return [].map.call(tr.querySelectorAll('td'),function(x){return {t:(x.textContent||'').trim(),tip:x.getAttribute('title')||''};});}):null;
-    var X=det?det.querySelector('[data-tearc="szx"]'):null;r.strip=X?(X.textContent||''):null;
+    var X=det?det.querySelector('[data-tearc="szx"]'):null;r.strip=X?(X.textContent||''):null;r.stripTip=X?(X.getAttribute('title')||''):null;
     var P=det?det.querySelector('[data-rts-run]'):null;r.panel=!!P;r.panelId=P?P.getAttribute('data-rts-run'):null;if(!P)return r;
     var pt=P.innerText||P.textContent||'';r.text=pt.slice(0,600);
     r.ths=[].map.call(P.querySelectorAll('.rts-kpi thead th'),function(t){return {c:t.getAttribute('data-rts-col'),cls:t.className,t:(t.textContent||'').trim()};});
@@ -159,14 +179,14 @@ var SERS={SER:SER,SERW:SERW,SERO:SERO},SZS={SZ:SZ,SZO:SZO,SZM:SZM};
   function runCase(i){if(i>=CASES.length){finish('done');return;}
     var nm=CASES[i][0],cfg=CASES[i][1],r={};var fr=document.getElementById('f'),w=fr.contentWindow,d=fr.contentDocument;var sink=hook(w);sink.errors.length=0;sink.uncaught.length=0;
     try{
-      w.localStorage.setItem('augurPrefs',JSON.stringify(cfg.pref||{eqTab:'wfpnl'}));w.localStorage.setItem('el_rts_mode',cfg.mode||'curve');w.localStorage.setItem('el_rts_size',cfg.size||'fixed');
+      w.localStorage.setItem('augurPrefs',JSON.stringify(cfg.pref||{eqTab:'wfpnl'}));w.localStorage.setItem('el_rts_mode',cfg.mode||'curve');w.localStorage.setItem('el_rts_size',cfg.size||'fixed');w.localStorage.setItem('el_szc_st','wf');
       var S=SERS[cfg.ser]||SER,Fx=cfg.rid?Object.assign({},FIX,{id:cfg.rid}):FIX;
-      w.eval('window.__rtsWrites=[];window.__rtsS='+JSON.stringify(S||null)+';window.__rtsZ='+JSON.stringify(SZS[cfg.sz]||null)+';');
+      w.eval('window.__rtsWrites=[];window.__rtsS='+JSON.stringify(S||null)+';window.__rtsZ='+JSON.stringify(SZS[cfg.sz]||null)+';window.__rtsL='+JSON.stringify(SERS[cfg.lb]||null)+';');
       w.eval("(function(){var mk=function(path){return {collection:function(c){return mk(path.concat([c]));},doc:function(x){return mk(path.concat([x]));},"
         +"set:function(v,o){window.__rtsWrites.push({path:path.join('/'),v:JSON.parse(JSON.stringify(v,function(k,x){return (x&&x.constructor&&x.constructor.name&&/FieldValue/i.test(x.constructor.name))?{fv:String(x._methodName||x.methodName||'fv'),el:x._elements||x.elements||null}:x;})),o:o});return Promise.resolve();},"
         +"get:function(){return Promise.resolve({exists:false,data:function(){return null;}});}};};"
         +"window.__rtsDbStub=mk([]);})()");
-      var seed=cfg.seed==='ok'?"{st:'ok',S:window.__rtsS,SZ:window.__rtsZ}":(cfg.seed==='none'?"{st:'none',status:null}":"{st:'none',status:{state:'refused',why:'PROBE: no tape reproduces the run'}}");
+      var seed=cfg.seed==='ok'?"{st:'ok',S:window.__rtsS,SZ:window.__rtsZ,LB:window.__rtsL}":(cfg.seed==='none'?"{st:'none',status:null}":"{st:'none',status:{state:'refused',why:'PROBE: no tape reproduces the run'}}");
       r.call=w.eval("(function(){try{var F="+JSON.stringify(Fx)+";var doc=(typeof _bookUnitsOnRead==='function'&&typeof _isoTs==='function')?_bookUnitsOnRead(_isoTs(F)):F;"
         +"runHistory=[doc];window._runFull={};window._runFullOrder=[];window._runHydrating={};"
         +"window._rtsCache={};window._rtsCache[String(doc.id)]="+seed+";"
@@ -187,7 +207,7 @@ var SERS={SER:SER,SERW:SERW,SERO:SERO},SZS={SZ:SZ,SZO:SZO,SZM:SZM};
     if(out.renderApp!=='function'){finish('noboot');return;}
     var a0=Date.now();(function waitAuth(){var fd=document.getElementById('f').contentDocument;if(!(fd&&fd.getElementById('tsu'))&&Date.now()-a0<12000){setTimeout(waitAuth,100);return;}
       try{document.getElementById('f').contentWindow.eval('renderAuth=function(){};');}catch(e){}runCase(0);})();},2500);});
-  setTimeout(function(){finish('backstop');},58000);
+  setTimeout(function(){finish('backstop');},90000);
 })();
 </script></body></html>
 """
@@ -228,7 +248,8 @@ def _usd(v, sg=False):
     return ('-' if v < 0 else ('+' if sg and v > 0 else '')) + '$' + format(abs(round(v)), ',')
 
 
-VOID_RUNS = [352, 353, 364, 368, 369, 428, 455]           # the seven TTM runs of 12-24, no other
+# the runs of the page's void list (RUN_VOID): look-ahead (TTIBS close fills, ORB volume filter), #163, the seven TTM runs of 12-24
+VOID_RUNS = [161, 163, 164, 165, 167, 168, 169, 170, 174, 201, 205, 206, 207, 208, 209, 352, 353, 364, 368, 369, 428, 455]
 
 
 def check(data, ser, serw):
@@ -238,8 +259,8 @@ def check(data, ser, serw):
     def need(c, cond, what):
         if not cond:
             msgs.append('%s: %s' % (c, what))
-    for nm in ('curve', 'daily', 'size2', 'warn', 'none', 'refused', 'nostop', 'sizeold', 'void',
-               'card', 'cardno', 'strip', 'stripno'):
+    for nm in ('curve', 'daily', 'size2', 'warn', 'none', 'refused', 'nostop', 'sizeold', 'second', 'secondno', 'both', 'lbold',
+               'lbmiss', 'filled', 'void', 'voidtear', 'card', 'cardno', 'strip', 'stripno'):
         r = C.get(nm)
         if not r:
             msgs.append('%s: case did not run' % nm)
@@ -249,9 +270,9 @@ def check(data, ser, serw):
         need(nm, not r.get('uncaught'), 'uncaught: %s' % r.get('uncaught'))
         b = r.get('before') or {}
         need(nm, b.get('detail') and not b.get('cantRender'), 'report missing or fell to its couldnt-render card')
-        rid = '352' if nm == 'void' else '306'
-        need(nm, nm in ('card', 'cardno') or (b.get('panel') and b.get('panelId') == rid), 'no WALK-FORWARD P&L panel for run %s in #res-detail' % rid)
-        need(nm, b.get('voidId') == ('352' if nm == 'void' else None), 'VOID mark on %s' % b.get('voidId'))
+        rid = {'void': '352', 'voidtear': '369'}.get(nm, '306')
+        need(nm, nm in ('card', 'cardno', 'voidtear') or (b.get('panel') and b.get('panelId') == rid), 'no WALK-FORWARD P&L panel for run %s in #res-detail' % rid)
+        need(nm, b.get('voidId') == (rid if nm.startswith('void') else None), 'VOID mark on %s' % b.get('voidId'))
     fx = ser['sizing']['cols']['fixed']
     r = (C.get('curve') or {}).get('before') or {}
     need('curve', r.get('chartPath'), 'no curve drawn')
@@ -308,6 +329,19 @@ def check(data, ser, serw):
     need('curve', not c0.get('note') and c0.get('sizeBtns') == ['fixed', 'r1', 'r2', 'r3'], 'note %r, sizes %s' % (c0.get('note'), c0.get('sizeBtns')))
     z = ((C.get('sizeold') or {}).get('before') or {}).get('szc') or {}
     need('sizeold', z.get('old') and 'Out of date' in z.get('text', '') and not z.get('svg') and not z.get('nums'), '1F reads %s' % z)
+    z = ((C.get('second') or {}).get('before') or {}).get('szc') or {}
+    need('second', z.get('nums') and z.get('svg') == 2 and z.get('second') == 'Stops from a second replay of the same trades; the saved trade list misses 1 of %d.' % n, '1F reads %s' % z)
+    need('curve', not (c0.get('szc') or {}).get('second'), 'the second-replay line on a full list')
+    z = ((C.get('secondno') or {}).get('before') or {}).get('szc') or {}
+    need('secondno', z.get('nostop') and says in z.get('text', '') and not z.get('svg') and not z.get('nums'), '1F reads %s' % z)
+    z = ((C.get('filled') or {}).get('before') or {}).get('szc') or {}
+    need('filled', z.get('old') and 'Out of date' in z.get('text', '') and 'missing' not in z.get('text', ''), '1F reads %s' % z)
+    for nm in ('both', 'lbold', 'lbmiss'):
+        z0, z1 = [((C.get(nm) or {}).get(q) or {}).get('szc') or {} for q in ('before', 'after')]
+        need(nm, z0.get('nums') and z0.get('svg') == 2 and z0.get('lbline') == (nm == 'both'), '1F on WF reads %s' % z0)
+        need(nm, z1.get('tabs') == ['wf', 'lb', 'both'], 'the WF / LB switch is gone on LB: %s' % z1)
+        need(nm, (bool(z1.get('nums')), bool(z1.get('old')), bool(z1.get('nostop'))) == (nm == 'both', nm == 'lbold', nm == 'lbmiss'), '1F on LB reads %s' % z1)
+    need('lbmiss', 'Stop missing on %d of %d trades.' % (n, n) in (((C.get('lbmiss') or {}).get('after') or {}).get('szc') or {}).get('text', ''), 'LB does not count the missing stops')
     cards = {nm: ((C.get(nm) or {}).get('before') or {}).get('card') or [] for nm in ('card', 'cardno')}
     for nm, K in cards.items():
         ok = len(K) == 2 and '%' in K[0][1]['t'] and [x['t'] for x in K[0][1:]] == [x['t'] for x in (cards['card'] + [[]])[0][1:]]
@@ -321,7 +355,10 @@ def check(data, ser, serw):
     fixed = st[0].split('1% RISK')[0]
     need('strip', re.search(r'%/yr.*%/yr', st[0]) and fixed != st[0], 'header strip reads %r' % st[0])
     need('stripno', fixed and st[1].startswith(fixed) and re.fullmatch(r'1% RISK\s*\u2013', st[1][len(fixed):]), 'header strip reads %r' % st[1])
-    need('void', 'impossible exits' in (((C.get('void') or {}).get('before') or {}).get('voidTip') or ''), 'the VOID mark does not say why')
+    tips = [((C.get(nm) or {}).get('before') or {}).get('stripTip') or '' for nm in ('strip', 'stripno')]
+    need('stripno', tips[1].startswith('WF: ' + says) and 'missing on' not in tips[0], 'header strip hover reads %r' % tips)
+    for nm in ('void', 'voidtear'):
+        need(nm, 'impossible exits' in (((C.get(nm) or {}).get('before') or {}).get('voidTip') or ''), 'the VOID mark does not say why')
     need('void', data.get('voidPage') == VOID_RUNS, 'void runs on the page %s' % data.get('voidPage'))
     return msgs
 
@@ -336,11 +373,21 @@ def run(alt_index=None, verbose=False):
     sz = _sizing_doc(ser)
     szo = dict(sz, of={'wf': '000000000000'})
     szm = dict(sz, stops=dict(sz['stops'], **{'with': sz['stops']['n'] - 1}))
+    szb = _sizing_doc(ser, ser)                                        # the same list as walk-forward and lockbox
+    szr = {'v': 1, 'run': 306, 'state': 'refused', 'why': 'Stop not recorded yet - sizing pending', 'stops': dict(szm['stops'])}
+    szn, szbn = [json.loads(json.dumps(x)) for x in (sz, szb)]
+    szn['st']['wf']['n'] += 1
+    szbn['st']['lb']['n'] += 1
+    lbn = json.loads(json.dumps(ser))
+    lbn.pop('trades_id')
+    lbn['trades']['r'] = [None] * len(lbn['trades']['r'])
     pdir = os.path.join(ROOT, '_rtsprobe')
     os.makedirs(pdir, exist_ok=True)
     io.open(os.path.join(pdir, 'probe.html'), 'w', encoding='utf-8').write(
         PROBE_HTML.replace('__FIX__', json.dumps(fix)).replace('__SER__', json.dumps(ser)).replace('__SERW__', json.dumps(serw))
         .replace('__SERO__', json.dumps(_nostop(ser))).replace('__SZO__', json.dumps(szo)).replace('__SZM__', json.dumps(szm))
+        .replace('__SZB__', json.dumps(szb)).replace('__SZR__', json.dumps(szr)).replace('__LBN__', json.dumps(lbn))
+        .replace('__SZN__', json.dumps(szn)).replace('__SZBN__', json.dumps(szbn))
         .replace('__SZ__', json.dumps(sz)))
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), make_handler(ROOT, alt_index))
     port = srv.server_address[1]
@@ -349,7 +396,7 @@ def run(alt_index=None, verbose=False):
     t0 = time.time()
     try:
         out = subprocess.run([chrome, '--headless=new', '--disable-gpu', '--no-sandbox', '--user-data-dir=' + prof,
-                              '--virtual-time-budget=60000', '--dump-dom',
+                              '--virtual-time-budget=100000', '--dump-dom',
                               'http://127.0.0.1:%d/_rtsprobe/probe.html' % port],
                              capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=150).stdout
     except Exception as e:
@@ -368,8 +415,8 @@ def run(alt_index=None, verbose=False):
         print('RTSPROBE: INCONCLUSIVE -- the app did not boot (preflight_boot owns that)')
         return INCONCLUSIVE
     src = open(alt_index or os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
-    vp = re.search(r'const _RUN_VOID_PAGE=\[([\d,]+)\]', src)
-    data['voidPage'] = [int(x) for x in vp.group(1).split(',')] if vp else None
+    vp = re.search(r'const RUN_VOID=\{(.*?)\n      \};', src.replace('\r\n', '\n'), re.S)
+    data['voidPage'] = sorted(int(x) for x in re.findall(r'^        (\d+):', vp.group(1), re.M)) if vp else None
     if verbose:
         print(json.dumps(data, indent=1)[:6000])
     msgs = check(data, ser, serw)
@@ -378,7 +425,7 @@ def run(alt_index=None, verbose=False):
         for x in msgs:
             print('  - ' + x)
         return FAIL
-    print('RTSPROBE: PASS -- %d cases (curve, daily, size2, warn, none, refused, nostop, sizeold, void, card, cardno, strip, stripno) in %.1fs, v%s'
+    print('RTSPROBE: PASS -- %d cases in %.1fs, v%s'
           % (len(data.get('cases') or {}), time.time() - t0, data.get('VERSION')))
     return PASS
 

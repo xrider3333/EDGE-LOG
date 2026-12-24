@@ -97,8 +97,9 @@ def test_payload_columnar_and_single_doc_when_small():
 
 
 def test_chunking_splits_trades_under_budget_and_round_trips():
-    p = _payload(3000)
+    p = dict(_payload(3000), trades_id="abc123def456")
     docs = R.chunk_payload(p, budget=40_000)
+    assert docs[0][1]["trades_id"] == "abc123def456"             # the list's name stays in the head the page reads
     assert docs[0][0] == "wf" and "trades" not in docs[0][1] and docs[0][1]["t_chunks"] == len(docs) - 1 >= 2
     for _, body in docs:
         assert len(json.dumps(body, separators=(",", ":"), default=str)) <= 40_000

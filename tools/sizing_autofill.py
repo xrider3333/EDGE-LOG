@@ -6,8 +6,8 @@ tools/sizing_backfill.py), so every run finished after the last backfill had no 
 
 This pass finds the newest runs that have a walk-forward but no sizing doc and hands them to sizing_backfill.py
 (newest first, at most --max a pass, one replay at a time). It is scheduled daily after the close
-("EdgeLog sizing autofill", 14:30 MST, see --install). sizing_backfill writes only runs/<id>/series/sizing (add,
-never overwrite) and records every outcome in OUT/results.jsonl, so a run that failed or was refused is not
+("EdgeLog sizing autofill", 14:30 MST, see --install). sizing_backfill writes only runs/<id>/series/sizing (add;
+what may replace a doc: its decide_store) and records every outcome in OUT/results.jsonl, so a run that failed or was refused is not
 retried every day; delete its line there to retry it.
 
     python tools/sizing_autofill.py --dry            list what the next pass would build
