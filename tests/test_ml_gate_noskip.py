@@ -1,6 +1,8 @@
 """gate_validate's lockbox label (2026-12-24): a gate that skipped no lockbox trade is the plain
-strategy. It used to read "LOCKBOX HELD - gate beat ungated" because the test was ">=" (59 of the
-174 stored "held" labels). It must read "no trade skipped" and never count as helped."""
+strategy. The RUN PAGE shows "NO TRADE SKIPPED" for it (window.gateLbState in index.html), from the two
+stored trade counts alone. The stored record keeps its old words: the owner's OK was for the page only."""
+import os
+
 import numpy as np
 import pandas as pd
 
@@ -26,22 +28,23 @@ def _run(monkeypatch, lb_prob, good=True):
                            min_keep_frac=0.0, lb_from=LB, keel=False)
 
 
-def test_a_gate_that_skips_nothing_is_not_held(monkeypatch):
-    gv = _run(monkeypatch, lambda k, p: 0.9)
-    lb = gv["lockbox"]
-    assert gv["gate_earns_pre"] and lb["gated"]["num_trades"] == lb["ungated"]["num_trades"] > 0
-    assert lb["gated_rec"] == lb["ungated_rec"]               # the tie the old ">=" called a win
-    assert lb["skipped"] == 0 and lb["helped"] is False
-    assert gv["verdict"].startswith("NO TRADE SKIPPED") and "HELD" not in gv["verdict"]
+def test_the_page_can_tell_a_gate_that_skips_nothing_from_the_two_counts(monkeypatch):
+    lb = _run(monkeypatch, lambda k, p: 0.9)["lockbox"]
+    assert lb["gated"]["num_trades"] == lb["ungated"]["num_trades"] > 0
+    assert lb["gated_rec"] == lb["ungated_rec"]               # a tie, stored as before
+    page = open(os.path.join(os.path.dirname(__file__), "..", "index.html"), encoding="utf-8").read()
+    helper = page[page.index("window.gateLbState=function(LB)"):][:700]
+    assert "g===u" in helper and "NO TRADE SKIPPED" in helper and "NO LOCKBOX TRADE" in helper
+    assert page.count("gateLbState(") >= 7                    # every place that shows the gate's lockbox word
 
 
 def test_a_gate_that_skips_losers_still_holds(monkeypatch):
     gv = _run(monkeypatch, lambda k, p: 0.9 if p > 0 else 0.1)
-    assert gv["lockbox"]["skipped"] > 0 and gv["lockbox"]["helped"] is True
+    assert gv["lockbox"]["gated"]["num_trades"] < gv["lockbox"]["ungated"]["num_trades"] and gv["lockbox"]["helped"] is True
     assert gv["verdict"].startswith("LOCKBOX HELD")
 
 
 def test_a_gate_that_skips_winners_still_fails(monkeypatch):
     gv = _run(monkeypatch, lambda k, p: 0.1 if (p > 0 and k % 2) else 0.9)
-    assert gv["lockbox"]["skipped"] > 0 and gv["lockbox"]["helped"] is False
+    assert gv["lockbox"]["gated"]["num_trades"] < gv["lockbox"]["ungated"]["num_trades"] and gv["lockbox"]["helped"] is False
     assert gv["verdict"].startswith("LOCKBOX FAILED")
