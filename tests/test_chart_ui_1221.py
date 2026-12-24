@@ -263,3 +263,21 @@ def test_newer_days_coming_in_keep_the_view():
     assert 'T.fwdHold=async function' in slow and 'T.slowJumps=async function' in slow
     sw = open(os.path.join(d, 'sweep.js'), encoding='utf-8').read()
     assert "await step('fwd'" in sw and "await step('slow'" in sw
+
+
+def test_the_flag_check_needs_a_still_picture_and_the_way_back():
+    fl = open(os.path.join(ROOT, 'tools', 'chart_sweep', 'flag.js'), encoding='utf-8').read()
+    assert 'T.still=async function' in fl and 'T.proof=async function' in fl
+    assert 'pictureChanged:pr===true' in fl and 'p0=T.probe(pi);' not in fl.split('T.flagDraw=async', 1)[1]
+
+
+def test_every_study_input_is_read_by_some_code():
+    # a box in a study's settings whose key no chart code reads does nothing. KNOWN: waits for the owner (draw it or remove the box)
+    known = {'va'}
+    i = HTML.index("    zz:{n:'Zig Zag'")
+    mc = HTML[HTML.index('const mcTrGo=no=>'):HTML.index('const mcOpen=async opt=>')]
+    tab = mc[:mc.index('const MC_GSSN=')]
+    keys = {m.group(1) for m in re.finditer(r"\['(?:int|num|chk|col)','(\w+)'", tab)}
+    assert i > 0 and len(keys) > 20
+    dead = {k for k in keys if len(re.findall(r"\.%s\b|'%s'" % (k, k), mc)) < 2}
+    assert dead <= known, dead

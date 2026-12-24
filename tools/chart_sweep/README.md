@@ -82,3 +82,9 @@ that changed nothing in the settings pass must be named by a step that showed it
 `T.fwdHold()` jumps to an old day, lets the chart read the next newer days and checks that the view did not move. `T.slowJumps()` clicks
 trades on other days on four synced charts while every bar read is late and the page stalls (`T.slow(true)`), and checks that each chart
 ends on the trade. A chart in the wrong place on a busy PC is a fault, not a slow PC: this step found one on 12-23.
+
+## A flag is cleared by proof, not by one look (flag.js, T.still / T.proof)
+
+A setting works when the picture stands still with the setting put again unchanged, changes with the new value, and comes back with the old
+one. Until 12-23 one changed picture was enough; a chart still settling after a move passed for a working setting, and the value area box
+of Volume Profile Session (read by no code) was cleared that way.

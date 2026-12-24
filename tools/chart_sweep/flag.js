@@ -16,6 +16,12 @@ const cmp=(a,b)=>{const r={bars:[],ser:[]};const n=Math.max(a.cs.length,b.cs.len
 // a window of bars where line lk of study k runs through the candles' own price range
 const lvlWin=(pi,pts,w)=>{const P=E('MC.P')[pi],B=P.bars;const at={};pts.forEach(p=>{if(p&&p.value!=null)at[p.time]=p.value;});let best=null;
   for(let i=w;i<B.length-w;i+=Math.max(1,w>>1)){const v=at[B[i].time];if(v==null)continue;let lo=1e18,hi=-1e18;for(let q=i-w;q<=i+w;q++){lo=Math.min(lo,B[q].low);hi=Math.max(hi,B[q].high);}if(v>lo&&v<hi){best=i;break;}}return best;};
+// the picture standing still: three equal looks in a row (a chart that is still settling after a move changes by itself: that was read as
+// 'the setting works' until 12-23, and it hid a setting that nothing reads)
+T.still=async function(pi,ms){let a=T.probe(pi),n=0;for(let q=0;q<40;q++){await T.wait(ms||180);const b=T.probe(pi);if(T.diff(a,b).length)n=0;else if(++n>=2)return b;a=b;}return null;};
+// a setting works when: put again unchanged = same picture; changed = another picture on the canvas (a label text alone does not count); put back = the first picture again
+T.proof=async function(pi,set,was,nv){for(let t=0;t<3;t++){await set(was);const p0=await T.still(pi);await set(was);const pz=await T.still(pi);if(!p0||!pz||T.diff(p0,pz).length)continue;
+  await set(nv);const p1=await T.still(pi);if(!p1)continue;if(T.diff(p0,p1).indexOf('cv')<0)return false;await set(was);const p2=await T.still(pi);if(p2&&!T.diff(p0,p2).length){await set(nv);return true;}}return null;};
 T.flagInd=async function(pi,k,key,ty,opt){opt=opt||{};const P=()=>E('MC.P')[pi];const out={flag:k+'.'+key+'('+ty+')',pane:T.st().panes[pi]};const e0=window._errs.length;
   if(!E('MC.cfg.ind')[k]){E('mcInd')(k);await T.wait(700);}
   const first=opt.first||{from:P().lr.from,to:P().lr.to};
@@ -26,6 +32,7 @@ T.flagInd=async function(pi,k,key,ty,opt){opt=opt||{};const P=()=>E('MC.P')[pi];
   if(preWas.length)out.pre=(opt.pre||[]).map(q=>q[0]+'='+q[2]).join(', ');
   const was=await val(pi,k,key,ty);let nv;const el=await ctl(pi,k,key,ty);
   if(ty==='chk')nv=!was;else if(ty==='col')nv=String(was).toLowerCase()==='#ff00aa'?'#00aaff':'#ff00aa';else if(ty==='alpha')nv=String(+was>50?25:90);else if(ty==='sel'||ty==='w'){nv=Array.from(el.options).map(o=>o.value).filter(v=>v!==was)[0];}else nv=String(+was+3);
+  if(T.flagNv[k+'.'+key]!=null)nv=T.flagNv[k+'.'+key];
   const s0=snap(pi,k);await put(pi,k,key,ty,nv);const s1=snap(pi,k);const d=cmp(s0,s1);
   out.from=was;out.to=nv;out.stored=String(E('mcIP')(P(),k)[key]);
   out.data={bars:d.bars.length,series:d.ser,marks:d.zz||d.lsr,labels:d.txt};
@@ -44,11 +51,11 @@ T.flagInd=async function(pi,k,key,ty,opt){opt=opt||{};const P=()=>E('MC.P')[pi];
     if(v!=null){try{aux=P().chart.addLineSeries({color:'rgba(0,0,0,0)',lineWidth:1,lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false});const a0=Math.max(0,cc-45),a1=Math.min(n-1,cc+45);const dd=[];for(let q=a0;q<=a1;q++)dd.push({time:B[q].time,value:v});aux.setData(dd);c=cc;why='level '+(Math.round(v*100)/100)+' ('+lk+') brought onto the price scale at bar '+cc+': it never crosses the loaded candles';}catch(e){aux=null;}}}
   // marks with no bar list (structure breaks, zones, a channel): walk the loaded bars window by window until the picture answers
   if(c==null&&opt.scan&&!(s1.ser[lk]||s0.ser[lk])){   // (a line that never crosses the loaded candles needs another chart, not a walk)
-    const n=P().bars.length,lr0={from:P().lr.from,to:P().lr.to},st=Math.max(60,Math.floor(n/24));for(let x=n-46;x>40&&c==null;x-=st){await put(pi,k,key,ty,was);E('mcRange')(P(),x-45,x+45);await T.wait(700);const q0=T.probe(pi);await put(pi,k,key,ty,nv);let q1=T.probe(pi);for(let q=0;q<4&&!T.diff(q0,q1).length;q++){await T.wait(200);q1=T.probe(pi);}if(T.diff(q0,q1).length){c=x;why='bar '+x+' (found by walking the chart)';}}
+    const n=P().bars.length,lr0={from:P().lr.from,to:P().lr.to},st=Math.max(60,Math.floor(n/24));for(let x=n-46;x>40&&c==null;x-=st){await put(pi,k,key,ty,was);E('mcRange')(P(),x-45,x+45);await T.wait(400);if(await T.proof(pi,v=>put(pi,k,key,ty,v),was,nv)){c=x;why='bar '+x+' (found by walking the chart)';}}
     E('mcRange')(P(),lr0.from,lr0.to);await T.wait(200);await put(pi,k,key,ty,nv);}
   if(c!=null){const lr0={from:P().lr.from,to:P().lr.to};
-    await put(pi,k,key,ty,was);E('mcRange')(P(),Math.max(0,c-45),c+45);await T.wait(900);const p0=T.probe(pi);await put(pi,k,key,ty,nv);let p1=T.probe(pi);for(let q=0;q<8&&!T.diff(p0,p1).length;q++){await T.wait(200);p1=T.probe(pi);}
-    out.view={where:why,range:[Math.max(0,c-45),c+45],pictureChanged:T.diff(p0,p1).length>0};E('mcRange')(P(),lr0.from,lr0.to);await T.wait(200);
+    await put(pi,k,key,ty,was);E('mcRange')(P(),Math.max(0,c-45),c+45);await T.wait(400);const pr=await T.proof(pi,v=>put(pi,k,key,ty,v),was,nv);
+    out.view={where:why,range:[Math.max(0,c-45),c+45],pictureChanged:pr===true,still:pr!==null};E('mcRange')(P(),lr0.from,lr0.to);await T.wait(200);
     if(aux){try{P().chart.removeSeries(aux);}catch(e){}aux=null;}}
   else out.view={where:'no bar or level of this kind in the loaded data',pictureChanged:null};
   // put everything back
@@ -59,6 +66,8 @@ T.flagInd=async function(pi,k,key,ty,opt){opt=opt||{};const P=()=>E('MC.P')[pi];
   if(window._errs.length>e0)out.errs=window._errs.slice(e0).join(' | ').slice(0,300);
   out.ok=!!(out.view.pictureChanged&&(d.bars.length||d.ser.length||d.zz||d.lsr||d.txt||out.view.pictureChanged));return out;};
 // the condition each standing study row hangs on
+// a step big enough to show: a volume threshold of 23 for 20 moves no mark on most charts, Daily for Auto is the same thing on 15m
+T.flagNv={'lsr.thr':'0','piv.back':'2','piv.tf':'Weekly','svp.va':'30'};
 T.flagPre=function(q){if(/^ma\.(short|SC|SW)\(/.test(q))return [['SOn','chk',true]];if(/^zz\.depth\(/.test(q))return [['dev','num','0.2']];if(/^hvol\.hc\d\(/.test(q))return [['mode','sel','Heatmap']];let m=/^hvol\.((?:uc|dc)\d)\(col\)$/.exec(q);if(m)return [[m[1],'alpha','90']];if(/^hvol\.L1(On|W)\(/.test(q))return [['L1C','alpha','90']];if(/^hvol\.L1C\(col\)$/.test(q))return [['L1On','chk',true],['L1C','alpha','90']];return null;};
 // One drawing-dialog row that changed nothing in the sweep, checked on its own in the state where it must show:
 //  "Always show stats"  : a stat ticked and the drawing NOT selected (selected, the stats show anyway)
@@ -73,12 +82,12 @@ T.flagDraw=async function(pi,q){const m0=/^(.+?)\.(\w+) (data-mcd\w+)="([^"]*)"$
   const ok=async()=>{const b=box()&&box().querySelector('[data-mcddo]');if(b)b.click();await T.wait(90);};const desel=async()=>{E('mcDSel')(null);await T.wait(350);};
   const fire=el=>{el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));};
   const tick=async(sel,on)=>{const el=box()&&box().querySelector(sel);if(!el)throw new Error('no control '+sel);if(el.checked!==on){el.checked=on;fire(el);await T.wait(200);}};
-  const late=async(p0)=>{let p1=T.probe(pi);for(let k=0;k<8&&!T.diff(p0,p1).length;k++){await T.wait(200);p1=T.probe(pi);}return T.diff(p0,p1).length>0;};
+  const late=async(p0)=>{if(!p0)return false;let p1=T.probe(pi);for(let k=0;k<8&&!T.diff(p0,p1).length;k++){await T.wait(200);p1=T.probe(pi);}return T.diff(p0,p1).length>0;};
   try{let p0;
-    if(attr==='data-mcdk'&&v==='sa'){await open();await tick('[data-mcdstk="pr"]',true);await tick('[data-mcdk="sa"]',false);await ok();await desel();p0=T.probe(pi);await open();await tick('[data-mcdk="sa"]',true);await ok();await desel();out.changed=await late(p0);out.where='a stat ticked, the drawing not selected (selected, the stats show anyway)';}
-    else if(attr==='data-mcdstk'){await open();await tick('[data-mcdstk="'+v+'"]',false);p0=T.probe(pi);await tick('[data-mcdstk="'+v+'"]',true);out.changed=await late(p0);out.where='the drawing in the middle of the view, selected';}
-    else if(attr==='data-mcdfl'){await open();await tick('[data-mcdfl="'+v+'"]',false);p0=T.probe(pi);await tick('[data-mcdfl="'+v+'"]',true);out.changed=await late(p0);out.where='the fib squeezed so the level lies inside the view';}
-    else if(attr==='data-mcdflv'){await open();await tick('[data-mcdfl="'+v+'"]',true);p0=T.probe(pi);const el=box().querySelector('[data-mcdflv="'+v+'"]');el.value=String(Math.round((+el.value+0.07)*1000)/1000);fire(el);await T.wait(200);out.changed=await late(p0);out.where='the fib squeezed so the level lies inside the view, the level ticked';}
+    if(attr==='data-mcdk'&&v==='sa'){await open();await tick('[data-mcdstk="pr"]',true);await tick('[data-mcdk="sa"]',false);await ok();await desel();p0=await T.still(pi);await open();await tick('[data-mcdk="sa"]',true);await ok();await desel();out.changed=await late(p0);out.where='a stat ticked, the drawing not selected (selected, the stats show anyway)';}
+    else if(attr==='data-mcdstk'){await open();await tick('[data-mcdstk="'+v+'"]',false);p0=await T.still(pi);await tick('[data-mcdstk="'+v+'"]',true);out.changed=await late(p0);out.where='the drawing in the middle of the view, selected';}
+    else if(attr==='data-mcdfl'){await open();await tick('[data-mcdfl="'+v+'"]',false);p0=await T.still(pi);await tick('[data-mcdfl="'+v+'"]',true);out.changed=await late(p0);out.where='the fib squeezed so the level lies inside the view';}
+    else if(attr==='data-mcdflv'){await open();await tick('[data-mcdfl="'+v+'"]',true);p0=await T.still(pi);const el=box().querySelector('[data-mcdflv="'+v+'"]');el.value=String(Math.round((+el.value+0.07)*1000)/1000);fire(el);await T.wait(200);out.changed=await late(p0);out.where='the fib squeezed so the level lies inside the view, the level ticked';}
     else out.error='no check written for this kind of control';
   }catch(e){out.error=String(e.message||e);}
   if(box())await ok();E('mcDSel')({m:m,id:d.id});await T.wait(40);E('mcDDel')();await T.wait(80);E('mcDSel')(null);
