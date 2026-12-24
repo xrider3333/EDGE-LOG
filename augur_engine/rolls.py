@@ -1715,7 +1715,7 @@ def reprice_result(res, plan, offset=0):
     tf = int(plan["tf"])
     inst, off, _ib = _switch_arrays(plan["root"])
     cum = np.r_[0.0, np.cumsum(off)] if len(inst) else np.zeros(1)
-    sc, kc = plan.get("sc"), plan.get("kc")
+    sc, kc, cr = plan.get("sc"), plan.get("kc"), plan.get("close_ref")
     # a file that folds its own size into t[2] (NOISE's tilt: pts = s*raw - (s-1)*cost) says so with
     # trade_sizes + size_cost_pts. The folded cost is a cost, not a price move: it must not be divided
     # by the ratio factor (it was, since 10-08: $0.38-1.55 too little per 1.75x trade - MANAGER #67)
@@ -1748,13 +1748,17 @@ def reprice_result(res, plan, offset=0):
                     j0 = int(np.searchsorted(inst, t[ei] + tf, side="left"))
                     j1 = int(np.searchsorted(inst, t[xi] + tf, side="left"))
                     step = float(cum[j1] - cum[j0]) if j1 > j0 else 0.0
-                if len(nt) >= 5 and d != 0:
-                    e = float(nt[4])
+                priced = len(nt) >= 5
+                if d != 0 and (priced or cr is not None):
+                    # a row with no entry price is priced from its entry bar's close: only the small
+                    # difference between two factors rests on it, never the step itself
+                    e = float(nt[4]) if priced else float(cr[ei])
                     re, rx = e / kc[ei], (e + pg / d) / kc[xi]
                     nt[2] = s_ * d * (rx - re - step) - fc
-                    nt[4] = re
+                    if priced:
+                        nt[4] = re
                 else:
-                    nt[2] = s_ * (pg / kc[ei] - (1.0 if d >= 0 else -1.0) * step) - fc
+                    nt[2] = s_ * pg / kc[ei] - fc         # the entry bar's factor alone already takes the step out
             out.append(tuple(nt) if isinstance(x, tuple) else nt)
         except (TypeError, ValueError, IndexError, ZeroDivisionError):
             out.append(x)
