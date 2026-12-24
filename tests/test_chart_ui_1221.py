@@ -250,3 +250,16 @@ def test_the_sweep_shows_every_setting_somewhere():
     assert 'T.liveSet=async function' in live and 'mcBarEnd' in live and 'alVol' in live
     sw = open(os.path.join(d, 'sweep.js'), encoding='utf-8').read()
     assert "await step('live'" in sw and 'no step showed it: ' in sw
+
+
+def test_newer_days_coming_in_keep_the_view():
+    # mcFwd appends newer days with keep 'shift' and k === 0: no range was set, the library cut its offset at the old bar count
+    assert "if(k>0||(k===0&&P.bars.length>nBars))mcRange(P,lr.from+k,lr.to+k);}" in HTML
+    i = HTML.index("const mcDraw0=(P,keep)=>")
+    blk = HTML[i:i + 3000]
+    assert blk.index("nBars=(P.bars||[]).length") < blk.index("P.bars=P.all")
+    d = os.path.join(ROOT, 'tools', 'chart_sweep')
+    slow = open(os.path.join(d, 'slow.js'), encoding='utf-8').read()
+    assert 'T.fwdHold=async function' in slow and 'T.slowJumps=async function' in slow
+    sw = open(os.path.join(d, 'sweep.js'), encoding='utf-8').read()
+    assert "await step('fwd'" in sw and "await step('slow'" in sw

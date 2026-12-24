@@ -55,6 +55,8 @@ T.sweepA=function(cfg){window._S={step:'start',r:{},eth:cfg.eth,tf:cfg.tf};const
         off[0].filter(q=>/OFF/.test(q)&&id!=='t2').forEach(q=>o.bad.push(id+' ADJ off: '+q));off[1].off.filter(q=>!/RT:t2 /.test(q)).forEach(q=>o.bad.push(id+' ADJ off, line: '+q));}
       E('mcClose')();await T.open();await T.laySweep([cfg.lay||'1']);return o;});
     await step('jsync',()=>T.jumpSync(cfg));
+    await step('fwd',async()=>{if(!T.fwdHold)await T.load('slow');const o=await T.fwdHold();o.n=o.rows.length;delete o.rows;return o;});
+    await step('slow',async()=>{const o=await T.slowJumps({rounds:1});await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('oneS',async()=>{if(!T.oneS)await T.load('ones');const o=await T.oneS(cfg);try{E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);}catch(e){}return o;});
     await step('fast',async()=>{await T.laySweep(['1']);E('mcAct')(0);await T.go(cfg.sym,'5m',cfg.bar);return await T.fastStep(cfg);});
     await step('persist',async()=>{if(window._mcWs().in){await window._mcWsLeave();await T.ready(60000);}if(E('mcRlCur')()){E('mcRlSet')('');await T.wait(300);}return await T.persistSet(cfg.pv||0);});

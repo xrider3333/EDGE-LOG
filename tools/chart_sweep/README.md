@@ -76,3 +76,9 @@ an item on another bar size ends on the item; a size picked by hand ends the 1m 
 `T.liveSet()` holds the page clock inside the last bar and reads the countdown, checks where a bar ends against a table made by hand
 from the exchange hours, and fires a price alert to check its sound, volume and auto-hide. At the end of a sweep every chart setting
 that changed nothing in the settings pass must be named by a step that showed it; one that no step showed is a failure.
+
+## Newer days coming in, and a slow PC (slow.js, steps fwd and slow of the sweep)
+
+`T.fwdHold()` jumps to an old day, lets the chart read the next newer days and checks that the view did not move. `T.slowJumps()` clicks
+trades on other days on four synced charts while every bar read is late and the page stalls (`T.slow(true)`), and checks that each chart
+ends on the trade. A chart in the wrong place on a busy PC is a fault, not a slow PC: this step found one on 12-23.

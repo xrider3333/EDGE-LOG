@@ -1,0 +1,29 @@
+// a slow PC: every bar read waits a random time and the page itself stalls now and then. T.slow(true/false)
+(function(){let on=false,F=window._runCmd,iv=null;T.slow=function(v,o){o=o||{};const rd=o.read||[300,2500],jk=o.jank||[20,350];
+  if(v&&!on){on=true;window._runCmd=function(a,p){const w=rd[0]+Math.random()*(rd[1]-rd[0]);return T.wait(w).then(()=>F(a,p));};
+    iv=window.setInterval(()=>{const t=performance.now(),d=jk[0]+Math.random()*(jk[1]-jk[0]);while(performance.now()-t<d);},o.every||260);}
+  else if(!v&&on){on=false;window._runCmd=F;window.clearInterval(iv);}return on;};
+// jumps to items while the PC is slow: trades and a note on another day, on 10s / 1m / 5m, alone and with three synced charts
+T.slowJumps=async function(cfg){cfg=cfg||{};const E=T.E,o={bad:[],n:0};const P=()=>E('MC.P')[E('MC.act')];const Q=s=>E('MC.ov').querySelector(s);
+  if(window._mcWs().in){await window._mcWsLeave();await T.ready(60000);}const s0=Object.assign({},E('MC.cfg.sync'));
+  await T.laySweep(['4']);for(const k of ['sym','tf','range'])if(E('MC.cfg.sync')[k]){Q('[data-mcsync="'+k+'"]').click();await T.wait(150);}if(!E('MC.cfg.sync.time')){Q('[data-mcsync="time"]').click();await T.wait(150);}
+  const tfs=['10s','1m','5m','D'];for(let i=0;i<4;i++){E('mcAct')(i);await T.wait(80);E('mcSetSym')('MNQ');E('mcSetTf')(tfs[i]);await T.ready(60000);}
+  const L=[['10s','2026-12-14 09:34:00'],['1m','2026-12-11 09:45:00'],['5m','2026-12-16 13:45:00'],['10s','2026-12-16 09:30:00'],['5m','2026-12-11 09:45:00'],['1m','2026-12-15 13:15:00']];
+  T.slow(true,cfg.slow);try{for(let r=0;r<(cfg.rounds||2);r++)for(const it of L){if(cfg.until&&Date.now()>cfg.until)break;
+      E('mcVis')().forEach(p=>{if((E('TFMIN')[p.tf]||1)<1440&&p.bars.length)E('mcRange')(p,p.bars.length-60,p.bars.length+3);});await T.wait(500);window._mv=[];
+      await E('cnGo')(null,{sym:cfg.sym||'MNQ',tf:it[0],barNy:it[1]});await T.wait(2500);await T.ready(90000);await T.wait(cfg.settle||4000);await T.ready(90000);await T.wait(500);
+      const t=Date.parse(it[1].replace(' ','T')+'Z')/1000;E('mcVis')().forEach(p=>{const n=E('TFMIN')[p.tf]||1;if(n>=1440)return;o.n++;const B=p.bars,l=p.chart.timeScale().getVisibleLogicalRange();if(!l||!B.length){o.bad.push('no view '+p.tf);return;}
+        const a=B[Math.max(0,Math.min(B.length-1,Math.floor(l.from)))].time,z=B[Math.min(B.length-1,Math.max(0,Math.ceil(l.to)))].time+n*60;const iso=x=>new Date(x*1000).toISOString().slice(5,16);
+        if(!(a<=t&&t<=z))o.bad.push((p.i===E('MC.act')?'clicked ':'synced ')+p.tf+' for '+it[0]+' '+it[1].slice(5,16)+': shows '+iso(a)+'..'+iso(z)+' moves: '+(window._mv||[]).filter(m=>m[0]===p.i).slice(-7).map(m=>m.slice(1).join(' ')).join(' | '));});}
+  }finally{T.slow(false);}for(const k of Object.keys(s0))if(E('MC.cfg.sync')[k]!==s0[k]){Q('[data-mcsync="'+k+'"]').click();await T.wait(100);}return o;};
+// a jumped chart that reads the next newer days must stay on the bars it shows (12-23: the library threw the view days ahead). Slow PC or not.
+T.fwdHold=async function(cfg){cfg=cfg||{};const E=T.E,o={bad:[],rows:[]},iso=x=>new Date(x*1000).toISOString().slice(5,16);if(window._mcWs().in){await window._mcWsLeave();await T.ready(60000);}await T.laySweep(['1']);
+  const span=p=>{const l=p.chart.timeScale().getVisibleLogicalRange();const B=p.bars;return [B[Math.max(0,Math.min(B.length-1,Math.round(l.from)))].time,B[Math.max(0,Math.min(B.length-1,Math.round(l.to)))].time,l];};
+  for(const c of (cfg.cases||[['MNQ','10s','2026-12-11'],['MNQ','1m','2026-12-11'],['MES','10s','2026-12-10'],['MNQ','5m','2026-11-10']]))for(const where of ['mid','end']){
+    const pi=E('MC.act'),P=E('MC.P')[pi];if(P.sym!==c[0])E('mcSetSym')(c[0]);if(P.tf!==c[1])E('mcSetTf')(c[1]);E('mcNav')(P,'x');await T.wait(300);await T.ready(60000);
+    E('mcCentre')(P,Date.parse(c[2]+'T09:45:00Z')/1000);await T.wait(300);await T.ready(90000);await T.wait(700);const idle=async()=>{for(let k=0;k<100&&(P.busy||P.pend);k++)await T.wait(100);};await idle();
+    if(!P.jumped){o.bad.push(c.join(' ')+': no jump');continue;}if(where==='end')E('mcRange')(P,P.bars.length-60,P.bars.length-2);await T.wait(500);await idle();
+    const n0=P.bars.length,a=span(P);await window._mcFwd(pi);await T.wait(900);const b=span(P),n1=P.bars.length;const row=c.join(' ')+' '+where+' '+n0+' to '+n1+' bars: '+iso(a[0])+'..'+iso(a[1])+' then '+iso(b[0])+'..'+iso(b[1]);o.rows.push(row);
+    if(n1<=n0){o.bad.push('nothing newer came: '+row);continue;}if(Math.abs(a[0]-b[0])>2*60*(E('TFMIN')[P.tf])||Math.abs((a[2].to-a[2].from)-(b[2].to-b[2].from))>1)o.bad.push(row);
+    (P.sub||[]).forEach((q,i)=>{const l=q.C&&q.C.timeScale().getVisibleLogicalRange();if(l&&Math.abs(l.from-b[2].from)>1)o.bad.push('study pane '+i+' at '+Math.round(l.from)+', chart at '+Math.round(b[2].from)+' '+row);});}
+  return o;};})();
