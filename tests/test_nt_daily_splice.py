@@ -357,20 +357,19 @@ def test_due_days():
 
 @pytest.fixture
 def notes(monkeypatch, world):
-    """The inbox always works; the phone answers `ok`. The real key file is never read, nothing leaves this PC."""
+    """MANAGER's inbox answers `code` (an exception is raised). The phone must never be used."""
     from api import ntfy_push
-    from tools import nt_readiness
-    sent = types.SimpleNamespace(phone=[], ok=True, keys=0, yahoo=[])
+    sent = types.SimpleNamespace(lines=[], code=0, yahoo=[])
     monkeypatch.setattr(D, "still_yahoo", lambda first: [d for d in sent.yahoo if d < first])
-    monkeypatch.setattr(D.subprocess, "run", lambda *a, **k: types.SimpleNamespace(returncode=0))
-    monkeypatch.setattr(nt_readiness, "_load_ntfy_env", lambda: setattr(sent, "keys", sent.keys + 1))
 
-    def push(message, title=None, priority=None, **k):
-        assert sent.keys, "the phone key must be loaded first: a Windows task does not have it"
-        assert ntfy_push.lint(dict(title=title, message=message, priority=priority)) == []
-        sent.phone.append(message)
-        return sent.ok, "test"
-    monkeypatch.setattr(ntfy_push, "push_result", push)
+    def post(cmd, **k):
+        assert cmd[2:6] == ["post", "MANAGER", "--from", "nt_daily_splice"] and len(cmd) == 7
+        sent.lines.append(cmd[6])
+        if isinstance(sent.code, Exception):
+            raise sent.code
+        return types.SimpleNamespace(returncode=sent.code)
+    monkeypatch.setattr(D.subprocess, "run", post)
+    monkeypatch.setattr(ntfy_push, "push_result", lambda *a, **k: pytest.fail("the owner has not allowed a phone note here"))
     return sent
 
 
@@ -378,37 +377,37 @@ def test_one_note_per_day_and_reason(notes):
     assert D.tell({MON: "our file holds 380 of 390 bars"}) and not D.tell({MON: "our file holds 385 of 390 bars"})
     assert D.tell({MON: "our file holds 385 of 390 bars", TUE: "no NinjaTrader file"})      # a second trouble is not hidden by the first
     assert D.tell({MON: "another contract", TUE: "no NinjaTrader file"})
-    assert [re.search(r"2026-\d\d-\d\d", n).group() for n in notes.phone] == [MON, TUE, MON]
+    assert [re.search(r"2026-\d\d-\d\d", n).group() for n in notes.lines] == [MON, TUE, MON]
     D.tell({}, [TUE])                                                  # one day by hand: Monday stays told
     assert not D.tell({MON: "another contract"})
     D.tell({}, [MON])
     assert D.tell({MON: "another contract"})                           # it had worked in between
 
 
-@pytest.mark.parametrize("answer", [False, None])
-def test_a_phone_note_that_did_not_go_out_is_sent_by_the_next_run(notes, answer):
-    notes.ok = answer                                                  # None: no phone key on this PC. The inbox line does not count.
+@pytest.mark.parametrize("code", [2, OSError("locked")])
+def test_a_line_that_did_not_reach_the_inbox_is_sent_by_the_next_run(notes, code):
+    notes.code = code
     D.tell({MON: "x"})
-    notes.ok = True
+    notes.code = 0
     D.tell({MON: "x"})
     D.tell({MON: "x"})
-    assert len(notes.phone) == 2
+    assert len(notes.lines) == 2
 
 
 def test_days_older_than_a_week_that_stayed_yahoos_are_named_once(notes, monkeypatch):
     monkeypatch.setattr(D, "run", lambda days, commit: ([], {}, set()))
     notes.yahoo = [MON, TUE, "2026-12-30", "2027-01-12"]               # the task was off for two weeks
-    notes.ok = False
+    notes.code = 1
     D.main(["--commit"], now("2027-01-12 17:05"))
-    notes.ok = True
+    notes.code = 0
     D.main(["--commit", "--date", "2027-01-13"], now("2027-01-13 17:05"))                  # one day by hand: no such note
-    assert len(notes.phone) == 1
+    assert len(notes.lines) == 1
     D.main(["--commit"], now("2027-01-13 17:05"))                      # it had not gone out
     D.main(["--commit"], now("2027-01-14 17:05"))
-    assert len(notes.phone) == 2 and "3 session(s)" in notes.phone[1] and f"{MON} to 2026-12-30" in notes.phone[1]
+    assert len(notes.lines) == 2 and "3 session(s)" in notes.lines[1] and f"{MON} to 2026-12-30" in notes.lines[1]
     D.tell({"2027-01-12": "another contract"})
     D.main(["--commit"], now("2027-01-25 17:05"))                      # told while it was open: the log says it, no second note
-    assert len(notes.phone) == 3 and "2027-01-12" in open(D.LOG, encoding="utf-8").read().splitlines()[-1]
+    assert len(notes.lines) == 3 and "2027-01-12" in open(D.LOG, encoding="utf-8").read().splitlines()[-1]
 
 
 def test_which_days_stayed_yahoos_is_read_from_the_file_itself(world, monkeypatch):
@@ -421,7 +420,7 @@ def test_which_days_stayed_yahoos_is_read_from_the_file_itself(world, monkeypatc
 def test_a_wait_into_the_morning_changes_nothing_that_was_told(notes, monkeypatch):
     D.tell({MON: "another contract"})
     monkeypatch.setattr(D, "run", lambda days, commit: (_ for _ in ()).throw(D.TooLate()))
-    assert D.main(["--commit"], now("2026-12-29 08:20")) == 0 and D._told() and len(notes.phone) == 1
+    assert D.main(["--commit"], now("2026-12-29 08:20")) == 0 and D._told() and len(notes.lines) == 1
 
 
 def test_main(notes, monkeypatch):
@@ -430,12 +429,12 @@ def test_main(notes, monkeypatch):
     monkeypatch.setattr(D, "run", lambda days, commit: calls.append(days) or ([MON], {}, {1}))
     assert D.main(["--commit"], now("2026-12-28 11:00")) == 0 and calls == []              # market open: nothing
     assert D.main(["--commit"], now("2026-12-26 11:00")) == 0 and calls == []              # Saturday, nothing due
-    assert D.main(["--commit"], now("2026-12-28 17:05")) == 0 and calls == [[MON], {1}] and notes.phone == []
+    assert D.main(["--commit"], now("2026-12-28 17:05")) == 0 and calls == [[MON], {1}] and notes.lines == []
     monkeypatch.setattr(D, "rebuild_adjusted", lambda ids: False)
-    assert D.main(["--commit"], now("2026-12-28 17:05")) == 1 and "adjusted copies" in notes.phone[-1]
+    assert D.main(["--commit"], now("2026-12-28 17:05")) == 1 and "adjusted copies" in notes.lines[-1]
     monkeypatch.setattr(D, "run", lambda *a: (_ for _ in ()).throw(MemoryError()))
-    assert D.main([], now("2026-12-28 17:05")) == 1 and len(notes.phone) == 1              # a dry run sends nothing
-    assert D.main(["--commit"], now("2026-12-28 17:05")) == 1 and "MemoryError" in notes.phone[-1]
+    assert D.main([], now("2026-12-28 17:05")) == 1 and len(notes.lines) == 1              # a dry run sends nothing
+    assert D.main(["--commit"], now("2026-12-28 17:05")) == 1 and "MemoryError" in notes.lines[-1]
 
 
 def test_patch_keeps_every_other_byte(world):

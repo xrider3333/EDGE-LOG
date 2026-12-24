@@ -121,27 +121,18 @@ def _told():
     return t if isinstance(t, dict) else {}
 
 
-def _send(problem, action="nothing - tried again every evening for a week, after that the day stays Yahoo's"):
-    """Inbox line (TBIS) + quiet phone note. True when the phone note went out: the inbox alone reaches no person."""
+def _send(problem, action="tried again every evening for a week, after that the day stays Yahoo's"):
+    """One line in MANAGER's inbox, which is read every turn; never the phone (the owner allowed that for two other cases
+    only). True when the line is there."""
     try:
-        rc = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "chat_inbox.py"), "post", "TBIS", "--from",
-                             "nt_daily_splice", "NQ daily NinjaTrader prices: " + problem], cwd=ROOT, timeout=60,
-                            capture_output=True).returncode
-        if rc:
-            _log(f"no inbox line: exit {rc}")
+        rc = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "chat_inbox.py"), "post", "MANAGER", "--from",
+                             "nt_daily_splice", f"NQ daily NinjaTrader prices, Yahoo's kept: {problem}. No action needed: {action}."],
+                            cwd=ROOT, timeout=60, capture_output=True).returncode
     except Exception as e:
-        _log(f"no inbox line: {type(e).__name__}")
-    try:
-        from api import ntfy_push
-        from tools.nt_readiness import _load_ntfy_env
-        _load_ntfy_env()                             # a Windows task has no phone channel in its environment
-        n = ntfy_push.plain("NQ prices", "Yahoo's kept", problem=problem, priority="low", action=action)
-        ok, detail = ntfy_push.push_result(n["message"], title=n["title"], priority=n["priority"])
-    except Exception as e:
-        ok, detail = None, type(e).__name__
-    if not ok:
-        _log(f"no phone note ({detail}): the next run sends it again")
-    return ok is True
+        rc = type(e).__name__
+    if rc:
+        _log(f"no inbox line ({rc}): the next run sends it again")
+    return not rc
 
 
 def tell(bad, tried=()):
@@ -176,7 +167,7 @@ def tell_lost(first):
     if lost:
         _log(f"older than {CATCH_UP_DAYS} days, stay Yahoo's: {', '.join(lost)}")
     new = [d for d in lost if d not in told]
-    if new and not _send(f"{len(new)} session(s) not done in time, {new[0]} to {new[-1]}", action="nothing - those days stay Yahoo's"):
+    if new and not _send(f"{len(new)} session(s) not done in time, {new[0]} to {new[-1]}", action="those days stay Yahoo's"):
         lost = [d for d in lost if d in told]        # not sent: the next run names them again
     _keep(named=(named + lost)[-60:], told={d: k for d, k in told.items() if d >= first})
 
