@@ -65,7 +65,6 @@ if ROOT not in sys.path:
 from augur_engine.master_write import write_master_csv  # noqa: E402
 from augur_engine.session_calendar import (holiday_close, holiday_sessions, is_exchange_session,  # noqa: E402,F401
                                            is_holiday_session)
-from api.market_calendar import session_close_et  # noqa: E402
 
 ET = "US/Eastern"
 TICK = 0.25
@@ -297,12 +296,11 @@ def _hhmm(sec):
     return str(to_et([int(sec)]).iloc[0])[11:16]
 
 
-def agreement(both, accept="close", check_volume=True, spare=0):
+def agreement(both, accept="close", check_volume=True):
     """(level, stats, ok, why) on overlapping bars: `both` has the master's columns as *_m and NT's as *_nt.
 
     close (the original rule): closes within one tick of one constant level on 90% of bars.
-    hlv: highs and lows within one tick on HLV_MIN_HL of bars and volume within VOL_TOL on HLV_MIN_VOL.
-    spare: that many bars may miss whatever the share says (one day is 26 bars at 15m, 7 at 60m: one miss is 4 to 14 %)."""
+    hlv: highs and lows within one tick on HLV_MIN_HL of bars and volume within VOL_TOL on HLV_MIN_VOL."""
     if accept == "close":
         off = both["close_m"] - both["close_nt"]
         level = float(off.median())
@@ -322,8 +320,7 @@ def agreement(both, accept="close", check_volume=True, spare=0):
                  volume_within_5pct=round(float(vol.mean()), 4) if check_volume else None,
                  open_close_differ=int(((do > TICK + 1e-9) | (dc > TICK + 1e-9)).sum()),
                  max_open_close_diff=float(max(do.max(), dc.max())))
-    ok = ((hl.mean() >= HLV_MIN_HL or (~hl).sum() <= spare)
-          and (not check_volume or vol.mean() >= HLV_MIN_VOL or (~vol).sum() <= spare))
+    ok = hl.mean() >= HLV_MIN_HL and (not check_volume or vol.mean() >= HLV_MIN_VOL)
     why = (f"high/low within one tick on {hl.mean():.1%} of {len(both)} overlapping bars (need {HLV_MIN_HL:.0%})"
            + (f", volume within 5% on {vol.mean():.1%} (need {HLV_MIN_VOL:.0%})" if check_volume else ""))
     return level, stats, ok, why
@@ -389,14 +386,6 @@ def _thin_tail(have, nt_full, last, b, ref_offset, check_volume, session):
     return bool(hl and vol)
 
 
-def _half_day_held(d, a, last_have, last, tf, session):
-    """A stock half day (Dec 24, the day after Thanksgiving) before the day being replaced: the masters end it at the
-    13:00 stock close, the futures trade to 13:15 and the window to 16:00, so neither side reaches the window's end. It
-    is HELD, an anchor, when both hold its last whole bar before 13:00 (12-24: every master was refused on the next day)."""
-    return (session == "rth" and session_close_et(d) == "13:00"
-            and min(last_have, last) >= a + (210 // tf - 1) * tf * 60 - (60 if tf == 2 else 0))
-
-
 def fill_plan(master, nt_1m, tf, session, d0, d1, ref_offset, accept="close", check_volume=True, replace_from=None):
     """New master frame with every session in [d0, d1] that the master is MISSING or holds TRUNCATED rebuilt from NT.
 
@@ -447,8 +436,7 @@ def fill_plan(master, nt_1m, tf, session, d0, d1, ref_offset, accept="close", ch
             continue
         held = (_reaches_close(last_have, a, b, tf)
                 or (tf == 2 and _pairs_held(last_have, nt_full, len(nt_in), whole_end))
-                or _thin_tail(have, nt_full, last, b, ref_offset, check_volume, session)
-                or (replace_from and _half_day_held(d, a, last_have, last, tf, session)))
+                or _thin_tail(have, nt_full, last, b, ref_offset, check_volume, session))
         if held:                                       # HELD: an anchor only
             pool.append(der.merge(have, on="time", suffixes=("_nt", "_m"))); counts["held"] += 1
             # LATE OPEN (MANAGER #251, 12-04): 19 Sunday ETH sessions open at 18:10 in the masters (the Yahoo top-up's
@@ -480,7 +468,7 @@ def fill_plan(master, nt_1m, tf, session, d0, d1, ref_offset, accept="close", ch
                           f"the level on")
         both = both.assign(close_m=both["open_m"], close_nt=both["open_nt"])
         accept = "close"
-    level, stats, ok, why = agreement(both, accept, check_volume, spare=1 if replace_from else 0)
+    level, stats, ok, why = agreement(both, accept, check_volume)
     if abs(level - ref_offset) > TICK + 1e-9:
         raise Refused(f"{d0}..{d1}: NT level offset {level:+.2f} differs from the master's own {ref_offset:+.2f}")
     if not ok:

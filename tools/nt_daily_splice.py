@@ -1,32 +1,40 @@
-# nt_daily_splice.py - every trading day, put NinjaTrader's NQ day-session prices into the NQ RTH no-adjust masters
-# before the 17:25 ET box push (MANAGER #68 D, 2026-10-14).
+# nt_daily_splice.py - every trading day, put NinjaTrader's NQ day-session prices into the six NQ RTH no-adjust masters
+# (MANAGER #68 D, 2026-10-14; rebuilt 2026-12-24 after two reviews).
 #
-# WHY. Yahoo's NQ=F 5m bars agree with NinjaTrader on highs, lows and volume but put opens/closes on the other side
-# of the bar boundary on ~70% of bars (10-05..10-14, up to 2.25 points). The order-flow forward gates (CUSTOM-ML,
-# NOISE) read the masters against the NT 10s capture and need >= 80% exact, and the box's KEEL build reads the
-# pushed NQ 5m RTH master. So the day is taken from NinjaTrader, and Yahoo only fills in when NT is missing.
+# WHY. Yahoo's NQ=F agrees with NinjaTrader on highs and lows but puts trades near the bar boundary into the other bar:
+# since October only 38 % of the 1m opens and 56 % of the closes are right (NinjaTrader's own history: 98 %).
 #
-# HOW. PAPER-NT8's scheduler drops one EdgeLogHistFetch request right after the 16:00 ET close for the previous and
-# the current session (NQ front month, 1m, day session) -> C:\EdgeLog\nt_hist\out\NQ_daily_<YYYYMMDD>.csv. This
-# script (Task Scheduler, before 16:15 ET) waits until 16:15 ET, waits for that file (until 17:15 ET), then runs
-# the house splice (tools/splice_nt_sessions.py run_window, hlv acceptance) with --replace-from today: the previous
-# session is the level anchor, today is written whole from NT - whether the master is missing it or holds Yahoo
-# bars for it. Then it rebuilds the ADJ/FADJ twins of the masters it wrote. Everything goes through the master-write
-# guard and lands in each master's provenance. On a refusal or no file it says so in the TBIS inbox and one plain
-# low-priority phone note (one, until a day works again); the 17:25 ET push then tops the day up from Yahoo as before
-# (nothing is lost). All masters or none: a day that one master refuses is written to no master, so the 1m, 5m and
-# coarser files never hold two feeds for the same day. Stock holidays: nothing to do.
+# WHAT IT DOES. The masters already hold Yahoo's bars of the day. For each session that is not NinjaTrader's yet, from
+# FIRST_DAY on and at most CATCH_UP_DAYS back, it takes C:\EdgeLog\nt_hist\out\NQ_daily_<YYYYMMDD>.csv (1m, written by
+# night mode at the close) and replaces open, high, low, close of exactly those bars: 1m from the file, 2/5/15/30/60m by
+# the house resample rule. No bar is added or removed, volume stays, no other day is touched. Rows get the source tag
+# nt_hist_splice, which the Yahoo refreshes never overwrite. Then the ADJ/FADJ twins are rebuilt.
 #
-# Run:  python tools/nt_daily_splice.py --commit            (the scheduled form)
-#       python tools/nt_daily_splice.py --date 2026-10-15    (dry run for a given day, no waiting)
+# WHEN IT REFUSES (nothing is written for that day, Yahoo's bars stay, the next runs try it again):
+#   - no file, or the file does not hold every minute from 09:30 to the stock close
+#   - our own files do not hold the whole day yet
+#   - the SAME DAY's highs and lows differ from ours: another contract (12-14: our files switched to March at 11:31,
+#     281 points), another day, a shifted clock. The day before says nothing about the day being written.
+#   - not exactly six files in the registry
+#
+# TOGETHER WITH THE OTHERS. The runner's evening refresh and the box push (14:20 Arizona, 16:20 ET in winter, 17:20 in
+# summer) rewrite the same files and there is no lock. So this runs after them (task 15:05 Arizona), waits until the
+# files have been still for five minutes, and reads every file back some minutes later: a day that is no longer
+# NinjaTrader's is written again. The box gets the day with the next day's push.
+#
+# Run:  python tools/nt_daily_splice.py                      (dry run: what is open, what would be written)
+#       python tools/nt_daily_splice.py --commit             (the scheduled form)
+#       python tools/nt_daily_splice.py --date 2026-12-29    (one day only)
 import argparse
 import importlib.util
+import io
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 import pandas as pd
 
@@ -40,140 +48,256 @@ _spec.loader.exec_module(S)
 from api import market_calendar as MC  # noqa: E402
 
 ET = "US/Eastern"
-NT_OUT = os.path.join(os.environ.get("EDGELOG_HOME") or r"C:\EdgeLog", "nt_hist", "out")
-LOG = os.path.join(os.environ.get("EDGELOG_HOME") or r"C:\EdgeLog", "logs", "nt_daily_splice.log")
-STATE = os.path.join(os.path.dirname(LOG), "nt_daily_splice_state.json")      # {"bad_since": day} while days are refused
-START_ET, DEADLINE_ET = "16:15", "17:15"      # the box push tops up from Yahoo at 17:25 ET
-SOURCES = ("db_noadj_rth",)
+HOME = os.environ.get("EDGELOG_HOME") or r"C:\EdgeLog"
+NT_OUT = os.path.join(HOME, "nt_hist", "out")
+LOG = os.path.join(HOME, "logs", "nt_daily_splice.log")
+STATE = os.path.join(HOME, "logs", "nt_daily_splice_state.json")      # {"bad_since": day} while a day is refused
+SOURCE, TAG = "db_noadj_rth", "nt_hist_splice"
+TFS = (1, 2, 5, 15, 30, 60)
+FIRST_DAY = "2026-12-28"          # owner's line: older days stay as they are
+CATCH_UP_DAYS = 7
+READY_ET = "16:10"                # today counts as a finished session from here on
+OHLC = ["open", "high", "low", "close"]
+# Highs and lows within one tick on 95 % of the minutes, none further apart than MAX_GAP. Two NQ contracts are 250 to 300
+# points apart; the same contract was up to 14 (one trade of a fast minute in the next one, 2026-11-10 and 12-17).
+MIN_SAME, MAX_GAP = 0.95, 60.0
+STILL_S, STILL_MAX_S = 300, 2700  # files unchanged for 5 min; stop waiting for that after 45 min
+VERIFY_AFTER_S, ROUNDS = 240, 3
 
 
-def nt_file(day):
-    return os.path.join(NT_OUT, "NQ_daily_%s.csv" % pd.Timestamp(day).strftime("%Y%m%d"))
-
-
-def previous_session(nt_1m, day):
-    """The last RTH session before `day` that the NT file holds - the level anchor."""
-    days = [d for d in S.nt_sessions(nt_1m, "rth", (pd.Timestamp(day) - pd.Timedelta(days=10)).strftime("%Y-%m-%d"),
-                                     day) if d < day]
-    if not days:
-        raise S.Refused(f"{day}: the NT file holds no session before {day} to check the level on")
-    return days[-1]
-
-
-def _log(msg, log=None):
+def _log(msg):
     line = "%s %s" % (datetime.now().strftime("%Y-%m-%dT%H:%M:%S"), msg)
     print(line, flush=True)
-    if log:
-        try:
-            os.makedirs(os.path.dirname(log), exist_ok=True)
-            with open(log, "a", encoding="utf-8") as f:
-                f.write(line + "\n")
-        except OSError:
-            pass
-
-
-def _wait_until(hhmm, clock=time.time, sleep=time.sleep):
-    while pd.Timestamp(clock(), unit="s", tz="UTC").tz_convert(ET).strftime("%H:%M") < hhmm:
-        sleep(30)
-
-
-def _wait_for_file(path, deadline, clock=time.time, sleep=time.sleep):
-    """True once `path` exists and its size has held still for a poll; False at the ET deadline."""
-    size = -1
-    while pd.Timestamp(clock(), unit="s", tz="UTC").tz_convert(ET).strftime("%H:%M") < deadline:
-        if os.path.exists(path):
-            now = os.path.getsize(path)
-            if now == size and now > 0:
-                return True
-            size = now
-        sleep(30)
-    return os.path.exists(path) and os.path.getsize(path) > 0
-
-
-def _alert(problem, day=None):
-    """Inbox (TBIS) and one plain low-priority phone note, once: days that fail after it stay in the log. Never raises."""
     try:
-        with open(STATE, encoding="utf-8") as f:
-            if json.load(f).get("bad_since"):
-                return
-    except (OSError, ValueError, AttributeError):
+        os.makedirs(os.path.dirname(LOG), exist_ok=True)
+        with open(LOG, "a", encoding="utf-8") as f:
+            f.write(line + "\n")
+    except OSError:
         pass
-    _remember({"bad_since": day or "?"})
+
+
+def _state(new=None):
+    try:
+        if new is None:
+            with open(STATE, encoding="utf-8") as f:
+                s = json.load(f)
+            return s if isinstance(s, dict) else {}
+        os.makedirs(os.path.dirname(STATE), exist_ok=True)
+        with open(STATE, "w", encoding="utf-8") as f:
+            json.dump(new, f)
+    except (OSError, ValueError):
+        pass
+    return new or {}
+
+
+def _alert(problem, day):
+    """One inbox line (TBIS) and one plain low-priority phone note per bad stretch. Never raises."""
+    if _state().get("bad_since"):
+        return
+    _state({"bad_since": day})
     try:
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "chat_inbox.py"), "post", "TBIS", "--from",
-                        "nt_daily_splice", "NQ daily NT splice: " + problem], cwd=ROOT, timeout=60,
+                        "nt_daily_splice", "NQ daily NinjaTrader prices: " + problem], cwd=ROOT, timeout=60,
                        capture_output=True)
     except Exception:
         pass
     try:
         sys.path.insert(0, os.path.join(ROOT, "api"))
         import ntfy_push
-        ntfy_push.send(ntfy_push.plain("NQ prices", "Yahoo today", problem=problem,
-                                       action="nothing - Yahoo's prices stay for that day", priority="low"))
+        ntfy_push.send(ntfy_push.plain("NQ prices", "Yahoo's for now", problem=problem,
+                                       action="nothing - it is tried again every day for a week", priority="low"))
     except Exception:
         pass
 
 
-def _remember(state):
+# ----------------------------------------------------------------------------- reading
+def nt_file(day):
+    return os.path.join(NT_OUT, "NQ_daily_%s.csv" % day.replace("-", ""))
+
+
+def _epoch(day, hhmm):
+    return int(pd.Timestamp("%s %s" % (day, hhmm), tz=ET).timestamp())
+
+
+def session(day):
+    """(first second, end) of the day session our files hold: 09:30 to the stock close."""
+    return _epoch(day, "09:30"), _epoch(day, MC.session_close_et(day))
+
+
+def masters(db, uploads):
+    """{tf: (id, name, path, rows, provenance)} of the six NQ day-session files. Refused unless there are exactly six."""
+    con = S._connect(db)
+    rows = con.execute("select id, name, filename, timeframe, rows, provenance from csv_files where is_master=1 "
+                       "and instrument='NQ' and source=?", (SOURCE,)).fetchall()
+    con.close()
+    out = {S.TF_MIN[r[3]]: (r[0], r[1], os.path.join(uploads, r[2]), r[4], r[5]) for r in rows if r[3] in S.TF_MIN}
+    if len(rows) != len(TFS) or sorted(out) != sorted(TFS):
+        raise S.Refused(f"expected one file each at {TFS} minutes, the registry has {sorted(r[3] for r in rows)}")
+    return out
+
+
+def tail(path, mb=8):
+    """The newest rows of a file (8 MB = a month at 1m), without reading the years before."""
+    with open(path, "rb") as f:
+        head = f.readline()
+        f.seek(max(len(head), os.path.getsize(path) - mb * 1024 * 1024))
+        if f.tell() > len(head):
+            f.readline()
+        return pd.read_csv(io.BytesIO(head + f.read()), low_memory=False)
+
+
+def day_rows(df, day):
+    a, _ = session(day)
+    return df[(df["time"] >= a) & (df["time"] < _epoch(day, "16:00"))]
+
+
+def is_nt(rows):
+    return len(rows) > 0 and "source" in rows.columns and rows["source"].fillna("").astype(str).str.startswith("nt_").all()
+
+
+# ----------------------------------------------------------------------------- one day: check, then the new prices
+def plan_day(day, nt, tails):
+    """{tf: frame(time, open, high, low, close)} for every bar our files hold of `day`, or Refused."""
+    a, b = session(day)
+    want = list(range(a, b, 60))
+    new = nt[(nt["time"] >= a) & (nt["time"] < b)].reset_index(drop=True)
+    if list(new["time"]) != want:
+        raise S.Refused(f"NinjaTrader's file holds {len(new)} of {len(want)} minutes")
+    if new[OHLC].isna().any().any() or not ((new["low"] <= new[["open", "close"]].min(axis=1))
+                                           & (new["high"] >= new[["open", "close"]].max(axis=1))).all():
+        raise S.Refused("NinjaTrader's file holds a bar whose prices do not fit together")
+    have = day_rows(tails[1], day)
+    if list(have["time"]) != want:
+        raise S.Refused(f"our 1-minute file holds {len(have)} bars of the day, not {len(want)}")
+    gap = pd.concat([(new[c].values - have[c]).abs() for c in ("high", "low")], axis=1).max(axis=1)
+    same = float((gap <= S.TICK + 1e-9).mean())
+    if same < MIN_SAME or gap.max() > MAX_GAP:
+        raise S.Refused(f"highs and lows agree on {same:.0%} of the minutes, furthest {gap.max():.2f} points apart "
+                        f"- another contract or another day")
+    out = {}
+    for tf in TFS:
+        d = S.derive(new, tf, "rth", day)
+        mine = set(day_rows(tails[tf], day)["time"])
+        whole = {int(t) for t in d["time"] if t + tf * 60 <= b}
+        if not (whole <= mine <= set(d["time"])):
+            raise S.Refused(f"our {tf}-minute file holds {len(mine)} bars of the day, not {len(d)}")
+        out[tf] = d.loc[d["time"].isin(mine), ["time"] + OHLC].reset_index(drop=True)
+    return out
+
+
+def holds(df, rows):
+    """True when `df` shows exactly these prices, tagged as NinjaTrader's."""
+    x = df[df["time"].isin(rows["time"])]
+    return (len(x) == len(rows) and is_nt(x)
+            and bool(((x[OHLC].reset_index(drop=True) - rows[OHLC]).abs() < 1e-6).all().all()))
+
+
+def patch(df, rows):
+    """`df` with the prices of `rows` in the bars of the same time. Row count, order, volume, other days: unchanged."""
+    out = df.copy()
+    i = pd.Index(out["time"]).get_indexer(rows["time"])
+    if (i < 0).any():
+        raise S.Refused("a bar of the day is no longer in the file")
+    for c in OHLC:
+        col = out[c].astype(float).to_numpy(copy=True)
+        col[i] = rows[c].values
+        out[c] = col
+    tag = out["source"].astype(object).to_numpy(copy=True) if "source" in out.columns else pd.Series(index=out.index, dtype=object).to_numpy()
+    tag[i] = TAG
+    out["source"] = tag
+    return out
+
+
+def write_file(tf, m, plans, files, db):
+    """All planned days into one file: read, patch, install (atomic), register."""
+    mid, name, path, known, _ = m
+    rows = pd.concat([plans[d][tf] for d in sorted(plans)], ignore_index=True)
+    before = os.stat(path)
+    new = patch(pd.read_csv(path, low_memory=False), rows)
+    now = os.stat(path)
+    if (now.st_mtime_ns, now.st_size) != (before.st_mtime_ns, before.st_size):
+        raise OSError(f"{os.path.basename(path)} changed while it was read")
+    S.write_master_csv(new, path, known_rows=known)
+    con = S._connect(db)
     try:
-        os.makedirs(os.path.dirname(STATE), exist_ok=True)
-        with open(STATE, "w", encoding="utf-8") as f:
-            json.dump(state, f)
-    except OSError:
-        pass
+        prov = con.execute("select provenance from csv_files where id=?", (mid,)).fetchone()[0]
+        entry = dict(sessions_written=sorted(plans), prices_only=True, rows_added=0,
+                     nt_files={os.path.basename(p): S.sha256(p) for p in files},
+                     at=datetime.now(timezone.utc).isoformat()[:19], by="tools/nt_daily_splice.py")
+        S.record_splice(con, mid, prov, entry, len(new))
+        con.commit()
+    finally:
+        con.close()
 
 
-def run(day, commit=False, path=None, db=None, uploads=None, log=print):
-    """Splice `day` from the NT daily file into every NQ RTH no-adjust master -> (written master ids, refused).
-    All or none: a first pass without writing; one refusal and nothing is written."""
-    path = path or nt_file(day)
-    nt = S.load_nt(path)
-    prev = previous_session(nt, day)
-    go = lambda write: S.run_window("NQ", prev, day, path, commit=write, accept="hlv", db=db, uploads=uploads, log=log,
-                                    sources=SOURCES, replace_from=day)
-    res = go(False)
-    if commit and not any(r[2] == "refused" for r in res):
-        res = go(True)
-    written = [r[0] for r in res if r[2] == "spliced" and r[3].get("sessions_written")]
-    refused = [(r[1], r[3]) for r in res if r[2] == "refused"]
-    return written, refused
+# ----------------------------------------------------------------------------- the run
+def open_days(now_et, only=None):
+    """Sessions this run may still have to write, oldest first."""
+    today = now_et.strftime("%Y-%m-%d")
+    days = [only] if only else [d.strftime("%Y-%m-%d") for d in
+                                pd.date_range(pd.Timestamp(today) - pd.Timedelta(days=CATCH_UP_DAYS), today)]
+    return [d for d in days if FIRST_DAY <= d <= today and MC.is_session(d)
+            and (d < today or now_et.strftime("%H:%M") >= READY_ET)]
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser(description="Daily NinjaTrader splice of the NQ day session (before the 17:25 ET push).")
-    ap.add_argument("--date", help="trade date YYYY-MM-DD (default: today ET; given = no waiting)")
-    ap.add_argument("--commit", action="store_true", help="write; the default is a dry run")
-    a = ap.parse_args(argv)
-    now_et = pd.Timestamp.now(tz=ET)
-    day = a.date or now_et.strftime("%Y-%m-%d")
-    if pd.Timestamp(day).weekday() >= 5:
-        _log(f"{day}: weekend - nothing to do", LOG); return 0
-    if not a.date and not MC.is_session(day):
-        _log(f"{day}: stock holiday - nothing to do (NinjaTrader is off)", LOG); return 0
-    path = nt_file(day)
-    if not a.date:
-        _wait_until(START_ET)
-        if not _wait_for_file(path, DEADLINE_ET):
-            _log(f"{day}: no NT file by {DEADLINE_ET} ET ({os.path.basename(path)}) - Yahoo fills the day at 17:25", LOG)
-            _alert(f"no NinjaTrader file for {day} by {DEADLINE_ET} ET, so today's NQ prices stay Yahoo", day)
-            return 1
+def _wait_still(paths, clock=time.time, sleep=time.sleep):
+    end = clock() + STILL_MAX_S
+    while clock() < end and max(os.path.getmtime(p) for p in paths) > clock() - STILL_S:
+        sleep(30)
+
+
+def run(days, commit=False, db=None, uploads=None, log=_log, sleep=time.sleep, wait=True):
+    """-> (written days, {day: reason} refused, ids of the files written)."""
+    db = db or os.path.join(ROOT, "optimizer_history.db")
+    uploads = uploads or os.path.join(ROOT, "augur_uploads")
     try:
-        written, refused = run(day, a.commit, path, log=lambda s: _log(s, LOG))
-    except Exception as e:                       # a refusal, a malformed file - never silent
-        _log(f"{day}: REFUSED - {type(e).__name__}: {e}", LOG)
-        _alert(f"{day} not spliced: {e}", day)
-        return 1
-    if refused:
-        _alert(f"{day} not written: {len(refused)} file(s) refused, e.g. {refused[0][0]}: {str(refused[0][1])[:120]}", day)
-    elif a.commit and written:
-        _remember({})
-    if a.commit and written:
-        r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "build_adjusted_masters.py"), "--apply",
-                            "--no-refresh", "--only", ",".join(_filenames(written))], cwd=ROOT,
-                           capture_output=True, text=True, timeout=3600)
-        _log(f"{day}: ADJ/FADJ rebuild exit {r.returncode}", LOG)
-    _log(f"{day}: {'wrote' if a.commit else 'would write'} {len(written)} master(s), {len(refused)} refused", LOG)
-    return 1 if refused else 0
+        ms = masters(db, uploads)
+    except S.Refused as e:
+        return [], {d: str(e) for d in days}, set()
+    if commit and wait:
+        _wait_still([m[2] for m in ms.values()], sleep=sleep)
+    tails = {tf: tail(m[2]) for tf, m in ms.items()}
+    plans, bad = {}, {}
+    for d in days:
+        if all(is_nt(day_rows(t, d)) for t in tails.values()):
+            continue
+        try:
+            if not os.path.exists(nt_file(d)):
+                raise S.Refused("no NinjaTrader file")
+            plans[d] = plan_day(d, S.load_nt(nt_file(d)), tails)
+            old = day_rows(tails[1], d)
+            log(f"{d}: checked, {len(old)} minutes; opens / closes that change: "
+                f"{int((old['open'].values != plans[d][1]['open'].values).sum())} / "
+                f"{int((old['close'].values != plans[d][1]['close'].values).sum())}")
+        except Exception as e:                       # a refusal, a malformed file - never silent, never another day's loss
+            bad[d] = str(e) if isinstance(e, S.Refused) else f"{type(e).__name__}: {e}"
+            log(f"{d}: REFUSED - {bad[d]}")
+    if not plans or not commit:
+        return sorted(plans) if not commit else [], bad, set()
+    todo, ids, why = list(TFS), set(), {}
+    for n in range(ROUNDS):
+        for tf in list(todo):
+            try:
+                write_file(tf, ms[tf], plans, [nt_file(d) for d in plans], db)
+                ids.add(ms[tf][0])
+                why.pop(tf, None)
+            except (OSError, sqlite3.Error, S.Refused, ValueError) as e:       # held open, database locked, changed meanwhile
+                why[tf] = f"{type(e).__name__}: {e}"
+                log(f"{tf}m: not written ({why[tf]})")
+        if wait:
+            sleep(VERIFY_AFTER_S)                    # another writer that had read the file before us has saved by now
+        todo = [tf for tf in TFS if not all(holds(tail(ms[tf][2]), plans[d][tf]) for d in plans)]
+        if not todo:
+            break
+        log(f"round {n + 1}: not NinjaTrader's when read back: {', '.join(f'{tf}m' for tf in todo)}")
+    if todo:
+        text = ", ".join(f"{tf}m ({why.get(tf, 'overwritten by another program')})" for tf in todo)
+        for d in plans:
+            bad[d] = f"only part of the files hold NinjaTrader's prices; missing: {text}"
+            log(f"{d}: INCOMPLETE - {bad[d]}")
+        return [], bad, ids
+    log(f"written and read back: {', '.join(sorted(plans))} in {len(TFS)} files")
+    return sorted(plans), bad, ids
 
 
 def _filenames(ids, db=None):
@@ -182,6 +306,47 @@ def _filenames(ids, db=None):
                                      list(ids)).fetchall()]
     con.close()
     return out
+
+
+def rebuild_adjusted(ids):
+    """The ADJ/FADJ twins of the files just written; a second try when a reader held one open."""
+    for n in range(2):
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "build_adjusted_masters.py"), "--apply",
+                            "--no-refresh", "--only", ",".join(_filenames(ids))], cwd=ROOT, capture_output=True,
+                           text=True, timeout=3600)
+        _log(f"adjusted copies: exit {r.returncode}")
+        if r.returncode == 0:
+            return True
+        time.sleep(60)
+    return False
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="NinjaTrader's NQ day-session prices into the six NQ day files.")
+    ap.add_argument("--date", help="one trade date YYYY-MM-DD (default: every open day of the last week)")
+    ap.add_argument("--commit", action="store_true", help="write; the default is a dry run")
+    a = ap.parse_args(argv)
+    days = open_days(pd.Timestamp.now(tz=ET), a.date)
+    if not days:
+        _log("nothing to do (no finished session since %s in reach)" % FIRST_DAY)
+        return 0
+    try:
+        written, bad, ids = run(days, a.commit)
+        if ids and not rebuild_adjusted(ids):
+            bad[days[-1]] = bad.get(days[-1], "the adjusted copies were not rebuilt")
+    except Exception as e:
+        _log(f"STOPPED - {type(e).__name__}: {e}")
+        if a.commit:
+            _alert(f"the daily step stopped with {type(e).__name__}", days[-1])
+        return 1
+    if a.commit:
+        if bad:
+            d = max(bad)
+            _alert(f"{d}: {bad[d][:160]}", d)
+        else:
+            _state({})
+    _log(f"{'written' if a.commit else 'would write'}: {', '.join(written) or 'nothing new'}; refused: {', '.join(sorted(bad)) or 'none'}")
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":
