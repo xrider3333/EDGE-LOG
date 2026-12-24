@@ -16,7 +16,8 @@
 #   - our own 1m / 5m file does not hold the end of the day yet, or lacks more than MAX_MISSING minutes
 #   - the SAME DAY's highs and lows differ from ours: another contract (12-14: our files switched to March at 11:31,
 #     281 points), another day, a shifted clock. The day before says nothing about the day being written.
-#   - one of NinjaTrader's 5-minute bars reaches more than MAX_REACH points past ours: a wild price in its file
+#   - one of NinjaTrader's 5-minute bars reaches more than MAX_REACH points past ours: a wild price in its file; a
+#     negative volume, or a day's volume less than half or more than twice ours
 #   - not exactly six files in the registry
 #
 # TOGETHER WITH THE OTHERS. The runner's evening refresh and the box push (14:20 Arizona, 16:20 ET in winter, 17:20 in
@@ -39,6 +40,7 @@ import sys
 import time
 from datetime import datetime, timezone
 
+import numpy as np
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -61,7 +63,7 @@ ET = "US/Eastern"
 HOME = os.environ.get("EDGELOG_HOME") or r"C:\EdgeLog"
 NT_OUT = os.path.join(HOME, "nt_hist", "out")
 LOG = os.path.join(HOME, "logs", "nt_daily_splice.log")
-STATE = os.path.join(HOME, "logs", "nt_daily_splice_state.json")      # {"told": {day: what the note said}, "seen": newest day tried}
+STATE = os.path.join(HOME, "logs", "nt_daily_splice_state.json")      # {"told": {day: what the note said}, "named": days past the week}
 SOURCE, TAG = "db_noadj_rth", "nt_hist_splice"
 PARENTS, COARSE = (1, 5), (2, 15, 30, 60)
 FIRST_DAY = "2026-12-28"          # owner's line: older days stay as they are
@@ -74,8 +76,10 @@ MAX_MISSING = 20                  # minutes of the day Yahoo may have left out
 # than 1.75 off; one of the two alone was up to 62 (11-19 12:37: trades of a hole in Yahoo's file sit in the next minute).
 MIN_SAME, MAX_GAP = 0.95, 20.0
 # A wild price in NinjaTrader's file reaches out on ONE side only. At 5m its bar never reached past ours and the two next
-# to it on those 43 sessions, not by a tick, 11-19 included (Yahoo's own 5m bars are whole where its minutes have holes).
-MAX_REACH = 10.0
+# to it on 49 sessions, not by a tick. Where minutes are missing in our file our 5m bar is short as well (12-11 14:20 by 38
+# points, 11-19 12:30 by 58; there the bar next to it covered the move, which need not be so): the wide limit.
+MAX_REACH, MAX_REACH_HOLE = 10.0, 100.0
+MAX_VOLUME = 2.0                  # day's volume, one over the other; 0.998 to 1.23 so far (1.23 in the switch week)
 STILL_S, STILL_MAX_S = 300, 2700  # files unchanged for 5 min; stop waiting for that after 45 min
 VERIFY_AFTER_S, ROUNDS = 240, 3
 
@@ -105,8 +109,9 @@ def _keep(**new):
     try:
         os.makedirs(os.path.dirname(STATE), exist_ok=True)
         s = dict(_state(), **new)
-        with open(STATE, "w", encoding="utf-8") as f:
+        with open(STATE + ".tmp", "w", encoding="utf-8") as f:
             json.dump(s, f)
+        os.replace(STATE + ".tmp", STATE)
     except OSError as e:
         _log(f"what was told is not saved ({type(e).__name__}): the next run says it again")
 
@@ -119,9 +124,11 @@ def _told():
 def _send(problem, action="nothing - tried again every evening for a week, after that the day stays Yahoo's"):
     """Inbox line (TBIS) + quiet phone note. True when the phone note went out: the inbox alone reaches no person."""
     try:
-        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "chat_inbox.py"), "post", "TBIS", "--from",
-                        "nt_daily_splice", "NQ daily NinjaTrader prices: " + problem], cwd=ROOT, timeout=60,
-                       capture_output=True)
+        rc = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "chat_inbox.py"), "post", "TBIS", "--from",
+                             "nt_daily_splice", "NQ daily NinjaTrader prices: " + problem], cwd=ROOT, timeout=60,
+                            capture_output=True).returncode
+        if rc:
+            _log(f"no inbox line: exit {rc}")
     except Exception as e:
         _log(f"no inbox line: {type(e).__name__}")
     try:
@@ -137,11 +144,12 @@ def _send(problem, action="nothing - tried again every evening for a week, after
     return ok is True
 
 
-def tell(bad):
+def tell(bad, tried=()):
     """Send what is new in `bad` ({day: reason}); True when there was something new. A reason counts as the same when
-    only its numbers moved. What could not be sent is sent by the next run."""
+    only its numbers moved. What could not be sent is sent by the next run. `tried` = the days this run looked at: one of
+    them that is not in `bad` has healed."""
     kind = {d: re.sub(r"[\d.,:]+", "#", str(r)) for d, r in bad.items()}
-    told = {d: k for d, k in _told().items() if d in kind}
+    told = {d: k for d, k in _told().items() if d in kind or d not in tried}
     new = sorted(d for d in kind if told.get(d) != kind[d])
     if new:
         more = f" (and {len(new) - 1} more: {', '.join(new[:-1])})" if len(new) > 1 else ""
@@ -151,18 +159,26 @@ def tell(bad):
     return bool(new)
 
 
-def tell_lost(first, last, bad):
-    """Days before `first` that no run may write any more: told about and never healed, or never tried (task off for more
-    than a week). Named once in the log, the untried ones also in a note. `last` = the newest day this run has tried."""
-    seen = str(_state().get("seen") or "")
-    gone = [d.strftime("%Y-%m-%d") for d in pd.date_range(max(FIRST_DAY, seen), first)] if seen < first else []
-    gone = [d for d in gone if seen < d < first and MC.is_session(d)]
-    lost = sorted({d for d in _told() if d < first and d not in bad} | set(gone))
+def still_yahoo(first, db=None, uploads=None):
+    """Sessions before `first`, from FIRST_DAY on and at most 60 days back, whose 1m bars are not NinjaTrader's."""
+    rows = tail(masters(db or os.path.join(ROOT, "optimizer_history.db"), uploads or os.path.join(ROOT, "augur_uploads"))[1][2])
+    lo = max(FIRST_DAY, (pd.Timestamp(first) - pd.Timedelta(days=60)).strftime("%Y-%m-%d"))
+    days = [d.strftime("%Y-%m-%d") for d in pd.date_range(lo, first)] if lo < first else []
+    return [d for d in days if d < first and MC.is_session(d) and not is_nt(day_rows(rows, d))]
+
+
+def tell_lost(first):
+    """Days before `first` stay Yahoo's for good. Each is named once in the log; one the owner has not heard of (never tried, the
+    task was off for more than a week, or its note did not go out) also in a note."""
+    named, told = _state().get("named"), _told()
+    named = [d for d in named if isinstance(d, str)] if isinstance(named, list) else []
+    lost = [d for d in still_yahoo(first) if d not in named]
     if lost:
         _log(f"older than {CATCH_UP_DAYS} days, stay Yahoo's: {', '.join(lost)}")
-    if gone and not _send(f"{len(gone)} session(s) not tried in time, {gone[0]} to {gone[-1]}", action="nothing - those days stay Yahoo's"):
-        return                                       # not sent: the next run names them again
-    _keep(seen=max(seen, last))
+    new = [d for d in lost if d not in told]
+    if new and not _send(f"{len(new)} session(s) not done in time, {new[0]} to {new[-1]}", action="nothing - those days stay Yahoo's"):
+        lost = [d for d in lost if d in told]        # not sent: the next run names them again
+    _keep(named=(named + lost)[-60:], told={d: k for d, k in told.items() if d >= first})
 
 
 # ----------------------------------------------------------------------------- reading
@@ -274,11 +290,18 @@ def plan_day(day, new, tails):
             raise S.Refused(f"highs and lows agree on {same:.0%} of the {tf}-minute bars, furthest {far:.2f} "
                             f"points apart - another contract or another day")
         if tf == 5:
-            past = pd.concat([x["high_nt"] - x["high"].rolling(3, center=True, min_periods=1).max(),
-                              x["low"].rolling(3, center=True, min_periods=1).min() - x["low_nt"]], axis=1).max(axis=1)
-            if past.max() > MAX_REACH:
-                t = pd.Timestamp(x["time"].iloc[int(past.values.argmax())], unit="s", tz="UTC").tz_convert(ET)
-                raise S.Refused(f"NinjaTrader's bar of {t:%H:%M} reaches {past.max():.2f} points past ours - a wild price in its file")
+            ours, m1 = have.set_index("time").reindex(d["time"]), set(day_rows(tails[1], day)["time"])
+            past = np.fmax(d["high"].values - ours["high"].rolling(3, center=True, min_periods=1).max().values,
+                           ours["low"].rolling(3, center=True, min_periods=1).min().values - d["low"].values)
+            whole = np.array([all(t + 60 * i in m1 for i in range(5)) for t in d["time"]]) & ours["high"].notna().values
+            wild = past > np.where(whole, MAX_REACH, MAX_REACH_HOLE)
+            if wild.any():
+                i = int(np.where(wild, past, 0).argmax())
+                t = pd.Timestamp(d["time"].iloc[i], unit="s", tz="UTC").tz_convert(ET)
+                raise S.Refused(f"NinjaTrader's bar of {t:%H:%M} reaches {past[i]:.2f} points past ours - a wild price in its file")
+        vol = x["volume_nt"].sum() / max(float(x["volume"].sum()), 1.0)
+        if (d["volume"] < 0).any() or not 1 / MAX_VOLUME <= vol <= MAX_VOLUME:
+            raise S.Refused(f"NinjaTrader's volume of the day is {vol:.2f} times ours, or negative in a bar")
         out[tf] = d.reset_index(drop=True)
     return out
 
@@ -371,6 +394,10 @@ def market_open(now):
     return MC.is_session(now.strftime("%Y-%m-%d")) and OPEN_FROM <= now.strftime("%H:%M") < CLOSED_FROM
 
 
+class TooLate(Exception):
+    """The wait for still files has run into the morning: nothing written, the evening run does it."""
+
+
 def _wait_still(paths, clock=time.time, sleep=time.sleep):
     end = clock() + STILL_MAX_S
     while clock() < end and max(os.path.getmtime(p) for p in paths) > clock() - STILL_S:
@@ -389,8 +416,7 @@ def run(days, commit=False, db=None, uploads=None, log=_log, sleep=time.sleep, w
     if commit and wait:
         _wait_still(paths, sleep=sleep)
         if market_open(clock()):
-            log("the wait ran into the morning: nothing done, the evening run does it")
-            return [], {}, set()
+            raise TooLate
     tails = {tf: tail(m[2]) for tf, m in ms.items()}
     plans, files, bad, behind = {}, [], {}, []
     for d in days:
@@ -483,15 +509,21 @@ def main(argv=None, now=None):
         written, bad, ids = run(days, a.commit)
         if ids and not rebuild_adjusted(ids):
             bad.setdefault(days[-1], "the six files are done, their adjusted copies were not rebuilt")
+    except TooLate:
+        _log("the wait for still files ran into the morning: nothing done, the evening run does it")
+        return 0
     except Exception as e:
         written, bad = [], {days[-1]: f"the daily step stopped with {type(e).__name__}; part of the files may be done"}
         _log(f"STOPPED - {type(e).__name__}: {e}")
     _log(f"{'written' if a.commit else 'would write'}: {', '.join(written) or 'nothing new'}; "
          f"open: {', '.join(sorted(bad)) or 'none'}")
     if a.commit:
-        if not a.date:
-            tell_lost(days[0], days[-1], bad)
-        tell(bad)
+        tell(bad, days)
+        try:
+            if not a.date:
+                tell_lost(days[0])
+        except Exception as e:                       # a list of old days: never the evening's result
+            _log(f"old days not looked at: {type(e).__name__}: {e}")
     return 1 if bad else 0
 
 

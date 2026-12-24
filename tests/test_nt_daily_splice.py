@@ -291,7 +291,8 @@ def now(s):
 def test_nothing_is_written_when_the_wait_runs_into_the_morning(world, monkeypatch):
     monkeypatch.setattr(D, "_wait_still", lambda *a, **k: None)
     before = world.bytes()
-    assert world.run([MON], wait=True, clock=lambda: now("2026-12-29 08:50")) == ([], {}, set())
+    with pytest.raises(D.TooLate):
+        world.run([MON], wait=True, clock=lambda: now("2026-12-29 08:50"))
     assert world.bytes() == before
     assert not D.market_open(now("2026-12-29 08:44")) and D.market_open(now("2026-12-29 16:09"))
     assert not D.market_open(now("2026-12-29 16:10")) and not D.market_open(now("2026-12-26 11:00"))
@@ -309,14 +310,40 @@ def test_a_wild_price_in_ninjatraders_file_is_refused(world, col, by):
     assert world.bytes() == before
 
 
-def test_a_wide_minute_next_to_a_hole_in_yahoos_minutes_is_not_a_wild_price(world):
-    """11-19 12:37: 62 points past our minute, because the trades of the missing minutes sat elsewhere. Our 5m bar was whole."""
+def swing(world, by):
+    """NinjaTrader's 12:36 goes `by` points up and back; Yahoo has no 12:36, and its 5m bar of 12:35 does not show it either."""
+    t = world.truth
+    t.loc[t["time"] == at(MON, "12:36"), "high"] += by
+    put(world.nt, MON, t)
+    put(world.nt, TUE, t)
     p = world.up / "NOADJ_NQ_1m_RTH.csv"
     m = pd.read_csv(p)
-    m = m[~m["time"].isin([at(MON, "12:36")])]
-    m.loc[m["time"] == at(MON, "12:37"), "high"] = m.loc[m["time"] == at(MON, "12:37"), ["open", "close"]].max(axis=1)
-    m.to_csv(p, index=False)
-    assert world.run([MON])[:2] == ([MON], {}) and is_truth(world, MON, 1)
+    m[m["time"] != at(MON, "12:36")].to_csv(p, index=False)
+
+
+def test_a_move_in_minutes_yahoo_left_out_is_not_a_wild_price(world):
+    """12-11 14:20: our 5m bar 38 points short, 11-19 12:30: 58."""
+    swing(world, 58.0)
+    assert world.run([MON])[:2] == ([MON], {}) and is_truth(world, MON, 1) and is_truth(world, MON, 5)
+
+
+@pytest.mark.parametrize("no_5m_bar", [False, True])
+def test_a_wild_price_in_a_minute_yahoo_left_out_is_refused(world, no_5m_bar):
+    swing(world, 500.0)
+    if no_5m_bar:
+        p = world.up / "NOADJ_NQ_5m_RTH.csv"
+        m = pd.read_csv(p)
+        m[m["time"] != at(MON, "12:35")].to_csv(p, index=False)
+    assert "12:35 reaches" in world.run([MON])[1][MON]
+
+
+@pytest.mark.parametrize("vol", [0, -5, 5_000_000])
+def test_a_wild_volume_is_refused(world, vol):
+    t = world.truth
+    t.loc[t["time"] >= at(MON, "09:30") if vol == 0 else t["time"] == at(MON, "12:36"), "volume"] = vol
+    put(world.nt, MON, t)
+    put(world.nt, TUE, t)
+    assert "volume" in world.run([MON])[1][MON]
 
 
 def test_due_days():
@@ -333,12 +360,14 @@ def notes(monkeypatch, world):
     """The inbox always works; the phone answers `ok`. The real key file is never read, nothing leaves this PC."""
     from api import ntfy_push
     from tools import nt_readiness
-    sent = types.SimpleNamespace(phone=[], ok=True, keys=0, lint=ntfy_push.lint)
+    sent = types.SimpleNamespace(phone=[], ok=True, keys=0, yahoo=[])
+    monkeypatch.setattr(D, "still_yahoo", lambda first: [d for d in sent.yahoo if d < first])
     monkeypatch.setattr(D.subprocess, "run", lambda *a, **k: types.SimpleNamespace(returncode=0))
     monkeypatch.setattr(nt_readiness, "_load_ntfy_env", lambda: setattr(sent, "keys", sent.keys + 1))
 
     def push(message, title=None, priority=None, **k):
         assert sent.keys, "the phone key must be loaded first: a Windows task does not have it"
+        assert ntfy_push.lint(dict(title=title, message=message, priority=priority)) == []
         sent.phone.append(message)
         return sent.ok, "test"
     monkeypatch.setattr(ntfy_push, "push_result", push)
@@ -350,7 +379,9 @@ def test_one_note_per_day_and_reason(notes):
     assert D.tell({MON: "our file holds 385 of 390 bars", TUE: "no NinjaTrader file"})      # a second trouble is not hidden by the first
     assert D.tell({MON: "another contract", TUE: "no NinjaTrader file"})
     assert [re.search(r"2026-\d\d-\d\d", n).group() for n in notes.phone] == [MON, TUE, MON]
-    D.tell({})
+    D.tell({}, [TUE])                                                  # one day by hand: Monday stays told
+    assert not D.tell({MON: "another contract"})
+    D.tell({}, [MON])
     assert D.tell({MON: "another contract"})                           # it had worked in between
 
 
@@ -364,21 +395,33 @@ def test_a_phone_note_that_did_not_go_out_is_sent_by_the_next_run(notes, answer)
     assert len(notes.phone) == 2
 
 
-def test_days_the_task_never_got_to_are_named_once(notes, monkeypatch):
-    tried = []
-    monkeypatch.setattr(D, "run", lambda days, commit: tried.append(days) or ([], {}, set()))
-    D.main(["--commit"], now("2027-01-12 17:05"))                      # off for two weeks
-    assert tried[-1][0] == "2027-01-05" and len(notes.phone) == 1
-    assert "5 session(s)" in notes.phone[0] and "2026-12-28 to 2027-01-04" in notes.phone[0]
-    D.main(["--commit"], now("2027-01-13 17:05"))
-    assert len(notes.phone) == 1
-    D.main(["--commit", "--date", "2027-01-13"], now("2027-01-13 18:05"))                  # one day by hand: no such note
-    assert len(notes.phone) == 1
+def test_days_older_than_a_week_that_stayed_yahoos_are_named_once(notes, monkeypatch):
+    monkeypatch.setattr(D, "run", lambda days, commit: ([], {}, set()))
+    notes.yahoo = [MON, TUE, "2026-12-30", "2027-01-12"]               # the task was off for two weeks
     notes.ok = False
-    D.main(["--commit"], now("2027-02-01 17:05"))
+    D.main(["--commit"], now("2027-01-12 17:05"))
     notes.ok = True
-    D.main(["--commit"], now("2027-02-02 17:05"))                      # it had not gone out
-    assert len(notes.phone) == 3 and notes.phone[2].count("2027-01-14") == 1
+    D.main(["--commit", "--date", "2027-01-13"], now("2027-01-13 17:05"))                  # one day by hand: no such note
+    assert len(notes.phone) == 1
+    D.main(["--commit"], now("2027-01-13 17:05"))                      # it had not gone out
+    D.main(["--commit"], now("2027-01-14 17:05"))
+    assert len(notes.phone) == 2 and "3 session(s)" in notes.phone[1] and f"{MON} to 2026-12-30" in notes.phone[1]
+    D.tell({"2027-01-12": "another contract"})
+    D.main(["--commit"], now("2027-01-25 17:05"))                      # told while it was open: the log says it, no second note
+    assert len(notes.phone) == 3 and "2027-01-12" in open(D.LOG, encoding="utf-8").read().splitlines()[-1]
+
+
+def test_which_days_stayed_yahoos_is_read_from_the_file_itself(world, monkeypatch):
+    first = "2027-01-04"
+    assert D.still_yahoo(first, world.db, str(world.up)) == [MON, TUE, "2026-12-30", "2026-12-31"]
+    world.run([MON])
+    assert D.still_yahoo(first, world.db, str(world.up))[0] == TUE and D.still_yahoo(MON, world.db, str(world.up)) == []
+
+
+def test_a_wait_into_the_morning_changes_nothing_that_was_told(notes, monkeypatch):
+    D.tell({MON: "another contract"})
+    monkeypatch.setattr(D, "run", lambda days, commit: (_ for _ in ()).throw(D.TooLate()))
+    assert D.main(["--commit"], now("2026-12-29 08:20")) == 0 and D._told() and len(notes.phone) == 1
 
 
 def test_main(notes, monkeypatch):
