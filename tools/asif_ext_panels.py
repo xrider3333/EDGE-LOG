@@ -32,7 +32,6 @@ Read-only on the registry. Never touches orders, the box or api/ state. Keys via
 import argparse
 import datetime as dt
 import hashlib
-import json
 import os
 import sys
 
@@ -53,7 +52,6 @@ AUC_OUT = CACHE + "/auchabit_panel/auchabit_panel_asif.npz"
 EOD_PINNED = CACHE + "/eodrev_panel/eodrev_u100_panel_v1.npz"
 EOD_OUT = CACHE + "/eodrev_panel/eodrev_u100_panel_asif.npz"
 EOD_START = "2025-09-01"                    # fixed: a 250-session beta is warm by 2026-07-01
-UNIVERSE = os.path.join(HERE, "tools", "data", "eodrev_universe_pit100.json")
 PINNED = {GLD_PINNED, AUC_PINNED, EOD_PINNED}
 
 
@@ -144,7 +142,9 @@ def build_gldnight(out=GLD_OUT, start="2026-05-01"):
 # ------------------------------------------------------------------ AUCHABIT
 def build_auchabit(out=AUC_OUT, start="2025-09-29"):
     keys = L._keys()
-    U = json.load(open(UNIVERSE, encoding="utf-8"))
+    U = L._lists()                                       # the pinned lists + the later years' live ones; a year without
+    for y in range(int(max(U)) + 1, dt.date.today().year + 1):   # its own list uses the newest, as the live signal does
+        U[str(y)] = L.universe_for(y)
     years = sorted(y for y in U if int(y) >= int(start[:4]))
     names = sorted({s for y in years for s in U[y][:100]} - {"SPY"})
     syms = names + ["SPY"]
