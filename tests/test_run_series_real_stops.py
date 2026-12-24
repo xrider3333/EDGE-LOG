@@ -9,7 +9,7 @@ import textwrap
 import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path[:0] = [ROOT, os.path.join(ROOT, "tests")]
+sys.path[:0] = [ROOT, os.path.join(ROOT, "tests"), os.path.join(ROOT, "tools")]
 
 from test_roll_calendar_guard import _arrays  # noqa: E402
 from tools import run_trades_series as T  # noqa: E402
@@ -108,3 +108,27 @@ def test_run_304_first_stops_are_the_real_ones():
     trades, _ = T._trades_from([({"fold": 1, "te_s": a, "te_e": b}, om)], arr["index"], False, True, **args)
     assert len(trades) == 289
     assert [t["r"] for t in trades[:2]] == pytest.approx([14.730402, 24.078795], abs=1e-4)
+
+
+def test_as_if_rows_put_field_6_on_real_prices(monkeypatch):
+    """tools/book_asif_series.py: a NOISE as-if trade before a contract switch showed its stop on scaled prices."""
+    import book_asif_series as b
+    from augur_engine import rolls
+    monkeypatch.setattr(b, "WINDOW_FROM", "2016-02-29")
+    arr = _arrays("db_noadj_rth")
+    c = arr["close"]
+    last = len(c) - 1
+    kc = rolls.ratio_factors(rolls.epoch_seconds(arr["index"]), c, "NQ", 300)[1]
+    early, late = 0, last - 77
+    assert abs(kc[early] - 1.0) > 0.001 and kc[late] == 1.0
+    tr = [(i, i + 5, -21.0, 1, float(c[i]), 0.0, 20.0 * float(kc[i])) for i in (early, late)]
+    st = {"index": arr["index"], "last": last, "close": c, "sized": [(t, 1.0) for t in tr], "mult": 20.0, "weight": 1.0,
+          "days_idx": arr["index"].tz_localize(None).values.astype("datetime64[D]"), "signal_method": "ratio"}
+    spec = {"strategy": "X.py", "instrument": "NQ", "timeframe": "5m", "cost_pts": 0.5, "pnl_units": "points"}
+    rows = b.trade_rows(spec, st)
+    assert [r["risk_pts"] for r in rows] == [20.0, 20.0] and rows[0]["risk_src"] == "stop"
+    assert rows[0]["stop"] == pytest.approx(float(c[early]) - 20.0, abs=0.01)
+    rows = b.trade_rows(spec, dict(st, close=None))               # no factors: no stop shown rather than a scaled one
+    assert [r["stop"] for r in rows] == [None, None]
+    rows = b.trade_rows(spec, dict(st, signal_method="difference"))
+    assert rows[1]["risk_pts"] == 20.0

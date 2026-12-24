@@ -850,6 +850,7 @@ def simulate(spec, date_to=None):
     with leg_env(spec):                                 # panel / model env vars: this leg's replay only
         _out, info = _leg_trades(leg, warm, date_to, keep_state=True)
     st = info.get("_state") or {}
+    st["signal_method"] = (info.get("roll_stamp") or {}).get("signal_method")
     sess_idx, last = st.get("sess_idx"), st.get("last")
     fsz = st.get("file_sizes") or {}
     days, last_bar_usd, last_bar_n, n_sized = {}, 0.0, 0, 0
@@ -903,6 +904,21 @@ def _ts(idx, i):
     return t.strftime("%Y-%m-%dT%H:%M")
 
 
+def stop_factors(spec, st):
+    """12-23 (run #304's stops): the engine shows a percent-logic file ratio-adjusted prices and puts the trade's entry
+    and points back on raw prices, but not its field 6 (|entry - stop|). -> per-bar factors to divide field 6 by, or None
+    when the file saw unscaled distances (raw and difference-adjusted signals). Raises when a ratio leg has no factors:
+    its stops must then not be shown."""
+    if st.get("signal_method") != "ratio":
+        return None
+    from augur_engine import rolls
+    root = rolls.roll_root(spec.get("instrument"))
+    if root is None or st.get("close") is None:
+        raise ValueError("ratio-adjusted leg without a contract root or closes")
+    t = rolls.epoch_seconds(st["index"])
+    return rolls.ratio_factors(t, st["close"], root, rolls.tf_seconds_of({"timeframe": spec.get("timeframe")}, t))[1]
+
+
 def trade_rows(spec, st, pq=None):
     """Board 147 (11-22): every as-if trade of the leg from WINDOW_FROM, one row each, for the ledger trade table.
     Fields: et / xt = entry / exit bar time (New York, minute), d = exit NY session day, side ("long" / "short"),
@@ -946,6 +962,11 @@ def trade_rows(spec, st, pq=None):
     share = bool(spec.get("size_is_share"))      # the file's size = the share of its settings in the trade (no-pick night fade)
     share_cost = size_cost_units(spec, units, ecost, spec.get("params") or {}) if share else ecost
     rows = []
+    try:
+        kc, stops_ok = stop_factors(spec, st), True
+    except Exception as e:                    # no factor = no stop (the worst-loss unit stands in), never a scaled one
+        kc, stops_ok = None, False
+        print("  %s: stops left out, no price factors (%s: %s)" % (spec.get("strategy"), type(e).__name__, str(e)[:120]))
     for t, size in st.get("sized") or []:
         ei, xi = min(int(t[0]), last), min(int(t[1]), last)
         d = str(np.datetime_as_string(sess_idx[xi], unit="D")) if sess_idx is not None else str(st["days_idx"][xi])
@@ -970,7 +991,9 @@ def trade_rows(spec, st, pq=None):
              "risk_pts": risk_pts, "risk_usd": risk_usd, "risk_src": "worst_loss" if risk_usd else None}
         # board 202 (11-30): a file that logs its tested entry stop (field 6, e.g. TTM #459's structural stop) sizes off it
         t_rp = None
-        sdist = t[6] if len(t) > 6 else None     # |entry - stop| in points, field 6
+        sdist = t[6] if len(t) > 6 and stops_ok else None     # |entry - stop| in points, field 6
+        if sdist is not None and kc is not None:
+            sdist = float(sdist) / float(kc[ei])              # ...back on real contract prices
         if sdist is not None and ep is not None and sg is not None and units != "usd" and float(sdist) > 1e-9:
             t_rp = float(sdist)
             r.update(stop=round(ep - sg * t_rp, 2), risk_pts=round(t_rp, 4), risk_usd=round(t_rp * mult, 2), risk_src="stop")
