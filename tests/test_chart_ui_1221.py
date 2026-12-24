@@ -340,3 +340,15 @@ def test_seconds_charts_read_sunday_evening_and_every_day_after_a_missing_one():
     f = HTML[HTML.index('const mcFwd=async P=>{'):HTML.index('window._mcFwd=')]
     assert "if(one?!isSat(tg):isWd(tg))k++;" in f and "skip=one?skip+1:(skip?skip*2:2)" in f
     assert "r=await P.src.loadAt(tg,one)" in f and "if(one&&mcNotHeld(e&&e.message||e)){r=null;break;}" in f
+
+
+def test_todays_bars_are_read_again_on_return_and_never_from_zoom_or_pan():
+    f = HTML[HTML.index('const mcFreshen=async(P,seq)=>{'):HTML.index('const mcFreshAll=')]
+    assert "MC.T||MC.R.on||P.rT!=null" in f and "P.seq!==seq" in f
+    assert "P.pend=true" in f and "mcDraw(" not in f and "P.busy" not in f and "setData" not in f   # behind the bars on screen, drawn by the frame watcher
+    # asked from two places only: the end of a load, and the browser tab coming back
+    assert HTML.count("mcFreshen(P,") == 2 and HTML.count("mcFreshAll()") == 1
+    assert "const fin=()=>{mcDraw(P,'latest');mcFreshen(P,seq);" in HTML
+    assert "if(!document.hidden&&mcAlive()){cnPull(false);mcFreshAll();}" in HTML
+    n = HTML[HTML.index('const brNew=(p,td)=>{'):HTML.index('const brNotIn=')]
+    assert n.index("throw new Error(") < n.index("brMemo.delete(k)")   # a failed read leaves the kept answer in place

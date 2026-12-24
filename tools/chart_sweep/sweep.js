@@ -57,6 +57,7 @@ T.sweepA=function(cfg){window._S={step:'start',r:{},eth:cfg.eth,tf:cfg.tf};const
     await step('jsync',()=>T.jumpSync(cfg));
     await step('fwd',async()=>{if(!T.fwdHold)await T.load('slow');const o=await T.fwdHold();o.n=o.rows.length;delete o.rows;return o;});
     await step('loadc',async()=>{const o=await T.loadClean();await T.laySweep([cfg.lay||'1']);return o;});
+    await step('fresh',async()=>{const o=await T.freshStep();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('days10',async()=>{const o=await T.daysAll();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('slow',async()=>{const o=await T.slowJumps({rounds:1});await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('oneS',async()=>{if(!T.oneS)await T.load('ones');const o=await T.oneS(cfg);try{E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);}catch(e){}return o;});

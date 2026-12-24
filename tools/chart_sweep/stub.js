@@ -47,7 +47,7 @@ T.res=async(name,to)=>{const t0=Date.now();while(!(window._R[name]&&window._R[na
   const nat={st:window.setTimeout.bind(window),ct:window.clearTimeout.bind(window),si:window.setInterval.bind(window),ci:window.clearInterval.bind(window)};
   let last=now();window._tickGap=0;
   const run=()=>{const t=now();if(t-last>window._tickGap)window._tickGap=Math.round(t-last);last=t;const due=[];q.forEach((x,k)=>{if(x.at<=t)due.push([k,x]);});if(!due.length)return;due.sort((a,b)=>a[1].at-b[1].at||a[0]-b[0]);
-    for(const d of due){const k=d[0],x=d[1];if(!q.has(k))continue;if(x.every!=null)x.at=t+Math.max(4,x.every);else q.delete(k);try{x.fn.apply(window,x.args);}catch(e){window._errs.push('timer: '+(e&&e.message)+' '+String(e&&e.stack||'').split('\n').slice(1,9).map(x=>x.trim().replace(/https?:.*\//,'')).join(' < '));}}};
+    for(const d of due){const k=d[0],x=d[1];if(!q.has(k))continue;if(x.every!=null)x.at=t+Math.max(4,x.every);else q.delete(k);try{x.fn.apply(window,x.args);}catch(e){window._errs.push('timer: '+(e&&e.message)+' '+String(e&&e.stack||'').split('\n').slice(1,30).map(x=>x.trim().replace(/https?:.*\//,'')).join(' < '));}}};
   window.setTimeout=function(fn,ms){if(typeof fn!=='function')return nat.st(fn,ms);const k=++id;q.set(k,{fn:fn,args:Array.prototype.slice.call(arguments,2),at:now()+(+ms||0)});return k;};
   window.clearTimeout=k=>{if(q.has(k))q.delete(k);else nat.ct(k);};
   window.setInterval=function(fn,ms){if(typeof fn!=='function')return nat.si(fn,ms);const k=++id;q.set(k,{fn:fn,args:Array.prototype.slice.call(arguments,2),at:now()+(+ms||0),every:+ms||0});return k;};

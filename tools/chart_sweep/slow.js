@@ -42,4 +42,24 @@ T.daysAll=async function(cfg){const E=T.E;cfg=cfg||{};const o={bad:[],back:[],fw
   for(const st of (cfg.days||['2026-12-22','2026-12-02'])){await T.go('NQ','10s',st+' 11:00');await T.wait(400);P.endLo=false;for(let k=0;k<4;k++){await E('mcMore')(P,true);await T.wait(50);}const L=Object.keys(P.days).sort();o.back.push(L.map(wd));await chk(L,'back from '+st);}
   for(const st of (cfg.fwd||['2026-11-20','2026-12-15'])){await T.go('NQ','10s',st+' 11:00');await T.wait(400);for(let k=0;k<4;k++){P.hiEnd=false;P.jumped=true;await window._mcFwd(E('MC.act'));await T.wait(50);}const L=Object.keys(P.days).sort();o.fwd.push(L.map(wd));await chk(L,'forward from '+st);}
   return o;};
-})();
+// today's bars are read again on coming back (12-24). The first read is cut 40 bars short on purpose, then made old; the refresh must bring the
+// bars, hold the view, keep the bars on screen while it reads, keep them when it fails, and ask nothing on zoom / pan
+T.freshStep=async function(){const E=T.E,o={bad:[],rows:[],skip:[]},F=window._runCmd;if(window._mcWs().in){await window._mcWsLeave();await T.ready(60000);}await T.laySweep(['1']);const P=E('MC.P')[E('MC.act')];const t=E('etToday')();
+  let cut=0,slow=0,fail=false,reads=0,mid=null;const lt=()=>P.bars.length?P.bars[P.bars.length-1].time:null;const cl=()=>P.cmpS?(P.cmpS.data().filter(x=>x.value!=null).pop()||{}).time:null;
+  const old=()=>{E('brAt').forEach((v,k)=>E('brAt').set(k,1));};const calm=async()=>{await T.wait(300);await T.ready(60000);for(let k=0;k<40&&P.pend;k++)await T.wait(50);await T.wait(700);};
+  try{window._runCmd=async(a,p,x)=>{if(a!=='get_bars')return F(a,p,x);reads++;const c=cut,f=fail;if(slow){await T.wait(slow);}if(f)throw new Error('made to fail');const r=await F(a,p,x);if(c&&r.bars&&r.bars.length>c+5){const last=String(r.bars[r.bars.length-1].t).slice(0,10);if(last>=t)return Object.assign({},r,{bars:r.bars.slice(0,-c)});}return r;};
+    for(const [s,tf,c] of [['NQ','5m',4],['ES','1m',40],['NQ','D',0],['QQQ','5m',4]]){cut=c;E('brMemo').clear();E('mcSetSym')(s);await T.wait(300);await T.ready(60000);E('mcSetTf')(tf==='5m'?'15m':'5m');await calm();P.cmp=(s==='ES')?'NQ':'';E('mcSetTf')(tf);await calm();E('mcDrawAll')();await calm();
+      if(!P.days[t]){o.skip.push(s+' '+tf+': no bars of today on file');continue;}const l0=lt(),n0=P.bars.length,c0=cl();
+      const A=P.chart.timeScale(),w=A.getVisibleLogicalRange();E('mcRange')(P,w.from-60,w.to-60);await T.wait(600);const v0=A.getVisibleLogicalRange(),b0=P.bars[Math.round(v0.from)];
+      // zoom and pan: no read of today
+      old();let r0=reads;for(let k=0;k<6;k++){const l=A.getVisibleLogicalRange();A.setVisibleLogicalRange({from:l.from-5,to:l.to+(k%2?5:-5)});await T.wait(60);}await T.wait(500);if(E('mcFreshen').n!==undefined&&reads-r0>2)o.bad.push(s+' '+tf+': '+(reads-r0)+' reads on zoom / pan');E('mcRange')(P,v0.from,v0.to);await T.wait(500);
+      // a failed refresh keeps everything
+      cut=0;fail=true;old();await window._mcFresh();await T.wait(300);if(lt()!==l0||P.bars.length!==n0)o.bad.push(s+' '+tf+': a failed refresh changed the bars');fail=false;
+      // the refresh: bars stay while it reads, then the new ones are there and the view has not moved
+      slow=700;old();const pr=window._mcFresh();await T.wait(350);mid=P.cs.data().length;const pr2=window._mcFresh();if(mid<n0-1||P.busy)o.bad.push(s+' '+tf+': bars gone while reading ('+mid+' of '+n0+', busy '+P.busy+')');await pr;await pr2;slow=0;await calm();
+      const v1=A.getVisibleLogicalRange(),b1=P.bars[Math.round(v1.from)];if(c&&!(lt()>l0))o.bad.push(s+' '+tf+': no newer bar after the refresh');if(Math.abs((b1||{}).time-(b0||{}).time)>0||Math.abs((v1.to-v1.from)-(v0.to-v0.from))>0.6)o.bad.push(s+' '+tf+': the view moved from '+JSON.stringify(v0)+' to '+JSON.stringify(v1));
+      if(P.cmp&&!(cl()>c0))o.bad.push(s+' '+tf+': the compare line did not follow');
+      r0=reads;await window._mcFresh();await T.wait(200);if(reads!==r0)o.bad.push(s+' '+tf+': read again at once');o.rows.push([s,tf,n0+' -> '+P.bars.length]);P.cmp='';E('mcDrawAll')();}
+    // by hand, as the owner does it: 5m, away to 15m, back to 5m
+    cut=4;E('brMemo').clear();E('mcSetSym')('NQ');await calm();E('mcSetTf')('5m');await calm();const a0=lt();E('mcSetTf')('15m');await calm();cut=0;old();E('mcSetTf')('5m');await calm();if(P.days[t]&&!(lt()>a0))o.bad.push('5m, 15m, 5m: still ends at the first read');
+  }finally{window._runCmd=F;P.cmp='';}o.n=o.rows.length;return o;};})();
