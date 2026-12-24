@@ -120,7 +120,9 @@ _ENGUQ335_FOLD8 = {"buf_atr": 0.45, "tl_len": 102, "trail_frac": 2.5, "ema_len":
 LEG_SPECS = {
     "ENGUQ335":  {"run": 335, "force_params": True, "params": _ENGUQ335_FOLD8,
                   "params_from": "run #335 walk-forward fold 8, the setting the books hold (tl_len 102); the run's own champion "
-                                 "(tl_len 238) was replayed until 2026-12-24"},
+                                 "(tl_len 238) was replayed until 2026-12-24",
+                  "note": "0.533 points, fills at a touch, held over contract switches; the books charge 1.44, need one tick "
+                          "through and sell at the switch"},
     "NOISE422":  {"run": 422},
     "ORB234":    {"run": 234, "note": "book seat = run #547 walk-forward of the #234 exit; the #234 champion is replayed"},
     "TTMx3":     {"run": 459, "weight": 3.0, "note": "3 ES, the #459 seat (#369 VOID: same-bar stop bug, board 180)"},
