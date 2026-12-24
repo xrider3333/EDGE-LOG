@@ -351,7 +351,7 @@ def test_todays_bars_are_read_again_on_return_and_never_from_zoom_or_pan():
     z = HTML[HTML.index('const mcRgMove=(P,lr)=>{'):]
     z = z[:z.index('\n  const ')]
     assert 'mcMore(P)' in z and 'mcFresh' not in z   # zoom and pan read older bars only
-    assert "const fin=()=>{P.pendK=0;mcDraw(P,'latest');mcFreshen(P,seq,true);" in HTML
+    assert "const fin=()=>{mcDraw(P,'latest');mcFreshen(P,seq,true);" in HTML
     assert "if(!document.hidden&&mcAlive()){cnPull(false);mcFreshAll();}" in HTML
     n = HTML[HTML.index('const brNew=(p,td)=>{'):HTML.index('const brNotIn=')]
     assert n.index("throw new Error(") < n.index("brMemo.delete(k)")   # a failed read leaves the kept answer in place

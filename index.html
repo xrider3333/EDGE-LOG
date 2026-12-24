@@ -18908,7 +18908,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
   const mcFreshAll=()=>{if(document.hidden||!mcAlive())return Promise.resolve([]);return Promise.all(mcVis().filter(P=>P.loaded&&!P.busy).map(P=>mcFreshen(P,P.seq)));};
   window._mcFresh=mcFreshAll;   // test hook
   const mcLoadPane0=async P=>{if(!P.chart)return;P.seq=(P.seq||0)+1;const seq=P.seq,rn=P.rtN|0;P.rtN=0;if(P.rtT){clearTimeout(P.rtT);P.rtT=null;}
-    P.days={};P.pend=false;P.endLo=false;P.busy=true;P.err='';P.moreErr='';P.loaded=false;P.alSig=null;P.jumped=false;P.jumpMiss=null;P.jumpD=null;P.jumpTok=(P.jumpTok||0)+1;P.bars=[];P.all=[];P.M=[];P.nMk=0;
+    P.days={};P.pend=false;P.pendK=0;P.endLo=false;P.busy=true;P.err='';P.moreErr='';P.loaded=false;P.alSig=null;P.jumped=false;P.jumpMiss=null;P.jumpD=null;P.jumpTok=(P.jumpTok||0)+1;P.bars=[];P.all=[];P.M=[];P.nMk=0;
     try{P.cs.setData([]);P.vs.setData([]);P.vw.setData([]);P.cs.setMarkers([]);}catch(_e){}P.cs.__dh=P.vs.__dh=P.vw.__dh=null;mcWipe(P);
     mcMsg(P,'<b style="color:var(--text3)">loading '+esc(P.sym)+' '+P.tf+'&hellip;</b>');mcRo(P,null);mcInfo();
     let got=null;const tl0=performance.now();P.loadMs=null;P.drawMs=null;const say=h=>{if(mcAlive()&&P.seq===seq)mcMsg(P,h);};const pre=P.pre;P.pre=null;   // round 5: the read mcOpen started early for this very chart (same market, bar size, session), else read now
@@ -18927,7 +18927,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     if(MC.T&&MC.T.own0&&!P.src.own&&!(await mcTBasis(P,got))){if(!mcAlive()||P.seq!==seq)return;P.src=mcOwnSrc(MC.T,P.sym);if((TFMIN[P.tf]||1)<(TFMIN[P.src.base]||1))P.tf=P.src.base;P.busy=false;try{mcCtl();}catch(_e){}return mcLoadPane(P);}   // another price basis: the trade's own bars
     if(!mcAlive()||P.seq!==seq)return;P.busy=false;P.loaded=true;const D=(got&&got.days)||{};Object.keys(D).forEach(d=>{P.days[d]=D[d];});
     if(MC.R.on&&mcFollows(P))P.rT=MC.R.T;else if(!MC.R.on)P.rT=null;
-    const fin=()=>{P.pendK=0;mcDraw(P,'latest');mcFreshen(P,seq,true);if(MC.T&&P.rT==null)mcTView(P);if(P.rT!=null)mcRView(P,'force');mcInfo();mcTop(P,seq).then(()=>mcHvFill(P,seq)).then(()=>{try{mcPreIdle();}catch(_e){}});};
+    const fin=()=>{mcDraw(P,'latest');mcFreshen(P,seq,true);if(MC.T&&P.rT==null)mcTView(P);if(P.rT!=null)mcRView(P,'force');mcInfo();mcTop(P,seq).then(()=>mcHvFill(P,seq)).then(()=>{try{mcPreIdle();}catch(_e){}});};
     if(mcHeld()){mcHeld.n=(mcHeld.n|0)+1;mcHoldQ.push(()=>{if(mcAlive()&&P.seq===seq&&P.chart){mcHeld.ran=(mcHeld.ran|0)+1;fin();mcIdlePing();}});}else fin();};
   window._mcHeld=()=>({held:mcHeld.n|0,ran:mcHeld.ran|0});   // test hook: draws held on the way into an item, and how many of them ran after all (the rest were read again)
   // a 30m / 4h / daily pane wants some history: read back a few sessions more
