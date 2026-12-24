@@ -329,3 +329,13 @@ def test_a_loading_chart_drops_the_old_study_lines():
 
 def test_the_1s_size_looks_for_its_newest_day_from_today():
     assert "const base=brBack(etToday(),grp==='O'?0:1);" in HTML and "grp==='O'?{tf:'1s'" in HTML
+    # and a read of today is not kept for good: the file grows, the chart would end at the minute it was first opened
+    assert "if(a&&Date.now()-a>20000){brToday.delete(k);brMemo.delete(k);brW.delete(k);}" in HTML
+    assert "if(p.timeframe==='1s'&&String(p.entry_time||'').slice(0,10)>=etToday())brToday.set(k,Date.now());" in HTML
+    assert "if(grp!=='O')brAnchor[key]=at;" in HTML
+
+
+def test_seconds_charts_read_sunday_evening_and_every_day_after_a_missing_one():
+    assert "let last=null,d=day;for(let k=0;k<5;k++){d=addDay(d,-1);if(isSat(d))d=addDay(d,-1);" in HTML
+    f = HTML[HTML.index('const mcFwd=async P=>{'):HTML.index('window._mcFwd=')]
+    assert "if(one?!isSat(tg):isWd(tg))k++;" in f and "skip=one&&skip<10?skip+1:(skip?skip*2:2)" in f

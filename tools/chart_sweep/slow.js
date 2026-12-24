@@ -33,4 +33,13 @@ T.loadClean=async function(){const E=T.E,o={bad:[],n:0};if(window._mcWs().in){aw
   const shown=()=>all().filter(x=>x.options().visible!==false&&x.data().length).length;P.cmp='ES';E('mcDrawAll')();await T.wait(2500);
   for(const s of ['RTY','YM','NQ']){const was=shown();T.slow(true,{read:[900,900],jank:[1,2]});E('mcSetSym')(s);let d=null;for(let k=0;k<12&&d==null;k++){await T.wait(60);if(P.busy&&!P.bars.length)d=shown();}T.slow(false);await T.wait(1200);await T.ready(60000);await T.wait(1200);
     if(d!=null){o.n++;if(d)o.bad.push(s+': '+d+' old lines on the loading chart');}const now=shown();if(now<was)o.bad.push(s+': '+was+' lines before, '+now+' after the load');}
-  P.cmp=c0||'';E('mcSetSym')(s0);await T.wait(300);await T.ready(60000);E('mcDrawAll')();return o;};})();
+  P.cmp=c0||'';E('mcSetSym')(s0);await T.wait(300);await T.ready(60000);E('mcDrawAll')();return o;};
+// a seconds chart reads every day on file, Sunday evening too, in both directions (12-24: Monday went straight to Friday; a missing day hid the next one)
+T.daysAll=async function(cfg){const E=T.E;cfg=cfg||{};const o={bad:[],back:[],fwd:[]};if(window._mcWs().in){await window._mcWsLeave();await T.ready(60000);}await T.laySweep(['1']);const P=E('MC.P')[E('MC.act')];const wd=d=>d+' '+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(d+'T12:00:00Z').getUTCDay()];
+  const has=async d=>{try{const r=await window._runCmd('get_bars',{instrument:'NQ',timeframe:'10s',session:'eth',entry_time:d+' 12:00',exit_time:null,pad_sessions:0});return r.bars.length>0;}catch(e){return false;}};
+  const add=(d,k)=>new Date(Date.parse(d+'T12:00:00Z')+k*864e5).toISOString().slice(0,10);
+  const chk=async(L,what)=>{for(let d=L[0];d<L[L.length-1];d=add(d,1))if(L.indexOf(d)<0&&await has(d))o.bad.push(what+': '+wd(d)+' is on file and not on the chart');};
+  for(const st of (cfg.days||['2026-12-22','2026-12-02'])){await T.go('NQ','10s',st+' 11:00');await T.wait(400);P.endLo=false;for(let k=0;k<4;k++){await E('mcMore')(P,true);await T.wait(50);}const L=Object.keys(P.days).sort();o.back.push(L.map(wd));await chk(L,'back from '+st);}
+  for(const st of (cfg.fwd||['2026-11-20','2026-12-15'])){await T.go('NQ','10s',st+' 11:00');await T.wait(400);for(let k=0;k<4;k++){P.hiEnd=false;P.jumped=true;await window._mcFwd(E('MC.act'));await T.wait(50);}const L=Object.keys(P.days).sort();o.fwd.push(L.map(wd));await chk(L,'forward from '+st);}
+  return o;};
+})();
