@@ -1,6 +1,7 @@
 """Unit tests for tools/nt8_freshness_sweep.py - the NT8 paper pipeline silent-failure sweep (2026-10-05)."""
 import datetime as dt
 import json
+import os
 
 from tools import nt8_freshness_sweep as S
 
@@ -592,3 +593,14 @@ def test_the_board_bundle_waits_for_the_next_session(monkeypatch):
     assert bundle(_E(2026, 12, 18, 17, 5), _E(2026, 12, 21, 8, 0)) == "pass"         # an ordinary weekend
     assert bundle(_E(2026, 12, 17, 17, 5), _E(2026, 12, 21, 8, 0)) == "fail"         # Friday's build missing
     assert bundle(_E(2026, 12, 21, 17, 5), _E(2026, 12, 23, 8, 0)) == "fail"
+    assert bundle(_E(2026, 12, 13, 2, 23), _E(2026, 12, 14, 8, 30)) == "pass"        # Friday's pass caught up on Sunday
+    assert bundle(_E(2026, 12, 22, 17, 5), _E(2026, 12, 23, 17, 50)) == "pass"       # tonight's rebuild is still to come
+    assert bundle(_E(2026, 12, 24, 17, 5), _E(2026, 12, 29, 8, 0)) == "fail"         # Monday's missing
+
+
+def test_backup_age_allows_the_holiday(tmp_path):
+    def ids(day, now):
+        os.makedirs(tmp_path / day, exist_ok=True)
+        return [i["id"] for i in S.check_nt_backup(now, str(tmp_path))]
+    assert "nt_backup_age" not in ids("2026-12-24", dt.datetime(2026, 12, 28, 6, 0))
+    assert "nt_backup_age" in ids("2026-12-24", dt.datetime(2026, 12, 29, 6, 0))

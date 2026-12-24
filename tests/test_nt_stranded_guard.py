@@ -182,3 +182,17 @@ def test_no_price_note_is_quiet_in_a_halt_and_loud_outside_one():
     assert fires(2026, 12, 28, 9, 0) and fires(2026, 11, 19, 16, 10)
     assert not fires(2026, 11, 19, 16, 2)           # first minutes of the evening: the last price is an hour old
     assert fires(2026, 7, 15, 13, 30) and not fires(2026, 7, 15, 14, 30) and fires(2026, 7, 15, 15, 30)   # summer clock
+
+
+def test_a_broken_no_price_check_never_costs_the_flatten(monkeypatch, tmp_path):
+    done = []
+    monkeypatch.setattr(G, "STATE", str(tmp_path / "s.json"))
+    monkeypatch.setattr(G, "SNAPSHOT", str(tmp_path / "p.json"))
+    monkeypatch.setattr(G, "_get", lambda p: {"/positions": {"positions": [NOISE_POS]}, "/strategies": {"strategies": []}}.get(p, {}))
+    monkeypatch.setattr(G, "decide", lambda *a, **k: ([("flatten", "stranded")], {"x": {"first": 1}}))
+    monkeypatch.setattr(G, "_post", lambda p: done.append(p) or {"ok": True})
+    monkeypatch.setattr(G, "no_tick_alert", lambda *a: 1 / 0)
+    from api import ntfy_push
+    monkeypatch.setattr(ntfy_push, "push", lambda *a, **k: True)
+    assert G.run_once() == 0
+    assert len(done) == 1 and done[0].startswith("/flatten") and "x" in G._load()

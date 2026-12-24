@@ -103,9 +103,10 @@ def _trading_day(d):
     return market_calendar.is_session(d)
 
 
-def _closed_days_between(a, b):
-    """Days after date `a` up to and including date `b` with no stock session."""
-    return sum(not _trading_day(a + dt.timedelta(days=i)) for i in range(1, max(0, (b - a).days) + 1))
+def _holidays_between(a, b):
+    """Weekdays after date `a` up to and including date `b` on which the stock market was closed."""
+    days = [a + dt.timedelta(days=i) for i in range(1, min(14, max(0, (b - a).days)) + 1)]
+    return sum(d.weekday() < 5 and not _trading_day(d) for d in days)
 
 
 def _prev_trading_day(d):
@@ -122,10 +123,7 @@ def cme_open(now_et):
 
 def _holiday_hours(a, b, max_h):
     """More room for a weekday-only task (limit 80 h, made for a weekend) when a weekday in between was a holiday."""
-    if max_h < 80 or (b - a).days > 14:
-        return 0
-    return 24 * sum((a + dt.timedelta(days=i)).weekday() < 5 and not _trading_day(a + dt.timedelta(days=i))
-                    for i in range(1, max(0, (b - a).days) + 1))
+    return 24 * _holidays_between(a, b) if max_h >= 80 else 0
 
 
 # ---------------------------------------------------------------------------------------------- checks
@@ -237,7 +235,7 @@ def check_nt_backup(now_local, root=None):
     newest = dated[-1]
     day = dt.date.fromisoformat(os.path.basename(newest))
     items = []
-    if (now_local.date() - day).days > 3:
+    if (now_local.date() - day).days > 3 + _holidays_between(day, now_local.date()):
         items.append(_item("nt_backup_age", "fail", "NinjaTrader nightly backup",
                            f"newest snapshot is {day} - the sweep takes one from 14:05 Arizona and the runner at 21:00; neither ran"))
     try:
@@ -543,7 +541,8 @@ def check_report_and_bundle(now_ts, db=None, uid=None):
         gen = (meta.to_dict() or {}).get("gen") if meta.exists else None
         if not gen:
             out.append(_item("bundle", "warn", "Board trade bundle", "no bundle - the board shows the newest 500 only"))
-        elif now_ts - int(gen) > (30 + 24 * _closed_days_between(dt.datetime.fromtimestamp(int(gen), ET).date(), now_et.date())) * 3600:
+        elif now_ts - int(gen) > 30 * 3600 and int(gen) < dt.datetime.combine(want, dt.time(16, 0), ET).timestamp():
+            # older than the last session's close: that night's rebuild is missing (weekends and holidays need no rule)
             out.append(_item("bundle", "fail", "Board trade bundle",
                              f"last rebuilt {dt.datetime.fromtimestamp(int(gen), ET):%m-%d %H:%M} ET"))
         else:

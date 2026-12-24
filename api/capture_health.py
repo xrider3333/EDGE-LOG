@@ -152,9 +152,8 @@ def _longest_gap(times, start_ts, end_ts):
 def one_instrument(path, day):
     """Health of one 10s file for trading day `day` (a datetime.date)."""
     from . import market_calendar as MC
-    from augur_engine import session_calendar as SC
-    short = SC.holiday_close(day)                    # stocks closed, futures to 13:00: a full day is 1,260 bars, not 2,340
-    close = MC.session_close_et(day) if MC.is_session(day) else "%02d:%02d" % short if short else "16:00"
+    # stocks closed, futures to 13:00: a full day is 1,260 bars, not 2,340
+    close = MC.session_close_et(day) if MC.is_session(day) else "13:00"
     rth_start, rth_end = _et_ts(day, "09:30"), _et_ts(day, close)
     eth_start, eth_end = _et_ts(day, "18:00", -1), _et_ts(day, "17:00")
     if not os.path.exists(path):
@@ -196,6 +195,12 @@ def capture_health(day, instruments=("NQ", "ES"), path_for=None):
     path_for = path_for or default_path
     out = {}
     problems = []
+    from . import market_calendar as MC
+    stocks_open = MC.is_session(day)
+    if not MC.futures_open(dt.datetime.combine(day, dt.time(10, 0), ET)):        # New Year, Good Friday, Christmas, weekend
+        out = {inst: {"closed": True} for inst in instruments}
+        out["warning"] = None
+        return out
     for inst in instruments:
         try:
             r = one_instrument(path_for(inst), day)
@@ -206,6 +211,8 @@ def capture_health(day, instruments=("NQ", "ES"), path_for=None):
         if rth is None:
             problems.append("%s capture unreadable (%s)" % (inst, r.get("error")))
             continue
+        if not stocks_open and not rth["bars"]:
+            continue                                # night mode keeps NinjaTrader shut on a stock holiday
         bits = []
         if rth["bars_pct"] < WARN_BARS_PCT:
             bits.append("only %s of %s session bars were captured (%d%%)"
@@ -224,6 +231,8 @@ def capture_health(day, instruments=("NQ", "ES"), path_for=None):
 def line(inst, rec):
     """One plain-English line for facts.md / logs, e.g. '10s capture NQ: 2,331/2,340 bars, delta on 98%'."""
     rth = (rec or {}).get("rth")
+    if (rec or {}).get("closed"):
+        return "10s capture %s: futures closed" % inst
     if not rth:
         return "10s capture %s: unavailable (%s)" % (inst, (rec or {}).get("error"))
     s = "10s capture %s: %s/%s bars, delta on %d%%" % (

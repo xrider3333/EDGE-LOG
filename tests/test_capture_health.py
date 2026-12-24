@@ -145,3 +145,13 @@ def test_overnight_traded_but_unclassified_is_visible_without_a_warning(tmp_path
     assert eth["unclassified_run_start_et"] == "18:00" and eth["unclassified_run_min"] > 600
     line = CH.line("NQ", out["NQ"])
     assert "full day delta on" in line and "split starts 08:20 ET" in line
+
+
+def test_no_warning_on_a_day_without_futures_or_with_ninjatrader_shut(tmp_path):
+    p = tmp_path / "NQ_10s.csv"
+    _write(p, dt.date(2026, 11, 25))
+    for day in (dt.date(2026, 12, 25), dt.date(2027, 1, 1)):
+        out = CH.capture_health(day, ("NQ",), lambda i: str(p))
+        assert out["warning"] is None and CH.line("NQ", out["NQ"]).endswith("futures closed")
+    assert CH.capture_health(dt.date(2026, 11, 26), ("NQ",), lambda i: str(p))["warning"] is None         # nothing captured, on purpose
+    assert "0 of" in CH.capture_health(dt.date(2026, 11, 20), ("NQ",), lambda i: str(p))["warning"]       # an ordinary day: a fault

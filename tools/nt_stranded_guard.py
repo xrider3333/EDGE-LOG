@@ -337,8 +337,12 @@ def run_once(whatif=False):
     acts, new = decide(stranded, managed, state, now, price, age, now_mst, orders)
     mine = [p for p in positions if p.get("account") == DEMO]
     save_snapshot(mine, now)
-    ages = {r: last_price(f, now)[1] for r, f in TICK_FILES.items()}
-    push, keep = no_tick_alert(mine, ages, state, now, now_mst)
+    try:
+        ages = {r: last_price(f, now)[1] for r, f in TICK_FILES.items()}
+        push, keep = no_tick_alert(mine, ages, state, now, now_mst)
+    except Exception as e:                      # a note may never cost the flatten below
+        print(f"no-price check failed: {type(e).__name__}: {e}")
+        push, keep = None, {k: v for k, v in state.items() if k.startswith("notick|")}
     new.update(keep)
     if push:
         acts.append(("push",) + push)
