@@ -33,7 +33,10 @@ def test_december_marks_sit_on_the_switch():
 
 
 def test_no_mark_on_a_leg_that_handles_the_switch_itself():
-    """A leg on the adjusted tape, or one whose file takes the offset out, never books the step."""
+    """A leg on the adjusted tape, or one whose file takes the offset out, never books the step.
+
+    Turns red when a marked leg is later moved to the adjusted tape. That is meant: its December records then
+    come from another tape, so look at its marks again."""
     clean = {l["key"] for l in paper.PAPER_LEGS if l.get("master_source") or l["strategy"] in rolls.ROLL_AWARE}
     assert {"ENGUQ_335", "ENGUQ_335_VC", "DIP_NQ_433", "DIP_ES_452"} <= clean
     assert not clean & {e["leg"] for e in _dec()}
