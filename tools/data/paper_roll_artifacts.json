@@ -41,55 +41,55 @@
     {
       "leg": "NOISE_SBS_V90_K", "entry_unix": 1789400700,
       "entry_et": "2026-09-14T11:45:00-04:00", "exit_et": "2026-09-14T15:55:00-04:00",
-      "recorded_pnl_usd": -970.48,
+      "recorded_pnl_usd": -980.66,
       "reason": "2026-09 contract roll splice (ROLL_AUDIT 4.5.4): same 09-14 11:45-15:55 ET fake NOISE-family long as NOISE_304, sized at this leg's own KEEL multiplier (~0.99x)."
     },
     {
       "leg": "NOISE_SBS_V90_T", "entry_unix": 1789400700,
       "entry_et": "2026-09-14T11:45:00-04:00", "exit_et": "2026-09-14T15:55:00-04:00",
-      "recorded_pnl_usd": -924.45,
+      "recorded_pnl_usd": -1848.9,
       "reason": "2026-09 contract roll splice (ROLL_AUDIT 4.5.4): same 09-14 11:45-15:55 ET fake NOISE-family long as NOISE_304, sized at this leg's own KEEL multiplier (~0.94x)."
     },
     {
       "leg": "NOISE_SBS_V90_K7", "entry_unix": 1789400700,
       "entry_et": "2026-09-14T11:45:00-04:00", "exit_et": "2026-09-14T15:55:00-04:00",
-      "recorded_pnl_usd": -1185.80,
+      "recorded_pnl_usd": -980.66,
       "reason": "2026-09 contract roll splice (ROLL_AUDIT 4.5.4): same 09-14 11:45-15:55 ET fake NOISE-family long as NOISE_304, sized at this leg's own KEEL multiplier (~1.21x)."
     },
     {
       "leg": "NOISE_SBS_V90_K8", "entry_unix": 1789400700,
       "entry_et": "2026-09-14T11:45:00-04:00", "exit_et": "2026-09-14T15:55:00-04:00",
-      "recorded_pnl_usd": -1390.94,
+      "recorded_pnl_usd": -980.66,
       "reason": "2026-09 contract roll splice (ROLL_AUDIT 4.5.4): same 09-14 11:45-15:55 ET fake NOISE-family long as NOISE_304, sized at this leg's own KEEL multiplier (~1.42x)."
     },
     {
       "leg": "NOISE_SBS_V90_K9", "entry_unix": 1789400700,
       "entry_et": "2026-09-14T11:45:00-04:00", "exit_et": "2026-09-14T15:55:00-04:00",
-      "recorded_pnl_usd": -1390.94,
+      "recorded_pnl_usd": -980.66,
       "reason": "2026-09 contract roll splice (ROLL_AUDIT 4.5.4): same 09-14 11:45-15:55 ET fake NOISE-family long as NOISE_304, sized at this leg's own KEEL multiplier (~1.42x)."
     },
     {
       "leg": "NOISE_SBS_V90_K11", "entry_unix": 1789400700,
       "entry_et": "2026-09-14T11:45:00-04:00", "exit_et": "2026-09-14T15:55:00-04:00",
-      "recorded_pnl_usd": -1390.94,
+      "recorded_pnl_usd": -980.66,
       "reason": "2026-09 contract roll splice (ROLL_AUDIT 4.5.4): same 09-14 11:45-15:55 ET fake NOISE-family long as NOISE_304, sized at this leg's own KEEL multiplier (~1.42x)."
     },
     {
       "leg": "NOISE_SBS_V90_K12", "entry_unix": 1789400700,
       "entry_et": "2026-09-14T11:45:00-04:00", "exit_et": "2026-09-14T15:55:00-04:00",
-      "recorded_pnl_usd": -1390.94,
+      "recorded_pnl_usd": -980.66,
       "reason": "2026-09 contract roll splice (ROLL_AUDIT 4.5.4): same 09-14 11:45-15:55 ET fake NOISE-family long as NOISE_304, sized at this leg's own KEEL multiplier (~1.42x)."
     },
     {
       "leg": "NOISE_SBS_V90_H", "entry_unix": 1789400700,
       "entry_et": "2026-09-14T11:45:00-04:00", "exit_et": "2026-09-14T15:55:00-04:00",
-      "recorded_pnl_usd": -1592.63,
+      "recorded_pnl_usd": -1559.53,
       "reason": "2026-09 contract roll splice (ROLL_AUDIT 4.5.4): same 09-14 11:45-15:55 ET fake NOISE-family long as NOISE_304, sized at this leg's own KEEL/gate multiplier (~1.62x)."
     },
     {
       "leg": "NOISE_H", "entry_unix": 1789400700,
       "entry_et": "2026-09-14T11:45:00-04:00", "exit_et": "2026-09-14T15:55:00-04:00",
-      "recorded_pnl_usd": -1733.99,
+      "recorded_pnl_usd": -1743.18,
       "reason": "2026-09 contract roll splice (ROLL_AUDIT 4.5.4): same 09-14 11:45-15:55 ET fake NOISE-family long as NOISE_304, sized at this gated leg's own model multiplier (~1.77x)."
     },
     {

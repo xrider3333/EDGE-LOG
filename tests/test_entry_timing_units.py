@@ -1,7 +1,7 @@
 """The entry-timing check prices its random trades in the same units as the file's own results (2026-12-24).
 
 A file that reports dollars used to be compared with random trades in points, so it read 100 % on every run
-(49 judged runs). Now: dollars are priced through the file's own trades, a file that does not trade its chart
+(51 judged runs). Now: dollars are priced through the file's own trades, a file that does not trade its chart
 gets no answer, and a file that names no units must look like points."""
 import types
 
