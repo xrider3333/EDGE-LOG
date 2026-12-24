@@ -37,7 +37,7 @@ import os
 # silently stop forcing anything.
 PHANTOM_SAFE = "phantom_safe"
 
-# Legs already seen unsafe, so the loud line is written once per (caller, leg, strategy)
+# Legs already told about, so the line is written once per (caller, leg, strategy)
 # rather than on every tick of every bar for the life of the process.
 _SAID = set()
 
@@ -104,8 +104,8 @@ def force_phantom_safe(strategy, params, *, caller, leg_key=None, log=print):
     so no non-ENGU-Q leg's call is touched. Otherwise returns a COPY with
     phantom_safe=True -- always, whatever the leg declared -- and, when the leg had not
     declared True itself, writes ONE line per (caller, leg, strategy) saying the leg runs with
-    the switch on because the live path set it. The paper legs leave it out on purpose
-    (api/paper.py), so the line is a record, not a fault; CANNOT FORCE above is the fault.
+    the switch on because the live path set it. The paper legs do not set it themselves, so the
+    line is a record, not a fault; the CANNOT FORCE line below is the fault.
     """
     if not accepts_phantom_safe(strategy):
         # Fail OPEN, but never quietly for a file that LOOKS like the family this guards.
@@ -126,10 +126,11 @@ def force_phantom_safe(strategy, params, *, caller, leg_key=None, log=print):
         key = (str(caller), str(leg_key), name)
         if key not in _SAID:
             _SAID.add(key)
-            log("[live-safety] %s runs %s with %s=True, set by the live path (the leg itself says "
-                "%r). Without it a resting limit order could book false entries while the data "
-                "is still growing (WEBULL_GO_LIVE.md 3.7)."
-                % (leg_key or caller, name, PHANTOM_SAFE, declared))
+            log("[live-safety] %s runs %s with %s=True, set by the live path (the leg itself %s). "
+                "Without it a resting limit order could book false entries while the data is "
+                "still growing (WEBULL_GO_LIVE.md 3.7)."
+                % (leg_key or caller, name, PHANTOM_SAFE,
+                   "does not set it" if declared is None else "says %r" % (declared,)))
     out = dict(params or {})
     out[PHANTOM_SAFE] = True
     return out

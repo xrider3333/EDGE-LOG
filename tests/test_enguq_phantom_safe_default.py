@@ -18,7 +18,7 @@ Coverage:
   3. The live choke points really pass it: api/cloud_signal.py's run_leg_trades hands the
      engine phantom_safe=True for an ENGU-Q leg whose params omit it, and leaves a
      non-ENGU-Q leg's params untouched.
-  4. The refusal is LOUD and written once per leg, not per tick.
+  4. The log line is written once per leg, not per tick, and says that the leg runs.
   5. POSITIVE CONTROL (the VERIFIER's rule): a truncated tape MUST behave differently with
      the flag on and off. If it does not, these cases prove nothing and the suite must say so
      rather than passing quietly -- the same rule the parity harness now carries, after a
@@ -220,8 +220,8 @@ def test_cloud_signal_leaves_a_non_enguq_leg_untouched(monkeypatch):
     assert "phantom_safe" not in seen["params"]
 
 
-# ── 4. the refusal is loud, and said once ------------------------------------------------
-def test_the_refusal_is_loud_and_written_once_per_leg():
+# ── 4. the log line is said once ---------------------------------------------------------
+def test_the_line_is_written_once_per_leg_and_says_it_runs():
     lines = []
     for _ in range(5):
         ls.force_phantom_safe("ENGUQ_1M_ETH_R2_1_0.py", {}, caller="test", leg_key="ENGUQ_NEW",
