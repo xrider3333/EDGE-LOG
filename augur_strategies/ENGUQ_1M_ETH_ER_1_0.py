@@ -136,13 +136,15 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None,
                  buf_atr=0.9, min_brk=1.3, ema_len=1380, atr_len=106, regime_len=0,
                  breakeven_R=1.5,
                  return_trades=False, _stop_event=None, _pause_event=None,
-                 _signal_probe=None, _fill_probe=None, return_levels=False, **_ignore):
+                 _signal_probe=None, _fill_probe=None, return_levels=False, phantom_safe=False, **_ignore):
     """_signal_probe / _fill_probe: optional lists (research instrumentation only, not part
     of the strategy contract). _signal_probe gets one entry appended per bar that clears
     every entry filter (a "signal"), regardless of whether limit_atr fills it -- lets a
     driver compute an exact fill-rate. _fill_probe gets (signal_close - fill_price)
     appended per ACTUAL fill when limit_atr > 0 -- lets a driver compute the average entry
-    improvement in points."""
+    improvement in points.
+    phantom_safe: for growing reads only (paper / live, api/live_safety.py forces it True there). Default
+    False keeps every backtest unchanged. Same rule as ENGUQ_1M_ETH_R2_1_0.py; not a tunable knob."""
     o = np.asarray(opens, float); h = np.asarray(highs, float)
     l = np.asarray(lows, float);  c = np.asarray(closes, float)
     n = len(c)
@@ -256,6 +258,8 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None,
                 fill_j = j
                 break
         if fill_j is None:
+            if phantom_safe and jmax < i + _N_SCAN:
+                break         # the data ended before the 10 bars did: not known yet, wait for more bars
             i += 1; continue  # no fill within the window -> setup dropped, no trade
         if _fill_probe is not None:
             _fill_probe.append(c[i] - fill_price)  # limit touched -> counts as a FILL regardless of risk floor
