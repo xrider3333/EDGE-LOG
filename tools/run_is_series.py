@@ -409,6 +409,9 @@ def build_lb(doc, log=_say, fwd=False):
                 om = ev(0, n, dict(bp, return_levels=True), keep_trades=True) if ev is not None else None
                 tl = list((om or {}).get("trades") or [])
                 rk = T.risk_from_levels((om or {}).get("levels"), len(tl), [t[0] for t in tl])
+                rk, bad = T.real_risks((om or {}).get("levels"), tl, rk, T.stop_basis(mod, fa, log))
+                if bad:
+                    log("  %d stop(s) left out: they do not tie to their trade's entry bar on real prices" % bad)
                 if rk:
                     rmap = stops_by_trade(tl, rk)
                     rsrc = "stop"

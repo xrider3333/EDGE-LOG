@@ -34,6 +34,10 @@ WHAT EACH TRADE CARRIES (columnar, so the Firestore doc stays small):
           Else from the CURRENT file run with today's engine on the same tape, folds, arm and params, matched on
           entry time + side (>= 95 pct must match or the run is refused): risk_source stop_from_current_file.
           No stop either way: risk_source median.
+          r is always on REAL contract prices: a levels row is used only when its entry, put back on raw prices, is
+          its own trade's entry (stop_basis / real_risks). risk_basis = the prices the file saw (raw / difference /
+          ratio), risk_untied = stops left out, risk_filled = {n, rows, source} for values not from the run's own
+          replay. A record without risk_basis was written before 12-23: a ratio file's stops in it are too wide.
   f       walk-forward fold number
 DAILY: {d: [YYYY-MM-DD], p: [$ a day at 1 contract], n: [trades closed that day]}, every weekday of the WF span,
 zero days included (the house four-numbers convention). A trade is dated by its EXIT on the New York session day
@@ -176,6 +180,91 @@ def risk_from_levels(levels, n_trades, entry_bars=None):
             out.append(None)
     return out
 
+
+# ── stops on REAL prices (12-23, MANAGER; S3 found #304) ─────────────────────────────────────────────────────
+# The engine shows a percent-logic file (every NOISE file) RATIO-ADJUSTED prices and puts the entry, exit and points of
+# each trade back on raw contract prices (rolls.reprice_result) - but not the file's return_levels rows. Read as they
+# come, a 2016 stop is 16 pct too wide. So every row is first tied to its own trade: the row's entry, put back on raw
+# prices with the plan's own factor AT THE ENTRY BAR, must be the trade's entry (or, for a trade that carries no entry
+# price, lie inside that bar's raw range). Tied: the distance is put back with the same factor. Not tied: no stop.
+TIE_TOL = 0.02                # points; float noise and 2-decimal rounding, far under one tick (0.25)
+BAR_TOL = 0.25                # one tick, when only the bar's range can be checked
+
+
+def stop_basis(mod, arrays, log=None):
+    """What puts this file's levels rows back on raw prices, per bar: {method, k (divide), c (subtract), low, high}.
+    Works on whichever engine is loaded; one with no roll plan (before 2026-10-08) ran on the raw tape. When the plan
+    cannot be read the basis stays raw, and rows that are not raw then fail their tie - never a guess."""
+    import numpy as np
+    out = {"method": "raw", "k": None, "c": None, "low": np.asarray(arrays["low"], dtype="float64"),
+           "high": np.asarray(arrays["high"], dtype="float64")}
+    try:
+        from augur_engine import rolls
+        plan_for, apply_plan = rolls.plan_for, rolls.apply_plan
+    except (ImportError, AttributeError):
+        return out
+    try:
+        pl = (apply_plan(arrays, plan_for(mod, arrays, getattr(mod, "__file__", None), {})).get("meta")
+              or {}).get("roll_plan") or {}
+    except Exception as e:
+        out["method"] = "raw (plan not read: %s)" % type(e).__name__
+        if log:
+            log("  stop basis: roll plan not read (%s: %s)" % (type(e).__name__, str(e)[:120]))
+        return out
+    if pl.get("adjust"):
+        if pl.get("method") == "ratio" and pl.get("kc") is not None:
+            out.update(method="ratio", k=np.asarray(pl["kc"], dtype="float64"))
+        elif pl.get("method") == "difference" and pl.get("sc") is not None:
+            out.update(method="difference", c=np.asarray(pl["sc"], dtype="float64"))
+    return out
+
+
+def real_risks(levels, trades, risks, basis, start=0):
+    """risk_from_levels' distances on RAW prices, tied to each trade's own entry bar (see above). `start` = the slice's
+    first bar in `basis`. -> (risks, untied count). A row that does not tie gives None, never the unconverted number."""
+    if risks is None:
+        return None, 0
+    n = len(trades)
+    rows, out, untied = levels[-n:], [], 0
+    for t, row, rk in zip(trades, rows, risks):
+        if rk is None:
+            out.append(None)
+            continue
+        ok = False
+        try:
+            i = int(start) + int(t[0])
+            k = float(basis["k"][i]) if basis["k"] is not None else 1.0
+            c = float(basis["c"][i]) if basis["c"] is not None else 0.0
+            entry = float(row["entry"]) / k - c
+            if len(t) > 4 and t[4] is not None:
+                ok = abs(entry - float(t[4])) <= TIE_TOL
+            else:
+                ok = float(basis["low"][i]) - BAR_TOL <= entry <= float(basis["high"][i]) + BAR_TOL
+            ok = ok and k > 0 and math.isfinite(rk / k)
+        except (KeyError, IndexError, TypeError, ValueError, ZeroDivisionError):
+            ok = False
+        out.append(rk / k if ok else None)
+        untied += 0 if ok else 1
+    return out, untied
+
+
+def row_ranges(idx):
+    """[0, 1, 2, 5] -> '0-2,5': which trades carry a filled value, as ONE string (one Firestore index entry)."""
+    out = []
+    for i in idx:
+        if out and i == out[-1][1] + 1:
+            out[-1][1] = i
+        else:
+            out.append([i, i])
+    return ",".join("%d" % a if a == b else "%d-%d" % (a, b) for a, b in out)
+
+
+def mark_filled(payload, before, source):
+    """payload["risk_filled"]: which trades' r was NOT reported by the run's own replay but filled from `source`."""
+    rows = [i for i, (a, b) in enumerate(zip(before, payload["trades"]["r"])) if a is None and b is not None]
+    payload["risk_filled"] = {"n": len(rows), "rows": row_ranges(rows), "source": source} if rows else None
+
+
 STOP_MATCH_MIN = 0.95         # current file's trades must line up with the pinned replay's on this share (entry, side)
 
 
@@ -220,7 +309,9 @@ def apply_current_stops(payload, current, source, min_match=STOP_MATCH_MIN):
         raise Refused("stops from the current file refused: %d of %d trades (%.1f pct) match on entry time and side, "
                       "below %.0f pct - the current %s is not the rule the run traded"
                       % (hit, n, 100.0 * pct, 100.0 * min_match, source))
+    before = list(tr["r"])
     tr["r"] = [tr["r"][i] if tr["r"][i] is not None else risks[i] for i in range(n)]
+    mark_filled(payload, before, source)
     nz = sum(1 for v in tr["r"] if v is not None)
     info = {"source": source, "matched": hit, "n": n, "pct": round(100.0 * pct, 2), "current_trades": len(current),
             "with_stop": nz, "median_fallback": n - nz}
@@ -525,14 +616,19 @@ def _replay_on(plan, mod, arrays, folds, params_list, levels, mult, eth, log):
                 break
         ok, info = verify_chain(matches, mult, ((plan.get("_wf_net"))))
         if len(matches) == len(folds) and ok:
-            trades, rsrc = _trades_from(raw, index, eth, levels)
-            return {"matches": matches, "trades": trades, "verify": info,
+            basis = stop_basis(mod, arrays, log) if levels else None
+            tally = {}
+            trades, rsrc = _trades_from(raw, index, eth, levels, basis=basis, tally=tally)
+            if tally.get("untied"):
+                log("  %d stop(s) left out: they do not tie to their trade's entry bar on real prices" % tally["untied"])
+            return {"risk_basis": (basis or {}).get("method"), "risk_untied": tally.get("untied", 0), "matches": matches, "trades": trades, "verify": info,
                     "arm": ("warm %d" % wd) if wd else "cold", "risk_src": rsrc, "eth": eth}
         log("    arm %s: %s" % ("warm" if wd else "cold", info.get("why") or "fold miss"))
     return None
 
 
-def _trades_from(raw, index, eth, levels):
+def _trades_from(raw, index, eth, levels, basis=None, tally=None):
+    """`basis` (stop_basis) puts the stops on real prices; without one no stop is taken (they cannot be tied)."""
     import pandas as pd
     out = []
     any_risk = False
@@ -545,8 +641,13 @@ def _trades_from(raw, index, eth, levels):
                 == len(sizes):
             sizes = sizes[-len(tl):]      # a warm replay trims leading trades; the levels lined up on this same tail
         sizes = sizes if isinstance(sizes, list) and len(sizes) == len(tl) else None
-        any_risk = any_risk or bool(rk and any(v is not None for v in rk))
         a, b = int(fb["te_s"]), int(fb["te_e"])
+        if rk is not None:
+            rk, bad = (real_risks(om["levels"], tl, rk, basis, a) if basis is not None
+                       else ([None] * len(tl), sum(1 for v in rk if v is not None)))
+            if tally is not None:
+                tally["untied"] = tally.get("untied", 0) + bad
+        any_risk = any_risk or bool(rk and any(v is not None for v in rk))
         for k, t in enumerate(tl):
             i, j = a + int(t[0]), a + int(t[1])
             if not (a <= i < b):
@@ -613,7 +714,11 @@ def current_file_stops(doc, payload, log=_say):
         om = (ev(fb["te_s"], fb["te_e"], p, keep_trades=True, warm=True) if wd
               else ev(fb["te_s"], fb["te_e"], p, keep_trades=True))
         raw.append((fb, om))
-    trades, _ = _trades_from(raw, index, str(plan["session"]).lower() == "eth", True)
+    basis, tally = stop_basis(mod, arrays, log), {}
+    trades, _ = _trades_from(raw, index, str(plan["session"]).lower() == "eth", True, basis=basis, tally=tally)
+    payload["risk_basis"], payload["risk_untied"] = basis["method"], tally.get("untied", 0)
+    if tally.get("untied"):
+        log("  %d stop(s) refused: they do not tie to their trade's entry bar on real prices" % tally["untied"])
     log("  current %s (%s, %s): %d trades, %d with a stop"
         % (plan["strategy"], arm, os.path.basename(path), len(trades), sum(1 for t in trades if t["r"] is not None)))
     return [{"e": t["e"], "s": t["s"], "r": t["r"], "z": t["z"]} for t in trades], plan["strategy"]
@@ -743,7 +848,12 @@ def apply_overlay_stops(payload, overlay, files=None, root=None):
         raise Refused("levels overlay: trades changed with today's file on the pinned engine - %s" % why)
     tr, ot = payload["trades"], overlay["trades"]
     n = len(tr["e"])
+    before = list(tr["r"])
+    if overlay.get("risk_untied") and not any(v is not None for v in ot["r"]):
+        raise Refused("levels overlay: %d stop(s) reported, none ties to its trade's own entry bar on real prices"
+                      % overlay["risk_untied"])
     tr["r"] = [tr["r"][i] if tr["r"][i] is not None else ot["r"][i] for i in range(n)]
+    mark_filled(payload, before, "levels overlay")
     info = {"source": "levels overlay: pinned %s + today's %s" % (os.path.basename(str(payload.get("engine_root") or "")),
                                                                    ", ".join(files or [])),
             "via": "pinned_overlay", "overlay_root": root, "matched": n, "n": n, "pct": 100.0,
@@ -947,6 +1057,7 @@ def build_one(db, rid, tapes=None, write=False, engine_root=None, log=_say, publ
         daily = daily_from_trades(days, usd, f0, f1)
         payload = series_payload(rid, plan, res["mult"], tr, daily, info,
                                  "replay", res.get("tape"), res["arm"], res["risk_src"], engine_root)
+        payload["risk_basis"], payload["risk_untied"] = res.get("risk_basis"), res.get("risk_untied", 0)
         if res.get("params_filled"):
             payload["params_filled"] = res["params_filled"]
         if engine_root is None:

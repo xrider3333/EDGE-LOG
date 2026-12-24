@@ -79,9 +79,9 @@ def remeasure_wf(doc):
         cap["arrays"] = arrays
         return arrays, folds
 
-    def trf(raw, index, eth, levels):
+    def trf(raw, index, eth, levels, **k):
         cap["raw"] = raw
-        return tr0(raw, index, eth, levels)
+        return tr0(raw, index, eth, levels, **k)
     R._tape_folds, R._trades_from = tf, trf
     try:
         R.replay_run(doc, log=lambda *a: None)
