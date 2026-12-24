@@ -384,7 +384,7 @@ def roll_userdata(ud, target_ym):
 
 
 def apply_edits(target_ym, backup_dir):
-    """Edit the closed files. -> names of the Strategies tab rows that moved (each once)."""
+    """Edit the closed files. -> names of the strategies that moved, on a chart or in the Strategies tab (each once)."""
     moved = []
     for ws in workspace_files():
         s = open(ws, encoding="utf-8", newline="").read()
@@ -413,7 +413,10 @@ def apply_edits(target_ym, backup_dir):
                                      f"{label(c[0], target_ym)} - refusing a half roll")
                 con.execute("UPDATE Strategy2Instrument SET Instrument=? WHERE Strategy=? AND Instrument=?",
                             (new_id, sid, old_id))
-            log(f"db: {name.decode(errors='replace') if isinstance(name, bytes) else name} -> {n} instrument field(s) rolled")
+            name = name.decode(errors="replace") if isinstance(name, bytes) else name
+            log(f"db: {name} -> {n} instrument field(s) rolled")
+            if name not in moved:
+                moved.append(name)
         for sid, name, root, ym, old_id in stale_rows(con, target_ym):
             new_id = instrument_id(con, root, target_ym)
             if not new_id:
@@ -561,12 +564,14 @@ def main():
             page("NT roll needs attention", f"Offline roll to {tgt} left old contracts behind: {json.dumps(left)}. "
                  f"Backups: {backup_dir}")
             return 1
-        who = ", ".join(plain(n) for n in found["rows"] if n in moved) or "charts only, no strategy"
+        who = ", ".join(plain(n) for n in ([x for x in found["rows"] if x in moved] or moved)) or "charts only, no strategy"
         log(f"ROLLED OFFLINE to {tgt}: {who} (NinjaTrader closed for night mode; the morning start loads it)")
         page("NT futures rolled", f"Rolled to {tgt} while NinjaTrader was closed for the night: {who}. It starts on the "
              "new contract at the morning start; the 09:25 New York check confirms the strategies run.")
         return 0
     bad, live = relaunch_and_verify(target)
+    left = survey(target, all_rows=True)                # the bridge shows only what is in its list; the files show every row
+    bad += [f"{plain(n)} still on {', '.join(v)} in the database" for k in ("db", "rows") for n, v in left[k].items()]
     summary = ", ".join(f"{x.get('name')} {x.get('state')} {x.get('instrument')}" for x in live)
     if bad:
         log("ROLL NEEDS ATTENTION: " + "; ".join(bad))

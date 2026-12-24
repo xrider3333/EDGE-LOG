@@ -141,7 +141,7 @@ def nt_home(tmp_path, monkeypatch):
 def test_rows_of_the_strategies_tab_are_seen_rolled_and_read_back(nt_home):
     tmp, index = nt_home
     assert ro.survey((2027, 3))["rows"] == {"EdgeLogENGUQ1m": ["NQ 12-26"], "EdgeLogNOISE": ["MNQ 12-26"], "OnChart": ["MNQ 12-26"]}
-    assert ro.apply_edits((2027, 3), str(tmp / "bak")) == ["EdgeLogENGUQ1m", "EdgeLogNOISE"]
+    assert ro.apply_edits((2027, 3), str(tmp / "bak")) == ["OnChart", "EdgeLogENGUQ1m", "EdgeLogNOISE"]
     assert index() == {1: 11, 2: 21, 3: 21, 4: 21, 5: 20, 6: 40}      # every workspace; finished and other markets stay
     assert not any(ro.survey((2027, 3), all_rows=True).values())
     ro.apply_edits((2027, 3), str(tmp / "bak"))
