@@ -267,15 +267,26 @@ def run_coarse_refresh(force=False, now=None, state_path=None):
     if not force and not coarse_refresh_due(now, state_path):
         return []
     import subprocess
+    # PARENTS FIRST (2026-12-24). The Yahoo top-up of the 1m / 5m no-adjust masters sat only inside the adjusted
+    # rebuild, which runs AFTER this step: on 12-21 and 12-22 the 2m-60m masters were built at 16:15 ET from parents
+    # that ended in the morning (40 of 195 2m bars), marked done, and stayed like that until the next runner start.
+    lines, top_rc = [], 1
+    try:
+        top = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "refresh_noadj_yahoo.py")], cwd=ROOT,
+                             capture_output=True, text=True, timeout=900)
+        top_rc = top.returncode
+        lines += _trouble(top)
+    except Exception as e:                # no network, a hang: build from the parents as they stand, try again next pass
+        lines.append("FAILED: the 1m / 5m top-up before the coarse masters - %s" % type(e).__name__)
     tool = os.path.join(ROOT, "tools", "refresh_resampled_masters.py")
     out = subprocess.run([sys.executable, tool, "--apply"], cwd=ROOT,
                          capture_output=True, text=True, timeout=1800)
-    lines = [ln.strip() for ln in (out.stdout or "").splitlines()
+    lines += [ln.strip() for ln in (out.stdout or "").splitlines()
              if ln.strip().startswith(("NOADJ_", "REPAIRED", "WARNING", "STOPPING",
                                        "NOT WRITTEN", "FAILED"))
              or ": backed up ->" in ln]
     lines += _trouble(out)
-    _mark_done_if_it_counts(out.returncode, now, state_path)
+    _mark_done_if_it_counts(out.returncode or top_rc, now, state_path)
     return lines
 
 

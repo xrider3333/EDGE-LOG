@@ -226,6 +226,31 @@ def test_a_chain_that_pulled_before_the_slot_does_not_use_up_the_day(tmp_path, m
     assert not augur_refresh.coarse_refresh_due(T("2026-12-17 16:40"), st)
 
 
+def test_the_1m_and_5m_are_topped_up_before_the_coarse_masters_are_built(tmp_path, monkeypatch):
+    """12-21 and 12-22: the top-up sat only in the adjusted rebuild, after this step. The 2m-60m masters ended in the
+    morning, were marked done and stayed like that until the next runner start."""
+    import subprocess
+    import types
+    now, st, calls, rc = pd.Timestamp("2026-12-28 16:15", tz="US/Eastern"), str(tmp_path / "state.json"), [], {"top": 0}
+
+    def run(cmd, **k):
+        name = os.path.basename(cmd[1])
+        calls.append(name)
+        if rc["top"] == "hang" and "yahoo" in name:
+            raise subprocess.TimeoutExpired(cmd, 900)
+        return types.SimpleNamespace(returncode=rc["top"] if "yahoo" in name else 0, stdout="", stderr="no data")
+    monkeypatch.setattr(subprocess, "run", run)
+    for bad in (1, "hang"):                       # parents not topped up: built anyway, but not the day's refresh
+        rc["top"] = bad
+        assert "FAILED" in augur_refresh.run_coarse_refresh(now=now, state_path=st)[0]
+        assert augur_refresh.coarse_refresh_due(now, st)
+    rc["top"] = 0
+    calls.clear()
+    assert augur_refresh.run_coarse_refresh(now=now, state_path=st) == []
+    assert calls == ["refresh_noadj_yahoo.py", "refresh_resampled_masters.py"]
+    assert not augur_refresh.coarse_refresh_due(now, st)
+
+
 def test_the_after_close_watch_fires_once_retries_when_busy_and_survives_an_error(monkeypatch):
     """12-18: the slot check sat on the main loop behind the paper end-of-day pass and came 52 min late."""
     T = pd.Timestamp("2026-12-18 16:15", tz="US/Eastern")
