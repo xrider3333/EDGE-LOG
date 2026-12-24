@@ -30,6 +30,25 @@ def test_holes_groups_no_split_rows_into_runs(tmp_path):
     assert got == [(base + 100, base + 390, 30)]
 
 
+def test_rows_that_do_not_add_up_are_asked_for_only_when_told_to(tmp_path, monkeypatch):
+    from tools import repair_10s_from_replay as RP
+    base = RP.ADDS_UP_SINCE + 86400 - 100
+    monkeypatch.setattr(H, "EL", str(tmp_path))
+    rows = [_row(RP.ADDS_UP_SINCE - 1000 + 10 * i, 5, 10, 1) for i in range(20)]       # the past waits for the owner
+    rows += [_row(base + 10 * i, 5, 10, 1) for i in range(30)]                         # counted twice
+    rows += [_row(base + 300 + 10 * i, 5, 5, 1) for i in range(30)]                    # right
+    rows += [_row(base + 600 + 10 * i, 5, 3, 4) for i in range(30)]                    # NinjaTrader's own count: nothing better
+    d = _capture(tmp_path, rows)
+    p, now = str(d / "NQ_10s.csv"), base + 900
+    assert (base, base + 290, 30) not in H.holes(p, now)
+    assert [h for h in H.holes(p, now, adds_up=True) if h[2] < 1000] == [(base, base + 290, 30)]
+    H.queue(now_ts=now, ohlc_dir=str(d), log=lambda m: None)
+    assert not [n for n in os.listdir(H.qdir()) if "_30_eth" in n]                     # the sweep, while the strategies trade
+    made = H.queue(now_ts=now, ohlc_dir=str(d), log=lambda m: None, adds_up=True)
+    assert len(made) == 1 and made[0].endswith("_30_eth")
+    assert len(H.queue(now_ts=now + 4 * 86400, ohlc_dir=str(d), log=lambda m: None, adds_up=True)) == 0
+
+
 def test_queue_is_idempotent_and_names_the_front_contract(tmp_path, monkeypatch):
     monkeypatch.setattr(H, "EL", str(tmp_path))
     base = int(1_791_400_000)                                                  # 2026-10-07

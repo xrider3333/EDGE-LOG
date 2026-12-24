@@ -24,7 +24,11 @@ MERGE RULES (per sidecar bar; `time` is the bar END in unix seconds, UTC)
          OHLCV is replaced ONLY when the master volume is 0 (otherwise the master's bar stays).
 * The bar is NOT in the master -> INSERTED in time order (rt 4; or rt 3 when the bar traded but the
   replay saw no tick, because that delta is unknown and must stay flagged INVALID downstream).
-* A master row that already carries buy/sell is NEVER touched, whatever its rt (0, 1, 2 or 4).
+* The bar is in the master with a buy/sell split that is NOT its volume (more than 2 % off), it is from ADDS_UP_SINCE on,
+  its rt is not 4, and the sidecar's split comes closer to the master's volume and within 10 % of it (the bar at the
+  edge of a request is only partly there)
+      -> as above. The recorder's backup line counts every trade twice (rows of 1 October 2026 on).
+* Any other master row that already carries buy/sell is NEVER touched, whatever its rt (0, 1, 2 or 4).
 * No row is ever deleted. A result with fewer rows than the input is refused (exit 2).
 * A sidecar bar whose close is far from the master's close is skipped (wrong contract / time zone).
 
@@ -170,6 +174,22 @@ def _needs_flow(p):
     return p["rt"] == RT_NO_TICKS or (p["buy"] + p["sell"]) == 0
 
 
+# 2026-12-27 18:00 New York. Older rows that do not add up stay as they are until the owner has said yes to the past.
+ADDS_UP_SINCE = 1798412400
+ADDS_UP_TOL = 0.02
+RECOUNT_TOL = 0.10            # 99.3 % of the 778,000 rows NinjaTrader rebuilt so far are inside it
+
+
+def miscounted(t, vol, flow, rt):
+    """A live row whose buy + sell is not its volume. rt 4 came from NinjaTrader's own trades: there is nothing better."""
+    return t >= ADDS_UP_SINCE and rt != RT_REPLAY and vol > 0 and flow > 0 and abs(flow - vol) > ADDS_UP_TOL * vol
+
+
+def _recount(p, s):
+    v, old, new = p["v"], p["buy"] + p["sell"], s["buy"] + s["sell"]
+    return miscounted(p["t"], v, old, p["rt"]) and abs(new - v) < abs(old - v) and abs(new - v) <= RECOUNT_TOL * v
+
+
 def _has_ticks(p):
     return p["ticks"] > 0 and (p["buy"] + p["sell"]) > 0
 
@@ -194,7 +214,7 @@ def merge_bytes(raw, sidecar, max_price_diff_pct=DEFAULT_MAX_PRICE_DIFF_PCT, max
     present = set(times)
 
     st = {"master_rows": sum(1 for ln in rows if ln.strip()), "sidecar_bars": len(sidecar),
-          "repaired": 0, "inserted": 0, "inserted_unknown_flow": 0, "skip_no_ticks": 0,
+          "repaired": 0, "recounted": 0, "inserted": 0, "inserted_unknown_flow": 0, "skip_no_ticks": 0,
           "skip_price": 0, "skip_has_flow": 0, "repaired_times": [], "inserted_times": [],
           "vol_sum": 0.0, "flow_sum": 0.0, "reach": min(sidecar) if sidecar else None,
           "sidecar_last": max(sidecar) if sidecar else None, "healed": 0}
@@ -207,7 +227,8 @@ def merge_bytes(raw, sidecar, max_price_diff_pct=DEFAULT_MAX_PRICE_DIFF_PCT, max
         s = sidecar.get(p["t"])
         if s is None:
             continue
-        if not _needs_flow(p):
+        recount = _recount(p, s)
+        if not recount and not _needs_flow(p):
             st["skip_has_flow"] += 1
             continue
         if not _has_ticks(s):
@@ -230,6 +251,7 @@ def merge_bytes(raw, sidecar, max_price_diff_pct=DEFAULT_MAX_PRICE_DIFF_PCT, max
         f[10] = str(RT_REPLAY).encode()
         out[i] = b",".join(f)
         st["repaired"] += 1
+        st["recounted"] += recount
         st["repaired_times"].append(p["t"])
         st["vol_sum"] += vol
         st["flow_sum"] += s["buy"] + s["sell"]
@@ -472,6 +494,7 @@ def summarize(sym, st, side_bad, dry_run, sidecar_path):
              + (f" ({side_bad} malformed skipped)" if side_bad else ""))
     L.append(f"  reach (oldest sidecar bar): {_et_str(st['reach'])}   newest: {_et_str(st['sidecar_last'])}")
     L.append(f"  bars repaired: {st['repaired']:,}"
+             + (f" ({st['recounted']:,} of them had a buy/sell split that was not the volume)" if st["recounted"] else "")
              + (f"   earliest {_et_str(min(st['repaired_times']))}   latest {_et_str(max(st['repaired_times']))}"
                 if st["repaired_times"] else ""))
     L.append(f"  bars inserted: {st['inserted']:,}"

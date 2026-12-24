@@ -6,7 +6,10 @@ but no market-day start has loaded any Tick Replay history since 10-04. The add-
 (tools/nt/EdgeLogHistFetch.cs, AddOns folder) fetches the ticks itself; this script is its other half:
 
   queue   find runs of no-split rows in the last 3 days and drop one request file per run into
-          C:\\EdgeLog\\nt_hist\\queue (idempotent: a run already requested is not requested again)
+          C:\\EdgeLog\\nt_hist\\queue (idempotent: a run already requested is not requested again).
+          With adds_up=True (night mode, after the close) also the rows whose buy + sell is not their volume, 5 days
+          back: the recorder's backup line counts every trade twice. Not from the sweep: a whole day session is a big
+          request, and the sweep's requests run while the strategies trade.
   merge   every finished request whose file has not been merged yet -> tools/repair_10s_from_replay.py
           --master <capture> --sidecar <file> (the existing, guarded merge: never deletes, backs up first)
   deep    the ONE-OFF fill of OLDER holes (owner 12-13, PAPER-NT8 #622): the same holes over the WHOLE capture,
@@ -34,6 +37,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EL = os.environ.get("EDGELOG_HOME") or r"C:\EdgeLog"
 ET = ZoneInfo("America/New_York")
 SYMS = ("NQ", "ES")
+ADDS_UP_REACH_DAYS = 5    # Friday's rows on the evening after a Monday holiday
 REACH_DAYS = 3            # how far back to look for holes (NinjaTrader tick history is kept for days, not months)
 MIN_RUN_ROWS = 6          # ignore a run shorter than a minute
 JOIN_GAP_SEC = 1800       # rows closer than 30 min belong to one run
@@ -73,11 +77,18 @@ def _session_bars(a, b):
     return n
 
 
-def holes(path, now_ts, reach_days=REACH_DAYS, with_kind=False):
+def _miscounted(r, t, vol, flow):
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import repair_10s_from_replay as RP
+    return RP.miscounted(t, vol, flow, int(float(r.get("rt") or 0)))
+
+
+def holes(path, now_ts, reach_days=REACH_DAYS, with_kind=False, adds_up=False):
     """[(first_end, last_end, n_rows)] holes in the capture: runs of rows that traded but carry no buy/sell
     split, and spans inside CME hours with no rows at all (NinjaTrader off: night mode, sleep, a dead feed).
     For a missing span first/last are the rows either side of it; n_rows is the number of missing bars.
-    with_kind=True adds a 4th field: 'run' (rows there, no split) or 'gap' (no rows - may be a holiday)."""
+    with_kind=True adds a 4th field: 'run' (rows there, no split) or 'gap' (no rows - may be a holiday).
+    adds_up=True takes rows whose split is not their volume as well."""
     lo = now_ts - reach_days * 86400
     runs, cur, prev = [], None, None
     try:
@@ -89,6 +100,7 @@ def holes(path, now_ts, reach_days=REACH_DAYS, with_kind=False):
                         continue
                     vol = float(r.get("volume") or 0)
                     flow = float(r.get("buy_vol") or 0) + float(r.get("sell_vol") or 0)
+                    bad = vol > 0 and (flow == 0 or (adds_up and _miscounted(r, t, vol, flow)))
                 except (TypeError, ValueError, KeyError):
                     continue
                 if prev is not None and t - prev > MISSING_GAP_SEC:
@@ -99,7 +111,7 @@ def holes(path, now_ts, reach_days=REACH_DAYS, with_kind=False):
                             cur = None
                         runs.append((prev, t, miss, "gap"))
                 prev = t
-                if vol > 0 and flow == 0:
+                if bad:
                     if cur and t - cur[1] <= JOIN_GAP_SEC:
                         cur[1], cur[2] = t, cur[2] + 1
                     else:
@@ -132,12 +144,13 @@ def write_req(name, fields):
     os.replace(tmp, os.path.join(qdir(), name + ".req"))
 
 
-def queue(now_ts=None, ohlc_dir=None, dry_run=False, log=print):
+def queue(now_ts=None, ohlc_dir=None, dry_run=False, log=print, adds_up=False):
     now_ts = now_ts or int(dt.datetime.now(dt.timezone.utc).timestamp())
     ohlc_dir = ohlc_dir or os.path.join(EL, "ohlc")
     made = []
     for sym in SYMS:
-        for first, last, n in holes(os.path.join(ohlc_dir, f"{sym}_10s.csv"), now_ts):
+        for first, last, n in holes(os.path.join(ohlc_dir, f"{sym}_10s.csv"), now_ts,
+                                    ADDS_UP_REACH_DAYS if adds_up else REACH_DAYS, adds_up=adds_up):
             frm, to = first - 10, last + 1                          # rows are END-stamped: cover the first bar's start
             day = dt.datetime.fromtimestamp(first, ET).date()
             name = f"{sym}_{dt.datetime.fromtimestamp(frm, dt.timezone.utc):%Y%m%dT%H%M}_{n}{NAME_TAG}"

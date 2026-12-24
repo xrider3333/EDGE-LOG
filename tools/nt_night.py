@@ -33,6 +33,9 @@ THE END-OF-DAY SEQUENCE, in order, each step logged:
               today's 09:30-16:00 New York 10-second bars (api/capture_health). Not complete -> repair and
               count again every BACKFILL_RETRY_MIN, give up after BACKFILL_GIVE_UP_MIN and SAY so. A gap
               never blocks the close (order-flow gaps are api/delta_alarm.py's to push, not this tool's).
+  2b. flow    rows whose buy + sell is not their volume (the recorder's backup line counts every trade twice) are
+              fetched again from NinjaTrader's own trades and merged. Automatic run only, FLOW_PULL_WAIT_MIN at most;
+              what is late is merged by the sweep. Never blocks the close.
   3. fills    there is no Position History reconcile scheduled after the close (that one is done by hand
               from the broker statement). What closing NinjaTrader CAN lose is a fill the add-on has not
               written yet, so every execution NinjaTrader reports for the session must be in
@@ -256,6 +259,16 @@ def daily_pull_result(name):
                 tail = []
             return status, (tail[-1][len("# result="):] if tail else "")
     return None
+
+
+def queue_flow_pulls(dry):
+    from tools import nt_hist_backfill as H
+    return H.queue(dry_run=dry, log=lambda m: log("    [flow] " + m), adds_up=True)
+
+
+def merge_flow_pulls():
+    from tools import nt_hist_backfill as H
+    return H.merge(log=lambda m: log("    [flow] " + m))
 
 
 def front_contract(root, day):
@@ -520,6 +533,32 @@ def wait_daily_pull(dp, dry):
             log("1b daily NQ pull: not finished after %d min - closing anyway; it runs at the next start" % DAILY_PULL_WAIT_MIN)
             return dict(dp, status="late")
         _sleep(DAILY_PULL_POLL_S)
+
+
+FLOW_PULL_WAIT_MIN = 5
+
+
+def step_flow_pull(mode, dry, answering=True):
+    """Fetch and merge the rows whose buy + sell is not their volume. Last before the close, after the daily pull is in."""
+    if mode != "eod":
+        return {"status": "skip", "words": "the switch does not wait"}
+    try:
+        names = queue_flow_pulls(dry)
+        if not names or dry:
+            log("2b buy/sell count: %s" % ("would fetch %d stretch(es)" % len(names) if names else "nothing to fetch"))
+            return {"status": "dry" if names else "ok", "n": len(names)}
+        t0, late = _mono(), list(names)
+        while answering and late and (_mono() - t0) / 60.0 < FLOW_PULL_WAIT_MIN:
+            _sleep(DAILY_PULL_POLL_S)
+            late = [n for n in late if not daily_pull_result(n)]
+        merged = merge_flow_pulls()
+        log("2b buy/sell count: %d stretch(es) fetched, %d merged%s"
+            % (len(names) - len(late), len([n for n in names if n in merged]),
+               ", %d late - the sweep merges them after the next start" % len(late) if late else ""))
+        return {"status": "late" if late else "done", "n": len(names)}
+    except Exception as e:
+        log("2b buy/sell count: not done (%s: %s)" % (type(e).__name__, e))
+        return {"status": "error", "words": type(e).__name__}
 
 
 def step_fills(dry):
@@ -931,6 +970,7 @@ def sequence(mode, dry=False):
     bf = step_backfill(mode, dry)
     fl = step_fills(dry)
     dp = wait_daily_pull(dp, dry)
+    step_flow_pull(mode, dry, answering=(dp or {}).get("status") != "late")   # late = the add-on takes no requests
     out = step_close(mode, dry, until, started=now)
     extra = ""
     if bf.get("status") == "gap":

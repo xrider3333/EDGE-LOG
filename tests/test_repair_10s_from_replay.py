@@ -54,6 +54,34 @@ def _run(master, side, backups, **kw):
     return R.update_file(str(master), s, str(backups), sleep=lambda *_: None, **kw)
 
 
+def _counted_twice(i, rt, vol=20, flow=40):
+    return _row(i, vol=vol, delta=0, buy=flow // 2, sell=flow - flow // 2, ticks=30, rt=rt)
+
+
+def test_a_row_counted_twice_gets_ninjatraders_own_count(paths, monkeypatch):
+    """The recorder's backup line reports every trade twice (since 1 October 2026)."""
+    monkeypatch.setattr(R, "ADDS_UP_SINCE", T0 + 10)
+    master, side, backups = paths
+    keep = [_counted_twice(0, 1),                               # older than the start: the owner has not said yes to the past
+            _counted_twice(1, 4),                               # came from NinjaTrader's trades already
+            _row(2, delta=0, buy=10, sell=10, ticks=9, rt=1),   # adds up
+            _counted_twice(3, 1, vol=200, flow=203),            # within 2 %
+            _counted_twice(4, 1, flow=22)]                      # off by 2; the replay is off by 9
+    cut = _counted_twice(8, 1)                                  # the replay ends inside this bar: 13 of 20
+    _write(master, keep + [_counted_twice(5, 1), _counted_twice(6, 2, flow=13), _counted_twice(7, 0), cut])
+    good = [_row(i, delta=6, buy=13, sell=7, ticks=21, rt=4) for i in range(4)]
+    _write(side, good + [_row(4, delta=3, buy=7, sell=4, ticks=5, rt=4)]
+           + [_row(i, vol=999, delta=6, buy=13, sell=7, ticks=21, rt=4) for i in (5, 6, 7)]
+           + [_row(8, vol=13, delta=1, buy=7, sell=6, ticks=9, rt=4)])
+    st = _run(master, side, backups)
+    got = _lines(master)
+    assert got[:5] == [x.strip() for x in keep]
+    assert got[8] == cut.strip()
+    assert got[5:8] == [f"{T0 + 10 * i},100,101,99,100.5,20,6,13,7,21,4" for i in (5, 6, 7)]      # price and volume stay ours
+    assert st["repaired"] == st["recounted"] == 3 and "3 of them had" in R.summarize("NQ", st, 0, False, str(side))
+    assert _run(master, side, backups)["repaired"] == 0
+
+
 def test_repairs_rt3_and_zero_flow_and_leaves_rt0_1_2_alone(paths):
     master, side, backups = paths
     keep0 = _row(0, delta=4, buy=12, sell=8, ticks=15, rt=0)

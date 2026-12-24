@@ -26,6 +26,8 @@ COLS = ["time", "open", "high", "low", "close", "volume", "delta", "buy_vol", "s
         "tick_count", "rt"]
 BAR_S = 10
 WARN_DELTA_PCT = 80.0      # RTH delta coverage under this raises the warning
+WARN_ADDS_UP_PCT = 95.0    # so does buy + sell being the volume (within ADDS_UP_TOL) on fewer of the RTH bars that have both
+ADDS_UP_TOL = 0.02         # the recorder's backup line counts every trade twice: a split is there, and wrong
 WARN_BARS_PCT = 90.0       # RTH bars under this share of expected raise the warning
 ETH_EXPECTED = 23 * 3600 // BAR_S   # 18:00 to 17:00 ET = 23 hours = 8,280 bars
 
@@ -92,6 +94,19 @@ def _delta_pct(df):
     classified = (pd.to_numeric(df["buy_vol"], errors="coerce").fillna(0)
                   + pd.to_numeric(df["sell_vol"], errors="coerce").fillna(0)) > 0
     return round(100.0 * float(classified.mean()), 1)
+
+
+def _adds_up_pct(df):
+    """Of the bars with a volume and a buy/sell split: the share whose buy + sell is the volume. None when there are none."""
+    if df.empty:
+        return None
+    vol = pd.to_numeric(df["volume"], errors="coerce").fillna(0)
+    flow = (pd.to_numeric(df["buy_vol"], errors="coerce").fillna(0)
+            + pd.to_numeric(df["sell_vol"], errors="coerce").fillna(0))
+    both = (vol > 0) & (flow > 0)
+    if not both.any():
+        return None
+    return round(100.0 * float(((flow - vol).abs() <= ADDS_UP_TOL * vol)[both].mean()), 1)
 
 
 def _unclassified(df):
@@ -166,12 +181,14 @@ def one_instrument(path, day):
         "rth": {"bars": int(len(rth)), "expected": int(expected),
                 "bars_pct": round(100.0 * len(rth) / expected, 1) if expected else 0.0,
                 "delta_pct": _delta_pct(rth),
+                "adds_up_pct": _adds_up_pct(rth),
                 "unclassified_bars": _unclassified(rth)[0],
                 "rt_bars": int((pd.to_numeric(rth["rt"], errors="coerce").fillna(0) == 1).sum()),
                 "longest_gap_min": gap_min, "gap_start_et": gap_at},
         "eth": {"bars": int(len(df)), "expected": ETH_EXPECTED,
                 "since_midnight": int((df["time"] > _et_ts(day, "00:00")).sum()),
                 "delta_pct": _delta_pct(df),
+                "adds_up_pct": _adds_up_pct(df),
                 # traded bars with no buy/sell split, and the longest unbroken stretch of them
                 # (10-01: the 00:00-08:20 ET overnight bars had volume but zero classification)
                 "unclassified_bars": _unclassified(df)[0],
@@ -228,6 +245,9 @@ def capture_health(day, instruments=("NQ", "ES"), path_for=None):
         if rth["delta_pct"] < WARN_DELTA_PCT:
             bits.append("buy/sell delta is filled in on only %d%% of session bars"
                         % round(rth["delta_pct"]))
+        if rth.get("adds_up_pct") is not None and rth["adds_up_pct"] < WARN_ADDS_UP_PCT:
+            bits.append("buy + sell is not the volume on %d%% of the session bars that have both"
+                        % round(100 - rth["adds_up_pct"]))
         if bits:
             problems.append("%s: %s" % (inst, " and ".join(bits)))
     out["warning"] = (("10-second capture problem on " + day.isoformat() + " - " + "; ".join(problems)
@@ -245,6 +265,8 @@ def line(inst, rec):
         return "10s capture %s: unavailable (%s)" % (inst, (rec or {}).get("error"))
     s = "10s capture %s: %s/%s bars, delta on %d%%" % (
         inst, format(rth["bars"], ","), format(rth["expected"], ","), round(rth["delta_pct"]))
+    if rth.get("adds_up_pct") is not None and rth["adds_up_pct"] < WARN_ADDS_UP_PCT:
+        s += ", buy + sell not the volume on %d%%" % round(100 - rth["adds_up_pct"])
     if rth.get("longest_gap_min", 0) >= 1:
         s += ", longest gap %s min from %s ET" % (rth["longest_gap_min"], rth["gap_start_et"])
     eth = (rec or {}).get("eth") or {}

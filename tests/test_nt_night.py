@@ -96,6 +96,9 @@ class World:
         mp.setattr(T, "queue_daily_pull", self.queue_daily)
         mp.setattr(T, "daily_pull_result", self.daily_res)
         mp.setattr(T, "front_contract", lambda root, day: root + " 12-26")
+        self.flow = []                       # stretches whose buy + sell is not the volume
+        mp.setattr(T, "queue_flow_pulls", lambda dry: self.calls.append("flow dry=%s" % dry) or list(self.flow))
+        mp.setattr(T, "merge_flow_pulls", lambda: self.calls.append("flow merge") or list(self.flow))
 
     # seams
     def queue_daily(self, name, fields):
@@ -346,6 +349,41 @@ def test_backfill_that_completes_on_a_later_pass_stops_waiting(w):
     w.capture = lambda inst, day: next(seq) if inst == "NQ" else rth()
     T.main(["eod"])
     assert len([c for c in w.calls if c == "repair dry=False"]) == 3
+
+
+# -- buy + sell that is not the volume -----------------------------------------------------------------
+def test_flow_that_does_not_add_up_is_fetched_and_merged_before_the_close(w):
+    w.flow = ["ES_x", "NQ_x"]
+    T.main(["eod"])
+    order = [w.calls.index(c) for c in ("daily bars_NQ_daily_20261007", "flow dry=False", "flow merge", "post /shutdown")]
+    assert order == sorted(order) and "2 stretch(es) fetched, 2 merged" in w.log() and w.pushes == []
+
+
+def test_a_flow_request_that_never_comes_back_costs_five_minutes_and_not_the_close(w, monkeypatch):
+    w.flow = ["NQ_x"]
+    monkeypatch.setattr(T, "daily_pull_result", lambda name: None if name == "NQ_x" else ("done", ""))
+    T.main(["eod"])
+    assert "0 stretch(es) fetched" in w.log() and "1 late" in w.log() and "post /shutdown" in w.calls
+    assert w.mono <= 7 * 60
+
+
+def test_flow_requests_do_not_wait_when_the_addon_took_nothing_all_evening(w, monkeypatch):
+    w.flow = ["NQ_x"]
+    monkeypatch.setattr(T, "daily_pull_result", lambda name: None)
+    T.main(["eod"])
+    assert w.mono <= T.DAILY_PULL_WAIT_MIN * 60 + 120 and "post /shutdown" in w.calls
+
+
+def test_a_crash_in_the_flow_step_never_blocks_the_close(w, monkeypatch):
+    monkeypatch.setattr(T, "queue_flow_pulls", lambda dry: 1 / 0)
+    T.main(["eod"])
+    assert "2b buy/sell count: not done (ZeroDivisionError" in w.log() and "post /shutdown" in w.calls
+
+
+def test_the_off_switch_does_not_fetch_flow(w):
+    w.flow = ["NQ_x"]
+    T.main(["off"])
+    assert not [c for c in w.calls if c.startswith("flow")]
 
 
 def test_missing_fills_are_waited_for_then_logged(w):

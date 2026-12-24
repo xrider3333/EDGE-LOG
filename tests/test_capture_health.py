@@ -60,6 +60,26 @@ def test_zero_delta_day_warns(tmp_path):
     assert "delta" in out["warning"] and "0%" in out["warning"]
 
 
+@pytest.mark.parametrize("twice,warns", [(0.0, False), (0.04, False), (0.10, True), (1.0, True)])
+def test_a_split_that_is_not_the_volume_warns(tmp_path, twice, warns):
+    """24 December 2026: buy and sell on 100 % of the bars, and 1.46 times the volume."""
+    p = tmp_path / "NQ_10s.csv"
+    _write(p, DAY)
+    head, *rows = p.read_text().splitlines()
+    n = 0
+    for i, ln in enumerate(rows):
+        f = ln.split(",")
+        k = 2 if CH._et_ts(DAY, "09:30") < int(f[0]) <= CH._et_ts(DAY, "09:30") + twice * 23400 else 1
+        f[7], f[8], n = str(6 * k), str(4 * k), n + (k == 2)
+        rows[i] = ",".join(f)
+    p.write_text("\n".join([head] + rows) + "\n")
+    out = CH.capture_health(DAY, instruments=("NQ",), path_for=lambda inst: str(p))
+    assert out["NQ"]["rth"]["delta_pct"] == 100.0 and out["NQ"]["rth"]["adds_up_pct"] == round(100 - 100 * n / 2340, 1)
+    assert bool(out["warning"]) == warns and ("not the volume on" in CH.line("NQ", out["NQ"])) == warns
+    if warns:
+        assert "buy + sell is not the volume on %d%%" % round(100 * twice) in out["warning"]
+
+
 def test_gap_found_and_located(tmp_path):
     p = tmp_path / "NQ_10s.csv"
     g0, g1 = _ts(DAY, 11, 0, 10), _ts(DAY, 11, 30)       # 180 bars missing: 11:00:00 to 11:30:00
