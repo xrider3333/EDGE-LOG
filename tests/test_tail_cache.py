@@ -27,10 +27,13 @@ cache DB is redirected to tmp_path for every test, so nothing touches the real o
 trade-context block reads fixed external series instead of Yahoo.
 """
 import errno
+import hashlib
 import json
 import os
 import re
 import subprocess
+import sys
+import tempfile
 import time
 import types
 
@@ -1134,12 +1137,50 @@ _V_STRATEGY_SRC = (_STRATEGY_SRC
                    .replace("n >= 380", "n >= 5000"))
 
 
-def test_run_validate_identical_cache_off_cold_and_replay(tmp_path, monkeypatch):
-    """End to end, on Auto-Validate's own Stage A settings (steering, surrogate, DSR, MC,
-    neighbourhood, regime, warm legs): every saved number is the same with the cache off,
-    cold and replayed - only the W46 metadata (`timings`, `code_stamps`) may differ - and
-    the replay recomputes nothing the cold run cached (warm legs, equity-top entries,
-    neighbourhood runs and surrogate in-sample curves included)."""
+# Split 2026-12-23 (one test making all three calls took 243-310 s inside a full post-push run,
+# over the 5-minute cap). Same strategy, same settings, same seed, every assertion kept, two calls
+# each: cache OFF == COLD, and COLD == REPLAY. The cold run is the shared middle term, so both tests
+# check it against ONE stored fingerprint: whichever finishes first stores it, the other (and every
+# later run on the same code, tests and libraries) must match it exactly.
+def _v_code_key():
+    """Changes with any engine source, this file, Python or a numeric library."""
+    from importlib.metadata import version, PackageNotFoundError
+    h = hashlib.sha256(sys.version.encode())
+    for lib in ("numpy", "pandas", "scipy", "scikit-learn", "xgboost", "lightgbm", "numba"):
+        try:
+            h.update(f"{lib}={version(lib)};".encode())
+        except PackageNotFoundError:
+            h.update(f"{lib}=none;".encode())
+    root = os.path.dirname(os.path.abspath(AUTO.__file__))
+    for path in sorted(os.path.join(d, f) for d, _, fs in os.walk(root) for f in fs
+                       if f.endswith((".py", ".json"))) + [os.path.abspath(__file__)]:
+        with open(path, "rb") as fh:
+            h.update(os.path.relpath(path, root).encode() + hashlib.sha256(fh.read()).digest())
+    return h.hexdigest()[:32]
+
+
+def _v_same_cold(r_cold):
+    """Assert this cold result equals the stored one; the first run on this code stores it.
+    Called only after the test's own equality held, so a broken run never becomes the reference."""
+    d = os.environ.get("EDGELOG_TAIL_FP_DIR") or os.path.join(tempfile.gettempdir(), "edgelog_tail_fp")
+    os.makedirs(d, exist_ok=True)
+    path, mine = os.path.join(d, _v_code_key() + ".txt"), hashlib.sha256(r_cold.encode()).hexdigest()
+    tmp = f"{path}.{os.getpid()}"
+    with open(tmp, "w", encoding="ascii") as fh:
+        fh.write(mine)
+    try:
+        os.link(tmp, path)                 # all or nothing: two tests finishing together cannot both store
+    except FileExistsError:
+        pass
+    finally:
+        os.remove(tmp)
+    with open(path, encoding="ascii") as fh:
+        assert fh.read() == mine, "this cold run differs from the stored cold run on the same code"
+
+
+def _v_end_to_end(tmp_path, monkeypatch):
+    """-> (call, tags): call() is one whole run_validate on Auto-Validate's Stage A settings;
+    tags collects the tag of every cache key it makes."""
     assert "step = 12 * (3 + int(knob2))" in _V_STRATEGY_SRC
     assert "n >= 5000" in _V_STRATEGY_SRC
     validate_mod = _v_patch(monkeypatch, loader=_v_load_master_arrays_fp)
@@ -1156,39 +1197,70 @@ def test_run_validate_identical_cache_off_cold_and_replay(tmp_path, monkeypatch)
         return real_make_key(ctx, params, a, b, tag=tag)
 
     monkeypatch.setattr(TC, "make_key", _spy)
+    return (lambda: validate_mod.run_validate(strat_path, **kw)), tags
 
-    def _strip(r):
-        r = dict(r)
-        assert isinstance(r.pop("timings"), dict)
-        assert isinstance(r.pop("code_stamps"), list)
-        return _canon(r)
 
-    res_off = validate_mod.run_validate(strat_path, **kw)
-    assert not os.path.exists(os.environ["AUGUR_TRIAL_CACHE_DB"])   # off writes nothing
-    # the run must actually exercise every tail the cache now covers
-    assert res_off.get("equity_top"), "equity_top did not run"
-    assert res_off.get("dsr"), "DSR did not run"
-    assert res_off.get("neighborhood"), "neighbourhood did not run"
-    assert res_off["equity_top_cap"]["saved"] < res_off["equity_top_cap"]["tested"], \
+def _v_strip(r):
+    """Every saved number: the result without the W46 metadata, the only part allowed to differ."""
+    r = dict(r)
+    assert isinstance(r.pop("timings"), dict)
+    assert isinstance(r.pop("code_stamps"), list)
+    return _canon(r)
+
+
+def _v_exercised(r):
+    """The run must actually exercise every tail the cache now covers."""
+    assert r.get("equity_top"), "equity_top did not run"
+    assert r.get("dsr"), "DSR did not run"
+    assert r.get("neighborhood"), "neighbourhood did not run"
+    assert r["equity_top_cap"]["saved"] < r["equity_top_cap"]["tested"], \
         "no EMPTY equity-top entry was exercised (knob2 == 5 configs)"
-    assert (res_off.get("surrogate") or {}).get("sampled_best_curve"), \
+    assert (r.get("surrogate") or {}).get("sampled_best_curve"), \
         "the surrogate bake-off did not build its in-sample curves"
-    r_off = _strip(res_off)
 
+
+def _v_cold(call, tags, monkeypatch):
+    """The cold call: a fresh cache is switched on, filled without a failed write, every tail tagged."""
+    assert not os.path.exists(os.environ["AUGUR_TRIAL_CACHE_DB"])   # really cold
     monkeypatch.setenv("AUGUR_TRIAL_CACHE", "1")
     TC.reset_stats()
     tags.clear()
-    r_cold = _strip(validate_mod.run_validate(strat_path, **kw))
+    res = call()
     assert TC.get_stats()["misses"] > 0
     assert TC.health_stats()["put_failed"] == 0
     assert {t.split(":")[0] for t in tags if t is not None} == {"warm", "etop", "full",
                                                                  "iscurve"}
+    return res
+
+
+def test_run_validate_identical_cache_off_and_cold(tmp_path, monkeypatch):
+    """End to end, on Auto-Validate's own Stage A settings (steering, surrogate, DSR, MC,
+    neighbourhood, regime, warm legs): every saved number is the same with the cache off and
+    cold - only the W46 metadata (`timings`, `code_stamps`) may differ."""
+    call, tags = _v_end_to_end(tmp_path, monkeypatch)
+    res_off = call()
+    assert not os.path.exists(os.environ["AUGUR_TRIAL_CACHE_DB"])   # off writes nothing
+    _v_exercised(res_off)
+    r_off = _v_strip(res_off)
+    r_cold = _v_strip(_v_cold(call, tags, monkeypatch))
+    assert r_off == r_cold
+    _v_same_cold(r_cold)
+
+
+def test_run_validate_identical_cache_cold_and_replay(tmp_path, monkeypatch):
+    """The same run: every saved number is the same cold and replayed, and the replay
+    recomputes nothing the cold run cached (warm legs, equity-top entries, neighbourhood
+    runs and surrogate in-sample curves included)."""
+    call, tags = _v_end_to_end(tmp_path, monkeypatch)
+    res_cold = _v_cold(call, tags, monkeypatch)
+    _v_exercised(res_cold)
+    r_cold = _v_strip(res_cold)
 
     TC.reset_stats()
-    r_replay = _strip(validate_mod.run_validate(strat_path, **kw))
+    r_replay = _v_strip(call())
     rep = TC.get_stats()
     assert rep["hits"] > 0
     assert rep["misses"] == 0, "the replay recomputed something the cold run should have cached"
     assert TC.health_stats()["put_failed"] == 0
-    assert r_off == r_cold
     assert r_cold == r_replay
+    _v_same_cold(r_cold)
