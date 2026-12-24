@@ -151,3 +151,8 @@ def test_a_trade_that_is_itself_still_scaled_gets_no_stop():
     # S3 12-23: row and trade agree with each other at 110, but the bar really traded 99-101
     basis = {"method": "ratio", "k": [1.1], "c": None, "low": [99.0], "high": [101.0]}
     assert T.real_risks([{"entry": 110.0, "risk": 4.4}], [(0, 1, 2.0, 1, 110.0)], [4.4], basis) == ([None], 1)
+
+
+def test_a_risk_in_its_own_units_is_left_alone():
+    # MISC_BTCEXPAND / MISC_GAPDN: risk in dollars, stop in price
+    assert T.risk_from_levels([{"entry": 100.0, "stop": 90.0, "risk": 9800.0, "risk_units": "usd"}], 1) == [9800.0]

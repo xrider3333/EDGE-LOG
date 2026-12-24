@@ -175,7 +175,7 @@ def risk_from_levels(levels, n_trades, entry_bars=None):
             if rk is None and r.get("entry") is not None and r.get("stop") is not None:
                 rk = float(r["entry"]) - float(r["stop"])
             rk = abs(float(rk))
-            if r.get("entry") is not None and r.get("stop") is not None:
+            if r.get("entry") is not None and r.get("stop") is not None and not r.get("risk_units"):
                 d = abs(float(r["entry"]) - float(r["stop"]))
                 if math.isfinite(d) and d > 0 and abs(d - rk) > 0.005 * d:
                     rk = d                      # the stop itself decides: ENGUQ_1M_ETH_R2 puts its stop at stop_mult x risk
