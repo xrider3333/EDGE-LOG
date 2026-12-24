@@ -18851,6 +18851,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
   // showed the last market's average line on the new market's empty chart (chart sweep 12-24). Hidden, not emptied: emptying 40 lines of
   // 30,000 bars each froze the page for 1.5 s. The next draw shows them again (mcUnwipe), before it sets their data.
   const mcWipe=P=>{const L=[P.ma1,P.ma2,P.stl,P.bbu,P.bbm,P.bbl,P.cm,P.lsrR,P.lsrS,P.cmpS].concat(P.mad||[],P.vwb||[],Object.values(P.gsS||{}));(P.sub||[]).forEach(o=>Object.values(o.S||{}).forEach(v=>{if(Array.isArray(v))L.push(...v);else L.push(v);}));
+    if(P.tf==='1s')P.cmpKey='';   // 1s: Compare is read again with the candles, or its line stays flat at the price of the first read
     mcUnwipe(P);P.wipeL=L.filter(x=>{try{if(!x||typeof x.setData!=='function'||x.options().visible===false)return false;x.applyOptions({visible:false});return true;}catch(_e){return false;}});};
   const mcUnwipe=P=>{const L=P.wipeL;P.wipeL=null;(L||[]).forEach(x=>{try{x.applyOptions({visible:true});}catch(_e){}});};
   const mcLoadPane0=async P=>{if(!P.chart)return;P.seq=(P.seq||0)+1;const seq=P.seq,rn=P.rtN|0;P.rtN=0;if(P.rtT){clearTimeout(P.rtT);P.rtT=null;}
@@ -18898,11 +18899,11 @@ window.candleSVG=function(bars,overlays,markers,opts){
     const one=(TFMIN[P.tf]||1)<1;
     const tgOf=s=>{let tg=last,k=0;while(k<s&&tg<today){tg=addDay(tg,1);if(one?!isSat(tg):isWd(tg))k++;}return tg>today?today:tg;};
     let step=P.fwdStep||Math.max(1,Math.floor((Math.min(P.fwdN||ds.length||1,300)-1)/2));
-    try{let r=null,D={},skip=0;for(;;){const tg=tgOf(step+skip);r=null;for(let a=0;;a++){try{r=await P.src.loadAt(tg);break;}catch(e){if(a>=2||!mcAlive()||P.seq!==seq||mcNotHeld(e&&e.message||e))throw e;await new Promise(q=>setTimeout(q,a?4000:1500));}}
+    try{let r=null,D={},skip=0;for(;;){const tg=tgOf(step+skip);r=null;for(let a=0;;a++){try{r=await P.src.loadAt(tg,one);break;}catch(e){if(one&&mcNotHeld(e&&e.message||e)){r=null;break;}if(a>=2||!mcAlive()||P.seq!==seq||mcNotHeld(e&&e.message||e))throw e;await new Promise(q=>setTimeout(q,a?4000:1500));}}
         if(!mcAlive()||P.seq!==seq)return;D=(r&&r.days)||{};const ks=Object.keys(D);
         if(step>1&&ks.length&&!ks.some(d=>d<=last)){step=Math.max(1,Math.floor(step/2));continue;}
         // nothing newer came back (a day the master lacks reads the weekday before): look further ahead, up to today
-        if(!ks.some(d=>d>last)&&tg<today&&skip<60){skip=one&&skip<10?skip+1:(skip?skip*2:2);continue;}P.fwdStep=step;break;}
+        if(!ks.some(d=>d>last)&&tg<today&&skip<60){skip=one?skip+1:(skip?skip*2:2);continue;}P.fwdStep=step;break;}
       const add=Object.keys(D).filter(d=>!P.days[d]&&d>last&&((D[d].bars&&D[d].bars.length)||(D[d].ext&&D[d].ext.length)));add.forEach(d=>{P.days[d]=D[d];});
       if(!add.length)P.hiEnd=true;P.busy=false;if(add.length){P.pend=true;P.fwdWant=true;}}   // re-checked after the redraw: still at the right end = read on
     catch(e){if(!mcAlive()||P.seq!==seq)return;P.busy=false;P.hiEnd=true;}
@@ -19018,7 +19019,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
   // pane source (one load per trade, shared); the other panes read the PC price history when the market is served, and a market
   // the price history does not serve opens as one pane. Older days come from the trade source's own reader (more).
   const mcOwnSrc=(T,sym)=>{const s0=T.src0||{},base=(s0.base&&TFMIN[s0.base])?s0.base:'1m';
-    const get=say=>{if(!T.own){const p=T.own=Promise.resolve().then(()=>s0.load(T.x,say||(()=>{})));p.catch(()=>{if(T.own===p)T.own=null;});}
+    const get=say=>{if(!T.own){const p=T.own=Promise.resolve().then(()=>s0.load(T.x,typeof say==='function'?say:(()=>{})));p.catch(()=>{if(T.own===p)T.own=null;});}
       return T.own.then(r=>{const R=(r&&r.days)||{},ds=Object.keys(R),D={};if(!ds.length)throw new Error((s0.text&&s0.text.noBars)||'no bars for this trade');
         const flat=ds.every(d=>!((R[d]||{}).bars||[]).length);   // bars with no regular-session rows at all (a daily master): draw what there is
         ds.forEach(d=>{D[d]=flat?Object.assign({},R[d],{bars:(R[d].ext||[]),ext:[]}):R[d];});return {days:D};});};

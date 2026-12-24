@@ -338,4 +338,5 @@ def test_the_1s_size_looks_for_its_newest_day_from_today():
 def test_seconds_charts_read_sunday_evening_and_every_day_after_a_missing_one():
     assert "let last=null,d=day;for(let k=0;k<5;k++){d=addDay(d,-1);if(isSat(d))d=addDay(d,-1);" in HTML
     f = HTML[HTML.index('const mcFwd=async P=>{'):HTML.index('window._mcFwd=')]
-    assert "if(one?!isSat(tg):isWd(tg))k++;" in f and "skip=one&&skip<10?skip+1:(skip?skip*2:2)" in f
+    assert "if(one?!isSat(tg):isWd(tg))k++;" in f and "skip=one?skip+1:(skip?skip*2:2)" in f
+    assert "r=await P.src.loadAt(tg,one)" in f and "if(one&&mcNotHeld(e&&e.message||e)){r=null;break;}" in f
