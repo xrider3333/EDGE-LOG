@@ -16099,9 +16099,9 @@ window.candleSVG=function(bars,overlays,markers,opts){
     if(!P.cmpS)P.cmpS=P.chart.addLineSeries({color:MC_CMPC,lineWidth:1.5,lastValueVisible:true,priceLineVisible:false,crosshairMarkerVisible:false,title:P.cmp,priceFormat:{type:'price',precision:2,minMove:0.01}});
     try{P.cmpS.applyOptions({title:P.cmp});}catch(_e){}
     const key=P.cmp+'|'+P.tf+'|'+mcEthP(P);if(P.cmpKey!==key){P.cmpKey=key;P.cmpB=null;mcCmpLoad(P,key);}
-    const C=P.cmpB,B=P.bars||[];P.cmpAt={};if(!C||!C.length){try{P.cmpS.setData([]);}catch(_e){}return;}
+    const C=P.cmpB,B=P.bars||[];P.cmpAt={};if(!C||!C.length){mcSD(P.cmpS,[]);return;}
     // each pane bar takes the compare market at or before its time, the same day (bar sizes may differ: QQQ is 5m and up)
-    try{P.cmpS.setData(B.map(b=>{const j=snap(C,b.time);if(j==null||dayOf(C[j].time)!==dayOf(b.time))return {time:b.time};P.cmpAt[b.time]=C[j].close;return {time:b.time,value:C[j].close};}));}catch(_e){}};
+    mcSD(P.cmpS,B.map(b=>{const j=snap(C,b.time);if(j==null||dayOf(C[j].time)!==dayOf(b.time))return {time:b.time};P.cmpAt[b.time]=C[j].close;return {time:b.time,value:C[j].close};}));};
   const mcCmpLoad=async(P,key)=>{const sym=P.cmp,n=TFMIN[P.tf]||1;try{const src=browseSrc(sym,P.tf);src.ethF=()=>mcEthP(P);const b=TFMIN[src.base]||1;if(n>=b)src.setTf(P.tf);
       mcInfo2('compare: loading '+sym+' from your PC...');
       const g=await src.load({},()=>{});if(!mcAlive()||P.cmpKey!==key)return;const D=Object.assign({},(g&&g.days)||{});
@@ -18347,7 +18347,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     (P.gsVp||[]).forEach(V=>V.S.forEach(s=>{if(s[1]<i0||s[0]>i1)return;const R=gsVpRows(B,s[0],s[1],V.p.rows,V.p.va);if(!R)return;const xa=xOf(Math.max(s[0],i0)),xb=xOf(Math.min(s[1],i1));if(xa==null||xb==null)return;const W=Math.max(8,(xb-xa)*Math.max(5,Math.min(100,+V.p.w||30))/100);
       R.tot.forEach((t,j)=>{if(!t)return;const yt=Y(R.lo+(j+1)*R.st),yb=Y(R.lo+j*R.st);if(yt==null||yb==null)return;const h=Math.max(1,yb-yt-1),wu=W*R.up[j]/R.max,wd=W*R.dn[j]/R.max;g.globalAlpha=j>=R.vlo&&j<=R.vhi?1:0.45;g.fillStyle=j===R.poc?mcC(V.p.poc):mcC(V.p.upc);g.fillRect(xa,yt,wu,h);if(j!==R.poc){g.fillStyle=mcC(V.p.dnc);}g.fillRect(xa+wu,yt,wd,h);});g.globalAlpha=1;
       // the value area (owner 12-24): rows outside it fainter, a dashed line at its high and its low
-      g.strokeStyle=rgba(th.text3,0.9);g.lineWidth=1;g.setLineDash([4,3]);[R.vah,R.val].forEach(v=>{const y=Y(v);if(y==null)return;const yy=Math.round(y)+0.5;g.beginPath();g.moveTo(xa,yy);g.lineTo(xb,yy);g.stroke();});g.setLineDash([]);}));
+      if(!(R.max>0))return;g.strokeStyle=rgba(th.text3,0.9);g.lineWidth=1;g.setLineDash([4,3]);[R.vah,R.val].forEach(v=>{const y=Y(v);if(y==null)return;const yy=Math.round(y)+0.5;g.beginPath();g.moveTo(xa,yy);g.lineTo(xb,yy);g.stroke();});g.setLineDash([]);}));
     (P.gsTxt||[]).forEach(q=>{const x=xOf(q[1]),y=Y(q[2]);if(x==null||y==null)return;g.font='10.5px '+th.font;g.textAlign=q[3]?'left':'center';g.fillStyle=th.text3;g.fillText(String(q[0]),q[3]?x+6:x,q[3]?y-7:y+12);});};
   const mcStudies4=P=>{const I=mcI(P),B=P.bars,th=MC.th,sd=mcSD;P.cmAt={};P.zz=null;P.smc=null;P.lsrMk=[];
     // CM Ultimate MA MTF V2 as read: current chart resolution, length 50, type 7 = TEMA, coloured by direction
@@ -18513,7 +18513,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     mcExtL(P);P.cs.setMarkers(mk.map(m=>({time:m.time,position:m.position,shape:m.shape,color:mcCol(m.color),text:small?'':m.text,size:m.size||1})).concat((P.lsrMk||[]).map(m=>Object.assign({},m,{color:mono()?th.text3:(m.color==='red'?'#FF0000':'#08998a')}))).sort((a,b)=>a.time-b.time));
   };
   const mcDraw=(P,keep)=>{const t0=performance.now();try{return mcDraw0(P,keep);}finally{P.drawMs=performance.now()-t0;}};
-  const mcDraw0=(P,keep)=>{if(!P.chart)return;const n=TFMIN[P.tf]||1,ts0=P.chart.timeScale();P.quiet=Date.now()+220;
+  const mcDraw0=(P,keep)=>{if(!P.chart)return;if(P.wipeL)mcUnwipe(P);const n=TFMIN[P.tf]||1,ts0=P.chart.timeScale();P.quiet=Date.now()+220;
     let lr=null;const nBars=(P.bars||[]).length,first=(P.bars&&P.bars.length)?P.bars[0].time:null;try{lr=ts0.getVisibleLogicalRange();}catch(_e){}
     {const q=P.rangeR,age=q?Date.now()-q.at:0;if(q&&q.at===P.rangeAt&&(age<300||(age<3000&&(P.lrAt||0)<q.at))&&!((P.userAt||0)>q.at))lr={from:q.from,to:q.to};}   // a view set moments ago is not in the chart yet (a second draw in the same tick read a stale one and landed days off)
     P.M=mcRows(P);P.rowSec=mcRowSec(P.M);P.all=agg(P.M,n);
@@ -18841,9 +18841,11 @@ window.candleSVG=function(bars,overlays,markers,opts){
   const mcHeld=()=>{try{return !!(mcHoldQ&&mcHoldQ.mk&&!MC.T&&!MC.R.on&&MC.cfg.sync.sym&&mcVis().every(Q=>Q.chart&&mcMk(Q)!==mcHoldQ.mk));}catch(_e){return false;}};
   const mcLoadPane=P=>{const pr=mcLoadPane0(P);pr.then(mcIdlePing,mcIdlePing);return pr;};
   // a chart that starts to load drops its study lines with its candles: they stayed on screen until the new bars came, so a slow read
-  // showed the last market's average line on the new market's empty chart (chart sweep 12-24)
+  // showed the last market's average line on the new market's empty chart (chart sweep 12-24). Hidden, not emptied: emptying 40 lines of
+  // 30,000 bars each froze the page for 1.5 s. The next draw shows them again (mcUnwipe), before it sets their data.
   const mcWipe=P=>{const L=[P.ma1,P.ma2,P.stl,P.bbu,P.bbm,P.bbl,P.cm,P.lsrR,P.lsrS,P.cmpS].concat(P.mad||[],P.vwb||[],Object.values(P.gsS||{}));(P.sub||[]).forEach(o=>Object.values(o.S||{}).forEach(v=>{if(Array.isArray(v))L.push(...v);else L.push(v);}));
-    L.forEach(x=>{if(x&&typeof x.setData==='function')mcSD(x,[]);});};
+    mcUnwipe(P);P.wipeL=L.filter(x=>{try{if(!x||typeof x.setData!=='function'||x.options().visible===false)return false;x.applyOptions({visible:false});return true;}catch(_e){return false;}});};
+  const mcUnwipe=P=>{const L=P.wipeL;P.wipeL=null;(L||[]).forEach(x=>{try{x.applyOptions({visible:true});}catch(_e){}});};
   const mcLoadPane0=async P=>{if(!P.chart)return;P.seq=(P.seq||0)+1;const seq=P.seq,rn=P.rtN|0;P.rtN=0;if(P.rtT){clearTimeout(P.rtT);P.rtT=null;}
     P.days={};P.pend=false;P.endLo=false;P.busy=true;P.err='';P.moreErr='';P.loaded=false;P.alSig=null;P.jumped=false;P.jumpMiss=null;P.jumpD=null;P.jumpTok=(P.jumpTok||0)+1;P.bars=[];P.all=[];P.M=[];P.nMk=0;
     try{P.cs.setData([]);P.vs.setData([]);P.vw.setData([]);P.cs.setMarkers([]);}catch(_e){}P.cs.__dh=P.vs.__dh=P.vw.__dh=null;mcWipe(P);

@@ -26,4 +26,11 @@ T.fwdHold=async function(cfg){cfg=cfg||{};const E=T.E,o={bad:[],rows:[]},iso=x=>
     const n0=P.bars.length,a=span(P);await window._mcFwd(pi);await T.wait(900);const b=span(P),n1=P.bars.length;const row=c.join(' ')+' '+where+' '+n0+' to '+n1+' bars: '+iso(a[0])+'..'+iso(a[1])+' then '+iso(b[0])+'..'+iso(b[1]);o.rows.push(row);
     if(n1<=n0){o.bad.push('nothing newer came: '+row);continue;}if(Math.abs(a[0]-b[0])>2*60*(E('TFMIN')[P.tf])||Math.abs((a[2].to-a[2].from)-(b[2].to-b[2].from))>1)o.bad.push(row);
     (P.sub||[]).forEach((q,i)=>{const l=q.C&&q.C.timeScale().getVisibleLogicalRange();if(l&&Math.abs(l.from-b[2].from)>1)o.bad.push('study pane '+i+' at '+Math.round(l.from)+', chart at '+Math.round(b[2].from)+' '+row);});}
-  return o;};})();
+  return o;};
+// a chart that loads shows no line of the market before it, and shows every line again after (12-24). Two loads in a row, Compare on.
+T.loadClean=async function(){const E=T.E,o={bad:[],n:0};if(window._mcWs().in){await window._mcWsLeave();await T.ready(60000);}await T.laySweep(['1']);const P=E('MC.P')[E('MC.act')],s0=P.sym,t0=P.tf,c0=P.cmp;
+  const all=()=>{const L=[P.ma1,P.ma2,P.stl,P.bbu,P.bbm,P.bbl,P.cm,P.lsrR,P.lsrS,P.cmpS].concat(P.mad||[],P.vwb||[],Object.values(P.gsS||{}));(P.sub||[]).forEach(q=>Object.values(q.S||{}).forEach(v=>L.push(...(Array.isArray(v)?v:[v]))));return L.filter(x=>x&&x.data);};
+  const shown=()=>all().filter(x=>x.options().visible!==false&&x.data().length).length;P.cmp='ES';E('mcDrawAll')();await T.wait(2500);
+  for(const s of ['RTY','YM','NQ']){const was=shown();T.slow(true,{read:[900,900],jank:[1,2]});E('mcSetSym')(s);let d=null;for(let k=0;k<12&&d==null;k++){await T.wait(60);if(P.busy&&!P.bars.length)d=shown();}T.slow(false);await T.wait(1200);await T.ready(60000);await T.wait(1200);
+    if(d!=null){o.n++;if(d)o.bad.push(s+': '+d+' old lines on the loading chart');}const now=shown();if(now<was)o.bad.push(s+': '+was+' lines before, '+now+' after the load');}
+  P.cmp=c0||'';E('mcSetSym')(s0);await T.wait(300);await T.ready(60000);E('mcDrawAll')();return o;};})();

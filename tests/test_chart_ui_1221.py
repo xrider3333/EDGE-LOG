@@ -321,3 +321,7 @@ def test_a_loading_chart_drops_the_old_study_lines():
         assert k in w, k
     ld = HTML[HTML.index('const mcLoadPane0=async P=>{'):]
     assert ld.index('mcWipe(P);') < ld.index("'<b style")                      # before the word "loading" is drawn
+    # hidden, not emptied (1.5 s for 40 lines of 30,000 bars), and shown again by the next draw before it sets any data
+    assert 'x.applyOptions({visible:false})' in w and 'mcSD(' not in w and 'P.wipeL=L.filter(' in w
+    d = HTML[HTML.index('const mcDraw0=(P,keep)=>{'):]
+    assert d.index('if(P.wipeL)mcUnwipe(P);') < d.index('mcSD(')
