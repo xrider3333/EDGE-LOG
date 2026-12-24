@@ -43,6 +43,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 from api.eodrev_push import own_data_skip  # noqa: E402
 UNIVERSE_JSON = os.path.join(ROOT, "tools", "data", "eodrev_universe_pit100.json")
+UNIVERSE_LIVE_JSON = os.path.join(ROOT, "tools", "data", "eodrev_universe_live.json")   # 2027 on (tools/eodrev_universe_year.py)
 EXCHANGES_JSON = os.path.join(ROOT, "tools", "data", "eodrev_exchanges.json")
 DEFAULT_PANEL = os.environ.get("EODREV_LIVE_PANEL",
                                r"C:/EdgeLog/alpaca_cache/eodrev_panel/eodrev_u100_panel_live.npz")
@@ -126,10 +127,35 @@ def picks(row, k):
 
 
 # ------------------------------------------------------------------ universe / files
-def universe_for(year):
+def _lists():
+    """{year: names}: the pinned research lists plus the later years' live lists. A missing or bad live file
+    never stops the signal: the newest pinned list is used."""
     U = json.load(open(UNIVERSE_JSON, encoding="utf-8"))
+    try:
+        live = json.load(open(UNIVERSE_LIVE_JSON, encoding="utf-8"))
+        for y, names in live.items():
+            if y.isdigit() and y not in U and len(names) == 100 and all(isinstance(s, str) and s for s in names):
+                U[y] = names
+    except Exception:                                    # no such file yet, or not readable
+        pass
+    return U
+
+
+def universe_for(year):
+    U = _lists()
     y = str(year) if str(year) in U else max(U)          # a new year falls back to the newest list
     return list(U[y][:100])
+
+
+def list_info(year):
+    """(year of the list in use, True = made from a whole year). Written into the signal file, so an old or an
+    early list is visible there and not only in a log."""
+    U = _lists()
+    y = str(year) if str(year) in U else max(U)
+    try:
+        return int(y), bool(json.load(open(UNIVERSE_LIVE_JSON, encoding="utf-8"))["_made"][y]["final"])
+    except Exception:                       # no live list, or no such mark in it: a pinned, whole-year list
+        return int(y), y in json.load(open(UNIVERSE_JSON, encoding="utf-8"))
 
 
 def _exchanges():
@@ -162,6 +188,7 @@ def build_signal(z, day, ps_today=None, panel_sha="", status_reason=None, params
            "strategy": STRATEGY, "run": RUN, "status": "SKIP", "reason": "", "k": int(params["k"]),
            "long": [], "short": [], "universe_n": len(universe_for(d.year)), "scored_n": 0,
            "panel_date": (dt.datetime.strptime(str(prior.max()), "%Y%m%d").date().isoformat() if len(prior) else None),
+           "list_year": list_info(d.year)[0], "list_final": list_info(d.year)[1],
            "panel_sha": panel_sha, "params": {k: v for k, v in params.items() if k != "beta_adjust"}}
     if status_reason:
         out["reason"] = status_reason
@@ -319,8 +346,12 @@ def refresh_panel(out_path=DEFAULT_PANEL, days_back=420, today=None, keys=None, 
     end = dt.datetime.combine(today, dt.time(0, 0), tzinfo=tz).astimezone(dt.timezone.utc)
     start = end - dt.timedelta(days=days_back)
     iso = lambda x: x.isoformat().replace("+00:00", "Z")
-    U = json.load(open(UNIVERSE_JSON, encoding="utf-8"))
-    years = sorted({str(today.year), str(today.year - 1), str((today - dt.timedelta(days=days_back)).year)})
+    U, soon = _lists(), (today + dt.timedelta(days=7)).year   # soon: the last panel of December must already hold
+    #                                                      January's names, or the first session scores without them
+    for y in range(int(max(U)) + 1, soon + 1):           # a year without its own list uses the newest one, as
+        log("refresh: NO NAME LIST FOR %d - using %s's" % (y, max(U)))   # universe_for does; without members a
+        U[str(y)] = universe_for(y)                      # day has no scores and the 60-day habit runs dry
+    years = [str(y) for y in range((today - dt.timedelta(days=days_back)).year, soon + 1)]
     names = sorted({s for y in years if y in U for s in U[y][:100]})
     syms = names + ["SPY"]
     log("refresh: %d names, %s .. %s" % (len(names), start.date(), today))
@@ -424,6 +455,13 @@ def cmd_signal(a):
                                      en.strftime("%Y-%m-%dT00:00:00Z"), adjustment="raw").get("SPY")
                     if spy is not None and len(spy):
                         reason = "stale panel: ends %s, missing %d session(s)" % (last, len(spy))
+        if not reason:
+            # a list newer than the panel: the names it lacks would drop out without a word (2027-01-04 on a panel
+            # of 12-31: 17 of 100). "stale panel:" = own-data skip, so the PC's file never replaces the box's.
+            have = {str(x) for x in z["names"]}
+            lack = [s for s in syms if s not in have]
+            if lack:
+                reason = "stale panel: %d of the year's names are not in it (%s)" % (len(lack), " ".join(lack[:5]))
         sig = build_signal(z, day, ps_today=px or None, panel_sha=sha, status_reason=reason)
     if not on_box and own_data_skip(sig):
         # ON THE PC this is no verdict on the day, only on the PC: the box has its own panel. Kept
@@ -466,8 +504,13 @@ def cmd_box(a):
         print("box: valid signal_%s.json already there - nothing to do" % day_iso); return 0
     built = (dt.datetime.fromtimestamp(os.path.getmtime(a.panel), tz).date()
              if os.path.exists(a.panel) else None)
-    if built != today:
-        print("box: panel built %s, refreshing" % built, flush=True)
+    try:
+        have = {str(x) for x in _load(a.panel)["names"]}
+    except Exception:                       # missing or damaged
+        have = set()
+    lack = len(set(universe_for(int(day_iso[:4]))) - have)
+    if built != today or lack:              # lack: a new list arrived after today's build, or a damaged panel
+        print("box: panel built %s, %d of the year's names not in it, refreshing" % (built, lack), flush=True)
         # today = the day BEFORE the signal day: Alpaca's 1Day bar is stamped 00:00 ET and the end is
         # inclusive, so a midday refresh with today=D would pull D's partial bar and the signal would
         # SKIP ("panel already holds today"). today=D-1 gives the same panel the PC's evening build does.
