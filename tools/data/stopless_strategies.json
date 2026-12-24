@@ -38,7 +38,9 @@
   "EMAX_1_0.py": "exit only on the opposite EMA cross, or flat the day before a contract roll",
   "GOLDX_1_0.py": "exit only on the opposite SMA cross, or flat the day before a contract roll",
   "HULL_1_0.py": "exit only when the Hull slope turns, or flat the day before a contract roll",
-  "MACD200_1_0.py": "exit only on the opposite signal, or flat the day before a contract roll; the 'stop' orders are entries"
+  "MACD200_1_0.py": "exit only on the opposite signal, or flat the day before a contract roll; the 'stop' orders are entries",
+  "PMAX_1_0.py": "exit when the moving AVERAGE crosses the trailing line, not the price: the close sat past the line on 7-15 % of held NQ bars; else flat the day before a contract roll",
+  "SUPERTREND_3_0.py": "exit on the opposite flip, checked at the close. The line never backs away from price at the default (ATR 10 x 3) but does at tight settings (ATR 10 x 1, ATR 3 x 0.5), so it is not a fixed stop"
  },
  "kinds": {
   "MISC_EXPCAL_1_0.py": "time_exit",
@@ -58,6 +60,8 @@
   "EMAX_1_0.py": "opposite_signal",
   "GOLDX_1_0.py": "opposite_signal",
   "HULL_1_0.py": "opposite_signal",
-  "MACD200_1_0.py": "opposite_signal"
+  "MACD200_1_0.py": "opposite_signal",
+  "PMAX_1_0.py": "opposite_signal",
+  "SUPERTREND_3_0.py": "opposite_signal"
  }
 }

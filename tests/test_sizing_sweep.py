@@ -254,8 +254,9 @@ def test_stopless_list_is_read_in_the_code():
         kinds = json.load(fh)["kinds"]
     assert set(kinds) <= set(files) and set(kinds.values()) == {"time_exit", "opposite_signal"}
     assert kinds["MISC_EXPCAL_1_0.py"] == "time_exit" and kinds["EMAX_1_0.py"] == "opposite_signal"
-    for fn in ("FLAWLESS_1_0.py", "SUPERTREND_3_0.py", "PMAX_1_0.py"):    # a stop in some modes / a trailing line
-        assert fn not in files
+    assert "FLAWLESS_1_0.py" not in files    # v2 / v3 carry a real stop
+    for fn in ("SUPERTREND_3_0.py", "PMAX_1_0.py"):    # a trailing line that can slip or that price can sit past
+        assert kinds[fn] == "opposite_signal"
 
 
 def test_compact_doc_and_lb_at(tmp_path):
