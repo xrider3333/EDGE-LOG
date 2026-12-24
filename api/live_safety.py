@@ -103,10 +103,9 @@ def force_phantom_safe(strategy, params, *, caller, leg_key=None, log=print):
     Returns `params` unchanged (the same object) when the strategy does not take the flag,
     so no non-ENGU-Q leg's call is touched. Otherwise returns a COPY with
     phantom_safe=True -- always, whatever the leg declared -- and, when the leg had not
-    declared True itself, writes ONE loud line per (caller, leg, strategy) saying the live
-    path refused to run it with the pre-fix fill scan. That line is the alarm MANAGER asked
-    for: it means a leg was registered without the flag and the live path corrected it, so
-    the leg's own declaration should be fixed rather than left to this net.
+    declared True itself, writes ONE line per (caller, leg, strategy) saying the leg runs with
+    the switch on because the live path set it. The paper legs leave it out on purpose
+    (api/paper.py), so the line is a record, not a fault; CANNOT FORCE above is the fault.
     """
     if not accepts_phantom_safe(strategy):
         # Fail OPEN, but never quietly for a file that LOOKS like the family this guards.
@@ -127,10 +126,10 @@ def force_phantom_safe(strategy, params, *, caller, leg_key=None, log=print):
         key = (str(caller), str(leg_key), name)
         if key not in _SAID:
             _SAID.add(key)
-            log("[live-safety] REFUSED to run %s on the live path with %s=%r: the "
-                "incremental fill scan would book phantom entries (WEBULL_GO_LIVE.md 3.7). "
-                "Forced True for %s -- fix the leg's own params so it declares its safety."
-                % (name, PHANTOM_SAFE, declared, leg_key or caller))
+            log("[live-safety] %s runs %s with %s=True, set by the live path (the leg itself says "
+                "%r). Without it a resting limit order could book false entries while the data "
+                "is still growing (WEBULL_GO_LIVE.md 3.7)."
+                % (leg_key or caller, name, PHANTOM_SAFE, declared))
     out = dict(params or {})
     out[PHANTOM_SAFE] = True
     return out

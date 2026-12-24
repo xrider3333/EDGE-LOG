@@ -116,8 +116,8 @@ def test_every_registered_leg_on_a_phantom_safe_file_runs_safe():
 
 
 def test_no_registered_enguq_leg_is_left_out():
-    """2026-12-24: the test above skips a file that does not take the switch, so ENGUQ_309 (7 legs),
-    ENGUQ_ER_H and ENGUQ_L50 ran without it and only a log line said so."""
+    """2026-12-24: the test above skips a file that does not take the switch, so ENGUQ_309 (7 legs) and
+    ENGUQ_L50 ran without it and only a log line said so (ENGUQ_ER_H too, harmless: no resting limit)."""
     left = sorted({"%s: %s" % (key, cfg["strategy"]) for _reg, key, cfg in _registered_legs()
                    if ls.looks_engu_family(cfg["strategy"]) and not ls.accepts_phantom_safe(cfg["strategy"])})
     assert left == [], left
@@ -125,21 +125,22 @@ def test_no_registered_enguq_leg_is_left_out():
 
 @pytest.mark.parametrize("f", ["ENGUQ_1M_ETH_ER_1_0.py", "ENGUQ_1M_ETH_LIM_1_0.py"])
 def test_the_switch_works_in_the_two_base_files(f):
-    """Same made-up tape, same answers as the R2 file at every length, with the switch on and off -
-    and the switch must matter at some length, or this test proves nothing."""
-    from test_enguq_phantom_fill import PARAMS
+    """Two made-up tapes (a setup that fills late, a setup that never fills): same answers as the R2 file at
+    every length, switch on and off - and the switch must matter on each, or this test proves nothing."""
+    from test_enguq_phantom_fill import DEAD_A_ARRAYS, PARAMS
     p = {k: v for k, v in PARAMS.items() if k != "phantom_safe"}
     r2, mine = _load("ENGUQ_1M_ETH_R2_1_0.py").run_backtest, _load(f).run_backtest
-    a = [FULL_ARRAYS[k] for k in ("open", "high", "low", "close")]
-    got = lambda fn, n, on: [t[:3] for t in (fn(*[x[:n] for x in a], return_trades=True, phantom_safe=on, **p)
-                                             or {}).get("trades", [])]
-    differs = 0
-    for n in range(20, len(a[0]) + 1):
-        for on in (False, True):
-            assert got(mine, n, on) == got(r2, n, on), (n, on)
-        differs += got(mine, n, False) != got(mine, n, True)
-    assert differs
-    assert got(mine, len(a[0]), False) == got(mine, len(a[0]), True), "a full tape must not change"
+    for tape in (FULL_ARRAYS, DEAD_A_ARRAYS):
+        a = [tape[k] for k in ("open", "high", "low", "close")]
+        got = lambda fn, n, on: [t[:3] for t in (fn(*[x[:n] for x in a], return_trades=True, phantom_safe=on, **p)
+                                                 or {}).get("trades", [])]
+        differs = 0
+        for n in range(20, len(a[0]) + 1):
+            for on in (False, True):
+                assert got(mine, n, on) == got(r2, n, on), (n, on)
+            differs += got(mine, n, False) != got(mine, n, True)
+        assert differs
+        assert got(mine, len(a[0]), False) == got(mine, len(a[0]), True), "a full tape must not change"
 
 
 def test_a_new_leg_registered_without_the_flag_still_runs_safe():
@@ -226,7 +227,8 @@ def test_the_refusal_is_loud_and_written_once_per_leg():
         ls.force_phantom_safe("ENGUQ_1M_ETH_R2_1_0.py", {}, caller="test", leg_key="ENGUQ_NEW",
                               log=lines.append)
     assert len(lines) == 1, "once per leg, not once per tick"
-    assert "REFUSED" in lines[0] and "phantom_safe" in lines[0] and "ENGUQ_NEW" in lines[0]
+    assert "ENGUQ_NEW runs ENGUQ_1M_ETH_R2_1_0.py with phantom_safe=True" in lines[0], lines[0]
+    assert "REFUSED" not in lines[0], "the leg does run, with the switch on"
 
 
 def test_a_leg_that_declares_true_says_nothing():
