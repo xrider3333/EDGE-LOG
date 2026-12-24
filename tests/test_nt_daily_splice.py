@@ -120,6 +120,12 @@ def test_the_file_wait_returns_once_the_file_is_still_and_gives_up_at_the_deadli
     assert D._wait_for_file(str(missing), "17:15", clock=lambda: t["now"], sleep=lambda s: t.__setitem__("now", t["now"] + s)) is False
 
 
+@pytest.fixture(autouse=True)
+def _own_state(tmp_path, monkeypatch):
+    monkeypatch.setattr(D, "STATE", str(tmp_path / "state.json"))
+    monkeypatch.setattr(D, "LOG", str(tmp_path / "daily.log"))
+
+
 TG = ["2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27"]     # Tue, Wed, Thanksgiving (to 13:00), Fri (to 13:15)
 
 
@@ -180,3 +186,94 @@ def test_a_weekend_does_nothing(tmp_path, monkeypatch):
     monkeypatch.setattr(D, "LOG", str(tmp_path / "daily.log"))
     assert D.main(["--date", "2026-10-17"]) == 0
     assert "weekend" in (tmp_path / "daily.log").read_text()
+
+
+XM = ["2026-12-23", "2026-12-24", "2026-12-28"]                       # Wed, Christmas Eve (stocks to 13:00, futures to 13:15), Mon
+
+
+@pytest.mark.parametrize("today_state", ["yahoo", "missing"])
+def test_the_day_after_a_stock_half_day_is_written(tmp_path, today_state):
+    """12-24: the masters end the half day at 13:00, NinjaTrader at 13:15, the window at 16:00: every master was refused."""
+    rows, rng, px = [], np.random.default_rng(9), 25000.0
+    for d, n in zip(XM, (390, 225, 390)):
+        t0 = pd.Timestamp(f"{d} 09:30", tz="US/Eastern")
+        for i in range(n):
+            o = px
+            px = round((px + rng.integers(-6, 7) * 0.25) * 4) / 4
+            rows.append(dict(time=int((t0 + pd.Timedelta(minutes=i)).timestamp()), open=o, high=max(o, px) + 0.5,
+                             low=min(o, px) - 0.5, close=px, volume=int(rng.integers(200, 2000))))
+    full = pd.DataFrame(rows)
+    at = lambda d, hm: int(pd.Timestamp(f"{d} {hm}", tz="US/Eastern").timestamp())
+    stock = full[(full["time"] < at(XM[1], "13:00")) | (full["time"] >= at(XM[2], "09:30"))]     # what the masters hold
+    up = tmp_path / "up"; up.mkdir()
+    db = str(tmp_path / "reg.db")
+    con = sqlite3.connect(db)
+    con.execute(f"create table csv_files ({', '.join(COLS)})")
+    whole = {}
+    for mid, tf in enumerate((1, 2, 5, 15, 30, 60), start=1):
+        fn = f"NOADJ_NQ_{tf}m_RTH.csv"
+        w = pd.concat([S.derive(stock, tf, "rth", d) for d in XM], ignore_index=True)
+        if tf == 60:                                                  # the 60m master leaves the half bucket 12:30 out
+            w = w[w["time"] != at(XM[1], "12:30")]
+        whole[fn] = w.reset_index(drop=True)
+        m = _yahooish(w, XM[2]) if today_state == "yahoo" else w[w["time"] < at(XM[2], "09:30")]
+        m.to_csv(up / fn, index=False)
+        con.execute(f"insert into csv_files values ({','.join('?' * len(COLS))})",
+                    (mid, fn, fn, "NQ", f"{tf}m", "db_noadj_rth", len(m), XM[0], XM[2], 1, '{}'))
+    con.commit(); con.close()
+    nt = full[full["time"] >= at(XM[1], "09:30")].copy()
+    nt["time"] += 60
+    ntp = str(tmp_path / "NQ_daily_20261228.csv")
+    nt.to_csv(ntp, index=False)
+    written, refused = D.run(XM[2], commit=True, path=ntp, db=db, uploads=str(up), log=lambda *_: None)
+    assert refused == [] and sorted(written) == [1, 2, 3, 4, 5, 6]
+    for fn, w in whole.items():
+        got = pd.read_csv(up / fn)
+        assert np.allclose(got[["time", "open", "high", "low", "close", "volume"]].values,
+                           w[["time", "open", "high", "low", "close", "volume"]].values), fn
+
+
+def test_one_refusal_writes_no_master(tmp_path):
+    db, up, ntp, whole = _setup(tmp_path)
+    p = os.path.join(up, "NOADJ_NQ_5m_RTH.csv")
+    m = pd.read_csv(p)
+    m.loc[m["time"] >= S._epoch(S.session_window(DAYS[-2], "rth")[0]), "high"] += 5       # yesterday's 5m is another feed
+    m.to_csv(p, index=False)
+    before = {f: open(os.path.join(up, f), "rb").read() for f in os.listdir(up)}
+    written, refused = D.run(DAYS[-1], commit=True, path=ntp, db=db, uploads=up, log=lambda *_: None)
+    assert written == [] and [r[0] for r in refused] == ["NOADJ_NQ_5m_RTH.csv"]
+    assert {f: open(os.path.join(up, f), "rb").read() for f in os.listdir(up)} == before
+
+
+def test_one_missed_bar_of_a_short_overlap_is_not_another_contract():
+    n = 13
+    both = pd.DataFrame({f"{c}_{s}": np.full(n, 100.0) for c in ("open", "high", "low", "close", "volume") for s in ("m", "nt")})
+    both.loc[3, "high_m"] += 1
+    assert not S.agreement(both, "hlv")[2] and S.agreement(both, "hlv", spare=1)[2]
+    both.loc[4, "low_m"] -= 1
+    assert not S.agreement(both, "hlv", spare=1)[2]
+
+
+def test_the_phone_note_goes_out_once_until_a_day_works(monkeypatch):
+    sent = []
+    monkeypatch.setattr(D.subprocess, "run", lambda *a, **k: sent.append(a))
+    import sys
+    import types
+    monkeypatch.setitem(sys.modules, "ntfy_push", types.SimpleNamespace(send=lambda m: sent.append(m), plain=lambda *a, **k: "note"))
+    D._alert("no file", "2026-12-28")
+    D._alert("no file", "2026-12-29")
+    assert len(sent) == 2                                             # one inbox line, one phone note
+    D._remember({})
+    D._alert("refused", "2027-01-05")
+    assert len(sent) == 4
+
+
+def test_a_stock_holiday_is_quiet(monkeypatch):
+    class _Now(pd.Timestamp):
+        @classmethod
+        def now(cls, tz=None):
+            return pd.Timestamp("2026-12-25 15:10", tz=tz)
+    monkeypatch.setattr(D.pd, "Timestamp", _Now)
+    monkeypatch.setattr(D, "_alert", lambda *a: pytest.fail("rang on Christmas"))
+    monkeypatch.setattr(D, "_wait_until", lambda *a: pytest.fail("waited on Christmas"))
+    assert D.main([]) == 0 and "stock holiday" in open(D.LOG).read()

@@ -13,12 +13,15 @@
 # session is the level anchor, today is written whole from NT - whether the master is missing it or holds Yahoo
 # bars for it. Then it rebuilds the ADJ/FADJ twins of the masters it wrote. Everything goes through the master-write
 # guard and lands in each master's provenance. On a refusal or no file it says so in the TBIS inbox and one plain
-# low-priority phone note; the 17:25 ET push then tops the day up from Yahoo as before (nothing is lost).
+# low-priority phone note (one, until a day works again); the 17:25 ET push then tops the day up from Yahoo as before
+# (nothing is lost). All masters or none: a day that one master refuses is written to no master, so the 1m, 5m and
+# coarser files never hold two feeds for the same day. Stock holidays: nothing to do.
 #
 # Run:  python tools/nt_daily_splice.py --commit            (the scheduled form)
 #       python tools/nt_daily_splice.py --date 2026-10-15    (dry run for a given day, no waiting)
 import argparse
 import importlib.util
+import json
 import os
 import subprocess
 import sys
@@ -34,10 +37,12 @@ if ROOT not in sys.path:
 _spec = importlib.util.spec_from_file_location("splice_nt_sessions", os.path.join(HERE, "splice_nt_sessions.py"))
 S = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(S)
+from api import market_calendar as MC  # noqa: E402
 
 ET = "US/Eastern"
 NT_OUT = os.path.join(os.environ.get("EDGELOG_HOME") or r"C:\EdgeLog", "nt_hist", "out")
 LOG = os.path.join(os.environ.get("EDGELOG_HOME") or r"C:\EdgeLog", "logs", "nt_daily_splice.log")
+STATE = os.path.join(os.path.dirname(LOG), "nt_daily_splice_state.json")      # {"bad_since": day} while days are refused
 START_ET, DEADLINE_ET = "16:15", "17:15"      # the box push tops up from Yahoo at 17:25 ET
 SOURCES = ("db_noadj_rth",)
 
@@ -85,8 +90,15 @@ def _wait_for_file(path, deadline, clock=time.time, sleep=time.sleep):
     return os.path.exists(path) and os.path.getsize(path) > 0
 
 
-def _alert(problem):
-    """Inbox (TBIS) always; one plain low-priority phone note. Never raises."""
+def _alert(problem, day=None):
+    """Inbox (TBIS) and one plain low-priority phone note, once: days that fail after it stay in the log. Never raises."""
+    try:
+        with open(STATE, encoding="utf-8") as f:
+            if json.load(f).get("bad_since"):
+                return
+    except (OSError, ValueError, AttributeError):
+        pass
+    _remember({"bad_since": day or "?"})
     try:
         subprocess.run([sys.executable, os.path.join(ROOT, "tools", "chat_inbox.py"), "post", "TBIS", "--from",
                         "nt_daily_splice", "NQ daily NT splice: " + problem], cwd=ROOT, timeout=60,
@@ -97,18 +109,31 @@ def _alert(problem):
         sys.path.insert(0, os.path.join(ROOT, "api"))
         import ntfy_push
         ntfy_push.send(ntfy_push.plain("NQ prices", "Yahoo today", problem=problem,
-                                       action="nothing - TBIS re-runs it tomorrow", priority="low"))
+                                       action="nothing - Yahoo's prices stay for that day", priority="low"))
     except Exception:
         pass
 
 
+def _remember(state):
+    try:
+        os.makedirs(os.path.dirname(STATE), exist_ok=True)
+        with open(STATE, "w", encoding="utf-8") as f:
+            json.dump(state, f)
+    except OSError:
+        pass
+
+
 def run(day, commit=False, path=None, db=None, uploads=None, log=print):
-    """Splice `day` from the NT daily file into every NQ RTH no-adjust master -> (written master ids, refused)."""
+    """Splice `day` from the NT daily file into every NQ RTH no-adjust master -> (written master ids, refused).
+    All or none: a first pass without writing; one refusal and nothing is written."""
     path = path or nt_file(day)
     nt = S.load_nt(path)
     prev = previous_session(nt, day)
-    res = S.run_window("NQ", prev, day, path, commit=commit, accept="hlv", db=db, uploads=uploads, log=log,
-                       sources=SOURCES, replace_from=day)
+    go = lambda write: S.run_window("NQ", prev, day, path, commit=write, accept="hlv", db=db, uploads=uploads, log=log,
+                                    sources=SOURCES, replace_from=day)
+    res = go(False)
+    if commit and not any(r[2] == "refused" for r in res):
+        res = go(True)
     written = [r[0] for r in res if r[2] == "spliced" and r[3].get("sessions_written")]
     refused = [(r[1], r[3]) for r in res if r[2] == "refused"]
     return written, refused
@@ -123,21 +148,25 @@ def main(argv=None):
     day = a.date or now_et.strftime("%Y-%m-%d")
     if pd.Timestamp(day).weekday() >= 5:
         _log(f"{day}: weekend - nothing to do", LOG); return 0
+    if not a.date and not MC.is_session(day):
+        _log(f"{day}: stock holiday - nothing to do (NinjaTrader is off)", LOG); return 0
     path = nt_file(day)
     if not a.date:
         _wait_until(START_ET)
         if not _wait_for_file(path, DEADLINE_ET):
             _log(f"{day}: no NT file by {DEADLINE_ET} ET ({os.path.basename(path)}) - Yahoo fills the day at 17:25", LOG)
-            _alert(f"no NinjaTrader file for {day} by {DEADLINE_ET} ET, so today's NQ prices stay Yahoo")
+            _alert(f"no NinjaTrader file for {day} by {DEADLINE_ET} ET, so today's NQ prices stay Yahoo", day)
             return 1
     try:
         written, refused = run(day, a.commit, path, log=lambda s: _log(s, LOG))
     except Exception as e:                       # a refusal, a malformed file - never silent
         _log(f"{day}: REFUSED - {type(e).__name__}: {e}", LOG)
-        _alert(f"{day} not spliced: {e}")
+        _alert(f"{day} not spliced: {e}", day)
         return 1
     if refused:
-        _alert(f"{day}: {len(refused)} master(s) refused, e.g. {refused[0][0]}: {str(refused[0][1])[:120]}")
+        _alert(f"{day} not written: {len(refused)} file(s) refused, e.g. {refused[0][0]}: {str(refused[0][1])[:120]}", day)
+    elif a.commit and written:
+        _remember({})
     if a.commit and written:
         r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "build_adjusted_masters.py"), "--apply",
                             "--no-refresh", "--only", ",".join(_filenames(written))], cwd=ROOT,
