@@ -201,18 +201,23 @@ def capture_health(day, instruments=("NQ", "ES"), path_for=None):
         out = {inst: {"closed": True} for inst in instruments}
         out["warning"] = None
         return out
+    recs = {}
     for inst in instruments:
         try:
-            r = one_instrument(path_for(inst), day)
+            recs[inst] = one_instrument(path_for(inst), day)
         except Exception as e:                      # fail-soft: a health line never costs the report
-            r = {"error": "%s: %s" % (type(e).__name__, e)}
+            recs[inst] = {"error": "%s: %s" % (type(e).__name__, e)}
+    if not stocks_open and recs and all("rth" in r and not r["eth"]["bars"] for r in recs.values()):
+        # night mode keeps NinjaTrader shut on a stock holiday: nothing all day, in any market. No numbers then, or the
+        # board shows "10s capture low: delta 0%". One bar anywhere means it was on, and a gap is a real one.
+        out = {inst: {"closed": True} for inst in instruments}
+        out["warning"] = None
+        return out
+    for inst, r in recs.items():
         out[inst] = r
         rth = r.get("rth")
         if rth is None:
             problems.append("%s capture unreadable (%s)" % (inst, r.get("error")))
-            continue
-        if not stocks_open and not rth["bars"]:     # night mode keeps NinjaTrader shut on a stock holiday; no numbers,
-            out[inst] = {"closed": True}            # or the board shows "10s capture low: delta 0%"
             continue
         bits = []
         if rth["bars_pct"] < WARN_BARS_PCT:

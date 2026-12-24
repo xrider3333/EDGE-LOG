@@ -9,6 +9,7 @@ dead contract or restarts NinjaTrader in the middle of a session.
 import datetime as dt
 import importlib.util
 import os
+import sys
 
 import pytest
 
@@ -174,3 +175,46 @@ def test_a_missing_new_contract_changes_no_row(nt_home):
     with pytest.raises(SystemExit):
         ro.apply_edits((2027, 6), str(tmp / "bak"))
     assert index() == before
+
+
+@pytest.fixture
+def online(nt_home, monkeypatch):
+    """main() with NinjaTrader open and flat; nothing real is stopped, started or sent."""
+    tmp, index = nt_home
+    notes = []
+    for k, v in (("PAUSE_FILE", str(tmp / "pause")), ("BACKUP_ROOT", str(tmp / "backups"))):
+        monkeypatch.setattr(ro, k, v)
+    for k, v in (("open_exposure", lambda: []), ("stop_nt_cleanly", lambda: None), ("market_shut", lambda now: True),
+                 ("page", lambda t, b, *a, **k: notes.append((t, b))), ("front_month", lambda *a, **k: (2027, 3))):
+        monkeypatch.setattr(ro, k, v)
+    monkeypatch.setattr(sys, "argv", ["nt_rollover.py", "--apply"])
+    return tmp, index, notes
+
+
+def test_a_bridge_that_hangs_after_the_restart_still_sends_the_note(online, monkeypatch):
+    _, index, notes = online
+
+    def hang(target):
+        monkeypatch.setattr(ro, "bridge_up", lambda: True)
+        monkeypatch.setattr(ro, "bridge", lambda p, **k: (_ for _ in ()).throw(TimeoutError()))
+        return ["no strategies reported by the bridge"], []
+    monkeypatch.setattr(ro, "relaunch_and_verify", hang)
+    assert ro.main() == 1
+    assert index()[1] == 11 and [t for t, _ in notes] == ["NT roll needs attention"]
+    assert "could not read the contracts back (TimeoutError)" in notes[0][1]
+
+
+def test_a_missing_contract_of_a_closed_workspace_stops_the_roll_before_the_charts(online):
+    import sqlite3
+    tmp, index, notes = online
+    con = sqlite3.connect(tmp / "NinjaTrader.sqlite")                 # an ES row in a workspace nobody has open, no ES 03-27
+    con.executescript("INSERT INTO MasterInstruments VALUES(5,'ES');")
+    con.execute("INSERT INTO Instruments VALUES(50,5,?)", (_ticks((2026, 12)),))
+    con.execute("INSERT INTO Strategies VALUES(7,'OldES',?,0,'Untitled 4')", ("<x/>".encode("utf-16-le"),))
+    con.execute("INSERT INTO Strategy2Instrument VALUES(7,50)")
+    con.commit()
+    con.close()
+    before = index()
+    assert ro.main() == 4
+    assert index() == before and "NQ 12-26" in (tmp / "workspaces" / "Untitled.xml").read_text()
+    assert notes[0][0] == "NT roll blocked" and "ES 03-27" in notes[0][1]

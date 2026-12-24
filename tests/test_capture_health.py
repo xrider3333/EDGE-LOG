@@ -155,3 +155,17 @@ def test_no_warning_on_a_day_without_futures_or_with_ninjatrader_shut(tmp_path):
         assert out["warning"] is None and CH.line("NQ", out["NQ"]).endswith("nothing captured")
     assert CH.capture_health(dt.date(2026, 11, 26), ("NQ",), lambda i: str(p)) == {"NQ": {"closed": True}, "warning": None}   # shut on purpose
     assert "0 of" in CH.capture_health(dt.date(2026, 11, 20), ("NQ",), lambda i: str(p))["warning"]       # an ordinary day: a fault
+
+
+def test_a_real_gap_on_a_stock_holiday_keeps_its_numbers(tmp_path):
+    day = dt.date(2027, 1, 18)                            # NinjaTrader was on: one market is dead, or both stop early
+    full, none, early = tmp_path / "NQ.csv", tmp_path / "ES.csv", tmp_path / "early.csv"
+    _write(full, day)
+    _write(none, dt.date(2027, 1, 15))
+    _write(early, day, skip=lambda t: t > _ts(day, 9, 0))
+    out = CH.capture_health(day, ("NQ", "ES"), lambda i: str(full if i == "NQ" else none))
+    assert out["NQ"]["rth"]["bars_pct"] == 100.0 and out["ES"]["rth"]["bars"] == 0 and "ES: only 0 of 1,260" in out["warning"]
+    out = CH.capture_health(day, ("NQ", "ES"), lambda i: str(early))
+    assert out["NQ"]["rth"]["bars"] == 0 and out["NQ"]["eth"]["bars"] > 5000 and out["warning"]
+    out = CH.capture_health(day, ("NQ", "ES"), lambda i: str(none))
+    assert out == {"NQ": {"closed": True}, "ES": {"closed": True}, "warning": None}

@@ -597,6 +597,9 @@ def test_the_board_bundle_waits_for_the_next_session(monkeypatch):
     assert bundle(_E(2026, 12, 22, 17, 5), _E(2026, 12, 23, 17, 50)) == "pass"       # tonight's rebuild is still to come
     assert bundle(_E(2026, 12, 24, 17, 5), _E(2026, 12, 29, 8, 0)) == "fail"         # Monday's missing
     assert bundle(_E(2026, 12, 18, 17, 5), _E(2026, 12, 21, 18, 0)) == "pass"        # Monday evening, still to come
+    for h, m in ((17, 44), (17, 46), (22, 59), (23, 1)):                             # an old list stays red all evening
+        assert bundle(_E(2026, 12, 21, 17, 5), _E(2026, 12, 23, h, m)) == "fail", (h, m)
+        assert bundle(_E(2026, 12, 1, 17, 5), _E(2026, 12, 28, h, m)) == "fail", (h, m)
     assert bundle(_E(2026, 12, 18, 17, 5), _E(2026, 12, 21, 23, 10)) == "fail"
 
 

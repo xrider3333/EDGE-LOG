@@ -539,10 +539,13 @@ def check_report_and_bundle(now_ts, db=None, uid=None):
             out.append(_item("report", "pass", "Nightly paper report", f"{want} present"))
         meta = u.collection("paper_bundle").document("0").get()        # part 0 carries gen / parts / n_total
         gen = (meta.to_dict() or {}).get("gen") if meta.exists else None
+        # rebuilt since the last session's close; that night's own rebuild has until 23:00 (weekends, holidays need no
+        # rule), and until then the session before it is the one that must be in.
+        close = lambda d: dt.datetime.combine(d, dt.time(16, 0), ET).timestamp()
+        since = close(want) if now_ts > close(want) + 7 * 3600 else close(_prev_trading_day(want))
         if not gen:
             out.append(_item("bundle", "warn", "Board trade bundle", "no bundle - the board shows the newest 500 only"))
-        elif int(gen) < (close := dt.datetime.combine(want, dt.time(16, 0), ET).timestamp()) and now_ts > close + 7 * 3600:
-            # older than the last session's close, and that night's rebuild had until 23:00 (weekends, holidays need no rule)
+        elif int(gen) < since:
             out.append(_item("bundle", "fail", "Board trade bundle",
                              f"last rebuilt {dt.datetime.fromtimestamp(int(gen), ET):%m-%d %H:%M} ET"))
         else:

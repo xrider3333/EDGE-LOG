@@ -525,7 +525,8 @@ def main():
 
     probe = sqlite3.connect(read_db_copy())
     try:
-        roots = sorted({parse_contract(c)[0] for v in stale.values() for cs in v.values() for c in cs})
+        # every row the edit will move, in every workspace: one missing contract must stop the roll BEFORE the charts change
+        roots = sorted({parse_contract(c)[0] for v in survey(target, all_rows=True).values() for cs in v.values() for c in cs})
         missing = [label(r, target) for r in roots if instrument_id(probe, r, target) is None]
     finally:
         probe.close()
@@ -570,8 +571,11 @@ def main():
              "new contract at the morning start; the 09:25 New York check confirms the strategies run.")
         return 0
     bad, live = relaunch_and_verify(target)
-    left = survey(target, all_rows=True)                # the bridge shows only what is in its list; the files show every row
-    bad += [f"{plain(n)} still on {', '.join(v)} in the database" for k in ("db", "rows") for n, v in left[k].items()]
+    try:
+        left = survey(target, all_rows=True)            # the bridge shows only what is in its list; the files show every row
+        bad += [f"{plain(n)} still on {', '.join(v)} in the database" for k in ("db", "rows") for n, v in left[k].items()]
+    except Exception as e:                              # a bridge that hangs after the restart must not cost the note
+        bad.append(f"could not read the contracts back ({type(e).__name__})")
     summary = ", ".join(f"{x.get('name')} {x.get('state')} {x.get('instrument')}" for x in live)
     if bad:
         log("ROLL NEEDS ATTENTION: " + "; ".join(bad))
