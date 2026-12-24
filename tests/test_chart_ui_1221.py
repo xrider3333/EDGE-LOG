@@ -272,12 +272,52 @@ def test_the_flag_check_needs_a_still_picture_and_the_way_back():
 
 
 def test_every_study_input_is_read_by_some_code():
-    # a box in a study's settings whose key no chart code reads does nothing. KNOWN: waits for the owner (draw it or remove the box)
-    known = {'va'}
-    i = HTML.index("    zz:{n:'Zig Zag'")
+    # a box in a study's settings whose key no chart code reads does nothing (the value area % of the session profile, until 12-24)
     mc = HTML[HTML.index('const mcTrGo=no=>'):HTML.index('const mcOpen=async opt=>')]
     tab = mc[:mc.index('const MC_GSSN=')]
     keys = {m.group(1) for m in re.finditer(r"\['(?:int|num|chk|col)','(\w+)'", tab)}
-    assert i > 0 and len(keys) > 20
+    assert 'va' in keys and len(keys) > 20
     dead = {k for k in keys if len(re.findall(r"\.%s\b|'%s'" % (k, k), mc)) < 2}
-    assert dead <= known, dead
+    assert not dead, dead
+
+
+def _value_area(tot, va=None):
+    """hand copy of the value area walk in gsVpRows: from the fullest row outwards, the fuller neighbour first"""
+    share = (70 if va is None else max(1, min(100, va))) / 100
+    poc = tot.index(max(tot))
+    lo = hi = poc
+    acc = tot[poc]
+    while acc < sum(tot) * share and (lo > 0 or hi < len(tot) - 1):
+        a = tot[lo - 1] if lo > 0 else -1
+        b = tot[hi + 1] if hi < len(tot) - 1 else -1
+        if b >= a:
+            hi += 1
+            acc += tot[hi]
+        else:
+            lo -= 1
+            acc += tot[lo]
+    return lo, hi
+
+
+def test_the_session_profile_value_area_follows_its_setting():
+    i = HTML.index('const gsVpRows=(B,i1,i2,rows,va)=>{')
+    fn = HTML[i:HTML.index('const gsLin=', i)]
+    assert "isFinite(+va)?70:+va))/100;" in fn and 'while(acc<all*vs&&' in fn and 'all*0.7' not in fn
+    p = HTML[HTML.index('const mcGsPaint='):HTML.index('const mcStudies4=')]
+    assert 'gsVpRows(B,s[0],s[1],V.p.rows,V.p.va)' in p                      # the setting reaches the painter
+    assert 'g.globalAlpha=j>=R.vlo&&j<=R.vhi?1:0.45;' in p and 'g.globalAlpha=1;' in p
+    assert '[R.vah,R.val].forEach(' in p
+    assert "['int','va','Value Area Volume (%)',70]" in HTML                 # default as in TradingView
+    # the fixed range drawing has no such box: it keeps 70 %
+    assert 'const R=gsVpRows(B,i1,i2,d.rows||24);' in HTML
+    tot = [5, 10, 20, 40, 15, 6, 4]
+    assert _value_area(tot) == (2, 4) and _value_area(tot, 30) == (3, 3) and _value_area(tot, 100) == (0, 6)
+
+
+def test_a_loading_chart_drops_the_old_study_lines():
+    i = HTML.index('const mcWipe=P=>{')
+    w = HTML[i:HTML.index('const mcLoadPane0=async', i)]
+    for k in ('P.ma1', 'P.ma2', 'P.stl', 'P.bbu', 'P.cm', 'P.lsrR', 'P.cmpS', 'P.mad', 'P.vwb', 'P.gsS', 'P.sub'):
+        assert k in w, k
+    ld = HTML[HTML.index('const mcLoadPane0=async P=>{'):]
+    assert ld.index('mcWipe(P);') < ld.index("'<b style")                      # before the word "loading" is drawn
