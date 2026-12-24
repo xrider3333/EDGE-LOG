@@ -386,10 +386,12 @@ def test_synced_crosshair_only_where_its_bar_is_in_view():
 
 
 def test_the_real_mouse_is_never_taken_for_an_echo():
-    assert "if(!mcAlive()||(!(p&&p.sourceEvent)&&Date.now()-(P.xhSetAt||0)<90))return;" in HTML
-    assert "if(!P.chart||(!(p&&p.sourceEvent)&&(P.xhS||Date.now()-sb.xh<90)))return;" in HTML
+    assert "if(p&&p.sourceEvent){mcXhOwn=k;return false;}return mcXhOwn!==k&&Date.now()-(at||0)<90;" in HTML
+    assert HTML.count("mcXhSkip(P,p,P.xhSetAt)") == 2 and HTML.count("mcXhSkip(sb,p,sb.xh)") == 1   # chart, Data tab, lower panes
 
 
 def test_replay_closes_a_day_row_at_the_end_of_its_day():
-    assert "dc=rs>=86400?((BR_SYMS[P.sym]||[])[1]?57600:61200):0;" in HTML
-    assert "(dc?Math.floor(t/86400)*86400+dc:t+rs)<=T" in HTML
+    z = HTML[HTML.index("const shut=t=>{"):]
+    assert "mcSessEnd(dayOf(d0),fu,true)" in z[:400]                  # half days end at 13:15 / 13:00
+    assert "return rs>=86400?shut(t):t+rs<=T;" in HTML
+    assert "MC.R.T=mcREnd(B[k].time,n);" in HTML and "R.T=mcREnd(L.all[j].time,n);" in HTML   # a month has its own length
