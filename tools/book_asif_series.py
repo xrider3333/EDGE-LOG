@@ -113,8 +113,14 @@ _EXPCAL_ONLY = {"cost_pts": 0.533, "point_value": 20}
 _EXPCAL_FROM = ("the file's only config (every knob pinned: NQ 0.533 pts a round trip at $20 a point, charged inside "
                 "the file); run #543 stored no champion")
 SIZE_NORM_525 = 1.586155   # board 170: mean raw hybrid weight over the 1,376 survivors of 3,948 trades 2010-06-07..2026-09-02 (pre-ledger; max size 1.89x = run #525)
+# ENGU-Q #335: the books trade the LAST walk-forward setting (validate fold 8), not the champion the run saved.
+_ENGUQ335_FOLD8 = {"buf_atr": 0.45, "tl_len": 102, "trail_frac": 2.5, "ema_len": 700, "atr_len": 44, "act_R": 2.5,
+                   "breakeven_R": 2.5, "limit_atr": 0.5, "er_len": 20, "stop_mult": 1.1, "regime_len": 5, "min_brk": 0.9,
+                   "vol_mult": 1.2, "er_th": 0.05}
 LEG_SPECS = {
-    "ENGUQ335":  {"run": 335},
+    "ENGUQ335":  {"run": 335, "force_params": True, "params": _ENGUQ335_FOLD8,
+                  "params_from": "run #335 walk-forward fold 8, the setting the books hold (tl_len 102); the run's own champion "
+                                 "(tl_len 238) was replayed until 2026-12-24"},
     "NOISE422":  {"run": 422},
     "ORB234":    {"run": 234, "note": "book seat = run #547 walk-forward of the #234 exit; the #234 champion is replayed"},
     "TTMx3":     {"run": 459, "weight": 3.0, "note": "3 ES, the #459 seat (#369 VOID: same-bar stop bug, board 180)"},
