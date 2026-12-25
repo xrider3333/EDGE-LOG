@@ -199,3 +199,22 @@ def test_a_closed_ninjatrader_names_only_expected_strategies(tmp_path, monkeypat
     monkeypatch.setenv("EDGELOG_NT_RECOVER_PS1", str(ps1))
     n = A.note({"start": "2026-12-22T07:53:00", "last": "2026-12-22T08:08:00", "nt": True})
     assert says in n["message"] and "both" not in n["message"]
+
+
+def test_a_wrong_time_zone_is_named_and_nobody_is_sent_to_open_ninjatrader():
+    """21 December: opened by hand on Pacific time, NinjaTrader would have kept the wrong zone."""
+    t0 = dt.datetime(2026, 12, 21, 7, 40)
+    for why, act, words, never in (
+            ("the PC is on 'Pacific Standard Time', not on 'US Mountain Standard Time'", "not starting NinjaTrader", "set the PC to Arizona time", "open NinjaTrader and"),
+            ("NinjaTrader was started in the zone 'Pacific Standard Time' and keeps it", "not switching any strategy on", "close NinjaTrader once", "open NinjaTrader")):
+        st, due = {}, False
+        for i in range(0, 24, 3):
+            t = t0 + dt.timedelta(minutes=i)
+            due = A.step(st, t, "bridge unreachable" if "starting" in act else "bridge up but not Realtime: EdgeLogNOISE") or due
+            A.step(st, t, "TIME ZONE: %s - %s" % (why, act))
+        n = json.dumps(A.note(st))
+        assert due and words in n and "wrong time zone" in n and never not in n
+    st = {}                                                                  # "noted only" (the check is off) changes no words
+    A.step(st, t0, "bridge unreachable")
+    A.step(st, t0, "TIME ZONE (noted only, the check is off): the PC is on 'Pacific Standard Time' - would have held back: not starting NinjaTrader")
+    assert "wrong time zone" not in json.dumps(A.note(st))

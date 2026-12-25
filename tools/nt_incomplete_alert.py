@@ -57,6 +57,7 @@ _NT = ("bridge unreachable", "NinjaTrader is RUNNING but the bridge is dead")
 _GONE = "no reachable strategy named"
 _HELD = ("HELD BACK for a person:", "STOP: the account is holding a position")
 _GOOD = ("healthy: bridge up", "RECOVERED:", "OUT OF SYNC - running")
+_ZONE = "TIME ZONE: "                         # the watchdog holds back because of the PC's clock (not its "noted only" line)
 _PLANNED = ("night mode until", "breaker is TRIPPED")
 # Opening the tab makes the rows visible to the watchdog, which starts every strategy on its list within minutes, also one
 # the owner is about to switch off (S9 review 12-24). So the note never sends him there alone.
@@ -103,7 +104,7 @@ def _iso(s):
 
 
 def _forget(st):
-    st.update(start=None, names="", nt=False, gone_at=None, held_at=None, pushed=False)
+    st.update(start=None, names="", nt=False, gone_at=None, held_at=None, zone_at=None, zone_pc=False, pushed=False)
 
 
 def step(st, t, text):
@@ -121,6 +122,9 @@ def step(st, t, text):
         return False
     if text.startswith(_HELD):
         st["held_at"] = t.isoformat()
+        return False
+    if text.startswith(_ZONE):
+        st["zone_at"], st["zone_pc"] = t.isoformat(), "NinjaTrader" not in text.split(" - ")[0]
         return False
     m = _STRAT.match(text)
     if not m and not text.startswith(_NT):
@@ -151,7 +155,14 @@ def note(st, test=False):
     since = start.strftime("%a %H:%M")
     recent = lambda k: st.get(k) and abs(last - _iso(st[k])) <= GONE_WITHIN
     many = " and " in who
-    if st.get("nt"):
+    if recent("zone_at"):
+        if st.get("nt"):
+            from api import nt_preflight
+            who = _names(",".join(nt_preflight._expected_roster()[0]))
+            many = " and " in who
+        problem = "The PC's clock is on the wrong time zone" if st.get("zone_pc") else "NinjaTrader was started while the PC's clock was on the wrong time zone"
+        do = "set the PC to Arizona time, do not open NinjaTrader yourself" if st.get("zone_pc") else "close NinjaTrader once, it is started again by itself"
+    elif st.get("nt"):
         problem, do = "NinjaTrader is closed or not answering since %s" % since, "open NinjaTrader"
         from api import nt_preflight                      # the watchdog's own list: one strategy or two
         who = _names(",".join(nt_preflight._expected_roster()[0]))

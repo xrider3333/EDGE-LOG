@@ -176,6 +176,14 @@ def test_off_means_one_line_a_note_and_everything_as_ever(box):
     assert rc == 0 and "RECOVERED" in log and calls.count("LOGIN") == 1 and calls.count("strategy enable") == 2
     assert "TIME ZONE (noted only, the check is off): the PC is on 'Pacific Standard Time'" in log
     assert calls.count("chat_inbox.py post --from NT-CONNPOLL MANAGER") == 1 and "Noted only" in calls
+    box.switch("NO HOLD please")                                             # only the first word counts
+    box.state(up=False, running=[])
+    assert box.run()[0] == 0
+    box.switch("HOLD")                                                       # held from now on: the last word must not be "started as ever"
+    box.state(up=False, running=[])
+    rc, log, calls = box.run()
+    _ages(box, 180)
+    assert rc == 9 and "NOT started" in calls + box.run()[2]
 
 
 @pytest.mark.parametrize("zone", [PAC, DEN, "UNREADABLE"])
@@ -202,13 +210,13 @@ def test_an_open_trade_without_a_stop_is_told_at_once(box):
            {"account": "1810769", "instrument": "NQ 03-27", "side": "Long", "qty": 7, "avg_price": 1.0}]
     box._w(os.path.join(box.t, "nt_last_positions.json"), json.dumps({"saved": 1.0, "positions": pos}))
     rc, log, calls = box.run()
-    assert rc == 9 and "OPEN TRADE WITHOUT A STOP: Long 1 NQ 03-27 @ 27950.25" in calls and "Long 7" not in calls
+    assert rc == 9 and "OPEN TRADE: Long 1 NQ 03-27 @ 27950.25 (last seen" in calls and "WITHOUT A STOP" in calls and "Long 7" not in calls
     assert "LOGIN" not in calls and "ntfy" not in calls                       # no phone before the owner's yes
     box.state(inbox_down=True)
     os.remove(os.path.join(box.t, "nt_zone_alert.json"))
     assert "did not go out" in box.run()[1]
     box.state(inbox_down=False)
-    assert "OPEN TRADE WITHOUT A STOP" in box.run()[2]                        # refused once, tried again
+    assert "WITHOUT A STOP" in box.run()[2]                        # refused once, tried again
 
 
 def test_21_december_zone_right_again_but_ninjatrader_started_wrong(box):
@@ -221,7 +229,11 @@ def test_21_december_zone_right_again_but_ninjatrader_started_wrong(box):
     box.note(PAC, t)
     _ages(box, 180)
     rc, log, calls = box.run()
-    assert rc == 9 and "was started in the zone 'Pacific Standard Time'" in log and "close NinjaTrader once" in calls
+    assert rc == 9 and "was started in the zone 'Pacific Standard Time'" in log and "close NinjaTrader once" in calls and "nobody else does it" in calls
+    box.state(zones=[PAC])                                                  # another problem the same day: told too, and at once
+    assert "set the PC to Arizona time" in box.run()[2]
+    box.state(zones=[AZ])
+    assert box.run()[2].count("chat_inbox") == 0                            # both told: quiet
     box.note(AZ, t)                                                         # noted as right: a change after it does not matter
     rc, log, calls = box.run()
     assert rc == 0 and calls.count("strategy enable") == 2

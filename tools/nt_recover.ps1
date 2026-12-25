@@ -578,49 +578,6 @@ if (-not $gotMutex) { Log "another recover pass is already running - this one ex
 
 Log "=== recover start (WhatIf=$WhatIf) ==="
 
-# ── 0. re-dial lost connections (2026-11-06) ───────────────────────────────────────
-# On 11-06 09:24:58 both Live and Simulation went ConnectionLost in a latency burst. The strategies kept
-# running (KeepRunning/30 s), so step 1 below said 'healthy' while nothing re-dialed Live; step 3 only ever
-# dials Simulation and only on the not-healthy path. This step runs BEFORE the healthy check: for each of
-# $reconnNames whose status is ConnectionLost or Disconnected, POST /connect (the same act as clicking the
-# saved name in NinjaTrader's Connections menu - no credentials pass through here) and wait up to 20 s.
-# The owner can leave a connection down on purpose: create C:\EdgeLog\NO_AUTO_RECONNECT_<NAME> (upper-case
-# name, e.g. NO_AUTO_RECONNECT_LIVE) and that name is skipped and logged. Read-only on everything else; a
-# bridge that cannot answer /connections (older dll, NinjaTrader down) is logged and the pass goes on as before.
-# tools/nt_conn_poll.ps1 runs the same check every 20 s between watchdog passes.
-$reconnNames = @('Live', 'Simulation')
-$reconnLost  = @('ConnectionLost', 'Disconnected')
-function ConnStatus($name) {
-  try {
-    $d = (Invoke-WebRequest -Uri "$bridge/connections" -TimeoutSec 6 -UseBasicParsing).Content | ConvertFrom-Json
-    $c = @($d.connections | Where-Object { $_.name -eq $name })
-    if ($c.Count -eq 0) { return $null }
-    return "$($c[0].status)"
-  } catch { return $null }
-}
-function ReconnectLost {
-  foreach ($n in $reconnNames) {
-    $st = ConnStatus $n
-    if ($null -eq $st) { Log "connection '$n': not reported by the bridge - skipped"; continue }
-    if ($reconnLost -notcontains $st) { continue }
-    $opt = "C:\EdgeLog\NO_AUTO_RECONNECT_$($n.ToUpper())"
-    if (Test-Path $opt) { Log "connection '$n' is $st but $opt exists - left alone on purpose"; continue }
-    if ($WhatIf) { Log "[WhatIf] connection '$n' is $st - would re-dial it"; continue }
-    Log "connection '$n' is $st - re-dialing..."
-    try { & $py $cli connect --name $n 2>&1 | ForEach-Object { Log "  [connect $n] $_" } } catch { Log "  [connect $n] failed: $($_.Exception.Message)" }
-    $t0 = Get-Date; $st2 = $st
-    while (((Get-Date) - $t0).TotalSeconds -lt 20) {
-      Start-Sleep -Seconds 2
-      $st2 = ConnStatus $n
-      if ($st2 -eq 'Connected') { break }
-    }
-    $took = [int]((Get-Date) - $t0).TotalSeconds
-    if ($st2 -eq 'Connected') { Log "connection '$n' is Connected again after ${took}s" }
-    else { Log "connection '$n' is still '$st2' after ${took}s - the next pass (or nt_conn_poll) tries again" }
-  }
-}
-if (BridgeUp) { ReconnectLost }
-
 # ── TIME ZONE CHECK (2026-12-24) ────────────────────────────────────────────────────
 # On 2026-12-21 Windows went to Pacific time six seconds after the PC woke (13:37:23 UTC), this script started
 # NinjaTrader 55 s later, and at 15:10 UTC NOISE sold on bars read an hour off. The PC had been back on Arizona
@@ -629,8 +586,8 @@ if (BridgeUp) { ReconnectLost }
 #   before a switch-on:    the same, and was NinjaTrader started on Arizona time? The start is noted in $zoneStart;
 #                          for a start nobody noted, a zone change in the Windows log after it counts as wrong.
 # By id, not by "7 hours": Denver has the same hours in winter. A zone that cannot be read counts as wrong.
-# OFF until the owner's yes. $zoneSwitch starts with HOLD = hold back; anything else or no file = one log line and
-# the pass goes on as ever. HOLD PHONE = the note goes to the phone too. Strategies that run are left alone.
+# OFF until the owner's yes. The first word of $zoneSwitch is HOLD = hold back; anything else or no file = log lines and
+# a note, and the pass goes on as ever. No phone: that is a separate yes. Strategies that run are left alone.
 $zoneWant   = 'US Mountain Standard Time'
 $zoneSwitch = 'C:\EdgeLog\nt_zone_check.txt'
 $zoneStart  = 'C:\EdgeLog\nt_start_zone.json'
@@ -638,8 +595,8 @@ $zoneMark   = 'C:\EdgeLog\nt_zone_alert.json'
 $zoneSnap   = 'C:\EdgeLog\nt_last_positions.json'   # tools/nt_stranded_guard.py: the account as last seen, every 20 s
 $zoneInbox  = Join-Path (Split-Path -Parent $cli) 'chat_inbox.py'
 
-function ZoneMode {
-  try { return @("$(Get-Content $zoneSwitch -TotalCount 1 -ErrorAction Stop)".Trim().ToUpper() -split '\s+') } catch { return @() }
+function ZoneHolds {
+  try { return ("$(Get-Content $zoneSwitch -TotalCount 1 -ErrorAction Stop)".Trim() -split '\s+')[0] -eq 'HOLD' } catch { return $false }
 }
 function ZoneNow {
   try {
@@ -689,14 +646,19 @@ function ZoneProblem($what) {
   return (StartZoneProblem)
 }
 # Open trades of the paper account without a working stop, as text. NinjaTrader's simulator keeps its stops only while
-# it runs, so with the bridge down every trade of the last snapshot is one.
+# it runs, so with the bridge down every trade of the last snapshot is one. An order list that cannot be read is said so.
 function ZoneBareTrades {
-  $ps = @(); $ord = $null
+  $ps = @(); $ord = $null; $seen = ''
   if (BridgeUp) {
     $ps = @(((Invoke-WebRequest -Uri "$bridge/positions" -TimeoutSec 8 -UseBasicParsing).Content | ConvertFrom-Json).positions)
     try { $ord = @(((Invoke-WebRequest -Uri "$bridge/orders" -TimeoutSec 8 -UseBasicParsing).Content | ConvertFrom-Json).orders) } catch {}
   } else {
-    try { $ps = @((Get-Content $zoneSnap -Raw -ErrorAction Stop | ConvertFrom-Json).positions) } catch {}
+    $ord = @()
+    try {
+      $j = Get-Content $zoneSnap -Raw -ErrorAction Stop | ConvertFrom-Json
+      $ps = @($j.positions)
+      $seen = ' (last seen ' + [datetime]::new(1970, 1, 1, 0, 0, 0, [DateTimeKind]::Utc).AddSeconds([double]$j.saved).AddHours(-7).ToString('d MMM HH:mm') + ' Arizona)'
+    } catch {}
   }
   foreach ($p in $ps) {
     if (-not $p -or "$($p.account)" -ne $paperAcct) { continue }
@@ -705,65 +667,107 @@ function ZoneBareTrades {
       "$($_.action)" -match $want -and "$($_.type)" -match 'stop' -and
       "$($_.state)" -match '^(Accepted|Working|Submitted|ChangeSubmitted|TriggerPending)$' -and
       ([int]$_.qty - [int]$_.filled) -ge [int]$p.qty })
-    if ($stop.Count -eq 0) { "$($p.side) $($p.qty) $($p.instrument) @ $($p.avg_price)" }
+    $t = "$($p.side) $($p.qty) $($p.instrument) @ $($p.avg_price)$seen"
+    if ($null -eq $ord) { "$t (orders cannot be read: look whether its stop is there)" } elseif ($stop.Count -eq 0) { "$t WITHOUT A STOP" }
   }
 }
-# One note a day to MANAGER's inbox, and one more when an open trade without a stop turns up after it. At once with such
-# a trade, and at once when nothing is held back; otherwise when the next pass still sees it (Windows may be mid-change).
-function ZoneAlert($why, $what, $mode) {
+# Notes to MANAGER's inbox: once a day for each problem (the PC's zone / the zone NinjaTrader was started in) and mode, and
+# once more when an open trade without a stop turns up. At once with such a trade, and at once when nothing is held back;
+# otherwise when the next pass still sees it (Windows may be in the middle of a change).
+function ZoneAlert($why, $what, $hold) {
   $ErrorActionPreference = 'Continue'       # a word on stderr must not end the pass
-  $hold = $mode -contains 'HOLD'
   $now = UnixSec (Get-Date)
+  $pcWrong = (ZoneNow) -ne $zoneWant
+  $kind = "$(if ($pcWrong) { 'pc' } else { 'start' })|$(if ($hold) { 'hold' } else { 'off' })|"
   $day = [datetime]::UtcNow.AddHours(-7).ToString('yyyy-MM-dd')
   $m = $null
   try { $m = Get-Content $zoneMark -Raw -ErrorAction Stop | ConvertFrom-Json } catch {}
-  $first = $now; $told = 0
+  $first = $now; $said = @()
   if ($m) {
     if (($now - [double]$m.last) -lt 600) { $first = [double]$m.first }
-    if ("$($m.day)" -eq $day) { $told = [int]$m.told }
+    if ("$($m.day)" -eq $day) { $said = @($m.said | Where-Object { $_ }) }
   }
+  if (-not $hold -and @($said | Where-Object { $_.StartsWith($kind) }).Count) { return }      # off and told: ask NinjaTrader nothing
   $bare = @()
   try { $bare = @(ZoneBareTrades | Where-Object { $_ }) } catch { Log "  open trades could not be read for the note: $($_.Exception.Message)" }
   $level = if ($bare.Count -gt 0) { 2 } elseif (-not $hold -or ($now - $first) -ge 150) { 1 } else { 0 }
-  $send = $level -gt $told
-  $mark = { param($n) @{ day = $day; first = $first; last = $now; told = $n } | ConvertTo-Json | Set-Content $zoneMark -Encoding utf8 -ErrorAction Stop }
-  & $mark $(if ($send) { $level } else { $told })     # saved first: without it nothing is sent, so it cannot repeat every pass
+  $send = $level -gt 0 -and $said -notcontains "$kind$level" -and $said -notcontains "${kind}2"
+  $mark = { param($n) @{ day = $day; first = $first; last = $now; said = @($n) } | ConvertTo-Json | Set-Content $zoneMark -Encoding utf8 -ErrorAction Stop }
+  & $mark $(if ($send) { $said + "$kind$level" } else { $said })     # saved first: without it nothing is sent, so it cannot repeat every pass
   if (-not $send) { return }
   $msg = "NinjaTrader watchdog, TIME ZONE: $why. "
-  $msg += if ($hold) { if ($what -eq 'start') { 'NinjaTrader is NOT started and no strategy is switched on. ' } else { 'No strategy is switched on. ' } }
+  $msg += if ($hold) { if ($what -eq 'start') { 'NinjaTrader is NOT started, nothing trades until this is put right. ' }
+                        else { 'What is off stays off until this is put right; a strategy that runs is left running, on bars that may be read hours off. ' } }
           else { 'Noted only: the check is off until the owner says yes, so NinjaTrader and the strategies are started as ever. ' }
-  if ($bare.Count -gt 0) { $msg += "OPEN TRADE WITHOUT A STOP: $($bare -join '; '). " }
-  $msg += if ((ZoneNow) -ne $zoneWant) { "To do: set the PC to Arizona time (Settings, Time and language, Date and time); the watchdog looks again every 3 minutes." }
-          else { 'To do: close NinjaTrader once; the watchdog starts it again in the right zone.' }
+  if ($bare.Count -gt 0) { $msg += "OPEN TRADE: $($bare -join '; '). Nobody looks after it while its strategy is off, except the position guard while NinjaTrader runs (100 points against, or 13:55). " }
+  $msg += if ($pcWrong) { "To do: set the PC to Arizona time (Settings, Time and language, Date and time), do not start NinjaTrader by hand; the watchdog looks again every 3 minutes." }
+          else { 'To do: close NinjaTrader once by hand, nobody else does it; the watchdog then starts it again in the right zone within 3 minutes.' }
   $msg = $msg -replace '"', "'"
   $rc = 1
   try { & $py $zoneInbox post --from NT-CONNPOLL MANAGER $msg 2>&1 | Out-Null; $rc = $LASTEXITCODE } catch {}
-  if ($rc -ne 0) { & $mark $told; Log "  the note to MANAGER did not go out (exit $rc) - tried again next pass"; return }
+  if ($rc -ne 0) { & $mark $said; Log "  the note to MANAGER did not go out (exit $rc) - tried again next pass"; return }
   Log '  noted in MANAGER''s inbox'
-  if ($mode -contains 'PHONE') {
-    try {
-      & $py -c "import sys; sys.path.insert(0, sys.argv[2]); from api import ntfy_push; ntfy_push.push(sys.argv[1], title='NT paper: wrong time zone', priority='high')" $msg (Split-Path -Parent (Split-Path -Parent $cli)) 2>&1 | Out-Null
-    } catch {}
-  }
 }
 # $true = hold back now. Never throws: the check itself must not be what keeps NinjaTrader down while it is off.
 function ZoneHold($what) {
-  $why = $null; $mode = @(ZoneMode)
+  $why = $null; $hold = ZoneHolds
   try { $why = ZoneProblem $what } catch { $why = "the time zone check failed ($($_.Exception.Message))" }
   if (-not $why) { return $false }
   $act = if ($what -eq 'start') { 'not starting NinjaTrader' } else { 'not switching any strategy on' }
-  $hold = $mode -contains 'HOLD'
   if ($hold) { Log "TIME ZONE: $why - $act" } else { Log "TIME ZONE (noted only, the check is off): $why - would have held back: $act" }
-  try { ZoneAlert $why $what $mode | Out-Null } catch { Log "  the zone note failed: $($_.Exception.Message)" }
+  try { ZoneAlert $why $what $hold | Out-Null } catch { Log "  the zone note failed: $($_.Exception.Message)" }
   return $hold
 }
 # A restart that the start check would then refuse is not made.
 function ZoneNoRestart {
-  if (@(ZoneMode) -notcontains 'HOLD') { return $false }
+  if (-not (ZoneHolds)) { return $false }
   $why = ZoneProblem 'start'
   if ($why) { Log "TIME ZONE: $why - NinjaTrader runs, so it is left running and not restarted for housekeeping"; return $true }
   return $false
 }
+
+# ── 0. re-dial lost connections (2026-11-06) ───────────────────────────────────────
+# On 11-06 09:24:58 both Live and Simulation went ConnectionLost in a latency burst. The strategies kept
+# running (KeepRunning/30 s), so step 1 below said 'healthy' while nothing re-dialed Live; step 3 only ever
+# dials Simulation and only on the not-healthy path. This step runs BEFORE the healthy check: for each of
+# $reconnNames whose status is ConnectionLost or Disconnected, POST /connect (the same act as clicking the
+# saved name in NinjaTrader's Connections menu - no credentials pass through here) and wait up to 20 s.
+# The owner can leave a connection down on purpose: create C:\EdgeLog\NO_AUTO_RECONNECT_<NAME> (upper-case
+# name, e.g. NO_AUTO_RECONNECT_LIVE) and that name is skipped and logged. Read-only on everything else; a
+# bridge that cannot answer /connections (older dll, NinjaTrader down) is logged and the pass goes on as before.
+# tools/nt_conn_poll.ps1 runs the same check every 20 s between watchdog passes.
+$reconnNames = @('Live', 'Simulation')
+$reconnLost  = @('ConnectionLost', 'Disconnected')
+function ConnStatus($name) {
+  try {
+    $d = (Invoke-WebRequest -Uri "$bridge/connections" -TimeoutSec 6 -UseBasicParsing).Content | ConvertFrom-Json
+    $c = @($d.connections | Where-Object { $_.name -eq $name })
+    if ($c.Count -eq 0) { return $null }
+    return "$($c[0].status)"
+  } catch { return $null }
+}
+function ReconnectLost {
+  foreach ($n in $reconnNames) {
+    $st = ConnStatus $n
+    if ($null -eq $st) { Log "connection '$n': not reported by the bridge - skipped"; continue }
+    if ($reconnLost -notcontains $st) { continue }
+    $opt = "C:\EdgeLog\NO_AUTO_RECONNECT_$($n.ToUpper())"
+    if (Test-Path $opt) { Log "connection '$n' is $st but $opt exists - left alone on purpose"; continue }
+    if ($WhatIf) { Log "[WhatIf] connection '$n' is $st - would re-dial it"; continue }
+    Log "connection '$n' is $st - re-dialing..."
+    try { & $py $cli connect --name $n 2>&1 | ForEach-Object { Log "  [connect $n] $_" } } catch { Log "  [connect $n] failed: $($_.Exception.Message)" }
+    $t0 = Get-Date; $st2 = $st
+    while (((Get-Date) - $t0).TotalSeconds -lt 20) {
+      Start-Sleep -Seconds 2
+      $st2 = ConnStatus $n
+      if ($st2 -eq 'Connected') { break }
+    }
+    $took = [int]((Get-Date) - $t0).TotalSeconds
+    if ($st2 -eq 'Connected') { Log "connection '$n' is Connected again after ${took}s" }
+    else { Log "connection '$n' is still '$st2' after ${took}s - the next pass (or nt_conn_poll) tries again" }
+  }
+}
+if (BridgeUp) { ReconnectLost }
 
 # ── 1. already healthy? ────────────────────────────────────────────────────────────
 if (BridgeUp) {
