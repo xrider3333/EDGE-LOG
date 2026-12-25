@@ -158,7 +158,7 @@ def test_a_miss_is_kept_too_and_falls_through_the_same_way(monkeypatch, tmp_path
 def test_page_redraws_only_the_marks_when_nothing_else_changes():
     assert "const mcMkDraw=P=>{if(!P.chart||!P.cs)return;" in HTML
     assert HTML.count("    mcMkDraw(P);") == 1                                   # the full redraw still sets them, through the same code
-    assert "if(ch)mcDraw(P,'stay');else mcMkDraw(P);P.dirty=true;" in HTML       # ADJ: a pane with no adjusted bar keeps its candles
+    assert "if(ch)mcDraw(P,'stay');else mcMkDraw(P);if(P.cmp&&P.cmpZ&&P.cmpZ.key===P.cmpKey)mcCmpPut(P,P.cmpZ);P.dirty=true;" in HTML       # ADJ: a pane with no adjusted bar keeps its candles
     assert "const baHas=days=>" in HTML and "const ch=baHas(P.days);baSet(P.days,on);" in HTML
     assert "(Z.bars||[]).length){mcMkDraw(Z);Z.dirty=true;}" in HTML             # picking a trade
     assert "if(d!==bkD){bkV=ts(d,0);bkD=d;}return bkV+s-" in HTML                # the day's midnight once per day
