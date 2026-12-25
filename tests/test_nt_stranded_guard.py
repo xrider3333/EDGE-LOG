@@ -344,8 +344,7 @@ def test_the_1355_window_has_two_tries_of_its_own():
     stop = {"account": G.DEMO, "instrument": "NQ 12-26", "action": "Sell", "type": "StopMarket", "state": "Accepted",
             "qty": 1, "filled": 0, "stop": 26500.0}
     flat, notes, _ = _passes(lambda t: 5, 6000, mst=start, pos=(SHORT_MNQ, nq), orders=[stop])
-    assert flat == [0, 20]                                              # another trade has its stop: no try after the first two
-    assert "does NOT try again" in [n for n in notes if "NOT filling" in n[2]][0][3]
+    assert flat == [] and len([n for n in notes if "cannot close" in n[2]]) <= 3      # another trade has its stop: a note, no close
 
 
 DUE = dict(SHORT_MNQ, avg_price=26911.75)                               # 20 points under water: only the refused 13:55 close speaks
@@ -390,6 +389,61 @@ def test_the_rest_of_a_part_filled_close_keeps_count_and_clock():
     out = _late(lambda t: ([DUE if t < 1500 else rest] + ([NQ_B] if t >= 760 else []), [], [NQ_STOP] if t >= 760 else []))
     assert out == [0, 20]
     assert G.part_of(rest, G.key_of(DUE)) and not G.part_of(DUE, G.key_of(rest)) and not G.part_of(rest, G.key_of(dict(DUE, side="Long")))
+
+
+def test_the_strategy_back_after_a_part_fill_ends_the_old_clock_too():
+    """Reader X4: 100 points at 14:10:00 closes 7 of 11; the strategy is back at 14:10:20 and one poll misses it at 14:10:40."""
+    rest, ran = dict(DUE, qty=4), dict(DUE, qty=4, leg="NOISE")
+    def look(t):
+        if t <= 780:
+            return [DUE], [], []
+        return ([], [ran], []) if t != 820 and t < 1500 else ([rest], [], [])
+    assert _late(look)[:4] == [0, 20, 780, 1620]                        # 1500 + the two minutes, not 820
+
+
+def test_an_already_flat_answer_does_not_free_the_count_for_later_closes():
+    """The bridge says ok ("already flat") while the trade is there; the closes after it are refused; one poll misses the trade."""
+    def run(miss):
+        st, out = {}, []
+        for t in range(0, 1300, 20):
+            acts, st = G.decide([] if t == miss else [DUE], [], st, 1000.0 + t, price=26931.75, price_age=5 if t >= 780 else 700 + t,
+                                now_mst=WINTER + dt.timedelta(seconds=t), orders=[])
+            out += [t for a in acts if a[0] == "flatten"]
+            if t == 0:
+                st["tries|" + G.key_of(DUE)]["ok"] = True
+        return out
+    assert run(120)[:3] == [0, 20, 780] and run(420)[:3] == [0, 20, 780]
+
+
+def test_owner_1203_a_trade_with_its_own_stop_is_never_closed_with_another():
+    """Owner 2026-12-03: a position held by its stop is never closed by us. The bridge can only close the whole account, so a
+    trade without a stop beside it is a note, from the first close on: at 100 points and at 13:55."""
+    noon = dt.datetime(2026, 11, 19, 10, 0)
+    flat, notes, _ = _passes(lambda t: 5, 1200, mst=noon, pos=(SHORT_MNQ, NQ_B), orders=[NQ_STOP])
+    text = [n[3] for n in notes if "cannot close" in n[2]]
+    assert flat == [] and len(text) == 1 and "another trade without a strategy has its own working stop" in text[0]
+    flat, notes, _ = _passes(lambda t: 5, 3600, mst=WINTER, pos=(DUE, NQ_B), orders=[NQ_STOP])
+    assert flat == [] and len([n for n in notes if "cannot close" in n[2]]) == 1
+    # its stop is gone, or no order protects either: the two closes of before
+    assert _passes(lambda t: 5, 40, mst=noon, pos=(SHORT_MNQ, NQ_B))[0] == [0, 20]
+    # the loss goes to and fro over 100 points and grows: one note an hour, not one per point
+    st, n = {}, 0
+    for i in range(170):
+        acts, st = G.decide([SHORT_MNQ, NQ_B], [], st, 1000.0 + 20 * i, price=26876.75 + (i % 2) * 10 + i / 10, price_age=5,
+                            now_mst=noon, orders=[NQ_STOP])
+        n += len([a for a in acts if "cannot close" in a[1]])
+        assert not [a for a in acts if a[0] == "flatten"]
+    assert n == 1
+
+
+def test_2026_11_19_a_stop_that_was_crossed_without_a_fill_holds_nothing_back():
+    """19 November: no prices drove the simulator, the stop was crossed and never filled. Such a stop protects nothing: the closes
+    go out at 13:55, are refused, and come again when prices are back at 14:08, also with a second trade in the account."""
+    dead = dict(NQ_STOP, stop=26950.0)                                  # a long's stop above the price of 26,931.75
+    flat, notes, _ = _passes(lambda t: 700 if t < 780 else 5, 1200, mst=WINTER, pos=(DUE, NQ_B), orders=[dead])
+    assert flat[:3] == [0, 20, 780] and not [n for n in notes if "cannot close" in n[2]]
+    flat, _, _ = _passes(lambda t: 700 if t < 780 else 5, 1200, mst=WINTER, pos=(DUE,))
+    assert flat[:3] == [0, 20, 780]
 
 
 def test_a_count_ends_when_the_close_filled_and_the_trade_is_gone():

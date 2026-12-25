@@ -234,6 +234,8 @@ def decide(stranded, managed, state, now, price=None, price_age=None, now_mst=No
             seen[k] = v                         # its strategy flickers for a poll: the six minutes go on
         elif k.startswith("nostoptold|") and now - v.get("at", 0) < NOSTOP_AGAIN_SEC:
             seen[k] = v
+        elif k.startswith("blocked|") and live and now - v.get("first", 0) < 3600:
+            seen[k] = v                         # the loss goes to and fro over 100 points: still one note
     for p in stranded:
         k = key_of(p)
         if "tries|" + k not in seen:            # the rest of a trade whose close was filled in part: same count, same clock
@@ -246,8 +248,9 @@ def decide(stranded, managed, state, now, price=None, price_age=None, now_mst=No
             seen.pop("bare|" + k, None)
         elif orders is not None or "bare|" + k in seen:             # unreadable: the clock neither starts nor ends
             seen["bare|" + k] = {"since": (seen.get("bare|" + k) or {}).get("since", now), "last": now}
-    for p in managed or []:
-        seen.pop("bare|" + key_of(p), None)
+    for p in managed or []:                     # its strategy runs: the clock ends, also the one from before a part fill
+        for old in [o for o in seen if o.startswith("bare|") and (o[5:] == key_of(p) or part_of(p, o[5:]))]:
+            seen.pop(old)
     for p in stranded:
         k = key_of(p)
         rec = dict(state.get(k) or {"first": now, "pushed": False})
@@ -322,13 +325,16 @@ def decide(stranded, managed, state, now, price=None, price_age=None, now_mst=No
         seen[k] = {"first": now, "pushed": True}
         reason = None
     if reason:
-        if managed:
-            k = "blocked|" + reason[:20]
+        # owner 12-03: a trade that has its stop is never closed by us, and the bridge closes the whole account
+        own = any(has_working_stop(p, orders, price) for p in stranded)
+        if managed or own:
+            k = "blocked|" + reason[:15]        # without the points: one note, not one per point
             if not (state.get(k) or {}).get("pushed"):
                 seen[k] = {"first": now, "pushed": True}
                 acts.append(("push", f"NT paper {DEMO}: STRANDED - cannot close",
-                             f"{reason}, but another leg's strategy holds a position and the bridge can only "
-                             f"flatten the whole account. Close the stranded trade by hand."))
+                             f"{reason}, but " + ("another leg's strategy holds a position" if managed else
+                                                  "another trade without a strategy has its own working stop")
+                             + " and the bridge can only flatten the whole account. Close the stranded trade by hand."))
             else:
                 seen[k] = state[k]
         else:
@@ -341,7 +347,6 @@ def decide(stranded, managed, state, now, price=None, price_age=None, now_mst=No
             tries = max(r["n"] for r in sent.values())
             past = [t for r in sent.values() for t in r["times"]]
             hour = max(sum(now - t < 3600 for t in r["times"]) for r in sent.values())
-            own = any(has_working_stop(p, orders, price) for p in stranded)
             first = go = tries < MAX_FLATTEN_TRIES
             if not first:
                 rec = seen[key_of(stranded[0])]
@@ -351,23 +356,20 @@ def decide(stranded, managed, state, now, price=None, price_age=None, now_mst=No
                     acts.append(("push", "NT demo: flatten NOT filling - needs a person",
                                  f"{reason}: {tries} flatten(s) sent and the position is still open (NinjaTrader "
                                  f"rejects the close - usually no market data on the Live connection). "
-                                 + ("The guard does NOT try again: another trade without a strategy has its own stop, and the "
-                                    "bridge can only close the whole account. Close this one by hand." if own else
-                                    f"Do not wait for the guard: reconnect Live in NinjaTrader, or close it by hand. It tries "
-                                    f"again when prices are back and the trade is {PROTECT_PTS:g} pts against. At 13:55 MST on a "
-                                    f"weekday it tries twice in any case, then until {end[0]}:{end[1]:02d} MST when prices are back. "
-                                    f"At most {RETRY_PER_HOUR} times an hour besides those two, and not while another strategy "
-                                    f"holds a trade or another trade without a strategy has its own stop.")))
+                                 f"Do not wait for the guard: reconnect Live in NinjaTrader, or close it by hand. It tries "
+                                 f"again when prices are back and the trade is {PROTECT_PTS:g} pts against. At 13:55 MST on a "
+                                 f"weekday it tries twice in any case, then until {end[0]}:{end[1]:02d} MST when prices are back. "
+                                 f"At most {RETRY_PER_HOUR} times an hour besides those two, and not while another strategy "
+                                 f"holds a trade or another trade without a strategy has its own stop."))
                 w0 = window_start(now, now_mst)
                 in_window = now_mst is not None and in_close_window(now_mst)
                 wtries = max(sum(t >= w0 for t in r["times"]) for r in sent.values()) if in_window else 0
-                # the bridge closes the whole account: never a second time over a trade that has its stop
-                go = not own and ((in_window and wtries < MAX_FLATTEN_TRIES) or (
+                go = (in_window and wtries < MAX_FLATTEN_TRIES) or (
                     price is not None and price_age is not None and price_age <= RETRY_PRICE_AGE_SEC
-                    and now - max(past or [0]) >= RETRY_PAUSE_SEC and hour < RETRY_PER_HOUR))
+                    and now - max(past or [0]) >= RETRY_PAUSE_SEC and hour < RETRY_PER_HOUR)
             if go:
                 for k, r in sent.items():
-                    seen["tries|" + k] = {**r, "n": r["n"] + 1, "times": [t for t in r["times"] if now - t < 3600] + [now]}
+                    seen["tries|" + k] = {**r, "ok": False, "n": r["n"] + 1, "times": [t for t in r["times"] if now - t < 3600] + [now]}
                 acts.append(("flatten", reason) if first else ("flatten", reason, "again"))
     return acts, seen
 
