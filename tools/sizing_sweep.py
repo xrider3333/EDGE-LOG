@@ -602,36 +602,62 @@ def stored(rid, db=None):
     return s.to_dict() if s.exists else None
 
 
-def still_right(rid, old, pls, folder, sims):
-    """True when the stored table `old` stays although the saved lists `pls` ({stretch: payload}) give a narrower one or
-    none: it has every stop, from a second replay (25 runs on 12-24), and each saved list is the one it was made from. A list
-    with every stop must give the same curves again; a list that misses stops must hold the same trades: by name, and for
-    a table from before the names by count, span and the Fixed 1 contract figures, which need no stop."""
-    st, si = (old or {}).get("st") or {}, (old or {}).get("stops") or {}
-    if (old or {}).get("state") != "built" or not si.get("n") or si.get("with") != si["n"]:
-        return False
-    more = False
-    for s, pl in pls.items():
-        if s not in st:
-            continue
-        if stop_check(pl) is None:
-            new = compact(run_id(rid, s, sims=sims, folder=folder, write=False))["st"][s]
-            if json.loads(json.dumps(new)) != json.loads(json.dumps(st[s])):
-                return False
-            continue
-        more = True
-        was = (old.get("of") or {}).get(s)
-        if was:
-            if not same_trades(was, trades_id(pl["trades"])):
-                return False
-            continue
-        cols, days, mult, cost = chain([pl])
-        b = Book(dict(cols, r=[1.0] * len(cols["p"])), days, mult, cost)       # the stop plays no part in Fixed 1 contract
-        f = fixed_read(b, START)
-        now = (b.n, b.days[0], b.days[-1], f["roc_pct_yr"], f["max_dd_pct"])
-        if now != (st[s].get("n"), st[s].get("from"), st[s].get("to"), st[s]["fixed"]["roc"], st[s]["fixed"]["dd"]):
-            return False
-    return more
+PARTS = ("wf", "lb")
+
+
+def list_name(d):
+    """The name of a saved list, worked out from its trades (lists saved before 12-24 carry none). A list that misses a stop
+    gives "<trades>-": only another replay of the same trades can have made a table of it. "?" = a list is saved, but in parts
+    and without a name. None = no list."""
+    d = d or {}
+    tr = d.get("trades") or {}
+    if isinstance(tr.get("p"), list):
+        i, full = trades_id(tr), stop_check(dict(d, trades=dict(tr, r=tr.get("r") or []))) is None
+    elif d.get("t_chunks"):                     # saved in parts: its head carries the name and the counts
+        i, full = d.get("trades_id"), (d.get("risk_n") or 0) >= (d.get("n_trades") or 1)
+        if not i:
+            return "?"
+    else:
+        return None
+    return i if full else i.split("-")[0] + "-"
+
+
+def rank(doc, s, ids):
+    """How sure part s of a table belongs to the list saved now: 2 = made from it (or, where the list misses stops, from
+    another replay of the same trades), 1 = cannot be told (no list saved, or a name is missing), 0 = no such part, a table that
+    misses a stop itself, or made from another list."""
+    st, si = (doc or {}).get("st") or {}, (doc or {}).get("stops") or {}
+    if (doc or {}).get("state") != "built" or s not in st or not si.get("n") or si.get("with") != si["n"]:
+        return 0
+    i, w = ids.get(s), (doc.get("of") or {}).get(s)
+    if not i or i == "?" or not w:
+        return 1
+    return 2 if (same_trades(w, i) if i.endswith("-") else w == i) else 0
+
+
+def settle(old, new, ids, fresh=False):
+    """The table to keep for a run, part by part (walk-forward, lockbox): of the stored one and the new one, each part that
+    belongs to the list saved now. ids = {"wf": list_name, "lb": list_name}. A table that is right in every part stays whole, the
+    stored one first (fresh=True: the new one first); where each has a part the other lacks, the two parts are put together
+    and what was worked out over both (ALL, the lockbox at the walk-forward sizes) is left out. None = nothing fits, or the
+    run has a walk-forward list and no part for it."""
+    a, b = {s: rank(old, s, ids) for s in PARTS}, {s: rank(new, s, ids) for s in PARTS}
+    if any(s in ((new or {}).get("st") or {}) and not b[s] for s in PARTS):
+        b = {s: v if v == 2 else 0 for s, v in b.items()}           # partly from another copy: only what is proven counts
+    if all(b[s] >= a[s] for s in PARTS) and (fresh or b != a):
+        src = {s: new for s in PARTS if b[s]}
+    else:
+        src = {s: new if b[s] > a[s] else old for s in PARTS if a[s] or b[s]}
+    if not src or (ids.get("wf") and "wf" not in src):
+        return None
+    docs = list(src.values())
+    if all(d is docs[0] for d in docs) and all(s in src for s in PARTS if s in docs[0]["st"]):
+        return docs[0]
+    n = sum(d["st"][s]["n"] for s, d in src.items())
+    base = new if any(d is new for d in docs) else old
+    return dict({k: v for k, v in base.items() if k != "lb_at"}, st={s: d["st"][s] for s, d in src.items()},
+                of={s: d["of"][s] for s, d in src.items() if (d.get("of") or {}).get(s)},
+                stops={"with": n, "n": n, "median_pts": None})
 
 
 def store(rid, doc, db=None, log=print):
@@ -657,38 +683,38 @@ def store(rid, doc, db=None, log=print):
 
 
 def post_series(rid, db=None, folder=SERIES_DIR, sims=SIMS, log=print):
-    """The post-step after a run's WF / LB series is (re)built: sweep, write <id>_sizing.json, store the small doc.
-    A run with no real stop stores a refused doc instead ('no stop - not eligible' only for a stopless file, else
-    'Stop not recorded yet - sizing pending'). Two cases keep more (12-24 review): a stored table with every stop of the
-    same trades stays (still_right), and a complete walk-forward list keeps its table when only the lockbox list misses
-    stops. Never raises."""
+    """The post-step after a run's WF / LB series is (re)built: sweep the lists that have every stop, settle the result with
+    the stored table part by part (settle), store the small doc. Nothing fits: a refused doc ('no stop - not eligible' only
+    for a stopless file, else 'Stop not recorded yet - sizing pending'). Never raises."""
     try:
+        pls = {s: load_series(rid, s, folder) for s in PARTS if os.path.exists(os.path.join(folder, "%s_%s.json" % (rid, s)))}
+        if not pls:
+            log("  sizing #%s skipped: no wf / lb series in %s" % (rid, folder))
+            return None
+        out = why = None
         try:
-            out = run_id(rid, "all", sims=sims, folder=folder, write=True)
-            doc = compact(out)
-            log("  sizing #%s: %s" % (rid, stops_line(out.get("stops"))))
-            for st in ("wf", "lb"):
-                if st in out["stretches"]:
-                    log("  sizing #%s %s: %s" % (rid, st.upper(), safe_line(out["stretches"][st]["markers"])))
+            out = run_id(rid, "all", sims=sims, folder=folder, write=False)
         except Refused as ex:
-            pls = {s: load_series(rid, s, folder) for s in ("wf", "lb")
-                   if os.path.exists(os.path.join(folder, "%s_%s.json" % (rid, s)))}
-            if not pls:
-                log("  sizing #%s skipped: %s" % (rid, ex))
-                return None
-            old = stored(rid, db)
-            if still_right(rid, old, pls, folder, sims):
-                log("  sizing #%s: the saved lists miss stops; the stored table has them all, of the same trades - kept" % rid)
-                name = {s: trades_id(pl["trades"]) for s, pl in pls.items() if s in old["st"]}
-                doc = dict(old, of=dict(name, **(old.get("of") or {})))
-                if doc["of"] == old.get("of"):
-                    return "kept"
-            elif "wf" in pls and stop_check(pls["wf"]) is None:
-                doc = compact(run_id(rid, "wf", sims=sims, folder=folder, write=True))
-                log("  sizing #%s: WF only (%s)" % (rid, str(ex)[:200]))
-            else:
-                doc = refused_doc(rid, ex, stop_info(pls.values()), run_strategy(rid, pls.values()))
-                log("  sizing #%s: %s" % (rid, doc["why"]))
+            why = ex
+            full = [s for s in PARTS if s in pls and stop_check(pls[s]) is None]
+            if full:
+                out = run_id(rid, full[0], sims=sims, folder=folder, write=False)
+        new = json.loads(json.dumps(compact(out))) if out else None
+        old = None if new and all(s in new["st"] for s in PARTS) else stored(rid, db)
+        doc = settle(old, new, {s: list_name(pl) for s, pl in pls.items()}, fresh=True)
+        if doc is None:
+            doc = refused_doc(rid, why or "the saved lists give no table", stop_info(pls.values()), run_strategy(rid, pls.values()))
+            log("  sizing #%s: %s" % (rid, doc["why"]))
+        elif doc is old:
+            log("  sizing #%s: the stored table fits the saved lists - kept" % rid)
+            return "kept"
+        else:
+            if doc is new:
+                save(out, rid, folder)
+            log("  sizing #%s: %s%s" % (rid, stops_line(doc["stops"]), " (%s)" % str(why)[:200] if why else ""))
+            for st in PARTS:
+                if out and st in out["stretches"]:
+                    log("  sizing #%s %s: %s" % (rid, st.upper(), safe_line(out["stretches"][st]["markers"])))
         return store(rid, doc, db, log)
     except Exception as ex:                     # a post-step must never break the series build
         log("  sizing #%s FAILED %s: %s" % (rid, type(ex).__name__, ex))
@@ -696,6 +722,16 @@ def post_series(rid, db=None, folder=SERIES_DIR, sims=SIMS, log=print):
 
 
 # ------------------------------------------------------------------------------------------------ main
+def save(out, rid, folder):
+    """<id>_sizing.json and .md beside the lists. -> the json's path."""
+    p = os.path.join(folder, "%s_sizing.json" % rid)
+    with open(p, "w", encoding="utf-8") as fh:
+        json.dump(out, fh, indent=1)
+    with open(os.path.join(folder, "%s_sizing.md" % rid), "w", encoding="utf-8") as fh:
+        fh.write(out["md"])
+    return p
+
+
 def run_id(rid, stretch="all", *, sims=SIMS, seed=SEED, start=START, cap=None, folder=SERIES_DIR, write=True):
     want = ("wf", "lb", "both") if stretch == "all" else (stretch,)
     need = sorted({s for w in want for s in (("wf", "lb") if w == "both" else (w,))})
@@ -733,12 +769,7 @@ def run_id(rid, stretch="all", *, sims=SIMS, seed=SEED, start=START, cap=None, f
         out["lb_at"] = lb_at_safe(out["stretches"]["wf"], [pls["lb"]], start=start, cap=cap)
     out["md"] = markdown(rid, out)
     if write:
-        p = os.path.join(folder, "%s_sizing.json" % rid)
-        with open(p, "w", encoding="utf-8") as fh:
-            json.dump(out, fh, indent=1)
-        with open(os.path.join(folder, "%s_sizing.md" % rid), "w", encoding="utf-8") as fh:
-            fh.write(out["md"])
-        out["_path"] = p
+        out["_path"] = save(out, rid, folder)
     return out
 
 

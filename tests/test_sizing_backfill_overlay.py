@@ -263,49 +263,30 @@ def test_load_runs_ids_and_pack_json(tmp_path):
     assert [r["run"] for r in BF.load_runs(str(p))] == ["362", "344"]
 
 
-def test_decide_store_replaces_only_refused_by_sized():
-    sized, refused = {"state": "sized"}, {"state": "refused"}
-    assert BF.decide_store(None, sized, False) == "add"
-    assert BF.decide_store(refused, sized, False) == "keep"          # default: add only
-    assert BF.decide_store(refused, sized, True) == "replace"
-    assert BF.decide_store(refused, refused, True) == "keep"
-    assert BF.decide_store({"v": 1, "stretches": {}}, sized, True) == "keep"   # a sized doc is never replaced
-    # ... unless the new one was made from the lists SAVED for the run now and the old one was not (12-24)
-    a, b = {"state": "built", "of": {"wf": "aaa"}}, {"state": "built", "of": {"wf": "bbb"}}
+def _tb(parts=("wf",), **of):
+    n = 5 * len(parts)
+    return {"state": "built", "of": of, "st": {k: {"n": 5, "src": of.get(k)} for k in parts}, "stops": {"with": n, "n": n}}
+
+
+def test_decide_store():
+    refused, a, b = {"state": "refused"}, _tb(wf="t1-s1"), _tb(wf="t2-s2")
     asked = []
 
     def saved(**ids):
         return lambda: asked.append(1) or ids
-    assert BF.decide_store(a, b, False, saved(wf="bbb")) == "replace"
-    assert BF.decide_store(a, dict(a), False, saved(wf="aaa")) == "keep" and len(asked) == 1       # same list: not even asked
-    assert BF.decide_store(a, b, False, saved(wf="aaa")) == "keep"             # b comes from an OLDER copy of the list
-    assert BF.decide_store(a, b, False, saved(wf=None)) == "keep" == BF.decide_store(a, b, False)   # not known
-    assert BF.decide_store({"state": "built"}, b, False, saved(wf="bbb")) == "replace"              # an old doc names no list
-    both = {"state": "built", "of": {"wf": "aaa", "lb": "ccc"}, "st": {"wf": {}, "lb": {}}}
-    assert BF.decide_store(both, dict(b, st={"wf": {}}), False, saved(wf="bbb", lb="ccc")) == "keep"   # narrower
-    assert BF.decide_store(both, {"state": "built", "of": {"wf": "bbb", "lb": "ccc"}, "st": {"wf": {}, "lb": {}}}, False,
-                           saved(wf="bbb", lb="ddd")) == "keep"                # one of its two lists is not the saved one
-    # a doc from another copy of a saved list replaces nothing, whatever the reason (12-24 review)
-    wf_only = {"state": "built", "of": {"wf": "t1-s1"}, "st": {"wf": {}}}
-    wide = {"state": "built", "of": {"wf": "t2-s1", "lb": "t3-s3"}, "st": {"wf": {}, "lb": {}, "both": {}}}
-    assert BF.decide_store(wf_only, wide, False, saved(wf="t1-s1", lb=None)) == "keep"
-    assert BF.decide_store(wf_only, dict(wide, of={"wf": "t1-s1", "lb": "t3-s3"}), False, saved(wf="t1-s1", lb=None)) == "replace"
-    assert BF.decide_store(wf_only, wide, False, saved(wf="t2-", lb="t3-")) == "replace"      # the saved lists miss stops: same trades
-    assert BF.decide_store(wf_only, wide, False, saved(wf="t1-", lb="t3-")) == "keep"
-    one = {"state": "built", "of": {"wf": "t2-s1"}, "st": {"wf": {}}}
-    assert [BF.decide_store(refused, one, True, saved(wf=w)) for w in ("t2-", "t2-s1", "t2-s9", "t1-", None)] == [
-        "replace", "replace", "keep", "keep", "replace"]
-
-
-def test_list_name():
-    from augur_engine.risk_sizing import trades_id
-    tr = {"e": [1, 2], "x": [2, 3], "p": [1.0, -1.0], "z": [1, 1], "r": [5.0, 6.0]}
-    assert BF.list_name({"trades": tr}) == trades_id(tr) == BF.list_name({"trades": tr, "trades_id": "old"})
-    for r in ([5.0, None], [5.0, 0], [5.0], []):
-        assert BF.list_name({"trades": dict(tr, r=r)}) == trades_id(tr).split("-")[0] + "-"
-    assert BF.list_name({"trades_id": "ab-cd", "t_chunks": 2, "n_trades": 9, "risk_n": 9}) == "ab-cd"      # saved in parts
-    assert BF.list_name({"trades_id": "ab-cd", "t_chunks": 2, "n_trades": 9, "risk_n": 8}) == "ab-"
-    assert [BF.list_name(d) for d in (None, {}, {"trades": {"p": []}}, {"t_chunks": 2})] == [None] * 4
+    assert BF.decide_store(None, a, None) is a and BF.decide_store(None, refused, None) is refused      # nothing there: added, nobody asked
+    assert BF.decide_store(a, refused, None) is None is BF.decide_store(refused, refused, None)
+    assert BF.decide_store(a, dict(a), None) is None                                                    # made from the same lists: not even asked
+    assert BF.decide_store(a, b, saved(wf="t2-s2")) is b and BF.decide_store(a, b, saved(wf="t1-s1")) is None and len(asked) == 2
+    assert BF.decide_store(a, b, saved(wf=None)) is None and BF.decide_store(a, b, saved(wf="?")) is None      # cannot be told
+    # a refused doc gives way to a table of the saved list, also when no walk-forward list is saved yet (a new run)
+    assert [BF.decide_store(refused, b, saved(wf=w)) is b for w in ("t2-", "t2-s2", "t2-s9", "t1-", None)] == [True, True, False, False, True]
+    assert BF.decide_store(refused, b, saved(wf=None, lb="t7-")) is b
+    # part by part
+    both, wf2 = _tb(("wf", "lb"), wf="t1-s1", lb="t3-s3"), _tb(wf="t2-s2")
+    assert BF.decide_store(both, wf2, saved(wf="t2-s2", lb="t3-s3"))["of"] == {"wf": "t2-s2", "lb": "t3-s3"}
+    assert BF.decide_store(a, both, saved(wf="t1-s1", lb=None)) is both
+    assert BF.decide_store(a, _tb(("wf", "lb"), wf="t2-s2", lb="t3-s3"), saved(wf="t1-s1", lb=None)) is None
 
 
 def _pl(p, r):
@@ -351,8 +332,9 @@ def test_backfill_checks_the_saved_list_not_its_own_output(tmp_path, monkeypatch
 def test_store_firestore_reads_the_saved_lists():
     """The Firestore side: sizing is there, so the names of the saved walk-forward and lockbox lists decide."""
     reads, a, b = [], _pl([5.0, -3.0], [2.0, 2.0]), _pl([5.0, -1.0], [2.0, 2.0])
-    na, nb = BF.list_name(a), BF.list_name(b)
-    docs = {"wf": a, "sizing": {"state": "built", "of": {"wf": "old-old"}, "st": {"wf": {}}}}
+    from tools.sizing_sweep import list_name
+    na, nb = list_name(a), list_name(b)
+    docs = {"wf": a, "sizing": _tb(wf="old-old")}
 
     class _Doc:
         def __init__(self, k):
@@ -375,29 +357,40 @@ def test_store_firestore_reads_the_saved_lists():
 
         def set(self, doc):
             docs[self.k] = doc
-    st = BF.Store(None, False)
+    st = BF.Store(None)
     st.kind, st.db = "firestore", _Doc("")
-    doc = {"state": "built", "of": {"wf": nb}, "st": {"wf": {}}}
+    doc = _tb(wf=nb)
     assert st.put(7, doc) == "exists - left alone" and reads == ["sizing", "wf", "lb"]
     assert st.put(7, dict(doc, of={"wf": na})).startswith("REPLACED") and docs["sizing"]["of"] == {"wf": na}
     docs.pop("sizing")
     assert st.put(7, doc).startswith("ADDED") and len(reads) == 6
+    # a list saved in parts whose head has no name: nobody can tell, the table that is there stays
+    docs.update(wf={"t_chunks": 3, "n_trades": 2, "risk_n": 2}, sizing=_tb(wf=na))
+    assert st.put(7, doc) == "exists - left alone" and docs["sizing"]["of"] == {"wf": na}
 
 
 def test_store_reads_the_saved_lists_names_on_the_pc(tmp_path, monkeypatch):
     """The names come from the PC store (lockbox list) and the walk-forward file; a doc made from them replaces an older
     one, a doc made from another copy does not."""
     from tools import fs_mirror as M
-    docs = {"runs/7/series/lb": {"trades_id": "ccc"}, "runs/7/series/sizing": {"state": "built", "of": {"wf": "old", "lb": "ccc"}}}
+    from tools.sizing_sweep import list_name
+    a, b, c = _pl([5.0, -3.0], [2.0, 2.0]), _pl([5.0, -1.0], [2.0, 2.0]), _pl([1.0, -1.0], [2.0, 2.0])
+    na, nb, nc = map(list_name, (a, b, c))
+    docs = {"runs/7/series/lb": c, "runs/7/series/sizing": _tb(("wf", "lb"), wf=na, lb=nc)}
     monkeypatch.setattr(M, "connect", lambda *a: types.SimpleNamespace(close=lambda: None))
     monkeypatch.setattr(M, "get", lambda con, path: docs.get(path))
     monkeypatch.setattr(M, "put", lambda con, path, doc, who, merge=True: docs.__setitem__(path, doc))
-    st = BF.Store("pc", False, str(tmp_path))
-    new = {"state": "built", "of": {"wf": "bbb", "lb": "ccc"}}
-    assert st.saved_ids(7) == {"wf": None, "lb": "ccc"} and st.put(7, new) == "exists - left alone"
-    (tmp_path / "7_wf.json").write_text(json.dumps({"trades_id": "bbb"}), encoding="utf-8")
-    assert st.put(7, dict(new, of={"wf": "zzz", "lb": "ccc"})) == "exists - left alone"
+    st = BF.Store("pc", str(tmp_path))
+    new = _tb(("wf", "lb"), wf=nb, lb=nc)
+    assert st.saved_ids(7) == {"wf": None, "lb": nc} and st.put(7, new) == "exists - left alone"
+    (tmp_path / "7_wf.json").write_text(json.dumps(b), encoding="utf-8")
+    assert st.put(7, _tb(("wf", "lb"), wf="zz-zz", lb=nc)) == "exists - left alone"
     assert st.put(7, new).startswith("REPLACED") and docs["runs/7/series/sizing"] == new
+    # a lockbox list that is only a file (15 runs) counts too
+    docs.pop("runs/7/series/lb")
+    (tmp_path / "7_lb.json").write_text(json.dumps(a), encoding="utf-8")
+    assert st.saved_ids(7) == {"wf": nb, "lb": na}
+    assert st.put(7, _tb(("wf", "lb"), wf=nb, lb=na)).startswith("REPLACED") and docs["runs/7/series/sizing"]["of"]["lb"] == na
 
 
 def test_wf_needs_stops(tmp_path):

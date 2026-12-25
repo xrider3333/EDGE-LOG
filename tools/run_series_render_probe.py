@@ -42,6 +42,10 @@ CASES
   lbmiss     only the lockbox list has no stops and the table was made from other lockbox trades: no lockbox line on WF, LB
              says how many stops are missing
   filled     the table was refused for missing stops, the saved list has them all by now: Out of date
+  otherstops the saved list has every stop, but others than the table: Out of date
+  othersize  the saved list has no stops and another size on every trade: the table stays
+  standin    the table was made with a stand-in stop, the saved list has them all: Out of date
+  twoparts   a table put together from two (sizing_sweep.settle): WF and LB draw, no ALL, no lockbox line
   void       run 352 carries the VOID mark in its header (306 does not); the header reads the page's own void list
   voidtear   the TEAR SHEET layout has its own header: run 369 carries the mark there too
 Every case: renderApp did not throw, no console.error, no uncaught error, the report did not fall to its
@@ -159,6 +163,10 @@ for(var mk in MORE)(mk.indexOf('SZ')===0?SZS:SERS)[mk]=MORE[mk];
     ['bothmiss',{seed:'ok',ser:'SERO',lb:'LBN',sz:'SZR2',mode:'curve',size:'fixed'}],
     ['lbunsaved',{seed:'ok',ser:'SER',sz:'SZR12',mode:'curve',size:'fixed'}],
     ['lbonly', {seed:'lbonly',lb:'SER',sz:'SZR'}],
+    ['otherstops',{seed:'ok',ser:'SERST',sz:'SZ',mode:'curve',size:'fixed'}],
+    ['othersize',{seed:'ok',ser:'SERZ',sz:'SZ',mode:'curve',size:'fixed'}],
+    ['standin',{seed:'ok',ser:'SER',sz:'SZM',mode:'curve',size:'fixed'}],
+    ['twoparts',{seed:'ok',ser:'SER',lb:'SER',sz:'SZPP',mode:'curve',size:'fixed',click:'[data-szc-st="lb"]'}],
     ['void',   {seed:'ok',ser:'SER',sz:'SZ',mode:'curve',size:'fixed',rid:352}],
     ['voidtear',{seed:'ok',ser:'SER', sz:'SZ', rid:369,pref:{repLayout:'tear'},wait:'[data-tearc="sz"] tbody tr'}],
     ['card',   {seed:'ok',ser:'SER', sz:'SZ', pref:{repLayout:'tear'},wait:'[data-tearc="sz"] tbody tr'}],
@@ -267,7 +275,7 @@ def check(data, ser, serw):
         if not cond:
             msgs.append('%s: %s' % (c, what))
     for nm in ('curve', 'daily', 'size2', 'warn', 'none', 'refused', 'nostop', 'sizeold', 'second', 'secondno', 'both', 'lbold',
-               'lbmiss', 'filled', 'secname', 'secother', 'lbsec', 'bothmiss', 'lbunsaved', 'lbonly', 'void', 'voidtear', 'card', 'cardno', 'strip', 'stripno'):
+               'lbmiss', 'filled', 'secname', 'secother', 'lbsec', 'bothmiss', 'lbunsaved', 'lbonly', 'otherstops', 'othersize', 'standin', 'twoparts', 'void', 'voidtear', 'card', 'cardno', 'strip', 'stripno'):
         r = C.get(nm)
         if not r:
             msgs.append('%s: case did not run' % nm)
@@ -353,6 +361,14 @@ def check(data, ser, serw):
     z = zs['lbonly'][0]
     need('lbonly', z.get('old') and 'missing' not in z.get('text', ''), '1F reads %s' % z)
     need('curve', not (c0.get('szc') or {}).get('second'), 'the second-replay line on a full list')
+    for nm in ('otherstops', 'standin'):
+        z = ((C.get(nm) or {}).get('before') or {}).get('szc') or {}
+        need(nm, z.get('old') and not z.get('svg') and not z.get('nums'), '1F reads %s' % z)
+    z = ((C.get('othersize') or {}).get('before') or {}).get('szc') or {}
+    need('othersize', z.get('nums') and z.get('svg') == 2 and not z.get('old') and z.get('second') == none % 'walk-forward', '1F reads %s' % z)
+    for q in ('before', 'after'):
+        z = ((C.get('twoparts') or {}).get(q) or {}).get('szc') or {}
+        need('twoparts', z.get('nums') and z.get('svg') == 2 and z.get('tabs') == ['wf', 'lb'] and not z.get('lbline'), '1F reads %s' % z)
     z = ((C.get('secondno') or {}).get('before') or {}).get('szc') or {}
     need('secondno', z.get('nostop') and says in z.get('text', '') and not z.get('svg') and not z.get('nums'), '1F reads %s' % z)
     z = ((C.get('filled') or {}).get('before') or {}).get('szc') or {}
@@ -407,8 +423,16 @@ def run(alt_index=None, verbose=False):
     ot = json.loads(json.dumps(nn))
     ot['trades']['p'][0] += 1.0                                         # one trade paid something else
     ot['trades_id'] = trades_id(ot['trades'])
+    st2 = json.loads(json.dumps(ser))                                   # every stop there, but twice as wide as in the table
+    st2['trades']['r'] = [2 * v for v in st2['trades']['r']]
+    st2['trades_id'] = trades_id(st2['trades'])
+    zz = json.loads(json.dumps(nn))                                     # no stop, and saved with another size (six real runs)
+    zz['trades']['z'] = [3] * len(zz['trades']['p'])
+    zz['trades_id'] = trades_id(zz['trades'])
+    szpp = {k: v for k, v in szb.items() if k != 'lb_at'}               # put together from two tables: no ALL, no lockbox line
+    szpp.update(st={k: szb['st'][k] for k in ('wf', 'lb')}, stops=dict(szb['stops'], median_pts=None))
     ns = sz['stops']['n']
-    more = {'SERNN': nn, 'LBNN': nn, 'SEROT': ot, 'SZR2': dict(szr, stops={'with': ns - 1, 'n': 2 * ns}), 'SZR12': dict(szr, stops={'with': ns, 'n': ns + 12})}
+    more = {'SERST': st2, 'SERZ': zz, 'SZPP': szpp, 'SERNN': nn, 'LBNN': nn, 'SEROT': ot, 'SZR2': dict(szr, stops={'with': ns - 1, 'n': 2 * ns}), 'SZR12': dict(szr, stops={'with': ns, 'n': ns + 12})}
     pdir = os.path.join(ROOT, '_rtsprobe')
     os.makedirs(pdir, exist_ok=True)
     io.open(os.path.join(pdir, 'probe.html'), 'w', encoding='utf-8').write(

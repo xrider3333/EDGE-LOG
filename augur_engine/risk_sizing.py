@@ -38,20 +38,22 @@ PCTS = (0.01, 0.02, 0.03)
 
 
 def trades_id(tr):
-    """The name of one saved trade list, "<12 hex>-<6 hex>": entry, exit, net points and size of every trade in order, then
-    the stops. The list and every table made from it carry the same id, so the run page can say when a table is older than
-    its list; a list whose stops were read later keeps its first part (the same trades)."""
+    """The name of one saved trade list, "<12 hex>-<6 hex>": entry, exit and net points of every trade in order, then the
+    sizes and stops. The list and every table made from it carry the same id, so the run page can say when a table is older
+    than its list. Sizes stand with the stops: a second replay of the same trades reads both anew (runs 458, 467, 479, 497,
+    572 and 573 were saved with size 1 throughout)."""
     def num(v):
         return None if v is None else round(float(v), 6)
 
-    def part(ks, n):
-        key = [[num(v) for v in (tr.get(k) or [])] for k in ks]
-        return hashlib.sha256(json.dumps(key, separators=(",", ":")).encode("ascii")).hexdigest()[:n]
-    return part(("e", "x", "p", "z"), 12) + "-" + part(("r",), 6)
+    def part(cols, n):
+        return hashlib.sha256(json.dumps([[num(v) for v in c] for c in cols], separators=(",", ":")).encode("ascii")).hexdigest()[:n]
+    e, x, p, r = (tr.get(k) or [] for k in ("e", "x", "p", "r"))
+    z = [1 if v is None else v for v in (tr.get("z") or [1] * len(p))]
+    return part((e, x, p), 12) + "-" + part((z, r), 6)
 
 
 def same_trades(a, b):
-    """True when two trades_id names are of the same trades (their stops may differ)."""
+    """True when two trades_id names are of the same trades (their sizes and stops may differ)."""
     return bool(a and b) and str(a).split("-")[0] == str(b).split("-")[0]
 
 

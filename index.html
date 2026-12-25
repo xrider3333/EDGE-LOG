@@ -7313,7 +7313,7 @@ function szcInner(id){const c=(window._rtsCache||{})[String(id)];
   const Z=c.SZ;
   if(!Z)return msg('Size chart building - queued');   // board 293 owner 12-11: one line, never a blank
   const si=Z.stops||{};
-  const stopsL=si.with?('Stops: real per-trade stop on '+si.with+' of '+si.n+' trades (median '+_szcN(si.median_pts)+' pts)'):'';
+  const stopsL=si.with?('Stops: real per-trade stop on '+si.with+' of '+si.n+' trades'+(si.median_pts!=null?' (median '+_szcN(si.median_pts)+' pts)':'')):'';
   const sm=(si.n&&(+si.with||0)<si.n)?{miss:si.n-(+si.with||0),n:si.n}:null;
   // the SAVED lists are read too (12-24 review): a table can be older than a list whose stops were filled since, or come from a second replay
   //   of the same trades that kept every stop while the saved list holds none (30 runs, checked 12-24: those tables are right and stay,
@@ -7331,7 +7331,7 @@ function szcInner(id){const c=(window._rtsCache||{})[String(id)];
   const lab={wf:'WF',lb:'LB',both:'ALL'};
   const tg=_tbDD(lab[k],have.map(q=>'<button type="button" data-szc-st="'+q+'" data-szc-id="'+_rtsEsc(id)+'" class="'+(q===k?'active':'')+'" title="'+({wf:'walk-forward (the fit)',lb:'lockbox (sealed)',both:'walk-forward + lockbox chained'})[q]+'">'+lab[q]+'</button>').join(''));
   const need=k==='both'?['wf','lb']:[k];
-  // a list's name is <trades>-<stops>: where the saved list misses stops, the table fits when its trades are the same
+  // a list's name is <trades>-<sizes and stops>: where the saved list misses stops, the table fits when its trades are the same
   const oldOf=q=>{const i=(lst[q]||{}).trades_id,w=(Z.of||{})[q],b=v=>String(v).split('-')[0];return !!i&&!(w&&(msOf([q])?b(w)===b(i):w===i));};
   const second=q=>{const m=msOf([q]);return !!(m&&!sm&&!oldOf(q)&&ST[q]&&+ST[q].n===m.n);};   // every stop in the table, same trades, not in the list
   const km=msOf(need.filter(q=>!second(q)&&!oldOf(q)))||(filled?null:sm);

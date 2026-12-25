@@ -240,56 +240,139 @@ def test_stops_line_and_not_eligible(tmp_path, monkeypatch):
     assert M.UID
 
 
-def test_post_series_keeps_a_right_table(tmp_path, monkeypatch):
-    """12-24 review: a publish step must not wipe a table that has every stop of the same trades (its stops came from a second
-    replay), nor a complete walk-forward because the lockbox list misses a stop."""
-    from augur_engine.risk_sizing import same_trades, trades_id
-    p, r = _coin(30, 20)
-    q, rq = p[:24], r[:24]
-    box = {}
-    monkeypatch.setattr(S, "stored", lambda rid, db=None: box.get("doc"))
-    monkeypatch.setattr(S, "store", lambda rid, doc, db=None, log=print: box.__setitem__("doc", doc) or "store")
+def _doc(**of):
+    """A built table made from the lists of these names, every part marked with the name it came from."""
+    st = {k: {"n": 5, "src": v} for k, v in of.items()}
+    if len(of) == 2:
+        st["both"] = {"n": 10, "src": "both"}
+    n = 5 * len(of)
+    return dict({"state": "built", "of": of, "st": st, "stops": {"with": n, "n": n, "median_pts": 3.0}}, **({"lb_at": {"x": 1}} if len(of) == 2 else {}))
 
-    def save(wf, lb):
-        (tmp_path / "8_wf.json").write_text(json.dumps(wf))
-        (tmp_path / "8_lb.json").write_text(json.dumps(lb))
+
+def _src(d):
+    return d and {k: v["src"] for k, v in d["st"].items()}
+
+
+def test_rank():
+    d = _doc(wf="t1-s1", lb="t2-s2")
+    assert [S.rank(d, "wf", {"wf": i}) for i in ("t1-s1", "t1-", "t1-s9", "t9-s1", "t9-", None, "?")] == [2, 2, 0, 0, 0, 1, 1]
+    assert S.rank(dict(d, of={}), "wf", {"wf": "t1-s1"}) == 1                         # a table without a name: cannot be told
+    assert S.rank(dict(d, state="refused"), "wf", {}) == 0 == S.rank(None, "wf", {}) == S.rank(_doc(lb="a-b"), "wf", {})
+    assert S.rank(dict(d, stops={"with": 9, "n": 10}), "wf", {"wf": "t1-s1"}) == 0    # a stand-in stop in it
+    assert S.rank(dict(d, stops=None), "wf", {"wf": "t1-s1"}) == 0
+
+
+def test_settle_part_by_part():
+    old = _doc(wf="t1-s1", lb="t2-s2")
+    ids = lambda wf=None, lb=None: {"wf": wf, "lb": lb}
+    one = _doc(wf="t1-s1")
+    # right in every part: the stored one stays whole, the fresh one comes first when it covers as much
+    assert S.settle(old, _doc(wf="t1-s1", lb="t2-s2"), ids("t1-s1", "t2-s2")) is old
+    new = _doc(wf="t1-s1", lb="t2-s2")
+    assert S.settle(old, new, ids("t1-s1", "t2-s2"), fresh=True) is new
+    assert S.settle(old, one, ids("t1-s1", "t2-"), fresh=True) is old                 # the saved lockbox list misses stops
+    assert S.settle(old, _doc(lb="t2-s2"), ids(None, "t2-s2"), fresh=True) is old     # no walk-forward file on this PC
+    assert S.settle(old, None, ids("t1-", "t2-")) is old
+    assert S.settle(one, old, ids("t1-s1", "t2-s2")) is old and S.settle(None, one, ids()) is one
+    # one list changed: only its part goes, and with it what was worked out over both
+    for lb, new in (("t2-s7", _doc(lb="t2-s7")), ("t3-s3", _doc(lb="t3-s3"))):
+        for wf in (None, "t1-"):
+            got = S.settle(old, new, ids(wf, lb), fresh=True)
+            assert _src(got) == {"wf": "t1-s1", "lb": lb} == got["of"] and "lb_at" not in got
+            assert got["stops"] == {"with": 10, "n": 10, "median_pts": None}
+    got = S.settle(old, None, ids("t1-", "t9-"))
+    assert _src(got) == {"wf": "t1-s1"} and got["stops"]["n"] == 5 and "lb_at" not in got
+    assert _src(S.settle(old, _doc(wf="t5-s5"), ids("t5-s5", "t2-s2"))) == {"wf": "t5-s5", "lb": "t2-s2"}
+    # another copy never gets in, not even with a part nobody can check
+    assert S.settle(one, _doc(wf="t8-s8", lb="t2-s2"), ids("t1-s1", None)) is one
+    assert S.settle(one, _doc(wf="t8-s8", lb="t2-s2"), ids("t1-s1", "?")) is one
+    assert S.settle(one, _doc(wf="t8-s8", lb="t2-s2"), ids("?", None)) is not None and _src(S.settle(one, _doc(wf="t8-s8"), ids("?"))) == {"wf": "t1-s1"}
+    # what is proven beats what cannot be told; a walk-forward list without a table of its own = no table
+    bare = {k: v for k, v in one.items() if k != "of"}
+    assert S.settle(bare, one, ids("t1-s1")) is one and S.settle(bare, _doc(wf="t9-s9"), ids("t1-s1")) is bare
+    assert S.settle(old, None, ids("t9-", "t2-")) is None and S.settle(None, _doc(lb="t2-s2"), ids("t9-", "t2-s2")) is None
+    assert S.settle(None, None, ids()) is None
+
+
+def test_list_name():
+    from augur_engine.risk_sizing import trades_id
+    d = _payload([5.0, -1.0, 2.0], [2.0, 3.0, 4.0])
+    i = trades_id(d["trades"])
+    assert S.list_name(d) == i == S.list_name(dict(d, trades_id="old"))
+    for r in ([5.0, None, 1.0], [5.0, 0, 1.0], [None] * 3):
+        t = dict(d["trades"], r=r)
+        assert S.list_name(dict(d, risk_n=sum(1 for v in r if v), trades=t)) == i.split("-")[0] + "-"
+    assert S.list_name({"trades": {k: v for k, v in d["trades"].items() if k != "r"}}) == i.split("-")[0] + "-"
+    assert S.list_name({"trades_id": "ab-cd", "t_chunks": 2, "n_trades": 9, "risk_n": 9}) == "ab-cd"      # saved in parts
+    assert S.list_name({"trades_id": "ab-cd", "t_chunks": 2, "n_trades": 9, "risk_n": 8}) == "ab-"
+    assert S.list_name({"t_chunks": 2, "n_trades": 9}) == "?" and S.list_name(None) is None is S.list_name({})
+    assert S.list_name({"trades": {"e": [], "x": [], "p": [], "r": []}}).endswith("-")                    # an empty list is a list
+
+
+def test_post_series_on_the_pc_store(tmp_path, monkeypatch):
+    """The publish step with a real store: no part that is right is lost, no part of other trades stays."""
+    import tools.fs_mirror as M
+    from augur_engine.risk_sizing import trades_id
+    monkeypatch.setenv("EDGELOG_FS_MIRROR_DB", str(tmp_path / "m.db"))
+    monkeypatch.setenv("EDGELOG_FS_MIRROR", "1")
+    assert M.db_path() == str(tmp_path / "m.db")          # never the real store
+    M.connect().close()
+    p, r = _coin(30, 20)
+    f, said = tmp_path / "s", []
+    f.mkdir()
+
+    def save(**pl):
+        for k in ("wf", "lb"):
+            q = f / ("8_%s.json" % k)
+            if k in pl:
+                q.write_text(json.dumps(pl[k]))
+            elif q.exists():
+                q.unlink()
 
     def none(pl):
         return dict(pl, risk_n=0, risk_source="median", trades=dict(pl["trades"], r=[None] * len(pl["trades"]["p"])))
 
-    def post():
-        return S.post_series(8, folder=str(tmp_path), sims=0, log=lambda *a: None)
-    wf, lb = _payload(p, r), _payload(q, rq)
-    save(wf, lb)
-    assert post() == "store" and set(box["doc"]["st"]) == {"wf", "lb", "both"}
-    full = json.loads(json.dumps(box["doc"]))
-    # the saved lists lose their stops: the table stays, named or not, and gets the names of the lists it stands for
-    for old in (full, {k: v for k, v in full.items() if k != "of"}):
-        for a, b in ((none(wf), none(lb)), (wf, none(lb)), (none(wf), lb)):
-            box["doc"] = json.loads(json.dumps(old))
-            save(a, b)
-            assert post() in ("store", "kept") and box["doc"]["st"] == full["st"]
-            assert same_trades(box["doc"]["of"]["wf"], trades_id(a["trades"])) and same_trades(box["doc"]["of"]["lb"], trades_id(b["trades"]))
-    # other trades in a list: the table goes; the complete walk-forward keeps its own part
+    def post(old):
+        con = M.connect()
+        try:
+            if old:
+                M.put(con, "runs/8/series/sizing", old, "test", merge=False)
+            how = S.post_series(8, folder=str(f), sims=0, log=lambda *a: said.append(a[0]))
+            return how, M.get(con, "runs/8/series/sizing")
+        finally:
+            con.close()
+    wf, lb = _payload(p, r, z=[2] * len(p)), _payload(p[:24], r[:24])
+    save(wf=wf, lb=lb)
+    how, full = post(None)
+    assert how == "store", said
+    assert set(full["st"]) == {"wf", "lb", "both"} and full["of"] == {"wf": trades_id(wf["trades"]), "lb": trades_id(lb["trades"])}
+    size1 = none(dict(wf, trades=dict(wf["trades"], z=[1] * len(p))))                 # saved with size 1 throughout, as six real runs
+    for pl in (dict(wf=none(wf), lb=none(lb)), dict(wf=wf, lb=none(lb)), dict(wf=none(wf), lb=lb), dict(lb=lb), dict(wf=size1, lb=lb), dict(wf=wf)):
+        save(**pl)
+        assert post(full) == ("kept", full), pl.keys()
+    save(wf=wf)                                                                      # a run with one list, worked out again: the new table is stored
+    k = full["st"]["wf"]["n"]
+    one = dict({q: v for q, v in full.items() if q != "lb_at"}, st={"wf": full["st"]["wf"]}, of={"wf": full["of"]["wf"]}, stops={"with": k, "n": k}, tool="older tool")
+    how, got = post(one)
+    assert how == "store" and set(got["st"]) == {"wf"} and got["tool"] == S.TOOL
+    short = _payload(p[:24], [None] + r[1:24])
+    save(lb=short)                                                                   # a new run: the lockbox comes first and misses a stop
+    assert post({"state": "refused"})[1]["state"] == "refused"
+    wide = _payload(p[:24], [r[0] * 2] + r[1:24])
+    for pl in (dict(lb=wide), dict(wf=none(wf), lb=wide)):                           # the lockbox list has another stop: its part alone is new
+        save(**pl)
+        got = post(full)[1]
+        assert got["st"]["wf"] == full["st"]["wf"] and got["of"]["lb"] == trades_id(wide["trades"]) and set(got["st"]) == {"wf", "lb"}
     p2 = [p[0] + 1.0] + p[1:]
-    for old in (full, {k: v for k, v in full.items() if k != "of"}):
-        box["doc"] = json.loads(json.dumps(old))
-        save(none(_payload(p2, r)), none(lb))
-        post()
-        assert box["doc"]["state"] == "refused"
-        box["doc"] = json.loads(json.dumps(old))
-        save(wf, none(_payload([q[0] + 1.0] + q[1:], rq)))
-        post()
-        assert box["doc"]["state"] == "built" and box["doc"]["st"] == {"wf": full["st"]["wf"]}
-        box["doc"] = json.loads(json.dumps(old))
-        save(_payload(p, [v * 2 for v in r]), none(lb))                       # the walk-forward list has other stops now
-        post()
-        assert set(box["doc"]["st"]) == {"wf"} and box["doc"]["st"]["wf"] != full["st"]["wf"]
-    # a table that itself misses a stop never stays
-    box["doc"] = dict(full, stops=dict(full["stops"], **{"with": full["stops"]["n"] - 1}))
-    save(none(wf), none(lb))
-    post()
-    assert box["doc"]["state"] == "refused"
+    save(wf=wf, lb=none(_payload(p2[:24], r[:24])))
+    assert post(full)[1]["st"] == {"wf": full["st"]["wf"]}
+    save(wf=none(_payload(p2, r)), lb=none(lb))
+    assert post(full)[1]["state"] == "refused"
+    save(wf=none(wf), lb=none(_payload(p2[:24], r[:24])))                            # nothing new at all, one part of the old one goes
+    how, got = post(full)
+    assert how == "store" and got["st"] == {"wf": full["st"]["wf"]}
+    save(wf=none(wf), lb=none(lb))
+    assert post(dict(full, stops=dict(full["stops"], **{"with": full["stops"]["n"] - 1})))[1]["state"] == "refused"   # a stand-in stop in it
 
 
 def test_stored_reads_firestore_without_a_pc_store(monkeypatch):

@@ -11,11 +11,10 @@ PER RUN (BUILD):
   then the sizing sweep (tools/sizing_sweep.py) and the small doc runs/<id>/series/sizing is ADDED.
 PER RUN (SWEEP): the series in --series-in are swept as they are (a missing LB is built).
 
-WRITES: only runs/<id>/series/sizing. Default = add. A sizing doc that is there is replaced only when (1) the new one
-was made from the trade lists SAVED for the run now (their trades_id) and the old one was not, (2) it covers more
-stretches than the old one (e.g. the walk-forward too, not only the lockbox), or (3) with --replace-refused: a 'refused'
-doc by a SIZED one (never by another refused doc). In all three a doc made from another copy of a saved list is kept
-out: with every stop saved the list must be the same one, with stops missing it must hold the same trades.
+WRITES: only runs/<id>/series/sizing. Nothing there: added. Else tools/sizing_sweep.py settle() decides for the walk-forward
+and the lockbox part alone: a part stays while it belongs to the trade list SAVED for the run now (trades_id; a list that
+misses stops: the same trades), and gives way to one that does. A part made from another copy is never taken. A refused doc
+gives way to a sized one, never to another refused one.
 Where: --snapshot given (a PC without the store, e.g. the desktop) -> Firestore; else the PC store (the Razer: the
 store is the master, Firestore follows). --no-store writes nothing. No run doc, series doc, master or registry write.
 
@@ -26,10 +25,10 @@ RUNS FROM ANY CLONE (the desktop's D: checkout): the tool finds its own checkout
   --snapshot          a runs_snapshot.db (copied into --out; the LB reads run docs from it, the PC store untouched)
 
     python tools/sizing_backfill.py --runs 335,443 --dry
-    python tools/sizing_backfill.py --runs <ids> --out <folder holding series\> --sweep-only --replace-refused
+    python tools/sizing_backfill.py --runs <ids> --out <folder holding series\> --sweep-only
         (the Razer's store step for a desktop pass run with --no-store: the PC store stays the master)
     python tools/sizing_backfill.py --runs <pack>\runs.json --snapshot <pack>\runs_snapshot.db --out D:\sz\out ^
-           --replay-wt D:\EdgeLog\replay_wt --return-dir "I:\My Drive\EdgeLog-data\jobs_out\<job>" --replace-refused
+           --replay-wt D:\EdgeLog\replay_wt --return-dir "I:\My Drive\EdgeLog-data\jobs_out\<job>"
 --runs: comma ids, or a json {"runs": [{"run", "cls": BUILD|SWEEP, "fam", "strategy"}]} (or a plain id list).
 Every run's outcome is one line in OUT/results.jsonl (a restart skips runs already there); OUT/progress.json after
 each run; both plus series / logs copied to --return-dir. At most --streams (1 or 2) replays at once.
@@ -88,44 +87,18 @@ def wf_needs_stops(path):
     return bool(pl.get("engine_root")) and not pl.get("risk_n") and any(v is None for v in r)
 
 
-def decide_store(existing, doc, replace_refused, saved=None):
-    """-> 'add' | 'replace' | 'keep': add when nothing is there; replace a REFUSED doc by a SIZED one only with
-    --replace-refused; replace a doc made from an older trade list only by one made from the lists saved for the run
-    now. saved() -> {"wf": id, "lb": id} of those lists as Store.saved_ids names them. Whatever the reason to replace: a doc
-    made from another copy than a saved list never replaces anything (12-24 review)."""
+def decide_store(existing, doc, saved):
+    """-> the table to write, or None = leave what is there. Nothing there: the new one. A refused read replaces nothing. Else
+    sizing_sweep.settle decides part by part, with saved() -> {"wf": name, "lb": name} of the lists saved for the run."""
+    from tools.sizing_sweep import settle
     if existing is None:
-        return "add"
-    was, now = existing.get("of") or {}, (doc or {}).get("of") or {}
-    have, new = set(existing.get("st") or {}), set((doc or {}).get("st") or {})
-    from augur_engine.risk_sizing import same_trades
-    sized = (doc or {}).get("state") != "refused"
-    up = replace_refused and existing.get("state") == "refused" and sized
-    # an LB-only read (written by the IS / LB series step before the WF replay existed) is replaced by a read that
-    # also covers WF: owner 12-13, runs 595-600 kept a 1F with no walk-forward because the full read was 'left alone'
-    wider = existing.get("state") != "refused" and sized and have < new
-    newer = bool(saved and now and have <= new and any(was.get(k) != v for k, v in now.items()))
-    if not (up or wider or newer):
-        return "keep"
-    ids = (saved() or {}) if saved and now else {}
-    for k, v in now.items():
-        i = ids.get(k)
-        if i and not (same_trades(v, i) if i.endswith("-") else v == i):
-            return "keep"
-    return "replace" if up or wider or all(ids.get(k) == v for k, v in now.items()) else "keep"
-
-
-def list_name(d):
-    """The name of a saved list, worked out from its trades (lists saved before 12-24 carry none). A list that misses a stop
-    gives "<trades>-": a table can only come from another replay of the same trades. None = no list, or not known."""
-    from augur_engine.risk_sizing import trades_id
-    d = d or {}
-    tr = d.get("trades") or {}
-    if tr.get("p"):
-        r = tr.get("r") or []
-        i, full = trades_id(tr), len(r) == len(tr["p"]) and all(v is not None and float(v) > 0 for v in r)
-    else:                                       # a list saved in parts: its head carries the name and the counts
-        i, full = d.get("trades_id"), (d.get("risk_n") or 0) >= (d.get("n_trades") or 0)
-    return i if full or not i else i.split("-")[0] + "-"
+        return doc
+    if (doc or {}).get("state") == "refused":
+        return None
+    if existing.get("of") and existing["of"] == (doc or {}).get("of") and existing.get("state") == "built":
+        return None                             # made from the same lists
+    got = settle(existing, doc, saved() or {})
+    return None if got is existing else got
 
 
 class Store:
@@ -133,8 +106,8 @@ class Store:
     store via tools.fs_mirror, merge=False) or None (nothing). lists = the folder of the SAVED walk-forward lists (never
     this tool's own OUT/series, which main() makes the series folder of everything it starts)."""
 
-    def __init__(self, kind, replace_refused, lists=RUN_SERIES):
-        self.kind, self.replace, self.lists = kind, replace_refused, lists
+    def __init__(self, kind, lists=RUN_SERIES):
+        self.kind, self.lists = kind, lists
         self.db = None
         if kind == "firestore":
             from tools import run_trades_series as T
@@ -142,6 +115,7 @@ class Store:
 
     def saved_ids(self, rid):
         """list_name of the walk-forward and lockbox lists saved for the run (None where there is none)."""
+        from tools.sizing_sweep import list_name
         out = {}
         if self.kind == "pc":
             from tools import fs_mirror as M
@@ -150,11 +124,13 @@ class Store:
                 out["lb"] = list_name(M.get(con, "runs/%s/series/lb" % rid))
             finally:
                 con.close()
-            try:                                # the walk-forward list is not in the PC store: its file is the copy
-                with open(os.path.join(self.lists, "%s_wf.json" % rid), encoding="utf-8") as fh:
-                    out["wf"] = list_name(json.load(fh))
-            except (OSError, ValueError):
-                out["wf"] = None
+            for k in ("wf", "lb"):              # the walk-forward list is never in the PC store, 15 lockbox lists are not either
+                if not out.get(k):
+                    try:
+                        with open(os.path.join(self.lists, "%s_%s.json" % (rid, k)), encoding="utf-8") as fh:
+                            out[k] = list_name(json.load(fh))
+                    except (OSError, ValueError):
+                        out[k] = None
             return out
         from tools.fs_mirror import UID
         col = self.db.collection("users").document(UID).collection("runs").document(str(rid)).collection("series")
@@ -171,11 +147,12 @@ class Store:
             from tools import fs_mirror as M
             con = M.connect()
             try:
-                act = decide_store(M.get(con, path), doc, self.replace, lambda: self.saved_ids(rid))
-                if act == "keep":
+                old = M.get(con, path)
+                doc = decide_store(old, doc, lambda: self.saved_ids(rid))
+                if doc is None:
                     return "exists - left alone"
                 M.put(con, path, doc, "sizing_backfill", merge=False)
-                return ("ADDED " if act == "add" else "REPLACED ") + path + " (PC store)"
+                return ("ADDED " if old is None else "REPLACED ") + path + " (PC store)"
             finally:
                 con.close()
         from tools.fs_mirror import UID
@@ -188,9 +165,8 @@ class Store:
             if not ("exist" in str(e).lower() or type(e).__name__ in ("AlreadyExists", "Conflict")):
                 return "store FAILED %s: %s" % (type(e).__name__, str(e)[:200])
         snap = ref.get()
-        act = decide_store(snap.to_dict() if getattr(snap, "exists", False) else None, doc, self.replace,
-                           lambda: self.saved_ids(rid))
-        if act != "replace":
+        doc = decide_store(snap.to_dict() if getattr(snap, "exists", False) else None, doc, lambda: self.saved_ids(rid))
+        if doc is None:
             return "exists - left alone"
         ref.set(doc)
         return "REPLACED " + path
@@ -297,7 +273,7 @@ def main(argv=None):
     ap.add_argument("--tape-dirs", default=None, help="extra dated-tape folders, os.pathsep list (EDGELOG_TAPE_DIRS)")
     ap.add_argument("--allow-gap-tape", action="store_true", help="LB: pass --allow-gap-tape to run_is_series.py")
     ap.add_argument("--replace-refused", action="store_true",
-                    help="replace an existing REFUSED sizing doc with a SIZED one (default: add only)")
+                    help="accepted for old commands; a refused doc is always replaced by a sized one that fits the saved lists")
     ap.add_argument("--no-store", action="store_true", help="write no sizing doc anywhere (local json only)")
     ap.add_argument("--sweep-only", action="store_true",
                     help="no replay: sweep + store from the series already in OUT/series (e.g. a desktop pass's "
@@ -358,7 +334,7 @@ def main(argv=None):
     sys.path.insert(0, ROOT)
     from tools import sizing_sweep as S
     kind = None if a.no_store else ("firestore" if a.snapshot else "pc")
-    store = Store(kind, a.replace_refused, lists)
+    store = Store(kind, lists)
     ret = a.return_dir
     prog = {"started": now(), "total": len(runs), "done": len(done), "running": {}, "counts": {}}
     q = queue.Queue()
