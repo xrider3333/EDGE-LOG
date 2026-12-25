@@ -254,7 +254,7 @@ def test_the_sweep_shows_every_setting_somewhere():
 
 def test_newer_days_coming_in_keep_the_view():
     # mcFwd appends newer days with keep 'shift' and k === 0: no range was set, the library cut its offset at the old bar count
-    assert "if(k>0||(k===0&&P.bars.length>nBars)){mcRange(P,lr.from+k,lr.to+k);if(onLat)P.latAt=P.rangeAt;}}" in HTML
+    assert "if(k>0||(k===0&&P.bars.length>nBars)){mcRange(P,lr.from+k,lr.to+k,{n:nBars,from:lr.from,to:lr.to});if(onLat)P.latAt=P.rangeAt;}}" in HTML
     i = HTML.index("const mcDraw0=(P,keep)=>")
     blk = HTML[i:i + 3000]
     assert blk.index("nBars=(P.bars||[]).length") < blk.index("P.bars=P.all")
@@ -483,3 +483,14 @@ def test_newest_wins_over_a_day_still_being_read():
     assert "if(Q.jumpD&&Q.rT==null){Q.jumpTok=(Q.jumpTok||0)+1;Q.jumpD=null;mcMsg(Q);}" in fn
     assert "if(k==='x'){MC.cnGoN=(MC.cnGoN||0)+1;" in fn                          # and over a trade or note click still waiting for its bars
     assert "Q.kpTok=(Q.kpTok||0)+1;" in fn                                        # and over a view an interval change wanted to keep
+
+
+def test_a_held_view_keeps_its_empty_room():
+    i = HTML.index("const mcRange=(P,f,t,room)=>{")
+    fn = HTML[i:i + 1100]
+    assert "fw=!!room&&n<room.n&&n-1>=f+(t-f)/3&&n-1<=t" in fn and "hold=!!room&&room.n>0&&(n>=room.n||fw)" in fn   # fewer bars (replay): held while the last one is in view
+    assert "if(t-f>=n+10&&!hold)" in fn and "if(t>n+mR)" in fn and "if(f<-mL)" in fn
+    j = HTML.index("const mcDraw0=(P,keep)=>{")
+    dr = HTML[j:j + 14000]
+    assert "mcRange(P,lr.from+k,lr.to+k,{n:nBars,from:lr.from,to:lr.to})" in dr
+    assert "if(keep==='stay'&&lr){const k=first==null?0:Math.max(0,P.bars.findIndex(b=>b.time>=first));mcRange(P,lr.from+k,lr.to+k,{n:nBars" in dr

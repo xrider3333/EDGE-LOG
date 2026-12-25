@@ -3,7 +3,7 @@
 // alerts are told on a chart with the newest bars only; one that sits on a past day is silent by design (v98.37)
 T.toNewest=async function(){const P=E('MC.P')[E('MC.act')];E('mcNav')(P,'x');await T.wait(400);await T.ready(60000);for(let k=0;k<100&&(P.busy||P.pend);k++)await T.wait(100);if(P.jumped)throw new Error('the chart did not go back to the newest bars');};
 const TFM=tf=>{const n=E('TFMIN')[tf]||0;return n>=1&&n<1440;};
-T.sweepA=function(cfg){window._S={step:'start',r:{},eth:cfg.eth,tf:cfg.tf};const R=window._S.r;const step=async(name,fn)=>{window._S.step=name;const t0=Date.now();try{R[name]=await fn();}catch(e){R[name]={bad:['STOPPED '+String(e&&e.stack||e).slice(0,300)]};}R[name+'_ms']=Date.now()-t0;};
+T.sweepA=function(cfg){window._S={step:'start',r:{},eth:cfg.eth,tf:cfg.tf};const R=window._S.r;const step=async(name,fn)=>{if(window._S.dead)return;window._S.step=name;const t0=Date.now();{let up=false;for(let k=0;k<6&&!up;k++){try{up=(await fetch('/_t/stub.js?'+t0+k)).ok;}catch(e){}if(!up)await T.wait(5000);}if(!up){window._S.dead=name;R[name]={bad:['THE TEST SERVER IS DOWN: pass void from here']};return;}}try{R[name]=await fn();}catch(e){R[name]={bad:['STOPPED '+String(e&&e.stack||e).slice(0,300)]};}R[name+'_ms']=Date.now()-t0;};
   return T.bg('sw',async()=>{const e0=window._errs.length;
     await T.tradesReal();
     await step('lay0',async()=>{const o=await T.laySweep([cfg.lay||'1']);return o;});
@@ -67,6 +67,7 @@ T.sweepA=function(cfg){window._S={step:'start',r:{},eth:cfg.eth,tf:cfg.tf};const
     await step('alb',async()=>{await T.toNewest();const o=await T.alertBatch();await T.go(cfg.sym,cfg.tf,cfg.bar);if(o.n<16)o.bad.push('only '+o.n+' alert cases ran');return o;});
     await step('rtt',async()=>{const o=await T.rtTrades();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('rps',async()=>{const o=await T.replayStudies({on:[[cfg.sym,TFM(cfg.tf)?cfg.tf:'5m'],['NQ','15m']]});if(o.n<80)o.bad.push('only '+o.n+' studies');const z=await T.replayStudies({keys:['ma'],on:[['NQ','5m']],late:3600});if(!z.bad.length)o.bad.push('the check itself sees nothing');await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
+    await step('room',async()=>{const o=await T.roomRight();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('ndr',async()=>{await T.laySweep(['1']);E('mcAct')(0);const o=await T.newestDuringRead();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('cmp',async()=>{const o=await T.cmpStep();if(o.n<3000)o.bad.push('only '+o.n+' checks');await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('wl',async()=>{const o=await T.wlStep();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
