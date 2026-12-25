@@ -8581,35 +8581,48 @@ function _reMorphOn(root,src){
 function _reMorphWrite(content,html){try{
   const oldS=window._reSrc,live=window._reSrcRoot;
   if(window._reNoMorph||activeTab!=='augur'||augurSub!=='cmp2'||html.indexOf('data-rexp="1"')<0){if(oldS)_reMorphOff();return false;}
-  const T=document.createElement('template');T.innerHTML=html;const F=T.content,kids=Array.from(F.childNodes);
+  // a redraw has always put a lit row and an active chart back to rest
+  if(oldS&&live){if(window._reHLLit&&window._reHLLit.size&&window._reSetHL)Array.from(window._reHLLit).forEach(k=>window._reSetHL(k,false));
+    if(window._reChartCur&&window._reChartDisarm)window._reChartDisarm(window._reChartCur);}
+  const own=new Set(window._reMOr||[]),up=new Set();if(window._reMO)window._reMO.takeRecords().forEach(r=>own.add(r.target));
+  own.forEach(n=>{for(let x=n;x&&x!==content&&!up.has(x);x=x.parentNode)up.add(x);});
+  // (speed 12-25) A CHART THAT READS THE SAME AS LAST TIME IS NOT READ AGAIN: its source (2/3 of the page) is left out of the parse, the chart on the page and its
+  //   parsed source stay. Only when the very same text was drawn last time and nothing inside the chart was changed on the page since
+  const CB='[data-rechartbox]',ch=window._reChartStr||'';let skA=null,skB=null,src=html;
+  if(oldS&&live&&live.parentNode===content&&ch.length>2000&&window._reChartWas===ch){const lb=live.querySelector(CB),i=html.indexOf(ch);skA=oldS.querySelector(CB);
+    if(skA&&lb&&!up.has(lb)&&i>0)src=html.slice(0,i)+'<i data-resame="1"></i>'+html.slice(i+ch.length);else skA=null;}
+  const T=document.createElement('template');T.innerHTML=src;
+  if(skA){const m=T.content.querySelector('i[data-resame]');skB=m&&m.parentNode;
+    if(skB&&skB.matches&&skB.matches(CB)&&skB.childNodes.length===1)m.remove();else{skA=skB=null;T.innerHTML=html;}}
+  window._reChartWas='';   // known again only when this draw is through
+  const F=T.content,kids=Array.from(F.childNodes);
   const nu=kids.filter(n=>n.nodeType===1&&n.getAttribute('data-rexp')==='1')[0];
   if(!nu){_reMorphOff();return false;}
   if(!oldS||!live||live.parentNode!==content){const c=document.importNode(F,true),i=kids.indexOf(nu),r=c.childNodes[i];
-    content.replaceChildren(c);_reMorphOn(r,nu);return true;}
-  // a redraw has always put a lit row and an active chart back to rest
-  if(window._reHLLit&&window._reHLLit.size&&window._reSetHL)Array.from(window._reHLLit).forEach(k=>window._reSetHL(k,false));
-  if(window._reChartCur&&window._reChartDisarm)window._reChartDisarm(window._reChartCur);
-  const own=new Set(window._reMOr),up=new Set();window._reMO.takeRecords().forEach(r=>own.add(r.target));
-  own.forEach(n=>{for(let x=n;x&&x!==content&&!up.has(x);x=x.parentNode)up.add(x);});
+    content.replaceChildren(c);_reMorphOn(r,nu);window._reChartWas=ch;return true;}
   // a table whose columns the reader has moved is one piece: its heading and its rows are re-ordered together
   let moved=false;try{const a=JSON.parse(localStorage.getItem('augurPrefs')||'{}').rxColOrd;moved=Array.isArray(a)&&a.length>0;}catch(_e){}
-  const go=(x,a,b)=>{
-    const same=a.isEqualNode(b);if(same&&!up.has(x))return;
+  const attrs=(x,a,b)=>{const an=a.attributes,bn=b.attributes;
+    for(let i=0;i<an.length;i++)if(!b.hasAttribute(an[i].name))x.removeAttribute(an[i].name);
+    for(let i=0;i<bn.length;i++)if(a.getAttribute(bn[i].name)!==bn[i].value)x.setAttribute(bn[i].name,bn[i].value);};
+  let kept=!skA;const go=(x,a,b)=>{
+    if(skA&&b===skB){if(a!==skA||x.nodeType!==1)throw new Error('chart moved');attrs(x,a,b);while(a.firstChild)b.appendChild(a.firstChild);kept=true;return;}
+    const same=!(skB&&!kept&&b.contains(skB))&&a.isEqualNode(b);if(same&&!up.has(x))return;
     if(x.nodeType===3&&b.nodeType===3){if(x.data!==b.data)x.data=b.data;return;}
     if(x.nodeType===1&&!own.has(x)&&x.nodeName===a.nodeName&&a.nodeName===b.nodeName&&x.nodeName!=='TR'&&!(moved&&x.nodeName==='TABLE')   // a row is one piece too: its figures are coloured after it is drawn
       &&x.childNodes.length===a.childNodes.length&&a.childNodes.length===b.childNodes.length){
-      if(!same){const an=a.attributes,bn=b.attributes;
-        for(let i=0;i<an.length;i++)if(!b.hasAttribute(an[i].name))x.removeAttribute(an[i].name);
-        for(let i=0;i<bn.length;i++)if(a.getAttribute(bn[i].name)!==bn[i].value)x.setAttribute(bn[i].name,bn[i].value);}
+      if(!same)attrs(x,a,b);
       const xc=Array.from(x.childNodes),ac=Array.from(a.childNodes),bc=Array.from(b.childNodes);
       for(let i=0;i<xc.length;i++)go(xc[i],ac[i],bc[i]);return;}
+    // a part drawn new around a chart that was left out of the parse gets the chart's source back first
+    if(skB&&!kept&&b.contains(skB)){while(skA.firstChild)skB.appendChild(skA.firstChild);kept=true;}
     const n=document.importNode(b,true);x.parentNode.replaceChild(n,x);if(x===live)window._reSrcRoot=n;};
-  go(live,oldS,nu);const root=window._reSrcRoot;
+  go(live,oldS,nu);if(!kept)throw new Error('chart not placed');const root=window._reSrcRoot;
   const i=kids.indexOf(nu);Array.from(content.childNodes).forEach(n=>{if(n!==root)content.removeChild(n);});
   kids.forEach((n,k)=>{if(k<i)content.insertBefore(n,root);else if(k>i)content.appendChild(n);});
   root.querySelectorAll('input,textarea').forEach(e=>{if(e.value!==e.defaultValue)e.value=e.defaultValue;if(e.checked!==e.defaultChecked)e.checked=e.defaultChecked;});
   root.querySelectorAll('select').forEach(e=>{const o=Array.from(e.options),d=o.filter(q=>q.defaultSelected)[0]||o[0];if(d&&!d.selected)d.selected=true;});
-  _reMorphOn(root,nu);window._reMorphN=(window._reMorphN||0)+1;return true;
+  _reMorphOn(root,nu);window._reChartWas=ch;window._reMorphN=(window._reMorphN||0)+1;return true;
 }catch(e){console.warn('[explore] partial redraw fell back',e);_reMorphOff();return false;}}
 // see the PARTIAL REDRAW note where RESULTS writes its page: returns false (caller writes the page as before) unless it could keep the run list
 function _rsMorphWrite(content,html){try{
@@ -53560,6 +53573,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _reChartBody=_reNoneMsg?('<div data-renone="1" style="border:1px dashed var(--border);padding:44px 20px;text-align:center;color:var(--text4);font-size:10.5px;line-height:1.9">'+_reEsc(_reNoneMsg)+'</div>'):(_reCfgStateOn?_reCfgState:
           (_reChartAllOn?_reAllCharts():
           (_reLatOn?_reLatAll(_reItems):(_reRadOn?_reRadAll(_reItems):(_reParOn?_reParAll(_reItems):_reChartAll(_reItems,_reComAll))))));
+        window._reChartStr=_reChartBody;   // for _reMorphWrite: the chart's source on its own
         // the zoom redraws the WHOLE chart box, so on ALL it has to rebuild all four or the
         //   other three would vanish the first time the scatter is zoomed.
         if(!_reCfgStateOn&&_reChartAllOn)window._reChartRedo=_reAllCharts;
