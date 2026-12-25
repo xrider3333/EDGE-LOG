@@ -245,7 +245,7 @@ def test_the_method_belongs_to_the_settings_not_to_who_asked_first(tmp_path, fir
 
 
 def test_the_same_question_is_answered_from_memory(tmp_path):
-    """Same settings in another order, with an unset one or as a numpy number: no second test. And running the file does
+    """Same settings in another order or as a numpy number: no second test. And running the file does
     not change the hash of its code (it did: marshal marks an object once more when somebody else holds it)."""
     from augur_engine.strategies import load_strategy
     p = tmp_path / "FLATSTOP_3_0.py"
@@ -255,7 +255,7 @@ def test_the_same_question_is_answered_from_memory(tmp_path):
     sha = R._module_code_sha(mod)
     a = R.plan_for(mod, arr, str(p), {"flat": 2.5, "pct": 0.00043})["tests"]
     held = [mod.run_backtest.__code__, mod.run_backtest.__code__.co_consts, mod.run_backtest.__code__.co_names]
-    for q in ({"pct": 0.00043, "flat": 2.5}, {"pct": 0.00043, "flat": np.float64(2.5), "side": None},
+    for q in ({"pct": 0.00043, "flat": 2.5}, {"pct": 0.00043, "flat": np.float64(2.5)},
               {"flat": 2.5, "pct": 0.00043, "roll_treatment": "auto", "return_levels": True}):
         assert R.plan_for(mod, arr, str(p), q)["tests"] is a
     assert R._module_code_sha(mod) == sha and len(R._CLASS_CACHE) == 1 and held
@@ -285,7 +285,82 @@ def test_a_long_array_setting_counts_with_all_its_values():
     key = lambda v: R._settings_key({"levels": v})
     assert key(a) != key(b) and key(a) == key(a.copy())
     assert key(pd.Series(a)) != key(pd.Series(b)) and key(np.array(["a", None], dtype=object)) != key(np.array(["b", None], dtype=object))
-    assert R._settings_key({"x": np.int64(3), "y": None}) == R._settings_key({"x": 3})
+    assert key([a]) != key([b]) and key({"up": a}) != key({"up": b}) and key((1, [a])) == key((1, [a.copy()]))
+    day = pd.date_range("2024-01-01", periods=5000)
+    assert key(pd.Series(a, day)) != key(pd.Series(a, day + pd.Timedelta(days=366)))
+    assert key(pd.DataFrame({"x": a})) != key(pd.DataFrame({"y": a})) and key(pd.DataFrame({"x": a})) == key(pd.DataFrame({"x": a}))
+    assert R._settings_key({"x": np.int64(3), "y": {"b": 1, "a": 2}}) == R._settings_key({"y": {"a": 2, "b": 1}, "x": 3})
+
+
+def test_a_setting_given_as_none_is_not_a_setting_left_out(tmp_path):
+    """The engine hands None on to the file, so a file whose default is something else runs another rule with it."""
+    from augur_engine.strategies import load_strategy
+    p = tmp_path / "FLATSTOP_7_0.py"
+    p.write_text(FLAT.replace("flat=0.0", "flat=2.5"), encoding="utf-8")
+    mod, arr = load_strategy(str(p)), _arrays("db_noadj_rth")
+    for order in (({}, {"flat": None}), ({"flat": None}, {})):
+        R._CLASS_CACHE.clear()
+        assert [R.plan_for(mod, arr, str(p), q)["method"] for q in order] == ["ratio" if q else "raw" for q in order]
+
+
+def _market(monkeypatch, arr):
+    """Every loader of the engine hands out these arrays."""
+    from api import blotter
+    from augur_engine import ai, auto, data, engine, optimize
+    for m in (ai, auto, data, engine, optimize, blotter):
+        monkeypatch.setattr(m, "find_master", lambda *a, **k: dict(arr["meta"], id=None))
+        monkeypatch.setattr(m, "load_master_arrays", lambda *a, **k: dict(arr))
+
+
+@pytest.mark.parametrize("flats", [[0.0, 2.5], [2.5, 0.0]])
+def test_a_grid_job_and_what_is_replayed_from_its_winner_read_the_same_prices(tmp_path, monkeypatch, flats):
+    """Through process_job and _persist_run: the grid asks with its FIRST combination and another one wins. The curve, the
+    roll stamp and the saved trade list must be those of the grid's own prices, not of what the winner alone would get. The
+    file stays out after a gap of 0.1 pct: raw prices show the contract step as one, ratio prices do not (14 trades or 15)."""
+    from unittest import mock
+    from api import blotter as BL
+    from api import runner as RN
+    from augur_engine.strategies import load_strategy
+    arr = _arrays("db_noadj_rth")
+    p = tmp_path / "FLATSTOP_6_0.py"
+    win = flats[1]                                             # the second combination wins: the others' trades lose a point each
+    p.write_text(FLAT.replace("float(close[a + 77] - close[a])",
+                              "float(close[a + 77] - close[a]) - (0.0 if flat == %r else 1e4)" % win)
+                 .replace("> pct and", "> pct and (not a or abs(open_[a] / close[a - 1] - 1) < 0.001) and"), encoding="utf-8")
+    _market(monkeypatch, arr)
+    R._CLASS_CACHE.clear()
+    mod = load_strategy(str(p))
+    alone = {q: R.plan_for(mod, arr, str(p), {"flat": q, "pct": 0.00043})["method"] for q in flats}
+    assert alone == {0.0: "ratio", 2.5: "raw"}
+    job = dict(type="grid", strategy=str(p), instrument="NQ", timeframe=arr["meta"]["timeframe"], session="rth",
+               grid={"flat": flats, "pct": [0.00043]}, cost_pts=0.5, min_trades=1, mult=20, dsr=False, mc_sims=0,
+               regime=False, neighbors=False, ensemble=False, context=False)
+    out = RN.process_job(job)
+    res = out["result"]
+    assert res["best_params"]["flat"] == win and res["method_params"] == {"flat": flats[0], "pct": 0.00043}
+    assert res["best"]["num_trades"] == {"ratio": 15, "raw": 14}[alone[flats[0]]]
+    q, saved, lists = RN.FirestoreQueue.__new__(RN.FirestoreQueue), [], []
+    q.db = mock.MagicMock()                                                    # nothing is written anywhere
+    monkeypatch.setattr(RN, "shrink_to_fit", lambda doc, **k: saved.append(doc) or doc)
+    monkeypatch.setattr(BL, "write_csv", lambda rows, *a, **k: lists.append(rows))
+    for name, val in (("_next_run_id", 7), ("_assign_family", ("X", 1)), ("_master_of", None), ("_data_fp_of", None)):
+        monkeypatch.setattr(RN.FirestoreQueue, name, lambda *a, _v=val, **k: _v)
+    said = []
+    q._persist_run("nobody", job, dict(res, equity=None), log=said.append)
+    doc, net = saved[0], res["best"]["total_pnl"]
+    stamp = doc["roll_stamp"]
+    assert ("ratio" if stamp.get("signal_method") == "ratio" else "raw") == alone[flats[0]], stamp
+    assert _last(doc["equity"]) == pytest.approx(net, abs=0.1), said
+    assert len(lists[0]) == res["best"]["num_trades"]
+    assert sum(r["pnl_pts"] for r in lists[0]) == pytest.approx(net, abs=0.1)
+    assert doc["method_params"] == res["method_params"] == T.method_settings(mod, arr, doc, doc["best_params"])
+
+
+def _last(curve):
+    c = curve
+    while isinstance(c, dict):
+        c = next(v for v in c.values() if isinstance(v, (list, dict)))
+    return c[-1][1] if isinstance(c[-1], (list, tuple)) else c[-1]
 
 
 def test_the_code_hash_is_the_same_in_a_new_process(tmp_path):
@@ -486,10 +561,16 @@ def test_the_saved_stamp_names_the_method_the_run_used(monkeypatch):
     seen, ran, q = [], [], RN.FirestoreQueue.__new__(RN.FirestoreQueue)
     monkeypatch.setattr(RN.ae, "run_backtest", lambda *a, **k: (seen.append(getattr(R._CTX, "method_params", None)),
                                                                 ran.append(k.get("params")))[0])
-    for kind in ("validate", "auto", "walkforward", "ai_optimize", "ai_evolve", "grid"):
+    for kind in ("validate", "auto", "walkforward", "backtest"):
         q._roll_stamp_of({"type": kind, "strategy": "X_1_0.py"}, {"best_params": {"flat": 2.5}})
         q._winner_equity({"type": kind, "strategy": "X_1_0.py"}, {"flat": 2.5})
-    assert seen == [{}] * 10 + [None] * 2
+    assert seen == [{}] * 6 + [None] * 2
+    del seen[:]
+    for kind in ("ai_optimize", "ai_evolve", "grid"):                          # these bring back what they asked with
+        q._roll_stamp_of({"type": kind, "strategy": "X_1_0.py"}, {"best_params": {"flat": 2.5}, "method_params": {"flat": 1.0}})
+        q._winner_equity({"type": kind, "strategy": "X_1_0.py"}, {"flat": 2.5}, {"flat": 1.0})
+    assert seen == [{"flat": 1.0}] * 6
+    del seen[:]
     # the trade list saved beside the run, and a gate run, which carries its settings on the job and not on the result
     got = []
     monkeypatch.setattr(BL, "champion_blotter", lambda *a, **k: got.append(getattr(R._CTX, "method_params", None)) or 1 / 0)
@@ -500,27 +581,52 @@ def test_the_saved_stamp_names_the_method_the_run_used(monkeypatch):
     q.db = mock.MagicMock()                                                    # nothing is written anywhere
     for kind in ("validate", "grid", "gate_validate"):
         job = {"type": kind, "strategy": "X_1_0.py", "instrument": "NQ", "params": {"flat": 2.5}}
-        q._persist_run("nobody", job, {"best_params": {"flat": 2.5}} if kind != "gate_validate" else {"gate_validate": {}},
-                       log=lambda *_a: None)
-    assert got == [{}, None, None]
-    assert seen == [{}, {}, None, None, None, None] and all(p == {"flat": 2.5} for p in ran)
+        q._persist_run("nobody", job, {"best_params": {"flat": 2.5}, **({"method_params": {}} if kind == "grid" else {})}
+                       if kind != "gate_validate" else {"gate_validate": {}}, log=lambda *_a: None)
+    assert got == [{}, {}, None]
+    assert seen == [{}, {}, {}, {}, None, None] and all(p == {"flat": 2.5} for p in ran)
     del ran[:]
     q._persist_run("nobody", dict(job, type="auto"), {"n_valid": 0}, log=lambda *_a: None)      # a search without a winner
     assert ran == [{}, {}]                                                      # borrows nothing from its job
 
 
-def test_the_rounds_of_an_ai_job_and_the_rows_of_an_overfit_check_share_one_method(monkeypatch):
-    from augur_engine import ai, data
+def test_the_rows_of_an_overfit_check_share_one_method(monkeypatch):
     from tools import pbo_probe as PP
     seen, ask = [], lambda *a, **k: seen.append(getattr(R._CTX, "method_params", None)) or 1 / 0
-    monkeypatch.setattr(ai, "find_master", ask)
-    monkeypatch.setattr(data, "find_master", ask)                                # ai_evolve imports it again inside
-    for fn in (ai.ai_optimize, ai.ai_evolve, ai.ai_optimize):                   # and a second job of the same kind
-        with pytest.raises(ZeroDivisionError):
-            fn("NQDIP_1_2.py", instrument="NQ")
     monkeypatch.setattr(PP, "run_backtest", ask)
     assert PP.month_rows([{"flat": 2.5}, {}], {}, [], "X_1_0.py", 0.0, "x") == []
-    assert seen == [{}] * 5 and getattr(R._CTX, "method_params", None) is None
+    assert seen == [{}] * 2 and getattr(R._CTX, "method_params", None) is None
+
+
+@pytest.mark.parametrize("kind", ["ai_optimize", "ai_evolve"])
+def test_all_rounds_of_an_ai_job_read_the_prices_its_first_combination_asks_for(tmp_path, monkeypatch, kind):
+    """Round 2 starts with a setting that would get another method, and the file's own default takes no trade at all, so
+    empty settings would leave it untested. A file the model rewrites asks anew, with its own first combination."""
+    from augur_engine import ai
+    p = tmp_path / "FLATSTOP_8_0.py"
+    code = FLAT.replace("pct=0.00043", "pct=0.5") + "DEFAULT_PARAMS = {'flat': {'default': 0.0}, 'pct': {'default': 0.5}}\n"
+    p.write_text(code, encoding="utf-8")
+    arr, real, seen = _arrays("db_noadj_rth"), R.plan_for, []
+    _market(monkeypatch, arr)
+
+    def spy(mod, arrays, name, params=None, *a, **k):
+        plan = real(mod, arrays, name, params, *a, **k)
+        seen.append((dict(R.asked_settings(params)), plan.get("method")))
+        return plan
+    monkeypatch.setattr(R, "plan_for", spy)
+    monkeypatch.setattr(ai, "validate_strategy_code", lambda c: (ai.load_strategy(str(p)), None))
+    edit = ', "code_edit": "%s"' % ("#" * 200) if kind == "ai_evolve" else ""
+    replies = ['{"next_ranges": {"flat": [2.5]}}', '{"next_ranges": {"flat": [2.5], "pct": [0.00043]}%s}' % edit, '{"stop": true}']
+    monkeypatch.setattr(ai, "call_llm", lambda *a, **k: (replies.pop(0), None))
+    R._CLASS_CACHE.clear()
+    kw = dict(save_dir=str(tmp_path)) if kind == "ai_evolve" else {}
+    first = {"flat": 0.0, "pct": 0.00043}
+    out = getattr(ai, kind)(str(p), instrument="NQ", grid={"flat": [0.0], "pct": [0.00043]}, n_rounds=3, min_trades=1, **kw)
+    assert len(out["rounds"]) == 3 and not any(r.get("error") or r.get("code_error") for r in out["rounds"]), out["rounds"]
+    assert out["method_params"] == first and getattr(R._CTX, "method_params", None) is None
+    n = 6 if kind == "ai_optimize" else 4                                       # a grid and its out-of-sample run per round
+    assert seen[:n] == [(first, "ratio")] * n
+    assert seen[n:] == ([] if kind == "ai_optimize" else [({"flat": 2.5, "pct": 0.00043}, "raw")] * 2)
 
 
 def test_a_stop_ties_when_the_trade_enters_at_the_open_of_the_switch_bar(tmp_path):

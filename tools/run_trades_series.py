@@ -226,8 +226,11 @@ def one_method(params):
 
 
 def method_settings(mod, arrays, doc, params):
-    """The settings a run's price method was found with. Its own - or none at all when the run's roll stamp names the
-    method that only empty settings give: an Auto-Validate asks once, with empty settings (12-24)."""
+    """The settings a run's price method was found with. A grid or AI run brings them (`method_params`, from 12-24 on). Else
+    its own - or none at all when the run's roll stamp names the method that only empty settings give: an Auto-Validate asks
+    once, with empty settings (12-24)."""
+    if isinstance(doc.get("method_params"), dict):
+        return doc["method_params"]
     said = (doc.get("roll_stamp") or {}).get("signal_method")
     for q in ((params, {}) if said else ()):
         try:

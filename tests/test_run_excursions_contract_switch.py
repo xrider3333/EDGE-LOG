@@ -93,6 +93,8 @@ def tape(monkeypatch):
     for m in (V, A, E, OP, D):
         monkeypatch.setattr(m, "find_master", lambda *a, **k: dict(MASTER))
         monkeypatch.setattr(m, "load_master_arrays", _load)
+    import augur_engine.context as CX
+    monkeypatch.setattr(CX, "_fetch_one", lambda ticker: None)                 # no VIX or rates from the internet
     monkeypatch.setattr(R, "registry_check", lambda meta: (None, None))
     monkeypatch.setenv("AUGUR_RESUME", "0")
 

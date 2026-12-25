@@ -17,7 +17,7 @@ import requests
 
 from .strategies import load_strategy, strategy_params
 from .data import find_master, load_master_arrays
-from .optimize import grid_from_preset, run_grid
+from .optimize import expand_grid, grid_from_preset, run_grid
 from .engine import run_backtest
 from .rolls import one_method
 
@@ -160,7 +160,12 @@ def _diagnostics(gr):
     return "\n".join(out) if out else "(no diagnostics this round)"
 
 
-@one_method()                       # the rounds are compared with each other: one price method for all of them
+def _first_of(grid):
+    """The first combination of a grid, as run_grid takes it. The rounds of an AI job are compared with each other, so all of
+    them, and the out-of-sample run of each winner, read the prices the first round's first combination asks for."""
+    return (expand_grid({k: (v[:1] if isinstance(v, (list, tuple)) else v) for k, v in grid.items()}) or [{}])[0]
+
+
 def ai_optimize(strategy, *, instrument=None, timeframe="5m", session="rth", source=None,
                 master=None, arrays=None, preset=None, grid=None, n_rounds=5,
                 provider="ollama", model=None, api_key=None, cost_pts=0.0,
@@ -182,18 +187,21 @@ def ai_optimize(strategy, *, instrument=None, timeframe="5m", session="rth", sou
     param_spec = {k: {kk: vv for kk, vv in v.items()
                       if kk in ("type", "min", "max", "step", "options")}
                   for k, v in dp.items()}
+    asked = _first_of(cur_grid)
 
     best = best_is = best_oos = best_metrics = None
     rounds = []
     for rnd in range(1, n_rounds + 1):
         if progress_cb:
             progress_cb(rnd - 1, n_rounds)
-        gr = run_grid(mod, arrays=is_arr, grid=cur_grid, cost_pts=cost_pts,
-                      min_trades=min_trades, top_n=8, workers=workers)
+        with one_method(asked):
+            gr = run_grid(mod, arrays=is_arr, grid=cur_grid, cost_pts=cost_pts,
+                          min_trades=min_trades, top_n=8, workers=workers)
         bp = gr.get("best_params")
         if not bp:
             rounds.append({"round": rnd, "error": "no valid configs in-sample"}); break
-        oos = run_backtest(mod, arrays=oos_arr, params=bp, cost_pts=cost_pts) or {}
+        with one_method(asked):
+            oos = run_backtest(mod, arrays=oos_arr, params=bp, cost_pts=cost_pts) or {}
         is_pnl = (gr.get("best") or {}).get("total_pnl", 0.0)
         oos_pnl = oos.get("total_pnl", 0.0)
         if best is None or oos_pnl > (best_oos if best_oos is not None else -1e18):
@@ -228,7 +236,7 @@ def ai_optimize(strategy, *, instrument=None, timeframe="5m", session="rth", sou
     return {"provider": provider, "model": model or DEFAULT_OLLAMA_MODEL,
             "n_rounds": len(rounds), "best_params": best, "best_is_pnl": best_is,
             "best_oos_pnl": best_oos, "best": best_metrics, "rounds": rounds,
-            "oos_split": oos_split, "bars": int(len(arrays["close"]))}
+            "method_params": asked, "oos_split": oos_split, "bars": int(len(arrays["close"]))}
 
 
 _AI_EVOLVE_SYSTEM = (
@@ -308,7 +316,6 @@ def _default_grid(mod):
             if isinstance(v, dict) and v.get("default") is not None}
 
 
-@one_method()
 def ai_evolve(strategy, *, instrument=None, timeframe="5m", session="rth", source=None,
               master=None, arrays=None, preset=None, grid=None, n_rounds=4,
               provider="ollama", model=None, api_key=None, cost_pts=0.0,
@@ -342,6 +349,7 @@ def ai_evolve(strategy, *, instrument=None, timeframe="5m", session="rth", sourc
         cur_grid = dict(grid) if grid else dict(grid_from_preset(mod, preset))
     except Exception:
         cur_grid = _default_grid(mod)
+    first = asked = _first_of(cur_grid)
 
     best = best_is = best_oos = best_metrics = None
     rounds = []
@@ -349,12 +357,16 @@ def ai_evolve(strategy, *, instrument=None, timeframe="5m", session="rth", sourc
     for rnd in range(1, n_rounds + 1):
         if progress_cb:
             progress_cb(rnd - 1, n_rounds)
-        gr = run_grid(mod, arrays=is_arr, grid=cur_grid, cost_pts=cost_pts,
-                      min_trades=min_trades, top_n=8, workers=1)
+        if asked is None:                           # a rewritten file: its own first combination
+            asked = _first_of(cur_grid)
+        with one_method(asked):
+            gr = run_grid(mod, arrays=is_arr, grid=cur_grid, cost_pts=cost_pts,
+                          min_trades=min_trades, top_n=8, workers=1)
         bp = gr.get("best_params")
         if not bp:
             rounds.append({"round": rnd, "error": "no valid configs in-sample"}); break
-        oos = run_backtest(mod, arrays=oos_arr, params=bp, cost_pts=cost_pts) or {}
+        with one_method(asked):
+            oos = run_backtest(mod, arrays=oos_arr, params=bp, cost_pts=cost_pts) or {}
         is_pnl = (gr.get("best") or {}).get("total_pnl", 0.0)
         oos_pnl = oos.get("total_pnl", 0.0)
         if best is None or oos_pnl > (best_oos if best_oos is not None else -1e18):
@@ -390,7 +402,7 @@ def ai_evolve(strategy, *, instrument=None, timeframe="5m", session="rth", sourc
                 evolved_file = f"{base}_evo_{int(time.time())}.py"
                 with open(os.path.join(save_dir, evolved_file), "w", encoding="utf-8") as f:
                     f.write(code_edit)
-                mod, cur_src = newmod, code_edit
+                mod, cur_src, asked = newmod, code_edit, None
                 cur_grid = _default_grid(mod)
                 rec["code_edit"] = str(prop.get("code_edit_summary", ""))[:160]
                 rec["evolved_file"] = evolved_file
@@ -406,5 +418,5 @@ def ai_evolve(strategy, *, instrument=None, timeframe="5m", session="rth", sourc
     return {"provider": provider, "model": model or DEFAULT_OLLAMA_MODEL, "mode": "evolve",
             "n_rounds": len(rounds), "best_params": best, "best_is_pnl": best_is,
             "best_oos_pnl": best_oos, "best": best_metrics, "rounds": rounds,
-            "evolved_file": evolved_file, "oos_split": oos_split,
+            "method_params": first, "evolved_file": evolved_file, "oos_split": oos_split,
             "bars": int(len(arrays["close"]))}

@@ -143,7 +143,8 @@ def run_grid(strategy, *, instrument=None, timeframe="5m", session="rth", source
     _sname = getattr(mod, "__file__", None) or str(strategy)
     if arrays.get("meta") is None and isinstance(master, dict):
         arrays = dict(arrays, meta=master)
-    _rplan = _R.plan_for(mod, arrays, _sname, (combos[0] if combos else {}))
+    _asked = _R.asked_settings(combos[0] if combos else {})      # one price method for the whole grid; who replays the winner asks alike
+    _rplan = _R.plan_for(mod, arrays, _sname, _asked)
     arrays = _R.apply_plan(arrays, _rplan)
     O, H, L, C = arrays["open"], arrays["high"], arrays["low"], arrays["close"]
     # MAE / MFE on RAW prices: the bound strategy re-prices entries to raw contract prices (owner note run 590, 12-13)
@@ -284,6 +285,7 @@ def run_grid(strategy, *, instrument=None, timeframe="5m", session="rth", source
         "dist": downsample_pnls([m.get("total_pnl", 0) for _, m in valid]),
         "points": downsample_points(_pts_full),
         "n_evaluated": len(valid),   # §7.10: true recorded-config count (n_combos is an estimate)
+        "method_params": _asked,
     }
     _rel = relationship_scores(_pts_full)   # Pearson / MI / PPS per param vs PnL (ROADMAP #24)
     if _rel:

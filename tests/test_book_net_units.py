@@ -40,7 +40,7 @@ def _persist(job, result):
     q._assign_family = lambda uid, s, is_book=False: (None, None)
     q._master_of = lambda job: None
     q._run_window = lambda job, result, mm: (job.get("date_from"), job.get("date_to"), 100)
-    q._winner_equity = lambda job, bp: None
+    q._winner_equity = lambda job, bp, asked=None: None
     q._persist_run("uid", job, result, log=lambda *a, **k: None)
     return saved
 

@@ -1310,19 +1310,31 @@ def declared_method(mod):
 
 
 def _settings_key(params):
-    """The settings as the method test reads them: set values only, in a fixed order, without the switch that only asks for
-    the stops beside the trades. They belong in the key because the
+    """The settings as the method test reads them, in a fixed order, without the switches that only ask for something beside
+    the trades. A setting given as None is not a setting left out: the engine hands None on. They belong in the key because the
     answer can change with them: NOISE_1_0 follows a constant scale with a band or ATR stop but not with a flat stop in
     points, GAPFADE_2_0 a constant shift only without its overnight filter (S4_METHOD_1224: 6 of 180 file / market pairs).
     Without them the first settings seen in a process decided for every later run of the file (#505: two methods)."""
     def one(v):
-        if getattr(v, "shape", ()):                         # repr shortens a long array: its content decides
+        if isinstance(v, dict):
+            return "{%s}" % ", ".join(sorted("%s: %s" % (one(k), one(x)) for k, x in v.items()))
+        if isinstance(v, (list, tuple, set, frozenset)):
+            w = [one(x) for x in v]
+            return "%s(%s)" % (type(v).__name__, ", ".join(sorted(w) if isinstance(v, (set, frozenset)) else w))
+        if getattr(v, "shape", ()):                         # repr shortens a long array: its content decides, and its labels
             a = np.asarray(v)
-            return "%s %s %s" % (a.shape, a.dtype, hashlib.sha256(
-                repr(a.tolist()).encode("utf-8") if a.dtype == object else a.tobytes()).hexdigest())
+            data = repr([one(x) for x in a.tolist()]).encode("utf-8") if a.dtype == object else a.tobytes()
+            return "%s %s %s %s" % (a.shape, getattr(v, "dtype", a.dtype), hashlib.sha256(data).hexdigest(),
+                                    [one(np.asarray(getattr(v, n))) for n in ("index", "columns") if hasattr(v, n)])
         return repr(v.item() if hasattr(v, "item") else v)
-    p = {str(k): v for k, v in dict(params or {}).items() if v is not None and k not in ("roll_treatment", "return_levels")}
+    p = {str(k): v for k, v in dict(params or {}).items() if k not in ("roll_treatment", "return_levels")}
     return repr(sorted((k, one(v)) for k, v in p.items()))
+
+
+def asked_settings(params=None):
+    """The settings the method test is asked with here: those of the `one_method` around the call, else `params`."""
+    asked = getattr(_CTX, "method_params", None)
+    return dict(params or {}) if asked is None else dict(asked)
 
 
 @contextlib.contextmanager
@@ -1347,8 +1359,7 @@ def invariance(mod, arrays, root, times, tf, params=None, strategy_name=None, wa
     shift test fails or `want_scale`. Cached per (file sha, settings, instrument, source, timeframe,
     window, the arrays' own fingerprint: a price file repaired in place keeps its window). Any failure scores both
     0.0 - toward the guard."""
-    asked = getattr(_CTX, "method_params", None)
-    params = params if asked is None else asked
+    params = asked_settings(params)
     meta = arrays.get("meta") or {}
     t_ = np.asarray(times, dtype="int64")
     key = (file_sha(strategy_name), _module_code_sha(mod), _settings_key(params),

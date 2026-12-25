@@ -1947,26 +1947,28 @@ class FirestoreQueue:
         return df, dt, days
 
     @staticmethod
-    def _method_as_the_run(job):
-        """A search and an Auto-Validate find their price method once, with empty settings (rolls.one_method). What is
-        replayed from the winner afterwards - its curve, its roll stamp, its trade list - must read the same prices."""
+    def _method_as_the_run(job, asked=None):
+        """A run finds its price method once (rolls.one_method): a search and an Auto-Validate with empty settings, a grid and
+        an AI job with their first combination, which the result brings back as `method_params` (= `asked`). What is replayed
+        from the winner afterwards - its curve, its roll stamp, its trade list - must read the same prices."""
         import contextlib
         from augur_engine import rolls as _R
-        return (_R.one_method() if job.get("type") in ("validate", "auto", "walkforward", "ai_optimize", "ai_evolve")
-                else contextlib.nullcontext())
+        if asked is None and job.get("type") in ("validate", "auto", "walkforward"):
+            asked = {}
+        return contextlib.nullcontext() if asked is None else _R.one_method(asked)
 
     @staticmethod
     def _ran_with(job, result):
         """The settings a finished run used. Only a gate run brings none back: it ran the ones in its job."""
         return result.get("best_params") or (job.get("params") if job.get("type") == "gate_validate" else None)
 
-    def _winner_equity(self, job, best_params):
+    def _winner_equity(self, job, best_params, asked=None):
         """Re-run the winning config once (return_trades) and build a downsampled equity
         curve so Results shows the sparkline + curve. Fail-safe -> None on any error."""
         try:
             from augur_engine import history as _H
             cost = float(job.get("cost_pts", 0) or 0)
-            with self._method_as_the_run(job):
+            with self._method_as_the_run(job, asked):
                 bt = ae.run_backtest(
                     job["strategy"], instrument=job.get("instrument"),
                     timeframe=job.get("timeframe", "5m"), session=job.get("session", "rth"),
@@ -2014,7 +2016,7 @@ class FirestoreQueue:
         if job.get("type") == "book" or not job.get("strategy"):
             return None
         try:
-            with self._method_as_the_run(job):
+            with self._method_as_the_run(job, result.get("method_params")):
                 bt = ae.run_backtest(
                     job["strategy"], instrument=job.get("instrument"),
                     timeframe=job.get("timeframe", "5m"), session=job.get("session", "rth"),
@@ -2058,7 +2060,8 @@ class FirestoreQueue:
         famkey, famseq = self._assign_family(uid, job.get("strategy", ""), is_book=(job.get("type") == "book"))
         mm = self._master_of(job)
         df, dt, days = self._run_window(job, result, mm)
-        equity = result.get("equity") or self._winner_equity(job, self._ran_with(job, result))
+        equity = result.get("equity") or self._winner_equity(job, self._ran_with(job, result),
+                                                              result.get("method_params"))
         pnl_usd = (best.get("total_pnl") or 0) * mult
         doc = json_safe({
             "id": rid,
@@ -2100,6 +2103,7 @@ class FirestoreQueue:
             "best_trades": best.get("num_trades"),
             "best_dd_usd": (best.get("max_drawdown") or 0) * mult,
             "best_params": result.get("best_params"),
+            "method_params": result.get("method_params"),   # what a grid / AI job asked its price method with
             "top10_results": result.get("top"),
             "dist": result.get("dist"),   # config-PnL spread for the distribution panel
             "points": result.get("points"),   # per-config param points for scatter / heatmap
@@ -2199,7 +2203,7 @@ class FirestoreQueue:
                 # pin the run's exact window AND master source — an unpinned blotter
                 # covers whatever the registry's first master happens to span (run #162,
                 # made on the tv master, got a db_noadj blotter this way).
-                with self._method_as_the_run(job):
+                with self._method_as_the_run(job, result.get("method_params")):
                     _rows, _bm = champion_blotter(job.get("strategy"), job.get("instrument"),
                                                   job.get("timeframe", "5m"), job.get("session", "rth"),
                                                   _bp, job.get("cost_pts", 0), mult,
