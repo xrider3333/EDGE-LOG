@@ -11,8 +11,8 @@ PER RUN (BUILD):
   then the sizing sweep (tools/sizing_sweep.py) and the small doc runs/<id>/series/sizing is ADDED.
 PER RUN (SWEEP): the series in --series-in are swept as they are (a missing LB is built).
 
-WRITES: only runs/<id>/series/sizing. Nothing there: added. Else tools/sizing_sweep.py settle() decides for the walk-forward
-and the lockbox part alone: a part stays while it belongs to the trade list SAVED for the run now (trades_id; a list that
+WRITES: only runs/<id>/series/sizing. tools/sizing_sweep.py settle() decides, also when nothing is there, for the walk-forward and
+the lockbox part alone: a part stays while it belongs to the trade list SAVED for the run now (trades_id; a list that
 misses stops: the same trades), and gives way to one that does. A part made from another copy is never taken. A refused doc
 gives way to a sized one, never to another refused one.
 Where: --snapshot given (a PC without the store, e.g. the desktop) -> Firestore; else the PC store (the Razer: the
@@ -100,7 +100,8 @@ def decide_store(existing, doc, saved):
     return None if got is existing else got
 
 
-NOT_THIS_LIST = "not stored - made from another trade list than the saved one"
+NOT_THIS_LIST = "not stored - made from another trade list than the saved one, or its walk-forward part is missing"
+NO_NAME = "not stored - the saved list lies in Firestore in parts and without a name; run this one on the PC with the store"
 
 
 class Store:
@@ -160,19 +161,24 @@ class Store:
         from tools.fs_mirror import UID
         ref = (self.db.collection("users").document(UID).collection("runs").document(str(rid))
                .collection("series").document("sizing"))
-        try:
-            snap = ref.get()
-            old = snap.to_dict() if getattr(snap, "exists", False) else None
-            doc = decide_store(old, doc, lambda: self.saved_ids(rid))
-            if doc is None:
-                return "exists - left alone" if old else NOT_THIS_LIST
-            if old is None:
-                ref.create(doc)                 # refuses when another writer was faster
-                return "ADDED " + path
-            ref.set(doc)
-            return "REPLACED " + path
-        except Exception as e:
-            return "store FAILED %s: %s" % (type(e).__name__, str(e)[:200])
+        for go in (1, 2):
+            try:
+                snap = ref.get()
+                old = snap.to_dict() if getattr(snap, "exists", False) else None
+                ids = self.saved_ids(rid)
+                if old is None and any(ids.get(s) == "?" for s in (doc.get("st") or {})):
+                    return NO_NAME                  # nobody can tell here whether the table fits
+                put = decide_store(old, doc, lambda: ids)
+                if put is None:
+                    return "exists - left alone" if old else NOT_THIS_LIST
+                if old is None:
+                    ref.create(put)                 # refuses when another writer was faster: look again, once
+                    return "ADDED " + path
+                ref.set(put)
+                return "REPLACED " + path
+            except Exception as e:
+                if go == 2 or not ("exist" in str(e).lower() or type(e).__name__ in ("AlreadyExists", "Conflict")):
+                    return "store FAILED %s: %s" % (type(e).__name__, str(e)[:200])
 
 
 def step(cmd, log_path, root):

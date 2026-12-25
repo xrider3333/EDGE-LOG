@@ -375,6 +375,24 @@ def test_store_firestore_reads_the_saved_lists():
     # a list saved in parts whose head has no name: nobody can tell, the table that is there stays
     docs.update(wf={"t_chunks": 3, "n_trades": 2, "risk_n": 2}, sizing=_tb(wf=na))
     assert st.put(7, doc) == "exists - left alone" and docs["sizing"]["of"] == {"wf": na}
+    docs.pop("sizing")                                                                      # and with nothing there nothing is added
+    assert st.put(7, _tb(wf=na)) == BF.NO_NAME and "sizing" not in docs
+    # another writer is faster between the look and the write: it looks again and decides on what is there now
+    docs["wf"], look, first = a, _Doc.get, []
+
+    def late(self):
+        got = look(self)
+        if self.k == "sizing" and not first:
+            first.append(1)
+            got = types.SimpleNamespace(exists=False, to_dict=lambda: None)
+            docs["sizing"] = _tb(wf="old-old")
+        return got
+    _Doc.get = late
+    assert st.put(7, _tb(wf=na)).startswith("REPLACED") and docs["sizing"]["of"] == {"wf": na}
+    first.clear()
+    docs.pop("sizing")
+    _Doc.create = lambda self, d: (_ for _ in ()).throw(RuntimeError("no network"))
+    assert st.put(7, _tb(wf=na)).startswith("store FAILED")
 
 
 def test_store_reads_the_saved_lists_names_on_the_pc(tmp_path, monkeypatch):
