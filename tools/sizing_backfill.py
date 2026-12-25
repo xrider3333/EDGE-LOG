@@ -166,8 +166,8 @@ class Store:
                 snap = ref.get()
                 old = snap.to_dict() if getattr(snap, "exists", False) else None
                 ids = self.saved_ids(rid)
-                if old is None and any(ids.get(s) == "?" for s in (doc.get("st") or {})):
-                    return NO_NAME                  # nobody can tell here whether the table fits
+                if any(ids.get(s) == "?" for s in (doc.get("st") or {})):
+                    return NO_NAME                  # nobody can tell here whether the table fits: what is there, or nothing, stays
                 put = decide_store(old, doc, lambda: ids)
                 if put is None:
                     return "exists - left alone" if old else NOT_THIS_LIST

@@ -374,7 +374,9 @@ def test_store_firestore_reads_the_saved_lists():
     assert st.put(7, _tb(wf=na)).startswith("ADDED") and st.put(7, {"state": "refused"}) == "exists - left alone"
     # a list saved in parts whose head has no name: nobody can tell, the table that is there stays
     docs.update(wf={"t_chunks": 3, "n_trades": 2, "risk_n": 2}, sizing=_tb(wf=na))
-    assert st.put(7, doc) == "exists - left alone" and docs["sizing"]["of"] == {"wf": na}
+    assert st.put(7, doc) == BF.NO_NAME and docs["sizing"]["of"] == {"wf": na}
+    docs["sizing"] = {"state": "refused", "why": "x"}                                       # a refused one too (#422: 8 stops missing)
+    assert st.put(7, doc) == BF.NO_NAME and docs["sizing"]["state"] == "refused"
     docs.pop("sizing")                                                                      # and with nothing there nothing is added
     assert st.put(7, _tb(wf=na)) == BF.NO_NAME and "sizing" not in docs
     # another writer is faster between the look and the write: it looks again and decides on what is there now
