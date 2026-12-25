@@ -370,7 +370,8 @@ def test_store_firestore_reads_the_saved_lists():
     assert st.put(7, doc) == "exists - left alone" and reads == ["sizing", "wf", "lb"]
     assert st.put(7, dict(doc, of={"wf": na})).startswith("REPLACED") and docs["sizing"]["of"] == {"wf": na}
     docs.pop("sizing")
-    assert st.put(7, doc).startswith("ADDED") and len(reads) == 6
+    assert st.put(7, doc) == BF.NOT_THIS_LIST and "sizing" not in docs                     # nothing stored: a table of another copy is not added
+    assert st.put(7, _tb(wf=na)).startswith("ADDED") and st.put(7, {"state": "refused"}) == "exists - left alone"
     # a list saved in parts whose head has no name: nobody can tell, the table that is there stays
     docs.update(wf={"t_chunks": 3, "n_trades": 2, "risk_n": 2}, sizing=_tb(wf=na))
     assert st.put(7, doc) == "exists - left alone" and docs["sizing"]["of"] == {"wf": na}
@@ -392,6 +393,7 @@ def test_store_reads_the_saved_lists_names_on_the_pc(tmp_path, monkeypatch):
     assert st.saved_ids(7) == {"wf": None, "lb": nc} and st.put(7, new) == "exists - left alone"
     (tmp_path / "7_wf.json").write_text(json.dumps(b), encoding="utf-8")
     assert st.put(7, _tb(("wf", "lb"), wf="zz-zz", lb=nc)) == "exists - left alone"
+    assert st.put(8, _tb(wf="zz-zz")).startswith("ADDED")                                  # no list saved for #8: nobody can tell, it is added
     assert st.put(7, new).startswith("REPLACED") and docs["runs/7/series/sizing"] == new
     # a lockbox list that is only a file (15 runs) counts too
     docs.pop("runs/7/series/lb")

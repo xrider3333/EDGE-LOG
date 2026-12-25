@@ -100,8 +100,11 @@ def decide_store(existing, doc, saved):
     return None if got is existing else got
 
 
+NOT_THIS_LIST = "not stored - made from another trade list than the saved one"
+
+
 class Store:
-    """Where the sizing doc goes: 'firestore' (create(); a doc that is there replaced only by decide_store), 'pc' (the PC
+    """Where the sizing doc goes: 'firestore' (decide_store first, then create() or set()), 'pc' (the PC
     store via tools.fs_mirror, merge=False) or None (nothing). lists = the folder of the SAVED walk-forward lists (never
     this tool's own OUT/series, which main() makes the series folder of everything it starts)."""
 
@@ -149,7 +152,7 @@ class Store:
                 old = M.get(con, path)
                 doc = decide_store(old, doc, lambda: self.saved_ids(rid))
                 if doc is None:
-                    return "exists - left alone"
+                    return "exists - left alone" if old else NOT_THIS_LIST
                 M.put(con, path, doc, "sizing_backfill", merge=False)
                 return ("ADDED " if old is None else "REPLACED ") + path + " (PC store)"
             finally:
@@ -158,17 +161,18 @@ class Store:
         ref = (self.db.collection("users").document(UID).collection("runs").document(str(rid))
                .collection("series").document("sizing"))
         try:
-            ref.create(doc)
-            return "ADDED " + path
+            snap = ref.get()
+            old = snap.to_dict() if getattr(snap, "exists", False) else None
+            doc = decide_store(old, doc, lambda: self.saved_ids(rid))
+            if doc is None:
+                return "exists - left alone" if old else NOT_THIS_LIST
+            if old is None:
+                ref.create(doc)                 # refuses when another writer was faster
+                return "ADDED " + path
+            ref.set(doc)
+            return "REPLACED " + path
         except Exception as e:
-            if not ("exist" in str(e).lower() or type(e).__name__ in ("AlreadyExists", "Conflict")):
-                return "store FAILED %s: %s" % (type(e).__name__, str(e)[:200])
-        snap = ref.get()
-        doc = decide_store(snap.to_dict() if getattr(snap, "exists", False) else None, doc, lambda: self.saved_ids(rid))
-        if doc is None:
-            return "exists - left alone"
-        ref.set(doc)
-        return "REPLACED " + path
+            return "store FAILED %s: %s" % (type(e).__name__, str(e)[:200])
 
 
 def step(cmd, log_path, root):
