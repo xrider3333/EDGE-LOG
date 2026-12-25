@@ -48857,17 +48857,13 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //    The gate is _reDd5 - the one reader every DD5 on this board comes from - so this chart
         //    can never draw a curve the DD5 column itself refuses to read.
         const _reCurveCap=300;
-        // (owner 12-25 "cant move the pnl chart underneath") side by side, the P&L chart stands under the table AND the scatter, full width;
-        //   P&L CHART on the chart card puts it back under the scatter. Remembered as resPnlPos.
-        const _rePnlBelow=_c2Exp&&_reSplit&&_c2Tbl&&APREF.resPnlPos!=='chart';
-        window._rePnlHtml='';
         const _reCurveBody=(pts)=>{
           if(!pts||!pts.length)return '';
           // OWN SIZE (owner 11-08): the same drag handle as the scatter, remembered as resChH.curve;
           //   until it is dragged the chart keeps its old height (half the scatter's).
           const _cvH=+_reChHs.curve;
           const H=(isFinite(_cvH)&&_cvH>=132&&_cvH<=1400)?Math.round(_cvH):Math.max(132,Math.min(420,Math.round(_reChH()*0.52)));
-          const W=_rePnlBelow?1960:980;
+          const W=980;
           const L=88,R=W-30,T=16,B=H-30;
           const no={};
           const keep=[];
@@ -51025,7 +51021,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 +'</div>')
               :'')
             +'<div data-rechh="board" title="'+_reEsc('Drag up or down to make the chart shorter or taller. The size is remembered and survives a reload. Double-click to put it back to the standard height.')+'" style="height:10px;margin:5px 0 1px;cursor:ns-resize;display:flex;align-items:center;justify-content:center;touch-action:none"><div style="width:52px;height:3px;border-radius:2px;background:var(--border)"></div></div>'
-            +(_rePnlBelow?((window._rePnlHtml=_reCurveBody(pts)),''):_reCurveBody(pts))
+            +_reCurveBody(pts)
             +'</div>';};
         let _reShown=0,_reHidden=0,_reFiltOut=0,_reScopeOut=0,_reNoDate=[],_reWinAll=[],_reWinNone=[];
         // how many rows the SELECTED comparison basis can actually place, counted honestly so the
@@ -53811,9 +53807,6 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +'<span class="lbl" style="font-size:12px;letter-spacing:1.6px;color:var(--text2)">'
             +(_reLatOn?'LATTICE':(_reRadOn?'RADAR':(_reParOn?'PARALLEL COORDINATES':'SCATTER PLOT')))+'</span>'
             +_reChartBtns+_reMarkChip
-            +((_c2Exp&&_reSplit&&_c2Tbl&&!_reParOn&&!_reRadOn&&!_reLatOn)?_reCtl(1,'P&L CHART','where the P&L chart stands when the table and the scatter are side by side.',
-              _reBtn('data-repnlpos="below"','UNDERNEATH',_rePnlBelow,'the full width of the page, under the table and the scatter',_TONE.heat)
-              +_reBtn('data-repnlpos="chart"','RIGHT',!_rePnlBelow,'under the scatter, in its own column',_TONE.heat),_TONE.heat):'')
             +((_reParOn||_reRadOn||_reLatOn)?'':(_rePreBtns+_reAxisBtns+_reXAxisBtns))+'</div>'
             // the two axis pickers sit ON the chart: they are its own questions, and nothing
             //   else on the page reads them.
@@ -53995,7 +53988,6 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               +_reChartTile
               +(_c2CanSplit?'</div>':'')
             +'</div>'
-            +((_c2CanSplit&&_rePnlBelow)?('<div data-repnlbelow="1" style="margin-top:10px">'+(window._rePnlHtml||'')+'</div>'):'')
             +'</div>';
         }else{
         body=_c2ExpTop+'<div style="display:flex;align-items:stretch;gap:2px;min-height:calc(100vh - 96px)">'+_reSideBar+_reSideBarDrag
@@ -64957,7 +64949,6 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       //   disagree. A rail button ticks exactly that one family (never adds to a selection),
       //   and ALL clears the family filter while leaving every other filter alone.
       content.querySelectorAll('[data-resview]').forEach(b=>{b.onclick=()=>{savePref('resView',b.dataset.resview);renderApp();};});
-      content.querySelectorAll('[data-repnlpos]').forEach(b=>{b.onclick=()=>{savePref('resPnlPos',b.dataset.repnlpos);renderApp();};});
       content.querySelectorAll('[data-rescols]').forEach(b=>{b.onclick=()=>{savePref('resCols',b.dataset.rescols);renderApp();};});
       const _reSelWire=sl=>{sl.onchange=()=>{
         let o={};try{const _rf=APREF.resFilt;o=(_rf&&typeof _rf==='object'&&!Array.isArray(_rf))?JSON.parse(JSON.stringify(_rf)):(JSON.parse(_rf||'{}')||{});}catch(e){o={};}
@@ -65601,7 +65592,6 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             if(!box||!window._reChartRedo){renderApp();return;}
             box.innerHTML=window._reChartRedo();
             window._reWireChart(box);
-            const pb=document.querySelector('[data-repnlbelow]');if(pb){pb.innerHTML=window._rePnlHtml||'';window._reWireChart(pb);}
           }catch(e){renderApp();}
         };
         // EVERY HANDLER A CHART REDRAW HAS TO REATTACH, IN ONE PLACE. Called with the whole
