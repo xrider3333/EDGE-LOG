@@ -2173,13 +2173,13 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
 .lgc-g.lgc-btn:hover{color:var(--text);background:color-mix(in srgb,var(--text) 10%,transparent)}
 .lgc-cav:empty{display:none}.lgc-cav{display:block}.lgc-cav .lgc-sw{width:100%}
 .lgc-ddw .lgc-pop.lgc-pop.lgc-pop{position:absolute;z-index:80;left:0;top:calc(100% + 4px);display:flex!important;flex-direction:column;align-items:stretch;gap:1px!important;min-width:100%;width:max-content;max-width:min(300px,86vw);height:auto;
-  max-height:min(330px,60vh);overflow:auto!important;padding:5px!important;box-sizing:border-box;border-radius:12px!important;border:1px solid rgba(255,255,255,.16)!important;background:rgba(43,48,59,.97)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 48px rgba(0,0,0,.4)}
+  max-height:min(330px,60vh);overflow:auto!important;padding:5px!important;box-sizing:border-box;border-radius:12px!important;border:1px solid rgba(255,255,255,.16)!important;background:var(--lgp-b,rgba(43,48,59,.97))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 48px rgba(0,0,0,.4)}
 .lgc-ddw .lgc-pop.lgc-pop.lgc-pop[hidden]{display:none!important}
 .lgc-pop.lgc-pop.r{left:auto!important;right:0}.lgc-pop.lgc-pop.u{top:auto!important;bottom:calc(100% + 4px)}
-.lgc-ddw .lgc-pop.lgc-pop.lgc-pop button{display:block;width:100%;height:auto!important;text-align:left;padding:6px 10px!important;border:0!important;border-radius:7px!important;background:none!important;color:#ada59a!important;
+.lgc-ddw .lgc-pop.lgc-pop.lgc-pop button{display:block;width:100%;height:auto!important;text-align:left;padding:6px 10px!important;border:0!important;border-radius:7px!important;background:none!important;color:var(--lgp-m,#ada59a)!important;
   font:500 9.5px/14px var(--lg-sans)!important;letter-spacing:.6px!important;text-transform:uppercase;white-space:nowrap;cursor:pointer}
-.lgc-ddw .lgc-pop.lgc-pop.lgc-pop button:hover,.lgc-ddw .lgc-pop.lgc-pop.lgc-pop button:focus-visible{background:rgba(255,255,255,.07)!important;color:#f2ede6!important}
-.lgc-ddw .lgc-pop.lgc-pop.lgc-pop button.active{background:rgba(255,255,255,.11)!important;color:#f2ede6!important}
+.lgc-ddw .lgc-pop.lgc-pop.lgc-pop button:hover,.lgc-ddw .lgc-pop.lgc-pop.lgc-pop button:focus-visible{background:rgba(255,255,255,.07)!important;color:var(--lgp-i,#f2ede6)!important}
+.lgc-ddw .lgc-pop.lgc-pop.lgc-pop button.active{background:rgba(255,255,255,.11)!important;color:var(--lgp-i,#f2ede6)!important}
 @media (max-width:740px){.lgc{grid-template-columns:minmax(0,1fr);gap:8px 0}.lgc-col{flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:8px 12px}.lgc-sws{display:contents}.lgc-g:not(.lgc-sw):not(.lgc-btn){min-width:74px}.lgc-g.lgc-sw{gap:6px;height:22px}.lgc-g.lgc-btn{padding:0 11px}}
 @media (max-width:600px){.lgc-sw.lg-dens.lg-dens{display:none}}
 /* chart | calendar -> trade list: the same 16 px on every ledger, one toolbar row */
@@ -2187,32 +2187,33 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
 .lg-uni .lg-frame-top .qb-chart-wrap.qb-chart-wrap,.lg-uni .lg-frame-top .lg-cal-panel.lg-cal-panel,.lg-uni .lg-frame-top [data-p2sec="chart"]{margin-bottom:0}
 .lg-uni .qbx-history.qbx-section.qbx-section{padding-top:0;border-top:0}.lg-uni .qbx-history>.qb-section-hd{display:none}
 .lg-uni .p2tlbox.p2tlbox{margin-top:0}
-.lg-tl[data-lglist-frame] .lg-tl-bar.lg-tl-bar{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 8px;min-height:26px}
-.lg-tl-bar .lgc-g:not(.lgc-sw):not(.lgc-btn){flex-direction:row;align-items:center;gap:6px}
+.lg-tl[data-lglist-frame] .lg-tl-bar.lg-tl-bar{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 9px;margin:0 0 8px;min-height:26px}
+.lg-tl-bar .lgc-g:not(.lgc-sw):not(.lgc-btn){flex-direction:row;align-items:center;gap:4px}
 .lg-tl[data-lglist-frame] .lg-tl-bar .lgc-dd.lgc-dd{width:auto}.lg-tl[data-lglist-frame] .lg-tl-bar .lgc-g{flex:none;width:auto;min-width:0}
 .lg-tl-bar .lgc-btn.lgc-btn{padding:0 11px}.lg-tl-bar .lgc-btn[hidden]{display:none}.lg-tl-bar .lgc-btn.on{color:var(--text);background:color-mix(in srgb,var(--text) 14%,transparent)}
-.lg-tl[data-lglist-frame] .lg-tl-bar .lg-tl-search.lg-tl-search{flex:0 1 150px;min-width:96px;max-width:190px;height:22px;box-sizing:border-box;padding:0 10px;border:0;border-radius:999px;background:color-mix(in srgb,var(--text) 6%,transparent);font:500 10.5px/14px var(--lg-sans);color:var(--text)}
+.lg-tl[data-lglist-frame] .lg-tl-bar .lg-tl-search.lg-tl-search{flex:0 1 96px;min-width:96px;max-width:190px;height:22px;box-sizing:border-box;padding:0 10px;border:0;border-radius:999px;background:color-mix(in srgb,var(--text) 6%,transparent);font:500 10.5px/14px var(--lg-sans);color:var(--text)}
 .lg-tl[data-lglist-frame] .lg-tl-bar .lg-tl-search:focus{background:color-mix(in srgb,var(--text) 10%,transparent)}
 .lg-tl-bar .lg-tl-count{white-space:nowrap;gap:10px;flex:none}
-.lg-tl-bar .lg-tl-views.lg-tl-views{display:flex;align-items:center;gap:8px 14px;margin:0;flex:none;flex-wrap:wrap}
+.lg-tl-bar .lg-tl-views.lg-tl-views{display:flex;align-items:center;gap:8px 9px;margin:0;flex:none;flex-wrap:wrap}
 .lg-tl-bar .lg-tl-acts{display:flex;align-items:center;gap:10px;margin-left:auto}
 .lg-tl-bar .lg-tl-fmenu{align-items:center;gap:6px}.lg-tl-bar .lg-tl-fpop{left:auto;right:0}
 .lg-uni .lg-tl-bar .hm-ghostbtn.hm-ghostbtn.hm-ghostbtn:not(td *){height:22px;padding:0 11px;border:0;border-radius:999px;background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text3);font:500 9.5px/14px var(--lg-sans);letter-spacing:.6px;white-space:nowrap}
 .lg-uni .lg-tl-bar .hm-ghostbtn.hm-ghostbtn.hm-ghostbtn:not(td *):hover{color:var(--text);background:color-mix(in srgb,var(--text) 10%,transparent)}
-@media (max-width:740px){.lg-tl-bar .lg-tl-views.lg-tl-views{display:contents}.lg-tl[data-lglist-frame] .lg-tl-bar .lg-tl-search.lg-tl-search{flex:1 1 150px;max-width:none}}
-@media (min-width:1100px) and (max-width:1499px){.lg-tl[data-lglist-frame] .lg-tl-bar.lg-tl-bar{gap:8px 9px}.lg-tl-bar .lg-tl-views.lg-tl-views{gap:8px 9px}.lg-tl[data-lglist-frame] .lg-tl-bar .lgc-g:not(.lgc-btn){gap:4px}.lg-tl[data-lglist-frame] .lg-tl-bar .lg-tl-search.lg-tl-search{flex-basis:96px}}
+@media (max-width:740px){.lg-tl[data-lglist-frame] .lg-tl-bar .lg-tl-search.lg-tl-search{flex:1 1 150px;max-width:none}}
+@media (min-width:1500px){.lg-tl[data-lglist-frame] .lg-tl-bar.lg-tl-bar{gap:8px 14px}.lg-tl-bar .lg-tl-views.lg-tl-views{gap:8px 14px}.lg-tl[data-lglist-frame] .lg-tl-bar .lgc-g:not(.lgc-btn){gap:6px}.lg-tl[data-lglist-frame] .lg-tl-bar .lg-tl-search.lg-tl-search{flex-basis:150px}}
 /* SYNC TABS, in the list's header */
-.lg-list-hd .lg-syncsw{margin-left:auto;flex:none;align-self:center;width:auto}
+.lg-list-hd .lg-syncsw{flex:none;align-self:center;width:auto}.lg-list-hd:has(.lg-syncsw)>.n{margin-left:auto}
+[data-theme="mono"]{--lgp-m:#a8a8a8;--lgp-i:#ededed;--lgp-t:#d2d2d2;--lgp-f:#8a8a8a;--lgp-b:rgba(44,44,44,.97);--lgp-c:rgba(36,36,36,.95)}
 /* the hover box */
-.lgt{position:absolute;z-index:20;pointer-events:none;box-sizing:border-box;padding:7px 10px 8px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:rgba(33,37,46,.95);color:#d9d2c8;box-shadow:0 10px 28px rgba(0,0,0,.4);font:500 10.5px/16px var(--lg-sans);white-space:nowrap}
+.lgt{position:absolute;z-index:20;pointer-events:none;box-sizing:border-box;padding:7px 10px 8px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:var(--lgp-c,rgba(33,37,46,.95));color:var(--lgp-t,#d9d2c8);box-shadow:0 10px 28px rgba(0,0,0,.4);font:500 10.5px/16px var(--lg-sans);white-space:nowrap}
 .lgt[hidden]{display:none!important}
 .lgt b,.lgt .lgt-h span{font-variant-numeric:tabular-nums}
-.lgt-h{display:flex;gap:4px 12px;align-items:baseline;flex-wrap:wrap}.lgt-h b{color:#f2ede6;font-weight:600}.lgt-h em{font-style:normal;color:#ada59a;font-weight:400}
+.lgt-h{display:flex;gap:4px 12px;align-items:baseline;flex-wrap:wrap}.lgt-h b{color:var(--lgp-i,#f2ede6);font-weight:600}.lgt-h em{font-style:normal;color:var(--lgp-m,#ada59a);font-weight:400}
 .lgt-rows{margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,.1);display:grid;grid-template-columns:minmax(150px,1fr);column-gap:22px}
 .lgt-rows.two{grid-template-columns:repeat(2,minmax(150px,1fr))}
 .lgt-r{display:flex;align-items:center;gap:6px;min-width:0}.lgt-r i{flex:none;width:7px;height:7px;border-radius:2px}
 .lgt-n{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.lgt-r b{margin-left:14px;font-weight:600}
-.lgt-r.more{color:#ada59a}.lgt-note{color:#8f887e;font-size:9.5px;white-space:normal}
+.lgt-r.more{color:var(--lgp-m,#ada59a)}.lgt-note{color:var(--lgp-f,#8f887e);font-size:9.5px;white-space:normal}
 .lg-uni{--uc-h:26px;--uc-r:7px;--uc-fs:9.5px;--uc-card:color-mix(in srgb,var(--bg1) 45%,transparent)}
 .lg-uni .lg-pills,.lg-uni .hm-mode,.lg-uni .lg-seg{display:inline-flex;gap:0;flex-wrap:nowrap;border:1px solid var(--border);border-radius:var(--uc-r);overflow:hidden;flex:none;height:var(--uc-h);box-sizing:border-box}
 .lg-uni .lg-pills button,.lg-uni .hm-mode button,.lg-uni .lg-seg button{height:100%;padding:0 11px;border:none;border-bottom:none;border-radius:0;background:transparent;
@@ -2889,17 +2890,18 @@ html.rx-fit0 [data-rexp="1"] [data-rescroll]{visibility:hidden}
   .lg-has-kpis.lg-lside>.lg-frame-top,.lg-has-kpis.hm-lside>.lg-frame-top{grid-row:2}
   .lg-has-kpis.lg-lside>.lg-frame-rest,.lg-has-kpis.hm-lside>.lg-frame-rest{grid-row:3}
   .lg-has-kpis.lg-lside>.lg-frame-side{grid-row:1/4}
-  .lg-has-kpis.hm-lside>.lg-frame-side{grid-row:1/4}
-  /* owner 12-25: REAL's sidebar runs beside the trade list from 1100 px, as on the paper boards. It ended at the chart's row, so a sidebar taller
-     than the tiles + chart pushed the trade list down (the big empty space) */
+  .lg-has-kpis.hm-lside>.lg-frame-side{grid-row:1/3}
+  /* REAL on a laptop: the list has the full width, and row 2 (chart | calendar) grows to a taller sidebar's height, so nothing stands empty */
+  .hm-wrap.lg-frame.hm-top-2col.lg-has-kpis{grid-template-rows:auto 1fr auto}
+  .hm-lside.lg-has-kpis.lg-has-kpis>.lg-frame-top,.hm-lside.lg-has-kpis.lg-has-kpis>.lg-frame-top>[data-hmsec="cal"]{align-self:stretch}
+  .hm-lside>.lg-frame-top .lg-cal-panel:not([hidden]),.hm-lside>.lg-frame-top .lg-cal-panel:not([hidden])>.lg-cal{display:flex;flex-direction:column;flex:1}.hm-lside>.lg-frame-top .lg-cal-panel .lg-cal-grid{flex:1}
+}
+/* owner 12-25: from 1500 px REAL's sidebar runs beside the trade list, as on the paper boards. It ended at the chart's row, so a sidebar taller
+   than the tiles + chart pushed the trade list down (the big empty space) */
+@media (min-width:1500px){
   .hm-wrap.lg-frame.hm-top-2col.lg-has-kpis{grid-template-rows:auto auto 1fr}
   .hm-lside.lg-has-kpis>.lg-frame-rest{grid-column:2}
-}
-/* a laptop keeps REAL's list across the full width (FULL fits there): the sidebar then takes the height of the tiles + chart and scrolls inside itself */
-@media (min-width:1100px) and (max-width:1499px){
-  .hm-lside.lg-has-kpis.lg-has-kpis>.lg-frame-rest{grid-column:1/-1}
-  .lg-has-kpis.hm-lside.hm-lside>.lg-frame-side{grid-row:1/3;position:relative}
-  .lg-has-kpis.hm-lside.hm-lside>.lg-frame-side>.lg-frame-side-in{position:absolute;inset:0;max-height:none}
+  .lg-frame.lg-has-kpis.hm-lside>.lg-frame-side{grid-row:1/4}
 }
 @media (min-width:1100px){
   .lg-frame>.lg-frame-kpis .qbx-stats,.lg-frame>.lg-frame-kpis [data-p2sec],.lg-frame>.lg-frame-kpis [data-hmsec],.lg-frame>.lg-frame-kpis .lgv-wislot{margin:0;padding:0}
@@ -3004,7 +3006,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='98.60';
+const VERSION='98.61';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3024,7 +3026,8 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'98.60',date:'2026-12-25',notes:['EXPLORE is faster with thousands of candidates: most filters and sorts take about half the time, the table scrolls more smoothly, and moving the mouse over the dots no longer stutters. Figures and layout are the same.','EXPLORE table: with a column dragged to a new place, rows that scroll in now follow the headings. Before, their figures stood under the wrong heading.']},
+const CHANGELOG=[{v:'98.61',date:'2026-12-25',notes:['LEDGER charts: every control stands in one narrow column left of the chart, the same on REAL, NT8 PAPER and WEBULL PAPER. New: LINE STYLE, a straight line or steps.','LEDGER charts: moving the mouse over a day shows one box with the day, the total and each strategy by size. It never leaves the chart.','LEDGER trade lists: one row of controls in the same order on all three, and the same small gap under the chart. The big empty space on REAL is gone. WEBULL PAPER can be sorted oldest first.','SYNC TABS (NT8 PAPER, WEBULL PAPER): with a second EDGE-LOG tab open on RESULTS, a click on a strategy shows its run there and the ledger stays where it is.']},
+{v:'98.60',date:'2026-12-25',notes:['EXPLORE is faster with thousands of candidates: most filters and sorts take about half the time, the table scrolls more smoothly, and moving the mouse over the dots no longer stutters. Figures and layout are the same.','EXPLORE table: with a column dragged to a new place, rows that scroll in now follow the headings. Before, their figures stood under the wrong heading.']},
 {v:'98.59',date:'2026-12-25',notes:['EXPLORE scatter plot: its selectors work like the ones of the table now. Chart, marks, compare for, both axes and the dot colour are dropdowns, zoom to middle is a switch, and a thin line parts one selector from the next.']},
 {v:'98.58',date:'2026-12-25',notes:['EXPLORE: the selectors stand in a panel at the left, each label over its own control. The button on it folds the panel to a narrow strip that shows how many filters are set; open or closed is remembered. On a phone it stands above the page and starts closed.','EXPLORE table: VIEW, COLUMNS, ORDER and COMPARE ON are drop-downs, SPLIT BY RUN and WINDOWED ROWS are switches, with a line between one selector and the next.','EXPLORE ONE TABLE, all candidates: each thing is said once. RUN names the kind and the model, FAMILY the strategy with its shape, READ only Crowned or Chosen, CONFIG the row number and the warnings. The full text is in the hover.','EXPLORE: the P&L chart is back under the scatter and the UNDERNEATH / RIGHT choice is gone. The scatter and the P&L chart each have a button that fills the window; Esc or the same button closes it. Double click does the same on the P&L chart.','EXPLORE: a mouse click on a dot marks its row again.']},
 {v:'98.57',date:'2026-12-25',notes:['RESULTS: no more empty row under the tabs that appears and goes again each time you click another run. The two split-layout buttons stand in the report header only, now also in the TEARSHEET layout.']},
@@ -5912,11 +5915,11 @@ function ledgerListHtml(groups,o){
   };
   const foot=o.foot?'<div class="lg-list-foot">'+o.foot+'</div>':'';
   if(!MF)return '<div class="lg-list'+(anySw?'':' lg-list-nosw')+(anyMore?' lg-list-more':'')+(o.cls?' '+o.cls:'')+'" data-lglist="'+esc(o.id||'lg')+'">'
-    +(o.title?'<div class="lg-list-hd"><span>'+o.title+'</span>'+(o.id==='p2'||o.id==='qb'?_lgSyncSwHtml():'')+(o.count?'<span class="n">'+o.count+'</span>':'')+'</div>':'')
+    +(o.title?'<div class="lg-list-hd"><span>'+o.title+'</span>'+(o.count?'<span class="n">'+o.count+'</span>':'')+(o.id==='p2'||o.id==='qb'?_lgSyncSwHtml():'')+'</div>':'')
     +(o.filters||'')+(groups||[]).map(grpHtml).join('')+foot+'</div>';
   const mOpen=MF.open!=null?!!MF.open:ledgerListMoreOpen(lid);
   return '<div class="lg-list'+(anySw?'':' lg-list-nosw')+(anyMore?' lg-list-more':'')+(o.cls?' '+o.cls:'')+'" data-lglist="'+esc(o.id||'lg')+'">'
-    +(o.title?'<div class="lg-list-hd"><span>'+o.title+'</span>'+(o.id==='p2'||o.id==='qb'?_lgSyncSwHtml():'')+(o.count?'<span class="n">'+o.count+'</span>':'')+'</div>':'')
+    +(o.title?'<div class="lg-list-hd"><span>'+o.title+'</span>'+(o.count?'<span class="n">'+o.count+'</span>':'')+(o.id==='p2'||o.id==='qb'?_lgSyncSwHtml():'')+'</div>':'')
     +(groups||[]).filter(g=>!g.more).map(grpHtml).join('')
     +'<div class="lg-listmore" data-lglistmore="'+lid+'">'
       +'<button type="button" class="lg-listmore-btn" data-lglistmorebtn="'+lid+'" aria-expanded="'+mOpen+'" aria-controls="'+lid+'-listmore"'+(MF.tip?' title="'+esc(MF.tip)+'"':'')+'>'
@@ -7037,7 +7040,7 @@ function ledgerDailyChart(wrapEl,pts,o){
   const tw=(txt,px,ls)=>{let w=0;try{cvs=cvs||document.createElement('canvas');const g=cvs.getContext('2d');g.font=px+'px '+FONT;w=g.measureText(txt).width;}catch(e){}
     return (w>0?w:txt.length*px*0.6)+txt.length*(ls||0);};
   const draw=()=>{
-    const W=Math.max(240,Math.round(wrapEl.clientWidth||900)),H=W<420?((o.phoneH&&(window.innerWidth||0)<=600)?o.phoneH:220):Math.max(160,(o.height||330)+(o._fitAdd||0)),narrow=W<420,fs=narrow?9:10;
+    const W=Math.max(240,Math.round(wrapEl.clientWidth||900)),H=(W<420&&(window.innerWidth||0)<1100)?((o.phoneH&&(window.innerWidth||0)<=600)?o.phoneH:220):Math.max(160,(o.height||330)+(o._fitAdd||0)),narrow=W<420,fs=narrow?9:10;
     wrapEl._lgdW=W;
     // tick money: whole dollars from $10 up (cents only under $10), so a label is as short as it can be and the gutters stay thin
     const money=v=>(v<0?'-':'')+'$'+Math.abs(v).toLocaleString(undefined,{maximumFractionDigits:Math.abs(v)<10?2:0});
@@ -7325,14 +7328,17 @@ function _lgCardFit(wrap){const card=wrap&&wrap.closest&&wrap.closest('[data-hms
   // the chart card keeps its own height (no grid stretch): NT8's calendar carries an 8 px bottom margin, so a stretched chart card ran
   // 8 px past the calendar's bottom edge and every fit pass grew it again
   card.style.alignSelf='start';
-  const a=card.getBoundingClientRect(),b=cal.getBoundingClientRect();if(!a.width||!b.width||(a.left<b.right-4&&b.left<a.right-4)){card.style.alignSelf='';return null;}
+  const a=card.getBoundingClientRect();
+  // REAL's calendar card is stretched to its row: read it without the chart card's own height, or a chart once drawn taller could never come back
+  const st=!!row.closest('.hm-lside');if(st){card.style.height='0px';card.style.overflow='hidden';}
+  const b=cal.getBoundingClientRect();if(st){card.style.height='';card.style.overflow='';}if(!a.width||!b.width||(a.left<b.right-4&&b.left<a.right-4)){card.style.alignSelf='';return null;}
   const dt=Math.round(b.top-a.top);if(dt>0)card.style.marginTop=dt+'px';else if(dt<0)cal.style.marginTop=(-dt)+'px';
   return {card:card,cal:cal,ch:a.height,cl:b.height};}
 // one fit pass for a chart renderer (o = its options, draw = its own redraw; the plot height carries o._fitAdd)
 function _lgFitRun(wrap,o,draw){const F=_lgCardFit(wrap),re=v=>{o._fitAdd=v;o._fitBusy=true;try{draw();}finally{o._fitBusy=false;}};
   if(!F){if(o._fitAdd)re(0);return;}
   const add=o._fitAdd||0,nat=F.ch-add;
-  if(F.cl>nat+2){const want=Math.round(F.cl-nat);if(Math.abs(want-add)>2)re(want);}
+  if(F.cl>nat+2){const want=Math.round(F.cl-nat);if(want-add>2||want<add)re(want);}   // never left taller than the calendar: the page would be 1-2 px longer until the next redraw
   else{if(add)re(0);F.cal.style.minHeight=Math.round(nat)+'px';F.cal.classList.add('lg-cal-fit');}}
 // fit on the next frame, then again whenever either card changes size (the what-if bar, the KPI table, the calendar month fill in later)
 function _lgFitWatch(wrap,o,draw){try{if(wrap._lgFitRO){wrap._lgFitRO.disconnect();wrap._lgFitRO=null;}
@@ -61404,6 +61410,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           if(nUnc)cx.push('+ '+nUnc+' other, not counted');
           if(m.nSh)cx.push('+ '+m.nSh+' shadow as-if, not counted');
           if(m.openRows.length)cx.push(m.openRows.length+' open');
+          cx.push('each trade counts on its close day');
           if(m.shown.length<m.closedM.length)cx.push('listed: '+(_psCol==='date'?(m.dayAsc?'the oldest ':'the newest '):'')+m.shown.length+' of '+m.closedM.length);
           const empty=m.closedAll.length
             ?'<div class="lg-tl-empty">No closed trades match this filter. <button type="button" class="p2tl-link" data-ptreset>clear the filter</button></div>'

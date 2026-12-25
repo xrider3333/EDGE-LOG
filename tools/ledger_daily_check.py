@@ -45,7 +45,7 @@ function __lgDailyCheck(wrap,A){
   var vis=function(){return wv.getComputedStyle(tip).display!=='none'&&!tip.hidden;};
   var mv=function(){sv.dispatchEvent(new wv.MouseEvent('mousemove',{clientX:(plot.l+plot.r)/2,clientY:(plot.t+plot.b)/2,bubbles:true}));};
   mv();o.tipShown=vis();var tr=R(tip);o.tipBox=[Math.round(tr.l),Math.round(tr.t),Math.round(tr.w),Math.round(tr.h)];
-  o.tipOverPlot=hit(tr,plot);o.crossShown=cr.getAttribute('visibility');
+  var wb=R(wrap);o.tipOut=tr.l<wb.l-1||tr.r>wb.r+1||tr.t<wb.t-1||tr.b>wb.b+1;o.crossShown=cr.getAttribute('visibility');
   sv.dispatchEvent(new wv.MouseEvent('mouseleave',{clientX:0,clientY:0}));
   o.tipAfterLeave=vis();o.crossAfterLeave=cr.getAttribute('visibility');
   mv();sv.dispatchEvent(new wv.Event('touchend'));o.tipAfterTouch=vis();o.crossAfterTouch=cr.getAttribute('visibility');
@@ -82,8 +82,8 @@ def judge_daily(tag, m, fails):
         return
     if not m.get('tipShown') or m.get('crossShown') != 'visible':
         fails.append('%s: a mousemove over the daily chart did not show the readout (%s) and crosshair (%s)' % (tag, m.get('tipShown'), m.get('crossShown')))
-    if m.get('tipOverPlot'):
-        fails.append('%s: the daily chart hover readout %s sits on the plot area - it must not cover data' % (tag, m.get('tipBox')))
+    if m.get('tipOut'):
+        fails.append('%s: the daily chart hover box %s leaves the chart - it must stay inside (owner 12-25)' % (tag, m.get('tipBox')))
     if m.get('tipAfterLeave') or m.get('crossAfterLeave') != 'hidden':
         fails.append('%s: the daily chart readout / crosshair stay up after mouseleave (readout %s, crosshair %s)'
                      % (tag, m.get('tipAfterLeave'), m.get('crossAfterLeave')))

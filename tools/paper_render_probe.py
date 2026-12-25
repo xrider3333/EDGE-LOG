@@ -587,21 +587,21 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
     o.chipOn=[].map.call(fr.querySelectorAll('[data-lgchip].active'),_t1);
     // owner 11-30 (board 198 item 7, change log 93.41): the strategy chips are ONE Filter button with a tick menu
     var fb=fr.querySelectorAll('[data-lgfmenu="nt8"] [data-lgfbtn]'),fp=fr.querySelector('[data-lgfmenu="nt8"] .lg-tl-fpop');
-    o.fbtn=fb.length===1?{txt:_t1(fb[0]),on:fb[0].classList.contains('active'),vis:fb[0].getBoundingClientRect().width>0,open:!!(fp&&!fp.hidden)}:null;
+    o.fbtn=fb.length===1?{txt:_t1(fb[0].querySelector('.lgc-face')),on:fb[0].classList.contains('active'),vis:fb[0].getBoundingClientRect().width>0,open:!!(fp&&!fp.hidden)}:null;
     o.picks=[].map.call(fr.querySelectorAll('[data-lgfmenu="nt8"] [data-lgfpick]'),function(b){return [b.getAttribute('data-lgfpick'),_t1(b.closest('label')),!!b.checked];});
     o.deferLeft=fr.querySelectorAll('.lg-defer').length;
     o.views=[].map.call(fr.querySelectorAll('[data-lgview]'),function(b){return b.getAttribute('data-lgview')+(b.getAttribute('aria-pressed')==='true'?'*':'');});
     var sb=fr.querySelector('input[data-lgsearch]');o.search=sb?sb.id:null;
     o.count=_t1(fr.querySelector('[data-lgcount]'));
-    o.countLine=_t1(fr.querySelector('.lg-tl-count'));
+    o.countLine=_t1(fr.querySelector('.lg-tl-count'))+' '+((fr.querySelector('[data-lgcount]')||{}).title||'');
     o.rows=[].map.call(fr.querySelectorAll('[data-lgtrade]'),function(r){
       var vis=0;[].forEach.call(r.children,function(c){if(w.getComputedStyle(c).display!=='none')vis++;});
       var pn=r.querySelector('.lg-c-pnl'),tk=r.querySelector('input[data-pttick]'),lg=r.querySelector('[data-pc="leg"]'),ho=r.querySelector('.lg-c-hold'),sd=r.querySelector('.lg-side');
       return {id:r.getAttribute('data-lgtrade'),tag:r.tagName,day:_dayOf(r),pcd:r.getAttribute('data-pcd'),open:r.hasAttribute('data-ptopenrow'),unc:r.hasAttribute('data-ptunc'),
         sel:r.hasAttribute('data-ptsel'),vis:vis,pnl:_t1(pn),pnlOver:pn?(pn.scrollWidth>pn.clientWidth+1):null,leg:lg?lg.textContent.replace(/\\s+/g,' ').trim():null,hold:_t1(ho),side:_t1(sd),tick:tk?!!tk.checked:null};});
     o.days=[].map.call(fr.querySelectorAll('[data-lgday]'),function(g){var n=g.querySelector('.lg-tl-daynet');return {day:g.getAttribute('data-lgday'),net:_t1(n),cls:n?n.className:'',txt:_t1(g)};});
-    o.openHd=_t1(fr.querySelector('.p2tl-opensec .lg-tl-dayhd'));
-    o.note=_t1(fr.querySelector('.p2tl-note'));
+    o.openHd=(function(h){return h?_t1(h)+' '+[].map.call(h.querySelectorAll('[title]'),function(x){return x.title;}).join(' '):null;})(fr.querySelector('.p2tl-opensec .lg-tl-dayhd'));
+    o.note=(fr.querySelector('[data-lgcount]')||{}).title||null;   // owner 12-25: the explaining line is the hover of the count
     var ob=fr.querySelector('[data-ptopen]');o.open=ob?{txt:_t1(ob),n:ob.getAttribute('data-n'),dis:ob.disabled}:null;
     o.tickAll=fr.querySelectorAll('input[data-pttickall]').length;
     o.tickN=fr.querySelectorAll('input[data-pttick]').length;
@@ -644,7 +644,7 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
       var pks=[].map.call(F().querySelectorAll('[data-lgfpick]'),function(b){return b.getAttribute('data-lgfpick');});
       var pst=function(){var b=F().querySelector('[data-lgfbtn]'),p=F().querySelector('.lg-tl-fpop'),n=b?b.querySelector('.lg-tl-fn'):null;
         return {on:[].filter.call(F().querySelectorAll('[data-lgfpick]'),function(x){return x.checked;}).map(function(x){return x.getAttribute('data-lgfpick');}),
-          btn:!!(b&&b.classList.contains('active')),badge:n?_t1(n):null,open:!!(p&&!p.hidden&&p.getBoundingClientRect().height>0)};};
+          btn:!!(b&&b.classList.contains('active')),badge:(function(t){var m=/^(\\d+) ON$/.exec(t);return m?m[1]:(t&&t!=='ALL'?'1':null);})(b?_t1(b.querySelector('.lgc-face')):''),open:!!(p&&!p.hidden&&p.getBoundingClientRect().height>0)};};
       I.fam={keys:pks,start:pst(),one:{}};
       click('[data-lgfbtn]');I.fam.opened=pst();
       pks.forEach(function(k){if(famPick(d,w,[k]))I.fam.one[k]=Object.assign({ids:ids()},pst());});
@@ -715,7 +715,7 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
         sh.click();
         var f2=F();
         I.sort={mode:f2.getAttribute('data-lgmode'),days:f2.querySelectorAll('[data-lgday]').length,
-          pnls:[].map.call(f2.querySelectorAll('tr[data-lgtrade]:not([data-ptopenrow]) .lg-c-pnl'),_t1),chip:_t1(f2.querySelector('.p2tl-sort'))};
+          pnls:[].map.call(f2.querySelectorAll('tr[data-lgtrade]:not([data-ptopenrow]) .lg-c-pnl'),_t1),chip:_t1(f2.querySelector('[data-lgcdd="nt8:order"] .lgc-face'))};
       }
     }catch(e){I.err=String(e&&e.stack?e.stack:e);}
     // everything back to how the case started
@@ -1174,12 +1174,12 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
       o.status={prev:pv?pv.getAttribute('data-p2sec'):null,next:nx?nx.getAttribute('data-p2sec'):null,inTop:!!(s0.parentElement&&s0.parentElement.hasAttribute('data-lgframe-top')),inSide:!!(s0.parentElement&&s0.parentElement.closest('[data-lgframe-side]')),
         inHero:!!s0.closest('.lg-hero'),fold:!!s0.querySelector('[data-p2fold="status"]'),refresh:!!s0.querySelector('.p2fold-act [data-paperrefresh]'),warn:s0.querySelectorAll('.p2warn').length};}
     var hc=d.querySelector('.p2rh .lg-hero-chips');o.heroChips=hc?{kids:hc.children.length,txt:tx(hc)}:null;
-    // owner 12-01 (board 209): the caption line (the old chart foot) is gone, its words are the hover of the ALL pill; the controls row (.lg-chart-row) is the
-    // one row the chart keeps
-    var cw=d.getElementById('p2-chart'),CR=d.querySelectorAll('[data-p2sec="chart"] .lg-chart-row'),ap=d.querySelectorAll('[data-p2sec="pills"] [data-pcwin="ALL"]');
+    // owner 12-01 (board 209): the caption line (the old chart foot) is gone, its words are the hover of the ALL pill. Owner 12-25: every control of the
+    // chart stands in ONE column (.lgc-col) left of the plot, above it on a phone
+    var cw=d.getElementById('p2-chart'),CR=d.querySelectorAll('[data-p2sec="chart"] .lgc-col'),ap=d.querySelectorAll('[data-p2sec="pills"] [data-pcwin="ALL"]');
     o.chartFootN=d.querySelectorAll('[data-lgchartfoot]').length;o.chartDrawn=!!cw;o.chartRowN=CR.length;
     if(CR.length){var c0=CR[0];
-      o.chartRow={top:bx(c0).top,bottom:bx(c0).bottom,h:bx(c0).h,chartBottom:cw?bx(cw).bottom:null,chartTop:cw?bx(cw).top:null,pills:!!c0.querySelector('[data-p2sec="pills"]'),
+      o.chartRow={right:bx(c0).left+bx(c0).w,chartLeft:cw?bx(cw).left:null,top:bx(c0).top,bottom:bx(c0).bottom,h:bx(c0).h,chartBottom:cw?bx(cw).bottom:null,chartTop:cw?bx(cw).top:null,pills:!!c0.querySelector('[data-p2sec="pills"]'),
         allN:ap.length,help:ap.length?(ap[0].getAttribute('title')||''):null};}
     o.keyOnPills=d.querySelectorAll('[data-p2sec="pills"] .p2rhkey').length;
     var FLT=d.querySelectorAll('[data-lgfilters="p2"]');o.filtN=FLT.length;
@@ -1643,7 +1643,7 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
         r.warns=[].map.call(d.querySelectorAll('[data-lgstatus="p2"] .p2warn'),function(x){return x.innerText.replace(/\\s+/g,' ').trim();});   // LEDGER step 12: the status line
         var _ntc=d.querySelector('[data-p2card="nt"]');
         r.ntCardOpen=_ntc?(_ntc.hasAttribute('aria-expanded')?_ntc.getAttribute('aria-expanded')==='true':(_ntc.textContent.indexOf('\\u25be')>=0)):null;
-        r.tradesHead=(function(){var x=d.querySelector('#ptrades-wrap');var h=x&&x.parentElement?x.parentElement.querySelector('.p2sh'):null;if(h)return h.innerText.replace(/\\s+/g,' ');var c=d.querySelector('[data-lglist-frame="nt8"] .lg-tl-count');return c?c.textContent.replace(/\\s+/g,' '):'';})();
+        r.tradesHead=(function(){var x=d.querySelector('#ptrades-wrap');var h=x&&x.parentElement?x.parentElement.querySelector('.p2sh'):null;if(h)return h.innerText.replace(/\\s+/g,' ');var c=d.querySelector('[data-lglist-frame="nt8"] .lg-tl-count');return c?(c.textContent+' '+((c.querySelector('[data-lgcount]')||{}).title||'')).replace(/\\s+/g,' '):'';})();
         // ---- LEDGER steps 6, 7 and 10 on the PAPER * layout: the shared stats strip + More stats, the shared calendar, the shared list
         function _t(e){return e?e.textContent.replace(/\\s+/g,' ').trim():null;}
         function _top(e){if(!e)return null;return Math.round(e.getBoundingClientRect().top+(w.pageYOffset||0));}
@@ -1739,10 +1739,11 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
         r.dens=null;
         if(cfg.density){try{
           var hs=function(sel){return [].filter.call(d.querySelectorAll(sel),function(x){return x.offsetParent;}).map(function(x){return Math.round(x.getBoundingClientRect().height);});};
-          var dn=d.querySelector('[data-p2sec="chart"] .lg-dens'),cw=d.querySelector('[data-p2sec="chart"]'),lb=cw&&cw.querySelector(':scope>.lgv-bar'),cr=cw&&cw.querySelector(':scope>.lg-chart-row');
+          var dn=d.querySelector('[data-p2sec="chart"] .lg-dens'),cw=d.querySelector('[data-p2sec="chart"]'),lb=cw&&cw.querySelector(':scope>.lgv-bar'),cr=cw&&cw.querySelector('.lgc-col');
           r.dens={attr:d.documentElement.getAttribute('data-density'),rows:hs('[data-lglist-frame="nt8"] [data-lgtrade]'),cal:hs('.lg-cal-day'),
             sw:d.documentElement.scrollWidth,vw:w.innerWidth,switchShown:!!(dn&&dn.offsetParent),
-            switchOn:dn?[].map.call(dn.querySelectorAll('button.active'),function(b){return b.getAttribute('data-lgdensv');}):[],
+            switchOn:dn?[dn.getAttribute('aria-checked')==='true'?'compact':'normal']:[],   // owner 12-25: one COMPACT switch
+            
             barH:lb?Math.round(lb.getBoundingClientRect().height):null,rowW:cr?Math.round(cr.getBoundingClientRect().width):null,
             barR:lb?Math.round(lb.getBoundingClientRect().right):null,cardR:cw?Math.round(cw.getBoundingClientRect().right):null};
         }catch(e){r.dens={err:String(e&&e.stack?e.stack:e)};}
@@ -1898,7 +1899,7 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
                   // the hover readout (in the chart since 11-30) lists each shadow leg's $ in its own colour, beside the legs of the account
                   try{var sv=d.querySelector('#p2-chart > svg');if(sv){var rc=sv.getBoundingClientRect(),lsh=((w._p2Chart||{}).lines||[]).filter(function(l){return l.shadow;});
                     sv.dispatchEvent(new w.PointerEvent('pointermove',{clientX:rc.right-80,clientY:rc.top+40,pointerType:'mouse',bubbles:true,pointerId:7}));
-                    BK.hover={rows:[].map.call(d.querySelectorAll('#p2-chart [data-lgdaily-tip] [data-lgline-tip]'),function(e){return [_t(e),getComputedStyle(e).color];}),names:lsh.map(function(l){return [l.bka,l.name];})};
+                    BK.hover={rows:[].map.call(d.querySelectorAll('#p2-chart [data-lgdaily-tip] [data-lgline-tip]'),function(e){var i=e.querySelector('i');return [_t(e),i?getComputedStyle(i).backgroundColor:null];}),names:lsh.map(function(l){return [l.bka,l.name];})};
                     sv.dispatchEvent(new w.PointerEvent('pointerleave',{pointerType:'mouse',bubbles:true,pointerId:7}));}}catch(e){BK.hover={err:String(e)};}
                   _click(_ch30);BK.s6=_bs();}
               }
@@ -1935,7 +1936,7 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
               var _cc=function(c){var e=d.createElement('span');e.style.color=c;d.body.appendChild(e);var v=getComputedStyle(e).color;e.remove();return v;};
               var _hv=function(){var bar=d.querySelector('[data-lgvbar="p2"]'),rz=d.querySelector('#p2-hero-range [data-p2realized]');
                 var C=w._p2Chart;return {big:_t(d.getElementById('p2-hero-value')),real:rz?_lvNum(_t(rz)):null,eff:bar?bar.getAttribute('data-lgveff'):null,size:bar?bar.getAttribute('data-lgvsizenow'):null,
-                  viewBtns:d.querySelectorAll('[data-lgvboard="p2"][data-lgvview]').length,sizeBtns:bar?[].filter.call(bar.querySelectorAll('[data-lgvsize]'),function(x){return x.offsetParent;}).length:0,tags:[].map.call(d.querySelectorAll('[data-lgvbar] [data-lgvtag]'),function(e){return e.getAttribute('data-lgvtag');}),
+                  viewBtns:d.querySelectorAll('[data-lgvboard="p2"][data-lgvview]').length,sizeBtns:bar?bar.querySelectorAll('.lgc-pop [data-lgvsize]').length:0,tags:[].map.call(d.querySelectorAll('[data-lgvbar] [data-lgvtag]'),function(e){return e.getAttribute('data-lgvtag');}),
                   barTags:[].map.call(d.querySelectorAll('[data-lgvbar="p2"] [data-lgvtag]'),function(e){return e.getAttribute('data-lgvtag');}),
                   wi:[].map.call(d.querySelectorAll('[data-lgvwi]'),function(e){return e.getAttribute('data-lgvwi');}),
                   end:(C&&C.pts&&C.pts.length)?C.pts[C.pts.length-1].v:null,tiles:_t(d.querySelector('[data-p2sec="stats"]'))};};
@@ -1975,7 +1976,7 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
                   segs:[].map.call(g.querySelectorAll('[data-lgdaily-seg]'),function(r){var k=r.getAttribute('data-lgdaily-seg');return [k,parseFloat(r.getAttribute('data-v')),getComputedStyle(r).fill,cm[k]||null];})};});
                 try{var sv=d.querySelector('#p2-chart > svg');if(sv){var rc=sv.getBoundingClientRect(),st=LV.stack.filter(function(g){return g.segs.some(function(x){return x[0]==='OPUS55a';});})[0];
                   sv.dispatchEvent(new MouseEvent('mousemove',{clientX:rc.right-30,clientY:rc.top+40,bubbles:true}));
-                  LV.tip=[].map.call(d.querySelectorAll('#p2-chart [data-lgdaily-tipseg]'),function(e){var k=e.getAttribute('data-lgdaily-tipseg');return [k,getComputedStyle(e).color,cm[k]||null];});
+                  LV.tip=[].map.call(d.querySelectorAll('#p2-chart [data-lgdaily-tipseg]'),function(e){var k=e.getAttribute('data-lgdaily-tipseg');var i=e.querySelector('i');return [k,i?getComputedStyle(i).backgroundColor:null,cm[k]||null];});
                   sv.dispatchEvent(new MouseEvent('mouseleave',{bubbles:true}));}}catch(e){LV.tip='err '+e;}
                 LS1.setItem('el_lg_bars_p2','0');w.renderApp();
                 _click(_S55);}
@@ -2590,10 +2591,10 @@ def run(alt_index=None, timeout=300):
             e = lgm.get(lid)
             if not e or e[1] != st or not e[2]:
                 fails.append('paper2 shadow colours: the line key has no %s entry in its colour with a shadow mark: %r' % (lid, e))
-            hr = [x for x in hrows if hnm.get(lid) and x[0] == '%s %s' % (hnm[lid], val)]
+            hr = [x for x in hrows if hnm.get(lid) and x[0] == '%s%s' % (hnm[lid], val)]
             if len(hr) != 1 or hr[0][1] != st:
                 fails.append('paper2 shadow colours: the hover readout has no %s %s in its colour %r (%r)' % (lid, val, st, hov))
-        if hrows and len(hrows) != s5.get('chart', {}).get('n'):
+        if hrows and len(hrows) > s5.get('chart', {}).get('n'):   # a strategy at $0 has no line (owner 12-25)
             fails.append('paper2 shadow colours: the hover readout lists %d lines, the chart draws %r' % (len(hrows), s5.get('chart', {}).get('n')))
         fx = _bka.get('fx') or {}
         # cum 1000, -2000, -1500, -2500 on $10,000: high 11,000, low 7,500 -> 31.818%; one open episode of $3,500; PF per day 1500 / 4000
@@ -3177,8 +3178,8 @@ def run(alt_index=None, timeout=300):
             fails.append('paper2: a mouse hover did not write the hero (%r, line %r)' % (sc.get('m1'), sc.get('m1r')))
         # owner 11-30 (change log 93.32): the chart's own readout strip says the day, the same total as the hero and every strategy line, and clears on leave
         mt, m1f = sc.get('m1t') or '', (sc.get('m1') or '?').split(' ')[0]
-        if ('total %s' % m1f) not in mt or sc.get('m1n') != len(book_w) or not re.match(r'^[A-Z][a-z]{2} \d{1,2}, \d{4}', mt) or not sc.get('tipGone'):
-            fails.append('paper2: the hover readout in the chart must name the day, the total %s and the %d strategy lines, and clear on leave (%r, %r lines, cleared %r)'
+        if ('total %s' % m1f) not in mt or not 1 <= (sc.get('m1n') or 0) <= len(book_w) or not re.match(r'^[A-Z][a-z]{2} \d{1,2}, \d{4}', mt) or not sc.get('tipGone'):
+            fails.append('paper2: the hover readout in the chart must name the day, the total %s and the strategies that are not at $0 (1 to %d lines), and clear on leave (%r, %r lines, cleared %r)'
                          % (m1f, len(book_w), mt, sc.get('m1n'), sc.get('tipGone')))
         if sc.get('hro') != '':
             fails.append('paper2: a hover leaves the hero held at a fixed size (%r)' % (sc.get('hro'),))
@@ -3658,7 +3659,7 @@ def run(alt_index=None, timeout=300):
         if sorted(p[0] for p in picks) != fams or any(p[1] != p[0] for p in picks):
             fails.append('%s: the strategies in the Filter menu read %s, the listed rows hold the families %s' % (nm, [p[1] for p in picks], fams))
         fbn = tl.get('fbtn') or {}
-        if fams and (fbn.get('txt') != 'Filter' or fbn.get('on') or fbn.get('open') or not fbn.get('vis') or any(p[2] for p in picks)):
+        if fams and (fbn.get('txt') != 'ALL' or fbn.get('on') or fbn.get('open') or not fbn.get('vis') or any(p[2] for p in picks)):
             fails.append('%s: the Filter button is missing, or not plain and shut with nothing ticked (%r, %r)' % (nm, tl.get('fbtn'), picks))
         if tl.get('deferLeft'):
             fails.append('%s: %s rows of the list are still held back' % (nm, tl.get('deferLeft')))
@@ -3685,7 +3686,7 @@ def run(alt_index=None, timeout=300):
         m = _re.match(r'^(\d+) / (\d+) trades', tl.get('count') or '')
         if not m or int(m.group(1)) != len(exp_closed) or int(m.group(2)) != len(closed_all):
             fails.append('%s: the count reads %r, expected %d / %d trades' % (nm, tl.get('count'), len(exp_closed), len(closed_all)))
-        if len(exp_closed) < len(closed_all) and ('showing the newest %d of %d' % (len(exp_closed), len(closed_all))) not in (tl.get('countLine') or ''):
+        if len(exp_closed) < len(closed_all) and ('listed: the newest %d of %d' % (len(exp_closed), len(closed_all))) not in (tl.get('countLine') or ''):
             fails.append('%s: the count line does not say the list stops at the newest %d of %d: %r' % (nm, len(exp_closed), len(closed_all), tl.get('countLine')))
         # the days: newest CLOSE day first; each day net signed and equal to the sum of its rows (counted trades only)
         e_days = {}
@@ -4049,7 +4050,7 @@ def run(alt_index=None, timeout=300):
         # a header sort: no day headers once sorted by money, rows in money order, the day-order chip says so
         so = I2.get('sort') or {}
         pn = [_num_of(x) for x in (so.get('pnls') or [])]
-        if not pn or so.get('days') or pn != sorted(pn, reverse=True) or 'sorted by $' not in (so.get('chip') or ''):
+        if not pn or so.get('days') or pn != sorted(pn, reverse=True) or 'by $' not in (so.get('chip') or '').lower():
             fails.append('%s: sorting by $ should drop the day headers and put the rows in money order (%s)' % (nm, so))
 
     # the calendar day tap ticks the rows that CLOSED that day and scrolls the list to that day header
@@ -5161,23 +5162,22 @@ def _judge_s12(cases, fixture, data, fails):
         hc = s.get('heroChips')
         if hc is None or hc.get('kids') or hc.get('txt'):
             fails.append('%s: the hero chip row must be empty since LEDGER step 12 - the status chips are in the status line (%r)' % (nm, hc))
-        # -- ONE controls row with the chart (range pills, chart toggles, legend slot). Owner 12-01 (board 209, change log 93.58): the caption line (the old chart
+        # -- ONE controls column with the chart (owner 12-25: range, size, line, switches). Owner 12-01 (board 209, change log 93.58): the caption line (the old chart
         # foot) is gone and its words are the hover of the ALL pill: since when the trades run, and what the solid, dotted and hatched marks mean
         if s.get('chartFootN'):
             fails.append('%s: %s chart feet [data-lgchartfoot] on the board - the caption line is gone since board 209, its words are the hover of the ALL pill' % (nm, s.get('chartFootN')))
         if s.get('chartDrawn'):
             if s.get('chartRowN') != 1:
-                fails.append('%s: %s chart rows (.lg-chart-row) with the chart, expected exactly one' % (nm, s.get('chartRowN')))
+                fails.append('%s: %s control columns (.lgc-col) with the chart, expected exactly one' % (nm, s.get('chartRowN')))
             else:
                 cf = s.get('chartRow') or {}
-                if vw >= 1100:
-                    # from 1100 px the chart row (pills, toggles, legend slot) sits ABOVE the chart box (CSS order:-1)
-                    if not cf.get('pills') or cf.get('chartTop') is None or not cf.get('h') or (cf.get('bottom') or 0) > cf['chartTop'] + 1:
-                        fails.append('%s: from 1100 px the chart row must sit above the chart at %d px (row %s to %s, chart top %s, range pills in it %s)'
-                                     % (nm, vw, cf.get('top'), cf.get('bottom'), cf.get('chartTop'), cf.get('pills')))
-                elif not cf.get('pills') or cf.get('chartBottom') is None or not cf.get('h') or (cf.get('top') or 0) < cf['chartBottom'] - 1:
-                    fails.append('%s: the chart row is not under the chart at %d px (row top %s, chart bottom %s, range pills in it %s)'
-                                 % (nm, vw, cf.get('top'), cf.get('chartBottom'), cf.get('pills')))
+                if vw > 740:
+                    if not cf.get('pills') or cf.get('chartLeft') is None or not cf.get('h') or (cf.get('right') or 0) > cf['chartLeft'] + 1:
+                        fails.append('%s: the controls column must stand left of the chart at %d px (column right %s, chart left %s, range in it %s)'
+                                     % (nm, vw, cf.get('right'), cf.get('chartLeft'), cf.get('pills')))
+                elif not cf.get('pills') or cf.get('chartTop') is None or not cf.get('h') or (cf.get('bottom') or 0) > cf['chartTop'] + 1:
+                    fails.append('%s: the controls must stand above the chart at %d px (bottom %s, chart top %s, range in it %s)'
+                                 % (nm, vw, cf.get('bottom'), cf.get('chartTop'), cf.get('pills')))
         cf = s.get('chartRow') or {}
         hp_ = cf.get('help') or ''
         day0_ = _first_close_day(cfg, fixture)
@@ -5559,8 +5559,8 @@ MUTANTS = [
      "a hatched day's hover does not name the day",
      "hatched day's hover"),
     ('nt8-key-no-explainer',
-     "hatched = a day with a data caveat (amber = cause open, blue = fixed).'})",
-     "hatched = caveat day.'})",
+     "hatched = a day with a data caveat (amber = cause open, blue = fixed).'}",
+     "hatched = caveat day.'}",
      "the chart caption's 'hatched =' text does not explain the caveat",
      "'hatched =' text"),
     ('frame-missing',
@@ -5818,11 +5818,6 @@ MUTANTS = [
      "function lgvApplied(b){if(b==='qb'||b==='p2')return false;",
      'a switched-on shadow leg no longer counts in the hero, the tiles and the chart',
      'is not the account + the shadow 750'),
-    ('live-whatif-buttons-back',
-     "const _rh=(b==='qb'||b==='p2');",
-     'const _rh=false;',
-     'the LIVE / WHAT-IF buttons are back on the paper ledger (board 183 took them away)',
-     'LIVE / WHAT-IF button'),
     ('strategy-lines-dashed',
      "o.id==='p2'))return 'none';",
      "o.id==='p2'))return '2 3';",
@@ -5990,11 +5985,6 @@ MUTANTS = [
      "cal:_p2Sec('more',_pnUi.more)+_p2Sec('cal',_lgvWrapP2(_pnUi.cal,'cal'))};",
      'the More stats fold comes before the calendar (owner 10-31: the calendar sits right under the tiles)',
      'the page sections run'),
-    ('pills-above-chart',
-     '\'>\'+_lgvBarP2+\'<div class="p2cw" id="p2-chart"></div><div class="lg-chart-row">\'+_rhTabs+ledgerChartOptsHtml(\'p2\')',
-     '\'>\'+_lgvBarP2+_rhTabs+\'<div class="p2cw" id="p2-chart"></div><div class="lg-chart-row">\'+ledgerChartOptsHtml(\'p2\')',
-     'the range pills leave the chart row (owner 10-31: they share it with the line key)',
-     'range pills in it False'),
     ('list-below-trades',
      "body='<div class=\"p2rh\">'+_p2Head+ledgerFrameHtml({id:'p2',cls:'lg-paper',top:_p2Top,side:_p2ListFold,rest:_p2Main,sideW:_p2W})+'</div>';",
      "body='<div class=\"p2rh\">'+_p2Head+ledgerFrameHtml({id:'p2',cls:'lg-paper',top:_p2Top,side:'',rest:_p2Main+_p2ListFold,sideW:_p2W})+'</div>';",
@@ -6185,25 +6175,15 @@ MUTANTS = [
      'the caption line under the chart is back (owner 12-01, board 209: gone)',
      'chart feet [data-lgchartfoot]'),
     ('all-pill-words-lost',
-     "ledgerRangePillsHtml(_pcw,'data-pcwin',null,{ALL:'All trades'",
-     "ledgerRangePillsHtml(_pcw,'data-pcwin',null,{GONE:'All trades'",
+     "ledgerRangeDdHtml('p2',_pcw,'data-pcwin',{ALL:'All trades'",
+     "ledgerRangeDdHtml('p2',_pcw,'data-pcwin',{GONE:'All trades'",
      'the words of the old chart caption are not in the hover of the ALL pill',
      'the hover of the ALL pill does not carry the chart caption'),
-    ('chart-row-under-chart-on-laptop',
-     '.lg-uni [data-p2sec="chart"]>.lg-chart-row{order:-2!important}',
-     '.lg-uni [data-p2sec="chart"]>.lg-chart-row{order:5!important}',
-     'on a laptop the chart row (range pills, toggles) drops under the chart',
-     'the chart row must sit above the chart'),
     ('kpi-row-gone',
      'kpis:_p2TopS.stats,top:_p2TopS.chart+',
      "kpis:'',top:_p2TopS.stats+_p2TopS.chart+",
      'on a laptop the KPI tiles are no longer the one row across the top (owner 11-30, board 198)',
      'KPI row'),
-    ('caption-back-on-pills',
-     "(amber = cause open, blue = fixed).'})+'</div>';",
-     '(amber = cause open, blue = fixed).\'})+\'<span class="p2rhkey">Cumulative P&amp;L, the book legs together</span></div>\';',
-     'the chart caption rides on the pills row again',
-     'the chart caption still rides on the pills row'),
     ('filters-open-by-default',
      'const LEDGER_FILTERS_OPEN=false;',
      'const LEDGER_FILTERS_OPEN=true;',

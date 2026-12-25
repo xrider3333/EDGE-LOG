@@ -696,8 +696,8 @@ MUTANTS = [
      "function ledgerTradeViewSet(id,v){try{}catch(e){}}",
      'LIST | TABLE is no longer remembered per board'),
     ('list-below-the-fold',
-     "'<div id=\"hm-feed-container\" data-hmsec=\"list\">'+_hmWeekCardHtml()+_hmFrameHtml(list)+'</div>'",
-     "'<div style=\"height:900px\"></div><div id=\"hm-feed-container\" data-hmsec=\"list\">'+_hmWeekCardHtml()+_hmFrameHtml(list)+'</div>'",
+     "'<div id=\"hm-feed-container\" data-hmsec=\"list\">'+_hmFrameHtml(list)+'</div>'",
+     "'<div style=\"height:900px\"></div><div id=\"hm-feed-container\" data-hmsec=\"list\">'+_hmFrameHtml(list)+'</div>'",
      'something tall sits above the trade list, so it starts more than a screen down on a phone (mistake #12)'),
     ('ai-box-open-by-default',
      "homeAiOpen=localStorage.getItem('el_lg_ai_real')==='1'",
@@ -830,8 +830,8 @@ MUTANTS = [
      '\'<div class="lg-more-panel hm-fold-body" id="hm-fold-\'+k+\'">\'+\'\'+\'</div>\'',
      'an own fold opens but shows nothing - its content is lost'),
     ('phone-list-too-low',
-     '\'<div id="hm-feed-container" data-hmsec="list">\'+_hmWeekCardHtml()+_hmFrameHtml(list)+\'</div>\'',
-     '\'<div style="height:60px"></div><div id="hm-feed-container" data-hmsec="list">\'+_hmWeekCardHtml()+_hmFrameHtml(list)+\'</div>\'',
+     '\'<div id="hm-feed-container" data-hmsec="list">\'+_hmFrameHtml(list)+\'</div>\'',
+     '\'<div style="height:60px"></div><div id="hm-feed-container" data-hmsec="list">\'+_hmFrameHtml(list)+\'</div>\'',
      'something 60 px tall sits above the trade list: still inside one screen on a phone, but lower than the build before step 11'),
     ('fold-summary-two-lines',
      '.hm-fold .hm-fold-sum{flex:0 1 auto;min-width:0;text-transform:none;letter-spacing:.3px;color:var(--text5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
@@ -961,8 +961,8 @@ MUTANTS = [
      '',
      'SCAN DUPLICATES is gone from REAL\'s toolbar row'),
     ('kind-chips-gone',
-     "const kind=['FUTURES','STOCKS'].map(",
-     "const kind=[].map(",
+     "showX:[{k:'FUTURES',label:'FUTURES'},{k:'STOCKS',label:'STOCKS'}],",
+     "showX:[],",
      'FUTURES | STOCKS are gone from REAL\'s filter row'),
     # REAL's trade list controls (owner 2026-10-11): the view switches in ONE group in row 1, every filter in row 2
     ('view-group-split',
@@ -1154,11 +1154,11 @@ var KIT=__KIT__, CASES=__CASES__, INTER=__INTER__, VP=__VP__, DATA=__DATA__, BAR
     if(hc){var hcl=hc.cloneNode(true);Array.prototype.forEach.call(hcl.querySelectorAll('[data-hmtilt]'),function(e){e.remove();});
       o.heroChipsRest=((hcl.textContent||'').replace(/\\s+/g,' ').trim())+(hcl.children.length?' <'+hcl.children.length+' other element(s)>':'');}
     else o.heroChipsRest=null;
-    var ft=d.querySelector('[data-lgchartfoot="hm"]'),cw=d.getElementById('hm-chart-wrap');
+    var ft=d.querySelector('[data-hmsec="chart"] .lgc-col'),cw=d.getElementById('hm-chart-wrap');
     // LEDGER redesign step 2: the switch sits on the chart's control row beside the caption, not inside the caption's own box
     var ftrow=ft?(ft.closest('.lg-chart-row')||ft):null;
     o.foot=ft?{r:R(ft),eq:!!(ftrow&&ftrow.querySelector('#hm-mode-toggle [data-hmmode="equity"]')),pnl:!!(ftrow&&ftrow.querySelector('#hm-mode-toggle [data-hmmode="pnl"]')),
-      cap:((ft.querySelector('.lg-chart-cap')||{}).textContent||'').trim(),gap:cw?Math.round(cw.getBoundingClientRect().top-ft.getBoundingClientRect().bottom):null,
+      cap:((ft.querySelector('#hm-mode-toggle button.active')||{}).title||'').trim(),gap:cw?Math.round(w.innerWidth>740?(cw.getBoundingClientRect().left-ft.getBoundingClientRect().right):(cw.getBoundingClientRect().top-ft.getBoundingClientRect().bottom)):null,
       inChartSec:!!ft.closest('[data-hmsec="chart"]')}:null;
     o.toggles=d.querySelectorAll('#hm-mode-toggle').length;
     var fl=d.querySelector('[data-lglist="hm"] [data-lgfilters="hm"]'),fbt=fl?fl.querySelector('[data-lgfilt="hm"]'):null,fbd=fl?fl.querySelector('.lg-filters-body'):null;
@@ -1174,15 +1174,15 @@ var KIT=__KIT__, CASES=__CASES__, INTER=__INTER__, VP=__VP__, DATA=__DATA__, BAR
       var spread=function(els){var ys=els.filter(vis).map(function(e){var b=e.getBoundingClientRect();return b.top+b.height/2;});
         return ys.length?Math.round(Math.max.apply(null,ys)-Math.min.apply(null,ys)):null;};
       var T=function(e,k){return e?Math.round(e.getBoundingClientRect()[k]):null;};
-      var row1=tl.querySelector('.lg-tl-top'),row2=tl.querySelector('.lg-tl-find'),row3=tl.querySelector('.hm-addrow-inl');
+      var row1=tl.querySelector('[data-lgtlbar]'),row2=row1,row3=tl.querySelector('.hm-addrow-inl');
       var grp=row1?row1.querySelector('[data-lgviews="hm"]'):null;
       var vb=arr('[data-lgview],[data-hmledger],[data-hmfeed]',tl),nt=d.getElementById('hm-newtrade-toggle');
       o.ctl={mode:tl.getAttribute('data-lgmode'),count:!!(row1&&row1.querySelector('[data-lgcount]')),
         lv:arr('[data-lgview]',tl).length,ledger:arr('[data-hmledger]',tl).length,feed:arr('[data-hmfeed]',tl).length,
-        inGroup:!!grp&&vb.length>0&&vb.every(function(b){return grp.contains(b);}),viewSpread:spread(vb),
+        inGroup:!!grp&&vb.length>0&&vb.every(function(b){return grp.contains(b);}),viewSpread:spread(arr('.lgc-dd',grp)),
         chips:arr('[data-lgchip]',row2).map(function(b){return b.getAttribute('data-lgchip');}).join(','),
         strayChips:arr('[data-lgchip]',tl).filter(function(b){return !(row2&&row2.contains(b));}).length,
-        search:!!(row2&&row2.querySelector('[data-lgsearch]')),filtSpread:spread(arr('[data-lgsearch],[data-lgchip]',row2)),
+        search:!!(row2&&row2.querySelector('[data-lgsearch]')),filtSpread:spread(arr('[data-lgsearch],[data-lgcdd="hm:show"]',row2)),
         add:row3?['#hm-newtrade-toggle','#hm-add-deposit','#hm-scan-dupes','#hm-open-all','#hm-tools-toggle'].filter(function(s){return !row3.querySelector(s);}):null,
         ntShown:!!(nt&&vis(nt)),tops:[T(row1,'top'),T(row2,'top'),T(row3,'top')],bots:[T(row1,'bottom'),T(row2,'bottom'),T(row3,'bottom')]};
     }
@@ -1421,7 +1421,7 @@ var KIT=__KIT__, CASES=__CASES__, INTER=__INTER__, VP=__VP__, DATA=__DATA__, BAR
       var L=function(s){return [].map.call(g.querySelectorAll(s),function(c){return Math.round(c.getBoundingClientRect().left*10)/10;});};
       return {v:L('.lg-hl-v'),p:L('.lg-hl-p'),l:L('.lg-hl-l'),big:hv?Math.round(hv.getBoundingClientRect().left*10)/10:null};})();
     // LEDGER redesign step 2: the range pills ride on the chart's one control row (.lg-chart-row) now, not a row of their own
-    r.pills=Array.prototype.map.call(d.querySelectorAll('.lg-chart-row [data-hmrange], .hm-ctl [data-hmrange], .hm-range-row [data-hmrange]'),function(b){return b.getAttribute('data-hmrange');}).join(',');
+    r.pills=Array.prototype.map.call(d.querySelectorAll('.lgc-col [data-hmrange]'),function(b){return b.getAttribute('data-hmrange');}).join(',');
     // LEDGER shared equity chart (unify step 5): real height on every width, dates and a price scale
     var csv=d.querySelector('#hm-chart-wrap svg');
     // the DRAWN height: a viewBox scaled down to fit a narrow box draws a short band in a tall box (the old phone bug)
@@ -1890,7 +1890,7 @@ var KIT=__KIT__, CASES=__CASES__, INTER=__INTER__, VP=__VP__, DATA=__DATA__, BAR
       await sleep(60);
       function mb(m){return q('#hm-mode-toggle [data-hmmode="'+m+'"]');}
       function on(m){var b=mb(m);return !!(b&&b.classList.contains('active'));}
-      function cap(){var e=q('[data-lgchartfoot="hm"] .lg-chart-cap [data-hmcaphelp]');return e?(e.getAttribute('title')||''):txt('[data-lgchartfoot="hm"] .lg-chart-cap');}
+      function cap(){var e=q('#hm-mode-toggle button.active');return e?(e.getAttribute('title')||''):'';}
       st.eqBtn=!!mb('equity');st.pnlBtn=!!mb('pnl');
       st.eqOn0=on('equity');st.pnlOn0=on('pnl');st.cap0=cap();
       var pb=mb('pnl');if(pb){pb.click();await sleep(80);}
@@ -3978,18 +3978,18 @@ def _judge_frame_parts(nm, cfg, fr, fc, fails):
         fails.append('%s: the hero chip slot still reads %r - the sync / reconcile checks are in the status line now' % (nm, fr.get('heroChips')))
     ft = fr.get('foot')
     if not ft:
-        fails.append('%s: there is no chart foot ([data-lgchartfoot="hm"]) under the chart' % nm)
+        fails.append('%s: there is no controls column (.lgc-col) with the chart' % nm)
     else:
         if not (ft.get('eq') and ft.get('pnl')):
             fails.append("%s: the EQUITY | P&L switch is not on the chart's control row (equity %s, P&L %s)" % (nm, ft.get('eq'), ft.get('pnl')))
         # redesign step 2 put the range pills, the EQUITY | P&L switch and the caption on ONE control row under the chart. On a phone that row
         # wraps, so the foot sits a line lower than the pills - still inside the chart section, still the chart's own row (CHART_FOOT_GAP_MAX).
-        _gap_max = 24 if cfg['vp'] == 'phone' else 12
+        _gap_max = 24 if cfg['vp'] == 'phone' else 20
         if not ft.get('inChartSec') or ft.get('gap') is None or ft.get('gap') < -1 or ft.get('gap') > _gap_max:
-            fails.append('%s: the chart foot is not directly under the chart (gap %spx, limit %spx, inside the chart section: %s)'
+            fails.append('%s: the controls column is not directly beside the chart, above it on a phone (gap %spx, limit %spx, inside the chart section: %s)'
                          % (nm, ft.get('gap'), _gap_max, ft.get('inChartSec')))
         if cfg['vp'] != 'phone' and not ft.get('cap'):
-            fails.append('%s: the chart foot has no caption' % nm)
+            fails.append('%s: the VIEW drop-down does not say what the chart draws (hover)' % nm)
     if fr.get('toggles') != 1:
         fails.append('%s: the page draws %s EQUITY | P&L switches, expected the one in the chart foot' % (nm, fr.get('toggles')))
     # LEDGER UI r2 step 7: the accounts panel has NO Filters row (one account list, nothing to filter) - it must stay gone
