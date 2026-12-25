@@ -2642,6 +2642,18 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 .rx-grp-sw{flex-direction:row!important;align-items:center;gap:7px!important;align-self:flex-end;height:22px}
 [data-rexp] [data-reclear]{color:var(--red)!important}
 [data-rexp] [data-rehelptog]{color:var(--text4)!important}
+/* a chart that fills the window (owner 12-25): the card stays where it is in the page, its holder is lifted over it */
+.rx-xpb{flex:none;margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:24px;height:20px;padding:0;border:0;border-radius:999px;background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text3);cursor:pointer}
+.rx-xpb:hover{background:color-mix(in srgb,var(--text) 12%,transparent);color:var(--text)}
+.rx-xpb .rx-xpc{display:none}
+.rx-xp[data-rexpand="board"],.rx-xp[data-rexpand="curve"]{position:fixed;inset:0;z-index:9000;background:var(--bg);overflow:auto;overscroll-behavior:contain;padding:8px;box-sizing:border-box}
+.rx-xp[data-rexpand]:not([data-rexpand=""])>.hero-card{margin:0!important;min-height:calc(100vh - 16px);box-sizing:border-box;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.rx-xp:not([data-rexpand=""]) .rx-xpb .rx-xpo,.rx-xp:not([data-rexpand=""]) [data-rechh]{display:none!important}
+.rx-xp:not([data-rexpand=""]) .rx-xpb .rx-xpc{display:inline}
+.rx-xp[data-rexpand="board"] [data-recurvebox]{display:none}
+.rx-xp[data-rexpand="board"] [data-rechartbox] svg:not([data-rezoomsvg]){max-height:calc(100vh - 170px)}
+.rx-xp[data-rexpand="curve"]>.hero-card>*:not([data-rechartbox]),.rx-xp[data-rexpand="curve"] [data-rechartbox] :has(>[data-recurvebox])>*:not([data-recurvebox]){display:none!important}
+.rx-xp[data-rexpand="curve"] [data-rechartbox]{margin-top:0!important}
 /* the menu */
 .rx-pop{position:fixed;z-index:10000;min-width:170px;max-width:320px;font-size:11px!important;background:var(--bg2);border:1px solid color-mix(in srgb,var(--border) 60%,transparent);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:6px;font-size:12px;color:var(--text2)}
 .rx-ph{display:flex;justify-content:space-between;gap:12px;padding:4px 8px 6px;font-size:10px;color:var(--text5)}
@@ -48857,13 +48869,19 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //    The gate is _reDd5 - the one reader every DD5 on this board comes from - so this chart
         //    can never draw a curve the DD5 column itself refuses to read.
         const _reCurveCap=300;
+        // EXPANDED (owner 12-25 "make both expandable"): the chart named in window._reXp ('board' or 'curve') fills the window. It is redrawn at the
+        //   window's own shape, so the dots spread out instead of only growing; _reXpCh is what the card holds besides the drawing (see _reXpFit)
+        const _reXpWH=k=>{if(!_c2Exp||window._reXp!==k)return null;const w=Math.max(280,(document.documentElement.clientWidth||1400)-62),h=Math.max(220,(window.innerHeight||900)-(window._reXpCh||190)),W=Math.max(620,Math.round(w/1.25));
+          return {W:W,H:Math.max(260,Math.round(W*h/w))};};
+        const _reXpBtn=k=>!_c2Exp?'':('<button type="button" class="rx-xpb" data-rexpb="'+k+'" aria-label="'+(k==='board'?'Expand the scatter plot':'Expand the P&amp;L chart')+'" title="'+(k==='board'?'Fill the window with this chart, and back (Esc)':'Fill the window with the P&amp;L chart, and back (Esc, or double-click the chart)')+'">'
+          +'<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path class="rx-xpo" d="M10 2.5h3.5V6M13.5 2.5L9.2 6.8M6 13.5H2.5V10M2.5 13.5l4.3-4.3"/><path class="rx-xpc" d="M4 4l8 8M12 4l-8 8"/></svg></button>');
         const _reCurveBody=(pts)=>{
           if(!pts||!pts.length)return '';
           // OWN SIZE (owner 11-08): the same drag handle as the scatter, remembered as resChH.curve;
           //   until it is dragged the chart keeps its old height (half the scatter's).
           const _cvH=+_reChHs.curve;
-          const H=(isFinite(_cvH)&&_cvH>=132&&_cvH<=1400)?Math.round(_cvH):Math.max(132,Math.min(420,Math.round(_reChH()*0.52)));
-          const W=980;
+          const _cvH0=(isFinite(_cvH)&&_cvH>=132&&_cvH<=1400)?Math.round(_cvH):Math.max(132,Math.min(420,Math.round(_reChH()*0.52)));
+          const _xz=_reXpWH('curve'),W=_xz?_xz.W:980,H=_xz?_xz.H:_cvH0;
           const L=88,R=W-30,T=16,B=H-30;
           const no={};
           const keep=[];
@@ -48970,8 +48988,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             +'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px">'
             +'<span style="font-size:7px;font-weight:700;letter-spacing:.4px;color:var(--text5)">P&amp;L OF EVERY DOT \u00b7 '+_reEsc(_reDd5Nm().toUpperCase())+'</span>'
             +'<span style="font-size:8px;color:var(--text4)">'+keep.length+' of '+pts.length+' dot'+(pts.length===1?'':'s')+' \u00b7 dollars from the start, at '+acctTx+'</span>'
-            +'<span title="'+_reEsc(hint)+'" style="font-size:9px;color:var(--text5);cursor:help">\u24d8</span>'+_bandKey+'</div>'
-            +'<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block">'+g+'</svg>'
+            +'<span title="'+_reEsc(hint)+'" style="font-size:9px;color:var(--text5);cursor:help">\u24d8</span>'+_bandKey+_reXpBtn('curve')+'</div>'
+            +'<svg data-recurvesvg="1" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block">'+g+'</svg>'
             +'<div data-rechh="curve" title="'+_reEsc('Drag up or down to make the P&L chart shorter or taller. The size is remembered and survives a reload. Double-click to put it back to the standard height.')+'" style="height:10px;margin:5px 0 1px;cursor:ns-resize;display:flex;align-items:center;justify-content:center"><div style="width:44px;height:3px;border-radius:2px;background:var(--border)"></div></div>'
             +(bandNote?('<div style="font-size:8px;color:var(--text4);margin-top:3px">'+_reEsc(bandNote)+'</div>'):'')
             +((over.length||Object.keys(no).length)
@@ -50424,7 +50442,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const grank={};
           pts.slice().sort((a,b)=>(b.y-a.y)*_reYSgn()).forEach((p,i)=>{grank[p.st.key+':'+p.r.n]=i+1;});
           const yf=_reYfmt(),xf=(['dd','dd5','raw','ppt'].indexOf(_reXAxis)>=0)?'money':'num';
-          const CH=_reChH(),L=88,R=950,T=22,B=CH-56,XT=CH-36,XC=CH-10;
+          const _xz=_reXpWH('board'),W=_xz?_xz.W:980,CH=_xz?_xz.H:_reChH(),L=88,R=W-30,T=22,B=CH-56,XT=CH-36,XC=CH-10;
           const showN=(pts.length<=_reLblMax);
           let g='';
           // W128: the zoom geometry belongs to THIS drawing. Cleared first, so a chart with
@@ -51007,7 +51025,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +(hidden.length?('<span data-reunhide="1" title="'+_reEsc(hidden.slice(0,10).map(function(h){return h.name;}).join(', ')+(hidden.length>10?(' and '+(hidden.length-10)+' more'):''))+'" style="font-size:8px;color:var(--text4);cursor:pointer;text-decoration:underline">'+hidden.length+' DOT'+(hidden.length===1?'':'S')+' HIDDEN \u00b7 SHOW ALL</span>'):'')
             +_reZoomChip(pts)
             +'</div>'
-            +'<svg data-rezoomsvg="1" data-replot="'+L+','+T+','+R+','+B+'" viewBox="0 0 980 '+CH+'" xmlns="http://www.w3.org/2000/svg" aria-label="'
+            +'<svg data-rezoomsvg="1" data-replot="'+L+','+T+','+R+','+B+'" viewBox="0 0 '+W+' '+CH+'" xmlns="http://www.w3.org/2000/svg" aria-label="'
             +_reEsc('scatter chart - scroll to zoom, drag to move, double-click to fit')
             +'" style="width:100%;height:auto;display:block;touch-action:none;cursor:'+(window._reVwGeom&&window._reVwGeom.on?'grab':'crosshair')+'">'+g+'</svg>'
             +(window._reVwGeom
@@ -53807,7 +53825,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +'<span class="lbl" style="font-size:12px;letter-spacing:1.6px;color:var(--text2)">'
             +(_reLatOn?'LATTICE':(_reRadOn?'RADAR':(_reParOn?'PARALLEL COORDINATES':'SCATTER PLOT')))+'</span>'
             +_reChartBtns+_reMarkChip
-            +((_reParOn||_reRadOn||_reLatOn)?'':(_rePreBtns+_reAxisBtns+_reXAxisBtns))+'</div>'
+            +((_reParOn||_reRadOn||_reLatOn)?'':(_rePreBtns+_reAxisBtns+_reXAxisBtns))+_reXpBtn('board')+'</div>'
             // the two axis pickers sit ON the chart: they are its own questions, and nothing
             //   else on the page reads them.
             +_reSumNote
@@ -53985,7 +54003,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               +_reBody
               +(_c2CanSplit?('</div>'+_reSplitBar
                   +'<div style="flex:1 1 0;min-width:280px;overflow:hidden">'):('</div>'+(_reBody?_reStackBar:'')))
-              +_reChartTile
+              +'<div class="rx-xp" data-rexpand="'+(window._reXp||'')+'">'+_reChartTile+'</div>'
               +(_c2CanSplit?'</div>':'')
             +'</div>'
             +'</div>';
@@ -65586,12 +65604,31 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   exists only when the scatter is what is actually drawn; anything else - configs
         //   still loading, LATTICE, RADAR, PARALLEL - has no redo function, so this falls back
         //   to the full render exactly as it worked before.
-        window._reRedrawChart=function(){
+        // ONE CHART OVER THE WHOLE WINDOW (owner 12-25). Only a mark on the card's holder and a redraw of the drawing: zoom, hidden dots and the table
+        //   stay as they are. A dot clicked while it is open is clicked again on closing, so its row is lit when the table is back.
+        window._reXpFit=function(){try{const k=window._reXp,w=document.querySelector('.rx-xp');if(!k||!w||!window._reChartRedo)return;
+          for(let i=0;i<2;i++){const sv=w.querySelector(k==='board'?'svg[data-rezoomsvg]':'svg[data-recurvesvg]'),c=w.firstElementChild;if(!sv||!c)return;
+            const last=c.lastElementChild,st=getComputedStyle(c);let bot=0;c.querySelectorAll('*').forEach(e=>{if(e.closest('svg'))return;const b=e.getBoundingClientRect();if(b.height&&b.bottom>bot)bot=b.bottom;});
+            const sr=sv.getBoundingClientRect();bot=Math.max(bot,sr.bottom);
+            const ch=Math.min(420,Math.round(bot+w.scrollTop-sr.height+(parseFloat(st.paddingBottom)||0)+10));if(Math.abs(ch-(window._reXpCh||0))<3)return;
+            window._reXpCh=ch;window._reRedrawChart(1);}}catch(e){}};
+        window._reXpSet=function(k){const w=document.querySelector('.rx-xp');if(!w)return;
+          const was=window._reXp||'';k=(!k||was===k)?'':k;if(k===was)return;
+          if(window._reChartCur)window._reChartDisarm(window._reChartCur);
+          window._reXp=k;w.setAttribute('data-rexpand',k);w.scrollTop=0;
+          if(window._reChartRedo){window._reRedrawChart(1);if(k)window._reXpFit();}
+          if(!k&&window._reXpK){const g=document.querySelector('[data-repoint="'+CSS.escape(window._reXpK)+'"]');window._reXpK=null;if(g)g.dispatchEvent(new MouseEvent('click',{bubbles:true}));}};
+        if(!window._reXpOn){window._reXpOn=1;
+          document.addEventListener('keydown',e=>{if(e.key==='Escape'&&window._reXp&&!document.querySelector('body>.rx-pop'))window._reXpSet('');},true);
+          let t=0;window.addEventListener('resize',()=>{if(!window._reXp)return;clearTimeout(t);t=setTimeout(()=>{if(window._reXp&&window._reChartRedo){window._reRedrawChart(1);window._reXpFit();}},120);});}
+        if(window._reXp){if(!document.querySelector('.rx-xp'))window._reXp='';else requestAnimationFrame(()=>window._reXpFit());}
+        window._reRedrawChart=function(keep){
           try{
             const box=document.querySelector('[data-rechartbox]');
             if(!box||!window._reChartRedo){renderApp();return;}
             box.innerHTML=window._reChartRedo();
             window._reWireChart(box);
+            if(!keep&&window._reXp)window._reXpFit();   // the lines above and under the drawing may have changed
           }catch(e){renderApp();}
         };
         // EVERY HANDLER A CHART REDRAW HAS TO REATTACH, IN ONE PLACE. Called with the whole
@@ -65696,11 +65733,13 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               box.setAttribute('x',Math.min(a0.x,b0.x));box.setAttribute('y',Math.min(a0.y,b0.y));
               box.setAttribute('width',Math.abs(a0.x-b0.x));box.setAttribute('height',Math.abs(a0.y-b0.y));};
             const dropBox=function(){if(box&&box.parentNode)box.parentNode.removeChild(box);box=null;};
+            const hold=function(id){try{svg.setPointerCapture(+id);}catch(_e){}};
             svg.addEventListener('pointerdown',function(e){
               if(e.button&&e.button!==0)return;
               act[e.pointerId]={x:e.clientX,y:e.clientY};nAct++;
-              try{svg.setPointerCapture(e.pointerId);}catch(_e){}
-              if(nAct===2){pan=null;
+              // (12-25) the pointer is held from the first real move on, no longer from the press: held from the press the browser
+              //   handed every click to the drawing and none to the dot, so a click on a dot did nothing
+              if(nAct===2){pan=null;Object.keys(act).forEach(hold);
                 const k=Object.keys(act),a0=act[k[0]],b0=act[k[1]];
                 pinch={d:Math.hypot(a0.x-b0.x,a0.y-b0.y)||1,
                        c:dataAt(toVb((a0.x+b0.x)/2,(a0.y+b0.y)/2))};return;}
@@ -65717,7 +65756,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 zoomAt(pinch.c,f);pinch.d=d;return;}
               if(!pan)return;
               const dx=e.clientX-pan.sx,dy=e.clientY-pan.sy;
-              if(Math.abs(dx)+Math.abs(dy)>4)moved=1;
+              if(!moved&&Math.abs(dx)+Math.abs(dy)>4){moved=1;hold(e.pointerId);}
               if(!moved)return;
               if(pan.shift){rect(pan.v0,toVb(e.clientX,e.clientY));return;}
               // live feedback without a redraw per frame: the drawing slides, and the axes are
@@ -65745,9 +65784,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               put(p.x0-ddx,p.x1-ddx,p.y0+ddy,p.y1+ddy);};
             svg.addEventListener('pointerup',end);
             svg.addEventListener('pointercancel',end);
+            svg.addEventListener('pointerleave',function(e){if(act[e.pointerId]&&!(svg.hasPointerCapture&&svg.hasPointerCapture(e.pointerId)))end(e);});
             svg.addEventListener('click',function(e){
               if(moved){e.stopPropagation();e.preventDefault();moved=0;}},true);
           });
+          root.querySelectorAll('[data-rexpb]').forEach(b=>{b.onclick=e=>{e.stopPropagation();window._reXpSet(b.getAttribute('data-rexpb'));};});
+          root.querySelectorAll('svg[data-recurvesvg]').forEach(s=>{s.ondblclick=e=>{e.preventDefault();window._reXpSet('curve');};});   // the scatter's own double-click zooms, so there it is the button only
           root.querySelectorAll('[data-revwfit]').forEach(function(b){
             b.onclick=function(){window._reVw=null;window._reRedrawChart();};});
           root.querySelectorAll('[data-rechh]').forEach(g=>{
@@ -65782,6 +65824,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             _reOn(p,'s18','mouseenter',()=>window._reSetHL(k,true));
             _reOn(p,'s19','mouseleave',()=>{if(!window._reHLTimer)window._reSetHL(k,false);});
             _reOn(p,'s20','click',()=>{
+              if(window._reXp)window._reXpK=k;
               // the row may be outside the assembled window of its table - bring that window to it first
               if(!document.querySelector('tr[data-rerow="'+CSS.escape(k)+'"]')&&window._reVReveal)window._reVReveal(k);
               // ...or in a closed study, which builds no rows until it opens (speed sweep 12-13): open it, then find the row
