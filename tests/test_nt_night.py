@@ -98,9 +98,16 @@ class World:
         mp.setattr(T, "front_contract", lambda root, day: root + " 12-26")
         self.flow = []                       # stretches whose buy + sell is not the volume
         mp.setattr(T, "queue_flow_pulls", lambda dry: self.calls.append("flow dry=%s" % dry) or list(self.flow))
-        mp.setattr(T, "merge_flow_pulls", lambda: self.calls.append("flow merge") or [n + ".req" for n in self.flow])   # as the queue names them
+        self.stop = None                     # merge_flow_pulls: no more time?
+        mp.setattr(T, "merge_flow_pulls", self.merge_flow)
+        mp.setattr(T, "requeue_stuck_pulls", lambda: self.calls.append("flow requeue, NinjaTrader %s" % ("closed" if self.pids == [] else "open")))
 
     # seams
+    def merge_flow(self, stop):
+        self.calls.append("flow merge")
+        self.stop = stop
+        return [n + ".req" for n in self.flow]           # as the queue names them
+
     def queue_daily(self, name, fields):
         self.calls.append("daily " + name)
         fresh = name not in self.daily
@@ -378,6 +385,15 @@ def test_a_crash_in_the_flow_step_never_blocks_the_close(w, monkeypatch):
     monkeypatch.setattr(T, "queue_flow_pulls", lambda dry: 1 / 0)
     T.main(["eod"])
     assert "2b buy/sell count: not done (ZeroDivisionError" in w.log() and "post /shutdown" in w.calls
+
+
+def test_a_failed_request_is_named_in_the_log_and_the_merges_have_a_time_limit(w):
+    w.flow, w.daily_result = ["NQ_x_9_eth"], ("failed", "failed: no data")
+    T.main(["eod"])
+    assert "2b buy/sell count: 0 stretch(es) fetched" in w.log() and "1 FAILED in NinjaTrader - not asked for again: NQ_x_9_eth" in w.log()
+    assert w.calls.index("post /shutdown") < w.calls.index("flow requeue, NinjaTrader closed")
+    w.mono += (T.FLOW_PULL_WAIT_MIN + T.FLOW_MERGE_MIN) * 60
+    assert w.stop()
 
 
 def test_the_off_switch_does_not_fetch_flow(w):

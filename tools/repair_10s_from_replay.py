@@ -64,9 +64,12 @@ another hour (nothing written; asking again does not help).
 Stdlib only.
 """
 import argparse
+import contextlib
 import datetime as dt
 import glob
+import json
 import os
+import subprocess
 import sys
 import time
 
@@ -196,18 +199,80 @@ def _recount(p, s):
     return miscounted(p["t"], v, old, p["rt"]) and abs(new - v) < abs(old - v) and abs(new - v) <= RECOUNT_TOL * v
 
 
-HOUR_MIN_BARS, HOUR_MIN_SHARE = 30, 0.8      # see manager/day1224_tbis/delta/answer_hours.py
+HOUR_MIN_BARS, HOUR_MIN_SHARE = 10, 0.6
 
 
 def check_hour(parsed, sidecar):
-    """Refuse the whole answer when its volumes are not those of our bars at the same times. An answer one hour off passes
-    every rule for a single row on 3 to 4 % of the bars by chance, and a bar without volume takes its prices whole: 82 NQ
-    rows, up to 144 points off. In December right answers of 25 bars and more had our volume on 93 to 100 % of them, the
-    wrong ones on 7 to 18 %."""
-    both = [(p["v"], sidecar[p["t"]]["v"]) for p in parsed if p is not None and p["v"] > 0 and p["t"] in sidecar]
-    same = sum(abs(n - v) <= RECOUNT_TOL * v for v, n in both)
-    if len(both) >= HOUR_MIN_BARS and same < HOUR_MIN_SHARE * len(both):
-        raise OtherHour(f"only {same:,} of {len(both):,} shared bars have our volume - another hour or another contract")
+    """Refuse the whole answer when in any clock hour its volumes are not those of our bars at the same times. An answer one
+    hour off passes every rule for a single row on 3 to 4 % of the bars by chance, and where nothing traded with us its bars
+    were added: 87 NQ rows up to 144 points off (20 December 2026), 361 NQ rows of the other contract (13 to 15 September).
+    By the hour, because an answer can be half right (22 December: 69 %). All 407 answers from June to 24 December 2026: 3,032
+    right hours of 10 bars and more had our volume on 82 to 100 % of them, 160 wrong ones on 0 to 42 %."""
+    hours = {}
+    for p in parsed:
+        if p is not None and p["v"] > 0 and p["t"] in sidecar:
+            h = hours.setdefault((p["t"] - 1) // 3600, [0, 0])
+            h[0] += 1
+            h[1] += abs(sidecar[p["t"]]["v"] - p["v"]) <= RECOUNT_TOL * p["v"]
+    bad = [(h, n, k) for h, (n, k) in sorted(hours.items()) if n >= HOUR_MIN_BARS and k < HOUR_MIN_SHARE * n]
+    if bad:
+        h, n, k = bad[0]
+        e = OtherHour(f"{len(bad)} of {len(hours)} hours are from another hour or another contract - the hour from {_et_str(h * 3600)}: "
+                      f"only {k} of {n} shared bars have our volume")
+        e.first = h * 3600
+        raise e
+
+
+def tell_refused(sym, e, ohlc_dir, post=None):
+    """One line in MANAGER's inbox for each market and day. True when it is there (now or since an earlier run)."""
+    key, state = f"{sym} {_et_str(e.first)[:10]}", os.path.join(ohlc_dir, "replay", "refused_told.json")
+    try:
+        with open(state, encoding="utf-8") as f:
+            told = json.load(f)
+    except (OSError, ValueError):
+        told = []
+    if key in told:
+        return True
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    try:
+        rc = (post or subprocess.run)([sys.executable, os.path.join(root, "tools", "chat_inbox.py"), "post", "MANAGER", "--from",
+                                       "repair_10s", f"10-second bars {key}: NinjaTrader's answer REFUSED, nothing written. {e}. "
+                                       "Our rows stay as they are. No action needed."], cwd=root, timeout=60, capture_output=True).returncode
+        if rc:
+            return False
+        with open(state + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(told + [key], f)
+        os.replace(state + ".tmp", state)
+        return True
+    except Exception:
+        return False
+
+
+LOCK_WAIT_SEC = 120
+
+
+@contextlib.contextmanager
+def one_writer(path, wait=LOCK_WAIT_SEC, sleep=time.sleep):
+    """One repair of this file at a time, over all processes. Without it the later of two merges wrote its own older copy
+    over the rows of the first. An OS lock: Windows drops it when its holder ends, however it ends."""
+    from push_lock import _lock_fd, _unlock_fd
+    fd = os.open(path + ".repair.lock", os.O_RDWR | os.O_CREAT)
+    try:
+        end = time.monotonic() + wait
+        while True:
+            try:
+                _lock_fd(fd)
+                break
+            except OSError:
+                if time.monotonic() >= end:
+                    raise Refused(f"another repair of this file is still running after {wait} s - left for the next run")
+                sleep(0.5)
+        try:
+            yield
+        finally:
+            _unlock_fd(fd)
+    finally:
+        os.close(fd)
 
 
 def _has_ticks(p):
@@ -372,8 +437,14 @@ def _extra_tail_ok(raw, cur):
         raw == b"" or raw.endswith(b"\n"))
 
 
-def update_file(path, sidecar, backup_dir=None, dry_run=False, max_price_diff_pct=DEFAULT_MAX_PRICE_DIFF_PCT,
-                max_insert=DEFAULT_MAX_INSERT, max_attempts=8, sleep=time.sleep, merge=None):
+def update_file(path, sidecar, backup_dir=None, dry_run=False, *a, **kw):
+    """_update_file, one process at a time."""
+    with contextlib.nullcontext() if dry_run else one_writer(path):
+        return _update_file(path, sidecar, backup_dir, dry_run, *a, **kw)
+
+
+def _update_file(path, sidecar, backup_dir=None, dry_run=False, max_price_diff_pct=DEFAULT_MAX_PRICE_DIFF_PCT,
+                 max_insert=DEFAULT_MAX_INSERT, max_attempts=8, sleep=time.sleep, merge=None):
     """Merge the sidecar into `path`. Returns the stats dict (plus 'backup' and 'wrote'). `merge`: another
     (raw bytes) -> (new bytes, stats) edit to run through the same guarded write (patch_false_bars)."""
     backup_dir = backup_dir or os.path.join(os.path.dirname(os.path.abspath(path)), "_backups")
@@ -590,7 +661,11 @@ def main(argv=None):
                     a.max_price_diff_pct, a.max_insert)
         except Refused as e:
             print(f"{sym}: REFUSED - {e}", file=sys.stderr)
-            rc = max(rc, 4 if isinstance(e, OtherHour) else 2)
+            # 4 = final. Without the line in the inbox it stays open for the next run. A copy elsewhere tells nobody.
+            here = os.path.dirname(os.path.abspath(master))
+            final = isinstance(e, OtherHour) and (a.dry_run or os.path.normcase(here) != os.path.normcase(os.path.abspath(DEFAULT_OHLC_DIR))
+                                                  or tell_refused(sym[:2], e, here))
+            rc = max(rc, 4 if final else 2)
         except BadInput as e:
             print(f"{sym}: {e}", file=sys.stderr)
             rc = max(rc, 3)

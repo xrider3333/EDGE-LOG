@@ -172,8 +172,59 @@ def test_an_answer_from_another_hour_is_neither_merged_nor_asked_again(tmp_path,
     out.write_text(HDR)
     p = os.path.join(H.qdir(), "NQ_x_20_eth.req")
     with open(p + ".done", "w") as f:
-        f.write(f"instrument=NQ 12-26\nkind=ticks10s\nsym=NQ\nout={out}\n# result=done 3 rows\n")
-    calls, said = [], []
-    for rc in (2, 4, 0):                               # locked file: tried again; another hour: that was the last time
-        assert H.merge(ohlc_dir=str(tmp_path), log=said.append, run=lambda argv: calls.append(argv) or rc) == []
-    assert len(calls) == 2 and H._already("NQ_x_20_eth") and sum("NOT merged" in s for s in said) == 1
+        f.write(f"instrument=NQ 12-26\nkind=ticks10s\nsym=NQ\nfrom=2026-12-20T23:00:00Z\nout={out}\n# result=done 3 rows\n")
+    calls = []
+    go = lambda rc, **k: H.merge(ohlc_dir=str(tmp_path), log=lambda m: None, run=lambda argv: calls.append(argv) or rc, **k)
+    assert go(0, stop=lambda: True) == [] and not calls            # no time left this evening
+    assert go(2) == [] and go(4) == [] and go(0) == [] and len(calls) == 2      # locked file: again; another hour: final
+    assert H._already("NQ_x_20_eth")
+
+
+def test_a_gap_is_asked_for_with_ten_minutes_of_our_bars_on_both_sides(tmp_path, monkeypatch):
+    """A night without any row of ours gives the merge nothing to compare the hour with. The name stays: no gap is asked twice."""
+    monkeypatch.setattr(H, "EL", str(tmp_path))
+    a = 1_791_487_220                                  # 2026-10-08 15:20:20 ET, next row 06:00 ET
+    b = a + int(14.66 * 3600)
+    d = _capture(tmp_path, [_row(a - 10, 5, 10, 1), _row(a, 5, 10, 1), _row(b, 5, 10, 1), _row(b + 10, 5, 10, 1)])
+    assert H.queue(now_ts=b + 599, ohlc_dir=str(d), log=lambda m: None) == []              # not ten minutes after it yet
+    name, = H.queue(now_ts=b + 605, ohlc_dir=str(d), log=lambda m: None)
+    req = H._read_req(os.path.join(H.qdir(), name + ".req"))
+    assert req["from"] == H._iso(a - 10 - 600) and req["to"] == H._iso(b + 601) and req["instrument"] == "NQ 12-26"
+    assert name.startswith("NQ_" + H._iso(a - 10)[:16].replace("-", "").replace(":", ""))
+
+
+def _ny(s):
+    import datetime as dt
+    return int(dt.datetime.fromisoformat(s).replace(tzinfo=H.ET).timestamp())
+
+
+def test_the_switch_day_is_asked_for_on_the_contract_the_recorder_had(tmp_path, monkeypatch):
+    """11 March 2027: the calendar says 06-27 from the morning on, the recorder takes it after that day's close."""
+    one = lambda *a: [x[3] for x in H.pieces("NQ", *a)]
+    assert one(_ny("2027-03-11T09:51:00"), _ny("2027-03-11T16:10:00"), "run", _ny("2027-03-11T16:16:00")) == ["NQ 03-27"]
+    assert one(_ny("2027-03-11T18:05:00"), _ny("2027-03-11T23:00:00"), "run", _ny("2027-03-12T06:00:00")) == ["NQ 06-27"]
+    assert one(_ny("2027-03-14T18:05:00"), _ny("2027-03-15T09:00:00"), "run", _ny("2027-03-15T16:16:00")) == ["NQ 06-27"]
+    assert one(_ny("2027-03-05T16:00:00"), _ny("2027-03-08T09:00:00"), "gap", _ny("2027-03-08T16:16:00")) == ["NQ 03-27"]
+    night = H.pieces("ES", _ny("2027-03-11T16:18:00"), _ny("2027-03-12T08:01:00"), "gap", _ny("2027-03-12T09:00:00"))
+    assert night == [(_ny("2027-03-11T16:18:00") - 10, _ny("2027-03-11T16:08:00") - 10, _ny("2027-03-11T17:00:00"), "ES 03-27"),
+                     (_ny("2027-03-11T18:00:00"), _ny("2027-03-11T18:00:00"), _ny("2027-03-12T08:11:00") + 1, "ES 06-27")]
+    long = H.pieces("ES", _ny("2027-03-09T16:18:00"), _ny("2027-03-15T08:01:00"), "gap", _ny("2027-03-15T09:00:00"))
+    assert [(x[3], x[2]) for x in long][0] == ("ES 03-27", _ny("2027-03-11T17:00:00")) and long[1][0] == _ny("2027-03-11T18:00:00")
+
+
+def test_a_request_ninjatrader_was_closed_over_goes_back_in_the_queue(tmp_path, monkeypatch):
+    monkeypatch.setattr(H, "EL", str(tmp_path))
+    now = _ny("2026-12-28T16:30:00")
+    for name, day in (("NQ_new_9_eth", "2026-12-28T15:00:00Z"), ("NQ_old_9_eth", "2026-11-16T15:00:00Z")):
+        H.write_req(name, {"kind": "ticks10s", "from": day})
+        os.replace(os.path.join(H.qdir(), name + ".req"), os.path.join(H.qdir(), name + ".req.running"))
+    assert H.requeue_stuck(now_ts=now, log=lambda m: None) == ["NQ_new_9_eth"]
+    assert sorted(os.listdir(H.qdir())) == ["NQ_new_9_eth.req", "NQ_old_9_eth.req.running"]
+
+
+def test_the_scan_does_not_grow_the_search_path(tmp_path):
+    import sys
+    H._miscounted({"rt": "1"}, H._tool("repair_10s_from_replay").ADDS_UP_SINCE + 10, 5.0, 10.0)
+    before = len(sys.path)
+    assert all(H._miscounted({"rt": "1"}, H._tool("repair_10s_from_replay").ADDS_UP_SINCE + 10, 5.0, 10.0) for _ in range(50))
+    assert len(sys.path) == before

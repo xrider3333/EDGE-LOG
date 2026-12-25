@@ -42,6 +42,8 @@ def _lines(path):
 def paths(tmp_path, monkeypatch):
     # the tool's production default must never be where a test points
     monkeypatch.setattr(R, "DEFAULT_OHLC_DIR", str(tmp_path / "ohlc"))
+    # nor may a refusal reach the real inbox
+    monkeypatch.setattr(R.subprocess, "run", lambda *a, **k: type("P", (), {"returncode": 0}))
     d = tmp_path / "ohlc"
     (d / "replay").mkdir(parents=True)
     monkeypatch.setattr(R, "_hook_before_final_check", None)
@@ -372,7 +374,7 @@ def test_an_answer_one_hour_off_changes_nothing_at_all(paths, capsys):
     assert _run(master, side, backups)["repaired"] == 60                           # the right answer still goes in
 
 
-def test_a_short_stretch_is_not_judged_by_its_hour(paths):
+def test_a_stretch_of_under_ten_bars_is_not_judged_by_its_hour(paths):
     master, side, backups = paths
     _write(master, _night(R.HOUR_MIN_BARS - 1))
     _write(side, _answer(R.HOUR_MIN_BARS - 1, shift=40))
@@ -400,3 +402,89 @@ def test_the_first_backup_of_each_of_the_last_three_days_stays(tmp_path):
     # today's new one, the six before it, and the first of the two days before today
     assert len(left) == R.KEEP_BACKUPS + 2 and {"20201223-140000", "20201224-140000"} <= left
     assert not any(x.startswith(("20201221", "20201222")) for x in left)
+
+
+@pytest.mark.parametrize("n,wrong", [(400, 0), (400, 60), (12, 2), (30, 4)])
+def test_a_quiet_night_or_a_half_day_is_not_refused_by_mistake(paths, n, wrong):
+    """1 to 4 contracts a bar, two bars out of three without any trade (no row), and some bars whose count differs. The worst
+    right answers of 2026 had our volume on 9 of 11 and 32 of 35 bars."""
+    master, side, backups = paths
+    at = [i for i in range(n * 3) if i % 3 == 0][:n]
+    vol = lambda i: 1 + (i * 7) % 4
+    odd = set(range(0, n, n // wrong)[:wrong]) if wrong else set()
+    _write(master, [_row(i, vol=vol(i)) for i in at])
+    _write(side, [_row(i, vol=vol(i) + (k in odd), delta=0, buy=vol(i), sell=k in odd and 1 or 0, ticks=1, rt=4)
+                  for k, i in enumerate(at)])
+    assert _run(master, side, backups)["repaired"] == n
+
+
+def test_a_quiet_night_one_hour_off_is_refused(paths):
+    """Small counts agree by chance: 1 to 4 contracts on both sides are equal on about one bar in four."""
+    master, side, backups = paths
+    vol = lambda i: 1 + (i * i + i // 3) % 4
+    _write(master, [_row(i, vol=vol(i)) for i in range(0, 900, 3)])
+    _write(side, [_row(i, vol=vol(i + 361), buy=1, ticks=1, rt=4) for i in range(0, 900, 3)])
+    with pytest.raises(R.OtherHour):
+        _run(master, side, backups)
+
+
+def test_an_answer_that_is_half_right_is_refused_too(paths):
+    """The ES chart replay of 22 December 2026: seven hours one hour off, sixteen right, 69 % in all."""
+    master, side, backups = paths
+    n = 1440                                                                # four hours, the first one wrong
+    _write(master, _night(n))
+    _write(side, _answer(n=300, shift=40) + _answer(n=n, first=300))
+    before = master.read_bytes()
+    with pytest.raises(R.OtherHour, match="1 of"):
+        _run(master, side, backups)
+    assert master.read_bytes() == before
+
+
+def test_a_refused_answer_is_told_once_for_each_market_and_day(paths, monkeypatch, capsys):
+    """And only for the real folder: a trial on a copy tells nobody."""
+    master, side, backups = paths
+    _write(master, _night(400))
+    _write(side, _answer(n=400, shift=40))
+    sent, rc = [], [1]
+    monkeypatch.setattr(R.subprocess, "run", lambda cmd, **k: sent.append(cmd) or type("P", (), {"returncode": rc[0]}))
+    argv = ["--master", str(master), "--sidecar", str(side), "--backup-dir", str(backups)]
+    monkeypatch.setattr(R, "DEFAULT_OHLC_DIR", str(master.parent.parent))
+    assert R.main(argv) == 4 and not sent
+    monkeypatch.setattr(R, "DEFAULT_OHLC_DIR", str(master.parent))
+    assert R.main(argv + ["--dry-run"]) == 4 and not sent
+    assert R.main(argv) == 2 and len(sent) == 1                             # the inbox did not take it: open for the next run
+    rc[0] = 0
+    assert R.main(argv) == 4 and R.main(argv) == 4 and len(sent) == 2       # told once
+    assert sent[1][2:6] == ["post", "MANAGER", "--from", "repair_10s"]
+    assert "NQ 2026-10-01" in sent[1][6] and "REFUSED" in sent[1][6] and "No action needed" in sent[1][6]
+
+
+def test_two_processes_that_repair_the_same_file_lose_nothing(paths, tmp_path):
+    """Without the lock the later one wrote its own older copy over the rows of the first."""
+    import subprocess
+    import sys
+    master, side, backups = paths
+    n = 6000
+    _write(master, [_row(i, vol=1 + i % 90) for i in range(n)])
+    root = os.path.dirname(os.path.dirname(os.path.abspath(R.__file__)))
+    procs = []
+    for k in range(4):                                                      # four answers for four different quarters
+        s = tmp_path / f"side{k}.csv"
+        _write(s, [_row(i, vol=1 + i % 90, buy=1 + i % 90, ticks=1, rt=4) for i in range(k * n // 4, (k + 1) * n // 4)])
+        procs.append(subprocess.Popen([sys.executable, os.path.join(root, "tools", "repair_10s_from_replay.py"), "--master", str(master),
+                                       "--sidecar", str(s), "--backup-dir", str(backups)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT))
+    out = [p.communicate(timeout=120)[0] for p in procs]
+    assert [p.returncode for p in procs] == [0] * 4, out
+    rows = master.read_text().splitlines()[1:]
+    assert len(rows) == n and sum(r.endswith(",4") for r in rows) == n
+
+
+def test_a_repair_that_waits_too_long_leaves_the_file_for_the_next_run(paths):
+    master, side, backups = paths
+    _write(master, _night(20))
+    with R.one_writer(str(master)):
+        with pytest.raises(R.Refused, match="still running"):
+            with R.one_writer(str(master), wait=0):
+                pass
+    with R.one_writer(str(master), wait=0):
+        pass

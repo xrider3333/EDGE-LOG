@@ -41,6 +41,7 @@ ADDS_UP_REACH_DAYS = 5    # Friday's rows on the evening after a Monday holiday
 REACH_DAYS = 3            # how far back to look for holes (NinjaTrader tick history is kept for days, not months)
 MIN_RUN_ROWS = 6          # ignore a run shorter than a minute
 JOIN_GAP_SEC = 1800       # rows closer than 30 min belong to one run
+GAP_EDGE_SEC = 600        # a gap is asked for with ten minutes before and after it: the merge compares them with our bars
 # Every tick request names the full-session template. NinjaTrader's DEFAULT for NQ is 'EDGELOG RTH 0930-1600', so
 # without this every NQ back-fill came back with 0 rows (2026-10-15: all NQ nights since 10-08; ES's default is ETH).
 ETH_HOURS = "CME US Index Futures ETH"
@@ -51,10 +52,34 @@ def qdir():
     return os.path.join(EL, "nt_hist", "queue")
 
 
+def _tool(name):
+    """A module of tools/. The folder goes on the search path once: this runs for each of 50,000 rows."""
+    if name not in sys.modules:
+        p = os.path.join(ROOT, "tools")
+        if p not in sys.path:
+            sys.path.insert(0, p)
+        __import__(name)
+    return sys.modules[name]
+
+
 def front_contract(root, day):
-    sys.path.insert(0, os.path.join(ROOT, "tools"))
-    import nt_rollover as R
+    R = _tool("nt_rollover")
     return R.label(root, R.front_month(day))
+
+
+def pieces(sym, first, last, kind, now_ts):
+    """[(from, to, contract)] of one hole. The recorder takes the new contract after the close of the switch day, so the
+    session belongs to the contract of the day before it and a hole across that 18:00 New York is asked for in two parts."""
+    con = lambda t: front_contract(sym, dt.datetime.fromtimestamp(t - 18 * 3600, ET).date())
+    frm, to = first - 10, last + 1
+    edge = GAP_EDGE_SEC if kind == "gap" else 0
+    a, b = con(frm), con(last)
+    if a == b:
+        return [(frm, frm - edge, min(to + edge, now_ts), a)]
+    cut = int(dt.datetime.combine(dt.datetime.fromtimestamp(frm, ET).date(), dt.time(18), ET).timestamp())
+    while con(cut) == a:
+        cut = int(dt.datetime.combine(dt.datetime.fromtimestamp(cut, ET).date() + dt.timedelta(days=1), dt.time(18), ET).timestamp())
+    return [(frm, frm - edge, cut - 3600, a), (cut, cut, min(to + edge, now_ts), b)]
 
 
 def _iso(ts):
@@ -67,8 +92,7 @@ MISSING_GAP_SEC = 300     # rows more than 5 min apart inside CME hours = bars m
 def _session_bars(a, b):
     """10 s bar ENDS strictly between a and b that fall in CME trading hours (Sun 18:00 - Fri 17:00 ET,
     daily 17:00-18:00 halt excluded)."""
-    sys.path.insert(0, os.path.join(ROOT, "tools"))
-    from nt8_freshness_sweep import cme_open
+    cme_open = _tool("nt8_freshness_sweep").cme_open
     n, t = 0, a + 60
     while t < b:                                    # minute steps: cheap, a gap is at most a few days
         if cme_open(dt.datetime.fromtimestamp(t, ET)):
@@ -78,9 +102,7 @@ def _session_bars(a, b):
 
 
 def _miscounted(r, t, vol, flow):
-    sys.path.insert(0, os.path.join(ROOT, "tools"))
-    import repair_10s_from_replay as RP
-    return RP.miscounted(t, vol, flow, int(float(r.get("rt") or 0)))
+    return _tool("repair_10s_from_replay").miscounted(t, vol, flow, int(float(r.get("rt") or 0)))
 
 
 def holes(path, now_ts, reach_days=REACH_DAYS, with_kind=False, adds_up=False):
@@ -144,25 +166,37 @@ def write_req(name, fields):
     os.replace(tmp, os.path.join(qdir(), name + ".req"))
 
 
+def requeue_stuck(now_ts=None, log=print):
+    """Only with NinjaTrader closed: a request it was working on stays '.running' for ever. Put back in the queue."""
+    now_ts = now_ts or int(dt.datetime.now(dt.timezone.utc).timestamp())
+    back = []
+    for p in glob.glob(os.path.join(qdir(), "*.req.running")):
+        if _read_req(p).get("from", "") >= _iso(now_ts - (ADDS_UP_REACH_DAYS + 2) * 86400):    # older ones: no ticks left
+            os.replace(p, p[:-len(".running")])
+            back.append(os.path.basename(p)[:-len(".req.running")])
+            log(f"{back[-1]}: NinjaTrader was closed over it - back in the queue")
+    return back
+
+
 def queue(now_ts=None, ohlc_dir=None, dry_run=False, log=print, adds_up=False):
     now_ts = now_ts or int(dt.datetime.now(dt.timezone.utc).timestamp())
     ohlc_dir = ohlc_dir or os.path.join(EL, "ohlc")
     made = []
     for sym in SYMS:
-        for first, last, n in holes(os.path.join(ohlc_dir, f"{sym}_10s.csv"), now_ts,
-                                    ADDS_UP_REACH_DAYS if adds_up else REACH_DAYS, adds_up=adds_up):
-            frm, to = first - 10, last + 1                          # rows are END-stamped: cover the first bar's start
-            day = dt.datetime.fromtimestamp(first, ET).date()
-            name = f"{sym}_{dt.datetime.fromtimestamp(frm, dt.timezone.utc):%Y%m%dT%H%M}_{n}{NAME_TAG}"
-            if _already(name):
-                continue
-            fields = {"instrument": front_contract(sym, day), "kind": "ticks10s", "from": _iso(frm), "to": _iso(to),
-                      "hours": ETH_HOURS,
-                      "out": os.path.join(ohlc_dir, "replay", f"{name}_backfill.csv"), "sym": sym}
-            log(("would queue " if dry_run else "queued ") + f"{name}: {fields['instrument']} {fields['from']}..{fields['to']} ({n} rows)")
-            if not dry_run:
-                write_req(name, fields)
-            made.append(name)
+        for first, last, n, kind in holes(os.path.join(ohlc_dir, f"{sym}_10s.csv"), now_ts,
+                                          ADDS_UP_REACH_DAYS if adds_up else REACH_DAYS, with_kind=True, adds_up=adds_up):
+            if kind == "gap" and now_ts - last < GAP_EDGE_SEC:
+                continue                                            # no bars of ours after it yet: the next pass asks
+            for at, frm, to, contract in pieces(sym, first, last, kind, now_ts):       # rows are END-stamped: from first - 10
+                name = f"{sym}_{dt.datetime.fromtimestamp(at, dt.timezone.utc):%Y%m%dT%H%M}_{n}{NAME_TAG}"
+                if _already(name):
+                    continue
+                fields = {"instrument": contract, "kind": "ticks10s", "from": _iso(frm), "to": _iso(to), "hours": ETH_HOURS,
+                          "out": os.path.join(ohlc_dir, "replay", f"{name}_backfill.csv"), "sym": sym}
+                log(("would queue " if dry_run else "queued ") + f"{name}: {contract} {fields['from']}..{fields['to']} ({n} rows)")
+                if not dry_run:
+                    write_req(name, fields)
+                made.append(name)
     return made
 
 
@@ -237,19 +271,18 @@ def deep(now_ts=None, ohlc_dir=None, since=DEEP_SINCE, max_new=DEEP_PER_CALL, dr
     for first, last, n, sym, kind in sorted(cands, key=lambda c: -c[0]):
         if len(made) >= room:
             break
-        frm, to = first - 10, last + 1
-        day = dt.datetime.fromtimestamp(first, ET).date()
         # a 'gap' (no rows at all) may be a holiday or early close the plain CME clock does not know: it is asked
         # for too, but an empty answer to it never counts towards the history floor
-        name = f"{sym}_{dt.datetime.fromtimestamp(frm, dt.timezone.utc):%Y%m%dT%H%M}_{n}{'_gap' if kind == 'gap' else ''}{DEEP_TAG}"
-        if _already(name):
-            continue
-        fields = {"instrument": front_contract(sym, day), "kind": "ticks10s", "from": _iso(frm), "to": _iso(to),
-                  "hours": ETH_HOURS, "out": os.path.join(ohlc_dir, "replay", f"{name}_backfill.csv"), "sym": sym}
-        log(("would queue " if dry_run else "queued ") + f"{name}: {fields['instrument']} {fields['from']}..{fields['to']} ({n} rows)")
-        if not dry_run:
-            write_req(name, fields)
-        made.append(name)
+        for at, frm, to, contract in pieces(sym, first, last, kind, now_ts):
+            name = f"{sym}_{dt.datetime.fromtimestamp(at, dt.timezone.utc):%Y%m%dT%H%M}_{n}{'_gap' if kind == 'gap' else ''}{DEEP_TAG}"
+            if _already(name):
+                continue
+            fields = {"instrument": contract, "kind": "ticks10s", "from": _iso(frm), "to": _iso(to),
+                      "hours": ETH_HOURS, "out": os.path.join(ohlc_dir, "replay", f"{name}_backfill.csv"), "sym": sym}
+            log(("would queue " if dry_run else "queued ") + f"{name}: {contract} {fields['from']}..{fields['to']} ({n} rows)")
+            if not dry_run:
+                write_req(name, fields)
+            made.append(name)
     left = len(cands) - len(made)
     if floor is not None:
         log(f"deep: tick-history floor {_iso(floor)} - older stretches are left as they are (no ticks to rebuild from)")
@@ -268,8 +301,8 @@ def _read_req(path):
     return d
 
 
-def merge(ohlc_dir=None, dry_run=False, log=print, run=None):
-    """Merge each finished ticks10s request once (state: nt_hist\\merged.json)."""
+def merge(ohlc_dir=None, dry_run=False, log=print, run=None, stop=lambda: False):
+    """Merge each finished ticks10s request once (state: nt_hist\\merged.json). stop() true: the rest waits for the next run."""
     ohlc_dir = ohlc_dir or os.path.join(EL, "ohlc")
     state_p = os.path.join(EL, "nt_hist", "merged.json")
     try:
@@ -291,17 +324,24 @@ def merge(ohlc_dir=None, dry_run=False, log=print, run=None):
         log(("would merge " if dry_run else "merging ") + f"{name} -> {master}")
         if dry_run:
             continue
+        if stop():
+            log("no more time - the rest is merged by the next sweep")
+            break
         rc = run(["--master", master, "--sidecar", d["out"]])
         if rc == 0:
             merged.add(name)
             done.append(name)
         elif rc == 4:
             merged.add(name)                          # final: NinjaTrader gave the same wrong hour again two days later
-            log(f"{name}: NOT merged - the answer is from another hour, the stretch stays without buy/sell")
+            log(f"{name}: NOT merged - the answer is from another hour or contract, the stretch stays as it is")
         else:
             log(f"merge of {name} returned {rc} - left for the next run")
     if merged != before and not dry_run:
         os.makedirs(os.path.dirname(state_p), exist_ok=True)
+        try:
+            merged |= set(json.load(open(state_p, encoding="utf-8")))         # what another pass has merged meanwhile
+        except Exception:
+            pass
         with open(state_p + ".tmp", "w", encoding="utf-8") as f:
             json.dump(sorted(merged), f, indent=1)
         os.replace(state_p + ".tmp", state_p)

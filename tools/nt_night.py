@@ -266,9 +266,19 @@ def queue_flow_pulls(dry):
     return H.queue(dry_run=dry, log=lambda m: log("    [flow] " + m), adds_up=True)
 
 
-def merge_flow_pulls():
+def merge_flow_pulls(stop):
     from tools import nt_hist_backfill as H
-    return H.merge(log=lambda m: log("    [flow] " + m))
+    return H.merge(log=lambda m: log("    [flow] " + m), stop=stop)
+
+
+def requeue_stuck_pulls():
+    """After the close: what NinjaTrader was still working on goes back in the queue for the next start."""
+    try:
+        from tools import nt_hist_backfill as H
+        if not nt_pids():
+            H.requeue_stuck(log=lambda m: log("    [flow] " + m))
+    except Exception as e:
+        log("requests left behind: not checked (%s: %s)" % (type(e).__name__, e))
 
 
 def front_contract(root, day):
@@ -538,6 +548,7 @@ def wait_daily_pull(dp, dry):
 
 
 FLOW_PULL_WAIT_MIN = 5
+FLOW_MERGE_MIN = 2        # no new merge is started later than this after the wait; each takes about 13 s
 
 
 def step_flow_pull(mode, dry, answering=True):
@@ -553,9 +564,12 @@ def step_flow_pull(mode, dry, answering=True):
         while answering and late and (_mono() - t0) / 60.0 < FLOW_PULL_WAIT_MIN:
             _sleep(DAILY_PULL_POLL_S)
             late = [n for n in late if not daily_pull_result(n)]
-        merged = [m[:-4] if m.endswith(".req") else m for m in merge_flow_pulls()]
-        log("2b buy/sell count: %d stretch(es) fetched, %d merged%s"
-            % (len(names) - len(late), len([n for n in names if n in merged]),
+        merged = [m[:-4] if m.endswith(".req") else m
+                  for m in merge_flow_pulls(lambda: (_mono() - t0) / 60.0 >= FLOW_PULL_WAIT_MIN + FLOW_MERGE_MIN)]
+        failed = [n for n in names if n not in late and daily_pull_result(n)[0] == "failed"]
+        log("2b buy/sell count: %d stretch(es) fetched, %d merged%s%s"
+            % (len(names) - len(late) - len(failed), len([n for n in names if n in merged]),
+               ", %d FAILED in NinjaTrader - not asked for again: %s" % (len(failed), ", ".join(failed)) if failed else "",
                ", %d late - the sweep merges them after the next start" % len(late) if late else ""))
         return {"status": "late" if late else "done", "n": len(names)}
     except Exception as e:
@@ -974,6 +988,8 @@ def sequence(mode, dry=False):
     dp = wait_daily_pull(dp, dry)
     step_flow_pull(mode, dry, answering=(dp or {}).get("status") != "late")   # late = the add-on takes no requests
     out = step_close(mode, dry, until, started=now)
+    if not dry:
+        requeue_stuck_pulls()
     extra = ""
     if bf.get("status") == "gap":
         extra = " 10s data has a gap (logged)."
