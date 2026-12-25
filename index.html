@@ -2936,8 +2936,11 @@ html.rx-fit0 [data-rexp="1"] [data-rescroll]{visibility:hidden}
    cards would cost frames and change nothing. The full-strength gradient shows only where a ledger board is on screen; every
    other tab gets the same gradient under a dark veil so bare text stays readable. */
 [data-theme="dusk"]{--bg:#262b35;--bg1:#2e3440;--bg2:#363c49;--bg3:#2a2f3a;--border:#525866;--border2:#3e4451;--text:#f2ede6;--text2:#d9d2c8;--text3:#bdb5aa;--text4:#ada59a;--text5:#9c958b;--green:#86e3b5;--red:#ffa08c;--yellow:#f5c96a;--blue:#8fb8ff;--purple:#c4b5fd;--vwap:#e8894a;--attn-red:#ff5c5c;--attn-amber:#ffb020;--attn-ok:#35d07f;--warn:#ff8a3d;}
-html[data-theme="dusk"]{background:linear-gradient(rgba(20,23,30,.7),rgba(20,23,30,.7)),linear-gradient(180deg,#34404f 0%,#5a5560 30%,#a8653a 58%,#7a4528 74%,#2e2420 100%);background-attachment:fixed}
-html[data-theme="dusk"]:has(.lg-frame){background:radial-gradient(1100px 380px at 70% 58%,rgba(240,150,80,.35),transparent 65%),linear-gradient(180deg,#34404f 0%,#5a5560 30%,#a8653a 58%,#7a4528 74%,#2e2420 100%);background-attachment:fixed}
+/* (scroll lag 12-25) THE PICTURE BEHIND THE PAGE IS A LAYER OF ITS OWN, not background-attachment:fixed: with that, Chrome lets no box on the page scroll by itself -
+   every wheel step of every table waited for the page and painted it all again. Same picture, same place */
+html[data-theme="dusk"]{background:#262b35}
+html[data-theme="dusk"]::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;will-change:transform;background:linear-gradient(rgba(20,23,30,.7),rgba(20,23,30,.7)),linear-gradient(180deg,#34404f 0%,#5a5560 30%,#a8653a 58%,#7a4528 74%,#2e2420 100%)}
+html[data-theme="dusk"]:has(.lg-frame)::before{background:radial-gradient(1100px 380px at 70% 58%,rgba(240,150,80,.35),transparent 65%),linear-gradient(180deg,#34404f 0%,#5a5560 30%,#a8653a 58%,#7a4528 74%,#2e2420 100%)}
 [data-theme="dusk"] body{background:transparent}
 [data-theme="dusk"] .topbar{background:rgba(38,43,53,.7);backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%);border-bottom:1px solid rgba(255,255,255,.1)}
 [data-theme="dusk"] .btn-ghost.active{color:#fff;background:rgba(255,255,255,.12);border-radius:8px}
