@@ -196,3 +196,73 @@ def test_a_broken_no_price_check_never_costs_the_flatten(monkeypatch, tmp_path):
     monkeypatch.setattr(ntfy_push, "push", lambda *a, **k: True)
     assert G.run_once() == 0
     assert len(done) == 1 and done[0].startswith("/flatten") and "x" in G._load()
+
+
+SHORT_MNQ = {"account": G.DEMO, "instrument": "MNQ 12-26", "side": "Short", "qty": 11, "avg_price": 26781.75}
+
+
+def _passes(price_age, seconds, start=1000.0, state=None, orders=(), mst=dt.datetime(2026, 11, 19, 12, 0), pos=(SHORT_MNQ,)):
+    """The guard every 20 s on a short that is 150 points under water. price_age(t) = age of its price at second t."""
+    state, out = dict(state or {}), []
+    for t in range(0, seconds, 20):
+        age = price_age(t)
+        acts, state = G.decide(list(pos), [], state, start + t, price=None if age is None else 26931.75, price_age=age,
+                               now_mst=mst + dt.timedelta(seconds=t), orders=orders)
+        out += [(t,) + a for a in acts]
+    return [a[0] for a in out if a[1] == "flatten"], [a for a in out if a[1] == "push"], state
+
+
+def test_refused_closes_are_tried_again_when_prices_are_back():
+    """Until 2026-12-24 two refused closes were the end, also when prices came back a minute later. Close window, no price
+    for the first two minutes: the next try comes with the first fresh price, inside the window."""
+    close = dt.datetime(2026, 11, 19, 13, 55)
+    flat, notes, _ = _passes(lambda t: None if t < 130 else 5, 300, mst=close)
+    assert flat == [0, 20, 140, 260]
+    assert len([n for n in notes if "NOT filling" in n[2]]) == 1
+    flat, _, _ = _passes(lambda t: None, 300, mst=close)
+    assert flat == [0, 20]                                             # no prices: a third close would be refused too
+
+
+def test_retries_keep_a_pause_and_an_hourly_limit():
+    flat, notes, _ = _passes(lambda t: 5, 2 * 3600)
+    assert flat[:2] == [0, 20] and all(b - a >= G.RETRY_PAUSE_SEC for a, b in zip(flat[1:], flat[2:]))
+    for t in flat:
+        assert len([x for x in flat if t <= x < t + 3600]) <= G.RETRY_PER_HOUR
+    assert len(flat) == 2 * G.RETRY_PER_HOUR and len([n for n in notes if "NOT filling" in n[2]]) == 1
+    # a pass that does not see the position (the bridge restarts) must not start the count again
+    first, _, st = _passes(lambda t: 5, 60)
+    _, st = G.decide([], [], st, 1070.0, price=26931.75, price_age=5)
+    again, _, _ = _passes(lambda t: 5, 60, start=1080.0, state=st)
+    assert first == [0, 20] and again == []
+
+
+def test_no_retry_on_an_old_price_or_over_a_trade_with_its_own_stop():
+    _, _, st = _passes(lambda t: 5, 40)
+    assert _passes(lambda t: G.RETRY_PRICE_AGE_SEC + 10, 600, start=2000.0, state=st)[0] == []        # fresh enough to judge, not to retry
+    assert _passes(lambda t: 5, 600, start=2000.0, state=st)[0] != []
+    nq = {"account": G.DEMO, "instrument": "NQ 12-26", "side": "Long", "qty": 1, "avg_price": 26900.0}
+    stop = {"account": G.DEMO, "instrument": "NQ 12-26", "action": "Sell", "type": "StopMarket", "state": "Accepted",
+            "qty": 1, "filled": 0, "stop": 26500.0}
+    assert _passes(lambda t: 5, 600, start=2000.0, state=st, orders=[stop], pos=(SHORT_MNQ, nq))[0] == []
+    own = dict(stop, instrument="MNQ 12-26", action="BuyToCover", qty=11, stop=27000.0)
+    assert _passes(lambda t: 5, 600, start=2000.0, state=st, orders=[own])[0] == []
+
+
+def test_a_refused_retry_is_a_log_line_and_the_count_is_saved_first(monkeypatch, tmp_path, capsys):
+    notes, order = [], []
+    monkeypatch.setattr(G, "STATE", str(tmp_path / "s.json"))
+    monkeypatch.setattr(G, "SNAPSHOT", str(tmp_path / "p.json"))
+    monkeypatch.setattr(G, "_get", lambda p: {"/positions": {"positions": [SHORT_MNQ]}, "/orders": {"orders": []},
+                                              "/strategies": {"strategies": []}}[p])
+    monkeypatch.setattr(G, "last_price", lambda *a, **k: (26931.75, 5))
+    monkeypatch.setattr(G, "_post", lambda p: order.append(G._load()["tries|" + G.key_of(SHORT_MNQ)]["n"]) or {"ok": False, "rejected": ["x"]})
+    monkeypatch.setattr(G.os, "system", lambda c: 0)
+    from api import ntfy_push
+    monkeypatch.setattr(ntfy_push, "push", lambda *a, **k: notes.append(k.get("title")) or True)
+    clock = [5000.0]
+    monkeypatch.setattr(G.time, "time", lambda: clock[0])
+    for t in (0, 20, 40, 200):
+        clock[0] = 5000.0 + t
+        G.run_once()
+    assert order == [1, 2, 3]                                          # the count is on disk before the close goes out
+    assert len([n for n in notes if "FAILED" in n]) == 2 and "trying again" in capsys.readouterr().out

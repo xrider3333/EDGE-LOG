@@ -12,6 +12,7 @@ Each pass (tools/nt_conn_poll.ps1 runs it every 20 s):
   protect    price from the NT 10s capture (NQ_10s.csv, <= 3 min old) is PROTECT_PTS against the entry
              -> flatten the demo account
   close      13:55-14:00 MST on a weekday (5 min before the close) -> flatten the demo account
+  refused    after two refused closes: one note, then again only when prices are back (pause, limit per hour)
 The bridge can only flatten a whole account (POST /flatten), so protect/close fire only when EVERY open demo
 position is stranded - a leg its strategy still manages is never closed under it; then the push says so.
 
@@ -106,7 +107,10 @@ def last_price(path=PRICE_CSV, now=None):
         return None, None
 
 
-MAX_FLATTEN_TRIES = 2          # same position still open after this many flattens = rejected; stop + alert once
+MAX_FLATTEN_TRIES = 2          # same position still open after this many flattens = rejected; alert once, then only:
+RETRY_PRICE_AGE_SEC = 60       # when NinjaTrader's prices are really back (a close is refused without them),
+RETRY_PAUSE_SEC = 120          # with this pause (the close window is five minutes long),
+RETRY_PER_HOUR = 6             # and never more than this in an hour, the first tries included
 
 
 def in_close_window(now_mst):
@@ -164,6 +168,8 @@ def decide(stranded, managed, state, now, price=None, price_age=None, now_mst=No
     for k, v in state.items():
         if k.startswith("stopheld|") and k[len("stopheld|"):] in live:
             seen[k] = v
+        elif k.startswith("tries|") and (k[len("tries|"):] in live or now - max(v.get("times") or [0]) < 3600):
+            seen[k] = v                         # outlives a poll that misses the position: the limit is per hour
     for p in stranded:
         k = key_of(p)
         rec = dict(state.get(k) or {"first": now, "pushed": False})
@@ -223,20 +229,30 @@ def decide(stranded, managed, state, now, price=None, price_age=None, now_mst=No
             # A flatten NinjaTrader rejects (11-19: "no market data available to drive the simulation
             # engine") still answers ok from the bridge, and the position stays. Retrying every poll
             # popped an Error dialog every 20 s for an hour. After MAX_FLATTEN_TRIES on the SAME
-            # position: stop, alert once, leave it to a person.
-            tries = max(int(seen[key_of(p)].get("flat_tries", 0)) for p in stranded)
-            if tries >= MAX_FLATTEN_TRIES:
-                k = key_of(stranded[0])
-                if not seen[k].get("gave_up_pushed"):
-                    seen[k]["gave_up_pushed"] = True
+            # position: alert once, then try again only when prices are back. Until 2026-12-24 the guard
+            # gave up on such a position for good, also when prices came back a minute later.
+            sent = {key_of(p): dict(seen.get("tries|" + key_of(p)) or {"n": 0, "times": []}) for p in stranded}
+            tries = max(r["n"] for r in sent.values())
+            past = [t for r in sent.values() for t in r["times"]]
+            hour = max(sum(now - t < 3600 for t in r["times"]) for r in sent.values())
+            go = tries < MAX_FLATTEN_TRIES
+            if not go:
+                rec = seen[key_of(stranded[0])]
+                if not rec.get("gave_up_pushed"):
+                    rec["gave_up_pushed"] = True
                     acts.append(("push", "NT demo: flatten NOT filling - needs a person",
                                  f"{reason}: {tries} flatten(s) sent and the position is still open (NinjaTrader "
                                  f"rejects the close - usually no market data on the Live connection). The guard "
-                                 f"stopped retrying. Reconnect Live in NinjaTrader, then close it by hand."))
-            else:
-                for p in stranded:
-                    seen[key_of(p)]["flat_tries"] = int(seen[key_of(p)].get("flat_tries", 0)) + 1
-                acts.append(("flatten", reason))
+                                 f"tries again once prices are back, at most {RETRY_PER_HOUR} times an hour. "
+                                 f"Reconnect Live in NinjaTrader, or close it by hand."))
+                go = (price is not None and price_age is not None and price_age <= RETRY_PRICE_AGE_SEC
+                      and now - max(past or [0]) >= RETRY_PAUSE_SEC and hour < RETRY_PER_HOUR
+                      # the bridge closes the whole account: never a second time over a trade that has its stop
+                      and not any(has_working_stop(p, orders, price) for p in stranded))
+            if go:
+                for k, r in sent.items():
+                    seen["tries|" + k] = {"n": r["n"] + 1, "times": [t for t in r["times"] if now - t < 3600] + [now]}
+                acts.append(("flatten", reason) if tries < MAX_FLATTEN_TRIES else ("flatten", reason, "again"))
     return acts, seen
 
 
@@ -358,8 +374,10 @@ def run_once(whatif=False):
                 os.system(f'"{sys.executable}" "{os.path.join(ROOT, "tools", "chat_inbox.py")}" post '
                           f'--from NT-CONNPOLL PAPER-NT8 "{a[1]}: {a[2]}"')
         else:
-            print(f"FLATTEN {DEMO} - {a[1]}")
+            again = len(a) > 2
+            print(f"FLATTEN {DEMO} - {a[1]}" + (" (prices are back, trying again)" if again else ""))
             if not whatif:
+                _save(new)                       # the count first: a pass that dies here must not start it again
                 try:
                     res = _post(f"/flatten?account={DEMO}")
                 except Exception as e:
@@ -367,6 +385,8 @@ def run_once(whatif=False):
                 print(f"  -> {res}")
                 if (not res.get("ok")) or res.get("rejected") or res.get("not_flat_after"):
                     # rejected close / partial / flip: say so NOW, by name - never a "flatten sent" note
+                    if again:
+                        continue                 # told already ("NOT filling"); one refused close more is a log line
                     try:
                         from api import ntfy_push
                         ntfy_push.push(f"{a[1]}. NOT flat. rejected={res.get('rejected')} "
