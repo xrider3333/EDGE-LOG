@@ -2736,7 +2736,13 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 [data-rexbar] .rx-row,[data-rexp] .rx-tilehd,[data-rexp] .rx-tblctl{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 [data-rexbar] .rx-row::-webkit-scrollbar,[data-rexp] .rx-tilehd::-webkit-scrollbar{display:none}
 [data-rexp] :is([data-rexbar],.rx-tilehd) > *, [data-rexp] .rx-row > *, [data-rexp] .rx-tblctl > *{flex:none}
-[data-rexp] .rx-tilehd [data-revirt]{flex:none;white-space:nowrap}
+/* owner 12-25 "not sure what is relevent to what": a label sits 5 px from its own control, and a hairline with 13 px of air on each side parts one selector
+   from the next; the line of the first selector on every row is clipped away */
+[data-rexp] .rx-tblctl{gap:7px 27px!important;overflow:clip!important}
+[data-rexp] .rx-tblctl>.rx-grp{position:relative;gap:5px!important}
+[data-rexp] .rx-tblctl>.rx-grp::before{content:'';position:absolute;left:-14px;top:3px;bottom:3px;width:1px;background:color-mix(in srgb,var(--text) 18%,transparent)}
+[data-rexp] .rx-tblctl [data-revirt]{cursor:pointer;white-space:nowrap}
+[data-rexp] .rx-tblctl [data-revirt] .rx-sw{display:inline-block}
 /* owner 12-18 (via MANAGER): side by side, the chart's header takes a second line when its axis menus do not fit. Owner 12-19: at any width (was under 1920 px only), and the table's own menus do the same */
 [data-rexp] .rx-tilehd.rx-hdw{flex-wrap:wrap!important;overflow:visible}
 /* the strip may be as wide as its header less the TABLES caption (36 px + 14 px gap): it wraps inside itself, so one line stays exactly as it was */
@@ -2779,7 +2785,7 @@ html.rx-fit0 [data-rexp="1"] [data-rescroll]{visibility:hidden}
 [data-rexp] .rx-key{gap:6px 14px!important;padding:2px 2px 8px;border-bottom:1px solid color-mix(in srgb,var(--border) 40%,transparent);margin-bottom:8px!important}
 [data-rexp] .rx-key span{font-size:10px!important;font-weight:400!important}
 [data-rexp] .rx-key svg{width:12px;height:12px}
-[data-rexp] [data-revirt],[data-rexp] [data-refitnote]{font:400 10px/1 var(--lg-sans)!important;border:0!important;border-radius:999px!important;padding:4px 9px!important;background:color-mix(in srgb,var(--text) 6%,transparent)!important;color:var(--text4)!important}
+[data-rexp] [data-refitnote]{font:400 10px/1 var(--lg-sans)!important;border:0!important;border-radius:999px!important;padding:4px 9px!important;background:color-mix(in srgb,var(--text) 6%,transparent)!important;color:var(--text4)!important}
 [data-rexp] [data-c2screen],[data-rexp] [data-c2view],[data-rexp] [data-c2tab]{font-weight:400!important}
 /* owner 11-30 (board 198 item 6, from the board 197 draft): from 1100 px the four KPI tiles (Net P&L, Win rate, Profit factor, Max
    drawdown) are ONE row across the top of the main column, above the chart | calendar; the left column keeps the equity number and the
@@ -52870,8 +52876,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                   +(s.liveIndex?_reLiveIndex(s):'')+'</div>');});
               return out.join('');})();};
         // (owner 12-19) side by side, WINDOWED ROWS is the last item of the table's menu strip, so it takes the next line with them instead of being cut off
-        const _reVirtIn=_c2Exp&&_reSplit;
-        const _reVirtBtn='<span data-revirt="'+(_reVirt?'0':'1')+'" title="'+_reEsc('WINDOWED ROWS: when ON a long table holds only the rows around what is on screen and swaps them in as you scroll, so a big board opens and re-sorts about three seconds sooner. When OFF every row is in the page, which a page search or a print needs. Remembered in this browser.')+'" style="font-size:8px;font-weight:700;letter-spacing:.6px;color:'+(_reVirt?'var(--text)':'var(--text4)')+';border:1px solid var(--border2);border-radius:4px;padding:1px 6px;cursor:pointer">WINDOWED ROWS \u00b7 '+(_reVirt?'ON':'OFF')+'</span>';
+        const _reVirtIn=_c2Exp;
+        const _reVirtBtn=_c2Exp?('<span data-revirt="'+(_reVirt?'0':'1')+'" class="rx-grp rx-grp-sw" role="switch" tabindex="0" aria-checked="'+(_reVirt?'true':'false')+'" title="'+_reEsc('WINDOWED ROWS: when ON a long table holds only the rows around what is on screen and swaps them in as you scroll, so a big board opens and re-sorts about three seconds sooner. When OFF every row is in the page, which a page search or a print needs. Remembered in this browser.')+'"><span class="rx-lbl">WINDOWED ROWS</span><span class="rx-sw'+(_reVirt?' on':'')+'"></span></span>')
+          :'<span data-revirt="'+(_reVirt?'0':'1')+'" title="'+_reEsc('WINDOWED ROWS: when ON a long table holds only the rows around what is on screen and swaps them in as you scroll, so a big board opens and re-sorts about three seconds sooner. When OFF every row is in the page, which a page search or a print needs. Remembered in this browser.')+'" style="font-size:8px;font-weight:700;letter-spacing:.6px;color:'+(_reVirt?'var(--text)':'var(--text4)')+';border:1px solid var(--border2);border-radius:4px;padding:1px 6px;cursor:pointer">WINDOWED ROWS \u00b7 '+(_reVirt?'ON':'OFF')+'</span>';
         const _reBody=(_c2Exp&&!_c2Tbl)?'':tile('<div class="rx-tilehd'+(_reSplit?' rx-tcw':'')+'" style="display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:2px">'
             +'<span class="lbl" style="font-size:12px;letter-spacing:1.6px;color:var(--text2)">TABLES</span>'
             +'<span class="rx-tilecap" style="font-size:8px;color:var(--text5)">'+(_reOneTbl?(_reWithRows.length+' stud'+(_reWithRows.length===1?'y':'ies')+' pooled into one table'):(_reWithRows.length+' stud'+(_reWithRows.length===1?'y':'ies')+' \u00b7 click one to open it'))
@@ -64372,7 +64379,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             box.style.display='none';box.parentNode.insertBefore(sw,box.nextSibling);g.classList.add('rx-grp-sw');
             sw.onclick=e=>{e.stopPropagation();proxy(lit?oOff:oOn,e);};return;}
           // owner 12-11: PROFIT STAGE, MIN TRADES and DATE are dropdowns, not option strips
-          if(opts.length<=6&&labs.join('').length<=30&&!/^(PROFIT STAGE|MIN TRADES|DATE)$/.test(capKey)){
+          // owner 12-25: on the table's strip and in the left panel everything with more than one choice is a dropdown; the chart card keeps its pills
+          if(!g.closest('.rx-tblctl,[data-rexbar]')&&opts.length<=6&&labs.join('').length<=30&&!/^(PROFIT STAGE|MIN TRADES|DATE)$/.test(capKey)){
             const seg=document.createElement('span');seg.className='rx-seg';
             opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=labs[i];
               if(isOn(o))b.className='on';if(o.closest('[data-refail]'))b.style.opacity='.55';b.title=o.getAttribute('title')||'';
@@ -64570,7 +64578,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       content.querySelectorAll('[data-refun]').forEach(b=>{b.onclick=e=>{e.stopPropagation();e.preventDefault();window._reFunOpen(b,b.getAttribute('data-refun'));};});
       content.querySelectorAll('[data-refclr]').forEach(b=>{b.onclick=e=>{e.stopPropagation();const o=Object.assign({},(APREF.resColF&&typeof APREF.resColF==='object')?APREF.resColF:{});delete o[b.getAttribute('data-refclr')];savePref('resColF',o);renderApp();};});
       content.querySelectorAll('[data-refclrall]').forEach(b=>{b.onclick=()=>{savePref('resColF',{});renderApp();};});
-      content.querySelectorAll('[data-revirt]').forEach(b=>{b.onclick=e=>{e.stopPropagation();savePref('resVirt',b.getAttribute('data-revirt')==='1');renderApp();};});
+      content.querySelectorAll('[data-revirt]').forEach(b=>{b.onclick=e=>{e.stopPropagation();savePref('resVirt',b.getAttribute('data-revirt')==='1');renderApp();};
+        if(b.getAttribute('role')==='switch')b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();b.click();}};});
       window._reFunClose=function(){const p=document.getElementById('refunpop');if(p)p.remove();document.removeEventListener('mousedown',window._reFunOut,true);document.removeEventListener('keydown',window._reFunEsc,true);};
       window._reFunOut=function(e){const p=document.getElementById('refunpop');if(p&&!p.contains(e.target))window._reFunClose();};
       window._reFunEsc=function(e){if(e.key==='Escape')window._reFunClose();};
