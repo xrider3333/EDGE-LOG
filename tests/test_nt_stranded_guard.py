@@ -344,7 +344,8 @@ def test_the_1355_window_has_two_tries_of_its_own():
     stop = {"account": G.DEMO, "instrument": "NQ 12-26", "action": "Sell", "type": "StopMarket", "state": "Accepted",
             "qty": 1, "filled": 0, "stop": 26500.0}
     flat, notes, _ = _passes(lambda t: 5, 6000, mst=start, pos=(SHORT_MNQ, nq), orders=[stop])
-    assert flat == [] and len([n for n in notes if "cannot close" in n[2]]) <= 3      # another trade has its stop: a note, no close
+    told = [n[0] for n in notes if "cannot close" in n[2]]              # another trade has its stop: notes, no close
+    assert flat == [] and told == [0, 3600]                             # 150 points at 13:20, and an hour on
 
 
 DUE = dict(SHORT_MNQ, avg_price=26911.75)                               # 20 points under water: only the refused 13:55 close speaks
@@ -434,6 +435,34 @@ def test_owner_1203_a_trade_with_its_own_stop_is_never_closed_with_another():
         n += len([a for a in acts if "cannot close" in a[1]])
         assert not [a for a in acts if a[0] == "flatten"]
     assert n == 1
+
+
+def test_the_cannot_close_note_belongs_to_a_trade():
+    """Reader X5: a second trade that was held back within the hour of the first one's note got none, and its first note had
+    promised a close at 100 points."""
+    other = dict(SHORT_MNQ, avg_price=26700.0)
+    st, told = {}, []
+    for t in range(0, 3 * 3600, 20):
+        gone = 400 <= t < 600                                           # nothing open for a while, then the other trade
+        s = [] if gone else [SHORT_MNQ if t < 400 else other, NQ_B]
+        acts, st = G.decide(s, [], st, 1000.0 + t, price=26931.75, price_age=5, now_mst=dt.datetime(2026, 11, 19, 9, 0), orders=[NQ_STOP])
+        assert not [a for a in acts if a[0] == "flatten"]
+        told += [(t, "26700" in a[2]) for a in acts if "cannot close" in a[1]]
+    assert told == [(0, False), (600, True), (4200, True), (7800, True)]          # one each, then one an hour while it lasts
+    # 150 points at 13:50, 20 points at 13:55: another reason, another note
+    st, told = {}, []
+    for t in range(0, 600, 20):
+        acts, st = G.decide([DUE, NQ_B], [], st, 1000.0 + t, price=27061.75 if t < 60 else 26931.75, price_age=5,
+                            now_mst=WINTER + dt.timedelta(seconds=t - 300), orders=[NQ_STOP])
+        told += [(t, a[2][:10]) for a in acts if "cannot close" in a[1]]
+    assert told == [(0, "protective"), (300, "flat at th")]
+    # a poll that sees no trade at all does not bring the same note again
+    st, told = {}, 0
+    for t in range(0, 3000, 20):
+        acts, st = G.decide([] if t % 300 == 100 else [SHORT_MNQ, NQ_B], [], st, 1000.0 + t, price=26931.75, price_age=5,
+                            now_mst=dt.datetime(2026, 11, 19, 9, 0), orders=[NQ_STOP])
+        told += len([a for a in acts if "cannot close" in a[1]])
+    assert told == 1
 
 
 def test_2026_11_19_a_stop_that_was_crossed_without_a_fill_holds_nothing_back():

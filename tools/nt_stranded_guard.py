@@ -234,8 +234,8 @@ def decide(stranded, managed, state, now, price=None, price_age=None, now_mst=No
             seen[k] = v                         # its strategy flickers for a poll: the six minutes go on
         elif k.startswith("nostoptold|") and now - v.get("at", 0) < NOSTOP_AGAIN_SEC:
             seen[k] = v
-        elif k.startswith("blocked|") and live and now - v.get("first", 0) < 3600:
-            seen[k] = v                         # the loss goes to and fro over 100 points: still one note
+        elif k.startswith("blocked|") and now - v.get("first", 0) < 3600:
+            seen[k] = v                         # one note an hour per trade, also when the loss goes to and fro over 100 points
     for p in stranded:
         k = key_of(p)
         if "tries|" + k not in seen:            # the rest of a trade whose close was filled in part: same count, same clock
@@ -289,7 +289,7 @@ def decide(stranded, managed, state, now, price=None, price_age=None, now_mst=No
                          f"whole of it for {int(now - rec['first']) // 60} min. Usually prices stopped before the first bar closed. The guard does not close a "
                          f"trade whose strategy runs: check prices in NinjaTrader, or close it by hand."
                          + price_line(price_age, watched=False)))
-    reason = None
+    reason, who = None, []                      # who = the trades the reason is about
     if stranded and price is not None and price_age is not None and price_age <= PRICE_MAX_AGE_SEC:
         naked = [p for p in stranded if not has_working_stop(p, orders, price)]
         for p in stranded:
@@ -305,7 +305,7 @@ def decide(stranded, managed, state, now, price=None, price_age=None, now_mst=No
         if naked:
             worst = max(naked, key=lambda p: adverse_pts(p, price))
             if adverse_pts(worst, price) >= PROTECT_PTS:
-                reason = f"protective stop: {adverse_pts(worst, price):.0f} pts against {key_of(worst)} (NQ {price:g})"
+                reason, who = f"protective stop: {adverse_pts(worst, price):.0f} pts against {key_of(worst)} (NQ {price:g})", [worst]
     # owner 12-03 12:20: a stop-held position is NEVER flattened - not at 100 pts and not at the
     # close either (ENGU-Q holds overnight by design). Only positions with no working stop close.
     naked_close = [p for p in stranded if not has_working_stop(p, orders, price)]
@@ -313,6 +313,7 @@ def decide(stranded, managed, state, now, price=None, price_age=None, now_mst=No
         reason = "flat at the close (13:55 MST) - stranded position with no working stop"
     elif naked_close and reason is None and close_still_due(stranded, seen, now, now_mst):
         reason = "flat at the close (13:55 MST) - a close was refused since then, still open with no working stop"
+    who = who or naked_close
     if reason and orders is None:
         # 255 (MANAGER 12-04, closes VERIFIER #225 should-fix): no order list = the guard cannot tell a
         # stop-held position from a naked one, and a stop-held position is never flattened (owner 12-03).
@@ -328,15 +329,13 @@ def decide(stranded, managed, state, now, price=None, price_age=None, now_mst=No
         # owner 12-03: a trade that has its stop is never closed by us, and the bridge closes the whole account
         own = any(has_working_stop(p, orders, price) for p in stranded)
         if managed or own:
-            k = "blocked|" + reason[:15]        # without the points: one note, not one per point
-            if not (state.get(k) or {}).get("pushed"):
-                seen[k] = {"first": now, "pushed": True}
+            new = [k for k in ("blocked|" + reason[:15] + "|" + key_of(p) for p in who) if k not in seen]     # not per point
+            if new:
+                seen.update({k: {"first": now, "pushed": True} for k in new})
                 acts.append(("push", f"NT paper {DEMO}: STRANDED - cannot close",
                              f"{reason}, but " + ("another leg's strategy holds a position" if managed else
                                                   "another trade without a strategy has its own working stop")
                              + " and the bridge can only flatten the whole account. Close the stranded trade by hand."))
-            else:
-                seen[k] = state[k]
         else:
             # A flatten NinjaTrader rejects (11-19: "no market data available to drive the simulation
             # engine") still answers ok from the bridge, and the position stays. Retrying every poll
