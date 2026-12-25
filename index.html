@@ -2885,7 +2885,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='98.54';
+const VERSION='98.55';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2905,7 +2905,8 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'98.54',date:'2026-12-25',notes:['CHART alerts: a line or study alert made while another chart of the same market was hidden (maximised neighbour, smaller layout) no longer rings for a crossing older than the alert when that chart comes back.','CHART empty room at the right also stays when you switch between full-size charts (the chart tabs on the phone, a maximised chart).']},
+const CHANGELOG=[{v:'98.55',date:'2026-12-25',notes:['EXPLORE table: DATE is a KEY column now, right beside RUN. A 1E candidate shows the day of the run it came out of (it had no date at all before).','EXPLORE side by side: the P&L chart stands underneath the table and the scatter, full width. P&L CHART on the chart card (UNDERNEATH / RIGHT) puts it back under the scatter; the choice is remembered.']},
+{v:'98.54',date:'2026-12-25',notes:['CHART alerts: a line or study alert made while another chart of the same market was hidden (maximised neighbour, smaller layout) no longer rings for a crossing older than the alert when that chart comes back.','CHART empty room at the right also stays when you switch between full-size charts (the chart tabs on the phone, a maximised chart).']},
 {v:'98.53',date:'2026-12-25',notes:['CHART the last place you send the chart to now wins. Before, a Go to date or a trade click that was still loading could pull the chart back after you had already pressed 5D or another range button, and 1Y still loading could undo a newer Go to or the newest-bars button. A Go to date pressed while the chart is still loading is no longer lost.']},
 {v:'98.52',date:'2026-12-24',notes:['LEDGER NT8 PAPER: the name of a leg now ends in the same set number everywhere on the page (the strategy list still showed the old grid row).','LEDGER calendar: a long day amount no longer runs out of its cell at 1100 to 1440 px and on a phone, its text gets a little smaller instead.','LEDGER on a phone: the C | N density switch is hidden, as planned; Settings has it.','LEDGER charts: the words on the ALL button say thick line = the whole account, thin line = each strategy. They still said dotted, no line is dotted any more.']},
 {v:'98.44',date:'2026-12-24',notes:['IMPORT, NinjaTrader cash file: its fees now go only to futures trades of the account named in the file, shared by contracts. Before, every trade of that day got an equal share, also stocks and trades of another account. A trade with a fee of its own keeps it.','IMPORT, NinjaTrader cash file: when the file names no account, or a futures trade of the day has none, no fee is changed and the import says so.']},
@@ -47731,6 +47732,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   separate write-up to date them by - so DISCOVERED reads the run's own date instead of a dash, and ORDER BY DATE
         //   places them among the rest instead of sinking every run under every write-up.
         const _reDiscOf=(st,rw)=>{if(!rw)return '';if(rw._rec)return String(rw._ts||'').slice(0,10);
+          if(rw._cfg||rw._cfgRun){const d=_reRunDate((rw._run!=null&&rw._run!=='')?rw._run:(Array.isArray(rw.runs)?rw.runs[0]:''));if(d)return d;}   // (owner 12-25) a 1E candidate is dated by the run it came out of, not a dash
           if(st&&st.key==='runs'&&Array.isArray(rw.runs)&&rw.runs.length)return String(_reRunDate(rw.runs[0])||'');
           return String(rw.disc||(st&&st.disc)||'');};
         const _reInScope=(st,rw)=>{
@@ -47883,6 +47885,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   comparator that returns NaN leaves the pair where it found it, which is why the blanks
         //   kept their place at the top instead of dropping to the bottom.
         const _reMiss=v=>(v==null||typeof v!=='number'||!isFinite(v));
+        // (owner 12-25 "no date in the explore table") on EXPLORE the date is a KEY column and stands beside RUN
+        const _reDateUp=_c2Exp;
         const _reXtra={};let _reXtraOk=false;
         const _reXtraFill=()=>{if(_reXtraOk)return;_reXtraOk=true;const o=_reXtra;
           const sk=(_reOrd==='res')?String(APREF.reSortK||''):'',ax=[String(APREF.resAxis||''),String(APREF.resXAxis||'')];
@@ -47893,7 +47897,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           // EXPLORE (owner 12-11 "the tables are all messed up"): KEY is ONE FIXED SET of columns there - every KEY column
           //   plus TOTAL, DRAWDOWN and DD5 - whatever the table is sorted on or the chart is plotting, and whatever the
           //   width; the table scrolls sideways inside its box when they do not all fit. Nothing comes and goes on a click.
-          if(typeof augurSub!=='undefined'&&augurSub==='cmp2'&&APREF.c2Screen==='explore'){o.tot=1;o.dd=1;o.dd5=1;return;}
+          if(typeof augurSub!=='undefined'&&augurSub==='cmp2'&&APREF.c2Screen==='explore'){o.tot=1;o.dd=1;o.dd5=1;o.date=1;return;}
           _reXtraKeys.forEach(k=>{if(force[k])o[k]=1;});
           const L=window._reFitLast||null,vw=window.innerWidth||1400;
           if(!(L&&L.vw===vw&&L.split===_reSplit&&L.box>0&&L.wantN)){
@@ -48843,13 +48847,18 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //    The gate is _reDd5 - the one reader every DD5 on this board comes from - so this chart
         //    can never draw a curve the DD5 column itself refuses to read.
         const _reCurveCap=300;
+        // (owner 12-25 "cant move the pnl chart underneath") side by side, the P&L chart stands under the table AND the scatter, full width;
+        //   P&L CHART on the chart card puts it back under the scatter. Remembered as resPnlPos.
+        const _rePnlBelow=_c2Exp&&_reSplit&&_c2Tbl&&APREF.resPnlPos!=='chart';
+        window._rePnlHtml='';
         const _reCurveBody=(pts)=>{
           if(!pts||!pts.length)return '';
           // OWN SIZE (owner 11-08): the same drag handle as the scatter, remembered as resChH.curve;
           //   until it is dragged the chart keeps its old height (half the scatter's).
           const _cvH=+_reChHs.curve;
           const H=(isFinite(_cvH)&&_cvH>=132&&_cvH<=1400)?Math.round(_cvH):Math.max(132,Math.min(420,Math.round(_reChH()*0.52)));
-          const L=88,R=950,T=16,B=H-30;
+          const W=_rePnlBelow?1960:980;
+          const L=88,R=W-30,T=16,B=H-30;
           const no={};
           const keep=[];
           pts.forEach(p=>{
@@ -48956,7 +48965,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             +'<span style="font-size:7px;font-weight:700;letter-spacing:.4px;color:var(--text5)">P&amp;L OF EVERY DOT \u00b7 '+_reEsc(_reDd5Nm().toUpperCase())+'</span>'
             +'<span style="font-size:8px;color:var(--text4)">'+keep.length+' of '+pts.length+' dot'+(pts.length===1?'':'s')+' \u00b7 dollars from the start, at '+acctTx+'</span>'
             +'<span title="'+_reEsc(hint)+'" style="font-size:9px;color:var(--text5);cursor:help">\u24d8</span>'+_bandKey+'</div>'
-            +'<svg viewBox="0 0 980 '+H+'" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block">'+g+'</svg>'
+            +'<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block">'+g+'</svg>'
             +'<div data-rechh="curve" title="'+_reEsc('Drag up or down to make the P&L chart shorter or taller. The size is remembered and survives a reload. Double-click to put it back to the standard height.')+'" style="height:10px;margin:5px 0 1px;cursor:ns-resize;display:flex;align-items:center;justify-content:center"><div style="width:44px;height:3px;border-radius:2px;background:var(--border)"></div></div>'
             +(bandNote?('<div style="font-size:8px;color:var(--text4);margin-top:3px">'+_reEsc(bandNote)+'</div>'):'')
             +((over.length||Object.keys(no).length)
@@ -49707,6 +49716,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
                   +'<span data-restrat title="'+_reEsc('Strategy family: '+sn+'. Configuration type: '+fam+'.')+'" style="flex:none;white-space:nowrap;color:'+fc+';font-weight:700;cursor:help">'+_reEsc(sn)+'</span> '
                   +'<span data-retype title="'+_reEsc('Configuration type: '+fam+'. Strategy family: '+sn+'.')+'" style="min-width:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:4px;color:'+fc+';opacity:.8;font-size:7px;font-weight:600;cursor:help">'+_reEsc(fam)+'</span></div>';})(),'left',_reStickyCss('FAMILY',1)+_reStickyBg(bg))
             +td(runCell,'left',_reStickyCss('RUN',1)+_reStickyBg(bg))
+            +((_reDateUp&&_reXtra.date)?td('<span style="color:var(--text4);font-size:8px;white-space:nowrap">'+dCell+'</span>','left'):'')
             // the ratio block, in the 1E ALL table order: MAR SHARPE SORTINO PF WIN % EV R
             +td(pddCell)
             +td((function(){const v=_reShOf(st,rw);return (v==null||!isFinite(v))?_reDash(_reCfgDashWhy(rw,'This row records no Sharpe.','sh')):v.toFixed(2);})())
@@ -49738,7 +49748,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             +td((function(){const v=_reTpy(st,rw);
               return (v==null||!isFinite(v))?_reDash('TRADES / YR needs a trade count of the row own and a window to divide it by; this row is missing one of them.'):('<span style="color:var(--text5)">'+((v>=10)?Math.round(v).toLocaleString():v.toFixed(1))+'</span>');})())
             +(_reXtra.what?tdw(rw.what,'var(--text5)',_reSplit?130:210):'')
-            +(_reXtra.date?td('<span style="color:var(--text5);font-size:8px">'+dCell+'</span>','left'):'')
+            +((_reXtra.date&&!_reDateUp)?td('<span style="color:var(--text5);font-size:8px">'+dCell+'</span>','left'):'')
             +(_reXtra.win?td(winCell,'left'):'')
             +td('<span title="'+_reEsc(_reReadTip(st,rw))+'" style="color:'+col+';display:inline-block;max-width:'+(_reSplit?90:130)+'px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;cursor:help">'+_reEsc(rw.read)+'</span>','left')
             // item 14 (owner: "move this junk to the end of the row, move the important stuff like the kpis up front"): CONFIG - the long name and its badges - is the least useful thing to see first when scanning a row for numbers, so it sits last now; RANK / FAMILY / RUN stay up front, pinned, as the identifying columns (see _reStickyCss).
@@ -51005,7 +51015,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 +'</div>')
               :'')
             +'<div data-rechh="board" title="'+_reEsc('Drag up or down to make the chart shorter or taller. The size is remembered and survives a reload. Double-click to put it back to the standard height.')+'" style="height:10px;margin:5px 0 1px;cursor:ns-resize;display:flex;align-items:center;justify-content:center;touch-action:none"><div style="width:52px;height:3px;border-radius:2px;background:var(--border)"></div></div>'
-            +_reCurveBody(pts)
+            +(_rePnlBelow?((window._rePnlHtml=_reCurveBody(pts)),''):_reCurveBody(pts))
             +'</div>';};
         let _reShown=0,_reHidden=0,_reFiltOut=0,_reScopeOut=0,_reNoDate=[],_reWinAll=[],_reWinNone=[];
         // how many rows the SELECTED comparison basis can actually place, counted honestly so the
@@ -52560,6 +52570,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           return '<tr>'+_hd('RANK',null,'Where this row places among the rows now shown, on the stage and axis selected above.'+(merged?' In ONE TABLE view the ranking runs across every study at once.':''),_reStickyCss('RANK',5))
             +_hd('FAMILY','left','The strategy family the row belongs to (ENGU-Q, NOISE, ORB ...), always in full, then its 1E configuration type - RAW, GATE, TILT, HYBRID, recycled hybrid, equal-DD hybrid or KEEL - in smaller type. When the column is narrow the type is the part cut short; the shape of the mark says it too, and the hover gives both.',_reStickyCss('FAMILY',5))
             +_hs('run','RUN','The Auto-Validate run this row was read out of, so configurations from different runs can be told apart and grouped. Ordering puts the newest run first. local means it was never saved as a run, and those sit last. On a configuration row the short label after the number is the name the run report gives that configuration in its 1E tabs (Past Runs): R2 = the RAW configuration ranked 2 on walk-forward (the crowned one wears the crown), XGB 55% = gate model and cut-off, rf (SL) = tilt model and size shape, a hybrid by its model, KEEL by its version. Hover the label for its settings.',_reStickyCss('RUN',5))
+            +(_reDateUp?_hdx('date','DATE','left','The day the run on this row was made, or the day a study write-up was found. DATE under MORE FILTERS switches between DISCOVERED and DATE RAN. WHEN picks rows by this day - the figures still cover the whole history of the run, not only that month.'):'')
             +_hs('mar','MAR','Profit per year divided by the worst drawdown, same name as on the RUNBOARD and the 1E matrix. Click to sort.')
             +_hs('sh','SHARPE','Return over its full volatility. Click to sort.')
             +_hs('so','SORTINO','Return over its DOWNSIDE deviation only. Click to sort.')
@@ -52582,7 +52593,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +_hs('trd','TRADES','How many trades the row took. On a configuration row that is the ticked stretches, off the run own per-stage record - in-sample plus lockbox is the two counts added; a sweep row records only its whole window. A small circle marks a count read from the saved run document.')
             +_hs('tpy','TRADES / YR','Trades per year: the trade count divided by the years the ticked stretch covers. It is the same count and the same window R / YR uses, so EV R times this column is R / YR. A dash means the row has no trade count of its own or no window to divide by.')
             +(_hdx('what','WHAT IT DOES','left','What the variant does, in one line. The full sentence is on the hover of the cell.')
-            +_hdx('date',_reSOnNm,'left','Control 6, DATE, switches this column between the two dates a row can carry.')
+            +(_reDateUp?'':_hdx('date',_reSOnNm,'left','Control 6, DATE, switches this column between the two dates a row can carry.'))
             +_hdx('win','DATA WINDOW','left','The stretch of history the figures on this row actually cover. A warning sign means it does not match the stretch the visible rows share.'))
             +_hd('READ','left','The one-line verdict. Hover it and it prints the whole row.')
             +_hd('CONFIG','left','The configuration. The mark beside it is the same mark the chart uses for its verdict; the small grey number is its permanent row handle.'+(merged?' The grey tag after a name is the study the row was researched in.':''))+'</tr>';};
@@ -53790,6 +53801,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +'<span class="lbl" style="font-size:12px;letter-spacing:1.6px;color:var(--text2)">'
             +(_reLatOn?'LATTICE':(_reRadOn?'RADAR':(_reParOn?'PARALLEL COORDINATES':'SCATTER PLOT')))+'</span>'
             +_reChartBtns+_reMarkChip
+            +((_c2Exp&&_reSplit&&_c2Tbl&&!_reParOn&&!_reRadOn&&!_reLatOn)?_reCtl(1,'P&L CHART','where the P&L chart stands when the table and the scatter are side by side.',
+              _reBtn('data-repnlpos="below"','UNDERNEATH',_rePnlBelow,'the full width of the page, under the table and the scatter',_TONE.heat)
+              +_reBtn('data-repnlpos="chart"','RIGHT',!_rePnlBelow,'under the scatter, in its own column',_TONE.heat),_TONE.heat):'')
             +((_reParOn||_reRadOn||_reLatOn)?'':(_rePreBtns+_reAxisBtns+_reXAxisBtns))+'</div>'
             // the two axis pickers sit ON the chart: they are its own questions, and nothing
             //   else on the page reads them.
@@ -53970,7 +53984,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                   +'<div style="flex:1 1 0;min-width:280px;overflow:hidden">'):('</div>'+(_reBody?_reStackBar:'')))
               +_reChartTile
               +(_c2CanSplit?'</div>':'')
-            +'</div></div>';
+            +'</div>'
+            +((_c2CanSplit&&_rePnlBelow)?('<div data-repnlbelow="1" style="margin-top:10px">'+(window._rePnlHtml||'')+'</div>'):'')
+            +'</div>';
         }else{
         body=_c2ExpTop+'<div style="display:flex;align-items:stretch;gap:2px;min-height:calc(100vh - 96px)">'+_reSideBar+_reSideBarDrag
           +'<div style="flex:1 1 0;min-width:0">'
@@ -64931,6 +64947,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       //   disagree. A rail button ticks exactly that one family (never adds to a selection),
       //   and ALL clears the family filter while leaving every other filter alone.
       content.querySelectorAll('[data-resview]').forEach(b=>{b.onclick=()=>{savePref('resView',b.dataset.resview);renderApp();};});
+      content.querySelectorAll('[data-repnlpos]').forEach(b=>{b.onclick=()=>{savePref('resPnlPos',b.dataset.repnlpos);renderApp();};});
       content.querySelectorAll('[data-rescols]').forEach(b=>{b.onclick=()=>{savePref('resCols',b.dataset.rescols);renderApp();};});
       const _reSelWire=sl=>{sl.onchange=()=>{
         let o={};try{const _rf=APREF.resFilt;o=(_rf&&typeof _rf==='object'&&!Array.isArray(_rf))?JSON.parse(JSON.stringify(_rf)):(JSON.parse(_rf||'{}')||{});}catch(e){o={};}
@@ -65574,6 +65591,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             if(!box||!window._reChartRedo){renderApp();return;}
             box.innerHTML=window._reChartRedo();
             window._reWireChart(box);
+            const pb=document.querySelector('[data-repnlbelow]');if(pb){pb.innerHTML=window._rePnlHtml||'';window._reWireChart(pb);}
           }catch(e){renderApp();}
         };
         // EVERY HANDLER A CHART REDRAW HAS TO REATTACH, IN ONE PLACE. Called with the whole
