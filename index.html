@@ -2711,6 +2711,8 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 [data-rexp] [data-rescroll] table th[data-resort]:hover{color:var(--text)!important}
 [data-rexp] [data-rescroll] table[data-rxwrap] thead th{white-space:normal!important;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;line-height:1.15!important;padding-left:4px!important;padding-right:4px!important}
 [data-rexp] [data-rescroll] table[data-rxwrap] td{padding-left:4px!important;padding-right:4px!important}
+/* (speed 12-25) the table box scrolls on the graphics card: without this its small see-through ground made the page paint every scroll frame itself */
+[data-rexp] [data-rescroll]{will-change:scroll-position}
 [data-rexp] [data-rescroll] table.rx-mnw thead,[data-rexp] [data-rescroll] table.rx-mnh tbody{display:none}
 [data-rexp] [data-rescroll] table.rx-mnh thead th,[data-rexp] [data-rescroll] table.rx-mnh thead th *{white-space:normal!important;padding-left:4px!important;padding-right:4px!important}
 [data-rexp] [data-rescroll] table.rx-mnw td{padding-left:4px!important;padding-right:4px!important;white-space:nowrap!important}
@@ -52708,15 +52710,36 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _reVBody=(key,list,gen)=>{
           const n=list.length,prev=window._reVTbl[key];
           const T={key:key,n:n,keys:list.map(o=>o.st.key+':'+o.r.n),ncol:_reNColsF(),h:(prev&&prev.h>4)?prev.h:21,hm:!!(prev&&prev.hm),vis:(prev&&prev.vis)||0,a:0,b:0,cache:new Array(n),full:(!_reVirt||n<=_reVN*3)};
-          T.html=function(first,rows,lead){
+          const _at=function(first,rows,lead){
             let a=0,b=n;
             if(!T.full&&rows>0){a=Math.max(0,first-lead);b=Math.min(n,a+rows);a=Math.max(0,Math.min(a,b-rows));}
             else if(!T.full){a=Math.max(0,first-((T.vis>0)?Math.max(4,Math.floor((_reVN*3-T.vis)/2)):_reVN));   // the rows on screen sit in the middle of the window
               b=Math.min(n,a+_reVN*3);a=Math.max(0,Math.min(a,b-_reVN*3));}
+            return [a,b];};
+          const _rows=(a,b)=>{let s='';for(let i=a;i<b;i++){if(T.cache[i]==null)T.cache[i]=gen(list[i],i);s+=T.cache[i];}return s;};
+          // (speed 12-25) A SCROLL STEP ADDS THE ROWS THAT COME IN AND TAKES OUT THE ROWS THAT LEAVE. The whole window (78 rows, about 5,000 boxes) was thrown
+          //   away and laid out again for some 18 new rows, several times a second. Returns the new rows, or null when the body is not the window
+          //   it drew last (or nothing overlaps): then the caller writes it whole, as before
+          T.step=function(tb,first){
+            const w=_at(first),a=w[0],b=w[1],a0=T.a,b0=T.b;if(a>=b0||b<=a0)return null;
+            const top=a0>0?tb.firstElementChild:null,bot=b0<n?tb.lastElementChild:null,all=tb.children;
+            if((top&&top.getAttribute('data-revsp')!=='top')||(bot&&bot.getAttribute('data-revsp')!=='bot')||all.length!==(b0-a0)+(top?1:0)+(bot?1:0))return null;
+            const o=top?1:0;for(const i of [a0,b0-1]){const r=all[o+i-a0];if(!r||r.getAttribute('data-rerow')!==T.keys[i])return null;}
+            const old=Array.prototype.slice.call(all,o,o+b0-a0),add=[];
+            const put=(x,y,ref)=>{if(y<=x)return;const t=document.createElement('template');t.innerHTML='<table><tbody>'+_rows(x,y)+'</tbody></table>';
+              const f=document.createDocumentFragment();Array.prototype.slice.call(t.content.querySelector('tbody').childNodes).forEach(r=>{if(r.nodeType===1)add.push(r);f.appendChild(r);});tb.insertBefore(f,ref);};
+            const gap=(el,h,w,ref)=>{if(h>0){if(el){const td=el.firstElementChild,v=Math.round(h)+'px';if(td.style.height!==v)td.style.height=v;}
+                else{const t=document.createElement('template');t.innerHTML='<table><tbody>'+_sp(h,w)+'</tbody></table>';tb.insertBefore(t.content.querySelector('tr'),ref);}}
+              else if(el)el.remove();};
+            put(a,a0,old[0]);put(b0,b,bot);
+            old.forEach((r,k)=>{const i=a0+k;if(i<a||i>=b)r.remove();});
+            gap(top,a*T.h,'top',tb.firstChild);gap(bot,(n-b)*T.h,'bot',null);
+            T.a=a;T.b=b;return add;};
+          const _sp=(h,w)=>(h>0)?('<tr data-revsp="'+w+'"><td colspan="'+T.ncol+'" style="padding:0;border:0;height:'+Math.round(h)+'px"></td></tr>'):'';
+          T.html=function(first,rows,lead){
+            const w=_at(first,rows,lead),a=w[0],b=w[1];
             T.a=a;T.b=b;
-            const sp=(h,w)=>(h>0)?('<tr data-revsp="'+w+'"><td colspan="'+T.ncol+'" style="padding:0;border:0;height:'+Math.round(h)+'px"></td></tr>'):'';
-            let s='';for(let i=a;i<b;i++){if(T.cache[i]==null)T.cache[i]=gen(list[i],i);s+=T.cache[i];}
-            return sp(a*T.h,'top')+s+sp((n-b)*T.h,'bot');};
+            return _sp(a*T.h,'top')+_rows(a,b)+_sp((n-b)*T.h,'bot');};
           window._reVTbl[key]=T;
           // (speed sweep 12-18) DRAWN WHERE THE TABLE IS SCROLLED TO. The rows at the top were built on every redraw and thrown away a frame later,
           //   when the scroll position came back and the rows there were built instead: two tables per click on a scrolled board
@@ -65159,6 +65182,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   behind "+N COLUMNS" (COMPARE review 2026-10-09). With every column showing, the room left over still gives it
         //   back its full width.
         const CAP={CONFIG:200};
+        // what a cell's width depends on: its column, its markup and its text with digits alike (colours and hover texts left out)
+        const _xCell=(c,i)=>i+'|'+c.className+'|'+(c.getAttribute('style')||'').replace(/(^|;)\s*(?:color|background|background-color)\s*:[^;]*/g,'')+'|'
+          +c.innerHTML.replace(/ (?:title|data-[\w-]+|aria-[\w-]+)="[^"]*"/g,'').replace(/([";])\s*(?:color|background|background-color)\s*:[^;"]*/g,'$1').replace(/(^|>)[^<]+/g,m=>m.replace(/[0-9]/g,'0'));
+        // (speed 12-25) true when every cell of these rows reads like one the last measurement of this table saw: the column widths stand
+        window._reFitKnown=(tb,rows)=>{const X=window._reFitX,t=tb.closest('table[data-retbl]');if(!X||!X.shape||!X.vw||X.vw!==(window.innerWidth||0)||window._reFitAllRows||!t||!t.closest('[data-rexp]'))return false;
+          return rows.every(tr=>!tr.hasAttribute('data-rerow')||Array.prototype.every.call(tr.cells,(c,i)=>X.shape.has(_xCell(c,i))));};
         window._reFitCols=function(){try{
           if(window._rxColApply)window._rxColApply();
           const css=document.getElementById('reFitCss')||(function(){const s=document.createElement('style');s.id='reFitCss';document.head.appendChild(s);return s;})();
@@ -65219,8 +65248,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   out 100 rows twice over, 140 ms of one frame. window._reFitAllRows=1 measures every row (tests compare the two)
           const _xSh=(isExp&&!M&&!window._reFitAllRows)?((_xP&&_xP.shape)?new Set(_xP.shape):new Set()):null;
           const _xKeep=rows=>{if(!_xSh)return rows;return rows.filter(tr=>{let nw=false;const cs=tr.cells;
-            for(let i=0;i<cs.length;i++){const c=cs[i],k=i+'|'+c.className+'|'+(c.getAttribute('style')||'').replace(/(^|;)\s*(?:color|background|background-color)\s*:[^;]*/g,'')+'|'
-                +c.innerHTML.replace(/ (?:title|data-[\w-]+|aria-[\w-]+)="[^"]*"/g,'').replace(/([";])\s*(?:color|background|background-color)\s*:[^;"]*/g,'$1').replace(/(^|>)[^<]+/g,m=>m.replace(/[0-9]/g,'0'));
+            for(let i=0;i<cs.length;i++){const k=_xCell(cs[i],i);
               if(!_xSh.has(k)){_xSh.add(k);nw=true;}}
             return nw;});};
           //   nothing new among them: the last measurement stands as it is (an empty clone would have measured every column as nothing)
@@ -65278,7 +65306,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             if(_xP){const P0=window._reFitM,mx=(a,b)=>a.map((v,i)=>Math.max(v||0,(b&&b[i])||0));
               M=window._reFitM={sig:msig,nat:mx(nat,P0.nat),hw:hw,fmn:Math.max(fmn||0,P0.fmn||0),mnw:mx(mnw,P0.mnw),mnh:M0h};}
             else M=window._reFitM={sig:msig,nat:nat,hw:hw,fmn:fmn,mnw:mnw,mnh:M0h};}
-          if(isExp&&!_xDefer){if(!window._reFitX||window._reFitX.base!==_xBase||(remeasured&&!_xP))window._reFitX={base:_xBase,seen:new Set()};
+          if(isExp&&!_xDefer){if(!window._reFitX||window._reFitX.base!==_xBase||(remeasured&&!_xP))window._reFitX={base:_xBase,seen:new Set()};window._reFitX.vw=window.innerWidth||0;
             if(_xSh&&remeasured)window._reFitX.shape=_xSh;
             pick.forEach(tr=>window._reFitX.seen.add(_xK(tr)));}
           const nat=M.nat,hw=M.hw,fmn=M.fmn,mnw=M.mnw||[],mnh=M.mnh||[];
@@ -65526,8 +65554,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   real row, work out which row is at the top of the box, and when the assembled window no
         //   longer covers the screen plus a margin, swap the body for the window around it. The
         //   spacer rows keep the scroll height steady, so the thumb never jumps.
-        window._reVFitSoon=function(){if(typeof window._reFitCols!=='function')return;clearTimeout(window._reVFitT);
-          window._reVFitT=setTimeout(function(){window.__reFitNow=1;try{window._reFitCols();}finally{window.__reFitNow=0;}},0);};
+        // (speed 12-25) while the table is moving the measuring waits for a pause of 120 ms (0.6 s at the longest): it lays out a copy of the new rows
+        //   and then the page again, on every step, for a column that grows a few pixels now and then
+        window._reVFitSoon=function(moving){if(typeof window._reFitCols!=='function')return;clearTimeout(window._reVFitT);
+          const t=performance.now();if(!moving||!window._reVFit0)window._reVFit0=t;
+          window._reVFitT=setTimeout(function(){window._reVFit0=0;window.__reFitNow=1;try{window._reFitCols();}finally{window.__reFitNow=0;}},moving?Math.max(0,Math.min(120,600-(t-window._reVFit0))):0);};
         window._reVWire=function(sc){
           const key=sc.getAttribute('data-rescroll')||'';const T=window._reVTbl&&window._reVTbl[key];
           if(!T||T.full)return;
@@ -65541,10 +65572,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             T2.vis=vis;
             const mg=Math.max(3,Math.floor(VN/6)),need=(first<T2.a+mg&&T2.a>0)||(first+vis>T2.b-mg&&T2.b<T2.n);
             if(!need)return;
-            tb.innerHTML=T2.html(first);if(window._reWireRows)window._reWireRows(tb);
+            const add=T2.step?T2.step(tb,first):null;if(!add)tb.innerHTML=T2.html(first);if(window._reWireRows)window._reWireRows(tb);
+            // (speed 12-25) rows that came in and hold nothing wider than what is measured already need no new fit
+            if(add&&window._reFitKnown&&window._reFitKnown(tb,add))return;
             // (sweep 12-14) rows scrolled into the window are measured too: a figure wider than any seen so far (a '-0.02' MAR
             //   further down) was cut off until the next full draw. Its own task, after this frame; only new rows are laid out
-            window._reVFitSoon();};
+            window._reVFitSoon(!!add);};
           // one pass per frame; a timer backs the frame up, because a hidden tab gets no frames
           let pend=false;const go=()=>{if(!pend)return;pend=false;upd();};
           _reOn(sc,'s14','scroll',()=>{if(pend)return;pend=true;requestAnimationFrame(go);setTimeout(go,60);},{passive:true});
