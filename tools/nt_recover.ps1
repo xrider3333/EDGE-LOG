@@ -621,6 +621,150 @@ function ReconnectLost {
 }
 if (BridgeUp) { ReconnectLost }
 
+# ── TIME ZONE CHECK (2026-12-24) ────────────────────────────────────────────────────
+# On 2026-12-21 Windows went to Pacific time six seconds after the PC woke (13:37:23 UTC), this script started
+# NinjaTrader 55 s later, and at 15:10 UTC NOISE sold on bars read an hour off. The PC had been back on Arizona
+# time for half an hour by then: NinjaTrader keeps the zone it was STARTED with. So two questions, not one:
+#   before a start:        is the PC on Arizona time?
+#   before a switch-on:    the same, and was NinjaTrader started on Arizona time? The start is noted in $zoneStart;
+#                          for a start nobody noted, a zone change in the Windows log after it counts as wrong.
+# By id, not by "7 hours": Denver has the same hours in winter. A zone that cannot be read counts as wrong.
+# OFF until the owner's yes. $zoneSwitch starts with HOLD = hold back; anything else or no file = one log line and
+# the pass goes on as ever. HOLD PHONE = the note goes to the phone too. Strategies that run are left alone.
+$zoneWant   = 'US Mountain Standard Time'
+$zoneSwitch = 'C:\EdgeLog\nt_zone_check.txt'
+$zoneStart  = 'C:\EdgeLog\nt_start_zone.json'
+$zoneMark   = 'C:\EdgeLog\nt_zone_alert.json'
+$zoneSnap   = 'C:\EdgeLog\nt_last_positions.json'   # tools/nt_stranded_guard.py: the account as last seen, every 20 s
+$zoneInbox  = Join-Path (Split-Path -Parent $cli) 'chat_inbox.py'
+
+function ZoneMode {
+  try { return @("$(Get-Content $zoneSwitch -TotalCount 1 -ErrorAction Stop)".Trim().ToUpper() -split '\s+') } catch { return @() }
+}
+function ZoneNow {
+  try {
+    $k = Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\TimeZoneInformation' -ErrorAction Stop
+    return ("$($k.TimeZoneKeyName)" -split "`0")[0].Trim()
+  } catch { return '' }
+}
+function UnixSec([datetime]$t) { return [math]::Round(($t.ToUniversalTime() - [datetime]::new(1970, 1, 1, 0, 0, 0, [DateTimeKind]::Utc)).TotalSeconds, 1) }
+function NtStarted {
+  $p = @(Get-Process NinjaTrader -ErrorAction SilentlyContinue | Sort-Object StartTime)
+  if ($p.Count -eq 0) { return $null }
+  return $p[0].StartTime
+}
+# Right after a start. Only for a process this pass started; the zone must be the same before and after.
+function SaveStartZone($before, $since) {
+  try {
+    $t = NtStarted
+    if (-not $t -or (UnixSec $t) -lt ((UnixSec $since) - 2)) { return }
+    $z = if ((ZoneNow) -eq $before) { $before } else { "changed during the start (first '$before')" }
+    @{ started = (UnixSec $t); zone = $z } | ConvertTo-Json | Set-Content $zoneStart -Encoding utf8
+  } catch { Log "WARN: NinjaTrader's start zone was not noted: $($_.Exception.Message)" }
+}
+# $null = NinjaTrader was started on Arizona time, otherwise the reason why not.
+function StartZoneProblem {
+  $t = NtStarted
+  if (-not $t) { return "NinjaTrader's start time cannot be read" }
+  $n = $null
+  try { $n = Get-Content $zoneStart -Raw -ErrorAction Stop | ConvertFrom-Json } catch {}
+  if ($n -and [math]::Abs([double]$n.started - (UnixSec $t)) -lt 2) {
+    if ("$($n.zone)" -eq $zoneWant) { return $null }
+    return "NinjaTrader was started in the zone '$($n.zone)' and keeps it"
+  }
+  try {
+    $e = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-Kernel-General'; Id = 22; StartTime = $t } -ErrorAction Stop)
+    if ($e.Count -eq 0) { return $null }
+    return "the PC's time zone changed after NinjaTrader's start and nobody noted the zone it started in"
+  } catch {
+    if ("$($_.FullyQualifiedErrorId)" -like 'NoMatchingEventsFound*') { return $null }
+    return "NinjaTrader's start zone is unknown: no note, and the Windows log cannot be read"
+  }
+}
+function ZoneProblem($what) {
+  $z = ZoneNow
+  if (-not $z) { return "the PC's time zone cannot be read" }
+  if ($z -ne $zoneWant) { return "the PC is on '$z', not on '$zoneWant'" }
+  if ($what -eq 'start') { return $null }
+  return (StartZoneProblem)
+}
+# Open trades of the paper account without a working stop, as text. NinjaTrader's simulator keeps its stops only while
+# it runs, so with the bridge down every trade of the last snapshot is one.
+function ZoneBareTrades {
+  $ps = @(); $ord = $null
+  if (BridgeUp) {
+    $ps = @(((Invoke-WebRequest -Uri "$bridge/positions" -TimeoutSec 8 -UseBasicParsing).Content | ConvertFrom-Json).positions)
+    try { $ord = @(((Invoke-WebRequest -Uri "$bridge/orders" -TimeoutSec 8 -UseBasicParsing).Content | ConvertFrom-Json).orders) } catch {}
+  } else {
+    try { $ps = @((Get-Content $zoneSnap -Raw -ErrorAction Stop | ConvertFrom-Json).positions) } catch {}
+  }
+  foreach ($p in $ps) {
+    if (-not $p -or "$($p.account)" -ne $paperAcct) { continue }
+    $want = if ("$($p.side)" -eq 'Long') { '^sell' } else { '^buy' }
+    $stop = @($ord | Where-Object { $_ -and "$($_.account)" -eq $paperAcct -and "$($_.instrument)" -eq "$($p.instrument)" -and
+      "$($_.action)" -match $want -and "$($_.type)" -match 'stop' -and
+      "$($_.state)" -match '^(Accepted|Working|Submitted|ChangeSubmitted|TriggerPending)$' -and
+      ([int]$_.qty - [int]$_.filled) -ge [int]$p.qty })
+    if ($stop.Count -eq 0) { "$($p.side) $($p.qty) $($p.instrument) @ $($p.avg_price)" }
+  }
+}
+# One note a day to MANAGER's inbox, and one more when an open trade without a stop turns up after it. At once with such
+# a trade, and at once when nothing is held back; otherwise when the next pass still sees it (Windows may be mid-change).
+function ZoneAlert($why, $what, $mode) {
+  $ErrorActionPreference = 'Continue'       # a word on stderr must not end the pass
+  $hold = $mode -contains 'HOLD'
+  $now = UnixSec (Get-Date)
+  $day = [datetime]::UtcNow.AddHours(-7).ToString('yyyy-MM-dd')
+  $m = $null
+  try { $m = Get-Content $zoneMark -Raw -ErrorAction Stop | ConvertFrom-Json } catch {}
+  $first = $now; $told = 0
+  if ($m) {
+    if (($now - [double]$m.last) -lt 600) { $first = [double]$m.first }
+    if ("$($m.day)" -eq $day) { $told = [int]$m.told }
+  }
+  $bare = @()
+  try { $bare = @(ZoneBareTrades | Where-Object { $_ }) } catch { Log "  open trades could not be read for the note: $($_.Exception.Message)" }
+  $level = if ($bare.Count -gt 0) { 2 } elseif (-not $hold -or ($now - $first) -ge 150) { 1 } else { 0 }
+  $send = $level -gt $told
+  $mark = { param($n) @{ day = $day; first = $first; last = $now; told = $n } | ConvertTo-Json | Set-Content $zoneMark -Encoding utf8 -ErrorAction Stop }
+  & $mark $(if ($send) { $level } else { $told })     # saved first: without it nothing is sent, so it cannot repeat every pass
+  if (-not $send) { return }
+  $msg = "NinjaTrader watchdog, TIME ZONE: $why. "
+  $msg += if ($hold) { if ($what -eq 'start') { 'NinjaTrader is NOT started and no strategy is switched on. ' } else { 'No strategy is switched on. ' } }
+          else { 'Noted only: the check is off until the owner says yes, so NinjaTrader and the strategies are started as ever. ' }
+  if ($bare.Count -gt 0) { $msg += "OPEN TRADE WITHOUT A STOP: $($bare -join '; '). " }
+  $msg += if ((ZoneNow) -ne $zoneWant) { "To do: set the PC to Arizona time (Settings, Time and language, Date and time); the watchdog looks again every 3 minutes." }
+          else { 'To do: close NinjaTrader once; the watchdog starts it again in the right zone.' }
+  $msg = $msg -replace '"', "'"
+  $rc = 1
+  try { & $py $zoneInbox post --from NT-CONNPOLL MANAGER $msg 2>&1 | Out-Null; $rc = $LASTEXITCODE } catch {}
+  if ($rc -ne 0) { & $mark $told; Log "  the note to MANAGER did not go out (exit $rc) - tried again next pass"; return }
+  Log '  noted in MANAGER''s inbox'
+  if ($mode -contains 'PHONE') {
+    try {
+      & $py -c "import sys; sys.path.insert(0, sys.argv[2]); from api import ntfy_push; ntfy_push.push(sys.argv[1], title='NT paper: wrong time zone', priority='high')" $msg (Split-Path -Parent (Split-Path -Parent $cli)) 2>&1 | Out-Null
+    } catch {}
+  }
+}
+# $true = hold back now. Never throws: the check itself must not be what keeps NinjaTrader down while it is off.
+function ZoneHold($what) {
+  $why = $null; $mode = @(ZoneMode)
+  try { $why = ZoneProblem $what } catch { $why = "the time zone check failed ($($_.Exception.Message))" }
+  if (-not $why) { return $false }
+  $act = if ($what -eq 'start') { 'not starting NinjaTrader' } else { 'not switching any strategy on' }
+  $hold = $mode -contains 'HOLD'
+  if ($hold) { Log "TIME ZONE: $why - $act" } else { Log "TIME ZONE (noted only, the check is off): $why - would have held back: $act" }
+  try { ZoneAlert $why $what $mode | Out-Null } catch { Log "  the zone note failed: $($_.Exception.Message)" }
+  return $hold
+}
+# A restart that the start check would then refuse is not made.
+function ZoneNoRestart {
+  if (@(ZoneMode) -notcontains 'HOLD') { return $false }
+  $why = ZoneProblem 'start'
+  if ($why) { Log "TIME ZONE: $why - NinjaTrader runs, so it is left running and not restarted for housekeeping"; return $true }
+  return $false
+}
+
 # ── 1. already healthy? ────────────────────────────────────────────────────────────
 if (BridgeUp) {
   $live = @(RealtimeNames)
@@ -633,9 +777,10 @@ if (BridgeUp) {
       Log "A strategy holding a position the account does not have will not open new trades."
       exit 4
     }
-    if (MaybeRecycle) { Log "recycled - continuing to bring it back up" }
-    elseif ((-not $WhatIf) -and (MaybeStaleRestart)) { Log "restarted for stale data - continuing to bring it back up" }
-    elseif ((-not $WhatIf) -and (MaybeReplayRetry)) { Log "restarted for an empty Tick Replay - continuing to bring it back up" }
+    $zoneKeep = (-not $WhatIf) -and (ZoneNoRestart)
+    if ((-not $zoneKeep) -and (MaybeRecycle)) { Log "recycled - continuing to bring it back up" }
+    elseif ((-not $WhatIf) -and (-not $zoneKeep) -and (MaybeStaleRestart)) { Log "restarted for stale data - continuing to bring it back up" }
+    elseif ((-not $WhatIf) -and (-not $zoneKeep) -and (MaybeReplayRetry)) { Log "restarted for an empty Tick Replay - continuing to bring it back up" }
     else {
       if (-not $WhatIf) { MaybeRepair }
       Log "healthy: bridge up, all expected strategies Realtime ($($expected -join ', ')), in sync with the account"
@@ -652,6 +797,7 @@ if ($WhatIf) { Log "WhatIf: stopping before any action"; exit 0 }
 # ── 2. log in / launch if needed ───────────────────────────────────────────────────
 if (-not (BridgeUp)) {
   if (-not (Test-Path $loginPs1)) { Log "FATAL: $loginPs1 missing"; exit 2 }
+  if (ZoneHold 'start') { exit 9 }          # before the hung one below is ended: what is not started again is not ended
   # Night mode may have started while this pass was running (the end-of-day close waits for a pass
   # that is already in flight, but never rely on that alone): never relaunch into it.
   if (NightModeUntil) { Log "night mode began during this pass - not launching NinjaTrader"; exit 0 }
@@ -692,8 +838,14 @@ if (-not (BridgeUp)) {
     exit 7
   }
   if (NightModeUntil) { Log "night mode began during this pass - not launching NinjaTrader"; exit 0 }
+  # MANAGER 12-03: pre-launch hook (charts workspace one-shot + TTM-gated bridge DLL); never blocks the launch
+  try { & $py 'C:\EdgeLog\logs\nt_prelaunch.py' 2>&1 | ForEach-Object { Log "  $_" } } catch { Log "prelaunch hook failed: $_" }
+  if (ZoneHold 'start') { exit 9 }          # again: on 12-21 the zone went over 6 s after the PC woke, during a pass
+  $zoneBefore = ZoneNow
+  $loginAt = Get-Date
   Log "running unattended login..."
   & powershell -ExecutionPolicy Bypass -File $loginPs1 2>&1 | ForEach-Object { Log "  [login] $_" }
+  SaveStartZone $zoneBefore $loginAt
   $deadline = (Get-Date).AddSeconds(90)
   while ((Get-Date) -lt $deadline -and -not (BridgeUp)) { Start-Sleep -Seconds 5 }
   if (-not (BridgeUp)) { Log "FATAL: bridge still unreachable after login attempt"; exit 2 }
@@ -712,6 +864,9 @@ if (-not (BridgeUp)) {
 Log "connecting '$connName'..."
 & $py $cli connect --name $connName 2>&1 | ForEach-Object { Log "  [connect] $_" }
 Start-Sleep -Seconds 20
+
+# The connection is dialed first, so that the note can name an open trade. Nothing is switched on below this line.
+if (ZoneHold 'enable') { exit 9 }
 
 # ── 3b. REAL-MONEY GATE: never auto-enable into an out-of-sync account ─────────────
 # A strategy that starts flat while the ACCOUNT holds a real position leaves that
@@ -830,6 +985,7 @@ do {
   $pending = @($pending | Where-Object { $rejHeld -notcontains $_ })
   if ($pending.Count -eq 0 -and $rejHeld.Count -gt 0) { break }
   if ($pending.Count -eq 0) { Start-Sleep -Seconds 10; continue }
+  if ($pending.Count -gt 0 -and (ZoneHold 'enable')) { exit 9 }     # the loop runs for minutes: the zone may go over in it
   foreach ($s in $pending) {
     if ($s -eq $enguqName -and -not (EnsureEnguqAdopt)) {
       # ENGU-Q is NEVER started without adopt. "The account is flat" is not trustworthy
