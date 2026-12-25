@@ -266,3 +266,47 @@ def test_a_refused_retry_is_a_log_line_and_the_count_is_saved_first(monkeypatch,
         G.run_once()
     assert order == [1, 2, 3]                                          # the count is on disk before the close goes out
     assert len([n for n in notes if "FAILED" in n]) == 2 and "trying again" in capsys.readouterr().out
+
+
+def _managed(seconds, orders, state=None, start=1000.0, price_age=5):
+    pos = dict(NOISE_POS, account=G.DEMO, leg="EdgeLogNOISE")
+    state, out = dict(state or {}), []
+    for t in range(0, seconds, 20):
+        acts, state = G.decide([], [pos], state, start + t, price=28000.0, price_age=price_age, now_mst=MIDDAY, orders=orders(t))
+        out += [(t,) + a for a in acts]
+    return out, state
+
+
+STOP_MNQ = {"account": G.DEMO, "instrument": "MNQ 12-26", "action": "Sell", "type": "StopMarket", "state": "Accepted",
+            "qty": 11, "filled": 0, "stop": 28400.0}
+
+
+def test_a_running_strategy_without_a_stop_is_one_note_and_never_a_close():
+    out, _ = _managed(1800, lambda t: [])                              # 676 points under water: still no close
+    assert [a[:2] for a in out] == [(360, "push")]
+    assert "NO STOP on long 11 MNQ" in out[0][2] and "EdgeLogNOISE is running" in out[0][3]
+
+
+def test_the_normal_first_five_minutes_stay_quiet():
+    assert _managed(1800, lambda t: [STOP_MNQ] if t >= 300 else [])[0] == []
+    out, _ = _managed(1800, lambda t: [dict(STOP_MNQ, qty=5)])         # a stop for part of the trade is not a stop for the trade
+    assert len(out) == 1
+    out, _ = _managed(2400, lambda t: [STOP_MNQ] if 300 <= t < 900 else [])
+    assert [a[0] for a in out] == [1260]                               # the stop goes away again: a new six minutes
+
+
+def test_an_unreadable_order_list_is_not_a_missing_stop():
+    assert _managed(1800, lambda t: None)[0] == []
+    out, _ = _managed(1800, lambda t: [] if t < 200 else None if t < 500 else [])
+    assert [a[0] for a in out] == [500]                                # the clock goes on, the note waits for a readable list
+
+
+def test_a_note_says_when_the_guards_own_price_is_old():
+    s, _ = G.find_stranded([dict(NOISE_POS, account=G.DEMO)], [])
+
+    def text(age):
+        _, st = G.decide(s, [], {}, 1000.0, price=28676.0, price_age=age, now_mst=MIDDAY)
+        return G.decide(s, [], st, 1041.0, price=28676.0, price_age=age, now_mst=MIDDAY)[0][0][2]
+    assert "price" not in text(20) and "price" not in text(120)
+    assert "NQ price is 10 min old" in text(600) and "no NQ price" in text(None)
+    assert "NQ price is 10 min old" in _managed(400, lambda t: [], price_age=600)[0][0][3]

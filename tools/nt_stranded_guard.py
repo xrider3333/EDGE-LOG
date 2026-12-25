@@ -12,6 +12,7 @@ Each pass (tools/nt_conn_poll.ps1 runs it every 20 s):
   protect    price from the NT 10s capture (NQ_10s.csv, <= 3 min old) is PROTECT_PTS against the entry
              -> flatten the demo account
   close      13:55-14:00 MST on a weekday (5 min before the close) -> flatten the demo account
+  no stop    a strategy runs its trade without a working stop for NOSTOP_SEC (6 min) -> one phone note, nothing else
   refused    after two refused closes: one note, then again only when prices are back (pause, limit per hour)
 The bridge can only flatten a whole account (POST /flatten), so protect/close fire only when EVERY open demo
 position is stranded - a leg its strategy still manages is never closed under it; then the push says so.
@@ -113,6 +114,20 @@ RETRY_PAUSE_SEC = 120          # with this pause (the close window is five minut
 RETRY_PER_HOUR = 6             # and never more than this in an hour, the first tries included
 
 
+NOSTOP_SEC = 360               # a running strategy's trade without a stop this long = one note (NOISE's own takes up to 300 s)
+PRICE_NOTE_SEC = 120           # a note says so when the guard's price is older than this
+
+
+def price_line(age):
+    """One sentence for a note when the guard's own price is old: it reads one export file, which can stand still
+    while NinjaTrader trades on (five sessions in December 2026)."""
+    if age is None:
+        return " The guard has no NQ price right now, so it cannot watch the loss."
+    if age <= PRICE_NOTE_SEC:
+        return ""
+    return f" The guard's NQ price is {age / 60:.0f} min old; over {PRICE_MAX_AGE_SEC // 60} min it cannot watch the loss."
+
+
 def in_close_window(now_mst):
     if now_mst.weekday() >= 5:
         return False
@@ -181,7 +196,26 @@ def decide(stranded, managed, state, now, price=None, price_age=None, now_mst=No
             acts.append(("push", f"NT paper {DEMO}: STRANDED {what}",
                          f"No running strategy manages this trade ({p.get('leg') or 'no leg'} is not running it) "
                          f"for {int(age)} s. The guard closes it if it moves {PROTECT_PTS:g} pts against the entry "
-                         f"or at 13:55 MST."))
+                         f"or at 13:55 MST." + price_line(price_age)))
+    # A strategy that runs but has no stop at the broker counted as looked after (09-22, 11-04: NOISE, prices stopped
+    # before its first bar closed). A note only: while its strategy runs, the guard never closes a trade.
+    for p in managed or []:
+        k = "nostop|" + key_of(p)
+        if orders is None:                      # unreadable is not the same as none: keep the clock, say nothing
+            if k in state:
+                seen[k] = state[k]
+            continue
+        if has_working_stop(p, orders):
+            continue
+        rec = dict(state.get(k) or {"first": now, "pushed": False})
+        seen[k] = rec
+        if now - rec["first"] >= NOSTOP_SEC and not rec["pushed"]:
+            rec["pushed"] = True
+            what = f"{str(p.get('side')).lower()} {p.get('qty')} {root_of(p.get('instrument'))} @ {p.get('avg_price')}"
+            acts.append(("push", f"NT paper {DEMO}: NO STOP on {what}",
+                         f"{p.get('leg')} is running and holds this trade, but for {int(now - rec['first']) // 60} min no working "
+                         f"stop has covered it. Usually prices stopped before the first bar closed. The guard does not close a "
+                         f"trade whose strategy runs: check prices in NinjaTrader, or close it by hand." + price_line(price_age)))
     reason = None
     if stranded and price is not None and price_age is not None and price_age <= PRICE_MAX_AGE_SEC:
         naked = [p for p in stranded if not has_working_stop(p, orders, price)]
