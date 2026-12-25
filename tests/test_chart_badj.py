@@ -123,6 +123,6 @@ if __name__ == "__main__":
 def test_notes_and_trades_panels_toggle_their_marks():
     assert "L=mcRlCur()==='nt'?cnFor(P):[]" in HTML
     assert "if(!trOn)mk=[]" in HTML
-    assert "if(trOn){try{L=" in HTML
+    assert "const L=trOn?mcTrds(P).slice():[];" in HTML
     assert "MC.trNum=num0" in HTML and "r._tf&&TFMIN[r._tf]" in HTML
     assert "mcVis().forEach(P=>{try{mcMkDraw(P);P.dirty=true;}catch(_e){}});};" in HTML   # the marks only, not a full redraw (speed sweep round 2)

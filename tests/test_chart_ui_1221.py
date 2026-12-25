@@ -447,3 +447,39 @@ def test_compare_line_ends_at_the_replay_time_and_covers_old_days():
 
 def test_day_change_reads_the_day_before():
     assert "((S.pdc&&S.pdc!=='hidden')||S.dayChg)&&!P.endLo" in HTML
+
+
+def test_replay_knows_a_trade_only_as_far_as_its_clock():
+    i = HTML.index("const mcRtTr=(P,x)=>{")
+    fn = HTML[i:HTML.index("const mcTrds=", i)]
+    assert "if(!x||!P||P.rT==null)return x;" in fn and "if(e!=null&&e>=T)return null;" in fn   # not entered yet = not there
+    assert "_xt2:null,_xtS:null,_xp:null,_why:'',_usd:null" in fn                              # not closed yet = no exit, no result
+    j = HTML.index("const mcMkDraw=P=>{")
+    mk = HTML[j:j + 3200]
+    assert "mcTrds(P).filter(" in mk and "P.src.trades()" not in mk
+    for name in ("const mcExtL=P=>{", "const mcTConn=(P,g,xOf,pw,ph)=>{"):
+        k = HTML.index(name)
+        assert "mcTrds(P)" in HTML[k:k + 900] and "P.src.trades()" not in HTML[k:k + 900]
+    assert "{x:mcRtTr(P,MC.T.x)}" in HTML                                                      # the focused trade's lines
+    assert "if(P.rT!=null&&q.t>=P.rT)return;" in HTML                                          # notes
+
+
+def test_replay_hides_later_stop_moves_and_the_result():
+    i = HTML.index("const mcRtMk=(P,m)=>{")
+    fn = HTML[i:HTML.index("const mcTrds=", i)]
+    assert "if(!i)return true;" in fn and "return t==null||t<P.rT;" in fn        # the first rung is known at the entry
+    assert "{target_px:t[0].px}" in fn                                            # target_px is where it ended up, not where it began
+    assert "mcRtMk(P,T.src0.marks(MC.T.x,P.days))" in HTML                        # the day marks are kept per trade object, not per copy
+    assert "excursion(xs,P.rT==null?P.M:mcRtCut(P.sym,P.M,P.rowSec,P.rT),null,n)" in HTML
+    j = HTML.index("const mcTBar=()=>{")
+    bar = HTML[j:HTML.index("const mcTStep=", j)]
+    assert "x=mcRtTr({rT:rT},T.x)" in bar and "not entered yet" in bar
+    assert "if(MC.T)mcTBar();" in HTML[HTML.index("const mcRBar=()=>{"):][:120]   # redrawn at every replay step
+
+
+def test_newest_wins_over_a_day_still_being_read():
+    i = HTML.index("const mcNav=(P,k)=>{")
+    fn = HTML[i:i + 700]
+    assert "if(Q.jumpD&&Q.rT==null){Q.jumpTok=(Q.jumpTok||0)+1;Q.jumpD=null;mcMsg(Q);}" in fn
+    assert "if(k==='x'){MC.cnGoN=(MC.cnGoN||0)+1;" in fn                          # and over a trade or note click still waiting for its bars
+    assert "Q.kpTok=(Q.kpTok||0)+1;" in fn                                        # and over a view an interval change wanted to keep
