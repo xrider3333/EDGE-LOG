@@ -467,7 +467,10 @@ def cash_case():
       var start=function(list,mem){keys.forEach(function(k){localStorage.removeItem(k);});Object.keys(mem||{}).forEach(function(k){localStorage.setItem(k,mem[k]);});J=list;n=0;};
       var imp=async function(name){trades=J.map(function(t){return Object.assign({},t);});var r=importCSV(F[name],name+'.csv',{tz:'America/New_York'});await commitImport(r);return r;};
       var writes=0,fees=function(){return J.map(function(t){return t.id+' '+(+t.fees).toFixed(2);}).join(', ');};
-      var note=function(r){return r.cashNote?(r.cashNote.file?'file ':'')+r.cashNote.days.join(' ')+((r.cashNote.kept||[]).length?'kept '+r.cashNote.kept.join(' ')+(/kept for later: no futures trade of this account on (that day|these days)/.test(_impCashNoteHtml(r.cashNote))?' said':' SILENT'):'')+(_impCashNoteHtml(r.cashNote).length>200?' shown':' EMPTY'):'';};
+      var said=function(c){return (_impCashNoteHtml(c).match(/The fees of account .*?dated (that day|these days)[.]/g)||[]).join(' ');};
+      var drop=async function(names){_impResult={results:[]};for(var i=0;i<names.length;i++){var x=await imp(names[i]);_impResult.results.push(_impSummary({name:names[i]},x));}
+        var s=_impStats(_impResult),h=_impResult.results.map(function(x){return _impCashNoteHtml(x.cashNote);}).join('');_impResult=null;return fees()+', '+(s.drift?'stays':'goes on')+', '+(h?'NOTE':'no note');};
+      var note=function(r){return r.cashNote?(r.cashNote.file?'file ':'')+r.cashNote.days.join(' ')+said(r.cashNote)+(_impCashNoteHtml(r.cashNote).length>200?' shown':' EMPTY'):'';};
       try{
         var r;
         start([T('one','A1',1,1.90),T('three','A1',3,5.70),T('stock','A1',10,0.50,{symbol:'QQQ',assetType:'stock'}),T('other','B2',1,1.90)]);
@@ -479,6 +482,11 @@ def cash_case():
         start([T('mine','A1',1,1.90)]);r=await imp('noacct');out.noFileAcct=fees();out.noFileNote=note(r);
         start([T('a','A1',1,1.90),T('b','B2',1,1.90)]);r=await imp('two');out.twoAccounts=fees();out.twoNote=note(r);
         start([T('a','A1',1,1.90),T('b','B2',1,1.90,{date:'2026-04-06'})]);r=await imp('two');out.oneWaits=fees()+', '+note(r);
+        start([T('a','A1',1,1.90)]);r=await imp('two');out.newAcct=note(r)+(/has the account B2/.test(_impCashNoteHtml(r.cashNote))?' new B2':'');
+        start([T('mon','A1',1,1.90)],{el_account_id:'B2'});await imp('eighth');r=await imp('late8');out.otherFile=note(r);
+        start([T('mon','A1',1,1.90)],{el_account_id:'A1'});out.dropBoth=await drop(['eighth','late8']);
+        start([],{el_account_id:'A1'});out.dropNew=await drop(['four','late']);
+        start([T('mon','A1',1,1.90)],{el_account_id:'A1'});out.dropWaits=await drop(['eighth','late']);
         start([],{el_account_id:'A1'});await imp('four');r=await imp('late');out.cashFirst=fees()+', '+r.feeUpdates.length+' shown';
         start([],{el_account_id:'B2'});await imp('four');await imp('late');out.cashFirstOther=fees();
         start([],{el_account_id:'A1'});await imp('four');await imp('late1');out.half=fees();await imp('late2');out.whole=fees();
@@ -489,16 +497,18 @@ def cash_case():
         start([T('mbt','A1',1,1.90,{symbol:'MESM6',grossPnl:10,pnl:8.10})]);await imp('four');out.gross=J[0].grossPnl+' '+J[0].pnl;
         start([T('mine','a1',1,1.90)]);r=await imp('four');out.otherName=fees()+(/account A1/.test(_impCashNoteHtml(r.cashNote))?' said':'');
         
-      }finally{colRef=col;trades=[];keys.forEach(function(k){if(had[k]==null)localStorage.removeItem(k);else localStorage.setItem(k,had[k]);});}
+      }finally{colRef=col;trades=[];_impResult=null;keys.forEach(function(k){if(had[k]==null)localStorage.removeItem(k);else localStorage.setItem(k,had[k]);});}
       return out;})()""".replace('__FILES__', json.dumps(files))
     return {'name': 'cash-fees', 'kind': 'expr', 'expect': 'expr', 'js': js, 'want': {
         'shared': 'one 2.00, three 6.00, stock 0.50, other 1.90', 'sharedNote': '', 'net': 24.0, 'writes': 2,
         'again': 'one 2.00, three 6.00, stock 0.50, other 1.90, 0 writes, 0 shown',
         'own': 'typed 3.33, stmt 1.90, column 1.90, auto 2.00',
         'unknown': 'mine 1.90, nobody 1.90', 'unknownNote': '2026-04-07 shown',
-        'noFileAcct': 'mine 1.90', 'noFileNote': 'file  shown', 'dayBefore': 'mon 1.90', 'keptNote': 'kept 2026-04-08 said shown', 'keptThen': '', 'dayAfter': 'mon 1.90, new1 4.00, new2 4.00',
+        'noFileAcct': 'mine 1.90', 'noFileNote': 'file  shown', 'dayBefore': 'mon 1.90', 'keptNote': 'The fees of account A1 on 2026-04-08 are kept for later: your journal has no futures trade of this account dated that day. shown', 'keptThen': '', 'dayAfter': 'mon 1.90, new1 4.00, new2 4.00',
         'deleted': 4.0, 'fileFee': 'new1 1.90', 'gross': '10 6', 'otherName': 'mine 1.90 said',
-        'twoAccounts': 'a 2.00, b 2.40', 'twoNote': '', 'oneWaits': 'a 2.00, b 1.90, kept 2026-04-07 said shown', 'cashFirst': 'new1 2.00, new2 2.00, 2 shown', 'cashFirstOther': 'new1 1.90, new2 1.90',
+        'twoAccounts': 'a 2.00, b 2.40', 'twoNote': '', 'oneWaits': 'a 2.00, b 1.90, The fees of account B2 on 2026-04-07 are kept for later: your journal has no futures trade of this account dated that day. shown',
+        'newAcct': ' shown new B2', 'otherFile': '', 'dropBoth': 'mon 1.90, new1 4.00, new2 4.00, goes on, no note',
+        'dropNew': 'new1 2.00, new2 2.00, goes on, no note', 'dropWaits': 'mon 1.90, new1 1.90, stays, NOTE', 'cashFirst': 'new1 2.00, new2 2.00, 2 shown', 'cashFirstOther': 'new1 1.90, new2 1.90',
         'half': 'new1 4.00', 'whole': 'new1 2.00, new2 2.00', 'oldTotals': 'new1 1.90, new2 1.90',
         }}
 

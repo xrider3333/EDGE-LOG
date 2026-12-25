@@ -2883,7 +2883,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='98.45';
+const VERSION='98.46';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2903,7 +2903,7 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'98.46',date:'2026-12-24',notes:['IMPORT, NinjaTrader cash file: when a day in the file has fees but your journal has no futures trade of that account on that day, the result now says so. The fees are kept and used when such trades are imported. Before, they were kept without a word.']},
+const CHANGELOG=[{v:'98.46',date:'2026-12-24',notes:['IMPORT, NinjaTrader cash file: when a day in the file has fees but your journal has no futures trade of that account dated that day, the result now names the account and the day. The fees are kept and used when such trades are imported. Before, they were kept without a word.']},
 {v:'98.45',date:'2026-12-24',notes:['CHART bar replay with your trades: a trade shows only once the replay clock has reached it, and its exit and result only once it is closed. Before, a 1h chart showed both arrows and the result up to an hour early, and the Exit price line was there from the entry on every bar size. The same goes for the trade bar on top, the best and worst price (MFE / MAE) and later stop or target moves of the trade in focus.','CHART bar replay with notes: a note of a later minute no longer shows on the bar still running.','CHART the newest-bar button pressed while an older day, a trade or a note is still loading: the chart stays on the newest bars. Before, it went to the old day once that had loaded.']},
 {v:'98.44',date:'2026-12-24',notes:['IMPORT, NinjaTrader cash file: its fees now go only to futures trades of the account named in the file, shared by contracts. Before, every trade of that day got an equal share, also stocks and trades of another account. A trade with a fee of its own keeps it.','IMPORT, NinjaTrader cash file: when the file names no account, or a futures trade of the day has none, no fee is changed and the import says so.']},
 {v:'98.42',date:'2026-12-24',notes:['CHART Compare in bar replay: the line of the second market now ends at the replay time. Before, it already showed the close of the hour or the week that was still running (on a weekly chart on a Thursday, the close of that Friday).','CHART Compare on an old day: after Go to, or scrolled far back, the line of the second market was missing. It now covers every day the chart shows, and it follows the ADJ button.','CHART settings, Last day change values: on a 10s chart opened on the newest day it showed nothing. It now reads the day before by itself.']},
@@ -13175,11 +13175,11 @@ function mergeCashFees(byAcct){
   localStorage.setItem('el_cash_fees',JSON.stringify(buf));
 }
 // Only the days of this import: an import never changes the fee of any other day (a deleted trade's share would move to the rest).
-async function applyCashFees(newTrades,done,days){   // done = the fee updates just saved, the page may not know them yet -> {upd: the fees saved, noAcct: days left alone, kept: [account, day] without a trade}
-  const by=new Map();[...newTrades,...trades].forEach(t=>by.set(t.id,t));const all=[...by.values()],out={upd:[],noAcct:[],kept:[]},saved=new Map((done||[]).map(u=>[u.id,u.fees]));
+async function applyCashFees(newTrades,done,days){   // done = the fee updates just saved, the page may not know them yet -> {upd: the fees saved, noAcct: days left alone, had / kept: [account, day] with / without a trade}
+  const by=new Map();[...newTrades,...trades].forEach(t=>by.set(t.id,t));const all=[...by.values()],out={upd:[],noAcct:[],had:[],kept:[]},saved=new Map((done||[]).map(u=>[u.id,u.fees]));
   for(const[acct,byDay]of Object.entries(loadCashFees()))for(const[date,total]of Object.entries(byDay)){
     if(!days.has(date))continue;
-    const sh=cashShares(all,acct,date,total);if(sh.noAcct)out.noAcct.push(date);else if(!sh.n)out.kept.push([acct,date]);
+    const sh=cashShares(all,acct,date,total);if(sh.noAcct)out.noAcct.push(date);else(sh.n?out.had:out.kept).push([acct,date]);
     for(const u of sh.upd)if(saved.get(u.id)!==u.fees){await _saveFeeUpdate(u);out.upd.push(u);}
   }
   return out;
@@ -13221,8 +13221,9 @@ async function commitImport(r,skipApproval){
   // The cash fees are kept, and given to the trades of the days this import holds.
   if(r.cashFees)mergeCashFees(r.cashFees);
   const _cf=await applyCashFees(_newTrades,r.feeUpdates,new Set([...r.batch.map(t=>t.date),...Object.values(r.cashFees||{}).flatMap(d=>Object.keys(d))]));
-  // Say which fees of this file wait for a trade (an account the journal does not know at all has its own line already).
-  const _kept=[...new Set(_cf.kept.filter(([a,d])=>r.cashFees&&r.cashFees[a]&&r.cashFees[a][d]!=null&&!((r.cashNote||{}).accts||[]).includes(a)).map(k=>k[1]))].sort();
+  // Say which fees of this file wait for a trade, and take that back for a file read earlier in the same drop whose trades came now.
+  const _kept=_cf.kept.filter(([a,d])=>r.cashFees&&r.cashFees[a]&&r.cashFees[a][d]!=null);
+  _impCashPlaced(_cf.had);
   if(_cf.noAcct.length||_kept.length)r.cashNote={...(r.cashNote||{}),days:[...new Set(_cf.noAcct)].sort(),kept:_kept};
   if(_cf.upd.length)r.feeUpdates=[...r.feeUpdates,..._cf.upd];   // counted in the result box and in the upload history
   if(r.balRows&&r.balRows.length){balanceHistory=[...balanceHistory,...r.balRows].sort((a,b)=>a.date>b.date?1:-1);}   // w131 #3: a running balance is a snapshot, not the STARTING balance (accountEquity) - it used to double-count P and L
@@ -28000,12 +28001,19 @@ function _impPdfOpenHtml(d){
     +box(`EDGE LOG has no contract size for ${esc([...new Set(fs.map(x=>x.symbol))].join(', '))}, so ${n(fs.length,'its fill was','its '+fs.length+' fills were')} not imported (the dollar result cannot be worked out). Add ${n(fs.length,'it','them')} by hand.`,fs);
 }
 // Cash fees nobody can assign: said, never guessed (cashShares).
+function _impCashPlaced(had){   // had = [account, day] that hold a futures trade now
+  for(const x of(_impResult&&_impResult.results)||[]){
+    const c=x.cashNote;if(!c)continue;
+    c.accts=(c.accts||[]).filter(a=>!had.some(h=>h[0]===a));c.kept=(c.kept||[]).filter(k=>!had.some(h=>h[0]===k[0]&&h[1]===k[1]));
+    if(!c.file&&!c.accts.length&&!(c.days||[]).length&&!c.kept.length)x.cashNote=null;
+  }
+}
 function _impCashNoteHtml(c){
   if(!c)return'';const d=c.days||[],w=[],esc=s=>String(s).replace(/</g,'&lt;');
   if(c.file)w.push('Fee rows without an account name in this cash file were put on no trade.');
   (c.accts||[]).forEach(a=>w.push(`No futures trade in your journal has the account ${esc(a)}. The fees of this account are kept and used when such trades are imported.`));
-  const some=l=>l.slice(0,8).join(', ')+(l.length>8?' … and '+(l.length-8)+' more days':''),k=c.kept||[];
-  if(k.length)w.push(`The fees of ${some(k)} are kept for later: no futures trade of this account on ${k.length===1?'that day':'these days'}.`);
+  const some=l=>l.slice(0,8).join(', ')+(l.length>8?' … and '+(l.length-8)+' more day'+(l.length===9?'':'s'):''),k=(c.kept||[]).filter(x=>!(c.accts||[]).includes(x[0]));
+  [...new Set(k.map(x=>x[0]))].forEach(a=>{const l=k.filter(x=>x[0]===a).map(x=>x[1]).sort();w.push(`The fees of account ${esc(a)} on ${some(l)} are kept for later: your journal has no futures trade of this account dated ${l.length===1?'that day':'these days'}.`);});
   if(d.length)w.push(`The fees of ${some(d)} were not changed: a futures trade of ${d.length===1?'that day':'these days'} has no account in your journal.`);
   return w.length?`<div style="margin-top:4px;padding:5px 10px;background:color-mix(in srgb,var(--yellow) 10%,transparent);font-size:var(--fsxs);color:var(--yellow);line-height:1.7">⚠ ${w.join('<br>')}</div>`:'';
 }
