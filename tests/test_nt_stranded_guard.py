@@ -392,13 +392,13 @@ def test_the_rest_of_a_part_filled_close_keeps_count_and_clock():
 
 
 def test_the_strategy_back_after_a_part_fill_ends_the_old_clock_too():
-    """Reader X4: 100 points at 14:10:00 closes 7 of 11; the strategy is back at 14:10:20 and one poll misses it at 14:10:40."""
+    """Reader X4: the close of 14:08:00 fills 7 of 11, the strategy is back at 14:08:20 and one poll misses it at 14:10:00."""
     rest, ran = dict(DUE, qty=4), dict(DUE, qty=4, leg="NOISE")
     def look(t):
         if t <= 780:
             return [DUE], [], []
-        return ([], [ran], []) if t != 820 and t < 1500 else ([rest], [], [])
-    assert _late(look)[:4] == [0, 20, 780, 1620]                        # 1500 + the two minutes, not 820
+        return ([], [ran], []) if t != 900 and t < 1500 else ([rest], [], [])
+    assert _late(look)[:4] == [0, 20, 780, 1620]                        # 1500 + the two minutes, not 900
 
 
 def test_an_already_flat_answer_does_not_free_the_count_for_later_closes():
