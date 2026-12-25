@@ -55,7 +55,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
-from augur_engine.risk_sizing import trades_id  # noqa: E402
+from augur_engine.risk_sizing import same_trades, trades_id  # noqa: E402
 
 SERIES_DIR = "C:/EdgeLog/run_series"
 TOOL = "tools/sizing_sweep.py v2"
@@ -585,6 +585,55 @@ def refused_doc(rid, why, stops=None, strategy=None):
             "why": lab, "detail": w[:600], "strategy": strategy, "stops": stops}
 
 
+def stored(rid, db=None):
+    """The sizing doc the run has now, read where store() would write it. None = there is none."""
+    path = "runs/%s/series/sizing" % rid
+    from tools import fs_mirror as M
+    if M.enabled() and os.path.exists(M.db_path()):
+        con = M.connect()
+        try:
+            return M.get(con, path)
+        finally:
+            con.close()
+    if db is None:
+        return None
+    s = (db.collection("users").document(M.UID).collection("runs").document(str(rid)).collection("series")
+         .document("sizing").get())
+    return s.to_dict() if s.exists else None
+
+
+def still_right(rid, old, pls, folder, sims):
+    """True when the stored table `old` stays although the saved lists `pls` ({stretch: payload}) give a narrower one or
+    none: it has every stop, from a second replay (25 runs on 12-24), and each saved list is the one it was made from. A list
+    with every stop must give the same curves again; a list that misses stops must hold the same trades: by name, and for
+    a table from before the names by count, span and the Fixed 1 contract figures, which need no stop."""
+    st, si = (old or {}).get("st") or {}, (old or {}).get("stops") or {}
+    if (old or {}).get("state") != "built" or not si.get("n") or si.get("with") != si["n"]:
+        return False
+    more = False
+    for s, pl in pls.items():
+        if s not in st:
+            continue
+        if stop_check(pl) is None:
+            new = compact(run_id(rid, s, sims=sims, folder=folder, write=False))["st"][s]
+            if json.loads(json.dumps(new)) != json.loads(json.dumps(st[s])):
+                return False
+            continue
+        more = True
+        was = (old.get("of") or {}).get(s)
+        if was:
+            if not same_trades(was, trades_id(pl["trades"])):
+                return False
+            continue
+        cols, days, mult, cost = chain([pl])
+        b = Book(dict(cols, r=[1.0] * len(cols["p"])), days, mult, cost)       # the stop plays no part in Fixed 1 contract
+        f = fixed_read(b, START)
+        now = (b.n, b.days[0], b.days[-1], f["roc_pct_yr"], f["max_dd_pct"])
+        if now != (st[s].get("n"), st[s].get("from"), st[s].get("to"), st[s]["fixed"]["roc"], st[s]["fixed"]["dd"]):
+            return False
+    return more
+
+
 def store(rid, doc, db=None, log=print):
     """PC store first (runs/<id>/series/sizing; the publisher sends it to Firestore within a minute). A PC with no
     store (the desktop) writes Firestore directly when it was handed a client. -> where it went."""
@@ -610,7 +659,9 @@ def store(rid, doc, db=None, log=print):
 def post_series(rid, db=None, folder=SERIES_DIR, sims=SIMS, log=print):
     """The post-step after a run's WF / LB series is (re)built: sweep, write <id>_sizing.json, store the small doc.
     A run with no real stop stores a refused doc instead ('no stop - not eligible' only for a stopless file, else
-    'Stop not recorded yet - sizing pending'). Never raises."""
+    'Stop not recorded yet - sizing pending'). Two cases keep more (12-24 review): a stored table with every stop of the
+    same trades stays (still_right), and a complete walk-forward list keeps its table when only the lockbox list misses
+    stops. Never raises."""
     try:
         try:
             out = run_id(rid, "all", sims=sims, folder=folder, write=True)
@@ -620,13 +671,24 @@ def post_series(rid, db=None, folder=SERIES_DIR, sims=SIMS, log=print):
                 if st in out["stretches"]:
                     log("  sizing #%s %s: %s" % (rid, st.upper(), safe_line(out["stretches"][st]["markers"])))
         except Refused as ex:
-            pls = [load_series(rid, s, folder) for s in ("wf", "lb")
-                   if os.path.exists(os.path.join(folder, "%s_%s.json" % (rid, s)))]
+            pls = {s: load_series(rid, s, folder) for s in ("wf", "lb")
+                   if os.path.exists(os.path.join(folder, "%s_%s.json" % (rid, s)))}
             if not pls:
                 log("  sizing #%s skipped: %s" % (rid, ex))
                 return None
-            doc = refused_doc(rid, ex, stop_info(pls), run_strategy(rid, pls))
-            log("  sizing #%s: %s" % (rid, doc["why"]))
+            old = stored(rid, db)
+            if still_right(rid, old, pls, folder, sims):
+                log("  sizing #%s: the saved lists miss stops; the stored table has them all, of the same trades - kept" % rid)
+                name = {s: trades_id(pl["trades"]) for s, pl in pls.items() if s in old["st"]}
+                doc = dict(old, of=dict(name, **(old.get("of") or {})))
+                if doc["of"] == old.get("of"):
+                    return "kept"
+            elif "wf" in pls and stop_check(pls["wf"]) is None:
+                doc = compact(run_id(rid, "wf", sims=sims, folder=folder, write=True))
+                log("  sizing #%s: WF only (%s)" % (rid, str(ex)[:200]))
+            else:
+                doc = refused_doc(rid, ex, stop_info(pls.values()), run_strategy(rid, pls.values()))
+                log("  sizing #%s: %s" % (rid, doc["why"]))
         return store(rid, doc, db, log)
     except Exception as ex:                     # a post-step must never break the series build
         log("  sizing #%s FAILED %s: %s" % (rid, type(ex).__name__, ex))

@@ -12,9 +12,10 @@ PER RUN (BUILD):
 PER RUN (SWEEP): the series in --series-in are swept as they are (a missing LB is built).
 
 WRITES: only runs/<id>/series/sizing. Default = add. A sizing doc that is there is replaced only when (1) the new one
-was made from the trade lists SAVED for the run now (their trades_id) and the old one was not, (2) it covers the
-walk-forward and the old one only the lockbox, or (3) with --replace-refused: a 'refused' doc by a SIZED one (never
-by another refused doc). A doc made from any other copy of the lists never replaces one.
+was made from the trade lists SAVED for the run now (their trades_id) and the old one was not, (2) it covers more
+stretches than the old one (e.g. the walk-forward too, not only the lockbox), or (3) with --replace-refused: a 'refused'
+doc by a SIZED one (never by another refused doc). In all three a doc made from another copy of a saved list is kept
+out: with every stop saved the list must be the same one, with stops missing it must hold the same trades.
 Where: --snapshot given (a PC without the store, e.g. the desktop) -> Firestore; else the PC store (the Razer: the
 store is the master, Firestore follows). --no-store writes nothing. No run doc, series doc, master or registry write.
 
@@ -48,6 +49,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOCK = threading.Lock()          # results / progress / return copies
 SWEEP_LOCK = threading.Lock()    # one sizing sweep at a time
+RUN_SERIES = r"C:\EdgeLog\run_series"    # the saved lists of this PC (EDGELOG_RUN_SERIES_DIR when set)
 
 
 def now():
@@ -89,50 +91,68 @@ def wf_needs_stops(path):
 def decide_store(existing, doc, replace_refused, saved=None):
     """-> 'add' | 'replace' | 'keep': add when nothing is there; replace a REFUSED doc by a SIZED one only with
     --replace-refused; replace a doc made from an older trade list only by one made from the lists saved for the run
-    now. saved() -> {"wf": trades_id, "lb": trades_id} of those lists; unknown (an old list names none) = keep."""
+    now. saved() -> {"wf": id, "lb": id} of those lists as Store.saved_ids names them. Whatever the reason to replace: a doc
+    made from another copy than a saved list never replaces anything (12-24 review)."""
     if existing is None:
         return "add"
-    if replace_refused and (existing or {}).get("state") == "refused" and (doc or {}).get("state") != "refused":
-        return "replace"
-    was, now = (existing or {}).get("of") or {}, (doc or {}).get("of") or {}
-    kept = set((existing or {}).get("st") or {}) <= set((doc or {}).get("st") or {})
-    if saved and now and kept and any(was.get(k) != v for k, v in now.items()):
-        ids = saved() or {}
-        if all(ids.get(k) == v for k, v in now.items()):
-            return "replace"
+    was, now = existing.get("of") or {}, (doc or {}).get("of") or {}
+    have, new = set(existing.get("st") or {}), set((doc or {}).get("st") or {})
+    from augur_engine.risk_sizing import same_trades
+    sized = (doc or {}).get("state") != "refused"
+    up = replace_refused and existing.get("state") == "refused" and sized
     # an LB-only read (written by the IS / LB series step before the WF replay existed) is replaced by a read that
     # also covers WF: owner 12-13, runs 595-600 kept a 1F with no walk-forward because the full read was 'left alone'
-    have = set(((existing or {}).get("st") or {}).keys()); new = set(((doc or {}).get("st") or {}).keys())
-    if (existing or {}).get("state") != "refused" and (doc or {}).get("state") != "refused" and have < new:
-        return "replace"
-    return "keep"
+    wider = existing.get("state") != "refused" and sized and have < new
+    newer = bool(saved and now and have <= new and any(was.get(k) != v for k, v in now.items()))
+    if not (up or wider or newer):
+        return "keep"
+    ids = (saved() or {}) if saved and now else {}
+    for k, v in now.items():
+        i = ids.get(k)
+        if i and not (same_trades(v, i) if i.endswith("-") else v == i):
+            return "keep"
+    return "replace" if up or wider or all(ids.get(k) == v for k, v in now.items()) else "keep"
+
+
+def list_name(d):
+    """The name of a saved list, worked out from its trades (lists saved before 12-24 carry none). A list that misses a stop
+    gives "<trades>-": a table can only come from another replay of the same trades. None = no list, or not known."""
+    from augur_engine.risk_sizing import trades_id
+    d = d or {}
+    tr = d.get("trades") or {}
+    if tr.get("p"):
+        r = tr.get("r") or []
+        i, full = trades_id(tr), len(r) == len(tr["p"]) and all(v is not None and float(v) > 0 for v in r)
+    else:                                       # a list saved in parts: its head carries the name and the counts
+        i, full = d.get("trades_id"), (d.get("risk_n") or 0) >= (d.get("n_trades") or 0)
+    return i if full or not i else i.split("-")[0] + "-"
 
 
 class Store:
     """Where the sizing doc goes: 'firestore' (create(); a doc that is there replaced only by decide_store), 'pc' (the PC
-    store via tools.fs_mirror, merge=False) or None (nothing)."""
+    store via tools.fs_mirror, merge=False) or None (nothing). lists = the folder of the SAVED walk-forward lists (never
+    this tool's own OUT/series, which main() makes the series folder of everything it starts)."""
 
-    def __init__(self, kind, replace_refused):
-        self.kind, self.replace = kind, replace_refused
+    def __init__(self, kind, replace_refused, lists=RUN_SERIES):
+        self.kind, self.replace, self.lists = kind, replace_refused, lists
         self.db = None
         if kind == "firestore":
             from tools import run_trades_series as T
             self.db = T._db()
 
     def saved_ids(self, rid):
-        """The trades_id of the walk-forward and lockbox lists saved for the run (None where the list names none)."""
+        """list_name of the walk-forward and lockbox lists saved for the run (None where there is none)."""
         out = {}
         if self.kind == "pc":
             from tools import fs_mirror as M
-            from tools import run_trades_series as T
             con = M.connect()
             try:
-                out["lb"] = (M.get(con, "runs/%s/series/lb" % rid) or {}).get("trades_id")
+                out["lb"] = list_name(M.get(con, "runs/%s/series/lb" % rid))
             finally:
                 con.close()
             try:                                # the walk-forward list is not in the PC store: its file is the copy
-                with open(os.path.join(T.OUT_DIR, "%s_wf.json" % rid), encoding="utf-8") as fh:
-                    out["wf"] = json.load(fh).get("trades_id")
+                with open(os.path.join(self.lists, "%s_wf.json" % rid), encoding="utf-8") as fh:
+                    out["wf"] = list_name(json.load(fh))
             except (OSError, ValueError):
                 out["wf"] = None
             return out
@@ -140,7 +160,7 @@ class Store:
         col = self.db.collection("users").document(UID).collection("runs").document(str(rid)).collection("series")
         for k in ("wf", "lb"):
             snap = col.document(k).get()
-            out[k] = (snap.to_dict() or {}).get("trades_id") if getattr(snap, "exists", False) else None
+            out[k] = list_name(snap.to_dict()) if getattr(snap, "exists", False) else None
         return out
 
     def put(self, rid, doc):
@@ -288,6 +308,7 @@ def main(argv=None):
     ser = os.path.join(out, "series")
     for d in (out, ser, os.path.join(out, "logs")):
         os.makedirs(d, exist_ok=True)
+    lists = os.environ.get("EDGELOG_RUN_SERIES_DIR") or RUN_SERIES       # the saved lists, before the next line hides them
     # env BEFORE any tools import (OUT_DIR / REPLAY_WT / the store path are read at import); children inherit it
     os.environ["EDGELOG_RUN_SERIES_DIR"] = ser
     if a.replay_wt:
@@ -337,7 +358,7 @@ def main(argv=None):
     sys.path.insert(0, ROOT)
     from tools import sizing_sweep as S
     kind = None if a.no_store else ("firestore" if a.snapshot else "pc")
-    store = Store(kind, a.replace_refused)
+    store = Store(kind, a.replace_refused, lists)
     ret = a.return_dir
     prog = {"started": now(), "total": len(runs), "done": len(done), "running": {}, "counts": {}}
     q = queue.Queue()

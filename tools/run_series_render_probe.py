@@ -127,8 +127,9 @@ PROBE_HTML = r"""<!DOCTYPE html>
 <iframe id="f" src="../index.html" style="width:1500px;height:1000px;border:0"></iframe>
 <pre id="o"></pre>
 <script>
-var FIX=__FIX__, SER=__SER__, SERW=__SERW__, SERO=__SERO__, SZ=__SZ__, SZO=__SZO__, SZM=__SZM__, SZB=__SZB__, SZR=__SZR__, LBN=__LBN__, SZN=__SZN__, SZBN=__SZBN__;
+var FIX=__FIX__, SER=__SER__, SERW=__SERW__, SERO=__SERO__, SZ=__SZ__, SZO=__SZO__, SZM=__SZM__, SZB=__SZB__, SZR=__SZR__, LBN=__LBN__, SZN=__SZN__, SZBN=__SZBN__, MORE=__MORE__;
 var SERS={SER:SER,SERW:SERW,SERO:SERO,LBN:LBN},SZS={SZ:SZ,SZO:SZO,SZM:SZM,SZB:SZB,SZR:SZR,SZN:SZN,SZBN:SZBN};
+for(var mk in MORE)(mk.indexOf('SZ')===0?SZS:SERS)[mk]=MORE[mk];
 (function(){
   var out={cases:{}},reported=false,t0=Date.now();
   function finish(why){if(reported)return;reported=true;out.why=why;out.ms=Date.now()-t0;
@@ -152,6 +153,12 @@ var SERS={SER:SER,SERW:SERW,SERO:SERO,LBN:LBN},SZS={SZ:SZ,SZO:SZO,SZM:SZM,SZB:SZ
     ['lbold',  {seed:'ok',ser:'SER',lb:'SERW',sz:'SZB',mode:'curve',size:'fixed',click:'[data-szc-st="lb"]'}],
     ['lbmiss', {seed:'ok',ser:'SER',lb:'LBN',sz:'SZBN',mode:'curve',size:'fixed',click:'[data-szc-st="lb"]'}],
     ['filled', {seed:'ok',ser:'SER',sz:'SZR',mode:'curve',size:'fixed'}],
+    ['secname',{seed:'ok',ser:'SERNN',sz:'SZ',mode:'curve',size:'fixed'}],
+    ['secother',{seed:'ok',ser:'SEROT',sz:'SZ',mode:'curve',size:'fixed'}],
+    ['lbsec',  {seed:'ok',ser:'SER',lb:'LBNN',sz:'SZB',mode:'curve',size:'fixed',click:'[data-szc-st="both"]'}],
+    ['bothmiss',{seed:'ok',ser:'SERO',lb:'LBN',sz:'SZR2',mode:'curve',size:'fixed'}],
+    ['lbunsaved',{seed:'ok',ser:'SER',sz:'SZR12',mode:'curve',size:'fixed'}],
+    ['lbonly', {seed:'lbonly',lb:'SER',sz:'SZR'}],
     ['void',   {seed:'ok',ser:'SER',sz:'SZ',mode:'curve',size:'fixed',rid:352}],
     ['voidtear',{seed:'ok',ser:'SER', sz:'SZ', rid:369,pref:{repLayout:'tear'},wait:'[data-tearc="sz"] tbody tr'}],
     ['card',   {seed:'ok',ser:'SER', sz:'SZ', pref:{repLayout:'tear'},wait:'[data-tearc="sz"] tbody tr'}],
@@ -186,7 +193,7 @@ var SERS={SER:SER,SERW:SERW,SERO:SERO,LBN:LBN},SZS={SZ:SZ,SZO:SZO,SZM:SZM,SZB:SZ
         +"set:function(v,o){window.__rtsWrites.push({path:path.join('/'),v:JSON.parse(JSON.stringify(v,function(k,x){return (x&&x.constructor&&x.constructor.name&&/FieldValue/i.test(x.constructor.name))?{fv:String(x._methodName||x.methodName||'fv'),el:x._elements||x.elements||null}:x;})),o:o});return Promise.resolve();},"
         +"get:function(){return Promise.resolve({exists:false,data:function(){return null;}});}};};"
         +"window.__rtsDbStub=mk([]);})()");
-      var seed=cfg.seed==='ok'?"{st:'ok',S:window.__rtsS,SZ:window.__rtsZ,LB:window.__rtsL}":(cfg.seed==='none'?"{st:'none',status:null}":"{st:'none',status:{state:'refused',why:'PROBE: no tape reproduces the run'}}");
+      var seed=cfg.seed==='ok'?"{st:'ok',S:window.__rtsS,SZ:window.__rtsZ,LB:window.__rtsL}":(cfg.seed==='lbonly'?"{st:'none',status:null,SZ:window.__rtsZ,LB:window.__rtsL}":cfg.seed==='none'?"{st:'none',status:null}":"{st:'none',status:{state:'refused',why:'PROBE: no tape reproduces the run'}}");
       r.call=w.eval("(function(){try{var F="+JSON.stringify(Fx)+";var doc=(typeof _bookUnitsOnRead==='function'&&typeof _isoTs==='function')?_bookUnitsOnRead(_isoTs(F)):F;"
         +"runHistory=[doc];window._runFull={};window._runFullOrder=[];window._runHydrating={};"
         +"window._rtsCache={};window._rtsCache[String(doc.id)]="+seed+";"
@@ -260,7 +267,7 @@ def check(data, ser, serw):
         if not cond:
             msgs.append('%s: %s' % (c, what))
     for nm in ('curve', 'daily', 'size2', 'warn', 'none', 'refused', 'nostop', 'sizeold', 'second', 'secondno', 'both', 'lbold',
-               'lbmiss', 'filled', 'void', 'voidtear', 'card', 'cardno', 'strip', 'stripno'):
+               'lbmiss', 'filled', 'secname', 'secother', 'lbsec', 'bothmiss', 'lbunsaved', 'lbonly', 'void', 'voidtear', 'card', 'cardno', 'strip', 'stripno'):
         r = C.get(nm)
         if not r:
             msgs.append('%s: case did not run' % nm)
@@ -330,7 +337,21 @@ def check(data, ser, serw):
     z = ((C.get('sizeold') or {}).get('before') or {}).get('szc') or {}
     need('sizeold', z.get('old') and 'Out of date' in z.get('text', '') and not z.get('svg') and not z.get('nums'), '1F reads %s' % z)
     z = ((C.get('second') or {}).get('before') or {}).get('szc') or {}
-    need('second', z.get('nums') and z.get('svg') == 2 and z.get('second') == 'Stops from a second replay of the same trades; the saved trade list misses 1 of %d.' % n, '1F reads %s' % z)
+    need('second', z.get('nums') and z.get('svg') == 2 and z.get('second') == 'Stops from a second replay of the same trades; the saved walk-forward list misses 1 of %d.' % n, '1F reads %s' % z)
+    # second review 12-24: the list has a name (<trades>-<stops>). Same trades without stops = the table stays; other trades = out of date
+    zs = {nm: [(((C.get(nm) or {}).get(q) or {}).get('szc') or {}) for q in ('before', 'after')] for nm in ('secname', 'secother', 'lbsec', 'bothmiss', 'lbunsaved', 'lbonly')}
+    none = 'Stops from a second replay of the same trades; the saved %s list has none.'
+    z = zs['secname'][0]
+    need('secname', z.get('nums') and z.get('svg') == 2 and not z.get('old') and z.get('second') == none % 'walk-forward', '1F reads %s' % z)
+    z = zs['secother'][0]
+    need('secother', z.get('old') and not z.get('svg') and not z.get('nums'), '1F reads %s' % z)
+    for i, z in enumerate(zs['lbsec']):                                # on WF (its lockbox row uses those stops) and on ALL
+        need('lbsec', z.get('nums') and z.get('svg') == 2 and z.get('lbline') == (i == 0) and z.get('second') == none % 'lockbox', '1F reads %s' % z)
+    need('bothmiss', 'Stop missing on %d of %d trades.' % (n + 1, 2 * n) in zs['bothmiss'][0].get('text', ''), '1F reads %s' % zs['bothmiss'][0])
+    z = zs['lbunsaved'][0]
+    need('lbunsaved', 'Stop missing on 12 of %d trades.' % (n + 12) in z.get('text', '') and not z.get('old'), '1F reads %s' % z)
+    z = zs['lbonly'][0]
+    need('lbonly', z.get('old') and 'missing' not in z.get('text', ''), '1F reads %s' % z)
     need('curve', not (c0.get('szc') or {}).get('second'), 'the second-replay line on a full list')
     z = ((C.get('secondno') or {}).get('before') or {}).get('szc') or {}
     need('secondno', z.get('nostop') and says in z.get('text', '') and not z.get('svg') and not z.get('nums'), '1F reads %s' % z)
@@ -381,13 +402,20 @@ def run(alt_index=None, verbose=False):
     lbn = json.loads(json.dumps(ser))
     lbn.pop('trades_id')
     lbn['trades']['r'] = [None] * len(lbn['trades']['r'])
+    from augur_engine.risk_sizing import trades_id
+    nn = dict(json.loads(json.dumps(lbn)), risk_n=0, trades_id=trades_id(lbn['trades']))      # the same trades, no stop, named
+    ot = json.loads(json.dumps(nn))
+    ot['trades']['p'][0] += 1.0                                         # one trade paid something else
+    ot['trades_id'] = trades_id(ot['trades'])
+    ns = sz['stops']['n']
+    more = {'SERNN': nn, 'LBNN': nn, 'SEROT': ot, 'SZR2': dict(szr, stops={'with': ns - 1, 'n': 2 * ns}), 'SZR12': dict(szr, stops={'with': ns, 'n': ns + 12})}
     pdir = os.path.join(ROOT, '_rtsprobe')
     os.makedirs(pdir, exist_ok=True)
     io.open(os.path.join(pdir, 'probe.html'), 'w', encoding='utf-8').write(
         PROBE_HTML.replace('__FIX__', json.dumps(fix)).replace('__SER__', json.dumps(ser)).replace('__SERW__', json.dumps(serw))
         .replace('__SERO__', json.dumps(_nostop(ser))).replace('__SZO__', json.dumps(szo)).replace('__SZM__', json.dumps(szm))
         .replace('__SZB__', json.dumps(szb)).replace('__SZR__', json.dumps(szr)).replace('__LBN__', json.dumps(lbn))
-        .replace('__SZN__', json.dumps(szn)).replace('__SZBN__', json.dumps(szbn))
+        .replace('__MORE__', json.dumps(more)).replace('__SZN__', json.dumps(szn)).replace('__SZBN__', json.dumps(szbn))
         .replace('__SZ__', json.dumps(sz)))
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), make_handler(ROOT, alt_index))
     port = srv.server_address[1]

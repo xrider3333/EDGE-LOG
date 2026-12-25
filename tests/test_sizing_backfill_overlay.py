@@ -285,19 +285,114 @@ def test_decide_store_replaces_only_refused_by_sized():
     assert BF.decide_store(both, dict(b, st={"wf": {}}), False, saved(wf="bbb", lb="ccc")) == "keep"   # narrower
     assert BF.decide_store(both, {"state": "built", "of": {"wf": "bbb", "lb": "ccc"}, "st": {"wf": {}, "lb": {}}}, False,
                            saved(wf="bbb", lb="ddd")) == "keep"                # one of its two lists is not the saved one
+    # a doc from another copy of a saved list replaces nothing, whatever the reason (12-24 review)
+    wf_only = {"state": "built", "of": {"wf": "t1-s1"}, "st": {"wf": {}}}
+    wide = {"state": "built", "of": {"wf": "t2-s1", "lb": "t3-s3"}, "st": {"wf": {}, "lb": {}, "both": {}}}
+    assert BF.decide_store(wf_only, wide, False, saved(wf="t1-s1", lb=None)) == "keep"
+    assert BF.decide_store(wf_only, dict(wide, of={"wf": "t1-s1", "lb": "t3-s3"}), False, saved(wf="t1-s1", lb=None)) == "replace"
+    assert BF.decide_store(wf_only, wide, False, saved(wf="t2-", lb="t3-")) == "replace"      # the saved lists miss stops: same trades
+    assert BF.decide_store(wf_only, wide, False, saved(wf="t1-", lb="t3-")) == "keep"
+    one = {"state": "built", "of": {"wf": "t2-s1"}, "st": {"wf": {}}}
+    assert [BF.decide_store(refused, one, True, saved(wf=w)) for w in ("t2-", "t2-s1", "t2-s9", "t1-", None)] == [
+        "replace", "replace", "keep", "keep", "replace"]
+
+
+def test_list_name():
+    from augur_engine.risk_sizing import trades_id
+    tr = {"e": [1, 2], "x": [2, 3], "p": [1.0, -1.0], "z": [1, 1], "r": [5.0, 6.0]}
+    assert BF.list_name({"trades": tr}) == trades_id(tr) == BF.list_name({"trades": tr, "trades_id": "old"})
+    for r in ([5.0, None], [5.0, 0], [5.0], []):
+        assert BF.list_name({"trades": dict(tr, r=r)}) == trades_id(tr).split("-")[0] + "-"
+    assert BF.list_name({"trades_id": "ab-cd", "t_chunks": 2, "n_trades": 9, "risk_n": 9}) == "ab-cd"      # saved in parts
+    assert BF.list_name({"trades_id": "ab-cd", "t_chunks": 2, "n_trades": 9, "risk_n": 8}) == "ab-"
+    assert [BF.list_name(d) for d in (None, {}, {"trades": {"p": []}}, {"t_chunks": 2})] == [None] * 4
+
+
+def _pl(p, r):
+    """A tiny walk-forward list as the tools save it."""
+    n = len(p)
+    d = ["2024-01-%02d" % (2 + i) for i in range(n)]
+    return {"v": 1, "strategy": "NOISE_1_1.py", "instrument": "NQ", "mult": 20.0, "cost_pts": 0.5, "n_trades": n,
+            "risk_n": sum(1 for v in r if v), "risk_source": "stop", "daily": {"d": d, "p": [0.0] * n, "n": [1] * n},
+            "trades": {"e": [1704200000 + 86400 * i for i in range(n)], "x": [1704200600 + 86400 * i for i in range(n)],
+                       "s": [1] * n, "p": p, "z": [1] * n, "r": r, "f": [1] * n, "d": d}}
+
+
+def test_backfill_checks_the_saved_list_not_its_own_output(tmp_path, monkeypatch):
+    """main() makes OUT/series the series folder of everything it starts. The saved list must still come from the folder that
+    was set before (12-24 review: a right table was replaced by one made from an older copy of the list)."""
+    from tools import fs_mirror as M
+    from tools import sizing_sweep as S
+    a, b = _pl([5.0, -3.0, 4.0, 6.0], [2.0, 2.0, 2.0, 2.0]), _pl([5.0, -3.0, 4.0, 1.0], [2.0, 2.0, 2.0, 2.0])
+    saved, out = tmp_path / "saved", tmp_path / "o"
+    for d in (saved, out / "series"):
+        d.mkdir(parents=True)
+    (saved / "7_wf.json").write_text(json.dumps(a), encoding="utf-8")
+    first = S.compact(S.run_id(7, "all", sims=0, folder=str(saved), write=False))
+    docs = {"runs/7/series/sizing": first}
+    monkeypatch.setenv("EDGELOG_RUN_SERIES_DIR", str(saved))
+    monkeypatch.setattr(BF, "preflight", lambda a: [])
+    monkeypatch.setattr(M, "connect", lambda *a: types.SimpleNamespace(close=lambda: None))
+    monkeypatch.setattr(M, "get", lambda con, path: docs.get(path))
+    monkeypatch.setattr(M, "put", lambda con, path, doc, who, merge=True: docs.__setitem__(path, doc))
+
+    def go(pl, n):
+        os.environ["EDGELOG_RUN_SERIES_DIR"] = str(saved)
+        (out / "series" / "7_wf.json").write_text(json.dumps(pl), encoding="utf-8")
+        if (out / "results.jsonl").exists():
+            (out / "results.jsonl").unlink()
+        assert BF.main(["--runs", "7", "--out", str(out), "--sweep-only"]) == 0
+        return json.loads((out / "results.jsonl").read_text().splitlines()[-1])["sizing"]["store"]
+    assert go(b, 1) == "exists - left alone" and docs["runs/7/series/sizing"] is first
+    (saved / "7_wf.json").write_text(json.dumps(b), encoding="utf-8")                       # now the list saved is the new one
+    assert go(b, 2).startswith("REPLACED") and docs["runs/7/series/sizing"]["of"] != first["of"]
+
+
+def test_store_firestore_reads_the_saved_lists():
+    """The Firestore side: sizing is there, so the names of the saved walk-forward and lockbox lists decide."""
+    reads, a, b = [], _pl([5.0, -3.0], [2.0, 2.0]), _pl([5.0, -1.0], [2.0, 2.0])
+    na, nb = BF.list_name(a), BF.list_name(b)
+    docs = {"wf": a, "sizing": {"state": "built", "of": {"wf": "old-old"}, "st": {"wf": {}}}}
+
+    class _Doc:
+        def __init__(self, k):
+            self.k = k
+
+        def collection(self, k):
+            return self
+
+        def document(self, k):
+            return _Doc(k)
+
+        def create(self, doc):
+            if self.k in docs:
+                raise RuntimeError("409 Document already exists")
+            docs[self.k] = doc
+
+        def get(self):
+            reads.append(self.k)
+            return types.SimpleNamespace(exists=self.k in docs, to_dict=lambda: docs[self.k])
+
+        def set(self, doc):
+            docs[self.k] = doc
+    st = BF.Store(None, False)
+    st.kind, st.db = "firestore", _Doc("")
+    doc = {"state": "built", "of": {"wf": nb}, "st": {"wf": {}}}
+    assert st.put(7, doc) == "exists - left alone" and reads == ["sizing", "wf", "lb"]
+    assert st.put(7, dict(doc, of={"wf": na})).startswith("REPLACED") and docs["sizing"]["of"] == {"wf": na}
+    docs.pop("sizing")
+    assert st.put(7, doc).startswith("ADDED") and len(reads) == 6
 
 
 def test_store_reads_the_saved_lists_names_on_the_pc(tmp_path, monkeypatch):
     """The names come from the PC store (lockbox list) and the walk-forward file; a doc made from them replaces an older
     one, a doc made from another copy does not."""
     from tools import fs_mirror as M
-    from tools import run_trades_series as T
     docs = {"runs/7/series/lb": {"trades_id": "ccc"}, "runs/7/series/sizing": {"state": "built", "of": {"wf": "old", "lb": "ccc"}}}
     monkeypatch.setattr(M, "connect", lambda *a: types.SimpleNamespace(close=lambda: None))
     monkeypatch.setattr(M, "get", lambda con, path: docs.get(path))
     monkeypatch.setattr(M, "put", lambda con, path, doc, who, merge=True: docs.__setitem__(path, doc))
-    monkeypatch.setattr(T, "OUT_DIR", str(tmp_path))
-    st = BF.Store("pc", False)
+    st = BF.Store("pc", False, str(tmp_path))
     new = {"state": "built", "of": {"wf": "bbb", "lb": "ccc"}}
     assert st.saved_ids(7) == {"wf": None, "lb": "ccc"} and st.put(7, new) == "exists - left alone"
     (tmp_path / "7_wf.json").write_text(json.dumps({"trades_id": "bbb"}), encoding="utf-8")

@@ -93,11 +93,13 @@ def test_one_missing_stop_leaves_only_fixed():
 def test_trades_id_names_the_list():
     cols = {k: [t[k] for t in TR] for k in ("e", "x", "p", "z", "r")}
     a = RS.trades_id(cols)
-    assert len(a) == 12 and a == RS.trades_id(dict(cols, d=["any"] * 5, f=[1] * 5))        # days and folds do not count
+    assert len(a) == 19 and a[12] == "-" and a == RS.trades_id(dict(cols, d=["any"] * 5, f=[1] * 5))        # days and folds do not count
     assert a == RS.trades_id({k: [None if v is None else float(v) for v in vs] for k, vs in cols.items()})   # 1 == 1.0
     for k in ("e", "x", "p", "z", "r"):
-        assert a != RS.trades_id(dict(cols, **{k: [3.25] + cols[k][1:]})), k
+        b = RS.trades_id(dict(cols, **{k: [3.25] + cols[k][1:]}))
+        assert a != b and RS.same_trades(a, b) == (k == "r"), k                 # only the stops differ = the same trades
     assert a != RS.trades_id(dict(cols, r=cols["r"][:4] + [12.0]))              # a stop filled in later = another list
+    assert not RS.same_trades(None, a) and not RS.same_trades(a, "")
 
 
 def test_size_column_divides_out_the_files_own_size():

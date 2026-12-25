@@ -205,7 +205,7 @@ def test_markers_carry_safe_sizes():
         assert lo <= m["safe_real_20"] <= lo + 0.5
 
 
-def test_stops_line_and_not_eligible(tmp_path):
+def test_stops_line_and_not_eligible(tmp_path, monkeypatch):
     p, _ = _coin(30, 20)
     r = [2.0] * 25 + [4.0] * 25
     si = S.stop_info([_payload(p, r)])
@@ -218,6 +218,7 @@ def test_stops_line_and_not_eligible(tmp_path):
         S.run_id(8, "all", sims=0, folder=str(tmp_path), write=False)
     import tools.fs_mirror as M
     orig = S.store
+    monkeypatch.setattr(S, "stored", lambda rid, db=None: None)
 
     def stored(strategy):
         seen = {}
@@ -237,6 +238,69 @@ def test_stops_line_and_not_eligible(tmp_path):
     d = stored("ENGUQ_1M_ETH_1_0.py")
     assert d["why"] == "Stop not recorded yet - sizing pending" and "st" not in d
     assert M.UID
+
+
+def test_post_series_keeps_a_right_table(tmp_path, monkeypatch):
+    """12-24 review: a publish step must not wipe a table that has every stop of the same trades (its stops came from a second
+    replay), nor a complete walk-forward because the lockbox list misses a stop."""
+    from augur_engine.risk_sizing import same_trades, trades_id
+    p, r = _coin(30, 20)
+    q, rq = p[:24], r[:24]
+    box = {}
+    monkeypatch.setattr(S, "stored", lambda rid, db=None: box.get("doc"))
+    monkeypatch.setattr(S, "store", lambda rid, doc, db=None, log=print: box.__setitem__("doc", doc) or "store")
+
+    def save(wf, lb):
+        (tmp_path / "8_wf.json").write_text(json.dumps(wf))
+        (tmp_path / "8_lb.json").write_text(json.dumps(lb))
+
+    def none(pl):
+        return dict(pl, risk_n=0, risk_source="median", trades=dict(pl["trades"], r=[None] * len(pl["trades"]["p"])))
+
+    def post():
+        return S.post_series(8, folder=str(tmp_path), sims=0, log=lambda *a: None)
+    wf, lb = _payload(p, r), _payload(q, rq)
+    save(wf, lb)
+    assert post() == "store" and set(box["doc"]["st"]) == {"wf", "lb", "both"}
+    full = json.loads(json.dumps(box["doc"]))
+    # the saved lists lose their stops: the table stays, named or not, and gets the names of the lists it stands for
+    for old in (full, {k: v for k, v in full.items() if k != "of"}):
+        for a, b in ((none(wf), none(lb)), (wf, none(lb)), (none(wf), lb)):
+            box["doc"] = json.loads(json.dumps(old))
+            save(a, b)
+            assert post() in ("store", "kept") and box["doc"]["st"] == full["st"]
+            assert same_trades(box["doc"]["of"]["wf"], trades_id(a["trades"])) and same_trades(box["doc"]["of"]["lb"], trades_id(b["trades"]))
+    # other trades in a list: the table goes; the complete walk-forward keeps its own part
+    p2 = [p[0] + 1.0] + p[1:]
+    for old in (full, {k: v for k, v in full.items() if k != "of"}):
+        box["doc"] = json.loads(json.dumps(old))
+        save(none(_payload(p2, r)), none(lb))
+        post()
+        assert box["doc"]["state"] == "refused"
+        box["doc"] = json.loads(json.dumps(old))
+        save(wf, none(_payload([q[0] + 1.0] + q[1:], rq)))
+        post()
+        assert box["doc"]["state"] == "built" and box["doc"]["st"] == {"wf": full["st"]["wf"]}
+        box["doc"] = json.loads(json.dumps(old))
+        save(_payload(p, [v * 2 for v in r]), none(lb))                       # the walk-forward list has other stops now
+        post()
+        assert set(box["doc"]["st"]) == {"wf"} and box["doc"]["st"]["wf"] != full["st"]["wf"]
+    # a table that itself misses a stop never stays
+    box["doc"] = dict(full, stops=dict(full["stops"], **{"with": full["stops"]["n"] - 1}))
+    save(none(wf), none(lb))
+    post()
+    assert box["doc"]["state"] == "refused"
+
+
+def test_stored_reads_firestore_without_a_pc_store(monkeypatch):
+    import types
+    import tools.fs_mirror as M
+    monkeypatch.setattr(M, "enabled", lambda: False)
+
+    class _D:
+        def __getattr__(self, k):
+            return (lambda *a: types.SimpleNamespace(exists=True, to_dict=lambda: {"state": "built"})) if k == "get" else (lambda *a: self)
+    assert S.stored(8, _D()) == {"state": "built"} and S.stored(8) is None
 
 
 def test_stopless_list_is_read_in_the_code():

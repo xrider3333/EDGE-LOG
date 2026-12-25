@@ -7317,9 +7317,11 @@ function szcInner(id){const c=(window._rtsCache||{})[String(id)];
   const sm=(si.n&&(+si.with||0)<si.n)?{miss:si.n-(+si.with||0),n:si.n}:null;
   // the SAVED lists are read too (12-24 review): a table can be older than a list whose stops were filled since, or come from a second replay
   //   of the same trades that kept every stop while the saved list holds none (30 runs, checked 12-24: those tables are right and stay,
-  //   with a line that says so). lst = the two lists, msOf = the first of the asked ones with a missing stop.
-  const lst={wf:c.S,lb:c.LB},msOf=qs=>{for(const q of qs){const m=_stopMiss(lst[q]);if(m)return {miss:m.miss,n:m.n,st:q};}return null;};
-  const filled=!!(c.S&&!msOf(['wf','lb'])),oldTx='<b>Out of date.</b> The trade list of this run was saved again after this table was made.';
+  //   with a line that says so). lst = the two lists, msOf = the missing stops of the asked ones, added up.
+  const lst={wf:c.S,lb:c.LB},msOf=qs=>{const L=qs.map(q=>[q,_stopMiss(lst[q])]).filter(x=>x[1]);return L.length?{miss:L.reduce((a,x)=>a+x[1].miss,0),n:L.reduce((a,x)=>a+x[1].n,0),st:L.length===1?L[0][0]:null}:null;};
+  // filled = the saved lists hold every trade the table counted, each with its stop (a lockbox list that is not saved is not filled)
+  const cnt=P=>P?((P.trades&&Array.isArray(P.trades.p))?P.trades.p.length:(+P.n_trades||0)):0,saved=cnt(c.S)+cnt(c.LB);
+  const filled=saved>0&&saved>=(+si.n||0)&&!msOf(['wf','lb']),oldTx='<b>Out of date.</b> The trade list of this run was saved again after this table was made.';
   if(Z.state==='refused'&&sm&&filled)return hd()+'<div class="rts-msg" data-szc-old="1">'+oldTx+'</div>';
   const rm=msOf(['wf','lb'])||sm;
   if(Z.state==='refused')return hd()+'<div class="rts-msg" data-szc-refused="1">'+((Z.why==='no stop - not eligible'||(Z.why||'Stop not recorded yet - sizing pending')==='Stop not recorded yet - sizing pending')?((Z.why==='no stop - not eligible'?'<b>Not eligible.</b> ':'')+(rm?_rtsEsc(_stopWhy(id,rm,Z,rm.st)):(Z.why==='no stop - not eligible'?_rtsEsc(Z.detail||''):'Stop not recorded yet - sizing pending'))):_rtsEsc(Z.why))+'</div>';   // owner 12-11: only a stopless file is 'not eligible
@@ -7329,12 +7331,12 @@ function szcInner(id){const c=(window._rtsCache||{})[String(id)];
   const lab={wf:'WF',lb:'LB',both:'ALL'};
   const tg=_tbDD(lab[k],have.map(q=>'<button type="button" data-szc-st="'+q+'" data-szc-id="'+_rtsEsc(id)+'" class="'+(q===k?'active':'')+'" title="'+({wf:'walk-forward (the fit)',lb:'lockbox (sealed)',both:'walk-forward + lockbox chained'})[q]+'">'+lab[q]+'</button>').join(''));
   const need=k==='both'?['wf','lb']:[k];
-  const oldOf=q=>!!(lst[q]&&lst[q].trades_id&&(Z.of||{})[q]!==lst[q].trades_id);
+  // a list's name is <trades>-<stops>: where the saved list misses stops, the table fits when its trades are the same
+  const oldOf=q=>{const i=(lst[q]||{}).trades_id,w=(Z.of||{})[q],b=v=>String(v).split('-')[0];return !!i&&!(w&&(msOf([q])?b(w)===b(i):w===i));};
   const second=q=>{const m=msOf([q]);return !!(m&&!sm&&!oldOf(q)&&ST[q]&&+ST[q].n===m.n);};   // every stop in the table, same trades, not in the list
   const km=msOf(need.filter(q=>!second(q)&&!oldOf(q)))||(filled?null:sm);
   if(km)return hd(tg)+'<div class="rts-msg" data-szc-nostop="'+km.miss+'"><b>'+_rtsEsc(_stopWhy(id,km,Z,km.st))+'</b> This table needs the real stop of every trade.</div>';
   if(sm||need.some(oldOf))return hd(tg)+'<div class="rts-msg" data-szc-old="1">'+oldTx+'</div>';
-  const m2=msOf(need.filter(second)),secL=m2?('<br><span data-szc-second style="color:var(--text4)">Stops from a second replay of the same trades; the saved trade list '+(m2.miss===m2.n?'has none':'misses '+m2.miss+' of '+m2.n)+'.</span>'):'';
   const win='<span style="font-size:9px;color:var(--text4)">'+_rtsEsc(T.from||'')+' &ndash; '+_rtsEsc(T.to||'')+' &middot; '+(T.n||0)+' trades &middot; $100k compounding</span>';
   const half=+T.half_go,cap=v=>(v!=null&&half>0&&Math.abs(+v-half)<0.006)?'*':'';
   const capd=['safe_bad_20','safe_real_20','safe_bad_30','safe_real_30'].some(q=>cap(T[q]));
@@ -7343,6 +7345,8 @@ function szcInner(id){const c=(window._rtsCache||{})[String(id)];
     +(capd?' <span style="color:var(--text5)">*</span>':'');
   const LA=Z.lb_at||{};
   const lbL=(k==='wf'&&(LA.safe_bad_20||LA.safe_real_20)&&(!msOf(['lb'])||second('lb'))&&!oldOf('lb'))?('Lockbox at those sizes: '+[['safe_bad_20','DD 20 % bad luck'],['safe_real_20','DD 20 % real order'],['safe_bad_30','DD 30 % bad luck'],['safe_real_30','DD 30 % real order']].filter(q=>LA[q[0]]).map(q=>{const v=LA[q[0]];return '<span title="'+q[1]+'">'+_szcN(v.risk)+' % &rarr; ROC '+_szcRoc(v.roc)+' %/yr, DD '+_szcN(v.dd,1)+' %</span>';}).join(' &middot; ')):'';
+  const sec=need.filter(second).concat(lbL&&second('lb')?['lb']:[]).map(q=>{const m=msOf([q]);return 'the saved '+(q==='lb'?'lockbox':'walk-forward')+' list '+(m.miss===m.n?'has none':'misses '+m.miss+' of '+m.n);});
+  const secL=sec.length?('<br><span data-szc-second style="color:var(--text4)">Stops from a second replay of the same trades; '+sec.join(', ')+'.</span>'):'';
   const fx=T.fixed||{},r1=T.r1||{};
   const bothL=lab[k]+' sizings: Fixed 1 contract ROC '+_szcRoc(fx.roc)+' %/yr, DD '+_szcN(fx.dd,1)+' % &middot; Fixed 1 % risk'+(Z.cap?'':' (no contract limit)')+' ROC '+_szcRoc(r1.roc)+' %/yr, DD '+_szcN(r1.dd,1)+' %';
   const key='<div style="font-size:9px;color:var(--text5);margin:2px 0 0">solid = trades in their real order &middot; dashed = bad luck (95th worst of '+(Z.sims||1000)+' reshuffles) &middot; dots = where each hits 20 / 30 % &middot; shaded = safe zone (bad-luck DD under 20 %)</div>';
