@@ -104,6 +104,33 @@ def test_day_sessions_cut_out_of_a_24h_file_mark_the_day_after_an_evening_switch
         assert [str(day_ts[s].date()) for s in seams] == [want]
 
 
+@pytest.mark.parametrize("hole, a, b, want", [
+    (("2024-12-16 08:00", "2024-12-16 09:29"), "2024-12-11", "2024-12-20", "2024-12-17"),   # up to the open, on the eve
+    (("2024-12-15 23:59", "2024-12-16 09:29"), "2024-12-11", "2024-12-20", "2024-12-17"),   # the whole night before
+    (("2024-12-16 11:00", "2024-12-16 12:00"), "2024-12-11", "2024-12-20", "2024-12-17"),   # inside the eve's session
+    (("2026-09-14 10:00", "2026-09-14 11:00"), "2026-09-08", "2026-09-18", "2026-09-14"),   # before a switch by day
+    (("2026-09-14 08:00", "2026-09-14 09:29"), "2026-09-08", "2026-09-18", "2026-09-14")])
+@pytest.mark.parametrize("minutes", [1, 5, 30])
+def test_a_hole_in_the_bars_does_not_move_the_mark_of_a_day_session(hole, a, b, want, minutes):
+    idx = _grid_24h(a, b + " 23:55", minutes)
+    lo, hi = (pd.Timestamp(x, tz=ET) for x in hole)
+    idx = idx[(idx < lo) | (idx > hi)]
+    m = idx.hour * 60 + idx.minute
+    day = idx[(idx.dayofweek < 5) & (m >= 570) & (m < 960)]
+    _s, day_ts = _sessions(day, np.asarray(pd.factorize(day.date)[0]))
+    for tape in (idx, day):
+        seams = R.seam_days_for(day_ts, "NQ", R.epoch_seconds(tape), minutes * 60)
+        assert [str(day_ts[s].date()) for s in seams] == [want]
+
+
+def test_a_calendar_day_without_its_midnight_bar_keeps_the_evening_switch_inside():
+    idx = _grid_24h("2024-12-11 18:00", "2024-12-20 23:55", 1)
+    idx = idx[~((idx.day == 16) & (idx.hour == 0) & (idx.minute < 20))]
+    _s, ts = _sessions(idx, np.asarray(pd.factorize(idx.date)[0]))
+    seams = R.seam_days_for(ts, "NQ", R.epoch_seconds(idx), 60)
+    assert [str(ts[s].date()) for s in seams] == ["2024-12-16"]
+
+
 @pytest.mark.parametrize("minutes", [5, 30, 60])
 def test_whole_sessions_and_calendar_days_of_a_24h_file_keep_the_switch_inside(minutes):
     idx = _grid_24h("2024-12-11 18:00", "2024-12-20 23:55", minutes)
