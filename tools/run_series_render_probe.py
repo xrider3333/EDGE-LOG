@@ -129,6 +129,8 @@ var FIX=__FIX__, SER=__SER__, SERW=__SERW__;
         +"window._rtsCache={};window._rtsCache[String(doc.id)]="+seed+";"
         +"try{db=window.__rtsDbStub;}catch(_d){window.db=window.__rtsDbStub;}"
         +"try{if(!auth||!auth.currentUser){auth={currentUser:{uid:'PROBEUID'}};}}catch(_a){}"
+        // since 12-11 the panel is a view of the 1A card (WF P&L), so the test opens that view
+        +"localStorage.setItem('augurPrefs',JSON.stringify({repLayout:'classic',eqTab:'wfpnl'}));"
         +"activeTab='augur';augurSub='runs';augurRunSel=String(doc.id);renderApp();return 'OK';}catch(e){return 'ERR '+(e&&e.stack?e.stack:e);}})()");
     }catch(e){r.call='ERR '+e;}
     var tw=Date.now();
