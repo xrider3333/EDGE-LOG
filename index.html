@@ -2642,8 +2642,37 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 .rx-grp-sw{flex-direction:row!important;align-items:center;gap:7px!important;align-self:flex-end;height:22px}
 [data-rexp] [data-reclear]{color:var(--red)!important}
 [data-rexp] [data-rehelptog]{color:var(--text4)!important}
+/* THE SELECTORS AT THE LEFT (owner 12-25): label over control, a strip when closed */
+.rx-shell{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.rx-main{flex:1 1 0;min-width:0}
+[data-rexp] .rx-side{flex:0 0 184px;width:184px;box-sizing:border-box;margin:0;padding:8px 12px 14px;position:sticky;top:84px;max-height:calc(100vh - 92px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+[data-rexp] .rx-side .rx-row{flex-direction:column!important;align-items:stretch!important;flex-wrap:nowrap!important;gap:11px!important;overflow:visible!important;padding-top:6px}
+[data-rexp] .rx-side .rx-grp:not(.rx-dates){flex-direction:column!important;align-items:stretch!important;gap:5px!important;height:auto;align-self:auto}
+[data-rexp] .rx-side .rx-grp.rx-grp-sw{flex-direction:row!important;align-items:center!important;justify-content:space-between}
+[data-rexp] .rx-side :is(.rx-dd,.rx-sel){width:100%!important;max-width:none!important;height:24px!important;justify-content:space-between}
+[data-rexp] .rx-side .rx-dates>span{margin:0!important;flex-wrap:wrap}
+[data-rexp] .rx-side .rx-dates input{width:100%!important}
+[data-rexp] .rx-side .rx-acts{margin:2px 0 0;align-self:auto;flex-wrap:wrap;gap:6px}
+.rx-sidetog{display:flex;align-items:center;gap:7px;width:100%;height:26px;padding:0;border:0;background:none;color:var(--text3);cursor:pointer;text-align:left}
+.rx-sidetog:hover{color:var(--text)}
+.rx-sidetog svg{flex:none}
+.rx-sidetog .rx-cnt{margin-left:auto}
+.rx-side.shut .rx-row{display:none!important}
+@media (min-width:761px){
+  [data-rexp] .rx-side.shut{flex-basis:34px;width:34px;padding:6px 0;overflow:hidden}
+  .rx-side.shut .rx-sidetog{flex-direction:column;height:auto;padding:5px 0;gap:9px}
+  .rx-side.shut .rx-cnt{margin:0}
+  .rx-side.shut .rx-sidet{writing-mode:vertical-rl;order:3}
+}
+@media (max-width:760px){
+  .rx-shell{flex-direction:column;align-items:stretch}
+  .rx-main{flex:none;width:100%}
+  [data-rexp] .rx-side{position:static;flex:none;width:100%;max-height:none}
+  [data-rexp] .rx-side.shut{padding:5px 12px}
+}
 /* a chart that fills the window (owner 12-25): the card stays where it is in the page, its holder is lifted over it */
 .rx-xpb{flex:none;margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:24px;height:20px;padding:0;border:0;border-radius:999px;background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text3);cursor:pointer}
+.rx-tilehd>.rx-xpb{position:sticky;right:0;background:color-mix(in srgb,var(--text) 9%,var(--bg2))}
 .rx-xpb:hover{background:color-mix(in srgb,var(--text) 12%,transparent);color:var(--text)}
 .rx-xpb .rx-xpc{display:none}
 .rx-xp[data-rexpand="board"],.rx-xp[data-rexpand="curve"]{position:fixed;inset:0;z-index:9000;background:var(--bg);overflow:auto;overscroll-behavior:contain;padding:8px;box-sizing:border-box}
@@ -49789,7 +49818,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             +td((once&&!_reReadOnce(rw.read))?('<span title="'+_reEsc(_reReadTip(st,rw))+'" style="display:block;cursor:help">\u00a0</span>')
               :('<span title="'+_reEsc(_reReadTip(st,rw))+'" style="color:'+col+';display:inline-block;max-width:'+(_reSplit?90:130)+'px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;cursor:help">'+_reEsc(once?_reReadOnce(rw.read):rw.read)+'</span>'),'left')
             // item 14 (owner: "move this junk to the end of the row, move the important stuff like the kpis up front"): CONFIG - the long name and its badges - is the least useful thing to see first when scanning a row for numbers, so it sits last now; RANK / FAMILY / RUN stay up front, pinned, as the identifying columns (see _reStickyCss).
-            +td('<span title="'+_reEsc(_reToneNm[rw.tone]+' — drawn on the chart as a '+_reToneMk[rw.tone])+'" style="cursor:help">'+mk+'</span>'+(once?('<span data-rename="'+_reEsc(_famText(rw.name))+'" title="'+_reEsc(_famText(rw.name)+' \u00b7 '+rw.n+' is the permanent row handle')+'" style="color:var(--text3);font-variant-numeric:tabular-nums;cursor:help">'+rw.n+'</span>')
+            +td('<span title="'+_reEsc(_reToneNm[rw.tone]+' — drawn on the chart as a '+_reToneMk[rw.tone])+'" style="cursor:help">'+mk+'</span>'+(once?('<span data-rename="'+_reEsc(_famText(rw.name))+'" title="'+_reEsc(_famText(rw.name)+' \u00b7 '+rw.n+' is the permanent row handle'+_reFlags.map(fl=>' \u00b7 \u26a0 '+fl.txt).join(''))+'" style="color:var(--text3);font-variant-numeric:tabular-nums;cursor:help">'+rw.n+'</span>')
                 :('<b style="color:var(--text)">'+_reEsc(_famText(rw.name))+'</b><span title="permanent row handle" style="color:var(--text5);font-size:8px;margin-left:4px">'+rw.n+'</span>'))+(((showSt||_reSplitRun)&&!one)?_reRunChip(rw):'')+(one?'':_reFamTag(st,rw))+_reLiveInline(rw)+_reLevChipOf(st,rw)+_reFlagChips(_reFlags)
               +(showSt?('<span title="'+_reEsc('Researched in the study: '+_famText(st.title)+'. In ONE TABLE view the studies are pooled, so each row says where it came from.')+'" style="font-size:7px;letter-spacing:.4px;padding:1px 4px;border-radius:4px;margin-left:5px;color:var(--text5);border:1px solid var(--border2);cursor:help">'+_reEsc((_famText(st.title).length>24)?(_famText(st.title).slice(0,23)+'…'):_famText(st.title))+'</span>'):''),'left')+'</tr>'
             +(_recOpen?_reRecDetRow(st,rw):'');};
@@ -54003,15 +54032,23 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const _rxMoreBtn='<span data-c2sheet="filters" class="rx-morebtn'+(_c2Sheet?' on':'')+'" title="'+_reEsc('Plot failures, min trades, date and the column filters. They narrow the chart and the tables together.')+'">'
             +'<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4h12M4.5 8h7M7 12h2"/></svg>'
             +'More filters'+(_c2FiltN?('<span class="rx-cnt">'+_c2FiltN+'</span>'):'')+'</span>';
-          const _rxBar='<div data-rexbar class="rx-bar">'
-            // owner 12-11: ONE ROW - the More filters groups join the same row instead of a second one
+          // A PANEL AT THE LEFT (owner 12-25: "make it a collapsable side window to the left"): label over control, one under the other. Open or closed is
+          //   remembered (resPanel); closed it is a narrow strip with the button and how many filters narrow the board. On a phone it stands
+          //   above the page and starts closed (resPanelPh). The button only moves the page, nothing is drawn anew
+          const _rxPh=(window.innerWidth||1000)<=760,_rxShut=_rxPh?(APREF.resPanelPh!=='open'):(APREF.resPanel==='shut');
+          const _rxActN=(_reWhenAll?0:1)+Object.keys(_reFilt||{}).filter(k=>Array.isArray(_reFilt[k])&&_reFilt[k].length).length+((_reMinTrd>0)?1:0)
+            +(_reShowCfg?((_reCfgRunAllOn?0:1)+((_reCfgFam&&_reCfgFam.length)?1:0)):0);
+          const _rxBar='<div data-rexbar class="rx-bar rx-side'+(_rxShut?' shut':'')+'">'
+            +'<button type="button" class="rx-sidetog" data-rxside aria-expanded="'+(_rxShut?'false':'true')+'" title="Open or close the selectors">'
+              +'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M6.3 3v10"/></svg>'
+              +'<span class="rx-sidet">SELECTORS</span>'+(_rxActN?('<span class="rx-cnt" data-rxactn="'+_rxActN+'" title="'+_rxActN+' filter'+(_rxActN===1?'':'s')+' set">'+_rxActN+'</span>'):'')+'</button>'
             +'<div class="rx-row">'+_reWhenBtns+_reSrcBtns+_reStageBtns+_reRecStgBtns+_reFamRail
               +(_reShowCfg?(_reCfgSel+_reCfgFamBtns):'')+_reStudySel
               +(_c2Sheet?('<span data-remenus style="display:contents">'+_reFailBtns+_reMinTrdBtns+_reSBasisBtns+_reFiltBtns+'</span>'):'')
               +'<div class="rx-acts">'+_rxMoreBtn+(_reClear||'')+_reHelpBtn+'</div></div>'
             +'</div>';
-          body='<div data-rexp="1">'+_c2ExpTop+_rxBar
-            +'<div style="min-width:0">'
+          body='<div data-rexp="1">'+_c2ExpTop+'<div class="rx-shell">'+_rxBar
+            +'<div class="rx-main">'
               +(_c2CanSplit?('<div style="display:flex;align-items:flex-start;flex-wrap:nowrap">'
                   +'<div data-resplitl style="width:'+_reSplitW+'%;min-width:280px;position:sticky;top:0px;overflow:auto'+(window._reSplitLH?(';max-height:'+window._reSplitLH):'')+'">')
                 :(_reBody?('<div data-restackl style="max-height:'+_reStackH+'px;overflow:auto">'):'<div>'))
@@ -54020,7 +54057,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                   +'<div style="flex:1 1 0;min-width:280px;overflow:hidden">'):('</div>'+(_reBody?_reStackBar:'')))
               +'<div class="rx-xp" data-rexpand="'+(window._reXp||'')+'">'+_reChartTile+'</div>'
               +(_c2CanSplit?'</div>':'')
-            +'</div>'
+            +'</div></div>'
             +'</div>';
         }else{
         body=_c2ExpTop+'<div style="display:flex;align-items:stretch;gap:2px;min-height:calc(100vh - 96px)">'+_reSideBar+_reSideBarDrag
@@ -64953,6 +64990,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             savePref('resSplitW',Math.round(pct));if(typeof window._reFitCols==='function')window._reFitCols();};
           window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);});
         _reOn(bar,'s13','dblclick',()=>{left.style.width='48%';savePref('resSplitW',48);if(typeof window._reFitCols==='function')window._reFitCols();});});
+      content.querySelectorAll('[data-rxside]').forEach(b=>{b.onclick=e=>{e.stopPropagation();const s=b.closest('.rx-side');if(!s)return;
+        const shut=!s.classList.contains('shut'),ph=(window.innerWidth||1000)<=760;s.classList.toggle('shut',shut);b.setAttribute('aria-expanded',shut?'false':'true');
+        savePref(ph?'resPanelPh':'resPanel',shut?'shut':'open');
+        if(typeof window._reFitCols==='function')window._reFitCols();if(window._reSizeSplitL)window._reSizeSplitL();if(window._reSizeStackL)window._reSizeStackL();};});
       content.querySelectorAll('[data-rehelptog]').forEach(b=>{b.onclick=()=>{savePref('resHelp',!APREF.resHelp);renderApp();};});
       // STUDIES board: a study table opens and closes on its header. Closed is the default,
       //   because sixteen open tables were most of the length of this page. This is a plain DOM
