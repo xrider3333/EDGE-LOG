@@ -75,7 +75,7 @@ def test_11_19_rejected_flatten_stops_after_two_and_alerts_once():
     mst = dt.datetime(2026, 11, 19, 13, 56)
     state, kinds = {}, []
     for i in range(6):
-        acts, state = G.decide(pos, False, state, 1000.0 + 20 * i, now_mst=mst)
+        acts, state = G.decide(pos, False, state, 1000.0 + 20 * i, now_mst=mst + dt.timedelta(seconds=20 * i))
         kinds.append([a[1] for a in acts if a[0] == "push"] + [a[0] for a in acts if a[0] == "flatten"])
     flat = sum(k.count("flatten") for k in kinds)
     alerts = [a for k in kinds for a in k if "NOT filling" in a]
@@ -224,7 +224,7 @@ def test_refused_closes_are_tried_again_when_prices_are_back():
 
 
 def test_retries_keep_a_pause_and_an_hourly_limit():
-    flat, notes, _ = _passes(lambda t: 5, 2 * 3600)
+    flat, notes, _ = _passes(lambda t: 5, 2 * 3600, mst=dt.datetime(2026, 11, 19, 9, 0))
     assert flat[:2] == [0, 20] and all(b - a >= G.RETRY_PAUSE_SEC for a, b in zip(flat[1:], flat[2:]))
     for t in flat:
         assert len([x for x in flat if t <= x < t + 3600]) <= G.RETRY_PER_HOUR
@@ -261,18 +261,96 @@ def test_a_refused_retry_is_a_log_line_and_the_count_is_saved_first(monkeypatch,
     monkeypatch.setattr(ntfy_push, "push", lambda *a, **k: notes.append(k.get("title")) or True)
     clock = [5000.0]
     monkeypatch.setattr(G.time, "time", lambda: clock[0])
-    for t in (0, 20, 40, 200):
-        clock[0] = 5000.0 + t
-        G.run_once()
+    midday = dt.datetime(2026, 11, 19, 12, 0, tzinfo=G.PHX)
+
+    class Clock(dt.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return midday + dt.timedelta(seconds=clock[0] - 5000.0)
+    monkeypatch.setattr(G.dt, "datetime", Clock)
+
+    def passes(*times):
+        for t in times:
+            clock[0] = 5000.0 + t
+            G.run_once()
+    passes(0, 20, 40, 200)
     assert order == [1, 2, 3]                                          # the count is on disk before the close goes out
     assert len([n for n in notes if "FAILED" in n]) == 2 and "trying again" in capsys.readouterr().out
+    # another kind of answer is told, once: part of it filled, or the trade turned round
+    monkeypatch.setattr(G, "_post", lambda p: order.append(0) or {"ok": False, "rejected": ["MNQ: close PARTIAL 4/11 - stop resized to 7"]})
+    passes(340, 480)
+    assert len(order) == 5 and len([n for n in notes if "FAILED" in n]) == 3
+    # the count cannot be saved: no retry without a limit
+    monkeypatch.setattr(G, "_save", lambda d: False)
+    passes(620, 760)
+    assert len(order) == 5 and "could not be saved" in capsys.readouterr().out
 
 
-def _managed(seconds, orders, state=None, start=1000.0, price_age=5):
+def test_a_broken_state_file_does_not_stop_the_guard(monkeypatch, tmp_path):
+    f = tmp_path / "s.json"
+    monkeypatch.setattr(G, "STATE", str(f))
+    for text, want in (("[]", {}), ("", {}), ('{"a": 1, "b": {"n": 2}}', {"b": {"n": 2}})):
+        f.write_text(text)
+        assert G._load() == want
+    assert G._save({"c": {"n": 1}}) is True and G._load() == {"c": {"n": 1}} and not (tmp_path / "s.json.tmp").exists()
+    monkeypatch.setattr(G, "STATE", str(tmp_path / "no" / "s.json"))
+    assert G._save({}) is False
+
+
+WINTER, SUMMER = dt.datetime(2026, 11, 19, 13, 55), dt.datetime(2027, 6, 16, 13, 55)
+
+
+def test_a_close_refused_at_1355_stays_due_until_the_market_shuts():
+    """2026-11-19: no prices from 12:58 to 14:08. The window ended at 14:00, so the next close would have gone out a day later."""
+    late = 13 * 60                                                      # prices back at 14:08
+    flat, notes, _ = _passes(lambda t: None if t < late else 5, 7200, mst=WINTER)
+    assert flat[:3] == [0, 20, late] and all(b - a >= 120 for a, b in zip(flat[1:], flat[2:]))
+    text = [n for n in notes if "NOT filling" in n[2]]
+    assert len(text) == 1 and "between 13:55 and 14:55 MST" in text[0][3] and "Do not wait for the guard" in text[0][3]
+    # 20 points under water only: the close was due at 13:55, so it is still due; the same trade at 14:08 without that is left alone
+    pos = dict(SHORT_MNQ, avg_price=26911.75)
+    flat, _, _ = _passes(lambda t: None if t < late else 5, 7200, mst=WINTER, pos=(pos,))
+    assert flat[2] == late and flat[-1] < 3600 and len(flat) <= G.RETRY_PER_HOUR
+    assert _passes(lambda t: 5, 1200, mst=WINTER + dt.timedelta(minutes=13), pos=(pos,))[0] == []
+    # summer: 14:00 in Arizona is the futures close, nothing after it; Saturday: nothing
+    flat, notes, _ = _passes(lambda t: None if t < late else 5, 7200, mst=SUMMER, pos=(pos,))
+    assert flat == [0, 20] and "between 13:55 and 14:00 MST" in [n for n in notes if "NOT filling" in n[2]][0][3]
+    st = {"tries|" + G.key_of(pos): {"n": 2, "times": [1000.0]}}
+    assert not G.close_still_due([pos], st, 1000.0, dt.datetime(2026, 11, 21, 14, 10))
+
+
+def test_the_1355_window_has_two_tries_of_its_own():
+    """Closes refused from 13:20 on use up the hour; the window must still get its two, with or without a price."""
+    start = dt.datetime(2026, 11, 19, 13, 20)
+    for age in (lambda t: 5, lambda t: 5 if t < 2000 else None):
+        flat, _, _ = _passes(age, 2400, mst=start)
+        assert len([t for t in flat if t < 2100]) == G.RETRY_PER_HOUR
+        assert [t for t in flat if t >= 2100] == [2100, 2120]
+    nq = {"account": G.DEMO, "instrument": "NQ 12-26", "side": "Long", "qty": 1, "avg_price": 26900.0}
+    stop = {"account": G.DEMO, "instrument": "NQ 12-26", "action": "Sell", "type": "StopMarket", "state": "Accepted",
+            "qty": 1, "filled": 0, "stop": 26500.0}
+    flat, notes, _ = _passes(lambda t: 5, 6000, mst=start, pos=(SHORT_MNQ, nq), orders=[stop])
+    assert flat == [0, 20]                                              # another trade has its stop: no try after the first two
+    assert "does NOT try again" in [n for n in notes if "NOT filling" in n[2]][0][3]
+
+
+def test_two_trades_share_one_count_and_an_old_count_goes():
+    nq = {"account": G.DEMO, "instrument": "NQ 12-26", "side": "Short", "qty": 1, "avg_price": 26800.0}
+    flat, _, st = _passes(lambda t: 5, 3600, mst=dt.datetime(2026, 11, 19, 9, 0), pos=(nq, SHORT_MNQ))
+    assert len(flat) == G.RETRY_PER_HOUR
+    # one of the two is gone, the other keeps the count
+    assert _passes(lambda t: 5, 60, start=1000.0 + 700, state=_passes(lambda t: 5, 700, mst=dt.datetime(2026, 11, 19, 9, 0),
+                                                                    pos=(nq, SHORT_MNQ))[2], pos=(SHORT_MNQ,))[0] == []
+    _, gone = G.decide([], [], st, 1000.0 + 3 * 3600, price=26931.75, price_age=5)
+    assert gone == {}
+
+
+def _managed(seconds, orders, state=None, start=1000.0, price_age=5, mst=None):
     pos = dict(NOISE_POS, account=G.DEMO, leg="EdgeLogNOISE")
     state, out = dict(state or {}), []
     for t in range(0, seconds, 20):
-        acts, state = G.decide([], [pos], state, start + t, price=28000.0, price_age=price_age, now_mst=MIDDAY, orders=orders(t))
+        acts, state = G.decide([], [pos], state, start + t, price=28000.0, price_age=price_age, orders=orders(t),
+                               now_mst=MIDDAY if mst is None else mst + dt.timedelta(seconds=t))
         out += [(t,) + a for a in acts]
     return out, state
 
@@ -289,10 +367,22 @@ def test_a_running_strategy_without_a_stop_is_one_note_and_never_a_close():
 
 def test_the_normal_first_five_minutes_stay_quiet():
     assert _managed(1800, lambda t: [STOP_MNQ] if t >= 300 else [])[0] == []
+    # a strategy's trade without a stop stays open in the 13:55 window too
+    out, _ = _managed(1800, lambda t: [], mst=dt.datetime(2026, 11, 19, 13, 40))
+    assert [a[:2] for a in out] == [(360, "push")]
     out, _ = _managed(1800, lambda t: [dict(STOP_MNQ, qty=5)])         # a stop for part of the trade is not a stop for the trade
     assert len(out) == 1
     out, _ = _managed(2400, lambda t: [STOP_MNQ] if 300 <= t < 900 else [])
     assert [a[0] for a in out] == [1260]                               # the stop goes away again: a new six minutes
+    # a stop that comes and goes: the same trade is told once an hour, not every six minutes
+    out, _ = _managed(2 * 3600, lambda t: [STOP_MNQ] if t % 480 < 20 else [])
+    assert 2 <= len(out) <= 3 and all(b[0] - a[0] >= G.NOSTOP_AGAIN_SEC for a, b in zip(out, out[1:]))
+
+
+def test_time_nobody_looked_is_not_time_without_a_stop():
+    _, st = _managed(20, lambda t: [])                                 # 21:59, then NinjaTrader is off for the night
+    out, _ = _managed(600, lambda t: [], state=st, start=1000.0 + 8 * 3600)
+    assert [a[0] for a in out] == [360] and "for 6 min" in out[0][3]
 
 
 def test_an_unreadable_order_list_is_not_a_missing_stop():

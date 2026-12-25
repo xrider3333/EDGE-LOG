@@ -13,7 +13,8 @@ Each pass (tools/nt_conn_poll.ps1 runs it every 20 s):
              -> flatten the demo account
   close      13:55-14:00 MST on a weekday (5 min before the close) -> flatten the demo account
   no stop    a strategy runs its trade without a working stop for NOSTOP_SEC (6 min) -> one phone note, nothing else
-  refused    after two refused closes: one note, then again only when prices are back (pause, limit per hour)
+  refused    after two refused closes: one note, then again only when prices are back (pause, limit per hour);
+             a close refused at 13:55 stays due until five minutes before the futures market shuts
 The bridge can only flatten a whole account (POST /flatten), so protect/close fire only when EVERY open demo
 position is stranded - a leg its strategy still manages is never closed under it; then the push says so.
 
@@ -111,16 +112,22 @@ def last_price(path=PRICE_CSV, now=None):
 MAX_FLATTEN_TRIES = 2          # same position still open after this many flattens = rejected; alert once, then only:
 RETRY_PRICE_AGE_SEC = 60       # when NinjaTrader's prices are really back (a close is refused without them),
 RETRY_PAUSE_SEC = 120          # with this pause (the close window is five minutes long),
-RETRY_PER_HOUR = 6             # and never more than this in an hour, the first tries included
-
-
+RETRY_PER_HOUR = 6             # and never more than this in an hour, the first tries included. The 13:55 window has
+                               # MAX_FLATTEN_TRIES of its own on top: closes refused at 13:20 must not use them up.
+RETRY_UNTIL_NY = (16, 55)      # a close refused at 13:55 stays due until here (14:55 MST in winter; in summer the window
+                               # itself ends at the market's close). 2026-11-19: prices came back at 14:08.
 NOSTOP_SEC = 360               # a running strategy's trade without a stop this long = one note (NOISE's own takes up to 300 s)
+NOSTOP_AGAIN_SEC = 3600        # the same trade is told once an hour at most, also when its strategy flickers
+UNSEEN_SEC = 120               # not looked at for this long (NinjaTrader off overnight) = the six minutes start again
 PRICE_NOTE_SEC = 120           # a note says so when the guard's price is older than this
 
 
-def price_line(age):
+def price_line(age, watched=True):
     """One sentence for a note when the guard's own price is old: it reads one export file, which can stand still
     while NinjaTrader trades on (five sessions in December 2026)."""
+    if not watched:                             # a strategy runs this trade: the guard never closes it, whatever the price
+        return "" if age is not None and age <= PRICE_NOTE_SEC else (
+            " The guard has no NQ price right now." if age is None else f" The guard's last NQ price is {age / 60:.0f} min old.")
     if age is None:
         return " The guard has no NQ price right now, so it cannot watch the loss."
     if age <= PRICE_NOTE_SEC:
@@ -133,6 +140,30 @@ def in_close_window(now_mst):
         return False
     (h0, m0), (h1, m1) = CLOSE_WINDOW_MST
     return (h0, m0) <= (now_mst.hour, now_mst.minute) < (h1, m1)
+
+
+def window_start(now, now_mst):
+    """The second at which today's 13:55 window opened; None before it and at the weekend."""
+    if now_mst is None or now_mst.weekday() >= 5:
+        return None
+    h, m = CLOSE_WINDOW_MST[0]
+    late = (now_mst - now_mst.replace(hour=h, minute=m, second=0, microsecond=0)).total_seconds()
+    return now - late if late >= 0 else None
+
+
+def retry_end(now_mst):
+    """(hour, minute) MST until which a close refused since 13:55 stays due: 16:55 New York, never before the window's end."""
+    ny = now_mst.replace(tzinfo=PHX).astimezone(ZoneInfo("America/New_York")).replace(hour=RETRY_UNTIL_NY[0], minute=RETRY_UNTIL_NY[1])
+    end = ny.astimezone(PHX)
+    return max((end.hour, end.minute), CLOSE_WINDOW_MST[1])
+
+
+def close_still_due(naked, state, now, now_mst):
+    """After the window: a close was refused since 13:55 today and the trade still has no stop."""
+    w0 = window_start(now, now_mst)
+    if w0 is None or (now_mst.hour, now_mst.minute) >= retry_end(now_mst):
+        return False
+    return any(t >= w0 for p in naked for t in (state.get("tries|" + key_of(p)) or {}).get("times") or [])
 
 
 def read_orders(body):
@@ -185,6 +216,8 @@ def decide(stranded, managed, state, now, price=None, price_age=None, now_mst=No
             seen[k] = v
         elif k.startswith("tries|") and (k[len("tries|"):] in live or now - max(v.get("times") or [0]) < 3600):
             seen[k] = v                         # outlives a poll that misses the position: the limit is per hour
+        elif k.startswith("nostoptold|") and now - v.get("at", 0) < NOSTOP_AGAIN_SEC:
+            seen[k] = v
     for p in stranded:
         k = key_of(p)
         rec = dict(state.get(k) or {"first": now, "pushed": False})
@@ -203,19 +236,25 @@ def decide(stranded, managed, state, now, price=None, price_age=None, now_mst=No
         k = "nostop|" + key_of(p)
         if orders is None:                      # unreadable is not the same as none: keep the clock, say nothing
             if k in state:
-                seen[k] = state[k]
+                seen[k] = dict(state[k], last=now)
             continue
         if has_working_stop(p, orders):
             continue
         rec = dict(state.get(k) or {"first": now, "pushed": False})
+        if now - rec.get("last", now) > UNSEEN_SEC:
+            rec["first"] = now                  # nobody looked in between: that time says nothing about the stop
+        rec["last"] = now
         seen[k] = rec
-        if now - rec["first"] >= NOSTOP_SEC and not rec["pushed"]:
+        told = "nostoptold|" + key_of(p)
+        if now - rec["first"] >= NOSTOP_SEC and not rec["pushed"] and told not in seen:
             rec["pushed"] = True
+            seen[told] = {"at": now}
             what = f"{str(p.get('side')).lower()} {p.get('qty')} {root_of(p.get('instrument'))} @ {p.get('avg_price')}"
             acts.append(("push", f"NT paper {DEMO}: NO STOP on {what}",
-                         f"{p.get('leg')} is running and holds this trade, but for {int(now - rec['first']) // 60} min no working "
-                         f"stop has covered it. Usually prices stopped before the first bar closed. The guard does not close a "
-                         f"trade whose strategy runs: check prices in NinjaTrader, or close it by hand." + price_line(price_age)))
+                         f"{p.get('leg')} is running and holds this trade, but the guard has seen no working stop for the "
+                         f"whole of it for {int(now - rec['first']) // 60} min. Usually prices stopped before the first bar closed. The guard does not close a "
+                         f"trade whose strategy runs: check prices in NinjaTrader, or close it by hand."
+                         + price_line(price_age, watched=False)))
     reason = None
     if stranded and price is not None and price_age is not None and price_age <= PRICE_MAX_AGE_SEC:
         naked = [p for p in stranded if not has_working_stop(p, orders, price)]
@@ -238,6 +277,8 @@ def decide(stranded, managed, state, now, price=None, price_age=None, now_mst=No
     naked_close = [p for p in stranded if not has_working_stop(p, orders, price)]
     if naked_close and reason is None and now_mst is not None and in_close_window(now_mst):
         reason = "flat at the close (13:55 MST) - stranded position with no working stop"
+    elif naked_close and reason is None and close_still_due(naked_close, seen, now, now_mst):
+        reason = "flat at the close (13:55 MST) - refused then, and still open with no working stop"
     if reason and orders is None:
         # 255 (MANAGER 12-04, closes VERIFIER #225 should-fix): no order list = the guard cannot tell a
         # stop-held position from a naked one, and a stop-held position is never flattened (owner 12-03).
@@ -269,24 +310,33 @@ def decide(stranded, managed, state, now, price=None, price_age=None, now_mst=No
             tries = max(r["n"] for r in sent.values())
             past = [t for r in sent.values() for t in r["times"]]
             hour = max(sum(now - t < 3600 for t in r["times"]) for r in sent.values())
-            go = tries < MAX_FLATTEN_TRIES
-            if not go:
+            own = any(has_working_stop(p, orders, price) for p in stranded)
+            first = go = tries < MAX_FLATTEN_TRIES
+            if not first:
                 rec = seen[key_of(stranded[0])]
                 if not rec.get("gave_up_pushed"):
                     rec["gave_up_pushed"] = True
+                    end = retry_end(now_mst) if now_mst is not None else CLOSE_WINDOW_MST[1]
                     acts.append(("push", "NT demo: flatten NOT filling - needs a person",
                                  f"{reason}: {tries} flatten(s) sent and the position is still open (NinjaTrader "
-                                 f"rejects the close - usually no market data on the Live connection). The guard "
-                                 f"tries again once prices are back, at most {RETRY_PER_HOUR} times an hour. "
-                                 f"Reconnect Live in NinjaTrader, or close it by hand."))
-                go = (price is not None and price_age is not None and price_age <= RETRY_PRICE_AGE_SEC
-                      and now - max(past or [0]) >= RETRY_PAUSE_SEC and hour < RETRY_PER_HOUR
-                      # the bridge closes the whole account: never a second time over a trade that has its stop
-                      and not any(has_working_stop(p, orders, price) for p in stranded))
+                                 f"rejects the close - usually no market data on the Live connection). "
+                                 + ("The guard does NOT try again: another trade without a strategy has its own stop, and the "
+                                    "bridge can only close the whole account. Close this one by hand." if own else
+                                    f"Do not wait for the guard: reconnect Live in NinjaTrader, or close it by hand. It tries "
+                                    f"again only when prices are back AND the trade is {PROTECT_PTS:g} pts against or it is "
+                                    f"between 13:55 and {end[0]}:{end[1]:02d} MST on a weekday, at most {RETRY_PER_HOUR} times "
+                                    f"an hour.")))
+                w0 = window_start(now, now_mst)
+                in_window = now_mst is not None and in_close_window(now_mst)
+                wtries = max(sum(t >= w0 for t in r["times"]) for r in sent.values()) if in_window else 0
+                # the bridge closes the whole account: never a second time over a trade that has its stop
+                go = not own and ((in_window and wtries < MAX_FLATTEN_TRIES) or (
+                    price is not None and price_age is not None and price_age <= RETRY_PRICE_AGE_SEC
+                    and now - max(past or [0]) >= RETRY_PAUSE_SEC and hour < RETRY_PER_HOUR))
             if go:
                 for k, r in sent.items():
-                    seen["tries|" + k] = {"n": r["n"] + 1, "times": [t for t in r["times"] if now - t < 3600] + [now]}
-                acts.append(("flatten", reason) if tries < MAX_FLATTEN_TRIES else ("flatten", reason, "again"))
+                    seen["tries|" + k] = {**r, "n": r["n"] + 1, "times": [t for t in r["times"] if now - t < 3600] + [now]}
+                acts.append(("flatten", reason) if first else ("flatten", reason, "again"))
     return acts, seen
 
 
@@ -335,17 +385,23 @@ def no_tick_alert(positions, ages, state, now, now_mst):
 def _load():
     try:
         with open(STATE, encoding="utf-8") as f:
-            return json.load(f)
+            d = json.load(f)
+        return {k: v for k, v in d.items() if isinstance(v, dict)} if isinstance(d, dict) else {}
     except Exception:
         return {}
 
 
 def _save(d):
+    """-> True when the state is on disk. Through a temporary file: a pass that dies half way must not empty the count."""
     try:
-        with open(STATE, "w", encoding="utf-8") as f:
+        tmp = STATE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
             json.dump(d, f)
+        os.replace(tmp, STATE)
+        return True
     except Exception as e:
         print(f"state save failed: {e}")
+        return False
 
 
 SNAPSHOT = os.environ.get("EDGELOG_NT_POS_SNAPSHOT", r"C:\EdgeLog\nt_last_positions.json")
@@ -363,6 +419,12 @@ def save_snapshot(mine, now, path=None):
         os.replace(tmp, path)
     except Exception as e:
         print(f"snapshot save failed: {e}")
+
+
+def plain_refusal(res):
+    """NinjaTrader refused the close and nothing else happened: no part fill, no trade turned round, no bridge error."""
+    text = str(res.get("rejected") or "") + str(res.get("not_flat_after") or "")
+    return bool(res.get("rejected")) and not res.get("error") and "PARTIAL" not in text and "flipped" not in text
 
 
 def run_once(whatif=False):
@@ -409,9 +471,12 @@ def run_once(whatif=False):
                           f'--from NT-CONNPOLL PAPER-NT8 "{a[1]}: {a[2]}"')
         else:
             again = len(a) > 2
-            print(f"FLATTEN {DEMO} - {a[1]}" + (" (prices are back, trying again)" if again else ""))
+            print(f"FLATTEN {DEMO} - {a[1]}" + (" (trying again)" if again else ""))
             if not whatif:
-                _save(new)                       # the count first: a pass that dies here must not start it again
+                # the count first: a pass that dies here must not start it again. Not on disk = no limit: no retry then.
+                if not _save(new) and again:
+                    print("  -> not sent: the count of tries could not be saved")
+                    continue
                 try:
                     res = _post(f"/flatten?account={DEMO}")
                 except Exception as e:
@@ -419,8 +484,14 @@ def run_once(whatif=False):
                 print(f"  -> {res}")
                 if (not res.get("ok")) or res.get("rejected") or res.get("not_flat_after"):
                     # rejected close / partial / flip: say so NOW, by name - never a "flatten sent" note
-                    if again:
+                    if again and plain_refusal(res):
                         continue                 # told already ("NOT filling"); one refused close more is a log line
+                    if again:
+                        told = [v for k, v in new.items() if k.startswith("tries|") and now in (v.get("times") or [])]
+                        if any(v.get("odd") for v in told):
+                            continue             # an answer of another kind is told once per trade
+                        for v in told:
+                            v["odd"] = True
                     try:
                         from api import ntfy_push
                         ntfy_push.push(f"{a[1]}. NOT flat. rejected={res.get('rejected')} "
