@@ -81,6 +81,42 @@ def test_24h_session_containing_the_switch_is_the_seam():
     assert [str(day_ts[s].date()) for s in seams] == ["2016-03-10"]      # the 19:00 switch is inside it
 
 
+def _grid_24h(a, b, minutes=5):
+    """CME hours: 18:00 to 17:00 ET, Sunday evening to Friday."""
+    idx = pd.date_range(a, b, freq="%dmin" % minutes, tz=ET)
+    d, h = idx.dayofweek, idx.hour
+    return idx[((d < 4) & (h != 17)) | ((d == 4) & (h < 17)) | ((d == 6) & (h >= 18))]
+
+
+@pytest.mark.parametrize("a, b, want", [
+    ("2016-03-07", "2016-03-18", "2016-03-11"),        # Thursday evening
+    ("2024-03-04", "2024-03-15", "2024-03-11"),        # Sunday evening: Monday, not Friday
+    ("2024-12-11", "2024-12-20", "2024-12-17"),        # Monday evening
+    ("2026-09-08", "2026-09-18", "2026-09-14")])       # inside the 11:30 bar: that day itself
+@pytest.mark.parametrize("minutes, first", [(5, 570), (5, 120), (30, 570)])
+def test_day_sessions_cut_out_of_a_24h_file_mark_the_day_after_an_evening_switch(a, b, want, minutes, first):
+    idx = _grid_24h(a, b + " 23:55", minutes)
+    m = idx.hour * 60 + idx.minute
+    day = idx[(idx.dayofweek < 5) & (m >= first) & (m < 960)]
+    _s, day_ts = _sessions(day, np.asarray(pd.factorize(day.date)[0]))
+    for tape in (idx, idx[idx >= day_ts[0]], day):     # the whole file, a window that starts at a session's first bar, the day file
+        seams = R.seam_days_for(day_ts, "NQ", R.epoch_seconds(tape), minutes * 60)
+        assert [str(day_ts[s].date()) for s in seams] == [want]
+
+
+@pytest.mark.parametrize("minutes", [5, 30, 60])
+def test_whole_sessions_and_calendar_days_of_a_24h_file_keep_the_switch_inside(minutes):
+    idx = _grid_24h("2024-12-11 18:00", "2024-12-20 23:55", minutes)
+    keep = np.ones(len(idx), bool)
+    keep[np.flatnonzero((idx.day == 16) & (idx.hour == 18))[1:]] = False       # a hole in the thin hour before the switch
+    idx = idx[keep]
+    evening = np.asarray(pd.factorize((idx + pd.Timedelta(hours=6)).date)[0])  # 18:00 to 17:00
+    for did, want in ((evening, "2024-12-16 18:00"), (np.asarray(pd.factorize(idx.date)[0]), "2024-12-16 00:00")):
+        _s, ts = _sessions(idx, did)
+        seams = R.seam_days_for(ts, "NQ", R.epoch_seconds(idx), minutes * 60)
+        assert [ts[s].strftime("%Y-%m-%d %H:%M") for s in seams] == [want]
+
+
 def test_short_window_sees_its_first_roll_and_nothing_outside_it():
     idx, did = _rth_grid("2016-03-09", "2016-03-14")                     # five sessions, no warm-up
     starts, day_ts = _sessions(idx, did)

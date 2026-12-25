@@ -669,6 +669,11 @@ def seam_days_for(day_ts, root, times, tf_seconds, table_dir=None):
     Session ends come from the bar grid `times`, so a weekday-evening switch on an RTH master is
     not put a day early. A switch before the first session or after the last is in no session of
     this series and marks nothing. No warm-up: a one-quarter window sees its own roll.
+
+    A DAY SESSION CUT OUT OF A 24h MASTER (first bar 09:30, bars before it) has no gap of its own in the
+    grid: it ends at the tape's next break (17:00 ET), not at the next session's first bar. Until 12-24 an
+    evening switch marked the session BEFORE it there, and the rule traded the first day on the new contract
+    (#506, #529; found by S10).
     """
     ds = epoch_seconds(day_ts)
     t = np.asarray(times, dtype="int64")
@@ -682,6 +687,15 @@ def seam_days_for(day_ts, root, times, tf_seconds, table_dir=None):
     nxt = np.r_[pos[1:], len(t)]
     last_bar = t[np.clip(nxt - 1, 0, len(t) - 1)]
     end = last_bar + tf                                   # each session ends when its last bar does
+    brk = np.flatnonzero(np.diff(t) >= tf + 1800)         # last bar before each break (30 min or more)
+    if len(brk):
+        import pandas as pd
+        gap = np.where(pos > 0, t[np.clip(pos, 0, len(t) - 1)] - t[np.maximum(pos - 1, 0)], tf)
+        et = pd.DatetimeIndex(pd.to_datetime(ds, unit="s", utc=True)).tz_convert("America/New_York")
+        cut = (gap < tf + 1800) & np.asarray(et.hour * 60 + et.minute > 0)      # not a break before it, not a calendar day
+        j = np.searchsorted(brk, pos, side="left")
+        stop = np.where(j < len(brk), t[brk[np.minimum(j, len(brk) - 1)]] + tf, end)
+        end = np.where(cut, np.minimum(end, stop), end)
     out = set()
     for x in inst:
         k = int(np.searchsorted(ds, x, side="right")) - 1
