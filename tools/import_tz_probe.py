@@ -65,6 +65,16 @@ WHAT IT ASSERTS
     created trades carry the statement's account, so a re-import under another Settings account adds
     nothing; M2K is priced at $5 a point, and a contract with no known size is listed, never priced
     like a stock
+  * (12-24) the fees of a cash file, through the real commitImport with every write caught: shared by contracts over
+    the futures trades of the file's own account; a stock, another account and a fee of its own are never touched;
+    a day with a trade that has no account, or a file that names none, changes nothing and says so; the cash file may
+    come first; totals saved by older pages (no account in them) are not used; a day's fees never go to another day, and an
+    import changes no fee of a day it does not hold; the same file twice writes nothing
+  * (v93.67, board 211) a file with no fee column books the whole ROUND TRIP: a micro pays the broker's
+    per-side fee twice, times the size, at the rate of its day ($1.90 a contract, $1.88 from 2026-07-01) -
+    the same schedule api/nt_sync.py puts on a synced trade, read from that file so the two cannot drift
+    apart; a symbol outside the schedule pays the page's own fee per contract times the size. Checked on
+    the Position History, Performance and generic importers
 
 Exit codes match preflight_boot.py: 0 PASS, 1 FAIL, 2 INCONCLUSIVE (never blocks).
 
@@ -78,6 +88,7 @@ Usage:
 Stdlib only, plus a subprocess call to local Chrome.
 """
 import argparse
+import ast
 import http.server
 import io
 import json
@@ -89,7 +100,7 @@ import sys
 import tempfile
 import threading
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 PASS, FAIL, INCONCLUSIVE = 0, 1, 2
 
@@ -112,7 +123,38 @@ TRADES = [
 ]
 # One mid-day trade: Eastern, Central and Pacific readings all land in market hours.
 SMALL = [('MES', 'LONG', '2026-04-14 15:05:10.500', '2026-04-14 15:07:40.250', 6956.75, 6957.00, '9900011', '9900012')]
-MULT = {'MES': 5.0, 'MNQ': 2.0}
+MULT = {'MES': 5.0, 'MNQ': 2.0, 'ES': 50.0}
+# Files with no fee column: two micros before the NFA cut, one on the last day of the old rate, one on the first
+# day of the new one, and an ES that is not in the micro schedule (it pays the page's own fee per contract).
+FEE_ROWS = TRADES[:2] + [
+    ('MNQ', 'LONG', '2026-06-30 14:40:05.100', '2026-06-30 14:45:30.200', 21300.00, 21310.00, '9900031', '9900032'),
+    ('MNQ', 'SHORT', '2026-07-01 15:10:05.100', '2026-07-01 15:15:30.200', 21400.00, 21390.00, '9900034', '9900033'),
+    ('ES', 'LONG', '2026-07-02 15:20:05.100', '2026-07-02 15:25:30.200', 6900.00, 6902.00, '9900035', '9900036'),
+]
+
+
+def sync_fee_schedule():
+    """(FEE_PER_SIDE, NFA_CUT_DATE, NFA_CUT_DELTA) as api/nt_sync.py holds them, read without running that file."""
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'api', 'nt_sync.py')
+    got = {}
+    for node in ast.parse(io.open(path, encoding='utf-8').read()).body:
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name):
+            name, v = node.targets[0].id, node.value
+            if name in ('FEE_PER_SIDE', 'NFA_CUT_DELTA'):
+                got[name] = ast.literal_eval(v)
+            elif name == 'NFA_CUT_DATE':
+                got[name] = date(*[ast.literal_eval(a) for a in v.args])
+    return got['FEE_PER_SIDE'], got['NFA_CUT_DATE'], got['NFA_CUT_DELTA']
+
+
+def round_trip_fee(sym, day, qty, page_fee):
+    """What a file with no fee column must book: both sides of the broker's schedule times the size, or the
+    page's own per-contract fee times the size for a symbol the schedule does not hold."""
+    sides, cut, delta = sync_fee_schedule()
+    if sym not in sides:
+        return round(page_fee * qty, 2)
+    side = sides[sym] - (delta if datetime.strptime(day, '%Y-%m-%d').date() >= cut else 0)
+    return round(round(side, 2) * 2 * qty, 2)
 
 
 def _utc(s):
@@ -183,6 +225,27 @@ def ph_qty(rows, disp, q):
         c[22] = '%.2f' % (float(c[22]) * q)
         out.append(','.join(c))
     return CRLF.join(out) + CRLF
+
+
+def perf_qty(rows, disp, q):
+    """Performance export at q contracts a row (qty and pnl scaled)."""
+    lines = performance(rows, disp).split(CRLF)
+    out = [lines[0]]
+    for t, ln in zip(rows, lines[1:]):
+        c = ln.split(',')
+        bu, su, bpx, spx = _legs(t)
+        pl = (spx - bpx) * MULT[t[0]] * q
+        c[6], c[9] = str(q), ('$%.2f' % pl) if pl >= 0 else ('$(%.2f)' % -pl)
+        out.append(','.join(c))
+    return CRLF.join(out) + CRLF
+
+
+def generic_qty(rows, q):
+    """A generic broker CSV at q contracts a row, no fee column (times in Eastern)."""
+    f = lambda s: et(_utc(s)).strftime('%m/%d/%Y %H:%M:%S')
+    return CRLF.join(['Symbol,Qty,Entry Price,Exit Price,Side,Entry Time,Exit Time'] + [
+        '%s,%d,%.2f,%.2f,%s,%s,%s' % (t[0], q, t[4], t[5], 'Buy' if t[1] == 'LONG' else 'Sell', f(t[2]), f(t[3]))
+        for t in rows]) + CRLF
 
 
 CRLF = chr(13) + chr(10)
@@ -374,6 +437,71 @@ def w131_case():
                      'root': 'MES', 'stock': 'AAPL', 'w': True, 'm': True}}
 
 
+def cash_file(*rows, header='Account,Transaction ID,Timestamp,Date,Delta,Amount,Cash Change Type,Currency,Contract'):
+    """Cash History: (account, 'MM/DD/YYYY', fee) per row."""
+    named = header.startswith('Account')
+    return CRLF.join([header] + ['%s%d,%s 16:00:00,%s,-%.2f,4000.00,Commission,USD,MESM6' % (
+        (a + ',') if named else '', k + 1, d, d, fee) for k, (a, d, fee) in enumerate(rows)]) + CRLF
+
+
+def cash_case():
+    import json
+    nohdr = 'Transaction ID,Timestamp,Date,Delta,Amount,Cash Change Type,Currency,Contract'
+    late = [('MES', 'LONG', '2026-04-07 14:05:00.000', '2026-04-07 14:15:00.000', 6600.00, 6602.00, '9900041', '9900042'),
+            ('MES', 'LONG', '2026-04-07 15:05:00.000', '2026-04-07 15:15:00.000', 6610.00, 6612.00, '9900043', '9900044')]
+    files = {'day': cash_file(('A1', '04/07/2026', 8.00)), 'four': cash_file(('A1', '04/07/2026', 4.00)),
+             'noacct': cash_file(('', '04/07/2026', 8.00), header=nohdr),
+             'two': cash_file(('A1', '04/07/2026', 2.00), ('B2', '04/07/2026', 2.40)),
+             'eighth': cash_file(('A1', '04/08/2026', 8.00)), 'nine': cash_file(('A1', '04/07/2026', 9.00)),
+             'column': generic_qty([('MES', 'LONG', '2026-04-07 14:05:00.000', '2026-04-07 14:15:00.000', 6600.00, 6602.00, '1', '2')], 1)
+             .replace('Exit Time' + CRLF, 'Exit Time,Commission' + CRLF).replace('10:15:00' + CRLF, '10:15:00,1.90' + CRLF),
+             'late8': performance([(s, d, a.replace('-07 ', '-08 '), b.replace('-07 ', '-08 '), e, x, i, o) for s, d, a, b, e, x, i, o in late], et),
+             'late': performance(late, et), 'late1': performance(late[:1], et), 'late2': performance(late[1:], et)}
+    js = """(async function(){
+      var F=__FILES__,out={},keys=['el_cash_fees','el_pending_fees','el_account_id','el_uploads','el_broker_name'],had={},col=colRef,J=[],n=0;
+      keys.forEach(function(k){had[k]=localStorage.getItem(k);});
+      if(typeof firebase==='undefined')window.firebase={firestore:{FieldValue:{serverTimestamp:function(){return 0;}}}};
+      colRef={add:async function(d){var t=Object.assign({},d,{id:'new'+(++n)});J.push(t);return {id:t.id};},
+              doc:function(id){return {update:async function(u){writes++;Object.assign(J.find(function(t){return t.id===id;}),u);}};}};
+      var T=function(id,acct,size,fees,more){return Object.assign({id:id,date:'2026-04-07',symbol:'MES',type:'LONG',entry:6600,exit:6602,size:size,fees:fees,assetType:'futures',account:acct},more||{});};
+      var start=function(list,mem){keys.forEach(function(k){localStorage.removeItem(k);});Object.keys(mem||{}).forEach(function(k){localStorage.setItem(k,mem[k]);});J=list;n=0;};
+      var imp=async function(name){trades=J.map(function(t){return Object.assign({},t);});var r=importCSV(F[name],name+'.csv',{tz:'America/New_York'});await commitImport(r);return r;};
+      var writes=0,fees=function(){return J.map(function(t){return t.id+' '+(+t.fees).toFixed(2);}).join(', ');};
+      var note=function(r){return r.cashNote?(r.cashNote.file?'file ':'')+r.cashNote.days.join(' ')+(_impCashNoteHtml(r.cashNote).length>200?' shown':' EMPTY'):'';};
+      try{
+        var r;
+        start([T('one','A1',1,1.90),T('three','A1',3,5.70),T('stock','A1',10,0.50,{symbol:'QQQ',assetType:'stock'}),T('other','B2',1,1.90)]);
+        writes=0;r=await imp('day');out.shared=fees();out.writes=writes;out.sharedNote=note(r);out.net=J[1].pnl;
+        writes=0;r=await imp('day');out.again=fees()+', '+writes+' writes, '+r.feeUpdates.length+' shown';
+        start([T('typed','A1',1,3.33),T('stmt','A1',1,1.90,{feeFromCash:true}),T('column','A1',1,1.90,{feeFromCsv:true}),T('auto','A1',1,1.90)]);
+        await imp('day');out.own=fees();
+        start([T('mine','A1',1,1.90),T('nobody',null,1,1.90)]);r=await imp('day');out.unknown=fees();out.unknownNote=note(r);
+        start([T('mine','A1',1,1.90)]);r=await imp('noacct');out.noFileAcct=fees();out.noFileNote=note(r);
+        start([T('a','A1',1,1.90),T('b','B2',1,1.90)]);await imp('two');out.twoAccounts=fees();
+        start([],{el_account_id:'A1'});await imp('four');r=await imp('late');out.cashFirst=fees()+', '+r.feeUpdates.length+' shown';
+        start([],{el_account_id:'B2'});await imp('four');await imp('late');out.cashFirstOther=fees();
+        start([],{el_account_id:'A1'});await imp('four');await imp('late1');out.half=fees();await imp('late2');out.whole=fees();
+        start([],{el_account_id:'A1',el_pending_fees:JSON.stringify({'2026-04-07':99})});await imp('late');out.oldTotals=fees();
+        start([T('mon','A1',1,1.90)],{el_account_id:'A1'});await imp('eighth');out.dayBefore=fees();await imp('late8');out.dayAfter=fees();
+        start([T('a','A1',1,1.90),T('b','A1',1,1.90)],{el_account_id:'A1'});await imp('day');J=J.filter(function(t){return t.id!=='b';});await imp('late8');out.deleted=J[0].fees;
+        start([],{el_account_id:'A1'});await imp('column');await imp('nine');out.fileFee=fees();
+        start([T('mbt','A1',1,1.90,{symbol:'MESM6',grossPnl:10,pnl:8.10})]);await imp('four');out.gross=J[0].grossPnl+' '+J[0].pnl;
+        start([T('mine','a1',1,1.90)]);r=await imp('four');out.otherName=fees()+(/account A1/.test(_impCashNoteHtml(r.cashNote))?' said':'');
+        
+      }finally{colRef=col;trades=[];keys.forEach(function(k){if(had[k]==null)localStorage.removeItem(k);else localStorage.setItem(k,had[k]);});}
+      return out;})()""".replace('__FILES__', json.dumps(files))
+    return {'name': 'cash-fees', 'kind': 'expr', 'expect': 'expr', 'js': js, 'want': {
+        'shared': 'one 2.00, three 6.00, stock 0.50, other 1.90', 'sharedNote': '', 'net': 24.0, 'writes': 2,
+        'again': 'one 2.00, three 6.00, stock 0.50, other 1.90, 0 writes, 0 shown',
+        'own': 'typed 3.33, stmt 1.90, column 1.90, auto 2.00',
+        'unknown': 'mine 1.90, nobody 1.90', 'unknownNote': '2026-04-07 shown',
+        'noFileAcct': 'mine 1.90', 'noFileNote': 'file  shown', 'dayBefore': 'mon 1.90', 'dayAfter': 'mon 1.90, new1 4.00, new2 4.00',
+        'deleted': 4.0, 'fileFee': 'new1 1.90', 'gross': '10 6', 'otherName': 'mine 1.90 said',
+        'twoAccounts': 'a 2.00, b 2.40', 'cashFirst': 'new1 2.00, new2 2.00, 2 shown', 'cashFirstOther': 'new1 1.90, new2 1.90',
+        'half': 'new1 4.00', 'whole': 'new1 2.00, new2 2.00', 'oldTotals': 'new1 1.90, new2 1.90',
+        }}
+
+
 def build_cases():
     all_rows = TRADES + SMALL
     small_t = truth(SMALL)
@@ -417,9 +545,14 @@ def build_cases():
         {'name': 'dedupe-one-to-one', 'kind': 'csv', 'text': position_history(SCALPS, et), 'opts': {'tz': 'America/New_York'},
          'trades': [dict(late, id='probe-scalp-1', entryTime=e0.strftime('%H:%M'), exitTime=x0.strftime('%H:%M'))],
          'expect': 'dedupe', 'new_entry': 6605.00},
-        {'name': 'fee-times-size', 'kind': 'csv', 'text': ph_qty(TRADES[:2], et, 3), 'opts': {'tz': 'America/New_York'},
-         'expect': 'feesize', 'q': 3, 'n': 2},
+        {'name': 'fee-times-size', 'kind': 'csv', 'text': ph_qty(FEE_ROWS, et, 3), 'opts': {'tz': 'America/New_York'},
+         'expect': 'feesize', 'q': 3, 'truth': truth(FEE_ROWS)},
+        {'name': 'fee-times-size-performance', 'kind': 'csv', 'text': perf_qty(FEE_ROWS, et, 3),
+         'opts': {'tz': 'America/New_York'}, 'expect': 'feesize', 'q': 3, 'truth': truth(FEE_ROWS)},
+        {'name': 'fee-times-size-generic', 'kind': 'csv', 'text': generic_qty(FEE_ROWS, 3),
+         'opts': {'tz': 'America/New_York'}, 'expect': 'feesize', 'q': 3, 'truth': truth(FEE_ROWS)},
         w131_case(),
+        cash_case(),
         {'name': 'root-table', 'kind': 'roots', 'inputs': list(ROOTS), 'expect': 'roots'},
         # --- PDF statement vs the journal: match one-to-one, never rewrite (3.80 over 2 contracts) ---
         {'name': 'pdf-scaleout-legs', 'kind': 'pdf', 'opts': {'tz': 'auto'}, 'expect': 'recon',
@@ -669,13 +802,13 @@ var CASES=__CASES__;
       var c=CASES[i],r={};
       try{
         w.eval('trades='+JSON.stringify(c.trades||[])+';');
-        if(c.kind==='expr'){r.val=w.eval(c.js);out.cases[c.name]=r;continue;}
+        if(c.kind==='expr'){r.val=await w.eval(c.js);out.cases[c.name]=r;continue;}
         if(c.kind==='roots'){r.roots=c.inputs.map(function(s){try{return w.futRoot(s);}catch(e){return 'ERR '+e;}});out.cases[c.name]=r;continue;}
         var res;
         if(c.kind==='pdf'){fakePdf(w,c.lines);
           res=await pdfOnce(w,c);}
         else res=w.importCSV(c.text,c.name+'.csv',c.opts);
-        r.type=res.type;r.feeUnit=w.getFee('MES');
+        r.type=res.type;r.feeUnit=w.getFee('ES');
         r.rows=(res.batch||[]).map(function(t){return {date:t.date,sym:t.symbol,dir:t.type,entry:t.entry,exit:t.exit,e:t.entryTime,x:t.exitTime,fees:t.fees,gross:t.grossPnl,acct:t.account||null};});
         r.ask=res.tzAsk?{why:res.tzAsk.why}:null;
         r.note=res.tzNote?{how:res.tzNote.how,tz:res.tzNote.tz}:null;
@@ -851,12 +984,16 @@ def judge(cases, data):
         if exp == 'feesize':
             rows = r.get('rows') or []
             unit = r.get('feeUnit')
-            if len(rows) != c['n'] or unit is None:
-                fails.append('%s: %d rows (want %d), MES fee %s' % (nm, len(rows), c['n'], unit))
+            made = sorted((x['date'], round(float(x['entry']), 2), x['sym']) for x in rows)
+            need = sorted((d, px, v[3]) for (d, px), v in c['truth'].items())
+            if made != need or not unit:
+                fails.append('%s: created %s, expected %s; ES fee per contract %s' % (nm, made or 'nothing', need, unit))
+                continue
             for x in rows:
-                if round(float(x.get('fees') or 0), 2) != round(unit * c['q'], 2):
-                    fails.append('%s: %s %s saved fee %s, expected %.2f (fee per contract x %d)' % (
-                        nm, x['date'], x['sym'], x.get('fees'), unit * c['q'], c['q']))
+                fee = round_trip_fee(x['sym'], x['date'], c['q'], unit)
+                if round(float(x.get('fees') or 0), 2) != fee:
+                    fails.append('%s: %s %s saved fee %s, expected %.2f (round-trip fee per contract x %d)' % (
+                        nm, x['date'], x['sym'], x.get('fees'), fee, c['q']))
             continue
         if exp == 'expr':
             val = r.get('val') or {}

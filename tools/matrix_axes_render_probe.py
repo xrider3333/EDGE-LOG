@@ -776,11 +776,16 @@ var CASES = __CASES__;
           if(sv){var t=sv.querySelectorAll('text');
             for(var k=0;k<t.length;k++){
               var fw=t[k].getAttribute('font-weight');
-              if(fw!=='700'&&fw!=='800')continue;
               // an axis carrying its own explanation hangs it on an SVG <title>, which
               //   renders nothing but DOES land in textContent. Drop it before reading.
               var cl=t[k].cloneNode(true), ti=cl.querySelectorAll('title');
               for(var ttl=0;ttl<ti.length;ttl++)ti[ttl].parentNode.removeChild(ti[ttl]);
+              // PARALLEL axis names are bold. The two SCATTER axis titles were too, until
+              //   v94.86 made them small and regular (owner 12-11) and this reader, which
+              //   took bold text only, saw none. Know a scatter title by its WORDS - the
+              //   measure, then which end is good - so its look can change freely.
+              var isT=/ \u00b7 (higher|lower) is better\s*$/.test(cl.textContent||'');
+              if(fw!=='700'&&fw!=='800'&&!isT)continue;
               r.axes.push(cl.textContent);
               if(t[k].querySelector('title')){
                 r.axTips=(r.axTips||[]).concat([cl.textContent.trim()]);
