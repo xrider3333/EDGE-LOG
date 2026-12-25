@@ -2201,6 +2201,8 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
 .lg-uni .lg-tl-bar .hm-ghostbtn.hm-ghostbtn.hm-ghostbtn:not(td *):hover{color:var(--text);background:color-mix(in srgb,var(--text) 10%,transparent)}
 @media (max-width:740px){.lg-tl-bar .lg-tl-views.lg-tl-views{display:contents}.lg-tl[data-lglist-frame] .lg-tl-bar .lg-tl-search.lg-tl-search{flex:1 1 150px;max-width:none}}
 @media (min-width:1100px) and (max-width:1499px){.lg-tl[data-lglist-frame] .lg-tl-bar.lg-tl-bar{gap:8px 9px}.lg-tl-bar .lg-tl-views.lg-tl-views{gap:8px 9px}.lg-tl[data-lglist-frame] .lg-tl-bar .lgc-g:not(.lgc-btn){gap:4px}.lg-tl[data-lglist-frame] .lg-tl-bar .lg-tl-search.lg-tl-search{flex-basis:96px}}
+/* SYNC TABS, in the list's header */
+.lg-list-hd .lg-syncsw{margin-left:auto;flex:none;align-self:center;width:auto}
 /* the hover box */
 .lgt{position:absolute;z-index:20;pointer-events:none;box-sizing:border-box;padding:7px 10px 8px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:rgba(33,37,46,.95);color:#d9d2c8;box-shadow:0 10px 28px rgba(0,0,0,.4);font:500 10.5px/16px var(--lg-sans);white-space:nowrap}
 .lgt[hidden]{display:none!important}
@@ -2892,6 +2894,14 @@ html.rx-fit0 [data-rexp="1"] [data-rescroll]{visibility:hidden}
      than the tiles + chart pushed the trade list down (the big empty space) */
   .hm-wrap.lg-frame.hm-top-2col.lg-has-kpis{grid-template-rows:auto auto 1fr}
   .hm-lside.lg-has-kpis>.lg-frame-rest{grid-column:2}
+}
+/* a laptop keeps REAL's list across the full width (FULL fits there): the sidebar then takes the height of the tiles + chart and scrolls inside itself */
+@media (min-width:1100px) and (max-width:1499px){
+  .hm-lside.lg-has-kpis.lg-has-kpis>.lg-frame-rest{grid-column:1/-1}
+  .lg-has-kpis.hm-lside.hm-lside>.lg-frame-side{grid-row:1/3;position:relative}
+  .lg-has-kpis.hm-lside.hm-lside>.lg-frame-side>.lg-frame-side-in{position:absolute;inset:0;max-height:none}
+}
+@media (min-width:1100px){
   .lg-frame>.lg-frame-kpis .qbx-stats,.lg-frame>.lg-frame-kpis [data-p2sec],.lg-frame>.lg-frame-kpis [data-hmsec],.lg-frame>.lg-frame-kpis .lgv-wislot{margin:0;padding:0}
   .lg-frame>.lg-frame-kpis .lg-stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;background:transparent;border:0;box-shadow:none;border-radius:0;margin:0;padding:0}
   .lg-frame>.lg-frame-kpis .lg-stat{background:var(--bg1);border:1px solid var(--border2);border-radius:14px;padding:14px 18px 13px;min-width:0}
@@ -5902,11 +5912,11 @@ function ledgerListHtml(groups,o){
   };
   const foot=o.foot?'<div class="lg-list-foot">'+o.foot+'</div>':'';
   if(!MF)return '<div class="lg-list'+(anySw?'':' lg-list-nosw')+(anyMore?' lg-list-more':'')+(o.cls?' '+o.cls:'')+'" data-lglist="'+esc(o.id||'lg')+'">'
-    +(o.title?'<div class="lg-list-hd"><span>'+o.title+'</span>'+(o.count?'<span class="n">'+o.count+'</span>':'')+'</div>':'')
+    +(o.title?'<div class="lg-list-hd"><span>'+o.title+'</span>'+(o.id==='p2'||o.id==='qb'?_lgSyncSwHtml():'')+(o.count?'<span class="n">'+o.count+'</span>':'')+'</div>':'')
     +(o.filters||'')+(groups||[]).map(grpHtml).join('')+foot+'</div>';
   const mOpen=MF.open!=null?!!MF.open:ledgerListMoreOpen(lid);
   return '<div class="lg-list'+(anySw?'':' lg-list-nosw')+(anyMore?' lg-list-more':'')+(o.cls?' '+o.cls:'')+'" data-lglist="'+esc(o.id||'lg')+'">'
-    +(o.title?'<div class="lg-list-hd"><span>'+o.title+'</span>'+(o.count?'<span class="n">'+o.count+'</span>':'')+'</div>':'')
+    +(o.title?'<div class="lg-list-hd"><span>'+o.title+'</span>'+(o.id==='p2'||o.id==='qb'?_lgSyncSwHtml():'')+(o.count?'<span class="n">'+o.count+'</span>':'')+'</div>':'')
     +(groups||[]).filter(g=>!g.more).map(grpHtml).join('')
     +'<div class="lg-listmore" data-lglistmore="'+lid+'">'
       +'<button type="button" class="lg-listmore-btn" data-lglistmorebtn="'+lid+'" aria-expanded="'+mOpen+'" aria-controls="'+lid+'-listmore"'+(MF.tip?' title="'+esc(MF.tip)+'"':'')+'>'
@@ -5959,6 +5969,46 @@ document.addEventListener('click',function(e){const t=e.target;if(!t||!t.closest
   const m=rw.querySelector('[data-lgrowmore]');if(m)ledgerRowMoreFlip(m);});
 document.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')return;
   const p=e.target&&e.target.closest?e.target.closest('[data-lgpastrun]'):null;if(p)_paperOpenRun(p.getAttribute('data-lgpastrun'),e);});
+// ── SYNC TABS (owner 12-25, board 361): two EDGE-LOG tabs side by side - a click on a strategy in a ledger's left list shows the run it comes
+//   from in the OTHER tab, when that tab stands on RESULTS. The ledger tab never moves: no jump, also when no other tab answers. The message goes
+//   over a BroadcastChannel; localStorage's storage event stands in where there is none (and beside it on file://, one nonce = shown once).
+//   Nothing is saved but the switch (el_lg_sync, on by default). A named configuration is drawn in the report's 1A for this visit only
+//   (window._lgSyncCfg), the reader's own saved pick (cfg1a) is not touched. 'Past run #NNN' inside an opened row still opens the run here.
+const LG_SYNC_KEY='el_lg_sync',LG_SYNC_MSG='el_lg_sync_msg';
+let _lgSyncSeen='';
+function _lgSyncOn(){try{return localStorage.getItem(LG_SYNC_KEY)!=='0';}catch(e){return true;}}
+function _lgSyncSwHtml(){return ledgerSwHtml('SYNC TABS',_lgSyncOn(),'data-lgsync="1"','a click on a strategy shows its run in the other EDGE-LOG tab, when RESULTS is open there','lg-syncsw');}
+// the run and the configuration a list row names: '#382.13' = run 382, configuration 13; null = the row names no run
+function _lgSyncRunOf(row){
+  const n=row&&row.querySelector('.lg-row-name'),m=n?/#(\d+)(?:\.(\d+))?/.exec(n.textContent||''):null;
+  return m?{run:m[1],cfg:m[2]||''}:null;}
+function _lgSyncShow(m){
+  if(!m||!m.run||!m.n||m.n===_lgSyncSeen)return;_lgSyncSeen=m.n;
+  if(!_lgSyncOn()||activeTab!=='augur'||augurSub!=='runs')return;
+  const k=String(m.run),cfg=String(m.cfg||'');
+  if(Array.isArray(runHistory)&&runHistory.length&&!runHistory.some(r=>r&&String(r.id)===k))return;   // no saved run
+  window._lgSyncCfg=cfg?{run:k,cfg:cfg}:null;
+  augurRunSel=k;augurSub='runs';renderApp();}   // the same three steps as a click in the run list ([data-run])
+const _lgSyncBc=(()=>{try{const b=new BroadcastChannel('el_lg_sync');b.onmessage=e=>_lgSyncShow(e.data);return b;}catch(e){return null;}})();
+window.addEventListener('storage',e=>{if(e.key===LG_SYNC_MSG&&e.newValue){try{_lgSyncShow(JSON.parse(e.newValue));}catch(x){}}});
+function _lgSyncSend(r){
+  const m={run:r.run,cfg:r.cfg,n:Date.now()+'-'+Math.random().toString(36).slice(2)};
+  if(_lgSyncBc)try{_lgSyncBc.postMessage(m);}catch(e){}
+  if(!_lgSyncBc||location.protocol==='file:')try{localStorage.setItem(LG_SYNC_MSG,JSON.stringify(m));localStorage.removeItem(LG_SYNC_MSG);}catch(e){}}
+function _lgSyncPress(e){
+  const t=e.target;if(!t||!t.closest)return;
+  const sw=t.closest('[data-lgsync]');
+  if(sw){if(e.type==='keydown')return;e.stopPropagation();const on=!_lgSyncOn();try{localStorage.setItem(LG_SYNC_KEY,on?'1':'0');}catch(x){}
+    document.querySelectorAll('[data-lgsync]').forEach(b=>{b.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-checked',on?'true':'false');b.classList.toggle('active',on);});return;}
+  if(!_lgSyncOn())return;
+  const row=t.closest('[data-lglist] .lg-row');if(!row)return;
+  if(t.closest('[data-lgrowmore],.lg-sw,[data-lgsw],[data-bkasw],[data-lgpastrun],a,input,select'))return;
+  const link=t.closest('[data-p2runlink],[data-qbrunlink]');
+  if(e.type==='keydown'&&!(link&&(e.key==='Enter'||e.key===' ')))return;   // a row is a button: its own Enter arrives as a click
+  const r=_lgSyncRunOf(row);if(!r)return;
+  _lgSyncSend(r);
+  if(link){e.preventDefault();e.stopPropagation();}}   // the run number took the whole page to RESULTS
+document.addEventListener('click',_lgSyncPress,true);document.addEventListener('keydown',_lgSyncPress,true);
 // ── LEDGER shared PAGE FRAME (unify step 12, 2026-10-07) ──────────────────────────────────────────────────────────────────────────────────
 // The three boards (REAL, NT8 PAPER, WEBULL PAPER) look the same at a glance: ONE frame, the same max width and centring (WEBULL's column);
 // from 1100 px the strategy / account list is a RIGHT-HAND panel beside the top of the page (hero to calendar), the trade list and the board's
@@ -41299,7 +41349,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   (APREF.cfg1a). The row's OWN saved curve is drawn (_cfg1aCurveOf); a row with none says so in a box the size of the
         //   chart. The button is always there (hidden while the champion is drawn) so nothing moves when it appears.
         try{if(_eqChart&&_eq1aArgs){const _i8=_eqChart.indexOf('<div id="res-step-8"');if(_i8>=0){
-          const _rid=String(d.id),_cmap=(APREF.cfg1a&&typeof APREF.cfg1a==='object')?APREF.cfg1a:{},_sel=String(_cmap[_rid]||'');
+          const _rid=String(d.id),_cmap=(APREF.cfg1a&&typeof APREF.cfg1a==='object')?APREF.cfg1a:{},_sy=window._lgSyncCfg,_syP=(_sy&&_sy.run===_rid)?((_mtxScatterPts||[]).filter(p=>p&&p.key&&(String(p._cid||'').replace(/<[^>]*>/g,'').trim().replace(/^#/,'')+' ').split(/\s/)[0]===_rid+'.'+_sy.cfg)[0]||null):null,_sel=_syP?_syP.key:String(_cmap[_rid]||'');
+          window._1aSyncKey=_syP?_rid+'|'+_syP.key:'';
           const _esc1=t=>String(t==null?'':t).replace(/&(?![a-z#0-9]+;)/gi,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
           const _pts=(_mtxScatterPts||[]).filter(p=>p&&p.key);
           const _lab=p=>String((p._cid&&p._cid!=='-')?p._cid:(p._lbl0||p.label||p.key)).replace(/<[^>]*>/g,'').trim();
@@ -41369,7 +41420,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             if(_isK2){let _dk='';
               // owner 11-26 (run 482: "the matrix data doesn't change if i select the keel"): a row drawn in 1A gets its own
               //   IS / WF / LB / whole-run figures here, from the stretches that row saved, above the champion's table.
-              try{const _ck=String((((APREF.cfg1a&&typeof APREF.cfg1a==='object')?APREF.cfg1a:{})[String(d.id)])||'');
+              try{const _sk=String(window._1aSyncKey||''),_ck=_sk.indexOf(String(d.id)+'|')===0?_sk.slice(String(d.id).length+1):String((((APREF.cfg1a&&typeof APREF.cfg1a==='object')?APREF.cfg1a:{})[String(d.id)])||'');
                 const _pp=_ck?((_mtxScatterPts||[]).filter(function(p){return p&&p.key===_ck;})[0]||null):null;
                 if(_pp&&!(_pp.crowned&&String(_pp.pool)==='RAW')){const it=_pp._mlItem||null;
                   const nm=String((_pp._cid&&_pp._cid!=='-')?_pp._cid:(_pp._lbl0||_pp.label||_pp.key)).replace(/<[^>]*>/g,'').replace(/[<>&"]/g,'').trim();
@@ -66876,7 +66927,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);};}
       // keep the list scroll position when selecting a run (don't jump to top)
       const _rls=_s3p?null:el('res-listscroll');if(_rls){if(window._resScrollTop!=null)_rls.scrollTop=window._resScrollTop;if(!_rls._scOn){_rls._scOn=1;_rls.addEventListener('scroll',()=>{window._resScrollTop=_rls.scrollTop;},{passive:true});}}
-      content.querySelectorAll('[data-run]').forEach(tr=>{tr.onclick=()=>{augurRunSel=String(tr.dataset.run).replace(/^#/,'');augurSub='runs';renderApp();};});   // always lands on the report, from any host
+      content.querySelectorAll('[data-run]').forEach(tr=>{tr.onclick=()=>{window._lgSyncCfg=null;augurRunSel=String(tr.dataset.run).replace(/^#/,'');augurSub='runs';renderApp();};});   // always lands on the report, from any host
       // SPEED 12-15: a row the pointer rests on (120 ms) is read ahead; so are the open run's AV twin and its neighbours in the list, when idle
       if(!_s3p)try{const _rl=el('res-listscroll');if(_rl&&!_rl._pfOn){_rl._pfOn=1;let _pt=null;
         _rl.addEventListener('pointerover',ev=>{const tr=ev.target.closest&&ev.target.closest('[data-run]');clearTimeout(_pt);if(!tr)return;
@@ -67417,7 +67468,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       // owner 11-23, 1A: the DD % / $ switch (per viewer), the config picker + CHAMPION button + a click on a 1E ALL-table row (per viewer,
       //   per run; a row click also brings the 1A card to its CHAMPION tab so the swap is seen), and the daily-bar layer fill.
       content.querySelectorAll('[data-1addmode]').forEach(b=>{b.onclick=(e)=>{e.stopPropagation();savePref('dd1a',b.getAttribute('data-1addmode')==='usd'?'usd':'pct');renderApp();};});
-      const _1aSet=(rid,key,toTab)=>{if(!rid)return;const m=Object.assign({},(APREF.cfg1a&&typeof APREF.cfg1a==='object')?APREF.cfg1a:{});
+      const _1aSet=(rid,key,toTab)=>{if(!rid)return;window._lgSyncCfg=null;const m=Object.assign({},(APREF.cfg1a&&typeof APREF.cfg1a==='object')?APREF.cfg1a:{});
         if(key)m[rid]=key;else delete m[rid];savePref('cfg1a',m);if(toTab&&APREF.eqTab!=='chart')savePref('eqTab','chart');renderApp();};
       content.querySelectorAll('select[data-1acfg]').forEach(sl=>{sl.onclick=e=>e.stopPropagation();sl.onchange=()=>_1aSet(sl.getAttribute('data-1acfg'),sl.value,false);});
       content.querySelectorAll('[data-1aback]').forEach(b=>{b.onclick=(e)=>{e.stopPropagation();_1aSet(b.getAttribute('data-1aback'),'',false);};});
