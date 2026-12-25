@@ -70,6 +70,7 @@ WHAT IT ASSERTS
     a day with a trade that has no account, or a file that names none, changes nothing and says so; the cash file may
     come first; totals saved by older pages (no account in them) are not used; a day's fees never go to another day, and an
     import changes no fee of a day it does not hold; the same file twice writes nothing
+  * (12-24) the + NEW TRADE fee box fills in the whole round trip for MES and MNQ, times the size
   * (v93.67, board 211) a file with no fee column books the whole ROUND TRIP: a micro pays the broker's
     per-side fee twice, times the size, at the rate of its day ($1.90 a contract, $1.88 from 2026-07-01) -
     the same schedule api/nt_sync.py puts on a synced trade, read from that file so the two cannot drift
@@ -444,6 +445,15 @@ def cash_file(*rows, header='Account,Transaction ID,Timestamp,Date,Delta,Amount,
         (a + ',') if named else '', k + 1, d, d, fee) for k, (a, d, fee) in enumerate(rows)]) + CRLF
 
 
+# The + NEW TRADE fee box: round trip x size for MES / MNQ, a typed fee stays; a fee table saved with the old one-side value.
+TYPED_FEE_JS = '''(function(){var out={},had=instrumentFees,d=document.createElement('div');instrumentFees=JSON.parse(JSON.stringify(DEFAULT_FEES));
+  d.innerHTML='<input id="tfB"><input id="tfS" value="MES"><input id="tfN" value="1">';document.body.appendChild(d);
+  try{var go=function(s,n){el('tfS').value=s;el('tfN').value=n;_feeFill('tfB','tfS','tfN');return el('tfB').value;};
+    out.one=go('MES','1');out.three=go('MNQ','3');out.es=go('ES','1');el('tfB').value='4';el('tfB').dataset.auto='0';out.typed=go('MES','3');
+    out.left='M2K '+getFee('M2K')+', MGC '+getFee('MGC');out.saved=JSON.stringify(_feesRoundTrip({MES:0.95,MNQ:1.2,M2K:0.95}));
+  }finally{d.remove();instrumentFees=had;}return out;})()'''
+
+
 def cash_case():
     import json
     nohdr = 'Transaction ID,Timestamp,Date,Delta,Amount,Cash Change Type,Currency,Contract'
@@ -478,6 +488,7 @@ def cash_case():
         writes=0;r=await imp('day');out.again=fees()+', '+writes+' writes, '+r.feeUpdates.length+' shown';
         start([T('typed','A1',1,3.33),T('stmt','A1',1,1.90,{feeFromCash:true}),T('column','A1',1,1.90,{feeFromCsv:true}),T('auto','A1',1,1.90)]);
         await imp('day');out.own=fees();
+        start([T('half','A1',1,0.95),T('auto','A1',1,1.90)]);await imp('day');out.oldDefault=fees();
         start([T('mine','A1',1,1.90),T('nobody',null,1,1.90)]);r=await imp('day');out.unknown=fees();out.unknownNote=note(r);
         start([T('mine','A1',1,1.90)]);r=await imp('noacct');out.noFileAcct=fees();out.noFileNote=note(r);
         start([T('a','A1',1,1.90),T('b','B2',1,1.90)]);r=await imp('two');out.twoAccounts=fees();out.twoNote=note(r);
@@ -503,6 +514,7 @@ def cash_case():
         'shared': 'one 2.00, three 6.00, stock 0.50, other 1.90', 'sharedNote': '', 'net': 24.0, 'writes': 2,
         'again': 'one 2.00, three 6.00, stock 0.50, other 1.90, 0 writes, 0 shown',
         'own': 'typed 3.33, stmt 1.90, column 1.90, auto 2.00',
+        'oldDefault': 'half 4.00, auto 4.00',
         'unknown': 'mine 1.90, nobody 1.90', 'unknownNote': '2026-04-07 shown',
         'noFileAcct': 'mine 1.90', 'noFileNote': 'file  shown', 'dayBefore': 'mon 1.90', 'keptNote': 'The fees of account A1 on 2026-04-08 are kept for later: your journal has no futures trade of this account dated that day. shown', 'keptThen': '', 'dayAfter': 'mon 1.90, new1 4.00, new2 4.00',
         'deleted': 4.0, 'fileFee': 'new1 1.90', 'gross': '10 6', 'otherName': 'mine 1.90 said',
@@ -564,6 +576,9 @@ def build_cases():
          'opts': {'tz': 'America/New_York'}, 'expect': 'feesize', 'q': 3, 'truth': truth(FEE_ROWS)},
         w131_case(),
         cash_case(),
+        {'name': 'typed-trade-fee', 'kind': 'expr', 'expect': 'expr', 'js': TYPED_FEE_JS,
+         'want': {'one': '1.88', 'three': '5.64', 'typed': '4', 'es': '4.3', 'left': 'M2K 0.95, MGC 0.95',
+                  'saved': '{"MES":1.88,"MNQ":1.2,"M2K":0.95}'}},
         {'name': 'root-table', 'kind': 'roots', 'inputs': list(ROOTS), 'expect': 'roots'},
         # --- PDF statement vs the journal: match one-to-one, never rewrite (3.80 over 2 contracts) ---
         {'name': 'pdf-scaleout-legs', 'kind': 'pdf', 'opts': {'tz': 'auto'}, 'expect': 'recon',
