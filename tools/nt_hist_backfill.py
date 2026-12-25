@@ -166,6 +166,13 @@ def write_req(name, fields):
     os.replace(tmp, os.path.join(qdir(), name + ".req"))
 
 
+def _refused(sym, frm, to, ohlc_dir):
+    """Every hour of the stretch was refused before: asking again gives the same answer. The 3-day window moves, so without
+    this one night was asked for again under a new name at every pass (26 names for the night of 20 December)."""
+    no = set(_tool("repair_10s_from_replay").refused_hours(ohlc_dir)["hours"].get(sym, []))
+    return bool(no) and all(h in no for h in range(frm // 3600, (to - 2) // 3600 + 1))
+
+
 def requeue_stuck(now_ts=None, log=print):
     """Only with NinjaTrader closed: a request it was working on stays '.running' for ever. Put back in the queue."""
     now_ts = now_ts or int(dt.datetime.now(dt.timezone.utc).timestamp())
@@ -189,7 +196,7 @@ def queue(now_ts=None, ohlc_dir=None, dry_run=False, log=print, adds_up=False):
                 continue                                            # no bars of ours after it yet: the next pass asks
             for at, frm, to, contract in pieces(sym, first, last, kind, now_ts):       # rows are END-stamped: from first - 10
                 name = f"{sym}_{dt.datetime.fromtimestamp(at, dt.timezone.utc):%Y%m%dT%H%M}_{n}{NAME_TAG}"
-                if _already(name):
+                if _already(name) or _refused(sym, at, min(to, last), ohlc_dir):
                     continue
                 fields = {"instrument": contract, "kind": "ticks10s", "from": _iso(frm), "to": _iso(to), "hours": ETH_HOURS,
                           "out": os.path.join(ohlc_dir, "replay", f"{name}_backfill.csv"), "sym": sym}
@@ -275,7 +282,7 @@ def deep(now_ts=None, ohlc_dir=None, since=DEEP_SINCE, max_new=DEEP_PER_CALL, dr
         # for too, but an empty answer to it never counts towards the history floor
         for at, frm, to, contract in pieces(sym, first, last, kind, now_ts):
             name = f"{sym}_{dt.datetime.fromtimestamp(at, dt.timezone.utc):%Y%m%dT%H%M}_{n}{'_gap' if kind == 'gap' else ''}{DEEP_TAG}"
-            if _already(name):
+            if _already(name) or _refused(sym, at, min(to, last), ohlc_dir):
                 continue
             fields = {"instrument": contract, "kind": "ticks10s", "from": _iso(frm), "to": _iso(to),
                       "hours": ETH_HOURS, "out": os.path.join(ohlc_dir, "replay", f"{name}_backfill.csv"), "sym": sym}

@@ -203,49 +203,75 @@ HOUR_MIN_BARS, HOUR_MIN_SHARE = 10, 0.6
 
 
 def check_hour(parsed, sidecar):
-    """Refuse the whole answer when in any clock hour its volumes are not those of our bars at the same times. An answer one
-    hour off passes every rule for a single row on 3 to 4 % of the bars by chance, and where nothing traded with us its bars
-    were added: 87 NQ rows up to 144 points off (20 December 2026), 361 NQ rows of the other contract (13 to 15 September).
-    By the hour, because an answer can be half right (22 December: 69 %). All 407 answers from June to 24 December 2026: 3,032
-    right hours of 10 bars and more had our volume on 82 to 100 % of them, 160 wrong ones on 0 to 42 %."""
-    hours = {}
+    """(sidecar without the hours that are not ours, their bars' hours, words). An answer one hour off, or of the other
+    contract, passes every rule for a single row on 3 to 4 % of the bars by chance, and where nothing traded with us its bars
+    were added: 87 NQ rows up to 144 points off (20 December 2026), 499 of the old contract (11 December).
+    All 407 answers from June to 24 December 2026, hours of 10 shared bars and more: 3,032 right ones had our volume on 82 to
+    100 % of the bars, 160 wrong ones on 0 to 42 %. With a wrong hour in the answer only the hours that proved right are taken.
+    Without one hour to judge by, nothing is added. Raises OtherHour when no hour is right."""
+    ours, hours = set(), {}
     for p in parsed:
-        if p is not None and p["v"] > 0 and p["t"] in sidecar:
+        if p is None:
+            continue
+        ours.add(p["t"])
+        if p["v"] > 0 and p["t"] in sidecar:
             h = hours.setdefault((p["t"] - 1) // 3600, [0, 0])
             h[0] += 1
             h[1] += abs(sidecar[p["t"]]["v"] - p["v"]) <= RECOUNT_TOL * p["v"]
-    bad = [(h, n, k) for h, (n, k) in sorted(hours.items()) if n >= HOUR_MIN_BARS and k < HOUR_MIN_SHARE * n]
-    if bad:
-        h, n, k = bad[0]
-        e = OtherHour(f"{len(bad)} of {len(hours)} hours are from another hour or another contract - the hour from {_et_str(h * 3600)}: "
-                      f"only {k} of {n} shared bars have our volume")
-        e.first = h * 3600
+    judged = {h: k >= HOUR_MIN_SHARE * n for h, (n, k) in hours.items() if n >= HOUR_MIN_BARS}
+    if all(judged.values()):
+        return (sidecar if judged else {t: b for t, b in sidecar.items() if t in ours}), [], ""
+    kept = {t: b for t, b in sidecar.items() if judged.get((t - 1) // 3600)}
+    out = sorted({(t - 1) // 3600 for t in sidecar} - {h for h, ok in judged.items() if ok})
+    h = min(h for h, ok in judged.items() if not ok)
+    words = (f"{len(out)} of {len(out) + sum(judged.values())} hours are from another hour or another contract, the first from "
+             f"{_et_str(h * 3600)}: only {hours[h][1]} of {hours[h][0]} shared bars have our volume")
+    if not kept:
+        e = OtherHour(words)
+        e.hours = out
         raise e
+    return kept, out, words
 
 
-def tell_refused(sym, e, ohlc_dir, post=None):
-    """One line in MANAGER's inbox for each market and day. True when it is there (now or since an earlier run)."""
-    key, state = f"{sym} {_et_str(e.first)[:10]}", os.path.join(ohlc_dir, "replay", "refused_told.json")
+REFUSED_FILE = "refused_hours.json"       # in <ohlc-dir>/replay: {"told": ["NQ 2026-12-21", ...], "hours": {"NQ": [epoch hour, ...]}}
+
+
+def refused_hours(ohlc_dir):
     try:
-        with open(state, encoding="utf-8") as f:
-            told = json.load(f)
-    except (OSError, ValueError):
-        told = []
-    if key in told:
-        return True
+        with open(os.path.join(ohlc_dir, "replay", REFUSED_FILE), encoding="utf-8") as f:
+            d = json.load(f)
+        return {"told": list(d["told"]), "hours": dict(d["hours"])}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {"told": [], "hours": {}}
+
+
+def note_refused(sym, hours, words, ohlc_dir, post=None):
+    """Keep the refused hours, so that nobody asks for them again (NinjaTrader gives the same again), and put one line in
+    MANAGER's inbox for each market and session day. True when the inbox has it, now or since an earlier run."""
+    d = refused_hours(ohlc_dir)
+    day = lambda h: _et_str(h * 3600 + 6 * 3600)[:10]                          # 18:00 starts the next session day
+    new = sorted({f"{sym} {day(h)}" for h in hours} - set(d["told"]))
+    d["hours"][sym] = sorted(set(d["hours"].get(sym, [])) | set(hours))
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    ok = True
     try:
-        rc = (post or subprocess.run)([sys.executable, os.path.join(root, "tools", "chat_inbox.py"), "post", "MANAGER", "--from",
-                                       "repair_10s", f"10-second bars {key}: NinjaTrader's answer REFUSED, nothing written. {e}. "
-                                       "Our rows stay as they are. No action needed."], cwd=root, timeout=60, capture_output=True).returncode
-        if rc:
-            return False
-        with open(state + ".tmp", "w", encoding="utf-8") as f:
-            json.dump(told + [key], f)
-        os.replace(state + ".tmp", state)
-        return True
+        if new:
+            ok = not (post or subprocess.run)(
+                [sys.executable, os.path.join(root, "tools", "chat_inbox.py"), "post", "MANAGER", "--from", "repair_10s",
+                 f"10-second bars {', '.join(new)}: NinjaTrader's answer REFUSED. {words}. Those hours stay as they are, "
+                 "without an added bar and without buy / sell. No action needed."],
+                cwd=root, timeout=60, capture_output=True).returncode
+            d["told"] += new if ok else []
     except Exception:
+        ok = False
+    try:
+        p = os.path.join(ohlc_dir, "replay", REFUSED_FILE)
+        with open(p + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(d, f)
+        os.replace(p + ".tmp", p)
+    except OSError:
         return False
+    return ok
 
 
 LOCK_WAIT_SEC = 120
@@ -297,13 +323,13 @@ def merge_bytes(raw, sidecar, max_price_diff_pct=DEFAULT_MAX_PRICE_DIFF_PCT, max
     if any(b < a for a, b in zip(times, times[1:])):
         raise Refused("master is not sorted by time - fix it first (inserting into it would be a guess)")
     present = set(times)
-    check_hour(parsed, sidecar)
+    sidecar, refused, words = check_hour(parsed, sidecar)
 
     st = {"master_rows": sum(1 for ln in rows if ln.strip()), "sidecar_bars": len(sidecar),
           "repaired": 0, "recounted": 0, "inserted": 0, "inserted_unknown_flow": 0, "skip_no_ticks": 0,
           "skip_price": 0, "skip_has_flow": 0, "still_off": 0, "repaired_times": [], "inserted_times": [],
           "vol_sum": 0.0, "flow_sum": 0.0, "reach": min(sidecar) if sidecar else None,
-          "sidecar_last": max(sidecar) if sidecar else None, "healed": 0}
+          "sidecar_last": max(sidecar) if sidecar else None, "healed": 0, "refused": refused, "refused_words": words}
 
     out = [None] * len(rows)
     for i, (ln, p) in enumerate(zip(rows, parsed)):
@@ -422,7 +448,7 @@ def _backup(path, raw, backup_dir):
     first = {}                                               # and the first of each of the last three days: the way back
     for p in old:
         first.setdefault(p.rsplit(".pre-repair-", 1)[1][:8], p)
-    keep = set(old[-KEEP_BACKUPS:]) | {first[d] for d in sorted(first)[-3:]}
+    keep = {bak} | set(old[-KEEP_BACKUPS:]) | {first[d] for d in sorted(first)[-3:]}
     for stale in [p for p in old if p not in keep]:
         try:
             os.remove(stale)
@@ -602,6 +628,8 @@ def summarize(sym, st, side_bad, dry_run, sidecar_path):
              f"{st['skip_price']:,} price mismatch")
     if st["still_off"]:
         L.append(f"  still not the volume: {st['still_off']:,} bars, the answer does not fit them either")
+    if st["refused"]:
+        L.append(f"  REFUSED: {st['refused_words']}")
     if st["repaired"] and st["vol_sum"]:
         L.append(f"  repaired flow / volume: {st['flow_sum'] / st['vol_sum']:.2f} (1.00 = every contract classified)")
     if st.get("healed"):
@@ -656,16 +684,19 @@ def main(argv=None):
                          os.path.join(replay, f"{sym}_{PERIOD}_replay.csv")))
     rc = 0
     for sym, master, side in jobs:
+        here = os.path.dirname(os.path.abspath(master))
+        # A trial on a copy elsewhere tells nobody. Without the line in the inbox the answer stays open (2) for the next run.
+        real = not a.dry_run and os.path.normcase(here) == os.path.normcase(os.path.abspath(DEFAULT_OHLC_DIR))
         try:
-            run_one(sym, master, side, a.dry_run, a.backup_dir or os.path.join(os.path.dirname(os.path.abspath(master)), "_backups"),
-                    a.max_price_diff_pct, a.max_insert)
+            st = run_one(sym, master, side, a.dry_run, a.backup_dir or os.path.join(here, "_backups"), a.max_price_diff_pct, a.max_insert)
+            if real and st.get("refused") and not note_refused(sym[:2], st["refused"], st["refused_words"], here):
+                rc = max(rc, 2)
+        except OtherHour as e:
+            print(f"{sym}: REFUSED - {e}", file=sys.stderr)
+            rc = max(rc, 2 if real and not note_refused(sym[:2], e.hours, str(e), here) else 4)
         except Refused as e:
             print(f"{sym}: REFUSED - {e}", file=sys.stderr)
-            # 4 = final. Without the line in the inbox it stays open for the next run. A copy elsewhere tells nobody.
-            here = os.path.dirname(os.path.abspath(master))
-            final = isinstance(e, OtherHour) and (a.dry_run or os.path.normcase(here) != os.path.normcase(os.path.abspath(DEFAULT_OHLC_DIR))
-                                                  or tell_refused(sym[:2], e, here))
-            rc = max(rc, 4 if final else 2)
+            rc = max(rc, 2)
         except BadInput as e:
             print(f"{sym}: {e}", file=sys.stderr)
             rc = max(rc, 3)

@@ -51,6 +51,13 @@ def paths(tmp_path, monkeypatch):
     return d / "NQ_10s.csv", d / "replay" / "NQ_10s_replay.csv", d / "_backups"
 
 
+@pytest.fixture
+def every_hour_right(monkeypatch):
+    """For the tests of how a row goes in: files of a handful of rows, too few to judge an hour by."""
+    monkeypatch.setattr(R, "HOUR_MIN_BARS", 1)
+    monkeypatch.setattr(R, "HOUR_MIN_SHARE", 0)
+
+
 def _run(master, side, backups, **kw):
     s, bad = R.read_sidecar(str(side))
     return R.update_file(str(master), s, str(backups), sleep=lambda *_: None, **kw)
@@ -136,11 +143,13 @@ def test_sidecar_bar_without_ticks_repairs_nothing(paths):
     assert not backups.exists()                                    # no change -> no backup either
 
 
+@pytest.mark.usefixtures("every_hour_right")
 def test_inserts_missing_bars_in_time_order(paths):
     master, side, backups = paths
     a, d = _row(0, delta=1, buy=3, sell=2, ticks=4, rt=1), _row(3, delta=1, buy=3, sell=2, ticks=4, rt=1)
     _write(master, [a, d])
-    _write(side, [_row(1, delta=2, buy=8, sell=6, ticks=9, rt=4),                 # traded, has ticks
+    _write(side, [_row(0, delta=1, buy=3, sell=2, ticks=4, rt=4),                 # a bar we have
+                  _row(1, delta=2, buy=8, sell=6, ticks=9, rt=4),                 # traded, has ticks
                   _row(2, delta=0, rt=4),                                         # traded, replay saw no tick
                   f"{T0 + 25},100,101,99,100.5,0,0,0,0,0,4\n",                    # zero volume: a real zero
                   _row(4, delta=-1, buy=4, sell=5, ticks=6, rt=4)])               # after the master's last bar
@@ -165,6 +174,7 @@ def test_never_deletes_and_keeps_malformed_lines(paths):
     assert "garbage,line" in after and after[2] == before[2]
 
 
+@pytest.mark.usefixtures("every_hour_right")
 def test_idempotent_second_run_changes_nothing(paths):
     master, side, backups = paths
     _write(master, [_row(0, rt=3), _row(2, rt=1, delta=1, buy=3, sell=2, ticks=4)])
@@ -177,6 +187,7 @@ def test_idempotent_second_run_changes_nothing(paths):
     assert master.read_bytes() == snap
 
 
+@pytest.mark.usefixtures("every_hour_right")
 def test_dry_run_writes_nothing(paths):
     master, side, backups = paths
     _write(master, [_row(0, rt=3)])
@@ -198,6 +209,7 @@ def test_backup_is_a_dated_copy_of_the_original(paths):
     assert open(st["backup"], "rb").read() == orig
 
 
+@pytest.mark.usefixtures("every_hour_right")
 def test_crlf_master_keeps_crlf(paths):
     master, side, backups = paths
     _write(master, [_row(0, rt=3)], eol="\r\n")
@@ -224,6 +236,7 @@ def test_refuses_when_the_result_would_have_fewer_rows(paths, monkeypatch):
     assert not os.path.exists(str(master) + ".repair.tmp")
 
 
+@pytest.mark.usefixtures("every_hour_right")
 def test_refuses_unsorted_master_and_runaway_insert(paths):
     master, side, backups = paths
     _write(master, [_row(2, rt=1, delta=1, buy=3, sell=2, ticks=4), _row(1, rt=1, delta=1, buy=3, sell=2, ticks=4)])
@@ -231,7 +244,7 @@ def test_refuses_unsorted_master_and_runaway_insert(paths):
     with pytest.raises(R.Refused):
         _run(master, side, backups)
     _write(master, [_row(0, rt=1, delta=1, buy=3, sell=2, ticks=4)])
-    _write(side, [_row(i, delta=6, buy=13, sell=7, ticks=21, rt=4) for i in range(1, 6)])
+    _write(side, [_row(i, delta=6, buy=13, sell=7, ticks=21, rt=4) for i in range(6)])
     with pytest.raises(R.Refused):
         _run(master, side, backups, max_insert=3)
 
@@ -310,6 +323,7 @@ def test_bad_sidecar_header_is_rejected(paths):
         R.read_sidecar(str(side))
 
 
+@pytest.mark.usefixtures("every_hour_right")
 def test_summary_reports_counts_reach_and_et(paths):
     master, side, backups = paths
     t_edt = 1_790_900_000                                        # inside US daylight time
@@ -428,16 +442,28 @@ def test_a_quiet_night_one_hour_off_is_refused(paths):
         _run(master, side, backups)
 
 
-def test_an_answer_that_is_half_right_is_refused_too(paths):
-    """The ES chart replay of 22 December 2026: seven hours one hour off, sixteen right, 69 % in all."""
+def test_of_an_answer_that_is_half_right_only_the_right_hours_are_taken(paths):
+    """The ES chart replay of 22 December 2026: thirteen hours one hour off, twenty-six right."""
     master, side, backups = paths
-    n = 1440                                                                # four hours, the first one wrong
-    _write(master, _night(n))
-    _write(side, _answer(n=300, shift=40) + _answer(n=n, first=300))
-    before = master.read_bytes()
-    with pytest.raises(R.OtherHour, match="1 of"):
-        _run(master, side, backups)
-    assert master.read_bytes() == before
+    n = 1440                                                                # 20:13 to 00:13, the first 47 minutes wrong
+    cut = 281                                                               # the first bar after 21:00:00
+    gone = {100, 101, 700, 701}                                             # bars we do not have
+    _write(master, [r for i, r in enumerate(_night(n)) if i not in gone])
+    _write(side, _answer(n=cut, shift=40) + _answer(n=n, first=cut))
+    st = _run(master, side, backups)
+    rows = master.read_text().splitlines()[1:]
+    assert st["refused"] == [T0 // 3600] and "1 of 5 hours" in st["refused_words"]
+    assert len(rows) == n - 2 and st["inserted"] == 2                       # 700 and 701 came in, 100 and 101 did not
+    assert not any(r.endswith(",4") for r in rows[:cut - 2]) and all(r.endswith(",4") for r in rows[cut - 2:])
+
+
+def test_without_one_hour_to_judge_by_nothing_is_added(paths):
+    """10 and 11 September 2026: a hole asked for on the other contract shared two bars with us, and 1,443 bars came in."""
+    master, side, backups = paths
+    _write(master, [_row(0), _row(300)])
+    _write(side, [_row(i, buy=20, ticks=1, rt=4, close=101) for i in range(301)])
+    st = _run(master, side, backups)
+    assert st["inserted"] == 0 and len(master.read_text().splitlines()) == 3
 
 
 def test_a_refused_answer_is_told_once_for_each_market_and_day(paths, monkeypatch, capsys):
@@ -455,8 +481,9 @@ def test_a_refused_answer_is_told_once_for_each_market_and_day(paths, monkeypatc
     assert R.main(argv) == 2 and len(sent) == 1                             # the inbox did not take it: open for the next run
     rc[0] = 0
     assert R.main(argv) == 4 and R.main(argv) == 4 and len(sent) == 2       # told once
+    assert R.refused_hours(str(master.parent))["hours"]["NQ"] == [T0 // 3600, T0 // 3600 + 1]
     assert sent[1][2:6] == ["post", "MANAGER", "--from", "repair_10s"]
-    assert "NQ 2026-10-01" in sent[1][6] and "REFUSED" in sent[1][6] and "No action needed" in sent[1][6]
+    assert "NQ 2026-10-02" in sent[1][6] and "REFUSED" in sent[1][6] and "No action needed" in sent[1][6]
 
 
 def test_two_processes_that_repair_the_same_file_lose_nothing(paths, tmp_path):

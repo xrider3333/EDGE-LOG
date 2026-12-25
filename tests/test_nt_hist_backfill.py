@@ -228,3 +228,21 @@ def test_the_scan_does_not_grow_the_search_path(tmp_path):
     before = len(sys.path)
     assert all(H._miscounted({"rt": "1"}, H._tool("repair_10s_from_replay").ADDS_UP_SINCE + 10, 5.0, 10.0) for _ in range(50))
     assert len(sys.path) == before
+
+
+def test_hours_that_were_refused_are_not_asked_for_again_under_a_new_name(tmp_path, monkeypatch):
+    """The 3-day window cuts the night shorter at every pass, and each piece had a new name."""
+    monkeypatch.setattr(H, "EL", str(tmp_path))
+    a = _ny("2026-12-20T18:00:10")
+    d = _capture(tmp_path, [_row(a + 10 * i, 5, 0, 3) for i in range(3 * 360 + 60)])           # 18:00 to 21:10, no split
+    R = H._tool("repair_10s_from_replay")
+    monkeypatch.setattr(R.subprocess, "run", lambda *a, **k: type("P", (), {"returncode": 0}))
+    (d / "replay").mkdir()
+    ask = lambda now: H.queue(now_ts=now, ohlc_dir=str(d), dry_run=True, log=lambda m: None)
+    first = ask(a + 86400)
+    assert len(first) == 1
+    R.note_refused("NQ", [a // 3600 + k for k in range(3)], "words", str(d))
+    assert len(ask(a + 86400)) == 1                                        # 21:00 to 21:10 was not refused
+    R.note_refused("NQ", [a // 3600 + 3], "words", str(d))
+    assert ask(a + 86400) == [] and ask(a + 3 * 86400 + 1800) == []
+    assert H.deep(now_ts=a + 9 * 86400, ohlc_dir=str(d), dry_run=True, log=lambda m: None) == []
