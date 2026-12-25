@@ -57,3 +57,4 @@ Your call 10-12: no new data for now. Options kept: CME futures ~$199 (trend, 40
 - 2026-12-21: board changed to [done] NOT NOW
 - 2026-12-22: board changed to [done] NOT NOW
 - 2026-12-23: board changed to [done] NOT NOW
+- 2026-12-24: board changed to [done] NOT NOW

@@ -57,3 +57,4 @@ Chart fills 90% of the window, volume underneath, OHLCV readout + crosshair, ent
 - 2026-12-21: board changed to [done] LIVE v73.1215
 - 2026-12-22: board changed to [done] LIVE v73.1215
 - 2026-12-23: board changed to [done] LIVE v73.1215
+- 2026-12-24: board changed to [done] LIVE v73.1215
