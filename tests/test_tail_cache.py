@@ -1178,6 +1178,46 @@ def _v_same_cold(r_cold):
         assert fh.read() == mine, "this cold run differs from the stored cold run on the same code"
 
 
+# Measured 2026-12-24 on a busy PC, one cold call = 206 s: ~110 s fitting full-size forests (surrogate
+# bake-off, ML gate, keel) and ~90 s waiting for the disk (trial_cache opens, syncs and closes the DB for
+# each of ~395 rows). Neither is what these tests compare, so both are made small HERE only: 20 trees a
+# model, and no disk sync for the throw-away DB. Every model is still fitted, every row still written and
+# read back through the real code, every saved number still compared.
+_V_TREES = 20
+
+
+def _v_quick(monkeypatch):
+    """Cap every tree model at _V_TREES and drop the DB's disk sync. -> list that grows with each fit."""
+    from sklearn.ensemble import _forest
+    fits = []
+
+    def _capped(real_fit):
+        def fit(self, *a, **k):
+            self.n_estimators = min(self.n_estimators or _V_TREES, _V_TREES)
+            fits.append(type(self).__name__)
+            return real_fit(self, *a, **k)
+        return fit
+
+    monkeypatch.setattr(_forest.BaseForest, "fit", _capped(_forest.BaseForest.fit))
+    try:
+        import xgboost
+    except ImportError:
+        pass
+    else:
+        for cls in (xgboost.XGBRegressor, xgboost.XGBClassifier):
+            monkeypatch.setattr(cls, "fit", _capped(cls.fit))
+
+    real_conn = TC._conn
+
+    def _conn(*a, **k):
+        c = real_conn(*a, **k)
+        c.execute("PRAGMA synchronous=OFF")
+        return c
+
+    monkeypatch.setattr(TC, "_conn", _conn)
+    return fits
+
+
 def _v_end_to_end(tmp_path, monkeypatch):
     """-> (call, tags): call() is one whole run_validate on Auto-Validate's Stage A settings;
     tags collects the tag of every cache key it makes."""
@@ -1197,7 +1237,15 @@ def _v_end_to_end(tmp_path, monkeypatch):
         return real_make_key(ctx, params, a, b, tag=tag)
 
     monkeypatch.setattr(TC, "make_key", _spy)
-    return (lambda: validate_mod.run_validate(strat_path, **kw)), tags
+    fits = _v_quick(monkeypatch)
+
+    def call():
+        fits.clear()
+        res = validate_mod.run_validate(strat_path, **kw)
+        assert len(fits) > 40, "the tree models no longer pass through the cap (or no longer run)"
+        return res
+
+    return call, tags
 
 
 def _v_strip(r):
