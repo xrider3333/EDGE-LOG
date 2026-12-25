@@ -64,6 +64,7 @@ another hour (nothing written; asking again does not help).
 Stdlib only.
 """
 import argparse
+import bisect
 import contextlib
 import datetime as dt
 import glob
@@ -258,6 +259,21 @@ def check_hour(parsed, sidecar):
     return kept, again, words
 
 
+def beside_other_prices(parsed, sidecar, max_pct):
+    """-> f(t): is this bar of the answer, missing with us, beside bars that trade at another price with us? The hour in which
+    the recorder starts on the new contract holds both: rows rebuilt on the old one (they carry the hour) and live rows of the
+    new one, 1 % away. On 11 December 2026 the bars missing between the live rows went in 270 points off. Asked are the three
+    nearest bars on each side that traded with us and are in the answer too: most of them have to agree, on both sides."""
+    near = [(p["t"], abs(p["c"] - sidecar[p["t"]]["c"]) <= max(abs(p["c"]), 1.0) * max_pct / 100.0)
+            for p in parsed if p is not None and p["v"] > 0 and p["t"] in sidecar]
+    times = [t for t, _ in near]
+
+    def other(t):
+        i = bisect.bisect_left(times, t)
+        return any(side and 2 * sum(ok for _, ok in side) <= len(side) for side in (near[max(0, i - 3):i], near[i:i + 3]))
+    return other
+
+
 REFUSED_FILE = "refused_hours.json"       # in <ohlc-dir>/replay: {"told": ["NQ 2026-12-21", ...], "hours": {"NQ": [epoch hour, ...]}}
 
 
@@ -271,9 +287,10 @@ def refused_hours(ohlc_dir):
         return {"told": [], "hours": {}}
 
 
-def note_refused(sym, hours, words, ohlc_dir, post=None):
+def note_refused(sym, hours, words, ohlc_dir, post=None, remember=True):
     """Keep the refused hours, so that nobody asks for them again (NinjaTrader gives the same again), and put one line in
-    MANAGER's inbox for each market and session day. True when the inbox has it, now or since an earlier run."""
+    MANAGER's inbox for each market and session day. True when the inbox has it, now or since an earlier run.
+    remember=False for the reload of a chart: it may hold the old contract where a request for the new one is still right."""
     p = os.path.join(ohlc_dir, "replay", REFUSED_FILE)
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     day = lambda h: _et_str(h * 3600 + 6 * 3600)[:10]                          # 18:00 starts the next session day
@@ -282,7 +299,8 @@ def note_refused(sym, hours, words, ohlc_dir, post=None):
             d = refused_hours(ohlc_dir)
             had = json.dumps(d)
             new = sorted({f"{sym} {day(h)}" for h in hours} - set(d["told"]))
-            d["hours"][sym] = sorted(set(d["hours"].get(sym, [])) | set(hours))
+            if remember:
+                d["hours"][sym] = sorted(set(d["hours"].get(sym, [])) | set(hours))
             ok = True
             if new:
                 try:
@@ -356,6 +374,7 @@ def merge_bytes(raw, sidecar, max_price_diff_pct=DEFAULT_MAX_PRICE_DIFF_PCT, max
         raise Refused("master is not sorted by time - fix it first (inserting into it would be a guess)")
     present = set(times)
     whole = len(sidecar)
+    other_price = beside_other_prices(parsed, sidecar, max_price_diff_pct)
     sidecar, refused, words = check_hour(parsed, sidecar)
 
     st = {"master_rows": sum(1 for ln in rows if ln.strip()), "sidecar_bars": len(sidecar),
@@ -363,7 +382,7 @@ def merge_bytes(raw, sidecar, max_price_diff_pct=DEFAULT_MAX_PRICE_DIFF_PCT, max
           "skip_price": 0, "skip_has_flow": 0, "still_off": 0, "repaired_times": [], "inserted_times": [],
           "vol_sum": 0.0, "flow_sum": 0.0, "reach": min(sidecar) if sidecar else None,
           "sidecar_last": max(sidecar) if sidecar else None, "healed": 0, "refused": refused, "refused_words": words,
-          "left_out": 0 if refused else whole - len(sidecar)}
+          "left_out": 0 if refused else whole - len(sidecar), "other_price": 0}
 
     out = [None] * len(rows)
     for i, (ln, p) in enumerate(zip(rows, parsed)):
@@ -406,6 +425,9 @@ def merge_bytes(raw, sidecar, max_price_diff_pct=DEFAULT_MAX_PRICE_DIFF_PCT, max
     new_rows = []
     for t in sorted(sidecar):
         if t in present:
+            continue
+        if other_price(t):
+            st["other_price"] += 1
             continue
         s = sidecar[t]
         if _has_ticks(s) or s["v"] == 0:
@@ -664,6 +686,8 @@ def summarize(sym, st, side_bad, dry_run, sidecar_path):
                 if st["inserted_times"] else ""))
     if st["inserted_unproven"]:
         L.append(f"  {st['inserted_unproven']:,} of them in hours with nothing of ours to compare: the hours beside them were right")
+    if st["other_price"]:
+        L.append(f"  {st['other_price']:,} bars NOT added: our bars beside them trade at another price (another contract)")
     if st["left_out"]:
         L.append(f"  {st['left_out']:,} bars NOT added: no hour of this answer has {HOUR_MIN_BARS} bars of ours to judge it by")
     L.append(f"  left alone: {st['skip_has_flow']:,} already carry buy/sell, {st['skip_no_ticks']:,} replay bars had no ticks, "
@@ -731,11 +755,12 @@ def main(argv=None):
         real = not a.dry_run and os.path.normcase(here) == os.path.normcase(os.path.abspath(DEFAULT_OHLC_DIR))
         try:
             st = run_one(sym, master, side, a.dry_run, a.backup_dir or os.path.join(here, "_backups"), a.max_price_diff_pct, a.max_insert)
-            if real and st.get("refused") and not note_refused(sym[:2], st["refused"], st["refused_words"], here):
+            if real and st.get("refused") and not note_refused(sym[:2], st["refused"], st["refused_words"], here,
+                                                                  remember=bool(a.sidecar)):
                 rc = max(rc, 2)
         except OtherHour as e:
             print(f"{sym}: REFUSED - {e}")              # stdout: the watchdog stops at a line on stderr, before the next market
-            rc = max(rc, 2 if real and not note_refused(sym[:2], e.hours, str(e), here) else 4)
+            rc = max(rc, 2 if real and not note_refused(sym[:2], e.hours, str(e), here, remember=bool(a.sidecar)) else 4)
         except Refused as e:
             print(f"{sym}: REFUSED - {e}")
             rc = max(rc, 2)

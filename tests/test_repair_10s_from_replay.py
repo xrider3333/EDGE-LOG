@@ -490,6 +490,30 @@ def test_a_missing_night_that_came_one_hour_early_stays_out(paths):
     assert "in hours with nothing of ours to compare" in R.summarize("NQ", st, 0, False, str(side))
 
 
+def test_bars_missing_between_live_rows_of_the_other_contract_stay_out(paths):
+    """11 December 2026, 08:34: the recorder started on the new contract. The rows before it, rebuilt on the old one, carry the
+    hour; the bars missing between the live rows after it went in at the old contract's price, 1 % away."""
+    master, side, backups = paths
+    start, n = 205, 260                                                     # 20:47 ... the rest of the hour is live
+    missing = {50, 51, 230, 231, 232, 255}
+    _write(master, [_row(i, vol=_vol(i), rt=3) if i < start else _row(i, vol=_vol(i) * 3 + 7, close=101.5, buy=1, rt=1)
+                    for i in range(n) if i not in missing])
+    _write(side, [_row(i, vol=_vol(i), buy=_vol(i), ticks=1, rt=4) for i in range(n)])
+    st = _run(master, side, backups)
+    assert not st["refused"] and st["repaired"] == start - 2                # the rebuilt rows get their split
+    assert st["inserted_times"] == [T0 + 500, T0 + 510] and st["other_price"] == 4
+    assert "trade at another price" in R.summarize("NQ", st, 0, False, str(side))
+
+
+def test_one_bar_of_ours_with_an_odd_close_does_not_keep_its_neighbours_out(paths):
+    """Our last row before a hole is often cut off in the middle, so its close differs."""
+    master, side, backups = paths
+    _write(master, [_row(i, vol=_vol(i), close=101.5 if i == 99 else 100.5) for i in range(260) if not 100 <= i < 150])
+    _write(side, [_row(i, vol=_vol(i), buy=_vol(i), ticks=1, rt=4) for i in range(260)])
+    st = _run(master, side, backups)
+    assert st["inserted"] == 50 and st["other_price"] == 0
+
+
 def test_an_hour_twice_does_not_matter_where_our_own_rows_prove_every_hour(paths):
     master, side, backups = paths
     lull = lambda i: 1 + i % 2
@@ -547,6 +571,19 @@ def test_a_refused_answer_is_told_once_for_each_market_and_day(paths, monkeypatc
     assert R.refused_hours(str(master.parent))["hours"]["NQ"] == [T0 // 3600, T0 // 3600 + 1]
     assert sent[1][2:6] == ["post", "MANAGER", "--from", "repair_10s"]
     assert "NQ 2026-10-02" in sent[1][6] and "REFUSED" in sent[1][6] and "No action needed" in sent[1][6]
+
+
+def test_a_refused_chart_reload_is_told_but_its_hours_may_still_be_asked_for(paths, monkeypatch, capsys):
+    """A chart that starts on the old contract is refused; the request for the right contract is still to be sent."""
+    master, side, backups = paths
+    _write(master, _night(400))
+    _write(side, _answer(n=400, shift=40))
+    _write(side.parent / "ES_10s_replay.csv", _answer(n=400))
+    sent = []
+    monkeypatch.setattr(R.subprocess, "run", lambda cmd, **k: sent.append(cmd) or type("P", (), {"returncode": 0}))
+    argv = ["--sym", "NQ", "--ohlc-dir", str(master.parent), "--backup-dir", str(backups)]
+    assert R.main(argv) == 4 and R.main(argv) == 4 and len(sent) == 1
+    assert not R.refused_hours(str(master.parent))["hours"].get("NQ")
 
 
 def test_two_processes_that_repair_the_same_file_lose_nothing(paths, tmp_path):

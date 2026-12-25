@@ -437,6 +437,23 @@ def test_main(notes, monkeypatch):
     assert D.main(["--commit"], now("2026-12-28 17:05")) == 1 and "MemoryError" in notes.lines[-1]
 
 
+def test_adjusted_copies_that_failed_are_built_the_next_evening(notes, monkeypatch):
+    """The six files are right by then, so nothing is written and nothing would have asked for the copies again."""
+    calls, ok = [], [False]
+    monkeypatch.setattr(D, "rebuild_adjusted", lambda ids: calls.append(set(ids)) or ok[0])
+    monkeypatch.setattr(D, "run", lambda days, commit: ([MON], {}, {1, 5}))
+    assert D.main(["--commit"], now("2026-12-28 17:05")) == 1 and "not finished" in notes.lines[-1]
+    monkeypatch.setattr(D, "run", lambda days, commit: ([], {}, set()))
+    assert D.main([], now("2026-12-29 17:05")) == 0 and len(calls) == 1                    # a dry run builds nothing
+    ok[0] = True
+    assert D.main(["--commit"], now("2026-12-29 17:05")) == 0 and calls[1:] == [{1, 5}]
+    assert D.main(["--commit"], now("2026-12-30 17:05")) == 0 and len(calls) == 2          # done: not again
+    monkeypatch.setattr(D, "run", lambda *a: (_ for _ in ()).throw(MemoryError()))
+    assert D.main(["--commit"], now("2026-12-30 17:06")) == 1
+    monkeypatch.setattr(D, "run", lambda days, commit: ([], {}, set()))
+    assert D.main(["--commit"], now("2026-12-30 17:07")) == 0 and calls[-1] == {"all"}
+
+
 def test_patch_keeps_every_other_byte(world):
     a = world.read(1)
     b = io.StringIO()

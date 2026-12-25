@@ -121,12 +121,12 @@ def _told():
     return t if isinstance(t, dict) else {}
 
 
-def _send(problem, action="tried again every evening for a week, after that the day stays Yahoo's"):
+def _send(problem, action="tried again every evening for a week, a day still refused then keeps Yahoo's prices"):
     """One line in MANAGER's inbox, which is read every turn; never the phone (the owner allowed that for two other cases
     only). True when the line is there."""
     try:
         rc = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "chat_inbox.py"), "post", "MANAGER", "--from",
-                             "nt_daily_splice", f"NQ daily NinjaTrader prices, Yahoo's kept: {problem}. No action needed: {action}."],
+                             "nt_daily_splice", f"NQ daily NinjaTrader prices, not finished: {problem}. No action needed: {action}."],
                             cwd=ROOT, timeout=60, capture_output=True).returncode
     except Exception as e:
         rc = type(e).__name__
@@ -472,6 +472,8 @@ def _filenames(ids, db=None):
 
 def rebuild_adjusted(ids):
     """The ADJ/FADJ twins of the files just written; a second try when a reader held one open."""
+    if "all" in ids:
+        ids = {m[0] for m in masters(os.path.join(ROOT, "optimizer_history.db"), os.path.join(ROOT, "augur_uploads")).values()}
     for _ in range(2):
         r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "build_adjusted_masters.py"), "--apply",
                             "--no-refresh", "--only", ",".join(_filenames(ids))], cwd=ROOT, capture_output=True,
@@ -498,13 +500,21 @@ def main(argv=None, now=None):
         return 0
     try:
         written, bad, ids = run(days, a.commit)
-        if ids and not rebuild_adjusted(ids):
-            bad.setdefault(days[-1], "the six files are done, their adjusted copies were not rebuilt")
+        if a.commit:
+            ids = set(ids) | set(_state().get("adj") or [])          # and what an earlier evening could not rebuild
+            if ids:
+                _keep(adj=sorted(ids, key=str))
+                if rebuild_adjusted(ids):
+                    _keep(adj=[])
+                else:
+                    bad.setdefault(days[-1], "the six files are done, their adjusted copies were not rebuilt")
     except TooLate:
         _log("the wait for still files ran into the morning: nothing done, the evening run does it")
         return 0
     except Exception as e:
         written, bad = [], {days[-1]: f"the daily step stopped with {type(e).__name__}; part of the files may be done"}
+        if a.commit:
+            _keep(adj=["all"])                       # which files were written is not known
         _log(f"STOPPED - {type(e).__name__}: {e}")
     _log(f"{'written' if a.commit else 'would write'}: {', '.join(written) or 'nothing new'}; "
          f"open: {', '.join(sorted(bad)) or 'none'}")

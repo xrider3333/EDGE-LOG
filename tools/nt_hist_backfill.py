@@ -175,11 +175,15 @@ def _refused(sym, frm, to, ohlc_dir):
 
 
 def requeue_stuck(now_ts=None, log=print):
-    """Only with NinjaTrader closed: a request it was working on stays '.running' for ever. Put back in the queue."""
+    """Only with NinjaTrader closed: a request it was working on stays '.running' for ever. Put back in the queue, once: a
+    request that never ends would hold up all the others each morning."""
     now_ts = now_ts or int(dt.datetime.now(dt.timezone.utc).timestamp())
     back = []
     for p in glob.glob(os.path.join(qdir(), "*.req.running")):
-        if _read_req(p).get("from", "") >= _iso(now_ts - (ADDS_UP_REACH_DAYS + 2) * 86400):    # older ones: no ticks left
+        once = p[:-len(".req.running")] + ".back"
+        if (_read_req(p).get("from", "") >= _iso(now_ts - (ADDS_UP_REACH_DAYS + 2) * 86400)    # older ones: no ticks left
+                and not os.path.exists(once)):
+            open(once, "w").close()
             os.replace(p, p[:-len(".running")])
             back.append(os.path.basename(p)[:-len(".req.running")])
             log(f"{back[-1]}: NinjaTrader was closed over it - back in the queue")
@@ -324,10 +328,13 @@ def merge(ohlc_dir=None, dry_run=False, log=print, run=None, stop=lambda: False)
             merged.update(json.load(open(state_p, encoding="utf-8")))         # what another pass has merged meanwhile
         except Exception:
             pass
-        os.makedirs(os.path.dirname(state_p), exist_ok=True)
-        with open(state_p + ".tmp", "w", encoding="utf-8") as f:
-            json.dump(sorted(merged), f, indent=1)
-        os.replace(state_p + ".tmp", state_p)
+        try:
+            os.makedirs(os.path.dirname(state_p), exist_ok=True)
+            with open(state_p + ".tmp", "w", encoding="utf-8") as f:
+                json.dump(sorted(merged), f, indent=1)
+            os.replace(state_p + ".tmp", state_p)
+        except OSError as e:                          # two passes at once: this answer is merged again, that changes nothing
+            log(f"{name}: merged, but not written down ({type(e).__name__})")
 
     if run is None:
         sys.path.insert(0, os.path.join(ROOT, "tools"))

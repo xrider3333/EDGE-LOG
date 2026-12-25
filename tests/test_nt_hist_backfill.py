@@ -249,7 +249,9 @@ def test_a_request_ninjatrader_was_closed_over_goes_back_in_the_queue(tmp_path, 
         H.write_req(name, {"kind": "ticks10s", "from": day})
         os.replace(os.path.join(H.qdir(), name + ".req"), os.path.join(H.qdir(), name + ".req.running"))
     assert H.requeue_stuck(now_ts=now, log=lambda m: None) == ["NQ_new_9_eth"]
-    assert sorted(os.listdir(H.qdir())) == ["NQ_new_9_eth.req", "NQ_old_9_eth.req.running"]
+    assert sorted(os.listdir(H.qdir())) == ["NQ_new_9_eth.back", "NQ_new_9_eth.req", "NQ_old_9_eth.req.running"]
+    os.replace(os.path.join(H.qdir(), "NQ_new_9_eth.req"), os.path.join(H.qdir(), "NQ_new_9_eth.req.running"))
+    assert H.requeue_stuck(now_ts=now, log=lambda m: None) == []            # it never ends: the others are not held up again
 
 
 def test_the_scan_does_not_grow_the_search_path(tmp_path):
