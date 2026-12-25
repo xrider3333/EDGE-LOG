@@ -2072,8 +2072,6 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
 /* board 183 round 2 (owner 11-25) item 2: the day readout above the chart is one nowrap strip, so a
    wide day (many strategies) used to push the whole row wider and the sidebar jumped as the mouse
    moved. It is clamped to its own column now and never changes the layout. */
-.lg-paper .lg-daily-strip{overflow:clip;contain:layout paint}
-.lg-paper .hm-daily-tip{max-width:100%;overflow:hidden}
 /* item 8: one step smaller again - ledger rows, sidebar rows, the stat numbers and the tab labels.
    Regular weight, low emphasis: the numbers carry the page. */
 .lg-paper .lg-tl-row,.lg-paper .lg-tl-row *{font-size:9.5px}
@@ -2156,8 +2154,45 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
 .lg-cal-cav>summary .lg-cal-cavn{display:inline-flex;align-items:center;gap:4px}
 .lg-cal-cavrow{padding:3px 0 0 18px;line-height:1.35;position:relative}.lg-cal-cavrow b{font-weight:600;color:var(--text3);margin-right:4px}
 .lg-cal-cavrow .lg-cal-cavsw{position:absolute;left:0;top:5px;width:10px;height:8px}
-.lg-cav-tgl{position:absolute;left:6px;bottom:24px;font-size:9px;letter-spacing:.04em;padding:1px 7px;border-radius:9px;border:1px solid var(--border);background:var(--bg1);color:var(--text4);cursor:pointer;opacity:.8}
-.lg-cav-tgl.on{color:var(--yellow);border-color:color-mix(in srgb,var(--yellow) 45%,transparent)}
+/* LEDGER CONTROL COLUMN (owner 12-25): one narrow column left of the plot, the same on REAL, NT8 PAPER and WEBULL PAPER; drop-downs and switches in
+   EXPLORE's look (.rx-dd, .rx-sw). Phone: a wrapping row above the chart. */
+.lgc{display:grid;grid-template-columns:118px minmax(0,1fr);gap:0 14px;align-items:start;width:100%;min-width:0}
+.lgc-main{min-width:0}
+.lgc-main>.hm-chart-wrap.hm-chart-wrap.hm-chart-wrap,.lgc-main>.p2cw,.lgc-main>.qbx-lgchart{margin:0!important}
+.lgc-col,.lgc-sws{display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:0}
+.lgc-col{gap:9px;padding-top:2px}
+.lgc-g{display:flex;flex-direction:column;gap:4px;min-width:0;margin:0}
+.lgc-lbl{font:500 9px/1.1 var(--lg-sans);letter-spacing:.6px;text-transform:uppercase;color:var(--text5);white-space:nowrap}
+.lgc-ddw{position:relative;display:block;min-width:0}
+.lgc-dd.lgc-dd{width:100%;max-width:none;justify-content:space-between;height:22px!important}
+.lgc-face{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lgc-dd svg{flex:none;opacity:.6}
+.lgc-g.lgc-sw,.lgc-g.lgc-btn{flex-direction:row;align-items:center;justify-content:space-between;gap:8px;height:18px;padding:0;border:0;background:none;cursor:pointer;text-align:left}
+.lgc-sw .rx-sw{display:inline-block;margin:0}
+.lgc-sw:hover .lgc-lbl,.lgc-sw.active .lgc-lbl{color:var(--text2)}
+.lgc-g.lgc-btn{justify-content:center;gap:6px;height:22px;border-radius:999px;background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text3);font:500 9.5px/14px var(--lg-sans);letter-spacing:.6px}
+.lgc-g.lgc-btn:hover{color:var(--text);background:color-mix(in srgb,var(--text) 10%,transparent)}
+.lgc-cav:empty{display:none}.lgc-cav{display:block}.lgc-cav .lgc-sw{width:100%}
+.lgc-ddw .lgc-pop.lgc-pop.lgc-pop{position:absolute;z-index:80;left:0;top:calc(100% + 4px);display:flex!important;flex-direction:column;align-items:stretch;gap:1px!important;min-width:100%;width:max-content;max-width:min(300px,86vw);height:auto;
+  max-height:min(330px,60vh);overflow:auto!important;padding:5px!important;box-sizing:border-box;border-radius:12px!important;border:1px solid rgba(255,255,255,.16)!important;background:rgba(43,48,59,.97)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 48px rgba(0,0,0,.4)}
+.lgc-ddw .lgc-pop.lgc-pop.lgc-pop[hidden]{display:none!important}
+.lgc-pop.lgc-pop.r{left:auto!important;right:0}.lgc-pop.lgc-pop.u{top:auto!important;bottom:calc(100% + 4px)}
+.lgc-ddw .lgc-pop.lgc-pop.lgc-pop button{display:block;width:100%;height:auto!important;text-align:left;padding:6px 10px!important;border:0!important;border-radius:7px!important;background:none!important;color:#ada59a!important;
+  font:500 9.5px/14px var(--lg-sans)!important;letter-spacing:.6px!important;text-transform:uppercase;white-space:nowrap;cursor:pointer}
+.lgc-ddw .lgc-pop.lgc-pop.lgc-pop button:hover,.lgc-ddw .lgc-pop.lgc-pop.lgc-pop button:focus-visible{background:rgba(255,255,255,.07)!important;color:#f2ede6!important}
+.lgc-ddw .lgc-pop.lgc-pop.lgc-pop button.active{background:rgba(255,255,255,.11)!important;color:#f2ede6!important}
+@media (max-width:740px){.lgc{grid-template-columns:minmax(0,1fr);gap:8px 0}.lgc-col{flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:8px 12px}.lgc-sws{display:contents}.lgc-g:not(.lgc-sw):not(.lgc-btn){min-width:74px}.lgc-g.lgc-sw{gap:6px;height:22px}.lgc-g.lgc-btn{padding:0 11px}}
+@media (max-width:600px){.lgc-sw.lg-dens.lg-dens{display:none}}
+/* the hover box */
+.lgt{position:absolute;z-index:20;pointer-events:none;box-sizing:border-box;padding:7px 10px 8px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:rgba(33,37,46,.95);color:#d9d2c8;box-shadow:0 10px 28px rgba(0,0,0,.4);font:500 10.5px/16px var(--lg-sans);white-space:nowrap}
+.lgt[hidden]{display:none!important}
+.lgt b,.lgt .lgt-h span{font-variant-numeric:tabular-nums}
+.lgt-h{display:flex;gap:4px 12px;align-items:baseline;flex-wrap:wrap}.lgt-h b{color:#f2ede6;font-weight:600}.lgt-h em{font-style:normal;color:#ada59a;font-weight:400}
+.lgt-rows{margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,.1);display:grid;grid-template-columns:minmax(150px,1fr);column-gap:22px}
+.lgt-rows.two{grid-template-columns:repeat(2,minmax(150px,1fr))}
+.lgt-r{display:flex;align-items:center;gap:6px;min-width:0}.lgt-r i{flex:none;width:7px;height:7px;border-radius:2px}
+.lgt-n{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.lgt-r b{margin-left:14px;font-weight:600}
+.lgt-r.more{color:#ada59a}.lgt-note{color:#8f887e;font-size:9.5px;white-space:normal}
 .lg-uni{--uc-h:26px;--uc-r:7px;--uc-fs:9.5px;--uc-card:color-mix(in srgb,var(--bg1) 45%,transparent)}
 .lg-uni .lg-pills,.lg-uni .hm-mode,.lg-uni .lg-seg{display:inline-flex;gap:0;flex-wrap:nowrap;border:1px solid var(--border);border-radius:var(--uc-r);overflow:hidden;flex:none;height:var(--uc-h);box-sizing:border-box}
 .lg-uni .lg-pills button,.lg-uni .hm-mode button,.lg-uni .lg-seg button{height:100%;padding:0 11px;border:none;border-bottom:none;border-radius:0;background:transparent;
@@ -6803,10 +6838,67 @@ function ledgerDensHtml(where){const c=(typeof prefs!=='undefined'&&prefs&&prefs
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-lgdensv]');if(!b)return;
   const v=b.getAttribute('data-lgdensv');if(typeof prefs!=='undefined'&&(prefs.density||'normal')===v)return;
   savePref('density',v);applyTheme();if(typeof renderApp==='function')renderApp();});
-function ledgerChartOptsHtml(id){const b=_lgBarsOn(id),l=_lgSLinesOn(id);
-  return '<div class="hm-mode lg-chartopts" data-lgchartopts="'+id+'">'
-    +'<button type="button" data-lgopt="bars" data-lgoptid="'+id+'" aria-pressed="'+b+'" class="'+(b?'active':'')+'" title="one stacked bar per day, split by strategy in its line colour">DAILY BARS</button>'
-    +'<button type="button" data-lgopt="slines" data-lgoptid="'+id+'" aria-pressed="'+l+'" class="'+(l?'active':'')+'" title="each strategy own running P&amp;L line">STRATEGY LINES</button></div>'+ledgerDensHtml();}
+// LEDGER CONTROLS (owner 12-25: "stack those vertically to the left of the y axis ... any multi option toggles just drop downs ... all ledgers"):
+//   ONE narrow column left of the plot on REAL, NT8 PAPER and WEBULL PAPER - RANGE, VIEW (REAL) / SIZE (paper), LINE, then the switches. The
+//   drop-down keeps the board's own option buttons (data-hmrange, data-pcwin, data-lgvsize ...) inside its list, so every click handler and
+//   every remembered value is the one it was. The trade list's toolbar uses the same two parts.
+// key = 'board:what' (one is open at a time, kept over a redraw in window._lgcOpen)
+const LGC_CHEV='<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function ledgerDdHtml(key,label,face,opts,o){o=o||{};const open=window._lgcOpen===key,esc=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  return '<div class="lgc-g'+(o.cls?' '+o.cls:'')+'"'+(o.attrs?' '+o.attrs:'')+'>'+(label?'<span class="lgc-lbl">'+label+'</span>':'')
+    +'<span class="lgc-ddw"><button type="button" class="rx-dd lgc-dd'+(open?' open':'')+(o.set?' set':'')+'" data-lgcdd="'+key+'" aria-haspopup="true" aria-expanded="'+open+'" aria-label="'+esc(o.aria||label)+'"'+(o.title?' title="'+esc(o.title)+'"':'')+(o.ddAttrs?' '+o.ddAttrs:'')+'><span class="lgc-face">'+face+'</span>'+LGC_CHEV+'</button>'
+    +'<span class="lgc-pop'+(o.popCls?' '+o.popCls:'')+'"'+(o.popId?' id="'+o.popId+'"':'')+' role="group" aria-label="'+esc(o.aria||label)+'"'+(open?'':' hidden')+'>'+opts+'</span></span></div>';}
+function ledgerSwHtml(label,on,attrs,title,cls){return '<button type="button" class="lgc-g lgc-sw'+(cls?' '+cls:'')+(on?' active':'')+'" role="switch" aria-checked="'+(!!on)+'" aria-pressed="'+(!!on)+'" '+attrs+(title?' title="'+title+'"':'')+'><span class="lgc-lbl">'+label+'</span><span class="rx-sw'+(on?' on':'')+'"></span></button>';}
+function ledgerRangeDdHtml(id,active,attr,tips,attrs){const h=ledgerRangePillsHtml(active,attr,null,tips).replace(/^<div class="lg-pills">|<\/div>$/g,'');
+  return ledgerDdHtml(id+':range','RANGE',active||'ALL',h,{popCls:'lg-pills',attrs:attrs,title:(tips&&tips[active])||LEDGER_RANGE_LABEL[active]||''});}
+function _lgStepOn(){return _lgPrefOn('el_lg_step',false);}
+function ledgerLineDdHtml(id){const s=_lgStepOn(),b=(v,l,t)=>'<button type="button" data-lgstepv="'+v+'" class="'+(s===(v==='1')?'active':'')+'" aria-pressed="'+(s===(v==='1'))+'" title="'+t+'">'+l+'</button>';
+  return ledgerDdHtml(id+':line','LINE STYLE',s?'STEP':'LINE',b('0','LINE','straight from one day to the next')+b('1','STEP','level until the next close, then a step'));}
+function ledgerDensSwHtml(){const c=(typeof prefs!=='undefined'&&prefs&&prefs.density==='compact');
+  return ledgerSwHtml('COMPACT',c,'data-lgdens data-lgdensv="'+(c?'normal':'compact')+'"','shorter chart, tighter rows (the same switch as Settings > APPEARANCE)','lg-dens');}
+// o: {range, second (the VIEW or SIZE drop-down), bars (true = the paper boards' two chart switches), foot}
+function ledgerChartColHtml(id,o){const b=_lgBarsOn(id),l=_lgSLinesOn(id);
+  return '<div class="lgc-col" data-lgccol="'+id+'">'+o.range+(o.second||'')+ledgerLineDdHtml(id)
+    +(o.bars?'<div class="lgc-sws" data-lgchartopts="'+id+'">'
+      +ledgerSwHtml('DAILY BARS',b,'data-lgopt="bars" data-lgoptid="'+id+'"','one stacked bar per day, split by strategy in its line colour')
+      +ledgerSwHtml('STRATEGY LINES',l,'data-lgopt="slines" data-lgoptid="'+id+'"','each strategy own running P&amp;L line')+'</div>':'')
+    +ledgerDensSwHtml()+(o.bars?'<span class="lgc-cav" data-lgcavslot="'+id+'"></span>':'')+(o.foot||'')+'</div>';}
+function ledgerChartGridHtml(col,main){return '<div class="lgc">'+col+'<div class="lgc-main">'+main+'</div></div>';}
+function _lgcSync(){document.querySelectorAll('[data-lgcdd]').forEach(b=>{const on=b.getAttribute('data-lgcdd')===window._lgcOpen,p=b.parentNode.querySelector('.lgc-pop');
+  b.classList.toggle('open',on);b.setAttribute('aria-expanded',on?'true':'false');if(!p)return;p.hidden=!on;if(on)_lgcPlace(p);});}
+function _lgcPlace(p){p.classList.remove('r','u');const r=p.getBoundingClientRect(),b=p.parentNode.getBoundingClientRect();
+  if(r.right>(window.innerWidth||0)-8&&b.right-r.width>4)p.classList.add('r');if(r.bottom>(window.innerHeight||0)-6&&b.top-r.height>50)p.classList.add('u');}
+// capture phase: the list is closed before the option's own handler redraws the board
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target:null;if(!t)return;const b=t.closest('[data-lgcdd]');
+  if(b){const k=b.getAttribute('data-lgcdd');window._lgcOpen=window._lgcOpen===k?null:k;_lgcSync();return;}
+  if(!window._lgcOpen)return;const p=t.closest('.lgc-pop');if(p&&(p.hasAttribute('data-lgckeep')||!t.closest('button')))return;
+  const k=window._lgcOpen;window._lgcOpen=null;_lgcSync();
+  if(p&&e.detail===0)setTimeout(()=>{const x=document.querySelector('[data-lgcdd="'+k+'"]');if(x)x.focus({preventScroll:true});},0);},true);
+document.addEventListener('keydown',e=>{const k=window._lgcOpen;if(!k)return;const b=document.querySelector('[data-lgcdd="'+k+'"]'),p=b&&b.parentNode.querySelector('.lgc-pop');if(!p)return;
+  if(e.key==='Escape'){window._lgcOpen=null;_lgcSync();b.focus({preventScroll:true});return;}
+  if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const L=[].slice.call(p.querySelectorAll('button:not([disabled]),input'));if(!L.length||!(p.contains(document.activeElement)||document.activeElement===b))return;
+  e.preventDefault();const i=L.indexOf(document.activeElement);L[i<0?(e.key==='ArrowDown'?0:L.length-1):(i+(e.key==='ArrowDown'?1:-1)+L.length)%L.length].focus({preventScroll:true});});
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-lgstepv]');if(!b)return;
+  try{localStorage.setItem('el_lg_step',b.getAttribute('data-lgstepv'));}catch(x){}
+  if(typeof renderApp==='function')renderApp();});
+// the points of a P&L line as an SVG path: straight, or (STEP) level until the next point and then straight up or down
+function _lgLinePath(P,step){let d='',pen=false;P.forEach(p=>{if(!p){pen=false;return;}d+=!pen?('M'+p[0]+','+p[1]):(step?('H'+p[0]+'V'+p[1]):('L'+p[0]+','+p[1]));pen=true;});return d;}
+function _lgStepPts(P){const o=[];P.forEach((p,i)=>{if(i)o.push([p[0],P[i-1][1]]);o.push(p);});return o;}
+// THE HOVER BOX (owner 12-25: the strip above the plot ran off the screen): one box beside the crosshair, flipped at the edges, never outside
+//   the plot. o: {date, day, total, rows [{k, name, color, v}], word ('day' | 'total': what the rows' amounts are), attr, note}. A zero row is
+//   left out, the largest amount first; past one column of what the plot's height holds: two columns, then one '+n more' row with their sum.
+function _lgHoverBox(tip,host,sv,x,y,o){const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  const h0=host.getBoundingClientRect(),r=sv.getBoundingClientRect(),top=r.top-h0.top,left=r.left-h0.left,H=r.height,W=r.width;
+  const R=(o.rows||[]).filter(q=>Math.abs(+q.v)>=0.005).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)),A=o.attr||'lgdaily';
+  const per=Math.max(2,Math.floor((H-64)/16)),cols=(R.length>per&&W>=520)?2:1,cap=per*cols,show=R.length>cap?R.slice(0,cap-1):R,rest=R.slice(show.length);
+  const row=q=>'<span class="lgt-r" '+(o.word==='total'?'data-lgline-tip="1"':'data-'+A+'-tipseg="'+esc(q.k)+'"')+'><i style="background:'+q.color+'"></i><span class="lgt-n">'+esc(q.name)+'</span><b class="'+ledgerCls(q.v)+'">'+ledgerSigned(q.v)+'</b></span>';
+  const fig=(w,v)=>v==null?'':'<span class="'+ledgerCls(v)+'"><em>'+w+'</em> '+ledgerSigned(v)+'</span>';
+  tip.innerHTML='<div class="lgt-h"><b>'+esc(o.date)+'</b>'+fig('day',o.day)+fig('total',o.total)+'</div>'
+    +(R.length?'<div class="lgt-rows'+(cols>1?' two':'')+'" data-lgtword="'+(o.word||'day')+'">'+show.map(row).join('')+(rest.length?'<span class="lgt-r more"><i></i><span class="lgt-n">+'+rest.length+' more</span><b>'+ledgerSigned(rest.reduce((a,q)=>a+(+q.v),0))+'</b></span>':'')+'</div>':'')
+    +(o.note?'<div class="lgt-note" data-'+A+'-tipnote="1">'+esc(o.note)+'</div>':'');
+  tip.style.maxWidth=Math.max(140,Math.round(W-8))+'px';tip.style.left='0px';tip.style.top='0px';tip.hidden=false;
+  const w=tip.offsetWidth,hh=tip.offsetHeight,g=14;let lx=x+g;if(lx+w>W-4)lx=x-g-w;if(lx<4)lx=Math.max(4,Math.min(W-w-4,x+g));
+  tip.style.left=Math.round(left+lx)+'px';tip.style.top=Math.round(top+Math.max(2,Math.min(H-hh-2,(y==null?H/2:y)-hh/2)))+'px';}
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-lgopt]');if(!b)return;
   const id=b.getAttribute('data-lgoptid'),k=b.getAttribute('data-lgopt')==='bars'?('el_lg_bars_'+id):('el_lg_slines_'+id);
   const now=b.getAttribute('data-lgopt')==='bars'?_lgBarsOn(id):_lgSLinesOn(id);
@@ -6890,11 +6982,11 @@ function ledgerDailyChart(wrapEl,pts,o){
       if(stk[d]&&stk[d].length){let up=0,dn=0;
         bars+='<g data-'+A+'-stack="'+d+'" data-'+A+'-bar="1" data-net="'+v+'">';
         stk[d].forEach(s=>{const a=s.v>0?up:dn,b=a+s.v;if(s.v>0)up=b;else dn=b;const y1=Math.min(y(a),y(b)),hh=Math.max(0.8,Math.abs(y(a)-y(b)));
-          bars+='<rect x="'+x.toFixed(1)+'" y="'+y1.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hh.toFixed(1)+'" style="fill:'+s.color+'" opacity="0.9" data-'+A+'-seg="'+String(s.k).replace(/"/g,'')+'" data-v="'+s.v+'"><title>'+dl(d)+': '+String(s.name).replace(/</g,'&lt;')+' '+ledgerSigned(s.v)+'</title></rect>';});
+          bars+='<rect x="'+x.toFixed(1)+'" y="'+y1.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hh.toFixed(1)+'" style="fill:'+s.color+'" opacity="0.9" data-'+A+'-seg="'+String(s.k).replace(/"/g,'')+'" data-v="'+s.v+'"/>';});
         bars+='</g>';   // v91.91 (owner 11-22): no day-net tick across the stack any more
-        line+=(i?'L':'M')+cx(i).toFixed(1)+' '+yc(cum[i]).toFixed(1);return;}
-      bars+='<rect x="'+x.toFixed(1)+'" y="'+yy.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="1.5" fill="'+(v>=0?G:R)+'" opacity="0.85" data-'+A+'-bar="1"><title>'+dl(d)+': '+ledgerSigned(v)+' day, '+ledgerSigned(cum[i])+' total</title></rect>';
-      line+=(i?'L':'M')+cx(i).toFixed(1)+' '+yc(cum[i]).toFixed(1);});
+        return;}
+      bars+='<rect x="'+x.toFixed(1)+'" y="'+yy.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="1.5" fill="'+(v>=0?G:R)+'" opacity="0.85" data-'+A+'-bar="1"/>';});
+    line=_lgLinePath(days.map((d,i)=>[cx(i).toFixed(1),yc(cum[i]).toFixed(1)]),A!=='rtsdaily'&&_lgStepOn());
     const area=line+'L'+cx(days.length-1).toFixed(1)+' '+y0.toFixed(1)+'L'+cx(0).toFixed(1)+' '+y0.toFixed(1)+'Z';
     // the gradient switches colour exactly at the $0 line (userSpaceOnUse = page units), and fades toward $0 from both sides
     const off=Math.min(1,Math.max(0,(y0-pt)/ph)).toFixed(4);
@@ -6911,7 +7003,7 @@ function ledgerDailyChart(wrapEl,pts,o){
     const di=[...new Set([0,Math.floor((days.length-1)/2),days.length-1])];
     const xAx=di.map(i=>'<text x="'+cx(i).toFixed(1)+'" y="'+(H-6)+'" text-anchor="'+(i===0&&days.length>1?'start':(i===days.length-1&&days.length>1?'end':'middle'))+'" font-size="'+fs+'" font-family="'+FONT+'" fill="var(--text5)" data-'+A+'-x="1">'+days[i].slice(5).replace('-','/')+'</text>').join('');
     wrapEl.style.position='relative';
-    wrapEl.innerHTML='<div class="lg-daily-strip" data-'+A+'-strip="1"><div class="hm-daily-tip" data-'+A+'-tip="1" hidden></div></div>'
+    wrapEl.innerHTML='<div class="lgt" data-'+A+'-tip="1" hidden></div>'
       +'<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+String(o.aria||'daily P&L bars and running total').replace(/"/g,'&quot;')+'" data-'+A+'="'+(A==='hmdaily'?'1':(o.id||''))+'" style="width:100%;height:'+H+'px;display:block;touch-action:pan-y">'
       +grad+yAx
       +'<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'" stroke="var(--text5)" stroke-width="1.2" opacity="0.7" data-'+A+'-zero="1"/>'
@@ -6923,10 +7015,7 @@ function ledgerDailyChart(wrapEl,pts,o){
     const show=ev=>{const r=svg.getBoundingClientRect();if(!r.width)return;const sx=(ev.clientX-r.left)*W/r.width;
       const i=Math.max(0,Math.min(days.length-1,Math.floor((sx-pl)/slot)));const X=cx(i);
       cross.setAttribute('x1',X.toFixed(1));cross.setAttribute('x2',X.toFixed(1));cross.setAttribute('visibility','visible');
-      tip.innerHTML='<b>'+dl(days[i])+'</b><span class="'+ledgerCls(by[days[i]])+'">day '+ledgerSigned(by[days[i]])+'</span><span class="'+ledgerCls(cum[i])+'">total '+ledgerSigned(cum[i])+'</span>'
-        +(stk[days[i]]||[]).map(s=>'<span data-'+A+'-tipseg="'+String(s.k).replace(/"/g,'')+'" style="color:'+s.color+'">'+String(s.name).replace(/&/g,'&amp;').replace(/</g,'&lt;')+' '+ledgerSigned(s.v)+'</span>').join('')+(o.tipNote?'<span data-'+A+'-tipnote="1" style="color:var(--text5)">'+String(o.tipNote).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>':'');
-      tip.hidden=false;on=true;const px=X*r.width/W,sw=tip.parentNode.clientWidth||r.width;
-      tip.style.left=Math.max(0,Math.min(sw-tip.offsetWidth,px-tip.offsetWidth/2))+'px';
+      on=true;_lgHoverBox(tip,wrapEl,svg,X*r.width/W,ev.clientY-r.top,{date:dl(days[i]),day:by[days[i]],total:cum[i],rows:stk[days[i]]||[],attr:A,note:o.tipNote});
       if(o.onHover)try{o.onHover(cum[i],days[i]);}catch(e){}};
     const hide=()=>{cross.setAttribute('visibility','hidden');tip.hidden=true;tip.innerHTML='';if(!on)return;on=false;if(o.onLeave)try{o.onLeave();}catch(e){}};
     svg.addEventListener('mousemove',show);svg.addEventListener('pointermove',ev=>{if(ev.pointerType!=='touch')show(ev);});
@@ -6938,7 +7027,7 @@ function ledgerDailyChart(wrapEl,pts,o){
   };
   draw();
   _lgFitWatch(wrapEl,o,draw);
-  if(window.ResizeObserver){wrapEl._lgdRO=new ResizeObserver(()=>{const w=Math.round(wrapEl.clientWidth||0);if(w&&Math.abs(w-(wrapEl._lgdW||0))>2&&wrapEl.querySelector('[data-'+A+'-strip]'))draw();});wrapEl._lgdRO.observe(wrapEl);}
+  if(window.ResizeObserver){wrapEl._lgdRO=new ResizeObserver(()=>{const w=Math.round(wrapEl.clientWidth||0);if(w&&Math.abs(w-(wrapEl._lgdW||0))>2&&wrapEl.querySelector('[data-'+A+'-tip]'))draw();});wrapEl._lgdRO.observe(wrapEl);}
 }
 // owner 11-22 (board 131 + 132): the PAST RUN's walk-forward P&L as CURVE | DAILY, and a SIZING read - FIXED 1 contract vs RISK 1 / 2 / 3 %
 //   of a compounding $30,000 account (contracts = floor(equity x pct / (stop pts x point value)) in micro steps, cap 10). Every figure is
@@ -7240,24 +7329,25 @@ function ledgerChartRender(wrap,o){
     // v91.91 DAILY BARS: one stacked bar per close day at that day's last point, on the $ axis from $0 (gains up, losses down), each piece
     // in its strategy's line colour; a day with no comps is one green / red bar. No day-net tick across the bar.
     if(DB.length){const xs=DB.map(b=>X(b.i));let gap=pw*0.5;for(let k=1;k<xs.length;k++)gap=Math.min(gap,xs[k]-xs[k-1]);
-      const bw=Math.max(2,Math.min(28,gap*0.7)),y0=Y(0),dl=d=>{try{return _hmFmtDateLong(d);}catch(e){return d;}};
+      const bw=Math.max(2,Math.min(28,gap*0.7)),y0=Y(0);
       h+='<g data-lgbars="'+DB.length+'">';
       DB.forEach((b,k)=>{const x=Math.max(L,Math.min(L+pw-bw,xs[k]-bw/2));
         if(b.segs.length){let up=0,dn=0;h+='<g data-lgdaily-stack="'+b.d+'" data-lgdaily-bar="1" data-net="'+b.net+'">';
           b.segs.forEach(sg=>{const a=sg.v>0?up:dn,e=a+sg.v;if(sg.v>0)up=e;else dn=e;const y1=Math.min(Y(a),Y(e)),hh=Math.max(0.8,Math.abs(Y(a)-Y(e)));
-            h+='<rect x="'+x.toFixed(1)+'" y="'+y1.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hh.toFixed(1)+'" style="fill:'+sg.color+'" opacity="0.6" data-lgdaily-seg="'+esc(sg.k)+'" data-v="'+sg.v+'"><title>'+esc(dl(b.d)+': '+sg.name+' '+ledgerSigned(sg.v)+' (day '+ledgerSigned(b.net)+')')+'</title></rect>';});
+            h+='<rect x="'+x.toFixed(1)+'" y="'+y1.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hh.toFixed(1)+'" style="fill:'+sg.color+'" opacity="0.6" data-lgdaily-seg="'+esc(sg.k)+'" data-v="'+sg.v+'"/>';});
           h+='</g>';return;}
         const yy=Math.min(Y(b.net),y0),hh=Math.max(1,Math.abs(Y(b.net)-y0));
-        h+='<rect x="'+x.toFixed(1)+'" y="'+yy.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hh.toFixed(1)+'" rx="2" fill="'+(b.net>=0?'#1d9e75':'#e24b4a')+'" opacity="0.55" data-lgdaily-bar="1" data-net="'+b.net+'"><title>'+esc(dl(b.d)+': '+ledgerSigned(b.net)+' day')+'</title></rect>';});
+        h+='<rect x="'+x.toFixed(1)+'" y="'+yy.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hh.toFixed(1)+'" rx="2" fill="'+(b.net>=0?'#1d9e75':'#e24b4a')+'" opacity="0.55" data-lgdaily-bar="1" data-net="'+b.net+'"/>';});
       h+='</g>';}
     // each faint line also gets its own dash, so the lines stay apart under MONO where every colour turns grey
-    lines.forEach(l=>{let d='',pen=false;(l.vals||[]).forEach((v,i)=>{if(i>=n||v==null){pen=false;return;}d+=(pen?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1);pen=true;});
+    const STEP=_lgStepOn();   // owner 12-25 (board 365): LINE | STEP, every P&L line of the chart
+    lines.forEach(l=>{const d=_lgLinePath((l.vals||[]).slice(0,n).map((v,i)=>v==null?null:[X(i).toFixed(1),Y(v).toFixed(1)]),STEP);
       // v91.79: a line may carry its own width / opacity (the what-if shadow legs and the heavier what-if total); data-lgshadow marks them
       if(d)h+='<path d="'+d+'" fill="none"'+(l.shadow?' data-lgshadow="'+String(l.whatif?'whatif':(l.bka||l.bkaFwd||l.name)).replace(/"/g,'')+'"':'')+' style="stroke:'+(l.color||'var(--text4)')+'" stroke-opacity="'+(l.opacity!=null?l.opacity:(o.lineOpacity!=null?o.lineOpacity:0.6))+'" stroke-width="'+(l.width!=null?l.width:(o.lineWidth!=null?Math.min(o.lineWidth,1):0.9))+'" stroke-dasharray="'+_lgDashOf(l,o)+'"/>';});
     (o.marks||[]).forEach(m=>{if(m.i==null||m.i<0||m.i>=n)return;const xx=X(m.i).toFixed(1);
       h+='<line data-lgmark="1" x1="'+xx+'" x2="'+xx+'" y1="'+T+'" y2="'+(T+ph)+'" style="stroke:var(--text4)" stroke-width="1" stroke-dasharray="2 3"/>'
         +'<text x="'+(+xx+3)+'" y="'+(T-3)+'" font-size="8" style="fill:var(--text4);paint-order:stroke;stroke:var(--bg);stroke-width:3px" font-family="JetBrains Mono, monospace" data-lgmarklbl="1">'+esc(m.label||'')+'</text>';});
-    const line=pts.map((p,i)=>X(i).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ');
+    const _lp=pts.map((p,i)=>[X(i).toFixed(1),Y(p.v).toFixed(1)]),line=(STEP?_lgStepPts(_lp):_lp).map(p=>p[0]+','+p[1]).join(' ');
     // board 152 redo (owner 11-22): the TOTAL line keeps its own colour (o.totalColor - white on the paper boards) and the AREA between the
     // line and the $0 axis is washed: green above $0, red below, strongest at the line's far side and fading to nothing at the axis. One
     // polygon closed on the $0 line (clamped into the plot) and one vertical user-space gradient with a hard stop at the y of $0, so the
@@ -7294,42 +7384,37 @@ function ledgerChartRender(wrap,o){
     // owner 11-30 (via MANAGER): the hover readout is inside the chart, never pushing the sidebar - with no day bars the same fixed strip
     // reads the date, the total and each strategy line shown at that point
     const lnTip=!DB.length&&!!o.onScrub;
-    if(DB.length||lnTip)h='<div class="lg-daily-strip" data-lgdaily-strip="1"><div class="hm-daily-tip" data-lgdaily-tip="1" hidden></div></div>'+h;
+    if(DB.length||lnTip)h='<div class="lgt" data-lgdaily-tip="1" hidden></div>'+h;
     if(lgRow)h=lgRow+h;
-    if(o.bands&&o.bands.length){const on=ledgerCavOn();h+='<button type="button" class="lg-cav-tgl'+(on?' on':'')+'" data-lgcav="1" aria-pressed="'+on+'" title="show or hide the hatched data-caveat days ('+o.bands.length+')">'+(on?'hide':'show')+' caveats</button>';}
+    // the caveat days' switch stands in the control column (its slot is empty while the range has none)
+    const cs=wrap.closest('.lgc')?wrap.closest('.lgc').querySelector('[data-lgcavslot]'):null;
+    if(cs)cs.innerHTML=(o.bands&&o.bands.length)?ledgerSwHtml('CAVEATS',ledgerCavOn(),'data-lgcav="1"','show the hatched data-caveat days ('+o.bands.length+')'):'';
     wrap.innerHTML=h;
-    const cv=wrap.querySelector('[data-lgcav]');if(cv)cv.onclick=ev=>{ev.stopPropagation();ledgerCavSet(!ledgerCavOn());draw();};
+    const cv=cs&&cs.querySelector('[data-lgcav]');if(cv)cv.onclick=ev=>{ev.stopPropagation();ledgerCavSet(!ledgerCavOn());draw();};
     const sv=wrap.querySelector(':scope > svg')||wrap.querySelector('svg'),xl=sv.querySelector('[data-lgx]'),dot=sv.querySelector('[data-lgdot]'),dtip=wrap.querySelector('[data-lgdaily-tip]');
     if(dtip)wrap.style.position='relative';
     const dayAt={};DB.forEach(b=>{for(let k=0;k<n;k++)if(pts[k]&&pts[k].date&&String(pts[k].date).slice(0,10)===b.d)dayAt[k]=b;});
-    const dtipShow=i=>{if(!dtip)return;const b=dayAt[i];
-      if(!b&&lnTip&&pts[i]){let dl=pts[i].date?String(pts[i].date).slice(0,10):'start of the range';try{if(pts[i].date)dl=_hmFmtDateLong(String(pts[i].date).slice(0,10));}catch(e){}
-        const LN=(o.stratLines!==false?(o.lines||[]):[]).filter(l=>l&&l.on!==false&&l.vals&&l.vals[i]!=null&&isFinite(+l.vals[i]));
-        dtip.innerHTML='<b>'+esc(dl)+'</b><span class="'+ledgerCls(pts[i].v)+'">total '+ledgerSigned(pts[i].v)+'</span>'
-          +LN.map(l=>'<span data-lgline-tip="1" style="color:'+(l.color||'var(--text4)')+'">'+esc(l.name)+' '+ledgerSigned(+l.vals[i])+'</span>').join('');
-        dtip.hidden=false;const r0=sv.getBoundingClientRect(),px0=X(i)*(r0.width||W)/W,sw0=dtip.parentNode.clientWidth||r0.width;
-        dtip.style.left=Math.max(0,Math.min(sw0-dtip.offsetWidth,px0-dtip.offsetWidth/2))+'px';return;}
-      if(!b){dtip.hidden=true;dtip.innerHTML='';return;}
-      let dlab=b.d;try{dlab=_hmFmtDateLong(b.d);}catch(e){}
-      dtip.innerHTML='<b>'+esc(dlab)+'</b><span class="'+ledgerCls(b.net)+'">day '+ledgerSigned(b.net)+'</span><span class="'+ledgerCls(pts[i].v)+'">total '+ledgerSigned(pts[i].v)+'</span>'
-        +b.segs.map(sg=>'<span data-lgdaily-tipseg="'+esc(sg.k)+'" style="color:'+sg.color+'">'+esc(sg.name)+' '+ledgerSigned(sg.v)+'</span>').join('')
-        +(o.tipNote?'<span data-lgdaily-tipnote="1" style="color:var(--text5)">'+esc(o.tipNote)+'</span>':'');
-      dtip.hidden=false;const r=sv.getBoundingClientRect(),px=X(i)*(r.width||W)/W,sw=dtip.parentNode.clientWidth||r.width;
-      dtip.style.left=Math.max(0,Math.min(sw-dtip.offsetWidth,px-dtip.offsetWidth/2))+'px';};
+    // the box: the day and the total, then each strategy - its piece of the day with the bars on, else its line's running total
+    const dtipShow=(i,ev)=>{if(!dtip)return;const p=pts[i],b=dayAt[i];if(!p)return;
+      let dl=p.date?String(p.date).slice(0,10):'start of the range';try{if(p.date)dl=_hmFmtDateLong(dl);}catch(e){}
+      const LN=(b||o.stratLines===false)?[]:(o.lines||[]).filter(l=>l&&l.on!==false&&l.vals&&l.vals[i]!=null&&isFinite(+l.vals[i]));
+      const r=sv.getBoundingClientRect();
+      _lgHoverBox(dtip,wrap,sv,X(i)*(r.width||W)/W,ev?ev.clientY-r.top:null,{date:dl,day:b?b.net:(i>0&&p.date?Math.round((p.v-pts[i-1].v)*100)/100:null),total:p.v,word:b?'day':'total',
+        rows:b?b.segs:LN.map(l=>({k:l.bka||l.name,name:l.name,color:l.color||'var(--text4)',v:+l.vals[i]})),note:b?o.tipNote:null});};
     let held=false;
     const heroLock=on=>{const fr=wrap.closest('.lg-frame')||null;if(!fr)return;[].slice.call(fr.querySelectorAll('.lg-hero')).forEach(el=>{
       if(on){if(el._lgLock)return;el._lgLock=1;el.style.height=el.offsetHeight+'px';el.style.overflow='hidden';}
       else if(el._lgLock){el._lgLock=0;el.style.height='';el.style.overflow='';}});};
     const at=ev=>{const r=sv.getBoundingClientRect();const fx=(ev.clientX-r.left)*(W/(r.width||W));
       return Math.max(0,Math.min(n-1,Math.round(n<=1?0:((fx-L)/pw)*(n-1))));};
-    const show=i=>{const xx=X(i).toFixed(1);xl.setAttribute('x1',xx);xl.setAttribute('x2',xx);xl.setAttribute('visibility','visible');
+    const show=(i,ev)=>{const xx=X(i).toFixed(1);xl.setAttribute('x1',xx);xl.setAttribute('x2',xx);xl.setAttribute('visibility','visible');
       dot.setAttribute('cx',xx);dot.setAttribute('cy',Y(pts[i].v).toFixed(1));dot.setAttribute('visibility','visible');
-      dtipShow(i);
+      dtipShow(i,ev);
       if(o.onScrub){heroLock(true);o.onScrub(i,pts[i]);}};
     const hide=()=>{held=false;xl.setAttribute('visibility','hidden');dot.setAttribute('visibility','hidden');if(dtip){dtip.hidden=true;dtip.innerHTML='';}if(o.onLeave)o.onLeave();heroLock(false);};
-    if(dtip){sv.addEventListener('mousemove',ev=>{if(!ev.pointerType)show(at(ev));});sv.addEventListener('mouseleave',hide);}
-    sv.addEventListener('pointerdown',ev=>{held=true;try{sv.setPointerCapture(ev.pointerId);}catch(_e){}show(at(ev));});
-    sv.addEventListener('pointermove',ev=>{if(ev.pointerType==='mouse'||held)show(at(ev));});
+    if(dtip){sv.addEventListener('mousemove',ev=>{if(!ev.pointerType)show(at(ev),ev);});sv.addEventListener('mouseleave',hide);}
+    sv.addEventListener('pointerdown',ev=>{held=true;try{sv.setPointerCapture(ev.pointerId);}catch(_e){}show(at(ev),ev);});
+    sv.addEventListener('pointermove',ev=>{if(ev.pointerType==='mouse'||held)show(at(ev),ev);});
     sv.addEventListener('pointerup',ev=>{if(ev.pointerType!=='mouse')hide();else held=false;});
     sv.addEventListener('pointercancel',hide);
     sv.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse')hide();});
@@ -11249,23 +11334,15 @@ function lgvApplyShadows(C,shadows,from,whatif){
   if(!whatif&&comps.length)C.lines.push(Object.assign({name:'what-if total',whatif:true,vals:C.pts.map((p,i)=>Math.round(((+p.v||0)+sum[i])*100)/100)},BKA_WHATIF_STYLE));
   return comps;}
 // the bar above the chart: VIEW and SIZING. o: {whatifOk, fixedWord ('10 sh' | '1 NQ'), sizeTip, whatifTip}
-function lgvBarHtml(b,o){o=o||{};const v=lgvView(b),s=lgvSize(b),ok=!!o.whatifOk,eff=(v==='whatif'&&ok)?'whatif':'live';
+function lgvBarHtml(b,o){o=o||{};const s=lgvSize(b),z=o.sized;
   const esc=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-  const hint='Switch a shadow leg on in the Books panel (or a shadow row in Strategies) to compare.';
-  const btn=(k,val,lab,on,tip,dis)=>'<button type="button" data-lgvboard="'+b+'" data-lgv'+k+'="'+val+'" class="'+(on?'active':'')+'" aria-pressed="'+(on?'true':'false')+'" title="'+esc(tip)+'"'+(dis?' disabled aria-disabled="true"':'')+'>'+lab+'</button>';
-  const _rh=(b==='qb'||b==='p2');   // board 183 (owner 11-25): the paper ledgers drop the LIVE / WHAT-IF group; the sizing group stays in plain sight
-  return '<div class="lgv-bar'+(_rh?' lgv-rh':'')+'" data-lgvbar="'+b+'" data-lgveff="'+eff+'" data-lgvsizenow="'+s+'">'
-    +(_rh?'':'<div class="hm-mode lgv-view" role="group" aria-label="view">'
-    +btn('view','live',s!=='fixed'?'LIVE &middot; sized (simulated)':'LIVE',eff==='live',s!=='fixed'?('The strategies this platform trades, each closed trade re-priced at '+lgvSizeWord(s)+'. Simulated - not the account. FIXED shows the account as traded.'):'The account: only the strategies this platform trades.',false)
-    +btn('view','whatif','WHAT-IF',eff==='whatif',ok?'LIVE + every shadow leg switched on, added into the hero, tiles, chart and calendar. Never the account.':hint,!ok)+'</div>')
-    +'<div class="hm-mode lgv-size" role="group" aria-label="sizing">'
-    +RTS_COLS.map(([k,l])=>btn('size',k,'<span class="lgv-l">'+(k==='fixed'?('FIXED '+(o.fixedWord||'')).trim():l)+'</span><span class="lgv-s">'+(k==='fixed'?'FIXED':(k.slice(1)+'%'))+'</span>',s===k,k==='fixed'?'As traded ('+(o.fixedWord||'the fixed lot')+').':('Each closed trade re-priced at '+k.slice(1)+' % of the account risked on it. '+(o.sizeTip||'')),false)).join('')+'</div>'
-    // board 159 (owner 11-22): both tags always hold their slot (hidden when off), so WHAT-IF / RISK never reflow the bar. The size tag
-    // carries the risk-sized / fixed counts (data-riskn / data-fixn, and its hover) that the sidebar hero tag used to show.
-    +(eff==='whatif'?'<span class="lgv-tag lgv-wi" data-lgvtag="whatif" title="'+esc(o.whatifTip||'LIVE + the switched-on shadow legs, simulated. Not the account.')+'">what-if</span>':'<span class="lgv-tag lgv-wi lgv-off" aria-hidden="true">what-if</span>')
-    +(s!=='fixed'?('<span class="lgv-tag lgv-sz" data-lgvtag="size"'+(o.sized?(' data-riskn="'+(+o.sized.riskN||0)+'" data-fixn="'+(+o.sized.fixN||0)+'"'):'')+' title="'+esc((o.sized?((+o.sized.riskN||0)+' risk-sized, '+(+o.sized.fixN||0)+' fixed (no stop). '):'')+(o.sizeTip||''))+'">sized: '+lgvSizeWord(s)+'</span>'):'<span class="lgv-tag lgv-sz lgv-off" aria-hidden="true">sized: RISK 1 %</span>')
-    +((!ok&&v==='whatif')?'<span class="lgv-hint" data-lgvhint="1">'+esc(hint)+'</span>':'')
-    +'</div>';}
+  const word=(k,l)=>k==='fixed'?('FIXED '+(o.fixedWord||'')).trim():l;
+  const opts=RTS_COLS.map(([k,l])=>'<button type="button" data-lgvboard="'+b+'" data-lgvsize="'+k+'" class="'+(s===k?'active':'')+'" aria-pressed="'+(s===k)+'" title="'+esc(k==='fixed'?'As traded ('+(o.fixedWord||'the fixed lot')+').':('Each closed trade re-priced at '+k.slice(1)+' % of the account risked on it. '+(o.sizeTip||'')))+'">'+word(k,l)+'</button>').join('');
+  const cur=RTS_COLS.find(q=>q[0]===s)||RTS_COLS[0];
+  // under RISK the closed control carries the risk-sized / fixed counts (data-riskn / data-fixn and its hover): the old 'sized' tag's facts
+  return ledgerDdHtml(b+':size','SIZE',word(cur[0],cur[1]),opts,{popCls:'hm-mode lgv-size',attrs:'data-lgvbar="'+b+'" data-lgveff="live" data-lgvsizenow="'+s+'"',set:s!=='fixed',
+    ddAttrs:s!=='fixed'?('data-lgvtag="size"'+(z?(' data-riskn="'+(+z.riskN||0)+'" data-fixn="'+(+z.fixN||0)+'"'):'')):'',
+    title:s==='fixed'?('As traded ('+(o.fixedWord||'the fixed lot')+')'):((z?((+z.riskN||0)+' risk-sized, '+(+z.fixN||0)+' fixed (no stop). '):'')+(o.sizeTip||''))});}
 // ledgerfix5 E (owner 11-22): the SIZE / SHARES cell under RISK 1 / 2 / 3 %, replacing board 146's separate SIZED column. units = the sized
 // quantity (undefined = not sized here: the as-traded size, plain; 0 = rounded to nothing, skipped); fixed = no risk figure, kept at the
 // as-traded size and marked 'fixed (no stop)'; the as-traded size always rides in the hover ('traded 10 sh'). word = the unit after the
@@ -27306,8 +27383,7 @@ function _hmChartCap(){
     +(activeBroker?'':' The faint lines are one per account; the legend switches each one.')
     +' Hover or drag the chart to scrub - the big number and the line under it follow the point.'
     +(g?' The dashed level is this month\'s goal, set in Settings, TRADING LOG.':'');
-  // r2 step 16 (item 50): no caption - the EQUITY | P&L switch names the mode; the ? keeps the full words
-  return '<span class="lg-help" data-hmcaphelp title="'+full.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">?</span>';
+  return full;   // owner 12-25: the words are the hover of the VIEW drop-down
 }
 // the whole page of the LEDGER > REAL board, built in _HM_PAGE_ORDER inside the shared page frame (LEDGER step 12)
 function _hmPageHtml(list,rangeStats,rangeTrades){
@@ -27325,12 +27401,12 @@ function _hmPageHtml(list,rangeStats,rangeTrades){
     // [data-hmsec="pills"] marker moves with them, so the page order reads hero, status, stats, chart, pills, cal, more - NT8 PAPER's own chain.
     pills:'',
     chart:'<div class="hm-sec-chart" data-hmsec="chart">'
-      +'<div class="lg-chart-row hm-chart-top"><div class="lg-chart-rowpills" data-hmsec="pills">'+ledgerRangePillsHtml(homeRange,'data-hmrange')+'</div>'
-      +'<div class="hm-mode" id="hm-mode-toggle"><button data-hmmode="daily" title="one bar per day plus the running total" class="'+(homeChartMode==='daily'?'active':'')+'">DAILY</button><button data-hmmode="equity" class="'+(homeChartMode==='equity'?'active':'')+'">EQUITY</button><button data-hmmode="pnl" class="'+(homeChartMode==='pnl'?'active':'')+'">P&amp;L</button></div>'
-      +ledgerDensHtml()
-      // owner 12-12 (board 294): PRICE opens the full-screen price chart (any market, any size, drag back through history, your trades marked)
-      +'<div class="hm-mode hm-price"><button type="button" data-hmprice title="open the chart: TradingView-style layouts, replay, your trades marked" style="display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);color:var(--text2)"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 2v12M12 3v10"/><rect x="2.5" y="5" width="3" height="5" fill="currentColor"/><rect x="10.5" y="6" width="3" height="4"/></svg>CHART</button></div>'
-      +'<div class="lg-chart-foot lg-chart-rowcap" data-lgchartfoot="hm"><span class="lg-chart-cap">'+_hmChartCap()+'</span></div></div><div class="hm-chart-wrap" id="hm-chart-wrap"></div>'
+      +ledgerChartGridHtml(ledgerChartColHtml('hm',{range:ledgerRangeDdHtml('hm',homeRange,'data-hmrange',null,'data-hmsec="pills"'),
+        second:ledgerDdHtml('hm:view','VIEW',{daily:'DAILY',equity:'EQUITY',pnl:'P&amp;L'}[homeChartMode]||'DAILY',[['daily','DAILY','one bar per day plus the running total'],['equity','EQUITY','the account balance at each day\'s close'],['pnl','P&amp;L','the money from closed trades, added up from the start of the range']]
+          .map(q=>'<button type="button" data-hmmode="'+q[0]+'" title="'+q[2]+'" class="'+(homeChartMode===q[0]?'active':'')+'" aria-pressed="'+(homeChartMode===q[0])+'">'+q[1]+'</button>').join(''),{popCls:'hm-mode',popId:'hm-mode-toggle',title:_hmChartCap()}),
+        // owner 12-12 (board 294): opens the full-screen price chart (any market, any size, drag back through history, your trades marked)
+        foot:'<button type="button" class="lgc-g lgc-btn" data-hmprice title="open the chart: TradingView-style layouts, replay, your trades marked"><svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 2v12M12 3v10"/><rect x="2.5" y="5" width="3" height="5" fill="currentColor"/><rect x="10.5" y="6" width="3" height="4"/></svg>CHART</button>'}),
+        '<div class="hm-chart-wrap" id="hm-chart-wrap"></div>')
       +'<div id="hm-goal">'+_hmGoalHtml()+'</div></div>',
     stats:'<div data-hmsec="stats">'+ledgerStatStripHtml(ls,{id:'hm-stat-strip',winNote:ign})+'</div>',
     // r2 step 16 (item 28): no ? note (everything on the board is scoped to the account and range); the range goes in so DD5 / ROC know ALL / YTD
@@ -58306,8 +58382,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const qbCtlRow='';   // the controls ride in the chart row itself (owner 11-25: ONE row)
           // board 209 (owner 12-01): the 'Cumulative P&L since ...' line is gone - the start date and what the lines mean sit in the ALL pill's hover
           const qbAllTip=()=>'All trades since '+String(naS(QE.live_from)).replace(/<[^>]*>/g,'')+' (the first paper trade). Thick line = account equity (closed + open); thin line = each strategy (closed'+(posCount>0?', plus its open lots':'')+').';
-          const qbChartRow=(leg,capHtml)=>'<div class="lg-chart-row qbx-ctl-row">'+_lgvBarQb+'<div class="qbx-range-row">'+ledgerRangePillsHtml(qbRange,'data-qbrange',null,{ALL:qbAllTip()})+'</div>'+ledgerChartOptsHtml('qb')+(leg?'<div class="lg-legend-slot" id="qb-lg-legend"></div>':'')
-            +'</div>';
+          const qbChartRow=()=>ledgerChartColHtml('qb',{range:ledgerRangeDdHtml('qb',qbRange,'data-qbrange',{ALL:qbAllTip()}),second:_lgvBarQb,bars:true});
           const qbRangeCap=(qbRange&&qbRange!=='ALL')?('Cumulative P&amp;L, '+qbRangeWord):('Cumulative P&amp;L since '+naS(QE.live_from));
           const qbRangeCapFull=((qbRange&&qbRange!=='ALL')?('Cumulative P&L, '+qbRangeWord+', counted from the start of the range'):('Cumulative P&L since '+naS(QE.live_from)))
             +' \u00b7 thick line = account equity (closed + open) \u00b7 thin line = each strategy (closed'+(posCount>0?', plus its open lots where it holds some':'')+')';
@@ -58315,8 +58390,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           if(!qbRangeTrades.length){
             window._qbLgChart=null;
             equityHtml='<div class="qb-chart-wrap'+(_lgvEffQb==='whatif'?' lgv-whatif':'')+'">'+qbCtlRow
-              +'<div style="color:var(--text5);font-size:var(--fsxs);text-align:center;padding:18px 0">'+(closedN?qbRangeNone:'curve starts with the first closed trade')+'</div>'
-              +qbChartRow(false,'<span class="qbx-chart-cap'+((qbRange&&qbRange!=='ALL')?'':' qbx-cap-all')+'">'+qbRangeCap+'</span>'+qbCapHelp(''))+'<div class="bka-kpi-slot" id="qb-bka-kpi"></div></div>';
+              +ledgerChartGridHtml(qbChartRow(),'<div style="color:var(--text5);font-size:var(--fsxs);text-align:center;padding:18px 0">'+(closedN?qbRangeNone:'curve starts with the first closed trade')+'</div>')
+              +'<div class="bka-kpi-slot" id="qb-bka-kpi"></div></div>';
           }else{
             const tsOf=t=>String((t&&(t.exit_ts||t.entry_ts))||'');
             const chrono=qbRangeTrades.slice().sort((a,b)=>tsOf(a)<tsOf(b)?-1:tsOf(a)>tsOf(b)?1:0);
@@ -58482,8 +58557,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               +'</div>'):'';
             // LEDGER step 12: the caption and the key sit under the chart, in the shared chart foot (the same place on every board)
             equityHtml='<div class="qb-chart-wrap'+(_lgvEffQb==='whatif'?' lgv-whatif':'')+'">'+qbCtlRow
-              +'<div class="qbx-lgchart" id="qb-lg-chart"></div>'
-              +qbChartRow(true,'<span class="qbx-chart-cap'+((qbRange&&qbRange!=='ALL')?'':' qbx-cap-all')+'">'+qbRangeCap+'</span>'+qbCapHelp(qbKeyWords))+'<div class="bka-kpi-slot" id="qb-bka-kpi"></div></div>';
+              +ledgerChartGridHtml(qbChartRow(),'<div class="qbx-lgchart" id="qb-lg-chart"></div>')
+              +'<div class="bka-kpi-slot" id="qb-bka-kpi"></div></div>';
           }
         }
 
@@ -60770,7 +60845,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       // LEDGER step 12: the chart and, under it, the shared chart foot with what the lines mean (it used to ride on the pills row)
       // owner 10-31 ('clean this up', same as Webull): one short caption with the full words behind a ? hover; the range pills share one
       // line with the legend UNDER the chart (.lg-chart-row), so _rhTabs is built here, before the chart html that holds it
-      const _rhTabs='<div class="p2ctl" data-p2range data-p2sec="pills">'+ledgerRangePillsHtml(_pcw,'data-pcwin',null,{ALL:'All trades'+(_allDates.length?(' since '+_allDates[0]):'')+'. Thick line = all book legs; thin line = each strategy; hatched = a day with a data caveat (amber = cause open, blue = fixed).'})+'</div>';
+      const _rhTabs=ledgerRangeDdHtml('p2',_pcw,'data-pcwin',{ALL:'All trades'+(_allDates.length?(' since '+_allDates[0]):'')+'. Thick line = all book legs; thin line = each strategy; hatched = a day with a data caveat (amber = cause open, blue = fixed).'},'data-p2range data-p2sec="pills"');
       // owner 10-31 18:00: the caption + ? ride at the right end of the chart's own row (pills, legend, caption) - no separate chart foot
       const _rhFoot='';   // board 209 (owner 12-01): the caption line is gone; its words are in the ALL pill hover
       const _rhFootOld='<div class="lg-chart-foot lg-chart-rowcap" data-lgchartfoot="p2"><span class="lg-chart-cap"><span class="p2rhkey">Cumulative P&amp;L, '+(LEDGER_RANGE_LABEL[_pcw]||_pcw)+'</span>'
@@ -60784,10 +60859,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       window._lgvShP2Sized=_lgvSizedP2?_lgvShP2:null;
       const _lgvBarP2=lgvBarHtml('p2',{whatifOk:_lgvShP2Mem.length>0,fixedWord:'1 NQ',sizeTip:_lgvSizeTipP2,sized:_lgvSizedP2,
         whatifTip:'LIVE + '+_lgvShP2Mem.map(s=>s.name).join(', ')+' (simulated as-if, never the account).'});
+      const _rhCol=ledgerChartColHtml('p2',{range:_rhTabs,second:_lgvBarP2,bars:true});
       const _rhChart=(()=>{
         // v91.79: the what-if KPI table sits under the chart row (filled when the chart is wired; empty with no shadow leg on)
-        if(_rhN)return '<div data-p2sec="chart"'+(_lgvEffP2==='whatif'?' class="lgv-whatif"':'')+'>'+_lgvBarP2+'<div class="p2cw" id="p2-chart"></div><div class="lg-chart-row">'+_rhTabs+ledgerChartOptsHtml('p2')+'<div class="lg-legend-slot" id="p2-lg-legend"></div>'+_rhFoot+'</div><div class="bka-kpi-slot" id="p2-bka-kpi"></div></div>';
-        return '<div data-p2sec="chart">'+_lgvBarP2+'<div class="p2rhempty">'+(_allDates.length?'NO CLOSED TRADES IN THIS RANGE':('NO PAPER TRADES YET \u2014 PAPER TRADING STARTS '+PAPER_START))+'</div><div class="lg-chart-row">'+_rhTabs+_rhFoot+'</div><div class="bka-kpi-slot" id="p2-bka-kpi"></div></div>';
+        if(_rhN)return '<div data-p2sec="chart"'+(_lgvEffP2==='whatif'?' class="lgv-whatif"':'')+'>'+ledgerChartGridHtml(_rhCol,'<div class="p2cw" id="p2-chart"></div>')+'<div class="bka-kpi-slot" id="p2-bka-kpi"></div></div>';
+        return '<div data-p2sec="chart">'+ledgerChartGridHtml(_rhCol,'<div class="p2rhempty">'+(_allDates.length?'NO CLOSED TRADES IN THIS RANGE':('NO PAPER TRADES YET \u2014 PAPER TRADING STARTS '+PAPER_START))+'</div>')+'<div class="bka-kpi-slot" id="p2-bka-kpi"></div></div>';
       })();
       // the plotted days and the bold line's totals (plain numbers, no DOM): the render probe reads them
       window._p2Scrub={dates:_winDates,total:_rhTotal};
