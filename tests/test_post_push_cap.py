@@ -47,6 +47,111 @@ def test_shard_over_cap_is_killed_and_reported_slow():
     assert len(killed) == 1 and clock[0] <= 310
 
 
+def _page(answers, plan=(('a', 'tools/a.py', [], 'A:'), ('b', 'tools/b.py', [], None))):
+    """page_tests with canned answers: {script: [(exit code, output), ...]}; -> (result, the scripts run, in order)."""
+    seen = []
+
+    def run(tmp, script, args, env):
+        seen.append(script)
+        q = answers[script]
+        return q.pop(0) if len(q) > 1 else q[0]
+    return P.page_tests('T', plan, {}, run=run), seen
+
+
+def test_page_tests_all_run_one_by_one_and_pass():
+    res, seen = _page({'tools/a.py': [(0, 'A: PASS')], 'tools/b.py': [(0, 'B is fine')]})
+    assert [(k, s) for k, s, _ in res] == [('a', 'pass'), ('b', 'pass')] and seen == ['tools/a.py', 'tools/b.py']
+
+
+def test_page_test_that_fails_twice_is_red_and_says_why_and_the_next_still_runs():
+    res, seen = _page({'tools/a.py': [(1, 'noise\nA: FAIL\n  - the hero is gone')], 'tools/b.py': [(0, 'B is fine')]})
+    assert res[0] == ('a', 'fail', 'A: FAIL\n  - the hero is gone') and res[1][1] == 'pass'
+    assert seen == ['tools/a.py', 'tools/a.py', 'tools/b.py']
+
+
+def test_page_test_that_fails_once_is_no_alarm():
+    res, seen = _page({'tools/a.py': [(1, 'A: FAIL'), (0, 'A: PASS')], 'tools/b.py': [(0, 'B is fine')]})
+    assert [s for _, s, _ in res] == ['pass', 'pass'] and seen.count('tools/a.py') == 2
+
+
+def test_page_test_without_a_verdict_is_neither_pass_nor_alarm():
+    res, _ = _page({'tools/a.py': [(0, 'started, no verdict line')], 'tools/b.py': [(2, 'no Chrome')]})
+    assert [s for _, s, _ in res] == ['NONE', 'NONE']
+    res, _ = _page({'tools/a.py': [(None, 'A: half')], 'tools/b.py': [(3221226091, 'crash')]})
+    assert [s for _, s, _ in res] == ['SLOW', 'fail']
+
+
+def _repo(tmp_path):
+    import subprocess
+
+    def g(*a):
+        return subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-C', str(tmp_path)] + list(a),
+                              check=True, capture_output=True, text=True).stdout.strip()
+    g('init', '-q')
+    (tmp_path / 'tools').mkdir()
+    (tmp_path / 'tools' / 'wt.py').write_text(
+        "class G:\n    def __init__(s, *a): s.key, s.script, s.args, s.prefix, s.trigger, s.slow = a\n"
+        "GATES = [G('one', 'tools/one.py', (), 'ONE:', 'index', False), G('boot', 'tools/boot.py', (), None, 'always', False),\n"
+        "         G('one-selftest', 'tools/one.py', ('--selftest',), 'S:', ('tools/one.py',), True)]\n")
+    (tmp_path / 'index.html').write_text('v1')
+    (tmp_path / 'notes.md').write_text('v1')
+    g('add', '-A'), g('commit', '-qm', 'base')
+    return g
+
+
+def test_page_plan_only_when_the_page_changed(tmp_path):
+    g = _repo(tmp_path)
+    base = g('rev-parse', 'HEAD')
+    (tmp_path / 'notes.md').write_text('v2')
+    g('commit', '-qam', 'notes')
+    notes = g('rev-parse', 'HEAD')
+    (tmp_path / 'index.html').write_text('v2')
+    g('commit', '-qam', 'page')
+    page = g('rev-parse', 'HEAD')
+    assert P.page_plan(str(tmp_path), base, notes) == []
+    assert P.page_plan(str(tmp_path), notes, page) == [['one', 'tools/one.py', [], 'ONE:']]
+    assert P.page_plan(str(tmp_path), base, page) == [['one', 'tools/one.py', [], 'ONE:']]
+
+
+def test_page_plan_that_cannot_be_read_is_no_empty_plan(tmp_path):
+    import pytest
+    g = _repo(tmp_path)
+    with pytest.raises(RuntimeError):
+        P.page_plan(str(tmp_path), 'f' * 40, 'HEAD')
+    (tmp_path / 'index.html').write_text('v2')
+    (tmp_path / 'tools' / 'wt.py').write_text('GATES = broken')
+    g('commit', '-qam', 'page')
+    with pytest.raises(RuntimeError):
+        P.page_plan(str(tmp_path), 'HEAD~1', 'HEAD')
+
+
+def test_page_test_is_killed_at_its_cap(tmp_path):
+    (tmp_path / 'tools').mkdir()
+    (tmp_path / 'tools' / 'hang.py').write_text("import time\nprint('H: on it', flush=True)\ntime.sleep(60)\n")
+    (tmp_path / 'tools' / 'ok.py').write_text("print('O: PASS')\n")
+    rc, txt = P.run_page_test(str(tmp_path), 'tools/hang.py', [], None, cap=3)
+    assert rc is None and 'H: on it' in txt
+    assert P.run_page_test(str(tmp_path), 'tools/ok.py', [], None, cap=30) == (0, 'O: PASS\n')
+
+
+def test_the_real_list_holds_the_page_tests_and_no_self_test():
+    import wt
+    keys = [g.key for g in wt.GATES if g.trigger == 'index' and not g.slow]
+    assert {'studies', 'paper', 'report', 'rtsprobe', 'axes', 'importtz', 'header', 'home'} <= set(keys)
+    assert not any('selftest' in k for k in keys) and 'boot' not in keys
+    assert set(P.PAGE_TOO_LONG) <= set(keys)               # a renamed one would be started again without a word
+
+
+def test_page_tests_over_five_minutes_are_named_not_run(tmp_path, monkeypatch):
+    g = _repo(tmp_path)
+    (tmp_path / 'index.html').write_text('v2')
+    g('commit', '-qam', 'page')
+    said = []
+    monkeypatch.setattr(P, 'log', said.append)
+    monkeypatch.setattr(P, 'PAGE_TOO_LONG', ('one',))
+    assert P.page_plan(str(tmp_path), 'HEAD~1', 'HEAD') == [] and 'NOT run' in said[-1] and 'one' in said[-1]
+
+
 def test_new_push_cancels_older_run_for_same_lane(tmp_path):
     pf = str(tmp_path / 'lane.pid')
     open(pf, 'w').write('999999 oldsha')

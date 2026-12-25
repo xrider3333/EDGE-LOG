@@ -33,7 +33,7 @@ WHAT IT ASSERTS
   * NO RED NinjaTrader CROSS ON A LEG NinjaTrader DOES NOT RUN. A red cross means
     "NinjaTrader was running this and refused the trade"; on a leg with no `nt` field
     nothing was ever going to take it, so the claim is unmakeable.
-  * the crown glyph appears on exactly the legs declared crown:true and nowhere else
+  * the crown is the "Champion" line of a strategy row (board 193, 11-30): on exactly the legs declared crown:true and nowhere else
   * sorting by every sortable column renders, and never changes the row count
   * the board never silently empties
   * LEDGER step 3 (owner 2026-10-03), PAPER * layout: the all-time trade count shown equals the stored
@@ -59,8 +59,9 @@ WHAT IT ASSERTS
       - CALENDAR: the shared month calendar - a month's total and trade count equal the fixture's, a WEEK column, amber
         caveat days (roll splice / ORB look-ahead), the month arrows and the fold remembered per browser, and a day tap
         selects the rows that CLOSED that day (a trade entered weeks earlier included)
-      - STRATEGY LIST: the shared list in the order BOOK #463 / Forward tests & controls / Other / shadow / Retired (the
-        last two folds, closed); the BOOK group total equals the big number; every row is named family + run number, has a
+      - STRATEGY LIST: ONE flat shared list since change log 93.31 (11-30), the book legs first, the shadow legs with their own
+        switch, then Forward tests & controls / Other / shadow / Retired (folds, closed); the BOOK group total equals the big number; every row is named family + run number (the SAME number the
+        trades and the chart use for it), has a
         live-state dot, a signed P&L with an arrow and a switch; flipping a BOOK switch moves the big number, the chart
         end, the tiles, the calendar, the list and the trade list together, a not-counted strategy's switch only lists its
         trades; a row tap does what its switch does
@@ -71,7 +72,8 @@ WHAT IT ASSERTS
   * LEDGER step 8 (owner plan 2026-10-05; MANAGER 2026-10-06), NT8 PAPER: the trades list is the shared trade list frame
     (ledgerTradeListHtml), each check recomputed from the FIXTURE (the rows the board lists, the New York day a trade closed,
     the money a row shows, the hold in seconds) and never read off the page:
-      - ONE frame [data-lglist-frame="nt8"]: the count (shown / total), the five shared chips then one chip per strategy family,
+      - ONE frame [data-lglist-frame="nt8"]: the count (shown / total), the five shared chips, the strategies in the one Filter menu
+        (change log 93.41, 11-30: a menu with tick boxes, not a chip per family) and a tick there filters the list,
         LIST | TABLE (a phone opens on LIST; remembered per board), the search box (keeps its cursor); every chip lists what the
         fixture says, WINS and LOSSES leave out a $0 trade
       - day headers newest CLOSE day first, each day net signed, coloured and equal to the sum of its counted rows; a trade still
@@ -109,13 +111,15 @@ WHAT IT ASSERTS
     The BARS KEY (step 9 follow-up, case 'chartkey' in its own frame): a trade's bars are cached under the trade's own id, never under its
     place in the list. A stubbed PC answers every get_bars with bars whose price level belongs to the trade asked for; the CHART pill viewer
     and the OPEN N CHARTS gallery are then opened after a chip, a search, a LIST | TABLE switch and a header re-sort, and the price axis of
-    every chart the page DREW must sit on that trade's own level (the gallery must hold exactly the ticked trades)
+    every chart the page DREW must sit on that trade's own level (the gallery must hold exactly the ticked trades). Since 12-12 (change
+    log 95.53) the CHART pill opens the chart platform: it must open on the trade and market of the row, name it, and close; the bars key
+    of the single-trade viewer is then judged behind ?oldchart=1, which still draws it
   * LEDGER step 11 (owner plan 2026-10-05; MANAGER 2026-10-06), NT8 PAPER: ONE page order, the board own sections as closed folds, ONE set of breakpoints
     (contract section 5b), every expectation recomputed from the FIXTURE or read off the live DOM, never from a number kept here:
       - the section markers [data-p2sec] run in the fixed order hero, range pills, chart, tiles, More stats, calendar, strategy list, trades, then the own
         folds (10s capture, NinjaTrader detail, cross-engine, gate audit, daily reports): strictly top to bottom at every width below 1100 px (the list
-        is a fold between the calendar and the trades); from 1100 px the list is the right-hand column (since step 12 the frame panel beside the top
-        block, not sticky) and every other section is stacked in the same order; no section is missing, empty or outside the board
+        is a fold between the calendar and the trades); from 1100 px the sidebar layout of step 12 below; no section is missing, empty or outside
+        the board (the constants TOP_SECTIONS*, SIDE_SECTIONS_WIDE and KPI_SECTIONS_WIDE hold today's order)
       - the STATUS fold (the hero chips row; since step 12 the status line under the hero, a section of its own) and every own fold: closed to
         start (the strategy list fold is open above 600 px, closed on a phone), ONE summary line (<= 20 px tall, not cut, no stray markup), opens
         on a click and shows its content, closes again, and the choice is stored in localStorage; the status summary keeps every warning count (a
@@ -130,20 +134,21 @@ WHAT IT ASSERTS
       - static lint (tools/ledger_removed.py): none of the identifiers the clean-up removed is back in index.html
   * LEDGER step 12 (MANAGER 2026-10-07, ONE PAGE FRAME), NT8 PAPER: the board sits in TRADING-LOG's shared page frame (ledgerFrameHtml),
     every expectation read off the live DOM of each case or worked out from the case's own settings, never from a number kept here:
-      - exactly one [data-lgframe="p2"], at most 1320 px wide (computed max-width) and centred in its parent (left gap = right gap within 2 px,
-        judged in every case whose window is wider than the frame); the markup in ONE order at every width: the top block (hero, STATUS, pills,
-        chart, tiles, More stats, calendar), the side panel (the strategy list), the rest (the trades, then the own folds)
-      - from 1100 px a two-column grid: the list ([data-p2sec="list"] in [data-lgframe-side]) is the right-hand panel beside the top block, level
-        with it, never taller than it and scrolling inside it (no longer sticky); the trades and own folds run the full width under both; the drag
-        bar [data-p2side] is on the panel. Under 1100 px ONE column, the list between the calendar and the trades
+      - exactly one [data-lgframe="p2"]. Under 1100 px ONE column, at most 1320 px wide (computed max-width): the top block (hero, STATUS, tiles,
+        chart with its pills, More stats, calendar), the list between the calendar and the trades, then the own folds
+      - from 1100 px (owner 11-17, and board 198 of 11-30) a two-column grid over the full width of the page: a shaded sidebar on the LEFT with the
+        hero, the status line, the strategy list, More stats and the own folds, sticky and scrolling inside its own box, never taller than the
+        window; in the main column the KPI row [data-lgframe-kpis] (the tiles as ONE row), then the top block (the chart, the calendar), then the
+        trades; the sidebar starts level with the KPI row; no drag bar [data-p2side] any more
       - ONE status line [data-lgstatus="p2"] directly under the hero (above the pills) holds the status fold - every step 11 check of it (closed
         to start, one summary line, REFRESH on the line, a warning chip opens its card, remembered) reads it there - and the hero chip row is EMPTY
-      - ONE chart foot [data-lgchartfoot="p2"] under the chart: the caption (.p2rhkey) shown on a laptop, hidden up to 600 px, gone from the pills
-      - ONE Filters row [data-lgfilters="p2"] right after the list header: closed to start, its summary names the case's choices (Both / Raw /
+      - ONE controls row with the chart (range pills, chart toggles, legend), above the chart on a laptop. The caption line under the chart is gone
+        (board 209, 12-01): its words are the hover of the ALL pill and must say what the chart draws (every line solid since board 183)
+      - ONE Filters row [data-lgfilters="p2"], the first thing in the More fold of the strategy list: closed to start, its summary names the case's choices (Both / Raw /
         ML, the family, the sort, Baselines only), every old control inside it ([data-pkind] x3, [data-pfam], [data-lsort] x3, [data-pbase]);
         a click opens it (el_lg_filters_p2 = 1, every control drawn, each tray one line), Baselines only works from the open row (the board
         redraws, the row stays open), a second click closes it (0), and open / closed is remembered across a real reload
-      - in MONO the status line, the chart foot and the Filters row carry no hue
+      - in MONO the status line, the chart row and the Filters row carry no hue
   * NT8 BOARD FIX (owner 2026-10-09, "nt8 paper trade tab is a hot mess"), each judged from the case's own bridge / window and the fixture:
       - NEEDS YOU: a bridge whose held_back list is not empty draws ONE alert banner directly between the hero and the status line, titled NEEDS YOU, with one
         line per held item (data-p2held = its short name: EdgeLogNOISE -> NOISE, EdgeLogENGUQ1m -> ENGU-Q; the record's own reason text when it gives one);
@@ -413,8 +418,11 @@ CASES.append(CHARTKEY_CASE)
 # (System health); 'reports' stays its own fold after it. A section inside a closed fold is in the markup order but has no box on the page.
 # owner 10-31 ('clean this up'): the range pills ride INSIDE the chart section, under the chart on the legend's line; the calendar (open by default above 600 px) comes before More stats
 SECTION_ORDER = ['hero', 'status', 'stats', 'chart', 'pills', 'cal', 'more', 'list', 'trades', 'health', 'capture', 'nt', 'recon', 'gate', 'reports']   # owner 10-31 18:00: headline, tiles, chart, calendar
-SECTION_ORDER_WIDE = ['chart', 'pills', 'cal', 'hero', 'status', 'stats', 'list', 'more', 'health', 'capture', 'nt', 'recon', 'gate', 'reports', 'trades']   # from 1100 px (LEFT sidebar): the main column's chart, pills, calendar, then the sidebar (hero .. reports), then the trades
-SIDE_SECTIONS_WIDE = ['hero', 'status', 'stats', 'list', 'more', 'health', 'capture', 'nt', 'recon', 'gate', 'reports']   # the left sidebar [data-lgframe-side], top to bottom
+# owner 11-30 (board 198, change log 93.40): from 1100 px the KPI tiles are ONE row across the top of the main column ([data-lgframe-kpis="p2"]), above the
+# chart and the calendar - they left the sidebar. Under 1100 px (the phone too) the tiles stay where they were, right under the status line.
+SECTION_ORDER_WIDE = ['stats', 'chart', 'pills', 'cal', 'hero', 'status', 'list', 'more', 'health', 'capture', 'nt', 'recon', 'gate', 'reports', 'trades']   # from 1100 px (LEFT sidebar): the main column's KPI row, chart, pills, calendar, then the sidebar (hero .. reports), then the trades
+SIDE_SECTIONS_WIDE = ['hero', 'status', 'list', 'more', 'health', 'capture', 'nt', 'recon', 'gate', 'reports']   # the left sidebar [data-lgframe-side], top to bottom
+KPI_SECTIONS_WIDE = ['stats']                                       # the KPI row [data-lgframe-kpis] above the top block, from 1100 px only
 TOP_SECTIONS_WIDE = ['chart', None]                                  # the wide top block: the chart (pills inside it) and the calendar's wrapper (no marker of its own), side by side
 TOP_SECTIONS = ['hero', 'status', 'stats', 'chart', 'cal', 'more']   # LEDGER step 12: the frame top block, in this order (the pills section sits inside the chart one since 10-31)
 FRAME_MAX_W = '1320px'                                             # LEDGER step 12: .lg-frame max-width (WEBULL's column), centred
@@ -422,6 +430,8 @@ OWN_FOLDS = ['health', 'capture', 'nt', 'recon', 'gate', 'reports']   # the boar
 HEALTH_KIDS = ['capture', 'nt', 'recon', 'gate']                   # the folds inside the System health fold
 S11_KEYS = ['status', 'health', 'capture', 'nt', 'recon', 'gate', 'reports', 'list']   # every remembered fold: localStorage el_lg_<key>_nt8
 HOUSE_WIDTHS = [600, 601, 740, 800, 920, 1100]                     # the one set of breakpoints (contract 5b); 601 is the other side of 600
+# rules outside that set that are known and harmless, named one by one: the 26 px tap size of the CHART glyph (board 183, 11-25) starts at 700 px instead of 600
+BP_KNOWN = ['(max-width: 700px) on .lg-paper .p2tl-chart']
 # LEDGER redesign step 11 (2026-11-01): on a phone anything TAPPED is at least 40 px tall, which the fold headers (22 px of text in a
 # 12 px-top button) were not. That is height a phone board now spends above its trade list on purpose, so every phone list-top limit
 # below carries this allowance. It is an allowance, not a new floor: the limits still fail if anything ELSE grows.
@@ -575,6 +585,11 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
     o.mode=fr.getAttribute('data-lgmode');
     o.chips=[].map.call(fr.querySelectorAll('[data-lgchip]'),_t1);
     o.chipOn=[].map.call(fr.querySelectorAll('[data-lgchip].active'),_t1);
+    // owner 11-30 (board 198 item 7, change log 93.41): the strategy chips are ONE Filter button with a tick menu
+    var fb=fr.querySelectorAll('[data-lgfmenu="nt8"] [data-lgfbtn]'),fp=fr.querySelector('[data-lgfmenu="nt8"] .lg-tl-fpop');
+    o.fbtn=fb.length===1?{txt:_t1(fb[0]),on:fb[0].classList.contains('active'),vis:fb[0].getBoundingClientRect().width>0,open:!!(fp&&!fp.hidden)}:null;
+    o.picks=[].map.call(fr.querySelectorAll('[data-lgfmenu="nt8"] [data-lgfpick]'),function(b){return [b.getAttribute('data-lgfpick'),_t1(b.closest('label')),!!b.checked];});
+    o.deferLeft=fr.querySelectorAll('.lg-defer').length;
     o.views=[].map.call(fr.querySelectorAll('[data-lgview]'),function(b){return b.getAttribute('data-lgview')+(b.getAttribute('aria-pressed')==='true'?'*':'');});
     var sb=fr.querySelector('input[data-lgsearch]');o.search=sb?sb.id:null;
     o.count=_t1(fr.querySelector('[data-lgcount]'));
@@ -598,6 +613,15 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
     o.empty=_t1(fr.querySelector('.lg-tl-empty'));
     return o;
   }
+  // a long list draws its first rows at once and shows the rest a few rows a task (12-16): wait until none is held back
+  async function tlSettle(d){
+    var F=function(){return d.querySelector('[data-lglist-frame="nt8"]');},o={held:F()?F().querySelectorAll('.lg-defer').length:null,first:F()?F().querySelectorAll('[data-lgtrade]:not(.lg-defer)').length:null},k=0;
+    while(k++<80&&F()&&F().querySelector('.lg-defer'))await pnSleep(50);
+    o.left=F()?F().querySelectorAll('.lg-defer').length:null;return o;}
+  // the Filter menu: Clear, then tick exactly these strategies (each tick redraws the list, so every box is looked up again)
+  function famPick(d,w,keys){
+    var Q=function(q){return d.querySelector('[data-lglist-frame="nt8"] '+q);},c=Q('[data-lgfclear]');if(c&&!c.disabled)c.click();
+    return (keys||[]).every(function(k){var b=Q('[data-lgfpick="'+k+'"]');if(!b)return false;b.click();return true;});}
   // chips, search, LIST | TABLE, tick boxes + OPEN N CHARTS, a row click, the CHART cell and a header sort - then everything put back
   function tlInteract(d,w,nm){
     var I={},LS=w.localStorage;
@@ -616,6 +640,17 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
         I.chips[k]={ids:ids(),on:[].map.call(F().querySelectorAll('[data-lgchip].active'),function(b){return b.getAttribute('data-lgchip');}),count:_t1(F().querySelector('[data-lgcount]'))};
       });
       click('[data-lgchip="ALL"]');
+      // the Filter menu: opens on its button, stays open while boxes are ticked, each strategy lists its own rows, two together list both, Clear = all
+      var pks=[].map.call(F().querySelectorAll('[data-lgfpick]'),function(b){return b.getAttribute('data-lgfpick');});
+      var pst=function(){var b=F().querySelector('[data-lgfbtn]'),p=F().querySelector('.lg-tl-fpop'),n=b?b.querySelector('.lg-tl-fn'):null;
+        return {on:[].filter.call(F().querySelectorAll('[data-lgfpick]'),function(x){return x.checked;}).map(function(x){return x.getAttribute('data-lgfpick');}),
+          btn:!!(b&&b.classList.contains('active')),badge:n?_t1(n):null,open:!!(p&&!p.hidden&&p.getBoundingClientRect().height>0)};};
+      I.fam={keys:pks,start:pst(),one:{}};
+      click('[data-lgfbtn]');I.fam.opened=pst();
+      pks.forEach(function(k){if(famPick(d,w,[k]))I.fam.one[k]=Object.assign({ids:ids()},pst());});
+      if(pks.length>1&&famPick(d,w,pks.slice(0,2)))I.fam.two=Object.assign({keys:pks.slice(0,2),ids:ids()},pst());
+      click('[data-lgfclear]');I.fam.cleared=Object.assign({ids:ids()},pst());
+      d.body.click();I.fam.shut=pst();
       I.allAgain=ids();
       // the search box filters and keeps the cursor
       var s=F().querySelector('input[data-lgsearch]');
@@ -686,7 +721,7 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
     // everything back to how the case started
     w.openChartGallery=gal0;w._openTradeCandles=cnd0;
     try{w.ledgerTradePanelClose('nt8','api');}catch(e){}w._ntPanelId=null;   // the row click above opened the trade panel (step 9)
-    w._ptChip=null;w._ptQuery=null;w._ptSel=null;w._ptReach=null;w._ptRowId=null;w._paperSortCol=null;w._paperSortDir=null;
+    w._ptChip=null;w._ptFams=null;w._ptQuery=null;w._ptSel=null;w._ptReach=null;w._ptRowId=null;w._paperSortCol=null;w._paperSortDir=null;
     LS.removeItem('el_lg_view_nt8');
     w.renderApp();
     return I;
@@ -944,20 +979,36 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
     var ids=function(){return [].map.call(F().querySelectorAll('[data-lgtrade]'),function(r){return r.getAttribute('data-lgtrade');});};
     var axis=function(sv){var n=[];[].forEach.call(sv.querySelectorAll('text'),function(e){var t=e.textContent;if(/^[0-9]{1,3}(,[0-9]{3})+$/.test(t))n.push(+t.replace(/,/g,''));});return n;};
     var judge=function(sv,id){var a=axis(sv),L=lvById[id];return {axis:a.length?[Math.min.apply(null,a),Math.max.apply(null,a)]:null,want:L,ok:a.length>0&&a.every(function(v){return Math.abs(v-L)<=60;})};};
-    var shutAll=function(){var c=d.querySelector('#chart-close');if(c)c.click();var g=d.getElementById('gal-close');if(g)g.click();try{if(w._lwClose)w._lwClose();}catch(e){}};
+    var shutAll=function(){var c=d.querySelector('#chart-close');if(c)c.click();var g=d.getElementById('gal-close');if(g)g.click();try{if(w._lwClose)w._lwClose();}catch(e){}try{if(w._mcClose)w._mcClose();}catch(e){}};
+    var rowOf={};rows0.forEach(function(x){rowOf[x._pid]=x;});
+    var url0=w.location.href;
     var viewPill=async function(n,id){
       var r=F().querySelector('[data-lgtrade="'+id+'"]'),b=r&&r.querySelector('[data-ptchart]'),res={kind:'pill',n:n,id:id,pill:!!b,svg:false,ok:false};
       if(!b)return res;
-      b.click();
+      // owner 12-12 (change log 95.53): the CHART pill opens the CHART PLATFORM on the trade - its market in every pane, the trade's own line (side,
+      // entry time and price, exit) with PREV / NEXT over it once the chart library is there (a run without the web has none: then only the market)
+      var m0=w._mcTrade,sp=null,x=rowOf[id]||{},pl={};
+      w._mcTrade=function(q){sp=q;return m0.apply(this,arguments);};
+      try{b.click();}finally{w._mcTrade=m0;}
+      var bar=null,k;for(k=0;k<40&&!bar;k++){await pnSleep(50);bar=d.querySelector('[data-mctbar]');var es=d.querySelector('[data-mcstatus]');if(es&&/did not load/.test(es.textContent||''))break;}
+      var ms=w._mcState?w._mcState():null;
+      pl={asked:sp&&sp.trade?String(sp.trade._pid):null,open:!!ms,lib:!!(ms&&ms.lib),syms:ms?ms.panes.map(function(p){return p.sym;}):[],want:String((x._pb&&x._pb.instrument)||(x._psT&&x._psT.symbol)||''),
+        bar:bar?_t1(bar):null,side:String(x._side||''),et:String(x._et||'').slice(5,16).replace('-','/'),ep:x._ep==null?null:(+x._ep).toFixed(2),nx:bar?!!bar.querySelector('[data-mctnext]')&&!!bar.querySelector('[data-mctprev]'):null,
+        at:(w._paperCandleRows||[]).map(function(q){return q._pid;}).indexOf(id)+1,of:ids().length};   // PREV / NEXT walk the rows shown now
+      shutAll();await pnSleep(30);pl.shut=!(w._mcState&&w._mcState());res.plat=pl;
+      // ?oldchart=1 keeps the single-trade viewer (it also takes over when the platform cannot open a trade): THE BARS KEY is judged on it, as before
+      try{w.history.replaceState(null,'',w.location.pathname+'?oldchart=1');}catch(e){}
+      r=F().querySelector('[data-lgtrade="'+id+'"]');b=r&&r.querySelector('[data-ptchart]');
+      if(b)b.click();
       // row 75 step 1: an NT8 paper trade opens the SHARED Lightweight Charts viewer ([data-lwchart]); the bars it fetched for the trade
       // (the PC's answer, under the trade's own key) are read off window._lwState().range - set as soon as the bars land, with or
       // without the chart library (a headless run may have no CDN). The old SVG viewer (#chart-body svg) is still judged when it opens.
-      var lw=null,k;for(k=0;k<30&&!(lw&&lw.range);k++){await pnSleep(50);lw=(w._lwState&&d.querySelector('[data-lwchart]'))?w._lwState():null;}
+      var lw=null;for(k=0;k<30&&!(lw&&lw.range);k++){await pnSleep(50);lw=(w._lwState&&d.querySelector('[data-lwchart]'))?w._lwState():null;}
       var sv=d.querySelector('#chart-body svg');
       if(lw){res.svg=true;res.lw=true;var L=lvById[id],rg=lw.range;res.axis=rg?[rg.lo,rg.hi]:null;res.want=L;res.no=lw.no;
         res.ok=!!(rg&&Math.abs(rg.lo-L)<=60&&Math.abs(rg.hi-L)<=60);}
       else{res.svg=!!sv;if(sv)Object.assign(res,judge(sv,id));}
-      shutAll();await pnSleep(30);
+      shutAll();try{w.history.replaceState(null,'',url0);}catch(e){}await pnSleep(30);
       return res;
     };
     var gallery=async function(n){
@@ -978,7 +1029,7 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
       [].forEach.call(F().querySelectorAll('input[data-pttick]:checked'),function(c){c.click();});
       list.forEach(function(id){var r=F().querySelector('[data-lgtrade="'+id+'"]'),c=r&&r.querySelector('input[data-pttick]');if(c)c.click();});
     };
-    var chip=function(c){var b=F().querySelector('[data-lgchip="'+c+'"]');if(b)b.click();return !!b;};
+    var chip=function(c){famPick(d,w,[]);if(c.indexOf('fam:')===0)return famPick(d,w,[c.slice(4)]);var b=F().querySelector('[data-lgchip="'+c+'"]');if(b)b.click();return !!b;};
     var search=function(v){var i=F().querySelector('input[data-lgsearch]');if(i){i.value=v;i.dispatchEvent(new w.Event('input',{bubbles:true}));}return !!i;};
     var view=function(v){var b=F().querySelector('[data-lgview="'+v+'"]');if(b)b.click();return !!b;};
     try{
@@ -1009,7 +1060,8 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
     shutAll();
     C.req=w.__ckReq.length;
     try{w.eval('cmdRef=null');}catch(e2){}
-    w._ptSel=null;w._ptChip=null;w._ptQuery=null;
+    try{if(w.location.href!==url0)w.history.replaceState(null,'',url0);}catch(e4){}
+    w._ptSel=null;w._ptChip=null;w._ptFams=null;w._ptQuery=null;
     try{w.renderApp();}catch(e3){}
     return C;
   }
@@ -1063,7 +1115,7 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
     if(!bd)return o;
     try{w.scrollTo(0,0);}catch(e){}   // measured from the top of the page (the strategy list panel is not sticky since LEDGER step 12)
     var b0=bd.getBoundingClientRect(),tx=function(e){return e?(e.textContent||'').replace(/\\s+/g,' ').trim():null;};
-    o.vw=w.innerWidth;
+    o.vw=w.innerWidth;o.vh=w.innerHeight;
     o.sec=[].map.call(d.querySelectorAll('[data-p2sec]'),function(e){var r=e.getBoundingClientRect();
       return {k:e.getAttribute('data-p2sec'),top:Math.round(r.top-b0.top),left:Math.round(r.left),h:Math.round(r.height),w:Math.round(r.width),inBoard:bd.contains(e),
         hid:!!e.closest('[hidden]')};});   // NT8 board fix 10-09: a section inside a closed fold (the System health children) is in the markup, with no box
@@ -1112,9 +1164,9 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
     var FR=d.querySelectorAll('[data-lgframe="p2"]');o.frameN=FR.length;
     if(FR.length){var F0=FR[0],fcs=w.getComputedStyle(F0),fr0=F0.getBoundingClientRect(),par=F0.parentElement,pr=par.getBoundingClientRect(),pcs=w.getComputedStyle(par);
       var pl=pr.left+(parseFloat(pcs.paddingLeft)||0)+(parseFloat(pcs.borderLeftWidth)||0),prr=pr.right-(parseFloat(pcs.paddingRight)||0)-(parseFloat(pcs.borderRightWidth)||0);
-      var T=F0.querySelector('[data-lgframe-top="p2"]'),S=F0.querySelector('[data-lgframe-side="p2"]'),R=F0.querySelector('[data-lgframe-rest="p2"]');
+      var T=F0.querySelector('[data-lgframe-top="p2"]'),S=F0.querySelector('[data-lgframe-side="p2"]'),R=F0.querySelector('[data-lgframe-rest="p2"]'),K=F0.querySelectorAll('[data-lgframe-kpis]');
       o.frame={maxW:fcs.maxWidth,disp:fcs.display,w:Math.round(fr0.width*10)/10,parW:Math.round((prr-pl)*10)/10,gapL:Math.round((fr0.left-pl)*10)/10,gapR:Math.round((prr-fr0.right)*10)/10,inBoard:bd.contains(F0),
-        top:bx(T),side:bx(S),sideIn:bx(S?S.querySelector('.lg-frame-side-in'):null),rest:bx(R),inTop:secs(T),inSide:secs(S),inRest:secs(R),
+        kpiN:K.length,kpi:bx(K[0]),inKpi:secs(K[0]),top:bx(T),side:bx(S),sideIn:bx(S?S.querySelector('.lg-frame-side-in'):null),rest:bx(R),inTop:secs(T),inSide:secs(S),inRest:secs(R),
         topKids:T?[].map.call(T.children,function(x){return x.getAttribute('data-p2sec');}):null,
         handle:S?S.querySelectorAll('[data-p2side]').length:0,handleAll:d.querySelectorAll('[data-p2side]').length,handleBox:bx(d.querySelector('[data-p2side]'))};}
     var SL=d.querySelectorAll('[data-lgstatus="p2"]');o.statusN=SL.length;
@@ -1122,9 +1174,13 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
       o.status={prev:pv?pv.getAttribute('data-p2sec'):null,next:nx?nx.getAttribute('data-p2sec'):null,inTop:!!(s0.parentElement&&s0.parentElement.hasAttribute('data-lgframe-top')),inSide:!!(s0.parentElement&&s0.parentElement.closest('[data-lgframe-side]')),
         inHero:!!s0.closest('.lg-hero'),fold:!!s0.querySelector('[data-p2fold="status"]'),refresh:!!s0.querySelector('.p2fold-act [data-paperrefresh]'),warn:s0.querySelectorAll('.p2warn').length};}
     var hc=d.querySelector('.p2rh .lg-hero-chips');o.heroChips=hc?{kids:hc.children.length,txt:tx(hc)}:null;
-    var CF=d.querySelectorAll('[data-lgchartfoot="p2"]'),cw=d.getElementById('p2-chart');o.chartFootN=CF.length;o.chartDrawn=!!cw;
-    if(CF.length){var c0=CF[0],ky=c0.querySelector('.p2rhkey'),kb=ky?ky.getBoundingClientRect():null;
-      o.chartFoot={inChart:!!c0.closest('[data-p2sec="chart"]'),top:bx(c0).top,chartBottom:cw?bx(cw).bottom:null,chartTop:cw?bx(cw).top:null,key:!!ky,keyVis:!!(kb&&kb.width>0&&kb.height>0),keyTxt:tx(ky),help:(function(){var h=c0.querySelector('[data-p2caphelp]');return h?(h.getAttribute('title')||''):'';})()};}
+    // owner 12-01 (board 209): the caption line (the old chart foot) is gone, its words are the hover of the ALL pill; the controls row (.lg-chart-row) is the
+    // one row the chart keeps
+    var cw=d.getElementById('p2-chart'),CR=d.querySelectorAll('[data-p2sec="chart"] .lg-chart-row'),ap=d.querySelectorAll('[data-p2sec="pills"] [data-pcwin="ALL"]');
+    o.chartFootN=d.querySelectorAll('[data-lgchartfoot]').length;o.chartDrawn=!!cw;o.chartRowN=CR.length;
+    if(CR.length){var c0=CR[0];
+      o.chartRow={top:bx(c0).top,bottom:bx(c0).bottom,h:bx(c0).h,chartBottom:cw?bx(cw).bottom:null,chartTop:cw?bx(cw).top:null,pills:!!c0.querySelector('[data-p2sec="pills"]'),
+        allN:ap.length,help:ap.length?(ap[0].getAttribute('title')||''):null};}
     o.keyOnPills=d.querySelectorAll('[data-p2sec="pills"] .p2rhkey').length;
     var FLT=d.querySelectorAll('[data-lgfilters="p2"]');o.filtN=FLT.length;
     if(FLT.length){var f0=FLT[0],fb=f0.querySelector('[data-lgfilt="p2"]'),fy=f0.querySelector('.lg-filters-body'),ll=f0.closest('[data-lglist="p2"]'),lh=ll?ll.querySelector('.lg-list-hd'):null;
@@ -1341,6 +1397,8 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
         var nobook=!!(cfg.win&&cfg.win.__nobook);
         var win=JSON.parse(JSON.stringify(cfg.win||{})); delete win.__empty; delete win.__noinfo; delete win.__nobook;
         drain(cfg.frame||'f');
+        // a headless page draws no frames, and the long list shows its held-back rows from the next frame on: this case gets its frames from a timer
+        var raf0=w.requestAnimationFrame;if(nm==='cap')w.requestAnimationFrame=function(cb){return w.setTimeout(function(){cb(w.performance.now());},16);};
         var th0=w.eval('prefs.theme');   // a panel case sets a theme of its own: every other case keeps what it had
         r.call=w.eval("(function(){try{"
           +"localStorage.setItem('augurPrefs',"+JSON.stringify(JSON.stringify(cfg.prefs||{}))+");"
@@ -1356,7 +1414,7 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
           +"window._paperMatrixScope='ALL';window._legSortCol=null;window._legSortDir=null;"
           +"window._paperFam=null;window._paperKind=null;window._paperBaseOnly=null;"
           +"window._paperLegOff=null;window._paperCalMonth=null;window._ptSel=null;window._p2Open={};"
-          +"window._ptChip=null;window._ptQuery=null;window._ptReach=null;window._ptRowId=null;window._paperSortCol=null;window._paperSortDir=null;"
+          +"window._ptChip=null;window._ptFams=null;window._ptQuery=null;window._ptReach=null;window._ptRowId=null;window._paperSortCol=null;window._paperSortDir=null;"
           +"localStorage.removeItem('el_lg_view_nt8');"
           // LEDGER step 11: the remembered fold choices start empty in every case too
           +JSON.stringify(S11K)+".forEach(function(k){localStorage.removeItem('el_lg_'+k+'_nt8');});"
@@ -1440,7 +1498,7 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
         var fr0=d.querySelector('[data-lglist-frame="nt8"]');
         var trows=body?body.querySelectorAll('tr[data-ptrow]'):(fr0?fr0.querySelectorAll('[data-lgtrade]'):[]);
         r.tradeRows=trows.length;
-        r.tradeLegs={}; r.redNoNt=[]; r.crowned={};
+        r.tradeLegs={}; r.redNoNt=[]; r.crowned={}; r.crownIcons=[];
         for(var j=0;j<trows.length;j++){
           var cells=trows[j].cells||[];
           var _lc=trows[j].querySelector('[data-pc="leg"]')||cells[2];var legTxt=_lc?_lc.innerText.trim():'';
@@ -1461,7 +1519,10 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
           r.crowned[key]=(legRows[q].innerHTML.indexOf('\\uD83D\\uDC51')>=0)?1:0;
         }
         for(var q2=0;q2<listRows.length;q2++){
-          r.crowned[listRows[q2].getAttribute('data-lgrow')]=(listRows[q2].innerHTML.indexOf('\\uD83D\\uDC51')>=0)?1:0;
+          // owner 11-30 (board 193): on the shared strategy list the crown left the row (a one-off icon); its sentence is the 'Champion' line of the row's expansion
+          var _ck=listRows[q2].getAttribute('data-lgrow'),_cb=listRows[q2].closest('[data-lglist]').querySelector('[data-lgrowmorebody="'+_ck+'"]'),_cl=_cb?_cb.querySelectorAll('.lg-x-champ'):[];
+          r.crowned[_ck]=(_cl.length===1&&/^Champion: \\S/.test((_cl[0].textContent||'').trim()))?1:0;
+          if(listRows[q2].innerHTML.indexOf('\\uD83D\\uDC51')>=0)r.crownIcons.push(_ck);
         }
         // EXIT-DAY money (owner GO 2026-10-02): day headers read CLOSED, a still-open trade sits under its own
         // header with an unrealised mark, and the DAILY REPORTS table names the close day and carries BOOK $.
@@ -1498,7 +1559,8 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
           o[k]=e?{t:e.textContent.trim(),cls:e.className,tip:e.getAttribute('title')||'',figCls:fg?fg.className:'',inCell:!!e.closest('.lg-hl-p'),
             label:lb?lb.textContent.trim():'',cached:e.hasAttribute('data-p2pctcached'),base:e.getAttribute('data-p2pctbase'),pre:e.getAttribute('data-p2pctpre')}:null;});return o;})();
         // v91.70 (owner 11-21 'put the nt8 % on the chart'): the % axis ticks on the curve, the muted '(% n/a)' when no base was ever seen
-        r.p2pctAxis=(function(){var sv=d.querySelector('#p2-chart svg');if(!sv)return null;var t=sv.querySelectorAll('[data-lgpcttick]');
+        r.p2pctAxis=(function(){var sv=d.querySelector('#p2-chart > svg');if(!sv)return null;   // the plot itself: the line key above it (since 11-30) has small svgs of its own
+          var t=sv.querySelectorAll('[data-lgpcttick]');
           var ti=t.length?((t[0].querySelector('title')||{}).textContent||''):'';
           return {n:t.length,usd:sv.querySelectorAll('[data-lgtick]').length,labels:[].map.call(t,function(x){return x.textContent.replace(ti,'').trim();}),tip:ti,
             usdLabels:[].map.call(sv.querySelectorAll('[data-lgtick]'),function(x){return x.textContent.trim();}),base:(w._p2Chart||{}).pctBase||null};})();
@@ -1525,12 +1587,13 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
           .concat([].map.call(d.querySelectorAll('[data-p2grp] .lg-up, [data-p2grp] .lg-down'),function(x){return x.innerText.trim();})).filter(function(x){return x.indexOf('$')>=0;});
         r.maxDD=(function(){var o=null;[].forEach.call(d.querySelectorAll('.p2rhstat'),function(x){var l=x.querySelector('.p2rhsl');if(l&&/max drawdown/i.test(l.textContent))o=(x.querySelector('.p2rhsv')||{}).innerText||'';});
           var n2=d.querySelector('[data-lgstat="maxdd"] .lg-stat-val');if(n2)o=n2.innerText;return o;})();
-        var _cs=d.querySelector('#p2-chart svg'),_pc=w._p2Chart||null;
+        var _cs=d.querySelector('#p2-chart > svg'),_pc=w._p2Chart||null;
         r.chart=_cs?{h:+_cs.getAttribute('height'),dates:_cs.querySelectorAll('[data-lgdate]').length,ticks:_cs.querySelectorAll('[data-lgtick]').length,
           legend:d.querySelectorAll('.p2rh .lg-legend [data-lgline]').length,n:_pc?_pc.pts.length:0,last:(_pc&&_pc.pts.length)?_pc.pts[_pc.pts.length-1].v:null,
-          faint:_cs.querySelectorAll('path[stroke-dasharray]').length}:null;
-        // v91.91 ONE CHART: the day bars ride inside the shared chart (#p2-chart svg); DAILY BARS / STRATEGY LINES are two toggles
-        var _dz=d.querySelector('#p2-chart svg [data-lgbars]')?d.querySelector('#p2-chart svg'):null,_dm=d.querySelectorAll('[data-lgchartopts="p2"] [data-lgopt]');
+          faint:_cs.querySelectorAll('path[stroke-dasharray]').length,dashes:[].map.call(_cs.querySelectorAll('path[stroke-dasharray]'),function(p){return p.getAttribute('stroke-dasharray');})}:null;
+        r.chartEmpty=_t(d.querySelector('[data-p2sec="chart"] .p2rhempty'));
+        // v91.91 ONE CHART: the day bars ride inside the shared chart (#p2-chart > svg); DAILY BARS / STRATEGY LINES are two toggles
+        var _dz=d.querySelector('#p2-chart > svg [data-lgbars]')?d.querySelector('#p2-chart > svg'):null,_dm=d.querySelectorAll('[data-lgchartopts="p2"] [data-lgopt]');
         r.daily=_dz?{h:Math.round(_dz.getBoundingClientRect().height),attrH:+_dz.getAttribute('height'),bars:_dz.querySelectorAll('[data-lgdaily-bar]').length,line:_dz.querySelectorAll('[data-lgtotal]').length,
           ticks:_dz.querySelectorAll('[data-lgtick]').length,xl:_dz.querySelectorAll('[data-lgdate]').length,netTicks:_dz.querySelectorAll('[data-lgdaily-net]').length,
           faint:_dz.querySelectorAll('path[stroke-dasharray]').length,curveSwitch:d.querySelectorAll('[data-lgdaymode]').length,
@@ -1547,12 +1610,17 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
             var h0=big.innerHTML,b0=fig(),g0=rng.innerHTML,rc=_cs.getBoundingClientRect();
             var mk=function(t,x,pt){return new w.PointerEvent(t,{clientX:rc.left+x,clientY:rc.top+40,pointerType:pt,bubbles:true,pointerId:7});};
             _cs.dispatchEvent(mk('pointermove',rc.width*0.5,'mouse'));var m1=fig(),m1r=rng.innerText;
+            // owner 11-30 (change log 93.32): the chart has a readout strip of its own - the day, the total and each strategy line at the point
+            var tip=d.querySelector('#p2-chart [data-lgdaily-tip]'),m1t=tip&&!tip.hidden?(tip.textContent||'').replace(/\\s+/g,' ').trim():'',m1n=tip?tip.querySelectorAll('[data-lgline-tip]').length:-1;
             // restored means the WHOLE headline is back, the words beside the figure included
-            _cs.dispatchEvent(mk('pointerleave',0,'mouse'));var mBack=(big.innerHTML===h0&&rng.innerHTML===g0);
+            _cs.dispatchEvent(mk('pointerleave',0,'mouse'));var mBack=(big.innerHTML===h0&&rng.innerHTML===g0),tipGone=!!(tip&&tip.hidden);
             _cs.dispatchEvent(mk('pointerdown',rc.width*0.02,'touch'));var t1=fig();
             _cs.dispatchEvent(mk('pointermove',rc.width*0.6,'touch'));var t2=fig();
             _cs.dispatchEvent(mk('pointerup',0,'touch'));var tBack=(big.innerHTML===h0&&rng.innerHTML===g0);
-            r.scrub={b0:b0,m1:m1,m1r:m1r,mBack:mBack,t1:t1,t2:t2,tBack:tBack};
+            // the hover holds the hero at its height (it must not push the list down) and lets it go; then the test's own traces go (the strip's left:, an
+            // emptied style attribute) - the markup compare with ?oldboards=1 comes after it
+            var hro=d.querySelector('.p2rh .lg-hero'),hrs=hro?(hro.getAttribute('style')||''):null;if(hro&&!hrs)hro.removeAttribute('style');if(tip)tip.removeAttribute('style');
+            r.scrub={hro:hrs,b0:b0,m1:m1,m1r:m1r,mBack:mBack,m1t:m1t,m1n:m1n,tipGone:tipGone,t1:t1,t2:t2,tBack:tBack};
           }catch(e){r.scrub={err:String(e)};}
         }
         r.rowNets=[].map.call(d.querySelectorAll('tr[data-paperleg]'),function(x){return x.getAttribute('data-paperleg')+'|'+_num(x.innerText);});
@@ -1566,7 +1634,8 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
         r.bookHd=_hd('[data-p2bookhd],[data-p2grp="book"]');r.fwdHd=_hd('[data-p2fwdhd],[data-p2grp="fwd"]');r.retHd=_hd('[data-p2grp="retired"]');
         r.cap=(function(){var e=d.querySelector('.lg-hero-label');return e?e.innerText:'';})();
         // owner 10-31: the chart caption's 'hatched =' text explains the caveat; each hatched day's hover names the day and its caveat in plain words
-        r.chartCap=(function(){var e=d.querySelector('[data-lgchartfoot="p2"] .p2rhkey')||d.querySelector('.p2rhkey'),h=d.querySelector('[data-lgchartfoot="p2"] [data-p2caphelp]');return e?(e.textContent.replace(/\\s+/g,' ').trim()+(h?' '+(h.getAttribute('title')||''):'')):null;})();
+        // since 12-01 (board 209) those words are the hover of the ALL pill
+        r.chartCap=(function(){var e=d.querySelector('[data-p2sec="pills"] [data-pcwin="ALL"]');return e?(e.getAttribute('title')||''):null;})();
         r.bandTitles=[].map.call(d.querySelectorAll('#p2-chart [data-lgband] title'),function(t){return t.textContent;});
         r.bookW=w._paperBookW||null;
         var _ld=d.querySelector('[data-p2loaded]');
@@ -1627,6 +1696,7 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
         r.cal=_calState();
         r.calPanelHidden=(function(){var p=d.getElementById('p2-cal');return p?!!p.hidden:null;})();
         r.s11=null;try{r.s11=s11Read(d,w,nm);}catch(e){r.s11={err:String(e&&e.stack?e.stack:e)};}   // before any interaction below moves the page
+        r.tlHeld=null;if(nm==='cap')r.tlHeld=await tlSettle(d);
         r.tl=tlRead(d,w);
         r.tlGeo=(function(){var f0=d.querySelector('[data-lglist-frame="nt8"]'),b0=d.querySelector('.p2rh');
           return {vw:w.innerWidth,vh:w.innerHeight,scrollW:d.documentElement.scrollWidth,clientW:d.documentElement.clientWidth,frameTop:f0?_top(f0):null,boardTop:b0?_top(b0):null};})();
@@ -1678,7 +1748,8 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
           Cx.sel=tk3.length;Cx.selDays=tk3.map(function(c){return c.closest('[data-lgtrade]').getAttribute('data-pcd');});
           Cx.scrolled=(w.__scrolled||[]).slice();Cx.hasDay=!!f3.querySelector('[data-lgday="'+Cx.day+'"]');
           Cx.openTxt=(f3.querySelector('[data-ptopen]')||{}).textContent||null;
-          Cx.tl=tlRead(d,w);
+          await tlSettle(d);Cx.tl=tlRead(d,w);
+          var hd3=F0().querySelector('[data-lgday="'+Cx.day+'"]');Cx.dayVis=!!(hd3&&hd3.getBoundingClientRect().height>0);
           w._ptSel=null;w._ptReach=null;
           r.capint=Cx;
         }catch(e){r.capint={err:String(e&&e.stack?e.stack:e)};}}
@@ -1752,8 +1823,9 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
               I.calFold={closed:d.querySelector('[data-lgcalfold="p2"]').getAttribute('aria-expanded'),hidden:(d.getElementById('p2-cal')||{}).hidden,stored:localStorage.getItem('el_lg_cal_nt8b')};
               _click('[data-lgcalfold="p2"]');I.calFold.reopen=d.querySelector('[data-lgcalfold="p2"]').getAttribute('aria-expanded');
             }
-            // BOOK AS-IF (v91.71): the shared book panel on NT8 PAPER - grouped by book type, a LIVE leg on the board's own switch, a SHADOW
-            // switch adds a dashed line + the what-if total to the chart and never moves the account figures; one click = a whole book as-if
+            // BOOK AS-IF. Owner 11-25 (board 183) and 11-30 (change log 93.30 / 93.31): the strategies are ONE list - the book legs NinjaTrader does not trade are
+            // rows of it ([data-lgbkarow="bka:<id>"]: colour dot, name, 'shadow' + book chips, $, a switch), no LIVE / SHADOW / Books sections; the book chips are
+            // one line above the rows. There is no LIVE / WHAT-IF view and no what-if KPI table: a switch simply recomputes the board with or without that leg.
             try{
               var BK={},LS0=localStorage,dly0=LS0.getItem('el_lg_slines_p2');
               var sd=(w._p2Scrub&&w._p2Scrub.dates)||[];var dA=sd[0]||'2026-08-12',dB=sd[sd.length-1]||dA;
@@ -1766,76 +1838,64 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
               w._bkaOn_nt8=[];w._bkaOpen_nt8=null;LS0.removeItem('el_bka_on_nt8');LS0.removeItem('el_bka_open_nt8');LS0.removeItem('el_bka_panel_nt8');
               var vw0=LS0.getItem('el_lgv_view_p2');LS0.removeItem('el_lgv_view_p2');
               w.renderApp();
-              // v91.89: the panel is closed by default - its head still counts the shadows on; open it for the rows
-              BK.closed={open:!!d.querySelector('[data-bka="nt8"].open'),legs:d.querySelectorAll('[data-bka="nt8"] [data-bkaleg]').length};
-              _click('[data-bka="nt8"] [data-bkapanel]');
+              var _BL='[data-lglist="p2"]',_BR=_BL+' [data-lgbkarow]',_sw55=_BL+' [data-bkaboard="nt8"][data-bkasw="OPUS55a"]',_ch30='[data-bkash="nt8"] [data-bkachip^="30"]';
+              var _bid=function(e){return String(e.getAttribute('data-lgbkarow')||'').replace(/^bka:/,'');};
+              var _bmore=function(k){return d.querySelector(_BL+' [data-lgrowmorebody="'+k+'"]');};
+              // the parts the one list replaced: a Books panel, a second shadow section, the view buttons, the what-if KPI table
+              BK.gone={panel:d.querySelectorAll('[data-bka="nt8"]').length,view:d.querySelectorAll('[data-lgvboard="p2"][data-lgvview]').length};
               var _pc=function(){var pc=w._p2Chart||{lines:[]};return {n:(pc.lines||[]).length,
                 sh:(pc.lines||[]).filter(function(l){return l.shadow&&!l.whatif;}).map(function(l){return [l.bka||l.name,l.dash];}),
                 wi:(pc.lines||[]).filter(function(l){return l.whatif;}).map(function(l){return l.vals[l.vals.length-1];}),
                 tot:(pc.pts&&pc.pts.length)?pc.pts[pc.pts.length-1].v:null};};
               var _bs=function(){var s=_snap();s.big=_t(d.getElementById('p2-hero-value'));s.chart=_pc();
-                s.types=[].map.call(d.querySelectorAll('[data-bka="nt8"] [data-bkatypehd]'),function(e){return e.getAttribute('data-bkatypehd')+':'+_t(e);});
-                s.books=[].map.call(d.querySelectorAll('[data-bka="nt8"] [data-bkabook]'),function(e){return e.getAttribute('data-bkabook')+(e.classList.contains('open')?'*':'');});
-                // board 154: strategy first - the book chips, each leg listed once
-                s.chips=[].map.call(d.querySelectorAll('[data-bka="nt8"] [data-bkachip]'),function(e){return e.textContent.trim()+(e.classList.contains('on')?'*':'');});
-                s.legIds=[].map.call(d.querySelectorAll('[data-bka="nt8"] [data-bkaleg]'),function(e){return e.getAttribute('data-bkaleg');});
-                s.legs=[].map.call(d.querySelectorAll('[data-bka="nt8"] [data-bkaleg]'),function(e){var sw=e.querySelector('.lg-sw');return e.getAttribute('data-bkaleg')+'/'+e.getAttribute('data-bkamode')+(sw?('/'+(sw.getAttribute('data-lgsw')?'lgsw':'bkasw')+'='+sw.getAttribute('aria-checked')):'');});
-                s.nodata=[].map.call(d.querySelectorAll('[data-bka="nt8"] [data-bkanodata]'),function(e){return e.getAttribute('data-bkanodata')+':'+_t(e)+' '+(e.getAttribute('title')||'');});
+                var gx=[].slice.call(d.querySelectorAll(_BL+' [data-lggroup]'));
+                s.grps=gx.map(function(g){var h=g.querySelector('.lg-grp-hd');return [g.getAttribute('data-lggroup'),h?_t(h):''];});
+                s.lists=d.querySelectorAll(_BL).length;
+                // board 154: each leg listed once; the book chips on one line above the rows
+                s.chips=[].map.call(d.querySelectorAll('[data-bkash="nt8"] [data-bkachip]'),function(e){return e.textContent.trim()+(e.classList.contains('on')?'*':'');});
+                var ch0=d.querySelector('[data-bkash="nt8"]'),rw0=d.querySelector(_BL+' [data-lgrow],'+_BR);
+                s.chipsAbove=!!(ch0&&rw0&&ch0.closest(_BL)&&(ch0.compareDocumentPosition(rw0)&4));
+                s.legIds=[].map.call(d.querySelectorAll(_BR),_bid);
+                s.legs=[].map.call(d.querySelectorAll(_BR),function(e){var sw=e.querySelector('.lg-sw:not(.lg-sw-ph)'),kd=e.querySelector('[data-lgkind]'),g=e.closest('[data-lggroup]');
+                  return {id:_bid(e),kind:kd?kd.getAttribute('data-lgkind'):null,grp:g?g.getAttribute('data-lggroup'):null,sw:sw?(sw.hasAttribute('data-lgsw')?'lgsw':(sw.hasAttribute('data-bkasw')?'bkasw':'?')):null,
+                    on:sw?sw.getAttribute('aria-checked'):null,off:e.classList.contains('off'),val:_t(e.querySelector('.lg-row-val')),tags:[].map.call(e.querySelectorAll('[data-bkabtag]'),function(x){return x.getAttribute('data-bkabtag');}),
+                    dot:(function(){var i=e.querySelector('.lg-row-name > i');return i?getComputedStyle(i).backgroundColor:null;})(),
+                    why:(function(){var b=_bmore(e.getAttribute('data-lgbkarow')),n=b?b.querySelector('.lg-x-nil'):null;return n?_t(n):'';})()};});
+                // a leg NinjaTrader trades keeps its own row: the 'live' tag, its strategy switch, and the chips of the books that hold it
+                s.live=[].map.call(d.querySelectorAll(_BL+' [data-lggroup="book"] [data-lgrow]'),function(e){var sw=e.querySelector('[data-lgsw]'),kd=e.querySelector('[data-lgkind]');
+                  return {key:e.getAttribute('data-lgrow'),kind:kd?kd.getAttribute('data-lgkind'):null,on:sw?sw.getAttribute('aria-checked'):null,tags:[].map.call(e.querySelectorAll('[data-bkabtag]'),function(x){return x.getAttribute('data-bkabtag');})};});
                 var wi=d.querySelector('[data-bkawhatif="nt8"]');s.whatif=wi?parseFloat(wi.getAttribute('data-bkawhatifv')):null;
-                s.inRail=!!d.querySelector('.p2rail [data-bka="nt8"]');
-                // v91.79: each shadow line's stroke, its swatch in the panel, its legend entry, and the what-if KPI table
+                s.inRail=!!d.querySelector('.p2rail [data-bkash="nt8"]')&&!!d.querySelector('.p2rail [data-lgbkarow]');
+                // each shadow line's stroke, its row's dot, its entry in the line key
                 s.paths=[].map.call(d.querySelectorAll('#p2-chart path[data-lgshadow]'),function(e){return [e.getAttribute('data-lgshadow'),getComputedStyle(e).stroke,e.getAttribute('stroke-width'),e.getAttribute('stroke-dasharray')];});
-                s.swatch=[].map.call(d.querySelectorAll('[data-bka="nt8"] [data-bkaleg] svg.bka-swatch line'),function(e){return [e.closest('svg').getAttribute('data-bkaswatch'),getComputedStyle(e).stroke];});
                 s.legsh=[].map.call(d.querySelectorAll('#p2-lg-legend [data-lglegshadow], #p2-chart [data-lglegshadow]'),function(e){var ln=e.querySelector('line');return [e.getAttribute('data-lglegshadow'),ln?getComputedStyle(ln).stroke:'',!!e.querySelector('.lg-shmark')];});
-                var kp=d.querySelector('#p2-bka-kpi [data-bkakpi]'),ksl=d.querySelector('#p2-bka-kpi');
-                // board 159/160: the KPI slot is one folded header line whatever is on; no what-if / sized tag outside the bar above the chart
-                s.kslot=ksl?{h:ksl.offsetHeight,open:!!ksl.querySelector('.bka-kpi-open'),hd:!!ksl.querySelector('[data-bkakpihd]')}:null;
+                var ksl=d.querySelector('#p2-bka-kpi');s.kpi=d.querySelectorAll('[data-bkakpi],[data-bkakpinone],[data-bkakcol]').length;s.kslot=ksl?ksl.offsetHeight:0;
                 s.strayTags=[].filter.call(d.querySelectorAll('.lgv-tag'),function(e){return !e.closest('[data-lgvbar]')&&getComputedStyle(e).visibility!=='hidden'&&e.offsetParent;}).map(function(e){return e.textContent;});
-                s.kpi=kp?{cols:[].map.call(kp.querySelectorAll('thead [data-bkakcol]'),function(e){return e.getAttribute('data-bkakcol');}),
-                  net:[].map.call(kp.querySelectorAll('[data-bkakrow="net"] [data-bkaknet]'),function(e){return [e.getAttribute('data-bkakcell'),parseFloat(e.getAttribute('data-bkaknet'))];}),
-                  rows:[].map.call(kp.querySelectorAll('tbody tr'),function(e){return e.getAttribute('data-bkakrow');}),
-                  scroll:getComputedStyle(kp.querySelector('.bka-kpi-scroll')).overflowX}:null;
                 return s;};
               BK.s0=_bs();
-              // open the second book, switch its shadow leg on
-              {BK.s1=_bs();   // board 154: no book folds - every strategy is listed once under the book chips
-                if(_click('[data-bka="nt8"] [data-bkasw="OPUS55a"]')){BK.s2=_bs();BK.daily=LS0.getItem('el_lg_slines_p2');BK.stored=LS0.getItem('el_bka_on_nt8');
-                  // v91.89: the switch flipped the board to WHAT-IF; LIVE drops every shadow but keeps the switch remembered; WHAT-IF restores it
-                  var _eff=function(){var b=d.querySelector('[data-lgvbar="p2"]');return b?b.getAttribute('data-lgveff'):null;};
-                  BK.eff2=_eff();
-                  if(_click('[data-lgvbar="p2"] [data-lgvview="live"]')){BK.s2L=_bs();BK.eff2L=_eff();BK.stored2L=LS0.getItem('el_bka_on_nt8');
-                    var rs=d.querySelector('[data-bka="nt8"] [data-bkasw="OPUS55a"]');BK.rem2L=rs?(rs.classList.contains('rem')+'/'+rs.getAttribute('aria-checked')):null;}
-                  if(_click('[data-lgvbar="p2"] [data-lgvview="whatif"]')){BK.s2W=_bs();BK.eff2W=_eff();}}
-                // a LIVE leg's switch inside the panel = the board's own strategy switch
-                if(_click('[data-bka="nt8"] [data-lgsw="ORB"]')){BK.s3=_bs();_click('[data-bka="nt8"] [data-lgsw="ORB"]');}
-                _click('[data-bka="nt8"] [data-bkasw="OPUS55a"]');BK.s4=_bs();
+              if(_click(_sw55)){BK.s2=_bs();BK.lines2=LS0.getItem('el_lg_slines_p2');BK.stored=LS0.getItem('el_bka_on_nt8');
+                // a LIVE leg's switch with a shadow on: the account loses that leg, the shadow stays
+                if(_click(_BL+' [data-lgsw="ORB"]')){BK.s3=_bs();_click(_BL+' [data-lgsw="ORB"]');BK.s3b=_bs();}
+                _click(_sw55);BK.s4=_bs();BK.stored4=LS0.getItem('el_bka_on_nt8');
                 // one click: the whole book as-if (its replay shadow legs on), and again: off
-                if(_click('[data-bka="nt8"] [data-bkachip^="30"]')){BK.s5=_bs();
-                  // v91.79: the hover readout lists each shadow leg's $ in its own colour
-                  try{var sv=d.querySelector('#p2-chart svg');if(sv){var rc=sv.getBoundingClientRect();
-                    sv.dispatchEvent(new PointerEvent('pointermove',{clientX:rc.right-80,clientY:rc.top+40,pointerType:'mouse',bubbles:true}));
-                    BK.hover=[].map.call(d.querySelectorAll('#p2-hero-range [data-bkahover]'),function(e){return [e.getAttribute('data-bkahover'),getComputedStyle(e).color];});
-                    sv.dispatchEvent(new PointerEvent('pointerleave',{pointerType:'mouse'}));}}catch(e){BK.hover='err '+e;}
-                  _click('[data-bka="nt8"] [data-bkachip^="30"]');BK.s6=_bs();}
+                if(_click(_ch30)){BK.s5=_bs();
+                  // the hover readout (in the chart since 11-30) lists each shadow leg's $ in its own colour, beside the legs of the account
+                  try{var sv=d.querySelector('#p2-chart > svg');if(sv){var rc=sv.getBoundingClientRect(),lsh=((w._p2Chart||{}).lines||[]).filter(function(l){return l.shadow;});
+                    sv.dispatchEvent(new w.PointerEvent('pointermove',{clientX:rc.right-80,clientY:rc.top+40,pointerType:'mouse',bubbles:true,pointerId:7}));
+                    BK.hover={rows:[].map.call(d.querySelectorAll('#p2-chart [data-lgdaily-tip] [data-lgline-tip]'),function(e){return [_t(e),getComputedStyle(e).color];}),names:lsh.map(function(l){return [l.bka,l.name];})};
+                    sv.dispatchEvent(new w.PointerEvent('pointerleave',{pointerType:'mouse',bubbles:true,pointerId:7}));}}catch(e){BK.hover={err:String(e)};}
+                  _click(_ch30);BK.s6=_bs();}
               }
-              // owner 11-23: ONE shadow section - the ML shadow books' legs (382_keel, 525_hybrid) sit in the SHADOW group above the book
-              // panel (LIVE, SHADOW, Books, retired), none of them inside the panel, and their switch still writes el_bka_on_nt8
+              // the ML shadow books' legs (382_keel, 525_hybrid; owner 11-23 'just one shadow section', since 11-30 the ONE list): each a row of the same list with the
+              // 'shadow' and 'ML' tags, no section of their own, and their switch still writes el_bka_on_nt8
               try{var B0=w._bookLegs;w._bookLegs=JSON.parse(JSON.stringify(B0));
                 w._bookLegs.books['382_keel']={row:'382 keel',legs:[{id:'NOISE382_keel',name:'NOISE382_keel',run:'#382',instrument:'NQ'}]};
                 w._bookLegs.books['525_hybrid']={row:'525 hybrid',legs:[{id:'DISC525_hybrid',name:'DISC525_hybrid',run:'#525',instrument:'stock'}]};
-                LS0.setItem('el_lg_listmore_p2','1');w.renderApp();
-                var L2=d.querySelector('.p2rail [data-lglist="p2"]'),ord=[];
-                if(L2)[].forEach.call(L2.querySelectorAll('[data-lggroup],[data-bka="nt8"]'),function(e){var k=e.hasAttribute('data-bka')?'BOOKS':e.getAttribute('data-lggroup');if(k&&k!=='bka')ord.push(k);});
-                var shG=d.querySelector('.p2rail [data-lggroup="shadow"]');
-                BK.ml={order:ord,shadowGroups:d.querySelectorAll('.p2rail [data-lggroup="shadow"]').length,
-                  shTitle:shG?_t(shG.querySelector('.lg-grp-hd')):null,
-                  inShadow:shG?[].map.call(shG.querySelectorAll('[data-bkash="nt8"] [data-bkaleg]'),function(e){return e.getAttribute('data-bkaleg');}):[],
-                  inPanel:[].map.call(d.querySelectorAll('[data-bka="nt8"] [data-bkaleg]'),function(e){return e.getAttribute('data-bkaleg');}).filter(function(x){return /_(keel|gate|hybrid)$/.test(x);}),
-                  mlHd:d.querySelectorAll('[data-bkatypehd="ml"]').length,
-                  otherShadowTitle:[].some.call(d.querySelectorAll('.p2rail .lg-grp-hd'),function(e){return /shadow/i.test(_t(e))&&!e.closest('[data-lggroup="shadow"]');})};
+                w.renderApp();var ms=_bs();
+                BK.ml={grps:ms.grps,lists:ms.lists,rows:ms.legs.filter(function(x){return /_(keel|gate|hybrid)$/.test(x.id);})};
                 LS0.removeItem('el_bka_on_nt8');w._bkaOn_nt8=[];
-                if(_click('[data-bkash="nt8"] [data-bkasw="NOISE382_keel"]'))BK.ml.stored=LS0.getItem('el_bka_on_nt8');
-                LS0.removeItem('el_lg_listmore_p2');w._bookLegs=B0;}catch(e){BK.ml={err:String(e)};}
+                if(_click(_BL+' [data-bkaboard="nt8"][data-bkasw="NOISE382_keel"]'))BK.ml.stored=LS0.getItem('el_bka_on_nt8');
+                w._bookLegs=B0;}catch(e){BK.ml={err:String(e)};}
               w._bkaOn_nt8=[];w._bkaOpen_nt8=null;LS0.removeItem('el_bka_on_nt8');LS0.removeItem('el_bka_open_nt8');
               if(dly0==null)LS0.removeItem('el_lg_slines_p2');else LS0.setItem('el_lg_slines_p2',dly0);
               if(vw0==null)LS0.removeItem('el_lgv_view_p2');else LS0.setItem('el_lgv_view_p2',vw0);LS0.removeItem('el_bka_panel_nt8');
@@ -1848,7 +1908,8 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
               BK.slotsStable=U8.map(function(id){return w.bkaColorSlot(id,U8.slice().reverse());});
               I.bka=BK;
             }catch(e){I.bka={err:String(e&&e.stack?e.stack:e)};}
-            // v91.81 LEDGER VIEWS: LIVE | WHAT-IF (hero, tiles, chart, calendar), stacked DAILY bars in the line colours, FIXED | RISK n %
+            // LEDGER VIEWS: a switched-on shadow leg is in the hero, the tiles, the chart and the calendar at once and leaves them again when it is switched off
+            // (owner 11-25, board 183: no LIVE / WHAT-IF view on the paper ledgers); stacked DAILY bars in the line colours; FIXED | RISK n %
             try{
               var LV={},LS1=localStorage,dly1=LS1.getItem('el_lg_bars_p2');
               var sd2=(w._p2Scrub&&w._p2Scrub.dates)||[];var eA=sd2[0]||'2026-08-12',eB=sd2[sd2.length-1]||eA;
@@ -1856,16 +1917,16 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
               w._bookAsif={generated_at:'2026-11-22T21:10:00Z',data_end:eB,legs:{OPUS55a:{name:'midday + late NQ',kind:'futures',src:'replay',d:[eA,eB],p:[1000,-250],n:[1,1],data_end:eB,params_run:524}}};
               var _lvNum=function(x){if(!x)return null;var m=String(x).replace(/,/g,'').match(/[-+]?[$]?[0-9]+([.][0-9]+)?/);if(!m)return null;var v=parseFloat(m[0].replace('$',''));return /^[^0-9]*-/.test(String(x))?-Math.abs(v):v;};
               var _cc=function(c){var e=d.createElement('span');e.style.color=c;d.body.appendChild(e);var v=getComputedStyle(e).color;e.remove();return v;};
-              var _hv=function(){var bar=d.querySelector('[data-lgvbar="p2"]'),wb=bar?bar.querySelector('[data-lgvview="whatif"]'):null,rz=d.querySelector('#p2-hero-range [data-p2realized]');
+              var _hv=function(){var bar=d.querySelector('[data-lgvbar="p2"]'),rz=d.querySelector('#p2-hero-range [data-p2realized]');
                 var C=w._p2Chart;return {big:_t(d.getElementById('p2-hero-value')),real:rz?_lvNum(_t(rz)):null,eff:bar?bar.getAttribute('data-lgveff'):null,size:bar?bar.getAttribute('data-lgvsizenow'):null,
-                  wiDis:wb?!!wb.disabled:null,tags:[].map.call(d.querySelectorAll('[data-lgvbar] [data-lgvtag]'),function(e){return e.getAttribute('data-lgvtag');}),
+                  viewBtns:d.querySelectorAll('[data-lgvboard="p2"][data-lgvview]').length,sizeBtns:bar?[].filter.call(bar.querySelectorAll('[data-lgvsize]'),function(x){return x.offsetParent;}).length:0,tags:[].map.call(d.querySelectorAll('[data-lgvbar] [data-lgvtag]'),function(e){return e.getAttribute('data-lgvtag');}),
                   barTags:[].map.call(d.querySelectorAll('[data-lgvbar="p2"] [data-lgvtag]'),function(e){return e.getAttribute('data-lgvtag');}),
                   wi:[].map.call(d.querySelectorAll('[data-lgvwi]'),function(e){return e.getAttribute('data-lgvwi');}),
                   end:(C&&C.pts&&C.pts.length)?C.pts[C.pts.length-1].v:null,tiles:_t(d.querySelector('[data-p2sec="stats"]'))};};
               LS1.removeItem('el_lgv_view_p2');LS1.removeItem('el_lgv_size_p2');w._bkaOn_nt8=[];LS1.removeItem('el_bka_on_nt8');LS1.setItem('el_lg_bars_p2','0');
               w.renderApp();LV.a=_hv();
-              w._bkaOn_nt8=['OPUS55a'];LS1.setItem('el_bka_on_nt8','["OPUS55a"]');w.renderApp();LV.b=_hv();
-              if(_click('[data-lgvboard="p2"][data-lgvview="whatif"]')){LV.c=_hv();LV.stored=LS1.getItem('el_lgv_view_p2');
+              var _S55='[data-lglist="p2"] [data-bkaboard="nt8"][data-bkasw="OPUS55a"]';
+              if(_click(_S55)){LV.b=_hv();LV.stored=LS1.getItem('el_bka_on_nt8');
                 // board 155: the shadow's own as-if trades in the NT8 trade table - seeded into the per-session cache bkaTradesGet reads (no
                 // Firestore): two closed rows on the leg's days, one open row and one on a day the chart does not count (both left out)
                 var _shr=function(){return [].map.call(d.querySelectorAll('#nt8-tl [data-ptshadow]'),function(e){return {g:e.classList.contains('lg-tl-ghost'),tag:!!e.querySelector('.lgv-shtag'),txt:_t(e)};});};
@@ -1886,21 +1947,23 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
                 if(_click('[data-lgvboard="p2"][data-lgvsize="r1"]')){var SZ=_sz();
                   LV.shR={rows:_shc(),tU:SZ&&SZ.tU,tFix:SZ&&SZ.tFix,fixed:SZ&&SZ.fixed,byTrade:SZ&&SZ.byTrade,days:SZ&&SZ.days,eA:eA,eB:eB};
                   delete w._bkaTr.OPUS55a.rows[0].risk_usd;w.renderApp();var SZ2=_sz();
-                  LV.shN={fixed:SZ2&&SZ2.fixed,noStop:SZ2&&SZ2.noStop,rows:_shc(),kpi:!!d.querySelector('[data-bkakcol]'),nostopK:!!d.querySelector('[data-bkaknostop="OPUS55a"]')};
+                  var rN=d.querySelector('[data-lglist="p2"] [data-lgbkarow="bka:OPUS55a"]');
+                  LV.shN={fixed:SZ2&&SZ2.fixed,noStop:SZ2&&SZ2.noStop,rows:_shc(),rowTip:rN?(rN.getAttribute('title')||''):null};
                   _click('[data-lgvboard="p2"][data-lgvsize="fixed"]');}
-                _click('[data-lgvboard="p2"][data-lgvview="live"]');LV.shL=_shr();LV.cntL=_cnt();
-                _click('[data-lgvboard="p2"][data-lgvview="whatif"]');
+                _click(_S55);LV.shL=_shr();LV.cntL=_cnt();
+                _click(_S55);
                 if(_bt0===undefined)delete w._bkaTr;else w._bkaTr=_bt0;
                 LS1.setItem('el_lg_bars_p2','1');w.renderApp();
                 var cm={};(w._p2Chart.comps||[]).forEach(function(c){cm[c.k]=_cc(c.color);});
                 LV.stack=[].map.call(d.querySelectorAll('#p2-chart [data-lgdaily-stack]'),function(g){return {d:g.getAttribute('data-lgdaily-stack'),net:parseFloat(g.getAttribute('data-net')),
                   segs:[].map.call(g.querySelectorAll('[data-lgdaily-seg]'),function(r){var k=r.getAttribute('data-lgdaily-seg');return [k,parseFloat(r.getAttribute('data-v')),getComputedStyle(r).fill,cm[k]||null];})};});
-                try{var sv=d.querySelector('#p2-chart svg');if(sv){var rc=sv.getBoundingClientRect(),st=LV.stack.filter(function(g){return g.segs.some(function(x){return x[0]==='OPUS55a';});})[0];
+                try{var sv=d.querySelector('#p2-chart > svg');if(sv){var rc=sv.getBoundingClientRect(),st=LV.stack.filter(function(g){return g.segs.some(function(x){return x[0]==='OPUS55a';});})[0];
                   sv.dispatchEvent(new MouseEvent('mousemove',{clientX:rc.right-30,clientY:rc.top+40,bubbles:true}));
                   LV.tip=[].map.call(d.querySelectorAll('#p2-chart [data-lgdaily-tipseg]'),function(e){var k=e.getAttribute('data-lgdaily-tipseg');return [k,getComputedStyle(e).color,cm[k]||null];});
                   sv.dispatchEvent(new MouseEvent('mouseleave',{bubbles:true}));}}catch(e){LV.tip='err '+e;}
-                LS1.setItem('el_lg_bars_p2','0');w.renderApp();}
-              _click('[data-lgvboard="p2"][data-lgvview="live"]');LV.d=_hv();
+                LS1.setItem('el_lg_bars_p2','0');w.renderApp();
+                _click(_S55);}
+              LV.d=_hv();
               if(_click('[data-lgvboard="p2"][data-lgvsize="r1"]')){LV.e=_hv();var Z=w._lgvP2;LV.sz=Z?{start:Z.start,taken:Z.taken,skipped:Z.skipped,fixN:Z.fixN,riskN:Z.riskN,n:Z.n,storedSize:LS1.getItem('el_lgv_size_p2'),
                   fixedOff:Object.keys(Z.by).filter(function(k){var b=Z.by[k];return b.fixed&&Math.round(b.usd*100)!==Math.round(b.fx*100);}).map(function(k){return [k,Z.by[k].usd,Z.by[k].fx];}),
                   fixedUnits:Object.keys(Z.by).filter(function(k){return Z.by[k].fixed&&Z.by[k].units!==null;}).length}:null;
@@ -1937,6 +2000,7 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
           }catch(e){r.int={err:String(e&&e.stack?e.stack:e)};}
         }
         var _dr=drain(cfg.frame||'f');r.errors=_dr.errors;r.uncaught=_dr.uncaught;
+        if(nm==='cap')w.requestAnimationFrame=raf0;
         out.cases[nm]=r;
       }
       // LEDGER step 11: open / closed is remembered - a real reload of a fresh page, on a laptop and on a phone
@@ -2013,10 +2077,21 @@ def read_leg_defs(index_path):
     # owner 10-31 (row 76): the page writes run.set + the model word INTO every label (index.html _legSetWords, fed by the inline
     # PAPER_LEG_PARAMS that tools/check_paper_leg_params.py keeps in step with api/paper_leg_params.py): 'NOISE #422.2 raw · SIZE TILT',
     # 'ENGU-Q #335 set ? · RAW'. The same words are expected here, built the same way from the same table.
-    plp = _paper_leg_params(src)
+    plp, ids = _paper_leg_params(src), _paper_cfg_ids(src)
     for k, d in defs.items():
-        d['label'] = _set_words(k, d['label'], plp)
+        d['label'] = _set_words(k, d['label'], plp, ids)
     return defs
+
+
+def _paper_cfg_ids(src):
+    """index.html's inline PAPER_CFG_IDS table (board 258, owner 12-08; baked by tools/config_ids.py --paper-map): {run: {g: {old set: stored id}, c, keel, base}}."""
+    m = re.search(r"const PAPER_CFG_IDS=(\{.*?\});", src)
+    if not m:
+        return {}
+    try:
+        return json.loads(m.group(1))
+    except ValueError:
+        return {}
 
 
 def _paper_leg_params(src):
@@ -2057,17 +2132,45 @@ def _mode_word(variant, txt):
     return v or 'raw'
 
 
-def _set_words(k, label, plp):
+def _paper_cell(run, cell, variant, how, ids):
+    """index.html's cfgPaperCell, mirrored (board 258, owner 12-08): a paper leg's old set number (its place in the run's grid by in-sample net) -> the ONE stored
+    config id every screen prints. Returns (id or None, the words that stand for it when there is none)."""
+    if cell is None or cell == '':
+        return None, ' set ?'
+    if _num(cell) is not None and _num(cell) <= 0:
+        return cell, ''
+    m = ids.get(str(run))
+    if not m:
+        return None, ''
+    v = str(variant or '').lower()
+    if v == 'keel':
+        return (m['keel'] if m.get('keel') and str(m.get('base')) == str(cell) else None), ''
+    if v in ('tilt', 'hybrid', 'gate'):
+        return None, ''
+    if how == 'champion':
+        return (m.get('c') or None), ''
+    got = (m.get('g') or {}).get(str(cell))
+    return (got, '') if got else (None, ' grid-only')
+
+
+def _set_words(k, label, plp, ids):
     """The one label, FAMILY #RUN.CFG MODE, exactly as index.html's _legSetWords writes it."""
     inl = plp.get(k)
     m = re.search(r'#(\d+)', label)
     run = str(inl['run']) if (inl and inl.get('run') is not None) else (m.group(1) if m else '')
     if not run:
         return label
-    cell = inl.get('cell') if inl else None
+    mode = _mode_word(inl and inl.get('variant'), label)
+    cell, word = _paper_cell(run, inl.get('cell') if inl else None, mode, (inl or {}).get('how') or '', ids)
     # never '.0' (owner 11-23): set 0 = the strategy file's defaults, printed as the word
-    setw = (' set ?' if cell is None else (' defaults' if _num(cell) is not None and _num(cell) <= 0 else '.%s' % cell))
-    return '%s #%s%s %s' % (_fam_word(label or k), run, setw, _mode_word(inl and inl.get('variant'), label))
+    setw = (word if cell is None else (' defaults' if _num(cell) is not None and _num(cell) <= 0 else '.%s' % cell))
+    return '%s #%s%s %s' % (_fam_word(label or k), run, setw, mode)
+
+
+def _cfg_no(txt):
+    """The '#422.26' part of a strategy name ('#335' when it carries no set)."""
+    m = re.search(r'#\d+(?:\.\d+)?', str(txt or ''))
+    return m.group(0) if m else ''
 
 
 def _num(v):
@@ -2339,6 +2442,8 @@ def run(alt_index=None, timeout=300):
         if drawn != want:
             fails.append('%s: crown drawn on %s, declared %s'
                          % (nm, sorted(drawn) or '(none)', sorted(want) or '(none)'))
+        if r.get('crownIcons'):
+            fails.append('%s: the crown icon is back on the strategy row(s) %s - since board 193 it is the Champion line of the row expansion' % (nm, r['crownIcons']))
 
     # NOISE #422 must be a LEGS row, labelled with the family name, and its trade must reach the trades table
     for nm in ('base', 'paper2'):
@@ -2347,151 +2452,146 @@ def run(alt_index=None, timeout=300):
             fails.append('%s: no NOISE_422 row on the board' % nm)
         if not any(l.startswith('NOISE #422') for l in (r.get('tradeLegs') or {})):
             fails.append('%s: the NOISE #422 trade did not reach the trades table' % nm)
-    # BOOK AS-IF (v91.71) on NT8 PAPER: book-type headers, LIVE vs SHADOW rows, a shadow switch adds a dashed line + the what-if total,
-    # the account figures never move, one click = a whole book as-if (paper2 case, fixture book table + as-if doc seeded by the probe)
+    # BOOK AS-IF on NT8 PAPER (paper2 case, fixture book table + as-if doc seeded by the probe). Owner 11-25 (board 183) + 11-30 (change log
+    # 93.30 / 93.31): the strategies are ONE flat list - every book leg NinjaTrader does not trade is a row of it with a 'shadow' tag, its book
+    # chips and a switch; the book chips are one line above the rows; no Books panel, no LIVE / WHAT-IF buttons, no what-if KPI table. A
+    # switched-on shadow is IN the hero, tiles, chart total and calendar until it is switched off again; the BOOK group stays the account.
     _bka = ((cases.get('paper2') or {}).get('int') or {}).get('bka') or {}
     _bka_ok = []
-    # owner 11-23: ONE shadow section on NT8 PAPER - the ML shadows in it, above Books (LIVE, SHADOW, Books, retired)
+    _GRP_ORDER = ['book', 'fwd', 'other', 'retired']
     _ml = _bka.get('ml') or {}
     if _ml.get('err') or not _ml:
-        fails.append('paper2 one shadow section: the case did not run: %s' % (_ml.get('err') or 'no readout'))
+        fails.append('paper2 one strategy list: the case did not run: %s' % (_ml.get('err') or 'no readout'))
     else:
-        _o = _ml.get('order') or []
-        _want = [k for k in ('book', 'shadow', 'BOOKS', 'retired') if k in _o]
-        if _ml.get('shadowGroups') != 1 or _ml.get('otherShadowTitle') or _ml.get('mlHd'):
-            fails.append('paper2 one shadow section: %r SHADOW groups, another shadow header %r, ML shadows header in the panel %r - want exactly one'
-                         % (_ml.get('shadowGroups'), _ml.get('otherShadowTitle'), _ml.get('mlHd')))
-        if sorted(_ml.get('inShadow') or []) != ['DISC525_hybrid', 'NOISE382_keel'] or _ml.get('inPanel'):
-            fails.append('paper2 one shadow section: ML legs in SHADOW %r / still in the book panel %r' % (_ml.get('inShadow'), _ml.get('inPanel')))
-        if _want[:3] != ['book', 'shadow', 'BOOKS'] or _o.index('shadow') > _o.index('BOOKS') or ('retired' in _o and _o.index('retired') < _o.index('BOOKS')):
-            fails.append('paper2 one shadow section: order %r, want LIVE (book), SHADOW, Books, retired' % (_o,))
+        _o = [g[0] for g in (_ml.get('grps') or [])]
+        if _ml.get('lists') != 1 or _o != _GRP_ORDER or any(re.search(r'shadow', g[1], re.I) for g in (_ml.get('grps') or [])):
+            fails.append('paper2 one strategy list: %r lists, groups %r, want one list with %r and no shadow section' % (_ml.get('lists'), _ml.get('grps'), _GRP_ORDER))
+        _mr = _ml.get('rows') or []
+        if sorted(x.get('id') for x in _mr) != ['DISC525_hybrid', 'NOISE382_keel']:
+            fails.append('paper2 one strategy list: ML legs listed %r, want DISC525_hybrid and NOISE382_keel once each' % ([x.get('id') for x in _mr],))
+        for x in _mr:
+            if x.get('grp') != 'book' or x.get('kind') != 'shadow' or x.get('tags') != ['ML'] or x.get('sw') != 'bkasw':
+                fails.append("paper2 one strategy list: the ML leg %s is not a 'shadow' + 'ML' row of the list with its own switch: %r" % (x.get('id'), x))
         if '"NOISE382_keel"' not in str(_ml.get('stored') or ''):
-            fails.append('paper2 one shadow section: the ML row switch did not write el_bka_on_nt8 (%r)' % (_ml.get('stored'),))
+            fails.append('paper2 one strategy list: the ML row switch did not write el_bka_on_nt8 (%r)' % (_ml.get('stored'),))
     if _bka.get('err') or not _bka.get('s0'):
-        fails.append('paper2 book as-if: the panel case did not run: %s' % (_bka.get('err') or 'no readout'))
+        fails.append('paper2 book as-if: the case did not run: %s' % (_bka.get('err') or 'no readout'))
     else:
-        s0, s1, s2 = _bka.get('s0') or {}, _bka.get('s1') or {}, _bka.get('s2') or {}
-        # board 154 (owner GO 11-22): strategy first - one chip per book, no book-type headers (only the 'ml' ML shadows group), each leg once
-        tys = [t.split(':')[0] for t in (s0.get('types') or [])]
+        s0, s2, s3, s3b, s4, s5, s6 = (_bka.get(k) or {} for k in ('s0', 's2', 's3', 's3b', 's4', 's5', 's6'))
+        for _k in ('s2', 's3', 's3b', 's4', 's5', 's6'):
+            if not _bka.get(_k):
+                fails.append('paper2 book as-if: step %s did not run (a switch or the book chip could not be clicked)' % _k)
+        gone = _bka.get('gone') or {}
+        if gone.get('panel') or gone.get('view') is None or gone.get('view'):
+            fails.append('paper2 book as-if: %r Books panel(s) and %r LIVE / WHAT-IF button(s) on the board, want none (board 183)' % (gone.get('panel'), gone.get('view')))
+        # board 154 (owner GO 11-22): one chip per book on one line above the rows, each leg once
         chs = [c.rstrip('*') for c in (s0.get('chips') or [])]
-        if not chs or len(set(chs)) != len(chs) or '30' not in chs or [t for t in tys if t != 'ml']:
-            fails.append('paper2 book as-if: book chips %r / group headers %r, want one chip per book (30 among them) and no book-type headers' % (s0.get('chips'), s0.get('types')))
-        if len(set(s0.get('legIds') or [])) != len(s0.get('legIds') or []):
-            fails.append('paper2 book as-if: a strategy is listed more than once: %r' % (s0.get('legIds'),))
+        if not chs or len(set(chs)) != len(chs) or sorted(chs) != ['#463', '30'] or not s0.get('chipsAbove'):
+            fails.append('paper2 book as-if: book chips %r (above the rows %r), want one chip per book, 30 and #463, above the rows' % (s0.get('chips'), s0.get('chipsAbove')))
+        if any(c.endswith('*') for c in (s0.get('chips') or [])):
+            fails.append('paper2 book as-if: a book chip reads active with no shadow leg on: %r' % (s0.get('chips'),))
+        if [g[0] for g in (s0.get('grps') or [])] != _GRP_ORDER or s0.get('lists') != 1:
+            fails.append('paper2 book as-if: groups %r in %r list(s), want one list with %r' % (s0.get('grps'), s0.get('lists'), _GRP_ORDER))
+        if sorted(s0.get('legIds') or []) != ['OPUS55a', 'OPUS86a', 'PICK6']:   # a live leg is never listed again as a shadow
+            fails.append('paper2 book as-if: shadow rows %r, want OPUS55a, PICK6 and OPUS86a once each' % (s0.get('legIds'),))
         if not s0.get('inRail'):
-            fails.append('paper2 book as-if: the panel is not in the strategy sidebar (.p2rail)')
-        if not any(x.startswith('ORB234/live/lgsw=true') for x in (s0.get('legs') or [])):
-            fails.append('paper2 book as-if: ORB234 is not a LIVE row on the strategy switch: %r' % (s0.get('legs'),))
-        lg1 = s1.get('legs') or []
-        if 'OPUS55a/shadow/bkasw=false' not in lg1 or not any(x.startswith('PICK6/shadow/') for x in lg1):
-            fails.append('paper2 book as-if: book 30 opened without its SHADOW rows: %r' % (lg1,))
-        if not any(x.startswith('OPUS86a:') and 'no SPY' in x for x in (s1.get('nodata') or [])):   # v91.91: no gold books, the no-series leg is OPUS86a
-            fails.append('paper2 book as-if: a leg with no series does not show its reason: %r' % (s1.get('nodata'),))
-        sh2 = s2.get('chart', {}).get('sh') or []
-        if ['OPUS55a', '2 3'] not in sh2:
-            fails.append('paper2 book as-if: switching OPUS55a on drew no dashed shadow line: %r' % (sh2,))
-        # v91.89 (owner 11-22): switching a shadow ON flips the board to WHAT-IF - the solid total IS LIVE + the shadow (no extra what-if line);
-        # LIVE drops every shadow (account figures back, no line, no KPI table) and keeps the switch remembered; WHAT-IF restores it
-        wi2 = s2.get('chart', {}).get('wi') or []
-        tot2 = s2.get('chart', {}).get('tot')
-        tot1 = s1.get('chart', {}).get('tot')
-        cl = _bka.get('closed') or {}
-        if cl.get('open') or cl.get('legs'):
-            fails.append('paper2 book as-if: the panel is not closed by default (%r)' % (cl,))
-        if _bka.get('eff2') != 'whatif':
-            fails.append('paper2 book as-if: switching a shadow on did not flip the board to WHAT-IF (%r)' % (_bka.get('eff2'),))
-        if wi2 or tot2 is None or tot1 is None or round(tot2 - tot1, 2) not in (750.0, 1000.0):
-            fails.append('paper2 book as-if: in WHAT-IF the solid total is not LIVE + the shadow (total %r -> %r, extra what-if lines %r)' % (tot1, tot2, wi2))
-        s2L, s2W = _bka.get('s2L') or {}, _bka.get('s2W') or {}
-        if _bka.get('eff2L') != 'live' or s2L.get('chart', {}).get('sh') or s2L.get('chart', {}).get('wi') or s2L.get('kpi') is not None:
-            fails.append('paper2 book as-if: LIVE still shows a shadow (view %r, chart %r, KPI %r)' % (_bka.get('eff2L'), s2L.get('chart'), s2L.get('kpi')))
-        for k in ('big', 'hero', 'tiles', 'bookNet', 'bookN', 'tradeRows'):
-            if s1.get(k) != s2L.get(k):
-                fails.append('paper2 book as-if: LIVE with a remembered shadow moved the account figure %s (%r -> %r)' % (k, s1.get(k), s2L.get(k)))
-        if s1.get('chart', {}).get('tot') != s2L.get('chart', {}).get('tot'):
-            fails.append('paper2 book as-if: LIVE with a remembered shadow moved the solid total line (%r -> %r)' % (tot1, s2L.get('chart', {}).get('tot')))
-        if 'OPUS55a' not in (_bka.get('stored2L') or '') or _bka.get('rem2L') != 'true/true':
-            fails.append('paper2 book as-if: LIVE did not keep the shadow switch remembered and dimmed (%r, %r)' % (_bka.get('stored2L'), _bka.get('rem2L')))
-        if _bka.get('eff2W') != 'whatif' or ['OPUS55a', '2 3'] not in (s2W.get('chart', {}).get('sh') or []):
-            fails.append('paper2 book as-if: WHAT-IF did not restore the remembered shadow (%r, %r)' % (_bka.get('eff2W'), s2W.get('chart')))
-        if s2.get('whatif') is None:
-            fails.append('paper2 book as-if: no what-if total line in the panel with a shadow leg on')
-        # v91.91: one chart - switching a shadow on no longer moves a view; it leaves the STRATEGY LINES toggle as it was (seeded on)
-        if _bka.get('daily') != '1' or 'OPUS55a' not in (_bka.get('stored') or ''):
-            fails.append('paper2 book as-if: switching a shadow leg on changed the STRATEGY LINES toggle / was not remembered (%r, %r)'
-                         % (_bka.get('daily'), _bka.get('stored')))
-        s3 = _bka.get('s3') or {}
-        if s3 and (s3.get('hero') == s2.get('hero') or 'ORB234/live/lgsw=false' not in (s3.get('legs') or [])):
-            fails.append('paper2 book as-if: the LIVE ORB switch in the panel is not the strategy switch (hero %r -> %r)' % (s2.get('hero'), s3.get('hero')))
-        s4 = _bka.get('s4') or {}
-        if s4.get('chart', {}).get('sh') or s4.get('chart', {}).get('wi'):
-            fails.append('paper2 book as-if: switching OPUS55a off left lines on the chart: %r' % (s4.get('chart'),))
-        s5, s6 = _bka.get('s5') or {}, _bka.get('s6') or {}
+            fails.append('paper2 book as-if: the book chips and the shadow rows are not in the strategy sidebar (.p2rail)')
+        _lv0 = {x.get('key'): x for x in (s0.get('live') or [])}
+        _orb = _lv0.get('ORB') or {}
+        if _orb.get('kind') != 'live' or _orb.get('on') != 'true' or _orb.get('tags') != ['30', '#463']:
+            fails.append("paper2 book as-if: ORB is not a 'live' row on its strategy switch with the chips of both books that hold it: %r" % (_orb,))
+        for _lk in ('ENGUQ_335', 'NOISE_422', 'TTM_299_SSOF2'):
+            if (_lv0.get(_lk) or {}).get('kind') != 'live' or (_lv0.get(_lk) or {}).get('tags') != ['#463']:
+                fails.append("paper2 book as-if: %s is not a 'live' row with the #463 chip: %r" % (_lk, _lv0.get(_lk)))
+        leg0 = {x.get('id'): x for x in (s0.get('legs') or [])}
+        for lid, val in (('OPUS55a', '+$750.00'), ('PICK6', '+$300.00')):   # the as-if fixture: +1,000 - 250, and +300
+            x = leg0.get(lid) or {}
+            if (x.get('kind'), x.get('grp'), x.get('sw'), x.get('on'), x.get('off'), x.get('tags'), x.get('val')) != ('shadow', 'book', 'bkasw', 'false', True, ['30'], val):
+                fails.append("paper2 book as-if: the %s row is not a dimmed 'shadow' row, switch off, chip 30, %s: %r" % (lid, val, x))
+        x = leg0.get('OPUS86a') or {}
+        if x.get('kind') != 'shadow' or x.get('sw') is not None or 'no SPY' not in (x.get('why') or '') or re.search(r'[0-9]', x.get('val') or ''):
+            fails.append('paper2 book as-if: a leg with no series must have no $, no switch, and its reason in the row (%r)' % (x,))
+        # a shadow switched ON: its solid line, the total and the account figures recompute with it (+1,000 - 250), and it is remembered
+        sh2 = [q[0] for q in (s2.get('chart', {}).get('sh') or [])]
+        p2 = s2.get('paths') or []
+        if sh2 != ['OPUS55a'] or [q[0] for q in p2] != ['OPUS55a'] or p2[0][3] != 'none':
+            fails.append('paper2 book as-if: switching OPUS55a on did not draw its one solid line: %r / %r' % (sh2, p2))
+        t0, t2 = s0.get('chart', {}).get('tot'), s2.get('chart', {}).get('tot')
+        if t0 is None or t2 is None or round(t2 - t0, 2) != 750.0 or s2.get('chart', {}).get('wi'):
+            fails.append('paper2 book as-if: the chart total is not the account + the shadow 750 (%r -> %r, extra what-if lines %r)' % (t0, t2, s2.get('chart', {}).get('wi')))
+        if None in (s0.get('hero'), s2.get('hero')) or abs(s2['hero'] - s0['hero'] - 750) > 1 or s2.get('big') == s0.get('big') or s2.get('tiles') == s0.get('tiles'):
+            fails.append('paper2 book as-if: OPUS55a on did not move the hero and the tiles by its 750 (%r -> %r, %r -> %r)' % (s0.get('big'), s2.get('big'), s0.get('tiles'), s2.get('tiles')))
+        if s2.get('whatif') is None or round(s2['whatif'] - (t0 or 0), 2) != 750.0 or s0.get('whatif') is not None:
+            fails.append('paper2 book as-if: the total line above the rows reads %r with OPUS55a on (%r with nothing on), want the account + 750 (no line)' % (s2.get('whatif'), s0.get('whatif')))
+        for k in ('bookNet', 'bookN', 'tradeRows', 'sw', 'grps'):   # the BOOK group and the trade list stay the account
+            if s2.get(k) != s0.get(k) or s5.get(k) != s0.get(k):
+                fails.append('paper2 book as-if: a shadow moved the account figure %s (%r -> %r / %r)' % (k, s0.get(k), s2.get(k), s5.get(k)))
+        x = {q.get('id'): q for q in (s2.get('legs') or [])}.get('OPUS55a') or {}
+        if x.get('on') != 'true' or x.get('off') or _bka.get('stored') != '["OPUS55a"]' or _bka.get('stored4') != '[]':
+            fails.append('paper2 book as-if: the switch of OPUS55a does not read on / is not remembered (%r, %r, after off %r)' % (x, _bka.get('stored'), _bka.get('stored4')))
+        if _bka.get('lines2') != '1':   # switching a shadow leaves the STRATEGY LINES toggle as it was (seeded on)
+            fails.append('paper2 book as-if: switching a shadow leg on changed the STRATEGY LINES toggle (%r)' % (_bka.get('lines2'),))
+        # a LIVE leg's own switch with the shadow on: that leg leaves the account and the total, the shadow stays; back on = as before
+        _orb3 = {q.get('key'): q for q in (s3.get('live') or [])}.get('ORB') or {}
+        d3 = None if None in (s2.get('bookNet'), s3.get('bookNet')) else round(s3['bookNet'] - s2['bookNet'], 2)
+        if not d3 or _orb3.get('on') != 'false' or [q[0] for q in (s3.get('chart', {}).get('sh') or [])] != ['OPUS55a'] \
+                or round((s3.get('chart', {}).get('tot') or 0) - (t2 or 0), 2) != d3:
+            fails.append('paper2 book as-if: the ORB switch did not take ORB out of the book and the total with the shadow left on (book %r -> %r, total %r -> %r, row %r)'
+                         % (s2.get('bookNet'), s3.get('bookNet'), t2, s3.get('chart', {}).get('tot'), _orb3))
+        # off again: every figure is the account's
+        for nm_, sx in (('OPUS55a switched off', s4), ('a second click on the [30] chip', s6)):
+            for k in ('big', 'hero', 'tiles', 'cal', 'bookNet', 'bookN', 'tradeRows', 'chart', 'paths', 'whatif', 'chips'):
+                if sx.get(k) != s0.get(k):
+                    fails.append('paper2 book as-if: after %s the %s is not the account again (%r -> %r)' % (nm_, k, s0.get(k), sx.get(k)))
+        if s3b.get('chart') != s2.get('chart') or s3b.get('hero') != s2.get('hero'):
+            fails.append('paper2 book as-if: ORB off and on again did not come back (%r -> %r)' % (s2.get('chart'), s3b.get('chart')))
         ids5 = sorted(x[0] for x in (s5.get('chart', {}).get('sh') or []))
-        if ids5 != ['OPUS55a', 'PICK6']:
-            fails.append('paper2 book as-if: one click on the [30] book chip switched on %r, want its two replay shadow legs' % (ids5,))
-        if '30*' not in (s5.get('chips') or []):
-            fails.append('paper2 book as-if: the [30] chip does not read active with all its legs on: %r' % (s5.get('chips'),))
-        if s6.get('chart', {}).get('sh'):
-            fails.append('paper2 book as-if: a second click on book 30 as-if left lines on: %r' % (s6.get('chart', {}).get('sh'),))
-        _bka_ok = [len(s0.get('types') or []), len(lg1), len(sh2)]
-        # v91.79 WHAT-IF COLOURS + KPI COMPARE: two shadow legs on = two different strokes, each swatch = its line, legend marks them shadow,
-        # the hover lists them in their colours, the KPI table shows only with a shadow on, WHAT-IF net = LIVE net + the shadow nets
-        if s1.get('kpi') is not None or s4.get('kpi') is not None:
-            fails.append('paper2 what-if KPIs: the table shows with no shadow leg on (%r / %r)' % (s1.get('kpi'), s4.get('kpi')))
-        if not s2.get('kpi'):
-            fails.append('paper2 what-if KPIs: no table with OPUS55a on')
-        # board 160: folded by default, and the slot height does not move when a shadow goes on (folded)
-        _k1, _k2 = s1.get('kslot') or {}, s2.get('kslot') or {}
-        if not _k1.get('hd') or not _k2.get('hd') or _k1.get('open') or _k2.get('open') or _k1.get('h') != _k2.get('h'):
-            fails.append('paper2 what-if KPIs (board 160): not folded by default, or the folded slot height moved with a shadow on (%r -> %r)' % (_k1, _k2))
-        for _nm, _sx in (('s1', s1), ('s2', s2), ('s5', s5)):
+        if ids5 != ['OPUS55a', 'PICK6'] or round((s5.get('chart', {}).get('tot') or 0) - (t0 or 0), 2) != 1050.0:
+            fails.append('paper2 book as-if: one click on the [30] book chip switched on %r (total %r -> %r), want its two shadow legs, +1,050' % (ids5, t0, s5.get('chart', {}).get('tot')))
+        if '30*' not in (s5.get('chips') or []) or '#463*' in (s5.get('chips') or []):
+            fails.append('paper2 book as-if: the [30] chip alone must read active with all its legs on: %r' % (s5.get('chips'),))
+        _bka_ok = [len(s0.get('legs') or []), len(chs), len(p2)]
+        # the what-if KPI table stays gone (board 183), its slot takes no height, no what-if / sized tag outside the chart bar (board 159)
+        for _nm, _sx in (('s0', s0), ('s2', s2), ('s5', s5)):
+            if _sx.get('kpi') != 0 or _sx.get('kslot'):
+                fails.append('paper2 book as-if: a what-if KPI table is back (%s: %r part(s), slot %r px)' % (_nm, _sx.get('kpi'), _sx.get('kslot')))
             if _sx.get('strayTags'):
                 fails.append('paper2 board 159: a what-if / sized tag outside the chart bar (%s: %r)' % (_nm, _sx.get('strayTags')))
+        # COLOURS: two shadow legs on = two different strokes; the row's dot, the line key and the hover readout carry the same colour
         pth = {x[0]: x for x in (s5.get('paths') or [])}
         sO, sP = (pth.get('OPUS55a') or [None, None])[1], (pth.get('PICK6') or [None, None])[1]
-        if not sO or not sP or sO == sP:
-            fails.append('paper2 what-if colours: two shadow legs on do not draw two different strokes (%r)' % (s5.get('paths'),))
-        if 'whatif' in pth:   # v91.89: in WHAT-IF the solid total is the what-if total; no separate what-if line
-            fails.append('paper2 what-if colours: WHAT-IF draws a separate what-if total line (%r)' % (pth.get('whatif'),))
-        swm = {x[0]: x[1] for x in (s5.get('swatch') or [])}
-        for lid, st in (('OPUS55a', sO), ('PICK6', sP)):
-            if not st or swm.get(lid) != st:
-                fails.append('paper2 what-if colours: the %s swatch %r does not match its line %r' % (lid, swm.get(lid), st))
+        if not sO or not sP or sO == sP or any(x[3] != 'none' for x in pth.values()):
+            fails.append('paper2 shadow colours: two shadow legs on do not draw two solid lines in different colours (%r)' % (s5.get('paths'),))
+        if 'whatif' in pth:
+            fails.append('paper2 shadow colours: a separate what-if total line is drawn (%r)' % (pth.get('whatif'),))
+        dots = {x.get('id'): x.get('dot') for x in (s5.get('legs') or [])}
         lgm = {x[0]: x for x in (s5.get('legsh') or [])}
-        for lid, st in (('OPUS55a', sO), ('PICK6', sP)):
+        hov = _bka.get('hover') or {}
+        hnm, hrows = dict((x[0], x[1]) for x in (hov.get('names') or [])), hov.get('rows') or []
+        for lid, st, val in (('OPUS55a', sO, '+$750.00'), ('PICK6', sP, '+$300.00')):
+            if not st or dots.get(lid) != st:
+                fails.append('paper2 shadow colours: the %s row dot %r does not match its line %r' % (lid, dots.get(lid), st))
             e = lgm.get(lid)
             if not e or e[1] != st or not e[2]:
-                fails.append('paper2 what-if colours: the legend has no %s entry in its colour with a shadow mark: %r' % (lid, e))
-        hv = {x[0]: x[1] for x in (_bka.get('hover') or [])} if isinstance(_bka.get('hover'), list) else {}
-        for lid, st in (('OPUS55a', sO), ('PICK6', sP)):
-            if not st or hv.get(lid) != st:
-                fails.append('paper2 what-if colours: the hover readout has no %s $ in its colour (%r)' % (lid, _bka.get('hover')))
-        k5 = s5.get('kpi') or {}
-        if k5.get('cols') != ['live', 'whatif', 'OPUS55a', 'PICK6']:
-            fails.append('paper2 what-if KPIs: columns %r, want LIVE, WHAT-IF, OPUS55a, PICK6' % (k5.get('cols'),))
-        nets = dict((c, v) for c, v in (k5.get('net') or []))
-        if len(nets) != 4 or round(nets.get('whatif', 0) - nets.get('live', 0) - nets.get('OPUS55a', 0) - nets.get('PICK6', 0), 2) != 0:
-            fails.append('paper2 what-if KPIs: WHAT-IF net is not LIVE net + the shadow nets (%r)' % (nets,))
-        if round(nets.get('OPUS55a', 0), 2) not in (750.0, 1000.0, -250.0) or round(nets.get('PICK6', 0), 2) not in (300.0, 0.0):
-            fails.append('paper2 what-if KPIs: the shadow nets %r do not match the as-if fixture' % (nets,))
-        want_rows = ['net', 'pct', 'trades', 'winrate', 'pf', 'maxdd', 'ddpct', 'roc30', 'sortino', 'dd5']
-        if k5.get('rows') != want_rows:
-            fails.append('paper2 what-if KPIs: rows %r, want %r' % (k5.get('rows'), want_rows))
-        if k5.get('scroll') not in ('auto', 'scroll'):
-            fails.append('paper2 what-if KPIs: the table box does not scroll sideways on its own (overflow-x %r)' % (k5.get('scroll'),))
+                fails.append('paper2 shadow colours: the line key has no %s entry in its colour with a shadow mark: %r' % (lid, e))
+            hr = [x for x in hrows if hnm.get(lid) and x[0] == '%s %s' % (hnm[lid], val)]
+            if len(hr) != 1 or hr[0][1] != st:
+                fails.append('paper2 shadow colours: the hover readout has no %s %s in its colour %r (%r)' % (lid, val, st, hov))
+        if hrows and len(hrows) != s5.get('chart', {}).get('n'):
+            fails.append('paper2 shadow colours: the hover readout lists %d lines, the chart draws %r' % (len(hrows), s5.get('chart', {}).get('n')))
         fx = _bka.get('fx') or {}
         # cum 1000, -2000, -1500, -2500 on $10,000: high 11,000, low 7,500 -> 31.818%; one open episode of $3,500; PF per day 1500 / 4000
         if (round(fx.get('ddPct') or 0, 3) != 31.818 or fx.get('maxDD') != 3500 or round(fx.get('pf') or 0, 3) != 0.375
                 or fx.get('dd5n') != 1 or round(fx.get('dd5') or 0, 2) != 3500 or not fx.get('perDay') or round(fx.get('winRate') or 0, 2) != 0.5
-                # board 144 items 2 + 20: ROC@30k = 30 x MAR (30 x -2500 over 365 days / 3500 = -21.44 pct), Sortino over the 261
-                # weekdays of 2026 (257 zero days in), not the 4 days that moved
-                or round(fx.get('sortino') or 0, 3) != -0.777 or round(fx.get('roc30') or 0, 2) != -21.44 or fx.get('short')):
-            fails.append('paper2 what-if KPIs: the fixture maths is off: %r' % (fx,))
+                # board 144 items 2 + 20: ROC@30k = 30 x MAR (30 x -2500 over 365 days / 3500 = -21.44 pct). Sortino over the 251 days the
+                # market is open in 2026 (261 weekdays less 10 holidays - a holiday is not a zero day since 12-15), not the 4 days that moved:
+                # mean -2500 / 251, downside sqrt((3000^2 + 1000^2) / 251), x sqrt(252) = -0.792
+                or fx.get('days') != 251 or round(fx.get('sortino') or 0, 3) != -0.792 or round(fx.get('roc30') or 0, 2) != -21.44 or fx.get('short')):
+            fails.append('paper2 KPI maths: the fixture is off: %r' % (fx,))
         sl = _bka.get('slots') or []
         if len(set(sl)) != 8 or sl != (_bka.get('slotsStable') or []):
-            fails.append('paper2 what-if colours: 8 legs of one book table do not get 8 stable, distinct slots (%r / %r)' % (sl, _bka.get('slotsStable')))
-    # v91.81 LEDGER VIEWS: LIVE | WHAT-IF, stacked DAILY bars, FIXED | RISK n %
+            fails.append('paper2 shadow colours: 8 legs of one book table do not get 8 stable, distinct slots (%r / %r)' % (sl, _bka.get('slotsStable')))
+    # LEDGER VIEWS: a switched-on shadow is applied at once (board 183), stacked DAILY bars, FIXED | RISK n %
     def start_real_delta(sp, dd):
         # the hero realized moves by exactly (sized $ - fixed $) of the one stopped trade
         return (sp.get('real') or 0) - (dd.get('real') or 0)
@@ -2500,27 +2600,22 @@ def run(alt_index=None, timeout=300):
     if _lv.get('err') or not _lv.get('a'):
         fails.append('paper2 ledger views: the case did not run: %s' % (_lv.get('err') or 'no readout'))
     else:
-        a, b, c, dd, e, f = (_lv.get(k) or {} for k in ('a', 'b', 'c', 'd', 'e', 'f'))
-        if a.get('eff') != 'live' or a.get('size') != 'fixed' or a.get('wiDis') is not True:
-            fails.append('paper2 ledger views: with no shadow on the bar must read LIVE / FIXED with WHAT-IF disabled (%r)' % (a,))
-        if b.get('wiDis') is not False or b.get('eff') != 'live':
-            fails.append('paper2 ledger views: a shadow leg on must enable WHAT-IF and stay LIVE (%r)' % (b,))
-        for k in ('big', 'real', 'tiles'):
-            if a.get(k) != b.get(k):
-                fails.append('paper2 ledger views: LIVE moved the account %s when a shadow leg went on (%r -> %r)' % (k, a.get(k), b.get(k)))
+        a, c, dd, e, f = (_lv.get(k) or {} for k in ('a', 'b', 'd', 'e', 'f'))   # a: no shadow on; c: OPUS55a on; dd: off again
+        if a.get('size') != 'fixed' or a.get('tags') or a.get('wi') or a.get('viewBtns') != 0 or a.get('sizeBtns') != 4:
+            fails.append('paper2 ledger views: with no shadow on the bar must read FIXED, untagged, with its 4 sizing buttons and no LIVE / WHAT-IF button (%r)' % (a,))
         if not c:
-            fails.append('paper2 ledger views: the WHAT-IF button could not be clicked')
+            fails.append('paper2 ledger views: the shadow switch could not be clicked')
         else:
-            if c.get('eff') != 'whatif' or 'whatif' not in (c.get('tags') or []) or 'whatif' not in (c.get('barTags') or []) or _lv.get('stored') != 'whatif':
-                fails.append('paper2 ledger views: WHAT-IF is not shown / tagged / remembered (%r, stored %r)' % (c, _lv.get('stored')))
+            if _lv.get('stored') != '["OPUS55a"]' or c.get('viewBtns') != 0 or c.get('size') != 'fixed':
+                fails.append('paper2 ledger views: the shadow switch is not remembered / moved the bar (%r, stored %r)' % (c, _lv.get('stored')))
             if sorted(c.get('wi') or []) != ['cal', 'stats']:
-                fails.append('paper2 ledger views: WHAT-IF does not mark the tiles and the calendar (%r)' % (c.get('wi'),))
-            # board 155: the shadow's as-if trades sit in the NT8 trade table in WHAT-IF only - dimmed, tagged, in contracts (NQ), never counted
+                fails.append('paper2 ledger views: a shadow on does not mark the tiles and the calendar (%r)' % (c.get('wi'),))
+            # board 155: the shadow's as-if trades sit in the NT8 trade table while it is on - dimmed, tagged, in contracts (NQ), never counted
             shW = _lv.get('shW') or []
             if len(shW) != 2 or not all(r.get('g') and r.get('tag') for r in shW) or not all(' NQ' in (r.get('txt') or '') for r in shW):
-                fails.append('paper2 board 155: WHAT-IF must list the 2 closed in-range OPUS55a as-if rows, dimmed with a shadow tag and NQ contracts (%r)' % (shW,))
-            if _lv.get('shL'):
-                fails.append('paper2 board 155: LIVE lists shadow as-if rows in the NT8 trade table (%r)' % (_lv.get('shL'),))
+                fails.append('paper2 board 155: a shadow on must list the 2 closed in-range OPUS55a as-if rows, dimmed with a shadow tag and NQ contracts (%r)' % (shW,))
+            if _lv.get('shL') != []:
+                fails.append('paper2 board 155: with the shadow off its as-if rows are still in the NT8 trade table (%r)' % (_lv.get('shL'),))
             if _lv.get('cntW') != _lv.get('cnt0') or _lv.get('cntL') != _lv.get('cnt0'):
                 fails.append('paper2 board 155: shadow rows moved the trade count (%r / %r / %r)' % (_lv.get('cnt0'), _lv.get('cntW'), _lv.get('cntL')))
             # ledgerfix5 D/E: RISK 1 % sizes the shadow's as-if trade with a risk_usd like a live trade; the one without stays 'fixed (no stop)'
@@ -2542,21 +2637,21 @@ def run(alt_index=None, timeout=300):
                     fails.append('paper2 ledgerfix5 D: the sized shadow day %r reads %r, want %r (1000 x %r units)' % (sR.get('eA'), got, want, u0))
                 if sorted(r.get('pts') for r in sF) != sorted(r.get('pts') for r in rowsR) or any(r.get('pts') in (None, '--') for r in sF):
                     fails.append('paper2 ledgerfix5 E: the shadow PTS moved with sizing (FIXED %r, RISK %r)' % ([r.get('pts') for r in sF], [r.get('pts') for r in rowsR]))
-            if sN.get('fixed') is not True or sN.get('noStop') is not True or (sN.get('kpi') and not sN.get('nostopK')):
-                fails.append("paper2 ledgerfix5 D: a shadow with no risk figure under RISK 1 %% must be FIXED and marked 'fixed (no stop)' on its KPI column (%r)" % (sN,))
+            if sN.get('fixed') is not True or sN.get('noStop') is not True or 'fixed (no stop)' not in (sN.get('rowTip') or ''):
+                fails.append("paper2 ledgerfix5 D: a shadow with no risk figure under RISK 1 %% must be FIXED and say 'fixed (no stop)' in its row's hover (%r)" % (sN,))
             # OPUS55a as-if +1000 then -250 on two plotted days (one day = the same 750)
-            if c.get('real') is None or b.get('real') is None or round(c['real'] - b['real'], 2) != 750.0:
-                fails.append('paper2 ledger views: WHAT-IF realized %r is not LIVE %r + the shadow 750' % (c.get('real'), b.get('real')))
-            if c.get('end') is None or b.get('end') is None or round(c['end'] - b['end'], 2) != 750.0:
-                fails.append('paper2 ledger views: WHAT-IF chart end %r is not LIVE %r + 750' % (c.get('end'), b.get('end')))
-            if c.get('big') == b.get('big') or c.get('tiles') == b.get('tiles'):
-                fails.append('paper2 ledger views: WHAT-IF did not move the hero / the tiles (%r / %r)' % (c.get('big'), c.get('tiles')))
-        for k in ('big', 'real', 'tiles', 'end'):
-            if dd.get(k) != b.get(k):
-                fails.append('paper2 ledger views: back on LIVE the %s is not the account again (%r -> %r)' % (k, b.get(k), dd.get(k)))
+            if c.get('real') is None or a.get('real') is None or round(c['real'] - a['real'], 2) != 750.0:
+                fails.append('paper2 ledger views: the realized %r with the shadow on is not the account %r + the shadow 750' % (c.get('real'), a.get('real')))
+            if c.get('end') is None or a.get('end') is None or round(c['end'] - a['end'], 2) != 750.0:
+                fails.append('paper2 ledger views: the chart end %r with the shadow on is not the account %r + 750' % (c.get('end'), a.get('end')))
+            if c.get('big') == a.get('big') or c.get('tiles') == a.get('tiles'):
+                fails.append('paper2 ledger views: the shadow did not move the hero / the tiles (%r / %r)' % (c.get('big'), c.get('tiles')))
+        for k in ('big', 'real', 'tiles', 'end', 'wi', 'tags'):
+            if dd.get(k) != a.get(k):
+                fails.append('paper2 ledger views: with the shadow off again the %s is not the account again (%r -> %r)' % (k, a.get(k), dd.get(k)))
         st = _lv.get('stack') or []
         if not st:
-            fails.append('paper2 stacked bars: no stacked day bar in the WHAT-IF DAILY view')
+            fails.append('paper2 stacked bars: no stacked day bar with DAILY BARS on')
         sh_seen = False
         for g in st:
             tot = round(sum(x[1] for x in g.get('segs') or []), 2)
@@ -2568,7 +2663,7 @@ def run(alt_index=None, timeout=300):
                 if k != 'other' and fill != want:
                     fails.append('paper2 stacked bars: %s segment %s is %r, its line colour is %r' % (g.get('d'), k, fill, want))
         if st and not sh_seen:
-            fails.append('paper2 stacked bars: the shadow leg OPUS55a has no segment of its own in WHAT-IF')
+            fails.append('paper2 stacked bars: the switched-on shadow OPUS55a has no segment of its own')
         tip = _lv.get('tip')
         if not isinstance(tip, list) or not tip or any(x[2] and x[1] != x[2] for x in tip):
             fails.append('paper2 stacked bars: the hover does not list each strategy in its colour (%r)' % (tip,))
@@ -2642,16 +2737,16 @@ def run(alt_index=None, timeout=300):
             fails.append('paper2 sizing: a shadow leg with no stop distance must stay FIXED as published: %r' % (ff,))
         _lgv_ok = True
     if _lgv_ok:
-        say('PAPERPROBE ledger views (v91.81): LIVE = account with a shadow on, WHAT-IF adds +750 to hero / chart and tags tiles + calendar, '
+        say('PAPERPROBE ledger views: a shadow switched on adds +750 to hero / chart and marks tiles + calendar, off = the account again, '
             '%d stacked days add up in line colours, RISK 1 %% re-prices from $100,000 (%s risk-sized, %s fixed), FIXED = account; '
             'size_chain fixture +1,100 (2000, fixed -400 -600, skip, +100), no median fallback; one trade given a 10-pt stop -> %s NQ, $%s (fixed $%s)'
             % (len(_lv.get('stack') or []), (_lv.get('sz') or {}).get('riskN'), (_lv.get('sz') or {}).get('fixN'),
                (_lv.get('stop') or {}).get('units'), (_lv.get('stop') or {}).get('usd'), (_lv.get('stop') or {}).get('fx')))
         _sr = _lv.get('shR') or {}
         say('PAPERPROBE ledgerfix5 D/E (NT8): shadow row with risk_usd $500 -> %r NQ at RISK 1 %% (SIZE cells %r), no-risk row fixed (no stop); '
-            'PTS FIXED %r = RISK %r; no risk at all -> fixed %r, KPI tag %r; per-trade fixture day %r'
+            'PTS FIXED %r = RISK %r; no risk at all -> fixed %r, row hover says so %r; per-trade fixture day %r'
             % ((_sr.get('tU') or {}).get('0'), [r.get('q') for r in (_sr.get('rows') or [])], [r.get('pts') for r in (_lv.get('shF') or [])],
-               [r.get('pts') for r in (_sr.get('rows') or [])], (_lv.get('shN') or {}).get('fixed'), (_lv.get('shN') or {}).get('nostopK'),
+               [r.get('pts') for r in (_sr.get('rows') or [])], (_lv.get('shN') or {}).get('fixed'), 'fixed (no stop)' in ((_lv.get('shN') or {}).get('rowTip') or ''),
                (_lv.get('fxTrade') or {}).get('days')))
     # the capture-health line: one per instrument, low-delta day flagged in words (not colour alone)
     for nm in ('base', 'paper2'):
@@ -2704,6 +2799,7 @@ def run(alt_index=None, timeout=300):
             fails.append('%s: the hero label is not BOOK #463 - NT8 futures paper: %r' % (nm, r.get('cap')))
         # LEDGER redesign step 9 (owner 2026-11-01): ONE big-number rule on all three boards - the headline is NET EQUITY, the realised
         # money plus the mark of everything still open, and it carries the words 'net equity'. Both parts keep their own line under it.
+        # Known limit: the test data hold an open trade of $987,654, so the headline is read in thousands and an error under about $100 passes.
         ne, op = r.get('netEqNum'), r.get('openNum') or 0
         if ne is None:
             fails.append('%s: no big number to read (#p2-hero-value)' % nm)
@@ -2867,7 +2963,7 @@ def run(alt_index=None, timeout=300):
                 if '\n' in (x.get('val') or '') or ' tr' in (x.get('val') or ''):
                     fails.append('%s: BOOK row %s still shows its trade count under the number (%r)' % (nm, x.get('name'), x.get('val')))
             cap = r.get('chartCap') or ''
-            if 'hatched = a day with a data caveat' not in cap or 'hover the column' not in cap:
+            if 'hatched = a day with a data caveat (amber = cause open, blue = fixed)' not in cap:
                 fails.append("%s: the chart caption's 'hatched =' text does not explain the caveat in one line: %r" % (nm, cap))
             bts = r.get('bandTitles') or []
             if not bts:
@@ -3029,9 +3125,13 @@ def run(alt_index=None, timeout=300):
                     fails.append('daily-on: by default the chart draws %s day-net ticks and %s strategy lines, want none of either' % (dl.get('netTicks'), dl.get('faint')))
             continue
         c, hn = r.get('chart'), r.get('heroNum')
-        if not c:
-            if nm in ('range-1m', 'range-saved') and not (r.get('statTrades') or 0):
-                continue
+        # a range with no closed book trade in the fixture (its last one closed 2026-09-21) says so instead of drawing an empty chart
+        rng_ = {'range-3m': '3M', 'range-ytd': 'YTD', 'range-1m': '1M', 'range-saved': '1M'}.get(nm)
+        if rng_ and not _exp_range(rng_)[1]:
+            if c or r.get('chartEmpty') != 'NO CLOSED TRADES IN THIS RANGE':
+                fails.append("%s: no book trade closed in this range, the chart card must say 'NO CLOSED TRADES IN THIS RANGE' (chart %r, text %r)" % (nm, bool(c), r.get('chartEmpty')))
+            continue
+        if not c or r.get('chartEmpty'):
             fails.append('%s: the shared equity chart did not draw' % nm)
             continue
         if c.get('last') is None or hn is None or abs(c['last'] - hn) > 1.0:
@@ -3046,6 +3146,11 @@ def run(alt_index=None, timeout=300):
     if c.get('legend') != len(book_w) or (c.get('faint') or 0) < 1:
         fails.append('paper2: the chart legend has %s switches and %s faint lines, expected one per shown book leg (%d)'
                      % (c.get('legend'), c.get('faint'), len(book_w)))
+    # owner 11-25 (board 183): every line on the paper ledgers is a solid colour, no dots or dashes - and the caption says what is drawn
+    if not c.get('dashes') or any(x != 'none' for x in c['dashes']):
+        fails.append('paper2: the strategy lines are not solid (%r)' % (c.get('dashes'),))
+    elif re.search(r'dotted|dashed', r.get('chartCap') or ''):
+        fails.append("paper2: the caption in the ALL pill's hover calls the strategy lines dotted, the chart draws them solid: %r" % (r.get('chartCap'),))
     sc = r.get('scrub') or {}
     if sc.get('err') or not sc:
         fails.append('paper2: the scrub probe failed: %s' % sc.get('err'))
@@ -3054,6 +3159,13 @@ def run(alt_index=None, timeout=300):
             fails.append('paper2: the hero was not restored after a scrub (mouse %s, finger %s)' % (sc.get('mBack'), sc.get('tBack')))
         if sc.get('m1') == sc.get('b0') or 'that day' not in (sc.get('m1r') or ''):
             fails.append('paper2: a mouse hover did not write the hero (%r, line %r)' % (sc.get('m1'), sc.get('m1r')))
+        # owner 11-30 (change log 93.32): the chart's own readout strip says the day, the same total as the hero and every strategy line, and clears on leave
+        mt, m1f = sc.get('m1t') or '', (sc.get('m1') or '?').split(' ')[0]
+        if ('total %s' % m1f) not in mt or sc.get('m1n') != len(book_w) or not re.match(r'^[A-Z][a-z]{2} \d{1,2}, \d{4}', mt) or not sc.get('tipGone'):
+            fails.append('paper2: the hover readout in the chart must name the day, the total %s and the %d strategy lines, and clear on leave (%r, %r lines, cleared %r)'
+                         % (m1f, len(book_w), mt, sc.get('m1n'), sc.get('tipGone')))
+        if sc.get('hro') != '':
+            fails.append('paper2: a hover leaves the hero held at a fixed size (%r)' % (sc.get('hro'),))
         if not str(sc.get('t1') or '').startswith('$0.00') or sc.get('t2') == sc.get('b0'):  # v91.75: the scrub now carries its % too
             fails.append('paper2: a finger drag did not write the hero (start %r, later %r, big number %r)'
                          % (sc.get('t1'), sc.get('t2'), sc.get('b0')))
@@ -3303,6 +3415,10 @@ def run(alt_index=None, timeout=300):
             nm_txt = (row.get('name') or '').replace('\U0001F451', '').strip()
             if not _re.search(r'^[A-Z][A-Za-z-]*( [A-Z][A-Za-z-]*)* #\d+', nm_txt):
                 fails.append('%s: the row %r is not named family + run number (%r)' % (nm, row.get('key'), nm_txt))
+            # board 258 (owner 12-08): ONE config id on every screen - the number in the row is the one the trades, the chart lines and the trade panel print
+            elif row.get('key') in defs and _cfg_no(nm_txt) != _cfg_no(defs[row['key']]['label']):
+                fails.append('%s: the strategy list row reads %s, the trades and the chart name the same strategy %s - one strategy, two numbers (board 258: one stored config id)'
+                             % (nm, _cfg_no(nm_txt), _cfg_no(defs[row['key']]['label'])))
             if not row.get('dot'):
                 fails.append('%s: the row %r has no live-state dot' % (nm, row.get('key')))
             if row.get('sw') not in ('true', 'false'):
@@ -3516,13 +3632,20 @@ def run(alt_index=None, timeout=300):
         if spec.get('floor'):
             exp_closed = [t for t in closed_all if _close(t) >= spec['floor']]
         exp_open = [t for t in rows if t.get('open') is True]
-        # the toolbar: the five shared chips first (ALL on), then one chip per strategy family; LIST | TABLE with one half pressed; the search box
+        # the toolbar: the five shared chips (ALL on), one Filter button with a tick box per strategy family (none ticked, menu shut);
+        # LIST | TABLE with one half pressed; the search box
         chips = tl.get('chips') or []
-        if chips[:5] != ['ALL', 'LONG', 'SHORT', 'WINS', 'LOSSES']:
-            fails.append('%s: the chips read %s, expected ALL LONG SHORT WINS LOSSES first' % (nm, chips))
+        if chips != ['ALL', 'LONG', 'SHORT', 'WINS', 'LOSSES']:
+            fails.append('%s: the chips read %s, expected ALL LONG SHORT WINS LOSSES and no more' % (nm, chips))
         fams = sorted(set(_fam_of(t.get('leg')) for t in rows))
-        if sorted(chips[5:]) != fams:
-            fails.append('%s: the strategy-family chips read %s, the listed rows hold the families %s' % (nm, chips[5:], fams))
+        picks = tl.get('picks') or []
+        if sorted(p[0] for p in picks) != fams or any(p[1] != p[0] for p in picks):
+            fails.append('%s: the strategies in the Filter menu read %s, the listed rows hold the families %s' % (nm, [p[1] for p in picks], fams))
+        fbn = tl.get('fbtn') or {}
+        if fams and (fbn.get('txt') != 'Filter' or fbn.get('on') or fbn.get('open') or not fbn.get('vis') or any(p[2] for p in picks)):
+            fails.append('%s: the Filter button is missing, or not plain and shut with nothing ticked (%r, %r)' % (nm, tl.get('fbtn'), picks))
+        if tl.get('deferLeft'):
+            fails.append('%s: %s rows of the list are still held back' % (nm, tl.get('deferLeft')))
         if tl.get('chipOn') != ['ALL']:
             fails.append('%s: the active chip reads %s, expected ALL' % (nm, tl.get('chipOn')))
         views = tl.get('views') or []
@@ -3651,6 +3774,11 @@ def run(alt_index=None, timeout=300):
                          % (ci.get('month'), day, ci.get('hadDay')))
         if ci.get('cellN') != n_day or ci.get('sel') != n_day or set(ci.get('selDays') or []) != set([day]):
             fails.append('cap: tapping the older day %s should tick its %d row(s), got %s on %s' % (day, n_day, ci.get('sel'), ci.get('selDays')))
+        held = (cases.get('cap') or {}).get('tlHeld') or {}
+        if held.get('left') != 0 or not held.get('first') or not held.get('held'):
+            fails.append('cap: the long list must draw its first rows at once and then every other row (%r)' % (held,))
+        if not ci.get('dayVis'):
+            fails.append('cap: the header of the tapped day is not drawn')
         if not ci.get('hasDay') or ci.get('scrolled') != [day]:
             fails.append('cap: tapping the older day %s should extend the list to it and scroll to its header (header %s, scrolled %s)'
                          % (day, ci.get('hasDay'), ci.get('scrolled')))
@@ -3786,8 +3914,6 @@ def run(alt_index=None, timeout=300):
                 return [t for t in rows if t.get('open') is not True and _disp(t) > 0]
             if k == 'LOSSES':
                 return [t for t in rows if t.get('open') is not True and _disp(t) < 0]
-            if k.startswith('fam:'):
-                return [t for t in rows if _fam_of(t.get('leg')) == k[4:]]
             return None
         for k, info in (I2.get('chips') or {}).items():
             want = _exp_chip(k)
@@ -3798,6 +3924,27 @@ def run(alt_index=None, timeout=300):
                 fails.append('%s: the %s chip lists %s, the fixture says %s' % (nm, k, sorted(info.get('ids') or []), sorted(_ids_of(want))))
             if info.get('on') != [k]:
                 fails.append('%s: after a tap on %s the active chip reads %s' % (nm, k, info.get('on')))
+        # the Filter menu: a tick box per strategy family, more than one at a time; the button counts them; Clear and a click outside
+        fm = I2.get('fam') or {}
+        fams = sorted(set(_fam_of(t.get('leg')) for t in rows))
+        if sorted(fm.get('keys') or []) != fams or sorted(fm.get('one') or {}) != fams:
+            fails.append('%s: the Filter menu holds %s and %s could be ticked, the listed rows hold the families %s' % (nm, fm.get('keys'), sorted(fm.get('one') or {}), fams))
+
+        def _fam_ids(ks):
+            return sorted(t['id'] for t in rows if _fam_of(t.get('leg')) in ks)
+        for k, info in sorted((fm.get('one') or {}).items()) + ([('two', fm['two'])] if fm.get('two') else []):
+            ks = (info.get('keys') or []) if k == 'two' else [k]
+            if sorted(info.get('ids') or []) != _fam_ids(ks):
+                fails.append('%s: the Filter menu with %s ticked lists %s, the fixture says %s' % (nm, ks, sorted(info.get('ids') or []), _fam_ids(ks)))
+            if sorted(info.get('on') or []) != sorted(ks) or not info.get('btn') or info.get('badge') != str(len(ks)) or not info.get('open'):
+                fails.append('%s: with %s ticked the Filter button must count %d and the menu stay open (%r)' % (nm, ks, len(ks), {q: info.get(q) for q in ('on', 'btn', 'badge', 'open')}))
+        if len(fams) > 1 and not fm.get('two'):
+            fails.append('%s: two strategies could not be ticked together in the Filter menu' % nm)
+        clr, sh_ = fm.get('cleared') or {}, fm.get('shut') or {}
+        if (fm.get('start') or {}).get('open') or not (fm.get('opened') or {}).get('open') or sh_.get('open') is not False:
+            fails.append('%s: the Filter menu does not open on its button and shut on a click outside (%r, %r, %r)' % (nm, fm.get('start'), fm.get('opened'), sh_))
+        if clr.get('on') != [] or clr.get('btn') or clr.get('badge') is not None or sorted(clr.get('ids') or []) != sorted(_ids_of(rows)):
+            fails.append('%s: Clear in the Filter menu did not bring every row back (%r)' % (nm, clr))
         # a $0 trade is neither a win nor a loss: it is in ALL and in neither WINS nor LOSSES
         zero = [t for t in rows if t.get('open') is not True and abs(_disp(t)) < 1e-9]
         if nm == 'other-on':
@@ -4287,8 +4434,18 @@ def run(alt_index=None, timeout=300):
             for s in pills:
                 if not s.get('pill'):
                     fails.append('chartkey: %s - the row of %s has no CHART pill' % (s.get('n'), s.get('id')))
-                elif not s.get('svg'):
-                    fails.append('chartkey: %s - the CHART pill of %s opened no chart' % (s.get('n'), s.get('id')))
+                    continue
+                # the platform opened for THIS trade, on its market, and names it; closed again before the next one
+                pl = s.get('plat') or {}
+                want_l = '%s %s' % ('SHORT' if pl.get('side') == 'short' else 'LONG', pl.get('want'))
+                if pl.get('asked') != s.get('id') or not pl.get('open') or not pl.get('shut') or not pl.get('syms') or set(pl['syms']) != set([pl.get('want')]):
+                    fails.append('chartkey: %s - the CHART pill of %s did not open the chart platform on its trade and market (%r)' % (s.get('n'), s.get('id'), pl))
+                elif pl.get('lib') and (not (pl.get('bar') or '').replace('\u25c0 PREV', '').strip().startswith(want_l) or ('%s %s' % (pl.get('et'), pl.get('ep'))) not in (pl.get('bar') or '')
+                                        or ('%s / %s' % (pl.get('at'), pl.get('of'))) not in (pl.get('bar') or '') or not pl.get('nx')):
+                    fails.append('chartkey: %s - the chart platform does not name the trade of %s (%s, %s at %s, %s / %s, PREV / NEXT): %r'
+                                 % (s.get('n'), s.get('id'), want_l, pl.get('et'), pl.get('ep'), pl.get('at'), pl.get('of'), pl.get('bar')))
+                if not s.get('svg'):
+                    fails.append('chartkey: %s - with ?oldchart=1 the CHART pill of %s opened no chart' % (s.get('n'), s.get('id')))
                 elif not s.get('ok'):
                     fails.append('chartkey: %s - the CHART pill drew the bars of another trade: the chart of %s has a price axis of %s, its own bars sit at %s '
                                  '(the bars cache must be keyed by the trade id, never by its place in the list)'
@@ -4311,7 +4468,7 @@ def run(alt_index=None, timeout=300):
             fails.append('chartkey: a console error or an uncaught throw: %s' % e)
 
     s11_info = _judge_s11(cases, fixture, data, fails)
-    s12_info = _judge_s12(cases, data, fails)
+    s12_info = _judge_s12(cases, fixture, data, fails)
     keeps_info = _judge_keeps(cases, fixture, alt_index or index_path, fails)
     nt8_info = _judge_nt8(cases, fixture, fails)
 
@@ -4330,8 +4487,8 @@ def run(alt_index=None, timeout=300):
     say('PAPERPROBE step 12: %s' % s12_info)
     say('PAPERPROBE keeps G5-G8: %s' % keeps_info)
     say('PAPERPROBE NT8 board fix: %s' % nt8_info)
-    say('PAPERPROBE book as-if (v91.71): %d book-type headers, %d legs in book 30, a shadow switch drew %d dashed line(s) + the what-if total, account figures unchanged, one-click book as-if on / off' % tuple(_bka_ok or [0, 0, 0]))
-    say('PAPERPROBE what-if colours + KPIs (v91.79): two shadow legs = two strokes, swatch = line, legend shadow mark, hover in colour, KPI table only with a shadow on, WHAT-IF net = LIVE + shadows, DD % fixture 31.818%')
+    say('PAPERPROBE book as-if: %d shadow rows in the one strategy list, %d book chips above it, a shadow switch drew %d solid line and moved hero / tiles / total by its $750, off = the account again, one-click book 30 on (+$1,050) / off' % tuple(_bka_ok or [0, 0, 0]))
+    say('PAPERPROBE what-if colours + KPIs (v91.79): two shadow legs = two strokes, swatch = line, legend shadow mark, hover in colour, no KPI table and no LIVE / WHAT-IF buttons (board 183), the KPI maths on a fixture (DD 31.818%)')
     return PASS, out_lines
 
 
@@ -4404,6 +4561,9 @@ def _judge_s11(cases, fixture, data, fails):
         sec = s.get('sec') or []
         ks = [x['k'] for x in sec]
         two = vw >= 1100
+        tops = [x.get('top') for x in (r.get('statTiles') or [])]
+        if two and tops and len(set(tops)) != 1:
+            fails.append('%s: the KPI tiles are not ONE row at %s px wide (tops %s)' % (nm, vw, tops))
         order = [k for k in (SECTION_ORDER_WIDE if two else SECTION_ORDER) if not (nm == 'empty' and k == 'capture')]     # no report, no capture health block, no capture fold
         # LEDGER step 12: ONE markup order at every width (the frame's top block, its side panel, the rest); from 1100 px the list is the right-hand panel
         if ks != order:
@@ -4424,7 +4584,12 @@ def _judge_s11(cases, fixture, data, fails):
                 if side_r > main_l + 1:
                     fails.append('%s: from 1100 px the sidebar must be the LEFT column, to the left of the chart and calendar (sidebar right edge %s, main column left %s)'
                                  % (nm, side_r, main_l))
-                ch_, ca_ = byk.get('chart'), byk.get('cal')
+                ch_, ca_, ki_ = byk.get('chart'), byk.get('cal'), byk.get('stats')
+                # owner 11-30 (board 198): the KPI tiles are one row across the main column, above the chart AND the calendar, from the chart's left edge to the
+                # calendar's right edge
+                if not (ch_ and ca_ and ki_) or ki_['top'] + ki_['h'] > min(ch_['top'], ca_['top']) + 1 or abs(ki_['left'] - ch_['left']) > 12 \
+                        or abs((ki_['left'] + ki_['w']) - (ca_['left'] + ca_['w'])) > 12:
+                    fails.append('%s: from 1100 px the KPI tiles must be one row across the top, above the chart and the calendar (tiles %r, chart %r, calendar %r)' % (nm, ki_, ch_, ca_))
                 if not (ch_ and ca_) or ca_['left'] < ch_['left'] + ch_['w'] - 1 or abs(ca_['top'] - ch_['top']) > 10:
                     fails.append('%s: from 1100 px the chart and the calendar must sit side by side at the same top (chart %r, calendar %r)' % (nm, ch_, ca_))
                 tr_ = byk.get('trades')   # 8 px slack: the chart section carries a ~6 px top offset inside the top block (the trades list itself is judged against the top block box, 1 px, below)
@@ -4560,8 +4725,8 @@ def _judge_s11(cases, fixture, data, fails):
         bp = s.get('bp') or {}
         if not bp.get('n'):
             fails.append('%s: the breakpoint scan saw no media rule of the board (the scan has gone blind)' % nm)
-        elif bp.get('bad'):
-            fails.append('%s: the board has media or container rules at widths outside the house set %s: %s' % (nm, HOUSE_WIDTHS, '; '.join(sorted(set(bp['bad']))[:4])))
+        elif [b_ for b_ in (bp.get('bad') or []) if b_ not in BP_KNOWN]:
+            fails.append('%s: the board has media or container rules at widths outside the house set %s: %s' % (nm, HOUSE_WIDTHS, '; '.join(sorted(set(b_ for b_ in bp['bad'] if b_ not in BP_KNOWN))[:4])))
         # the calendar default is the house number: closed up to 600 px, open above (a stored choice overrides it)
         if not any(k == 'el_lg_cal_nt8b' for k in ((CASE_CFG.get(nm) or {}).get('ls') or {})) and s.get('calOpen') is not None and nm not in ('stats-open',):
             wantc = 'true' if vw > 600 else 'false'
@@ -4839,7 +5004,25 @@ def _filters_expected(cfg):
     return toks, {'kind': kind_l, 'fam': 'All' if fam == 'ALL' else fam, 'sort': sort, 'base': 'true' if base else 'false'}
 
 
-def _judge_s12(cases, data, fails):
+def _first_close_day(cfg, fixture):
+    """The first day a trade of this case closed (the page's own rule: close_day, else the exit date with a weekend rolled to the Monday); '' on an empty board."""
+    if (cfg.get('win') or {}).get('__empty'):
+        return ''
+    out = []
+    for t in fixture['trades'] + (cfg.get('more') or []):
+        if t.get('open') is True:
+            continue
+        d = t.get('close_day')
+        if not d:
+            x = datetime.date.fromisoformat(str(t.get('exitIso') or '')[:10])
+            while x.weekday() >= 5:
+                x += datetime.timedelta(days=1)
+            d = x.isoformat()
+        out.append(d)
+    return min(out) if out else ''
+
+
+def _judge_s12(cases, fixture, data, fails):
     """LEDGER step 12 on NT8 PAPER (see the docstring): ONE page frame, the status line under the hero, the chart foot, the Filters row of the strategy
     list. Every expectation is read off the live DOM of each case or worked out from the case's own settings. Returns the one line the PASS output prints."""
     n_frames = n_centred = n_wide = n_narrow = n_filt = n_runs = 0
@@ -4893,12 +5076,23 @@ def _judge_s12(cases, data, fails):
             n_wide += 1
             if fm.get('disp') != 'grid':
                 fails.append('%s: from 1100 px the page frame is not two columns (display %r at %d px)' % (nm, fm.get('disp'), vw))
-            # the sidebar: LEFT of the top block and level with it, shaded, its inner box sticky; no drag bar any more
-            if (side.get('right') or 0) > (top.get('left') or 0) + 1 or abs((side.get('top') or 0) - (top.get('top') or 0)) > 2:
-                fails.append('%s: the sidebar is not the left column beside the top block at %d px (sidebar right %s top %s, top block left %s top %s)'
-                             % (nm, vw, side.get('right'), side.get('top'), top.get('left'), top.get('top')))
+            # owner 11-30 (board 198): the main column opens with the KPI row - exactly one, holding the tiles and nothing else, directly above the top block and
+            # as wide as it
+            kpi = fm.get('kpi') or {}
+            if fm.get('kpiN') != 1 or fm.get('inKpi') != KPI_SECTIONS_WIDE:
+                fails.append('%s: the KPI row [data-lgframe-kpis] holds %r (%s on the board), expected exactly one with %r at %d px' % (nm, fm.get('inKpi'), fm.get('kpiN'), KPI_SECTIONS_WIDE, vw))
+            elif abs((kpi.get('left') or 0) - (top.get('left') or 0)) > 2 or abs((kpi.get('right') or 0) - (top.get('right') or 0)) > 2 \
+                    or not -1 <= (top.get('top') or 0) - (kpi.get('bottom') or 0) <= 24:
+                fails.append('%s: the KPI row is not directly above the top block and as wide as it at %d px (row %s..%s ends %s; top block %s..%s from %s)'
+                             % (nm, vw, kpi.get('left'), kpi.get('right'), kpi.get('bottom'), top.get('left'), top.get('right'), top.get('top')))
+            # the sidebar: LEFT of the main column and level with its first row (the KPI row), shaded, its inner box sticky; no drag bar any more
+            if (side.get('right') or 0) > min((top.get('left') or 0), (kpi.get('left') or 0)) + 1 or abs((side.get('top') or 0) - (kpi.get('top') or 0)) > 2:
+                fails.append('%s: the sidebar is not the left column beside the KPI row and the top block at %d px (sidebar right %s top %s, KPI row left %s top %s, top block left %s top %s)'
+                             % (nm, vw, side.get('right'), side.get('top'), kpi.get('left'), kpi.get('top'), top.get('left'), top.get('top')))
             if sin.get('pos') != 'sticky':
                 fails.append('%s: the sidebar inner box is not sticky at %d px (position %r)' % (nm, vw, sin.get('pos')))
+            if sin.get('ov') != 'auto' or (sin.get('h') or 0) > (s.get('vh') or 10 ** 6):
+                fails.append('%s: the sidebar does not scroll inside its own box at %d px (overflow %r, %s px tall, the window %s px)' % (nm, vw, sin.get('ov'), sin.get('h'), s.get('vh')))
             # the trades run under the top block, in the main column (the sidebar runs down its left)
             if abs((rest.get('left') or 0) - (top.get('left') or 0)) > 2 or abs((rest.get('right') or 0) - (top.get('right') or 0)) > 2                     or (rest.get('top') or 0) < (top.get('bottom') or 0) - 1:
                 fails.append('%s: the trades list is not under the top block, in the main column, at %d px (rest %s..%s from %s; top block %s..%s, bottom %s)'
@@ -4910,6 +5104,8 @@ def _judge_s12(cases, data, fails):
             n_narrow += 1
             if fm.get('disp') == 'grid':
                 fails.append('%s: under 1100 px the page frame must be one column, it is a grid at %d px' % (nm, vw))
+            if fm.get('kpiN'):
+                fails.append('%s: under 1100 px the KPI tiles stay in the top block, a KPI row [data-lgframe-kpis] is on the board at %d px (%r)' % (nm, vw, fm.get('inKpi')))
             c_, l_, t_ = byk.get('cal'), byk.get('list'), byk.get('trades')
             if not (c_ and l_ and t_) or c_['top'] + c_['h'] > l_['top'] + 3 or l_['top'] + l_['h'] > t_['top'] + 3:
                 fails.append('%s: under 1100 px the strategy list must sit between the calendar and the trades (calendar %r, list %r, trades %r)' % (nm, c_, l_, t_))
@@ -4929,32 +5125,36 @@ def _judge_s12(cases, data, fails):
                                  % (nm, nd_.get('prev'), nd_.get('next'), nd_.get('inTop'), nd_['box']['top'] - under_))
                 under_ = nd_['box']['bottom']
             gap = (s_['top'] - under_) if (under_ is not None and s_) else None
-            if (nd_.get('prev') if nd_ else st.get('prev')) != 'hero' or st.get('next') != 'stats' or not (st.get('inSide') if two else st.get('inTop')) or st.get('inHero') or gap is None or gap < -1 or gap > 40 \
+            if (nd_.get('prev') if nd_ else st.get('prev')) != 'hero' or st.get('next') != ('list' if two else 'stats') or not (st.get('inSide') if two else st.get('inTop')) or st.get('inHero') or gap is None or gap < -1 or gap > 40 \
                     or not p_ or (not two and s_['top'] >= p_['top']):   # wide: pills sit in the main column, the status line in the sidebar - no vertical order between them
                 fails.append('%s: the status line is not directly under the hero (above the pills) at %d px (after %r, before %r, in the top block %s, inside '
                              'the hero %s, %s px under the hero)' % (nm, vw, st.get('prev'), st.get('next'), st.get('inTop'), st.get('inHero'), gap))
         hc = s.get('heroChips')
         if hc is None or hc.get('kids') or hc.get('txt'):
             fails.append('%s: the hero chip row must be empty since LEDGER step 12 - the status chips are in the status line (%r)' % (nm, hc))
-        # -- ONE chart foot under the chart: the caption shown on a laptop, hidden up to 600 px; it no longer rides on the pills row
+        # -- ONE controls row with the chart (range pills, chart toggles, legend slot). Owner 12-01 (board 209, change log 93.58): the caption line (the old chart
+        # foot) is gone and its words are the hover of the ALL pill: since when the trades run, and what the solid, dotted and hatched marks mean
+        if s.get('chartFootN'):
+            fails.append('%s: %s chart feet [data-lgchartfoot] on the board - the caption line is gone since board 209, its words are the hover of the ALL pill' % (nm, s.get('chartFootN')))
         if s.get('chartDrawn'):
-            if s.get('chartFootN') != 1:
-                fails.append('%s: %s chart feet [data-lgchartfoot="p2"] on the board, expected exactly one under the chart' % (nm, s.get('chartFootN')))
+            if s.get('chartRowN') != 1:
+                fails.append('%s: %s chart rows (.lg-chart-row) with the chart, expected exactly one' % (nm, s.get('chartRowN')))
             else:
-                cf = s.get('chartFoot') or {}
+                cf = s.get('chartRow') or {}
                 if vw >= 1100:
-                    # from 1100 px the chart row (pills, legend, caption) sits ABOVE the chart box (CSS order:-1): the foot's top is above the chart's top
-                    if not cf.get('inChart') or cf.get('chartTop') is None or (cf.get('top') or 0) >= cf['chartTop'] - 1:
-                        fails.append('%s: from 1100 px the chart row must sit above the chart at %d px (row top %s, chart top %s, in the chart section %s)'
-                                     % (nm, vw, cf.get('top'), cf.get('chartTop'), cf.get('inChart')))
-                elif not cf.get('inChart') or cf.get('chartBottom') is None or (cf.get('top') or 0) < cf['chartBottom'] - 1:
-                    fails.append('%s: the chart foot is not under the chart at %d px (foot top %s, chart bottom %s, in the chart section %s)'
-                                 % (nm, vw, cf.get('top'), cf.get('chartBottom'), cf.get('inChart')))
-                # owner 10-31: the caption is one short line ('Cumulative P&L, <range>'); the full words (solid line, dotted, hatched) sit in the ? hover beside it
-                if vw > 600 and (not cf.get('keyVis') or 'Cumulative P&L' not in (cf.get('keyTxt') or '') or not any(k in (cf.get('help') or '') for k in ('bold line', 'solid line'))):
-                    fails.append('%s: the chart caption (.p2rhkey "Cumulative P&L, ..." + the ? hover with "solid line = ...") is not shown in the chart foot at %d px (%r)' % (nm, vw, cf))
-                if vw <= 600 and cf.get('keyVis'):
-                    fails.append('%s: the chart caption shows on a phone (%d px) - it is hidden up to 600 px' % (nm, vw))
+                    # from 1100 px the chart row (pills, toggles, legend slot) sits ABOVE the chart box (CSS order:-1)
+                    if not cf.get('pills') or cf.get('chartTop') is None or not cf.get('h') or (cf.get('bottom') or 0) > cf['chartTop'] + 1:
+                        fails.append('%s: from 1100 px the chart row must sit above the chart at %d px (row %s to %s, chart top %s, range pills in it %s)'
+                                     % (nm, vw, cf.get('top'), cf.get('bottom'), cf.get('chartTop'), cf.get('pills')))
+                elif not cf.get('pills') or cf.get('chartBottom') is None or not cf.get('h') or (cf.get('top') or 0) < cf['chartBottom'] - 1:
+                    fails.append('%s: the chart row is not under the chart at %d px (row top %s, chart bottom %s, range pills in it %s)'
+                                 % (nm, vw, cf.get('top'), cf.get('chartBottom'), cf.get('pills')))
+        cf = s.get('chartRow') or {}
+        hp_ = cf.get('help') or ''
+        day0_ = _first_close_day(cfg, fixture)
+        want_h = ['line = all book legs', '= each strategy', 'hatched = ', 'amber = cause open', 'blue = fixed'] + (['since %s' % day0_] if day0_ else [])
+        if cf.get('allN') != 1 or [h for h in want_h if h not in hp_]:
+            fails.append('%s: the hover of the ALL pill does not carry the chart caption (missing %r; %s ALL pill(s), hover %r)' % (nm, [h for h in want_h if h not in hp_], cf.get('allN'), hp_))
         if s.get('keyOnPills'):
             fails.append('%s: the chart caption still rides on the pills row (%s)' % (nm, s.get('keyOnPills')))
         # -- ONE Filters row right after the list header: closed to start, the summary names the case's choices, every old control inside it
@@ -5019,8 +5219,8 @@ def _judge_s12(cases, data, fails):
         if seq != ('false', 'true', 'true', 'false', 'false') or r.get('lsFiltOpened') != '1' or r.get('lsFiltClosed') != '0':
             fails.append('reload run (%s): the Filters row open / closed is not remembered across a real reload (start, opened, after the reload, closed, after '
                          'the reload = %r; stored %r / %r)' % (nm, seq, r.get('lsFiltOpened'), r.get('lsFiltClosed')))
-    return ('%d cases in ONE page frame (max-width %s, centred in %d), %d with the list panel beside the top block, %d in one column; the status line under '
-            'the hero, the chart foot under the chart, the Filters row closed in %d cases, %d click runs, remembered across a reload'
+    return ('%d cases in ONE page frame (one column up to %s, centred in %d), %d with the left sidebar and the KPI row, %d in one column; the status line under '
+            'the hero, the caption words in the ALL pill, the Filters row closed in %d cases, %d click runs, remembered across a reload'
             % (n_frames, FRAME_MAX_W, n_centred, n_wide, n_narrow, n_filt, n_runs))
 
 
@@ -5313,8 +5513,8 @@ MUTANTS = [
      'the open / flat line is not directly under the big number (the hero has no under line)',
      'no line directly under the big number'),
     ('nt8-realized-word-missing',
-     "range:'<span class=\"hm-suffix\" data-p2realword>realized </span>",
-     "range:'<span class=\"hm-suffix\" data-p2realword></span>",
+     "range:ledgerHeroCells({label:'<span data-p2realword>realized</span>',v:_H.net,",
+     "range:ledgerHeroCells({label:'<span data-p2realword></span>',v:_H.net,",
      "the range line does not start with 'realized'",
      "want 'realized"),
     # (no 'flat' mutant here: the fixture always has one open trade, so the no-trade branch never renders in this gate)
@@ -5330,13 +5530,13 @@ MUTANTS = [
      "a hatched day's hover does not name the day",
      "hatched day's hover"),
     ('nt8-key-no-explainer',
-     "hatched = a day with a data caveat (a roll-splice trade or a look-ahead ORB trade; hover the column to see which)",
-     "hatch = caveat day",
+     "hatched = a day with a data caveat (amber = cause open, blue = fixed).'})",
+     "hatched = caveat day.'})",
      "the chart caption's 'hatched =' text does not explain the caveat",
      "'hatched =' text"),
     ('frame-missing',
-     'return ledgerTradeListHtml({id:ID,charts:true,view:m.view,rows:m.shown,total:m.closedAll.length,query:m.query,chip:m.chip,',
-     'return (function(o){return \'<div class="p2tl-noframe">trades</div>\';})({id:ID,charts:true,view:m.view,rows:m.shown,total:m.closedAll.length,query:m.query,chip:m.chip,',
+     'return ledgerTradeListHtml({id:ID,charts:true,oneRow:true,',
+     'return (function(o){return \'<div class="p2tl-noframe">trades</div>\';})({id:ID,charts:true,oneRow:true,',
      'the NT8 trades list is no longer drawn by the shared frame',
      'not drawn by the shared frame'),
     ('frame-twice',
@@ -5375,8 +5575,8 @@ MUTANTS = [
      'the LONG chip filters nothing',
      'the LONG chip lists'),
     ('tickbox-missing',
-     'const tick=r=>\'<label class="p2tk" title="tick to chart this trade">',
-     'const tick=r=>\'\';const tickGone=r=>\'<label class="p2tk" title="tick to chart this trade">',
+     'const tick=r=>r._shRow?',
+     "const tick=r=>true?'':r._shRow?",
      'the rows carry no tick box',
      'tick boxes'),
     ('tickall-missing',
@@ -5395,13 +5595,13 @@ MUTANTS = [
      'OPEN N CHARTS opens every trade, not the ticked ones',
      'hand the three ticked trades'),
     ('label-ORB-257-no-hash',
-     "m?(m[1]+' #'+m[2]+(m[3]?",
-     "m?(m[1]+' '+m[2]+(m[3]?",
+     "P?P.cell:null,window.ledgerModeWord(P&&P.variant,(m&&m[3])||''),P?P.how:'');};",
+     "P?P.cell:null,window.ledgerModeWord(P&&P.variant,(m&&m[3])||''),P?P.how:'').replace('#','');};",
      'a strategy without a listed row reads ORB 257 in the trades list, not ORB #257',
      'ORB #257'),
     ('hold-time-wrong-unit',
-     'durationSecs:(a>0&&b>=a)?(b-a):null,',
-     'durationSecs:(a>0&&b>=a)?(b-a)*1000:null,',
+     'durationSecs:(a>0&&b>=a)?(b-a):null,_raw:t,',
+     'durationSecs:(a>0&&b>=a)?(b-a)*1000:null,_raw:t,',
      'the hold time is handed to the shared reader in milliseconds, not seconds',
      'hold reads'),
     ('hold-time-zero-minutes',
@@ -5424,10 +5624,10 @@ MUTANTS = [
      "+'@media (max-width:600px){.p2tk,.p2tl-note,.p2tl-unr,.p2tl-to{display:none}",
      'a phone has no tick boxes, so no trade can be picked for OPEN N CHARTS',
      'tick boxes and'),
-    ('phone-table-header-wide',
-     '.p2tl-hlong{display:none}.p2tl-hshort{display:inline}',
-     '.p2tl-hlong{display:inline}.p2tl-hshort{display:none}',
-     'the phone TABLE time heading is long again and the table scrolls sideways inside its box',
+    ('phone-table-too-wide',
+     '.lg-tl-table td.lg-c-sym{white-space:normal;min-width:78px;',
+     '.lg-tl-table td.lg-c-sym{white-space:normal;min-width:260px;',
+     'the strategy column of the phone TABLE is so wide that the table scrolls sideways inside its box',
      'scrolls sideways inside its own box'),
     ('width-601-800-overflow',
      '.p2tlbox{margin-top:-2px;',
@@ -5474,8 +5674,8 @@ MUTANTS = [
      'a calendar tap on a day older than the list reaches nothing',
      'cap: tapping the older day'),
     ('row-click-lost',
-     'onRow:id=>{window._ptRowId=id;window._ntPanelId=id;syncPanel();}});',
-     'onRow:id=>{window._ntPanelId=id;syncPanel();}});',
+     'return;window._ptRowId=id;window._ntPanelId=id;syncPanel();}});',
+     'return;window._ntPanelId=id;syncPanel();}});',
      'a row click no longer records the trade id',
      'a row click must record its trade id'),
     ('search-focus-lost',
@@ -5488,11 +5688,31 @@ MUTANTS = [
      '',
      'ticks on rows a filter hides stay counted on OPEN N CHARTS',
      'LONG chip should leave'),
-    ('family-chips-missing',
-     "chips:m.fams.map(f=>({k:'fam:'+f,label:f})),pnl:r=>r.pnl,",
-     'chips:[],pnl:r=>r.pnl,',
-     'the board own strategy-family chips are gone',
-     'strategy-family chips'),
+    ('family-filter-missing',
+     'pick:{items:m.fams.map(f=>({k:f,label:f})),sel:m.famSel},',
+     'pick:{items:[],sel:[]},',
+     'the Filter menu with the strategies is gone from the NT8 trades list',
+     'the strategies in the Filter menu read'),
+    ('family-filter-dead',
+     'onPick:ks=>{window._ptFams=ks;draw();},',
+     'onPick:ks=>{draw();},',
+     'a tick in the Filter menu no longer filters the list',
+     'the Filter menu with'),
+    ('long-list-never-finishes',
+     'if(L.length>40)setTimeout(step,0);',
+     '',
+     'a long list shows its first rows and never the rest',
+     'rows of the list are still held back'),
+    ('platform-opens-another-trade',
+     "key=b.getAttribute('data-ptchart'),x=rows.find(q=>String(q._pid)===key);",
+     "key=b.getAttribute('data-ptchart'),x=rows[0];",
+     'the CHART pill opens the chart platform on the first trade of the list, whatever row it sits on',
+     'did not open the chart platform on its trade'),
+    ('empty-range-says-nothing',
+     "(_allDates.length?'NO CLOSED TRADES IN THIS RANGE':('NO PAPER TRADES YET \\u2014 PAPER TRADING STARTS '",
+     "(_allDates.length?'':('NO PAPER TRADES YET \\u2014 PAPER TRADING STARTS '",
+     'the chart card of a range without closed trades is blank',
+     'the chart card must say'),
     ('console-error',
      'const paint=root=>{',
      "const paint=root=>{console.error('probe mutant');",
@@ -5519,9 +5739,14 @@ MUTANTS = [
      'side:r=>r.type?\'<span class="lg-side \'+(r.type===\'LONG\'?\'long\':\'short\')+\'">\'+(r.type===\'LONG\'?\'SHORT\':\'LONG\')+\'</span>\'',
      'the side column reads the opposite side',
      'side reads'),
+    ('kpi-row-two-by-two',
+     '.lg-frame>.lg-frame-kpis .lg-stats{display:grid!important;grid-template-columns:repeat(4,',
+     '.lg-frame>.lg-frame-kpis .lg-stats{display:grid!important;grid-template-columns:repeat(2,',
+     'the four KPI tiles are stacked two by two on a wide window',
+     'the KPI tiles are not ONE row'),
     ('hero-big-off',
-     'big:ledgerMoney(_netEq)+',
-     'big:ledgerMoney(_netEq+5)+',
+     'big:elMoney(_netEq)+',
+     'big:elMoney(_netEq*1.01)+',
      'the big number no longer equals net equity (realised + open)',
      'but net equity is the realised'),
     ('drawdown-negative',
@@ -5545,15 +5770,30 @@ MUTANTS = [
      'a leg NinjaTrader does not run shows a red cross',
      'red NT cross'),
     ('calendar-month-total-wrong',
-     'c.v+=+N(t)||0;c.n++;',
-     'c.v+=(+N(t)||0)+1;c.n++;',
-     'the calendar adds a dollar to every day',
+     'if(m!=null)c.v+=m;c.n++;',
+     'if(m!=null)c.v+=m+5;c.n++;',
+     'the calendar adds five dollars to every trade',
      'the month header reads'),
     ('strategy-switch-dead',
-     "s.onclick=ev=>{ev.stopPropagation();_wFlip(s.getAttribute('data-lgsw'));};",
-     's.onclick=ev=>{ev.stopPropagation();};',
+     'content.querySelectorAll(\'[data-lglist="p2"] [data-lgsw]\').forEach(s=>{s.onclick=ev=>{ev.stopPropagation();_wFlip(s.getAttribute(\'data-lgsw\'));};});',
+     'content.querySelectorAll(\'[data-lglist="p2"] [data-lgsw]\').forEach(s=>{s.onclick=ev=>{ev.stopPropagation();};});',
      'a strategy switch no longer moves the board',
      'switching ORB off moved the big number'),
+    ('shadow-switch-not-applied',
+     "function lgvApplied(b){if(b==='qb'||b==='p2')return true;",
+     "function lgvApplied(b){if(b==='qb'||b==='p2')return false;",
+     'a switched-on shadow leg no longer counts in the hero, the tiles and the chart',
+     'is not the account + the shadow 750'),
+    ('live-whatif-buttons-back',
+     "const _rh=(b==='qb'||b==='p2');",
+     'const _rh=false;',
+     'the LIVE / WHAT-IF buttons are back on the paper ledger (board 183 took them away)',
+     'LIVE / WHAT-IF button'),
+    ('strategy-lines-dashed',
+     "o.id==='p2'))return 'none';",
+     "o.id==='p2'))return '2 3';",
+     'the strategy lines are dashed again (owner 11-25: every line a solid colour)',
+     'the strategy lines are not solid'),
     ('render-throws',
      'const _nUncounted=_fwdDefs.length+_otherKeys.length;',
      'const _nUncounted=_fwdDefs.length+_otherKeys.length+_probeNoSuchHelper();',
@@ -5564,10 +5804,10 @@ MUTANTS = [
      "NT8 futures paper \\u00b7 net equity</span>',",
      'the hero no longer says BOOK #463 - NT8 futures paper',
      'the hero label is not BOOK'),
-    ('open-money-overlaps',
-     '.lg-c-pnl small.p2tl-unr{display:block;',
-     '.lg-c-pnl small.p2tl-unr{display:inline;',
-     'the unrealised label of an open trade sits beside the money and runs into the points cell',
+    ('money-cell-too-narrow',
+     '.lg-tl-row .lg-c-pnl{flex:0 0 112px}',
+     '.lg-tl-row .lg-c-pnl{flex:0 0 38px}',
+     'the money cell of a trade row is too narrow, the figure runs into the points cell',
      'the money overflows its cell'),
     ('calendar-jump-lost',
      '<div class="lg-tl-day" data-lgday="\'+ds+\'"\'+dA(ds,ts)+\'>\'+dayHd(ds,ts)',
@@ -5576,8 +5816,8 @@ MUTANTS = [
      'the day headers read'),
     # LEDGER step 9: the NT8 trade panel
     ('nt8-panel-missing',
-     'onRow:id=>{window._ptRowId=id;window._ntPanelId=id;syncPanel();}});',
-     'onRow:id=>{window._ptRowId=id;}});',
+     'return;window._ptRowId=id;window._ntPanelId=id;syncPanel();}});',
+     'return;window._ptRowId=id;}});',
      'a click on a trade row no longer opens the trade panel on NT8 (the id is still recorded)',
      'did not open the NT8 trade panel'),
     ('nt8-panel-takes-room-closed',
@@ -5696,8 +5936,8 @@ MUTANTS = [
      'the EL / NT / TV chips in the panel keep their fixed blue and amber, so MONO is no longer hue-free',
      'in MONO the panel of the'),
     ('nt8-gallery-bars-by-position',
-     "m.display.forEach(r=>{crow.push(crowOf(r,pno(r)));});",
-     "m.display.forEach((r,i)=>{crow.push(crowOf(r,'P'+i));});",
+     'm.display.forEach(r=>{if(!r._shRow)crow.push(crowOf(r,pno(r)));});',
+     "m.display.forEach((r,i)=>{if(!r._shRow)crow.push(crowOf(r,'P'+i));});",
      'the chart rows (CHART pill, gallery, viewer) key their bars by the place in the list, so after a chip, a search or a sort the chart draws another trade',
      'drew the bars of another trade'),
     ('nt8-chart-pill-bars-by-position',
@@ -5712,15 +5952,15 @@ MUTANTS = [
      'OPEN N CHARTS gallery drew the bars of another trade'),
     # ---- LEDGER step 11: the fixed page order, the own folds, one set of breakpoints, the previous board unchanged ----
     ('section-order-wrong',
-     "stats:_p2Sec('stats',_pnUi.strip),more:'',cal:_p2Sec('cal',_pnUi.cal)+_p2Sec('more',_pnUi.more)};",
-     "stats:_p2Sec('stats',_pnUi.strip),more:'',cal:_p2Sec('more',_pnUi.more)+_p2Sec('cal',_pnUi.cal)};",
+     "cal:_p2Sec('cal',_lgvWrapP2(_pnUi.cal,'cal'))+_p2Sec('more',_pnUi.more)};",
+     "cal:_p2Sec('more',_pnUi.more)+_p2Sec('cal',_lgvWrapP2(_pnUi.cal,'cal'))};",
      'the More stats fold comes before the calendar (owner 10-31: the calendar sits right under the tiles)',
      'the page sections run'),
     ('pills-above-chart',
-     "if(_rhN)return '<div data-p2sec=\"chart\"><div class=\"p2cw\" id=\"p2-chart\"></div><div class=\"lg-chart-row\">'+_rhTabs+",
-     "if(_rhN)return '<div data-p2sec=\"chart\">'+_rhTabs+'<div class=\"p2cw\" id=\"p2-chart\"></div><div class=\"lg-chart-row\">'+",
-     'the range pills sit above the chart again (owner 10-31: they share the legend line under it)',
-     'the page sections are not stacked'),
+     '\'>\'+_lgvBarP2+\'<div class="p2cw" id="p2-chart"></div><div class="lg-chart-row">\'+_rhTabs+ledgerChartOptsHtml(\'p2\')',
+     '\'>\'+_lgvBarP2+_rhTabs+\'<div class="p2cw" id="p2-chart"></div><div class="lg-chart-row">\'+ledgerChartOptsHtml(\'p2\')',
+     'the range pills leave the chart row (owner 10-31: they share it with the line key)',
+     'range pills in it False'),
     ('list-below-trades',
      "body='<div class=\"p2rh\">'+_p2Head+ledgerFrameHtml({id:'p2',cls:'lg-paper',top:_p2Top,side:_p2ListFold,rest:_p2Main,sideW:_p2W})+'</div>';",
      "body='<div class=\"p2rh\">'+_p2Head+ledgerFrameHtml({id:'p2',cls:'lg-paper',top:_p2Top,side:'',rest:_p2Main+_p2ListFold,sideW:_p2W})+'</div>';",
@@ -5842,53 +6082,53 @@ MUTANTS = [
      '.lg-frame{max-width:none;margin:0 auto;box-sizing:border-box}',
      'the shared page frame has no max width any more: NT8 runs the full width of the window again',
      'the page frame is not at most 1320px wide'),
-    ('frame-not-centred',
-     '.lg-frame{max-width:1320px;margin:0 auto;box-sizing:border-box}',
-     '.lg-frame{max-width:1320px;margin:0;box-sizing:border-box}',
-     'the shared page frame sits on the left of a wide window instead of in the middle',
-     'the page frame is not centred'),
-    ('list-under-calendar-on-laptop',
-     'const LEDGER_FRAME_SIDE=true;',
-     'const LEDGER_FRAME_SIDE=false;',
-     'from 1100 px the strategy list is no longer the right-hand panel: it stays under the calendar',
-     'from 1100 px the strategy list must be the right-hand panel'),
+    ('sidebar-frame-not-full-width',
+     '.lg-frame.lg-lside{display:grid;max-width:none;',
+     '.lg-frame.lg-lside{display:grid;max-width:1320px;',
+     'on a wide window the sidebar frame no longer uses the full width of the page',
+     'the sidebar frame must run the full width of its parent'),
+    ('one-column-on-laptop',
+     '.lg-frame.lg-lside{display:grid;max-width:none;',
+     '.lg-frame.lg-lside{display:block;max-width:none;',
+     'from 1100 px the page is one column: the sidebar with the strategy list no longer stands beside the chart',
+     'from 1100 px the page frame is not two columns'),
     ('list-not-in-side-panel',
-     ("body='<div class=\"p2rh\">'+_p2Head+ledgerFrameHtml({id:'p2',cls:'lg-paper',top:_p2Top,rest:_p2Main,sideW:_p2W,attr:'data-p2grid=\"right\"',",
-      "side:'<div data-p2col=\"side\" data-p2sec=\"list\" style=\"min-width:0\">'+_p2Rail+'</div>'})"),
-     ("body='<div class=\"p2rh\">'+_p2Head+ledgerFrameHtml({id:'p2',cls:'lg-paper',top:_p2Top,rest:_p2Main+'<div data-p2col=\"side\" data-p2sec=\"list\" style=\"min-width:0\">'+_p2Rail+'</div>',sideW:_p2W,attr:'data-p2grid=\"right\"',",
-      "side:''})"),
-     'on a laptop the strategy list is drawn in the rest of the frame (under the own folds), not in its right-hand panel',
-     'the strategy list is not in the frame side panel'),
+     ('side:_p2TopS.hero+_p2TopS.status+\'<div data-p2col="side" data-p2sec="list" style="min-width:0">\'+_p2Rail+\'</div>\'+ledgerDetailsHtml(\'p2\',_p2Sec(\'more\',_pnUi.more)+_p2Cards),',
+      "              rest:_p2Sec('trades',tradesHtml)})+'</div>';"),
+     ("side:_p2TopS.hero+_p2TopS.status+ledgerDetailsHtml('p2',_p2Sec('more',_pnUi.more)+_p2Cards),",
+      '              rest:_p2Sec(\'trades\',tradesHtml)+\'<div data-p2col="side" data-p2sec="list" style="min-width:0">\'+_p2Rail+\'</div>\'})+\'</div>\';'),
+     'on a laptop the strategy list is drawn under the trades, not in the sidebar',
+     'the frame side panel [data-lgframe-side] holds'),
     ('grid-under-1100',
      '.lg-frame-top,.lg-frame-side,.lg-frame-side-in,.lg-frame-rest{min-width:0}',
      '.lg-frame-top,.lg-frame-side,.lg-frame-side-in,.lg-frame-rest{min-width:0}@media (min-width:601px) and (max-width:1099px){.lg-frame.lg-frame-2{display:grid;grid-template-columns:minmax(0,1fr) 260px;column-gap:20px;align-items:start}.lg-frame-2>.lg-frame-top{grid-column:1;grid-row:1}.lg-frame-2>.lg-frame-side{grid-column:2;grid-row:1}.lg-frame-2>.lg-frame-rest{grid-column:1/-1;grid-row:2}}',
      'the frame is a two-column grid below 1100 px as well, so a tablet page puts the list beside the calendar',
      'under 1100 px the page frame must be one column'),
-    ('list-panel-sticky',
-     '.lg-frame-2>.lg-frame-side{grid-column:2;grid-row:1;align-self:stretch;position:relative;min-height:320px}',
-     '.lg-frame-2>.lg-frame-side{grid-column:2;grid-row:1;align-self:start;position:sticky;top:6px;height:320px;min-height:320px}',
-     'the strategy list panel is sticky again instead of sitting level with the top block',
-     'the strategy list panel is sticky'),
-    ('list-panel-taller',
-     '.lg-frame-2>.lg-frame-side{grid-column:2;grid-row:1;align-self:stretch;position:relative;min-height:320px}',
-     '.lg-frame-2>.lg-frame-side{grid-column:2;grid-row:1;align-self:stretch;position:relative;min-height:4000px}',
-     'the strategy list panel is taller than the top block and pushes the trades down',
-     'the strategy list panel is taller than the top block'),
+    ('sidebar-not-sticky',
+     '.lg-lside>.lg-frame-side>.lg-frame-side-in{position:sticky;top:96px;bottom:auto;overflow-x:hidden;overflow-y:auto;max-height:calc(100vh - 104px);',
+     '.lg-lside>.lg-frame-side>.lg-frame-side-in{position:static;top:96px;bottom:auto;overflow-x:hidden;overflow-y:auto;max-height:calc(100vh - 104px);',
+     'the sidebar no longer stays in view while the trades scroll',
+     'the sidebar inner box is not sticky'),
+    ('sidebar-below-kpi-row',
+     '.lg-has-kpis.lg-lside>.lg-frame-side{grid-row:1/4}',
+     '.lg-has-kpis.lg-lside>.lg-frame-side{grid-row:2/4}',
+     'the sidebar starts beside the chart, one row under the KPI tiles',
+     'the sidebar is not the left column beside the KPI row'),
     ('list-not-scrolling-inside',
-     '.lg-frame-2>.lg-frame-side>.lg-frame-side-in{position:absolute;top:6px;left:0;right:0;bottom:24px;overflow-y:auto;',
-     '.lg-frame-2>.lg-frame-side>.lg-frame-side-in{position:static;top:6px;left:0;right:0;bottom:24px;overflow-y:visible;',
-     'the strategy list no longer scrolls inside its panel: a long list makes the panel (and the page) taller',
-     'the strategy list does not scroll inside its panel'),
-    ('trades-not-full-width',
-     '.lg-frame-2>.lg-frame-rest{grid-column:1/-1;grid-row:2}',
-     '.lg-frame-2>.lg-frame-rest{grid-column:1;grid-row:2}',
-     'the trades list and the own folds stay in the left column instead of running the full width under both',
-     'the trades list is not full width under both columns'),
-    ('drag-bar-lost',
-     "handle:'<div data-p2side title=",
-     "handle:'<div data-p2sidegone title=",
-     'the drag bar that sets the width of the strategy list panel is gone',
-     'the drag bar [data-p2side] is not on the strategy list panel'),
+     '.lg-lside>.lg-frame-side>.lg-frame-side-in{position:sticky;top:96px;bottom:auto;overflow-x:hidden;overflow-y:auto;max-height:calc(100vh - 104px);',
+     '.lg-lside>.lg-frame-side>.lg-frame-side-in{position:sticky;top:96px;bottom:auto;overflow-x:hidden;overflow-y:visible;max-height:none;',
+     'the sidebar no longer scrolls inside its own box: a long strategy list runs off the window',
+     'the sidebar does not scroll inside its own box'),
+    ('trades-under-the-sidebar',
+     '.lg-lside>.lg-frame-rest{grid-column:2;grid-row:2;min-width:0}',
+     '.lg-lside>.lg-frame-rest{grid-column:1/-1;grid-row:2;min-width:0}',
+     'the trades list runs under the sidebar as well instead of staying in the main column',
+     'the trades list is not under the top block, in the main column'),
+    ('drag-bar-back',
+     'side:_p2TopS.hero+_p2TopS.status+\'<div data-p2col="side"',
+     'handle:\'<div data-p2side></div>\',side:_p2TopS.hero+_p2TopS.status+\'<div data-p2col="side"',
+     'the old drag bar is back on the sidebar, which has a fixed width',
+     'the drag bar [data-p2side] is still on the page'),
     ('status-under-chart',
      # re-anchored 11-14: the paper boards stack by LEDGER_PAPER_TOP_ORDER since 10-31; the old flag no longer moves them
      "const LEDGER_PAPER_TOP_ORDER=['hero','status','stats','pills','chart','cal','more'];",
@@ -5905,29 +6145,29 @@ MUTANTS = [
      'chips:_p2WarnChips});',
      'the warning chips are drawn in the hero chip row again (as well as in the status line)',
      'the hero chip row must be empty'),
-    ('chart-foot-missing',
-     'if(_rhN)return \'<div data-p2sec="chart"><div class="p2cw" id="p2-chart"></div><div class="lg-chart-row">\'+_rhTabs+\'<div class="lg-legend-slot" id="p2-lg-legend"></div>\'+_rhFoot+\'</div></div>\';',
-     'if(_rhN)return \'<div data-p2sec="chart"><div class="p2cw" id="p2-chart"></div><div class="lg-chart-row">\'+_rhTabs+\'<div class="lg-legend-slot" id="p2-lg-legend"></div>\'+\'</div></div>\';',
-     'the chart has no shared chart foot (and no caption) under it',
-     'chart feet [data-lgchartfoot="p2"]'),
-    ('chart-foot-above-chart',
-     'if(_rhN)return \'<div data-p2sec="chart"><div class="p2cw" id="p2-chart"></div><div class="lg-chart-row">\'+_rhTabs+\'<div class="lg-legend-slot" id="p2-lg-legend"></div>\'+_rhFoot+\'</div></div>\';',
-     'if(_rhN)return \'<div data-p2sec="chart">\'+_rhFoot+\'<div class="p2cw" id="p2-chart"></div><div class="lg-chart-row">\'+_rhTabs+\'<div class="lg-legend-slot" id="p2-lg-legend"></div>\'+\'</div></div>\';',
-     'the chart foot is drawn above the chart',
-     'the chart foot is not under the chart'),
-    ('chart-caption-hidden',
-     '@media (max-width:600px){.p2rh .p2rhkey{display:none}',
-     '.p2rh .p2rhkey{display:none}@media (max-width:600px){.p2rh .p2rhkey{display:none}',
-     'the chart caption (bold line = ...) is hidden on a laptop too',
-     'is not shown in the chart foot'),
-    ('chart-caption-on-phone',
-     '@media (max-width:600px){.p2rh .p2rhkey{display:none}',
-     '@media (max-width:600px){.p2rh .p2rhkeygone{display:none}',
-     'the chart caption shows on a phone, where it is hidden up to 600 px',
-     'the chart caption shows on a phone'),
+    ('chart-caption-line-back',
+     "const _rhFoot='';",
+     'const _rhFoot=\'<div class="lg-chart-foot" data-lgchartfoot="p2"><span class="p2rhkey">Cumulative P&amp;L</span></div>\';',
+     'the caption line under the chart is back (owner 12-01, board 209: gone)',
+     'chart feet [data-lgchartfoot]'),
+    ('all-pill-words-lost',
+     "ledgerRangePillsHtml(_pcw,'data-pcwin',null,{ALL:'All trades'",
+     "ledgerRangePillsHtml(_pcw,'data-pcwin',null,{GONE:'All trades'",
+     'the words of the old chart caption are not in the hover of the ALL pill',
+     'the hover of the ALL pill does not carry the chart caption'),
+    ('chart-row-under-chart-on-laptop',
+     '.lg-uni [data-p2sec="chart"]>.lg-chart-row{order:-2!important}',
+     '.lg-uni [data-p2sec="chart"]>.lg-chart-row{order:5!important}',
+     'on a laptop the chart row (range pills, toggles) drops under the chart',
+     'the chart row must sit above the chart'),
+    ('kpi-row-gone',
+     'kpis:_p2TopS.stats,top:_p2TopS.chart+',
+     "kpis:'',top:_p2TopS.stats+_p2TopS.chart+",
+     'on a laptop the KPI tiles are no longer the one row across the top (owner 11-30, board 198)',
+     'KPI row'),
     ('caption-back-on-pills',
-     "const _rhTabs='<div class=\"p2ctl\" data-p2range data-p2sec=\"pills\">'+ledgerRangePillsHtml(_pcw,'data-pcwin')+'</div>';",
-     "const _rhTabs='<div class=\"p2ctl\" data-p2range data-p2sec=\"pills\">'+ledgerRangePillsHtml(_pcw,'data-pcwin')+'<span class=\"p2rhkey\">Cumulative P&amp;L, the book legs together</span></div>';",
+     "(amber = cause open, blue = fixed).'})+'</div>';",
+     '(amber = cause open, blue = fixed).\'})+\'<span class="p2rhkey">Cumulative P&amp;L, the book legs together</span></div>\';',
      'the chart caption rides on the pills row again',
      'the chart caption still rides on the pills row'),
     ('filters-open-by-default',
@@ -5944,7 +6184,7 @@ MUTANTS = [
      ("filters:ledgerFiltersHtml({id:'p2',sum:_pnX(_pnFiltSum),body:_pnFilt}),", 'foot:_pnFoot})'),
      ("filters:'',", "foot:ledgerFiltersHtml({id:'p2',sum:_pnX(_pnFiltSum),body:_pnFilt})+_pnFoot})"),
      'the Filters row sits at the foot of the strategy list instead of right after its header',
-     'the Filters row is not right after the strategy list header'),
+     'the Filters row is not the first thing in the strategy list'),
     ('filters-summary-stale',
      "const _pnFiltSum=[{ALL:'Both',RAW:'Raw',ML:'ML'}[PKIND]||PKIND,",
      "const _pnFiltSum=['Both',",
@@ -5981,12 +6221,12 @@ MUTANTS = [
      'the NinjaTrader detail fold, detail on, draws the STRATEGY table heading with no strategy rows under it',
      'roster table'),
     ('demo-cash-gone',
-     "              +(demo?' \xb7 demo cash '+fmtUsd(+demo.cash||0):'')",
+     "              +(demo?' \xb7 demo cash '+elMoney(+demo.cash||0):'')",
      "              +''",
      'the one-line read of the NinjaTrader detail fold drops the demo cash figure',
      'no demo cash figure'),
     ('demo-cash-detail-gone',
-     "+(demo?' \xb7 demo cash '+fmtUsd(+demo.cash||0):'')+'</div>'",
+     "+(demo?' \xb7 demo cash '+elMoney(+demo.cash||0):'')+'</div>'",
      "+''+'</div>'",
      'the NinjaTrader detail fold, detail on, drops the demo cash figure from its connected line',
      'no demo cash figure'),
