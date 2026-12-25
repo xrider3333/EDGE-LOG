@@ -280,6 +280,13 @@ def test_a_refused_retry_is_a_log_line_and_the_count_is_saved_first(monkeypatch,
     monkeypatch.setattr(G, "_post", lambda p: order.append(0) or {"ok": False, "rejected": ["MNQ: close PARTIAL 4/11 - stop resized to 7"]})
     passes(340, 480)
     assert len(order) == 5 and len([n for n in notes if "FAILED" in n]) == 3
+    # a close that filled is marked, so that the next trade at the same price starts its own count
+    keep = G._post
+    monkeypatch.setattr(G, "_post", lambda p: {"ok": True, "flattened": 1, "filled": ["MNQ"], "rejected": [], "not_flat_after": []})
+    before = G._load()
+    passes(3700)
+    assert G._load()["tries|" + G.key_of(SHORT_MNQ)].get("ok") is True
+    G._save(before), monkeypatch.setattr(G, "_post", keep)
     # the count cannot be saved: no retry without a limit
     monkeypatch.setattr(G, "_save", lambda d: False)
     passes(620, 760)
@@ -306,7 +313,7 @@ def test_a_close_refused_at_1355_stays_due_until_the_market_shuts():
     flat, notes, _ = _passes(lambda t: None if t < late else 5, 7200, mst=WINTER)
     assert flat[:3] == [0, 20, late] and all(b - a >= 120 for a, b in zip(flat[1:], flat[2:]))
     text = [n for n in notes if "NOT filling" in n[2]]
-    assert len(text) == 1 and "until 16:55 New York" in text[0][3] and "Do not wait for the guard" in text[0][3]
+    assert len(text) == 1 and "then until 14:55 MST" in text[0][3] and "Do not wait for the guard" in text[0][3]
     # 20 points under water only: the close was due at 13:55, so it is still due; the same trade at 14:08 without that is left alone
     pos = dict(SHORT_MNQ, avg_price=26911.75)
     flat, _, _ = _passes(lambda t: None if t < late else 5, 7200, mst=WINTER, pos=(pos,))
@@ -314,9 +321,16 @@ def test_a_close_refused_at_1355_stays_due_until_the_market_shuts():
     assert _passes(lambda t: 5, 1200, mst=WINTER + dt.timedelta(minutes=13), pos=(pos,))[0] == []
     # summer: 14:00 in Arizona is the futures close, nothing after it; Saturday: nothing
     flat, notes, _ = _passes(lambda t: None if t < late else 5, 7200, mst=SUMMER, pos=(pos,))
-    assert flat == [0, 20]
-    st = {"tries|" + G.key_of(pos): {"n": 2, "times": [1000.0], "due": 1000.0}}
+    assert flat == [0, 20] and "then until 14:00 MST" in [n for n in notes if "NOT filling" in n[2]][0][3]
+    st = {"tries|" + G.key_of(pos): {"n": 2, "times": [1000.0]}, "bare|" + G.key_of(pos): {"since": 0.0, "last": 1000.0}}
     assert not G.close_still_due([pos], st, 1000.0, dt.datetime(2026, 11, 21, 14, 10))
+    # 130 points against at 13:55 (the refused closes say "protective stop"), 60 against when prices are back: due all the same
+    st, out = {}, []
+    for t in range(0, 1200, 20):
+        acts, st = G.decide([SHORT_MNQ], [], st, 5000.0 + t, price=26841.75 if t >= late else 26911.75, price_age=5 if t >= late else 30 + t,
+                            now_mst=WINTER + dt.timedelta(seconds=t), orders=[])
+        out += [(t, a[1][:10]) for a in acts if a[0] == "flatten"]
+    assert out[:3] == [(0, "protective"), (20, "protective"), (late, "flat at th")]
 
 
 def test_the_1355_window_has_two_tries_of_its_own():
@@ -334,53 +348,48 @@ def test_the_1355_window_has_two_tries_of_its_own():
     assert "does NOT try again" in [n for n in notes if "NOT filling" in n[2]][0][3]
 
 
-def _late(steps, pos=dict(SHORT_MNQ, avg_price=26911.75), more=()):
-    """Refused at 13:55:00 and 13:55:20, no price until the first step. steps = [(minute after 13:55, orders, running)]."""
-    _, _, st = _passes(lambda t: None, 40, mst=WINTER, pos=(pos,) + tuple(more))
-    out = []
-    for minute, orders, running in steps:
-        now = 1000.0 + 60 * minute
-        acts, st = G.decide([] if running else [pos] + list(more), [dict(pos, leg="NOISE")] if running else [], st, now, price=26931.75,
-                            price_age=5, now_mst=WINTER + dt.timedelta(minutes=minute), orders=orders)
-        out += [minute for a in acts if a[0] == "flatten"]
-    return out, st
+DUE = dict(SHORT_MNQ, avg_price=26911.75)                               # 20 points under water: only the refused 13:55 close speaks
+OWN = {"account": G.DEMO, "instrument": "MNQ 12-26", "action": "BuyToCover", "type": "StopMarket", "state": "Accepted",
+       "qty": 11, "filled": 0, "stop": 27000.0}
+NQ_B = {"account": G.DEMO, "instrument": "NQ 12-26", "side": "Long", "qty": 1, "avg_price": 26900.0}
+NQ_STOP = dict(OWN, instrument="NQ 12-26", action="Sell", qty=1, stop=26500.0)
 
 
-def test_a_trade_that_was_looked_after_again_is_no_longer_due():
-    """A person puts a stop in at 14:06 and changes it at 14:20 (one poll sees no working order), or its strategy ran again."""
-    own = {"account": G.DEMO, "instrument": "MNQ 12-26", "action": "BuyToCover", "type": "StopMarket", "state": "Accepted",
-           "qty": 11, "filled": 0, "stop": 27000.0}
-    assert _late([(13, [], False)])[0] == [13]
-    assert _late([(11, [own], False), (25, [], False), (35, [], False)])[0] == []
-    assert _late([(7, [own], True), (35, [], False)])[0] == []
-    # a second trade whose stop is missing for one poll while the first is due: the bridge would close both
-    nq = {"account": G.DEMO, "instrument": "NQ 12-26", "side": "Long", "qty": 1, "avg_price": 26900.0}
-    stop = dict(own, instrument="NQ 12-26", action="Sell", qty=1, stop=26500.0)
-    _, st = _late([])
-    pos = dict(SHORT_MNQ, avg_price=26911.75)
-    for sec, orders, want in ((800, [stop], 0), (820, [], 0), (900, [], 0), (960, [], 1)):
-        acts, st = G.decide([pos, nq], [], st, 1000.0 + sec, price=26931.75, price_age=5,
-                            now_mst=WINTER + dt.timedelta(seconds=sec), orders=orders)
-        assert len([a for a in acts if a[0] == "flatten"]) == want, sec
+def _late(look, seconds=1800, fills=()):
+    """DUE refused at 13:55:00 and 13:55:20; prices back at 14:08. look(t) = (stranded, managed, orders) at second t after 13:55."""
+    st, out = {}, []
+    for t in range(0, seconds, 20):
+        s, m, orders = look(t)
+        acts, st = G.decide(s, m, st, 1000.0 + t, price=26931.75, price_age=5 if t >= 780 else 700 + t,
+                            now_mst=WINTER + dt.timedelta(seconds=t), orders=orders)
+        out += [t for a in acts if a[0] == "flatten"]
+    return out
 
 
-def test_only_a_refused_1355_close_makes_a_trade_due():
-    """First seen at 14:10, 105 points against, one refused protective close, then it recovers: left alone."""
-    pos, st, n = dict(SHORT_MNQ), {}, 0
-    for t in range(0, 1800, 20):
-        price = 26886.75 if t < 20 else 26700.0
-        acts, st = G.decide([pos], [], st, 1000.0 + t, price=price, price_age=5,
-                            now_mst=WINTER + dt.timedelta(minutes=15, seconds=t), orders=[])
-        n += sum(a[0] == "flatten" for a in acts)
-    assert n == 1
+def test_one_poll_that_misses_a_stop_or_a_strategy_closes_nothing_late():
+    """A person puts a stop in at 14:06 and changes it at 14:20: one poll sees no working order. Two minutes without one do count."""
+    def own(gap):
+        return lambda t: ([DUE], [], [OWN] if t >= 660 and t not in gap else [])
+    assert _late(lambda t: ([DUE], [], []))[:3] == [0, 20, 780]
+    assert _late(own([1500])) == [0, 20] and _late(own([1500, 1520, 1540])) == [0, 20]
+    assert _late(own(range(1500, 1800)))[2] == 1620
+    ran = dict(DUE, leg="NOISE")
+    assert _late(lambda t: ([], [ran], [OWN]) if 420 <= t < 1500 else ([DUE], [], []))[2:3] == [1620]
+    # one poll at 13:56 that sees the strategy or a stop being sent does not end it
+    assert _late(lambda t: ([], [ran], []) if t == 60 else ([DUE], [], []))[2] == 780
+    assert _late(lambda t: ([DUE], [], [OWN] if t == 60 else []))[2] == 780
+    # a second trade whose own stop is missing for one poll: the bridge would close both
+    assert _late(lambda t: ([DUE] + ([NQ_B] if t >= 900 else []), [], [NQ_STOP] if t >= 900 and t != 1500 else []))[:4] == [0, 20, 780]
 
 
-def test_the_rest_of_a_part_filled_late_close_is_still_due():
-    _, st = _late([(13, [], False)])
-    rest = dict(SHORT_MNQ, avg_price=26911.75, qty=5)
-    acts, st = G.decide([rest], [], st, 1000.0 + 800, price=26931.75, price_age=5, now_mst=WINTER + dt.timedelta(seconds=800), orders=[])
-    assert [a[0] for a in acts].count("flatten") == 1
-    assert not G.part_of(rest, G.key_of(dict(rest, side="Long", qty=11))) and not G.part_of(dict(rest, qty=20), G.key_of(dict(rest, qty=11)))
+def test_the_rest_of_a_part_filled_close_keeps_count_and_clock():
+    rest = dict(DUE, qty=5)
+    out = _late(lambda t: ([DUE if t <= 780 else rest], [], []))
+    assert out[:4] == [0, 20, 780, 900]                                 # due like the whole was, with the same pause
+    # a person closes a part by hand while another trade has its own stop: no fresh "first two" over that stop
+    out = _late(lambda t: ([DUE if t < 1500 else rest] + ([NQ_B] if t >= 760 else []), [], [NQ_STOP] if t >= 760 else []))
+    assert out == [0, 20]
+    assert G.part_of(rest, G.key_of(DUE)) and not G.part_of(DUE, G.key_of(rest)) and not G.part_of(rest, G.key_of(dict(DUE, side="Long")))
 
 
 def test_a_count_ends_when_the_close_filled_and_the_trade_is_gone():
