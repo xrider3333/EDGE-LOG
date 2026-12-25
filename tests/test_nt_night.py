@@ -387,6 +387,13 @@ def test_a_crash_in_the_flow_step_never_blocks_the_close(w, monkeypatch):
     assert "2b buy/sell count: not done (ZeroDivisionError" in w.log() and "post /shutdown" in w.calls
 
 
+def test_a_merge_that_calls_exit_never_blocks_the_close(w, monkeypatch):
+    w.flow = ["NQ_x"]
+    monkeypatch.setattr(T, "merge_flow_pulls", lambda stop: sys.exit(2))
+    T.main(["eod"])
+    assert "2b buy/sell count: not done (SystemExit" in w.log() and "post /shutdown" in w.calls
+
+
 def test_a_failed_request_is_named_in_the_log_and_the_merges_have_a_time_limit(w):
     w.flow, w.daily_result = ["NQ_x_9_eth"], ("failed", "failed: no data")
     T.main(["eod"])
@@ -399,7 +406,7 @@ def test_a_failed_request_is_named_in_the_log_and_the_merges_have_a_time_limit(w
 def test_the_off_switch_does_not_fetch_flow(w):
     w.flow = ["NQ_x"]
     T.main(["off"])
-    assert not [c for c in w.calls if c.startswith("flow")]
+    assert [c for c in w.calls if c.startswith("flow")] == ["flow requeue, NinjaTrader closed"]      # moves files back, asks nothing
 
 
 def test_missing_fills_are_waited_for_then_logged(w):

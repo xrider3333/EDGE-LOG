@@ -572,7 +572,7 @@ def step_flow_pull(mode, dry, answering=True):
                ", %d FAILED in NinjaTrader - not asked for again: %s" % (len(failed), ", ".join(failed)) if failed else "",
                ", %d late - the sweep merges them after the next start" % len(late) if late else ""))
         return {"status": "late" if late else "done", "n": len(names)}
-    except Exception as e:
+    except (Exception, SystemExit) as e:                    # the merge is a command line tool: its exit must not be ours
         log("2b buy/sell count: not done (%s: %s)" % (type(e).__name__, e))
         return {"status": "error", "words": type(e).__name__}
 

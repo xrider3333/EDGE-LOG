@@ -3,6 +3,7 @@
 Everything runs on synthetic CSVs under tmp_path; nothing under C:\\EdgeLog is read or written.
 """
 import os
+import random
 import sys
 
 import pytest
@@ -361,15 +362,20 @@ def test_main_real_run_writes_and_second_run_is_a_noop(paths, capsys):
 
 
 # -- an answer from another hour ------------------------------------------------------------------------
+def _vol(i, lo=50, hi=700):
+    """The same count for the same bar on every call, and no pattern that repeats after an hour."""
+    return random.Random(i).randint(lo, hi)
+
+
 def _night(n=60, shift=0, **kw):
-    """n bars whose volumes never repeat within an hour, the answer `shift` bars late."""
-    return [_row(i, vol=50 + 7 * ((i + shift) % 90), delta=0, buy=0, sell=0, ticks=0, **kw) for i in range(n)]
+    """n bars, the answer `shift` bars late."""
+    return [_row(i, vol=_vol(i + shift), delta=0, buy=0, sell=0, ticks=0, **kw) for i in range(n)]
 
 
 def _answer(n=60, shift=0, first=0):
     out = []
     for i in range(first, n):
-        v = 50 + 7 * ((i + shift) % 90)
+        v = _vol(i + shift)
         out.append(_row(i, vol=v, delta=0, buy=v // 2, sell=v - v // 2, ticks=v, rt=4))
     return out
 
@@ -382,7 +388,7 @@ def test_an_answer_one_hour_off_changes_nothing_at_all(paths, capsys):
     before = master.read_bytes()
     with pytest.raises(R.OtherHour):
         _run(master, side, backups)
-    assert R.main(["--master", str(master), "--sidecar", str(side)]) == 4 and "another hour" in capsys.readouterr().err
+    assert R.main(["--master", str(master), "--sidecar", str(side)]) == 4 and "another hour" in capsys.readouterr().out
     assert master.read_bytes() == before and not backups.exists()
     _write(side, _answer())
     assert _run(master, side, backups)["repaired"] == 60                           # the right answer still goes in
@@ -424,7 +430,7 @@ def test_a_quiet_night_or_a_half_day_is_not_refused_by_mistake(paths, n, wrong):
     right answers of 2026 had our volume on 9 of 11 and 32 of 35 bars."""
     master, side, backups = paths
     at = [i for i in range(n * 3) if i % 3 == 0][:n]
-    vol = lambda i: 1 + (i * 7) % 4
+    vol = lambda i: _vol(i, 1, 4)
     odd = set(range(0, n, n // wrong)[:wrong]) if wrong else set()
     _write(master, [_row(i, vol=vol(i)) for i in at])
     _write(side, [_row(i, vol=vol(i) + (k in odd), delta=0, buy=vol(i), sell=k in odd and 1 or 0, ticks=1, rt=4)
@@ -435,7 +441,7 @@ def test_a_quiet_night_or_a_half_day_is_not_refused_by_mistake(paths, n, wrong):
 def test_a_quiet_night_one_hour_off_is_refused(paths):
     """Small counts agree by chance: 1 to 4 contracts on both sides are equal on about one bar in four."""
     master, side, backups = paths
-    vol = lambda i: 1 + (i * i + i // 3) % 4
+    vol = lambda i: _vol(i, 1, 4)
     _write(master, [_row(i, vol=vol(i)) for i in range(0, 900, 3)])
     _write(side, [_row(i, vol=vol(i + 361), buy=1, ticks=1, rt=4) for i in range(0, 900, 3)])
     with pytest.raises(R.OtherHour):
@@ -466,6 +472,63 @@ def test_without_one_hour_to_judge_by_nothing_is_added(paths):
     assert st["inserted"] == 0 and len(master.read_text().splitlines()) == 3
 
 
+def test_a_missing_night_that_came_one_hour_early_stays_out(paths):
+    """Nothing of ours in the night, the hours at both edges right. The answer holds one hour twice, where it goes back."""
+    master, side, backups = paths
+    n, cut, ours = 2600, 1721, 2090                                         # early up to 01:00, our rows again from 02:01
+    evening = [_row(i, vol=_vol(i)) for i in range(-60, 0)]
+    _write(master, evening + [_row(i, vol=_vol(i)) for i in range(ours, n)])
+    right = [_row(i, vol=_vol(i), buy=_vol(i), ticks=1, rt=4) for i in range(-60, n)]
+    early = [_row(i, vol=_vol(i + 360), buy=_vol(i + 360), ticks=1, rt=4) for i in range(0, cut)]
+    _write(side, right[:60] + early + right[60 + cut:])
+    st = _run(master, side, backups)
+    assert "twice" in st["refused_words"]
+    assert st["inserted"] == 9 and min(st["inserted_times"]) > T0 + 10 * 2080     # the first 100 s of an hour our rows prove
+    _write(side, right)                                                     # the right answer for the same night goes in whole
+    st = _run(master, side, backups)
+    assert not st["refused"] and st["inserted"] == ours - 9 and len(_lines(master)) == n + 60
+    assert "in hours with nothing of ours to compare" in R.summarize("NQ", st, 0, False, str(side))
+
+
+def test_an_hour_twice_does_not_matter_where_our_own_rows_prove_every_hour(paths):
+    master, side, backups = paths
+    lull = lambda i: 1 + i % 2
+    _write(master, [_row(i, vol=lull(i)) for i in range(1000)])
+    _write(side, [_row(i, vol=lull(i), buy=lull(i), ticks=1, rt=4) for i in range(1000)])
+    st = _run(master, side, backups)
+    assert not st["refused"] and st["repaired"] == 1000
+
+
+def test_what_was_left_out_because_nothing_proves_it_is_in_the_log(paths):
+    master, side, backups = paths
+    _write(master, [_row(i, vol=_vol(i)) for i in range(7)])
+    _write(side, _answer(264))
+    st = _run(master, side, backups)
+    assert st["left_out"] == 257 and "257 bars NOT added" in R.summarize("ES", st, 0, False, str(side))
+
+
+def test_a_broken_list_of_refused_hours_is_read_as_far_as_it_goes(paths):
+    f = paths[1].parent / R.REFUSED_FILE
+    for text in ('{"told": [], "hours": {"NQ": null, "ES": ["a", 5]}}', '{"told": 1, "hours": {}}', '[]', '', '{"told": [], "hours": []}'):
+        f.write_text(text)
+        assert R.refused_hours(str(paths[0].parent))["hours"].get("NQ") is None
+        assert R.note_refused("NQ", [7], "w", str(paths[0].parent)) and R.refused_hours(str(paths[0].parent))["hours"]["NQ"] == [7]
+    before = f.stat().st_mtime_ns
+    assert R.note_refused("NQ", [7], "w", str(paths[0].parent)) and f.stat().st_mtime_ns == before      # nothing new, not written
+
+
+def test_a_refusal_never_goes_to_stderr(paths, capsys):
+    """nt_recover.ps1 reads both streams and stops at the first line on stderr: ES was then left out."""
+    master, side, backups = paths
+    _write(master, _night())
+    _write(side, _answer(shift=40))
+    _write(master.parent / "ES_10s.csv", _night())
+    _write(side.parent / "ES_10s_replay.csv", _answer())
+    assert R.main(["--ohlc-dir", str(master.parent)]) == 4
+    got = capsys.readouterr()
+    assert got.err == "" and "NQ: REFUSED" in got.out and _lines(master.parent / "ES_10s.csv")[0].endswith(",4")
+
+
 def test_a_refused_answer_is_told_once_for_each_market_and_day(paths, monkeypatch, capsys):
     """And only for the real folder: a trial on a copy tells nobody."""
     master, side, backups = paths
@@ -492,12 +555,12 @@ def test_two_processes_that_repair_the_same_file_lose_nothing(paths, tmp_path):
     import sys
     master, side, backups = paths
     n = 6000
-    _write(master, [_row(i, vol=1 + i % 90) for i in range(n)])
+    _write(master, [_row(i, vol=_vol(i)) for i in range(n)])
     root = os.path.dirname(os.path.dirname(os.path.abspath(R.__file__)))
     procs = []
     for k in range(4):                                                      # four answers for four different quarters
         s = tmp_path / f"side{k}.csv"
-        _write(s, [_row(i, vol=1 + i % 90, buy=1 + i % 90, ticks=1, rt=4) for i in range(k * n // 4, (k + 1) * n // 4)])
+        _write(s, [_row(i, vol=_vol(i), buy=_vol(i), ticks=1, rt=4) for i in range(k * n // 4, (k + 1) * n // 4)])
         procs.append(subprocess.Popen([sys.executable, os.path.join(root, "tools", "repair_10s_from_replay.py"), "--master", str(master),
                                        "--sidecar", str(s), "--backup-dir", str(backups)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT))
     out = [p.communicate(timeout=120)[0] for p in procs]

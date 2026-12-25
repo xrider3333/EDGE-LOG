@@ -69,17 +69,18 @@ def front_contract(root, day):
 
 def pieces(sym, first, last, kind, now_ts):
     """[(from, to, contract)] of one hole. The recorder takes the new contract after the close of the switch day, so the
-    session belongs to the contract of the day before it and a hole across that 18:00 New York is asked for in two parts."""
+    session belongs to the contract of the day before it and a hole across that 18:00 New York is asked for in two parts.
+    Ten minutes more on both sides: the merge judges an answer by the bars it shares with ours. The end is a bar's end, else
+    the answer closes with a bar of one second."""
     con = lambda t: front_contract(sym, dt.datetime.fromtimestamp(t - 18 * 3600, ET).date())
-    frm, to = first - 10, last + 1
-    edge = GAP_EDGE_SEC if kind == "gap" else 0
+    frm, to = first - 10, min(last + GAP_EDGE_SEC, now_ts // 10 * 10)
     a, b = con(frm), con(last)
     if a == b:
-        return [(frm, frm - edge, min(to + edge, now_ts), a)]
+        return [(frm, frm - GAP_EDGE_SEC, to, a)]
     cut = int(dt.datetime.combine(dt.datetime.fromtimestamp(frm, ET).date(), dt.time(18), ET).timestamp())
     while con(cut) == a:
         cut = int(dt.datetime.combine(dt.datetime.fromtimestamp(cut, ET).date() + dt.timedelta(days=1), dt.time(18), ET).timestamp())
-    return [(frm, frm - edge, cut - 3600, a), (cut, cut, min(to + edge, now_ts), b)]
+    return [(frm, frm - GAP_EDGE_SEC, cut - 3600, a), (cut, cut, to, b)]
 
 
 def _iso(ts):
@@ -316,7 +317,18 @@ def merge(ohlc_dir=None, dry_run=False, log=print, run=None, stop=lambda: False)
         merged = set(json.load(open(state_p, encoding="utf-8")))
     except Exception:
         merged = set()
-    before = set(merged)
+    def keep(name):
+        """At once, not at the end: a pass that is cut off or breaks does not merge the same answers again."""
+        merged.add(name)
+        try:
+            merged.update(json.load(open(state_p, encoding="utf-8")))         # what another pass has merged meanwhile
+        except Exception:
+            pass
+        os.makedirs(os.path.dirname(state_p), exist_ok=True)
+        with open(state_p + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(sorted(merged), f, indent=1)
+        os.replace(state_p + ".tmp", state_p)
+
     if run is None:
         sys.path.insert(0, os.path.join(ROOT, "tools"))
         import repair_10s_from_replay as RP
@@ -334,24 +346,18 @@ def merge(ohlc_dir=None, dry_run=False, log=print, run=None, stop=lambda: False)
         if stop():
             log("no more time - the rest is merged by the next sweep")
             break
-        rc = run(["--master", master, "--sidecar", d["out"]])
+        try:
+            rc = run(["--master", master, "--sidecar", d["out"]])
+        except Exception as e:                        # one bad answer must not hold up the ones after it
+            rc = f"{type(e).__name__}: {e}"
         if rc == 0:
-            merged.add(name)
+            keep(name)
             done.append(name)
         elif rc == 4:
-            merged.add(name)                          # final: NinjaTrader gave the same wrong hour again two days later
+            keep(name)                                # final: NinjaTrader gave the same wrong hour again two days later
             log(f"{name}: NOT merged - the answer is from another hour or contract, the stretch stays as it is")
         else:
             log(f"merge of {name} returned {rc} - left for the next run")
-    if merged != before and not dry_run:
-        os.makedirs(os.path.dirname(state_p), exist_ok=True)
-        try:
-            merged |= set(json.load(open(state_p, encoding="utf-8")))         # what another pass has merged meanwhile
-        except Exception:
-            pass
-        with open(state_p + ".tmp", "w", encoding="utf-8") as f:
-            json.dump(sorted(merged), f, indent=1)
-        os.replace(state_p + ".tmp", state_p)
     return done
 
 

@@ -1,6 +1,8 @@
 """tools/nt_hist_backfill.py - the Python half of the EdgeLogHistFetch add-on (2026-10-08)."""
 import os
 
+import pytest
+
 from tools import nt_hist_backfill as H
 
 HDR = "time,open,high,low,close,volume,delta,buy_vol,sell_vol,tick_count,rt\n"
@@ -189,7 +191,7 @@ def test_a_gap_is_asked_for_with_ten_minutes_of_our_bars_on_both_sides(tmp_path,
     assert H.queue(now_ts=b + 599, ohlc_dir=str(d), log=lambda m: None) == []              # not ten minutes after it yet
     name, = H.queue(now_ts=b + 605, ohlc_dir=str(d), log=lambda m: None)
     req = H._read_req(os.path.join(H.qdir(), name + ".req"))
-    assert req["from"] == H._iso(a - 10 - 600) and req["to"] == H._iso(b + 601) and req["instrument"] == "NQ 12-26"
+    assert req["from"] == H._iso(a - 10 - 600) and req["to"] == H._iso(b + 600) and req["instrument"] == "NQ 12-26"
     assert name.startswith("NQ_" + H._iso(a - 10)[:16].replace("-", "").replace(":", ""))
 
 
@@ -207,9 +209,37 @@ def test_the_switch_day_is_asked_for_on_the_contract_the_recorder_had(tmp_path, 
     assert one(_ny("2027-03-05T16:00:00"), _ny("2027-03-08T09:00:00"), "gap", _ny("2027-03-08T16:16:00")) == ["NQ 03-27"]
     night = H.pieces("ES", _ny("2027-03-11T16:18:00"), _ny("2027-03-12T08:01:00"), "gap", _ny("2027-03-12T09:00:00"))
     assert night == [(_ny("2027-03-11T16:18:00") - 10, _ny("2027-03-11T16:08:00") - 10, _ny("2027-03-11T17:00:00"), "ES 03-27"),
-                     (_ny("2027-03-11T18:00:00"), _ny("2027-03-11T18:00:00"), _ny("2027-03-12T08:11:00") + 1, "ES 06-27")]
+                     (_ny("2027-03-11T18:00:00"), _ny("2027-03-11T18:00:00"), _ny("2027-03-12T08:11:00"), "ES 06-27")]
     long = H.pieces("ES", _ny("2027-03-09T16:18:00"), _ny("2027-03-15T08:01:00"), "gap", _ny("2027-03-15T09:00:00"))
     assert [(x[3], x[2]) for x in long][0] == ("ES 03-27", _ny("2027-03-11T17:00:00")) and long[1][0] == _ny("2027-03-11T18:00:00")
+
+
+def test_a_short_stretch_is_asked_for_with_ten_minutes_on_both_sides(tmp_path, monkeypatch):
+    """Nine rows without them share too few bars with us: 1,157 NQ rows took the split of a wrong hour (night of 20 December)."""
+    a, now = _ny("2026-12-22T09:51:10"), _ny("2026-12-22T16:16:07")
+    assert H.pieces("NQ", a, a + 80, "run", now) == [(a - 10, a - 610, a + 680, "NQ 03-27")]
+    assert H.pieces("NQ", a, now - 67, "run", now)[0][2] == now - 7                    # never past now, and at the end of a bar
+
+
+def test_one_answer_that_breaks_the_merge_does_not_hold_up_the_others(tmp_path, monkeypatch):
+    monkeypatch.setattr(H, "EL", str(tmp_path))
+    for n in "abc":
+        (tmp_path / f"{n}.csv").write_text("x")
+        H.write_req(f"NQ_{n}", {"kind": "ticks10s", "sym": "NQ", "out": str(tmp_path / f"{n}.csv")})
+        os.replace(os.path.join(H.qdir(), f"NQ_{n}.req"), os.path.join(H.qdir(), f"NQ_{n}.req.done"))
+    seen = []
+
+    def run(argv):
+        seen.append(argv[-1][-5])
+        if seen[-1] == "a":
+            raise TypeError("broken answer")
+        if seen[-1] == "c" and seen.count("c") == 1:
+            raise KeyboardInterrupt                                    # the task's time limit
+        return 0
+    with pytest.raises(KeyboardInterrupt):
+        H.merge(ohlc_dir=str(tmp_path), log=lambda m: None, run=run)
+    assert H.merge(ohlc_dir=str(tmp_path), log=lambda m: None, run=run) == ["NQ_c.req"]
+    assert seen == ["a", "b", "c", "a", "c"]                           # b was kept at once, a is tried again
 
 
 def test_a_request_ninjatrader_was_closed_over_goes_back_in_the_queue(tmp_path, monkeypatch):
