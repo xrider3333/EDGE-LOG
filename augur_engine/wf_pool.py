@@ -53,8 +53,7 @@ def init_worker(strategy, master, date_from, date_to, arrays, cost_pts, session,
     # MAE / MFE are measured on RAW prices: fold trades carry raw entry prices (rolls.reprice_result). raw_view is a
     #   no-op on arrays no roll plan adjusted (owner note on run 590, 2026-12-13).
     from . import rolls as _R
-    _rv = _R.raw_view(arrays)
-    _W["H"], _W["L"] = _rv["high"], _rv["low"]
+    _W["H"], _W["L"], _W["S"] = _R.trade_prices(_W["ev"].arrays)
     _W["IDX"] = arrays.get("index")
     _W["cost_pts"] = float(cost_pts or 0.0)
 
@@ -77,5 +76,5 @@ def fold_task(spec):
     h0 = TC.health_stats()
     row = _wf_fold_row(_W["ev"], _W["H"], _W["L"], space, dp, pkeys, seed, n_trials,
                        min_trades, _W["cost_pts"], f, tr_start, tr_end, te_s, te_e,
-                       index=_W.get("IDX"), warm=warm)
+                       index=_W.get("IDX"), warm=warm, steps=_W.get("S"))
     return f, row, TC.health_delta(h0, TC.health_stats(), pid=os.getpid())

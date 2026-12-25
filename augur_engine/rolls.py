@@ -904,10 +904,14 @@ def roll_stamp(meta, times, trades, mult, strategy_name=None, table_dir=None, da
 #      else found by test over the run's whole window: trades unchanged when every price is shifted
 #      by +C -> difference; else unchanged when every price is scaled by k -> ratio; else neither ->
 #      raw (level-dependent). A declared method is checked by the same test and REFUSED when more
-#      than 1% of the file's trades move under it. The test is run once per (file content, master,
-#      window) with the first parameter set it sees - a sweep pays for it once, not per trial; the
-#      saved run's raw-vs-adjusted check (`raw_vs_adjusted`) is the backstop for a parameter that
-#      switches level logic on.
+#      than 1% of the file's trades move under it. The test is run once per (file content, SETTINGS,
+#      master, window). A sweep asks once, with its first combo; an Auto-Validate asks once, with
+#      empty settings (`one_method`), so its settings never split it over two methods (its search window
+#      and its whole window are still asked one by one, and could differ if a single trade of the
+#      lockbox year moves under the test); a single backtest asks with its own settings, which costs
+#      2-3 extra runs per new setting. The saved run's
+#      raw-vs-adjusted check (`raw_vs_adjusted`) is the backstop for a parameter that switches
+#      level logic on.
 #   2. SIGNALS. The strategy runs on the series adjusted by that method: difference = Panama back-
 #      adjust from the table (the same series as the db_adj master); ratio = each switch's offset
 #      turned into a ratio to the old contract's last close, anchored on the window's newest segment.
@@ -1066,7 +1070,9 @@ def _module_code_sha(mod):
         v = ns[k]
         co = getattr(v, "__code__", None)
         if isinstance(co, types.CodeType) and getattr(v, "__module__", None) == name:
-            h.update(k.encode() + b"=" + marshal.dumps(co))
+            # version 2 on purpose: newer versions write a reference mark on every object that is held more than once at
+            # that moment, so the same code gave another hash after it had run once, and in every new process
+            h.update(k.encode() + b"=" + marshal.dumps(co, 2))
             h.update(("%r|%r;" % (getattr(v, "__defaults__", None), getattr(v, "__kwdefaults__", None))).encode())
         elif isinstance(v, (int, float, str, bool, type(None))) and not k.startswith("__"):
             h.update(("%s=%r;" % (k, v)).encode())
@@ -1303,18 +1309,52 @@ def declared_method(mod):
     return m if m in SIGNAL_METHODS else None
 
 
+def _settings_key(params):
+    """The settings as the method test reads them: set values only, in a fixed order, without the switch that only asks for
+    the stops beside the trades. They belong in the key because the
+    answer can change with them: NOISE_1_0 follows a constant scale with a band or ATR stop but not with a flat stop in
+    points, GAPFADE_2_0 a constant shift only without its overnight filter (S4_METHOD_1224: 6 of 180 file / market pairs).
+    Without them the first settings seen in a process decided for every later run of the file (#505: two methods)."""
+    def one(v):
+        if getattr(v, "shape", ()):                         # repr shortens a long array: its content decides
+            a = np.asarray(v)
+            return "%s %s %s" % (a.shape, a.dtype, hashlib.sha256(
+                repr(a.tolist()).encode("utf-8") if a.dtype == object else a.tobytes()).hexdigest())
+        return repr(v.item() if hasattr(v, "item") else v)
+    p = {str(k): v for k, v in dict(params or {}).items() if v is not None and k not in ("roll_treatment", "return_levels")}
+    return repr(sorted((k, one(v)) for k, v in p.items()))
+
+
+@contextlib.contextmanager
+def one_method(params=None):
+    """Everything planned inside asks the method test with THESE settings, whatever settings it runs. An Auto-Validate is
+    one run: its search, folds and lockbox plan with empty settings (auto.make_slice_evaluator), so its whole-window
+    backtest, gate and overfit rows must read the same prices - asked with the champion's own they could get another
+    method, and one saved run would mix two (6 file / market pairs). Thread-local."""
+    prev = getattr(_CTX, "method_params", None)
+    _CTX.method_params = dict(params or {})
+    try:
+        yield
+    finally:
+        _CTX.method_params = prev
+
+
 def invariance(mod, arrays, root, times, tf, params=None, strategy_name=None, want_scale=False):
     """THE TESTS. Over the window (or its last SAMPLE_SESSIONS sessions): the share of the file's
     trades unchanged when every price is (shift) moved by +C - C a whole number of points, the
     largest back-adjust shift in the window and at least 500 - and (scale) multiplied by k - at least
     SCALE_K and at least the largest ratio factor in the window. The scale test runs only when the
-    shift test fails or `want_scale`. Cached per (file sha, instrument, source, timeframe, window)
-    with the first parameter set seen. Any failure scores both 0.0 - toward the guard."""
+    shift test fails or `want_scale`. Cached per (file sha, settings, instrument, source, timeframe,
+    window, the arrays' own fingerprint: a price file repaired in place keeps its window). Any failure scores both
+    0.0 - toward the guard."""
+    asked = getattr(_CTX, "method_params", None)
+    params = params if asked is None else asked
     meta = arrays.get("meta") or {}
     t_ = np.asarray(times, dtype="int64")
-    key = (file_sha(strategy_name), _module_code_sha(mod), str(meta.get("instrument")), str(meta.get("source")),
+    key = (file_sha(strategy_name), _module_code_sha(mod), _settings_key(params),
+           str(meta.get("instrument")), str(meta.get("source")),
            str(meta.get("timeframe")), tf, int(t_[0]) if len(t_) else 0, int(t_[-1]) if len(t_) else 0,
-           len(t_))
+           len(t_), str(arrays.get("fingerprint")))
     hit = _CLASS_CACHE.get(key)
     if hit is not None and (hit.get("scale") is not None or not want_scale):
         return hit
@@ -1644,6 +1684,45 @@ def raw_view(arrays):
     meta["source"] = plan.get("raw_source", meta.get("source"))
     out["meta"] = meta
     return out
+
+
+def steps_ahead(arrays, stamp=None, aware=False):
+    """Per bar, the contract steps still ahead of its close - for a run on an UNADJUSTED futures master whose trades were
+    re-priced with the steps taken out. None when a trade's points and the raw prices agree as they are: adjusted masters,
+    stocks, and raw-planned runs (there a trade across a switch is refused). The method is read from the plan the arrays
+    carry, or from the run's roll `stamp` when they are plain master arrays. `aware`: also for a roll-aware file (NQDIP),
+    which takes the step out of its P&L itself and hands back raw entry prices; the book leaves it off, because there the
+    file values its own open trades.
+
+    WHY (2026-12-24): a trade's points no longer hold the step (engine since 10-08), the raw prices beside it still do. An
+    open trade held over a switch was valued a whole step too high (long) from the switch to its exit day, and its best
+    move read a step too far. price[k] - entry - (steps[entry] - steps[k]) is the move of ONE contract. The entry reads its
+    bar's END on purpose: a trade entered on the bar a switch falls in is handed back priced on the new contract."""
+    meta = (arrays or {}).get("meta") or {}
+    plan = meta.get("roll_plan") or {}
+    method = plan.get("method") if plan.get("adjust") else (stamp or {}).get("signal_method")
+    own = aware and "roll-aware strategy" in (plan.get("kind"), (stamp or {}).get("calendar"))
+    if not (own or method in ("difference", "ratio")) or (arrays or {}).get("index") is None:
+        return None
+    root = unadjusted_futures_root(dict(meta, source=plan.get("raw_source", meta.get("source"))))
+    if root is None:
+        return None
+    times = epoch_seconds(arrays["index"])
+    return roll_map(times, root, tf_seconds_of(meta, times))["shift_close"]
+
+
+def trade_prices(arrays, stamp=None):
+    """(highs, lows, steps) to measure how far a trade ran for and against it (analytics.mae_mfe): raw contract prices and
+    the steps ahead. On plain master arrays a bar a switch falls inside mixes two contracts in its high and low, so it
+    takes the rebuilt body, as the signals do; arrays a plan adjusted carry that body already."""
+    raw, steps = raw_view(arrays), steps_ahead(arrays, stamp, aware=True)
+    if steps is None or raw is not arrays:
+        return raw["high"], raw["low"], steps
+    meta = arrays["meta"]
+    times = epoch_seconds(arrays["index"])
+    _o, h, l, _c, _i = back_adjust(times, arrays["open"], arrays["high"], arrays["low"], arrays["close"],
+                                   unadjusted_futures_root(meta), tf_seconds_of(meta, times))
+    return h - steps, l - steps, steps
 
 
 def apply_plan(arrays, plan):

@@ -227,10 +227,79 @@ def test_the_stop_tool_asks_with_the_runs_own_settings(tmp_path):
     mod, arr, own = load_strategy(str(p)), _arrays("db_noadj_rth"), {"flat": 2.5}
     T.fresh_plans()
     assert T.stop_basis(mod, arr)["method"] == "ratio"               # folds: the walk-forward asks with empty settings
-    assert T.stop_basis(mod, arr, params=own)["method"] == "ratio"   # one answer per file, market and window ...
-    T.fresh_plans()
-    assert T.stop_basis(mod, arr, params=own)["method"] == "raw"     # ... so each run starts clean, with its own
-    assert T.stop_basis(mod, arr)["method"] == "raw"
+    assert T.stop_basis(mod, arr, params=own)["method"] == "raw"     # its own settings, whatever was asked before
+
+
+@pytest.mark.parametrize("first, then", [({}, {"flat": 2.5}), ({"flat": 2.5}, {})])
+def test_the_method_belongs_to_the_settings_not_to_who_asked_first(tmp_path, first, then):
+    """The engine itself, with nothing cleared in between: one process runs many jobs, and the answer for a run must not
+    depend on the job before it."""
+    from augur_engine.strategies import load_strategy
+    p = tmp_path / "FLATSTOP_2_0.py"
+    p.write_text(FLAT, encoding="utf-8")
+    mod, arr = load_strategy(str(p)), _arrays("db_noadj_rth")
+    want = lambda q: "raw" if q.get("flat") else "ratio"
+    R._CLASS_CACHE.clear()
+    for q in (first, then, first):
+        assert R.plan_for(mod, arr, str(p), q)["method"] == want(q)
+
+
+def test_the_same_question_is_answered_from_memory(tmp_path):
+    """Same settings in another order, with an unset one or as a numpy number: no second test. And running the file does
+    not change the hash of its code (it did: marshal marks an object once more when somebody else holds it)."""
+    from augur_engine.strategies import load_strategy
+    p = tmp_path / "FLATSTOP_3_0.py"
+    p.write_text(FLAT, encoding="utf-8")
+    mod, arr = load_strategy(str(p)), _arrays("db_noadj_rth")
+    R._CLASS_CACHE.clear()
+    sha = R._module_code_sha(mod)
+    a = R.plan_for(mod, arr, str(p), {"flat": 2.5, "pct": 0.00043})["tests"]
+    held = [mod.run_backtest.__code__, mod.run_backtest.__code__.co_consts, mod.run_backtest.__code__.co_names]
+    for q in ({"pct": 0.00043, "flat": 2.5}, {"pct": 0.00043, "flat": np.float64(2.5), "side": None},
+              {"flat": 2.5, "pct": 0.00043, "roll_treatment": "auto", "return_levels": True}):
+        assert R.plan_for(mod, arr, str(p), q)["tests"] is a
+    assert R._module_code_sha(mod) == sha and len(R._CLASS_CACHE) == 1 and held
+
+
+def test_a_repaired_price_file_gets_its_own_answer(tmp_path):
+    """Same first bar, last bar and bar count, other prices: the new arrays are tested themselves, and a job that still
+    holds the old ones keeps the old answer, whoever asks first."""
+    from augur_engine.strategies import load_strategy
+    p = tmp_path / "FLATSTOP_5_0.py"
+    p.write_text(FLAT, encoding="utf-8")
+    mod, q = load_strategy(str(p)), {"flat": 2.5}
+    old = dict(_arrays("db_noadj_rth"), fingerprint="before")
+    new = dict(old, fingerprint="after", **{k: old[k] * 0.5 for k in ("open", "high", "low", "close")})
+    for tapes in ((old, new, old), (new, old, new)):
+        R._CLASS_CACHE.clear()
+        plans = [R.plan_for(mod, a, str(p), q) for a in tapes]
+        assert [x["method"] for x in plans] == ["raw" if a is old else "ratio" for a in tapes]
+        assert plans[2]["tests"] is plans[0]["tests"] and len(R._CLASS_CACHE) == 2
+
+
+def test_a_long_array_setting_counts_with_all_its_values():
+    """repr shortens an array of more than 1,000 values: two that differ in the middle must not share an answer."""
+    a = np.arange(5000.0)
+    b = a.copy()
+    b[2000] += 1
+    key = lambda v: R._settings_key({"levels": v})
+    assert key(a) != key(b) and key(a) == key(a.copy())
+    assert key(pd.Series(a)) != key(pd.Series(b)) and key(np.array(["a", None], dtype=object)) != key(np.array(["b", None], dtype=object))
+    assert R._settings_key({"x": np.int64(3), "y": None}) == R._settings_key({"x": 3})
+
+
+def test_the_code_hash_is_the_same_in_a_new_process(tmp_path):
+    import subprocess
+    import sys
+    p = tmp_path / "FLATSTOP_4_0.py"
+    p.write_text(FLAT, encoding="utf-8")
+    code = ("import sys; sys.path.insert(0, %r); from augur_engine import rolls as R; from augur_engine.strategies import "
+            "load_strategy as L; m = L(%r); print(R._module_code_sha(m)); m.run_backtest([], [], [], []); "
+            "c = m.run_backtest.__code__; held = [c, c.co_consts, c.co_names]; "       # held elsewhere: marshal marks it
+            "print(R._module_code_sha(m))" % (ROOT, str(p)))
+    out = [subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=120).stdout.split()
+           for _ in range(2)]
+    assert [len(o) for o in out] == [2, 2] and len({h for o in out for h in o}) == 1
 
 
 @pytest.mark.parametrize("source", ["db_noadj_rth", "db_noadj_eth", "db_adj_rth", "db_fadj_eth"])
@@ -338,18 +407,120 @@ def test_the_lockbox_list_keeps_its_stops(tmp_path, monkeypatch, source, signal,
     assert set(got["z"]) == {1.5}
 
 
-def test_the_lockbox_list_does_not_take_over_an_earlier_runs_prices(tmp_path, monkeypatch):
+@pytest.mark.parametrize("older_engine", [False, True])
+def test_the_lockbox_list_does_not_take_over_an_earlier_runs_prices(tmp_path, monkeypatch, older_engine):
     """#405 / #505: the same file ran before in this process with other settings and left 'ratio' behind."""
     p = tmp_path / "STOPS_1_0.py"
     p.write_text(STOPS % "", encoding="utf-8")
     own = {"flat": 2.5}
     S, doc, lb = _lockbox(monkeypatch, p, "db_noadj_rth", own)
     from augur_engine.strategies import load_strategy
+    if older_engine:                                        # one answer per file, as before 12-24: the tool must clear it
+        monkeypatch.setattr(R, "_settings_key", lambda params: "")
     T.fresh_plans()
     assert T.stop_basis(load_strategy(str(p)), _arrays("db_noadj_rth"))["method"] == "ratio"        # the other run
     got = S.build_lb(doc, lambda *a: None)["trades"]
     assert got["r"] == pytest.approx([0.002 * t[4] for t in lb], abs=1e-6)
     assert T.stop_basis(load_strategy(str(p)), _arrays("db_noadj_rth"), params=own)["method"] == "raw"
+
+
+@pytest.mark.parametrize("stamp, method", [("ratio", "ratio"), ("raw", "raw"), (None, "raw"), ("difference", "raw")])
+def test_the_lockbox_list_reads_the_prices_the_run_was_stamped_with(tmp_path, monkeypatch, stamp, method):
+    """An Auto-Validate asks for its method with empty settings, so a run of this file is stamped 'ratio' although its own
+    settings give 'raw'. The replay must follow the stamp; a stamp neither gives leaves the run's own settings."""
+    p = tmp_path / "STOPS_1_0.py"
+    p.write_text(STOPS % "", encoding="utf-8")
+    S, doc, lb = _lockbox(monkeypatch, p, "db_noadj_rth", {"flat": 2.5})
+    if stamp:
+        doc["roll_stamp"] = {"signal_method": stamp}
+    from augur_engine import engine as E
+    seen, real, basis = [], E.run_backtest, []
+    monkeypatch.setattr(E, "run_backtest", lambda *a, **k: (lambda r: (seen.append(r["_meta"]["roll_stamp"]["signal_method"]), r)[1])(real(*a, **k)))
+    plain = S.T.stop_basis
+    monkeypatch.setattr(S.T, "stop_basis", lambda *a, **k: (lambda b: (basis.append(b["method"]), b)[1])(plain(*a, **k)))
+    got = S.build_lb(doc, lambda *a: None)["trades"]
+    assert seen == [method] and basis == [method]
+    assert got["r"] == pytest.approx([0.002 * t[4] for t in lb], abs=1e-6)
+
+
+def test_a_run_whose_file_refuses_its_own_settings_is_still_replayed(tmp_path, monkeypatch):
+    """The file declares 'ratio', its flat filter breaks that promise: asked with the run's own settings the roll guard
+    refuses. The Auto-Validate asked with empty ones and ran, so its lockbox list must come back too."""
+    p = tmp_path / "STOPS_1_0.py"
+    p.write_text(STOPS % 'ROLL_SIGNAL = "ratio"', encoding="utf-8")
+    own = {"flat": 2.5}
+    from augur_engine.strategies import load_strategy
+    with pytest.raises(R.RollGuardError):
+        R.plan_for(load_strategy(str(p)), _arrays("db_noadj_rth"), str(p), own)
+    with R.one_method():
+        S, doc, lb = _lockbox(monkeypatch, p, "db_noadj_rth", own)
+    doc["roll_stamp"] = {"signal_method": "ratio"}
+    got = S.build_lb(doc, lambda *a: None)["trades"]
+    assert len(got["r"]) == len(lb) > 5 and got["r"] == pytest.approx([0.002 * t[4] for t in lb], abs=1e-6)
+
+
+@pytest.mark.parametrize("stamp, method", [("ratio", "ratio"), ("raw", "raw"), (None, "raw")])
+def test_the_in_sample_list_reads_the_prices_the_run_was_stamped_with(tmp_path, monkeypatch, stamp, method):
+    p = tmp_path / "STOPS_1_0.py"
+    p.write_text(STOPS % "", encoding="utf-8")
+    S, doc, _lb = _lockbox(monkeypatch, p, "db_noadj_rth", {"flat": 2.5})
+    from augur_engine import engine as E
+    real, seen, tape = E.run_backtest, [], _arrays("db_noadj_rth")
+    split = R.epoch_seconds([pd.Timestamp("2016-03-04", tz="US/Eastern")])[0]
+    before = [t for t in real(str(p), params={"flat": 2.5})["trades"] if R.epoch_seconds(tape["index"])[t[0]] < split]
+    doc["validate"]["windows"]["wf_split"] = "2016-03-04"
+    doc["validate"]["gate_bakeoff"]["ungated_is"] = {"num_trades": len(before), "total_pnl": sum(t[2] for t in before)}
+    if stamp:
+        doc["roll_stamp"] = {"signal_method": stamp}
+    monkeypatch.setattr(E, "run_backtest", lambda *a, **k: (lambda r: (seen.append(r["_meta"]["roll_stamp"]["signal_method"]), r)[1])(real(*a, **k)))
+    got = S.build_is(doc, lambda *a: None)
+    assert got["n_trades"] == len(before) > 2 and got["arm"] == "cold" and seen == [method]
+
+
+def test_the_saved_stamp_names_the_method_the_run_used(monkeypatch):
+    """api/runner.py stamps a run from one backtest of its winner, and draws its curve from another: both asked the way the
+    run itself asked."""
+    from api import runner as RN
+    from unittest import mock
+    from api import blotter as BL
+    seen, ran, q = [], [], RN.FirestoreQueue.__new__(RN.FirestoreQueue)
+    monkeypatch.setattr(RN.ae, "run_backtest", lambda *a, **k: (seen.append(getattr(R._CTX, "method_params", None)),
+                                                                ran.append(k.get("params")))[0])
+    for kind in ("validate", "auto", "walkforward", "ai_optimize", "ai_evolve", "grid"):
+        q._roll_stamp_of({"type": kind, "strategy": "X_1_0.py"}, {"best_params": {"flat": 2.5}})
+        q._winner_equity({"type": kind, "strategy": "X_1_0.py"}, {"flat": 2.5})
+    assert seen == [{}] * 10 + [None] * 2
+    # the trade list saved beside the run, and a gate run, which carries its settings on the job and not on the result
+    got = []
+    monkeypatch.setattr(BL, "champion_blotter", lambda *a, **k: got.append(getattr(R._CTX, "method_params", None)) or 1 / 0)
+    for name, val in (("_next_run_id", 7), ("_assign_family", ("X", 1)), ("_master_of", None), ("_run_window", ("a", "b", 1)),
+                      ("_data_fp_of", None)):
+        monkeypatch.setattr(RN.FirestoreQueue, name, lambda *a, _v=val, **k: _v)
+    del seen[:], ran[:]
+    q.db = mock.MagicMock()                                                    # nothing is written anywhere
+    for kind in ("validate", "grid", "gate_validate"):
+        job = {"type": kind, "strategy": "X_1_0.py", "instrument": "NQ", "params": {"flat": 2.5}}
+        q._persist_run("nobody", job, {"best_params": {"flat": 2.5}} if kind != "gate_validate" else {"gate_validate": {}},
+                       log=lambda *_a: None)
+    assert got == [{}, None, None]
+    assert seen == [{}, {}, None, None, None, None] and all(p == {"flat": 2.5} for p in ran)
+    del ran[:]
+    q._persist_run("nobody", dict(job, type="auto"), {"n_valid": 0}, log=lambda *_a: None)      # a search without a winner
+    assert ran == [{}, {}]                                                      # borrows nothing from its job
+
+
+def test_the_rounds_of_an_ai_job_and_the_rows_of_an_overfit_check_share_one_method(monkeypatch):
+    from augur_engine import ai, data
+    from tools import pbo_probe as PP
+    seen, ask = [], lambda *a, **k: seen.append(getattr(R._CTX, "method_params", None)) or 1 / 0
+    monkeypatch.setattr(ai, "find_master", ask)
+    monkeypatch.setattr(data, "find_master", ask)                                # ai_evolve imports it again inside
+    for fn in (ai.ai_optimize, ai.ai_evolve, ai.ai_optimize):                   # and a second job of the same kind
+        with pytest.raises(ZeroDivisionError):
+            fn("NQDIP_1_2.py", instrument="NQ")
+    monkeypatch.setattr(PP, "run_backtest", ask)
+    assert PP.month_rows([{"flat": 2.5}, {}], {}, [], "X_1_0.py", 0.0, "x") == []
+    assert seen == [{}] * 5 and getattr(R._CTX, "method_params", None) is None
 
 
 def test_a_stop_ties_when_the_trade_enters_at_the_open_of_the_switch_bar(tmp_path):
@@ -375,11 +546,16 @@ def test_a_new_run_does_not_inherit_the_last_answer(tmp_path):
 
 
 def test_a_result_stored_before_the_fix_does_not_answer(tmp_path):
-    """The key of a stored trial on an unadjusted futures file carries v5, so a v4 row is never found."""
+    """The key of a stored trial on an unadjusted futures file carries v5, so a v4 row is never found. A key built before
+    planning (walk-forward folds) names no price method; it carries v6, because a v5 row could hold another run's."""
     from augur_engine import trial_cache as TC
     p = tmp_path / "HOLD_1_0.py"
     p.write_text(HOLD, encoding="utf-8")
     from augur_engine.strategies import load_strategy
-    ctx = TC.build_ctx(load_strategy(str(p)), dict(_arrays("db_noadj_rth"), fingerprint="x"))
-    assert ctx["roll_guard"].startswith("v5|")
-    assert TC.make_key(ctx, {}, 0, 10) != TC.make_key(dict(ctx, roll_guard="v4" + ctx["roll_guard"][2:]), {}, 0, 10)
+    mod, arr = load_strategy(str(p)), dict(_arrays("db_noadj_rth"), fingerprint="x")
+    planned = R.apply_plan(arr, R.plan_for(mod, arr, str(p), {"a": 5}))
+    for tape, says in ((arr, "v6|unplanned|"), (dict(planned, fingerprint="x"), "v5|ratio-adjusted signals|")):
+        ctx = TC.build_ctx(mod, tape)
+        assert ctx["roll_guard"].startswith(says)
+        older = "v%d%s" % (int(says[1]) - 1, ctx["roll_guard"][2:])
+        assert TC.make_key(ctx, {}, 0, 10) != TC.make_key(dict(ctx, roll_guard=older), {}, 0, 10)

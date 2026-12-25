@@ -12,6 +12,7 @@ Sequence (all on data BEFORE the reserved lockbox, so the holdout is never seen)
 Then a PASS / WEAK / FAIL verdict against professional thresholds.
 """
 import datetime as _dt
+import functools as _functools
 import json as _json
 import random as _random
 import time as _time
@@ -326,6 +327,7 @@ def _make_lockbox_runner(strategy, master, instrument, timeframe, session, sourc
 
                 def _warm_run(params):
                     return _ev(_lb_i, _n, params, keep_trades=True, warm=True)
+                _warm_run.roll_stamp = _ev.roll_stamp      # a slice's result carries no stamp of its own
 
                 # item 51: the tape the lockbox trades are made on (bars, end stamps, closes), so
                 #   validate.dd_pct can prove the gate-stage arrays it values them on are the same bars.
@@ -707,6 +709,17 @@ def _select_oos_champion(strategy, arrays, champ, bestA, A, wf_anch, cost_pts=0.
     return dict(winner["params"]), dict(winner.get("metrics") or {}), selection
 
 
+def _one_method_per_run(fn):
+    """One Auto-Validate, one answer from the roll guard's method test: see rolls.one_method."""
+    @_functools.wraps(fn)
+    def run(*args, **kw):
+        from . import rolls as _R
+        with _R.one_method():
+            return fn(*args, **kw)
+    return run
+
+
+@_one_method_per_run
 def run_validate(strategy, *, instrument=None, timeframe="5m", session="rth", source=None,
                  cost_pts=0.0, min_trades=30, n_trials=200, wf_folds=0, seed=42,
                  lockbox_months=12, date_from=None, date_to=None, progress_cb=None,
@@ -1210,7 +1223,10 @@ def run_validate(strategy, *, instrument=None, timeframe="5m", session="rth", so
             win_dist_lb = [round(float(t[2]), 2) for t in lb["trades"]][:600]
             from .analytics import mae_mfe as _mmfe
             _lba = load_master_arrays(master, date_from=lb_from, date_to=date_to)
-            mae_mfe_lb = _mmfe(lb["trades"], _lba["high"], _lba["low"])
+            from . import rolls as _R
+            _h, _l, _s = _R.trade_prices(_lba, (lb.get("_meta") or {}).get("roll_stamp")
+                                         or getattr(_lb_run, "roll_stamp", None))
+            mae_mfe_lb = _mmfe(lb["trades"], _h, _l, steps=_s)
         except Exception:
             pass
 
@@ -1255,7 +1271,9 @@ def run_validate(strategy, *, instrument=None, timeframe="5m", session="rth", so
                 win_dist_is = [round(float(t[2]), 2) for t in _isb["trades"]][:600]
                 from .analytics import mae_mfe as _mmfe2
                 _isa = load_master_arrays(master, date_from=opt_from, date_to=opt_to)
-                mae_mfe_is = _mmfe2(_isb["trades"], _isa["high"], _isa["low"])
+                from . import rolls as _R
+                _h, _l, _s = _R.trade_prices(_isa, (_isb.get("_meta") or {}).get("roll_stamp"))
+                mae_mfe_is = _mmfe2(_isb["trades"], _h, _l, steps=_s)
         except Exception:
             pass
 

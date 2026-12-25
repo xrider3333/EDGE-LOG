@@ -468,11 +468,16 @@ def edgelog_blotter(strategy, instrument, timeframe, session, params, *,
             sess_start[i:j] = i
             i = j
     trades = []
+    from . import rolls as _R
+    steps = _R.steps_ahead(arr, ((res or {}).get("_meta") or {}).get("roll_stamp"))
     for t in ((res or {}).get("trades") or []):
         eb, xb, pnl_pts = int(t[0]), int(t[1]), float(t[2])
         side = int(t[3]) if len(t) >= 4 else 0
         entry_px = float(t[4]) if len(t) >= 5 else float(O[eb])
-        exit_px = (entry_px + side * pnl_pts) if side else None
+        # the price on the contract held at the EXIT, as a platform's fill shows it: the points hold no contract step
+        # (an exit at the OPEN of the one bar a switch falls inside reads a step off: the price is taken at that bar's end)
+        roll = float(steps[eb] - steps[xb]) if steps is not None else 0.0
+        exit_px = (entry_px + side * pnl_pts + roll) if side else None
         raw = {"entry_bar": eb, "exit_bar": xb, "pnl_pts": pnl_pts}
         if sess_start is not None:
             oh, ol = sess_or.get(int(sess_start[eb]), (None, None))

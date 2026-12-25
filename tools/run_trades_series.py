@@ -192,9 +192,9 @@ BAR_TOL = 0.25                # one tick, when only the bar's range can be check
 
 
 def fresh_plans():
-    """Forget the signal methods this process has tested. The engine keeps one answer per file, market and window, NOT
-    per settings (rolls._CLASS_CACHE), and a flat stop can turn 'ratio' into 'raw' (#405, #505). Call it before each
-    run's first replay: that replay's own settings then decide, and every later question reads the same answer."""
+    """Forget the signal methods this process has tested (rolls._CLASS_CACHE). The engine now keeps one answer per file,
+    SETTINGS, market and window; an older engine loaded for a replay kept one per file, and there a flat stop could turn
+    'ratio' into 'raw' for the next run (#405, #505). Call it before each run's first replay."""
     try:
         from augur_engine import rolls
     except ImportError:
@@ -213,6 +213,30 @@ def planned(mod, arrays, params):
         return rolls.apply_plan(arrays, rolls.plan_for(mod, arrays, getattr(mod, "__file__", None), dict(params or {})))
     except (ImportError, AttributeError):
         return arrays
+
+
+def one_method(params):
+    """rolls.one_method: the method test is asked with these settings. An older engine loaded for a replay has none."""
+    import contextlib
+    try:
+        from augur_engine import rolls
+        return rolls.one_method(params)
+    except (ImportError, AttributeError):
+        return contextlib.nullcontext()
+
+
+def method_settings(mod, arrays, doc, params):
+    """The settings a run's price method was found with. Its own - or none at all when the run's roll stamp names the
+    method that only empty settings give: an Auto-Validate asks once, with empty settings (12-24)."""
+    said = (doc.get("roll_stamp") or {}).get("signal_method")
+    for q in ((params, {}) if said else ()):
+        try:
+            plan = ((planned(mod, arrays, q) or {}).get("meta") or {}).get("roll_plan") or {}
+        except Exception:                    # the roll guard refuses the file with these settings: not the ones it ran with
+            continue
+        if plan.get("method") == said:
+            return q
+    return params
 
 
 def stop_basis(mod, arrays, log=None, params=None, seen=None):

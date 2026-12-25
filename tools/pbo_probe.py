@@ -46,6 +46,7 @@ os.chdir(ROOT)
 
 from augur_engine.data import find_master, load_master_arrays        # noqa: E402
 from augur_engine.engine import run_backtest                         # noqa: E402
+from augur_engine.rolls import one_method                            # noqa: E402
 from augur_engine.analytics import probability_backtest_overfitting  # noqa: E402
 
 UID = "IO0K35JpLIcH9YK4C0pMNYUzZOM2"
@@ -86,8 +87,9 @@ def month_rows(cfgs, arrays, idx, strategy, cost_pts, label):
     rows, n = [], len(idx)
     for i, cfg in enumerate(cfgs, 1):
         try:
-            bt = run_backtest(strategy, arrays=arrays, params=cfg, cost_pts=cost_pts,
-                              return_trades=True)
+            with one_method():               # the Auto-Validate priced all its rows with one method
+                bt = run_backtest(strategy, arrays=arrays, params=cfg, cost_pts=cost_pts,
+                                  return_trades=True)
         except Exception as e:
             print("   %s config %d failed: %s" % (label, i, type(e).__name__))
             continue

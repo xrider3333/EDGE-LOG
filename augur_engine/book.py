@@ -189,11 +189,13 @@ def _leg_trades(leg, date_from, date_to, keep_state=False):
     info["_session_day"] = out_sess
     # OPEN TRADES VALUED DAILY (2026-09-24) - see _mtm_increments. Reported beside the
     # closed-trade figures as book.mtm; nothing that scores the book reads it.
-    _pm, _usd = None, False
+    _pm, _usd, _rs = None, False, None
     try:
         _pm, _usd, _pm_note = _plugin_marks(leg, arr, sized)
+        from . import rolls as _R
+        _rs = _R.steps_ahead(arr, info["roll_stamp"])
         _m, _mk, _um = _mtm_increments(days_idx, arr.get("close"), sized, mult, weight,
-                                       plugin_marks=_pm, usd_units=_usd)
+                                       plugin_marks=_pm, usd_units=_usd, roll_shift=_rs)
         info["mtm_marked"] = int(_mk)
         if _um:
             info["mtm_unmarked"] = int(_um)
@@ -213,7 +215,7 @@ def _leg_trades(leg, date_from, date_to, keep_state=False):
                if _fs is not None and len(_fs) == len(raw_trades) else None)
         info["_state"] = {"days_idx": days_idx, "sess_idx": _sess_idx, "last": last, "index": idx,
                           "close": arr.get("close"), "sized": sized, "mult": mult,
-                          "weight": weight, "plugin_marks": _pm, "usd_units": _usd,
+                          "weight": weight, "plugin_marks": _pm, "usd_units": _usd, "roll_shift": _rs,
                           "mtm_failed": "mtm_error" in info, "file_sizes": _fs}
         _lv = res.get("levels")                  # each trade's own stop row, only when the leg's params ask return_levels
         _lv = ({id(t): r for t, r in zip(raw_trades, _lv)}
@@ -264,7 +266,7 @@ def _plugin_marks(leg, arr, sized):
     return {id(t): m for t, m in zip(trades, marks)}, usd, None
 
 
-def _mtm_increments(days_idx, close, sized, mult, weight, plugin_marks=None, usd_units=False):
+def _mtm_increments(days_idx, close, sized, mult, weight, plugin_marks=None, usd_units=False, roll_shift=None):
     """Each trade's dollars spread over the days it was OPEN, valued at each day's last close.
 
     A book books a trade on its EXIT day. That is exact for an intraday leg and blind for a leg
@@ -287,6 +289,9 @@ def _mtm_increments(days_idx, close, sized, mult, weight, plugin_marks=None, usd
     [(bar, value)] list and is used instead of the price formula, scaled like t[2]. With
     `usd_units` set, a multi-day trade the file did not value is booked at close (unmarked):
     the price formula would read a dollar P&L as points and value the position at $1 a point.
+
+    CONTRACT SWITCHES: `roll_shift` (rolls.steps_ahead) puts the close and the entry on one contract. The entry reads its
+    bar's END on purpose: the engine hands back the entry of a bar a switch falls in on the new contract.
 
     Returns ([(day, $)], marked, unmarked).
     """
@@ -343,7 +348,8 @@ def _mtm_increments(days_idx, close, sized, mult, weight, plugin_marks=None, usd
         prev = 0.0
         # the day-end bars inside [fill, exit): one mark per day the position was still open
         for k in ends[np.searchsorted(ends, e, side="left"):np.searchsorted(ends, x, side="left")]:
-            val = side * (float(close[k]) - px) * scale
+            step = float(roll_shift[e]) - float(roll_shift[k]) if roll_shift is not None else 0.0
+            val = side * (float(close[k]) - px - step) * scale
             out.append((days_idx[k], val - prev))
             prev = val
         out.append((days_idx[x], usd - prev))

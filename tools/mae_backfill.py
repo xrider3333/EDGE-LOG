@@ -48,10 +48,10 @@ def remeasure(doc, log=print):
         ar = load_master_arrays(m, date_from=d0, date_to=d1)
         if ar.get("meta") is None:       # the engine plans the roll adjustment off the master (auto.py run_auto)
             ar = dict(ar, meta=m)
-        rv = rolls.raw_view(ar)
         ev = R._evaluator(mod, ar, float(doc.get("cost_pts") or 0.0), 0)
+        hi, lo, steps = rolls.trade_prices(ev.arrays)
         om = ev(0, len(ar["close"]), doc.get("best_params") or {}, keep_trades=True)
-        new = mae_mfe((om or {}).get("trades") or [], rv["high"], rv["low"])
+        new = mae_mfe((om or {}).get("trades") or [], hi, lo, steps=steps)
         if not new or len(new["mae"]) != len(rng_old):
             tried.append("%s: %d sampled trades vs %d saved" % (lab, len((new or {}).get("mae") or []), len(rng_old)))
             continue
@@ -87,7 +87,9 @@ def remeasure_wf(doc):
         R.replay_run(doc, log=lambda *a: None)
     finally:
         R._tape_folds, R._trades_from = tf0, tr0
-    rv = rolls.raw_view(cap["arrays"])
+    from augur_engine.strategies import load_strategy
+    mod = load_strategy(doc["strategy"])
+    hi, lo, steps = rolls.trade_prices(R._evaluator(mod, cap["arrays"], 0.0, 0).arrays)
     tl = []
     for fb, om in cap["raw"]:
         a0 = int(fb["te_s"])
@@ -95,7 +97,7 @@ def remeasure_wf(doc):
             if len(t) < 5:
                 raise R.Refused("trades carry no side / entry price")
             tl.append((int(t[0]) + a0, int(t[1]) + a0, t[2], t[3], t[4]))
-    new = mae_mfe(tl, rv["high"], rv["low"], cap=10 ** 9)
+    new = mae_mfe(tl, hi, lo, cap=10 ** 9, steps=steps)
     if not new:
         raise R.Refused("no WF trades")
     k = len(old.get("mae") or [])

@@ -251,7 +251,7 @@ def resize(state, factor_of_trade):
     else:
         mtm, _mk, _um = _b._mtm_increments(state["days_idx"], state["close"], sized, state["mult"],
                                            state["weight"], plugin_marks=state["plugin_marks"],
-                                           usd_units=state["usd_units"])
+                                           usd_units=state["usd_units"], roll_shift=state.get("roll_shift"))
     return out, out_sess, mtm, [f for _, f in sized]
 
 

@@ -19,6 +19,7 @@ from .strategies import load_strategy, strategy_params
 from .data import find_master, load_master_arrays
 from .optimize import grid_from_preset, run_grid
 from .engine import run_backtest
+from .rolls import one_method
 
 OLLAMA_URL = "http://localhost:11434/api/chat"
 DEFAULT_OLLAMA_MODEL = "qwen3.6:latest"
@@ -159,6 +160,7 @@ def _diagnostics(gr):
     return "\n".join(out) if out else "(no diagnostics this round)"
 
 
+@one_method()                       # the rounds are compared with each other: one price method for all of them
 def ai_optimize(strategy, *, instrument=None, timeframe="5m", session="rth", source=None,
                 master=None, arrays=None, preset=None, grid=None, n_rounds=5,
                 provider="ollama", model=None, api_key=None, cost_pts=0.0,
@@ -306,6 +308,7 @@ def _default_grid(mod):
             if isinstance(v, dict) and v.get("default") is not None}
 
 
+@one_method()
 def ai_evolve(strategy, *, instrument=None, timeframe="5m", session="rth", source=None,
               master=None, arrays=None, preset=None, grid=None, n_rounds=4,
               provider="ollama", model=None, api_key=None, cost_pts=0.0,

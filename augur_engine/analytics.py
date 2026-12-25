@@ -26,11 +26,12 @@ def downsample_pnls(pnls, cap=4000):
     return [round(x, 1) for x in out]
 
 
-def mae_mfe(trades, highs, lows, cap=600):
+def mae_mfe(trades, highs, lows, cap=600, steps=None):
     """Per-trade Maximum Adverse / Favorable Excursion (in points) from rich trades
     (entry_idx, exit_idx, pnl, side, entry_px); side = +1 long / -1 short. MAE = worst
     move against the trade, MFE = best move in favour, while open. Returns
-    {mae:[...], mfe:[...], won:[...]} or None if trades lack side/entry_px (legacy 3-tuples)."""
+    {mae:[...], mfe:[...], won:[...]} or None if trades lack side/entry_px (legacy 3-tuples).
+    `steps` (rolls.trade_prices) keeps a contract switch the trade was held over out of both."""
     n = len(highs)
     mae, mfe, won = [], [], []
     for t in trades:
@@ -40,7 +41,8 @@ def mae_mfe(trades, highs, lows, cap=600):
         a = max(0, int(min(ei, xi))); b = min(n - 1, int(max(ei, xi)))
         if b < a:
             continue
-        hi = float(np.max(highs[a:b + 1])); lo = float(np.min(lows[a:b + 1]))
+        off = 0.0 if steps is None else np.asarray(steps[a:b + 1]) - steps[a]
+        hi = float(np.max(highs[a:b + 1] + off)); lo = float(np.min(lows[a:b + 1] + off))
         if side >= 0:                       # long: adverse = down, favourable = up
             mae.append(round(lo - epx, 2)); mfe.append(round(hi - epx, 2))
         else:                               # short: adverse = up, favourable = down

@@ -172,10 +172,11 @@ def build_is(doc, log=_say):
             dto = run_end(doc, eth) or plan["date_to"]      # the run's own end, not the tape's (12-11 #575)
             m2 = dict(master, filename=os.path.abspath(path))
             T.fresh_plans()           # this run's own settings pick the signal method, not an earlier run's
-            full = _RB(plan["strategy"], instrument=plan["instrument"], timeframe=plan["timeframe"],
-                       session=plan["session"], source=plan["source"], master=m2, params=dict(bp),
-                       cost_pts=plan["cost_pts"], date_from=o0, date_to=dto, return_trades=True)
             fa = load_master_arrays(m2, date_from=o0, date_to=dto)
+            with T.one_method(T.method_settings(mod, fa, doc, bp)):
+                full = _RB(plan["strategy"], instrument=plan["instrument"], timeframe=plan["timeframe"],
+                           session=plan["session"], source=plan["source"], master=m2, params=dict(bp),
+                           cost_pts=plan["cost_pts"], date_from=o0, date_to=dto, return_trades=True)
             fidx = pd.DatetimeIndex(fa["index"])
             # ml_gate's IS edge is wf_from = the FIRST WF fold's start BAR (validate.wf_oos.folds[0].a, a bar
             #   index into this same optimize-window array), not the wf_range date, which drops its time of day
@@ -361,10 +362,12 @@ def build_lb(doc, log=_say, fwd=False):
                         cands.append(("gap backup", path))      # after every complete tape
                     continue
             T.fresh_plans()           # this run's own settings pick the signal method, not an earlier run's
-            full = _RB(plan["strategy"], instrument=plan["instrument"], timeframe=plan["timeframe"],
-                       session=plan["session"], source=plan["source"], master=m2, params=dict(bp),
-                       cost_pts=plan["cost_pts"], date_from=o0, date_to=(None if fwd else dto), return_trades=True)
             fa = load_master_arrays(m2, date_from=o0, date_to=(None if fwd else dto))
+            ask = T.method_settings(mod, fa, doc, bp)
+            with T.one_method(ask):
+                full = _RB(plan["strategy"], instrument=plan["instrument"], timeframe=plan["timeframe"],
+                           session=plan["session"], source=plan["source"], master=m2, params=dict(bp),
+                           cost_pts=plan["cost_pts"], date_from=o0, date_to=(None if fwd else dto), return_trades=True)
         except Exception as e:
             tried.append("%s: engine backtest failed %s: %s" % (kind, type(e).__name__, str(e)[:120]))
             continue
@@ -410,8 +413,9 @@ def build_lb(doc, log=_say, fwd=False):
         rmap, rsrc, zmap = {}, None, {}
         if T._wants_levels(mod):
             try:
-                pa = T.planned(mod, fa, bp)      # the trades' own settings pick the prices of the levels rows too
-                ev = T._evaluator(mod, pa, plan["cost_pts"], 0)
+                pa = T.planned(mod, fa, ask)     # the levels rows on the prices the trades ran on
+                with T.one_method(ask):          # an evaluator asks once more when the plan is raw
+                    ev = T._evaluator(mod, pa, plan["cost_pts"], 0)
                 om = ev(0, n, dict(bp, return_levels=True), keep_trades=True) if ev is not None else None
                 tl = list((om or {}).get("trades") or [])
                 rk = T.risk_from_levels((om or {}).get("levels"), len(tl), [t[0] for t in tl])
@@ -420,7 +424,7 @@ def build_lb(doc, log=_say, fwd=False):
                 zs = (om or {}).get("trade_sizes")
                 if sizes is None and isinstance(zs, list) and len(zs) == len(tl):
                     zmap = stops_by_trade(tl, zs)
-                basis = T.stop_basis(mod, fa, log, params=bp, seen=pa)
+                basis = T.stop_basis(mod, fa, log, params=ask, seen=pa)
                 why = T.same_prices(((full or {}).get("_meta") or {}).get("roll_stamp"), basis)
                 if why:
                     raise ValueError(why)

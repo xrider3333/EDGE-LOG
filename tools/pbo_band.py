@@ -22,6 +22,7 @@ os.chdir(SHARED if os.path.exists(os.path.join(SHARED, "serviceAccount.json")) e
 sys.path.insert(0, os.getcwd())
 from augur_engine.data import find_master, load_master_arrays        # noqa: E402
 from augur_engine.engine import run_backtest                         # noqa: E402
+from augur_engine.rolls import one_method                            # noqa: E402
 from augur_engine.analytics import probability_backtest_overfitting  # noqa: E402
 
 UID = "IO0K35JpLIcH9YK4C0pMNYUzZOM2"
@@ -87,7 +88,8 @@ def main():
     else:
         rows = []
         for i, cfg in enumerate(cfgs, 1):
-            bt = run_backtest(strategy, arrays=arrays, params=cfg, cost_pts=cost, return_trades=True)
+            with one_method():               # the Auto-Validate priced all its rows with one method
+                bt = run_backtest(strategy, arrays=arrays, params=cfg, cost_pts=cost, return_trades=True)
             mon = defaultdict(float)
             for t in (bt.get("trades") or []):
                 ts = idx.iloc[min(int(t[0]), len(idx) - 1)]

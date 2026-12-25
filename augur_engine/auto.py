@@ -366,6 +366,8 @@ def make_slice_evaluator(strategy, arrays, cost_pts=0.0, cache_ctx=None, warm_da
         if key is not None and m is not None:
             TC.put_safe(key, m, cache_ctx)
         return m
+    ev.arrays = arrays           # the planned arrays the slices read, and what a run stamp would say of them
+    ev.roll_stamp = {"signal_method": _rplan.get("method") if _radj else None, "calendar": _rplan.get("kind")}
     return ev
 
 
@@ -951,7 +953,7 @@ def _auto_expand_search(records, seen, pkeys, space, dp, ev_fn, ksplit, min_trad
 
 
 def _wf_fold_row(ev, H, L, space, dp, pkeys, seed, n_trials, min_trades, cost_pts,
-                 f, tr_start, tr_end, te_s, te_e, tick=None, index=None, warm=False):
+                 f, tr_start, tr_end, te_s, te_e, tick=None, index=None, warm=False, steps=None):
     """ONE walk-forward fold, exactly as run_auto's in-line loop did it: a fresh sampler
     from the run's seed (so no fold depends on another, or on the order they run in),
     n_trials evaluations on the training window, the realism gate, the fold champion,
@@ -1021,7 +1023,7 @@ def _wf_fold_row(ev, H, L, space, dp, pkeys, seed, n_trials, min_trades, cost_pt
             row["_oos_ei"] = [int(t[0]) for t in _tr]
             row["_oos_xi"] = [int(t[1]) for t in _tr]
             from .analytics import mae_mfe as _mmfe_wf
-            _mm = _mmfe_wf(_tr, H[te_s:te_e], L[te_s:te_e])
+            _mm = _mmfe_wf(_tr, H[te_s:te_e], L[te_s:te_e], steps=None if steps is None else steps[te_s:te_e])
             if _mm and _mm.get("mae"):
                 row["_oos_mae"] = [round(float(v), 4) for v in _mm["mae"]]
                 row["_oos_mfe"] = [round(float(v), 4) for v in _mm["mfe"]]
@@ -1384,8 +1386,8 @@ def _run_auto_search(strategy, *, instrument=None, timeframe="5m", session="rth"
     #   re-prices every trade's entry to the RAW contract price (rolls.bind -> reprice_result), so excursions must
     #   be measured on the RAW highs / lows too - measured on the adjusted ones each trade carried the whole
     #   roll gap (3,700 NQ points in 2010, 0 today). raw_view returns the arrays untouched when nothing is adjusted.
-    _RV = _R.raw_view(arrays)
-    Hx, Lx = _RV["high"], _RV["low"]
+    #   Sx keeps a contract switch a trade was held over out of its excursion (12-24).
+    Hx, Lx, Sx = _R.trade_prices(arrays)
     fn = _R.bind(fn, _rplan["ctx_root"], _rplan["times"], _rplan["tf"],
                  strategy=getattr(mod, "__file__", None), plan=_rplan)
     has_kw = any(p.kind == p.VAR_KEYWORD for p in sp.values())
@@ -1482,7 +1484,7 @@ def _run_auto_search(strategy, *, instrument=None, timeframe="5m", session="rth"
             for (f, tr_start, tr_end, te_s, te_e) in fold_specs:
                 row = _wf_fold_row(_ev, Hx, Lx, space, dp, pkeys, seed, n_trials, min_trades,
                                    cost_pts, f, tr_start, tr_end, te_s, te_e, tick=_tick,
-                                   index=IDX, warm=_warm)
+                                   index=IDX, warm=_warm, steps=Sx)
                 _keep_fold(f, row)
                 if row is not None:
                     records.append(row)
@@ -2017,7 +2019,7 @@ def _run_auto_search(strategy, *, instrument=None, timeframe="5m", session="rth"
                     _exf["index"] = IDX
                 _wm = fn(O, H, L, C, return_trades=True, **_exf, **bp)
                 if _wm and _wm.get("trades"):
-                    _mm = mae_mfe(_wm["trades"], Hx, Lx)
+                    _mm = mae_mfe(_wm["trades"], Hx, Lx, steps=Sx)
                     if _mm:
                         out["mae_mfe"] = _mm
             except Exception:
@@ -2073,7 +2075,7 @@ def _run_auto_search(strategy, *, instrument=None, timeframe="5m", session="rth"
                 _exf["index"] = IDX
             _wm = fn(O, H, L, C, return_trades=True, **_exf, **_bp)
             if _wm and _wm.get("trades"):
-                _mm = mae_mfe(_wm["trades"], Hx, Lx)
+                _mm = mae_mfe(_wm["trades"], Hx, Lx, steps=Sx)
                 if _mm:
                     out["mae_mfe"] = _mm
         except Exception:

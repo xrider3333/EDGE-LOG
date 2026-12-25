@@ -156,7 +156,7 @@ def make_key(ctx: dict, params: dict, a=None, b=None, tag=None) -> str:
     exactly like roll_guard, so every key that existed before is unchanged byte for byte
     (tests/test_tail_cache.py pins golden digests). A tagged key cannot equal an untagged
     one: the tagged list is one element longer than the same job's untagged list, and the
-    one same-length case (an untagged roll-guarded key) ends in "v5|...", which no tag
+    one same-length case (an untagged roll-guarded key) ends in "v5|..." or "v6|...", which no tag
     family ("warm:", "etop:", "full:", "iscurve:") starts with.
     """
     ctx = ctx or {}
@@ -445,8 +445,10 @@ def build_ctx(mod, arrays, *, cost_pts=0.0, session=None, date_from=None, date_t
         _plan = _m.get("roll_plan") if isinstance(_m, dict) else None
         _root = (_plan or {}).get("root") or _R.unadjusted_futures_root(_m)
         if _root is not None:
-            ctx["roll_guard"] = "v5|%s|%s" % ((_plan or {}).get("kind") or "unplanned",
-                                             _R.table_sha(_root))
+            # v6 for a key built before planning (walk-forward folds): it cannot name its price method, and before
+            # rolls._settings_key that method could be the one another run of the file had left behind.
+            ctx["roll_guard"] = "%s|%s|%s" % ("v5" if _plan else "v6", (_plan or {}).get("kind") or "unplanned",
+                                              _R.table_sha(_root))
     except Exception:
         return None          # cannot source the roll field -> do not cache this job
     return ctx

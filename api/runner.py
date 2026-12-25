@@ -1946,18 +1946,33 @@ class FirestoreQueue:
             pass
         return df, dt, days
 
+    @staticmethod
+    def _method_as_the_run(job):
+        """A search and an Auto-Validate find their price method once, with empty settings (rolls.one_method). What is
+        replayed from the winner afterwards - its curve, its roll stamp, its trade list - must read the same prices."""
+        import contextlib
+        from augur_engine import rolls as _R
+        return (_R.one_method() if job.get("type") in ("validate", "auto", "walkforward", "ai_optimize", "ai_evolve")
+                else contextlib.nullcontext())
+
+    @staticmethod
+    def _ran_with(job, result):
+        """The settings a finished run used. Only a gate run brings none back: it ran the ones in its job."""
+        return result.get("best_params") or (job.get("params") if job.get("type") == "gate_validate" else None)
+
     def _winner_equity(self, job, best_params):
         """Re-run the winning config once (return_trades) and build a downsampled equity
         curve so Results shows the sparkline + curve. Fail-safe -> None on any error."""
         try:
             from augur_engine import history as _H
             cost = float(job.get("cost_pts", 0) or 0)
-            bt = ae.run_backtest(
-                job["strategy"], instrument=job.get("instrument"),
-                timeframe=job.get("timeframe", "5m"), session=job.get("session", "rth"),
-                source=job.get("source"), params=best_params or {}, cost_pts=cost,
-                date_from=job.get("date_from") or None, date_to=job.get("date_to") or None,
-                return_trades=True)
+            with self._method_as_the_run(job):
+                bt = ae.run_backtest(
+                    job["strategy"], instrument=job.get("instrument"),
+                    timeframe=job.get("timeframe", "5m"), session=job.get("session", "rth"),
+                    source=job.get("source"), params=best_params or {}, cost_pts=cost,
+                    date_from=job.get("date_from") or None, date_to=job.get("date_to") or None,
+                    return_trades=True)
             trades = (bt or {}).get("trades") or []
             # trades from run_backtest(cost_pts>0) are already NET of cost (engine
             # _apply_costs) — subtracting cost again here double-charged ~n·cost_pts
@@ -1999,13 +2014,15 @@ class FirestoreQueue:
         if job.get("type") == "book" or not job.get("strategy"):
             return None
         try:
-            bt = ae.run_backtest(
-                job["strategy"], instrument=job.get("instrument"),
-                timeframe=job.get("timeframe", "5m"), session=job.get("session", "rth"),
-                source=job.get("source"), params=result.get("best_params") or {},
-                cost_pts=float(job.get("cost_pts", 0) or 0),
-                date_from=job.get("date_from") or None, date_to=job.get("date_to") or None,
-                roll_diff=True)           # TTM's raw-vs-adjusted trade diff (MANAGER #58)
+            with self._method_as_the_run(job):
+                bt = ae.run_backtest(
+                    job["strategy"], instrument=job.get("instrument"),
+                    timeframe=job.get("timeframe", "5m"), session=job.get("session", "rth"),
+                    source=job.get("source"),
+                    params=self._ran_with(job, result) or {},
+                    cost_pts=float(job.get("cost_pts", 0) or 0),
+                    date_from=job.get("date_from") or None, date_to=job.get("date_to") or None,
+                    roll_diff=True)       # TTM's raw-vs-adjusted trade diff (MANAGER #58)
             st = ((bt or {}).get("_meta") or {}).get("roll_stamp")
             return st if st is not None else {"master_type": "no contract rolls"}
         except Exception as e:
@@ -2041,7 +2058,7 @@ class FirestoreQueue:
         famkey, famseq = self._assign_family(uid, job.get("strategy", ""), is_book=(job.get("type") == "book"))
         mm = self._master_of(job)
         df, dt, days = self._run_window(job, result, mm)
-        equity = result.get("equity") or self._winner_equity(job, result.get("best_params"))
+        equity = result.get("equity") or self._winner_equity(job, self._ran_with(job, result))
         pnl_usd = (best.get("total_pnl") or 0) * mult
         doc = json_safe({
             "id": rid,
@@ -2182,12 +2199,13 @@ class FirestoreQueue:
                 # pin the run's exact window AND master source — an unpinned blotter
                 # covers whatever the registry's first master happens to span (run #162,
                 # made on the tv master, got a db_noadj blotter this way).
-                _rows, _bm = champion_blotter(job.get("strategy"), job.get("instrument"),
-                                              job.get("timeframe", "5m"), job.get("session", "rth"),
-                                              _bp, job.get("cost_pts", 0), mult,
-                                              date_from=job.get("date_from") or None,
-                                              date_to=job.get("date_to") or None,
-                                              source=job.get("source") or None)
+                with self._method_as_the_run(job):
+                    _rows, _bm = champion_blotter(job.get("strategy"), job.get("instrument"),
+                                                  job.get("timeframe", "5m"), job.get("session", "rth"),
+                                                  _bp, job.get("cost_pts", 0), mult,
+                                                  date_from=job.get("date_from") or None,
+                                                  date_to=job.get("date_to") or None,
+                                                  source=job.get("source") or None)
                 # NOT under ROOT any more (2026-11-18): the repo root sits in
                 # OneDrive/Desktop and a CSV per run is the same watched-folder write
                 # storm that froze Explorer. blotter_dir() = C:/EdgeLog/blotters.
