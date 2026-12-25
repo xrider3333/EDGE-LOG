@@ -49607,7 +49607,13 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         };
         const _reFlagChip=f=>'<span title="'+_reEsc(f.tip)+'" style="font-size:8px;font-weight:700;margin-left:5px;color:var(--yellow);cursor:help">⚠ '+_reEsc(f.txt)+'</span>';
         const _reFlagChips=flags=>(flags&&flags.length)?flags.map(_reFlagChip).join(''):'';
+        // SAY EACH THING ONCE (owner 12-25 "alot of the config data is duplicated"): in the ONE TABLE of Explore a 1E candidate's RUN label already
+        //   holds run, kind, model and rank, so FAMILY is the strategy alone, READ speaks only when there is something to read, and CONFIG is
+        //   the row's own number and its warnings. The full words stay in the hovers. _reRow gets showSt (0 / 1) from the ONE TABLE only
+        const _reOnce=showSt=>_c2Exp&&showSt!=null;
+        const _reReadOnce=t=>{t=String(t||'');return /^(candidate|(raw|gate|tilt|hybrid|keel)\b.* variant)$/i.test(t)?'':t.replace(/^Crowned in this run$/,'Crowned').replace(/^Chosen gate$/,'Chosen');};
         const _reRow=(st,rw,rank,com,showSt)=>{_reXtraFill();
+          const one=_reOnce(showSt),once=one&&!!rw._cfg&&!!rw._lblS&&Array.isArray(rw.runs)&&rw.runs.length>0;
           const td=(c,al,extra)=>'<td class="retd" style="text-align:'+(al||'right')+';padding:2px 5px;border-bottom:1px solid var(--border2)'+(extra||'')+'">'+c+'</td>';
           // a prose cell is clamped to one line and carries its full text on hover. Wrapping
           //   these two columns was what made a row three lines tall.
@@ -49630,7 +49636,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             ?((rw._lblS
                 // board 163 ONE LABEL: '#555.1 tilt · logistic ST' - the ledger's #RUN.CFG MODE, the model after the dot. One line,
                 //   cut with an ellipsis when the column is narrow; the whole label (with the family) is the hover.
-                ?('<span data-relbl="'+_reEsc(rw._lbl||rw._lblS)+'" title="'+_reEsc((rw._lblTip||rw._lbl||'')+(rw._cidTip?(' '+rw._cidTip):'')+' Click the row to open its report.')+'" style="color:var(--text2);display:inline-block;max-width:'+(rw._plId?'90px':'120px')+';overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;cursor:help">'+_reEsc(rw._lblS)+'</span>')
+                ?('<span data-relbl="'+_reEsc(rw._lbl||rw._lblS)+'" title="'+_reEsc((rw._lblTip||rw._lbl||'')+(rw._cidTip?(' '+rw._cidTip):'')+' Click the row to open its report.')+'" style="color:var(--text2);display:inline-block;max-width:'+(once?(rw._plId?'min(170px,100%)':'100%'):(rw._plId?'90px':'120px'))+';overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;cursor:help">'+_reEsc(rw._lblS)+'</span>')
                 :('<span title="'+_reEsc('This result was persisted as a real run. Click the row to open its report.')+'" style="color:var(--text2)">#'+runs[0]+'</span>'))
               +(runs.length>1?('<span title="'+_reEsc('The same configuration was run '+runs.length+' times: runs '+runs.join(', ')+'. The row opens the first one.')+'" style="color:var(--text5);font-size:9px;cursor:help"> +'+(runs.length-1)+'</span>'):'')+repCell
               // THE CONFIGURATION, BY THE NAME ITS RUN REPORT GIVES IT (owner 2026-10-09) - see _reCidOf
@@ -49729,7 +49735,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
                 //   config type's colour, which stopped being unique the moment colour
                 //   started meaning STRATEGY (two strategies can both have a RAW row). The
                 //   shape still says the config type, whatever colour is doing.
-                const mark=isCfg?('<svg width="10" height="10" viewBox="0 0 16 16" style="vertical-align:-2px;margin-right:5px">'+_reCfgMark(fam,8,8,4.2,fc,1,rw.tone==='champ',false)+'</svg>')
+                const mark=isCfg?('<svg width="10" height="10" viewBox="0 0 16 16" style="flex:none;vertical-align:-2px;margin-right:5px">'+_reCfgMark(fam,8,8,4.2,fc,1,rw.tone==='champ',false)+'</svg>')
                                 :('<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:'+fc+';margin-right:5px"></span>');
                 // THE STRATEGY NAME FIRST AND WHOLE (owner 2026-10-09, a phone screenshot reading "TILT ENGU..", "HYBRID .."):
                 //   which strategy a row is was the part being cut off. The name never shrinks - the fit pass never makes this
@@ -49738,7 +49744,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
                 const sn=(isCfg||rw._cfgRun)?String(rw._strat||'UNTAGGED'):_reFamOf(st,rw);   // (sweep 12-15) a picked run with no configuration records is retagged fam RAW: its strategy is in _strat (book #463 read 'RAW')
                 return '<div style="display:flex;align-items:center;min-width:0">'+mark
                   +'<span data-restrat title="'+_reEsc('Strategy family: '+sn+'. Configuration type: '+fam+'.')+'" style="flex:none;white-space:nowrap;color:'+fc+';font-weight:700;cursor:help">'+_reEsc(sn)+'</span> '
-                  +'<span data-retype title="'+_reEsc('Configuration type: '+fam+'. Strategy family: '+sn+'.')+'" style="min-width:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:4px;color:'+fc+';opacity:.8;font-size:7px;font-weight:600;cursor:help">'+_reEsc(fam)+'</span></div>';})(),'left',_reStickyCss('FAMILY',1)+_reStickyBg(bg))
+                  +(once?'':'<span data-retype title="'+_reEsc('Configuration type: '+fam+'. Strategy family: '+sn+'.')+'" style="min-width:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:4px;color:'+fc+';opacity:.8;font-size:7px;font-weight:600;cursor:help">'+_reEsc(fam)+'</span>')+'</div>';})(),'left',_reStickyCss('FAMILY',1)+_reStickyBg(bg))
             +td(runCell,'left',_reStickyCss('RUN',1)+_reStickyBg(bg))
             +((_reDateUp&&_reXtra.date)?td('<span style="color:var(--text4);font-size:8px;white-space:nowrap">'+dCell+'</span>','left'):'')
             // the ratio block, in the 1E ALL table order: MAR SHARPE SORTINO PF WIN % EV R
@@ -49774,9 +49780,11 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             +(_reXtra.what?tdw(rw.what,'var(--text5)',_reSplit?130:210):'')
             +((_reXtra.date&&!_reDateUp)?td('<span style="color:var(--text5);font-size:8px">'+dCell+'</span>','left'):'')
             +(_reXtra.win?td(winCell,'left'):'')
-            +td('<span title="'+_reEsc(_reReadTip(st,rw))+'" style="color:'+col+';display:inline-block;max-width:'+(_reSplit?90:130)+'px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;cursor:help">'+_reEsc(rw.read)+'</span>','left')
+            +td((once&&!_reReadOnce(rw.read))?('<span title="'+_reEsc(_reReadTip(st,rw))+'" style="display:block;cursor:help">\u00a0</span>')
+              :('<span title="'+_reEsc(_reReadTip(st,rw))+'" style="color:'+col+';display:inline-block;max-width:'+(_reSplit?90:130)+'px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;cursor:help">'+_reEsc(once?_reReadOnce(rw.read):rw.read)+'</span>'),'left')
             // item 14 (owner: "move this junk to the end of the row, move the important stuff like the kpis up front"): CONFIG - the long name and its badges - is the least useful thing to see first when scanning a row for numbers, so it sits last now; RANK / FAMILY / RUN stay up front, pinned, as the identifying columns (see _reStickyCss).
-            +td('<span title="'+_reEsc(_reToneNm[rw.tone]+' — drawn on the chart as a '+_reToneMk[rw.tone])+'" style="cursor:help">'+mk+'</span><b style="color:var(--text)">'+_reEsc(_famText(rw.name))+'</b><span title="permanent row handle" style="color:var(--text5);font-size:8px;margin-left:4px">'+rw.n+'</span>'+((showSt||_reSplitRun)?_reRunChip(rw):'')+_reFamTag(st,rw)+_reLiveInline(rw)+_reLevChipOf(st,rw)+_reFlagChips(_reFlags)
+            +td('<span title="'+_reEsc(_reToneNm[rw.tone]+' — drawn on the chart as a '+_reToneMk[rw.tone])+'" style="cursor:help">'+mk+'</span>'+(once?('<span data-rename="'+_reEsc(_famText(rw.name))+'" title="'+_reEsc(_famText(rw.name)+' \u00b7 '+rw.n+' is the permanent row handle')+'" style="color:var(--text3);font-variant-numeric:tabular-nums;cursor:help">'+rw.n+'</span>')
+                :('<b style="color:var(--text)">'+_reEsc(_famText(rw.name))+'</b><span title="permanent row handle" style="color:var(--text5);font-size:8px;margin-left:4px">'+rw.n+'</span>'))+(((showSt||_reSplitRun)&&!one)?_reRunChip(rw):'')+(one?'':_reFamTag(st,rw))+_reLiveInline(rw)+_reLevChipOf(st,rw)+_reFlagChips(_reFlags)
               +(showSt?('<span title="'+_reEsc('Researched in the study: '+_famText(st.title)+'. In ONE TABLE view the studies are pooled, so each row says where it came from.')+'" style="font-size:7px;letter-spacing:.4px;padding:1px 4px;border-radius:4px;margin-left:5px;color:var(--text5);border:1px solid var(--border2);cursor:help">'+_reEsc((_famText(st.title).length>24)?(_famText(st.title).slice(0,23)+'…'):_famText(st.title))+'</span>'):''),'left')+'</tr>'
             +(_recOpen?_reRecDetRow(st,rw):'');};
         // ═══ THE ONE SCATTER ═══
@@ -65213,7 +65221,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             if(isExp&&rem[i]>0)return Math.max(24,rem[i]);
             if(isExp&&nm[i]==='RUN')return Math.max(hw[i],Math.min(w,RUNCAP));
             if(STK[nm[i]])return Math.max(hw[i],w);
-            let v=w;if(rem[i]>0)v=Math.min(v,rem[i]);if(CAP[nm[i]])v=Math.min(v,CAP[nm[i]]);return Math.max(hw[i],v);});
+            let v=w;if(rem[i]>0)v=Math.min(v,rem[i]);if(CAP[nm[i]])v=Math.min(v,(isExp?40:0)+CAP[nm[i]]);return Math.max(hw[i],v);});
           // EXPLORE (owner 12-11 "fix it"): a column never narrows on a re-sort - each keeps the widest width it has had this
           //   session at this window width, so changing the sort or the chart never shifts a column sideways
           if(isExp){const vk=(window.innerWidth||0)+'|'+all;if(!window._reExpW||window._reExpW.vk!==vk)window._reExpW={vk:vk,w:{}};const W=window._reExpW.w;
@@ -65244,13 +65252,19 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // EXPLORE FIT (owner 12-12 "make the tables fit"): wider than its tile -> every column you have not dragged gives
           //   back width toward its narrowest (headings wrap onto two lines), so the whole table fits beside the chart
           if(isExp){let tot0=0;show.forEach((s,i)=>{if(s)tot0+=fin[i];});let over=tot0-avail;
-            // three steps, each only as far as needed: the text columns (RUN, READ, CONFIG) first, then the figures down to
+            // each step only as far as needed: the text columns (RUN, READ, CONFIG) first, then the figures down to
             //   their heading wrapped onto two lines, and only last below the heading (it then ends in '...')
             // (sweep 12-13) a TEXT column is a left-aligned one; a wide FIGURE (DD5 with its 1 EPISODE chip) is not text and
             //   never narrows below its figures - it used to be squeezed to 56 px and cut '$30.4k 1 EPISODE' off
             const txt=i=>/^(RUN|READ|CONFIG)$/.test(nm[i])||(hr0.cells[i]&&getComputedStyle(hr0.cells[i]).textAlign==='left');
-            const lvl=[i=>txt(i)?((nm[i]==='RUN')?Math.min(fin[i],110):56):fin[i],
+            // (owner 12-25) the text columns hold nothing twice any more, so they first keep room for what they say (RUN and DATE whole, CONFIG 240 px),
+            //   the headings wrap next, and only then does the text give way. A day is never cut
+            //   and in ONE TABLE of candidates RUN is the only place that names the kind and the model, so there it is never cut either
+            const _rOnce=!!t0.querySelector('[data-rename]');
+            const flo=(i,s)=>(nm[i]==='DATE')?Math.max(56,mnw[i]||0):((nm[i]==='RUN')?(s||_rOnce?fin[i]:110):((s&&nm[i]==='CONFIG')?240:((_rOnce&&nm[i]==='FAMILY')?Math.max(56,(fmn||0)-9):56)));
+            const lvl=[i=>txt(i)?flo(i,1):fin[i],
                        i=>txt(i)?fin[i]:Math.max(28,mnw[i]||0,mnh[i]||0),
+                       i=>txt(i)?Math.min(fin[i],flo(i,0)):fin[i],
                        i=>txt(i)?fin[i]:Math.max(28,mnw[i]||0)];
             lvl.forEach(L=>{if(over<=0)return;const cs=[];let room=0;show.forEach((s,i)=>{if(!s||rem[i]>0)return;const lo=Math.min(fin[i],L(i));if(fin[i]>lo){cs.push([i,fin[i]-lo]);room+=fin[i]-lo;}});
               if(room>0){const take=Math.min(over,room);let g=0;cs.forEach((c,k)=>{const a=Math.min(c[1],(k===cs.length-1)?(take-g):Math.floor(take*c[1]/room));fin[c[0]]-=a;g+=a;});over-=g;}});   // (sweep 12-15) the last column took every rounding pixel and fell below its figures ('3,359' in TRADES / YR cut to 31 of 35 px): no column gives more than its own room
