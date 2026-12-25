@@ -50670,6 +50670,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                     +(showN?('<text x="'+(tcx+7).toFixed(1)+'" y="'+(tcy+3).toFixed(1)+'" fill="var(--text4)" font-size="9" font-weight="600">plain #'+rid+'</text>'):'');});
                 g+='</g>';}}
             // plot the biggest first so the smaller marks land on top and stay readable
+            g+='<g data-redots="1">';   // (speed 12-25) one group for every dot: the spotlight dims this ONE element, not 2,200 of them (see _reSpot)
             pts.slice().sort((a,b)=>b.y-a.y).forEach(p=>{
               // ON THE 1E CONFIGS VIEW THE COLOUR IS THE FAMILY, not the verdict
               //   (owner 2026-08-30: "i dont know whats a raw from a gate to a hybrid").
@@ -50847,6 +50848,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                   _reLblBoxes.push(_box(_lx,_ly));
                   return '<text x="'+_lx.toFixed(1)+'" y="'+_ly.toFixed(1)+'" fill="'+col+'" fill-opacity="'+(dim?0.4:1)+'" font-size="11" font-weight="700" style="pointer-events:none">'+_lt+'</text>';})():'')
                 +'<title>'+_reEsc(tp)+'</title></g>';});
+            g+='</g>';
           }else{
             const _wy=skip.length?String(skip[0].w):'';
             // NAME THE AXIS THAT IS EMPTY. This used to say 'a profit and a drawdown'
@@ -65606,7 +65608,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   works the same whether the point it is lighting came from the last full render or
         //   from a chart-only redraw just now.
         window._reHLLit=window._reHLLit||new Set();
-        window._reSetHL=function(k,on){
+        // (speed 12-25) A LIT DOT OR CURVE IS LIFTED TO THE TOP AND PUT BACK WHERE IT WAS. It used to stay at the end, so after one hover the chart no longer
+        //   matched its source and the next redraw of anything built all 2,200 dots again. A comment holds its place while it is up.
+        window._reLift=function(el,to){if(el._reHole||!el.parentNode)return;const h=document.createComment('');el.parentNode.insertBefore(h,el);el._reHole=h;to.appendChild(el);};
+        window._reDrop=function(el){const h=el._reHole;if(!h)return;el._reHole=null;if(h.parentNode)h.parentNode.replaceChild(el,h);};
+        // what a highlight adds and moves is taken away again by its end, and every redraw ends it first (_reMorphWrite): not a change of the page
+        window._reQuiet=function(fn){const mo=window._reMO;if(mo)mo.takeRecords().forEach(r=>window._reMOr.push(r.target));try{fn();}finally{if(mo&&mo===window._reMO)mo.takeRecords();}};
+        window._reSetHL=function(k,on){window._reQuiet(function(){window._reSetHL0(k,on);});};
+        window._reSetHL0=function(k,on){
           // (owner 2026-10-09, scroll lag) a row the pointer leaves that was never lit has nothing to put back
           if(!on&&!window._reHLLit.has(k))return;
           if(on)window._reHLLit.add(k);else window._reHLLit.delete(k);
@@ -65622,9 +65631,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             if(on){if(c.dataset.reop==null){c.dataset.reop=c.getAttribute('stroke-opacity')||'0.5';
                 c.dataset.rewd=c.getAttribute('stroke-width')||'1.1';}
               c.setAttribute('stroke-opacity','1');c.setAttribute('stroke-width','2.2');
-              if(c.parentNode&&c.parentNode.lastChild!==c)c.parentNode.appendChild(c);}
+              if(c.parentNode&&c.parentNode.lastChild!==c)window._reLift(c,c.parentNode);}
             else{c.setAttribute('stroke-opacity',c.dataset.reop||'0.5');
-              c.setAttribute('stroke-width',c.dataset.rewd||'1.1');}});
+              c.setAttribute('stroke-width',c.dataset.rewd||'1.1');delete c.dataset.reop;delete c.dataset.rewd;window._reDrop(c);}});
           document.querySelectorAll('tr[data-rerow="'+CSS.escape(k)+'"]').forEach(function(t){
             if(on){if(t.dataset.rebg==null)t.dataset.rebg=t.style.background||'';t.style.background=HL;}
             else{t.style.background=t.dataset.rebg||'';}
@@ -65640,8 +65649,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   corner (window._reOffWhy, filled where the chart sorts its rows) - an overlay, so the layout height never moves.
         window._reSpot=function(k,on){
           if(!document.getElementById('reSpotCss')){const st=document.createElement('style');st.id='reSpotCss';
-            st.textContent='svg[data-respot] g[data-repoint]:not([data-respotme]){opacity:.35}'
-              +'svg[data-respot] g[data-repoint][data-respotme]{opacity:1}'
+            st.textContent='svg[data-respot] g[data-redots]{opacity:.35}'
               +'[data-respotnote]{position:absolute;top:6px;right:8px;max-width:60%;z-index:3;pointer-events:none;font-size:10px;line-height:1.35;'
               +'padding:4px 8px;border-radius:6px;background:var(--bg1);color:var(--text2);border:1px solid var(--yellow);box-shadow:0 1px 4px rgba(0,0,0,.25)}';
             document.head.appendChild(st);}
@@ -65650,7 +65658,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const gs=document.querySelectorAll('[data-repoint="'+CSS.escape(k)+'"]');
           gs.forEach(function(g){const svg=g.ownerSVGElement;const hl=g.querySelector('.rehl');
             if(on){
-              if(g.parentNode&&g.parentNode.lastChild!==g)g.parentNode.appendChild(g);
+              if(svg&&svg.lastChild!==g)window._reLift(g,svg);
               g.setAttribute('data-respotme','1');if(svg)svg.setAttribute('data-respot','1');
               const cx=hl?+hl.getAttribute('cx'):null,cy=hl?+hl.getAttribute('cy'):null;
               if(cx!=null&&isFinite(cx)&&isFinite(cy)){
@@ -65667,7 +65675,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                   svg.insertBefore(xh,g);}}}
             else{
               g.removeAttribute('data-respotme');g.removeAttribute('transform');
-              if(hl){hl.setAttribute('stroke','var(--text)');hl.setAttribute('stroke-width','2');if(g.dataset.rehlr!=null&&g.dataset.rehlr!=='')hl.setAttribute('r',g.dataset.rehlr);}
+              if(hl){hl.setAttribute('stroke','var(--text)');hl.setAttribute('stroke-width','2');if(g.dataset.rehlr!=null&&g.dataset.rehlr!=='')hl.setAttribute('r',g.dataset.rehlr);delete g.dataset.rehlr;}
+              window._reDrop(g);
               if(svg){svg.querySelectorAll('[data-respotxh="'+CSS.escape(k)+'"]').forEach(function(x){x.remove();});
                 if(!svg.querySelector('[data-respotme]'))svg.removeAttribute('data-respot');}}});
           // NOT ON THIS CHART: the row's own label and the reason, in the chart corner
@@ -65903,10 +65912,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         if(i3>=0){if(shown.length===1)return;shown.splice(i3,1);}else shown.push(v);
         savePref('resCfgFam',(shown.length===ALL.length)?[]:ALL.filter(t=>shown.indexOf(t)>=0));
         renderApp();};});
-          root.querySelectorAll('[data-repoint]').forEach(p=>{const k=p.getAttribute('data-repoint'),hk=p.getAttribute('data-rehide')||k;
-            _reOn(p,'s18','mouseenter',()=>window._reSetHL(k,true));
-            _reOn(p,'s19','mouseleave',()=>{if(!window._reHLTimer)window._reSetHL(k,false);});
-            _reOn(p,'s20','click',()=>{
+          // (speed 12-25) FOUR LISTENERS PER CHART, NOT PER DOT (2,231 dots = 8,900 on every redraw). enter and leave do not bubble, so they are caught on the way down
+          Array.from(new Set(Array.from(root.querySelectorAll('[data-redots]')).map(x=>x.ownerSVGElement))).forEach(sv=>{if(!sv)return;
+            const at=(e,own)=>{const p=e.target&&e.target.closest?e.target.closest('[data-repoint]'):null;return (p&&(!own||e.target===p))?p:null;};
+            _reOn(sv,'s18','mouseenter',e=>{const p=at(e,1);if(p)window._reSetHL(p.getAttribute('data-repoint'),true);},true);
+            _reOn(sv,'s19','mouseleave',e=>{const p=at(e,1);if(p&&!window._reHLTimer)window._reSetHL(p.getAttribute('data-repoint'),false);},true);
+            _reOn(sv,'s20','click',e=>{const p=at(e);if(!p)return;const k=p.getAttribute('data-repoint');
               if(window._reXp)window._reXpK=k;
               // the row may be outside the assembled window of its table - bring that window to it first
               if(!document.querySelector('tr[data-rerow="'+CSS.escape(k)+'"]')&&window._reVReveal)window._reVReveal(k);
@@ -65932,7 +65943,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             //   an option to where i can temporaily remove said dot on the chart and the chart
             //   will then reconfigure"). window._reHidePts is memory-only - see _reChartAll - so
             //   a reload brings every dot back, and SHOW ALL under the chart clears it sooner.
-            _reOn(p,'s21','contextmenu',e=>{e.preventDefault();
+            _reOn(sv,'s21','contextmenu',e=>{const p=at(e);if(!p)return;const hk=p.getAttribute('data-rehide')||p.getAttribute('data-repoint');e.preventDefault();
               window._reHidePts=window._reHidePts||{};window._reHidePts[hk]=1;
               _reRedrawChart();});});
           root.querySelectorAll('[data-reunhide]').forEach(b=>{b.onclick=()=>{window._reHidePts={};_reRedrawChart();};});
