@@ -1249,11 +1249,18 @@ def _v_end_to_end(tmp_path, monkeypatch):
 
 
 def _v_strip(r):
-    """Every saved number: the result without the W46 metadata, the only part allowed to differ."""
+    """Every saved number: the result without the W46 metadata and the commit name in dd_pct_src, the
+    only parts allowed to differ. The stored fingerprint is keyed by the engine's files, so a commit name
+    left in here turns both tests red after any commit that does not touch the engine (2026-12-24)."""
     r = dict(r)
     assert isinstance(r.pop("timings"), dict)
     assert isinstance(r.pop("code_stamps"), list)
-    return _canon(r)
+    r["validate"] = dict(r["validate"])
+    r["validate"]["dd_pct_src"] = {k: v for k, v in r["validate"]["dd_pct_src"].items() if k != "code_sha"}
+    import augur_engine.validate as validate_mod
+    out, sha = _canon(r), validate_mod._LOADED_GIT_SHA
+    assert not sha or sha not in out, "a commit name is still inside the compared result"
+    return out
 
 
 def _v_exercised(r):
