@@ -52927,22 +52927,26 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // (speed 12-25) A SCROLL STEP ADDS THE ROWS THAT COME IN AND TAKES OUT THE ROWS THAT LEAVE. The whole window (78 rows, about 5,000 boxes) was thrown
           //   away and laid out again for some 18 new rows, several times a second. Returns the new rows, or null when the body is not the window
           //   it drew last (or nothing overlaps): then the caller writes it whole, as before
-          T.step=function(tb,first){
-            const w=_at(first),a=w[0],b=w[1],a0=T.a,b0=T.b;if(a>=b0||b<=a0)return null;
+          // (scroll lag 12-25) dir = the way the table moves: up to 46 rows are kept ready ahead of the rows on screen and 14 behind. The box scrolls by itself now,
+          //   so rows have to stand there BEFORE they are reached. 12 rows a frame, unless the screen needs more: one long task became several short ones
+          T.step=function(tb,first,dir){
+            const a0=T.a,b0=T.b,w=(dir&&T.vis>0)?(dir>0?[Math.max(0,Math.min(first-3,Math.max(first-14,a0))),Math.min(n,Math.max(first+T.vis+6,Math.min(first+T.vis+46,b0+12)))]
+              :[Math.max(0,Math.min(first-6,Math.max(first-46,a0-12))),Math.min(n,Math.max(first+T.vis+3,Math.min(first+T.vis+14,b0)))]):_at(first),a=w[0],b=w[1];if(a>=b0||b<=a0)return null;
             const top=a0>0?tb.firstElementChild:null,bot=b0<n?tb.lastElementChild:null,all=tb.children;
             if((top&&top.getAttribute('data-revsp')!=='top')||(bot&&bot.getAttribute('data-revsp')!=='bot')||all.length!==(b0-a0)+(top?1:0)+(bot?1:0))return null;
             const o=top?1:0;for(const i of [a0,b0-1]){const r=all[o+i-a0];if(!r||r.getAttribute('data-rerow')!==T.keys[i])return null;}
             const old=Array.prototype.slice.call(all,o,o+b0-a0),add=[];
             const put=(x,y,ref)=>{if(y<=x)return;const t=document.createElement('template');t.innerHTML='<table><tbody>'+_rows(x,y)+'</tbody></table>';
               const f=document.createDocumentFragment();Array.prototype.slice.call(t.content.querySelector('tbody').childNodes).forEach(r=>{if(r.nodeType===1)add.push(r);f.appendChild(r);});tb.insertBefore(f,ref);};
-            const gap=(el,h,w,ref)=>{if(h>0){if(el){const td=el.firstElementChild,v=Math.round(h)+'px';if(td.style.height!==v)td.style.height=v;}
+            const gap=(el,h,w,ref)=>{if(h>0){if(el){const td=el.firstElementChild,v=_px(h);if(td.style.height!==v)td.style.height=v;}
                 else{const t=document.createElement('template');t.innerHTML='<table><tbody>'+_sp(h,w)+'</tbody></table>';tb.insertBefore(t.content.querySelector('tr'),ref);}}
               else if(el)el.remove();};
             put(a,a0,old[0]);put(b0,b,bot);
             old.forEach((r,k)=>{const i=a0+k;if(i<a||i>=b)r.remove();});
             gap(top,a*T.h,'top',tb.firstChild);gap(bot,(n-b)*T.h,'bot',null);
             T.a=a;T.b=b;return add;};
-          const _sp=(h,w)=>(h>0)?('<tr data-revsp="'+w+'"><td colspan="'+T.ncol+'" style="padding:0;border:0;height:'+Math.round(h)+'px"></td></tr>'):'';
+          const _px=h=>(+h.toFixed(3))+'px';
+          const _sp=(h,w)=>(h>0)?('<tr data-revsp="'+w+'"><td colspan="'+T.ncol+'" style="padding:0;border:0;height:'+_px(h)+'"></td></tr>'):'';
           T.html=function(first,rows,lead){
             const w=_at(first,rows,lead),a=w[0],b=w[1];
             T.a=a;T.b=b;
@@ -65761,11 +65765,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   real row, work out which row is at the top of the box, and when the assembled window no
         //   longer covers the screen plus a margin, swap the body for the window around it. The
         //   spacer rows keep the scroll height steady, so the thumb never jumps.
-        // (speed 12-25) while the table is moving the measuring waits for a pause of 120 ms (0.6 s at the longest): it lays out a copy of the new rows
-        //   and then the page again, on every step, for a column that grows a few pixels now and then
+        // (scroll lag 12-25) while the table is moving the measuring waits until it rests: it lays out a copy of the new rows
+        //   and then the page again (20-40 ms), for a column that grows a few pixels now and then
         window._reVFitSoon=function(moving){if(typeof window._reFitCols!=='function')return;clearTimeout(window._reVFitT);
-          const t=performance.now();if(!moving||!window._reVFit0)window._reVFit0=t;
-          window._reVFitT=setTimeout(function(){window._reVFit0=0;window.__reFitNow=1;try{window._reFitCols();}finally{window.__reFitNow=0;}},moving?Math.max(0,Math.min(90,200-(t-window._reVFit0))):0);};
+          window._reVFitT=setTimeout(function f(){const w=moving?120-(performance.now()-(window._reLastScroll||0)):0;if(w>0){window._reVFitT=setTimeout(f,w+5);return;}
+            window.__reFitNow=1;try{window._reFitCols();}finally{window.__reFitNow=0;}},moving?90:0);};
         window._reVWire=function(sc){
           const key=sc.getAttribute('data-rescroll')||'';const T=window._reVTbl&&window._reVTbl[key];
           if(!T||T.full)return;
@@ -65774,12 +65778,15 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const upd=()=>{const T2=window._reVTbl[key];if(!T2||T2.full||!tb.isConnected)return;
             // (sweep 12-18) MEASURED ONCE, then kept: rows are 22 or 23 px by what they hold, and taking whichever came first made the height
             //   flip from one redraw to the next - deep in a 1,800-row table the rows on screen moved by about a dozen. A real change (> 3 px) counts
-            const tr=tb.querySelector('tr[data-rerow]'),rh=tr?tr.offsetHeight:0;if(rh>4&&(!T2.hm||Math.abs(rh-T2.h)>3)){T2.h=rh;T2.hm=true;}
+            // (scroll lag 12-25) the EXACT height (22.14, not 22): with the rounded one every step moved all the rows on screen by 2-3 px and drew the whole table again
+            const tr=tb.querySelector('tr[data-rerow]'),rh=tr?tr.getBoundingClientRect().height:0;if(rh>4&&(!T2.hm||Math.abs(rh-T2.h)>3)){T2.h=rh;T2.hm=true;}
             const first=Math.floor(sc.scrollTop/T2.h),vis=Math.ceil(sc.clientHeight/T2.h)+1;
             T2.vis=vis;
-            const mg=Math.max(3,Math.floor(VN/6)),need=(first<T2.a+mg&&T2.a>0)||(first+vis>T2.b-mg&&T2.b<T2.n);
+            const at0=T2.at,dir=(at0==null)?0:(first>at0?1:(first<at0?-1:(T2.dir||0)));T2.at=first;T2.dir=dir;
+            const mg=Math.max(3,Math.floor(VN/6)),mU=dir<0?34:mg,mD=dir>0?34:mg,need=(first<T2.a+mU&&T2.a>0)||(first+vis>T2.b-mD&&T2.b<T2.n);
             if(!need)return;
-            const add=T2.step?T2.step(tb,first):null;if(!add)tb.innerHTML=T2.html(first);if(window._reWireRows)window._reWireRows(tb);
+            const add=T2.step?T2.step(tb,first,dir):null;if(!add)tb.innerHTML=dir?T2.html(first,vis+12,6):T2.html(first);if(window._reWireRows)window._reWireRows(tb);
+            if(dir&&((first<T2.a+mU&&T2.a>0)||(first+vis>T2.b-mD&&T2.b<T2.n)))more();
             // (speed 12-25) rows that came in and hold nothing wider than what is measured already need no new fit
             if(add&&window._reFitKnown&&window._reFitKnown(tb,add))return;
             // (sweep 12-14) rows scrolled into the window are measured too: a figure wider than any seen so far (a '-0.02' MAR
@@ -65787,7 +65794,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             window._reVFitSoon(!!add);};
           // one pass per frame; a timer backs the frame up, because a hidden tab gets no frames
           let pend=false;const go=()=>{if(!pend)return;pend=false;upd();};
-          _reOn(sc,'s14','scroll',()=>{if(pend)return;pend=true;requestAnimationFrame(go);setTimeout(go,60);},{passive:true});
+          const more=()=>{if(pend)return;pend=true;requestAnimationFrame(go);setTimeout(go,60);};
+          _reOn(sc,'s14','scroll',more,{passive:true});
           upd();};
         // A POINT CLICK ON A ROW THAT IS NOT ASSEMBLED YET: scroll its box to where the row sits and
         //   assemble the window there; the caller then finds it like any other row.
@@ -65833,7 +65841,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         content.querySelectorAll('[data-rescroll]').forEach(sc=>{
           if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{if(sc.isConnected)window._reCutNote(sc);});else window._reCutNote(sc);
           if(!sc._reCutWired){sc._reCutWired=1;
-            sc.addEventListener('scroll',()=>{window._reCutNote(sc);},{passive:true});}});
+            // (scroll lag 12-25) the line under the table is written 8 times a second at most: each new text laid the page out again
+            let cn=0;sc.addEventListener('scroll',()=>{if(!cn)cn=setTimeout(()=>{cn=0;if(sc.isConnected)window._reCutNote(sc);},120);},{passive:true});}});
       }
       // STUDIES board: the chart and the table talk to each other BOTH WAYS. The link is the
       //   permanent row number, so a point and its row always find each other. Clicking a point
