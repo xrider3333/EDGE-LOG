@@ -219,7 +219,8 @@ LEG_SPECS = {
                        "gate": {"mode": "hybrid", "model": "logistic", "threshold": 0.55, "size_norm": SIZE_NORM_525}},
     # board 177 (owner 11-23): raw champion, no model; run #556 itself graded FAIL (lockbox -$14.7k)
     "ENGUQ556":       {"run": 556, "label": "ENGU-Q #556 champion",
-                       "note": "run #556 champion (VS sizing file), 1 NQ, no gate; the run graded FAIL - record only"},
+                       "note": "run #556 champion (VS sizing file: 0.25 to 4 NQ by stop distance), no gate; the run graded FAIL - "
+                               "record only. 1 % risk not final: its resting limit orders use hindsight, not yet measured"},
     # board 319 (owner 12-20 "your call" -> MANAGER: shadow only): the night-map survivor at run #616's (AV1) champion.
     # Run #615 (AV2) chose wide_k 1.25 / stop_k 0.75 / hold_min 120 - noted, not run. Review rule: prereg
     # hunt1219-nightmap-shadow (6dca7af740a9): entries from 2026-12-21 count; 60 trades or 2027-03-31.
@@ -968,7 +969,7 @@ def trade_rows(spec, st, pq=None):
     risk_pts = round(r_unit, 4) if (r_unit and units != "usd") else None
     risk_usd = (round(r_unit * mult, 2) if units != "usd" else round(r_unit, 2)) if r_unit else None
     share = bool(spec.get("size_is_share"))      # the file's size = the share of its settings in the trade (no-pick night fade)
-    share_cost = size_cost_units(spec, units, ecost, spec.get("params") or {}) if share else ecost
+    fold_cost = size_cost_units(spec, units, ecost, spec.get("params") or {}) if (share or fsz) else ecost
     rows = []
     try:
         kc, stops_ok = stop_factors(spec, st), True
@@ -986,12 +987,11 @@ def trade_rows(spec, st, pq=None):
         ep = float(t[4]) if len(t) > 4 and t[4] is not None else None
         xp = None
         if ep is not None and sg is not None and units != "usd":
-            one = (float(t[2]) + (fs - 1.0) * ecost) / fs        # one contract's net points (unfold the file's size)
-            if share:
-                # a share-of-settings file folds s x raw - (s - 1) x its own cost and the engine then charges its cost once,
-                # so one contract's net points are (t[2] + (s - 1) x file cost + engine cost) / s - engine cost (the qqq
-                # block's unfold): the blended exit price comes back exactly
-                one = (float(t[2]) + (fs - 1.0) * share_cost + ecost) / fs - ecost
+            # a sized file folds s x raw - (s - 1) x its own cost and the engine then charges its cost once, so one
+            # contract's net points are (t[2] + (s - 1) x file cost + engine cost) / s - engine cost (the qqq block's
+            # unfold): the exit price comes back exactly. Until 12-24 only the share files were unfolded this way; the
+            # others read cost x (1 - 1 / s) off (0.18 NQ points on a 1.5 x NOISE trade).
+            one = (float(t[2]) + (fs - 1.0) * fold_cost + ecost) / fs - ecost
             xp = round(ep + sg * (one + ecost), 2)
         r = {"et": _ts(idx, ei), "xt": _ts(idx, xi), "d": d, "side": "long" if sg == 1 else ("short" if sg == -1 else None),
              "ep": None if ep is None else round(ep, 2), "xp": xp, "size": round(float(size) * fs * float(st["weight"]), 3),

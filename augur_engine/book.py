@@ -206,7 +206,9 @@ def _leg_trades(leg, date_from, date_to, keep_state=False):
         info["mtm_error"] = "%s: %s" % (type(_e).__name__, _e)
     info["_mtm_day"] = _m
     if keep_state:
-        _fs = res.get("trade_sizes")             # a file that folds its own size into t[2] (e.g. NOISE's tilt) says so here
+        # a file that folds its own size into t[2] says so here: `trade_sizes` (NOISE's tilt), or `sizes` as the volatility
+        # file of run #556 writes it. Unread, its record gave wrong exit prices and a 1 % risk figure for the wrong risk.
+        _fs = res.get("trade_sizes", res.get("sizes"))
         _fs = ({id(t): float(z) for t, z in zip(raw_trades, _fs)}
                if _fs is not None and len(_fs) == len(raw_trades) else None)
         info["_state"] = {"days_idx": days_idx, "sess_idx": _sess_idx, "last": last, "index": idx,
