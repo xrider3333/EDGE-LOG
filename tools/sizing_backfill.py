@@ -88,15 +88,14 @@ def wf_needs_stops(path):
 
 
 def decide_store(existing, doc, saved):
-    """-> the table to write, or None = leave what is there. Nothing there: the new one. A refused read replaces nothing. Else
+    """-> the table to write, or None = leave what is there. A refused read replaces nothing. Else, also when nothing is there,
     sizing_sweep.settle decides part by part, with saved() -> {"wf": name, "lb": name} of the lists saved for the run."""
     from tools.sizing_sweep import settle
-    if existing is None:
-        return doc
     if (doc or {}).get("state") == "refused":
-        return None
-    if existing.get("of") and existing["of"] == (doc or {}).get("of") and existing.get("state") == "built":
-        return None                             # made from the same lists
+        return doc if existing is None else None
+    whole = lambda d: "both" in ((d or {}).get("st") or {})
+    if existing and existing.get("of") and existing["of"] == (doc or {}).get("of") and existing.get("state") == "built" and whole(existing) >= whole(doc):
+        return None                             # made from the same lists, nothing more in the new one
     got = settle(existing, doc, saved() or {})
     return None if got is existing else got
 

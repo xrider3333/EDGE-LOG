@@ -292,6 +292,13 @@ def test_settle_part_by_part():
     assert S.settle(bare, one, ids("t1-s1")) is one and S.settle(bare, _doc(wf="t9-s9"), ids("t1-s1")) is bare
     assert S.settle(old, None, ids("t9-", "t2-")) is None and S.settle(None, _doc(lb="t2-s2"), ids("t9-", "t2-s2")) is None
     assert S.settle(None, None, ids()) is None
+    # put together: the other fields come from the new table when it has a part in it, and a part without a name gets none
+    got = S.settle(dict(old, of={}, tool="old", built_at=1), dict(_doc(lb="t2-s2"), tool="new", built_at=2), ids("t1-", "t2-s2"), fresh=True)
+    assert got["of"] == {"lb": "t2-s2"} and set(got["st"]) == {"wf", "lb"} and (got["tool"], got["built_at"]) == ("new", 2)
+    assert S.settle(dict(old, tool="old"), None, ids("t1-", "t9-"))["tool"] == "old"
+    # and it gives way to a table with ALL as soon as one is proven in both parts
+    assert S.settle(got, old, ids("t1-s1", "t2-s2")) is old and S.settle(dict(got, of=old["of"]), old, ids("t1-s1", "t2-s2")) is old
+    assert S.settle(dict(got, of=old["of"]), old, ids("t1-s1", None)) is not old
 
 
 def test_list_name():
@@ -303,6 +310,7 @@ def test_list_name():
         t = dict(d["trades"], r=r)
         assert S.list_name(dict(d, risk_n=sum(1 for v in r if v), trades=t)) == i.split("-")[0] + "-"
     assert S.list_name({"trades": {k: v for k, v in d["trades"].items() if k != "r"}}) == i.split("-")[0] + "-"
+    assert S.list_name(dict(d, risk_source="median")) == i.split("-")[0] + "-"                             # stops that are not the strategy's own
     assert S.list_name({"trades_id": "ab-cd", "t_chunks": 2, "n_trades": 9, "risk_n": 9}) == "ab-cd"      # saved in parts
     assert S.list_name({"trades_id": "ab-cd", "t_chunks": 2, "n_trades": 9, "risk_n": 8}) == "ab-"
     assert S.list_name({"t_chunks": 2, "n_trades": 9}) == "?" and S.list_name(None) is None is S.list_name({})
@@ -355,6 +363,9 @@ def test_post_series_on_the_pc_store(tmp_path, monkeypatch):
     one = dict({q: v for q, v in full.items() if q != "lb_at"}, st={"wf": full["st"]["wf"]}, of={"wf": full["of"]["wf"]}, stops={"with": k, "n": k}, tool="older tool")
     how, got = post(one)
     assert how == "store" and set(got["st"]) == {"wf"} and got["tool"] == S.TOOL
+    local = f / "8_sizing.json"
+    assert local.exists()
+    local.unlink()
     short = _payload(p[:24], [None] + r[1:24])
     save(lb=short)                                                                   # a new run: the lockbox comes first and misses a stop
     assert post({"state": "refused"})[1]["state"] == "refused"
@@ -363,6 +374,7 @@ def test_post_series_on_the_pc_store(tmp_path, monkeypatch):
         save(**pl)
         got = post(full)[1]
         assert got["st"]["wf"] == full["st"]["wf"] and got["of"]["lb"] == trades_id(wide["trades"]) and set(got["st"]) == {"wf", "lb"}
+        assert not local.exists()                                                   # the local file holds whole new tables only
     p2 = [p[0] + 1.0] + p[1:]
     save(wf=wf, lb=none(_payload(p2[:24], r[:24])))
     assert post(full)[1]["st"] == {"wf": full["st"]["wf"]}

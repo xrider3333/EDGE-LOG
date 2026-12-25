@@ -274,7 +274,7 @@ def test_decide_store():
 
     def saved(**ids):
         return lambda: asked.append(1) or ids
-    assert BF.decide_store(None, a, None) is a and BF.decide_store(None, refused, None) is refused      # nothing there: added, nobody asked
+    assert BF.decide_store(None, refused, None) is refused                                              # nothing there: a refusal is stored, nobody asked
     assert BF.decide_store(a, refused, None) is None is BF.decide_store(refused, refused, None)
     assert BF.decide_store(a, dict(a), None) is None                                                    # made from the same lists: not even asked
     assert BF.decide_store(a, b, saved(wf="t2-s2")) is b and BF.decide_store(a, b, saved(wf="t1-s1")) is None and len(asked) == 2
@@ -287,6 +287,13 @@ def test_decide_store():
     assert BF.decide_store(both, wf2, saved(wf="t2-s2", lb="t3-s3"))["of"] == {"wf": "t2-s2", "lb": "t3-s3"}
     assert BF.decide_store(a, both, saved(wf="t1-s1", lb=None)) is both
     assert BF.decide_store(a, _tb(("wf", "lb"), wf="t2-s2", lb="t3-s3"), saved(wf="t1-s1", lb=None)) is None
+    # nothing there: the saved lists are asked too, a table of another copy is not added
+    assert BF.decide_store(None, a, saved()) is a is BF.decide_store(None, a, saved(wf="t1-s1")) and BF.decide_store(None, b, saved(wf="t1-s1")) is None
+    # a table put together from two halves gives way to one that has ALL, made from the same lists; never the other way
+    alls = dict(both, st=dict(both["st"], both={"n": 10}))
+    ids = dict(wf="t1-s1", lb="t3-s3")
+    assert BF.decide_store(both, alls, saved(**ids)) is alls and BF.decide_store(alls, both, None) is None
+    assert BF.decide_store(both, alls, saved(wf="t1-s1", lb=None)) is None                              # not proven in both parts
 
 
 def _pl(p, r):

@@ -639,12 +639,14 @@ def settle(old, new, ids, fresh=False):
     """The table to keep for a run, part by part (walk-forward, lockbox): of the stored one and the new one, each part that
     belongs to the list saved now. ids = {"wf": list_name, "lb": list_name}. A table that is right in every part stays whole, the
     stored one first (fresh=True: the new one first); where each has a part the other lacks, the two parts are put together
-    and what was worked out over both (ALL, the lockbox at the walk-forward sizes) is left out. None = nothing fits, or the
+    and what was worked out over both (ALL, the lockbox at the walk-forward sizes) is left out; a later table that is proven in
+    both parts and has ALL takes the place of such a one. None = nothing fits, or the
     run has a walk-forward list and no part for it."""
     a, b = {s: rank(old, s, ids) for s in PARTS}, {s: rank(new, s, ids) for s in PARTS}
     if any(s in ((new or {}).get("st") or {}) and not b[s] for s in PARTS):
         b = {s: v if v == 2 else 0 for s, v in b.items()}           # partly from another copy: only what is proven counts
-    if all(b[s] >= a[s] for s in PARTS) and (fresh or b != a):
+    whole = lambda d: "both" in ((d or {}).get("st") or {})
+    if all(b[s] >= a[s] for s in PARTS) and (fresh or b != a or (whole(new) and not whole(old) and min(b.values()) == 2)):
         src = {s: new for s in PARTS if b[s]}
     else:
         src = {s: new if b[s] > a[s] else old for s in PARTS if a[s] or b[s]}
