@@ -1,7 +1,9 @@
 """api/order_speed.py (board 203, OWNER 12-18: orders inside 1 second): the pure rules, and the
 wait that ends at flat_by."""
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
+
+import pytest
 
 from api import order_speed as osp
 from api import qqq_exec as qe
@@ -122,6 +124,63 @@ def test_the_wait_ends_at_flat_by(monkeypatch):
     assert abs(wall[0] - t - qe.TICK_SEC) < 1e-6
 
 
+def _clock(monkeypatch, at):
+    wall, slept = [at], []
+    monkeypatch.setattr(qe.time, "time", lambda: wall[0])
+    monkeypatch.setattr(qe, "_signals_mtime", lambda: None)
+
+    def sleep(s):
+        slept.append(s)
+        wall[0] += s
+    return wall, slept, sleep
+
+
+@pytest.mark.parametrize("late", [0.0, 0.01, 0.1, 0.5, 2.0, 4.9])
+def test_flat_by_passed_during_a_tick_is_looked_at_at_once_and_only_once(monkeypatch, late):
+    """2026-12-22: a tick began just before 15:59:00 and ended just after it, so the next look came 5 seconds later."""
+    wall, slept, sleep = _clock(monkeypatch, 1_000_002.0 + late)
+    monkeypatch.setitem(qe._FLAT_BY_AT, "wall", 1_000_002.0)
+    monkeypatch.setitem(qe._FLAT_BY_AT, "seen", None)
+    assert qe._wait_next_tick_body(sleep, None, None, None, None) is False
+    assert slept == [] and wall[0] == 1_000_002.0 + late
+    for _ in range(3):                                      # refused, or the tick failed: the normal pace, no tight loop
+        t = wall[0]
+        qe._wait_next_tick_body(sleep, None, None, None, None)
+        assert abs(wall[0] - t - qe.TICK_SEC) < 1e-6
+
+
+def test_no_extra_look_after_a_tick_that_started_past_flat_by(monkeypatch):
+    flat = datetime(2026, 12, 18, 15, 59, tzinfo=NY)
+    cfg, open_lot = {"session": {"flat_by": "15:59"}}, {"legs": {"ORB": {}}}
+    monkeypatch.setitem(qe._FLAT_BY_AT, "wall", None)
+    monkeypatch.setitem(qe._FLAT_BY_AT, "seen", None)
+    # started 0.1 s before 15:59 and took 0.3 s: the next look is at once
+    qe._note_flat_by(open_lot, cfg, flat - timedelta(seconds=0.1), "2026-12-18")
+    wall, slept, sleep = _clock(monkeypatch, flat.timestamp() + 0.2)
+    qe._wait_next_tick_body(sleep, None, None, None, None)
+    assert slept == []
+    # that tick starts past 15:59 and sends the close (or it is refused): five seconds as always
+    qe._note_flat_by(open_lot, cfg, flat + timedelta(seconds=0.2), "2026-12-18")
+    qe._wait_next_tick_body(sleep, None, None, None, None)
+    assert abs(sum(slept) - qe.TICK_SEC) < 1e-6
+    # the usual day: the wait ends at 15:59:00.005, the tick after it closes, no extra round follows
+    monkeypatch.setitem(qe._FLAT_BY_AT, "seen", None)
+    qe._note_flat_by(open_lot, cfg, flat - timedelta(seconds=2), "2026-12-18")
+    wall[0] = flat.timestamp() - 1.5
+    qe._wait_next_tick_body(sleep, None, None, None, None)
+    assert flat.timestamp() < wall[0] < flat.timestamp() + 0.02
+    qe._note_flat_by(open_lot, cfg, flat + timedelta(seconds=0.005), "2026-12-18")
+    t = wall[0]
+    qe._wait_next_tick_body(sleep, None, None, None, None)
+    assert abs(wall[0] - t - qe.TICK_SEC) < 1e-6
+    # the next day is a new closing moment
+    nxt = flat + timedelta(days=3)
+    qe._note_flat_by(open_lot, cfg, nxt - timedelta(seconds=0.1), "2026-12-21")
+    wall[0], n = nxt.timestamp() + 0.4, len(slept)
+    qe._wait_next_tick_body(sleep, None, None, None, None)
+    assert len(slept) == n
+
+
 def test_flat_by_is_noted_only_while_a_lot_closes_then():
     now = datetime(2026, 12, 18, 12, 0, tzinfo=NY)
     cfg = {"session": {"flat_by": "15:59"}}
@@ -133,4 +192,4 @@ def test_flat_by_is_noted_only_while_a_lot_closes_then():
         qe._note_flat_by({"legs": {"NOISE": {}}, "flat_by_done_date": "2026-12-18"}, cfg, now, "2026-12-18")
         assert qe._FLAT_BY_AT["wall"] is None
     finally:
-        qe._FLAT_BY_AT["wall"] = None
+        qe._FLAT_BY_AT.update(wall=None, seen=None)
