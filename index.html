@@ -3016,7 +3016,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='98.75';
+const VERSION='98.76';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -11738,14 +11738,14 @@ function booksCardHtml(QE){
       +'<span title="forward '+esc(z.fwd_window||'')+', fresh start; worst DD '+esc(z.fwd_dd_dates||'')+'">Forward '+_pc(z.fwd_roc_pct_yr)+'/yr &middot; DD '+_pc(z.fwd_dd_pct)+'</span>'
       +'<span class="'+(ok?'pos':'neg')+'">'+(ok?'inside '+esc(+z.limit_pct)+'%':esc(z.verdict||''))+'</span></div>';};
   const _chips=b=>(Array.isArray(b.legs)?b.legs:[]).map(l=>'<span class="bk-chip">'+esc(String(l.id||'')+((l.weight||1)>1?' x'+l.weight:''))+'</span>').join(' &middot; ');
-  const _VN=[['A_as_published','[A] as published'],['C_rule_applied_no_ENGUQ','[C] without ENGU-Q'],['C_with_ENGUQ_for_comparison','[C] with ENGU-Q, for comparison']];
+  const _VN=[['A_as_published','[A] as published'],['C_rule_applied_no_ENGUQ','[C] without ENGU-Q'],['C_with_ENGUQ_for_comparison','[C] with ENGU-Q, orders of its live program, for comparison']];
   const _s1=z=>z.sizing==='Fixed 1% risk'?0:1;
   _rK.forEach(k=>{const b=B.books[k],sz=b.sizings.filter(z=>z&&z.variant);
     const head=sz.filter(z=>z.variant==='B_rule_applied').sort((x,y)=>_s1(x)-_s1(y));
-    const prov=(Array.isArray(b.legs)?b.legs:[]).some(l=>/^ENGUQ/.test(String(l&&l.id||'')))&&sz.some(z=>/provisional/i.test(String(z.label||'')));
+    const eq=(Array.isArray(b.legs)?b.legs:[]).some(l=>/^ENGUQ/.test(String(l&&l.id||''))),prov=eq&&sz.some(z=>/provisional/i.test(String(z.label||'')));
     h+='<div class="bk-book" data-bkbook="'+esc(k)+'" data-bkr252e="1"><div class="bk-szhead"><b>Book '+esc(_lim(k))+'</b>'+(prov?' <span class="bk-chip">ENGU-Q provisional</span>':'')+'</div>'
       +head.map(_szRow).join('')+'<div class="bk-l2">'+_chips(b)+'</div><details class="bk-details"><summary>details</summary>'
-      +_VN.map(([v,t])=>{const r=sz.filter(z=>z.variant===v).sort((x,y)=>_s1(x)-_s1(y));return r.length?'<div class="bk-szhead">'+t+'</div>'+r.map(_szRow).join(''):'';}).join('')
+      +_VN.map(([v,t])=>{const r=v==='C_with_ENGUQ_for_comparison'&&eq?[]:sz.filter(z=>z.variant===v).sort((x,y)=>_s1(x)-_s1(y));return r.length?'<div class="bk-szhead">'+t+(v==='A_as_published'&&!eq&&r.some(z=>/ENGU-Q/.test(String(z.label||'')))?', with ENGU-Q':'')+'</div>'+r.map(_szRow).join(''):'';}).join('')
       +(_twin[k]?'<div class="bk-basis">Same legs: '+esc(_twin[k].join(', '))+'</div>':'')+_old(k)+'</details></div>';});
   if(_other.length)h+=_rK.length?'<details class="bk-details" data-bkolder="1"><summary>older books, before r252e ('+_other.length+')</summary>'+_other.map(_old).join('')+'</details>':_other.map(_old).join('');
   return h+'</div>';
