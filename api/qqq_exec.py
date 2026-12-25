@@ -2104,8 +2104,9 @@ def _ensure_ownbar_warm_thread():
 
 
 # ORDERS INSIDE 1 SECOND (board 203, 2026-12-18) -- see api/order_speed.py. "wall" = today's
-# flat_by while a lot that closes then is open (set by every tick), else None.
-_FLAT_BY_AT = {"wall": None}
+# flat_by while a lot that closes then is open (set by every tick), else None. "seen" = the flat_by
+# that a tick which STARTED at or after it has already looked at.
+_FLAT_BY_AT = {"wall": None, "seen": None}
 
 
 def _note_flat_by(state, cfg, nowdt, today):
@@ -2116,6 +2117,8 @@ def _note_flat_by(state, cfg, nowdt, today):
                and any(leg not in hold for leg in state.get("legs") or {}))
         _FLAT_BY_AT["wall"] = (order_speed.flat_by_wall(
             nowdt, (cfg.get("session") or {}).get("flat_by", "15:58")) if due else None)
+        if _FLAT_BY_AT["wall"] is not None and nowdt.timestamp() >= _FLAT_BY_AT["wall"]:
+            _FLAT_BY_AT["seen"] = _FLAT_BY_AT["wall"]
     except Exception:
         _FLAT_BY_AT["wall"] = None
 
@@ -2131,6 +2134,13 @@ def _wait_next_tick_body(_sleep, stop, now, fill_step, fill_hot):
         flat_at = _FLAT_BY_AT["wall"]
         if flat_at is not None and time.time() < flat_at < t_end:
             t_end = flat_at + 0.005      # the end-of-day flatten goes out at flat_by itself
+        elif (flat_at is not None and flat_at <= time.time() < flat_at + TICK_SEC
+              and _FLAT_BY_AT.get("seen") != flat_at):
+            # flat_by passed DURING the last tick, which had started before it and so closed nothing
+            # (2026-12-22: ORB's close left at 15:59:05.1): look again now, ONCE. A close that is
+            # refused, or a tick that fails, keeps the normal pace.
+            _FLAT_BY_AT["seen"] = flat_at
+            return False
         base = _signals_mtime()
         while True:
             now_s = time.time() if now is None else now
