@@ -173,7 +173,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
             //   window._rbWatch / window._rbWatchRuns the same way it already folded in
             //   window._starRuns - reset both here too, or a case that leaves either set
             //   (k1_watch_list, k2_watch_fetch) leaks into whatever renders next.
-            +"window._rbWatch={state:'idle',runs:[],at:0};window._rbWatchRuns=[];window._rbWatchRunsState='idle';window._rbWatchRunsWant=[];"
+            +"window._reTipNow=1;window._rbWatch={state:'idle',runs:[],at:0};window._rbWatchRuns=[];window._rbWatchRunsState='idle';window._rbWatchRunsWant=[];"
             // n6 (RUN EXPOSURE TABLE): the exposure cache is reset for every render too - a case injects window._runExpo through winCode
             +"window._runExpo={state:'idle',runs:{},at:0};"
             // W47: the month caches are reset for every render too - a case injects
