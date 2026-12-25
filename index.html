@@ -65602,7 +65602,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   and then the page again, on every step, for a column that grows a few pixels now and then
         window._reVFitSoon=function(moving){if(typeof window._reFitCols!=='function')return;clearTimeout(window._reVFitT);
           const t=performance.now();if(!moving||!window._reVFit0)window._reVFit0=t;
-          window._reVFitT=setTimeout(function(){window._reVFit0=0;window.__reFitNow=1;try{window._reFitCols();}finally{window.__reFitNow=0;}},moving?Math.max(0,Math.min(120,600-(t-window._reVFit0))):0);};
+          window._reVFitT=setTimeout(function(){window._reVFit0=0;window.__reFitNow=1;try{window._reFitCols();}finally{window.__reFitNow=0;}},moving?Math.max(0,Math.min(90,200-(t-window._reVFit0))):0);};
         window._reVWire=function(sc){
           const key=sc.getAttribute('data-rescroll')||'';const T=window._reVTbl&&window._reVTbl[key];
           if(!T||T.full)return;
