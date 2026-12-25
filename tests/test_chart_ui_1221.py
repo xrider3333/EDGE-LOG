@@ -434,7 +434,9 @@ def test_a_week_told_on_monday_does_not_silence_tuesday():
 def test_compare_line_ends_at_the_replay_time_and_covers_old_days():
     i = HTML.index("const mcCmpDraw=P=>{")
     fn = HTML[i:HTML.index("const mcCmpSig=", i)]
-    assert "agg(mcRtCut(P.cmp,Z.M,Z.rs,P.rT),Z.n):P.cmpB" in fn       # only what had closed by the replay time
+    assert "mcCmpAt(P,Z,P.rT):P.cmpB" in fn and "P.cmpZ.key===key?P.cmpZ:null" in fn   # only what had closed; never the market picked before
+    assert "F.slice(0,j).concat(agg(mcRtCut(P.cmp,M.slice(a),Z.rs,T),Z.n))" in HTML
+    assert "const mcCmpPut=(P,Z)=>{baSet(Z.D,baOn());" in HTML and "mcCmpPut(P,P.cmpZ);P.dirty=true;" in HTML   # one price basis, ADJ button included
     assert "mcCmpFill(P,key)" in fn                                   # days the chart shows and the line does not
     assert "M=mcRtCut(P.sym,P.M,P.rowSec,P.rT);P.bars=agg(M,n);" in HTML   # the chart itself uses the same rule
     j = HTML.index("const mcCmpFill=async(P,key)=>{")

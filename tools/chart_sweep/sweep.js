@@ -1,5 +1,7 @@
 (function(){const E=T.E;const Q=s=>E('MC.ov').querySelector(s);
 // one counted sweep, part A (before the reload). cfg: {n,sym,tf,bar,lay,eth,keys,noteAt,trade,ind,pv}
+// alerts are told on a chart with the newest bars only; one that sits on a past day is silent by design (v98.37)
+T.toNewest=async function(){const P=E('MC.P')[E('MC.act')];E('mcNav')(P,'x');await T.wait(400);await T.ready(60000);for(let k=0;k<100&&(P.busy||P.pend);k++)await T.wait(100);if(P.jumped)throw new Error('the chart did not go back to the newest bars');};
 T.sweepA=function(cfg){window._S={step:'start',r:{},eth:cfg.eth,tf:cfg.tf};const R=window._S.r;const step=async(name,fn)=>{window._S.step=name;const t0=Date.now();try{R[name]=await fn();}catch(e){R[name]={bad:['STOPPED '+String(e&&e.stack||e).slice(0,300)]};}R[name+'_ms']=Date.now()-t0;};
   return T.bg('sw',async()=>{const e0=window._errs.length;
     await T.tradesReal();
@@ -22,7 +24,7 @@ T.sweepA=function(cfg){window._S={step:'start',r:{},eth:cfg.eth,tf:cfg.tf};const
         await run(V,'',first);for(const tf of ['15m','1h']){const rest=V.filter(q=>!done.has(q));if(!rest.length||tf===cfg.tf)continue;await T.go(cfg.sym,tf,cfg.bar);await run(rest,' on a '+tf+' chart (no such bars loaded on '+cfg.tf+')',null);}
         await back();o.noEffect=o.noEffect.map(q=>done.has(q)?null:(V.indexOf(q)>=0?'NOT SHOWN ANYWHERE '+q:q)).filter(Boolean);}}
       return o;});
-    await step('live',async()=>{if(!T.liveSet)await T.load('live');return await T.liveSet();});
+    await step('live',async()=>{if(!T.liveSet)await T.load('live');await T.toNewest();const o=await T.liveSet();await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('hv',()=>T.hvStep());
     await back();
     await step('draw',async()=>{const o=await T.drawSweep(pi,cfg.draw||null,{});const L=left('draw',o);if(L.length&&L.length<60){const ks=Array.from(new Set(L.map(q=>q.split('.')[0])));const o2=await T.drawSweep(pi,ks,{});const s2=new Set(o2.noEffect);o.retried=L.length;o.noEffect=o.noEffect.filter(q=>L.indexOf(q)<0||s2.has(q));o.errors=(o.errors||[]).concat(o2.errors||[]);}
@@ -61,7 +63,8 @@ T.sweepA=function(cfg){window._S={step:'start',r:{},eth:cfg.eth,tf:cfg.tf};const
     await step('xh',async()=>{const o=await T.xhView();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('xho',async()=>{const o=await T.xhOther();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('rpd',async()=>{const o=await T.replayDays(cfg.rp);await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
-    await step('alb',async()=>{const o=await T.alertBatch();if(o.n<16)o.bad.push('only '+o.n+' alert cases ran');return o;});
+    await step('alb',async()=>{await T.toNewest();const o=await T.alertBatch();await T.go(cfg.sym,cfg.tf,cfg.bar);if(o.n<16)o.bad.push('only '+o.n+' alert cases ran');return o;});
+    await step('cmp',async()=>{const o=await T.cmpStep();if(o.n<3000)o.bad.push('only '+o.n+' checks');await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('wl',async()=>{const o=await T.wlStep();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('fresh',async()=>{const o=await T.freshStep();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('days10',async()=>{const o=await T.daysAll();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});

@@ -14,13 +14,17 @@ T.condSweep=async function(){const out={bad:[],ok:[],skip:[]};const e0=window._e
     if(!E('MC.cfg.ind').ma)E('mcInd')('ma');const legC0=P().legC;P().legC=false;E('mcRo')(P(),null);await T.wait(500);await flip('indI',!S('indI'));await flip('indV',!S('indV'));
     await want('lbg',true);await flip('lbgA',S('lbgA')>50?10:95);P().legC=legC0;
     await want('hl','both');await flip('hlC','#ff00aa');
+    await want('dayChg',true);{const has=()=>/ D [+-]?\d[\d,.]* \(/.test((P().el.innerText||'').replace(/\s+/g,' '));let k=0;for(;k<80&&!has();k++){E('mcRo')(P(),null);await T.wait(100);}if(!has())bad('dayChg: no day change in the legend on this chart');else out.ok.push('dayChg');}
     await want('pdc','both');
     // the previous close must show on any chart (a 10s chart opens on one day: the page fetches the day before), and its colour is
     // judged on bars where that close lies inside the candles
     {const t0=Date.now();while(!(P().lvL&&P().lvL.pdc)&&Date.now()-t0<25000)await T.wait(300);if(!(P().lvL&&P().lvL.pdc))bad('pdc: no previous close line on this chart');
       const B=P().bars,pc=E('mcDayPc')(B,P()),lr0={from:P().lr.from,to:P().lr.to},w=Math.max(30,Math.round(lr0.to-lr0.from));let hit=null;
       for(let z=B.length-1;z>=w&&hit==null;z-=Math.max(5,w>>2)){const v=pc[z];if(v==null)continue;let lo=1e18,hi=-1e18;for(let q=z-w;q<=z;q++){lo=Math.min(lo,B[q].low);hi=Math.max(hi,B[q].high);}if(v>lo+(hi-lo)*0.08&&v<hi-(hi-lo)*0.08)hit=z;}
-      if(hit==null)bad('pdcC: no stretch of loaded bars holds the previous close');else{E('mcRange')(P(),hit-w,hit);await T.wait(700);await flip('pdcC','#ff00aa');E('mcRange')(P(),lr0.from,lr0.to);await T.wait(400);}}
+      // a day that opened away from the close before it never holds that close (12-16 and 12-17 on regular hours): then a day that does
+      if(hit==null){const at0=P().bars[Math.max(0,Math.min(B.length-1,Math.round((lr0.from+lr0.to)/2)))].time;for(const d of ['2026-12-11','2026-12-15','2026-12-18','2026-12-23']){await T.go(P().sym,P().tf,d+' 11:00');for(let k=0;k<60&&!(P().lvL&&P().lvL.pdc);k++)await T.wait(100);const B2=P().bars,p2=E('mcDayPc')(B2,P());let z=-1;for(let q=0;q<B2.length;q++)if(p2[q]!=null&&B2[q].low<=p2[q]&&B2[q].high>=p2[q]){z=q;break;}
+          if(z>=0){E('mcRange')(P(),z-w/2,z+w/2);await T.wait(700);await flip('pdcC','#ff00aa');hit=-1;break;}}await T.go(P().sym,P().tf,new Date(at0*1000).toISOString().slice(0,16).replace('T',' '));}
+      if(hit===-1){}else if(hit==null)bad('pdcC: no stretch of loaded bars holds the previous close');else{E('mcRange')(P(),hit-w,hit);await T.wait(700);await flip('pdcC','#ff00aa');E('mcRange')(P(),lr0.from,lr0.to);await T.wait(400);}}
     
     await want('bgT','solid');await flip('bgc','#203040');await want('bgT','grad');await flip('bgc2','#402030');
     // date labels: the crosshair / axis formatter

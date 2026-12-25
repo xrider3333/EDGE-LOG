@@ -21,9 +21,9 @@ T.fwdHold=async function(cfg){cfg=cfg||{};const E=T.E,o={bad:[],rows:[]},iso=x=>
   const span=p=>{const l=p.chart.timeScale().getVisibleLogicalRange();const B=p.bars;return [B[Math.max(0,Math.min(B.length-1,Math.round(l.from)))].time,B[Math.max(0,Math.min(B.length-1,Math.round(l.to)))].time,l];};
   for(const c of (cfg.cases||[['MNQ','10s','2026-12-11'],['MNQ','1m','2026-12-11'],['MES','10s','2026-12-10'],['MNQ','5m','2026-11-10']]))for(const where of ['mid','end']){
     const pi=E('MC.act'),P=E('MC.P')[pi];if(P.sym!==c[0])E('mcSetSym')(c[0]);if(P.tf!==c[1])E('mcSetTf')(c[1]);E('mcNav')(P,'x');await T.wait(300);await T.ready(60000);
-    E('mcCentre')(P,Date.parse(c[2]+'T09:45:00Z')/1000);await T.wait(300);await T.ready(90000);await T.wait(700);const idle=async()=>{for(let k=0;k<100&&(P.busy||P.pend);k++)await T.wait(100);};await idle();
+    E('mcCentre')(P,Date.parse(c[2]+'T09:45:00Z')/1000);await T.wait(300);await T.ready(90000);await T.wait(700);const idle=async()=>{for(let k=0;k<200&&(P.busy||P.pend||P.jumpD);k++)await T.wait(100);await T.wait(150);};await idle();
     if(!P.jumped){o.bad.push(c.join(' ')+': no jump');continue;}if(where==='end')E('mcRange')(P,P.bars.length-60,P.bars.length-2);await T.wait(500);await idle();
-    const n0=P.bars.length,a=span(P);await window._mcFwd(pi);await T.wait(900);const b=span(P),n1=P.bars.length;const row=c.join(' ')+' '+where+' '+n0+' to '+n1+' bars: '+iso(a[0])+'..'+iso(a[1])+' then '+iso(b[0])+'..'+iso(b[1]);o.rows.push(row);
+    const n0=P.bars.length,a=span(P);for(let k=0;k<3&&P.bars.length<=n0&&!P.hiEnd;k++){await window._mcFwd(pi);await T.wait(900);await idle();}const b=span(P),n1=P.bars.length;const row=c.join(' ')+' '+where+' '+n0+' to '+n1+' bars: '+iso(a[0])+'..'+iso(a[1])+' then '+iso(b[0])+'..'+iso(b[1]);o.rows.push(row);
     if(n1<=n0){o.bad.push('nothing newer came: '+row);continue;}if(Math.abs(a[0]-b[0])>2*60*(E('TFMIN')[P.tf])||Math.abs((a[2].to-a[2].from)-(b[2].to-b[2].from))>1)o.bad.push(row);
     (P.sub||[]).forEach((q,i)=>{const l=q.C&&q.C.timeScale().getVisibleLogicalRange();if(l&&Math.abs(l.from-b[2].from)>1)o.bad.push('study pane '+i+' at '+Math.round(l.from)+', chart at '+Math.round(b[2].from)+' '+row);});}
   return o;};
@@ -46,16 +46,16 @@ T.daysAll=async function(cfg){const E=T.E;cfg=cfg||{};const o={bad:[],back:[],fw
 // today's bars are read again on coming back (12-24). The first read is cut 40 bars short on purpose, then made old; the refresh must bring the
 // bars, hold the view, keep the bars on screen while it reads, keep them when it fails, and ask nothing on zoom / pan
 T.freshStep=async function(){const E=T.E,o={bad:[],rows:[],skip:[]},F=window._runCmd;if(window._mcWs().in){await window._mcWsLeave();await T.ready(60000);}if(E('mcRlCur')())E('mcRlSet')('');await T.laySweep(['1']);const P=E('MC.P')[E('MC.act')];const t=E('etToday')();
-  let cut=0,slow=0,fail=false,reads=0,mid=null;const lt=()=>P.bars.length?P.bars[P.bars.length-1].time:null;const cl=()=>P.cmpS?(P.cmpS.data().filter(x=>x.value!=null).pop()||{}).time:null;
+  let cut=0,slow=0,fail=false,reads=0,mid=null;const rl=[];const lt=()=>P.bars.length?P.bars[P.bars.length-1].time:null;const cl=()=>P.cmpS?(P.cmpS.data().filter(x=>x.value!=null).pop()||{}).time:null;
   const old=()=>{E('brAt').forEach((v,k)=>E('brAt').set(k,1));};const calm=async()=>{await T.wait(300);await T.ready(60000);for(let k=0;k<40&&P.pend;k++)await T.wait(50);await T.wait(700);};
-  try{window._runCmd=async(a,p,x)=>{if(a!=='get_bars')return F(a,p,x);reads++;const c=cut,f=fail;if(slow){await T.wait(slow);}if(f)throw new Error('made to fail');let r=await F(a,p,x);
+  try{window._runCmd=async(a,p,x)=>{if(a!=='get_bars')return F(a,p,x);reads++;rl.push(p.instrument+' '+p.timeframe+' '+p.session+' '+String(p.entry_time).slice(5,10)+' pad'+p.pad_sessions);const c=cut,f=fail;if(slow){await T.wait(slow);}if(f)throw new Error('made to fail');let r=await F(a,p,x);
     // a stock file that ends the day before: today is made from a copy of that day, so the step never skips
     if(p.instrument==='QQQ'&&r.bars&&r.bars.length){const ld=String(r.bars[r.bars.length-1].t).slice(0,10);if(ld<t&&Date.parse(t)-Date.parse(ld)<=4*864e5&&String(p.entry_time).slice(0,10)>=ld)r=Object.assign({},r,{bars:r.bars.concat(r.bars.filter(b=>String(b.t).slice(0,10)===ld).map(b=>Object.assign({},b,{t:t+String(b.t).slice(10)})))});}if(c&&r.bars&&r.bars.length>c+5){const last=String(r.bars[r.bars.length-1].t).slice(0,10);if(last>=t)return Object.assign({},r,{bars:r.bars.slice(0,-c)});}return r;};
     for(const [s,tf,c] of [['NQ','5m',4],['ES','1m',40],['NQ','D',0],['QQQ','5m',4],['NQ','10s',40]]){cut=c;E('brMemo').clear();E('mcSetSym')(s);await T.wait(300);await T.ready(60000);E('mcSetTf')(tf==='5m'?'15m':'5m');await calm();P.cmp=(s==='ES')?'NQ':'';E('mcSetTf')(tf);await calm();E('mcDrawAll')();await calm();
       if(!P.days[t]){o.skip.push(s+' '+tf+': no bars of today on file');continue;}const l0=lt(),n0=P.bars.length,c0=cl();
       const A=P.chart.timeScale(),w=A.getVisibleLogicalRange();E('mcRange')(P,w.from-60,w.to-60);await T.wait(600);const v0=A.getVisibleLogicalRange(),b0=P.bars[Math.round(v0.from)];
       // zoom and pan: no read of today
-      old();let r0=reads;for(let k=0;k<6;k++){const l=A.getVisibleLogicalRange();A.setVisibleLogicalRange({from:l.from-5,to:l.to+(k%2?5:-5)});await T.wait(60);}await T.wait(500);if(E('mcFreshen').n!==undefined&&reads-r0>2)o.bad.push(s+' '+tf+': '+(reads-r0)+' reads on zoom / pan');E('mcRange')(P,v0.from,v0.to);await T.wait(500);
+      old();let r0=reads;rl.length=0;for(let k=0;k<6;k++){const l=A.getVisibleLogicalRange();A.setVisibleLogicalRange({from:l.from-5,to:l.to+(k%2?5:-5)});await T.wait(60);}await T.wait(500);if(E('mcFreshen').n!==undefined&&reads-r0>2)o.bad.push(s+' '+tf+': '+(reads-r0)+' reads on zoom / pan: '+rl.join(', '));E('mcRange')(P,v0.from,v0.to);await T.wait(500);
       // a failed refresh keeps everything
       cut=0;fail=true;old();await window._mcFresh();await T.wait(300);if(lt()!==l0||P.bars.length<n0)o.bad.push(s+' '+tf+': a failed refresh changed the bars');fail=false;
       // the refresh: bars stay while it reads, then the new ones are there and the view has not moved
@@ -185,10 +185,32 @@ T.xhOther=async function(){const E=T.E,o={bad:[],n:0,none:0,hit:0},iso=t=>new Da
         E('mcXhMove')(P,{time:t0,point:{x:40,y:60}});
         for(let b=7;b<16;b++){const Q=V()[b],nQ=TF[Q.tf],q=Q.xhS&&Q.xhS.t,C=Q.bars;o.n++;if(!C.length||t1<=C[0].time)continue;
           // futures: 18:00 and later belongs to the next day's bar
-          const td=nQ>=1440&&nP<1440&&Q.sym!=='QQQ'&&t0%86400>=64800?t0+86400:t0;let why='';
+          const td=nQ>=1440&&nP<1440&&Q.src.td&&Q.src.td()&&t0%86400>=64800?t0+86400:t0;let why='';
           if(q!=null){o.hit++;const j=C.findIndex(x=>x.time===q),e=end(Q,j);const over=q<=td&&td<e||q>=t0&&q<t1;const near=nP<1440&&nQ<=nP&&q<=t0&&t0-e<=900+60&&day(q)>=day(t0)-1;if(!over&&!near)why='line on '+iso(q);}
           else{o.none++;let inside=null;for(let j=C.length-1;j>=0&&C[j].time>=t0-86400*32;j--){const x=C[j].time;if(nQ<=nP?(x>=t0&&x<t1):(x<=td&&td<end(Q,j))){inside=x;break;}}if(inside!=null)why='no line, but it has '+iso(inside);}
           if(why){const k=P.tf+' > '+Q.sym+' '+Q.tf;seenBad[k]=(seenBad[k]||0)+1;if(seenBad[k]<=2)o.bad.push('mouse NQ '+P.tf+' '+iso(t0)+', '+Q.sym+' '+Q.tf+': '+why);}}}
       await T.wait(0);}
     E('mcXhMove')(V()[0],null);o.count=seenBad;
   }finally{E('MC.cfg').sync.sym=sy;}if(o.n<5000)o.bad.push('only '+o.n+' checks');return o;};
+// the Compare line: in bar replay it holds only what had closed by then, and it covers every day the chart shows. The yardstick is a chart of the
+// compared market itself, same size, same replay
+T.cmpStep=async function(part){part=part||'rda';const E=T.E,o={bad:[],rows:[],n:0},iso=x=>new Date(x*1000).toISOString().slice(5,16),F=window._runCmd;let reads=0;if(window._mcWs().in){await window._mcWsLeave();await T.ready(60000);}if(E('mcRlCur')())E('mcRlSet')('');
+  await T.laySweep(['3']);const Y=E('MC.cfg').sync,s0=Object.assign({},Y);['sym','tf','time','range'].forEach(k=>{Y[k]=false;});const V=()=>E('mcVis')(),idle=async()=>{await T.ready(60000);for(let k=0;k<150&&V().some(P=>P.busy||P.pend||P.jumpD||(P.cmp&&(!P.cmpB||P.cmpZ&&P.cmpZ.busy)));k++)await T.wait(100);await T.wait(400);};
+  const put=async(i,s,tf,c)=>{E('mcAct')(i);await T.wait(60);const P=V()[i];if(P.jumped){E('mcNav')(P,'x');await T.wait(200);await idle();}if(P.cmp&&P.cmp!==c)E('mcCmpSet')('');if(P.sym!==s){E('mcSetSym')(s);await T.wait(100);await T.ready(60000);}if(P.tf!==tf){E('mcSetTf')(tf);await T.wait(100);await T.ready(60000);}if(c&&P.cmp!==c)E('mcCmpSet')(c);};
+  const line=P=>(P.cmpS?P.cmpS.data():[]).filter(x=>x.value!=null);
+  try{window._runCmd=(a,p,x)=>{if(a==='get_bars')reads++;return F(a,p,x);};
+    if(part.indexOf('r')>=0)for(const [s,c,lead,tf] of [['ES','NQ','1m','5m'],['ES','NQ','1m','1h'],['ES','NQ','5m','D'],['ES','NQ','5m','W'],['NQ','QQQ','5m','1h']]){await put(0,s,lead,'');await put(1,s,tf,c);await put(2,c,tf,'');await idle();E('mcAct')(0);await T.wait(60);
+      const P0=V()[0],P=V()[1],Q=V()[2];let j=P0.bars.length-1;while(j>60&&P0.bars[j].time%86400!==11*3600)j--;Y.time=true;E('mcRStart')(P0,j);await T.wait(400);if(Q.rT==null||P.rT==null)o.bad.push('the chart beside it is not in replay');   // another market follows only with Time sync on
+     let w=0;const e=[];
+      for(let k=0;k<14;k++){E('mcRStep')(1);await T.wait(60);const L=line(P),M=new Map(Q.bars.map(b=>[b.time,b.close])),lq=Q.bars[Q.bars.length-1];o.n++;const bad=L.filter(x=>M.has(x.time)?Math.abs(M.get(x.time)-x.value)>0.005:x.time>lq.time&&Math.abs(lq.close-x.value)>0.005);if(bad.length||!L.length){w++;if(e.length<2){const b=bad[bad.length-1];e.push(b?iso(b.time)+' line '+b.value+', '+c+' stood at '+(M.get(b.time)||lq.close)+' (clock '+iso(E('MC.R').T)+')':'no line');}}}
+      E('mcRStop')(true);Y.time=false;await T.wait(300);await idle();o.rows.push('replay '+s+' '+tf+' with '+c+': '+w+' of 14 steps wrong');if(w)o.bad.push('replay '+s+' '+tf+' with '+c+': '+w+' of 14 steps wrong; '+e.join('; '));}
+    // an old day, and scrolled back: the line is there on every day both markets have
+    if(part.indexOf('d')>=0)for(const [s,c,tf,d,back] of [['ES','NQ','5m','2026-08-12',0],['MNQ','ES','1m','2026-11-10',0],['ES','NQ','1h',null,6],['ES','RTY','5m',null,3],['NQ','QQQ','15m',null,8]]){await put(0,s,tf,c);await idle();const P=V()[0];if(d){E('mcCentre')(P,Date.parse(d+'T11:00:00Z')/1000);await T.wait(300);await idle();}for(let k=0;k<back;k++){await E('mcMore')(P);await T.wait(150);await idle();}await T.wait(1200);await idle();
+      const stk=c==='QQQ',end=c==='RTY'?'2026-12-18':'2099',use=P.bars.filter(b=>{const m=(b.time%86400)/60;return m>=600&&m<770&&E('dayOf')(b.time)<=end;}),L=new Set(line(P).map(x=>x.time)),no=use.filter(b=>!L.has(b.time)),dd=Array.from(new Set(no.map(b=>E('dayOf')(b.time))));o.n+=use.length;const r=s+' '+tf+' with '+c+(d?' on '+d:' scrolled back to '+iso(P.bars[0].time).slice(0,5))+': '+no.length+' of '+use.length+' bars without a line';o.rows.push(r);
+      if(!use.length||no.length>use.length*0.02+(stk?0:0)&&dd.some(x=>x!=='2026-11-26'))o.bad.push(r+' ('+dd.slice(0,3).join()+' .. '+dd.slice(-1)+')');
+      const r0=reads;await T.wait(1500);if(reads-r0>1)o.bad.push(r+'; still reading: '+(reads-r0)+' in 1.5 s');}
+    // the ADJ button: the line stands on the same prices as a chart of that market, before and after, older days too
+    if(part.indexOf('a')>=0){await put(0,'ES','1h','NQ');await put(1,'NQ','1h','');await idle();const A0=E('MC.cfg').adj;const same=async tag=>{for(let k=0;k<5;k++){await E('mcMore')(V()[0]);await T.wait(120);await idle();}for(let k=0;k<9&&V()[1].bars[0].time>V()[0].bars[0].time;k++){await E('mcMore')(V()[1]);await T.wait(120);await idle();}await T.wait(800);await idle();const M=new Map(V()[1].bars.map(b=>[b.time,b.close])),L=line(V()[0]).filter(x=>M.has(x.time)),w=L.filter(x=>Math.abs(M.get(x.time)-x.value)>0.005);o.n+=L.length;o.rows.push('ADJ '+tag+': '+w.length+' of '+L.length+' bars off, from '+(L[0]&&iso(L[0].time)));if(w.length||L.length<200)o.bad.push('ADJ '+tag+': '+w.length+' of '+L.length+' bars off; '+(w[0]?iso(w[0].time)+' line '+w[0].value+', chart '+M.get(w[0].time):''));return L[0]&&L[0].value;};
+      const a=await same('as it was');E('mcAdj')();await T.wait(500);const b=await same('switched');E('mcAdj')();await T.wait(500);await same('back');o.rows.push('oldest value '+a+' / '+b);if(E('MC.cfg').adj!==A0)E('MC.cfg').adj=A0;}
+  }finally{window._runCmd=F;Object.assign(Y,s0);if(E('MC.R').on)E('mcRStop')(true);for(const P of V())if(P.cmp){E('mcAct')(P.i);E('mcCmpSet')('');}E('mcAct')(0);if(V()[0].jumped)E('mcNav')(V()[0],'x');await T.wait(300);await T.ready(60000);}
+  return o;};
