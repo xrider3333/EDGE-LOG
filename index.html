@@ -1330,8 +1330,8 @@ svg rect[data-hmc]:hover{stroke:rgba(255,255,255,.75);stroke-width:1.2px}[data-s
 .lg-cal-dow.wk{border-left:1px solid var(--border2)}
 .lg-cal-day{position:relative;min-height:50px;border-radius:6px;border:1px solid transparent;padding:4px 1px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:transparent;color:var(--text5);font-family:inherit;min-width:0;overflow:hidden}
 .lg-cal-day .d{font-size:10px;line-height:1}
-/* a day amount never runs out of its cell: --n = its number of signs (ledgerCalAmt), so only a long one in a narrow column gets smaller */
-.lg-cal-day .m{--cal-fit:calc((12.27cqi - 5.6px)/(var(--n,8)*.56))}
+/* a day amount never runs out of its cell: --n = its number of signs (ledgerCalAmt), .61 = how wide a sign is in Inter, so only a long one in a narrow column gets smaller */
+.lg-cal-day .m{--cal-fit:calc((12.27cqi - 4.6px)/(var(--n,8)*.61))}
 .lg-cal-day .m{font-size:min(11px,var(--cal-fit));line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lg-cal-day .n{font-size:9px;line-height:1;color:var(--text5)}
 button.lg-cal-day{cursor:pointer}
@@ -5390,7 +5390,7 @@ function ledgerCavFixesLoad(){
 ledgerCavFixesLoad();
 // o = {id, month 'YYYY-MM', days (ledgerCalDays), caveats {date: reason}, cavFixed {date: 1} (every caveat of that day fixed: blue hatch),
 //      open, note, after (html under the calendar, inside the open panel)}
-function ledgerCalAmt(v){const t=ledgerShortMoney(v);return '<span class="m" style="--n:'+t.length+'">'+t+'</span>';}   // .m reads --n: the text shrinks until it fits the cell
+function ledgerCalAmt(v){const t=ledgerShortMoney(v);return '<span class="m" style="--n:'+(t.length+(/M$/.test(t)?.4:0))+'">'+t+'</span>';}   // .m reads --n: the text shrinks until it fits the cell
 function ledgerCalendarHtml(o){
   o=o||{};const id=o.id||'lg',days=o.days||{},cav=o.caveats||{},cfx=o.cavFixed||{},open=!!(o.open||o.bare);
   const ms=ledgerCalMonths(days),mo=o.month||ledgerCalPick(days),y=+mo.slice(0,4),m=+mo.slice(5,7);
@@ -11321,7 +11321,7 @@ function bkaPanelHtml(ctx){
   const shOn=_szAll?Math.round(_szAll.reduce((a,x)=>a+Object.keys(x.days||{}).reduce((b,d)=>((from&&d<from)||(to&&d>to))?b:b+(+x.days[d].p||0),0),0)*100)/100
     :bkaOnSum(board,from,to,id=>!!((ctx.live&&ctx.live(id))||(ctx.fwd&&ctx.fwd(id))))+(+ctx.fwdOnNet||0);   // v91.92 E2
   const acct=+ctx.accountNet||0,anyOn=lgvApplied(lgvBoardOf(board))&&(on.some(id=>!(ctx.live&&ctx.live(id)))||(+ctx.fwdOnNet||0)!==0);
-  const keyTip='Solid rule = LIVE: traded here, in the account (solid on the chart). Dashed rule = SHADOW: not traded here, simulated as-if from its pinned champion (dashed on the chart, never in the account). The switch on a book row turns all its shadow legs on or off at once.'
+  const keyTip='Solid rule = LIVE: traded here, in the account. Dashed rule = SHADOW: not traded here, simulated as-if from its pinned champion (a line of its own on the chart, never in the account). The switch on a book row turns all its shadow legs on or off at once.'
     +(genAt?' As-if run '+genAt+(D&&D.data_end?', data to '+D.data_end:'')+'.':'');
   // v91.89: the key is the fold button's hover (no i glyph)
   const head='<div class="bka-hd"><button type="button" class="bka-pfold" data-bkapanel="'+board+'" aria-expanded="'+panelOpen+'" title="'+esc(keyTip)+'"><span class="lg-chev" aria-hidden="true">&#9662;</span><span class="bka-t">Books &middot; as-if</span></button>'
@@ -62417,7 +62417,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // (the chart-tie check, the not-counted count) opens from the ? (data-p2herobtn, as before)
           // owner 11-21: 'realized, arrow, +$X (+x%), N trades ?' on the hero grid
           range:ledgerHeroCells({label:'<span data-p2realword>realized</span>',v:_H.net,cls:ledgerCls(_H.net),fig:ledgerSigned(_H.net),
-            figAttr:' data-p2realized title="The realised half of the net equity above: only trades that have CLOSED, from the book legs switched on, in this range ('+_pcwLbl+'). This is the figure the chart\'s solid line ends at."',
+            figAttr:' data-p2realized title="The realised half of the net equity above: only trades that have CLOSED, from the book legs switched on, in this range ('+_pcwLbl+'). This is the figure the chart\'s thick line ends at."',
             pct:_p2PctHtml(_H.net,_p2PctRangeBase,'realized'),
             extra:'&middot; '+_H.n+' trade'+(_H.n===1?'':'s')
               +'<span class="lg-help" data-p2herobtn role="button" tabindex="0" aria-expanded="'+(window._p2HeroDetOpen?'true':'false')+'" title="details: the chart check and the strategies not counted">?</span>'}),

@@ -1708,12 +1708,17 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
         r.calFit=null;
         if(nm==='wid-1366-list'){try{
           var cf0=fr.style.width;r.calFit=[];
+          // the page draws them in Inter, which the frame may not have loaded: without it every sign reads a sixth too narrow.
+          // Courier New (.60 of the size per sign, as wide as Inter) stands in when the web font cannot be loaded
+          try{await Promise.race([d.fonts.load('500 10px Inter','-$0123456789.KM'),pnSleep(8000)]);}catch(_e){}
+          var cfInter=Array.from(d.fonts).some(function(f){return /Inter/.test(f.family)&&f.status==='loaded';}),cfs=d.createElement('style');
+          cfs.textContent='.lg-cal-day .m{font-family:'+(cfInter?'Inter':'"Courier New"')+' !important;font-weight:500 !important}';d.head.appendChild(cfs);r.calFont=cfInter?'Inter':'stand-in';
           [375,1100,1200,1280,1366,1440,1536,1690].forEach(function(px){fr.style.width=px+'px';void fr.offsetWidth;void d.documentElement.offsetWidth;
             [].forEach.call(d.querySelectorAll('.lg-cal[data-lgcal="p2"] .lg-cal-day'),function(c){var m0=c.querySelector('.m');if(!m0||!c.offsetParent)return;
-              [-999.99,888.88,-888800,9999,-88.88,5].forEach(function(v){var b=d.createElement('div');b.innerHTML=w.eval('ledgerCalAmt('+v+')');var m=b.firstChild;c.replaceChild(m,c.querySelector('.m'));
-                r.calFit.push([px,m.textContent,Math.round(10*m.getBoundingClientRect().width)/10,c.clientWidth,parseFloat(w.getComputedStyle(m).fontSize)]);});
+              [-999.99,888.88,-888800,9999,-88.88,5,-8888000].forEach(function(v){var b=d.createElement('div');b.innerHTML=w.eval('ledgerCalAmt('+v+')');var m=b.firstChild;c.replaceChild(m,c.querySelector('.m'));
+                r.calFit.push([px,m.textContent,Math.round(10*m.getBoundingClientRect().width)/10,Math.round(10*(c.getBoundingClientRect().width-2))/10,parseFloat(w.getComputedStyle(m).fontSize)]);});
               c.replaceChild(m0,c.querySelector('.m'));});});
-          fr.style.width=cf0;void fr.offsetWidth;void d.documentElement.offsetWidth;
+          cfs.remove();fr.style.width=cf0;void fr.offsetWidth;void d.documentElement.offsetWidth;
         }catch(e){r.calFit={err:String(e&&e.stack?e.stack:e)};}}
         // LEDGER step 9: the panel at this width (the width sweep), then the panel cases
         r.pw=null;
@@ -3835,7 +3840,8 @@ def run(alt_index=None, timeout=300):
     if not isinstance(cf_, list) or len(set(x[0] for x in cf_)) != 8:
         fails.append('calendar: the day amounts were not measured at all 8 widths (%r)' % (str(cf_)[:200],))
     else:
-        cut_ = [x for x in cf_ if x[2] > x[3] - 1]
+        print('  calendar amounts measured in %s, widest %.3f of the cell' % ((cases.get('wid-1366-list') or {}).get('calFont'), max(x[2] / x[3] for x in cf_)))
+        cut_ = [x for x in cf_ if x[2] > x[3]]   # x[3] = the cell inside its 1 px border, to a tenth of a pixel
         if cut_:
             fails.append('calendar: a day amount is wider than its cell at %s px (%s is %s px wide in %s px)'
                          % (', '.join(str(v) for v in sorted(set(x[0] for x in cut_))), cut_[0][1], cut_[0][2], cut_[0][3]))
