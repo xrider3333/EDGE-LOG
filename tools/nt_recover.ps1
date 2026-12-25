@@ -651,13 +651,16 @@ function ZoneBareTrades {
   $ps = @(); $ord = $null; $seen = ''
   if (BridgeUp) {
     $ps = @(((Invoke-WebRequest -Uri "$bridge/positions" -TimeoutSec 8 -UseBasicParsing).Content | ConvertFrom-Json).positions)
-    try { $ord = @(((Invoke-WebRequest -Uri "$bridge/orders" -TimeoutSec 8 -UseBasicParsing).Content | ConvertFrom-Json).orders) } catch {}
+    try {     # no list, or a list marked partial = cannot tell (the position guard's rule)
+      $o = (Invoke-WebRequest -Uri "$bridge/orders" -TimeoutSec 8 -UseBasicParsing).Content | ConvertFrom-Json
+      if ($o.PSObject.Properties['orders'] -and $null -ne $o.orders -and -not $o.partial -and -not $o.errors -and -not $o.error) { $ord = @($o.orders) }
+    } catch {}
   } else {
-    $ord = @()
+    if (-not (Get-Process NinjaTrader -ErrorAction SilentlyContinue)) { $ord = @() }     # it runs but does not answer: its stops may be there
     try {
       $j = Get-Content $zoneSnap -Raw -ErrorAction Stop | ConvertFrom-Json
       $ps = @($j.positions)
-      $seen = ' (last seen ' + [datetime]::new(1970, 1, 1, 0, 0, 0, [DateTimeKind]::Utc).AddSeconds([double]$j.saved).AddHours(-7).ToString('d MMM HH:mm') + ' Arizona)'
+      if ($j.saved) { $seen = ' (last seen ' + [datetime]::new(1970, 1, 1, 0, 0, 0, [DateTimeKind]::Utc).AddSeconds([double]$j.saved).AddHours(-7).ToString('d MMM HH:mm') + ' Arizona)' }
     } catch {}
   }
   foreach ($p in $ps) {
@@ -672,7 +675,7 @@ function ZoneBareTrades {
   }
 }
 # Notes to MANAGER's inbox: once a day for each problem (the PC's zone / the zone NinjaTrader was started in) and mode, and
-# once more when an open trade without a stop turns up. At once with such a trade, and at once when nothing is held back;
+# with the check on once more when an open trade without a stop turns up (off: the first note is the only one). At once with such a trade, and at once when nothing is held back;
 # otherwise when the next pass still sees it (Windows may be in the middle of a change).
 function ZoneAlert($why, $what, $hold) {
   $ErrorActionPreference = 'Continue'       # a word on stderr must not end the pass
@@ -696,11 +699,13 @@ function ZoneAlert($why, $what, $hold) {
   & $mark $(if ($send) { $said + "$kind$level" } else { $said })     # saved first: without it nothing is sent, so it cannot repeat every pass
   if (-not $send) { return }
   $msg = "NinjaTrader watchdog, TIME ZONE: $why. "
-  $msg += if ($hold) { if ($what -eq 'start') { 'NinjaTrader is NOT started, nothing trades until this is put right. ' }
+  $msg += if ($hold) { if ($what -eq 'start' -and (Get-Process NinjaTrader -ErrorAction SilentlyContinue)) { 'NinjaTrader runs but does not answer; it is left alone, not restarted. ' }
+                        elseif ($what -eq 'start') { 'NinjaTrader is NOT started, nothing trades until this is put right. ' }
                         else { 'What is off stays off until this is put right; a strategy that runs is left running, on bars that may be read hours off. ' } }
           else { 'Noted only: the check is off until the owner says yes, so NinjaTrader and the strategies are started as ever. ' }
   if ($bare.Count -gt 0) { $msg += "OPEN TRADE: $($bare -join '; '). Nobody looks after it while its strategy is off, except the position guard while NinjaTrader runs (100 points against, or 13:55). " }
-  $msg += if ($pcWrong) { "To do: set the PC to Arizona time (Settings, Time and language, Date and time), do not start NinjaTrader by hand; the watchdog looks again every 3 minutes." }
+  $msg += if ($pcWrong -and -not $hold) { "To do: set the PC to Arizona time (Settings, Time and language, Date and time), THEN close NinjaTrader once: it was or will be started in the wrong zone and keeps it until it is closed; the watchdog starts it again within 3 minutes." }
+          elseif ($pcWrong) { "To do: set the PC to Arizona time (Settings, Time and language, Date and time), do not start NinjaTrader by hand; the watchdog looks again every 3 minutes." }
           else { 'To do: close NinjaTrader once by hand, nobody else does it; the watchdog then starts it again in the right zone within 3 minutes.' }
   $msg = $msg -replace '"', "'"
   $rc = 1

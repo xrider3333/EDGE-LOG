@@ -218,3 +218,26 @@ def test_a_wrong_time_zone_is_named_and_nobody_is_sent_to_open_ninjatrader():
     A.step(st, t0, "bridge unreachable")
     A.step(st, t0, "TIME ZONE (noted only, the check is off): the PC is on 'Pacific Standard Time' - would have held back: not starting NinjaTrader")
     assert "wrong time zone" not in json.dumps(A.note(st))
+
+
+def test_the_newest_reason_wins_over_the_zone():
+    zone = "TIME ZONE: the PC is on 'Pacific Standard Time', not on 'US Mountain Standard Time' - not switching any strategy on"
+    t0 = dt.datetime(2026, 12, 21, 8, 0)
+
+    def words(*lines):
+        st = {}
+        A._forget(st)
+        A.step(st, t0 - dt.timedelta(minutes=20), "bridge up but not Realtime: EdgeLogNOISE")
+        for i, ln in enumerate(lines):
+            A.step(st, t0 + dt.timedelta(minutes=3 * i), ln)
+        return str(A.note(st))
+    down = "bridge up but not Realtime: EdgeLogNOISE"
+    assert "set the PC to Arizona time" in words(down, zone)
+    held = "STOP: the account is holding a position"
+    w = words(down, zone, held, down)
+    assert "Arizona" not in w and "a paper position is open" in w and "close NinjaTrader" not in w
+    assert "Arizona" not in words(down, zone, "INCOMPLETE: still not Realtime -> EdgeLogNOISE")
+    w = words(down, held, zone, down)
+    assert "Arizona" in w and "a paper position is open" in w
+    w = words(down, "TIME ZONE: the time zone check failed (x) - not switching any strategy on")
+    assert "may have been started" in w and "close NinjaTrader once" in w

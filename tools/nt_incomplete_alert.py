@@ -104,7 +104,8 @@ def _iso(s):
 
 
 def _forget(st):
-    st.update(start=None, names="", nt=False, gone_at=None, held_at=None, zone_at=None, zone_pc=False, pushed=False)
+    st.update(start=None, names="", nt=False, gone_at=None, held_at=None, zone_at=None, zone_pc=False, zone_sure=False,
+              pushed=False)
 
 
 def step(st, t, text):
@@ -118,13 +119,15 @@ def step(st, t, text):
             _forget(st)
         return False
     if _GONE in text:
-        st["gone_at"] = t.isoformat()
+        st["gone_at"], st["zone_at"] = t.isoformat(), None      # the pass got past the zone check: the newest reason wins
         return False
     if text.startswith(_HELD):
-        st["held_at"] = t.isoformat()
+        st["held_at"], st["zone_at"] = t.isoformat(), None
         return False
     if text.startswith(_ZONE):
-        st["zone_at"], st["zone_pc"] = t.isoformat(), "NinjaTrader" not in text.split(" - ")[0]
+        why = text[len(_ZONE):]
+        st["zone_at"], st["zone_pc"] = t.isoformat(), why.startswith(("the PC is on ", "the PC's time zone cannot"))
+        st["zone_sure"] = why.startswith(("the PC is on ", "NinjaTrader was started in the zone"))
         return False
     m = _STRAT.match(text)
     if not m and not text.startswith(_NT):
@@ -137,6 +140,8 @@ def step(st, t, text):
     st["nt"] = not m
     if m:
         st["names"] = m.group(1).strip()
+        if text.startswith("INCOMPLETE"):
+            st["zone_at"] = None
     return not st.get("pushed") and t - _iso(st["start"]) >= MIN_OUTAGE and in_session(t)
 
 
@@ -160,7 +165,11 @@ def note(st, test=False):
             from api import nt_preflight
             who = _names(",".join(nt_preflight._expected_roster()[0]))
             many = " and " in who
-        problem = "The PC's clock is on the wrong time zone" if st.get("zone_pc") else "NinjaTrader was started while the PC's clock was on the wrong time zone"
+        sure = st.get("zone_sure")
+        problem = ("The PC's clock %s on the wrong time zone" % ("is" if sure else "may be") if st.get("zone_pc") else
+                   "NinjaTrader %s started while the PC's clock was on the wrong time zone" % ("was" if sure else "may have been"))
+        if recent("held_at"):
+            problem += ", and a paper position is open"
         do = "set the PC to Arizona time, do not open NinjaTrader yourself" if st.get("zone_pc") else "close NinjaTrader once, it is started again by itself"
     elif st.get("nt"):
         problem, do = "NinjaTrader is closed or not answering since %s" % since, "open NinjaTrader"

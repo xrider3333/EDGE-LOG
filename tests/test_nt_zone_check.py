@@ -176,14 +176,29 @@ def test_off_means_one_line_a_note_and_everything_as_ever(box):
     assert rc == 0 and "RECOVERED" in log and calls.count("LOGIN") == 1 and calls.count("strategy enable") == 2
     assert "TIME ZONE (noted only, the check is off): the PC is on 'Pacific Standard Time'" in log
     assert calls.count("chat_inbox.py post --from NT-CONNPOLL MANAGER") == 1 and "Noted only" in calls
+    assert "THEN close NinjaTrader once" in calls                            # the clock alone does not cure the running one
     box.switch("NO HOLD please")                                             # only the first word counts
     box.state(up=False, running=[])
     assert box.run()[0] == 0
     box.switch("HOLD")                                                       # held from now on: the last word must not be "started as ever"
-    box.state(up=False, running=[])
+    box.state(up=False, running=[], nt_started=None)
     rc, log, calls = box.run()
     _ages(box, 180)
     assert rc == 9 and "NOT started" in calls + box.run()[2]
+
+
+def test_hold_with_a_hung_nt_does_not_say_closed_or_without_a_stop(box):
+    """It runs but does not answer: left alone, and nobody says its stop is gone."""
+    box.switch("HOLD")
+    assert box.run()[0] == 0
+    trade = [{"account": "Sim101", "instrument": "MNQ 03-27", "side": "Long", "qty": 1, "avg_price": 28000}]
+    box._w(os.path.join(box.t, "nt_last_positions.json"), json.dumps({"saved": 1766300000, "positions": trade}))
+    box.state(up=False, zones=[PAC])
+    rc, log, calls = box.run()
+    _ages(box, 180)
+    calls += box.run()[2]
+    assert rc == 9 and "runs but does not answer" in calls and "NOT started" not in calls
+    assert "orders cannot be read" in calls and "WITHOUT A STOP" not in calls and "KILL" not in calls
 
 
 @pytest.mark.parametrize("zone", [PAC, DEN, "UNREADABLE"])
