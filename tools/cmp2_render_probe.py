@@ -8009,7 +8009,8 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
             return c.length?dfxN(c[0].textContent):'';})();
           xs.sort(function(a,b){return a-b;});
           var chip=(function(){var b=d.querySelector('[data-rezoom]');
-            return b?{to:b.getAttribute('data-rezoom'),tx:dfxN(b.textContent||''),tip:dfxN(b.getAttribute('title')||'').slice(0,500)}:null;})();
+            var o=d.querySelector('[data-reoffn]');   // the switch stands on the strip, the count with the key (12-25)
+            return b?{to:b.getAttribute('data-rezoom'),on:b.getAttribute('aria-checked')==='true',tx:dfxN(b.textContent||'')+' '+(o?dfxN(o.textContent||''):''),tip:dfxN(b.getAttribute('title')||'').slice(0,500)}:null;})();
           return {n:gs.length,far:far,chip:chip,ticks:tk.slice(0,14),note:note.slice(0,420),pinTip:pinTip.slice(0,400),
                   spread:(xs.length>1)?(xs[xs.length-1]-xs[0]):0,
                   bodySpread:(xs.length>2)?(xs[xs.length-2]-xs[0]):0,
@@ -8045,13 +8046,13 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           'and the chip counts the ROWS off the scale, not the dots on the chart':
             !!D.chip&&/1 OFF SCALE/.test(D.chip.tx),
           'and the chip offers the full range back, so no row is ever only reachable by guessing':
-            !!D.chip&&D.chip.to==='all'&&/SHOW FULL RANGE/.test(D.chip.tx),
+            !!D.chip&&D.chip.to==='all'&&D.chip.on&&/ZOOM TO MIDDLE/i.test(D.chip.tx),
           'the chip also says why there is no log scale, rather than leaving it a silent omission':
             !!D.chip&&/negative/.test(D.chip.tip),
           'WITH THE TRIM ON: all eleven rows are still drawn - the far one is never dropped':A.n===11&&!!A.far,
           'and the axis then does NOT reach out to the far row':Math.abs(maxTick(A.ticks))<2000,
           'and the chip offers the full range back':
-            !!A.chip&&A.chip.to==='all'&&/SHOW FULL RANGE/.test(A.chip.tx),
+            !!A.chip&&A.chip.to==='all'&&A.chip.on&&/ZOOM TO MIDDLE/i.test(A.chip.tx),
           'and it counts the ROWS off the scale, not the dots on the chart (it printed the dot count until 11-06)':
             !!A.chip&&/1 OFF SCALE/.test(A.chip.tx),
           'and the ten rows that belong together spread across the plot instead of one corner':

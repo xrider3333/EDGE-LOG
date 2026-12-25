@@ -2778,7 +2778,12 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 [data-rexp] .rx-tcw>.rx-tblctl{flex-wrap:wrap!important;overflow:visible;max-width:calc(100% - 50px)}
 [data-rexp] .rx-tcw>.lbl{align-self:flex-start;margin-top:2px}
 html.rx-fit0 [data-rexp="1"] [data-rescroll]{visibility:hidden}
-[data-rexp] .rx-tilehd [data-regrp="CHART"]>.rx-lbl{display:none}
+/* owner 12-25 "apply the same changes to the scatter plot selectors": the chart card's strip is the table's strip; it wraps between the caption and the expand button */
+[data-rexp] .rx-tilehd>.rx-cht{flex:1 1 0;min-width:0;flex-wrap:wrap!important}
+[data-rexp] .rx-tilehd:has(>.rx-cht){flex-wrap:nowrap!important;align-items:flex-start!important}
+[data-rexp] .rx-tilehd:has(>.rx-cht)>.lbl{margin-top:2px}
+[data-rexp] .rx-cht [data-rezoom]{cursor:pointer;white-space:nowrap}
+[data-rexp] .rx-cht [data-rezoom] .rx-sw{display:inline-block}
 [data-rexbar] .rx-acts{margin-left:auto}
 .rx-pop .rx-sec{border-top:1px solid rgba(255,255,255,.08);margin-top:4px;padding-top:6px}
 .rx-pop .rx-sec:first-child{border-top:0;margin-top:0}
@@ -2932,7 +2937,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='98.58';
+const VERSION='98.59';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -2952,7 +2957,8 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'98.58',date:'2026-12-25',notes:['EXPLORE: the selectors stand in a panel at the left, each label over its own control. The button on it folds the panel to a narrow strip that shows how many filters are set; open or closed is remembered. On a phone it stands above the page and starts closed.','EXPLORE table: VIEW, COLUMNS, ORDER and COMPARE ON are drop-downs, SPLIT BY RUN and WINDOWED ROWS are switches, with a line between one selector and the next.','EXPLORE ONE TABLE, all candidates: each thing is said once. RUN names the kind and the model, FAMILY the strategy with its shape, READ only Crowned or Chosen, CONFIG the row number and the warnings. The full text is in the hover.','EXPLORE: the P&L chart is back under the scatter and the UNDERNEATH / RIGHT choice is gone. The scatter and the P&L chart each have a button that fills the window; Esc or the same button closes it. Double click does the same on the P&L chart.','EXPLORE: a mouse click on a dot marks its row again.']},
+const CHANGELOG=[{v:'98.59',date:'2026-12-25',notes:['EXPLORE scatter plot: its selectors work like the ones of the table now. Chart, marks, compare for, both axes and the dot colour are dropdowns, zoom to middle is a switch, and a thin line parts one selector from the next.']},
+{v:'98.58',date:'2026-12-25',notes:['EXPLORE: the selectors stand in a panel at the left, each label over its own control. The button on it folds the panel to a narrow strip that shows how many filters are set; open or closed is remembered. On a phone it stands above the page and starts closed.','EXPLORE table: VIEW, COLUMNS, ORDER and COMPARE ON are drop-downs, SPLIT BY RUN and WINDOWED ROWS are switches, with a line between one selector and the next.','EXPLORE ONE TABLE, all candidates: each thing is said once. RUN names the kind and the model, FAMILY the strategy with its shape, READ only Crowned or Chosen, CONFIG the row number and the warnings. The full text is in the hover.','EXPLORE: the P&L chart is back under the scatter and the UNDERNEATH / RIGHT choice is gone. The scatter and the P&L chart each have a button that fills the window; Esc or the same button closes it. Double click does the same on the P&L chart.','EXPLORE: a mouse click on a dot marks its row again.']},
 {v:'98.57',date:'2026-12-25',notes:['RESULTS: no more empty row under the tabs that appears and goes again each time you click another run. The two split-layout buttons stand in the report header only, now also in the TEARSHEET layout.']},
 {v:'98.56',date:'2026-12-25',notes:['+ NEW TRADE and Settings: the fee of MES and MNQ is now the whole round trip, 1.88 a contract. It was 0.95, one side only. Trades already saved keep their fee.']},
 {v:'98.55',date:'2026-12-25',notes:['EXPLORE table: DATE is a KEY column now, right beside RUN. A 1E candidate shows the day of the run it came out of (it had no date at all before).','EXPLORE side by side: the P&L chart stands underneath the table and the scatter, full width. P&L CHART on the chart card (UNDERNEATH / RIGHT) puts it back under the scatter; the choice is remembered.']},
@@ -49459,6 +49465,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           if(!_reRel){lo=Math.min(lo,0);hi=Math.max(hi,0);}
           const pd=(hi-lo)*0.07,e0=lo-pd,e1=hi+pd;
           return vs.filter(v=>v<e0||v>e1).length;};
+        // on EXPLORE these two stand on the chart card's strip of selectors; the chart is built first and leaves them here
+        let _reHdZoom='',_reHdCol='';
         const _reZoomChip=(pts)=>{
           if(!pts||pts.length<8)return '';
           // HOW MANY ROWS ARE ACTUALLY OFF THE SCALE - not how many dots are on the chart.
@@ -49470,7 +49478,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             (P.x||[]).concat(P.y||[]).forEach(function(p){s[String(p&&p.nm)]=1;});
             return Object.keys(s).length;})();
           const would=_reZoomMid?0:Math.max(_reZoomWould(pts,'x'),_reZoomWould(pts,'y'));
-          if(!_reZoomMid&&!would)return '';
+          if(!_reZoomMid&&!would&&!_c2Exp)return '';   // the switch on the strip stays put when there is nothing to trim
           const why=_reZoomMid
             ? ('The scale is trimmed to the middle of the board: the outer 2% of the dots on each axis, at least one each side, are outside it. '
                +(off?(off+' dot'+(off===1?'':'s')+' sit off the scale right now, each ringed, and the line under the chart names them with their real figures. '):'')
@@ -49482,6 +49490,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             : ('The scale covers every dot drawn, so no dot is on an edge and no figure is hidden. Press this to trim the outer 2% of the dots on each axis instead, so a tight cluster can spread out - about '
                +would+' dot'+(would===1?'':'s')+' would then sit off the scale, ringed and named under the chart. '
                +'There is no log scale here on purpose: these axes carry negative numbers - a losing config, a drawdown read as a fall - and a log scale cannot place a negative number at all, so it would drop exactly the rows worth looking at.');
+          if(_c2Exp){_reHdZoom='<span data-rezoom="'+(_reZoomMid?'all':'mid')+'" class="rx-grp rx-grp-sw" role="switch" tabindex="0" aria-checked="'+(_reZoomMid?'true':'false')+'" title="'+_reEsc(why)+'"><span class="rx-lbl">ZOOM TO MIDDLE</span><span class="rx-sw'+(_reZoomMid?' on':'')+'"></span></span>';
+            return (_reZoomMid&&off)?('<span data-reoffn="'+off+'" title="'+_reEsc(why)+'" style="font-size:8px;color:var(--text4);cursor:help">'+off+' OFF SCALE</span>'):'';}
           return '<span data-rezoom="'+(_reZoomMid?'all':'mid')+'" title="'+_reEsc(why)+'" style="font-size:8px;cursor:pointer;text-decoration:underline;color:'
             +(_reZoomMid?'var(--text2)':'var(--text4)')+'">'+(_reZoomMid?('ZOOMED TO MIDDLE'+(off?(' \u00b7 '+off+' OFF SCALE'):'')+' \u00b7 SHOW FULL RANGE'):('ZOOM TO MIDDLE \u00b7 '+would+' WOULD GO OFF'))+'</span>';};
         // ── THE LEGEND UNDER THE MAIN SCATTER. It used to name the verdict shapes only, which
@@ -49521,11 +49531,12 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             .concat([['verdict','VERDICT']])
             .concat((_reItems||[]).some(it=>it.r&&it.r._rec)?[['where','WHERE IT RAN']]:[]);
           if(opts.length<2)return '';
+          const tips={family:'Colour every dot by the strategy family it belongs to. The verdict stays in the shape.',
+            verdict:'Colour every dot by its verdict - the same thing its shape already says. Use it when one family is on the chart and the colour has nothing to tell apart.',
+            where:'Colour every lane record by where it ran: the runner, a lane session, the local model lab or the box. The verdict stays in the shape.'};
+          if(_c2Exp){_reHdCol=_reCtl('','COLOUR','what the colour of a dot stands for',opts.map(o=>_reBtn('data-redotcol="'+o[0]+'"',o[1],m===o[0],tips[o[0]],_TONE.samp)).join(''),_TONE.samp);return '';}
           return '<span style="display:inline-flex;gap:5px;align-items:center;font-size:7px;color:var(--text5)">COLOUR'
-            +opts.map(o=>'<span data-redotcol="'+o[0]+'" title="'+_reEsc(
-                o[0]==='family'?'Colour every dot by the strategy family it belongs to. The verdict stays in the shape.'
-                :(o[0]==='verdict'?'Colour every dot by its verdict - the same thing its shape already says. Use it when one family is on the chart and the colour has nothing to tell apart.'
-                  :'Colour every lane record by where it ran: the runner, a lane session, the local model lab or the box. The verdict stays in the shape.'))
+            +opts.map(o=>'<span data-redotcol="'+o[0]+'" title="'+_reEsc(tips[o[0]])
               +'" style="cursor:pointer;font-size:8px;'+((m===o[0])?'color:var(--text2);font-weight:700':'color:var(--text4);text-decoration:underline')+'">'+o[1]+'</span>').join('')
             +'</span>';};
         const _reLegend=extra=>'<span style="display:inline-flex;gap:12px;flex-wrap:wrap;font-size:8px;color:var(--text5);align-items:center">'
@@ -53862,15 +53873,17 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         // w127: the chart's OWN settings sit on the chart - which drawing it is, and whether the
         //   points are plain dots or verdict shapes. Both were chips on the board bar above, where
         //   they read as filters on the whole board, which they never were.
-        const _reMarkChip='<span data-c2marks="1" title="'+_reEsc('DOTS draws every point the same shape and lets colour carry the verdict - easier to read when the chart is crowded, which it usually is. SHAPES gives each verdict its own outline as well, which helps on a sparse chart and for anyone who reads shape faster than colour.')+'" style="font-size:9px;font-weight:700;letter-spacing:.4px;padding:4px 9px;border-radius:6px;cursor:pointer;border:1px solid '
+        const _reMarkTip='DOTS draws every point the same shape and lets colour carry the verdict - easier to read when the chart is crowded, which it usually is. SHAPES gives each verdict its own outline as well, which helps on a sparse chart and for anyone who reads shape faster than colour.';
+        const _reMarkChip=_c2Exp?_reCtl('','MARKS',_reMarkTip,_reBtn('data-c2marks="dot"','DOTS',_reDots,_reMarkTip,_TONE.samp)+_reBtn('data-c2marks="shape"','SHAPES',!_reDots,_reMarkTip,_TONE.samp),_TONE.samp)
+          :'<span data-c2marks="1" title="'+_reEsc(_reMarkTip)+'" style="font-size:9px;font-weight:700;letter-spacing:.4px;padding:4px 9px;border-radius:6px;cursor:pointer;border:1px solid '
             +(_reDots?'var(--border);color:var(--text3)':'color-mix(in srgb,var(--blue) 55%,transparent);color:var(--blue)')+'">'+(_reDots?'DOTS':'SHAPES')+'</span>';
         const _reChartTile=tile(
             // owner 12-11: title, chart type, marks and both axes on ONE row
             '<div class="rx-tilehd'+(_reSplit?' rx-hdw':'')+'" style="display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:7px;min-width:0">'
             +'<span class="lbl" style="font-size:12px;letter-spacing:1.6px;color:var(--text2)">'
             +(_reLatOn?'LATTICE':(_reRadOn?'RADAR':(_reParOn?'PARALLEL COORDINATES':'SCATTER PLOT')))+'</span>'
-            +_reChartBtns+_reMarkChip
-            +((_reParOn||_reRadOn||_reLatOn)?'':(_rePreBtns+_reAxisBtns+_reXAxisBtns))+_reXpBtn('board')+'</div>'
+            +(_c2Exp?'<div class="rx-tblctl rx-cht">':'')+_reChartBtns+_reMarkChip
+            +((_reParOn||_reRadOn||_reLatOn)?'':(_rePreBtns+_reAxisBtns+_reXAxisBtns))+(_c2Exp?(_reHdCol+_reHdZoom+'</div>'):'')+_reXpBtn('board')+'</div>'
             // the two axis pickers sit ON the chart: they are its own questions, and nothing
             //   else on the page reads them.
             +_reSumNote
@@ -64336,7 +64349,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           document.addEventListener('pointercancel',fin,true);}
         const root=content.querySelector('[data-rexp]');
         if(!root){window._rxOpen=null;return;}
-        const ONE=/^(WHEN|MONTH|SOURCE|CHART|COMPARE FOR|VERTICAL AXIS|HORIZONTAL AXIS|PLOT FAILURES|MIN TRADES|RANGE|DATE|VIEW|COLUMNS|ORDER|SPLIT BY RUN|COMPARE ON)$/;
+        const ONE=/^(WHEN|MONTH|SOURCE|CHART|COMPARE FOR|VERTICAL AXIS|HORIZONTAL AXIS|PLOT FAILURES|MIN TRADES|RANGE|DATE|VIEW|COLUMNS|ORDER|SPLIT BY RUN|COMPARE ON|MARKS|COLOUR)$/;
         const sty=el=>String(el.getAttribute('style')||'');
         const isOpt=el=>el.tagName==='SPAN'&&/cursor:\s*pointer/.test(sty(el))&&[].some.call(el.attributes,a=>a.name.indexOf('data-')===0);
         const isOn=el=>/(^|;)\s*color:\s*var\(--text\)/.test(sty(el));
@@ -64344,7 +64357,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         // a shape-only option (the VERDICT marks) has no text: its name is the head of its own hover
         // SENTENCE CASE (owner 12-11, Board 2's look): plain words read in sentence case; a short code (IS, WF, LB, ROC, DD, R),
         //   a family tag (NOISE, ORB) and anything with a figure in it keep their capitals
-        const RXW=new Set('ALL TIME TODAY WK MO SELECT DISCOVERED DATE RAN ONE TABLE BY STUDY STUDIES KEY RESULT RATIOS AS PER YEAR SCATTER PARALLEL RADAR LATTICE DOTS FOUR NUMBERS SORTINO SHARPE CALMAR OFF ON CANDIDATES CLEAR FILTERS HOW TO READ CUSTOM EXPLORE OVERLAY RUNBOARD PICK RUNS FEATURES BOOKS LEADERBOARD NEWEST LOAD MORE TRADES WIN NET PROFIT FACTOR DRAWDOWN RANK BEST WORST TOP RAW TREE CHAMPION FAILED WORKS BUT FRAGILE BEAT IT AND HELD UP SHOW HIDE FULL RANGE MONTH ZOOM IN OUT OF THE A FOR STAGE'.split(' '));
+        const RXW=new Set('ALL TIME TODAY WK MO SELECT DISCOVERED DATE RAN ONE TABLE BY STUDY STUDIES KEY RESULT RATIOS AS PER YEAR SCATTER PARALLEL RADAR LATTICE DOTS FOUR NUMBERS SORTINO SHARPE CALMAR OFF ON CANDIDATES CLEAR FILTERS HOW TO READ CUSTOM EXPLORE OVERLAY RUNBOARD PICK RUNS FEATURES BOOKS LEADERBOARD NEWEST LOAD MORE TRADES WIN NET PROFIT FACTOR DRAWDOWN RANK BEST WORST TOP RAW TREE CHAMPION FAILED WORKS BUT FRAGILE BEAT IT AND HELD UP SHOW HIDE FULL RANGE MONTH ZOOM IN OUT OF THE A FOR STAGE SHAPES EDGE RISK QUALITY MONEY LEVERAGE LINE FAMILY VERDICT WHERE'.split(' '));
         window._rxNice=t=>{const w=String(t).split(/(\s+)/);let any=false;const o=w.map(x=>{if(RXW.has(x)){any=true;return x.toLowerCase();}return x;}).join('');
           if(!any)return t;const i=o.search(/[A-Za-z]/);return (i<0)?o:(o.slice(0,i)+o.charAt(i).toUpperCase()+o.slice(i+1));};
         const label=el=>window._rxNice(_rxLab0(el));
@@ -64417,7 +64430,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             box.style.display='none';box.parentNode.insertBefore(sw,box.nextSibling);g.classList.add('rx-grp-sw');
             sw.onclick=e=>{e.stopPropagation();proxy(lit?oOff:oOn,e);};return;}
           // owner 12-11: PROFIT STAGE, MIN TRADES and DATE are dropdowns, not option strips
-          // owner 12-25: on the table's strip and in the left panel everything with more than one choice is a dropdown; the chart card keeps its pills
+          // owner 12-25: on the strips of the table and the chart and in the left panel everything with more than one choice is a dropdown
           if(!g.closest('.rx-tblctl,[data-rexbar]')&&opts.length<=6&&labs.join('').length<=30&&!/^(PROFIT STAGE|MIN TRADES|DATE)$/.test(capKey)){
             const seg=document.createElement('span');seg.className='rx-seg';
             opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=labs[i];
@@ -64447,7 +64460,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         if(reopen)open(reopen,true);else if(window._rxOpen)window._rxOpen=null;
       })();
       content.querySelectorAll('[data-c2marks]').forEach(b=>{b.onclick=()=>{
-        savePref('resMarks',(APREF.resMarks==='shape')?'dot':'shape');renderApp();};});
+        const v=b.getAttribute('data-c2marks');savePref('resMarks',(v==='dot'||v==='shape')?v:((APREF.resMarks==='shape')?'dot':'shape'));renderApp();};});
       content.querySelectorAll('[data-c2heat]').forEach(b=>{b.onclick=()=>{
         savePref('c2Heat',!(APREF.c2Heat!==false));renderApp();};});
       content.querySelectorAll('[data-c2tbl]').forEach(b=>{b.onclick=()=>{
@@ -64954,7 +64967,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       //   than one tagged crown is read against. None of them changes a stored figure.
       content.querySelectorAll('[data-resrel]').forEach(b=>{b.onclick=()=>{savePref('resRel',b.dataset.resrel);renderApp();};});
       // ZOOM TO MIDDLE (owner 2026-10-28): 'mid' trims the axes, 'all' puts them back over every dot.
-      content.querySelectorAll('[data-rezoom]').forEach(b=>{b.onclick=()=>{savePref('resZoom',b.dataset.rezoom);renderApp();};});
+      content.querySelectorAll('[data-rezoom]').forEach(b=>{b.onclick=()=>{savePref('resZoom',b.dataset.rezoom);renderApp();};
+        if(b.getAttribute('role')==='switch')b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();b.click();}};});
       // what the dot colour codes (owner 2026-10-28): family, verdict or where it ran.
       content.querySelectorAll('[data-redotcol]').forEach(b=>{b.onclick=()=>{savePref('resDotCol',b.dataset.redotcol);renderApp();};});
       // STUDIES split: drag the bar between the chart and the tables to set the chart width.
