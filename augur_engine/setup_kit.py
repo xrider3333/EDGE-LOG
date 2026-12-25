@@ -14,7 +14,7 @@ Works on any bar size: bar length in minutes is derived from the median timestam
 SPEED. `prep()` does ONE Python loop over sessions (a few thousand for a 15-year 1-minute
 tape), each iteration a handful of vectorised numpy calls over that session's own bars --
 never a per-bar Python loop over the whole tape. The result is cached in-process (module
-cache, <= 2 entries) keyed by a cheap fingerprint of the frame (+ side, so a long run and
+cache, <= 2 entries) keyed by a fingerprint of every value of the frame (+ side, so a long run and
 its mirrored short run never collide). Knob-dependent rolling arrays (brk_n, eng_n,
 base_bars, trail_bars) are cached per (frame, knob value) in a small LRU so a knob sweep
 over the same frame does not recompute them every trial. The per-session signal search in
@@ -79,15 +79,34 @@ def _roll_cached(key, fn):
     return val
 
 
+_KEY_BLOCK = 1 << 16
+_KEY_W = np.arange(_KEY_BLOCK, dtype=np.uint64) * np.uint64(0x9E3779B97F4A7C15) | np.uint64(1)
+
+
+def all_values_key(a):
+    """One number over EVERY value of an array and its place: whole-number arithmetic on the raw bytes with odd
+    weights, so a change of a single value always changes it. The high half of each value is folded into the low
+    half first, because prices in quarter points have only zeros there and a shift of a whole stretch could cancel
+    out. For keys in memory, not for the disk."""
+    a = np.ascontiguousarray(a)
+    if a.dtype.itemsize != 8:
+        a = a.astype(float)
+    u = a.view(np.uint64)
+    r = []
+    for i in range(0, len(u), _KEY_BLOCK):
+        b = u[i:i + _KEY_BLOCK]
+        r.append(np.dot(b ^ (b >> np.uint64(32)), _KEY_W[:len(b)]))
+    r = np.array(r, dtype=np.uint64)
+    w = np.arange(1, 2 * len(r), 2, dtype=np.uint64) * np.uint64(0xD1342543DE82EF95)
+    return int(np.dot(r ^ (r >> np.uint64(32)), w))
+
+
 def fingerprint(o, h, l, c, side=1):
-    """(n, first ts, last ts, a few prices, a strided sum of closes, side). Cheap and
-    collision-resistant enough to key the prep()/rolling-array caches; `side` keeps a
-    long run and its inverted-array short mirror from ever sharing an entry."""
-    c = np.asarray(c, float)
-    n = len(c)
-    stride = max(1, n // 997)
-    s = float(np.sum(c[::stride]))
-    return (n, float(c[0]), float(c[n // 2]), float(c[-1]), s, int(side))
+    """(bar count, every open, high, low and close, side): the key of the prep()/rolling-array caches.
+    Until 2026-12-24 it held three closes and a sum of about 1,000 sampled closes. A price file repaired in
+    place then got the features of the old prices for as long as the process lived. `side` keeps a long run
+    and its inverted-array short mirror from ever sharing an entry."""
+    return (len(c),) + tuple(all_values_key(np.asarray(x, float)) for x in (o, h, l, c)) + (int(side),)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -240,10 +259,12 @@ def prep(opens, highs, lows, closes, volumes, index, side=1):
                          ("None" if index is None else len(index), n))
     v = None if volumes is None else np.asarray(volumes, float)
 
-    # volumes presence is part of the key: a frame first seen without volumes must never
-    # hand its all-NaN volume baseline to a later call that has them (silent no-trade)
+    # volumes, bar times and their clock are part of the key: a frame first seen without volumes, or
+    # with others, must never hand its volume baseline to a later call (silent no-trade)
     _count_seam_use()
-    fp = fingerprint(o, h, l, c, side) + (v is not None, _seam_key())
+    ix = pd.DatetimeIndex(index)
+    fp = fingerprint(o, h, l, c, side) + (None if v is None else all_values_key(v), all_values_key(ix.asi8),
+                                          str(ix.tz), _seam_key())
     hit = _prep_cache_get(fp)
     if hit is not None:
         return hit

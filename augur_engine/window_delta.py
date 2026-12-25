@@ -139,19 +139,10 @@ def _window_key(ctx: dict, params: dict) -> str:
 
 
 def _content_hash(arrays) -> str:
-    """A sha1 over the ACTUAL open/high/low/close/volume VALUES of a window --
-    deliberately STRONGER than data.py's own `arrays["fingerprint"]`, which by
-    design is only sha1(first_ts|last_ts|bar_count) of the sliced window (see
-    that module's docstring): built to catch a SLID window (new bars synced
-    under a blank date_to), it does NOT change if an already-covered
-    historical bar's PRICE is corrected in place without touching the row
-    count or the first/last timestamp. window_delta specifically straddles
-    that risk -- its entire purpose is reusing OLDER cached data across time,
-    so a silent revision to a bar inside the already-cached prefix is exactly
-    the failure mode a "when in doubt, miss" cache must not paper over. This
-    is used ONLY as window_delta's own prefix-integrity check (try_extend
-    below); it never touches or replaces data.py's fingerprint, which keeps
-    doing its own job (PR1's exact-hit key, PR3's memo key) unchanged."""
+    """A sha1 over the ACTUAL open/high/low/close/volume VALUES of a window. data.py's own
+    `arrays["fingerprint"]` covers them too since 2026-12-24 (before: first and last time and bar
+    count only), but it belongs to the window as loaded; this one is taken over any prefix of it.
+    Used ONLY as window_delta's own prefix-integrity check (try_extend below)."""
     h = hashlib.sha1()
     for k in ("open", "high", "low", "close", "volume"):
         v = arrays.get(k)

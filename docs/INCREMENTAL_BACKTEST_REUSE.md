@@ -127,8 +127,8 @@ A stale hit returns confidently-wrong numbers, which is worse than slow. Rules:
   only the compiled logic, so comment-only edits still hit — NOT for v1.)
 - **Engine change → miss.** Bump `ENGINE_CACHE_EPOCH` in `augur_engine` whenever the backtest
   math changes; it's in the key. The runner should log its epoch on boot.
-- **Data change → miss.** `data_fingerprint` = hash of (first ts, last ts, bar count) of the
-  *sliced* window. A master that auto-synced new bars changes the fingerprint for any window
+- **Data change → miss.** `data_fingerprint` = hash of every bar time, price and volume of the
+  *sliced* window (until 2026-12-24: first ts, last ts and bar count only). A master that auto-synced new bars changes the fingerprint for any window
   that now includes them → miss. (This is exactly the silent-slide bug class CLAUDE.md warns
   about — the fingerprint makes a slid window a cache MISS, not a false hit.)
 - **Cost/session change → miss** (both in the key).

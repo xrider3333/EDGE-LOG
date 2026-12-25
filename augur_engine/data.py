@@ -294,10 +294,18 @@ def load_master_arrays(master, date_from=None, date_to=None):
     # of actual bars once new data lands, and this fingerprint changes when that
     # happens even though date_from/date_to themselves didn't. Non-breaking: purely
     # an ADDED top-level key, every existing key is untouched.
+    # Since 2026-12-24 it also covers every bar time, price and volume of the window. Before, a bar corrected
+    # in place, or a back-adjusted history moved by a new contract switch, kept the fingerprint, and the
+    # saved trials (they survive a restart) answered with results of the old prices.
     n_bars = len(df.index)
     _first_ts = str(df.index[0]) if n_bars else ""
     _last_ts = str(df.index[-1]) if n_bars else ""
-    fingerprint = hashlib.sha1(f"{_first_ts}|{_last_ts}|{n_bars}".encode()).hexdigest()
+    _fp = hashlib.sha1(f"{_first_ts}|{_last_ts}|{n_bars}".encode())
+    _fp.update(np.ascontiguousarray(df["time"].values, dtype=np.int64))
+    for _k in ("open", "high", "low", "close", "volume"):
+        if _k in df.columns:
+            _fp.update(np.ascontiguousarray(df[_k].values, dtype=np.float64))
+    fingerprint = _fp.hexdigest()
     result = {
         "open":  df["open"].values.astype(float),
         "high":  df["high"].values.astype(float),

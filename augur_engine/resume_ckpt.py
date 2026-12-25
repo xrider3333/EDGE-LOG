@@ -72,7 +72,7 @@ def call_key(strategy, kw):
         if not path or not os.path.isfile(path):
             return None
         args = sorted((k, repr(v)) for k, v in kw.items() if k not in _IGNORED)
-        # the data the call actually reads: its window's fingerprint (first/last bar + bar count,
+        # the data the call actually reads: its window's fingerprint (every bar time, price and volume,
         # the trial cache's own), so a top-up past a PINNED end date keeps the key (11-02). Without
         # an end date the window grows with every top-up and the key changes, as it must.
         fp = _window_fp(m, kw.get("date_from"), kw.get("date_to"))
