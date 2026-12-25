@@ -194,7 +194,7 @@ def test_jump_to_trade_survives_phone_pane_switch():
     fn = HTML[i:HTML.index("try{mcSplits(one);}", i)]
     assert "const at=Date.now(),own=()=>(P.userAt||0)<at;" in fn
     assert "if(mcAlive()&&own()&&P.chart&&(P.bars||[]).length&&P.rT==null&&!MC.T)mcDraw(P,'latest');" in fn
-    assert "if(mcAlive()&&own()&&P.chart&&(P.bars||[]).length)mcRange(P,q.from+k,q.to+k);" in fn
+    assert "if(mcAlive()&&own()&&P.chart&&(P.bars||[]).length)mcRange(P,q.from+k,q.to+k,{n:q.n,from:q.from,to:q.to});" in fn
     j = HTML.index("const cnGo=async(id,xo)=>")
     go = HTML[j:HTML.index("const cnMenu=", j)]
     assert "mcRange(P,i-w/2,i+w/2);P.userAt=Date.now();" in go      # the jump stamps the view as moved

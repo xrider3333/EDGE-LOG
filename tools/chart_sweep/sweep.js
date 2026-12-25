@@ -35,7 +35,8 @@ T.sweepA=function(cfg){window._S={step:'start',r:{},eth:cfg.eth,tf:cfg.tf};const
         o.noEffect=o.noEffect.map(q=>done.has(q)?null:(V.indexOf(q)>=0?'NOT SHOWN ANYWHERE '+q:q)).filter(Boolean);}}
       return o;});
     await back();
-    await step('mx',async()=>{if(!T.matrix)await T.load('matrix');const o=await T.matrix(pi,{list:cfg.mx||null});return {cells:o.cells,tools:o.tools,fails:o.fails,skip:o.skipped,tvN:o.tv.length};});
+    await step('mx',async()=>{if(!T.matrix)await T.load('matrix');const P0=E('MC.P')[pi],small=P0.oc.clientWidth<300||P0.chEl.clientHeight<160,mx0=E('MC').max;if(small){E('MC').max=pi;E('mcLayApply')();await T.wait(900);}   // a chart of 229 x 109 px has no free spot between the handles of a shape
+      let o;try{o=await T.matrix(pi,{list:cfg.mx||null});}finally{if(small){E('MC').max=mx0;E('mcLayApply')();await T.wait(600);}}return {small:small,cells:o.cells,tools:o.tools,fails:o.fails,skip:o.skipped,tvN:o.tv.length};});
     await step('bar',async()=>{const o=await T.barSweep();delete o.tz;return o;});
     await step('lay',()=>T.laySweep(cfg.keys||['2','4','1']));
     await step('ovl',async()=>{const o={bad:[]};if(!T.ovl)await T.load('matrix');for(const k of ['1','4','16']){await T.laySweep([k]);await T.ready(90000);await T.wait(600);T.ovl().forEach(q=>o.bad.push('layout '+k+': '+q));}await T.laySweep([cfg.lay||'1']);return o;});
@@ -70,6 +71,7 @@ T.sweepA=function(cfg){window._S={step:'start',r:{},eth:cfg.eth,tf:cfg.tf};const
     await step('room',async()=>{const o=await T.roomRight();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('ndr',async()=>{await T.laySweep(['1']);E('mcAct')(0);const o=await T.newestDuringRead();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('last',async()=>{const o=await T.lastWins();if(o.n<11)o.bad.push('only '+o.n+' pairs');await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
+    await step('hid',async()=>{const o=await T.hiddenBack();if(o.n<12)o.bad.push('only '+o.n+' checks');await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('cmp',async()=>{const o=await T.cmpStep();if(o.n<3000)o.bad.push('only '+o.n+' checks');await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('wl',async()=>{const o=await T.wlStep();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('fresh',async()=>{const o=await T.freshStep();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});

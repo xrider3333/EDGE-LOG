@@ -93,3 +93,8 @@ of Volume Profile Session (read by no code) was cleared that way.
 
 `T.lastWins()` clicks two places in a row (range button, Go to, newest, interval, trade) while reads are slowed, and compares the end with the same
 two clicks made slowly. On 12-24 a Go to and a trade click still loading pulled the chart back after 5D (4 of 11 pairs).
+
+## A chart that was hidden (hidden.js, step hid)
+
+`T.hiddenBack()` hides a chart (neighbour maximised, smaller layout) and brings it back: same bars, same empty room, and an alert line made
+meanwhile does not ring for an older crossing. Holidays: `T.todayCmd` gives the page a 'today' copied from the last trading day, so no step skips.

@@ -514,3 +514,15 @@ def test_a_held_view_keeps_its_empty_room():
     dr = HTML[j:j + 14000]
     assert "mcRange(P,lr.from+k,lr.to+k,{n:nBars,from:lr.from,to:lr.to})" in dr
     assert "if(keep==='stay'&&lr){const k=first==null?0:Math.max(0,P.bars.findIndex(b=>b.time>=first));mcRange(P,lr.from+k,lr.to+k,{n:nBars" in dr
+
+
+def test_a_hidden_chart_does_not_ring_for_a_crossing_older_than_the_alert():
+    i = HTML.index("const mcAlHid=m=>{")
+    fn = HTML[i:HTML.index("\n", i)]
+    assert "Q.el.style.display==='none'&&mcMk(Q)===m)Q.alSig=null;" in fn
+    assert "const mcDSave=(m,noHist)=>{mcAlHid(m);" in HTML                       # a line made, moved or switched on again
+    assert HTML.count("mcAlHid(mcMk(P));mcSave();") == 2                          # a study alert made or switched on again
+
+
+def test_a_swapped_full_size_chart_keeps_its_empty_room():
+    assert "mcRange(P,q.from+k,q.to+k,{n:q.n,from:q.from,to:q.to});},80);" in HTML
