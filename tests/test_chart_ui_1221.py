@@ -149,7 +149,7 @@ def test_a_trade_with_no_bar_size_keeps_the_charts_bar_size():
 def test_previous_day_close_fetches_the_day_before():
     # sweep 12-21: a 10s chart opens on one day, so "Previous day close" drew nothing until 18:00 (no earlier close loaded).
     # The page now fetches the day before once per first loaded day; the line shows when it lands.
-    assert "if(pd==null&&n<1440&&S.pdc&&S.pdc!=='hidden'&&!P.endLo&&!P.busy&&!P.pend&&P.src&&P.src.more){const d0=Object.keys(P.days||{}).sort()[0];if(d0&&P.pdcD!==P.seq+':'+d0){P.pdcD=P.seq+':'+d0;mcMore(P);}}" in HTML
+    assert "if(pd==null&&n<1440&&((S.pdc&&S.pdc!=='hidden')||S.dayChg)&&!P.endLo&&!P.busy&&!P.pend&&P.src&&P.src.more){const d0=Object.keys(P.days||{}).sort()[0];if(d0&&P.pdcD!==P.seq+':'+d0){P.pdcD=P.seq+':'+d0;mcMore(P);}}" in HTML
     d = os.path.join(ROOT, 'tools', 'chart_sweep')
     assert 'no previous close line on this chart' in open(os.path.join(d, 'cond.js'), encoding='utf-8').read()
     # every control let go as "needs the right bars on screen" is checked on its own on bars where it must show
@@ -429,3 +429,19 @@ def test_a_trade_only_looked_at_is_not_kept_as_changed():
 def test_a_week_told_on_monday_does_not_silence_tuesday():
     assert "e:z?Math.min(e,bucket(z.t,1/60)+(P.rowSec||60)):e};" in HTML
     assert "(MC.P||[]).forEach(Q=>{Q.alSig=null;});};" in HTML            # a step back in replay starts every chart afresh
+
+
+def test_compare_line_ends_at_the_replay_time_and_covers_old_days():
+    i = HTML.index("const mcCmpDraw=P=>{")
+    fn = HTML[i:HTML.index("const mcCmpSig=", i)]
+    assert "agg(mcRtCut(P.cmp,Z.M,Z.rs,P.rT),Z.n):P.cmpB" in fn       # only what had closed by the replay time
+    assert "mcCmpFill(P,key)" in fn                                   # days the chart shows and the line does not
+    assert "M=mcRtCut(P.sym,P.M,P.rowSec,P.rT);P.bars=agg(M,n);" in HTML   # the chart itself uses the same rule
+    j = HTML.index("const mcCmpFill=async(P,key)=>{")
+    fill = HTML[j:HTML.index("const mcCmpLoad=", j)]
+    assert "if(!D[d])Z.no[d]=1;" in fill and "if(nx)Z.lo=f;" in fill   # a day the market does not have is asked once
+    assert "Date.now()-Z.err<30000" in fill                           # a failed read is not asked again at once
+
+
+def test_day_change_reads_the_day_before():
+    assert "((S.pdc&&S.pdc!=='hidden')||S.dayChg)&&!P.endLo" in HTML
