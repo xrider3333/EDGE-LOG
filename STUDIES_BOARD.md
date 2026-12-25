@@ -47,6 +47,20 @@ section of `index.html`, directly under the RUNBOARD data. **The renderer below 
 holds no data at all.** You add a study by appending one entry to the array. You never
 edit the renderer to add data.
 
+### 1A. Runs come by themselves - never add a registry row just to show a run (2026-12-24)
+
+Since 2026-10 the board also draws **one row per run document** (study key `runs`), built live from the run list, books
+included. A registry row that only repeats a run would put a second dot on the same run. The registry is for research
+notes: local sweeps, and studies that say something the run itself does not.
+
+- The run index (`meta/runs_index`) names every run. The newest 75, the starred, book and live runs load first;
+  `_oldRunsLoad` then reads all older ones from the PC store and joins them to EXPLORE's list only. It never reads
+  Firestore, so a phone still needs LOAD ALL.
+- Archived runs stay out until archived runs are switched on in Past Runs.
+- A run plots only where it saved both axis measures for the ticked stretch; the line under the chart counts the rest.
+- A fault found later goes in `RUN_VOID` (figures wrong: greyed, ranked last on every screen) or in `RUN_NOTE` (figures
+  readable, fault named: a tag on EXPLORE with the reason on hover, no grey, no rank change).
+
 ---
 
 ## 2. The controls at the top of the board

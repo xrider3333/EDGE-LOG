@@ -99,7 +99,7 @@ def jsonable(v):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--write', action='store_true', help='write the shards (otherwise a dry run)')
-    ap.add_argument('--limit', type=int, default=600, help='how many of the newest runs to index')
+    ap.add_argument('--limit', type=int, default=5000, help='how many of the newest runs to index')
     ap.add_argument('--full', action='store_true',
                     help='index every projected field instead of the slim set (measured: a shard every two runs)')
     args = ap.parse_args()
