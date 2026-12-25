@@ -5,8 +5,8 @@
 Checks <sha> out into a fresh detached worktree (so later commits in the shipped worktree cannot
 change what is tested), waits while tools/quiet.py says quiet, runs the pre-push test tiers there
 (tools/hook_tests.py prelock - the same tiers and stamps the hook uses), then removes it.
-When the push changed index.html it also runs the PAGE TESTS there (the 'index' gates of tools/wt.py, which
---fast skips), one after the other. A failure phones the owner (api/ntfy_push, high) and posts to MANAGER's inbox, so the lane fixes
+It also runs the PAGE TESTS there (the 'index' gates of tools/wt.py, which --fast skips) that have not yet run to
+their end on this index.html, one after the other, 30 minutes at most. A failure phones the owner (api/ntfy_push, high) and posts to MANAGER's inbox, so the lane fixes
 forward at once. Never raises; exit code = the tiers' (0 pass, 1 fail, 2 could not run).
 Launched detached by wt.py ship --fast; log C:/EdgeLog/post_push/<label>_<sha8>.log.
 """
@@ -340,7 +340,10 @@ def run_shards(tmp, shards, env, par, cap=CHECK_CAP_S, popen=subprocess.Popen, c
 # ------------------------------------------------------------------------------- THE PAGE TESTS
 # 2026-12-24 (MANAGER): `wt.py ship --fast` runs only the start-up test and the tiers here are pytest, so
 # nothing ran the page tests any more: PAPER, 1E and the statement import were red on main unseen.
-# They run here, one at a time (each starts its own headless Chrome), only when index.html changed.
+# They run here, one at a time (each starts its own headless Chrome), for every page they have not yet run on.
+PAGE_DONE = os.path.join(STATE, 'post_push_page_done.json')
+PAGE_BUDGET_S = 1800                  # no further page test starts after 30 minutes: the slot is one for all lanes
+PAGE_AGAIN_S = 60                     # a failed one is repeated a minute later, not on the same busy second
 PAGE_TOO_LONG = ('home', 'webull')    # over 5 minutes each on 12-24: named in the log, not started (no check over 5 minutes)
 _PAGE_PY = """
 import json, os, sys
@@ -350,20 +353,54 @@ print(json.dumps([[g.key, g.script, list(g.args), g.prefix] for g in wt.GATES if
 """
 
 
-def page_plan(tmp, base, sha, env=None):
-    """[[key, script, args, prefix]] of the page tests this push needs: none unless index.html differs
-    between base and sha. A plan that cannot be read raises - it must not look like 'nothing to do'."""
+def load_page_done(path=None):
+    """{test key: the mark of the page it last ran to its end on} - see page_plan."""
     import json
-    d = _git('diff', '--name-only', base, sha, '--', 'index.html', cwd=tmp)
-    if d.returncode != 0:
-        raise RuntimeError('page tests: cannot compare %s with %s: %s' % (base[:12], sha[:8], (d.stderr or '').strip()[:200]))
-    if not (d.stdout or '').strip():
-        return []
+    try:
+        with open(path or PAGE_DONE, encoding='utf-8') as fh:
+            d = json.load(fh)
+        return {str(k): str(v) for k, v in d.items()} if isinstance(d, dict) else {}
+    except Exception:
+        return {}                                      # unreadable = nothing counts as done: they run again
+
+
+def save_page_done(key, mark, path=None):
+    """One test ran to its end on this page. Atomic; the caller holds the one machine-wide slot."""
+    import json
+    path = path or PAGE_DONE
+    try:
+        d = load_page_done(path)
+        d[key] = mark
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        tmp = path + '.%d.tmp' % os.getpid()
+        with open(tmp, 'w', encoding='utf-8') as fh:
+            json.dump(d, fh, indent=0, sort_keys=True)
+        os.replace(tmp, path)
+    except Exception as e:
+        log('page test mark not saved: %s' % e)
+
+
+def page_plan(tmp, sha, env=None, done=None):
+    """[[key, script, args, prefix, mark]] of the page tests this machine still owes the page in <sha>.
+    mark = the git blobs of index.html and of the test's own script; a test is owed until it ran to its end on
+    exactly that mark. The push's own base says nothing here: a run that was cut, skipped or out of time leaves
+    its tests owed, and the next push of any lane runs them, also one that changes no page file.
+    A plan that cannot be read raises - it must not look like 'nothing to do'."""
+    import json
+    done = load_page_done() if done is None else done
+
+    def blob(path):
+        r = _git('rev-parse', '%s:%s' % (sha, path), cwd=tmp)
+        if r.returncode != 0 or not (r.stdout or '').strip():
+            raise RuntimeError('page tests: no %s in %s: %s' % (path, sha[:8], (r.stderr or '').strip()[:200]))
+        return r.stdout.strip()
+    page = blob('index.html')
     r = subprocess.run([sys.executable, '-c', _PAGE_PY], cwd=tmp, env=env, capture_output=True,
                        text=True, encoding='utf-8', errors='replace', timeout=60)
     if r.returncode != 0:
         raise RuntimeError('page tests: the list in tools/wt.py cannot be read: ' + (r.stderr or '')[-300:])
-    plan = json.loads(r.stdout.strip().splitlines()[-1])
+    plan = [g + [page + ':' + blob(g[1])] for g in json.loads(r.stdout.strip().splitlines()[-1])]
+    plan = [g for g in plan if done.get(g[0]) != g[4]]
     out = [g[0] for g in plan if g[0] in PAGE_TOO_LONG]
     if out:
         log('page tests NOT run, each needs more than 5 minutes: ' + ', '.join(out))
@@ -385,25 +422,56 @@ def run_page_test(tmp, script, args, env, cap=CHECK_CAP_S, kill=None):
         return rc, fh.read()
 
 
-def page_tests(tmp, plan, env, run=run_page_test):
+def page_tests(tmp, plan, env, run=run_page_test, budget=PAGE_BUDGET_S, clock=time.time, sleep=time.sleep, mark_done=None):
     """Run the plan one by one. Every test speaks 0 pass / 1 fail / 2 no verdict; any other exit is a crash = fail.
-    A fail is repeated once (a busy PC can make one fail) and counts only when it fails twice. Killed at the cap or
-    no verdict = SLOW / NONE: logged, no alarm. Exit 0 without the test's own verdict line is no pass either.
-    -> [(key, 'pass' | 'fail' | 'SLOW' | 'NONE', the lines that say why)]"""
-    out = []
-    for key, script, args, prefix in plan:
+    A fail is repeated once, a minute later (a busy PC can make one fail), and counts only when it fails twice.
+    Killed at the cap or no verdict = SLOW / NONE; after a first fail the words say so. Exit 0 without the test's own
+    verdict line is no pass either. After `budget` seconds no further test starts: LATE, still owed to this page.
+    Ran to its end (pass / fail / SLOW) -> mark_done(key, mark); NONE and LATE stay owed.
+    -> [(key, 'pass' | 'fail' | 'SLOW' | 'NONE' | 'LATE', the lines that say why)]"""
+    out, start = [], clock()
+    for key, script, args, prefix, mark in plan:
+        if clock() - start >= budget:
+            out.append((key, 'LATE', 'not started: the %d minutes for the page tests were used up' % (budget // 60)))
+            continue
         for go in (1, 2):
-            t0 = time.time()
+            t0 = clock()
             rc, txt = run(tmp, script, args, env)
             lines = [ln for ln in (txt or '').splitlines() if ln.strip()]
             said = [i for i, ln in enumerate(lines) if ln.startswith(prefix)] if prefix else ([0] if lines else [])
             st = 'SLOW' if rc is None else 'NONE' if rc == 2 or (rc == 0 and not said) else 'pass' if rc == 0 else 'fail'
-            log('page test %s: %s in %.0f s%s' % (key, st, time.time() - t0, ' (second try)' if go == 2 else ''))
-            if st != 'fail':
+            log('page test %s: %s in %.0f s%s' % (key, st, clock() - t0, ' (second try)' if go == 2 else ''))
+            if st != 'fail' or go == 2:
                 break
+            sleep(PAGE_AGAIN_S)
         why = lines[said[-1]:][:6] if said and st == 'fail' and prefix else lines[-6:]
+        if go == 2 and st in ('SLOW', 'NONE'):
+            why = ['the first try FAILED, the second gave no verdict'] + why
         out.append((key, st, '' if st == 'pass' else '\n'.join(ln[:300] for ln in why)))
+        if mark_done and st in ('pass', 'fail', 'SLOW'):
+            mark_done(key, mark)
     return out
+
+
+def tell_open(label, sha, page, root, post=None):
+    """One line to MANAGER's inbox, no phone: page tests that ended without a pass and without a fail.
+    A test that grows past the cap must not disappear in a log."""
+    odd = [(key, st, why) for key, st, why in page if st in ('SLOW', 'NONE', 'LATE')]
+    if not odd:
+        return None
+    word = {'SLOW': 'killed at %d s, make it faster' % CHECK_CAP_S, 'NONE': 'no verdict, runs again after the next push',
+            'LATE': 'not started, time used up, runs after the next push'}
+    note = 'page tests without a verdict after push %s (%s): %s' % (sha[:8], label, '; '.join(
+        '%s %s (%s%s)' % (key, st, word[st], ', the first try FAILED' if why.startswith('the first try FAILED') else '')
+        for key, st, why in odd))
+    log(note)
+    post = post or (lambda n: subprocess.run([sys.executable, os.path.join(root, 'tools', 'chat_inbox.py'), 'post',
+                                              '--from', 'TBIS', 'MANAGER', n], capture_output=True, timeout=60))
+    try:
+        post(note[:1500])
+    except Exception as e:
+        log('inbox post failed: %s: %s' % (type(e).__name__, e))
+    return note
 
 
 def lane_file(label):
@@ -503,16 +571,27 @@ def main(argv=None):
                 pass
         rc = 1 if bad else 0
         try:
-            page = page_tests(tmp, page_plan(tmp, env['EDGELOG_DIFF_BASE'], a.sha, env), env)
+            plan = page_plan(tmp, a.sha, env)
+            if plan:
+                log('page tests owed to this page: ' + ', '.join(g[0] for g in plan))
+                try:                                   # the shards may have taken an hour: ask again
+                    import quiet as quiet_mode
+                    quiet_mode.wait_while_quiet('page tests', log=log)
+                except Exception as e:
+                    log('quiet check skipped: %s' % e)
+            page = page_tests(tmp, plan, env, mark_done=save_page_done)
         except Exception as e:                         # its own guard: a failed shard's words stay in `out`
             page = [('list', 'fail', '%s: %s' % (type(e).__name__, e))]
         for key, st, why in page:
             if st != 'pass':
                 log('page test %s: %s\n%s' % (key, st, why))
+        tell_open(label, a.sha, page, a.worktree)
         red = [(key, why) for key, st, why in page if st == 'fail']
         if red:
             rc = 1
+            same = _git('diff', '--quiet', env['EDGELOG_DIFF_BASE'], a.sha, '--', 'index.html', cwd=tmp).returncode == 0
             out += ''.join('\n[page test %s] %s' % (key, why[:400]) for key, why in red)
+            out += '\n(this push left index.html alone: an earlier push changed it)' if same else ''
     except Exception as e:
         out, rc = '%s: %s' % (type(e).__name__, e), 2
     log('shards exit %s in %.0f s' % (rc, time.time() - t0))

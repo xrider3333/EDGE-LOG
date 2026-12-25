@@ -1325,12 +1325,14 @@ svg rect[data-hmc]:hover{stroke:rgba(255,255,255,.75);stroke-width:1.2px}[data-s
 .lg-calm-d.flat{box-shadow:inset 0 0 0 1px var(--text5)}
 .lg-calm-d.today{outline:1px solid var(--text3);outline-offset:1px}
 .lg-calm-d.cav{background-image:repeating-linear-gradient(135deg,transparent 0 2px,color-mix(in srgb,var(--yellow) 45%,transparent) 2px 3px)}
-.lg-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(0,1.15fr);gap:3px}
+.lg-cal-grid{container-type:inline-size;display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) minmax(0,1.15fr);gap:3px}
 .lg-cal-dow{text-align:center;font-size:9px;color:var(--text5);letter-spacing:1px;padding:2px 0}
 .lg-cal-dow.wk{border-left:1px solid var(--border2)}
 .lg-cal-day{position:relative;min-height:50px;border-radius:6px;border:1px solid transparent;padding:4px 1px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:transparent;color:var(--text5);font-family:inherit;min-width:0;overflow:hidden}
 .lg-cal-day .d{font-size:10px;line-height:1}
-.lg-cal-day .m{font-size:11px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* a day amount never runs out of its cell: --n = its number of signs (ledgerCalAmt), so only a long one in a narrow column gets smaller */
+.lg-cal-day .m{--cal-fit:calc((12.27cqi - 5.6px)/(var(--n,8)*.56))}
+.lg-cal-day .m{font-size:min(11px,var(--cal-fit));line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lg-cal-day .n{font-size:9px;line-height:1;color:var(--text5)}
 button.lg-cal-day{cursor:pointer}
 button.lg-cal-day:hover{border-color:var(--text5)}
@@ -1568,7 +1570,7 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
   .lg-cal-panel{padding:12px 10px}
   .lg-cal-day{min-height:42px}
   .lg-cal-day .n{display:none}
-  .lg-cal-day .m{font-size:10px}
+  .lg-cal-day .m{font-size:min(10px,var(--cal-fit))}
   .lg-cal-sum{margin-left:0;flex-basis:100%}
 }
 @media (max-width:740px){
@@ -2171,7 +2173,7 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
 .lg-uni .lg-chart-row .lg-pills{gap:0}.lg-uni .lg-chart-row .lg-pills button{padding-bottom:0}
 .lg-uni [data-hmsec="chart"],.lg-uni .qb-chart-wrap,.lg-uni [data-p2sec="chart"],.lg-uni .lg-cal-panel{background:var(--uc-card);border-radius:12px;padding:12px 14px;box-sizing:border-box}
 .lg-uni .lg-tl-table td{padding-top:6px;padding-bottom:6px}
-.lg-uni .lg-cal-day{min-height:46px}.lg-uni .lg-cal-day .d{font-size:9px}.lg-uni .lg-cal-day .m{font-size:10px}.lg-uni .lg-cal-day .n{font-size:8.5px}
+.lg-uni .lg-cal-day{min-height:46px}.lg-uni .lg-cal-day .d{font-size:9px}.lg-uni .lg-cal-day .m{font-size:min(10px,var(--cal-fit))}.lg-uni .lg-cal-day .n{font-size:8.5px}
 /* COMPACT LEDGER (owner GO 11-23, options A + B): Settings > APPEARANCE > COMPACT, or the C | N switch on the chart row, sets data-density on <html>.
    NORMAL is untouched - every value below sits under [data-density="compact"], and a phone (under 741 px) keeps its tap-sized rows and controls. */
 :root{--lg-chart-h:260px;--lg-real-h:330px}
@@ -2179,7 +2181,7 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
 .lg-dens{flex:none}
 .lg-dens button{min-width:24px;padding:0 7px!important;letter-spacing:0!important}
 /* a phone keeps its rows as they are and reaches COMPACT through Settings: a 2-letter switch cannot be a 40 px tap target without growing the row */
-@media (max-width:600px){.lg-dens{display:none!important}}
+@media (max-width:600px){.hm-mode.lg-dens.lg-dens{display:none!important}}
 [data-density="compact"] .lg-uni .qb-chart-wrap,[data-density="compact"] .lg-uni [data-p2sec="chart"]{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:10px}
 [data-density="compact"] .lg-uni .qb-chart-wrap>*,[data-density="compact"] .lg-uni [data-p2sec="chart"]>*{flex:0 0 100%;min-width:0}
 [data-density="compact"] .lg-uni .qb-chart-wrap>.lgv-bar,[data-density="compact"] .lg-uni [data-p2sec="chart"]>.lgv-bar{flex:0 1 auto;margin:0 0 4px}
@@ -2903,7 +2905,9 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'98.49',date:'2026-12-24',notes:['CHART empty room at the right or left of the bars stays when a study is switched, the chart redraws or older days come in. Before, more than 7 empty bars were cut and the chart jumped back; the same in replay when it starts or steps back. The setting Save chart left edge position now also keeps the edge near the newest bars.','CHART a study switched while older days are still being read in the background no longer throws the chart back in time.']},
+const CHANGELOG=[{v:'98.47',date:'2026-12-24',notes:['LEDGER NT8 PAPER: the name of a leg now ends in the same set number everywhere on the page (the strategy list still showed the old grid row).','LEDGER calendar: a long day amount no longer runs out of its cell at 1100 to 1440 px and on a phone, its text gets a little smaller instead.','LEDGER on a phone: the C | N density switch is hidden, as planned; Settings has it.','LEDGER charts: the words on the ALL button say thick line = the whole account, thin line = each strategy. They still said dotted, no line is dotted any more.']},
+{v:'98.44',date:'2026-12-24',notes:['IMPORT, NinjaTrader cash file: its fees now go only to futures trades of the account named in the file, shared by contracts. Before, every trade of that day got an equal share, also stocks and trades of another account. A trade with a fee of its own keeps it.','IMPORT, NinjaTrader cash file: when the file names no account, or a futures trade of the day has none, no fee is changed and the import says so.']},
+{v:'98.49',date:'2026-12-24',notes:['CHART empty room at the right or left of the bars stays when a study is switched, the chart redraws or older days come in. Before, more than 7 empty bars were cut and the chart jumped back; the same in replay when it starts or steps back. The setting Save chart left edge position now also keeps the edge near the newest bars.','CHART a study switched while older days are still being read in the background no longer throws the chart back in time.']},
 {v:'98.48',date:'2026-12-24',notes:['COMPARE > EXPLORE: every finished run is on the board by itself now. Before, only the newest 75 runs (and starred, book and live ones) were loaded, so older runs left the board until LOAD ALL was clicked. The older ones come from the PC a moment after the first picture; on a phone LOAD ALL stays.','EXPLORE: runs with a known fault say so on their row: order rule looks ahead, no working stop, wrong switch day. Four more TTM runs are marked VOID (#352, #353, #364, #368).']},
 {v:'98.46',date:'2026-12-24',notes:['IMPORT, NinjaTrader cash file: when a day in the file has fees but your journal has no futures trade of that account dated that day, the result now names the account and the day. The fees are kept and used when such trades are imported. Before, they were kept without a word.']},
 {v:'98.45',date:'2026-12-24',notes:['CHART bar replay with your trades: a trade shows only once the replay clock has reached it, and its exit and result only once it is closed. Before, a 1h chart showed both arrows and the result up to an hour early, and the Exit price line was there from the entry on every bar size. The same goes for the trade bar on top, the best and worst price (MFE / MAE) and later stop or target moves of the trade in focus.','CHART bar replay with notes: a note of a later minute no longer shows on the bar still running.','CHART the newest-bar button pressed while an older day, a trade or a note is still loading: the chart stays on the newest bars. Before, it went to the old day once that had loaded.']},
@@ -5386,6 +5390,7 @@ function ledgerCavFixesLoad(){
 ledgerCavFixesLoad();
 // o = {id, month 'YYYY-MM', days (ledgerCalDays), caveats {date: reason}, cavFixed {date: 1} (every caveat of that day fixed: blue hatch),
 //      open, note, after (html under the calendar, inside the open panel)}
+function ledgerCalAmt(v){const t=ledgerShortMoney(v);return '<span class="m" style="--n:'+t.length+'">'+t+'</span>';}   // .m reads --n: the text shrinks until it fits the cell
 function ledgerCalendarHtml(o){
   o=o||{};const id=o.id||'lg',days=o.days||{},cav=o.caveats||{},cfx=o.cavFixed||{},open=!!(o.open||o.bare);
   const ms=ledgerCalMonths(days),mo=o.month||ledgerCalPick(days),y=+mo.slice(0,4),m=+mo.slice(5,7);
@@ -5416,16 +5421,16 @@ function ledgerCalendarHtml(o){
         if(oc){wv+=oc.v;wn+=oc.n;wd++;}
         const olbl=_lgDateLbl(ods)+': '+(oc?ledgerSigned(oc.v)+', '+oc.n+' trade'+(oc.n===1?'':'s'):'no trades')+' (other month, counts in this week)';
         cells+='<div class="lg-cal-day oth'+(oc?(Math.abs(oc.v)<0.005?' flat':(oc.v>0?' up':' down')):'')+'" data-lgcaloth="'+ods+'" title="'+olbl.replace(/"/g,'&quot;')+'"><span class="d">'+od.getUTCDate()+'</span>'
-          +(oc?'<span class="m">'+ledgerShortMoney(oc.v)+'</span><span class="n">'+oc.n+' tr</span>':'')+'</div>';return;}
+          +(oc?ledgerCalAmt(oc.v)+'<span class="n">'+oc.n+' tr</span>':'')+'</div>';return;}
       const ds=mo+'-'+String(d).padStart(2,'0'),c=days[ds],why=cav[ds];
       const cls='lg-cal-day'+(c?(Math.abs(c.v)<0.005?' flat':(c.v>0?' up':' down')):'')+(ds===today?' today':'')+(why?(cfx[ds]?' cav fix':' cav'):'');
       const lbl=_lgDateLbl(ds)+': '+(c?ledgerSigned(c.v)+', '+c.n+' trade'+(c.n===1?'':'s')+((c.w+c.l)?', '+c.w+' won':''):'no trades')+(why?' - '+why:'');
-      const inner='<span class="d">'+d+'</span>'+(c?'<span class="m">'+ledgerShortMoney(c.v)+'</span><span class="n">'+c.n+' tr</span>':'');
+      const inner='<span class="d">'+d+'</span>'+(c?ledgerCalAmt(c.v)+'<span class="n">'+c.n+' tr</span>':'');
       if(c){wv+=c.v;wn+=c.n;wd++;cells+='<button type="button" class="'+cls+'" data-lgcalday="'+ds+'" title="'+lbl.replace(/"/g,'&quot;')+'" aria-label="'+lbl.replace(/"/g,'&quot;')+'">'+inner+'</button>';}
       else cells+='<div class="'+cls+'" title="'+lbl.replace(/"/g,'&quot;')+'">'+inner+'</div>';
     });
     // a week with no trades stays empty - no trades is not a flat week
-    cells+=wd?'<div class="lg-cal-day lg-cal-wk '+(Math.abs(wv)<0.005?'flat':(wv>0?'up':'down'))+'" style="background:none;border-color:transparent" title="week: '+ledgerSigned(wv)+', '+wn+' trade'+(wn===1?'':'s')+'"><span class="d">WK</span><span class="m">'+ledgerShortMoney(wv)+'</span><span class="n">'+wn+' tr</span></div>'
+    cells+=wd?'<div class="lg-cal-day lg-cal-wk '+(Math.abs(wv)<0.005?'flat':(wv>0?'up':'down'))+'" style="background:none;border-color:transparent" title="week: '+ledgerSigned(wv)+', '+wn+' trade'+(wn===1?'':'s')+'"><span class="d">WK</span>'+ledgerCalAmt(wv)+'<span class="n">'+wn+' tr</span></div>'
       :'<div class="lg-cal-day lg-cal-wk"></div>';
   }
   const i=ms.indexOf(mo),atFirst=i<=0,atLast=i<0||i>=ms.length-1;
@@ -58117,12 +58122,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // owner 11-25 (point 3): ONE control row above the chart - VIEW | SIZING | range pills | chart toggles | density
           const qbCtlRow='';   // the controls ride in the chart row itself (owner 11-25: ONE row)
           // board 209 (owner 12-01): the 'Cumulative P&L since ...' line is gone - the start date and what the lines mean sit in the ALL pill's hover
-          const qbAllTip=()=>'All trades since '+String(naS(QE.live_from)).replace(/<[^>]*>/g,'')+' (the first paper trade). Solid line = account equity (closed + open); dotted = each strategy (closed'+(posCount>0?', plus its open lots':'')+').';
+          const qbAllTip=()=>'All trades since '+String(naS(QE.live_from)).replace(/<[^>]*>/g,'')+' (the first paper trade). Thick line = account equity (closed + open); thin line = each strategy (closed'+(posCount>0?', plus its open lots':'')+').';
           const qbChartRow=(leg,capHtml)=>'<div class="lg-chart-row qbx-ctl-row">'+_lgvBarQb+'<div class="qbx-range-row">'+ledgerRangePillsHtml(qbRange,'data-qbrange',null,{ALL:qbAllTip()})+'</div>'+ledgerChartOptsHtml('qb')+(leg?'<div class="lg-legend-slot" id="qb-lg-legend"></div>':'')
             +'</div>';
           const qbRangeCap=(qbRange&&qbRange!=='ALL')?('Cumulative P&amp;L, '+qbRangeWord):('Cumulative P&amp;L since '+naS(QE.live_from));
           const qbRangeCapFull=((qbRange&&qbRange!=='ALL')?('Cumulative P&L, '+qbRangeWord+', counted from the start of the range'):('Cumulative P&L since '+naS(QE.live_from)))
-            +' \u00b7 solid = account equity (closed + open) \u00b7 dotted = each strategy (closed'+(posCount>0?', plus its open lots where it holds some':'')+')';
+            +' \u00b7 thick line = account equity (closed + open) \u00b7 thin line = each strategy (closed'+(posCount>0?', plus its open lots where it holds some':'')+')';
           const qbCapHelp=extra=>'<span class="lg-help" data-qbcaphelp title="'+String(qbRangeCapFull+(extra||'')).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')+'">?</span>';
           if(!qbRangeTrades.length){
             window._qbLgChart=null;
@@ -60582,11 +60587,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       // LEDGER step 12: the chart and, under it, the shared chart foot with what the lines mean (it used to ride on the pills row)
       // owner 10-31 ('clean this up', same as Webull): one short caption with the full words behind a ? hover; the range pills share one
       // line with the legend UNDER the chart (.lg-chart-row), so _rhTabs is built here, before the chart html that holds it
-      const _rhTabs='<div class="p2ctl" data-p2range data-p2sec="pills">'+ledgerRangePillsHtml(_pcw,'data-pcwin',null,{ALL:'All trades'+(_allDates.length?(' since '+_allDates[0]):'')+'. Solid line = all book legs; dotted = each strategy; hatched = a day with a data caveat (amber = cause open, blue = fixed).'})+'</div>';
+      const _rhTabs='<div class="p2ctl" data-p2range data-p2sec="pills">'+ledgerRangePillsHtml(_pcw,'data-pcwin',null,{ALL:'All trades'+(_allDates.length?(' since '+_allDates[0]):'')+'. Thick line = all book legs; thin line = each strategy; hatched = a day with a data caveat (amber = cause open, blue = fixed).'})+'</div>';
       // owner 10-31 18:00: the caption + ? ride at the right end of the chart's own row (pills, legend, caption) - no separate chart foot
       const _rhFoot='';   // board 209 (owner 12-01): the caption line is gone; its words are in the ALL pill hover
       const _rhFootOld='<div class="lg-chart-foot lg-chart-rowcap" data-lgchartfoot="p2"><span class="lg-chart-cap"><span class="p2rhkey">Cumulative P&amp;L, '+(LEDGER_RANGE_LABEL[_pcw]||_pcw)+'</span>'
-        +'<span class="lg-help" data-p2caphelp title="solid line = all book legs \u00b7 dotted = each strategy \u00b7 hatched = a day with a data caveat (a roll-splice trade or a look-ahead ORB trade; hover the column to see which) \u00b7 amber hatch = cause still open, blue hatch = cause fixed \u00b7 hover the chart to scrub">?</span></span></div>';
+        +'<span class="lg-help" data-p2caphelp title="thick line = all book legs \u00b7 thin line = each strategy \u00b7 hatched = a day with a data caveat (a roll-splice trade or a look-ahead ORB trade; hover the column to see which) \u00b7 amber hatch = cause still open, blue hatch = cause fixed \u00b7 hover the chart to scrub">?</span></span></div>';
       // v91.81: the VIEW + SIZING bar at the top of the chart card
       const _lgvSizeTipP2=_lgvSizedP2?('Start '+ledgerMoney(_lgvSizedP2.start)+' (the NT8 % base) compounding on closed trades, 0.1 NQ steps, 10 NQ cap. '
           +_lgvSizedP2.riskN+' of '+_lgvSizedP2.n+' trades logged a stop and are risk-sized (risk = entry to initial stop); '+_lgvSizedP2.fixN+' have no stop: no stop, fixed size (as traded'
@@ -62563,7 +62568,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // switch. The label's variant tag (' · RAW', ' · SIZE TILT'), the model word and the open / equity lines moved into the row hover and the
           // detail a row tap opens (the Set / Market rows there already carry them).
           // v91.91 ONE LABEL (owner 11-22): FAMILY #RUN.CFG MODE, all visible ('ORB #234.1 raw'); the run.set is the report link
-          const _runShort=n=>'<span class="qbx-runlink" data-p2runlink="'+n+'"'+(_cell!=null?(' data-p2cell="'+_cell+'"'):'')+' role="link" tabindex="0" title="open run #'+n+'\u2019s report">'+window.cfgIdText({run:n,cell:_cell})+'</span>';
+          const _runShort=n=>'<span class="qbx-runlink" data-p2runlink="'+n+'"'+(_cell!=null?(' data-p2cell="'+_cell+'"'):'')+' role="link" tabindex="0" title="open run #'+n+'\u2019s report">'+window.cfgIdText({run:n,cell:window.cfgPaperCell(n,_cell,_variant,_how).c})+'</span>';
           const _lblRaw=String(def.label||label||name),_lblRun=(/#(\d+)/.exec(_lblRaw)||/#(\d+)/.exec(String(label||''))||[])[1]||_srcRun;
           const _lblRunN=(_inl&&_inl.run!=null)?String(_inl.run):_lblRun,_lblMode=window.ledgerModeWord(_variant,_lblRaw);
           const _lblHtml1=_pnX(window.ledgerFamWord(_lblRaw))+(_lblRunN?(' '+_runShort(_lblRunN)+(_cell==null?' <span class="qbx-vrt" data-p2set="none">set ?</span>':'')):'')

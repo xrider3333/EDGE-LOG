@@ -1704,6 +1704,17 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
         r.flagPanel=(nm==='flag-paper2')?{nodes:d.querySelectorAll('.lg-panel,.lg-panel-layer').length,id:w._ntPanelId==null?null:String(w._ntPanelId),frames:d.querySelectorAll('[data-lglist-frame]').length}:null;
         r.tlint=null;
         if(nm==='paper2'||nm==='other-on'){try{r.tlint=tlInteract(d,w,nm);}catch(e){r.tlint={err:String(e&&e.stack?e.stack:e)};}}
+        // 12-24: the longest day amounts in every calendar cell, at the laptop widths and on a phone (the frame gets its own width back)
+        r.calFit=null;
+        if(nm==='wid-1366-list'){try{
+          var cf0=fr.style.width;r.calFit=[];
+          [375,1100,1200,1280,1366,1440,1536,1690].forEach(function(px){fr.style.width=px+'px';void fr.offsetWidth;void d.documentElement.offsetWidth;
+            [].forEach.call(d.querySelectorAll('.lg-cal[data-lgcal="p2"] .lg-cal-day'),function(c){var m0=c.querySelector('.m');if(!m0||!c.offsetParent)return;
+              [-999.99,888.88,-888800,9999,-88.88,5].forEach(function(v){var b=d.createElement('div');b.innerHTML=w.eval('ledgerCalAmt('+v+')');var m=b.firstChild;c.replaceChild(m,c.querySelector('.m'));
+                r.calFit.push([px,m.textContent,Math.round(10*m.getBoundingClientRect().width)/10,c.clientWidth,parseFloat(w.getComputedStyle(m).fontSize)]);});
+              c.replaceChild(m0,c.querySelector('.m'));});});
+          fr.style.width=cf0;void fr.offsetWidth;void d.documentElement.offsetWidth;
+        }catch(e){r.calFit={err:String(e&&e.stack?e.stack:e)};}}
         // LEDGER step 9: the panel at this width (the width sweep), then the panel cases
         r.pw=null;
         if(cfg.width){try{r.pw=panelAtWidth(d,w);}catch(e){r.pw={err:String(e&&e.stack?e.stack:e)};}}
@@ -3819,6 +3830,18 @@ def run(alt_index=None, timeout=300):
     _ss = (cases.get('w1100') or {}).get('sideSticky')
     if not _ss or 'sticky' in _ss or 'fixed' in _ss:
         fails.append('w1100: the strategy list panel is sticky or missing at 1100 px (%r)' % _ss)
+    # 12-24: no day amount of the calendar is cut off (cells hide what runs over), and the text stays readable
+    cf_ = (cases.get('wid-1366-list') or {}).get('calFit')
+    if not isinstance(cf_, list) or len(set(x[0] for x in cf_)) != 8:
+        fails.append('calendar: the day amounts were not measured at all 8 widths (%r)' % (str(cf_)[:200],))
+    else:
+        cut_ = [x for x in cf_ if x[2] > x[3] - 1]
+        if cut_:
+            fails.append('calendar: a day amount is wider than its cell at %s px (%s is %s px wide in %s px)'
+                         % (', '.join(str(v) for v in sorted(set(x[0] for x in cut_))), cut_[0][1], cut_[0][2], cut_[0][3]))
+        tiny_ = [x for x in cf_ if x[4] < 7]
+        if tiny_:
+            fails.append('calendar: a day amount is only %s px tall at %s px' % (min(x[4] for x in tiny_), tiny_[0][0]))
     # the PAGE never scrolls sideways, at any width, in either view: absolute (scrollWidth <= innerWidth, no tolerance) at a phone, just
     # past the phone cut, the middle of the stacked page, the first laptop widths and a normal laptop
     for w_px in WIDTHS:
@@ -5739,6 +5762,11 @@ MUTANTS = [
      'side:r=>r.type?\'<span class="lg-side \'+(r.type===\'LONG\'?\'long\':\'short\')+\'">\'+(r.type===\'LONG\'?\'SHORT\':\'LONG\')+\'</span>\'',
      'the side column reads the opposite side',
      'side reads'),
+    ('cal-amount-cut',
+     '.lg-uni .lg-cal-day .m{font-size:min(10px,var(--cal-fit))}',
+     '.lg-uni .lg-cal-day .m{font-size:10px}',
+     'a long day amount in the calendar is wider than its cell on a laptop and cut off',
+     'a day amount is wider than its cell'),
     ('kpi-row-two-by-two',
      '.lg-frame>.lg-frame-kpis .lg-stats{display:grid!important;grid-template-columns:repeat(4,',
      '.lg-frame>.lg-frame-kpis .lg-stats{display:grid!important;grid-template-columns:repeat(2,',

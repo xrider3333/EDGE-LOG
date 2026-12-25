@@ -47,7 +47,7 @@ def test_shard_over_cap_is_killed_and_reported_slow():
     assert len(killed) == 1 and clock[0] <= 310
 
 
-def _page(answers, plan=(('a', 'tools/a.py', [], 'A:'), ('b', 'tools/b.py', [], None))):
+def _page(answers, plan=(('a', 'tools/a.py', [], 'A:', 'm1'), ('b', 'tools/b.py', [], None, 'm2')), slept=None, done=None, **kw):
     """page_tests with canned answers: {script: [(exit code, output), ...]}; -> (result, the scripts run, in order)."""
     seen = []
 
@@ -55,7 +55,8 @@ def _page(answers, plan=(('a', 'tools/a.py', [], 'A:'), ('b', 'tools/b.py', [], 
         seen.append(script)
         q = answers[script]
         return q.pop(0) if len(q) > 1 else q[0]
-    return P.page_tests('T', plan, {}, run=run), seen
+    return P.page_tests('T', plan, {}, run=run, sleep=(slept if slept is not None else []).append,
+                        mark_done=lambda k, m: (done if done is not None else {}).__setitem__(k, m), **kw), seen
 
 
 def test_page_tests_all_run_one_by_one_and_pass():
@@ -95,34 +96,83 @@ def _repo(tmp_path):
         "         G('one-selftest', 'tools/one.py', ('--selftest',), 'S:', ('tools/one.py',), True)]\n")
     (tmp_path / 'index.html').write_text('v1')
     (tmp_path / 'notes.md').write_text('v1')
+    (tmp_path / 'tools' / 'one.py').write_text('v1')
     g('add', '-A'), g('commit', '-qm', 'base')
     return g
 
 
-def test_page_plan_only_when_the_page_changed(tmp_path):
+def test_page_plan_is_what_this_page_is_still_owed(tmp_path):
+    """The push that changed the page was cut before its page tests ended; the next one changes no page file and runs them."""
     g = _repo(tmp_path)
-    base = g('rev-parse', 'HEAD')
-    (tmp_path / 'notes.md').write_text('v2')
-    g('commit', '-qam', 'notes')
-    notes = g('rev-parse', 'HEAD')
     (tmp_path / 'index.html').write_text('v2')
-    g('commit', '-qam', 'page')
-    page = g('rev-parse', 'HEAD')
-    assert P.page_plan(str(tmp_path), base, notes) == []
-    assert P.page_plan(str(tmp_path), notes, page) == [['one', 'tools/one.py', [], 'ONE:']]
-    assert P.page_plan(str(tmp_path), base, page) == [['one', 'tools/one.py', [], 'ONE:']]
+    g('commit', '-qam', 'A: page')
+    a = g('rev-parse', 'HEAD')
+    (tmp_path / 'notes.md').write_text('v2')
+    g('commit', '-qam', 'B: notes')
+    b = g('rev-parse', 'HEAD')
+    done = {}
+    plan = P.page_plan(str(tmp_path), a, done=done)                          # A is cut here: nothing marked
+    assert [x[:4] for x in plan] == [['one', 'tools/one.py', [], 'ONE:']]
+    again = P.page_plan(str(tmp_path), b, done=done)
+    assert again == plan                                                     # B owes them, whatever its own base says
+    P.page_tests('T', again, {}, run=lambda *a_: (0, 'ONE: PASS'), mark_done=done.__setitem__)
+    assert P.page_plan(str(tmp_path), b, done=done) == [] == P.page_plan(str(tmp_path), a, done=done)
+    (tmp_path / 'index.html').write_text('v3')
+    g('commit', '-qam', 'C: page')
+    assert len(P.page_plan(str(tmp_path), 'HEAD', done=done)) == 1           # another page
+    done['one'] = P.page_plan(str(tmp_path), 'HEAD', done=done)[0][4]
+    (tmp_path / 'tools' / 'one.py').write_text('stricter')
+    g('commit', '-qam', 'D: the test itself')
+    assert len(P.page_plan(str(tmp_path), 'HEAD', done=done)) == 1           # another test
+
+
+def test_page_marks_live_in_a_file_and_a_broken_file_means_nothing_is_done(tmp_path):
+    p = str(tmp_path / 'state' / 'done.json')
+    assert P.load_page_done(p) == {}
+    P.save_page_done('a', 'x:1', p)
+    P.save_page_done('b', 'x:2', p)
+    assert P.load_page_done(p) == {'a': 'x:1', 'b': 'x:2'}
+    for bad in ('{half', '[1]'):
+        (tmp_path / 'state' / 'done.json').write_text(bad)
+        assert P.load_page_done(p) == {}
+
+
+def test_only_a_test_that_ran_to_its_end_is_marked():
+    plan = [(k, k, [], 'V:', 'm') for k in ('ok', 'red', 'slow', 'none')]
+    done = {}
+    _page({'ok': [(0, 'V: PASS')], 'red': [(1, 'V: FAIL')], 'slow': [(None, '')], 'none': [(2, 'no Chrome')]}, plan=plan, done=done)
+    assert sorted(done) == ['ok', 'red', 'slow']
+
+
+def test_page_tests_stop_at_the_time_budget_and_the_rest_stays_owed():
+    now, done = [0.0], {}
+    plan = [(k, k, [], 'V:', 'm') for k in 'abcd']
+
+    def run(tmp, script, args, env):
+        now[0] += 290
+        return 0, 'V: PASS'
+    res = P.page_tests('T', plan, {}, run=run, budget=500, clock=lambda: now[0], mark_done=done.__setitem__)
+    assert [s for _, s, _ in res] == ['pass', 'pass', 'LATE', 'LATE'] and sorted(done) == ['a', 'b']
+
+
+def test_a_failed_page_test_waits_a_minute_and_a_missing_second_verdict_is_told():
+    slept, told = [], []
+    res, _ = _page({'tools/a.py': [(1, 'A: FAIL'), (None, 'A: half')], 'tools/b.py': [(0, 'fine')]}, slept=slept)
+    assert slept == [60] and [s for _, s, _ in res] == ['SLOW', 'pass'] and res[0][2].startswith('the first try FAILED')
+    note = P.tell_open('lane', 'f' * 40, res, 'R', post=told.append)
+    assert told == [note] and 'a SLOW' in note and 'first try FAILED' in note and 'b ' not in note.split(': ', 1)[1]
+    assert P.tell_open('lane', 'f' * 40, [('b', 'pass', ''), ('c', 'fail', 'x')], 'R', post=told.append) is None and len(told) == 1
 
 
 def test_page_plan_that_cannot_be_read_is_no_empty_plan(tmp_path):
     import pytest
     g = _repo(tmp_path)
     with pytest.raises(RuntimeError):
-        P.page_plan(str(tmp_path), 'f' * 40, 'HEAD')
-    (tmp_path / 'index.html').write_text('v2')
+        P.page_plan(str(tmp_path), 'f' * 40, done={})
     (tmp_path / 'tools' / 'wt.py').write_text('GATES = broken')
     g('commit', '-qam', 'page')
     with pytest.raises(RuntimeError):
-        P.page_plan(str(tmp_path), 'HEAD~1', 'HEAD')
+        P.page_plan(str(tmp_path), 'HEAD', done={})
 
 
 def test_page_test_is_killed_at_its_cap(tmp_path):
@@ -149,7 +199,7 @@ def test_page_tests_over_five_minutes_are_named_not_run(tmp_path, monkeypatch):
     said = []
     monkeypatch.setattr(P, 'log', said.append)
     monkeypatch.setattr(P, 'PAGE_TOO_LONG', ('one',))
-    assert P.page_plan(str(tmp_path), 'HEAD~1', 'HEAD') == [] and 'NOT run' in said[-1] and 'one' in said[-1]
+    assert P.page_plan(str(tmp_path), 'HEAD', done={}) == [] and 'NOT run' in said[-1] and 'one' in said[-1]
 
 
 def test_new_push_cancels_older_run_for_same_lane(tmp_path):
