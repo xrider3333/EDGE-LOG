@@ -6095,7 +6095,10 @@ window.cfgIdText=function(o){
 window.KEEL_VERDICT="KEEL = size, not skill: forward 2025-07..12-03 it ties raw traded at KEEL's average size (p 0.2-0.5)";
 (function(){const RUNS=/^(382|422|555|545|561|562|458)$/,NAME=/\b(?:NOISE|TTM)[ _#]*(382|422|555|545|561|562|458)\b[^<>]{0,24}?\b(keel|tilts?)\b/i,
     KEY=/\b(?:NOISE|TTM)(382|422|555|545|561|562|458)[._0-9]*_?KEEL\b/i,TEAR=/^\s*(KEEL|[^<>]{0,30}\btilts?\b)/i;
-  const hit=el=>{const t=(el.textContent||'').trim();if(!t||t.length>90)return false;
+  // (speed 12-25) reads no more text than it needs: over a dot of the EXPLORE scatter the parent holds 2,200 hover texts (megabytes), read whole on every
+  //   move from one element to the next. null = longer than 90 characters
+  const shortTx=el=>{const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let s='';while(w.nextNode()){s+=w.currentNode.data;if(s.length>90&&s.trim().length>90)return null;}return s.trim();};
+  const hit=el=>{const t=shortTx(el);if(!t)return false;
     if(NAME.test(t)||KEY.test(t))return true;
     return !!(el.closest&&el.closest('.tear,[data-tearc],.tgrid,.tt')&&RUNS.test(String(window._tearRunId||''))&&TEAR.test(t));};
   document.addEventListener('mouseover',e=>{let el=e.target;for(let i=0;i<3&&el&&el.nodeType===1;i++,el=el.parentElement){
