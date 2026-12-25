@@ -140,6 +140,9 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
       var r=ev&&ev.reason;sink.uncaught.push('unhandledrejection: '+(r&&r.stack?r.stack:String(r)));});
     return sink;
   }
+  // a candidate's row in ONE TABLE says its full CONFIG name ("#306 RAW crowned") in the hover only (owner 12-25: each thing once),
+  //   so a case that looks a row up by that name reads the text plus the name kept on the cell
+  function rowTx(tr){var n=tr.querySelector('[data-rename]');return (tr.textContent||'')+(n?' '+n.getAttribute('data-rename'):'');}
   function report(why){
     if(reported)return; reported=true;
     var out={why:why,cases:{}};
@@ -235,7 +238,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         function band(m){return ((m&&m.cols)||[]).filter(function(c){return c.vis&&c.blank>BAND_MAX;}).map(function(c){return c.nm+' '+c.blank+'px';});}
         function cut(m){return ((m&&m.cols)||[]).filter(function(c){return c.cut;}).map(function(c){return c.nm;});}
         function nHid(m){return ((m&&m.cols)||[]).filter(function(c){return !c.vis;}).length;}
-        function rawRow(){return [].filter.call(d.querySelectorAll('tr[data-rerow]'),function(tr){return /#[0-9]+ RAW crowned/.test(tr.textContent||'');})[0]||null;}
+        function rawRow(){return [].filter.call(d.querySelectorAll('tr[data-rerow]'),function(tr){return /#[0-9]+ RAW crowned/.test(rowTx(tr));})[0]||null;}
         function cellOf(tr,nm){if(!tr)return null;var t=tr.closest('table'),ths=[].slice.call(t.tHead.rows[0].cells);
           for(var i=0;i<ths.length;i++)if(ths[i].getAttribute('data-recol')===nm){var c=tr.cells[i],sp=c?c.querySelector('[title]'):null;
             return {t:c?(c.textContent||'').trim():null,tip:sp?(sp.getAttribute('title')||''):'',dd5:(c&&c.querySelector('[data-redd5]'))?c.querySelector('[data-redd5]').getAttribute('data-redd5'):null};}
@@ -1032,7 +1035,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         hdr.forEach(function(h,i2){if(h.indexOf('MAR')===0&&iMar<0)iMar=i2;
                                    if(h.indexOf('ROC')===0&&iRoc<0)iRoc=i2;});
         var gtr=[].slice.call(d.querySelectorAll('tr[data-rerow]')).filter(function(tr){
-          return (tr.textContent||'').indexOf('GATE')>=0;})[0]||null;
+          return rowTx(tr).indexOf('GATE')>=0;})[0]||null;
         var cell=function(i2){return (gtr&&i2>=0&&gtr.cells[i2])?(gtr.cells[i2].textContent||'').trim():null;};
         r.gateMar=cell(iMar); r.gateRoc=cell(iRoc);
         // RUN and TRADES / YR (v73.758): both headed, every body row as wide as its heading,
@@ -1054,7 +1057,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           doRender({c2Screen:'explore',resLvl:'valid',resShow:'configs',resCfgRun:[String(FIX.id)],
                     resSegs:segs,resXAxis:'roc',resMarks:'dot',c2Tbl:true}, wc);
           var h2=[].map.call(d.querySelectorAll('tr th'),function(x){return (x.textContent||'').replace(/[^A-Z /%$]/g,'').trim();});
-          var g2=[].slice.call(d.querySelectorAll('tr[data-rerow]')).filter(function(tr){return (tr.textContent||'').indexOf('GATE')>=0;})[0];
+          var g2=[].slice.call(d.querySelectorAll('tr[data-rerow]')).filter(function(tr){return rowTx(tr).indexOf('GATE')>=0;})[0];
           var at=function(n){var q=h2.indexOf(n);return (g2&&q>=0&&g2.cells[q])?(g2.cells[q].textContent||'').trim():null;};
           return {trd:at('TRADES'),tpy:at('TRADES / YR'),ppt:at('$/TRD')};}
         r.isLb=stageRead(['is','lb']); r.allSeg=stageRead(['is','wf','lb']);
@@ -1221,13 +1224,13 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         doRender({c2Screen:'explore',resLvl:'valid',resShow:'configs',resCfgRun:[String(FIX.id)],resSegs:['wf'],resAxis:'ratio',resXAxis:'so',resMarks:'dot',c2Tbl:true,resCols:'all'}, wc);
         var hdr=[].map.call(d.querySelectorAll('tr th'),function(x){return (x.textContent||'').replace(/[^A-Z /%$()-]/g,'').trim();});
         var trs=[].slice.call(d.querySelectorAll('tr[data-rerow]'));
-        var gate=trs.filter(function(t){return (t.textContent||'').indexOf('GATE')>=0;})[0];
+        var gate=trs.filter(function(t){return rowTx(t).indexOf('GATE')>=0;})[0];
         var iMar=hdr.indexOf('MAR');
         r.gateMarCell=(gate&&iMar>=0)?(gate.cells[iMar].textContent||'').trim():null;
         var gp=[].filter.call(d.querySelectorAll('[data-repoint]'),function(g){var t=g.querySelector('title');return t&&(t.textContent||'').indexOf('GATE')>=0;})[0];
         var tt=gp?(gp.querySelector('title').textContent||''):'';var mi=tt.indexOf(' MAR ');
         r.gateMarPoint=(mi>=0)?parseFloat(tt.slice(mi+5).replace(/[^0-9.-].*$/,'')):null;
-        var rec=trs.filter(function(t){var x=t.textContent||'';return x.indexOf('HYBRID ♻')>=0;})[0];
+        var rec=trs.filter(function(t){var x=rowTx(t);return x.indexOf('HYBRID ♻')>=0;})[0];
         var iWf=-1;hdr.forEach(function(h,k){if(iWf<0&&h.indexOf('WALK')===0)iWf=k;});
         var cellTitle=function(tr,i){var c=(tr&&i>=0)?tr.cells[i]:null;var sp=c?c.querySelector('[title]'):null;return sp?sp.getAttribute('title'):(c?(c.textContent||'').trim():null);};
         r.hybWf=cellTitle(rec,iWf);
@@ -1235,7 +1238,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         // combined tick: the recycled hybrid reads its WF+LB block total at the WF+LB factor (210/160)
         doRender({c2Screen:'explore',resLvl:'valid',resShow:'configs',resCfgRun:[String(FIX.id)],resSegs:['wf','lb'],resAxis:'evr',resXAxis:'so',resMarks:'dot',c2Tbl:true,resCols:'all'}, wc);
         var hdr2=[].map.call(d.querySelectorAll('tr th'),function(x){return (x.textContent||'').replace(/[^A-Z /%$()-]/g,'').trim();});
-        var rec2=[].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){return (t.textContent||'').indexOf('HYBRID ♻')>=0;})[0];
+        var rec2=[].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){return rowTx(t).indexOf('HYBRID ♻')>=0;})[0];
         var im2=hdr2.indexOf('MAR');var mb=(rec2&&im2>=0)?rec2.cells[im2].querySelector('b[title]'):null;
         r.hybWfLbTip=mb?mb.getAttribute('title'):null;
         var iWf2=-1;hdr2.forEach(function(h,k){if(iWf2<0&&h.indexOf('WALK')===0)iWf2=k;});
@@ -2204,7 +2207,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           if(tip===null&&(t.textContent||'').indexOf(key)>=0)tip=t.textContent;});return tip;}
         function cellsOf(key){
           var hdr=[].map.call(d.querySelectorAll('tr th'),function(x){return (x.textContent||'').replace(/[^A-Z /%$()-]/g,'').trim();});
-          var tr=[].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){return (t.textContent||'').indexOf(key)>=0;})[0];
+          var tr=[].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){return rowTx(t).indexOf(key)>=0;})[0];
           var o={found:!!tr};if(!tr)return o;
           ['DRAWDOWN','MAR','SHARPE','SORTINO','PF','WIN %','EV R','TRADES'].forEach(function(h){
             var i=hdr.indexOf(h),c=(i>=0)?tr.cells[i]:null,sp=c?c.querySelector('[title]'):null;
@@ -2222,7 +2225,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         r.cB=rd({c2Screen:'explore',resLvl:'cfg',resCfgRun:[CID],resSegs:['lb'],resAxis:'raw',resXAxis:'ppt',c2Tbl:true,resCols:'all'}, wcC);
         r.cfgTipMoney=tipOf('RAW CROWNED');r.cfgPtsMoney=d.querySelectorAll('[data-repoint]').length;
         (function(){var hdr=[].map.call(d.querySelectorAll('tr th'),function(x){return (x.textContent||'').replace(/[^A-Z /%$()-]/g,'').trim();});
-          var tr=[].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){return (t.textContent||'').indexOf('RAW crowned')>=0;})[0];
+          var tr=[].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){return rowTx(t).indexOf('RAW crowned')>=0;})[0];
           var i=hdr.indexOf('RANK'),c=(tr&&i>=0)?tr.cells[i]:null,sp=c?c.querySelector('[title]'):null;
           r.cfgRankMoney=c?[(c.textContent||'').trim(),sp?sp.getAttribute('title'):null]:null;
           r.cfgRanked=[].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){var cc=(i>=0)?t.cells[i]:null;return cc&&/^[0-9]+$/.test((cc.textContent||'').trim());}).length;})();
@@ -2247,7 +2250,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         // (review round 4) the same two runs on money and on ROC over $ per trade (a whole-run measure, so only the
         //   vertical axis decides): the empty lockbox neither plots nor ranks; IN-SAMPLE + LOCKBOX still adds its $0
         function rankOf(key){var hdr=[].map.call(d.querySelectorAll('tr th'),function(x){return (x.textContent||'').replace(/[^A-Z /%$()-]/g,'').trim();});
-          var tr=[].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){return (t.textContent||'').indexOf(key)>=0;})[0];
+          var tr=[].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){return rowTx(t).indexOf(key)>=0;})[0];
           var i=hdr.indexOf('RANK'),c=(tr&&i>=0)?tr.cells[i]:null,sp=c?c.querySelector('[title]'):null;
           return c?[(c.textContent||'').trim(),sp?sp.getAttribute('title'):null]:null;}
         r.cR2=rd({c2Screen:'explore',resLvl:'valid',resShow:'runs',resSegs:['lb'],resAxis:'raw',resXAxis:'ppt',c2Tbl:true,resCols:'all'}, wcR);
@@ -2283,7 +2286,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           var hdr=[].map.call(d.querySelectorAll('tr th'),function(x){return (x.textContent||'').replace(/[^A-Z /%$()-]/g,'').trim();});
           var o={};H.forEach(function(h){var i=hdr.indexOf(h),c=(i>=0&&tr)?tr.cells[i]:null,sp=c?c.querySelector('[title]'):null;
             o[h]=c?[(c.textContent||'').trim(),sp?sp.getAttribute('title'):null]:null;});return o;}
-        function rawRow(){return [].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){return (t.textContent||'').indexOf('RAW crowned')>=0;})[0]||null;}
+        function rawRow(){return [].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){return rowTx(t).indexOf('RAW crowned')>=0;})[0]||null;}
         function tipOf(key){var tip=null;[].slice.call(d.querySelectorAll('[data-repoint] title')).forEach(function(t){
           if(tip===null&&(t.textContent||'').indexOf(key)>=0)tip=t.textContent;});return tip;}
         function pfOf(tip){var m=tip&&tip.match(/PF ([0-9]+[.][0-9]+)/);return m?parseFloat(m[1]):null;}
@@ -2302,7 +2305,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         // (c) GATE rows with no lockbox block
         r.c1=rd(P(['lb'],true), wcMod(NOGLB));
         // the configuration type: its own span since FAMILY leads with the strategy name (2026-10-09), the whole cell before
-        r.gates=[].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){var c=cellsTr(t),ty=t.querySelector('[data-retype]');return c.FAMILY&&(ty?(ty.textContent||'').trim():c.FAMILY[0])==='GATE';})
+        r.gates=[].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){var c=cellsTr(t),ty=t.querySelector('[data-retype]');return c.FAMILY&&((ty?(ty.textContent||'').trim():c.FAMILY[0])==='GATE'||/#[0-9]+ GATE /.test(rowTx(t)));})
           .map(function(t){return cellsTr(t).TRADES;});
       })();
 
@@ -2764,7 +2767,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         var full=JSON.parse(JSON.stringify(lite));full.selection={candidates:[c1]};
         full.gate_validate={span:['2010-06-07','2026-06-29'],wf_range:['2016-10-12','2025-06-29'],lockbox_from:'2025-06-29'};
         var WC="runHistory=["+JSON.stringify(lite)+"];window._runFull={};window._runCfg={'995501':"+JSON.stringify(full)+"};window._runFullOrder=[];window._runHydrating={};window._c2Open=new Set();window._starRuns=[];";
-        function readCfg(){var tr=[].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){return /#995501 RAW crowned/.test(t.textContent||'');})[0];
+        function readCfg(){var tr=[].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){return /#995501 RAW crowned/.test(rowTx(t));})[0];
           if(!tr)return {found:false};
           var hs=[].map.call(tr.closest('table').querySelectorAll('thead th'),function(x){return (x.textContent||'').replace(/[^A-Z0-9 /%$]/g,'').trim();});
           var o={found:true};hs.forEach(function(h,j){var c=tr.cells[j];if(!c||o[h]!==undefined)return;var sp=c.querySelector('span[title]');
@@ -6409,7 +6412,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         function tagFam(fm){var hits=FAMS.filter(function(x){return String(fm||'').indexOf(x)>=0;});return hits.length===1?hits[0]:null;}
         function exRows(){return [].slice.call(d.querySelectorAll('tr[data-rank-run]')).map(function(tr){
           var last=tr.lastElementChild,chip=[].filter.call(last.querySelectorAll('span[title]'),function(s){return (s.getAttribute('title')||'').indexOf('This row is run #')===0;})[0]||null;
-          return {tr:tr,rid:tr.getAttribute('data-rank-run'),nm:dfxN(last.textContent),fam:tagFam(dfxN(tr.cells[1].textContent)),run:dfxN(tr.cells[2].textContent),chip:chip?dfxN(chip.textContent):null};});}
+          return {tr:tr,rid:tr.getAttribute('data-rank-run'),nm:last.querySelector('[data-rename]')?last.querySelector('[data-rename]').getAttribute('data-rename'):dfxN(last.textContent),fam:tagFam(dfxN(tr.cells[1].textContent)),run:dfxN(tr.cells[2].textContent),chip:chip?dfxN(chip.textContent):null};});}
         calls.push(doRender(CFGP,wc));chk('explore');
         var R1=exRows();
         // the run pills that tick a run: label, id and hover come from one record
@@ -6427,10 +6430,10 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           if(nid!==r.rid)offend('EXPLORE','row "'+r.nm.slice(0,40)+'" links run '+r.rid+' but its name prints #'+nid);
           if(lead(r.run)!==r.rid)offend('EXPLORE','row "'+r.nm.slice(0,40)+'" links run '+r.rid+' but its RUN column prints '+r.run);
           if(famOf(r.rid)!==r.fam)offend('EXPLORE','row "'+r.nm.slice(0,40)+'" is a '+r.fam+' row but links run '+r.rid+' ('+famOf(r.rid)+')');});
-        // the same rows in ONE TABLE view, where the run chip shows beside the name
+        // the same rows in ONE TABLE view, where the RUN column names the run and the CONFIG cell does not repeat it
         calls.push(doRender(Object.assign({},CFGP,{resView:'one',resSplitRun:true}),wc));chk('explore-one');
         var R2=exRows();
-        R2.forEach(function(r){hit('explore-chip');if(r.chip!=='#'+r.rid)offend('EXPLORE (one table)','row "'+r.nm.slice(0,40)+'" links run '+r.rid+' but its run chip reads '+r.chip);});
+        R2.forEach(function(r){hit('explore-chip');if(r.chip!=null||lead(r.run)!==r.rid)offend('EXPLORE (one table)','row "'+r.nm.slice(0,40)+'" links run '+r.rid+' but its RUN column reads '+r.run+', chip '+r.chip);});
         // CLICK a row of each kind: it opens its base run, and the report heading names that run
         var H1=String.fromCharCode(9851),DN1=String.fromCharCode(8595);
         var clickWant=[['326','#326 TILT '],['326','#326 HYBRID '+H1+' '],['326','#326 KEEL '],['424','#424 TILT '],['424','#424 HYBRID '+DN1+'DD '],['424','#424 GATE ']];
@@ -6456,7 +6459,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         //    (a registry write-up whose run is loaded gives way to that run's own row, so the run rows are what carry the fixture ids here; the write-ups of runs that are not on the account keep their static link).
         calls.push(doRender({c2Screen:'explore',resLvl:'all',c2Tbl:true,resCols:'all'},wc));chk('explore-all');
         var stRows=[].slice.call(d.querySelectorAll('tr[data-rank-run]')).map(function(tr){
-          return {tr:tr,rid:tr.getAttribute('data-rank-run'),key:tr.getAttribute('data-rerow')||'',nm:dfxN(tr.lastElementChild.textContent),run:dfxN(tr.cells[2].textContent)};});
+          return {tr:tr,rid:tr.getAttribute('data-rank-run'),key:tr.getAttribute('data-rerow')||'',nm:dfxN(tr.lastElementChild.textContent)+' '+dfxN(tr.cells[1].textContent),run:dfxN(tr.cells[2].textContent)};});
         var deadPtr=[].slice.call(d.querySelectorAll('[data-rank-run]')).filter(function(el){return el.tagName!=='TR'&&!el.onclick;}).length;
         stRows.forEach(function(r){hit('study rows');
           if(lead(r.run)!==r.rid)offend('EXPLORE study row','row '+r.key+' links run '+r.rid+' but its RUN column prints '+r.run);
@@ -6684,7 +6687,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           'EXPLORE: each run has a RAW, GATE, TILT, HYBRID, HYBRID recycle, HYBRID lower-DD and KEEL row':kinds(R1,'326')&&kinds(R1,'424'),
           'EXPLORE: every row links the run its own name prints, and its RUN column prints the same':allIn(R1,function(r){return lead(r.nm)===r.rid&&lead(r.run)===r.rid;}),
           'EXPLORE: every row links a run of the family its own tag names (no ENGU-Q row links a DIP run)':allIn(R1,function(r){return r.fam!=null&&famOf(r.rid)===r.fam;}),
-          'EXPLORE: in ONE TABLE the run chip beside each name names the same run':allIn(R2,function(r){return r.chip==='#'+r.rid;}),
+          'EXPLORE: in ONE TABLE the RUN column alone names the run of each row, no chip repeats it':allIn(R2,function(r){return lead(r.run)===r.rid&&r.chip==null;}),
           'EXPLORE: clicking a TILT / HYBRID / KEEL / GATE row opens its base run: the report heading names it, never #424, #37 or its family sequence':clickRes.length===clickWant.length&&allIn(clickRes,function(L){return L.found&&landsOn(L,L.want);}),
           'EXPLORE at level ALL: every registry write-up and run row prints in its RUN column the run it links; a row citing a fixture run names its family; a click opens it':stRows.length>=100&&allIn(stRows,function(r){return lead(r.run)===r.rid&&(famOf(r.rid)==null||r.nm.indexOf(famOf(r.rid))>=0)&&(r.key.indexOf('runs:')!==0||r.nm.indexOf('#'+r.rid+' ')===0);})&&!!stRun&&stClicks.length===1&&allIn(stClicks,function(L){return landsOn(L,L.id);}),
           'EXPLORE: the run pills each name the run they tick (label, id and hover agree)':pills.length>=6&&allIn(pills,function(p){return lead(p.t)===p.id&&p.tip.indexOf('run #'+p.id+' '+MID+' '+STRAT[p.id])===0;}),
@@ -6961,7 +6964,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           for(var i=0;i<tr.cells.length;i++){var c=tr.cells[i],sp=c.querySelector('span[title]');
             o[hs[i]]={t:(c.textContent||'').trim(),tip:sp?(sp.getAttribute('title')||''):'',cellTip:c.getAttribute('title')||''};}
           return o;}
-        function findRowBy(sub){return [].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){return (t.textContent||'').indexOf(sub)>=0;})[0]||null;}
+        function findRowBy(sub){return [].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){return rowTx(t).indexOf(sub)>=0;})[0]||null;}
 
         // ---- (A) HYBRID sizing: lockbox hindsight vs. the walk-forward size ---------------------
         var blk=function(p,dd,n){return {total_pnl:p,max_drawdown:dd,num_trades:n,profit_factor:1.5,win_rate:40,sharpe:1.2,sortino:2.1,avg_pnl:(p/n),avg_loss:-10};};
@@ -7280,7 +7283,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
       __B(156)&&(function(){
         var errAcc=[];
         function chk(tag){if(sink.errors.length||sink.uncaught.length)errAcc.push(tag+': '+sink.errors.concat(sink.uncaught).join(' | '));}
-        function findRowBy(sub){return [].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){return (t.textContent||'').indexOf(sub)>=0;})[0]||null;}
+        function findRowBy(sub){return [].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){return rowTx(t).indexOf(sub)>=0;})[0]||null;}
         function levChipOf(tr){if(!tr)return null;
           var spans=[].slice.call(tr.querySelectorAll('span[title]'));
           return spans.filter(function(s){var t=(s.textContent||'').trim();return t==='\u25b2 ABOVE'||t==='= ON'||t==='\u25bc BELOW';})[0]||null;}
@@ -8149,7 +8152,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         function box(){
           var b=d.querySelector('[data-recurvebox]');
           if(!b)return null;
-          var sv=b.querySelector('svg');
+          var sv=b.querySelector('svg[data-recurvesvg]');
           var ps=sv?[].slice.call(sv.querySelectorAll('path[data-recurve]')):[];
           var zl=null;
           if(sv)[].forEach.call(sv.querySelectorAll('line'),function(l){
@@ -8425,7 +8428,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
             +"};window._runFullOrder=[];window._runHydrating={};window._c2Open=new Set();window._starRuns=[];";}
         function readRow(id){
           var tr=[].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){
-            return new RegExp('#'+id+' RAW crowned').test(t.textContent||'');})[0];
+            return new RegExp('#'+id+' RAW crowned').test(rowTx(t));})[0];
           if(!tr)return {found:false};
           var pid=tr.querySelector('[data-repaperid]'),live=tr.querySelector('[data-repaperlive]'),
               none=tr.querySelector('[data-repapernone]');
@@ -8519,7 +8522,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         function chk(tag){if(sink.errors.length||sink.uncaught.length)errAcc.push(tag+': '+sink.errors.concat(sink.uncaught).join(' | '));}
         function chip(){var s=[].filter.call(d.querySelectorAll('[data-revirt]'),function(x){
             return /WINDOWED ROWS/.test(x.textContent||'');})[0];
-          return s?dfxN(s.textContent):null;}
+          return s?dfxN(s.textContent)+' '+(s.getAttribute('aria-checked')==='true'?'ON':'OFF'):null;}
         function rows(){return d.querySelectorAll('tr[data-rerow]').length;}
         // no resVirt in the prefs at all: this is what his browser does on a first visit
         var P0={c2Screen:'explore',resLvl:'all',c2Tbl:true};
@@ -8719,7 +8722,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           dfxWin([FIX],"window._runCfg['"+CID+"']=runHistory[0];")));chk('explore');
         try{w.eval('if(window._reFitCols)window._reFitCols();');}catch(e){errAcc.push('fit: '+e);}
         var L=[].map.call(d.querySelectorAll('[data-relbl]'),function(s){var tr=s.closest('tr');
-          return {full:s.getAttribute('data-relbl')||'',short:dfxN(s.textContent||''),tip:s.getAttribute('title')||'',row:tr?dfxN(tr.textContent||''):'',
+          return {full:s.getAttribute('data-relbl')||'',short:dfxN(s.textContent||''),tip:s.getAttribute('title')||'',row:tr?dfxN(rowTx(tr)):'',
             cut:(function(){var td=s.closest('td');return !!td&&td.scrollWidth>td.clientWidth+1;})()};});
         var shortRe=new RegExp('^#'+CID+'[.][0-9]+([.][0-9]+)? (raw|gate|tilt|hybrid|keel)( |$)');
         var crow=L.filter(function(o){return new RegExp('#'+CID+' RAW crowned').test(o.row);})[0]||null;
