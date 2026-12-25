@@ -50681,6 +50681,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                     +(showN?('<text x="'+(tcx+7).toFixed(1)+'" y="'+(tcy+3).toFixed(1)+'" fill="var(--text4)" font-size="9" font-weight="600">plain #'+rid+'</text>'):'');});
                 g+='</g>';}}
             // plot the biggest first so the smaller marks land on top and stay readable
+            // (speed 12-25) PAST 250 DOTS THE HOVER TEXT IS WRITTEN WHEN A DOT IS HOVERED, not for every dot on every redraw: 2,200 of them were 3 of the 4 MB the page
+            //   built and the browser read again on each click, for the one the reader points at. window._reTipFill(dot) puts it in, the leave takes it out
+            const _tipLate=pts.length>250&&!window._reTipNow;window._reTips=new Map();
             g+='<g data-redots="1">';   // (speed 12-25) one group for every dot: the spotlight dims this ONE element, not 2,200 of them (see _reSpot)
             pts.slice().sort((a,b)=>b.y-a.y).forEach(p=>{
               // ON THE 1E CONFIGS VIEW THE COLOUR IS THE FAMILY, not the verdict
@@ -50734,6 +50737,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                     cy=Math.max(T+sz,Math.min(B-sz,py(p.y)-_dio*1.4));
 
               // THE HEADLINE: rank, row, total money, profit factor. Everything else is detail.
+              const _tipOf=()=>{
               const _tot=_reNum(r,'tot'),_pf=_reNum(r,'pf');
               // board 163: the hover leads with WHICH configuration this dot is, its READ, both axes by name, then the four numbers
               //   (ROC @ $30K DD, DD5, DD %, Sortino) and trades a year - the same readers the table columns use.
@@ -50794,6 +50798,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                   +' - it is drawn at the edge, and the axis is fitted to the middle 96% of the rows so the rest are not flattened by it';}
               tp+=' | click to jump to its row in its own study table below';
               tp+=' | right-click to hide this dot for now - the chart refits, and SHOW ALL under the chart brings it back';
+              return tp;};
+              if(_tipLate)window._reTips.set(st.key+':'+r.n,_tipOf);
               // STATUS rings. The verdict already owns the SHAPE, so status rides as a ring
               // around it and the two never fight: a thin solid ring means crowned, a dashed
               // green ring means it is running in paper right now, and a row that is both wears
@@ -50858,7 +50864,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                     if(_lxL>0&&_clear(_box(_lxL,_try))){_lx=_lxL;_ly=_try;break;}}
                   _reLblBoxes.push(_box(_lx,_ly));
                   return '<text x="'+_lx.toFixed(1)+'" y="'+_ly.toFixed(1)+'" fill="'+col+'" fill-opacity="'+(dim?0.4:1)+'" font-size="11" font-weight="700" style="pointer-events:none">'+_lt+'</text>';})():'')
-                +'<title>'+_reEsc(tp)+'</title></g>';});
+                +(_tipLate?'':('<title>'+_reEsc(_tipOf())+'</title>'))+'</g>';});
             g+='</g>';
           }else{
             const _wy=skip.length?String(skip[0].w):'';
@@ -65669,6 +65675,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         window._reLift=function(el,to){if(el._reHole||!el.parentNode)return;const h=document.createComment('');el.parentNode.insertBefore(h,el);el._reHole=h;to.appendChild(el);};
         window._reDrop=function(el){const h=el._reHole;if(!h)return;el._reHole=null;if(h.parentNode)h.parentNode.replaceChild(el,h);};
         // what a highlight adds and moves is taken away again by its end, and every redraw ends it first (_reMorphWrite): not a change of the page
+        window._reTipFill=function(g,on){const t0=g.querySelector('title[data-relate]');if(!on){if(t0)t0.remove();return;}if(t0||g.querySelector('title'))return;
+          const f=window._reTips&&window._reTips.get(g.getAttribute('data-repoint'));if(!f)return;
+          const t=document.createElementNS('http://www.w3.org/2000/svg','title');t.setAttribute('data-relate','1');t.textContent=f();g.appendChild(t);};
         window._reQuiet=function(fn){const mo=window._reMO;if(mo)mo.takeRecords().forEach(r=>window._reMOr.push(r.target));try{fn();}finally{if(mo&&mo===window._reMO)mo.takeRecords();}};
         window._reSetHL=function(k,on){window._reQuiet(function(){window._reSetHL0(k,on);});};
         window._reSetHL0=function(k,on){
@@ -65677,7 +65686,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           if(on)window._reHLLit.add(k);else window._reHLLit.delete(k);
           const HL='color-mix(in srgb,var(--text) 16%,transparent)';
           document.querySelectorAll('[data-repoint="'+CSS.escape(k)+'"]').forEach(function(p){
-            const h=p.querySelector('.rehl');if(h)h.setAttribute('opacity',on?'1':'0');});
+            const h=p.querySelector('.rehl');if(h)h.setAttribute('opacity',on?'1':'0');window._reTipFill(p,on);});
           // ITS OWN CURVE, on the P&L chart under the scatter. These are ATTRIBUTES, not a class:
           //   the path carries stroke-opacity and stroke-width as attributes, and an attribute beats
           //   a stylesheet rule on the same element, so a class-based raise would have done nothing.
