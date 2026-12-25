@@ -11738,11 +11738,11 @@ function booksCardHtml(QE){
       +'<span title="forward '+esc(z.fwd_window||'')+', fresh start; worst DD '+esc(z.fwd_dd_dates||'')+'">Forward '+_pc(z.fwd_roc_pct_yr)+'/yr &middot; DD '+_pc(z.fwd_dd_pct)+'</span>'
       +'<span class="'+(ok?'pos':'neg')+'">'+(ok?'inside '+esc(+z.limit_pct)+'%':esc(z.verdict||''))+'</span></div>';};
   const _chips=b=>(Array.isArray(b.legs)?b.legs:[]).map(l=>'<span class="bk-chip">'+esc(String(l.id||'')+((l.weight||1)>1?' x'+l.weight:''))+'</span>').join(' &middot; ');
-  const _VN=[['A_as_published','[A] as published'],['C_rule_applied_no_ENGUQ','[C] without ENGU-Q']];
+  const _VN=[['A_as_published','[A] as published'],['C_rule_applied_no_ENGUQ','[C] without ENGU-Q'],['C_with_ENGUQ_for_comparison','[C] with ENGU-Q, for comparison']];
   const _s1=z=>z.sizing==='Fixed 1% risk'?0:1;
   _rK.forEach(k=>{const b=B.books[k],sz=b.sizings.filter(z=>z&&z.variant);
     const head=sz.filter(z=>z.variant==='B_rule_applied').sort((x,y)=>_s1(x)-_s1(y));
-    const prov=sz.some(z=>/provisional/i.test(String(z.label||'')));
+    const prov=(Array.isArray(b.legs)?b.legs:[]).some(l=>/^ENGUQ/.test(String(l&&l.id||'')))&&sz.some(z=>/provisional/i.test(String(z.label||'')));
     h+='<div class="bk-book" data-bkbook="'+esc(k)+'" data-bkr252e="1"><div class="bk-szhead"><b>Book '+esc(_lim(k))+'</b>'+(prov?' <span class="bk-chip">ENGU-Q provisional</span>':'')+'</div>'
       +head.map(_szRow).join('')+'<div class="bk-l2">'+_chips(b)+'</div><details class="bk-details"><summary>details</summary>'
       +_VN.map(([v,t])=>{const r=sz.filter(z=>z.variant===v).sort((x,y)=>_s1(x)-_s1(y));return r.length?'<div class="bk-szhead">'+t+'</div>'+r.map(_szRow).join(''):'';}).join('')
