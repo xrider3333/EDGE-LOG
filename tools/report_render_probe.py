@@ -596,7 +596,8 @@ var CASES=__CASES__, FIX=__FIX__, CANNED=__CANNED__, FIXX=__FIXX__;
       }catch(e){r.sampleErr=String(e&&e.stack?e.stack:e);}
       if(cfg.steps&&!r.sampleErr){r.expoSteps=[];stepExpo(0);return;}
       if(cfg.sSteps&&!r.sampleErr){r.stampSteps=[];stepStamp(0);return;}
-      if(cfg.expand&&r.a1&&r.a1.exp&&r.a1.exp.open){setTimeout(expRead,600);return;}
+      if(cfg.expand&&r.a1&&r.a1.exp&&r.a1.exp.open){var _e0=Date.now();   // wait for the drawn labels, not a fixed time: on a busy PC 0.6 s was too short (12-24)
+        (function drawn(){var q=d.getElementById('eqx-svg');if(!(q&&q.querySelector('text'))&&Date.now()-_e0<8000){setTimeout(drawn,100);return;}setTimeout(expRead,600);})();return;}
       out.cases[nm]=r;
       runCase(i+1);
     }
