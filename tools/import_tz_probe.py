@@ -467,7 +467,7 @@ def cash_case():
       var start=function(list,mem){keys.forEach(function(k){localStorage.removeItem(k);});Object.keys(mem||{}).forEach(function(k){localStorage.setItem(k,mem[k]);});J=list;n=0;};
       var imp=async function(name){trades=J.map(function(t){return Object.assign({},t);});var r=importCSV(F[name],name+'.csv',{tz:'America/New_York'});await commitImport(r);return r;};
       var writes=0,fees=function(){return J.map(function(t){return t.id+' '+(+t.fees).toFixed(2);}).join(', ');};
-      var note=function(r){return r.cashNote?(r.cashNote.file?'file ':'')+r.cashNote.days.join(' ')+(_impCashNoteHtml(r.cashNote).length>200?' shown':' EMPTY'):'';};
+      var note=function(r){return r.cashNote?(r.cashNote.file?'file ':'')+r.cashNote.days.join(' ')+((r.cashNote.kept||[]).length?'kept '+r.cashNote.kept.join(' ')+(/kept for later: no futures trade of this account on (that day|these days)/.test(_impCashNoteHtml(r.cashNote))?' said':' SILENT'):'')+(_impCashNoteHtml(r.cashNote).length>200?' shown':' EMPTY'):'';};
       try{
         var r;
         start([T('one','A1',1,1.90),T('three','A1',3,5.70),T('stock','A1',10,0.50,{symbol:'QQQ',assetType:'stock'}),T('other','B2',1,1.90)]);
@@ -477,12 +477,13 @@ def cash_case():
         await imp('day');out.own=fees();
         start([T('mine','A1',1,1.90),T('nobody',null,1,1.90)]);r=await imp('day');out.unknown=fees();out.unknownNote=note(r);
         start([T('mine','A1',1,1.90)]);r=await imp('noacct');out.noFileAcct=fees();out.noFileNote=note(r);
-        start([T('a','A1',1,1.90),T('b','B2',1,1.90)]);await imp('two');out.twoAccounts=fees();
+        start([T('a','A1',1,1.90),T('b','B2',1,1.90)]);r=await imp('two');out.twoAccounts=fees();out.twoNote=note(r);
+        start([T('a','A1',1,1.90),T('b','B2',1,1.90,{date:'2026-04-06'})]);r=await imp('two');out.oneWaits=fees()+', '+note(r);
         start([],{el_account_id:'A1'});await imp('four');r=await imp('late');out.cashFirst=fees()+', '+r.feeUpdates.length+' shown';
         start([],{el_account_id:'B2'});await imp('four');await imp('late');out.cashFirstOther=fees();
         start([],{el_account_id:'A1'});await imp('four');await imp('late1');out.half=fees();await imp('late2');out.whole=fees();
         start([],{el_account_id:'A1',el_pending_fees:JSON.stringify({'2026-04-07':99})});await imp('late');out.oldTotals=fees();
-        start([T('mon','A1',1,1.90)],{el_account_id:'A1'});await imp('eighth');out.dayBefore=fees();await imp('late8');out.dayAfter=fees();
+        start([T('mon','A1',1,1.90)],{el_account_id:'A1'});r=await imp('eighth');out.dayBefore=fees();out.keptNote=note(r);r=await imp('late8');out.dayAfter=fees();out.keptThen=note(r);
         start([T('a','A1',1,1.90),T('b','A1',1,1.90)],{el_account_id:'A1'});await imp('day');J=J.filter(function(t){return t.id!=='b';});await imp('late8');out.deleted=J[0].fees;
         start([],{el_account_id:'A1'});await imp('column');await imp('nine');out.fileFee=fees();
         start([T('mbt','A1',1,1.90,{symbol:'MESM6',grossPnl:10,pnl:8.10})]);await imp('four');out.gross=J[0].grossPnl+' '+J[0].pnl;
@@ -495,9 +496,9 @@ def cash_case():
         'again': 'one 2.00, three 6.00, stock 0.50, other 1.90, 0 writes, 0 shown',
         'own': 'typed 3.33, stmt 1.90, column 1.90, auto 2.00',
         'unknown': 'mine 1.90, nobody 1.90', 'unknownNote': '2026-04-07 shown',
-        'noFileAcct': 'mine 1.90', 'noFileNote': 'file  shown', 'dayBefore': 'mon 1.90', 'dayAfter': 'mon 1.90, new1 4.00, new2 4.00',
+        'noFileAcct': 'mine 1.90', 'noFileNote': 'file  shown', 'dayBefore': 'mon 1.90', 'keptNote': 'kept 2026-04-08 said shown', 'keptThen': '', 'dayAfter': 'mon 1.90, new1 4.00, new2 4.00',
         'deleted': 4.0, 'fileFee': 'new1 1.90', 'gross': '10 6', 'otherName': 'mine 1.90 said',
-        'twoAccounts': 'a 2.00, b 2.40', 'cashFirst': 'new1 2.00, new2 2.00, 2 shown', 'cashFirstOther': 'new1 1.90, new2 1.90',
+        'twoAccounts': 'a 2.00, b 2.40', 'twoNote': '', 'oneWaits': 'a 2.00, b 1.90, kept 2026-04-07 said shown', 'cashFirst': 'new1 2.00, new2 2.00, 2 shown', 'cashFirstOther': 'new1 1.90, new2 1.90',
         'half': 'new1 4.00', 'whole': 'new1 2.00, new2 2.00', 'oldTotals': 'new1 1.90, new2 1.90',
         }}
 
