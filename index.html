@@ -2769,6 +2769,13 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 [data-rexp] [data-rescroll] table[data-rxwrap] td{padding-left:4px!important;padding-right:4px!important}
 /* (speed 12-25) the table box scrolls on the graphics card: without this its small see-through ground made the page paint every scroll frame itself */
 [data-rexp] [data-rescroll]{will-change:scroll-position}
+/* (scroll lag 12-25) NO ROUND CLIP ROUND A TABLE: Chrome does not scroll a box by itself when the box or a clipping parent has round corners, it waits for the
+   page on every wheel step. The box clips square, its first heading cell carries the corner; the card round it no longer clips (the table never reaches its edge) */
+[data-rexp] [data-rescroll]{border-radius:0!important}
+[data-rexp] [data-rescroll] table thead tr:first-child>th:first-child{border-top-left-radius:10px}
+[data-rexp] :is([data-resplitl],[data-restackl])>.hero-card{overflow:visible!important}
+/* (highlight lag 12-25) the row under the pointer is lit by the stylesheet alone, in the next frame; its dot and curve follow when the pointer rests (_reRowRest) */
+[data-rexp] tr[data-rerow]:hover{background:color-mix(in srgb,var(--text) 16%,transparent)!important}
 [data-rexp] [data-rescroll] table.rx-mnw thead,[data-rexp] [data-rescroll] table.rx-mnh tbody{display:none}
 [data-rexp] [data-rescroll] table.rx-mnh thead th,[data-rexp] [data-rescroll] table.rx-mnh thead th *{white-space:normal!important;padding-left:4px!important;padding-right:4px!important}
 [data-rexp] [data-rescroll] table.rx-mnw td{padding-left:4px!important;padding-right:4px!important;white-space:nowrap!important}
@@ -65871,13 +65878,15 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             else{c.setAttribute('stroke-opacity',c.dataset.reop||'0.5');
               c.setAttribute('stroke-width',c.dataset.rewd||'1.1');delete c.dataset.reop;delete c.dataset.rewd;window._reDrop(c);}});
           document.querySelectorAll('tr[data-rerow="'+CSS.escape(k)+'"]').forEach(function(t){
+            // (highlight lag 12-25) the row under the pointer is lit by the stylesheet already: writing the same look into it painted it twice
+            if(on?(t.dataset.rebg==null&&t.matches(':hover')):t.dataset.rebg==null)return;
             if(on){if(t.dataset.rebg==null)t.dataset.rebg=t.style.background||'';t.style.background=HL;}
-            else{t.style.background=t.dataset.rebg||'';}
+            else{t.style.background=t.dataset.rebg||'';delete t.dataset.rebg;}
             // (D15) the pinned RANK / FAMILY / RUN cells paint their own opaque ground, which hid the row tint: the
             //   highlight is laid over that ground, so they light with the row and stay opaque
             Array.prototype.forEach.call(t.children,function(td){if(!td.style.left)return;
               if(td.dataset.rebg==null)td.dataset.rebg=td.style.background||'';
-              td.style.background=on?('linear-gradient('+HL+','+HL+'),'+(td.dataset.rebg||'var(--bg2)')):(td.dataset.rebg||'');});});
+              td.style.background=on?('linear-gradient('+HL+','+HL+'),'+(td.dataset.rebg||'var(--bg2)')):(td.dataset.rebg||'');if(!on)delete td.dataset.rebg;});});
           window._reSpot(k,on);};
         // board 171 THE HOVERED ROW'S POINT, UNMISTAKABLE (owner 11-22: "can't see it", dense areas, NOISE #555.1 / #545.1 keel near
         //   the top). On the scatter the point is raised to the top of the drawing, drawn 1.8x, ringed in yellow, with thin guide
@@ -66256,15 +66265,22 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             P[1]('rxColOrd',arr.filter(n=>!RX_PIN[n]).concat(prev));
             window._rxColApply();if(typeof window._reFitCols==='function')window._reFitCols();},true);
           document.addEventListener('pointercancel',end,true);}
+        // (highlight lag 12-25) THE DOT AND THE CURVE FOLLOW A ROW ONLY WHEN THE POINTER RESTS ON IT: lighting them repaints the whole chart, and doing that for every row
+        //   the pointer crossed held the row's own highlight back. Still 90 ms and no scroll for 150 ms = rest; the last one is put out after the next row is lit.
+        window._reRowRest=function(t,k){window._reRowAt=t;clearTimeout(window._reRowT);
+          window._reRowT=setTimeout(function f(){if(window._reRowAt!==t||!t.isConnected||!t.matches(':hover'))return;
+            const w=150-(performance.now()-(window._reLastScroll||0));if(w>0){window._reRowT=setTimeout(f,w+10);return;}
+            window._reRowOff(k);window._reSetHL(k,true);},90);};
+        window._reRowOff=function(keep){if(window._reHLTimer)return;Array.from(window._reHLLit||[]).forEach(function(k){if(k!==keep)window._reSetHL(k,false);});};
         window._reWireRows=function(root){
           if(window._rxColApply){const _t=root.closest?root.closest('table[data-retbl]'):null;window._rxColApply(_t||undefined);}
           root.querySelectorAll('tr[data-rerow]').forEach(t=>{const k=t.getAttribute('data-rerow');
             if(t.hasAttribute('data-rank-run'))t.onclick=(e)=>{_rankOpenRun(t.dataset.rankRun,e);};   // a kept row gets this redraw's handler
             if(t._reWired)return;t._reWired=1;
-            // A ROW SLIDING UNDER A STILL POINTER IS NOT A HOVER (owner 2026-10-09: scroll lag). While the board scrolls the
-            //   browser sends an enter for every row that passes under the pointer, and each one lit a row and its chart point.
-            t.addEventListener('mouseenter',e=>{if(e&&e.isTrusted&&(performance.now()-(window._reLastScroll||0))<200)return;window._reSetHL(k,true);});
-            t.addEventListener('mouseleave',()=>{if(!window._reHLTimer)window._reSetHL(k,false);});
+            // A ROW SLIDING UNDER A STILL POINTER lights by itself (stylesheet), its dot waits until the board rests (owner 2026-10-09: scroll lag)
+            t.addEventListener('mouseenter',e=>{if(e&&e.isTrusted)window._reRowRest(t,k);else window._reSetHL(k,true);});
+            t.addEventListener('mouseleave',e=>{if(window._reRowAt===t){window._reRowAt=null;clearTimeout(window._reRowT);}if(window._reHLTimer||!window._reHLLit.has(k))return;
+              if(e&&e.isTrusted)requestAnimationFrame(()=>setTimeout(()=>{if(!window._reHLTimer&&window._reRowAt!==t)window._reSetHL(k,false);},0));else window._reSetHL(k,false);});
             // a row with a run number opens its report - the same handler the page-wide [data-rank-run] wiring gives it
             if(t.hasAttribute('data-rank-run'))t.onclick=(e)=>{_rankOpenRun(t.dataset.rankRun,e);};});};
         window._reWireRows(content);
