@@ -693,8 +693,9 @@ function ZoneAlert($why, $what, $hold) {
   if (-not $hold -and @($said | Where-Object { $_.StartsWith($kind) }).Count) { return }      # off and told: ask NinjaTrader nothing
   $bare = @()
   try { $bare = @(ZoneBareTrades | Where-Object { $_ }) } catch { Log "  open trades could not be read for the note: $($_.Exception.Message)" }
-  $level = if ($bare.Count -gt 0) { 2 } elseif (-not $hold -or ($now - $first) -ge 150) { 1 } else { 0 }
-  $send = $level -gt 0 -and $said -notcontains "$kind$level" -and $said -notcontains "${kind}2"
+  $naked = @($bare | Where-Object { $_ -like '*WITHOUT A STOP*' }).Count                   # a stop nobody can judge (2) does not use up this note (3)
+  $level = if ($naked) { 3 } elseif ($bare.Count -gt 0) { 2 } elseif (-not $hold -or ($now - $first) -ge 150) { 1 } else { 0 }
+  $send = $level -gt 0 -and -not @($level..3 | Where-Object { $said -contains "$kind$_" }).Count
   $mark = { param($n) @{ day = $day; first = $first; last = $now; said = @($n) } | ConvertTo-Json | Set-Content $zoneMark -Encoding utf8 -ErrorAction Stop }
   & $mark $(if ($send) { $said + "$kind$level" } else { $said })     # saved first: without it nothing is sent, so it cannot repeat every pass
   if (-not $send) { return }
@@ -704,9 +705,9 @@ function ZoneAlert($why, $what, $hold) {
                         else { 'What is off stays off until this is put right; a strategy that runs is left running, on bars that may be read hours off. ' } }
           else { 'Noted only: the check is off until the owner says yes, so NinjaTrader and the strategies are started as ever. ' }
   if ($bare.Count -gt 0) { $msg += "OPEN TRADE: $($bare -join '; '). Nobody looks after it while its strategy is off, except the position guard while NinjaTrader runs (100 points against, or 13:55). " }
-  $msg += if ($pcWrong -and -not $hold) { "To do: set the PC to Arizona time (Settings, Time and language, Date and time), THEN close NinjaTrader once: it was or will be started in the wrong zone and keeps it until it is closed; the watchdog starts it again within 3 minutes." }
+  $msg += if ($pcWrong -and -not $hold) { "To do: set the PC to Arizona time (Settings, Time and language, Date and time), $(if (-not (NtStarted) -or (StartZoneProblem)) { "THEN close NinjaTrader once: it was or will be started in the wrong zone and keeps it until it is closed (the stop of an open trade is gone until it runs again); the watchdog starts it again within 3 minutes." } else { "NinjaTrader itself was started in the right zone, leave it open." })" }
           elseif ($pcWrong) { "To do: set the PC to Arizona time (Settings, Time and language, Date and time), do not start NinjaTrader by hand; the watchdog looks again every 3 minutes." }
-          else { 'To do: close NinjaTrader once by hand, nobody else does it; the watchdog then starts it again in the right zone within 3 minutes.' }
+          else { 'To do: close NinjaTrader once by hand, nobody else does it (the stop of an open trade is gone until it runs again); the watchdog then starts it again in the right zone within 3 minutes.' }
   $msg = $msg -replace '"', "'"
   $rc = 1
   try { & $py $zoneInbox post --from NT-CONNPOLL MANAGER $msg 2>&1 | Out-Null; $rc = $LASTEXITCODE } catch {}

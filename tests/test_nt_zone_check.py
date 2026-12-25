@@ -83,7 +83,7 @@ class Box:
                 doc = {"/strategies": {"strategies": [{"name": n, "state": "Realtime" if n in s["running"] else "Terminated",
                                                        "position": "Flat 0", "account": "Sim101", "instrument": "NQ 03-27"}
                                                       for n in ("EdgeLogNOISE", "EdgeLogENGUQ1m")]},
-                       "/positions": {"positions": s["positions"]}, "/orders": {"orders": s["orders"]},
+                       "/positions": {"positions": s["positions"]}, "/orders": s.get("orders_answer") or {"orders": s["orders"]},
                        "/connections": {"connections": [{"name": n, "status": "Connected"} for n in ("Live", "Simulation")]},
                        "/strategy/params": {"base_settings": [{"name": k, "value": v} for k, v in (
                            ("StartBehavior", "AdoptAccountPosition"), ("ConnectionLossHandling", "KeepRunning"),
@@ -285,3 +285,23 @@ def test_running_strategies_are_left_alone_and_not_restarted_into_a_wrong_zone(b
     box.state(zones=[AZ])
     rc, log, calls = box.run()
     assert "recycled" in log and "KILL" in calls
+
+
+def test_an_order_list_marked_partial_is_no_proof_and_does_not_use_up_the_real_note(box):
+    """HOLD, NinjaTrader up on the right zone, the PC goes over: first nobody can judge the stop, then it is really gone."""
+    box.switch("HOLD")
+    assert box.run()[0] == 0
+    trade = [{"account": "Sim101", "instrument": "MNQ 03-27", "side": "Long", "qty": 1, "avg_price": 28000}]
+    box.state(zones=[PAC], running=[], positions=trade, orders_answer={"orders": [], "partial": True, "errors": 1})
+    calls = box.run()[2]
+    assert "orders cannot be read" in calls and "WITHOUT A STOP" not in calls and "THEN close" not in calls
+    box.state(orders_answer=None)
+    assert "WITHOUT A STOP" in box.run()[2]
+    assert "chat_inbox" not in box.run()[2]                                  # and then it is told
+
+
+def test_off_and_only_the_pc_went_over_does_not_send_anyone_to_close_nt(box):
+    assert box.run()[0] == 0                                                 # started on Arizona time
+    box.state(zones=[PAC], running=[])
+    calls = box.run()[2]
+    assert "Noted only" in calls and "started in the right zone, leave it open" in calls and "THEN close" not in calls

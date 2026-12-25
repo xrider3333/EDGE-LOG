@@ -138,6 +138,8 @@ def step(st, t, text):
     st["last"] = t.isoformat()
     st["start"] = st.get("start") or t.isoformat()
     st["nt"] = not m
+    if not m and not st.get("zone_pc"):
+        st["zone_at"] = None                    # started in the wrong zone, but it is closed now: nothing left to close
     if m:
         st["names"] = m.group(1).strip()
         if text.startswith("INCOMPLETE"):
@@ -170,7 +172,7 @@ def note(st, test=False):
                    "NinjaTrader %s started while the PC's clock was on the wrong time zone" % ("was" if sure else "may have been"))
         if recent("held_at"):
             problem += ", and a paper position is open"
-        do = "set the PC to Arizona time, do not open NinjaTrader yourself" if st.get("zone_pc") else "close NinjaTrader once, it is started again by itself"
+        do = "set the PC to Arizona time, do not open NinjaTrader yourself" if st.get("zone_pc") else "close NinjaTrader once, it is started again by itself" + (" (no stop until then)" if recent("held_at") else "")
     elif st.get("nt"):
         problem, do = "NinjaTrader is closed or not answering since %s" % since, "open NinjaTrader"
         from api import nt_preflight                      # the watchdog's own list: one strategy or two

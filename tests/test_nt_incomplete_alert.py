@@ -241,3 +241,9 @@ def test_the_newest_reason_wins_over_the_zone():
     assert "Arizona" in w and "a paper position is open" in w
     w = words(down, "TIME ZONE: the time zone check failed (x) - not switching any strategy on")
     assert "may have been started" in w and "close NinjaTrader once" in w
+    wrong = "TIME ZONE: NinjaTrader was started in the zone 'Pacific Standard Time' and keeps it - not switching any strategy on"
+    w = words(down, wrong)
+    assert "was started while" in w and "may" not in w and "close NinjaTrader once" in w
+    assert "close NinjaTrader once" not in words(down, wrong, "bridge unreachable - NinjaTrader is down")
+    assert "Arizona" not in words(down, zone, "no reachable strategy named EdgeLogNOISE", down)
+    assert "no stop until then" in words(down, held, wrong, down)
