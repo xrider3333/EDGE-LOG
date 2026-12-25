@@ -2681,7 +2681,7 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 .rx-xp:not([data-rexpand=""]) .rx-xpb .rx-xpc{display:inline}
 .rx-xp[data-rexpand="board"] [data-recurvebox]{display:none}
 .rx-xp[data-rexpand="board"] [data-rechartbox] svg:not([data-rezoomsvg]){max-height:calc(100vh - 170px)}
-.rx-xp[data-rexpand="curve"]>.hero-card>*:not([data-rechartbox]),.rx-xp[data-rexpand="curve"] [data-rechartbox] :has(>[data-recurvebox])>*:not([data-recurvebox]){display:none!important}
+.rx-xp[data-rexpand="curve"]>.hero-card>*:not([data-rechartbox]),.rx-xp[data-rexpand="curve"] [data-recurvehome]>*:not([data-recurvebox]){display:none!important}/* no :has() here: with one, every dot the mouse touched restyled the whole page, 80 ms */
 .rx-xp[data-rexpand="curve"] [data-rechartbox]{margin-top:0!important}
 /* the menu */
 .rx-pop{position:fixed;z-index:10000;min-width:170px;max-width:320px;font-size:11px!important;background:var(--bg2);border:1px solid color-mix(in srgb,var(--border) 60%,transparent);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:6px;font-size:12px;color:var(--text2)}
@@ -51085,7 +51085,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               plotted:now};
           })();
           const _hint='The best results sit toward the top left. A thin solid ring means the row is the crowned champion of its family; a dashed green ring means it is running in the paper forward test right now. Click a point to jump to its row in its own study table, opening that table if it is closed; hover a row down there to light its point back up. In the tables, the one row with a faint blue TINT is the champion or baseline of that study. \u2014 '+brief+'. '+omit;
-          return '<div style="background:var(--bg2);border-radius:8px;padding:12px 10px 8px">'
+          return '<div'+((pts&&pts.length)?' data-recurvehome="1"':'')+' style="background:var(--bg2);border-radius:8px;padding:12px 10px 8px">'
             // the how-to is on the chip below, NOT a title on the <svg>: a title here would hang
             //   off an element whose text is the whole chart, and every check that reads a flag by
             //   its hover would then find the chart as well (caught by a4_short_window).
