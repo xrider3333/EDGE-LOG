@@ -220,7 +220,7 @@ LEG_SPECS = {
     # board 177 (owner 11-23): raw champion, no model; run #556 itself graded FAIL (lockbox -$14.7k)
     "ENGUQ556":       {"run": 556, "label": "ENGU-Q #556 champion",
                        "note": "run #556 champion (VS sizing file: 0.25 to 4 NQ by stop distance), no gate; the run graded FAIL - "
-                               "record only. 1 % risk not final: its resting limit orders use hindsight, not yet measured"},
+                               "record only. 1 % risk not final: its resting limit orders use hindsight"},
     # board 319 (owner 12-20 "your call" -> MANAGER: shadow only): the night-map survivor at run #616's (AV1) champion.
     # Run #615 (AV2) chose wide_k 1.25 / stop_k 0.75 / hold_min 120 - noted, not run. Review rule: prereg
     # hunt1219-nightmap-shadow (6dca7af740a9): entries from 2026-12-21 count; 60 trades or 2027-03-31.
