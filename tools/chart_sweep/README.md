@@ -88,3 +88,8 @@ ends on the trade. A chart in the wrong place on a busy PC is a fault, not a slo
 A setting works when the picture stands still with the setting put again unchanged, changes with the new value, and comes back with the old
 one. Until 12-23 one changed picture was enough; a chart still settling after a move passed for a working setting, and the value area box
 of Volume Profile Session (read by no code) was cleared that way.
+
+## The last click wins (last.js, step last)
+
+`T.lastWins()` clicks two places in a row (range button, Go to, newest, interval, trade) while reads are slowed, and compares the end with the same
+two clicks made slowly. On 12-24 a Go to and a trade click still loading pulled the chart back after 5D (4 of 11 pairs).

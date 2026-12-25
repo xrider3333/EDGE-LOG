@@ -69,6 +69,7 @@ T.sweepA=function(cfg){window._S={step:'start',r:{},eth:cfg.eth,tf:cfg.tf};const
     await step('rps',async()=>{const o=await T.replayStudies({on:[[cfg.sym,TFM(cfg.tf)?cfg.tf:'5m'],['NQ','15m']]});if(o.n<80)o.bad.push('only '+o.n+' studies');const z=await T.replayStudies({keys:['ma'],on:[['NQ','5m']],late:3600});if(!z.bad.length)o.bad.push('the check itself sees nothing');await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('room',async()=>{const o=await T.roomRight();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('ndr',async()=>{await T.laySweep(['1']);E('mcAct')(0);const o=await T.newestDuringRead();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
+    await step('last',async()=>{const o=await T.lastWins();if(o.n<11)o.bad.push('only '+o.n+' pairs');await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('cmp',async()=>{const o=await T.cmpStep();if(o.n<3000)o.bad.push('only '+o.n+' checks');await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('wl',async()=>{const o=await T.wlStep();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('fresh',async()=>{const o=await T.freshStep();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});

@@ -477,12 +477,32 @@ def test_replay_hides_later_stop_moves_and_the_result():
     assert "if(MC.T)mcTBar();" in HTML[HTML.index("const mcRBar=()=>{"):][:120]   # redrawn at every replay step
 
 
+def _sent():
+    i = HTML.index("const mcSent=(L,keep)=>{")
+    return HTML[i:HTML.index("\n", i)]
+
+
 def test_newest_wins_over_a_day_still_being_read():
     i = HTML.index("const mcNav=(P,k)=>{")
-    fn = HTML[i:i + 700]
+    assert "if(k==='x'){const L=MC.cfg.sync.time?mcVis():[P];mcSent(L);" in HTML[i:i + 700]
+    fn = _sent()
     assert "if(Q.jumpD&&Q.rT==null){Q.jumpTok=(Q.jumpTok||0)+1;Q.jumpD=null;mcMsg(Q);}" in fn
-    assert "if(k==='x'){MC.cnGoN=(MC.cnGoN||0)+1;" in fn                          # and over a trade or note click still waiting for its bars
+    assert "if(!keep)MC.cnGoN=(MC.cnGoN||0)+1;" in fn                             # and over a trade or note click still waiting for its bars
     assert "Q.kpTok=(Q.kpTok||0)+1;" in fn                                        # and over a view an interval change wanted to keep
+
+
+def test_the_last_place_the_chart_was_sent_to_wins():
+    # a range button, Go to, a trade click, the replay date: the newest click ends what an older one is still reading
+    for start in ("const mcRng=async k=>{", "const mcGoto=async d=>{"):
+        i = HTML.index(start)
+        fn = HTML[i:i + 4200]
+        assert "mcSent((MC.cfg.sync.time||MC.cfg.sync.range)?mcVis():[P]),mine=()=>mcAlive()&&MC.navN===tk;" in fn
+    assert "await mcBack(P,from,8,mine);if(!mine())return;" in HTML
+    assert "await mcBack(Q,t,12,mine);if(mine())fin();" in HTML
+    assert "&&mine()&&(P.busy||!(P.bars||[]).length)&&!P.err;k++)await mcIdleWait(25);if(!mine())return;" in HTML   # Go to pressed while the chart loads waits for the bars
+    assert "await mcBack(P,t,12,mine);go();" in HTML                              # replay from a date
+    assert "mcSent(null);const tok=MC.cnGoN,live=" in HTML                        # a trade / note click
+    assert "if(MC.P[MC.act]&&MC.P[MC.act].tf!==tf)mcSent(null,true);" in HTML     # an interval ends a range still reading, not a trade click (it sets the interval itself)
 
 
 def test_a_held_view_keeps_its_empty_room():
