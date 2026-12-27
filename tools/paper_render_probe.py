@@ -2130,7 +2130,7 @@ def _paper_leg_params(src):
 # v91.91 ONE LABEL (owner 11-22): index.html's ledgerFamWord / ledgerModeWord / ledgerCfgLabel, mirrored - FAMILY #RUN.CFG MODE
 _FAM_RE = [(r'ENGUD[-_ ]?Q', 'ENGUD-Q'), (r'ENGU[-_ ]?Q', 'ENGU-Q'), (r'EODREV|PICK6', 'PICK6'), (r'CBU[-_ ]?Q|CBD[-_ ]?Q|EBU[-_ ]?Q', 'CBU-Q'),
            (r'TTIBS', 'TTIBS'), (r'TTM', 'TTM'), (r'NOISE', 'NOISE'), (r'ORB|OPENING', 'ORB'), (r'DIP', 'DIP'), (r'GAPGO', 'GAPGO'),
-           (r'^MISC|OPUS|GLDNIGHT|^GOLD', 'MISC'), (r'ENGU', 'ENGU'), (r'SUPERTREND', 'SUPERTREND'), (r'REVERT', 'REVERT'), (r'VWAP', 'VWAP'),
+           (r'OPUS55|MISC_SMALLLEGS', 'SMALL LEGS'), (r'OPUS86|MISC_AUCHABIT', 'CLOSE HABIT'), (r'GLDNIGHT', 'GOLD OVERNIGHT'), (r'^MISC|OPUS|^GOLD', 'MISC'), (r'ENGU', 'ENGU'), (r'SUPERTREND', 'SUPERTREND'), (r'REVERT', 'REVERT'), (r'VWAP', 'VWAP'),
            (r'RSIDIV', 'RSIDIV'), (r'OVERNIGHT', 'OVERNIGHT'), (r'EMAPB', 'EMAPB'), (r'REPLAY', 'REPLAY'), (r'RFML', 'RFML'), (r'^BOOK', 'BOOK')]
 
 

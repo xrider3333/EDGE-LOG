@@ -1005,7 +1005,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
       //    pooled pre-lockbox figure they came from.
       __B(17)&&(function(){
         var blk=function(p,dd,n){return {total_pnl:p,max_drawdown:dd,num_trades:n,
-          profit_factor:1.5,win_rate:0.4,sharpe:1.2,sortino:2.1,avg_pnl:(p/n),avg_loss:-100};};
+          profit_factor:1.5,win_rate:40,sharpe:1.2,sortino:2.1,avg_pnl:(p/n),avg_loss:-100};};
         var cand={model:'logistic',threshold:0.5,eligible:true,
           pre_pnl:10000,pre_rec:4,pre_pf:1.5,pre_wr:0.4,kept_pre:100,
           pre_sharpe:1.2,pre_sortino:2.1,

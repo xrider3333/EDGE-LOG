@@ -1607,8 +1607,8 @@ def _attempt(chrome, root, alt_index, fixture):
                 fails.append('%s: %d labels print set 0, e.g. %r' % (nm, len(bad), bad[:3]))
             have = dict(((x[0], x[1]), x[2]) for x in L)
             for (kind, k), want in ((('paper', 'ENGUQ_335'), 'ENGU-Q #335 defaults raw'), (('book', 'ORB234'), 'ORB #234.3 raw'),
-                                    (('book', 'NOISE422'), 'NOISE #422.26 raw'), (('book', 'OPUS55a'), 'MISC #524.6 raw'),
-                                    (('book', 'ENGUQ335'), 'ENGU-Q #335 fold 8'), (('book', 'GLDNIGHT'), 'MISC #541 champ raw')):
+                                    (('book', 'NOISE422'), 'NOISE #422.26 raw'), (('book', 'OPUS55a'), 'SMALL LEGS #524.6 raw'),
+                                    (('book', 'ENGUQ335'), 'ENGU-Q #335 fold 8'), (('book', 'GLDNIGHT'), 'GOLD OVERNIGHT #541 champ raw')):
                 if have.get((kind, k)) != want:
                     fails.append('%s: %s leg %s reads %r, want %r' % (nm, kind, k, have.get((kind, k)), want))
         if nm == 'funnel-eqr-482':

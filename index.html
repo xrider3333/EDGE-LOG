@@ -3063,7 +3063,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='98.82';
+const VERSION='98.83';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3083,12 +3083,11 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it (it sat inside one tab's block, NT8 read set ?)
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'98.81',date:'2026-12-27',notes:['Paper pages, TTM #572: the row now shows the contracts the strategy really trades (3, 4.5 or 6.75; it always said 3) and the right exit prices on the larger trades. Profit as traded is the same. In the RISK % view TTM now makes less, because its profit had been counted on too few contracts.']},
+const CHANGELOG=[{v:'98.83',date:'2026-12-27',notes:['Every run that read MISC has a real name now: NIGHT PERSIST, TAPE REGIME, CLOSE HABIT, GOLD OVERNIGHT, NIGHT FADE and 19 more; the Bitcoin runs are one family, BTC. Searching MISC or the file name still finds them.','PAST RUNS: a search that finds only an archived run says so in the list, with a link that shows it.','PCB, DISC and two TTM runs read their family name instead of the file name on the leaderboard, EXPLORE and COMPARE; in the run list the file name stands on hover.','Win rates of 1 % or less read as they are: 0.8 % showed as 80 %.','PAST RUNS: a run that was archived, restored or renamed elsewhere now shows without reloading the page.']},
+{v:'98.81',date:'2026-12-27',notes:['Paper pages, TTM #572: the row now shows the contracts the strategy really trades (3, 4.5 or 6.75; it always said 3) and the right exit prices on the larger trades. Profit as traded is the same. In the RISK % view TTM now makes less, because its profit had been counted on too few contracts.']},
 {v:'98.80',date:'2026-12-27',notes:['Chart, a trade opened from the ledger: on charts of 5 minutes and up the best and worst price (MFE / MAE) now come from the minute bars, as on the smaller sizes. Before, the first minutes of a trade could be missing and prices after the exit could count.']},
 {v:'98.79',date:'2026-12-27',notes:['COMPARE > EXPLORE: ENGU-Q #143, #144, #146, #149 and #152 now say VOID and are greyed: they sold at stop prices that never traded. The reason and the figures with real fills are on hover.','COMPARE > EXPLORE: a note on dip runs #307 and #425 (open trades missing) and on NOISE #382, #398, #422 and #528 (settings picked on these same years). Labels only: no trade and no figure changed, and every run stays visible.']},
 {v:'98.78',date:'2026-12-27',notes:['NT8 PAPER and WEBULL PAPER, strategy list: key figures beside every strategy. FIGURES picks which and in what order (total, return, worst drop, win rate, profit factor, average trade, trades, days since the last trade); both ledgers share the choice. COMPARE shows the other ledger\'s figure for the same strategy.','The same lists are tighter: amounts from $1,000 read $26.9k with the full amount on hover, and the book tags stand in the row\'s expansion.','All three ledgers: LARGE, or a double click on the P&L chart, opens it over the whole page with the fall below the high and a table of the strategies. Esc closes it.','Run #527 has its own family name: NIGHTPERSIST (Night Persist) in place of MISC.']},
-{v:'98.74',date:'2026-12-27',notes:['NT8 PAPER and WEBULL PAPER, strategy list: key figures beside every strategy. FIGURES picks which and in what order (total, return, worst drop, win rate, profit factor, average trade, trades, days since the last trade); both ledgers share the choice. COMPARE shows the other ledger\'s figure for the same strategy.','The same lists are tighter: amounts from $1,000 read $26.9k with the full amount on hover, and the book tags stand in the row\'s expansion.','All three ledgers: LARGE, or a double click on the P&L chart, opens it over the whole page with the fall below the high and a table of the strategies. Esc closes it.','Run #527 has its own family name: NIGHTPERSIST (Night Persist) in place of MISC.']},
-{v:'98.65',date:'2026-12-27',notes:['NT8 PAPER and WEBULL PAPER, strategy list: key figures beside every strategy. FIGURES picks which and in what order (total, return, worst drop, win rate, profit factor, average trade, trades, days since the last trade); both ledgers share the choice. COMPARE shows the other ledger\'s figure for the same strategy.','The same lists are tighter: amounts from $1,000 read $26.9k with the full amount on hover, and the book tags stand in the row\'s expansion.','All three ledgers: LARGE, or a double click on the P&L chart, opens it over the whole page with the fall below the high and a table of the strategies. Esc closes it.']},
 {v:'98.73',date:'2026-12-27',notes:['RUN PAGE: RISK 1 / 2 / 3 % is shown only when every trade of the list has its real stop. A missing stop used to be replaced by a guess that was far too small, so those figures read much too high. The page says how many stops are missing and why. FIXED position is unchanged.','RUN PAGE: the 22 void runs say VOID with their reason. A size table made from an older trade list says out of date instead of showing its figures.','COMPARE > STUDIES: the six ETF dip legs do not all pass the entry-timing check, only #358 does. The sentence is corrected; the verdicts stay.']},
 {v:'98.72',date:'2026-12-27',notes:['Paper pages, TTM: the squeeze leg now runs as run #572 tested it, with no entry in the last 5 bars of the day. Since June that is 5 trades instead of 8; the 3 that went were losers. The nightly book line in the reports stays on the old setting, because its checks are locked to it.','Paper pages, DISC #559 and #525: every trade now shows its own stop and is sized by it. Before, all trades carried one risk of 97.5 points; the middle stop is about 35. Trades and results at one contract are the same.']},
 {v:'98.71',date:'2026-12-27',notes:['Chart: opening another trade right after a study was switched on or off no longer leaves a page error behind, and with several charts open the quick way into the next trade keeps working after such a click.']},
@@ -6450,11 +6449,78 @@ window.KEEL_VERDICT="KEEL = size, not skill: forward 2025-07..12-03 it ties raw 
     return !!(el.closest&&el.closest('.tear,[data-tearc],.tgrid,.tt')&&RUNS.test(String(window._tearRunId||''))&&TEAR.test(t));};
   document.addEventListener('mouseover',e=>{let el=e.target;for(let i=0;i<3&&el&&el.nodeType===1;i++,el=el.parentElement){
     if(el.title&&el.title.indexOf('KEEL = size')>=0)return;if(hit(el)){el.title=(el.title?el.title+' | ':'')+window.KEEL_VERDICT;return;}}},true);})();
-window.ledgerFamWord=function(s){const u=String(s==null?'':s).toUpperCase().replace(/\.PY$/,'');
-  const R=[[/ENGUD[-_ ]?Q/,'ENGUD-Q'],[/ENGU[-_ ]?Q/,'ENGU-Q'],[/EODREV|PICK6/,'PICK6'],[/^MISC[-_ ]NIGHTPERSIST/,'NIGHTPERSIST'],[/CBU[-_ ]?Q|CBD[-_ ]?Q|EBU[-_ ]?Q/,'CBU-Q'],[/TTIBS/,'TTIBS'],
-    [/TTM/,'TTM'],[/NOISE/,'NOISE'],[/ORB|OPENING/,'ORB'],[/DIP/,'DIP'],[/GAPGO/,'GAPGO'],[/^MISC|OPUS|GLDNIGHT|^GOLD/,'MISC'],[/ENGU/,'ENGU'],
+// NAMES FOR THE MISC_ FILES (owner 12-27: "rename the misc too"). The ONE list: the family lists of the run screens (FAM, _famKey, stratInfo) and the
+//   ledger's family word all read it. Display only - no file, saved record or run number changes, and a run record's own famKey 'MISC' gives way to it.
+//   Word after MISC_ in the file name -> family, number, colour, title, description; BTC is one family whose members keep their own name (mem).
+window.MISC_NAMES={
+  NIGHTPERSIST:{fam:'NIGHT PERSIST',n:24,hue:315,full:'Night Persist',desc:'Overnight stock basket: buys the 10 top-100 stocks that usually rise overnight, shorts the 10 that usually fall, from the close to the next open'},
+  ACREG:{fam:'TAPE REGIME',n:25,hue:5,full:'Tape Regime',desc:'NQ: follows or fades the morning move, depending on how the tape has been moving'},
+  AUCHABIT:{fam:'CLOSE HABIT',n:26,hue:30,full:'Close Habit',desc:'15:50 to the close: buys 5 top-100 stocks that usually rise then, shorts 5 that fall'},
+  AUCREV:{fam:'CLOSE REVERSAL',n:27,hue:52,full:'Close Reversal',desc:'Fades late moves in the big Nasdaq stocks, from 15:50 to the close'},
+  AUCSHORT:{fam:'BOND AUCTION',n:28,hue:68,full:'Bond Auction',desc:'Shorts the matching bond fund on Treasury auction mornings, 09:35 to 12:55'},
+  DEFROT:{fam:'NOON ROTATION',n:29,hue:90,full:'Noon Rotation',desc:'NQ afternoon trade: defensive against cyclical sectors at noon sets the direction'},
+  ERFLIP:{fam:'MORNING FLIP',n:30,hue:110,full:'Morning Flip',desc:'NQ 12:00 to 15:55: three tape votes choose to follow or fade the morning move'},
+  ESALONE:{fam:'ES ALONE',n:31,hue:128,full:'ES Alone',desc:'The ENGU-Q breakout rule on ES 1m, can wait until NQ ENGU-Q is flat'},
+  EVENTCRUSH:{fam:'EVENT VIX SHORT',n:32,hue:142,full:'Event VIX Short',desc:'Shorts VIXY from the close before a Fed, CPI or jobs day to that close'},
+  EXPCAL:{fam:'EXPIRY LONG',n:33,hue:157,full:'Expiry Long',desc:'Buys NQ on set days around option and VIX expiry, out by 15:55'},
+  GAPDN:{fam:'GAP DOWN SHORT',n:34,hue:178,full:'Gap Down Short',desc:'Shorts active stocks that open sharply lower, 09:35 to the close, real stop'},
+  GLDMACRO:{fam:'GOLD NEWS DAY',n:35,hue:184,full:'Gold News Day',desc:'Buys GLD at the close before a CPI, jobs or Fed day, sells at that close'},
+  GLDNIGHT:{fam:'GOLD OVERNIGHT',n:36,hue:196,full:'Gold Overnight',desc:'Buys GLD at the close, sells at the next open, weeknights only'},
+  LATE30:{fam:'LATE 30',n:22,hue:350,full:'Late 30',desc:'NQ: joins the move of a wide day, 15:00 to 15:30'},
+  LEADEXT:{fam:'NQ LEADS',n:37,hue:218,full:'NQ Leads',desc:'Follows an early NQ move only when NQ has moved further than ES'},
+  MOCTREND:{fam:'CLOSE TREND',n:38,hue:232,full:'Close Trend',desc:'NQ: rides the direction of the day from late afternoon to the 16:00 close'},
+  NIGHTFADE:{fam:'NIGHT FADE',n:39,hue:248,full:'Night Fade',desc:'NQ night session: fades a stretched overnight move in the European late morning'},
+  NRBRK:{fam:'NARROW DAY BREAK',n:40,hue:263,full:'Narrow Day Break',desc:'NQ: trades the break of the day before when that day was the narrowest of several'},
+  OHABIT:{fam:'OPEN HABIT',n:41,hue:271,full:'Open Habit',desc:'From the 09:30 open: buys top-100 stocks that usually rise first, shorts those that fall'},
+  ORHOLD:{fam:'OR HOLD',n:42,hue:290,full:'OR Hold',desc:'NQ: enters at a set minute if price is still outside the opening range'},
+  ORHOLDL:{fam:'OR HOLD',n:42,hue:290,full:'OR Hold',desc:'NQ: enters at a set minute if price is still outside the opening range',mdesc:'OR HOLD, only when NQ leads ES'},
+  ORHOLDX:{fam:'OR HOLD',n:42,hue:290,full:'OR Hold',desc:'NQ: enters at a set minute if price is still outside the opening range',mdesc:'OR HOLD, only when ES is outside its opening range too'},
+  PAIRZ:{fam:'STOCK PAIRS',n:43,hue:307,full:'Stock Pairs',desc:'Two big stocks of one industry: trades their gap back to normal, flat the same day'},
+  PIVOTBRK:{fam:'PIVOT BREAK',n:44,hue:322,full:'Pivot Break',desc:'NQ: trades the first close beyond a level set by the day before'},
+  SAMEDAYMOM:{fam:'SAME WEEKDAY',n:45,hue:338,full:'Same Weekday',desc:'NQ: trades the way the same weekday went on average in past weeks'},
+  SMALLLEGS:{fam:'SMALL LEGS',n:46,hue:12,full:'Small Legs',desc:'Three small NQ day trades together: a 09:30 fade, MORNING FLIP and LATE 30'},
+  SUPERSCALPER:{fam:'SUPERSCALPER',n:21,hue:170,full:'Superscalper',desc:'Short-hold NQ scalper, taken over from a TradingView script'},
+  BTCCROWN:{fam:'BTC',n:47,hue:37,full:'Bitcoin',desc:'Bitcoin strategies: first-hour drive, range breakouts, swing, following the Nasdaq, and the ENGU-Q rule on Bitcoin',mem:'BTC CROWN',mdesc:'The ENGU-Q rule, unchanged, on Bitcoin 1-minute bars'},
+  BTCDRIVE:{fam:'BTC',n:47,hue:37,full:'Bitcoin',desc:'Bitcoin strategies: first-hour drive, range breakouts, swing, following the Nasdaq, and the ENGU-Q rule on Bitcoin',mem:'BTC DRIVE',mdesc:'Bitcoin: rides the first-hour move of the US session to the close'},
+  BTCEXPAND:{fam:'BTC',n:47,hue:37,full:'Bitcoin',desc:'Bitcoin strategies: first-hour drive, range breakouts, swing, following the Nasdaq, and the ENGU-Q rule on Bitcoin',mem:'BTC EXPAND',mdesc:'Bitcoin: trades a breakout from the open of the US session'},
+  BTCEXPAND24:{fam:'BTC',n:47,hue:37,full:'Bitcoin',desc:'Bitcoin strategies: first-hour drive, range breakouts, swing, following the Nasdaq, and the ENGU-Q rule on Bitcoin',mem:'BTC EXPAND 24H',mdesc:'Bitcoin: trades a breakout from the 18:00 open of the 24-hour day'},
+  BTCNQDRIVE:{fam:'BTC',n:47,hue:37,full:'Bitcoin',desc:'Bitcoin strategies: first-hour drive, range breakouts, swing, following the Nasdaq, and the ENGU-Q rule on Bitcoin',mem:'BTC FOLLOWS NQ',mdesc:'Bitcoin: follows the first-hour move of the Nasdaq future to the close'},
+  BTCSWING:{fam:'BTC',n:47,hue:37,full:'Bitcoin',desc:'Bitcoin strategies: first-hour drive, range breakouts, swing, following the Nasdaq, and the ENGU-Q rule on Bitcoin',mem:'BTC SWING',mdesc:'Bitcoin: always in, turns around on each daily range breakout'}};
+window.miscName=(function(){const C=new Map(),N=window.MISC_NAMES,byFam={};Object.keys(N).forEach(k=>{const f=N[k].fam;if(!byFam[f])byFam[f]=Object.assign({},N[k],{mem:'',mdesc:''});});
+  // the entry of a file name, a run's strategy text or a family's own name; null = not one of them
+  return function(s){const raw=String(s==null?'':s);let v=C.get(raw);if(v!==undefined)return v;
+    const u=raw.toUpperCase().replace(/\.PY$/,'').replace(/[^A-Z0-9]+/g,' ').trim(),m=/^MISC ([A-Z0-9]+)/.exec(u);
+    v=(m&&Object.prototype.hasOwnProperty.call(N,m[1]))?N[m[1]]:(Object.prototype.hasOwnProperty.call(byFam,u)?byFam[u]:null);C.set(raw,v);return v;};})();
+window.miscFams=()=>[...new Set(Object.keys(window.MISC_NAMES).map(k=>window.MISC_NAMES[k].fam))];
+// a file whose name and version the shown name already carries: lists print the name, the file stands in the tooltip
+window.plainNamed=s=>!!window.miscName(s)||/^(?:MISC|PCB|GAPFADE|DISC|TTM_CANDLEVOL|TTM_COMPBRK)_/i.test(String(s==null?'':s));
+window.plainBook=s=>String(s==null?'':s).replace(/\b(?:S23 )?EODREV\d*\b/g,'PICK6');   // a book's saved title, for the screen
+// a run's family for the screen: the record's famKey, but the file's name where the record says MISC; the short run id ('ORB-4') the same way, name only
+window.runFam=r=>{const k=String((r&&r.famKey)||''),n=(k==='MISC')?window.miscName(r.strategy):null;return n?(n.mem||n.fam):k;};
+window.runFamId=(r,beside)=>{if(!r||!r.famKey||r.famSeq==null)return '';const f=window.runFam(r);return f!==String(r.famKey)?(beside?'':f):(f+'-'+r.famSeq);};
+// the old words of a name, so a search for MISC or the file word still finds it
+window.miscWords=t=>{const u=String(t==null?'':t).toUpperCase(),N=window.MISC_NAMES;return Object.keys(N).filter(k=>u.indexOf(N[k].mem||N[k].fam)>=0).map(k=>'MISC_'+k).join(' ');};
+// the ledger charts save a line's on / off under its label; these labels began with MISC, and the saved key stays that
+window.ledgerLineKey=(function(){let re=null;return function(nm){if(!re){const a=[];Object.keys(window.MISC_NAMES).forEach(k=>{const x=window.MISC_NAMES[k];a.push(x.fam);if(x.mem)a.push(x.mem);});
+  re=new RegExp('^(?:'+[...new Set(a)].sort((x,y)=>y.length-x.length).join('|')+')(?= #)');}return String(nm==null?'':nm).replace(re,'MISC');};})();
+// saved screen filters named families by their old words: moved over once per browser, so no pick, hidden value or champion view is lost
+window.miscMovePrefs=function(P){const F=window.miscFams(),one=v=>{const s=String(v);if(s==='LATE30')return 'LATE 30';if(s==='NIGHTPERSIST')return 'NIGHT PERSIST';if(/^PCB_/.test(s))return 'PCB';if(/^DISC_/.test(s))return 'DISC';if(/^TTM_(CANDLEVOL|COMPBRK)/.test(s))return 'TTM';const m=/^MISC_/i.test(s)?window.miscName(s):null;return m?m.fam:s;};
+  const list=a=>[...new Set([].concat.apply([],a.map(v=>String(v)==='UNTAGGED'?['UNTAGGED','PCB','DISC'].concat(F.filter(f=>f!=='LATE 30'&&f!=='SUPERSCALPER')):[one(v)])))],key=a=>a.map(String).sort().join('|');
+  ['rfFam','rbFam'].forEach(k=>{if(P[k])P[k]=one(P[k]);});
+  if(P.cmpStrat)P.cmpStrat=String(P.cmpStrat).replace(/LATE30/,'LATE 30');
+  try{const s=typeof P.resFilt==='string',o=s?JSON.parse(P.resFilt||'{}'):P.resFilt;
+    if(o&&Array.isArray(o.fam)&&o.fam.length){const was=key(o.fam);o.fam=list(o.fam);const now=key(o.fam);P.resFilt=s?JSON.stringify(o):o;
+      ['resCfgAuto','resFamFromAll'].forEach(k=>{if(P[k]===was)P[k]=now;});['resCfgRunAll','resCfgRunNone'].forEach(k=>{if(P[k]==='1|'+was)P[k]='1|'+now;});}}catch(e){}
+  const x=P.resColF&&P.resColF.fam;
+  if(x&&Array.isArray(x.ex))x.ex=[...new Set([].concat.apply([],x.ex.map(v=>{const m=/^(.*?)( (?:RAW|GATE|TILT|HYBRID|KEEL).*)?$/.exec(String(v));return list([m[1]]).map(f=>f+(m[2]||''));})))];
+  return P;};
+try{if(localStorage.getItem('el_misc_names')!=='1'){const s=localStorage.getItem('augurPrefs');if(s)localStorage.setItem('augurPrefs',JSON.stringify(window.miscMovePrefs(JSON.parse(s)||{})));localStorage.setItem('el_misc_names','1');}}catch(e){}
+window.ledgerFamWord=function(s){const u=String(s==null?'':s).toUpperCase().replace(/\.PY$/,''),mn=window.miscName(u);if(mn)return mn.mem||mn.fam;
+  const R=[[/ENGUD[-_ ]?Q/,'ENGUD-Q'],[/ENGU[-_ ]?Q/,'ENGU-Q'],[/EODREV|PICK6/,'PICK6'],[/CBU[-_ ]?Q|CBD[-_ ]?Q|EBU[-_ ]?Q/,'CBU-Q'],[/TTIBS/,'TTIBS'],
+    [/TTM/,'TTM'],[/NOISE/,'NOISE'],[/ORB|OPENING/,'ORB'],[/DIP/,'DIP'],[/GAPGO/,'GAPGO'],[/^OPUS55/,'SMALL LEGS'],[/^OPUS107/,'NOON ROTATION'],[/^OPUS58/,'EXPIRY LONG'],[/^OPUS86/,'CLOSE HABIT'],[/^GLDNIGHT/,'GOLD OVERNIGHT'],[/^NIGHTFADE/,'NIGHT FADE'],[/^MISC|OPUS|GLDNIGHT|^GOLD/,'MISC'],[/ENGU/,'ENGU'],
     [/SUPERTREND/,'SUPERTREND'],[/REVERT/,'REVERT'],[/VWAP/,'VWAP'],[/RSIDIV/,'RSIDIV'],[/OVERNIGHT/,'OVERNIGHT'],[/EMAPB/,'EMAPB'],[/REPLAY/,'REPLAY'],[/RFML/,'RFML'],[/^BOOK/,'BOOK']];
-  for(const r of R)if(r[0].test(u))return r[1];
+  const mw=/^MISC[-_ ]+([A-Z0-9]+)/.exec(u);   // a MISC_ file not named yet reads its own word
+  for(const r of R)if(r[0].test(u))return (r[1]==='MISC'&&mw)?mw[1]:r[1];
   const w=u.split(/[^A-Z0-9-]+/).filter(Boolean)[0];return w||'?';};
 window.ledgerModeWord=function(variant,txt){const v=String(variant==null?'':variant).trim().toLowerCase();
   if(/^(raw|gate|tilt|hybrid|keel|fixed|comp)$/.test(v))return v;
@@ -8478,7 +8544,7 @@ function _idToken(){
   }catch(e){return Promise.reject(e);}
 }
 window._idToken=_idToken;   // the newest runs, read live, in case the index predates them
-function _runsIndexFetch(uid){
+function _runsIndexFetch(uid,known){   // known = the built_at this page already has: the same header back means one read and nothing else
   const pid=((firebase.app().options||{}).projectId)||'edge-tracker-b55af';
   const base='https://firestore.googleapis.com/v1/projects/'+pid+'/databases/(default)/documents/users/'+uid+'/meta/';
   const get=(doc,tok)=>_elFsFetch(base+doc,{headers:{'Authorization':'Bearer '+tok}})
@@ -8490,6 +8556,7 @@ function _runsIndexFetch(uid){
   return _idToken().catch(e=>Promise.resolve(window._elLocalP||window._elLocal).catch(()=>false).then(()=>{if(window._elLocal&&_elCovers('meta'))return '';throw e;})).then(tok=>get('runs_index',tok).then(head=>{
     const k=+head.shards||0;
     if(!k||!(+head.n))throw new Error('index header empty');
+    if(known&&String(head.built_at||'')===String(known))return null;
     const want=[];for(let i=0;i<k;i++)want.push(get('runs_index_'+i,tok));
     return Promise.all(want).then(parts=>{
       const out=[];
@@ -9237,6 +9304,40 @@ function _refreshRunsLite(){
     }).catch(e=>{console.warn('[runs] newest-75 refresh failed:',(e&&e.message)||e);});
   },2500);
 }
+// AN OPEN PAGE KEEPS ITS RUN LIST CURRENT (owner 12-27: a run un-archived elsewhere read 'No runs match' until a reload). The header of the run
+//   index is one read; only when it was rebuilt since are the parts read too, and what changed is put on the rows already loaded.
+//   Asked when a search finds nothing, when the page comes back into view, and every 2 minutes where the PC store answers (no Firestore read).
+window._runsTouch=window._runsTouch||{};   // run id -> when it was starred / archived on this page: an index built before that never undoes it
+function _runsRecheck(minMs){
+  const H=window._runsIndexHead,now=Date.now();
+  if(!_runsUid||!H||!H.built_at||window._runsRechkBusy||now-(window._runsRechkAt||0)<minMs||document.hidden)return false;
+  if(!window._elLocal&&(window._fsQuota||window._fsSignedOut))return false;
+  window._runsRechkAt=now;window._runsRechkBusy=true;const uid=_runsUid;
+  _runsIndexFetch(uid,H.built_at).then(ix=>{window._runsRechkBusy=false;
+    if(!ix||uid!==_runsUid||!_runsIndexMerge(ix))return;
+    const a=document.activeElement;if(a&&a.matches&&a.matches('[data-rfq]')){window._rfQAt=Date.now();window._rfQCaret=a.selectionStart;}
+    _augurRunsRedraw();}).catch(()=>{window._runsRechkBusy=false;});
+  return true;}
+function _runsIndexMerge(ix){
+  const old={},at=Date.parse(ix.head.built_at)||0,lists=[runHistory,window._starRuns,window._keyRuns,window._oldRuns],full=window._runFull||{};let n=0,fresh=[];
+  (window._runsIdx||[]).forEach(r=>{old[String(r.id)]=r;});
+  const has=new Set((runHistory||[]).map(r=>String(r.id))),F=new Set();ix.rows.forEach(x=>Object.keys(x).forEach(k=>{if(k.charAt(0)!=='_')F.add(k);}));
+  ix.rows.forEach(x=>{const id=String(x.id),o=old[id];
+    if(!o){if(!has.has(id))fresh.push(x);return;}
+    const ks=[...F].filter(k=>JSON.stringify(o[k])!==JSON.stringify(x[k])&&!((k==='archived'||k==='starred')&&(window._runsTouch[id]||0)>at));
+    if(!ks.length)return;n++;
+    const seen=new Set();lists.forEach(L=>(L||[]).forEach(r=>{if(r&&String(r.id)===id)seen.add(r);}));if(full[id])seen.add(full[id]);
+    // a detailed copy takes the marks and names only; its figures come from the run itself
+    seen.forEach(r=>ks.forEach(k=>{if(r._slim||/^(archived|starred|label_id|famKey|famSeq|strategy|source_name)$/.test(k))r[k]=x[k];}));});
+  window._runsIndexHead=ix.head;window._runsIdx=ix.rows;window._rfAsked={};
+  if(fresh.length){n+=fresh.length;
+    if(window._runsSlim){runHistory=(runHistory||[]).concat(fresh).sort((a,b)=>String(b.timestamp||'').localeCompare(String(a.timestamp||'')));window._runsLoadedLimit=runHistory.length;}
+    else{const uid=_runsUid;_runsLiteFetch(uid,Math.min(RUNS_INDEX_DELTA,fresh.length)).then(list=>{if(uid!==_runsUid||!Array.isArray(list))return;
+      const h=new Set((runHistory||[]).map(r=>String(r.id))),add=list.filter(r=>!h.has(String(r.id)));if(!add.length)return;
+      runHistory=add.concat(runHistory||[]).sort((a,b)=>String(b.timestamp||'').localeCompare(String(a.timestamp||'')));_augurRunsRedraw();}).catch(()=>{});}}
+  return n;}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&activeTab==='augur')_runsRecheck(300000);});
+setInterval(function(){if(window._elLocal&&activeTab==='augur')_runsRecheck(110000);},120000);
 function _subscribeRuns(uid,lim){
   if(!db||!uid)return;
   // nobody signed in yet: every read below needs a token, so start nothing. auth.onAuthStateChanged
@@ -9263,7 +9364,7 @@ function _subscribeRuns(uid,lim){
   if((lim||75)<=75&&!window._runsIndexOff){
     _runsIndexFetch(uid).then(ix=>{
       if(unsubRuns){try{unsubRuns();}catch(_){}unsubRuns=null;}
-      window._runsLiteOk=true;window._runsSlim=true;window._runsIndexHead=ix.head;
+      window._runsLiteOk=true;window._runsSlim=true;window._runsIndexHead=ix.head;window._runsRechkAt=Date.now();
       // (EXPLORE sweep 12-18) a light list that lands AGAIN (the PC store came back, a new sign-in) replaces the detailed one, so the detailed one may be
       //   asked for again at once: the once-a-minute limit refused it, and EXPLORE stayed on the light list with raw strategy names
       if(!window._runsHeavyBusy)window._runsHeavyAsked=0;
@@ -10329,7 +10430,7 @@ function _elTeardownListeners(){
   // sweep 6 #2: the older book / live runs (board 164) belong to the account that read them - drop them and re-arm the
   //   one-a-session read, so the next sign-in fetches its own instead of keeping the old account's runs.
   window._keyRuns=[];window._keyRunsState='idle';window._keyRunsGen=(window._keyRunsGen||0)+1;
-  window._oldRuns=[];window._oldRunsState='idle';window._oldRunsGen++;window._oldRunsBad={};window._oldRunsAt=0;window._runsIdx=null;
+  window._oldRuns=[];window._oldRunsState='idle';window._oldRunsGen++;window._oldRunsBad={};window._oldRunsAt=0;window._runsIdx=null;window._runsIndexHead=null;window._runsTouch={};
 }
 window._elTeardownListeners=_elTeardownListeners;
 function subscribeAll(uid){
@@ -11329,13 +11430,13 @@ const BKA_CHAMP_CELL={234:1,257:1,300:2,304:99,314:22,335:4,369:1,382:2,398:2,40
 const BKA_PARAMS_RUN={ENGUQ335:335,ENGUQ407:407,NOISE422:422,ORB234:234,TTMx3:572,NOISE406:406,NOISE304:304,NOISE398:528,NOISE382:382,ORB546:546,ORB314:314,
   ORB421:421,ORB257:257,TTIBS300:300,OPUS55a:524,OPUS107a:518,OPUS58c:543,OPUS58c_h:543,OPUS86a:526,PICK6:511,GLDNIGHT:541};
 // board 319 (12-20): a NO-PICK leg trades every setting of a run's search grid at once, so it has no champion set and no model word:
-//   'MISC #616 no-pick' (the run = the one whose grid it trades; tools/book_asif_series.py LEG_SPECS params_run).
+//   'NIGHT FADE #616 no-pick' (the run = the one whose grid it trades; tools/book_asif_series.py LEG_SPECS params_run).
 const BKA_NOPICK={NIGHTFADE_nopick:616};
 // question 8 (owner 12-25): the books trade #335's LAST yearly walk-forward setting (LEG_SPECS ENGUQ335 params_from 'fold 8'), not the
 //   champion the run saved, so the row names the fold and never prints the champion's set number.
 const BKA_FOLD={ENGUQ335:'fold 8'};
 function bkaLegCfg(id){id=String(id==null?'':id);const L=bkaLeg(id);
-  if(Object.prototype.hasOwnProperty.call(BKA_NOPICK,id)){const fam0=window.ledgerFamWord((L&&L.strategy)||'MISC'),run0=String(BKA_NOPICK[id]);
+  if(Object.prototype.hasOwnProperty.call(BKA_NOPICK,id)){const fam0=window.ledgerFamWord((L&&L.strategy)||id),run0=String(BKA_NOPICK[id]);
     return {fam:fam0,run:run0,cell:null,mode:'no-pick',label:fam0+' #'+run0+' no-pick'};}
   const run=(L&&L.params_run!=null&&L.params_run!=='')?String(L.params_run):(BKA_PARAMS_RUN[id]!=null?String(BKA_PARAMS_RUN[id]):((/(\d+)/.exec(id)||[])[1]||''));
   const cell=(run&&BKA_CHAMP_CELL[run]!=null)?BKA_CHAMP_CELL[run]:null;
@@ -31509,13 +31610,12 @@ function renderApp(){
       {re:/^cbuq/i,abbr:'CBU-Q',full:'Close Breakout - Quant',desc:'Automated version of the owner discretionary CBU setup: a close breaks out to a new regular-session high above a premarket or prior-day level'},
       {re:/^ebuq/i,abbr:'EBU-Q',full:'Local Breakout - Quant',desc:'Automated version of the owner discretionary EBU setup: a local breakout that stays inside the current session high so far'},
       {re:/^(misc_)?eodrev|^pick6/i,abbr:'PICK6',full:'Pick 6 · end-of-day reversal',desc:'Strategy 23 (MISC_EODREV files): at 15:20 ET buys the 3 and shorts the 3 top-100 stocks with the best reversal + close-habit score, exits at the official close. Engine run #511 PASS.'},
-      {re:/^misc[_\s]nightpersist/i,abbr:'NIGHTPERSIST',full:'Night Persist',desc:'Overnight stock basket: buys the 10 top-100 stocks that usually rise overnight, shorts the 10 that usually fall, from the close to the next open'},
       {re:/^rf/i,abbr:'RFML',full:'Random-Forest ML',desc:'Random-forest indicator-based signals'}];
-    const stratFam=base=>{const b=String(base||'').replace(/\.py$/,'');for(const f of STRAT_FAM)if(f.re.test(b))return f;return null;};
-    const _abbrVer=base=>{const toks=String(base||'').replace(/\.py$/,'').split(/[_\s]+/).filter(Boolean);const isNum=t=>/^\d+(\.\d+)*$/.test(t);let k=toks.length;while(k>0&&isNum(toks[k-1]))k--;const nameT=toks.slice(0,k).filter(t=>!isNum(t));const verT=toks.slice(k);let abbr=(nameT[0]||base||'').toUpperCase();if(abbr.length<3&&nameT[1])abbr=(nameT[0]+nameT[1]).toUpperCase();return {abbr:abbr.slice(0,5),ver:verT.join('.')};};
+    const stratFam=base=>{const b=String(base||'').replace(/\.py$/,''),mn=window.miscName(b);if(mn)return {abbr:mn.mem||mn.fam,full:mn.full,desc:mn.mdesc||mn.desc};for(const f of STRAT_FAM)if(f.re.test(b))return f;return null;};
+    const _abbrVer=base=>{const toks=String(base||'').replace(/\.py$/,'').split(/[_\s]+/).filter(Boolean);const isNum=t=>/^\d+(\.\d+)*$/.test(t);let k=toks.length;while(k>0&&isNum(toks[k-1]))k--;const nameT=toks.slice(0,k).filter(t=>!isNum(t));const verT=toks.slice(k);if(/^misc$/i.test(nameT[0]||'')&&nameT[1])return {abbr:nameT[1].toUpperCase(),ver:verT.join('.')};let abbr=(nameT[0]||base||'').toUpperCase();if(abbr.length<3&&nameT[1])abbr=(nameT[0]+nameT[1]).toUpperCase();return {abbr:abbr.slice(0,5),ver:verT.join('.')};};
     // Family keyword, searched ANYWHERE in the string (legacy run names often led with
     // the version, e.g. "1.3.1 ENGU 3 (CLAUDE)"); underscores/punctuation → spaces.
-    const _FAMRE=[[/misc nightpersist/,'NIGHTPERSIST'],[/eodrev|pick6/,'PICK6'],[/cbuq|cbdq|ebuq|cbu q/,'CBU-Q'],[/opening|orb/,'ORB'],[/overnight/,'OVERNIGHT'],[/engu/,'ENGU'],[/etfdip/,'DIP'],[/supertrend/,'SUPERTREND'],[/revert/,'REVERT'],[/vwap/,'VWAP'],[/randomforest|rfml|\brf\b/,'RFML'],[/rsidiv/,'RSIDIV'],[/ttibs/,'TTIBS'],[/noise/,'NOISE'],[/ttmsqz|ttm squeeze/,'TTM'],[/nqdip/,'DIP'],[/emapb/,'EMAPB'],[/gapgo/,'GAPGO'],[/gapfade/,'GAPFADE'],[/superscalper/,'SUPERSCALPER'],[/late30/,'LATE30'],[/pcb/,'PCB']];
+    const _FAMRE=[[/eodrev|pick6/,'PICK6'],[/cbuq|cbdq|ebuq|cbu q/,'CBU-Q'],[/opening|orb/,'ORB'],[/overnight/,'OVERNIGHT'],[/engu/,'ENGU'],[/etfdip/,'DIP'],[/supertrend/,'SUPERTREND'],[/revert/,'REVERT'],[/vwap/,'VWAP'],[/randomforest|rfml|\brf\b/,'RFML'],[/rsidiv/,'RSIDIV'],[/ttibs/,'TTIBS'],[/noise/,'NOISE'],[/ttmsqz|ttm squeeze/,'TTM'],[/nqdip/,'DIP'],[/emapb/,'EMAPB'],[/gapgo/,'GAPGO'],[/gapfade/,'GAPFADE'],[/superscalper/,'SUPERSCALPER'],[/late30/,'LATE 30'],[/\bpcb\b/,'PCB'],[/^disc\b/,'DISC'],[/^ttm\b/,'TTM']];
     // (speed 12-25) a name reads the same every time: the ~100 strategy names are matched once a page load, not a few thousand times a redraw
     const _famC=window._famC||(window._famC={k:new Map(),c:new Map()}),_famOnce=(M,f)=>s=>{const raw=String(s||'');let v=M.get(raw);if(v===undefined){v=f(raw);M.set(raw,v);}return v;};
     const _famKey=_famOnce(_famC.k,s=>{const raw=String(s||'');
@@ -31527,6 +31627,7 @@ function renderApp(){
       //   _c2IsBook's own guard - and get swept into BOOK too. Testing raw first mirrors
       //   _c2IsBook's regex exactly, plus a bare 'BOOK ...' title with no colon.
       if(/^book[:\s]/i.test(raw)||/^book$/i.test(raw)||/^combined\b/i.test(raw))return '';
+      const mn=window.miscName(raw);if(mn)return mn.fam;   // the MISC_ files, before any other match
       const x=raw.toLowerCase().replace(/[^a-z0-9]+/g,' ');
       for(const fr of _FAMRE)if(fr[0].test(x))return fr[1];return '';});
     // ── FAMILY IDENTITY (owner 2026-07-11): a stable FAMILY number (birth order of the family,
@@ -31569,11 +31670,10 @@ function renderApp(){
       BOOK:{abbr:'BOOK',n:17,hue:200,full:'Book',desc:'Several strategies traded side by side over one window, their trades pooled and scored as one'},
       PICK6:{abbr:'PICK6',n:19,hue:225,full:'Pick 6',desc:'End-of-day reversal on the top-100 stocks: 3 long, 3 short from 15:30 to the official close (strategy 23, run #511)'},
       GAPFADE:{abbr:'GAPFADE',n:20,hue:75,full:'Gap Fade',desc:'Fades the opening gap (GAPFADE files)'},
-      SUPERSCALPER:{abbr:'SUPERSCALPER',n:21,hue:170,full:'Superscalper',desc:'Short-hold scalper (MISC_SUPERSCALPER files; validate #496 dead)'},
-      LATE30:{abbr:'LATE30',n:22,hue:350,full:'Late 30',desc:'Last-30-minutes leg (MISC_LATE30 files)'},
-      PCB:{abbr:'PCB',n:23,hue:135,full:'PCB',desc:'PCB strategy files'},
-      NIGHTPERSIST:{abbr:'NIGHTPERSIST',n:24,hue:315,full:'Night Persist',desc:'Overnight stock basket: buys the 10 top-100 stocks that usually rise overnight, shorts the 10 that usually fall, from the close to the next open'},
+      PCB:{abbr:'PCB',n:23,hue:135,full:'Prior-Close Break',desc:'NQ: joins a break of the premarket or session high above the close of the day before, mirrored short; the stop is that close'},
+      DISC:{abbr:'DISC',n:48,hue:344,full:'Open Longs',desc:'The CBU, EBU and ENGU long setups of the owner, taken only in the opening window'},
       NOISE:{abbr:'NOISE',n:12,hue:300,full:'Noise-Band Momentum',desc:'Session band scaled by recent realized noise: a close outside it is the entry, a VWAP cross the exit'}};
+    window.miscFams().forEach(f=>{const x=window.miscName(f);FAM[f]={abbr:f,n:x.n,hue:x.hue,full:x.full,desc:x.desc};});   // the named MISC_ files (window.MISC_NAMES)
     const _canonFam=_famOnce(_famC.c,s=>{const raw=String(s||'');
       // a BOOK pools several strategies into one pile and is not a strategy family
       //   (owner-approved fix round 2, item 3): before this, a book named 'BOOK ...
@@ -31597,6 +31697,8 @@ function renderApp(){
       //   like that". It is one entry with two exit plans - a scale-out, not an ensemble of
       //   strategies, and the word collided with the report own ensemble top-K feature. The
       //   true abbreviations (BE, 2L, TR, TS) stay upper case; whole words do not.
+      MISC_ORHOLDL_1_0:{ver:'1.0',br:'L'}, MISC_ORHOLDX_1_0:{ver:'1.0',br:'X'}, MISC_GAPDN_1_0R:{ver:'1.0',br:'R'},
+      TTM_CANDLEVOL_NQ15_1_0:{ver:'1.0',br:'candle volume'}, TTM_COMPBRK_NQH1_1_0:{ver:'1.0',br:'compression break'},
       ORB_3_0_ENS:{ver:'3.0',br:'scaled out'}, ORB_3_0_ENSL:{ver:'3.0',br:'scaled out · lunch'}};
     // ── Per-file DIFF-from-parent (owner 2026-07-12): the family desc is identical across a family's
     //    versions, so within-family rows read the same. SDIFF gives each file a SHORT line (shown in the
@@ -31641,6 +31743,7 @@ function renderApp(){
       const _k=String(str);if(_C.m.has(_k))return _C.m.get(_k);const _v=_stratMatch0(str);_C.m.set(_k,_v);return _v;};
     const _stratMatch0=str=>{const nk=_norm(str);if(!nk)return null;const lib=metaStrats||[];
       const _C=window._stratMatchC,_hit=_C.ix.get(nk);if(_hit)return _hit;
+      if(window.miscName(str))return null;   // a MISC_ file is matched by its own name only, never to a sibling of its family
       const fam=_famKey(str),fOf=s=>_C.fk.get(s),vOf=s=>_C.av.get(s),maj=v=>v?v.split('.')[0]:'',lst=v=>v?v.split('.').slice(-1)[0]:'';
       const dot=String(str).match(/\d+\.\d+(?:\.\d+)?/);        // dotted version e.g. 1.3.1 / 2.0
       if(dot){const cand=lib.filter(s=>vOf(s)===dot[0]);
@@ -31663,7 +31766,7 @@ function renderApp(){
     const _siC=new Map(),stratInfo=str=>{let v=_siC.get(str);if(!v){v=_stratInfo0(str);_siC.set(str,v);}return Object.assign({},v);};   // once per name and redraw
     const _stratInfo0=str=>{const m=_stratMatch(str);const src=m?m.file:str;
       const fam=_canonFam(src),fm=FAM[fam],sfam=stratFam(src);
-      const abbr=fm?fm.abbr:(sfam?sfam.abbr:_abbrVer(src).abbr);
+      const mn=window.miscName(src),abbr=(mn&&mn.mem)?mn.mem:fm?fm.abbr:(sfam?sfam.abbr:_abbrVer(src).abbr);
       const vb=_verBr(src),num=famNum(fam),color=stratColor(m?m.file:str);
       const label=(num!=null?num+' · ':'')+abbr+(vb.ver?' '+vb.ver:'')+(vb.br?'-'+vb.br:'');
       const rich=sfam||fm;const sd=SDIFF[_sdiffKey(src)];
@@ -31673,7 +31776,7 @@ function renderApp(){
     //   stored strategy is the book NAME and the family matcher was labelling it 7 - ORB 3.0, which
     //   reads as an ORB run. A book names itself now, with the book mark in front of it.
     const runTag=(r,sz)=>{
-      if(r&&r.book)return '<span title="a BOOK - several strategies traded side by side over one window, their trades pooled and scored as one" style="color:var(--text2);font-weight:600'+(sz?';font-size:'+sz:'')+'">\u{1F4DA} '+String(r.strategy||'book').replace(/[<>&]/g,'')+'</span>';
+      if(r&&r.book)return '<span title="a BOOK - several strategies traded side by side over one window, their trades pooled and scored as one" style="color:var(--text2);font-weight:600'+(sz?';font-size:'+sz:'')+'">\u{1F4DA} '+window.plainBook(r.strategy||'book').replace(/[<>&]/g,'')+'</span>';
       return stratTag(r&&r.strategy,sz);};
     // a score the run type was never defined for (a book tunes nothing, so there is nothing to
     //   score) printed as the literal text NaN. It prints a dash.
@@ -32647,7 +32750,7 @@ function renderApp(){
     const _famSweepPick=(d)=>{try{
       if(!d||!d.famKey)return null;
       const me=String(d.id);
-      const pool=(runHistory||[]).filter(r=>r&&r.famKey===d.famKey&&String(r.id)!==me
+      const pool=(runHistory||[]).filter(r=>r&&r.famKey&&window.runFam(r)===window.runFam(d)&&String(r.id)!==me
         &&r.n_evaluated!=null&&+r.n_evaluated>1);
       if(!pool.length)return null;
       const newest=(a,b)=>(+b.id)-(+a.id);
@@ -32731,7 +32834,7 @@ function renderApp(){
     const _famSweepRef=(d)=>{try{
       if(!d||!d.famKey)return '';
       const me=String(d.id);
-      const pool=(runHistory||[]).filter(r=>r&&r.famKey===d.famKey&&String(r.id)!==me
+      const pool=(runHistory||[]).filter(r=>r&&r.famKey&&window.runFam(r)===window.runFam(d)&&String(r.id)!==me
         &&r.n_evaluated!=null&&+r.n_evaluated>1);
       if(!pool.length)return '';
       const newest=(a,b)=>(+b.id)-(+a.id);
@@ -33460,7 +33563,7 @@ function renderApp(){
         return {pool:'RAW',_cv:_cfg1aCurveOf(col),ddp:_ddPctOfCfg(col,mlt),label:String(col.lbl||'').replace(/<[^>]*>/g,'').trim(),pnl:pnl,dd:Math.abs(dd),key:'raw:'+cols.indexOf(col),crowned:!!col.crowned,yrs:_rawYrsFor(col),
           // board 169: what the CONFIG label needs - this candidate's own params, in-sample net and walk-forward rank
           _rprm:col.params||null,_ris:(col.raw&&col.raw.is_pnl!=null)?+col.raw.is_pnl:null,_rrank:col.rank,
-          pf:_n1(_rp.pf!=null?_rp.pf:_cm.profit_factor),wr:(_wr1!=null?(_wr1<=1?_wr1*100:_wr1):null),
+          pf:_n1(_rp.pf!=null?_rp.pf:_cm.profit_factor),wr:_wr1,
           // SAME RULE THE TABLES USE. Prefer the value measured over the ticked slice;
           // fall back to the whole-window figure ONLY when the tick IS the whole window,
           // so an LB or IS-only tick never prints an optimize-window number under it.
@@ -36752,7 +36855,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
     const _champPf=r=>{const V=r&&r.validate;if(!V||(r.book&&Array.isArray(r.book.legs)))return null;
       const wrIn=V.total_win_rate,W=+V.total_avg_win,L=Math.abs(+V.total_avg_loss);
       if(wrIn==null||!isFinite(+wrIn)||!isFinite(W)||!isFinite(L))return null;
-      const wr=(+wrIn>1)?(+wrIn/100):+wrIn;
+      const wr=+wrIn/100;
       if(!(wr>0)||wr>=1||!(W>0)||!(L>0))return null;
       return (wr*W)/((1-wr)*L);};
     // THE GATE STUDY'S OWN MEASURED SLICES (F2 / F10): gate_validate.ungated_is /
@@ -36883,7 +36986,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       //   variant lost every trade it took. Callers that have the count on hand pass it.
       if(trIn!=null&&isFinite(+trIn)&&+trIn<=0)return null;
       if(wrIn==null||pfIn==null||!isFinite(+wrIn)||!isFinite(+pfIn))return null;
-      const wr=(+wrIn>1)?(+wrIn/100):+wrIn;
+      const wr=+wrIn/100;
       // A config with no losers has no R to measure against - undefined, not infinite.
       if(!(wr>=0)||wr>=1)return null;
       // PF 0 is a real reading (a config that never won) and gives EV R = -1; only a
@@ -37142,7 +37245,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         {k:'sh',   nm:'SHARPE',  inv:false, get:p=>_f(p.sh), fmt:v=>v.toFixed(2)},
         {k:'so',   nm:'SORTINO', inv:false, get:p=>_f(p.so!=null?p.so:p.sortino), fmt:v=>v.toFixed(2)},
         {k:'pf',   nm:'PF',      inv:false, get:p=>_f(p.pf), fmt:v=>v.toFixed(2)},
-        {k:'wr',   nm:'WIN %',   inv:false, get:p=>_f(p.wr), fmt:v=>Math.round(v*(v<=1?100:1))+'%'},
+        {k:'wr',   nm:'WIN %',   inv:false, get:p=>_f(p.wr), fmt:v=>Math.round(v)+'%'},
         {k:'ev',   nm:'EV',      inv:false, get:_ev,       fmt:v=>_kfmt(v)},
         {k:'roc30',nm:'ROC @ $30K DD', inv:false, get:p=>{const m=_mar(p);return (m!=null&&isFinite(m))?m*30000/_rocAcct()*100:null;}, fmt:v=>v.toFixed(1)+'%', tip:'The return per year this stretch would earn if it were sized so its worst drawdown is $30,000 - the house yardstick, 30 x MAR on a $100k account.'},
         {k:'roc',  nm:'ROC % / YR', inv:false, get:p=>_rocYr(p.net,_phYr(p)), fmt:v=>v.toFixed(1)+'%', tip:'Net profit PER YEAR as a percentage of a fixed account, annualised the same way MAR and R / YR are so runs of different lengths compare. It is the one reading on this board that leverage can move: every ratio beside it divides money by something that scales with position size, so the leverage cancels and a recycled hybrid reads exactly like its parent. This divides by an account you set, which does not scale. Inside one run it ranks in the same order as NET $, so it adds no new ordering - it is here to make the size decision concrete against a real account. Always read it beside DD %.'},
@@ -41072,7 +41175,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       let hdrHtml='<div id="res-head" style="display:flex;align-items:center;gap:7px;margin:0 0 10px;white-space:nowrap;position:sticky;position:-webkit-sticky;top:47px;z-index:6;background:transparent;padding:3px 0">'
         +((APREF.repLayout==='tabs')?'<span data-rtruns title="open the run list (Esc closes it)" style="flex:0 0 auto;cursor:pointer;user-select:none;font-size:9px;letter-spacing:1px;padding:3px 9px;border-radius:7px;border:1px solid var(--border);color:var(--text2)">RUNS</span><span data-rtcodebtn title="the strategy code this run executed (Esc closes it)" style="flex:0 0 auto;cursor:pointer;user-select:none;font-size:9px;letter-spacing:1px;padding:3px 9px;border-radius:7px;border:1px solid var(--border);color:var(--text2)">CODE</span>':'')
         +'<span data-detstar="'+d.id+'" title="star this run" style="cursor:pointer;color:'+(d.starred?'var(--yellow)':'var(--text5)')+';font-size:13px;flex:0 0 auto">'+(d.starred?'★':'☆')+'</span>'
-        +'<span title="'+((window._runLbl(d)!==String(d.id))?('stored as run '+d.id+'. '):'')+((d.famKey&&d.famSeq!=null)?('family run id '+d.famKey+'-'+d.famSeq):'')+'" style="font-size:11px;font-weight:800;letter-spacing:0;color:var(--text);flex:0 0 auto">REPORT '+window._runLbl(d)+':</span>'
+        +'<span title="'+((window._runLbl(d)!==String(d.id))?('stored as run '+d.id+'. '):'')+(window.runFamId(d)?('family run id '+window.runFamId(d)):'')+'" style="font-size:11px;font-weight:800;letter-spacing:0;color:var(--text);flex:0 0 auto">REPORT '+window._runLbl(d)+':</span>'
         // owner question 13 D (12-24): a run on the void list says so on its own page too, the same words as on COMPARE
         +_voidMark(d.id)
         +'<span style="font-size:11px;font-weight:400;line-height:1;flex:0 0 auto;padding-right:2px;display:inline-flex;align-items:center">'+stratTag(d.strategy,'11px',400).replace(/\s*&middot;\s*|\s+·\s+/g,' ')+'</span>'
@@ -41949,7 +42052,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   that did search a population, so the missing panel points at where it does exist.
         const _sibLand=(function(){try{
           const fam=_canonFam(d.strategy);if(!fam)return null;
-          const sib=(runHistory||[]).filter(function(r){return r&&+r.id!==+d.id&&_canonFam(r.strategy)===fam&&(+r.n_evaluated||0)>5;})
+          const sib=(runHistory||[]).filter(function(r){return r&&+r.id!==+d.id&&_canonFam(r.strategy)===fam&&window.miscName(r.strategy)===window.miscName(d.strategy)&&(+r.n_evaluated||0)>5;})
                      .sort(function(a,b){return (+b.n_evaluated||0)-(+a.n_evaluated||0);})[0];
           return sib?{id:sib.id,n:+sib.n_evaluated}:null;}catch(_e){return null;}})();
         const _sibNote=_sibLand?(' Run #'+_sibLand.id+' searched '+_sibLand.n.toLocaleString()+' configs on the same family and carries the full landscape - open that one to read it.'):'';
@@ -43273,7 +43376,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       const runLine=r=>{const net=fmtUsd(r.best_pnl_usd||0);const pf=(r.best_pf!=null&&!isNaN(+r.best_pf))?(+r.best_pf).toFixed(2):'—';
         const dt=_isoLocalDay(r.timestamp||'')||'—';const sc=_escH(r.scope||r.preset||'run');const pc=(r.best_pnl_usd||0)>=0?'var(--green)':'var(--red)';
         return '<div class="librun" data-openrun="'+r.id+'" title="double-click to open run #'+r.id+' report" style="display:flex;gap:9px;align-items:center;padding:3px 7px;cursor:pointer;white-space:nowrap;overflow:hidden">'
-          +'<span style="color:var(--text5);font-weight:700;min-width:66px">#'+r.id+((r.famKey&&r.famSeq!=null)?' <span style="color:var(--text4);font-size:8px" title="family run id — stable per-family number">'+r.famKey+'-'+r.famSeq+'</span>':'')+'</span>'
+          +'<span style="color:var(--text5);font-weight:700;min-width:66px">#'+r.id+(window.runFamId(r,1)?' <span style="color:var(--text4);font-size:8px" title="family run id — stable per-family number">'+window.runFamId(r,1)+'</span>':'')+'</span>'
           +'<span style="color:var(--text3);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis">'+sc+'</span>'
           +'<span style="color:var(--text5);min-width:72px;text-align:right">'+dt+'</span>'
           +'<span style="color:'+pc+';font-weight:600;min-width:72px;text-align:right">'+net+'</span>'
@@ -46769,9 +46872,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const _labOf=r=>{const i=(typeof stratInfo==='function')?stratInfo(r.strategy):null;
           if(i){const t=((i.num!=null?i.num+' · ':'')+(i.abbr||'')+(i.ver?' '+i.ver:'')).trim();if(t)return t;}
           return String((i&&i.label)||r.strategy||'').trim()||'(no strategy label)';};
-        const _cf=APREF.cmpStrat||'';
-        const _strats=[];rs.forEach(r=>{const l=_labOf(r);if(_strats.indexOf(l)<0)_strats.push(l);});
-        const _plist=(_cf?rs.filter(r=>_labOf(r)===_cf):rs).slice(0,200);
+        const _cf=APREF.cmpStrat||'',_cfOld=/^MISC [\d.]+$/.test(_cf);   // a pick saved while those files all read 'MISC 1.0'
+        const _strats=[];rs.forEach(r=>{const l=_labOf(r);if(_strats.indexOf(l)<0)_strats.push(l);});if(_cfOld)_strats.push(_cf);
+        const _plist=(_cf?rs.filter(r=>_cfOld?(!!window.miscName(r.strategy)&&('MISC '+stratInfo(r.strategy).ver)===_cf):_labOf(r)===_cf):rs).slice(0,200);
         // ── ★ best-of-strategy (owner: could not tell which run is the family's champion) — per
         //    strategy family, the single highest scoreRun (tie-break: higher best_pnl_usd) gets a
         //    star in the row so it stands out in both the flat list and the grouped view. ──
@@ -47307,7 +47410,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           return '<div data-cmpk="'+r.id+'" style="display:flex;align-items:center;gap:7px;padding:4px 8px;border-radius:6px;cursor:pointer;font-size:var(--fsxs);'+(on?'background:color-mix(in srgb,var(--blue) 13%,transparent);':'')+'" title="'+(on?'click to remove from the comparison':'click to add to the comparison')+'">'
             +'<span style="flex:0 0 12px;text-align:center;color:var(--yellow)"'+(isBest?' title="best run of this strategy"':'')+'>'+(isBest?'★':'')+'</span>'
             +'<span style="flex:0 0 13px;text-align:center;color:'+(on?'var(--blue)':'var(--text5)')+'">'+(on?'☑':'☐')+'</span>'
-            +'<span style="flex:0 0 33px;text-align:right;color:var(--text3)">#'+r.id+'</span>'+((r.famKey&&r.famSeq!=null)?'<span style="flex:0 0 auto;font-size:8px;font-weight:700;color:var(--text5)" title="family run id">'+r.famKey+'-'+r.famSeq+'</span>':'')
+            +'<span style="flex:0 0 33px;text-align:right;color:var(--text3)">#'+r.id+'</span>'+(window.runFamId(r,1)?'<span style="flex:0 0 auto;font-size:8px;font-weight:700;color:var(--text5)" title="family run id">'+window.runFamId(r,1)+'</span>':'')
             +'<span style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+runTag(r)+'</span>'
             +'<span style="flex:0 0 52px;font-size:8px;color:var(--text5);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+instTag(r.instrument)+' '+(r.timeframe||'')+'</span>'
             +'<span style="flex:0 0 58px;text-align:right;color:'+((r.best_pnl_usd||0)>=0?'var(--green)':'var(--red)')+'">'+fmtUsd(Math.round(r.best_pnl_usd||0))+'</span>'
@@ -47392,7 +47495,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           const _wChip=_w?('<span title="'+_wfoEsc(_wtip)+'" style="flex:0 0 auto;font-size:8px;color:var(--text4);border:1px solid var(--border);border-radius:9px;padding:1px 6px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:help">'+_wfoEsc(_wshort)+'</span>'):'';
           return '<div title="automatic — this family champion is picked by score" style="display:flex;align-items:center;gap:7px;padding:4px 8px;border-radius:6px;font-size:var(--fsxs)">'
             +'<span style="flex:0 0 10px;height:10px;border-radius:3px;background:'+swc+'"></span>'
-            +'<span style="flex:0 0 33px;text-align:right;color:var(--text3)">#'+r.id+'</span>'+((r.famKey&&r.famSeq!=null)?'<span style="flex:0 0 auto;font-size:8px;font-weight:700;color:var(--text5)" title="family run id">'+r.famKey+'-'+r.famSeq+'</span>':'')
+            +'<span style="flex:0 0 33px;text-align:right;color:var(--text3)">#'+r.id+'</span>'+(window.runFamId(r,1)?'<span style="flex:0 0 auto;font-size:8px;font-weight:700;color:var(--text5)" title="family run id">'+window.runFamId(r,1)+'</span>':'')
             +'<span style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+runTag(r)+'</span>'
             +'<span style="flex:0 0 52px;font-size:8px;color:var(--text5);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+instTag(r.instrument)+' '+(r.timeframe||'')+'</span>'
             +'<span style="flex:0 0 58px;text-align:right;color:'+((r.best_pnl_usd||0)>=0?'var(--green)':'var(--red)')+'">'+fmtUsd(Math.round(r.best_pnl_usd||0))+'</span>'
@@ -47411,7 +47514,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // WATCH VIEW (2026-10-07): the runs past the column cap are WATCHED RUNS, not families - name them by run number (family-run alias when there is one),
         //   a VOID run marked VOID. Off the WATCH view the note keeps its wording (it lists the families below the cutoff).
         const _famMoreNote=(famMore.length?(_rbWatching
-          ?('<div style="margin-top:6px;padding:6px 8px;font-size:8px;color:var(--text5);border-top:1px solid var(--border)">+'+famMore.length+' more watched run'+(famMore.length===1?'':'s')+' past the '+_famCap+'-column limit: '+famMore.map(r=>'#'+_c2TagEsc(r.id)+((r.famKey&&r.famSeq!=null)?(' '+_c2TagEsc(r.famKey)+'-'+_c2TagEsc(r.famSeq)):'')+(_c2IsVoid(r)?' VOID':(_ttmPreFixOf(r)?' PRE-FIX TTM':''))+(_rollOf(r)?' ROLL':'')+(_stacksOf(r)?' STACKS LOTS':'')+(_expoWords(r)?(' '+_expoWords(r)):'')+(_stampOn(r)?' ROLL CHECK':'')).join(', ')+'</div>')
+          ?('<div style="margin-top:6px;padding:6px 8px;font-size:8px;color:var(--text5);border-top:1px solid var(--border)">+'+famMore.length+' more watched run'+(famMore.length===1?'':'s')+' past the '+_famCap+'-column limit: '+famMore.map(r=>'#'+_c2TagEsc(r.id)+(window.runFamId(r)?(' '+_c2TagEsc(window.runFamId(r))):'')+(_c2IsVoid(r)?' VOID':(_ttmPreFixOf(r)?' PRE-FIX TTM':''))+(_rollOf(r)?' ROLL':'')+(_stacksOf(r)?' STACKS LOTS':'')+(_expoWords(r)?(' '+_expoWords(r)):'')+(_stampOn(r)?' ROLL CHECK':'')).join(', ')+'</div>')
           :('<div style="margin-top:6px;padding:6px 8px;font-size:8px;color:var(--text5);border-top:1px solid var(--border)">'+(_rbFam&&_rbFam!=='__WATCH__'?('+'+famMore.length+' more run'+(famMore.length===1?'':'s')+' past the '+_famCap+'-column limit: '+famMore.map(r=>'#'+r.id).join(' ')):('+'+famMore.length+' more famil'+(famMore.length===1?'y':'ies')+' below the '+_famCutBy+' cutoff ('+_famCap+' column'+(_famCap===1?'':'s')+' max): '+famMore.map(_labOf).join(', ')))+'</div>')):'')+_rbHideNote+_wMissNote;
         const famTile=tile('<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap"><span class="lbl" style="font-size:12px;letter-spacing:2px;color:var(--text4)">BY STRATEGY</span><span style="font-size:8px;color:var(--text5)">top config per family · auto-updates as new runs land</span></div>'
           +'<div style="overflow:auto;max-height:74vh">'+runs.map(_famRowOf).join('')+'</div>'
@@ -47672,7 +47775,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           return '<span title="'+full.replace(/"/g,'&quot;')+'" style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap">'
             +'<span style="width:9px;height:9px;border-radius:3px;background:'+curves[i].c+';flex:0 0 auto"></span>'
             +'<span style="color:var(--text3)">#'+r.id+'</span>'
-            +((r.famKey&&r.famSeq!=null)?('<span style="font-size:8px;color:var(--text4);font-weight:700">'+r.famKey+'-'+r.famSeq+'</span>'):'')+(_thin?('<span style="font-size:8px;color:var(--yellow)" title="'+_wfoEsc(_c2ThinWfWhy((_wfA(r)||{}).tr))+'">⚠ thin</span>'):'')+(_gap?('<span style="font-size:8px;color:var(--text4)" title="'+_wfoEsc(_gap.hover)+'">'+(_gap.equal?'same reading':('gap '+_gap.pct+'%'))+'</span>'):'')
+            +(window.runFamId(r)?('<span style="font-size:8px;color:var(--text4);font-weight:700">'+window.runFamId(r)+'</span>'):'')+(_thin?('<span style="font-size:8px;color:var(--yellow)" title="'+_wfoEsc(_c2ThinWfWhy((_wfA(r)||{}).tr))+'">⚠ thin</span>'):'')+(_gap?('<span style="font-size:8px;color:var(--text4)" title="'+_wfoEsc(_gap.hover)+'">'+(_gap.equal?'same reading':('gap '+_gap.pct+'%'))+'</span>'):'')
             +'</span>';};
         const _rmBtn=r=>(_cmpMode==='fam'||_cmpMode==='board')?'':(' <span data-cmp-rm="'+r.id+'" title="remove" style="cursor:pointer;color:var(--text5)">✕</span>');
         // v68.0 (owner ask): VERT (runs as columns, metrics as rows — the original layout) or
@@ -49201,7 +49304,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           const M=modeOv||_reMode();
           if(M==='pf')return _reNum(rw,'pf');
           // WIN % in percent whichever way the row stored it, the same reading the WIN % column prints
-          if(M==='wr'){const v=_reWrOf(st,rw);return (v==null||!isFinite(v))?null:((v>1)?+v:(+v*100));}
+          if(M==='wr'){const v=_reWrOf(st,rw);return (v==null||!isFinite(v))?null:+v;}
           if(M==='ppt')return _rePpt(rw);
           if(M==='evr')return _reEvR(st,rw);
           if(M==='sh')return _reShOf(st,rw);
@@ -49736,6 +49839,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           if((what==='sh'||what==='so')&&rw&&rw._stRun){const bw=_reBookShWhy(rw);if(bw)return bw;}
           if(rw&&rw._stRun){const w=_reRunCurveWhy(rw,what||'sh');if(w)return w;}
           return (rw&&rw._cfg&&!rw._stRun&&rw._st&&_reCfgBlk(rw)==null)?_reCfgCurveWhy(rw):generic;};
+        // a win rate is a PERCENT everywhere it is stored (board 77, checked 12-27 on all 567 run records and every write-up row): 0.8 is 0.8 %
         const _reWrOf=(st,r)=>{
           const _b=_reBlkNum(r,'win_rate');if(_b!=null)return _b;
           // a CONFIG row under a missing combination pools from its single stretches
@@ -49777,7 +49881,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           //   variants above all) that records no per-stage dollars to divide.
           const _cf=(function(){const w0=_reWrOf(st,r),pf0=_reNum(r,'pf');
             if(w0==null||pf0==null||!isFinite(w0)||!isFinite(pf0)||pf0<0)return null;
-            const w=(w0>1)?(w0/100):w0;return (w>=0&&w<1)?((1-w)*(pf0-1)):null;})();
+            const w=w0/100;return (w>=0&&w<1)?((1-w)*(pf0-1)):null;})();
           // A 1E configuration row (gate / tilt / hybrid / recycled hybrid) is judged on the
           //   closed form FIRST. The dollar path below divides the row own per-trade dollars by
           //   the RUN one-contract average loss - a size tilt or a recycled hybrid trades several
@@ -50363,7 +50467,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             +td((function(){const v=_reShOf(st,rw);return (v==null||!isFinite(v))?_reDash(_reCfgDashWhy(rw,'This row records no Sharpe.','sh')):v.toFixed(2);})())
             +td((function(){const v=_reSoOf(st,rw);return (v==null||!isFinite(v))?_reDash(_reCfgDashWhy(rw,'This row records no Sortino.','so')):v.toFixed(2);})())
             +td((function(){const v=_reNum(rw,'pf');return (v==null||!isFinite(v))?_reDash(_reGrossWhy(rw)||_reZeroOr(rw,_reWfTestWhy(rw,'pf')||'This row records no profit factor.')):_pfTxt(v);})())
-            +td((function(){const v=_reWrOf(st,rw);if(v==null||!isFinite(v))return _reDash(_reZeroOr(rw,'This row records no win rate.'));return Math.round((v>1)?v:(v*100))+'%';})())
+            +td((function(){const v=_reWrOf(st,rw);if(v==null||!isFinite(v))return _reDash(_reZeroOr(rw,'This row records no win rate.'));return Math.round(v)+'%';})())
             // EV IN R sits where PF was (owner 2026-08-28). PF is still on the chart and
             //   still in the READ hover; this column is the leverage-blind one.
             +td((function(){const v=_reEvR(st,rw);
@@ -50451,7 +50555,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           if(M==='so')return _reSoOf(st,rw);
           if(M==='evr')return _reEvR(st,rw);
           if(M==='pf')return _reNum(rw,'pf');
-          if(M==='wr'){const v=_reWrOf(st,rw);return (v==null||!isFinite(v))?null:((v>1)?+v:(+v*100));}
+          if(M==='wr'){const v=_reWrOf(st,rw);return (v==null||!isFinite(v))?null:+v;}
           if(M==='rpy')return _reRpy(st,rw,segOv);
           if(M==='roc')return _reRoc(st,rw,segOv);
           if(M==='roc30')return _reRoc30(st,rw,segOv);
@@ -50599,7 +50703,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
            v:(st,r)=>{const p=_reSegVal(r),d=_reNum(r,'dd');return _marAnn(p,_reYrs(st,r),d);},
            f:v=>v.toFixed(2)},
           {k:'wr',  t:'WIN %',
-           v:(st,r)=>{const v=_reWrOf(st,r);return (v!=null&&isFinite(v))?((v<=1)?v*100:v):null;},
+           v:(st,r)=>{const v=_reWrOf(st,r);return (v!=null&&isFinite(v))?+v:null;},
            f:v=>v.toFixed(0)+'%'},
           {k:'pf',  t:'PF',
            v:(st,r)=>{const v=_reNum(r,'pf');return (v!=null&&isFinite(v)&&v>0)?Math.min(v,6):null;},
@@ -51685,7 +51789,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //    that decides which rows survive - so the chart and every table obey the same filters
         //    and the counts under the controls say what was held back. A word filter stores what
         //    is UNTICKED (ex), so a value that first appears tomorrow shows by default.
-        const _reColF=(function(){const o=APREF.resColF;return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};})();
+        const _reColF=(function(){const o=APREF.resColF,F=(o&&typeof o==='object'&&!Array.isArray(o))?o:{};
+          // a hidden run row saved as '#527 · MISC 1.0' follows its run to the new name
+          if(F.cfg&&Array.isArray(F.cfg.ex))F.cfg.ex=F.cfg.ex.map(v=>{const m=/^#(\d+) \u00b7 (?:MISC|LATE30|NIGHTPERSIST) /.exec(String(v)),r=m&&(runHistory||[]).find(x=>String(x.id)===m[1]),i=(r&&window.miscName(r.strategy))?stratInfo(r.strategy):null;return i?('#'+m[1]+' \u00b7 '+i.abbr+(i.ver?' '+i.ver:'')):v;});
+          return F;})();
         const _reColLow={dd:1,dd5:1};
         const _reColDef={
           fam:{t:'set',nm:'FAMILY',get:(st,r)=>((r&&r._cfg)?(String(r._strat||'UNTAGGED')+(r.fam?(' '+r.fam):'')):_reFamOf(st,r))},
@@ -51694,7 +51801,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           sh:{t:'num',nm:'SHARPE',get:(st,r)=>_reShOf(st,r)},
           so:{t:'num',nm:'SORTINO',get:(st,r)=>_reSoOf(st,r)},
           pf:{t:'num',nm:'PF',get:(st,r)=>_reNum(r,'pf')},
-          wr:{t:'num',nm:'WIN %',get:(st,r)=>{const v=_reWrOf(st,r);return (v==null||!isFinite(v))?null:((v>1)?v:(v*100));}},
+          wr:{t:'num',nm:'WIN %',get:(st,r)=>{const v=_reWrOf(st,r);return (v==null||!isFinite(v))?null:+v;}},
           evr:{t:'num',nm:'EV R',get:(st,r)=>_reEvR(st,r)},
           rpy:{t:'num',nm:'R / YR',get:(st,r)=>_reRpy(st,r)},
           roc:{t:'num',nm:'ROC % / YR',get:(st,r)=>_reRoc(st,r)},
@@ -52103,7 +52210,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             const lbl=String(((typeof _labOf==='function')?_labOf(x):(x.strategy||''))||'')
               .replace(/^\s*\d+\s*·\s*/,'');
             const _rrIsBk=(typeof _c2IsBook==='function')&&_c2IsBook(x);
-            const _rrName=_rrIsBk?String(x.strategy||'book').replace(/[<>&]/g,''):String(lbl||x.strategy||'').replace(/\.py$/,'');
+            const _rrName=_rrIsBk?window.plainBook(x.strategy||'book').replace(/[<>&]/g,''):String(lbl||x.strategy||'').replace(/\.py$/,'');
             const _rrMkt=(String(x.instrument||'')+' '+String(x.timeframe||'')).trim();
             RR.push({n:+x.id,name:'#'+x.id+' · '+_rrName,
               fam:((typeof _c2FamOf==='function')?_c2FamOf(x):(_canonFam(x.strategy)||'UNTAGGED')),tone:tone,
@@ -53355,7 +53462,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               // EVERY numeric column can order the board, not the five that happened to be
               //   wired. A row with no figure for the picked column still sits last rather
               //   than being given a place it did not earn.
-              const _skG={mar:(st,r)=>{const p=_reSegVal(r),d=_reNum(r,'dd');return (p==null||!d)?null:_marAnn(p,_reYrs(st,r),d);},sh:(st,r)=>_reShOf(st,r),so:(st,r)=>_reSoOf(st,r),pf:(st,r)=>_reNum(r,'pf'),wr:(st,r)=>{const v=_reWrOf(st,r);return (v==null||!isFinite(v))?null:((v>1)?+v:(+v*100));},evr:(st,r)=>_reEvR(st,r),rpy:(st,r)=>_reRpy(st,r),roc:(st,r)=>_reRoc(st,r),ppt:(st,r)=>_rePpt(r),trd:(st,r)=>_reNum(r,'trd'),tpy:(st,r)=>_reTpy(st,r),run:(st,r)=>_reRunNo(r),tot:(st,r)=>_reSegVal(r),dd:(st,r)=>_reNum(r,'dd'),roc30:(st,r)=>_reRoc30(st,r),dd5:(st,r)=>_reDd5V(st,r)};
+              const _skG={mar:(st,r)=>{const p=_reSegVal(r),d=_reNum(r,'dd');return (p==null||!d)?null:_marAnn(p,_reYrs(st,r),d);},sh:(st,r)=>_reShOf(st,r),so:(st,r)=>_reSoOf(st,r),pf:(st,r)=>_reNum(r,'pf'),wr:(st,r)=>{const v=_reWrOf(st,r);return (v==null||!isFinite(v))?null:+v;},evr:(st,r)=>_reEvR(st,r),rpy:(st,r)=>_reRpy(st,r),roc:(st,r)=>_reRoc(st,r),ppt:(st,r)=>_rePpt(r),trd:(st,r)=>_reNum(r,'trd'),tpy:(st,r)=>_reTpy(st,r),run:(st,r)=>_reRunNo(r),tot:(st,r)=>_reSegVal(r),dd:(st,r)=>_reNum(r,'dd'),roc30:(st,r)=>_reRoc30(st,r),dd5:(st,r)=>_reDd5V(st,r)};
               const _skLow={dd:1,ddr:1,dd5:1};
               const _skGet=_skG[_skK];
               const _skSgn=(_skGet?(_skLow[_skK]?-1:1):_reYSgn())*((_skGet&&APREF.reSortRev)?-1:1);
@@ -53470,7 +53577,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const sorted=items.slice();
           if(_reOrd==='res'){
             const _skK2=String(APREF.reSortK||'');
-            const _skG2={mar:(st,r)=>{const p=_reSegVal(r),d=_reNum(r,'dd');return (p==null||!d)?null:_marAnn(p,_reYrs(st,r),d);},sh:(st,r)=>_reShOf(st,r),so:(st,r)=>_reSoOf(st,r),pf:(st,r)=>_reNum(r,'pf'),wr:(st,r)=>{const v=_reWrOf(st,r);return (v==null||!isFinite(v))?null:((v>1)?+v:(+v*100));},evr:(st,r)=>_reEvR(st,r),rpy:(st,r)=>_reRpy(st,r),roc:(st,r)=>_reRoc(st,r),ppt:(st,r)=>_rePpt(r),trd:(st,r)=>_reNum(r,'trd'),tpy:(st,r)=>_reTpy(st,r),run:(st,r)=>_reRunNo(r),tot:(st,r)=>_reSegVal(r),dd:(st,r)=>_reNum(r,'dd'),roc30:(st,r)=>_reRoc30(st,r),dd5:(st,r)=>_reDd5V(st,r)};
+            const _skG2={mar:(st,r)=>{const p=_reSegVal(r),d=_reNum(r,'dd');return (p==null||!d)?null:_marAnn(p,_reYrs(st,r),d);},sh:(st,r)=>_reShOf(st,r),so:(st,r)=>_reSoOf(st,r),pf:(st,r)=>_reNum(r,'pf'),wr:(st,r)=>{const v=_reWrOf(st,r);return (v==null||!isFinite(v))?null:+v;},evr:(st,r)=>_reEvR(st,r),rpy:(st,r)=>_reRpy(st,r),roc:(st,r)=>_reRoc(st,r),ppt:(st,r)=>_rePpt(r),trd:(st,r)=>_reNum(r,'trd'),tpy:(st,r)=>_reTpy(st,r),run:(st,r)=>_reRunNo(r),tot:(st,r)=>_reSegVal(r),dd:(st,r)=>_reNum(r,'dd'),roc30:(st,r)=>_reRoc30(st,r),dd5:(st,r)=>_reDd5V(st,r)};
             const _skLow2={dd:1,ddr:1,dd5:1};
             const _skGet2=_skG2[_skK2];
             const _skSgn2=(_skGet2?(_skLow2[_skK2]?-1:1):_reYSgn())*((_skGet2&&APREF.reSortRev)?-1:1);   // reverse toggle, as the per-study sort
@@ -54812,7 +54919,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               if(_lbSt){const _q5=_rbDd5(r);_cv=(_q5&&Array.isArray(_q5.cv))?_q5.cv:null;}
               else{const _O=_wfoIsBook(r)?null:_wfoOf(r);_cv=(_O&&!_O.zeroTr&&Array.isArray(_O.curve)&&_O.curve.length>2)?_O.curve:null;}
               const _pk=_cv?_ddPctPeakOf(_cv,1,_rocAcct()):null;
-              return {id:String(r.id),name:(r.runTag||''),fam:(r.famKey||''),ddUsd:+dd,y:roc,ddPct:(_pk&&isFinite(_pk.pct))?_pk.pct:null,isVoid:_c2IsVoid(r)};}).filter(Boolean),_rocAcct(),_rbS):''));
+              return {id:String(r.id),name:(r.runTag||''),fam:window.runFam(r),ddUsd:+dd,y:roc,ddPct:(_pk&&isFinite(_pk.pct))?_pk.pct:null,isVoid:_c2IsVoid(r)};}).filter(Boolean),_rocAcct(),_rbS):''));
         // v71.27: saved chart height + a drag HANDLE ROW under the chart, the same grip the
         //   section-1 charts use (rsRow). cmpOvlMount reads window._cmpOvlH when it draws.
         const _rbFH=Math.max(170,Math.min(900,Math.round(+APREF.rbFunnelH||300)));
@@ -54856,7 +54963,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   the sub-label doubled it right underneath. Every sibling reader for the same missing
         //   data (_rowOf, _famRowOf, _runHdr) already renders nothing in that case; matching that
         //   convention here means _matrixTbl's own `c.sub?...:''` guard just omits the line.
-        const _shortOf=r=>((r.famKey&&r.famSeq!=null)?(r.famKey+'-'+r.famSeq):'');
+        const _shortOf=r=>window.runFamId(r);
         // THE CROWN IS THE BEST REAL RUN (2026-10-07): the first column that is not VOID. A VOID run is never column 1 (it sorts last), but the crown and the
         //   leader's wash are tied to that choice here so they can never land on one.
         //   PRE-FIX TTM runs (MANAGER 10-08) never wear it either: if every column is one, there is no crown.
@@ -55493,7 +55600,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   the house vocabulary forbids. The generators are fixed too, but a file generated before
         //   that fix must not put a retired name on screen, so every string this board draws goes
         //   through here first. Whole words only, so NQDIP_307 as a KEY is untouched.
-        const _fbFam=s=>String(s==null?'':s).replace(/NQDIP/g,'DIP').replace(/ENGUQ/g,'ENGU-Q');
+        const _fbFam=s=>String(s==null?'':s).replace(/\bNQDIP\b/g,'DIP').replace(/\bENGUQ\b/g,'ENGU-Q');
         const _fbEsc=s=>String(_fbFam(s)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
         const _fbFix=(typeof window!=='undefined')?window.__FEATBOARD_FIXTURE:null;
         const _exFix=(typeof window!=='undefined')?window.__EXIT_FIXTURE:null;
@@ -56704,7 +56811,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _lbHue={ratio:'#7aa7ff',edge:'#c4a1ff',rate:'#4fd1c5',count:'var(--text3)'};
         const _lbCell=r=>{const S=_c2StageOf(r)||{};return _lbOrd.map(c=>{let v=null,t='—',why='',col='var(--text5)';
             if(c.rank){const o=_c2Val(r,c.k)||{};v=o.v;why=o.why||'';t=((o.apx&&v!=null)?'~':'')+_c2Fmt(v,c.k);}
-            else if(c.k==='wr'){v=(S.wr!=null&&isFinite(S.wr))?((S.wr>1)?+S.wr:S.wr*100):null;if(v!=null)t=Math.round(v)+'%';}
+            else if(c.k==='wr'){v=(S.wr!=null&&isFinite(S.wr))?+S.wr:null;if(v!=null)t=Math.round(v)+'%';}
             else if(c.k==='tr'){v=(S.tr!=null&&isFinite(S.tr))?+S.tr:null;if(v!=null)t=Math.round(v).toLocaleString();}
             if(v!=null&&isFinite(v))col=(c.kind==='money')?(v>=0?'var(--green)':'var(--red)'):((v<0)?('color-mix(in srgb,'+_lbHue[c.kind]+' 55%,var(--text5))'):_lbHue[c.kind]);
             return '<span class="c2-k'+((c.k===_c2Rank)?' rk':'')+'" style="color:'+col+'"'+((v==null&&why)?(' title="'+_reEscC2(why)+'"'):'')+'>'+t+'</span>';}).join('');};
@@ -56717,7 +56824,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   way it is on the chart; the alias is the family run number the studies board and
           //   the notes refer to; the score is the 0-100 robustness read the old list carried.
           const _sw=((typeof stratColor==='function')&&stratColor(r.strategy))||'var(--text4)';
-          const _alias=(r.famKey&&r.famSeq!=null)?(r.famKey+'-'+r.famSeq):'';
+          const _alias=window.runFamId(r);
           const _sc=(typeof scoreRun==='function')?scoreRun(r):null;
           const _scOk=(_sc!=null&&isFinite(_sc));
           return '<div class="c2-row sub c2-lbr" data-c2run="'+r.id+'" title="open run #'+r.id+'">'
@@ -58948,7 +59055,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             // BOOK AS-IF (v91.71): each switched-on replay leg of the book panel as a dashed grey line, and ONE what-if total = the solid total
             // + every switched-on shadow line (the box's forward shadow lines above included). Never the total itself.
             try{const C=window._qbBkaCtx;if(C){const _bd=cpts.map((p,i)=>i===0?null:(p.date||null)),_bt=cpts.map(p=>+p.v||0);
-              bkaChartLines('qb',C.from,_bd,_bt,id=>!!(C.live(id)||C.fwd(id)),lines.filter(l=>l.shadow)).forEach(l=>{nameKey[l.name]=l.name;l.on=!lgOff[l.name];lines.push(l);});}}
+              bkaChartLines('qb',C.from,_bd,_bt,id=>!!(C.live(id)||C.fwd(id)),lines.filter(l=>l.shadow)).forEach(l=>{nameKey[l.name]=window.ledgerLineKey(l.name);l.on=!lgOff[nameKey[l.name]];lines.push(l);});}}
             catch(e){console.warn('book as-if lines:',e);}
             // the hero while scrubbing: the big number = P&L of record since the start through that
             // point (what closed before the range + the curve), the day line = that day's change,
@@ -59002,7 +59109,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 vals:pts.map((p,i)=>i===0?0:Math.round((((p.legs&&p.legs[key]!=null)?p.legs[key]:0)+qbMarkAt(i,key))*100)/100)}));
               C.cnt={};lineLegs.forEach(l=>{C.cnt[l[0]]=qbRangeTrades.filter(t=>qbFamOf((t&&t.leg)||'?')===l[0]).length;});lgvCntShadows(C.cnt,_lgvShQb,_lgvFromQb);
               if(_lgvEffQb==='whatif'||_lgvSizedQb){const sc=lgvApplyShadows(C,_lgvShQb,_lgvFromQb,_lgvEffQb==='whatif');
-                C.lines.forEach(l=>{if(l.shadow){const k=(!l.whatif&&l.shKey)?('sh:'+l.shKey):l.name;nameKey[l.name]=k;l.on=!lgOff[k];}});
+                C.lines.forEach(l=>{if(l.shadow){const k=(!l.whatif&&l.shKey)?('sh:'+l.shKey):window.ledgerLineKey(l.name);nameKey[l.name]=k;l.on=!lgOff[k];}});
                 if(_lgvEffQb==='whatif'){C.comps=C.comps.concat(sc.map(l=>({k:l.bka,name:l.name,color:l.color,vals:l.vals})));C.up=C.pts[C.pts.length-1].v>=0;
                   C.aria='Webull paper WHAT-IF (LIVE + shadow legs, not the account), '+(LEDGER_RANGE_LABEL[qbRange]||qbRange);}}}
             catch(e){console.warn('ledger views chart:',e);}
@@ -61362,10 +61469,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // MONO); each strategy is the SAME dotted line (2 3) in its legend colour; under MONO only each keeps its own pattern (dashMono)
           totalColor:'var(--text)',lineDash:'2 3',lineOpacity:0.85,
           aria:'NT8 paper, BOOK #'+_bookRun+' cumulative P and L, '+(LEDGER_RANGE_LABEL[_pcw]||_pcw),
-          lines:_winSeries.map((sr,si)=>({name:sr.label,color:sr.color,dashMono:_LG_DASHES_MONO[si%_LG_DASHES_MONO.length],vals:[0].concat(_chIdx.map(i=>sr.vals[i])),on:!_lgOff[sr.label]}))};
+          lines:_winSeries.map((sr,si)=>({name:sr.label,color:sr.color,dashMono:_LG_DASHES_MONO[si%_LG_DASHES_MONO.length],vals:[0].concat(_chIdx.map(i=>sr.vals[i])),on:!_lgOff[window.ledgerLineKey(sr.label)]}))};
         // BOOK AS-IF (v91.71): each switched-on shadow leg as a dashed line, and the what-if total (the solid total + those legs) - never the total itself
         try{const _bd=[null].concat(_chIdx.map(i=>_winDates[i])),_bt=[0].concat(_chIdx.map(i=>_rhTotal[i]));
-          bkaChartLines('nt8',_bkaFrom,_bd,_bt,id=>!!_bkaLive(id)).forEach(l=>{l.on=!_lgOff[l.name];window._p2Chart.lines.push(l);});}catch(e){console.warn('book as-if lines:',e);}
+          bkaChartLines('nt8',_bkaFrom,_bd,_bt,id=>!!_bkaLive(id)).forEach(l=>{l.on=!_lgOff[window.ledgerLineKey(l.name)];window._p2Chart.lines.push(l);});}catch(e){console.warn('book as-if lines:',e);}
         // v91.81: the DAILY stack reads each strategy line (all of them, hidden or not: their sum is the total); a RISK % or the WHAT-IF view
         // rebuilds the shadow lines from the sized / added day maps, and WHAT-IF makes the solid total LIVE + the shadows
         try{const C=window._p2Chart;C.phoneH=176;
@@ -61373,7 +61480,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           C.comps=C.lines.filter(l=>!l.shadow).map(l=>({k:l.name,name:l.name,color:l.color,vals:l.vals.slice()}));
           C.cnt={};_winSeries.forEach(sr=>{C.cnt[sr.label]=legRows(sr.k).filter(t=>{const d=_closeDay(t);return d&&(!_pcwFrom||d>=_pcwFrom);}).length;});lgvCntShadows(C.cnt,_lgvShP2,_lgvFromP2);
           if(_lgvEffP2==='whatif'||_lgvSizedP2){const sc=lgvApplyShadows(C,_lgvShP2,_lgvFromP2,_lgvEffP2==='whatif');
-            C.lines.forEach(l=>{if(l.shadow)l.on=!_lgOff[l.name];});
+            C.lines.forEach(l=>{if(l.shadow)l.on=!_lgOff[window.ledgerLineKey(l.name)];});
             if(_lgvEffP2==='whatif'){C.comps=C.comps.concat(sc.map(l=>({k:l.bka,name:l.name,color:l.color,vals:l.vals})));C.up=C.pts[C.pts.length-1].v>=0;
               C.aria='NT8 paper WHAT-IF (LIVE + shadow legs, not the account), '+(LEDGER_RANGE_LABEL[_pcw]||_pcw);}}}catch(e){console.warn('ledger views chart:',e);}
       }
@@ -63606,7 +63713,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         // THE CHIP FILTERS, AS ONE TEST (unchanged in meaning - lifted out of the .filter() call so a
         //   run FETCHED BY NUMBER below can be put through exactly the same conditions, rather than
         //   through a second copy of them that could drift).
-        const _rfPass=r=>{if(!fArch&&r.archived)return false;if(fChamp&&!_champIds.has(r.id))return false;if(fStar&&!r.starred)return false;if(fInst&&String(r.instrument||'').trim()!==fInst)return false;if(fStratSet.size&&!fStratSet.has(_fileOf(r)))return false;if(fFam&&_canonFam(_fileOf(r))!==fFam)return false;if(fTf&&String(r.timeframe||'').trim()!==fTf)return false;if(fScope&&String(r.scope||'').trim()!==fScope)return false;return true;};
+        const _rfPass=(r,arch)=>{if(!fArch&&!arch&&r.archived)return false;if(fChamp&&!_champIds.has(r.id))return false;if(fStar&&!r.starred)return false;if(fInst&&String(r.instrument||'').trim()!==fInst)return false;if(fStratSet.size&&!fStratSet.has(_fileOf(r)))return false;if(fFam&&_canonFam(_fileOf(r))!==fFam)return false;if(fTf&&String(r.timeframe||'').trim()!==fTf)return false;if(fScope&&String(r.scope||'').trim()!==fScope)return false;return true;};
         // ── SEARCH (owner 2026-11-13) ──────────────────────────────────────────────────────────
         //   A NUMBER MEANS A RUN NUMBER, and it is allowed to name a run this page never loaded.
         //   The list holds the most recent runs only, so '283' could never have found anything
@@ -63647,6 +63754,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               ?('looking up run #'+_rfQnum+' - it is not in the '+allRuns.length+' loaded here')
               :('no run #'+_rfQnum+' on this account');}
           else _rfNote='run #'+_rfQnum+' is not in the loaded list, and this page is not signed in to look it up';}
+        if(_rfQ&&!sorted.length)_runsRecheck(20000);   // nothing found: is this page's list still the newest one?
         // ── FAMILY quick-toggle chips (owner 2026-07-12): one click filters Past Runs (both the
         //    flat list AND the group view) to a single strategy family; click again to clear. ──
         const _famsAll=[...new Set(allRuns.filter(r=>!r.archived||fArch).map(r=>_canonFam(_fileOf(r))).filter(Boolean))].sort((a,b)=>(famNum(a)||99)-(famNum(b)||99));
@@ -63655,8 +63763,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   chips and the search box are built first and must come out the same height as GROUP.
         const _ctlUni='height:var(--pr-ctl-h,23px);box-sizing:border-box;display:inline-flex;align-items:center;gap:5px;padding:var(--pr-ctl-pad,0 9px);font-size:9px;letter-spacing:.5px;border-radius:7px;border:1px solid var(--border);background:var(--bg1);color:var(--text3);cursor:pointer;font-variant-emoji:text;white-space:nowrap';
         const _ctlOn=';background:var(--bg2);color:var(--text);border-color:color-mix(in srgb,var(--text4) 55%,var(--border))';
-        const _famChipsFam=_famsAll.length>1?('<span style="display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap">'+_famsAll.map(f=>{const on=fFam===f;const col=stratColor(f);
-          return '<span data-rffam="'+f+'" title="'+(on?'click to show ALL families':'show only '+f+' runs')+'" style="'+_ctlUni+';font-weight:700;'+(on?('border-color:'+col+';color:'+col+';background:color-mix(in srgb,'+col+' 14%,transparent);'):'')+'">'+(famNum(f)!=null?famNum(f)+' · ':'')+f+'</span>';}).join('')+'</span>'):'';
+        const _famsMore=_famsAll.filter(f=>window.miscName(f)&&famNum(f)>=24);   // the families named 12-27 share one list: 24 more buttons would fill the screen
+        const _famChipsFam=_famsAll.length>1?('<span style="display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap">'+_famsAll.filter(f=>_famsMore.indexOf(f)<0).map(f=>{const on=fFam===f;const col=stratColor(f);
+          return '<span data-rffam="'+f+'" title="'+(on?'click to show ALL families':'show only '+f+' runs')+'" style="'+_ctlUni+';font-weight:700;'+(on?('border-color:'+col+';color:'+col+';background:color-mix(in srgb,'+col+' 14%,transparent);'):'')+'">'+(famNum(f)!=null?famNum(f)+' · ':'')+f+'</span>';}).join('')
+          +(_famsMore.length?('<select data-prfam title="more families" style="'+_ctlUni+';width:auto;max-width:170px'+(_famsMore.indexOf(fFam)>=0?_ctlOn:'')+'"><option value="">more families</option>'+_famsMore.map(f=>'<option value="'+f+'"'+(fFam===f?' selected':'')+'>'+famNum(f)+' · '+f+'</option>').join('')+'</select>'):'')+'</span>'):'';
         const _champChip='<span data-rfchamp title="'+(fChamp?'click to show ALL runs':'show only the CHAMPION of each family - its starred run; otherwise its highest robustness score (a book: its pre-lockbox net over drawdown). A run labelled KNOB TEST loses to every other run in its family unless it is starred.')+'" style="'+_ctlUni+';font-weight:800;'+(fChamp?'border-color:var(--text);color:var(--bg);background:var(--text);':'')+'">&#9733; CHAMPIONS'+(fChamp?' ON':'')+'</span>'+(fChamp?'<span style="font-size:9px;color:var(--text3)">champions only - '+sorted.length+' of '+allRuns.length+' runs - click to show all</span>':'');
         const _famChips=_champChip+_famChipsFam;
         const _num=r=>{const n=stratInfo(r.strategy).num;return n==null?9999:n;};
@@ -63771,7 +63881,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           if(fStar&&(_unk||!_pinRec.starred)){_pinParts.push('starred runs only');_pinKeys.push('rfStar');}
           if(fChamp&&(_unk||!_champIds.has(_pinRec.id))){_pinParts.push('champions only');_pinKeys.push('rfChamp');}
         }
-        const _pinAlias=(_pinRec&&_pinRec.famKey&&_pinRec.famSeq!=null)?(_pinRec.famKey+'-'+_pinRec.famSeq):'';
+        const _pinAlias=window.runFamId(_pinRec);
         const _pinTip=_pinKeys.length?'You opened this run from another screen. The list below is filtered, so it is pinned here.'
           :'You opened this run from another screen. It is not in the list below, so it is pinned here.';
         const _pinMark=' <span data-rfopened="1" title="'+_pinTip+'" style="'+_C2_MARK_CSS+';font-size:8px;font-weight:700;letter-spacing:.4px;color:var(--text3);border-color:var(--text4)">OPENED</span>';
@@ -63807,7 +63917,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _flatRow0=(r,_pinned)=>{const on=String(r.id)===String(d.id);const T=_T(r);const pnl=T.net||0;const sc=scoreRun(r);const vd=r.validate?r.validate.verdict:'';const dd=T.dd||0;const shp=T.sharpe;const wf=_wfHeld(r);const src=r.source_name||r.data_source||'';const ik=_instShort(r.instrument);
           return '<tr class="arow" data-run="'+r.id+'"'+(_pinned?(' data-rfpin="1" title="'+_pinTip+'"'):'')+' style="cursor:pointer;'+(on?'background:var(--bg1)':'')+(_pinned?';box-shadow:inset 0 -2px 0 var(--border)':'')+'">'
             +'<td class="prstar"><span data-star="'+r.id+'" title="star" style="cursor:pointer;color:'+(r.starred?'var(--yellow)':'var(--text5)')+'">'+(r.starred?'★':'☆')+'</span></td>'
-            +'<td style="text-align:right;color:var(--text3);font-variant-numeric:tabular-nums;white-space:nowrap">'+window._runLbl(r)+(window._avSib(r)?'<span style="font-size:8px;color:var(--text5)"> AV</span>':'')+((r.famKey&&r.famSeq!=null)?'<div title="family run id — chronological within '+r.famKey+', stable (never renumbers)" style="margin-top:1px;font-size:7.5px;color:var(--text4);font-weight:700;letter-spacing:.2px">'+r.famKey+'-'+r.famSeq+'</div>':'')+'</td>'
+            +'<td style="text-align:right;color:var(--text3);font-variant-numeric:tabular-nums;white-space:nowrap">'+window._runLbl(r)+(window._avSib(r)?'<span style="font-size:8px;color:var(--text5)"> AV</span>':'')+(window.runFamId(r,1)?'<div title="family run id — chronological within '+r.famKey+', stable (never renumbers)" style="margin-top:1px;font-size:7.5px;color:var(--text4);font-weight:700;letter-spacing:.2px">'+r.famKey+'-'+r.famSeq+'</div>':'')+'</td>'
             +'<td style="font-size:var(--fsxs);color:var(--text5);white-space:nowrap">'+_dtmini(r.timestamp)+'</td>'
             +'<td style="white-space:nowrap">'+(_pinned?_pinMark.trim()+' ':'')+runTag(r)+(r.starred?' <span title="starred - pinned to the top as the crowned baseline" style="font-size:8px;font-weight:700;padding:1px 6px;border-radius:999px;border:1px solid var(--yellow);color:var(--yellow)">★ BASELINE</span>':'')+_pin1Chip(r,false)+(r._bookUnitFix?(' '+_bookFixChip(r)):'')+'</td>'
             +'<td style="text-align:right;font-variant-numeric:tabular-nums;color:var(--text2)" title="total trades in this run">'+(T.trades!=null&&isFinite(+T.trades)?(+T.trades).toLocaleString():'\u2014')+'</td>'
@@ -63973,11 +64083,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           if(_rlKey==='net'||w.roc==null)return (T.net==null)?N:[fmtAx(T.net,1),'net',T.net<0?'neg':'pos'];
           return [w.roc.toFixed(1)+'%','ROC $30k',w.roc<0?'neg':'pos'];};
         const _rlRow=(r,pin)=>{const on=String(r.id)===String(d&&d.id),vd=String((r.validate&&r.validate.verdict)||'').toUpperCase(),i=stratInfo(r.strategy),nv=_rlNum(r);
-          return '<div class="prr'+(on?' on':'')+'" data-run="'+_c2TagEsc(String(r.id))+'"'+(pin?' data-rfpin="1"':'')+' title="'+_c2TagEsc((vd||'no verdict')+(pin?' - opened from another screen; the filters above hide it':''))+'">'
+          return '<div class="prr'+(on?' on':'')+'" data-run="'+_c2TagEsc(String(r.id))+'"'+(pin?' data-rfpin="1"':'')+' title="'+_c2TagEsc((vd||'no verdict')+(r.strategy?' · '+String(r.strategy).replace(/\.py$/,''):'')+(pin?' - opened from another screen; the filters above hide it':''))+'">'
             +'<span class="prd '+(vd==='PASS'?'ok':(vd==='WEAK'?'warn':(vd==='FAIL'?'bad':'')))+'"></span>'
             +'<span class="prm"><span class="pr1"><b>'+_c2TagEsc(window._runLbl(r))+'</b>'+(window._avSib(r)?'<span style="font-size:9px;color:var(--text5)">AV1·AV2</span>':'')+'<span>'+_c2TagEsc(String(i.label||r.scope||''))+'</span>'
             +'<span data-star="'+r.id+'" title="star" class="prs'+(r.starred?' on':'')+'">'+(r.starred?'★':'☆')+'</span></span>'
-            +'<span class="pr2">'+_c2TagEsc([String(r.strategy||'').replace(/\.py$/,''),((_instShort(r.instrument)||'')+' '+(r.timeframe||'')).trim(),_rlDate(r.timestamp)].filter(Boolean).join(' · '))+'</span></span>'
+            +'<span class="pr2">'+_c2TagEsc([window.plainNamed(r.strategy)?'':window.plainBook(r.strategy).replace(/\.py$/,''),((_instShort(r.instrument)||'')+' '+(r.timeframe||'')).trim(),_rlDate(r.timestamp)].filter(Boolean).join(' · '))+'</span></span>'
             +'<span class="prn"><b class="'+nv[2]+'">'+nv[0]+'</b><small>'+nv[1]+'</small></span></div>';};
         const _rlSorts=[['id','Newest'],['wfroc','ROC at $30k'],['wfso','WF Sortino'],['wfddp','WF DD %'],['wfdd5','WF DD5'],['pnl','Net'],['score','Score']];
         const _rlCss='<style>'
@@ -64010,6 +64120,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           +'.prrail .pr1{gap:6px;font-size:11px;line-height:1.3}.prrail .pr1 b{font-weight:400;font-size:11px}.prrail .pr2{font-size:9.5px;line-height:1.3;color:var(--text5)}.prrail .prs{font-size:9.5px}'
           +'.prrail .prn b{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:500;line-height:1.3}.prrail .prn small{font-size:9px;color:var(--text5)}.prrail .pre{font-size:10.5px}'
           +'</style>';
+        // the search names an archived run: say so here, with the way to it (owner 12-27: "there is no show archived")
+        const _rlArch=(_rfQ&&!fArch)?(function(){const a=allRuns.filter(r=>r.archived&&_rfHit(r)),g=_rfQnum&&(window._runFull||{})[_rfQnum];
+          if(g&&g.archived&&!a.some(r=>String(r.id)===String(g.id)))a.push(g);
+          return a;})():[],_rlHid=r=>!_rfPass(r,true)||!!(_rlVer&&String((r.validate&&r.validate.verdict)||'').toUpperCase()!==_rlVer);
+        const _rlExact=!!_rfQnum&&_rlArch.some(r=>String(r.id)===_rfQnum||String(r.label_id||'')===_rfQnum);
+        const _rlNoteX=(_rlArch.length&&(!_rlRows.length||_rlExact))?(function(){const a=_rlExact?_rlArch.filter(r=>String(r.id)===_rfQnum||String(r.label_id||'')===_rfQnum):_rlArch,n=a.length;
+            return '<div class="pre" data-rlarch>'+(_rlRows.some(r=>String(window._runLbl(r))===_rfQnum)?'The older ':'')+a.slice(0,4).map(r=>_c2TagEsc(window._runLbl(r)).replace(/^#?/,'#')).join(', ')+(n>4?(' and '+(n-4)+' more'):'')+(n>1?' are':' is')+' archived'+(a.every(_rlHid)?(', and a filter above hides '+(n>1?'them':'it')+' too'):'')+'. <span data-rfarchshow style="cursor:pointer;color:var(--blue);text-decoration:underline;text-underline-offset:2px">Show archived runs</span></div>';})()
+          :(!_rlRows.length?('<div class="pre">'+(_rfNote?(_c2TagEsc(_rfNote.charAt(0).toUpperCase()+_rfNote.slice(1))+'.'):'No runs match. Clear the search or a filter.')+'</div>'):'');
         const railTile=_rlCss+'<div class="prrail">'
           +'<div class="prh"><b>Runs</b><select data-prfig title="the figure shown on the right of each run" onchange="savePref(\'rlFig\',this.value);renderApp()">'+[['','Auto'],['roc','ROC $30k'],['net','Net $'],['so','Sortino'],['ddp','DD %'],['dd5','DD5']].map(o=>'<option value="'+o[0]+'"'+(_rlFig===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select><span>'+_rlAll.length+' of '+allRuns.length+'</span></div>'
           +'<div class="prf">'
@@ -64025,7 +64143,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +'<span data-prview="table" title="the full table: every column, column sorts and the grouped view" style="margin-left:auto">table view</span></div>'
           +'<div id="res-listscroll" style="overflow:auto;max-height:76vh">'
             +((_pinOn&&_pinRec)?_rlRow(_pinRec,true):'')
-            +(_rlRows.length?_lzCut('rail',_rlRows,r=>_rlRow(r,false)).map(r=>_rlRow(r,false)).join(''):'<div class="pre">No runs match. Clear the search or a filter.</div>')
+            +(_rlRows.length?_lzCut('rail',_rlRows,r=>_rlRow(r,false)).map(r=>_rlRow(r,false)).join(''):'')+_rlNoteX
           +'</div>'+_runsMoreRowX+'</div>';
         const listTile=tile('<div class="lbl" style="font-size:14px;letter-spacing:2px;color:var(--text4)">PAST RUNS · '+sorted.length+(sorted.length!==allRuns.length?' / '+allRuns.length:'')+'</div>'+_rfBar(_prMoreBtn)+_pinNote+tbl+_runsMoreRowX);
         // overflow:visible is REQUIRED — the themed .hero-card sets overflow:hidden, which
@@ -64081,7 +64199,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _gRow=(r,isCh,_pinned)=>{const T=_T(r),sc=scoreRun(r),on=String(r.id)===String(d.id);const _bi=stratInfo(r.strategy);
           return '<div data-run="'+r.id+'"'+(_pinned?' data-rfpin="1"':'')+' style="display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:7px;cursor:pointer;font-size:var(--fsxs);'+(isCh?'background:color-mix(in srgb,var(--green) 9%,transparent);':'')+(on?'outline:1px solid var(--blue);':'')+'" title="'+(_pinned?_pinTip:'open this run')+'">'
             +'<span style="width:12px;text-align:center;color:var(--green)">'+(isCh?'★':'')+'</span>'
-            +'<span style="width:34px;text-align:right;color:var(--text3)">#'+r.id+'</span>'+(_pinned?_pinMark.trim():'')+((r.famKey&&r.famSeq!=null)?'<span style="flex:0 0 auto;font-size:8px;font-weight:700;color:var(--text5)" title="family run id">'+r.famKey+'-'+r.famSeq+'</span>':'')
+            +'<span style="width:34px;text-align:right;color:var(--text3)">#'+r.id+'</span>'+(_pinned?_pinMark.trim():'')+(window.runFamId(r,1)?'<span style="flex:0 0 auto;font-size:8px;font-weight:700;color:var(--text5)" title="family run id">'+window.runFamId(r,1)+'</span>':'')
             +'<span style="flex:0 0 62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;font-weight:700;letter-spacing:.5px;color:'+_bi.color+'" title="'+(_bi.label||'')+'">'+(_bi.branch||'')+'</span>'
             +'<span style="flex:0 0 92px;color:var(--text4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b style="color:var(--text2)">'+_modeNum(r)+'</b> · '+(_modeName[_modeNum(r)]||'').slice(0,12)+'</span>'
             +'<span style="width:42px">'+_gVerChip(r)+'</span>'
@@ -65294,7 +65412,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         q('[data-fclear]').onclick=()=>{const o=cur();delete o[k];savePref('resColF',o);window._reFunClose();renderApp();};
         p.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox'){e.preventDefault();apply();}});
         const srch=q('[data-fsearch]');
-        if(srch){srch.oninput=()=>{const s=srch.value.toLowerCase();p.querySelectorAll('[data-fopt]').forEach(l=>{l.style.display=(!s||l.getAttribute('data-fopt').toLowerCase().indexOf(s)>=0)?'':'none';});};
+        if(srch){srch.oninput=()=>{const s=srch.value.toLowerCase();p.querySelectorAll('[data-fopt]').forEach(l=>{const v=l.getAttribute('data-fopt');l.style.display=(!s||(v+' '+window.miscWords(v)).toLowerCase().indexOf(s)>=0)?'':'none';});};
           const vis=()=>[...p.querySelectorAll('[data-fopt]')].filter(l=>l.style.display!=='none').map(l=>l.querySelector('input'));
           q('[data-fall]').onclick=()=>vis().forEach(c=>{c.checked=true;});
           q('[data-fnone]').onclick=()=>vis().forEach(c=>{c.checked=false;});
@@ -67309,7 +67427,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
          // v91.91 ONE chart: the total line, the stacked DAILY BARS (toggle, on) and the STRATEGY LINES (toggle, off)
          ledgerChartRender(wrapEl,{id:'p2',legendInto:'#p2-lg-legend',comps:C.comps,dailyBars:_lgBarsOn('p2'),stratLines:_lgSLinesOn('p2'),phoneH:C.phoneH,pts:C.pts,up:C.up,aria:C.aria,lines:C.lines,bands:C.bands,totalColor:C.totalColor,lineDash:C.lineDash,lineOpacity:C.lineOpacity,
            pctBase:_pB,pctTip:C.pctTip,
-           onToggle:(nm,on)=>{try{const off=JSON.parse(localStorage.getItem('el_lg_lines_nt8')||'{}')||{};if(on)delete off[nm];else off[nm]=1;localStorage.setItem('el_lg_lines_nt8',JSON.stringify(off));}catch(e){}},
+           onToggle:(nm,on)=>{try{const off=JSON.parse(localStorage.getItem('el_lg_lines_nt8')||'{}')||{},k=window.ledgerLineKey(nm);if(on)delete off[k];else off[k]=1;localStorage.setItem('el_lg_lines_nt8',JSON.stringify(off));}catch(e){}},
            onScrub:(i,p)=>{
              if(num)num.innerHTML=_hmEsc(ledgerMoney(p.v))+(_pB?' '+_pS(p.v,'total'):'')+numQ;
              if(!rng)return;
@@ -67417,6 +67535,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       content.querySelectorAll('[data-rsort]').forEach(h=>{h.onclick=()=>{savePref('rfSort',h.dataset.rsort);renderApp();};});
       const _star=content.querySelector('[data-rfstar]');if(_star)_star.onclick=()=>{savePref('rfStar',!APREF.rfStar);renderApp();};
       const _rfa=content.querySelector('[data-rfarch]');if(_rfa)_rfa.onclick=()=>{savePref('rfArch',!APREF.rfArch);renderApp();};
+      content.querySelectorAll('[data-rfarchshow]').forEach(x=>{x.onclick=()=>{savePref('rfArch',true);renderApp();};});
       const _rfc=content.querySelector('[data-rfclear]');if(_rfc)_rfc.onclick=()=>{['rfStrat','rfInst','rfTf','rfScope','rfFam','rfQ'].forEach(k=>savePref(k,''));savePref('rfStar',false);savePref('rfChamp',false);renderApp();};
       // ── PAST RUNS SEARCH (owner 2026-11-13) ───────────────────────────────────────────────
       //   The box is redrawn on every keystroke, because the list it filters is redrawn with it.
@@ -67475,7 +67594,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         if(!r&&Array.isArray(window._starRuns))r=window._starRuns.find(x=>String(x.id)===String(id));
         if(!r){const f=(window._runFull||{})[String(id)];if(f)r=f;}
         return r;};
-      const _toggleStar=(id)=>{const r=_findRunAny(id);if(!r||!runsRef)return;const nv=r.starred?0:1;runsRef.doc(String(id)).update({starred:nv}).then(()=>{r.starred=nv;const f=(window._runFull||{})[String(id)];if(f)f.starred=nv;
+      const _toggleStar=(id)=>{const r=_findRunAny(id);if(!r||!runsRef)return;const nv=r.starred?0:1;runsRef.doc(String(id)).update({starred:nv}).then(()=>{r.starred=nv;window._runsTouch[String(id)]=Date.now();const f=(window._runFull||{})[String(id)];if(f)f.starred=nv;
         // KEEP THE STARRED-OLDER LIST IN STEP (item 4) - cheap, a handful of runs at most,
         //   and every crown pool that reads window._starRuns needs it current right away
         //   rather than waiting for the next full runs refresh.
@@ -67485,7 +67604,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       const _ds=content.querySelector('[data-detstar]');if(_ds)_ds.onclick=()=>_toggleStar(_ds.dataset.detstar);
       // archive / un-archive a run: sets a web-only `archived` flag on the Firestore doc, which
       //   the Past Runs filter hides by default (runner sync_runs uses merge=True so it survives).
-      const _toggleArch=(id)=>{const r=_findRunAny(id);if(!r||!runsRef)return;const nv=r.archived?0:1;runsRef.doc(String(id)).update({archived:nv}).then(()=>{r.archived=nv;const f=(window._runFull||{})[String(id)];if(f)f.archived=nv;renderApp();}).catch(e=>alert('archive failed: '+e.message));};
+      const _toggleArch=(id)=>{const r=_findRunAny(id);if(!r||!runsRef)return;const nv=r.archived?0:1;runsRef.doc(String(id)).update({archived:nv}).then(()=>{r.archived=nv;window._runsTouch[String(id)]=Date.now();const f=(window._runFull||{})[String(id)];if(f)f.archived=nv;renderApp();}).catch(e=>alert('archive failed: '+e.message));};
       const _da=content.querySelector('[data-arch-id]');if(_da)_da.onclick=()=>_toggleArch(_da.dataset.archId);
       // CHART METRIC toggle (item L): re-render the §2 param charts on NET $ / MAX DD / MAR
       content.querySelectorAll('[data-pmet]').forEach(b=>{b.onclick=(e)=>{e.stopPropagation();savePref('pMetric',b.dataset.pmet);renderApp();};});

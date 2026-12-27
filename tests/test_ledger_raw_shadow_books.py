@@ -80,7 +80,7 @@ def test_no_pick_night_fade_is_its_own_file_and_shadow_only():
     assert c["cls"] == "shadow" and c["max"] == "SHADOW" and c["exec_leg"] is None
     assert "616_nopick" in pub.SHADOW_BOOKS
     html = _html()
-    # its row reads 'MISC #616 no-pick', not a second 'MISC #616 ... raw'
+    # its row reads 'NIGHT FADE #616 no-pick', not a second 'NIGHT FADE #616 ... raw'
     assert "\nconst BKA_NOPICK={NIGHTFADE_nopick:616};" in html
     assert "if(Object.prototype.hasOwnProperty.call(BKA_NOPICK,id)){" in html and "label:fam0+' #'+run0+' no-pick'" in html
 
