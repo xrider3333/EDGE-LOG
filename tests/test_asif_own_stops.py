@@ -57,3 +57,21 @@ def test_page_book_has_the_five_bar_leg_and_the_locked_line_does_not():
     assert w["_BOOK_PAGE"] == {"ORB": 1.0, "ENGUQ_335": 1.0, "TTM_299_SSOF2R5": 3.0, "NOISE_422": 1.0}
     assert w["_BOOK"] == {"ORB": 1.0, "ENGUQ_335": 1.0, "TTM_299_SSOF2": 3.0, "NOISE_422": 1.0}
     assert P.TTM_299_SSOF2R5 == dict(kc_mult=1.5, eod_cutoff=5)
+
+
+def test_paper_ttm_leg_shows_the_prices_of_the_contract_held(monkeypatch):
+    """The roll-guarded file hands back shifted prices (27 August: 131.5 points too high). Every price of a trade goes
+    back by the shift of its entry bar, also when a switch falls inside the trade: points and stop distance stay."""
+    import types
+    import pandas as pd
+    from api import paper as P
+    from augur_engine import strategies as S
+    idx = pd.date_range("2026-08-27 09:30", periods=4, freq="30min", tz="US/Eastern")
+    monkeypatch.setattr(S, "load_strategy", lambda n: types.SimpleNamespace(roll_offsets=lambda ix: np.array([131.5, 131.5, 63.75, 63.75])))
+    t = {"entry_dt": idx[1], "exit_dt": idx[2], "entry_px": 7860.0, "exit_px": 7870.0, "stop_px": 7840.0, "target_px": None,
+         "stops": [{"t": "x", "px": 7840.0, "reason": "initial"}], "pnl_pts": 9.4, "pnl_usd": 470.0}
+    r = P._contract_prices({"strategy": "x.py", "contract_px": True}, {"index": idx}, [t])[0]
+    assert (r["entry_px"], r["exit_px"], r["stop_px"], r["stops"][0]["px"], r["target_px"]) == (7728.5, 7738.5, 7708.5, 7708.5, None)
+    assert (r["pnl_pts"], r["pnl_usd"], t["entry_px"], t["stops"][0]["px"]) == (9.4, 470.0, 7860.0, 7840.0)
+    assert P._contract_prices({"strategy": "x.py"}, {"index": idx}, [t]) == [t]
+    assert [l["key"] for l in P.PAPER_LEGS if l.get("contract_px")] == ["TTM_299_SSOF2R5"]

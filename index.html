@@ -60390,7 +60390,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         // weights x3: the combined TTM squeeze leg on ES with no entry in the last 5 bars, as run #572 tested it. Paper only: NinjaTrader
         // never trades it. Its weight comes from the report (book.weights), shown as the BOOK x3 chip on the row.
         {k:'TTM_299_SSOF2R5', label:'TTM #428 \u00b7 ES SQUEEZE', color:'#d9a441',
-         ntNote:'Engine-only: the ES TTM squeeze leg of the adopted book is never traded on NinjaTrader.'},
+         ntNote:'Engine-only: the ES TTM squeeze leg of the adopted book is never traded on NinjaTrader. Run #428 is the file it runs; it takes the same trades as run #572.'},
         // ADDED 2026-10-04 (TV lane, inbox 43): the two DIP forward shadows, counted from Monday 2026-10-05.
         // NO ORDERS: not on NinjaTrader or Webull and in no book figure. Money comes back in DOLLARS at the file
         // own size (cost 0, multiplier 1); a trade counts on the day it closes. Judged per docs/DIP_FORWARD.md
@@ -61704,7 +61704,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const legs=r.legs||{};const st=r.status||'runner_done';
         const pillColor=st==='reviewed'?'var(--green)':'var(--text5)';
         const blendUsd=(r.blend&&r.blend.pnl_usd!=null)?elMoney(+r.blend.pnl_usd):'—';
-        const bookUsd=(r.book&&r.book.pnl_usd!=null)?elMoney(+r.book.pnl_usd):'—';
+        const _bk=r.book_page||r.book,bookUsd=(_bk&&_bk.pnl_usd!=null)?elMoney(+_bk.pnl_usd):'—';   // book_page = the page's own book (the big number's legs)
         const legSummary=LEGS_VIS.map(d=>d.k).filter(k=>legs[k]||legs[k.toLowerCase()]).map(k=>{const L=legs[k]||legs[k.toLowerCase()]||{};return (_legLabel[k]||k)+': '+(L.n_signals!=null?L.n_signals:'—')+' sig';}).join(' · ');
         const open=_repOpen.has(r.id);
         let detail='';
@@ -62492,7 +62492,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _p2SumGate=_gaVerdict?(_p2Xs(_gaVerdict.txt)+(_gaSub?(' \u00b7 '+_p2Xs(_gaSub)):'')):_p2Xs(_gaSub||'not audited');
         const _p2SumRep=(()=>{
           if(!_pr.length)return 'no reports yet';
-          const r=_pr[0]||{},bk=(r.book&&r.book.pnl_usd!=null)?+r.book.pnl_usd:null;
+          const r=_pr[0]||{},_b=r.book_page||r.book,bk=(_b&&_b.pnl_usd!=null)?+_b.pnl_usd:null;
           return _pr.length+' night'+(_pr.length===1?'':'s')+' \u00b7 newest '+_p2Xs(String(r.id||'').slice(5))
             +(bk!=null?(' \u00b7 BOOK <span class="'+ledgerCls(bk)+'"><span aria-hidden="true">'+(bk>=0?'\u25b2':'\u25bc')+'</span> '+ledgerSigned(bk)+'</span>'):'');
         })();
@@ -62571,9 +62571,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             if(gf.length)add('','Gate failed: '+gf.length+' strateg'+(gf.length===1?'y':'ies')+' ran ungated','The gate failed to load for '+gf.join(', ')+', so they ran ungated.');
           }
           if(LR){
-            const bm=((LR.book||{}).missing||[]).concat((LR.book_shadow||{}).missing||[]).filter((v,i,a)=>a.indexOf(v)===i);
+            const bm=((LR.book||{}).missing||[]).concat((LR.book_page||{}).missing||[],(LR.book_shadow||{}).missing||[]).filter((v,i,a)=>a.indexOf(v)===i);
             if(bm.length)add('','Book legs missing: '+bm.slice(0,3).join(', ')+(bm.length>3?' +'+(bm.length-3):''),'These book legs are not in the newest report, so the book figure counted them as $0: '+bm.join(', '));
-            const bf=((LR.book||{}).failed||[]);
+            const bf=((LR.book||{}).failed||[]).concat((LR.book_page||{}).failed||[]).filter((v,i,a)=>a.indexOf(v)===i);
             if(bf.length)add('','Book legs failed: '+bf.join(', '),'These book legs raised an error in the nightly run, so the book figure counted them as $0.');
           }
           _p2WarnList=W;

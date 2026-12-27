@@ -2019,7 +2019,7 @@ PAPER_LEGS = [
      "source": LEG_SOURCE["TTM_299_SSOF2R"]},
     {"key": "TTM_299_SSOF2R5", "strategy": "TTMSQZ_3_0_ES30SSOF2R.py", "instrument": "ES",
      "timeframe": "30m", "session": "rth", "params": TTM_299_SSOF2R5,
-     "cost_pts": _ES_COST_PTS, "mult": _ES_MULT, "px_tuple6": True,
+     "cost_pts": _ES_COST_PTS, "mult": _ES_MULT, "px_tuple6": True, "contract_px": True,
      "source": LEG_SOURCE["TTM_299_SSOF2R5"]},
     # SHADOW TTM KEEL (2026-09-28): see TTM_458_KEEL_GATE. Full history so the frozen KEEL state is built
     # on the same pre-2025-07-01 trades Custom ML scored.
@@ -2514,6 +2514,30 @@ def _exit_reason(entry_dt, exit_dt, exit_px, stop_fields=None, is_open=False):
     return "signal exit"
 
 
+def _contract_prices(leg, arrays, trades):
+    """A leg marked `contract_px`: its file shifts the bars itself to take the contract switches out (roll_offsets) and
+    hands back entry, exit and stops on that shifted series, so an August trade read 131.5 ES points too high on the
+    board (S10, 2026-12-27). Put them back on the prices of the contract held: the shift of the trade's ENTRY bar comes
+    off every price of the trade, so its points, money and stop distance stay what they are."""
+    if not leg.get("contract_px") or not trades:
+        return trades
+    from augur_engine.strategies import load_strategy
+    idx = pd.DatetimeIndex(arrays["index"])
+    add = load_strategy(leg["strategy"]).roll_offsets(idx)
+    at = {t: float(a) for t, a in zip(idx, add)}
+    out = []
+    for t in trades:
+        a = at[t["entry_dt"]]
+        t = dict(t)
+        for k in ("entry_px", "exit_px", "stop_px", "target_px"):
+            if t.get(k) is not None:
+                t[k] = float(t[k]) - a
+        if t.get("stops"):
+            t["stops"] = [dict(s, px=float(s["px"]) - a) for s in t["stops"]]
+        out.append(t)
+    return out
+
+
 # ── trade conversion (mirrors augur_engine/reconcile.py edgelog_blotter) ─────────
 def _extract_trades(leg, arrays, sized, key=None, levels=None):
     """(trade tuple, size multiplier) pairs -> plain dicts.
@@ -2715,7 +2739,7 @@ def run_shadow(leg, today):
         else:
             sized = [(t, 1.0) for t in raw]
 
-        trades = _extract_trades(leg, arrays, sized, levels=levels)
+        trades = _contract_prices(leg, arrays, _extract_trades(leg, arrays, sized, levels=levels))
         trades_out = [t for t in trades if t["entry_dt"].date() >= paper_start]
         ran_ok = True          # the backtest completed; its trade list is authoritative
     except Exception as e:
@@ -3353,6 +3377,8 @@ def _run_one_uid(q, uid, target_date, *, dry_run=False, only_legs=None):
         "book_page": {"pnl_usd": sum(leg_reports[k]["pnl_usd"] * w for k, w in _BOOK_PAGE.items() if k in leg_reports),
                       "weights": _BOOK_PAGE, "source_run": 463,
                       "missing": [k for k in _BOOK_PAGE if k not in leg_reports],
+                      "failed": [k for k in _BOOK_PAGE if any(str(w).startswith("exception in run_shadow")
+                                                              for w in (leg_reports.get(k) or {}).get("warnings") or [])],
                       "name": "BOOK #463 as the page shows it: TTM with run #572's 5-bar cutoff"},
         "book_shadow": shadow_block,
         "book_shadow_vt": vt_block,
