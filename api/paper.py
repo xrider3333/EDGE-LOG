@@ -2616,8 +2616,12 @@ def run_shadow(leg, today):
         # A gated leg loads its FULL history (history_from) instead of the 150-day warm-up:
         # the gate model must be the one the validate crowned, and a model trained on 150
         # days is a different model. Raw legs are unaffected.
+        # The start never moves past PAPER_START - _WARMUP_DAYS (12-24): with a rolling start the replay stops reaching the
+        # first August trades and _prune deletes them (two of ENGUQ_335_VC on 28 December 2026; ENGUQ_335, _S1, _S2,
+        # ENGUQ_309 and TTM_299_SSL from 4 January 2027; the other TTM_299 legs from 18 January).
         date_from = (leg.get("history_from")
-                     or (pd.Timestamp(today_d) - pd.Timedelta(days=_WARMUP_DAYS)).strftime("%Y-%m-%d"))
+                     or (min(pd.Timestamp(today_d), pd.Timestamp(PAPER_START))
+                         - pd.Timedelta(days=_WARMUP_DAYS)).strftime("%Y-%m-%d"))
         arrays = load_master_arrays(master, date_from=date_from, date_to=None)
 
         ticks_df, ticks_path = _load_fresh_ticks(leg.get("instrument") or "NQ")

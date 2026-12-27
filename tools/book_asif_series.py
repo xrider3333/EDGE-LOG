@@ -387,6 +387,33 @@ def panel_ext_info(env, path):
     return {"env": env, "path": path, "sha12": sha, "end": "%s-%s-%s" % (end[:4], end[4:6], end[6:])}
 
 
+def side_file_end(spec):
+    """YYYY-MM-DD of the last day in the strategy's own pinned side file (its PANEL_PATH constant) when no newer panel is
+    handed to it, else None. 12-24: DEFROT #518's file ended 2026-06-30, so the leg made no trade after it while the page
+    said its data ran to December."""
+    import ast
+    import re
+    if (spec.get("panel_ext") or {}).get("path"):        # a newer panel is in use: its own end counts (build_leg)
+        return None
+    p = _strategy_path(spec.get("strategy"))
+    if not p:
+        return None
+    with open(p, encoding="utf-8", errors="replace") as f:
+        m = re.search(r"^PANEL_PATH\s*=\s*(r?[\"'].+?[\"'])\s*(?:#.*)?$", f.read(), re.M)
+    if not m:
+        return None
+    try:                                                 # an unreadable side file must never stop the build of the other legs
+        path = ast.literal_eval(m.group(1))
+        if not os.path.exists(path):
+            return None
+        import numpy as np
+        with np.load(path, allow_pickle=False) as z:
+            end = str(int(z["dates"][-1]))
+        return "%s-%s-%s" % (end[:4], end[4:6], end[6:])
+    except Exception:
+        return None
+
+
 # ── the ML leak guard (see ML_LEGS) ──────────────────────────────────────────────────────────────────────
 def _strategy_path(strategy):
     for root in (HERE, SHARED):
@@ -1106,6 +1133,10 @@ def build_leg(leg_id, book_leg, force=False, say=print):
     if ext:
         series["panel_ext"] = "%s (sha %s, to %s)" % (os.path.basename(ext["path"]), ext["sha12"], ext["end"])
         series["data_end"] = min(series["data_end"][:10], ext["end"])
+    else:                       # a pinned side file with no newer one: the leg's data ends where that file ends
+        side = side_file_end(spec)
+        if side:
+            series["data_end"] = min(series["data_end"][:10], side)
     for k in ("sized", "gate", "tr", "tr_error"):
         if info.get(k):
             series[k] = info[k]
