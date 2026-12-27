@@ -59,3 +59,4 @@ Cost fix (1.75x NOISE trades) + refuse %-logic files on adjusted data + DIP sizi
 - 2026-12-23: board changed to [done] LANDED 10-12
 - 2026-12-24: board changed to [done] LANDED 10-12
 - 2026-12-25: board changed to [done] LANDED 10-12
+- 2026-12-26: board changed to [done] LANDED 10-12
