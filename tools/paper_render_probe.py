@@ -3108,7 +3108,7 @@ def run(alt_index=None, timeout=300):
         bad = [x for x in (r.get('moneyMarks') or []) if x and not _re.match(r'^[\u25b2\u25bc] [+-]\$', x) and x != '\u2014']
         if bad:
             fails.append('%s: money cells without an arrow and a sign: %s' % (nm, bad[:3]))
-        bad = [x for x in (r.get('listMarks') or []) if x and not _re.match(r'^([+-]\$|\$0)', x) and x != '\u2014']
+        bad = [x for x in (r.get('listMarks') or []) if x and not _re.match(r'^(?:[\u25b2\u25bc] )?([+-]\$|\$0)', x) and x != '\u2014']   # a row in a closed group reads with its hidden arrow
         if bad:
             fails.append('%s: strategy list money without a sign: %s' % (nm, bad[:3]))
         bad = [x for x in (r.get('listShort') or []) if not _re.match(r'^[+-]?\$[0-9.]+[kM]$', x[0]) or not _re.match(r'^[+-]?\$[0-9,]+\.[0-9]{2}$', x[2] or '')]
