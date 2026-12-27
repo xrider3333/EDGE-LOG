@@ -194,7 +194,7 @@ for(var mk in MORE)(mk.indexOf('SZ')===0?SZS:SERS)[mk]=MORE[mk];
   function runCase(i){if(i>=CASES.length){finish('done');return;}
     var nm=CASES[i][0],cfg=CASES[i][1],r={};var fr=document.getElementById('f'),w=fr.contentWindow,d=fr.contentDocument;var sink=hook(w);sink.errors.length=0;sink.uncaught.length=0;
     try{
-      w.localStorage.setItem('augurPrefs',JSON.stringify(cfg.pref||{eqTab:'wfpnl'}));w.localStorage.setItem('el_rts_mode',cfg.mode||'curve');w.localStorage.setItem('el_rts_size',cfg.size||'fixed');w.localStorage.setItem('el_szc_st','wf');
+      w.localStorage.setItem('augurPrefs',JSON.stringify(cfg.pref||{repLayout:'classic',eqTab:'wfpnl'}));w.localStorage.setItem('el_rts_mode',cfg.mode||'curve');w.localStorage.setItem('el_rts_size',cfg.size||'fixed');w.localStorage.setItem('el_szc_st','wf');
       var S=SERS[cfg.ser]||SER,Fx=cfg.rid?Object.assign({},FIX,{id:cfg.rid}):FIX;
       w.eval('window.__rtsWrites=[];window.__rtsS='+JSON.stringify(S||null)+';window.__rtsZ='+JSON.stringify(SZS[cfg.sz]||null)+';window.__rtsL='+JSON.stringify(SERS[cfg.lb]||null)+';');
       w.eval("(function(){var mk=function(path){return {collection:function(c){return mk(path.concat([c]));},doc:function(x){return mk(path.concat([x]));},"
@@ -208,7 +208,7 @@ for(var mk in MORE)(mk.indexOf('SZ')===0?SZS:SERS)[mk]=MORE[mk];
         +"try{db=window.__rtsDbStub;}catch(_d){window.db=window.__rtsDbStub;}"
         +"try{if(!auth||!auth.currentUser){auth={currentUser:{uid:'PROBEUID'}};}}catch(_a){}"
         // since 12-11 the panel is a view of the 1A card (WF P&L), so the test opens that view
-        +"localStorage.setItem('augurPrefs',JSON.stringify({repLayout:'classic',eqTab:'wfpnl'}));"
+        +"localStorage.setItem('augurPrefs',"+JSON.stringify(JSON.stringify(cfg.pref||{repLayout:'classic',eqTab:'wfpnl'}))+");"
         +"activeTab='augur';augurSub='runs';augurRunSel=String(doc.id);renderApp();return 'OK';}catch(e){return 'ERR '+(e&&e.stack?e.stack:e);}})()");
     }catch(e){r.call='ERR '+e;}
     var tw=Date.now();
