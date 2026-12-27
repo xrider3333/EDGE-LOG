@@ -10,7 +10,8 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 
-import augur_engine.book  # noqa: E402,F401  (this tree's engine first: the tool puts the shared checkout on the path)
+import augur_engine.book  # noqa: E402,F401  (this tree first: the tool below puts the shared checkout on the path)
+from api import paper as P  # noqa: E402
 import book_asif_series as B  # noqa: E402
 
 
@@ -51,7 +52,6 @@ def test_ttm_leg_is_run_572_on_real_contract_prices():
 
 
 def test_page_book_has_the_five_bar_leg_and_the_locked_line_does_not():
-    from api import paper as P
     src = io.open(os.path.join(ROOT, "api", "paper.py"), encoding="utf-8").read()
     w = {n: eval(re.search(r"^    %s = (\{[^}]*\})" % n, src, re.M).group(1)) for n in ("_BOOK", "_BOOK_PAGE")}
     assert w["_BOOK_PAGE"] == {"ORB": 1.0, "ENGUQ_335": 1.0, "TTM_299_SSOF2R5": 3.0, "NOISE_422": 1.0}
@@ -64,7 +64,6 @@ def test_paper_ttm_leg_shows_the_prices_of_the_contract_held(monkeypatch):
     back by the shift of its entry bar, also when a switch falls inside the trade: points and stop distance stay."""
     import types
     import pandas as pd
-    from api import paper as P
     from augur_engine import strategies as S
     idx = pd.date_range("2026-08-27 09:30", periods=4, freq="30min", tz="US/Eastern")
     monkeypatch.setattr(S, "load_strategy", lambda n: types.SimpleNamespace(roll_offsets=lambda ix: np.array([131.5, 131.5, 63.75, 63.75])))
