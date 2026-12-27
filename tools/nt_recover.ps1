@@ -795,6 +795,7 @@ function ReconnectLost {
 if (BridgeUp) { ReconnectLost }
 
 # Used by the switch-on loop, and with an empty list, where nothing else would notice that no chart is loading.
+$dialogTitle = "^(Warning|Error|Assertion|Confirm|Information|Attention)"
 function ClearDialog {
   # A MODAL DIALOG blocks the workspace from loading, so the charts never appear and
   # every enable answers "no reachable instance" forever. On 2026-08-19 a monitor-layout
@@ -809,7 +810,7 @@ function ClearDialog {
   # promptly aborted a healthy recovery because a SuperDOM was open (2026-08-19). A
   # normal window is not a dialog; only look for titles NinjaTrader uses for modals.
   $titles = @(NtWindowTitles)
-  $blocking = @($titles | Where-Object { $_ -and $_ -match "^(Warning|Error|Assertion|Confirm|Information|Attention)" })
+  $blocking = @($titles | Where-Object { $_ -and $_ -match $dialogTitle })
   if ($blocking.Count -gt 0) {
     Log "A DIALOG IS BLOCKING NINJATRADER:"
     foreach ($t in $blocking) { Log "  window: $t" }
@@ -836,7 +837,24 @@ function ClearDialog {
     exit 5
   }
 }
-function ClearDialogWhenIdle { if ($expected.Count -eq 0 -and @(RealtimeNames).Count -eq 0) { ClearDialog } }
+# Only on a real answer: a window can hold up the bridge too, and "no answer" is neither "nothing runs" nor "flat".
+function ClearDialogWhenIdle {
+  if ($expected.Count -gt 0) { return }
+  $t = @(NtWindowTitles | Where-Object { $_ -and $_ -match $dialogTitle })
+  if ($t.Count -eq 0) { return }
+  try {
+    $st = (Invoke-WebRequest -Uri "$bridge/strategies" -TimeoutSec 8 -UseBasicParsing).Content | ConvertFrom-Json
+    $po = (Invoke-WebRequest -Uri "$bridge/positions" -TimeoutSec 8 -UseBasicParsing).Content
+    if ($null -eq $st.strategies -or "$po" -notmatch '"positions"\s*:\s*\[') { throw 'unexpected answer' }
+  } catch {
+    Log "A DIALOG IS BLOCKING NINJATRADER: $($t -join ' | ')"
+    Log "the bridge does not say what runs ($($_.Exception.Message)) - NinjaTrader is left alone. This one needs a person."
+    exit 5
+  }
+  if (@($st.strategies | Where-Object { $_ -and $_.state -eq 'Realtime' }).Count -gt 0) { return }
+  if ("$po" -notmatch '"positions"\s*:\s*\[\s*\]') { return }      # an open trade: the STOP lines say it
+  ClearDialog
+}
 # A lost list: say it in the words the phone note listens to. A name that runs is fine.
 function LostListEnd {
   if (-not $listLost) { return }
@@ -855,6 +873,8 @@ if (BridgeUp) {
     $bare = @($sync | Where-Object { $_ -notmatch 'the account holds 0$' -and $offRoots -contains ("$_" -split ' ')[0] })
     if ($bare.Count -gt 0) {
       Log "STOP: the account is holding a position while strategies are down:"
+      # the whole answer on one line: api/nt_held_back.py makes the board's banner from it
+      try { Log "  $((Invoke-WebRequest -Uri "$bridge/positions" -TimeoutSec 8 -UseBasicParsing).Content)" } catch { }
       foreach ($m in $bare) { Log "  $m" }
       Log "  not on the list: $($offList -join ', ')"
       exit 3

@@ -78,7 +78,7 @@ class Box:
         class H(http.server.BaseHTTPRequestHandler):
             def _go(self):
                 s = me.state()
-                if not s["up"]:
+                if not s["up"] or self.path.split("?")[0] in s.get("mute", []):
                     self.send_response(503); self.end_headers(); return
                 p = self.path.split("?")[0]
                 doc = {"/strategies": {"strategies": [{"name": n, "state": "Realtime" if n in s["running"] else "Terminated",

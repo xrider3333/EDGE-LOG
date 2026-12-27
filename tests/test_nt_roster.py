@@ -64,6 +64,15 @@ def test_a_warning_window_is_cleared_with_an_empty_list_too(box):  # noqa: F811
     assert rc == 0 and "KILL" not in calls
 
 
+@pytest.mark.parametrize("mute", ["/strategies", "/positions"])
+def test_no_answer_is_neither_nothing_runs_nor_flat(box, mute):  # noqa: F811
+    _list(box, "")
+    box.state(up=True, nt_started=1766300000, running=["EdgeLogNOISE"] if mute == "/strategies" else [], titles=["Warning"], mute=[mute])
+    rc, log, calls = box.run()
+    assert rc == 5 and "needs a person" in log and "Warning" in log and "healthy" not in log and "RECOVERED" not in log
+    assert "KILL" not in calls and "LOGIN" not in calls
+
+
 def test_a_running_row_with_a_trade_is_left_alone_when_off_the_list(box):  # noqa: F811
     _list(box, "")
     box.state(up=True, nt_started=1766300000, running=["EdgeLogNOISE"], titles=["Error"],
@@ -92,6 +101,8 @@ def test_the_open_trade_of_a_name_off_the_list_is_said_and_not_adopted(box, text
     for _ in range(2):
         rc, log, calls = box.run()
         assert rc in (3, 8) and any(w in log for w in H._HOLD) and "own saved trade" not in log
+        said = H.build(log.splitlines(), NQ_LONG)                # the board's banner, in the second pass too
+        assert len(said) == 1 and "ENGU-Q" in said[0]["strategy"] and said[0]["qty"] == 1
         assert "enable --name EdgeLogENGUQ1m" not in calls and "KILL" not in calls
 
 
