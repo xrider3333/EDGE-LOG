@@ -2274,7 +2274,7 @@ def build_fixture(root, fix_path):
     # the Other group subtotal and never the big number.
     _o = next((t for t in fixture['trades'] if t.get('leg') == 'NOISE_SBS_V90'), None)
     if _o is not None:
-        for _i, (_lg, _usd) in enumerate((('TTM_299_SSOF2', 500.0), ('TTM_299_SSOF2', -120.0), ('ORB_257', 310.0))):
+        for _i, (_lg, _usd) in enumerate((('TTM_299_SSOF2R5', 500.0), ('TTM_299_SSOF2R5', -120.0), ('ORB_257', 310.0))):
             fixture['trades'].append(dict(_o, id='pt_%s_probe_%d' % (_lg, _i), leg=_lg, pnl_usd=_usd,
                                           entryTime=_o['entryTime'] + 60 * (_i + 1), close_day=None, open=False))
     # LEDGER step 8: a $0 trade (a flat exit) on a strategy outside the book - the WINS and LOSSES chips must leave it out
@@ -2290,8 +2290,8 @@ def build_fixture(root, fix_path):
         _lg.setdefault('matched', []).append({'shadow_entry': _orb['entryIso'], 'entry_slip_pts': 0.75, 'pnl_diff_usd': -12.5})
     # the newest report carries the book weights the way the nightly run writes them (read from api/paper.py)
     try:
-        _bm = re.search(r"^    _BOOK = (\{[^}]*\})", io.open(os.path.join(root, 'api', 'paper.py'), encoding='utf-8').read(), re.M)
-        fixture['reports'][0]['book'] = {'weights': __import__('ast').literal_eval(_bm.group(1)), 'source_run': 463,
+        _bm = re.search(r"^    _BOOK_PAGE = (\{[^}]*\})", io.open(os.path.join(root, 'api', 'paper.py'), encoding='utf-8').read(), re.M)
+        fixture['reports'][0]['book_page'] = {'weights': __import__('ast').literal_eval(_bm.group(1)), 'source_run': 463,
                                           'pnl_usd': 0.0, 'missing': [], 'failed': []}
     except Exception:
         pass
@@ -2517,7 +2517,7 @@ def run(alt_index=None, timeout=300):
         _orb = _lv0.get('ORB') or {}
         if _orb.get('kind') != 'live' or _orb.get('on') != 'true' or _orb.get('tags') != ['30', '#463']:
             fails.append("paper2 book as-if: ORB is not a 'live' row on its strategy switch with the chips of both books that hold it: %r" % (_orb,))
-        for _lk in ('ENGUQ_335', 'NOISE_422', 'TTM_299_SSOF2'):
+        for _lk in ('ENGUQ_335', 'NOISE_422', 'TTM_299_SSOF2R5'):
             if (_lv0.get(_lk) or {}).get('kind') != 'live' or (_lv0.get(_lk) or {}).get('tags') != ['#463']:
                 fails.append("paper2 book as-if: %s is not a 'live' row with the #463 chip: %r" % (_lk, _lv0.get(_lk)))
         leg0 = {x.get('id'): x for x in (s0.get('legs') or [])}
@@ -2785,7 +2785,7 @@ def run(alt_index=None, timeout=300):
     # (_BOOK), never kept here, so a changed book fails this probe until the board follows.
     book_w = {}
     try:
-        _m = re.search(r"^    _BOOK = (\{[^}]*\})", io.open(os.path.join(root, 'api', 'paper.py'), encoding='utf-8').read(), re.M)
+        _m = re.search(r"^    _BOOK_PAGE = (\{[^}]*\})", io.open(os.path.join(root, 'api', 'paper.py'), encoding='utf-8').read(), re.M)
         book_w = {k: float(v) for k, v in __import__('ast').literal_eval(_m.group(1)).items()}
     except Exception as e:
         fails.append('could not read _BOOK out of api/paper.py: %s' % e)

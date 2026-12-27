@@ -125,7 +125,9 @@ LEG_SPECS = {
                           "through and sell at the switch"},
     "NOISE422":  {"run": 422},
     "ORB234":    {"run": 234, "note": "book seat = run #547 walk-forward of the #234 exit; the #234 champion is replayed"},
-    "TTMx3":     {"run": 459, "weight": 3.0, "note": "3 ES, the #459 seat (#369 VOID: same-bar stop bug, board 180)"},
+    "TTMx3":     {"run": 459, "params_run": 572, "source": "db_noadj_rth", "weight": 3.0,
+                  "note": "3 ES at run #572's champion: no entry in the last 5 bars of the day (the 1-bar cutoff of #459 was "
+                          "replayed until 2026-12-27)"},
     "NOISE406":  {"run": 406},
     "NOISE304":  {"run": 304},
     "NOISE398":  {"run": 398, "params_run": 528,
@@ -210,12 +212,12 @@ LEG_SPECS = {
     # board 180 / t118 (11-26): DISC #559 open-longs, causal logistic CUT 0.55 (cut + model picked in-sample on #525) - provisional book leg
     "DISC559_cut": {"run": 559, "label": "DISC #559 logistic cut 0.55",
                     "note": "provisional: #559 champion + logistic CUT gate 0.55, causal refit from 2010; gate picked in-sample on #525",
-                    "warm_from": "2010-06-07",
+                    "warm_from": "2010-06-07", "ask_stops": True,
                     "gate": {"mode": "cut", "model": "logistic", "threshold": 0.55}},
     "DISC525_hybrid": {"run": 525, "label": "DISC #525 HR logistic",
                        "note": "research, selection in-sample: #525.1 champion (window_min 30) + hybrid logistic gate at 0.55, "
                                "size clip(1+4(p-0.5),0.25,3) / size_norm (mean 1 over pre-09-03 survivors), causal refit every 25 trades from 2010",
-                       "warm_from": "2010-06-07",
+                       "warm_from": "2010-06-07", "ask_stops": True,
                        "gate": {"mode": "hybrid", "model": "logistic", "threshold": 0.55, "size_norm": SIZE_NORM_525}},
     # board 177 (owner 11-23): raw champion, no model; run #556 itself graded FAIL (lockbox -$14.7k)
     "ENGUQ556":       {"run": 556, "label": "ENGU-Q #556 champion",
@@ -343,6 +345,7 @@ def leg_spec(leg_id, book_leg):
         params_from = "strategy defaults (the run stored no champion)"
     inst = str(doc.get("instrument") or "").upper()
     sess, src = _session_source(doc)
+    src = s.get("source") or src            # the same bars on real contract prices (#572 ran on the back-adjusted file)
     mult = doc.get("multiplier")
     try:
         mult = float(mult) if mult and float(mult) > 0 else None
@@ -360,6 +363,8 @@ def leg_spec(leg_id, book_leg):
         spec["gate"] = dict(s["gate"])
     if s.get("size_is_share"):   # the file's per-trade size = the share of its settings in the trade (see trade_rows)
         spec["size_is_share"] = True
+    if s.get("ask_stops"):       # the file hands out each trade's stop only when asked (return_levels), not in field 6
+        spec["ask_stops"] = True
     if s.get("warm_from"):       # KEEL legs: the pre-freeze state is built on the leg's whole trade history
         spec["warm_from"] = s["warm_from"]
     if leg_id in _PANEL_EXT:
@@ -893,6 +898,8 @@ def simulate(spec, date_to=None):
                                 "mult", "weight")}
     if spec.get("gate"):
         leg["gate"] = spec["gate"]
+    if spec.get("ask_stops"):
+        leg["params"] = dict(leg["params"] or {}, return_levels=True)   # logging only: same trades, plus a stop row each
     with leg_env(spec):                                 # panel / model env vars: this leg's replay only
         _out, info = _leg_trades(leg, warm, date_to, keep_state=True)
     st = info.get("_state") or {}
@@ -1037,6 +1044,9 @@ def trade_rows(spec, st, pq=None):
         # board 202 (11-30): a file that logs its tested entry stop (field 6, e.g. TTM #459's structural stop) sizes off it
         t_rp = None
         sdist = t[6] if len(t) > 6 and stops_ok else None     # |entry - stop| in points, field 6
+        if sdist is None and stops_ok and (st.get("levels") or {}).get(id(t)):
+            sdist = st["levels"][id(t)].get("risk")           # ...or the file's own stop row (spec ask_stops: DISC, 12-27)
+            sdist = float(sdist) if sdist is not None and np.isfinite(float(sdist)) else None
         if sdist is not None and kc is not None:
             sdist = float(sdist) / float(kc[ei])              # ...back on real contract prices
         if sdist is not None and ep is not None and sg is not None and units != "usd" and float(sdist) > 1e-9:

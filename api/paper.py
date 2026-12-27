@@ -1483,8 +1483,8 @@ LEG_SOURCE = {
         "strategy_file": "TTMSQZ_3_0_ES30SSOF2R.py", "picked": "2026-09-27",
         "note": "The roll-guarded leg at the cell its own validate crowned: no entries in the last five "
                 "bars. Run 428 passed all six gates with an overfit probability of 0.036, the lowest in "
-                "this family. This is the STAGED book leg at 3 / 4 / 7 contracts; the book figure moves "
-                "onto it only on the owner confirm. Reported per one contract.",
+                "this family. Same trades as run #572. Since 2026-12-27 it is the TTM leg of the book the "
+                "page shows (owner yes); the nightly book line stays on TTM_299_SSOF2. Reported per one contract.",
     },
     "TTM_299_SSO": {
         "run": 368, "run_label": "#368 (TTM-ES30SSO) the structural-stop leg with the open-bar tilt only",
@@ -3316,6 +3316,10 @@ def _run_one_uid(q, uid, target_date, *, dry_run=False, only_legs=None):
     # day, so this figure, the two shadow books and the VT line are all exit-day. Same weights, same legs.
     _BOOK = {"ORB": 1.0, "ENGUQ_335": 1.0, "TTM_299_SSOF2": 3.0, "NOISE_422": 1.0}
     book_pnl = sum(leg_reports[k]["pnl_usd"] * w for k, w in _BOOK.items() if k in leg_reports)
+    # THE PAGE'S BOOK (owner yes 2026-12-25, question 25): the board shows the book with the TTM leg as run #572 tested it -
+    # no entry in the last 5 bars (TTM_299_SSOF2R5, the same trades as #572). The `book` line above is NOT moved: the monthly
+    # guard (docs/GUARD_R1_PREREG.md) and the lines measured against it (NOTTM, VT, the shadows) are locked on TTM_299_SSOF2.
+    _BOOK_PAGE = {"ORB": 1.0, "ENGUQ_335": 1.0, "TTM_299_SSOF2R5": 3.0, "NOISE_422": 1.0}
     book_block = {"pnl_usd": book_pnl, "weights": _BOOK, "source_run": 463,
                   "name": "BOOK #449 (fixed-TTM re-run #463): ORB 234 + ENGU-Q 335 + 3 ES of TTM 369/459 + NOISE 422",
                   # A leg that is missing or whose shadow run raised counts $0 above; say so here rather
@@ -3346,6 +3350,10 @@ def _run_one_uid(q, uid, target_date, *, dry_run=False, only_legs=None):
         "legs": leg_reports,
         "blend": {"pnl_usd": blend_pnl},
         "book": book_block,
+        "book_page": {"pnl_usd": sum(leg_reports[k]["pnl_usd"] * w for k, w in _BOOK_PAGE.items() if k in leg_reports),
+                      "weights": _BOOK_PAGE, "source_run": 463,
+                      "missing": [k for k in _BOOK_PAGE if k not in leg_reports],
+                      "name": "BOOK #463 as the page shows it: TTM with run #572's 5-bar cutoff"},
         "book_shadow": shadow_block,
         "book_shadow_vt": vt_block,
         "live": collect_live_fills(target_date),   # Layer 1: NT demo fills, unattributed

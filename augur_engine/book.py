@@ -211,10 +211,13 @@ def _leg_trades(leg, date_from, date_to, keep_state=False):
         _fs = res.get("trade_sizes", res.get("sizes"))
         _fs = ({id(t): float(z) for t, z in zip(raw_trades, _fs)}
                if _fs is not None and len(_fs) == len(raw_trades) else None)
+        _lv = res.get("levels")                  # each trade's own stop row, only when the leg's params ask return_levels
+        _lv = ({id(t): r for t, r in zip(raw_trades, _lv)}
+               if _lv is not None and len(_lv) == len(raw_trades) else None)
         info["_state"] = {"days_idx": days_idx, "sess_idx": _sess_idx, "last": last, "index": idx,
                           "close": arr.get("close"), "sized": sized, "mult": mult,
                           "weight": weight, "plugin_marks": _pm, "usd_units": _usd,
-                          "mtm_failed": "mtm_error" in info, "file_sizes": _fs}
+                          "mtm_failed": "mtm_error" in info, "file_sizes": _fs, "levels": _lv}
     return out, info
 
 
