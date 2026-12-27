@@ -4,8 +4,20 @@ import os
 
 import pytest
 
-from tests.test_nt_zone_check import Box, box, pytestmark  # noqa: F401 - the stand-in PC
+from test_nt_zone_check import Box, box, pytestmark  # noqa: F401 - the stand-in PC
 from tools import nt_open_tab as T
+
+
+@pytest.fixture(autouse=True)
+def small_nt(request):
+    """The stand-in PC says 3 GB, enough for the watchdog's recycling: here NinjaTrader is small."""
+    if "box" in request.fixturenames:
+        b = request.getfixturevalue("box")
+        s = open(b.ps1, encoding="utf-8-sig").read()
+        assert s.count("WorkingSet64 = 3GB") == 1
+        with open(b.ps1, "w", encoding="utf-8-sig") as f:
+            s = s.replace("WorkingSet64 = 3GB", "WorkingSet64 = 1GB")
+            f.write(s.replace("function NtWindowTitles {", "function NtWindowTitles { return @((T-State).titles)", 1))
 
 
 def _list(b, text):
@@ -16,14 +28,48 @@ def _list(b, text):
         b._w(p, text)
 
 
-@pytest.mark.parametrize("text", ["", "# EdgeLogNOISE\n\n", "EdgeLogNOISEX\n", None])
+OFF = "NOT on the list, left alone: EdgeLogNOISE, EdgeLogENGUQ1m"
+NQ_LONG = [{"account": "Sim101", "instrument": "NQ 03-27", "side": "Long", "qty": 1, "avg_price": 28000}]
+
+
+@pytest.mark.parametrize("text", ["", "# EdgeLogNOISE\n\n", "EdgeLogNOISEX\n", "EdgeLogNO"])
 def test_nothing_on_the_list_starts_nt_and_switches_nothing_on(box, text):  # noqa: F811
     _list(box, text)
     rc, log, calls = box.run()
-    assert rc == 0 and calls.count("LOGIN") == 1 and "strategy enable" not in calls
-    assert "NOT on the list, left alone: EdgeLogNOISE, EdgeLogENGUQ1m" in log and ("cannot be read" in log) == (text is None)
+    assert rc == 0 and calls.count("LOGIN") == 1 and "strategy enable" not in calls and OFF in log
+    assert ("is no strategy this script knows" in log) == text.startswith("Edge")
     rc, log, calls = box.run()                                   # the passes after it, NinjaTrader is up
     assert rc == 0 and "healthy" in log and "strategy enable" not in calls and "LOGIN" not in calls
+
+
+def test_a_lost_list_switches_nothing_on_and_is_not_called_healthy(box):  # noqa: F811
+    """The phone note listens to INCOMPLETE; 'healthy' or 'RECOVERED' would keep it quiet all day."""
+    _list(box, None)
+    for start in (1, 0):
+        rc, log, calls = box.run()
+        assert rc == 1 and "INCOMPLETE: still not Realtime -> EdgeLogNOISE, EdgeLogENGUQ1m" in log
+        assert "healthy" not in log and "RECOVERED" not in log and calls.count("LOGIN") == start and "strategy enable" not in calls
+    box.state(running=["EdgeLogNOISE", "EdgeLogENGUQ1m"])        # both run: nothing is down, nothing is touched
+    rc, log, calls = box.run()
+    assert rc == 0 and "healthy" in log and "KILL" not in calls and "disable" not in calls
+
+
+def test_a_warning_window_is_cleared_with_an_empty_list_too(box):  # noqa: F811
+    _list(box, "")
+    box.state(titles=["Control Center", "Error"])
+    rc, log, calls = box.run()
+    assert rc == 5 and "window: Error" in log and calls.count("KILL") == 1
+    box.state(running=["EdgeLogNOISE"])                          # something runs: its NinjaTrader is not restarted for a window
+    rc, log, calls = box.run()
+    assert rc == 0 and "KILL" not in calls
+
+
+def test_a_running_row_with_a_trade_is_left_alone_when_off_the_list(box):  # noqa: F811
+    _list(box, "")
+    box.state(up=True, nt_started=1766300000, running=["EdgeLogNOISE"], titles=["Error"],
+              positions=[{"account": "Sim101", "instrument": "NQ 03-27", "side": "Short", "qty": 1, "avg_price": 28000}])
+    calls = box.run()[2]
+    assert not any(w in calls for w in ("KILL", "LOGIN", "enable", "disable", "flatten"))
 
 
 def test_noise_on_the_list_starts_noise_alone_at_the_next_pass(box):  # noqa: F811
@@ -37,12 +83,16 @@ def test_noise_on_the_list_starts_noise_alone_at_the_next_pass(box):  # noqa: F8
     assert rc == 0 and "healthy" in log and "strategy enable" not in calls
 
 
-def test_an_open_trade_with_an_empty_list_switches_nothing_on(box):  # noqa: F811
-    _list(box, "")
-    box.state(up=True, nt_started=1766300000, positions=[{"account": "Sim101", "instrument": "NQ 03-27", "side": "Long", "qty": 1, "avg_price": 28000}])
+@pytest.mark.parametrize("text", ["", "EdgeLogNOISE\n"])
+def test_the_open_trade_of_a_name_off_the_list_is_said_and_not_adopted(box, text):  # noqa: F811
+    """'enabling with adopt so ENGU-Q resumes' or RECOVERED would take the board's banner away (api/nt_held_back.py)."""
+    from api import nt_held_back as H
+    _list(box, text)
+    box.state(up=True, nt_started=1766300000, positions=NQ_LONG)
     for _ in range(2):
         rc, log, calls = box.run()
-        assert rc != 0 and "strategy enable" not in calls and "KILL" not in calls
+        assert rc in (3, 8) and any(w in log for w in H._HOLD) and "own saved trade" not in log
+        assert "enable --name EdgeLogENGUQ1m" not in calls and "KILL" not in calls
 
 
 def test_the_tab_is_set_before_the_start_and_only_then(box):  # noqa: F811

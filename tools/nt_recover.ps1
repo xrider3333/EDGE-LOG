@@ -71,15 +71,19 @@ function Log($m){
 # One strategy name a line; # starts a comment. Only a name that stands here AND in $expected is switched on, so
 # NinjaTrader can stand on its Strategies tab with every row off until the morning check is done, and ENGU-Q stays off
 # while NOISE runs. No file, or one that cannot be read = switch on NOTHING (the safe side: nothing trades).
-# The list never switches a running strategy off.
+# The list never switches a running strategy off. An empty list is quiet; a lost one is not (it ends INCOMPLETE).
 $rosterPath = 'C:\EdgeLog\nt_roster.txt'
 function RosterList {
   try { return @(Get-Content $rosterPath -ErrorAction Stop | ForEach-Object { ("$_" -split '#')[0].Trim() } | Where-Object { $_ }) }
-  catch { Log "WARN: the list $rosterPath cannot be read - switching on nothing: $($_.Exception.Message)"; return @() }
+  catch { $script:listLost = $true; Log "WARN: the list $rosterPath cannot be read - switching on nothing: $($_.Exception.Message)"; return @() }
 }
+$listLost = $false
+$fullRoster = $expected
 $onList   = @(RosterList)
-$offList  = @($expected | Where-Object { $onList -notcontains $_ })
-$expected = @($expected | Where-Object { $onList -contains $_ })
+$offList  = @($fullRoster | Where-Object { $onList -notcontains $_ })
+$wanted   = @($fullRoster | Where-Object { $onList -contains $_ })
+$expected = $wanted                        # not written as a literal: api/nt_preflight.py reads the last literal as the roster
+foreach ($x in @($onList | Where-Object { $fullRoster -notcontains $_ })) { Log "WARN: '$x' on the list $rosterPath is no strategy this script knows" }
 $offNote  = if ($offList.Count -gt 0) { "; NOT on the list, left alone: $($offList -join ', ')" } else { '' }
 
 # ENGU-Q OVERNIGHT HOLDS (2026-10-02, owner: the PC is switched off at night ON PURPOSE).
@@ -790,18 +794,79 @@ function ReconnectLost {
 }
 if (BridgeUp) { ReconnectLost }
 
+# Used by the switch-on loop, and with an empty list, where nothing else would notice that no chart is loading.
+function ClearDialog {
+  # A MODAL DIALOG blocks the workspace from loading, so the charts never appear and
+  # every enable answers "no reachable instance" forever. On 2026-08-19 a monitor-layout
+  # prompt ("windows outside the viewable range, reposition to the primary monitor?")
+  # held everything up while this logged the same 404 over and over.
+  # The bridge cannot see such a dialog -- it is raised before NinjaTraders UI is up,
+  # so the in-process window walk returns nothing. Enumerate NinjaTraders top-level
+  # windows from OUTSIDE the app instead, and say what is on screen: only a person can
+  # answer a dialog, and they need to be told rather than left guessing.
+  # MATCH DIALOGS, do not exclude known windows. The first version treated anything that
+  # was not a Control Center / Chart / Editor / Analyzer as a blocking dialog, and
+  # promptly aborted a healthy recovery because a SuperDOM was open (2026-08-19). A
+  # normal window is not a dialog; only look for titles NinjaTrader uses for modals.
+  $titles = @(NtWindowTitles)
+  $blocking = @($titles | Where-Object { $_ -and $_ -match "^(Warning|Error|Assertion|Confirm|Information|Attention)" })
+  if ($blocking.Count -gt 0) {
+    Log "A DIALOG IS BLOCKING NINJATRADER:"
+    foreach ($t in $blocking) { Log "  window: $t" }
+    # A modal dialog stops the charts loading, so nothing can be enabled until it is
+    # answered -- and at 1am nobody is going to answer it. Waiting for a human turned a
+    # transient network blip into an open-ended outage on 2026-08-20. Restarting clears
+    # the dialog, so do that instead of asking.
+    # If the account is holding something, refuse: its protective stop is GTC and rests
+    # at the broker, so the position stays covered, and the open-position gate further
+    # down will alert rather than quietly re-enabling into a mismatch.
+    $posNow = ""
+    try { $posNow = (Invoke-WebRequest -Uri "$bridge/positions" -TimeoutSec 6 -UseBasicParsing).Content } catch {}
+    if ($posNow -and $posNow -notmatch '"positions"\s*:\s*\[\s*\]') {
+      Log "a position is OPEN - not restarting to clear a dialog. This one needs a person."
+      Log "  $posNow"
+      exit 5
+    }
+    Log "account is flat (or unreachable) - restarting NinjaTrader to clear it"
+    foreach ($q in @(Get-Process NinjaTrader -ErrorAction SilentlyContinue)) {
+      try { Stop-Process -Id $q.Id -Force -ErrorAction Stop } catch {}
+    }
+    Start-Sleep -Seconds 8
+    Log "restarted - the next pass will bring everything back up"
+    exit 5
+  }
+}
+function ClearDialogWhenIdle { if ($expected.Count -eq 0 -and @(RealtimeNames).Count -eq 0) { ClearDialog } }
+# A lost list: say it in the words the phone note listens to. A name that runs is fine.
+function LostListEnd {
+  if (-not $listLost) { return }
+  $down = @($offList | Where-Object { @(RealtimeNames) -notcontains $_ })
+  if ($down.Count -gt 0) { Log "INCOMPLETE: still not Realtime -> $($down -join ', ')"; exit 1 }
+}
+
 # ── 1. already healthy? ────────────────────────────────────────────────────────────
 if (BridgeUp) {
   $live = @(RealtimeNames)
   $missing = @($expected | Where-Object { $live -notcontains $_ })
   if ($missing.Count -eq 0) {
     $sync = @(SyncProblems)
+    # a trade on the contract of a strategy that is off by the list: "running, but" would be untrue
+    $offRoots = @($offList | Where-Object { $live -notcontains $_ } | ForEach-Object { $stratRoot[$_] })
+    $bare = @($sync | Where-Object { $_ -notmatch 'the account holds 0$' -and $offRoots -contains ("$_" -split ' ')[0] })
+    if ($bare.Count -gt 0) {
+      Log "STOP: the account is holding a position while strategies are down:"
+      foreach ($m in $bare) { Log "  $m" }
+      Log "  not on the list: $($offList -join ', ')"
+      exit 3
+    }
     if ($sync.Count -gt 0) {
       Log "OUT OF SYNC - running, but not trading what you think:"
       foreach ($m in $sync) { Log "  $m" }
       Log "A strategy holding a position the account does not have will not open new trades."
       exit 4
     }
+    if (-not $WhatIf) { ClearDialogWhenIdle }
+    LostListEnd
     $zoneKeep = (-not $WhatIf) -and (ZoneNoRestart)
     if ((-not $zoneKeep) -and (MaybeRecycle)) { Log "recycled - continuing to bring it back up" }
     elseif ((-not $WhatIf) -and (-not $zoneKeep) -and (MaybeStaleRestart)) { Log "restarted for stale data - continuing to bring it back up" }
@@ -919,7 +984,7 @@ if ($posJson -and $posJson -notmatch '"positions"\s*:\s*\[\s*\]') {
   }
   if (-not $why -and $eqManaged) {
     Log "the account holds ENGU-Q's trade and ENGU-Q is running and managing it ($($eqRow[0].position)) - starting the others"
-  } elseif (-not $why -and @(RealtimeNames) -notcontains $enguqName) {
+  } elseif (-not $why -and $expected -contains $enguqName -and @(RealtimeNames) -notcontains $enguqName) {
     Log "the account holds ENGU-Q's own saved trade: $posJson"
     Log "enabling with adopt so ENGU-Q resumes managing it (entry, stop and trail from $enguqState)"
     $adoptHold = $true
@@ -931,9 +996,10 @@ if ($posJson -and $posJson -notmatch '"positions"\s*:\s*\[\s*\]') {
     try { $roots = @(@(($posJson | ConvertFrom-Json).positions) | ForEach-Object { ("$($_.instrument)" -split ' ')[0].ToUpper() }) } catch { $roots = @('?') }
     $known = @($stratRoot.Values)
     $unknown = @($roots | Where-Object { $known -notcontains $_ })
-    $heldBack = @($expected | Where-Object { $roots -contains $stratRoot[$_] })
+    $runs = @(RealtimeNames)
+    $heldBack = @($fullRoster | Where-Object { $roots -contains $stratRoot[$_] -and ($expected -contains $_ -or $runs -notcontains $_) })
     # NOISE's own saved trade is not held back: NOISE starts with adopt and resumes it (stop from $noiseState).
-    if ($heldBack -contains $noiseName) {
+    if ($heldBack -contains $noiseName -and $expected -contains $noiseName) {
       $nz = @(@(($posJson | ConvertFrom-Json).positions) | Where-Object { ("$($_.instrument)" -split ' ')[0].ToUpper() -eq $stratRoot[$noiseName] })
       $nwhy = if ($nz.Count -eq 1) { NoiseAdoptRefusal $nz[0] } else { "$($nz.Count) $($stratRoot[$noiseName]) positions (adopt handles exactly one)" }
       if (-not $nwhy -and (EnsureAdopt $noiseName)) {
@@ -1032,45 +1098,7 @@ do {
   }
   $pending = @($expected | Where-Object { @(RealtimeNames) -notcontains $_ })
   if ($pending.Count -gt 0) {
-    # A MODAL DIALOG blocks the workspace from loading, so the charts never appear and
-    # every enable answers "no reachable instance" forever. On 2026-08-19 a monitor-layout
-    # prompt ("windows outside the viewable range, reposition to the primary monitor?")
-    # held everything up while this logged the same 404 over and over.
-    # The bridge cannot see such a dialog -- it is raised before NinjaTraders UI is up,
-    # so the in-process window walk returns nothing. Enumerate NinjaTraders top-level
-    # windows from OUTSIDE the app instead, and say what is on screen: only a person can
-    # answer a dialog, and they need to be told rather than left guessing.
-    # MATCH DIALOGS, do not exclude known windows. The first version treated anything that
-    # was not a Control Center / Chart / Editor / Analyzer as a blocking dialog, and
-    # promptly aborted a healthy recovery because a SuperDOM was open (2026-08-19). A
-    # normal window is not a dialog; only look for titles NinjaTrader uses for modals.
-    $titles = @(NtWindowTitles)
-    $blocking = @($titles | Where-Object { $_ -and $_ -match "^(Warning|Error|Assertion|Confirm|Information|Attention)" })
-    if ($blocking.Count -gt 0) {
-      Log "A DIALOG IS BLOCKING NINJATRADER:"
-      foreach ($t in $blocking) { Log "  window: $t" }
-      # A modal dialog stops the charts loading, so nothing can be enabled until it is
-      # answered -- and at 1am nobody is going to answer it. Waiting for a human turned a
-      # transient network blip into an open-ended outage on 2026-08-20. Restarting clears
-      # the dialog, so do that instead of asking.
-      # If the account is holding something, refuse: its protective stop is GTC and rests
-      # at the broker, so the position stays covered, and the open-position gate further
-      # down will alert rather than quietly re-enabling into a mismatch.
-      $posNow = ""
-      try { $posNow = (Invoke-WebRequest -Uri "$bridge/positions" -TimeoutSec 6 -UseBasicParsing).Content } catch {}
-      if ($posNow -and $posNow -notmatch '"positions"\s*:\s*\[\s*\]') {
-        Log "a position is OPEN - not restarting to clear a dialog. This one needs a person."
-        Log "  $posNow"
-        exit 5
-      }
-      Log "account is flat (or unreachable) - restarting NinjaTrader to clear it"
-      foreach ($q in @(Get-Process NinjaTrader -ErrorAction SilentlyContinue)) {
-        try { Stop-Process -Id $q.Id -Force -ErrorAction Stop } catch {}
-      }
-      Start-Sleep -Seconds 8
-      Log "restarted - the next pass will bring everything back up"
-      exit 5
-    }
+    ClearDialog
     Log "still waiting on: $($pending -join ', ') - charts may still be loading, retrying in 20s"
     Start-Sleep -Seconds 20
   }
@@ -1079,6 +1107,8 @@ Start-Sleep -Seconds 5
 
 # ── 5. verify + report ─────────────────────────────────────────────────────────────
 & $py $cli accounts 2>&1 | ForEach-Object { Log "  [accounts] $_" }
+ClearDialogWhenIdle
+LostListEnd
 $live = @(RealtimeNames)
 $missing = @($expected | Where-Object { $live -notcontains $_ })
 if ($missing.Count -gt 0) {
