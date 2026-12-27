@@ -263,8 +263,9 @@ def _usd(v, sg=False):
     return ('-' if v < 0 else ('+' if sg and v > 0 else '')) + '$' + format(abs(round(v)), ',')
 
 
-# the runs of the page's void list (RUN_VOID): look-ahead (TTIBS close fills, ORB volume filter), #163, the seven TTM runs of 12-24
-VOID_RUNS = [161, 163, 164, 165, 167, 168, 169, 170, 174, 201, 205, 206, 207, 208, 209, 352, 353, 364, 368, 369, 428, 455]
+# the runs of the page's void list (RUN_VOID): look-ahead (TTIBS close fills, ORB volume filter), #163, the seven TTM runs of 12-24,
+# the five ENGU-Q runs of 12-27 (exits at a stop price that never traded)
+VOID_RUNS = [143, 144, 146, 149, 152, 161, 163, 164, 165, 167, 168, 169, 170, 174, 201, 205, 206, 207, 208, 209, 352, 353, 364, 368, 369, 428, 455]
 
 
 def check(data, ser, serw):
