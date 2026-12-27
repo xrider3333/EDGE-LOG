@@ -64,7 +64,12 @@ SLIM_FIELDS = ['id', 'strategy', 'famKey', 'famSeq', 'timestamp', 'date_from', '
                'instrument', 'timeframe', 'session', 'archived', 'starred', 'book', 'scope',
                'source_name', 'multiplier', 'cost_pts', 'commission_usd', 'slippage_pts',
                'best_pnl_usd', 'best_dd_usd', 'best_pf', 'best_trades', 'best_win_rate',
-               'best_pnl_per_day', 'best_oos_pnl', 'days_in_test', 'bars', 'n_evaluated', 'label_id']
+               'best_pnl_per_day', 'best_oos_pnl', 'days_in_test', 'bars', 'n_evaluated', 'label_id',
+               'superseded_by']
+
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from run_number import av_kind  # noqa: E402
 
 
 def lite_fields():
@@ -109,6 +114,8 @@ def main():
 
     fields = lite_fields() if args.full else SLIM_FIELDS
     sel = top_level(fields)
+    if not args.full:
+        sel = sorted(set(sel) | {'validate'})
     runs_ref = db.collection('users').document(uid).collection('runs')
     q = runs_ref.select(sel).order_by('timestamp', direction=firestore.Query.DESCENDING)
     q = q.limit(args.limit)
@@ -128,6 +135,11 @@ def main():
     for snap in q.stream():
         read += 1
         d = {k: jsonable(v) for k, v in (snap.to_dict() or {}).items()}
+        if not args.full:                    # AV1 / AV2 needs the lockbox length: one word in the row, not the whole block
+            v = av_kind(d)
+            d.pop('validate', None)
+            if v:
+                d['av'] = v
         d['id'] = snap.id
         rows.append(d)
 
