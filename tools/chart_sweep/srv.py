@@ -41,7 +41,12 @@ class H(SimpleHTTPRequestHandler):
                 import api.bars as _b
                 _d = os.path.dirname(os.path.abspath(__file__))
                 _b.RAW_1S_DIR = "C:/EdgeLog/ohlc_addon" if body.get("real") else os.path.join(_d, "raw1s" if body.get("on") else "raw1s_none")   # real: the live capture, read only
-                res = {"ok": True, "dir": _b.RAW_1S_DIR, "has": sorted(x for x in os.listdir(_b.RAW_1S_DIR) if x.endswith("_1s.csv"))}
+                _day = None
+                if body.get("on") and not body.get("real"):
+                    import datetime as _dt
+                    with open(os.path.join(_b.RAW_1S_DIR, "NQ_1s.csv")) as _f:
+                        _f.readline(); _day = _dt.datetime.fromtimestamp(int(_f.readline().split(",")[0]) - 5 * 3600, _dt.timezone.utc).date().isoformat()
+                res = {"ok": True, "day": _day, "dir": _b.RAW_1S_DIR, "has": sorted(x for x in os.listdir(_b.RAW_1S_DIR) if x.endswith("_1s.csv"))}
             else:
                 res = {"ok": False, "error": "unsupported"}
         except Exception as e:

@@ -98,3 +98,9 @@ two clicks made slowly. On 12-24 a Go to and a trade click still loading pulled 
 
 `T.hiddenBack()` hides a chart (neighbour maximised, smaller layout) and brings it back: same bars, same empty room, and an alert line made
 meanwhile does not ring for an older crossing. Holidays: `T.todayCmd` gives the page a 'today' copied from the last trading day, so no step skips.
+
+## A redraw still on its way (late.js, step late)
+
+`T.lateFrames()` clicks a study, the volume study, undo or Go to and closes / reopens the window 0 or 12 ms later (17 checks): nothing left
+over may run into the new window, and the emptied redraw queue must be gone (it kept the next trade from being entered in place). Found
+12-27 by `wsHop`. The stand-in 1s file (mk1s.py) now carries the newest full day; run it before a pass.

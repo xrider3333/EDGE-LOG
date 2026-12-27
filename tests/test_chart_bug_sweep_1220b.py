@@ -290,3 +290,16 @@ def test_synced_crosshair_survives_a_scroll_and_sends_no_echo():
     i = HTML.index("const mcXhKeep=P=>")
     fn = HTML[i:HTML.index("getVisibleLogicalRange", i) + 400]
     assert "mcXhPut(P);" in fn and "P.xhSetAt=Date.now();" in fn and "P.chart.setCrosshairPosition(q.px,q.t,P.cs);" in fn and "if(P.xhK)return;" in fn
+
+
+def test_left_over_redraw_frame_belongs_to_its_own_window():
+    """12-27: a study click queues one chart a frame; the window opened again meanwhile has another queue, or none."""
+    s = HTML
+    i = s.index('const mcDrawAll=')
+    f = s[i:s.index('const mcIndPut=', i)]
+    assert 'MC.drQ!==L)return;MC.drT=null' in f          # the check comes before anything is written on the new window
+    assert f.count('MC.drQ=null') == 2                   # an empty queue is taken away (mcWsSwap refuses unknown state)
+    assert 'if(mcAlive())mcVis().forEach(Q=>mcHvFill(Q,Q.seq))' in s
+    assert 'setTimeout(()=>mcVis().forEach(Q=>mcHvFill' not in s
+    c = s[s.index('const mcClose='):]
+    assert 'clearTimeout(MC.cnSelT)' in c[:400]

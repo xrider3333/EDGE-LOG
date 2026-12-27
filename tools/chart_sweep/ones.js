@@ -2,9 +2,9 @@
 // empty state (no red line, no retries, no stuck "loading"), and every other size works after it. Also the two jump faults found
 // with it on 12-23: a jump to a note / trade on another bar size must end on the item (not where the chart was parked), and a size
 // picked by hand must end the 1m stand-in of a day the capture does not hold.
-// The test server switches the stand-in capture file on / off (POST /cmd/sweep_1s); its day is cfg.day1s (default 2026-12-22).
+// The test server switches the stand-in capture file on / off (POST /cmd/sweep_1s); its day is cfg.day1s (default: the day the server's stand-in file holds).
 T.oneS=async function(cfg){const E=T.E;cfg=cfg||{};const o={bad:[],skip:[],n:0};const bad=x=>o.bad.push(x);const e0=window._errs.length;
-  const day=cfg.day1s||'2026-12-22',old1=cfg.old1||'2026-03-10',old2=cfg.old2||'2026-03-11',noDay=cfg.noDay1s||'2026-12-16';
+  let day=cfg.day1s||'';const old1=cfg.old1||'2026-03-10',old2=cfg.old2||'2026-03-11',noDay=cfg.noDay1s||'2026-12-16';
   const P=()=>E('MC.P')[E('MC.act')];
   const msg=()=>((P().el.querySelector('[data-mcmsg]')||{}).innerText||'').replace(/\s+/g,' ').trim();
   const red=()=>!!P().el.querySelector('[data-mcmsg] span[style*="--red"]');
@@ -15,6 +15,7 @@ T.oneS=async function(cfg){const E=T.E;cfg=cfg||{};const o={bad:[],skip:[],n:0};
   const ck=(ok,what)=>{o.n++;if(!ok)bad(what+' ['+P().sym+' '+P().tf+(P().tfWas?' (for '+P().tfWas+')':'')+' n='+(P().bars||[]).length+' mid='+mid()+' msg="'+msg().slice(0,90)+'"]');};
   const tf=async(t,ms)=>{E('mcSetTf')(t);return await idle(ms);};
   const go=async(sym,t,bar,ms)=>{const pr=E('cnGo')(null,{sym:sym,tf:t,barNy:bar});await T.wait(600);const r=await idle(ms||30000);try{await Promise.race([pr,T.wait(8000)]);}catch(e){}await T.wait(900);const r2=await idle(20000);return r==='STUCK'||r2==='STUCK'?'STUCK':r;};
+  if(!day){day=(await sw(true)).day||'';if(!day){o.skip.push('the test server has no stand-in 1s file');return o;}}
   if(window._mcWs().in){await window._mcWsLeave();await T.ready(60000);}if(E('mcRlCur')()){E('mcRlSet')('');await T.wait(300);}
   await T.laySweep(['1']);E('mcAct')(0);await T.wait(200);
   if(E('MC_TFS').indexOf('1s')<0){o.skip.push('no 1s size on this version');return o;}
