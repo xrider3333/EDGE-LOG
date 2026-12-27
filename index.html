@@ -2204,6 +2204,27 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
 /* SYNC TABS, in the list's header */
 .lg-list-hd .lg-syncsw{flex:none;align-self:center;width:auto}.lg-list-hd:has(.lg-syncsw)>.n{margin-left:auto}
 [data-theme="mono"]{--lgp-m:#a8a8a8;--lgp-i:#ededed;--lgp-t:#d2d2d2;--lgp-f:#8a8a8a;--lgp-b:rgba(44,44,44,.97);--lgp-c:rgba(36,36,36,.95)}
+/* key figures beside every strategy (board 362): one line where they fit, else a second line under the name */
+@media (min-width:1500px){.lg-frame.lg-lside:has(.lg-kpx-1){--lgf-side:338px!important}.lg-frame.lg-lside:has(.lg-kpx-2){--lgf-side:386px!important}.lg-frame.lg-lside:has(.lg-kpx-3){--lgf-side:434px!important}.lg-frame.lg-lside:has(.lg-kpx-4){--lgf-side:482px!important}.lg-frame.lg-lside:has(.lg-kpx-5){--lgf-side:530px!important}.lg-frame.lg-lside:has(.lg-kpx-6){--lgf-side:578px!important}.lg-frame.lg-lside:has(.lg-kpx-7){--lgf-side:626px!important}.lg-frame.lg-lside:has(.lg-kpx-8){--lgf-side:674px!important}.lg-frame.lg-lside:has(.lg-kpx-9){--lgf-side:722px!important}.lg-frame.lg-lside:has(.lg-kpx-10){--lgf-side:770px!important}}
+.lg-kp-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px 7px}
+.lg-kp-bar .lgc-g:not(.lgc-sw){flex-direction:row;align-items:center;gap:6px}.lg-kp-bar .lgc-dd.lgc-dd{width:auto;min-width:42px;gap:6px}.lg-kp-bar .lgc-sw{width:auto}
+.lg-kp-opt{display:flex;align-items:center}.lgc-ddw .lgc-pop.lgc-pop.lgc-pop .lg-kp-opt button.mv{width:auto;flex:none;padding:6px 5px!important;font-size:7px!important}.lg-kp-opt button.mv[disabled]{opacity:.25;cursor:default}
+.lgc-ddw .lgc-pop.lgc-pop.lgc-pop.lg-kp-pop .lg-kp-opt button:not(.mv)::before{content:'';display:inline-block;width:6px;height:6px;margin-right:8px;border-radius:50%;box-shadow:inset 0 0 0 1px currentColor;vertical-align:1px;opacity:.6}
+.lgc-ddw .lgc-pop.lgc-pop.lgc-pop.lg-kp-pop .lg-kp-opt button.active::before{background:currentColor;opacity:1}
+.lg-kp{min-width:0;text-align:right;font-family:'JetBrains Mono',monospace;font-size:9px;line-height:1.35;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--text3)}
+.lg-kp.lg-up{color:var(--green)}.lg-kp.lg-down{color:var(--red)}.lg-kp.nil{color:var(--text5)}
+.lg-kp.oth{color:var(--text4)}.lg-kp.oth.nil{color:var(--text5);opacity:.6}
+.lg-kp-hide.lg-kp-hide.lg-kp-hide{display:none!important}
+.lg-row.lg-kp-head.lg-kp-head.lg-kp-head{cursor:default;min-height:0!important;padding-top:3px!important;padding-bottom:3px!important;background:none!important}
+.lg-kp-head .lg-kp.lg-kp{font:500 8px/1.3 var(--lg-sans);letter-spacing:.4px;color:var(--text5);cursor:help}
+.lg-kp-head .lg-sw.lg-sw-ph{height:1px!important}
+.lg-list.lg-list-row1.lg-kp1[data-lglist] .lg-row{grid-template-columns:minmax(0,1fr) var(--kt) auto;gap:0 4px}
+.lg-list.lg-list-row1.lg-kp2[data-lglist] .lg-row{grid-template-columns:repeat(var(--kE),minmax(0,1fr)) auto;gap:1px 4px}
+.lg-kp2[data-lglist] .lg-row>span:first-child{grid-column:1/span var(--kN)!important;grid-row:1}
+.lg-kp2[data-lglist] .lg-row>.lg-row-val,.lg-kp2 .lg-kp.own.tot{grid-column:var(--kT)/span var(--ks);grid-row:1}
+.lg-kp2 .lg-kp.oth{grid-column:calc(var(--k0) + var(--c));grid-row:3}.lg-kp2 .lg-kp.own:not(.tot){grid-column:calc(var(--k0) + var(--c));grid-row:2}
+.lg-kp2 .lg-kp.oth[data-lgkp="tot"],.lg-kp2 .lg-kp-head .lg-kp.oth.tot{grid-column:var(--kO)/span var(--ks);grid-row:1}
+.lg-kp2[data-lglist] .lg-row>.lg-sw{grid-column:calc(var(--kE) + 1);grid-row:1}
 /* the hover box */
 .lgt{position:absolute;z-index:20;pointer-events:none;box-sizing:border-box;padding:7px 10px 8px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:var(--lgp-c,rgba(33,37,46,.95));color:var(--lgp-t,#d9d2c8);box-shadow:0 10px 28px rgba(0,0,0,.4);font:500 10.5px/16px var(--lg-sans);white-space:nowrap}
 .lgt[hidden]{display:none!important}
@@ -5848,7 +5869,7 @@ function ledgerKindTag(k){return ' <span class="bka-btag lg-kind" data-lgkind="'
 function bkaMergeFlat(rows,flat){const by={},add={},out=[],e=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
   (rows||[]).forEach(r=>{if(r&&r.key)by[r.key]=r;});
   (flat||[]).forEach(x=>{const h=(x.bkaKind==='live'||x.bkaKind==='fwd')&&x.bkaKey?by[x.bkaKey]:null;
-    if(h){const t=add[h.key]||(add[h.key]=[]);(x.bkaTagList||[]).forEach(v=>{if(t.indexOf(v)<0)t.push(v);});return;}
+    if(h){if(h.kp&&x.kp)h.kp.ids=h.kp.ids.concat(x.kp.ids);const t=add[h.key]||(add[h.key]=[]);(x.bkaTagList||[]).forEach(v=>{if(t.indexOf(v)<0)t.push(v);});return;}
     if(x.bkaKind==='live')return;out.push(x);});
   Object.keys(add).forEach(k=>{by[k].tag=(by[k].tag||'')+add[k].map(v=>' <span class="bka-btag" data-bkabtag="'+e(v)+'">'+e(v)+'</span>').join('');});
   return out;}
@@ -5899,18 +5920,172 @@ function ledgerRowPrep(r,S,U){
     value:nil?('<span class="lg-row-nil'+(r.nilShort?' lg-row-niltxt':'')+'" title="'+esc(nilTxt)+'">'+(r.nilShort?esc(r.nilShort):'&mdash;')+'</span>'):(fx?(r.value+'<span class="lg-row-unit" title="off: its as-traded figure at '+esc(U)+', not sized">'+esc(U)+'</span>'):r.value),
     cls:nil?'':(fx?'lg-row-val-fx':r.cls),
     more:body?{open:open,html:body}:r.more});}
+// ── KEY FIGURES (owner 12-25, board 362): small figures to the right of every strategy name in the lists of NT8 PAPER and WEBULL PAPER. ONE
+//   choice and order for both ledgers (el_lg_kp), so a strategy reads the same in both; COMPARE (el_lg_kpcmp) puts the other ledger's figure for
+//   the same strategy beside it. Every figure is defined once, here; the definition is the hover of its heading.
+//   r.kp = {list:[{d (closing day), p ($)}] (closed trades of the row in the range) | days:[{d,p,n}] (a replay: $ and trades per day), tot (the
+//   $ the row shows), ids, sig, kind}. The % figures use the account size the ledger's own percentages use (o.kp.base), never one made up here.
+//   Too little data (LEDGER_KPI_MIN, the ledgers' own limits) = a dash, and the hover says why.
+const LEDGER_KP=[
+  ['tot','TOTAL','Total','the money this strategy made in the chosen range, as the row has always shown it'],
+  ['ret','RETURN','Return %','the total as a % of the account at the start of the range (the size this ledger uses for its own percentages)'],
+  ['dd','DROP','Worst drop %','the largest fall of the account from a high, by closing day, had this strategy traded alone from the start of the range; needs '+LEDGER_KPI_MIN.days+' trading days'],
+  ['win','WIN','Win rate','winning trades out of winning + losing trades (a $0 trade is neither); needs '+LEDGER_KPI_MIN.trades+' trades'],
+  ['pf','PF','Profit factor','money won divided by money lost; needs '+LEDGER_KPI_MIN.trades+' trades and '+LEDGER_KPI_MIN.losses+' losing ones'],
+  ['avg','AVG','Average trade','closed P&L divided by the number of trades; needs '+LEDGER_KPI_MIN.trades+' trades'],
+  ['n','TRADES','Trades','closed trades in the chosen range'],
+  ['ago','DAYS','Days since last trade','calendar days since the last trade of the range closed']];
+const LEDGER_KP_DEF=['tot','ret','dd'];
+const LEDGER_KP_NAME={p2:'NT8 PAPER',qb:'WEBULL PAPER'},LEDGER_KP_SHORT={p2:'NT8',qb:'WB'};
+function ledgerKpPrefs(){let o=null;try{o=JSON.parse(localStorage.getItem('el_lg_kp')||'null');}catch(e){}
+  const all=LEDGER_KP.map(d=>d[0]),ok=a=>(Array.isArray(a)?a:[]).filter((k,i,b)=>all.indexOf(k)>=0&&b.indexOf(k)===i);
+  const ord=ok(o&&o.order);all.forEach(k=>{if(ord.indexOf(k)<0)ord.push(k);});
+  const on=(o&&Array.isArray(o.on))?ok(o.on):LEDGER_KP_DEF;return {order:ord,on:ord.filter(k=>on.indexOf(k)>=0)};}
+function ledgerKpSave(P){try{localStorage.setItem('el_lg_kp',JSON.stringify({order:P.order,on:P.on}));}catch(e){}}
+function ledgerKpCmpOn(){try{return localStorage.getItem('el_lg_kpcmp')==='1';}catch(e){return false;}}
+// the full amount, to the cent ('+$26,912.34'): the hover of a shortened one
+function ledgerMoneyFull(v,signed){const n=ledgerNum(v);if(n==null)return LEDGER_NO_FIGURE;const a=Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  return (a==='0.00'?'':(n<0?'-':(signed?'+':'')))+'$'+a;}
+// a strategy's identity: ids = the ledger's own keys for it, sig = run.configuration.mode (null while a number is not known). Never the name.
+function ledgerKpSig(run,cell,variant,mode,how){if(run==null||run==='')return null;let c=null;try{c=window.cfgPaperCell(run,cell,variant,how).c;}catch(e){}
+  return (c==null||c==='')?null:(String(run).replace(/^#/,'')+'.'+c+'.'+mode);}
+function ledgerKpOfLeg(key){key=String(key||'');const P=(typeof PAPER_LEG_PARAMS!=='undefined'&&PAPER_LEG_PARAMS[key])||null;
+  const mode=P?window.ledgerModeWord(P.variant,key.split('_').slice(2).join('_')):'';
+  return {ids:[key],sig:P?ledgerKpSig(P.run,P.cell,P.variant,mode,P.how):null,label:P?window.ledgerPaperLabel(window.ledgerFamWord(key.split('_')[0]),P.run,P.cell,mode,P.how):key.replace(/_/g,' ')};}
+function ledgerKpOfBka(id){const c=bkaLegCfg(id);return {ids:['bka:'+id],sig:(c.cell==null)?null:ledgerKpSig(c.run,c.cell,c.mode,c.mode,'champion'),label:c.label};}
+const LEDGER_KP_QBKEY={ORB:'ORB_R6',NOISE:'NOISE_382',NOISE555:'NOISE_555',NOISE545:'NOISE_545',DIP:'DIP_424',ENGUQ:'ENGUQ_335'};   // a Webull strategy's entry in PAPER_LEG_PARAMS
+// a replay leg's own trades, only when the page already holds them (never a new read) and they add up to the days shown
+function ledgerKpBkaPer(board,id,from,to,net){const C=window._bkaTr&&window._bkaTr[id];if(!C||C.st!=='ok')return null;let R=null;try{R=bkaShadowRaw({id:id},{qqq:board==='qb'});}catch(e){}
+  if(!R||!R.rows)return null;const L=R.rows.filter(t=>t.d&&!(from&&t.d<from)&&!(to&&t.d>to)).map(t=>({d:t.d,p:+t.pnl||0}));
+  return Math.abs(L.reduce((a,t)=>a+t.p,0)-net)<1?L:null;}
+function ledgerKpBka(board,id,from,to){const L=bkaLegB(board,id);if(!L||!Array.isArray(L.d))return null;const Z=bkaSizedOf(board),z=Z?Z.find(q=>q&&String(q.id)===String(id)):null;const days=[];
+  if(z&&z.days)Object.keys(z.days).sort().forEach(d=>{if(!(from&&d<from)&&!(to&&d>to))days.push({d:d,p:+z.days[d].p||0,n:+z.days[d].n||0});});
+  else L.d.forEach((d,i)=>{if(!(from&&d<from)&&!(to&&d>to))days.push({d:d,p:+L.p[i]||0,n:+((L.n||[])[i])||0});});
+  const s=days.reduce((a,x)=>{a.net+=x.p;a.n+=x.n;return a;},{net:0,n:0}),net=Math.round(s.net*100)/100;
+  return Object.assign(ledgerKpOfBka(id),{kind:'replay',days:days,tot:s.n?net:null,list:z?null:ledgerKpBkaPer(board,id,from,to,net)});}
+// the figures of one row
+function ledgerKpCalc(k,base){
+  const days=k.days||(()=>{const m={};(k.list||[]).forEach(t=>{const x=m[t.d]||(m[t.d]={d:t.d,p:0,n:0});x.p+=t.p;x.n++;});return Object.keys(m).sort().map(d=>m[d]);})();
+  const n=days.reduce((a,x)=>a+x.n,0),net=days.reduce((a,x)=>a+x.p,0),live=days.filter(x=>x.n>0);
+  const per=k.list||(days.every(x=>x.n<=1)?days.filter(x=>x.n).map(x=>({d:x.d,p:x.p})):null);
+  let w=0,l=0,gw=0,gl=0;(per||[]).forEach(t=>{if(t.p>0){w++;gw+=t.p;}else if(t.p<0){l++;gl-=t.p;}});
+  const M=LEDGER_KPI_MIN,B=(base!=null&&isFinite(base)&&base>0)?+base:null,o={},no=t=>({v:null,why:t}),few=(h,w,m)=>no(h+' '+w+': too few to read (needs '+m+')');
+  const noT=n?null:no('no closed trades in the range'),noP=per?null:no('needs the single trades; this page only holds this one\'s daily totals');
+  const pct=(v,s)=>{const a=Math.abs(v);return a<0.0005?'0%':((v<0?'-':(s?'+':''))+(a<0.1?a.toFixed(3):(a<10?a.toFixed(2):a.toFixed(1)))+'%');};
+  o.tot=k.tot==null?no('no closed trades in the range'):{v:k.tot,t:elMoney(k.tot,{signed:true,compactFrom:1000}),f:ledgerMoneyFull(k.tot,true),c:ledgerCls(k.tot)};
+  o.ret=k.tot==null?no('no closed trades in the range'):(!B?no('no account size read yet'):{v:k.tot/B*100,t:pct(k.tot/B*100,true),f:ledgerMoneyFull(k.tot,true)+' of '+ledgerMoneyFull(B),c:ledgerCls(k.tot)});
+  o.dd=noT||(live.length<M.days?few(live.length,live.length===1?'trading day':'trading days',M.days):(!B?no('no account size read yet'):(()=>{let c=0;const r=_ddPctPeakOf(days.map(x=>c+=x.p),1,B);
+    return r?{v:r.pct,t:pct(r.pct),f:ledgerMoneyFull(r.dropUsd)+' below a high of '+ledgerMoneyFull(r.peakUsd)}:no('not measurable');})()));
+  o.win=noT||noP||(n<M.trades?few(n,n===1?'trade':'trades',M.trades):((w+l)?{v:w/(w+l)*100,t:Math.round(w/(w+l)*100)+'%',f:w+' won, '+l+' lost'}:no('no winning or losing trade')));
+  o.pf=noT||noP||(n<M.trades?few(n,n===1?'trade':'trades',M.trades):(l<M.losses?few(l,l===1?'losing trade':'losing trades',M.losses):{v:gw/gl,t:(gw/gl).toFixed(2),f:ledgerMoneyFull(gw)+' won, '+ledgerMoneyFull(gl)+' lost'}));
+  o.avg=noT||(n<M.trades?few(n,n===1?'trade':'trades',M.trades):(v=>({v:v,t:(Math.abs(v)>=100&&Math.abs(v)<1000)?((v<0?'-':'+')+'$'+Math.round(Math.abs(v))):elMoney(v,{signed:true,compactFrom:1000}),f:ledgerMoneyFull(v,true),c:ledgerCls(v)}))(net/n));
+  o.n=noT||{v:n,t:String(n),f:n+' closed trades'};
+  o.ago=noT||(d=>{const a=Math.max(0,Math.round((Date.parse(ledgerTodayNY()+'T12:00:00Z')-Date.parse(d+'T12:00:00Z'))/864e5));return {v:a,t:a+'d',f:'last trade closed '+d};})(live.length?live[live.length-1].d:days[days.length-1].d);
+  return o;}
+// THE OTHER LEDGER for COMPARE, worked out of the data that ledger itself draws from, as traded (FIXED size), over the same range:
+//   {base, from, rows:[{ids, sig, kind, label, list | days, tot}]}. NT8 = the trades at the book's weights, by closing day (its _bookW / _closeDay);
+//   WEBULL = the P&L of record by closing day plus the open lots (its qePnlOf / qeTradeDate / qbOpenByFam) and the box's shadow trades.
+function ledgerKpSrc(board,range){
+  const cut=ledgerCutoff(range)||'',inR=d=>!!d&&(!cut||d>=cut),r2=v=>Math.round(v*100)/100,sum=a=>a.reduce((s,t)=>s+t.p,0),rows=[],by={};
+  const put=(k,x)=>{x.tot=x.tot!=null?x.tot:(x.list.length?r2(sum(x.list)):null);by[k]=x;rows.push(x);return x;};let base=null,first=null;const map={};
+  if(board==='p2'){const T=window._paperTrades;if(!Array.isArray(T)||!T.length)return null;
+    const rep=(window._paperReports||[])[0]||{},w0=(rep.book&&rep.book.weights)||null,W={};if(w0)Object.keys(w0).forEach(k=>{if(+w0[k]>0)W[String(k).toUpperCase()]=+w0[k];});
+    if(!Object.keys(W).length)Object.assign(W,window._paperBookW||{ORB:1,ENGUQ_335:1,TTM_299_SSOF2:3,NOISE_422:1});
+    const off=Array.isArray(window._paperLegOff)?window._paperLegOff:((typeof APREF!=='undefined'&&Array.isArray(APREF.paperLegOff))?APREF.paperLegOff:[]);
+    const ny=s=>{if(!s)return '';try{return new Date(s*1000).toLocaleDateString('en-CA',{timeZone:'America/New_York'});}catch(e){return '';}};
+    const wk=s=>{const d=new Date(s+'T12:00:00Z'),g=d.getUTCDay();if(g===6||g===0)d.setUTCDate(d.getUTCDate()+(g===6?2:1));return d.toISOString().slice(0,10);};
+    const day=t=>{if(t.open===true)return '';if(t.close_day)return t.close_day;const x=String(t.exitIso||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(x)?wk(x):ny(t.exitTime||t.entryTime);};
+    const L={};Object.keys(W).forEach(k=>{L[k]=[];});let pre=0;
+    T.forEach(t=>{const k=String(t.leg||'').toUpperCase(),d=day(t);if(!k||!d)return;if(!first||d<first)first=d;const p=(+t.pnl_usd||0)*(W[k]||1);
+      if(inR(d))(L[k]=L[k]||[]).push({d:d,p:p});else if(W[k]&&off.indexOf(k)<0)pre+=p;});
+    base=NT8_PCT_BASE_USD+pre;
+    Object.keys(L).forEach(k=>put(k,Object.assign(ledgerKpOfLeg(k),{kind:W[k]?'live':'other',list:L[k]})));
+    Object.keys(BKA_NT8_LIVE).forEach(id=>{if(W[BKA_NT8_LIVE[id]])map[id]=BKA_NT8_LIVE[id];});
+  }else{const Q=window._qqqExec;if(!Q||!Array.isArray(Q.trades_all))return null;
+    const num=v=>(v===null||v===undefined||v===''||!isFinite(Number(v)))?null:Number(v),fam=k=>qbLegFamily(Q,k);
+    const pnl=t=>{for(const v of [t.pnl_record,t.pnl,t.real_pnl]){const n=num(v);if(n!==null)return n;}return 0;};
+    const day=t=>{const d=String(t.exit_ts||'').slice(0,10)||String(t.entry_ts||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(d)?d:'';};
+    let off=window._qbLegsOff;if(!Array.isArray(off)){try{off=JSON.parse(localStorage.getItem('el_qb_legs_off')||'null');}catch(e){}if(!Array.isArray(off))off=['DIP'];}
+    const L={};let shown=0;Q.trades_all.forEach(t=>{if(!t||t.shadow===true||String(t.shadow||'').toLowerCase()==='true'||String(t.layer||'').toLowerCase()==='shadow')return;
+      const k=fam(t.leg),d=day(t);if(d&&(!first||d<first))first=d;if(!L[k])L[k]=[];if(cut&&!inR(d))return;const p=pnl(t);L[k].push({d:d,p:p});if(off.indexOf(k)<0)shown+=p;});
+    const P=(Q.positions&&typeof Q.positions==='object')?Q.positions:{},PL=(Q.positions_live&&Array.isArray(Q.positions_live.legs))?Q.positions_live.legs:null,nP=Object.keys(P).length;
+    const lv=!!(PL&&PL.length===nP&&PL.every(l=>l&&num(l.open_pnl)!==null)),O={};(lv?PL.map(l=>[fam(l.leg),num(l.open_pnl)]):Object.keys(P).map(k=>[fam(k),num(P[k]&&P[k].unrealized)])).forEach(x=>{O[x[0]]=(x[1]===null||O[x[0]]===null)?null:(O[x[0]]||0)+x[1];});
+    const eq=num(Q.equity&&Q.equity.net_liq),opn=lv?PL.reduce((a,l)=>a+num(l.open_pnl),0):(num(Q.today&&Q.today.unrealized_pnl)||0);if(eq!==null)base=eq-opn-shown;
+    const gone=['ENGUQ','DIP'].concat(Object.keys((Q.retired_legs&&typeof Q.retired_legs==='object')?Q.retired_legs:{}));
+    Object.keys(LEDGER_KP_QBKEY).concat(Object.keys(L).filter(k=>!LEDGER_KP_QBKEY[k])).forEach(k=>{const l=L[k]||[],op=O[k];put(k,Object.assign(ledgerKpOfLeg(LEDGER_KP_QBKEY[k]||k),{kind:gone.indexOf(k)>=0?'retired':'live',list:l,tot:op!=null?r2(sum(l)+op):null}));});
+    const S=(Q.shadow_trades&&typeof Q.shadow_trades==='object')?Q.shadow_trades:{},sb=num(S.base_shares)>0?num(S.base_shares):10,SL={};(Array.isArray(S.legs)?S.legs:[]).forEach(k=>{SL[String(k)]=[];});
+    (Array.isArray(S.trades)?S.trades:[]).forEach(x=>{if(!x||!x.leg||!x.exit_time)return;const k=String(x.leg);SL[k]=SL[k]||[];const s=String(x.exit_time);let d=s.slice(0,10);
+      if(/(Z|[+-]\d{2}:?\d{2})$/.test(s)){const ms=Date.parse(s);if(!isFinite(ms))return;d=qbNyParts(ms).date;}
+      let p=num(x.pnl_usd);if(p===null){const a=num(x.entry_px),b=num(x.exit_px);if(a===null||b===null)return;const sh=num(x.shares)!==null?num(x.shares):Math.round(sb*(num(x.size)>0?num(x.size):1)*1e4)/1e4;p=r2((b-a)*sh*(String(x.side||'').toLowerCase()==='short'?-1:1));}
+      if(inR(d))SL[k].push({d:d,p:p});});
+    Object.keys(SL).forEach(k=>put('sh:'+k,Object.assign(ledgerKpOfLeg(k),{kind:'shadow',list:SL[k]})));
+    const sk=Object.keys(SL);Object.keys(BOOKS_LEG_CLASS).forEach(id=>{const ex=BOOKS_LEG_CLASS[id].exec_leg;if(ex){if(by[ex]&&by[ex].kind==='live')map[id]=ex;return;}
+      const m=/^([A-Za-z]+?)(\d+)/.exec(id);if(!m)return;const pre=(m[1]+'_'+m[2]).toUpperCase(),c=sk.filter(k=>{const u=k.toUpperCase();return u===pre||u.indexOf(pre+'_')===0;});if(c.length)map[id]='sh:'+(c.find(k=>/_PLAIN$/i.test(k))||c[0]);});}
+  const from=cut||first||(board==='p2'?'2026-08-11':null);
+  try{const seen={};bkaUniverse().forEach(id=>{id=String(id);if(seen[id])return;seen[id]=1;if(map[id]){by[map[id]].ids.push('bka:'+id);return;}
+    const L=bkaLegB(board==='p2'?'nt8':'qb',id);if(!L||!Array.isArray(L.d))return;const days=[];L.d.forEach((d,i)=>{if(!(from&&d<from))days.push({d:d,p:+L.p[i]||0,n:+((L.n||[])[i])||0});});
+    const n=days.reduce((a,x)=>a+x.n,0),net=r2(sum(days));rows.push(Object.assign(ledgerKpOfBka(id),{kind:'replay',days:days,tot:n?net:null,list:ledgerKpBkaPer(board==='p2'?'nt8':'qb',id,from,null,net)}));});}catch(e){console.warn('key figures, replay rows:',e);}
+  return {base:base,from:from,rows:rows};}
+// the same strategy in the other ledger: one of the ledger's own keys first, else the same run, configuration and mode; a traded row before a shadow, a replay, the rest
+function ledgerKpMatch(k,S){if(!k||!S)return null;const rk={live:0,shadow:1,replay:2,other:3,retired:4};
+  const a=S.rows.filter(x=>x.ids.some(i=>k.ids.indexOf(i)>=0)),b=k.sig?S.rows.filter(x=>x.sig===k.sig):[];
+  return a.concat(b.filter(x=>a.indexOf(x)<0)).sort((x,y)=>rk[x.kind]-rk[y.kind])[0]||null;}
+const LEDGER_KP_KIND={live:'trades there',shadow:'shadow there, no orders',replay:'a replay there, no orders',other:'not counted there',retired:'retired there'};
+// what one list draws: the picked figures, one line or two (small screens, or more figures than fit), and the other ledger's rows
+function ledgerKpCtx(id,kp){if(id!=='p2'&&id!=='qb')return null;const P=ledgerKpPrefs(),cmp=ledgerKpCmpOn(),oth=id==='p2'?'qb':'p2';
+  const extra=P.on.filter(k=>k!=='tot').length*(cmp?2:1)+((cmp&&P.on.indexOf('tot')>=0)?1:0),W=window.innerWidth||1200,cap=W>=2200?10:(W>=1800?6:(W>=1500?4:0));
+  let S=null,why='';if(cmp){if(!kp.fixed)why='COMPARE reads both ledgers as traded: set SIZE to FIXED';else{
+    const rdy=oth==='qb'?(window._qqqExecLoaded&&window._qqqExec):(window._paperLoaded&&Array.isArray(window._paperTrades));
+    if(!rdy){why=(oth==='qb'?window._qqqExecErr:window._paperErr)?(LEDGER_KP_NAME[oth]+' could not be read'):('loading '+LEDGER_KP_NAME[oth]);ledgerKpLoad(oth);}
+    else{try{S=ledgerKpSrc(oth,kp.range);}catch(e){console.warn('key figures, other ledger:',e);}if(!S)why='no trades in '+LEDGER_KP_NAME[oth]+' yet';}}}
+  return {id:id,oth:oth,on:P.on,P:P,cmp:cmp,S:S,why:why,base:kp.base,one:extra<=cap,extra:extra};}
+// COMPARE needs the other ledger's data once: the ledger's own one-time read, then one redraw
+function ledgerKpLoad(b){try{if(window._lgKpAsk&&window._lgKpAsk[b])return;(window._lgKpAsk=window._lgKpAsk||{})[b]=1;if(b==='qb')loadQqqExec();else loadPaper();
+  let n=0;const t=setInterval(()=>{const ok=b==='qb'?window._qqqExecLoaded:window._paperLoaded;if(!ok&&++n<120)return;clearInterval(t);
+    if(ok&&ledgerKpCmpOn()&&activeTab==='augur'&&augurSub===(b==='qb'?'paper2':'qqqpaper')&&!window._qbChartHoverActive)renderApp();},500);}catch(e){}}
+// a row's cells in the picked order; the total stays the row's own value cell (val)
+function ledgerKpCells(C,r,val){const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'),D=k=>LEDGER_KP.find(d=>d[0]===k);
+  const own=r.kp?ledgerKpCalc(r.kp,C.base):null,m=C.cmp?ledgerKpMatch(r.kp,C.S):null,ot=m?ledgerKpCalc(m,C.S.base):null;let i=0;
+  const cell=(k,F,cls,why,pre)=>{const x=F?F[k]:null;return '<span class="lg-kp '+cls+((x&&x.v!=null&&x.c&&cls==='own')?' '+x.c:'')+(x&&x.v!=null?'':' nil')+'" data-lgkp="'+k+'" data-lgkpv="'+(x&&x.v!=null?x.v:'')+'" style="--c:'+(k==='tot'?0:i)+'" title="'+esc(pre+D(k)[2]+': '+(x?(x.v!=null?x.t+' · '+x.f:x.why):why))+'">'+(x&&x.v!=null?esc(x.t):'&ndash;')+'</span>';};
+  const pre=m?(LEDGER_KP_NAME[C.oth]+', '+m.label+' ('+LEDGER_KP_KIND[m.kind]+(C.S.from?', since '+C.S.from:'')+') · '):(LEDGER_KP_NAME[C.oth]+' · ');
+  const h=C.on.map(k=>{if(k!=='tot')i++;return (k==='tot'?val:cell(k,own,'own','not a single strategy',''))+(C.cmp?cell(k,ot,'oth',C.S?'this strategy is not in that ledger':C.why,pre):'');}).join('');
+  return (C.on.indexOf('tot')<0?val.replace('class="lg-row-val','class="lg-kp-hide lg-row-val'):'')+h;}
+// the heading of the columns: each figure's short name, its definition on hover
+function ledgerKpHead(C){if(!C.on.length)return '';let i=0;const esc=v=>String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+  return '<div class="lg-row lg-kp-head" data-lgkphead="1"><span></span>'+C.on.map(k=>{const d=LEDGER_KP.find(x=>x[0]===k);if(k!=='tot')i++;const c=k==='tot'?0:i;
+    return '<span class="lg-kp own'+(k==='tot'?' tot':'')+'" style="--c:'+c+'" title="'+esc(d[2]+': '+d[3])+'">'+d[1]+'</span>'+(C.cmp?'<span class="lg-kp oth'+(k==='tot'?' tot':'')+'" style="--c:'+c+'" title="'+esc(d[2]+' of the same strategy in '+LEDGER_KP_NAME[C.oth]+', same range, as traded')+'">'+LEDGER_KP_SHORT[C.oth]+'</span>':'');}).join('')+'<span class="lg-sw lg-sw-ph" aria-hidden="true"></span></div>';}
+// FIGURES (which ones, in what order) and COMPARE: one slim line under the list's title
+function ledgerKpBar(C){const P=C.P,nm=k=>LEDGER_KP.find(d=>d[0]===k);
+  const opts=P.order.map((k,i)=>'<span class="lg-kp-opt"><button type="button" class="'+(P.on.indexOf(k)>=0?'active':'')+'" data-lgkpon="'+k+'" aria-pressed="'+(P.on.indexOf(k)>=0)+'" title="'+nm(k)[3].replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+nm(k)[2]+'</button>'
+    +'<button type="button" class="mv" data-lgkpmv="'+k+':-1" aria-label="'+nm(k)[2]+' earlier"'+(i?'':' disabled')+'>&#9650;</button><button type="button" class="mv" data-lgkpmv="'+k+':1" aria-label="'+nm(k)[2]+' later"'+(i<P.order.length-1?'':' disabled')+'>&#9660;</button></span>').join('');
+  return '<div class="lg-kp-bar">'+ledgerDdHtml('kp:'+C.id,'FIGURES',String(P.on.length),opts,{popCls:'lg-kp-pop',popAttrs:'data-lgckeep',aria:'key figures',title:P.on.map(k=>nm(k)[2]).join(', ')})
+    +ledgerSwHtml('COMPARE '+(C.oth==='qb'?'WEBULL':'NT8'),C.cmp,'data-lgkpcmp="1"','the same strategy\'s figures in '+LEDGER_KP_NAME[C.oth]+', beside these')+'</div>';}
+document.addEventListener('click',function(e){const t=e.target&&e.target.closest?e.target:null;if(!t)return;const a=t.closest('[data-lgkpon]'),m=t.closest('[data-lgkpmv]'),c=t.closest('[data-lgkpcmp]');if(!a&&!m&&!c)return;
+  if(c){try{localStorage.setItem('el_lg_kpcmp',ledgerKpCmpOn()?'0':'1');}catch(x){}}
+  else{const P=ledgerKpPrefs();if(a){const k=a.getAttribute('data-lgkpon'),i=P.on.indexOf(k);if(i>=0)P.on.splice(i,1);else P.on.push(k);}
+    else{const q=m.getAttribute('data-lgkpmv').split(':'),i=P.order.indexOf(q[0]),j=i+(+q[1]);if(j<0||j>=P.order.length)return;P.order.splice(i,1);P.order.splice(j,0,q[0]);}
+    P.on=P.order.filter(k=>P.on.indexOf(k)>=0);ledgerKpSave(P);}
+  renderApp();_lgcSync();});
+// the list's own classes and grid: one line (name, figures, switch), or the figures on a second line and the other ledger's on a third
+function ledgerKpCls(C){return ' lg-kpl '+(C.one?'lg-kp1 lg-kpx-'+C.extra:'lg-kp2')+(C.cmp?' lg-kpc':'');}
+function ledgerKpVars(C){const tot=C.on.indexOf('tot')>=0,N=C.on.length-(tot?1:0);if(C.one)return ' style="--kt:'+C.on.map(k=>(k==='tot'?'54px':'44px')+(C.cmp?' 44px':'')).join(' ')+'"';
+  const E=Math.max(4,N),s=E>=6?2:1,u=tot?s*(C.cmp?2:1):0;return ' style="--kE:'+E+';--kN:'+(E-u)+';--ks:'+s+';--kT:'+(E-s+1)+';--kO:'+(E-2*s+1)+';--k0:'+(E-N)+'"';}
+// one line <-> two lines follows the window
+(()=>{let t=0;const lv=()=>{const W=window.innerWidth||0;return W>=2200?3:(W>=1800?2:(W>=1500?1:0));};let l=lv();window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{const n=lv();if(n===l)return;l=n;
+  if(document.querySelector('[data-lgkphead]')&&!window._qbChartHoverActive)renderApp();},200);});})();
 function ledgerListHtml(groups,o){
   o=o||{};const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
   if(o.sortOn){const S=o.moreSet||LEDGER_MORE_SETS[String(o.id||'lg')]||null;   // owner 11-30 round 3: one row format (ledgerRowPrep)
     groups=(groups||[]).map(g=>(g&&g.rows)?Object.assign({},g,{rows:g.rows.map(r=>ledgerRowPrep(r,S,o.sizedUnit||''))}):g);}
   const anySw=(groups||[]).some(g=>(g.rows||[]).some(r=>r&&r.sw));
+  const KC=o.kp?ledgerKpCtx(String(o.id||''),o.kp):null;let kpHd=0;   // board 362: the key figures
   const anyMore=(groups||[]).some(g=>(g.rows||[]).some(r=>r&&r.more));
   if(o.moreSet)LEDGER_MORE_SETS[String(o.id||'lg')]=o.moreSet;
   const row=r=>(r.div?'<div class="lg-row lg-row-div'+(r.off?' off':'')+'" data-lgbkarow="'+esc(r.key)+'"'+(r.title?' title="'+esc(r.title)+'"':'')+(r.more?' aria-expanded="'+!!r.more.open+'"':'')+'>'
       :'<button type="button" class="lg-row'+(r.sel?' sel':'')+(r.off?' off':'')+(r.wrap?' wrap':'')+'" data-lgrow="'+esc(r.key)+'"'+(r.title?' title="'+esc(r.title)+'"':'')+(r.sel?' aria-current="true"':'')+(r.more?' aria-expanded="'+!!r.more.open+'"':'')+'>')
     +'<span style="min-width:0"><span class="lg-row-name" style="display:block">'+(r.color?'<i style="background:'+r.color+'"></i>':'')+(r.nameColor?'<span class="lg-row-nm" style="color:'+r.nameColor+'">'+r.name+'</span>':r.name)+(r.venueDot||'')+(r.warnDot||'')+(r.tag?'<span class="lg-row-tag">'+r.tag+'</span>':'')+'</span>'
     +(r.sub?'<span class="lg-row-sub">'+r.sub+'</span>':'')+'</span>'
-    +'<span class="lg-row-val'+(r.cls?' '+r.cls:'')+'">'+(r.value==null?'':r.value)+(r.value3?'<small class="lg-row-v3">'+r.value3+'</small>':'')+(r.value2?'<small class="lg-row-v2">'+r.value2+'</small>':'')+'</span>'
+    +(v=>KC?ledgerKpCells(KC,r,v):v)('<span class="lg-row-val'+(r.cls?' '+r.cls:'')+'">'+(r.value==null?'':r.value)+(r.value3?'<small class="lg-row-v3">'+r.value3+'</small>':'')+(r.value2?'<small class="lg-row-v2">'+r.value2+'</small>':'')+'</span>')
     +(r.more?'<span class="lg-row-more" role="button" tabindex="0" data-lgrowmore="'+esc(r.key)+'" aria-expanded="'+!!r.more.open+'" aria-label="more about '+esc(String(r.name).replace(/<[^>]*>/g,''))+'" title="'+(r.more.open?'less':'more')+'"><span class="lg-chev" aria-hidden="true">&#9662;</span></span>':(anyMore?'<span></span>':''))
     +(r.sw?'<span class="lg-sw'+(r.swCls?' '+r.swCls:'')+(r.sw.on?' on':'')+(r.sw.on&&r.sw.rem?' rem':'')+'" role="switch" aria-checked="'+!!r.sw.on+'" aria-label="count '+esc(String(r.name).replace(/<[^>]*>/g,''))+'" '+(r.swAttrs||('data-lgsw="'+esc(r.swKey||r.key)+'"'))+(r.sw.on&&r.sw.rem?' title="remembered for WHAT-IF - not applied in LIVE; tap to show it"':'')+'></span>':(anySw?'<span class="lg-sw lg-sw-ph" aria-hidden="true"></span>':''))
     +(r.div?'</div>':'</button>')
@@ -5926,16 +6101,16 @@ function ledgerListHtml(groups,o){
       const hd=g.title?(g.fold
         ?'<button type="button" class="lg-grp-hd" data-lggrp="'+esc(g.key)+'" aria-expanded="'+!!g.open+'"'+(g.titleTip?' title="'+esc(g.titleTip)+'"':'')+'><span>'+g.title+(g.count!=null?' &middot; '+g.count:'')+help+'</span><span class="lg-chev" aria-hidden="true">&#9662;</span></button>'
         :'<div class="lg-grp-hd'+(g.hdHidden?' lg-sr':'')+'"'+(g.titleTip?' title="'+esc(g.titleTip)+'"':'')+'><span>'+g.title+(g.count!=null?' &middot; '+g.count:'')+help+'</span></div>'):'';
-      const body=(!g.fold||g.open)?((g.lbl?'<div class="lg-grp-lbl" aria-hidden="true">'+g.lbl+'</div>':'')+(g.note?'<div class="lg-grp-note">'+g.note+'</div>':'')+ledgerGroupRowsHtml(g,o,row)+(g.after||'')):'';   // g.after: html under the rows (11-23: the ML shadow rows, the book panel)
+      const body=(!g.fold||g.open)?((g.lbl?'<div class="lg-grp-lbl" aria-hidden="true">'+g.lbl+'</div>':'')+(g.note?'<div class="lg-grp-note">'+g.note+'</div>':'')+((KC&&(g.rows||[]).length&&!kpHd++)?ledgerKpHead(KC):'')+ledgerGroupRowsHtml(g,o,row)+(g.after||'')):'';   // g.after: html under the rows (11-23: the ML shadow rows, the book panel)
       return '<div class="lg-grp" data-lggroup="'+esc(g.key||'')+'">'+hd+body+'</div>';
   };
   const foot=o.foot?'<div class="lg-list-foot">'+o.foot+'</div>':'';
-  if(!MF)return '<div class="lg-list'+(anySw?'':' lg-list-nosw')+(anyMore?' lg-list-more':'')+(o.cls?' '+o.cls:'')+'" data-lglist="'+esc(o.id||'lg')+'">'
-    +(o.title?'<div class="lg-list-hd"><span>'+o.title+'</span>'+(o.count?'<span class="n">'+o.count+'</span>':'')+(o.id==='p2'||o.id==='qb'?_lgSyncSwHtml():'')+'</div>':'')
+  if(!MF)return '<div class="lg-list'+(anySw?'':' lg-list-nosw')+(anyMore?' lg-list-more':'')+(o.cls?' '+o.cls:'')+(KC?ledgerKpCls(KC):'')+'" data-lglist="'+esc(o.id||'lg')+'"'+(KC?ledgerKpVars(KC):'')+'>'
+    +(o.title?'<div class="lg-list-hd"><span>'+o.title+'</span>'+(o.count?'<span class="n">'+o.count+'</span>':'')+(o.id==='p2'||o.id==='qb'?_lgSyncSwHtml():'')+'</div>':'')+(KC?ledgerKpBar(KC):'')
     +(o.filters||'')+(groups||[]).map(grpHtml).join('')+foot+'</div>';
   const mOpen=MF.open!=null?!!MF.open:ledgerListMoreOpen(lid);
-  return '<div class="lg-list'+(anySw?'':' lg-list-nosw')+(anyMore?' lg-list-more':'')+(o.cls?' '+o.cls:'')+'" data-lglist="'+esc(o.id||'lg')+'">'
-    +(o.title?'<div class="lg-list-hd"><span>'+o.title+'</span>'+(o.count?'<span class="n">'+o.count+'</span>':'')+(o.id==='p2'||o.id==='qb'?_lgSyncSwHtml():'')+'</div>':'')
+  return '<div class="lg-list'+(anySw?'':' lg-list-nosw')+(anyMore?' lg-list-more':'')+(o.cls?' '+o.cls:'')+(KC?ledgerKpCls(KC):'')+'" data-lglist="'+esc(o.id||'lg')+'"'+(KC?ledgerKpVars(KC):'')+'>'
+    +(o.title?'<div class="lg-list-hd"><span>'+o.title+'</span>'+(o.count?'<span class="n">'+o.count+'</span>':'')+(o.id==='p2'||o.id==='qb'?_lgSyncSwHtml():'')+'</div>':'')+(KC?ledgerKpBar(KC):'')
     +(groups||[]).filter(g=>!g.more).map(grpHtml).join('')
     +'<div class="lg-listmore" data-lglistmore="'+lid+'">'
       +'<button type="button" class="lg-listmore-btn" data-lglistmorebtn="'+lid+'" aria-expanded="'+mOpen+'" aria-controls="'+lid+'-listmore"'+(MF.tip?' title="'+esc(MF.tip)+'"':'')+'>'
@@ -6941,7 +7116,7 @@ const LGC_CHEV='<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"
 function ledgerDdHtml(key,label,face,opts,o){o=o||{};const open=window._lgcOpen===key,esc=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
   return '<div class="lgc-g'+(o.cls?' '+o.cls:'')+'"'+(o.attrs?' '+o.attrs:'')+'>'+(label?'<span class="lgc-lbl">'+label+'</span>':'')
     +'<span class="lgc-ddw"><button type="button" class="rx-dd lgc-dd'+(open?' open':'')+(o.set?' set':'')+'" data-lgcdd="'+key+'" aria-haspopup="true" aria-expanded="'+open+'" aria-label="'+esc(o.aria||label)+'"'+(o.title?' title="'+esc(o.title)+'"':'')+(o.ddAttrs?' '+o.ddAttrs:'')+'><span class="lgc-face">'+face+'</span>'+LGC_CHEV+'</button>'
-    +'<span class="lgc-pop'+(o.popCls?' '+o.popCls:'')+'"'+(o.popId?' id="'+o.popId+'"':'')+' role="group" aria-label="'+esc(o.aria||label)+'"'+(open?'':' hidden')+'>'+opts+'</span></span></div>';}
+    +'<span class="lgc-pop'+(o.popCls?' '+o.popCls:'')+'"'+(o.popId?' id="'+o.popId+'"':'')+(o.popAttrs?' '+o.popAttrs:'')+' role="group" aria-label="'+esc(o.aria||label)+'"'+(open?'':' hidden')+'>'+opts+'</span></span></div>';}
 function ledgerSwHtml(label,on,attrs,title,cls){return '<button type="button" class="lgc-g lgc-sw'+(cls?' '+cls:'')+(on?' active':'')+'" role="switch" aria-checked="'+(!!on)+'" aria-pressed="'+(!!on)+'" '+attrs+(title?' title="'+title+'"':'')+'><span class="lgc-lbl">'+label+'</span><span class="rx-sw'+(on?' on':'')+'"></span></button>';}
 function ledgerRangeDdHtml(id,active,attr,tips,attrs){const h=ledgerRangePillsHtml(active,attr,null,tips).replace(/^<div class="lg-pills">|<\/div>$/g,'');
   return ledgerDdHtml(id+':range','RANGE',active||'ALL',h,{popCls:'lg-pills',attrs:attrs,title:(tips&&tips[active])||LEDGER_RANGE_LABEL[active]||''});}
@@ -11657,7 +11832,7 @@ function bkaPanelHtml(ctx){
         value:vm[2]!=null?vm[2]:'&mdash;',cls:String(vm[1]||'').trim(),title:un(v.tip)+(xtra?(' \u00b7 '+xtra):''),color:col,
         sw:(swl||swb)?{on:/\bon\b/.test(swc),rem:/\brem\b/.test(swc)}:undefined,swKey:swl?un(swl[1]):undefined,
         swAttrs:swb?('data-bkasw="'+swb[1]+'" data-bkaboard="'+esc(board)+'"'):undefined,swCls:/\bbka-shsw\b/.test(swc)?'bka-shsw':'',
-        off:!on,top:kind==='live'||on,bkaKind:kind,bkaKey:lv?lv.key:(fw?fw.key:null),bkaTagList:tl};};
+        off:!on,top:kind==='live'||on,kp:kind==='replay'?ledgerKpBka(board,id,from,to):{ids:['bka:'+id],tot:null,list:[]},bkaKind:kind,bkaKey:lv?lv.key:(fw?fw.key:null),bkaTagList:tl};};
     return {rows:mainIds.map(id=>it(id,false)).concat(mlIds.map(id=>it(id,true))).filter(Boolean),
       chips:'<div class="bka bka-chipline" data-bkash="'+board+'" data-lglist="'+esc(ctx.listId||('bka'+board))+'" title="'+esc(keyTip)+'">'+chipRow+whatif+'</div>'};}
   return '<div class="bka'+(panelOpen?' open':'')+'" data-bka="'+board+'" data-lglist="'+esc(ctx.listId||('bka'+board))+'">'+head
@@ -56698,7 +56873,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       const qbSetHow=L=>(L.how==='defaults')?('set 0 = the strategy file\u2019s DEFAULTS, not a searched cell of run #'+L.run)
         :(L.how==='champion')?('set '+L.cell+' = the run\u2019s champion; its in-sample net sorts '+(L.cell===1?'first':L.cell+(L.cell===2?'nd':L.cell===3?'rd':'th'))+' among the '+L.grid+' configurations the run kept (the champion itself is not one of the kept rows)')
         :('set '+L.cell+' = row '+L.cell+' of the '+L.grid+' configurations in the run\u2019s search grid, sorted by in-sample net (1 = best)');
-      const qbLegParams=(key,runNo)=>{const lk=({ORB:'ORB_R6',NOISE:'NOISE_382',NOISE555:'NOISE_555',NOISE545:'NOISE_545',DIP:'DIP_424',ENGUQ:'ENGUQ_335'})[key]||key;const P=(typeof PAPER_LEG_PARAMS!=='undefined'&&PAPER_LEG_PARAMS[lk])||null;
+      const qbLegParams=(key,runNo)=>{const lk=LEDGER_KP_QBKEY[key]||key;const P=(typeof PAPER_LEG_PARAMS!=='undefined'&&PAPER_LEG_PARAMS[lk])||null;
         const n=String(runNo||'').replace(/^#/,'');return {run:(P&&P.run!=null)?String(P.run):n,cell:P?P.cell:null,grid:P?P.grid:null,how:P?(P.how||'grid'):'',variant:P?P.variant:'',known:!!P};};
       // the plain words of a leg's name everywhere else (trade rows, chart legend, filter chips, panel header): 'ORB #314.22 raw'.
       //   A past trade carries its own params_cell / model_variant from this ship on; an older trade of the leg's CURRENT run takes the
@@ -58289,7 +58464,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 //   10-18 note always intended ("a leg that holds overnight reads as one figure").
                 //   Under it, small, the open part alone - no lots, no share count. Everything else
                 //   is in the expander, one tap away: the split, the lots, the shares, the set.
-              row:{key:key,name:label+' '+qbRunLinkHtml(qeLegShortTag(key,runNo),key),nameColor:color,tag:pill+infoToggleHtml+qbKeelDot.replace(/title="[^"]*"/,()=>'title="'+qbKeelWhy+'"'),wrap:true,
+              row:{key:key,kp:Object.assign(ledgerKpOfLeg(LEDGER_KP_QBKEY[key]||key),{list:legRangeRows.map(t=>({d:qeTradeDate(t)||'',p:qePnlOf(t)})),tot:fgHas?fgTot:null}),name:label+' '+qbRunLinkHtml(qeLegShortTag(key,runNo),key),nameColor:color,tag:pill+infoToggleHtml+qbKeelDot.replace(/title="[^"]*"/,()=>'title="'+qbKeelWhy+'"'),wrap:true,
                 venue:(!qbRetiredNow&&!/no orders/i.test(String(caveat||'')))?{label:'BOX',tip:'Implemented: runs on the Oracle box, which places this leg’s orders on the Webull paper account.'}:null,
                 // owner 12-01 (board 206): a plain reason instead of the dash. Box at 0 shares (its config turns the leg off) = its
                 //   signals open no position, and each engine exit is logged 'exit_no_lot'; the count of those is shown in the hover
@@ -58368,7 +58543,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 +' for '+ledgerSigned(rec)+((bk!==null&&Math.abs(bk-rec)>=0.005)?' (book price '+ledgerSigned(bk)+')':'')
                 +', in the '+shLiveGroup(lv.leg)+' '+qeTradeLegName(lv)+' row. This row is the strategy\u2019s own hold.';}
             const seeded=mine.some(t=>t.seeded===true);
-            return {key:s.lk?('sh:'+s.lk):('~s'+i),name:'<span data-qbshleg="'+esc(s.lk||nm)+'" title="'+esc(tip)+'">'+esc(nm)+'</span>',
+            return {key:s.lk?('sh:'+s.lk):('~s'+i),kp:Object.assign(s.lk?ledgerKpOfLeg(s.lk):{ids:[],sig:null},{list:s.closed.map(t=>({d:t.exitDate||qeTradeDate(t)||'',p:qePnlOf(t)})),tot:f.n?f.net:null}),name:'<span data-qbshleg="'+esc(s.lk||nm)+'" title="'+esc(tip)+'">'+esc(nm)+'</span>',
               desc:tip,nilWhy:'No closed shadow trades in the chosen range.',   // owner 11-30 round 3: it expands like every row
               more:{open:null,html:ledgerMsRow('Trades in range',String(f.n))+(f.n?ledgerMsRow('Net in range',ledgerSigned(f.net),ledgerCls(f.net)):'')
                 +(f.n&&f.wr!=null?ledgerMsRow('Win rate',Math.round(f.wr*100)+'%'):'')+(s.open.length?ledgerMsRow('Open now',String(s.open.length)):'')},
@@ -58491,7 +58666,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
            const extra=bkaMergeFlat(bookRows.concat(shRows),qbFlat.rows);
            const shErr=(qbShB&&qbShB.error)?('<div class="lg-grp-note" data-qbsherr="1">The box sent no shadow trades this time ('+esc(String(qbShB.error).slice(0,160))+').</div>'):'';
            const gAll={key:'book',note:(qbFlat.chips||'')+_bkNote,rows:bookRows.concat(shRows,extra),after:shErr};
-           legListHtml=ledgerListHtml([gAll].concat(retRows.length?[gRet]:[]),{id:'qb',sortOn:true,title:'Strategies',cls:'lg-list-row1 lgv-side',sizedUnit:lgvSize('qb')!=='fixed'?'10 sh':'',
+           legListHtml=ledgerListHtml([gAll].concat(retRows.length?[gRet]:[]),{id:'qb',kp:{base:qbPctRangeBase,range:qbRange,fixed:lgvSize('qb')==='fixed'},sortOn:true,title:'Strategies',cls:'lg-list-row1 lgv-side',sizedUnit:lgvSize('qb')!=='fixed'?'10 sh':'',
             count:qbRangeTrades.length?ledgerSigned(qbRangePnl):qbRangeNone,moreSet:qbLegOpenSet});}
           // the phone's one-line header for the list (item 38): 'N live · +$X · N open'
           qbListSum=bookRows.filter(r=>r.key!=='~other').length+' live &middot; '
@@ -62993,6 +63168,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             cls:a.n?ledgerCls(a.net):'',
             off:isBook&&!sel,
             more:{open:moreOpen,html:'<div class="p2rowmore">'+more+'</div>'},
+            kp:Object.assign(ledgerKpOfLeg(name),{list:legRows(name).filter(t=>_inScope(t,PSCOPE)).map(t=>({d:_closeDay(t),p:+t.pnl_usd||0})),tot:a.n?Math.round(a.net*100)/100:null}),
             sw:{on:sel}};
         };
         const _pnAgg=keys=>{let net=0,n=0;keys.forEach(k=>{const a=legAgg(k,PSCOPE);net+=a.net;n+=a.n;});return {net:net,n:n};};
@@ -63071,7 +63247,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               return '<div class="p2railfoot" data-p2loaded data-loaded="'+nL+'" data-stored="'+(nSt==null?'':nSt)+'" data-listed="'+(nL-nOth)+'" data-other="'+nOth+'" title="'+_pnX(ld+' · '+(nL-nOth)+' book + '+nOth+' not counted')+'">'+short+'</div>';
             })();
           return '<div class="p2rail">'
-            +ledgerListHtml(_pnGroups,{id:'p2',sortOn:true,sizedUnit:lgvSize('p2')!=='fixed'?'1 NQ':'',sortBy:_lsCol==='board'?null:{col:_lsCol==='leg'?'name':'net',dir:_lsDir},cls:'lg-list-row1',moreSet:(window._p2MoreOpen||(window._p2MoreOpen=new Set())),
+            +ledgerListHtml(_pnGroups,{id:'p2',kp:{base:_p2PctRangeBase,range:PSCOPE,fixed:lgvSize('p2')==='fixed'},sortOn:true,sizedUnit:lgvSize('p2')!=='fixed'?'1 NQ':'',sortBy:_lsCol==='board'?null:{col:_lsCol==='leg'?'name':'net',dir:_lsDir},cls:'lg-list-row1',moreSet:(window._p2MoreOpen||(window._p2MoreOpen=new Set())),
               moreFold:{label:'More',sum:_pnX((_pnFwdKeys.length+_otherKeys.length+_pnRetKeys.length)+' not counted \u00b7 filters \u00b7 '+_pt.length+' trades'),
                 tip:'Filters, the strategies that are not counted (forward tests and controls, other / shadow, retired) and how many trades are loaded'},
               title:'<span class="p2railhd-t" title="'+_pnX('Book switch = counted everywhere on the left. Other switches only list that strategy trades in the trades table. Dot = live in NinjaTrader. 👑 = the standing champion of its family.'
