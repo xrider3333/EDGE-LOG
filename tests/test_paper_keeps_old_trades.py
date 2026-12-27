@@ -71,3 +71,12 @@ def test_side_file_end_never_raises(tmp_path, monkeypatch):
     bad.write_bytes(b"not a zip")
     for panel in (bad, tmp_path / "missing.npz", None):
         assert b.side_file_end(_strategy(tmp_path, monkeypatch, panel)) is None
+
+
+def test_a_leg_whose_own_file_ended_raises_no_daily_alarm(capsys):
+    own = {"stale": "x", "data_end": "2026-06-30", "own_end": "2026-06-30"}
+    b.stale_alarm({"OPUS107a": own}, "2026-12-28", False)
+    assert "STALE" not in capsys.readouterr().out
+    b.stale_alarm({"OPUS107a": own, "ORB234": {"stale": "x", "data_end": "2026-12-20"}}, "2026-12-28", False)
+    out = capsys.readouterr().out
+    assert "1 leg(s)" in out and "ORB234" in out and "OPUS107a" not in out

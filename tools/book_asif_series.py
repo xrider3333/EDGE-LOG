@@ -1135,8 +1135,8 @@ def build_leg(leg_id, book_leg, force=False, say=print):
         series["data_end"] = min(series["data_end"][:10], ext["end"])
     else:                       # a pinned side file with no newer one: the leg's data ends where that file ends
         side = side_file_end(spec)
-        if side:
-            series["data_end"] = min(series["data_end"][:10], side)
+        if side and side < series["data_end"][:10]:
+            series["data_end"] = series["own_end"] = side
     for k in ("sized", "gate", "tr", "tr_error"):
         if info.get(k):
             series[k] = info[k]
@@ -1151,8 +1151,10 @@ def build_leg(leg_id, book_leg, force=False, say=print):
     except Exception:
         lag = None
     if lag is not None and lag > 7:
-        series["stale"] = "the %s %s master ends %s, so this series stops there (the data needs a refresh)" % (
-            spec["instrument"], spec["timeframe"], series["data_end"][:10])
+        series["stale"] = ("the strategy's own price file ends %s, so this series stops there" % series["own_end"]
+                           if series.get("own_end") else
+                           "the %s %s master ends %s, so this series stops there (the data needs a refresh)" % (
+                               spec["instrument"], spec["timeframe"], series["data_end"][:10]))
         if spec.get("stale_fix"):
             series["stale"] += "; " + spec["stale_fix"]
     rec.update(series)
@@ -1369,7 +1371,8 @@ def sessions_behind(data_end, expected):
 
 def stale_alarm(out_legs, expected, live):
     """11-26: any leg more than 1 session behind -> one MANAGER inbox line a day (the 11-20..11-26 gap went silent)."""
-    stale = {k: r.get("data_end") for k, r in out_legs.items() if r.get("stale")}
+    # a leg whose own pinned file has ended keeps its page mark but is no fault of the refresh: no line a day for good
+    stale = {k: r.get("data_end") for k, r in out_legs.items() if r.get("stale") and not r.get("own_end")}
     if not stale:
         return
     print("STALE: %d leg(s) more than 1 session behind %s: %s" % (len(stale), expected,
