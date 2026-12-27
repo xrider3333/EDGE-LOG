@@ -317,3 +317,11 @@ Prereg commit 220e9064, harness af3c0f7f.
    the no-adjust record can differ ... a FAIL until the owner lists it". It is a finding about the pinned source, for
    MANAGER, not an excuse built into the harness.
 3. *Note:* `book_staged` appears in the reports and is not registered here; the harness prints it as a NOTE (section 2).
+
+**Note - 2026-12-27, before the December read. No threshold, band, rule, leg or program changed.** Known in advance:
+1. `NOISE_422`, entry 2026-12-16 15:20 ET: the record now holds size 1 (it was 1.75), corrected after the contract switch
+   of 14 December (`tools/data/paper_roll_artifacts.json`, part `sizes`; owner yes, question 24). The cold rebuild does not
+   read that list and makes 1.75 again, so the pair reads "size differs by 0.75", 1,500.50 dollars apart. It is the only
+   registered leg with a corrected size.
+2. The daily reports of 2026-10-16, 10-23, 12-16 and 12-17 keep their written figures; the trades of those days do not add
+   up to them any more. Book line of 12-16: -3,972 in the report, -2,471 from the trades. Found by S11's second read.
