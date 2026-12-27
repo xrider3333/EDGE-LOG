@@ -1579,8 +1579,10 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
         var _sv=d.querySelector('.p2rhstat .p2rhsv')||d.querySelector('[data-lgstat="net"] .lg-stat-sub');
         var _svm=_sv?String(_sv.textContent||'').match(/(\\d+)/):null;r.statTrades=_sv?(_svm?+_svm[1]:0):null;
         r.moneyHex=[].filter.call(d.querySelectorAll('#ptrades-body span.p2num, #p2legs span.p2num, .p2rhstat .p2rhsv span, [data-pcalday] div, tr[data-p2bookhd] span, tr[data-p2fwdhd] span, tr[data-p2otherhd] span, [data-lglist="p2"] .lg-row-val, [data-lglist="p2"] .lg-row-val *, [data-lglist="p2"] [data-p2grp] *, .lg-stats .lg-stat-val, .lg-more-panel .v, .lg-more-panel .v *, .lg-cal-panel [data-lgcalday], .lg-cal-panel [data-lgcalday] *'),function(x){return /#1d9e75|#e24b4a/i.test(x.getAttribute('style')||'');}).length;
-        r.moneyMarks=[].map.call(d.querySelectorAll('#ptrades-body span.p2num, #p2legs span.p2num'),function(x){return x.innerText.trim();})
-          .concat([].map.call(d.querySelectorAll('[data-lglist="p2"] .lg-row-val'),function(x){return x.innerText.split(String.fromCharCode(10))[0].trim();}));
+        r.moneyMarks=[].map.call(d.querySelectorAll('#ptrades-body span.p2num, #p2legs span.p2num'),function(x){return x.innerText.trim();});
+        // board 363: a row of the list prints '+$26.9k' (sign, no arrow) with the full amount on hover
+        r.listMarks=[].map.call(d.querySelectorAll('[data-lglist="p2"] .lg-row-val'),function(x){return x.innerText.split(String.fromCharCode(10))[0].trim();});
+        r.listShort=[].map.call(d.querySelectorAll('[data-lglist="p2"] .lg-row-val [data-lgk]'),function(x){return [x.textContent,x.getAttribute('data-lgk'),x.getAttribute('title')];});
         r.calMarks=[].map.call(d.querySelectorAll('[data-pcalday] > div:last-child'),function(x){return x.innerText.trim();})
           .concat([].map.call(d.querySelectorAll('[data-lgcalday] .m'),function(x){return x.innerText.trim();}));
         r.grpMarks=[].map.call(d.querySelectorAll('tr[data-p2bookhd] span:last-child, tr[data-p2fwdhd] > td > div > span:last-child, tr[data-p2otherhd] > td > div > span:last-child'),function(x){return x.innerText.trim();})
@@ -1677,7 +1679,7 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
           return {key:g.getAttribute('data-lggroup'),rows:g.querySelectorAll('[data-lgrow]').length,fold:!!f,open:f?f.getAttribute('aria-expanded'):null,txt:_t(g.querySelector('.lg-grp-hd'))};}):[];
         r.listRowInfo=_ls0?[].map.call(_ls0.querySelectorAll('[data-lgrow]'),function(x){var sw=x.querySelector('[data-lgsw]'),gp=x.closest('.lg-grp');
           return {key:x.getAttribute('data-lgrow'),name:_t(x.querySelector('.lg-row-name')),group:gp?gp.getAttribute('data-lggroup'):null,sw:sw?sw.getAttribute('aria-checked'):null,off:x.classList.contains('off'),
-            val:(x.querySelector('.lg-row-val')||{innerText:''}).innerText.split(String.fromCharCode(10))[0].trim(),h:Math.round(x.getBoundingClientRect().height),dot:!!x.querySelector('.lg-row-name i'),sub:[_t(x.querySelector('.lg-row-sub'))].concat((function(dd){return dd?[].map.call(dd.querySelectorAll('.p2rowmore>.lg-ms-row,.p2rowmore>div'),function(e){var l=e.querySelector('.l'),v=e.querySelector('.v');return l&&v?(_t(l)+' '+_t(v)):_t(e);}):[];})(x.nextElementSibling&&x.nextElementSibling.matches&&x.nextElementSibling.matches('.lg-row-detail[data-lgrowdetail],.lg-row-detail[data-lgrowmorebody]')?x.nextElementSibling:null)).filter(Boolean).join(' · ')};}):[];
+            val:(function(v){if(!v)return '';var t=v.innerText;[].forEach.call(v.querySelectorAll('[data-lgk]'),function(e){t=t.replace(e.innerText,e.getAttribute('data-lgk'));});return t.split(String.fromCharCode(10))[0].trim();})(x.querySelector('.lg-row-val')),h:Math.round(x.getBoundingClientRect().height),dot:!!x.querySelector('.lg-row-name i'),sub:[_t(x.querySelector('.lg-row-sub'))].concat((function(dd){return dd?[].map.call(dd.querySelectorAll('.p2rowmore>.lg-ms-row,.p2rowmore>div'),function(e){var l=e.querySelector('.l'),v=e.querySelector('.v');return l&&v?(_t(l)+' '+_t(v)):_t(e);}):[];})(x.nextElementSibling&&x.nextElementSibling.matches&&x.nextElementSibling.matches('.lg-row-detail[data-lgrowdetail],.lg-row-detail[data-lgrowmorebody]')?x.nextElementSibling:null)).filter(Boolean).join(' · ')};}):[];
         var _tw=d.querySelector('#ptrades-wrap'),_tcard=(_tw&&_tw.closest)?_tw.closest('.p2sheet'):null;
         r.geo={vw:w.innerWidth,vh:w.innerHeight,scrollW:d.documentElement.scrollWidth,clientW:d.documentElement.clientWidth,boardTop:_top(d.querySelector('.p2rh')),
           tradesTop:_top(d.querySelector('[data-lglist-frame="nt8"]')||_tcard),listTop:_top(d.querySelector('[data-p2fold="list"]')||_ls0),moreTop:_top(d.querySelector('[data-lgmore="p2"]')),calTop:_top(d.querySelector('[data-lgcalfold="p2"]')),
@@ -1858,6 +1860,9 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
               var _BL='[data-lglist="p2"]',_BR=_BL+' [data-lgbkarow]',_sw55=_BL+' [data-bkaboard="nt8"][data-bkasw="OPUS55a"]',_ch30='[data-bkash="nt8"] [data-bkachip^="30"]';
               var _bid=function(e){return String(e.getAttribute('data-lgbkarow')||'').replace(/^bka:/,'');};
               var _bmore=function(k){return d.querySelector(_BL+' [data-lgrowmorebody="'+k+'"]');};
+              // board 363: the chips of the books that hold a strategy stand in the row's expansion, never on the row (ML stays on the row)
+              var _rtags=function(e){return [].map.call(e.querySelectorAll('[data-bkabtag]'),function(x){return x.getAttribute('data-bkabtag');});};
+              var _btags=function(e,k){var b=_bmore(k);return _rtags(e).concat(b?_rtags(b):[]);};
               // the parts the one list replaced: a Books panel, a second shadow section, the view buttons, the what-if KPI table
               BK.gone={panel:d.querySelectorAll('[data-bka="nt8"]').length,view:d.querySelectorAll('[data-lgvboard="p2"][data-lgvview]').length};
               var _pc=function(){var pc=w._p2Chart||{lines:[]};return {n:(pc.lines||[]).length,
@@ -1875,12 +1880,12 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
                 s.legIds=[].map.call(d.querySelectorAll(_BR),_bid);
                 s.legs=[].map.call(d.querySelectorAll(_BR),function(e){var sw=e.querySelector('.lg-sw:not(.lg-sw-ph)'),kd=e.querySelector('[data-lgkind]'),g=e.closest('[data-lggroup]');
                   return {id:_bid(e),kind:kd?kd.getAttribute('data-lgkind'):null,grp:g?g.getAttribute('data-lggroup'):null,sw:sw?(sw.hasAttribute('data-lgsw')?'lgsw':(sw.hasAttribute('data-bkasw')?'bkasw':'?')):null,
-                    on:sw?sw.getAttribute('aria-checked'):null,off:e.classList.contains('off'),val:_t(e.querySelector('.lg-row-val')),tags:[].map.call(e.querySelectorAll('[data-bkabtag]'),function(x){return x.getAttribute('data-bkabtag');}),
+                    on:sw?sw.getAttribute('aria-checked'):null,off:e.classList.contains('off'),val:_t(e.querySelector('.lg-row-val')),tags:_btags(e,e.getAttribute('data-lgbkarow')),rowTags:_rtags(e),
                     dot:(function(){var i=e.querySelector('.lg-row-name > i');return i?getComputedStyle(i).backgroundColor:null;})(),
                     why:(function(){var b=_bmore(e.getAttribute('data-lgbkarow')),n=b?b.querySelector('.lg-x-nil'):null;return n?_t(n):'';})()};});
                 // a leg NinjaTrader trades keeps its own row: the 'live' tag, its strategy switch, and the chips of the books that hold it
                 s.live=[].map.call(d.querySelectorAll(_BL+' [data-lggroup="book"] [data-lgrow]'),function(e){var sw=e.querySelector('[data-lgsw]'),kd=e.querySelector('[data-lgkind]');
-                  return {key:e.getAttribute('data-lgrow'),kind:kd?kd.getAttribute('data-lgkind'):null,on:sw?sw.getAttribute('aria-checked'):null,tags:[].map.call(e.querySelectorAll('[data-bkabtag]'),function(x){return x.getAttribute('data-bkabtag');})};});
+                  return {key:e.getAttribute('data-lgrow'),kind:kd?kd.getAttribute('data-lgkind'):null,on:sw?sw.getAttribute('aria-checked'):null,tags:_btags(e,e.getAttribute('data-lgrow')),rowTags:_rtags(e)};});
                 var wi=d.querySelector('[data-bkawhatif="nt8"]');s.whatif=wi?parseFloat(wi.getAttribute('data-bkawhatifv')):null;
                 s.inRail=!!d.querySelector('.p2rail [data-bkash="nt8"]')&&!!d.querySelector('.p2rail [data-lgbkarow]');
                 // each shadow line's stroke, its row's dot, its entry in the line key
@@ -2514,6 +2519,9 @@ def run(alt_index=None, timeout=300):
         if not s0.get('inRail'):
             fails.append('paper2 book as-if: the book chips and the shadow rows are not in the strategy sidebar (.p2rail)')
         _lv0 = {x.get('key'): x for x in (s0.get('live') or [])}
+        for x in (s0.get('live') or []) + (s0.get('legs') or []):   # board 363
+            if [q for q in (x.get('rowTags') or []) if q != 'ML']:
+                fails.append('paper2 book as-if: a book chip stands on the row of %s, not in its expansion: %r' % (x.get('key') or x.get('id'), x.get('rowTags')))
         _orb = _lv0.get('ORB') or {}
         if _orb.get('kind') != 'live' or _orb.get('on') != 'true' or _orb.get('tags') != ['30', '#463']:
             fails.append("paper2 book as-if: ORB is not a 'live' row on its strategy switch with the chips of both books that hold it: %r" % (_orb,))
@@ -3100,6 +3108,12 @@ def run(alt_index=None, timeout=300):
         bad = [x for x in (r.get('moneyMarks') or []) if x and not _re.match(r'^[\u25b2\u25bc] [+-]\$', x) and x != '\u2014']
         if bad:
             fails.append('%s: money cells without an arrow and a sign: %s' % (nm, bad[:3]))
+        bad = [x for x in (r.get('listMarks') or []) if x and not _re.match(r'^([+-]\$|\$0)', x) and x != '\u2014']
+        if bad:
+            fails.append('%s: strategy list money without a sign: %s' % (nm, bad[:3]))
+        bad = [x for x in (r.get('listShort') or []) if not _re.match(r'^[+-]?\$[0-9.]+[kM]$', x[0]) or not _re.match(r'^[+-]?\$[0-9,]+\.[0-9]{2}$', x[2] or '')]
+        if bad:
+            fails.append('%s: a shortened amount without its full amount on hover: %s' % (nm, bad[:3]))
         bad = [x for x in (r.get('calMarks') or []) if not _re.match(r'^[+-]\$', x)]
         if bad:
             fails.append('%s: calendar money without a sign: %s' % (nm, bad[:3]))
@@ -3113,7 +3127,7 @@ def run(alt_index=None, timeout=300):
             continue   # the shared strip prints -- when the range holds no counted trade (there is no drawdown to read)
         if v is None or not _re.match(r'^\$[0-9,]+(\.[0-9]{2})?$', v.strip()):
             fails.append('%s: Max drawdown reads %r, expected a positive dollar figure like REAL' % (nm, v))
-    if not ((cases.get('paper2') or {}).get('moneyMarks')):
+    if not ((cases.get('paper2') or {}).get('listMarks')):
         fails.append('paper2: the colour check found no money cells to read')
 
     # LEDGER step 5 -- the shared chart: drawn, the last point is the big number, scrub writes the hero and restores it

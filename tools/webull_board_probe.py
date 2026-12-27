@@ -3307,6 +3307,8 @@ var BKL=__BKL__, CASES=__CASES__, VP=__VP__, FIX=__FIX__, NOW=__NOW__, VARS=__VA
       var nm=b.querySelector('.lg-row-name'),cn=nm?nm.cloneNode(true):null,tg=null,tag=cn?cn.querySelector('.lg-row-tag'):null;
       if(tag){tg=(tag.textContent||'').replace(/\\s+/g,' ').trim();tag.parentNode.removeChild(tag);}
       var v=b.querySelector('.lg-row-val'),vc=v?v.cloneNode(true):null,sm=vc?vc.querySelector('small:not(.lg-row-v3)'):null,sm0=v?v.querySelector('small'):null,v2=null;
+      // board 363: an amount from $1,000 up is printed short ('+$26.9k'); data-lgk = the same figure as it was printed before
+      if(vc)vc.querySelectorAll('[data-lgk]').forEach(function(e){e.textContent=e.getAttribute('data-lgk');});
       if(sm){v2=(sm.textContent||'').replace(/\\s+/g,' ').trim();sm.parentNode.removeChild(sm);}
       // owner 10-31 14:35: the 'open -$X · N lots' line under a row that holds lots (read, then taken out of the value)
       var v3=vc?vc.querySelector('.lg-row-v3'):null,open3=null,today3=false;if(v3){open3=(v3.textContent||'').replace(/\\s+/g,' ').trim();today3=!!v3.querySelector('[data-qbrowtoday]')&&/^today /.test(open3);v3.parentNode.removeChild(v3);}
