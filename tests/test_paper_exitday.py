@@ -343,3 +343,26 @@ def test_rebucket_payload_only_touches_what_the_doc_already_has_and_what_changed
     assert p["legs"] == {"ENGUQ_335": {"pnl_usd": 40.0}}
     assert p["book"] == {"pnl_usd": 50.0} and p["book_shadow_vt"] == {"pnl_usd": 75.0}
     assert "NEWLEG" not in p["legs"] and "blend" not in p
+
+
+def test_the_nightly_run_writes_corrected_sizes_and_takes_a_cleared_mark_off(board, monkeypatch):
+    """Question 24, 12-27: both live on committed lists, because the replay makes the wrong size again every night."""
+    from api import paper_bundle
+    a, b, c = (_trade(f"2026-09-15 {h}:00", f"2026-09-15 {h}:30", usd, key="ORB") for h, usd in ((10, 300), (11, 100), (12, -50)))
+    a["size"], b["size"], c["size"] = 1.5, 1.5, 1.0
+    sec = lambda t: int(t["entry_dt"].timestamp())
+    monkeypatch.setattr(paper, "SIZE_FIXES", {("ORB", sec(a)): {"size": 1.0, "size_was": 1.5, "note": "size note"}})
+    monkeypatch.setattr(paper, "ROLL_CLEARED", {("ORB", sec(c)): {"note": "counted again"}})
+    monkeypatch.setattr(paper, "ROLL_ARTIFACTS", {("ORB", sec(c)): {"reason": "old mark"}})
+    board.trades["ORB"] = [a, b, c]
+    board.night("2026-09-15")
+    doc = lambda t: board.db.trade_docs("ORB")[f"pt_ORB_{sec(t)}"]
+    assert doc(c)["roll_artifact"] is True                                      # still listed: the mark wins
+    monkeypatch.setattr(paper, "ROLL_ARTIFACTS", {})
+    board.night("2026-09-16")
+    assert (doc(a)["size"], doc(a)["pnl_usd"], doc(a)["size_was"], doc(a)["switch_note"]) == (1.0, 200.0, 1.5, "size note")
+    assert (doc(b)["size"], doc(b)["pnl_usd"]) == (1.5, 100) and "switch_note" not in doc(b)
+    assert (doc(c)["roll_artifact"], doc(c)["roll_note"], doc(c)["switch_note"]) == (False, None, "counted again")
+    assert _leg_pnl(board.db, "2026-09-15", "ORB") == 250.0                      # the day counts the corrected size
+    row = dict(zip(paper_bundle.FIELDS, paper_bundle.encode_row("x", doc(c))))
+    assert row["switch_note"] == "counted again" and row["roll_artifact"] is None

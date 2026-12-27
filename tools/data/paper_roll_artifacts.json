@@ -1,108 +1,126 @@
 {
-  "_comment": "Committed list of paper_trades docs known to be fake trades from an in-bar futures contract-roll splice, not real strategy behaviour. api/paper.py's nightly upsert (api/paper._run_one_uid._emit) checks every trade it writes against this list by (leg, entry_unix) and adds roll_artifact=true / roll_note on a match. The trade is KEPT (never deleted) -- see ROLL_AUDIT.md section 'Urgent (live/paper)' item 1 and section 4.5.4/4.5.5 for the full investigation. Matched and verified against live Firestore docs on 2026-09-26 (all 17 entries: exact leg + entry_unix + recorded_pnl_usd match to the cent); see tools/mark_roll_artifacts.py for the one-off script that applied the flags. December 2026 switch added 2026-12-24: 96 entries (10 held across it, 86 entries that are gone on both corrected tapes), checked with C:/EdgeLog/manager/family/TV_work/switch_strict.py. Marks alone do not repair the record: clean ENGUQ_309 also has six trades between 12-15 07:29 and 12-22 02:07 ET that were never recorded (about +179 points together), so read the seven 309 legs in December from the clean run, not from records minus marks. Do not remove entries here without owner sign-off -- api/paper.py's re-upsert re-applies these fields every night as long as they stay in this file.",
+  "_comment": "Committed list of paper_trades docs known to be fake trades from an in-bar futures contract-roll splice, not real strategy behaviour. api/paper.py's nightly upsert (api/paper._run_one_uid._emit) checks every trade it writes against this list by (leg, entry_unix) and adds roll_artifact=true / roll_note on a match. The trade is KEPT (never deleted) -- see ROLL_AUDIT.md section 'Urgent (live/paper)' item 1 and section 4.5.4/4.5.5 for the full investigation. Matched and verified against live Firestore docs on 2026-09-26 (all 17 entries: exact leg + entry_unix + recorded_pnl_usd match to the cent); see tools/mark_roll_artifacts.py for the one-off script that applied the flags. December 2026 switch added 2026-12-24: 96 entries (10 held across it, 86 entries that are gone on both corrected tapes), checked with C:/EdgeLog/manager/family/TV_work/switch_strict.py. Marks alone do not repair the record: clean ENGUQ_309 also has six trades between 12-15 07:29 and 12-22 02:07 ET that were never recorded (about +179 points together), so read the seven 309 legs in December from the clean run, not from records minus marks. Do not remove entries here without owner sign-off -- api/paper.py's re-upsert re-applies these fields every night as long as they stay in this file. 27 December 2026 (owner yes to question 24): 54 more September trades marked, the ORB_R6 entry of 16 September moved from 14:10 to the 11:20 trade the record holds; \"cleared\" = a trade that lost its mark (ORB 16 September 09:45, a real trade); \"sizes\" = 28 trades whose 1% risk size had read a switch as a market move: api/paper.py writes the corrected size and dollars every night, points stay.",
   "version": 1,
   "entries": [
     {
-      "leg": "NOISE_304", "entry_unix": 1789400700,
-      "entry_et": "2026-09-14T11:45:00-04:00", "exit_et": "2026-09-14T15:55:00-04:00",
+      "leg": "NOISE_304",
+      "entry_unix": 1789400700,
+      "entry_et": "2026-09-14T11:45:00-04:00",
+      "exit_et": "2026-09-14T15:55:00-04:00",
       "recorded_pnl_usd": -980.66,
       "reason": "2026-09 contract roll splice (ROLL_AUDIT 4.5.4): the data feed switched Sep->Dec inside the 09-14 11:30 ET bar (NQ +304.5pt, ~+295pt of it contract carry). The long opened 11:45 ET rode a fake -49.03pt move to the 15:55 ET exit; it disappears under every proper price correction tried."
     },
     {
-      "leg": "NOISE_SBS_V90", "entry_unix": 1789400700,
-      "entry_et": "2026-09-14T11:45:00-04:00", "exit_et": "2026-09-14T15:55:00-04:00",
+      "leg": "NOISE_SBS_V90",
+      "entry_unix": 1789400700,
+      "entry_et": "2026-09-14T11:45:00-04:00",
+      "exit_et": "2026-09-14T15:55:00-04:00",
       "recorded_pnl_usd": -980.66,
       "reason": "2026-09 contract roll splice (ROLL_AUDIT 4.5.4): same 09-14 11:45-15:55 ET fake -49.03pt NOISE-family long as NOISE_304 (in-bar Sep->Dec switch inside the 09-14 11:30 ET bar)."
     },
     {
-      "leg": "NOISE_SBS_V90_C15G", "entry_unix": 1789400700,
-      "entry_et": "2026-09-14T11:45:00-04:00", "exit_et": "2026-09-14T15:55:00-04:00",
+      "leg": "NOISE_SBS_V90_C15G",
+      "entry_unix": 1789400700,
+      "entry_et": "2026-09-14T11:45:00-04:00",
+      "exit_et": "2026-09-14T15:55:00-04:00",
       "recorded_pnl_usd": -980.66,
       "reason": "2026-09 contract roll splice (ROLL_AUDIT 4.5.4): same 09-14 11:45-15:55 ET fake -49.03pt NOISE-family long as NOISE_304 (in-bar Sep->Dec switch inside the 09-14 11:30 ET bar)."
     },
     {
-      "leg": "NOISE_SBS_V90_C15", "entry_unix": 1789400700,
-      "entry_et": "2026-09-14T11:45:00-04:00", "exit_et": "2026-09-14T15:55:00-04:00",
+      "leg": "NOISE_SBS_V90_C15",
+      "entry_unix": 1789400700,
+      "entry_et": "2026-09-14T11:45:00-04:00",
+      "exit_et": "2026-09-14T15:55:00-04:00",
       "recorded_pnl_usd": -980.66,
       "reason": "2026-09 contract roll splice (ROLL_AUDIT 4.5.4): same 09-14 11:45-15:55 ET fake -49.03pt NOISE-family long as NOISE_304 (in-bar Sep->Dec switch inside the 09-14 11:30 ET bar)."
     },
     {
-      "leg": "NOISE_225", "entry_unix": 1789400700,
-      "entry_et": "2026-09-14T11:45:00-04:00", "exit_et": "2026-09-14T15:55:00-04:00",
+      "leg": "NOISE_225",
+      "entry_unix": 1789400700,
+      "entry_et": "2026-09-14T11:45:00-04:00",
+      "exit_et": "2026-09-14T15:55:00-04:00",
       "recorded_pnl_usd": -980.66,
       "reason": "2026-09 contract roll splice (ROLL_AUDIT 4.5.4): same 09-14 11:45-15:55 ET fake -49.03pt NOISE-family long as NOISE_304 (in-bar Sep->Dec switch inside the 09-14 11:30 ET bar). This leg is NOISE_H's ungated companion row (emit_ungated_as)."
     },
     {
-      "leg": "NOISE_SBS_V90_K6", "entry_unix": 1789400700,
-      "entry_et": "2026-09-14T11:45:00-04:00", "exit_et": "2026-09-14T15:55:00-04:00",
+      "leg": "NOISE_SBS_V90_K6",
+      "entry_unix": 1789400700,
+      "entry_et": "2026-09-14T11:45:00-04:00",
+      "exit_et": "2026-09-14T15:55:00-04:00",
       "recorded_pnl_usd": -980.66,
       "reason": "2026-09 contract roll splice (ROLL_AUDIT 4.5.4): same 09-14 11:45-15:55 ET fake -49.03pt NOISE-family long as NOISE_304 (in-bar Sep->Dec switch inside the 09-14 11:30 ET bar)."
     },
     {
-      "leg": "NOISE_SBS_V90_K", "entry_unix": 1789400700,
-      "entry_et": "2026-09-14T11:45:00-04:00", "exit_et": "2026-09-14T15:55:00-04:00",
+      "leg": "NOISE_SBS_V90_K",
+      "entry_unix": 1789400700,
+      "entry_et": "2026-09-14T11:45:00-04:00",
+      "exit_et": "2026-09-14T15:55:00-04:00",
       "recorded_pnl_usd": -980.66,
       "reason": "2026-09 contract roll splice (ROLL_AUDIT 4.5.4): same 09-14 11:45-15:55 ET fake NOISE-family long as NOISE_304, sized at this leg's own KEEL multiplier (~0.99x)."
     },
     {
-      "leg": "NOISE_SBS_V90_T", "entry_unix": 1789400700,
-      "entry_et": "2026-09-14T11:45:00-04:00", "exit_et": "2026-09-14T15:55:00-04:00",
+      "leg": "NOISE_SBS_V90_T",
+      "entry_unix": 1789400700,
+      "entry_et": "2026-09-14T11:45:00-04:00",
+      "exit_et": "2026-09-14T15:55:00-04:00",
       "recorded_pnl_usd": -1848.9,
       "reason": "2026-09 contract roll splice (ROLL_AUDIT 4.5.4): same 09-14 11:45-15:55 ET fake NOISE-family long as NOISE_304, sized at this leg's own KEEL multiplier (~0.94x)."
     },
     {
-      "leg": "NOISE_SBS_V90_K7", "entry_unix": 1789400700,
-      "entry_et": "2026-09-14T11:45:00-04:00", "exit_et": "2026-09-14T15:55:00-04:00",
+      "leg": "NOISE_SBS_V90_K7",
+      "entry_unix": 1789400700,
+      "entry_et": "2026-09-14T11:45:00-04:00",
+      "exit_et": "2026-09-14T15:55:00-04:00",
       "recorded_pnl_usd": -980.66,
       "reason": "2026-09 contract roll splice (ROLL_AUDIT 4.5.4): same 09-14 11:45-15:55 ET fake NOISE-family long as NOISE_304, sized at this leg's own KEEL multiplier (~1.21x)."
     },
     {
-      "leg": "NOISE_SBS_V90_K8", "entry_unix": 1789400700,
-      "entry_et": "2026-09-14T11:45:00-04:00", "exit_et": "2026-09-14T15:55:00-04:00",
+      "leg": "NOISE_SBS_V90_K8",
+      "entry_unix": 1789400700,
+      "entry_et": "2026-09-14T11:45:00-04:00",
+      "exit_et": "2026-09-14T15:55:00-04:00",
       "recorded_pnl_usd": -980.66,
       "reason": "2026-09 contract roll splice (ROLL_AUDIT 4.5.4): same 09-14 11:45-15:55 ET fake NOISE-family long as NOISE_304, sized at this leg's own KEEL multiplier (~1.42x)."
     },
     {
-      "leg": "NOISE_SBS_V90_K9", "entry_unix": 1789400700,
-      "entry_et": "2026-09-14T11:45:00-04:00", "exit_et": "2026-09-14T15:55:00-04:00",
+      "leg": "NOISE_SBS_V90_K9",
+      "entry_unix": 1789400700,
+      "entry_et": "2026-09-14T11:45:00-04:00",
+      "exit_et": "2026-09-14T15:55:00-04:00",
       "recorded_pnl_usd": -980.66,
       "reason": "2026-09 contract roll splice (ROLL_AUDIT 4.5.4): same 09-14 11:45-15:55 ET fake NOISE-family long as NOISE_304, sized at this leg's own KEEL multiplier (~1.42x)."
     },
     {
-      "leg": "NOISE_SBS_V90_K11", "entry_unix": 1789400700,
-      "entry_et": "2026-09-14T11:45:00-04:00", "exit_et": "2026-09-14T15:55:00-04:00",
+      "leg": "NOISE_SBS_V90_K11",
+      "entry_unix": 1789400700,
+      "entry_et": "2026-09-14T11:45:00-04:00",
+      "exit_et": "2026-09-14T15:55:00-04:00",
       "recorded_pnl_usd": -980.66,
       "reason": "2026-09 contract roll splice (ROLL_AUDIT 4.5.4): same 09-14 11:45-15:55 ET fake NOISE-family long as NOISE_304, sized at this leg's own KEEL multiplier (~1.42x)."
     },
     {
-      "leg": "NOISE_SBS_V90_K12", "entry_unix": 1789400700,
-      "entry_et": "2026-09-14T11:45:00-04:00", "exit_et": "2026-09-14T15:55:00-04:00",
+      "leg": "NOISE_SBS_V90_K12",
+      "entry_unix": 1789400700,
+      "entry_et": "2026-09-14T11:45:00-04:00",
+      "exit_et": "2026-09-14T15:55:00-04:00",
       "recorded_pnl_usd": -980.66,
       "reason": "2026-09 contract roll splice (ROLL_AUDIT 4.5.4): same 09-14 11:45-15:55 ET fake NOISE-family long as NOISE_304, sized at this leg's own KEEL multiplier (~1.42x)."
     },
     {
-      "leg": "NOISE_SBS_V90_H", "entry_unix": 1789400700,
-      "entry_et": "2026-09-14T11:45:00-04:00", "exit_et": "2026-09-14T15:55:00-04:00",
+      "leg": "NOISE_SBS_V90_H",
+      "entry_unix": 1789400700,
+      "entry_et": "2026-09-14T11:45:00-04:00",
+      "exit_et": "2026-09-14T15:55:00-04:00",
       "recorded_pnl_usd": -1559.53,
       "reason": "2026-09 contract roll splice (ROLL_AUDIT 4.5.4): same 09-14 11:45-15:55 ET fake NOISE-family long as NOISE_304, sized at this leg's own KEEL/gate multiplier (~1.62x)."
     },
     {
-      "leg": "NOISE_H", "entry_unix": 1789400700,
-      "entry_et": "2026-09-14T11:45:00-04:00", "exit_et": "2026-09-14T15:55:00-04:00",
+      "leg": "NOISE_H",
+      "entry_unix": 1789400700,
+      "entry_et": "2026-09-14T11:45:00-04:00",
+      "exit_et": "2026-09-14T15:55:00-04:00",
       "recorded_pnl_usd": -1743.18,
       "reason": "2026-09 contract roll splice (ROLL_AUDIT 4.5.4): same 09-14 11:45-15:55 ET fake NOISE-family long as NOISE_304, sized at this gated leg's own model multiplier (~1.77x)."
-    },
-    {
-      "leg": "ORB", "entry_unix": 1789566300,
-      "entry_et": "2026-09-16T09:45:00-04:00", "exit_et": "2026-09-16T14:30:00-04:00",
-      "recorded_pnl_usd": -1930.66,
-      "reason": "2026-09 contract roll splice (ROLL_AUDIT 4.5.4/3.x): ORB's volatility filter reads the 5-session average range; the 09-14 in-bar splice raised that session's range from 430.75 to 725.75pt, letting this losing 09-16 09:45 ET long through. Gone at every offset/method tried."
-    },
-    {
-      "leg": "ORB_R6", "entry_unix": 1789582200,
-      "entry_et": "2026-09-16T14:10:00-04:00", "exit_et": "2026-09-16T14:35:00-04:00",
-      "recorded_pnl_usd": -2410.66,
-      "reason": "2026-09 contract roll splice (ROLL_AUDIT 4.5.4/3.x): ORB's volatility filter reads the 5-session average range; the 09-14 in-bar splice raised that session's range from 430.75 to 725.75pt, letting this losing 09-16 14:10 ET long through. Gone at every offset/method tried."
     },
     {
       "leg": "ENGUQ_L50",
@@ -871,6 +889,738 @@
       "exit_et": "2026-12-22T11:15:00-05:00",
       "recorded_pnl_usd": 26628.24,
       "reason": "2026-12 contract switch: the raw price tape moved from the December to the March contract between 11:30 and 11:31 ET on 2026-12-14 (NQ +278.75 pt). The step made this entry signal; the trade is gone on both corrected tapes (adjusted tape, and the same bars with the step taken out)."
+    },
+    {
+      "leg": "NOISE_422",
+      "entry_unix": 1789400700,
+      "entry_et": "2026-09-14T11:45:00-04:00",
+      "exit_et": "2026-09-14T15:55:00-04:00",
+      "recorded_pnl_usd": -980.66,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. It was opened at 11:45 on the same day, on the jump itself."
+    },
+    {
+      "leg": "NOISE_545_K12",
+      "entry_unix": 1789400700,
+      "entry_et": "2026-09-14T11:45:00-04:00",
+      "exit_et": "2026-09-14T15:55:00-04:00",
+      "recorded_pnl_usd": -984.32,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. It was opened at 11:45 on the same day, on the jump itself."
+    },
+    {
+      "leg": "NOISE_555_K12",
+      "entry_unix": 1789400700,
+      "entry_et": "2026-09-14T11:45:00-04:00",
+      "exit_et": "2026-09-14T15:55:00-04:00",
+      "recorded_pnl_usd": -792.78,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. It was opened at 11:45 on the same day, on the jump itself."
+    },
+    {
+      "leg": "ENGUQ_309",
+      "entry_unix": 1789419360,
+      "entry_et": "2026-09-14T16:56:00-04:00",
+      "exit_et": "2026-09-14T20:06:00-04:00",
+      "recorded_pnl_usd": -1170.2,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6)."
+    },
+    {
+      "leg": "ENGUQ_309_C15",
+      "entry_unix": 1789419360,
+      "entry_et": "2026-09-14T16:56:00-04:00",
+      "exit_et": "2026-09-14T20:06:00-04:00",
+      "recorded_pnl_usd": -1170.2,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6)."
+    },
+    {
+      "leg": "ENGUQ_309_CD",
+      "entry_unix": 1789419360,
+      "entry_et": "2026-09-14T16:56:00-04:00",
+      "exit_et": "2026-09-14T20:06:00-04:00",
+      "recorded_pnl_usd": -1170.2,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6)."
+    },
+    {
+      "leg": "ENGUQ_309_CDE",
+      "entry_unix": 1789419360,
+      "entry_et": "2026-09-14T16:56:00-04:00",
+      "exit_et": "2026-09-14T20:06:00-04:00",
+      "recorded_pnl_usd": -1170.2,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6)."
+    },
+    {
+      "leg": "ENGUQ_309_CDE2",
+      "entry_unix": 1789419360,
+      "entry_et": "2026-09-14T16:56:00-04:00",
+      "exit_et": "2026-09-14T20:06:00-04:00",
+      "recorded_pnl_usd": -1170.2,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6)."
+    },
+    {
+      "leg": "ENGUQ_309_K",
+      "entry_unix": 1789419360,
+      "entry_et": "2026-09-14T16:56:00-04:00",
+      "exit_et": "2026-09-14T20:06:00-04:00",
+      "recorded_pnl_usd": -1170.2,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6)."
+    },
+    {
+      "leg": "ENGUQ_309_K9",
+      "entry_unix": 1789419360,
+      "entry_et": "2026-09-14T16:56:00-04:00",
+      "exit_et": "2026-09-14T20:06:00-04:00",
+      "recorded_pnl_usd": -1170.2,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6)."
+    },
+    {
+      "leg": "ENGUQ_309",
+      "entry_unix": 1789432620,
+      "entry_et": "2026-09-14T20:37:00-04:00",
+      "exit_et": "2026-09-14T23:57:00-04:00",
+      "recorded_pnl_usd": -1025.54,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6). If the jump was 294 points or less, a trade at 20:51 takes its place."
+    },
+    {
+      "leg": "ENGUQ_309_C15",
+      "entry_unix": 1789432620,
+      "entry_et": "2026-09-14T20:37:00-04:00",
+      "exit_et": "2026-09-14T23:57:00-04:00",
+      "recorded_pnl_usd": -1025.54,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6). If the jump was 294 points or less, a trade at 20:51 takes its place."
+    },
+    {
+      "leg": "ENGUQ_309_CD",
+      "entry_unix": 1789432620,
+      "entry_et": "2026-09-14T20:37:00-04:00",
+      "exit_et": "2026-09-14T23:57:00-04:00",
+      "recorded_pnl_usd": -1025.54,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6). If the jump was 294 points or less, a trade at 20:51 takes its place."
+    },
+    {
+      "leg": "ENGUQ_309_CDE",
+      "entry_unix": 1789432620,
+      "entry_et": "2026-09-14T20:37:00-04:00",
+      "exit_et": "2026-09-14T23:57:00-04:00",
+      "recorded_pnl_usd": -1025.54,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6). If the jump was 294 points or less, a trade at 20:51 takes its place."
+    },
+    {
+      "leg": "ENGUQ_309_CDE2",
+      "entry_unix": 1789432620,
+      "entry_et": "2026-09-14T20:37:00-04:00",
+      "exit_et": "2026-09-14T23:57:00-04:00",
+      "recorded_pnl_usd": -1025.54,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6). If the jump was 294 points or less, a trade at 20:51 takes its place."
+    },
+    {
+      "leg": "ENGUQ_309_K",
+      "entry_unix": 1789432620,
+      "entry_et": "2026-09-14T20:37:00-04:00",
+      "exit_et": "2026-09-14T23:57:00-04:00",
+      "recorded_pnl_usd": -1025.54,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6). If the jump was 294 points or less, a trade at 20:51 takes its place."
+    },
+    {
+      "leg": "ENGUQ_309_K9",
+      "entry_unix": 1789432620,
+      "entry_et": "2026-09-14T20:37:00-04:00",
+      "exit_et": "2026-09-14T23:57:00-04:00",
+      "recorded_pnl_usd": -1025.54,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6). If the jump was 294 points or less, a trade at 20:51 takes its place."
+    },
+    {
+      "leg": "ENGUQ_L50",
+      "entry_unix": 1789450440,
+      "entry_et": "2026-09-15T01:34:00-04:00",
+      "exit_et": "2026-09-15T02:55:00-04:00",
+      "recorded_pnl_usd": -10.66,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out."
+    },
+    {
+      "leg": "ENGUQ_309",
+      "entry_unix": 1789451580,
+      "entry_et": "2026-09-15T01:53:00-04:00",
+      "exit_et": "2026-09-15T04:01:00-04:00",
+      "recorded_pnl_usd": -2297.49,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6)."
+    },
+    {
+      "leg": "ENGUQ_309_C15",
+      "entry_unix": 1789451580,
+      "entry_et": "2026-09-15T01:53:00-04:00",
+      "exit_et": "2026-09-15T04:01:00-04:00",
+      "recorded_pnl_usd": -2297.49,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6)."
+    },
+    {
+      "leg": "ENGUQ_309_CD",
+      "entry_unix": 1789451580,
+      "entry_et": "2026-09-15T01:53:00-04:00",
+      "exit_et": "2026-09-15T04:01:00-04:00",
+      "recorded_pnl_usd": -2297.49,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6)."
+    },
+    {
+      "leg": "ENGUQ_309_CDE",
+      "entry_unix": 1789451580,
+      "entry_et": "2026-09-15T01:53:00-04:00",
+      "exit_et": "2026-09-15T04:01:00-04:00",
+      "recorded_pnl_usd": -2297.49,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6)."
+    },
+    {
+      "leg": "ENGUQ_309_CDE2",
+      "entry_unix": 1789451580,
+      "entry_et": "2026-09-15T01:53:00-04:00",
+      "exit_et": "2026-09-15T04:01:00-04:00",
+      "recorded_pnl_usd": -2297.49,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6)."
+    },
+    {
+      "leg": "ENGUQ_309_K",
+      "entry_unix": 1789451580,
+      "entry_et": "2026-09-15T01:53:00-04:00",
+      "exit_et": "2026-09-15T04:01:00-04:00",
+      "recorded_pnl_usd": -2297.49,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6)."
+    },
+    {
+      "leg": "ENGUQ_309_K9",
+      "entry_unix": 1789451580,
+      "entry_et": "2026-09-15T01:53:00-04:00",
+      "exit_et": "2026-09-15T04:01:00-04:00",
+      "recorded_pnl_usd": -2297.49,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6)."
+    },
+    {
+      "leg": "ENGUQ_L50",
+      "entry_unix": 1789457100,
+      "entry_et": "2026-09-15T03:25:00-04:00",
+      "exit_et": "2026-09-15T03:52:00-04:00",
+      "recorded_pnl_usd": -1274.93,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out."
+    },
+    {
+      "leg": "ENGUQ_L50",
+      "entry_unix": 1789465920,
+      "entry_et": "2026-09-15T05:52:00-04:00",
+      "exit_et": "2026-09-15T10:21:00-04:00",
+      "recorded_pnl_usd": -10.66,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out."
+    },
+    {
+      "leg": "ENGUQ_ER",
+      "entry_unix": 1789466400,
+      "entry_et": "2026-09-15T06:00:00-04:00",
+      "exit_et": "2026-09-15T10:51:00-04:00",
+      "recorded_pnl_usd": -2370.66,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out."
+    },
+    {
+      "leg": "ENGUQ_309",
+      "entry_unix": 1789466460,
+      "entry_et": "2026-09-15T06:01:00-04:00",
+      "exit_et": "2026-09-16T14:56:00-04:00",
+      "recorded_pnl_usd": -1532.13,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6)."
+    },
+    {
+      "leg": "ENGUQ_309_C15",
+      "entry_unix": 1789466460,
+      "entry_et": "2026-09-15T06:01:00-04:00",
+      "exit_et": "2026-09-16T14:56:00-04:00",
+      "recorded_pnl_usd": -1532.13,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6)."
+    },
+    {
+      "leg": "ENGUQ_309_CD",
+      "entry_unix": 1789466460,
+      "entry_et": "2026-09-15T06:01:00-04:00",
+      "exit_et": "2026-09-16T14:56:00-04:00",
+      "recorded_pnl_usd": -1532.13,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6)."
+    },
+    {
+      "leg": "ENGUQ_309_CDE",
+      "entry_unix": 1789466460,
+      "entry_et": "2026-09-15T06:01:00-04:00",
+      "exit_et": "2026-09-16T14:56:00-04:00",
+      "recorded_pnl_usd": -1532.13,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6)."
+    },
+    {
+      "leg": "ENGUQ_309_CDE2",
+      "entry_unix": 1789466460,
+      "entry_et": "2026-09-15T06:01:00-04:00",
+      "exit_et": "2026-09-16T14:56:00-04:00",
+      "recorded_pnl_usd": -1532.13,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6)."
+    },
+    {
+      "leg": "ENGUQ_309_K",
+      "entry_unix": 1789466460,
+      "entry_et": "2026-09-15T06:01:00-04:00",
+      "exit_et": "2026-09-16T14:56:00-04:00",
+      "recorded_pnl_usd": -1532.13,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6)."
+    },
+    {
+      "leg": "ENGUQ_309_K9",
+      "entry_unix": 1789466460,
+      "entry_et": "2026-09-15T06:01:00-04:00",
+      "exit_et": "2026-09-16T14:56:00-04:00",
+      "recorded_pnl_usd": -1532.13,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6)."
+    },
+    {
+      "leg": "ENGUQ_L50",
+      "entry_unix": 1789527900,
+      "entry_et": "2026-09-15T23:05:00-04:00",
+      "exit_et": "2026-09-16T14:34:00-04:00",
+      "recorded_pnl_usd": 1374.32,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out."
+    },
+    {
+      "leg": "ENGUQ_ER",
+      "entry_unix": 1789527960,
+      "entry_et": "2026-09-15T23:06:00-04:00",
+      "exit_et": "2026-09-16T14:35:00-04:00",
+      "recorded_pnl_usd": 969.34,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out."
+    },
+    {
+      "leg": "ORB_R6",
+      "entry_unix": 1789572000,
+      "entry_et": "2026-09-16T11:20:00-04:00",
+      "exit_et": "2026-09-16T14:30:00-04:00",
+      "recorded_pnl_usd": -2410.66,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. ORB's volatility filter read the jump as a wide day and let this trade through."
+    },
+    {
+      "leg": "ORB_R6_C15",
+      "entry_unix": 1789572000,
+      "entry_et": "2026-09-16T11:20:00-04:00",
+      "exit_et": "2026-09-16T14:30:00-04:00",
+      "recorded_pnl_usd": -2410.66,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. ORB's volatility filter read the jump as a wide day and let this trade through."
+    },
+    {
+      "leg": "ORB_R6_C15F",
+      "entry_unix": 1789572000,
+      "entry_et": "2026-09-16T11:20:00-04:00",
+      "exit_et": "2026-09-16T14:30:00-04:00",
+      "recorded_pnl_usd": -2410.66,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. ORB's volatility filter read the jump as a wide day and let this trade through."
+    },
+    {
+      "leg": "ORB_R6_C15FE",
+      "entry_unix": 1789572000,
+      "entry_et": "2026-09-16T11:20:00-04:00",
+      "exit_et": "2026-09-16T14:30:00-04:00",
+      "recorded_pnl_usd": -1205.33,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. ORB's volatility filter read the jump as a wide day and let this trade through."
+    },
+    {
+      "leg": "ENGUQ_309",
+      "entry_unix": 1790313240,
+      "entry_et": "2026-09-25T01:14:00-04:00",
+      "exit_et": "2026-09-25T08:43:00-04:00",
+      "recorded_pnl_usd": 1747.19,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6). The signal is real, but without the jump the leg was still in its trade of 16 Sept 18:49."
+    },
+    {
+      "leg": "ENGUQ_309_C15",
+      "entry_unix": 1790313240,
+      "entry_et": "2026-09-25T01:14:00-04:00",
+      "exit_et": "2026-09-25T08:43:00-04:00",
+      "recorded_pnl_usd": 1747.19,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6). The signal is real, but without the jump the leg was still in its trade of 16 Sept 18:49."
+    },
+    {
+      "leg": "ENGUQ_309_CD",
+      "entry_unix": 1790313240,
+      "entry_et": "2026-09-25T01:14:00-04:00",
+      "exit_et": "2026-09-25T08:43:00-04:00",
+      "recorded_pnl_usd": 1747.19,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6). The signal is real, but without the jump the leg was still in its trade of 16 Sept 18:49."
+    },
+    {
+      "leg": "ENGUQ_309_CDE",
+      "entry_unix": 1790313240,
+      "entry_et": "2026-09-25T01:14:00-04:00",
+      "exit_et": "2026-09-25T08:43:00-04:00",
+      "recorded_pnl_usd": 1747.19,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6). The signal is real, but without the jump the leg was still in its trade of 16 Sept 18:49."
+    },
+    {
+      "leg": "ENGUQ_309_CDE2",
+      "entry_unix": 1790313240,
+      "entry_et": "2026-09-25T01:14:00-04:00",
+      "exit_et": "2026-09-25T08:43:00-04:00",
+      "recorded_pnl_usd": 1747.19,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6). The signal is real, but without the jump the leg was still in its trade of 16 Sept 18:49."
+    },
+    {
+      "leg": "ENGUQ_309_K",
+      "entry_unix": 1790313240,
+      "entry_et": "2026-09-25T01:14:00-04:00",
+      "exit_et": "2026-09-25T08:43:00-04:00",
+      "recorded_pnl_usd": 1747.19,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6). The signal is real, but without the jump the leg was still in its trade of 16 Sept 18:49."
+    },
+    {
+      "leg": "ENGUQ_309_K9",
+      "entry_unix": 1790313240,
+      "entry_et": "2026-09-25T01:14:00-04:00",
+      "exit_et": "2026-09-25T08:43:00-04:00",
+      "recorded_pnl_usd": 1747.19,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6). The signal is real, but without the jump the leg was still in its trade of 16 Sept 18:49."
+    },
+    {
+      "leg": "ENGUQ_309",
+      "entry_unix": 1790350440,
+      "entry_et": "2026-09-25T11:34:00-04:00",
+      "exit_et": "2026-09-28T01:39:00-04:00",
+      "recorded_pnl_usd": -4135.58,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6). The signal is real, but without the jump the leg was still in its trade of 16 Sept 18:49."
+    },
+    {
+      "leg": "ENGUQ_309_C15",
+      "entry_unix": 1790350440,
+      "entry_et": "2026-09-25T11:34:00-04:00",
+      "exit_et": "2026-09-28T01:39:00-04:00",
+      "recorded_pnl_usd": -4135.58,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6). The signal is real, but without the jump the leg was still in its trade of 16 Sept 18:49."
+    },
+    {
+      "leg": "ENGUQ_309_CD",
+      "entry_unix": 1790350440,
+      "entry_et": "2026-09-25T11:34:00-04:00",
+      "exit_et": "2026-09-28T01:39:00-04:00",
+      "recorded_pnl_usd": -4135.58,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6). The signal is real, but without the jump the leg was still in its trade of 16 Sept 18:49."
+    },
+    {
+      "leg": "ENGUQ_309_CDE",
+      "entry_unix": 1790350440,
+      "entry_et": "2026-09-25T11:34:00-04:00",
+      "exit_et": "2026-09-28T01:39:00-04:00",
+      "recorded_pnl_usd": -4135.58,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6). The signal is real, but without the jump the leg was still in its trade of 16 Sept 18:49."
+    },
+    {
+      "leg": "ENGUQ_309_CDE2",
+      "entry_unix": 1790350440,
+      "entry_et": "2026-09-25T11:34:00-04:00",
+      "exit_et": "2026-09-28T01:39:00-04:00",
+      "recorded_pnl_usd": -4135.58,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6). The signal is real, but without the jump the leg was still in its trade of 16 Sept 18:49."
+    },
+    {
+      "leg": "ENGUQ_309_K",
+      "entry_unix": 1790350440,
+      "entry_et": "2026-09-25T11:34:00-04:00",
+      "exit_et": "2026-09-28T01:39:00-04:00",
+      "recorded_pnl_usd": -4135.58,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6). The signal is real, but without the jump the leg was still in its trade of 16 Sept 18:49."
+    },
+    {
+      "leg": "ENGUQ_309_K9",
+      "entry_unix": 1790350440,
+      "entry_et": "2026-09-25T11:34:00-04:00",
+      "exit_et": "2026-09-28T01:39:00-04:00",
+      "recorded_pnl_usd": -4135.58,
+      "reason": "2026-09 contract switch: this trade exists only because the raw price tape jumped +296.50 points on 14 Sept 11:30 ET; it is gone when the jump is taken out. For #309 from 14 to 28 Sept read the clean replay (+817.8 points a leg), not the records without the marks (+1,191.6). The signal is real, but without the jump the leg was still in its trade of 16 Sept 18:49."
+    }
+  ],
+  "cleared": [
+    {
+      "leg": "ORB",
+      "entry_unix": 1789566300,
+      "entry_et": "2026-09-16T09:45:00-04:00",
+      "exit_et": "2026-09-16T14:30:00-04:00",
+      "recorded_pnl_usd": -1930.66,
+      "note": "A real trade, counted again since 27 December 2026: it was marked as made by the contract switch of 14 Sept, but without the jump it still stands 1.4 to 2.7 % above its limit."
+    }
+  ],
+  "sizes": [
+    {
+      "leg": "NOISE_SBS_V90_K11",
+      "entry_unix": 1792158000,
+      "entry_et": "2026-10-16T09:40:00-04:00",
+      "exit_et": "2026-10-16T10:40:00-04:00",
+      "recorded_pnl_usd": -935.24,
+      "size_was": 2.25,
+      "size": 1.5,
+      "note": "Size corrected from 2.25 to 1.5 on 27 December 2026: the 1% risk rule had read the contract switch of 14 September as a market move."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K12",
+      "entry_unix": 1792158000,
+      "entry_et": "2026-10-16T09:40:00-04:00",
+      "exit_et": "2026-10-16T10:40:00-04:00",
+      "recorded_pnl_usd": -935.24,
+      "size_was": 2.25,
+      "size": 1.5,
+      "note": "Size corrected from 2.25 to 1.5 on 27 December 2026: the 1% risk rule had read the contract switch of 14 September as a market move."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K8",
+      "entry_unix": 1792158000,
+      "entry_et": "2026-10-16T09:40:00-04:00",
+      "exit_et": "2026-10-16T10:40:00-04:00",
+      "recorded_pnl_usd": -623.49,
+      "size_was": 1.5,
+      "size": 1.0,
+      "note": "Size corrected from 1.5 to 1 on 27 December 2026: the 1% risk rule had read the contract switch of 14 September as a market move."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K9",
+      "entry_unix": 1792158000,
+      "entry_et": "2026-10-16T09:40:00-04:00",
+      "exit_et": "2026-10-16T10:40:00-04:00",
+      "recorded_pnl_usd": -623.49,
+      "size_was": 1.5,
+      "size": 1.0,
+      "note": "Size corrected from 1.5 to 1 on 27 December 2026: the 1% risk rule had read the contract switch of 14 September as a market move."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K11",
+      "entry_unix": 1792162500,
+      "entry_et": "2026-10-16T10:55:00-04:00",
+      "exit_et": "2026-10-16T15:55:00-04:00",
+      "recorded_pnl_usd": 10497.83,
+      "size_was": 1.1399,
+      "size": 1.5,
+      "note": "Size corrected from 1.14 to 1.5 on 27 December 2026: the 1% risk rule had read the contract switch of 14 September as a market move."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K12",
+      "entry_unix": 1792162500,
+      "entry_et": "2026-10-16T10:55:00-04:00",
+      "exit_et": "2026-10-16T15:55:00-04:00",
+      "recorded_pnl_usd": 10497.83,
+      "size_was": 1.1399,
+      "size": 1.5,
+      "note": "Size corrected from 1.14 to 1.5 on 27 December 2026: the 1% risk rule had read the contract switch of 14 September as a market move."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K8",
+      "entry_unix": 1792162500,
+      "entry_et": "2026-10-16T10:55:00-04:00",
+      "exit_et": "2026-10-16T15:55:00-04:00",
+      "recorded_pnl_usd": 6998.55,
+      "size_was": 0.7599,
+      "size": 1.0,
+      "note": "Size corrected from 0.76 to 1 on 27 December 2026: the 1% risk rule had read the contract switch of 14 September as a market move."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K9",
+      "entry_unix": 1792162500,
+      "entry_et": "2026-10-16T10:55:00-04:00",
+      "exit_et": "2026-10-16T15:55:00-04:00",
+      "recorded_pnl_usd": 6998.55,
+      "size_was": 0.7599,
+      "size": 1.0,
+      "note": "Size corrected from 0.76 to 1 on 27 December 2026: the 1% risk rule had read the contract switch of 14 September as a market move."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K11",
+      "entry_unix": 1792766400,
+      "entry_et": "2026-10-23T10:40:00-04:00",
+      "exit_et": "2026-10-23T13:15:00-04:00",
+      "recorded_pnl_usd": -2121.72,
+      "size_was": 2.2318,
+      "size": 1.5,
+      "note": "Size corrected from 2.23 to 1.5 on 27 December 2026: the 1% risk rule had read the contract switch of 14 September as a market move."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K12",
+      "entry_unix": 1792766400,
+      "entry_et": "2026-10-23T10:40:00-04:00",
+      "exit_et": "2026-10-23T13:15:00-04:00",
+      "recorded_pnl_usd": -2121.72,
+      "size_was": 2.2318,
+      "size": 1.5,
+      "note": "Size corrected from 2.23 to 1.5 on 27 December 2026: the 1% risk rule had read the contract switch of 14 September as a market move."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K7",
+      "entry_unix": 1792766400,
+      "entry_et": "2026-10-23T10:40:00-04:00",
+      "exit_et": "2026-10-23T13:15:00-04:00",
+      "recorded_pnl_usd": -1182.57,
+      "size_was": 1.2439,
+      "size": 1.0,
+      "note": "Size corrected from 1.24 to 1 on 27 December 2026: the 1% risk rule had read the contract switch of 14 September as a market move."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K8",
+      "entry_unix": 1792766400,
+      "entry_et": "2026-10-23T10:40:00-04:00",
+      "exit_et": "2026-10-23T13:15:00-04:00",
+      "recorded_pnl_usd": -1414.48,
+      "size_was": 1.4879,
+      "size": 1.0,
+      "note": "Size corrected from 1.49 to 1 on 27 December 2026: the 1% risk rule had read the contract switch of 14 September as a market move."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K9",
+      "entry_unix": 1792766400,
+      "entry_et": "2026-10-23T10:40:00-04:00",
+      "exit_et": "2026-10-23T13:15:00-04:00",
+      "recorded_pnl_usd": -1414.48,
+      "size_was": 1.4879,
+      "size": 1.0,
+      "note": "Size corrected from 1.49 to 1 on 27 December 2026: the 1% risk rule had read the contract switch of 14 September as a market move."
+    },
+    {
+      "leg": "ORB_R6_C15",
+      "entry_unix": 1797446700,
+      "entry_et": "2026-12-16T13:45:00-05:00",
+      "exit_et": "2026-12-16T15:55:00-05:00",
+      "recorded_pnl_usd": -705.99,
+      "size_was": 1.5,
+      "size": 1.0,
+      "note": "Size corrected from 1.5 to 1 on 27 December 2026: the 1% risk rule had read the contract switch of 14 December as a market move."
+    },
+    {
+      "leg": "ORB_R6_C15F",
+      "entry_unix": 1797446700,
+      "entry_et": "2026-12-16T13:45:00-05:00",
+      "exit_et": "2026-12-16T15:55:00-05:00",
+      "recorded_pnl_usd": -705.99,
+      "size_was": 1.5,
+      "size": 1.0,
+      "note": "Size corrected from 1.5 to 1 on 27 December 2026: the 1% risk rule had read the contract switch of 14 December as a market move."
+    },
+    {
+      "leg": "ORB_R6_C15FE",
+      "entry_unix": 1797446700,
+      "entry_et": "2026-12-16T13:45:00-05:00",
+      "exit_et": "2026-12-16T15:55:00-05:00",
+      "recorded_pnl_usd": -705.99,
+      "size_was": 1.5,
+      "size": 1.0,
+      "note": "Size corrected from 1.5 to 1 on 27 December 2026: the 1% risk rule had read the contract switch of 14 December as a market move."
+    },
+    {
+      "leg": "NOISE_422",
+      "entry_unix": 1797452400,
+      "entry_et": "2026-12-16T15:20:00-05:00",
+      "exit_et": "2026-12-16T15:55:00-05:00",
+      "recorded_pnl_usd": -3501.16,
+      "size_was": 1.75,
+      "size": 1.0,
+      "note": "Size corrected from 1.75 to 1 on 27 December 2026: the 1% risk rule had read the contract switch of 14 December as a market move."
+    },
+    {
+      "leg": "NOISE_SBS_V90_C15",
+      "entry_unix": 1797452400,
+      "entry_et": "2026-12-16T15:20:00-05:00",
+      "exit_et": "2026-12-16T15:55:00-05:00",
+      "recorded_pnl_usd": -3000.99,
+      "size_was": 1.5,
+      "size": 1.0,
+      "note": "Size corrected from 1.5 to 1 on 27 December 2026: the 1% risk rule had read the contract switch of 14 December as a market move."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K11",
+      "entry_unix": 1797452400,
+      "entry_et": "2026-12-16T15:20:00-05:00",
+      "exit_et": "2026-12-16T15:55:00-05:00",
+      "recorded_pnl_usd": -3000.99,
+      "size_was": 1.5,
+      "size": 1.0,
+      "note": "Size corrected from 1.5 to 1 on 27 December 2026: the 1% risk rule had read the contract switch of 14 December as a market move."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K12",
+      "entry_unix": 1797452400,
+      "entry_et": "2026-12-16T15:20:00-05:00",
+      "exit_et": "2026-12-16T15:55:00-05:00",
+      "recorded_pnl_usd": -3000.99,
+      "size_was": 1.5,
+      "size": 1.0,
+      "note": "Size corrected from 1.5 to 1 on 27 December 2026: the 1% risk rule had read the contract switch of 14 December as a market move."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K9",
+      "entry_unix": 1797452400,
+      "entry_et": "2026-12-16T15:20:00-05:00",
+      "exit_et": "2026-12-16T15:55:00-05:00",
+      "recorded_pnl_usd": -3000.99,
+      "size_was": 1.5,
+      "size": 1.0,
+      "note": "Size corrected from 1.5 to 1 on 27 December 2026: the 1% risk rule had read the contract switch of 14 December as a market move."
+    },
+    {
+      "leg": "NOISE_SBS_V90_C15",
+      "entry_unix": 1797518400,
+      "entry_et": "2026-12-17T09:40:00-05:00",
+      "exit_et": "2026-12-17T15:55:00-05:00",
+      "recorded_pnl_usd": 16304.01,
+      "size_was": 1.5,
+      "size": 1.0,
+      "note": "Size corrected from 1.5 to 1 on 27 December 2026: the 1% risk rule had read the contract switch of 14 December as a market move."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K11",
+      "entry_unix": 1797518400,
+      "entry_et": "2026-12-17T09:40:00-05:00",
+      "exit_et": "2026-12-17T15:55:00-05:00",
+      "recorded_pnl_usd": 16304.01,
+      "size_was": 1.5,
+      "size": 1.0,
+      "note": "Size corrected from 1.5 to 1 on 27 December 2026: the 1% risk rule had read the contract switch of 14 December as a market move."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K12",
+      "entry_unix": 1797518400,
+      "entry_et": "2026-12-17T09:40:00-05:00",
+      "exit_et": "2026-12-17T15:55:00-05:00",
+      "recorded_pnl_usd": 16304.01,
+      "size_was": 1.5,
+      "size": 1.0,
+      "note": "Size corrected from 1.5 to 1 on 27 December 2026: the 1% risk rule had read the contract switch of 14 December as a market move."
+    },
+    {
+      "leg": "NOISE_SBS_V90_K9",
+      "entry_unix": 1797518400,
+      "entry_et": "2026-12-17T09:40:00-05:00",
+      "exit_et": "2026-12-17T15:55:00-05:00",
+      "recorded_pnl_usd": 16304.01,
+      "size_was": 1.5,
+      "size": 1.0,
+      "note": "Size corrected from 1.5 to 1 on 27 December 2026: the 1% risk rule had read the contract switch of 14 December as a market move."
+    },
+    {
+      "leg": "ORB_R6_C15",
+      "entry_unix": 1797518700,
+      "entry_et": "2026-12-17T09:45:00-05:00",
+      "exit_et": "2026-12-17T15:55:00-05:00",
+      "recorded_pnl_usd": 13169.01,
+      "size_was": 1.5,
+      "size": 1.0,
+      "note": "Size corrected from 1.5 to 1 on 27 December 2026: the 1% risk rule had read the contract switch of 14 December as a market move."
+    },
+    {
+      "leg": "ORB_R6_C15F",
+      "entry_unix": 1797518700,
+      "entry_et": "2026-12-17T09:45:00-05:00",
+      "exit_et": "2026-12-17T15:55:00-05:00",
+      "recorded_pnl_usd": 13169.01,
+      "size_was": 1.5,
+      "size": 1.0,
+      "note": "Size corrected from 1.5 to 1 on 27 December 2026: the 1% risk rule had read the contract switch of 14 December as a market move."
+    },
+    {
+      "leg": "ORB_R6_C15FE",
+      "entry_unix": 1797518700,
+      "entry_et": "2026-12-17T09:45:00-05:00",
+      "exit_et": "2026-12-17T15:55:00-05:00",
+      "recorded_pnl_usd": 13169.01,
+      "size_was": 1.5,
+      "size": 1.0,
+      "note": "Size corrected from 1.5 to 1 on 27 December 2026: the 1% risk rule had read the contract switch of 14 December as a market move."
     }
   ]
 }

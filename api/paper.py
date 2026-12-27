@@ -55,7 +55,7 @@ ROLL_ARTIFACTS_PATH = os.path.join(
     "tools", "data", "paper_roll_artifacts.json")
 
 
-def _load_roll_artifacts(path=None):
+def _load_roll_artifacts(path=None, part="entries"):
     """{(leg, entry_unix): entry-dict} from the committed roll-splice flag list.
 
     Matched purely on (leg, entry_unix) -- NOT on recorded_pnl_usd -- so the mark stays
@@ -66,7 +66,7 @@ def _load_roll_artifacts(path=None):
     try:
         with open(path or ROLL_ARTIFACTS_PATH, "r", encoding="utf-8") as f:
             data = json.load(f)
-        for e in data.get("entries") or []:
+        for e in data.get(part) or []:
             leg, eu = e.get("leg"), e.get("entry_unix")
             if leg is not None and eu is not None:
                 out[(leg, int(eu))] = e
@@ -78,6 +78,25 @@ def _load_roll_artifacts(path=None):
 # Loaded once at import time, same as every other static config in this file -- a
 # runner restart is what picks up an edit, exactly like every other constant here.
 ROLL_ARTIFACTS = _load_roll_artifacts()
+# Same file, two more lists (owner yes to question 24, 2026-12-27). "cleared": a trade that LOST its mark; the doc is
+# written with merge=True, so dropping the entry alone would leave the old mark standing. "sizes": trades whose
+# 1% risk size had read a contract switch as a market move; the nightly replay makes the wrong size again every time.
+ROLL_CLEARED = _load_roll_artifacts(part="cleared")
+SIZE_FIXES = _load_roll_artifacts(part="sizes")
+
+
+def _with_size_fixes(key, trades):
+    """The leg's trades with the corrected sizes of SIZE_FIXES. Points stay, dollars follow the size. The input is not
+    changed; a trade that is not on the list comes back as the same object."""
+    out = []
+    for t in trades:
+        fix = SIZE_FIXES.get((key, int(t["entry_dt"].timestamp())))
+        size = float(t.get("size") or 0.0)
+        if fix and size > 0:
+            new = float(fix["size"])
+            t = dict(t, size=new, pnl_usd=float(t["pnl_usd"]) * new / size)
+        out.append(t)
+    return out
 
 # MANUAL EXITS (2026-10-09, MANAGER #135). When the live NinjaTrader trade behind a shadow row was closed
 # by a person rather than by the strategy (10-08: a feed flap disabled NOISE, its short missed the 15:55 ET
@@ -2994,6 +3013,7 @@ def _run_one_uid(q, uid, target_date, *, dry_run=False, only_legs=None):
         nothing differs except the one thing under test.
         """
         nonlocal batch, pending
+        trades = _with_size_fixes(key, trades)
         trade_ids = []
         todays_trades = []      # the trade dicts behind trade_ids, for Layer 3
         # EXIT-DAY MONEY (owner GO 2026-10-02, api/paper_exitday.py): the day's pnl is the trades that
@@ -3070,6 +3090,13 @@ def _run_one_uid(q, uid, target_date, *, dry_run=False, only_legs=None):
                 if _art:
                     doc["roll_artifact"] = True
                     doc["roll_note"] = _art.get("reason") or "2026-09 contract roll splice (ROLL_AUDIT 4.5.4)"
+                _clr = ROLL_CLEARED.get((key, entry_unix))
+                if _clr and not _art:
+                    doc["roll_artifact"], doc["roll_note"] = False, None
+                    doc["switch_note"] = _clr.get("note")
+                _fix = SIZE_FIXES.get((key, entry_unix))
+                if _fix:
+                    doc["size_was"], doc["switch_note"] = _fix.get("size_was"), _fix.get("note")
                 _man = MANUAL_EXITS.get((key, entry_unix))
                 if _man:
                     doc["manual_exit"] = _man.get("note") or "closed by hand in NinjaTrader"
