@@ -68,7 +68,7 @@ BOOK_LEG_CLASS = {
     "PICK6":    {"cls": "shadow", "max": "SHADOW", "exec_leg": None, "reason": "PICK6 #511 left every book 12-20 (real entry cost 2.15 bp a name, tested 0.69); as-if record only, its Webull paper trading runs on its own (board 327)", "gate": None, "feed": None},
     "OPUS86a":  {"cls": "gated", "max": "PAPER", "exec_leg": None, "reason": "gated: PICK6 probe + restart hook must-fix", "gate": "pick6", "feed": None},
     "GLDNIGHT": {"cls": "shadow_only", "max": "SHADOW", "exec_leg": None, "reason": "no GLD executor - owner: skip", "gate": None, "feed": None},
-    "TTMx3":    {"cls": "grey", "max": "OFF", "exec_leg": None, "reason": "ES futures, paper runs on NinjaTrader, not Webull", "gate": None, "feed": None},
+    "TTMx3":    {"cls": "grey", "max": "OFF", "exec_leg": None, "reason": "ES futures, paper only: worked out on the PC, no orders", "gate": None, "feed": None},
     "OPUS55a":  {"cls": "grey", "max": "OFF", "exec_leg": None, "reason": _NQ, "gate": None, "feed": None},
     "OPUS107a": {"cls": "grey", "max": "OFF", "exec_leg": None, "reason": _NQ, "gate": None, "feed": None},
     "TTIBS300": {"cls": "grey", "max": "OFF", "exec_leg": None, "reason": _NQ, "gate": None, "feed": None},
