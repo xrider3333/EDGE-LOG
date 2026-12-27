@@ -523,8 +523,10 @@ setting the verdicts aside, the book's r25 cells were never validated (the run #
 pre-registered before these ran).
 
 **These are not noise cells, and that is what makes the result interesting.** Every leg shows a
-statistically significant in-sample edge: t = 2.41 to 5.57, all p < 0.02, `causal` returns "entry
-timing carries real signal" on all six, and `plateau` returns HIGH GROUND on all six. What they do
+statistically significant in-sample edge: t = 2.41 to 5.57, all p < 0.02, and `plateau` returns HIGH
+GROUND on all six. (Corrected 2026-12-27: `causal` had said "entry timing carries real signal" on all
+six because it compared dollars with points. The real figures for #354 to #359 are 85.1, 93.5, 87.9,
+93.5, 98.1 and 47.4 %, so it holds for #358 only. The FAIL verdicts stay.) What they do
 not do is survive being re-fitted forward. High in-sample significance, a real plateau, and
 walk-forward efficiency near 0.1 is the textbook signature of an edge that does not generalise.
 
