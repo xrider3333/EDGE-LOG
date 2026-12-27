@@ -104,3 +104,8 @@ meanwhile does not ring for an older crossing. Holidays: `T.todayCmd` gives the 
 `T.lateFrames()` clicks a study, the volume study, undo or Go to and closes / reopens the window 0 or 12 ms later (17 checks): nothing left
 over may run into the new window, and the emptied redraw queue must be gone (it kept the next trade from being entered in place). Found
 12-27 by `wsHop`. The stand-in 1s file (mk1s.py) now carries the newest full day; run it before a pass.
+
+## Best and worst price of a trade (exc.js, step exc)
+
+`T.excStep()` opens ten trades the way the ledger does and compares MFE / MAE on 1m, 5m, 15m, 30m and 1h, ADJ on and off, with the minute
+bars themselves (60 checks). Found 12-27 by hand: a chart of 5 minutes and up read them from 5-minute rows, wrong on 5 of 7 trades.

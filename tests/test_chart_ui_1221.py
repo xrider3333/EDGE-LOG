@@ -470,7 +470,7 @@ def test_replay_hides_later_stop_moves_and_the_result():
     assert "if(!i)return true;" in fn and "return t==null||t<P.rT;" in fn        # the first rung is known at the entry
     assert "{target_px:t[0].px}" in fn                                            # target_px is where it ended up, not where it began
     assert "mcRtMk(P,T.src0.marks(MC.T.x,P.days))" in HTML                        # the day marks are kept per trade object, not per copy
-    assert "excursion(xs,P.rT==null?P.M:mcRtCut(P.sym,P.M,P.rowSec,P.rT),null,n)" in HTML
+    assert "excursion(xs,P.rT==null?M:mcRtCut(P.sym,M,M===P.M?P.rowSec:60,P.rT),null,n)" in HTML
     j = HTML.index("const mcTBar=()=>{")
     bar = HTML[j:HTML.index("const mcTStep=", j)]
     assert "x=mcRtTr({rT:rT},T.x)" in bar and "not entered yet" in bar
@@ -526,3 +526,13 @@ def test_a_hidden_chart_does_not_ring_for_a_crossing_older_than_the_alert():
 
 def test_a_swapped_full_size_chart_keeps_its_empty_room():
     assert "mcRange(P,q.from+k,q.to+k,{n:q.n,from:q.from,to:q.to});},80);" in HTML
+
+
+def test_best_and_worst_price_of_a_trade_come_from_minute_bars_on_every_size():
+    """12-27: a chart of 5 minutes and up holds 5-minute rows; they missed the start of the trade and counted prices after the exit."""
+    i = HTML.index("const mcTMin=P=>")
+    f = HTML[i:HTML.index("const mcTPrep=P=>", i)]
+    assert "(P.rowSec||60)>60" in f and "browseSrc(P.sym,'1m')" in f
+    assert "baSet(z.D,baOn())" in f                  # ADJ on / off like the candles
+    assert "if(z.no)return P.M;if(!z.D)return null;" in f   # a market without minute bars keeps its rows; nothing is shown while they load
+    assert "const M=mcTMin(P);" in HTML
