@@ -151,6 +151,14 @@ def daily_from_trades(exit_days, usd, span_from, span_to):
     return {"d": ds, "p": [round(acc.get(d, 0.0), 2) for d in ds], "n": [cnt.get(d, 0) for d in ds]}
 
 
+def file_sizes(om):
+    """The size a strategy file reports for each of its trades. Most files call it `trade_sizes`; ENGUQ_1M_ETH_VS_1_0
+    (run #556) calls it `sizes`, and a list made from it showed 1 contract on every trade."""
+    om = om or {}
+    zs = om.get("trade_sizes")
+    return zs if zs is not None else om.get("sizes")
+
+
 def risk_from_levels(levels, n_trades, entry_bars=None):
     """Initial risk (points) per trade from a strategy's return_levels rows, or None when they do not line up.
     A warm replay trims trades that entered before the stretch but may leave `levels` whole, so a longer levels
@@ -727,7 +735,7 @@ def _trades_from(raw, index, eth, levels, basis=None, tally=None):
     n = len(index)
     for fb, om in raw:
         tl = list((om or {}).get("trades") or [])
-        sizes = (om or {}).get("trade_sizes")
+        sizes = file_sizes(om)
         rk = risk_from_levels((om or {}).get("levels"), len(tl), [t[0] for t in tl]) if levels else None
         if isinstance(sizes, list) and len(sizes) > len(tl) and rk is not None and len((om or {}).get("levels") or []) \
                 == len(sizes):

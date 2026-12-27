@@ -382,7 +382,7 @@ def build_lb(doc, log=_say, fwd=False):
             ends.append(str(idx[n - 1].date()) if n else "?")
             continue
         raw = [t for t in ((full or {}).get("trades") or []) if len(t) >= 3]
-        sizes = (full or {}).get("trade_sizes")
+        sizes = T.file_sizes(full)
         sizes = sizes if isinstance(sizes, list) and len(sizes) == len(raw) else None
         lbk = sorted([k for k, t in enumerate(raw) if le <= int(t[0]) < fe], key=lambda k: int(raw[k][0]))
         cutk = [k for k in lbk if int(raw[k][1]) >= fe]          # fwd only: LB trades the run's date_to closed early
@@ -421,7 +421,7 @@ def build_lb(doc, log=_say, fwd=False):
                 rk = T.risk_from_levels((om or {}).get("levels"), len(tl), [t[0] for t in tl])
                 # board 293: a file that reports its own size only with return_levels (TTM's 1.5x tilt) - read it here,
                 # before the stops: a refused stop must not cost the size
-                zs = (om or {}).get("trade_sizes")
+                zs = T.file_sizes(om)
                 if sizes is None and isinstance(zs, list) and len(zs) == len(tl):
                     zmap = stops_by_trade(tl, zs)
                 basis = T.stop_basis(mod, fa, log, params=ask, seen=pa)

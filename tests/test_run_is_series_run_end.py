@@ -9,6 +9,7 @@ import sys
 import types
 
 import pandas as pd
+import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -133,3 +134,42 @@ def test_the_list_is_named_after_the_day_filter(monkeypatch):
     assert lb["trades_id"] == trades_id(lb["trades"])
     fwd = S.build_fwd(_doc("2026-12-04"), log=lambda *a: None)
     assert fwd["n_trades"] and fwd["trades_id"] == trades_id(fwd["trades"])
+
+
+@pytest.mark.parametrize("name", ["trade_sizes", "sizes"])
+@pytest.mark.parametrize("where", ["always", "only with return_levels"])
+def test_a_files_own_size_reaches_the_list_under_either_name(monkeypatch, name, where):
+    """#556's file (ENGUQ_1M_ETH_VS_1_0) calls its size `sizes`; the lists showed 1 contract on every trade (12-27)."""
+    import augur_engine.engine as E
+    _fake_engine(monkeypatch)
+    plain = E.run_backtest
+
+    def sized(*a, **k):
+        r = plain(*a, **k)
+        r[name] = [0.25 + 0.5 * (i % 3) for i in range(len(r["trades"]))]
+        return r
+    if where == "always":
+        monkeypatch.setattr(E, "run_backtest", sized)
+    else:
+        monkeypatch.setattr(S.T, "_wants_levels", lambda mod: True)
+        monkeypatch.setattr(S.T, "planned", lambda mod, fa, bp: {})
+        monkeypatch.setattr(S.T, "_evaluator", lambda *a: (lambda i, n, params, keep_trades=True: {      # the same trades
+            "trades": [(k, min(k + 1, n - 1), 1.0) for k in range(n)], name: [0.25 + 0.5 * (k % 3) for k in range(n)]}))
+        monkeypatch.setattr(S.T, "stop_basis", lambda *a, **k: None)
+    want = [0.25 + 0.5 * (i % 3) for i in range(len(TAPE))]
+    at = {int(t.timestamp()): z for t, z in zip(TAPE, want)}
+    for s in (S.build_lb(_doc(), lambda *a: None), S.build_fwd(_doc("2026-12-04"), lambda *a: None)):
+        assert s["trades"]["z"] and s["trades"]["z"] == [at[e] for e in s["trades"]["e"]]
+
+
+@pytest.mark.parametrize("name", ["trade_sizes", "sizes"])
+def test_a_files_own_size_reaches_the_walk_forward_list(name):
+    raw = [({"te_s": 0, "te_e": 5, "fold": 1}, {"trades": [(0, 1, 1.0, 1), (2, 3, -1.0, 1)], name: [0.25, 4.0]})]
+    trades, _ = S.T._trades_from(raw, TAPE, False, False)
+    assert [t["z"] for t in trades] == [0.25, 4.0]
+
+
+def test_file_sizes_keeps_the_usual_name_first():
+    assert S.T.file_sizes({"trade_sizes": [2.0], "sizes": [3.0]}) == [2.0]
+    assert S.T.file_sizes({"trade_sizes": [], "sizes": [3.0]}) == []
+    assert S.T.file_sizes({}) is None and S.T.file_sizes(None) is None
