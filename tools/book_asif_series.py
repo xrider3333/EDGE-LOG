@@ -125,7 +125,7 @@ LEG_SPECS = {
                           "through and sell at the switch"},
     "NOISE422":  {"run": 422},
     "ORB234":    {"run": 234, "note": "book seat = run #547 walk-forward of the #234 exit; the #234 champion is replayed"},
-    "TTMx3":     {"run": 459, "params_run": 572, "source": "db_noadj_rth", "weight": 3.0,
+    "TTMx3":     {"run": 459, "params_run": 572, "source": "db_noadj_rth", "weight": 3.0, "ask_stops": True,
                   "note": "3 ES at run #572's champion: no entry in the last 5 bars of the day (the 1-bar cutoff of #459 was "
                           "replayed until 2026-12-27)"},
     "NOISE406":  {"run": 406},

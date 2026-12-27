@@ -42,8 +42,8 @@ def test_field_six_still_wins_over_a_stop_row():
     assert _row(_state({"risk": 34.5}, field6=12.0))["risk_pts"] == 12.0
 
 
-def test_only_the_two_disc_legs_ask_for_stop_rows():
-    assert sorted(k for k, v in B.LEG_SPECS.items() if v.get("ask_stops")) == ["DISC525_hybrid", "DISC559_cut"]
+def test_only_the_disc_legs_and_ttm_ask_for_stop_rows():
+    assert sorted(k for k, v in B.LEG_SPECS.items() if v.get("ask_stops")) == ["DISC525_hybrid", "DISC559_cut", "TTMx3"]
 
 
 def test_ttm_leg_is_run_572_on_real_contract_prices():
