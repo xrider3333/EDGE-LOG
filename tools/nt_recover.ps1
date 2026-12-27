@@ -67,6 +67,21 @@ function Log($m){
   try { Add-Content -Path $logPath -Value $line -Encoding utf8 } catch {}
 }
 
+# ── THE LIST OF WHAT MAY BE SWITCHED ON (2026-12-27, owner's Go on board 347) ──
+# One strategy name a line; # starts a comment. Only a name that stands here AND in $expected is switched on, so
+# NinjaTrader can stand on its Strategies tab with every row off until the morning check is done, and ENGU-Q stays off
+# while NOISE runs. No file, or one that cannot be read = switch on NOTHING (the safe side: nothing trades).
+# The list never switches a running strategy off.
+$rosterPath = 'C:\EdgeLog\nt_roster.txt'
+function RosterList {
+  try { return @(Get-Content $rosterPath -ErrorAction Stop | ForEach-Object { ("$_" -split '#')[0].Trim() } | Where-Object { $_ }) }
+  catch { Log "WARN: the list $rosterPath cannot be read - switching on nothing: $($_.Exception.Message)"; return @() }
+}
+$onList   = @(RosterList)
+$offList  = @($expected | Where-Object { $onList -notcontains $_ })
+$expected = @($expected | Where-Object { $onList -contains $_ })
+$offNote  = if ($offList.Count -gt 0) { "; NOT on the list, left alone: $($offList -join ', ')" } else { '' }
+
 # ENGU-Q OVERNIGHT HOLDS (2026-10-02, owner: the PC is switched off at night ON PURPOSE).
 # ENGU-Q #335 holds across sessions, so a trade is regularly open when the PC goes off. The
 # strategy already knows how to pick it back up - it saves entry/risk/stop to
@@ -793,7 +808,7 @@ if (BridgeUp) {
     elseif ((-not $WhatIf) -and (-not $zoneKeep) -and (MaybeReplayRetry)) { Log "restarted for an empty Tick Replay - continuing to bring it back up" }
     else {
       if (-not $WhatIf) { MaybeRepair }
-      Log "healthy: bridge up, all expected strategies Realtime ($($expected -join ', ')), in sync with the account"
+      Log "healthy: bridge up, all expected strategies Realtime ($($expected -join ', ')), in sync with the account$offNote"
       exit 0
     }
   }
@@ -850,6 +865,8 @@ if (-not (BridgeUp)) {
   if (NightModeUntil) { Log "night mode began during this pass - not launching NinjaTrader"; exit 0 }
   # MANAGER 12-03: pre-launch hook (charts workspace one-shot + TTM-gated bridge DLL); never blocks the launch
   try { & $py 'C:\EdgeLog\logs\nt_prelaunch.py' 2>&1 | ForEach-Object { Log "  $_" } } catch { Log "prelaunch hook failed: $_" }
+  # the bridge sees the rows only while the Strategies tab is open (12-22 to 12-24 it was not)
+  try { & $py (Join-Path (Split-Path -Parent $cli) 'nt_open_tab.py') --commit 2>&1 | ForEach-Object { Log "  [tab] $_" } } catch { Log "tab step failed: $_" }
   if (ZoneHold 'start') { exit 9 }          # again: on 12-21 the zone went over 6 s after the PC woke, during a pass
   $zoneBefore = ZoneNow
   $loginAt = Get-Date
@@ -997,6 +1014,7 @@ do {
   if ($pending.Count -eq 0) { Start-Sleep -Seconds 10; continue }
   if ($pending.Count -gt 0 -and (ZoneHold 'enable')) { exit 9 }     # the loop runs for minutes: the zone may go over in it
   foreach ($s in $pending) {
+    if (@(RosterList) -notcontains $s) { Log "  $s was taken off the list during this pass - not switching it on"; continue }
     if ($s -eq $enguqName -and -not (EnsureEnguqAdopt)) {
       # ENGU-Q is NEVER started without adopt. "The account is flat" is not trustworthy
       # this early: on 2026-10-03 a pass read /positions as empty before the demo account
@@ -1071,5 +1089,5 @@ if ($heldBack.Count -gt 0) {
   Log "PARTIAL: $($expected -join ', ') Realtime; HELD BACK for a person: $($heldBack -join ', ') (open position on its contract)"
   exit 8
 }
-Log "RECOVERED: $($expected -join ', ') are Realtime"
+Log "RECOVERED: $($expected -join ', ') are Realtime$offNote"
 exit 0

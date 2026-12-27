@@ -68,9 +68,10 @@ class Box:
         self.t = str(tmp)
         repo = os.path.join(self.t, "repo", "tools")
         os.makedirs(repo)
-        for n in ("nt_bridge.py", "chat_inbox.py", "repair_10s_from_replay.py"):
+        for n in ("nt_bridge.py", "chat_inbox.py", "repair_10s_from_replay.py", "nt_open_tab.py"):
             self._w(os.path.join(repo, n), TOOL)
         self._w(os.path.join(self.t, "nt_login.ps1"), LOGIN)
+        self._w(os.path.join(self.t, "nt_roster.txt"), "EdgeLogNOISE\nEdgeLogENGUQ1m\n")    # see test_nt_roster.py
         self.state(zones=[AZ], up=False, nt_started=None, events=[], running=[], positions=[], orders=[])
         me = self
 
