@@ -80,3 +80,21 @@ def test_a_leg_whose_own_file_ended_raises_no_daily_alarm(capsys):
     b.stale_alarm({"OPUS107a": own, "ORB234": {"stale": "x", "data_end": "2026-12-20"}}, "2026-12-28", False)
     out = capsys.readouterr().out
     assert "1 leg(s)" in out and "ORB234" in out and "OPUS107a" not in out
+
+
+def test_a_leg_that_lost_its_newer_panel_still_alarms(tmp_path, monkeypatch, capsys):
+    p = tmp_path / "panel.npz"
+    np.savez(p, dates=np.array([20260630]))
+    spec = _strategy(tmp_path, monkeypatch, p)
+    assert b.side_end_fields(spec, "2026-12-24") == {"data_end": "2026-06-30", "own_end": "2026-06-30"}
+    assert b.side_end_fields(spec, "2026-06-30") == {}
+    lost = b.side_end_fields(dict(spec, panel_ext={}), "2026-12-24")        # PICK6 / OPUS86a with the newer file gone
+    assert lost == {"data_end": "2026-06-30"}
+    b.stale_alarm({"PICK6": dict(lost, stale="x")}, "2026-12-28", False)
+    assert "PICK6 2026-06-30" in capsys.readouterr().out
+
+
+def test_every_leg_with_a_newer_panel_is_marked_as_such(monkeypatch):
+    monkeypatch.setattr(b, "panel_ext_info", lambda *a, **k: {})            # the newer file is missing
+    for leg in b._PANEL_EXT:
+        assert b.leg_spec(leg, {"strategy": "S.py", "params": {}}).get("panel_ext") == {}

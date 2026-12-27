@@ -414,6 +414,16 @@ def side_file_end(spec):
         return None
 
 
+def side_end_fields(spec, data_end):
+    """data_end (and own_end) for a leg that reads only its pinned side file. own_end = by design there is no newer file, so
+    stale_alarm stays quiet. A leg that should have a newer panel (spec holds "panel_ext", {} when that file is missing) gets
+    the true data_end but no own_end: its missing panel must alarm."""
+    side = side_file_end(spec)
+    if not side or side >= data_end[:10]:
+        return {}
+    return {"data_end": side} if "panel_ext" in spec else {"data_end": side, "own_end": side}
+
+
 # ── the ML leak guard (see ML_LEGS) ──────────────────────────────────────────────────────────────────────
 def _strategy_path(strategy):
     for root in (HERE, SHARED):
@@ -1134,9 +1144,7 @@ def build_leg(leg_id, book_leg, force=False, say=print):
         series["panel_ext"] = "%s (sha %s, to %s)" % (os.path.basename(ext["path"]), ext["sha12"], ext["end"])
         series["data_end"] = min(series["data_end"][:10], ext["end"])
     else:                       # a pinned side file with no newer one: the leg's data ends where that file ends
-        side = side_file_end(spec)
-        if side and side < series["data_end"][:10]:
-            series["data_end"] = series["own_end"] = side
+        series.update(side_end_fields(spec, series["data_end"]))
     for k in ("sized", "gate", "tr", "tr_error"):
         if info.get(k):
             series[k] = info[k]
