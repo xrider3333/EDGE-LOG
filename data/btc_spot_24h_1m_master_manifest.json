@@ -1,0 +1,12 @@
+{
+ "source": "bitstamp_spot_24h",
+ "vendor": "Bitstamp BTC/USD spot, public /api/v2/ohlc, step 60",
+ "what": "RESEARCH PROXY for CME Bitcoin futures / a spot fund; not a traded instrument",
+ "session_cut": "the CME week: Sunday 18:00 ET to Friday 17:00 ET, each day 18:00-17:00 (bar opens 18:00 .. 16:59)",
+ "date_from": "2015-12-31 19:00",
+ "date_to": "2026-06-30 16:59",
+ "total_rows": 3778380,
+ "sha256": "fc6784cf39d33c768ddf5916287b790b5141908f1892628270fb38037b0f0c14",
+ "bytes": 206467701,
+ "filename": "SPOT_BTC_1m_24H.csv"
+}
