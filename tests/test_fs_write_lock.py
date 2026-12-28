@@ -123,3 +123,79 @@ def test_a_big_snapshot_lets_others_write_in_between(store, monkeypatch):
     chg = [("ADDED", "r%d" % i, {"n": i}, None) for i in range(23)]
     S.apply_live(con, "board", "full", ["r%d" % i for i in range(23)], chg, True)
     assert len(starts) == 6 and M.get(con, "board/r3") == {"mine": 1} and M.get(con, "board/r22") == {"n": 22}
+
+
+@pytest.fixture
+def late(store, monkeypatch):
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from api import fs_local as L
+    monkeypatch.setattr(L, "RETRY_EVERY", 0.3)
+    monkeypatch.setattr(L, "_state", dict(L._state, cfg={"write_through": True}))
+    monkeypatch.setattr(L, "_LATE", {"ops": [], "thread": None})
+    monkeypatch.setattr(L, "_con", M.connect)
+    return L
+
+
+def _busy_first(monkeypatch, times):
+    real, left = M.record_many, [times]
+
+    def rec(con, ops):
+        if left[0]:
+            left[0] -= 1
+            raise sqlite3.OperationalError("database is locked")
+        return real(con, ops)
+    monkeypatch.setattr(M, "record_many", rec)
+
+
+def _until(f, sec=15):
+    end = time.time() + sec
+    while time.time() < end and not f():
+        time.sleep(0.05)
+    return f()
+
+
+def test_a_write_the_store_refused_is_tried_again_in_order_and_logged(store, late, monkeypatch):
+    con, d = store
+    _busy_first(monkeypatch, 3)
+    late._after_commit([("meta/a", "set", {"v": 1}, None), ("meta/b", "set", {"v": 1}, None)])
+    late._after_commit([("meta/a", "merge", {"w": 2}, None)])            # queues behind the first
+    assert _until(lambda: not late._LATE["ops"])
+    assert M.get(con, "meta/a") == {"v": 1, "w": 2} and M.get(con, "meta/b") == {"v": 1}
+    txt = log_text(d)
+    assert "not stored yet, tried again: meta/a, meta/b" in txt and "stored now: meta/a" in txt
+
+
+def test_a_late_write_never_covers_a_newer_one(store, late, monkeypatch):
+    con, d = store
+    _busy_first(monkeypatch, 1)
+    monkeypatch.setattr(late, "RETRY_EVERY", 1.0)
+    late._after_commit([("meta/a", "set", {"v": "old"}, None)])
+    time.sleep(0.1)
+    with con:
+        M.begin(con)
+        M._upsert(con, "meta/a", {"v": "new"})
+    assert _until(lambda: not late._LATE["ops"])
+    assert M.get(con, "meta/a") == {"v": "new"} and "newer write is there: meta/a" in log_text(d)
+
+
+def test_record_says_so_when_a_write_did_not_get_in(store, monkeypatch):
+    con, d = store
+    monkeypatch.setattr(M, "enabled", lambda: True)
+    real, n = M.begin, []
+
+    def begin(c):
+        n.append(1)
+        if len(n) != 2:
+            raise sqlite3.OperationalError("database is locked")
+        return real(c)
+    monkeypatch.setattr(M, "begin", begin)
+    assert M.record("meta/x", {"a": 1}) and M.get(con, "meta/x") == {"a": 1} and "NOT STORED" not in log_text(d)
+    monkeypatch.setattr(M, "begin", lambda c: (_ for _ in ()).throw(sqlite3.OperationalError("database is locked")))
+    assert M.record("meta/z", {"a": 1}) is False and "NOT STORED HERE (it is in Firestore): meta/z" in log_text(d)
+
+
+def test_record_many_lets_others_write_in_between(store, monkeypatch):
+    con, _d = store
+    starts, real = [], M.begin
+    monkeypatch.setattr(M, "begin", lambda c: starts.append(1) or real(c))
+    assert M.record_many(con, [("board/r%d" % i, "set", {"n": i}) for i in range(100)]) == 100 and len(starts) == 3

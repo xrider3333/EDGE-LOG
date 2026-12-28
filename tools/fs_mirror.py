@@ -784,29 +784,35 @@ def _merge_local(old, new):
 
 def record_many(con, ops):
     """Write-through for a process that just wrote to Firestore: ops = [(path, op, enc-ed data)],
-    op in set / merge / update / delete. One transaction; nothing is queued for push."""
-    n = 0
-    with con:
-        begin(con)
-        for path, op, e in ops:
-            p = doc_path(path)
-            if op == "delete":
-                if con.execute("DELETE FROM docs WHERE path=?", (p,)).rowcount:
-                    _note(con, p, "delete")
-                    n += 1
-                continue
-            loc = localize(e or {})
-            if op == "set":
-                new = _merge_local({}, loc)
-            else:
-                r = con.execute("SELECT data FROM docs WHERE path=?", (p,)).fetchone()
-                new = json.loads(r["data"]) if r else {}
-                if op == "merge":
-                    new = _merge_local(new, loc)
-                else:                                   # update: keys are dotted field paths
-                    for k, x in loc.items():
-                        _set_path(new, k, x)
-            n += 1 if _upsert(con, p, new) else 0
+    op in set / merge / update / delete. Nothing is queued for push. The lock is taken for at most 40
+    ops or half a second at a time (board 417). Every op may be applied twice with the same result, so
+    a caller whose call failed simply sends the whole list again."""
+    n, i = 0, 0
+    ops = [(doc_path(path), op, None if op == "delete" else localize(e or {})) for path, op, e in ops]
+    while i < len(ops):
+        with con:
+            begin(con)
+            t0, j = time.time(), i
+            while j < len(ops) and j - i < 40 and time.time() - t0 < 0.5:
+                p, op, loc = ops[j]
+                j += 1
+                if op == "delete":
+                    if con.execute("DELETE FROM docs WHERE path=?", (p,)).rowcount:
+                        _note(con, p, "delete")
+                        n += 1
+                    continue
+                if op == "set":
+                    new = _merge_local({}, loc)
+                else:
+                    r = con.execute("SELECT data FROM docs WHERE path=?", (p,)).fetchone()
+                    new = json.loads(r["data"]) if r else {}
+                    if op == "merge":
+                        new = _merge_local(new, loc)
+                    else:                                   # update: keys are dotted field paths
+                        for k, x in loc.items():
+                            _set_path(new, k, x)
+                n += 1 if _upsert(con, p, new) else 0
+        i = j
     return n
 
 
@@ -984,21 +990,30 @@ def reader(coll, max_age_h=36.0, log=None):
 
 def record(path, data):
     """Write-through: a tool that just wrote `data` to Firestore tells the mirror, so the next
-    mirror read on this PC shows it. Best effort - never raises, never queues anything."""
+    mirror read on this PC shows it. Never raises, never queues anything; tried twice, and a write
+    that still did not get in is named in lock_waits.log."""
     if not enabled() or not os.path.exists(db_path()):
         return False
-    try:
-        p = doc_path(path)
-        con = connect()
+    for go in (1, 2):
         try:
-            with con:
-                begin(con)
-                _upsert(con, p, enc(data))
-        finally:
-            con.close()
-        return True
-    except Exception:
-        return False
+            p = doc_path(path)
+            con = connect()
+            try:
+                blob = _dumps(enc(data))
+                with con:
+                    begin(con)
+                    _upsert(con, p, None, blob=blob)
+            finally:
+                con.close()
+            return True
+        except sqlite3.OperationalError as e:
+            err = e
+        except Exception as e:
+            err = e
+            break
+    _log_wait(db_path(), "NOT STORED HERE (it is in Firestore): %s from pid %d (%s): %s: %s"
+              % (path, os.getpid(), _program(), type(err).__name__, err))
+    return False
 
 
 # ---- Firestore side ---------------------------------------------------------------------------

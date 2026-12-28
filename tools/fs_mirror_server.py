@@ -214,6 +214,8 @@ def apply_live(con, coll, mode, docs, changes, first, skip=(), fetch=None):
                 else:
                     fs_mirror._upsert(con, coll + "/" + did, got, pulled_at=now)
             n += 1
+        except sqlite3.Error:            # the store did not take it: the feed listens again and finds it
+            raise
         except Exception:
             pass
     return n
@@ -625,10 +627,17 @@ class Handler(BaseHTTPRequestHandler):
             data = json.loads(self._body(n).decode("utf-8") or "null") if n else None
             if op != "delete" and not isinstance(data, dict):
                 return self._send(400, {"error": "body must be a JSON object"})
-            self._send(200, {"recorded": fs_mirror.record_many(con, [("/".join(parts[2:]), op, data)])})
+            ops = [("/".join(parts[2:]), op, data)]
+            try:
+                got = fs_mirror.record_many(con, ops)
+            except sqlite3.OperationalError:        # busy or taken back: once more, then say so
+                got = fs_mirror.record_many(con, ops)
+            self._send(200, {"recorded": got})
         except (fs_mirror.MirrorError, ValueError) as e:
             self._send(400, {"error": str(e)})
         except Exception as e:
+            fs_mirror._log_wait(fs_mirror.db_path(), "NOT STORED HERE (it is in Firestore): %s from the page: %s: %s"
+                                % ("/".join(parts[2:]), type(e).__name__, e))
             self._send(500, {"error": "%s: %s" % (type(e).__name__, e)})
         finally:
             con.close()

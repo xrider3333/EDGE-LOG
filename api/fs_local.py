@@ -46,11 +46,14 @@ SDK call still runs.
 """
 from __future__ import annotations
 
+import atexit
 import hashlib
 import json
 import os
+import sqlite3
 import sys
 import threading
+import time
 
 _TOOLS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools")
 DEDUPE_MAX_AGE = 86400.0
@@ -220,6 +223,102 @@ def _ops(batch):
     return ops
 
 
+# A WRITE THE STORE DID NOT TAKE (busy for 30 s, or taken back after 10 s; board 417) used to be counted
+# and forgotten: Firestore had it, this PC did not, until the collection's next whole read. It now waits
+# here in order and is tried again every few seconds; later writes of this process queue behind it.
+RETRY_EVERY, RETRY_MAX = 5.0, 5000
+_LATE = {"ops": [], "thread": None}
+_LATE_LOCK = threading.RLock()
+
+
+def _late_log(text):
+    try:
+        fm = _fm()
+        fm._log_wait(fm.db_path(), "pid %d (%s): %s" % (os.getpid(), fm._program(), text))
+    except Exception:
+        pass
+
+
+def _names(ops):
+    p = sorted({o[0] for o in ops})
+    return ", ".join(p[:8]) + (" and %d more" % (len(p) - 8) if len(p) > 8 else "")
+
+
+def _late_add(ops, why=None):
+    """Queue ops; False = the queue was empty and `why` was not given (the caller writes them itself)."""
+    with _LATE_LOCK:
+        if why is None and not _LATE["ops"]:
+            return False
+        room = max(0, RETRY_MAX - len(_LATE["ops"]))
+        if len(ops) > room:
+            _late_log("LOST HERE until the next whole read (Firestore has it): %s" % _names(ops[room:]))
+        _LATE["ops"].extend(tuple(o) + (time.time(),) for o in ops[:room])
+        if why is not None:
+            _late_log("not stored yet, tried again: %s (%s)" % (_names(ops), why))
+        if _LATE["thread"] is None:
+            _LATE["thread"] = threading.Thread(target=_late_loop, daemon=True, name="fs-local-late")
+            _LATE["thread"].start()
+        return True
+
+
+def _late_try(con):
+    """Store what waits, oldest first, one doc at a time. A doc someone wrote AFTER our write is left as
+    it is (the live feed's copy already holds ours). True = nothing waits any more."""
+    while True:
+        with _LATE_LOCK:
+            if not _LATE["ops"]:
+                return True
+            path = _LATE["ops"][0][0]
+            mine = [o for o in _LATE["ops"] if o[0] == path]
+        fm = _fm()
+        newer = con.execute("SELECT 1 FROM changes WHERE path=? AND ts>? AND seq>(SELECT MAX(seq)-20000 FROM changes)",
+                            (fm.doc_path(path), mine[-1][3])).fetchone()
+        if not newer:
+            fm.record_many(con, [o[:3] for o in mine])
+            STATS["recorded"] += len(mine)
+        with _LATE_LOCK:
+            _LATE["ops"] = [o for o in _LATE["ops"] if not any(o is m for m in mine)]
+        _late_log(("left as it is, a newer write is there: %s" if newer else "stored now: %s") % path)
+
+
+def _late_loop():
+    while True:
+        time.sleep(RETRY_EVERY)
+        con = None
+        try:
+            con = _fm().connect()
+            if _late_try(con):
+                with _LATE_LOCK:
+                    if not _LATE["ops"]:
+                        _LATE["thread"] = None
+                        return
+        except Exception:
+            STATS["errors"] += 1
+        finally:
+            if con is not None:
+                try:
+                    con.close()
+                except Exception:
+                    pass
+
+
+def _late_exit():
+    """The program ends with writes still waiting: one last try, else their names go to the log."""
+    if not _LATE["ops"]:
+        return
+    try:
+        con = _fm().connect()
+        try:
+            _late_try(con)
+        finally:
+            con.close()
+    except Exception as e:
+        _late_log("LOST HERE until the next whole read (Firestore has it): %s (%s)" % (_names(_LATE["ops"]), e))
+
+
+atexit.register(_late_exit)
+
+
 def _after_commit(ops, tfps=None):
     """Apply committed writes to the local store and remember what was sent. Never raises."""
     if tfps:
@@ -233,7 +332,13 @@ def _after_commit(ops, tfps=None):
     try:
         fm, con = _fm(), _con()
         if cfg.get("write_through"):
-            STATS["recorded"] += fm.record_many(con, [(p, op, e) for p, op, e, _fp in ops])
+            three = [(p, op, e) for p, op, e, _fp in ops]
+            if not _late_add(three):
+                try:
+                    STATS["recorded"] += fm.record_many(con, three)
+                except sqlite3.OperationalError as e:
+                    STATS["errors"] += 1
+                    _late_add(three, "%s: %s" % (type(e).__name__, e))
         fps = [(p, fp) for p, _op, _e, fp in ops if fp]
         if fps:
             fm.fp_store(con, fps)
