@@ -8837,7 +8837,7 @@ function _runsIndexFetch(uid,known){   // known = the built_at this page already
 //   carry calls this; it runs the same projected query the board used to run at boot, so
 //   nothing about those screens changes except WHEN the reads are spent.
 window._runsHeavyAsked=0;
-window._ensureRunsHeavy=function(lim){
+window._ensureRunsHeavy=function(lim,light){
   if(!_runsUid||!window._runsSlim)return false;
   if(window._runsHeavyAsked&&(Date.now()-window._runsHeavyAsked)<60000)return false;
   window._runsHeavyAsked=Date.now();window._runsHeavyBusy=true;
@@ -8845,10 +8845,11 @@ window._ensureRunsHeavy=function(lim){
   //   holds all 460 runs, and asking the heavy query for 460 would make EXPLORE six times
   //   dearer than before this change instead of leaving it as it was. LOAD ALL still asks
   //   for everything, by name, when the reader wants it.
-  _runsLiteFetch(_runsUid,lim||75)
+  _runsLiteFetch(_runsUid,lim||75,light)
     .then(list=>{
       window._runsHeavyBusy=false;
       if(!Array.isArray(list)||!list.length)return;
+      if(light)setTimeout(function(){_wfoFoldsAhead(lim||75);},2500);
       window._runsSlim=false;_wfoDropStale(list);runHistory=list;
       window._runsLoadedLimit=list.length;
       _augurRunsRedraw();})
@@ -8926,9 +8927,43 @@ function _elLocalRecheck(){
   return window._elRechkP;
 }
 function _elLocalGet(path){return fetch(EL_LOCAL+path,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('local '+r.status);return r.json();});}
-function _elLocalRuns(q){
-  return _elLocalGet('/v1/coll/runs?nest=1&'+q+'&fields='+encodeURIComponent(RUNS_LITE_FIELDS.join(','))).then(j=>{
-    const rows=(j.docs||[]).map(x=>{const o=Object.assign({id:String(x.id)},_elUnfs(x.data||{}));o._lite=true;return _bookUnitsOnRead(_isoTs(o));});
+// THE FOLD TABLE OF THE SAVED WALK-FORWARD TEST IS READ WHEN A SCREEN NEEDS IT (speed, board 397). validate.wf_oos.folds carries every fold's bar lists,
+//   about 1.2 of the 3.4 MB of the newest-75 read, and of the list screens only two use it (the walk-forward DD5 dates on the RUNBOARD, the walk-forward
+//   door of a configuration on EXPLORE). From the PC store a list row comes without it: the row's `folds` is then a getter that asks for the table of
+//   that run, once, and the page draws again when it is in. A row read from Firestore, and the whole document of a report, carry it as before.
+//   A NEW FIELD of validate.wf_oos that a list screen reads must be named here.
+const WFO_LITE='v,src,at,mode,n_folds,from,to,years,trades,wins,win_rate,net,gross_win,gross_loss,profit_factor,avg_win,avg_loss,max_drawdown,sharpe,sortino,equity,equity_n,fold_idx'.split(',');
+const RUNS_LOCAL_FIELDS=[].concat(...RUNS_LITE_FIELDS.map(f=>f==='validate.wf_oos'?WFO_LITE.map(k=>f+'.'+k):[f]));
+window._wfoFolds={};window._wfoFoldsQ=[];window._wfoFoldsBusy=0;
+function _wfoLate(o){const W=o&&o.validate&&o.validate.wf_oos;if(!W||typeof W!=='object')return o;
+  WFO_LITE.forEach(k=>{if(!(k in W))W[k]=null;});   // the store leaves a null out of a part read
+  Object.defineProperty(W,'_foldsLate',{value:true});
+  Object.defineProperty(W,'folds',{configurable:true,get(){const f=_wfoFoldsAsk(o);return f.st==='ok'?f.v:null;}});
+  return o;}
+function _wfoFoldsAsk(r){
+  const id=String(r.id),sig=_wfoSig(r);let f=window._wfoFolds[id];
+  if(f&&f.sig===sig&&(f.st!=='err'||Date.now()-f.at<60000))return f;
+  f=window._wfoFolds[id]={sig:sig,st:'wait',v:null,at:Date.now()};
+  window._wfoFoldsQ.push([id,f]);if(window._wfoFoldsQ.length===1&&!window._wfoFoldsBusy)setTimeout(_wfoFoldsRead,0);
+  return f;}
+function _wfoFoldsRead(){
+  const q=window._wfoFoldsQ;window._wfoFoldsQ=[];if(!q.length)return;window._wfoFoldsBusy=1;
+  const one=()=>{const x=q.shift();if(!x)return Promise.resolve();
+    return _elLocalGet('/v1/doc/runs/'+encodeURIComponent(x[0])+'?fields=validate.wf_oos.folds').then(j=>{const v=((((j.data||{}).validate||{}).wf_oos)||{}).folds;
+      x[1].v=Array.isArray(v)?_elUnfs(v):null;x[1].st='ok';}).catch(()=>{x[1].st='err';x[1].at=Date.now();}).then(one);};
+  Promise.all([one(),one(),one()]).then(()=>{window._wfoFoldsBusy=0;if(window._wfoFoldsQ.length){_wfoFoldsRead();return;}_augurRunsRedraw();});}
+// the fold tables of the newest runs follow by themselves once EXPLORE has drawn, in one read and without a redraw, so the RUNBOARD opened next has them
+function _wfoFoldsAhead(n){
+  const want=(runHistory||[]).filter(r=>r&&r.validate&&r.validate.wf_oos&&r.validate.wf_oos._foldsLate&&!window._wfoFolds[String(r.id)]);if(!want.length)return;
+  _elLocalGet('/v1/coll/runs?nest=1&order_by=timestamp&desc=1&limit='+n+'&fields=validate.wf_oos.folds,validate.wf_oos.src,validate.wf_oos.trades,validate.wf_oos.net,validate.wf_oos.at').then(j=>{
+    (j.docs||[]).forEach(x=>{const d=_elUnfs(x.data||{}),W=d.validate&&d.validate.wf_oos,id=String(x.id);
+      if(W&&!window._wfoFolds[id])window._wfoFolds[id]={sig:_wfoSig(d),st:'ok',v:Array.isArray(W.folds)?W.folds:null,at:Date.now()};});}).catch(()=>{});}
+// '' = the fold table of this row is there (or the run saved none), 'wait' = being read, 'err' = the read failed (asked again after a minute)
+function _wfoFoldsSt(r){const W=r&&r.validate&&r.validate.wf_oos;if(!W||!W._foldsLate)return '';const st=_wfoFoldsAsk(r).st;return st==='ok'?'':st;}
+function _elLocalRuns(q,light){
+  return _elLocalGet('/v1/coll/runs?nest=1&'+q+'&fields='+encodeURIComponent((light?RUNS_LOCAL_FIELDS:RUNS_LITE_FIELDS).join(','))).then(j=>{
+    const rows=(j.docs||[]).map(x=>{const o=Object.assign({id:String(x.id)},_elUnfs(x.data||{}));o._lite=true;const r=_bookUnitsOnRead(_isoTs(o));if(light)return _wfoLate(r);
+      const W=r.validate&&r.validate.wf_oos;if(W&&typeof W==='object')window._wfoFolds[r.id]={sig:_wfoSig(r),st:'ok',v:Array.isArray(W.folds)?W.folds:null,at:Date.now()};return r;});
     window._elLocalReads=(window._elLocalReads||0)+rows.length;return rows;});
 }
 // a page write that just landed in Firestore is also told to the local store (plain values only: a
@@ -8952,9 +8987,9 @@ function _elRunDoc(id){
 // THE RUN LIST: local store first. Three Firestore reads check it is not behind (a run finished on the
 // desktop PC is in Firestore before the store's next refresh): if the newest runs are not all in the
 // local rows, the whole list comes from Firestore. If Firestore cannot answer (quota), the local list stands.
-function _runsLiteFetch(uid,lim){
+function _runsLiteFetch(uid,lim,light){
   return _elLocalOk().then(ok=>{if(!ok)return _runsLiteFetchFs(uid,lim);
-    return Promise.all([_elLocalRuns('order_by=timestamp&desc=1&limit='+(+lim||75)),_runsLiteFetchFs(uid,3).catch(()=>null)]).then(a=>{
+    return Promise.all([_elLocalRuns('order_by=timestamp&desc=1&limit='+(+lim||75),light),_runsLiteFetchFs(uid,3).catch(()=>null)]).then(a=>{
       const rows=a[0],top=a[1];if(!rows.length)throw new Error('local store has no runs');
       if(top){const have={};rows.forEach(r=>{have[String(r.id)]=1;});if(top.some(r=>!have[String(r.id)])){console.log('[local] store is behind Firestore - reading the run list from Firestore');return _runsLiteFetchFs(uid,lim);}}
       return rows;
@@ -9057,9 +9092,9 @@ function _oldRunsWant(arch){const have=new Set();
 function _oldRunsLoad(arch){
   if(!_runsUid||!window._elLocal||window._runsSlim||window._oldRunsState==='loading'||Date.now()<window._oldRunsAt)return;
   const q=_oldRunsWant(arch).filter(id=>!window._oldRunsBad[id]);if(!q.length)return;
-  window._oldRunsState='loading';const gen=++window._oldRunsGen,got=[],fl=encodeURIComponent(RUNS_LITE_FIELDS.join(','));let miss=0;
+  window._oldRunsState='loading';const gen=++window._oldRunsGen,got=[],fl=encodeURIComponent(RUNS_LOCAL_FIELDS.join(','));let miss=0;
   const one=()=>{const id=q.shift();if(id==null||gen!==window._oldRunsGen)return Promise.resolve();
-    return _elLocalGet('/v1/doc/runs/'+encodeURIComponent(id)+'?fields='+fl).then(j=>{miss=0;const o=Object.assign(_elUnfs(j.data||{}),{id:id,_lite:true});got.push(_bookUnitsOnRead(_isoTs(o)));})
+    return _elLocalGet('/v1/doc/runs/'+encodeURIComponent(id)+'?fields='+fl).then(j=>{miss=0;const o=Object.assign(_elUnfs(j.data||{}),{id:id,_lite:true});got.push(_wfoLate(_bookUnitsOnRead(_isoTs(o))));})
       .catch(()=>{window._oldRunsBad[id]=1;if(++miss>5){q.length=0;window._oldRunsBad={};window._oldRunsAt=Date.now()+60000;}}).then(one);};   // the store went away: ask again in a minute
   Promise.all([one(),one()]).then(()=>{if(gen!==window._oldRunsGen)return;   // signed out meanwhile
     window._oldRunsState='idle';window._oldRuns=window._oldRuns.concat(got);if(got.length)_augurRunsRedraw();});}
@@ -10733,7 +10768,7 @@ function _elTeardownListeners(){
   // sweep 6 #2: the older book / live runs (board 164) belong to the account that read them - drop them and re-arm the
   //   one-a-session read, so the next sign-in fetches its own instead of keeping the old account's runs.
   window._keyRuns=[];window._keyRunsState='idle';window._keyRunsGen=(window._keyRunsGen||0)+1;
-  window._oldRuns=[];window._oldRunsState='idle';window._oldRunsGen++;window._oldRunsBad={};window._oldRunsAt=0;window._runsIdx=null;window._runsIndexHead=null;window._runsTouch={};
+  window._oldRuns=[];window._oldRunsState='idle';window._oldRunsGen++;window._wfoFolds={};window._oldRunsBad={};window._oldRunsAt=0;window._runsIdx=null;window._runsIndexHead=null;window._runsTouch={};
 }
 window._elTeardownListeners=_elTeardownListeners;
 function subscribeAll(uid){
@@ -37407,10 +37442,13 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   reflects its first trade, and a fold at the very end with nothing to reflect falls back to
         //   the LAST point, which belongs to the fold before it. Such a fold gets no start here, so no
         //   reader can draw it inside its neighbour, and foldIdx keeps only the folds that traded.
+        const foldPart=()=>{
         const fnr=Array.isArray(B.folds)?B.folds:[],fix=(B.fold_idx||[]);
         const _ftr=j=>{const x=fnr[j];return (x&&x.trades!=null&&isFinite(+x.trades))?+x.trades:null;};   // null = not saved, so keep the engine's own mark
         const fs=fix.map((i,j)=>((fnr.length===fix.length&&_ftr(j)===0)?null:(+i+1)));
         const fi=curve?[...new Set(fs.filter(v=>v!=null))].filter(i=>i>=1&&i<curve.length):[];
+        return {foldIdx:fi,foldStart:(curve?fs:[]),
+           folds:fnr.map(f=>({f:(f&&f.f!=null)?f.f:null,from:(f&&f.from)||null,to:(f&&f.to)||null,tr:+(f&&f.trades)||0,net:((f&&n(f.net)!=null)?+f.net*k:null)}))};};
         o={st:'ok',src:B.src||null,at:B.at||null,mode:B.mode||null,nFolds:n(B.n_folds)||c.fl.length,
            from:B.from||null,to:B.to||null,yrs:yrs,tr:tr,wins:wins,wr:wr,pf:pf,
            pfNoLoss:(tr>0&&pf==null&&n(B.gross_loss)===0),zeroTr:(tr===0),
@@ -37419,8 +37457,10 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
            avgWin:(n(B.avg_win)!=null?+B.avg_win*k:null),avgLoss:avgLoss,
            dd:dd,mar:_marAnn(poolNet,yrs,dd),sharpe:n(B.sharpe),sortino:n(B.sortino),
            evr:evr,rpy:_rPerYr(evr,tr,yrs),ddR:_ddInR(dd,null,null,avgLoss),
-           curve:curve,foldIdx:fi,foldStart:(curve?fs:[]),curveN:n(B.equity_n),
-           folds:(Array.isArray(B.folds)?B.folds:[]).map(f=>({f:(f&&f.f!=null)?f.f:null,from:(f&&f.from)||null,to:(f&&f.to)||null,tr:+(f&&f.trades)||0,net:((f&&n(f.net)!=null)?+f.net*k:null)}))};}
+           curve:curve,curveN:n(B.equity_n)};
+        // a list row reads its fold table only when a screen asks for one of these three (_wfoLate)
+        if(B._foldsLate)['foldIdx','foldStart','folds'].forEach(p=>Object.defineProperty(o,p,{get(){return foldPart()[p];}}));
+        else Object.assign(o,foldPart());}
       _wfoMemo.set(r,{mc:mc,o:o});return o;};
     // (item 1, deferred round 2) one reason per non-'ok' walk-forward check state, in plain words -
     //   shared so the RUNBOARD WINDOW hover and every metric's own dash (_wfOosWhy below) can never
@@ -47411,6 +47451,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
               if(!O)return {why:_wfOosWhy(r,'curve')||'No walk-forward test curve is saved on this run.'};
               if(O.zeroTr)return {why:'The walk-forward test took no trades, so it has no drawdown.'};
               if(!(Array.isArray(O.curve)&&O.curve.length>2))return {why:'No walk-forward test curve is saved on this run.'};
+              const _fw=_wfoFoldsSt(r);if(_fw)return {why:_fw==='wait'?'The walk-forward fold dates are being read.':'The walk-forward fold dates could not be read just now.'};
               const an=[[0,O.from]];
               (O.foldStart||[]).forEach((ix,j)=>{const f=(O.folds||[])[j];if(ix!=null&&f&&f.from)an.push([ix,f.from]);});
               an.push([O.curve.length-1,O.to]);
@@ -48620,7 +48661,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   index, which carries what the list and the crowns print but not the validate
         //   blocks, the top-ten tables or the equity curves EXPLORE draws. Asking here costs
         //   exactly what boot used to cost, once, and only for a reader who opened EXPLORE.
-        if(window._runsSlim&&typeof window._ensureRunsHeavy==='function')window._ensureRunsHeavy();
+        if(window._runsSlim&&typeof window._ensureRunsHeavy==='function')window._ensureRunsHeavy(0,!!_c2Exp);   // light on EXPLORE: without the fold tables (_wfoLate)
         if(_c2Exp)_oldRunsLoad(!!APREF.rfArch);   // and then the runs older than those, from the PC store
         const _reFilt=(()=>{try{const raw=APREF.resFilt;
           if(raw&&typeof raw==='object'&&!Array.isArray(raw))return raw;
@@ -53121,8 +53162,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           _reCfgIds.forEach(function(RID){
             // the CONFIGS-ONLY document, not the whole run - see _hydrateCfg
             const full=(window._runCfg||{})[RID]||(window._runFull||{})[RID];
+            // the run's list row holds the fold table its walk-forward door is read from (_wfDoor below): asked for beside the document
+            const _wfRow=(full&&full.validate&&full.validate.wf_oos)?null:((typeof runHistory!=='undefined'&&Array.isArray(runHistory))?runHistory.find(z=>z&&String(z.id)===String(RID)):null);
+            const _wfWait=_wfRow?_wfoFoldsSt(_wfRow)==='wait':false;
             if(!full){if(typeof _hydrateCfg==='function')_hydrateCfg(RID);
               _reCfgWait.push(RID);return;}
+            if(_wfWait){_reCfgWait.push(RID);return;}
             {
               // WHICH STRATEGY THIS RUN IS: a config row (RAW / GATE / TILT / HYBRID / KEEL)
               //   carries no strategy of its own - fam here is the CONFIG TYPE - so with
@@ -69409,6 +69454,10 @@ try{document.addEventListener('scroll',function(ev){const t=ev.target;if(!t||t==
 //   instead of drawing the page a second time in the same task.
 function _reSoon(){let x=false;try{x=activeTab==='augur'&&augurSub==='cmp2'&&JSON.parse(localStorage.getItem('augurPrefs')||'{}').c2Screen==='explore';}catch(_e){}
   if(!x){renderApp();return;}
+  // (speed, board 397) a small list that lands while the newest 75 runs are on their way is drawn with them, 1.2 s after they were asked for at the latest:
+  //   its own redraw of the whole page (0.3 s) stood right in front of theirs
+  const w=window._runsHeavyBusy?1200-(Date.now()-window._runsHeavyAsked):0;
+  if(w>0){if(!window._reHoldT)window._reHoldT=setTimeout(function(){window._reHoldT=0;_reSoon();},w);return;}
   if(!window._reClickT)window._reClickT=setTimeout(function(){window._reClickT=0;window._reClickNow=1;try{renderApp();}finally{window._reClickNow=0;}},0);}
 function _reClickWaits(){const e=window.event;if(!e||e.type!=='click'||!(e.isTrusted||window._rxMenuClk||window._rsClkAll))return false;
   if(activeTab==='augur'&&augurSub==='runs'){const t=e.target;
@@ -69430,6 +69479,7 @@ function _rsMenuWaits(){
   if(!window._reClickNow&&_rsMenuWaits()){window._rsSplit=0;if(!window._rsMenuT)window._rsMenuT=setTimeout(function(){window._rsMenuT=0;window._rsSplit=1;renderApp();},150);return;}
   if(window._rsMenuT){clearTimeout(window._rsMenuT);window._rsMenuT=0;}window._rsMenuT0=0;
   if(window._reClickT){clearTimeout(window._reClickT);window._reClickT=0;}
+  if(window._reHoldT){clearTimeout(window._reHoldT);window._reHoldT=0;}   // this redraw shows what was waiting (_reSoon)
   let _sy=window.scrollY||document.documentElement.scrollTop||0;
   // a second draw before the first one's frame: the half-finished page has other heights, so its scroll reads a little off - keep the place the
   //   first draw was holding (a jump to the top in between is kept as it is)
