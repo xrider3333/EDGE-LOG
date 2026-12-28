@@ -61,8 +61,8 @@ T.keepStep=async function(){const E=T.E,o={bad:[],n:0,rows:[]},e0=window._errs.l
         const b=row('atr');if(b)b.click();await rest();chk('object tree: a hidden ATR comes back',!(P.hid||{}).atr&&(P.sub||[]).some(x=>x.k==='atr'),P.hid);E('mcIsOpen')(P.i,'atr');await T.wait(60);const ti=MC.ov.querySelector('[data-mcisn]');chk('settings title of ATR',!!ti&&ti.textContent.indexOf('ATR')===0,ti&&ti.textContent);E('mcIsClose')(false);}
       ['kc','dmi'].forEach(k=>ind(k,false));S.otTab=t0;window._mcWsT.rail(r0||'');}
     // 10. a 10s chart that shows 1m bars for an old day is a 10s chart again on the next market
-    await clean();P=A();{const s0=P.sym,t0=P.tf;await T.go('MES','10s');P=A();E('mcJumpLoad')(P,Date.UTC(2026,9,14,15)/1000,()=>{});for(let k=0;k<200&&(P.jumpD||!P.tfWas);k++)await T.wait(100);chk('old day on a 10s chart: 1m bars',P.tf==='1m'&&P.tfWas==='10s',[P.tf,P.tfWas]);
-      E('mcSetSym')('MNQ');await rest();chk('next market: 10s again',P.sym==='MNQ'&&P.tf==='10s'&&!P.tfWas,[P.sym,P.tf,P.tfWas]);await T.go(s0,t0);await rest();}
+    await clean();P=A();{const s0=P.sym,t0=P.tf;E('mcSetSym')('MES');await rest();E('mcSetTf')('10s');await rest();P=A();E('mcJumpLoad')(P,Date.UTC(2025,5,10,15)/1000,()=>{});for(let k=0;k<200&&(P.jumpD||!P.tfWas);k++)await T.wait(100);chk('old day on a 10s chart: 1m bars',P.tf==='1m'&&P.tfWas==='10s',[P.tf,P.tfWas]);
+      E('mcSetSym')('MNQ');await rest();chk('next market: 10s again',P.sym==='MNQ'&&P.tf==='10s'&&!P.tfWas,[P.sym,P.tf,P.tfWas]);E('mcSetSym')(s0);await rest();E('mcSetTf')(t0);await rest();}
   }catch(e){o.bad.push('stopped: '+String(e&&e.stack||e).slice(0,300));}
   window.confirm=conf0;MC.cfg.fav=fav0;if(tp0==null)localStorage.removeItem('el_mc_indtpl');else localStorage.setItem('el_mc_indtpl',tp0);await clean();Object.keys(MC.cfg.ind).forEach(k=>ind(k,false));await rest();
   if(window._errs.length>e0)o.bad.push('page errors: '+window._errs.slice(e0).join(' | ').slice(0,300));return o;};

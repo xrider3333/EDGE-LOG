@@ -9,14 +9,15 @@ T.indSweep=async function(pi,list,opts){opts=opts||{};const MC=E('MC'),out={noOu
     for(const tab of ['in','st','vis']){const tb=E('MC.isBox').querySelector('[data-mcist="'+tab+'"]');if(!tb){out.errors.push('no tab '+k+' '+tab);continue;}tb.click();await T.wait(40);
       const box=E('MC.isBox');const ids=Array.from(box.querySelectorAll('[data-mcik]')).map(el=>el.getAttribute('data-mcik')+'|'+el.getAttribute('data-mcit'));
       const visNow=(n=>n<1?'vs':n<60?'vm':n<1440?'vh':n===1440?'vd':P().tf==='M'?'vM':'vw')(E('TFMIN')[P().tf]||1);
-      for(const id of ids){const [key,ty]=id.split('|');const q='[data-mcik="'+key+'"][data-mcit="'+ty+'"]';const get=()=>E('MC.isBox').querySelector(q);let el=get();if(!el){out.errors.push('gone '+k+'.'+key);continue;}
+      for(const id of ids){if(opts.cut&&(out.at=(out.at||0)+1)%opts.cut[1]!==opts.cut[0])continue;const [key,ty]=id.split('|');const q='[data-mcik="'+key+'"][data-mcit="'+ty+'"]';const get=()=>E('MC.isBox').querySelector(q);let el=get();if(!el){out.errors.push('gone '+k+'.'+key);continue;}
         if(tab==='vis'&&key!==visNow)continue;      // another interval class: nothing to see on this pane
         // a line's colour / width / opacity only show while the line is on
         let onEl=null,onWas=null;if(/[CW]$/.test(key)&&(ty==='col'||ty==='alpha'||ty==='w')){onEl=E('MC.isBox').querySelector('[data-mcik="'+key.slice(0,-1)+'On"]');if(onEl&&!onEl.checked){onWas=false;T.set(onEl,true);await T.wait(ms);el=get();}}
         const was=el.type==='checkbox'?el.checked:el.value;let nv;
-        if(ty==='chk')nv=!was;else if(ty==='sel'||ty==='w'){const os=Array.from(el.options).map(o=>o.value).filter(v=>v!==was);nv=os[(opts.pick||0)%os.length];}
+        if(ty==='chk')nv=!was;else if(ty==='sel'||ty==='w'){const os=Array.from(el.options).map(o=>o.value).filter(v=>v!==was&&!(k==='hvol'&&key==='zone'&&was==='Both'&&v==='Lines'));nv=os[(opts.pick||0)%os.length];}   // Both and Lines look the same: the page says itself that it draws no zone backgrounds
         else if(ty==='int')nv=String(Math.max(2,Math.round(+was*(opts.pick%2?0.5:1.6))+1));else if(ty==='num')nv=String(Math.round((+was+(opts.pick%2?-0.4:0.7))*100)/100);
         else if(ty==='col')nv=was.toLowerCase()==='#ff00aa'?'#00aaff':'#ff00aa';else if(ty==='alpha')nv=String(+was>50?25:90);else nv=was;
+        if(ty==='int'&&+nv===+was)nv=String(+was+2);   // 3 halved and rounded up gave 3 again: 'no effect' for a value that never changed
         const cc=()=>{try{const d=P().cs.data();let n=0,h=0;for(let q=Math.max(0,d.length-400);q<d.length;q++)if(d[q].color){n++;h=(h*31+String(d[q].color).length+String(d[q].color).charCodeAt(4))|0;}return n+':'+h;}catch(e){return '';}},c0=cc();const i0=JSON.stringify(P().ip||{});const p0=T.probe(pi);T.set(el,nv);if(ty==='col'||ty==='alpha')el.dispatchEvent(new Event('change',{bubbles:true}));await T.wait(ms);const p1=T.probe(pi);out.ctl++;
         {const A=JSON.parse(i0),B=P().ip||{},ch=[];Array.from(new Set(Object.keys(A).concat(Object.keys(B)))).forEach(sk=>{const a2=A[sk]||{},b2=B[sk]||{};Array.from(new Set(Object.keys(a2).concat(Object.keys(b2)))).forEach(q=>{if(JSON.stringify(a2[q])!==JSON.stringify(b2[q])&&!(sk===k&&q===key))ch.push(sk+'.'+q);});});if(ch.length)(out.also=out.also||[]).push(k+'.'+key+'('+ty+') also changed '+ch.join(','));}
         const cur=E('mcIP')(P(),k)[key];let ok=true;

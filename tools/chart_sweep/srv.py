@@ -4,12 +4,13 @@ import os
 import os as _os
 _r=_os.path.join(_os.path.dirname(_os.path.abspath(__file__)),'raw1s')
 if _os.path.isdir(_r) and not _os.environ.get('CHART_SWEEP_NO_1S'):_os.environ['EDGELOG_NT_1S']=_r   # stand-in 1s capture for the sweep
-import sys, os, json, threading
+import sys, os, json, threading, faulthandler
+faulthandler.dump_traceback_later(25, exit=False)
 WT = sys.argv[1]; SHARED = sys.argv[2]; PORT = int(sys.argv[3])
 sys.path.insert(0, WT)
 os.chdir(WT)
 import augur_engine.paths as P
-P.UPLOADS = os.path.join(SHARED, "augur_uploads"); P.DB_PATH = os.path.join(SHARED, "optimizer_history.db")
+P.UPLOADS = os.path.join(SHARED, "augur_uploads"); P.DB_PATH = os.environ.get("CHART_SWEEP_DB") or os.path.join(SHARED, "optimizer_history.db")
 import augur_engine.data as D
 D.UPLOADS = P.UPLOADS; D.DB_PATH = P.DB_PATH
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -54,4 +55,6 @@ class H(SimpleHTTPRequestHandler):
             res = {"ok": False, "error": "%s: %s" % (type(e).__name__, e)}
         out = json.dumps(res, default=str).encode()
         self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(out))); self.end_headers(); self.wfile.write(out)
-ThreadingHTTPServer(("127.0.0.1", PORT), H).serve_forever()
+class S(ThreadingHTTPServer):
+    request_queue_size = 128; daemon_threads = True   # six browsers load 25 files each at once: the usual queue of 5 refused some
+S(("127.0.0.1", PORT), H).serve_forever()

@@ -3,7 +3,9 @@
 // alerts are told on a chart with the newest bars only; one that sits on a past day is silent by design (v98.37)
 T.toNewest=async function(){const P=E('MC.P')[E('MC.act')];E('mcNav')(P,'x');await T.wait(400);await T.ready(60000);for(let k=0;k<100&&(P.busy||P.pend);k++)await T.wait(100);if(P.jumped)throw new Error('the chart did not go back to the newest bars');};
 const TFM=tf=>{const n=E('TFMIN')[tf]||0;return n>=1&&n<1440;};
-T.sweepA=function(cfg){window._S={step:'start',r:{},eth:cfg.eth,tf:cfg.tf};const R=window._S.r;const step=async(name,fn)=>{if(window._S.dead)return;window._S.step=name;const t0=Date.now();{let up=false;for(let k=0;k<6&&!up;k++){try{up=(await fetch('/_t/stub.js?'+t0+k)).ok;}catch(e){}if(!up)await T.wait(5000);}if(!up){window._S.dead=name;R[name]={bad:['THE TEST SERVER IS DOWN: pass void from here']};return;}}try{R[name]=await fn();}catch(e){R[name]={bad:['STOPPED '+String(e&&e.stack||e).slice(0,300)]};}R[name+'_ms']=Date.now()-t0;};
+// cut: every n-th item from i on, so that a long step can run in parts beside each other
+const cut=(L,z,sd)=>z?(sd?T.shuffle(L,sd):L).filter((_,k)=>k%z[1]===z[0]):null;   // sd: another order every round
+T.sweepA=function(cfg){window._S={step:'start',r:{},eth:cfg.eth,tf:cfg.tf};const R=window._S.r;const items=(k,L)=>{window._S.pick=L?{k:k,L:L}:null;return L;};const step=async(name,fn)=>{if(window._S.dead)return;if(cfg.only&&cfg.only.indexOf(name)<0&&!/^(lay0|go)$/.test(name))return;window._S.step=name;const t0=Date.now();{let up=false;for(let k=0;k<6&&!up;k++){try{up=(await fetch('/_t/stub.js?'+t0+k)).ok;}catch(e){}if(!up)await T.wait(5000);}if(!up){window._S.dead=name;R[name]={bad:['THE TEST SERVER IS DOWN: pass void from here']};return;}}try{R[name]=await fn();}catch(e){R[name]={bad:['STOPPED '+String(e&&e.stack||e).slice(0,300)]};}R[name+'_ms']=Date.now()-t0;};
   return T.bg('sw',async()=>{const e0=window._errs.length;
     await T.tradesReal();
     await step('lay0',async()=>{const o=await T.laySweep([cfg.lay||'1']);return o;});
@@ -13,9 +15,9 @@ T.sweepA=function(cfg){window._S={step:'start',r:{},eth:cfg.eth,tf:cfg.tf};const
     await step('cond',()=>T.condSweep());
     // a control that showed no effect is tried once more with its study alone (a busy PC paints late): only a second miss counts
     const left=(k,v)=>{const b0=(T.BASE[k]||[]).concat(T.VIEW[k]||[]);return (v.noEffect||[]).filter(q=>!b0.some(r=>r.test(q)));};
-    const back=async()=>{try{E('mcAct')(pi);if(E('mcRlCur')()){E('mcRlSet')('');await T.wait(200);}await T.go(cfg.sym,cfg.tf,cfg.bar);}catch(e){}};
+    const back=async()=>{if(cfg.only&&cfg.only.every(q=>!/^(ind|hv|draw|mx)$/.test(q)))return;try{E('mcAct')(pi);if(E('mcRlCur')()){E('mcRlSet')('');await T.wait(200);}await T.go(cfg.sym,cfg.tf,cfg.bar);}catch(e){}};
     await back();
-    await step('ind',async()=>{const o=await T.indSweep(pi,cfg.ind||null,{});const L=left('ind',o);if(L.length){const ks=Array.from(new Set(L.map(q=>q.split('.')[0])));const o2=await T.indSweep(pi,ks,{});const s2=new Set(o2.noEffect);o.retried=L.length;o.noEffect=o.noEffect.filter(q=>L.indexOf(q)<0||s2.has(q));o.errors=(o.errors||[]).concat(o2.errors||[]);}
+    await step('ind',async()=>{const o=await T.indSweep(pi,items('ind',cfg.ind||cut(Object.keys(E('MC_IPD')).filter(k=>k!=='hvol'),cfg.indS,cfg.seed)),{cut:cfg.indCS||null,pick:cfg.pick||0});const L=left('ind',o);if(L.length){const ks=Array.from(new Set(L.map(q=>q.split('.')[0])));const o2=await T.indSweep(pi,ks,{cut:cfg.indCS||null,pick:cfg.pick||0});const s2=new Set(o2.noEffect);o.retried=L.length;o.noEffect=o.noEffect.filter(q=>L.indexOf(q)<0||s2.has(q));o.errors=(o.errors||[]).concat(o2.errors||[]);}
       // a control that changed nothing in the sweep view and is of a kind that needs the right bars on screen (a pivot level, a volume
       // class, a structure mark): each one is checked on its own, on bars where it must show. Only one that then changes the picture is let go.
       {if(!T.flagInd)await T.load('flag');const V=(o.noEffect||[]).filter(q=>(T.VIEW.ind||[]).concat(T.BASE.ind||[]).some(r=>r.test(q)));if(V.length){o.checked=[];const done=new Set();const P=()=>E('MC.P')[pi];const first={from:P().lr.from,to:P().lr.to};
@@ -28,7 +30,7 @@ T.sweepA=function(cfg){window._S={step:'start',r:{},eth:cfg.eth,tf:cfg.tf};const
     await step('live',async()=>{if(!T.liveSet)await T.load('live');await T.toNewest();const o=await T.liveSet();await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('hv',()=>T.hvStep());
     await back();
-    await step('draw',async()=>{const o=await T.drawSweep(pi,cfg.draw||null,{});const L=left('draw',o);if(L.length&&L.length<60){const ks=Array.from(new Set(L.map(q=>q.split('.')[0])));const o2=await T.drawSweep(pi,ks,{});const s2=new Set(o2.noEffect);o.retried=L.length;o.noEffect=o.noEffect.filter(q=>L.indexOf(q)<0||s2.has(q));o.errors=(o.errors||[]).concat(o2.errors||[]);}
+    await step('draw',async()=>{const o=await T.drawSweep(pi,items('draw',cfg.draw||cut(T.drawTypes(),cfg.drawS,cfg.seed)),{});const L=left('draw',o);if(L.length&&L.length<60){const ks=Array.from(new Set(L.map(q=>q.split('.')[0])));const o2=await T.drawSweep(pi,ks,{});const s2=new Set(o2.noEffect);o.retried=L.length;o.noEffect=o.noEffect.filter(q=>L.indexOf(q)<0||s2.has(q));o.errors=(o.errors||[]).concat(o2.errors||[]);}
       // a dialog row that changed nothing: checked on its own in the state where it must show (flag.js); one that shows nowhere fails
       {if(!T.flagDraw)await T.load('flag');const V=(o.noEffect||[]).filter(q=>(T.VIEW.draw||[]).concat(T.BASE.draw||[]).some(r=>r.test(q)));if(V.length){o.checked=[];const done=new Set();
         for(const q of V){let r;try{r=await T.flagDraw(pi,q);}catch(e){r={error:String(e.message||e)};}if(r.changed){done.add(q);o.checked.push(q.replace(/ data-mcd/,' ').replace(/"/g,'')+': picture changed with '+r.where);}else if(r.error)(o.errors=o.errors||[]).push('flag check '+q+': '+r.error);}
@@ -36,7 +38,7 @@ T.sweepA=function(cfg){window._S={step:'start',r:{},eth:cfg.eth,tf:cfg.tf};const
       return o;});
     await back();
     await step('mx',async()=>{if(!T.matrix)await T.load('matrix');const P0=E('MC.P')[pi],small=P0.oc.clientWidth<300||P0.chEl.clientHeight<160,mx0=E('MC').max;if(small){E('MC').max=pi;E('mcLayApply')();await T.wait(900);}   // a chart of 229 x 109 px has no free spot between the handles of a shape
-      let o;try{o=await T.matrix(pi,{list:cfg.mx||null});}finally{if(small){E('MC').max=mx0;E('mcLayApply')();await T.wait(600);}}return {small:small,cells:o.cells,tools:o.tools,fails:o.fails,skip:o.skipped,tvN:o.tv.length};});
+      let o;try{o=await T.matrix(pi,{list:items('mx',cfg.mx||cut(T.drawTypes(),cfg.mxS,cfg.seed))});}finally{if(small){E('MC').max=mx0;E('mcLayApply')();await T.wait(600);}}return {small:small,cells:o.cells,tools:o.tools,fails:o.fails,skip:o.skipped,tvN:o.tv.length};});
     await step('bar',async()=>{const o=await T.barSweep();delete o.tz;return o;});
     await step('lay',()=>T.laySweep(cfg.keys||['2','4','1']));
     await step('ovl',async()=>{const o={bad:[]};if(!T.ovl)await T.load('matrix');for(const k of ['1','4','16']){await T.laySweep([k]);await T.ready(90000);await T.wait(600);T.ovl().forEach(q=>o.bad.push('layout '+k+': '+q));}await T.laySweep([cfg.lay||'1']);return o;});
@@ -67,12 +69,13 @@ T.sweepA=function(cfg){window._S={step:'start',r:{},eth:cfg.eth,tf:cfg.tf};const
     await step('rpd',async()=>{const o=await T.replayDays(cfg.rp);await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('alb',async()=>{await T.toNewest();const o=await T.alertBatch();await T.go(cfg.sym,cfg.tf,cfg.bar);if(o.n<16)o.bad.push('only '+o.n+' alert cases ran');return o;});
     await step('rtt',async()=>{const o=await T.rtTrades();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
-    await step('rps',async()=>{const o=await T.replayStudies({on:[[cfg.sym,TFM(cfg.tf)?cfg.tf:'5m'],['NQ','15m']]});if(o.n<80)o.bad.push('only '+o.n+' studies');const z=await T.replayStudies({keys:['ma'],on:[['NQ','5m']],late:3600});if(!z.bad.length)o.bad.push('the check itself sees nothing');await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
+    await step('rps',async()=>{const ks=items('rps',cfg.rps||cut(Object.keys(E('MC_IPD')),cfg.rpsS,cfg.seed));const o=await T.replayStudies({keys:ks,on:[[cfg.sym,TFM(cfg.tf)?cfg.tf:'5m'],['NQ','15m']]});if(o.n<(ks?ks.length*2:80))o.bad.push('only '+o.n+' studies');const z=await T.replayStudies({keys:['ma'],on:[['NQ','5m']],late:3600});if(!z.bad.length)o.bad.push('the check itself sees nothing');await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('room',async()=>{const o=await T.roomRight();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('ndr',async()=>{await T.laySweep(['1']);E('mcAct')(0);const o=await T.newestDuringRead();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
-    await step('last',async()=>{const o=await T.lastWins();if(o.n<11)o.bad.push('only '+o.n+' pairs');await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
+    await step('last',async()=>{const lp=items('last',cfg.last||cut(T.LASTP,cfg.lastS));const o=await T.lastWins(lp);if(o.n<(lp?lp.length:11))o.bad.push('only '+o.n+' pairs');await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('keep',async()=>{if(!T.keepStep)await T.load('keep');const o=await T.keepStep();if(o.n<62)o.bad.push('only '+o.n+' checks');await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('exc',async()=>{if(!T.excStep)await T.load('exc');const o=await T.excStep();if(o.n<60)o.bad.push('only '+o.n+' checks');await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
+    await step('wander',async()=>{if(!T.wander)await T.load('wander');return T.wander(cfg.walk||cfg.seed||1,cfg.walkSec||110);});
     await step('minf',async()=>{if(!T.minFail)await T.load('minfail');const o=await T.minFail();if(o.n<7)o.bad.push('only '+o.n+' checks');return o;});
     await step('late',async()=>{if(!T.lateFrames)await T.load('late');await T.laySweep(['4']);const o=await T.lateFrames();if(o.n<17)o.bad.push('only '+o.n+' checks');await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('hid',async()=>{const o=await T.hiddenBack();if(o.n<12)o.bad.push('only '+o.n+' checks');await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
@@ -136,7 +139,7 @@ T.jumpSync=async function(cfg){const E=T.E;const o={bad:[]};const bad=x=>o.bad.p
   const s0=JSON.parse(JSON.stringify(E('MC.cfg.sync')));const setS=async(k,v)=>{if(!!E('MC.cfg.sync')[k]!==v){Q('[data-mcsync="'+k+'"]').click();await T.wait(200);}};
   for(const k of ['sym','tf','range'])await setS(k,false);await setS('time',true);
   const ls=JSON.parse(localStorage.getItem('el_candle_notes')||'{"n":{}}');ls.n=ls.n||{};const nb=cfg.jbar||'2026-12-16 13:45:00';
-  const chk=async(tag,tISO,span)=>{await T.wait(3500);await T.ready(60000);const tt=Date.parse(tISO.replace(' ','T')+'Z')/1000;E('mcVis')().forEach(P=>{const n=E('TFMIN')[P.tf]||1;if(n>=1440)return;const B=P.bars||[],lr=P.lr;if(!B.length||!lr){bad(tag+': pane '+P.i+' '+P.tf+' has no view');return;}
+  const chk=async(tag,tISO,span)=>{await T.wait(3500);await T.ready(60000);for(let k=0;k<300&&E('mcVis')().some(P=>P.jumpD);k++)await T.wait(200);const tt=Date.parse(tISO.replace(' ','T')+'Z')/1000;E('mcVis')().forEach(P=>{const n=E('TFMIN')[P.tf]||1;if(n>=1440)return;const B=P.bars||[],lr=P.lr;if(!B.length||!lr){bad(tag+': pane '+P.i+' '+P.tf+' has no view');return;}
       const a=B[Math.max(0,Math.floor(lr.from))].time,z=B[Math.min(B.length-1,Math.ceil(lr.to))].time+n*60;const iso=t=>new Date(t*1000).toISOString().slice(5,16);if(!(span?(z>=tt&&a<tt+span):(a<=tt&&tt<=z)))bad(tag+': pane '+P.i+' '+P.sym+' '+P.tf+' shows '+iso(a)+'..'+iso(z)+', the item is at '+tISO.slice(5,16));});};
   const go=async(kind,id)=>{window._mcWsGo(kind,id);for(let k=0;k<150;k++){const w=window._mcWs();if(w.in&&w.in.ready)break;await T.wait(200);}};
   // a note made through the page's own save, on the 5m pane
