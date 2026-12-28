@@ -403,7 +403,8 @@ def _stats(trades):
 
 
 # what _axis_figures adds to a part of a book, and nothing else does
-AXIS_FIGURES = ("sortino", "dd_pct_peak", "dd5_usd", "roc30", "years", "basis", "avg_win", "avg_loss", "ev_r", "r_per_year")
+AXIS_FIGURES = ("sortino", "dd_pct_peak", "dd5_usd", "roc30", "years", "basis", "avg_win", "avg_loss", "ev_r", "r_per_year",
+                "sharpe_daily")
 
 
 def _axis_figures(closed, valued, first, last):
@@ -413,7 +414,10 @@ def _axis_figures(closed, valued, first, last):
     "valued_daily" values open trades every day (book.mtm). The per-trade figures (augur_engine/trade_stats.py) are
     the same in both and sit on the closed block only; no per-trade Sharpe or Sortino, because a book mixes legs of
     different size. The daily ones are drawdowns.four_numbers over EVERY calendar day
-    from first to last, on a $100,000 account - the reading the board 408 backfill gives the older books."""
+    from first to last, on a $100,000 account - the reading the board 408 backfill gives the older books.
+    sharpe_daily = mean / standard deviation (n in the divisor) x sqrt(days a year) over the same days as sortino.
+    These are calendar days, so days a year = their number / years, about 365.25, not 252. None when no day
+    differs. Named so because every other "sharpe" here is per trade."""
     from .drawdowns import four_numbers
     from .trade_stats import trade_stats
     D = lambda x: np.datetime64(x, "D")
@@ -426,7 +430,9 @@ def _axis_figures(closed, valued, first, last):
         v = np.zeros(len(grid))
         np.add.at(v, [int((D(t[0]) - a).astype(int)) for t in incs], [float(t[1]) for t in incs])
         f = four_numbers([float(x) for x in v], dates=[str(d) for d in grid], years=years)
-        return {"sortino": f["sortino"], "dd_pct_peak": f["dd_pct_peak"], "dd5_usd": f["dd5_usd"],
+        sd = float(v.std())
+        return {"sharpe_daily": round(float(v.mean()) / sd * (len(v) / years) ** 0.5, 6) if sd > 1e-9 and years > 0 else None,
+                "sortino": f["sortino"], "dd_pct_peak": f["dd_pct_peak"], "dd5_usd": f["dd5_usd"],
                 "roc30": f["roc30"], "years": years}
 
     one = dict(daily(closed), basis="closed")

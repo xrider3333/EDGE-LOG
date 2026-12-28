@@ -225,3 +225,5 @@ def test_book_parts_get_both_readings_under_their_own_basis():
     assert one["basis"] == "closed" and two["basis"] == "valued_daily"
     assert (one["dd5_usd"], one["dd_pct_peak"], one["sortino"]) == (f["dd5_usd"], f["dd_pct_peak"], f["sortino"]) and one["dd5_usd"] == 30
     assert one["ev_r"] == t["ev_r"] and one["avg_loss"] == 60 and two["dd5_usd"] == 90 and "sharpe" not in one
+    assert one["sharpe_daily"] == pytest.approx(c.mean() / c.std(ddof=0) * (30 / (29 / 365.25)) ** 0.5, abs=1e-6) != two["sharpe_daily"]
+    assert BK._axis_figures([], [], D("2024-01-02"), D("2024-01-31"))[0]["sharpe_daily"] is None
