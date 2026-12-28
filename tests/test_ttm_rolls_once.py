@@ -43,3 +43,14 @@ def test_every_paper_leg_on_these_files_shows_contract_prices():
     legs = [l for l in P.PAPER_LEGS if l["strategy"] in FILES]
     assert sorted(l["key"] for l in legs) == ["TTM_299_SSOF2R", "TTM_299_SSOF2R5", "TTM_458_KEEL"]
     assert all(l.get("contract_px") and callable(load_strategy(l["strategy"]).roll_offsets) for l in legs)
+
+
+def test_the_two_plain_paper_legs_show_the_size_the_file_traded():
+    """The file folds its size (1, 1.5 or 2.25) into the points; without `size_contract` the row said 1 for every trade
+    (14 October 2026: 36 points and 4,009 dollars). Money is the same either way."""
+    legs = {l["key"]: l for l in P.PAPER_LEGS}
+    for k in ("TTM_299_SSOF2R", "TTM_299_SSOF2R5"):
+        assert legs[k].get("size_contract") and P._leg_accepts_return_levels(legs[k]["strategy"])
+    cost, raw, s = legs["TTM_299_SSOF2R5"]["cost_pts"], 36.0, 2.25
+    folded = s * raw - (s - 1.0) * cost - cost               # the file's fold, then the engine's one cost
+    assert folded / s == pytest.approx(raw - cost)            # what run_shadow writes as pnl_pts beside size 2.25

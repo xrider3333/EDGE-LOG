@@ -2015,11 +2015,11 @@ PAPER_LEGS = [
     # 428s crowned cell (the STAGED book leg). FORWARD EVIDENCE ONLY.
     {"key": "TTM_299_SSOF2R", "strategy": "TTMSQZ_3_0_ES30SSOF2R.py", "instrument": "ES",
      "timeframe": "30m", "session": "rth", "params": TTM_299_SSOF2R,
-     "cost_pts": _ES_COST_PTS, "mult": _ES_MULT, "px_tuple6": True, "contract_px": True,
+     "cost_pts": _ES_COST_PTS, "mult": _ES_MULT, "px_tuple6": True, "contract_px": True, "size_contract": True,
      "source": LEG_SOURCE["TTM_299_SSOF2R"]},
     {"key": "TTM_299_SSOF2R5", "strategy": "TTMSQZ_3_0_ES30SSOF2R.py", "instrument": "ES",
      "timeframe": "30m", "session": "rth", "params": TTM_299_SSOF2R5,
-     "cost_pts": _ES_COST_PTS, "mult": _ES_MULT, "px_tuple6": True, "contract_px": True,
+     "cost_pts": _ES_COST_PTS, "mult": _ES_MULT, "px_tuple6": True, "contract_px": True, "size_contract": True,
      "source": LEG_SOURCE["TTM_299_SSOF2R5"]},
     # SHADOW TTM KEEL (2026-09-28): see TTM_458_KEEL_GATE. Full history so the frozen KEEL state is built
     # on the same pre-2025-07-01 trades Custom ML scored.
