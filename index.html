@@ -8855,6 +8855,7 @@ function _runsIndexFetch(uid,known){   // known = the built_at this page already
 window._runsHeavyAsked=0;
 window._ensureRunsHeavy=function(lim,light){
   if(!_runsUid||!window._runsSlim)return false;
+  if(light&&(window._xpSt==='busy'||window._xpSt==='ok'))return false;   // the kept runs are on their way (_xpStart)
   if(window._runsHeavyAsked&&(Date.now()-window._runsHeavyAsked)<60000)return false;
   window._runsHeavyAsked=Date.now();window._runsHeavyBusy=true;
   // THE SAME 75 THE BOARD USED TO LOAD, not the length of the index list: the index now
@@ -9114,6 +9115,100 @@ function _oldRunsLoad(arch){
       .catch(()=>{window._oldRunsBad[id]=1;if(++miss>5){q.length=0;window._oldRunsBad={};window._oldRunsAt=Date.now()+60000;}}).then(one);};   // the store went away: ask again in a minute
   Promise.all([one(),one()]).then(()=>{if(gen!==window._oldRunsGen)return;   // signed out meanwhile
     window._oldRunsState='idle';window._oldRuns=window._oldRuns.concat(got);_augurRunsRedraw();});}
+// EXPLORE OPENS WITH EVERYTHING THERE (speed, board 407; owner 12-28 "explore tab slow to load"). In a browser that reads this PC's store the runs EXPLORE lists
+//   (all of them, the fields the list uses) are kept in the browser's own database and read ONCE while the page is at rest, before the tab is opened. The
+//   store's change feed says which runs changed since they were kept: only those are read again, so a kept run is never an old one. A changed list of
+//   fields, another account or a gap in the feed = everything is read again. Nothing kept, or any error: the reads EXPLORE has always made.
+//   window._xpSt: '' not read | 'busy' | 'ok' = in memory, not handed over yet | 'none' = the old way
+window._xpSt='';window._xpGen=0;window._xpRows=null;window._xpSeq=0;window._xpAt=0;window._xpT0=0;
+const _xpSig=()=>'1|'+RUNS_LOCAL_FIELDS.join(',');
+const _xpWants=()=>{try{return JSON.parse(localStorage.getItem('augurPrefs')||'{}').c2Screen==='explore';}catch(e){return false;}};
+const _xpOn=()=>activeTab==='augur'&&augurSub==='cmp2'&&_xpWants();
+const _xpDB=()=>new Promise((res,rej)=>{const q=indexedDB.open('edgelog-runs',1);q.onupgradeneeded=()=>{q.result.createObjectStore('runs');q.result.createObjectStore('meta');};
+  q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);q.onblocked=()=>rej(new Error('blocked'));});
+const _xpTx=(db,mode,f)=>new Promise((res,rej)=>{const tx=db.transaction(['runs','meta'],mode),q=f(tx.objectStore('runs'),tx.objectStore('meta'));
+  tx.oncomplete=()=>res(q&&q.result);tx.onerror=tx.onabort=()=>rej(tx.error||new Error('aborted'));});
+// the runs named, read from the store, four at a time: Map id -> data (null = the run is gone)
+async function _xpDocs(ids){const q=ids.slice(),out=new Map(),fl=encodeURIComponent(RUNS_LOCAL_FIELDS.join(','));
+  const one=async()=>{for(let id=q.shift();id!=null;id=q.shift()){
+    try{const j=await _elLocalGet('/v1/doc/runs/'+encodeURIComponent(id)+'?fields='+fl);out.set(id,_elUnfs(j.data||{}));}
+    catch(e){if(!/local 404/.test(String(e&&e.message)))throw e;out.set(id,null);}}};
+  await Promise.all([one(),one(),one(),one()]);return out;}
+// what the store changed after `seq`: {seq, runs, recs} (null = the feed does not reach back that far)
+async function _xpFeed(seq){const ch=new Set();let recs=0;
+  for(let i=0;i<40;i++){const j=await _elLocalGet('/v1/changes?since='+seq),c=j.changes||[];
+    if(!c.length)return j.seq>=seq?{seq:seq,runs:ch,recs:recs}:null;
+    if(c[0].seq!==seq+1)return null;
+    c.forEach(x=>{const p=String(x.path||''),m=/^runs\/([^\/]+)$/.exec(p);if(m)ch.add(m[1]);else if(p.indexOf('research_runs/')===0)recs++;});
+    seq=j.seq;if(c.length<500)return {seq:seq,runs:ch,recs:recs};}
+  return null;}
+// what is kept, brought up to date; null = nothing usable is kept
+async function _xpRead(uid){const db=await _xpDB();
+  try{
+    const M=await _xpTx(db,'readonly',(r,m)=>m.get('m'));if(!M||M.uid!==uid||M.sig!==_xpSig())return null;
+    const rowsP=(async()=>{const rows=new Map();let from=null;   // 120 runs at a time: all at once is one long task
+      for(;;){let ks=null;const vs=await _xpTx(db,'readonly',r=>{const g=from==null?null:IDBKeyRange.lowerBound(from,true);ks=r.getAllKeys(g,120);return r.getAll(g,120);});
+        vs.forEach((v,i)=>rows.set(String(ks.result[i]),v));if(vs.length<120)return rows;from=ks.result[vs.length-1];}})();
+    rowsP.catch(()=>{});
+    const c=await _xpFeed(M.seq);if(!c)return null;const ch=c.runs,seq=c.seq;window._xpSeq=seq;window._xpAt=Date.now();
+    const rows=await rowsP;if(rows.size!==M.n)return null;
+    if(ch.size){const got=await _xpDocs([...ch]);got.forEach((v,k)=>{if(v)rows.set(k,v);else rows.delete(k);});
+      await _xpTx(db,'readwrite',(r,m)=>{got.forEach((v,k)=>{if(v)r.put(v,k);else r.delete(k);});return m.put({uid:uid,sig:M.sig,seq:seq,n:rows.size},'m');});}
+    else if(seq-M.seq>300)await _xpTx(db,'readwrite',(r,m)=>m.put(Object.assign({},M,{seq:seq}),'m'));
+    return rows;
+  }finally{db.close();}}
+// nothing kept yet: read every run once, at rest, and keep it for the next opening
+async function _xpFill(uid){
+  const w=await _elLocalGet('/v1/whoami');if(w.uid!==uid||!(w.seq>0))return;
+  const ids=new Set();[window._runsIdx,runHistory,window._oldRuns].forEach(L=>(L||[]).forEach(r=>{if(r&&r.id!=null)ids.add(String(r.id));}));
+  (await _elLocalGet('/v1/coll/runs?order_by=timestamp&desc=1&limit=75&fields=id')).docs.forEach(x=>ids.add(String(x.id)));
+  const got=await _xpDocs([...ids]);if(uid!==_runsUid)return;let n=0;
+  const db=await _xpDB();try{await _xpTx(db,'readwrite',(r,m)=>{r.clear();got.forEach((v,k)=>{if(v){r.put(v,k);n++;}});return m.put({uid:uid,sig:_xpSig(),seq:w.seq,n:n},'m');});}finally{db.close();}}
+function _xpStart(){
+  const uid=_runsUid;if(!uid||!window._elLocal||!_elCovers('runs')||typeof indexedDB==='undefined'||window._xpSt==='busy')return;
+  const gen=++window._xpGen;window._xpSt='busy';window._xpRows=null;window._xpT0=Date.now();
+  if(_xpMonAll())_recMonWant('all',null,null);
+  // the two small documents EXPLORE asks for on its first draw: read now, or each of them draws the page once more
+  try{if(window._rbWatch.state==='idle')_loadRbWatch();if(window._runExpo.state==='idle')_loadRunExpo();}catch(e){}
+  _xpRead(uid).then(rows=>{if(gen!==window._xpGen||uid!==_runsUid)return;
+    if(!rows||rows.size<75){window._xpSt='none';setTimeout(()=>{if(gen===window._xpGen)_xpFill(uid).catch(e=>console.warn('[explore] runs not kept:',(e&&e.message)||e));},_xpOn()?9000:1500);return;}
+    window._xpRows=rows;window._xpSt='ok';})
+  .catch(e=>{console.warn('[explore] kept runs not used:',(e&&e.message)||e);if(gen===window._xpGen)window._xpSt='none';})
+  .then(()=>{if(gen===window._xpGen&&_xpOn())_reSoon();});}
+const _xpMonAll=()=>{try{const m=JSON.parse(localStorage.getItem('augurPrefs')||'{}').c2Month;return m==null||String(m).split(',').indexOf('all')>=0;}catch(e){return false;}};
+// handed over at the start of the draw that shows EXPLORE: the newest 75 as the detailed list, the others as the older runs, in one go
+function _xpTake(){
+  if(window._xpSt!=='ok'||!window._xpRows||_xpWait())return;
+  const M=window._xpRows;window._xpRows=null;window._xpSt='used';if(!window._runsSlim)return;
+  if(Date.now()-window._xpAt>20000)setTimeout(_xpCatch,600);
+  const T=[];M.forEach((d,id)=>{T.push([typeof d.timestamp==='string'?d.timestamp:'',id,d]);});
+  T.sort((a,b)=>a[0]<b[0]?1:a[0]>b[0]?-1:0);
+  const L=T.map(x=>_wfoLate(_bookUnitsOnRead(_isoTs(Object.assign(x[2],{id:x[1],_lite:true})))));
+  const top=L.slice(0,75);_wfoDropStale(top);runHistory=top;window._runsSlim=false;window._runsHeavyBusy=false;window._runsLoadedLimit=top.length;
+  let arch=false;try{arch=!!JSON.parse(localStorage.getItem('augurPrefs')||'{}').rfArch;}catch(e){}   // archived runs are read when they are asked for (_oldRunsLoad)
+  window._oldRuns=L.slice(75).filter(r=>arch||!r.archived);window._oldRunsGen++;window._oldRunsState='idle';
+  if(window._rbWatch&&window._rbWatch.state==='ok')_rbWatchRunsMaybeLoad(_runsUid);
+  setTimeout(function(){_wfoFoldsAhead(75);},2500);}
+// read a while before the tab was opened: what changed in between is read now, and drawn if there is any
+async function _xpCatch(){const uid=_runsUid,gen=window._xpGen;try{
+  const c=await _xpFeed(window._xpSeq);if(!c||gen!==window._xpGen)return;let n=0;
+  if(c.runs.size&&c.runs.size<200){const got=await _xpDocs([...c.runs]);if(gen!==window._xpGen||uid!==_runsUid)return;
+    got.forEach((d,id)=>{const r=d&&_wfoLate(_bookUnitsOnRead(_isoTs(Object.assign(d,{id:id,_lite:true}))));let hit=0;
+      [runHistory,window._oldRuns].forEach(L=>{const i=L.findIndex(x=>x&&String(x.id)===id);if(i>=0){hit=1;if(r)L.splice(i,1,r);else L.splice(i,1);}});
+      if(!hit&&r)runHistory=[r].concat(runHistory).sort((a,b)=>String(b.timestamp||'').localeCompare(String(a.timestamp||'')));n++;});}
+  if(c.recs&&(window._recMon.all||{}).state==='ok'){const rows=await _recWhole();if(gen!==window._xpGen)return;window._recMon.all=Object.assign({},window._recMon.all,{rows:rows,at:Date.now()});n++;}
+  window._xpSeq=c.seq;window._xpAt=Date.now();if(n&&_xpOn())_reSoon();
+}catch(e){console.warn('[explore] changes not read:',(e&&e.message)||e);}}
+function _recWhole(){return _elLocalGet('/v1/coll/research_runs').then(j=>{
+  const rows=(j.docs||[]).filter(x=>x&&x.data&&typeof x.data.timestamp==='string').map(x=>Object.assign({id:String(x.id)},_elUnfs(x.data)));if(!rows.length)throw new Error('no records in the store');
+  return rows.sort((a,b)=>a.timestamp<b.timestamp?1:a.timestamp>b.timestamp?-1:(a.id<b.id?-1:1));});}   // records of one minute in the order the store lists them
+// a draw nobody asked for (trades, a small document landing) while the kept runs are on their way: they are in within a moment and draw it all at once. 2.5 s at most
+//   (the runs still being read, or the runs there and the chat records of ALL TIME not yet)
+function _xpWait(){return (window._xpSt==='busy'||(window._xpSt==='ok'&&_xpMonAll()&&(window._recMon.all||{}).state==='busy'))&&Date.now()-window._xpT0<2500;}
+function _xpHolds(){return _xpWait()&&_xpOn()&&!!document.querySelector('[data-rexp="1"]')&&!window._reClickNow&&!(window.event&&/^(click|dbl|key|pointer|mouse|change|input|touch|pop|hash)/.test(window.event.type||''));}
+// EXPLORE stands with every run and these stars on it already: the starred list landing changes nothing there
+function _xpHasStars(sr){if(window._xpSt!=='used'||!_xpOn())return false;const m=new Map();[runHistory,window._oldRuns].forEach(L=>L.forEach(r=>m.set(String(r.id),r)));
+  return (sr||[]).every(r=>{const o=m.get(String(r.id));return o&&!!o.starred===!!r.starred;});}
 function _oldRunsExtra(base){const have=new Set((base||[]).filter(r=>r&&r.id!=null).map(r=>String(r.id)));return window._oldRuns.filter(r=>!have.has(String(r.id)));}
 // every run on the account is on EXPLORE: nothing is left to load, so its LOAD ALL has nothing to offer
 function _oldRunsAll(arch){return !!(!window._runsSlim&&(window._runsIdx||[]).length&&!_oldRunsWant(arch).length);}
@@ -9429,7 +9524,14 @@ function _monFetch(col,store,key,from,xto,fields,norm){
   const slot=window[store];
   if(slot[key])return;                       // ok, busy or err: asked once per month per load
   slot[key]={state:'busy',rows:[],at:Date.now()};
-  _monPage(col,from,xto,fields,norm)
+  // (speed, board 407) ALL TIME from this PC's store is one read of the whole collection (0.1 s), sorted here; the pages of 1,500, each sorted by the store, took 2 s
+  //   The page opened straight on EXPLORE asks before the store has answered: wait for that answer
+  if(store==='_recMon'&&key==='all')_elLocalOk().then(ok=>{if(ok&&_elCovers(col))whole();else pages();},pages);
+  else pages();
+  function whole(){_recWhole().then(rows=>{
+      slot[key]={state:'ok',rows:rows,at:Date.now(),capped:false,older:''};if(_xpOn())_reSoon();})
+    .catch(e=>{console.warn('[records] read in one go failed, reading by pages:',(e&&e.message)||e);pages();});}
+  function pages(){_monPage(col,from,xto,fields,norm)
     .then(out=>{
       // THE CAP IS NEVER SILENT. A month at the cap means rows were left unread, and a chart
       //   that quietly shows part of a month is the thing this release exists to end.
@@ -9440,7 +9542,7 @@ function _monFetch(col,store,key,from,xto,fields,norm){
     .catch(e=>{
       console.warn('['+col+' month] read failed for',key,(e&&e.message)||e);
       slot[key]={state:'err',rows:[],at:Date.now(),why:String((e&&e.message)||e)};
-      _reSoon();});}
+      _reSoon();});}}
 // THE MONTH RUNS, as run documents: the same projection and the same normalising the ordinary
 //   list read does (_bookUnitsOnRead over _isoTs, _lite so a report pulls the whole document).
 function _monRunsWant(key,from,xto){
@@ -9716,8 +9818,9 @@ function _subscribeRuns(uid,lim){
   const _fetchLim=runsLimit;
   // STARRED RUNS (item 4) - independent of the main list and of whether it succeeds, so a
   //   crowned run's own read never depends on this one's, or the other way round.
+  if(_xpOn())_elLocalOk().then(ok=>{if(ok&&_xpOn()&&uid===_runsUid&&window._xpSt==='')_xpStart();});   // opened straight on EXPLORE: its runs first
   try{_keyRunsLoad(uid);}catch(e){console.warn('[runs] book / live runs read skipped:',(e&&e.message)||e);}   // board 164
-  {const g=++window._starRunsGen;_starRunsFetch(uid).then(sr=>{if(_starRunsApply(sr,g))_augurRunsRedraw();})
+  {const g=++window._starRunsGen;_starRunsFetch(uid).then(sr=>{if(_starRunsApply(sr,g)&&!_xpHasStars(sr))_augurRunsRedraw();})
     .catch(e=>{console.warn('[runs] starred read skipped:',(e&&e.message)||e);_starRunsApply(null,g);});}
   // THE INDEX FIRST (3 reads for every run), the projected query only when it is missing.
   //   A LOAD ALL / LOAD MORE click asks for the heavy list by name (lim>75 below), so it
@@ -9736,6 +9839,7 @@ function _subscribeRuns(uid,lim){
       runHistory=ix.rows;
       window._runsLoadedLimit=ix.rows.length;
       try{window._setStage('RUNS LOADED ('+ix.rows.length+' from the index)');}catch(_){}
+      if(window._elLocal&&_xpWants()&&window._xpSt!=='busy'&&window._xpSt!=='ok'){if(_xpOn())_xpStart();else{const g=++window._xpGen;window._xpSt='';setTimeout(function(){if(g===window._xpGen&&uid===_runsUid&&window._xpSt==='')_xpStart();},900);}}
       _augurRunsRedraw();
       // THE NEWEST FEW, LIVE. The index is rebuilt by a tool, so a run saved since then is
       //   not in it; ten projected reads put the newest runs on the board whatever the
@@ -10794,6 +10898,7 @@ function _elTeardownListeners(){
   //   one-a-session read, so the next sign-in fetches its own instead of keeping the old account's runs.
   window._keyRuns=[];window._keyRunsState='idle';window._keyRunsGen=(window._keyRunsGen||0)+1;
   window._oldRuns=[];window._oldRunsState='idle';window._oldRunsGen++;window._wfoFolds={};window._oldRunsBad={};window._oldRunsAt=0;window._runsIdx=null;window._runsIndexHead=null;window._runsTouch={};
+  window._xpGen++;window._xpSt='';window._xpRows=null;
 }
 window._elTeardownListeners=_elTeardownListeners;
 function subscribeAll(uid){
@@ -25516,7 +25621,7 @@ function _loadRbWatch(){
       // fetch whatever the doc names that neither pool already has - once per successful doc
       //   read (this page load, and again on every WATCH-chip refresh), never from a render path.
       if(window._rbWatch.state==='ok')_rbWatchRunsMaybeLoad(uid);
-      _reSoon();
+      if(activeTab==='augur')_reSoon();
     })
     .catch(e=>{console.warn('MANAGER watch list not available:',(e&&e.message)||e);
       window._rbWatch={state:'err',runs:[],research:[],at:Date.now()};
@@ -25531,12 +25636,15 @@ function _rbWatchRunsMaybeLoad(uid){
   const need=Array.from(new Set(ids.filter(id=>!have.has(id))));
   if(!need.length){window._rbWatchRuns=[];window._rbWatchRunsState='idle';window._rbWatchRunsWant=[];return;}
   const g=++window._rbWatchRunsGen;
+  // (board 407) EXPLORE has read every run already: the watched ones are taken from there, not read and drawn once more
+  const own=(window._oldRuns||[]).filter(r=>r&&need.indexOf(String(r.id))>=0);
+  if(own.length===need.length){window._rbWatchRunsGen++;window._rbWatchRunsWant=need;window._rbWatchRuns=own;window._rbWatchRunsState='ok';return;}
   window._rbWatchRunsState='loading';window._rbWatchRunsWant=need;
   _rbWatchRunsFetch(uid,need).then(rows=>{
     if(g!==window._rbWatchRunsGen)return; // a newer doc read / WATCH-chip refresh already took over
     window._rbWatchRuns=Array.isArray(rows)?[...rows]:[];
     window._rbWatchRunsState=Array.isArray(rows)?'ok':'err';
-    renderApp();
+    if(activeTab==='augur')_reSoon();
   });
 }
 // One run's watch entry by id (accepts a number or a numeric string) - null if it is not on the
@@ -25565,7 +25673,7 @@ function _loadRunExpo(){
       const runs=(data&&data.runs&&typeof data.runs==='object'&&!Array.isArray(data.runs))?data.runs:{};
       const ok=Object.keys(runs).length>0;
       window._runExpo={state:(ok?'ok':'none'),runs:runs,at:Date.now()};
-      if(ok){window._rsSplit=1;renderApp();}   // only a doc with entries changes anything drawn
+      if(ok&&(!_xpWants()||activeTab==='augur')){window._rsSplit=1;if(_xpOn())_reSoon();else renderApp();}   // only a doc with entries changes anything drawn
     })
     .catch(e=>{window._runExpo={state:'err',runs:{},at:Date.now()};});
 }
@@ -53880,7 +53988,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const n=list.length,prev=window._reVTbl[key];
           const T={key:key,n:n,keys:list.map(o=>o.st.key+':'+o.r.n),ncol:_reNColsF(),h:(prev&&prev.h>4)?prev.h:21,hm:!!(prev&&prev.hm),vis:(prev&&prev.vis)||0,a:0,b:0,cache:new Array(n),grow:false,full:(!_reVirt||n<=_reVN*3)};
           // (board 403) WINDOWED ROWS OFF ON A LONG TABLE: 6,347 rows were built, laid out and measured in one go, and the table stood empty until all of it was
-          //   done. Now the rows on screen come first, as with the switch on, and the others are added in portions while the page is at rest (_reVGrow)
+          //   done. Now the rows on screen come first, as with the switch on, and the others when a page search or a print needs them (_reVAll)
           if(!_reVirt&&_c2Exp&&n>1000&&!window._reAllRows){   // _reAllRows=1: the render checks read every row at once
             T.full=false;T.grow=true;}
           const _at=function(first,rows,lead){
@@ -53895,7 +54003,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   it drew last (or nothing overlaps): then the caller writes it whole, as before
           // (scroll lag 12-25) dir = the way the table moves: up to 46 rows are kept ready ahead of the rows on screen and 14 behind. The box scrolls by itself now,
           //   so rows have to stand there BEFORE they are reached. 12 rows a frame, unless the screen needs more: one long task became several short ones
-          T.step=function(tb,first,dir,win){   // win = [first row, last row] to hold, for _reVGrow
+          T.step=function(tb,first,dir,win){   // win = [first row, last row] to hold, for _reVAll
             const a0=T.a,b0=T.b,w=win||((dir&&T.vis>0)?(dir>0?[Math.max(0,Math.min(first-3,Math.max(first-14,a0))),Math.min(n,Math.max(first+T.vis+6,Math.min(first+T.vis+46,b0+12)))]
               :[Math.max(0,Math.min(first-6,Math.max(first-46,a0-12))),Math.min(n,Math.max(first+T.vis+3,Math.min(first+T.vis+14,b0)))]):_at(first)),a=w[0],b=w[1];if(a>=b0||b<=a0)return null;
             const top=a0>0?tb.firstElementChild:null,bot=b0<n?tb.lastElementChild:null,all=tb.children;
@@ -54122,7 +54230,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               return out.join('');})();};
         // (owner 12-19) side by side, WINDOWED ROWS is the last item of the table's menu strip, so it takes the next line with them instead of being cut off
         const _reVirtIn=_c2Exp;
-        const _reVirtBtn=_c2Exp?('<span data-revirt="'+(_reVirt?'0':'1')+'" class="rx-grp rx-grp-sw" role="switch" tabindex="0" aria-checked="'+(_reVirt?'true':'false')+'" title="'+_reEsc('WINDOWED ROWS: when ON a long table holds only the rows around what is on screen and swaps them in as you scroll, so a big board opens and re-sorts about three seconds sooner. When OFF every row is in the page, which a page search or a print needs. Remembered in this browser.')+'"><span class="rx-lbl">WINDOWED ROWS</span><span class="rx-sw'+(_reVirt?' on':'')+'"></span></span>')
+        const _reVirtBtn=_c2Exp?('<span data-revirt="'+(_reVirt?'0':'1')+'" class="rx-grp rx-grp-sw" role="switch" tabindex="0" aria-checked="'+(_reVirt?'true':'false')+'" title="'+_reEsc('WINDOWED ROWS: when ON a long table holds only the rows around what is on screen and swaps them in as you scroll, so a big board opens and re-sorts about three seconds sooner. When OFF a page search (Ctrl+F) and a print reach every row: a table of more than 1,000 rows shows the rows around the screen first and brings in all the others when you press Ctrl+F or print. That takes several seconds. Remembered in this browser.')+'"><span class="rx-lbl">WINDOWED ROWS</span><span class="rx-sw'+(_reVirt?' on':'')+'"></span></span>')
           :'<span data-revirt="'+(_reVirt?'0':'1')+'" title="'+_reEsc('WINDOWED ROWS: when ON a long table holds only the rows around what is on screen and swaps them in as you scroll, so a big board opens and re-sorts about three seconds sooner. When OFF every row is in the page, which a page search or a print needs. Remembered in this browser.')+'" style="font-size:8px;font-weight:700;letter-spacing:.6px;color:'+(_reVirt?'var(--text)':'var(--text4)')+';border:1px solid var(--border2);border-radius:4px;padding:1px 6px;cursor:pointer">WINDOWED ROWS \u00b7 '+(_reVirt?'ON':'OFF')+'</span>';
         const _reBody=(_c2Exp&&!_c2Tbl)?'':tile('<div class="rx-tilehd'+(_reSplit?' rx-tcw':'')+'" style="display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:2px">'
             +'<span class="lbl" style="font-size:12px;letter-spacing:1.6px;color:var(--text2)">TABLES</span>'
@@ -54492,7 +54600,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _reFamSel=_reFamPick.length?_reFamPick.join(' + '):'';
         const _reFamAll=Object.keys(_reFamCnt).reduce((a,k)=>a+(_reFamCnt[k]||0),0);
         // (board 403) the count beside ALL stood at 1781 and then at 2228: the older runs came in after the first draw. Until everything is read it says so
-        const _reStill=_c2Exp&&(window._oldRunsState==='loading'||[_reRecSt,_reMonRunsSt].some(q=>q&&(q.state==='busy'||q.older==='busy')));
+        const _reStill=_c2Exp&&(window._oldRunsState==='loading'||window._xpSt==='busy'||[_reRecSt,_reMonRunsSt].some(q=>q&&(q.state==='busy'||q.older==='busy')));
         const _reFamStudies=f=>RESEARCH_STUDIES.filter(st=>(st.rows||[]).some(r=>_reFamOf(st,r)===f)).length;
         const _reFamRail=_reCtl(4,'STRATEGY','the one control this board is built around: pick a strategy and the chart and every table below narrow to it together. The buttons TICK, so two strategies can share the chart - click NOISE and ENGU-Q and you get both, and each mark, hover and table row then says which family it belongs to. Untick everything and the whole board is shown. ALL puts it back to every strategy without touching the other filters.',
             // AN ALL BUTTON (owner 2026-10-20: "the oct chat sweeps strategy selector doesnt have an
@@ -66752,9 +66860,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           let pend=false;const go=()=>{if(!pend)return;pend=false;upd();};
           const more=()=>{if(pend)return;pend=true;requestAnimationFrame(go);setTimeout(go,60);};
           _reOn(sc,'s14','scroll',more,{passive:true});
-          upd();if(T.grow)window._reVGrow(sc,key);};
+          upd();};
         // (board 403) every row into the page, in growing portions, only while nobody clicks or scrolls: below the window first, then above it.
-        //   An open details card is one row too many for T.step: wait until it is closed. A redraw starts again from the rows on screen
+        //   An open details card is one row too many for T.step: wait until it is closed.
+        // (board 407) STARTED BY A PAGE SEARCH (Ctrl+F, F3), no longer by every redraw: each portion lays the whole table out again, some 20 s of 0.2-0.7 s freezes on
+        //   6,347 rows after each opening, sort or filter. A print takes them all at once, before it starts
         window._reVGrow=function(sc,key){const G=window._reVGT=window._reVGT||{};clearTimeout(G[key]);let k=120;
           const run=()=>{const T=window._reVTbl[key],tb=sc.isConnected&&sc.querySelector('table>tbody');if(!T||!T.grow||T.full||!tb)return;
             const rest=performance.now()-Math.max(window._reLastScroll||-1e9,window._reUserAct||-1e9);if(rest<400){G[key]=setTimeout(run,420-rest);return;}
@@ -66764,6 +66874,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             if(T.a<=0&&T.b>=T.n){T.full=true;T.cache=[];if(window._reCutNote)window._reCutNote(sc);window._reVFitSoon();return;}
             k=(performance.now()-t0<60)?Math.min(800,k*2):Math.max(60,Math.round(k/2));G[key]=setTimeout(run,30);};
           G[key]=setTimeout(run,300);};
+        const _reVBoxes=f=>{if(!(activeTab==='augur'&&augurSub==='cmp2'))return;document.querySelectorAll('[data-rexp] [data-rescroll]').forEach(sc=>{const key=sc.getAttribute('data-rescroll')||'',T=(window._reVTbl||{})[key],tb=sc.querySelector('table>tbody');if(T&&T.grow&&!T.full&&tb)f(sc,key,T,tb);});};
+        window._reVFind=()=>_reVBoxes((sc,key)=>window._reVGrow(sc,key));
+        window._reVAll=()=>_reVBoxes((sc,key,T,tb)=>{if(!T.step(tb,0,0,[0,T.n])){T.full=true;tb.innerHTML=T.html(0);}T.full=true;T.cache=[];if(window._reWireRows)window._reWireRows(tb);if(window._reCutNote)window._reCutNote(sc);});
+        if(!window._reVAllW){window._reVAllW=1;window.addEventListener('beforeprint',()=>window._reVAll());
+          document.addEventListener('keydown',e=>{if(e.key==='F3'||((e.ctrlKey||e.metaKey)&&!e.altKey&&/^[fg]$/i.test(e.key)))window._reVFind();},true);}
         // A POINT CLICK ON A ROW THAT IS NOT ASSEMBLED YET: scroll its box to where the row sits and
         //   assemble the window there; the caller then finds it like any other row.
         window._reVReveal=function(k){let hit=false;
@@ -69471,7 +69586,7 @@ function _reSoon(){let x=false;try{x=activeTab==='augur'&&augurSub==='cmp2'&&JSO
   if(!x){renderApp();return;}
   // (speed, board 397) a small list that lands while the newest 75 runs are on their way is drawn with them, 1.2 s after they were asked for at the latest:
   //   its own redraw of the whole page (0.3 s) stood right in front of theirs
-  const w=window._runsHeavyBusy?1200-(Date.now()-window._runsHeavyAsked):0;
+  const w=_xpWait()?100:window._runsHeavyBusy?1200-(Date.now()-window._runsHeavyAsked):0;
   if(w>0){if(!window._reHoldT)window._reHoldT=setTimeout(function(){window._reHoldT=0;_reSoon();},w);return;}
   if(!window._reClickT)window._reClickT=setTimeout(function(){window._reClickT=0;window._reClickNow=1;try{renderApp();}finally{window._reClickNow=0;}},0);}
 function _reClickWaits(){const e=window.event;if(!e||e.type!=='click'||!(e.isTrusted||window._rxMenuClk||window._rsClkAll))return false;
@@ -69492,9 +69607,11 @@ function _rsMenuWaits(){
 (function(){const _raw=renderApp;renderApp=function(){
   if(_reClickWaits()){window._rsSplit=0;if(!window._reClickT)window._reClickT=setTimeout(function(){window._reClickT=0;window._reClickNow=1;window._rsSplit=1;try{renderApp();}finally{window._reClickNow=0;}},0);return;}
   if(!window._reClickNow&&_rsMenuWaits()){window._rsSplit=0;if(!window._rsMenuT)window._rsMenuT=setTimeout(function(){window._rsMenuT=0;window._rsSplit=1;renderApp();},150);return;}
+  if(_xpHolds()){_reSoon();return;}
   if(window._rsMenuT){clearTimeout(window._rsMenuT);window._rsMenuT=0;}window._rsMenuT0=0;
   if(window._reClickT){clearTimeout(window._reClickT);window._reClickT=0;}
   if(window._reHoldT){clearTimeout(window._reHoldT);window._reHoldT=0;}   // this redraw shows what was waiting (_reSoon)
+  if(activeTab==='augur'&&augurSub==='cmp2'&&_xpWants()){try{if(window._xpSt===''&&window._runsSlim)_xpStart();_xpTake();}catch(e){console.warn('[explore] kept runs not taken:',e);}}
   let _sy=window.scrollY||document.documentElement.scrollTop||0;
   // a second draw before the first one's frame: the half-finished page has other heights, so its scroll reads a little off - keep the place the
   //   first draw was holding (a jump to the top in between is kept as it is)
