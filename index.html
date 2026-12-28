@@ -3082,7 +3082,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.33';
+const VERSION='99.34';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3103,6 +3103,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'99.34',date:'2026-12-28',notes:['NT8 PAPER and WEBULL PAPER: a calculated trade opens its chart like the others, from its icon or a tap on the row, on the prices it was calculated on.','WEBULL PAPER: the CSV has the calculated trades too, with yes in the new column calculated and the market of the prices beside it.']},
 {v:'99.32',date:'2026-12-28',notes:['NT8 PAPER and WEBULL PAPER: both trade tables have the same columns in the same order and fit the page; the tick boxes, HOLD, SLIP, the difference to NinjaTrader and REAL P&L are out of the table and stand in the trade panel, one tap on the row.','The same pages: a strategy name leaves out raw, defaults and no-pick (they stay on hover), and a calculated strategy that also trades for real ends in calc.','DAY and CUM are quiet grey, a fill off the tape is a small dot with its text on hover, and the Webull fills note no longer shows on NT8 PAPER.']},
 {v:'99.31',date:'2026-12-28',notes:['NT8 PAPER and WEBULL PAPER are calmer: a trade carries one badge at most, calendar days with a data note carry a dot instead of stripes over the figure, and the second total above the strategies, the crowns and the ML tags are gone.','WEBULL PAPER: the trades open as a table with the same column order as NT8 PAPER, and the calendar stands level with the chart. LIST is still under VIEW.']},
 {v:'99.30',date:'2026-12-28',notes:['NT8 PAPER and WEBULL PAPER: nothing is greyed out any more. A strategy that is only calculated looks like the ones that really trade, in the list, on the chart and in the trades table; the blue dot marks the ones that really trade.','The same pages: trades of a calculated strategy that is switched on are listed and counted like the others. A total that holds them says incl. calculated.']},
@@ -12050,6 +12051,17 @@ function bkaShadowRaw(s,o){o=o||{};let raw=o.rows,stock=false;
 // SIZED quantity (the SHARES / SIZE column), as = the as-traded one (the hover), pu = $ a unit (unsized), so PTS never moves with sizing.
 // Only CLOSED rows on the days the chart counts for that shadow (s.days) come back; [] while loading.
 // -> [{i, d, et, xt, side, ep, xp, qty (sized), as (the unsized qty), pnl (sized), pu, pxWord, stock, sizedLeg, fixed}]
+// owner 12-28 (board 406): the chart row of a CALCULATED trade, for both ledgers: the bars of the market it was calculated on (its own instrument,
+// bar size and session, from the PC like every NT8 chart). r = {id, no, name, en, ex, ep, xp, side, usd, pts, qty, reason}. null = no chart: no
+// entry time, or a basket of stocks, which has no single price.
+function bkaCalcCandle(id,r){const L=bkaLeg(id)||{},ins=String(L.instrument||'').toUpperCase(),m=/^(NQ|ES)/.exec(ins)||(!ins?['','NQ']:null);
+  if(!r||!r.en||!m)return null;const adj=/adjusted/.test(String(L.master||''));
+  return {_no:r.no,_pid:r.id,_calc:1,_label:r.name+' \u00b7 '+r.en,_srcLbl:'calculated trade',_et:r.en,_xt2:r.ex||null,
+    _ep:r.ep!=null?+r.ep:null,_xp:r.xp!=null?+r.xp:null,_pts:r.pts!=null?+r.pts:0,_usd:+r.usd||0,_side:String(r.side||'').toLowerCase()==='short'?'short':'long',
+    _pb:{instrument:m[1],timeframe:L.tf||'5m',session:String(L.session||'rth').toLowerCase(),cost_pts:+L.cost_pts||0,include_fresh:true},
+    _lwsrc:'nt8',_mult:m[1]==='ES'?50:20,_lv:{stop_px:null,target_px:null,stops:[]},_leg:r.name,_xline:window._legXline(String(id)),_qty:r.qty!=null?r.qty:null,_why:r.reason||'',
+    _ntf:{ntIn:null,slip:null,word:'',why:r.reason||'',notes:['calculated from '+m[1]+' futures prices - no order was sent'].concat(adj?['its prices come from a price series adjusted for contract rolls, so an older trade can sit beside these bars']:[])}};}
+const BKA_NOCHART_TIP='no single chart: this trade is a basket of stocks, or it has no entry time';
 function bkaShadowTrades(s,o){o=o||{};const out=[];if(!s||!s.days)return out;
   const W=bkaShadowRaw(s,o);if(!W)return out;const raw=W.rows,stock=W.stock;
   const tU=s.tU||null,tFix=s.tFix||{};
@@ -22336,7 +22348,7 @@ const _blotPut=(id,val)=>_blotDB().then(db=>new Promise((res,rej)=>{const t=db.t
   // row's stop ladder (_lv, from paper_trades stops[] / stop_px / target_px) becomes the viewer's position box and step line.
   const _nt8LwSrc=x=>{const pb=_cB(x),inst=String(pb.instrument||'NQ'),base=TF_OK(pb.timeframe)?pb.timeframe:'1m';
     return {kind:'pc',symbol:inst,tag:'nt8paper',base:base,legend:false,fitTf:false,rowOk:q=>!!(q&&q._lwsrc==='nt8'),more:_pcMore,ext:_pcExt,
-      what:q=>'NT8 paper ('+inst+' futures)'+(/look-ahead/.test(String(q&&q._srcLbl||''))?' \u00b7 ORB engine is look-ahead, reference only':''),
+      what:q=>(q&&q._calc?'calculated (':'NT8 paper (')+inst+' futures)'+(/look-ahead/.test(String(q&&q._srcLbl||''))?' \u00b7 ORB engine is look-ahead, reference only':''),
       text:{loading:'FETCHING THE BARS FROM YOUR PC&hellip; ~30 s normally; up to 5 min behind a running backtest',
         noBars:'no bars came back from your PC for this trade',bars:inst+' '+base+' bars from your PC',
         err:'is the runner awake? PREV / NEXT retries'},
@@ -60054,7 +60066,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               const qbShownVm=qbMatchedVm.slice(0,qbCut);   // owner 12-28 (board 406): a calculated trade takes a place on the page like any other, so every day net is the whole day
               window._qbShadowShownN=qbShownVm.filter(v=>v._shRow).length;
               window._qeTradesForExport=(qbAsc?qbMatchedVm.slice().reverse():qbMatchedVm).map(v=>v._t);   // the CSV button exports every trade the list matches, not just this page
-              window._qeTradesForExport=window._qeTradesForExport.filter(t=>!(t&&(t._missed||t._shadow)));   // ... nor a shadow's as-if trade   // ... never a missed signal (Webull never held it)
+              window._qeTradesForExport=window._qeTradesForExport.filter(t=>!(t&&t._missed));   // ... never a missed signal (Webull never held it); a calculated trade is in it, marked in the column 'calculated' (owner 12-28)
               window._qeExportScope=qbExportScope;                     // ... and its file name says which (the range, the chip, the search)
               // the range's running total in the order the trades closed, whatever the search and the paging show
               const qbRun={};{let run=0;ledgerByClose(qbAllVm.concat(qbShadowVm)).forEach(v=>{run+=v.pnl;qbRun[v.id]=run;});}
@@ -60094,9 +60106,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                   _wbSt:{in:wI.st,out:wO.st},_wbSus:{in:wI.sus,out:wO.sus},_wbAsk:{in:wI.st==='ask',out:wO.st==='ask'},
                   _pts:0,_usd:usd,_side:(t.side?String(t.side).toLowerCase():'long'),
                   _pb:{instrument:'QQQ',timeframe:tf,session:'rth',include_fresh:true,cost_pts:0}};};
-              qbShownVm.forEach(v=>{if(!v._t._shadow)_qeCandleRows.push(qbCandleRow(v._t,v.pnl));});
-              const qbGlyph=v=>v._t._shadow?'<span title="a shadow as-if trade: no Webull chart" style="font-size:8px;color:var(--text5)">&mdash;</span>':_qeMin(v._t.entry_ts)
-                ?('<span class="qbx-candle" data-qbchartkey="'+qbEsc(v.id)+'" role="button" tabindex="0" title="open the QQQ candles around this trade"><svg width="14" height="13" viewBox="0 0 14 13" aria-hidden="true"><path d="M3.5 1v11M10.5 2.5v9" stroke="currentColor" stroke-width="1"/><rect x="1.8" y="3.5" width="3.4" height="5.5" fill="currentColor"/><rect x="8.8" y="4.5" width="3.4" height="4.5" fill="none" stroke="currentColor" stroke-width="1"/></svg></span>')
+              // owner 12-28: a calculated trade opens its chart like the others - on NQ bars when it was calculated on NQ, on the QQQ bars when the box did
+              const qbCalcCandle=v=>{const t=v._t,x=t._pxWord?bkaCalcCandle(String(t.leg).replace(/^SH_/,''),{id:v.id,no:v.id,name:t._shName,en:_qeMin(t.entry_ts),ex:_qeMin(t.exit_ts),ep:t.entry_px,xp:t.exit_px,side:t.side,usd:v.pnl})
+                  :((t._szFu||!_qeMin(t.entry_ts))?null:Object.assign(qbCandleRow(t,v.pnl),{_no:v.id,_tid:null,_leg:t._shName,_label:t._shName+' \u00b7 '+_qeMin(t.entry_ts).slice(5),_srcLbl:'calculated trade (QQQ shares), no order was sent'}));
+                if(x&&t._pxWord)x._mult=null;return x;};
+              const qbHasC=new Set();
+              qbShownVm.forEach(v=>{if(!v._t._shadow){_qeCandleRows.push(qbCandleRow(v._t,v.pnl));return;}const x=qbCalcCandle(v);if(x){_qeCandleRows.push(x);qbHasC.add(v.id);}});
+              const qbGlyph=v=>(v._t._shadow&&!qbHasC.has(v.id))?'<span title="'+BKA_NOCHART_TIP+'" style="font-size:8px;color:var(--text5)">&mdash;</span>':_qeMin(v._t.entry_ts)
+                ?('<span class="qbx-candle" data-qbchartkey="'+qbEsc(v.id)+'" role="button" tabindex="0" title="open the '+(v._t._pxWord||'QQQ')+' candles around this trade"><svg width="14" height="13" viewBox="0 0 14 13" aria-hidden="true"><path d="M3.5 1v11M10.5 2.5v9" stroke="currentColor" stroke-width="1"/><rect x="1.8" y="3.5" width="3.4" height="5.5" fill="currentColor"/><rect x="8.8" y="4.5" width="3.4" height="4.5" fill="none" stroke="currentColor" stroke-width="1"/></svg></span>')
                 :'<span title="this trade has no usable entry time, so there is nothing to centre a chart on" style="font-size:8px;color:var(--text5)">&mdash;</span>';
               // this board's own table columns, after the common ones; the NinjaTrader-only three show only while a trade carries NinjaTrader data
               // owner 11-20: never an all-blank column - each NinjaTrader-mirror column shows only when a SHOWN row carries it (Webull rows never do)
@@ -62371,6 +62388,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const pno=r=>String(r.id).replace(/^pt_/,'');
         // one chart row (the shape the candle viewer and the gallery take) for a listed trade; _no is its key in the bars cache
         const crowOf=(r,no)=>{
+          if(r._shRow)return bkaCalcCandle(String(r._leg).replace(/^SH_/,''),{id:r.id,no:no,name:r.strategy,en:r._en,ex:r._ex,ep:r.entry_px,xp:r.exit_px,side:r.type,usd:r.pnl,pts:r.points,qty:r.size});
           const t=r._raw,leg=r._leg,flagged=leg==='ORB'||(Array.isArray(t.flags)&&t.flags.indexOf('lookahead-engine')>=0);
           return {_no:no,_pid:r.id,_label:(_legLabel[leg]||leg)+' · '+(r._en||'?'),
             _srcLbl:'paper shadow trade'+(flagged?' (ORB engine is look-ahead - reference only)':''),
@@ -62401,8 +62419,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const build=()=>{
           const m=model();
           // the chart rows, in the order the list reads: a CHART pill, ALL CHARTS, OPEN N CHARTS and PREV / NEXT in the viewer walk the same trades
-          const crow=[];
-          m.display.forEach(r=>{if(!r._shRow)crow.push(crowOf(r,pno(r)));});   // board 155: a shadow row has no NT8 chart
+          const crow=[],hasC=new Set();
+          m.display.forEach(r=>{const x=crowOf(r,pno(r));if(x){crow.push(x);if(r._shRow)hasC.add(r.id);}});   // owner 12-28: a calculated trade opens its chart like the others
           window._paperCandleRows=crow;
           // CUM: the running total of the counted rows shown, in the order they closed (a trade outside the book has none)
           const cum=new Map();let run=0;
@@ -62433,7 +62451,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               return lgvQtyCell((r.lgv_units===undefined&&!r.lgv_fixed)?undefined:r.lgv_units,!!r.lgv_fixed,as,'',_lgvSzP2);},
             pnl:r=>{const v=+r.pnl_usd||0;return '<span class="'+ledgerPnlCls(v)+'"'+(r._open?' style="opacity:.6;font-style:italic"':'')+'>'+ledgerSigned(v)+'</span>'+(r._open?' <small class="p2tl-unr">unrealised</small>':'');},
             pts:r=>(r.points==null||r.points==='')?'--':((+r.points>=0?'+':'-')+Math.abs(+r.points).toFixed(2)),
-            chart:r=>r._shRow?'<span title="a shadow as-if trade: no NT8 chart" style="font-size:8px;color:var(--text5)">—</span>':r._en
+            chart:r=>(r._shRow&&!hasC.has(r.id))?'<span title="'+BKA_NOCHART_TIP+'" style="font-size:8px;color:var(--text5)">—</span>':r._en
               ?'<span data-ptchart="'+X(r.id)+'" class="p2tl-chart" role="button" tabindex="0" title="open this trade session candles"><svg width="12" height="11" viewBox="0 0 14 13" aria-hidden="true"><path d="M3.5 1v11M10.5 2.5v9" stroke="currentColor" stroke-width="1"/><rect x="1.8" y="3.5" width="3.4" height="5.5" fill="currentColor"/><rect x="8.8" y="4.5" width="3.4" height="4.5" fill="none" stroke="currentColor" stroke-width="1"/></svg></span>'
               :'<span title="this trade has no usable entry time, so there is nothing to centre a chart on" style="font-size:8px;color:var(--text5)">—</span>'
           };
@@ -62519,7 +62537,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             onPick:ks=>{window._ptFams=ks;draw();},
             onView:()=>{draw();},
             onOrder:v=>{window._paperSortCol='date';window._paperSortDir=v;renderApp();},
-            onRow:id=>{if(String(id).indexOf('SH|')===0)return;window._ptRowId=id;window._ntPanelId=id;syncPanel();}});   // LEDGER step 9: a row click opens the shared trade panel for that trade
+            onRow:id=>{if(String(id).indexOf('SH|')===0){const rows=window._paperCandleRows||[],x=rows.find(q=>q._pid===id);if(x&&window._openTradeCandles)window._openTradeCandles(x,null,{B:{},all:()=>rows,order:()=>rows});return;}window._ptRowId=id;window._ntPanelId=id;syncPanel();}});   // LEDGER step 9: a row click opens the shared trade panel for that trade
           if(!fr)return null;
           fr.querySelectorAll('[data-ptchart]').forEach(b=>{
             const go=ev=>{ev.stopPropagation();const rows=window._paperCandleRows||[],key=b.getAttribute('data-ptchart'),x=rows.find(q=>String(q._pid)===key);
@@ -67714,7 +67732,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           onPick:ks=>{window._qeTradesLegs=ks;renderApp();},
           onView:v=>{window._qeTradesView=(v==='table')?'table':'list';renderApp();},
           onOrder:v=>{_lgOrdSet('wb',v);renderApp();},
-          onRow:rk=>{window._qbPanelKey=rk;_qbSyncPanel();}});
+          onRow:rk=>{if(String(rk).indexOf('SH|')===0){const rows=window._qeCandleRows||[],x=rows.find(q=>String(q._no)===String(rk));if(x&&window._openTradeCandles)window._openTradeCandles(x,null,{B:{},all:()=>rows,order:()=>rows});return;}window._qbPanelKey=rk;_qbSyncPanel();}});
         // owner 10-31 15:30: the run number on a strategy row opens that run's report (a click never toggles the row's 'more')
         content.querySelectorAll('[data-qbrunlink]').forEach(el=>{const go=ev=>_paperOpenRun(el.getAttribute('data-qbrunlink'),ev);
           el.onclick=go;el.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' ')go(ev);};});
@@ -67748,7 +67766,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const xcols=['trade_id','close_day_ny','pnl_record','pnl_record_source','pnl_record_note','pnl_backtest',
           'book_only','book_only_reason','fills_vs_backtest','fills_vs_backtest_note',
           'entry_backtest_px','entry_webull_px','entry_fill','exit_backtest_px','exit_webull_px','exit_fill',
-          'fill_gap_usd','design_gap_usd','execution_gap_usd'];
+          'fill_gap_usd','design_gap_usd','execution_gap_usd','calculated','price_of'];
         const fin=v=>{if(v===null||v===undefined||v==='')return null;const n=Number(v);return isFinite(n)?n:null;};
         const side=s=>{if(s===null||s===undefined)return null;if(typeof s!=='string')return s;const p=s.split('|');const n=v=>(v===undefined||v==='')?null:Number(v);return {bt:n(p[0]),wb:n(p[1]),fs:({o:'ok',s:'suspect'})[p[2]]||'none'};};
         const fillWord=s=>!s?'':(s.fs==='ok'?'Webull fill':(s.fs==='suspect'?'Webull fill looks wrong, not used':'no Webull fill'));
@@ -67756,10 +67774,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const extra=t=>{
           const rec=fin(t.pnl_record),bk=fin(t.pnl),tape=fin(t.real_pnl);
           const val=rec!==null?rec:(bk!==null?bk:(tape!==null?tape:0));
-          const src=rec!==null?(srcWord[String(t.pnl_record_src||'')]||'book price'):(bk!==null?'book price':(tape!==null?'re-price minute close':'none'));
+          const src=t._shadow?'calculated':rec!==null?(srcWord[String(t.pnl_record_src||'')]||'book price'):(bk!==null?'book price':(tape!==null?'re-price minute close':'none'));
           const fp=t.fp||null,en=fp?side(fp.en):null,ex=fp?side(fp.ex):null;
           const ok=t.broker_parity_ok;
-          return {trade_id:t.trade_id||'',
+          return {calculated:t._shadow?'yes':'',price_of:t._pxWord||(t._szFu?'':'QQQ'),trade_id:t.trade_id||'',
             close_day_ny:ledgerCloseDay({exitDate:String(t.exit_ts||'').slice(0,10)||null,date:String(t.entry_ts||'').slice(0,10)}),
             pnl_record:val.toFixed(2),pnl_record_source:src,pnl_record_note:t.pnl_record_note||'',
             pnl_backtest:fin(t.pnl_backtest)!==null?Number(t.pnl_backtest).toFixed(2):'',
@@ -67772,7 +67790,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             execution_gap_usd:fp&&fp.exec_usd!=null?fp.exec_usd:''};
         };
         const esc=v=>{if(v===null||v===undefined)return '';const s=String(v);return /[",\r\n]/.test(s)?('"'+s.replace(/"/g,'""')+'"'):s;};
-        const csv=[cols.concat(xcols).join(',')].concat(rows.map(t=>{const x=extra(t);return cols.map(c=>esc(t[c])).concat(xcols.map(c=>esc(x[c]))).join(',');})).join('\r\n');
+        const csv=[cols.concat(xcols).join(',')].concat(rows.map(t=>{const x=extra(t);return cols.map(c=>esc(t._shadow&&c==='leg'?t._shName:t[c])).concat(xcols.map(c=>esc(x[c]))).join(',');})).join('\r\n');
         _libDownload('qqq_shadow_book_closed_trades'+(window._qeExportScope?('_'+window._qeExportScope):'')+'.csv',csv);
       };
       // LEDGER shared range pills (unify step 4) and the empty list's "Show all": WEBULL's own saved range (board 144 item 9: it wrote
