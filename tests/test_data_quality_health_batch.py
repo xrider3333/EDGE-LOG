@@ -40,3 +40,27 @@ def test_outside_batch_unchanged(tmp_path):
     m = _master(tmp_path, "c.csv")
     DQ.check_master_cached(m, str(tmp_path))
     assert "c.csv" in json.load(open(tmp_path / DQ.CACHE_FILE))
+
+
+def test_cached_only_opens_no_file_and_says_from_when(tmp_path, monkeypatch):
+    old, new = _master(tmp_path, "a.csv"), _master(tmp_path, "b.csv")
+    monkeypatch.setattr(DQ, "_find_sibling", lambda m: None)
+    monkeypatch.setattr(DQ, "_outlier_scan", lambda *a: {})
+    DQ.health_summary(old, str(tmp_path)); DQ.profile_master(old, str(tmp_path))
+    first = DQ.check_master_cached(old, str(tmp_path))
+    os.utime(tmp_path / "a.csv", (1, 1))                              # changed since its check
+    before = (tmp_path / DQ.CACHE_FILE).read_bytes()
+    hold, read = [True], DQ.pd.read_csv
+    opened = []
+    monkeypatch.setattr(DQ.pd, "read_csv", lambda *a, **k: opened.append(a[0]) or read(*a, **k))
+    with DQ.health_batch(cached_only=lambda: hold[0]) as hb:
+        h, p = DQ.health_summary(old, str(tmp_path)), DQ.profile_master(old, str(tmp_path))
+        h2, p2 = DQ.health_summary(new, str(tmp_path)), DQ.profile_master(new, str(tmp_path))
+    assert opened == [] and hb.put_off == {"a.csv", "b.csv"} and (tmp_path / DQ.CACHE_FILE).read_bytes() == before
+    assert h["verdict"] == first["verdict"] and h["checked_at"] == first["checked_at"]
+    assert h["notes"][0].startswith("State of ") and p["bars"] == 50
+    assert h2["verdict"] is None and "error" in p2
+    hold[0] = False
+    with DQ.health_batch(cached_only=lambda: hold[0]) as hb:          # after the close: checked, no old-state note
+        h = DQ.health_summary(old, str(tmp_path))
+    assert opened and not hb.put_off and not any(n.startswith("State of") for n in h["notes"])

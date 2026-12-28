@@ -158,6 +158,25 @@ def auto_window(now):
     return start, end
 
 
+HEAVY_START = (6, 0)                                # MST
+
+
+def heavy_hold(now=None):
+    """End (aware datetime) of today's no-heavy-Python window, or None outside it. WORK_RULES rule 15
+    (owner 2026-12-28: "100%cpu during workdoway is redicilous"): every weekday from 06:00 MST to the
+    New York close, on market holidays too. Wider than the auto window above and not switched off by
+    the button: it holds only the price-file work (master refresh, whole-file checks), never a job.
+    A start at 06:15 used to run both before quiet began at 06:25. Off where EDGELOG_QUIET_AUTO is off."""
+    if not auto_enabled():
+        return None
+    m = _aware(now).astimezone(MST)
+    if m.weekday() >= 5:
+        return None
+    start = m.replace(hour=HEAVY_START[0], minute=HEAVY_START[1], second=0, microsecond=0)
+    end = _dt.datetime(m.year, m.month, m.day, *AUTO_END, tzinfo=NEW_YORK).astimezone(MST)
+    return end if start <= m < end else None
+
+
 def is_quiet(now, button_doc, local_file_exists, local_until=None):
     """-> (quiet, why, until ISO UTC or None). Pure: `now` aware (naive = UTC), `button_doc`
     the users/{uid}/control/quiet dict or None, `local_file_exists` bool, `local_until` the
@@ -359,7 +378,6 @@ class QuietMonitor:
                 self._poll_buttons()
             new = self._compute(now)
             changed = (not self._ticked) or new[:2] != self.state[:2] or new[2] != self.state[2]
-            was_quiet = self.state[0]
             if changed:
                 self.since = _iso(now)
                 if new[0]:
@@ -374,7 +392,7 @@ class QuietMonitor:
             self.state = new
             self._ticked = True
             run_now = []
-            if was_quiet and not new[0] and self.deferred:
+            if self.deferred and not new[0] and heavy_hold(now) is None:
                 run_now = list(self.deferred.items())
                 self.deferred = {}
             if self.write_files and (changed or self._last_state_write is None
@@ -438,14 +456,17 @@ class QuietMonitor:
         return True
 
     def defer(self, name, fn):
-        """True (fn parked, runs once when quiet ends) while quiet; False = run it now."""
-        if not self.quiet():
+        """True (fn parked, runs once when quiet ends) while quiet or in the no-heavy-Python window
+        of a weekday (heavy_hold); False = run it now."""
+        quiet, until = self.quiet(), heavy_hold(self.now_fn())
+        if not quiet and until is None:
             return False
         with self._lock:
             first = name not in self.deferred
             self.deferred[name] = fn
         if first:
-            self.log(f"[quiet] {name} deferred ({self.state[1]}) - runs once quiet ends")
+            self.log(f"[quiet] {name} deferred ({self.state[1] if quiet else 'weekday from 06:00 MST'}) - runs once "
+                     + ("quiet ends" if until is None else f"it is {until:%H:%M} MST and not quiet"))
         return True
 
     def run_thread(self, stop=None, step=15.0):

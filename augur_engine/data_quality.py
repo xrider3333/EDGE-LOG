@@ -59,11 +59,17 @@ def _cache_save(cpath, cache):
 
 class health_batch:
     """`with health_batch():` - every check_master_cached / profile_master inside shares ONE load of
-    _data_health.json and writes it ONCE on exit, only if something changed (was a 14 MB load + write per master)."""
+    _data_health.json and writes it ONCE on exit, only if something changed (was a 14 MB load + write per master).
+    cached_only = a function asked per file: while it is true no price file is opened, only its size and date are
+    looked at, and the LAST answer stands (health_summary says from when). For the trading day (tools/quiet.heavy_hold)."""
+
+    def __init__(self, cached_only=None):
+        self.cached_only = cached_only
 
     def __enter__(self):
         global _BATCH
-        _BATCH = {"path": None, "cache": None, "dirty": False}
+        _BATCH = {"path": None, "cache": None, "dirty": False, "cached_only": self.cached_only, "put_off": set()}
+        self.put_off = _BATCH["put_off"]             # files that changed since the answer that stands
         return self
 
     def __exit__(self, *exc):
@@ -72,6 +78,14 @@ class health_batch:
         if b and b["dirty"] and b["path"]:
             _cache_save(b["path"], b["cache"])
         return False
+
+
+def _put_off(fn):
+    """True = do not open this file now (health_batch(cached_only=...)); its last answer stands."""
+    if _BATCH is None or not _BATCH.get("cached_only") or not _BATCH["cached_only"]():
+        return False
+    _BATCH["put_off"].add(fn)
+    return True
 
 
 def tf_seconds(tf):
@@ -363,6 +377,8 @@ def profile_master(master, uploads=None):
         if (hit and hit.get("file_mtime") == st.st_mtime
                 and hit.get("file_size") == st.st_size and hit.get("_v") == 2):
             return hit
+        if _put_off(fn):
+            return hit or {"error": "not checked yet"}
         df = pd.read_csv(os.path.join(uploads, fn), usecols=lambda col: col in
                          ("time", "open", "high", "low", "close", "volume"))
         secs = tf_seconds(master.get("timeframe")) or 300
@@ -463,6 +479,8 @@ def check_master_cached(master, uploads=None):
         if (hit and hit.get("file_mtime") == st.st_mtime
                 and hit.get("file_size") == st.st_size and hit.get("_v") == 6):
             return hit
+        if _put_off(fn):
+            return dict(hit, stale=True) if hit else {"verdict": None, "notes": [], "checks": {}, "stale": True}
         rep = check_master(master, uploads)
         cache[fn] = rep
         _cache_save(cpath, cache)
@@ -477,6 +495,9 @@ def health_summary(master, uploads=None):
     rep = check_master_cached(master, uploads)
     verdict = rep.get("verdict")
     notes = list((rep.get("notes") or []))
+    if rep.get("stale") and rep.get("checked_at"):
+        notes.insert(0, "State of %s; the file has changed since and is checked again after the close."
+                     % time.strftime("%d %b %H:%M", time.localtime(rep["checked_at"])))
     try:
         rolls = roll_seam_check(master, rep, uploads)
     except Exception:

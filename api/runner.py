@@ -1900,7 +1900,14 @@ class FirestoreQueue:
             try:
                 from augur_engine import data_quality as _dq
                 # item 179: one _data_health.json load + at most one write for the whole pass
-                with _dq.health_batch():
+                # IN THE TRADING DAY no price file is opened (rule 15, board 417): 33 changed files kept a core
+                # busy for 45 minutes after the 12-28 restart. The last answers stand, each says from when; the
+                # master refresh put off by the same window ends in a sync_meta that checks them.
+                try:
+                    from tools.quiet import heavy_hold as _heavy
+                except Exception:
+                    _heavy = lambda: None
+                with _dq.health_batch(cached_only=lambda: _heavy() is not None) as _hb:
                     for m, mf in zip(masters, _mfull):
                         m["health"] = _dq.health_summary(mf)
                         p = _dq.profile_master(mf)          # EDA profile (stack 1.1/2.3/2.4)
@@ -1908,6 +1915,9 @@ class FirestoreQueue:
                             m["profile"] = {k: p.get(k) for k in
                                             ("bars", "ret", "price", "vol_by_year",
                                              "hour_profile", "coverage", "outliers")}
+                if _hb.put_off:
+                    log(f"  [data-health] {len(_hb.put_off)} changed price file(s) not opened in the trading day - "
+                        f"their last state stands until the check after the close")
             except Exception as e:
                 log(f"  [data-health] skipped: {type(e).__name__}: {e}")
             # Auto-pull (auto-refresh) status, read from local augur_config.json. Tag

@@ -578,3 +578,34 @@ def test_hold_line_repeats_every_ten_minutes(monkeypatch):
     clock.t += 2
     assert m.hold("A")
     assert sum("holding" in s for s in logs) == 2
+
+
+# ── board 417: no price-file work from 06:00 MST on a weekday (WORK_RULES rule 15) ─────────
+@pytest.mark.parametrize("day,hh,mm,end", [
+    ((2026, 12, 29), 5, 59, None), ((2026, 12, 29), 6, 0, 14), ((2026, 12, 29), 6, 15, 14),
+    ((2026, 12, 29), 13, 59, 14), ((2026, 12, 29), 14, 0, None), ((2026, 12, 25), 9, 0, 14),
+    ((2026, 12, 27), 9, 0, None), ((2026, 7, 7), 12, 59, 13), ((2026, 7, 7), 13, 0, None)])
+def test_heavy_hold_window(day, hh, mm, end, monkeypatch):
+    monkeypatch.delenv("EDGELOG_QUIET_AUTO", raising=False)
+    got = Q.heavy_hold(mst(*day, hh, mm))
+    assert (got and got.hour) == end
+
+
+def test_a_start_at_0615_puts_the_refresh_off_until_the_close():
+    m, clock, logs = _mon(mst(2026, 12, 29, 6, 15))
+    ran = []
+    assert m.quiet() is False
+    assert m.defer("master refresh", lambda: ran.append(1)) is True
+    for hh, mm in ((6, 16), (6, 25), (9, 0), (13, 59)):
+        clock.t = mst(2026, 12, 29, hh, mm).timestamp()
+        m.tick()
+    assert ran == []
+    clock.t = mst(2026, 12, 29, 14, 0).timestamp()
+    m.tick()
+    m.tick()
+    assert ran == [1] and "14:00 MST" in " ".join(logs)
+
+
+def test_no_heavy_hold_on_a_box_without_the_clock_rule(monkeypatch):
+    monkeypatch.setenv("EDGELOG_QUIET_AUTO", "0")
+    assert Q.heavy_hold(mst(2026, 12, 29, 9, 0)) is None
