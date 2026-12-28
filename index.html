@@ -8439,7 +8439,7 @@ function _elQFetch(q){let u='/v1/coll/'+_elUrl(q.coll)+'?fs=1';if(q.where.length
   const fl=_elL.qin||(_elL.qin={}),hit=fl[u];let pr;
   if(hit&&hit.seq>=_elL.seq)pr=hit.p;
   else{const ent={seq:_elL.seq,p:null};pr=ent.p=_elLocalGet(u);fl[u]=ent;const clr=function(){if(fl[u]===ent)delete fl[u];};pr.then(clr,clr);}
-  return pr.then(j=>(j.docs||[]).map(x=>({id:String(x.id),data:x.data||{},_j:JSON.stringify(x.data||{})})));}
+  return pr.then(j=>(j.docs||[]).map(x=>{const d=x.data||{};let j=null;return {id:String(x.id),data:d,get _j(){return j===null?(j=JSON.stringify(d)):j;}};}));}   // _j: only a listener compares rows by their text, a one-off get does not
 // (shared review 12-15) one-off gets: a refused connection (busy store) asks the store once more after 1.5 s before Firestore, like _elFsFetch
 function _elRetry1(f){return f().catch(function(x){if(!(x instanceof TypeError))throw x;return new Promise(function(res){setTimeout(res,1500);}).then(f);});}
 function _elDocSnap(ref,data){const ex=data!=null;
@@ -11452,7 +11452,10 @@ function loadPaper(uidArg,force){
     _paperTradesLoad(base,tl=>{if(!window._paperLoading)return;   // ABPT 12-15: draw from the bundle at once
       window._paperTrades=tl.trades;window._paperTradeInfo=tl.info;
       if(activeTab==='augur'&&(augurSub==='paper'||augurSub==='paper2'))_landSoon();}),
-    base.collection('paper_reports').where(firebase.firestore.FieldPath.documentId(),'>=',new Date(Date.now()-60*86400000).toLocaleDateString('en-CA')).limit(90).get(),
+    // the newest 30 are kept: 44 days hold them unless nights are missing; only then the days before, back to the same 60, are read too (speed, board 397:
+    //   60 days were 43 reports read to keep 30, 0.1 MB each)
+    (()=>{const id=firebase.firestore.FieldPath.documentId(),day=n=>new Date(Date.now()-n*86400000).toLocaleDateString('en-CA'),C=base.collection('paper_reports'),a=day(60),b=day(44);
+      return C.where(id,'>=',b).limit(90).get().then(r=>r.docs.length>=30?r:C.where(id,'>=',a).where(id,'<',b).limit(90).get().then(o=>({docs:o.docs.concat(r.docs)})));})(),
     base.collection('meta').doc('nt_bridge').get(),
     base.collection('meta').doc('nt_preflight').get(),
     base.collection('meta').doc('nt_alert').get(),
@@ -11468,7 +11471,7 @@ function loadPaper(uidArg,force){
     window._ntAlert=na.exists?na.data():null; // api/nt_heartbeat.py dead-man's-switch: critical/warning/ok
     window._ntBtMatch=nbm.exists?nbm.data():null;
     window._paperLoaded=true;window._paperLoading=false;
-    if(activeTab==='augur'&&(augurSub==='paper'||augurSub==='paper2'))_landSoon();
+    if(activeTab==='augur'&&(augurSub==='paper'||augurSub==='paper2'))_landSoon(true);
   }).catch(e=>{
     window._paperErr=String((e&&e.message)||e);window._paperLoading=false;window._paperLoaded=true;
     if(activeTab==='augur'&&(augurSub==='paper'||augurSub==='paper2'))renderApp();
@@ -11482,13 +11485,17 @@ function loadPaper(uidArg,force){
 //    between polls.
 // (speed 12-27, board 397) ONE REDRAW FOR DATA THAT LANDS TOGETHER: opening a paper ledger drew the whole board again for each of its 4 to 6 reads.
 //   A landing now waits 150 ms for the next one (500 ms at most); a redraw from anything else in between already shows it.
+//   NT8 ledger: while its nightly reports are still on the way the trades wait for them inside the same 500 ms, and the reports, its last read, are
+//   drawn 30 ms after they land: one draw of the whole board on a quiet PC, not two. A slow store draws the trades first, as before.
 let _landT=null,_landT0=0;
-function _landSoon(){const n=Date.now();if(_landT)clearTimeout(_landT);else _landT0=n;
-  _landT=setTimeout(()=>{_landT=null;const wb=activeTab==='augur'&&augurSub==='qqqpaper';
+function _landSoon(last){const n=Date.now();if(_landT)clearTimeout(_landT);else _landT0=n;
+  const go=()=>{_landT=null;const wb=activeTab==='augur'&&augurSub==='qqqpaper';
+    if(window._paperLoading&&activeTab==='augur'&&(augurSub==='paper'||augurSub==='paper2')&&Date.now()-_landT0<500){_landT=setTimeout(go,Math.min(50,_landT0+500-Date.now()));return;}
     if(wb&&(window._qbChartHoverActive||window._qbSheet)){window._qqqExecRenderPending=true;return;}
     if(window._qbChartHoverActive)return;
     if(wb){window._qqqExecLastRenderAt=n;window._qqqExecRenderPending=false;}
-    renderApp();},Math.max(0,Math.min(150,_landT0+500-n)));}
+    renderApp();};
+  _landT=setTimeout(go,Math.max(0,Math.min(last?30:150,_landT0+500-n)));}
 function loadQqqPaper(uidArg,force){
   if(!force&&window._qqqPaperLoaded)return;
   if(window._qqqPaperLoading)return;
