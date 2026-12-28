@@ -3078,7 +3078,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='98.93';
+const VERSION='98.94';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3098,7 +3098,8 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'98.91',date:'2026-12-27',notes:['PAST RUNS: the search box keeps every digit on a slow, busy PC too.']},
+const CHANGELOG=[{v:'98.94',date:'2026-12-27',notes:['EXPLORE: ALL TIME now shows every chat test. Before, only the newest 1,500 were read, so everything before 6 November was missing, and November itself was cut. The newest still draw first; the older ones follow a few seconds later.','EXPLORE: chat tests that stood under OTHER IDEAS or HUNT now stand in a named family (Bitcoin, options, stock ranking, volatility and so on), and internal seat and work codes are gone from their names.']},
+{v:'98.91',date:'2026-12-27',notes:['PAST RUNS: the search box keeps every digit on a slow, busy PC too.']},
 {v:'98.90',date:'2026-12-27',notes:['STRATEGY NAMES: two different strategies no longer share one name in Past Runs, the run page, Explore, Compare, Launch and Library. The variant stands behind the version in plain words.','EXPLORE: no row reads MISC any more. Every research row stands in its real family, and books are filed under BOOK.','MARKET: a strategy that trades a stock basket says so instead of SPY.']},
  {v:'98.89',date:'2026-12-27',notes:['Chart, indicator templates and notes: a study that was saved on its standard settings comes back on them. Before, it took over the settings of the chart it was loaded on. A template also remembers which studies were hidden.','Chart, undo: Ctrl+Z after removing a study brings back that study only. Before, it also took back every study you had added, hidden or set since.','Chart: a study hidden with the eye, removed and added again is on show. Remove drawings and indicators, answered with Cancel, removes nothing.','Chart: more than 20 starred drawing tools are kept after a reload, and the bar breaks into rows where it is wider than the chart.','Chart: Ctrl+Z also takes back a study put on or taken off in the Indicators menu, and a pane deleted below the chart.','Chart, Compare: after a reload, taking the second market off goes back to the scale used before (it went to the regular one). A candle note keeps the second market too.','Chart, side panels: the data window shows the numbers of every study with lines, the object tree and the data window also list the studies below the chart (ATR, DMI, CCI and the others), and the day high and volume under the watchlist follow each new price.','Chart, a trade opened from the ledger: when the minute bars cannot be read, the best and worst price (MFE / MAE) are left out and the chart says so. Before, the wrong figure of the larger bars came back. A market without minute bars names the bars its figure comes from.','Chart: a 10-second chart that showed 1-minute bars for an old day goes back to 10 seconds when you pick another market.']},
 {v:'98.88',date:'2026-12-27',notes:['RUN PAGE: 2A CONFIG DISTRIBUTION, 2B TRADE PNL and 2C MAE / MFE share one frame: title left, dropdowns right, same plot top and baseline, one line of figures below. No label sits on another label, on an axis number or outside the chart, and a loss on the axis always shows its minus. Every figure is unchanged; what has no room is in the hover box of that line. A chart dropdown closed without a choice opens again.']},
@@ -6548,12 +6549,21 @@ window.studyFam=(function(){let M=null;return function(n,own){if(!M){M=new Map()
 // a study's or a row's saved name, for the screen: 'run 334' and 'ORB 234' are run numbers and read like every other run number
 window.studyName=t=>{const s=_famText(t);return /\d{3}/.test(s)?runText(s.replace(/\b([Rr]un) (?=\d{3}\b)/g,'$1 #').replace(/\b(ORB|NOISE|TTM|ENGU-Q|crown|book|BOOK) (?=\d{3}\b)/g,'$1 #')):s;};
 // a lane record's family and name: the record's own word, but MISC and the file words give way to the name
+// records that named no family of their own (they read MISC, HUNT or a test code): the idea's name says which family it is
+window.REC_FAMS=[['QWEN LAB',/^QL /],['BITCOIN',/bitcoin|^BTC/i],['OPTIONS',/iron butterfly|straddle/i],['FUND FLOW',/^(?:Trend|Leveraged)-fund flow|^Rebalancing/i],['OVERNIGHT',/^Overnight stock/i],
+  ['OPENING AUCTION',/OPENPAY/],['PAIRS',/GOOGL|^PAIRS\b/],['NARROW DAY FADE',/^COMPFADE/],['GAMMA',/^GAMMA\b/],['EARNINGS',/^MEGACAP-EARN|^EDRIFT/],['SMALL CAPS',/^PMFAIL|^RUNNER2/],
+  ['STOCK RANKING',/^(?:Q\d+ )?(?:Single-stock BAB|BAB|SEASON|HIGH52|QUALITY|BUYBACK|DISTRESS-ML|XSML|FUND-ML|RESMOM|NETISS|SHORTINT|NEWISSUE|INSIDER)\b/],
+  ['VOLATILITY',/^(?:Q\d+ )?(?:VRPES|VVIXTAIL|IMPLIEDMOVE|VOLCARRY|CALMTAPE)\b|^CT\d twin/],['SCALP',/^scalper gate|RANGE-BURST/],['ES NQ SPREAD',/^RELVOL/],['BONDS',/^BONDLEAD|^BOND15|STEEPENER|^NT3 SAFEHAVEN/],
+  ['RANGE BREAK',/^(?:w\d+ )?(?:PWB|MRB)\b|^RANGEX13/],['LEARNED FILTER',/^(?:w\d+ )?NQ15m PA classifier/],['EUROPE CLOSE',/^EUCLOSE/],['PREMARKET',/^PREMKT/],['CLIMAX',/^CLIMAX/],['MACRO NEWS',/^NT1 MACRO830/],['LATE STRESS',/^LATESTRESS/]];
 window.recFam=function(d){const s=String((d&&d.strategy)||''),k=_famText(String((d&&d.family)||'').replace(/\s*\(.*$/,'').trim()).replace(/^BOOK\b.*$/,'BOOK');
-  if(k==='KEEL')return /^TTM/i.test(s)?'TTM':'NOISE';if(k==='SETUPS')return 'CBU-Q';if(k!=='MISC')return k||'OTHER IDEAS';
+  if(k==='KEEL')return /^TTM/i.test(s)?'TTM':'NOISE';if(k==='SETUPS')return 'CBU-Q';
+  if(!k||k==='MISC'||k==='HUNT'||k==='LATESTRESS'||/^NT\d /.test(k)){const w=s.replace(/_/g,' '),g=window.REC_FAMS.find(x=>x[1].test(w));if(g)return g[0];}
+  if(k==='HUNT')return 'OTHER IDEAS';if(k!=='MISC')return k||'OTHER IDEAS';
   const m=/MISC_[A-Z0-9]+/i.exec(s),x=m&&window.miscName(m[0]);if(x)return x.fam;if(m&&/EODREV/i.test(m[0]))return 'PICK6';
   return /^ZN ?(cal|month|flow)/i.test(s)?'CALENDAR':/PIVOT_BREAK/i.test(s)?'PIVOT BREAK':/treasury auction/i.test(s)?'BOND AUCTION':'OTHER IDEAS';};
 window.recName=function(s,file){return runText(_famText(String(s==null?'':s).replace(/ *-> */g,' to ').replace(/>= */g,'at least ').replace(/<= */g,'at most ').replace(/> */g,'over ').replace(/< */g,'under ').replace(/&/g,'and').replace(/^MISC (?=#)/,()=>window.recFam({family:'MISC',strategy:s})+' ').replace(/\b[A-Za-z][A-Za-z0-9-]*(?:_[A-Za-z0-9]+)+(?:\.py\b)?/g,w=>{const t=w.replace(/\.py$/i,''),r=/^([A-Z-]+)_(\d{3})$/.exec(t),v=/_(\d+)_(\d+)(?:_|$)/.exec(t);let n;
-  return r?(r[1]+' #'+r[2]):(v&&file&&(n=file(t)))?(/\d\.\d/.test(n)?n:n+' '+v[1]+'.'+v[2]):(n=window.miscName(t))?(n.mem||n.fam):t.replace(/_/g,' ');}).replace(/\.py\b/g,'')));};
+  return r?(r[1]+' #'+r[2]):(v&&file&&(n=file(t)))?(/\d\.\d/.test(n)?n:n+' '+v[1]+'.'+v[2]):(n=window.miscName(t))?(n.mem||n.fam):t.replace(/_/g,' ');}).replace(/\.py\b/g,'')
+  .replace(/^w\d+ (?:r\d+ )?/,'').replace(/ - book-40 seat OPUS\w+| = OPUS\w+ seat| \(OPUS\w+\)| OPUS\w+(?= \()/g,'').replace(/\b(NOISE|ORB|DISC|TTM)(\d{3})\b/g,'$1 #$2')));};
 // a file whose name and version the shown name already carries: lists print the name, the file stands in the tooltip
 window.plainNamed=s=>!!window.miscName(s)||/^(?:MISC|PCB|GAPFADE|DISC|TTM_CANDLEVOL|TTM_COMPBRK)_/i.test(String(s==null?'':s));
 window.plainBook=s=>runText(String(s==null?'':s).replace(/\b(?:S23 )?EODREV\d*\b/g,'PICK6').replace(/,? ?\b(?:C:\/|docs\/)[^\s)]*(?: \d\w(?=\)))?/g,'').replace(/,? ?MANAGER #\d+/g,'')
@@ -9176,33 +9186,63 @@ function _monQuery(col,from,xto,fields){
       {fieldFilter:{field:{fieldPath:'timestamp'},op:'LESS_THAN',value:{stringValue:xto}}}]}};
   if(fields)q.select={fields:fields.map(f=>({fieldPath:f}))};
   return {structuredQuery:q};}
-function _monFetch(col,store,key,from,xto,fields,norm){
-  if(!auth||!auth.currentUser||!_runsUid)return;
-  const slot=window[store];
-  if(slot[key])return;                       // ok, busy or err: asked once per month per load
-  slot[key]={state:'busy',rows:[],at:Date.now()};
+// one page of a month read: a promise of its rows, newest first
+function _monPage(col,from,xto,fields,norm){
   const pid=((firebase.app().options||{}).projectId)||'edge-tracker-b55af';
   const url='https://firestore.googleapis.com/v1/projects/'+pid+'/databases/(default)/documents/users/'+_runsUid+':runQuery';
   const abortOk=(typeof AbortController==='function');
   const ac=abortOk?new AbortController():null;
   const to=abortOk?setTimeout(function(){ac.abort();},30000):null;
-  _monTok()
+  return _monTok()
     .then(tok=>_elFsFetch(url,Object.assign({method:'POST',
       headers:{'Authorization':'Bearer '+tok,'Content-Type':'application/json'},
       body:JSON.stringify(_monQuery(col,from,xto,fields))},abortOk?{signal:ac.signal}:{})))
     .then(r=>{if(!r.ok)throw new Error(col+' month REST '+r.status);return r.json();})
     .then(rows=>{
       clearTimeout(to);
-      const out=(rows||[]).filter(x=>x&&x.document).map(x=>{
+      return (rows||[]).filter(x=>x&&x.document).map(x=>{
         const did=String(x.document.name||'').split('/').pop();
         const o=Object.assign({id:did},_fsFields(x.document.fields||{}));
-        return norm?norm(o):o;});
+        return norm?norm(o):o;});},e=>{clearTimeout(to);throw e;});}
+// THE OLDER CHAT RECORDS (board 354: ALL TIME means all time). The newest 1,500 draw at once; what lies before them follows behind, page by
+//   page, and the board draws once more when all of it is in. The old part of ALL TIME is kept in this browser for a day, so opening the page
+//   again reads only the days between the kept part and the newest page, not thousands of documents.
+const _recDB=()=>new Promise((res,rej)=>{const q=indexedDB.open('edgelog-recs',1);q.onupgradeneeded=()=>{q.result.createObjectStore('old');};q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);q.onblocked=()=>rej(new Error('blocked'));});
+const _recKept=(mode,val)=>_recDB().then(db=>new Promise((res,rej)=>{const tx=db.transaction('old',mode),s=tx.objectStore('old'),q=val?s.put(val,_runsUid):s.get(_runsUid);
+  tx.oncomplete=()=>{db.close();res(q.result);};tx.onerror=tx.onabort=()=>{db.close();rej(tx.error);};}));
+async function _recOlder(slot,key,from){
+  const S=slot[key],seen=new Set(S.rows.map(r=>r.id)),old=[],last=a=>String((a[a.length-1]||{}).timestamp||''),edge=last(S.rows);
+  const add=a=>{let n=0;a.forEach(r=>{if(!seen.has(r.id)){seen.add(r.id);old.push(r);n++;}});return n;};
+  try{
+    let kept=null;
+    if(key==='all'){try{kept=await _recKept('readonly');}catch(e){}
+      if(!(kept&&Array.isArray(kept.rows)&&kept.rows.length&&Date.now()-kept.at<86400000&&String(kept.edge)<=edge))kept=null;}
+    // the upper bound is exclusive and several records share a minute: '~' sorts after every time, so the last minute is read again and its repeats dropped
+    let hi=edge,lo=kept?String(kept.edge):(from||'0');
+    for(let i=0;i<40;i++){const pg=await _monPage('research_runs',lo,hi+'~',null,null),n=add(pg);
+      if(pg.length<MON_CAP)break;
+      if(!n)throw new Error('more than '+MON_CAP+' records in one minute');
+      hi=last(pg);}
+    if(kept)add(kept.rows);
+    if(slot[key]!==S)return;
+    slot[key]={state:'ok',rows:S.rows.concat(old),at:Date.now(),capped:false};
+    if(key==='all'&&!kept)_recKept('readwrite',{at:Date.now(),edge:edge,rows:S.rows.filter(r=>String(r.timestamp)===edge).concat(old)}).catch(()=>{});
+  }catch(e){console.warn('[older records] read failed',(e&&e.message)||e);if(slot[key]===S)slot[key]=Object.assign({},S,{older:'err'});}
+  _reSoon();}
+function _monFetch(col,store,key,from,xto,fields,norm){
+  if(!auth||!auth.currentUser||!_runsUid)return;
+  const slot=window[store];
+  if(slot[key])return;                       // ok, busy or err: asked once per month per load
+  slot[key]={state:'busy',rows:[],at:Date.now()};
+  _monPage(col,from,xto,fields,norm)
+    .then(out=>{
       // THE CAP IS NEVER SILENT. A month at the cap means rows were left unread, and a chart
       //   that quietly shows part of a month is the thing this release exists to end.
-      slot[key]={state:'ok',rows:out,at:Date.now(),capped:(out.length>=MON_CAP)};
-      _reSoon();})
+      const full=out.length>=MON_CAP,more=full&&store==='_recMon';
+      slot[key]={state:'ok',rows:out,at:Date.now(),capped:full,older:more?'busy':''};
+      _reSoon();
+      if(more)setTimeout(function(){_recOlder(slot,key,from);},400);})
     .catch(e=>{
-      clearTimeout(to);
       console.warn('['+col+' month] read failed for',key,(e&&e.message)||e);
       slot[key]={state:'err',rows:[],at:Date.now(),why:String((e&&e.message)||e)};
       _reSoon();});}
@@ -54435,7 +54475,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           parts.push('the figures on screen are the '+_reSegsEff.map(function(g){return _reSegLong[g];}).join(' + ')
             +' reading'+((_reSegsEff.length>1)?' added together - tick WALK-FORWARD alone for the house yardstick':''));
           if(st(C)==='ok'&&nc===0)parts.push('no lane or lab has recorded a run '+(onAll?'on this account yet':'in this window yet')+' - they write research_runs through tools/run_record.py, and tools/run_records_sync.py uploads it');
-          if((R&&R.capped)||(C&&C.capped))parts.push('THE READ HIT ITS CAP of '+MON_CAP+' - rows were left unread, so '+(onAll?'this board is NOT whole, and the rows left unread are the OLDEST':'this month is NOT whole'));
+          if(C&&C.older==='busy')parts.push('the older records are still loading');
+          if((R&&R.capped)||(C&&C.capped&&C.older!=='busy'))parts.push('THE READ HIT ITS CAP of '+MON_CAP+' - rows were left unread, so '+(onAll?'this board is NOT whole, and the rows left unread are the OLDEST':'this month is NOT whole'));
           // A MONTH MEANS THAT MONTH NOW, so what is outside it is not a mode being on - it is the
           //   ordinary state of a chip, and it is still counted and named. ALL TIME is the chip that
           //   shows everything.
