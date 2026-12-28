@@ -76,6 +76,11 @@ def _run(**kw):
 
 
 # ------------------------------------------------------------------ 1. off = unchanged; x1.0 = identical
+def _had(part):
+    """A part of a book without the board 408 figures: the raw twin of a sized book does not carry them."""
+    return {k: v for k, v in part.items() if k not in B.AXIS_FIGURES}
+
+
 def test_no_block_reports_no_sizing_and_a_unit_block_changes_nothing(two_legs):
     plain = _run()
     unit = _run(book_sizing={"mode": "vt", "lo": 1.0, "hi": 1.0})
@@ -84,8 +89,8 @@ def test_no_block_reports_no_sizing_and_a_unit_block_changes_nothing(two_legs):
     for k in ("whole", "pre_lockbox", "lockbox"):
         assert unit["book"][k] == plain["book"][k]
         assert unit["book"]["mtm"][k] == plain["book"]["mtm"][k]
-    assert unit["book"]["book_sizing"]["raw_twin"]["whole"] == plain["book"]["whole"]
-    assert unit["book"]["book_sizing"]["raw_twin"]["mtm"]["whole"] == plain["book"]["mtm"]["whole"]
+    assert unit["book"]["book_sizing"]["raw_twin"]["whole"] == _had(plain["book"]["whole"])
+    assert unit["book"]["book_sizing"]["raw_twin"]["mtm"]["whole"] == _had(plain["book"]["mtm"]["whole"])
 
 
 def _expected_net(spec, mult, weight, m):
@@ -168,8 +173,8 @@ def test_a_sized_book_keeps_net_identical_both_readings_and_reports_its_raw_twin
     vt = _run(book_sizing={"mode": "vt"})
     bs = vt["book"]["book_sizing"]
     assert vt["book"]["whole"]["total_pnl"] == pytest.approx(vt["book"]["mtm"]["whole"]["total_pnl"], abs=0.05)
-    assert bs["raw_twin"]["whole"] == plain["book"]["whole"]
-    assert bs["raw_twin"]["mtm"]["lockbox"] == plain["book"]["mtm"]["lockbox"]
+    assert bs["raw_twin"]["whole"] == _had(plain["book"]["whole"])
+    assert bs["raw_twin"]["mtm"]["lockbox"] == _had(plain["book"]["mtm"]["lockbox"])
     assert 0.5 <= bs["avg_multiplier_trades"] <= 2.0
     assert bs["days_at_lo"] + bs["days_at_hi"] > 0                       # the wild stretch moved it
     assert vt["book"]["whole"]["total_pnl"] != plain["book"]["whole"]["total_pnl"]

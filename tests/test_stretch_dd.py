@@ -897,14 +897,14 @@ def test_a_lockbox_with_no_trades_is_flat_and_wf_lb_is_the_chain_through_its_end
     money, _ = S.money_ctx(None, "NQ")
     lb = {"trades": [], "total_pnl": 0.0, "num_trades": 0}
     dd, src = S.validate_dd(money, arr, chain=chain, lb=lb, lb_from="2024-01-05", log=None)
-    assert dd["lb"] == {"dd_pct_peak": 0.0, "dd_usd": 0.0, "marked": 0}
+    assert dd["lb"] == {"dd_pct_peak": 0.0, "dd_usd": 0.0, "dd5_usd": 0.0, "marked": 0}
     assert dd["wf_lb"] is not None and dd["wf"] is not None
     # flat days after the chain move no drawdown: wf_lb reads the chain's own
     assert dd["wf_lb"] == dd["wf"]
     # a member-less block whose stored net is not 0 is still refused by the cent check
     fr = S.Frame(arr)
     v = S.Valuation(fr, [(0, 1, 1.0, 1, 100.0)], 20.0)
-    assert S.reading(v, [False], 0, fr.n - 1, 0.0, expect_n=0)[0] == {"dd_pct_peak": 0.0, "dd_usd": 0.0,
+    assert S.reading(v, [False], 0, fr.n - 1, 0.0, expect_n=0)[0] == {"dd_pct_peak": 0.0, "dd_usd": 0.0, "dd5_usd": 0.0,
                                                                          "marked": 0}
     assert S.reading(v, [False], 0, fr.n - 1, 20.0, expect_n=0)[1][0] == "NET_MISMATCH"
 

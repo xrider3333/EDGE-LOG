@@ -96,7 +96,7 @@ def test_cli_lock_check_list(prereg, capsys):
 def test_no_verdict_record_is_unchanged(home):
     rec = _record()
     assert "verdict" not in rec and "prereg" not in rec
-    assert tuple(rec) == rr.FIELDS
+    assert tuple(rec) == rr.FIELDS + rr.FIELDS_2
 
 
 def test_verdict_with_locked_prereg_before_run_is_stored(prereg):
@@ -149,7 +149,8 @@ def test_write_record_forgiving_mode_refuses_with_one_line(home, capsys):
     assert out is None
     err = capsys.readouterr().err.strip().splitlines()
     assert len(err) == 1 and "no prereg" in err[0]
-    assert not os.path.exists(os.path.join(str(home), "rr"))
+    left = os.listdir(os.path.join(str(home), "rr"))
+    assert sorted(left) == ["refused", "refused.log"]          # no records file; what was handed over is kept (board 408)
 
 
 def test_cli_verdict_round_trip(prereg, home):
@@ -157,9 +158,10 @@ def test_cli_verdict_round_trip(prereg, home):
     args = ["--lane", "TEST", "--where", "lane", "--stage", "WF", "--strategy", "s", "--family", "F",
             "--instrument", "NQ", "--timeframe", "5m", "--roc30k", "12", "--dd5", "4000", "--ddpct", "5",
             "--sortino", "1.2", "--one-episode", "false", "--trades", "100", "--sha", SHA,
+            *[x for k in rr.NEED_REASON for x in ("--no-figure", k + "=test")],
             "--ts", "2026-10-20 10:00", "--verdict", "HOLDS", "--prereg", "PREREG_test_r1", "--strict"]
     assert rr.main(args) == 0
-    files = os.listdir(str(home / "rr"))
+    files = [f for f in os.listdir(str(home / "rr")) if f.endswith(".jsonl")]
     line = json.loads(open(os.path.join(str(home / "rr"), files[0]), encoding="utf-8").readline())
     assert line["verdict"] == "HOLDS"
     assert rr.main(args[:-5] + ["--verdict", "PASS", "--strict"]) == 2

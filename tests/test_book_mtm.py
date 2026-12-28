@@ -95,8 +95,10 @@ def test_same_day_trades_read_identically_and_are_not_flagged(monkeypatch):
     monkeypatch.setattr(B, "_leg_trades", fake)
     bk = B.run_book([{"strategy": "A.py", "instrument": "NQ"}],
                     date_from="2021-01-01", date_to="2021-02-01", lockbox_months=0, slices=2)["book"]
-    assert bk["mtm"]["whole"] == {"total_pnl": bk["whole"]["total_pnl"],
-                                  "max_drawdown": bk["whole"]["max_drawdown"]}
+    assert {k: v for k, v in bk["mtm"]["whole"].items() if k not in B.AXIS_FIGURES} == {
+        "total_pnl": bk["whole"]["total_pnl"], "max_drawdown": bk["whole"]["max_drawdown"]}
+    daily = ("sortino", "dd_pct_peak", "dd5_usd", "roc30", "years")          # the same trades, so the same daily figures
+    assert [bk["mtm"]["whole"][k] for k in daily] == [bk["whole"][k] for k in daily] and "axis_error" not in bk
     assert bk["mtm"]["drawdown_differs"] is False and bk["mtm"]["net_differs"] is False
 
 

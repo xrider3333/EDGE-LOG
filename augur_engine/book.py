@@ -402,6 +402,10 @@ def _stats(trades):
     }
 
 
+# what _axis_figures adds to a part of a book, and nothing else does
+AXIS_FIGURES = ("sortino", "dd_pct_peak", "dd5_usd", "roc30", "years", "basis", "avg_win", "avg_loss", "ev_r", "r_per_year")
+
+
 def _axis_figures(closed, valued, first, last):
     """The figures of one part of a book that _stats does not hold (board 408): (closed block, valued-daily block).
 

@@ -217,6 +217,7 @@ def test_book_parts_get_both_readings_under_their_own_basis():
     s = pd.Series(0.0, index=pd.date_range("2024-01-02", "2024-01-31"))
     c = s.copy(); c["2024-01-02"], c["2024-01-10"], c["2024-01-30"] = 100, -30, 80
     f, t = four_numbers(c), trade_stats([p for _, p in closed], 29 / 365.25)[0]
+    assert set(one) == set(BK.AXIS_FIGURES) and set(two) < set(BK.AXIS_FIGURES)
     assert one["basis"] == "closed" and two["basis"] == "valued_daily"
     assert (one["dd5_usd"], one["dd_pct_peak"], one["sortino"]) == (f["dd5_usd"], f["dd_pct_peak"], f["sortino"]) and one["dd5_usd"] == 30
     assert one["ev_r"] == t["ev_r"] and one["avg_loss"] == 60 and two["dd5_usd"] == 90 and "sharpe" not in one

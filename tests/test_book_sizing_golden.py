@@ -149,10 +149,11 @@ def test_no_block_is_byte_identical_to_the_engine_before_book_sizing(monkeypatch
 
 
 def _no_roll_stamp(x):
-    """The engine roll guard (2026-10-08) ADDS a roll_stamp to each leg and to the book; nothing
-    else moves. Drop those keys so the byte comparison still covers everything that existed."""
+    """The engine roll guard (2026-10-08) ADDS a roll_stamp to each leg and to the book, and board 408 (2026-12-28)
+    adds AXIS_FIGURES to the parts that carry a basis; nothing else moves. Drop those keys so the byte comparison still covers everything that existed."""
     if isinstance(x, dict):
-        return {k: _no_roll_stamp(v) for k, v in x.items() if k != "roll_stamp"}
+        new = NEW.AXIS_FIGURES if "basis" in x else ()
+        return {k: _no_roll_stamp(v) for k, v in x.items() if k != "roll_stamp" and k not in new}
     if isinstance(x, list):
         return [_no_roll_stamp(v) for v in x]
     return x
@@ -164,9 +165,9 @@ def test_a_unit_block_reproduces_every_scored_figure_through_the_real_leg_runner
     a = base.run_book(LEGS, **KW)
     u = NEW.run_book(LEGS, book_sizing={"mode": "vt", "lo": 1.0, "hi": 1.0}, **KW)
     for k in ("whole", "pre_lockbox", "lockbox", "slices", "worst_stretch", "worst_stretch_lockbox"):
-        assert _dump(u["book"][k]) == _dump(a["book"][k]), k
+        assert _dump(_no_roll_stamp(u["book"][k])) == _dump(a["book"][k]), k
     for k in ("whole", "pre_lockbox", "lockbox", "worst_stretch"):
-        assert _dump(u["book"]["mtm"][k]) == _dump(a["book"]["mtm"][k]), k
+        assert _dump(_no_roll_stamp(u["book"]["mtm"][k])) == _dump(a["book"]["mtm"][k]), k
     assert _dump(u["book"]["day_rule"]) == _dump(a["book"]["day_rule"])
     assert u["book"]["book_sizing"]["raw_twin"]["whole"] == a["book"]["whole"]
 
