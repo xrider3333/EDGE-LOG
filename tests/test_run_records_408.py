@@ -19,7 +19,7 @@ from augur_engine import analytics as AN  # noqa: E402
 from augur_engine import book as BK  # noqa: E402
 from augur_engine.drawdowns import four_numbers  # noqa: E402
 from augur_engine.trade_stats import FIELDS, trade_stats  # noqa: E402
-from tests.test_run_records_sync import go  # noqa: E402
+from test_run_records_sync import go  # noqa: E402
 
 rng = np.random.default_rng(408)
 DAYS = pd.bdate_range("2024-01-01", periods=300)
