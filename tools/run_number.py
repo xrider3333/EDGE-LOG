@@ -177,6 +177,40 @@ class Plan(object):
         return out
 
 
+def auto_label(new, runs):
+    """(number, None) when the finished AV2 `new` has exactly one AV1 to stand beside, (None, why) when that is not certain,
+    (None, None) when there is nothing to pair. `runs` = the other runs of the same strategy file. Same check as fill."""
+    if av_kind(new) != "AV2":
+        return None, None
+    near = [r for r in runs if av_kind(r) == "AV1" and not r.get("archived") and int(r["id"]) != int(new["id"])
+            and all(r.get(k) == new.get(k) for k in SAME)]
+    if not near:
+        return None, None
+    ids = ", ".join("#%s" % r["id"] for r in near)
+    if len(near) > 1:
+        return None, "%d AV1 runs fit: %s" % (len(near), ids)
+    a = near[0]
+    if a.get("source_name") != new.get("source_name"):
+        return None, "%s used other prices: %s / %s" % (ids, a.get("source_name"), new.get("source_name"))
+    docs = {int(r["id"]): r for r in runs}
+    docs[int(new["id"])] = new
+    p = Plan(docs.get, (), lambda n: [i for i, r in docs.items() if str(r.get("label_id") or "") == str(n)])
+    try:
+        p.fill(new["id"], a["id"])
+    except Refused as e:
+        return None, str(e)
+    return int(a["id"]), None
+
+
+def save_undo(n, orig):
+    """The undo file of an automatic number, in the form `undo` reads."""
+    os.makedirs(BACKUPS, exist_ok=True)
+    f = "%s/run_number_auto_%s_%s.json" % (BACKUPS, n, datetime.datetime.now().strftime("%Y%m%d_%H%M%S"))
+    with open(f, "w", encoding="utf-8") as h:
+        json.dump({n: {"label_id": [None, orig]}}, h, indent=1)
+    return f
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("op", choices=("fill", "replace", "batch", "undo"))

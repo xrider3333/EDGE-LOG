@@ -94,3 +94,68 @@ def test_the_same_trades_on_other_data_are_no_repeat():
     p = plan({1: run(source_name="ES 30m adj"), 9: run(source_name="ES 30m no-adj")})
     with pytest.raises(rn.Refused):
         p.fill(9, 1)
+
+
+# --- the runner's automatic step: a finished AV2 takes its AV1's number (MANAGER 27 December) ---
+def r(n, **kw):
+    return dict(run(**kw), id=n, source_name=kw.get("source_name", "tape"))
+
+
+def test_auto_av2_takes_the_number_of_its_only_av1():
+    assert rn.auto_label(r(9, av=2, net=7), [r(1)]) == (1, None)
+
+
+def test_auto_does_nothing_for_an_av1_or_without_an_av1():
+    assert rn.auto_label(r(9), [r(1)]) == (None, None)
+    assert rn.auto_label(r(9, av=2), [r(1, instrument="ES"), r(2, archived=True)]) == (None, None)
+
+
+@pytest.mark.parametrize("runs,why", [
+    ([r(1), r(2, net=5)], "2 AV1 runs fit"),
+    ([r(1, source_name="other")], "other prices"),
+    ([r(1), r(5, av=2, net=3, label_id=1)], "already has an AV2"),
+    ([r(1, label_id=4)], "itself is shown under"),
+])
+def test_auto_leaves_an_uncertain_pair_alone_and_says_why(runs, why):
+    n, w = rn.auto_label(r(9, av=2, net=7), runs)
+    assert n is None and why in w
+
+
+class _Snap:
+    def __init__(self, d):
+        self.id, self.d = str(d["id"]), d
+
+    def to_dict(self):
+        return dict(self.d)
+
+
+class _Q:
+    def __init__(self, runs):
+        self.runs = runs
+
+    def __getattr__(self, k):
+        return lambda *a, **kw: self
+
+    def stream(self):
+        if self.runs is None:
+            raise RuntimeError("no quota")
+        return [_Snap(d) for d in self.runs]
+
+
+@pytest.mark.parametrize("runs,label,posted", [([r(1)], 1, 0), ([r(1), r(2)], None, 1), (None, None, 0)])
+def test_runner_step_writes_label_undo_and_line_and_never_fails(runs, label, posted, tmp_path, monkeypatch):
+    import json
+    from api import runner as R
+    from tools import chat_inbox, run_number
+    posts = []
+    monkeypatch.setattr(run_number, "BACKUPS", str(tmp_path))
+    monkeypatch.setattr(chat_inbox, "post", lambda *a, **k: posts.append(a))
+    me = type("X", (), {"db": _Q(runs)})()
+    doc = r(9, av=2, net=7)
+    R_cls = next(c for c in vars(R).values() if isinstance(c, type) and hasattr(c, "_pair_av2"))
+    R_cls._pair_av2(me, "u", 9, doc, log=lambda *_: None)
+    assert doc.get("label_id") == label and len(posts) == posted
+    files = list(tmp_path.iterdir())
+    assert len(files) == (1 if label else 0)
+    if label:
+        assert json.loads(files[0].read_text()) == {"9": {"label_id": [None, 1]}}

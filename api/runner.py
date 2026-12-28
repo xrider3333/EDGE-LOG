@@ -2185,6 +2185,8 @@ class FirestoreQueue:
         doc = shrink_to_fit(doc, log=log, label=f"run #{rid}")
         if _provisional:
             doc["id_provisional"] = True
+        else:
+            self._pair_av2(uid, rid, doc, log)
         self.db.collection("users").document(uid).collection("runs").document(str(rid)).set(doc)
         log(f"    -> saved to Runs history (#{rid}"
             + (f" · {famkey}-{famseq}" if famkey is not None else "") + ")")
@@ -2224,6 +2226,32 @@ class FirestoreQueue:
         # hand the run number back so the caller can stamp it onto the job doc: that is
         # what lets the NEXT duplicate name a run number instead of a raw job id.
         return rid
+
+    def _pair_av2(self, uid, rid, doc, log=print):
+        """A finished AV2 is saved under its AV1's number (board 367, tools/run_number.py rule A). Not certain which AV1: it
+        keeps its own number and MANAGER's inbox gets one line. Never the reason a run fails to save."""
+        try:
+            from google.cloud.firestore_v1.base_query import FieldFilter as _FF
+            from tools import run_number as _rn
+            if _rn.av_kind(doc) != "AV2":
+                return
+            q = (self.db.collection("users").document(uid).collection("runs")
+                 .where(filter=_FF("strategy", "==", doc.get("strategy")))
+                 .select([*_rn.REPEAT, *_rn.FIELDS, "scope", "source_name", "validate.windows", "validate.verdict"]))
+            runs = [dict(s.to_dict() or {}, id=int(s.id)) for s in q.stream() if str(s.id).isdigit()]
+            _note_reads("other", max(1, len(runs)))
+            orig, why = _rn.auto_label(doc, runs)
+            if orig:
+                undo = _rn.save_undo(rid, orig)
+                doc["label_id"] = orig
+                log(f"    -> shown as #{orig} AV2 (undo: {undo})")
+            elif why:
+                log(f"    -> AV2 #{rid} keeps its own number: {why}")
+                from tools import chat_inbox as _ci
+                _ci.post("MANAGER", f"Run #{rid} ({doc.get('strategy')}) is an AV2 without a certain AV1: {why}. "
+                                    f"It keeps its own number; set it with tools/run_number.py fill {rid} <AV1>.", "RUNNER")
+        except Exception as _e:
+            log(f"    -> AV2 number step skipped: {type(_e).__name__}: {_e}")
 
     def _save_job_doc(self, ref, patch, log=print):
         """Write the finished-job patch to its backtests doc. `patch["result"]` has
