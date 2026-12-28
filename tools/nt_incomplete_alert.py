@@ -165,7 +165,7 @@ def note(st, test=False):
     if recent("zone_at"):
         if st.get("nt"):
             from api import nt_preflight
-            who = _names(",".join(nt_preflight._expected_roster()[0]))
+            who = _names(",".join((nt_preflight._expected_roster()[0] or nt_preflight._expected_roster(whole=True)[0])))
             many = " and " in who
         sure = st.get("zone_sure")
         problem = ("The PC's clock %s on the wrong time zone" % ("is" if sure else "may be") if st.get("zone_pc") else
@@ -176,7 +176,7 @@ def note(st, test=False):
     elif st.get("nt"):
         problem, do = "NinjaTrader is closed or not answering since %s" % since, "open NinjaTrader"
         from api import nt_preflight                      # the watchdog's own list: one strategy or two
-        who = _names(",".join(nt_preflight._expected_roster()[0]))
+        who = _names(",".join((nt_preflight._expected_roster()[0] or nt_preflight._expected_roster(whole=True)[0])))
         many = " and " in who
     elif recent("held_at"):
         problem = "%s stopped %s and %s for you: a paper position is open" % (who, since, "wait" if many else "waits")

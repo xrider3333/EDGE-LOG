@@ -207,3 +207,43 @@ def test_check_builtin_fallback_still_reports_source(tmp_path, monkeypatch):
     assert rep["roster_source"] == "built-in"
     assert rep["expected"] == P.BUILTIN_ROSTER
     assert rep["ok"] is True
+
+
+# ── nt_roster.txt: the watchdog's list of what is to run (board 347, 2026-12-27) ─────
+
+BOTH = ["EdgeLogNOISE", "EdgeLogENGUQ1m"]
+OLD_PS1 = "$expected = @('EdgeLogNOISE', 'EdgeLogENGUQ1m')\n"
+NEW_PS1 = "$rosterPath = 'C:\\EdgeLog\\nt_roster.txt'\n" + OLD_PS1
+
+
+def test_the_list_beside_the_watchdog_decides_who_is_expected(tmp_path):
+    p = _write(tmp_path, "nt_recover.ps1", NEW_PS1)
+    for text, want in (("", []), ("EdgeLogNOISE\n", BOTH[:1]), ("# off: EdgeLogENGUQ1m\n  edgelognoise  # owner Go\n", BOTH[:1]),
+                       ("\ufeffEdgeLogNOISE\nEdgeLogENGUQ1m\n", BOTH), ("EdgeLogNOI", []), ("EdgeLogORBV2\n", [])):
+        _write(tmp_path, "nt_roster.txt", text)
+        assert P._expected_roster(p) == (want, "watchdog"), text
+        assert P._expected_roster(p, whole=True) == (BOTH, "watchdog")
+
+
+def test_a_lost_list_or_an_old_watchdog_keeps_every_name_expected(tmp_path):
+    assert P._expected_roster(_write(tmp_path, "new.ps1", NEW_PS1)) == (BOTH, "watchdog")
+    (tmp_path / "nt_roster.txt").write_bytes("EdgeLogNOISE".encode("utf-16"))      # not readable as text here: loud, not quiet
+    assert P._expected_roster(str(tmp_path / "new.ps1")) == (BOTH, "watchdog")
+    _write(tmp_path, "nt_roster.txt", "")
+    assert P._expected_roster(_write(tmp_path, "old.ps1", OLD_PS1)) == (BOTH, "watchdog")
+
+
+def test_the_morning_check_is_quiet_about_a_name_that_is_off_and_loud_when_it_runs(tmp_path, monkeypatch):
+    from tools import nt_readiness as R
+    monkeypatch.setenv("EDGELOG_NT_RECOVER_PS1", _write(tmp_path, "nt_recover.ps1", NEW_PS1))
+    row = lambda n, st: {"name": n, "account": R.DEMO_ACCOUNT, "state": st, "instrument": "X"}
+    monkeypatch.setattr(R, "_old_contract", lambda r: None)
+    look = lambda *st: R.check_roster({"strategies": {"strategies": [row(n, s) for n, s in zip(BOTH, st)]}})
+    _write(tmp_path, "nt_roster.txt", "")
+    off = look("Terminated", "Terminated")
+    assert off["status"] == "pass" and "nothing is to run" in off["detail"]
+    assert look("Realtime", "Terminated")["status"] == "fail"
+    _write(tmp_path, "nt_roster.txt", "EdgeLogNOISE\n")
+    assert look("Realtime", "Terminated")["status"] == "pass"
+    assert look("Terminated", "Terminated")["status"] == "fail"
+    assert look("Realtime", "Realtime")["status"] == "fail"

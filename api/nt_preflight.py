@@ -78,13 +78,31 @@ def _parse_expected_names(text):
     return names
 
 
-def _expected_roster(nt_recover_path=None):
+ROSTER_LIST_NAME = "nt_roster.txt"
+
+
+def _on_list(names, script_path, text):
+    """The watchdog switches on only the names in nt_roster.txt beside it (board 347, 2026-12-27). Read here the same way
+    (one name a line, # starts a remark, capitals do not matter). A watchdog that does not know the list, or a list that
+    cannot be read: every name of the script stays expected, so a lost list is loud and never quiet."""
+    if ROSTER_LIST_NAME not in text:
+        return names
+    try:
+        with open(os.path.join(os.path.dirname(script_path), ROSTER_LIST_NAME), "r", encoding="utf-8-sig") as f:
+            on = {ln.split("#")[0].strip().lower() for ln in f}
+    except Exception:
+        return names
+    return [n for n in names if n.lower() in on]
+
+
+def _expected_roster(nt_recover_path=None, whole=False):
     """Return (names, source): the roster of strategy names to check, and where it came
     from -- "watchdog" or "built-in". The watchdog script path is resolved in order from
     the `nt_recover_path` argument (tests), the EDGELOG_NT_RECOVER_PS1 env var (ops), then
     DEFAULT_NT_RECOVER_PS1. Never raises: a missing file, a permission error, an
     undecodable file, or a file whose last $expected line names nothing, all fall back to
-    BUILTIN_ROSTER -- a preflight check must never itself go down over a garbled script."""
+    BUILTIN_ROSTER -- a preflight check must never itself go down over a garbled script.
+    Names that are off by nt_roster.txt are left out, so the answer may be empty; whole=True gives them all."""
     path = (nt_recover_path or os.environ.get("EDGELOG_NT_RECOVER_PS1")
             or DEFAULT_NT_RECOVER_PS1)
     names = []
@@ -95,7 +113,7 @@ def _expected_roster(nt_recover_path=None):
     except Exception:
         names = []
     if names:
-        return names, "watchdog"
+        return (names if whole else _on_list(names, path, text)), "watchdog"
     return list(BUILTIN_ROSTER), "built-in"
 
 

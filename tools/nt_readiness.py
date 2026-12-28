@@ -333,6 +333,8 @@ def check_roster(data):
     if problems:
         return item("roster", "Strategy roster", "fail", "; ".join(problems), "; ".join(words),
                     startup=not live)
+    if not names:
+        return item("roster", "Strategy roster", "pass", "nothing is to run: C:\\EdgeLog\\nt_roster.txt is empty, and nothing runs")
     return item("roster", "Strategy roster", "pass",
                 "%s all Realtime on %s (roster from %s)" % (", ".join(names), DEMO_ACCOUNT, source))
 

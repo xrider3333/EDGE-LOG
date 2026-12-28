@@ -223,7 +223,7 @@ def _roster_missing(rows):
     ids = {int(r.get("Id")) for r in rows if r.get("Id") is not None and not r.get("Name")}
     names = {r.get("Name") for r in rows}
     from api import nt_preflight
-    want = nt_preflight._expected_roster()[0]
+    want = nt_preflight._expected_roster(whole=True)[0]      # off by nt_roster.txt for a day: its row still belongs in the backup
     return [n for i, n in ROSTER_IDS.items() if n in want and i not in ids and n not in names]
 
 
