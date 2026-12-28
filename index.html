@@ -2943,22 +2943,35 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 [data-rexp] .rx-key1>.rx-kbr{flex:0 0 100%;height:0}
 [data-rexp] .rx-key1>span:not(.rx-kbr){white-space:nowrap;flex:none}
 [data-rexp] .rx-key1 .rx-kh{display:none!important}
-/* TABS ON THE TILE'S TOP EDGE (owner 12-28 "connect to top as tabs", board 409): one tab per selector, name small, value beside it; nothing between the tabs and the table or the drawing */
-[data-rexp] .rx-tilehd.rx-hd1:not(#z):not(#y){margin:-13px 0 0!important;gap:0!important;flex-wrap:nowrap!important;align-items:flex-start!important}
+/* ONE FLAT STRIP ON THE TILE'S TOP (owner 12-28 "looks wiered/glitch", board 409): edge to edge, 30 px, a hairline between the choices and one under all of them; the table and the chart start right below, edge to edge too */
+[data-rexp] .rx-tilehd.rx-hd1:not(#z):not(#y){--rxl:color-mix(in srgb,var(--text) 13%,transparent);margin:-13px -15px 0!important;gap:0!important;flex-wrap:nowrap!important;align-items:stretch!important;min-height:31px;box-sizing:border-box;border-bottom:1px solid var(--rxl);border-radius:13px 13px 0 0;background:color-mix(in srgb,var(--text) 3%,transparent)}
 [data-rexp] .rx-hd1>.lbl:not(#z){display:none!important}
-[data-rexp] .rx-hd1>.rx-tblctl:not(#z):not(#y):not(#x){gap:1px!important;height:24px}
-[data-rexp] .rx-hd1 .rx-tblctl>.rx-grp:not(#z):not(#y),[data-rexp] .rx-hd1 .rx-morewrap>.rx-morebtn:not(#z):not(#y):not(#x),[data-rexp] .rx-hd1>.rx-xpb:not(#z){height:24px!important;box-sizing:border-box;border-radius:0 0 7px 7px!important;background:var(--bg2)!important;border:0!important;margin:0!important}
-[data-rexp] .rx-hd1 .rx-tblctl>.rx-grp:not(#z):not(#y){padding:0 0 0 9px;gap:0!important;cursor:pointer}
-[data-rexp] .rx-hd1 .rx-tblctl>.rx-grp>.rx-dd:not(#z):not(#y):not(#x){height:24px!important;background:none!important;border-radius:0!important;padding:0 8px 0 5px!important;color:var(--text)!important}
+[data-rexp] .rx-hd1>.rx-tblctl:not(#z):not(#y):not(#x){gap:0!important;height:30px;align-items:stretch!important}
+[data-rexp] .rx-hd1 .rx-tblctl>.rx-grp:not(#z):not(#y),[data-rexp] .rx-hd1 .rx-morewrap>.rx-morebtn:not(#z):not(#y):not(#x),[data-rexp] .rx-hd1>.rx-xpb:not(#z){height:30px!important;box-sizing:border-box;border-radius:0!important;background:none!important;border:0 solid var(--rxl)!important;margin:0!important;display:flex;align-items:center!important}
+[data-rexp] .rx-hd1 .rx-tblctl>.rx-grp:not(#z):not(#y),[data-rexp] .rx-hd1 .rx-tblctl>.rx-morewrap>.rx-morebtn:not(#z):not(#y):not(#x){border-right-width:1px!important}
+[data-rexp] .rx-hd1>.rx-infow>.rx-morebtn:not(#z):not(#y):not(#x),[data-rexp] .rx-hd1>.rx-xpb:not(#z){border-left-width:1px!important;justify-content:center;width:36px;padding:0!important}
+[data-rexp] .rx-hd1 .rx-tblctl>.rx-grp:not(#z):not(#y){padding:0 0 0 12px;gap:0!important;cursor:pointer}
+[data-rexp] .rx-hd1 .rx-tblctl>.rx-morewrap>.rx-morebtn:not(#z):not(#y):not(#x){padding:0 12px!important;gap:5px}
+[data-rexp] .rx-hd1 .rx-tblctl>.rx-grp>.rx-dd:not(#z):not(#y):not(#x){height:30px!important;background:none!important;border-radius:0!important;padding:0 12px 0 6px!important;color:var(--text)!important}
 [data-rexp] .rx-hd1 .rx-tblctl>.rx-grp>.rx-dd .rx-face:not(#z):not(#y):not(#x){text-transform:none!important;color:var(--text)!important}
-[data-rexp] .rx-hd1 .rx-tblctl>.rx-grp:hover:not(#z):not(#y),[data-rexp] .rx-hd1 .rx-tblctl>.rx-grp:has(>.rx-dd.open):not(#z):not(#y),[data-rexp] .rx-hd1 .rx-morewrap>.rx-morebtn:is(:hover,.on):not(#z):not(#y):not(#x),[data-rexp] .rx-hd1>.rx-xpb:hover:not(#z){background:color-mix(in srgb,var(--text) 12%,var(--bg2))!important}
-[data-rexp] .rx-hd1 .rx-morebox{top:24px}
-[data-rexp] .rx-hd1>.rx-xpb{position:static!important;width:28px;margin-left:1px!important}
-[data-rexp] .rx-hd1.rx-hd3>.rx-tblctl:not(#z):not(#y):not(#x){flex-wrap:wrap!important;height:auto;gap:1px!important}
+[data-rexp] .rx-hd1 .rx-tblctl>.rx-grp>.rx-lbl:not(#z):not(#y),[data-rexp] .rx-hd1 .rx-tblctl>.rx-grp>.rx-dd *:not(#z):not(#y),[data-rexp] .rx-hd1 .rx-morebtn *:not(#z):not(#y){line-height:16px!important}
+[data-rexp] .rx-hd1 .rx-tblctl>.rx-grp:hover:not(#z):not(#y),[data-rexp] .rx-hd1 .rx-morewrap>.rx-morebtn:hover:not(#z):not(#y):not(#x),[data-rexp] .rx-hd1>.rx-xpb:hover:not(#z){background:color-mix(in srgb,var(--text) 7%,transparent)!important}
+[data-rexp] .rx-hd1 .rx-tblctl>.rx-grp:has(>.rx-dd.open):not(#z):not(#y),[data-rexp] .rx-hd1 .rx-morewrap>.rx-morebtn.on:not(#z):not(#y):not(#x){box-shadow:inset 0 -2px 0 var(--green)!important}
+[data-rexp] .rx-hd1 .rx-tblctl>:first-child:not(#z):not(#y){border-top-left-radius:13px!important}[data-rexp] .rx-hd1>.rx-xpb:not(#z):not(#y){position:static!important;border-top-right-radius:13px!important}
+[data-rexp] .rx-hd1 .rx-morebox{top:34px}
+[data-rexp] .rx-hd1 :is(button,.rx-dd):focus-visible{outline:1px solid color-mix(in srgb,var(--text) 45%,transparent)!important;outline-offset:-3px;box-shadow:none}
+[data-rexp] .rx-hd1~[data-rechartbox] .rx-key1:not(#z):not(#y){margin:0 -14px!important}
+[data-rexp] .rx-morewrap.rx-chg>.rx-morebtn i:not(#z):not(#y):not(#x){display:inline;width:auto;height:auto;border-radius:0;background:none;font-style:normal;color:var(--text)!important}
+[data-rexp] .rx-hd1.rx-hd3>.rx-tblctl:not(#z):not(#y):not(#x){flex-wrap:wrap!important;height:auto;gap:0!important}
+[data-rexp] .rx-hd1.rx-hd3>.rx-tblctl>.rx-grp:not(#z):not(#y){border-bottom-width:0!important}
+[data-rexp] .hero-card>.rx-hd1~[data-rescroll]{margin-left:-15px!important;margin-right:-15px!important;border-left:0!important;border-right:0!important}
+[data-rexp] .hero-card>.rx-hd1~[data-rechartbox]:not(#z){margin:0 -15px -13px!important}
+[data-rexp] .hero-card>.rx-hd1~[data-rechartbox]>[data-recurvehome]:not(#z){padding-left:25px!important;padding-right:25px!important;border-radius:0 0 13px 13px!important}
 [data-rexp] .rx-infow{position:relative;flex:none}
-[data-rexp] .rx-infow>.rx-morebtn:not(#z):not(#y):not(#x){font-size:12px!important;padding:0 9px!important}
+[data-rexp] .rx-infow>.rx-morebtn:not(#z):not(#y):not(#x){font-size:12px!important}
 [data-rexp] .rx-infow>.rx-infobox{left:auto!important;right:0;width:360px;max-width:80vw;max-height:70vh;overflow:auto;gap:6px;box-sizing:border-box}
 [data-rexp] .rx-infow:hover>.rx-infobox{display:flex}
+[data-rexp] .rx-infow:hover::after{content:'';position:absolute;top:28px;left:0;right:0;height:8px}
 [data-rexp] .rx-inf{color:var(--text3);line-height:1.55}[data-rexp] .rx-inf b{color:var(--text)}
 [data-rexp] .rx-inf .rx-in1{padding-left:12px}[data-rexp] .rx-inf .rx-inq{color:var(--text5);margin-top:4px}[data-rexp] .rx-infkey{margin-top:5px}
 [data-rexp] .rx-infow.open [data-redetbox]{display:block!important;border-top:1px solid color-mix(in srgb,var(--text) 12%,transparent)}
@@ -3141,7 +3154,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.56';
+const VERSION='99.57';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3162,6 +3175,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'99.57',date:'2026-12-28',notes:['EXPLORE: the selectors of the table and the scatter plot stand in one flat strip across the whole top of each tile; the table and the chart reach the tile edges.','EXPLORE: MORE shows how many of its choices are changed.']},
 {v:'99.56',date:'2026-12-28',notes:['EXPLORE fits more table: a mix says MIX and how many strategies (MIX 5), the hover names them; dates read 12-27; every heading is one short word with its full name in the hover; rows are lower and the table runs to the edges of its tile.','EXPLORE: the table starts a little wider, so every key figure stands in view without scrolling sideways. In DD5 a small 1 marks a worst drawdown that is one single episode.']},
 {v:'99.55',date:'2026-12-28',notes:['BUILDER: every backtest now runs on the desktop. A job that has waited 30 minutes with nothing running there says so in the queue and sends one phone line.','THIS PC: the automatic quiet time lasts until the New York close, so prices are no longer refreshed during the trading day.','NEW RUNS, walk-forward: every test stretch now starts with the first bar of a trading day instead of somewhere inside one. The run report says so under Windows (WF starts). Runs made before keep their stretches and their figures. The training part of a stretch keeps its length, so in the rolling version it can still begin inside a day.']},
   {v:'99.53',date:'2026-12-28',notes:['WEBULL PAPER: the big number keeps the calculated trades of earlier days when the chosen range has none']},
@@ -53949,7 +53963,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   handler is the one that was already here). The numbered pill-row form stays for the older sidebar layout.
         const _rxCap=c=>{const s=String(c).replace(/<[^>]*>/g,'').replace(/·.*$/,'').trim().toLowerCase();const o=s.charAt(0).toUpperCase()+s.slice(1).replace(/\broc\b/g,'ROC').replace(/\bdd\b/g,'DD');return o==='Vertical axis'?'Y':(o==='Horizontal axis'?'X':o);};
         // MORE (board 409): the seldom-used selectors of a tile, in a small panel under one button; chg = one of them is not on its standard value
-        const _reMoreCtl=(key,names,items,chg)=>'<div class="rx-morewrap'+(chg?' rx-chg':'')+'" data-rxmore="'+key+'"><button type="button" class="rx-morebtn" aria-haspopup="true" title="'+_reEsc(names+(chg?' \u00b7 not all on their standard value':''))+'">MORE<i></i></button><div class="rx-morebox">'+items+'</div></div>';
+        const _reMoreCtl=(key,names,items,chg)=>'<div class="rx-morewrap'+(chg?' rx-chg':'')+'" data-rxmore="'+key+'"><button type="button" class="rx-morebtn" aria-haspopup="true" title="'+_reEsc(names+(chg?(' \u00b7 '+chg+' not on the standard value'):''))+'">MORE<i>'+(chg||'')+'</i></button><div class="rx-morebox">'+items+'</div></div>';
         const _reCtl=(num,cap,tip,items,tone,span)=>_c2Exp
           ?('<div data-regrp="'+_reEsc(String(cap).replace(/<[^>]*>/g,''))+'" class="rx-grp" title="'+_reEsc(tip)+'">'
             +'<div class="rx-lbl">'+_reEsc(_rxCap(cap))+'</div>'
@@ -54422,7 +54436,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +((_reShowCfg&&_reCfgEmpty.length)?(' \u00b7 '+_reCfgEmpty.length+' of '+_reCfgIds.length+' picked runs saved no configuration records (#'+_reCfgEmpty.join(', #')+') - each is listed once, as the run itself (RAW)'):'')
             +(_reOneTbl?'':(_reSolo?' \u00b7 the only study left is open':''))+'</span>'
             // owner 12-11: the table's own settings sit on the table card, as dropdowns
-            +(_c2Exp?('<div class="rx-tblctl">'+_reViewBtns+_reColBtns+_reOrdBtns+_reMoreCtl('tbl','COMPARE ON, SPLIT BY RUN, WINDOWED ROWS',_reBasBtns+_reSplitRunBtns+(_reVirtIn?_reVirtBtn:''),_reBasis==='year'||_reSplitRun||!_reVirt)+'</div>'):'')
+            +(_c2Exp?('<div class="rx-tblctl">'+_reViewBtns+_reColBtns+_reOrdBtns+_reMoreCtl('tbl','COMPARE ON, SPLIT BY RUN, WINDOWED ROWS',_reBasBtns+_reSplitRunBtns+(_reVirtIn?_reVirtBtn:''),(_reBasis==='year'?1:0)+(_reSplitRun?1:0)+(_reVirt?0:1))+'</div>'):'')
             +(_reVirtIn?'':_reVirtBtn)
             // filled by the fit pass when KEY had to leave columns out for this width; a click opens ALL
             +(_reFull?'':'<span data-refitnote data-rescols="all" style="display:none;margin-left:auto;font-size:8px;font-weight:700;letter-spacing:.6px;color:var(--text3);border:1px solid var(--border2);border-radius:4px;padding:1px 6px;cursor:pointer"></span>')+'</div>'
@@ -55433,7 +55447,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +(_reLatOn?'LATTICE':(_reRadOn?'RADAR':(_reParOn?'PARALLEL COORDINATES':'SCATTER PLOT')))+'</span>'
             +(_c2Exp?('<div class="rx-tblctl rx-cht">'+((_reParOn||_reRadOn||_reLatOn)?'':(_reAxisBtns+_reXAxisBtns))+_reHdCol
                 +_reMoreCtl('cht','CHART, MARKS, COMPARE FOR, ZOOM TO MIDDLE',_reChartBtns+_reMarkChip+((_reParOn||_reRadOn||_reLatOn)?'':_rePreBtns)+_reHdZoom,
-                  _reParOn||_reRadOn||_reLatOn||!_reDots||!(_reAxis==='so'&&_reXAxis==='roc30')||(!!_reHdZoom&&!_reZoomMid))+'</div>'
+                  ((_reParOn||_reRadOn||_reLatOn)?1:0)+(_reDots?0:1)+((!!_reHdZoom&&!_reZoomMid)?1:0))+'</div>'
                 // ONE INFO SIGN (board 409): pointing shows the short lines, a click keeps the panel open and adds DETAILS
                 +'<div class="rx-morewrap rx-infow" data-rxmore="inf" data-renote="1"><button type="button" class="rx-morebtn" aria-label="About this chart">\u24d8</button><div class="rx-morebox rx-infobox"><div class="rx-inf">'+_reSumNote+(_reHdKey?('<div class="rx-infkey">'+_reHdKey+'</div>'):'')+'</div>'+_reDetBox+'</div></div>')
               :(_reChartBtns+_reMarkChip+((_reParOn||_reRadOn||_reLatOn)?'':(_rePreBtns+_reAxisBtns+_reXAxisBtns))))+_reXpBtn('board')+'</div>'
@@ -55476,7 +55490,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
 
         // TABLES on the left of the drag bar, CHART on its right. With the split off they
         //   simply stack, which is what a narrow window gets.
-        const _reSplitBar='<div data-resplitbar title="'+_reEsc('Drag left or right to give the tables more or less of the width. The size is remembered and survives a reload. Double-click to put it back to half.')+'" style="flex:0 0 14px;align-self:stretch;min-height:180px;cursor:col-resize;display:flex;align-items:flex-start;justify-content:center;touch-action:none"><div style="position:sticky;top:46vh;width:5px;height:72px;border-radius:3px;background:var(--border2)"></div></div>';
+        const _reSplitBar='<div data-resplitbar title="'+_reEsc('Drag left or right to give the tables more or less of the width. The size is remembered and survives a reload. Double-click to put it back to half.')+'" style="flex:0 0 14px;align-self:stretch;min-height:180px;padding-top:'+(_c2Exp?44:0)+'px;box-sizing:border-box;cursor:col-resize;display:flex;align-items:flex-start;justify-content:center;touch-action:none"><div style="position:sticky;top:46vh;width:5px;height:72px;border-radius:3px;background:var(--border2)"></div></div>';
         const _reSideBarDrag='<div data-residebar title="'+_reEsc('Drag left or right to set how wide the controls are. The width is remembered and survives a reload. Double-click to put it back.')+'" style="flex:0 0 11px;border-left:1px solid var(--border2);align-self:stretch;min-height:180px;cursor:col-resize;display:flex;align-items:flex-start;justify-content:center;touch-action:none"><div style="position:sticky;top:46vh;width:3px;height:56px;border-radius:2px;background:var(--border2)"></div></div>';
         // STACKED IS DRAGGABLE TOO (owner 2026-08-28: "need to be able to resize stuff when
         //   im in both horizontal and vertical split"). Side-by-side has always had a bar;
@@ -65918,7 +65932,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const chev='<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         const close=()=>{window._rxOpen=null;window._rxQ='';document.querySelectorAll('body>.rx-pop').forEach(p=>p.remove());
           document.querySelectorAll('.rx-dd.open').forEach(b=>b.classList.remove('open'));};
-        const place=(pop,btn)=>{const r=btn.getBoundingClientRect();const w=pop.offsetWidth;let h=pop.offsetHeight;
+        const place=(pop,btn)=>{const r=((btn.closest('.rx-hd1 .rx-tblctl')&&btn.closest('.rx-grp'))||btn).getBoundingClientRect();const w=pop.offsetWidth;let h=pop.offsetHeight;
           // fits neither under nor over its button: the list gets shorter and scrolls, on the side with more room
           const dn=innerHeight-13-r.bottom,up=r.top-13,L=pop.querySelector('.rx-list');
           if(L&&h>Math.max(dn,up)){L.style.maxHeight=Math.max(90,Math.max(dn,up)-(h-L.offsetHeight))+'px';h=pop.offsetHeight;}

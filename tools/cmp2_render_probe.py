@@ -213,7 +213,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         var CID=String(FIX.id),BAND_MAX=60,calls=[],errAcc=[],res={};
         var W={'RANK':30,'FAMILY':86,'RUN':58,'MAR':34,'SHARPE':44,'SORTINO':48,'PF':34,'WIN %':38,'EV R':38,'R / YR':44,'ROC % / YR':62,'$/TRD':38,'TRADES':44,'TRADES / YR':36,'READ':112,'CONFIG':230};
         var wc=dfxWin([FIX],"window._runCfg['"+CID+"']=runHistory[0];");
-        function P(cols,segs){var o={c2Screen:'explore',resLvl:'valid',resShow:'configs',resCfgRun:[CID],c2Tbl:true,resCols:cols,resColW:W,resColWv:409,reSortK:'run',resOrd:'res',resSplit:'stack'};
+        function P(cols,segs){var o={c2Screen:'explore',resLvl:'valid',resShow:'configs',resCfgRun:[CID],c2Tbl:true,resCols:cols,resColW:W,reSortK:'run',resOrd:'res',resSplit:'stack'};
           if(segs)o.resSegs=segs;return o;}
         function chk(tag){if(sink.errors.length||sink.uncaught.length)errAcc.push(tag+': '+sink.errors.concat(sink.uncaught).join(' | '));}
         // the app fits the columns in the frame after a render (before it is painted); this case reads the table straight
@@ -274,14 +274,14 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           '2000: no column holds an empty band':K.found&&band(K).length===0,
           '1559: no column holds an empty band':M.found&&band(M).length===0,
           '2000: ROC @ $30K DD is only as wide as its heading and figures':K.found&&!!col(K,'ROC @ $30K DD')&&col(K,'ROC @ $30K DD').vis&&col(K,'ROC @ $30K DD').w<=200,
-          '2000: the table fills its box, no sideways scroll in it':K.found&&Math.abs(K.tblW-K.box)<=2&&K.boxSW<=K.box+1,
-          '1559: the table fills its box, no sideways scroll in it':M.found&&Math.abs(M.tblW-M.box)<=2&&M.boxSW<=M.box+1,
+          '2000: spare room stays at the right end, no column takes it':K.found&&K.tblW<K.box&&K.boxSW<=K.box+1,
+          '1559: the table is as wide as at 2000, wider than its box it scrolls inside it':M.found&&Math.abs(M.tblW-K.tblW)<=2&&(M.tblW<=M.box||M.boxSW>M.box),
           'the page never scrolls sideways':[K,M,S,A].every(function(m){return m.found&&m.pageSW<=m.pageW+1;}),
           '2000 and 1559: no heading is cut':K.found&&M.found&&cut(K).length===0&&cut(M).length===0,
           '2000 and 1559: TRADES / YR shows, heading whole':K.found&&M.found&&!!col(K,'TRADES / YR')&&col(K,'TRADES / YR').vis&&!col(K,'TRADES / YR').cut&&!!col(M,'TRADES / YR')&&col(M,'TRADES / YR').vis&&!col(M,'TRADES / YR').cut,
           '2000: the freed width carries TOTAL, DRAWDOWN and DD5':K.found&&['TOTAL','DRAWDOWN','DD5'].every(function(n){var c=col(K,n);return !!(c&&c.vis);}),
-          'KEY says how many columns it left out, or nothing when none':K.found&&M.found&&S.found&&wantNote(K)&&wantNote(M)&&wantNote(S),
-          '390 KEY: leaves columns out rather than squeezing them':S.found&&nHid(S)>0&&S.boxSW<=S.box+1,
+          'KEY shows the same columns at every width':K.found&&M.found&&S.found&&nHid(K)===nHid(M)&&nHid(M)===nHid(S),
+          '390 KEY: no column is squeezed, the table scrolls inside its box':S.found&&Math.abs(S.tblW-K.tblW)<=2&&S.boxSW>S.box,
           '390 KEY: RANK, FAMILY and RUN stay':S.found&&['RANK','FAMILY','RUN'].every(function(n){var c=col(S,n);return !!(c&&c.vis);}),
           '390 ALL: every column shows, scrolling sideways inside the table box':A.found&&nHid(A)===0&&A.boxSW>A.box&&!A.note,
           'DD5 on IN-SAMPLE + WALK-FWD matches the definition worked out from the saved curve':want5!=null&&!!(res.rawPre.dd5&&res.rawPre.dd5.dd5)&&Math.abs((+res.rawPre.dd5.dd5)-want5)<=1,
@@ -312,7 +312,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         var IDS=docs.map(function(x){return String(x.id);});
         var wc=dfxWin(docs,IDS.map(function(id){return "window._runCfg['"+id+"']=window._runFull['"+id+"'];";}).join(''));
         var W={'RANK':30,'FAMILY':86,'RUN':58,'CONFIG':230};
-        function P(extra){var o={c2Screen:'explore',resLvl:'valid',resShow:'configs',resCfgRun:IDS,c2Tbl:true,resCols:'key',resColW:W,resColWv:409,reSortK:'run',resOrd:'res',resSplit:'stack'};
+        function P(extra){var o={c2Screen:'explore',resLvl:'valid',resShow:'configs',resCfgRun:IDS,c2Tbl:true,resCols:'key',resColW:W,reSortK:'run',resOrd:'res',resSplit:'stack'};
           for(var k in (extra||{}))o[k]=extra[k];return o;}
         function chk(tag){if(sink.errors.length||sink.uncaught.length)errAcc.push(tag+': '+sink.errors.concat(sink.uncaught).join(' | '));}
         function RF(p,win){var c=doRender(p,win||wc);try{w.eval('if(window._reFitCols)window._reFitCols();');}catch(e){c='ERR fit: '+e;}return c;}
@@ -391,10 +391,10 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           'every heading carries its column group':allOk(function(o){return o.hdrNoGrp.length===0;}),
           'one <col> per heading, same group, hidden with it':allOk(function(o){return o.nCol===o.nTh&&o.colsMatch;}),
           '1400: DRAWDOWN and DD5 show':ok(M)&&M.ddVis&&M.dd5Vis,
-          '1400: CONFIG is held to 200px while columns are left out':ok(M)&&M.left>0&&M.cfgW!=null&&M.cfgW<=201,
+          '1400: CONFIG is never wider than 240px':ok(M)&&M.cfgW!=null&&M.cfgW<=241,
           '2000: every column shows, as before':ok(K)&&K.left===0&&K.hidden==='',
           'a table that fits its box pins no body cell (no per-cell layers to move on scroll)':allOk(function(o){return o.boxSW>o.box+1||o.pin==='static';}),
-          'no sideways scroll in the box at any width':allOk(function(o){return o.boxSW<=o.box+1;}),
+          '2000: no sideways scroll in the box':ok(K)&&K.boxSW<=K.box+1,
           'a second render of the same board reuses the measurement':res.again===false,
           'the planted FAMILY squeeze is caught by the name check':ok(X)&&X.nameBad.length>0,
           'the DD % axis button reads DD % from peak':res.ddpBtn==='DD % from peak',
