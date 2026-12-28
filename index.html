@@ -9656,8 +9656,8 @@ async function _recOlder(slot,key,from){
     // A LATE UPLOAD CARRIES AN OLD DATE: ask what was uploaded since the kept part was read, and add it. Too many for one page = read all again
     if(kept){const late=await _monPage('research_runs',kept.stamp,'~',null,null,'sync_at');
       if(late.length>=MON_CAP)kept=null;
-      else{const have=new Set(kept.rows.map(r=>r.id)),fresh=late.filter(r=>!have.has(r.id));
-        if(fresh.length){kept.rows=kept.rows.concat(fresh);kept.stamp=stamp;_recKept('readwrite',kept).catch(()=>{});}}}
+      else{const now=new Map(late.map(r=>[r.id,r]));   // a record sent again (figures filled in later) takes the place of the kept one
+        if(late.length){kept.rows=kept.rows.filter(r=>!now.has(r.id)).concat(late);kept.stamp=stamp;_recKept('readwrite',kept).catch(()=>{});}}}
     // the upper bound is exclusive and several records share a minute: '~' sorts after every time, so the last minute is read again and its repeats dropped
     let hi=edge,lo=kept?String(kept.edge):(from||'0');
     for(let i=0;i<40;i++){const pg=await _monPage('research_runs',lo,hi+'~',null,null),n=add(pg);
@@ -9708,6 +9708,14 @@ function _monRunsExtra(cur){
   return s.rows.filter(function(r){return r&&r.id!=null&&!have[String(r.id)];});}
 // THE LANE AND LAB RECORDS. No projection: a research_runs document is a couple of dozen small
 //   fields, so a mask would cost code and save nothing.
+// FILLED FIGURES (board 408): the same saved test run again later gave the figures it had not kept. They stand in `filled` on the record; what was saved always comes first
+function _recFill(d){const f=d&&d.filled,g=f&&f.figures;if(!g||typeof g!=='object')return d;
+  const o=Object.assign({},d),got=[];Object.keys(g).forEach(k=>{if(o[k]==null&&g[k]!=null){o[k]=g[k];got.push(k);}});
+  o._got=got;o._gotWhy='from the same test run again'+(f.date?' on '+String(f.date).slice(0,10):'')+(f.source?' ('+String(f.source)+')':'');return o;}
+// a test charged less than a real trade costs says so in its name; NQ and ES only, where that cost is settled
+function _recCostTag(d){const c=d.cost_pt,h={NQ:0.533,ES:0.45}[String(d.instrument||'')];if(c==null||!isFinite(+c)||h==null||+c>=h-1e-9)return '';
+  const m=/ entry=(\w+) fill=(\w+)/.exec(String(d.note||''));
+  return ' \u00b7 '+(+c===0?'no cost':'cost '+(+(+c).toFixed(3))+' pt, below real cost')+(m?(m[1]==='lim'?', limit entry':'')+(m[2]==='touch'?', filled at a touch':''):'');}
 function _recMonWant(key,from,xto){_monFetch('research_runs','_recMon',key,from,xto,null,null);}
 window._runHydrateQ=window._runHydrateQ||[];
 window._runRetried=window._runRetried||{};   // one forced-token retry per run, no loops
@@ -50014,7 +50022,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   Both divide by the row's whole window on a write-up (wholeRow, review round 4): the count is whole-row.
         const _reTpy=(st,rw)=>{const n=_reNum(rw,'trd'),y=_reYrs(st,rw,null,true);
           return (n!=null&&y!=null&&y>0&&isFinite(n))?(n/y):null;};
-        const _reRpy=(st,rw,segOv)=>{const e=_reEvR(st,rw),n=_reNum(rw,'trd'),y=_reYrs(st,rw,segOv,true);
+        const _reRpy=(st,rw,segOv)=>{const e=_reEvR(st,rw),n=(rw&&rw._tk!=null)?rw._tk:_reNum(rw,'trd'),y=_reYrs(st,rw,segOv,true);
           return (e!=null&&n!=null&&y!=null&&y>0&&isFinite(e)&&isFinite(n))?(e*n/y):null;};
         const _reYv=(st,rw,com,modeOv,segOv)=>{
           const M=modeOv||_reMode();
@@ -53125,6 +53133,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             // the same record uploaded twice (a re-sync under a new doc id) draws once, counted below (w130 #21)
             const _recSeen=new Set();window._reRecDup=0;
             _reRecSt.rows.forEach(function(d,i){
+              d=_recFill(d);const _fin=k=>(d[k]!=null&&isFinite(+d[k]))?+d[k]:null;
               const net=(d.net_usd!=null&&isFinite(+d.net_usd))?+d.net_usd:null;
               const roc=(d.roc30k!=null&&isFinite(+d.roc30k))?+d.roc30k:null;
               // a record needs ONE figure worth plotting, not all of them: the page dashes what a
@@ -53149,7 +53158,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 // A RUN ID IS A LABEL HERE, not always a number: 109 of the real records carry a lane's
                 //   own string id (e.g. "#427|IS|e-427-cbu-q-2-crown-pm-l"), and testing isFinite dropped
                 //   every one of them out of the row name.
-                name:nm+' \u00b7 '+(stg||'stage not recorded')
+                name:nm+_recCostTag(d)+' \u00b7 '+(stg||'stage not recorded')
                   +((d.run_id!=null&&String(d.run_id).trim())?(' \u00b7 run '+runText(String(d.run_id).trim().replace(/^#?/,'#').slice(0,28))):''),
                 fam:_rf,tone:'ref',
                 read:stop?('Stopped before figures: '+runText(stop)):(((String(d.where||'')+' '+stg).trim().toUpperCase())||'LANE RECORD'),_stop:stop?runText(stop):'',
@@ -53159,6 +53168,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 dd:(d.max_dd_usd!=null&&isFinite(+d.max_dd_usd))?Math.abs(+d.max_dd_usd):null,
                 so:(d.sortino!=null&&isFinite(+d.sortino))?+d.sortino:null,
                 ddp:(d.ddpct!=null&&isFinite(+d.ddpct))?+d.ddpct:null,
+                pf:_fin('pf'),wr:_fin('win_rate'),evr:_fin('ev_r'),avl:_fin('avg_loss_usd'),sh:_fin('sharpe'),
+                _tk:_fin('trades_taken'),_got:d._got||null,_gotWhy:d._gotWhy||'',
                 tot:net,runs:[],
                 win:(d.win_start&&d.win_end)?{from:String(d.win_start),to:String(d.win_end)}:null,
                 _rec:1,_recYrs:(d.years!=null&&isFinite(+d.years)&&+d.years>0)?+d.years:null,
@@ -53198,6 +53209,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                  evr:(_fours+', and no average losing trade, so expectancy cannot be put in R.'),
                  ppt:(_fours+', and dollars per trade needs the net and the trade count together.')};}
               if(net!=null&&f)row[f]=net;
+              // a figure that is there needs no reason for a dash; a record can also say itself why one cannot exist
+              ['pf','wr','sh','evr','trd','dd'].forEach(k=>{if(row[k]!=null)delete row.why[k];});
+              if(row.tot!=null&&row.trd!=null)delete row.why.ppt;
+              if(d.no_figure&&typeof d.no_figure==='object')[['pf','pf'],['wr','win_rate'],['sh','sharpe'],['evr','ev_r'],['dd','max_dd_usd']].forEach(k=>{
+                if(row[k[0]]==null&&d.no_figure[k[1]])row.why[k[0]]=runText(String(d.no_figure[k[1]]));});
+              if(row._got&&row._got.length)row.what+=' Some figures come '+row._gotWhy+'.';
               // w130 #21: a record whose run id starts with an Auto-Validate run number that is also loaded
               //   is the SAME run seen twice (its own lane's read beside the run doc) - name the pair.
               {const _m=row._runId.match(/^#?(\d+)\b/);
