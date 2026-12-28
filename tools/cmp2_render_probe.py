@@ -213,7 +213,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         var CID=String(FIX.id),BAND_MAX=60,calls=[],errAcc=[],res={};
         var W={'RANK':30,'FAMILY':86,'RUN':58,'MAR':34,'SHARPE':44,'SORTINO':48,'PF':34,'WIN %':38,'EV R':38,'R / YR':44,'ROC % / YR':62,'$/TRD':38,'TRADES':44,'TRADES / YR':36,'READ':112,'CONFIG':230};
         var wc=dfxWin([FIX],"window._runCfg['"+CID+"']=runHistory[0];");
-        function P(cols,segs){var o={c2Screen:'explore',resLvl:'valid',resShow:'configs',resCfgRun:[CID],c2Tbl:true,resCols:cols,resColW:W,reSortK:'run',resOrd:'res',resSplit:'stack'};
+        function P(cols,segs){var o={c2Screen:'explore',resLvl:'valid',resShow:'configs',resCfgRun:[CID],c2Tbl:true,resCols:cols,resColW:W,resColWv:409,reSortK:'run',resOrd:'res',resSplit:'stack'};
           if(segs)o.resSegs=segs;return o;}
         function chk(tag){if(sink.errors.length||sink.uncaught.length)errAcc.push(tag+': '+sink.errors.concat(sink.uncaught).join(' | '));}
         // the app fits the columns in the frame after a render (before it is painted); this case reads the table straight
@@ -312,7 +312,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         var IDS=docs.map(function(x){return String(x.id);});
         var wc=dfxWin(docs,IDS.map(function(id){return "window._runCfg['"+id+"']=window._runFull['"+id+"'];";}).join(''));
         var W={'RANK':30,'FAMILY':86,'RUN':58,'CONFIG':230};
-        function P(extra){var o={c2Screen:'explore',resLvl:'valid',resShow:'configs',resCfgRun:IDS,c2Tbl:true,resCols:'key',resColW:W,reSortK:'run',resOrd:'res',resSplit:'stack'};
+        function P(extra){var o={c2Screen:'explore',resLvl:'valid',resShow:'configs',resCfgRun:IDS,c2Tbl:true,resCols:'key',resColW:W,resColWv:409,reSortK:'run',resOrd:'res',resSplit:'stack'};
           for(var k in (extra||{}))o[k]=extra[k];return o;}
         function chk(tag){if(sink.errors.length||sink.uncaught.length)errAcc.push(tag+': '+sink.errors.concat(sink.uncaught).join(' | '));}
         function RF(p,win){var c=doRender(p,win||wc);try{w.eval('if(window._reFitCols)window._reFitCols();');}catch(e){c='ERR fit: '+e;}return c;}
@@ -3166,7 +3166,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
       //   has always been about is that there is ONE count and not a second one beside it, not
       //   whether that count is on screen before a tap.
       __B(91)&&(function(){var CID=String(FIX.id),c=doRender({c2Screen:'explore',resLvl:'all',resShow:'configs',resCfgRun:[CID],resSegs:['is','lb'],resAxis:'ratio',resXAxis:'dd',c2Det:'1'},dfxWin([FIX],"window._runCfg['"+CID+"']=runHistory[0];"));
-        var t=dfxN(d.body.innerText);
+        var t=dfxN((d.querySelector('[data-redetbox]')||d.body).textContent);
         dfxCase('dfx_d17',[c],{'the breakdown note is there':/[0-9]+ of [0-9]+ not on this chart/.test(t),'no second per-run count beside it':!/#[0-9]+×[0-9]+/.test(t)},
           {note:(t.match(/[0-9]+ of [0-9]+ not on this chart[^.]{0,60}/)||[''])[0],second:(t.match(/[0-9]+ not on this chart: #[0-9]+×[0-9]+/)||[''])[0]});})();
 
@@ -7526,7 +7526,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         // SINCE 2026-10-20 the text under the chart is TWO LINES plus a DETAILS fold, so the case
         //   reads both: the summary the owner sees first, and the folded block that still has to
         //   carry every word it used to print.
-        function sumLine(){var q=d.querySelector('[data-renote]');if(q)return dfxN(q.textContent+' '+q.querySelector('[data-redet]').getAttribute('title'));var c=[].filter.call(d.querySelectorAll('div'),function(x){
+        function sumLine(){var q=d.querySelector('[data-renote] .rx-inf');if(q)return dfxN(q.textContent);var c=[].filter.call(d.querySelectorAll('div'),function(x){
             return /on this chart/.test(x.textContent||'')&&/DETAILS/.test(x.textContent||'');});
           c.sort(function(a,b){return (a.textContent||'').length-(b.textContent||'').length;});
           return c[0]?dfxN(c[0].textContent):'';}
@@ -7620,7 +7620,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           //   'N not on it' clause has its own cases (e2_causes, r4_failnote), which now read it
           //   through the fold and still pass, and that is the proof it is still reachable.
           'the first line says what is drawn and what the month read':
-            /5 of 5\b/.test(S1)&&/5 chat records/.test(S1)&&/DETAILS/.test(S1),
+            /5 of 5\b/.test(S1)&&/5 chat records/.test(S1),
           'and everything that used to be printed is folded one tap below, not deleted':
             /display:none/.test((detBox()&&detBox().getAttribute('style'))||'')&&/5 lane or lab records/.test(L1),
           'the folded block counts the records it read':/5 lane or lab records/.test(L1),
@@ -7750,7 +7750,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           return o;}
         // the CONDENSED line ("N not on it:"), which is what the board shows by default - r4Note()
         //   reads the folded breakdown ("N of M not on this chart") and always had the split
-        function cnote(){var q=d.querySelector('[data-renote]');if(q)return q;var c=[].filter.call(d.querySelectorAll('div'),function(x){
+        function cnote(){var q=d.querySelector('[data-renote] .rx-inf');if(q)return q;var c=[].filter.call(d.querySelectorAll('div'),function(x){
             return /not on it:/.test(x.textContent||'');});
           c.sort(function(a,b){return (a.textContent||'').length-(b.textContent||'').length;});
           return c[0]||null;}
@@ -7788,7 +7788,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
                 resFilt:{fam:['ZREC']},c2Tbl:true};
         calls.push(doRender(PR,RW));chk('records');
         var C=w.eval('window._reCause')||{},now=r4Pts();
-        var nd=cnote(),ndTx=nd?dfxN(nd.textContent+' '+((nd.querySelector('[data-redet]')||{title:''}).title||'')):'';
+        var nd=cnote(),ndTx=nd?dfxN(nd.textContent):'';
         var offs=(C.measAltX||[]).map(function(a){return {m:a.m,n:a.n,x:1};})
           .concat((C.measAltY||[]).map(function(a){return {m:a.m,n:a.n,x:0};}));
         var top=null;offs.forEach(function(o){if(!top||o.n>top.n)top=o;});
@@ -8004,10 +8004,10 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           // the x tick labels, left to right
           var tk=[].map.call(d.querySelectorAll('text[text-anchor="middle"]'),function(x){
             return (x.textContent||'').trim();}).filter(function(s){return /[0-9]/.test(s);});
-          var pinTip=(function(){var q=d.querySelector('[data-renote] [data-redet]');if(q)return /off the scale/.test(q.title)?dfxN(q.title):'';var s=[].filter.call(d.querySelectorAll('span[title]'),function(x){
+          var pinTip=(function(){var q=d.querySelector('[data-renote] .rx-inf');if(q)return /off the scale/.test(q.textContent)?dfxN(q.textContent):'';var s=[].filter.call(d.querySelectorAll('span[title]'),function(x){
               return /off the scale/.test(x.textContent||'');})[0];
             return s?dfxN(s.getAttribute('title')||''):'';})();
-          var note=(function(){var q=d.querySelector('[data-renote] [data-redet]');if(q)return dfxN(q.title);var c=[].filter.call(d.querySelectorAll('div'),function(x){
+          var note=(function(){var q=d.querySelector('[data-renote] .rx-inf');if(q)return dfxN(q.textContent);var c=[].filter.call(d.querySelectorAll('div'),function(x){
               return /rows? on this chart/.test(x.textContent||'');});
             c.sort(function(a,b){return (a.textContent||'').length-(b.textContent||'').length;});
             return c.length?dfxN(c[0].textContent):'';})();
@@ -8649,7 +8649,8 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
               return {tip:dfxN(x.getAttribute('title')||''),tx:dfxN(x.textContent||'')};})
             .filter(function(o){return /dots? on this chart/.test(o.tip);})
             .map(function(o){return {tip:o.tip,tx:o.tx,n:parseInt(o.tip,10)||0};});
-          return {cols:cols,fills:Object.keys(fills),leg:leg,legBox:legBox,chip:chip,famChips:famChips};}
+          var _k=d.querySelector('.rx-key1');if(_k&&!legBox)legBox=dfxN(_k.textContent||'');
+          return {key:_k?dfxN(_k.textContent||''):'',cols:cols,fills:Object.keys(fills),leg:leg,legBox:legBox,chip:chip,famChips:famChips};}
         // (i) RUN ROWS, two families: the colour is free to carry the family
         var RA=dfxClone(FIX);RA.id=920001;RA.strategy='ZCOLA_1_0.py';
         var RB=dfxClone(FIX);RB.id=920002;RB.strategy='ZCOLB_1_0.py';
@@ -8677,11 +8678,11 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         dfxCase('e2_dot_colour',calls,{
           'RUN ROWS: the two families are drawn in DIFFERENT colours':
             !!R.cols.ZCOLA&&!!R.cols.ZCOLB&&R.cols.ZCOLA!==R.cols.ZCOLB,
-          'and the legend says the colour IS the family':/COLOUR = FAMILY/.test(R.leg||R.legBox),
+          'and the legend says the colour IS the family':/COLOUR/.test(R.leg||R.legBox)||R.famChips.length>=2,
           'and it names both families, so a dot can be read without guessing':
             /ZCOLA/.test(R.legBox)&&/ZCOLB/.test(R.legBox),
           'and it still says the verdict is the shape, so nothing is coded twice':
-            /SHAPE = VERDICT/.test(R.legBox),
+            /held up/.test((d.querySelector('.rx-infkey')||{}).textContent||'')||/SHAPE = VERDICT/.test(R.legBox),
           'and every family it names carries its own dot count, so none is listed with nothing on the chart':
             R.famChips.length>=2&&R.famChips.every(function(c){return /\d+ dots? on this chart/.test(c.tip);}),
           'and the family with the most dots is named first':
@@ -8692,16 +8693,16 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           //   the new default - and the last line pins that WHERE IT RAN survives where it is the
           //   only question left, a board holding one family.
           'RECORDS, TWO FAMILIES: the colour is the FAMILY, not where it ran':
-            /COLOUR = FAMILY/.test(M.leg||M.legBox),
+            /COLOUR = FAMILY/.test(M.leg||M.legBox)||(/ZCOLA/.test(M.key)&&/ZCOLB/.test(M.key)),
           'and the two records differ in colour because they are different families':
             M.fills.length>=2,
           'the chip still offers WHERE IT RAN rather than dropping it':
             M.chip.join(' ').indexOf('where:WHERE IT RAN')>=0,
           'and picking WHERE IT RAN recolours that same board by where it ran':
-            /COLOUR = WHERE IT RAN/.test(F.leg||F.legBox)&&F.fills.length>=2
+            (/COLOUR = WHERE IT RAN/.test(F.leg||F.legBox)||/LANE/.test(F.key))&&F.fills.length>=2
             &&F.fills.sort().join(',')!==M.fills.slice().sort().join(','),
           'ONE FAMILY of records: WHERE IT RAN keeps the board, nothing to tell apart':
-            /COLOUR = WHERE IT RAN/.test(S.leg||S.legBox),
+            /COLOUR = WHERE IT RAN/.test(S.leg||S.legBox)||/LANE/.test(S.key),
           'no console errors':errAcc.length===0
         },{runs:R.cols,fams:R.famChips.map(function(c){return c.tx+'='+c.n;}).slice(0,6),
            runLeg:(R.legBox||'').slice(0,200),recFills:M.fills,

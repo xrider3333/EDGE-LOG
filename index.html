@@ -2922,12 +2922,13 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 [data-rexp] .rx-sidetog{height:22px}
 [data-rexp] .rx-side .rx-row{gap:4px!important;padding-top:3px}
 [data-rexp] .rx-side .rx-grp:not(.rx-dates):not(#z){flex-direction:row!important;align-items:center!important;gap:6px!important;min-height:22px}
-[data-rexp] .rx-side .rx-grp:not(.rx-dates)>.rx-lbl{flex:0 1 auto;max-width:84px;min-width:0;margin-right:auto;overflow:hidden;text-overflow:ellipsis}
+[data-rexp] .rx-side .rx-grp:not(.rx-dates)>.rx-lbl{flex:0 0 auto;max-width:84px;min-width:0;margin-right:auto;overflow:hidden;text-overflow:ellipsis}
 [data-rexp] .rx-side .rx-grp.rx-grp-sw>.rx-lbl{flex:1 1 auto}
 [data-rexp] .rx-side .rx-grp>.rx-dd:not(#z){flex:0 1 auto;min-width:80px!important;width:auto!important;height:22px!important}
 [data-rexp] .rx-side .rx-grp>.rx-btns>.rx-sel:not(#z){width:100%!important;min-width:0!important;height:22px!important}
 [data-rexp] .rx-side .rx-grp>.rx-btns:has(>.rx-sel){flex:0 0 88px;min-width:0}
 [data-rexp] .rx-side .rx-sel:not(#z){appearance:none;-webkit-appearance:none;padding:0 20px 0 5px!important;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5l3 3 3-3' fill='none' stroke='%238a8f9c' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 8px center!important;background-size:9px!important}
+[data-rexp] .rx-side :is(.rx-dd .rx-face,.rx-sel):not(#z):not(#y):not(#x){text-transform:none!important}
 [data-rexp] .rx-side .rx-acts{flex-wrap:wrap;gap:2px 10px;margin-top:3px}
 [data-rexp] .rx-side .rx-acts :is(.rx-morebtn,[data-reclear],[data-rehelptog]):not(#z):not(#z):not(#z),[data-rexp] .rx-side .rx-acts .rx-morebtn *:not(#z):not(#z):not(#z){height:18px!important;padding:0!important;background:none!important;font-size:10px!important;letter-spacing:0!important}
 [data-rexp] .rx-side .rx-acts .rx-morebtn>svg{display:none}
@@ -2942,6 +2943,30 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 [data-rexp] .rx-key1>.rx-kbr{flex:0 0 100%;height:0}
 [data-rexp] .rx-key1>span:not(.rx-kbr){white-space:nowrap;flex:none}
 [data-rexp] .rx-key1 .rx-kh{display:none!important}
+/* TABS ON THE TILE'S TOP EDGE (owner 12-28 "connect to top as tabs", board 409): one tab per selector, name small, value beside it; nothing between the tabs and the table or the drawing */
+[data-rexp] .rx-tilehd.rx-hd1:not(#z):not(#y){margin:-13px 0 0!important;gap:0!important;flex-wrap:nowrap!important;align-items:flex-start!important}
+[data-rexp] .rx-hd1>.lbl:not(#z){display:none!important}
+[data-rexp] .rx-hd1>.rx-tblctl:not(#z):not(#y):not(#x){gap:1px!important;height:24px}
+[data-rexp] .rx-hd1 .rx-tblctl>.rx-grp:not(#z):not(#y),[data-rexp] .rx-hd1 .rx-morewrap>.rx-morebtn:not(#z):not(#y):not(#x),[data-rexp] .rx-hd1>.rx-xpb:not(#z){height:24px!important;box-sizing:border-box;border-radius:0 0 7px 7px!important;background:var(--bg2)!important;border:0!important;margin:0!important}
+[data-rexp] .rx-hd1 .rx-tblctl>.rx-grp:not(#z):not(#y){padding:0 0 0 9px;gap:0!important;cursor:pointer}
+[data-rexp] .rx-hd1 .rx-tblctl>.rx-grp>.rx-dd:not(#z):not(#y):not(#x){height:24px!important;background:none!important;border-radius:0!important;padding:0 8px 0 5px!important;color:var(--text)!important}
+[data-rexp] .rx-hd1 .rx-tblctl>.rx-grp>.rx-dd .rx-face:not(#z):not(#y):not(#x){text-transform:none!important;color:var(--text)!important}
+[data-rexp] .rx-hd1 .rx-tblctl>.rx-grp:hover:not(#z):not(#y),[data-rexp] .rx-hd1 .rx-tblctl>.rx-grp:has(>.rx-dd.open):not(#z):not(#y),[data-rexp] .rx-hd1 .rx-morewrap>.rx-morebtn:is(:hover,.on):not(#z):not(#y):not(#x),[data-rexp] .rx-hd1>.rx-xpb:hover:not(#z){background:color-mix(in srgb,var(--text) 12%,var(--bg2))!important}
+[data-rexp] .rx-hd1 .rx-morebox{top:24px}
+[data-rexp] .rx-hd1>.rx-xpb{position:static!important;width:28px;margin-left:1px!important}
+[data-rexp] .rx-hd1.rx-hd3>.rx-tblctl:not(#z):not(#y):not(#x){flex-wrap:wrap!important;height:auto;gap:1px!important}
+[data-rexp] .rx-infow{position:relative;flex:none}
+[data-rexp] .rx-infow>.rx-morebtn:not(#z):not(#y):not(#x){font-size:12px!important;padding:0 9px!important}
+[data-rexp] .rx-infow>.rx-infobox{left:auto!important;right:0;width:360px;max-width:80vw;max-height:70vh;overflow:auto;gap:6px;box-sizing:border-box}
+[data-rexp] .rx-infow:hover>.rx-infobox{display:flex}
+[data-rexp] .rx-inf{color:var(--text3);line-height:1.55}[data-rexp] .rx-inf b{color:var(--text)}
+[data-rexp] .rx-inf .rx-in1{padding-left:12px}[data-rexp] .rx-inf .rx-inq{color:var(--text5);margin-top:4px}[data-rexp] .rx-infkey{margin-top:5px}
+[data-rexp] .rx-infow.open [data-redetbox]{display:block!important;border-top:1px solid color-mix(in srgb,var(--text) 12%,transparent)}
+[data-rexp] .rx-key1:not(#z){gap:0 9px!important;flex-wrap:nowrap!important;height:18px;padding:0 0 0 2px!important;margin:0!important;border:0!important;overflow:hidden}
+[data-rexp] .rx-cnt2{margin-left:auto;color:var(--text4)}
+[data-rexp] .rx-hd1~[data-rescroll]{border-top:0!important}
+[data-rexp] .rx-hd1~[data-rescroll] table thead tr:first-child>th:first-child{border-top-left-radius:0}
+[data-rexp] [data-rescroll] table .rx-ar{position:absolute;left:1px;bottom:7px;font-style:normal;font-size:8px;line-height:1}
 html.rx-fit0 [data-rexp="1"] [data-rescroll]{visibility:hidden}
 [data-rexp] .rx-cht [data-rezoom]{cursor:pointer;white-space:nowrap}
 [data-rexp] .rx-cht [data-rezoom] .rx-sw{display:inline-block}
@@ -3112,7 +3137,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.48';
+const VERSION='99.49';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3133,6 +3158,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'99.49',date:'2026-12-28',notes:['EXPLORE: the selectors of the table and the scatter plot are tabs on the top edge; the table and the chart start right under them.','EXPLORE: all text above the scatter plot is behind one info sign; point at it for the short lines, click for details.','EXPLORE: table columns are only as wide as their content. Widths dragged before are put back once.']},
 {v:'99.48',date:'2026-12-28',notes:['A TEST OF SEVERAL STRATEGIES TOGETHER is named after them everywhere: MIX ORB + ENGU-Q + TTM + NOISE (was BOOK). Its hover lists each strategy with run number, market and size, and the title it was saved under.','EXPLORE: the FAMILY column shows no tag for an ordinary test any more (was RAW), and it is wider so the names fit.']},
 {v:'99.46',date:'2026-12-28',notes:['EXPLORE: smaller selectors; in the side bar name and choice stand on one line.','EXPLORE: SOURCE says AUTO-VALIDATED now (was VALIDATED RUNS), with AV1 and AV2 to pick.','EXPLORE: the scatter plot and the P&L chart each have one short line on top; point at the info sign for the reasons and their counts.']},
 {v:'99.45',date:'2026-12-28',notes:['EXPLORE: TABLES and SCATTER PLOT each have one row of selectors, at the same height and starting at the same place. The ones used less are under MORE; a dot on MORE says one of them is not on its standard value.','EXPLORE: the table headings are never cut, they take two lines at most, and the table scrolls sideways when it does not fit.']},
@@ -49185,7 +49211,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // the remembered per-column widths. Declared HERE, above _reTblFix, which reads it
         //   on the spot - a const is hoisted but not initialised, so declaring it beside its
         //   own drag handler 1,700 lines below threw before the board could draw.
-        const _reColW=(function(){const o=APREF.resColW;
+        // (board 409) widths dragged before 12-28 held empty room beside short figures: they are dropped once, a new drag marks its own (resColWv)
+        const _reColW=(function(){const o=(_c2Exp&&+APREF.resColWv!==409)?null:APREF.resColW;
           return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};})();
         // item 14/15: RANK / FAMILY / RUN stay the sticky identifying columns on the left, so a
         //   row is still readable however far right you scroll to reach a KPI. Fixed widths (by
@@ -50813,7 +50840,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           const pd=(hi-lo)*0.07,e0=lo-pd,e1=hi+pd;
           return vs.filter(v=>v<e0||v>e1).length;};
         // on EXPLORE these two stand on the chart card's strip of selectors; the chart is built first and leaves them here
-        let _reHdZoom='',_reHdCol='';
+        let _reHdZoom='',_reHdCol='',_reHdKey='';
         const _reZoomChip=(pts)=>{
           if(!pts||pts.length<8)return '';
           // HOW MANY ROWS ARE ACTUALLY OFF THE SCALE - not how many dots are on the chart.
@@ -50870,6 +50897,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
                 +'<span style="width:8px;height:8px;border-radius:50%;background:'+_reWhereCol[k]+'"></span>'
                 +_reEsc(k.toUpperCase())+'</span>').join('')+'</span>'
               +'<span style="font-size:7px;font-weight:700;letter-spacing:.4px;color:var(--text5);margin-left:6px"'+(_c2Exp?' class="rx-kb"':'')+'>SHAPE = VERDICT</span>';}
+          if(_c2Exp){const chip=_reDotColChip(m,fams);if(!head)return _reLegend('')+chip;_reHdKey=_reLegend('');
+            return head.replace(/<span[^>]*>COLOUR = [A-Z ]+<\/span>/,'').replace(/<span[^>]*>SHAPE = VERDICT<\/span>/,'')+chip;}   // one line in the chart: the colours; the shapes stand behind the info sign
           return head+_reLegend('')+_reDotColChip(m,fams);};
         // the chip that says what the colour codes, and switches it. WHERE IT RAN is offered only
         //   on a board that has records to colour by it; FAMILY only where there is more than one.
@@ -52417,7 +52446,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               plotted:now};
           })();
           const _hint='The best results sit toward the top left. A thin solid ring means the row is the crowned champion of its family; a dashed green ring means it is running in the paper forward test right now. Click a point to jump to its row in its own study table, opening that table if it is closed; hover a row down there to light its point back up. In the tables, the one row with a faint blue TINT is the champion or baseline of that study. \u2014 '+brief+'. '+omit;
-          return '<div'+((pts&&pts.length)?' data-recurvehome="1"':'')+' style="background:var(--bg2);border-radius:8px;padding:12px 10px 8px">'
+          return '<div'+((pts&&pts.length)?' data-recurvehome="1"':'')+' style="background:var(--bg2);border-radius:'+(_c2Exp?'0 0 8px 8px;padding:5px 10px 8px':'8px;padding:12px 10px 8px')+'">'
             // the how-to is on the chip below, NOT a title on the <svg>: a title here would hang
             //   off an element whose text is the whole chart, and every check that reads a flag by
             //   its hover would then find the chart as well (caught by a4_short_window).
@@ -52436,17 +52465,20 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                       const stratGrp='<span style="display:inline-flex;gap:11px;flex-wrap:wrap;font-size:8px;color:var(--text4)">'
                         +_reCfgStrats.map(function(s){return '<span style="display:inline-flex;align-items:center;gap:4px">'
                           +'<span style="width:8px;height:8px;border-radius:50%;background:'+_reStratCol(s)+'"></span>'+_reEsc(window.famShow(s))+'</span>';}).join('')+'</span>';
+                      if(_c2Exp){_reHdKey=stratGrp;return typeGrp;}
                       return '<span style="font-size:7px;font-weight:700;letter-spacing:.4px;color:var(--text5)">COLOUR = STRATEGY</span>'+stratGrp
                         +'<span style="font-size:7px;font-weight:700;letter-spacing:.4px;color:var(--text5);margin-left:8px"'+(_c2Exp?' class="rx-kb"':'')+'>SHAPE = CONFIG TYPE</span>'+typeGrp
                         +'<span title="the blue ring still marks the configuration this run CROWNED or CHOSE" style="cursor:help">\u24d8'+(_c2Exp?'':' colour = strategy, shape = 1E config type')+'</span>';
                     }
+                    if(_c2Exp)return typeGrp;
                     return typeGrp+'<span title="the blue ring still marks the configuration this run CROWNED or CHOSE" style="cursor:help">\u24d8'+(_c2Exp?'':' colour = 1E family')+'</span>';
                   })())
                 :_reFamLegend(_ptsAll))
-            +'<span title="'+_reEsc(_hint)+'" style="font-size:9px;color:var(--text5);cursor:help">\u24d8</span>'
+            +(_c2Exp?'':'<span title="'+_reEsc(_hint)+'" style="font-size:9px;color:var(--text5);cursor:help">\u24d8</span>')
             +(mixed?('<span title="'+_reEsc(mixed)+'" style="font-size:8px;color:'+_reWarnC+';cursor:help">\u26a0 IN-SAMPLE is not one thing here</span>'):'')
             +(hidden.length?('<span data-reunhide="1" title="'+_reEsc(hidden.slice(0,10).map(function(h){return h.name;}).join(', ')+(hidden.length>10?(' and '+(hidden.length-10)+' more'):''))+'" style="font-size:8px;color:var(--text4);cursor:pointer;text-decoration:underline">'+hidden.length+' DOT'+(hidden.length===1?'':'S')+' HIDDEN \u00b7 SHOW ALL</span>'):'')
             +_reZoomChip(pts)
+            +(_c2Exp?(function(){const C=window._reCause||{},f=k=>+C[k]||0,a=f('plotted'),t=a+['missBoth','missX','missY','missGN','older','gone','zero','rel','fail'].reduce((x,k)=>x+f(k),0);return '<span class="rx-cnt2">'+a.toLocaleString()+' / '+t.toLocaleString()+'</span>';})():'')
             +'</div>'
             +'<svg data-rezoomsvg="1" data-replot="'+L+','+T+','+R+','+B+'" viewBox="0 0 '+W+' '+CH+'" xmlns="http://www.w3.org/2000/svg" aria-label="'
             +_reEsc('scatter chart - scroll to zoom, drag to move, double-click to fit')
@@ -53883,7 +53915,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         // EXPLORE (owner 12-11: "toggle pill rows to just a dropdown ... with human user in mind"): on the EXPLORE screen a control
         //   is a small sentence-case label over one dropdown (built after render by _rxMenus from these same buttons, so every
         //   handler is the one that was already here). The numbered pill-row form stays for the older sidebar layout.
-        const _rxCap=c=>{const s=String(c).replace(/<[^>]*>/g,'').replace(/·.*$/,'').trim().toLowerCase();const o=s.charAt(0).toUpperCase()+s.slice(1).replace(/\broc\b/g,'ROC').replace(/\bdd\b/g,'DD');return o==='Vertical axis'?'Y axis':(o==='Horizontal axis'?'X axis':o);};
+        const _rxCap=c=>{const s=String(c).replace(/<[^>]*>/g,'').replace(/·.*$/,'').trim().toLowerCase();const o=s.charAt(0).toUpperCase()+s.slice(1).replace(/\broc\b/g,'ROC').replace(/\bdd\b/g,'DD');return o==='Vertical axis'?'Y':(o==='Horizontal axis'?'X':o);};
         // MORE (board 409): the seldom-used selectors of a tile, in a small panel under one button; chg = one of them is not on its standard value
         const _reMoreCtl=(key,names,items,chg)=>'<div class="rx-morewrap'+(chg?' rx-chg':'')+'" data-rxmore="'+key+'"><button type="button" class="rx-morebtn" aria-haspopup="true" title="'+_reEsc(names+(chg?' \u00b7 not all on their standard value':''))+'">MORE<i></i></button><div class="rx-morebox">'+items+'</div></div>';
         const _reCtl=(num,cap,tip,items,tone,span)=>_c2Exp
@@ -54037,7 +54069,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const _sk=String(APREF.reSortK||'');
           //   every sortable heading says so in its own tooltip, because five of them used to
           //   be clickable and the rest were not with nothing on screen to tell them apart.
-          const _hs=(k,t,tip,extra)=>'<th data-resort="'+k+'" data-recol="'+_reEsc(String(t).replace(/<[^>]*>/g,'').trim())+'" class="recg recg-'+_reGrpOf(String(t).replace(/<[^>]*>/g,'').trim())+'"'+_reColAttr(String(t).replace(/<[^>]*>/g,'').trim())+' title="'+_reEsc(tip+' \u00b7 click to order every table on this column, click again to release it.')+'" style="position:relative;'+_reColWCssF(String(t).replace(/<[^>]*>/g,'').trim())+'position:sticky;top:0;z-index:2;background:var(--bg2);'+(extra||'')+';text-align:'+((k==='run')?'left':'right')+';font-size:7px;letter-spacing:.8px;font-weight:700;padding:3px 5px;border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;color:'+((_sk===k)?'var(--text)':'var(--text5)')+'">'+t+((_sk===k)?' &#8595;':'')+_reGrip+_reFun(String(t).replace(/<[^>]*>/g,'').trim())+'</th>';
+          const _hs=(k,t,tip,extra)=>'<th data-resort="'+k+'" data-recol="'+_reEsc(String(t).replace(/<[^>]*>/g,'').trim())+'" class="recg recg-'+_reGrpOf(String(t).replace(/<[^>]*>/g,'').trim())+'"'+_reColAttr(String(t).replace(/<[^>]*>/g,'').trim())+' title="'+_reEsc(tip+' \u00b7 click to order every table on this column, click again to release it.')+'" style="position:relative;'+_reColWCssF(String(t).replace(/<[^>]*>/g,'').trim())+'position:sticky;top:0;z-index:2;background:var(--bg2);'+(extra||'')+';text-align:'+((k==='run')?'left':'right')+';font-size:7px;letter-spacing:.8px;font-weight:700;padding:3px 5px;border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;color:'+((_sk===k)?'var(--text)':'var(--text5)')+'">'+t+((_sk===k)?(_c2Exp?'<i class="rx-ar">&#8595;</i>':' &#8595;'):'')+_reGrip+_reFun(String(t).replace(/<[^>]*>/g,'').trim())+'</th>';
           // the columns KEY builds only when the table box has room for them (see _reXtra), marked for the fit pass
           const _hdx=(x,t,al,tip,extra)=>_reXtra[x]?_hd(t,al,tip,extra,({is:'perf',wf:'perf',lb:'perf',tot:'perf',dd:'risk'})[x]).replace('<th ','<th data-rextra="'+x+'" '):'';
           const _hsx=(x,k,t,tip,extra)=>_reXtra[x]?_hs(k,t,tip,extra).replace('<th ','<th data-rextra="'+x+'" '):'';
@@ -55318,12 +55350,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               +(rest>0?(' \u00b7 '+rest+' other reason'+(rest===1?'':'s')+' in DETAILS'):'');}
           // ONE LINE ON EXPLORE (owner 12-28 "to much text", board 409): the count, one info sign, one switch. Every reason keeps its count, in the hover; a click opens DETAILS
           if(_c2Exp){
-            const tx=h=>String(h||'').replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/^ \u00b7 /,'');
-            const ln=[_reSrcNm+' \u00b7 '+stretch].concat(mon?[tx(mon)]:[]).concat(_offL).concat(offN?[offN.toLocaleString()+' not on the chart:']:[]).concat(_offC.map(c=>'  '+c.n.toLocaleString()+' '+c.t))
-              .concat(['','Click the chart, then scroll to zoom; drag to move; drag an axis to stretch it; double-click fits all.','Click this sign for DETAILS '+(_reDetOpen?'(open)':'')]);
-            const bad=/A READ FAILED|NOT whole/.test(mon);
-            return '<div class="rx-note" data-renote="1"><b>'+plotted.toLocaleString()+' of '+tot.toLocaleString()+'</b>'
-              +'<span data-redet="'+(_reDetOpen?'0':'1')+'" class="rx-info" role="button" tabindex="0" title="'+_reEsc(ln.join('\n').trim())+'"'+(bad?' style="color:var(--yellow)"':'')+'>\u24d8</span>'+_offB+'</div>';}
+            const li=(t,c)=>'<div'+(c?' class="'+c+'"':'')+'>'+t+'</div>';
+            return li('<b>'+plotted.toLocaleString()+' of '+tot.toLocaleString()+'</b> \u00b7 '+_reEsc(_reSrcNm+' \u00b7 '+stretch)+mon)
+              +_offL.map(t=>li(_reEsc(t))).join('')+(offN?li('<b>'+offN.toLocaleString()+' not on the chart</b>'+_offB)+_offC.map(c=>li(_reEsc(c.n.toLocaleString()+' '+c.t),'rx-in1')).join(''):'')
+              +li('Scroll = zoom \u00b7 drag = move \u00b7 drag an axis = stretch \u00b7 double-click = all','rx-inq');}
           return '<div style="font-size:8.5px;color:var(--text5);margin-top:7px;line-height:1.7">'
             +'<div>'+L1+'</div>'+(L2?('<div>'+L2+'</div>'):'')
             +'<div style="margin-top:3px"><span data-redet="'+(_reDetOpen?'0':'1')+'" title="'
@@ -55337,19 +55367,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _reMarkChip=_c2Exp?_reCtl('','MARKS',_reMarkTip,_reBtn('data-c2marks="dot"','DOTS',_reDots,_reMarkTip,_TONE.samp)+_reBtn('data-c2marks="shape"','SHAPES',!_reDots,_reMarkTip,_TONE.samp),_TONE.samp)
           :'<span data-c2marks="1" title="'+_reEsc(_reMarkTip)+'" style="font-size:9px;font-weight:700;letter-spacing:.4px;padding:4px 9px;border-radius:6px;cursor:pointer;border:1px solid '
             +(_reDots?'var(--border);color:var(--text3)':'color-mix(in srgb,var(--blue) 55%,transparent);color:var(--blue)')+'">'+(_reDots?'DOTS':'SHAPES')+'</span>';
-        const _reChartTile=tile(
-            // owner 12-11: title, chart type, marks and both axes on ONE row
-            '<div class="rx-tilehd'+(_c2Exp?' rx-hd1':'')+'" style="display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:7px;min-width:0">'
-            +'<span class="lbl" style="font-size:12px;letter-spacing:1.6px;color:var(--text2)">'
-            +(_reLatOn?'LATTICE':(_reRadOn?'RADAR':(_reParOn?'PARALLEL COORDINATES':'SCATTER PLOT')))+'</span>'
-            +(_c2Exp?('<div class="rx-tblctl rx-cht">'+((_reParOn||_reRadOn||_reLatOn)?'':(_reAxisBtns+_reXAxisBtns))+_reHdCol
-                +_reMoreCtl('cht','CHART, MARKS, COMPARE FOR, ZOOM TO MIDDLE',_reChartBtns+_reMarkChip+((_reParOn||_reRadOn||_reLatOn)?'':_rePreBtns)+_reHdZoom,
-                  _reParOn||_reRadOn||_reLatOn||!_reDots||!(_reAxis==='so'&&_reXAxis==='roc30')||(!!_reHdZoom&&!_reZoomMid))+'</div>')
-              :(_reChartBtns+_reMarkChip+((_reParOn||_reRadOn||_reLatOn)?'':(_rePreBtns+_reAxisBtns+_reXAxisBtns))))+_reXpBtn('board')+'</div>'
-            // the two axis pickers sit ON the chart: they are its own questions, and nothing
-            //   else on the page reads them.
-            +_reSumNote
-            +'<div data-redetbox style="'+(_reDetOpen?'':'display:none')+'">'
+        const _reDetBox='<div data-redetbox style="'+((_reDetOpen&&!_c2Exp)?'':'display:none')+'">'
             +_reLevLegend
             // ── W47: WHAT THE MONTH HOLDS, said in plain numbers, and what the marks mean. This
             //    line is the honesty of the whole feature: a month read that failed, is still in
@@ -55372,10 +55390,24 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 //   stopped being true once a burst waits for its LAST read before the one
                 //   shared redraw - see _runCfgSettled.
                 +') - <span data-recfgprog="1" data-recfgids="'+_reEsc(_reCfgWait.join(','))+'">0 of '+_reCfgWait.length+' runs in - the board draws once, when the last one lands.</span></div>'):'')
-            +'</div>'
+            +'</div>';
+        const _reChartTile=tile(
+            // owner 12-11: title, chart type, marks and both axes on ONE row
+            '<div class="rx-tilehd'+(_c2Exp?' rx-hd1':'')+'" style="display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:7px;min-width:0">'
+            +'<span class="lbl" style="font-size:12px;letter-spacing:1.6px;color:var(--text2)">'
+            +(_reLatOn?'LATTICE':(_reRadOn?'RADAR':(_reParOn?'PARALLEL COORDINATES':'SCATTER PLOT')))+'</span>'
+            +(_c2Exp?('<div class="rx-tblctl rx-cht">'+((_reParOn||_reRadOn||_reLatOn)?'':(_reAxisBtns+_reXAxisBtns))+_reHdCol
+                +_reMoreCtl('cht','CHART, MARKS, COMPARE FOR, ZOOM TO MIDDLE',_reChartBtns+_reMarkChip+((_reParOn||_reRadOn||_reLatOn)?'':_rePreBtns)+_reHdZoom,
+                  _reParOn||_reRadOn||_reLatOn||!_reDots||!(_reAxis==='so'&&_reXAxis==='roc30')||(!!_reHdZoom&&!_reZoomMid))+'</div>'
+                // ONE INFO SIGN (board 409): pointing shows the short lines, a click keeps the panel open and adds DETAILS
+                +'<div class="rx-morewrap rx-infow" data-rxmore="inf" data-renote="1"><button type="button" class="rx-morebtn" aria-label="About this chart">\u24d8</button><div class="rx-morebox rx-infobox"><div class="rx-inf">'+_reSumNote+(_reHdKey?('<div class="rx-infkey">'+_reHdKey+'</div>'):'')+'</div>'+_reDetBox+'</div></div>')
+              :(_reChartBtns+_reMarkChip+((_reParOn||_reRadOn||_reLatOn)?'':(_rePreBtns+_reAxisBtns+_reXAxisBtns))))+_reXpBtn('board')+'</div>'
+            // the two axis pickers sit ON the chart: they are its own questions, and nothing
+            //   else on the page reads them.
+            +(_c2Exp?'':(_reSumNote+_reDetBox))
             +(_c2Exp?'':_reLvlNote)
             +_reFChips
-            +'<div data-rechartbox="1" style="margin-top:10px">'+_reChartIn+'</div>'
+            +'<div data-rechartbox="1" style="margin-top:'+(_c2Exp?0:10)+'px">'+_reChartIn+'</div>'
             +_reEmptyNote(),0);
         // ── A REAL SIDEBAR, not a card in a column (owner 2026-08-28). It runs the full
         //    height, sits flush against the left edge with a hairline dividing it from the
@@ -65933,7 +65965,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           else if(allOn)face=label(allOn);
           else if(on.length===1)face=label(on[0]);
           else{const j=on.map(label).join(', ');face=(j.length<=18)?j:(label(on[0])+' +'+(on.length-1));}
-          const _full=face;if(capKey==='SOURCE')face=face.replace(/^Auto-validated (AV\d)$/i,'Auto-val. $1');   // the side bar is narrow: AV1 / AV2 stay readable, the whole name is in the hover
+          const _full=face;face=face.replace(/^AUTO-VALIDATED/,'Auto-validated');
           const lbl=g.querySelector('.rx-lbl');
           const nice=lbl?lbl.textContent:cap;
           const btn=document.createElement('button');btn.type='button';
@@ -65945,6 +65977,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           box.parentNode.insertBefore(btn,box.nextSibling);
           const G={cap:cap,nice:nice,opts:opts,multi:multi,btn:btn};
           btn.onclick=e=>{e.stopPropagation();if(btn.classList.contains('open')){close();return;}window._rxQ='';window._rxScroll=0;open(G,false);};
+          if(lbl&&g.closest('.rx-hd1')){lbl.onclick=e=>btn.onclick(e);}   // a tab is one button: its name opens the menu too
           if(window._rxOpen===cap)reopen=G;
         });
         // MORE (board 409): stays open while its selectors are used, also over the redraw a pick causes; a click elsewhere or Esc closes it
@@ -66273,7 +66306,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);
             // a stray click on the 7px strip is not a resize
             if(Math.abs(w-w0)<2)return;
-            const o=Object.assign({},APREF.resColW||{});o[nm]=Math.round(w);savePref('resColW',o);
+            const o=Object.assign({},(_xp&&+APREF.resColWv!==409)?{}:(APREF.resColW||{}));o[nm]=Math.round(w);if(_xp)savePref('resColWv',409);savePref('resColW',o);
             renderApp();};
           window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);});
         _reOn(gp,'s2','dblclick',e=>{e.preventDefault();e.stopPropagation();
@@ -66716,7 +66749,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // (speed sweep 12-13) EXPLORE MEASURES ONLY ROWS IT HAS NOT SEEN. Its widths only ever grow this session (_reExpW), so a
           //   row measured once never needs measuring again: a re-sort that brings back rows already seen lays out no clone, and
           //   one that brings new rows measures just those and keeps the widest of old and new
-          const _xBase=[window.innerWidth||0,!isExp&&!!document.querySelector('[data-resplitl]'),cs0.fontSize,cs0.fontFamily].join('|')+'#'+hdSig;
+          const _xBase=(isExp?JSON.stringify(['resFilt','resSrc','resSegs','resCols','resView','resScope','c2Month','resBasis','resVd','resMinTrd'].map(k=>(window._reP?window._reP[0]:{})[k])):'')+'|'+[window.innerWidth||0,!isExp&&!!document.querySelector('[data-resplitl]'),cs0.fontSize,cs0.fontFamily].join('|')+'#'+hdSig;
           const _xP=(isExp&&!M&&window._reFitX&&window._reFitX.base===_xBase&&window._reFitM)?window._reFitX:null;
           let _xPick=pick;
           // a row's identity for this is its text with the RANK figure read as its shape: a re-sort renumbers every row
@@ -66786,7 +66819,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               const cx=document.createElement('canvas').getContext('2d');mths.forEach((th,i)=>{const cs=getComputedStyle(th),ls=parseFloat(cs.letterSpacing)||0,up=cs.textTransform==='uppercase';cx.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
                 let t=String(th.textContent||'').replace(/[\u2190-\u21ff\u25b2-\u25bf]/g,'').replace(/\s+/g,' ').trim();if(up)t=t.toUpperCase();const ws=t.split(' '),L=x=>cx.measureText(x).width+ls*x.length;let b=L(t);
                 for(let k=1;k<ws.length;k++)b=Math.min(b,Math.max(L(ws.slice(0,k).join(' ')),L(ws.slice(k).join(' '))));
-                M0h[i]=Math.max(M0h[i],Math.ceil(b)+11+(th.hasAttribute('data-resort')?9:0));});}
+                M0h[i]=Math.max(M0h[i],Math.ceil(b)+10);});}
             box0.removeChild(mt);
             if(_xP){const P0=window._reFitM,mx=(a,b)=>a.map((v,i)=>Math.max(v||0,(b&&b[i])||0));
               M=window._reFitM={sig:msig,nat:mx(nat,P0.nat),hw:hw,fmn:Math.max(fmn||0,P0.fmn||0),mnw:mx(mnw,P0.mnw),mnh:M0h};}
@@ -66799,8 +66832,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           Array.prototype.forEach.call(hr0.cells,(th,i)=>{pr[i]=+(th.getAttribute('data-recolp')||99);
             rem[i]=+(th.getAttribute('data-recolw')||0);xt[i]=th.hasAttribute('data-rextra');});
           const want=nat.map((w,i)=>{
-            if(nm[i]==='FAMILY'){const lo=Math.max(hw[i],fmn||w);return Math.max(lo,Math.min(w,(rem[i]>0)?rem[i]:lo));}
             // EXPLORE = spreadsheet columns (owner 12-12): a dragged width is THE width, wider or narrower than the content
+            if(isExp&&!(rem[i]>0)&&mnw[i]){const once=!!t0.querySelector('[data-rename]'),cap={RUN:once?1e4:RUNCAP,CONFIG:240,READ:200,FAMILY:240}[nm[i]]||1e4;return Math.max(24,mnh[i]||0,Math.min(cap,mnw[i]+2));}   // (board 409) the longest figure or the heading on two lines, plus 10 px: no empty room
+            if(nm[i]==='FAMILY'){const lo=Math.max(hw[i],fmn||w);return Math.max(lo,Math.min(w,(rem[i]>0)?rem[i]:lo));}
             if(isExp&&rem[i]>0)return Math.max(24,mnh[i]||0,rem[i]);   // (board 409) but never narrower than its heading on two lines
             if(isExp&&nm[i]==='RUN')return Math.max(hw[i],Math.min(w,RUNCAP));
             if(STK[nm[i]])return Math.max(hw[i],w);
@@ -66808,7 +66842,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // EXPLORE (owner 12-11 "fix it"): a column never narrows on a re-sort - each keeps the widest width it has had this
           //   session at this window width, so changing the sort or the chart never shifts a column sideways
           // (12-25) and the short candidate rows of ONE TABLE do not inherit the width the long ones had in the by-study view
-          if(isExp){const vk=(window.innerWidth||0)+'|'+all+'|'+(t0.querySelector('[data-rename]')?1:0);if(!window._reExpW||window._reExpW.vk!==vk)window._reExpW={vk:vk,w:{}};const W=window._reExpW.w;
+          if(isExp){const vk=_xBase+'|'+all+'|'+(t0.querySelector('[data-rename]')?1:0);if(!window._reExpW||window._reExpW.vk!==vk)window._reExpW={vk:vk,w:{}};const W=window._reExpW.w;
             want.forEach((w,i)=>{if(rem[i]>0)return;const k=nm[i];if(!(W[k]>=w))W[k]=w;else want[i]=W[k];});}
           const avail=Math.floor(Math.min.apply(null,vis.map(t=>t.parentElement.clientWidth)));
           const show=want.map(()=>all||isExp);
@@ -66821,7 +66855,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const short=!all&&(show.some(s=>!s)||unbuilt.length>0);
           const lim=i=>(short&&CAP[nm[i]])?Math.max(want[i],Math.min(nat[i],CAP[nm[i]])):nat[i];
           const fin=want.slice();let sum=0;show.forEach((s,i)=>{if(s)sum+=fin[i];});
-          let extra=avail-sum;
+          let extra=isExp?0:(avail-sum);
           // FAMILY first, back to its full width - the configuration type after the strategy name
           if(extra>0&&iF>=0&&show[iF]&&nat[iF]>fin[iF]){const a=Math.min(extra,nat[iF]-fin[iF]);fin[iF]+=a;extra-=a;}
           if(extra>0){const cut=[];let need=0;
@@ -66835,23 +66869,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             if(fs>0){let g3=0;const ex=extra;fl.forEach((i,k)=>{const a=(k===fl.length-1)?(ex-g3):Math.floor(ex*fin[i]/fs);fin[i]+=a;g3+=a;});}}
           // EXPLORE FIT (owner 12-12 "make the tables fit"): wider than its tile -> every column you have not dragged gives
           //   back width toward its narrowest (headings wrap onto two lines), so the whole table fits beside the chart
-          if(isExp){let tot0=0;show.forEach((s,i)=>{if(s)tot0+=fin[i];});let over=tot0-avail;
-            // each step only as far as needed: the text columns (RUN, READ, CONFIG) first, then the figures down to
-            //   their heading wrapped onto two lines, and only last below the heading (it then ends in '...')
-            // (sweep 12-13) a TEXT column is a left-aligned one; a wide FIGURE (DD5 with its 1 EPISODE chip) is not text and
-            //   never narrows below its figures - it used to be squeezed to 56 px and cut '$30.4k 1 EPISODE' off
-            const txt=i=>/^(RUN|READ|CONFIG)$/.test(nm[i])||(hr0.cells[i]&&getComputedStyle(hr0.cells[i]).textAlign==='left');
-            // (owner 12-25) the text columns hold nothing twice any more, so they first keep room for what they say (RUN and DATE whole, CONFIG 240 px),
-            //   the headings wrap next, and only then does the text give way. A day is never cut
-            //   and in ONE TABLE of candidates RUN is the only place that names the kind and the model, so there it is never cut either
-            const _rOnce=!!t0.querySelector('[data-rename]');
-            const flo=(i,s)=>(nm[i]==='DATE')?Math.max(56,mnw[i]||0):((nm[i]==='RUN')?(s||_rOnce?fin[i]:110):((s&&nm[i]==='CONFIG')?240:((nm[i]==='FAMILY')?Math.max(56,_rOnce?(fmn||0)-9:Math.min(200,(fmn||0)-9)):56)));
-            const lvl=[i=>txt(i)?flo(i,1):fin[i],
-                       i=>txt(i)?fin[i]:Math.max(28,mnw[i]||0,mnh[i]||0),
-                       i=>txt(i)?Math.min(fin[i],Math.max(flo(i,0),mnh[i]||0)):fin[i]];   // (board 409) no step below the heading any more: still too wide = the table scrolls sideways
-            lvl.forEach(L=>{if(over<=0)return;const cs=[];let room=0;show.forEach((s,i)=>{if(!s||rem[i]>0)return;const lo=Math.min(fin[i],L(i));if(fin[i]>lo){cs.push([i,fin[i]-lo]);room+=fin[i]-lo;}});
-              if(room>0){const take=Math.min(over,room);let g=0;cs.forEach((c,k)=>{const a=Math.min(c[1],(k===cs.length-1)?(take-g):Math.floor(take*c[1]/room));fin[c[0]]-=a;g+=a;});over-=g;}});   // (sweep 12-15) the last column took every rounding pixel and fell below its figures ('3,359' in TRADES / YR cut to 31 of 35 px): no column gives more than its own room
-            const wr=fin.some((w,i)=>show[i]&&w<hw[i]-1);tbls.forEach(t=>{if(t.hasAttribute('data-rxwrap')!==wr)t.toggleAttribute('data-rxwrap',wr);});window._reFitWrap=wr;
+          //   (board 409: no column gives back width any more, each is as narrow as its content; wider than the tile = the table scrolls sideways)
+          if(isExp){
+            const wr=true;tbls.forEach(t=>{if(t.hasAttribute('data-rxwrap')!==wr)t.toggleAttribute('data-rxwrap',wr);});window._reFitWrap=wr;
             // and down to the bottom of the window beside the chart (owner 12-12 "plenty of room"): re-sized once the
             //   columns are final, so a layout that moved after the first sizing still ends at the window's bottom edge
             if(typeof window._reSizeSplitL==='function')window._reSizeSplitL();}
@@ -67367,7 +67387,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const b=kids.findIndex(c=>c.classList.contains('rx-kb'));if(b>0&&!k.querySelector('.rx-kbr')){const br=document.createElement('i');br.className='rx-kbr';k.insertBefore(br,kids[b]);}
           (b>0?[kids.slice(0,b),kids.slice(b)]:[kids]).forEach(row=>{const list=row.filter(c=>c.children.length>2&&c.tagName==='SPAN').sort((x,y)=>y.children.length-x.children.length)[0];if(!list)return;
             const w=c=>c.getBoundingClientRect().width,own=list.querySelector(':scope>[data-kmore]'),ch=[...list.children].filter(c=>c!==own),cw=ch.map(w),gap=parseFloat(getComputedStyle(list).columnGap)||0;
-            const room=W-row.filter(c=>c!==list).reduce((a,c)=>a+w(c)+9,0)-2,all=cw.reduce((a,x)=>a+x+gap,0)-gap+(own?w(own)+gap:0);if(all<=room)return;
+            const room=W-row.filter(c=>c!==list).reduce((a,c)=>a+w(c)+9,0)-6,all=cw.reduce((a,x)=>a+x+gap,0)-gap+(own?w(own)+gap:0);if(all<=room)return;
             let n=0,u=52;while(n<ch.length&&u+cw[n]+gap<=room){u+=cw[n]+gap;n++;}
             const hid=ch.slice(n);if(!hid.length)return;hid.forEach(c=>c.classList.add('rx-kh'));if(own)own.classList.add('rx-kh');
             const m=document.createElement('span');m.className='rx-km';m.style.cursor='help';m.textContent='+'+(hid.length+(own?+own.getAttribute('data-kmore'):0))+' more';m.title=hid.map(c=>c.textContent.trim()).concat(own?[own.title]:[]).join(', ');list.appendChild(m);});};
