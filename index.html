@@ -29706,7 +29706,9 @@ function _onResTables(){try{return activeTab==='augur'&&!!document.querySelector
 //   changes state.
 function _jobsSig(){try{return (backtests||[]).map(b=>b.id+':'+b.status).join(',');}catch(e){return '';}}
 // (ABPT 12-15, review #7) LIBRARY / BOARD / PC read nothing from the job feed either: a tick redrew all of LIBRARY (140-270 ms) every ~1.5 s
-function _jobsRedraw(){if(activeTab!=='augur')return;if((_onResTables()||augurSub==='research'||augurSub==='ref'||augurSub==='lib'||augurSub==='board'||augurSub==='pc')&&_tbSwap('tb-queue',_tbQueueHtml()))return;
+function _jobsRedraw(){if(activeTab!=='augur')return;if((_onResTables()||augurSub==='research'||augurSub==='ref'||augurSub==='lib'||augurSub==='board'||augurSub==='pc'
+  ||augurSub==='paper2'||augurSub==='qqqpaper'||augurSub==='cmp2')   // (speed 12-27, board 397) both paper ledgers, COMPARE and EXPLORE read nothing from the job feed: each progress write redrew the whole ledger
+  &&_tbSwap('tb-queue',_tbQueueHtml()))return;
   if(augurSub==='runs'){const sg=_jobsSig(),was=window._jobsSigRuns;window._jobsSigRuns=sg;if(was===sg&&_tbSwap('tb-queue',_tbQueueHtml()))return;}
   renderApp();}
 // ── ML RESEARCH (RESEARCH tab, the first section, OPEN by default - no fold). Owner 2026-10-11: "add our ML
