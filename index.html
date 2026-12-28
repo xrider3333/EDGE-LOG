@@ -503,6 +503,9 @@ select option:checked{background:var(--bg3);color:var(--text)}
   box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .tbdot-panel[hidden]{display:none}
 .tbdotwrap:hover .tbdot-panel{display:flex}
+@media (max-width:700px){.nav-subrow .tbdot-panel{position:fixed;top:82px;left:8px;right:8px;min-width:0;white-space:normal;z-index:120}.nav-subrow .tbdot-panel .tbdot-row{flex-wrap:wrap}}
+@media (max-width:700px){.cmpovl-key{position:static!important;margin-top:6px}}
+@media (max-width:700px){#strat-dropdown [data-stratopt]{white-space:normal!important}}
 .tbdot-row{display:flex;align-items:center;gap:6px;min-height:13px}
 .pulse{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;vertical-align:middle}
 .pulse-y{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--yellow);animation:pulse 2s infinite;vertical-align:middle}
@@ -1462,7 +1465,7 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
    not be seen or tapped. The row scrolls sideways, so nothing in it needs to shrink. */
 .nav-subrow>.tbnet{flex:0 0 auto}
 @media (max-width:700px){.nav-subrow>*{flex:0 0 auto!important;min-width:max-content}.nav-subrow .c2-onenav{flex-wrap:nowrap;width:auto}.nav-subrow .c2-onenav>*{flex:0 0 auto;flex-wrap:nowrap!important}.nav-subrow button,.nav-subrow .tb-paperwarn{white-space:nowrap}.nav-subrow>.tbstat-gap{min-width:0}}
-[data-cmpmode],[data-rankgroupbtn]{white-space:nowrap;flex:0 0 auto}
+[data-cmpmode],[data-rankgroupbtn],.content button:is([style*="height:20px"],[style*="height:21px"],[style*="height:22px"]){white-space:nowrap;flex:0 0 auto}
 @media (max-width:700px){span:has(>[data-cmpmode]){flex-wrap:wrap}}
 .nav-subrow::-webkit-scrollbar{height:0;display:none}
 .lg-frame{max-width:1320px;margin:0 auto;box-sizing:border-box}
@@ -3082,7 +3085,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='98.98';
+const VERSION='98.99';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -67791,6 +67794,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       // filters / sort (persist + re-render)
       content.querySelectorAll('[data-rf]').forEach(s=>{s.onchange=()=>{savePref(s.dataset.rf,s.value);renderApp();};});
       // STRATEGY multi-select panel — stays open across picks (window._stratMenuOpen)
+      // Escape closes this menu and the Library's data window (board 398)
+      if(!window._ddEscWired){window._ddEscWired=1;document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;
+        const mv=document.getElementById('mv-overlay');if(mv){mv.remove();return;}
+        if(document.getElementById('strat-dropdown')){window._stratMenuOpen=false;window._stratSearch='';renderApp();}},true);}
       // STRATEGY dropdown: built here and appended to <body> as position:fixed anchored below the
       //   column header, so the list's overflow / sticky header can't clip or collapse it. Does BOTH
       //   a "sort by strategy" row and color-coded per-strategy filter checkboxes.
@@ -67805,7 +67812,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _stratsAll=[...new Set(runHistory.map(r=>{const m=_stratMatch(r.strategy);return m?m.file:window.runStrat(r);}).filter(Boolean))].sort();
         const _rc=_smTrig.getBoundingClientRect();
         const _dd=document.createElement('div');_dd.id='strat-dropdown';
-        _dd.style.cssText='position:fixed;z-index:9999;top:'+Math.round(_rc.bottom+3)+'px;left:'+Math.round(_rc.left)+'px;min-width:190px;max-height:min(62vh,420px);overflow:auto;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:5px;box-shadow:0 12px 34px rgba(0,0,0,.55);letter-spacing:normal;font-weight:400';
+        _dd.style.cssText='position:fixed;z-index:9999;top:'+Math.round(_rc.bottom+3)+'px;left:'+Math.round(_rc.left)+'px;min-width:190px;width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box;max-height:min(62vh,420px,'+Math.max(200,Math.round(window.innerHeight-_rc.bottom-12))+'px);overflow:auto;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:5px;box-shadow:0 12px 34px rgba(0,0,0,.55);letter-spacing:normal;font-weight:400';
         // "contains" search box (item 3): filters the SHOW rows below by label text, DOM-only
         //   (no renderApp on keystroke) so it doesn't lose focus while typing. The search text is
         //   stashed on window._stratSearch so it survives the renderApp() that "select all shown"
