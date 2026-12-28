@@ -25,20 +25,21 @@ def mst(y, m, d, hh, mm):
     return dt.datetime(y, m, d, hh, mm, tzinfo=UTC) + dt.timedelta(hours=7)
 
 
-TUE = (2026, 10, 27)          # a CME trading day
+TUE = (2026, 10, 27)          # a CME trading day, still summer time: New York closes at 13:00 MST
+WINTER = (2026, 12, 28)       # New York closes at 14:00 MST
 SAT = (2026, 10, 31)
 THANKSGIVING = (2026, 11, 26)  # holiday SHORT session - still a trading day
 CHRISTMAS = (2026, 12, 25)     # closed
 
 
 # ── the truth table ─────────────────────────────────────────────────────────────────────────
-@pytest.mark.parametrize("hhmm,want", [((6, 24), False), ((6, 25), True), ((8, 59), True),
-                                       ((9, 0), False)])
+@pytest.mark.parametrize("hhmm,want", [((6, 24), False), ((6, 25), True), ((9, 0), True),
+                                       ((12, 59), True), ((13, 0), False)])
 def test_auto_window_edges(hhmm, want):
     q, why, until = Q.is_quiet(mst(*TUE, *hhmm), None, False)
     assert q is want
     if want:
-        assert why == Q.WHY_AUTO and until == "2026-10-27T16:00:00Z"
+        assert why == Q.WHY_AUTO and until == "2026-10-27T20:00:00Z"
     else:
         assert why is None and until is None
 
@@ -48,10 +49,22 @@ def test_auto_window_only_on_trading_days(day, want):
     assert Q.is_quiet(mst(*day, 7, 0), None, False)[0] is want
 
 
+@pytest.mark.parametrize("day,close_hh", [(TUE, 13), (WINTER, 14)])
+def test_auto_window_ends_at_the_new_york_close_before_the_after_close_refresh(day, close_hh):
+    from api.augur_refresh import AFTER_CLOSE_SLOTS_ET
+    end = Q.auto_window(mst(*day, 7, 0))[1]
+    assert (end.hour, end.minute) == (close_hh, 0)
+    assert Q.is_quiet(mst(*day, close_hh - 1, 59), None, False)[0] is True
+    assert Q.is_quiet(mst(*day, close_hh, 0), None, False)[0] is False
+    for hh, mm in AFTER_CLOSE_SLOTS_ET:
+        slot = dt.datetime(*day, hh, mm, tzinfo=Q.NEW_YORK)
+        assert Q.is_quiet(slot, None, False)[0] is False, (hh, mm)
+
+
 def test_button_on_off_and_until():
-    now = mst(*TUE, 12, 0)
+    now = mst(*TUE, 15, 0)
     assert Q.is_quiet(now, {"on": True, "until": None}, False) == (True, "button", None)
-    later = "2026-10-27T20:00:00Z"
+    later = "2026-10-27T23:00:00Z"
     assert Q.is_quiet(now, {"on": True, "until": later}, False) == (True, "button", later)
     assert Q.is_quiet(now, {"on": True, "until": "2026-10-27T18:00:00Z"}, False)[0] is False
     assert Q.is_quiet(now, {"on": False}, False)[0] is False
@@ -64,7 +77,7 @@ def test_auto_false_skips_today_only():
     today = {"on": False, "auto": False, "set_at": "2026-10-27T13:00:00Z"}     # 06:00 MST today
     yesterday = {"on": False, "auto": False, "set_at": "2026-10-26T13:00:00Z"}
     assert Q.is_quiet(now, today, False)[0] is False
-    assert Q.is_quiet(now, yesterday, False) == (True, Q.WHY_AUTO, "2026-10-27T16:00:00Z")
+    assert Q.is_quiet(now, yesterday, False) == (True, Q.WHY_AUTO, "2026-10-27T20:00:00Z")
     # 23:30 MST on the 26th is 06:30 UTC on the 27th: the MST date decides, not the UTC one
     late = {"auto": False, "set_at": "2026-10-27T06:30:00Z"}
     assert Q.is_quiet(now, late, False)[0] is True
@@ -158,7 +171,7 @@ STATUS = "users/uid1/control/quiet_status"
 
 
 def test_status_doc_throttle_and_reads():
-    m, clock, _ = _mon(mst(*TUE, 12, 0))
+    m, clock, _ = _mon(mst(*TUE, 15, 0))
     m.tick()
     assert len(m.db.reads) == 1 and len(m.db.writes) == 1
     assert m.db.writes[0][0] == STATUS
@@ -177,7 +190,7 @@ def test_status_doc_throttle_and_reads():
 
 
 def test_state_change_writes_status_immediately():
-    m, clock, logs = _mon(mst(*TUE, 12, 0))
+    m, clock, logs = _mon(mst(*TUE, 15, 0))
     m.tick()
     m.db.docs[BUTTON] = {"on": True}
     clock.t += 60
@@ -189,7 +202,7 @@ def test_state_change_writes_status_immediately():
 
 
 def test_fail_open_keeps_last_button_value():
-    m, clock, logs = _mon(mst(*TUE, 12, 0))
+    m, clock, logs = _mon(mst(*TUE, 15, 0))
     m.db.docs[BUTTON] = {"on": True}
     m.tick()
     assert m.quiet()
@@ -209,15 +222,15 @@ def test_fail_open_auto_window_still_applies_with_no_reads():
 
 
 def test_refresh_deferred_then_runs_once():
-    m, clock, logs = _mon(mst(*TUE, 8, 58))
+    m, clock, logs = _mon(mst(*TUE, 12, 58))
     ran = []
     assert m.defer("master refresh", lambda: ran.append(1)) is True
     assert m.defer("master refresh", lambda: ran.append(1)) is True     # deduped
     assert sum("master refresh deferred" in s for s in logs) == 1
     clock.t += 60
     m.tick()
-    assert ran == []                         # 08:59 still quiet
-    clock.t += 60                            # 09:00
+    assert ran == []                         # 12:59 still quiet
+    clock.t += 60                            # 13:00
     m.tick()
     assert ran == [1]
     clock.t += 60
@@ -231,7 +244,7 @@ def test_hold_logs_once_per_state_change_and_lists_jobs():
     assert m.hold("A") and m.hold("B") and m.hold("A")
     assert m.held == ["A", "B"]
     assert sum("holding" in s for s in logs) == 1
-    clock.t = mst(*TUE, 9, 0).timestamp()
+    clock.t = mst(*TUE, 13, 0).timestamp()
     m.tick()
     assert not m.hold("A") and m.held == []
 
@@ -316,7 +329,7 @@ def test_runner_holds_claims_while_quiet_and_releases_after(monkeypatch):
     assert q.run_once(log=lambda *_: None) == 0
     assert snap.reference.updates == [], "nothing written: the job stays queued"
     assert m.held == ["job1"] and ran == []
-    clock.t = mst(*TUE, 9, 0).timestamp()
+    clock.t = mst(*TUE, 13, 0).timestamp()
     m.tick()
     assert q.run_once(log=lambda *_: None) == 1
     assert snap.reference.updates[0]["status"] == "running"
@@ -397,7 +410,7 @@ def test_paper_gate_bridge_paths_never_consult_quiet():
 
 # ── wt.py ship ──────────────────────────────────────────────────────────────────────────────
 def test_wait_while_quiet_polls_then_continues():
-    states = iter([{"quiet": True, "why": "auto 06:25-09:00 MST", "until": "U"}] * 3
+    states = iter([{"quiet": True, "why": "auto 06:25 MST to 16:00 New York", "until": "U"}] * 3
                   + [{"quiet": True, "why": "button", "until": None},
                      {"quiet": False}])
     logs, sleeps = [], []
@@ -405,7 +418,7 @@ def test_wait_while_quiet_polls_then_continues():
                            state_fn=lambda: next(states), env={})
     assert n == 4 and sleeps == [60.0] * 4
     assert [s for s in logs if s.startswith("QUIET: waiting")] == [
-        "QUIET: waiting before the engine tier (auto 06:25-09:00 MST, until U)",
+        "QUIET: waiting before the engine tier (auto 06:25 MST to 16:00 New York, until U)",
         "QUIET: waiting before the engine tier (button, until turned off)"]
 
 
@@ -460,7 +473,7 @@ def test_wt_wait_if_quiet_honours_the_escape(monkeypatch):
 
 
 def test_stale_cached_button_is_dropped_after_a_long_outage():
-    m, clock, logs = _mon(mst(*TUE, 12, 0))
+    m, clock, logs = _mon(mst(*TUE, 15, 0))
     m.db.docs[BUTTON] = {"on": True}          # on, no until
     m.tick()
     assert m.quiet()
@@ -479,7 +492,7 @@ def test_stale_cached_button_is_dropped_after_a_long_outage():
 
 
 def test_cli_off_force_overrides_the_cached_button(capsys):
-    m, clock, _ = _mon(mst(*TUE, 12, 0))
+    m, clock, _ = _mon(mst(*TUE, 15, 0))
     m.db.docs[BUTTON] = {"on": True, "set_at": "2026-10-27T10:00:00Z"}
     m.tick()
     assert m.quiet()

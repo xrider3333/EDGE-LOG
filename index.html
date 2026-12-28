@@ -11664,13 +11664,13 @@ function pcDashHtml(){
       +'" style="cursor:pointer;font-size:11px;font-weight:700;letter-spacing:.4px;padding:9px 16px;border-radius:8px;background:'
       +(quiet?'color-mix(in srgb,var(--text) 10%,transparent)':'color-mix(in srgb,var(--yellow) 22%,transparent)')
       +';color:var(--text)">'+(window._qtSaving?'SAVING\u2026':(quiet?'GO BACK TO NORMAL':'QUIET THIS PC'))+'</span>'
-    +(quiet?'':'<span data-pcquiet="skip" title="'+esc('Quiet now AND skip the automatic 06:25-09:00 window today, so the morning quiet does not switch itself back on.')
+    +(quiet?'':'<span data-pcquiet="skip" title="'+esc('Quiet now AND skip the automatic window today, so the quiet does not switch itself back on.')
       +'" style="cursor:pointer;font-size:10px;padding:9px 12px;border-radius:8px;color:var(--text3);text-decoration:underline">QUIET, AND SKIP TODAY\u2019S AUTOMATIC WINDOW</span>')
     +'</div></div>';
   h+='<div style="font-size:9px;color:var(--text4);line-height:1.6;margin-top:6px">'
     +'Quiet holds NEW runner jobs, the heavy test tiers of a ship, and the automatic master refreshes. '
     +'It never pauses trading, the paper books, the live gate, NinjaTrader or Webull. '
-    +'It also comes on by itself between 06:25 and 09:00 MST on a trading day'
+    +'It also comes on by itself between 06:25 MST and the New York close (16:00 there) on a trading day'
     +(W&&W.auto===false?' - which you have switched off for today':'')+'.</div>';
   // ── WHAT THE MACHINE IS DOING, BY SOURCE
   h+=lbl('WHAT THE RUNNER IS DOING');

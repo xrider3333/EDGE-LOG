@@ -3651,7 +3651,7 @@ def _start_quiet(q, uids, log=print, start=True):
         log(f"[quiet] first tick failed: {type(e).__name__}: {e}")
     if start:
         mon.run_thread()
-    log(f"quiet mode: {'button + ' if not _IS_WORKER else 'state file + '}auto 06:25-09:00 MST + "
+    log(f"quiet mode: {'button + ' if not _IS_WORKER else 'state file + '}{_qmod.WHY_AUTO} + "
         f"local flag {_qmod.quiet_file()} - now {'QUIET (' + str(mon.state[1]) + ')' if mon.state[0] else 'off'}")
     return mon
 

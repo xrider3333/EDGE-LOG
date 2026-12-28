@@ -87,8 +87,8 @@ PROBE_HTML = r"""<!DOCTYPE html>
         // THE RUNNER'S OWN WORDS, seeded: the page must repeat these and count these, never
         //   invent its own. loadQuiet is short-circuited so no network read can race the case.
         window._qtLoaded=true;window._qtAt=Date.now();window._qtLoading=false;
-        window._qtStatus={quiet:true,why:'auto 06:25-09:00 MST',since:'2026-10-29 06:25',
-          until:'2026-10-29 09:00',held_jobs:['job-aaa','job-bbb'],
+        window._qtStatus={quiet:true,why:'auto 06:25 MST to 16:00 New York',since:'2026-10-29 06:25',
+          until:'2026-10-29 14:00',held_jobs:['job-aaa','job-bbb'],
           deferred:['startup refresh','build_adjusted_masters'],
           running_jobs:['job-zzz'],runner_seen_at:new Date().toISOString()};
         window._qtWant={on:true,auto:true};
@@ -376,7 +376,7 @@ def judge(nm, r):
     # IT REPEATS THE RUNNER'S OWN WORDS AND COUNTS, rather than deciding anything itself
     if 'QUIET' not in tx.upper():
         f.append('%s: a quiet machine does not say QUIET' % nm)
-    if 'auto 06:25-09:00 MST' not in tx:
+    if 'auto 06:25 MST to 16:00 New York' not in tx:
         f.append("%s: the runner's own reason for being quiet is not repeated" % nm)
     for want, what in (('job-zzz', 'the running job'), ('job-aaa', 'a held job'),
                        ('startup refresh', 'the deferred refresh')):

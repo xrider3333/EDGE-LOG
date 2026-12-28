@@ -10,8 +10,11 @@ Quiet = ANY of
     with on=true and `until` (ISO UTC) not passed;
   * the local file  C:\\EdgeLog\\QUIET  (env EDGELOG_QUIET_FILE overrides) - optional JSON body
     {"until": ISO UTC} - written by `python tools/quiet.py on [--until HH:MM]`;
-  * the AUTO window 06:25-09:00 MST (America/Phoenix, no DST) on a CME trading day (a holiday
-    short session counts), unless the button has auto=false with set_at today (MST).
+  * the AUTO window 06:25 MST to 16:00 New York (14:00 MST in winter, 13:00 MST in summer) on a
+    CME trading day (a holiday short session counts), unless the button has auto=false with set_at
+    today (MST). It ended at 09:00 MST until 12-28: the deferred master refresh then ran in the
+    trading day. The end follows New York so that it never holds the after-close refresh of
+    16:15 New York (api/augur_refresh.AFTER_CLOSE_SLOTS_ET).
 
 The runner writes C:\\EdgeLog\\quiet_state.json ({quiet, why, until, at}) every minute and the
 status doc users/{uid}/control/quiet_status on every change and at most once a minute. Local
@@ -33,11 +36,15 @@ try:
     MST = ZoneInfo("America/Phoenix")
 except Exception:                                   # no tzdata: Phoenix has no DST anyway
     MST = _dt.timezone(_dt.timedelta(hours=-7), "MST")
+try:
+    NEW_YORK = ZoneInfo("America/New_York")
+except Exception:                                   # no tzdata: winter time, 16:00 = 14:00 MST
+    NEW_YORK = _dt.timezone(_dt.timedelta(hours=-5), "ET")
 UTC = _dt.timezone.utc
-AUTO_START = (6, 25)
-AUTO_END = (9, 0)
+AUTO_START = (6, 25)                                # MST
+AUTO_END = (16, 0)                                  # New York: the close of the regular session
 WHY_BUTTON = "button"
-WHY_AUTO = "auto 06:25-09:00 MST"
+WHY_AUTO = "auto 06:25 MST to 16:00 New York"
 WHY_LOCAL = "local flag"
 STATE_STALE_SEC = 180.0
 _HOME = os.environ.get("EDGELOG_HOME") or r"C:\EdgeLog"
@@ -139,15 +146,15 @@ def auto_enabled():
 
 def auto_window(now):
     """(start, end) of today's auto window as aware datetimes, or None when today (MST) is not
-    a trading day, or None everywhere when auto_enabled() is False. The ET date of 06:25-09:00
-    MST is the same calendar date."""
+    a trading day, or None everywhere when auto_enabled() is False. The New York date
+    of the window is the same calendar date."""
     if not auto_enabled():
         return None
     m = _aware(now).astimezone(MST)
     if not is_trading_day(m.date()):
         return None
     start = m.replace(hour=AUTO_START[0], minute=AUTO_START[1], second=0, microsecond=0)
-    end = m.replace(hour=AUTO_END[0], minute=AUTO_END[1], second=0, microsecond=0)
+    end = _dt.datetime(m.year, m.month, m.day, *AUTO_END, tzinfo=NEW_YORK).astimezone(MST)
     return start, end
 
 
