@@ -9265,6 +9265,29 @@ async function _xpDocs(ids){const q=ids.slice(),out=new Map(),fl=encodeURICompon
     try{const j=await _elLocalGet('/v1/doc/runs/'+encodeURIComponent(id)+'?fields='+fl);out.set(id,_elUnfs(j.data||{}));}
     catch(e){if(!/local 404/.test(String(e&&e.message)))throw e;out.set(id,null);}}};
   await Promise.all([one(),one(),one(),one()]);return out;}
+// THE WEEKLY PROFIT LINES OF THE CHAT TESTS (board 408): meta/fill_lines says which version, slot and how many packed documents; read only when the P&L chart
+//   has filled tests to draw, once per page, and kept in the browser's own database until the version changes.
+//   window._flMap: test id -> {from, to, cv: whole dollars at the end of every week, 0 first}. window._flSt: '' | 'busy' | 'ok' | 'err' (asked again after a minute)
+window._flMap=null;window._flSt='';window._flAt=0;window._flUid='';
+async function _fillLines(){const uid=(typeof currentUser!=='undefined'&&currentUser&&currentUser.uid)||'';if(!uid)return;
+  if(window._flUid!==uid){window._flUid=uid;window._flMap=null;window._flSt='';}
+  if(window._flSt==='ok'||window._flSt==='busy'||(window._flSt==='err'&&Date.now()-window._flAt<60000))return;
+  window._flSt='busy';window._flAt=Date.now();let db=null;
+  try{
+    const base='https://firestore.googleapis.com/v1/projects/'+(((firebase.app().options||{}).projectId)||'edge-tracker-b55af')+'/databases/(default)/documents/users/'+uid+'/meta/';
+    const tok=await _idToken().catch(e=>{if(window._elLocal&&_elCovers('meta'))return '';throw e;});
+    const get=async n=>{const r=await _elFsFetch(base+n,{headers:{'Authorization':'Bearer '+tok}});if(r.status===404)return null;if(!r.ok)throw new Error(n+' '+r.status);return _fsFields((await r.json()).fields||{});};
+    const h=await get('fill_lines'),m=new Map();
+    if(h&&h.v&&+h.shards>0){
+      let P=null;try{db=await _xpDB();const c=await _xpTx(db,'readonly',(a,b)=>b.get('fill_lines'));if(c&&c.uid===uid&&c.v===h.v)P=c.P;}catch(e){}
+      if(!P){P=await Promise.all(Array.from({length:+h.shards},(_,i)=>get('fill_lines_'+h.slot+'_'+i)));
+        if(P.some(x=>!x||x.v!==h.v))throw new Error('lines of two versions');P=P.map(x=>x.gzip_b64);
+        try{if(db)await _xpTx(db,'readwrite',(a,b)=>b.put({uid:uid,v:h.v,P:P},'fill_lines'));}catch(e){}}
+      for(const z of P)JSON.parse(await _gunzipB64(z)).forEach(x=>{let t=0;const cv=[0];x[3].forEach(w=>{t+=w;cv.push(t);});m.set(x[0],{from:x[1],to:x[2],cv:cv});});}
+    if(window._flUid!==uid)return;
+    window._flMap=m;window._flSt='ok';if(m.size)_augurRunsRedraw();
+  }catch(e){if(window._flUid===uid){window._flSt='err';window._flAt=Date.now();}console.warn('[fill lines]',(e&&e.message)||e);}
+  finally{try{if(db)db.close();}catch(e){}}}
 // what the store changed after `seq`: {seq, runs, recs} (null = the feed does not reach back that far)
 async function _xpFeed(seq){const ch=new Set();let recs=0;
   for(let i=0;i<40;i++){const j=await _elLocalGet('/v1/changes?since='+seq),c=j.changes||[];
@@ -50320,7 +50343,15 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           const L=88,R=W-30,T=16,B=H-30;
           const no={};
           const keep=[];
+          // a chat test has its line in the packed weekly lines: only for the stretch it ran, and only if the line ends on the row's own total
+          const _flSeg={IS:['is'],preWF:['is'],WF:['wf'],preLB:['is','wf'],LB:['lb'],forward:['lb'],full:['is','wf','lb']};let flN=0;
+          if(pts.some(p=>p.r&&p.r._rec&&p.r._got))_fillLines();
           pts.forEach(p=>{
+            if(p.r&&p.r._rec&&p.r._got&&window._flMap){const l=window._flMap.get(p.r._recId),sg=_flSeg[p.r._stage];
+              if(l&&sg&&p.r.tot!=null&&Math.abs(l.cv[l.cv.length-1]-p.r.tot)<=1){
+                if(sg.every(x=>_reSegsEff.indexOf(x)>=0)){keep.push({p:p,cv:l.cv,an:[[0,l.from],[l.cv.length-1,l.to]],fl:1});flN++;}
+                else{const w='Its line covers another stretch.';(no[w]=no[w]||[]).push(p);}
+                return;}}
             const d=_reDd5(p.st,p.r);
             if(!d||d.why||!Array.isArray(d.cv)||d.cv.length<2){
               const w=(d&&d.why)?d.why:'This row has no curve covering the '+_reDd5Nm()+' as one stretch.';
@@ -50331,7 +50362,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           const _msD=s=>{const t=Date.parse(String(s||'').slice(0,10));return isFinite(t)?t:null;};
           let cutN=0;
           if(_reSegsEff.length===1&&_reSegsEff[0]==='lb'&&keep.length>1&&keep.every(k=>k.an&&k.an.length===2&&_msD(k.an[0][1])!=null&&_msD(k.an[1][1])!=null)){
-            const ds=keep.map(k=>_msD(k.an[0][1])).sort((a,b)=>a-b),door=ds[Math.floor(ds.length/2)];
+            const ds=(keep.some(k=>!k.fl)?keep.filter(k=>!k.fl):keep).map(k=>_msD(k.an[0][1])).sort((a,b)=>a-b),door=ds[Math.floor(ds.length/2)];
             for(let q=keep.length-1;q>=0;q--){const k=keep[q],a=_msD(k.an[0][1]),b=_msD(k.an[1][1]);if(door-a<=30*864e5)continue;
               const i=(b>a)?Math.ceil((door-a)/(b-a)*(k.cv.length-1)):k.cv.length;
               if(i>k.cv.length-2){const w='Its lockbox ended before the '+new Date(door).toISOString().slice(0,10)+' start most rows share.';(no[w]=no[w]||[]).push(k.p);keep.splice(q,1);continue;}
@@ -50352,6 +50383,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
                 :/No worst drawdown is saved/.test(k)?'no worst drawdown saved':/as one stretch/.test(k)?'no line for this stretch':String(k).split(/[.:(]| - /)[0].trim();
               by.set(t,(by.get(t)||0)+no[k].length);});
             const L=['Dollars from the start, at '+acctTx];[...by].sort((a,b)=>b[1]-a[1]).forEach(x=>L.push(x[1]+' '+x[0]));
+            if(flN)L.push(flN+' chat tests with weekly points');
             if(over.length)L.push(over.length+' more have a line; the '+_reCurveCap+' strongest are drawn');
             if(cutN)L.push(cutN+' start at the shared date');else if(bandNote)L.push('the shaded bands sit at the middle row\u2019s dates');
             if(spanOk===null)L.push('no shading: not every line carries its dates');return L.join('\n');};
@@ -50396,17 +50428,19 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           const _spr=a=>{a=a.filter(v=>v!=null);return a.length?(Math.max.apply(null,a)-Math.min.apply(null,a)):0;};
           let lbDoor=null,wfFrom=null,wfTo=null;
           if(tSpan){
-            const doors=keep.map(k=>{const a=k.ta;
+            // the bands follow the site runs: a chat test's own window says nothing about their doors
+            const _bk=keep.filter(k=>!k.fl);
+            const doors=_bk.map(k=>{const a=k.ta;
               if(_segK==='is,lb,wf')return a.length>=3?a[1][1]:null;
               if(_segK==='lb')return a[0][1];
               if(_segK==='is,wf')return a[a.length-1][1];
             if(_segK==='lb,wf')return a.length>=3?a[1][1]:null;   // WF+LB: the lockbox starts at the middle anchor
               return null;});
-            const wfs=keep.map(k=>{if(_segK==='wf')return k.ta[0][1];
+            const wfs=_bk.map(k=>{if(_segK==='wf')return k.ta[0][1];
               if(_segK==='lb')return null;   // no walk-forward stretch is on this chart
               const x=k.p.r&&k.p.r._x,O=x&&x.validate&&x.validate.wf_oos;return O?_ms(O.from):null;});
             lbDoor=_med(doors);wfFrom=_med(wfs);
-            wfTo=(_segK==='wf')?_med(keep.map(k=>k.ta[k.ta.length-1][1])):lbDoor;
+            wfTo=(_segK==='wf')?_med(_bk.map(k=>k.ta[k.ta.length-1][1])):lbDoor;
             if(_spr(doors)>30*864e5||_spr(wfs)>30*864e5)bandNote='The rows do not share one lockbox door or walk-forward start, so the bands sit at the middle row’s dates.';
             if(cutN)bandNote=cutN+' row'+(cutN===1?'':'s')+' opened the lockbox earlier: '+(cutN===1?'its line starts':'their lines start')+' at the date most rows share.';
             const bx=t=>L+(R-L)*(Math.min(t1,Math.max(t0,t))-t0)/(t1-t0);
