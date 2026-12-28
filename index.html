@@ -502,7 +502,7 @@ select option:checked{background:var(--bg3);color:var(--text)}
   padding:8px 10px;background:var(--bg1);border:1px solid var(--border);border-radius:8px;font-size:10px;letter-spacing:.4px;white-space:nowrap;
   box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .tbdot-panel[hidden]{display:none}
-.tbdotwrap:hover .tbdot-panel{display:flex}
+@media (hover:hover){.tbdotwrap:hover .tbdot-panel{display:flex}}
 @media (max-width:700px){.nav-subrow .tbdot-panel{position:fixed;top:82px;left:8px;right:8px;min-width:0;white-space:normal;z-index:120}.nav-subrow .tbdot-panel .tbdot-row{flex-wrap:wrap}}
 @media (max-width:700px){#res-detail div:has(>span>[data-pmet]){flex-wrap:wrap!important}}
 @media (max-width:700px){.cmpovl-key{position:static!important;margin-top:6px}}
@@ -3086,7 +3086,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.14';
+const VERSION='99.15';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -7492,7 +7492,10 @@ function ledgerChartGridHtml(col,main){return '<div class="lgc">'+col+'<div clas
 function _lgcSync(){document.querySelectorAll('[data-lgcdd]').forEach(b=>{const on=b.getAttribute('data-lgcdd')===window._lgcOpen,p=b.parentNode.querySelector('.lgc-pop');
   b.classList.toggle('open',on);b.setAttribute('aria-expanded',on?'true':'false');if(!p)return;p.hidden=!on;if(on)_lgcPlace(p);});}
 function _lgcPlace(p){p.classList.remove('r','u');const r=p.getBoundingClientRect(),b=p.parentNode.getBoundingClientRect();
-  if(r.right>(window.innerWidth||0)-8&&b.right-r.width>4)p.classList.add('r');if(r.bottom>(window.innerHeight||0)-6&&b.top-r.height>50)p.classList.add('u');}
+  if(r.right>(window.innerWidth||0)-8&&b.right-r.width>4)p.classList.add('r');let top=50;
+  // a card that cuts off what sticks out of it (phone: STRATEGIES) is the real upper limit, not the screen
+  for(let a=p.parentNode.parentNode;a&&a!==document.body;a=a.parentElement)if(getComputedStyle(a).overflowY!=='visible')top=Math.max(top,a.getBoundingClientRect().top);
+  if(r.bottom>(window.innerHeight||0)-6&&b.top-r.height>top)p.classList.add('u');}
 // capture phase: the list is closed before the option's own handler redraws the board
 document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target:null;if(!t)return;const b=t.closest('[data-lgcdd]');
   if(b){const k=b.getAttribute('data-lgcdd');window._lgcOpen=window._lgcOpen===k?null:k;_lgcSync();return;}
@@ -29583,6 +29586,14 @@ function _tbStatusHtml(){try{
     +'<span class="tbdot-panel" data-tbdotpanel hidden>'
     +lines.map(x=>'<span class="tbdot-row" data-tbdotrow="'+x[0]+'">'+(x[1]||'<span style="color:var(--text5)">'+x[0]+' - nothing to report</span>')+'</span>').join('')
     +'</span></span>';}catch(e){return '';}}
+// the one status dot: click opens the panel, a click anywhere outside or Escape shuts it. Wired on the page, not on
+// the dot: a ledger redraws this part of the bar by itself and a dot drawn that way had no handler
+function _tbDotShut(){document.querySelectorAll('[data-tbdotpanel]:not([hidden])').forEach(p=>{p.setAttribute('hidden','');const b=p.parentNode.querySelector('.tbdot');if(b)b.setAttribute('aria-expanded','false');});}
+document.addEventListener('click',e=>{const t=e.target&&e.target.closest?e.target:null,b=t&&t.closest('[data-tbdot]');
+  if(!b){if(!(t&&t.closest('.tbdotwrap')))_tbDotShut();return;}
+  const pn=b.parentNode.querySelector('[data-tbdotpanel]');if(!pn)return;const open=pn.hasAttribute('hidden');
+  if(open)pn.removeAttribute('hidden');else pn.setAttribute('hidden','');b.setAttribute('aria-expanded',open?'true':'false');},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')_tbDotShut();});
 // after a background redraw of one line inside the panel, the dot has to agree with it again
 function _tbDotSync(){try{const w=document.querySelector('.tbdotwrap');if(!w)return;
   const pn=w.querySelector('[data-tbdotpanel]'),b=w.querySelector('.tbdot');if(!pn||!b)return;
@@ -30082,11 +30093,6 @@ function renderApp(){
       <button class="btn-d" style="font-size:var(--fsxs);padding:5px 10px" id="so-btn">OUT</button>
     </div>`;
   wrap.appendChild(tb);
-  // the one status dot: click opens the panel, click anywhere else shuts it
-  tb.querySelectorAll('[data-tbdot]').forEach(_d=>{_d.onclick=ev=>{ev.stopPropagation();
-    const pn=_d.parentNode.querySelector('[data-tbdotpanel]');if(!pn)return;
-    const open=pn.hasAttribute('hidden');if(open)pn.removeAttribute('hidden');else pn.setAttribute('hidden','');
-    _d.setAttribute('aria-expanded',open?'true':'false');};});
   // every dial is clickable - querySelector would have wired up only the first one
   tb.querySelectorAll('[data-queuechip]').forEach(_qc=>{
     _qc.onclick=()=>{activeTab='augur';augurSub='exec2';savePref('augurSub','exec2');renderApp();};
