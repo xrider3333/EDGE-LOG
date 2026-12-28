@@ -149,6 +149,7 @@ def test_a_new_job_gets_the_new_cut_and_is_no_repeat_of_an_old_one():
     assert DG.job_fingerprint(new) != before == DG.job_fingerprint(old)
     replay = dict(old, wf_cut="bar")
     assert stamp_wf_cut(replay) == {} and replay["wf_cut"] == "bar"
+    assert DG.job_fingerprint(replay) == before                       # a replay with the old cut IS a repeat
     for t in ("book", "grid", "auto", "gate_validate", None):
         j = {"type": t}
         assert stamp_wf_cut(j) == {} and "wf_cut" not in j

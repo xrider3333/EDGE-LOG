@@ -401,6 +401,7 @@ def wf_fold_specs(n, wf_folds=0, rolling=False, index=None):
 
     index (12-27): with the bar times given, each cut moves forward to the next trading day's first bar, so no
     slice opens inside a day whose earlier bars the strategy never saw. None = the cuts by bar count alone.
+    Only the test slices: a rolling training window keeps its length, so its first bar can be inside a day.
     A window with too few trading days for its slices keeps those too."""
     req = int(wf_folds or 0)
     n_folds = (max(2, min(8, req)) if req >= 2 else min(8, max(2, n // 3000)))

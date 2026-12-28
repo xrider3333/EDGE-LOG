@@ -99,6 +99,8 @@ def material_view(job):
     view = {}
     for f in MATERIAL_FIELDS:
         nv = _norm((job or {}).get(f))
+        if f == "wf_cut" and nv == "bar":       # the cut of every job without the field: the same work
+            continue
         if nv is not None:
             view[f] = nv
     return view
