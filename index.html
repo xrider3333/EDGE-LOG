@@ -2914,6 +2914,34 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 [data-rexp] .rx-morebox>.rx-grp:not(#z){display:flex;justify-content:space-between;align-self:stretch;height:20px;gap:16px!important}
 [data-rexp] .rx-tblctl [data-revirt]{cursor:pointer;white-space:nowrap}
 [data-rexp] .rx-tblctl [data-revirt] .rx-sw{display:inline-block}
+/* SMALLER, ONE PILL (owner 12-28 "to big", board 409): 22 px pills, 11 px text, 10 px names; the side bar has name and pill on one line */
+[data-rexp] :is(.rx-side,.rx-hd1) :is(.rx-dd,.rx-sel,.rx-morebtn):not(#z):not(#z){height:22px!important;padding:0 8px!important;font-size:11px!important;letter-spacing:.1px!important}
+[data-rexp] :is(.rx-side,.rx-hd1) :is(.rx-dd,.rx-morebtn) *:not(#z):not(#z){font-size:11px!important;letter-spacing:.1px!important}
+[data-rexp] :is(.rx-side,.rx-hd1) .rx-lbl:not(#z):not(#z),[data-rexp] .rx-sidetog .rx-sidet:not(#z):not(#z){font-size:10px!important;letter-spacing:.2px!important}
+[data-rexp] .rx-side{flex-basis:190px;width:190px;padding:5px 10px 8px}
+[data-rexp] .rx-sidetog{height:22px}
+[data-rexp] .rx-side .rx-row{gap:4px!important;padding-top:3px}
+[data-rexp] .rx-side .rx-grp:not(.rx-dates):not(#z){flex-direction:row!important;align-items:center!important;gap:6px!important;min-height:22px}
+[data-rexp] .rx-side .rx-grp:not(.rx-dates)>.rx-lbl{flex:0 1 auto;max-width:84px;min-width:0;margin-right:auto;overflow:hidden;text-overflow:ellipsis}
+[data-rexp] .rx-side .rx-grp.rx-grp-sw>.rx-lbl{flex:1 1 auto}
+[data-rexp] .rx-side .rx-grp>.rx-dd:not(#z){flex:0 1 auto;min-width:80px!important;width:auto!important;height:22px!important}
+[data-rexp] .rx-side .rx-grp>.rx-btns>.rx-sel:not(#z){width:100%!important;min-width:0!important;height:22px!important}
+[data-rexp] .rx-side .rx-grp>.rx-btns:has(>.rx-sel){flex:0 0 88px;min-width:0}
+[data-rexp] .rx-side .rx-sel:not(#z){appearance:none;-webkit-appearance:none;padding:0 20px 0 5px!important;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5l3 3 3-3' fill='none' stroke='%238a8f9c' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 8px center!important;background-size:9px!important}
+[data-rexp] .rx-side .rx-acts{flex-wrap:wrap;gap:2px 10px;margin-top:3px}
+[data-rexp] .rx-side .rx-acts :is(.rx-morebtn,[data-reclear],[data-rehelptog]):not(#z):not(#z):not(#z),[data-rexp] .rx-side .rx-acts .rx-morebtn *:not(#z):not(#z):not(#z){height:18px!important;padding:0!important;background:none!important;font-size:10px!important;letter-spacing:0!important}
+[data-rexp] .rx-side .rx-acts .rx-morebtn>svg{display:none}
+[data-rexp] .rx-hd1 .rx-tblctl>.rx-grp:not(#z){gap:4px!important}
+[data-rexp] .rx-hd1>.rx-tblctl:not(#z):not(#y){gap:0 8px!important}
+[data-rexp] .rx-note{display:flex;align-items:center;gap:7px;height:20px;white-space:nowrap;overflow:hidden;color:var(--text4)}
+[data-rexp] .rx-note b,[data-rexp] .rx-cvn{color:var(--text3);font-weight:600}
+[data-rexp] .rx-info{cursor:help;color:var(--text4);padding:0 2px}[data-rexp] .rx-info[data-redet]{cursor:pointer}[data-rexp] .rx-info:hover{color:var(--text)}
+[data-rexp] .rx-cvh{color:var(--text5);white-space:nowrap}
+[data-rexp] .rx-key1{gap:4px 9px!important}
+[data-rexp] .rx-key1>.rx-kb{margin-left:0!important}
+[data-rexp] .rx-key1>.rx-kbr{flex:0 0 100%;height:0}
+[data-rexp] .rx-key1>span:not(.rx-kbr){white-space:nowrap;flex:none}
+[data-rexp] .rx-key1 .rx-kh{display:none!important}
 html.rx-fit0 [data-rexp="1"] [data-rescroll]{visibility:hidden}
 [data-rexp] .rx-cht [data-rezoom]{cursor:pointer;white-space:nowrap}
 [data-rexp] .rx-cht [data-rezoom] .rx-sw{display:inline-block}
@@ -3084,7 +3112,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.45';
+const VERSION='99.46';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3105,6 +3133,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'99.46',date:'2026-12-28',notes:['EXPLORE: smaller selectors; in the side bar name and choice stand on one line.','EXPLORE: SOURCE says AUTO-VALIDATED now (was VALIDATED RUNS), with AV1 and AV2 to pick.','EXPLORE: the scatter plot and the P&L chart each have one short line on top; point at the info sign for the reasons and their counts.']},
 {v:'99.45',date:'2026-12-28',notes:['EXPLORE: TABLES and SCATTER PLOT each have one row of selectors, at the same height and starting at the same place. The ones used less are under MORE; a dot on MORE says one of them is not on its standard value.','EXPLORE: the table headings are never cut, they take two lines at most, and the table scrolls sideways when it does not fit.']},
   {v:'99.44',date:'2026-12-28',notes:['REAL: a grade, setup or tag that could not be saved goes back to the stored value and says so; an empty pick is never saved']},
   {v:'99.43',date:'2026-12-28',notes:['REAL on a phone: the chart icons of a trade row stay inside the row']},
@@ -48633,7 +48662,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   name promises validated RUNS and delivers their CANDIDATES, which is the same
         //   mislabelling the owner reported, pointing the other way. 'valid' keeps its label for
         //   the legacy pref translation and the places that still name the level.
-        const _reSrcs=[['all','ALL'],['chat','CHAT SWEEPS'],['el','EDGE LOG RUNS'],['valid','AUTO-VALIDATED'],['cfg','ALL CANDIDATES']];
+        const _reSrcs=[['all','ALL'],['chat','CHAT SWEEPS'],['el','EDGE LOG RUNS'],['valid','AUTO-VALIDATED'],['av1','AUTO-VALIDATED AV1'],['av2','AUTO-VALIDATED AV2'],['cfg','ALL CANDIDATES']];
         // A BOARD LEFT ON THE OLD CONTROLS KEEPS THE OLD MEANING until its reader touches the new
         //   one. A FIRST DRAFT OF THIS SHIP KEPT BOTH MEANINGS ALIVE - an old board went on
         //   reading resLvl until its reader clicked a chip - and an adversarial review of that
@@ -48650,7 +48679,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const _reSrcPick=String(APREF.resSrc||'');
         const _reSrcSet=_reSrcs.some(function(x){return x[0]===_reSrcPick;});
         function _reSrcRaw(){
-          if(_reSrcSet)return _reSrcPick;
+          if(_reSrcSet)return (_reSrcPick==='av1'||_reSrcPick==='av2')?'valid':_reSrcPick;
           //   THE OLD LEVEL WINS WHERE IT SAID SOMETHING THIS CHIP ROW CAN STILL SAY. The old pair
           //   was two independent questions - which rows, then runs or configurations - and one
           //   chip cannot hold both, so a board left on ALL translates to ALL ("all shows all",
@@ -48673,6 +48702,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   as the default. A run and its 504 candidates are two different questions; the two chips
         //   answer one each.
         const _reSrc=_reSrcRaw();
+        // AV1 / AV2 (board 409): AUTO-VALIDATED narrowed to one side; everything else reads the same source
+        const _reAvOnly=(_reSrcPick==='av1')?'AV1':((_reSrcPick==='av2')?'AV2':'');
+        const _reSrcNm=(_reSrcs.filter(function(x){return x[0]===(_reAvOnly?_reAvOnly.toLowerCase():_reSrc);})[0]||['',''])[1];
         // the old board is TRANSLATED, never rendered: nothing below may branch on the old pref.
         const _reMigrated=(!_reSrcSet&&(APREF.resLvl!=null||APREF.resShow!=null));
         // WHERE A RECORD WAS RUN decides which chip it belongs to, and this is the ONE test that
@@ -50213,6 +50245,19 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             over=keep.slice(_reCurveCap);keep.length=_reCurveCap;}
           const acct=_rocAcct();
           const acctTx=(acct>=1000)?('$'+Math.round(acct/1000)+'k'):('$'+acct);
+          // the reasons in short lines, for the hover of the one info sign (board 409); every row left out is still counted
+          const _cvInfo=spanOk=>{const by=new Map();Object.keys(no).forEach(k=>{
+              const t=/written up from research/.test(k)?'written up without a daily line':/continuous replay/.test(k)?'read from the replay, no daily line saved':/tuning score on the first/.test(k)?'in-sample score only, no daily line'
+                :/lockbox ended before/.test(k)?'lockbox ended before the shared start':/five worst drawdowns cannot be listed|saved no equity curve|carries no saved curve/.test(k)?'saved figures only, no daily line'
+                :/saved no lockbox (stretch|door)/.test(k)?'no lockbox start saved on the line':/lane recorded no DD5/.test(k)?'chat records without a daily line':/took no trades/.test(k)?'took no trades':/tunes nothing/.test(k)?'a book, no walk-forward test'
+                :/No worst drawdown is saved/.test(k)?'no worst drawdown saved':/as one stretch/.test(k)?'no line for this stretch':String(k).split(/[.:(]| - /)[0].trim();
+              by.set(t,(by.get(t)||0)+no[k].length);});
+            const L=['Dollars from the start, at '+acctTx];[...by].sort((a,b)=>b[1]-a[1]).forEach(x=>L.push(x[1]+' '+x[0]));
+            if(over.length)L.push(over.length+' more have a line; the '+_reCurveCap+' strongest are drawn');
+            if(cutN)L.push(cutN+' start at the shared date');else if(bandNote)L.push('the shaded bands sit at the middle row\u2019s dates');
+            if(spanOk===null)L.push('no shading: not every line carries its dates');return L.join('\n');};
+          let bandNote='';
+          if(!keep.length&&_c2Exp)return '<div data-recurvebox="1" style="background:var(--bg2);border-radius:8px;padding:9px 10px;margin-top:7px;display:flex;align-items:center;gap:8px"><span class="rx-cvh">P&amp;L \u00b7 '+_reEsc(_reDd5Nm().toUpperCase())+'</span><b class="rx-cvn">0 of '+pts.length.toLocaleString()+'</b><span class="rx-info" title="'+_reEsc(_cvInfo())+'">\u24d8</span></div>';
           if(!keep.length){
             return '<div data-recurvebox="1" style="background:var(--bg2);border-radius:8px;padding:9px 10px;margin-top:7px;font-size:9px;color:var(--text4)">'
               +'<span style="font-size:7px;font-weight:700;letter-spacing:.4px;color:var(--text5)">P&amp;L OF EVERY DOT</span> \u00b7 '
@@ -50250,7 +50295,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           let gAx='',gMv='';
           const _med=a=>{a=a.filter(v=>v!=null).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:null;};
           const _spr=a=>{a=a.filter(v=>v!=null);return a.length?(Math.max.apply(null,a)-Math.min.apply(null,a)):0;};
-          let lbDoor=null,wfFrom=null,wfTo=null,bandNote='';
+          let lbDoor=null,wfFrom=null,wfTo=null;
           if(tSpan){
             const doors=keep.map(k=>{const a=k.ta;
               if(_segK==='is,lb,wf')return a.length>=3?a[1][1]:null;
@@ -50309,13 +50354,14 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           const hint='Every dot on the chart above that saves an equity curve, drawn as the money that stretch MADE from where it started - its own first point subtracted, because the saved curves do not start at zero and drawing them raw would stack them at their own starting heights. One dollar scale for all of them, at the '+acctTx+' account the ACCT chip is set to, so a tall curve really did make more than a flat one. Each curve is squeezed to the same width whatever its length, so the SHAPES line up and the lengths do not: a long run and a short one both run the full width. Hover a point above or a row below to raise that one curve out of the bundle.';
           return window._reCvHtml='<div data-recurvebox="1" style="background:var(--bg2);border-radius:8px;padding:10px 10px 7px;margin-top:7px">'
             +'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px">'
-            +'<span style="font-size:7px;font-weight:700;letter-spacing:.4px;color:var(--text5)">P&amp;L OF EVERY DOT \u00b7 '+_reEsc(_reDd5Nm().toUpperCase())+'</span>'
+            +(_c2Exp?('<span class="rx-cvh">P&amp;L \u00b7 '+_reEsc(_reDd5Nm().toUpperCase())+'</span><b class="rx-cvn">'+keep.length.toLocaleString()+' of '+pts.length.toLocaleString()+'</b><span class="rx-info" title="'+_reEsc(_cvInfo(tSpan||null))+'">\u24d8</span>'+((wfFrom!=null&&lbDoor!=null)?_bandKey:'')):(
+            '<span style="font-size:7px;font-weight:700;letter-spacing:.4px;color:var(--text5)">P&amp;L OF EVERY DOT \u00b7 '+_reEsc(_reDd5Nm().toUpperCase())+'</span>'
             +'<span style="font-size:8px;color:var(--text4)">'+keep.length+' of '+pts.length+' dot'+(pts.length===1?'':'s')+' \u00b7 dollars from the start, at '+acctTx+'</span>'
-            +'<span title="'+_reEsc(hint)+'" style="font-size:9px;color:var(--text5);cursor:help">\u24d8</span>'+_bandKey+'<span data-recvfit="1" style="display:none;font-size:9px;font-weight:700;letter-spacing:.4px;padding:4px 9px;border-radius:6px;cursor:pointer;border:1px solid color-mix(in srgb,var(--blue) 55%,transparent);color:var(--blue)">FIT ALL</span>'+_reXpBtn('curve')+'</div>'
+            +'<span title="'+_reEsc(hint)+'" style="font-size:9px;color:var(--text5);cursor:help">\u24d8</span>'+_bandKey))+'<span data-recvfit="1" style="display:none;font-size:9px;font-weight:700;letter-spacing:.4px;padding:4px 9px;border-radius:6px;cursor:pointer;border:1px solid color-mix(in srgb,var(--blue) 55%,transparent);color:var(--blue)">FIT ALL</span>'+_reXpBtn('curve')+'</div>'
             +'<svg data-recurvesvg="1" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:crosshair">'+g+'</svg>'
             +'<div data-rechh="curve" title="'+_reEsc('Drag up or down to make the P&L chart shorter or taller. The size is remembered and survives a reload. Double-click to put it back to the standard height.')+'" style="height:10px;margin:5px 0 1px;cursor:ns-resize;display:flex;align-items:center;justify-content:center"><div style="width:44px;height:3px;border-radius:2px;background:var(--border)"></div></div>'
-            +(bandNote?('<div style="font-size:8px;color:var(--text4);margin-top:3px">'+_reEsc(bandNote)+'</div>'):'')
-            +((over.length||Object.keys(no).length)
+            +(bandNote&&!_c2Exp?('<div style="font-size:8px;color:var(--text4);margin-top:3px">'+_reEsc(bandNote)+'</div>'):'')
+            +(!_c2Exp&&(over.length||Object.keys(no).length)
               ?('<div style="font-size:8px;color:var(--text4);margin-top:4px">'
                  +_reEsc(_reCurveWhyTx(no,pts.length))
                  +(over.length?(' '+over.length+' more do save a curve and are not drawn: this chart draws at most '+_reCurveCap+' of them, the strongest on the Y axis, because more than that is a wall of lines and a slow page.'):'')
@@ -50796,16 +50842,16 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
               +fams.slice(0,12).map(f=>'<span title="'+_reEsc(cnt[f]+' dot'+(cnt[f]===1?'':'s')+' on this chart')+'" style="display:inline-flex;align-items:center;gap:4px;cursor:help">'
                 +'<span style="width:8px;height:8px;border-radius:50%;background:'+_reStratCol(f)+'"></span>'
                 +_reEsc(f)+'</span>').join('')
-              +(fams.length>12?('<span title="'+_reEsc(fams.slice(12).join(', '))+'" style="cursor:help">+'+(fams.length-12)+' more</span>'):'')
+              +(fams.length>12?('<span data-kmore="'+(fams.length-12)+'" title="'+_reEsc(fams.slice(12).join(', '))+'" style="cursor:help">+'+(fams.length-12)+' more</span>'):'')
               +'</span>'
-              +'<span style="font-size:7px;font-weight:700;letter-spacing:.4px;color:var(--text5);margin-left:6px">SHAPE = VERDICT</span>';}
+              +'<span style="font-size:7px;font-weight:700;letter-spacing:.4px;color:var(--text5);margin-left:6px"'+(_c2Exp?' class="rx-kb"':'')+'>SHAPE = VERDICT</span>';}
           else if(m==='where'){
             head='<span style="font-size:7px;font-weight:700;letter-spacing:.4px;color:var(--text5)">COLOUR = WHERE IT RAN</span>'
               +'<span style="display:inline-flex;gap:10px;flex-wrap:wrap;font-size:8px;color:var(--text4)">'
               +Object.keys(_reWhereCol).map(k=>'<span style="display:inline-flex;align-items:center;gap:4px">'
                 +'<span style="width:8px;height:8px;border-radius:50%;background:'+_reWhereCol[k]+'"></span>'
                 +_reEsc(k.toUpperCase())+'</span>').join('')+'</span>'
-              +'<span style="font-size:7px;font-weight:700;letter-spacing:.4px;color:var(--text5);margin-left:6px">SHAPE = VERDICT</span>';}
+              +'<span style="font-size:7px;font-weight:700;letter-spacing:.4px;color:var(--text5);margin-left:6px"'+(_c2Exp?' class="rx-kb"':'')+'>SHAPE = VERDICT</span>';}
           return head+_reLegend('')+_reDotColChip(m,fams);};
         // the chip that says what the colour codes, and switches it. WHERE IT RAN is offered only
         //   on a board that has records to colour by it; FAMILY only where there is more than one.
@@ -52358,7 +52404,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             //   off an element whose text is the whole chart, and every check that reads a flag by
             //   its hover would then find the chart as well (caught by a4_short_window).
             // owner 12-11: "theres no key showing what is what on the scatter plot" - the key sat under the P&L curves, below the fold; it leads the chart now
-            +'<div class="rx-key" style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 8px">'
+            +'<div class="rx-key'+(_c2Exp?' rx-key1':'')+'" style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 8px">'
             +(_reShowCfg
                 ?((function(){
                     const _legChip=function(k){
@@ -52373,10 +52419,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                         +_reCfgStrats.map(function(s){return '<span style="display:inline-flex;align-items:center;gap:4px">'
                           +'<span style="width:8px;height:8px;border-radius:50%;background:'+_reStratCol(s)+'"></span>'+_reEsc(s)+'</span>';}).join('')+'</span>';
                       return '<span style="font-size:7px;font-weight:700;letter-spacing:.4px;color:var(--text5)">COLOUR = STRATEGY</span>'+stratGrp
-                        +'<span style="font-size:7px;font-weight:700;letter-spacing:.4px;color:var(--text5);margin-left:8px">SHAPE = CONFIG TYPE</span>'+typeGrp
-                        +'<span title="the blue ring still marks the configuration this run CROWNED or CHOSE" style="cursor:help">\u24d8 colour = strategy, shape = 1E config type</span>';
+                        +'<span style="font-size:7px;font-weight:700;letter-spacing:.4px;color:var(--text5);margin-left:8px"'+(_c2Exp?' class="rx-kb"':'')+'>SHAPE = CONFIG TYPE</span>'+typeGrp
+                        +'<span title="the blue ring still marks the configuration this run CROWNED or CHOSE" style="cursor:help">\u24d8'+(_c2Exp?'':' colour = strategy, shape = 1E config type')+'</span>';
                     }
-                    return typeGrp+'<span title="the blue ring still marks the configuration this run CROWNED or CHOSE" style="cursor:help">\u24d8 colour = 1E family</span>';
+                    return typeGrp+'<span title="the blue ring still marks the configuration this run CROWNED or CHOSE" style="cursor:help">\u24d8'+(_c2Exp?'':' colour = 1E family')+'</span>';
                   })())
                 :_reFamLegend(_ptsAll))
             +'<span title="'+_reEsc(_hint)+'" style="font-size:9px;color:var(--text5);cursor:help">\u24d8</span>'
@@ -52389,8 +52435,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +'" style="width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none;cursor:'+(window._reVwGeom&&window._reVwGeom.on?'grab':'crosshair')+'">'+g+'</svg>'
             +(window._reVwGeom
               ?('<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px">'
-                +'<span title="'+_reEsc('Scroll to zoom where the pointer is. Drag to move. Shift-drag to box-zoom a region. Drag the numbers of an axis to stretch or squeeze it, double-click them to fit that axis. Double-click to zoom in, and double-click again to put every dot back. On a phone: pinch to zoom, drag with one finger.')
-                +'" style="font-size:9px;color:var(--text4);letter-spacing:.3px;cursor:help">CLICK, THEN SCROLL TO ZOOM · DRAG TO MOVE · DRAG AN AXIS TO STRETCH IT</span>'
+                +(_c2Exp?'':'<span title="'+_reEsc('Scroll to zoom where the pointer is. Drag to move. Shift-drag to box-zoom a region. Drag the numbers of an axis to stretch or squeeze it, double-click them to fit that axis. Double-click to zoom in, and double-click again to put every dot back. On a phone: pinch to zoom, drag with one finger.')
+                +'" style="font-size:9px;color:var(--text4);letter-spacing:.3px;cursor:help">CLICK, THEN SCROLL TO ZOOM · DRAG TO MOVE · DRAG AN AXIS TO STRETCH IT</span>')
                 +(window._reVwGeom.on?('<span data-revwfit="1" title="'+_reEsc('put every dot back on the chart - the same as double-clicking it')
                 +'" style="font-size:9px;font-weight:700;letter-spacing:.4px;padding:4px 9px;border-radius:6px;cursor:pointer;border:1px solid color-mix(in srgb,var(--blue) 55%,transparent);color:var(--blue)">FIT ALL</span>'
                 +'<span style="font-size:9px;color:var(--text4);letter-spacing:.3px">ZOOMED · '+window._reVwGeom.shown+' dot'+(window._reVwGeom.shown===1?'':'s')+' in view'
@@ -52929,7 +52975,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             if(_reSrc!=='valid'&&_reSrc!=='el')return true;
             const doc=_reRunDoc(r)||r._x||null;
             const hasV=!!(doc&&doc.validate);
-            return (_reSrc==='valid')?hasV:!hasV;};
+            return (_reSrc==='valid')?(hasV&&(!_reAvOnly||window._avKind(doc)===_reAvOnly)):!hasV;};
           const keep=RR.filter(_reFacetKeep(_runSt0,RR)).filter(_reRunSrcOk).filter(function(r){
             const ok=_reMonOk(r);if(!ok)_reMonHeld.runs++;return ok;});
           const runSt={key:'runs',
@@ -53101,7 +53147,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const recs=(_reSrc==='valid')?'ok':String((_reRecSt&&_reRecSt.state)||'busy');if(recs==='busy')return '';
           if(pk.some(function(f){return _reRunFam[f]||_reRecFam[f];}))return '';
           if(_reLvl!=='valid'&&RESEARCH_STUDIES.some(function(st){return (st.rows||[]).some(function(r){return pk.indexOf(_reFamOf(st,r))>=0&&_reLvlPass(st,r)&&_reInScope(st,r).ok;});}))return '';
-          const nm={all:'ALL',chat:'CHAT SWEEPS',el:'EDGE LOG RUNS',valid:'VALIDATED RUNS'}[_reSrc]||'this source';
+          const nm=_reSrcNm||'this source';
           // only the newest runs may be loaded: then it says so, never 'none at all'
           const lim=(typeof window._runsLoadedLimit==='number')?window._runsLoadedLimit:runsLimit,nh=(runHistory||[]).length,cap=!_oldAll&&_reSrc!=='chat'&&(nh>=lim||lim!==runsLimit);
           return pk.join(' + ')+(pk.length>1?' have':' has')+' no rows in '+nm+((_reMonWin||_reScope!=='all')?' in this time range':'')+(cap?' among the '+nh+' runs loaded':'')+(recs==='ok'?'':' (the chat and lane records did not load)')+'. Pick another source or strategy.';})();
@@ -54397,7 +54443,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
            _reBtn('data-resrc="all"','ALL',_reSrc==='all','everything this board holds: what the chats ran for themselves, what was run through EDGELOG, and what was Auto-Validated. The marks keep them apart - a chat sweep draws dashed, a run solid - and a crowned run keeps its ring wherever it appears.',_TONE.rank)
            +_reBtn('data-resrc="chat"','CHAT SWEEPS',_reSrc==='chat','what a chat ran for itself: the preliminary searches written up in the registry, and the runs each lane or the Qwen Lab recorded through run_record. None of it went through EDGELOG, so none of it has been walk-forwarded or shown a lockbox by this app - they are ideas with measured numbers on them.',_TONE.rank)
            +_reBtn('data-resrc="el"','EDGE LOG RUNS',_reSrc==='el','runs made through EDGELOG that are NOT Auto-Validate runs - a grid or single job - plus any run a lane recorded as having run on the runner or the box. Real engine runs on real data, without the in-sample, walk-forward and lockbox split that Auto-Validate adds.',_TONE.rank)
-           +_reBtn('data-resrc="valid"','VALIDATED RUNS',_reSrc==='valid','ONE ROW PER Auto-Validate run, each split into in-sample, walk-forward and lockbox. This is where a figure has been tested on years the search never saw, and it is every validated run, crowned or not - a crown is a mark a row carries, never a filter. For the candidates INSIDE those runs, pick ALL CANDIDATES.',_TONE.rank)
+           +_reBtn('data-resrc="valid"','AUTO-VALIDATED',_reSrc==='valid'&&!_reAvOnly,'ONE ROW PER Auto-Validate run, each split into in-sample, walk-forward and lockbox. This is where a figure has been tested on years the search never saw, and it is every validated run, crowned or not - a crown is a mark a row carries, never a filter. For the candidates INSIDE those runs, pick ALL CANDIDATES.',_TONE.rank)
+           +_reBtn('data-resrc="av1"','AUTO-VALIDATED AV1',_reAvOnly==='AV1','the AUTO-VALIDATED runs of the first round only (AV1).',_TONE.rank)
+           +_reBtn('data-resrc="av2"','AUTO-VALIDATED AV2',_reAvOnly==='AV2','the AUTO-VALIDATED runs of the second round only (AV2).',_TONE.rank)
            +_reBtn('data-resrc="cfg"','ALL CANDIDATES',_reSrc==='cfg','every configuration inside the Auto-Validate runs ticked below - the crown, the raw top-10 and the gate, tilt, keel and hybrid variants, coloured by family. One row per CANDIDATE, so a run contributes many rows here; it was labelled AUTO-VALIDATED, which read as one row per run.',_TONE.rank)
           ,_TONE.rank);
         // WHICH RUN the CONFIGS level reads. Only rendered on that level - on every other
@@ -54691,8 +54739,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           if(n||_reStudyPick===t)_reStudyList.push(t);});
         const _reStudyReach=_reStudyList.reduce((a,t)=>a+(_reStudyCnt[t]||0),0);
         const _reStudySel=_reCtl(10,'STUDY','which piece of research the rows came from. One strategy can have five studies behind it, and this is how you read them one at a time on the one chart. It lists ONLY the studies that still have a row under the strategy picked in 1 - it used to offer all sixteen, so picking an ORB study while the rail said NOISE emptied the board. The count beside each title is how many of its rows survive that pick. It narrows the chart and the tables together; ALL STUDIES puts them back.',
-          ((typeof augurSub!=='undefined'&&augurSub==='cmp2'&&APREF.c2Screen==='explore')?'<template data-reselt>':'')+'<select data-restudysel style="font-size:8px;font-weight:700;letter-spacing:.4px;padding:3px 6px;border-radius:6px;color:var(--text3);background:var(--bg1);border:1px solid var(--border);max-width:100%">'
-          +'<option value=""'+(_reStudyPick?'':' selected')+'>ALL STUDIES \u00b7 '+_reStudyReach+'</option>'
+          ((typeof augurSub!=='undefined'&&augurSub==='cmp2'&&APREF.c2Screen==='explore')?'<template data-reselt>':'')+'<select data-restudysel title="'+_reEsc(_reStudyPick?window.studyName(_reStudyPick):'ALL STUDIES')+'" style="font-size:8px;font-weight:700;letter-spacing:.4px;padding:3px 6px;border-radius:6px;color:var(--text3);background:var(--bg1);border:1px solid var(--border);max-width:100%">'
+          +'<option value=""'+(_reStudyPick?'':' selected')+'>'+(_c2Exp?'ALL':'ALL STUDIES')+' \u00b7 '+_reStudyReach+'</option>'
           +_reStudyList.map(v=>'<option value="'+_reEsc(v)+'"'+((_reStudyPick===v)?' selected':'')+'>'+_reEsc(window.studyName(v))+' \u00b7 '+(_reStudyCnt[v]||0)+'</option>').join('')
           +'</select>'+((typeof augurSub!=='undefined'&&augurSub==='cmp2'&&APREF.c2Screen==='explore')?'</template>':''),_reFT);
         const _reClear=_reFiltOn?('<span data-reclear title="drop every filter and show all rows again" style="cursor:pointer;font-size:8px;font-weight:700;letter-spacing:.4px;padding:3px 8px;border-radius:6px;color:var(--text3);background:color-mix(in srgb,var(--red) 16%,transparent)">CLEAR FILTERS</span>'):'';
@@ -54807,7 +54855,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           valid:'Auto-Validate runs, split into in-sample, walk-forward and lockbox',
           cfg:'every 1E candidate inside the runs ticked below'};
         const _reLvlNote='<div style="font-size:8.5px;color:var(--text5);margin-top:8px;display:flex;align-items:center;gap:5px">'
-          +'<b style="color:var(--text4)">'+((_reSrcs.filter(function(x){return x[0]===_reSrc;})[0]||['',''])[1])+'</b>'
+          +'<b style="color:var(--text4)">'+_reSrcNm+'</b>'
           +'<span>'+(_reLvlShort[_reSrc]||'')+'</span>'
           +'<span title="'+_reEsc(String(_reSrcTx[_reSrc]||_reLvlShort[_reSrc]||'').replace(/<[^>]*>/g,''))
           +'" style="cursor:help;color:var(--text4)">\u24d8</span></div>';
@@ -55194,7 +55242,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   the gap between the tables column and the chart is already 263 px of a 300 px budget -
           //   measured: a two-line clause here pushes the chart out of its own row. So the line
           //   carries the count and the furthest row, and the rest is one hover away.
-          let _pinTx='';
+          let _pinTx='';const _offL=[];let _offC=[],_offB='';
           {const P=window._rePin||null,bits=[],full=[];
            const say=(arr,where,fmt)=>{if(!arr||!arr.length)return;
              const s=arr.slice().sort((a,b)=>Math.abs(b.v)-Math.abs(a.v));
@@ -55204,6 +55252,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                +((arr.length>6)?(' and '+(arr.length-6)+' more'):''));};
            if(P){say(P.y,'top or bottom',_reYfmt());
                  say(P.x,'left or right',(['dd','dd5','raw','ppt'].indexOf(_reXAxis)>=0)?'money':'num');}
+           bits.forEach((t,i)=>_offL.push(t+', furthest '+full[i].split(': ').slice(1).join(': ').split(', ').slice(0,1)[0]));
            if(bits.length)_pinTx=' \u00b7 <span title="'+_reEsc(full.join(' | ')
              +' | Each is drawn at the edge of the chart with a dashed ring, and its hover gives its real figure. The axis is fitted to the middle 96% of the rows when one far row would otherwise flatten every other dot into a corner - which is what it used to do.')
              +'" style="color:var(--yellow);font-weight:700;cursor:help">'+bits.join(', ')+'</span>';}
@@ -55244,11 +55293,19 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               {n:n('rel'),t:'have no champion to be measured against',b:''},
               {n:n('gone'),t:'cite a run that is not on this account',b:''}
             ].filter(c=>c.n>0).sort((a,b)=>b.n-a.n);
-            const top=causes[0];
+            const top=causes[0];_offC=causes;_offB=top?top.b:'';
             const rest=causes.length-1;
             L2='<b style="color:var(--text4)">'+offN.toLocaleString()+' not on it:</b> '
               +top.n.toLocaleString()+' '+_reEsc(top.t)+top.b
               +(rest>0?(' \u00b7 '+rest+' other reason'+(rest===1?'':'s')+' in DETAILS'):'');}
+          // ONE LINE ON EXPLORE (owner 12-28 "to much text", board 409): the count, one info sign, one switch. Every reason keeps its count, in the hover; a click opens DETAILS
+          if(_c2Exp){
+            const tx=h=>String(h||'').replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/^ \u00b7 /,'');
+            const ln=[_reSrcNm+' \u00b7 '+stretch].concat(mon?[tx(mon)]:[]).concat(_offL).concat(offN?[offN.toLocaleString()+' not on the chart:']:[]).concat(_offC.map(c=>'  '+c.n.toLocaleString()+' '+c.t))
+              .concat(['','Click the chart, then scroll to zoom; drag to move; drag an axis to stretch it; double-click fits all.','Click this sign for DETAILS '+(_reDetOpen?'(open)':'')]);
+            const bad=/A READ FAILED|NOT whole/.test(mon);
+            return '<div class="rx-note" data-renote="1"><b>'+plotted.toLocaleString()+' of '+tot.toLocaleString()+'</b>'
+              +'<span data-redet="'+(_reDetOpen?'0':'1')+'" class="rx-info" role="button" tabindex="0" title="'+_reEsc(ln.join('\n').trim())+'"'+(bad?' style="color:var(--yellow)"':'')+'>\u24d8</span>'+_offB+'</div>';}
           return '<div style="font-size:8.5px;color:var(--text5);margin-top:7px;line-height:1.7">'
             +'<div>'+L1+'</div>'+(L2?('<div>'+L2+'</div>'):'')
             +'<div style="margin-top:3px"><span data-redet="'+(_reDetOpen?'0':'1')+'" title="'
@@ -55298,7 +55355,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 //   shared redraw - see _runCfgSettled.
                 +') - <span data-recfgprog="1" data-recfgids="'+_reEsc(_reCfgWait.join(','))+'">0 of '+_reCfgWait.length+' runs in - the board draws once, when the last one lands.</span></div>'):'')
             +'</div>'
-            +_reLvlNote
+            +(_c2Exp?'':_reLvlNote)
             +_reFChips
             +'<div data-rechartbox="1" style="margin-top:10px">'+_reChartIn+'</div>'
             +_reEmptyNote(),0);
@@ -65858,12 +65915,13 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           else if(allOn)face=label(allOn);
           else if(on.length===1)face=label(on[0]);
           else{const j=on.map(label).join(', ');face=(j.length<=18)?j:(label(on[0])+' +'+(on.length-1));}
+          const _full=face;if(capKey==='SOURCE')face=face.replace(/^Auto-validated (AV\d)$/i,'Auto-val. $1');   // the side bar is narrow: AV1 / AV2 stay readable, the whole name is in the hover
           const lbl=g.querySelector('.rx-lbl');
           const nice=lbl?lbl.textContent:cap;
           const btn=document.createElement('button');btn.type='button';
           btn.className='rx-dd'+((capKey==='WHEN')?(on.some(o=>!/^all\b/i.test(label(o)))?' set':''):((on.length&&!allOn&&multi)?' set':''));
           btn.setAttribute('aria-haspopup','listbox');
-          btn.title=(g.getAttribute('title')||cap);
+          btn.title=_full+'\n'+(g.getAttribute('title')||cap);   // a value cut by the narrow side bar reads in full here
           btn.innerHTML='<span class="rx-face">'+esc(face)+'</span>'+chev;
           box.style.display='none';
           box.parentNode.insertBefore(btn,box.nextSibling);
@@ -67285,7 +67343,19 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           svg.addEventListener('pointerleave',()=>{last=null;cross();light(null);});
           svg.ondblclick=e=>{e.preventDefault();const p=at(e);if(p.x<L){V.y=null;go();}else if(p.y>B){V.x0=L;V.x1=R;go();}else window._reXpSet('curve');};
           draw();};
+        // ONE LINE PER LEGEND (board 409): the names that do not fit go behind '+N more', whose hover names them
+        const _keyFit=k=>{const kids=[...k.children].filter(c=>!c.classList.contains('rx-kbr')),W=k.clientWidth;if(!W||k._rxW===W)return;k._rxW=W;
+          k.querySelectorAll('.rx-kh').forEach(c=>c.classList.remove('rx-kh'));k.querySelectorAll('.rx-km').forEach(c=>c.remove());
+          const b=kids.findIndex(c=>c.classList.contains('rx-kb'));if(b>0&&!k.querySelector('.rx-kbr')){const br=document.createElement('i');br.className='rx-kbr';k.insertBefore(br,kids[b]);}
+          (b>0?[kids.slice(0,b),kids.slice(b)]:[kids]).forEach(row=>{const list=row.filter(c=>c.children.length>2&&c.tagName==='SPAN').sort((x,y)=>y.children.length-x.children.length)[0];if(!list)return;
+            const w=c=>c.getBoundingClientRect().width,own=list.querySelector(':scope>[data-kmore]'),ch=[...list.children].filter(c=>c!==own),cw=ch.map(w),gap=parseFloat(getComputedStyle(list).columnGap)||0;
+            const room=W-row.filter(c=>c!==list).reduce((a,c)=>a+w(c)+9,0)-2,all=cw.reduce((a,x)=>a+x+gap,0)-gap+(own?w(own)+gap:0);if(all<=room)return;
+            let n=0,u=52;while(n<ch.length&&u+cw[n]+gap<=room){u+=cw[n]+gap;n++;}
+            const hid=ch.slice(n);if(!hid.length)return;hid.forEach(c=>c.classList.add('rx-kh'));if(own)own.classList.add('rx-kh');
+            const m=document.createElement('span');m.className='rx-km';m.style.cursor='help';m.textContent='+'+(hid.length+(own?+own.getAttribute('data-kmore'):0))+' more';m.title=hid.map(c=>c.textContent.trim()).concat(own?[own.title]:[]).join(', ');list.appendChild(m);});};
         window._reWireChart=function(root){
+          if(window._rxKeyRO)window._rxKeyRO.disconnect();
+          if(window.ResizeObserver){window._rxKeyRO=new ResizeObserver(es=>es.forEach(e=>_keyFit(e.target)));document.querySelectorAll('[data-rexp] .rx-key1').forEach(k=>window._rxKeyRO.observe(k));}
           // (12-27) the page keeps a drawing's outer element and swaps what is inside it, so the zoom went on moving the old, removed curves: a drawing
           //   whose inside is newer than its handlers is replaced by a fresh copy, which has none, and is wired again below
           if(!window._reDragging)root.querySelectorAll('svg[data-rezoomsvg],svg[data-recurvesvg]').forEach(function(s){const g=s.hasAttribute('data-rezoomsvg')?window._reVwGeom:window._reCvG;

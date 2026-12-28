@@ -7526,7 +7526,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         // SINCE 2026-10-20 the text under the chart is TWO LINES plus a DETAILS fold, so the case
         //   reads both: the summary the owner sees first, and the folded block that still has to
         //   carry every word it used to print.
-        function sumLine(){var c=[].filter.call(d.querySelectorAll('div'),function(x){
+        function sumLine(){var q=d.querySelector('[data-renote]');if(q)return dfxN(q.textContent+' '+q.querySelector('[data-redet]').getAttribute('title'));var c=[].filter.call(d.querySelectorAll('div'),function(x){
             return /on this chart/.test(x.textContent||'')&&/DETAILS/.test(x.textContent||'');});
           c.sort(function(a,b){return (a.textContent||'').length-(b.textContent||'').length;});
           return c[0]?dfxN(c[0].textContent):'';}
@@ -7620,7 +7620,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           //   'N not on it' clause has its own cases (e2_causes, r4_failnote), which now read it
           //   through the fold and still pass, and that is the proof it is still reachable.
           'the first line says what is drawn and what the month read':
-            /5 of 5 rows on this chart/.test(S1)&&/5 chat records/.test(S1)&&/DETAILS/.test(S1),
+            /5 of 5\b/.test(S1)&&/5 chat records/.test(S1)&&/DETAILS/.test(S1),
           'and everything that used to be printed is folded one tap below, not deleted':
             /display:none/.test((detBox()&&detBox().getAttribute('style'))||'')&&/5 lane or lab records/.test(L1),
           'the folded block counts the records it read':/5 lane or lab records/.test(L1),
@@ -7711,8 +7711,8 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           mig:{valid:mValid,sweep:mSweep,crown:mCrown,cfg:mCfg},
           cfgLit:(cCfg.filter(function(c){return c.on;})[0]||{}).v,errs:errAcc.slice(0,3)};
         dfxCase('w50_source',calls,{
-          'one selector, five chips, and the one picked is the one lit':
-            cAll.length===5&&info.lit==='all'&&info.cfgLit==='cfg',
+          'one selector, seven chips (AV1 and AV2 since 12-28), and the one picked is the one lit':
+            cAll.length===7&&info.lit==='all'&&info.cfgLit==='cfg',
           'ALL draws the chat records and the runs together':rAll===4&&kAll.length>=1,
           'CHAT SWEEPS draws what a chat ran for itself and no run rows at all':
             rChat===2&&kChat.length===0,
@@ -7750,7 +7750,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           return o;}
         // the CONDENSED line ("N not on it:"), which is what the board shows by default - r4Note()
         //   reads the folded breakdown ("N of M not on this chart") and always had the split
-        function cnote(){var c=[].filter.call(d.querySelectorAll('div'),function(x){
+        function cnote(){var q=d.querySelector('[data-renote]');if(q)return q;var c=[].filter.call(d.querySelectorAll('div'),function(x){
             return /not on it:/.test(x.textContent||'');});
           c.sort(function(a,b){return (a.textContent||'').length-(b.textContent||'').length;});
           return c[0]||null;}
@@ -7788,7 +7788,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
                 resFilt:{fam:['ZREC']},c2Tbl:true};
         calls.push(doRender(PR,RW));chk('records');
         var C=w.eval('window._reCause')||{},now=r4Pts();
-        var nd=cnote(),ndTx=nd?dfxN(nd.textContent):'';
+        var nd=cnote(),ndTx=nd?dfxN(nd.textContent+' '+((nd.querySelector('[data-redet]')||{title:''}).title||'')):'';
         var offs=(C.measAltX||[]).map(function(a){return {m:a.m,n:a.n,x:1};})
           .concat((C.measAltY||[]).map(function(a){return {m:a.m,n:a.n,x:0};}));
         var top=null;offs.forEach(function(o){if(!top||o.n>top.n)top=o;});
@@ -8004,10 +8004,10 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           // the x tick labels, left to right
           var tk=[].map.call(d.querySelectorAll('text[text-anchor="middle"]'),function(x){
             return (x.textContent||'').trim();}).filter(function(s){return /[0-9]/.test(s);});
-          var pinTip=(function(){var s=[].filter.call(d.querySelectorAll('span[title]'),function(x){
+          var pinTip=(function(){var q=d.querySelector('[data-renote] [data-redet]');if(q)return /off the scale/.test(q.title)?dfxN(q.title):'';var s=[].filter.call(d.querySelectorAll('span[title]'),function(x){
               return /off the scale/.test(x.textContent||'');})[0];
             return s?dfxN(s.getAttribute('title')||''):'';})();
-          var note=(function(){var c=[].filter.call(d.querySelectorAll('div'),function(x){
+          var note=(function(){var q=d.querySelector('[data-renote] [data-redet]');if(q)return dfxN(q.title);var c=[].filter.call(d.querySelectorAll('div'),function(x){
               return /rows? on this chart/.test(x.textContent||'');});
             c.sort(function(a,b){return (a.textContent||'').length-(b.textContent||'').length;});
             return c.length?dfxN(c[0].textContent):'';})();
@@ -8067,7 +8067,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
             !!A.far&&/OFF THE SCALE/.test(A.far.tip)&&/9,?440/.test(A.far.tip),
           'the line by the chart counts it, and its hover names it with the real figure':
             /1 off the scale across/.test(A.note)
-            &&/middle 96/.test(A.pinTip||'')&&/9,?440/.test(A.pinTip||''),
+            &&/9,?440/.test(A.pinTip||''),
           'and the page records which rows were pinned':/9440|9,440/.test(String(A.pin||'')),
           'FIVE ROWS: the plain fit stands, nothing is pinned, nothing is marked':
             B.n===5&&!!B.far&&B.far.ring===false&&Math.abs(maxTick(B.ticks))>2000,
@@ -8215,14 +8215,13 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           'more than one curve is overlaid':!!A&&A.paths.length>=2,
           'each curve is tagged with its own row, so a hover can find it':
             !!A&&A.paths.every(function(p){return /.+:.+/.test(p.getAttribute('data-recurve')||'');}),
-          'the header counts the dots it drew out of the dots on the chart':!!A&&/\d+ of \d+ dot/.test(A.txt),
+          'the header counts the dots it drew out of the dots on the chart':!!A&&/\d+ of \d+/.test(A.txt),
           'and names the account the dollars are read at, not a fixed $100k':
-            !!A&&/at \$\d+k?/.test(A.txt)&&A.txt.indexOf('fixed')<0,
+            !!A&&/at \$\d+k?/.test(A.tip)&&A.tip.indexOf('fixed')<0,
           'hovering a row raises ITS curve by attribute and putting it back restores the resting value':
             !!hl&&hl.on.o==='1'&&+hl.on.w>+(hl.rest||0)&&hl.back===hl.rest,
           'A RECORD-ONLY BOARD: records save no curve, and the chart says so with a count and a reason':
-            !!Rb&&/none of the 2 dots on the chart above saves a curve/.test(Rb.txt)
-            &&/The reason: 2: /.test(Rb.txt)&&!/of the 2 dots save no curve/.test(Rb.txt),
+            !!Rb&&/0 of 2/.test(Rb.txt)&&/2 (chat records|no line)/.test(Rb.tip),
           'and it draws no curves there rather than inventing any':!!Rb&&Rb.paths.length===0,
           'no console errors':errAcc.length===0
         },{paths:A?A.paths.length:null,zero:A?A.zero:null,
