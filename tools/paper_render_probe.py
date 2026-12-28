@@ -386,6 +386,8 @@ PANEL_TID, PANEL_TID2, PANEL_OTID = 'pt_NOISE_422_probe', 'pt_ORB_1786548600', '
 PANEL_BLUE, PANEL_AMBER = 'pt_NOISE_SBS_V90_1786628400', 'pt_NOISE_SBS_V90_1786635600'
 PANEL_PREFS = {'paperOtherOn': ['NOISE_SBS_V90']}
 PANEL_CASES = []
+# the table's columns, the same on NT8 PAPER and WEBULL PAPER (owner 12-28, board 406)
+TL_HEADS = ['CHART', 'ENTRY DATE', 'EXIT DATE', 'ENTRY (ET)', 'EXIT (ET)', 'ENTRY $', 'EXIT $', 'STRATEGY', 'SIDE', 'SIZE', 'PTS', 'P&L', 'DAY', 'CUM', 'REASON']
 for _vp, _fr in (('laptop', 'fl'), ('phone', 'fp')):
     for _th in ('glass', 'paper', 'mono'):
         PANEL_CASES.append(('panel-%s-%s' % (_vp, _th), {'sub': 'paper2', 'prefs': PANEL_PREFS, 'win': {}, 'frame': _fr, 'theme': _th, 'vp': _vp,
@@ -608,6 +610,8 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
     var _vis=function(c){var b=c.getBoundingClientRect();return b.width>0&&b.height>0;};
     o.tickVis=[].filter.call(fr.querySelectorAll('input[data-pttick]'),_vis).length;
     o.tickAllVis=[].filter.call(fr.querySelectorAll('input[data-pttickall]'),_vis).length;
+    o.tickQuiet=(function(){var t=[].slice.call(fr.querySelectorAll('.p2tk,.p2tl-all'));return {touch:w.matchMedia('(hover:none)').matches,ticked:fr.querySelectorAll('input[data-pttick]:checked').length,
+      n:t.length,drawn:t.filter(function(e){return parseFloat(w.getComputedStyle(e).opacity)>0;}).length};})();
     o.th=[].map.call(fr.querySelectorAll('thead th'),_t1);
     var wr=fr.querySelector('.lg-tl-wrap');o.wrap=wr?{sw:wr.scrollWidth,cw:wr.clientWidth}:null;
     o.empty=_t1(fr.querySelector('.lg-tl-empty'));
@@ -1951,7 +1955,7 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
               if(_click(_S55)){LV.b=_hv();LV.stored=LS1.getItem('el_bka_on_nt8');
                 // board 155: the shadow's own as-if trades in the NT8 trade table - seeded into the per-session cache bkaTradesGet reads (no
                 // Firestore): two closed rows on the leg's days, one open row and one on a day the chart does not count (both left out)
-                var _shr=function(){return [].map.call(d.querySelectorAll('#nt8-tl [data-ptshadow]'),function(e){return {g:e.classList.contains('lg-tl-ghost'),tag:!!e.querySelector('.lgv-shtag'),txt:_t(e)};});};
+                var _shr=function(){return [].map.call(d.querySelectorAll('#nt8-tl [data-ptshadow]'),function(e){return {g:e.classList.contains('lg-tl-ghost'),tag:!!e.querySelector('.lgv-shtag'),op:parseFloat(getComputedStyle(e).opacity),txt:_t(e)};});};
                 var _cnt=function(){var c=d.querySelector('#nt8-tl [data-lgcount]');return c?_t(c):null;};
                 LV.cnt0=_cnt();var _bt0=w._bkaTr;
                 w._bkaTr={OPUS55a:{st:'ok',rows:[{et:eA+'T10:00',xt:eA+'T11:30',d:eA,side:'long',ep:20000,xp:20050,size:1,pnl:1000},
@@ -2192,8 +2196,9 @@ def _set_words(k, label, plp, ids):
     mode = _mode_word(inl and inl.get('variant'), label)
     cell, word = _paper_cell(run, inl.get('cell') if inl else None, mode, (inl or {}).get('how') or '', ids)
     # never '.0' (owner 11-23): set 0 = the strategy file's defaults, printed as the word
-    setw = (word if cell is None else (' defaults' if _num(cell) is not None and _num(cell) <= 0 else '.%s' % cell))
-    return '%s #%s%s %s' % (_fam_word(label or k), run, setw, mode)
+    # owner 12-28 (board 406): the words that say 'nothing special' (raw, defaults) are left out of a ledger name; the full name is its hover
+    setw = (word if cell is None else ('' if _num(cell) is not None and _num(cell) <= 0 else '.%s' % cell))
+    return '%s #%s%s%s' % (_fam_word(label or k), run, setw, '' if mode == 'raw' else ' ' + mode)
 
 
 def _cfg_no(txt):
@@ -2207,6 +2212,11 @@ def _num(v):
         return float(v)
     except (TypeError, ValueError):
         return None
+
+
+def n_ticks_wrong(q):
+    """True when the tick boxes break the rule: all drawn on a touch screen or once one is ticked, else none (the pointer is on no row here)."""
+    return not q.get('n') or q.get('drawn') != (q['n'] if q.get('touch') or q.get('ticked') else 0)
 
 
 def _caveat_fixes(root):
@@ -2459,11 +2469,9 @@ def run(alt_index=None, timeout=300):
         elif leaked:
             fails.append('%s: archived leg(s) %s still in the trades table with SHOW ARCHIVED off'
                          % (nm, ', '.join(sorted(leaked))))
-        # A RED CROSS CLAIMS NinjaTrader REFUSED THE TRADE -- unmakeable for a leg it never runs
-        bad_red = sorted({l for l in (r.get('redNoNt') or []) if l and not _is(l, nt_labels)})
-        if bad_red:
-            fails.append('%s: red NT cross on leg(s) NinjaTrader does not run: %s'
-                         % (nm, ', '.join(bad_red)))
+        # the EL / NT / TV chips left the table for the trade panel (owner 12-28, board 406): the red-cross rule is judged there
+        if r.get('redNoNt'):
+            fails.append('%s: engine chips are back in the trade table: %s' % (nm, sorted(set(r['redNoNt']))))
         # CROWNS: exactly the declared ones, and only those
         drawn = {k for k, v in (r.get('crowned') or {}).items() if v}
         shown = set((r.get('crowned') or {}).keys())
@@ -2499,8 +2507,8 @@ def run(alt_index=None, timeout=300):
         if sorted(x.get('id') for x in _mr) != ['DISC525_hybrid', 'NOISE382_keel']:
             fails.append('paper2 one strategy list: ML legs listed %r, want DISC525_hybrid and NOISE382_keel once each' % ([x.get('id') for x in _mr],))
         for x in _mr:
-            if x.get('grp') != 'book' or x.get('kind') != 'shadow' or x.get('tags') != ['ML'] or x.get('sw') != 'bkasw':
-                fails.append("paper2 one strategy list: the ML leg %s is not a 'shadow' + 'ML' row of the list with its own switch: %r" % (x.get('id'), x))
+            if x.get('grp') != 'book' or x.get('kind') is not None or x.get('tags') != [] or x.get('sw') != 'bkasw':
+                fails.append("paper2 one strategy list: the ML leg %s is not a plain row of the list (no word tag) with its own switch: %r" % (x.get('id'), x))
         if '"NOISE382_keel"' not in str(_ml.get('stored') or ''):
             fails.append('paper2 one strategy list: the ML row switch did not write el_bka_on_nt8 (%r)' % (_ml.get('stored'),))
     if _bka.get('err') or not _bka.get('s0'):
@@ -2538,10 +2546,10 @@ def run(alt_index=None, timeout=300):
         leg0 = {x.get('id'): x for x in (s0.get('legs') or [])}
         for lid, val in (('OPUS55a', '+$750.00'), ('PICK6', '+$300.00')):   # the as-if fixture: +1,000 - 250, and +300
             x = leg0.get(lid) or {}
-            if (x.get('kind'), x.get('grp'), x.get('sw'), x.get('on'), x.get('off'), x.get('tags'), x.get('val')) != ('shadow', 'book', 'bkasw', 'false', True, ['30'], val):
-                fails.append("paper2 book as-if: the %s row is not a dimmed 'shadow' row, switch off, chip 30, %s: %r" % (lid, val, x))
+            if (x.get('kind'), x.get('grp'), x.get('sw'), x.get('on'), x.get('off'), x.get('tags'), x.get('val')) != (None, 'book', 'bkasw', 'false', True, ['30'], val):
+                fails.append("paper2 book as-if: the %s row is not a row without a word tag, switch off, chip 30, %s: %r" % (lid, val, x))
         x = leg0.get('OPUS86a') or {}
-        if x.get('kind') != 'shadow' or x.get('sw') is not None or 'no SPY' not in (x.get('why') or '') or re.search(r'[0-9]', x.get('val') or ''):
+        if x.get('kind') is not None or x.get('sw') is not None or 'no SPY' not in (x.get('why') or '') or re.search(r'[0-9]', x.get('val') or ''):
             fails.append('paper2 book as-if: a leg with no series must have no $, no switch, and its reason in the row (%r)' % (x,))
         # a shadow switched ON: its solid line, the total and the account figures recompute with it (+1,000 - 250), and it is remembered
         sh2 = [q[0] for q in (s2.get('chart', {}).get('sh') or [])]
@@ -2553,8 +2561,8 @@ def run(alt_index=None, timeout=300):
             fails.append('paper2 book as-if: the chart total is not the account + the shadow 750 (%r -> %r, extra what-if lines %r)' % (t0, t2, s2.get('chart', {}).get('wi')))
         if None in (s0.get('hero'), s2.get('hero')) or abs(s2['hero'] - s0['hero'] - 750) > 1 or s2.get('big') == s0.get('big') or s2.get('tiles') == s0.get('tiles'):
             fails.append('paper2 book as-if: OPUS55a on did not move the hero and the tiles by its 750 (%r -> %r, %r -> %r)' % (s0.get('big'), s2.get('big'), s0.get('tiles'), s2.get('tiles')))
-        if s2.get('whatif') is None or round(s2['whatif'] - (t0 or 0), 2) != 750.0 or s0.get('whatif') is not None:
-            fails.append('paper2 book as-if: the total line above the rows reads %r with OPUS55a on (%r with nothing on), want the account + 750 (no line)' % (s2.get('whatif'), s0.get('whatif')))
+        if s2.get('whatif') is not None or s0.get('whatif') is not None:   # owner 12-28 (board 406): one total, in the headline; its label says 'incl. calculated'
+            fails.append('paper2 book as-if: a second total line stands above the rows (%r with OPUS55a on, %r with nothing on)' % (s2.get('whatif'), s0.get('whatif')))
         for k in ('bookNet', 'bookN', 'tradeRows', 'sw', 'grps'):   # the BOOK group and the trade list stay the account
             if s2.get(k) != s0.get(k) or s5.get(k) != s0.get(k):
                 fails.append('paper2 book as-if: a shadow moved the account figure %s (%r -> %r / %r)' % (k, s0.get(k), s2.get(k), s5.get(k)))
@@ -2604,8 +2612,8 @@ def run(alt_index=None, timeout=300):
             if not st or dots.get(lid) != st:
                 fails.append('paper2 shadow colours: the %s row dot %r does not match its line %r' % (lid, dots.get(lid), st))
             e = lgm.get(lid)
-            if not e or e[1] != st or not e[2]:
-                fails.append('paper2 shadow colours: the line key has no %s entry in its colour with a shadow mark: %r' % (lid, e))
+            if not e or e[1] != st or e[2]:
+                fails.append('paper2 shadow colours: the line key has no %s entry in its colour, or it carries a shadow mark again: %r' % (lid, e))
             hr = [x for x in hrows if hnm.get(lid) and x[0] == '%s%s' % (hnm[lid], val)]
             if len(hr) != 1 or hr[0][1] != st:
                 fails.append('paper2 shadow colours: the hover readout has no %s %s in its colour %r (%r)' % (lid, val, st, hov))
@@ -2642,14 +2650,15 @@ def run(alt_index=None, timeout=300):
                 fails.append('paper2 ledger views: the shadow switch is not remembered / moved the bar (%r, stored %r)' % (c, _lv.get('stored')))
             if sorted(c.get('wi') or []) != ['cal', 'stats']:
                 fails.append('paper2 ledger views: a shadow on does not mark the tiles and the calendar (%r)' % (c.get('wi'),))
-            # board 155: the shadow's as-if trades sit in the NT8 trade table while it is on - dimmed, tagged, in contracts (NQ), never counted
+            # board 155, changed by the owner 12-28 (board 406): the calculated trades look like every other row and are counted; the last column says 'calculated'
             shW = _lv.get('shW') or []
-            if len(shW) != 2 or not all(r.get('g') and r.get('tag') for r in shW) or not all(' NQ' in (r.get('txt') or '') for r in shW):
-                fails.append('paper2 board 155: a shadow on must list the 2 closed in-range OPUS55a as-if rows, dimmed with a shadow tag and NQ contracts (%r)' % (shW,))
+            if len(shW) != 2 or any(r.get('g') or r.get('tag') or r.get('op') != 1 for r in shW) or not all('calculated' in (r.get('txt') or '') for r in shW):
+                fails.append("paper2 board 155: a calculated strategy on must list its 2 closed in-range trades as normal rows (not dimmed, no tag) that say 'calculated' (%r)" % (shW,))
             if _lv.get('shL') != []:
                 fails.append('paper2 board 155: with the shadow off its as-if rows are still in the NT8 trade table (%r)' % (_lv.get('shL'),))
-            if _lv.get('cntW') != _lv.get('cnt0') or _lv.get('cntL') != _lv.get('cnt0'):
-                fails.append('paper2 board 155: shadow rows moved the trade count (%r / %r / %r)' % (_lv.get('cnt0'), _lv.get('cntW'), _lv.get('cntL')))
+            _tot = lambda s: int((re.search(r'/\s*([\d,]+) trades', s or '') or [0, '-1'])[1].replace(',', ''))
+            if _tot(_lv.get('cntW')) != _tot(_lv.get('cnt0')) + 2 or '2 calculated' not in (_lv.get('cntW') or '') or _lv.get('cntL') != _lv.get('cnt0'):
+                fails.append("paper2 board 155: the trade count must take the 2 calculated trades in, say '2 calculated', and drop them with the switch (%r / %r / %r)" % (_lv.get('cnt0'), _lv.get('cntW'), _lv.get('cntL')))
             # ledgerfix5 D/E: RISK 1 % sizes the shadow's as-if trade with a risk_usd like a live trade; the one without stays 'fixed (no stop)'
             sR, sF, sN = _lv.get('shR') or {}, _lv.get('shF') or [], _lv.get('shN') or {}
             u0 = (sR.get('tU') or {}).get('0')
@@ -2977,8 +2986,8 @@ def run(alt_index=None, timeout=300):
             # net-equity rule ('in the number above') is the figure's title, not a printed clause
             if not (und.startswith('unrealized ') or und == ''):
                 fails.append("%s: the line under the big number reads %r, want 'unrealized -$X · N open' or nothing (no 'flat' word)" % (nm, und))
-            if und.startswith('unrealized ') and not re.search(r'· \d+ open$', und):
-                fails.append("%s: the open line %r does not end '· N open' (LEDGER UI r2 item 6)" % (nm, und))
+            if und.startswith('unrealized ') and not re.search(r'\$[\d.,]+[kM]?$', und):   # the count of open trades stands on the list's OPEN group
+                fails.append('%s: the open line %r does not end in its figure' % (nm, und))
         if h.get('openInRange'):
             fails.append('%s: the range line still names the open trades (they moved to the line under the big number)' % nm)
         rng = (h.get('range') or '').replace('\n', ' ')
@@ -3693,7 +3702,11 @@ def run(alt_index=None, timeout=300):
         over = [x['id'] for x in (tl.get('rows') or []) if x.get('pnlOver')]
         if over:
             fails.append('%s: the money overflows its cell on %d row(s) and runs into the next column: %s' % (nm, len(over), over[:3]))
-        # one tick box on every row, visible at every width (a phone included), and one tick for every row shown
+        # one tick box on every row, with its place kept at every width (a phone included), and one tick for every row shown. Owner 12-28 (board 406): the
+        # boxes are DRAWN only on the row under the pointer or once one is ticked (a touch screen always draws them); nothing is ticked in these cases
+        tq = tl.get('tickQuiet') or {}
+        if n_ticks_wrong(tq):
+            fails.append('%s: the tick boxes are not quiet at rest (%r)' % (nm, tq))
         n_dom = len(tl.get('rows') or [])
         if tl.get('tickN') != n_dom or tl.get('tickVis') != n_dom:
             fails.append('%s: %s tick boxes and %s visible for %d rows - every row needs a visible one' % (nm, tl.get('tickN'), tl.get('tickVis'), n_dom))
@@ -3780,15 +3793,12 @@ def run(alt_index=None, timeout=300):
             order = [x['id'] for x in dom if not x.get('open')]
             if len(order) != len(exp_closed):
                 fails.append('%s: %d rows drawn, expected %d closed rows' % (nm, len(order), len(exp_closed)))
-        # the hold time reads in minutes and hours (the runner writes epoch SECONDS), TABLE only
+        # owner 12-28 (board 406): hold, slip and the difference to NinjaTrader left the table (the trade panel has them, judged by _numbers_ok);
+        # both paper ledgers show the same columns in the same order
         if tl.get('mode') == 'table':
-            for t in exp_closed:
-                y = next((z for z in dom if z['id'] == t['id']), None)
-                if y is None:
-                    continue
-                want = _dur_text((t.get('exitTime') or 0) - (t.get('entryTime') or 0))
-                if y.get('hold') != want:
-                    fails.append('%s: the row %s hold reads %r, expected %r from the fixture times' % (nm, t['id'], y.get('hold'), want))
+            th = [re.sub(r'(?<=\(ET\)).*$', '', re.sub(r'[^A-Z&$() ]', '', x or '')).strip() for x in (tl.get('th') or [])]   # the time heading ends in its sort word (ENTRY / EXIT)
+            if th != TL_HEADS:
+                fails.append('%s: the table header reads %r, expected %r' % (nm, th, TL_HEADS))
         return rows
 
     cap_trades = _cap_trades(fixture)
@@ -4398,6 +4408,11 @@ def run(alt_index=None, timeout=300):
             if not (orow.get('when') or '').endswith('ET ' + chr(0x2192) + ' open'):
                 fails.append('%s: the panel of the open trade should read its times as entry ET -> open (%r)' % (tag, orow.get('when')))
             rmo = _numbers_ok(tag, orow, P['otid'], 'the OPEN NOW row')
+            # A RED CROSS CLAIMS NinjaTrader REFUSED THE TRADE -- unmakeable for a leg it never runs (this trade's leg is one)
+            if (defs.get(FT[P['otid']].get('leg')) or {}).get('nt'):
+                fails.append('%s: the red-cross case needs a leg NinjaTrader does not run, %s is one it runs' % (tag, FT[P['otid']].get('leg')))
+            if any(c.startswith('NT') and chr(0x2717) in c for c in (orow.get('chips') or [])):
+                fails.append('%s: red NT cross on leg(s) NinjaTrader does not run: %s' % (tag, FT[P['otid']].get('leg')))
             if (rmo.get('Cum $') or (None,))[0] != '—':
                 fails.append('%s: the open trade has a CUM (%r): it is in no total yet' % (tag, rmo.get('Cum $')))
         # -- a strategy outside the book (NOT BOOK) with the chip variants NT approx and NT cross: the same three chips, no hue in MONO
@@ -5625,8 +5640,8 @@ MUTANTS = [
      'the LONG chip filters nothing',
      'the LONG chip lists'),
     ('tickbox-missing',
-     'const tick=r=>r._shRow?',
-     "const tick=r=>true?'':r._shRow?",
+     'const tick=r=>(r._shRow&&!hasC.has(r.id))?',
+     "const tick=r=>true?'':(r._shRow&&!hasC.has(r.id))?",
      'the rows carry no tick box',
      'tick boxes'),
     ('tickall-missing',
@@ -5653,12 +5668,17 @@ MUTANTS = [
      'durationSecs:(a>0&&b>=a)?(b-a):null,_raw:t,',
      'durationSecs:(a>0&&b>=a)?(b-a)*1000:null,_raw:t,',
      'the hold time is handed to the shared reader in milliseconds, not seconds',
-     'hold reads'),
-    ('hold-time-zero-minutes',
-     'td:r=>X(durStr(r))}',
-     "td:r=>X(Math.floor((r.durationSecs||0)/60000)+'m')}",
-     'the hold time divides seconds by 60000 and reads 0m again',
-     'hold reads'),
+     'numbers row Hold reads'),
+    ('ticks-always-drawn',
+     '.p2tk,.p2tl-all{opacity:0}',
+     '.p2tk,.p2tl-all{opacity:1}',
+     'the tick boxes stand on every row again, whether one is ticked or not',
+     'not quiet at rest'),
+    ('calculated-rows-dimmed-again',
+     "'<tr data-lgtrade=\"'+tid(t)+'\"'+",
+     "'<tr data-lgtrade=\"'+tid(t)+'\"'+(String(tid(t)).indexOf('SH|')===0?' style=\"opacity:.5\"':'')+",
+     'the calculated trades are greyed out again',
+     'paper2 board 155'),
     ('phone-list-too-low',
      '.p2tlbox{margin-top:-2px;',
      '.p2tlbox{margin-top:900px;',
@@ -5724,8 +5744,8 @@ MUTANTS = [
      'a calendar tap on a day older than the list reaches nothing',
      'cap: tapping the older day'),
     ('row-click-lost',
-     'return;window._ptRowId=id;window._ntPanelId=id;syncPanel();}});',
-     'return;window._ntPanelId=id;syncPanel();}});',
+     'return;}window._ptRowId=id;window._ntPanelId=id;syncPanel();}});',
+     'return;}window._ntPanelId=id;syncPanel();}});',
      'a row click no longer records the trade id',
      'a row click must record its trade id'),
     ('search-focus-lost',
@@ -5866,8 +5886,8 @@ MUTANTS = [
      'the day headers read'),
     # LEDGER step 9: the NT8 trade panel
     ('nt8-panel-missing',
-     'return;window._ptRowId=id;window._ntPanelId=id;syncPanel();}});',
-     'return;window._ptRowId=id;}});',
+     'return;}window._ptRowId=id;window._ntPanelId=id;syncPanel();}});',
+     'return;}window._ptRowId=id;}});',
      'a click on a trade row no longer opens the trade panel on NT8 (the id is still recorded)',
      'did not open the NT8 trade panel'),
     ('nt8-panel-takes-room-closed',
@@ -5986,8 +6006,8 @@ MUTANTS = [
      'the EL / NT / TV chips in the panel keep their fixed blue and amber, so MONO is no longer hue-free',
      'in MONO the panel of the'),
     ('nt8-gallery-bars-by-position',
-     'm.display.forEach(r=>{if(!r._shRow)crow.push(crowOf(r,pno(r)));});',
-     "m.display.forEach((r,i)=>{if(!r._shRow)crow.push(crowOf(r,'P'+i));});",
+     'm.display.forEach(r=>{const x=crowOf(r,pno(r));',
+     "m.display.forEach((r,i)=>{const x=crowOf(r,'P'+i);",
      'the chart rows (CHART pill, gallery, viewer) key their bars by the place in the list, so after a chip, a search or a sort the chart draws another trade',
      'drew the bars of another trade'),
     ('nt8-chart-pill-bars-by-position',

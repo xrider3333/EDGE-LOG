@@ -381,8 +381,8 @@ JUMP_DAY = '2026-09-30'
 SECTION_ORDER = ['hero', 'status', 'stats', 'chart', 'pills', 'cal', 'more', 'acct', 'missed', 'deps', 'ai', 'journal', 'list']
 # owner 11-17 (3rd pass): the markup puts the main column (chart, pills, calendar, More stats) first, then the LEFT sidebar (hero, status,
 # the tiles, accounts), then the rest; on a phone CSS order shows SECTION_ORDER top to bottom (judged on the tops by _stacked)
-SECTION_ORDER_DOM = ['chart', 'pills', 'cal', 'hero', 'status', 'stats', 'acct', 'more', 'missed', 'deps', 'ai', 'journal', 'list']
-SIDE_KEYS = ('hero', 'status', 'stats', 'acct', 'more', 'missed', 'deps', 'ai', 'journal')   # owner 11-17 4th pass: the folds sit in the sidebar
+SECTION_ORDER_DOM = ['stats', 'chart', 'pills', 'cal', 'hero', 'status', 'acct', 'more', 'missed', 'deps', 'ai', 'journal', 'list']
+SIDE_KEYS = ('hero', 'status', 'acct', 'more', 'missed', 'deps', 'ai', 'journal')   # owner 11-17 4th pass: the folds sit in the sidebar
 # LEDGER step 12: the shared page frame - the panel width, the frame's max width, the window width from which the list is a right-hand panel
 FRAME_MAX_W = 'none'   # owner 11-17: REAL uses the whole width
 FRAME_SIDE_FROM = 1100
@@ -515,8 +515,8 @@ MUTANTS = [
      'stroke-width="1.2">',
      'the monthly goal level is drawn as a solid line, like the curve or a grid line, instead of dashed'),
     ('goal-words-rewrapped',
-     'key:\'<div id="hm-goal">\'+_hmGoalHtml()+\'</div>\',',
-     'key:\'<div id="hm-goal2">\'+_hmGoalHtml()+\'</div>\',',
+     '+\'<div id="hm-goal">\'+_hmGoalHtml()+\'</div></div>\',',
+     '+\'<div id="hm-goal2">\'+_hmGoalHtml()+\'</div></div>\',',
      'the month goal words line is drawn outside #hm-goal, so the hero redraw (getElementById hm-goal, null-guarded) never refreshes it'),
     # LEDGER improvement 7 (2026-10-12): the NT8 book day on REAL
     ('bookday-gone',
@@ -529,13 +529,13 @@ MUTANTS = [
      'the NT8 book day line ignores the Settings switch that hides it'),
     # LEDGER improvements 10 + 12 (2026-10-12): fees by month, the CSV export
     ('fees-group-gone',
-     '_hmMissedGroup(),_hmFeesGroup(rangeTrades));',
-     '_hmMissedGroup());',
+     '_hmMissedGroup(),_hmFeesGroup(rangeTrades),',
+     '_hmMissedGroup(),',
      'the fees by month group is gone from More stats'),
     # LEDGER improvements 4 + 11 (2026-10-12): the time of day strip and the missed trades group
     ('tod-gone',
-     'open:homeCalOpen,after:_hmTodStripHtml(rangeTrades)});',
-     'open:homeCalOpen});',
+     "tod?[{title:'Time of day',",
+     "false?[{title:'Time of day',",
      'the time of day strip is gone from under the calendar'),
     ('tod-slot-shifted',
      'const i=Math.floor((_ledgerHm(t.entryTime)-34200)/1800),v=+t.pnl||0;',
@@ -610,16 +610,16 @@ MUTANTS = [
      'under MONO the tilt chips keep their amber hue'),
     # the full TRADE CANDLES viewer: since row 75 step 2 a REAL trade opens the SHARED Lightweight Charts viewer (window.lwTradeChart)
     ('viewer-real-not-routed',
-     "if(x&&x._rbars&&window.lwTradeChart&&!window._lwOldChart&&!/[?&]oldchart=1/.test(location.search))return window._lwOpenReal(x,glyphEl,ctx);",
+     "if(x&&x._rbars&&window.lwTradeChart&&!window._lwOldChart&&!/[?&]oldchart=2/.test(location.search))return window._lwOpenReal(x,glyphEl,ctx);",
      "",
      'a REAL trade opens the old SVG candle viewer again instead of the shared chart'),
     ('viewer-real-bars-dropped',
-     "if(q._ep==null&&rb.entry_idx!=null)q._ep=rb.bars[rb.entry_idx].o;return {days:window._lwSplitDays(rb.bars,null)};}",
-     "if(q._ep==null&&rb.entry_idx!=null)q._ep=rb.bars[rb.entry_idx].o;return {days:{}};}",
+     'return {days:window._lwSplitDays(rb.bars,null),days10:',
+     'return {days:{},days10:',
      'the shared chart gets no bars from the trade doc (it would ask the PC for every real trade, or draw nothing)'),
     ('viewer-real-words-lost',
-     "return (q._missed?'should have traded':'your trade')+' ('+String(T.symbol||inst0).toUpperCase()+' futures'",
-     "return ''+' ('+String(T.symbol||inst0).toUpperCase()+' futures'",
+     "return (q._missed?'should have traded':'your trade')+",
+     "return ''+",
      "the shared chart's header no longer says it is your trade (size, fees)"),
     ('viewer-real-asks-pc-first',
      "if(rb&&Array.isArray(rb.bars)&&rb.bars.length){if(q._ep==null&&rb.entry_idx!=null)q._ep=rb.bars[rb.entry_idx].o;",
@@ -646,8 +646,8 @@ MUTANTS = [
      "if(z==='out')zoomAt(1.6,0.5,_hmProbeNoSuchHelper());else if(z==='in')zoomAt(1/1.6,0.5);else if(z==='trade')setV(tradeV[0],tradeV[1]);",
      'the chart\'s zoom-out button throws when clicked'),
     ('drawdown-negative',
-     "tile('maxdd','Max drawdown',s?ledgerMoney(s.maxDD):'--'",
-     "tile('maxdd','Max drawdown',s?ledgerMoney(-s.maxDD):'--'",
+     "+tile('maxdd','Max drawdown',s?elMoney(s.maxDD):'--','')",
+     "+tile('maxdd','Max drawdown',s?elMoney(-s.maxDD):'--','')",
      'the shared stats strip prints max drawdown as a negative number again'),
     ('calendar-jump-lost',
      '<div class="lg-tl-day" data-lgday="\'+ds+\'"\'+dA(ds,ts)+\'>\'+dayHd(ds,ts)',
@@ -659,12 +659,12 @@ MUTANTS = [
      'a chart-size rule reaches the legend swatches again, so each legend name is a block the height of the chart'),
     # the clean-up of v73.1125: ?oldboards=1 and the previous board are gone, and nothing of them may come back
     ('oldflag-changes-the-board',
-     "return ledgerFrameHtml({id:'hm',cls:'hm-wrap lg-flow',",
-     "return ledgerFrameHtml({id:'hm',cls:'hm-wrap'+(location.search.indexOf('old'+'boards=1')>=0?'':' lg-flow'),",
+     "return ledgerFrameHtml({id:'hm',cls:'hm-wrap lg-flow lg-paper hm-top-2col hm-lside lg-uni',",
+     "return ledgerFrameHtml({id:'hm',cls:'hm-wrap'+(location.search.indexOf('old'+'boards=1')>=0?'':' lg-flow')+' lg-paper hm-top-2col hm-lside lg-uni',",
      '?oldboards=1 changes the board again: the page behind the flag is not the plain page'),
     ('old-marker-back-in-page',
-     "rest:pick(_HM_PAGE_ORDER.slice(ai+1))});",
-     "rest:pick(_HM_PAGE_ORDER.slice(ai+1))+'<div id=\"hm-'+'sheet\"></div>'});",
+     "side:pick(SIDE),rest:pick(['list'])});",
+     'side:pick(SIDE),rest:pick([\'list\'])+\'<div id="hm-\'+\'sheet"></div>\'});',
      'a piece of the removed previous trade sheet (#hm-sheet) is back in the page'),
     ('removed-flag-defined-again',
      "const LEDGER_RANGES=['TODAY','1W','1M','3M','YTD','ALL'];",
@@ -675,13 +675,13 @@ MUTANTS = [
      "if(k===null)setBroker(k);",
      'tapping an account row in the list no longer scopes the board'),
     ('phone-overflow',
-     "return ledgerFrameHtml({id:'hm',cls:'hm-wrap lg-flow',",
-     "return ledgerFrameHtml({id:'hm',cls:'hm-wrap lg-flow\" style=\"min-width:640px',",
+     "return ledgerFrameHtml({id:'hm',cls:'hm-wrap lg-flow lg-paper hm-top-2col hm-lside lg-uni',",
+     'return ledgerFrameHtml({id:\'hm\',cls:\'hm-wrap lg-flow lg-paper hm-top-2col hm-lside lg-uni" style="min-width:640px\',',
      'HOME is wider than a phone and the page scrolls sideways'),
     # LEDGER step 8: the shared trade list frame
     ('frame-day-net-unsigned',
-     "+(n?'<span class=\"lg-tl-daymeta\">'+n+' trade'+(n===1?'':'s')+'</span><span class=\"lg-tl-daynet '+ledgerPnlCls(net)+'\">'+ledgerSigned(net)+'</span>':'')",
-     "+(n?'<span class=\"lg-tl-daymeta\">'+n+' trade'+(n===1?'':'s')+'</span><span class=\"lg-tl-daynet '+ledgerPnlCls(net)+'\">'+ledgerMoney(net)+'</span>':'')",
+     "+(n?'<span class=\"lg-tl-daymeta\">'+n+' trade'+(n===1?'':'s')+caW(caN(list))+'</span><span class=\"lg-tl-daynet '+ledgerPnlCls(net)+'\">'+ledgerSigned(net)+'</span>':'')",
+     "+(n?'<span class=\"lg-tl-daymeta\">'+n+' trade'+(n===1?'':'s')+caW(caN(list))+'</span><span class=\"lg-tl-daynet '+ledgerPnlCls(net)+'\">'+ledgerMoney(net)+'</span>':'')",
      'a day header prints its net without a sign, so MONO cannot tell a good day from a bad one'),
     ('wins-chip-counts-flat',
      "if(chip==='WINS')return p>0;",
@@ -704,8 +704,8 @@ MUTANTS = [
      "homeAiOpen=localStorage.getItem('el_lg_ai_real')!=='0'",
      'the AI ASSESSMENT box is open again and fills the top of the page'),
     ('grade-edit-lost',
-     'const field=sel.dataset.hmfield,id=sel.dataset.hmid,val=sel.value;',
-     "const field=sel.dataset.hmfield,id=sel.dataset.hmid,val=sel.value+'x';",
+     "throw new Error('not connected');await updateTrade(id,{[field]:val});",
+     "throw new Error('not connected');await updateTrade(id,{[field]:val+'x'});",
      'the inline grade select saves the wrong value'),
     ('table-edit-cell-dead',
      "td.onclick=(e)=>{e.stopPropagation();openEditModal(td.dataset.hmedit);};",
@@ -802,16 +802,16 @@ MUTANTS = [
      'the SIMPLE table brings its # and PTS columns back too early, so it scrolls inside its own box at 975 px'),
     # LEDGER step 11: one page order, the own sections as closed folds with a one-line summary, one set of breakpoints
     ('section-order-wrong',
-     "const _HM_PAGE_ORDER=LEDGER_PAPER_TOP_ORDER.concat(['acct','list','missed','deps','ai','journal']);",
-     "const _HM_PAGE_ORDER=LEDGER_PAPER_TOP_ORDER.concat(['acct','ai','list','missed','deps','journal']);",
-     'the AI ASSESSMENT fold sits above the trade list again, so the page sections are no longer in the fixed order'),
+     "const SIDE=['hero','status','acct','more','missed','deps','ai','journal'];",
+     "const SIDE=['hero','status','acct','more','ai','missed','deps','journal'];",
+     'the AI ASSESSMENT fold sits above SHOULD HAVE TRADED and DEPOSITS, so the page sections are no longer in the fixed order'),
     ('pills-under-chart',
      "const LEDGER_PAPER_TOP_ORDER=['hero','status','stats','pills','chart','cal','more'];",
      "const LEDGER_PAPER_TOP_ORDER=['hero','status','stats','chart','pills','cal','more'];",
      'the range pills are under the chart again instead of between the tiles and the chart'),
     ('own-section-removed',
-     "const _HM_PAGE_ORDER=LEDGER_PAPER_TOP_ORDER.concat(['acct','list','missed','deps','ai','journal']);",
-     "const _HM_PAGE_ORDER=LEDGER_PAPER_TOP_ORDER.concat(['acct','list','missed','ai','journal']);",
+     "const SIDE=['hero','status','acct','more','missed','deps','ai','journal'];",
+     "S.deps='';const SIDE=['hero','status','acct','more','missed','deps','ai','journal'];",
      'the DEPOSITS section is gone from the page - an own section was removed instead of folded'),
     ('fold-summary-empty',
      'data-hmsum="\'+k+\'">\'+sum+\'</span>',
@@ -863,8 +863,8 @@ MUTANTS = [
      '  .hm-paste-row .hm-paste-next{display:none}.hm-pastebar{display:none}',
      'the PASTE row is hidden on a phone'),
     ('paste-note-not-shown',
-     "${_hmToolsHtml()}${msg?'<div class=\"hm-paste-msgrow\">'+msg+'</div>':''}</div>`;",
-     "${_hmToolsHtml()}${''}</div>`;",
+     '${msg?\'<div class="hm-paste-msgrow">\'+msg+\'</div>\':\'\'}</div>`;',
+     "${''}</div>`;",
      'the paste note (UNDO, MOVE), the FILE ON / HOLD question and the held link are never shown under the PASTE box'),
     ('paste-question-dropped',
      "  renderApp();   // the question (FILE ON, HOLD ...) shows right under the PASTE row",
@@ -917,8 +917,8 @@ MUTANTS = [
      'a tap on the phone account line does not open the account list'),
     # LEDGER step 12: ONE PAGE FRAME
     ('list-not-in-side-panel',
-     "top:pick(_HM_PAGE_ORDER.slice(0,ai)),side:S.acct,rest:pick(_HM_PAGE_ORDER.slice(ai+1))});",
-     "top:pick(_HM_PAGE_ORDER.slice(0,ai))+S.acct,side:'',rest:pick(_HM_PAGE_ORDER.slice(ai+1))});",
+     "side:pick(SIDE),rest:pick(['list'])});",
+     "side:pick(SIDE.filter(k=>k!=='acct')),rest:S.acct+pick(['list'])});",
      'the accounts list is back inside the main column: no right-hand panel on a laptop'),
     ('frame-two-columns-everywhere',
      ".lg-frame{max-width:1320px;margin:0 auto;box-sizing:border-box}",
@@ -966,16 +966,16 @@ MUTANTS = [
      'FUTURES | STOCKS are gone from REAL\'s filter row'),
     # REAL's trade list controls (owner 2026-10-11): the view switches in ONE group in row 1, every filter in row 2
     ('view-group-split',
-     "viewX:_hmViewSegHtml(),findX:_hmKindChipsHtml()",
-     "slot:_hmViewSegHtml(),findX:_hmKindChipsHtml()",
+     'viewX:_hmViewSegHtml(),acts:',
+     'slot:_hmViewSegHtml(),acts:',
      'SIMPLE | FULL (BY TRADE | BY DAY on the LIST) is split from LIST | TABLE again, on a row of its own under the filters'),
     ('filters-split',
-     "viewX:_hmViewSegHtml(),findX:_hmKindChipsHtml()",
-     "viewX:_hmViewSegHtml(),slot:_hmKindChipsHtml()",
+     "showX:[{k:'FUTURES',label:'FUTURES'},{k:'STOCKS',label:'STOCKS'}],",
+     'slot:\'<button type="button" class="lg-pill" data-lgchip="FUTURES">FUTURES</button><button type="button" class="lg-pill" data-lgchip="STOCKS">STOCKS</button>\',',
      'FUTURES | STOCKS left the filter row for a row of their own, so the filters are in two spots again'),
     ('mode-toggle-off-chart-foot',
-     "        x:'<div class=\"hm-mode\" id=\"hm-mode-toggle\">",
-     "        y:'<div class=\"hm-mode\" id=\"hm-mode-toggle\">",
+     "popCls:'hm-mode',popId:'hm-mode-toggle',",
+     "popCls:'hm-mode',popId:'hm-mode-toggle-gone',",
      'the EQUITY | P&L switch is gone from the chart foot'),
     # keeps-checklist audit (2026-10-07): real controls on the board that no check would have noticed breaking
     ('acct-pct-infinity',
@@ -1138,12 +1138,12 @@ var KIT=__KIT__, CASES=__CASES__, INTER=__INTER__, VP=__VP__, DATA=__DATA__, BAR
     var pl=parseFloat(pcs.paddingLeft)||0,pr=parseFloat(pcs.paddingRight)||0;
     o.gapL=Math.round(fb.left-pb.left-pl);o.gapR=Math.round(pb.right-pr-fb.right);o.room=Math.round(pb.width-pl-pr);
     var kid=function(a){return Array.prototype.filter.call(f.children,function(e){return e.hasAttribute(a);})[0]||null;};
-    var top=kid('data-lgframe-top'),side=kid('data-lgframe-side'),rest=kid('data-lgframe-rest');
+    var top=kid('data-lgframe-top'),side=kid('data-lgframe-side'),rest=kid('data-lgframe-rest'),kpi=kid('data-lgframe-kpis');
     var R=function(e){if(!e)return null;var b=e.getBoundingClientRect();return {l:Math.round(b.left-fb.left),r:Math.round(b.right-fb.left),t:Math.round(b.top-fb.top),b:Math.round(b.bottom-fb.top),w:Math.round(b.width),h:Math.round(b.height)};};
-    o.top=R(top);o.side=R(side);o.rest=R(rest);
+    o.kpi=R(kpi);o.top=R(top);o.side=R(side);o.rest=R(rest);
     var acct=d.querySelector('[data-hmsec="acct"]'),lst=d.querySelector('[data-hmsec="list"]'),hero=d.querySelector('[data-hmsec="hero"]');
     o.acctInSide=!!(acct&&side&&side.contains(acct));o.listInRest=!!(lst&&rest&&rest.contains(lst));o.heroInTop=!!(hero&&top&&top.contains(hero));o.heroInSide=!!(hero&&side&&side.contains(hero));
-    o.acct=R(acct);o.list=R(lst);o.hero=R(hero);
+    o.acct=R(acct);o.cal=R(d.querySelector('[data-hmsec="cal"]'));o.list=R(lst);o.hero=R(hero);
     var lhd=d.querySelector('[data-lglist="hm"] .lg-list-hd');o.listHd=R(lhd);
     var hl=d.getElementById('hm-hero-label');o.heroLabel=R(hl);
     var st=d.querySelector('[data-lgstatus="hm"]');
@@ -1626,6 +1626,10 @@ var KIT=__KIT__, CASES=__CASES__, INTER=__INTER__, VP=__VP__, DATA=__DATA__, BAR
       st.row=!!row;if(!row)return;
       var rb=null;try{rb=await w._rtBarsForTrade(row,'1m');}catch(e){}
       if(rb&&rb.bars&&rb.bars.length){var lo=null,hi=null;rb.bars.forEach(function(b){if(lo==null||b.l<lo)lo=b.l;if(hi==null||b.h>hi)hi=b.h;});st.want=[lo,hi];}
+      var mc0=w._mcTrade;st.mcHas=typeof mc0==='function';st.mc=[];
+      w._mcTrade=function(s){st.mc.push(String((s&&s.trade&&s.trade._tid)||''));return true;};
+      w._openTradeCandles(row,null,{B:{},all:function(){return [row];},order:function(){return [row];}});await sleep(40);st.mcLw=!!q('[data-lwchart]');
+      w._mcTrade=null;
       var reads0=w.__probeBarReads||0;
       w._openTradeCandles(row,null,{B:{},all:function(){return [row];},order:function(){return [row];}});
       var lw=null,k;for(k=0;k<60&&!(lw&&lw.range);k++){await sleep(50);lw=(w._lwState&&q('[data-lwchart]'))?w._lwState():null;}
@@ -1659,7 +1663,7 @@ var KIT=__KIT__, CASES=__CASES__, INTER=__INTER__, VP=__VP__, DATA=__DATA__, BAR
         var l2=null;for(k=0;k<80;k++){await sleep(50);l2=(w._lwState&&q('[data-lwchart]'))?w._lwState():null;if(l2&&l2.no==='RT:probe_'+kind&&l2.range&&!/^loading/.test(l2.why10||''))break;}
         st.no10[kind]={tf:l2?l2.tf:null,want:l2?l2.tfWant:null,has10:l2?l2.has10:null,why:l2?l2.why10:null,b10:tfb('10s')};
         try{if(w._lwClose)w._lwClose();}catch(e){}await sleep(40);}
-      w._rtBarsSource=src0;
+      w._rtBarsSource=src0;w._mcTrade=mc0;
     });
     // 3. a SHOULD HAVE TRADED entry's panel
     await step(res,'missedPanel',async function(st){
@@ -1808,7 +1812,7 @@ var KIT=__KIT__, CASES=__CASES__, INTER=__INTER__, VP=__VP__, DATA=__DATA__, BAR
       await sleep(40);
       w.eval('window.__probeData.length=0;');
       var sel=q('select[data-hmfield="grade"][data-hmid="probe_t1"]');st.gradeSel=!!sel;
-      if(sel){sel.value='A';sel.dispatchEvent(new Event('change',{bubbles:true}));await sleep(80);}
+      if(sel){sel.dispatchEvent(new Event('focus'));st.gradeOpts=[].map.call(sel.options,function(o){return o.text;}).join(',');sel.value='A';sel.dispatchEvent(new Event('change',{bubbles:true}));await sleep(80);}
       var ni=q('input[data-field="notes"][data-id="probe_t1"]');st.noteInput=!!ni;
       if(ni){ni.value='probe note edit';ni.dispatchEvent(new Event('blur'));await sleep(80);}
       st.data=JSON.parse(w.eval('JSON.stringify(window.__probeData)'));
@@ -3897,17 +3901,18 @@ def _judge_frame(tag, fr, px, fails):
         elif acct:
             if acct.get('r', 0) > top['l'] - 16:
                 fails.append('%s: the accounts panel ends at %spx, not to the LEFT of the main column (which starts at %spx)' % (tag, acct.get('r'), top['l']))
-            if abs((side.get('t') or 0) - (top.get('t') or 0)) > 2:
-                fails.append('%s: the accounts panel starts %spx down, the top block %spx - they must start level' % (tag, side.get('t'), top.get('t')))
+            kp = fr.get('kpi') or top   # board 198: the row of four tiles is the top of the main column
+            if abs((side.get('t') or 0) - (kp.get('t') or 0)) > 2:
+                fails.append('%s: the accounts panel starts %spx down, the row of tiles %spx - they must start level' % (tag, side.get('t'), kp.get('t')))
             if px < SIDE_LOCK_FROM and lst and lst.get('w', 0) < (top.get('r') or 0) - (side.get('l') or 0) - 2:
                 fails.append('%s: the trade list is %spx wide - it must run the full width under the sidebar and the main column (%spx)'
                              % (tag, lst.get('w'), (top.get('r') or 0) - (side.get('l') or 0)))
     else:
         if fr.get('grid'):
             fails.append('%s: at %d px the frame still has two columns - under %d px the accounts list sits under the calendar' % (tag, px, FRAME_SIDE_FROM))
-        elif acct and top and acct.get('h', 0) > 0 and (acct.get('t', 0) < top['b'] - 1 or (lst and lst.get('t', 0) < acct.get('b', 0) - 1)):
-            fails.append('%s: under %d px the accounts list is not between the calendar (top block ends at %spx) and the trade list (%spx); it '
-                         'runs %s-%spx' % (tag, FRAME_SIDE_FROM, top['b'], lst.get('t'), acct.get('t'), acct.get('b')))
+        elif acct and top and acct.get('h', 0) > 0 and (acct.get('t', 0) < (fr.get('cal') or top)['b'] - 1 or (lst and lst.get('t', 0) < acct.get('b', 0) - 1)):
+            fails.append('%s: under %d px the accounts list is not between the calendar (ends at %spx) and the trade list (%spx); it '
+                         'runs %s-%spx' % (tag, FRAME_SIDE_FROM, (fr.get('cal') or top)['b'], lst.get('t'), acct.get('t'), acct.get('b')))
 
 
 def _judge_controls(tag, c, px, fails):
@@ -4743,8 +4748,11 @@ def _judge(data, data_obj):
             fails.append('%s candle viewer: %s' % (tag, _first(vw['threw'])))
         elif not vw.get('row'):
             fails.append('%s: no candle row for %s, so the full viewer could not be opened' % (tag, I['tid']))
+        elif not vw.get('mcHas') or vw.get('mc') != [str(I['tid'])] or vw.get('mcLw'):
+            fails.append('%s: a REAL trade does not open the chart platform with its own trade (there %s, asked for %r, single-trade viewer drawn as well %s)'
+                         % (tag, vw.get('mcHas'), vw.get('mc'), vw.get('mcLw')))
         elif not vw.get('lw'):
-            fails.append('%s: the full candle viewer is not the shared chart ([data-lwchart] missing; old viewer open=%s)'
+            fails.append('%s: without the chart platform the candle viewer is not the shared chart ([data-lwchart] missing; old viewer open=%s)'
                          % (tag, vw.get('old')))
         else:
             if vw.get('old'):
@@ -5002,6 +5010,8 @@ def _judge(data, data_obj):
                              % (tag, ed.get('gradeSel'), ed.get('noteInput')))
             else:
                 wr = ed.get('data') or []
+                if ed.get('gradeOpts') != '\u2014,A+,A,B,C,D,F':
+                    fails.append('%s: the TABLE grade select does not offer the whole list once it is used (%r)' % (tag, ed.get('gradeOpts')))
                 g = [x for x in wr if x.get('id') == 'probe_t1' and 'grade' in (x.get('d') or {})]
                 n = [x for x in wr if x.get('id') == 'probe_t1' and 'notes' in (x.get('d') or {})]
                 if not g or g[-1]['d']['grade'] != 'A':
