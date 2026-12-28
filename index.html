@@ -2964,6 +2964,7 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 [data-rexp] .rx-morewrap.rx-chg>.rx-morebtn i:not(#z):not(#y):not(#x){display:inline;width:auto;height:auto;border-radius:0;background:none;font-style:normal;color:var(--text)!important}
 [data-rexp] .rx-hd1.rx-hd2 .rx-tblctl>.rx-grp:not(#z):not(#y){padding-left:8px}[data-rexp] .rx-hd1.rx-hd2 .rx-tblctl>.rx-grp>.rx-dd:not(#z):not(#y):not(#x){padding:0 8px 0 5px!important}
 [data-rexp] .rx-hd1.rx-hd2 .rx-tblctl>.rx-morewrap>.rx-morebtn:not(#z):not(#y):not(#x){padding:0 8px!important}[data-rexp] .rx-hd1.rx-hd2>.rx-infow>.rx-morebtn:not(#z):not(#y):not(#x),[data-rexp] .rx-hd1.rx-hd2>.rx-xpb:not(#z){width:28px}
+[data-rexp] .rx-hd1.rx-hd2 .rx-tblctl.rx-cht>.rx-grp:not(#z):not(#y){padding-left:7px}[data-rexp] .rx-hd1.rx-hd2 .rx-tblctl.rx-cht>.rx-grp>.rx-dd:not(#z):not(#y):not(#x){padding:0 6px 0 4px!important}
 [data-rexp] .rx-hd1.rx-hd3>.rx-tblctl:not(#z):not(#y):not(#x){flex-wrap:wrap!important;height:auto;gap:0!important}
 [data-rexp] .rx-hd1.rx-hd3>.rx-tblctl>.rx-grp:not(#z):not(#y){border-bottom-width:0!important}
 [data-rexp] .hero-card>.rx-hd1~[data-rescroll]{margin-left:-15px!important;margin-right:-15px!important;border-left:0!important;border-right:0!important}
@@ -2985,7 +2986,7 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 /* MORE TABLE (owner 12-28, board 412): lower rows, one-line headings, the table runs to the edges of its tile */
 [data-rexp] [data-rescroll] table tbody tr[data-rerow]>td:not(#z){padding:1px 3px!important;line-height:1.35}
 [data-rexp] [data-rescroll] table thead th[data-recol]:not(#z){padding:5px 3px!important;white-space:nowrap!important}
-[data-rexp] .rx-hd1 .rx-tblctl.rx-cht>.rx-grp:not(#z):not(#y){padding-left:8px}[data-rexp] .rx-hd1 .rx-tblctl.rx-cht>.rx-grp>.rx-dd:not(#z):not(#y):not(#x){padding:0 8px 0 5px!important}
+[data-rexp] .rx-hd1 .rx-tblctl.rx-cht>.rx-grp:not(#z):not(#y){padding-left:7px}[data-rexp] .rx-hd1 .rx-tblctl.rx-cht>.rx-grp>.rx-dd:not(#z):not(#y):not(#x){padding:0 6px 0 4px!important}
 /* 10 px round the page, 8 px between the tiles (owner 12-28 "need to fit more table on it", board 409): the margins take back what .content puts there */
 [data-rexp="1"]{margin:calc(10px - var(--pad)*1.5) calc(10px - var(--pad)*1.75) 0}
 [data-density="compact"] [data-rexp="1"]{margin:-4px -8px 0}
@@ -3161,7 +3162,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.64';
+const VERSION='99.65';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3182,6 +3183,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'99.65',date:'2026-12-28',notes:['EXPLORE: point at a MIX and its strategies show at once, one per line with number, market and size; on a phone a tap shows them. Typing a strategy name in a search box also finds the mixes that hold it.','EXPLORE: shorter headings and figures (222%, $181k, 12.1k; the exact figure is in the hover) and no word in RUN on a row without a run, so every key figure fits at a window of 1428 px and every column at 1980 px. A date of an earlier year reads 12-27-25.']},
 {v:'99.64',date:'2026-12-28',notes:['EXPLORE: SOURCE has the choice MIXES; tests of several strategies together no longer count under AUTO-VALIDATED.','EXPLORE: less empty space round the tiles and between them.']},
 {v:'99.63',date:'2026-12-28',notes:['EXPLORE: the selectors above the scatter plot stay on one line beside the wider table.']},
 {v:'99.61',date:'2026-12-28',notes:['EXPLORE: the left edge of the table is no longer cut off (since 99.57). The table starts wide enough for every key figure, trades a year included.']},
@@ -6795,11 +6797,26 @@ window.mixNames=function(c){const t=c.replace(/^#?\w+ = (?=#\d+ (?:with\b|\+))/,
 window.bookTitle=function(r){return window.mixLegs(r&&r.book&&r.book.legs)||window.mixText(window.plainBook((r&&(r.strategy||(r.book&&r.book.name)))||''));};
 // its hover: every strategy with number, market and size, then the title it was saved under
 window.mixTip=function(r){const L=(r&&r.book&&r.book.legs)||[],t=window.plainBook((r&&(r.strategy||(r.book&&r.book.name)))||'');
-  return L.map(l=>window.bookLegName(l,r.id)+(l.instrument?' '+l.instrument:'')+' x'+(l.weight==null?1:+l.weight)).join(', ')+(t?(L.length?'\n':'')+'saved as: '+t:'');};
+  return L.map(l=>window.bookLegName(l,r.id)+(l.instrument?' '+l.instrument:'')+' x'+(l.weight==null?1:+l.weight)).join('\n')+(t?(L.length?'\n':'')+'saved as: '+t.replace(/^BOOK:? +(?=\S)/,''):'');};
 // the name and hover of a row whose family is BOOK: its run's mix, or the test's own title
 window.mixRow=function(rw){const k=(rw&&(rw._run||(rw.runs&&rw.runs.length===1&&rw.runs[0])))||null,r=k!=null?runById(k):null;
   if(r&&r.book)return {t:window.bookTitle(r),h:window.mixTip(r)};
   const s=String((rw&&rw.name)||'').split(' \u00b7 ')[0];return {t:window.mixText(s),h:s};};
+// the hover card of a mix (owner 12-28 "hid it behind hover"): at once, one strategy per line; on a phone a tap opens it, the next tap closes it
+window.mixCardOff=function(){const c=document.getElementById('mix-card');if(c)c.style.display='none';};
+window.mixCardOn=function(el){let c=document.getElementById('mix-card');if(!c){c=document.createElement('div');c.id='mix-card';
+    c.style.cssText='position:fixed;z-index:10001;pointer-events:none;display:none;max-width:min(420px,92vw);padding:7px 10px;border-radius:8px;background:var(--bg1);border:1px solid var(--border);color:var(--text2);font-size:11px;line-height:1.6;box-shadow:0 6px 22px rgba(0,0,0,.45)';document.body.appendChild(c);}
+  c.textContent='';String(el.getAttribute('data-mixcard')||'').split('\n').forEach(x=>{const d=document.createElement('div');d.textContent=x;if(/^saved as: /.test(x))d.style.cssText='margin-top:4px;color:var(--text4)';c.appendChild(d);});
+  c.style.display='block';const r=el.getBoundingClientRect(),h=c.offsetHeight,w=c.offsetWidth;
+  c.style.left=Math.max(6,Math.min(r.left,(window.innerWidth||800)-w-6))+'px';c.style.top=((r.bottom+6+h>(window.innerHeight||600))?Math.max(6,r.top-h-6):r.bottom+6)+'px';};
+if(!window._mixCardW){window._mixCardW=1;const at=e=>e.target&&e.target.closest?e.target.closest('[data-mixcard]'):null;
+  document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const el=at(e);if(el)window.mixCardOn(el);else window.mixCardOff();},true);
+  let lastP='';document.addEventListener('pointerdown',e=>{lastP=e.pointerType||'';},true);
+  document.addEventListener('scroll',()=>window.mixCardOff(),true);
+  document.addEventListener('click',e=>{const el=((e.pointerType||lastP)==='touch')?at(e):null;const c=document.getElementById('mix-card'),was=c&&c.style.display==='block'&&c._el===el;window.mixCardOff();
+    if(el){e.stopPropagation();e.preventDefault();if(!was){window.mixCardOn(el);document.getElementById('mix-card')._el=el;}}},true);}
+// the strategies any saved mix holds, for the menus' search boxes: typing ENGU-Q finds MIX too
+window.mixWords=function(v){if(!/^(BOOK|MIX)\b/.test(String(v||'')))return '';const S=new Set(),see=r=>{((r&&r.book&&r.book.legs)||[]).forEach(l=>S.add(String(window.bookLegName(l,r.id)).split(' #')[0]));};(window._runsIdx||[]).forEach(see);(runHistory||[]).forEach(see);return ' '+[...S].join(' ');};
 // how many strategies are in it ('MIX 5' in Explore, the names in the hover); a chat's title counts what it names, a saved mix in it with its own strategies
 window.mixCount=function(rw){const run=k=>{const r=k!=null&&k!==''?runById(k):null;return (r&&r.book&&(r.book.legs||[]).length)?r:null;};
   const r=run((rw&&(rw._run||(rw.runs&&rw.runs.length===1&&rw.runs[0])))||null);if(r)return r.book.legs.length;
@@ -48971,7 +48988,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const _reSplit=((window.innerWidth||1000)<640)?false:(APREF.resSplit? (APREF.resSplit==='side') : true);   // phone: two 280 px panes cannot sit side by side (page scrolled sideways 584 > 400), so it stacks
         // how much of the width the chart takes in the split layout, as a percentage. Dragged on
         //   the bar between the two columns, double-click puts it back.
-        const _reSplitW=(()=>{const v=+APREF.resSplitW;return (isFinite(v)&&v>=22&&v<=78&&!(_c2Exp&&v===48))?v:(_c2Exp?62.6:48);})();
+        const _reSplitW=(()=>{const v=+APREF.resSplitW;return (isFinite(v)&&v>=22&&v<=78&&!(_c2Exp&&v===48))?v:(_c2Exp?63.4:48);})();
         // READ AS (owner ask, 2026-08-19). VS CROWN subtracts the family crowned configuration
         //   from every point, so the crown sits at the origin and every other variant reads as the
         //   money and the drawdown it ADDED or GAVE UP against the thing actually being traded.
@@ -49702,7 +49719,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           //   so its whole-run money moves when the tick moves - say so where the figure is read
           const tip2=tip+((rw&&rw._cfg&&rw._sf!=null&&Math.abs(+rw._sf-1)>1e-9)?(' This is a sized variant: every dollar figure on the row, this one included, is at the ONE size the ticked sample calls for ('+(+rw._sf).toFixed(2)+' times the one-lot row), so it changes when you tick a different sample.'):'')+((rw&&rw._szHindTip)?(' '+rw._szHindTip):'');
           return '<td title="'+_reEsc(tip2)+'" style="text-align:right;padding:2px 5px;border-bottom:1px solid var(--border2);white-space:nowrap;font-variant-numeric:tabular-nums;cursor:help">'
-            +_reMoney(t)+'</td>';};
+            +(_c2Exp?_reMoney(t).replace(/(\d+\.\d)\dM</,(m,a)=>(Math.abs(t)/1e6).toFixed(1).replace(/\.0$/,'')+'M<'):_reMoney(t))+'</td>';};
         const _reStWord=(st,sg)=>(sg==='is')?((((st&&st.isLbl))==='PRE-LOCKBOX')?'Pre-lockbox':'In-sample'):(sg==='wf'?'Walk-forward':(sg==='lb'?'Lockbox':'Total'));
         const _reMode=()=>_reAxis;
         // the plotted value: the chosen stage profit, or that profit divided by the worst
@@ -50604,7 +50621,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
                 +'\n'+(one?'Its lane flagged this run as ONE EPISODE - its worst drawdown is more than 1.3 times this DD5, so the ROC @ $30K DD figure on this row rests on that one episode.'
                            :((rw._oneEp===false)?'Its lane checked and found no single episode driving the ROC figure.'
                                                 :'Its lane did not record whether one episode drives the ROC figure, so this row makes no call either way.'))
-              )+'" style="cursor:help;color:var(--text3)">'+_dd5Usd(R.dd5)+'</span>'
+              )+'" style="cursor:help;color:var(--text3)">'+((_c2Exp&&R.dd5>=1e4)?('$'+_reAbbr(R.dd5)):_dd5Usd(R.dd5))+'</span>'
               +(one?' <span data-redd5-one style="font-size:7px;font-weight:700;letter-spacing:.4px;border:1px solid var(--text4);border-radius:3px;padding:0 '+(_c2Exp?2:3)+'px;color:var(--text2)">'+(_c2Exp?'1':'1 EPISODE')+'</span>':'');}
           if(!R.n)return '<span data-redd5="0" title="'+_reEsc('No drawdown on the '+_reDd5Nm()+': the saved curve never fell below a high it had already made ('+d.src+').')+'" style="color:var(--text4);cursor:help">$0 (n=0)</span>';
           const at=i=>_dd5DateAt(i,d.an||[]);
@@ -50614,7 +50631,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             +(R.pinned?(' The deepest dip is the DRAWDOWN figure, '+_dd5Usd(R.max)+', because the thinned curve can only read it shallower.'):'')
             +((R.ratio!=null)?('\nThe worst dip is '+R.ratio.toFixed(2)+' times DD5'+(d.coarse?'.':(R.one?' - more than 1.3, so 1 EPISODE: the ROC @ $30K DD figure on this row rests on that one episode.':' - not more than 1.3, so no single episode drives the ROC figure.'))):'')
             +(d.coarse?('\n~ Only '+d.pts+' saved points on this stretch (fewer than 60), too few to tell its dips apart: the smaller dips merge or read shallow, so DD5 reads low and no 1 EPISODE call is made.'):'');
-          return '<span data-redd5="'+Math.round(R.dd5)+'" data-redd5-n="'+R.n+'" title="'+_reEsc(tip)+'" style="cursor:help;color:var(--text3)">'+(d.coarse?'~':'')+_dd5Usd(R.dd5)+((R.n<5)?('<span style="color:var(--text5)"> (n='+R.n+')</span>'):'')+'</span>'
+          return '<span data-redd5="'+Math.round(R.dd5)+'" data-redd5-n="'+R.n+'" title="'+_reEsc(tip)+'" style="cursor:help;color:var(--text3)">'+(d.coarse?'~':'')+((_c2Exp&&R.dd5>=1e4)?('$'+_reAbbr(R.dd5)):_dd5Usd(R.dd5))+((R.n<5)?('<span style="color:var(--text5)"> (n='+R.n+')</span>'):'')+'</span>'
             +(R.one?' <span data-redd5-one style="font-size:7px;font-weight:700;letter-spacing:.4px;border:1px solid var(--text4);border-radius:3px;padding:0 '+(_c2Exp?2:3)+'px;color:var(--text2)">'+(_c2Exp?'1':'1 EPISODE')+'</span>':'');};
         // A RUN ROW's walk-forward figures are the saved walk-forward test's own, so the reason one
         //   is missing is that test's own reason, in the same words the report and the boards use.
@@ -51142,6 +51159,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           _reStopT='This test stopped before its return and drawdown were worked out: '+rw._stop;try{return _reRow0(st,rw,rank,com,showSt);}finally{_reStopT='';}};
         const _reRow0=(st,rw,rank,com,showSt)=>{_reXtraFill();
           const one=_reOnce(showSt),once=one&&!!rw._cfg&&!!rw._lblS&&Array.isArray(rw.runs)&&rw.runs.length>0;
+          // a mix in the long name reads 'MIX 5' too, its strategies stand in the hover card
+          const _isMix=((rw._cfg||rw._cfgRun)?rw._strat:_reFamOf(st,rw))==='BOOK',_rowNm=(function(){const t=_famText(rw.name);if(!_c2Exp||!_isMix)return t;const p=t.split(' \u00b7 '),k=p.findIndex(x=>/^MIX\b/.test(x));if(k<0)return t;const n=window.mixCount(rw);p[k]='MIX'+(n>1?' '+n:'');return p.join(' \u00b7 ');})();
           const td=(c,al,extra)=>'<td class="retd" style="text-align:'+(al||'right')+';padding:2px 5px;border-bottom:1px solid var(--border2)'+(extra||'')+'">'+c+'</td>';
           // a prose cell is clamped to one line and carries its full text on hover. Wrapping
           //   these two columns was what made a row three lines tall.
@@ -51176,12 +51195,12 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
               // and where no row on the board IS the live set, the crowned row says so rather than
               //   leaving him to guess at a number that would be wrong.
               +((!rw._plId&&rw._plTip)?(' <span data-repapernone title="'+_reEsc(rw._plTip)+'" style="font-size:8px;color:var(--text5);cursor:help">PAPER SET NOT ON THIS BOARD</span>'):''))
-            :('<span title="'+_reEsc('Local research only. This was computed on the machine and never persisted as an Auto-Validate run, so it has no run number and no date ran.')+'" style="color:var(--text5);font-style:italic;cursor:help">local</span>');
+            :('<span title="'+_reEsc('Local research only. This was computed on the machine and never persisted as an Auto-Validate run, so it has no run number and no date ran.')+'" style="color:var(--text5);font-style:italic;cursor:help">'+(_c2Exp?'&nbsp;&nbsp;':'local')+'</span>');
           const dCell0=(_reSOn==='ran')
             ?(runs.length?(_reRunDate(runs[0])||_reDash('This run exists but its saved date could not be read from run history.')):_reDash('This row was never run as a validate run, so it has no date ran.'))
             :(_reDiscOf(st,rw)||_reDash('No discovery date was recorded for this row.'));
-          // EXPLORE: 12-27 for this year, 25-12-27 for another; the whole date in the hover (owner 12-28)
-          const dCell=(_c2Exp&&/^\d{4}-\d\d-\d\d$/.test(dCell0))?('<span title="'+dCell0+'">'+dCell0.slice(dCell0.slice(0,4)===String(new Date().getFullYear())?5:2)+'</span>'):dCell0;
+          // EXPLORE: 12-27 for this year, 12-27-25 for another; the whole date in the hover (owner 12-28)
+          const dCell=(_c2Exp&&/^\d{4}-\d\d-\d\d$/.test(dCell0))?('<span title="'+dCell0+'">'+(dCell0.slice(5)+(dCell0.slice(0,4)===String(new Date().getFullYear())?'':'-'+dCell0.slice(2,4)))+'</span>'):dCell0;
           // DATA WINDOW: the stretch of history this row's figures actually cover. Read from the
           //   real run document when the row has a run number, from the registry when it does not,
           //   and left as a dash that says so when neither records one. A row reaching outside the
@@ -51275,14 +51294,14 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
                 //   ellipsis, when the column is narrow. The mark's shape still says the type and the hover gives both whole.
                 const sn=(isCfg||rw._cfgRun)?String(rw._strat||'UNTAGGED'):_reFamOf(st,rw),mx=sn==='BOOK'?window.mixRow(rw):null,mxN=(mx&&_c2Exp)?window.mixCount(rw):0,sh=mx?(_c2Exp?('MIX'+(mxN>1?' '+mxN:'')):mx.t):sn,plain=fam==='RAW';   // (sweep 12-15) a picked run with no configuration records is retagged fam RAW: its strategy is in _strat (book #463 read 'RAW')
                 return '<div style="display:flex;align-items:center;min-width:0">'+mark
-                  +'<span data-restrat title="'+_reEsc(mx?((_c2Exp&&mx.h.indexOf(mx.t)<0?mx.t+'\n':'')+mx.h):('Strategy family: '+sn+(plain?'.':'. Configuration type: '+fam+'.')))+'" style="flex:none;white-space:nowrap;color:'+fc+';font-weight:700;cursor:help">'+_reEsc(sh)+'</span> '
+                  +'<span data-restrat '+((mx&&_c2Exp)?('data-mixcard="'+_reEsc(mx.h)+'" title="'):('title="'+_reEsc(mx?((_c2Exp&&mx.h.indexOf(mx.t)<0?mx.t+'\n':'')+mx.h):('Strategy family: '+sn+(plain?'.':'. Configuration type: '+fam+'.')))))+'" style="flex:none;white-space:nowrap;color:'+fc+';font-weight:700;cursor:help">'+_reEsc(sh)+'</span> '
                   +((once||plain)?'':'<span data-retype title="'+_reEsc('Configuration type: '+fam+'. Strategy family: '+sh+'.')+'" style="min-width:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:4px;color:'+fc+';opacity:.8;font-size:7px;font-weight:600;cursor:help">'+_reEsc(fam)+'</span>')+'</div>';})(),'left',_reStickyCss('FAMILY',1)+_reStickyBg(bg))
             +td(runCell,'left',_reStickyCss('RUN',1)+_reStickyBg(bg))
             +((_reDateUp&&_reXtra.date)?td('<span style="color:var(--text4);font-size:8px;white-space:nowrap">'+dCell+'</span>','left'):'')
             // the ratio block, in the 1E ALL table order: MAR SHARPE SORTINO PF WIN % EV R
             +td(pddCell)
             +td((function(){const v=_reShOf(st,rw);return (v==null||!isFinite(v))?_reDash(_reCfgDashWhy(rw,'This row records no Sharpe.','sh')):v.toFixed(2);})())
-            +td((function(){const v=_reSoOf(st,rw);return (v==null||!isFinite(v))?_reDash(_reCfgDashWhy(rw,'This row records no Sortino.','so')):v.toFixed(2);})())
+            +td((function(){const v=_reSoOf(st,rw);return (v==null||!isFinite(v))?_reDash(_reCfgDashWhy(rw,'This row records no Sortino.','so')):v.toFixed((_c2Exp&&Math.abs(v)>=9.995)?1:2);})())
             +td((function(){const v=_reNum(rw,'pf');return (v==null||!isFinite(v))?_reDash(_reGrossWhy(rw)||_reZeroOr(rw,_reWfTestWhy(rw,'pf')||'This row records no profit factor.')):_pfTxt(v);})())
             +td((function(){const v=_reWrOf(st,rw);if(v==null||!isFinite(v))return _reDash(_reZeroOr(rw,'This row records no win rate.'));return Math.round(v)+'%';})())
             // EV IN R sits where PF was (owner 2026-08-28). PF is still on the chart and
@@ -51290,11 +51309,11 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             +td((function(){const v=_reEvR(st,rw);
               return (v==null||!isFinite(v))?_reDash(_reGrossWhy(rw)||_reZeroOr(rw,((_reNum(rw,'pf')==null)&&_reWfTestWhy(rw,'pf'))||'This row records no average losing trade, so expectancy cannot be put in R. Only a run, or a study that has been re-run since 2026-08-28, carries one.')):(v.toFixed(2)+'R');})())
             +td((function(){const v=_reRpy(st,rw);
-              return (v==null||!isFinite(v))?_reDash(_reWfYrsWhy(rw)||_reGrossWhy(rw)||_reZeroOr(rw,((_reNum(rw,'pf')==null)&&_reWfTestWhy(rw,'pf'))||'R / YR needs an expectancy in R, a trade count and a window; this row is missing at least one.')):(v.toFixed(1)+'R');})())
+              return (v==null||!isFinite(v))?_reDash(_reWfYrsWhy(rw)||_reGrossWhy(rw)||_reZeroOr(rw,((_reNum(rw,'pf')==null)&&_reWfTestWhy(rw,'pf'))||'R / YR needs an expectancy in R, a trade count and a window; this row is missing at least one.')):((_c2Exp&&Math.abs(v)>=99.95)?('<span title="'+v.toFixed(1)+'R">'+Math.round(v)+'R</span>'):(v.toFixed(1)+'R'));})())
             +td((function(){const v=_reRoc(st,rw);
-              return (v==null||!isFinite(v))?_reDash(_reRecRocWhy(rw)||_reWfYrsWhy(rw)||((_reSegVal(rw)!=null&&_reWrPartial(rw))?_reWrPartWhy(rw,'ROC % / YR'):_reZeroOr(rw,'ROC needs a profit for the ticked stretch and a window to annualise it over. This row is missing one of them.'))):('<span style="color:'+((v>=0)?'#1d9e75':'#e24b4a')+'">'+v.toFixed(1)+'%</span>');})())
+              return (v==null||!isFinite(v))?_reDash(_reRecRocWhy(rw)||_reWfYrsWhy(rw)||((_reSegVal(rw)!=null&&_reWrPartial(rw))?_reWrPartWhy(rw,'ROC % / YR'):_reZeroOr(rw,'ROC needs a profit for the ticked stretch and a window to annualise it over. This row is missing one of them.'))):('<span'+(_c2Exp?' title="'+v.toFixed(1)+'%"':'')+' style="color:'+((v>=0)?'#1d9e75':'#e24b4a')+'">'+v.toFixed((_c2Exp&&Math.abs(v)>=99.95)?0:1)+'%</span>');})())
             +td((function(){const v=_reRoc30(st,rw);
-              return (v==null||!isFinite(v))?_reDash(_reMarWhy(st,rw)||'ROC at a $30k drawdown needs a profit, a drawdown and a window for the ticked stretch - the same three inputs MAR reads.'):('<span style="color:'+((v>=0)?'#1d9e75':'#e24b4a')+'">'+v.toFixed(1)+'%</span>');})())
+              return (v==null||!isFinite(v))?_reDash(_reMarWhy(st,rw)||'ROC at a $30k drawdown needs a profit, a drawdown and a window for the ticked stretch - the same three inputs MAR reads.'):('<span'+(_c2Exp?' title="'+v.toFixed(1)+'%"':'')+' style="color:'+((v>=0)?'#1d9e75':'#e24b4a')+'">'+v.toFixed((_c2Exp&&Math.abs(v)>=99.95)?0:1)+'%</span>');})())
             +td((()=>{const v=_rePpt(rw);return (v==null)?_reDash(_rePptWhy(st,rw)):('<span title="'+_reExact(v)+' per trade" style="cursor:help;color:'+((v>=0)?_reUp:_reDn)+'">'+(v>=0?'$':'-$')+_reAbbr(v)+'</span>');})())
             // the money columns + DD5, after the ratios (owner 2026-10-07; the headings say why)
             +(_reXtra.is?td(_reCell(st,rw,'is',_reMoney),null,(_reSegsEff.indexOf('is')>=0)?em:''):'')
@@ -51305,7 +51324,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             +(_reXtra.dd5?td(_reDd5Cell(st,rw)):'')
             +basCells
             +td((()=>{const t=_reTrd(rw);
-                return t?('<span title="'+_reEsc(t.src)+'" style="color:var(--text5);cursor:help">'+Math.round(t.v).toLocaleString()+(t.borrowed?'<span style="opacity:.7">\u00b0</span>':'')+'</span>')
+                return t?('<span title="'+_reEsc((_c2Exp?(Math.round(t.v).toLocaleString()+' trades. '):'')+t.src)+'" style="color:var(--text5);cursor:help">'+((_c2Exp&&t.v>=9999.5)?((t.v/1e3).toFixed(1)+'k'):Math.round(t.v).toLocaleString())+(t.borrowed?'<span style="opacity:.7">\u00b0</span>':'')+'</span>')
                         :_reDash(_reTrdWhyOf(st,rw));})())
             +td((function(){const v=_reTpy(st,rw);
               return (v==null||!isFinite(v))?_reDash('TRADES / YR needs a trade count of the row own and a window to divide it by; this row is missing one of them.'):('<span style="color:var(--text5)">'+((v>=10)?Math.round(v).toLocaleString():v.toFixed(1))+'</span>');})())
@@ -51316,7 +51335,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
               :('<span title="'+_reEsc(_reReadTip(st,rw))+'" style="color:'+col+';display:inline-block;max-width:'+(_reSplit?90:130)+'px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;cursor:help">'+_reEsc(once?_reReadOnce(rw.read):rw.read)+'</span>'),'left')
             // item 14 (owner: "move this junk to the end of the row, move the important stuff like the kpis up front"): CONFIG - the long name and its badges - is the least useful thing to see first when scanning a row for numbers, so it sits last now; RANK / FAMILY / RUN stay up front, pinned, as the identifying columns (see _reStickyCss).
             +td('<span title="'+_reEsc(_reToneNm[rw.tone]+' — drawn on the chart as a '+_reToneMk[rw.tone])+'" style="cursor:help">'+mk+'</span>'+(once?('<span data-rename="'+_reEsc(_famText(rw.name))+'" title="'+_reEsc(_famText(rw.name)+' \u00b7 '+rw.n+' is the permanent row handle'+_reFlags.map(fl=>' \u00b7 \u26a0 '+fl.txt).join(''))+'" style="color:var(--text3);font-variant-numeric:tabular-nums;cursor:help">'+rw.n+'</span>')
-                :('<b style="color:var(--text)">'+_reEsc(_famText(rw.name))+'</b><span title="permanent row handle" style="color:var(--text5);font-size:8px;margin-left:4px">'+rw.n+'</span>'))+(((showSt||_reSplitRun)&&!one)?_reRunChip(rw):'')+(one?'':_reFamTag(st,rw))+_reLiveInline(rw)+_reLevChipOf(st,rw)+_reFlagChips(_reFlags)
+                :('<b style="color:var(--text)"'+((_c2Exp&&_isMix)?' data-mixcard="'+_reEsc(window.mixRow(rw).h)+'"':'')+'>'+_reEsc(_rowNm)+'</b><span title="permanent row handle" style="color:var(--text5);font-size:8px;margin-left:4px">'+rw.n+'</span>'))+(((showSt||_reSplitRun)&&!one)?_reRunChip(rw):'')+(one?'':_reFamTag(st,rw))+_reLiveInline(rw)+_reLevChipOf(st,rw)+_reFlagChips(_reFlags)
               +((showSt&&!(once&&/^CONFIGS OF RUN/i.test(_famText(st.title))))?('<span title="'+_reEsc('Researched in the study: '+window.studyName(st.title)+'. In ONE TABLE view the studies are pooled, so each row says where it came from.')+'" style="font-size:7px;letter-spacing:.4px;padding:1px 4px;border-radius:4px;margin-left:5px;color:var(--text5);border:1px solid var(--border2);cursor:help">'+_reEsc((_famText(st.title).length>24)?(window.studyName(st.title).slice(0,23)+'…'):window.studyName(st.title))+'</span>'):''),'left')+'</tr>'
             +'';};
         // ═══ THE ONE SCATTER ═══
@@ -54171,7 +54190,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _reGrpOf=nm=>_reGrpMap[nm]||'id';
         const _reColsOf=hd=>{let s='';String(hd).replace(/<th [^>]*?class="recg recg-([a-z]+)"/g,(m,g)=>{s+='<col class="recg-'+g+'">';return m;});return s;};
         // EXPLORE: one short word per heading, the full name first in its hover (owner 12-28, board 412). data-recol keeps the full name: widths, order and filters hang on it
-        const _reHdS={RANK:'#',SHARPE:'SHP',SORTINO:'SOR','WIN %':'WIN','EV R':'EV','R / YR':'R/YR','ROC % / YR':'ROC%','ROC @ $30K DD':'ROC30',TOTAL:'TOT',DRAWDOWN:'DD',TRADES:'TRD','TRADES / YR':'TRD/YR','IN-SAMPLE':'IS','PRE-LOCKBOX':'PRE','WALK-FWD':'WF',LOCKBOX:'LB','PER YEAR':'$/YR','MAR / YR':'MAR/YR',YEARS:'YRS','WHAT IT DOES':'WHAT','DATA WINDOW':'DATA'};
+        const _reHdS={RANK:'#',SHARPE:'SHRP',SORTINO:'SORT','WIN %':'WIN','EV R':'EV','R / YR':'R/Y','ROC % / YR':'ROC','ROC @ $30K DD':'ROC30','$/TRD':'$/T',TOTAL:'NET',DRAWDOWN:'DD',TRADES:'TRD','TRADES / YR':'T/Y','IN-SAMPLE':'IS','PRE-LOCKBOX':'PRE','WALK-FWD':'WF',LOCKBOX:'LB','PER YEAR':'$/Y','MAR / YR':'MAR/Y',YEARS:'YRS','WHAT IT DOES':'WHAT','DATA WINDOW':'DATA'};
         const _reHdT=t=>{const k=String(t).replace(/<[^>]*>/g,'').trim();return (_c2Exp&&_reHdS[k])||t;},_reHdF=(t,tip)=>{const k=String(t).replace(/<[^>]*>/g,'').trim();return (_c2Exp&&_reHdS[k])?(k+(tip?': '+tip:'')):tip;};
         const _reHdCell=(t,al,tip,extra,grp)=>{
           const _nm=String(t).replace(/<[^>]*>/g,'').trim();
@@ -64620,7 +64639,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _rfQ=String(APREF.rfQ||'').trim();
         const _rfQnum=/^#?[0-9]+$/.test(_rfQ)?_rfQ.replace(/^#/,''):'';
         const _rfHay=r=>{const i=(typeof stratInfo==='function')?(stratInfo(window.runStrat(r))||{}):{};
-          return [r.id,runShown(r),_fileOf(r),_canonFam(_fileOf(r)),i.abbr,i.label,i.branch,r.instrument,window.runMarket(r),r.timeframe,r.scope]
+          return [r.id,runShown(r),_fileOf(r),_canonFam(_fileOf(r)),i.abbr,i.label,i.branch,r.instrument,window.runMarket(r),r.timeframe,r.scope,r.book?window.mixTip(r):'']
             .map(x=>String(x==null?'':x)).join(' ').toLowerCase();};
         const _rfHit=r=>_rfQnum?(String(r.id).indexOf(_rfQnum)>=0||(r.label_id!=null&&String(r.label_id).indexOf(_rfQnum)>=0)):(_rfHay(r).indexOf(_rfQ.toLowerCase())>=0);
         let sorted=allRuns.filter(r=>_rfPass(r)&&(!_rfQ||_rfHit(r)));
@@ -66023,7 +66042,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const rows=G.opts.map((o,i)=>{const t=label(o),dim=!!o.closest('[data-refail]');
             const _se=o.closest('[data-rxsec]'),_sn=_se?_se.getAttribute('data-rxsec'):null,_sh=(_sn&&_sn!==_sec0)?('<div class="rx-ph rx-sec">'+esc(_sn)+'</div>'):'';_sec0=_sn;
             return _sh+'<div class="rx-opt'+(isOn(o)?' on':'')+(dim?' dim':'')+'" data-rxi="'+i+'" title="'+esc(o.getAttribute('title')||'')+'"'
-              +((q&&t.toLowerCase().indexOf(q)<0)?' hidden':'')+'>'
+              +((q&&(t+window.mixWords(t)).toLowerCase().indexOf(q)<0)?' hidden':'')+'>'
               +(G.multi?'<span class="rx-ck"></span>':'<span class="rx-tick"></span>')+'<span class="rx-ot">'+esc(t)+'</span></div>';}).join('');
           pop.innerHTML='<div class="rx-ph">'+esc(G.nice)+(G.multi?'<span>tick any</span>':'')+'</div>'+srch+'<div class="rx-list">'+rows+'</div>';
           document.body.appendChild(pop);place(pop,G.btn);
@@ -66031,7 +66050,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           list.addEventListener('scroll',()=>{window._rxScroll=list.scrollTop;},{passive:true});
           const qi=pop.querySelector('.rx-q');
           if(qi){qi.oninput=()=>{window._rxQ=qi.value;const v=qi.value.toLowerCase();
-              list.querySelectorAll('.rx-opt').forEach(r=>{r.hidden=!!v&&r.textContent.toLowerCase().indexOf(v)<0;});};
+              list.querySelectorAll('.rx-opt').forEach(r=>{r.hidden=!!v&&(r.textContent+window.mixWords(r.textContent)).toLowerCase().indexOf(v)<0;});};
             if(keepScroll&&window._rxQ){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length);}}
           pop.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('.rx-opt');if(!r)return;e.stopPropagation();
             const o=G.opts[+r.getAttribute('data-rxi')];if(!o)return;
@@ -66341,7 +66360,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         q('[data-fclear]').onclick=()=>{const o=cur();delete o[k];savePref('resColF',o);window._reFunClose();renderApp();};
         p.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox'){e.preventDefault();apply();}});
         const srch=q('[data-fsearch]');
-        if(srch){srch.oninput=()=>{const s=srch.value.toLowerCase();p.querySelectorAll('[data-fopt]').forEach(l=>{const v=l.getAttribute('data-fopt');l.style.display=(!s||(v+' '+window.miscWords(v)).toLowerCase().indexOf(s)>=0)?'':'none';});};
+        if(srch){srch.oninput=()=>{const s=srch.value.toLowerCase();p.querySelectorAll('[data-fopt]').forEach(l=>{const v=l.getAttribute('data-fopt');l.style.display=(!s||(v+' '+window.miscWords(v)+window.mixWords(v)).toLowerCase().indexOf(s)>=0)?'':'none';});};
           const vis=()=>[...p.querySelectorAll('[data-fopt]')].filter(l=>l.style.display!=='none').map(l=>l.querySelector('input'));
           q('[data-fall]').onclick=()=>vis().forEach(c=>{c.checked=true;});
           q('[data-fnone]').onclick=()=>vis().forEach(c=>{c.checked=false;});
@@ -66667,7 +66686,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);
             savePref('resSplitW',Math.round(pct));if(typeof window._reFitCols==='function')window._reFitCols();};
           window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);});
-        _reOn(bar,'s13','dblclick',()=>{left.style.width=left.closest('[data-rexp]')?'62.6%':'48%';savePref('resSplitW',48);if(typeof window._reFitCols==='function')window._reFitCols();});});
+        _reOn(bar,'s13','dblclick',()=>{left.style.width=left.closest('[data-rexp]')?'63.4%':'48%';savePref('resSplitW',48);if(typeof window._reFitCols==='function')window._reFitCols();});});
       content.querySelectorAll('[data-rxside]').forEach(b=>{b.onclick=e=>{e.stopPropagation();const s=b.closest('.rx-side');if(!s)return;
         const shut=!s.classList.contains('shut'),ph=(window.innerWidth||1000)<=760;s.classList.toggle('shut',shut);b.setAttribute('aria-expanded',shut?'false':'true');
         savePref(ph?'resPanelPh':'resPanel',shut?'shut':'open');
@@ -66942,7 +66961,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               const cx=document.createElement('canvas').getContext('2d');mths.forEach((th,i)=>{const cs=getComputedStyle(th),ls=parseFloat(cs.letterSpacing)||0,up=cs.textTransform==='uppercase';cx.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
                 let t=String(th.textContent||'').replace(/[\u2190-\u21ff\u25b2-\u25bf]/g,'').replace(/\s+/g,' ').trim();if(up)t=t.toUpperCase();const ws=t.split(' '),L=x=>cx.measureText(x).width+ls*x.length;let b=L(t);
                 for(let k=1;k<ws.length;k++)b=Math.min(b,Math.max(L(ws.slice(0,k).join(' ')),L(ws.slice(k).join(' '))));
-                M0h[i]=Math.max(M0h[i],Math.ceil(b)+8);});}
+                M0h[i]=Math.max(M0h[i],Math.ceil(b)+7);});}
             box0.removeChild(mt);
             if(_xP){const P0=window._reFitM,mx=(a,b)=>a.map((v,i)=>Math.max(v||0,(b&&b[i])||0));
               M=window._reFitM={sig:msig,nat:mx(nat,P0.nat),hw:hw,fmn:Math.max(fmn||0,P0.fmn||0),mnw:mx(mnw,P0.mnw),mnh:M0h};}
