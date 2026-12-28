@@ -45,7 +45,7 @@ def test_both_only_dial_the_bridge():
             assert forbidden not in s, (p, forbidden)
         assert re.search(r"\$cli connect --name \$n", s)
     s = _read(RECOVER)
-    step0 = s[s.index("# \u2500\u2500 0. re-dial lost connections"):s.index("# \u2500\u2500 1. already healthy?")]
+    step0 = s[s.index("# \u2500\u2500 0. re-dial lost connections"):s.index("if (BridgeUp) { ReconnectLost }")]   # NoAnswer behind it only reads
     for forbidden in ("/shutdown", "/strategy/enable", "/strategy/disable", "/orders", "/positions"):
         assert forbidden not in step0
 
