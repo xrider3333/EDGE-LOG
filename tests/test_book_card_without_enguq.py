@@ -10,13 +10,14 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 
 import pytest
 
-from tools import webull_board_probe as wbp
-
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+from tools import webull_board_probe as wbp
 
 
 def _row(variant, sizing, roc, label=''):
@@ -41,10 +42,22 @@ SETTLED = {'row': '30', 'legs': _legs('ORB546', 'ENGUQ335'), 'sizings': [_row('B
 
 def _js():
     s = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
-    a = s.index('const BOOKS_GATES=')
-    b = s.index('// BOOK sidebar (board 113)', a)
-    c = s.index('function booksCardHtml(QE){')
-    return s[a:b] + '\n' + s[c:s.index('\nfunction booksWrite(', c)]
+
+    def cut(a, b, start=0):
+        i = s.index('\n' + a, start) + 1
+        return s[i:s.index('\n' + b, i)]
+    # the card takes its names from the page's own helpers, so they come along: run numbers and shown names, then the leg names
+    return '\n'.join([
+        'let runHistory=[],metaStrats=[],APREF={};',
+        cut('const PAPER_LEG_PARAMS=', ''),
+        cut('window.cfgCellReal=', ''),
+        cut('window.MISC_NAMES=', '// a chart line switched off is remembered'),
+        cut('function _famText(t)', 'function '),
+        cut('const BOOKS_GATES=', '// ONE renderer for NT8 PAPER'),
+        cut('const BKA_CHAMP_CELL=', 'function bkaLegLabel(id)'),
+        cut('function bkaLegLabel(id)', ''),
+        cut('function bkaLeg(id){', ''),
+        cut('function booksCardHtml(QE){', 'function booksWrite(')])
 
 
 @pytest.fixture(scope='module')
