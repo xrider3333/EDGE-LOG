@@ -3169,7 +3169,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.74';
+const VERSION='99.75';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3190,6 +3190,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'99.75',date:'2026-12-28',notes:['EXPLORE: rows written into the page from old studies can now show the figures they never recorded (win %, Sharpe, Sortino, EV in R, R a year, DD %, DD5), taken from the same test run again. Nothing a row already states is changed. The first 20 rows of TTM round 4 are in; the rest follow. (board 408)']},
 {v:'99.74',date:'2026-12-28',notes:['EXPLORE: opens once with every stage ticked, so no row is held back; after that it remembers your ticks.']},
 {v:'99.73',date:'2026-12-28',notes:['EXPLORE: one STAGE selector (IS, WF, LB, FORWARD) instead of PROFIT STAGE and RECORD STAGE. It sets the money columns and shows the chat tests measured on a ticked stretch. How many rows are held back stands under it; a click ticks every stage.','EXPLORE: SOURCE has five choices: ALL TESTS, CHAT TESTS, SITE RUNS, AUTO-VALIDATED (with BOTH / AV1 / AV2 beside it) and BOOKS. EVERY SETTING inside a run moved to VIEW.','EXPLORE: the yellow warning above the dots moved behind the info sign, which turns yellow, and the table ends between two columns.']},
 {v:'99.72',date:'2026-12-28',notes:['NEW TESTS from a chat are saved with profit factor, win %, average win and loss, EV in R, R a year, Sharpe, the trade list and the daily line, or with a reason for each one they cannot give. A test that lacks one is refused, kept on this PC and listed. (board 408)','NEW VALIDATES also save DD5 for every stretch; NEW BOOKS also save Sortino, DD %, DD5, average win and loss, EV in R and R a year for every stretch, by closing day and valued daily. Older runs keep their figures. (board 408)']},
@@ -9335,6 +9336,26 @@ async function _fillLines(){const uid=(typeof currentUser!=='undefined'&&current
     window._flMap=m;window._flSt='ok';if(m.size)_augurRunsRedraw();
   }catch(e){if(window._flUid===uid){window._flSt='err';window._flAt=Date.now();}console.warn('[fill lines]',(e&&e.message)||e);}
   finally{try{if(db)db.close();}catch(e){}}}
+// THE FILLED FIGURES OF THE ROWS TYPED INTO THIS PAGE (board 408): meta/fill_typed says version, slot, field order and how many packed documents. Read once per page.
+//   window._tyMap: "section:n" -> {name, trd, src, s:{full|is|wf|lb|'is,wf': {field: value}}}. window._tySt: '' | 'busy' | 'ok' | 'err' (asked again after a minute)
+window._tyMap=null;window._tySt='';window._tyAt=0;window._tyUid='';
+async function _fillTyped(){const uid=(typeof currentUser!=='undefined'&&currentUser&&currentUser.uid)||'';if(!uid)return;
+  if(window._tyUid!==uid){window._tyUid=uid;window._tyMap=null;window._tySt='';}
+  if(window._tySt==='ok'||window._tySt==='busy'||(window._tySt==='err'&&Date.now()-window._tyAt<60000))return;
+  window._tySt='busy';window._tyAt=Date.now();
+  try{
+    const base='https://firestore.googleapis.com/v1/projects/'+(((firebase.app().options||{}).projectId)||'edge-tracker-b55af')+'/databases/(default)/documents/users/'+uid+'/meta/';
+    const tok=await _idToken().catch(e=>{if(window._elLocal&&_elCovers('meta'))return '';throw e;});
+    const get=async n=>{const r=await _elFsFetch(base+n,{headers:{'Authorization':'Bearer '+tok}});if(r.status===404)return null;if(!r.ok)throw new Error(n+' '+r.status);return _fsFields((await r.json()).fields||{});};
+    const h=await get('fill_typed'),m=new Map();
+    if(h&&h.v&&+h.shards>0){
+      const P=await Promise.all(Array.from({length:+h.shards},(_,i)=>get('fill_typed_'+h.slot+'_'+i)));
+      if(P.some(x=>!x||x.v!==h.v))throw new Error('figures of two versions');
+      for(const z of P)JSON.parse(await _gunzipB64(z.gzip_b64)).forEach(x=>{const s={};Object.keys(x[4]).forEach(k=>{const o={};h.fields.forEach((f,i)=>{if(x[4][k][i]!=null)o[f]=+x[4][k][i];});s[k]=o;});
+        m.set(x[0],{name:x[1],trd:x[2],src:x[3],s:s});});}
+    if(window._tyUid!==uid)return;
+    window._tyMap=m;window._tySt='ok';if(m.size)_augurRunsRedraw();
+  }catch(e){if(window._tyUid===uid){window._tySt='err';window._tyAt=Date.now();}console.warn('[fill typed]',(e&&e.message)||e);}}
 // what the store changed after `seq`: {seq, runs, recs} (null = the feed does not reach back that far)
 async function _xpFeed(seq){const ch=new Set();let recs=0;
   for(let i=0;i<40;i++){const j=await _elLocalGet('/v1/changes?since='+seq),c=j.changes||[];
@@ -49643,7 +49664,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const _reReadTip=(st,rw)=>{
           const f=(x)=>((x==null)?'not measured':_reExact(x));
           const runs=Array.isArray(rw.runs)?rw.runs:[];
-          const w=_reWinOf(st,rw),t=_reTrd(rw),ppt=_rePpt(rw);
+          const w=_reWinOf(st,rw),t=_reTrd(rw),ppt=_rePpt(rw,st);
           const dd=_reNum(rw,'dd'),tot=_reNum(rw,'tot'),pf=_reNum(rw,'pf');
           let s2='READ: '+String(rw.read||'').toUpperCase()
             +'\nVerdict: '+(_reToneNm[rw.tone]||rw.tone)+'.'
@@ -49698,7 +49719,19 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // WHOLE-RUN MONEY OVER WHOLE-RUN TRADES, as its own tooltip says. The count used to come
         //   through the stage-aware reader, so a configuration row divided its whole-run money by
         //   the trades of the ticked stage alone - every ticked stretch except all three read high.
-        const _rePpt=rw=>{const p=_reNum(rw,'tot');
+        // THE SAME TEST RUN AGAIN (board 408): the figures of a typed row on the stretch its ticked money covers, or of the whole row. Read only where the row has none of
+        //   its own; used only while name and trade count still are the ones that were filled. Composites come whole from here, never half from the row and half from the fill
+        const _tyB=(st,rw,whole)=>{if(!st||!rw||rw.n==null||rw._rec||rw._cfg||rw._stRun)return null;_fillTyped();const M=window._tyMap;if(!M||!M.size)return null;
+          const e=M.get(st.key+':'+rw.n);if(!e||e.name!==rw.name||e.trd!==(rw.trd==null?null:+rw.trd))return null;
+          const rec=['is','wf','lb'].filter(k=>_reNum(rw,k)!=null),on=['is','wf','lb'].filter(k=>_reSegsEff.indexOf(k)>=0),cv=on.filter(k=>rec.indexOf(k)>=0),hasIs=rec.indexOf('is')>=0;
+          const k=(whole||(on.length===3&&(hasIs||!rec.length||_reNum(rw,'tot')!=null))||(hasIs&&rec.length>1&&cv.length===rec.length))?'full':(cv.length?cv:on).join(',');
+          const f=e.s[k];return f?{f:f,k:k,src:'the same test run again ('+e.src+')'}:null;};
+        const _tyG={wr:f=>f.win_rate,sh:f=>f.sharpe,so:f=>f.sortino,evr:f=>f.ev_r,rpy:f=>f.r_per_year,pf:f=>f.pf,dd:f=>f.max_dd_usd,raw:f=>f.net_usd,ppt:f=>f.trades>0?f.net_usd/f.trades:null,
+          tpy:f=>f.years>0?f.trades/f.years:null,roc:f=>f.years>0?f.net_usd/f.years/_rocAcct()*100:null,mar:f=>f.max_dd_usd>0?_marAnn(f.net_usd,f.years,f.max_dd_usd):null,
+          roc30:f=>{const m=_tyG.mar(f);return m==null?null:m*30000/_rocAcct()*100;}};
+        const _tyOr=(st,rw,v,g,whole)=>{if(v!=null&&isFinite(v))return v;const b=_tyB(st,rw,whole),x=b?_tyG[g](b.f):null;return (x!=null&&isFinite(x))?+x:v;};
+        const _rePpt=(rw,st)=>_tyOr(st,rw,_rePpt0(rw),'ppt',true);
+        const _rePpt0=rw=>{const p=_reNum(rw,'tot');
           const own=(rw&&rw.trd!=null&&isFinite(+rw.trd)&&+rw.trd>0)?+rw.trd:null;
           // no count of its own: a row with per-stage blocks must NOT fall back to the stage-aware
           //   reader, or the single-stage count comes straight back. Its whole-run block, else the
@@ -49764,7 +49797,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // ROC % - the ticked stretch's profit as a percentage of the account it is measured
         //   against, ANNUALISED. Same account the 1E matrix uses (the ROC chip on the report
         //   sets it), so a number read there means the same thing here.
-        const _reRoc=(st,rw,segOv)=>{const p=_reSegVal(rw,segOv),y=_reYrs(st,rw,segOv),a=_rocAcct();
+        const _reRoc=(st,rw,segOv)=>segOv?_reRoc0(st,rw,segOv):_tyOr(st,rw,_reRoc0(st,rw,segOv),'roc');
+        const _reRoc0=(st,rw,segOv)=>{const p=_reSegVal(rw,segOv),y=_reYrs(st,rw,segOv),a=_rocAcct();
           return (p!=null&&y!=null&&y>0&&a>0)?((p/y)/a*100):null;};
         // ROC AT A $30K WORST DRAWDOWN (owner audit 2026-09-27, section 1.5): MAR x 30,000, read
         //   as a percentage of the $100k default account - exactly 30 x MAR on that account. It
@@ -49907,7 +49941,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // (speed sweep 12-13) remembered per row for this render: the table, the chart, the sort and the axis each asked
         //   for the same row's figure again
         const _reRoc30M=new WeakMap();
-        const _reRoc30=(st,rw,segOv)=>{if(!rw||typeof rw!=='object')return _reRoc30Raw(st,rw,segOv);let m=_reRoc30M.get(rw);if(!m){m=new Map();_reRoc30M.set(rw,m);}
+        const _reRoc30=(st,rw,segOv)=>segOv?_reRoc300(st,rw,segOv):_tyOr(st,rw,_reRoc300(st,rw,segOv),'roc30');
+        const _reRoc300=(st,rw,segOv)=>{if(!rw||typeof rw!=='object')return _reRoc30Raw(st,rw,segOv);let m=_reRoc30M.get(rw);if(!m){m=new Map();_reRoc30M.set(rw,m);}
           const k=((st&&st.key)||'')+'|'+(segOv?String(segOv):'');if(m.has(k))return m.get(k);const v=_reRoc30Raw(st,rw,segOv);m.set(k,v);return v;};
         // DD % FROM PEAK (v73.1146, owner 2026-10-08; this axis caught up 2026-10-09). The fall from the highest the account
         //   has been, the way a broker states it - the page twin _ddPctPeakOf through _ddPctOfCfg, exactly as the run report
@@ -49917,7 +49952,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   stretch has no figure: a stored dollar drawdown cannot be turned back into one. _reDd5 is declared further down;
         //   both are only called once the board is built.
         const _reDdpMemo=new WeakMap();
-        const _reDdpOf=(st,rw)=>{if(!rw||typeof rw!=='object')return {why:'No row.'};
+        const _reDdpOf=(st,rw)=>{const o=_reDdpOf0(st,rw);if(o&&o.v!=null)return o;const b=(_rocAcct()===DD_PCT_START_USD)?_tyB(st,rw):null;return (b&&b.f.ddpct!=null)?{v:b.f.ddpct,src:b.src}:o;};
+        const _reDdpOf0=(st,rw)=>{if(!rw||typeof rw!=='object')return {why:'No row.'};
           const sk=_reSegsEff.slice().sort().join(','),k=sk+'|'+_rocAcct();
           const m0=_reDdpMemo.get(rw);if(m0&&m0.k===k)return m0.o;
           // W47: A LANE RECORD CARRIES ITS OWN PERCENT, measured by the lane on its own DAILY
@@ -49975,7 +50011,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             if(Math.abs((+z.f)-sf)>1e-6*Math.max(1,sf))return null;
             return {v:+z.dd_pct_peak,src:'the figure the engine measured for this stretch on its own daily series at this row size (x'+sf.toFixed(2)+')'};})();
           if(_ddpSz&&_rocAcct()===DD_PCT_START_USD){_reDdpMemo.set(rw,{k:k,o:_ddpSz});return _ddpSz;}
-          const d=_reDd5(st,rw);let o;
+          const d=_reDd50(st,rw);let o;
           if(d&&d.cv&&!d.why){
             const key=_ddpKey;
             const B=_ddpBlk;
@@ -50059,7 +50095,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // DD (R) - the drawdown measured in average LOSING TRADES, the same unit EV R uses.
         //   Leverage-blind, so it compares across strategies that trade different sizes:
         //   how many losing trades in a row the worst stretch was worth.
-        const _reDdr=(st,rw)=>{const d=_reNum(rw,'dd');if(d==null)return null;
+        const _reDdr=(st,rw)=>{const v=_reDdr0(st,rw);if(v!=null&&isFinite(v))return v;const b=_tyB(st,rw),l=b?+b.f.avg_loss_usd:0,d=(b&&b.k==='full'&&_reNum(rw,'dd')!=null)?_reNum(rw,'dd'):(b?b.f.max_dd_usd:null);
+          return (l>1e-9&&d!=null)?Math.abs(d)/l:v;};
+        const _reDdr0=(st,rw)=>{const d=_reNum(rw,'dd');if(d==null)return null;
           // a configuration row: the ticked stretch's own average loss, scaled like its drawdown,
           //   so DD (R) stays scale-free and stretch-true whatever size the row runs at
           if(rw&&rw._cfg){const al=_reBlkNum(rw,'avg_loss',1);if(al!=null&&Math.abs(al)>1e-9)return Math.abs(d)/Math.abs(al);}
@@ -50067,7 +50105,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           let R=null;
           if(rw&&rw.avl!=null&&isFinite(rw.avl))R=Math.abs(+rw.avl);
           else if(rw&&rw._avl!=null&&isFinite(rw._avl))R=Math.abs(+rw._avl);
-          else{const e=_reEvR(st,rw),p=_reSegVal(rw),n=_reNum(rw,'trd');
+          else{const e=_reEvR0(st,rw),p=_reSegVal(rw),n=_reNum(rw,'trd');
             if(e!=null&&Math.abs(e)>1e-12&&p!=null&&n&&n>0)R=Math.abs((p/n)/e);}
           return (R&&R>1e-9)?(Math.abs(d)/R):null;};
         // -1 when the ticked vertical axis is one where LOWER is better, so every ranking
@@ -50105,16 +50143,18 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // TRADES / YR: the same trade count and the same window R / YR multiplies EV R by, so
         //   EV R x TRADES / YR is R / YR on every row, and the two can never disagree.
         //   Both divide by the row's whole window on a write-up (wholeRow, review round 4): the count is whole-row.
-        const _reTpy=(st,rw)=>{const n=_reNum(rw,'trd'),y=_reYrs(st,rw,null,true);
+        const _reTpy=(st,rw)=>_tyOr(st,rw,_reTpy0(st,rw),'tpy',true);
+        const _reTpy0=(st,rw)=>{const n=_reNum(rw,'trd'),y=_reYrs(st,rw,null,true);
           return (n!=null&&y!=null&&y>0&&isFinite(n))?(n/y):null;};
-        const _reRpy=(st,rw,segOv)=>{const e=_reEvR(st,rw),n=(rw&&rw._tk!=null)?rw._tk:_reNum(rw,'trd'),y=_reYrs(st,rw,segOv,true);
+        const _reRpy=(st,rw,segOv)=>segOv?_reRpy0(st,rw,segOv):_tyOr(st,rw,_reRpy0(st,rw,segOv),'rpy');
+        const _reRpy0=(st,rw,segOv)=>{const e=_reEvR0(st,rw),n=(rw&&rw._tk!=null)?rw._tk:_reNum(rw,'trd'),y=_reYrs(st,rw,segOv,true);
           return (e!=null&&n!=null&&y!=null&&y>0&&isFinite(e)&&isFinite(n))?(e*n/y):null;};
         const _reYv=(st,rw,com,modeOv,segOv)=>{
           const M=modeOv||_reMode();
-          if(M==='pf')return _reNum(rw,'pf');
+          if(M==='pf')return _tyOr(st,rw,_reNum(rw,'pf'),'pf');
           // WIN % in percent whichever way the row stored it, the same reading the WIN % column prints
           if(M==='wr'){const v=_reWrOf(st,rw);return (v==null||!isFinite(v))?null:+v;}
-          if(M==='ppt')return _rePpt(rw);
+          if(M==='ppt')return _rePpt(rw,st);
           if(M==='evr')return _reEvR(st,rw);
           if(M==='sh')return _reShOf(st,rw);
           if(M==='so')return _reSoOf(st,rw);
@@ -50128,10 +50168,10 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           if(M==='dd5'){const d=_reDd5V(st,rw);return (d==null||!isFinite(d))?null:Math.abs(d);}
           // DRAWDOWN in dollars: the size of the worst loss, never its sign - the caption says it
           //   is a loss. Not divided per year: it is one worst event, not a rate.
-          if(M==='dd'){const d=_reNum(rw,'dd');return (d==null||!isFinite(d))?null:Math.abs(d);}
-          const p=_reSegVal(rw,segOv);if(p==null)return null;
+          if(M==='dd'){const d=_tyOr(st,rw,_reNum(rw,'dd'),'dd');return (d==null||!isFinite(d))?null:Math.abs(d);}
+          const p=segOv?_reSegVal(rw,segOv):_tyOr(st,rw,_reSegVal(rw),'raw');if(p==null)return null;
           // MAR IS PER YEAR here too, the same annualised figure the MAR column prints
-          if(M!=='ratio')return p;const d=_reNum(rw,'dd');return (d==null||!d)?null:_marAnn(p,_reYrs(st,rw,segOv),d);};
+          if(M!=='ratio')return p;const d=_reNum(rw,'dd'),v=(d==null||!d)?null:_marAnn(p,_reYrs(st,rw,segOv),d);return segOv?v:_tyOr(st,rw,v,'mar');};
         const _reYwhy=(st,rw,com)=>{
           if(_reMode()!=='ppt'&&rw&&rw._st&&_reBlkZero(rw))return _reZeroWhy(rw);
           if(_reMode()==='pf')return _reWhy(st,rw,'pf');
@@ -50415,7 +50455,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
                 if(sg.every(x=>_reSegsEff.indexOf(x)>=0)){keep.push({p:p,cv:l.cv,an:[[0,l.from],[l.cv.length-1,l.to]],fl:1});}
                 else{const w='Its line covers another stretch.';(no[w]=no[w]||[]).push(p);}
                 return;}}
-            const d=_reDd5(p.st,p.r);
+            const d=_reDd50(p.st,p.r);
             if(!d||d.why||!Array.isArray(d.cv)||d.cv.length<2){
               const w=(d&&d.why)?d.why:'This row has no curve covering the '+_reDd5Nm()+' as one stretch.';
               (no[w]=no[w]||[]).push(p);return;}
@@ -50575,7 +50615,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             +(ks.length>3?(' and '+(ks.length-3)+' other reason'+(ks.length===4?'':'s')+'.'):'');};
         const _reDd5Memo=new WeakMap();
         const _reDd5Nm=()=>(_reSegsEff.map(sg=>_reSegLong[sg]).join(' + ')||'ticked stretches');
-        const _reDd5=(st,rw)=>{if(!rw||typeof rw!=='object')return {why:'No row.'};
+        const _reDd5=(st,rw)=>{const o=_reDd50(st,rw);if(o&&!o.why&&o.res)return o;const b=_tyB(st,rw);
+          return (b&&b.f.dd5!=null)?{rec:1,ty:1,res:{dd5:b.f.dd5,n:null,one:b.f.one_episode===1,max:null,eps:[],ratio:null},src:b.src}:o;};
+        const _reDd50=(st,rw)=>{if(!rw||typeof rw!=='object')return {why:'No row.'};
           const k=_reSegsEff.slice().sort().join(','),key=({'is':'is','wf':'wf','lb':'lb','is,wf':'pre','lb,wf':'wf_lb','is,lb':'is_lb','is,lb,wf':'full'})[k]||'';
           const m0=_reDd5Memo.get(rw);if(m0&&m0.k===k)return m0.o;
           const nm=_reDd5Nm();
@@ -50644,6 +50686,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           const R=d.res;
           // a record has no episode LIST to print - it carries the average and its lane's own
           //   one-episode call - so it renders here rather than falling into the n=0 branch below.
+          if(d.ty)return '<span data-redd5="'+Math.round(R.dd5)+'" title="'+_reEsc('DD5 = the average of the five deepest separate drawdowns: '+_dd5Usd(R.dd5)+'. From '+d.src+'.')+'" style="cursor:help;color:var(--text3)">'+((_c2Exp&&R.dd5>=1e4)?('$'+_reAbbr(R.dd5)):_dd5Usd(R.dd5))+'</span>';
           if(d.rec){const one=(R.one===true);
             return '<span data-redd5="'+Math.round(R.dd5)+'" data-redd5-rec="1" title="'+_reEsc(
                 'DD5 = the average of the five deepest separate drawdowns on this run own daily series: '+_dd5Usd(R.dd5)+'.'
@@ -50696,7 +50739,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           if(rw&&rw._stRun){const w=_reRunCurveWhy(rw,what||'sh');if(w)return w;}
           return (rw&&rw._cfg&&!rw._stRun&&rw._st&&_reCfgBlk(rw)==null)?_reCfgCurveWhy(rw):generic;};
         // a win rate is a PERCENT everywhere it is stored (board 77, checked 12-27 on all 567 run records and every write-up row): 0.8 is 0.8 %
-        const _reWrOf=(st,r)=>{
+        const _reWrOf=(st,r)=>_tyOr(st,r,_reWrOf0(st,r),'wr');
+        const _reWrOf0=(st,r)=>{
           const _b=_reBlkNum(r,'win_rate');if(_b!=null)return _b;
           // a CONFIG row under a missing combination pools from its single stretches
           //   (item 2) - never the row's fixed whole-window rate a few lines below.
@@ -50714,7 +50758,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   confidence interval was measured WIDER than the statistic itself, so MAR alone
         //   is a thin read. Sortino punishes downside volatility across the whole run
         //   instead of resting on a single day. Same source as SHARPE - the run document.
-        const _reSoOf=(st,r)=>{
+        const _reSoOf=(st,r)=>_tyOr(st,r,_reSoOf0(st,r),'so');
+        const _reSoOf0=(st,r)=>{
           const _b=_reBlkNum(r,'sortino');if(_b!=null)return _b;
           if(r&&r._cfg&&(_reCfgBlk(r)==null||_reBlkZero(r)))return null;
           if(r&&r._stRun)return null;
@@ -50730,12 +50775,13 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   row trading one contract lands beside a row trading ten. It needs an average
         //   loss, which lives on the run document (total_avg_loss, in points) or on a
         //   configuration record, and never on a registry row - so a sweep shows nothing.
-        const _reEvR=(st,r)=>{
+        const _reEvR=(st,r)=>_tyOr(st,r,_reEvR0(st,r),'evr');
+        const _reEvR0=(st,r)=>{
           if(r&&r.evr!=null&&isFinite(r.evr))return +r.evr;   // a sweep that recorded it outright
           // closed form from PF and WIN % - exact, not an estimate: EV/avgLoss = (1-wr)(PF-1).
           //   The same number the 1E matrix EV R row prints; it rescues every row (gate
           //   variants above all) that records no per-stage dollars to divide.
-          const _cf=(function(){const w0=_reWrOf(st,r),pf0=_reNum(r,'pf');
+          const _cf=(function(){const w0=_reWrOf0(st,r),pf0=_reNum(r,'pf');
             if(w0==null||pf0==null||!isFinite(w0)||!isFinite(pf0)||pf0<0)return null;
             const w=w0/100;return (w>=0&&w<1)?((1-w)*(pf0-1)):null;})();
           // A 1E configuration row (gate / tilt / hybrid / recycled hybrid) is judged on the
@@ -50765,7 +50811,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             //   value - no NQ default (an ES or stock run priced at $20 a point read wrong)
             if(!_reOneSeg&&V&&V.total_avg_loss!=null&&+d.multiplier>0)R=Math.abs(+V.total_avg_loss)*(+d.multiplier);}
           return (R&&R>1e-9)?((p2/n)/R):_cf;};
-        const _reShOf=(st,r)=>{
+        const _reShOf=(st,r)=>_tyOr(st,r,_reShOf0(st,r),'sh');
+        const _reShOf0=(st,r)=>{
           const _b=_reBlkNum(r,'sharpe');if(_b!=null)return _b;
           if(r&&r._cfg&&(_reCfgBlk(r)==null||_reBlkZero(r)))return null;
           if(r&&r._stRun)return null;
@@ -51252,6 +51299,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           const em=';background:color-mix(in srgb,var(--text) 7%,transparent);font-weight:700';
           const pddCell=(()=>{const p=_reSegVal(rw),d=_reNum(rw,'dd'),y=_reYrs(st,rw);
             const miss=_reSegMiss(rw);
+            if(p==null||!d||!(y>0)){const v=_tyOr(st,rw,null,'mar');if(v!=null)return '<span title="'+_reEsc('MAR from '+_tyB(st,rw).src+'.')+'" style="cursor:help">'+v.toFixed(2)+'</span>';}
             // (D28) a measured drawdown of exactly $0 beside a real profit is not a missing figure: MAR has nothing to divide by
             if(p!=null&&d===0&&rw&&rw._st)return _reDash(_reWfTestWhy(rw,'mar')||'This stretch never drew down, so MAR has nothing to divide by.');
             if(p==null||d==null||!d)return _reDash(_reWhy(st,rw,(p==null)?miss[0]:'dd'));
@@ -51333,7 +51381,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             +td(pddCell)
             +td((function(){const v=_reShOf(st,rw);return (v==null||!isFinite(v))?_reDash(_reCfgDashWhy(rw,'This row records no Sharpe.','sh')):v.toFixed(2);})())
             +td((function(){const v=_reSoOf(st,rw);return (v==null||!isFinite(v))?_reDash(_reCfgDashWhy(rw,'This row records no Sortino.','so')):v.toFixed((_c2Exp&&Math.abs(v)>=9.995)?1:2);})())
-            +td((function(){const v=_reNum(rw,'pf');return (v==null||!isFinite(v))?_reDash(_reGrossWhy(rw)||_reZeroOr(rw,_reWfTestWhy(rw,'pf')||'This row records no profit factor.')):_pfTxt(v);})())
+            +td((function(){const v=_tyOr(st,rw,_reNum(rw,'pf'),'pf');return (v==null||!isFinite(v))?_reDash(_reGrossWhy(rw)||_reZeroOr(rw,_reWfTestWhy(rw,'pf')||'This row records no profit factor.')):_pfTxt(v);})())
             +td((function(){const v=_reWrOf(st,rw);if(v==null||!isFinite(v))return _reDash(_reZeroOr(rw,'This row records no win rate.'));return Math.round(v)+'%';})())
             // EV IN R sits where PF was (owner 2026-08-28). PF is still on the chart and
             //   still in the READ hover; this column is the leverage-blind one.
@@ -51345,7 +51393,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
               return (v==null||!isFinite(v))?_reDash(_reRecRocWhy(rw)||_reWfYrsWhy(rw)||((_reSegVal(rw)!=null&&_reWrPartial(rw))?_reWrPartWhy(rw,'ROC % / YR'):_reZeroOr(rw,'ROC needs a profit for the ticked stretch and a window to annualise it over. This row is missing one of them.'))):('<span'+(_c2Exp?' title="'+v.toFixed(1)+'%"':'')+' style="color:'+((v>=0)?'#1d9e75':'#e24b4a')+'">'+v.toFixed((_c2Exp&&Math.abs(v)>=99.95)?0:1)+'%</span>');})())
             +td((function(){const v=_reRoc30(st,rw);
               return (v==null||!isFinite(v))?_reDash(_reMarWhy(st,rw)||'ROC at a $30k drawdown needs a profit, a drawdown and a window for the ticked stretch - the same three inputs MAR reads.'):('<span'+(_c2Exp?' title="'+v.toFixed(1)+'%"':'')+' style="color:'+((v>=0)?'#1d9e75':'#e24b4a')+'">'+v.toFixed((_c2Exp&&Math.abs(v)>=99.95)?0:1)+'%</span>');})())
-            +td((()=>{const v=_rePpt(rw);return (v==null)?_reDash(_rePptWhy(st,rw)):('<span title="'+_reExact(v)+' per trade" style="cursor:help;color:'+((v>=0)?_reUp:_reDn)+'">'+(v>=0?'$':'-$')+_reAbbr(v)+'</span>');})())
+            +td((()=>{const v=_rePpt(rw,st);return (v==null)?_reDash(_rePptWhy(st,rw)):('<span title="'+_reExact(v)+' per trade" style="cursor:help;color:'+((v>=0)?_reUp:_reDn)+'">'+(v>=0?'$':'-$')+_reAbbr(v)+'</span>');})())
             // the money columns + DD5, after the ratios (owner 2026-10-07; the headings say why)
             +(_reXtra.is?td(_reCell(st,rw,'is',_reMoney),null,(_reSegsEff.indexOf('is')>=0)?em:''):'')
             +(_reXtra.wf?td(_reCell(st,rw,'wf',v=>_reMoney(v)),null,(_reSegsEff.indexOf('wf')>=0)?em:''):'')
@@ -51421,7 +51469,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           if(M==='sh')return _reShOf(st,rw);
           if(M==='so')return _reSoOf(st,rw);
           if(M==='evr')return _reEvR(st,rw);
-          if(M==='pf')return _reNum(rw,'pf');
+          if(M==='pf')return _tyOr(st,rw,_reNum(rw,'pf'),'pf');
           if(M==='wr'){const v=_reWrOf(st,rw);return (v==null||!isFinite(v))?null:+v;}
           if(M==='rpy')return _reRpy(st,rw,segOv);
           if(M==='roc')return _reRoc(st,rw,segOv);
@@ -51431,10 +51479,10 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           if(M==='dd5'){const d=_reDd5V(st,rw);return (d==null||!isFinite(d))?null:Math.abs(d);}
           // the same three readers the vertical axis has always used for these, so a row sits
           //   at the same value whichever side the measure is put on.
-          if(M==='raw')return _reSegVal(rw,segOv);
-          if(M==='ratio'){const p=_reSegVal(rw,segOv),d=_reNum(rw,'dd');return (p==null||!d)?null:_marAnn(p,_reYrs(st,rw,segOv),d);}
-          if(M==='ppt')return _rePpt(rw);
-          return _reNum(rw,'dd');};
+          if(M==='raw')return segOv?_reSegVal(rw,segOv):_tyOr(st,rw,_reSegVal(rw),'raw');
+          if(M==='ratio'){const p=_reSegVal(rw,segOv),d=_reNum(rw,'dd'),v=(p==null||!d)?null:_marAnn(p,_reYrs(st,rw,segOv),d);return segOv?v:_tyOr(st,rw,v,'mar');}
+          if(M==='ppt')return _rePpt(rw,st);
+          return _tyOr(st,rw,_reNum(rw,'dd'),'dd');};
         const _reXwhy=(st,rw)=>{
           if(_reXAxis!=='ppt'&&rw&&rw._st&&_reBlkZero(rw))return _reZeroWhy(rw);
           if(_reXAxis==='evr'){const g=_reGrossWhy(rw);if(g)return g;}
@@ -51566,13 +51614,13 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
            v:(st,r)=>{const v=_reSoOf(st,r);return (v!=null&&isFinite(v))?v:null;},
            f:v=>v.toFixed(2)},
           {k:'mar', t:'MAR',
-           v:(st,r)=>{const p=_reSegVal(r),d=_reNum(r,'dd');return _marAnn(p,_reYrs(st,r),d);},
+           v:(st,r)=>{const p=_reSegVal(r),d=_reNum(r,'dd');return _tyOr(st,r,_marAnn(p,_reYrs(st,r),d),'mar');},
            f:v=>v.toFixed(2)},
           {k:'wr',  t:'WIN %',
            v:(st,r)=>{const v=_reWrOf(st,r);return (v!=null&&isFinite(v))?+v:null;},
            f:v=>v.toFixed(0)+'%'},
           {k:'pf',  t:'PF',
-           v:(st,r)=>{const v=_reNum(r,'pf');return (v!=null&&isFinite(v)&&v>0)?Math.min(v,6):null;},
+           v:(st,r)=>{const v=_tyOr(st,r,_reNum(r,'pf'),'pf');return (v!=null&&isFinite(v)&&v>0)?Math.min(v,6):null;},
            f:v=>v.toFixed(2)},
           {k:'evr', t:'EV IN R',
            v:(st,r)=>{const v=_reEvR(st,r);return (v!=null&&isFinite(v))?v:null;},
@@ -51585,7 +51633,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
            v:(st,r)=>{const p=_reSegVal(r),y=_reYrs(st,r);return (p!=null&&y&&y>0)?p/y:null;},
            f:v=>((v<0?'-$':'$')+_reAbbr(v))},
           {k:'rpy', t:'R / YEAR',
-           v:(st,r)=>_rPerYr(_reEvR(st,r),_reNum(r,'trd'),_reYrs(st,r,null,true)),
+           v:(st,r)=>_tyB(st,r)?_reRpy(st,r):_rPerYr(_reEvR(st,r),_reNum(r,'trd'),_reYrs(st,r,null,true)),
            f:v=>v.toFixed(1)+'R'},
           {k:'roc', t:'ROC % / YEAR',
            v:(st,r)=>_reRoc(st,r),
@@ -52310,6 +52358,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 if(r._ledger)tp+=' | ledger row '+String(r._ledger);
                 if(r._sha)tp+=' | code '+String(r._sha).slice(0,10);
                 tp+=' | the four numbers on this row are the ones its own lane measured, not figures this page derived';}
+              {const _b=_tyB(st,r);if(_b)tp+=' | figures the row did not record come from '+_b.src;}
               if(_reLiveV(r)!=='none')tp+=' | '+_reLiveNm[_reLiveV(r)];
               if(dim)tp+=' | never run as a validate run';
               if(_reFlags.length)tp+=' | '+_reFlags.map(function(fl){return fl.txt+': '+fl.tip;}).join(' | ');
@@ -52694,16 +52743,16 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _reColDef={
           fam:{t:'set',nm:'FAMILY',get:(st,r)=>((r&&r._cfg)?(String(r._strat||'UNTAGGED')+(r.fam?(' '+r.fam):'')):_reFamOf(st,r))},
           run:{t:'num',nm:'RUN',get:(st,r)=>_reRunNo(r)},
-          mar:{t:'num',nm:'MAR',get:(st,r)=>{const p=_reSegVal(r),d=_reNum(r,'dd');return (p==null||!d)?null:_marAnn(p,_reYrs(st,r),d);}},
+          mar:{t:'num',nm:'MAR',get:(st,r)=>{const p=_reSegVal(r),d=_reNum(r,'dd');return _tyOr(st,r,(p==null||!d)?null:_marAnn(p,_reYrs(st,r),d),'mar');}},
           sh:{t:'num',nm:'SHARPE',get:(st,r)=>_reShOf(st,r)},
           so:{t:'num',nm:'SORTINO',get:(st,r)=>_reSoOf(st,r)},
-          pf:{t:'num',nm:'PF',get:(st,r)=>_reNum(r,'pf')},
+          pf:{t:'num',nm:'PF',get:(st,r)=>_tyOr(st,r,_reNum(r,'pf'),'pf')},
           wr:{t:'num',nm:'WIN %',get:(st,r)=>{const v=_reWrOf(st,r);return (v==null||!isFinite(v))?null:+v;}},
           evr:{t:'num',nm:'EV R',get:(st,r)=>_reEvR(st,r)},
           rpy:{t:'num',nm:'R / YR',get:(st,r)=>_reRpy(st,r)},
           roc:{t:'num',nm:'ROC % / YR',get:(st,r)=>_reRoc(st,r)},
           roc30:{t:'num',nm:'ROC @ $30K DD',get:(st,r)=>_reRoc30(st,r)},
-          ppt:{t:'num',nm:'$/TRD',get:(st,r)=>_rePpt(r)},
+          ppt:{t:'num',nm:'$/TRD',get:(st,r)=>_rePpt(r,st)},
           is:{t:'num',nm:'IN-SAMPLE',get:(st,r)=>_reNum(r,'is')},
           wf:{t:'num',nm:'WALK-FWD',get:(st,r)=>_reNum(r,'wf')},
           lb:{t:'num',nm:'LOCKBOX',get:(st,r)=>_reNum(r,'lb')},
@@ -54398,7 +54447,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               // EVERY numeric column can order the board, not the five that happened to be
               //   wired. A row with no figure for the picked column still sits last rather
               //   than being given a place it did not earn.
-              const _skG={mar:(st,r)=>{const p=_reSegVal(r),d=_reNum(r,'dd');return (p==null||!d)?null:_marAnn(p,_reYrs(st,r),d);},sh:(st,r)=>_reShOf(st,r),so:(st,r)=>_reSoOf(st,r),pf:(st,r)=>_reNum(r,'pf'),wr:(st,r)=>{const v=_reWrOf(st,r);return (v==null||!isFinite(v))?null:+v;},evr:(st,r)=>_reEvR(st,r),rpy:(st,r)=>_reRpy(st,r),roc:(st,r)=>_reRoc(st,r),ppt:(st,r)=>_rePpt(r),trd:(st,r)=>_reNum(r,'trd'),tpy:(st,r)=>_reTpy(st,r),run:(st,r)=>_reRunNo(r),tot:(st,r)=>_reSegVal(r),dd:(st,r)=>_reNum(r,'dd'),roc30:(st,r)=>_reRoc30(st,r),dd5:(st,r)=>_reDd5V(st,r)};
+              const _skG={mar:(st,r)=>{const p=_reSegVal(r),d=_reNum(r,'dd');return _tyOr(st,r,(p==null||!d)?null:_marAnn(p,_reYrs(st,r),d),'mar');},sh:(st,r)=>_reShOf(st,r),so:(st,r)=>_reSoOf(st,r),pf:(st,r)=>_tyOr(st,r,_reNum(r,'pf'),'pf'),wr:(st,r)=>{const v=_reWrOf(st,r);return (v==null||!isFinite(v))?null:+v;},evr:(st,r)=>_reEvR(st,r),rpy:(st,r)=>_reRpy(st,r),roc:(st,r)=>_reRoc(st,r),ppt:(st,r)=>_rePpt(r,st),trd:(st,r)=>_reNum(r,'trd'),tpy:(st,r)=>_reTpy(st,r),run:(st,r)=>_reRunNo(r),tot:(st,r)=>_reSegVal(r),dd:(st,r)=>_reNum(r,'dd'),roc30:(st,r)=>_reRoc30(st,r),dd5:(st,r)=>_reDd5V(st,r)};
               const _skLow={dd:1,ddr:1,dd5:1};
               const _skGet=_skG[_skK];
               const _skSgn=(_skGet?(_skLow[_skK]?-1:1):_reYSgn())*((_skGet&&APREF.reSortRev)?-1:1);
@@ -54512,7 +54561,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const sorted=items.slice();
           if(_reOrd==='res'){
             const _skK2=String(APREF.reSortK||'');
-            const _skG2={mar:(st,r)=>{const p=_reSegVal(r),d=_reNum(r,'dd');return (p==null||!d)?null:_marAnn(p,_reYrs(st,r),d);},sh:(st,r)=>_reShOf(st,r),so:(st,r)=>_reSoOf(st,r),pf:(st,r)=>_reNum(r,'pf'),wr:(st,r)=>{const v=_reWrOf(st,r);return (v==null||!isFinite(v))?null:+v;},evr:(st,r)=>_reEvR(st,r),rpy:(st,r)=>_reRpy(st,r),roc:(st,r)=>_reRoc(st,r),ppt:(st,r)=>_rePpt(r),trd:(st,r)=>_reNum(r,'trd'),tpy:(st,r)=>_reTpy(st,r),run:(st,r)=>_reRunNo(r),tot:(st,r)=>_reSegVal(r),dd:(st,r)=>_reNum(r,'dd'),roc30:(st,r)=>_reRoc30(st,r),dd5:(st,r)=>_reDd5V(st,r)};
+            const _skG2={mar:(st,r)=>{const p=_reSegVal(r),d=_reNum(r,'dd');return _tyOr(st,r,(p==null||!d)?null:_marAnn(p,_reYrs(st,r),d),'mar');},sh:(st,r)=>_reShOf(st,r),so:(st,r)=>_reSoOf(st,r),pf:(st,r)=>_tyOr(st,r,_reNum(r,'pf'),'pf'),wr:(st,r)=>{const v=_reWrOf(st,r);return (v==null||!isFinite(v))?null:+v;},evr:(st,r)=>_reEvR(st,r),rpy:(st,r)=>_reRpy(st,r),roc:(st,r)=>_reRoc(st,r),ppt:(st,r)=>_rePpt(r,st),trd:(st,r)=>_reNum(r,'trd'),tpy:(st,r)=>_reTpy(st,r),run:(st,r)=>_reRunNo(r),tot:(st,r)=>_reSegVal(r),dd:(st,r)=>_reNum(r,'dd'),roc30:(st,r)=>_reRoc30(st,r),dd5:(st,r)=>_reDd5V(st,r)};
             const _skLow2={dd:1,ddr:1,dd5:1};
             const _skGet2=_skG2[_skK2];
             const _skSgn2=(_skGet2?(_skLow2[_skK2]?-1:1):_reYSgn())*((_skGet2&&APREF.reSortRev)?-1:1);   // reverse toggle, as the per-study sort
