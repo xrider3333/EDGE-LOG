@@ -84,6 +84,53 @@ def test_no_answer_is_neither_nothing_runs_nor_flat(box, mute):  # noqa: F811
     assert "KILL" not in calls and "LOGIN" not in calls
 
 
+def test_enguqs_own_saved_trade_is_taken_back_only_when_it_is_on_the_list(box):  # noqa: F811
+    """Found by the blind reader: without the saved trade on disk no test noticed a watchdog that adopts it off the list."""
+    import json
+    box._w(os.path.join(box.t, "enguq_state.json"),
+           json.dumps({"inPos": True, "instrument": "NQ 03-27", "qty": 1, "ep": 28000, "risk": 100, "sl": 27900}))
+    box.state(up=True, nt_started=1766300000, positions=NQ_LONG)
+    _list(box, "EdgeLogNOISE\n")
+    log, calls = box.run()[1:]
+    assert "own saved trade" not in log and "enable --name EdgeLogENGUQ1m" not in calls
+    box.state(up=True, nt_started=1766300000, positions=NQ_LONG, running=[])
+    _list(box, "EdgeLogENGUQ1m\n")
+    log, calls = box.run()[1:]
+    assert "own saved trade" in log and "enable --name EdgeLogENGUQ1m" in calls
+
+
+@pytest.mark.parametrize("text", ["", "EdgeLogNOISE\n"])
+@pytest.mark.parametrize("mute", [["/positions"], ["/strategies", "/positions"]])
+def test_no_answer_is_never_called_healthy_and_keeps_the_banner(box, mute, text):  # noqa: F811
+    """Found by the blind reader: an empty list has nothing missing, so silence read as 'healthy' and took the banner away."""
+    from api import nt_held_back as H
+    from tools import nt_incomplete_alert as A
+    _list(box, text)
+    box.state(up=True, nt_started=1766300000, positions=NQ_LONG)
+    said = box.run()[1].splitlines()
+    assert H.build(said, NQ_LONG)
+    box.state(running=["EdgeLogNOISE"] if text else [], mute=mute)
+    rc, log, calls = box.run()
+    assert rc in (1, 8) and "healthy" not in log and "RECOVERED" not in log and "KILL" not in calls and "LOGIN" not in calls
+    assert H.build(said + log.splitlines(), None)
+    if not text:
+        assert rc == 1 and any(ln[21:].startswith(A._NT) for ln in log.splitlines())
+
+
+def test_no_restart_for_upkeep_while_a_row_off_the_list_runs(box):  # noqa: F811
+    """It would not come back: the list may not switch a running strategy off, not even like that."""
+    p = open(box.ps1, encoding="utf-8-sig").read()
+    with open(box.ps1, "w", encoding="utf-8-sig") as f:
+        f.write(p.replace("WorkingSet64 = 1GB", "WorkingSet64 = 3GB"))
+    _list(box, "")
+    box.state(up=True, nt_started=1766300000, running=["EdgeLogNOISE"])
+    rc, log, calls = box.run()
+    assert rc == 0 and "no restart for upkeep: EdgeLogNOISE" in log and "healthy" in log and "KILL" not in calls
+    _list(box, "EdgeLogNOISE\n")                                  # on the list: it comes back, so the upkeep goes on
+    rc, log, calls = box.run()
+    assert "recycling it before it seizes" in log and calls.count("KILL") == 1
+
+
 def test_a_running_row_with_a_trade_is_left_alone_when_off_the_list(box):  # noqa: F811
     _list(box, "")
     box.state(up=True, nt_started=1766300000, running=["EdgeLogNOISE"], titles=["Error"],

@@ -862,6 +862,20 @@ function ReconnectLost {
 }
 if (BridgeUp) { ReconnectLost }
 
+# With a shortened list "nothing is missing" is also true when NinjaTrader says nothing at all. So the good words
+# (healthy, RECOVERED) need a real answer about the strategies and about the account; no answer = said, never healthy.
+function NoAnswer {
+  if ($offList.Count -eq 0) { return $false }
+  try {
+    $a = (Invoke-WebRequest -Uri "$bridge/strategies" -TimeoutSec 8 -UseBasicParsing).Content | ConvertFrom-Json
+    $b = (Invoke-WebRequest -Uri "$bridge/positions" -TimeoutSec 8 -UseBasicParsing).Content
+    if ($null -ne $a.strategies -and "$b" -match '"positions"\s*:\s*\[') { return $false }
+  } catch { }
+  # "bridge unreachable" at the start of the line: tools/nt_incomplete_alert.py counts it as down and rings when it stays so
+  Log "bridge unreachable for the strategies or the trades: no answer - nothing touched, the next pass looks again"
+  return $true
+}
+
 # ── 1. already healthy? ────────────────────────────────────────────────────────────
 if (BridgeUp) {
   $live = @(RealtimeNames)
@@ -886,8 +900,12 @@ if (BridgeUp) {
       exit 4
     }
     if (-not $WhatIf) { ClearDialogWhenIdle }
+    if (NoAnswer) { exit 1 }
     LostListEnd
     $zoneKeep = (-not $WhatIf) -and (ZoneNoRestart)
+    # a restart for upkeep would switch off for good what runs without standing on the list: then no such restart
+    $offRuns = @(@(RealtimeNames) + $live | Where-Object { $_ -and $expected -notcontains $_ } | Select-Object -Unique)
+    if ($offRuns.Count -gt 0) { $zoneKeep = $true; Log "runs without standing on the list, so no restart for upkeep: $($offRuns -join ', ')" }
     if ((-not $zoneKeep) -and (MaybeRecycle)) { Log "recycled - continuing to bring it back up" }
     elseif ((-not $WhatIf) -and (-not $zoneKeep) -and (MaybeStaleRestart)) { Log "restarted for stale data - continuing to bring it back up" }
     elseif ((-not $WhatIf) -and (-not $zoneKeep) -and (MaybeReplayRetry)) { Log "restarted for an empty Tick Replay - continuing to bring it back up" }
@@ -1137,6 +1155,7 @@ if ($missing.Count -gt 0) {
   Log "INCOMPLETE: still not Realtime -> $($missing -join ', ')"
   exit 1
 }
+if (NoAnswer) { exit 1 }
 if ($heldBack.Count -gt 0) {
   Log "PARTIAL: $($expected -join ', ') Realtime; HELD BACK for a person: $($heldBack -join ', ') (open position on its contract)"
   exit 8
