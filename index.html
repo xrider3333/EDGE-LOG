@@ -9541,6 +9541,15 @@ function _reMorphWrite(content,html){try{
   root.querySelectorAll('select').forEach(e=>{const o=Array.from(e.options),d=o.filter(q=>q.defaultSelected)[0]||o[0];if(d&&!d.selected)d.selected=true;});
   _reMorphOn(root,nu);window._reChartWas=ch;window._reMorphN=(window._reMorphN||0)+1;return true;
 }catch(e){console.warn('[explore] partial redraw fell back',e);_reMorphOff();return false;}}
+// THE LIST FIRST (speed, board 397): a typed search changes the run list, and the list stood waiting until the whole report beside it was written again. The new
+//   list now goes up at once; the draw itself follows as before in the next task (the split draw) and finds the list already as it writes it.
+//   The box being typed in keeps its text and caret, as in _rsPut.
+function _rsListPut(content,html){try{
+  const L=content.querySelector('#res-left')||content.querySelector('#res-top');if(!L||!html)return;
+  const a=document.activeElement,k=a&&a.matches&&a.matches('[data-rfq]')?[a.value,a.selectionStart]:null;
+  const T=document.createElement('template');T.innerHTML=html;_rsMorphKids(L,T.content);
+  if(k){const n=L.querySelector('[data-rfq]');if(n&&n!==document.activeElement){if(n.value!==k[0])n.value=k[0];try{n.focus({preventScroll:true});n.setSelectionRange(k[1],k[1]);}catch(_e){}}}
+}catch(e){console.warn('[results] list first fell back',e);}}
 // see the PARTIAL REDRAW note where RESULTS writes its page: returns false (caller writes the page as before) unless it could keep the run list
 function _rsMorphWrite(content,html){try{
   if(window._rsNoMorph||typeof activeTab==='undefined'||activeTab!=='augur'||typeof augurSub==='undefined'||augurSub!=='runs')return false;
@@ -30058,7 +30067,7 @@ function mlResearchHtml(){
 function renderApp(){
   if(_landT){clearTimeout(_landT);_landT=null;}   // this redraw shows what had landed (_landSoon)
   if(window._lgxl)setTimeout(()=>{if(window._lgxl&&!document.querySelector('.lgxl'))window._lgxl=null;},0);   // another screen: the large chart does not come back by itself
-  const _split=window._rsSplit===1;window._rsSplit=0;window._rsPostG=0;
+  const _split=window._rsSplit===1;window._rsSplit=0;const _lstFirst=window._rsListFirst===1;window._rsListFirst=0;window._rsPostG=0;
   window._rs3Gen=(window._rs3Gen||0)+1;window._rsFinWait=0;window._rs3Html='';window._rs3Tail=null;
   if(window._finishLoad){window._finishLoad();delete window._finishLoad;}
   // WEBULL PAPER (LEDGER step 9): its trade panel lives in <body>; anywhere but the board it is closed here, before the screen is replaced
@@ -30306,6 +30315,7 @@ function renderApp(){
   if(!_rsKeep){app.innerHTML='';app.appendChild(wrap);}
   const _canSplit=_split&&_rsKeep&&augurSub==='runs'&&!window._rsNoSplit&&!window._rsOneStep&&!document.hidden&&!window._mtxScrollKey&&window._elLastView==='augur|runs';
   const _RSTOK='\u0001rsdetail\u0001';let _rsSteps=null;   // the split draw builds the report after the rest of the page: its place in the page text, and the builder
+  let _rsListHtml='';   // the run list's own text: a typed search puts it up before the report is built (_rsListPut)
   window._placeStat();   // only now is the new tree the one #app holds
   // pin the sub-tab strip directly under the topbar, whatever height the topbar renders
   // PIN THE SECOND ROW to the real height of the first (owner 11-17 bug: the sub-tabs vanished
@@ -64703,7 +64713,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         // Results-view header removed per request (redundant — the PAST RUNS tile title
         //   already carries the run count, and the empty-state copy explains selection).
         const viewHeader='';
-        const listContent=_railOn?tile(railTile):(_grp?tile(groupedTile):listTile);
+        const listContent=_railOn?tile(railTile):(_grp?tile(groupedTile):listTile);if(_lstFirst)_rsListHtml=listContent;
         if(rv==='side'){
           body=viewHeader+'<style>@media (max-width:700px){#res-wrap{flex-direction:column}#res-wrap>#res-left{flex:none!important;width:100%;min-width:0!important;max-height:45vh}#res-wrap>#res-gutter{display:none!important}}</style>'   // w130: a phone stacks the list over the report
             +'<div id="res-wrap" style="display:flex;align-items:stretch">'
@@ -68111,7 +68121,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         // typing is heard on the document (_rfQTyped), so a key that comes before this line runs is not lost; one redraw when the typing rests
         if(!window._rfQHear){window._rfQHear=1;document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches('[data-rfq]'))window._rfQTyped(t);},true);}
         window._rfQTyped=t=>{window._rfQAt=Date.now();window._rfQCaret=t.selectionStart;window._rfQSave(t.value);
-          clearTimeout(window._rfQT);window._rfQT=setTimeout(()=>{window._rfQT=0;if(!document.querySelector('[data-rfq]'))return;window._rfQAt=Date.now();renderApp();
+          clearTimeout(window._rfQT);window._rfQT=setTimeout(()=>{window._rfQT=0;if(!document.querySelector('[data-rfq]'))return;window._rfQAt=Date.now();window._rsSplit=1;window._rsListFirst=1;renderApp();
             const f=()=>{if(document.activeElement!==document.querySelector('[data-rfq]'))_rfRefocus(window._rfQCaret);};f();setTimeout(f,0);},250);};
         if(Date.now()-(window._rfQAt||0)<((!document.activeElement||document.activeElement===document.body)?6000:1000)&&document.activeElement!==_rfqIn)_rfRefocus(window._rfQCaret);
         _rfqIn.onkeydown=(e)=>{if(e.key==='Escape'||e.keyCode===27){e.preventDefault();window._rfQAt=Date.now();window._rfQCaret=0;clearTimeout(window._rfQT);_rfqIn.value='';
@@ -68969,6 +68979,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       else _fin();}
     };
     if(_canSplit){
+      if(_rsListHtml)_rsListPut(content,_rsListHtml);
       const _pg=window._rsPostG=window._rs3Gen;
       const _put=()=>{if(_pg!==window._rs3Gen||!content.isConnected)return;window._rsPostG=0;
         try{_rsPut();}catch(_pe){console.error('[results] split draw fell back',_pe);window._rsNoSplit=1;renderApp();return;}
