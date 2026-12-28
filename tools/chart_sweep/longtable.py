@@ -1,6 +1,6 @@
 """longtable.py settings.json [--old] : board 403 on EXPLORE. Settings and browser as labels.py (this file runs its opening part). Reads only.
 1. The count beside ALL (STRATEGY): two openings end on the same number, and a smaller number on the way there says 'so far'.
-2. WINDOWED ROWS off, ORDER by result, every row (6,000 and more): rows are on screen within 2 s of the table, all rows come in, each once and in order,
+2. WINDOWED ROWS off, ORDER by result, every row (6,000 and more): rows are on screen within 2 s of the table, after Ctrl+F all rows come in, each once and in order,
    also after a sort click and while scrolling. --old draws all rows in one go, as before: it only prints how long the table stood empty.
 Exit 0 = nothing found, 1 = faults, 2 = could not run (also when the chat tests did not load: then the table is too short to say anything)."""
 import os,sys
@@ -30,6 +30,7 @@ BODY=r'''
             if any(num(x)!=num(end) and 'so far' not in x.lower() for _,x in L):fault('an unfinished count without so far',L)
         if ends[0]!=ends[1]:fault('two openings, two counts beside ALL',ends)
         def filled(w,sec=240):
+            pg.keyboard.press('Control+f')   # since board 407 a page search brings all rows in, not every redraw
             t=time.time();z=None
             while time.time()-t<sec:
                 z=pg.evaluate(TAB)

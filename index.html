@@ -3082,7 +3082,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.32';
+const VERSION='99.33';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -9208,7 +9208,7 @@ function _xpWait(){return (window._xpSt==='busy'||(window._xpSt==='ok'&&_xpMonAl
 function _xpHolds(){return _xpWait()&&_xpOn()&&!!document.querySelector('[data-rexp="1"]')&&!window._reClickNow&&!(window.event&&/^(click|dbl|key|pointer|mouse|change|input|touch|pop|hash)/.test(window.event.type||''));}
 // EXPLORE stands with every run and these stars on it already: the starred list landing changes nothing there
 function _xpHasStars(sr){if(window._xpSt!=='used'||!_xpOn())return false;const m=new Map();[runHistory,window._oldRuns].forEach(L=>L.forEach(r=>m.set(String(r.id),r)));
-  return (sr||[]).every(r=>{const o=m.get(String(r.id));return o&&!!o.starred===!!r.starred;});}
+  return (sr||[]).every(r=>{const o=m.get(String(r.id));return o?!!o.starred===!!r.starred:!!r.archived;});}   // an archived one is not listed
 function _oldRunsExtra(base){const have=new Set((base||[]).filter(r=>r&&r.id!=null).map(r=>String(r.id)));return window._oldRuns.filter(r=>!have.has(String(r.id)));}
 // every run on the account is on EXPLORE: nothing is left to load, so its LOAD ALL has nothing to offer
 function _oldRunsAll(arch){return !!(!window._runsSlim&&(window._runsIdx||[]).length&&!_oldRunsWant(arch).length);}
