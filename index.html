@@ -1149,6 +1149,10 @@ select option:checked{background:var(--bg3);color:var(--text)}
 [data-theme="dusk"] .prrail .prr:hover{background:rgba(255,255,255,.05)!important}
 /* owner 12-11: 2A | 2B | 2C three-up under 1E - each title wraps inside its own third, nothing spills into the neighbour */
 svg rect[data-hmc]:hover{stroke:rgba(255,255,255,.75);stroke-width:1.2px}[data-s2trio]>div{overflow:hidden}[data-s2trio]>div>div:first-child{flex-wrap:wrap!important;row-gap:3px!important;min-height:0!important;margin-top:0!important}[data-s2trio]>div>div:first-child>*{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+/* 2A / 2B / 2C title row (12-27): one line, name left, dropdowns right; the word a dropdown already says (SCATTER, DISTRIBUTION) shows only where it fits */
+[data-tlhead]{container-type:inline-size}[data-s2trio]>div>div[data-tlhead]:first-child{flex-wrap:nowrap!important;min-height:22px!important}[data-tlhead]>*{flex:0 0 auto}[data-tlhead]>[data-tlname]{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-tlctl]{margin-left:auto;display:flex;align-items:center;gap:4px}[data-tlctl]>span{margin-left:0!important}[data-s2trio]>div>div[data-tlhead]:first-child>[data-tlctl]{overflow:visible;max-width:none}[data-tlmore]{display:none}@container (min-width:345px){[data-tlmore]{display:inline}}
+@container (max-width:255px){#res-detail [data-tlctl] :is([data-tbcur],[data-dvcur],[data-binscur]){padding:1px 4px!important}[data-tlctl] [style*="font-size:6px"]{display:none}[data-tlctl]{gap:2px}}
 [data-eqcard] [data-pt]{line-height:13px!important;gap:5px!important;font-size:9px!important;color:var(--text3)!important}
 #res-detail [data-eqcard] [data-pt] [data-tbcur],#res-detail [data-eqcard] [data-pt] [data-dvcur]{padding:0 6px!important;font-size:8.5px!important;line-height:13px!important;min-height:0!important;height:13px!important;border-radius:5px!important}
 [data-eqcard] [data-rsrow]{height:5px!important;margin:0!important}[data-eqcard] [data-rsrow]>div{width:100%!important;height:1px!important;border-radius:0!important;background:color-mix(in srgb,var(--text) 14%,transparent)!important}
@@ -3094,7 +3098,8 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'98.87',date:'2026-12-27',notes:['PAST RUNS: typing in the search box no longer loses digits while a large report is open.']},
+const CHANGELOG=[{v:'98.87',date:'2026-12-27',notes:['RUN PAGE: 2A CONFIG DISTRIBUTION, 2B TRADE PNL and 2C MAE / MFE share one frame: title left, dropdowns right, same plot top and baseline, one line of figures below. No label sits on another label, on an axis number or outside the chart, and a loss on the axis always shows its minus. Every figure is unchanged; what has no room is in the hover box of that line. A chart dropdown closed without a choice opens again.']},
+{v:'98.87',date:'2026-12-27',notes:['PAST RUNS: typing in the search box no longer loses digits while a large report is open.']},
 {v:'98.86',date:'2026-12-27',notes:['NT8 PAPER and WEBULL PAPER, strategy list: above the off line stand only the strategies switched on for the chart; every one switched off stands below it. A strategy that trades there has only its blue dot.','The same lists: one line per strategy, a thin dark scroll bar, more room around the off line. Tags without room stand in the opened row. An unknown setting number is left out; the hover says so.','LEDGER: strategy files read by their real name instead of MISC. WEBULL PAPER trade list: the strategy name stays on one line.']},
 {v:'98.85',date:'2026-12-27',notes:['PAST RUNS, slim list: searching an old run number says above the list what it is now (404 is now 403 AV1).','Typing a run number fast no longer swaps digits, and the search box keeps the cursor when the list redraws.']},
 {v:'98.84',date:'2026-12-27',notes:['ONE NUMBER PER RUN: a run shows the same number on every page. A run made again only to fill in missing data keeps the original number (an AV1 and its AV2 share the number of the first one, as 198 AV1 and 198 AV2); a new search with other settings has its own number and the old run is hidden behind it. Every Auto-Validate run names its side, also when it has only one (555 AV1). Searching an old number opens the run that replaced it and says so.','NT8 PAPER: the strategy list says defaults where a strategy runs its file\u2019s own settings and not the settings its run was judged on (ENGU-Q 335 AV1).']},
@@ -20658,7 +20663,7 @@ window.expandChart=function(title,svgHTML,opts){
   // the fresh svg/header back in — see the report expand button).
   return {modal,ctl,
     setSub:(s)=>{if(subEl)subEl.innerHTML=s||'';},
-    setSvg:(html)=>{const old=body.querySelector('svg');const tmp=document.createElement('div');tmp.innerHTML=html;const ns=tmp.querySelector('svg');if(old&&ns){old.replaceWith(ns);svg=ns;_readXh();zoom=1;baseW=baseH=0;if(zlab)zlab.textContent='100%';setTimeout(_measure,50);}}};
+    setSvg:(html)=>{const old=body.querySelector('svg');const tmp=document.createElement('div');tmp.innerHTML=html;const ns=tmp.querySelector('svg');if(old&&ns){const _ob=old.closest('[data-tile]'),_nb=ns.closest('[data-tile]');if(_ob&&_nb)_ob.replaceWith(_nb);else old.replaceWith(ns);svg=ns;_readXh();zoom=1;baseW=baseH=0;if(zlab)zlab.textContent='100%';setTimeout(_measure,50);}}};
 };
 
 // ── PARALLEL-COORDINATES axis brushing (legacy-AUGUR parcoords), scoped to any root so the SAME
@@ -25479,6 +25484,24 @@ function _svgTextFit(sv,w,h,q){try{const vb=sv.viewBox&&sv.viewBox.baseVal;if(!v
     if(!_dotFix){c.removeAttribute('transform');return;}
     const cx=+c.getAttribute('cx')||0,cy=+c.getAttribute('cy')||0;c.setAttribute('transform','translate('+cx.toFixed(2)+' '+cy.toFixed(2)+') scale('+(1/sx).toFixed(4)+' '+(1/sy).toFixed(4)+') translate('+(-cx).toFixed(2)+' '+(-cy).toFixed(2)+')');});
 }catch(e){}}
+// 2A | 2B | 2C (12-27): the words around those charts, checked against each other on screen. x axis: every 2nd / 3rd / ... number stays when they would touch, counted
+//   from the zero; mark names and the gutter: the first in the list wins, one that would lie on it is hidden (its line stays). An edge number is slid inside.
+function _tlFit(root){try{const cs=[].slice.call((root||document).querySelectorAll('[data-tl]'));if(cs.length)_tlFitRun(cs);
+  if(cs.length&&document.fonts&&document.fonts.status!=='loaded')document.fonts.ready.then(()=>{cs.forEach(c=>{c._tlK='';});_tlFitRun(cs.filter(c=>c.isConnected));});   // measured in the stand-in font: once more in the real one
+  if(window.ResizeObserver)cs.forEach(c=>{if(c._tlRO)return;c._tlRO=new ResizeObserver(()=>{if(c._tlRaf)return;c._tlRaf=requestAnimationFrame(()=>{c._tlRaf=0;if(c.isConnected)_tlFitRun([c]);});});c._tlRO.observe(c);});}catch(e){}}
+function _tlFitRun(cs){try{
+  const jobs=cs.map(c=>({c:c,w:c.clientWidth,h:c.clientHeight})).filter(j=>j.w>30&&j.c._tlK!==j.w+'x'+j.h);
+  jobs.forEach(j=>{j.c._tlK=j.w+'x'+j.h;[].forEach.call(j.c.children,e=>{if(e.style.visibility)e.style.visibility='';if(e.style.marginLeft)e.style.marginLeft='';});});
+  jobs.forEach(j=>{const b=j.c.getBoundingClientRect(),z=(b.width/j.w)||1;j.r=[].map.call(j.c.children,e=>{const r=e.getBoundingClientRect();return {e:e,l:(r.left-b.left)/z,r:(r.right-b.left)/z,t:(r.top-b.top)/z,b:(r.bottom-b.top)/z,z:e.hasAttribute('data-tlz'),pair:e.textContent==='target'};});});
+  jobs.forEach(j=>{const k=j.c.getAttribute('data-tl');
+    if(k!=='y')j.r.forEach(o=>{const d=o.l<0?-o.l:(o.r>j.w?j.w-o.r:0);if(d){o.l+=d;o.r+=d;o.e.style.marginLeft=d.toFixed(1)+'px';}});
+    if(k==='x'){const z0=Math.max(0,j.r.findIndex(o=>o.z)),on=(i,n)=>(i-z0)%n===0;let n=1;
+      for(;n<j.r.length;n++){let last=null,ok=true;j.r.forEach((o,i)=>{if(!on(i,n))return;if(last&&o.l<last.r+6)ok=false;last=o;});if(ok)break;}
+      j.r.forEach((o,i)=>{if(!on(i,n))o.e.style.visibility='hidden';});return;}
+    const kept=[],px=k==='y'?2:4,py=k==='y'?-2:0;j.r.forEach(o=>{const hit=()=>kept.some(q=>o.l<q.r+px&&q.l<o.r+px&&o.t<q.b+py&&q.t<o.b+py);
+      if(k==='y'&&hit()){const d=j.w-o.r;o.l+=d;o.r+=d;o.e.style.marginLeft=d.toFixed(1)+'px';}   // BE beside a $ number: to the gutter's right edge
+      if(k==='top'&&o.pair&&kept.length&&hit()){[[kept[0],-1],[o,1]].forEach(a=>{const q=a[0],d=a[1]*((q.r-q.l)/2+1);q.l+=d;q.r+=d;q.e.style.marginLeft=((parseFloat(q.e.style.marginLeft)||0)+d).toFixed(1)+'px';});}   // stop | target close together: each on the outer side of its line
+      if(hit())o.e.style.visibility='hidden';else kept.push(o);});});}catch(e){}}
 // 2B INSIDE THE 2A | 2B | 2C ROW (12-12): its shape there follows 2A's height, so it is worked out by the page and kept on THIS device per window width
 //   (localStorage elKaAuto) - it used to be written into the owner's own saved 2B height on every load at a new width (491 became 676 in a narrow window).
 function _kaAutoMap(){try{return window._kaAutoM||(window._kaAutoM=JSON.parse(localStorage.getItem('elKaAuto')||'{}')||{});}catch(e){return window._kaAutoM={};}}
@@ -31875,6 +31898,42 @@ function renderApp(){
     const c2YTitle=(H,s)=>{const yc=(H/2).toFixed(1);return '<text x="'+(C2W-1)+'" y="'+yc+'" transform="rotate(-90 '+(C2W-1)+' '+yc+')" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text3)">'+s+' (y)</text>';};
     // x-axis label row under a chart — right-padded by the gutter so its ends align with the plot
     const c2XRow=(l,m,r)=>'<div style="display:flex;justify-content:space-between;font-size:9.5px;color:var(--text3);margin-top:3px;padding-right:'+(C2R/C2W*100).toFixed(1)+'%"><span>'+l+'</span><span style="color:var(--text5)">'+(m||'')+'</span><span>'+r+'</span></div>';
+    // 2A | 2B | 2C SHARE ONE FRAME (owner 12-27: "this pic looks like a hot mess"). Six drawings (2A, 2B HIST / SCATTER / PTS, 2C DIST / SCATTER) go through
+    //   these four helpers, so title row, plot top, baseline, axis numbers and the caption line sit at the same height in every tile. The svg holds geometry only
+    //   and fills the plot (560 x 140 units, stretched); every word is fixed-size HTML outside the plot: a name row above, the axis under it, a 44 px gutter right.
+    //   _tlFit (after the draw, and on every width change) thins axis numbers that would touch and hides a mark name that has no room.
+    const _tlW=560,_tlH=140;
+    const _tlHead=(tag,info,name,more,ctl)=>'<div data-tlhead="1" data-rszk="rsz_'+tag+'" style="margin:8px 0 6px;font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px;display:flex;align-items:center;gap:6px;min-height:22px"><span>'+tag+' </span>'+info
+      +'<span data-tlname>'+name+(more?('<span data-tlmore> '+more+'</span>'):'')+'</span>'+(ctl?('<span data-tlctl>'+ctl+'</span>'):'')+'</div>';
+    // o = {svg, attr, top:[[x 0-1, html, colour]] most important first, xt:[[x, text, isZero]], yt:[[y 0-1 from the top, text, isZero]], xl, yl}
+    const _tlBox=o=>{const pc=v=>(v*100).toFixed(2)+'%',sp=(st,t)=>'<span style="position:absolute;white-space:nowrap;line-height:10px;font-size:8px;'+st+'">'+t+'</span>';
+      return '<div class="rschart-box" data-tile="1" style="display:flex;gap:4px;height:190px;min-height:90px;max-height:600px;overflow:hidden">'
+        +'<div style="flex:1;min-width:0;display:flex;flex-direction:column;min-height:0">'
+          +'<div data-tl="top" style="position:relative;flex:0 0 15px">'+(o.top||[]).map(m=>sp('bottom:2px;left:'+pc(m[0])+';transform:translateX(-50%);color:'+(m[2]||'var(--text4)'),m[1])).join('')+'</div>'
+          +'<div data-tlplot style="flex:1;position:relative;min-height:0;background:var(--bg1);border-bottom:1px solid var(--text5);overflow:hidden"><svg viewBox="0 0 '+_tlW+' '+_tlH+'" width="100%" height="100%" preserveAspectRatio="none" style="display:block"'+(o.attr||'')+'>'+o.svg+'</svg></div>'
+          +'<div data-tl="x" style="position:relative;flex:0 0 11px;margin-top:3px">'+(o.xt||[]).map(m=>'<span'+(m[2]?' data-tlz="1"':'')+' style="position:absolute;white-space:nowrap;line-height:10px;font-size:8px;top:0;left:'+pc(m[0])+';transform:translateX(-50%);color:'+(m[2]?'var(--text2)':'var(--text4)')+'">'+m[1]+'</span>').join('')+'</div>'
+          +'<div style="flex:0 0 12px;line-height:12px;text-align:center;font-size:8px;color:var(--text5);white-space:nowrap;overflow:hidden">'+(o.xl||'')+'</div>'
+        +'</div>'
+        // min-width:44px: the expanded view knows a chart + gutter row by it
+        +'<div style="flex:0 0 44px;min-width:44px;position:relative">'+sp('top:0;left:0;color:var(--text5)',o.yl||'')
+          +'<div data-tl="y" style="position:absolute;top:15px;bottom:27px;left:0;right:0">'+(o.yt||[]).map(m=>sp('top:'+pc(m[0])+';left:0;transform:translateY(-50%);color:'+(m[2]?'var(--text2)':'var(--text4)'),m[1])).join('')+'</div></div></div>';};
+    // one line under each chart: what has no room on it is left out whole, and all of it is in the hover box
+    const _tlCap=(items,more)=>{const it=items.filter(Boolean);if(!it.length&&!more)return '';
+      return '<div data-tlcap="1" data-tip="'+it.concat(more||[]).join('<br>').replace(/"/g,'&quot;')+'" style="display:flex;flex-wrap:wrap;gap:0 10px;height:12px;line-height:12px;overflow:hidden;margin:5px 0 0;font-size:8px;color:var(--text4)">'+it.map(h=>'<span style="white-space:nowrap">'+h+'</span>').join('')+'</div>';};
+    const _tlCol=(c,t)=>'<span style="color:'+c+'">'+t+'</span>';
+    // a bar grows into the empty bin on either side of it (half of one it shares), so a lone config or trade can be seen; height and hover range stay those of its bin
+    const _tlWide=(bins,i,w)=>{const few=bins.filter(c=>c>0).length<=30,g=d=>!few||bins[i+d]>0?0:(bins[i+2*d]>0?0.5:1),l=g(-1),r=g(1);g2=l+r>0?2:0.5;return [(i-l)*w+g2/2,Math.max(0.8,w*(1+l+r)-g2)];};
+    const _tlGrid=ys=>ys.map(y=>'<line x1="0" y1="'+y.toFixed(1)+'" x2="'+_tlW+'" y2="'+y.toFixed(1)+'" stroke="var(--border)" stroke-width="0.5" opacity="0.4" vector-effect="non-scaling-stroke"/>').join('');
+    const _tlV=(x,col,dash,w,op)=>'<line x1="'+x.toFixed(1)+'" y1="0" x2="'+x.toFixed(1)+'" y2="'+_tlH+'" stroke="'+col+'" stroke-width="'+(w||1)+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+' opacity="'+(op||1)+'" vector-effect="non-scaling-stroke"/>';
+    const _tlHz=(y,col,dash,w,op)=>'<line x1="0" y1="'+y.toFixed(1)+'" x2="'+_tlW+'" y2="'+y.toFixed(1)+'" stroke="'+col+'" stroke-width="'+(w||1)+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+' opacity="'+(op||1)+'" vector-effect="non-scaling-stroke"/>';
+    // a trade dot: a round pen point, so it stays a circle at its own pixel size whatever shape the box takes. ring = a yellow rim
+    const _tlDot=(x,y,d,col,tip,ring)=>{const p='M'+x.toFixed(1)+' '+y.toFixed(1)+'h0.01',at=' fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke"';
+      return (ring?'<path d="'+p+'" stroke="#f5c542" stroke-width="'+(d+3).toFixed(1)+'"'+at+'/>':'')+'<path data-tldot="1" d="'+p+'" stroke="'+col+'" stroke-opacity="'+(ring?1:0.6)+'" stroke-width="'+d.toFixed(1)+'"'+at+' style="cursor:pointer" data-tip="'+tip+'"/>';};
+    const _tlSteps=(a,b,st)=>{const o=[];for(let L=Math.ceil(a/st)*st;L<=b;L+=st)o.push(Math.abs(L)<st*1e-6?0:L);return o;};
+    const _tlPt=(v,st)=>(st%1?String(+v.toFixed(2)):String(Math.round(v)))+'p';   // a 2.5 step used to read 3p, 5p, 8p
+    const _tlFr=m=>(m<=8)?Array.from({length:m},(_,k)=>(k+1)/m).filter((f,i,a)=>a.length<=4||(i%2===1)):[0.25,0.5,0.75,1];   // few counts: one line per whole count
+    const _tlFit1=(seg)=>_clipSeg(seg[0],seg[1],seg[2],seg[3],0,0,_tlW,_tlH);
+    const _tlFitLine=g=>g?('<line x1="'+g[0].toFixed(1)+'" y1="'+g[1].toFixed(1)+'" x2="'+g[2].toFixed(1)+'" y2="'+g[3].toFixed(1)+'" stroke="#f5c542" stroke-width="1.6" vector-effect="non-scaling-stroke"/>'):'';
     const distPanelHtml=(dist,mult,tag,xmarks)=>{
       if(!dist||dist.length<8)return '';
       const v=dist.map(x=>x*mult),mx=Math.max.apply(null,v),mn=Math.min.apply(null,v),n=v.length;
@@ -31912,83 +31971,34 @@ function renderApp(){
       const axis='<line x1="'+padL+'" y1="'+B+'" x2="'+(padL+Wp).toFixed(1)+'" y2="'+B+'" stroke="var(--border)" stroke-width="0.6"/>'+(function(){const _n2=x2=>{x2=Math.abs(x2)||1;const e=Math.pow(10,Math.floor(Math.log10(x2)));const f=x2/e;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e;};const st3=_n2(span/8)||1;let t='';for(let L=Math.ceil(lo/st3)*st3;L<=hi;L+=st3){const xx=Xv(L);t+='<text x="'+xx.toFixed(1)+'" y="'+(B+14)+'" text-anchor="middle" font-size="11" fill="'+(Math.abs(L)<1e-9?'var(--text4)':'var(--text5)')+'">'+fmtAx(L,1)+'</text>';}return t;})();
       // sweep 12-13: the rotated title collided with 3-digit counts once the chart is squeezed (text is counter-scaled); it now sits flat above the count axis
       const yTitle='<text x="'+(W-2)+'" y="'+(plotTop-6)+'" text-anchor="end" font-size="10" fill="var(--text5)">configs</text>';
-      const _cdTip='Histogram of config net $ results (one bar = configs landing in that $ range). '+n+' configs are plotted — on new runs this is EVERY config the search evaluated (the entire family); on older runs it is the sample the engine saved. A PLATEAU (many configs near the best) = a robust edge; an isolated spike = likely overfit. Yellow dashed = fitted normal · blue dashed = mean · grey dashed = 1 and 2 standard deviations either side · BE = break-even. Same colors as 2A: blue dashed = IS max (the top in-sample config) · green dashed = 👑 crown (the walk-forward-checked champion). The bins pill (shared with 1G / 1H) re-bins finer or coarser — ½× is the coarsest.';
+      const _cdTip='Histogram of config net $ results (one bar = configs landing in that $ range). '+n+' configs are plotted — on new runs this is EVERY config the search evaluated (the entire family); on older runs it is the sample the engine saved. A PLATEAU (many configs near the best) = a robust edge; an isolated spike = likely overfit. Yellow dashed = fitted normal · blue bar = holds the mean · yellow bar = holds the 👑 crown (the walk-forward-checked champion) · grey dashed = 1 and 2 standard deviations either side · BE = break-even. The bins pill (shared with 1G / 1H) re-bins finer or coarser — ½× is the coarsest.';
       // v64.32 (owner): the same collapsed bins pill as 1G — one shared fineness setting.
       const _dO4=[['3','3×'],['2','2×'],['1','1×'],['0.5','½×']];
-      const det4=(tag?'<span style="position:relative;display:inline-flex;margin-left:auto">'
+      const det4=(tag?'<span style="position:relative;display:inline-flex">'
         +'<span data-binscur title="bin fineness — click to choose (shared with 1G / 1H; ½× = coarsest)" style="cursor:pointer;user-select:none;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:7px;background:var(--bg1);padding:2px 8px;font-size:8px;font-weight:700;color:var(--blue);white-space:nowrap">'+(String(_det2)==='0.5'?'½×':String(_det2)+'×')+' <span style="font-size:6px;color:var(--text4)">▼</span></span>'
         +'<span data-binsopts style="display:none;position:absolute;top:calc(100% + 3px);right:0;z-index:60;background:var(--bg2);border:1px solid var(--border);border-radius:7px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.4)">'+_dO4.map(function(o){return '<span data-distbins="'+o[0]+'" style="display:block;cursor:pointer;padding:4px 12px;font-size:8px;font-weight:700;white-space:nowrap;background:'+(String(_det2)===o[0]?'color-mix(in srgb,var(--blue) 16%,transparent)':'transparent')+';color:'+(String(_det2)===o[0]?'var(--blue)':'var(--text3)')+'">'+o[1]+'</span>';}).join('')+'</span></span>':'');
-      // v64.35 (owner): tag mode (4B) in the LITERAL 1A model — the svg keeps ONLY geometry
-      //   (bars, gridlines, marker lines, bell) under preserveAspectRatio none, and every axis
-      //   number / mark label is fixed-px HTML (44px count gutter + x $ strip + overlay labels),
-      //   so nothing stretches when the tile is wide. The row is a rschart-box, so the expand
-      //   modal + zoom carry the labels along as one unit. Header now SHOWS the config count.
       if(tag){
-        const TW=560,TH=140,TT=14,TPH=TH-TT,TXv=x=>((x-lo)/span)*TW,tbw=TW/nb;
-        // v64.37 (owner): top breathing room too — the count axis tops out ~15% ABOVE the
-        //   tallest bar (an honest raised y-max, not squashed bars), so nothing kisses the rim.
+        const TW=_tlW,TH=_tlH,TXv=x=>((x-lo)/span)*TW,tbw=TW/nb;
+        // v64.37 (owner): top breathing room: the count axis tops out ~15% ABOVE the tallest bar
         const yMax=Math.max(bmax+1,Math.ceil(bmax*1.15));
-        let thits='';
         // owner 12-11: no IS max line and no marker lines - the bar that holds the mean and the bar that holds each crown are filled in the key colour
         const _bOf=x=>Math.min(nb-1,Math.max(0,Math.floor((x-lo)/span*nb))),_hlB={};_hlB[_bOf(mean)]='var(--blue)';
         (Array.isArray(xmarks)?xmarks:[]).forEach(m=>{const xv=(+m.v)*mult;if(xv>lo&&xv<hi)_hlB[_bOf(xv)]='var(--yellow)';});
-        const tbars=bins.map((c,i)=>{const h=c>0?Math.max(1.5,(c/yMax)*TPH):0,x=i*tbw,blo=lo+span*i/nb,bhi=lo+span*(i+1)/nb,bc=lo+span*(i+0.5)/nb,col=bc>=0?'#1d9e75':'#e24b4a';thits+='<rect x="'+x.toFixed(2)+'" y="0" width="'+tbw.toFixed(2)+'" height="'+TH+'" fill="transparent" style="cursor:pointer" data-tip="'+fmtUsd(Math.round(blo))+' to '+fmtUsd(Math.round(bhi))+' net<br><b>'+c+'</b> config'+(c===1?'':'s')+'"/>';return c>0?'<rect x="'+(x+0.2).toFixed(2)+'" y="'+(TH-h).toFixed(1)+'" width="'+Math.max(0.8,tbw-0.4).toFixed(2)+'" height="'+h.toFixed(1)+'" fill="'+(_hlB[i]||col)+'" opacity="'+(_hlB[i]?1:0.5)+'"'+(_hlB[i]?' data-2ahl="1"':'')+'/>':'';}).join('');
-        const _tfr=(yMax<=8)?Array.from({length:yMax},(_,k)=>(k+1)/yMax).filter((f,i,a2)=>a2.length<=4||(i%2===1)):[0.25,0.5,0.75,1];   /* few configs: one line per whole count, not 2 / 2 / 1 / 1 */
-        const tgrid=_tfr.map(fr=>'<line x1="0" y1="'+(TH-fr*TPH).toFixed(1)+'" x2="'+TW+'" y2="'+(TH-fr*TPH).toFixed(1)+'" stroke="var(--border)" stroke-width="0.5" opacity="0.4" vector-effect="non-scaling-stroke"/>').join('');
-        let tbell=[];for(let i=0;i<=160;i++){const x=lo+span*i/160,y=pdf(x)*n*binW;tbell.push(TXv(x).toFixed(1)+','+Math.max(0,TH-(y/yMax)*TPH).toFixed(1));}
-        // v69.8 (owner): every marker line is SOLID now and carries its own opacity/width -
-        //   the dashes read as noise over 120 thin bars. Mean, crown and the sigma marks are
-        //   deliberately faint; IS MAX is the one the owner could not find, so it is the boldest.
-        const vlin=(xx,c2,dash,op,w,y0,y1)=>'<line x1="'+TXv(xx).toFixed(1)+'" y1="'+(y0!=null?y0:TT)+'" x2="'+TXv(xx).toFixed(1)+'" y2="'+(y1!=null?y1:TH)+'" stroke="'+c2+'" stroke-width="'+(w||1)+'"'+(op!=null?' opacity="'+op+'"':'')+(dash?' stroke-dasharray="'+dash+'"':'')+' vector-effect="non-scaling-stroke"/>';
-        // v64.38 (owner): the SAME 2A annotations on the $ axis — IS max now wears 2A blue and
-        //   the 👑 crown (walk-forward-checked champion) gets its own green line when known.
-        // v69.9 (owner: "i dont see IS max line") - on this run the walk-forward crown IS the
-        //   in-sample max, so the green crown line was drawn straight over the blue one at the
-        //   identical $. Coincident marks now SPLIT the line vertically: IS MAX takes the top
-        //   half, the crown the bottom half. Both keep their true position, both are visible.
-        const _mxX=TXv(mx),_midY=TT+(TH-TT)/2;
-        let _coin=false;
-        let xm='';(Array.isArray(xmarks)?xmarks:[]).forEach(m=>{const xv=(+m.v)*mult;if(xv>lo&&xv<hi){
-          const _hit=Math.abs(TXv(xv)-_mxX)<2;if(_hit)_coin=true;
-          xm+=vlin(xv,m.col,'',_hit?0.6:0.42,_hit?1.75:1.5,_hit?_midY:null,null);}});
-        const _axLine='<line x1="0" y1="'+(TH-0.5)+'" x2="'+TW+'" y2="'+(TH-0.5)+'" stroke="var(--text4)" stroke-width="1" opacity="0.85" vector-effect="non-scaling-stroke"/>';
-        const tmarks=((lo<0&&hi>0)?vlin(0,'var(--border)','',0.9,1):'')+[-2,-1,1,2].map(k=>{const xx=mean+k*sd;return (xx>lo&&xx<hi)?vlin(xx,'var(--text4)','',0.2,1):'';}).join('')+_axLine;
-        const pctX=x=>((x-lo)/span*100).toFixed(2);
-        const tlbl=(x,st,txt)=>'<span style="position:absolute;pointer-events:none;white-space:nowrap;'+st+'left:'+pctX(x)+'%">'+txt+'</span>';
-        // v64.42 (owner): the bare mean / IS-max / crown lines wore edge labels that collided and
-        //   got cut off. Now each line carries a MARKER at its top (◆ mean · ▲ IS max · 👑 crown)
-        //   and one KEY box (top-left, over the empty low-$ tail) lists them with their $ — same
-        //   read as 1A's endpoint pills.
-        const _mk=(x,em,col,dx)=>tlbl(x,'top:-1px;transform:translate(calc(-50% + '+(dx||0)+'px),0);font-size:9px;line-height:1;color:'+col+';',em);
-        // v64.65: the marker glyph + key text come from the CALLER's label now — they were
-        //   hardcoded to "👑 crown", so a run with NO walk-forward crown pool (an ensemble /
-        //   deploy-book run) still claimed a crown it never earned.
+        let thits='';
+        const tbars=bins.map((c,i)=>{const h=c>0?Math.max(1.5,(c/yMax)*TH):0,x=i*tbw,blo=lo+span*i/nb,bhi=lo+span*(i+1)/nb,bc=lo+span*(i+0.5)/nb,col=bc>=0?'#1d9e75':'#e24b4a',w=_tlWide(bins,i,tbw);thits+='<rect x="'+x.toFixed(2)+'" y="0" width="'+tbw.toFixed(2)+'" height="'+TH+'" fill="transparent" style="cursor:pointer" data-tip="'+fmtUsd(Math.round(blo))+' to '+fmtUsd(Math.round(bhi))+' net<br><b>'+c+'</b> config'+(c===1?'':'s')+'"/>';return c>0?'<rect x="'+w[0].toFixed(2)+'" y="'+(TH-h).toFixed(1)+'" width="'+w[1].toFixed(2)+'" height="'+h.toFixed(1)+'" fill="'+(_hlB[i]||col)+'" opacity="'+(_hlB[i]?1:0.62)+'"'+(_hlB[i]?' data-2ahl="1"':'')+'/>':'';}).join('');
+        const _tfr=_tlFr(yMax);
+        let tbell=[];for(let i=0;i<=160;i++){const x=lo+span*i/160,y=pdf(x)*n*binW;tbell.push(TXv(x).toFixed(1)+','+Math.max(0,TH-(y/yMax)*TH).toFixed(1));}
+        const _sig=[1,-1,2,-2].map(k=>[mean+k*sd,(k>0?'+':'')+k+'σ']).filter(p=>p[0]>lo&&p[0]<hi),_be=(lo<0&&hi>0);
+        // v64.65: the marker glyph + key text come from the CALLER's label ("👑 crown" only when the walk-forward crown pool gave it)
         const _labOfM=m=>{const p=String(m.lab||'👑 crown').split(' ');return [p[0],p.slice(1).join(' ')||'crown'];};
-        const _keyItems=[['&#9632;','mean',mean,'var(--blue)']];
-        (Array.isArray(xmarks)?xmarks:[]).forEach(m=>{const xv=(+m.v)*mult,L=_labOfM(m);_keyItems.push([L[0],L[1],xv,'var(--yellow)']);});
-        const tover=[-2,-1,1,2].map(k=>{const xx=mean+k*sd;return (xx>lo&&xx<hi)?tlbl(xx,'top:2px;transform:translateX(-50%);font-size:8px;color:var(--text5);',(k>0?'+':'')+k+'σ'):'';}).join('')
-          +((lo<0&&hi>0)?tlbl(0,'bottom:2px;transform:translateX(-50%);font-size:8px;color:var(--text4);','BE'):'')
-          +'<div style="position:absolute;top:3px;left:6px;background:color-mix(in srgb,var(--bg1) 82%,transparent);border:1px solid var(--border);border-radius:6px;padding:2px 6px;font-size:7.5px;line-height:1.55;pointer-events:none">'
-            +_keyItems.map(it=>'<div style="white-space:nowrap;color:'+it[3]+'"><b>'+it[0]+'</b> '+it[1]+' <b>'+fmtAx(it[2],1)+'</b></div>').join('')
-          +'</div>';
-        const _n3=x2=>{x2=Math.abs(x2)||1;const e=Math.pow(10,Math.floor(Math.log10(x2)));const f=x2/e;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e;};
-        // v69.8 (owner: "cant see botom x axis, it blends into the bottom of the subchart"):
-        //   brighter numbers on their own slightly taller strip, under a real axis rule.
-        const stT=_n3(span/8)||1;let txl='';for(let L=Math.ceil(lo/stT)*stT;L<=hi;L+=stT){txl+='<span style="position:absolute;left:'+pctX(L)+'%;transform:translateX(-50%);font-size:8px;color:var(--text4)">'+fmtAx(L,1)+'</span>';}
-        let tyl='';_tfr.forEach(fr=>{tyl+='<span style="position:absolute;top:calc('+((TH-fr*TPH)/TH*100).toFixed(2)+'% - 5px);left:5px;font-size:8px;color:var(--text4)">'+Math.round(yMax*fr)+'</span>';});
-        const tsvg='<svg viewBox="0 0 '+TW+' '+TH+'" width="100%" height="100%" preserveAspectRatio="none" style="display:block" data-xh="'+encodeURIComponent(JSON.stringify({xt:'usd',x0:lo,x1:hi,yt:'int',y0:0,y1:yMax,px:0,py:TT,pw:TW,ph:TPH,xl:'net',yl:'configs'}))+'">'+tgrid+tbars+'<polyline points="'+tbell.join(' ')+'" fill="none" stroke="var(--yellow)" stroke-width="1" opacity="0.85" stroke-dasharray="3,2" vector-effect="non-scaling-stroke"/>'+tmarks+thits+'</svg>';
-        return '<div style="margin:8px 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px;min-height:22px">'+tag+' '+_infoIc(_ipAB(_cdTip,near+' of '+n+' plotted configs land within 80% of the best · mean '+fmtUsd(Math.round(mean))+' · σ '+fmtUsd(Math.round(sd))+' · '+nb+' bins'))+' 📊 CONFIG DISTRIBUTION <span style="font-weight:600;color:var(--text4);font-size:8px;white-space:nowrap">'+n+' configs</span><span style="font-weight:400;color:'+vc+';font-size:8px;white-space:nowrap">'+(plateau?'PLATEAU (robust)':'ISOLATED SPIKE (overfit)')+'</span>'+det4+'</div>'
-          +'<div class="rschart-box" style="display:flex;gap:6px;height:190px;min-height:60px;max-height:600px;overflow:hidden">'
-            +'<div style="flex:1;min-width:0;display:flex;flex-direction:column;min-height:0">'
-              +'<div style="flex:1;position:relative;min-height:0;background:var(--bg1);border-radius:8px;overflow:hidden">'+tsvg+tover+'</div>'
-              +'<div style="position:relative;height:25px;margin-top:3px;flex:0 0 auto">'+txl+'<span style="position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:8px;color:var(--text5)">net $</span></div>'
-            +'</div>'
-            // v64.42 (owner): min-width:44px on the gutter so the EXPAND modal recognises this as a
-            //   row-clone (chart + axes together) instead of cloning the bare svg — it was blank + axis-less.
-            +'<div style="flex:0 0 44px;min-width:44px;position:relative" title="configs per bar (count axis)"><div style="position:absolute;top:0;left:0;right:0;bottom:25px">'+tyl+'</div><div style="position:absolute;right:1px;top:calc(50% - 13px);transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font-size:8px;color:var(--text5)">configs</div></div>'
-          +'</div>'
-          // v64.38 (owner): the 4B/4A separator went missing in the v64.35 rebuild — the old
-          //   auto-wrap carried a grip; the pre-boxed row needs its own handle row.
+        const _key=[_tlCol('var(--blue)','&#9632; mean <b>'+fmtAx(mean,1)+'</b>')].concat((Array.isArray(xmarks)?xmarks:[]).map(m=>{const L=_labOfM(m);return _tlCol('var(--yellow)',L[0]+' '+L[1]+' <b>'+fmtAx((+m.v)*mult,1)+'</b>');}));
+        const _n3=x2=>{x2=Math.abs(x2)||1;const e=Math.pow(10,Math.floor(Math.log10(x2)));const f=x2/e;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e;},stT=_n3(span/8)||1;
+        return _tlHead(tag,_infoIc(_ipAB(_cdTip,near+' of '+n+' plotted configs land within 80% of the best · mean '+fmtUsd(Math.round(mean))+' · σ '+fmtUsd(Math.round(sd))+' · '+nb+' bins')),'CONFIG DISTRIBUTION','',det4)
+          +_tlBox({svg:_tlGrid(_tfr.map(fr=>TH-fr*TH))+(_be?_tlV(TXv(0),'var(--text4)','',1,0.6):'')+_sig.map(p=>_tlV(TXv(p[0]),'var(--text4)','2,3',1,0.45)).join('')+tbars+'<polyline points="'+tbell.join(' ')+'" fill="none" stroke="var(--yellow)" stroke-width="1" opacity="0.85" stroke-dasharray="3,2" vector-effect="non-scaling-stroke"/>'+thits,
+            attr:' data-xh="'+encodeURIComponent(JSON.stringify({xt:'usd',x0:lo,x1:hi,yt:'int',y0:0,y1:yMax,px:0,py:0,pw:TW,ph:TH,xl:'net',yl:'configs'}))+'"',
+            top:(_be?[[TXv(0)/TW,'BE','var(--text3)']]:[]).concat(_sig.map(p=>[TXv(p[0])/TW,p[1]])),
+            xt:_tlSteps(lo,hi,stT).map(L=>[TXv(L)/TW,fmtAx(L,1),L===0]),yt:_tfr.map(fr=>[1-fr,Math.round(yMax*fr)]),xl:'net $',yl:'configs'})
+          +_tlCap([_tlCol(vc,plateau?'PLATEAU (robust)':'ISOLATED SPIKE (overfit)')].concat(_key,[n+' configs']))
           +rsRow;
       }
       return '<div class="lbl" title="'+_cdTip+'" style="cursor:help;margin:8px 0 6px">📊 CONFIG DISTRIBUTION · <span style="color:'+vc+'">'+(plateau?'PLATEAU (robust)':'ISOLATED SPIKE (overfit risk)')+'</span> · '+near+'/'+n+' within 80% of best</div>'
@@ -32013,44 +32023,29 @@ function renderApp(){
       const _det=Math.max(0.5,Math.min(4,+APREF.distBins||3));
       let NB=Math.round(span/_fd*_det);NB=Math.max(30,Math.min(500,NB||40));
       const bins=new Array(NB).fill(0);v.forEach(x=>{let b=Math.floor((x-mn)/span*NB);if(b<0)b=0;if(b>=NB)b=NB-1;bins[b]++;});
-      const bmax=Math.max.apply(null,bins)||1,padL=8,padR=50,tickH=18,plotTop=16,H=156,B=H-tickH,plotH=B-plotTop,W=560,Wp=W-padL-padR,BPX=Wp/NB,binW=span/NB,Xv=x=>padL+((x-mn)/span)*Wp;
+      const bmax=Math.max.apply(null,bins)||1,cTop=Math.max(bmax+1,Math.ceil(bmax*1.15)),BPX=_tlW/NB,binW=span/NB,Xv=x=>((x-mn)/span)*_tlW;
       let hits='';
-      // height ∝ count with a tiny 1.5px floor so a 1-trade bar is a visible sliver yet shorter than a 2-trade bar;
-      //   uniform opacity + no dot/no small-bar darkening (bars read as one clean series).
-      const bars=bins.map((c,i)=>{const rawh=(c/bmax)*plotH,h=c>0?Math.max(1.5,rawh):0,x=padL+i*BPX,bc=mn+span*(i+0.5)/NB,blo=mn+span*i/NB,bhi=mn+span*(i+1)/NB,col=bc>=0?'#1d9e75':'#e24b4a';hits+='<rect x="'+x.toFixed(2)+'" y="0" width="'+BPX.toFixed(2)+'" height="'+B+'" fill="transparent" style="cursor:pointer" data-tip="'+fmtUsd(Math.round(blo))+' to '+fmtUsd(Math.round(bhi))+'/trade<br><b>'+c+'</b> trade'+(c===1?'':'s')+'"/>';return c>0?'<rect x="'+(x+0.3).toFixed(2)+'" y="'+(B-h).toFixed(1)+'" width="'+Math.max(0.9,BPX-0.6).toFixed(2)+'" height="'+h.toFixed(1)+'" fill="'+col+'" opacity="0.66"/>':'';}).join('');
+      const bars=bins.map((c,i)=>{const h=c>0?Math.max(1.5,(c/cTop)*_tlH):0,x=i*BPX,w=_tlWide(bins,i,BPX),bc=mn+span*(i+0.5)/NB,blo=mn+span*i/NB,bhi=mn+span*(i+1)/NB,col=bc>=0?'#1d9e75':'#e24b4a';hits+='<rect x="'+x.toFixed(2)+'" y="0" width="'+BPX.toFixed(2)+'" height="'+_tlH+'" fill="transparent" style="cursor:pointer" data-tip="'+fmtUsd(Math.round(blo))+' to '+fmtUsd(Math.round(bhi))+'/trade<br><b>'+c+'</b> trade'+(c===1?'':'s')+'"/>';return c>0?'<rect x="'+w[0].toFixed(2)+'" y="'+(_tlH-h).toFixed(1)+'" width="'+w[1].toFixed(2)+'" height="'+h.toFixed(1)+'" fill="'+col+'" opacity="0.62"/>':'';}).join('');
       const pdf=x=>Math.exp(-0.5*Math.pow((x-mean)/sd,2))/(sd*Math.sqrt(2*Math.PI));
-      const pts=[];for(let i=0;i<=200;i++){const x=mn+span*i/200,y=pdf(x)*n*binW,px=Xv(x),py=B-(y/bmax)*plotH;pts.push(px.toFixed(1)+','+Math.max(0,py).toFixed(1));}
-      const meanX=Xv(mean),zeroX=(mn<0&&mx>0)?Xv(0):null,wins=v.filter(x=>x>0).length;
-      // count (y) axis: RIGHT side only (owner v64.19 — the left copy was a duplicate), styled
-      //   like the 1A-1D gutters (8px, muted).
-      // font 11 in the 560-wide viewBox renders ≈8px at typical column width — matching the
-      //   1A-1D HTML gutters (the svg scales its text down with the tile).
-      const grid=[0.25,0.5,0.75,1].map(fr=>{const gy=B-fr*plotH,cv=Math.round(bmax*fr);return '<line x1="'+padL+'" y1="'+gy.toFixed(1)+'" x2="'+(padL+Wp).toFixed(1)+'" y2="'+gy.toFixed(1)+'" stroke="var(--border)" stroke-width="0.5" opacity="0.4"/><text x="'+(padL+Wp+5).toFixed(1)+'" y="'+(gy+3.5).toFixed(1)+'" text-anchor="start" font-size="11" fill="var(--text5)">'+cv+'</text>';}).join('');
+      const pts=[];for(let i=0;i<=200;i++){const x=mn+span*i/200,y=pdf(x)*n*binW;pts.push(Xv(x).toFixed(1)+','+Math.max(0,_tlH-(y/cTop)*_tlH).toFixed(1));}
+      const wins=v.filter(x=>x>0).length,_be=(mn<0&&mx>0),_fr=_tlFr(bmax);
       // v64.22 (owner): the pill shows ONLY the active choice with a ▼ cue; clicking opens the
       //   options underneath (styled menu, no native chrome). Options use the existing
       //   data-distbins wiring. (v64.23: _dOpts def restored — the v64.20 cycle-pill rewrite
       //   dropped it and every run report threw "_dOpts is not defined".)
       const _dOpts=[['3','3×'],['2','2×'],['1','1×'],['0.5','½×']];
-      const detCtl='<span style="position:relative;display:inline-flex;margin-left:6px">'
+      const detCtl='<span style="position:relative;display:inline-flex">'
         +'<span data-binscur title="bin fineness — click to choose (3× is the default; ½× = coarsest)" style="cursor:pointer;user-select:none;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border);border-radius:7px;background:var(--bg1);padding:2px 8px;font-size:8px;font-weight:700;color:var(--blue);white-space:nowrap">'+(String(_det)==='0.5'?'½×':String(_det)+'×')+' <span style="font-size:6px;color:var(--text4)">▼</span></span>'
         +'<span data-binsopts style="display:none;position:absolute;top:calc(100% + 3px);right:0;z-index:60;background:var(--bg2);border:1px solid var(--border);border-radius:7px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.4)">'+_dOpts.map(function(o){return '<span data-distbins="'+o[0]+'" style="display:block;cursor:pointer;padding:4px 12px;font-size:8px;font-weight:700;white-space:nowrap;background:'+(String(_det)===o[0]?'color-mix(in srgb,var(--blue) 16%,transparent)':'transparent')+';color:'+(String(_det)===o[0]?'var(--blue)':'var(--text3)')+'">'+o[1]+'</span>';}).join('')+'</span></span>';
-      // curve BEHIND the bars (so a 1-trade bar is never hidden by its thickness); thin non-scaling stroke so it stays crisp when the chart is expanded.
-      const bellCurve='<polyline points="'+pts.join(' ')+'" fill="none" stroke="var(--yellow)" stroke-width="1" opacity="0.85" stroke-dasharray="3,2" vector-effect="non-scaling-stroke"/>';
-      // BE = break-even, labelled ON the $0 line (replaces the legend row, owner v64.19).
-      const zeroMark=(zeroX!=null?'<line x1="'+zeroX.toFixed(1)+'" y1="'+plotTop+'" x2="'+zeroX.toFixed(1)+'" y2="'+B+'" stroke="var(--border)" stroke-width="1"/><text x="'+zeroX.toFixed(1)+'" y="'+(B-4)+'" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text3)" style="paint-order:stroke;stroke:var(--bg1);stroke-width:2.5px">BE</text>':'');
-      const meanMark='<line x1="'+meanX.toFixed(1)+'" y1="'+plotTop+'" x2="'+meanX.toFixed(1)+'" y2="'+B+'" stroke="var(--blue)" stroke-width="1" stroke-dasharray="3,2" vector-effect="non-scaling-stroke"/><text x="'+meanX.toFixed(1)+'" y="10" text-anchor="middle" font-size="10" font-weight="700" fill="var(--blue)" style="paint-order:stroke;stroke:var(--bg1);stroke-width:2.5px">mean '+fmtUsd(Math.round(mean))+'</text>';
-      // ±1σ standard-deviation lines (owner v64.20): where trades one deviation from the mean land.
-      const sdMarks=[[mean-sd,'-1σ'],[mean+sd,'+1σ']].filter(p=>p[0]>mn&&p[0]<mx).map(p=>{const xx=Xv(p[0]);return '<line x1="'+xx.toFixed(1)+'" y1="'+plotTop+'" x2="'+xx.toFixed(1)+'" y2="'+B+'" stroke="var(--text4)" stroke-width="1" stroke-dasharray="2,3" opacity="0.7" vector-effect="non-scaling-stroke"/><text x="'+xx.toFixed(1)+'" y="'+(plotTop+10)+'" text-anchor="middle" font-size="10" fill="var(--text4)" style="paint-order:stroke;stroke:var(--bg1);stroke-width:2.5px">'+p[1]+'</text>';}).join('');
-      const niceGrid=(function(){const _n2=x2=>{x2=Math.abs(x2)||1;const e=Math.pow(10,Math.floor(Math.log10(x2)));const f=x2/e;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e;};const st3=_n2(span/8)||1;let g2='';for(let L=Math.ceil(mn/st3)*st3;L<=mx;L+=st3){const xx=Xv(L);g2+='<line x1="'+xx.toFixed(1)+'" y1="'+plotTop+'" x2="'+xx.toFixed(1)+'" y2="'+B+'" stroke="var(--border)" stroke-width="0.4" opacity="0.16"/>';}return g2;})();
-      // x-axis ticks INSIDE the svg (below the baseline) so they scroll and scale WITH the bars — nice-step $ at true positions.
-      const axis='<line x1="'+padL+'" y1="'+B+'" x2="'+(padL+Wp).toFixed(1)+'" y2="'+B+'" stroke="var(--border)" stroke-width="0.6"/>'+(function(){const _n2=x2=>{x2=Math.abs(x2)||1;const e=Math.pow(10,Math.floor(Math.log10(x2)));const f=x2/e;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e;};const st3=_n2(span/8)||1;let t='';for(let L=Math.ceil(mn/st3)*st3;L<=mx;L+=st3){const xx=Xv(L);t+='<text x="'+xx.toFixed(1)+'" y="'+(B+14)+'" text-anchor="middle" font-size="11" fill="'+(Math.abs(L)<1e-9?'var(--text4)':'var(--text5)')+'">'+fmtAx(L,1)+'</text>';}return t;})();
-      const yTitle='<text x="'+(W-2)+'" y="'+(plotTop-6)+'" text-anchor="end" font-size="10" fill="var(--text5)">trades</text>';   // sweep 12-13: flat above the count axis (rotated one collided with 3-digit counts)
-      // self-contained svg that FITS its column width (width:100%, fixed 560 viewBox) — same scale as
-      //   1D / 1H / 1I so the whole distribution shows at once (no sideways scroll that hid the mode).
-      //   x-ticks live inside so they always line up; finer bins via the detail control below.
-      const svg='<svg viewBox="0 0 '+W.toFixed(0)+' '+H+'" width="100%" preserveAspectRatio="xMidYMid meet" style="display:block;height:auto" data-xh="'+encodeURIComponent(JSON.stringify({xt:'usd',x0:mn,x1:mx,yt:'int',y0:0,y1:bmax,px:padL,py:plotTop,pw:Wp,ph:plotH,xl:'per-trade',yl:'trades'}))+'">'+grid+niceGrid+bellCurve+bars+zeroMark+sdMarks+meanMark+axis+yTitle+hits+'</svg>';
-      return (tag?'<div style="margin:8px 0 6px;font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">'+tag+' '+_infoIc(_ipAB('Histogram of every champion trade net $ (one bar = the trades landing in that $ range). Yellow dashed = a fitted normal curve; blue dashed = the mean; grey dashed = one standard deviation either side of the mean (-1σ / +1σ — where roughly two-thirds of trades land); BE marks the $0 break-even line. A fatter right tail than left = wins run further than losses. The pill next to the scope toggle cycles the bin fineness.',(scope||'in-sample')+' · mean '+fmtUsd(Math.round(mean))+' per trade · σ '+fmtUsd(Math.round(sd))+' · '+Math.round(wins/n*100)+'% wins · '+NB+' bins'))+' TRADE PNL DISTRIBUTION <span style="margin-left:auto;display:flex;align-items:center;gap:6px">'+(scopeCtl||'')+detCtl+'</span></div>':'<div class="lbl" style="margin:8px 0 6px;display:flex;align-items:center;flex-wrap:wrap">TRADE PNL DISTRIBUTION · top config · mean '+fmtUsd(Math.round(mean))+'/trade · σ '+fmtUsd(Math.round(sd))+' · '+Math.round(wins/n*100)+'% wins <span style="margin-left:auto;font-size:8px;color:var(--text5)">'+NB+' bins</span>'+detCtl+'</div>')
-        +'<div data-fixh style="background:'+(tag?'var(--bg1)':'var(--bg2)')+';border-radius:8px;padding:10px 10px 8px;'+(tag?'':'margin-bottom:14px')+'">'+svg+'</div>';
+      const _sig=[[mean+sd,'+1σ'],[mean-sd,'-1σ']].filter(p=>p[0]>mn&&p[0]<mx);
+      const _st=_nice(span/8)||1;
+      return _tlHead(tag,_infoIc(_ipAB('Histogram of every champion trade net $ (one bar = the trades landing in that $ range). Yellow dashed = a fitted normal curve; blue dashed = the mean; grey dashed = one standard deviation either side of the mean (-1σ / +1σ — where roughly two-thirds of trades land); BE marks the $0 break-even line. A fatter right tail than left = wins run further than losses. The pill next to the scope toggle cycles the bin fineness.',(scope||'in-sample')+' · mean '+fmtUsd(Math.round(mean))+' per trade · σ '+fmtUsd(Math.round(sd))+' · '+Math.round(wins/n*100)+'% wins · '+NB+' bins')),'TRADE PNL','DISTRIBUTION',(scopeCtl||'')+detCtl)
+        // curve BEHIND the bars, so a 1-trade bar is never hidden by it
+        +_tlBox({svg:_tlGrid(_fr.map(f=>_tlH-f*bmax/cTop*_tlH))+(_be?_tlV(Xv(0),'var(--text4)','',1,0.6):'')+_sig.map(p=>_tlV(Xv(p[0]),'var(--text4)','2,3',1,0.45)).join('')+'<polyline points="'+pts.join(' ')+'" fill="none" stroke="var(--yellow)" stroke-width="1" opacity="0.85" stroke-dasharray="3,2" vector-effect="non-scaling-stroke"/>'+bars+_tlV(Xv(mean),'var(--blue)','3,2',1,1)+hits,
+          attr:' data-xh="'+encodeURIComponent(JSON.stringify({xt:'usd',x0:mn,x1:mx,yt:'int',y0:0,y1:cTop,px:0,py:0,pw:_tlW,ph:_tlH,xl:'per-trade',yl:'trades'}))+'"',
+          top:(_be?[[Xv(0)/_tlW,'BE','var(--text3)']]:[]).concat(_sig.map(p=>[Xv(p[0])/_tlW,p[1]])),
+          xt:_tlSteps(mn,mx,_st).map(L=>[Xv(L)/_tlW,fmtAx(L,1),L===0]),yt:_fr.map(f=>[1-f*bmax/cTop,Math.round(bmax*f)]),xl:'net $ / trade',yl:'trades'})
+        +_tlCap([_tlCol('var(--blue)','&#9632; mean <b>'+fmtUsd(Math.round(mean))+'</b>'),'σ '+fmtUsd(Math.round(sd)),Math.round(wins/n*100)+'% wins',n+' trades'])+rsRow;
     };
     // ── 2B / 2C SCATTER VIEWS + CONCENTRATION WARNING (owner 2026-08-13: "view 2b and 2c as a
     //    linear regression scatter plot to see where the plots land ... a few winning trades were
@@ -32299,6 +32294,16 @@ function renderApp(){
     //   through here, so a height the owner dragged to (APREF.kaH[tag], saved by the chart box
     //   below) rebuilds the chart re-projected into that shape instead of stretching it.
     const _kaH=(tag,def)=>{try{if(APREF.repLayout!=='tabs'){const au=_kaAutoGet(tag);if(au)return au;}const m=(APREF.repLayout==='tabs'?APREF.kaHT:APREF.kaH)||{};const v=+m[tag];return (v>=110&&v<=1400)?Math.round(v):def;}catch(_e){return def;}};
+    // the concentration words under 2B (SCATTER and PTS): [first item, the rest]
+    const _tlConc=C=>{if(!C)return [[],[]];const cc=C.st==='bad'?'var(--red)':C.st==='warn'?'var(--yellow)':C.st==='ok'?'var(--green)':'var(--text4)',ge=C.exact?'':'&#8805;',p=x=>ge+Math.round(x*100)+'%';
+      if(!(C.net>0))return [[_tlCol(cc,'<b>NET NEGATIVE</b>')],[]];
+      return [[_tlCol(cc,'<b>TOP 5 = '+p(C.s5)+' OF NET</b>')],[C.exact?('without top 5: '+_tlCol(C.wo5>0?'var(--green)':'var(--red)','<b>'+fmtUsd(Math.round(C.wo5))+'</b>')):'','top 1 '+p(C.s1)+' · top 10 '+p(C.s10)]];};
+    const _tlFloor=C=>(C&&C.net>0&&!C.exact)?['&#8805; = a floor, not a measurement: these divide the biggest winners this run SAVED by the run\'s own full net, so the true share can only be higher. The exact figures, taken from every trade, are on the concentration card.']:[];
+    const _tlTop5=(v)=>{const r=v.map((_,i)=>i).sort((a,b)=>v[b]-v[a]).slice(0,5).filter(i=>v[i]>0),m=new Map();r.forEach((i,k)=>m.set(i,k+1));return {ids:r,no:i=>m.get(i)||0};};
+    // both 2B clouds: ground tints either side of break-even, the zero lines, the $ gutter
+    const _tlCloud=(Xv,Y,mn,span)=>{const x0=Xv(0),y0=Y(0);return '<rect x="'+x0.toFixed(1)+'" y="0" width="'+Math.max(0,_tlW-x0).toFixed(1)+'" height="'+Math.max(0,y0).toFixed(1)+'" fill="#1d9e75" opacity="0.07"/><rect x="0" y="'+y0.toFixed(1)+'" width="'+Math.max(0,x0).toFixed(1)+'" height="'+Math.max(0,_tlH-y0).toFixed(1)+'" fill="#e24b4a" opacity="0.07"/>'
+      +_tlGrid([0.25,0.5,0.75,1].map(fr=>_tlH-fr*_tlH))+_tlHz(y0,'var(--text4)','',1,0.6)+_tlV(x0,'var(--text4)','',1,0.6);};
+    const _tlUsdY=(Y,mn,span)=>[0.25,0.5,0.75,1].map(fr=>[1-fr,_kfmt(mn+span*fr)]).concat([[Y(0)/_tlH,'BE',1]]);
     const tradeScatterHtml=(sp,mult,tag,scope,ctl)=>{
       if(!sp||sp.nPair<8)return '';
       // v73.225 (owner: "losses arent in the lower left quadrant"): x = reach MINUS heat (favourable
@@ -32309,41 +32314,20 @@ function renderApp(){
       const rmn=Math.min.apply(null,v),rmx=Math.max.apply(null,v),_yr=(Math.max(rmx,0)-Math.min(rmn,0))||1,mn=Math.min(rmn,0)-_yr*0.04,mx=Math.max(rmx,0)+_yr*0.08,span=(mx-mn)||1;
       const _xr=Math.max.apply(null,xs)-Math.min(0,Math.min.apply(null,xs))||1;
       const xmax=Math.max(1,Math.max.apply(null,xs))+_xr*0.04,xmin=Math.min(0,Math.min.apply(null,xs))-_xr*0.03,xspan=(xmax-xmin)||1;
-      const padL=10,padR=66,tickH=34,plotTop=20,H=_kaH('2b',236),B=H-tickH,plotH=B-plotTop,W=560,Wp=W-padL-padR;
-      const Xv=val=>padL+((val-xmin)/xspan)*Wp,Y=p=>B-((p-mn)/span)*plotH;
-      const maxA=Math.max(Math.abs(rmn),Math.abs(rmx))||1,R=p=>1.5+5.5*Math.sqrt(Math.abs(p)/maxA);
-      const fit=_ols(xs,v);
-      // quadrants: above break-even tinted green, below tinted red; the vertical split is the median reach
-      const xmed=0,y0=Y(0);   // quadrants split at zero on both axes
-      const quad='<rect x="'+Xv(xmed).toFixed(1)+'" y="'+plotTop+'" width="'+(padL+Wp-Xv(xmed)).toFixed(1)+'" height="'+(Math.max(0,y0-plotTop)).toFixed(1)+'" fill="#1d9e75" opacity="0.07"/><rect x="'+padL+'" y="'+y0.toFixed(1)+'" width="'+(Xv(xmed)-padL).toFixed(1)+'" height="'+(Math.max(0,B-y0)).toFixed(1)+'" fill="#e24b4a" opacity="0.07"/>';
-      let g='';[0.25,0.5,0.75,1].forEach(fr=>{const gy=B-fr*plotH,cv=mn+span*fr;g+='<line x1="'+padL+'" y1="'+gy.toFixed(1)+'" x2="'+(padL+Wp).toFixed(1)+'" y2="'+gy.toFixed(1)+'" stroke="var(--border)" stroke-width="0.5" opacity="0.4"/><text x="'+(padL+Wp+5)+'" y="'+(gy+4).toFixed(1)+'" font-size="12" fill="var(--text3)">'+_kfmt(cv)+'</text>';});
-      const zero=(mn<0&&mx>0)?'<line x1="'+padL+'" y1="'+y0.toFixed(1)+'" x2="'+(padL+Wp).toFixed(1)+'" y2="'+y0.toFixed(1)+'" stroke="var(--text4)" stroke-width="0.8"/><text x="'+(padL+3)+'" y="'+(y0-3).toFixed(1)+'" font-size="9" font-weight="700" fill="var(--text4)">BE</text>':'';
-      const medL='<line x1="'+Xv(xmed).toFixed(1)+'" y1="'+plotTop+'" x2="'+Xv(xmed).toFixed(1)+'" y2="'+B+'" stroke="var(--text4)" stroke-width="0.8" stroke-dasharray="3,3"/><text x="'+(Xv(xmed)+3).toFixed(1)+'" y="'+(B-4)+'" font-size="9" fill="var(--text5)">0</text>';
-      const sdL=[mean-sd,mean+sd].filter(p=>p>mn&&p<mx).map(p=>'<line x1="'+padL+'" y1="'+Y(p).toFixed(1)+'" x2="'+(padL+Wp).toFixed(1)+'" y2="'+Y(p).toFixed(1)+'" stroke="var(--text4)" stroke-width="1" stroke-dasharray="2,3" vector-effect="non-scaling-stroke" opacity="0.5"/>').join('');
-      const _eq=fit?('y = '+_kfmt(fit.a)+' '+(fit.b>=0?'+':'-')+' '+_kfmt(Math.abs(fit.b))+' per pt · r² '+(fit.r*fit.r).toFixed(2)):'';
-      const _sg=fit?_clipSeg(Xv(xmin),Y(fit.a+fit.b*xmin),Xv(xmax),Y(fit.a+fit.b*xmax),padL,plotTop,padL+Wp,B):null;
-      const trend=_sg?('<line x1="'+_sg[0].toFixed(1)+'" y1="'+_sg[1].toFixed(1)+'" x2="'+_sg[2].toFixed(1)+'" y2="'+_sg[3].toFixed(1)+'" stroke="#0b0f12" stroke-width="5" opacity="0.7" vector-effect="non-scaling-stroke"/><line x1="'+_sg[0].toFixed(1)+'" y1="'+_sg[1].toFixed(1)+'" x2="'+_sg[2].toFixed(1)+'" y2="'+_sg[3].toFixed(1)+'" stroke="#f5c542" stroke-width="2.6" vector-effect="non-scaling-stroke"/><text x="'+(padL+6)+'" y="'+(plotTop+12)+'" text-anchor="start" font-size="11" font-weight="800" fill="#f5c542" style="paint-order:stroke;stroke:#0b0f12;stroke-width:3px">OLS fit: '+_eq+'</text>'):'';
-      const rankIdx=v.map((_,i)=>i).sort((a,b)=>v[b]-v[a]),top5=new Set(rankIdx.slice(0,5).filter(i=>v[i]>0));
-      const order=v.map((_,i)=>i).sort((a,b)=>Math.abs(v[a])-Math.abs(v[b]));
-      let dots='',rings='';
-      order.forEach(i=>{const p=v[i],cx=Xv(xs[i]).toFixed(1),cy=Y(p).toFixed(1),r=R(p).toFixed(1),col=p>=0?'#1d9e75':'#e24b4a';
-        dots+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+col+'" fill-opacity="0.55" stroke="'+col+'" stroke-width="0.6" style="cursor:pointer" data-tip="reach '+sp.mfe[i]+'p - heat '+sp.mae[i]+'p = '+Math.round(xs[i])+'p<br><b>'+fmtUsd(Math.round(p))+'</b>'+(top5.has(i)?'<br>top-5 carrier':'')+'"/>';
-        if(top5.has(i)){const rk=rankIdx.indexOf(i)+1;rings+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(+r+2.5).toFixed(1)+'" fill="none" stroke="#f5c542" stroke-width="1.2"/><text x="'+cx+'" y="'+(+cy-(+r)-4).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="800" fill="#f5c542">'+rk+'</text>';}});
-      let xt='<line x1="'+padL+'" y1="'+B+'" x2="'+(padL+Wp).toFixed(1)+'" y2="'+B+'" stroke="var(--border)" stroke-width="0.6"/>';
-      const st=_nice(xspan/7)||1;for(let t=Math.ceil(xmin/st)*st;t<=xmax;t+=st){xt+='<text x="'+Xv(t).toFixed(1)+'" y="'+(B+14)+'" text-anchor="middle" font-size="12" fill="'+(t<0?'#e24b4a':t>0?'#1d9e75':'var(--text3)')+'">'+(t>0?'+':'')+Math.round(t)+'p</text>';}
-      xt+='<text x="'+(padL+Wp/2).toFixed(1)+'" y="'+(B+29)+'" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text2)">reach &#8722; heat (points)</text>';
-      const _xh=encodeURIComponent(JSON.stringify({xt:'num',x0:xmin,x1:xmax,yt:'usd',y0:mn,y1:mx,px:padL,py:plotTop,pw:Wp,ph:plotH}));
-      const _sc=encodeURIComponent(JSON.stringify({t:(tag||'2B')+' · TRADE PNL SCATTER · '+(scope||''),xs:xs.map(x=>+x.toFixed(1)),ys:v.map(x=>Math.round(x)),tip:v.map((p,i)=>'reach '+sp.mfe[i]+'p - heat '+sp.mae[i]+'p = '+Math.round(xs[i])+'p<br><b>'+fmtUsd(Math.round(p))+'</b>'+(top5.has(i)?'<br>top-5 carrier':'')),fit:fit?{a:fit.a,b:fit.b,r:fit.r}:null,xl:'reach minus heat - points the trade ran for you, less points it ran against you',yl:'net $ per trade',xf:'pts',yf:'usd',top:rankIdx.slice(0,5).filter(i=>v[i]>0),quad:true}));
-      const svg='<svg data-keepaspect data-katag="2b" viewBox="0 0 '+W+' '+H+'" width="100%" preserveAspectRatio="xMidYMid meet" style="display:block;height:auto;cursor:zoom-in" data-xh="'+_xh+'" data-sc="'+_sc+'">'+quad+g+zero+medL+sdL+trend+dots+rings+xt
-        +'<text x="'+(W-6)+'" y="'+(plotTop+plotH/2).toFixed(1)+'" transform="rotate(-90 '+(W-6)+' '+(plotTop+plotH/2).toFixed(1)+')" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text2)">net $ / trade</text></svg>';
-      const cc=C?(C.st==='bad'?'var(--red)':C.st==='warn'?'var(--yellow)':C.st==='ok'?'var(--green)':'var(--text4)'):'var(--text4)';
-      const foot='<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:8px;color:var(--text4)">'
-        +(C?('<span style="color:'+cc+';font-weight:700">'+(C.net>0?('TOP 5 = '+(C.exact?'':'&#8805;')+Math.round(C.s5*100)+'% OF NET'):'NET NEGATIVE')+'</span>'+(C.net>0?('<span>top 1 '+(C.exact?'':'&#8805;')+Math.round(C.s1*100)+'% · top 10 '+(C.exact?'':'&#8805;')+Math.round(C.s10*100)+'%</span>'+(C.exact?('<span>without top 5: <b style="color:'+(C.wo5>0?'var(--green)':'var(--red)')+'">'+fmtUsd(Math.round(C.wo5))+'</b></span>'):'<span style="color:var(--text5)" title="A floor, not a measurement: these divide the biggest winners this run SAVED by the run\'s own full net, so the true share can only be higher. The exact figures, taken from every trade, are on the concentration card.">floor &#9432;</span>')):'')):'')
-        +(fit?'<span style="color:#f5c542">slope '+(fit.b>=0?'+':'-')+fmtUsd(Math.round(Math.abs(fit.b)))+' per net point · r '+fit.r.toFixed(2)+'</span>':'')
-        +(sp.note?'<span style="color:var(--text5)" title="'+sp.note+'">'+sp.nPair+' of '+sp.nAll+' paired &#9432;</span>':'<span>'+n+' trades</span>')
-        +'</div>';
-      return (tag?'<div style="margin:8px 0 6px;font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">'+tag+' '+_infoIc(_ipAB('Every trade as a dot: x = reach MINUS heat (points price ran in your favour minus points it ran against you while the trade was open), y = what the trade banked (net $). Dot AREA = size of the win or loss. Winners sit upper-right (ran for you, banked it), losers lower-left (ran against you, stopped out). The yellow line is the ordinary-least-squares fit of $ on reach - the steeper, the more of each point of reach the exits capture; r² = how much of the spread the line explains. Green / red tints mark the quadrants either side of break-even and the median reach. Top-5 winners ringed and numbered. Double-click for the big view with a crosshair.','CONCENTRATION on this slice: '+(C&&C.net>0?('top 1 trade = '+Math.round(C.s1*100)+'% of net, top 5 = '+Math.round(C.s5*100)+'%, top 10 = '+Math.round(C.s10*100)+'%; net without the top 5 = '+fmtUsd(Math.round(C.wo5))):'net is not positive')+'. IS = the champion before the lockbox cut (whole-run list minus its lockbox tail), WF = walk-forward fold trades, LB = lockbox; all three on = the whole run.'))+' TRADE PNL SCATTER <span style="margin-left:auto;display:flex;align-items:center;gap:6px">'+(ctl||'')+'</span></div>':'')
-        +'<div data-fixh style="background:var(--bg1);border-radius:8px;padding:10px 10px 8px">'+svg+'</div>'+foot;
+      const Xv=val=>((val-xmin)/xspan)*_tlW,Y=p=>_tlH-((p-mn)/span)*_tlH;
+      const maxA=Math.max(Math.abs(rmn),Math.abs(rmx))||1,D=p=>2.6+6*Math.sqrt(Math.abs(p)/maxA);
+      const fit=_ols(xs,v),T5=_tlTop5(v);
+      const _tip=i=>'reach '+sp.mfe[i]+'p - heat '+sp.mae[i]+'p = '+Math.round(xs[i])+'p<br><b>'+fmtUsd(Math.round(v[i]))+'</b>';
+      const dots=v.map((_,i)=>i).sort((a,b)=>Math.abs(v[a])-Math.abs(v[b])).map(i=>_tlDot(Xv(xs[i]),Y(v[i]),D(v[i]),v[i]>=0?'#1d9e75':'#e24b4a',_tip(i)+(T5.no(i)?'<br>top-5 carrier, no. '+T5.no(i):''),T5.no(i))).join('');
+      const st=_nice(xspan/7)||1;
+      const _eq=fit?('OLS fit: y = '+_kfmt(fit.a)+' '+(fit.b>=0?'+':'-')+' '+_kfmt(Math.abs(fit.b))+' per pt · r² '+(fit.r*fit.r).toFixed(2)):'';
+      const _xh=encodeURIComponent(JSON.stringify({xt:'num',x0:xmin,x1:xmax,yt:'usd',y0:mn,y1:mx,px:0,py:0,pw:_tlW,ph:_tlH}));
+      const _sc=encodeURIComponent(JSON.stringify({t:(tag||'2B')+' · TRADE PNL SCATTER · '+(scope||''),xs:xs.map(x=>+x.toFixed(1)),ys:v.map(x=>Math.round(x)),tip:v.map((p,i)=>_tip(i)+(T5.no(i)?'<br>top-5 carrier':'')),fit:fit?{a:fit.a,b:fit.b,r:fit.r}:null,xl:'reach minus heat - points the trade ran for you, less points it ran against you',yl:'net $ per trade',xf:'pts',yf:'usd',top:T5.ids,quad:true}));
+      const _cc=_tlConc(C);
+      return _tlHead(tag,_infoIc(_ipAB('Every trade as a dot: x = reach MINUS heat (points price ran in your favour minus points it ran against you while the trade was open), y = what the trade banked (net $). Dot AREA = size of the win or loss. Winners sit upper-right (ran for you, banked it), losers lower-left (ran against you, stopped out). The yellow line is the ordinary-least-squares fit of $ on reach - the steeper, the more of each point of reach the exits capture; r² = how much of the spread the line explains. Green / red tints mark the quadrants either side of break-even and the median reach. Top-5 winners ringed (the hover box gives the rank). Double-click for the big view with a crosshair.','CONCENTRATION on this slice: '+(C&&C.net>0?('top 1 trade = '+Math.round(C.s1*100)+'% of net, top 5 = '+Math.round(C.s5*100)+'%, top 10 = '+Math.round(C.s10*100)+'%; net without the top 5 = '+fmtUsd(Math.round(C.wo5))):'net is not positive')+'. IS = the champion before the lockbox cut (whole-run list minus its lockbox tail), WF = walk-forward fold trades, LB = lockbox; all three on = the whole run.')),'TRADE PNL','SCATTER',ctl)
+        +_tlBox({svg:_tlCloud(Xv,Y,mn,span)+[mean-sd,mean+sd].filter(p=>p>mn&&p<mx).map(p=>_tlHz(Y(p),'var(--text4)','2,3',1,0.45)).join('')+_tlFitLine(fit?_tlFit1([0,Y(fit.a+fit.b*xmin),_tlW,Y(fit.a+fit.b*xmax)]):null)+dots,
+          attr:' data-xh="'+_xh+'" data-sc="'+_sc+'"',xt:_tlSteps(xmin,xmax,st).map(t=>[Xv(t)/_tlW,(t>0?'+':'')+_tlPt(t,st),t===0]),yt:_tlUsdY(Y,mn,span),xl:'reach &#8722; heat (points)',yl:'net $'})
+        +_tlCap(_cc[0].concat(fit?[_tlCol('#f5c542','slope '+(fit.b>=0?'+':'-')+fmtUsd(Math.round(Math.abs(fit.b)))+' per net point · r '+fit.r.toFixed(2))]:[],[sp.note?(sp.nPair+' of '+sp.nAll+' paired'):(n+' trades')],_cc[1],_eq?[_tlCol('#f5c542',_eq)]:[]),(sp.note?[sp.note]:[]).concat(_tlFloor(C)))+rsRow;
     };
     // v73.233 (owner: "make another version. x axis is pt of the trade. y axis is pnl" - option 1):
     //   x = the trade net POINTS, y = the trade net $. Because $ = points x multiplier this cloud
@@ -32356,31 +32340,17 @@ function renderApp(){
       const rmn=Math.min.apply(null,v),rmx=Math.max.apply(null,v),_yr=(Math.max(rmx,0)-Math.min(rmn,0))||1,mn=Math.min(rmn,0)-_yr*0.04,mx=Math.max(rmx,0)+_yr*0.08,span=(mx-mn)||1;
       const _xrr=(Math.max.apply(null,xs)-Math.min(0,Math.min.apply(null,xs)))||1;
       const xmax=Math.max.apply(null,xs)+_xrr*0.04,xmin=Math.min(0,Math.min.apply(null,xs))-_xrr*0.03,xspan=(xmax-xmin)||1;
-      const padL=10,padR=66,tickH=34,plotTop=20,H=_kaH('2bp',236),B=H-tickH,plotH=B-plotTop,W=560,Wp=W-padL-padR;
-      const Xv=val=>padL+((val-xmin)/xspan)*Wp,Y=p=>B-((p-mn)/span)*plotH;
-      const maxA=Math.max(Math.abs(rmn),Math.abs(rmx))||1,R=p=>1.5+5.5*Math.sqrt(Math.abs(p)/maxA);
-      const y0=Y(0);
-      const quad='<rect x="'+Xv(0).toFixed(1)+'" y="'+plotTop+'" width="'+Math.max(0,padL+Wp-Xv(0)).toFixed(1)+'" height="'+Math.max(0,y0-plotTop).toFixed(1)+'" fill="#1d9e75" opacity="0.07"/><rect x="'+padL+'" y="'+y0.toFixed(1)+'" width="'+Math.max(0,Xv(0)-padL).toFixed(1)+'" height="'+Math.max(0,B-y0).toFixed(1)+'" fill="#e24b4a" opacity="0.07"/>';
-      let g='';[0.25,0.5,0.75,1].forEach(fr=>{const gy=B-fr*plotH,cv=mn+span*fr;g+='<line x1="'+padL+'" y1="'+gy.toFixed(1)+'" x2="'+(padL+Wp).toFixed(1)+'" y2="'+gy.toFixed(1)+'" stroke="var(--border)" stroke-width="0.5" opacity="0.4"/><text x="'+(padL+Wp+5)+'" y="'+(gy+4).toFixed(1)+'" font-size="12" fill="var(--text3)">'+_kfmt(cv)+'</text>';});
-      const zero=(mn<0&&mx>0)?'<line x1="'+padL+'" y1="'+y0.toFixed(1)+'" x2="'+(padL+Wp).toFixed(1)+'" y2="'+y0.toFixed(1)+'" stroke="var(--text4)" stroke-width="0.8"/><text x="'+(padL+3)+'" y="'+(y0-3).toFixed(1)+'" font-size="9" font-weight="700" fill="var(--text4)">BE</text>':'';
-      const _sg=_clipSeg(Xv(xmin),Y(xmin*mult),Xv(xmax),Y(xmax*mult),padL,plotTop,padL+Wp,B);
-      const trend=_sg?('<line x1="'+_sg[0].toFixed(1)+'" y1="'+_sg[1].toFixed(1)+'" x2="'+_sg[2].toFixed(1)+'" y2="'+_sg[3].toFixed(1)+'" stroke="#0b0f12" stroke-width="5" opacity="0.7" vector-effect="non-scaling-stroke"/><line x1="'+_sg[0].toFixed(1)+'" y1="'+_sg[1].toFixed(1)+'" x2="'+_sg[2].toFixed(1)+'" y2="'+_sg[3].toFixed(1)+'" stroke="#f5c542" stroke-width="2.6" vector-effect="non-scaling-stroke"/><text x="'+(padL+6)+'" y="'+(plotTop+12)+'" data-maxw="'+Math.round(Wp-12)+'" text-anchor="start" font-size="11" font-weight="800" fill="#f5c542" style="paint-order:stroke;stroke:#0b0f12;stroke-width:3px">$ = points x '+mult+' (the contract multiplier) - every dot sits on this line</text>'):'';
-      const rankIdx=v.map((_,i)=>i).sort((a,b)=>v[b]-v[a]),top5=new Set(rankIdx.slice(0,5).filter(i=>v[i]>0));
-      const order=v.map((_,i)=>i).sort((a,b)=>Math.abs(v[a])-Math.abs(v[b]));
-      let dots='',rings='';
-      order.forEach(i=>{const p=v[i],cx=Xv(xs[i]).toFixed(1),cy=Y(p).toFixed(1),r=R(p).toFixed(1),col=p>=0?'#1d9e75':'#e24b4a';
-        dots+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+col+'" fill-opacity="0.55" stroke="'+col+'" stroke-width="0.6" style="cursor:pointer" data-tip="'+(+xs[i].toFixed(1))+'p<br><b>'+fmtUsd(Math.round(p))+'</b>'+(top5.has(i)?'<br>top-5 carrier':'')+'"/>';
-        if(top5.has(i)){const rk=rankIdx.indexOf(i)+1;rings+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(+r+2.5).toFixed(1)+'" fill="none" stroke="#f5c542" stroke-width="1.2"/><text x="'+cx+'" y="'+(+cy-(+r)-4).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="800" fill="#f5c542">'+rk+'</text>';}});
-      let xt='<line x1="'+padL+'" y1="'+B+'" x2="'+(padL+Wp).toFixed(1)+'" y2="'+B+'" stroke="var(--border)" stroke-width="0.6"/>';
-      const st=_nice(xspan/7)||1;for(let t=Math.ceil(xmin/st)*st;t<=xmax;t+=st){xt+='<text x="'+Xv(t).toFixed(1)+'" y="'+(B+14)+'" text-anchor="middle" font-size="12" fill="'+(t<0?'#e24b4a':t>0?'#1d9e75':'var(--text3)')+'">'+(t>0?'+':'')+Math.round(t)+'p</text>';}
-      xt+='<text x="'+(padL+Wp/2).toFixed(1)+'" y="'+(B+29)+'" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text2)">net points of the trade</text>';
-      const _sc=encodeURIComponent(JSON.stringify({t:(tag||'2B')+' · POINTS vs $ · '+(scope||''),xs:xs.map(x=>+x.toFixed(1)),ys:v.map(x=>Math.round(x)),tip:v.map((p,i)=>(+xs[i].toFixed(1))+'p<br><b>'+fmtUsd(Math.round(p))+'</b>'+(top5.has(i)?'<br>top-5 carrier':'')),fit:{a:0,b:mult,r:1},xl:'net points of the trade',yl:'net $ per trade',xf:'pts',yf:'usd',top:rankIdx.slice(0,5).filter(i=>v[i]>0),quad:true}));
-      const svg='<svg data-keepaspect data-katag="2bp" viewBox="0 0 '+W+' '+H+'" width="100%" preserveAspectRatio="xMidYMid meet" style="display:block;height:auto;cursor:zoom-in" data-sc="'+_sc+'">'+quad+g+zero+trend+dots+rings+xt
-        +'<text x="'+(W-6)+'" y="'+(plotTop+plotH/2).toFixed(1)+'" transform="rotate(-90 '+(W-6)+' '+(plotTop+plotH/2).toFixed(1)+')" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text2)">net $ / trade</text></svg>';
-      const cc=C?(C.st==='bad'?'var(--red)':C.st==='warn'?'var(--yellow)':C.st==='ok'?'var(--green)':'var(--text4)'):'var(--text4)';
-      const foot=C?('<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:8px;color:var(--text4)"><span style="color:'+cc+';font-weight:700">'+(C.net>0?('TOP 5 = '+(C.exact?'':'&#8805;')+Math.round(C.s5*100)+'% OF NET'):'NET NEGATIVE')+'</span>'+(C.net>0?('<span>top 1 '+(C.exact?'':'&#8805;')+Math.round(C.s1*100)+'% · top 10 '+(C.exact?'':'&#8805;')+Math.round(C.s10*100)+'%</span>'+(C.exact?('<span>without top 5: <b style="color:'+(C.wo5>0?'var(--green)':'var(--red)')+'">'+fmtUsd(Math.round(C.wo5))+'</b></span>'):'<span style="color:var(--text5)" title="A floor, not a measurement: these divide the biggest winners this run SAVED by the run\'s own full net, so the true share can only be higher. The exact figures, taken from every trade, are on the concentration card.">floor &#9432;</span>')):'')+'<span>'+n+' trades</span></div>'):'';
-      return (tag?'<div style="margin:8px 0 6px;font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">'+tag+' '+_infoIc(_ipAB('Every trade as a dot: x = the trade net POINTS, y = the trade net $. Since $ is points times the contract multiplier, every dot sits exactly on the yellow diagonal - this view reads the SIZE structure of the strategy: the loser cluster at the stop distance, the spread of winners along the line, and how far out the ringed top-5 carriers sit. Double-click for the interactive view (zoom the data, crosshair, hover).','CONCENTRATION on this slice: '+(C&&C.net>0?('top 1 trade = '+Math.round(C.s1*100)+'% of net, top 5 = '+Math.round(C.s5*100)+'%, top 10 = '+Math.round(C.s10*100)+'%; net without the top 5 = '+fmtUsd(Math.round(C.wo5))):'net is not positive')))+' POINTS vs $ <span style="margin-left:auto;display:flex;align-items:center;gap:6px">'+(ctl||'')+'</span></div>':'')
-        +'<div data-fixh style="background:var(--bg1);border-radius:8px;padding:10px 10px 8px">'+svg+'</div>'+foot;
+      const Xv=val=>((val-xmin)/xspan)*_tlW,Y=p=>_tlH-((p-mn)/span)*_tlH;
+      const maxA=Math.max(Math.abs(rmn),Math.abs(rmx))||1,D=p=>2.6+6*Math.sqrt(Math.abs(p)/maxA),T5=_tlTop5(v);
+      const _tip=i=>(+xs[i].toFixed(1))+'p<br><b>'+fmtUsd(Math.round(v[i]))+'</b>';
+      const dots=v.map((_,i)=>i).sort((a,b)=>Math.abs(v[a])-Math.abs(v[b])).map(i=>_tlDot(Xv(xs[i]),Y(v[i]),D(v[i]),v[i]>=0?'#1d9e75':'#e24b4a',_tip(i)+(T5.no(i)?'<br>top-5 carrier, no. '+T5.no(i):''),T5.no(i))).join('');
+      const st=_nice(xspan/7)||1;
+      const _sc=encodeURIComponent(JSON.stringify({t:(tag||'2B')+' · POINTS vs $ · '+(scope||''),xs:xs.map(x=>+x.toFixed(1)),ys:v.map(x=>Math.round(x)),tip:v.map((p,i)=>_tip(i)+(T5.no(i)?'<br>top-5 carrier':'')),fit:{a:0,b:mult,r:1},xl:'net points of the trade',yl:'net $ per trade',xf:'pts',yf:'usd',top:T5.ids,quad:true}));
+      const _cc=_tlConc(C);
+      return _tlHead(tag,_infoIc(_ipAB('Every trade as a dot: x = the trade net POINTS, y = the trade net $. Since $ is points times the contract multiplier, every dot sits exactly on the yellow diagonal - this view reads the SIZE structure of the strategy: the loser cluster at the stop distance, the spread of winners along the line, and how far out the ringed top-5 carriers sit. Double-click for the interactive view (zoom the data, crosshair, hover).','CONCENTRATION on this slice: '+(C&&C.net>0?('top 1 trade = '+Math.round(C.s1*100)+'% of net, top 5 = '+Math.round(C.s5*100)+'%, top 10 = '+Math.round(C.s10*100)+'%; net without the top 5 = '+fmtUsd(Math.round(C.wo5))):'net is not positive'))),'POINTS vs $','',ctl)
+        +_tlBox({svg:_tlCloud(Xv,Y,mn,span)+_tlFitLine(_tlFit1([0,Y(xmin*mult),_tlW,Y(xmax*mult)]))+dots,attr:' data-sc="'+_sc+'"',
+          xt:_tlSteps(xmin,xmax,st).map(t=>[Xv(t)/_tlW,(t>0?'+':'')+_tlPt(t,st),t===0]),yt:_tlUsdY(Y,mn,span),xl:'net points of the trade',yl:'net $'})
+        +_tlCap(_cc[0].concat([_tlCol('#f5c542','$ = points x '+mult),n+' trades'],_cc[1]),_tlFloor(C))+rsRow;
     };
     const maeScatterHtml=(mm,win,mult,tag,scope,ctl)=>{
       if(!mm||!Array.isArray(mm.mae)||mm.mae.length<10||!Array.isArray(mm.mfe))return '';
@@ -32388,31 +32358,22 @@ function renderApp(){
       const mae=mm.mae.map(Math.abs),mfe=mm.mfe.map(Math.abs),won=mm.won||[],n=mae.length;
       const aligned=Array.isArray(win)&&win.length===n;const pn=aligned?win.map(x=>x*mult):null;
       const maxMae=Math.max.apply(null,mae)||1,maxMfe=Math.max.apply(null,mfe)||1;
-      const W=560,H=_kaH('2c',236),padL=10,padR=66,plotT=14,tickRow=34,B=H-tickRow,plotH=B-plotT,Wp=W-padL-padR;
-      const X=a=>padL+(a/maxMae)*Wp,Y=f=>B-(f/maxMfe)*plotH;
-      const maxA=pn?(Math.max.apply(null,pn.map(Math.abs))||1):1,R=i=>pn?(1.5+5.5*Math.sqrt(Math.abs(pn[i])/maxA)):2.6;
+      const X=a=>12+(a/maxMae)*(_tlW-24),Y=f=>_tlH-4-(f/maxMfe)*(_tlH-10);   // a few px inside the frame, so no dot is cut at an edge
+      const maxA=pn?(Math.max.apply(null,pn.map(Math.abs))||1):1,D=i=>pn?(2.6+6*Math.sqrt(Math.abs(pn[i])/maxA)):4;
       const pct=(arr,p)=>{const s=arr.slice().sort((a,b)=>a-b);return s[Math.min(s.length-1,Math.floor(p*s.length))];};
       const winHeat=mae.filter((_,i)=>won[i]);const s90=winHeat.length>=5?pct(winHeat,0.9):null,f75=pct(mfe,0.75);
       const fit=_ols(mae,mfe);
-      let g='';[0.25,0.5,0.75,1].forEach(fr=>{const gy=B-fr*plotH;g+='<line x1="'+padL+'" y1="'+gy.toFixed(1)+'" x2="'+(padL+Wp).toFixed(1)+'" y2="'+gy.toFixed(1)+'" stroke="var(--border)" stroke-width="0.5" opacity="0.4"/><text x="'+(padL+Wp+5)+'" y="'+(gy+4).toFixed(1)+'" font-size="12" fill="#1d9e75">+'+Math.round(maxMfe*fr)+'p</text>';});
       const sx=(s90!=null)?X(Math.min(s90,maxMae)):null;
-      const guides=(sx!=null?'<line x1="'+sx.toFixed(1)+'" y1="'+plotT+'" x2="'+sx.toFixed(1)+'" y2="'+B+'" stroke="#ff6b6b" stroke-width="1.6" stroke-dasharray="4,3"/><text x="'+(sx+3).toFixed(1)+'" y="'+(plotT+10)+'" font-size="9.5" font-weight="800" fill="#ff6b6b" style="paint-order:stroke;stroke:var(--bg1);stroke-width:3px">stop '+s90+'p</text>':'')
-        +'<line x1="'+padL+'" y1="'+Y(f75).toFixed(1)+'" x2="'+(padL+Wp).toFixed(1)+'" y2="'+Y(f75).toFixed(1)+'" stroke="#2fd598" stroke-width="1.6" stroke-dasharray="4,3"/><text x="'+(padL+Wp-3).toFixed(1)+'" y="'+(Y(f75)-3).toFixed(1)+'" text-anchor="end" font-size="9.5" font-weight="800" fill="#2fd598" style="paint-order:stroke;stroke:var(--bg1);stroke-width:3px">target '+f75+'p</text>';
-      const _sg=fit?_clipSeg(X(0),Y(fit.a),X(maxMae),Y(fit.a+fit.b*maxMae),padL,plotT,padL+Wp,B):null;
-      const trend=_sg?('<line x1="'+_sg[0].toFixed(1)+'" y1="'+_sg[1].toFixed(1)+'" x2="'+_sg[2].toFixed(1)+'" y2="'+_sg[3].toFixed(1)+'" stroke="#0b0f12" stroke-width="5" opacity="0.7" vector-effect="non-scaling-stroke"/><line x1="'+_sg[0].toFixed(1)+'" y1="'+_sg[1].toFixed(1)+'" x2="'+_sg[2].toFixed(1)+'" y2="'+_sg[3].toFixed(1)+'" stroke="#f5c542" stroke-width="2.6" vector-effect="non-scaling-stroke"/><text x="'+(padL+Wp-4).toFixed(1)+'" y="'+(B-6)+'" text-anchor="end" font-size="11" font-weight="800" fill="#f5c542" style="paint-order:stroke;stroke:#0b0f12;stroke-width:3px">OLS fit: reach = '+fit.a.toFixed(1)+' '+(fit.b>=0?'+':'-')+' '+Math.abs(fit.b).toFixed(2)+' x heat · r² '+(fit.r*fit.r).toFixed(2)+'</text>'):'';
-      const order=mae.map((_,i)=>i).sort((a,b)=>(pn?Math.abs(pn[a])-Math.abs(pn[b]):0));
-      let dots='';order.forEach(i=>{const col=won[i]?'#1d9e75':'#e24b4a';dots+='<circle cx="'+X(mae[i]).toFixed(1)+'" cy="'+Y(mfe[i]).toFixed(1)+'" r="'+R(i).toFixed(1)+'" fill="'+col+'" fill-opacity="0.5" stroke="'+col+'" stroke-width="0.6" style="cursor:pointer" data-tip="heat '+mae[i]+'p · reach '+mfe[i]+'p<br>'+(won[i]?'<b style=color:#1d9e75>won</b>':'<b style=color:#e24b4a>lost</b>')+(pn?' · '+fmtUsd(Math.round(pn[i])):'')+'"/>';});
-      const st=_nice(maxMae/6)||1;let xt='<line x1="'+padL+'" y1="'+B+'" x2="'+(padL+Wp).toFixed(1)+'" y2="'+B+'" stroke="var(--border)" stroke-width="0.6"/>';
-      for(let t=0;t<=maxMae;t+=st){xt+='<text x="'+X(t).toFixed(1)+'" y="'+(B+14)+'" text-anchor="middle" font-size="12" fill="#e24b4a">-'+Math.round(t)+'p</text>';}
+      const dots=mae.map((_,i)=>i).sort((a,b)=>(pn?Math.abs(pn[a])-Math.abs(pn[b]):0)).map(i=>_tlDot(X(mae[i]),Y(mfe[i]),D(i),won[i]?'#1d9e75':'#e24b4a','heat '+mae[i]+'p · reach '+mfe[i]+'p<br>'+(won[i]?'<b style=color:#1d9e75>won</b>':'<b style=color:#e24b4a>lost</b>')+(pn?' · '+fmtUsd(Math.round(pn[i])):''),0)).join('');
+      const st=_nice(maxMae/6)||1;
       const nW=won.filter(Boolean).length;
-      const _xh=encodeURIComponent(JSON.stringify({xt:'num',x0:0,x1:maxMae,yt:'num',y0:0,y1:maxMfe,px:padL,py:plotT,pw:Wp,ph:plotH}));
+      const _xh=encodeURIComponent(JSON.stringify({xt:'num',x0:0,x1:maxMae,yt:'num',y0:0,y1:maxMfe,px:12,py:6,pw:_tlW-24,ph:_tlH-10}));
       const _sc=encodeURIComponent(JSON.stringify({t:(tag||'2C')+' · HEAT vs REACH · '+(scope||''),xs:mae.map(x=>+x.toFixed(1)),ys:mfe.map(x=>+x.toFixed(1)),w:won.map(x=>x?1:0),tip:mae.map((a,i)=>'heat '+a+'p · reach '+mfe[i]+'p<br>'+(won[i]?'<b style=color:#1d9e75>won</b>':'<b style=color:#e24b4a>lost</b>')+(pn?' · '+fmtUsd(Math.round(pn[i])):'')),fit:fit?{a:fit.a,b:fit.b,r:fit.r}:null,xl:'heat - points price ran AGAINST the trade (MAE)',yl:'reach - points price ran FOR the trade (MFE)',xf:'pts',yf:'pts',top:[],quad:false,guides:[].concat(s90!=null?[{ax:'x',v:s90,lab:'stop '+s90+'p (keeps 90% of winners)',col:'#ff6b6b'}]:[],[{ax:'y',v:f75,lab:'target '+f75+'p (75% reach it)',col:'#2fd598'}])}));
-      const svg='<svg data-keepaspect data-katag="2c" viewBox="0 0 '+W+' '+H+'" width="100%" preserveAspectRatio="xMidYMid meet" style="display:block;height:auto;cursor:zoom-in" data-xh="'+_xh+'" data-sc="'+_sc+'">'+g+trend+guides+dots+xt
-        +'<text x="'+(W-6)+'" y="'+(plotT+plotH/2).toFixed(1)+'" transform="rotate(-90 '+(W-6)+' '+(plotT+plotH/2).toFixed(1)+')" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text2)">reach &#8722; MFE (points for)</text>'
-        +'<text x="'+(padL+Wp/2).toFixed(1)+'" y="'+(B+29)+'" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text2)">heat &#8722; MAE (points against)'+(pn?'':' · dots not sized: per-trade $ and excursions were saved at different sample sizes')+'</text></svg>';
-      const foot='<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:8px;color:var(--text4)">'+(fit?'<span style="color:var(--yellow)">reach vs heat: slope '+fit.b.toFixed(2)+' · r '+fit.r.toFixed(2)+'</span>':'')+'<span>'+nW+' won / '+(n-nW)+' lost'+(pn?' · dot area = |$|':'')+'</span></div>';
-      return (tag?'<div style="margin:8px 0 6px;font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">'+tag+' '+_infoIc(_ipAB('Every trade as a dot: how far price ran AGAINST it (heat / MAE, left to right) vs how far it ran IN FAVOUR (reach / MFE, bottom to top), both in points from entry. Green = won, red = lost; dot AREA = net $ of the trade when the run saved per-trade $ and excursions at the same sample size. Yellow = linear-regression line of reach on heat (a steep slope = trades that took more heat also reached further). The red dashed stop and green dashed target are the same guides the distribution view draws (90% of winners kept / 75% of trades reach). Winners far up and to the left are the clean ones; big green dots far to the right survived deep heat - the trades a tighter stop would have killed.','win rate on this slice '+Math.round(nW/n*100)+'% · '+n+' trades'+(fit?' · reach-on-heat r '+fit.r.toFixed(2):'')))+' HEAT vs REACH SCATTER'+(ctl?'<span style="margin-left:auto">'+ctl+'</span>':'')+'</div>':'')
-        +'<div data-fixh style="background:var(--bg1);border-radius:8px;padding:10px 10px 8px">'+svg+'</div>'+foot;
+      return _tlHead(tag,_infoIc(_ipAB('Every trade as a dot: how far price ran AGAINST it (heat / MAE, left to right) vs how far it ran IN FAVOUR (reach / MFE, bottom to top), both in points from entry. Green = won, red = lost; dot AREA = net $ of the trade when the run saved per-trade $ and excursions at the same sample size. Yellow = linear-regression line of reach on heat (a steep slope = trades that took more heat also reached further). The red dashed stop and green dashed target are the same guides the distribution view draws (90% of winners kept / 75% of trades reach). Winners far up and to the left are the clean ones; big green dots far to the right survived deep heat - the trades a tighter stop would have killed.','win rate on this slice '+Math.round(nW/n*100)+'% · '+n+' trades'+(fit?' · reach-on-heat r '+fit.r.toFixed(2):''))),'HEAT vs REACH','SCATTER',ctl)
+        +_tlBox({svg:_tlGrid([0.25,0.5,0.75,1].map(fr=>Y(maxMfe*fr)))+_tlFitLine(fit?_tlFit1([X(0),Y(fit.a),X(maxMae),Y(fit.a+fit.b*maxMae)]):null)+dots+(sx!=null?_tlV(sx,'#ff6b6b','4,3',1.6,1):'')+_tlHz(Y(f75),'#2fd598','4,3',1.6,1),
+          attr:' data-xh="'+_xh+'" data-sc="'+_sc+'"',top:sx!=null?[[sx/_tlW,'stop','#ff6b6b']]:[],
+          xt:_tlSteps(0,maxMae,st).map(t=>[X(t)/_tlW,(t>0?'-':'')+_tlPt(t,st),t===0]),yt:[0.25,0.5,0.75,1].map(fr=>[Y(maxMfe*fr)/_tlH,'+'+Math.round(maxMfe*fr)+'p']),xl:'heat &#8722; MAE (points against)',yl:'reach'})
+        +_tlCap([s90!=null?_tlCol('#ff6b6b','stop <b>'+s90+'p</b>'):'',_tlCol('#2fd598','target <b>'+f75+'p</b>'),fit?_tlCol('var(--yellow)','slope '+fit.b.toFixed(2)+' · r '+fit.r.toFixed(2)):'',nW+' won / '+(n-nW)+' lost',pn?'dot area = |$|':'dots not sized',fit?_tlCol('#f5c542','OLS fit: reach = '+fit.a.toFixed(1)+' '+(fit.b>=0?'+':'-')+' '+Math.abs(fit.b).toFixed(2)+' x heat · r² '+(fit.r*fit.r).toFixed(2)):''],pn?[]:['dots not sized: per-trade $ and excursions were saved at different sample sizes'])+rsRow;
     };
     const tradeWarnStrip=(d,mlt,chips)=>{
       const items=[];
@@ -36252,53 +36213,31 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       //   bins (below) so the slope reads and the tail trails out to the outliers naturally.
       const maxMae=Math.max.apply(null,allMae)||1,maxMfe=Math.max.apply(null,allMfe)||1,span2=maxMae+maxMfe;
       // SHARED scale (faithful apples-to-apples): 1 point = the same pixels on both sides, so 0/entry sits
-      //   where adverse meets favourable (not forced centre). W/padR MATCH 1D; bars sit on the chart BOTTOM
-      //   like 1D (x-labels in the row below, no floating baseline line).
-      const W=560,H=138,plotT=8,tickRow=20,plotB=H-tickRow,plotH=plotB-plotT,padR=30,Wp=W-padR,sc=Wp/span2,X0=maxMae*sc;
-      const _det=Math.max(0.5,Math.min(4,+APREF.distBins||1)),binPx=Wp/Math.round(56*_det),nbMae=Math.max(1,Math.round(X0/binPx)),nbMfe=Math.max(1,Math.round((Wp-X0)/binPx)),maeBwP=X0/nbMae,mfeBwP=(Wp-X0)/nbMfe;
+      //   where adverse meets favourable (not forced centre). Bars sit on the plot's bottom edge, like 2A and 2B.
+      const sc=_tlW/span2,X0=maxMae*sc;
+      const _det=Math.max(0.5,Math.min(4,+APREF.distBins||1)),binPx=_tlW/Math.round(56*_det),nbMae=Math.max(1,Math.round(X0/binPx)),nbMfe=Math.max(1,Math.round((_tlW-X0)/binPx)),maeBwP=X0/nbMae,mfeBwP=(_tlW-X0)/nbMfe;
       const maeC=new Array(nbMae).fill(0),mfeC=new Array(nbMfe).fill(0);
       allMae.forEach(v=>{let b=Math.floor(v/maxMae*nbMae);if(b<0)b=0;if(b>=nbMae)b=nbMae-1;maeC[b]++;});
       allMfe.forEach(v=>{let b=Math.floor(v/maxMfe*nbMfe);if(b<0)b=0;if(b>=nbMfe)b=nbMfe-1;mfeC[b]++;});
       const cmax=Math.max(Math.max.apply(null,maeC),Math.max.apply(null,mfeC))||1;const cTop=Math.max(cmax+1,Math.ceil(cmax*1.15));   /* headroom: the tallest bar stops short of the top (owner 12-12), same 15% as 2A */
       let bars='',hits='';
-      maeC.forEach((c,b)=>{const rawh=(c/cTop)*plotH,h=c>0?Math.max(1.5,rawh):0,x=X0-(b+1)*maeBwP,lo=b/nbMae*maxMae,hi=(b+1)/nbMae*maxMae;if(c>0){bars+='<rect x="'+(x+0.3).toFixed(1)+'" y="'+(plotB-h).toFixed(1)+'" width="'+Math.max(0.8,maeBwP-0.6).toFixed(1)+'" height="'+h.toFixed(1)+'" fill="#e24b4a" opacity="0.62"/>';}hits+='<rect x="'+x.toFixed(1)+'" y="'+plotT+'" width="'+maeBwP.toFixed(1)+'" height="'+plotH+'" fill="transparent" style="cursor:pointer" data-tip="adverse '+lo.toFixed(1)+'–'+hi.toFixed(1)+' pts<br><b>'+c+'</b> trade'+(c===1?'':'s')+'"/>';});
-      mfeC.forEach((c,b)=>{const rawh=(c/cTop)*plotH,h=c>0?Math.max(1.5,rawh):0,x=X0+b*mfeBwP,lo=b/nbMfe*maxMfe,hi=(b+1)/nbMfe*maxMfe;if(c>0){bars+='<rect x="'+(x+0.3).toFixed(1)+'" y="'+(plotB-h).toFixed(1)+'" width="'+Math.max(0.8,mfeBwP-0.6).toFixed(1)+'" height="'+h.toFixed(1)+'" fill="#1d9e75" opacity="0.62"/>';}hits+='<rect x="'+x.toFixed(1)+'" y="'+plotT+'" width="'+mfeBwP.toFixed(1)+'" height="'+plotH+'" fill="transparent" style="cursor:pointer" data-tip="favourable '+lo.toFixed(1)+'–'+hi.toFixed(1)+' pts<br><b>'+c+'</b> trade'+(c===1?'':'s')+'"/>';});
-      // count gridlines + a right-side count axis (numbers brighter; "trades" rotated 90° to their right).
-      const grid=((cmax<=8)?Array.from({length:cmax},(_,k)=>(k+1)/cmax).filter((f,i,a2)=>a2.length<=4||(i%2===1)):[0.25,0.5,0.75,1]).map(fr=>{const gy=plotB-fr*(cmax/cTop)*plotH,cv=Math.round(cmax*fr);return '<line x1="0" y1="'+gy.toFixed(1)+'" x2="'+Wp.toFixed(1)+'" y2="'+gy.toFixed(1)+'" stroke="var(--border)" stroke-width="0.5" opacity="0.4"/><text x="'+(W-8)+'" y="'+(gy+3.5).toFixed(1)+'" data-gapr="9" text-anchor="end" font-size="11" fill="var(--text5)">'+cv+'</text>';}).join('');
-      // suggested STOP (adverse side, s90 = keeps ~90% of winners) & TARGET (favourable side, f75).
-      //   Drawn HIGH-CONTRAST: a dark halo under-stroke so the dashed line reads over same-colour
-      //   bars, brighter colours, and haloed labels (paint-order stroke) clamped inside the plot.
+      const _side=(C,x0,dir,w,max,col,word)=>C.forEach((c,b)=>{const h=c>0?Math.max(1.5,(c/cTop)*_tlH):0,x=dir<0?(x0-(b+1)*w):(x0+b*w),lo=b/C.length*max,hi=(b+1)/C.length*max;
+        if(c>0)bars+='<rect x="'+(x+0.4).toFixed(1)+'" y="'+(_tlH-h).toFixed(1)+'" width="'+Math.max(0.8,w-0.8).toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+col+'" opacity="0.62"/>';
+        hits+='<rect x="'+x.toFixed(1)+'" y="0" width="'+w.toFixed(1)+'" height="'+_tlH+'" fill="transparent" style="cursor:pointer" data-tip="'+word+' '+lo.toFixed(1)+'–'+hi.toFixed(1)+' pts<br><b>'+c+'</b> trade'+(c===1?'':'s')+'"/>';});
+      _side(maeC,X0,-1,maeBwP,maxMae,'#e24b4a','adverse');_side(mfeC,X0,1,mfeBwP,maxMfe,'#1d9e75','favourable');
+      const _fr=_tlFr(cmax);
+      // suggested STOP (adverse side, s90 = keeps ~90% of winners) & TARGET (favourable side, f75): the lines carry their names above the plot, the figures sit in the caption
       const stopX=X0-Math.min(s90,maxMae)*sc,tgtX=X0+Math.min(f75,maxMfe)*sc;
-      const _mark=(x,col,lbl,side)=>{
-        const nearL=x<52,nearR=x>Wp-52;
-        const anch=(side==='L')?(nearL?'start':'end'):(nearR?'end':'start');
-        const tx=(side==='L')?(nearL?x+3:x-3):(nearR?x-3:x+3);
-        return '<line x1="'+x.toFixed(1)+'" y1="'+plotT+'" x2="'+x.toFixed(1)+'" y2="'+plotB+'" stroke="var(--bg1)" stroke-width="4.5" opacity="0.9"/>'
-          +'<line x1="'+x.toFixed(1)+'" y1="'+plotT+'" x2="'+x.toFixed(1)+'" y2="'+plotB+'" stroke="'+col+'" stroke-width="2.2" stroke-dasharray="4,3"/>'
-          +'<text x="'+tx.toFixed(1)+'" y="'+(plotT+10+(side==='R'?11:0))+'" text-anchor="'+anch+'"'+(side==='R'&&!nearR?(' data-pr="'+Wp.toFixed(0)+'"'):'')+' font-size="10.5" font-weight="800" fill="'+col+'" style="paint-order:stroke;stroke:var(--bg1);stroke-width:3px">'+lbl+'</text>';};   /* target label sits one line under the stop label: in a narrow tile they landed on each other */
-      // percentages ride ON the lines (owner v64.19): the header just says STOP / TARGET - and names the SAME two levels the lines mark (owner 12-12:
-      //   it used to give the medians, 5.25p / 11.5p, beside lines at 35p / 37.25p). The medians stay in the info text.
-      const marks=_mark(stopX,'#ff6b6b','stop '+s90+'p (90%)','L')+_mark(tgtX,'#2fd598','target '+f75+'p (75%)','R');
       // 1σ markers (owner v64.20): one standard deviation of heat (left) and reach (right).
       const _mSt=a=>{const m=a.reduce((s,x)=>s+x,0)/a.length;return {m:m,sd:Math.sqrt(a.reduce((s,x)=>s+(x-m)*(x-m),0)/a.length)||0};};
-      const _sA=_mSt(allMae),_sF=_mSt(allMfe);
-      const sdMarks2=[X0-Math.min(_sA.m+_sA.sd,maxMae)*sc,X0+Math.min(_sF.m+_sF.sd,maxMfe)*sc].map(px2=>'<line x1="'+px2.toFixed(1)+'" y1="'+plotT+'" x2="'+px2.toFixed(1)+'" y2="'+plotB+'" stroke="var(--text4)" stroke-width="1" stroke-dasharray="2,3" opacity="0.7" vector-effect="non-scaling-stroke"/><text x="'+px2.toFixed(1)+'" y="'+(plotB-4)+'" text-anchor="middle" font-size="10" fill="var(--text4)" style="paint-order:stroke;stroke:var(--bg1);stroke-width:2.5px">1σ</text>').join('');
-      const _yc=(plotT+plotH/2).toFixed(1);
-      // x-axis ticks INSIDE the svg (below the baseline) — signed points-from-entry at nice steps
-      //   (red = adverse / left, green = favourable / right) so they scale & show in the fullscreen view.
-      const xticks=(function(){const _n2=x2=>{x2=Math.abs(x2)||1;const e=Math.pow(10,Math.floor(Math.log10(x2)));const f=x2/e;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e;};
-        const st3=_n2(span2/6)||1;let tk='<line x1="0" y1="'+plotB+'" x2="'+Wp.toFixed(1)+'" y2="'+plotB+'" stroke="var(--border)" stroke-width="0.6"/>';
-        for(let L=Math.ceil(-maxMae/st3)*st3;L<=maxMfe;L+=st3){const xx=X0+L*sc;if(xx<0||xx>Wp)continue;
-          tk+='<text x="'+xx.toFixed(1)+'" y="'+(plotB+14)+'" text-anchor="middle" font-size="11" fill="'+(Math.abs(L)<1e-9?'var(--text2)':(L<0?'#e24b4a':'#1d9e75'))+'">'+(L>0?'+':'')+Math.round(L)+'p</text>';}
-        return tk;})();
-      const svg='<svg viewBox="0 0 '+W+' '+H+'" width="100%" preserveAspectRatio="xMidYMid meet" style="display:block;height:auto" data-xh="'+encodeURIComponent(JSON.stringify({xt:'num',x0:-maxMae,x1:maxMfe,yt:'int',y0:0,y1:cTop,px:0,py:plotT,pw:Wp,ph:plotH,xl:'pts (−adverse / +favourable)',yl:'trades'}))+'">'
-        +grid
-        +'<line x1="'+X0.toFixed(1)+'" y1="'+plotT+'" x2="'+X0.toFixed(1)+'" y2="'+plotB+'" stroke="var(--text4)" stroke-width="1"/><text x="'+X0.toFixed(1)+'" y="'+(plotT-1)+'" text-anchor="middle" font-size="10" fill="var(--text3)">0 entry</text>'
-        +bars+hits+sdMarks2+marks+xticks
-        +'<text x="'+(W-1)+'" y="'+_yc+'" transform="rotate(-90 '+(W-1)+' '+_yc+')" text-anchor="middle" font-size="10" fill="var(--text5)">trades</text></svg>';
-      return (tag?'<div style="margin:8px 0 6px;font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">'+tag+' '+_infoIc(_ipAB('One distribution of every trade excursion in points from entry (0 = entry, the vertical line): how far price ran AGAINST the trade (MAE — adverse / heat) mirrors LEFT in red; how far it ran IN FAVOUR (MFE — reach) goes RIGHT in green; y = number of trades. Coloured dashed verticals = the suggested stop and target read straight off these distributions (with the share of trades they keep); grey dashed 1σ = one standard deviation of heat (left) and reach (right).','STOP — heat winners endured: median '+s50+' pts, 90% within '+s90+' pts ('+usd(s90)+'); a stop tighter than ~'+s50+' pts cuts half the winners, ~'+s90+' keeps ~90%.<br>TARGET — reach in favour: median '+f50+' pts, 75% reach '+f75+' pts ('+usd(f75)+'); a target below ~'+f50+' pts exits early.'))+' MAE / MFE <span style="font-weight:400;font-size:8px"> · <span style="color:#e24b4a">STOP '+s90+'p</span> · <span style="color:#1d9e75">TARGET '+f75+'p</span></span>'+(ctl?'<span style="margin-left:auto">'+ctl+'</span>':'')+'</div>':'<div class="lbl" style="margin:8px 0 6px">MAE / MFE · STOP &amp; TARGET GUIDANCE</div>')
-        +'<div data-fixh style="background:'+(tag?'var(--bg1)':'var(--bg2)')+';border-radius:8px;padding:11px 12px;'+(tag?'':'margin-bottom:14px')+'">'
-        +svg+'</div>';
+      const _sA=_mSt(allMae),_sF=_mSt(allMfe),_sX=[X0-Math.min(_sA.m+_sA.sd,maxMae)*sc,X0+Math.min(_sF.m+_sF.sd,maxMfe)*sc];
+      const st3=_nice(span2/6)||1;
+      return _tlHead(tag,_infoIc(_ipAB('One distribution of every trade excursion in points from entry (0 = entry, the vertical line): how far price ran AGAINST the trade (MAE — adverse / heat) mirrors LEFT in red; how far it ran IN FAVOUR (MFE — reach) goes RIGHT in green; y = number of trades. Coloured dashed verticals = the suggested stop and target read straight off these distributions (with the share of trades they keep); grey dashed 1σ = one standard deviation of heat (left) and reach (right).','STOP — heat winners endured: median '+s50+' pts, 90% within '+s90+' pts ('+usd(s90)+'); a stop tighter than ~'+s50+' pts cuts half the winners, ~'+s90+' keeps ~90%.<br>TARGET — reach in favour: median '+f50+' pts, 75% reach '+f75+' pts ('+usd(f75)+'); a target below ~'+f50+' pts exits early.')),'MAE / MFE','',ctl)
+        +_tlBox({svg:_tlGrid(_fr.map(f=>_tlH-f*cmax/cTop*_tlH))+_tlV(X0,'var(--text4)','',1,0.6)+_sX.map(x=>_tlV(x,'var(--text4)','2,3',1,0.45)).join('')+bars+_tlV(stopX,'#ff6b6b','4,3',1.6,1)+_tlV(tgtX,'#2fd598','4,3',1.6,1)+hits,
+          attr:' data-xh="'+encodeURIComponent(JSON.stringify({xt:'num',x0:-maxMae,x1:maxMfe,yt:'int',y0:0,y1:cTop,px:0,py:0,pw:_tlW,ph:_tlH,xl:'pts (−adverse / +favourable)',yl:'trades'}))+'"',
+          top:[[stopX/_tlW,'stop','#ff6b6b'],[tgtX/_tlW,'target','#2fd598'],[X0/_tlW,'entry','var(--text3)']].concat(_sX.map(x=>[x/_tlW,'1σ'])),
+          xt:_tlSteps(-maxMae,maxMfe,st3).map(L=>[(X0+L*sc)/_tlW,(L>0?'+':'')+_tlPt(L,st3),L===0]),yt:_fr.map(f=>[1-f*cmax/cTop,Math.round(cmax*f)]),xl:'points from entry',yl:'trades'})
+        +_tlCap([_tlCol('#ff6b6b','stop <b>'+s90+'p</b> (90%)'),_tlCol('#2fd598','target <b>'+f75+'p</b> (75%)')])+rsRow;
     };
     // PARAM CORRELATION — Pearson r of each parameter vs net PnL across all configs.
     // KNOB IMPORTANCE — merges the old 2E param-relationship (Pearson r · MI · PPS from the sampled
@@ -41090,7 +41029,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const _mae=(_v2c==='scatter'?maeScatterHtml({mae:_sp.mae,mfe:_sp.mfe,won:_sp.won},_sp.pairPts,mlt,_dT('1H','2C'),_scLbl,_r2c):'')||maeMfePanelHtml(_mmS,mlt,_dT('1H','2C'),_scLbl,_r2c),
               _td0=(_v2b==='scatter'?tradeScatterHtml(_sp,mlt,_dT('1G','2B'),_scLbl,_secSel+_r2b):(_v2b==='pts'?ptsScatterHtml(_sp,mlt,_dT('1G','2B'),_scLbl,_secSel+_r2b):''))||tradeDistPanelHtml(_wdS,mlt,_dT('1G','2B'),_scLbl,_secSel+_r2b);
         // the panel draws nothing under 12 trades, which also hid the stretch picker - keep the picker and say why
-        const _td=_td0||((!_dAll&&!(Array.isArray(_wdS)&&_wdS.length>=12))?('<div class="card" style="padding:10px 12px;font-size:10px;color:var(--text4)"><b>'+_dT('1G','2B')+'</b> '+_secSel+' <div style="margin-top:6px">Too few trades in the '+_scLbl+' to draw ('+((Array.isArray(_wdS)?_wdS.length:0))+'). Tick another stretch.</div></div>'):'');
+        const _td=_td0||((!_dAll&&!(Array.isArray(_wdS)&&_wdS.length>=12))?(_tlHead(_dT('1G','2B'),'','TRADE PNL','',_secSel+_r2b)+'<div style="height:190px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:9px;color:var(--text4)"><div>Too few trades in the '+_scLbl+' to draw ('+((Array.isArray(_wdS)?_wdS.length:0))+'). Tick another stretch.</div></div>'):'');
         // ── ACTIONABLE MAE/MFE: a button that queues a focused GRID re-run — the champion config pinned,
         //    stop_mult × tp_mult swept around the winners' reach:heat ratio (scale-free, so no ATR needed).
         //    Only for a champion that exposes ATR stop/target mults (ENGU family). Wired in the handler below.
@@ -64747,7 +64686,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const parseHdr=h=>{if(!h)return {main:'CHART',sub:''};
             // v64.28: remove each control WITH its wrapping label span, so slider captions
             //   (e.g. "configs 50/50 saved") stop leaking into the modal title.
-            const cl=h.cloneNode(true);cl.querySelectorAll('select,input,[data-sccmp-rm]').forEach(x=>{(x.closest('span')||x).remove();});
+            const cl=h.cloneNode(true);cl.querySelectorAll('select,input,[data-sccmp-rm]').forEach(x=>{(x.closest('span')||x).remove();});cl.querySelectorAll('[data-tlctl]').forEach(x=>x.remove());
             const parts=cl.textContent.replace(/\s+/g,' ').replace(/ⓘ/g,'').trim().split('·').map(s=>s.trim()).filter(Boolean);
             return {main:parts.slice(0,2).join(' · ')||'CHART',sub:parts.slice(2).join(' · ')};};
           // v64.28: expanded charts FILL the modal height (preserveAspectRatio none, like the
@@ -64767,7 +64706,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             c.style.cssText=(_ar>2.2?'width:96%;height:auto;margin:0 auto':'height:64vh;width:auto')+';max-width:none;display:block';
             return c.outerHTML;};
           const hp=parseHdr(findHdr(box));
-          const api=window.expandChart(hp.main,cloneSvg(svg),{sub:hp.sub});
+          // 2A / 2B / 2C keep their figures in the caption line: it is the sub line there
+          const _capOf=(bx,h)=>{const c=bx&&bx.nextElementSibling;return (c&&c.hasAttribute('data-tlcap'))?[].map.call(c.children,x=>x.innerHTML).join(' &middot; '):h.sub;};
+          const api=window.expandChart(hp.main,cloneSvg(svg),{sub:_capOf(box,hp)});if(api&&api.modal)_tlFit(api.modal);
           // FILTERS live in the modal too: clone the header's controls (param pickers, sliders,
           // compare-chips). A change drives the LIVE control — which saves the pref and
           // re-renders the report — then the fresh svg + header values are pulled back in
@@ -64782,7 +64723,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               const cpIn=_lab?cp.querySelector('input[type=range]'):cp;
               if(cpIn&&cpIn.tagName==='SELECT')cpIn.value=src.value;
               const refresh=()=>setTimeout(()=>{const nb=_boxes()[idx],ns=nb&&nb.querySelector('svg');
-                if(ns){api.setSvg(cloneSvg(ns));api.setSub(parseHdr(findHdr(nb)).sub);}wireCtl();},80);
+                if(ns){api.setSvg(cloneSvg(ns));api.setSub(_capOf(nb,parseHdr(findHdr(nb))));_tlFit(api.modal);}wireCtl();},80);
               if(cpIn&&(cpIn.tagName==='SELECT'||cpIn.tagName==='INPUT')){cpIn.onchange=()=>{src.value=cpIn.value;if(src.onchange)src.onchange();refresh();};}
               else{cp.style.cursor='pointer';cp.onclick=()=>{if(src.onclick)src.onclick();refresh();};}
               api.ctl.appendChild(cp);});};
@@ -64864,6 +64805,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             const K=window._f2eK=window._f2eK||{n:0,t:0};if(Date.now()-K.t>8000)K.n=0;if(K.n>=3)return;K.n++;K.t=Date.now();
             _kaAutoSet('f2e',want);const y=window.scrollY;renderApp();window.scrollTo(0,y);}catch(_e){}};
           const _arm=()=>{clearTimeout(_ft);_ft=setTimeout(_chk,220);};_arm();try{new ResizeObserver(_arm).observe(_fb);}catch(_e){}}}catch(_fe){}
+      try{_tlFit(root);}catch(_tf){}
       try{_trioAlign(null,true);}catch(_ta){}   // lined up in the same frame as the draw (no visible settle 0.45 s later); 2B's own rebuild waits for the timed passes above
       // v64.16 (owner): [data-vsplit] vertical splitter bars between the S1 tiles — dragging
       //   trades width between the two neighbouring tiles (both move, no gap). On first drag all
@@ -68189,7 +68131,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       //   styled tooltip that follows the cursor. data-tip holds HTML. Reusable across all charts.
       (function(){const _det=el('res-detail');if(!_det||_s3p||_det._tipOn)return;_det._tipOn=1;let tip=document.getElementById('chart-tip');
         if(!tip){tip=document.createElement('div');tip.id='chart-tip';tip.style.cssText='position:fixed;z-index:9999;pointer-events:none;display:none;max-width:280px;padding:6px 9px;border-radius:8px;background:var(--bg1);border:1px solid var(--border);color:var(--text2);font-size:10px;line-height:1.55;box-shadow:0 6px 22px rgba(0,0,0,.45)';document.body.appendChild(tip);}
-        _det.addEventListener('mousemove',e=>{const t=e.target&&e.target.closest?e.target.closest('[data-tip]'):null;if(!t){tip.style.display='none';return;}tip.innerHTML=t.getAttribute('data-tip');tip.style.display='block';const r=tip.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;tip.style.left=Math.max(4,x)+'px';tip.style.top=Math.max(4,y)+'px';},{passive:true});
+        _det.addEventListener('mousemove',e=>{const t=e.target&&e.target.closest?e.target.closest('[data-tip]'):null;if(!t){tip.style.display='none';return;}tip.innerHTML=t.getAttribute('data-tip');tip.style.display='block';const r=tip.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;
+          {const _tb=t.closest('[data-tile]'),_ty=_tb?_tb.getBoundingClientRect().top-r.height-3:0;if(_ty>4){y=_ty;x=Math.min(innerWidth-r.width-8,e.clientX-r.width/2);}}   /* 2A / 2B / 2C: above the chart, never on it */
+          tip.style.left=Math.max(4,x)+'px';tip.style.top=Math.max(4,y)+'px';},{passive:true});
         _det.addEventListener('mouseleave',()=>{tip.style.display='none';},{passive:true});})();
       // jump the WINDOW so the target lands below the topbar + the frozen pills row.
       const _scrollToId=(id)=>{const t=el(id);if(!t)return;const tb=document.querySelector('.topbar'),rp=el('res-head');const off=(tb?tb.offsetHeight:0)+((rp&&id!=='res-head')?rp.offsetHeight:0)+10;const y=t.getBoundingClientRect().top+window.scrollY-off;window.scrollTo({top:Math.max(0,y),behavior:'smooth'});};
