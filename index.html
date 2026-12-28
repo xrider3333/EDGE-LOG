@@ -3087,7 +3087,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.17';
+const VERSION='99.18';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -65471,7 +65471,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           document.querySelectorAll('.rx-dd.open').forEach(b=>b.classList.remove('open'));};
         const place=(pop,btn)=>{const r=btn.getBoundingClientRect();const w=pop.offsetWidth;let h=pop.offsetHeight;
           // fits neither under nor over its button: the list gets shorter and scrolls, on the side with more room
-          const dn=innerHeight-10-r.bottom,up=r.top-10,L=pop.querySelector('.rx-list');
+          const dn=innerHeight-13-r.bottom,up=r.top-13,L=pop.querySelector('.rx-list');
           if(L&&h>Math.max(dn,up)){L.style.maxHeight=Math.max(90,Math.max(dn,up)-(h-L.offsetHeight))+'px';h=pop.offsetHeight;}
           pop.style.left=Math.round(Math.max(6,Math.min(r.left,innerWidth-w-8)))+'px';
           pop.style.top=Math.round((r.bottom+4+h>innerHeight-6&&r.top-h-4>6)?(r.top-h-4):(r.bottom+4))+'px';};
