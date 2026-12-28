@@ -303,3 +303,37 @@ def test_left_over_redraw_frame_belongs_to_its_own_window():
     assert 'setTimeout(()=>mcVis().forEach(Q=>mcHvFill' not in s
     c = s[s.index('const mcClose='):]
     assert 'clearTimeout(MC.cnSelT)' in c[:400]
+
+
+def test_saved_studies_come_back_and_undo_touches_only_its_own_step():
+    """12-27: P.ip holds only settings that differ from the standard, so 'nothing saved' must mean 'standard', not 'as it is now'."""
+    s = HTML
+    f = s[s.index('const mcItLoad='):s.index('const mcItDel=')]
+    assert 'else delete Q.ip[k];' in f and 'else delete Q.hid[k];' in f
+    assert 'JSON.parse(JSON.stringify(T.ip[k]))' in f          # every chart its own copy
+    assert 'hid:Object.keys(ind).filter(k=>(P.hid||{})[k])' in s[s.index('const mcItSave='):s.index('const mcItLoad=')]
+    c = s[s.index('const cnSnapCfg='):s.index('const cnSnapCfg=') + 900]
+    assert 'forEach(k=>{delete ip[k];});p.ip=Object.assign(ip,q.ip||{});' in c
+    u = s[s.index('const mcIndPut=(js,fr)=>'):s.index('const mcIndStep=')]
+    assert 'if(J(a[k])===J(c[k]))return;' in u and 'if(!!oi[k]!==!!fi[k])MC.cfg.ind[k]=!!oi[k];' in u
+    assert 'if(q)mcIndPut(k<0?q.b:q.a,k<0?q.a:q.b);' in s
+    assert 'oo:P.oo||[],vp:!!P.vpane' in s[s.index('const mcIndGet='):s.index('const mcHvSoon=')]
+
+
+def test_remove_all_cancel_hidden_study_and_many_stars():
+    s = HTML
+    assert "'?'))return false;a.length=0;" in s[s.index('const mcClear='):s.index('const mcClear=') + 400]
+    assert "if(a.mcdelk!=='ind'&&mcClear()===false)return;" in s
+    assert 'if(Q.hid&&(!was||(Q.rm||{})[k]))delete Q.hid[k];if(Q.rm)delete Q.rm[k];' in s
+    assert "d.fav=c.fav.filter(k=>typeof k==='string').slice(0,200);" in s
+
+
+def test_compare_scale_data_window_details_and_menu_undo():
+    s = HTML
+    assert "psc:(P.cmp&&P.psCmp)||undefined" in s and "psCmp:p.psc||''" in s          # the scale of before Compare is stored and read
+    assert "if(Q.cmp){o.cmp=Q.cmp;if(Q.psCmp)o.psc=Q.psCmp;}" in s
+    assert "[lb.time,lb.open,lb.high,lb.low,lb.close,lb.volume].join(',')" in s[s.index('const mcRlDet=()=>'):][:900]
+    assert "else if(a.mcind)mcIndStep(()=>mcInd(a.mcind," in s
+    d = s[s.index('const mcRlDw='):s.index('const mcRlXhSub=')]
+    assert "G.pane==='o'?((P.gsAt||{})[k]||{})[t]:os[k]" in d
+    assert 'MC_GSSUB.forEach(k=>{MC_INDN[k]=MC_GS[k].sn;});' in s and 'Object.keys(MC_INDN).forEach(k=>{if(!I[k])return;h+=hd(MC_INDN[k]);' in d

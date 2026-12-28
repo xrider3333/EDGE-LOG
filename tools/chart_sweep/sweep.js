@@ -71,7 +71,9 @@ T.sweepA=function(cfg){window._S={step:'start',r:{},eth:cfg.eth,tf:cfg.tf};const
     await step('room',async()=>{const o=await T.roomRight();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('ndr',async()=>{await T.laySweep(['1']);E('mcAct')(0);const o=await T.newestDuringRead();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('last',async()=>{const o=await T.lastWins();if(o.n<11)o.bad.push('only '+o.n+' pairs');await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
+    await step('keep',async()=>{if(!T.keepStep)await T.load('keep');const o=await T.keepStep();if(o.n<62)o.bad.push('only '+o.n+' checks');await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('exc',async()=>{if(!T.excStep)await T.load('exc');const o=await T.excStep();if(o.n<60)o.bad.push('only '+o.n+' checks');await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
+    await step('minf',async()=>{if(!T.minFail)await T.load('minfail');const o=await T.minFail();if(o.n<7)o.bad.push('only '+o.n+' checks');return o;});
     await step('late',async()=>{if(!T.lateFrames)await T.load('late');await T.laySweep(['4']);const o=await T.lateFrames();if(o.n<17)o.bad.push('only '+o.n+' checks');await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('hid',async()=>{const o=await T.hiddenBack();if(o.n<12)o.bad.push('only '+o.n+' checks');await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('cmp',async()=>{const o=await T.cmpStep();if(o.n<3000)o.bad.push('only '+o.n+' checks');await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});

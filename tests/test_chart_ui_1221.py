@@ -534,5 +534,8 @@ def test_best_and_worst_price_of_a_trade_come_from_minute_bars_on_every_size():
     f = HTML[i:HTML.index("const mcTPrep=P=>", i)]
     assert "(P.rowSec||60)>60" in f and "browseSrc(P.sym,'1m')" in f
     assert "baSet(z.D,baOn())" in f                  # ADJ on / off like the candles
-    assert "if(z.no)return P.M;if(!z.D)return null;" in f   # a market without minute bars keeps its rows; nothing is shown while they load
+    assert "return P.M;}if(z.fail)P.exNo=" in f and "if(!z.D)return null;" in f   # no minute bars at all: its rows, named; a failed read: a line that says so and no figure
+    assert "z.no=true" in f and "else z.fail=Date.now();" in f and "R.every(r=>r))z.D=D;else z.no=true" not in f
+    assert "near(x._et)" in f and "brNotIn(e)?{days:{}}" in f       # an answer without the days of the trade is a failure too
+    assert "else if(q.exNo)label(q.exNo," in HTML
     assert "const M=mcTMin(P);" in HTML

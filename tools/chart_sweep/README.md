@@ -109,3 +109,15 @@ over may run into the new window, and the emptied redraw queue must be gone (it 
 
 `T.excStep()` opens ten trades the way the ledger does and compares MFE / MAE on 1m, 5m, 15m, 30m and 1h, ADJ on and off, with the minute
 bars themselves (60 checks). Found 12-27 by hand: a chart of 5 minutes and up read them from 5-minute rows, wrong on 5 of 7 trades.
+
+## keep.js (12-27)
+
+`T.keepStep()` (62 checks): what was saved comes back and only what a step changed goes back: indicator templates and note pictures with studies on
+standard settings, undo / redo of a removed study with later changes, more than 20 starred tools, Remove all answered with Cancel, a hidden study added again,
+menu and lower-pane steps of Ctrl+Z, the scale of before Compare, watchlist details, object tree and data window with every study.
+Old code: 16 of 31 wrong.
+
+## minfail.js (12-27)
+
+`T.minFail()` (9 checks): the minute read of a ledger trade fails on a 15m chart (no answer, or a day that is not on file): no best / worst price,
+a line on the chart that says so, and the right figure when it is read again later.
