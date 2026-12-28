@@ -37,7 +37,7 @@ last day is before the SPY 5m stock master's last COMPLETED session, once per pa
 --no-panel-refresh skips it. SIZES: a trade's per-trade size (a gate's multiplier, a file's own size such as NOISE's
 tilt) is applied in the NQ series and the qqq block. ML: see ML_LEGS (the leak guard).
 
-Run from anywhere: the engine and its master registry are imported from the SHARED checkout (the worktree registry
+Run from anywhere: started as a program, the engine and its master registry are imported from the SHARED checkout (the worktree registry
 trap). Read-only on the registry; never touches optimizer_history.db writes, orders or api/.
 """
 from __future__ import annotations
@@ -53,7 +53,11 @@ import traceback
 
 SHARED = r"C:\Users\xride\OneDrive\Desktop\EDGE-LOG"
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, SHARED)          # the shared checkout's augur_engine + registry first
+# Run as a program: the shared checkout's augur_engine + registry first. Imported (a test, another tool): the engine of the tree
+# this file lies in. Until 12-27 an import put the shared checkout first too, so every test loaded after it in the same process
+# tested the shared engine and not the worktree's own.
+ENGINE_ROOT = SHARED if __name__ == "__main__" else HERE
+sys.path.insert(0, ENGINE_ROOT)
 
 BOOK_TABLE = r"C:/EdgeLog/manager/open_board/book_legs.json"
 OUT_DIR = os.environ.get("EDGELOG_BOOK_ASIF_DIR", r"C:\EdgeLog\shadow_asif")
@@ -300,7 +304,7 @@ def run_doc(rid, allow_fetch=True):
         return doc
     if not allow_fetch:
         return None
-    sys.path.insert(0, SHARED)
+    sys.path.insert(0, ENGINE_ROOT)
     import tools.runboard_watch as rw   # noqa: E402  (UID, real_client, run_ref)
     snap = rw.run_ref(rw.real_client(), rid).get(field_paths=[
         "id", "strategy", "scope", "best_params", "instrument", "timeframe", "session", "source_name", "cost_pts",

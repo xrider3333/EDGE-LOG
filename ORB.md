@@ -144,6 +144,11 @@ lockbox $99,844, worst rolling year −$7,917.
 | **ES transfer** | **FAIL** — PF 0.9955, −$67 (the #314 crown passes at 1.019) |
 | **PBO** | **FAIL** — 0.651, "likely overfit selection" over 24 configs / 10 blocks |
 
+> **Correction, 2026-12-27: #325 stays closed, but not for the two reasons below.** Both checks were faulty.
+> The ES check charged ES the NQ cost (0.533 points instead of 0.363); with the right cost the verdict is WEAK,
+> not FAIL. The overfit check (PBO) misjudges and closes no run on its own. The reasons that hold: #325 beats
+> its fair control in only 1 of 8 folds, and the ES check fails again at the cost of micro contracts (0.63).
+
 Read it plainly: the folds and the lockbox liked it, and the two checks that exist precisely to
 catch *selection* overfitting did not. A 65% probability of backtest overfitting is the number
 that matters, and it is exactly the risk flagged when this was built — round 7 stacked a fourth
