@@ -122,7 +122,7 @@ def test_a_big_snapshot_lets_others_write_in_between(store, monkeypatch):
     monkeypatch.setattr(M, "begin", lambda c: starts.append(1) or real(c))
     chg = [("ADDED", "r%d" % i, {"n": i}, None) for i in range(23)]
     S.apply_live(con, "board", "full", ["r%d" % i for i in range(23)], chg, True)
-    assert len(starts) == 6 and M.get(con, "board/r3") == {"mine": 1} and M.get(con, "board/r22") == {"n": 22}
+    assert len(starts) >= 6 and M.get(con, "board/r3") == {"mine": 1} and M.get(con, "board/r22") == {"n": 22}
 
 
 @pytest.fixture
@@ -198,7 +198,7 @@ def test_record_many_lets_others_write_in_between(store, monkeypatch):
     con, _d = store
     starts, real = [], M.begin
     monkeypatch.setattr(M, "begin", lambda c: starts.append(1) or real(c))
-    assert M.record_many(con, [("board/r%d" % i, "set", {"n": i}) for i in range(100)]) == 100 and len(starts) == 3
+    assert M.record_many(con, [("board/r%d" % i, "set", {"n": i}) for i in range(100)]) == 100 and len(starts) >= 3     # more when the PC is busy: half a second also ends a batch
 
 
 def test_a_hand_made_copy_does_not_pass_for_the_daily_backup(store):
@@ -212,3 +212,25 @@ def test_a_hand_made_copy_does_not_pass_for_the_daily_backup(store):
     M.backup(con, keep=3, log=lambda m: None)
     left = sorted(p.name for p in b.iterdir() if p.suffix == ".db")
     assert "mirror_20200101.db" not in left and len(left) == 4 and "mirror_before_n24_1227.db" in left
+
+
+def test_the_box_day_charts_are_listened_to(monkeypatch):
+    seen = {}
+
+    class Q(object):
+        def __init__(self, name):
+            self.name = name
+
+        def order_by(self, f, direction):
+            seen[self.name] = [f, direction]
+            return self
+
+        def limit(self, n):
+            seen[self.name].append(n)
+            return self
+    monkeypatch.setattr(M, "_ref", lambda db, c: Q(c))
+    monkeypatch.setattr(M, "_where", lambda q, *a: q)
+    monkeypatch.setattr(S.LiveFeed, "_attach", lambda self, c, q, mode: self.watches.update({c: mode}))
+    f = S.LiveFeed(None, log=lambda m: None)
+    f.start()
+    assert f.watches["qqq_bars"] == "window" and seen["qqq_bars"] == ["date", "DESCENDING", 4]

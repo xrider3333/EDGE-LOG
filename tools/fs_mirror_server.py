@@ -58,7 +58,9 @@ REFRESH_COLLS = ["runs", "paper_bundle", "paper_reports", "trade_bars", "qqq_bar
 #   status - backtests still queued / running / paused; a job that leaves is read once more so its
 #            final state is stored
 LIVE_FULL = ["meta", "board", "trades", "missed_trades", "lessons", "control"]
-LIVE_WINDOW = {"paper_trades": ("entryTime", 40)}
+# qqq_bars: the BOX publishes the day chart at 16:10 and completes the older ones at 09:20 ET; with only the
+# daily whole read the 12-28 chart would have reached this PC a day late (board 417).
+LIVE_WINDOW = {"paper_trades": ("entryTime", 40), "qqq_bars": ("date", 4)}
 BT_LIVE = ["queued", "running", "paused"]
 # read whole ONCE (then this PC's own writes keep them current, REFRESH_COLLS re-reads the small ones daily)
 ONCE_COLLS = ["backtests", "paper_trades", "paper_bundle", "paper_reports", "trade_bars", "qqq_bars"]
