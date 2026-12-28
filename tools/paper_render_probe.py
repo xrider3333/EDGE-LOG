@@ -2097,8 +2097,8 @@ def read_leg_defs(index_path):
                    'crown': "crown:true" in rest,
                    'nt': bool(re.search(r"\bnt:'", rest))}
     # owner 10-31 (row 76): the page writes run.set + the model word INTO every label (index.html _legSetWords, fed by the inline
-    # PAPER_LEG_PARAMS that tools/check_paper_leg_params.py keeps in step with api/paper_leg_params.py): 'NOISE #422.2 raw · SIZE TILT',
-    # 'ENGU-Q #335 set ? · RAW'. The same words are expected here, built the same way from the same table.
+    # PAPER_LEG_PARAMS that tools/check_paper_leg_params.py keeps in step with api/paper_leg_params.py): 'NOISE #422.26 raw',
+    # 'ENGU-Q #226 raw' (no stored number). The same words are expected here, built the same way from the same table.
     plp, ids = _paper_leg_params(src), _paper_cfg_ids(src)
     for k, d in defs.items():
         d['label'] = _set_words(k, d['label'], plp, ids)
@@ -2117,14 +2117,19 @@ def _paper_cfg_ids(src):
 
 
 def _paper_leg_params(src):
-    """index.html's inline PAPER_LEG_PARAMS table: {leg: {run, cell, grid, variant}} ({} when the line is missing)."""
+    """index.html's inline PAPER_LEG_PARAMS table: {leg: {run, cell, grid, variant}} ({} when the line is missing), plus the legs the
+    page adds under it ([[leg, run, set, grid, model word], ...]: nightly report legs that api/paper_leg_params.py does not list)."""
     m = re.search(r"const PAPER_LEG_PARAMS=(\{.*?\});", src)
     if not m:
         return {}
     try:
-        return json.loads(m.group(1))
+        out = json.loads(m.group(1))
     except ValueError:
         return {}
+    m = re.search(r"\n(\[\['[^\n]*\]\])\s*\.forEach\(a=>\{if\(!PAPER_LEG_PARAMS\[a\[0\]\]\)", src)
+    for leg, run, cell, grid, variant in (json.loads(m.group(1).replace("'", '"')) if m else []):
+        out.setdefault(leg, {'cell': cell, 'grid': grid, 'how': 'grid', 'run': run, 'variant': variant})
+    return out
 
 
 # v91.91 ONE LABEL (owner 11-22): index.html's ledgerFamWord / ledgerModeWord / ledgerCfgLabel, mirrored - FAMILY #RUN.CFG MODE
@@ -2172,7 +2177,7 @@ def _paper_cell(run, cell, variant, how, ids):
     if how == 'champion':
         return (m.get('c') or None), ''
     got = (m.get('g') or {}).get(str(cell))
-    return (got, '') if got else (None, ' grid-only')
+    return (got or None), ''   # board 386: a row with no stored number prints none
 
 
 def _set_words(k, label, plp, ids):
@@ -2182,6 +2187,8 @@ def _set_words(k, label, plp, ids):
     run = str(inl['run']) if (inl and inl.get('run') is not None) else (m.group(1) if m else '')
     if not run:
         return label
+    if re.search(r'\bBOOK\b', label):
+        return re.split(r' (?:\xb7|\\u00b7) ', label)[0]   # a book keeps its own name ('ETF DIP BOOK #332')
     mode = _mode_word(inl and inl.get('variant'), label)
     cell, word = _paper_cell(run, inl.get('cell') if inl else None, mode, (inl or {}).get('how') or '', ids)
     # never '.0' (owner 11-23): set 0 = the strategy file's defaults, printed as the word

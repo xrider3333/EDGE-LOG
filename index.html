@@ -3086,7 +3086,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.05';
+const VERSION='99.06';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3106,7 +3106,8 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'99.05',date:'2026-12-27',notes:['EXPLORE: a test that ended before its return and drawdown were worked out now has its own row, with dashes and the reason. It is left off the chart.','EXPLORE: a test uploaded late shows the next time the page opens, whatever its date.','EXPLORE: the last 23 chat tests without a family have one.']},
+const CHANGELOG=[{v:'99.06',date:'2026-12-27',notes:['EXPLORE, FEATURES and RUNBOARD: study write-ups, notes and hovers name strategies and runs as the rest of the site does, no file names.']},
+ {v:'99.05',date:'2026-12-27',notes:['EXPLORE: a test that ended before its return and drawdown were worked out now has its own row, with dashes and the reason. It is left off the chart.','EXPLORE: a test uploaded late shows the next time the page opens, whatever its date.','EXPLORE: the last 23 chat tests without a family have one.']},
 {v:'99.03',date:'2026-12-27',notes:['NT8 PAPER: the retired ETF dip book reads ETF DIP BOOK #332 in the strategy list, as everywhere else.']},
 {v:'99.01',date:'2026-12-27',notes:['PAST RUNS: the search box keeps every digit on a slow, busy PC too.']},
 {v:'99.00',date:'2026-12-27',notes:['BOOKS: the report of a book is headed by its own title instead of BOOK, and a strategy inside a book shows one run number.']},
@@ -6903,6 +6904,8 @@ window.legText=function(t){let s=String(t==null?'':t);if(!s)return '';
     .replace(/\(set \d+: /g,'(').replace(/\b(\d+)_nogold(?:_ml)?\b/g,'Book $1');
   return window.plainBook(runText(s).replace(/\b[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*\b/g,w=>(/_|\d{3}/.test(w)&&w!=='ORB'?leg(w):null)||w.replace(/_/g,' '))
     .replace(/\bENGUQ\b/g,'ENGU-Q').replace(/\b(?:NQ|ETF)DIP\b/g,'DIP'));};
+// a study's write-up or a run's note: as legText, and a file named without its ending reads as its strategy too
+window.noteText=t=>window.legText(String(t==null?'':t).replace(/\b[A-Z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*_\d+_\d+(?:_[A-Za-z0-9]+)*\b(?!\.py)/g,f=>window.stratScreen(f+'.py')));
 // a leg's set as a fact of its row: the number its name carries, never the leg table's old row number. t = the words, h = the hover
 window.legSet=function(run,cell,variant,how){const R='run #'+runShown(run),v=String(variant||'raw');
   if(cell==null||cell==='')return {t:'set not found in report',h:'the values this leg trades sit in no row of the report\u2019s saved settings'};
@@ -47804,7 +47807,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           const _wbits=[];
           if(_w){if(_w.lane)_wbits.push(String(_w.lane).trim()+' chat');if(_w.verdict_at)_wbits.push(String(_w.verdict_at).trim());}
           const _wvt=_w?(String(_w.verdict||'').trim()||'no verdict yet'):'';
-          const _wtip=_w?(_wvt+(_wbits.length?(' - '+_wbits.join(', ')):'')+(_w.note?(' - '+String(_w.note).trim()):'')):'';
+          const _wtip=_w?(_wvt+(_wbits.length?(' - '+_wbits.join(', ')):'')+(_w.note?(' - '+window.noteText(String(_w.note).trim())):'')):'';
           const _wshort=_w?((_wvt.length>28)?(_wvt.slice(0,28)+'…'):_wvt):'';
           const _wChip=_w?('<span title="'+_wfoEsc(_wtip)+'" style="flex:0 0 auto;font-size:8px;color:var(--text4);border:1px solid var(--border);border-radius:9px;padding:1px 6px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:help">'+_wfoEsc(_wshort)+'</span>'):'';
           return '<div title="automatic — this family champion is picked by score" style="display:flex;align-items:center;gap:7px;padding:4px 8px;border-radius:6px;font-size:var(--fsxs)">'
@@ -53879,7 +53882,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +'<div data-rescroll="'+_reEsc(st.key)+'" data-remh0="'+_reBoxH(_reSplit?520:430)+'" style="position:relative;max-height:'+((_reSplit&&window._reBoxMH&&window._reBoxMH[st.key])||(!_reSplit&&window._reBoxMHk&&window._reBoxMHk[st.key])||(_reBoxH(_reSplit?520:430)+'px'))+';overflow:auto;border:1px solid var(--border2);border-radius:8px"><table data-retbl="'+(_reFull?'all':'key')+'"'+(window._reFitWrap?' data-rxwrap':'')+' style="'+_reTblFix+_reTblSty+'border-collapse:separate;border-spacing:0;font-size:8.5px"><colgroup>'+_reColsOf(hd)+'</colgroup><thead>'+hd+'</thead><tbody>'+bodyRows+'</tbody></table></div>'
             +_reCutNoteHtml(st.key)
             +(notes.length?('<ul style="font-size:9px;color:var(--text5);line-height:1.75;margin:8px 0 0;padding-left:15px;max-width:960px">'
-                +notes.map(n=>'<li style="margin-bottom:4px">'+_reEsc(n)+'</li>').join('')+'</ul>'):'')
+                +notes.map(n=>'<li style="margin-bottom:4px">'+_reEsc(window.noteText(n))+'</li>').join('')+'</ul>'):'')
             +(st.liveIndex?_reLiveIndex(st):'')
             +'</div></div>';};
         // `liveIndex:true` on a study prints, under its notes, every row on the WHOLE board that
@@ -53961,9 +53964,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 const nt=Array.isArray(s.notes)?s.notes:(s.note?[s.note]:[]);
                 if(!nt.length&&!s.liveIndex)return;
                 out.push('<div data-restnotes="'+_reEsc(String(s.key))+'" style="border-top:1px solid var(--border2);margin-top:9px;padding-top:7px;content-visibility:auto;contain-intrinsic-size:auto 600px">'   // (sweep 12-15) ~200k characters of notes sit below the table: off screen they are not laid out, which was most of the 230-315 ms Explore open
-                  +'<div style="font-size:8px;letter-spacing:1px;color:var(--text5);margin-bottom:4px">'+_reEsc(String(s.title||s.key))+'</div>'
+                  +'<div style="font-size:8px;letter-spacing:1px;color:var(--text5);margin-bottom:4px">'+_reEsc(window.studyName(String(s.title||s.key)))+'</div>'
                   +(nt.length?('<ul style="font-size:9px;color:var(--text5);line-height:1.75;margin:0;padding-left:15px;max-width:960px">'
-                     +nt.map(function(n){return '<li style="margin-bottom:4px">'+_reEsc(n)+'</li>';}).join('')+'</ul>'):'')
+                     +nt.map(function(n){return '<li style="margin-bottom:4px">'+_reEsc(window.noteText(n))+'</li>';}).join('')+'</ul>'):'')
                   +(s.liveIndex?_reLiveIndex(s):'')+'</div>');});
               return out.join('');})();};
         // (owner 12-19) side by side, WINDOWED ROWS is the last item of the table's menu strip, so it takes the next line with them instead of being cut off
@@ -55704,7 +55707,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               const vt=String(w.verdict||'').trim(),lane=String(w.lane||'').trim(),when=String(w.verdict_at||'').trim(),note=String(w.note||'').trim();
               const txt=vt||'no verdict yet',bits=[];
               if(lane)bits.push(lane+' chat');if(when)bits.push(when);
-              const tip=txt+(bits.length?(' - '+bits.join(', ')):'')+(note?(' - '+note):'');
+              const tip=txt+(bits.length?(' - '+bits.join(', ')):'')+(note?(' - '+window.noteText(note)):'');
               return '<span title="'+_wfoEsc(tip)+'" style="display:inline-block;max-width:120px;white-space:normal;font-size:8px;color:var(--text3);cursor:help">'+_wfoEsc(txt)+'</span>';}}]}
         ];
         // v71.27: the matrix scrolls inside a box whose height the owner can drag, same handle.
@@ -56068,7 +56071,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               +(_fbAnyLift?_fbLiftLine(c):'')
             +'</td>';};
           const matrixHead='<tr style="color:var(--text5)"><th style="text-align:left;padding:4px 6px;position:sticky;left:0;background:var(--bg2)">FEATURE</th>'
-            +fbLegs.map(l=>'<th style="text-align:center;padding:4px 6px;font-size:9px;color:var(--text3);white-space:nowrap" title="'+_fbEsc(l.file||'')+'">'+_fbEsc(l.label)
+            +fbLegs.map(l=>'<th style="text-align:center;padding:4px 6px;font-size:9px;color:var(--text3);white-space:nowrap" title="'+_fbEsc(l.file?window.stratScreen(l.file):'')+'">'+_fbEsc(runText(l.label))
               +'<div style="font-weight:400;color:var(--text5);font-size:7.5px">n='+Number(l.n_pre||0).toLocaleString()+'</div></th>').join('')+'</tr>';
           const matrixBody=groupKeys.map(g=>{
             const grpRow='<tr><td colspan="'+(fbLegs.length+1)+'" style="padding:9px 6px 2px;font-size:8px;letter-spacing:1.2px;color:var(--text5);font-weight:700;text-transform:uppercase">'+(GROUP_LBL[g]||String(g).toUpperCase())+'</td></tr>';
@@ -56129,7 +56132,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               +_miniRow('GIVE-BACK $/YR','what an exit at the exact best price would have added per year',_usdFmt(preGB.usd_per_year),_usdFmt(lbGB.usd_per_year))
               +'</tbody></table>';
             return '<div data-fbexitcard style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:11px 13px;margin-bottom:10px">'
-              +'<div style="font-size:11px;font-weight:700;color:var(--text2)">'+_fbEsc(leg.label)+'</div>'
+              +'<div style="font-size:11px;font-weight:700;color:var(--text2)">'+_fbEsc(runText(leg.label))+'</div>'
               // ISSUE 121, the same confusion in words: this sentence is written off the PRE-LOCKBOX
               //   figures and the lockbox column beside it can say the opposite - ORB #314 reads
               //   'winners keep 71% ... 24% of losers were ever up 1R' with 59.9% and 64.7% in the

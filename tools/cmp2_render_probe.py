@@ -4943,7 +4943,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           +"var f=function(x){return (typeof _bookUnitsOnRead==='function'&&typeof _isoTs==='function')?_bookUnitsOnRead(_isoTs(x)):x;};"
           +"runHistory=RS.map(f);window._runFull={};window._runFullOrder=[];window._runHydrating={};window._c2Open=new Set();window._starRuns=[];"
           +"window._rbWatchRuns=[];window._rbWatchRunsState='idle';window._rbWatchRunsWant=[];";
-        var RES=[{id:'R2.55',kind:'research',name:'ZDAILYFADE',family:'MISC',lane:'TV',verdict:'DEAD at Stage A',
+        var RES=[{id:'R2.55',kind:'research',name:'ZDAILYFADE',family:'VWAP',lane:'TV',verdict:'DEAD at Stage A',
                   wf:{roc30:6.1,dd_usd:48604,dd_pct:48.6,roc_pct:9.88}},
                  {id:'R2.52',kind:'research',name:'ZV3',family:'BOOK',lane:'FRONTIER',verdict:'STEP 1 FAIL'},
                  {id:'R2.47',kind:'research',name:'ZRISK',family:'BOOK',lane:'SB',verdict:'FAIL',
@@ -5412,7 +5412,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         // the WATCH view with research rows: one carrying a one-crash DD5, one carrying none
         var RES=[{id:'R5.01',kind:'research',name:'ZK5ONECRASH',family:'BOOK',lane:'FRONTIER',verdict:'REFERENCE',
                   wf:{roc30:93.8,dd_usd:44849,dd_pct:44.85,roc_pct:140.2,dd5_usd:30000}},
-                 {id:'R5.02',kind:'research',name:'ZK5NODD5',family:'MISC',lane:'TV',verdict:'DEAD',
+                 {id:'R5.02',kind:'research',name:'ZK5NODD5',family:'VWAP',lane:'TV',verdict:'DEAD',
                   wf:{roc30:6.1,dd_usd:31200,dd_pct:31.2,roc_pct:6.34}}];
         var wOk="window._rbWatch={state:'ok',runs:"+JSON.stringify([{id:+AID,family:'ORB',lane:'ORB',verdict:'CANDIDATE'}])
           +",research:"+JSON.stringify(RES)+",at:Date.now()};";
@@ -5532,7 +5532,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         // 5. the WATCH view with research rows: engine dot clickable; research ring and row carry no link and say why
         var RES=[{id:'R6.01',kind:'research',name:'ZN1RESPLOT',family:'BOOK',lane:'FRONTIER',verdict:'REFERENCE',
                   wf:{roc30:93.8,dd_usd:44849,dd_pct:44.85,roc_pct:140.2},lb:{roc30:150,dd_usd:30000,dd_pct:30,roc_pct:150}},
-                 {id:'R6.02',kind:'research',name:'ZN1RESNONUM',family:'MISC',lane:'TV',verdict:'DEAD'}];
+                 {id:'R6.02',kind:'research',name:'ZN1RESNONUM',family:'VWAP',lane:'TV',verdict:'DEAD'}];
         var wOk="window._rbWatch={state:'ok',runs:"+JSON.stringify([{id:+A.id,family:'ORB',lane:'ORB',verdict:'CANDIDATE'}])
           +",research:"+JSON.stringify(RES)+",at:Date.now()};";
         // the plane plots an engine dot on the walk-forward figure (lockbox on LB); this fixture has a lockbox and no walk-forward test, so the WATCH view is drawn on LB
@@ -6089,7 +6089,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         delete E3.validate.equity;delete E3.validate.lb_idx;
         var E4=engRun('169','ZN5TTIBS169_1_0.py',45000,true);    // run 169 is VOID now: its dot stays faded
         var ENG=[E1,E2,E3,E4];
-        var RES=[{id:'R9.01',kind:'research',name:'ZN5TWENTY',family:'MISC',lane:'TV',verdict:'DEAD',wf:{roc30:6,dd_usd:20000,dd_pct:20,roc_pct:30}},
+        var RES=[{id:'R9.01',kind:'research',name:'ZN5TWENTY',family:'VWAP',lane:'TV',verdict:'DEAD',wf:{roc30:6,dd_usd:20000,dd_pct:20,roc_pct:30}},
                  {id:'R9.02',kind:'research',name:'ZN5FORTY',family:'BOOK',lane:'FRONTIER',verdict:'REFERENCE',wf:{roc30:3,dd_usd:40000,dd_pct:40,roc_pct:15,dd_pct_peak:12.5}}];
         var WC=wcOf(ENG),WOK=watchOf(ENG.map(function(r){return {id:+r.id,family:'ORB',lane:'ORB',verdict:'CANDIDATE'};}),RES);
         function planAt(stage,acct){
@@ -6391,8 +6391,12 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           BK.book={name:'BOOK: PROBE N7',legs:[{strategy:'ENGUQ_1M_ETH_REG5.py',weight:1},{strategy:'NQDIP_1_1.py',weight:1}],whole:whole,pre_lockbox:pre,lockbox:lbk,lockbox_from:'2025-06-30',date_from:'2010-06-07',date_to:'2026-08-13'};
           BK.validate={verdict:'PASS',lockbox:{pnl:lbk.total_pnl,pf:lbk.profit_factor,trades:lbk.num_trades,pass:true},book:true};})();
         var DOCS=[E,E2,D,D37,O,N,BK];
-        var FAM={},STRAT={},ALIAS={};
-        DOCS.forEach(function(r){FAM[r.id]=(r===BK)?'BOOKS':r.famKey;STRAT[r.id]=String(r.strategy).replace('.py','');ALIAS[r.id]=r.famKey?(r.famKey+'-'+r.famSeq):'';});
+        // STRAT / LEG = the names the page must show, written out here by hand: never read from the page or worked out of the file name, so a wrong name fails.
+        //   LEG = the same name in a COMPARE chart key (a name over 26 characters ends in the dots mark, a book stands without BOOK:).
+        var FAM={},ALIAS={},
+          STRAT={'326':'ENGU-Q 1m \u00b7 24h \u00b7 regime filter','330':'ENGU-Q 1m \u00b7 24h \u00b7 regime filter','424':'DIP 1.1','37':'DIP 1.1','234':'ORB 3.0-BE','304':'NOISE 1.0','463':'BOOK: PROBE N7'},
+          LEG={'326':'ENGU-Q 1m \u00b7 24h \u00b7 regime\u2026','330':'ENGU-Q 1m \u00b7 24h \u00b7 regime\u2026','424':'DIP 1.1','37':'DIP 1.1','234':'ORB 3.0-BE','304':'NOISE 1.0','463':'PROBE N7'};
+        DOCS.forEach(function(r){FAM[r.id]=(r===BK)?'BOOKS':r.famKey;ALIAS[r.id]=r.famKey?(r.famKey+'-'+r.famSeq):'';});
         function famOf(id){return Object.prototype.hasOwnProperty.call(FAM,String(id))?FAM[String(id)]:null;}
         var FAMS=['ENGU-Q','DIP','ORB','NOISE'];
         var IDS=DOCS.map(function(r){return r.id;});
@@ -6419,7 +6423,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         var pills=[].slice.call(d.querySelectorAll('[data-recfgrun]')).map(function(b){return {id:b.getAttribute('data-recfgrun'),t:dfxN(b.textContent),tip:b.getAttribute('title')||''};});
         pills.forEach(function(p){hit('explore pills');
           if(lead(p.t)!==p.id)offend('EXPLORE pill','pill ticking run '+p.id+' reads "'+p.t+'"');
-          if(p.tip.indexOf('run #'+p.id+' '+MID+' '+(STRAT[p.id]||'?'))!==0)offend('EXPLORE pill','pill ticking run '+p.id+' says "'+p.tip.slice(0,50)+'"');});
+          if(p.tip.indexOf('run #'+p.id+' AV1 '+MID+' '+(STRAT[p.id]||'?')+' '+MID+' ')!==0)offend('EXPLORE pill','pill ticking run '+p.id+' says "'+p.tip.slice(0,50)+'"');});
         // the rows a run's gate_validate implies: raw candidates + gate candidates + tilts + 3 sizings of each hybrid + the keel
         function implied(doc){var g=doc.gate_validate||{};return (doc.selection.candidates||[]).length+(g.candidates||[]).length+(g.tilts||[]).length+3*(g.hybrids||[]).length+(g.keel?1:0);}
         function rowsOf(rows,id){return rows.filter(function(r){return r.rid===id;});}
@@ -6463,7 +6467,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         var deadPtr=[].slice.call(d.querySelectorAll('[data-rank-run]')).filter(function(el){return el.tagName!=='TR'&&!el.onclick;}).length;
         stRows.forEach(function(r){hit('study rows');
           if(lead(r.run)!==r.rid)offend('EXPLORE study row','row '+r.key+' links run '+r.rid+' but its RUN column prints '+r.run);
-          if(famOf(r.rid)!=null&&r.nm.indexOf(famOf(r.rid))<0)offend('EXPLORE study row','row '+r.key+' ("'+r.nm.slice(0,40)+'") links run '+r.rid+', a '+famOf(r.rid)+' run');
+          if(famOf(r.rid)!=null&&r.nm.indexOf(famOf(r.rid)==='BOOKS'?'BOOK':famOf(r.rid))<0)offend('EXPLORE study row','row '+r.key+' ("'+r.nm.slice(0,40)+'") links run '+r.rid+', a '+famOf(r.rid)+' run');
           if(r.key.indexOf('runs:')===0&&r.nm.indexOf('#'+r.rid+' ')!==0)offend('EXPLORE run row','row '+r.key+' links run '+r.rid+' but its name prints "'+r.nm.slice(0,30)+'"');});
         var stRun=stRows.filter(function(r){return r.key==='runs:326';})[0]||null;
         var stClicks=[];
@@ -6489,7 +6493,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         // TOP RUNS rows (NEWEST lists every run): the id and strategy printed are the run's own
         calls.push(doRender(Object.assign({},LEADP,{c2Top:'recent'}),wc));chk('lead-top');
         var topRows=[].slice.call(d.querySelectorAll('.c2-row.sub[data-c2run]')).map(function(el){var nm=el.querySelector('.c2-nm');return {id:el.getAttribute('data-c2run'),nm:dfxN(nm?nm.textContent:'')};});
-        topRows.forEach(function(r){hit('top-runs');if(r.nm.indexOf('#'+r.id+' '+(STRAT[r.id]||'?'))!==0)offend('TOP RUNS','row opening '+r.id+' prints "'+r.nm.slice(0,40)+'"');});
+        topRows.forEach(function(r){hit('top-runs');if(r.nm.indexOf('#'+r.id+' AV1 '+(STRAT[r.id]||'?'))!==0)offend('TOP RUNS','row opening '+r.id+' prints "'+r.nm.slice(0,40)+'"');});
         // a click per family block
         var leadClicks=[];
         ['326','37','234','304'].forEach(function(id){
@@ -6529,7 +6533,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         var tabRank=[].slice.call(d.querySelectorAll('[data-rank-run]')).map(function(el){return {id:el.getAttribute('data-rank-run'),t:dfxN(el.textContent),tag:el.tagName};});
         tabRank.forEach(function(r){hit('tab rank rows');
           if(r.t.indexOf('#'+r.id)<0)offend('older RUNBOARD tab','row opening '+r.id+' prints "'+r.t.slice(0,50)+'"');
-          if(famOf(r.id)!=='BOOKS'&&r.tag!=='TR'&&r.t.indexOf(famOf(r.id))<0&&r.t.indexOf(STRAT[r.id])<0)offend('older RUNBOARD tab','TOP 10 row opening '+r.id+' prints "'+r.t.slice(0,50)+'", not a '+famOf(r.id)+' run');});
+          if(famOf(r.id)!=='BOOKS'&&r.tag!=='TR'&&r.t.indexOf(STRAT[r.id])<0)offend('older RUNBOARD tab','TOP 10 row opening '+r.id+' prints "'+r.t.slice(0,60)+'", not '+STRAT[r.id]);});
         var deadTop=[].slice.call(d.querySelectorAll('[data-rank-run]')).filter(function(el){return el.tagName!=='TR'&&!el.onclick;}).length;
         var tabClick=null;
         (function(){var g=d.querySelector('#rb-mtx-box table thead th[data-rbc="326"] [data-rbopen]');
@@ -6547,7 +6551,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         calls.push(doRender({c2Screen:'cmp',c2View:'fam',c2Stage:'lb'},wc));chk('fam');
         var LG2=legendRead();
         LG1.concat(LG2).forEach(function(r){hit('compare legend');
-          if(famOf(r.id)!=='BOOKS'&&r.t.indexOf('#'+r.id+' '+STRAT[r.id].slice(0,26))!==0)offend('COMPARE legend','chip opening run '+r.id+' prints "'+r.t.slice(0,40)+'"');});
+          if(r.t.indexOf('#'+r.id+' AV1 '+(LEG[r.id]||'?'))!==0)offend('COMPARE legend','chip opening run '+r.id+' prints "'+r.t.slice(0,40)+'"');});
         var lgClick=null;
         calls.push(doRender({c2Screen:'cmp',c2View:'ovl',c2Src:'pick',c2Stage:'lb',cmpIds:['326','424','37','330']},wc));chk('ovl-again');
         (function(){var el=d.querySelector('.c2-lg [data-c2run="326"]');
@@ -6566,7 +6570,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         calls.push(doRender({},wc+"augurRunSel='330';",'runs'));chk('runs');
         var pr=[].slice.call(d.querySelectorAll('tr[data-run]')).map(function(tr){return {tr:tr,id:tr.getAttribute('data-run'),idc:dfxN(tr.cells[1].textContent)};});
         pr.forEach(function(r){hit('past runs');
-          var want=r.id+(ALIAS[r.id]||'');
+          var want=r.id+' AV1'+(ALIAS[r.id]||'');
           if(r.idc!==want)offend('Past Runs','row linking run '+r.id+' prints "'+r.idc+'", wanted "'+want+'"');});
         var sibList=[].slice.call(d.querySelectorAll('[data-sibrun]')).map(function(s){var tr=s.closest('tr[data-run]');return {sib:s.getAttribute('data-sibrun'),host:tr?tr.getAttribute('data-run'):null,t:dfxN(s.textContent),el:s};});
         sibList.forEach(function(s){hit('1-of-1 pointer');
@@ -6689,24 +6693,24 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           'EXPLORE: every row links a run of the family its own tag names (no ENGU-Q row links a DIP run)':allIn(R1,function(r){return r.fam!=null&&famOf(r.rid)===r.fam;}),
           'EXPLORE: in ONE TABLE the RUN column alone names the run of each row, no chip repeats it':allIn(R2,function(r){return lead(r.run)===r.rid&&r.chip==null;}),
           'EXPLORE: clicking a TILT / HYBRID / KEEL / GATE row opens its base run: the report heading names it, never #424, #37 or its family sequence':clickRes.length===clickWant.length&&allIn(clickRes,function(L){return L.found&&landsOn(L,L.want);}),
-          'EXPLORE at level ALL: every registry write-up and run row prints in its RUN column the run it links; a row citing a fixture run names its family; a click opens it':stRows.length>=100&&allIn(stRows,function(r){return lead(r.run)===r.rid&&(famOf(r.rid)==null||r.nm.indexOf(famOf(r.rid))>=0)&&(r.key.indexOf('runs:')!==0||r.nm.indexOf('#'+r.rid+' ')===0);})&&!!stRun&&stClicks.length===1&&allIn(stClicks,function(L){return landsOn(L,L.id);}),
-          'EXPLORE: the run pills each name the run they tick (label, id and hover agree)':pills.length>=6&&allIn(pills,function(p){return lead(p.t)===p.id&&p.tip.indexOf('run #'+p.id+' '+MID+' '+STRAT[p.id])===0;}),
+          'EXPLORE at level ALL: every registry write-up and run row prints in its RUN column the run it links; a row citing a fixture run names its family; a click opens it':stRows.length>=100&&allIn(stRows,function(r){return lead(r.run)===r.rid&&(famOf(r.rid)==null||r.nm.indexOf(famOf(r.rid)==='BOOKS'?'BOOK':famOf(r.rid))>=0)&&(r.key.indexOf('runs:')!==0||r.nm.indexOf('#'+r.rid+' ')===0);})&&!!stRun&&stClicks.length===1&&allIn(stClicks,function(L){return landsOn(L,L.id);}),
+          'EXPLORE: the run pills each name the run they tick (label, id and hover agree)':pills.length>=6&&allIn(pills,function(p){return lead(p.t)===p.id&&p.tip.indexOf('run #'+p.id+' AV1 '+MID+' '+STRAT[p.id]+' '+MID+' ')===0;}),
           'EXPLORE: with the rail on ENGU-Q and only a DIP run ticked, every row is an ENGU-Q run (and the other way round)':swRes.length===2&&allIn(swRes,function(x){return x.n>0&&x.runs.length>=1&&x.runs.every(function(id){return famOf(id)===x.fam;});}),
           'LEADERBOARD: every run row opens a run of the family block it sits in, and prints that run':leadRows.length>=7&&allIn(leadRows,function(r){return famOf(r.id)===r.block&&r.nm.indexOf('#'+r.id+' ')===0;}),
-          'LEADERBOARD: TOP RUNS rows print the id and strategy of the run they open':topRows.length>=7&&allIn(topRows,function(r){return r.nm.indexOf('#'+r.id+' '+STRAT[r.id])===0;}),
+          'LEADERBOARD: TOP RUNS rows print the id and strategy of the run they open':topRows.length>=7&&allIn(topRows,function(r){return r.nm.indexOf('#'+r.id+' AV1 '+STRAT[r.id])===0;}),
           'LEADERBOARD: a click on a run row in each family opens that run':leadClicks.length===4&&allIn(leadClicks,function(L){return L.found&&landsOn(L,L.id);}),
-          'COMPARE legends (OVERLAY and BY STRATEGY): every chip prints the run it opens, and a click on one opens it':LG1.length>=4&&LG2.length>=4&&allIn(LG1.concat(LG2),function(r){return famOf(r.id)==='BOOKS'||r.t.indexOf('#'+r.id+' '+STRAT[r.id].slice(0,26))===0;})&&!!lgClick&&landsOn(lgClick,'326'),
+          'COMPARE legends (OVERLAY and BY STRATEGY): every chip prints the run it opens, and a click on one opens it':LG1.length>=4&&LG2.length>=4&&allIn(LG1.concat(LG2),function(r){return r.t.indexOf('#'+r.id+' AV1 '+(LEG[r.id]||'?'))===0;})&&!!lgClick&&landsOn(lgClick,'326'),
           'COMPARE > RUNBOARD: every header and chart-key link opens the run printed beside it, of the family printed':BC.hs.length>=6&&BC.ks.length>=4&&allIn(BC.hs,function(h){return h.glyph===h.id&&h.t.indexOf('#'+h.id)>=0&&(famOf(h.id)==='BOOKS'||endsWith(h.t,ALIAS[h.id]));})&&allIn(BC.ks,function(k){return k.glyph===k.id&&k.t.indexOf('#'+k.id)>=0&&(famOf(k.id)==='BOOKS'||k.t.indexOf(famOf(k.id))>=0);}),
           'COMPARE > RUNBOARD: clicking the header link of #326 and of #37 opens that run':boardClicks.length===2&&allIn(boardClicks,function(L){return L.found&&landsOn(L,L.id);}),
           'older RUNBOARD tab: every header and chart-key link opens the run printed beside it, of the family printed':BT.hs.length>=6&&BT.ks.length>=4&&allIn(BT.hs,function(h){return h.glyph===h.id&&h.t.indexOf('#'+h.id)>=0&&(famOf(h.id)==='BOOKS'||endsWith(h.t,ALIAS[h.id]));})&&allIn(BT.ks,function(k){return k.glyph===k.id&&k.t.indexOf('#'+k.id)>=0&&(famOf(k.id)==='BOOKS'||k.t.indexOf(famOf(k.id))>=0);}),
           'older RUNBOARD tab: the BOOKS row and the TOP 10 rows print the run they open; a click on the header link of #326 and on the BOOKS row opens it':tabRank.length>=2&&allIn(tabRank,function(r){return r.t.indexOf('#'+r.id)>=0;})&&!!tabClick&&landsOn(tabClick,'326')&&!!bookClick&&bookClick.sub==='runs'&&bookClick.sel==='463'&&bookClick.head==='463',
           'WATCH research plane: every engine dot opens the run it is plotted for, and its hover names that run':dots.length>=3&&allIn(dots,function(x){return x.glyph===x.id&&x.t.indexOf('#'+x.id+' ')===0;}),
-          'Past Runs: every list row prints the id and family alias of the run it opens':pr.length===7&&allIn(pr,function(r){return r.idc===r.id+(ALIAS[r.id]||'');}),
+          'Past Runs: every list row prints the id and family alias of the run it opens':pr.length===7&&allIn(pr,function(r){return r.idc===r.id+' AV1'+(ALIAS[r.id]||'');}),
           'Past Runs: the 1-OF-1 pointer on the ENGU-Q one-config run points at the ENGU-Q sweep (#330), never a DIP run, and a click opens it':sibList.length===1&&sibList[0].host==='326'&&sibList[0].sib==='330'&&!!sibClick&&landsOn(sibClick,'330'),
           'Past Runs: a LANDSCAPE chip in the report of #326, where the layout draws one, points at the same ENGU-Q sweep':allIn(landChips.concat([{sib:'330'}]),function(s){return s.sib==='330';}),
           'Past Runs: clicking the list rows of #326, #37 and #424 opens those runs':prClicks.length===3&&allIn(prClicks,function(L){return L.found&&landsOn(L,L.id);}),
           'PAST RUNS PIN, stub (saved DIP filter, #326 older than the loaded runs, row clicked in EXPLORE): the first list row is run 326, loading, marked OPENED, the only highlighted row, the rest DIP; the note says older than the runs loaded and names DIP but not the family':PS.found&&PS.state.sub==='runs'&&PS.state.sel==='326'&&PS.loading&&!!PS.first&&PS.first.id==='326'&&PS.first.pin&&PS.first.opened&&PS.first.hi&&PS.hi===1&&PS.others.length>=2&&PS.others.every(function(f){return f==='DIP';})&&has(PS.note,'Run #326 is open.')&&has(PS.note,'DIP')&&has(PS.note,'older than the runs loaded')&&!has(PS.note,'ENGU-Q')&&PS.showAll,
-          'PAST RUNS PIN, hydrated: the first row is run 326 with OPENED, the only highlighted row, every other row DIP; the note names ENGU-Q-37, DIP, older than the runs loaded and the pin; the report heading names 326; the saved filters are untouched':!!PH.first&&PH.first.id==='326'&&PH.first.pin&&PH.first.opened&&PH.first.hi&&PH.hi===1&&PH.others.length>=2&&PH.others.every(function(f){return f==='DIP';})&&has(PH.note,'Run #326 '+MID+' ENGU-Q-37 is open.')&&has(PH.note,'filtered to DIP')&&has(PH.note,'older than the runs loaded')&&has(PH.note,'pinned at the top')&&!!PH.head&&PH.head.id==='326'&&PH.head.fam==='ENGU-Q'&&PH.prefs.rfFam==='DIP'&&PH.prefs.rfTf==='5m',
+          'PAST RUNS PIN, hydrated: the first row is run 326 with OPENED, the only highlighted row, every other row DIP; the note names ENGU-Q-37, DIP, older than the runs loaded and the pin; the report heading names 326; the saved filters are untouched':!!PH.first&&PH.first.id==='326'&&PH.first.pin&&PH.first.opened&&PH.first.hi&&PH.hi===1&&PH.others.length>=2&&PH.others.every(function(f){return f==='DIP';})&&has(PH.note,'Run #326 AV1 '+MID+' ENGU-Q-37 is open.')&&has(PH.note,'filtered to DIP')&&has(PH.note,'older than the runs loaded')&&has(PH.note,'pinned at the top')&&!!PH.head&&PH.head.id==='326'&&PH.head.fam==='ENGU-Q'&&PH.prefs.rfFam==='DIP'&&PH.prefs.rfTf==='5m',
           'PAST RUNS PIN, show all: clears only the family filter (the timeframe filter that hides nothing stays), the list holds more than one family, the run stays pinned (still older than the loaded runs) and the note no longer names DIP':PB.had&&PB.keys==='rfFam'&&PB.prefs.rfFam===''&&PB.prefs.rfTf==='5m'&&PB.fams.length>=2&&!!PB.first&&PB.first.id==='326'&&PB.first.opened&&PB.hi===1&&has(PB.note,'older than the runs loaded')&&!has(PB.note,'DIP')&&!PB.showAll,
           'PAST RUNS PIN, run in the loaded list and no filter: no pin, no note, no OPENED mark, and the normal highlight on that one row':PC.has326&&PC.pins===0&&PC.opened===0&&PC.note===null&&PC.hi===1&&PC.hiId==='326',
           'PAST RUNS PIN, run in the loaded list but hidden by the DIP filter: pinned first with OPENED and a note that names DIP and does not say older; show all brings it into the list, unpinned, with more than one family':!!PE.first&&PE.first.id==='326'&&PE.first.pin&&PE.first.opened&&PE.hi===1&&PE.others.every(function(f){return f==='DIP';})&&has(PE.note,'filtered to DIP')&&!has(PE.note,'older')&&PE.keys==='rfFam'&&PE.prefs.rfFam===''&&PE.pins===0&&PE.note2===null&&PE.hi2===1&&PE.hiId2==='326'&&PE.fams.length>=2,

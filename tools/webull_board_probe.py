@@ -2864,11 +2864,11 @@ MUTANTS = [
     ('shadow-dip-name-raw',
      "const qbShLegName=k=>{k=String(k||'');",
      "const qbShLegName=k=>{return String(k||'');",
-     "the shadow legs show their raw keys (DIP_424K, NOISE_422_PLAIN), not 'DIP #424.1 keel' / 'NOISE #422.2 raw'"),
+     "the shadow legs show their raw keys (DIP_424K, NOISE_422_PLAIN), not 'DIP #424.50 keel' / 'NOISE #422.26 raw'"),
     ('shadow-dip-fixed-size-missing',
      "DIP_424F:{name:'DIP #424 fixed 1.245',mode:'fixed',",
      "DIP_424F:{name:'DIP #424 fixed 1.245',",
-     "the fixed DIP #424 leg loses its mode word ('DIP #424.1 raw', not 'DIP #424.1 fixed')"),
+     "the fixed DIP #424 leg loses its mode word ('DIP #424.25 raw', not 'DIP #424.25 fixed')"),
     ('shadow-family-order-lost',
      "const qbShRank=k=>/^ENGUQ/i.test(k)?0:/^NOISE/i.test(k)?1:/^DIP/i.test(k)?2:3;",
      "const qbShRank=k=>/^ENGUQ/i.test(k)?0:1;",
@@ -2890,7 +2890,7 @@ MUTANTS = [
      "+(t.ep!==null?' @ '+t.ep.toFixed(2):'')",
      "a leg holding several trades prints one trade's entry price as if it were the leg's ('3 open, long since 10-01 @ 742.51')"),
     ('shadow-dip-note-missing',
-     "+(qbShInfo(s.lk)?qbShInfo(s.lk).note:'')",
+     "+(qbShInfo(s.lk)?window.legText(qbShInfo(s.lk).note):'')",
      "",
      "the DIP #424 rows' hover no longer says each trade is decided on a daily close and entered at the next session's 09:30 open"),
     # DIP #424 LIVE (owner GO 2026-10-10, MANAGER #115): seven one-lot exec legs are ONE strategy; held lots never an alarm; its own rail
@@ -3314,8 +3314,8 @@ var BKL=__BKL__, CASES=__CASES__, VP=__VP__, FIX=__FIX__, NOW=__NOW__, VARS=__VA
       var v3=vc?vc.querySelector('.lg-row-v3'):null,open3=null,today3=false;if(v3){open3=(v3.textContent||'').replace(/\\s+/g,' ').trim();today3=!!v3.querySelector('[data-qbrowtoday]')&&/^today /.test(open3);v3.parentNode.removeChild(v3);}
       var nmc=b.querySelector('.lg-row-name .lg-row-nm'),dot=!!b.querySelector('.lg-row-name i');
       var rl=b.querySelector('.lg-row-name [data-qbrunlink]');   // owner 10-31 15:30: the run number is a link to the run's report
-      // owner 10-31 15:50: the name reads 'NOISE #382.2 keel' (run.set + model word). label = the words as shown; name = family + run
-      //   number only (the set suffix and the 'set ?' / variant spans taken out), so every older check keeps reading 'NOISE #382'.
+      // owner 10-31 15:50: the name reads 'NOISE #382.13 keel' (run.set + model word). label = the words as shown; name = family + run
+      //   number only (the set suffix and the variant spans taken out), so every older check keeps reading 'NOISE #382'.
       var label=cn?(cn.textContent||'').replace(/\\s+/g,' ').trim():null;
       if(cn){cn.querySelectorAll('[data-qbset],[data-qbvariant]').forEach(function(e){e.parentNode.removeChild(e);});
         cn.querySelectorAll('[data-qbrunlink]').forEach(function(e){e.textContent=(e.textContent||'').replace(/\\.\\d+$/,'');});}
@@ -5848,20 +5848,20 @@ SHADOW_ERROR = 'shadow ledger not found'              # api/qqq_exec.py's error 
 # MANAGER #108: the DIP #424 legs carry no variant word in their keys, so the board names them (index.html QB_SH_LEGS), and their hover
 # says how the strategy trades (one trade per dip mechanism, decided on a daily close, entered at the next session's 09:30 open)
 # v91.91 ONE LABEL (owner 11-22): FAMILY #RUN.CFG MODE, the set from PAPER_LEG_PARAMS (DIP_424F's mode word is QB_SH_LEGS's 'fixed')
-SHADOW_LEG_NAMES = {'DIP_424K': 'DIP #424.1 keel', 'DIP_424F': 'DIP #424.1 fixed', 'ENGUQ_335': 'ENGU-Q #335 defaults raw',
-                    'NOISE_422_PLAIN': 'NOISE #422.2 raw', 'NOISE_422_FIXED': 'NOISE #422.2 fixed', 'NOISE_422_KEEL': 'NOISE #422.2 keel'}
+SHADOW_LEG_NAMES = {'DIP_424K': 'DIP #424.50 keel', 'DIP_424F': 'DIP #424.25 fixed', 'ENGUQ_335': 'ENGU-Q #335 defaults raw',
+                    'NOISE_422_PLAIN': 'NOISE #422.26 raw', 'NOISE_422_FIXED': 'NOISE #422.26 fixed', 'NOISE_422_KEEL': 'NOISE #422.36 keel'}
 SHADOW_DIP_NOTE = ('Seven long-only dip mechanisms, each decided on a daily close and entered at the next session\u2019s 09:30 open '
                    '(the backtest\u2019s fill), so up to 7 of its trades can be open at once.')
 SHADOW_LEG_NOTES = {'DIP_424K': SHADOW_DIP_NOTE + ' Each trade is sized by KEEL v12.',
                     'DIP_424F': SHADOW_DIP_NOTE + ' Every trade is 1.245\u00d7 (KEEL\u2019s average size over #424\u2019s walk-forward trades).'}
 # the fixture block's rows, in the fold's order (by family: ENGU-Q, NOISE, DIP; the box's order inside one), and the DIP legs' open lines
 # v92.20 config labels: a row whose config is the run's own defaults reads 'defaults' where a set number would be
-SHADOW_ROW_ORDER = ['ENGU-Q #335 defaults raw', 'NOISE #422.2 raw', 'NOISE #422.2 fixed', 'NOISE #422.2 keel']   # DIP #424 retired 11-16: its rows left the fold
-SHADOW_DIP_OPEN = {'DIP #424.1 keel': '3 open, long since 10-01 · +$196.53 at 751.73',
-                   'DIP #424.1 fixed': '3 open, long since 10-01 · +$259.34 at 751.73'}
+SHADOW_ROW_ORDER = ['ENGU-Q #335 defaults raw', 'NOISE #422.26 raw', 'NOISE #422.26 fixed', 'NOISE #422.36 keel']   # DIP #424 retired 11-16: its rows left the fold
+SHADOW_DIP_OPEN = {'DIP #424.50 keel': '3 open, long since 10-01 · +$196.53 at 751.73',
+                   'DIP #424.25 fixed': '3 open, long since 10-01 · +$259.34 at 751.73'}
 # a block whose box lists DIP first and NOISE out of its usual order: the fold still reads ENGU-Q, NOISE, DIP (the box's order inside each)
 SHADOW_LEGS_DIP_FIRST = ['DIP_424F', 'DIP_424K', 'NOISE_422_KEEL', 'NOISE_422_PLAIN', 'NOISE_422_FIXED', 'ENGUQ_335']
-SHADOW_ROW_ORDER_DIP_FIRST = ['ENGU-Q #335 defaults raw', 'NOISE #422.2 keel', 'NOISE #422.2 raw', 'NOISE #422.2 fixed']
+SHADOW_ROW_ORDER_DIP_FIRST = ['ENGU-Q #335 defaults raw', 'NOISE #422.36 keel', 'NOISE #422.26 raw', 'NOISE #422.26 fixed']
 _SHADOW_BLOCK = {}
 
 
@@ -5927,9 +5927,35 @@ def _ny_wall(s):
     return (m.group(1), m.group(2) or '') if m else None
 
 
+LEG_SETS = {}   # filled by _load_leg_sets for the page being judged
+
+
+def _load_leg_sets(path):
+    """What each Webull row must say about its set, worked out from the page's own tables (LEDGER_KP_QBKEY, PAPER_LEG_PARAMS, PAPER_CFG_IDS)
+    with the paper probe's mirror of cfgPaperCell: {row key: (run, inner row in the link's data-qbcell, stored number in the name or None,
+    the expander's Parameter set)}. board 386: name, expander and hover print the stored number; only data-qbcell keeps the inner row."""
+    import paper_render_probe as ppr
+    LEG_SETS.clear()
+    src = io.open(path, encoding='utf-8', newline='').read()
+    plp, ids = ppr._paper_leg_params(src), ppr._paper_cfg_ids(src)
+    m = re.search(r"const LEDGER_KP_QBKEY=\{([^}]*)\}", src)
+    for key, lk in re.findall(r"(\w+):'(\w+)'", m.group(1) if m else ''):
+        p = plp.get(lk) or {}
+        run, cell, variant, how = str(p.get('run')), p.get('cell'), str(p.get('variant') or 'raw'), p.get('how') or ''
+        if cell is None:
+            LEG_SETS[key] = (run, None, None, 'set not found in report')
+        elif _num(cell) is not None and _num(cell) <= 0:
+            LEG_SETS[key] = (run, str(cell), 'defaults', 'set 0 (defaults)')
+        else:
+            no, raw = ppr._paper_cell(run, cell, variant, how, ids)[0], ppr._paper_cell(run, cell, 'raw', how, ids)[0]
+            LEG_SETS[key] = (run, str(cell), str(no) if no else None,
+                             ('set %s' % no) if no else ('set %s raw, with %s' % (raw, variant)) if raw else 'set not found in report')
+    return LEG_SETS
+
+
 def shadow_leg_name(k):
-    """index.html qbShLegName (v91.91 ONE LABEL): 'ENGUQ_335' -> 'ENGU-Q #335.0 raw', 'NOISE_422_KEEL' -> 'NOISE #422.2 keel',
-    'DIP_424F' -> 'DIP #424.1 fixed' (SHADOW_LEG_NAMES); a key with no recorded set -> 'FAMILY #N mode' (board 388).
+    """index.html qbShLegName (v91.91 ONE LABEL): 'ENGUQ_335' -> 'ENGU-Q #335 defaults raw', 'NOISE_422_KEEL' -> 'NOISE #422.36 keel',
+    'DIP_424F' -> 'DIP #424.25 fixed' (SHADOW_LEG_NAMES); a key with no recorded set -> 'FAMILY #N mode' (board 388).
     v92.20 config labels: set 0 is the run's OWN DEFAULTS, and the page spells that word out instead of printing '.0'."""
     if str(k or '') in SHADOW_LEG_NAMES:
         return SHADOW_LEG_NAMES[str(k)]
@@ -6000,8 +6026,8 @@ def _shadow_open_line(os_):
 # the board names (ORB #314, ENGU-Q #335, NOISE #382), the range's P&L of record, trades and win rate.
 LIST_GROUPS = ['book', 'shadow', 'retired']   # v91.89: LIVE, SHADOW (a label group, only with shadow legs), the 'retired (n)' fold
 BOOK_NAMES = ['ORB #314', 'ENGU-Q #335', 'NOISE #382', 'NOISE #555', 'NOISE #545']
-# ^ the rows under BOOK with no leg retired, or while ENGU-Q holds a position. The roster is QE_LEGS in index.html: NOISE #555.1 keel
-#   and NOISE #545.1 keel went live as paper legs on 2026-11-23 (9eaf67dc), which is why they are here.
+# ^ the rows under BOOK with no leg retired, or while ENGU-Q holds a position. The roster is QE_LEGS in index.html: NOISE #555.42 keel
+#   and NOISE #545.35 keel went live as paper legs on 2026-11-23 (9eaf67dc), which is why they are here.
 RETIRED_NAME = 'ENGU-Q #335'
 # BOOK SIDEBAR (board 113): the book table the page reads (users/{uid}/meta/book_legs, tools/book_legs_publish.py), seeded on every case.
 #   '30_prov' is the only book whose QQQ-executor legs are ORB #314 + NOISE #382 - the BOOK rows while ENGU-Q is retired - so it is the
@@ -6041,7 +6067,7 @@ LIST_VH_MAX = 1.0   # phone: the trade list (the History section) starts within 
 #   is trading his money, were the characters being thrown away. He asked for the full label,
 #   wrapped, never an ellipsis, on phone and laptop. So the name may now take the lines it needs and
 #   the ceiling rises to fit a wrapped name and tag - measured at 116 px for the longest label on the
-#   board ('DIP #424.1 raw' plus LONG / HELD), 100 px for ENGU-Q. 120 px keeps the check alive: it
+#   board ('DIP #424.25 raw' plus LONG / HELD), 100 px for ENGU-Q. 120 px keeps the check alive: it
 #   still fails a row that grows a third line or an unwanted block, which is what this guard is for.
 # THE LABEL IS NEVER CUT (owner 2026-11-08, final spec, priority 1), so this cannot also demand one
 # line. With the value column down to one figure the name does fit on one line at 390px, but it is
@@ -6054,8 +6080,8 @@ PARAMS_NOTE_RE = re.compile(r'^· set (\d+|not found in report)(?: \(defaults\))
 PARAMS_NOTE = '· set'
 
 
-# owner 10-31 (row 76): the words of a strategy name on the page carry run.set and the model word - 'NOISE #382.2 keel',
-# 'DIP #424 set ? raw' - in the legend, the chips, the trade rows and the open line. _plain() takes them back to family + run
+# owner 10-31 (row 76): the words of a strategy name on the page carry run.set and the model word - 'NOISE #382.13 keel',
+# 'DIP #424 raw' - in the legend, the chips, the trade rows and the open line. _plain() takes them back to family + run
 # ('NOISE #382') so every check pinned on the plain words keeps reading; the words themselves are judged by LABEL_RE on the rows.
 SETW_RE = re.compile(r'(#\d+)(?:(?:\.\d+| defaults)?(?: (?:raw|keel|fixed|hybrid|tilt|comp))|(?:\.\d+| defaults))(?=$|[^\w.])')
 
@@ -6784,14 +6810,22 @@ def _judge_list(tag, lg, vp, theme, doc, cutoff, range_key, retired_open, shadow
         is_other = x.get('name') == OTHER_NAME
         if not is_other and not LEG_RE.match(x.get('name') or ''):
             fails.append('%s: list row %r has no family + run number' % (tag, x.get('name')))
-        # owner 10-31 15:50: the words as shown read run.set + the model word ('NOISE #382.2 keel'), or '#424 set ? raw' when the
-        # report's grid has no such row; the set in the link's data-qbcell is the one in the words
+        # owner 10-31 15:50: the words as shown read run.set + the model word ('NOISE #382.13 keel'), or '#424 raw' when no stored number
+        # is known; run and set must be the ones the page's own tables give this leg (LEG_SETS), and the link's data-qbcell its inner row
         if not is_other and x.get('label') is not None:
             lm = LABEL_RE.match(x.get('label') or '')
+            ws = LEG_SETS.get(x.get('key'))
             if not lm:
-                fails.append('%s: list row %r does not read run.set + model word (e.g. NOISE #382.2 keel / DIP #424 set ? raw)' % (tag, x.get('label')))
-            elif lm.group(2) and str(x.get('cell')) != lm.group(2):
-                fails.append('%s: list row %r shows set %s but its link carries %r' % (tag, x.get('label'), lm.group(2), x.get('cell')))
+                fails.append('%s: list row %r does not read run.set + model word (e.g. NOISE #382.13 keel / DIP #424 raw)' % (tag, x.get('label')))
+            elif not ws:
+                fails.append('%s: list row %r (%s) has no entry in the page\'s leg table (LEDGER_KP_QBKEY)' % (tag, x.get('label'), x.get('key')))
+            else:
+                got_run = re.search(r'#(\d+)', x['label']).group(1)
+                got_set = lm.group(2) or ('defaults' if ' defaults ' in x['label'] else None)
+                if (got_run, got_set) != (ws[0], ws[2]):
+                    fails.append('%s: list row %r names run %s set %s, the page\'s own tables say run %s set %s' % (tag, x.get('label'), got_run, got_set, ws[0], ws[2]))
+                if x.get('cell') != ws[1]:
+                    fails.append('%s: list row %r carries the inner row %r in its link, the leg table says %r' % (tag, x.get('label'), x.get('cell'), ws[1]))
         e = figs.get(x.get('name'))
         # owner 10-31 (live page): the trades / win rate (and today) line sits UNDER THE NAME (the row's sub), not under the number
         sub_figs = (x.get('sub') or '').split(' · not in the strategy roster')[0] if is_other else x.get('sub')
@@ -6830,15 +6864,15 @@ def _judge_list(tag, lg, vp, theme, doc, cutoff, range_key, retired_open, shadow
                     fails.append('%s: list row %s does not give the realized / unrealized split in its expander (facts %r)' % (tag, x.get('name'), sorted(F)))
                 if _oz_e and ('lot' not in (F.get('Open position') or '')):
                     fails.append('%s: list row %s holds lots but its expander does not say how many (%r)' % (tag, x.get('name'), F.get('Open position')))
-                want_set = ('set not found in report' if x.get('cell') is None else 'set %s' % x.get('cell'))
-                if want_set not in (F.get('Parameter set') or ''):
+                want_set = (LEG_SETS.get(x.get('key')) or (None, None, None, 'set not found in report'))[3]
+                if (F.get('Parameter set') or '') != want_set:
                     fails.append('%s: list row %s expander reads %r for its parameter set, want %r - a leg whose values match no row of its '
                                  'run\'s saved grid must still say so somewhere' % (tag, x.get('name'), F.get('Parameter set'), want_set))
         pz = pos.get(x.get('key'))
         # owner 10-31 15:30: '· params: not recorded' first in the tag (no leg records its parameter cell's index), then a LONG / SHORT
         # pill ONLY while the leg holds a position - never FLAT
         tg = x.get('tag') or ''
-        # THE SET IS NAMED ONCE (owner 2026-11-08). It is in the NAME - 'DIP #424.1 raw', gated by
+        # THE SET IS NAMED ONCE (owner 2026-11-08). It is in the NAME - 'DIP #424.25 raw', gated by
         # LABEL_RE two blocks above - so the tag is no longer required to repeat it, and a row that
         # repeated it was being pushed onto a second line. What the tag still has to carry is what
         # the name cannot say:
@@ -8624,8 +8658,8 @@ def _attempt(chrome, alt_index, fixture):
     try:
         data = json.loads(m.group(1).replace('&quot;', '"').replace('&lt;', '<').replace('&gt;', '>')
                           .replace('&amp;', '&'))
-        # owner 10-31 (row 76): the page writes run.set + the model word into every strategy name ('NOISE #382.2 keel',
-        # 'DIP #424 set ? raw · RSI'). The readout is taken back to the plain family + run words here, ONCE, so every check
+        # owner 10-31 (row 76): the page writes run.set + the model word into every strategy name ('NOISE #382.13 keel',
+        # 'DIP #424.25 raw · RSI'). The readout is taken back to the plain family + run words here, ONCE, so every check
         # pinned on 'NOISE #382' keeps reading; a row's own 'label' (and its 'cell') stay as shown for LABEL_RE to judge.
         data = _plain_readout(data)
     except Exception as e:
@@ -8634,6 +8668,7 @@ def _attempt(chrome, alt_index, fixture):
         print(json.dumps(data, indent=1)[:20000])
     if os.environ.get('WEBULLPROBE_DUMP_FILE'):
         io.open(os.environ['WEBULLPROBE_DUMP_FILE'], 'w', encoding='utf-8').write(json.dumps(data))
+    _load_leg_sets(alt_index or os.path.join(ROOT, 'index.html'))
     res = _judge(data, fixture)
     st = _static_breakpoints(alt_index or os.path.join(ROOT, 'index.html')) + _static_wording(alt_index or os.path.join(ROOT, 'index.html'))
     if st:
