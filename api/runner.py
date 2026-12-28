@@ -500,38 +500,42 @@ except Exception:
 #   rewrite the same file at once. See the guards in the watch loop below.
 _IS_WORKER = bool(os.environ.get("EDGELOG_WORKER"))
 
-# HOST PIN (owner 11-20 "send backtest to desktop", MANAGER GO). A job doc may carry
-#   host: "desktop" (any tag). Only a runner whose EDGELOG_HOST_TAG equals it claims it; every
-#   other runner leaves it QUEUED. A job with NO host field is claimed exactly as before.
-#   A dead pinned host must never strand a validate: once the job has waited
-#   HOST_PIN_FALLBACK_H hours (default 6, env EDGELOG_HOST_PIN_FALLBACK_H) and no runner with
-#   that tag holds a live job, any runner may take it, and the winner says so in one phone line.
+# BACKTESTS RUN ON THE DESKTOP (OWNER 2026-12-27: "all backtesting goes to desktop unless my
+#   explicit persmion is given"). Every job kind in this queue computes a strategy, so only a
+#   runner whose EDGELOG_HOST_TAG is "desktop" claims one. Any other runner leaves it QUEUED,
+#   with or without a host field - a click on the site included - unless the job carries
+#   ownerRazerOk: true, the owner's own yes for that job. Nothing sets that field by itself.
+# HOST PIN (owner 11-20): a job may also name one host (any tag); only a runner with that tag
+#   claims it. There is NO fall-back to another machine after a while (the old 6 h rule is gone):
+#   the job waits, and after DESKTOP_WAIT_ALERT_MIN minutes with no such runner at work the
+#   primary runner says so once (_desktop_wait_alert).
+DESKTOP_TAG = "desktop"
+DESKTOP_WAIT_ALERT_MIN = 30.0
 _HOST_TAG = (os.environ.get("EDGELOG_HOST_TAG") or "").strip().lower() or None
-try:
-    HOST_PIN_FALLBACK_H = float(os.environ.get("EDGELOG_HOST_PIN_FALLBACK_H") or 6.0)
-except ValueError:
-    HOST_PIN_FALLBACK_H = 6.0
 
 
-def host_pin_verdict(job, my_tag, queued_age_h, pinned_host_alive, fallback_h=None):
-    """(claim, fell_back, reason) for one queued job on this runner. Pure: the caller supplies
-    the job's queue age in hours (None = unknown) and whether a runner tagged with the job's
-    host holds a live job (None = not looked up yet; it is only looked up once the age is past
-    the fallback, so a healthy queue pays no extra read)."""
-    want = str((job or {}).get("host") or "").strip().lower()
-    if not want:
-        return True, False, ""
-    if my_tag and my_tag == want:
-        return True, False, ""
-    fb = HOST_PIN_FALLBACK_H if fallback_h is None else fallback_h
-    if queued_age_h is None or queued_age_h < fb:
-        return False, False, "pinned to host %r (this runner is %r)" % (want, my_tag or "untagged")
-    if pinned_host_alive is None:
-        return False, False, "needs-liveness"
-    if pinned_host_alive:
-        return False, False, "pinned to host %r, which is alive and busy" % want
-    return True, True, ("pinned to host %r but no %r runner has been alive for %.1f h of waiting "
-                        "- falling back to this runner" % (want, want, queued_age_h))
+def _wait_note(job):
+    """What a job left on the queue waits for, in the words the page and the phone line use. A job
+    pinned to a machine that is not the desktop is taken by nobody without the owner's yes."""
+    want = str((job or {}).get("host") or DESKTOP_TAG).strip().lower()
+    if want == DESKTOP_TAG or (job or {}).get("ownerRazerOk") is True:
+        return "waits for the %s" % want
+    return "pinned to %s, needs your OK" % want
+
+
+def host_pin_verdict(job, my_tag):
+    """(claim, reason) for one queued job on this runner. Pure. Permission is the exact value
+    True: a text or a 1 written by some script is not the owner's yes."""
+    job = job or {}
+    want = str(job.get("host") or "").strip().lower()
+    mine = str(my_tag or "").strip().lower()
+    if want and want != mine:
+        return False, "pinned to host %r (this runner is %r)" % (want, mine or "untagged")
+    if mine != DESKTOP_TAG and job.get("ownerRazerOk") is not True:
+        return False, "%s (this runner is %r, no owner permission on the job)" % (
+            _wait_note(job), mine or "untagged")
+    return True, ""
+
 
 # THE RUNNER DOES NOT RUN ON THE CLOUD BOX (2026-09-21). The Oracle box is the Webull paper
 #   book's machine (owner 2026-09-20: its one core is for the adapter, not backtests), and
@@ -686,8 +690,8 @@ def _pinned_host_alive(col, tag, now_fn=None):
 
 def _pinned_host_alive_read(col, tag):
     """True when a runner tagged `tag` holds a running job whose heartbeat is fresh (the only
-    liveness signal that crosses machines). One query, made only for a pinned job already past
-    its fallback age. A failed read counts as alive: never fall back on a guess."""
+    liveness signal that crosses machines). One query, made only for a job already past
+    DESKTOP_WAIT_ALERT_MIN. A failed read counts as alive: never raise an alarm on a guess."""
     want = str(tag or "").strip().lower()
     try:
         from google.cloud.firestore_v1.base_query import FieldFilter as _FF
@@ -713,12 +717,67 @@ except ValueError:
     BOOK_STUCK_ALERT_H = 6.0
 
 
-def claim_extra_fields(pin_fallback="", leg_check_note=""):
+def _desktop_wait_alert(ref, snap, job, alive, log=print, now=None, push=None):
+    """One phone line for a job that has waited DESKTOP_WAIT_ALERT_MIN minutes while no runner of
+    its host is at work, and the field waitNote that the page shows at the job. The wait counts
+    from the doc's last write, so a job put back on the queue starts a new wait. `alive` is a
+    callable, asked only once the job is old enough. A machine that is up but cannot run the job
+    (missing data or code) looks the same as one that is off, so the line does not claim either.
+    Stamped with a precondition, before the push: once per job. Returns True if it pushed."""
+    if job.get("waitNote"):
+        return False
+    try:
+        ut = snap.update_time
+        age_min = ((now or time.time()) - ut.timestamp()) / 60.0 if ut else None
+    except Exception:
+        age_min = None
+    note = _wait_note(job)
+    if age_min is None or age_min < DESKTOP_WAIT_ALERT_MIN or (note.startswith("waits") and alive()):
+        return False
+    try:
+        opt = ref._client.write_option(last_update_time=ut) if hasattr(ref, "_client") else None
+        ref.update({"waitNote": note, "waitNoteAt": _now_utc()}, **({"option": opt} if opt is not None else {}))
+    except Exception:
+        return False                        # claimed or changed in the meantime
+    try:
+        if push is None:
+            from api import ntfy_push as _np
+            push = _np.push
+        push("Backtest %s %s: %.0f min in the queue%s" % (
+            job.get("strategy") or job.get("book_name") or snap.id, note, age_min,
+            ", no runner is at work there" if note.startswith("waits") else ""), title="Runner")
+        return True
+    except Exception as e:
+        log(f"  desktop wait push failed: {type(e).__name__}: {e}")
+        return False
+
+
+def _stamp_sha_for_desktop(ref, snap, job, log=print):
+    """The PRIMARY names the strategy build a job was queued against BEFORE it leaves the job to
+    the desktop: a desktop that has not pulled yet then waits instead of running an old build.
+    With a precondition, so a job the desktop has just claimed is never relabelled."""
+    if _IS_WORKER or job.get("strategy_sha") or job.get("code_sha") or not job.get("strategy") \
+            or job.get("type") == "book" or (job.get("progress") or 0) > 0:
+        return False
+    try:
+        from augur_engine.strategies import strategy_path, strategy_file_sha
+        sp = strategy_path(job.get("strategy"))
+        have = strategy_file_sha(sp) if os.path.exists(sp) else None
+        if not have:
+            return False
+        opt = ref._client.write_option(last_update_time=snap.update_time) if hasattr(ref, "_client") else None
+        ref.update({"strategy_sha": have}, **({"option": opt} if opt is not None else {}))
+        log(f"  [code] stamped {snap.id} with {os.path.basename(sp)} {str(have)[:12]}")
+        return True
+    except Exception as e:
+        log(f"  [code] could not stamp {snap.id}: {type(e).__name__}: {e}")
+        return False
+
+
+def claim_extra_fields(leg_check_note=""):
     """Extra fields written IN the claim's single precondition update (never a separate write
     before it, which would move the doc's update time and make the claim fail forever)."""
     out = {}
-    if pin_fallback:
-        out["hostFallback"] = pin_fallback
     if leg_check_note:
         out["legCheck"] = leg_check_note
     return out
@@ -1483,6 +1542,10 @@ class LocalQueue:
     def run_once(self, log=print) -> int:
         n = 0
         for path, job in self.pending():
+            _ok, _why = host_pin_verdict(job, _HOST_TAG)      # the desktop rule holds here too
+            if not _ok:
+                log(f"  leave {job['id']} queued - {_why}")
+                continue
             log(f"  running {job['id']}: {job.get('strategy')} "
                 f"{job.get('instrument')} {job.get('timeframe')}…")
             patch = process_job(job)
@@ -2486,36 +2549,22 @@ class FirestoreQueue:
                     _resumed = (job.get("progress") or 0) > 0
                     if _qm is not None and not _resumed and _qm.hold(snap.id):
                         continue
-                    # HOST PIN (see host_pin_verdict).
-                    _pin_fb = ""
+                    # BACKTESTS RUN ON THE DESKTOP + HOST PIN (see host_pin_verdict). Resumed orphans
+                    # too (VERIFIER 11-20): an interrupted desktop job resumes on the desktop.
                     _leg_note = ""
-                    if job.get("host"):
-                        # resumed orphans too (VERIFIER 11-20): an interrupted desktop job resumes on
-                        # the desktop. Age runs from the PIN time when the queue script stamped one,
-                        # so pinning an already-queued job does not make it fallback-eligible at once.
-                        try:
-                            _pa = job.get("host_pinned_at")
-                            if isinstance(_pa, (int, float)):
-                                _age_h = (time.time() - float(_pa)) / 3600.0
-                            else:
-                                _ct = snap.create_time
-                                _age_h = ((time.time() - _ct.timestamp()) / 3600.0) if _ct else None
-                        except Exception:
-                            _age_h = None
-                        _ok, _fb, _why = host_pin_verdict(job, _HOST_TAG, _age_h, None)
-                        if _why == "needs-liveness":
-                            _alive = _pinned_host_alive(col, job.get("host"))
-                            _ok, _fb, _why = host_pin_verdict(job, _HOST_TAG, _age_h, _alive)
-                        if not _ok:
-                            _t = time.time()
-                            _seen = getattr(self, "_pin_logged", {})
-                            self._pin_logged = _seen
-                            if _t - _seen.get(snap.id, 0.0) >= 600:
-                                _seen[snap.id] = _t
-                                log(f"  leave {snap.id} queued - {_why}")
-                            continue
-                        if _fb:
-                            _pin_fb = _why
+                    _ok, _why = host_pin_verdict(job, _HOST_TAG)
+                    if not _ok:
+                        _t = time.time()
+                        _seen = getattr(self, "_pin_logged", {})
+                        self._pin_logged = _seen
+                        if _t - _seen.get(snap.id, 0.0) >= 600:
+                            _seen[snap.id] = _t
+                            log(f"  leave {snap.id} queued - {_why}")
+                        if not _IS_WORKER and not _stamp_sha_for_desktop(ref, snap, job, log):
+                            _tag = str(job.get("host") or DESKTOP_TAG)
+                            _desktop_wait_alert(ref, snap, job,
+                                                lambda: _pinned_host_alive(col, _tag), log)
+                        continue
                     # DAY MODE (OWNER 11-04, tools/day_mode.py): 07:00-16:00 MST only runner
                     # slots 1..day_runners claim new work; schedule file re-read live.
                     if not _resumed:
@@ -2761,7 +2810,7 @@ class FirestoreQueue:
                             ref.update({"status": "running", "progress": 0,
                                         "startedAt": _now_utc(), "claimedBy": _WORKER_ID,
                                         "claimHost": _HOST, "claimHostTag": _HOST_TAG,
-                                        **claim_extra_fields(_pin_fb, _leg_note),
+                                        **claim_extra_fields(_leg_note),
                                         "heartbeat_at": _now_utc(), "heartbeat_pid": os.getpid()},
                                        option=_opt)
                         except Exception as _ce:
@@ -2770,16 +2819,6 @@ class FirestoreQueue:
                             continue
                         if _qm is not None:
                             _qm.running.add(snap.id)
-                        if _pin_fb:
-                            log(f"  HOST PIN FALLBACK {snap.id}: {_pin_fb}")
-                            try:
-                                from api import ntfy_push as _np
-                                _np.push(f"Desktop backtest fell back to {_HOST or 'this PC'}: "
-                                         f"{job.get('strategy') or snap.id} waited "
-                                         f"{HOST_PIN_FALLBACK_H:g}+ h with no desktop worker alive",
-                                         title="Runner")
-                            except Exception as _pe:
-                                log(f"  host-pin fallback push failed: {type(_pe).__name__}: {_pe}")
                         # ── DUPLICATE-WORK GUARD ────────────────────────────────────────
                         # Compare this job against ALREADY-COMPLETED jobs, not just
                         # in-flight ones. Checking only 'queued'/'running' is what let four
@@ -2961,6 +3000,10 @@ class FirestoreQueue:
             # COLLECTION_GROUP index; Firestore prints a create-link on first run).
             for snap in self.db.collection_group(self.col).where(filter=qf).stream():
                 ref = snap.reference
+                _ok, _why = host_pin_verdict(snap.to_dict(), _HOST_TAG)
+                if not _ok:
+                    log(f"  leave {snap.id} queued - {_why}")
+                    continue
                 with fs_heal.JOB_SLOT:           # a job held here is never self-restarted
                     ref.update({"status": "running", "startedAt": _now_utc()})
                     ref.update(process_job(snap.to_dict() or {}))
@@ -3852,8 +3895,9 @@ def main(argv=None):
               f"{ORPHAN_SWEEP_SEC:g}s, heartbeat every {HEARTBEAT_SEC:g}s, "
               f"free-RAM floor {MIN_FREE_MEM_BYTES / 1024 ** 3:.1f} GiB"
               f"{'' if _psutil else ' (psutil missing: timestamp rules only)'}")
-        print(f"host tag: {_HOST_TAG or 'none'} (EDGELOG_HOST_TAG) - pinned jobs for another tag wait "
-              f"{HOST_PIN_FALLBACK_H:g} h before this runner may take them")
+        print(f"host tag: {_HOST_TAG or 'none'} (EDGELOG_HOST_TAG) - "
+              + ("takes backtests" if _HOST_TAG == DESKTOP_TAG else
+                 "leaves every backtest to the desktop unless the job carries ownerRazerOk"))
         # Read-quota meter (2026-09-07): this process reports its OWN Firestore read
         # burn once a minute, so the next quota exhaustion is measured, not guessed
         # at. See _read_meter_thread / _note_reads above.

@@ -1,4 +1,4 @@
-"""HOST PIN (owner 11-20, MANAGER GO): job host field, EDGELOG_HOST_TAG, 6 h fallback."""
+"""BACKTESTS RUN ON THE DESKTOP (owner 12-27) + HOST PIN (owner 11-20): EDGELOG_HOST_TAG, no fall-back."""
 import argparse
 import datetime
 import time
@@ -7,29 +7,42 @@ from api import runner as R
 from tools.job_host import add_host_args, apply_host
 
 
-def test_no_host_field_is_claimed_exactly_as_today():
-    for tag in (None, "desktop", "razer"):
-        assert R.host_pin_verdict({"strategy": "X"}, tag, 0.0, None) == (True, False, "")
-        assert R.host_pin_verdict({"host": ""}, tag, 99.0, False) == (True, False, "")
+def test_only_a_desktop_runner_claims_a_backtest():
+    for host in (None, "", "desktop", "Desktop"):
+        j = {"strategy": "X", "host": host}
+        assert R.host_pin_verdict(j, "desktop") == (True, "")
+        for tag in (None, "", "razer"):
+            ok, why = R.host_pin_verdict(j, tag)
+            assert ok is False and "desktop" in why
 
 
-def test_matching_tag_claims_at_once():
-    assert R.host_pin_verdict({"host": "Desktop"}, "desktop", 0.0, None) == (True, False, "")
+def test_the_rule_does_not_look_at_the_kind_of_job():
+    for kind in ("backtest", "grid", "auto", "walkforward", "validate", "book", "gate_validate",
+                 "ai_optimize", "ai_evolve", "a kind added next year", None):
+        assert R.host_pin_verdict({"type": kind}, None)[0] is False
+    assert R.host_pin_verdict({}, None)[0] is False and R.host_pin_verdict(None, None)[0] is False
 
 
-def test_other_runner_leaves_it_before_the_fallback_age():
-    ok, fb, why = R.host_pin_verdict({"host": "desktop"}, None, 5.9, None, fallback_h=6)
-    assert (ok, fb) == (False, False) and "pinned" in why
-    ok, fb, _ = R.host_pin_verdict({"host": "desktop"}, "razer", None, None, fallback_h=6)
-    assert (ok, fb) == (False, False)          # unknown age never falls back
+def test_the_owners_permission_must_be_exactly_true():
+    assert R.host_pin_verdict({"ownerRazerOk": True}, None) == (True, "")
+    for v in (False, None, 0, 1, "true", "yes", {"ok": True}):
+        assert R.host_pin_verdict({"ownerRazerOk": v}, None)[0] is False, v
+    # a job pinned to another machine stays there: the permission does not undo the pin
+    assert R.host_pin_verdict({"ownerRazerOk": True, "host": "desktop"}, None)[0] is False
+    assert R.host_pin_verdict({"host": "lab"}, "desktop")[0] is False
 
 
-def test_past_the_age_it_asks_for_liveness_then_decides():
-    j = {"host": "desktop"}
-    assert R.host_pin_verdict(j, None, 6.5, None, fallback_h=6)[2] == "needs-liveness"
-    assert R.host_pin_verdict(j, None, 6.5, True, fallback_h=6)[:2] == (False, False)
-    ok, fb, why = R.host_pin_verdict(j, None, 6.5, False, fallback_h=6)
-    assert (ok, fb) == (True, True) and "falling back" in why
+def test_nothing_sets_the_permission_by_itself():
+    """Only the runner reads the field; no script and no page code may write it."""
+    import pathlib
+    root = pathlib.Path(R.__file__).resolve().parents[1]
+    hits = [p.relative_to(root).as_posix() for d in ("api", "tools", "augur_engine", "functions")
+            if (root / d).is_dir() for p in (root / d).rglob("*.py")
+            if "ownerRazerOk" in p.read_text(encoding="utf-8", errors="replace")]
+    assert sorted(hits) == ["api/runner.py", "tools/job_host.py"]
+    assert "ownerRazerOk" not in (root / "index.html").read_text(encoding="utf-8")
+    src = (root / "api" / "runner.py").read_text(encoding="utf-8")
+    assert '"ownerRazerOk":' not in src and "['ownerRazerOk']" not in src and '["ownerRazerOk"]' not in src
 
 
 class _Snap:
@@ -62,7 +75,7 @@ def test_liveness_reads_a_fresh_heartbeat_of_that_tag_only():
     assert not R._pinned_host_alive_read(_Col([]), "desktop")
 
 
-def test_a_failed_liveness_read_never_falls_back():
+def test_a_failed_liveness_read_counts_as_alive():
     assert R._pinned_host_alive_read(_Col([], boom=True), "desktop") is True
 
 
@@ -156,9 +169,135 @@ def test_stuck_book_alert_once_after_the_age():
 
 def test_leg_check_note_rides_in_the_claim_write_only():
     assert R.claim_extra_fields() == {}
-    assert R.claim_extra_fields("", "skipped on x: E: y") == {"legCheck": "skipped on x: E: y"}
-    assert R.claim_extra_fields("fb", "n") == {"hostFallback": "fb", "legCheck": "n"}
+    assert R.claim_extra_fields("skipped on x: E: y") == {"legCheck": "skipped on x: E: y"}
     # no other write of legCheck anywhere in the runner (a pre-claim write breaks the precondition)
     import inspect
     src = inspect.getsource(R)
     assert src.count('"legCheck"') == 1 and "ref.update({\"legCheck\"" not in src
+
+
+# ── the wait for the desktop: one phone line, one field for the page ──
+class _WSnap:
+    def __init__(self, minutes, sid="J1"):
+        now = datetime.datetime.now(datetime.timezone.utc)
+        self.update_time = None if minutes is None else now - datetime.timedelta(minutes=minutes)
+        self.create_time = now - datetime.timedelta(days=3)      # an old doc put back on the queue
+        self.id = sid
+
+
+def _alert(minutes, job=None, alive=False, ref=None):
+    pushed, asked = [], []
+    ref = ref or _Ref()
+    got = R._desktop_wait_alert(ref, _WSnap(minutes), job or {"strategy": "ORB_3_0.py"},
+                                lambda: (asked.append(1), alive)[1],
+                                push=lambda m, **k: pushed.append(m))
+    return got, pushed, asked, ref
+
+
+def test_wait_alert_after_thirty_minutes_once():
+    got, pushed, asked, ref = _alert(29)
+    assert (got, pushed, asked, ref.updates) == (False, [], [], []), "too young: not even a read"
+    assert _alert(None)[0] is False
+    got, pushed, asked, ref = _alert(31)
+    assert got and len(pushed) == 1 and "waits for the desktop" in pushed[0] and "ORB_3_0.py" in pushed[0]
+    assert list(ref.updates[0]) == ["waitNote", "waitNoteAt"], "the job itself is not touched"
+    assert ref.updates[0]["waitNote"] == "waits for the desktop"
+    assert _alert(500, {"waitNote": "x"})[:3] == (False, [], [])
+
+
+def test_no_wait_alert_while_the_desktop_works():
+    got, pushed, asked, ref = _alert(500, alive=True)
+    assert (got, pushed, ref.updates, asked) == (False, [], [], [1])
+
+
+def test_a_job_pinned_to_the_razer_asks_for_the_owners_yes():
+    """No machine takes it: the Razer needs the permission, the desktop respects the pin."""
+    j = {"strategy": "ORB_LEAD_1_1.py", "host": "razer"}
+    assert R.host_pin_verdict(j, "razer")[0] is False and R.host_pin_verdict(j, "desktop")[0] is False
+    got, pushed, asked, ref = _alert(31, j, alive=True)
+    assert got and "needs your OK" in pushed[0] and ref.updates[0]["waitNote"] == "pinned to razer, needs your OK"
+    assert R.host_pin_verdict({**j, "ownerRazerOk": True}, "razer") == (True, "")
+
+
+def test_no_push_when_the_stamp_is_lost():
+    class _Lost(_Ref):
+        def update(self, d, option=None):
+            raise RuntimeError("precondition")
+    assert _alert(500, ref=_Lost())[:2] == (False, [])
+
+
+# ── the whole poll, on a runner that is not the desktop ──
+def _poll(monkeypatch, docs, tag=None, worker=False, minutes=45, alive=False):
+    import pytest
+    pytest.importorskip("google.cloud.firestore_v1.base_query")
+    import os
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from test_quiet import _queue, _Snap as _QS
+    monkeypatch.setattr(R, "_psutil", None)
+    monkeypatch.setattr(R, "_HOST_TAG", tag)
+    monkeypatch.setattr(R, "_IS_WORKER", worker)
+    monkeypatch.setattr(R, "_pinned_host_alive", lambda col, t: alive)
+    from api import ntfy_push
+    pushed, ran = [], []
+    monkeypatch.setattr(ntfy_push, "push", lambda m, **k: pushed.append(m))
+    monkeypatch.setattr(R, "process_job", lambda job, cb=None: (ran.append(job), {"status": "error", "error": "x"})[1])
+    snaps = []
+    for i, d in enumerate(docs):
+        s = _QS({"status": "queued", **d}, "job%d" % i)
+        s.update_time = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(minutes=minutes)
+        snaps.append(s)
+    q = _queue(R, snaps, None)
+    monkeypatch.setattr(q, "_save_job_doc", lambda r, patch, log=print: None)
+    q.run_once(log=lambda *_: None)
+    return ran, pushed, snaps
+
+
+def test_the_razer_poll_runs_nothing_without_permission(monkeypatch):
+    docs = [{"type": "backtest"}, {"type": "validate", "host": "desktop"}, {"type": "book"},
+            {"type": "backtest", "progress": 40}]            # the last one: an interrupted job put back
+    ran, pushed, snaps = _poll(monkeypatch, docs)
+    assert ran == [] and len(pushed) == 4
+    assert all(list(u) == ["waitNote", "waitNoteAt"] for s in snaps for u in s.reference.updates)
+    ran, pushed, snaps = _poll(monkeypatch, docs, worker=True)
+    assert ran == [] and pushed == [] and not any(s.reference.updates for s in snaps), "workers stay silent"
+
+
+def test_the_razer_poll_runs_a_job_with_permission_and_goes_on_past_a_waiting_one(monkeypatch):
+    ran, _, snaps = _poll(monkeypatch, [{"type": "backtest"}, {"type": "backtest", "ownerRazerOk": True}],
+                          minutes=1)
+    assert len(ran) == 1 and ran[0]["ownerRazerOk"] is True
+    assert snaps[0].reference.updates == [] and snaps[1].reference.updates[0]["status"] == "running"
+
+
+def test_the_desktop_poll_takes_a_job_without_a_host_field(monkeypatch):
+    ran, pushed, snaps = _poll(monkeypatch, [{"type": "backtest"}], tag="desktop", worker=True)
+    assert len(ran) == 1 and pushed == [] and snaps[0].reference.updates[0]["claimHostTag"] == "desktop"
+
+
+def test_the_build_is_named_before_the_job_is_left_to_the_desktop(monkeypatch, tmp_path):
+    import augur_engine.strategies as S
+    f = tmp_path / "ORB_3_0.py"
+    f.write_text("STRATEGY_NAME='x'\n", encoding="utf-8")
+    monkeypatch.setattr(S, "_resolve", lambda n: str(f))
+    ran, pushed, snaps = _poll(monkeypatch, [{"type": "backtest", "strategy": "ORB_3_0.py"}])
+    assert ran == [] and snaps[0].reference.updates == [{"strategy_sha": S.strategy_file_sha(str(f))}]
+    ran, pushed, snaps = _poll(monkeypatch, [{"type": "backtest", "strategy": "ORB_3_0.py"}], worker=True)
+    assert snaps[0].reference.updates == [], "a worker that has not pulled must not name its own build"
+
+
+def test_the_file_queue_follows_the_rule_too(monkeypatch):
+    q = R.LocalQueue.__new__(R.LocalQueue)
+    jobs, ran = [("p1", {"id": "a", "status": "queued"}), ("p2", {"id": "b", "ownerRazerOk": True})], []
+    monkeypatch.setattr(q, "pending", lambda: iter(jobs))
+    monkeypatch.setattr(q, "complete", lambda p, j, patch: None)
+    monkeypatch.setattr(R, "process_job", lambda j: (ran.append(j["id"]), {"status": "error", "error": "x"})[1])
+    monkeypatch.setattr(R, "_HOST_TAG", None)
+    assert q.run_once(log=lambda *_: None) == 1 and ran == ["b"]
+
+
+def test_the_page_says_it_at_the_waiting_job():
+    import pathlib
+    html = (pathlib.Path(R.__file__).resolve().parents[1] / "index.html").read_text(encoding="utf-8")
+    row = html[html.index("Up next</div>'+BQ.waiting.map"):][:2500]
+    assert "b.waitNote?" in row and "E(b.waitNote)" in row

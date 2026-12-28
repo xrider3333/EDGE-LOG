@@ -7,8 +7,10 @@ Every lane queue script builds its own job dict; this is the one shared way to p
     job = apply_host(build_job(a), a) # sets job["host"] = "desktop" when asked
 
 The runner (api/runner.py host_pin_verdict) lets only a runner with EDGELOG_HOST_TAG equal to
-job["host"] claim it; after 6 h with no live runner of that tag any runner takes it and the
-owner gets one phone line. No flag = no host field = exactly today's behaviour.
+job["host"] claim it. There is no fall-back to another machine: the job waits, and after 30 minutes
+with no such runner at work the owner gets one phone line. Without a flag the job still runs on the
+desktop only (OWNER 2026-12-27); ownerRazerOk: true on the job is his own permission for the Razer
+and is never set by a script.
 """
 import time
 
@@ -18,7 +20,7 @@ DESKTOP = "desktop"
 def add_host_args(ap):
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--on-desktop", action="store_true",
-                   help="run on the desktop workers (job host='desktop'); falls back after 6 h")
+                   help="run on the desktop workers (job host='desktop'); waits for them, no fall-back")
     g.add_argument("--host", default=None, help="pin to the runners with this EDGELOG_HOST_TAG")
     return ap
 
@@ -35,5 +37,5 @@ def apply_host(job, a=None, host=None):
     h = (host or "").strip().lower() or (host_from_args(a) if a is not None else None)
     if h:
         job["host"] = h
-        job["host_pinned_at"] = time.time()   # the runner's 6 h fallback counts from here
+        job["host_pinned_at"] = time.time()   # when it was pinned (record only)
     return job
