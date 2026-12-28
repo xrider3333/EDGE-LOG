@@ -3162,7 +3162,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.65';
+const VERSION='99.66';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3183,6 +3183,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'99.66',date:'2026-12-28',notes:['EXPLORE: CONFIG, the last column, uses all the width that is left, so its text is cut later.','EXPLORE: an empty scatter plot has one button that shows the rows with a figure they do have; for mixes one plain sentence says why it is empty.']},
 {v:'99.65',date:'2026-12-28',notes:['EXPLORE: point at a MIX and its strategies show at once, one per line with number, market and size; on a phone a tap shows them. Typing a strategy name in a search box also finds the mixes that hold it.','EXPLORE: shorter headings and figures (222%, $181k, 12.1k; the exact figure is in the hover) and no word in RUN on a row without a run, so every key figure fits at a window of 1428 px and every column at 1980 px. A date of an earlier year reads 12-27-25.']},
 {v:'99.64',date:'2026-12-28',notes:['EXPLORE: SOURCE has the choice MIXES; tests of several strategies together no longer count under AUTO-VALIDATED.','EXPLORE: less empty space round the tiles and between them.']},
 {v:'99.63',date:'2026-12-28',notes:['EXPLORE: the selectors above the scatter plot stay on one line beside the wider table.']},
@@ -50657,11 +50658,12 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // F13: A BOOK SAVES NO SHARPE OR SORTINO AT ALL - book.whole / book.lockbox carry neither,
         //   and EXPLORE no longer estimates one off the thinned curve (see mk's noSh above) - so a
         //   book row names that reason directly rather than the generic 'this row records no...'.
-        const _reBookShWhy=rw=>{if(!(rw&&rw._stRun))return '';
+        const _reMixWhy=what=>'A mix adds up the trades of several strategies; no '+(what==='sh'?'Sharpe':'Sortino')+' was saved for it.';
+        const _reBookShWhy=(rw,what)=>{if(!(rw&&rw._stRun))return '';
           const d=_reRunDoc(rw);return (d&&_c2IsBook(d))
-            ?'This run is a book. A book pools every leg\u2019s trades into one line and never saves a Sharpe or a Sortino for it.':'';};
+            ?_reMixWhy(what):'';};
         const _reCfgDashWhy=(rw,generic,what)=>{if(rw&&rw._st&&_reBlkZero(rw))return _reZeroWhy(rw);
-          if((what==='sh'||what==='so')&&rw&&rw._stRun){const bw=_reBookShWhy(rw);if(bw)return bw;}
+          if((what==='sh'||what==='so')&&rw&&rw._stRun){const bw=_reBookShWhy(rw,what);if(bw)return bw;}
           if(rw&&rw._stRun){const w=_reRunCurveWhy(rw,what||'sh');if(w)return w;}
           return (rw&&rw._cfg&&!rw._stRun&&rw._st&&_reCfgBlk(rw)==null)?_reCfgCurveWhy(rw):generic;};
         // a win rate is a PERCENT everywhere it is stored (board 77, checked 12-27 on all 567 run records and every write-up row): 0.8 is 0.8 %
@@ -52366,6 +52368,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             g+='</g>';
           }else{
             const _wy=skip.length?String(skip[0].w):'';
+            const _mixE=skip.length>0&&skip.every(function(k){return k.w===_reMixWhy('so')||k.w===_reMixWhy('sh');});   // only mixes: one sentence, nothing more
             // NAME THE AXIS THAT IS EMPTY. This used to say 'a profit and a drawdown'
             //   whatever the axes were set to, so picking SORTINO against EV IN R and
             //   getting an empty chart pointed at the wrong two figures entirely.
@@ -52380,8 +52383,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 :'the profit stage')+' and '+(_reXNm[_reXAxis]||'the horizontal measure')+'.'
               +(_lackFail?(' '+_lackFail+' of them are failures PLOT FAILURES is hiding.'):'')
               ):': no row is shown at all under the controls above.');
-            g+='<text x="'+((L+R)/2)+'" y="'+((T+B)/2-(_wy?10:0))+'" fill="var(--text4)" font-size="13" text-anchor="middle">'+_reEsc(_l1)+'</text>'
-              +(_wy?('<text x="'+((L+R)/2)+'" y="'+((T+B)/2+14)+'" fill="var(--text5)" font-size="11" text-anchor="middle">'+_reEsc(_wy.length>150?(_wy.slice(0,149)+'\u2026'):_wy)+'</text>'
+            g+='<!--rx-alt-->'+'<text x="'+((L+R)/2)+'" y="'+((T+B)/2-(_wy?10:0))+'" fill="var(--text4)" font-size="13" text-anchor="middle">'+_reEsc(_mixE?_wy:_l1)+'</text>'
+              +((_wy&&!_mixE)?('<text x="'+((L+R)/2)+'" y="'+((T+B)/2+14)+'" fill="var(--text5)" font-size="11" text-anchor="middle">'+_reEsc(_wy.length>150?(_wy.slice(0,149)+'\u2026'):_wy)+'</text>'
                     +'<text x="'+((L+R)/2)+'" y="'+((T+B)/2+32)+'" fill="var(--text5)" font-size="10" text-anchor="middle">The rows are all in the table below \u2014 what they measured is there, it simply is not money.</text>'):'');}
           window._reSkipN=skip.length;window._reShownN=pts.length+skip.length;
           // the omitted-row line. Counts are real and every reason is the one the table gives.
@@ -52471,6 +52474,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //    counted by calling the SAME readers just used above with the alternative
           //    value passed straight in. Never a re-render, never a guess. A fourth cause,
           //    a ticked stretch that took no trades, is named but has no fix to offer.
+          let _altBtn='';
           (function(){
             // four exclusive causes: a champion with nothing to read against (CHAMPION only), a run not loaded that
             //   could supply the missing figure, a ticked stretch that took no trades, and a figure plainly not recorded
@@ -52568,6 +52572,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               measAltX:measAlt(true),
               measAltY:measAlt(false),
               plotted:now};
+            // AN EMPTY CHART HAS ONE CLICK OUT OF IT (board 409): the first figure every shown row has goes up the side, else the one most
+            //   rows have. MAR and ROC @ $30K DD are the same figure times 30 - one against the other is a straight line, so never offered
+            if(!now&&_reElig.length&&!_reRel){const twin={ratio:'roc30',roc30:'ratio'};let best=null;
+              ['ratio','pf','evr','roc30','wr','ppt','dd'].some(function(m){if(m===_reMode()||m===_reXAxis||twin[m]===_reXAxis)return false;
+                const n=_countAlt(null,null,m,null);if(n&&(!best||n>best.n))best={m:m,n:n};return n===_reElig.length;});
+              if(best){const t='Show with '+(_reXNm[best.m]||best.m),w=t.length*10+44,x=(L+R)/2,y=(T+B)/2+42;
+                _altBtn='<g data-resaxis="'+best.m+'" role="button" tabindex="0" aria-label="'+_reEsc(t)+'" style="cursor:pointer"><rect x="'+(x-w/2)+'" y="'+y+'" width="'+w+'" height="42" rx="21" fill="var(--bg1)" stroke="var(--text5)"/>'
+                  +'<text x="'+x+'" y="'+(y+28)+'" fill="var(--text2)" font-size="20" text-anchor="middle" style="pointer-events:none">'+_reEsc(t)+'</text></g>';}}
           })();
           const _hint='The best results sit toward the top left. A thin solid ring means the row is the crowned champion of its family; a dashed green ring means it is running in the paper forward test right now. Click a point to jump to its row in its own study table, opening that table if it is closed; hover a row down there to light its point back up. In the tables, the one row with a faint blue TINT is the champion or baseline of that study. \u2014 '+brief+'. '+omit;
           return '<div'+((pts&&pts.length)?' data-recurvehome="1"':'')+' style="background:var(--bg2);border-radius:'+(_c2Exp?'0 0 8px 8px;padding:5px 10px 8px':'8px;padding:12px 10px 8px')+'">'
@@ -52606,7 +52618,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +'</div>'
             +'<svg data-rezoomsvg="1" data-replot="'+L+','+T+','+R+','+B+'" viewBox="0 0 '+W+' '+CH+'" xmlns="http://www.w3.org/2000/svg" aria-label="'
             +_reEsc('scatter chart - scroll to zoom, drag to move, double-click to fit')
-            +'" style="width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none;cursor:'+(window._reVwGeom&&window._reVwGeom.on?'grab':'crosshair')+'">'+g+'</svg>'
+            +'" style="width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none;cursor:'+(window._reVwGeom&&window._reVwGeom.on?'grab':'crosshair')+'">'+g.replace('<!--rx-alt-->',function(){return _altBtn;})+'</svg>'
             +(window._reVwGeom
               ?('<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px">'
                 +(_c2Exp?'':'<span title="'+_reEsc('Scroll to zoom where the pointer is. Drag to move. Shift-drag to box-zoom a region. Drag the numbers of an axis to stretch or squeeze it, double-click them to fit that axis. Double-click to zoom in, and double-click again to put every dot back. On a phone: pinch to zoom, drag with one finger.')
@@ -67007,6 +67019,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // EXPLORE (owner 12-11 "too much gaps"): the columns keep their own width there; spare room stays at the right edge
           //   instead of being spread over every column as empty space between the figures
           if(extra>0&&t0.closest('[data-rexp]'))extra=0;
+          // (board 409, owner 12-28) the room left over goes to CONFIG, whose text is then cut later; a width you dragged stays
+          if(isExp){const iC=nm.indexOf('CONFIG');if(iC>=0&&show[iC]&&!(rem[iC]>0)&&avail>sum)fin[iC]+=avail-sum;}
           if(extra>0){const fl=[];let fs=0;show.forEach((s,i)=>{if(s&&!STK[nm[i]]&&!(short&&CAP[nm[i]])){fl.push(i);fs+=fin[i];}});
             if(fs>0){let g3=0;const ex=extra;fl.forEach((i,k)=>{const a=(k===fl.length-1)?(ex-g3):Math.floor(ex*fin[i]/fs);fin[i]+=a;g3+=a;});}}
           // EXPLORE FIT (owner 12-12 "make the tables fit"): wider than its tile -> every column you have not dragged gives

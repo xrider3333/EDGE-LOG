@@ -3464,7 +3464,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           return {call:c,sh:(tr&&qSh>=0)?dfxN(tr.cells[qSh].textContent):null,so:(tr&&qSo>=0)?dfxN(tr.cells[qSo].textContent):null,
             shTip:cellTitleAt(tr,qSh),soTip:cellTitleAt(tr,qSo)};}
         var isR=read(['is']),lbR=read(['lb']),allR=read(['is','wf','lb']);
-        var wantReason='This run is a book. A book pools every leg\u2019s trades into one line and never saves a Sharpe or a Sortino for it.';
+        var wantReason='A mix adds up the trades of several strategies; no ';
         dfxCase('g2_f13',[isR.call,lbR.call,allR.call],{
           'renders OK':isR.call==='OK'&&lbR.call==='OK'&&allR.call==='OK',
           'IN-SAMPLE SHARPE dashes rather than estimate off the thinned curve':isR.sh===String.fromCharCode(0x2014),
