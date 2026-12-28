@@ -3169,7 +3169,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.86';
+const VERSION='99.87';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -18117,9 +18117,9 @@ window.candleSVG=function(bars,overlays,markers,opts){
   // one row: number, bar time, market + size, side + entry (as traded), the text; a click puts the chart in that note (its own workspace)
   const cnRow=x=>{const tr=x.type==='trade',d=String(x.barNy),day=(TFMIN[x.tf]||1)>=1440,nn=cnNums()[x.id];
     return '<div style="display:flex;align-items:center;gap:2px;flex:0 0 auto;min-width:0"><button type="button" data-mcnlgo="'+esc(x.id)+'" style="background:'+((MC.ws&&MC.ws.k==='n_'+x.id)?'var(--bg2)':'transparent')+';border:0;color:var(--text);text-align:left;padding:5px 8px;border-radius:5px;cursor:pointer;font-family:inherit;font-size:12px;flex:1 1 0;display:flex;flex-direction:column;gap:1px;min-width:0;opacity:'+(x.status==='done'?0.6:1)+'">'
-      +'<span style="display:flex;gap:8px;white-space:nowrap;font-variant-numeric:tabular-nums">'+(nn?'<span style="color:var(--text4)">#'+nn+'</span>':'')+'<span>'+esc((day?mcSessDay(d):d).slice(5,10)+(day?'':' '+d.slice(11,16)))+'</span><span style="color:var(--text3)">'+esc(x.sym+' '+x.tf)+'</span>'+(tr?'<span>'+(x.side==='short'?'Short':'Long')+(x.entry==null?'':' '+(+x.entry).toFixed(2))+'</span>':'')+'</span>'
+      +'<span style="display:flex;gap:6px;white-space:nowrap;font-variant-numeric:tabular-nums">'+(nn?'<span style="color:var(--text4)">#'+nn+'</span>':'')+'<span>'+esc((day?mcSessDay(d):d).slice(5,10)+(day?'':' '+d.slice(11,16)))+'</span><span style="color:var(--text3)">'+esc(x.sym+' '+x.tf)+'</span>'+(tr?'<span>'+(x.side==='short'?'Short':'Long')+(x.entry==null?'':' '+(+x.entry).toFixed(2))+'</span>':'')+'</span>'
       +(x.text?'<span data-mcnltx style="color:var(--text3);font-size:11px;white-space:pre-line;overflow-wrap:anywhere;line-height:1.35;max-width:100%">'+esc(String(x.text).replace(/[ \t]*\n\s*/g,'\n'))+'</span>':'')+'</button>'
-      +'<button type="button" data-mcnled="'+esc(x.id)+'" title="edit note" aria-label="edit note" style="'+MC_RLXB+';align-self:flex-start;margin-top:3px;'+(mcPh()?'min-width:36px;height:36px':'')+'">'+mcSvg(MC_RLIC.pen,13)+'</button>'
+      +'<button type="button" data-mcnled="'+esc(x.id)+'" title="edit note" aria-label="edit note" style="'+MC_RLXB+';align-self:flex-start;margin-top:21px;'+(mcPh()?'min-width:36px;height:36px':'')+'">'+mcSvg(MC_RLIC.pen,13)+'</button>'
       +'</div>';};
   const cnGrpH=L=>{const grp=(t,G)=>G.length?'<div style="font-size:9.5px;color:var(--text5);letter-spacing:.4px;padding:6px 8px 2px">'+t+'</div>'+G.map(cnRow).join(''):'';
     return L.length?grp('SHOULD HAVE TRADED',L.filter(x=>x.type==='trade'))+grp('LOOK AT THIS',L.filter(x=>x.type!=='trade')):'<div style="padding:8px;font-size:12px;color:var(--text3)">No notes yet</div>';};
