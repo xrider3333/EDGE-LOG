@@ -24,6 +24,7 @@ def rig(tmp_path, monkeypatch):
     monkeypatch.setattr(F, "HOME", str(home))
     monkeypatch.setattr(F, "STORE", str(store))
     monkeypatch.setattr(F, "DRIVE", str(drv))
+    monkeypatch.setattr(F, "STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setattr(C, "COPY", str(tmp_path / "copy"))
     told = []
     monkeypatch.setattr(F, "tell_manager", told.append)
@@ -39,13 +40,15 @@ def rig(tmp_path, monkeypatch):
     drv.mkdir()
     b = fs_mirror.backup(con, log=lambda m: None)
     shutil.copyfile(b, drv / "mirror.db")
-    yield {"con": con, "drv": drv, "st": {}, "told": told, "tmp": tmp_path, "t": [1.8e9]}
+    yield {"con": con, "drv": drv, "st": {}, "ds": {}, "told": told, "tmp": tmp_path, "t": [1.8e9]}
     con.close()
 
 
 def feed(r, step=60):
     r["t"][0] += step
-    return F.one_pass(r["st"], drive=str(r["drv"]), now=r["t"][0], log=lambda m: None)
+    p = F.one_pass(r["st"], drive=str(r["drv"]), now=r["t"][0], log=lambda m: None)
+    F.drive_work(r["ds"], drive=str(r["drv"]), now=r["t"][0], log=lambda m: None)
+    return p.replace(F.queue_dir(), str(r["drv"] / "feed"))
 
 
 def docs(con):
@@ -178,6 +181,33 @@ def test_a_missing_file_stops_the_copy_then_the_full_copy_is_taken(rig):
     mem["gap"] -= C.GAP_WAIT + 1
     C.catch_up(cp, str(rig["drv"]), mem, log=lambda m: None)
     assert docs(cp) == docs(con) and "never arrived" in C.state(cp)["renewed"]["why"]
+    cp.close()
+
+
+def test_drive_away_keeps_the_rhythm_and_the_order(rig, monkeypatch):
+    con, drv, said = rig["con"], str(rig["drv"]), []
+    feed(rig)
+    cp, mem = C.open_rw(), {"t0": 0}
+    C.catch_up(cp, drv, mem, log=quiet)
+    real = F.shutil.copyfile
+
+    def gone(*a):
+        raise OSError("drive away")
+    monkeypatch.setattr(F.shutil, "copyfile", gone)
+    for i in range(3):
+        with con:
+            fs_mirror._upsert(con, "meta/x", {"a": 30 + i})
+        rig["t"][0] += 60
+        F.one_pass(rig["st"], drive=drv, now=rig["t"][0], log=quiet)
+        with pytest.raises(OSError):
+            F.send(drv, quiet)
+    assert len(F.queued()) == 3
+    monkeypatch.setattr(F.shutil, "copyfile", real)
+    monkeypatch.setattr(F, "SLOW_SEND", -1.0)
+    sent = F.send(drv, said.append)
+    assert [f for f, _s in sent] == sorted(f for f, _s in sent) and len(sent) == 3 == len(said)
+    assert "SLOW" in said[0] and F.queued() == []
+    assert C.catch_up(cp, drv, mem, log=quiet) == 3 and docs(cp) == docs(con)
     cp.close()
 
 

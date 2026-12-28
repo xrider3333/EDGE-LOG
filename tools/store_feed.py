@@ -13,6 +13,9 @@ PROOF    checks are computed in the SAME read snapshot as `to`, so the copy comp
   same change number. Every group once an hour, one heavy group per minute.
 START    the first file begins at the change number inside the newest full copy on Drive
   (fs_mirror.export_drive writes that one daily); a copy starts from it and catches up.
+RHYTHM   a pass writes its file to a LOCAL queue (C:/EdgeLog/store_feed/out); a second thread takes the
+  queue to Drive, oldest first, and removes a file only once it stands there. Drive hanging (3 minutes
+  on 12-28 behind a big upload) delays the sending, never the reading. A send over 10 s is logged.
 FILES    chat inboxes, board.md and the Qwen tasks go to files/ (for the edgelog tools).
 
   python tools/store_feed.py            run for ever (one instance; a second start exits at once)
@@ -28,8 +31,10 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import sqlite3
 import sys
+import threading
 import time
 
 HOME = os.environ.get("EDGELOG_HOME") or r"C:\EdgeLog"
@@ -39,6 +44,8 @@ DRIVE = os.environ.get("EDGELOG_STORE_FEED_DRIVE") or r"G:\My Drive\EdgeLog-data
 EVERY = 60.0
 CHECK_EVERY = 3600.0
 KEEP_H = 48                       # hours of feed kept BEFORE the last full copy (nothing newer is ever removed)
+SLOW_SEND = 10.0                  # a Drive write longer than this is logged
+STUCK = 900.0                     # the oldest unsent file this old = one line to MANAGER
 BIG_FILE_EVERY = 300.0            # a side file over 1 MB goes at most this often
 # (group -> cut points) a big collection is proved in parts, so no single minute is heavy
 SPLITS = {"runs": ["3"], "backtests": ["V"]}
@@ -281,10 +288,64 @@ def other_pc(st, drive):
     return r
 
 
-def one_pass(st, drive=None, now=None, log=print):
-    drive, now = drive or DRIVE, now or time.time()
+def queue_dir():
+    return os.path.join(STATE_DIR, "out")
+
+
+def queued():
+    """The files not yet on Drive, oldest first: [(ms, relative path)]."""
+    out, root = [], queue_dir()
+    for d in (os.listdir(root) if os.path.isdir(root) else []):
+        p = os.path.join(root, d)
+        for f in (os.listdir(p) if os.path.isdir(p) else []):
+            if OWN.fullmatch(f) and f.endswith(".gz"):
+                out.append((int(f[:-8].split("_")[3]), os.path.join(d, f)))
+    return sorted(out)
+
+
+def send(drive=None, log=print):
+    """Take the queue to Drive in order. Stops (raises) at the first file that fails: the next call
+    starts with that same file, so the order on Drive never breaks. Returns [(file, seconds)]."""
+    drive, out = drive or DRIVE, []
     if not os.path.isdir(drive):
         raise FileNotFoundError("Drive folder not there: %s" % drive)
+    for _ms, rel in queued():
+        src, dst, t0 = os.path.join(queue_dir(), rel), os.path.join(drive, "feed", rel), time.time()
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copyfile(src, dst + ".part")
+        os.replace(dst + ".part", dst)
+        os.remove(src)
+        try:
+            os.rmdir(os.path.dirname(src))       # the hour's folder, once empty
+        except OSError:
+            pass
+        sec = time.time() - t0
+        out.append((rel, round(sec, 1)))
+        if sec > SLOW_SEND:
+            log("%s SLOW Drive write: %.0f s for %s" % (time.strftime("%m-%d %H:%M:%S"), sec, os.path.basename(rel)))
+    return out
+
+
+def drive_work(ds, drive=None, now=None, log=print):
+    """Everything that touches Drive, one round: queue, side files, the copy's report, clean-up."""
+    drive, now = drive or DRIVE, now or time.time()
+    sent = send(drive, log)
+    t0 = time.time()
+    nf = side_files(ds, drive, now)
+    if time.time() - t0 > SLOW_SEND:
+        log("%s SLOW Drive write: %.0f s for %d side files" % (time.strftime("%m-%d %H:%M:%S"), time.time() - t0, nf))
+    other_pc(ds, drive)
+    if now - ds.get("trimmed", 0) > 3600:
+        trim(drive)
+        ds["trimmed"] = now
+    if sent:
+        ds["last_send"] = {"at": time.time(), "files": len(sent), "slowest_s": max(s for _f, s in sent)}
+    return sent
+
+
+def one_pass(st, drive=None, now=None, log=print):
+    """Read the store and put the next file in the local queue. Drive is needed only for the very first."""
+    drive, now = drive or DRIVE, now or time.time()
     if "seq" not in st:
         b = base_seq(drive)
         if b is None:
@@ -308,7 +369,7 @@ def one_pass(st, drive=None, now=None, log=print):
     try:
         raw = json.dumps(d, ensure_ascii=False).encode("utf-8", "surrogatepass")
         z = gzip.compress(raw, 4)
-        p = os.path.join(drive, "feed", hour_dir(now), "f_%09d_%09d_%d.json.gz" % (d["from"], d["to"], int(now * 1000)))
+        p = os.path.join(queue_dir(), hour_dir(now), "f_%09d_%09d_%d.json.gz" % (d["from"], d["to"], int(now * 1000)))
         os.makedirs(os.path.dirname(p), exist_ok=True)
         with open(p + ".part", "wb") as f:
             f.write(z)
@@ -320,12 +381,7 @@ def one_pass(st, drive=None, now=None, log=print):
             else:
                 st[k] = v
         raise
-    nf = side_files(st, drive, now)
-    other_pc(st, drive)
-    if now - st.get("trimmed", 0) > 3600:
-        trim(drive)
-        st["trimmed"] = now
-    st["last"] = {"at": now, "seq": d["to"], "docs": len(d["docs"]), "bytes": len(z), "files": nf,
+    st["last"] = {"at": now, "seq": d["to"], "docs": len(d["docs"]), "bytes": len(z),
                   "checks": sorted(d.get("checks") or {})}
     return p
 
@@ -334,13 +390,39 @@ def state_path():
     return os.path.join(STATE_DIR, "state.json")
 
 
+def send_path():
+    return os.path.join(STATE_DIR, "send.json")
+
+
+def sender(wake, log=print):
+    """The Drive thread. A hang here blocks nobody else."""
+    ds, failing = read_json(send_path(), {}) or {}, None
+    while True:
+        wake.wait(EVERY)
+        wake.clear()
+        try:
+            drive_work(ds, log=log)
+            write_json(send_path(), ds)
+            failing = None
+        except Exception as e:
+            why = "%s: %s" % (type(e).__name__, e)
+            if why != failing:                   # once per kind, not once a minute
+                log("%s Drive not taking files (%d wait): %s" % (time.strftime("%m-%d %H:%M:%S"), len(queued()), why))
+            failing = why
+
+
 def loop(log=print):
     lock = one_instance("store_feed", STATE_DIR)
     if lock is None:
         log("already running")
         return 0
     low_priority()
-    st, bad_since, told = read_json(state_path(), {}) or {}, None, False
+    st, bad_since, told, stuck = read_json(state_path(), {}) or {}, None, False, False
+    if not os.path.exists(send_path()):          # these keys lived in state.json before
+        write_json(send_path(), {k: st.pop(k) for k in ("files", "trimmed", "told_renewed", "told_bad",
+                                                        "told_stopped") if k in st})
+    wake = threading.Event()
+    threading.Thread(target=sender, args=(wake, log), daemon=True).start()
     while True:
         t0 = time.time()
         try:
@@ -349,6 +431,13 @@ def loop(log=print):
             st["last"]["cpu"] = round(time.process_time() - c0, 3)
             write_json(state_path(), st)
             bad_since, told = None, False
+            wake.set()
+            q = queued()
+            old = time.time() - q[0][0] / 1000.0 if q else 0
+            if old > STUCK and not stuck:
+                tell_manager("STORE FEED: Drive has taken no file for %d minutes, %d wait on the Razer; "
+                             "they follow by themselves" % (old / 60, len(q)))
+            stuck = old > STUCK
         except Exception as e:
             bad_since = bad_since or t0
             log("%s pass failed: %s: %s" % (time.strftime("%m-%d %H:%M:%S"), type(e).__name__, e))
@@ -366,12 +455,20 @@ def main(argv=None):
     if a.status:
         st = read_json(state_path(), {}) or {}
         print(json.dumps({"last": st.get("last"), "groups": st.get("groups"), "proved": len(st.get("checked") or {}),
+                          "waiting": len(queued()), "last_send": (read_json(send_path(), {}) or {}).get("last_send"),
                           "other_pc": read_json(os.path.join(DRIVE, "back", "copy_status.json"))}, indent=1))
         return 0
     if a.once:
         st = read_json(state_path(), {}) or {}
+        lock = one_instance("store_feed", STATE_DIR)
+        if lock is None:
+            print("the feed is running: --once would send the same numbers beside it")
+            return 1
         print(one_pass(st))
         write_json(state_path(), st)
+        ds = read_json(send_path(), {}) or {}
+        print(drive_work(ds))
+        write_json(send_path(), ds)
         return 0
     if sys.stdout is None or os.environ.get("EDGELOG_STORE_FEED_LOG") or not sys.stdout.isatty():
         os.makedirs(STATE_DIR, exist_ok=True)    # pythonw has no console: a small log of its own
