@@ -2766,7 +2766,7 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 [data-rexp] [data-reclear]{color:var(--red)!important}
 [data-rexp] [data-rehelptog]{color:var(--text4)!important}
 /* THE SELECTORS AT THE LEFT (owner 12-25): label over control, a strip when closed */
-.rx-shell{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.rx-shell{display:flex;align-items:flex-start;gap:8px;min-width:0}
 .rx-main{flex:1 1 0;min-width:0}
 [data-rexp] .rx-side{flex:0 0 184px;width:184px;box-sizing:border-box;margin:0;padding:8px 12px 14px;position:sticky;top:84px;max-height:calc(100vh - 92px);overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
 [data-rexp] .rx-side .rx-row{flex-direction:column!important;align-items:stretch!important;flex-wrap:nowrap!important;gap:11px!important;overflow:visible!important;padding-top:6px}
@@ -2960,8 +2960,10 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 [data-rexp] .rx-hd1 .rx-tblctl>:first-child:not(#z):not(#y){border-top-left-radius:13px!important}[data-rexp] .rx-hd1>.rx-xpb:not(#z):not(#y){position:static!important;border-top-right-radius:13px!important}
 [data-rexp] .rx-hd1 .rx-morebox{top:34px}
 [data-rexp] .rx-hd1 :is(button,.rx-dd):focus-visible{outline:1px solid color-mix(in srgb,var(--text) 45%,transparent)!important;outline-offset:-3px;box-shadow:none}
-[data-rexp] .rx-hd1~[data-rechartbox] .rx-key1:not(#z):not(#y){margin:0 -14px!important}
+[data-rexp] .rx-hd1~[data-rechartbox] .rx-key1:not(#z):not(#y){margin:5px 12px 0 10px!important}[data-rexp] .rx-hd1~[data-rechartbox] [data-recurvehome]>.rx-key1:not(#z):not(#y){margin:0 -14px!important}
 [data-rexp] .rx-morewrap.rx-chg>.rx-morebtn i:not(#z):not(#y):not(#x){display:inline;width:auto;height:auto;border-radius:0;background:none;font-style:normal;color:var(--text)!important}
+[data-rexp] .rx-hd1.rx-hd2 .rx-tblctl>.rx-grp:not(#z):not(#y){padding-left:8px}[data-rexp] .rx-hd1.rx-hd2 .rx-tblctl>.rx-grp>.rx-dd:not(#z):not(#y):not(#x){padding:0 8px 0 5px!important}
+[data-rexp] .rx-hd1.rx-hd2 .rx-tblctl>.rx-morewrap>.rx-morebtn:not(#z):not(#y):not(#x){padding:0 8px!important}[data-rexp] .rx-hd1.rx-hd2>.rx-infow>.rx-morebtn:not(#z):not(#y):not(#x),[data-rexp] .rx-hd1.rx-hd2>.rx-xpb:not(#z){width:28px}
 [data-rexp] .rx-hd1.rx-hd3>.rx-tblctl:not(#z):not(#y):not(#x){flex-wrap:wrap!important;height:auto;gap:0!important}
 [data-rexp] .rx-hd1.rx-hd3>.rx-tblctl>.rx-grp:not(#z):not(#y){border-bottom-width:0!important}
 [data-rexp] .hero-card>.rx-hd1~[data-rescroll]{margin-left:-15px!important;margin-right:-15px!important;border-left:0!important;border-right:0!important}
@@ -2984,6 +2986,11 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 [data-rexp] [data-rescroll] table tbody tr[data-rerow]>td:not(#z){padding:1px 3px!important;line-height:1.35}
 [data-rexp] [data-rescroll] table thead th[data-recol]:not(#z){padding:5px 3px!important;white-space:nowrap!important}
 [data-rexp] .rx-hd1 .rx-tblctl.rx-cht>.rx-grp:not(#z):not(#y){padding-left:8px}[data-rexp] .rx-hd1 .rx-tblctl.rx-cht>.rx-grp>.rx-dd:not(#z):not(#y):not(#x){padding:0 8px 0 5px!important}
+/* 10 px round the page, 8 px between the tiles (owner 12-28 "need to fit more table on it", board 409): the margins take back what .content puts there */
+[data-rexp="1"]{margin:calc(10px - var(--pad)*1.5) calc(10px - var(--pad)*1.75) 0}
+[data-density="compact"] [data-rexp="1"]{margin:-4px -8px 0}
+@media (max-width:1200px){[data-rexp="1"],[data-density="compact"] [data-rexp="1"]{margin:-4px -6px 0}}
+@media (max-width:820px){[data-rexp="1"],[data-density="compact"] [data-rexp="1"]{margin:0}}
 html.rx-fit0 [data-rexp="1"] [data-rescroll]{visibility:hidden}
 [data-rexp] .rx-cht [data-rezoom]{cursor:pointer;white-space:nowrap}
 [data-rexp] .rx-cht [data-rezoom] .rx-sw{display:inline-block}
@@ -3154,7 +3161,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.63';
+const VERSION='99.64';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3175,6 +3182,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'99.64',date:'2026-12-28',notes:['EXPLORE: SOURCE has the choice MIXES; tests of several strategies together no longer count under AUTO-VALIDATED.','EXPLORE: less empty space round the tiles and between them.']},
 {v:'99.63',date:'2026-12-28',notes:['EXPLORE: the selectors above the scatter plot stay on one line beside the wider table.']},
 {v:'99.61',date:'2026-12-28',notes:['EXPLORE: the left edge of the table is no longer cut off (since 99.57). The table starts wide enough for every key figure, trades a year included.']},
 {v:'99.60',date:'2026-12-28',notes:['EXPLORE: the left edge of the table is no longer cut off.']},
@@ -48787,7 +48795,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   name promises validated RUNS and delivers their CANDIDATES, which is the same
         //   mislabelling the owner reported, pointing the other way. 'valid' keeps its label for
         //   the legacy pref translation and the places that still name the level.
-        const _reSrcs=[['all','ALL'],['chat','CHAT SWEEPS'],['el','EDGE LOG RUNS'],['valid','AUTO-VALIDATED'],['av1','AUTO-VALIDATED AV1'],['av2','AUTO-VALIDATED AV2'],['cfg','ALL CANDIDATES']];
+        const _reSrcs=[['all','ALL'],['chat','CHAT SWEEPS'],['el','EDGE LOG RUNS'],['valid','AUTO-VALIDATED'],['av1','AUTO-VALIDATED AV1'],['av2','AUTO-VALIDATED AV2'],['mix','MIXES'],['cfg','ALL CANDIDATES']];
         // A BOARD LEFT ON THE OLD CONTROLS KEEPS THE OLD MEANING until its reader touches the new
         //   one. A FIRST DRAFT OF THIS SHIP KEPT BOTH MEANINGS ALIVE - an old board went on
         //   reading resLvl until its reader clicked a chip - and an adversarial review of that
@@ -48804,7 +48812,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const _reSrcPick=String(APREF.resSrc||'');
         const _reSrcSet=_reSrcs.some(function(x){return x[0]===_reSrcPick;});
         function _reSrcRaw(){
-          if(_reSrcSet)return (_reSrcPick==='av1'||_reSrcPick==='av2')?'valid':_reSrcPick;
+          if(_reSrcSet)return (_reSrcPick==='av1'||_reSrcPick==='av2'||_reSrcPick==='mix')?'valid':_reSrcPick;
           //   THE OLD LEVEL WINS WHERE IT SAID SOMETHING THIS CHIP ROW CAN STILL SAY. The old pair
           //   was two independent questions - which rows, then runs or configurations - and one
           //   chip cannot hold both, so a board left on ALL translates to ALL ("all shows all",
@@ -48829,7 +48837,10 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const _reSrc=_reSrcRaw();
         // AV1 / AV2 (board 409): AUTO-VALIDATED narrowed to one side; everything else reads the same source
         const _reAvOnly=(_reSrcPick==='av1')?'AV1':((_reSrcPick==='av2')?'AV2':'');
-        const _reSrcNm=(_reSrcs.filter(function(x){return x[0]===(_reAvOnly?_reAvOnly.toLowerCase():_reSrc);})[0]||['',''])[1];
+        // MIXES (board 409): a saved test of several strategies together also carries a validate block, but it is no Auto-Validate run. It has its own choice
+        const _reMixOnly=(_reSrcPick==='mix');let _reMixN=0;
+        const _reIsMix=function(d){return !!(d&&d.validate&&((d.book&&Array.isArray(d.book.legs))||String(d.scope||'').indexOf('Book')>=0));};
+        const _reSrcNm=(_reSrcs.filter(function(x){return x[0]===(_reMixOnly?'mix':(_reAvOnly?_reAvOnly.toLowerCase():_reSrc));})[0]||['',''])[1];
         // the old board is TRANSLATED, never rendered: nothing below may branch on the old pref.
         const _reMigrated=(!_reSrcSet&&(APREF.resLvl!=null||APREF.resShow!=null));
         // WHERE A RECORD WAS RUN decides which chip it belongs to, and this is the ONE test that
@@ -53119,11 +53130,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             if(_reSrc!=='valid'&&_reSrc!=='el')return true;
             const doc=_reRunDoc(r)||r._x||null;
             const hasV=!!(doc&&doc.validate);
-            return (_reSrc==='valid')?(hasV&&(!_reAvOnly||window._avKind(doc)===_reAvOnly)):!hasV;};
+            return (_reSrc==='valid')?(hasV&&_reIsMix(doc)===_reMixOnly&&(!_reAvOnly||window._avKind(doc)===_reAvOnly)):!hasV;};
+          _reMixN=RR.filter(function(r){return _reIsMix(_reRunDoc(r)||r._x||null)&&_reWhenOk(r)===1;}).length;
           const keep=RR.filter(_reFacetKeep(_runSt0,RR)).filter(_reRunSrcOk).filter(function(r){
             const ok=_reMonOk(r);if(!ok)_reMonHeld.runs++;return ok;});
           const runSt={key:'runs',
-            title:((_reSrc==='el')?'EDGE LOG RUNS':((_reSrc==='valid')?'AUTO-VALIDATE RUNS':'RUNS')),fam:'RUN',isLbl:'IN-SAMPLE',
+            title:((_reSrc==='el')?'EDGE LOG RUNS':((_reSrc==='valid')?(_reMixOnly?'MIXES':'AUTO-VALIDATE RUNS'):'RUNS')),fam:'RUN',isLbl:'IN-SAMPLE',
             // THE PARAGRAPH FOLLOWS THE CHIP. It is printed above the open table and is the
             //   collapsed header's hover, so on EDGE LOG RUNS it used to assert that every row
             //   "records its own validate block" - which is exactly the rows that chip throws
@@ -53131,7 +53143,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             sub:((_reSrc==='el')
               ? 'One row per run made through EDGELOG that is NOT an Auto-Validate job - a grid or a single run, and the gate bake-offs, which save no validate block of their own. '
                 +'A gate bake-off still measures its own in-sample and whole-run slices, so those columns read; the walk-forward and lockbox columns belong to the Auto-Validate split and dash here.'
-              : ((_reSrc==='valid')
+              : (_reMixOnly?'One row per saved test of several strategies together.':(_reSrc==='valid')
                 ? 'One row per Auto-Validate run in Past Runs - not a registry write-up, the runs themselves. '
                   +'Each one saved a validate block, which is what splits it into in-sample, walk-forward and lockbox - but in-sample Sharpe and Sortino are only known for books, so a run row can still sit off some axes.'
                 : 'One row per run in Past Runs, Auto-Validate jobs and plain EDGELOG runs together - not a registry write-up, the runs themselves. '
@@ -54599,9 +54611,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
            _reBtn('data-resrc="all"','ALL',_reSrc==='all','everything this board holds: what the chats ran for themselves, what was run through EDGELOG, and what was Auto-Validated. The marks keep them apart - a chat sweep draws dashed, a run solid - and a crowned run keeps its ring wherever it appears.',_TONE.rank)
            +_reBtn('data-resrc="chat"','CHAT SWEEPS',_reSrc==='chat','what a chat ran for itself: the preliminary searches written up in the registry, and the runs each lane or the Qwen Lab recorded through run_record. None of it went through EDGELOG, so none of it has been walk-forwarded or shown a lockbox by this app - they are ideas with measured numbers on them.',_TONE.rank)
            +_reBtn('data-resrc="el"','EDGE LOG RUNS',_reSrc==='el','runs made through EDGELOG that are NOT Auto-Validate runs - a grid or single job - plus any run a lane recorded as having run on the runner or the box. Real engine runs on real data, without the in-sample, walk-forward and lockbox split that Auto-Validate adds.',_TONE.rank)
-           +_reBtn('data-resrc="valid"','AUTO-VALIDATED',_reSrc==='valid'&&!_reAvOnly,'ONE ROW PER Auto-Validate run, each split into in-sample, walk-forward and lockbox. This is where a figure has been tested on years the search never saw, and it is every validated run, crowned or not - a crown is a mark a row carries, never a filter. For the candidates INSIDE those runs, pick ALL CANDIDATES.',_TONE.rank)
+           +_reBtn('data-resrc="valid"','AUTO-VALIDATED',_reSrc==='valid'&&!_reAvOnly&&!_reMixOnly,'ONE ROW PER Auto-Validate run, each split into in-sample, walk-forward and lockbox. This is where a figure has been tested on years the search never saw, and it is every validated run, crowned or not - a crown is a mark a row carries, never a filter. For the candidates INSIDE those runs, pick ALL CANDIDATES.',_TONE.rank)
            +_reBtn('data-resrc="av1"','AUTO-VALIDATED AV1',_reAvOnly==='AV1','the AUTO-VALIDATED runs of the first round only (AV1).',_TONE.rank)
            +_reBtn('data-resrc="av2"','AUTO-VALIDATED AV2',_reAvOnly==='AV2','the AUTO-VALIDATED runs of the second round only (AV2).',_TONE.rank)
+           +_reBtn('data-resrc="mix"','MIXES \u00b7 '+_reMixN,_reMixOnly,'tests of several strategies together. They are not Auto-Validate runs.',_TONE.rank)
            +_reBtn('data-resrc="cfg"','ALL CANDIDATES',_reSrc==='cfg','every configuration inside the Auto-Validate runs ticked below - the crown, the raw top-10 and the gate, tilt, keel and hybrid variants, coloured by family. One row per CANDIDATE, so a run contributes many rows here; it was labelled AUTO-VALIDATED, which read as one row per run.',_TONE.rank)
           ,_TONE.rank);
         // WHICH RUN the CONFIGS level reads. Only rendered on that level - on every other
@@ -54878,7 +54891,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                :(_reFamPick.indexOf(v)>=0)?((_reFamPick.length===1)?('drop '+_reEsc(window.famShow(v))+' - nothing picked, an empty board'):('drop '+_reEsc(window.famShow(v))+' (keep the rest of the pick)'))
                :('add '+_reEsc(window.famShow(v))+' to the pick'))
               +'. Shift-click: just '+_reEsc(window.famShow(v))+'. '+_reEsc(window.famShow(v))+': '+(_reFamCnt[v]||0)
-                +((_reSrc==='valid')?' Auto-Validate runs in Past Runs.'
+                +(_reMixOnly?' mixes in Past Runs.':(_reSrc==='valid')?' Auto-Validate runs in Past Runs.'
                  :(_reSrc==='el')?' rows on this chip: EDGELOG runs that are not Auto-Validate jobs, plus the runs a lane recorded on the runner or the box.'
                  :(_reSrc==='chat')?(' chat sweeps: write-ups in the registry plus the runs a lane or the Qwen Lab recorded for itself, across '+_reFamStudies(v)+' studies.')
                  :(_reSrc==='cfg')?(((_reFamCnt[v]||0)===1?' Auto-Validate run':' Auto-Validate runs')+' of this family in the time range - the runs whose configurations the table lists. The table holds every configuration of the runs ticked on RUNS, so it has more rows than this count.')
@@ -55012,8 +55025,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           cfg:'every 1E candidate inside the runs ticked below'};
         const _reLvlNote='<div style="font-size:8.5px;color:var(--text5);margin-top:8px;display:flex;align-items:center;gap:5px">'
           +'<b style="color:var(--text4)">'+_reSrcNm+'</b>'
-          +'<span>'+(_reLvlShort[_reSrc]||'')+'</span>'
-          +'<span title="'+_reEsc(String(_reSrcTx[_reSrc]||_reLvlShort[_reSrc]||'').replace(/<[^>]*>/g,''))
+          +'<span>'+(_reMixOnly?'tests of several strategies together':(_reLvlShort[_reSrc]||''))+'</span>'
+          +'<span title="'+_reEsc(String((_reMixOnly?'MIXES - tests of several strategies together. They are not Auto-Validate runs.':_reSrcTx[_reSrc])||_reLvlShort[_reSrc]||'').replace(/<[^>]*>/g,''))
           +'" style="cursor:help;color:var(--text4)">\u24d8</span></div>';
 
         // CONFIGS: what stands in for the chart while the run document is in flight, or
@@ -55547,7 +55560,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
 
         // TABLES on the left of the drag bar, CHART on its right. With the split off they
         //   simply stack, which is what a narrow window gets.
-        const _reSplitBar='<div data-resplitbar title="'+_reEsc('Drag left or right to give the tables more or less of the width. The size is remembered and survives a reload. Double-click to put it back to half.')+'" style="flex:0 0 14px;align-self:stretch;min-height:180px;padding-top:'+(_c2Exp?44:0)+'px;box-sizing:border-box;cursor:col-resize;display:flex;align-items:flex-start;justify-content:center;touch-action:none"><div style="position:sticky;top:46vh;width:5px;height:72px;border-radius:3px;background:var(--border2)"></div></div>';
+        const _reSplitBar='<div data-resplitbar title="'+_reEsc('Drag left or right to give the tables more or less of the width. The size is remembered and survives a reload. Double-click to put it back to half.')+'" style="flex:0 0 '+(_c2Exp?8:14)+'px;align-self:stretch;min-height:180px;padding-top:'+(_c2Exp?44:0)+'px;box-sizing:border-box;cursor:col-resize;display:flex;align-items:flex-start;justify-content:center;touch-action:none"><div style="position:sticky;top:46vh;width:5px;height:72px;border-radius:3px;background:var(--border2)"></div></div>';
         const _reSideBarDrag='<div data-residebar title="'+_reEsc('Drag left or right to set how wide the controls are. The width is remembered and survives a reload. Double-click to put it back.')+'" style="flex:0 0 11px;border-left:1px solid var(--border2);align-self:stretch;min-height:180px;cursor:col-resize;display:flex;align-items:flex-start;justify-content:center;touch-action:none"><div style="position:sticky;top:46vh;width:3px;height:56px;border-radius:2px;background:var(--border2)"></div></div>';
         // STACKED IS DRAGGABLE TOO (owner 2026-08-28: "need to be able to resize stuff when
         //   im in both horizontal and vertical split"). Side-by-side has always had a bar;
@@ -66105,7 +66118,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         if(window._rxHdRO)window._rxHdRO.disconnect();
         if(window.ResizeObserver){const hs=[].slice.call(root.querySelectorAll('.rx-hd1')),W=new Map();
           window._rxHdRO=new ResizeObserver(es=>{es.forEach(x=>W.set(x.target,x.contentRect.width));const v=[...W.values()].filter(x=>x>0);if(!v.length)return;const m=Math.min.apply(null,v);
-            hs.forEach(h=>{h.classList.toggle('rx-hd2',m<720);h.classList.toggle('rx-hd3',m<500);});});
+            hs.forEach(h=>{h.classList.toggle('rx-hd2',m<720);h.classList.toggle('rx-hd3',m<440);});});
           hs.forEach(h=>window._rxHdRO.observe(h));}
         if(reopen)open(reopen,true);else if(window._rxOpen)window._rxOpen=null;
       })();
