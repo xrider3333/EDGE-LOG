@@ -8948,6 +8948,100 @@
    ],
    "overall": 45,
    "summary": "You shorted MNQ 11 seconds after the open, after price had already dropped about 60 points, and closed 21 seconds later for 3.25 points. The direction was right, since price reached 27707.50 by 09:43, but holding for that meant sitting through a bounce to 27833.50. Waiting for the first candle to close and logging a stop and target would give you a clearer reason to enter and to stay in."
+  },
+  {
+   "sym": "MNQ",
+   "date": "2026-12-28",
+   "dir": "SHORT",
+   "key_time": true,
+   "interval": "1m",
+   "entry_time": "09:40",
+   "exit_time": "09:45",
+   "entry": 27982.75,
+   "exit": 27979.75,
+   "qty": 1,
+   "entry_ts": "09:40:06",
+   "exit_ts": "09:45:28",
+   "breakout_candle": "09:38",
+   "stop": 28034.5,
+   "setup": [
+    {
+     "label": "Trend / context",
+     "weight": 20,
+     "score": 16,
+     "note": "Price had fallen from a 28098.00 high at 09:30 to new session lows, and the 09:38 bar closed at 27981.25, under the 09:36 low of 27987.75."
+    },
+    {
+     "label": "Entry location",
+     "weight": 20,
+     "score": 11,
+     "note": "The 27982.75 short was within 5 points of the 27978.00 session low, about 115 points below the 09:30 high, so it sold an extended move rather than a bounce."
+    },
+    {
+     "label": "Risk definition",
+     "weight": 15,
+     "score": 10,
+     "note": "The 09:38 signal bar high of 28034.50 is a clear stop, but it sits 51.75 points from the entry."
+    },
+    {
+     "label": "R:R to a real level",
+     "weight": 10,
+     "score": 5,
+     "note": "The bars from 09:10 show no earlier support below the 27978.00 low to aim at, and the drop reached 27918.75, about 1.2 times the 51.75-point risk."
+    },
+    {
+     "label": "Setup match",
+     "weight": 15,
+     "score": 8,
+     "note": "No setup was tagged; the bars show a breakdown close at 27981.25 on the 09:38 bar with one pause bar before the entry."
+    },
+    {
+     "label": "Liquidity / volatility",
+     "weight": 10,
+     "score": 8,
+     "note": "Volume was heavy at about 10,000 contracts a minute, with wide bars such as the 53.50-point range at 09:38."
+    },
+    {
+     "label": "Time of day",
+     "weight": 10,
+     "score": 8,
+     "note": "The 09:40 entry came ten minutes after the open, when moves are large but reversals are quick."
+    }
+   ],
+   "exec": [
+    {
+     "label": "Entry timing",
+     "weight": 25,
+     "score": 18,
+     "note": "The fill at 27982.75 came one bar after the 09:38 breakdown close and within 2 points of it, and price broke to 27959.00 at 09:41."
+    },
+    {
+     "label": "Risk control / MAE",
+     "weight": 25,
+     "score": 19,
+     "note": "The 09:40 bar bounced to 28002.00, at most 19.25 points against the entry and well inside the 28034.50 stop."
+    },
+    {
+     "label": "Exit vs MFE",
+     "weight": 25,
+     "score": 7,
+     "note": "The exit at 27979.75 kept 3 of the 64 points available at the 27918.75 low, though the next 15 minutes only reached 27958.00 before climbing above 28030."
+    },
+    {
+     "label": "Sizing",
+     "weight": 15,
+     "score": 13,
+     "note": "One MNQ contract kept the risk to the 28034.50 stop at about $104."
+    },
+    {
+     "label": "Plan adherence",
+     "weight": 10,
+     "score": 5,
+     "note": "No setup, notes or target were logged, so the 27979.75 exit cannot be checked against a plan."
+    }
+   ],
+   "overall": 64,
+   "summary": "You shorted a real breakdown to new session lows, and price fell 64 points in your favor within four minutes. You then gave nearly all of it back and closed for 3 points when the 09:45 bar snapped higher. Getting out there was still right, because price was above 28030 by 09:53, but taking profit or trailing the stop during the 09:43 flush would have kept far more."
   }
  ],
  "na": [
