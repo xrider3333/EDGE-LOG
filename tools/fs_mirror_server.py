@@ -137,29 +137,63 @@ def _skip_paths():
         return set()
 
 
+APPLY_BATCH, APPLY_SEC = 40, 0.5
+
+
+def _live_status(con, coll):
+    """Ids of the stored jobs still marked queued / running / paused. SQLite reads the one field; only
+    a doc it cannot read as JSON (a NaN in it) is unpacked in Python. No write lock."""
+    marks, out = ",".join("?" * len(BT_LIVE)), []
+    for r in con.execute(
+            "SELECT id, ok FROM (SELECT id, json_valid(data) ok, CASE WHEN json_valid(data) THEN "
+            "json_extract(data,'$.status') END st FROM docs WHERE coll=?) WHERE NOT ok OR st IN (%s)" % marks,
+            [coll] + BT_LIVE).fetchall():
+        if not r["ok"]:
+            d = fs_mirror.get(con, coll + "/" + r["id"]) or {}
+            if d.get("status") not in BT_LIVE:
+                continue
+        out.append(r["id"])
+    return out
+
+
 def apply_live(con, coll, mode, docs, changes, first, skip=(), fetch=None):
     """Store one listener snapshot. docs = the ids of every doc in it, changes =
     [(kind, id, data, update_time)] with kind ADDED / MODIFIED / REMOVED. Returns docs changed."""
     now, n, gone = time.time(), 0, []
-    dirty = {r["path"] for r in con.execute("SELECT path FROM docs WHERE coll=? AND dirty=1", (coll,))}
-    with con:
-        fs_mirror.begin(con)
-        for kind, did, data, ut in changes:
-            p = coll + "/" + did
-            if p in dirty or p in skip:
-                continue
-            if kind == "REMOVED":
-                if mode == "full":
-                    if con.execute("DELETE FROM docs WHERE path=?", (p,)).rowcount:
-                        fs_mirror._note(con, p, "delete")
-                        n += 1
-                elif mode == "status":
-                    gone.append(did)
-                continue
-            n += 1 if fs_mirror._upsert(con, p, data, pulled_at=now, update_time=ut) else 0
-        if first:
-            seen = {coll + "/" + d for d in docs}
-            if mode == "full":
+    # Everything slow happens BEFORE the write lock: the docs' text here, the job statuses in
+    # _live_status(). The lock is then taken for APPLY_BATCH docs or APPLY_SEC at a time (board 417:
+    # the first `backtests` snapshot after a restart held it 288 s and no other program could write).
+    todo = [(kind, did, None if kind == "REMOVED" else fs_mirror._dumps(data), ut)
+            for kind, did, data, ut in changes if coll + "/" + did not in skip]
+    i = 0
+    while i < len(todo):
+        with con:
+            fs_mirror.begin(con)
+            t0, j = time.time(), i
+            while j < len(todo) and j - i < APPLY_BATCH and time.time() - t0 < APPLY_SEC:
+                kind, did, blob, ut = todo[j]
+                j += 1
+                p = coll + "/" + did
+                r = con.execute("SELECT dirty FROM docs WHERE path=?", (p,)).fetchone()
+                if r and r["dirty"]:             # a change made here waits for its push: it wins
+                    continue
+                if kind == "REMOVED":
+                    if mode == "full":
+                        if con.execute("DELETE FROM docs WHERE path=?", (p,)).rowcount:
+                            fs_mirror._note(con, p, "delete")
+                            n += 1
+                    elif mode == "status":
+                        gone.append(did)
+                    continue
+                n += 1 if fs_mirror._upsert(con, p, None, pulled_at=now, update_time=ut, blob=blob) else 0
+        i = j
+    if first:
+        seen = {coll + "/" + d for d in docs}
+        if mode == "status":
+            gone += [d for d in _live_status(con, coll) if coll + "/" + d not in seen]
+        elif mode == "full":
+            with con:
+                fs_mirror.begin(con)
                 for r in con.execute("SELECT path FROM docs WHERE coll=? AND dirty=0", (coll,)).fetchall():
                     if r["path"] not in seen and r["path"] not in skip:
                         con.execute("DELETE FROM docs WHERE path=?", (r["path"],))
@@ -167,12 +201,6 @@ def apply_live(con, coll, mode, docs, changes, first, skip=(), fetch=None):
                         n += 1
                 con.execute("INSERT OR REPLACE INTO pulls(coll,at,n,mode,cursor) VALUES(?,?,?,?,NULL)",
                             (coll, now, len(docs), "live"))
-            elif mode == "status":
-                for r in con.execute("SELECT id, data FROM docs WHERE coll=?", (coll,)).fetchall():
-                    if (coll + "/" + r["id"]) in seen or '"status"' not in r["data"]:
-                        continue
-                    if (json.loads(r["data"]) or {}).get("status") in BT_LIVE:
-                        gone.append(r["id"])
     for did in gone:                    # left the live query: store what it became
         if not fetch:
             break

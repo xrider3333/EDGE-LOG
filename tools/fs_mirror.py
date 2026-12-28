@@ -51,7 +51,9 @@ import json
 import os
 import sqlite3
 import sys
+import threading
 import time
+import weakref
 
 UID = "IO0K35JpLIcH9YK4C0pMNYUzZOM2"
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -220,11 +222,190 @@ _MIGRATED = set()                            # store files this process has chec
 LAST_MIGRATION = {}                          # {path, built, errors, sec} of the last check (the store logs it)
 
 
+# WHO HOLDS THE WRITE LOCK (board 417, 2026-12-28). SQLite has ONE writer at a time. On 12-28 the
+# restarted runner took the lock and only then unpacked 167 MB of job docs: no write from 14:23:39 to
+# 14:28:27, and nothing said who it was. Every connection of connect() is now watched by one small
+# thread in its own process:
+#   open over HOLD_NOTE s   -> writer_hold.json beside the store: program, pid, since, the code line
+#   open over HOLD_LIMIT s  -> taken back (rollback); the owner's next statement or commit raises
+#                              WriteLockLost, so nothing half-done is ever stored
+# and a write that waits over WAIT_NOTE s writes the holder's name to lock_waits.log (begin()).
+HOLD_NOTE, HOLD_LIMIT, WAIT_NOTE = 3.0, 10.0, 5.0
+_WATCH = {"cons": weakref.WeakSet(), "thread": None}
+_WATCH_LOCK = threading.Lock()
+
+
+class WriteLockLost(sqlite3.OperationalError):
+    """This program held the store's write lock too long; its open write was undone."""
+
+
+class _Con(sqlite3.Connection):
+    epoch = 0                                # +1 at every commit / rollback: a new write is a new hold
+    lost = False
+    hold_limit = -1.0                        # -1 = HOLD_LIMIT; None = no limit (a private copy)
+    store = owner = None
+
+    def _check(self):
+        if self.lost:
+            raise WriteLockLost("database write lock held over %.0f s: this write was undone" % HOLD_LIMIT)
+
+    def execute(self, *a):
+        self._check()
+        return super().execute(*a)
+
+    def executemany(self, *a):
+        self._check()
+        return super().executemany(*a)
+
+    def rollback(self):
+        self.epoch += 1
+        super().rollback()
+        self.lost = False
+
+    def commit(self):
+        if self.lost:
+            self.rollback()
+            raise WriteLockLost("database write lock held over %.0f s: this write was undone" % HOLD_LIMIT)
+        self.epoch += 1
+        super().commit()
+
+    def __exit__(self, et, ev, tb):
+        if et is None:
+            self.commit()
+        else:
+            self.rollback()
+        return False
+
+
+def _hold_file(store):
+    return os.path.join(os.path.dirname(os.path.abspath(store)), "writer_hold.json")
+
+
+def _program():
+    a = [os.path.basename(x) if i == 0 else x for i, x in enumerate(sys.argv[:4])]
+    return " ".join(a)[:160] or "python"
+
+
+def _code_line(tid):
+    """The deepest lines of our own code the thread is in right now."""
+    f, out = sys._current_frames().get(tid), []
+    while f is not None and len(out) < 4:
+        fn = f.f_code.co_filename
+        if "site-packages" not in fn and os.sep + "Lib" + os.sep not in fn:
+            out.append("%s:%d %s" % (os.path.basename(fn), f.f_lineno, f.f_code.co_name))
+        f = f.f_back
+    return " < ".join(out)
+
+
+def _log_wait(store, line):
+    try:
+        p = os.path.join(os.path.dirname(os.path.abspath(store)), "lock_waits.log")
+        if os.path.exists(p) and os.path.getsize(p) > 1000000:
+            os.replace(p, p + ".1")
+        with open(p, "a", encoding="utf-8") as f:
+            f.write("%s %s\n" % (datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"), line))
+    except OSError:
+        pass
+
+
+def _watch_step(seen, now=None):
+    """One look at every open connection. seen: {id(con): [epoch, first seen in a write, noted, taken, store]}"""
+    now, live = now or time.monotonic(), set()
+    for con in list(_WATCH["cons"]):
+        k = id(con)
+        try:
+            if not con.in_transaction:
+                raise ValueError
+        except Exception:                    # no write open, or closed
+            h = seen.pop(k, None)
+            if h and h[2]:
+                _hold_done(h[4], now - h[1])
+            continue
+        live.add(k)
+        h = seen.get(k)
+        if h is None or h[0] != con.epoch:
+            if h and h[2]:
+                _hold_done(h[4], now - h[1])
+            seen[k] = [con.epoch, now, False, False, con.store]
+            continue
+        held = now - h[1]
+        if held > HOLD_NOTE:                 # written anew each look: an old note = its program is gone
+            h[2] = True
+            try:
+                with open(_hold_file(con.store), "w", encoding="utf-8") as f:
+                    json.dump({"pid": os.getpid(), "program": _program(), "since": time.time() - held,
+                               "where": _code_line(con.owner)}, f)
+            except OSError:
+                pass
+        limit = HOLD_LIMIT if con.hold_limit == -1.0 else con.hold_limit
+        if limit is not None and held > limit and not h[3]:
+            h[3] = True
+            _log_wait(con.store, "TAKEN BACK after %.0f s from pid %d (%s) at %s" % (held, os.getpid(), _program(), _code_line(con.owner)))
+            con.lost = True                  # first the mark, then the undo: the owner cannot write on
+            try:
+                sqlite3.Connection.rollback(con)
+            except sqlite3.Error as e:
+                _log_wait(con.store, "  could not undo it: %s" % e)
+    for k in [k for k in seen if k not in live]:
+        h = seen.pop(k)
+        if h[2]:                             # the connection went away with its write
+            _hold_done(h[4], now - h[1])
+
+
+def _hold_done(store, held):
+    _log_wait(store, "held %.0f s by pid %d (%s)" % (held, os.getpid(), _program()))
+    try:
+        os.remove(_hold_file(store))
+    except OSError:
+        pass
+
+
+def _watch_loop():
+    seen, idle, told = {}, 0, False
+    while True:
+        time.sleep(0.5)
+        try:
+            _watch_step(seen)
+        except Exception as e:           # never silent: a dead watch is no watch
+            if not told:
+                told = True
+                _log_wait(db_path(), "the write watch failed: %s: %s" % (type(e).__name__, e))
+        with _WATCH_LOCK:
+            idle = 0 if len(_WATCH["cons"]) else idle + 1
+            if idle > 10:                    # nothing open for 5 s: the next connect() starts it again
+                _WATCH["thread"] = None
+                return
+
+
+def _watch(con, store):
+    con.store, con.owner = store, threading.get_ident()
+    with _WATCH_LOCK:
+        _WATCH["cons"].add(con)
+        if _WATCH["thread"] is None:
+            _WATCH["thread"] = threading.Thread(target=_watch_loop, name="store-write-watch", daemon=True)
+            _WATCH["thread"].start()
+
+
+def holder(store=None):
+    """One line about who holds the write lock, from the holder's own note."""
+    p = _hold_file(store or db_path())
+    try:
+        if time.time() - os.path.getmtime(p) > 30:
+            raise ValueError("left over")
+        with open(p, encoding="utf-8") as f:
+            h = json.load(f)
+        return "%s, pid %s, for %.0f s, at %s" % (h["program"], h["pid"], time.time() - h["since"], h["where"] or "?")
+    except (OSError, ValueError, KeyError):
+        return "a program that did not open the store through fs_mirror.connect()"
+
+
 def connect(path=None):
     p = path or db_path()
     if p != ":memory:":
         os.makedirs(os.path.dirname(os.path.abspath(p)), exist_ok=True)
-    con = sqlite3.connect(p, timeout=30)
+    # check_same_thread=False: only the watch thread uses it, to undo a write held too long.
+    # IMMEDIATE: a write that begins by itself waits for the lock BEFORE it counts as open.
+    con = sqlite3.connect(p, timeout=30, factory=_Con, check_same_thread=False, isolation_level="IMMEDIATE")
     con.row_factory = sqlite3.Row
     con.execute("PRAGMA journal_mode=WAL")
     con.executescript(SCHEMA)
@@ -233,6 +414,8 @@ def connect(path=None):
         t0 = time.time()
         built, errors = ensure_indexes(con)
         LAST_MIGRATION.update(path=p, built=built, errors=errors, sec=round(time.time() - t0, 2))
+    if p != ":memory:":
+        _watch(con, p)
     return con
 
 
@@ -504,6 +687,7 @@ def changes_since(con, seq=0, limit=500):
 
 def trim_changes(con):
     with con:
+        begin(con)
         con.execute("DELETE FROM changes WHERE seq <= (SELECT MAX(seq) FROM changes) - ?", (CHANGES_KEEP,))
 
 
@@ -512,14 +696,38 @@ def begin(con):
     INSERT. A write block that reads first and writes second otherwise fails at once with
     'database is locked' whenever another connection committed in between - and with the runner,
     its workers and the live feed all writing, that is not rare."""
-    if not con.in_transaction:
+    if con.in_transaction:
+        return
+    if not isinstance(con, _Con) or not con.store:
         con.execute("BEGIN IMMEDIATE")
+        return
+    t0 = time.time()
+    try:
+        con.execute("PRAGMA busy_timeout=%d" % int(WAIT_NOTE * 1000))
+        con.execute("BEGIN IMMEDIATE")
+        return
+    except sqlite3.OperationalError as e:
+        if "locked" not in str(e) or isinstance(e, WriteLockLost):
+            raise
+        who = holder(con.store)
+        _log_wait(con.store, "pid %d (%s) waits over %.0f s to write; held by: %s" % (os.getpid(), _program(), WAIT_NOTE, who))
+    finally:
+        if not con.lost:
+            con.execute("PRAGMA busy_timeout=30000")
+    con.execute("PRAGMA busy_timeout=25000")
+    try:
+        con.execute("BEGIN IMMEDIATE")
+        _log_wait(con.store, "pid %d got the lock after %.0f s" % (os.getpid(), time.time() - t0))
+    finally:
+        if not con.lost:
+            con.execute("PRAGMA busy_timeout=30000")
 
 
-def _upsert(con, p, data, pulled_at=None, update_time=None):
-    """Store one doc; add a change-feed row only when its content really changed. Returns changed."""
+def _upsert(con, p, data, pulled_at=None, update_time=None, blob=None):
+    """Store one doc; add a change-feed row only when its content really changed. Returns changed.
+    blob = the doc's text when the caller made it before taking the write lock."""
     segs = p.split("/")
-    blob = _dumps(data)
+    blob = _dumps(data) if blob is None else blob
     old = con.execute("SELECT data FROM docs WHERE path=?", (p,)).fetchone()
     con.execute("INSERT INTO docs(path,coll,id,data,update_time,pulled_at,dirty) VALUES(?,?,?,?,?,?,0) "
                 "ON CONFLICT(path) DO UPDATE SET data=excluded.data, pulled_at=excluded.pulled_at,"
@@ -611,6 +819,7 @@ def fp_fresh(con, path, fp, max_age_sec=86400.0):
 def fp_store(con, items):
     now = time.time()
     with con:
+        begin(con)
         con.executemany("INSERT OR REPLACE INTO fps(path,fp,at) VALUES(?,?,?)", [(p, f, now) for p, f in items])
 
 
@@ -627,6 +836,7 @@ def put(con, path, data, sender, merge=True):
     data = enc(data)
     segs = p.split("/")
     with con:
+        begin(con)                               # read and write as one step: no other write in between
         old = get(con, p)
         new = deep_merge(old, data) if (merge and old) else data
         if len(_dumps(new).encode("utf-8")) > 1000000:
@@ -782,6 +992,7 @@ def record(path, data):
         con = connect()
         try:
             with con:
+                begin(con)
                 _upsert(con, p, enc(data))
         finally:
             con.close()
@@ -922,7 +1133,7 @@ def pull(con, db, colls=None, full=False, max_reads=MAX_READS, log=print):
                 with con:
                     begin(con)
                     for bp, bd, but in buf:
-                        _upsert(con, bp, bd, pulled_at=now, update_time=but)
+                        _upsert(con, bp, None, pulled_at=now, update_time=but, blob=bd)
                 del buf[:]
 
         for snap in _paged(q, mode):
@@ -939,7 +1150,7 @@ def pull(con, db, colls=None, full=False, max_reads=MAX_READS, log=print):
             if p in dirty:
                 continue                        # unpushed local change wins until it is pushed
             ut = getattr(snap, "update_time", None)
-            buf.append((p, d, ut.isoformat() if ut else None))
+            buf.append((p, _dumps(d), ut.isoformat() if ut else None))
             if len(buf) >= 40:
                 flush()
         flush()
@@ -989,6 +1200,7 @@ def push(con, db, max_writes=MAX_WRITES, dry=False, log=print):
         batch.commit()
         now = time.time()
         with con:
+            begin(con)
             for p, _op, _d, ids in chunk:
                 con.executemany("UPDATE outbox SET pushed_at=? WHERE id=?", [(now, j) for j in ids])
                 con.execute("UPDATE docs SET dirty=0 WHERE path=? AND NOT EXISTS "

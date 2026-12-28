@@ -55,6 +55,7 @@ def open_rw():
     os.makedirs(COPY, exist_ok=True)
     con = fs_mirror.connect(db_path())
     con.isolation_level = None
+    con.hold_limit = None                        # a private copy with one writer: a full fill takes its time
     con.execute("PRAGMA synchronous=NORMAL")
     con.execute("CREATE TABLE IF NOT EXISTS copy_state(k TEXT PRIMARY KEY, v TEXT NOT NULL)")
     return con
