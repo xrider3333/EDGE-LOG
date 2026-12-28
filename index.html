@@ -2912,6 +2912,7 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 [data-rexp] .rx-tilehd.rx-hdw{flex-wrap:wrap!important;overflow:visible}
 /* the strip may be as wide as its header less the TABLES caption (36 px + 14 px gap): it wraps inside itself, so one line stays exactly as it was */
 [data-rexp] .rx-tcw>.rx-tblctl{flex-wrap:wrap!important;overflow:visible;max-width:calc(100% - 50px)}
+@media (min-width:900px) and (max-width:1240px){[data-rexp] .rx-tilehd:not(.rx-tcw)>.rx-tblctl:not(.rx-cht){flex:0 1 auto!important;flex-wrap:wrap!important;max-width:calc(100% - 50px)}}
 [data-rexp] .rx-tcw>.lbl{align-self:flex-start;margin-top:2px}
 html.rx-fit0 [data-rexp="1"] [data-rescroll]{visibility:hidden}
 /* owner 12-25 "apply the same changes to the scatter plot selectors": the chart card's strip is the table's strip; it wraps between the caption and the expand button */
@@ -3087,7 +3088,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.20';
+const VERSION='99.21';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3108,6 +3109,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'99.21',date:'2026-12-27',notes:['EXPLORE: a chat test opens its details also after you scroll down to it; until now only the first rows answered a click.','EXPLORE: with all 4,200 chat tests loaded a click redraws about a third faster.','EXPLORE: in a narrow window the controls over the table take a second line, none is cut off.']},
 {v:'99.19',date:'2026-12-27',notes:['BOOKS: the four older rows are named by their strategies and run numbers (BOOK: ORB #234 AV1 + ENGU-Q #226 AV1) instead of BLEND and ENGU-Q ETH.']},
 {v:'99.14',date:'2026-12-27',notes:['EXPLORE and BOOKS: the run range in the bar ends at the highest run number again (#617), not at the second side of an older run.']},
 {v:'99.10',date:'2026-12-27',notes:['COMPARE: feature board, RUNBOARD verdicts and hovers use the current run numbers and strategy names. The loaded-runs range names the real oldest run.','RUN PAGE: the borrowed-landscape link and the model table show plain names.']},
@@ -6587,7 +6589,13 @@ window.recFam=function(d){const s=String((d&&d.strategy)||''),k=_famText(String(
   if(k==='HUNT')return 'ONE-OFF IDEA';if(k!=='MISC')return k||'ONE-OFF IDEA';
   const m=/MISC_[A-Z0-9]+/i.exec(s),x=m&&window.miscName(m[0]);if(x)return x.fam;if(m&&/EODREV/i.test(m[0]))return 'PICK6';
   return /^ZN ?(cal|month|flow)/i.test(s)?'CALENDAR':/PIVOT_BREAK/i.test(s)?'PIVOT BREAK':/treasury auction/i.test(s)?'BOND AUCTION':'ONE-OFF IDEA';};
-window.recName=function(s,file){return runText(_famText(String(s==null?'':s).replace(/ *-> */g,' to ').replace(/>= */g,'at least ').replace(/<= */g,'at most ').replace(/> */g,'over ').replace(/< */g,'under ').replace(/&/g,'and').replace(/^MISC (?=#)/,()=>window.recFam({family:'MISC',strategy:s})+' ').replace(/\b[A-Za-z][A-Za-z0-9-]*(?:_[A-Za-z0-9]+)+(?:\.py\b)?/g,w=>{const t=w.replace(/\.py$/i,''),r=/^([A-Z-]+)_(\d{3})$/.exec(t),v=/_(\d+)_(\d+)(?:_|$)/.exec(t);let n;
+// (speed 12-27) A TEXT IS PUT INTO THE SITE'S WORDS ONCE. 4,200 record names and the notes under the table went through every rule on each redraw. The kept
+//   words go when the runs, their index or the as-if legs change, and after a minute
+window._txtOnce=function(k,f){let C=window._txtC;const H=runHistory||null,N=H?H.length:0,X=window._runsIdx||null,A=window._bookAsif||null,F=window._runFull||null,Q=(window._runFullOrder||[]).length,t=Date.now();
+  if(!C||C.H!==H||C.N!==N||C.X!==X||C.A!==A||C.F!==F||C.Q!==Q||t-C.t>60000)C=window._txtC={H:H,N:N,X:X,A:A,F:F,Q:Q,t:t,m:new Map()};
+  let v=C.m.get(k);if(v===undefined){v=f();C.m.set(k,v);}return v;};
+window.recName=function(s,file){return window._txtOnce('r'+(file?1:0)+String(s==null?'':s),()=>window._recName0(s,file));};
+window._recName0=function(s,file){return runText(_famText(String(s==null?'':s).replace(/ *-> */g,' to ').replace(/>= */g,'at least ').replace(/<= */g,'at most ').replace(/> */g,'over ').replace(/< */g,'under ').replace(/&/g,'and').replace(/^MISC (?=#)/,()=>window.recFam({family:'MISC',strategy:s})+' ').replace(/\b[A-Za-z][A-Za-z0-9-]*(?:_[A-Za-z0-9]+)+(?:\.py\b)?/g,w=>{const t=w.replace(/\.py$/i,''),r=/^([A-Z-]+)_(\d{3})$/.exec(t),v=/_(\d+)_(\d+)(?:_|$)/.exec(t);let n;
   return r?(r[1]+' #'+r[2]):(v&&file&&(n=file(t)))?(/\d\.\d/.test(n)?n:n+' '+v[1]+'.'+v[2]):(n=window.miscName(t))?(n.mem||n.fam):t.replace(/_/g,' ');}).replace(/\.py\b/g,'')
   .replace(/^w\d+ (?:r\d+ )?/,'').replace(/ - book-40 seat OPUS\w+| = OPUS\w+ seat| \(OPUS\w+\)| OPUS\w+(?= \()/g,'').replace(/\b(NOISE|ORB|DISC|TTM)(\d{3})\b/g,'$1 #$2')));};
 // a file whose name and version the shown name already carries: lists print the name, the file stands in the tooltip
@@ -6913,7 +6921,8 @@ window.legText=function(t){let s=String(t==null?'':t);if(!s)return '';
   return window.plainBook(runText(s).replace(/\b(AV[12]) #(\d{3})\b(?!\.\d| AV)/g,'#$2 $1').replace(/\b[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*\b/g,w=>(/_|\d{3}/.test(w)&&w!=='ORB'?leg(w):null)||w.replace(/_/g,' '))
     .replace(/\bENGUQ\b/g,'ENGU-Q').replace(/\b(?:NQ|ETF)DIP\b/g,'DIP'));};
 // a study's write-up or a run's note: as legText, and a file named without its ending reads as its strategy too
-window.noteText=t=>window.legText(String(t==null?'':t).replace(/\b[A-Z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*_\d+_\d+(?:_[A-Za-z0-9]+)*\b(?!\.py)/g,f=>window.stratScreen(f+'.py')).replace(/\bMANAGER #(?=\d)/g,'MANAGER order '))
+window.noteText=t=>window._txtOnce('n'+String(t==null?'':t),()=>window._noteText0(t));
+window._noteText0=t=>window.legText(String(t==null?'':t).replace(/\b[A-Z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*_\d+_\d+(?:_[A-Za-z0-9]+)*\b(?!\.py)/g,f=>window.stratScreen(f+'.py')).replace(/\bMANAGER #(?=\d)/g,'MANAGER order '))
   .replace(/(?:\b[\w-]+\/)*\b([A-Za-z][\w-]*)\.(?:md|csv)\b/g,(m,b)=>'the '+b.replace(/[_-]/g,' ')+' file');
 // a leg's set as a fact of its row: the number its name carries, never the leg table's old row number. t = the words, h = the hover
 window.legSet=function(run,cell,variant,how){const R='run #'+runShown(run),v=String(variant||'raw');
@@ -49400,7 +49409,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             +'A record stores no prereg or results PATH - there is no such field on any of them - so the LEDGER ROW and the COMMIT above are its provenance. '
             +(noRun?'And there is no run report to open: this row was measured by a lane script, not by an Auto-Validate run, so nothing was pinned and nothing was filed as a run.':'')
             +'</div>');
-          return '<tr data-rerecdet="'+E(_reRecDetKey(rw))+'" style="display:none">'
+          return '<tr data-rerecdet="'+E(_reRecDetKey(rw))+'" style="display:table-row">'
             +'<td colspan="40" style="padding:9px 12px 11px;background:var(--bg2);border-bottom:1px solid var(--border2)">'
             +'<div style="color:var(--text5);font-size:9px;letter-spacing:.6px;padding-bottom:6px">'+E(head)+'</div>'
             +L.join('')+'</td></tr>';};
@@ -50795,6 +50804,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           // A LANE / LAB ROW IS CLICKABLE TOO (#190.2). A run row opens its report; a record row
           //   opens the DETAILS card below it, because the alternative is a row that answers nothing.
           const _recOpen=(!runs.length&&rw._rec)?(' data-rerecopen="'+_reEsc(_reRecDetKey(rw))+'"'):'';
+          // (speed 12-27) THE CARD IS MADE WHEN THE ROW IS CLICKED: it was written, hidden, under each of the 60 rows on every redraw - half of the table's boxes
+          if(_recOpen)(window._reDetOf=window._reDetOf||new Map()).set(_reRecDetKey(rw),()=>_reRecDetRow(st,rw));
           return '<tr data-rerow="'+st.key+':'+rw.n+'"'+(runs.length?(' data-rank-run="'+runs[0]+'"'):'')+_recOpen
             +(bg?(' title="'+_reEsc(_reBgWhy[rw.tone]||'')+'"'):'')
             +' style="'+((runs.length||_recOpen)?'cursor:pointer;':'')+((_reFlGrey&&!(typeof augurSub!=='undefined'&&augurSub==='cmp2'))?'opacity:0.5;':'')+(bg?('background:'+bg):'')+'">'
@@ -50857,7 +50868,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             +td('<span title="'+_reEsc(_reToneNm[rw.tone]+' — drawn on the chart as a '+_reToneMk[rw.tone])+'" style="cursor:help">'+mk+'</span>'+(once?('<span data-rename="'+_reEsc(_famText(rw.name))+'" title="'+_reEsc(_famText(rw.name)+' \u00b7 '+rw.n+' is the permanent row handle'+_reFlags.map(fl=>' \u00b7 \u26a0 '+fl.txt).join(''))+'" style="color:var(--text3);font-variant-numeric:tabular-nums;cursor:help">'+rw.n+'</span>')
                 :('<b style="color:var(--text)">'+_reEsc(_famText(rw.name))+'</b><span title="permanent row handle" style="color:var(--text5);font-size:8px;margin-left:4px">'+rw.n+'</span>'))+(((showSt||_reSplitRun)&&!one)?_reRunChip(rw):'')+(one?'':_reFamTag(st,rw))+_reLiveInline(rw)+_reLevChipOf(st,rw)+_reFlagChips(_reFlags)
               +((showSt&&!(once&&/^CONFIGS OF RUN/i.test(_famText(st.title))))?('<span title="'+_reEsc('Researched in the study: '+window.studyName(st.title)+'. In ONE TABLE view the studies are pooled, so each row says where it came from.')+'" style="font-size:7px;letter-spacing:.4px;padding:1px 4px;border-radius:4px;margin-left:5px;color:var(--text5);border:1px solid var(--border2);cursor:help">'+_reEsc((_famText(st.title).length>24)?(window.studyName(st.title).slice(0,23)+'…'):window.studyName(st.title))+'</span>'):''),'left')+'</tr>'
-            +(_recOpen?_reRecDetRow(st,rw):'');};
+            +'';};
         // ═══ THE ONE SCATTER ═══
         //  Owner ask, 2026-08-19: "this was originally supposed to be one scatter plot and it
         //  just got blown up with every claude session and their respective strategies putting
@@ -51826,7 +51837,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               if(lv==='crown'||lv==='both')ring+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+(sz+3.2).toFixed(1)+'" fill="none" stroke="var(--text)" stroke-width="1.1" opacity="'+(dim?0.22:0.62)+'"/>';
               if(lv==='paper'||lv==='both')ring+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+(sz+5.6).toFixed(1)+'" fill="none" stroke="var(--green)" stroke-width="1.6" stroke-dasharray="3,3" opacity="'+(dim?0.25:0.9)+'"/>';
               g+='<g data-repoint="'+st.key+':'+r.n+'" data-rehide="'+_reEsc(_reHideKey(st,r))+'" style="cursor:pointer">'
-                +'<circle class="rehl" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+((pts.length>250)?7:(sz+8)).toFixed(1)+'" fill="none" stroke="var(--text)" stroke-width="2" opacity="0"/>'
+                +(pts.length>250?'':'<circle class="rehl" cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+(sz+8).toFixed(1)+'" fill="none" stroke="var(--text)" stroke-width="2" opacity="0"/>')   // a full chart: _reHlOf makes it when the dot is lit
                 +'<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+((pts.length>250)?6:(sz+9)).toFixed(1)+'" fill="transparent"/>'
                 +ring
                 // PLAIN SMALL DOTS ON A DENSE CHART (owner 2026-08-30: "make them small dots,
@@ -66747,6 +66758,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const f=window._reTips&&window._reTips.get(g.getAttribute('data-repoint'));if(!f)return;
           const t=document.createElementNS('http://www.w3.org/2000/svg','title');t.setAttribute('data-relate','1');t.textContent=f();g.appendChild(t);};
         window._reQuiet=function(fn){const mo=window._reMO;if(mo)mo.takeRecords().forEach(r=>window._reMOr.push(r.target));try{fn();}finally{if(mo&&mo===window._reMO)mo.takeRecords();}};
+        window._reHlOf=function(g,on){let h=g.querySelector('.rehl');const c=(h||!on)?null:g.querySelector('circle');if(!c)return h;
+          h=c.cloneNode(false);[['class','rehl'],['r','7'],['fill','none'],['stroke','var(--text)'],['stroke-width','2'],['opacity','0']].forEach(a=>h.setAttribute(a[0],a[1]));
+          g.insertBefore(h,g.firstChild);return h;};
         window._reSetHL=function(k,on){window._reQuiet(function(){window._reSetHL0(k,on);});};
         window._reSetHL0=function(k,on){
           // (owner 2026-10-09, scroll lag) a row the pointer leaves that was never lit has nothing to put back
@@ -66754,7 +66768,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           if(on)window._reHLLit.add(k);else window._reHLLit.delete(k);
           const HL='color-mix(in srgb,var(--text) 16%,transparent)';
           document.querySelectorAll('[data-repoint="'+CSS.escape(k)+'"]').forEach(function(p){
-            const h=p.querySelector('.rehl');if(h)h.setAttribute('opacity',on?'1':'0');window._reTipFill(p,on);});
+            const h=window._reHlOf(p,on);if(h)h.setAttribute('opacity',on?'1':'0');window._reTipFill(p,on);});
           // ITS OWN CURVE, on the P&L chart under the scatter. These are ATTRIBUTES, not a class:
           //   the path carries stroke-opacity and stroke-width as attributes, and an attribute beats
           //   a stylesheet rule on the same element, so a class-based raise would have done nothing.
@@ -66791,7 +66805,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const box=document.querySelector('[data-rechartbox]');
           const NS='http://www.w3.org/2000/svg';
           const gs=document.querySelectorAll('[data-repoint="'+CSS.escape(k)+'"]');
-          gs.forEach(function(g){const svg=g.ownerSVGElement;const hl=g.querySelector('.rehl');
+          gs.forEach(function(g){const svg=g.ownerSVGElement;const hl=window._reHlOf(g,on);
             if(on){
               if(svg&&svg.lastChild!==g)window._reLift(g,svg);
               g.setAttribute('data-respotme','1');if(svg)svg.setAttribute('data-respot','1');
@@ -67170,6 +67184,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           if(window._rxColApply){const _t=root.closest?root.closest('table[data-retbl]'):null;window._rxColApply(_t||undefined);}
           root.querySelectorAll('tr[data-rerow]').forEach(t=>{const k=t.getAttribute('data-rerow');
             if(t.hasAttribute('data-rank-run'))t.onclick=(e)=>{_rankOpenRun(t.dataset.rankRun,e);};   // a kept row gets this redraw's handler
+            // a record row opens its details card, also a row that scrolled into the table after the redraw (it had no click before 12-27)
+            if(t.hasAttribute('data-rerecopen'))t.onclick=(e)=>{if(e&&e.stopPropagation)e.stopPropagation();const q=t.getAttribute('data-rerecopen'),x=t.nextElementSibling;
+              if(x&&x.getAttribute('data-rerecdet')===q){x.remove();t.setAttribute('data-rerecopened','0');return;}
+              const f=window._reDetOf&&window._reDetOf.get(q),h=f?f():'';if(!h)return;t.insertAdjacentHTML('afterend',h);t.setAttribute('data-rerecopened','1');};
             if(t._reWired)return;t._reWired=1;
             // A ROW SLIDING UNDER A STILL POINTER lights by itself (stylesheet), its dot waits until the board rests (owner 2026-10-09: scroll lag)
             t.addEventListener('mouseenter',e=>{if(e&&e.isTrusted)window._reRowRest(t,k);else window._reSetHL(k,true);});
@@ -67291,14 +67309,6 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       // A LANE / LAB ROW OPENS ITS DETAILS CARD (#190.2, owner 11-07 "clicking does nothing"). It
       //   toggles the DOM instead of re-rendering: the card is already in the table, and redrawing
       //   3,462 rows to show one panel would be the slowest possible way to answer a click.
-      content.querySelectorAll('[data-rerecopen]').forEach(tr=>{tr.onclick=(e)=>{
-        if(e&&e.stopPropagation)e.stopPropagation();
-        const k=tr.getAttribute('data-rerecopen');if(!k)return;
-        const card=tr.parentNode?tr.parentNode.querySelector('[data-rerecdet="'+CSS.escape(k)+'"]'):null;
-        if(!card)return;
-        const open=(card.style.display==='none'||!card.style.display);
-        card.style.display=open?'table-row':'none';
-        tr.setAttribute('data-rerecopened',open?'1':'0');};});
       const _cex=content.querySelector('[data-cmpexpand]');
       if(_cex)_cex.onclick=()=>{
         // open the explorer with what is actually on screen - a hidden or greyed strategy should

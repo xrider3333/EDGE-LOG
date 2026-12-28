@@ -8311,14 +8311,15 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         chk('default');
         var row=d.querySelector('[data-rerecopen]');
         var card=d.querySelector('[data-rerecdet]');
-        var shut=card?(card.style.display==='none'):null;
+        var shut=!card;
         var ptr=row?/pointer/.test(String(row.getAttribute('style')||'')):false;
         if(row&&row.onclick)row.onclick({stopPropagation:function(){}});
         chk('click');
+        card=d.querySelector('[data-rerecdet]');
         var openNow=card?(card.style.display==='table-row'):null;
         var tx=card?dfxN(card.textContent||''):'';
         if(row&&row.onclick)row.onclick({stopPropagation:function(){}});
-        var shutAgain=card?(card.style.display==='none'):null;
+        var shutAgain=!d.querySelector('[data-rerecdet]');
         var has=function(s){return tx.indexOf(s)>=0;};
         dfxCase('a6_record_details',calls,{
           'THE ROW IS CLICKABLE AT ALL - a lane record row had no handler, which was the whole report':
