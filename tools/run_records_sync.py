@@ -1105,10 +1105,16 @@ def open_store():
     return StoreDb(M, M.connect())
 
 
+def open_refused(text):
+    """The lines of refused.log nobody has settled yet."""
+    return [x for x in text.splitlines() if x.strip() and not x.startswith("DONE")]
+
+
 def note_refused(folder, reports, write, out):
     """refused.log beside the records is the one list of tests that are on no page: the ones their own program refused
     (tools/run_record.py keep_refused) and, from a --write pass, the lines refused here. Each once; the line itself
-    stays in its records file. Repaired = delete its line from the log."""
+    stays in its records file. Settled = write DONE in front of its line: a deleted line comes back with the next pass
+    when its record is still refused."""
     path = os.path.join(folder, REFUSED_LOG)
     try:
         with open(path, encoding="utf-8", errors="replace") as f:
@@ -1125,7 +1131,7 @@ def note_refused(folder, reports, write, out):
         with open(path, "a", encoding="utf-8", newline="\n") as f:
             f.write(new)
         have += new
-    lines = [x for x in have.splitlines() if x.strip()]
+    lines = open_refused(have)
     if lines:
         out("[run-records] %d refused test(s) in %s are on no page, the newest:" % (len(lines), path))
         for x in lines[-5:]:
@@ -1138,7 +1144,7 @@ def tell_manager(folder, today=None):
     told, today = os.path.join(folder, ".refused_told"), today or datetime.date.today().isoformat()
     try:
         with open(os.path.join(folder, REFUSED_LOG), encoding="utf-8", errors="replace") as f:
-            n = sum(1 for x in f if x.strip())
+            n = len(open_refused(f.read()))
         if os.path.exists(told):
             with open(told, encoding="utf-8") as f:
                 if f.read().strip() == today:
@@ -1148,8 +1154,8 @@ def tell_manager(folder, today=None):
     if not n:
         return 0
     import tools.chat_inbox as inbox
-    inbox.post("MANAGER", "%d refused test(s) are on no page: %s lists them with the reason. Repair, then delete the "
-               "line there." % (n, os.path.join(folder, REFUSED_LOG)), "RUN-RECORDS")
+    inbox.post("MANAGER", "%d refused test(s) are on no page: %s lists them with the reason. Repair, then write DONE "
+               "in front of the line there." % (n, os.path.join(folder, REFUSED_LOG)), "RUN-RECORDS")
     with open(told, "w", encoding="utf-8") as f:
         f.write(today)
     return n

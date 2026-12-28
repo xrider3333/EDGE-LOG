@@ -194,7 +194,11 @@ def test_a_refused_test_is_kept_and_listed_in_one_place(tmp_path, capsys):
     for _ in (1, 2):
         p = go(tmp_path, "--write")
         assert p.code == 2 and "2 refused test(s) in" in p.text and "X_202612.jsonl line 1 | " in p.text
-    assert len(open(tmp_path / "refused.log", encoding="utf-8").read().splitlines()) == 2
+    lines = open(tmp_path / "refused.log", encoding="utf-8").read().splitlines()
+    assert len(lines) == 2
+    (tmp_path / "refused.log").write_text("".join("DONE %s\n" % x for x in lines), encoding="utf-8")
+    assert "on no page" not in go(tmp_path, "--write").text and RS.open_refused("DONE a\n\nb") == ["b"]
+    assert len(open(tmp_path / "refused.log", encoding="utf-8").read().splitlines()) == 2      # settled, not listed twice
 
 
 def test_manager_is_told_once_a_day_while_a_line_is_open(tmp_path, monkeypatch):
