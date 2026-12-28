@@ -3082,7 +3082,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='98.97';
+const VERSION='98.98';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -7897,7 +7897,10 @@ function _lgCardFit(wrap){const card=wrap&&wrap.closest&&wrap.closest('[data-hms
   const dt=Math.round(b.top-a.top);if(dt>0)card.style.marginTop=dt+'px';else if(dt<0)cal.style.marginTop=(-dt)+'px';
   return {card:card,cal:cal,ch:a.height,cl:b.height};}
 // one fit pass for a chart renderer (o = its options, draw = its own redraw; the plot height carries o._fitAdd)
-function _lgFitRun(wrap,o,draw){const F=_lgCardFit(wrap),re=v=>{o._fitAdd=v;o._fitBusy=true;try{draw();}finally{o._fitBusy=false;}};
+// (speed 12-27, board 397) the height found last time is drawn first (_lgFitMem, by chart and width): every redraw used to lay the page out twice
+const _lgFitMem={};
+function _lgFitRun(wrap,o,draw){_lgFitRun0(wrap,o,draw);if(o.id)_lgFitMem[o.id+'|'+Math.round(wrap.clientWidth||0)]=o._fitAdd||0;}
+function _lgFitRun0(wrap,o,draw){const F=_lgCardFit(wrap),re=v=>{o._fitAdd=v;o._fitBusy=true;try{draw();}finally{o._fitBusy=false;}};
   if(!F){if(o._fitAdd)re(0);return;}
   const add=o._fitAdd||0,nat=F.ch-add;
   if(F.cl>nat+2){const want=Math.round(F.cl-nat);if(want-add>2||want<add)re(want);}   // never left taller than the calendar: the page would be 1-2 px longer until the next redraw
@@ -7985,6 +7988,7 @@ function ledgerXlUnder(wrap,geo){const el=_lgXlCard(wrap);if(!el)return;const bo
 function ledgerChartRender(wrap,o){
   if(!wrap)return;
   wrap.classList.add('lg-chart');
+  if(o._fitAdd==null&&o.id)o._fitAdd=_lgFitMem[o.id+'|'+Math.round(wrap.clientWidth||0)]||0;
   const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
   const draw=()=>{
     const W=Math.max(240,Math.round(wrap.clientWidth||600)),H=_lgXlH(wrap)||Math.max(160,(o.height||(W<600?((o.phoneH&&(window.innerWidth||0)<=600)?o.phoneH:200):_lgTokH(wrap,'--lg-chart-h',260)))+(o._fitAdd||0));
