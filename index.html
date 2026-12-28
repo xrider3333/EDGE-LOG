@@ -3086,7 +3086,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.08';
+const VERSION='99.09';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3106,7 +3106,9 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'99.06',date:'2026-12-27',notes:['EXPLORE, FEATURES and RUNBOARD: study write-ups, notes and hovers name strategies and runs as the rest of the site does, no file names.']},
+const CHANGELOG=[
+{v:'99.09',date:'2026-12-27',notes:['LEDGERS and BOOKS: notes and hovers name every run with its side (#615 AV2), and no list number stands before a strategy name.','BOOKS: long titles wrap, so no title is cut and the figures are back in view.','NT8 PAPER on a phone: a gap between the time and the strategy name.']},
+{v:'99.06',date:'2026-12-27',notes:['EXPLORE, FEATURES and RUNBOARD: study write-ups, notes and hovers name strategies and runs as the rest of the site does, no file names.']},
  {v:'99.05',date:'2026-12-27',notes:['EXPLORE: a test that ended before its return and drawdown were worked out now has its own row, with dashes and the reason. It is left off the chart.','EXPLORE: a test uploaded late shows the next time the page opens, whatever its date.','EXPLORE: the last 23 chat tests without a family have one.']},
 {v:'99.03',date:'2026-12-27',notes:['NT8 PAPER: the retired ETF dip book reads ETF DIP BOOK #332 in the strategy list, as everywhere else.']},
 {v:'99.01',date:'2026-12-27',notes:['PAST RUNS: the search box keeps every digit on a slow, busy PC too.']},
@@ -6676,7 +6678,7 @@ window.studyMovePrefs=function(P){const F=['GAPFADE','NARROW DAY BREAK','PIVOT B
   return P;};
 try{if(localStorage.getItem('el_study_fams')!=='1'){const s=localStorage.getItem('augurPrefs');if(s)localStorage.setItem('augurPrefs',JSON.stringify(window.studyMovePrefs(JSON.parse(s)||{})));localStorage.setItem('el_study_fams','1');}}catch(e){}
 window.ledgerFamWord=function(s){const u=String(s==null?'':s).toUpperCase().replace(/\.PY$/,''),mn=window.miscName(u);if(mn)return mn.mem||mn.fam;
-  const R=[[/ENGUD[-_ ]?Q/,'ENGUD-Q'],[/ENGU[-_ ]?Q/,'ENGU-Q'],[/EODREV|PICK6/,'PICK6'],[/CBU[-_ ]?Q|CBD[-_ ]?Q|EBU[-_ ]?Q/,'CBU-Q'],[/TTIBS/,'TTIBS'],
+  const R=[[/ETF[-_ ]?(?:DIP[-_ ]?)?BOOK/,'ETF DIP BOOK'],[/ENGUD[-_ ]?Q/,'ENGUD-Q'],[/ENGU[-_ ]?Q/,'ENGU-Q'],[/EODREV|PICK6/,'PICK6'],[/CBU[-_ ]?Q|CBD[-_ ]?Q|EBU[-_ ]?Q/,'CBU-Q'],[/TTIBS/,'TTIBS'],
     [/TTM/,'TTM'],[/NOISE/,'NOISE'],[/ORB|OPENING/,'ORB'],[/DIP/,'DIP'],[/GAPGO/,'GAPGO'],[/^OPUS55/,'SMALL LEGS'],[/^OPUS107/,'NOON ROTATION'],[/^OPUS58/,'EXPIRY LONG'],[/^OPUS86/,'CLOSE HABIT'],[/^GLDNIGHT/,'GOLD OVERNIGHT'],[/^NIGHTFADE/,'NIGHT FADE'],[/^MISC|OPUS|GLDNIGHT|^GOLD/,'MISC'],[/ENGU/,'ENGU'],
     [/SUPERTREND/,'SUPERTREND'],[/REVERT/,'REVERT'],[/VWAP/,'VWAP'],[/RSIDIV/,'RSIDIV'],[/OVERNIGHT/,'OVERNIGHT'],[/EMAPB/,'EMAPB'],[/REPLAY/,'REPLAY'],[/RFML/,'RFML'],[/^BOOK/,'BOOK']];
   const mw=/^MISC[-_ ]+([A-Z0-9]+)/.exec(u);   // a MISC_ file not named yet reads its own word
@@ -6882,11 +6884,11 @@ window.cfgPaperCell=function(run,cell,variant,how){
   const k=M.g[String(cell)];return k?{c:k,w:''}:{c:null,w:''};};
 // a paper leg on the strategy file's own settings says so wherever it is named (board 367): 'ENGU-Q #335 AV1 defaults raw'
 window.ledgerDefaultsHtml=function(run,attr){return ' <span class="qbx-vrt" '+attr+' title="runs the strategy file\u2019s own settings, not the settings #'+runShown(run)+' was judged on'+(String(run)==='335'?' (chosen 8 September)':'')+'">defaults</span>';};
-window.ledgerPaperLabel=function(fam,run,cell,mode,how,none){const pc=window.cfgPaperCell(run,cell,mode,how);
+window.ledgerPaperLabel=function(fam,run,cell,mode,how,none){if(/BOOK$/.test(fam)&&mode==='raw')mode='';const pc=window.cfgPaperCell(run,cell,mode,how);
   return window.ledgerCfgLabel(fam,run,pc.c,mode,(pc.c==null)?pc.w:none);};
 // a strategy file by the name the run screens print (stratInfo, handed up when the lab draws); before that its family word. Never the file name.
 window.stratScreen=function(f){const s=String(f==null?'':f).replace(/^.*[\\\/]/,'');let t='';try{if(window.stratLabel)t=String(window.stratLabel(s)||'');}catch(e){}
-  return (t&&!/_|\.py\b/i.test(t))?t:window.ledgerFamWord(s);};
+  return (t&&!/_|\.py\b/i.test(t))?t.replace(/^\d+ \u00b7 /,''):window.ledgerFamWord(s);};
 // a saved note about a leg (the nightly report, the as-if file, the leg list), for the screen: leg keys, file names, old set numbers and bare run
 //   numbers read as the page names them; a bracket that only points at a file goes. Words and figures stay as written.
 window.legText=function(t){let s=String(t==null?'':t);if(!s)return '';
@@ -6899,10 +6901,11 @@ window.legText=function(t){let s=String(t==null?'':t);if(!s)return '';
     .replace(/\s*\((?:[A-Z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*_\d+_\d+(?:_\w+)?|TTM-[A-Z0-9]{5,})\)/g,'')
     .replace(/\b[A-Z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*_\d+_\d+(?:_\w+)?\.py\b/g,f=>window.stratScreen(f))
     .replace(/(?:\bthe )?(?:\b[\w-]+\/)*([A-Za-z][\w-]*)\.(md|py|json)\b/g,(m,b,x)=>'the '+b.replace(/[_-]/g,' ')+(x==='md'?' notes':' check'))
-    .replace(/\b([Rr]un) (\d{3})\b(?! (?:trades|bars|days))/g,'$1 #$2').replace(/\b(ENGU-Q|NOISE|ORB|TTM|DIP)-(\d{3})\b/g,'$1 #$2')
+    .replace(/\b([Rr]un) (\d{3})\b(?! (?:trades|bars|days))/g,'$1 #$2').replace(/(#\d{3} vs )(\d{3})\b/g,'$1#$2').replace(/\b(ENGU-Q|NOISE|ORB|TTM|DIP)[- ](\d{3})\b/g,'$1 #$2')
+    .replace(/ \(FRONTIER\)/g,'').replace(/\bFrontier run #/g,'run #').replace(/\bthe config Frontier judged\b/g,'the config judged').replace(/\bCustom ML KEEL\b/g,'KEEL').replace(/\bcrowned cell\b/g,'champion set')
     .replace(/#(\d{1,5})(?:\.(\d+|x)\b| set (\d+)\b)/g,(m,n,c,z)=>{const k=(c&&c!=='x')?window.cfgPaperCell(n,c,'raw','grid').c:null;return '#'+n+(window.cfgCellReal(k)?('.'+k):'');})
     .replace(/\(set \d+: /g,'(').replace(/\b(\d+)_nogold(?:_ml)?\b/g,'Book $1');
-  return window.plainBook(runText(s).replace(/\b[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*\b/g,w=>(/_|\d{3}/.test(w)&&w!=='ORB'?leg(w):null)||w.replace(/_/g,' '))
+  return window.plainBook(runText(s).replace(/\b(AV[12]) #(\d{3})\b(?!\.\d| AV)/g,'#$2 $1').replace(/\b[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*\b/g,w=>(/_|\d{3}/.test(w)&&w!=='ORB'?leg(w):null)||w.replace(/_/g,' '))
     .replace(/\bENGUQ\b/g,'ENGU-Q').replace(/\b(?:NQ|ETF)DIP\b/g,'DIP'));};
 // a study's write-up or a run's note: as legText, and a file named without its ending reads as its strategy too
 window.noteText=t=>window.legText(String(t==null?'':t).replace(/\b[A-Z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*_\d+_\d+(?:_[A-Za-z0-9]+)*\b(?!\.py)/g,f=>window.stratScreen(f+'.py')));
@@ -43151,7 +43154,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
     //   so the run's own timestamp is the only tell. A VOID run is not also tagged. The ATR-engine files (ES30N / ES30T) were never affected.
     const _voidMark=(id,css)=>Object.prototype.hasOwnProperty.call(RUN_VOID,String(id))?('<span data-repvoid="'+(+id)+'" title="'+_c2TagEsc(RUN_VOID[String(id)])+'" style="flex:0 0 auto;font-size:9px;font-weight:700;letter-spacing:.6px;color:var(--red);border:1px solid color-mix(in srgb,var(--red) 45%,transparent);border-radius:5px;padding:1px 6px;cursor:help'+(css||'')+'">VOID</span>'):'';
     const _TTM_FIX_MS=Date.UTC(2026,8,27,21,50,59);
-    const _TTM_PREFIX_TIP='Run before the TTM same-bar gap-stop fix (2026-09-27): its structural-stop TTM leg booked impossible exits when the open gapped past the stop, so its figures read high (the book leg #369 restates from $135,884 to $87,109). It ranks after every fixed run (only VOID runs sit lower) and takes no crown or best mark. The fixed re-runs are #458, #459 and #463 onward.';
+    const _TTM_PREFIX_TIP=runText('Run before the TTM same-bar gap-stop fix (2026-09-27): its structural-stop TTM leg booked impossible exits when the open gapped past the stop, so its figures read high (the book leg #369 restates from $135,884 to $87,109). It ranks after every fixed run (only VOID runs sit lower) and takes no crown or best mark. The fixed re-runs are #458, #459 and #463 onward.');
     const _ttmPreFixOf=r=>{
       if(!r||_c2IsVoid(r))return null;
       const ss=/^TTMSQZ_3_0_ES30SS/;
@@ -43428,7 +43431,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
     // PRE-ROLL-FIX ENGU-Q (MANAGER #46, FRONTIER Q30 rebuild 2026-10-09): books #429 / #430 / #431 ran their ENGU-Q leg on the no-adjust ENGU-Q master
     //   before the ENGU-Q roll fix; rebuilt today that leg books $493,295 against the $603,381 they saved. A TAG only - no void, no sink.
     const _PREROLL_ENGUQ={429:1,430:1,431:1};
-    const _PREROLL_ENGUQ_TIP='Its ENGU-Q leg ran on the ENGU-Q price series before the roll fix (no adjustment at the contract switches), so that leg reads high: rebuilt on 2026-10-09 it books $493,295 against the $603,381 saved here (FRONTIER’s rebuild). Its TTM leg also predates the TTM fix (see PRE-FIX TTM). A tag only - the run keeps its place.';
+    const _PREROLL_ENGUQ_TIP='Its ENGU-Q leg ran on the ENGU-Q price series before the roll fix (no adjustment at the contract switches), so that leg reads high: rebuilt on 2026-10-09 it books $493,295 against the $603,381 saved here. Its TTM leg also predates the TTM fix (see PRE-FIX TTM). A tag only - the run keeps its place.';
     const _preRollEnguqTag=r=>(r&&r.id!=null&&Object.prototype.hasOwnProperty.call(_PREROLL_ENGUQ,String(r.id)))?(' <span data-rbpreroll="'+_c2TagEsc(r.id)+'" title="'+_c2TagEsc(_PREROLL_ENGUQ_TIP)+'" style="'+_C2_MARK_CSS+'">PRE-ROLL-FIX ENGU-Q</span>'):'';
     const _c2MarkTags=r=>_c2VoidTag(r)+_ttmPreFixTag(r)+_preRollEnguqTag(r)+_rollTag(r)+_stacksTag(r)+_expoTag(r)+_stampTag(r);
     // SINK TIER (MANAGER 10-08): 0 = a real run, 1 = PRE-FIX TTM (its TTM leg numbers are wrong - it ranks after every fixed run and is never crowned
@@ -43483,7 +43486,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
     //   These three sat inside the OLD compare branch. The new tab draws the BOOKS
     //   table itself now, so they live one level up where both branches read the
     //   same rows and the same two warnings - one copy, never two that drift.
-      const RB_RTH_TIP='This book pools the ENGU-Q RTH leg, whose backtest manages its stop only during the day session -- run 227 measured a real 24h stop costing about $178,340 versus these numbers. The certified deployment variant is the ETH leg (run 226). Treat this row as an upper bound, not a tradeable book.';
+      const RB_RTH_TIP=runText('This book pools the ENGU-Q RTH leg, whose backtest manages its stop only during the day session -- run #227 measured a real 24h stop costing about $178,340 versus these numbers. The certified deployment variant is the ETH leg (run #226). Treat this row as an upper bound, not a tradeable book.');
       // (retired la:true rows removed 2026-08-18; RB_ORB_LA_TIP kept for the renderer)
       // v73.899 (book round 56): the hover on the open-trades line of a book row, shared by the
       //   RUNBOARD tile and the native BOOKS view so the two can never explain it differently.
@@ -55751,8 +55754,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const _stLa=b.la?'<span title="'+RB_ORB_LA_TIP.replace(/"/g,'&quot;')+'" style="margin-left:6px;font-size:8px;font-weight:600;padding:1px 6px;border-radius:999px;border:1px solid var(--yellow);color:var(--yellow);opacity:.85;cursor:help">⚠ ORB leg</span>':'';
           const _stRs=b.rs?'<span title="'+RB_RTH_TIP.replace(/"/g,'&quot;')+'" style="margin-left:6px;font-size:8px;font-weight:600;padding:1px 6px;border-radius:999px;border:1px solid var(--yellow);color:var(--yellow);opacity:.85;cursor:help">⚠ RTH stop</span>':'';
           return '<tr>'+td('<span style="color:var(--text5)">'+(i+1)+'</span>','left')
-            +td('<b style="color:var(--text)">'+b.st+'</b>'+_stLa+_stRs+'<div style="font-size:8.5px;color:var(--text5)">'+b.md+'</div>','left')
-            +td('<span style="color:var(--text3);font-size:11px">'+runText(b.vr)+'</span>','left')
+            +td('<div style="white-space:normal;width:min(560px,62vw)"><b style="color:var(--text)">'+b.st+'</b>'+_stLa+_stRs+'<div style="font-size:8.5px;color:var(--text5)">'+b.md+'</div></div>','left')
+            +td('<div style="white-space:normal;width:190px;color:var(--text3);font-size:11px">'+runText(b.vr)+'</div>','left')
             +td('<span style="color:'+(s.net>=0?'var(--green)':'var(--red)')+'">'+_rbF(s.net)+'</span>')
             +td(s.pf.toFixed(2))+td(_rbF(s.dd))+td('<b>'+s.mar.toFixed(2)+'</b>')
             +td('<span style="color:var(--text5)">'+s.n.toLocaleString()+'</span>')+td(b.wf)+td(_rbV(b.v,b.la),'left')+'</tr>';}).join('');
@@ -56764,7 +56767,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               //   It is deliberately NOT the annualised MAR the rest of this tab uses.
               return '<tr data-c2run="'+r.id+'" title="open this book run report" style="cursor:pointer">'
                 +_bkTd('<span style="color:var(--green)">\u25b8</span>','left')
-                +_bkTd('<b style="color:var(--text)">'+_reEscC2(window.bookTitle(r))+'</b>'+_lrB+_ttmPreFixTag(r)+_preRollEnguqTag(r)+_c2VoidTag(r)+'<div style="font-size:8.5px;color:var(--text5)">'+(_reEscC2((bk.legs||[]).map(l=>window.bookLegName(l,r.id,1)).join(' + '))||'\u2014')+'</div>'+_wsHtml+_drHtml+_mtHtml+_bk4n(bk,s),'left')
+                +_bkTd('<div style="white-space:normal;width:min(560px,62vw)"><b style="color:var(--text)">'+_reEscC2(window.bookTitle(r))+'</b>'+_lrB+_ttmPreFixTag(r)+_preRollEnguqTag(r)+_c2VoidTag(r)+'<div style="font-size:8.5px;color:var(--text5)">'+(_reEscC2((bk.legs||[]).map(l=>window.bookLegName(l,r.id,1)).join(' + '))||'\u2014')+'</div>'+_wsHtml+_drHtml+_mtHtml+_bk4n(bk,s)+'</div>','left')
                 +_bkTd('<span style="color:var(--green);font-size:10px">\u25cf LIVE RUN #'+runShown(r.id)+'</span>','left')
                 +_bkTd('<span style="color:'+((s.net>=0)?'var(--green)':'var(--red)')+'">'+_bkF(s.net)+'</span>')
                 +_bkTd(s.pf?s.pf.toFixed(2):'\u2014')
@@ -56782,8 +56785,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               const _stLa=b.la?'<span title="'+_reEscC2(RB_ORB_LA_TIP)+'" style="margin-left:6px;font-size:8px;font-weight:600;padding:1px 6px;border-radius:999px;border:1px solid var(--yellow);color:var(--yellow);opacity:.85;cursor:help">\u26a0 ORB leg</span>':'';
               const _stRs=b.rs?'<span title="'+_reEscC2(RB_RTH_TIP)+'" style="margin-left:6px;font-size:8px;font-weight:600;padding:1px 6px;border-radius:999px;border:1px solid var(--yellow);color:var(--yellow);opacity:.85;cursor:help">\u26a0 RTH stop</span>':'';
               return '<tr>'+_bkTd('<span style="color:var(--text5)">'+(i+1)+'</span>','left')
-                +_bkTd('<b style="color:var(--text)">'+_reEscC2(b.st)+'</b>'+_stLa+_stRs+'<div style="font-size:8.5px;color:var(--text5)">'+_reEscC2(b.md)+'</div>','left')
-                +_bkTd('<span style="color:var(--text3);font-size:11px">'+_reEscC2(runText(b.vr))+'</span>','left')
+                +_bkTd('<div style="white-space:normal;width:min(560px,62vw)"><b style="color:var(--text)">'+_reEscC2(b.st)+'</b>'+_stLa+_stRs+'<div style="font-size:8.5px;color:var(--text5)">'+_reEscC2(b.md)+'</div></div>','left')
+                +_bkTd('<div style="white-space:normal;width:190px;color:var(--text3);font-size:11px">'+_reEscC2(runText(b.vr))+'</div>','left')
                 +_bkTd('<span style="color:'+((s.net>=0)?'var(--green)':'var(--red)')+'">'+_bkF(s.net)+'</span>')
                 +_bkTd(s.pf.toFixed(2))
                 +_bkTd(_bkF(Math.abs(s.dd)))
@@ -60726,7 +60729,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const fams=[];rows.forEach(t=>{const k=keyOf(t);if(k&&fams.indexOf(k)<0)fams.push(k);});
           if(!fams.length)return null;
           let pick=window._qbBdLeg;if(fams.indexOf(pick)<0)pick=fams.find(k=>k==='NOISE|555')||fams.find(k=>/^NOISE/.test(k))||fams[0];
-          const nm=k=>{const [f,r]=k.split('|');const L0=QE_LEGS.find(x=>x[0]===f);return (L0?L0[1]:f)+(r?' #'+r:'');};
+          const nm=k=>{const [f,r]=k.split('|');const L0=QE_LEGS.find(x=>x[0]===f);return (L0?L0[1]:f)+(r?' #'+runShown(r):'');};
           const legRows=rows.filter(t=>keyOf(t)===pick);
           const live=legRows.map(t=>{const e=bdNyParts(t.entry_ts),x=bdNyParts(t.exit_ts),sd=String(t.side||'').toLowerCase();
             return {pnl:qePnlOf(t),et:e,side:/^(long|buy|b|l)/.test(sd)?1:(/^(short|sell|s)/.test(sd)?-1:null),holdMin:qbHoldMins(t),sameDay:!!(e&&x&&e.day===x.day)};});
@@ -62539,7 +62542,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           }
           detail='<div style="padding:12px 4px 4px"><div style="display:flex;gap:10px;flex-wrap:wrap">'+legDetail+'</div>'+verdict+liveDetail+'</div>';
         }
-        return '<tr data-paperrep="'+r.id+'" style="cursor:pointer"><td>'+r.id+'</td><td style="font-size:10px;color:var(--text3)">'+legSummary+'</td><td style="text-align:right">'+blendUsd+'</td><td style="text-align:right">'+bookUsd+'</td><td><span style="font-size:9px;padding:2px 8px;border-radius:999px;border:1px solid '+pillColor+';color:'+pillColor+'">'+st.toUpperCase()+'</span></td></tr>'
+        return '<tr data-paperrep="'+r.id+'" style="cursor:pointer"><td>'+r.id+'</td><td style="font-size:10px;color:var(--text3)">'+legSummary+'</td><td style="text-align:right">'+blendUsd+'</td><td style="text-align:right">'+bookUsd+'</td><td><span style="font-size:9px;padding:2px 8px;border-radius:999px;border:1px solid '+pillColor+';color:'+pillColor+'">'+st.toUpperCase().replace(/_/g,' ')+'</span></td></tr>'
           +(open?'<tr><td colspan="5" style="padding:0;border-bottom:1px solid var(--border2)">'+detail+'</td></tr>':'');
       }).join('');
       const reportsHtml=tile('<div class="lbl" style="margin-bottom:8px">DAILY REPORTS</div>'
@@ -63955,7 +63958,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           +'@media (max-width:600px){.lg-panel[data-lgpanel="nt8"] .p2pn-micro{display:none}.lg-panel[data-lgpanel="nt8"] .p2pn-chip{padding:3px 8px}}'
           +'.p2tl-hshort{display:none}'
           +'@media (max-width:600px){.p2tl-note,.p2tl-unr,.p2tl-to{display:none}.p2tl-hlong{display:none}.p2tl-hshort{display:inline}.p2tl-chart b{display:none}.p2tl-chart{padding:1px 4px}.p2tl-bar{gap:6px 8px}'
-          +'.lg-tl[data-lglist-frame="nt8"] .lg-tl-row .lg-c-pnl{flex:0 0 88px;min-width:max-content;font-size:13px}.lg-tl[data-lglist-frame="nt8"] .lg-tl-row .lg-c-sym{white-space:normal;font-size:12px;line-height:1.2}.lg-tl[data-lglist-frame="nt8"] .lg-tl-table td.lg-c-sym{white-space:normal;min-width:78px;line-height:1.25}.lg-tl[data-lglist-frame="nt8"] .lg-tl-table td.lg-c-time{white-space:normal;min-width:40px;line-height:1.25}}'
+          +'.lg-tl[data-lglist-frame="nt8"] .lg-tl-row .lg-c-time{flex:0 0 auto;min-width:max-content}.lg-tl[data-lglist-frame="nt8"] .lg-tl-row .lg-c-pnl{flex:0 0 88px;min-width:max-content;font-size:13px}.lg-tl[data-lglist-frame="nt8"] .lg-tl-row .lg-c-sym{white-space:normal;font-size:12px;line-height:1.2}.lg-tl[data-lglist-frame="nt8"] .lg-tl-table td.lg-c-sym{white-space:normal;min-width:78px;line-height:1.25}.lg-tl[data-lglist-frame="nt8"] .lg-tl-table td.lg-c-time{white-space:normal;min-width:40px;line-height:1.25}}'
           +'</style>';
         return {strip:_pnStrip,more:_pnMore,cal:_pnCal,rail:_pnRail,css:_pnCss};
         })();
