@@ -3087,7 +3087,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.19';
+const VERSION='99.20';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -49941,6 +49941,16 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
               const w=(d&&d.why)?d.why:'This row has no curve covering the '+_reDd5Nm()+' as one stretch.';
               (no[w]=no[w]||[]).push(p);return;}
             keep.push({p:p,cv:d.cv,an:Array.isArray(d.an)?d.an:null});});
+          // THE LOCKBOX ALONE STARTS AT ONE DOOR (owner 12-27: "the chart here is wack"): a few rows opened theirs years before the rest, so two thirds of the
+          //   chart stood empty under a walk-forward band. Their line now starts at the door most rows share, from zero there; the note counts them
+          const _msD=s=>{const t=Date.parse(String(s||'').slice(0,10));return isFinite(t)?t:null;};
+          let cutN=0;
+          if(_reSegsEff.length===1&&_reSegsEff[0]==='lb'&&keep.length>1&&keep.every(k=>k.an&&k.an.length===2&&_msD(k.an[0][1])!=null&&_msD(k.an[1][1])!=null)){
+            const ds=keep.map(k=>_msD(k.an[0][1])).sort((a,b)=>a-b),door=ds[Math.floor(ds.length/2)];
+            for(let q=keep.length-1;q>=0;q--){const k=keep[q],a=_msD(k.an[0][1]),b=_msD(k.an[1][1]);if(door-a<=30*864e5)continue;
+              const i=(b>a)?Math.ceil((door-a)/(b-a)*(k.cv.length-1)):k.cv.length;
+              if(i>k.cv.length-2){const w='Its lockbox ended before the '+new Date(door).toISOString().slice(0,10)+' start most rows share.';(no[w]=no[w]||[]).push(k.p);keep.splice(q,1);continue;}
+              k.cv=k.cv.slice(i);k.an=[[0,new Date(door).toISOString().slice(0,10)],[k.cv.length-1,k.an[1][1]]];cutN++;}}
           // THE CAP IS A DRAWING LIMIT, NOT A FILTER, so it is counted and named like any other
           //   omission: the strongest rows on the Y axis are drawn and the rest are said out loud.
           let over=[];
@@ -49992,10 +50002,12 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             if(_segK==='lb,wf')return a.length>=3?a[1][1]:null;   // WF+LB: the lockbox starts at the middle anchor
               return null;});
             const wfs=keep.map(k=>{if(_segK==='wf')return k.ta[0][1];
+              if(_segK==='lb')return null;   // no walk-forward stretch is on this chart
               const x=k.p.r&&k.p.r._x,O=x&&x.validate&&x.validate.wf_oos;return O?_ms(O.from):null;});
             lbDoor=_med(doors);wfFrom=_med(wfs);
             wfTo=(_segK==='wf')?_med(keep.map(k=>k.ta[k.ta.length-1][1])):lbDoor;
             if(_spr(doors)>30*864e5||_spr(wfs)>30*864e5)bandNote='The rows do not share one lockbox door or walk-forward start, so the bands sit at the middle row’s dates.';
+            if(cutN)bandNote=cutN+' row'+(cutN===1?'':'s')+' opened the lockbox earlier: '+(cutN===1?'its line starts':'their lines start')+' at the date most rows share.';
             const bx=t=>L+(R-L)*(Math.min(t1,Math.max(t0,t))-t0)/(t1-t0);
             if(wfFrom!=null&&(wfTo!=null||_segK!=='wf')){const x0=bx(wfFrom),x1=bx(wfTo!=null?wfTo:t1);
               if(x1>x0)g+='<rect x="'+x0.toFixed(1)+'" y="'+T+'" width="'+(x1-x0).toFixed(1)+'" height="'+(B-T)+'" fill="rgba(96,165,250,.13)"/>';}
@@ -50024,8 +50036,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           g+='<line x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'" stroke="var(--text3)" stroke-width="1.4"/>'
             +'<line x1="'+L+'" y1="'+B+'" x2="'+R+'" y2="'+B+'" stroke="var(--text3)" stroke-width="1.4"/>'
             +(tSpan
-              ?('<text x="'+L+'" y="'+(B+16)+'" fill="var(--text4)" font-size="10">'+new Date(t0).toISOString().slice(0,10)+'</text>'
-                +'<text x="'+R+'" y="'+(B+16)+'" fill="var(--text4)" font-size="10" text-anchor="end">'+new Date(t1).toISOString().slice(0,10)+'</text>')
+              ?('<text x="'+L+'" y="'+(B+22)+'" fill="var(--text4)" font-size="10">'+new Date(t0).toISOString().slice(0,10)+'</text>'
+                +'<text x="'+R+'" y="'+(B+22)+'" fill="var(--text4)" font-size="10" text-anchor="end">'+new Date(t1).toISOString().slice(0,10)+'</text>')
               :('<text x="'+L+'" y="'+(B+16)+'" fill="var(--text4)" font-size="10">start of the '+_reEsc(_reDd5Nm())+'</text>'
                 +'<text x="'+R+'" y="'+(B+16)+'" fill="var(--text4)" font-size="10" text-anchor="end">end of it</text>'));
           const _bandKey=(wfFrom!=null||lbDoor!=null)
@@ -67004,6 +67016,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               if(moved){e.stopPropagation();e.preventDefault();moved=0;}},true);
           });
           root.querySelectorAll('[data-rexpb]').forEach(b=>{b.onclick=e=>{e.stopPropagation();window._reXpSet(b.getAttribute('data-rexpb'));};});
+          // the words on the P&L chart keep their size in a narrow tile (owner 12-27: they shrank with the drawing to 5 px)
+          root.querySelectorAll('svg[data-recurvesvg]').forEach(s=>{const fit=()=>{const w=s.clientWidth,v=+((s.getAttribute('viewBox')||'').split(/\s+/)[2]);if(!w||!v)return;const k=Math.min(2.1,Math.max(1,v/w));
+              s.querySelectorAll('text').forEach(t=>{if(!t._fs)t._fs=+t.getAttribute('font-size')||10;t.setAttribute('font-size',(t._fs*k).toFixed(1));});};
+            fit();if(window.ResizeObserver&&!s._fitRo){s._fitRo=new ResizeObserver(fit);s._fitRo.observe(s);}});
           root.querySelectorAll('svg[data-recurvesvg]').forEach(s=>{s.ondblclick=e=>{e.preventDefault();window._reXpSet('curve');};});   // the scatter's own double-click zooms, so there it is the button only
           root.querySelectorAll('[data-revwfit]').forEach(function(b){
             b.onclick=function(){window._reVw=null;window._reRedrawChart();};});
