@@ -376,8 +376,8 @@ button{cursor:pointer;font-family:'JetBrains Mono',monospace;border:none;transit
 @media (max-width:700px){
   /* on the second row the chips are STUCK to its right edge, so the sub-tabs scroll under them and
      the status is still a glance away; they carry that row's background for the pills to pass behind */
-  .nav-subrow .tbstat{padding-left:8px;position:sticky;right:0;background:linear-gradient(to right,transparent,var(--bg1) 12px)}
-  .nav-subrow .tbstat.tbstat-flow{position:static;background:none;padding-left:12px}
+  .nav-subrow .tbstat{padding-left:8px;padding-right:14px;margin-right:-14px;position:sticky;right:-14px;background:linear-gradient(to right,transparent,var(--bg1) 12px)}
+  .nav-subrow .tbstat.tbstat-flow{margin-right:0;padding-right:0;position:static;background:none;padding-left:12px}
   /* the logo swap is a once-a-year thing and it is in SETTINGS > APPEARANCE as well: on a phone its
      icon is only taking width away from the tabs */
   .tblogoup{display:none!important}
@@ -436,6 +436,7 @@ button{cursor:pointer;font-family:'JetBrains Mono',monospace;border:none;transit
    explicit 2x2/1 rules above) as a recovery tap target. */
 /* ANALYTICS ON A PHONE (tab sweep 12-14): the breakdown cards (3 across), KPI SCORES | AI ANALYSIS and BY SYMBOL | BY SETUP
    (2 across) kept their desktop columns at 400 px - the page scrolled sideways to 1,090 px. One card per row on a phone. */
+@media (min-width:701px) and (max-width:1100px){#an-breakdown-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media (max-width:700px){.an-grid{grid-template-columns:minmax(0,1fr)!important}}
 /* CHARTS > GRADE / TF rows: five fixed columns (70 70 70 * 100 + gaps) were 406 px wide - past a 375 px phone. Narrower on a phone. */
 @media (max-width:700px){.an-row5{grid-template-columns:44px 60px 56px minmax(0,1fr) 78px!important;gap:6px!important;padding:8px 10px!important}}
@@ -1081,7 +1082,7 @@ select option:checked{background:var(--bg3);color:var(--text)}
 #res-detail>:not(#res-head) :is([style*="margin-left:auto"],[style*="margin-left: auto"]):has([data-tbcur],[data-dvcur],[data-tb]),#res-detail .rts-ctl{margin-left:4px!important}@media (max-width:430px){#res-detail .sc2l{gap:4px!important}#res-detail .sc2l>span:first-child{flex-basis:58px!important}#res-detail .sc2l>span:nth-child(3){flex-basis:80px!important}#res-detail .sc2l>span:nth-child(4){flex-basis:28px!important}#res-detail .sc2l{padding-left:3px!important;padding-right:3px!important}}
 /* RESULTS sweep 12-15: on a phone the report header (star, number, family, AV1 / AV2, ROBUSTNESS, layout + run buttons) is wider than the screen
    and pushed the whole page sideways (155-200 px at 375-400 px): it wraps onto a second line there instead */
-@media (max-width:700px){#res-head{flex-wrap:wrap!important;white-space:normal!important;row-gap:4px}#res-head>*{white-space:nowrap}}
+@media (max-width:1100px){#res-head #res-pills{min-width:max-content!important}}@media (max-width:1100px){#res-head{flex-wrap:wrap!important;white-space:normal!important;row-gap:4px}#res-head>*{white-space:nowrap}}
 /* WALK-FORWARD P&L shown as a 1A view: the card title already names it, so the panel keeps only its date window */
 [data-eqcard]>[data-szc-run]{border-top:0!important}[data-rs1a] .rts-panel{margin-top:0;padding-top:0;border-top:0}[data-rs1a] .rts-ttl{font-size:0}[data-rs1a] .rts-ttl .rts-win{font-size:9px;margin-left:0!important}
 /* owner 12-11: the charts in the 1A card (1A, 1B, 1C, WALK-FORWARD TEST, 1D) sit right under each other; the drag handle between them is one thin full-width bar */
@@ -1460,6 +1461,9 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
    it shrank to 2 px whenever the row was wider than the screen (every tab at 400 px): NET and GROSS sat under the next pills and could
    not be seen or tapped. The row scrolls sideways, so nothing in it needs to shrink. */
 .nav-subrow>.tbnet{flex:0 0 auto}
+@media (max-width:700px){.nav-subrow>*{flex:0 0 auto!important;min-width:max-content}.nav-subrow .c2-onenav{flex-wrap:nowrap;width:auto}.nav-subrow .c2-onenav>*{flex:0 0 auto;flex-wrap:nowrap!important}.nav-subrow button,.nav-subrow .tb-paperwarn{white-space:nowrap}.nav-subrow>.tbstat-gap{min-width:0}}
+[data-cmpmode],[data-rankgroupbtn]{white-space:nowrap;flex:0 0 auto}
+@media (max-width:700px){span:has(>[data-cmpmode]){flex-wrap:wrap}}
 .nav-subrow::-webkit-scrollbar{height:0;display:none}
 .lg-frame{max-width:1320px;margin:0 auto;box-sizing:border-box}
 .lg-frame-top,.lg-frame-side,.lg-frame-side-in,.lg-frame-rest{min-width:0}
@@ -3078,7 +3082,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='98.96';
+const VERSION='98.97';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -7128,7 +7132,8 @@ function ledgerTlPickHtml(id,P){
 function ledgerTlPickWire(fr,id,o){
   const fm=fr.querySelector('[data-lgfmenu]');if(!fm)return;
   const btn=fm.querySelector('[data-lgfbtn]'),pop=fm.querySelector('.lg-tl-fpop');if(!btn||!pop)return;
-  const place=()=>{pop.classList.remove('lg-tl-fpop-r');const r=pop.getBoundingClientRect();if(r.right>(window.innerWidth||0)-8)pop.classList.add('lg-tl-fpop-r');};
+  const place=()=>{pop.classList.remove('lg-tl-fpop-r');const r=pop.getBoundingClientRect();pop.style.left=pop.style.right='';if(r.right>(window.innerWidth||0)-8)pop.classList.add('lg-tl-fpop-r');
+    const q=pop.getBoundingClientRect();if(q.left<8){pop.style.right='auto';pop.style.left=(8-fm.getBoundingClientRect().left)+'px';}};
   const setOpen=v=>{LG_TL_FOPEN[id]=!!v;pop.hidden=!v;btn.setAttribute('aria-expanded',v?'true':'false');if(v)place();};
   btn.onclick=e=>{e.preventDefault();setOpen(pop.hidden);};
   const keys=()=>[].slice.call(fm.querySelectorAll('[data-lgfpick]')).filter(x=>x.checked).map(x=>x.getAttribute('data-lgfpick'));
@@ -37873,7 +37878,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       const _mtxPar=(_mView==='parallel'||_mView==='scatter')?mtxParallelHtml(phases,_pboV,mult):'';
       // v73.385 (owner: "make the table/parallel tab switch the first option"): the view rail
       //   leads the control row instead of trailing it.
-      return '<div style="display:flex;align-items:center;gap:5px;flex-wrap:nowrap;overflow:hidden;margin:0 0 6px;min-height:20px">'
+      return '<div data-mtxstrip style="display:flex;align-items:center;gap:4px 5px;flex-wrap:wrap;margin:0 0 6px;min-height:20px">'
         +(hdr||'')+_mtxRail
         +(V.verdict?'<span style="font-size:8px;font-weight:800;letter-spacing:.5px;padding:1px 6px;border-radius:6px;background:color-mix(in srgb,'+_vc+' 18%,transparent);color:'+_vc+';white-space:nowrap">'+V.verdict+'</span>':'')
         +(V.n_pass!=null?_pill('GATES',V.n_pass+'/'+_ng,(V.n_pass>=_ng?'var(--green)':'var(--yellow)')):'')
