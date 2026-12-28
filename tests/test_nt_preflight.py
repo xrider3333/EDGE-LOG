@@ -218,8 +218,8 @@ NEW_PS1 = "$rosterPath = 'C:\\EdgeLog\\nt_roster.txt'\n" + OLD_PS1
 
 def test_the_list_beside_the_watchdog_decides_who_is_expected(tmp_path):
     p = _write(tmp_path, "nt_recover.ps1", NEW_PS1)
-    for text, want in (("", []), ("EdgeLogNOISE\n", BOTH[:1]), ("# off: EdgeLogENGUQ1m\n  edgelognoise  # owner Go\n", BOTH[:1]),
-                       ("\ufeffEdgeLogNOISE\nEdgeLogENGUQ1m\n", BOTH), ("EdgeLogNOI", []), ("EdgeLogORBV2\n", [])):
+    for text, want in (("# all off on purpose\n", []), ("", BOTH), ("\n  \n", BOTH), ("EdgeLogNOISE, EdgeLogENGUQ1m\n", BOTH), ("EdgeLogNOISE\n", BOTH[:1]), ("# off: EdgeLogENGUQ1m\n  edgelognoise  # owner Go\n", BOTH[:1]),
+                       ("\ufeffEdgeLogNOISE\nEdgeLogENGUQ1m\n", BOTH), ("EdgeLogNOI", BOTH), ("EdgeLogNOISE\nEdgeLogORBV2\n", BOTH)):
         _write(tmp_path, "nt_roster.txt", text)
         assert P._expected_roster(p) == (want, "watchdog"), text
         assert P._expected_roster(p, whole=True) == (BOTH, "watchdog")
@@ -240,6 +240,8 @@ def test_the_morning_check_is_quiet_about_a_name_that_is_off_and_loud_when_it_ru
     monkeypatch.setattr(R, "_old_contract", lambda r: None)
     look = lambda *st: R.check_roster({"strategies": {"strategies": [row(n, s) for n, s in zip(BOTH, st)]}})
     _write(tmp_path, "nt_roster.txt", "")
+    assert look("Terminated", "Terminated")["status"] == "fail"           # a blank file is a mistake, not a decision
+    _write(tmp_path, "nt_roster.txt", "# all off on purpose until SAFE\n")
     off = look("Terminated", "Terminated")
     assert off["status"] == "pass" and "nothing is to run" in off["detail"]
     assert look("Realtime", "Terminated")["status"] == "fail"

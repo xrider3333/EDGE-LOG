@@ -84,13 +84,18 @@ ROSTER_LIST_NAME = "nt_roster.txt"
 def _on_list(names, script_path, text):
     """The watchdog switches on only the names in nt_roster.txt beside it (board 347, 2026-12-27). Read here the same way
     (one name a line, # starts a remark, capitals do not matter). A watchdog that does not know the list, or a list that
-    cannot be read: every name of the script stays expected, so a lost list is loud and never quiet."""
+    cannot be read: every name of the script stays expected, so a lost list is loud and never quiet. The same for a line
+    that is no name of the script (a typing error) and for an empty list without a remark: all off on purpose is said so,
+    "# all off on purpose" - a blank file is a mistake."""
     if ROSTER_LIST_NAME not in text:
         return names
     try:
         with open(os.path.join(os.path.dirname(script_path), ROSTER_LIST_NAME), "r", encoding="utf-8-sig") as f:
-            on = {ln.split("#")[0].strip().lower() for ln in f}
+            text = f.read()
     except Exception:
+        return names
+    on = {ln.split("#")[0].strip().lower() for ln in text.splitlines()} - {""}
+    if on - {n.lower() for n in names} or (not on and "#" not in text):
         return names
     return [n for n in names if n.lower() in on]
 
