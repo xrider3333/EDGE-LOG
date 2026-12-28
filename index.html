@@ -3078,7 +3078,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='98.95';
+const VERSION='98.96';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -43518,7 +43518,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         402:['ORDER RULE LOOKS AHEAD','The order rule looks ahead: which waiting buy order counts was chosen with up to 9 minutes of hindsight, which a live order cannot do. From the figures of this run (corrected 27 December 2026) to the live rule, walk-forward return % a year / drawdown %: Fixed position 28.6 / 19.4 to 24.2 / 18.5, Fixed 1% risk 14.6 / 28.8 to 13.6 / 28.6.'],
         405:['NO WORKING STOP','No working stop: it is switched off, or so far away that it was almost never reached. Fixed 1% risk figures of this run therefore say little.'],
         406:['NO WORKING STOP','No working stop: it is switched off, or so far away that it was almost never reached. Fixed 1% risk figures of this run therefore say little.'],
-        407:['ORDER RULE LOOKS AHEAD','The order rule looks ahead: which waiting buy order counts was chosen with up to 9 minutes of hindsight, which a live order cannot do. From the figures of this run (corrected 27 December 2026) to the live rule, walk-forward return % a year / drawdown %: Fixed position 22.1 / 18.0 to 19.8 / 18.1, Fixed 1% risk 20.9 / 21.6 to 16.6 / 22.4.'],
+        407:['ORDER RULE LOOKS AHEAD','The order rule looks ahead: which waiting buy order counts was chosen with up to 9 minutes of hindsight, which a live order cannot do. From the figures of this run (corrected 27 December 2026) to the live rule, walk-forward return % a year / drawdown %: Fixed position 22.1 / 18.0 to 19.8 / 18.1, Fixed 1% risk 20.9 / 21.6 to 16.6 / 22.4. The PASS is thin: after the correction the luck mark is 0.803, and 0.80 is needed.'],
         422:['SETTINGS PICKED ON THESE SAME YEARS','Its core settings come from the search of run #304 on June 2010 to February 2025, the same years this walk-forward reads. With the core picked only from earlier years, at a cost of 1.44 points a trade, walk-forward return % a year / drawdown %: Fixed position 42.6 / 14.1 to 40.4 / 13.3, Fixed 1% risk 15.6 / 26.7 to 15.9 / 24.5. The figures on this row are the stored ones.'],
         425:['OPEN TRADES MISSING','A trade still open when a walk-forward stretch ends was never written down. With the 6 missing trades, walk-forward return % a year / drawdown %: Fixed position 22.2 / 14.5 to 20.9 / 23.0. It has no stop, so there is no Fixed 1% risk figure. The figures on this row are the stored ones.'],
         442:['ORDER RULE LOOKS AHEAD','The order rule looks ahead: which waiting buy order counts was chosen with up to 9 minutes of hindsight, which a live order cannot do. On the prices of today, from this rule to the live rule, walk-forward return % a year / drawdown %: Fixed position 22.2 / 9.7 to 21.1 / 9.8, Fixed 1% risk 9.8 / 15.9 to 9.0 / 16.2. Stored verdict WEAK, with the live rule WEAK (pbo). The figures on this row are the stored ones.'],
