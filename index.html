@@ -3086,7 +3086,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.06';
+const VERSION='99.07';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -12468,10 +12468,13 @@ function booksWrite(legs){
 }
 function _booksEnsureLive(u){
   if(window._booksUnsub)return;
-  const m=db.collection('users').doc(u).collection('meta'),rr=()=>{try{_qqqExecLiveRender();}catch(e){}};
-  const a=m.doc('book_legs').onSnapshot(d=>{window._bookLegs=d.exists?d.data():null;_landSoon();},e=>console.warn('book_legs listener:',e&&e.message));
-  const b=m.doc('books_toggle').onSnapshot(d=>{window._booksToggle=d.exists?d.data():null;rr();},e=>console.warn('books_toggle listener:',e&&e.message));
-  const c=m.doc('books_toggle_applied').onSnapshot(d=>{window._booksApplied=d.exists?d.data():null;rr();},e=>console.warn('books_toggle_applied listener:',e&&e.message));
+  // (speed 12-27, board 397) coming back to the board reads these three again: the same content is not a reason to draw the board a second time
+  const same=(a,b)=>{try{return a===b||JSON.stringify(a||null)===JSON.stringify(b||null);}catch(e){return false;}};
+  const m=db.collection('users').doc(u).collection('meta'),put=(k,d)=>{const was=window[k],v=d.exists?d.data():null;window[k]=v;if(same(was,v))return;
+    try{if(was)_qqqExecLiveRender();else _landSoon();}catch(e){}};
+  const a=m.doc('book_legs').onSnapshot(d=>put('_bookLegs',d),e=>console.warn('book_legs listener:',e&&e.message));
+  const b=m.doc('books_toggle').onSnapshot(d=>put('_booksToggle',d),e=>console.warn('books_toggle listener:',e&&e.message));
+  const c=m.doc('books_toggle_applied').onSnapshot(d=>put('_booksApplied',d),e=>console.warn('books_toggle_applied listener:',e&&e.message));
   window._booksUnsub=()=>{a();b();c();};
 }
 function _qqqExecEnsureLive(){
