@@ -28,6 +28,8 @@ BODY=r'''
             base();L=pg.evaluate("()=>window.__L.cnt");num=lambda x:int((re.findall(r'\d+',x.replace(',',''))or[-1])[0]);end=L[-1][1] if L else '';ends.append(num(end));print('opening',n,L,flush=True)
             if 'so far' in end.lower():fault('the count still says so far after everything is read',L)
             if any(num(x)!=num(end) and 'so far' not in x.lower() for _,x in L):fault('an unfinished count without so far',L)
+            V=[num(x) for _,x in L if num(x)>=0]
+            if any(b<a for a,b in zip(V,V[1:])):fault('the count went down',L)
         if ends[0]!=ends[1]:fault('two openings, two counts beside ALL',ends)
         def filled(w,sec=240):
             pg.keyboard.press('Control+f')   # since board 407 a page search brings all rows in, not every redraw

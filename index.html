@@ -3083,7 +3083,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.40';
+const VERSION='99.41';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -54867,10 +54867,24 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           (_reChartAllOn?_reAllCharts():
           (_reLatOn?_reLatAll(_reItems):(_reRadOn?_reRadAll(_reItems):(_reParOn?_reParAll(_reItems):_reChartAll(_reItems,_reComAll))))));
         window._reChartStr=_reChartBody;   // for _reMorphWrite: the chart's source on its own
+        let _reChartIn=_reChartBody;
         // the zoom redraws the WHOLE chart box, so on ALL it has to rebuild all four or the
         //   other three would vanish the first time the scatter is zoomed.
         if(!_reCfgStateOn&&_reChartAllOn)window._reChartRedo=_reAllCharts;
         else if(!_reCfgStateOn&&!_reLatOn&&!_reRadOn&&!_reParOn)window._reChartRedo=function(){return _reChartAll(_reItems,_reComAll);};
+        // (speed, board 407) EXPLORE OPENED FROM ANOTHER SCREEN: THE TABLE FIRST, THE DRAWINGS IN THE NEXT TASK. The drawings are worked out here as always (the lines
+        //   above them need their counts), but putting some 4,000 dots on the page is a task of its own, after the table is seen. An empty box of the last height keeps
+        //   their place. Only with this PC's store (the render checks read the drawing right after the draw); window._reOneStep=1 turns it off
+        if(_c2Exp&&window._elLocal&&window._reChartRedo&&_reChartBody.length>20000&&!(window._reSrcRoot&&window._reSrcRoot.isConnected)&&!window._reXp&&!window._reOneStep&&!document.hidden){
+          const str=_reChartBody,g=window._reLaterG=(window._reLaterG||0)+1;window._reChartStr='';
+          _reChartIn='<div data-relater="'+g+'" style="height:'+Math.max(300,Math.round(window._reChartH||900))+'px"></div>';
+          const put=function(){const ph=document.querySelector('[data-rechartbox]>[data-relater="'+g+'"]'),box=ph&&ph.parentNode;if(!box||!window._reWireChart)return;
+            const mo=window._reMO,keep=mo?mo.takeRecords():[];keep.forEach(r=>window._reMOr.push(r.target));
+            box.innerHTML=str;if(mo)mo.takeRecords();
+            const sb=window._reSrc&&window._reSrc.querySelector('[data-rechartbox]');if(sb&&sb.querySelector('[data-relater]')){sb.innerHTML=str;window._reChartStr=window._reChartWas=str;}   // the next draw finds it as if drawn in one step
+            window._reWireChart(box);setTimeout(function(){if(box.isConnected&&box.offsetHeight>300)window._reChartH=box.offsetHeight;},400);};
+          requestAnimationFrame(function(){setTimeout(put,0);});}
+        else if(_c2Exp)requestAnimationFrame(function(){setTimeout(function(){const b=document.querySelector('[data-rexp] [data-rechartbox]');if(b&&b.offsetHeight>300)window._reChartH=b.offsetHeight;},400);});
         // only the scatter places rows by these two axes, so only the scatter reports on them
         // A CHART MISSING MOST OF ITS ROWS SAYS SO IN PLAIN SIGHT (owner 2026-09-05:
         //   "look for any errors or anything missing"). Measured that day: SWEEPS drew 86
@@ -55278,7 +55292,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +'</div>'
             +_reLvlNote
             +_reFChips
-            +'<div data-rechartbox="1" style="margin-top:10px">'+_reChartBody+'</div>'
+            +'<div data-rechartbox="1" style="margin-top:10px">'+_reChartIn+'</div>'
             +_reEmptyNote(),0);
         // ── A REAL SIDEBAR, not a card in a column (owner 2026-08-28). It runs the full
         //    height, sits flush against the left edge with a hairline dividing it from the
