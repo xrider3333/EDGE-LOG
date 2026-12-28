@@ -24,6 +24,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BACKUPS = "C:/EdgeLog/manager/backups"
@@ -218,8 +219,18 @@ def main(argv=None):
     json.dump({n: {k: [docs[n].get(k), v] for k, v in kw.items()} for n, kw in ch.items()}, open(f, "w", encoding="utf-8"), indent=1)
     for n, kw in ch.items():
         F.put(con, "runs/%d" % n, kw, "run_number")
-    r = subprocess.call([sys.executable, os.path.join(HERE, "runs_index_build.py"), "--write"],
-                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    for wait in (0, 30, 45, 60):                     # the builder can read the runs before the new values are there: check, build again
+        time.sleep(wait)
+        r = subprocess.call([sys.executable, os.path.join(HERE, "runs_index_build.py"), "--write"],
+                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        rows = {}
+        for i in range(int((F.get(con, "meta/runs_index") or {}).get("shards") or 0)):
+            rows.update({int(x["id"]): x for x in (F.get(con, "meta/runs_index_%d" % i) or {}).get("runs", [])})
+        old = [n for n, kw in ch.items() if n in rows and any((rows[n].get(k) or None) != (v or None) for k, v in kw.items())]
+        if not old:
+            break
+        print("the run list still holds old values for %d runs" % len(old))
+    r = r or (3 if old else 0)
     print("%d runs written, run list rebuilt (exit %d)\nundo: python tools/run_number.py undo %s --write" % (len(ch), r, f))
     return r
 
