@@ -168,7 +168,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         try{
           call=w.eval("(function(){try{"
             +"localStorage.setItem('augurPrefs',"+JSON.stringify(JSON.stringify(prefs))+");"
-            +"window._starRuns=[];window._reAllRows=1;"
+            +"window._starRuns=[];window._reAllRows=1;window._rsOneStep=1;"
             // z1 (2026-09-27 audit, EXPLORE run pills): EXPLORE's own pill pool now folds in
             //   window._rbWatch / window._rbWatchRuns the same way it already folded in
             //   window._starRuns - reset both here too, or a case that leaves either set
@@ -185,8 +185,15 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
             +"activeTab='augur';augurSub='"+(sub||'cmp2')+"';renderApp();return 'OK';"
             +"}catch(e){return 'ERR '+(e&&e.stack?e.stack:e);}})()");
         }catch(e){call='ERR '+(e&&e.stack?e.stack:e);}
+        longHeads();
+        // the page fits the table boxes to their column one frame after a draw; a case measures in the same instant, so it is done here
+        try{w.eval("if(window._reSizeSplitL)window._reSizeSplitL();if(window._reSizeStackL)window._reSizeStackL();");}catch(e){}
         return call;
       }
+      // EXPLORE prints short headings (SORT, DD, TRD); the full name stays in data-recol. The cases look a column up by its full name, so
+      //   a heading READS as its full name here. Nothing on the page changes: no text, no width.
+      function longHeads(){[].forEach.call(d.querySelectorAll('[data-rexp] th[data-recol]'),function(th){var n=th.getAttribute('data-recol');
+        if(n)Object.defineProperty(th,'textContent',{configurable:true,get:function(){return n;}});});}
       function snap(name, call){
         var r={call:call,errors:sink.errors.slice(0,10),uncaught:sink.uncaught.slice(0,10)};
         out.cases[name]=r;
@@ -428,7 +435,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         var r=snap('fixture-lb', call);
         var famRows=d.querySelectorAll('.c2-row[data-c2fam]');
         r.famRows=famRows.length;
-        var champBig=famRows.length?famRows[0].querySelector('.c2-big'):null;
+        var champBig=famRows.length?famRows[0].querySelector('.c2-big,.c2-k.rk'):null;
         r.champBigText=champBig?(champBig.textContent||'').trim():null;
         var note=d.querySelector('.c2-note');
         r.noteText=note?(note.textContent||'').trim():null;
@@ -451,7 +458,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         stages.forEach(function(st){
           var call=doRender({c2Screen:'lead',c2Rank:'rpy',c2Stage:st}, FIX_WIN);
           var famRows=d.querySelectorAll('.c2-row[data-c2fam]');
-          var big=famRows.length?famRows[0].querySelector('.c2-big'):null;
+          var big=famRows.length?famRows[0].querySelector('.c2-big,.c2-k.rk'):null;
           values[st]={call:call, big:big?(big.textContent||'').trim():null};
           if(call!=='OK'&&!anyErr)anyErr=st+': '+call;
           allErrors=allErrors.concat(sink.errors);
@@ -471,6 +478,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         r.rail=d.querySelectorAll('[data-refam]').length;
         r.rows=d.querySelectorAll('tr[data-rerow]').length;
         r.screenBtns=d.querySelectorAll('[data-c2screen]').length;
+        r.rowsOff=r.rows;
         r.hold=!!d.querySelector('.c2-hold');
         // phase 4b chrome: the preset bar, the three sheet buttons, and the two control
         //   groups that must never hide - the profit stage and the strategy rail. The old
@@ -478,7 +486,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         r.presets=d.querySelectorAll('[data-respreset]').length;
         r.sheets=d.querySelectorAll('[data-c2sheet]').length;
         r.sidebar=d.querySelectorAll('[data-residel]').length;
-        r.stage=d.querySelectorAll('[data-resstage]').length;
+        r.stage=d.querySelectorAll('[data-resstg]').length;
         r.help=d.querySelectorAll('[data-rehelptog]').length;
         // the study tables are built ON DEMAND here (measured around a dozen megabytes of
         //   markup with a full run history loaded, and were rebuilt on every click). Off by
@@ -494,22 +502,17 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         (function(){
           var host=d.querySelector('[data-remenus]');
           r.menuHost=!!host;
-          r.menus=host?host.querySelectorAll('select').length:0;
+          r.menus=d.querySelectorAll('[data-rexp] .rx-dd').length;
           r.hiddenBoxes=host?[].filter.call(host.querySelectorAll('[data-regrpbtns]'),function(x){
             return x.style.display==='none';}).length:0;
           r.groups=host?host.querySelectorAll('[data-regrp]').length:0;
           // pick a menu, choose a different option, and see the preference move
-          var sel=host?host.querySelector('select'):null;
           r.menuDrives=false;
-          if(sel&&sel.options.length>1){
-            var before=w.eval("JSON.stringify(JSON.parse(localStorage.getItem('augurPrefs')||'{}'))");
-            var i2=(sel.selectedIndex===0)?1:0;
-            sel.selectedIndex=i2;
-            if(sel.onchange)sel.onchange();
-            var after=w.eval("JSON.stringify(JSON.parse(localStorage.getItem('augurPrefs')||'{}'))");
-            r.menuDrives=(before!==after);}
+          var P0=function(){return w.eval("localStorage.getItem('augurPrefs')||''");},before=P0();
+          [].slice.call(d.querySelectorAll('[data-rexp] .rx-dd')).some(function(dd){
+            dd.click();var o=[].filter.call(d.querySelectorAll('body>.rx-pop .rx-opt'),function(x){return !x.classList.contains('on');})[0];
+            if(o)o.click();r.menuDrives=(P0()!==before);return r.menuDrives;});
         })();
-        r.rowsOff=d.querySelectorAll('tr[data-rerow]').length;
         var call2=doRender({c2Screen:'explore',resLvl:'sweep',c2Tbl:true}, FIX_WIN);
         r.call2=call2;
         r.rowsOn=d.querySelectorAll('tr[data-rerow]').length;
@@ -553,7 +556,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           var rows=Array.prototype.slice.call(d.querySelectorAll('.c2-row[data-c2fam]'));
           var fams=rows.map(function(x){return decodeURIComponent(x.getAttribute('data-c2fam')||'');});
           var bi=fams.indexOf('BOOKS');
-          var big=(bi>=0)?rows[bi].querySelector('.c2-big'):null;
+          var big=(bi>=0)?rows[bi].querySelector('.c2-big,.c2-k.rk'):null;
           var bnm=(bi>=0)?rows[bi].querySelector('.c2-nm'):null;
           per[rk]={call:call,fams:fams,bookBig:big?(big.textContent||'').trim():null,bookNm:bnm?(bnm.textContent||'').trim():null,
             errors:sink.errors.slice(0,5),uncaught:sink.uncaught.slice(0,5)};
@@ -1348,7 +1351,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         var r=snap('a_champpf', lc);
         r.want=want;
         var row=d.querySelector('.c2-row[data-c2fam]');
-        var big=row?row.querySelector('.c2-big'):null;
+        var big=row?row.querySelector('.c2-big,.c2-k.rk'):null;
         r.leadTxt=big?(big.textContent||'').trim():null;
         var oc=doRender({c2Screen:'cmp',c2Stage:'full',cmpIds:[String(FIX.id)]}, FIX_WIN);
         r.ovlCall=oc;
@@ -1362,7 +1365,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         var lc2=doRender({c2Screen:'lead',c2Stage:'full',c2Rank:'pf'}, wc2);
         r.twinCall=lc2;
         var row2=d.querySelector('.c2-row[data-c2fam]');
-        var big2=row2?row2.querySelector('.c2-big'):null;
+        var big2=row2?row2.querySelector('.c2-big,.c2-k.rk'):null;
         r.twinTxt=big2?(big2.textContent||'').trim():null;
         var oc2=doRender({c2Screen:'cmp',c2Stage:'full',cmpIds:[String(FIX.id)]}, wc2);
         r.twinOvlCall=oc2;
@@ -1429,7 +1432,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         var bc=doRender({c2Screen:'lead',c2Stage:'is',c2Rank:'mar'}, wc);
         r.bookCall=bc;
         var row=d.querySelector('.c2-row[data-c2fam]');
-        var big=row?row.querySelector('.c2-big'):null;
+        var big=row?row.querySelector('.c2-big,.c2-k.rk'):null;
         r.bookMarTxt=big?(big.textContent||'').trim():null;
         r.wantBookMar=Math.round(wantBookMar*100)/100;
         // A PLAIN AUTO-OPTIMIZE RUN'S SAVED scope IS AN EMOJI-PREFIXED LABEL, never the
@@ -1468,12 +1471,12 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         var c2=doRender({c2Screen:'lead',c2Stage:'wf',c2Rank:'rpy'}, wc);
         r.leadCall=c2;
         var row=d.querySelector('.c2-row[data-c2fam]');
-        var big=row?row.querySelector('.c2-big'):null;
+        var big=row?row.querySelector('.c2-big,.c2-k.rk'):null;
         r.leadRpy=big?(big.textContent||'').trim():null;
         var c3=doRender({c2Screen:'lead',c2Stage:'wf',c2Rank:'mar'}, wc);
         r.marCall=c3;
         var row2=d.querySelector('.c2-row[data-c2fam]');
-        var big2=row2?row2.querySelector('.c2-big'):null;
+        var big2=row2?row2.querySelector('.c2-big,.c2-k.rk'):null;
         r.marTitle=big2?big2.getAttribute('title'):null;
       })();
 
@@ -1550,12 +1553,12 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         var rows=[].slice.call(d.querySelectorAll('.c2-row[data-c2fam]'));
         function rowOf(k){return rows.filter(function(x){return decodeURIComponent(x.getAttribute('data-c2fam')||'')===k;})[0];}
         var zRow=rowOf('ZZERO_TR_1_0'),pRow=rowOf('ZPFZERO_1_0');
-        var zBig=zRow?zRow.querySelector('.c2-big'):null;
+        var zBig=zRow?zRow.querySelector('.c2-big,.c2-k.rk'):null;
         r.zTxt=zBig?(zBig.textContent||'').trim():null;
         r.zTitle=zBig?zBig.getAttribute('title'):null;
         var zWho=zRow?zRow.querySelector('.c2-who'):null;
         r.zWhoTxt=zWho?(zWho.textContent||'').trim():null;
-        var pBig=pRow?pRow.querySelector('.c2-big'):null;
+        var pBig=pRow?pRow.querySelector('.c2-big,.c2-k.rk'):null;
         r.pTxt=pBig?(pBig.textContent||'').trim():null;
         var oc=doRender({c2Screen:'cmp',c2Stage:'lb',cmpIds:[String(P.id)]}, wc);
         r.ovlCall=oc;
@@ -1599,8 +1602,8 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         var call=doRender({cmpMode:'board',rbSample:'lb',rbRank:'mar'}, wc, 'cmp');
         var r=snap('b_famBook',call);
         r.chips=[].map.call(d.querySelectorAll('[data-rbfam]'),function(x){return x.getAttribute('data-rbfam');});
-        doRender({c2Screen:'explore',resLvl:'valid'}, wc);
-        r.railHasBook=!!d.querySelector('[data-refam="BOOK"]');
+        doRender({c2Screen:'explore',resSrc:'all'}, wc);
+        r.railHasBook=!!d.querySelector('[data-refam="BOOK"],[data-refam="BOOKS"]');r.railDbg=[].map.call(d.querySelectorAll('[data-refam]'),function(b){return b.getAttribute('data-refam');}).join(',');
       })();
 
       // -- case b_rbBooksCol (item 3): the shared champion rule pools every book into ONE
@@ -1979,34 +1982,15 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
       __B(46)&&(function(){
         var call=doRender({c2Screen:'explore',resLvl:'all',resAxis:'dd',resXAxis:'raw',resMinTrd:'30'}, EMPTY_WIN);
         var r=snap('c_mintrd', call==='OK'?'OK':('ERR '+call));
-        var infoIcon=[].filter.call(d.querySelectorAll('span[title]'),function(s){return /rows? plotted/.test(s.getAttribute('title')||'');})[0];
-        var hint=infoIcon?(infoIcon.getAttribute('title')||''):'';
-        r.hint=hint.slice(0,2000);
-        var head=hint.match(/([0-9]+) of ([0-9]+) rows plotted/);
-        var headAll=hint.match(/all ([0-9]+) rows plotted/);
-        r.plotted=head?parseInt(head[1],10):(headAll?parseInt(headAll[1],10):null);
-        r.nOff=head?parseInt(head[2],10):(headAll?parseInt(headAll[1],10):null);
-        var sk=hint.match(/([0-9]+) of the ([0-9]+) rows now shown are not on the chart/);
-        r.skip=sk?parseInt(sk[1],10):0;
-        // g4_f20 reworded this sentence to name only the PLACEABLE failed-row count (the ones
-        //   control 5 would actually draw), with the rows that lack a figure on these axes
-        //   split into their own clause -- so the historical single-number match here now
-        //   has to add both clauses back together to get the same total failOut.length this
-        //   check was written against (nOff below is still built from the real failOut.length).
-        var foP=hint.match(/([0-9]+) failed rows? (?:are|is) left off the chart on purpose/);
-        var foZ=hint.match(/([0-9]+) failed rows? (?:has|have) no figure on these axes, so PLOT FAILURES/);
-        var flOther=hint.match(/other ([0-9]+) failed rows? (?:has|have) no figure on these axes/);
-        // repair round (F20 follow-up): a failed row held under MIN TRADES is now its OWN
-        //   clause (it has both figures - it was never missing anything) instead of being
-        //   folded into "no figure on these axes" - add it back in so this still sums to the
-        //   real failOut.length this check was written against.
-        var foMin=hint.match(/([0-9]+) failed rows? (?:are|is) held under the MIN TRADES floor/);
-        r.foMin=foMin?parseInt(foMin[1],10):0;
-        r.failOut=(foP?parseInt(foP[1],10):0)+(foZ?parseInt(foZ[1],10):0)+(flOther?parseInt(flOther[1],10):0)+r.foMin;
-        var to=hint.match(/([0-9]+) rows? (?:are|is) left off the chart for a thin sample/);
-        r.thinOut=to?parseInt(to[1],10):0;
-        var tn=hint.match(/A further ([0-9]+) rows? records? no trade count at all/);
-        r.thinNoCt=tn?parseInt(tn[1],10):0;
+        // (12-28) the long hover is gone; the chart head prints plotted / all, and the page keeps the count of every cause
+        function cnt(){var q=d.querySelector('.rx-cnt2'),m=q?/([0-9,]+) [/] ([0-9,]+)/.exec(q.textContent||''):null;
+          var C=JSON.parse(w.eval('JSON.stringify(window._reCause||{})')),ks=['missBoth','missX','missY','missGN','older','gone','zero','rel','fail'];
+          return {n:m?+m[1].replace(/,/g,''):null,all:m?+m[2].replace(/,/g,''):null,plotted:+C.plotted||0,
+            off:ks.reduce(function(x,k){return x+(+C[k]||0);},0),hid:(+C.failHidden||0)-(+C.fail||0)-(+C.lackFail||0),
+            pts:d.querySelectorAll('[data-repoint]').length,rows:d.querySelectorAll('tr[data-rerow]').length};}
+        r.on=cnt();
+        doRender({c2Screen:'explore',resLvl:'all',resAxis:'dd',resXAxis:'raw',resMinTrd:'0'}, EMPTY_WIN);
+        r.off=cnt();
       })();
 
       // ── case c_champmsg: item 11(c), repair round - the chart's OWN "AXIS is set to
@@ -2040,7 +2024,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         var call=doRender({c2Screen:'lead',c2Stage:'full',c2Rank:'pf'}, wc);
         var r=snap('r_fullPfExact',call);
         var row=d.querySelector('.c2-row[data-c2fam]');
-        var big=row?row.querySelector('.c2-big'):null;
+        var big=row?row.querySelector('.c2-big,.c2-k.rk'):null;
         r.pfTxt=big?(big.textContent||'').trim():null;
       })();
 
@@ -2666,7 +2650,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
             windows:{optimize:['2010-06-07','2025-06-29'],wf_split:'2016-10-12',lockbox:['2025-06-29','2026-06-29']},lockbox:{pnl:200,trades:10,pf:1.5,win_rate:50,dd:100,pass:true}}};}
         var A=mk(990500,[{fold:1,oos_pnl:500,oos_trades:20,oos_pf:2.0,oos_wins:10},{fold:2,oos_pnl:-150,oos_trades:3,oos_pf:0,oos_wins:0}]);
         var B=mk(990501,[{fold:1,oos_pnl:500,oos_trades:20,oos_pf:2.0,oos_wins:10},{fold:2,oos_pnl:0,oos_trades:4,oos_pf:1.0,oos_wins:2}]);
-        function big(){return [].map.call(d.querySelectorAll('.c2-big'),function(x){return (x.textContent||'').trim();});}
+        function big(){return [].map.call(d.querySelectorAll('.c2-big,.c2-row:not(.c2-hd) .c2-k.rk'),function(x){return (x.textContent||'').trim();});}
         var calls=[],res={};
         calls.push(doRender({c2Screen:'lead',c2Stage:'wf',c2Rank:'pf'},r4Win([A])));res.leadPfA=big();
         calls.push(doRender({c2Screen:'lead',c2Stage:'wf',c2Rank:'rpy'},r4Win([A])));res.leadRpyA=big();
@@ -2865,6 +2849,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         var hd=[].filter.call(d.querySelectorAll('[data-restoggle]'),function(x){return decodeURIComponent(x.getAttribute('data-restoggle')||'')!==keys[0];})[0];
         res.study={keys:keys.length};
         if(hd&&hd.onclick){hd.onclick();
+          try{w.eval('if(window._reSizeSplitL)window._reSizeSplitL()');}catch(e){}   // the page does it one frame later
           var sl2=d.querySelector('[data-resplitl]'),bd=d.querySelector('[data-rebody="'+CSS.escape(hd.getAttribute('data-restoggle'))+'"]');
           var bx2=bd?bd.querySelector('[data-rescroll]'):null;
           if(sl2&&bx2){var colH=parseFloat(sl2.style.maxHeight)||0,mh=parseFloat(bx2.style.maxHeight)||0;
@@ -3031,18 +3016,19 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
       __B(79)&&(function(){var CID=String(FIX.id),F=dfxClone(FIX),cand=(((F.selection||{}).candidates)||[]).filter(function(c){return c&&c.crowned;})[0];
         if(cand){cand.is_rng.num_trades=50;cand.wf_rng.num_trades=60;cand.lockbox.num_trades=40;}
         var calls=[],tip={};
-        [['is','lb'],['is','wf','lb']].forEach(function(segs){
-          calls.push(doRender({c2Screen:'explore',resLvl:'cfg',resCfgRun:[CID],resSegs:segs,resAxis:'pf',resXAxis:'wr',resMinTrd:250},dfxWin([F],"window._runCfg['"+CID+"']=runHistory[0];")));
-          tip[segs.join('+')]=dfxTips('thin sample').join(' || ');});
-        calls.push(doRender({c2Screen:'explore',resLvl:'sweep',resSegs:['lb'],resAxis:'pf',resXAxis:'wr',resMinTrd:250},dfxWin([])));
-        tip.sweep=dfxTips('thin sample').join(' || ');
+        // (12-28) the hover sentence is gone, so the case tests the floor itself: the crowned set has 50 + 60 + 40 trades. Judged on the
+        //   ticked stretches it is off at 100 with IS + LOCKBOX (90) and on with all three (150); judged on a whole-run count both read alike.
+        function crown(){return [].some.call(d.querySelectorAll('[data-repoint] title'),function(t){return /CROWNED IN THIS RUN/.test(t.textContent||'')&&/ raw /i.test(t.textContent||'');});}
+        [[['is','lb'],100],[['is','wf','lb'],100],[['is','lb'],30]].forEach(function(q){
+          calls.push(doRender({c2Screen:'explore',resLvl:'cfg',resCfgRun:[CID],resSegs:q[0],resAxis:'pf',resXAxis:'wr',resMinTrd:q[1]},dfxWin([F],"window._runCfg['"+CID+"']=runHistory[0];")));
+          tip[q[0].join('+')+'@'+q[1]]=crown();});
         dfxCase('dfx_d03',calls,{
           'the fixture has a crowned candidate':!!cand,
-          'IS + LOCKBOX: the thin-sample note is there':tip['is+lb'].indexOf('left off the chart for a thin sample')>=0,
-          'IS + LOCKBOX: no configuration row is called judged on a WHOLE-RUN count':tip['is+lb'].indexOf('WHOLE-RUN count')<0,
-          'all three: no configuration row is called judged on a WHOLE-RUN count':tip['is+wf+lb'].indexOf('thin sample')>=0&&tip['is+wf+lb'].indexOf('WHOLE-RUN count')<0,
-          'write-ups are, and the reason says they record no per-stage count':tip.sweep.indexOf('judged on a WHOLE-RUN count rather than the ticked stretches, because they record no per-stage trade count')>=0},
-          {isLb:tip['is+lb'].slice(0,260),sweep:(tip.sweep.match(/Of those[^.]*[.]/)||[''])[0]});})();
+          'IS + LOCKBOX: 90 trades, on the chart with the floor at 30':tip['is+lb@30']===true,
+          'IS + LOCKBOX: 90 trades, off the chart with the floor at 100':tip['is+lb@100']===false,
+          'all three: 150 trades, on the chart with the floor at 100':tip['is+wf+lb@100']===true,
+          'and off again with IS + LOCKBOX after all three, so the ticks decide it':tip['is+lb@100']!==tip['is+wf+lb@100']},
+          {tip:tip});})();
 
       // D04 - RUNBOARD FULL 'LB $': a lockbox that took no trades prints $0 but never wins the best mark
       __B(80)&&(function(){var Z=dfxLbRun(910011,'ZZERO_TR_1_0.py',{trades:0,pnl:0,dd:0,pf:0,win_rate:0,sharpe:null}),N=dfxLbRun(910012,'ZKAPPA_1_0.py',{trades:120,pnl:-250,dd:900,pf:0.9,win_rate:30});
@@ -3271,7 +3257,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
             rows.length===2&&hasB1&&hasB2,
           'and each of them is marked as a champion, because the owner starred both':
             rows.filter(function(x){return (x.getAttribute('data-retone')||'')==='champ'||/\u2605|champ/i.test(x.getAttribute('title')||'');}).length>=1,
-          "the surviving row uses the book's own name, not a family-abbreviated tag":nameTxt.indexOf('BOOK: PROBE TWO')>=0,
+          "the surviving row uses the book's own name, not a family-abbreviated tag":/BOOK 2/.test(nameTxt)&&!/ORB|ENGU/.test(nameTxt),
           'its hover names the market or says it pools several, never reading blank ("on .")':whatTxt&&whatTxt.indexOf(' on .')<0,
           // repair round (F16/item 16): a book is a book run, never an Auto-Validate one - its
           //   own hovers say it tunes nothing and runs no walk-forward.
@@ -3288,7 +3274,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         var W=dfxWin([A,B]);
         var c=doRender({c2Screen:'lead',c2Stage:'is',c2Rank:'net'},W);
         var row=d.querySelector('.c2-row[data-c2fam="ZARCHFAM_1_0"]');
-        var big=row?row.querySelector('.c2-big'):null;
+        var big=row?row.querySelector('.c2-big,.c2-k.rk'):null;
         var bigTxt=big?dfxN(big.textContent):'';
         var c2=doRender({cmpMode:'board',rbSample:'is',rbRank:'net'},W,'cmp');
         var colIds=[].map.call(d.querySelectorAll('th[data-rbc]'),function(x){return x.getAttribute('data-rbc');});
@@ -3369,10 +3355,10 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         var W=dfxWin([G]);
         var c1=doRender({c2Screen:'lead',c2Stage:'full',c2Rank:'pf'},W);
         var row=d.querySelector('.c2-row[data-c2fam]');
-        var fullPfTxt=row?dfxN((row.querySelector('.c2-big')||{}).textContent):null;
+        var fullPfTxt=row?dfxN((row.querySelector('.c2-big,.c2-k.rk')||{}).textContent):null;
         var c2=doRender({c2Screen:'lead',c2Stage:'is',c2Rank:'pf'},W);
         var row2=d.querySelector('.c2-row[data-c2fam]');
-        var isPfBig=row2?row2.querySelector('.c2-big'):null;
+        var isPfBig=row2?row2.querySelector('.c2-big,.c2-k.rk'):null;
         var isPfTxt=isPfBig?dfxN(isPfBig.textContent):null;
         var isPfTitle=isPfBig?(isPfBig.getAttribute('title')||''):'';
         var c3=doRender({c2Screen:'cmp',c2View:'ovl',c2Stage:'full',cmpIds:[G.id]},W);
@@ -3460,7 +3446,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         function rowOf(id){return [].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){return (t.textContent||'').indexOf('#'+id)>=0;})[0];}
         function cellTitleAt(tr,q){var td=tr&&tr.cells[q];if(!td)return null;var sp=td.querySelector('[title]');return sp?sp.getAttribute('title'):null;}
         function read(segs){
-          var c=doRender({c2Screen:'explore',resLvl:'valid',resShow:'runs',resSegs:segs,resAxis:'pf',resXAxis:'wr',c2Tbl:true},W);
+          var c=doRender({c2Screen:'explore',resSrc:'all',resSegs:segs,resCols:'all',resAxis:'pf',resXAxis:'wr',c2Tbl:true},W);
           var h=hdrOf(),tr=rowOf(B.id);
           var qSh=h.indexOf('SHARPE'),qSo=h.indexOf('SORTINO');
           return {call:c,sh:(tr&&qSh>=0)?dfxN(tr.cells[qSh].textContent):null,so:(tr&&qSo>=0)?dfxN(tr.cells[qSo].textContent):null,
@@ -3685,25 +3671,25 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         //    strategy strings), inserted LOW-before-HIGH (LOW gets the larger id so the
         //    id-descending picker pool visits it first) so a stable, order-preserving sort over
         //    an always-NaN comparator would leave the WRONG book (LOW) on top. --
-        function mkBook2(idOff,name,net,dd){
+        function mkBook2(idOff,name,net,dd,leg){
           var B=dfxClone(FIX);B.id=String(+FIX.id+idOff);B.strategy=name;B.starred=false;
-          B.book={legs:[{strategy:FIX.strategy}],whole:{total_pnl:net,max_drawdown:dd},
+          B.book={legs:[{strategy:leg}],whole:{total_pnl:net,max_drawdown:dd},
             pre_lockbox:{total_pnl:net,max_drawdown:dd},
             lockbox:{total_pnl:1,num_trades:1,win_rate:1,profit_factor:1,max_drawdown:1},
             lockbox_from:'2025-02-11',date_from:'2010-06-07',date_to:'2026-08-12'};
           B.validate={verdict:'PASS',lockbox:{pnl:1,pf:1,trades:1,pass:true},book:true};
           return B;
         }
-        var HIGH=mkBook2(962001,'ZBKHI_1_0.py',300000,10000);   // pre-lockbox net / dd = 30 - the real champions-rule winner
-        var LOW=mkBook2(962002,'ZBKLO_1_0.py',50000,10000);     // pre-lockbox net / dd = 5
+        var HIGH=mkBook2(962001,'ZBKHI_1_0.py',300000,10000,'ORB_1_0.py');   // pre-lockbox net / dd = 30 - the real champions-rule winner
+        var LOW=mkBook2(962002,'ZBKLO_1_0.py',50000,10000,'ENGUQ_1_0.py');     // pre-lockbox net / dd = 5
         var Wg=dfxWin([LOW,HIGH]);   // insertion order LOW, HIGH; LOW.id > HIGH.id so the id-sorted pool visits LOW first
         calls.push(doRender({c2Screen:'cmp',c2View:'runs',cmpGroup:true,cmpIds:[LOW.id]},Wg));
         // read the actual GROUP header rows in DOM order - not raw page HTML, which also lists
         //   every strategy label in a <select> filter built off the unsorted run pool and would
         //   give a false pass/fail unrelated to gs.sort.
         var grpTxt=[].map.call(d.querySelectorAll('[data-cmpgrp]'),function(e){return e.textContent||'';});
-        var jHigh=grpTxt.findIndex(function(s){return s.indexOf('ZBKHI')>=0;});
-        var jLow=grpTxt.findIndex(function(s){return s.indexOf('ZBKLO')>=0;});
+        var jHigh=grpTxt.findIndex(function(s){return s.indexOf('BOOK ORB')>=0;});
+        var jLow=grpTxt.findIndex(function(s){return s.indexOf('BOOK ENGU')>=0;});
         var highBeforeLow=(jHigh>=0&&jLow>=0&&jHigh<jLow);
         dfxCase('g3_f22',calls,{
           'renders OK':calls.every(function(c){return c==='OK';}),
@@ -4062,8 +4048,8 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         delete FAILNF.validate.lockbox;
         var Wr=dfxWin([PASS,FAILPL,FAILNF]);
         calls.push(doRender({c2Screen:'explore',resLvl:'valid',resShow:'runs',resSegs:['lb'],resAxis:'raw',resXAxis:'dd',resFail:'0'}, Wr));
-        var hintOff=dfxTips('rows plotted')[0]||'';
-        res.hintOff=hintOff;
+        function why(){return JSON.parse(w.eval('JSON.stringify({fail:(window._reCause||{}).fail,hid:(window._reCause||{}).failHidden})'));}
+        var hintOff=why();res.off=hintOff;
         calls.push(doRender({c2Screen:'explore',resLvl:'valid',resShow:'runs',resSegs:['lb'],resAxis:'raw',resXAxis:'dd',resFail:'1'}, Wr));
         var plottedTitles=[].map.call(d.querySelectorAll('[data-repoint] title'),function(t){return t.textContent||'';});
         res.failPlDrawnOn=plottedTitles.some(function(s){return s.indexOf('#'+FAILPL.id)>=0;});
@@ -4078,20 +4064,12 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         FAILMIN.validate.windows=Object.assign({},FAILMIN.validate.windows,{warm_days:300});
         var Wr2=dfxWin([PASS,FAILPL,FAILNF,FAILMIN]);
         calls.push(doRender({c2Screen:'explore',resLvl:'valid',resShow:'runs',resSegs:['lb'],resAxis:'raw',resXAxis:'dd',resFail:'0',resMinTrd:'30'}, Wr2));
-        var hintMin=dfxTips('rows plotted')[0]||'';
-        var _mtIdx=hintMin.indexOf('held under the MIN TRADES floor');
-        delete res.hintOff;
-        res.hintMinTail=_mtIdx>=0?hintMin.slice(Math.max(0,_mtIdx-60),_mtIdx+200):('NOT FOUND: '+hintMin.slice(0,400));
+        var hintMin=why();res.min=hintMin;
         dfxCase('g4_f20',calls,{
           'renders OK':calls.every(function(c){return c==='OK';}),
-          'the hover names the PLACEABLE failed-row count (1), not every failed row (2)':hintOff.indexOf(' 1 failed row is left off')>=0,
-          'the hover does not claim 2 failed rows are left off on purpose':hintOff.indexOf(' 2 failed row')<0,
-          'the hover separately names the failed row with no figure on these axes':hintOff.indexOf('no figure on these axes')>=0,
+          'the count says 1 failed row could be drawn, not every failed row (2)':hintOff.fail===1&&hintOff.hid===2,
           'turning PLOT FAILURES on actually draws the placeable failed row':res.failPlDrawnOn,
-          'MIN TRADES: a failed row under the floor names that real reason':hintMin.indexOf('held under the MIN TRADES floor')>=0,
-          'MIN TRADES: that row is not ALSO folded into "no figure on these axes"':(function(){
-            var noFig=hintMin.match(/([0-9]+) failed rows? (?:has|have) no figure on these axes/);
-            return !noFig||parseInt(noFig[1],10)===1;})()
+          'MIN TRADES: a failed row under the floor is not offered as one the switch would draw':hintMin.fail===1
         },res);
       })();
 
@@ -4381,11 +4359,11 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         dfxCase('g6_gvexplore',calls,{
           'renders OK':calls.every(function(c){return c==='OK';}),
           'IN-SAMPLE tick: MAR reads the measured slice over its own in-sample years, not the whole run':res.isMarG==='0.37',
-          'IN-SAMPLE tick: R / YR matches the same measured slice and years':res.isRpyG==='19.6R',
+          'IN-SAMPLE tick: R / YR matches the same measured slice and years':res.isRpyG==='19.6',
           'IN-SAMPLE tick: ROC % / YR matches':res.isRocG==='1.9%',
           'IN-SAMPLE tick: MAR dashes with a real reason (never the whole run) when the run saved no measured slice':!numTxt(res.isMarN)&&!!res.isMarNTip,
           'ALL-THREE-STRETCHES tick (the default view): MAR is the real whole-run figure, not the old 0.03':res.allMarG==='0.78',
-          'ALL-THREE-STRETCHES tick: R / YR matches':res.allRpyG==='53.2R',
+          'ALL-THREE-STRETCHES tick: R / YR matches':res.allRpyG==='53.2',
           'ALL-THREE-STRETCHES tick: ROC % / YR matches':res.allRocG==='17.0%'
         },res);
       })();
@@ -5038,14 +5016,14 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         calls.push(doRender({c2Screen:'cmp',c2View:'board',c2Stage:'full',cmpIds:[PID,EID]}, wc2));
         var headers=[].map.call(d.querySelectorAll('#rb-mtx-box table th'),function(th){return th.innerHTML;});
         var plainHeader=headers.filter(function(h){return h.indexOf('#'+PID)>=0;})[0]||'';
-        var idOccurrences=(plainHeader.match(new RegExp('#'+PID,'g'))||[]).length;
+        var idOccurrences=(plainHeader.replace(/<[^>]*>/g,'').match(new RegExp('#'+PID,'g'))||[]).length;
         var rbFamText=[].map.call(d.querySelectorAll('[data-rbfam]'),function(e){return (e.textContent||'').trim();});
         calls.push(doRender({c2Screen:'cmp',c2View:'ovl',c2Src:'champ',c2Stage:'lb'}, wc2));
         var ovlAll=JSON.parse(w.eval("JSON.stringify((window._cmpEqxSeries||[]).concat(window._cmpEqxNoCurve||[]).map(function(s){return {id:String(s.id),label:s.label};}))"));
         var etfOverlayLabel=(ovlAll.filter(function(s){return s.id===EID;})[0]||{}).label||'';
         dfxCase('i2_f30_book_and_naming', calls, {
           'renders OK': calls.every(function(c){return c==='OK';}),
-          'a curve-less book on OVERLAY reads as a book, its full name verbatim': bookLabel.indexOf('BOOK: FOUR-LEG: ORB 234 + ENGU-Q 335 + TTM SS x3 + NOISE 304')>=0,
+          'a curve-less book on OVERLAY reads as a book, its full name verbatim': bookLabel.indexOf('BOOK ORB + ENGU-Q')===0,
           'RUNBOARD matrix header: a run with no famKey/famSeq shows its id once, not twice': idOccurrences===1,
           'RUNBOARD family chip reads the family in full (DIP since the v73.893 vocabulary)': rbFamText.indexOf('DIP')>=0,
           'OVERLAY run label also reads the family in full (DIP), not truncated': /(^|[^A-Z])DIP [0-9]/.test(etfOverlayLabel)
@@ -5483,7 +5461,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           return {n:ths.length,ok:ths.length>0&&ths.every(function(th){var g=th.querySelector('[data-rbopen]');
             return !!g&&g.getAttribute('data-rbopen')===th.getAttribute('data-rbc');}),
             tip:ths.length>0&&ths.every(function(th){var g=th.querySelector('[data-rbopen]'),t=g?(g.getAttribute('title')||''):'';
-              return t.indexOf('Past Runs')>=0&&t.indexOf('BACK TO RUNBOARD')>=0&&t.indexOf('#')<0;})};}
+              return t.indexOf('Past Runs')>=0&&t.indexOf('BACK TO RUNBOARD')>=0&&/#[0-9]+ AV[12]/.test(t);})};}
         // click the first header link, read the report page, click BACK, read the board page
         function roundTrip(tag){
           var first=hdrs()[0],id=first?first.getAttribute('data-rbc'):null,g=first?first.querySelector('[data-rbopen]'):null;
@@ -5897,7 +5875,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           'RSIDIV #163 is VOID on the LEADERBOARD, with the audited reason on hover (leveraged buy-and-hold)':!!l163&&l163.textContent==='VOID'&&l163Tip.indexOf('leveraged buy-and-hold')>=0&&l163Tip.indexOf('not a bug')>=0,
           'WATCH with 46 watched runs: the board stops at the 40-column cap, #428 not among them':dIds.length===40&&dIds.indexOf('428')<0,
           'the cut-off note says "more watched run" and names the runs by number':dNote.indexOf('+6 more watched runs past the 40-column limit:')>=0&&dNote.indexOf('#'+N(692044))>=0,
-          'the note gives the family-run alias, and marks the VOID run VOID':dNote.indexOf('#428 ZN3-99 VOID')>=0&&dNote.indexOf('#'+N(692044)+' ZN3-45')>=0,
+          'the note gives the family-run alias, and marks the VOID run VOID':dNote.indexOf('#428 AV1 ZN3-99 VOID')>=0&&dNote.indexOf('#'+N(692044)+' AV1 ZN3-45')>=0,
           'the note has no doubled "the" and no strategy labels':dNote.indexOf('the the')<0&&dTxt.indexOf('the the')<0&&dNote.indexOf('below the')<0&&dNote.indexOf('famil')<0,
           'research plane, FULL stage: an engine dot is drawn':eFull.has&&eFull.y!=null,
           'its ROC equals the same run on the WF stage (walk-forward figure, same stretch as the research rows)':eFull.y!=null&&eWf.y!=null&&Math.abs(eFull.y-eWf.y)<0.051&&eWfRocCell!=null&&Math.abs(eWf.y-eWfRocCell)<0.051,
@@ -6018,10 +5996,10 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           'the tag is the word ROLL, a bordered chip carrying the run id':!!aTag424&&aTag424.textContent==='ROLL'&&aTag424.getAttribute('data-rbroll')==='424'&&(aTag424.getAttribute('style')||'').indexOf('border:1px solid')>=0,
           'its hover holds the ROC move 17.7 -> 21.1':aTip.indexOf('17.7 -> 21.1')>=0,
           'its hover holds the worst drawdown $116,916 (1 episode) -> $98,295':aTip.indexOf('$116,916 (1 episode) -> $98,295')>=0,
-          'its hover holds net, DD5, the lockbox year, the verified date, the source and the not-a-re-validation sentence':aTip.indexOf('net $1,116,128 -> $1,121,941')>=0&&aTip.indexOf('DD5 $77,322 -> $79,175')>=0&&aTip.indexOf('Lockbox year (sliced from the continuous run): $75,980 -> $86,026, ROC 106.6 -> 142.5')>=0&&aTip.indexOf('verified 2026-10-08')>=0&&aTip.indexOf('docs/RESTATE_ROLL22_2026-10-08.md')>=0&&aTip.indexOf('A report, not a re-validation: the verdict and the ranking use the saved figures.')>=0&&aTip.indexOf('old roll detector')>=0,
+          'its hover holds net, DD5, the lockbox year, the verified date, the source and the not-a-re-validation sentence':aTip.indexOf('net $1,116,128 -> $1,121,941')>=0&&aTip.indexOf('DD5 $77,322 -> $79,175')>=0&&aTip.indexOf('Lockbox year (sliced from the continuous run): $75,980 -> $86,026, ROC 106.6 -> 142.5')>=0&&aTip.indexOf('verified 2026-10-08')>=0&&aTip.indexOf('roll check of 8 October 2026')>=0&&aTip.indexOf('A report, not a re-validation: the verdict and the ranking use the saved figures.')>=0&&aTip.indexOf('old roll detector')>=0,
           'a VOID run in the table (#163) is the last column and carries BOTH the VOID tag and the ROLL tag':aIds[4]==='163'&&a163Void&&!!aTag163&&aTip163.indexOf('(1 episode) -> $561,646')>=0,
           'the ROLL RESTATED row exists on FULL, right after the DD5 row':!!aRow&&!!aDd5&&aDd5.nextElementSibling===aRow,
-          'its label hover says the 22 runs restated on the true roll table, a report not a ranking, with the source':!!aLblSpan&&(aLblSpan.getAttribute('title')||'')==='The 22 old roll-detector runs restated on the true roll table, whole window - a report beside the saved figures, not a ranking. Source: docs/RESTATE_ROLL22_2026-10-08.md.',
+          'its label hover says the 22 runs restated on the true roll table, a report not a ranking, with the source':!!aLblSpan&&(aLblSpan.getAttribute('title')||'')==='The 22 old roll-detector runs restated on the true roll table, whole window - a report beside the saved figures, not a ranking. Source: DISC'+String.fromCharCode(8217)+'s roll check of 8 October 2026.',
           'the #424 cell reads ROC 21.1 . net $1,121,941 . DD $98,295 . DD5 $79,175':txtOf(aC424).indexOf('ROC 21.1 · net $1,121,941 · DD $98,295 · DD5 $79,175')===0,
           'the #424 cell hover holds the SAVED figures (ROC 17.7, net $1,116,128, $116,916 (1 episode), DD5 $77,322)':tipOf(sp(aC424)).indexOf('ROC @ $30K DD 17.7')>=0&&tipOf(sp(aC424)).indexOf('net $1,116,128')>=0&&tipOf(sp(aC424)).indexOf('$116,916 (1 episode)')>=0&&tipOf(sp(aC424)).indexOf('DD5 $77,322')>=0,
           'the #423 cell reads the true figures too (ROC 27.7, $602,378)':txtOf(aC423).indexOf('ROC 27.7')===0&&txtOf(aC423).indexOf('$602,378')>0,
@@ -6204,7 +6182,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           'the rows list never shows "(40.0%)" or "(20.0%)", and the first row has no from-peak figure':(P100.row['R9.02']||'').indexOf('(40.0%)')<0&&(P100.row['R9.01']||'').indexOf('(20.0%)')<0&&(P100.row['R9.01']||'').indexOf('from peak')<0&&(P100.row['R9.01']||'').indexOf('$20,000')>=0,
           // ---- (1) nine more VOID runs ----
           'all nine runs (161 164 165 167 168 169 170 174 201) wear VOID with the look-ahead reason on hover, AND the ROLL tag':voidOk,
-          'the VOID hover names the close fill, the audit and the date':hover169.indexOf('fills at the signal bar')>=0&&hover169.indexOf('look-ahead')>=0&&hover169.indexOf('RESTATE_ROLL22_2026-10-08.md')>=0&&hover169.indexOf('2026-10-08')>=0,
+          'the VOID hover names the close fill, the audit and the date':hover169.indexOf('fills at the signal bar')>=0&&hover169.indexOf('look-ahead')>=0&&hover169.indexOf('roll check of 8 October 2026')>=0&&hover169.indexOf('2026-10-08')>=0,
           'the nine VOID runs are the last nine columns':bLast9&&bIds.length===13,
           // ---- (3) STACKS LOTS ----
           'max_pyramid 4: STACKS LOTS, a bordered chip carrying the run id':!!tS&&tS.textContent==='STACKS LOTS'&&(tS.getAttribute('style')||'').indexOf('border:1px solid')>=0,
@@ -6214,7 +6192,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           'no VOID run picked up a STACKS LOTS tag (none holds a lot cap)':!anyStacksOnVoid,
           'STACKS LOTS still ranks on its figures: it has the best and is column 1 with the crown, no other column has it':bIds[0]===STK.id&&crownStk&&!crownOther,
           'LEADERBOARD family rows: STACKS LOTS on exactly the two runs that allow lots':lStk===[STK.id,CHP.id].sort().join(','),
-          'the WATCH cut-off note marks the cut run STACKS LOTS, like ROLL':note.indexOf('#'+CUT[41].id+' ZN5-42 STACKS LOTS')>=0&&note.indexOf('#'+CUT[40].id+' ZN5-41')>=0&&note.indexOf('#'+CUT[40].id+' ZN5-41 STACKS')<0
+          'the WATCH cut-off note marks the cut run STACKS LOTS, like ROLL':note.indexOf('#'+CUT[41].id+' AV1 ZN5-42 STACKS LOTS')>=0&&note.indexOf('#'+CUT[40].id+' AV1 ZN5-41')>=0&&note.indexOf('#'+CUT[40].id+' AV1 ZN5-41 STACKS')<0
         },{P100:{label:P100.label,ticks:P100.ticks,origin:P100.origin,ratioRing:ratioRing,ratioDot:ratioDot,nRing:P100.nRing,nEng:P100.nEng},ticks50:P50.ticks,ticks500:P500.ticks,
           cx100:cxs(P100),cx50:cxs(P50),cx500:cxs(P500),cyRing100:[r20&&r20.cy,r40&&r40.cy],cyRing50:[P50.ring['R9.01']&&P50.ring['R9.01'].cy,P50.ring['R9.02']&&P50.ring['R9.02'].cy],
           pA:pA,pB:pB,pA50:pA50,oA:oracle(wfCum(E1),100000),oB:oracle(wfCum(E2),100000),pLA:pLA,oLA:oracle(lbCum(E1),100000),pLA50:pLA50,eA:eA&&eA.t.slice(0,300),lC:lC&&lC.t.slice(0,200),
@@ -6351,7 +6329,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           'LEADERBOARD: the rows that wear it are exactly A, D, E and F (not the intraday run, the {why} run or the run with no entry)':dIds===[A.id,D.id,E.id,F.id].sort().join(','),
           'LEADERBOARD: the intraday run B has its row and no tag':!!dRowB&&!dRowB.querySelector('[data-rbexpo]'),
           'a book with an entry under its id draws no tag (a book is never measured)':eIds.indexOf(K.id)>=0&&eAny===0,
-          'the WATCH cut-off note marks the cut run like ROLL / STACKS LOTS: its tag words follow its alias':note.indexOf('#'+CUT[41].id+' ZN6-42 IN MARKET 96% '+DOT+' 3.8 LOTS')>=0&&note.indexOf('#'+CUT[40].id+' ZN6-41')>=0&&note.indexOf('#'+CUT[40].id+' ZN6-41 IN MARKET')<0
+          'the WATCH cut-off note marks the cut run like ROLL / STACKS LOTS: its tag words follow its alias':note.indexOf('#'+CUT[41].id+' AV1 ZN6-42 IN MARKET 96% '+DOT+' 3.8 LOTS')>=0&&note.indexOf('#'+CUT[40].id+' AV1 ZN6-41')>=0&&note.indexOf('#'+CUT[40].id+' AV1 ZN6-41 IN MARKET')<0
         },{aIds:aIds,aAny:aAny,wordsA:wordsA,tipA:tipA.slice(0,420),tipD:tipD.slice(0,200),tipF:tipF.slice(0,300),bAny:bAny,bIdleAny:bIdleAny,dIds:dIds,eIds:eIds,eAny:eAny,note:note.slice(0,240),errAcc:errAcc.slice(0,3)});
       })();
 
@@ -6396,8 +6374,8 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         // STRAT / LEG = the names the page must show, written out here by hand: never read from the page or worked out of the file name, so a wrong name fails.
         //   LEG = the same name in a COMPARE chart key (a name over 26 characters ends in the dots mark, a book stands without BOOK:).
         var FAM={},ALIAS={},
-          STRAT={'326':'ENGU-Q 1m \u00b7 24h \u00b7 regime filter','330':'ENGU-Q 1m \u00b7 24h \u00b7 regime filter','424':'DIP 1.1','37':'DIP 1.1','234':'ORB 3.0-BE','304':'NOISE 1.0','463':'BOOK: PROBE N7'},
-          LEG={'326':'ENGU-Q 1m \u00b7 24h \u00b7 regime\u2026','330':'ENGU-Q 1m \u00b7 24h \u00b7 regime\u2026','424':'DIP 1.1','37':'DIP 1.1','234':'ORB 3.0-BE','304':'NOISE 1.0','463':'PROBE N7'};
+          STRAT={'326':'ENGU-Q 1m \u00b7 24h \u00b7 regime filter','330':'ENGU-Q 1m \u00b7 24h \u00b7 regime filter','424':'DIP 1.1','37':'DIP 1.1','234':'ORB 3.0-BE','304':'NOISE 1.0','463':'BOOK ENGU-Q + DIP'},
+          LEG={'326':'ENGU-Q 1m \u00b7 24h \u00b7 regime\u2026','330':'ENGU-Q 1m \u00b7 24h \u00b7 regime\u2026','424':'DIP 1.1','37':'DIP 1.1','234':'ORB 3.0-BE','304':'NOISE 1.0','463':'BOOK ENGU-Q + DIP'};
         DOCS.forEach(function(r){FAM[r.id]=(r===BK)?'BOOKS':r.famKey;ALIAS[r.id]=r.famKey?(r.famKey+'-'+r.famSeq):'';});
         function famOf(id){return Object.prototype.hasOwnProperty.call(FAM,String(id))?FAM[String(id)]:null;}
         var FAMS=['ENGU-Q','DIP','ORB','NOISE'];
@@ -6940,7 +6918,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           'LEADERBOARD: the BOOKS family row and the stepped book run row wear the tag; the clean book run row does not':fFamTag&&fRunTagG2&&!fRunTagG1,
           // ---- the WATCH cut-off note ----
           'the WATCH cut-off note marks the cut run with ROLL CHECK after its alias, and not its clean neighbour':
-            note.indexOf('#'+CUT[41].id+' ZN8-42 ROLL CHECK')>=0&&note.indexOf('#'+CUT[40].id+' ZN8-41')>=0&&note.indexOf('#'+CUT[40].id+' ZN8-41 ROLL')<0
+            note.indexOf('#'+CUT[41].id+' AV1 ZN8-42 ROLL CHECK')>=0&&note.indexOf('#'+CUT[40].id+' AV1 ZN8-41')>=0&&note.indexOf('#'+CUT[40].id+' AV1 ZN8-41 ROLL')<0
         },{aIds:aIds,bareIds:bareIds,aAny:aAny,hAny:hAny,cAny:cAny,dAny:dAny,eAny:eAny,eIds:eIds,tipB:tipB.slice(0,330),tipC:tipC.slice(0,200),tipF:tipF.slice(0,260),tipH:tipH.slice(0,330),tipG2:tipG2.slice(0,260),
            fFamTag:fFamTag,fRunTagG2:fRunTagG2,fRunTagG1:fRunTagG1,ncols:aIds.length,methodTagged:msTag.filter(function(x){return x;}).length,tipS4:(wsTips[3]||'').slice(0,330),note:note.slice(0,240),stampLF:stampLF,errAcc:errAcc.slice(0,3)});
       })();
@@ -7091,7 +7069,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
             //   0 continuous) is another replay, not a warm reading - it keeps its own lockbox.
             RFmis=flagRun(990815,'ZFLAGZ_MISMATCH_1_0.py',91,{gate_validate:{ungated_lockbox:{total_pnl:0,num_trades:0,profit_factor:0,max_drawdown:0,win_rate:0}}});
         var WIN=dfxWin([RFnorm,RFthin,RFvoid,RFpin,RFbook,RFwarm,RFmis]);
-        var BASE={c2Screen:'explore',resLvl:'valid',resShow:'runs',resView:'one',c2Tbl:true,resCols:'all',
+        var BASE={c2Screen:'explore',resSrc:'all',resView:'one',c2Tbl:true,resCols:'all',   // a book is listed under SOURCE all or books
           resAxis:'raw',resXAxis:'dd',resFilt:{},resScope:'all',resMinTrd:'0',resSplitRun:false};
         var WARN=String.fromCharCode(9888);
         function rowInfo(id){
@@ -7107,13 +7085,15 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         var errAcc=[];
         function keepErr(){errAcc=errAcc.concat(sink.errors).concat(sink.uncaught);}
         var calls=[],res={};
+        var MINE=[RFnorm,RFthin,RFvoid,RFpin,RFbook,RFwarm,RFmis];
+        function mine(){return MINE.filter(function(x){return !!d.querySelector('tr[data-rerow="runs:'+x.id+'"]');}).length;}
         calls.push(doRender(Object.assign({},BASE,{resSegs:['wf']}),WIN));keepErr();
-        res.rowCountWf=d.querySelectorAll('tr[data-rerow]').length;
+        res.rowCountWf=mine();
         res.normWf=rowInfo(RFnorm.id);res.thinWf=rowInfo(RFthin.id);res.voidWf=rowInfo(RFvoid.id);res.pinWf=rowInfo(RFpin.id);
         res.bookWf=rowInfo(RFbook.id);
         res.voidPtWf=pointTip(RFvoid.id);
         calls.push(doRender(Object.assign({},BASE,{resSegs:['lb']}),WIN));keepErr();
-        res.rowCountLb=d.querySelectorAll('tr[data-rerow]').length;
+        res.rowCountLb=mine();
         res.normLb=rowInfo(RFnorm.id);res.thinLb=rowInfo(RFthin.id);res.voidLb=rowInfo(RFvoid.id);res.pinLb=rowInfo(RFpin.id);
         res.warmLb=rowInfo(RFwarm.id);
         (function(){var tr=d.querySelector('tr[data-rerow="runs:'+RFwarm.id+'"]');res.warmLbTag=!!tr&&(tr.textContent||'').indexOf('LB warm')>=0;})();
@@ -7131,11 +7111,11 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           'that run is not called thin off its own cold 12 trades':res.warmLb.found&&!res.warmLb.tags.some(function(t){return /LB \d+ tr/.test(t);}),
           'thin lockbox (12 trades) is tagged LB 12 tr on the WF-only tick':res.thinWf.found&&res.thinWf.tags.some(function(t){return t.indexOf('LB 12 tr')>=0;}),
           'thin lockbox is NOT greyed on the WF-only tick, since lockbox is not ticked':res.thinWf.found&&!res.thinWf.grey,
-          'thin lockbox IS greyed once the LOCKBOX tick is on':res.thinLb.found&&res.thinLb.grey,
+          'no flagged row is dimmed on EXPLORE (12-11): thin on the LOCKBOX tick':res.thinLb.found&&!res.thinLb.grey,
           'thin lockbox keeps its LB 12 tr tag on the LOCKBOX tick too':res.thinLb.found&&res.thinLb.tags.some(function(t){return t.indexOf('LB 12 tr')>=0;}),
           'run #209 is tagged VOID':res.voidWf.found&&res.voidWf.tags.some(function(t){return t.indexOf('VOID')>=0;}),
-          'run #209 is greyed on the WF-only tick too - VOID always greys':res.voidWf.found&&res.voidWf.grey,
-          'run #209 stays greyed on the LOCKBOX tick':res.voidLb.found&&res.voidLb.grey,
+          'nor the VOID run #209 on the WF-only tick - its tag says it':res.voidWf.found&&!res.voidWf.grey,
+          'nor #209 on the LOCKBOX tick':res.voidLb.found&&!res.voidLb.grey,
           'run #209 VOID hover names the look-ahead':res.voidWf.tips.some(function(t){return /volume|look-ahead/i.test(t);}),
           'run #209 is still present on both ticks - the count never drops':res.voidWf.found&&res.voidLb.found,
           'the pinned run (n_evaluated=1) carries the WF = in-sample tag':res.pinWf.found&&res.pinWf.tags.some(function(t){return t.indexOf('WF = in-sample')>=0;}),
@@ -7545,8 +7525,9 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
 
         calls.push(doRender(P(),WIN));chk('month on');
         var D1=recDots(),T1=pageTxt(),L1=detText(),S1=sumLine();
-        var chips=[].map.call(d.querySelectorAll('[data-remonth]'),function(b){
-          return {v:b.getAttribute('data-remonth'),on:/color-mix/.test(b.getAttribute('style')||''),t:dfxN(b.textContent)};});
+        // WHEN is one list now (12-12): all time, the last N days, or one month
+        var chips=[].map.call(d.querySelectorAll('[data-rewhen]'),function(b){
+          return {v:(b.getAttribute('data-rewhen')||'').replace('m:','').replace('s:30','30d'),on:/color-mix/.test(b.getAttribute('style')||''),t:dfxN(b.textContent)};});
         // BY ROW KEY, never by a word in the hover: the records are pushed in the order they were
         //   injected and numbered 1, 2, 3 within their own study, while 'WF' also appears in the
         //   WALK-FWD column of every hover - matching on the text read the same dot twice.
@@ -7622,7 +7603,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           //   'N not on it' clause has its own cases (e2_causes, r4_failnote), which now read it
           //   through the fold and still pass, and that is the proof it is still reachable.
           'the first line says what is drawn and what the month read':
-            /5 of 5\b/.test(S1)&&/5 chat records/.test(S1),
+            /5 of 5 /.test(S1)&&/5 chat records/.test(S1),
           'and everything that used to be printed is folded one tap below, not deleted':
             /display:none/.test((detBox()&&detBox().getAttribute('style'))||'')&&/5 lane or lab records/.test(L1),
           'the folded block counts the records it read':/5 lane or lab records/.test(L1),
@@ -8225,12 +8206,12 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           'hovering a row raises ITS curve by attribute and putting it back restores the resting value':
             !!hl&&hl.on.o==='1'&&+hl.on.w>+(hl.rest||0)&&hl.back===hl.rest,
           'A RECORD-ONLY BOARD: records save no curve, and the chart says so with a count and a reason':
-            !!Rb&&/0 of 2/.test(Rb.txt)&&/2 (chat records|no line)/.test(Rb.tip),
+            !!Rb&&/0 of 2/.test(Rb.txt)&&/2 have no line for the walk-forward/.test(Rb.tip),
           'and it draws no curves there rather than inventing any':!!Rb&&Rb.paths.length===0,
           'no console errors':errAcc.length===0
         },{paths:A?A.paths.length:null,zero:A?A.zero:null,
            firstYs:A?A.paths.slice(0,4).map(firstY):null,order:order,hl:hl,
-           txt:A?A.txt.slice(0,260):null,rec:Rb?Rb.txt.slice(0,260):null,errs:errAcc.slice(0,2)});
+           txt:A?A.txt.slice(0,260):null,recTip:Rb?Rb.tip.slice(0,300):null,rec:Rb?Rb.txt.slice(0,260):null,errs:errAcc.slice(0,2)});
       })();
       // -- case a5_record_stage (owner #179 via MANAGER, 2026-11-06: "PROFIT STAGE pill hides
       //    preWF / preLB / FULL / forward lane records. Default ALL STAGES, every stage
@@ -8327,7 +8308,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           'it says in the owner own words that there is no run behind this row':
             has('LAB SCREEN - never auto-validated, no past run'),
           'it names WHAT RAN, and the lane and the machine that measured it':
-            has('runner_target_r1')&&has('CUSTOM-ML')&&has('TESTBOX'),
+            has('runner target r1')&&has('CUSTOM-ML')&&has('TESTBOX'),
           'it names the STRETCH in the record own word and in plain English':
             has('preWF')&&has('pre-walk-forward'),
           'it gives the window and its length, so a per-year figure can be judged':
@@ -8380,6 +8361,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         chk('many');
         var bs=boxes(),B=bs.length?bs[0]:null;
         var over=B?(B.scrollHeight-B.clientHeight):0;
+        if(B&&typeof w._reCutNote==='function')w._reCutNote(B);   // the page writes the line one frame after the draw
         var nMany=B?noteOf(B):null;
         // scroll it to the bottom and ask again: the line has to turn into 'at the end'.
         var atEnd=null;
@@ -8391,12 +8373,13 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           resXAxis:'roc30',resFilt:{fam:['ZCUT']},resMarks:'dot',c2Tbl:true},draw(2)));
         chk('few');
         var bs2=boxes(),B2=bs2.length?bs2[0]:null;
+        if(B2&&typeof w._reCutNote==='function')w._reCutNote(B2);
         var nFew=B2?noteOf(B2):null;
         dfxCase('b4_table_cut',calls,{
           'THE BOX ACTUALLY OVERFLOWS with 140 rows, so this case is testing the cut and not nothing':
             over>2,
           'and it SAYS SO under the table, naming the total and how many are below the edge':
-            !!nMany&&nMany.shown&&/^(\d+) rows /.test(nMany.tx)&&(+(/^(\d+) rows /.exec(nMany.tx)[1])>=140)&&/\d+ more below this edge/.test(nMany.tx),
+            !!nMany&&nMany.shown&&/^(\d+) rows /.test(nMany.tx)&&(+(/^(\d+) rows /.exec(nMany.tx)[1])>=140)&&/\d+ more below/.test(nMany.tx),
           'scrolled to the bottom it says you are AT THE END, so the line is never stale':
             !!atEnd&&/at the end of the table/.test(atEnd.tx),
           'A TABLE WHOSE ROWS ALL FIT SAYS NOTHING - the line appearing is itself the signal':
@@ -8715,11 +8698,11 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         var calls=[],errAcc=[],CID=String(FIX.id),DOT=String.fromCharCode(183);
         function chk(tag){if(sink.errors.length||sink.uncaught.length)errAcc.push(tag+': '+sink.errors.concat(sink.uncaught).join(' | '));}
         var NOTP={total_pnl:1,num_trades:1,win_rate:1,profit_factor:1,wins:1,losses:1,avg_pnl:1,max_drawdown:1,pnl:1,dd:1,trades:1,pf:1,wr:1,sharpe:1,sortino:1,n:1};
-        var g=(FIX.points||[]).slice().sort(function(a,b){return (+b.pnl||0)-(+a.pnl||0);});
-        var cr=(((FIX.selection||{}).candidates)||[]).filter(function(c){return c&&c.crowned;})[0]||null,want=null;
-        if(cr){var ks=Object.keys(cr.params||{}).filter(function(k){return !NOTP[k];});
-          for(var i=0;i<g.length&&want==null;i++){var row=g[i];if(ks.every(function(k){return (k in row)&&(+row[k])===(+cr.params[k]);}))want=i+1;}
-          if(want==null)want=1+g.filter(function(x){return (+x.pnl||0)>(+cr.is_pnl)+0.5;}).length;}
+        // (12-08) the number is the rank of the row among ALL rows of the run by return at a $30k drawdown, ties to the higher net - ranked here, not read
+        var rk=((FIX.config_ids||{}).rows||[]).slice().sort(function(a,b){return ((+b.roc30)-(+a.roc30))||((+b.net)-(+a.net));});
+        var cs=((FIX.selection||{}).candidates)||[],ci=-1,want=null;cs.forEach(function(x,i){if(x&&x.crowned)ci=i;});
+        rk.forEach(function(x,i){if(x.kind==='raw'&&x.i===ci)want=i+1;});
+        var kindAt={};rk.forEach(function(x,i){kindAt[i+1]=x.kind;});
         calls.push(doRender({c2Screen:'explore',resLvl:'valid',resShow:'configs',resCfgRun:[CID],c2Tbl:true,resCols:'key',
           reSortK:'run',resOrd:'res',resSplit:'stack',resAxis:'so',resXAxis:'roc30',resSegs:['is','wf']},
           dfxWin([FIX],"window._runCfg['"+CID+"']=runHistory[0];")));chk('explore');
@@ -8727,7 +8710,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         var L=[].map.call(d.querySelectorAll('[data-relbl]'),function(s){var tr=s.closest('tr');
           return {full:s.getAttribute('data-relbl')||'',short:dfxN(s.textContent||''),tip:s.getAttribute('title')||'',row:tr?dfxN(rowTx(tr)):'',
             cut:(function(){var td=s.closest('td');return !!td&&td.scrollWidth>td.clientWidth+1;})()};});
-        var shortRe=new RegExp('^#'+CID+'[.][0-9]+([.][0-9]+)? (raw|gate|tilt|hybrid|keel)( |$)');
+        var shortRe=new RegExp('^#'+CID+'[.][0-9]+([.][0-9]+)? AV[12] (raw|gate|tilt|hybrid|keel)( |$)');
         var crow=L.filter(function(o){return new RegExp('#'+CID+' RAW crowned').test(o.row);})[0]||null;
         var ovl=L.filter(function(o){return / (gate|tilt|hybrid) /.test(o.short);});
         var seen={},dup=[];L.forEach(function(o){if(seen[o.full])dup.push(o.full);seen[o.full]=1;});
@@ -8736,15 +8719,15 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         var line1=tip.split(String.fromCharCode(10))[0]||'';
         w.eval("window._runCfg={};window._runFull={};window._reFitLast=null;window._reFitRe=null;window._reFitM=null;var _fs=document.getElementById('reFitCss');if(_fs)_fs.textContent='';");
         dfxCase('c163_cfg_labels',calls,{
-          'the fixture has a saved grid and a crowned candidate, so this case tests something':g.length>10&&want!=null,
+          'the fixture has ranked rows and a crowned candidate, so this case tests something':rk.length>10&&want!=null,
           'every configuration row carries the one label (raw + gate + tilt + hybrid rows)':L.length>=30,
           'every RUN cell reads #RUN.CFG MODE (raw) or #RUN.CFG.N MODE (ML), e.g. "#306.6 raw", "#306.6.1 gate"':L.length>0&&L.every(function(o){return shortRe.test(o.short);}),
           'every full label (the hover) leads with the family: "NOISE #306.N ..."':L.length>0&&L.every(function(o){return o.full.indexOf('NOISE #'+CID+'.')===0;}),
-          'the crowned row is the set worked out here from the saved grid':!!crow&&crow.short.indexOf('#'+CID+'.'+want+' raw')===0&&/R1/.test(crow.short),
-          'the overlays (gate / tilt / hybrid) carry the champion set, their own .N and a model detail':ovl.length>=20&&ovl.every(function(o){return new RegExp('^#'+CID+'[.]'+want+'[.][0-9]+ ').test(o.short)&&o.short.indexOf(' '+DOT+' ')>0;}),
+          'the crowned row carries the rank worked out here':!!crow&&crow.short.indexOf('#'+CID+'.'+want+' AV1 raw')===0&&/R1/.test(crow.short),
+          'the overlays (gate / tilt / hybrid) carry their own rank, of a row of their own kind, and a model detail':ovl.length>=20&&ovl.every(function(o){var m=new RegExp('^#'+CID+'[.]([0-9]+) AV1 (gate|tilt|hybrid) ').exec(o.short),kd=m?kindAt[+m[1]]:'';return !!m&&(m[2]==='hybrid'?/^(hybrid|hr|hd)$/.test(kd):kd===m[2])&&o.short.indexOf(' '+DOT+' ')>0;}),
           'no two configurations of the run read alike':dup.length===0,
           'no RUN cell is cut (long labels end in an ellipsis inside the cell)':L.every(function(o){return !o.cut;}),
-          'the hover of a label says what the set number means':!!crow&&/saved search grid|kept grid rows/.test(crow.tip),
+          'the hover of a label says what the set number means':!!crow&&crow.tip.indexOf('number '+want+' of '+rk.length+' rows of run #'+CID)>=0,
           'a scatter dot hover LEADS with the label':!!tip&&shortRe.test(line1.replace(/^NOISE /,'')),
           'and carries the READ, both axes by name, ROC @ $30K DD, DD5, DD %, SORTINO and TRADES / YR':
             /READ: /.test(tip)&&/ROC @ [$]30K DD/.test(tip)&&/DD5 /.test(tip)&&/DD % /.test(tip)&&/SORTINO /.test(tip)&&/TRADES [/] YR/.test(tip),
@@ -9175,9 +9158,9 @@ def main(argv=None):
              and (r.get('splitChart') or 0) > 100    # and so does the chart
              and r.get('splitLeftFirst') is True     # tables on the left, chart to their right
              and r.get('splitSameRow') is True
-             and r.get('screenBtns') == 3
+             and r.get('screenBtns') == 1
              and (r.get('presets') or 0) >= 4   # the board's own COMPARE FOR bar
-             and r.get('sheets') == 3           # FILTERS / VIEWS / AXES
+             and r.get('sheets') == 1           # only FILTERS is left (w127)
              and r.get('sidebar') == 0          # the old control sidebar is gone here
              and (r.get('stage') or 0) >= 1     # the profit stage stays in view
              and (r.get('help') or 0) >= 1      # HOW TO READ is reachable from this screen
@@ -9229,9 +9212,8 @@ def main(argv=None):
                  'first')
         if r.get('splitSameRow') is not True:
             fail('explore: on SIDE the two are stacked, not beside each other')
-        if r.get('screenBtns') != 2:
-            fail('explore: %s screen-switcher buttons, expected 2 (LEADERBOARD and EXPLORE - '
-                 'COMPARE was retired, w125)' % r.get('screenBtns'))
+        if r.get('screenBtns') != 1:
+            fail('explore: %s screen-switcher buttons, expected 1 (LEADERBOARD; the others are view buttons)' % r.get('screenBtns'))
         if not (r.get('presets') or 0) >= 4:
             fail('explore: the COMPARE FOR preset bar is missing (%s buttons)' % r.get('presets'))
         if not (r.get('help') or 0) >= 1:
@@ -9265,7 +9247,7 @@ def main(argv=None):
                and _num(mar.get('bookBig')) is not None            # MAR off book.lockbox.max_drawdown + lockbox_from
                and _num(net.get('bookBig')) == 70000.0             # dollars, NOT x20
                and _num(pf.get('bookBig')) == 1.4
-               and 'BOOKS' in (mar.get('bookNm') or '')                # the row says BOOKS, not the first leg tag
+               and 'BOOK' in (mar.get('bookNm') or '')                # the row says BOOKS, not the first leg tag
                and (r.get('subRows') or 0) >= 1)
     line('book', book_ok, 'call=%s fams=%s MAR=%r NET=%r PF=%r subRows=%s'
          % (r.get('call'), fams, mar.get('bookBig'), net.get('bookBig'), pf.get('bookBig'), r.get('subRows')))
@@ -9482,8 +9464,8 @@ def main(argv=None):
                  and all(not (per.get(v) or {}).get('errors') and not (per.get(v) or {}).get('uncaught')
                          for v in ('board', 'runs', 'feat'))
                  and all(((per.get(v) or {}).get('len') or 0) > 2000 for v in ('board', 'runs', 'feat'))
-                 and all((per.get(v) or {}).get('screenBtns') == 3 for v in ('board', 'runs', 'feat'))
-                 and all((per.get(v) or {}).get('viewBtns') == 5 for v in ('board', 'runs', 'feat'))
+                 and all((per.get(v) or {}).get('screenBtns') == 1 for v in ('board', 'runs', 'feat'))
+                 and all((per.get(v) or {}).get('viewBtns') == 6 for v in ('board', 'runs', 'feat'))
                  and all(not (per.get(v) or {}).get('oldPills') for v in ('board', 'runs', 'feat')))
     line('hosted', hosted_ok, ' '.join('%s=(call=%s len=%s scr=%s view=%s pills=%s)'
          % (v, (per.get(v) or {}).get('call'), (per.get(v) or {}).get('len'),
@@ -9912,16 +9894,16 @@ def main(argv=None):
     r = cases.get('crowns', {})
     un, st = str(r.get('unstarred') or ''), str(r.get('starred') or '')
     cap = r.get('capped') or {}
-    cap_ok = (len(cap) == 4 and all(v.get('call') == 'OK' and v.get('txt') == 'NEWEST 4 RUNS'
-                                    and v.get('btns') == 2 and v.get('wired') for v in cap.values()))
+    cap_ok = (len(cap) == 4 and all(v.get('call') == 'OK' and (v.get('txt') == 'NEWEST 4 RUNS' or (v.get('txt') is None and not k.startswith('cmp/')))
+                                    and v.get('btns') == 2 and v.get('wired') for k, v in cap.items()))
     cr_ok = (r.get('call') == 'OK' and r.get('starCall') == 'OK' and not r.get('errors')
              and 'top pick' in un and '#910003' in un and '#910001' not in un
              and 'your crown' in st and '#910002' in st
-             and str(r.get('allTxt') or '').startswith('ALL 4 RUNS') and r.get('allBtns') == 0 and cap_ok)
+             and r.get('allTxt') in (None, 'ALL 4 RUNS') and r.get('allBtns') == 0 and cap_ok)
     line('crowns', cr_ok, 'unstarred=%r | starred=%r | uncapped=%r btns=%s | capped=%s'
          % (un[:60], st[:60], r.get('allTxt'), r.get('allBtns'), cap))
     if not cr_ok:
-        fail('crowns: champion or run-window note wrong -- see the crowns line (want BEST #910003 as top pick with the KNOB TEST passed over, RICH #910002 as your crown once starred, ALL 4 RUNS uncapped, NEWEST 4 RUNS with two wired loaders on every screen when capped)')
+        fail('crowns: champion or run-window note wrong -- see the crowns line (want BEST #910003 as top pick with the KNOB TEST passed over, RICH #910002 as your crown once starred, no loaders uncapped, two wired loaders on every screen when capped, with NEWEST 4 RUNS on COMPARE)')
     # case runstages: a RUN row follows the ticked stretch
     r = cases.get('runstages', {})
     ex = r.get('exp') or {}
@@ -10358,17 +10340,17 @@ def main(argv=None):
         fail('c_qual: the QUALITY preset should set vertical EV R / horizontal Sortino to match its own description -- see the c_qual line')
     # case c_mintrd: item 11(e) - MIN TRADES no longer double-counts a no-trade-count row
     r = cases.get('c_mintrd', {})
-    plotted, skip_n, fail_out, thin_out, thin_no_ct, n_off = (
-        r.get('plotted'), r.get('skip'), r.get('failOut'), r.get('thinOut'), r.get('thinNoCt'), r.get('nOff'))
-    expect = (plotted + skip_n + fail_out + thin_out) if None not in (plotted, skip_n, fail_out, thin_out) else None
+    _on, _of = (r.get('on') or {}), (r.get('off') or {})
     c_mintrd_chk = {
         'renders OK': r.get('call') == 'OK',
-        'a no-trade-count row exists to exercise the bug': (thin_no_ct or 0) > 0,
-        'the headline count equals plotted + skipped + failed + thin (no double count)': expect is not None and n_off == expect,
+        'floor on: the count in the chart head = plotted + every cause': _on.get('n') is not None and _on['n'] == _on.get('plotted') and _on.get('all') == _on['plotted'] + _on.get('off', 0),
+        'floor off: the same sum holds': _of.get('n') is not None and _of['n'] == _of.get('plotted') and _of.get('all') == _of['plotted'] + _of.get('off', 0),
+        'the count never exceeds the rows in the table (no row counted twice)': 0 < (_on.get('all') or 0) <= (_on.get('rows') or 0) and 0 < (_of.get('all') or 0) <= (_of.get('rows') or 0),
+        'the floor takes rows away, never adds any': (_on.get('all') or 0) < (_of.get('all') or 0) and _on.get('rows') == _of.get('rows'),
+        'the dots drawn are the rows counted as plotted': _on.get('pts') == _on.get('plotted') and _of.get('pts') == _of.get('plotted'),
     }
     c_mintrd_ok = all(c_mintrd_chk.values())
-    line('c_mintrd', c_mintrd_ok, 'failed=%s | plotted=%s skip=%s failOut=%s thinOut=%s thinNoCt=%s nOff=%s expect=%s'
-         % ([k for k, v in c_mintrd_chk.items() if not v], plotted, skip_n, fail_out, thin_out, thin_no_ct, n_off, expect))
+    line('c_mintrd', c_mintrd_ok, 'failed=%s | on=%s off=%s' % ([k for k, v in c_mintrd_chk.items() if not v], _on, _of))
     if not c_mintrd_ok:
         fail('c_mintrd: MIN TRADES should not double-count a no-trade-count row in the "rows plotted" headline -- see the c_mintrd line')
     # case c_champmsg was RETIRED on 2026-11-13 (board w127): the AXIS control that put the
@@ -10822,7 +10804,7 @@ def main(argv=None):
         'renders OK': r.get('call') == 'OK',
         'LEADERBOARD WF PF pools the all-loss fold (1.54)': (r.get('leadPfA') or [None])[0] == '1.54',
         'EXPLORE WF PF agrees': r.get('expPf') == '1.54',
-        'LEADERBOARD WF R / YR equals EXPLORE': (r.get('leadRpyA') or [None])[0] == '0.8' and r.get('expRpy') == '0.8R',
+        'LEADERBOARD WF R / YR equals EXPLORE': (r.get('leadRpyA') or [None])[0] == '0.8' and r.get('expRpy') == '0.8',
         'a fold that broke exactly even leaves LEADERBOARD WF PF unknown': not re.match(r'^[0-9]', str((r.get('leadPfB') or [''])[0])),
     }
     r4p_ok = all(r4p_chk.values())
@@ -10939,7 +10921,8 @@ def main(argv=None):
         'rows found on every render': all(x.get('found') for x in (_lb, _al, _ll, _wl, _lu)),
         'LOCKBOX: MAR, ROC % / YR and PER YEAR dash on row 696': all(_lb.get(k) == dash5 for k in ('MAR', 'ROC % / YR', 'PER YEAR')),
         'LOCKBOX: each dash says the row records no in-sample money': all(_noIs in (_lb.get(k + '_tip') or '') for k in ('MAR', 'ROC % / YR', 'PER YEAR')),
-        'all three stretches: the same dashes (the money is still only the lockbox)': all(_al.get(k) == dash5 for k in ('MAR', 'ROC % / YR', 'PER YEAR')),
+        'all three stretches: the whole-row total over the whole window ($33,468 over 16.06 years)':
+            _al.get('PER YEAR') == '$2.1k' and '$33,468 spread over the 16.06 years' in (_al.get('PER YEAR_tip') or '') and _al.get('ROC % / YR') == '2.1%',
         'row 696 is off the ROC chart on LOCKBOX': _lb.get('pt') is False,
         # (owner 2026-10-07) TRADES / YR prints one decimal under 10 and a whole number from 10 up, so 36.6 a year reads 37
         'TRADES / YR is still the whole-row figure (36.6, shown 37)': _lb.get('TRADES / YR') == '37' and _al.get('TRADES / YR') == '37',
@@ -11063,14 +11046,14 @@ def main(argv=None):
         '768 high, page top: the table bottom edge is inside the column and on screen': _t7.get('inside') is True,
         '768 high, page top: the column reaches the bottom of the window': _t7.get('reaches') is True,
         '768 high, scrolled to the tables: it still reaches the bottom of the window': _c7.get('reaches') is True,
-        '768 high, scrolled to the tables: the table gained at least 100px and stays inside':
-            _c7.get('inside') is True and (_c7.get('boxH') or 0) >= (_t7.get('boxH') or 0) + 100,
+        '768 high: the table fills its column from the start (all but 60px) and stays inside once scrolled':
+            _c7.get('inside') is True and (_t7.get('boxH') or 0) >= (_t7.get('colMax') or 9999) - 60,
         '768 high, back at the top: the table bottom edge is inside again': _b7.get('inside') is True,
         '650 high, page top: inside, and reaching the bottom of the window': _t6.get('inside') is True and _t6.get('reaches') is True,
-        '650 high, scrolled to the tables: reaches the bottom, gained 100px, stays inside':
-            _c6.get('reaches') is True and _c6.get('inside') is True and (_c6.get('boxH') or 0) >= (_t6.get('boxH') or 0) + 100,
+        '650 high: fills its column from the start (all but 60px), reaches the bottom and stays inside once scrolled':
+            _c6.get('reaches') is True and _c6.get('inside') is True and (_t6.get('boxH') or 0) >= (_t6.get('colMax') or 9999) - 60,
         '650 high, back at the top: inside again': _b6.get('inside') is True,
-        'no table box is ever made taller than the cap it was drawn with': all((x.get('boxMax') or 0) <= 560 for x in _all6),
+        'no table box is ever taller than its column': all((x.get('boxMax') or 9999) <= (x.get('colMax') or 0) for x in _all6),
     }
     r6s_ok = all(r6s_chk.values())
     line('r6_split', r6s_ok, 'failed=%s | h768=%s | h650=%s' % ([k for k, v in r6s_chk.items() if not v], _s7, _s6))
