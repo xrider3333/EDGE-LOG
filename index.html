@@ -2897,24 +2897,24 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 [data-rexbar] .rx-row,[data-rexp] .rx-tilehd,[data-rexp] .rx-tblctl{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 [data-rexbar] .rx-row::-webkit-scrollbar,[data-rexp] .rx-tilehd::-webkit-scrollbar{display:none}
 [data-rexp] :is([data-rexbar],.rx-tilehd) > *, [data-rexp] .rx-row > *, [data-rexp] .rx-tblctl > *{flex:none}
-/* owner 12-25 "not sure what is relevent to what": a label sits 5 px from its own control, and a hairline with 13 px of air on each side parts one selector
-   from the next; the line of the first selector on every row is clipped away */
-[data-rexp] .rx-tblctl{gap:7px 27px!important;overflow:clip!important}
-[data-rexp] .rx-tblctl>.rx-grp{position:relative;gap:5px!important}
-[data-rexp] .rx-tblctl>.rx-grp::before{content:'';position:absolute;left:-14px;top:3px;bottom:3px;width:1px;background:color-mix(in srgb,var(--text) 18%,transparent)}
+/* ONE ROW IN EACH TILE (owner 12-28 "mess", board 409): the header of TABLES and of the chart are built alike - the name in a fixed place, three selectors, MORE,
+   the enlarge button at the right end; nothing wraps, a long value ends in dots. Too narrow (_rxHdFit): the name goes above the row, in both tiles at once */
+[data-rexp] .rx-tilehd.rx-hd1:not(#z){flex-wrap:wrap!important;overflow:visible!important;align-items:center!important;gap:4px 14px!important;margin:0 0 7px!important;position:relative;z-index:30}
+[data-rexp] .rx-hd1>.lbl{margin:0!important;flex:0 0 auto!important;min-width:98px;line-height:24px!important;white-space:nowrap}
+[data-rexp] .rx-hd1.rx-hd2>.lbl{flex:0 0 100%!important;line-height:16px!important}
+[data-rexp] .rx-hd1>.rx-tblctl:not(#z){flex:1 1 0!important;min-width:0;height:24px;flex-wrap:nowrap!important;overflow:visible!important;gap:0 16px!important}
+[data-rexp] .rx-hd1 .rx-tblctl>.rx-grp{flex:0 1 auto!important;min-width:0;gap:6px!important}
+[data-rexp] .rx-hd1 .rx-tblctl>.rx-grp>.rx-dd{flex:0 1 auto;min-width:0}
+[data-rexp] .rx-hd1 .rx-tblctl>.rx-morewrap{flex:none!important;position:relative}
+[data-rexp] .rx-hd1.rx-hd3>.rx-tblctl:not(#z){flex-wrap:wrap!important;height:auto;gap:6px 12px!important}
+[data-rexp] .rx-morewrap>.rx-morebtn i{display:none;width:5px;height:5px;border-radius:50%;background:var(--blue);flex:none}
+[data-rexp] .rx-morewrap.rx-chg>.rx-morebtn i{display:inline-block}
+[data-rexp] .rx-morebox{display:none;position:absolute;top:27px;left:0;z-index:40;flex-direction:column;gap:8px;min-width:210px;padding:10px 12px;border-radius:12px;background:var(--bg2);border:1px solid color-mix(in srgb,var(--text) 16%,transparent);box-shadow:0 18px 48px rgba(0,0,0,.4)}
+[data-rexp] .rx-morewrap.open>.rx-morebox{display:flex}
+[data-rexp] .rx-morebox>.rx-grp:not(#z){display:flex;justify-content:space-between;align-self:stretch;height:20px;gap:16px!important}
 [data-rexp] .rx-tblctl [data-revirt]{cursor:pointer;white-space:nowrap}
 [data-rexp] .rx-tblctl [data-revirt] .rx-sw{display:inline-block}
-/* owner 12-18 (via MANAGER): side by side, the chart's header takes a second line when its axis menus do not fit. Owner 12-19: at any width (was under 1920 px only), and the table's own menus do the same */
-[data-rexp] .rx-tilehd.rx-hdw{flex-wrap:wrap!important;overflow:visible}
-/* the strip may be as wide as its header less the TABLES caption (36 px + 14 px gap): it wraps inside itself, so one line stays exactly as it was */
-[data-rexp] .rx-tcw>.rx-tblctl{flex-wrap:wrap!important;overflow:visible;max-width:calc(100% - 50px)}
-@media (min-width:900px) and (max-width:1240px){[data-rexp] .rx-tilehd:not(.rx-tcw)>.rx-tblctl:not(.rx-cht){flex:0 1 auto!important;flex-wrap:wrap!important;max-width:calc(100% - 50px)}}
-[data-rexp] .rx-tcw>.lbl{align-self:flex-start;margin-top:2px}
 html.rx-fit0 [data-rexp="1"] [data-rescroll]{visibility:hidden}
-/* owner 12-25 "apply the same changes to the scatter plot selectors": the chart card's strip is the table's strip; it wraps between the caption and the expand button */
-[data-rexp] .rx-tilehd>.rx-cht{flex:1 1 0;min-width:0;flex-wrap:wrap!important}
-[data-rexp] .rx-tilehd:has(>.rx-cht){flex-wrap:nowrap!important;align-items:flex-start!important}
-[data-rexp] .rx-tilehd:has(>.rx-cht)>.lbl{margin-top:2px}
 [data-rexp] .rx-cht [data-rezoom]{cursor:pointer;white-space:nowrap}
 [data-rexp] .rx-cht [data-rezoom] .rx-sw{display:inline-block}
 [data-rexbar] .rx-acts{margin-left:auto}
@@ -3084,7 +3084,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.44';
+const VERSION='99.45';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3105,6 +3105,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'99.45',date:'2026-12-28',notes:['EXPLORE: TABLES and SCATTER PLOT each have one row of selectors, at the same height and starting at the same place. The ones used less are under MORE; a dot on MORE says one of them is not on its standard value.','EXPLORE: the table headings are never cut, they take two lines at most, and the table scrolls sideways when it does not fit.']},
   {v:'99.44',date:'2026-12-28',notes:['REAL: a grade, setup or tag that could not be saved goes back to the stored value and says so; an empty pick is never saved']},
   {v:'99.43',date:'2026-12-28',notes:['REAL on a phone: the chart icons of a trade row stay inside the row']},
   {v:'99.41',date:'2026-12-28',notes:['NT8 PAPER, trade panel: the strategy name reads as in the table (no raw / defaults)']},
@@ -53819,6 +53820,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   is a small sentence-case label over one dropdown (built after render by _rxMenus from these same buttons, so every
         //   handler is the one that was already here). The numbered pill-row form stays for the older sidebar layout.
         const _rxCap=c=>{const s=String(c).replace(/<[^>]*>/g,'').replace(/·.*$/,'').trim().toLowerCase();const o=s.charAt(0).toUpperCase()+s.slice(1).replace(/\broc\b/g,'ROC').replace(/\bdd\b/g,'DD');return o==='Vertical axis'?'Y axis':(o==='Horizontal axis'?'X axis':o);};
+        // MORE (board 409): the seldom-used selectors of a tile, in a small panel under one button; chg = one of them is not on its standard value
+        const _reMoreCtl=(key,names,items,chg)=>'<div class="rx-morewrap'+(chg?' rx-chg':'')+'" data-rxmore="'+key+'"><button type="button" class="rx-morebtn" aria-haspopup="true" title="'+_reEsc(names+(chg?' \u00b7 not all on their standard value':''))+'">MORE<i></i></button><div class="rx-morebox">'+items+'</div></div>';
         const _reCtl=(num,cap,tip,items,tone,span)=>_c2Exp
           ?('<div data-regrp="'+_reEsc(String(cap).replace(/<[^>]*>/g,''))+'" class="rx-grp" title="'+_reEsc(tip)+'">'
             +'<div class="rx-lbl">'+_reEsc(_rxCap(cap))+'</div>'
@@ -54281,14 +54284,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _reVirtIn=_c2Exp;
         const _reVirtBtn=_c2Exp?('<span data-revirt="'+(_reVirt?'0':'1')+'" class="rx-grp rx-grp-sw" role="switch" tabindex="0" aria-checked="'+(_reVirt?'true':'false')+'" title="'+_reEsc('WINDOWED ROWS: when ON a long table holds only the rows around what is on screen and swaps them in as you scroll, so a big board opens and re-sorts about three seconds sooner. When OFF a page search (Ctrl+F) and a print reach every row: a table of more than 1,000 rows shows the rows around the screen first and brings in all the others when you press Ctrl+F or print. That takes several seconds. Remembered in this browser.')+'"><span class="rx-lbl">WINDOWED ROWS</span><span class="rx-sw'+(_reVirt?' on':'')+'"></span></span>')
           :'<span data-revirt="'+(_reVirt?'0':'1')+'" title="'+_reEsc('WINDOWED ROWS: when ON a long table holds only the rows around what is on screen and swaps them in as you scroll, so a big board opens and re-sorts about three seconds sooner. When OFF every row is in the page, which a page search or a print needs. Remembered in this browser.')+'" style="font-size:8px;font-weight:700;letter-spacing:.6px;color:'+(_reVirt?'var(--text)':'var(--text4)')+';border:1px solid var(--border2);border-radius:4px;padding:1px 6px;cursor:pointer">WINDOWED ROWS \u00b7 '+(_reVirt?'ON':'OFF')+'</span>';
-        const _reBody=(_c2Exp&&!_c2Tbl)?'':tile('<div class="rx-tilehd'+(_reSplit?' rx-tcw':'')+'" style="display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:2px">'
+        const _reBody=(_c2Exp&&!_c2Tbl)?'':tile('<div class="rx-tilehd'+(_c2Exp?' rx-hd1':'')+'" style="display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:2px">'
             +'<span class="lbl" style="font-size:12px;letter-spacing:1.6px;color:var(--text2)">TABLES</span>'
             +'<span class="rx-tilecap" style="font-size:8px;color:var(--text5)">'+(_reOneTbl?(_reWithRows.length+' stud'+(_reWithRows.length===1?'y':'ies')+' pooled into one table'):(_reWithRows.length+' stud'+(_reWithRows.length===1?'y':'ies')+' \u00b7 click one to open it'))
             +((_rePrep.length-_reWithRows.length)?(' \u00b7 '+(_rePrep.length-_reWithRows.length)+' more are empty under the current controls and are not listed'):'')
             +((_reShowCfg&&_reCfgEmpty.length)?(' \u00b7 '+_reCfgEmpty.length+' of '+_reCfgIds.length+' picked runs saved no configuration records (#'+_reCfgEmpty.join(', #')+') - each is listed once, as the run itself (RAW)'):'')
             +(_reOneTbl?'':(_reSolo?' \u00b7 the only study left is open':''))+'</span>'
             // owner 12-11: the table's own settings sit on the table card, as dropdowns
-            +(_c2Exp?('<div class="rx-tblctl">'+_reViewBtns+_reColBtns+_reOrdBtns+_reSplitRunBtns+_reBasBtns+(_reVirtIn?_reVirtBtn:'')+'</div>'):'')
+            +(_c2Exp?('<div class="rx-tblctl">'+_reViewBtns+_reColBtns+_reOrdBtns+_reMoreCtl('tbl','COMPARE ON, SPLIT BY RUN, WINDOWED ROWS',_reBasBtns+_reSplitRunBtns+(_reVirtIn?_reVirtBtn:''),_reBasis==='year'||_reSplitRun||!_reVirt)+'</div>'):'')
             +(_reVirtIn?'':_reVirtBtn)
             // filled by the fit pass when KEY had to leave columns out for this width; a click opens ALL
             +(_reFull?'':'<span data-refitnote data-rescols="all" style="display:none;margin-left:auto;font-size:8px;font-weight:700;letter-spacing:.6px;color:var(--text3);border:1px solid var(--border2);border-radius:4px;padding:1px 6px;cursor:pointer"></span>')+'</div>'
@@ -55261,11 +55264,13 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +(_reDots?'var(--border);color:var(--text3)':'color-mix(in srgb,var(--blue) 55%,transparent);color:var(--blue)')+'">'+(_reDots?'DOTS':'SHAPES')+'</span>';
         const _reChartTile=tile(
             // owner 12-11: title, chart type, marks and both axes on ONE row
-            '<div class="rx-tilehd'+(_reSplit?' rx-hdw':'')+'" style="display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:7px;min-width:0">'
+            '<div class="rx-tilehd'+(_c2Exp?' rx-hd1':'')+'" style="display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:7px;min-width:0">'
             +'<span class="lbl" style="font-size:12px;letter-spacing:1.6px;color:var(--text2)">'
             +(_reLatOn?'LATTICE':(_reRadOn?'RADAR':(_reParOn?'PARALLEL COORDINATES':'SCATTER PLOT')))+'</span>'
-            +(_c2Exp?'<div class="rx-tblctl rx-cht">':'')+_reChartBtns+_reMarkChip
-            +((_reParOn||_reRadOn||_reLatOn)?'':(_rePreBtns+_reAxisBtns+_reXAxisBtns))+(_c2Exp?(_reHdCol+_reHdZoom+'</div>'):'')+_reXpBtn('board')+'</div>'
+            +(_c2Exp?('<div class="rx-tblctl rx-cht">'+((_reParOn||_reRadOn||_reLatOn)?'':(_reAxisBtns+_reXAxisBtns))+_reHdCol
+                +_reMoreCtl('cht','CHART, MARKS, COMPARE FOR, ZOOM TO MIDDLE',_reChartBtns+_reMarkChip+((_reParOn||_reRadOn||_reLatOn)?'':_rePreBtns)+_reHdZoom,
+                  _reParOn||_reRadOn||_reLatOn||!_reDots||!(_reAxis==='so'&&_reXAxis==='roc30')||(!!_reHdZoom&&!_reZoomMid))+'</div>')
+              :(_reChartBtns+_reMarkChip+((_reParOn||_reRadOn||_reLatOn)?'':(_rePreBtns+_reAxisBtns+_reXAxisBtns))))+_reXpBtn('board')+'</div>'
             // the two axis pickers sit ON the chart: they are its own questions, and nothing
             //   else on the page reads them.
             +_reSumNote
@@ -65866,6 +65871,23 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           btn.onclick=e=>{e.stopPropagation();if(btn.classList.contains('open')){close();return;}window._rxQ='';window._rxScroll=0;open(G,false);};
           if(window._rxOpen===cap)reopen=G;
         });
+        // MORE (board 409): stays open while its selectors are used, also over the redraw a pick causes; a click elsewhere or Esc closes it
+        const mWr=()=>[].slice.call(document.querySelectorAll('[data-rexp] [data-rxmore]'));
+        const mSet=k=>{window._rxMoreOpen=k;mWr().forEach(w=>{const on=w.getAttribute('data-rxmore')===k;w.classList.toggle('open',on);const b=w.firstElementChild,p=w.lastElementChild;
+          b.classList.toggle('on',on);b.setAttribute('aria-expanded',on?'true':'false');
+          if(on){p.style.left='0px';const c=w.closest('.rx-tilehd').getBoundingClientRect(),r=p.getBoundingClientRect();if(r.right>c.right)p.style.left=Math.round(Math.max(c.left-r.left,c.right-r.right))+'px';}});};
+        window._rxMoreSet=mSet;
+        mWr().forEach(w=>{w.firstElementChild.onclick=e=>{e.stopPropagation();close();mSet(w.classList.contains('open')?null:w.getAttribute('data-rxmore'));};});
+        if(window._rxMoreOpen)mSet(window._rxMoreOpen);
+        if(!window._rxMoreOn){window._rxMoreOn=1;
+          document.addEventListener('mousedown',e=>{if(window._rxMoreOpen&&!(e.target.closest&&e.target.closest('[data-rxmore],.rx-pop')))window._rxMoreSet(null);},true);
+          document.addEventListener('keydown',e=>{if(e.key==='Escape'&&window._rxMoreOpen&&!document.querySelector('body>.rx-pop')){e.stopImmediatePropagation();window._rxMoreSet(null);}},true);}
+        // the narrower of the two tiles decides for both, so their rows always stand at the same height
+        if(window._rxHdRO)window._rxHdRO.disconnect();
+        if(window.ResizeObserver){const hs=[].slice.call(root.querySelectorAll('.rx-hd1')),W=new Map();
+          window._rxHdRO=new ResizeObserver(es=>{es.forEach(x=>W.set(x.target,x.contentRect.width));const v=[...W.values()].filter(x=>x>0);if(!v.length)return;const m=Math.min.apply(null,v);
+            hs.forEach(h=>{h.classList.toggle('rx-hd2',m<720);h.classList.toggle('rx-hd3',m<500);});});
+          hs.forEach(h=>window._rxHdRO.observe(h));}
         if(reopen)open(reopen,true);else if(window._rxOpen)window._rxOpen=null;
       })();
       content.querySelectorAll('[data-c2marks]').forEach(b=>{b.onclick=()=>{
@@ -66683,7 +66705,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             //   the heading wraps at its spaces or ends in '...', the figures never break
             const mnw=[],M0h=[];if(isExp){mt.classList.add('rx-mnw');mt.style.width='1px';const r0=mb.rows[0];
               if(r0)Array.prototype.forEach.call(r0.cells,(c,i)=>{mnw[i]=Math.ceil(c.getBoundingClientRect().width);});
-              mt.classList.remove('rx-mnw');mt.classList.add('rx-mnh');mths.forEach((th,i)=>{M0h[i]=Math.ceil(th.getBoundingClientRect().width);});}
+              mt.classList.remove('rx-mnw');mt.classList.add('rx-mnh');mths.forEach((th,i)=>{M0h[i]=Math.ceil(th.getBoundingClientRect().width);});
+              // (board 409) a heading is never cut and never taller than two lines: the narrowest width at which its words fit on two
+              const cx=document.createElement('canvas').getContext('2d');mths.forEach((th,i)=>{const cs=getComputedStyle(th),ls=parseFloat(cs.letterSpacing)||0,up=cs.textTransform==='uppercase';cx.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+                let t=String(th.textContent||'').replace(/[\u2190-\u21ff\u25b2-\u25bf]/g,'').replace(/\s+/g,' ').trim();if(up)t=t.toUpperCase();const ws=t.split(' '),L=x=>cx.measureText(x).width+ls*x.length;let b=L(t);
+                for(let k=1;k<ws.length;k++)b=Math.min(b,Math.max(L(ws.slice(0,k).join(' ')),L(ws.slice(k).join(' '))));
+                M0h[i]=Math.max(M0h[i],Math.ceil(b)+11+(th.hasAttribute('data-resort')?9:0));});}
             box0.removeChild(mt);
             if(_xP){const P0=window._reFitM,mx=(a,b)=>a.map((v,i)=>Math.max(v||0,(b&&b[i])||0));
               M=window._reFitM={sig:msig,nat:mx(nat,P0.nat),hw:hw,fmn:Math.max(fmn||0,P0.fmn||0),mnw:mx(mnw,P0.mnw),mnh:M0h};}
@@ -66698,7 +66725,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const want=nat.map((w,i)=>{
             if(nm[i]==='FAMILY'){const lo=Math.max(hw[i],fmn||w);return Math.max(lo,Math.min(w,(rem[i]>0)?rem[i]:lo));}
             // EXPLORE = spreadsheet columns (owner 12-12): a dragged width is THE width, wider or narrower than the content
-            if(isExp&&rem[i]>0)return Math.max(24,rem[i]);
+            if(isExp&&rem[i]>0)return Math.max(24,mnh[i]||0,rem[i]);   // (board 409) but never narrower than its heading on two lines
             if(isExp&&nm[i]==='RUN')return Math.max(hw[i],Math.min(w,RUNCAP));
             if(STK[nm[i]])return Math.max(hw[i],w);
             let v=w;if(rem[i]>0)v=Math.min(v,rem[i]);if(CAP[nm[i]])v=Math.min(v,(isExp?40:0)+CAP[nm[i]]);return Math.max(hw[i],v);});
@@ -66742,11 +66769,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             //   the headings wrap next, and only then does the text give way. A day is never cut
             //   and in ONE TABLE of candidates RUN is the only place that names the kind and the model, so there it is never cut either
             const _rOnce=!!t0.querySelector('[data-rename]');
-            const flo=(i,s)=>(nm[i]==='DATE')?Math.max(56,mnw[i]||0):((nm[i]==='RUN')?(s||_rOnce?fin[i]:110):((s&&nm[i]==='CONFIG')?240:((_rOnce&&nm[i]==='FAMILY')?Math.max(56,(fmn||0)-9):56)));
+            const flo=(i,s)=>(nm[i]==='DATE')?Math.max(56,mnw[i]||0):((nm[i]==='RUN')?(s||_rOnce?fin[i]:110):((s&&nm[i]==='CONFIG')?240:((nm[i]==='FAMILY')?Math.max(56,_rOnce?(fmn||0)-9:Math.min(130,(fmn||0)-9)):56)));
             const lvl=[i=>txt(i)?flo(i,1):fin[i],
                        i=>txt(i)?fin[i]:Math.max(28,mnw[i]||0,mnh[i]||0),
-                       i=>txt(i)?Math.min(fin[i],flo(i,0)):fin[i],
-                       i=>txt(i)?fin[i]:Math.max(28,mnw[i]||0)];
+                       i=>txt(i)?Math.min(fin[i],Math.max(flo(i,0),mnh[i]||0)):fin[i]];   // (board 409) no step below the heading any more: still too wide = the table scrolls sideways
             lvl.forEach(L=>{if(over<=0)return;const cs=[];let room=0;show.forEach((s,i)=>{if(!s||rem[i]>0)return;const lo=Math.min(fin[i],L(i));if(fin[i]>lo){cs.push([i,fin[i]-lo]);room+=fin[i]-lo;}});
               if(room>0){const take=Math.min(over,room);let g=0;cs.forEach((c,k)=>{const a=Math.min(c[1],(k===cs.length-1)?(take-g):Math.floor(take*c[1]/room));fin[c[0]]-=a;g+=a;});over-=g;}});   // (sweep 12-15) the last column took every rounding pixel and fell below its figures ('3,359' in TRADES / YR cut to 31 of 35 px): no column gives more than its own room
             const wr=fin.some((w,i)=>show[i]&&w<hw[i]-1);tbls.forEach(t=>{if(t.hasAttribute('data-rxwrap')!==wr)t.toggleAttribute('data-rxwrap',wr);});window._reFitWrap=wr;
@@ -66773,7 +66799,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             if((t.style.getPropertyValue('--restk')||'').trim()!==(stk?'sticky':'')){if(stk)t.style.setProperty('--restk','sticky');else t.style.removeProperty('--restk');}
             Array.prototype.forEach.call(hr.cells,(th,i)=>{
               // a drag never narrows RANK or RUN below their figures, nor FAMILY below its strategy name
-              const lo=isExp?24:((nm[i]==='FAMILY')?Math.max(hw[i],fmn||0):(STK[nm[i]]?nat[i]:hw[i]));
+              const lo=isExp?Math.max(24,mnh[i]||0):((nm[i]==='FAMILY')?Math.max(hw[i],fmn||0):(STK[nm[i]]?nat[i]:hw[i]));
               if(th.getAttribute('data-renat')!==String(nat[i]))th.setAttribute('data-renat',String(nat[i]));
               if(th.getAttribute('data-rehw')!==String(lo))th.setAttribute('data-rehw',String(lo));
               // the drag grip hangs 3px past its heading edge; on the last visible heading that overhang made the box scroll 3px sideways
