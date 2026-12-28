@@ -229,13 +229,15 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
             var g=th.querySelector('[data-recolgrip]'),hr=d.createRange();hr.setStart(th,0);if(g)hr.setEndBefore(g);else hr.setEnd(th,th.childNodes.length);
             var hq=hr.getBoundingClientRect(),inkC=Math.min(ink,r.width);
             return {nm:th.getAttribute('data-recol'),vis:vis,w:Math.round(r.width),ink:Math.round(inkC),hd:Math.round(hq.width),
-              blank:Math.round(r.width-Math.max(inkC,hq.width)-10),cut:vis&&(hq.right>r.right-4)};});
+              blank:Math.round(r.width-Math.max(inkC,hq.width)-10),cut:vis&&(hq.right>r.right-(parseFloat(w.getComputedStyle(th).paddingRight)||0)+1||hq.left<r.left-0.5)};});   // past its own padding = cut (12-28: the padding is under 4 px now)
           var note=d.querySelector('[data-refitnote]');
           return {found:true,cols:cols,box:sc.clientWidth,boxSW:sc.scrollWidth,tblW:Math.round(t.getBoundingClientRect().width),
             pageSW:d.documentElement.scrollWidth,pageW:d.documentElement.clientWidth,rows:rows.length,hidden:t.getAttribute('data-refit-hidden')||'',
             note:note?{t:(note.textContent||'').trim(),shown:note.style.display!=='none'}:null};}
         function col(m,nm){return ((m&&m.cols)||[]).filter(function(c){return c.nm===nm;})[0]||null;}
-        function band(m){return ((m&&m.cols)||[]).filter(function(c){return c.vis&&c.blank>BAND_MAX;}).map(function(c){return c.nm+' '+c.blank+'px';});}
+        function band(m){return ((m&&m.cols)||[]).filter(function(c){return c.vis&&c.nm!=='CONFIG'&&c.blank>BAND_MAX;}).map(function(c){return c.nm+' '+c.blank+'px';});}
+        // (board 409, owner 12-28) CONFIG, the last column, takes the width that is left; every other column is as wide at every width
+        function same(a,b){return a.cols.length===b.cols.length&&a.cols.every(function(c,i){var e=b.cols[i];return !c.vis||c.nm==='CONFIG'||(e.nm===c.nm&&Math.abs(e.w-c.w)<=2);});}
         function cut(m){return ((m&&m.cols)||[]).filter(function(c){return c.cut;}).map(function(c){return c.nm;});}
         function nHid(m){return ((m&&m.cols)||[]).filter(function(c){return !c.vis;}).length;}
         function rawRow(){return [].filter.call(d.querySelectorAll('tr[data-rerow]'),function(tr){return /#[0-9]+ RAW crowned/.test(rowTx(tr));})[0]||null;}
@@ -274,21 +276,21 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           '2000: no column holds an empty band':K.found&&band(K).length===0,
           '1559: no column holds an empty band':M.found&&band(M).length===0,
           '2000: ROC @ $30K DD is only as wide as its heading and figures':K.found&&!!col(K,'ROC @ $30K DD')&&col(K,'ROC @ $30K DD').vis&&col(K,'ROC @ $30K DD').w<=200,
-          '2000: spare room stays at the right end, no column takes it':K.found&&K.tblW<K.box&&K.boxSW<=K.box+1,
-          '1559: the table is as wide as at 2000, wider than its box it scrolls inside it':M.found&&Math.abs(M.tblW-K.tblW)<=2&&(M.tblW<=M.box||M.boxSW>M.box),
+          '2000: CONFIG takes the spare room, the table ends at its box':K.found&&Math.abs(K.tblW-K.box)<=1&&K.boxSW<=K.box+1&&K.cols.filter(function(c){return c.vis;}).pop().nm==='CONFIG',
+          '1559: every column but CONFIG is as wide as at 2000, the table fills its box or scrolls inside it':M.found&&same(K,M)&&(Math.abs(M.tblW-M.box)<=1||(M.tblW>M.box&&M.boxSW>M.box)),
           'the page never scrolls sideways':[K,M,S,A].every(function(m){return m.found&&m.pageSW<=m.pageW+1;}),
           '2000 and 1559: no heading is cut':K.found&&M.found&&cut(K).length===0&&cut(M).length===0,
           '2000 and 1559: TRADES / YR shows, heading whole':K.found&&M.found&&!!col(K,'TRADES / YR')&&col(K,'TRADES / YR').vis&&!col(K,'TRADES / YR').cut&&!!col(M,'TRADES / YR')&&col(M,'TRADES / YR').vis&&!col(M,'TRADES / YR').cut,
           '2000: the freed width carries TOTAL, DRAWDOWN and DD5':K.found&&['TOTAL','DRAWDOWN','DD5'].every(function(n){var c=col(K,n);return !!(c&&c.vis);}),
           'KEY shows the same columns at every width':K.found&&M.found&&S.found&&nHid(K)===nHid(M)&&nHid(M)===nHid(S),
-          '390 KEY: no column is squeezed, the table scrolls inside its box':S.found&&Math.abs(S.tblW-K.tblW)<=2&&S.boxSW>S.box,
+          '390 KEY: no column is squeezed, the table scrolls inside its box':S.found&&same(K,S)&&S.boxSW>S.box,
           '390 KEY: RANK, FAMILY and RUN stay':S.found&&['RANK','FAMILY','RUN'].every(function(n){var c=col(S,n);return !!(c&&c.vis);}),
           '390 ALL: every column shows, scrolling sideways inside the table box':A.found&&nHid(A)===0&&A.boxSW>A.box&&!A.note,
           'DD5 on IN-SAMPLE + WALK-FWD matches the definition worked out from the saved curve':want5!=null&&!!(res.rawPre.dd5&&res.rawPre.dd5.dd5)&&Math.abs((+res.rawPre.dd5.dd5)-want5)<=1,
           'a RAW row on all three stretches keeps the DD5 dash, with the reason':!!res.rawAll.dd5&&res.rawAll.dd5.t==='\u2014'&&res.rawAll.dd5.tip.indexOf('No worst drawdown is saved')>=0,
           'its DRAWDOWN dash hover gives the exact floor':!!res.rawAll.dd&&res.rawAll.dd.t==='\u2014'&&res.rawAll.dd.tip.indexOf('no combined drawdown')>=0&&res.rawAll.dd.tip.indexOf('at least $')>=0
         },{want5:want5,vw:vw,errAcc:errAcc.slice(0,3),
-           k2000:K.found?{box:K.box,tbl:K.tblW,boxSW:K.boxSW,band:band(K),cut:cut(K),hidden:K.hidden,note:K.note,roc30:col(K,'ROC @ $30K DD')}:K,
+           k2000:K.found?{box:K.box,tbl:K.tblW,boxSW:K.boxSW,band:band(K),cut:cut(K),cutPx:K.cols.filter(function(c){return c.cut;}).map(function(c){return [c.nm,c.w,c.hd];}),hidden:K.hidden,note:K.note,roc30:col(K,'ROC @ $30K DD')}:K,
            k1559:M.found?{box:M.box,tbl:M.tblW,boxSW:M.boxSW,band:band(M),cut:cut(M),hidden:M.hidden,note:M.note}:M,
            k390:S.found?{box:S.box,tbl:S.tblW,boxSW:S.boxSW,hidden:S.hidden,note:S.note,page:[S.pageSW,S.pageW]}:S,
            a390:A.found?{box:A.box,tbl:A.tblW,boxSW:A.boxSW,hidden:A.hidden,page:[A.pageSW,A.pageW]}:A,
@@ -391,7 +393,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           'every heading carries its column group':allOk(function(o){return o.hdrNoGrp.length===0;}),
           'one <col> per heading, same group, hidden with it':allOk(function(o){return o.nCol===o.nTh&&o.colsMatch;}),
           '1400: DRAWDOWN and DD5 show':ok(M)&&M.ddVis&&M.dd5Vis,
-          '1400: CONFIG is never wider than 240px':ok(M)&&M.cfgW!=null&&M.cfgW<=241,
+          '1400: CONFIG is wider than 240px only to fill the box':ok(M)&&M.cfgW!=null&&(M.cfgW<=241||M.boxSW<=M.box+1),
           '2000: every column shows, as before':ok(K)&&K.left===0&&K.hidden==='',
           'a table that fits its box pins no body cell (no per-cell layers to move on scroll)':allOk(function(o){return o.boxSW>o.box+1||o.pin==='static';}),
           '2000: no sideways scroll in the box':ok(K)&&K.boxSW<=K.box+1,
