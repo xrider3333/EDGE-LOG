@@ -507,6 +507,7 @@ select option:checked{background:var(--bg3);color:var(--text)}
 @media (max-width:700px){#res-detail div:has(>span>[data-pmet]){flex-wrap:wrap!important}}
 @media (max-width:700px){.cmpovl-key{position:static!important;margin-top:6px}}
 @media (max-width:700px){#strat-dropdown [data-stratopt]{white-space:normal!important}}
+@media (max-width:700px){#hm-newtrade-form :is([style*="grid-template-columns:repeat("],[style*="grid-template-columns: repeat("]){grid-template-columns:repeat(2,minmax(0,1fr))!important}#hm-newtrade-form :is(input,select){min-width:0;max-width:100%}}
 .tbdot-row{display:flex;align-items:center;gap:6px;min-height:13px}
 .pulse{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;vertical-align:middle}
 .pulse-y{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--yellow);animation:pulse 2s infinite;vertical-align:middle}
@@ -3086,7 +3087,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.15';
+const VERSION='99.16';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -65468,7 +65469,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const chev='<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         const close=()=>{window._rxOpen=null;window._rxQ='';document.querySelectorAll('body>.rx-pop').forEach(p=>p.remove());
           document.querySelectorAll('.rx-dd.open').forEach(b=>b.classList.remove('open'));};
-        const place=(pop,btn)=>{const r=btn.getBoundingClientRect();const w=pop.offsetWidth,h=pop.offsetHeight;
+        const place=(pop,btn)=>{const r=btn.getBoundingClientRect();const w=pop.offsetWidth;let h=pop.offsetHeight;
+          // fits neither under nor over its button: the list gets shorter and scrolls, on the side with more room
+          const dn=innerHeight-10-r.bottom,up=r.top-10,L=pop.querySelector('.rx-list');
+          if(L&&h>Math.max(dn,up)){L.style.maxHeight=Math.max(90,Math.max(dn,up)-(h-L.offsetHeight))+'px';h=pop.offsetHeight;}
           pop.style.left=Math.round(Math.max(6,Math.min(r.left,innerWidth-w-8)))+'px';
           pop.style.top=Math.round((r.bottom+4+h>innerHeight-6&&r.top-h-4>6)?(r.top-h-4):(r.bottom+4))+'px';};
         const open=(G,keepScroll)=>{
