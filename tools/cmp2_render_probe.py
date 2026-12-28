@@ -2424,7 +2424,11 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         r.afterAxisLeft=s1.l;r.afterAxisTop=s1.t;
         // LEVEL actually changes: a genuinely different set of tables, so this must NOT
         //   carry the old position forward -- a fresh table still opens top-left.
-        var call3=doRender({c2Screen:'explore',resLvl:'all',resFilt:'{"fam":["ORB"]}',c2Tbl:true,resCols:'all'}, EMPTY_WIN);
+        // the page sends a box it kept back to the top one frame after the draw (board 416): collect the frames, run them, then read
+        var raf0=w.requestAnimationFrame,fr=[];w.requestAnimationFrame=function(f){fr.push(f);return 0;};
+        var call3;try{call3=doRender({c2Screen:'explore',resLvl:'all',resFilt:'{"fam":["ORB"]}',c2Tbl:true,resCols:'all'}, EMPTY_WIN);
+          for(var k=0;k<4&&fr.length;k++){var now=fr;fr=[];d.documentElement.classList.remove('rx-fit0');now.forEach(function(f){try{f(0);}catch(e){}});}
+        }finally{w.requestAnimationFrame=raf0;}
         r.call3=call3;
         var s2=scrollRead();
         r.afterLevelLeft=s2.l;r.afterLevelTop=s2.t;

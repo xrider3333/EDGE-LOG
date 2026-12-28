@@ -54713,7 +54713,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                   +(nt.length?('<ul style="font-size:9px;color:var(--text5);line-height:1.75;margin:0;padding-left:15px;max-width:960px">'
                      +nt.map(function(n){return '<li style="margin-bottom:4px">'+_reEsc(window.noteText(n))+'</li>';}).join('')+'</ul>'):'')
                   +(s.liveIndex?_reLiveIndex(s):'')+'</div>');});
-              return out.join('');})();};
+              // (board 416) behind one closed line: about 60 screens of text stood open under the table. Open stays open until the page is loaded again
+              return out.length?('<details data-restnotesall="1"'+(window._reNotesOpen?' open':'')+' ontoggle="window._reNotesOpen=this.open" style="margin-top:9px;border-top:1px solid var(--border2);padding-top:7px">'
+                +'<summary style="cursor:pointer;font-size:9px;font-weight:700;letter-spacing:1px;color:var(--text4)" title="what each study in the table above tested and found; click to open or close">STUDY NOTES \u00b7 '+out.length+'</summary>'+out.join('')+'</details>'):'';})();};
         // (owner 12-19) side by side, WINDOWED ROWS is the last item of the table's menu strip, so it takes the next line with them instead of being cut off
         const _reVirtIn=_c2Exp;
         const _reVirtBtn=_c2Exp?('<span data-revirt="'+(_reVirt?'0':'1')+'" class="rx-grp rx-grp-sw" role="switch" tabindex="0" aria-checked="'+(_reVirt?'true':'false')+'" title="'+_reEsc('WINDOWED ROWS: when ON a long table holds only the rows around what is on screen and swaps them in as you scroll, so a big board opens and re-sorts about three seconds sooner. When OFF a page search (Ctrl+F) and a print reach every row: a table of more than 1,000 rows shows the rows around the screen first and brings in all the others when you press Ctrl+F or print. That takes several seconds. Remembered in this browser.')+'"><span class="rx-lbl">WINDOWED ROWS</span><span class="rx-sw'+(_reVirt?' on':'')+'"></span></span>')
@@ -67367,6 +67369,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       //   one scrolled.
       {
         const _reScrollSig=JSON.stringify([String(APREF.resLvl||''),String(APREF.resShow||''),String(APREF.resFilt||'')]);
+        const _reWas=(window._reScrollSig!==_reScrollSig)?(window._reScrollPos||{}):{};   // (board 416) a box the redraw kept is still scrolled: a new board sends it back to the top
         if(window._reScrollSig!==_reScrollSig){window._reScrollPos={};window._reScrollSig=_reScrollSig;}
         if(!window._reScrollPos)window._reScrollPos={};
         // THE ROW WINDOW FOLLOWS THE SCROLL (see _reVBody). One pass per animation frame: measure a
@@ -67436,7 +67439,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _reKeep=(sc,key)=>{
           const pos=window._reScrollPos[key];
           _reOn(sc,'s15','scroll',()=>{window._reLastScroll=performance.now();window._reScrollPos[key]={l:sc.scrollLeft,t:sc.scrollTop};},{passive:true});
-          const run=()=>{if(!sc.isConnected)return;if(window._reFit0F||document.documentElement.classList.contains('rx-fit0')){requestAnimationFrame(run);return;}if(pos){sc.scrollLeft=pos.l;sc.scrollTop=pos.t;}
+          const run=()=>{if(!sc.isConnected)return;if(window._reFit0F||document.documentElement.classList.contains('rx-fit0')){requestAnimationFrame(run);return;}if(pos){sc.scrollLeft=pos.l;sc.scrollTop=pos.t;}else if(_reWas[key]){sc.scrollLeft=0;sc.scrollTop=0;}
             if(sc.hasAttribute('data-rescroll'))window._reVWire(sc);};
           if(typeof requestAnimationFrame==='function')requestAnimationFrame(run);else run();};
         if(!window._reScrollStamp){window._reScrollStamp=1;window.addEventListener('scroll',()=>{window._reLastScroll=performance.now();},{passive:true});}
