@@ -2596,7 +2596,7 @@ def run_shadow(leg, today):
 
     today: a date (or anything pandas.Timestamp can parse) — the trading day this
     shadow run is being produced for; only used to size the warm-up window and the
-    staleness check (today's 16:00 ET close).
+    staleness check (today's close, 13:00 ET on short days).
 
     Returns {trades, ungated_trades, gate, bars_appended, data_fresh_thru, warnings}.
     `trades` only includes trades whose entry date is >= PAPER_START. `ungated_trades` is
@@ -2654,7 +2654,8 @@ def run_shadow(leg, today):
         else:
             last_tick_unix = int(ticks_df["time"].iloc[-1])
             data_fresh_thru = last_tick_unix
-            close_et = pd.Timestamp(f"{today_d} 16:00:00", tz="US/Eastern")
+            from .capture_health import rth_close
+            close_et = pd.Timestamp(f"{today_d} {rth_close(today_d)}", tz="US/Eastern")
             last_tick_et = pd.Timestamp(last_tick_unix, unit="s", tz="UTC").tz_convert("US/Eastern")
             if last_tick_et < close_et - pd.Timedelta(minutes=_STALE_MINUTES):
                 warnings.append(

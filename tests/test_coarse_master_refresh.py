@@ -313,3 +313,19 @@ def test_adjusted_twins_are_rebuilt_when_a_later_pass_finished_the_coarse_master
     assert augur_refresh.adjusted_refresh_due(now, ad, co)
     augur_refresh._mark_coarse_done(T("2026-12-18 17:21"), ad)
     assert not augur_refresh.adjusted_refresh_due(now, ad, co)
+
+
+@pytest.mark.parametrize("rc, out, want", [
+    (0, "  A.csv: +5 bars -> 9 total\n  B.csv: REFUSED an in-bar contract switch. 2026-12-14\nDone.",
+     ["B.csv: REFUSED an in-bar contract switch. 2026-12-14"]),
+    (0, "  A.csv: +5 bars -> 9 total\nDone.", []),
+    (1, "yfinance not installed: No module named 'yfinance'\n", ["FAILED", "yfinance not installed: No module named 'yfinance'"]),
+])
+def test_the_top_up_passes_on_a_refused_switch_and_a_missing_yfinance(monkeypatch, rc, out, want):
+    import subprocess
+    import types
+    monkeypatch.setattr(augur_refresh, "_TOPPED_UP", [0.0])
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: types.SimpleNamespace(returncode=rc, stdout=out, stderr=""))
+    code, lines = augur_refresh._top_up_parents()
+    assert code == rc and len(lines) == len(want)
+    assert lines == want if rc == 0 else ("FAILED" in lines[0] and lines[-1].strip() == want[-1])

@@ -164,12 +164,16 @@ def _longest_gap(times, start_ts, end_ts):
     return round(best / 60.0, 1), st.strftime("%H:%M")
 
 
+def rth_close(day):
+    """'HH:MM' ET at which the day session of the 10s files ends: the stock close, or 13:00 when stocks are closed and
+    only the futures trade (a full day is then 1,260 bars, not 2,340)."""
+    from . import market_calendar as MC
+    return MC.session_close_et(day) if MC.is_session(day) else "13:00"
+
+
 def one_instrument(path, day):
     """Health of one 10s file for trading day `day` (a datetime.date)."""
-    from . import market_calendar as MC
-    # stocks closed, futures to 13:00: a full day is 1,260 bars, not 2,340
-    close = MC.session_close_et(day) if MC.is_session(day) else "13:00"
-    rth_start, rth_end = _et_ts(day, "09:30"), _et_ts(day, close)
+    rth_start, rth_end = _et_ts(day, "09:30"), _et_ts(day, rth_close(day))
     eth_start, eth_end = _et_ts(day, "18:00", -1), _et_ts(day, "17:00")
     if not os.path.exists(path):
         return {"error": "10s file not found: " + path}

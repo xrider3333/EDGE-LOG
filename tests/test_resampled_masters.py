@@ -336,3 +336,41 @@ def test_apply_one_prunes_only_its_own_dated_backups(tmp_path):
     left = {p.name for p in tmp_path.iterdir()}
     assert set(named) <= left
     assert len([n for n in left if n.startswith("M.csv.bak-2")]) == R.KEEP_BACKUPS
+
+
+@pytest.mark.parametrize("changed, stops", [("2026-12-23", False), ("2026-12-15", False), ("2026-12-14", True)])
+def test_days_off_do_not_settle_a_bar_that_changed_after_the_last_build(tmp_path, changed, stops):
+    """Built on 24 December, next on 5 January, the 5m file topped up first: a bar less than ten days old at the last
+    build is taken over as it stands now, one that was older then still stops the file."""
+    days = list(pd.bdate_range("2026-12-01", "2027-01-05").strftime("%Y-%m-%d"))
+    p5 = pd.concat([_session_5m_bars(d, (9, 30), 78, 100.0 + i) for i, d in enumerate(days)], ignore_index=True)
+    stored = R.resample_grid(p5[p5["time"] < _epoch("2026-12-24", 23, 0)], 15).drop(columns="_grid_key")
+    stored.to_csv(tmp_path / "M15.csv", index=False)
+    p5.loc[p5["time"] == _epoch(changed, 11, 0), "volume"] = 99
+    p5.to_csv(tmp_path / "P5.csv", index=False)
+    mrow = dict(id=1, filename="M15.csv", instrument="NQ", timeframe="15m", session="rth", source="db_noadj_rth")
+    info, existing, new_rows = R.process_one(str(tmp_path), mrow, dict(filename="P5.csv", timeframe="5m"), "grid")
+    assert info["check_result"].startswith("FAIL" if stops else "PASS"), info["check_result"]
+    if not stops:
+        got = pd.concat([existing, new_rows]).set_index("time")
+        assert len(got) == len(days) * 26 and got.loc[_epoch(changed, 11, 0), "volume"] == 119
+
+
+def test_a_master_held_back_by_a_contract_switch_still_settles_by_its_last_build(tmp_path, monkeypatch):
+    """Held at the switch, the master's own last bar stands still while its parent runs on: the age of a bar at the last
+    build then comes from the note beside the master, not from that last bar."""
+    import sqlite3
+    days = list(pd.bdate_range("2026-12-01", "2026-12-24").strftime("%Y-%m-%d"))
+    p5 = pd.concat([_session_5m_bars(d, (9, 30), 78, 100.0 + i) for i, d in enumerate(days)], ignore_index=True)
+    p5.to_csv(tmp_path / "P5.csv", index=False)
+    held = _epoch("2026-12-16", 9, 30)
+    R.resample_grid(p5[p5["time"] < held], 30).drop(columns="_grid_key").to_csv(tmp_path / "M30.csv", index=False)
+    monkeypatch.setattr(R.roll_guard, "first_suspect_after", lambda *a, **k: {"time": held})
+    con = sqlite3.connect(":memory:")
+    con.execute("create table csv_files (id, rows, date_to)")
+    mrow = dict(id=1, filename="M30.csv", instrument="NQ", timeframe="30m", session="rth", source="db_noadj_rth")
+    prow = dict(filename="P5.csv", timeframe="5m")
+    R.apply_one(con, str(tmp_path), *R.process_one(str(tmp_path), mrow, prow, "grid"))
+    p5.loc[p5["time"] == _epoch("2026-12-10", 11, 0), "volume"] = 99          # 14 days old at that build
+    p5.to_csv(tmp_path / "P5.csv", index=False)
+    assert R.process_one(str(tmp_path), mrow, prow, "grid")[0]["check_result"].startswith("FAIL")

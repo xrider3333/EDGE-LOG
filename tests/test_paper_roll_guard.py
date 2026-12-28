@@ -257,3 +257,14 @@ def test_run_shadow_no_overlap_case(monkeypatch):
     r = paper.run_shadow(_leg(), dt.date(2024, 1, 3))
     assert not any("capture tail refused" in w for w in r["warnings"])
     assert r["bars_appended"] == 1
+
+
+def test_run_shadow_stale_warning_follows_the_days_close(monkeypatch):
+    def stale(day, last_bar):
+        _patch_common(monkeypatch, _master([_et(f"{day} 09:30")], [100.0]),
+                      pd.DataFrame([_ticks_row(_et(f"{day} {last_bar}"), 100.0)]))
+        return any("looks stale" in w for w in paper.run_shadow(_leg(), dt.date.fromisoformat(day))["warnings"])
+    assert not stale("2026-11-27", "13:10")          # half day
+    assert not stale("2026-11-26", "12:55")          # Thanksgiving: futures to 13:00
+    assert stale("2026-11-27", "11:00")
+    assert stale("2026-11-25", "13:10")              # a full day still runs to 16:00

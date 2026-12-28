@@ -317,10 +317,25 @@ def split_settled(existing, parent_last_t, days=UNSETTLED_DAYS):
     So a bucket inside the restatement window is treated as RE-DERIVABLE rather than immutable:
     it is dropped and rebuilt from the parent as it stands now. Everything older must still
     reproduce to the tick, which is the part that actually catches a damaged master.
+
+    `parent_last_t` is the parent's newest bar WHEN THE MASTER WAS LAST BUILT (_built_through), not
+    today's: after days off, a bar restated since that build would otherwise count as settled.
     """
     cutoff = int(parent_last_t) - int(days) * 86400
     return (existing[existing["time"] < cutoff].reset_index(drop=True),
             existing[existing["time"] >= cutoff].reset_index(drop=True))
+
+
+def _built_through(mpath, last_bucket_t, bucket_s, parent_s):
+    """The parent's newest bar when this master was last built: the note apply_one leaves beside it, and never
+    earlier than the last parent bar inside the master's own last bucket (all there is without a note). The note
+    matters when a contract switch holds the master back while its parent runs on."""
+    try:
+        with open(mpath + ".built", encoding="utf-8") as fh:
+            noted = int(fh.read())
+    except (OSError, ValueError):
+        noted = 0
+    return max(noted, last_bucket_t + bucket_s - parent_s)
 
 
 def _bucket_from(rows):
@@ -430,10 +445,11 @@ def process_one(uploads_dir, master, parent_row, method):
     # split_settled. `existing` becomes the settled history, and everything from the cutoff
     # onwards is rebuilt from the parent as it stands now.
     #
-    # Counted from the OLDER of the two newest bars (2026-12-24). After eleven days off the parent's newest bar jumps ahead,
-    # whoever tops it up first (at boot that is the box push), and every bar stored here would count as settled: one that
-    # Yahoo had changed after the last build then stopped the file for good.
-    settled, unsettled = split_settled(existing, min(last_parent_t, last_master_t))
+    # Counted from the parent's newest bar AT THE LAST BUILD (2026-12-24, 2026-12-27). After eleven days off the parent's
+    # newest bar jumps ahead, whoever tops it up first (at boot that is the box push), and every bar stored here would
+    # count as settled: one that Yahoo had changed after the last build then stopped the file for good.
+    settled, unsettled = split_settled(existing, min(last_parent_t, _built_through(
+        mpath, last_master_t, tf_minutes * 60, parent_tf_seconds)))
     n_redrived = len(unsettled)
     if n_redrived:
         existing = settled
@@ -530,7 +546,7 @@ def process_one(uploads_dir, master, parent_row, method):
         "last_master_et": _fmt_et(last_master_t), "last_parent_et": _fmt_et(last_parent_t),
         "check_result": result, "n_new": 0 if new_rows is None else len(new_rows),
         "master_id": master["id"], "mpath": mpath, "roll_hit": roll_hit,
-        "repair_note": repair_note, "n_rederived": n_redrived,
+        "repair_note": repair_note, "n_rederived": n_redrived, "last_parent_t": last_parent_t,
     }
     return info, existing, new_rows
 
@@ -591,6 +607,12 @@ def apply_one(conn, uploads_dir, info, existing, new_rows):
         print("  could not prune old backups of %s: %s" % (os.path.basename(mpath), e))
     merged = pd.concat([existing, new_rows], ignore_index=True).sort_values("time").reset_index(drop=True)
     write_master_csv(merged, mpath)
+    if "last_parent_t" in info:
+        try:
+            with open(mpath + ".built", "w", encoding="utf-8") as fh:
+                fh.write(str(info["last_parent_t"]))
+        except OSError as e:          # the master is written; the next run falls back on its last bucket
+            print("  could not note the build time of %s: %s" % (os.path.basename(mpath), e))
     date_to = str(pd.to_datetime(int(merged["time"].max()), unit="s", utc=True)
                   .tz_convert("US/Eastern").date())
     conn.execute("UPDATE csv_files SET rows=?, date_to=? WHERE id=?",
