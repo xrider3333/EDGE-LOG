@@ -3082,7 +3082,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.34';
+const VERSION='99.35';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -9098,7 +9098,7 @@ function _keyRunsLoad(uid){
     if(_gen!==window._keyRunsGen)return;   // sweep 6 #2: signed out (or re-signed in) while this read was in flight - drop it
     window._keyRuns=Array.isArray(rows)?rows.map(function(r){r._keyRun=true;return r;}):[];
     window._keyRunsState=Array.isArray(rows)?'ok':'err';
-    if(Array.isArray(rows)&&rows.length)_augurRunsRedraw();});}
+    if(Array.isArray(rows)&&rows.length&&!_xpHasStars(rows))_augurRunsRedraw();});}
 // EVERY OLDER RUN, FOR EXPLORE (owner 2026-12-24: "make sure everything is being added ... on explore tab"). EXPLORE draws one row per loaded run by
 //   itself, but only the newest 75 (+ starred, book and live runs) were loaded, so a finished run left the board as soon as 75 newer ones were there.
 //   The run index names every run; the ones not loaded are read one by one from the PC store (two at a time, the fields the list uses), kept here for
@@ -9185,7 +9185,7 @@ function _xpTake(){
   const T=[];M.forEach((d,id)=>{T.push([typeof d.timestamp==='string'?d.timestamp:'',id,d]);});
   T.sort((a,b)=>a[0]<b[0]?1:a[0]>b[0]?-1:0);
   const L=T.map(x=>_wfoLate(_bookUnitsOnRead(_isoTs(Object.assign(x[2],{id:x[1],_lite:true})))));
-  const top=L.slice(0,75);_wfoDropStale(top);runHistory=top;window._runsSlim=false;window._runsHeavyBusy=false;window._runsLoadedLimit=top.length;
+  window._xpAll=L;const top=L.slice(0,75);_wfoDropStale(top);runHistory=top;window._runsSlim=false;window._runsHeavyBusy=false;window._runsLoadedLimit=top.length;
   let arch=false;try{arch=!!JSON.parse(localStorage.getItem('augurPrefs')||'{}').rfArch;}catch(e){}   // archived runs are read when they are asked for (_oldRunsLoad)
   window._oldRuns=L.slice(75).filter(r=>arch||!r.archived);window._oldRunsGen++;window._oldRunsState='idle';
   if(window._rbWatch&&window._rbWatch.state==='ok')_rbWatchRunsMaybeLoad(_runsUid);
@@ -10899,7 +10899,7 @@ function _elTeardownListeners(){
   //   one-a-session read, so the next sign-in fetches its own instead of keeping the old account's runs.
   window._keyRuns=[];window._keyRunsState='idle';window._keyRunsGen=(window._keyRunsGen||0)+1;
   window._oldRuns=[];window._oldRunsState='idle';window._oldRunsGen++;window._wfoFolds={};window._oldRunsBad={};window._oldRunsAt=0;window._runsIdx=null;window._runsIndexHead=null;window._runsTouch={};
-  window._xpGen++;window._xpSt='';window._xpRows=null;
+  window._xpGen++;window._xpSt='';window._xpRows=null;window._xpAll=null;
 }
 window._elTeardownListeners=_elTeardownListeners;
 function subscribeAll(uid){
@@ -25646,10 +25646,10 @@ function _rbWatchRunsMaybeLoad(uid){
   const have=new Set(([]).concat(Array.isArray(runHistory)?runHistory:[],Array.isArray(window._starRuns)?window._starRuns:[])
     .filter(r=>r&&r.id!=null).map(r=>String(r.id)));
   const need=Array.from(new Set(ids.filter(id=>!have.has(id))));
-  if(!need.length){window._rbWatchRuns=[];window._rbWatchRunsState='idle';window._rbWatchRunsWant=[];return;}
+  if(!need.length){window._rbWatchRunsGen++;window._rbWatchRuns=[];window._rbWatchRunsState='idle';window._rbWatchRunsWant=[];return;}
   const g=++window._rbWatchRunsGen;
   // (board 407) EXPLORE has read every run already: the watched ones are taken from there, not read and drawn once more
-  const own=(window._oldRuns||[]).filter(r=>r&&need.indexOf(String(r.id))>=0);
+  const own=(window._xpAll||[]).filter(r=>r&&need.indexOf(String(r.id))>=0);
   if(own.length===need.length){window._rbWatchRunsGen++;window._rbWatchRunsWant=need;window._rbWatchRuns=own;window._rbWatchRunsState='ok';return;}
   window._rbWatchRunsState='loading';window._rbWatchRunsWant=need;
   _rbWatchRunsFetch(uid,need).then(rows=>{
