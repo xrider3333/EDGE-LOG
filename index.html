@@ -3169,7 +3169,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.79';
+const VERSION='99.80';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3190,6 +3190,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'99.80',date:'2026-12-28',notes:['EXPLORE: books now have a Sharpe, counted by day; all other tests count it per trade, and the page says so wherever it stands. #287 has its Sortino and Sharpe too. (board 408)']},
 {v:'99.79',date:'2026-12-28',notes:['EXPLORE: 73 books now have a Sortino, in the table and on the axes. The same tests were run again and came back to the cent; every book saved from now on brings its own. (board 408)']},
 {v:'99.77',date:'2026-12-28',notes:['EXPLORE: all five rows of 99.76 show their figures, not only one. (board 408)']},
 {v:'99.76',date:'2026-12-28',notes:['EXPLORE: five rows of TTM round 14 held a 0 where trades, drawdown or total had never been written down. They now show the figures of their saved logs, and the hover says so. (board 408)']},
@@ -50228,7 +50229,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           wr:'Win rate — HIGHER is better, but read it with PF: a low win rate with big winners can be the better system',
           ppt:'Expectancy per trade — HIGHER is better',
           evr:'Expectancy in R — HIGHER is better',
-          sh:'Sharpe — HIGHER is better',
+          sh:'Sharpe — HIGHER is better. Books: daily; other tests: per trade, so do not rank a book against a single test by it',
           so:'Sortino — HIGHER is better',
           rpy:'R per year — HIGHER is better',
           roc:'Return on the account, per year — HIGHER is better',
@@ -50740,6 +50741,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   and EXPLORE no longer estimates one off the thinned curve (see mk's noSh above) - so a
         //   book row names that reason directly rather than the generic 'this row records no...'.
         const _reMixWhy=what=>'A book adds up the trades of several strategies; no '+(what==='sh'?'Sharpe':'Sortino')+' was saved for it.';
+        // THE SHARPE OF A BOOK IS DAILY (MANAGER's yes 28 December, board 408): a book mixes legs of different size, so the per-trade Sharpe of the other tests does not fit it. Said wherever it is shown.
+        const _reShDaily='Sharpe: daily, books only; other tests count per trade.';
+        const _reShBk=(st,rw)=>{if(!(rw&&rw._stRun))return '';const d=_reRunDoc(rw);return (d&&_c2IsBook(d)&&_reShOf(st,rw)!=null)?_reShDaily:'';};
         const _reBookShWhy=(rw,what)=>{if(!(rw&&rw._stRun))return '';
           const d=_reRunDoc(rw);return (d&&_c2IsBook(d))
             ?_reMixWhy(what):'';};
@@ -51388,7 +51392,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             +((_reDateUp&&_reXtra.date)?td('<span style="color:var(--text4);font-size:8px;white-space:nowrap">'+dCell+'</span>','left'):'')
             // the ratio block, in the 1E ALL table order: MAR SHARPE SORTINO PF WIN % EV R
             +td(pddCell)
-            +td((function(){const v=_reShOf(st,rw);return (v==null||!isFinite(v))?_reDash(_reCfgDashWhy(rw,'This row records no Sharpe.','sh')):v.toFixed(2);})())
+            +td((function(){const v=_reShOf(st,rw);return (v==null||!isFinite(v))?_reDash(_reCfgDashWhy(rw,'This row records no Sharpe.','sh')):(_reShBk(st,rw)?'<span title="'+_reShDaily+'" style="cursor:help">'+v.toFixed(2)+'</span>':v.toFixed(2));})())
             +td((function(){const v=_reSoOf(st,rw);return (v==null||!isFinite(v))?_reDash(_reCfgDashWhy(rw,'This row records no Sortino.','so')):v.toFixed((_c2Exp&&Math.abs(v)>=9.995)?1:2);})())
             +td((function(){const v=_tyOr(st,rw,_reNum(rw,'pf'),'pf');return (v==null||!isFinite(v))?_reDash(_reGrossWhy(rw)||_reZeroOr(rw,_reWfTestWhy(rw,'pf')||'This row records no profit factor.')):_pfTxt(v);})())
             +td((function(){const v=_reWrOf(st,rw);if(v==null||!isFinite(v))return _reDash(_reZeroOr(rw,'This row records no win rate.'));return Math.round(v)+'%';})())
@@ -52367,7 +52371,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 if(r._ledger)tp+=' | ledger row '+String(r._ledger);
                 if(r._sha)tp+=' | code '+String(r._sha).slice(0,10);
                 tp+=' | the four numbers on this row are the ones its own lane measured, not figures this page derived';}
-              {const _b=_tyB(st,r);if(_b)tp+=' | figures the row did not record come from '+_b.src;}
+              {const _b=_tyB(st,r);if(_b)tp+=' | figures the row did not record come from '+_b.src;const _sb=_reShBk(st,r);if(_sb)tp+=' | '+_sb;}
               if(_reLiveV(r)!=='none')tp+=' | '+_reLiveNm[_reLiveV(r)];
               if(dim)tp+=' | never run as a validate run';
               if(_reFlags.length)tp+=' | '+_reFlags.map(function(fl){return fl.txt+': '+fl.tip;}).join(' | ');
@@ -53050,9 +53054,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               B.full=bw?{total_pnl:num(bw.total_pnl),num_trades:num(bw.num_trades),win_rate:num(bw.win_rate),profit_factor:num(bw.profit_factor),
                 avg_loss:(bw.gross_loss!=null&&num(bw.losses)>0)?Math.abs(+bw.gross_loss)/(+bw.losses):null,
                 max_drawdown:(bw.max_drawdown!=null?Math.abs(+bw.max_drawdown):null),_ddApx:false,
-                sharpe:null,sortino:num(bw.sortino)}:null;
-              // a book saved since 28 December measures its Sortino itself (board 408), one per stretch
-              if(B.is&&x.book.pre_lockbox)B.is.sortino=num(x.book.pre_lockbox.sortino);if(B.lb&&x.book.lockbox)B.lb.sortino=num(x.book.lockbox.sortino);}
+                sharpe:num(bw.sharpe_daily),sortino:num(bw.sortino)}:null;
+              // a book saved since 28 December measures its Sortino and its daily Sharpe itself (board 408), one per stretch
+              if(B.is&&x.book.pre_lockbox){B.is.sortino=num(x.book.pre_lockbox.sortino);B.is.sharpe=num(x.book.pre_lockbox.sharpe_daily);}
+              if(B.lb&&x.book.lockbox){B.lb.sortino=num(x.book.lockbox.sortino);B.lb.sharpe=num(x.book.lockbox.sharpe_daily);}}
             else if(V){const T=num(V.total_trades),wr=num(V.total_win_rate),Wt=(T!=null&&wr!=null)?T*wr/100:null;
               const aw=num(V.total_avg_win),al=(V.total_avg_loss!=null&&isFinite(+V.total_avg_loss))?Math.abs(+V.total_avg_loss):null;
               const GW=(aw!=null&&Wt!=null)?aw*Wt:null,GL=(al!=null&&Wt!=null&&T!=null)?al*(T-Wt):null;
@@ -54336,7 +54341,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +_hs('run','RUN','The Auto-Validate run this row was read out of, so configurations from different runs can be told apart and grouped. Ordering puts the newest run first. local means it was never saved as a run, and those sit last. On a configuration row the short label after the number is the name the run report gives that configuration in its 1E tabs (Past Runs): R2 = the RAW configuration ranked 2 on walk-forward (the crowned one wears the crown), XGB 55% = gate model and cut-off, rf (SL) = tilt model and size shape, a hybrid by its model, KEEL by its version. Hover the label for its settings.',_reStickyCss('RUN',5))
             +(_reDateUp?_hdx('date','DATE','left','The day the run on this row was made, or the day a study write-up was found. DATE under MORE FILTERS switches between DISCOVERED and DATE RAN. WHEN picks rows by this day - the figures still cover the whole history of the run, not only that month.'):'')
             +_hs('mar','MAR','Profit per year divided by the worst drawdown, same name as on the RUNBOARD and the 1E matrix. Click to sort.')
-            +_hs('sh','SHARPE','Return over its full volatility. Click to sort.')
+            +_hs('sh','SHARPE','Return over its full volatility. Books: daily; other tests: per trade, so do not rank a book against a single test by it. Click to sort.')
             +_hs('so','SORTINO','Return over its DOWNSIDE deviation only. Click to sort.')
             +_hs('pf','PF','Profit factor: gross wins divided by gross losses. Click to sort.')
             +_hs('wr','WIN %','Winning trades as a share of all trades. Click to sort.')
@@ -54825,7 +54830,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _reXAxisBtns=_reCtl('','HORIZONTAL AXIS','what the width of the chart measures. DRAWDOWN is the original question - what a variant cost in pain for what it paid - but it is measured in DOLLARS, so it flatters a row that traded small and punishes one that ran long. The other three are size-blind and window-blind. For a straight comparison across everything, put SORTINO here and EV IN R up the side.',
             _reAxFold([
              ['so',_reBtn('data-resxaxis="so"','SORTINO',_reXAxis==='so','annualised return charged for its DOWNSIDE only. Size-blind and frequency-fair, which makes it the best single across-everything measure this board holds.',_TONE.samp)],
-             ['sh',_reBtn('data-resxaxis="sh"','SHARPE',_reXAxis==='sh','annualised return over its own dispersion. Same idea as Sortino but it charges for upside swings as well, which a trader is not actually hurt by.',_TONE.samp)],
+             ['sh',_reBtn('data-resxaxis="sh"','SHARPE',_reXAxis==='sh','annualised return over its own dispersion. Same idea as Sortino but it charges for upside swings as well, which a trader is not actually hurt by. Books: daily; other tests: per trade, so do not rank a book against a single test by it.',_TONE.samp)],
              ['ddr',_reBtn('data-resxaxis="ddr"','DD (R)',_reXAxis==='ddr','the worst peak-to-trough loss measured in AVERAGE LOSING TRADES - the same unit EV R uses. Leverage-blind: it says how many losing trades in a row the worst stretch was worth, so a one-contract row and a ten-contract row compare honestly. LOWER is better.',_TONE.samp)],
              ['ddp',_reBtn('data-resxaxis="ddp"','DD % from peak',_reXAxis==='ddp','DD % from peak: the worst fall from the highest the account had been on the ticked stretch, as a percent of that high - the way a broker states a drawdown, and the same figure the run report tables print. Read off the curve each row saved, the account starting at the ROC account chip; a row with no saved curve for the stretch has none. Contract size is fixed, so the same dollar fall is a smaller percent as the account grows: rank by the dollar DRAWDOWN and ROC @ $30K DD. LOWER is better, so the good rows sit toward the LEFT on this axis.',_TONE.samp)],
              ['dd',_reBtn('data-resxaxis="dd"','DRAWDOWN',_reXAxis==='dd','the worst peak-to-trough loss, in dollars. Deeper to the right.',_TONE.samp)],
@@ -54844,7 +54849,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _reAxisBtns=_reCtl('','VERTICAL AXIS','what the height of the chart measures',
             _reAxFold([
              ['so',_reBtn('data-resaxis="so"','SORTINO',_reAxis==='so','plot the annualised Sortino - Sharpe with only the DOWNSIDE charged for. A max drawdown is one worst event and this project measured its confidence interval to be wider than the statistic, so Sortino is the sturdier read of the same idea.',_TONE.samp)],
-             ['sh',_reBtn('data-resaxis="sh"','SHARPE',_reAxis==='sh','plot the annualised Sharpe.',_TONE.samp)],
+             ['sh',_reBtn('data-resaxis="sh"','SHARPE',_reAxis==='sh','plot the annualised Sharpe. Books: daily; other tests: per trade, so do not rank a book against a single test by it.',_TONE.samp)],
              ['ddr',_reBtn('data-resaxis="ddr"','DD (R)',_reAxis==='ddr','plot the worst peak-to-trough loss measured in AVERAGE LOSING TRADES - the same unit EV R uses. Leverage-blind: it says how many losing trades in a row the worst stretch was worth, so a one-contract row and a ten-contract row compare honestly. LOWER is better.',_TONE.samp)],
              ['ddp',_reBtn('data-resaxis="ddp"','DD % from peak',_reAxis==='ddp','plot DD % from peak: the worst fall from the highest the account had been on the ticked stretch, as a percent of that high - the way a broker states a drawdown, and the same figure the run report tables print. Read off the curve each row saved, the account starting at the ROC account chip; a row with no saved curve for the stretch has none. LOWER is better, so the good rows sit toward the BOTTOM.',_TONE.samp)],
              ['dd',_reBtn('data-resaxis="dd"','DRAWDOWN',_reAxis==='dd','plot the worst peak-to-trough loss in DOLLARS. LOWER is better, so the good rows sit toward the BOTTOM and the ranking puts the shallowest first. Dollars scale with size and with how long the row ran, so use DD % or DD (R) to compare strategies traded at different sizes.',_TONE.samp)],
