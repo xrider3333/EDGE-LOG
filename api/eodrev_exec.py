@@ -424,16 +424,6 @@ def missing_signal_msg(text):
                             you="check the PICK6 signal job on the PC before tomorrow")["message"]
 
 
-def _pc_off_skip(p):
-    """True when the PC is off (api/pc_heartbeat): the job is recorded for the one PC note."""
-    try:
-        from api import pc_heartbeat
-        return pc_heartbeat.skip("PICK6 signal", affects="PICK6 skips today",
-                                 home=os.path.dirname(os.path.abspath(p["dir"])))
-    except Exception:
-        return False
-
-
 def _notify(msg, title="PICK6 #511", log=print):
     try:
         from api import ntfy_push
@@ -520,12 +510,10 @@ def run_day(p=None, now_fn=_et_now, adapter=None, log=print, notify=_notify, sle
     if sig is None:
         kind, text = why
         if kind == "alert":
-            if text.startswith("signal file missing") and _pc_off_skip(p):
-                # board 205: the PC is off, so its signal never came -- ONE quiet "PC is off"
-                # note (the box monitor) instead of a HIGH page
-                log("[PICK6 #511] signal missing while the PC is off - folded into the PC note")
-            else:
-                notify(missing_signal_msg(text), log=log)
+            # board 418: the box builds this signal itself (edgelog-eodrev-signal.timer, 15:05
+            # ET), so a missing file is a fault whether the PC is on or off -- it always pages.
+            # Holidays and half days returned above and never get here.
+            notify(missing_signal_msg(text), log=log)
         return finish("no trade", why=text)
     if sig.get("box_copy_over"):
         log(f"[PICK6 #511] pushed file ignored (SKIP: {sig['box_copy_over']}) - using the box's own signal")
