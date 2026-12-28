@@ -808,9 +808,10 @@ def _stamp_sha_for_desktop(ref, snap, job, log=print):
     try:
         from augur_engine.strategies import strategy_path
         sp = strategy_path(job.get("strategy"))
-        have = _sha_any_eol(sp)[0] if os.path.exists(sp) else None      # LF, whatever this disk holds
-        if not have:
+        if not os.path.exists(sp):
             return False
+        lf, raw, crlf = _sha_any_eol(sp)
+        have = raw if raw in (lf, crlf) else lf      # as on this disk: a runner on older code knows only that
         opt = ref._client.write_option(last_update_time=snap.update_time) if hasattr(ref, "_client") else None
         ref.update({"strategy_sha": have}, **({"option": opt} if opt is not None else {}))
         log(f"  [code] stamped {snap.id} with {os.path.basename(sp)} {str(have)[:12]}")

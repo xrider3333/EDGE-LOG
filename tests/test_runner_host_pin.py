@@ -308,7 +308,7 @@ def test_the_build_is_named_before_the_job_is_left_to_the_desktop(monkeypatch, t
     f.write_text("STRATEGY_NAME='x'\n", encoding="utf-8")
     monkeypatch.setattr(S, "_resolve", lambda n: str(f))
     ran, pushed, snaps = _poll(monkeypatch, [{"type": "backtest", "strategy": "ORB_3_0.py"}])
-    assert ran == [] and snaps[0].reference.updates == [{"strategy_sha": R._sha_any_eol(str(f))[0]}]
+    assert ran == [] and snaps[0].reference.updates == [{"strategy_sha": S.strategy_file_sha(str(f))}]
     ran, pushed, snaps = _poll(monkeypatch, [{"type": "backtest", "strategy": "ORB_3_0.py"}], worker=True)
     assert snaps[0].reference.updates == [], "a worker that has not pulled must not name its own build"
 
