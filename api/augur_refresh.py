@@ -369,7 +369,7 @@ def run_adjusted_refresh(force=False, now=None, state_path=None, coarse_state_pa
     out = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=3600)
     lines = [ln.strip() for ln in (out.stdout or "").splitlines()
              if "-> ADJ_" in ln or "-> FADJ_" in ln or "refusing" in ln.lower()
-             or ln.strip().startswith(("NOTE:", "ERROR", "FAILED"))
+             or ln.strip().startswith(("NOTE:", "ERROR", "FAILED", "WARNING"))
              or "were NOT written" in ln]
     lines += _trouble(out, "the ADJ / FADJ rebuild")
     _mark_done_if_it_counts(out.returncode, now, state_path)

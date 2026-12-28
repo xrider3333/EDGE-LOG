@@ -108,6 +108,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 from augur_engine import roll_guard
 from augur_engine.master_write import write_master_csv
+from augur_engine.registry_write import registry_write
 from augur_engine.session_calendar import holiday_close
 
 DEFAULT_UP = os.path.join(ROOT, "augur_uploads")
@@ -583,7 +584,28 @@ def print_report(info, new_rows):
     print()
 
 
+def _save_row(conn, info, rows, date_to):
+    return registry_write(conn, lambda c: c.execute("UPDATE csv_files SET rows=?, date_to=? WHERE id=?",
+                                                    (rows, date_to, info["master_id"])),
+                          os.path.basename(info["mpath"]))
+
+
+def settle_registry(conn, info, master):
+    """Nothing to append, but the registry may still hold the count from before a write it missed
+    (locked that evening). Bring it in line with the file. True = in line now."""
+    with open(info["mpath"], "rb") as fh:
+        n = sum(b.count(b"\n") for b in iter(lambda: fh.read(1 << 20), b"")) - 1
+    if n <= int(master.get("rows") or 0):        # equal, or a file shorter than its record: not ours to bless
+        return True
+    last = int(pd.read_csv(info["mpath"], usecols=["time"])["time"].max())
+    date_to = str(pd.to_datetime(last, unit="s", utc=True).tz_convert("US/Eastern").date())
+    print("  WARNING %s: registry said %s rows, the file has %d - setting it right"
+          % (os.path.basename(info["mpath"]), master.get("rows"), n))
+    return _save_row(conn, info, n, date_to)
+
+
 def apply_one(conn, uploads_dir, info, existing, new_rows):
+    """Write the extended master and its registry row. False = the file is written, the row is not."""
     mpath = info["mpath"]
     stamp = datetime.now().strftime("%Y%m%d")
     bak = f"{mpath}.bak-{stamp}"
@@ -615,11 +637,10 @@ def apply_one(conn, uploads_dir, info, existing, new_rows):
             print("  could not note the build time of %s: %s" % (os.path.basename(mpath), e))
     date_to = str(pd.to_datetime(int(merged["time"].max()), unit="s", utc=True)
                   .tz_convert("US/Eastern").date())
-    conn.execute("UPDATE csv_files SET rows=?, date_to=? WHERE id=?",
-                 (len(merged), date_to, info["master_id"]))
-    conn.commit()
+    ok = _save_row(conn, info, len(merged), date_to)
     print(f"  {info['filename']}: backed up -> {os.path.basename(bak)}, "
           f"+{len(new_rows):,} bars -> {len(merged):,} total, now through {date_to}")
+    return ok
 
 
 def main(argv=None):
@@ -640,15 +661,22 @@ def main(argv=None):
     print(f"refresh_resampled_masters.py -- {mode}  (db={args.db}, uploads={args.uploads})")
     print()
 
+    missed = []
     for master, parent_row, method in targets:
         info, existing, new_rows = process_one(args.uploads, master, parent_row, method)
         print_report(info, new_rows)
         if args.apply and new_rows is not None and len(new_rows):
-            apply_one(conn, args.uploads, info, existing, new_rows)
+            if not apply_one(conn, args.uploads, info, existing, new_rows):
+                missed.append(info["filename"])
+        elif args.apply and new_rows is not None and not settle_registry(conn, info, master):
+            missed.append(info["filename"])
 
     conn.close()
+    if missed:                       # the caller marks the day done only on exit code 0
+        print("FAILED registry rows (the next pass sets them right): %s" % ", ".join(missed))
+        return 1
     print("Done.")
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

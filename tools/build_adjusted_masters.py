@@ -65,6 +65,7 @@ if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 from augur_engine import rolls  # noqa: E402
 from augur_engine.master_write import write_master_csv  # noqa: E402
+from augur_engine.registry_write import registry_write  # noqa: E402
 
 def table_fingerprint(root):
     """A short hash of the roll table this master would be built from.
@@ -340,13 +341,16 @@ def main():
                     print("     FAILED %s - %s: %s. Carrying on with the next master."
                           % (fn, type(_we).__name__, _we))
                     continue
-            what, rid = register(conn, fn, src, frame, st, method)
-            conn.commit()
+            got = []
+            if not registry_write(conn, lambda c: got.append(register(c, fn, src, frame, st, method)), fn):
+                failures.append((fn, "file written, registry row NOT updated - database is locked"))
+                continue
+            what, rid = got[-1]
             print("     %s, %s in the registry as id %s"
                   % ("re-registered" if a.reregister_only else "written", what, rid))
     conn.close()
     if failures:
-        print("\n%d master(s) were NOT written:" % len(failures))
+        print("\n%d master(s) were NOT written or registered:" % len(failures))
         for fn, why in failures:
             print("   %s - %s" % (fn, why))
     if total_est:
