@@ -821,6 +821,16 @@ def _stamp_sha_for_desktop(ref, snap, job, log=print):
         return False
 
 
+def stamp_wf_cut(job):
+    """A job that cuts walk-forward stretches and does not say how gets the cut of new runs: every stretch starts
+    a trading day (auto.wf_fold_specs, 12-27). Written on the job, so the repeat check and the saved run can tell
+    it from a run with the old cut. Put "wf_cut": "bar" on a job to reproduce an older run. Returns the fields to save."""
+    if job.get("type") not in ("validate", "walkforward") or job.get("wf_cut"):
+        return {}
+    job["wf_cut"] = "session"
+    return {"wf_cut": "session"}
+
+
 def claim_extra_fields(leg_check_note="", job=None):
     """Extra fields written IN the claim's single precondition update (never a separate write
     before it, which would move the doc's update time and make the claim fail forever)."""
@@ -1081,6 +1091,7 @@ def _process_job(job: dict, progress_cb=None) -> dict:
                 source=job.get("source"),
                 method=("walkforward" if jtype == "walkforward" else "single"),
                 date_from=df_from, date_to=df_to, wf_mode=job.get("wf_mode", "anchored"),
+                wf_cut=job.get("wf_cut") or "session",
                 oos=bool(job.get("oos", True)), wf_folds=int(job.get("wf_folds", 0) or 0),
                 # DEFAULT 900 since 2026-09-11. The old 200 came from a budget study on ONE
                 #   wide ORB space, and the A/B that tested it properly (runs #383 vs #384,
@@ -1224,6 +1235,8 @@ def _process_job(job: dict, progress_cb=None) -> dict:
                 # 250-day trend filter 86% of its fold trades. Put "warm_days": 0 on a
                 # job to reproduce an older run exactly.
                 warm_days=int(job.get("warm_days", ae.auto.WARM_DAYS)),
+                # "bar" = the cut by bar count of every run before 12-27; put it on a job to reproduce one
+                wf_cut=job.get("wf_cut") or "session",
                 progress_cb=progress_cb)
         elif jtype == "book":
             # BOOK (RUNBOARD item B): N strategy files traded side by side over ONE window,
@@ -2236,6 +2249,8 @@ class FirestoreQueue:
             "mae_mfe_wf": result.get("mae_mfe_wf"), "mae_mfe_lb": result.get("mae_mfe_lb"),
             "champ_dist_scope": result.get("champ_dist_scope"),
             "wf_mode": job.get("wf_mode"),   # rolling | anchored (walk-forward runs)
+            # where the walk-forward stretches start: "session" | "bar"; a run without it is "bar" (stamp_wf_cut)
+            "wf_cut": result.get("wf_cut") or ((result.get("validate") or {}).get("windows") or {}).get("wf_cut"),
             # 1C comparison toggle: the NON-selected walk-forward scheme's folds ride along so
             # the saved run can chart BOTH schemes. The engine returns these at the result top
             # level - they were previously dropped here, which is why saved validates (e.g.
@@ -2897,6 +2912,7 @@ class FirestoreQueue:
                         # Builder, where there IS someone to ask.
                         dup_note = None
                         dup_match = None
+                        _cut_patch = stamp_wf_cut(job)
                         try:
                             _fp = dupe_guard.job_fingerprint(job)
                             _m, _rid = dupe_guard.find_duplicate(
@@ -2904,7 +2920,7 @@ class FirestoreQueue:
                                 # minimum-charge rule: see _note_reads — read_hook fires
                                 # once per query dupe_guard runs (backtests, then runs).
                                 read_hook=lambda _n: _note_reads("claim", max(1, _n)))
-                            _dup_patch = {"fingerprint": _fp}
+                            _dup_patch = dict(_cut_patch, fingerprint=_fp)
                             if _m:
                                 dup_note = dupe_guard.describe(_m, _rid)
                                 dup_match = {"run_id": _m.get("run_id") or _rid,

@@ -772,6 +772,10 @@ def run_validate(strategy, *, instrument=None, timeframe="5m", session="rth", so
                  #    86% of its fold trades: tools/wf_coldstart_audit.py). Pass 0 to get
                  #    the old cold behaviour back, bit for bit, for a reproduction run.
                  warm_days=WARM_DAYS,
+                 # ── where a walk-forward test slice starts: "session" = at a trading day's first bar,
+                 #    "bar" = by bar count, as every run before 12-27 (auto.wf_fold_specs). Saved in
+                 #    windows.wf_cut; api/runner.py asks for "session" on a new job.
+                 wf_cut="bar",
                  # ── OWNER ITEM 51 (augur_engine/stretch_dd.py): the job's $-per-point multiplier
                  #    for validate.dd_pct. None = the house table's for a futures root; an unsized
                  #    instrument (QQQ, stocks, yahoo_adj, usd-unit files) stores no DD either way.
@@ -909,7 +913,7 @@ def run_validate(strategy, *, instrument=None, timeframe="5m", session="rth", so
                       wf_folds=wf_folds, n_trials=n_trials, cost_pts=cost_pts,
                       min_trades=min_trades, top_n=20, seed=seed,
                       date_from=opt_from, date_to=opt_to, progress_cb=_stage(c0, c1),
-                      warm_days=_warm_days,
+                      warm_days=_warm_days, wf_cut=wf_cut,
                       workers=_wf_workers, **_dd_wf_kw) or {}
         ran = bool(Bm.get("wf"))
         fl = Bm.get("top") or []
@@ -921,7 +925,7 @@ def run_validate(strategy, *, instrument=None, timeframe="5m", session="rth", so
                 hd += 1
         nf = len(fl) if ran else 0
         return {"mode": mode, "ran": ran, "folds": fl, "n_folds": nf, "held": int(hd),
-                "oos_net": so,
+                "oos_net": so, "cut": Bm.get("wf_cut"),
                 "wfe": (((so / st) / (si / strn)) if (ran and st and strn and si) else 0.0),
                 "fold_frac": ((hd / nf) if nf else 0.0)}
 
@@ -1782,6 +1786,8 @@ def run_validate(strategy, *, instrument=None, timeframe="5m", session="rth", so
                     #   allowed to warm up over. 0 = the old cold behaviour, so a reader
                     #   can always tell which of the two a saved run is.
                     "warm_days": _warm_days,
+                    # which cut the walk-forward slices have (None = none ran). A run without the field is "bar".
+                    "wf_cut": _prim.get("cut"),
                     # v73.7x: the calendar date the optimize window splits into IS | WF -
                     #   the first anchored fold test start, the SAME bar the RAW candidate
                     #   is_rng / wf_rng blocks and the gate wf_range are cut at. Lets the

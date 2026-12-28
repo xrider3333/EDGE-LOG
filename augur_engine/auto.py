@@ -371,22 +371,49 @@ def make_slice_evaluator(strategy, arrays, cost_pts=0.0, cache_ctx=None, warm_da
     return ev
 
 
-def wf_fold_specs(n, wf_folds=0, rolling=False):
+WF_CUTS = ("bar", "session")
+
+
+def session_starts(index):
+    """Bar numbers at which a new trading day begins: 18:00 New York belongs to the next day, so a 24-hour
+    file starts its day at the evening open and a day-session file at its first bar. Times without a zone
+    are read as New York times. On daily bars every bar is a start."""
+    import pandas as pd
+    t = pd.DatetimeIndex(index)
+    if t.tz is not None:
+        t = t.tz_convert("America/New_York").tz_localize(None)
+    d = (t.values + _np.timedelta64(6, "h")).astype("datetime64[D]")
+    return _np.r_[0, _np.flatnonzero(d[1:] != d[:-1]) + 1] if len(d) else _np.zeros(0, dtype=int)
+
+
+def wf_cut_used(specs, index):
+    """What a layout really is, for the saved run: "session" when every test slice opens a trading day, else "bar"."""
+    if index is None or not specs:
+        return "bar"
+    return "session" if _np.isin([s[3] for s in specs], session_starts(index)).all() else "bar"
+
+
+def wf_fold_specs(n, wf_folds=0, rolling=False, index=None):
     """Walk-forward layout over n bars: [(fold, tr_start, tr_end, te_s, te_e), ...].
     The first 40% is the initial IS window; the rest is cut into 2-8 test slices that
     tile it exactly (the last slice takes the remainder). Rolling keeps the IS window at
-    `init` bars; anchored starts it at bar 0. tests/test_engine_properties.py pins this."""
+    `init` bars; anchored starts it at bar 0. tests/test_engine_properties.py pins this.
+
+    index (12-27): with the bar times given, each cut moves forward to the next trading day's first bar, so no
+    slice opens inside a day whose earlier bars the strategy never saw. None = the cuts by bar count alone.
+    A window with too few trading days for its slices keeps those too."""
     req = int(wf_folds or 0)
     n_folds = (max(2, min(8, req)) if req >= 2 else min(8, max(2, n // 3000)))
     init = int(n * 0.40)
     tsize = max(1, (n - init) // n_folds)
-    out = []
-    for f in range(n_folds):
-        tr_end = init + f * tsize
-        tr_start = max(0, tr_end - init) if rolling else 0
-        te_e = n if f == n_folds - 1 else tr_end + tsize
-        out.append((f, tr_start, tr_end, tr_end, te_e))
-    return out
+    cuts = [init + f * tsize for f in range(n_folds)]
+    if index is not None:
+        st = session_starts(index)
+        moved = [int(st[i]) if i < len(st) else n for i in _np.searchsorted(st, cuts)]
+        if moved[-1] < n and len(set(moved)) == n_folds:
+            cuts = moved
+    ends = cuts[1:] + [n]
+    return [(f, (cuts[f] - cuts[0]) if rolling else 0, cuts[f], cuts[f], ends[f]) for f in range(n_folds)]
 
 
 def score_candidates_on_folds(strategy, arrays, candidates, fold_bounds, cost_pts=0.0,
@@ -1238,13 +1265,17 @@ def _run_auto_search(strategy, *, instrument=None, timeframe="5m", session="rth"
              auto_expand=True, auto_expand_max_rounds=2, auto_expand_max_global_rounds=6,
              compute_surrogate=False,
              auto_steer=False, steer_seed_frac=0.4, steer_batch_frac=0.15,
-             steer_method="gp", workers=1, warm_days=0, keep_oos_detail=False):
+             steer_method="gp", workers=1, warm_days=0, keep_oos_detail=False, wf_cut="bar"):
     """Smart search. Returns the same shape as run_grid plus OOS columns.
 
     keep_oos_detail (owner item 51): False (the default) leaves every result exactly as before.
     True also carries each walk-forward fold's transient `_oos_side` / `_oos_px` / `_oos_pnlf`
     into its `top` row - validate's valued daily drawdown (stretch_dd) reads them and pops them
     before the doc is built, like the other `_oos_*` arrays.
+
+    wf_cut (12-27): "session" starts every walk-forward test slice at a trading day's first bar
+    (wf_fold_specs); "bar", the default, cuts by bar count as every run before it did. The result
+    says which one was used ("wf_cut").
 
     workers (2026-09-08): walk-forward folds run in this many processes (see
     augur_engine.wf_pool). 1 = the in-line loop. Results are identical either way;
@@ -1421,11 +1452,14 @@ def _run_auto_search(strategy, *, instrument=None, timeframe="5m", session="rth"
     records = []   # each: {**params, **metrics, oos_*...}
     steer_info = None   # set only by the non-WF branch when auto_steer=True (#36)
 
+    if wf_cut not in WF_CUTS:
+        raise ValueError("wf_cut must be one of %s, not %r" % (", ".join(WF_CUTS), wf_cut))
     if method == "walkforward" and oos_on and n >= 4000:
         # ── Walk-forward: anchored (expanding IS from 0) or rolling (fixed-length
         #    IS window of `init` bars that slides forward — more regime-honest). ──
         rolling = str(wf_mode).lower() == "rolling"
-        fold_specs = wf_fold_specs(n, wf_folds, rolling)
+        fold_specs = wf_fold_specs(n, wf_folds, rolling, IDX if wf_cut == "session" else None)
+        _cut_used = wf_cut_used(fold_specs, IDX) if wf_cut == "session" else "bar"
         n_folds = len(fold_specs)
         n_total = n_trials * n_folds
         # RESUME: folds that finished before a shutdown come back from disk; only the rest run
@@ -1646,6 +1680,8 @@ def _run_auto_search(strategy, *, instrument=None, timeframe="5m", session="rth"
            "best": {k: best.get(k) for k in _METRIC_KEYS if k in best},
            "bars": int(n), "master": (arrays.get("meta") or {}).get("name"),
            "wf": is_wf}
+    if is_wf:
+        out["wf_cut"] = _cut_used
     if steer_info is not None:   # P2 steering (#36) — only ever set by the non-WF branch
         out["steering"] = steer_info
     if not is_wf:   # config-PnL spread + param points for distribution / scatter / heatmap

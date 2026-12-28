@@ -22,7 +22,7 @@ numbers a job produces:
   * which code ran   -> type, strategy, kind
   * over which bars  -> date_from, date_to, instrument, timeframe, source, session
   * priced how       -> mult, cost_pts, commission_usd, slippage_pts
-  * searched how     -> preset, discover, n_trials, n_rounds, wf_folds, wf_mode,
+  * searched how     -> preset, discover, n_trials, n_rounds, wf_folds, wf_mode, wf_cut,
                         lockbox_months, lockbox, min_trades, transfer_to, dsr, oos,
                         top_n, grid, params, ml_filter, ml_threshold, sizing,
                         book_legs, run_id, book_sizing, legs
@@ -63,6 +63,9 @@ MATERIAL_FIELDS = (
     # Non-book jobs carry no "legs" and keep their fingerprint; stored book fingerprints move, but scan_for_duplicate
     # recomputes both sides, so matching stays consistent.
     "legs",
+    # Where a walk-forward slice starts (12-27, auto.wf_fold_specs). Older jobs carry no field and keep their
+    # fingerprint, so a new job (the runner stamps "session") is not taken for a repeat of one with the old cut.
+    "wf_cut",
 )
 
 # Fields this module writes onto job docs. Never part of a fingerprint.
