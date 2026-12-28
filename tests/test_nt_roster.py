@@ -54,6 +54,17 @@ def test_a_lost_list_switches_nothing_on_and_is_not_called_healthy(box):  # noqa
     assert rc == 0 and "healthy" in log and "KILL" not in calls and "disable" not in calls
 
 
+def test_a_name_taken_off_the_list_during_the_pass_is_not_switched_on(box):  # noqa: F811
+    p = open(box.ps1, encoding="utf-8-sig").read()               # the list is emptied between the start of the pass and the loop
+    a = "# ── 4. enable whatever is not already Realtime"
+    assert p.count(a) == 1
+    with open(box.ps1, "w", encoding="utf-8-sig") as f:
+        f.write(p.replace(a, "Set-Content '%s' 'EdgeLogENGUQ1m'\n%s" % (os.path.join(box.t, "nt_roster.txt"), a)))
+    rc, log, calls = box.run()
+    assert "enable --name EdgeLogNOISE" not in calls and "enable --name EdgeLogENGUQ1m" in calls
+    assert "EdgeLogNOISE was taken off the list during this pass" in log and rc == 1 and "RECOVERED" not in log
+
+
 def test_a_warning_window_is_cleared_with_an_empty_list_too(box):  # noqa: F811
     _list(box, "")
     box.state(titles=["Control Center", "Error"])
