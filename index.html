@@ -3086,7 +3086,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.04';
+const VERSION='99.05';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3106,7 +3106,8 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'99.03',date:'2026-12-27',notes:['NT8 PAPER: the retired ETF dip book reads ETF DIP BOOK #332 in the strategy list, as everywhere else.']},
+const CHANGELOG=[{v:'99.05',date:'2026-12-27',notes:['EXPLORE: a test that ended before its return and drawdown were worked out now has its own row, with dashes and the reason. It is left off the chart.','EXPLORE: a test uploaded late shows the next time the page opens, whatever its date.','EXPLORE: the last 23 chat tests without a family have one.']},
+{v:'99.03',date:'2026-12-27',notes:['NT8 PAPER: the retired ETF dip book reads ETF DIP BOOK #332 in the strategy list, as everywhere else.']},
 {v:'99.01',date:'2026-12-27',notes:['PAST RUNS: the search box keeps every digit on a slow, busy PC too.']},
 {v:'99.00',date:'2026-12-27',notes:['BOOKS: the report of a book is headed by its own title instead of BOOK, and a strategy inside a book shows one run number.']},
  {v:'98.95',date:'2026-12-27',notes:['LEDGERS: every shadow strategy has one name on NT8 PAPER, WEBULL PAPER and Books, with its set number where one is stored. Opened rows, notes and hovers show the strategy name instead of the file, and the current run number with AV1 or AV2.','BOOKS: a book title says which strategies are in it, by name and run number. File paths and chat words are gone, and no two books share a title.','NT8 PAPER, trade list: a long strategy name is no longer cut.']},
@@ -6560,7 +6561,7 @@ window.STUDY_FAMS={'DIP':'518-523 526 527 553-555 557-561 563-567 569-573 575-57
   'ES NQ SPREAD':'514-517 1298',
   'CALENDAR':'487 1027-1036'};
 window.studyFam=(function(){let M=null;return function(n,own){if(!M){M=new Map();Object.keys(window.STUDY_FAMS).forEach(f=>window.STUDY_FAMS[f].split(' ').forEach(p=>{const a=p.split('-'),b=+(a[1]||a[0]);for(let i=+a[0];i<=b;i++)M.set(i,f);}));}
-  const k=M.get(+n)||String(own||'');return k==='MISC'?'OTHER IDEAS':k;};})();
+  const k=M.get(+n)||String(own||'');return k==='MISC'?'ONE-OFF IDEA':k;};})();
 // a study's or a row's saved name, for the screen: 'run 334' and 'ORB 234' are run numbers and read like every other run number
 window.studyName=t=>{const s=_famText(t);return /\d{3}/.test(s)?runText(s.replace(/\b([Rr]un) (?=\d{3}\b)/g,'$1 #').replace(/\b(ORB|NOISE|TTM|ENGU-Q|crown|book|BOOK) (?=\d{3}\b)/g,'$1 #')):s;};
 // a lane record's family and name: the record's own word, but MISC and the file words give way to the name
@@ -6569,13 +6570,15 @@ window.REC_FAMS=[['QWEN LAB',/^QL /],['BITCOIN',/bitcoin|^BTC/i],['OPTIONS',/iro
   ['OPENING AUCTION',/OPENPAY/],['PAIRS',/GOOGL|^PAIRS\b/],['NARROW DAY FADE',/^COMPFADE/],['GAMMA',/^GAMMA\b/],['EARNINGS',/^MEGACAP-EARN|^EDRIFT/],['SMALL CAPS',/^PMFAIL|^RUNNER2/],
   ['STOCK RANKING',/^(?:Q\d+ )?(?:Single-stock BAB|BAB|SEASON|HIGH52|QUALITY|BUYBACK|DISTRESS-ML|XSML|FUND-ML|RESMOM|NETISS|SHORTINT|NEWISSUE|INSIDER)\b/],
   ['VOLATILITY',/^(?:Q\d+ )?(?:VRPES|VVIXTAIL|IMPLIEDMOVE|VOLCARRY|CALMTAPE)\b|^CT\d twin/],['SCALP',/^scalper gate|RANGE-BURST/],['ES NQ SPREAD',/^RELVOL/],['BONDS',/^BONDLEAD|^BOND15|STEEPENER|^NT3 SAFEHAVEN/],
-  ['RANGE BREAK',/^(?:w\d+ )?(?:PWB|MRB)\b|^RANGEX13/],['LEARNED FILTER',/^(?:w\d+ )?NQ15m PA classifier/],['EUROPE CLOSE',/^EUCLOSE/],['PREMARKET',/^PREMKT/],['CLIMAX',/^CLIMAX/],['MACRO NEWS',/^NT1 MACRO830/],['LATE STRESS',/^LATESTRESS/]];
+  ['RANGE BREAK',/^(?:w\d+ )?(?:PWB|MRB)\b|^RANGEX13/],['LEARNED FILTER',/^(?:w\d+ )?NQ15m PA classifier/],['EUROPE CLOSE',/^EUCLOSE/],['PREMARKET',/^PREMKT/],['CLIMAX',/^CLIMAX/],['MACRO NEWS',/^NT1 MACRO830/],['LATE STRESS',/^LATESTRESS/],
+  ['BOOK',/NOISE ?\+ ?ENGU-Q/],['MOMENTUM BAR',/^(?:w\d+ )?CSV15 candle/],['OPTIONS',/^PINES\b/],['CLOSE TREND',/^JUMPSPLIT/],['FUND RANKING',/^SKEWREAL/],['BALANCE',/^BALANCE\b/],['OVERNIGHT',/^DD-WEEK|^ONMOM/],
+  ['ROUND NUMBERS',/^ROUND\b/],['SAME HALF HOUR',/^HALFHOUR/],['DAILY FADE',/^DAILYFADE/],['BONDS',/^XASSET/],['BREADTH',/^NQBRD/],['ES NQ SPREAD',/^SPREAD r\d/]];
 window.recFam=function(d){const s=String((d&&d.strategy)||''),k=_famText(String((d&&d.family)||'').replace(/\s*\(.*$/,'').trim()).replace(/^BOOK\b.*$/,'BOOK');
   if(k==='KEEL')return /^TTM/i.test(s)?'TTM':'NOISE';if(k==='SETUPS')return 'CBU-Q';
   if(!k||k==='MISC'||k==='HUNT'||k==='LATESTRESS'||/^NT\d /.test(k)){const w=s.replace(/_/g,' '),g=window.REC_FAMS.find(x=>x[1].test(w));if(g)return g[0];}
-  if(k==='HUNT')return 'OTHER IDEAS';if(k!=='MISC')return k||'OTHER IDEAS';
+  if(k==='HUNT')return 'ONE-OFF IDEA';if(k!=='MISC')return k||'ONE-OFF IDEA';
   const m=/MISC_[A-Z0-9]+/i.exec(s),x=m&&window.miscName(m[0]);if(x)return x.fam;if(m&&/EODREV/i.test(m[0]))return 'PICK6';
-  return /^ZN ?(cal|month|flow)/i.test(s)?'CALENDAR':/PIVOT_BREAK/i.test(s)?'PIVOT BREAK':/treasury auction/i.test(s)?'BOND AUCTION':'OTHER IDEAS';};
+  return /^ZN ?(cal|month|flow)/i.test(s)?'CALENDAR':/PIVOT_BREAK/i.test(s)?'PIVOT BREAK':/treasury auction/i.test(s)?'BOND AUCTION':'ONE-OFF IDEA';};
 window.recName=function(s,file){return runText(_famText(String(s==null?'':s).replace(/ *-> */g,' to ').replace(/>= */g,'at least ').replace(/<= */g,'at most ').replace(/> */g,'over ').replace(/< */g,'under ').replace(/&/g,'and').replace(/^MISC (?=#)/,()=>window.recFam({family:'MISC',strategy:s})+' ').replace(/\b[A-Za-z][A-Za-z0-9-]*(?:_[A-Za-z0-9]+)+(?:\.py\b)?/g,w=>{const t=w.replace(/\.py$/i,''),r=/^([A-Z-]+)_(\d{3})$/.exec(t),v=/_(\d+)_(\d+)(?:_|$)/.exec(t);let n;
   return r?(r[1]+' #'+r[2]):(v&&file&&(n=file(t)))?(/\d\.\d/.test(n)?n:n+' '+v[1]+'.'+v[2]):(n=window.miscName(t))?(n.mem||n.fam):t.replace(/_/g,' ');}).replace(/\.py\b/g,'')
   .replace(/^w\d+ (?:r\d+ )?/,'').replace(/ - book-40 seat OPUS\w+| = OPUS\w+ seat| \(OPUS\w+\)| OPUS\w+(?= \()/g,'').replace(/\b(NOISE|ORB|DISC|TTM)(\d{3})\b/g,'$1 #$2')));};
@@ -6661,7 +6664,7 @@ window.miscMovePrefs=function(P){const F=window.miscFams(),one=v=>{const s=Strin
   return P;};
 try{if(localStorage.getItem('el_misc_names')!=='1'){const s=localStorage.getItem('augurPrefs');if(s)localStorage.setItem('augurPrefs',JSON.stringify(window.miscMovePrefs(JSON.parse(s)||{})));localStorage.setItem('el_misc_names','1');}}catch(e){}
 // the same once more for the research rows: MISC became these families, a book run reads BOOK like the book rows
-window.studyMovePrefs=function(P){const F=['GAPFADE','NARROW DAY BREAK','PIVOT BREAK','REVERT','CLOSE TREND','CLOSE REVERSAL','OVERNIGHT','VWAP','EMAPB','TURTLE','FALSE BREAK','RANGE BREAK','LEVEL TOUCH','MOMENTUM BAR','ES NQ SPREAD','CALENDAR','OTHER IDEAS'];
+window.studyMovePrefs=function(P){const F=['GAPFADE','NARROW DAY BREAK','PIVOT BREAK','REVERT','CLOSE TREND','CLOSE REVERSAL','OVERNIGHT','VWAP','EMAPB','TURTLE','FALSE BREAK','RANGE BREAK','LEVEL TOUCH','MOMENTUM BAR','ES NQ SPREAD','CALENDAR','ONE-OFF IDEA'];
   const list=a=>[...new Set([].concat.apply([],a.map(v=>String(v)==='MISC'?F:String(v)==='BOOKS'?['BOOK']:/^\d+\.\d+\.\d+\b/.test(String(v))?['ENGU']:String(v)==='KEEL'?['NOISE','TTM']:[({ENGUQ:'ENGU-Q',SETUPS:'CBU-Q'})[v]||String(v).replace(/^BOOK #.*$/,'BOOK').replace(/ \(ORB-lane.*$/,'')])))],key=a=>a.map(String).sort().join('|');
   try{const s=typeof P.resFilt==='string',o=s?JSON.parse(P.resFilt||'{}'):P.resFilt;
     if(o&&Array.isArray(o.fam)&&o.fam.length){const was=key(o.fam);o.fam=list(o.fam);const now=key(o.fam);P.resFilt=s?JSON.stringify(o):o;
@@ -9281,20 +9284,20 @@ function _monTok(){
     const t=setTimeout(function(){if(!done){done=true;rej(new Error('month token timeout'));}},30000);
     _idToken().then(function(v){if(!done){done=true;clearTimeout(t);res(v);}},
       function(e){if(!done){done=true;clearTimeout(t);rej(e);}});});}
-function _monQuery(col,from,xto,fields){
+function _monQuery(col,from,xto,fields,by){
   // ALL TIME IS A REAL READ, NOT A RANGE (owner 2026-10-20: "all time shows all"). With no bounds
   //   the whole collection is read, newest first, under the same cap - and the line under the chart
   //   says so if that cap is ever reached, because a board quietly showing part of a collection is
   //   the thing this release exists to end.
   const q={from:[{collectionId:col}],
-    orderBy:[{field:{fieldPath:'timestamp'},direction:'DESCENDING'}],limit:MON_CAP};
+    orderBy:[{field:{fieldPath:by||'timestamp'},direction:'DESCENDING'}],limit:MON_CAP};
   if(from&&xto)q.where={compositeFilter:{op:'AND',filters:[
-      {fieldFilter:{field:{fieldPath:'timestamp'},op:'GREATER_THAN_OR_EQUAL',value:{stringValue:from}}},
-      {fieldFilter:{field:{fieldPath:'timestamp'},op:'LESS_THAN',value:{stringValue:xto}}}]}};
+      {fieldFilter:{field:{fieldPath:by||'timestamp'},op:'GREATER_THAN_OR_EQUAL',value:{stringValue:from}}},
+      {fieldFilter:{field:{fieldPath:by||'timestamp'},op:'LESS_THAN',value:{stringValue:xto}}}]}};
   if(fields)q.select={fields:fields.map(f=>({fieldPath:f}))};
   return {structuredQuery:q};}
 // one page of a month read: a promise of its rows, newest first
-function _monPage(col,from,xto,fields,norm){
+function _monPage(col,from,xto,fields,norm,by){
   const pid=((firebase.app().options||{}).projectId)||'edge-tracker-b55af';
   const url='https://firestore.googleapis.com/v1/projects/'+pid+'/databases/(default)/documents/users/'+_runsUid+':runQuery';
   const abortOk=(typeof AbortController==='function');
@@ -9303,7 +9306,7 @@ function _monPage(col,from,xto,fields,norm){
   return _monTok()
     .then(tok=>_elFsFetch(url,Object.assign({method:'POST',
       headers:{'Authorization':'Bearer '+tok,'Content-Type':'application/json'},
-      body:JSON.stringify(_monQuery(col,from,xto,fields))},abortOk?{signal:ac.signal}:{})))
+      body:JSON.stringify(_monQuery(col,from,xto,fields,by))},abortOk?{signal:ac.signal}:{})))
     .then(r=>{if(!r.ok)throw new Error(col+' month REST '+r.status);return r.json();})
     .then(rows=>{
       clearTimeout(to);
@@ -9318,12 +9321,19 @@ const _recDB=()=>new Promise((res,rej)=>{const q=indexedDB.open('edgelog-recs',1
 const _recKept=(mode,val)=>_recDB().then(db=>new Promise((res,rej)=>{const tx=db.transaction('old',mode),s=tx.objectStore('old'),q=val?s.put(val,_runsUid):s.get(_runsUid);
   tx.oncomplete=()=>{db.close();res(q.result);};tx.onerror=tx.onabort=()=>{db.close();rej(tx.error);};}));
 async function _recOlder(slot,key,from){
-  const S=slot[key],seen=new Set(S.rows.map(r=>r.id)),old=[],last=a=>String((a[a.length-1]||{}).timestamp||''),edge=last(S.rows);
+  const S0=slot[key];
+  const stamp=new Date(S0.at-300000).toISOString();   // five minutes back: an upload running during the read is asked for again
+  const S=S0,seen=new Set(S.rows.map(r=>r.id)),old=[],last=a=>String((a[a.length-1]||{}).timestamp||''),edge=last(S.rows);
   const add=a=>{let n=0;a.forEach(r=>{if(!seen.has(r.id)){seen.add(r.id);old.push(r);n++;}});return n;};
   try{
     let kept=null;
     if(key==='all'){try{kept=await _recKept('readonly');}catch(e){}
-      if(!(kept&&Array.isArray(kept.rows)&&kept.rows.length&&Date.now()-kept.at<86400000&&String(kept.edge)<=edge))kept=null;}
+      if(!(kept&&Array.isArray(kept.rows)&&kept.rows.length&&Date.now()-kept.at<86400000&&kept.stamp&&String(kept.edge)<=edge))kept=null;}
+    // A LATE UPLOAD CARRIES AN OLD DATE: ask what was uploaded since the kept part was read, and add it. Too many for one page = read all again
+    if(kept){const late=await _monPage('research_runs',kept.stamp,'~',null,null,'sync_at');
+      if(late.length>=MON_CAP)kept=null;
+      else{const have=new Set(kept.rows.map(r=>r.id)),fresh=late.filter(r=>!have.has(r.id));
+        if(fresh.length){kept.rows=kept.rows.concat(fresh);kept.stamp=stamp;_recKept('readwrite',kept).catch(()=>{});}}}
     // the upper bound is exclusive and several records share a minute: '~' sorts after every time, so the last minute is read again and its repeats dropped
     let hi=edge,lo=kept?String(kept.edge):(from||'0');
     for(let i=0;i<40;i++){const pg=await _monPage('research_runs',lo,hi+'~',null,null),n=add(pg);
@@ -9333,7 +9343,7 @@ async function _recOlder(slot,key,from){
     if(kept)add(kept.rows);
     if(slot[key]!==S)return;
     slot[key]={state:'ok',rows:S.rows.concat(old),at:Date.now(),capped:false};
-    if(key==='all'&&!kept)_recKept('readwrite',{at:Date.now(),edge:edge,rows:S.rows.filter(r=>String(r.timestamp)===edge).concat(old)}).catch(()=>{});
+    if(key==='all'&&!kept)_recKept('readwrite',{at:Date.now(),edge:edge,stamp:stamp,rows:S.rows.filter(r=>String(r.timestamp)===edge).concat(old)}).catch(()=>{});
   }catch(e){console.warn('[older records] read failed',(e&&e.message)||e);if(slot[key]===S)slot[key]=Object.assign({},S,{older:'err'});}
   _reSoon();}
 function _monFetch(col,store,key,from,xto,fields,norm){
@@ -49062,7 +49072,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           const k=((st&&st.key)||'')+'|'+(segOv?String(segOv):'')+'|'+(wholeRow?1:0);if(m.has(k))return m.get(k);const v=_reYrsRaw(st,rw,segOv,wholeRow);m.set(k,v);return v;};
         // can this basis place this row at all? drives the coverage sentence under the controls.
         const _reBasCan=(st,rw,com)=>(_reBasis==='year')?(_reYrs(st,rw)!=null):true;
-        const _reDash=why=>'<span title="'+_reEsc(why||'This figure was never measured for this row.')+'" style="color:var(--text5);cursor:help">—</span>';
+        let _reStopT='';   // set while a row that stopped before its figures is drawn
+        const _reDash=why=>'<span title="'+_reEsc(_reStopT||why||'This figure was never measured for this row.')+'" style="color:var(--text5);cursor:help">—</span>';
         const _reWhy=(st,rw,f)=>{
           const _cust=(rw.why&&rw.why[f])||(st.dashWhy&&st.dashWhy[f]);
           if(_cust)return _cust;
@@ -49318,9 +49329,10 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             +(rw._recYrs?(' <span style="color:var(--text5)">'+(+rw._recYrs).toFixed(2)+' yr</span>'):'')):null);
           put('WRITTEN BY',[rw._lane,rw._host].filter(function(x){return !!x;}).map(E).join(' on ')||null,
             'The lane session that measured this row, and the machine it ran on.');
+          put('STOPPED',rw._stop?('<b style="color:var(--yellow)">'+E(rw._stop)+'</b>'):null,'The test ended here, before its return and drawdown were worked out.');
           put('WRITTEN AT',rw._ts?E(String(rw._ts).slice(0,19).replace('T',' ')):null);
           L.push('<div style="border-top:1px solid var(--border2);margin:7px 0 5px"></div>');
-          L.push('<div style="color:var(--text5);font-size:9px;letter-spacing:.5px;padding-bottom:3px" title="'
+          if(!rw._stop)L.push('<div style="color:var(--text5);font-size:9px;letter-spacing:.5px;padding-bottom:3px" title="'
             +E('The four numbers as this record stores them - not re-derived by this page. Every record carries ROC @ $30k DD; the rest are written when the lane measured them.')
             +'">THE FOUR NUMBERS, AS STORED</div>');
           put('ROC @ $30K DD',num(rw._roc30,2,'%'),'The return resized so the worst drawdown is $30,000. The one yardstick, and the figure every record carries.');
@@ -50269,7 +50281,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   to follow.
         const _reStratPal={'ENGU-Q':'#5b9cf6','NOISE':'#f59e0b','ORB':'#34d399','TTM':'#f87171',
           'DIP':'#c084fc','GAPGO':'#facc15','BOOK':'#f472b6',
-          'TURTLE':'#4ade80','FALSE BREAK':'#fb7185','RANGE BREAK':'#22d3ee','LEVEL TOUCH':'#d6a26a','MOMENTUM BAR':'#818cf8','ES NQ SPREAD':'#bef264','CALENDAR':'#fdba74','OTHER IDEAS':'#9ca3af'};
+          'TURTLE':'#4ade80','FALSE BREAK':'#fb7185','RANGE BREAK':'#22d3ee','LEVEL TOUCH':'#d6a26a','MOMENTUM BAR':'#818cf8','ES NQ SPREAD':'#bef264','CALENDAR':'#fdba74','ONE-OFF IDEA':'#9ca3af'};
         const _reStratFallback=['#a3e635','#fb923c','#94a3b8','#e879f9','#2dd4bf','#fda4af'];
         const _reStratCol=name=>{const k=String(name||'');
           if(_reStratPal[k])return _reStratPal[k];
@@ -50634,7 +50646,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   the row's own number and its warnings. The full words stay in the hovers. _reRow gets showSt (0 / 1) from the ONE TABLE only
         const _reOnce=showSt=>_c2Exp&&showSt!=null;
         const _reReadOnce=t=>{t=String(t||'');return /^(candidate|(raw|gate|tilt|hybrid|keel)\b.* variant)$/i.test(t)?'':t.replace(/^Crowned in this run$/,'Crowned').replace(/^Chosen gate$/,'Chosen');};
-        const _reRow=(st,rw,rank,com,showSt)=>{_reXtraFill();
+        const _reRow=(st,rw,rank,com,showSt)=>{if(!rw._stop)return _reRow0(st,rw,rank,com,showSt);
+          _reStopT='This test stopped before its return and drawdown were worked out: '+rw._stop;try{return _reRow0(st,rw,rank,com,showSt);}finally{_reStopT='';}};
+        const _reRow0=(st,rw,rank,com,showSt)=>{_reXtraFill();
           const one=_reOnce(showSt),once=one&&!!rw._cfg&&!!rw._lblS&&Array.isArray(rw.runs)&&rw.runs.length>0;
           const td=(c,al,extra)=>'<td class="retd" style="text-align:'+(al||'right')+';padding:2px 5px;border-bottom:1px solid var(--border2)'+(extra||'')+'">'+c+'</td>';
           // a prose cell is clamped to one line and carries its full text on hover. Wrapping
@@ -51392,7 +51406,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
               :'';
             const _gross=(_gKind&&((x0==null&&_gAx[_reXAxis])||(y0==null&&_gAx[_reMode()])))?_gKind:'';
             return {o:o,older:_older,gone:_gone,zero:_zero,gross:_gross,rel:false,fail:!!isFail,mx:(x0==null),my:(y0==null)};};
+          const stopOut=[];
           items.forEach(o=>{
+            if(o.r&&o.r._stop){stopOut.push(o);return;}
             // control 5: a failed row leaves the CHART so the axis can fit the rest. It
             //   keeps its table row and its figures; nothing is recomputed or hidden.
             // (review round 4) Its two figures are read FIRST. Only a failure that would actually be drawn counts
@@ -51461,6 +51477,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               const d=_reDdpOf(o.st,o.r);return (d&&d.v==null&&d.sh)?(' - '+d.sh):'';};
             skip.forEach(z=>{const o=z.o,x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               S(o,(x0==null&&y0==null)?('no '+ax(true)+dsh(o,true)+'; no '+ax(false)+dsh(o,false)):(x0==null?('no '+ax(true)+dsh(o,true)):(y0==null?('no '+ax(false)+dsh(o,false)):'no figure to measure it against')));});
+            stopOut.forEach(o=>S(o,'the test stopped before its figures: '+o.r._stop));
             failOut.forEach(o=>{if(!W[o.st.key+':'+o.r.n])S(o,'a failed row - PLOT FAILURES is off');});
             thinOut.forEach(z=>S(z.o,'fewer than MIN TRADES ('+z.n+' trades)'));thinNoCt.forEach(o=>S(o,'no trade count, and MIN TRADES is set'));
             hidden.forEach(h=>{items.forEach(o=>{if(o&&o.r&&_reHideKey(o.st,o.r)===h.k)S(o,'hidden by a right-click - SHOW ALL brings it back');});});
@@ -51918,6 +51935,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   it - the hover carries the same sentences the paragraph used to print.
           const nOff=pts.length+skip.length+failOut.length+thinOut.length;
           let brief=skip.length?(pts.length+' of '+nOff+' rows plotted'):('all '+pts.length+' rows plotted');
+          if(stopOut.length)brief+=' \u00b7 '+stopOut.length+' stopped before figures, in the table only';
           if(_reHidden)brief+=' \u00b7 '+_reHidden+' held back by the controls';
           if(!showN&&pts.length)brief+=' \u00b7 row numbers hidden, hover a point';
           if(_reRel)brief+=' \u00b7 read against the champion';
@@ -52664,9 +52682,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               // a record needs ONE figure worth plotting, not all of them: the page dashes what a
               //   row does not record and names it under the chart, which is the honest way to
               //   show a run that measured its ROC but never wrote its money.
-              if(net==null&&roc==null)return;
+              // A TEST THAT STOPPED BEFORE ITS FIGURES (board 354): the record says why in `stopped`. It keeps its row, with dashes and
+              //   the reason, and never a dot
+              const stop=(net==null&&roc==null&&d.stopped)?String(d.stopped):'';
+              if(net==null&&roc==null&&!stop)return;
               if(!_reRecSrcOk(d.where))return;
-              const _rk=[d.run_id,d.stage,d.strategy,d.family,d.instrument,d.timeframe,d.trades,net,roc].join('|');
+              const _rk=[d.run_id,d.stage,d.strategy,d.family,d.instrument,d.timeframe,d.trades,net,roc].join('|')+stop;
               if(_recSeen.has(_rk)){window._reRecDup++;return;}_recSeen.add(_rk);
               if(!_reRecStgOk(d.stage)){const _hk=_reRecStgKey(d.stage)||'none';
                 window._reRecStgHeld.n++;window._reRecStgHeld.by[_hk]=(window._reRecStgHeld.by[_hk]||0)+1;return;}
@@ -52683,8 +52704,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 name:nm+' \u00b7 '+(stg||'stage not recorded')
                   +((d.run_id!=null&&String(d.run_id).trim())?(' \u00b7 run '+runText(String(d.run_id).trim().replace(/^#?/,'#').slice(0,28))):''),
                 fam:window.recFam(d),tone:'ref',
-                read:((String(d.where||'')+' '+stg).trim().toUpperCase())||'LANE RECORD',
-                what:runText(d.note||'')||'A run recorded by its own lane, not an Auto-Validate run.',
+                read:stop?('Stopped before figures: '+runText(stop)):(((String(d.where||'')+' '+stg).trim().toUpperCase())||'LANE RECORD'),_stop:stop?runText(stop):'',
+                what:runText(d.note||'')||(stop?'The test ended at this check. Nothing was calculated past it.':'')||'A run recorded by its own lane, not an Auto-Validate run.',
                 disc:String(d.timestamp||'').slice(0,10),
                 trd:(d.trades!=null&&isFinite(+d.trades))?+d.trades:null,
                 dd:(d.max_dd_usd!=null&&isFinite(+d.max_dd_usd))?Math.abs(+d.max_dd_usd):null,
@@ -54584,7 +54605,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   chip, and the registry rows read their dates and their windows off it.
           // a record with neither money nor ROC is dropped by the builder, so it is not counted as on
           //   the selection either - it is named on its own instead (w130 #22)
-          const _recFig=function(d){return !!d&&((d.net_usd!=null&&isFinite(+d.net_usd))||(d.roc30k!=null&&isFinite(+d.roc30k)));};
+          const _recFig=function(d){return !!d&&(!!d.stopped||(d.net_usd!=null&&isFinite(+d.net_usd))||(d.roc30k!=null&&isFinite(+d.roc30k)));};
           const _recOnN=((C&&C.state==='ok')?C.rows.filter(function(d){return _reRecSrcOk(d&&d.where)&&_recFig(d);}).length:0);
           const _recNoFig=((C&&C.state==='ok')?C.rows.filter(function(d){return _reRecSrcOk(d&&d.where)&&!_recFig(d);}).length:0);
           const _recRowsOn=(_recOnN>0);
