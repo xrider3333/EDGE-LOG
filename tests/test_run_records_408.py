@@ -197,6 +197,18 @@ def test_a_refused_test_is_kept_and_listed_in_one_place(tmp_path, capsys):
     assert len(open(tmp_path / "refused.log", encoding="utf-8").read().splitlines()) == 2
 
 
+def test_manager_is_told_once_a_day_while_a_line_is_open(tmp_path, monkeypatch):
+    import tools.chat_inbox as inbox
+    sent = []
+    monkeypatch.setattr(inbox, "post", lambda chat, text, frm, **k: sent.append((chat, text, frm)))
+    assert RS.tell_manager(str(tmp_path), "2026-12-28") == 0
+    (tmp_path / "refused.log").write_text("a | b\nc | d\n", encoding="utf-8")
+    assert [RS.tell_manager(str(tmp_path), d) for d in ("2026-12-28", "2026-12-28", "2026-12-29")] == [2, 0, 2]
+    assert len(sent) == 2 and sent[0][0] == "MANAGER" and sent[0][1].startswith("2 refused test(s)")
+    (tmp_path / "refused.log").write_text("", encoding="utf-8")
+    assert RS.tell_manager(str(tmp_path), "2026-12-30") == 0 and len(sent) == 2
+
+
 def test_book_parts_get_both_readings_under_their_own_basis():
     D = np.datetime64
     closed = [(D("2024-01-02"), 100.0), (D("2024-01-10"), -60.0), (D("2024-01-10"), 30.0), (D("2024-01-30"), 80.0)]

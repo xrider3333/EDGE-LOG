@@ -1132,6 +1132,29 @@ def note_refused(folder, reports, write, out):
             out("    " + x)
 
 
+def tell_manager(folder, today=None):
+    """One line a day to the MANAGER inbox while refused.log has open lines. Only main() calls it, on a --write pass.
+    Returns the count it sent, or 0. The day is noted in <records>/.refused_told, after the post."""
+    told, today = os.path.join(folder, ".refused_told"), today or datetime.date.today().isoformat()
+    try:
+        with open(os.path.join(folder, REFUSED_LOG), encoding="utf-8", errors="replace") as f:
+            n = sum(1 for x in f if x.strip())
+        if os.path.exists(told):
+            with open(told, encoding="utf-8") as f:
+                if f.read().strip() == today:
+                    return 0
+    except OSError:
+        return 0
+    if not n:
+        return 0
+    import tools.chat_inbox as inbox
+    inbox.post("MANAGER", "%d refused test(s) are on no page: %s lists them with the reason. Repair, then delete the "
+               "line there." % (n, os.path.join(folder, REFUSED_LOG)), "RUN-RECORDS")
+    with open(told, "w", encoding="utf-8") as f:
+        f.write(today)
+    return n
+
+
 def upload(db, items, written, marker, out=print):
     """set(merge=True) every item in batches, and flush the marker after EVERY commit. Returns (ids, commits).
 
@@ -1287,6 +1310,11 @@ def main(argv=None):
     code = 1
     try:
         code, _, _ = run(args, open_store)
+        if args.write:
+            try:
+                tell_manager(os.path.abspath(args.dir))
+            except Exception as e:      # noqa: BLE001 - the upload is done; a busy inbox must not read as a failed one
+                print("[run-records] the MANAGER inbox was not told: %s: %s" % (type(e).__name__, e), file=sys.stderr)
     except ToolError as e:
         print("error: %s" % e, file=sys.stderr)
     # A Firestore client's gRPC channel holds the process open for a minute or more after the commit has returned,
