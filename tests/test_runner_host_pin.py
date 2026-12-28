@@ -185,45 +185,72 @@ class _WSnap:
         self.id = sid
 
 
-def _alert(minutes, job=None, alive=False, ref=None):
-    pushed, asked = [], []
-    ref = ref or _Ref()
-    got = R._desktop_wait_alert(ref, _WSnap(minutes), job or {"strategy": "ORB_3_0.py"},
-                                lambda: (asked.append(1), alive)[1],
-                                push=lambda m, **k: pushed.append(m))
-    return got, pushed, asked, ref
+def _mark(minutes, job=None, alive=False, ref=None):
+    asked, ref, job = [], ref or _Ref(), dict(job or {"strategy": "ORB_3_0.py"})
+    got = R._wait_mark(ref, _WSnap(minutes), job, R._wait_note(job),
+                       lambda: (asked.append(1), alive)[1], log=lambda *_: None)
+    return got, asked, ref
 
 
-def test_wait_alert_after_thirty_minutes_once():
-    got, pushed, asked, ref = _alert(29)
-    assert (got, pushed, asked, ref.updates) == (False, [], [], []), "too young: not even a read"
-    assert _alert(None)[0] is False
-    got, pushed, asked, ref = _alert(31)
-    assert got and len(pushed) == 1 and "waits for the desktop" in pushed[0] and "ORB_3_0.py" in pushed[0]
-    assert list(ref.updates[0]) == ["waitNote", "waitNoteAt"], "the job itself is not touched"
+def test_the_note_comes_after_thirty_minutes():
+    got, asked, ref = _mark(29)
+    assert (got, asked, ref.updates) == (False, [], []), "too young: not even a read"
+    assert _mark(None)[0] is False
+    got, _, ref = _mark(31)
+    assert got and list(ref.updates[0]) == ["waitNote", "waitNoteAt"], "the job itself is not touched"
     assert ref.updates[0]["waitNote"] == "waits for the desktop"
-    assert _alert(500, {"waitNote": "x"})[:3] == (False, [], [])
+    assert _mark(500, {"waitNote": "waits for the desktop"})[0] is False
+    assert _mark(500, alive=True)[0] is False, "the desktop works: the job is just in line"
 
 
-def test_no_wait_alert_while_the_desktop_works():
-    got, pushed, asked, ref = _alert(500, alive=True)
-    assert (got, pushed, ref.updates, asked) == (False, [], [], [1])
+def test_no_note_when_the_write_is_lost():
+    class _Lost(_Ref):
+        def update(self, d, option=None):
+            raise RuntimeError("precondition")
+    assert _mark(500, ref=_Lost())[0] is False
 
 
 def test_a_job_pinned_to_the_razer_asks_for_the_owners_yes():
     """No machine takes it: the Razer needs the permission, the desktop respects the pin."""
     j = {"strategy": "ORB_LEAD_1_1.py", "host": "razer"}
     assert R.host_pin_verdict(j, "razer")[0] is False and R.host_pin_verdict(j, "desktop")[0] is False
-    got, pushed, asked, ref = _alert(31, j, alive=True)
-    assert got and "needs your OK" in pushed[0] and ref.updates[0]["waitNote"] == "pinned to razer, needs your OK"
+    assert R._wait_note(j) == "pinned to razer, needs your OK"
     assert R.host_pin_verdict({**j, "ownerRazerOk": True}, "razer") == (True, "")
 
 
-def test_no_push_when_the_stamp_is_lost():
-    class _Lost(_Ref):
-        def update(self, d, option=None):
-            raise RuntimeError("precondition")
-    assert _alert(500, ref=_Lost())[:2] == (False, [])
+def test_many_waiting_jobs_are_one_phone_line_and_not_more_than_one_per_half_hour():
+    pushed = []
+    w = [(_Ref(), {"strategy": "S%d.py" % i, "waitNote": "waits for the desktop"}, "j%d" % i) for i in range(12)]
+    at = R._push_waiting(w, 0.0, now=10000.0, push=lambda m, **k: pushed.append(m))
+    assert at == 10000.0 and len(pushed) == 1 and "12 backtests" in pushed[0] and "9 more" in pushed[0]
+    assert all(list(r.updates[0]) == ["waitPushedAt"] for r, _, _ in w)
+    assert R._push_waiting(w[:1], at, now=at + 1700, push=lambda m, **k: pushed.append(m)) == at
+    assert len(pushed) == 1
+    R._push_waiting(w[:1], at, now=at + 1801, push=lambda m, **k: pushed.append(m))
+    assert pushed[1] == "Backtest S0.py waits for the desktop"
+
+
+def test_a_failed_push_is_tried_again():
+    def boom(m, **k):
+        raise RuntimeError("no net")
+    r = _Ref()
+    assert R._push_waiting([(r, {"waitNote": "n"}, "j")], 0.0, now=9e3, push=boom, log=lambda *_: None) == 0.0
+    assert r.updates == []
+
+
+def test_a_claim_clears_the_note_so_a_later_wait_is_told_again():
+    assert R.claim_extra_fields("", {"waitNote": "x", "waitPushedAt": 1}) == {"waitNote": None, "waitPushedAt": None}
+    assert R.claim_extra_fields("", {"strategy": "x"}) == {}
+
+
+def test_a_build_is_the_same_with_other_line_ends(tmp_path):
+    a, b, c, d = (tmp_path / n for n in "abcd")
+    a.write_bytes(b"x = 1\ny = 2\n")
+    b.write_bytes(b"x = 1\r\ny = 2\r\n")
+    c.write_bytes(b"x = 1\r\ny = 2\n")
+    d.write_bytes(b"x = 1\ny = 3\n")
+    want = R._sha_any_eol(str(b))[0]
+    assert all(want in R._sha_any_eol(str(f)) for f in (a, b, c)) and want not in R._sha_any_eol(str(d))
 
 
 # ── the whole poll, on a runner that is not the desktop ──
@@ -257,8 +284,8 @@ def test_the_razer_poll_runs_nothing_without_permission(monkeypatch):
     docs = [{"type": "backtest"}, {"type": "validate", "host": "desktop"}, {"type": "book"},
             {"type": "backtest", "progress": 40}]            # the last one: an interrupted job put back
     ran, pushed, snaps = _poll(monkeypatch, docs)
-    assert ran == [] and len(pushed) == 4
-    assert all(list(u) == ["waitNote", "waitNoteAt"] for s in snaps for u in s.reference.updates)
+    assert ran == [] and len(pushed) == 1 and "4 backtests" in pushed[0]
+    assert all([list(u) for u in s.reference.updates] == [["waitNote", "waitNoteAt"], ["waitPushedAt"]] for s in snaps)
     ran, pushed, snaps = _poll(monkeypatch, docs, worker=True)
     assert ran == [] and pushed == [] and not any(s.reference.updates for s in snaps), "workers stay silent"
 
@@ -281,7 +308,7 @@ def test_the_build_is_named_before_the_job_is_left_to_the_desktop(monkeypatch, t
     f.write_text("STRATEGY_NAME='x'\n", encoding="utf-8")
     monkeypatch.setattr(S, "_resolve", lambda n: str(f))
     ran, pushed, snaps = _poll(monkeypatch, [{"type": "backtest", "strategy": "ORB_3_0.py"}])
-    assert ran == [] and snaps[0].reference.updates == [{"strategy_sha": S.strategy_file_sha(str(f))}]
+    assert ran == [] and snaps[0].reference.updates == [{"strategy_sha": R._sha_any_eol(str(f))[0]}]
     ran, pushed, snaps = _poll(monkeypatch, [{"type": "backtest", "strategy": "ORB_3_0.py"}], worker=True)
     assert snaps[0].reference.updates == [], "a worker that has not pulled must not name its own build"
 
@@ -333,3 +360,29 @@ def test_reconcile_asks_the_switch_too():
     src = inspect.getsource(R.FirestoreQueue.run_commands)
     i = src.index("command_refusal(action)")
     assert i < src.index("refused or run_reconcile(")
+
+
+def test_a_busy_desktop_says_what_it_lacks_and_the_razer_tells_the_owner(monkeypatch, tmp_path):
+    """The desktop looks healthy from here while it works on other jobs, so it writes the note itself."""
+    import augur_engine.strategies as S
+    monkeypatch.setattr(S, "_resolve", lambda n: str(tmp_path / n))
+    ran, pushed, snaps = _poll(monkeypatch, [{"type": "backtest", "strategy": "NEW_1_0.py"}], tag="desktop", worker=True)
+    note = snaps[0].reference.updates[0]["waitNote"]
+    assert ran == [] and pushed == [] and note.startswith("the desktop lacks NEW_1_0.py")
+    ran, pushed, snaps = _poll(monkeypatch, [{"type": "backtest", "strategy": "NEW_1_0.py", "waitNote": note}], alive=True)
+    assert ran == [] and len(pushed) == 1 and "lacks" in pushed[0]
+
+
+def test_a_job_named_on_the_razer_runs_on_a_desktop_with_other_line_ends(monkeypatch, tmp_path):
+    import augur_engine.strategies as S
+    raz, desk = tmp_path / "r.py", tmp_path / "d.py"
+    raz.write_bytes(b"A = 1\r\nB = 2\r\n")
+    desk.write_bytes(b"A = 1\nB = 2\n")
+    monkeypatch.setattr(S, "_resolve", lambda n: str(desk))
+    for sha in (R._sha_any_eol(str(raz))[0], S.strategy_file_sha(str(raz))):      # ours, and a queue script's
+        ran, _, _ = _poll(monkeypatch, [{"type": "backtest", "strategy": "X.py", "strategy_sha": sha}],
+                          tag="desktop", worker=True)
+        assert len(ran) == 1
+    ran, _, _ = _poll(monkeypatch, [{"type": "backtest", "strategy": "X.py", "strategy_sha": "0" * 64}],
+                      tag="desktop", worker=True)
+    assert ran == [], "another build is still refused"

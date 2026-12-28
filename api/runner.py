@@ -508,7 +508,7 @@ _IS_WORKER = bool(os.environ.get("EDGELOG_WORKER"))
 # HOST PIN (owner 11-20): a job may also name one host (any tag); only a runner with that tag
 #   claims it. There is NO fall-back to another machine after a while (the old 6 h rule is gone):
 #   the job waits, and after DESKTOP_WAIT_ALERT_MIN minutes with no such runner at work the
-#   primary runner says so once (_desktop_wait_alert).
+#   primary runner says so (_wait_mark, _push_waiting).
 DESKTOP_TAG = "desktop"
 DESKTOP_WAIT_ALERT_MIN = 30.0
 _HOST_TAG = (os.environ.get("EDGELOG_HOST_TAG") or "").strip().lower() or None
@@ -732,39 +732,70 @@ except ValueError:
     BOOK_STUCK_ALERT_H = 6.0
 
 
-def _desktop_wait_alert(ref, snap, job, alive, log=print, now=None, push=None):
-    """One phone line for a job that has waited DESKTOP_WAIT_ALERT_MIN minutes while no runner of
-    its host is at work, and the field waitNote that the page shows at the job. The wait counts
-    from the doc's last write, so a job put back on the queue starts a new wait. `alive` is a
-    callable, asked only once the job is old enough. A machine that is up but cannot run the job
-    (missing data or code) looks the same as one that is off, so the line does not claim either.
-    Stamped with a precondition, before the push: once per job. Returns True if it pushed."""
-    if job.get("waitNote"):
+def _wait_mark(ref, snap, job, note, alive=None, log=print, now=None):
+    """Write waitNote, the word the page shows at a queued job, once the job has waited
+    DESKTOP_WAIT_ALERT_MIN minutes. The wait counts from the doc's last write, so a job put back on
+    the queue starts a new wait (the claim clears the note). `alive`, asked only once the job is old
+    enough, keeps a job quiet while its machine is at work. With a precondition, so a job claimed in
+    the meantime is not touched. Returns True if it wrote."""
+    if job.get("waitNote") == note:
         return False
     try:
         ut = snap.update_time
         age_min = ((now or time.time()) - ut.timestamp()) / 60.0 if ut else None
     except Exception:
         age_min = None
-    note = _wait_note(job)
-    if age_min is None or age_min < DESKTOP_WAIT_ALERT_MIN or (note.startswith("waits") and alive()):
+    if age_min is None or age_min < DESKTOP_WAIT_ALERT_MIN or (alive is not None and alive()):
         return False
     try:
         opt = ref._client.write_option(last_update_time=ut) if hasattr(ref, "_client") else None
         ref.update({"waitNote": note, "waitNoteAt": _now_utc()}, **({"option": opt} if opt is not None else {}))
-    except Exception:
-        return False                        # claimed or changed in the meantime
+    except Exception as e:
+        log(f"  wait note for {snap.id} not written: {type(e).__name__}")
+        return False
+    job["waitNote"] = note
+    return True
+
+
+def _desktop_lacks(ref, snap, job, what, log=print):
+    """A desktop runner that cannot run a job (no data, no code, another build) says so at the job.
+    The Razer cannot see that: while the desktop is busy with other jobs it looks healthy."""
+    return _HOST_TAG == DESKTOP_TAG and _wait_mark(ref, snap, job, "the desktop lacks %s" % str(what)[:140], log=log)
+
+
+def _push_waiting(waiting, last_push, log=print, now=None, push=None):
+    """ONE phone line for every waiting job that has a note and was not told yet, at most one line
+    per DESKTOP_WAIT_ALERT_MIN. `waiting` = [(ref, job, id)]. Primary runner only. Returns the time
+    of the last push. The jobs are stamped after the push: a failed push is tried again."""
+    now = now or time.time()
+    if not waiting or now - (last_push or 0.0) < DESKTOP_WAIT_ALERT_MIN * 60.0:
+        return last_push
     try:
         if push is None:
             from api import ntfy_push as _np
             push = _np.push
-        push("Backtest %s %s: %.0f min in the queue%s" % (
-            job.get("strategy") or job.get("book_name") or snap.id, note, age_min,
-            ", no runner is at work there" if note.startswith("waits") else ""), title="Runner")
-        return True
+        names = ["%s %s" % (j.get("strategy") or j.get("book_name") or i, j["waitNote"]) for _r, j, i in waiting]
+        push(("Backtest " if len(names) == 1 else "%d backtests wait: " % len(names)) + "; ".join(names[:3])
+             + (" and %d more" % (len(names) - 3) if len(names) > 3 else ""), title="Runner")
     except Exception as e:
-        log(f"  desktop wait push failed: {type(e).__name__}: {e}")
-        return False
+        log(f"  waiting-jobs push failed: {type(e).__name__}: {e}")
+        return last_push
+    for ref, _j, i in waiting:
+        try:
+            ref.update({"waitPushedAt": _now_utc()})
+        except Exception as e:
+            log(f"  waitPushedAt for {i} not written: {type(e).__name__}")
+    return now
+
+
+def _sha_any_eol(path):
+    """The file's sha256 as it is, with LF and with CRLF line ends. Git may check the same build out
+    with either, so a job's build is judged by content and not by its line ends."""
+    import hashlib
+    with open(path, "rb") as f:
+        raw = f.read()
+    lf = raw.replace(b"\r\n", b"\n")
+    return [hashlib.sha256(x).hexdigest() for x in (lf, raw, lf.replace(b"\n", b"\r\n"))]
 
 
 def _stamp_sha_for_desktop(ref, snap, job, log=print):
@@ -775,9 +806,9 @@ def _stamp_sha_for_desktop(ref, snap, job, log=print):
             or job.get("type") == "book" or (job.get("progress") or 0) > 0:
         return False
     try:
-        from augur_engine.strategies import strategy_path, strategy_file_sha
+        from augur_engine.strategies import strategy_path
         sp = strategy_path(job.get("strategy"))
-        have = strategy_file_sha(sp) if os.path.exists(sp) else None
+        have = _sha_any_eol(sp)[0] if os.path.exists(sp) else None      # LF, whatever this disk holds
         if not have:
             return False
         opt = ref._client.write_option(last_update_time=snap.update_time) if hasattr(ref, "_client") else None
@@ -789,12 +820,15 @@ def _stamp_sha_for_desktop(ref, snap, job, log=print):
         return False
 
 
-def claim_extra_fields(leg_check_note=""):
+def claim_extra_fields(leg_check_note="", job=None):
     """Extra fields written IN the claim's single precondition update (never a separate write
     before it, which would move the doc's update time and make the claim fail forever)."""
     out = {}
     if leg_check_note:
         out["legCheck"] = leg_check_note
+    for k in ("waitNote", "waitPushedAt"):      # claimed: a later wait is a new one and is told again
+        if (job or {}).get(k):
+            out[k] = None
     return out
 
 
@@ -2527,6 +2561,7 @@ class FirestoreQueue:
                 fs_heal.HEALTH.note_ok()
                 # minimum-charge rule: see _note_reads — one query per uid, even empty.
                 _note_reads("poll", max(1, len(_queued)))
+                _waiting = []                       # waiting jobs the owner was not told about yet
                 for snap in _queued:
                     ref = snap.reference
                     job = snap.to_dict() or {}
@@ -2577,9 +2612,13 @@ class FirestoreQueue:
                             _seen[snap.id] = _t
                             log(f"  leave {snap.id} queued - {_why}")
                         if not _IS_WORKER and not _stamp_sha_for_desktop(ref, snap, job, log):
-                            _tag = str(job.get("host") or DESKTOP_TAG)
-                            _desktop_wait_alert(ref, snap, job,
-                                                lambda: _pinned_host_alive(col, _tag), log)
+                            _note = _wait_note(job)
+                            if not job.get("waitNote"):
+                                _wait_mark(ref, snap, job, _note,
+                                           (lambda: _pinned_host_alive(col, str(job.get("host") or DESKTOP_TAG)))
+                                           if _note.startswith("waits") else None, log)
+                            if job.get("waitNote") and not job.get("waitPushedAt"):
+                                _waiting.append((ref, job, snap.id))
                         continue
                     # DAY MODE (OWNER 11-04, tools/day_mode.py): 07:00-16:00 MST only runner
                     # slots 1..day_runners claim new work; schedule file re-read live.
@@ -2675,7 +2714,8 @@ class FirestoreQueue:
                                 _want = (job.get("strategy_sha") or job.get("code_sha") or "")
                                 if _want:
                                     _have = strategy_file_sha(_sp)
-                                    if _have and not str(_have).startswith(str(_want)[:12]):
+                                    if _have and not any(h.startswith(str(_want)[:12])
+                                                         for h in [str(_have)] + _sha_any_eol(_sp)):
                                         _lack = "%s (this box has %s, the job was queued against %s)" % (
                                             os.path.basename(_sp), str(_have)[:12], str(_want)[:12])
                                 elif not _IS_WORKER:
@@ -2716,6 +2756,7 @@ class FirestoreQueue:
                                 _cseen[snap.id] = _ct
                                 log(f"[code] {_HOST} lacks {_lack} - leaving {snap.id} queued "
                                     f"for a box that has pulled it")
+                            _desktop_lacks(ref, snap, job, _lack, log)
                             continue
                     if not _resumed and job.get("type") != "book" and job.get("instrument"):
                         _miss = None
@@ -2757,6 +2798,7 @@ class FirestoreQueue:
                                 _seen[snap.id] = _t
                                 log(f"[data] {_HOST} has no master for {_miss} - leaving "
                                     f"{snap.id} queued for a host that does")
+                            _desktop_lacks(ref, snap, job, _miss, log)
                             continue
                     # BOOK JOBS TOO (MANAGER 11-20). The two guards above skip type "book", so
                     # desktop w7 claimed a book whose S23 leg had no pinned panel on that box: a
@@ -2785,7 +2827,8 @@ class FirestoreQueue:
                                 _seen[snap.id] = _t
                                 log(f"[data] {_HOST} lacks book leg input(s) {'; '.join(_blk)[:300]} - "
                                     f"leaving {snap.id} queued for a host that has them")
-                            _stuck_alert(ref, snap, job, _blk, log)
+                            if not _desktop_lacks(ref, snap, job, "; ".join(_blk), log):
+                                _stuck_alert(ref, snap, job, _blk, log)
                             continue
                     # ── FREE-MEMORY GUARD (2026-09-07) ─────────────────────────────
                     # Several runners now drain this queue side by side (primary + the
@@ -2826,7 +2869,7 @@ class FirestoreQueue:
                             ref.update({"status": "running", "progress": 0,
                                         "startedAt": _now_utc(), "claimedBy": _WORKER_ID,
                                         "claimHost": _HOST, "claimHostTag": _HOST_TAG,
-                                        **claim_extra_fields(_leg_note),
+                                        **claim_extra_fields(_leg_note, job),
                                         "heartbeat_at": _now_utc(), "heartbeat_pid": os.getpid()},
                                        option=_opt)
                         except Exception as _ce:
@@ -3011,6 +3054,8 @@ class FirestoreQueue:
                         if _qm is not None:
                             _qm.running.discard(snap.id)
                         fs_heal.JOB_SLOT.release()
+                if not _IS_WORKER:
+                    self._wait_push_at = _push_waiting(_waiting, getattr(self, "_wait_push_at", 0.0), log)
         else:
             # No allowlist -> scan all users via collection_group (needs a one-time
             # COLLECTION_GROUP index; Firestore prints a create-link on first run).
