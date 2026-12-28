@@ -168,7 +168,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         try{
           call=w.eval("(function(){try{"
             +"localStorage.setItem('augurPrefs',"+JSON.stringify(JSON.stringify(prefs))+");"
-            +"window._starRuns=[];"
+            +"window._starRuns=[];window._reAllRows=1;"
             // z1 (2026-09-27 audit, EXPLORE run pills): EXPLORE's own pill pool now folds in
             //   window._rbWatch / window._rbWatchRuns the same way it already folded in
             //   window._starRuns - reset both here too, or a case that leaves either set

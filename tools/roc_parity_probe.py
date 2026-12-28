@@ -114,7 +114,7 @@ var MODEL = __MODEL__;
         +"var ids=Object.keys(D);runHistory=ids.map(function(k){return D[k];});"
         +"window._runFull={};window._runCfg={};window._runFullOrder=[];window._runHydrating={};"
         +"ids.forEach(function(k){window._runFull[k]=D[k];window._runCfg[k]=D[k];});"
-        +"window._c2Open=new Set();window._starRuns=[];window._runsLiteOk=true;";
+        +"window._c2Open=new Set();window._starRuns=[];window._runsLiteOk=true;window._reAllRows=1;";
       var CASES=[
         // the run report's 1E MATRIX, WF+LB ticked (APREF.g2samp is the report's stage tick).
         //   APREF.cfgTab picks WHICH POOL the card shows: hyb = HYBRID as tuned, hyb2 = the

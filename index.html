@@ -3088,7 +3088,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.27';
+const VERSION='99.28';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3109,6 +3109,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'99.28',date:'2026-12-28',notes:['EXPLORE: with WINDOWED ROWS off, a long table shows its first rows at once and adds the others while you read; before, it stood empty until all of them were ready.','EXPLORE: the count beside ALL on STRATEGY says SO FAR while older runs and tests are still being read.']},
 {v:'99.27',date:'2026-12-28',notes:['EXPLORE: zooming or moving the scatter no longer changes the P&L chart underneath. It keeps every row your filters leave and its own zoom.']},
 {v:'99.26',date:'2026-12-28',notes:['EXPLORE: an empty page names the control that empties it (nothing is picked on STRATEGY, or the filter in force by its name) instead of only: held back by the filters.']},
 {v:'99.21',date:'2026-12-27',notes:['EXPLORE: a chat test opens its details also after you scroll down to it; until now only the first rows answered a click.','EXPLORE: with all 4,200 chat tests loaded a click redraws about a third faster.','EXPLORE: in a narrow window the controls over the table take a second line, none is cut off.']},
@@ -9099,7 +9100,7 @@ function _oldRunsLoad(arch){
     return _elLocalGet('/v1/doc/runs/'+encodeURIComponent(id)+'?fields='+fl).then(j=>{miss=0;const o=Object.assign(_elUnfs(j.data||{}),{id:id,_lite:true});got.push(_wfoLate(_bookUnitsOnRead(_isoTs(o))));})
       .catch(()=>{window._oldRunsBad[id]=1;if(++miss>5){q.length=0;window._oldRunsBad={};window._oldRunsAt=Date.now()+60000;}}).then(one);};   // the store went away: ask again in a minute
   Promise.all([one(),one()]).then(()=>{if(gen!==window._oldRunsGen)return;   // signed out meanwhile
-    window._oldRunsState='idle';window._oldRuns=window._oldRuns.concat(got);if(got.length)_augurRunsRedraw();});}
+    window._oldRunsState='idle';window._oldRuns=window._oldRuns.concat(got);_augurRunsRedraw();});}
 function _oldRunsExtra(base){const have=new Set((base||[]).filter(r=>r&&r.id!=null).map(r=>String(r.id)));return window._oldRuns.filter(r=>!have.has(String(r.id)));}
 // every run on the account is on EXPLORE: nothing is left to load, so its LOAD ALL has nothing to offer
 function _oldRunsAll(arch){return !!(!window._runsSlim&&(window._runsIdx||[]).length&&!_oldRunsWant(arch).length);}
@@ -53856,7 +53857,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         window._reVTbl=window._reVTbl||{};
         const _reVBody=(key,list,gen)=>{
           const n=list.length,prev=window._reVTbl[key];
-          const T={key:key,n:n,keys:list.map(o=>o.st.key+':'+o.r.n),ncol:_reNColsF(),h:(prev&&prev.h>4)?prev.h:21,hm:!!(prev&&prev.hm),vis:(prev&&prev.vis)||0,a:0,b:0,cache:new Array(n),full:(!_reVirt||n<=_reVN*3)};
+          const T={key:key,n:n,keys:list.map(o=>o.st.key+':'+o.r.n),ncol:_reNColsF(),h:(prev&&prev.h>4)?prev.h:21,hm:!!(prev&&prev.hm),vis:(prev&&prev.vis)||0,a:0,b:0,cache:new Array(n),grow:false,full:(!_reVirt||n<=_reVN*3)};
+          // (board 403) WINDOWED ROWS OFF ON A LONG TABLE: 6,347 rows were built, laid out and measured in one go, and the table stood empty until all of it was
+          //   done. Now the rows on screen come first, as with the switch on, and the others are added in portions while the page is at rest (_reVGrow)
+          if(!_reVirt&&_c2Exp&&n>1000&&!window._reAllRows){   // _reAllRows=1: the render checks read every row at once
+            T.full=false;T.grow=true;}
           const _at=function(first,rows,lead){
             let a=0,b=n;
             if(!T.full&&rows>0){a=Math.max(0,first-lead);b=Math.min(n,a+rows);a=Math.max(0,Math.min(a,b-rows));}
@@ -53869,9 +53874,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   it drew last (or nothing overlaps): then the caller writes it whole, as before
           // (scroll lag 12-25) dir = the way the table moves: up to 46 rows are kept ready ahead of the rows on screen and 14 behind. The box scrolls by itself now,
           //   so rows have to stand there BEFORE they are reached. 12 rows a frame, unless the screen needs more: one long task became several short ones
-          T.step=function(tb,first,dir){
-            const a0=T.a,b0=T.b,w=(dir&&T.vis>0)?(dir>0?[Math.max(0,Math.min(first-3,Math.max(first-14,a0))),Math.min(n,Math.max(first+T.vis+6,Math.min(first+T.vis+46,b0+12)))]
-              :[Math.max(0,Math.min(first-6,Math.max(first-46,a0-12))),Math.min(n,Math.max(first+T.vis+3,Math.min(first+T.vis+14,b0)))]):_at(first),a=w[0],b=w[1];if(a>=b0||b<=a0)return null;
+          T.step=function(tb,first,dir,win){   // win = [first row, last row] to hold, for _reVGrow
+            const a0=T.a,b0=T.b,w=win||((dir&&T.vis>0)?(dir>0?[Math.max(0,Math.min(first-3,Math.max(first-14,a0))),Math.min(n,Math.max(first+T.vis+6,Math.min(first+T.vis+46,b0+12)))]
+              :[Math.max(0,Math.min(first-6,Math.max(first-46,a0-12))),Math.min(n,Math.max(first+T.vis+3,Math.min(first+T.vis+14,b0)))]):_at(first)),a=w[0],b=w[1];if(a>=b0||b<=a0)return null;
             const top=a0>0?tb.firstElementChild:null,bot=b0<n?tb.lastElementChild:null,all=tb.children;
             if((top&&top.getAttribute('data-revsp')!=='top')||(bot&&bot.getAttribute('data-revsp')!=='bot')||all.length!==(b0-a0)+(top?1:0)+(bot?1:0))return null;
             const o=top?1:0;for(const i of [a0,b0-1]){const r=all[o+i-a0];if(!r||r.getAttribute('data-rerow')!==T.keys[i])return null;}
@@ -54465,6 +54470,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         _reFamPick.forEach(function(f){if(_reFamCnt[f]==null)_reFamCnt[f]=0;});
         const _reFamSel=_reFamPick.length?_reFamPick.join(' + '):'';
         const _reFamAll=Object.keys(_reFamCnt).reduce((a,k)=>a+(_reFamCnt[k]||0),0);
+        // (board 403) the count beside ALL stood at 1781 and then at 2228: the older runs came in after the first draw. Until everything is read it says so
+        const _reStill=_c2Exp&&(window._oldRunsState==='loading'||[_reRecSt,_reMonRunsSt].some(q=>q&&(q.state==='busy'||q.older==='busy')));
         const _reFamStudies=f=>RESEARCH_STUDIES.filter(st=>(st.rows||[]).some(r=>_reFamOf(st,r)===f)).length;
         const _reFamRail=_reCtl(4,'STRATEGY','the one control this board is built around: pick a strategy and the chart and every table below narrow to it together. The buttons TICK, so two strategies can share the chart - click NOISE and ENGU-Q and you get both, and each mark, hover and table row then says which family it belongs to. Untick everything and the whole board is shown. ALL puts it back to every strategy without touching the other filters.',
             // AN ALL BUTTON (owner 2026-10-20: "the oct chat sweeps strategy selector doesnt have an
@@ -54472,8 +54479,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             //   about the code, not the screen: once a strategy was ticked there was nothing on this rail
             //   to click to get back, and CLEAR, which does it, lives elsewhere and drops the month, the
             //   study and the range with it. The click handler has always read an empty value as ALL.
-            _reBtn('data-refam=""','ALL \u00b7 '+_reFamAll+(_reShowCfg?' runs':''),!_reFamPick.length&&!_reFamNone,
-              ((!_reFamPick.length&&!_reFamNone)
+            _reBtn('data-refam=""','ALL \u00b7 '+_reFamAll+(_reShowCfg?' runs':'')+(_reStill?' so far':''),!_reFamPick.length&&!_reFamNone,
+              (_reStill?'older runs and tests are still being read, the count goes up. ':'')
+              +((!_reFamPick.length&&!_reFamNone)
                 ?('every strategy is on: click to turn them ALL OFF (an empty board - then pick the strategies you want). ')
                 :('click to turn EVERY strategy on: all '+_reFamAll+' rows on this chip. '))
               +'Click one strategy to add or drop just that one; shift-click one to keep just that one. The month, the study and the range stay exactly as they are',_TONE.samp)
@@ -66403,7 +66411,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   figures are tabular). The widest of each can sit anywhere - a 4-digit rank under DATE order, the one run with a
           //   long configuration label - and these three columns must never cut their text. Reads text only, no layout.
           {const seen={},tx=(tr,i)=>(i>=0&&tr.cells[i])?String(tr.cells[i].textContent||'').replace(/[0-9]/g,'0'):'';
-            rowsAll.forEach(tr=>{['r'+tx(tr,iR),'f'+tx(tr,iF),'n'+tx(tr,iN)].forEach(k=>{if(!seen[k]){seen[k]=1;pick.push(tr);}});});}
+            const big=isExp&&nR>1000;rowsAll.forEach(tr=>{['r'+tx(tr,iR),'f'+tx(tr,iF)].concat(big?[]:['n'+tx(tr,iN)]).forEach(k=>{if(!seen[k]){seen[k]=1;pick.push(tr);}});});
+            if(big&&iN>=0){const L=new Map(rowsAll.map(tr=>[tr,String(tr.cells[iN].textContent||'').length]));rowsAll.slice().sort((a,b)=>L.get(b)-L.get(a)).slice(0,40).forEach(tr=>pick.push(tr));}}
           // (sweep 12-15) EXPLORE: ...and one row for the LONGEST figure of every column. The sample above can miss the one row with a
           //   4-digit TRADES / YR or a minus-signed MAR in a long ONE TABLE board, and that figure was then cut off at the column's
           //   sampled width. Text lengths only, no layout; the row joins the measured sample.
@@ -66772,7 +66781,18 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           let pend=false;const go=()=>{if(!pend)return;pend=false;upd();};
           const more=()=>{if(pend)return;pend=true;requestAnimationFrame(go);setTimeout(go,60);};
           _reOn(sc,'s14','scroll',more,{passive:true});
-          upd();};
+          upd();if(T.grow)window._reVGrow(sc,key);};
+        // (board 403) every row into the page, in growing portions, only while nobody clicks or scrolls: below the window first, then above it.
+        //   An open details card is one row too many for T.step: wait until it is closed. A redraw starts again from the rows on screen
+        window._reVGrow=function(sc,key){const G=window._reVGT=window._reVGT||{};clearTimeout(G[key]);let k=120;
+          const run=()=>{const T=window._reVTbl[key],tb=sc.isConnected&&sc.querySelector('table>tbody');if(!T||!T.grow||T.full||!tb)return;
+            const rest=performance.now()-Math.max(window._reLastScroll||-1e9,window._reUserAct||-1e9);if(rest<400){G[key]=setTimeout(run,420-rest);return;}
+            const t0=performance.now(),add=T.step(tb,0,0,T.b<T.n?[T.a,Math.min(T.n,T.b+k)]:[Math.max(0,T.a-k),T.b]);
+            if(!add){G[key]=setTimeout(run,1000);return;}
+            if(window._reWireRows)window._reWireRows(tb);
+            if(T.a<=0&&T.b>=T.n){T.full=true;T.cache=[];if(window._reCutNote)window._reCutNote(sc);window._reVFitSoon();return;}
+            k=(performance.now()-t0<60)?Math.min(800,k*2):Math.max(60,Math.round(k/2));G[key]=setTimeout(run,30);};
+          G[key]=setTimeout(run,300);};
         // A POINT CLICK ON A ROW THAT IS NOT ASSEMBLED YET: scroll its box to where the row sits and
         //   assemble the window there; the caller then finds it like any other row.
         window._reVReveal=function(k){let hit=false;
