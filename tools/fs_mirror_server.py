@@ -263,8 +263,16 @@ class LiveFeed(object):
                 chg = [(c.type.name, c.document.id,
                         None if c.type.name == "REMOVED" else fs_mirror.enc(c.document.to_dict() or {}),
                         ut(c.document)) for c in changes]
-                st["n"] += apply_live(con, coll, mode, [s.id for s in snaps], chg, state["first"], skip,
-                                      self._fetch(coll))
+                for go in range(3):
+                    try:
+                        st["n"] += apply_live(con, coll, mode, [s.id for s in snaps], chg, state["first"], skip,
+                                              self._fetch(coll))
+                        break
+                    except sqlite3.OperationalError:     # locked, or taken back after 10 s: the same
+                        if go == 2:                      # snapshot again, from memory. Listening again
+                            raise                        # reads the whole collection from Firestore.
+                        con.rollback()
+                        time.sleep(1.0 + go)
                 state["first"] = False
                 st["ok"], st["at"] = True, time.time()
             except Exception as e:                  # this snapshot was not stored: listen again

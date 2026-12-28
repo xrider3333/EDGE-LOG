@@ -234,3 +234,29 @@ def test_the_box_day_charts_are_listened_to(monkeypatch):
     f = S.LiveFeed(None, log=lambda m: None)
     f.start()
     assert f.watches["qqq_bars"] == "window" and seen["qqq_bars"] == ["date", "DESCENDING", 4]
+
+
+def test_a_refused_snapshot_is_stored_from_memory_before_listening_again(store, monkeypatch):
+    con, _d = store
+    from types import SimpleNamespace as N
+    cb = {}
+    q = N(on_snapshot=lambda f: cb.setdefault("on", f))
+    monkeypatch.setattr(S.time, "sleep", lambda s: None)
+    real, left = S.apply_live, [2]
+
+    def busy(*a, **k):
+        if left[0]:
+            left[0] -= 1
+            raise M.WriteLockLost("held over 10 s")
+        return real(*a, **k)
+    monkeypatch.setattr(S, "apply_live", busy)
+    monkeypatch.setattr(S, "LIVE", {})
+    f = S.LiveFeed(None, log=lambda m: None)
+    f._attach("meta", q, "full")
+    doc = N(id="x", to_dict=lambda: {"a": 1}, update_time=None)
+    ch = N(type=N(name="ADDED"), document=doc)
+    cb["on"]([doc], [ch], None)
+    assert M.get(con, "meta/x") == {"a": 1} and S.LIVE["meta"]["ok"] and not S.LIVE["meta"].get("redo")
+    left[0] = 9
+    cb["on"]([doc], [ch], None)
+    assert S.LIVE["meta"]["redo"] and left[0] == 6

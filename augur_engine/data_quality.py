@@ -385,9 +385,14 @@ def profile_master(master, uploads=None):
                 "price": {"min": round(float(np.nanmin(c)), 2),
                           "max": round(float(np.nanmax(c)), 2)}}
         # annualized vol by year (from daily closes)
-        day = pd.Series(c, index=et.values).groupby(et.dt.date.values).last()
+        # Days and months as whole numbers, not one Python date / text per bar: on a 5.6 million bar file
+        # those calls held the interpreter for seconds, and the runner's other threads (the PC store's
+        # open write among them, board 417) stood still that long.
+        wall = et.dt.tz_localize(None).to_numpy("datetime64[ns]")
+        dnum = wall.astype("datetime64[D]").astype("int64")
+        day = pd.Series(c).groupby(dnum).last()
         dret = day.pct_change().dropna()
-        yrs = pd.Series(dret.values, index=pd.to_datetime(dret.index.astype(str))).groupby(
+        yrs = pd.Series(dret.values, index=pd.to_datetime(dret.index.to_numpy("datetime64[D]"))).groupby(
             lambda ix: ix.year)
         prof["vol_by_year"] = [{"y": int(y), "vol": round(float(g.std() * np.sqrt(252) * 100), 1)}
                                for y, g in yrs if len(g) > 30]
@@ -400,9 +405,10 @@ def profile_master(master, uploads=None):
         prof["hour_profile"] = [{"h": int(h), "a": int(round(x / mx * 100))}
                                 for h, x in hp.items()] if mx else []
         # monthly bar-coverage % (the at-a-glance missing-bars map, pill 2.4)
-        ym = et.dt.strftime("%Y-%m")
-        bars_pm = ym.groupby(ym).size()
-        days_pm = et.dt.date.groupby(ym.values).nunique()
+        mnum = wall.astype("datetime64[M]").astype("int64")
+        bars_pm = pd.Series(mnum).groupby(mnum).size()
+        days_pm = pd.Series(dnum).groupby(mnum).nunique()
+        bars_pm.index = days_pm.index = [str(np.datetime64(int(m_), "M")) for m_ in bars_pm.index]
         med_daily = float((bars_pm / days_pm).median()) or 1.0
         d0, d1 = et.iloc[0].date(), et.iloc[-1].date()
         def _bdays(m_):
