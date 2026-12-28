@@ -3088,7 +3088,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.22';
+const VERSION='99.23';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -5336,6 +5336,9 @@ function _resCfgFamPref(P){return Array.isArray(P&&P.resCfgFam)?P.resCfgFam.map(
 // EXPLORE CHIP ROWS, ALL IS A TOGGLE (owner 11-23: "toggle ALL doesn't remove all the strategies selected. should be
 //   toggleable"). An empty pick still means ALL; a pick holding just RE_NONE means NOTHING picked - an empty board with a hint.
 const RE_NONE='__none__';
+// round axis steps (0, 20, 40), shared by the two Explore charts
+window._reNice=function(a,b,n){const s0=(b-a)/Math.max(1,n);if(!(s0>0)||!isFinite(s0))return [a,b];const p=Math.pow(10,Math.floor(Math.log10(s0))),f=s0/p,st=(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p,o=[];
+  for(let i=Math.ceil(a/st-1e-9);i*st<=b+st*1e-9&&o.length<14;i++)o.push(+(i*st).toPrecision(12));return o.length>1?o:[a,b];};
 // board 145-D (owner 11-22): ONE money format on the ledger / P&L pages - ledgerSigned, ledgerMoney, ledgerShortMoney, booksUsd and the
 // Webull board's qeMoney all print through elMoney (below): one sign rule (+ gain, - loss, none on zero), $ and thousands separators.
 function ledgerSigned(v){const n=ledgerNum(v);if(n==null)return LEDGER_NO_FIGURE;return elMoney(n,{signed:true});}
@@ -49936,6 +49939,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           +'<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path class="rx-xpo" d="M10 2.5h3.5V6M13.5 2.5L9.2 6.8M6 13.5H2.5V10M2.5 13.5l4.3-4.3"/><path class="rx-xpc" d="M4 4l8 8M12 4l-8 8"/></svg></button>');
         const _reCurveBody=(pts)=>{
           if(!pts||!pts.length)return '';
+          if(window._reCvHold&&window._reCvHtml)return window._reCvHtml;   // the scatter is being dragged: this chart is redrawn when it is let go
           // OWN SIZE (owner 11-08): the same drag handle as the scatter, remembered as resChH.curve;
           //   until it is dragged the chart keeps its old height (half the scatter's).
           const _cvH=+_reChHs.curve;
@@ -50000,6 +50004,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             return a[a.length-1][1];};
           const px=(k,i,n)=>tSpan?(L+(R-L)*(tAt(k,i)-t0)/(t1-t0)):(L+(R-L)*(n<2?0:i/(n-1)));
           const _segK=_reSegsEff.slice().sort().join(',');
+          // WHAT MOVES AND WHAT STAYS (owner 12-27): bands, zero line and curves sit in one group that zoom and drag only transform; the axes are written anew
+          const _cvS=[];g+='<g data-cvax="1">';
+          let gAx='',gMv='';
           const _med=a=>{a=a.filter(v=>v!=null).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:null;};
           const _spr=a=>{a=a.filter(v=>v!=null);return a.length?(Math.max.apply(null,a)-Math.min.apply(null,a)):0;};
           let lbDoor=null,wfFrom=null,wfTo=null,bandNote='';
@@ -50019,15 +50026,15 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             if(cutN)bandNote=cutN+' row'+(cutN===1?'':'s')+' opened the lockbox earlier: '+(cutN===1?'its line starts':'their lines start')+' at the date most rows share.';
             const bx=t=>L+(R-L)*(Math.min(t1,Math.max(t0,t))-t0)/(t1-t0);
             if(wfFrom!=null&&(wfTo!=null||_segK!=='wf')){const x0=bx(wfFrom),x1=bx(wfTo!=null?wfTo:t1);
-              if(x1>x0)g+='<rect x="'+x0.toFixed(1)+'" y="'+T+'" width="'+(x1-x0).toFixed(1)+'" height="'+(B-T)+'" fill="rgba(96,165,250,.13)"/>';}
+              if(x1>x0)gMv+='<rect x="'+x0.toFixed(1)+'" y="'+(T-9*(B-T))+'" width="'+(x1-x0).toFixed(1)+'" height="'+19*(B-T)+'" fill="rgba(96,165,250,.13)"/>';}
             if(lbDoor!=null){const xl=bx(lbDoor);
-              if(xl<R)g+='<rect x="'+xl.toFixed(1)+'" y="'+T+'" width="'+(R-xl).toFixed(1)+'" height="'+(B-T)+'" fill="rgba(167,139,250,.13)"/>'
-                +'<line x1="'+xl.toFixed(1)+'" y1="'+T+'" x2="'+xl.toFixed(1)+'" y2="'+B+'" stroke="#a78bfa" stroke-width="1.2" stroke-dasharray="4,3"/>';}}
+              if(xl<R)gMv+='<rect x="'+xl.toFixed(1)+'" y="'+(T-9*(B-T))+'" width="'+(R-xl).toFixed(1)+'" height="'+19*(B-T)+'" fill="rgba(167,139,250,.13)"/>'
+                +'<line x1="'+xl.toFixed(1)+'" y1="'+(T-9*(B-T))+'" x2="'+xl.toFixed(1)+'" y2="'+(B+9*(B-T))+'" stroke="#a78bfa" stroke-width="1.2" vector-effect="non-scaling-stroke" stroke-dasharray="4,3"/>';}}
           for(let i=0;i<4;i++){const yv=lo+(hi-lo)*i/3,yy=py(yv);
-            g+='<line x1="'+L+'" y1="'+yy.toFixed(1)+'" x2="'+R+'" y2="'+yy.toFixed(1)+'" stroke="var(--border)"/>'
+            gAx+='<line x1="'+L+'" y1="'+yy.toFixed(1)+'" x2="'+R+'" y2="'+yy.toFixed(1)+'" stroke="var(--border)"/>'
               +'<text x="'+(L-9)+'" y="'+(yy+4).toFixed(1)+'" fill="var(--text3)" font-size="11" text-anchor="end">'+_reTick(yv,'money')+'</text>';}
           const zy=py(0);
-          g+='<line x1="'+L+'" y1="'+zy.toFixed(1)+'" x2="'+R+'" y2="'+zy.toFixed(1)+'" stroke="var(--text3)" stroke-width="1.3"/>';
+          gMv+='<line x1="'+L+'" y1="'+zy.toFixed(1)+'" x2="'+R+'" y2="'+zy.toFixed(1)+'" stroke="var(--text3)" stroke-width="1.3" vector-effect="non-scaling-stroke"/>';
           // THINNED TO AT MOST 90 POINTS EACH, evenly, keeping the last point: 300 curves at their
           //   full length is megabytes of path data and the browser stalls drawing it.
           const STEPS=90;
@@ -50036,31 +50043,35 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             const col=_reDotColOf(st,r);
             const dim=(_reSplitRun&&!(Array.isArray(r.runs)?r.runs:[]).length)||_reFlagsOf(r).some(function(fl){return fl.grey;});
             const step=Math.max(1,Math.ceil(n/STEPS));
-            let d='';
-            for(let i=0;i<n;i+=step)d+=(d?'L':'M')+px(k,i,n).toFixed(1)+' '+py(cv[i]-b).toFixed(1);
-            if((n-1)%step)d+='L'+px(k,n-1,n).toFixed(1)+' '+py(cv[n-1]-b).toFixed(1);
-            g+='<path data-recurve="'+st.key+':'+r.n+'" d="'+d+'" fill="none" stroke="'+col+'"'
+            let d='';const xs=[],ys=[];
+            const pt=i=>{const X=+px(k,i,n).toFixed(1),Y=+py(cv[i]-b).toFixed(1);xs.push(X);ys.push(Y);d+=(d?'L':'M')+X.toFixed(1)+' '+Y.toFixed(1);};
+            for(let i=0;i<n;i+=step)pt(i);
+            if((n-1)%step)pt(n-1);
+            _cvS.push({k:st.key+':'+r.n,xs:xs,ys:ys});
+            gMv+='<path data-recurve="'+st.key+':'+r.n+'" d="'+d+'" fill="none" stroke="'+col+'"'
               +' stroke-width="1.1" stroke-opacity="'+(dim?'0.1':(keep.length>120?'0.3':'0.5'))+'"'
-              +' stroke-linejoin="round" style="pointer-events:none"/>';});
-          g+='<line x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'" stroke="var(--text3)" stroke-width="1.4"/>'
-            +'<line x1="'+L+'" y1="'+B+'" x2="'+R+'" y2="'+B+'" stroke="var(--text3)" stroke-width="1.4"/>'
-            +(tSpan
+              +' stroke-linejoin="round" vector-effect="non-scaling-stroke" style="pointer-events:none"/>';});
+          gAx+=(tSpan
               ?('<text x="'+L+'" y="'+(B+22)+'" fill="var(--text4)" font-size="10">'+new Date(t0).toISOString().slice(0,10)+'</text>'
                 +'<text x="'+R+'" y="'+(B+22)+'" fill="var(--text4)" font-size="10" text-anchor="end">'+new Date(t1).toISOString().slice(0,10)+'</text>')
               :('<text x="'+L+'" y="'+(B+16)+'" fill="var(--text4)" font-size="10">start of the '+_reEsc(_reDd5Nm())+'</text>'
                 +'<text x="'+R+'" y="'+(B+16)+'" fill="var(--text4)" font-size="10" text-anchor="end">end of it</text>'));
+          g+=gAx+'</g><defs><clipPath id="recvclip"><rect x="'+L+'" y="'+T+'" width="'+(R-L)+'" height="'+(B-T)+'"/></clipPath></defs><g clip-path="url(#recvclip)"><g data-cvmove="1">'+gMv+'</g></g>'
+            +'<line x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'" stroke="var(--text3)" stroke-width="1.4"/>'
+            +'<line x1="'+L+'" y1="'+B+'" x2="'+R+'" y2="'+B+'" stroke="var(--text3)" stroke-width="1.4"/>';
+          window._reCvG={key:_segK+'|'+t0+'|'+t1,L:L,R:R,T:T,B:B,W:W,H:H,lo:lo,hi:hi,t0:tSpan?t0:null,t1:tSpan?t1:null,S:_cvS,fmt:v=>_reTick(v,'money')};
           const _bandKey=(wfFrom!=null||lbDoor!=null)
             ?('<span style="font-size:8px;color:var(--text4);display:inline-flex;align-items:center;gap:5px">'
               +(wfFrom!=null?'<span style="display:inline-block;width:10px;height:8px;background:rgba(96,165,250,.35)"></span>walk-forward test ':'')
               +(lbDoor!=null?'<span style="display:inline-block;width:10px;height:8px;background:rgba(167,139,250,.4)"></span>lockbox':'')+'</span>')
             :(!tSpan?'<span style="font-size:8px;color:var(--text5)">no WF / LB shading: not every curve here carries its dates</span>':'');
           const hint='Every dot on the chart above that saves an equity curve, drawn as the money that stretch MADE from where it started - its own first point subtracted, because the saved curves do not start at zero and drawing them raw would stack them at their own starting heights. One dollar scale for all of them, at the '+acctTx+' account the ACCT chip is set to, so a tall curve really did make more than a flat one. Each curve is squeezed to the same width whatever its length, so the SHAPES line up and the lengths do not: a long run and a short one both run the full width. Hover a point above or a row below to raise that one curve out of the bundle.';
-          return '<div data-recurvebox="1" style="background:var(--bg2);border-radius:8px;padding:10px 10px 7px;margin-top:7px">'
+          return window._reCvHtml='<div data-recurvebox="1" style="background:var(--bg2);border-radius:8px;padding:10px 10px 7px;margin-top:7px">'
             +'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px">'
             +'<span style="font-size:7px;font-weight:700;letter-spacing:.4px;color:var(--text5)">P&amp;L OF EVERY DOT \u00b7 '+_reEsc(_reDd5Nm().toUpperCase())+'</span>'
             +'<span style="font-size:8px;color:var(--text4)">'+keep.length+' of '+pts.length+' dot'+(pts.length===1?'':'s')+' \u00b7 dollars from the start, at '+acctTx+'</span>'
-            +'<span title="'+_reEsc(hint)+'" style="font-size:9px;color:var(--text5);cursor:help">\u24d8</span>'+_bandKey+_reXpBtn('curve')+'</div>'
-            +'<svg data-recurvesvg="1" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block">'+g+'</svg>'
+            +'<span title="'+_reEsc(hint)+'" style="font-size:9px;color:var(--text5);cursor:help">\u24d8</span>'+_bandKey+'<span data-recvfit="1" style="display:none;font-size:9px;font-weight:700;letter-spacing:.4px;padding:4px 9px;border-radius:6px;cursor:pointer;border:1px solid color-mix(in srgb,var(--blue) 55%,transparent);color:var(--blue)">FIT ALL</span>'+_reXpBtn('curve')+'</div>'
+            +'<svg data-recurvesvg="1" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:crosshair">'+g+'</svg>'
             +'<div data-rechh="curve" title="'+_reEsc('Drag up or down to make the P&L chart shorter or taller. The size is remembered and survives a reload. Double-click to put it back to the standard height.')+'" style="height:10px;margin:5px 0 1px;cursor:ns-resize;display:flex;align-items:center;justify-content:center"><div style="width:44px;height:3px;border-radius:2px;background:var(--border)"></div></div>'
             +(bandNote?('<div style="font-size:8px;color:var(--text4);margin-top:3px">'+_reEsc(bandNote)+'</div>'):'')
             +((over.length||Object.keys(no).length)
@@ -51540,6 +51551,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // W128: the zoom geometry belongs to THIS drawing. Cleared first, so a chart with
           //   nothing on it cannot leave a FIT ALL chip or a live wheel handler behind.
           window._reVwGeom=null;
+          const _ptsAll=pts.slice();   // the key above the chart lists the families of the whole board: listing only those in view moved the chart under the pointer (12-27)
           if(pts.length){
             // the axes span ONLY the rows now shown, so the STRATEGY rail and the filters
             //   rescale them by themselves.
@@ -51619,18 +51631,23 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             const px=v=>L+(cl(v,xe)-xe[0])/(xe[1]-xe[0])*(R-L);
             const py=v=>B-(cl(v,ye)-ye[0])/(ye[1]-ye[0])*(B-T);
             let _ticks='';
-            for(let i=0;i<5;i++){
-              const yv=ye[0]+(ye[1]-ye[0])*i/4,yy=B-(B-T)*i/4;
+            // ROUND STEPS, as on a price chart (owner 12-27 "trading-like"): 0, 20, 40 instead of -6.7, 20.5, 47.6
+            const _tkY=window._reNice(ye[0],ye[1],5),_tkX=window._reNice(xe[0],xe[1],6);
+            const _tkYf=v=>_reTick(v,yf)+_reYSuf(),_tkXf=v=>_reTick(v,xf)+((['roc','roc30','ddp','wr'].indexOf(_reXAxis)>=0)?'%':((_reXAxis==='ddr')?'R':''));
+            if(window._reVwGeom){window._reVwGeom.fmtX=_tkXf;window._reVwGeom.fmtY=_tkYf;}
+            for(let i=0;i<_tkY.length;i++){
+              const yv=_tkY[i],yy=py(yv);
               _ticks+='<line x1="'+(L-5)+'" y1="'+yy.toFixed(1)+'" x2="'+L+'" y2="'+yy.toFixed(1)+'" stroke="var(--text3)" stroke-width="1.6"/>';
               g+='<line x1="'+L+'" y1="'+yy.toFixed(1)+'" x2="'+R+'" y2="'+yy.toFixed(1)+'" stroke="var(--border)"/>'
                 // Y NUMBERS ON THE LEFT. They moved right for one version; the owner moved
                 //   them back, and he is right: the best rows sit toward the TOP RIGHT, so a
                 //   scale over there sits on top of the answer.
-                +'<text x="'+(L-9)+'" y="'+(yy+4).toFixed(1)+'" fill="var(--text3)" font-size="12.5" text-anchor="end">'+_reTick(yv,yf)+_reYSuf()+'</text>';
-              const xv=xe[0]+(xe[1]-xe[0])*i/4,xx=L+(R-L)*i/4;
+                +'<text x="'+(L-9)+'" y="'+(yy+4).toFixed(1)+'" fill="var(--text3)" font-size="12.5" text-anchor="end">'+_tkYf(yv)+'</text>';}
+            for(let i=0;i<_tkX.length;i++){
+              const xv=_tkX[i],xx=px(xv);
               _ticks+='<line x1="'+xx.toFixed(1)+'" y1="'+B+'" x2="'+xx.toFixed(1)+'" y2="'+(B+5)+'" stroke="var(--text3)" stroke-width="1.6"/>';
               g+='<line x1="'+xx.toFixed(1)+'" y1="'+T+'" x2="'+xx.toFixed(1)+'" y2="'+B+'" stroke="var(--border)" stroke-dasharray="2,4"/>'
-                +'<text x="'+xx.toFixed(1)+'" y="'+XT+'" fill="var(--text3)" font-size="12.5" text-anchor="middle">'+_reTick(xv,xf)+((['roc','roc30','ddp','wr'].indexOf(_reXAxis)>=0)?'%':((_reXAxis==='ddr')?'R':''))+'</text>';}
+                +'<text x="'+xx.toFixed(1)+'" y="'+XT+'" fill="var(--text3)" font-size="12.5" text-anchor="middle">'+_tkXf(xv)+'</text>';}
             // BREAK-EVEN LINE. One chart now carries families whose variants include losers, so
             //   the line between making money and losing it is worth drawing rather than
             //   leaving the reader to find it among the tick labels. Drawn only when the range
@@ -52120,7 +52137,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                     }
                     return typeGrp+'<span title="the blue ring still marks the configuration this run CROWNED or CHOSE" style="cursor:help">\u24d8 colour = 1E family</span>';
                   })())
-                :_reFamLegend(pts))
+                :_reFamLegend(_ptsAll))
             +'<span title="'+_reEsc(_hint)+'" style="font-size:9px;color:var(--text5);cursor:help">\u24d8</span>'
             +(mixed?('<span title="'+_reEsc(mixed)+'" style="font-size:8px;color:'+_reWarnC+';cursor:help">\u26a0 IN-SAMPLE is not one thing here</span>'):'')
             +(hidden.length?('<span data-reunhide="1" title="'+_reEsc(hidden.slice(0,10).map(function(h){return h.name;}).join(', ')+(hidden.length>10?(' and '+(hidden.length-10)+' more'):''))+'" style="font-size:8px;color:var(--text4);cursor:pointer;text-decoration:underline">'+hidden.length+' DOT'+(hidden.length===1?'':'S')+' HIDDEN \u00b7 SHOW ALL</span>'):'')
@@ -52128,11 +52145,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +'</div>'
             +'<svg data-rezoomsvg="1" data-replot="'+L+','+T+','+R+','+B+'" viewBox="0 0 '+W+' '+CH+'" xmlns="http://www.w3.org/2000/svg" aria-label="'
             +_reEsc('scatter chart - scroll to zoom, drag to move, double-click to fit')
-            +'" style="width:100%;height:auto;display:block;touch-action:none;cursor:'+(window._reVwGeom&&window._reVwGeom.on?'grab':'crosshair')+'">'+g+'</svg>'
+            +'" style="width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none;cursor:'+(window._reVwGeom&&window._reVwGeom.on?'grab':'crosshair')+'">'+g+'</svg>'
             +(window._reVwGeom
               ?('<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px">'
-                +'<span title="'+_reEsc('Scroll to zoom where the pointer is. Drag to move. Shift-drag to box-zoom a region. Double-click to zoom in, and double-click again to put every dot back. On a phone: pinch to zoom, drag with one finger.')
-                +'" style="font-size:9px;color:var(--text4);letter-spacing:.3px;cursor:help">SCROLL TO ZOOM · DRAG TO MOVE</span>'
+                +'<span title="'+_reEsc('Scroll to zoom where the pointer is. Drag to move. Shift-drag to box-zoom a region. Drag the numbers of an axis to stretch or squeeze it, double-click them to fit that axis. Double-click to zoom in, and double-click again to put every dot back. On a phone: pinch to zoom, drag with one finger.')
+                +'" style="font-size:9px;color:var(--text4);letter-spacing:.3px;cursor:help">CLICK, THEN SCROLL TO ZOOM · DRAG TO MOVE · DRAG AN AXIS TO STRETCH IT</span>'
                 +(window._reVwGeom.on?('<span data-revwfit="1" title="'+_reEsc('put every dot back on the chart - the same as double-clicking it')
                 +'" style="font-size:9px;font-weight:700;letter-spacing:.4px;padding:4px 9px;border-radius:6px;cursor:pointer;border:1px solid color-mix(in srgb,var(--blue) 55%,transparent);color:var(--blue)">FIT ALL</span>'
                 +'<span style="font-size:9px;color:var(--text4);letter-spacing:.3px">ZOOMED · '+window._reVwGeom.shown+' dot'+(window._reVwGeom.shown===1?'':'s')+' in view'
@@ -66867,8 +66884,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           try{
             const box=document.querySelector('[data-rechartbox]');
             if(!box||!window._reChartRedo){renderApp();return;}
+            const _live=window._reChartCur&&box.contains(window._reChartCur)?(window._reChartCur.hasAttribute('data-rezoomsvg')?'svg[data-rezoomsvg]':'svg[data-recurvesvg]'):'';
             box.innerHTML=window._reChartRedo();
             window._reWireChart(box);
+            // an active chart stays active: the redraw of the first wheel step put it to sleep, so every step needed a click (12-27)
+            if(_live){const _sv=box.querySelector(_live);window._reChartCur=null;if(_sv)window._reChartArm(_sv);}
             if(!keep&&window._reXp)window._reXpFit();   // the lines above and under the drawing may have changed
           }catch(e){renderApp();}
         };
@@ -66891,16 +66911,74 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               svg.style.cursor='grab';}catch(_){}
           if(!window._reChartWired){window._reChartWired=1;
             document.addEventListener('pointerdown',function(ev){
-              const c=window._reChartCur;
+              const c=window._reChartCur;if(window._reDragging)return;
               if(c&&!(ev.target===c||(c.contains&&c.contains(ev.target))))window._reChartDisarm(c);},true);
             document.addEventListener('keydown',function(ev){
-              if(ev.key==='Escape'&&window._reChartCur)window._reChartDisarm(window._reChartCur);});}
+              if(ev.key==='Escape'&&window._reChartCur)window._reChartDisarm(window._reChartCur);
+              // Alt+R = reset the chart, as on TradingView
+              if(ev.altKey&&ev.code==='KeyR'&&window._reChartCur){ev.preventDefault();if(window._reChartCur.__cvFit)window._reChartCur.__cvFit();else{window._reVw=null;window._reRedrawChart();}}});}
         };
         window._reChartDisarm=function(svg){
           if(!svg)return;svg.__reLive=0;if(window._reChartCur===svg)window._reChartCur=null;
           try{svg.style.outline='';svg.style.outlineOffset='';svg.style.cursor='';
               svg.setAttribute('aria-label','chart asleep - click inside it to zoom and pan');}catch(_){}
         };
+        // THE CROSSHAIR with its two axis labels, one for both charts. p = pointer in drawing units, null takes it away
+        window._reCross=function(svg,G,p,tx,ty){let c=svg.querySelector('[data-recross]');
+          if(!p||p.x<G.L||p.x>G.R||p.y<G.T||p.y>G.B){if(c)c.remove();return;}
+          if(!c){c=document.createElementNS('http://www.w3.org/2000/svg','g');c.setAttribute('data-recross','1');c.setAttribute('pointer-events','none');svg.appendChild(c);}
+          const k=Math.min(2.1,Math.max(1,(+(svg.getAttribute('viewBox')||'').split(/\s+/)[2]||980)/(svg.clientWidth||980))),fs=11*k,h=fs*1.5,w=t=>String(t).length*fs*.58+10*k,E=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+          const box=(x,y,t)=>'<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w(t).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3" fill="var(--text3)"/><text x="'+(x+w(t)/2).toFixed(1)+'" y="'+(y+h*.72).toFixed(1)+'" font-size="'+fs.toFixed(1)+'" text-anchor="middle" fill="var(--bg)" font-weight="600">'+E(t)+'</text>';
+          c.innerHTML='<path d="M'+G.L+' '+p.y.toFixed(1)+'H'+G.R+'M'+p.x.toFixed(1)+' '+G.T+'V'+G.B+'" fill="none" stroke="var(--text4)" stroke-width="1" stroke-dasharray="4,4" vector-effect="non-scaling-stroke"/>'
+            +(ty?box(Math.max(0,G.L-w(ty)-2),Math.max(0,p.y-h/2),ty):'')+(tx?box(Math.max(G.L,Math.min(G.R-w(tx),p.x-w(tx)/2)),G.B+3,tx):'');};
+        // THE P&L CHART MOVES LIKE A PRICE CHART (owner 12-27): wheel = time about the pointer, drag = move, the money axis fits what is in view until its
+        //   numbers are dragged; double-click on the numbers fits that axis again. Nothing is rebuilt: the curves are one group with a transform
+        window._reCvWire=function(svg){const G=window._reCvG;if(!G||svg.__cvW)return;const mv=svg.querySelector('[data-cvmove]'),ax=svg.querySelector('[data-cvax]');if(!mv||!ax)return;svg.__cvW=1;
+          const L=G.L,R=G.R,T=G.T,B=G.B,PW=R-L,PH=B-T,DAY=864e5;
+          let V=window._reCvV;if(!V||V.k!==G.key)V=window._reCvV={k:G.key,x0:L,x1:R,y:null};
+          const yAuto=()=>{let a=1e9,b=-1e9;G.S.forEach(q=>{const x=q.xs,y=q.ys;for(let i=0;i<x.length;i++){if((x[i]<V.x0&&!(x[i+1]>=V.x0))||(x[i]>V.x1&&!(x[i-1]<=V.x1)))continue;if(y[i]<a)a=y[i];if(y[i]>b)b=y[i];}});
+            if(!(b>a))return [T,B];const p=(b-a)*.06;return [a-p,b+p];};
+          const isFit=()=>V.x0<=L+.01&&V.x1>=R-.01&&!V.y;
+          const fitBtn=svg.parentNode&&svg.parentNode.querySelector('[data-recvfit]');
+          let yy=[T,B],raf=0,last=null,hl=null;
+          const X2=x=>L+(x-V.x0)/(V.x1-V.x0)*PW,Y2=y=>T+(y-yy[0])/(yy[1]-yy[0])*PH,BX=x=>V.x0+(x-L)/PW*(V.x1-V.x0),BY=y=>yy[0]+(y-T)/PH*(yy[1]-yy[0]);
+          const val=by=>G.lo+(B-by)/PH*(G.hi-G.lo),day=bx=>G.t0+(bx-L)/PW*(G.t1-G.t0),MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+          const dTx=t=>{const d=new Date(t);return d.getUTCDate()+' '+MON[d.getUTCMonth()]+' '+d.getUTCFullYear();};
+          const draw=()=>{yy=V.y||(isFit()?[T,B]:yAuto());
+            const sx=PW/(V.x1-V.x0),sy=PH/(yy[1]-yy[0]);mv.setAttribute('transform','matrix('+sx+' 0 0 '+sy+' '+(L-V.x0*sx)+' '+(T-yy[0]*sy)+')');
+            const k=Math.min(2.1,Math.max(1,G.W/(svg.clientWidth||G.W)));let h='';
+            window._reNice(val(yy[1]),val(yy[0]),4).forEach(v=>{const y=Y2(B-(v-G.lo)/(G.hi-G.lo)*PH);if(y<T-1||y>B+1)return;
+              h+='<line x1="'+L+'" y1="'+y.toFixed(1)+'" x2="'+R+'" y2="'+y.toFixed(1)+'" stroke="var(--border)"/><text x="'+(L-9)+'" y="'+(y+4*k).toFixed(1)+'" fill="var(--text3)" font-size="11" text-anchor="end">'+G.fmt(v)+'</text>';});
+            if(G.t0!=null){const a=day(V.x0),b=day(V.x1),n=Math.max(2,Math.min(8,Math.round(PW/(105*k)))),sp=(b-a)/DAY/n,tk=[];
+              if(sp<20){const st=[1,2,4,7,14].find(q=>q>=sp)||14;for(let t=Math.ceil(a/DAY/st)*st*DAY;t<=b;t+=st*DAY){const d=new Date(t);tk.push([t,d.getUTCDate()+' '+MON[d.getUTCMonth()]]);}}
+              else{const st=[1,2,3,6,12,24,36,60].find(q=>q*30.4>=sp)||120,d0=new Date(a);for(let m=Math.ceil((d0.getUTCFullYear()*12+d0.getUTCMonth()+(d0.getUTCDate()>1?1:0))/st)*st;m<1e6;m++){if(m%st)continue;const t=Date.UTC(Math.floor(m/12),m%12,1);if(t>b)break;tk.push([t,(m%12)?(MON[m%12]+(st<12?(' '+String(Math.floor(m/12)).slice(2)):'')):String(Math.floor(m/12))]);}}
+              tk.forEach(q=>{const x=X2(L+(q[0]-G.t0)/(G.t1-G.t0)*PW);if(x<L-1||x>R+1)return;h+='<line x1="'+x.toFixed(1)+'" y1="'+T+'" x2="'+x.toFixed(1)+'" y2="'+B+'" stroke="var(--border)" stroke-dasharray="2,4"/><text x="'+x.toFixed(1)+'" y="'+(B+22)+'" fill="var(--text4)" font-size="10" text-anchor="middle">'+q[1]+'</text>';});}
+            else if(isFit())h+='<text x="'+L+'" y="'+(B+22)+'" fill="var(--text4)" font-size="10">start</text><text x="'+R+'" y="'+(B+22)+'" fill="var(--text4)" font-size="10" text-anchor="end">end</text>';
+            ax.innerHTML=h;ax.querySelectorAll('text').forEach(t=>{t._fs=+t.getAttribute('font-size');t.setAttribute('font-size',(t._fs*k).toFixed(1));});
+            if(fitBtn)fitBtn.style.display=isFit()?'none':'';cross();};
+          const cross=()=>{window._reCross(svg,G,last,(last&&G.t0!=null)?dTx(day(BX(last.x))):'',last?G.fmt(val(BY(last.y))):'');};
+          const go=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;draw();});};
+          const lim=()=>{const w=V.x1-V.x0;if(w>=PW){V.x0=L;V.x1=R;return;}const o=w*.5;if(V.x0<L-o){V.x0=L-o;V.x1=V.x0+w;}if(V.x1>R+o){V.x1=R+o;V.x0=V.x1-w;}};
+          const zx=(bx,f)=>{const w=(V.x1-V.x0)*f;if(w<PW/400)return;V.x0=bx-(bx-V.x0)*f;V.x1=V.x0+w;lim();go();},zy=(by,f)=>{const o=V.y||yy.slice(),w=(o[1]-o[0])*f;if(w<PH/2000||w>PH*6)return;V.y=[by-(by-o[0])*f,by+(o[1]-by)*f];go();};
+          const at=e=>{const r=svg.getBoundingClientRect();return {x:(e.clientX-r.left)/(r.width||1)*G.W,y:(e.clientY-r.top)/(r.height||1)*G.H};};
+          svg.__cvFit=()=>{V.x0=L;V.x1=R;V.y=null;go();};if(fitBtn)fitBtn.onclick=e=>{e.stopPropagation();svg.__cvFit();};
+          const light=k=>{if(k===hl)return;if(hl)window._reSetHL(hl,false);hl=k;if(k)window._reSetHL(k,true);};
+          // the curve nearest the pointer lights up with its dot and its table row
+          const near=p=>{if(!p||p.x<L||p.x>R||p.y<T||p.y>B)return null;const bx=BX(p.x);let bk=null,bd=9*G.W/(svg.clientWidth||G.W);
+            G.S.forEach(q=>{const x=q.xs,n=x.length;if(bx<x[0]||bx>x[n-1])return;let a=0,b=n-1;while(b-a>1){const m=(a+b)>>1;if(x[m]<=bx)a=m;else b=m;}const f=(bx-x[a])/((x[b]-x[a])||1),d=Math.abs(Y2(q.ys[a]+(q.ys[b]-q.ys[a])*f)-p.y);if(d<bd){bd=d;bk=q.k;}});return bk;};
+          svg.addEventListener('wheel',e=>{if(!window._reChartLive(svg))return;e.preventDefault();const p=at(e),f=e.deltaY>0?1.15:1/1.15;
+            if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)){const d=(V.x1-V.x0)*((e.deltaX||e.deltaY)>0?.08:-.08);V.x0+=d;V.x1+=d;lim();go();}else if(p.x<L)zy((yy[0]+yy[1])/2,f);else zx(BX(Math.min(R,p.x)),f);},{passive:false});
+          svg.addEventListener('pointerdown',e=>{window._reChartArm(svg);if(e.button)return;const p0=at(e),v0={x0:V.x0,x1:V.x1,y:(V.y||yy).slice(),man:!!V.y},zone=p0.x<L?'y':(p0.y>B?'x':'p');let on=0;
+            const m=ev=>{if(ev.pointerId!==e.pointerId)return;const p=at(ev);if(!on&&Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<4)return;if(!on){on=1;light(null);try{svg.setPointerCapture(e.pointerId);}catch(_){}}
+              if(zone==='p'){const d=(p.x-p0.x)/PW*(v0.x1-v0.x0);V.x0=v0.x0-d;V.x1=v0.x1-d;lim();if(v0.man){const q=(p.y-p0.y)/PH*(v0.y[1]-v0.y[0]);V.y=[v0.y[0]-q,v0.y[1]-q];}last=p;go();svg.style.cursor='grabbing';}
+              else if(zone==='x'){const f=Math.exp((p0.x-p.x)/PW*2),c=v0.x1,w=Math.max(PW/400,(v0.x1-v0.x0)*f);V.x1=c;V.x0=c-w;lim();go();}
+              else{const f=Math.max(.02,Math.min(6,Math.exp((p.y-p0.y)/PH*2))),c=(v0.y[0]+v0.y[1])/2,w=(v0.y[1]-v0.y[0])*f/2;V.y=[c-w,c+w];go();}};
+            const u=ev=>{if(ev.pointerId!==e.pointerId)return;['pointermove','pointerup','pointercancel'].forEach((n,i)=>window.removeEventListener(n,i?u:m));svg.style.cursor='crosshair';};
+            window.addEventListener('pointermove',m);window.addEventListener('pointerup',u);window.addEventListener('pointercancel',u);});
+          svg.addEventListener('pointermove',e=>{if(e.buttons)return;last=at(e);svg.style.cursor=last.x<L?'ns-resize':(last.y>B?'ew-resize':'crosshair');cross();light(near(last));});
+          svg.addEventListener('pointerleave',()=>{last=null;cross();light(null);});
+          svg.ondblclick=e=>{e.preventDefault();const p=at(e);if(p.x<L){V.y=null;go();}else if(p.y>B){V.x0=L;V.x1=R;go();}else window._reXpSet('curve');};
+          draw();};
         window._reWireChart=function(root){
           // -- W128: THE SCATTER MOVES (owner 2026-11-13: the dots bunch up, he wants to zoom
           //    into a region and move around). No library: the chart is already redrawn from
@@ -66922,7 +67000,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             if(svg.__reZoomWired)return;svg.__reZoomWired=1;
             const vb=String(svg.getAttribute('viewBox')||'').split(/\s+/);
             const VW=(+vb[2])||980,VH=(+vb[3])||(G.CH||440);
-            const toVb=function(cx,cy){const rc=svg.getBoundingClientRect();
+            const toVb=function(cx,cy){const rc=(svg.isConnected?svg:(document.querySelector('[data-rechartbox] svg[data-rezoomsvg]')||svg)).getBoundingClientRect();
               return {x:(cx-rc.left)/(rc.width||1)*VW,y:(cy-rc.top)/(rc.height||1)*VH};};
             // THE VIEW NOW, not the view this drawing was built from: two wheel notches inside
             //   one frame must compound, and they cannot if both read the geometry of the last
@@ -66933,18 +67011,22 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             const dataAt=function(p){const c=cur();return {
               x:c.x0+((p.x-G.L)/((G.R-G.L)||1))*(c.x1-c.x0),
               y:c.y0+((G.B-p.y)/((G.B-G.T)||1))*(c.y1-c.y0)};};
-            let raf=0;
+            let raf=0,took=0,lastP=null,late=0;
+            const svNow=function(){return svg.isConnected?svg:(document.querySelector('[data-rechartbox] svg[data-rezoomsvg]')||svg);};
+            const showX=function(){const g2=window._reVwGeom;if(!lastP||!g2||!g2.fmtX)return;const p=toVb(lastP.x,lastP.y),d=dataAt(p);window._reCross(svNow(),G,p,g2.fmtX(d.x),g2.fmtY(d.y));};
             const redraw=function(){if(raf)return;
+              // a heavy board (2,000 dots) is drawn as often as it can be while dragging, never more, so the pointer stays free
+              if(window._reDragging&&took>24&&performance.now()-late<took*1.4){clearTimeout(svg.__lt);svg.__lt=setTimeout(redraw,took*1.4);return;}late=performance.now();
               raf=1;(window.requestAnimationFrame||window.setTimeout)(function(){raf=0;
-                try{svg.style.transform='';}catch(_e){}
-                window._reRedrawChart();},16);};
+                const t0=performance.now();window._reCvHold=!!window._reDragging;window._reRedrawChart();window._reCvHold=false;took=performance.now()-t0;showX();},16);};
             // A VIEW WIDER THAN THE FIT IS NO VIEW AT ALL: zooming back out past everything
             //   clears the window rather than leaving one nobody can tell from the fit.
-            const put=function(x0,x1,y0,y1){
+            const put=function(x0,x1,y0,y1,pan){
               if(!(isFinite(x0)&&isFinite(x1)&&isFinite(y0)&&isFinite(y1)))return;
               if(!(x1>x0)||!(y1>y0))return;
               const fw=Math.abs(G.fx1-G.fx0)||1,fh=Math.abs(G.fy1-G.fy0)||1;
-              if((x1-x0)>=fw&&(y1-y0)>=fh){window._reVw=null;redraw();return;}
+              if(!pan&&(x1-x0)>=fw&&(y1-y0)>=fh){window._reVw=null;redraw();return;}
+              if((x1-x0)>fw*5||(y1-y0)>fh*5)return;
               if((x1-x0)<fw*1e-4||(y1-y0)<fh*1e-4)return;   // a floor: it cannot zoom into nothing
               window._reVw={k:G.k,x0:x0,x1:x1,y0:y0,y1:y1};redraw();};
             const zoomAt=function(c,f){const v=cur();
@@ -66957,9 +67039,18 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             svg.addEventListener('wheel',function(e){
               if(!_reChartLive(svg))return;        // not active: no preventDefault, the page scrolls
               e.preventDefault();
-              zoomAt(dataAt(toVb(e.clientX,e.clientY)),(e.deltaY>0)?1.18:(1/1.18));},{passive:false});
+              const p=toVb(e.clientX,e.clientY),f=(e.deltaY>0)?1.18:(1/1.18),v=cur();lastP={x:e.clientX,y:e.clientY};
+              // the wheel over the numbers of an axis stretches that axis alone
+              if(p.x<G.L){const c=(v.y0+v.y1)/2;put(v.x0,v.x1,c-(c-v.y0)*f,c+(v.y1-c)*f);}
+              else if(p.y>G.B){const c=(v.x0+v.x1)/2;put(c-(c-v.x0)*f,c+(v.x1-c)*f,v.y0,v.y1);}
+              else zoomAt(dataAt(p),f);},{passive:false});
+            svg.addEventListener('pointermove',function(e){if(e.buttons)return;lastP={x:e.clientX,y:e.clientY};const p=toVb(e.clientX,e.clientY);svg.style.cursor=p.x<G.L?'ns-resize':(p.y>G.B?'ew-resize':'crosshair');showX();});
+            svg.addEventListener('pointerleave',function(){lastP=null;window._reCross(svg,G,null);});
             svg.addEventListener('pointerdown',function(){_reChartArm(svg);});
             svg.addEventListener('dblclick',function(e){
+              const p=toVb(e.clientX,e.clientY),v=cur();
+              if(p.x<G.L){put(v.x0,v.x1,G.fy0,G.fy1);return;}
+              if(p.y>G.B){put(G.fx0,G.fx1,v.y0,v.y1);return;}
               if(window._reVw){window._reVw=null;redraw();return;}
               zoomAt(dataAt(toVb(e.clientX,e.clientY)),1/2.5);});
             // POINTERS. One finger or the left button drags; two fingers pinch. A drag only
@@ -66974,10 +67065,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               box.setAttribute('x',Math.min(a0.x,b0.x));box.setAttribute('y',Math.min(a0.y,b0.y));
               box.setAttribute('width',Math.abs(a0.x-b0.x));box.setAttribute('height',Math.abs(a0.y-b0.y));};
             const dropBox=function(){if(box&&box.parentNode)box.parentNode.removeChild(box);box=null;};
-            const hold=function(id){try{svg.setPointerCapture(+id);}catch(_e){}};
+            const hold=function(){};   // (12-27) moves are read from the window: the drawing is replaced while it is dragged
             svg.addEventListener('pointerdown',function(e){
               if(e.button&&e.button!==0)return;
               act[e.pointerId]={x:e.clientX,y:e.clientY};nAct++;
+              if(nAct===1){window.addEventListener('pointermove',move);window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);}
               // (12-25) the pointer is held from the first real move on, no longer from the press: held from the press the browser
               //   handed every click to the drawing and none to the dot, so a click on a dot did nothing
               if(nAct===2){pan=null;Object.keys(act).forEach(hold);
@@ -66985,10 +67077,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 pinch={d:Math.hypot(a0.x-b0.x,a0.y-b0.y)||1,
                        c:dataAt(toVb((a0.x+b0.x)/2,(a0.y+b0.y)/2))};return;}
               if(nAct===1){moved=0;const v=cur();
-                pan={sx:e.clientX,sy:e.clientY,shift:!!e.shiftKey,
-                     v0:toVb(e.clientX,e.clientY),
+                const p0=toVb(e.clientX,e.clientY),rc=svg.getBoundingClientRect();
+                pan={sx:e.clientX,sy:e.clientY,shift:!!e.shiftKey,zone:p0.x<G.L?'y':(p0.y>G.B?'x':'p'),
+                     pw:(rc.width||1)*((G.R-G.L)/VW)||1,ph:(rc.height||1)*((G.B-G.T)/VH)||1,
+                     v0:p0,
                      x0:v.x0,x1:v.x1,y0:v.y0,y1:v.y1};}});
-            svg.addEventListener('pointermove',function(e){
+            const move=function(e){
               if(act[e.pointerId])act[e.pointerId]={x:e.clientX,y:e.clientY};
               if(pinch&&nAct>=2){const k=Object.keys(act);if(k.length<2)return;
                 const a0=act[k[0]],b0=act[k[1]];
@@ -66997,35 +67091,29 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 zoomAt(pinch.c,f);pinch.d=d;return;}
               if(!pan)return;
               const dx=e.clientX-pan.sx,dy=e.clientY-pan.sy;
-              if(!moved&&Math.abs(dx)+Math.abs(dy)>4){moved=1;hold(e.pointerId);}
+              if(!moved&&Math.abs(dx)+Math.abs(dy)>4){moved=1;window._reDragging=1;}
               if(!moved)return;
-              if(pan.shift){rect(pan.v0,toVb(e.clientX,e.clientY));return;}
-              // live feedback without a redraw per frame: the drawing slides, and the axes are
-              //   rebuilt honestly the moment the finger comes up.
-              try{svg.style.transform='translate('+dx+'px,'+dy+'px)';}catch(_e){}});
+              if(pan.shift&&pan.zone==='p'){rect(pan.v0,toVb(e.clientX,e.clientY));return;}
+              // (12-27) the dots AND the numbers follow the pointer, as on a price chart; an axis drag stretches that axis alone
+              lastP={x:e.clientX,y:e.clientY};slide(pan,dx,dy);};
+            const slide=function(p,dx,dy){
+              if(p.zone==='y'){const c=(p.y0+p.y1)/2,h=(p.y1-p.y0)/2*Math.exp(dy/p.ph*2);put(p.x0,p.x1,c-h,c+h,1);return;}
+              if(p.zone==='x'){const c=(p.x0+p.x1)/2,h=(p.x1-p.x0)/2*Math.exp(-dx/p.pw*2);put(c-h,c+h,p.y0,p.y1,1);return;}
+              const ddx=dx*((p.x1-p.x0)/p.pw),ddy=dy*((p.y1-p.y0)/p.ph);put(p.x0-ddx,p.x1-ddx,p.y0+ddy,p.y1+ddy,1);};
             const end=function(e){
               if(act[e.pointerId]){delete act[e.pointerId];nAct=Math.max(0,nAct-1);}
-              try{svg.releasePointerCapture(e.pointerId);}catch(_e){}
+              if(!nAct){window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',end);window.removeEventListener('pointercancel',end);window._reDragging=0;}
               if(nAct<2)pinch=null;
               if(!pan)return;
               const p=pan;pan=null;
               if(!moved){dropBox();return;}
-              const rc=svg.getBoundingClientRect();
-              if(p.shift){
+              if(p.shift&&p.zone==='p'){
                 const v1=toVb(e.clientX,e.clientY);dropBox();
                 if(Math.abs(v1.x-p.v0.x)<6||Math.abs(v1.y-p.v0.y)<6){redraw();return;}
                 const a0=dataAt({x:Math.min(p.v0.x,v1.x),y:Math.max(p.v0.y,v1.y)});
                 const b0=dataAt({x:Math.max(p.v0.x,v1.x),y:Math.min(p.v0.y,v1.y)});
                 put(a0.x,b0.x,a0.y,b0.y);return;}
-              // pixels to data: the plot box is (R-L) of VW wide on screen, so one screen pixel
-              //   is that fraction of the view span.
-              const pxW=(rc.width||1)*((G.R-G.L)/VW),pxH=(rc.height||1)*((G.B-G.T)/VH);
-              const ddx=(e.clientX-p.sx)*((p.x1-p.x0)/(pxW||1));
-              const ddy=(e.clientY-p.sy)*((p.y1-p.y0)/(pxH||1));
-              put(p.x0-ddx,p.x1-ddx,p.y0+ddy,p.y1+ddy);};
-            svg.addEventListener('pointerup',end);
-            svg.addEventListener('pointercancel',end);
-            svg.addEventListener('pointerleave',function(e){if(act[e.pointerId]&&!(svg.hasPointerCapture&&svg.hasPointerCapture(e.pointerId)))end(e);});
+              slide(p,e.clientX-p.sx,e.clientY-p.sy);redraw();};
             svg.addEventListener('click',function(e){
               if(moved){e.stopPropagation();e.preventDefault();moved=0;}},true);
           });
@@ -67034,7 +67122,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           root.querySelectorAll('svg[data-recurvesvg]').forEach(s=>{const fit=()=>{const w=s.clientWidth,v=+((s.getAttribute('viewBox')||'').split(/\s+/)[2]);if(!w||!v)return;const k=Math.min(2.1,Math.max(1,v/w));
               s.querySelectorAll('text').forEach(t=>{if(!t._fs)t._fs=+t.getAttribute('font-size')||10;t.setAttribute('font-size',(t._fs*k).toFixed(1));});};
             fit();if(window.ResizeObserver&&!s._fitRo){s._fitRo=new ResizeObserver(fit);s._fitRo.observe(s);}});
-          root.querySelectorAll('svg[data-recurvesvg]').forEach(s=>{s.ondblclick=e=>{e.preventDefault();window._reXpSet('curve');};});   // the scatter's own double-click zooms, so there it is the button only
+          root.querySelectorAll('svg[data-recurvesvg]').forEach(s=>window._reCvWire(s));
+          // the scatter's axis words keep their size in a narrow tile too
+          root.querySelectorAll('svg[data-rezoomsvg]').forEach(s=>{const w=s.clientWidth;if(!w)return;const k=Math.min(1.7,Math.max(1,(+(s.getAttribute('viewBox')||'').split(/\s+/)[2]||980)/w));if(k<1.03)return;
+            s.querySelectorAll(':scope>text').forEach(t=>{const f=+t.getAttribute('font-size');if(f>=12&&!t._fs){t._fs=f;t.setAttribute('font-size',(f*k).toFixed(1));}});});
           root.querySelectorAll('[data-revwfit]').forEach(function(b){
             b.onclick=function(){window._reVw=null;window._reRedrawChart();};});
           root.querySelectorAll('[data-rechh]').forEach(g=>{
