@@ -802,7 +802,8 @@ GATES = [
          prefix='SELFTEST:', args=('--selftest',), slow=True,
          cover=('tools/webull_board_probe.py', 'tools/fixtures/qqq_exec_box1005.json',
                 'tools/fixtures/qqq_exec_shadow_trades.json', 'tools/fixtures/qqq_exec_dip_live.json',
-                'tools/fixtures/qqq_exec_next_trade.json', 'tools/ledger_removed.py', 'tools/kill_on_exit.py',
+                'tools/fixtures/qqq_exec_next_trade.json', 'tools/fixtures/paper_board.json',
+                'tools/paper_render_probe.py', 'tools/ledger_removed.py', 'tools/kill_on_exit.py',
                 'tools/ledger_daily_check.py')),
 
     # FOURTH GATE: STUDIES row numbers stay unique (see KNOWN_DUP_ROWS above). Judged by
