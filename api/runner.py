@@ -523,6 +523,21 @@ def _wait_note(job):
     return "pinned to %s, needs your OK" % want
 
 
+# SITE COMMANDS THAT COMPUTE ONE SAVED STRATEGY (12-27). The page asks and waits for the answer, so
+#   they are no queue jobs and the rule above does not reach them. RAZER_COMPUTE_OK is the switch:
+#   take a name out and this PC answers that command at once with a plain sentence instead of
+#   computing it (the page does not hang). A desktop runner is never refused.
+COMPUTE_COMMANDS = frozenset({"get_blotter", "config_trades", "similar_setups", "reconcile"})
+RAZER_COMPUTE_OK = frozenset({"get_blotter", "config_trades", "similar_setups", "reconcile"})
+
+
+def command_refusal(action):
+    """None = serve it here; else the result to send back without computing anything."""
+    if action not in COMPUTE_COMMANDS or action in RAZER_COMPUTE_OK or _HOST_TAG == DESKTOP_TAG:
+        return None
+    return {"ok": False, "error": "This computes a strategy and is switched off on this PC."}
+
+
 def host_pin_verdict(job, my_tag):
     """(claim, reason) for one queued job on this runner. Pure. Permission is the exact value
     True: a text or a 1 written by some script is not the owner's yes."""
@@ -2449,7 +2464,8 @@ class FirestoreQueue:
                     from augur_engine.reconcile import run_reconcile
                     p = doc.get("payload") or {}
                     try:
-                        rec = run_reconcile(
+                        refused = command_refusal(action)
+                        rec = refused or run_reconcile(
                             p.get("strategy"), instrument=p.get("instrument"),
                             timeframe=p.get("timeframe", "5m"), session=p.get("session", "rth"),
                             params=p.get("params") or {},
@@ -3347,7 +3363,10 @@ class CommandThread:
         """Serve one command exactly like the main loop's inline blocks did — same
         result/status/finishedAt shape, same json_safe."""
         payload = doc.get("payload") or {}
-        if action == "get_blotter":
+        refused = command_refusal(action)
+        if refused:
+            res = refused
+        elif action == "get_blotter":
             from api.blotter import load_blotter_rows
             res = load_blotter_rows(self.root, payload, self._log)
         elif action == "get_bars":

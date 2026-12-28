@@ -301,3 +301,35 @@ def test_the_page_says_it_at_the_waiting_job():
     html = (pathlib.Path(R.__file__).resolve().parents[1] / "index.html").read_text(encoding="utf-8")
     row = html[html.index("Up next</div>'+BQ.waiting.map"):][:2500]
     assert "b.waitNote?" in row and "E(b.waitNote)" in row
+
+
+# ── the site commands that compute one strategy: one line switches a name off ──
+def test_the_command_list_names_every_command_that_computes():
+    assert R.RAZER_COMPUTE_OK <= R.COMPUTE_COMMANDS
+    assert R.COMPUTE_COMMANDS - {"reconcile"} == R.READONLY_ACTIONS - {"get_bars"}
+
+
+def test_a_name_taken_out_is_answered_without_computing(monkeypatch):
+    from api import blotter
+    ran = []
+    monkeypatch.setattr(blotter, "load_blotter_rows", lambda *a: (ran.append(1), {"ok": True, "rows": []})[1])
+    monkeypatch.setattr(R, "_HOST_TAG", "razer")
+    th = R.CommandThread.__new__(R.CommandThread)
+    th.root, th._log = ".", lambda *_: None
+    ref = _Ref()
+    th._serve(ref, "get_blotter", {})
+    assert ran == [1] and ref.updates[0]["status"] == "done", "on the list: served as before"
+    monkeypatch.setattr(R, "RAZER_COMPUTE_OK", R.RAZER_COMPUTE_OK - {"get_blotter"})
+    ref = _Ref()
+    th._serve(ref, "get_blotter", {})
+    assert ran == [1] and ref.updates[0]["status"] == "error", "off: answered at once, nothing computed"
+    assert R.command_refusal("get_bars") is None and R.command_refusal("config_trades") is None
+    monkeypatch.setattr(R, "_HOST_TAG", "desktop")
+    assert R.command_refusal("get_blotter") is None
+
+
+def test_reconcile_asks_the_switch_too():
+    import inspect
+    src = inspect.getsource(R.FirestoreQueue.run_commands)
+    i = src.index("command_refusal(action)")
+    assert i < src.index("refused or run_reconcile(")
