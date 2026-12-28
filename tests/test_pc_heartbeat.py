@@ -90,17 +90,27 @@ def test_pick6_missing_signal_text_is_three_plain_lines():
     assert N.lint_simple({"title": "PICK6: no trade today", "message": msg, "priority": "high"}) == []
 
 
-def test_pick6_missing_signal_while_pc_off_is_folded(tmp_path):
+def test_pick6_missing_signal_pages_with_the_pc_off_but_not_on_a_holiday_or_half_day(tmp_path, monkeypatch):
+    """board 418: the box builds the signal itself, so a missing file is a fault, PC on or off.
+    No session (Thanksgiving) and a half day (the Friday after) end before the signal is read."""
+    import datetime as dt
+    import time
+    from zoneinfo import ZoneInfo
     from api import eodrev_exec as E
     base = tmp_path / "edgelog" / "eodrev"
     base.mkdir(parents=True)
-    p = E.paths(str(base))
-    assert E._pc_off_skip(p) is False                  # no stamp: alert as before
-    import time
-    _stamp(str(tmp_path / "edgelog"), time.time() - 3600)
-    assert E._pc_off_skip(p) is True
-    g = json.load(open(PH.paths(str(tmp_path / "edgelog"))["gate"]))
-    assert [j["job"] for j in g["jobs"]] == ["PICK6 signal"]
+    _stamp(str(tmp_path / "edgelog"), time.time() - 3600)          # PC off
+    assert PH.pc_off(str(tmp_path / "edgelog"))
+    monkeypatch.setattr(E, "probe_ok", lambda p: True)
+    for day, result, pages in ((dt.date(2026, 11, 26), "holiday", 0),
+                               (dt.date(2026, 11, 27), "no trade", 0),
+                               (dt.date(2026, 11, 30), "no trade", 1)):
+        notes = []
+        now = dt.datetime(day.year, day.month, day.day, 15, 30, tzinfo=ZoneInfo("America/New_York"))
+        rec = E.run_day(E.paths(str(base)), now_fn=lambda: now, adapter=object(),
+                        log=lambda *a: None, notify=lambda m, **k: notes.append(m), sleep=False)
+        assert rec["result"] == result and len(notes) == pages, (day, rec, notes)
+    assert "signal file never arrived" in notes[0]
 
 
 def test_heartbeat_tool_writes_local_and_box_stamp(tmp_path, monkeypatch):

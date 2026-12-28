@@ -2180,7 +2180,7 @@ def test_pc_off_folds_the_nq_page_into_one_quiet_pc_note(tmp_path):
     from api import pc_heartbeat as PH
     _wj(PH.paths(h.root)["stamp"], {"epoch": t.timestamp() - 3600})   # PC off for an hour
     out = h.run()
-    assert "nq_master" in failing(out)
+    assert "nq_master" not in failing(out)                       # the box's own turn is 18:30
     assert len(h.pushes) == 1
     p = h.pushes[0]
     assert p["title"] == "PC is off" and p["priority"] == "low"
@@ -2202,6 +2202,77 @@ def test_pc_off_folds_the_nq_page_into_one_quiet_pc_note(tmp_path):
     backs = [p for p in h.pushes if p["title"] == "PC is back"]
     assert len(backs) == 1 and backs[0]["message"].endswith("You: run the NQ upload on the PC")
     assert not any(p["priority"] in ("high", "urgent") for p in h.pushes)
+    # board 418: back on, but the day is still missing after the box's own turn = one page
+    h.pushes.clear()
+    t3 = et(2026, 10, 5, 19, 0)
+    h.advance(t3)
+    h.bars(t3, nq_day=dt.date(2026, 10, 2))
+    _wj(PH.paths(h.root)["stamp"], {"epoch": t3.timestamp()})
+    h.run()
+    assert len(_nq_pages(h)) == 1
+
+
+def test_pc_on_and_push_missed_pages_at_once(tmp_path):
+    """Unchanged: with the PC on all evening a missed push pages at 18:05, before the rebuild."""
+    from api import pc_heartbeat as PH
+    t = et(2026, 10, 5, 18, 5)
+    h = Home(tmp_path, t)
+    h.bars(t, nq_day=dt.date(2026, 10, 2))
+    _wj(PH.paths(h.root)["stamp"], {"epoch": t.timestamp()})
+    h.run()
+    assert len(_nq_pages(h)) == 1
+
+
+def _pc_is_off(h, t):
+    from api import pc_heartbeat as PH
+    _wj(PH.paths(h.root)["stamp"], {"epoch": t.timestamp() - 3600})
+
+
+def _nq_pages(h):
+    return [p for p in h.pushes if "NQ data" in p["message"]]
+
+
+def test_pc_off_stale_nq_rings_once_the_box_had_its_turn(tmp_path):
+    """board 418: quiet at 18:05 and 18:58, ONE page at 19:00 when the box still lacks the day."""
+    t = et(2026, 10, 5, 18, 5)
+    h = Home(tmp_path, t)
+    for hh, mm, want in ((18, 5, 0), (18, 58, 0), (19, 0, 1), (19, 2, 1)):
+        t = et(2026, 10, 5, hh, mm)
+        h.advance(t)
+        h.bars(t, nq_day=dt.date(2026, 10, 2))
+        _pc_is_off(h, t)
+        out = h.run()
+        assert len(_nq_pages(h)) == want, (hh, mm)
+    assert "nq_master" in failing(out)
+
+
+def test_pc_off_no_ring_when_the_box_filled_the_day_itself(tmp_path):
+    """board 418: a normal PC-off evening - missing at 18:05, topped up at 18:30, no page."""
+    t = et(2026, 10, 5, 18, 5)
+    h = Home(tmp_path, t)
+    h.bars(t, nq_day=dt.date(2026, 10, 2))
+    _pc_is_off(h, t)
+    h.run()
+    t = et(2026, 10, 5, 19, 2)
+    h.advance(t)
+    h.bars(t)
+    _pc_is_off(h, t)
+    out = h.run()
+    assert "nq_master" not in failing(out) and _nq_pages(h) == []
+
+
+def test_pc_off_half_day_and_holiday_do_not_ring_but_the_next_session_does(tmp_path):
+    """board 418: Fri 11-27 closes at 13:00 and the box leaves half days to the PC push: no
+    ring that evening, nor on the weekend. Mon 11-30 still missing at 19:00 = one page."""
+    t = et(2026, 11, 26, 19, 30)                                  # Thanksgiving, no session
+    h = Home(tmp_path, t)
+    for t, want in ((t, 0), (et(2026, 11, 27, 19, 30), 0), (et(2026, 11, 28, 12, 0), 0),
+                    (et(2026, 11, 30, 18, 30), 0), (et(2026, 11, 30, 19, 0), 1)):
+        h.advance(t)
+        h.bars(t, nq_day=dt.date(2026, 11, 25))
+        _pc_is_off(h, t)
+        h.run()
+        assert len(_nq_pages(h)) == want, t
 
 
 def test_nq_filled_by_the_box_topup_does_not_page(tmp_path):

@@ -1766,7 +1766,18 @@ def check_evening(snap, now_et, mstate=None):
         # that session incomplete in it) -- never because the PC push did not run.
         cut_short = marker.get("incomplete_day") == nq_due.isoformat()
         nq_bad = nq_day is None or nq_day < nq_due or cut_short
-        pc_off = bool(snap.get("pc_off"))
+        # board 418: stale NQ pages with the PC off too, but only once the box had its own turn:
+        # nq_box_topup runs with the 18:30 ET rebuild (judged from 19:00), and it leaves a half
+        # day to the PC push by design. Until then the verdict is "cannot tell yet" (ok None):
+        # an episode opened quiet would stay quiet for good (apply_verdicts), so none is opened.
+        # A PC that comes back during the wait gets its "PC is back" note, not a page: the wait
+        # for that day (nq_wait_day) runs on to its end.
+        pc_off = bool(snap.get("pc_off")) or (mstate or {}).get("nq_wait_day") == nq_due.isoformat()
+        wait_box = bool(nq_bad and pc_off and (
+            now_et < at(nq_due, EVENING_CHECK_FROM)
+            or market_calendar.session_close_et(nq_due) != "16:00"))
+        if wait_box and mstate is not None:
+            mstate["nq_wait_day"] = nq_due.isoformat()
         deadline = ntfy_push.hhmm(at(nq_due, KEEL_REBUILD_AT).timestamp(),
                                   now=now_et.timestamp())
         if now_et < at(nq_due, KEEL_REBUILD_AT):
@@ -1774,7 +1785,7 @@ def check_evening(snap, now_et, mstate=None):
         else:
             act = "run the NQ upload on the PC"
         nq_v = _verdict(
-            "nq_master", "evening", not nq_bad, HIGH, "NQ master on the box is behind",
+            "nq_master", "evening", None if wait_box else not nq_bad, HIGH, "NQ master on the box is behind",
             (f"last bar {nq_day or 'missing'}, expected {nq_due}"
              + (f" -- keel_live_state found {nq_due} INCOMPLETE in the file" if cut_short else "")
              + " -- the PC's 17:20 ET push did not land a current file, so the 18:30 ET KEEL "
@@ -1788,10 +1799,8 @@ def check_evening(snap, now_et, mstate=None):
                               affects=("NOISE uses fixed sizes until the data lands")
                               if one_night and live_keel else None,
                               priority="high" if one_night and live_keel else "default"),
-                       simple=True),
-            # board 205: the PC is off -- no page of its own, ONE quiet PC note instead
-            quiet=bool(nq_bad and pc_off))
-        if nq_bad and pc_off:
+                       simple=True))
+        if wait_box and snap.get("pc_off"):   # board 205: named in the ONE quiet PC note meanwhile
             nq_v["pc_skip"] = {"job": "NQ upload",
                                "affects": ("NOISE uses fixed sizes until the data lands"
                                            if one_night and live_keel else None),
@@ -3315,7 +3324,7 @@ def run_once(paths=None, now=None, cfg=None, push_fn=None, run_cmd=None, dry_run
         snap["pc_off"] = False
     verdicts, groups, ev = evaluate(snap, now_et, mstate)
     for v in verdicts:
-        if v.get("pc_skip") and v.get("ok") is False and not dry_run:
+        if v.get("pc_skip") and v.get("ok") is not True and not dry_run:
             s = v["pc_skip"]
             pc_heartbeat.skip(s["job"], affects=s.get("affects"),
                               back_action=s.get("back_action"), home=paths.get("home"),
