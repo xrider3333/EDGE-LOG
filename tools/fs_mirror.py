@@ -49,6 +49,7 @@ import datetime
 import fnmatch
 import json
 import os
+import re
 import sqlite3
 import sys
 import threading
@@ -64,6 +65,9 @@ CALLER = "fs_mirror"
 DEFAULT_PULL = ["meta", "runs", "board", "trades", "missed_trades", "lessons", "research_runs"]
 INCREMENTAL = {"runs": "timestamp", "research_runs": "sync_at"}   # collection -> field that only grows
 BACKUP_KEEP = 3
+# Only the daily files count: a hand-made copy in the same folder (mirror_before_n24_1227.db, 12-27 19:25)
+# passed for the day's backup, so 12-28 had none, and it took one of the three kept places.
+DAILY_BACKUP = re.compile(r"mirror_\d{8}\.db$")
 MAX_READS = 10000                            # per pull invocation
 MAX_WRITES = 2000                            # per push invocation
 HEADROOM = 2000                              # stay this far under the breaker's reserve
@@ -1241,7 +1245,7 @@ def backup(con, keep=BACKUP_KEEP, log=print):
     finally:
         dst.close()
     os.replace(tmp, out)
-    old = sorted(f for f in os.listdir(d) if f.startswith("mirror_") and f.endswith(".db"))
+    old = sorted(f for f in os.listdir(d) if DAILY_BACKUP.match(f))
     for f in old[:-max(1, int(keep))]:
         try:
             os.remove(os.path.join(d, f))
@@ -1339,7 +1343,7 @@ def adopt(log=print):
 def last_backup_age_h():
     d = os.path.join(os.path.dirname(os.path.abspath(db_path())), "backups")
     try:
-        ts = [os.path.getmtime(os.path.join(d, f)) for f in os.listdir(d) if f.endswith(".db")]
+        ts = [os.path.getmtime(os.path.join(d, f)) for f in os.listdir(d) if DAILY_BACKUP.match(f)]
     except OSError:
         ts = []
     return (time.time() - max(ts)) / 3600.0 if ts else None

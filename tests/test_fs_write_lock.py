@@ -199,3 +199,16 @@ def test_record_many_lets_others_write_in_between(store, monkeypatch):
     starts, real = [], M.begin
     monkeypatch.setattr(M, "begin", lambda c: starts.append(1) or real(c))
     assert M.record_many(con, [("board/r%d" % i, "set", {"n": i}) for i in range(100)]) == 100 and len(starts) == 3
+
+
+def test_a_hand_made_copy_does_not_pass_for_the_daily_backup(store):
+    con, d = store
+    b = d / "backups"
+    b.mkdir()
+    (b / "mirror_before_n24_1227.db").write_bytes(b"x")
+    assert M.last_backup_age_h() is None
+    for day in ("20200101", "20200102", "20200103"):
+        (b / ("mirror_%s.db" % day)).write_bytes(b"x")
+    M.backup(con, keep=3, log=lambda m: None)
+    left = sorted(p.name for p in b.iterdir() if p.suffix == ".db")
+    assert "mirror_20200101.db" not in left and len(left) == 4 and "mirror_before_n24_1227.db" in left
