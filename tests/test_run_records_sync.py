@@ -807,7 +807,7 @@ def test_the_vocabularies_and_defaults_are_the_ones_manager_127_froze():
     assert rs.STAGE_CANON["full"] == "full" and rs.STAGE_CANON["prelb"] == "preLB"
     assert rs.SCHEMA_V == 1 and rs.DEFAULTS["start_usd"] == 100000.0 and rs.DEFAULTS["note"] == ""
     assert set(rec()) == set(rs.SCHEMA) and len(rs.SCHEMA) == 28   # rec() IS the whole schema
-    assert set(rs.KNOWN) == set(rs.SCHEMA) | {"verdict", "prereg"}   # board C8: the optional verdict pair
+    assert set(rs.KNOWN) == set(rs.SCHEMA) | {"verdict", "prereg", "stopped"}   # board C8 and 354: optional
     # THE REQUIRED LIST IS THE FIVE FIELDS THAT PLACE A ROW, plus one figure the chart can put on an axis. The
     #   test a required field has to pass is "take it away and there is no row to draw" - and dd5, ddpct, trades,
     #   sha, host, strategy, instrument and timeframe all fail it, because the page dashes every one of them.
@@ -1038,3 +1038,39 @@ def test_the_dry_report_survives_a_row_whose_figures_are_all_null(tmp_path):
     assert len(line) == 1 and "TTM" in line[0] and "forward" in line[0]
     assert "ROC@30k       -" in line[0] and "DD5 $-" in line[0] and "DD      -%" in line[0]
 
+
+# == A TEST THAT STOPPED BEFORE ITS FIGURES (board 354) ========================================
+NO_FIGURES = dict.fromkeys(rs.STOPPED_FIGURES)
+
+
+def test_a_stopped_test_goes_up_with_its_reason_and_nulls(tmp_path):
+    write_records(tmp_path, "BTC_202612.jsonl", [rec(stopped="failed its first check", years=None, **NO_FIGURES)])
+    p = go(tmp_path, "--write")
+    assert p.code == 0 and len(p.db.sets) == 1, p.text
+    d = p.db.sets[0][1]
+    assert d["stopped"] == "failed its first check" and d["trades"] == 318
+    assert all(d[k] is None for k in rs.STOPPED_FIGURES)
+    assert "stopped before figures: failed its first check" in p.text
+
+
+@pytest.mark.parametrize("patch, says", [
+    ({"stopped": "x"}, "one or the other"),                         # the figures are all still there
+    (dict(NO_FIGURES, stopped="x", net_usd=0.0), "net_usd"),        # a zero is a figure
+    (dict(NO_FIGURES, stopped="  "), "no figure the chart can place"),
+    (dict(NO_FIGURES), "no figure the chart can place"),
+    (dict(NO_FIGURES, stopped=5), "stopped must be a string"),
+])
+def test_a_stopped_line_that_is_not_one_is_refused(tmp_path, patch, says):
+    write_records(tmp_path, "BTC_202612.jsonl", [rec(**patch)])
+    p = go(tmp_path, "--write")
+    assert p.code == 2 and not p.db.sets and says in p.text
+
+
+def test_a_line_without_stopped_keeps_its_document_and_its_id():
+    assert "stopped" not in rs.validate(rec())
+    assert doc_id_of(rec()) == doc_id_of(rec(stopped=None))
+
+
+def test_the_writer_and_the_sync_name_the_same_figures():
+    import tools.run_record as RR
+    assert RR.STOPPED_FIGURES == rs.STOPPED_FIGURES

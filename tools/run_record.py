@@ -76,6 +76,13 @@ From a shell:
     python tools/run_record.py --lane LANE --where lane --stage WF --strategy S --family F \\
         --instrument NQ --timeframe 5m --daily-csv daily.csv --trades 210 --cost-pt 0.533
     python tools/run_record.py ... --dry        # print the record, write nothing
+
+A test that ENDED BEFORE ITS RETURN AND DRAWDOWN WERE WORKED OUT (a first check failed and the plan
+stops there) is recorded with the reason instead of the figures. Every figure is then written as null,
+never 0, and nobody has to calculate past a plan's stop to fill a field (board 354, 2026-12-27):
+
+    python tools/run_record.py --lane LANE --where lane --stage WF --strategy S --family F \\
+        --instrument BTC --timeframe 1h --trades 2672 --stopped "costs ate the edge at the first check"
 """
 import argparse
 import contextlib
@@ -108,6 +115,8 @@ DAY_FMT = "%Y-%m-%d"
 DEFAULT_START_USD = 100_000.0                 # augur_engine.drawdowns.DEFAULT_START_USD, restated for the CLI help
 LOCK_WAIT_SECONDS = 10.0                      # as tools/event_sleeve_pull.py waits
 NOTE_MAX = 200
+# the figures a test that stopped before them cannot carry (see build_record stopped=)
+STOPPED_FIGURES = ("roc30k", "dd5", "ddpct", "sortino", "one_episode", "net_usd", "max_dd_usd")
 
 # A run number is a small integer from the runner's counter; a PROVISIONAL id is int(time.time()),
 # about 1.79e9 today. Today's newest run is 491, so this ceiling leaves ~200x headroom for real runs
@@ -502,6 +511,12 @@ def is_short_window(years, win_start=None, win_end=None):
     return y is not None and y < SHORT_WINDOW_YEARS
 
 
+def _short(s):
+    """A free text on one line, cut at NOTE_MAX."""
+    s = re.sub(r"\s+", " ", str(s or "")).strip()
+    return s if len(s) <= NOTE_MAX else s[:NOTE_MAX - 3].rstrip() + "..."
+
+
 def _note(note, computed):
     """One short line, plus the provenance tag.
 
@@ -512,9 +527,7 @@ def _note(note, computed):
     Whitespace is collapsed and the caller's text truncated instead of refused: a tidy-up of a
     cosmetic field must never cost a whole record."""
     tag = " | numbers: %s" % ("computed" if computed else "given")
-    s = re.sub(r"\s+", " ", str(note or "")).strip()
-    if len(s) > NOTE_MAX:
-        s = s[:NOTE_MAX - 3].rstrip() + "..."
+    s = _short(note)
     return (s + tag) if s else tag.lstrip(" |").strip()
 
 
@@ -678,7 +691,7 @@ def build_record(lane, where, stage, *, strategy, family, instrument, timeframe,
                  daily=None, dates=None, numbers=None, trades=None,
                  gross_pt=None, cost_pt=None, start_usd=None, years=None,
                  run_id=None, ledger_row=None, sha=None, note="", ts=None, host=None,
-                 verdict=None, prereg=None, run_start=None):
+                 verdict=None, prereg=None, run_start=None, stopped=None):
     """One validated record, or RunRecordError. Pure: nothing is written and nothing is read but the
     host name and the code sha.
 
@@ -694,8 +707,23 @@ def build_record(lane, where, stage, *, strategy, family, instrument, timeframe,
     then the REAL account, because dd_pct_peak is handed exactly that figure. On the numbers= path
     nothing here measured anything, so the default is only an assumption about someone else's run -
     it is still written (the schema has no null there), but a DD % the assumed account would refuse
-    is sent back for the account rather than refused on a guess (_check_units start_given)."""
-    if (daily is None) == (numbers is None):
+    is sent back for the account rather than refused on a guess (_check_units start_given).
+
+    stopped= is the reason a test ended BEFORE its return and drawdown were worked out. It replaces
+    daily= / numbers=: every figure is null, trades may be None, and a figure handed in beside it is
+    refused - a test either has its figures or it stopped before them."""
+    if stopped is not None:
+        stopped = _text(stopped, "stopped (the reason the test ended before its figures)")
+        have = sorted(k for k, v in (numbers or {}).items() if v is not None
+                      and k in {x for f in STOPPED_FIGURES for x in NUMBER_KEYS[f]})
+        if daily is not None or have:
+            _refuse("stopped= says the test ended before its figures were worked out, and it was handed "
+                    "%s as well - pass one or the other" % (", ".join(have) or "a daily series"))
+        nums = {k: _pick(numbers or {}, NUMBER_KEYS[k])[0] for k in ("years", "win_start", "win_end")}
+        nums.update(dict.fromkeys(STOPPED_FIGURES))
+        if nums["years"] is None:
+            nums["years"] = years
+    elif (daily is None) == (numbers is None):
         _refuse("pass either daily= (the stretch's daily $ series, measured here by four_numbers) or "
                 "numbers= (a read dict you already have), not both and not neither")
     if dates is not None and daily is None:
@@ -704,7 +732,9 @@ def build_record(lane, where, stage, *, strategy, family, instrument, timeframe,
     if start_usd is None:
         start_usd = DEFAULT_START_USD
 
-    if daily is not None:
+    if stopped is not None:
+        pass                                         # nothing was measured: nums is all null already
+    elif daily is not None:
         nums = numbers_from_daily(daily, dates, start_usd=start_usd, years=years)
     else:
         nums = numbers_given(numbers)
@@ -718,7 +748,7 @@ def build_record(lane, where, stage, *, strategy, family, instrument, timeframe,
     if cost_pt is None:
         cost_pt, _ = _pick(src, COUNT_KEYS["cost_pt"])
 
-    if is_short_window(nums.get("years"), nums.get("win_start"), nums.get("win_end")):
+    if stopped is None and is_short_window(nums.get("years"), nums.get("win_start"), nums.get("win_end")):
         nums["roc30k"] = None
         note = (SHORT_WINDOW_TAG + " - " + str(note)) if note else SHORT_WINDOW_TAG
     stamp = _ts(ts)
@@ -733,17 +763,17 @@ def build_record(lane, where, stage, *, strategy, family, instrument, timeframe,
         "timeframe": _text(timeframe, "timeframe"),
         "stage": _text(stage, "stage"),
         "roc30k": _undefined_to_none(nums["roc30k"], "roc30k"),
-        "dd5": _num(nums["dd5"], "dd5"),
-        "ddpct": _num(nums["ddpct"], "ddpct"),
+        "dd5": _num(nums["dd5"], "dd5", allow_none=stopped is not None),
+        "ddpct": _num(nums["ddpct"], "ddpct", allow_none=stopped is not None),
         "sortino": _undefined_to_none(nums["sortino"], "sortino"),
-        "trades": _trades(trades),
+        "trades": None if stopped is not None and trades is None else _trades(trades),
         "gross_pt": _num(gross_pt, "gross_pt", allow_none=True),
         "cost_pt": _num(cost_pt, "cost_pt", allow_none=True),
-        "one_episode": _one_episode(nums["one_episode"]),
+        "one_episode": None if stopped is not None else _one_episode(nums["one_episode"]),
         "ledger_row": _ledger_row(ledger_row),
         "run_id": _run_id(run_id),
         "sha": _sha(sha),
-        "note": _note(note, computed=daily is not None),
+        "note": _note(note, computed=daily is not None) if stopped is None else _short(note),
         "start_usd": _num(start_usd, "start_usd"),
         "net_usd": _num(nums["net_usd"], "net_usd", allow_none=True),
         "max_dd_usd": _num(nums["max_dd_usd"], "max_dd_usd", allow_none=True),
@@ -752,8 +782,10 @@ def build_record(lane, where, stage, *, strategy, family, instrument, timeframe,
         "win_end": _day_str(nums["win_end"], "win_end"),
         "schema_v": SCHEMA_V,
     }
-    _check_units(rec, start_given=start_given)
+    _check_units(rec, start_given=start_given, figures=stopped is None)
     out = {k: rec[k] for k in FIELDS}
+    if stopped is not None:                          # only then: every other record keeps the keys it had
+        out["stopped"] = _short(stopped)
     # BOARD C8 - NO VERDICT WITHOUT A LOCKED PREREG. A record with no verdict is untouched (no new keys, so
     # its sync content hash is what it always was). A verdict needs prereg= naming a lock made BEFORE
     # run_start (else the record's own ts) whose file still matches; prereg="none - exploratory" stores
@@ -799,7 +831,7 @@ def _sha(sha):
     return s
 
 
-def _check_units(rec, start_given=True):
+def _check_units(rec, start_given=True, figures=True):
     """The unit checks, in one place: each one catches a figure that would plot without complaint.
 
     What is deliberately NOT checked: a DD % over 100. augur_engine.drawdowns.dd_pct_peak is not
@@ -820,6 +852,14 @@ def _check_units(rec, start_given=True):
         _refuse("start_usd is the account the DD %% was measured on, in dollars, got %r" % (rec["start_usd"],))
     if rec["years"] is not None and rec["years"] <= 0:
         _refuse("years must be a positive length of stretch, got %r" % (rec["years"],))
+    if rec["cost_pt"] is not None and rec["cost_pt"] < 0:
+        _refuse("cost_pt is the round-trip cost in POINTS, which is not negative, got %r" % (rec["cost_pt"],))
+    if rec["win_start"] and rec["win_end"] and rec["win_end"] <= rec["win_start"]:
+        _refuse("the data window ends on or before it starts (%s..%s)" % (rec["win_start"], rec["win_end"]))
+    if (rec["win_start"] is None) != (rec["win_end"] is None):
+        _refuse("the data window needs both ends or neither (got %s..%s)" % (rec["win_start"], rec["win_end"]))
+    if not figures:                                  # stopped before its figures: there are none to compare
+        return
     if rec["dd5"] < 0:
         _refuse("dd5 is a positive depth in DOLLARS (the average of the 5 deepest episodes), got %r"
                 % (rec["dd5"],))
@@ -900,12 +940,6 @@ def _check_units(rec, start_given=True):
         _refuse("sortino is null but the stretch drew down $%.2f - null is for a curve where NO day "
                 "loses, and a curve that drew down has one. The four numbers travel together; three "
                 "of them is not a row on the scatter" % rec["dd5"])
-    if rec["cost_pt"] is not None and rec["cost_pt"] < 0:
-        _refuse("cost_pt is the round-trip cost in POINTS, which is not negative, got %r" % (rec["cost_pt"],))
-    if rec["win_start"] and rec["win_end"] and rec["win_end"] <= rec["win_start"]:
-        _refuse("the data window ends on or before it starts (%s..%s)" % (rec["win_start"], rec["win_end"]))
-    if (rec["win_start"] is None) != (rec["win_end"] is None):
-        _refuse("the data window needs both ends or neither (got %s..%s)" % (rec["win_start"], rec["win_end"]))
     if rec["roc30k"] is not None and is_short_window(rec["years"], rec["win_start"], rec["win_end"]):
         _refuse("roc30k on a window under %.2f yr - ROC is not written on a short window (owner 11-08)"
                 % SHORT_WINDOW_YEARS)
@@ -1016,7 +1050,10 @@ def build_parser():
     ap.add_argument("--sortino", type=float, help="DAILY, zero days counted - never per trade")
     ap.add_argument("--one-episode", type=_flag_one_episode,
                     help="the worst episode is more than 1.3x DD5: true / false / %r" % LAB_NOT_TESTABLE)
-    ap.add_argument("--trades", type=int, required=True)
+    ap.add_argument("--trades", type=int, help="round trips; required unless --stopped")
+    ap.add_argument("--stopped", metavar="REASON",
+                    help="the test ended before its return and drawdown were worked out, and why: every "
+                         "figure is written as null")
     ap.add_argument("--gross-pt", type=float, help="points per round trip")
     ap.add_argument("--cost-pt", type=float, help="points per round trip")
     ap.add_argument("--net-usd", type=float)
@@ -1054,7 +1091,7 @@ def main(argv=None):
     kw = dict(strategy=a.strategy, family=a.family, instrument=a.instrument, timeframe=a.timeframe,
               trades=a.trades, gross_pt=a.gross_pt, cost_pt=a.cost_pt, start_usd=a.start_usd,
               run_id=a.run_id, ledger_row=a.ledger_row, sha=a.sha, note=a.note, ts=a.ts, host=a.host,
-              verdict=a.verdict, prereg=a.prereg, run_start=a.run_start)
+              verdict=a.verdict, prereg=a.prereg, run_start=a.run_start, stopped=a.stopped)
     try:
         if a.daily_csv:
             if any(v is not None for k, v in handed.items() if k in REQUIRED_NUMBERS):

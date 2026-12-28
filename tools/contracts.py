@@ -77,6 +77,7 @@ class RunRecord(BaseModel):
     win_start: Optional[str] = None
     win_end: Optional[str] = None
     schema_v: Optional[int] = None
+    stopped: Optional[str] = None                    # the reason a test ended before its figures
 
     @field_validator("stage")
     @classmethod

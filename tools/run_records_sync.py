@@ -251,7 +251,12 @@ DEFAULTS = {"start_usd": 100000.0,    # the $100k house account dd_pct_peak is c
 # BOARD C8: a record that carries a VERDICT also names its prereg (tools/run_record.py gates both). They are
 #   OPTIONAL and copied only when present, so every record without a verdict hashes exactly as before.
 VERDICT_FIELDS = ("verdict", "prereg")
-KNOWN = set(SCHEMA) | set(VERDICT_FIELDS)
+# A TEST THAT STOPPED BEFORE ITS FIGURES (board 354, 2026-12-27): `stopped` is the reason in words. It is the one
+#   way a row without a figure goes up, and it goes up with every figure null: the page shows dashes and the reason
+#   and leaves the row off the chart. Optional and copied only when present, as the verdict fields are.
+STOPPED_FIELD = "stopped"
+STOPPED_FIGURES = ("roc30k", "dd5", "ddpct", "sortino", "one_episode", "net_usd", "max_dd_usd")
+KNOWN = set(SCHEMA) | set(VERDICT_FIELDS) | {STOPPED_FIELD}
 # the fields the SYNC adds to the document. They are deliberately NOT in KNOWN: a line that carries one is
 #   refused as an unknown field, so a lane cannot forge its own provenance. `timestamp` is the normalised ts under
 #   the name the page's month query actually filters on - see payload().
@@ -492,11 +497,19 @@ def validate(rec):
     #   counts only beside the max_dd_usd its own dd column plots. With neither, the document uploads, costs a
     #   write, and appears nowhere - which is not a dashed figure, it is an invisible run, and the owner would
     #   have no way to tell it from a run that was never recorded at all.
-    if not any(all(out[k] is not None for k in alt) for alt in PLOT_ALTERNATIVES):
+    stopped = _opt_text(rec, STOPPED_FIELD)
+    if stopped is not None:
+        have = [k for k in STOPPED_FIGURES if rec.get(k) is not None]
+        if have:
+            raise Refusal("stopped says this test ended before its figures were worked out, and the line carries %s "
+                          "as well - it is one or the other" % ", ".join(have))
+        out[STOPPED_FIELD] = stopped
+    elif not any(all(out[k] is not None for k in alt) for alt in PLOT_ALTERNATIVES):
         raise Refusal("no figure the chart can place: roc30k is null, and there is no net_usd with a max_dd_usd "
                       "beside it either. Every other figure may be null - this one cannot, because a row with no "
                       "coordinate on any axis the board draws would upload and then appear nowhere. Give it the "
-                      "ROC @ $30k, or the net dollars with the worst drawdown they were earned against")
+                      "ROC @ $30k, or the net dollars with the worst drawdown they were earned against. A test that ended "
+                      "before either was worked out says so in `stopped`, with the reason")
 
     # THE DATA WINDOW. Each end is checked as a date where it is there, and ONE END ALONE NO LONGER REFUSES THE
     #   ROW: that was a refusal for an absence - the pair rule firing for want of its own input - and the window
@@ -869,6 +882,10 @@ class Item(object):
         f"{None:,.0f}" here would be a TypeError in the middle of the report, i.e. the dry pass that is supposed
         to say what would go up instead saying nothing at all."""
         d = self.doc
+        if d.get(STOPPED_FIELD):
+            return ("  + %s  %-22s %s  %-7s %-9s %-7s stopped before figures: %s  %s"
+                    % (self.doc_id, self.origin(), d["ts"], d["family"], d.get("instrument") or "-", d["stage"],
+                       d[STOPPED_FIELD], d["lane"]))
 
         def f(key, spec=None):
             v = d.get(key)

@@ -793,3 +793,46 @@ def test_the_module_never_writes_a_nan_or_an_infinity(recdir, daily):
         RR.append_record(rec, records_dir=str(recdir))
     assert "not JSON" in str(e.value)
     assert not math.isnan(RR.build_record(LANE, "lane", "WF", **base(daily=daily))["dd5"])
+
+
+# ── a test that ended before its figures (board 354) ─────────────────────────────────────────
+def test_a_stopped_test_is_written_with_its_reason_and_no_figure(recdir):
+    write(stopped="costs ate  the edge\nat the first check", trades=2672, years=6.5, note="own rebuild")
+    r = lines(recdir)[0]
+    assert r["stopped"] == "costs ate the edge at the first check" and r["trades"] == 2672
+    assert all(r[k] is None for k in RR.STOPPED_FIGURES)           # null, never 0
+    assert r["gross_pt"] == 1.433 and r["years"] == 6.5 and r["note"] == "own rebuild"
+    write(stopped="no trades counted yet", trades=None)
+    assert lines(recdir)[1]["trades"] is None
+
+
+@pytest.mark.parametrize("over, says", [
+    ({"stopped": "  "}, "stopped"),
+    ({"stopped": "x", "numbers": {"roc30": 10.0}}, "roc30"),
+    ({"stopped": "x", "numbers": {"net_usd": 0.0}}, "net_usd"),    # a zero is a claim too
+    ({"stopped": "x", "cost_pt": -1.0}, "cost_pt"),
+    ({"stopped": "x", "trades": -1}, "trades"),
+])
+def test_a_stopped_test_carries_a_reason_or_figures_never_both(recdir, over, says):
+    with pytest.raises(RR.RunRecordError) as e:
+        write(**over)
+    assert says in str(e.value)
+
+
+def test_a_stopped_test_does_not_take_a_daily_series(recdir, daily):
+    with pytest.raises(RR.RunRecordError):
+        write(stopped="x", daily=daily)
+
+
+def test_a_record_with_figures_has_no_stopped_key(recdir, daily):
+    write(daily=daily)
+    assert "stopped" not in lines(recdir)[0]
+
+
+def test_the_cli_writes_a_stopped_test_and_still_asks_others_for_trades(recdir, capsys):
+    args = ["--lane", LANE, "--where", "lane", "--stage", "WF", "--strategy", "s", "--family", "F",
+            "--instrument", "NQ", "--timeframe", "1m", "--sha", SHA, "--ts", TS, "--strict"]
+    assert RR.main(args + ["--stopped", "failed its first check"]) == 0
+    assert lines(recdir)[0]["stopped"] == "failed its first check"
+    nums = ["--roc30k", "10", "--dd5", "9000", "--ddpct", "13.09", "--sortino", "1.4", "--one-episode", "false"]
+    assert RR.main(args + nums) == 2 and "trades is required" in capsys.readouterr().err
