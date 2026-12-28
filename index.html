@@ -3112,7 +3112,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.47';
+const VERSION='99.48';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3133,6 +3133,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'99.48',date:'2026-12-28',notes:['A TEST OF SEVERAL STRATEGIES TOGETHER is named after them everywhere: MIX ORB + ENGU-Q + TTM + NOISE (was BOOK). Its hover lists each strategy with run number, market and size, and the title it was saved under.','EXPLORE: the FAMILY column shows no tag for an ordinary test any more (was RAW), and it is wider so the names fit.']},
 {v:'99.46',date:'2026-12-28',notes:['EXPLORE: smaller selectors; in the side bar name and choice stand on one line.','EXPLORE: SOURCE says AUTO-VALIDATED now (was VALIDATED RUNS), with AV1 and AV2 to pick.','EXPLORE: the scatter plot and the P&L chart each have one short line on top; point at the info sign for the reasons and their counts.']},
 {v:'99.45',date:'2026-12-28',notes:['EXPLORE: TABLES and SCATTER PLOT each have one row of selectors, at the same height and starting at the same place. The ones used less are under MORE; a dot on MORE says one of them is not on its standard value.','EXPLORE: the table headings are never cut, they take two lines at most, and the table scrolls sideways when it does not fit.']},
   {v:'99.44',date:'2026-12-28',notes:['REAL: a grade, setup or tag that could not be saved goes back to the stored value and says so; an empty pick is never saved']},
@@ -6644,7 +6645,7 @@ window.REC_FAMS=[['QWEN LAB',/^QL /],['BITCOIN',/bitcoin|^BTC/i],['OPTIONS',/iro
   ['RANGE BREAK',/^(?:w\d+ )?(?:PWB|MRB)\b|^RANGEX13/],['LEARNED FILTER',/^(?:w\d+ )?NQ15m PA classifier/],['EUROPE CLOSE',/^EUCLOSE/],['PREMARKET',/^PREMKT/],['CLIMAX',/^CLIMAX/],['MACRO NEWS',/^NT1 MACRO830/],['LATE STRESS',/^LATESTRESS/],
   ['BOOK',/NOISE ?\+ ?ENGU-Q/],['MOMENTUM BAR',/^(?:w\d+ )?CSV15 candle/],['OPTIONS',/^PINES\b/],['CLOSE TREND',/^JUMPSPLIT/],['FUND RANKING',/^SKEWREAL/],['BALANCE',/^BALANCE\b/],['OVERNIGHT',/^DD-WEEK|^ONMOM/],
   ['ROUND NUMBERS',/^ROUND\b/],['SAME HALF HOUR',/^HALFHOUR/],['DAILY FADE',/^DAILYFADE/],['BONDS',/^XASSET/],['BREADTH',/^NQBRD/],['ES NQ SPREAD',/^SPREAD r\d/]];
-window.recFam=function(d){const s=String((d&&d.strategy)||''),k=_famText(String((d&&d.family)||'').replace(/\s*\(.*$/,'').trim()).replace(/^BOOK\b.*$/,'BOOK');
+window.recFam=function(d){const s=String((d&&d.strategy)||''),k=_famText(String((d&&d.family)||'').replace(/\s*\(.*$/,'').trim()).replace(/^BOOK(?:MIX)?\b.*$/,'BOOK');
   if(k==='KEEL')return /^TTM/i.test(s)?'TTM':'NOISE';if(k==='SETUPS')return 'CBU-Q';
   if(!k||k==='MISC'||k==='HUNT'||k==='LATESTRESS'||/^NT\d /.test(k)){const w=s.replace(/_/g,' '),g=window.REC_FAMS.find(x=>x[1].test(w));if(g)return g[0];}
   if(k==='HUNT')return 'ONE-OFF IDEA';if(k!=='MISC')return k||'ONE-OFF IDEA';
@@ -6704,13 +6705,30 @@ window.plainBook=(function(){const C=new Map(),isT=s=>/^(?:BOOK(?:[:\s]|$)|COMBI
       t=(t+end).replace(/\s+/g,' ').trim();}
     C.set(raw,t);}
   return isT(raw)?runText(t):t;};})();
-// the title of a BOOK run: two runs saved under one and the same text (#287 and #288) are told apart by their trades
-window.bookTitle=function(r){const raw=String((r&&(r.strategy||(r.book&&r.book.name)))||'book'),H=runHistory||[];let M=window._bookDup;
-  if(!M||M.h!==H||M.n!==H.length){const c=new Map();H.forEach(x=>{if(x&&x.book)c.set(x.strategy,(c.get(x.strategy)||0)+1);});M=window._bookDup={h:H,n:H.length,c:c};}
-  const n=(M.c.get(raw)>1&&r.book&&Array.isArray(r.book.legs))?r.book.legs.reduce((a,l)=>a+(+l.trades||0),0):0;
-  return window.plainBook(raw)+(n?' ('+n.toLocaleString('en-US')+' trades)':'');};
+// A TEST OF SEVERAL STRATEGIES TOGETHER IS NAMED AFTER THEM (owner 12-28, board 412: "what is book. rename"): 'MIX ORB + ENGU-Q + TTM + NOISE', one strategy
+//   on several markets 'MIX DIP ES + NQ', more than four the first three by size '+ 2 more'. Shown word only: records, filters and colours keep the key BOOK.
+window.famShow=k=>String(k==null?'':k).replace(/^((?:\d+ \u00b7 )?)BOOKS?$/,'$1MIX');
+window.mixShort=function(t,n){n=n||30;return t.length>n?(t.slice(0,n+1).replace(/\s*(?:[+,(=:]\s*)?\S*$/,'')+'\u2026'):t;};
+window.mixLegs=function(legs){const L=(Array.isArray(legs)?legs:[]).filter(l=>l&&(l.strategy||l.leg));if(!L.length)return '';
+  const sum=f=>{const m=new Map();L.forEach(l=>{const k=f(l);if(k)m.set(k,(m.get(k)||0)+Math.abs(+l.weight||1));});return [...m];};
+  let a=sum(l=>window.ledgerFamWord(l.strategy||l.leg)),pre='MIX ';
+  if(a.length===1){pre+=a[0][0]+' ';a=sum(l=>String(l.instrument||'').trim());if(!a.length)return pre.trim();}
+  if(a.length>4){const n=a.length-3;a=a.slice().sort((x,y)=>y[1]-x[1]).slice(0,3);return pre+a.map(x=>x[0]).join(' + ')+' + '+n+' more';}
+  return pre+a.map(x=>x[0]).join(' + ');};
+// a chat's own mix: the same mix as a saved run reads as that run, any other keeps its own short title. n = longest text
+window.mixText=function(t,n){const s=String(t==null?'':t).trim(),m=/^(?:BOOK |MIX )?#(\d+)(?: AV[12])?(?: published)?(?: \([^()]*\))?$/.exec(s.replace(/^((?:BOOK |MIX )?#\d+) #\d+ published/,'$1 published'));
+  const b=m&&runById(runOfText('#'+m[1]).id);if(b&&b.book){const x=window.mixLegs(b.book.legs);if(x)return x;}
+  return 'MIX '+window.mixShort((s.replace(/^\s*(?:BOOK|MIX)\b[: ]*/i,'').replace(/\bBOOK (?=#\d)/g,'').replace(/^(#\d+) (?=#\d+ published)/,'').replace(/^COMBINED\b[^:]*:\s*/,'').replace(/\s*\bBOOK\b/g,'').replace(/_/g,' ').trim()||'of strategies'),n||26);};
+window.bookTitle=function(r){return window.mixLegs(r&&r.book&&r.book.legs)||window.mixText(window.plainBook((r&&(r.strategy||(r.book&&r.book.name)))||''),60);};
+// its hover: every strategy with number, market and size, then the title it was saved under
+window.mixTip=function(r){const L=(r&&r.book&&r.book.legs)||[],t=window.plainBook((r&&(r.strategy||(r.book&&r.book.name)))||'');
+  return L.map(l=>window.bookLegName(l,r.id)+(l.instrument?' '+l.instrument:'')+' x'+(l.weight==null?1:+l.weight)).join(', ')+(t?(L.length?'\n':'')+'saved as: '+t:'');};
+// the name and hover of a row whose family is BOOK: its run's mix, or the test's own title
+window.mixRow=function(rw){const k=(rw&&(rw._run||(rw.runs&&rw.runs.length===1&&rw.runs[0])))||null,r=k!=null?runById(k):null;
+  if(r&&r.book)return {t:window.bookTitle(r),h:window.mixTip(r)};
+  const s=String((rw&&rw.name)||'').split(' \u00b7 ')[0];return {t:window.mixText(s),h:s};};
 // the same in a narrow place: whole words only, so a run number is never cut in two
-window.bookCut=function(r,n){const t=window.bookTitle(r).replace(/^BOOK: /,'');return t.length>n?(t.slice(0,n).replace(/\s*(?:[+,(]\s*)?\S*$/,'')+'\u2026'):t;};
+window.bookCut=function(r,n){return window.mixShort(window.bookTitle(r),n);};
 // A LEG OF A BOOK RUN by its strategy file: the run whose settings the file holds ([a, b] = b since #460, the books on the fixed TTM files), or plain words (mkt: with its market, where several stand in one line)
 const BOOK_LEG_FILE={ORB_3_6_C2:234,ORB_3_6_R6:314,ORB_3_6_E1:257,ORB_3_6_BE08:239,ORB_3_4_C221:230,ORB_3_6:297,ORB_3_0_ENS:'ORB 3.0 scaled out',NOISE_1_1_SBA:245,NOISE_1_1_SBS_V90:243,NOISE_1_1_NBHD:304,NOISE_1_8_CT304:382,NOISE_1_8_CT304H:422,
   NOISE_1_9_HSQ304H:398,NOISE_1_2_RYR:'NOISE (best R a year)','NOISE_1_0 285':243,'NOISE_1_0 287':243,'NOISE_1_0 288':243,ENGUQ_1M_1_0:149,ENGUQ_1M_ETH_1_0:198,'ENGUQ_1M_ETH_1_0 ES':295,ENGUQ_1M_ETH_ER25_1_0:265,ENGUQ_1M_ETH_ERW_1_0:265,ENGUQ_1M_ETH_FROZEN_1_0:226,ENGUQ_1M_ETH_ER_1_0:309,
@@ -6722,7 +6740,7 @@ window.bookLegName=function(l,run,mkt){const o=(l&&typeof l==='object')?l:{strat
   const fam=window.ledgerFamWord(f),ver=(/_(\d+_\d+)(?=_|$)/.exec(f)||[])[1];return typeof v==='number'?(fam+' #'+runShown(v)):(runText(v||(fam+(ver?' '+ver.replace('_','.'):'')))+((mkt&&o.instrument)?' on '+o.instrument+' '+(o.timeframe||''):'')).trim();};
 // a run's family for the screen: the record's famKey, but the file's name where the record says MISC; the short run id ('ORB-4') the same way, name only
 window.runFam=r=>{const k=String((r&&r.famKey)||''),n=(k==='MISC')?window.miscName(r.strategy):null;return n?(n.mem||n.fam):k;};
-window.runFamId=(r,beside)=>{if(!r||!r.famKey||r.famSeq==null)return '';const f=window.runFam(r);return f!==String(r.famKey)?(beside?'':f):(f+'-'+r.famSeq);};
+window.runFamId=(r,beside)=>{if(!r||!r.famKey||r.famSeq==null)return '';const f=window.runFam(r);return f!==String(r.famKey)?(beside?'':f):(window.famShow(f)+'-'+r.famSeq);};
 // the old words of a name, so a search for MISC or the file word still finds it
 window.miscWords=t=>{const u=String(t==null?'':t).toUpperCase(),N=window.MISC_NAMES;return Object.keys(N).filter(k=>u.indexOf(N[k].mem||N[k].fam)>=0).map(k=>'MISC_'+k).join(' ');};
 // the ledger charts save a line's on / off under its label; these labels began with MISC, and the saved key stays that
@@ -10373,7 +10391,7 @@ function _bbJobType(b){
 }
 // a BOOK pools several strategies under a name of its own: print that name, not a family label
 function _bbIsBook(b){return String((b&&b.type)||'')==='book'||!!(b&&b.result&&b.result.book);}
-function _bbJobName(X,b){return _bbIsBook(b)?window.plainBook(b.strategy||'Book'):(X.stratInfo(b.strategy||'').label||String((b&&b.strategy)||'job').replace(/\.py$/,''));}
+function _bbJobName(X,b){return _bbIsBook(b)?(window.mixLegs(b.legs||(b.result&&b.result.book&&b.result.book.legs))||window.mixText(window.plainBook(b.strategy||''),40)):(X.stratInfo(b.strategy||'').label||String((b&&b.strategy)||'job').replace(/\.py$/,''));}
 // the figures for a finished job. A single backtest reports them at the top of its result; every search,
 //   validate and BOOK reports them under best. (The retired tab read a BOOK as a single and printed $0 -
 //   caught on the owner's real queue the day BUILDER migrated, when the latest result was a book.)
@@ -29984,7 +30002,7 @@ function _tbQueueHtml(){
                    :(!isRun?'var(--text4)'
                    :(stale?'var(--attn-red)'
                    :(stt==='paused'?'var(--attn-amber)':'var(--attn-ok)')));
-          const _sf=String(j.strategy||'job'),nm=(/\.py$/.test(_sf)&&window.stratLabel)?window.stratLabel(_sf):window.plainBook(_sf.replace(/\.py$/,'')).replace(/^BOOK: /,'');
+          const _sf=String(j.strategy||'job'),nm=(/\.py$/.test(_sf)&&window.stratLabel)?window.stratLabel(_sf):(window.mixLegs(j.legs)||window.plainBook(_sf.replace(/\.py$/,'')).replace(/^BOOK: /,'MIX '));
           // the short label, in the owner's order of preference
           const _tag=[j.notes,j.note,j.tag,j.title,j.label,j.strategy].map(x=>String(x==null?'':x)).join(' ');
           const _test=(/\bTEST\s*#?\s*([0-9]{1,4})\b/i.exec(_tag)||[])[1];
@@ -32306,7 +32324,7 @@ function renderApp(){
       //   flat entry so every book reads the same wherever families are listed, instead
       //   of falling through to UNTAGGED or being swept into whichever real strategy
       //   its name happened to mention (ENGU-Q, most often - see _canonFam below).
-      BOOK:{abbr:'BOOK',n:17,hue:200,full:'Book',desc:'Several strategies traded side by side over one window, their trades pooled and scored as one'},
+      BOOK:{abbr:'MIX',n:17,hue:200,full:'Mix',desc:'Several strategies traded side by side over one window, their trades pooled and scored as one'},
       PICK6:{abbr:'PICK6',n:19,hue:225,full:'Pick 6',desc:'End-of-day reversal on the top-100 stocks: 3 long, 3 short from 15:30 to the official close'},
       GAPFADE:{abbr:'GAPFADE',n:20,hue:75,full:'Gap Fade',desc:'Fades the opening gap'},
       PCB:{abbr:'PCB',n:23,hue:135,full:'Prior-Close Break',desc:'NQ: joins a break of the premarket or session high above the close of the day before, mirrored short; the stop is that close'},
@@ -32477,7 +32495,7 @@ function renderApp(){
     //   stored strategy is the book NAME and the family matcher was labelling it 7 - ORB 3.0, which
     //   reads as an ORB run. A book names itself now, with the book mark in front of it.
     const runTag=(r,sz)=>{
-      if(r&&r.book)return '<span title="a BOOK - several strategies traded side by side over one window, their trades pooled and scored as one" style="color:var(--text2);font-weight:600'+(sz?';font-size:'+sz:'')+'">\u{1F4DA} '+window.bookTitle(r).replace(/[<>&]/g,'')+'</span>';
+      if(r&&r.book)return '<span title="'+window.mixTip(r).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')+'" style="color:var(--text2);font-weight:600'+(sz?';font-size:'+sz:'')+'">'+window.bookTitle(r).replace(/[<>&]/g,'')+'</span>';
       return stratTag(window.runStrat(r),sz);};
     window.stratLabel=s=>stratInfo(s).label;
     // ONE PLAIN NAME of a run for the lists that print text (COMPARE, LEADERBOARD, OVERLAY): the name runTag shows, without its colour and family number
@@ -40644,7 +40662,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const nm=window.bookTitle(d).replace(/[^\x20-\x7e]/g,'').trim();
         const head='<div id="res-head" class="thead">'
           +'<span data-detstar="'+d.id+'" title="star this run" style="cursor:pointer;color:'+(d.starred?'var(--yellow)':'var(--text5)')+';font-size:15px">'+(d.starred?'★':'☆')+'</span>'
-          +'<h2><span class="tid">#'+runShown(d.id)+'</span><span>'+E(nm)+'</span></h2>'
+          +'<h2><span class="tid">#'+runShown(d.id)+'</span><span'+(d.book?' title="'+E(window.mixTip(d))+'"':'')+'>'+E(nm)+'</span></h2>'
           +(vd?('<span class="tverd"><span class="tdot '+vdCls+'"></span>'+E(vd)+'</span>'):'')
           +'<span id="res-pills" style="display:none"></span>'
           +'<span style="margin-left:auto;display:flex;gap:6px;align-items:center;font-family:\'JetBrains Mono\',monospace">'+_resViewGrp(APREF.resView)+((X.layOpts&&X.layOpts.length)?('<select class="tlay" data-replaysel title="report layout">'+X.layOpts.map(o=>'<option value="'+o[0]+'"'+(o[0]==='tear'?' selected':'')+'>'+o[1].charAt(0)+o[1].slice(1).toLowerCase()+'</option>').join('')+'</select>'):(X.lay||''))+(X.act||'')+'</span></div>';
@@ -41794,7 +41812,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         +'<span title="'+(window.runFamId(d)?('family run id '+window.runFamId(d)):'')+'" style="font-size:11px;font-weight:800;letter-spacing:0;color:var(--text);flex:0 0 auto">REPORT '+window._runLbl(d)+':</span>'
         // owner question 13 D (12-24): a run on the void list says so on its own page too, the same words as on COMPARE
         +_voidMark(d.id)
-        +'<span style="font-size:11px;font-weight:400;line-height:1;flex:0 0 auto;padding-right:2px;display:inline-flex;align-items:center">'+(d.book?('<span title="'+window.bookTitle(d).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')+'" style="display:inline-block;max-width:min(62vw,760px);overflow:hidden;text-overflow:ellipsis;line-height:1.3;color:var(--text2)">'+window.bookTitle(d).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>'):stratTag(window.runStrat(d),'11px',400).replace(/\s*&middot;\s*|\s+·\s+/g,' '))+'</span>'
+        +'<span style="font-size:11px;font-weight:400;line-height:1;flex:0 0 auto;padding-right:2px;display:inline-flex;align-items:center">'+(d.book?('<span title="'+window.mixTip(d).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')+'" style="display:inline-block;max-width:min(62vw,760px);overflow:hidden;text-overflow:ellipsis;line-height:1.3;color:var(--text2)">'+window.bookTitle(d).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>'):stratTag(window.runStrat(d),'11px',400).replace(/\s*&middot;\s*|\s+·\s+/g,' '))+'</span>'
          +(()=>{const k=window._avKind(d);if(!k)return '';const sib=window._avSib(d);const one=(lab,yrs)=>{const on=(lab===k);const go=(!on&&sib)?(' data-avgo="'+(+sib.id)+'"'):'';
            const tip=on?('this run: '+yrs+' lockbox'):(sib?('switch to '+lab+' - '+yrs+' lockbox, same file and window'):('no '+lab+' run on this file and window yet'));
            return '<span data-avsw="'+lab+'"'+(on?' data-on="1"':'')+go+' title="'+tip+'" style="cursor:'+((on||!sib)?'default':'pointer')+';'+((!on&&!sib)?'opacity:.35;':'')+'">'+lab+'</span>';};
@@ -48048,13 +48066,13 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             return '<div style="margin-bottom:3px">'
               +'<div data-cmpgrp="'+encodeURIComponent(g.k)+'" title="click to expand / collapse" style="display:flex;align-items:center;gap:7px;padding:4px 8px;border-radius:6px;cursor:pointer;background:color-mix(in srgb,var(--border) 22%,transparent);font-size:var(--fsxs)">'
               +'<span style="flex:0 0 11px;color:var(--text3)">'+(open?'▾':'▸')+'</span>'
-              +'<span style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700">'+((runTag(ch)||'').replace(/<[^>]*>/g,'').replace(/\s/g,'')?runTag(ch):('<span style="color:var(--text3)">'+g.k+'</span>'))+'</span>'
+              +'<span style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700">'+((runTag(ch)||'').replace(/<[^>]*>/g,'').replace(/\s/g,'')?runTag(ch):('<span style="color:var(--text3)">'+window.famShow(g.k)+'</span>'))+'</span>'
               +'<span style="flex:0 0 auto;font-size:8px;color:'+(nSel?'var(--blue)':'var(--text5)')+'">'+g.rs.length+' run'+(g.rs.length===1?'':'s')+(nSel?' · '+nSel+' ✓':'')+'</span>'
               +'<span style="flex:0 0 auto;font-size:8px;color:'+((ch.best_pnl_usd||0)>=0?'var(--green)':'var(--red)')+'">best '+fmtUsd(Math.round(ch.best_pnl_usd||0))+'</span></div>'
               +(open?g.rs.map(_rowOf).join(''):'')
               +'</div>';}).join('');
         }else pickBody=_plist.map(_rowOf).join('');
-        const stratOpts='<option value="">all strategies</option>'+_strats.map(s=>'<option value="'+s.replace(/"/g,'')+'"'+(s===_cf?' selected':'')+'>'+s+'</option>').join('');
+        const stratOpts='<option value="">all strategies</option>'+_strats.map(s=>'<option value="'+s.replace(/"/g,'')+'"'+(s===_cf?' selected':'')+'>'+window.famShow(s)+'</option>').join('');
         const _grpBtn='<button data-cmpgroupbtn title="'+(_cg?'grouped by strategy — click for the flat list':'flat list — click to group by strategy')+'" style="height:21px;padding:0 8px;font-size:9px;border-radius:7px;border:1px solid '+(_cg?'color-mix(in srgb,var(--text4) 55%,var(--border))':'var(--border)')+';background:'+(_cg?'var(--bg2)':'var(--bg1)')+';color:'+(_cg?'var(--text)':'var(--text4)')+';cursor:pointer;font-variant-emoji:text">▦ GROUP</button>';
         const _bestBtn='<button data-cmpbestofeach title="select the best run of every strategy (up to 8)" style="height:21px;padding:0 8px;font-size:9px;border-radius:7px;border:1px solid var(--border);background:var(--bg1);color:var(--text4);cursor:pointer">★ best of each</button>';
         // ── quick comparison TABS (owner): several live comparisons side-by-side with NO
@@ -51121,10 +51139,10 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
                 //   which strategy a row is was the part being cut off. The name never shrinks - the fit pass never makes this
                 //   column narrower than it (data-restrat) - and the configuration type after it is what gives way, with an
                 //   ellipsis, when the column is narrow. The mark's shape still says the type and the hover gives both whole.
-                const sn=(isCfg||rw._cfgRun)?String(rw._strat||'UNTAGGED'):_reFamOf(st,rw);   // (sweep 12-15) a picked run with no configuration records is retagged fam RAW: its strategy is in _strat (book #463 read 'RAW')
+                const sn=(isCfg||rw._cfgRun)?String(rw._strat||'UNTAGGED'):_reFamOf(st,rw),mx=sn==='BOOK'?window.mixRow(rw):null,sh=mx?mx.t:sn,plain=fam==='RAW';   // (sweep 12-15) a picked run with no configuration records is retagged fam RAW: its strategy is in _strat (book #463 read 'RAW')
                 return '<div style="display:flex;align-items:center;min-width:0">'+mark
-                  +'<span data-restrat title="'+_reEsc('Strategy family: '+sn+'. Configuration type: '+fam+'.')+'" style="flex:none;white-space:nowrap;color:'+fc+';font-weight:700;cursor:help">'+_reEsc(sn)+'</span> '
-                  +(once?'':'<span data-retype title="'+_reEsc('Configuration type: '+fam+'. Strategy family: '+sn+'.')+'" style="min-width:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:4px;color:'+fc+';opacity:.8;font-size:7px;font-weight:600;cursor:help">'+_reEsc(fam)+'</span>')+'</div>';})(),'left',_reStickyCss('FAMILY',1)+_reStickyBg(bg))
+                  +'<span data-restrat title="'+_reEsc(mx?mx.h:('Strategy family: '+sn+(plain?'.':'. Configuration type: '+fam+'.')))+'" style="flex:none;white-space:nowrap;color:'+fc+';font-weight:700;cursor:help">'+_reEsc(sh)+'</span> '
+                  +((once||plain)?'':'<span data-retype title="'+_reEsc('Configuration type: '+fam+'. Strategy family: '+sh+'.')+'" style="min-width:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:4px;color:'+fc+';opacity:.8;font-size:7px;font-weight:600;cursor:help">'+_reEsc(fam)+'</span>')+'</div>';})(),'left',_reStickyCss('FAMILY',1)+_reStickyBg(bg))
             +td(runCell,'left',_reStickyCss('RUN',1)+_reStickyBg(bg))
             +((_reDateUp&&_reXtra.date)?td('<span style="color:var(--text4);font-size:8px;white-space:nowrap">'+dCell+'</span>','left'):'')
             // the ratio block, in the 1E ALL table order: MAR SHARPE SORTINO PF WIN % EV R
@@ -51547,7 +51565,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             const pts2=[];rw.v.forEach(function(v,i){if(v==null||!isFinite(v))return;
               const q=pt(i,v);pts2.push(q[0].toFixed(1)+','+q[1].toFixed(1));});
             let tip=((rw.r.n!=null)?('row '+rw.r.n+' - '):'')+_famText(_reLblOf(rw.st,rw.r)).replace(/"/g,'')
-              +' ('+_famText(_reFamOf(rw.st,rw.r))+')';
+              +' ('+_famText(window.famShow(_reFamOf(rw.st,rw.r)))+')';
             rw.v.forEach(function(v,i){if(v!=null&&isFinite(v))tip+=String.fromCharCode(10)+AX[i].t+'  '+AX[i].f(v);});
             const miss=rw.v.map(function(v,i){return (v==null||!isFinite(v))?AX[i].t:null;}).filter(Boolean);
             if(miss.length)tip+=String.fromCharCode(10)+'not recorded: '+miss.join(', ');
@@ -51630,7 +51648,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
               cur.push(ax(i).toFixed(1)+','+py(i,v).toFixed(1));});
             if(cur.length>1)segs.push(cur);
             const miss=rw.v.map(function(v,i){return (v==null||!isFinite(v))?AX[i].t:null;}).filter(Boolean);
-            let tip=((rw.r.n!=null)?('row '+rw.r.n+' - '):'')+_famText(_reLblOf(rw.st,rw.r)).replace(/"/g,'')+' ('+_famText(_reFamOf(rw.st,rw.r))+')';
+            let tip=((rw.r.n!=null)?('row '+rw.r.n+' - '):'')+_famText(_reLblOf(rw.st,rw.r)).replace(/"/g,'')+' ('+_famText(window.famShow(_reFamOf(rw.st,rw.r)))+')';
             rw.v.forEach(function(v,i){if(v!=null&&isFinite(v))tip+=String.fromCharCode(10)+AX[i].t+'  '+AX[i].f(v);});
             if(miss.length)tip+=String.fromCharCode(10)+'not recorded: '+miss.join(', ');
             tip+=String.fromCharCode(10)+((rw.src==='el')?('source: EDGELOG Auto-Validate run #'+rw.r.runs.map(x=>runShown(x)).join(', #')):((rw.src==='cfg')?('source: a '+String(rw.r._tab||'')+' configuration INSIDE a run - optimize window only, no lockbox has judged it, and it is one of the top few the search returned'):'source: local .py sweep - never persisted as a run, so there is no run number and no report'));
@@ -52417,7 +52435,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                     if(_reByStrat){
                       const stratGrp='<span style="display:inline-flex;gap:11px;flex-wrap:wrap;font-size:8px;color:var(--text4)">'
                         +_reCfgStrats.map(function(s){return '<span style="display:inline-flex;align-items:center;gap:4px">'
-                          +'<span style="width:8px;height:8px;border-radius:50%;background:'+_reStratCol(s)+'"></span>'+_reEsc(s)+'</span>';}).join('')+'</span>';
+                          +'<span style="width:8px;height:8px;border-radius:50%;background:'+_reStratCol(s)+'"></span>'+_reEsc(window.famShow(s))+'</span>';}).join('')+'</span>';
                       return '<span style="font-size:7px;font-weight:700;letter-spacing:.4px;color:var(--text5)">COLOUR = STRATEGY</span>'+stratGrp
                         +'<span style="font-size:7px;font-weight:700;letter-spacing:.4px;color:var(--text5);margin-left:8px"'+(_c2Exp?' class="rx-kb"':'')+'>SHAPE = CONFIG TYPE</span>'+typeGrp
                         +'<span title="the blue ring still marks the configuration this run CROWNED or CHOSE" style="cursor:help">\u24d8'+(_c2Exp?'':' colour = strategy, shape = 1E config type')+'</span>';
@@ -53046,14 +53064,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               const stg=(function(x){const t=String(x||'').trim();const k=['IS','preWF','WF','preLB','LB','full','forward']
                 .filter(function(g){return g.toLowerCase()===t.toLowerCase();})[0];return k||t;})(d.stage);
               const f=_recF[stg]||null;
-              const nm=window.recName(d.strategy||d.family||'a lane run',_fileNm);
+              const _rf=window.recFam(d),nm0=window.recName(d.strategy||d.family||'a lane run',_fileNm),nm=_rf==='BOOK'?'MIX '+window.plainBook(nm0).replace(/^(?:BOOK|MIX)\b[: ]*/i,'').replace(/\s*\bBOOK\b/g,'').trim():nm0;
               const row={n:i+1,
                 // A RUN ID IS A LABEL HERE, not always a number: 109 of the real records carry a lane's
                 //   own string id (e.g. "#427|IS|e-427-cbu-q-2-crown-pm-l"), and testing isFinite dropped
                 //   every one of them out of the row name.
                 name:nm+' \u00b7 '+(stg||'stage not recorded')
                   +((d.run_id!=null&&String(d.run_id).trim())?(' \u00b7 run '+runText(String(d.run_id).trim().replace(/^#?/,'#').slice(0,28))):''),
-                fam:window.recFam(d),tone:'ref',
+                fam:_rf,tone:'ref',
                 read:stop?('Stopped before figures: '+runText(stop)):(((String(d.where||'')+' '+stg).trim().toUpperCase())||'LANE RECORD'),_stop:stop?runText(stop):'',
                 what:runText(d.note||'')||(stop?'The test ended at this check. Nothing was calculated past it.':'')||'A run recorded by its own lane, not an Auto-Validate run.',
                 disc:String(d.timestamp||'').slice(0,10),
@@ -53842,7 +53860,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _reCfgStrats=(()=>{const o=[];_reItems.forEach(it=>{if(it.r&&it.r._cfg&&it.r._strat&&o.indexOf(it.r._strat)<0)o.push(it.r._strat);});return o;})();
         const _reByStrat=_reShowCfg&&_reCfgStrats.length>1;
         const _reFamTag=(st,rw)=>(_reFamsOn.length>1)
-          ?('<span title="'+_reEsc('This row is a '+_reFamOf(st,rw)+' variant. More than one strategy is on the board, so every row says which one it belongs to.')+'" style="font-size:7px;font-weight:700;letter-spacing:.5px;padding:1px 4px;border-radius:4px;margin-left:5px;color:var(--text4);border:1px solid var(--border);cursor:help">'+_reEsc(_reFamOf(st,rw))+'</span>'):'';
+          ?('<span title="'+_reEsc('This row is a '+window.famShow(_reFamOf(st,rw))+' variant. More than one strategy is on the board, so every row says which one it belongs to.')+'" style="font-size:7px;font-weight:700;letter-spacing:.5px;padding:1px 4px;border-radius:4px;margin-left:5px;color:var(--text4);border:1px solid var(--border);cursor:help">'+_reEsc(window.famShow(_reFamOf(st,rw)))+'</span>'):'';
         // Which study tables are open. Closed is the default, because sixteen open tables were
         //   most of the page length and the chart is what the board is for. The set is
         //   remembered. One exception, and it is the obvious one: when the filters have left
@@ -54232,7 +54250,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             //   for a table of 753 rows spanning seven families.
             '<span style="font-size:8px;color:var(--text5)">'+_reEsc((function(){
                 const f=[];rows.forEach(function(r){const k=_reFamOf(st,r);if(f.indexOf(k)<0)f.push(k);});
-                return (f.length===1)?f[0]:(f.length+' families');})())+' \u00b7 '+rows.length+'/'+all.length+(filtOut||outSc.length?' \u00b7 filtered':'')+'</span>'
+                return (f.length===1)?window.famShow(f[0]):(f.length+' families');})())+' \u00b7 '+rows.length+'/'+all.length+(filtOut||outSc.length?' \u00b7 filtered':'')+'</span>'
             +'<span style="margin-left:auto;font-size:8px;color:var(--text5)">'+_reEsc(st.disc||'')+'</span></div>'
             +'<div data-rebody="'+_reEsc(st.key)+'"'+(_lazy?' data-relazy="1"':'')+' style="'+(open?'':'display:none;')+'padding:0 0 11px">'
             +'<div style="font-size:9px;color:var(--text4);line-height:1.6;margin:0 0 7px;max-width:960px">'+_reEsc(st.sub)+'</div>'
@@ -54714,7 +54732,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 ?('every strategy is on: click to turn them ALL OFF (an empty board - then pick the strategies you want). ')
                 :('click to turn EVERY strategy on: all '+_reFamAll+' rows on this chip. '))
               +'Click one strategy to add or drop just that one; shift-click one to keep just that one. The month, the study and the range stay exactly as they are',_TONE.samp)
-            +(Object.keys(_reFamCnt).length?Object.keys(_reFamCnt).sort():_reOpts.fam).map(v=>_reBtn('data-refam="'+_reEsc(v)+'"',_reEsc(v)+' \u00b7 '+(_reFamCnt[v]||0)+(_reShowCfg?' runs':''),!_reFamNone&&(!_reFamPick.length||_reFamPick.indexOf(v)>=0),
+            +(Object.keys(_reFamCnt).length?Object.keys(_reFamCnt).sort():_reOpts.fam).map(v=>_reBtn('data-refam="'+_reEsc(v)+'"',_reEsc(window.famShow(v))+' \u00b7 '+(_reFamCnt[v]||0)+(_reShowCfg?' runs':''),!_reFamNone&&(!_reFamPick.length||_reFamPick.indexOf(v)>=0),
               // sweep 7 #3: the hover says what the CLICK does. From ALL a click drops this one and keeps the rest;
               //   a ticked chip unticks; an unticked one is added. Shift-click is always 'just this one'.
               (_reFamNone?('add '+_reEsc(v)+' to the pick')
@@ -56137,7 +56155,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const _stLa=b.la?'<span title="'+RB_ORB_LA_TIP.replace(/"/g,'&quot;')+'" style="margin-left:6px;font-size:8px;font-weight:600;padding:1px 6px;border-radius:999px;border:1px solid var(--yellow);color:var(--yellow);opacity:.85;cursor:help">⚠ ORB leg</span>':'';
           const _stRs=b.rs?'<span title="'+RB_RTH_TIP.replace(/"/g,'&quot;')+'" style="margin-left:6px;font-size:8px;font-weight:600;padding:1px 6px;border-radius:999px;border:1px solid var(--yellow);color:var(--yellow);opacity:.85;cursor:help">⚠ RTH stop</span>':'';
           return '<tr>'+td('<span style="color:var(--text5)">'+(i+1)+'</span>','left')
-            +td('<div style="white-space:normal;width:min(560px,62vw)"><b style="color:var(--text)">'+runText(b.st)+'</b>'+_stLa+_stRs+'<div style="font-size:8.5px;color:var(--text5)">'+b.md+'</div></div>','left')
+            +td('<div style="white-space:normal;width:min(560px,62vw)"><b style="color:var(--text)">'+runText(b.st).replace(/^BOOK: /,'MIX ')+'</b>'+_stLa+_stRs+'<div style="font-size:8.5px;color:var(--text5)">'+b.md+'</div></div>','left')
             +td('<div style="white-space:normal;width:190px;color:var(--text3);font-size:11px">'+runText(b.vr)+'</div>','left')
             +td('<span style="color:'+(s.net>=0?'var(--green)':'var(--red)')+'">'+_rbF(s.net)+'</span>')
             +td(s.pf.toFixed(2))+td(_rbF(s.dd))+td('<b>'+s.mar.toFixed(2)+'</b>')
@@ -56145,7 +56163,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _rbNote='<div style="font-size:8.5px;color:var(--text5);line-height:1.9;margin-top:9px">'
           +'<b style="color:var(--text4)">LIVE RUN rows (green ▸)</b> — a real book job your PC ran: every leg replayed over one window with frozen params, all trades pooled, scored as one strategy. Click the row for its run report.<br>'
           +'<b style="color:var(--text4)">The plain rows below them</b> — the older offline figures, computed by a script and pasted in. They stay until a real book run replaces each one. Same SAMPLE and RANK BY picks apply to both.<br>'
-          +'<b style="color:var(--text4)">STRATEGY</b> — BOOK means two or more strategies traded side by side in one account, 1 contract each; the VERSION column says what is different about that book. A row without BOOK is a single strategy on its own.<br>'
+          +'<b style="color:var(--text4)">STRATEGY</b> — MIX means two or more strategies traded side by side in one account, 1 contract each; the VERSION column says what is different about that book. A row without MIX is a single strategy on its own.<br>'
           +'<b style="color:var(--text4)">NET ÷ DD</b> = net divided by the worst drawdown of that sample. <b style="color:var(--text4)">SLICES</b> = the history cut into 8 equal stretches, how many were profitable - not walk-forward, which a book never runs. MAX DD is shown positive.<br>'
           +'Window 2010-06-07 to 2026-06-30 · NQ · costs in · trades counted on exit date.</div>';
         // ── v71.35 (owner: "yes do the book job type"): REAL book runs. A book is now an ordinary
@@ -56179,7 +56197,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const _st=(_rbS==='wf')?null:((_rbS==='lb')?bk.lockbox:((_rbS==='is')?bk.pre_lockbox:bk.whole));
           const s=_st?{net:(+_st.total_pnl||0),pf:(+_st.profit_factor||0),
                        dd:Math.abs(+_st.max_drawdown||0),n:(+_st.num_trades||0)}:null;
-          if(!s)return '<tr><td colspan="10" style="padding:8px 9px;color:var(--text5);font-size:9px">BOOK #'+runShown(r.id)+' — no '+_rbS.toUpperCase()+' stretch recorded</td></tr>';
+          if(!s)return '<tr><td colspan="10" style="padding:8px 9px;color:var(--text5);font-size:9px">MIX #'+runShown(r.id)+' — no '+_rbS.toUpperCase()+' stretch recorded</td></tr>';
           const legs=(bk.legs||[]).map(l=>String(l.strategy||'').replace(/\.py$/,'')).join(' + ');
           // v73.649 - WHO PAID FOR THIS BOOK'S WORST STRETCH. A book bar used to read "whole-run
           //   drawdown within X percent of the adopted book", and that clause cannot fail on a leg
@@ -57108,7 +57126,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               const _st=(_bkK==='lb')?bk.lockbox:((_bkK==='is')?bk.pre_lockbox:bk.whole);
               const s=_st?{net:(+_st.total_pnl||0),pf:(+_st.profit_factor||0),
                            dd:Math.abs(+_st.max_drawdown||0),n:(+_st.num_trades||0)}:null;
-              if(!s)return '<tr><td colspan="10" style="padding:8px 9px;color:var(--text5);font-size:9px">BOOK #'+runShown(r.id)+' \u2014 no '+_bkKNm+' stretch recorded</td></tr>';
+              if(!s)return '<tr><td colspan="10" style="padding:8px 9px;color:var(--text5);font-size:9px">MIX #'+runShown(r.id)+' \u2014 no '+_bkKNm+' stretch recorded</td></tr>';
               const legs=(bk.legs||[]).map(l=>String(l.strategy||'').replace(/\.py$/,'')).join(' + ');
               // WHO PAID FOR THIS BOOK WORST STRETCH. A drawdown clause cannot fail on a leg
               //   that took no trades in the one stretch which SETS that drawdown, so the row
@@ -57168,7 +57186,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               const _stLa=b.la?'<span title="'+_reEscC2(RB_ORB_LA_TIP)+'" style="margin-left:6px;font-size:8px;font-weight:600;padding:1px 6px;border-radius:999px;border:1px solid var(--yellow);color:var(--yellow);opacity:.85;cursor:help">\u26a0 ORB leg</span>':'';
               const _stRs=b.rs?'<span title="'+_reEscC2(RB_RTH_TIP)+'" style="margin-left:6px;font-size:8px;font-weight:600;padding:1px 6px;border-radius:999px;border:1px solid var(--yellow);color:var(--yellow);opacity:.85;cursor:help">\u26a0 RTH stop</span>':'';
               return '<tr>'+_bkTd('<span style="color:var(--text5)">'+(i+1)+'</span>','left')
-                +_bkTd('<div style="white-space:normal;width:min(560px,62vw)"><b style="color:var(--text)">'+_reEscC2(runText(b.st))+'</b>'+_stLa+_stRs+'<div style="font-size:8.5px;color:var(--text5)">'+_reEscC2(b.md)+'</div></div>','left')
+                +_bkTd('<div style="white-space:normal;width:min(560px,62vw)"><b style="color:var(--text)">'+_reEscC2(runText(b.st).replace(/^BOOK: /,'MIX '))+'</b>'+_stLa+_stRs+'<div style="font-size:8.5px;color:var(--text5)">'+_reEscC2(b.md)+'</div></div>','left')
                 +_bkTd('<div style="white-space:normal;width:190px;color:var(--text3);font-size:11px">'+_reEscC2(runText(b.vr))+'</div>','left')
                 +_bkTd('<span style="color:'+((s.net>=0)?'var(--green)':'var(--red)')+'">'+_bkF(s.net)+'</span>')
                 +_bkTd(s.pf.toFixed(2))
@@ -57180,7 +57198,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             const _bkNote='<div style="font-size:8.5px;color:var(--text5);line-height:1.9;margin-top:9px">'
               +'<b style="color:var(--text4)">LIVE RUN rows (green ▸)</b> — a real book job your PC ran: every leg replayed over one window with frozen params, all trades pooled, scored as one strategy. Click the row for its run report.<br>'
               +'<b style="color:var(--text4)">The plain rows below them</b> — the older offline figures, computed by a script and pasted in. They stay until a real book run replaces each one. The STAGE pick above drives both. The number in the first column is the row order these were pasted in, not a ranking.<br>'
-              +'<b style="color:var(--text4)">STRATEGY</b> — BOOK means two or more strategies traded side by side in one account, 1 contract each; the VERSION column says what is different about that book. A row without BOOK is a single strategy on its own.<br>'
+              +'<b style="color:var(--text4)">STRATEGY</b> — MIX means two or more strategies traded side by side in one account, 1 contract each; the VERSION column says what is different about that book. A row without MIX is a single strategy on its own.<br>'
               +'<b style="color:var(--text4)">NET ÷ DD</b> = net divided by the worst drawdown of that sample. <b style="color:var(--text4)">SLICES</b> = the history cut into 8 equal stretches, how many were profitable - not walk-forward, which a book never runs. MAX DD is shown positive.<br>'
               +'Window 2010-06-07 to 2026-06-30 · NQ · costs in · trades counted on exit date.</div>';
             // THE LAUNCHER LIVES HERE. It queues a real job on your PC, so it says so before
@@ -57612,8 +57630,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const eq=(ch.equity&&Array.isArray(ch.equity.cum)&&ch.equity.cum.length>2)?ch.equity.cum:null;
           return '<div class="c2-row c2-lbr" data-c2fam="'+encodeURIComponent(f.k)+'">'
             +'<span class="c2-chev">'+(open?'\u25be':'\u25b8')+'</span>'
-            +'<div><div class="c2-nm"><span style="color:var(--text5);font-weight:500;width:16px">'+(i+1)+'</span>'+((f.k==='BOOKS')?'<span style="font-weight:600;letter-spacing:.04em">BOOKS</span>':(((typeof _canonFam==='function')&&_canonFam(ch.strategy))?((typeof stratTag==='function')?stratTag(ch.strategy):_reEscC2(f.k)):_reEscC2(f.k)))+_c2Pill(vv)+_c2Drift(ch)+_c2ShortPill(ch)+_c2ThinPill(ch,S)+_c2MarkTags(ch)+((_c2SinkTier(ch)>0)?('<span class="c2-pill" style="color:var(--text4);border-color:var(--border)" title="'+_reEscC2('This row sorts LAST whatever its figure: its champion is '+((_c2SinkTier(ch)===2)?'VOID':'a PRE-FIX TTM run (made before the TTM fix)')+', so its numbers are shown but never ranked.')+'">sorted last</span>'):'')+(eq?_c2Spark(eq,64,18):'')+'</div>'
-            +'<div class="c2-who">'+(ch.starred?'<span title="you starred this run">\u2605 your crown #':'<span title="'+_reEscC2('No run in this family is starred, so this is only the top '+((f.k==='BOOKS')?'book on pre-lockbox net over drawdown':'robustness score')+'. Star the run you actually trade in Past Runs and it takes this place.')+'" style="cursor:help">top pick, no \u2605 crown #')+runShown(ch)+'</span>'+((f.k==='BOOKS')?((function(){const _bn=window.bookTitle(ch).replace(/^BOOK: /,'');return ' <span title="'+_reEscC2(_bn)+'">'+_reEscC2(window.bookCut(ch,48))+'</span> ·';})()):'')+' of '+f.runs.length+' run'+(f.runs.length===1?'':'s')+(S&&S.zeroTr?' \u00b7 no '+_c2StageNm+' trades':(S&&S.net!=null?' \u00b7 '+_c2StageNm+' '+(S.net<0?'-$':'$')+Math.round(Math.abs(S.net)).toLocaleString()+_c2LbWarmTag(ch,S):''))+'</div></div>'
+            +'<div><div class="c2-nm"><span style="color:var(--text5);font-weight:500;width:16px">'+(i+1)+'</span>'+((f.k==='BOOKS')?'<span style="font-weight:600;letter-spacing:.04em">MIX</span>':(((typeof _canonFam==='function')&&_canonFam(ch.strategy))?((typeof stratTag==='function')?stratTag(ch.strategy):_reEscC2(f.k)):_reEscC2(f.k)))+_c2Pill(vv)+_c2Drift(ch)+_c2ShortPill(ch)+_c2ThinPill(ch,S)+_c2MarkTags(ch)+((_c2SinkTier(ch)>0)?('<span class="c2-pill" style="color:var(--text4);border-color:var(--border)" title="'+_reEscC2('This row sorts LAST whatever its figure: its champion is '+((_c2SinkTier(ch)===2)?'VOID':'a PRE-FIX TTM run (made before the TTM fix)')+', so its numbers are shown but never ranked.')+'">sorted last</span>'):'')+(eq?_c2Spark(eq,64,18):'')+'</div>'
+            +'<div class="c2-who">'+(ch.starred?'<span title="you starred this run">\u2605 your crown #':'<span title="'+_reEscC2('No run in this family is starred, so this is only the top '+((f.k==='BOOKS')?'book on pre-lockbox net over drawdown':'robustness score')+'. Star the run you actually trade in Past Runs and it takes this place.')+'" style="cursor:help">top pick, no \u2605 crown #')+runShown(ch)+'</span>'+((f.k==='BOOKS')?((function(){const _bn=window.mixTip(ch);return ' <span title="'+_reEscC2(_bn)+'">'+_reEscC2(window.bookCut(ch,48))+'</span> ·';})()):'')+' of '+f.runs.length+' run'+(f.runs.length===1?'':'s')+(S&&S.zeroTr?' \u00b7 no '+_c2StageNm+' trades':(S&&S.net!=null?' \u00b7 '+_c2StageNm+' '+(S.net<0?'-$':'$')+Math.round(Math.abs(S.net)).toLocaleString()+_c2LbWarmTag(ch,S):''))+'</div></div>'
             +_lbCell(ch)
             +'<span class="c2-chev">'+(open?'':'\u203a')+'</span></div>'
             +(open?f.runs.map((r,j)=>_c2RunRow(r,!!r.starred)).join(''):'');}).join('');
@@ -57682,7 +57700,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             return '<tr data-rankgrp="'+encodeURIComponent(g.k)+'" style="cursor:pointer;background:color-mix(in srgb,var(--border) 18%,transparent)"><td colspan="11" style="padding:6px 8px">'
               +'<div style="display:flex;align-items:center;gap:10px;font-size:var(--fsxs);white-space:nowrap;overflow:hidden">'
               +'<span style="flex:0 0 11px;color:var(--text3)">'+(open?'▾':'▸')+'</span>'
-              +'<span style="flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:700">'+'<span style="color:'+stratInfo(window.runStrat(ch.r)).color+'">'+g.k+'</span>'+'</span>'
+              +'<span style="flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:700">'+'<span style="color:'+stratInfo(window.runStrat(ch.r)).color+'">'+window.famShow(g.k)+'</span>'+'</span>'
               +'<span style="flex:0 0 auto;font-size:8px;color:var(--text5)">'+g.xs.length+' run'+(g.xs.length===1?'':'s')+'</span>'
               +(vv?'<span style="flex:0 0 auto;font-size:8px;font-weight:700;color:'+(vv==='PASS'?'var(--green)':vv==='WEAK'?'var(--yellow)':'var(--red)')+'">'+vv+'</span>':'')
               +'<span style="margin-left:auto;flex:0 0 auto;font-size:9px;color:var(--text5)">best score <b style="color:'+col+'">'+ch.s+'</b> · net <b style="color:'+((ch.r.best_pnl_usd||0)>=0?'var(--green)':'var(--red)')+'">'+fmtUsd(ch.r.best_pnl_usd||0)+'</b> · rank #'+(g.xs[0].gi+1)+'</span>'
@@ -64489,7 +64507,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _ctlOn=';background:var(--bg2);color:var(--text);border-color:color-mix(in srgb,var(--text4) 55%,var(--border))';
         const _famsMore=_famsAll.filter(f=>window.miscName(f)&&famNum(f)>=24);   // the families named 12-27 share one list: 24 more buttons would fill the screen
         const _famChipsFam=_famsAll.length>1?('<span style="display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap">'+_famsAll.filter(f=>_famsMore.indexOf(f)<0).map(f=>{const on=fFam===f;const col=stratColor(f);
-          return '<span data-rffam="'+f+'" title="'+(on?'click to show ALL families':'show only '+f+' runs')+'" style="'+_ctlUni+';font-weight:700;'+(on?('border-color:'+col+';color:'+col+';background:color-mix(in srgb,'+col+' 14%,transparent);'):'')+'">'+(famNum(f)!=null?famNum(f)+' · ':'')+f+'</span>';}).join('')
+          return '<span data-rffam="'+f+'" title="'+(on?'click to show ALL families':'show only '+window.famShow(f)+' runs')+'" style="'+_ctlUni+';font-weight:700;'+(on?('border-color:'+col+';color:'+col+';background:color-mix(in srgb,'+col+' 14%,transparent);'):'')+'">'+(famNum(f)!=null?famNum(f)+' · ':'')+window.famShow(f)+'</span>';}).join('')
           +(_famsMore.length?('<select data-prfam title="more families" style="'+_ctlUni+';width:auto;max-width:170px'+(_famsMore.indexOf(fFam)>=0?_ctlOn:'')+'"><option value="">more families</option>'+_famsMore.map(f=>'<option value="'+f+'"'+(fFam===f?' selected':'')+'>'+famNum(f)+' · '+f+'</option>').join('')+'</select>'):'')+'</span>'):'';
         const _champChip='<span data-rfchamp title="'+(fChamp?'click to show ALL runs':'show only the CHAMPION of each family - its starred run; otherwise its highest robustness score (a book: its pre-lockbox net over drawdown). A run labelled KNOB TEST loses to every other run in its family unless it is starred.')+'" style="'+_ctlUni+';font-weight:800;'+(fChamp?'border-color:var(--text);color:var(--bg);background:var(--text);':'')+'">&#9733; CHAMPIONS'+(fChamp?' ON':'')+'</span>'+(fChamp?'<span style="font-size:9px;color:var(--text3)">champions only - '+sorted.length+' of '+allRuns.length+' runs - click to show all</span>':'');
         const _famChips=_champChip+_famChipsFam;
@@ -64641,7 +64659,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _flatRow0=(r,_pinned)=>{const on=String(r.id)===String(d.id);const T=_T(r);const pnl=T.net||0;const sc=scoreRun(r);const vd=r.validate?r.validate.verdict:'';const dd=T.dd||0;const shp=T.sharpe;const wf=_wfHeld(r);const src=r.source_name||r.data_source||'';const ik=window.runMarket(r);
           return '<tr class="arow" data-run="'+r.id+'"'+(_pinned?(' data-rfpin="1" title="'+_pinTip+'"'):'')+' style="cursor:pointer;'+(on?'background:var(--bg1)':'')+(_pinned?';box-shadow:inset 0 -2px 0 var(--border)':'')+'">'
             +'<td class="prstar"><span data-star="'+r.id+'" title="star" style="cursor:pointer;color:'+(r.starred?'var(--yellow)':'var(--text5)')+'">'+(r.starred?'★':'☆')+'</span></td>'
-            +'<td style="text-align:right;color:var(--text3);font-variant-numeric:tabular-nums;white-space:nowrap">'+window._runLbl(r)+(window._avKind(r)?'<span style="font-size:8px;color:var(--text5)"> '+(window._avSib(r)?'AV1\u00b7AV2':window._avKind(r))+'</span>':'')+(window.runFamId(r,1)?'<div title="family run id — chronological within '+r.famKey+', stable (never renumbers)" style="margin-top:1px;font-size:7.5px;color:var(--text4);font-weight:700;letter-spacing:.2px">'+r.famKey+'-'+r.famSeq+'</div>':'')+'</td>'
+            +'<td style="text-align:right;color:var(--text3);font-variant-numeric:tabular-nums;white-space:nowrap">'+window._runLbl(r)+(window._avKind(r)?'<span style="font-size:8px;color:var(--text5)"> '+(window._avSib(r)?'AV1\u00b7AV2':window._avKind(r))+'</span>':'')+(window.runFamId(r,1)?'<div title="family run id — chronological within '+window.famShow(r.famKey)+', stable (never renumbers)" style="margin-top:1px;font-size:7.5px;color:var(--text4);font-weight:700;letter-spacing:.2px">'+window.famShow(r.famKey)+'-'+r.famSeq+'</div>':'')+'</td>'
             +'<td style="font-size:var(--fsxs);color:var(--text5);white-space:nowrap">'+_dtmini(r.timestamp)+'</td>'
             +'<td style="white-space:nowrap">'+(_pinned?_pinMark.trim()+' ':'')+runTag(r)+(r.starred?' <span title="starred - pinned to the top as the crowned baseline" style="font-size:8px;font-weight:700;padding:1px 6px;border-radius:999px;border:1px solid var(--yellow);color:var(--yellow)">★ BASELINE</span>':'')+_pin1Chip(r,false)+(r._bookUnitFix?(' '+_bookFixChip(r)):'')+'</td>'
             +'<td style="text-align:right;font-variant-numeric:tabular-nums;color:var(--text2)" title="total trades in this run">'+(T.trades!=null&&isFinite(+T.trades)?(+T.trades).toLocaleString():'\u2014')+'</td>'
@@ -64680,7 +64698,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const ks=[],ln=[];
           const refuse=(f)=>allRuns.filter(r=>(fArch||!r.archived)&&f(r)).length;
           const say=(k,txt,f)=>{ks.push(k);const n=refuse(f);ln.push(txt+(n?(' - turns away '+n+' of them on its own'):''));};
-          if(fFam)say('rfFam','the '+_c2TagEsc(fFam)+' family',r=>_canonFam(_fileOf(r))!==fFam);
+          if(fFam)say('rfFam','the '+_c2TagEsc(window.famShow(fFam))+' family',r=>_canonFam(_fileOf(r))!==fFam);
           if(fStratSet.size)say('rfStrat','the strategy pick',r=>!fStratSet.has(_fileOf(r)));
           if(fInst)say('rfInst','market '+_c2TagEsc(fInst),r=>!_instIs(r));
           if(fTf)say('rfTf','timeframe '+_c2TagEsc(fTf),r=>String(r.timeframe||'').trim()!==fTf);
@@ -64809,9 +64827,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _rlRow=(r,pin)=>{const on=String(r.id)===String(d&&d.id),vd=String((r.validate&&r.validate.verdict)||'').toUpperCase(),i=stratInfo(window.runStrat(r)),nv=_rlNum(r);
           return '<div class="prr'+(on?' on':'')+'" data-run="'+_c2TagEsc(String(r.id))+'"'+(pin?' data-rfpin="1"':'')+' title="'+_c2TagEsc((vd||'no verdict')+(i.label?' · '+i.label:'')+(pin?' - opened from another screen; the filters above hide it':''))+'">'
             +'<span class="prd '+(vd==='PASS'?'ok':(vd==='WEAK'?'warn':(vd==='FAIL'?'bad':'')))+'"></span>'
-            +'<span class="prm"><span class="pr1"><b>'+_c2TagEsc(window._runLbl(r))+'</b>'+(window._avKind(r)?'<span style="font-size:9px;color:var(--text5)">'+(window._avSib(r)?'AV1·AV2':window._avKind(r))+'</span>':'')+'<span>'+_c2TagEsc(String(i.label||r.scope||''))+'</span>'
+            +'<span class="prm"><span class="pr1"><b>'+_c2TagEsc(window._runLbl(r))+'</b>'+(window._avKind(r)?'<span style="font-size:9px;color:var(--text5)">'+(window._avSib(r)?'AV1·AV2':window._avKind(r))+'</span>':'')+'<span'+(_c2IsBook(r)?' title="'+_c2TagEsc(window.mixTip(r))+'"':'')+'>'+_c2TagEsc(_c2IsBook(r)?window.bookTitle(r):String(i.label||r.scope||''))+'</span>'
             +'<span data-star="'+r.id+'" title="star" class="prs'+(r.starred?' on':'')+'">'+(r.starred?'★':'☆')+'</span></span>'
-            +'<span class="pr2">'+_c2TagEsc([_c2IsBook(r)?window.bookTitle(r):'',window.runMktTf(r),_rlDate(r.timestamp)].filter(Boolean).join(' · '))+'</span></span>'
+            +'<span class="pr2">'+_c2TagEsc([window.runMktTf(r),_rlDate(r.timestamp)].filter(Boolean).join(' · '))+'</span></span>'
             +'<span class="prn"><b class="'+nv[2]+'">'+nv[0]+'</b><small>'+nv[1]+'</small></span></div>';};
         const _rlSorts=[['id','Newest'],['wfroc','ROC at $30k'],['wfso','WF Sortino'],['wfddp','WF DD %'],['wfdd5','WF DD5'],['pnl','Net'],['score','Score']];
         const _rlCss='<style>'
@@ -64858,7 +64876,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           +'<div class="prh"><b>Runs</b><select data-prfig title="the figure shown on the right of each run" onchange="savePref(\'rlFig\',this.value);renderApp()">'+[['','Auto'],['roc','ROC $30k'],['net','Net $'],['so','Sortino'],['ddp','DD %'],['dd5','DD5']].map(o=>'<option value="'+o[0]+'"'+(_rlFig===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select><span>'+_rlAll.length+' of '+allRuns.length+'</span></div>'
           +'<div class="prf">'
             +'<label class="pri"><span style="color:var(--text4)">&#8981;</span><input data-rfq type="text" value="'+_rfQv+'" spellcheck="false" autocomplete="off" placeholder="Search run number, family or file" title="A run number is found even when it is not one of the runs loaded here. Any other text narrows by strategy, family, market, timeframe or mode. Esc clears it.">'+(APREF.rfQ?'<span data-rfqx title="clear the search" style="cursor:pointer;color:var(--text4)">&#10005;</span>':'')+'</label>'
-            +'<div class="prfr"><label class="pri"><select data-prfam title="family">'+'<option value="">All families</option>'+_famsAll.map(f=>'<option value="'+_c2TagEsc(f)+'"'+(fFam===f?' selected':'')+'>'+_c2TagEsc((famNum(f)!=null?famNum(f)+' · ':'')+f)+'</option>').join('')+'</select></label>'
+            +'<div class="prfr"><label class="pri"><select data-prfam title="family">'+'<option value="">All families</option>'+_famsAll.map(f=>'<option value="'+_c2TagEsc(f)+'"'+(fFam===f?' selected':'')+'>'+_c2TagEsc((famNum(f)!=null?famNum(f)+' · ':'')+window.famShow(f))+'</option>').join('')+'</select></label>'
             +'<label class="pri"><select data-prsort title="sort, best first">'+((_rlSorts.some(s=>s[0]===fSort)?'':'<option value="'+_c2TagEsc(fSort)+'" selected>'+_c2TagEsc(fSort)+'</option>'))+_rlSorts.map(s=>'<option value="'+s[0]+'"'+(fSort===s[0]?' selected':'')+'>'+s[1]+'</option>').join('')+'</select></label></div>'
             +'<div class="prseg">'+[['','All'],['PASS','Pass'],['WEAK','Weak'],['FAIL','Fail']].map(v=>'<span data-prver="'+v[0]+'" class="'+(_rlVer===v[0]?'on':'')+'">'+v[1]+'</span>').join('')+'</div>'
           +'</div>'
@@ -64951,7 +64969,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const mktLbl=g.mkts.length<=1?((g.mkts[0]||'')+((g.tfs.length===1&&g.tfs[0])?' '+g.tfs[0]:'')):(g.mkts.length+' markets');
           const head='<div data-grp="'+encodeURIComponent(g.k)+'" style="display:flex;align-items:center;gap:7px;cursor:pointer;white-space:nowrap;overflow:hidden">'
             +'<span style="flex:0 0 11px;font-size:12px;color:var(--text3)">'+(open?'▾':'▸')+'</span>'
-            +'<span style="flex:0 1 auto;min-width:52px;font-size:12px;font-weight:700;color:var(--text2);overflow:hidden;text-overflow:ellipsis">'+g.k+'</span>'
+            +'<span style="flex:0 1 auto;min-width:52px;font-size:12px;font-weight:700;color:var(--text2);overflow:hidden;text-overflow:ellipsis">'+window.famShow(g.k)+'</span>'
             +'<span style="flex:0 8 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:9px;color:var(--text5)">'+mktLbl+' · '+g.rs.length+'r'+(g.last?' · '+_gAgo(g.last):'')+'</span>'
             +'<span style="flex:0 0 auto">'+(_gVerChip(ch)||'<span style="font-size:9px;color:var(--text5)">#'+runShown(ch.id)+'</span>')+'</span>'
             +'<div style="display:flex;gap:8px;margin-left:auto;flex:0 0 auto;font-size:var(--fsxs)">'
@@ -66827,7 +66845,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             //   the headings wrap next, and only then does the text give way. A day is never cut
             //   and in ONE TABLE of candidates RUN is the only place that names the kind and the model, so there it is never cut either
             const _rOnce=!!t0.querySelector('[data-rename]');
-            const flo=(i,s)=>(nm[i]==='DATE')?Math.max(56,mnw[i]||0):((nm[i]==='RUN')?(s||_rOnce?fin[i]:110):((s&&nm[i]==='CONFIG')?240:((nm[i]==='FAMILY')?Math.max(56,_rOnce?(fmn||0)-9:Math.min(130,(fmn||0)-9)):56)));
+            const flo=(i,s)=>(nm[i]==='DATE')?Math.max(56,mnw[i]||0):((nm[i]==='RUN')?(s||_rOnce?fin[i]:110):((s&&nm[i]==='CONFIG')?240:((nm[i]==='FAMILY')?Math.max(56,_rOnce?(fmn||0)-9:Math.min(200,(fmn||0)-9)):56)));
             const lvl=[i=>txt(i)?flo(i,1):fin[i],
                        i=>txt(i)?fin[i]:Math.max(28,mnw[i]||0,mnh[i]||0),
                        i=>txt(i)?Math.min(fin[i],Math.max(flo(i,0),mnh[i]||0)):fin[i]];   // (board 409) no step below the heading any more: still too wide = the table scrolls sideways
@@ -68374,7 +68392,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           +'<div data-stratsort title="sort the run list A→Z by strategy" style="cursor:pointer;padding:6px 9px;font-size:var(--fsxs);border-radius:5px;color:'+(_curSort==='strat'?'var(--text)':'var(--text3)')+'">⇅ sort by strategy'+(_curSort==='strat'?' ▾':'')+'</div>'
           +'<div style="height:1px;background:var(--border);margin:4px 2px"></div>'
           +'<div style="font-size:8px;letter-spacing:1px;color:var(--text5);padding:2px 9px 4px">SHOW (click to toggle)</div>';
-        _h+=_stratsAll.map(f=>{const on=_fSet.has(f);const ci=stratInfo(f);const _lab=ci.fam==='BOOK'?window.plainBook(f).replace(/[<>&]/g,''):_famDisp(ci.label);
+        _h+=_stratsAll.map(f=>{const on=_fSet.has(f);const ci=stratInfo(f);const _mxr=ci.fam==='BOOK'?(runHistory||[]).find(x=>x.strategy===f&&x.book):null,_lab=_mxr?window.bookTitle(_mxr)+' '+window._runLbl(_mxr):ci.fam==='BOOK'?window.mixText(window.plainBook(f),40):_famDisp(ci.label);
           // the SEARCH key carries both spellings - the name the menu now shows AND the stored
           //   one it replaced - so typing either DIP or NQDIP still finds the row. Never shown.
           const _key=(_lab===ci.label?_lab:_lab+' '+ci.label);return '<div data-stratopt="'+String(f).replace(/"/g,'&quot;')+'" data-stratlabel="'+String(_key).replace(/"/g,'&quot;')+'" style="cursor:pointer;padding:5px 9px;border-radius:5px;font-size:var(--fsxs);white-space:nowrap;display:flex;align-items:center;gap:8px"><span style="width:12px;flex:0 0 auto;color:var(--green)">'+(on?'✓':'')+'</span><span style="width:8px;height:8px;border-radius:2px;flex:0 0 auto;background:'+ci.color+'"></span><span style="color:'+ci.color+';font-weight:600">'+_lab+'</span></div>';}).join('');
