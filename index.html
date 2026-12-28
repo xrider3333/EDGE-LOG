@@ -3083,7 +3083,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.38';
+const VERSION='99.39';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -9232,6 +9232,12 @@ function _xpHolds(){return _xpWait()&&_xpOn()&&!!document.querySelector('[data-r
 // EXPLORE stands with every run and these stars on it already: the starred list landing changes nothing there
 function _xpHasStars(sr){if(window._xpSt!=='used'||!_xpOn())return false;const m=new Map();[runHistory,window._oldRuns].forEach(L=>L.forEach(r=>m.set(String(r.id),r)));
   return (sr||[]).every(r=>{const o=m.get(String(r.id));return o?!!o.starred===!!r.starred:!!r.archived;});}   // an archived one is not listed
+// THE COUNT BESIDE ALL NEVER GOES BACK (board 407). The detailed list of 75 took the place of the light list of every run, so 447 rows left the board until the older
+//   runs were read. Until its details are there an older run stands on EXPLORE with what the index says of it, as it did a moment before; one that cannot be read goes
+function _oldRunsLight(arch){if(!window._elLocal)return [];const w=new Set(_oldRunsWant(arch).filter(id=>!window._oldRunsBad[id]));
+  return w.size?window._runsIdx.filter(r=>r&&w.has(String(r.id))):[];}
+// runs still to come: the index is not in, or a run stands there without its details
+function _oldRunsDue(arch){return !!(window._elLocal&&_runsUid&&(window._runsSlim||(!window._runsIdx&&!window._runsIndexOff)||window._oldRunsState==='loading'||_oldRunsLight(arch).length));}
 function _oldRunsExtra(base){const have=new Set((base||[]).filter(r=>r&&r.id!=null).map(r=>String(r.id)));return window._oldRuns.filter(r=>!have.has(String(r.id)));}
 // every run on the account is on EXPLORE: nothing is left to load, so its LOAD ALL has nothing to offer
 function _oldRunsAll(arch){return !!(!window._runsSlim&&(window._runsIdx||[]).length&&!_oldRunsWant(arch).length);}
@@ -44257,6 +44263,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   a run the owner made three weeks ago is on the board wherever the board reads from.
         .concat(((typeof _monRunsExtra==='function')?_monRunsExtra(runHistory):[]).filter(r=>!_reMonWin||_reMonWin.has(String((r&&r.timestamp)||'').slice(0,10)))) // w130 #95: drop the in-between month a span read returns
         .concat(_c2Exp?window._oldRuns:[])   // EXPLORE: every older run too (_oldRunsLoad)
+        .concat(_c2Exp?_oldRunsLight(!!APREF.rfArch):[])   // ...and those still being read, last: a detailed copy above wins
         .filter(function(r){const k=r&&String(r.id);if(!_c2Exp||!r)return true;if(this.has(k))return false;this.add(k);return true;},new Set())   // once each
         .filter(r=>r&&(!r.archived||!!APREF.rfArch))
         .sort((a,b)=>b.id-a.id);
@@ -54634,7 +54641,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _reFamSel=_reFamPick.length?_reFamPick.join(' + '):'';
         const _reFamAll=Object.keys(_reFamCnt).reduce((a,k)=>a+(_reFamCnt[k]||0),0);
         // (board 403) the count beside ALL stood at 1781 and then at 2228: the older runs came in after the first draw. Until everything is read it says so
-        const _reStill=_c2Exp&&(window._oldRunsState==='loading'||window._xpSt==='busy'||[_reRecSt,_reMonRunsSt].some(q=>q&&(q.state==='busy'||q.older==='busy')));
+        const _reStill=_c2Exp&&(_oldRunsDue(!!APREF.rfArch)||window._xpSt==='busy'||[_reRecSt,_reMonRunsSt].some(q=>q&&(q.state==='busy'||q.older==='busy')));
         const _reFamStudies=f=>RESEARCH_STUDIES.filter(st=>(st.rows||[]).some(r=>_reFamOf(st,r)===f)).length;
         const _reFamRail=_reCtl(4,'STRATEGY','the one control this board is built around: pick a strategy and the chart and every table below narrow to it together. The buttons TICK, so two strategies can share the chart - click NOISE and ENGU-Q and you get both, and each mark, hover and table row then says which family it belongs to. Untick everything and the whole board is shown. ALL puts it back to every strategy without touching the other filters.',
             // AN ALL BUTTON (owner 2026-10-20: "the oct chat sweeps strategy selector doesnt have an
