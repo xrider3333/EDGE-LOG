@@ -3086,7 +3086,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.09';
+const VERSION='99.10';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3106,7 +3106,8 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[
+const CHANGELOG=[{v:'99.10',date:'2026-12-27',notes:['COMPARE: feature board, RUNBOARD verdicts and hovers use the current run numbers and strategy names. The loaded-runs range names the real oldest run.','RUN PAGE: the borrowed-landscape link and the model table show plain names.']},
+
 {v:'99.09',date:'2026-12-27',notes:['LEDGERS and BOOKS: notes and hovers name every run with its side (#615 AV2), and no list number stands before a strategy name.','BOOKS: long titles wrap, so no title is cut and the figures are back in view.','NT8 PAPER on a phone: a gap between the time and the strategy name.']},
 {v:'99.06',date:'2026-12-27',notes:['EXPLORE, FEATURES and RUNBOARD: study write-ups, notes and hovers name strategies and runs as the rest of the site does, no file names.']},
  {v:'99.05',date:'2026-12-27',notes:['EXPLORE: a test that ended before its return and drawdown were worked out now has its own row, with dashes and the reason. It is left off the chart.','EXPLORE: a test uploaded late shows the next time the page opens, whatever its date.','EXPLORE: the last 23 chat tests without a family have one.']},
@@ -6908,7 +6909,8 @@ window.legText=function(t){let s=String(t==null?'':t);if(!s)return '';
   return window.plainBook(runText(s).replace(/\b(AV[12]) #(\d{3})\b(?!\.\d| AV)/g,'#$2 $1').replace(/\b[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*\b/g,w=>(/_|\d{3}/.test(w)&&w!=='ORB'?leg(w):null)||w.replace(/_/g,' '))
     .replace(/\bENGUQ\b/g,'ENGU-Q').replace(/\b(?:NQ|ETF)DIP\b/g,'DIP'));};
 // a study's write-up or a run's note: as legText, and a file named without its ending reads as its strategy too
-window.noteText=t=>window.legText(String(t==null?'':t).replace(/\b[A-Z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*_\d+_\d+(?:_[A-Za-z0-9]+)*\b(?!\.py)/g,f=>window.stratScreen(f+'.py')));
+window.noteText=t=>window.legText(String(t==null?'':t).replace(/\b[A-Z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*_\d+_\d+(?:_[A-Za-z0-9]+)*\b(?!\.py)/g,f=>window.stratScreen(f+'.py')).replace(/\bMANAGER #(?=\d)/g,'MANAGER order '))
+  .replace(/(?:\b[\w-]+\/)*\b([A-Za-z][\w-]*)\.(?:md|csv)\b/g,(m,b)=>'the '+b.replace(/[_-]/g,' ')+' file');
 // a leg's set as a fact of its row: the number its name carries, never the leg table's old row number. t = the words, h = the hover
 window.legSet=function(run,cell,variant,how){const R='run #'+runShown(run),v=String(variant||'raw');
   if(cell==null||cell==='')return {t:'set not found in report',h:'the values this leg trades sit in no row of the report\u2019s saved settings'};
@@ -26022,7 +26024,7 @@ function _rdAsk(rid,pay){
 function _rbOpenGlyph(id){
   const k=String(id==null?'':id).replace(/[&<>"]/g,'').replace(/^#/,'');
   if(!k)return '';
-  return '<span data-rbopen="'+k+'" title="Open run '+k+'’s report (Past Runs). A BACK TO RUNBOARD button at the top of the report brings you back here." style="cursor:pointer;color:var(--text4);font-size:10px;font-weight:700;margin-left:3px;padding:1px 4px;user-select:none;font-variant-emoji:text">↗</span>';}
+  return '<span data-rbopen="'+k+'" title="Open the report of #'+runShown(k)+' (Past Runs). A BACK TO RUNBOARD button at the top of the report brings you back here." style="cursor:pointer;color:var(--text4);font-size:10px;font-weight:700;margin-left:3px;padding:1px 4px;user-select:none;font-variant-emoji:text">↗</span>';}
 // w130 #72 / #115: a run row on EXPLORE or the LEADERBOARD opens its report with a BACK bar naming that board, and
 //   the report's 2B / 2C trade slice starts on the stage ticked there (resSegs) instead of all three
 function _rankOpenRun(id,e){
@@ -40135,13 +40137,13 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
                                p:champP,gt:((surr.champion_cal&&surr.champion_cal.is)?surr.champion_cal.is.total_pnl:null),
                                gtCal:!!(surr.champion_cal&&surr.champion_cal.is),
                                wf:cw.wf_oos_pnl,fh:cw.folds_held,nf:cw.n_folds,isChamp:true}]:[])
-            .concat(withP.map(m=>({lbl:(m.model===surr.best_model?'\u25B8 ':'')+String(m.model||'').toUpperCase(),
+            .concat(withP.map(m=>({lbl:(m.model===surr.best_model?'\u25B8 ':'')+String(m.model||'').replace(/_/g,' ').toUpperCase(),
               sub:(m.model===surr.best_model?'best fit':''),col:_mcl(m.model),emph:false,emphCol:_mcl(m.model),
               p:m.predicted_best_params,
               gt:((m.cal&&m.cal.is&&m.cal.is.total_pnl!=null)?m.cal.is.total_pnl:m.ground_truth_pnl),
               gtCal:!!(m.cal&&m.cal.is&&m.cal.is.total_pnl!=null),
               wf:m.wf_oos_pnl,fh:m.folds_held,nf:m.n_folds,lb:m.lb,
-              tip:String(m.model)+' picked this config; IS $ is that config re-run as a real backtest'
+              tip:String(m.model).replace(/_/g,' ')+' picked this config; IS $ is that config re-run as a real backtest'
                  +((m.extrap&&m.extrap.flag)?(' \u00b7 '+m.extrap.flag+((m.extrap.outside&&m.extrap.outside.length)?(' outside sampled range on: '+m.extrap.outside.join(', ')):'')):'')})));
           const _d=v=>'<span style="color:var(--text5)">\u2014</span>';
           const _money=v=>(v==null)?_d():('<span style="font-weight:700;color:'+(v>=0?'#1d9e75':'#e24b4a')+'">'+fmtAx(v*mlt,1)+'</span>');
@@ -40974,7 +40976,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         if(!Array.isArray(S.points)||S.points.length<6)return null;
         return {id:sid,S:S,n:(+S.n_evaluated||S.points.length)};}catch(_e){return null;}})();
       const dL=_brw?Object.assign({},d,{points:_brw.S.points,dist:_brw.S.dist,relationship:_brw.S.relationship,plateau_pick:_brw.S.plateau_pick,auto_expand:_brw.S.auto_expand}):d;
-      const _brwNote=_brw?('<div data-brw="'+_brw.id+'" style="font-size:8.5px;color:var(--text4);margin:0 0 6px">2A, 2E&ndash;2H drawn from <span onclick="augurRunSel=String('+(+_brw.id)+');renderApp()" style="cursor:pointer;color:var(--blue)">run #'+(+_brw.id)+'</span> &middot; '+_brw.n.toLocaleString()+' configs searched on the same window and price file &middot; this config flagged on 2A and 2E</div>'):'';
+      const _brwNote=_brw?('<div data-brw="'+_brw.id+'" style="font-size:8.5px;color:var(--text4);margin:0 0 6px">2A, 2E&ndash;2H drawn from <span onclick="augurRunSel=String('+(+_brw.id)+');renderApp()" style="cursor:pointer;color:var(--blue)">run #'+runShown(_brw.id)+'</span> &middot; '+_brw.n.toLocaleString()+' configs searched on the same window and price file &middot; this config flagged on 2A and 2E</div>'):'';
       window._a2EqSeries=null;   // rebuilt below by the config-funnel payload; the TEARSHEET main chart reads it
       _mtxDocNow=d||null;window._1aRidNow=(d&&d.id!=null)?String(d.id):null;   // round 3: the 1E labels read THIS report's document (see _mtxCfgId)
       if(!d)return '<div style="color:var(--text5);font-size:var(--fsxs);padding:48px 20px;text-align:center;border:1px dashed var(--border);border-radius:10px">select a run on the left to load its report card</div>';
@@ -42383,7 +42385,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
                      .sort(function(a,b){return (+b.n_evaluated||0)-(+a.n_evaluated||0);})[0];
           return sib?{id:sib.id,n:+sib.n_evaluated}:null;}catch(_e){return null;}})();
         const _sibNote=_sibLand?(' Run #'+runShown(_sibLand.id)+' searched '+_sibLand.n.toLocaleString()+' configs on the same family and carries the full landscape - open that one to read it.'):'';
-        const _noPop=(tag,lbl)=>_onePop?('<div style="'+_colStyle+'">'+((tag==='2E-2G'&&_gateLand)?(_gateLand+(_sibLand?('<div data-glsib="1" style="font-size:8.5px;color:var(--text4);margin-top:3px">full landscape: <span onclick="augurRunSel=String('+(+_sibLand.id)+');renderApp()" style="cursor:pointer;color:var(--blue)">run #'+(+_sibLand.id)+'</span> &middot; '+_sibLand.n.toLocaleString()+' configs</div>'):'')):_naTile(tag,lbl,_thinWhy+_sibNote))+'</div>'):'';
+        const _noPop=(tag,lbl)=>_onePop?('<div style="'+_colStyle+'">'+((tag==='2E-2G'&&_gateLand)?(_gateLand+(_sibLand?('<div data-glsib="1" style="font-size:8.5px;color:var(--text4);margin-top:3px">full landscape: <span onclick="augurRunSel=String('+(+_sibLand.id)+');renderApp()" style="cursor:pointer;color:var(--blue)">run #'+runShown(_sibLand.id)+'</span> &middot; '+_sibLand.n.toLocaleString()+' configs</div>'):'')):_naTile(tag,lbl,_thinWhy+_sibNote))+'</div>'):'';
         // owner 12-11 ("i just want one of these"): one surface at a time - PARAMS (the borrowed 2E) or ML GATE, switched beside the source line
         const _lv=(APREF.landView==='gate')?'gate':'params';
         const _lvPills=_gateLand?('<span style="margin-left:8px;display:inline-flex;gap:2px;vertical-align:middle"><span data-landv="params"'+(_lv==='params'?' data-on="1"':'')+' style="cursor:pointer">PARAMS</span><span data-landv="gate"'+(_lv==='gate'?' data-on="1"':'')+' style="cursor:pointer">ML GATE</span></span>'):'';
@@ -43063,8 +43065,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       // a load that has come back (the list changed size) releases the one-at-a-time guard
       if(window._c2RunsLoading&&window._c2RunsLen!==rh.length)window._c2RunsLoading=0;
       if(_oldAll){rh=rh.concat(_c2StarExtra(rh));rh=rh.concat(_oldRunsExtra(rh));}
-      const ids=rh.map(r=>+window._runLbl(r)).filter(v=>isFinite(v));if(!ids.length)return '';
-      let lo=ids[0],hi=ids[0];ids.forEach(v=>{if(v<lo)lo=v;if(v>hi)hi=v;});
+      const ids=rh.map(r=>+r.id).filter(v=>isFinite(v));if(!ids.length)return '';
+      let lo=ids[0],hi=ids[0];ids.forEach(v=>{if(v<lo)lo=v;if(v>hi)hi=v;});lo=runShown(lo);hi=runShown(hi);   // oldest and newest by the run's own id: #612 shows 198 and is not an old run
       // (repair round 1, item 2 follow-up) same race _reMissOf already guards against: runsLimit is
       //   bumped synchronously the instant LOAD ALL is clicked, seconds before the bigger run list
       //   actually lands (and a starred-runs read can re-render first too) - compare the loaded list
@@ -43165,12 +43167,12 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       const t=Date.parse(String(r.timestamp||''));
       if(!isFinite(t)||t>=_TTM_FIX_MS)return null;
       return {file:file};};
-    const _ttmPreFixTag=r=>_ttmPreFixOf(r)?(' <span data-rbprefix="'+_c2TagEsc(r.id)+'" title="'+_c2TagEsc(_TTM_PREFIX_TIP)+'" style="'+_C2_MARK_CSS+'">PRE-FIX TTM</span>'):'';
+    const _ttmPreFixTag=r=>_ttmPreFixOf(r)?(' <span data-rbprefix="'+_c2TagEsc(r.id)+'" title="'+_c2TagEsc(runText(_TTM_PREFIX_TIP))+'" style="'+_C2_MARK_CSS+'">PRE-FIX TTM</span>'):'';
     // ROLL (2026-10-08, owner ask via MANAGER #31 / #33 / #34): a run in RUN_ROLL (declared with RUN_VOID below) ran on the old, guessing roll detector and was restated on
     //   the true roll table by DISC (MANAGER verified). A TAG and a report, never a void and never a sink: it is NOT in _c2SinkTier and nothing ranks on the restated
     //   figures. A VOID run in the table (#163) carries both tags. A book is never in the table.
     const _rollOf=r=>(r&&r.id!=null&&!_c2IsBook(r)&&Object.prototype.hasOwnProperty.call(RUN_ROLL,String(r.id)))?RUN_ROLL[String(r.id)]:null;
-    const _ROLL_SRC='docs/RESTATE_ROLL22_2026-10-08.md';
+    const _ROLL_SRC='DISC’s roll check of 8 October 2026';
     const _rollUsd=v=>(v<0?'-$':'$')+Math.round(Math.abs(v)).toLocaleString('en-US');
     const _rollDd=x=>_rollUsd(x.dd)+(x.ep?' (1 episode)':'');
     const _rollWords=e=>'this run’s file guessed the contract switch days, so its saved figures carry roll gaps (a few % of P&L). Restated on the true roll table (DISC, verified 2026-10-08), whole window, saved -> true: net '
@@ -43514,17 +43516,17 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         369:'VOID - its structural stop booked impossible exits when the session open gapped past the stop: the exit was filled at the stop price, beyond what the bar actually traded (fixed 2026-09-27). Restated: #369 re-ran on the fixed file as #459. Recorded by the TTM lane.',
         428:'VOID - its structural stop booked impossible exits when the session open gapped past the stop: the exit was filled at the stop price, beyond what the bar actually traded (fixed 2026-09-27). Restated: #428 re-ran on the fixed file as #467. Recorded by the TTM lane.',
         455:'VOID - its structural stop booked impossible exits when the session open gapped past the stop: the exit was filled at the stop price, beyond what the bar actually traded (fixed 2026-09-27). Restated: #455 re-ran on the fixed file as #458. Recorded by the TTM lane.',
-        // TTIBS 1.0 runs that fill at the signal bar’s CLOSE (MANAGER GO 2026-10-08, #40 / #41; DISC’s roll restatement, docs/RESTATE_ROLL22_2026-10-08.md): a look-ahead.
+        // TTIBS 1.0 runs that fill at the signal bar’s CLOSE (MANAGER GO 2026-10-08, #40 / #41; DISC’s roll check of 8 October 2026): a look-ahead.
         //   All nine are also in RUN_ROLL below - both tags show, and nothing else changes.
-        161:'VOID - it fills at the signal bar’s close, which is not known when the order is placed: a look-ahead (TTIBS 1.0 with close fills, documented in DISC’s roll restatement, docs/RESTATE_ROLL22_2026-10-08.md). Recorded on MANAGER’s GO, 2026-10-08.',
-        164:'VOID - it fills at the signal bar’s close, which is not known when the order is placed: a look-ahead (TTIBS 1.0 with close fills, documented in DISC’s roll restatement, docs/RESTATE_ROLL22_2026-10-08.md). Recorded on MANAGER’s GO, 2026-10-08.',
-        165:'VOID - it fills at the signal bar’s close, which is not known when the order is placed: a look-ahead (TTIBS 1.0 with close fills, documented in DISC’s roll restatement, docs/RESTATE_ROLL22_2026-10-08.md). Recorded on MANAGER’s GO, 2026-10-08.',
-        167:'VOID - it fills at the signal bar’s close, which is not known when the order is placed: a look-ahead (TTIBS 1.0 with close fills, documented in DISC’s roll restatement, docs/RESTATE_ROLL22_2026-10-08.md). Recorded on MANAGER’s GO, 2026-10-08.',
-        168:'VOID - it fills at the signal bar’s close, which is not known when the order is placed: a look-ahead (TTIBS 1.0 with close fills, documented in DISC’s roll restatement, docs/RESTATE_ROLL22_2026-10-08.md). Recorded on MANAGER’s GO, 2026-10-08.',
-        169:'VOID - it fills at the signal bar’s close, which is not known when the order is placed: a look-ahead (TTIBS 1.0 with close fills, documented in DISC’s roll restatement, docs/RESTATE_ROLL22_2026-10-08.md). Recorded on MANAGER’s GO, 2026-10-08.',
-        170:'VOID - it fills at the signal bar’s close, which is not known when the order is placed: a look-ahead (TTIBS 1.0 with close fills, documented in DISC’s roll restatement, docs/RESTATE_ROLL22_2026-10-08.md). Recorded on MANAGER’s GO, 2026-10-08.',
-        174:'VOID - it fills at the signal bar’s close, which is not known when the order is placed: a look-ahead (TTIBS 1.0 with close fills, documented in DISC’s roll restatement, docs/RESTATE_ROLL22_2026-10-08.md). Recorded on MANAGER’s GO, 2026-10-08.',
-        201:'VOID - it fills at the signal bar’s close, which is not known when the order is placed: a look-ahead (TTIBS 1.0 with close fills, documented in DISC’s roll restatement, docs/RESTATE_ROLL22_2026-10-08.md). Recorded on MANAGER’s GO, 2026-10-08.',
+        161:'VOID - it fills at the signal bar’s close, which is not known when the order is placed: a look-ahead (TTIBS 1.0 with close fills, documented in DISC’s roll check of 8 October 2026). Recorded on MANAGER’s GO, 2026-10-08.',
+        164:'VOID - it fills at the signal bar’s close, which is not known when the order is placed: a look-ahead (TTIBS 1.0 with close fills, documented in DISC’s roll check of 8 October 2026). Recorded on MANAGER’s GO, 2026-10-08.',
+        165:'VOID - it fills at the signal bar’s close, which is not known when the order is placed: a look-ahead (TTIBS 1.0 with close fills, documented in DISC’s roll check of 8 October 2026). Recorded on MANAGER’s GO, 2026-10-08.',
+        167:'VOID - it fills at the signal bar’s close, which is not known when the order is placed: a look-ahead (TTIBS 1.0 with close fills, documented in DISC’s roll check of 8 October 2026). Recorded on MANAGER’s GO, 2026-10-08.',
+        168:'VOID - it fills at the signal bar’s close, which is not known when the order is placed: a look-ahead (TTIBS 1.0 with close fills, documented in DISC’s roll check of 8 October 2026). Recorded on MANAGER’s GO, 2026-10-08.',
+        169:'VOID - it fills at the signal bar’s close, which is not known when the order is placed: a look-ahead (TTIBS 1.0 with close fills, documented in DISC’s roll check of 8 October 2026). Recorded on MANAGER’s GO, 2026-10-08.',
+        170:'VOID - it fills at the signal bar’s close, which is not known when the order is placed: a look-ahead (TTIBS 1.0 with close fills, documented in DISC’s roll check of 8 October 2026). Recorded on MANAGER’s GO, 2026-10-08.',
+        174:'VOID - it fills at the signal bar’s close, which is not known when the order is placed: a look-ahead (TTIBS 1.0 with close fills, documented in DISC’s roll check of 8 October 2026). Recorded on MANAGER’s GO, 2026-10-08.',
+        201:'VOID - it fills at the signal bar’s close, which is not known when the order is placed: a look-ahead (TTIBS 1.0 with close fills, documented in DISC’s roll check of 8 October 2026). Recorded on MANAGER’s GO, 2026-10-08.',
         // ENGU-Q runs of before the stop repair of 2026-07-12 (owner GO on board 371, 2026-12-27; S10’s read, rebuilt to the stored totals first).
         143:'VOID - when a bar opened below the stop, the exit was booked at the stop price, which never traded (file repaired 2026-07-12, this run was not made again). With real fills, walk-forward return % a year / drawdown %: Fixed position 27.1 / 19.0 to 16.5 / 33.4, Fixed 1% risk 15.9 / 23.6 to 4.2 / 35.3. The figures on this row are the stored ones. Ignore it on every ranking.',
         144:'VOID - when a bar opened below the stop, the exit was booked at the stop price, which never traded (file repaired 2026-07-12, this run was not made again). With real fills, walk-forward return % a year / drawdown %: Fixed position 27.9 / 15.5 to 11.1 / 30.5, Fixed 1% risk 33.0 / 26.4 to 2.3 / 55.5. The figures on this row are the stored ones. Ignore it on every ranking.',
@@ -47812,7 +47814,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           const _w=_rbWatchOf(r.id);
           const _wbits=[];
           if(_w){if(_w.lane)_wbits.push(String(_w.lane).trim()+' chat');if(_w.verdict_at)_wbits.push(String(_w.verdict_at).trim());}
-          const _wvt=_w?(String(_w.verdict||'').trim()||'no verdict yet'):'';
+          const _wvt=_w?(window.noteText(String(_w.verdict||'').trim())||'no verdict yet'):'';
           const _wtip=_w?(_wvt+(_wbits.length?(' - '+_wbits.join(', ')):'')+(_w.note?(' - '+window.noteText(String(_w.note).trim())):'')):'';
           const _wshort=_w?((_wvt.length>28)?(_wvt.slice(0,28)+'…'):_wvt):'';
           const _wChip=_w?('<span title="'+_wfoEsc(_wtip)+'" style="flex:0 0 auto;font-size:8px;color:var(--text4);border:1px solid var(--border);border-radius:9px;padding:1px 6px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:help">'+_wfoEsc(_wshort)+'</span>'):'';
@@ -55710,7 +55712,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             //   switching into the watch view. No best mark, no heat - this is a status, not a score.
             {lbl:'LANE VERDICT',cell:c=>{const w=_rbWatchOf(c.run.id);
               if(!w)return '<span title="not on the MANAGER watch list" style="color:var(--text5);cursor:help">—</span>';
-              const vt=String(w.verdict||'').trim(),lane=String(w.lane||'').trim(),when=String(w.verdict_at||'').trim(),note=String(w.note||'').trim();
+              const vt=window.noteText(String(w.verdict||'').trim()),lane=String(w.lane||'').trim(),when=String(w.verdict_at||'').trim(),note=window.noteText(String(w.note||'').trim());
               const txt=vt||'no verdict yet',bits=[];
               if(lane)bits.push(lane+' chat');if(when)bits.push(when);
               const tip=txt+(bits.length?(' - '+bits.join(', ')):'')+(note?(' - '+window.noteText(note)):'');
@@ -55979,7 +55981,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const headerTile=tile('<div data-fbheader style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap">'
             +'<span style="font-size:13px;font-weight:800;letter-spacing:.5px;color:var(--text)">FEATURE BOARD — what helps every strategy, not just one</span>'
           +'</div>'
-          +(fb&&fb.rule?('<div style="font-size:9px;color:var(--text3);margin-top:5px;line-height:1.6">'+_fbEsc(fb.rule.note||'')+'</div>'):'')
+          +(fb&&fb.rule?('<div style="font-size:9px;color:var(--text3);margin-top:5px;line-height:1.6">'+_fbEsc(String(fb.rule.note||'').replace(/\s*\(see lift_note\)/,''))+'</div>'):'')
           +'<div style="font-size:8px;color:var(--text5);margin-top:4px">'
             +(fbReady?('generated '+_fbEsc(fb.generated||'—')):(fb==='missing'?'board not built yet':(fb===false?'could not load ('+_fbEsc(String(window._fbErr||'unknown error'))+')':'loading…')))
           +'</div>'
