@@ -504,6 +504,7 @@ select option:checked{background:var(--bg3);color:var(--text)}
 .tbdot-panel[hidden]{display:none}
 .tbdotwrap:hover .tbdot-panel{display:flex}
 @media (max-width:700px){.nav-subrow .tbdot-panel{position:fixed;top:82px;left:8px;right:8px;min-width:0;white-space:normal;z-index:120}.nav-subrow .tbdot-panel .tbdot-row{flex-wrap:wrap}}
+@media (max-width:700px){#res-detail div:has(>span>[data-pmet]){flex-wrap:wrap!important}}
 @media (max-width:700px){.cmpovl-key{position:static!important;margin-top:6px}}
 @media (max-width:700px){#strat-dropdown [data-stratopt]{white-space:normal!important}}
 .tbdot-row{display:flex;align-items:center;gap:6px;min-height:13px}
@@ -41607,7 +41608,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         return ks.filter(k=>{const v0=P0[k];for(let q=1;q<_PTS.length;q++){const v=_PTS[q][k];if(typeof v==='number'&&Math.abs(v-v0)>1e-12)return true;}return false;});})();
       const _PTSv=(_openK&&_openK.length&&_PTS[0]&&_openK.length<Object.keys(_PTS[0]).filter(k=>k!=='pnl'&&k!=='dd'&&typeof _PTS[0][k]==='number').length)
         ?_PTS.map(p=>{const q={};_openK.forEach(k=>{q[k]=p[k];});q.pnl=p.pnl;if(p.dd!=null)q.dd=p.dd;return q;}):_PTS;
-      const _pmBtn=(v,lab,tip)=>'<span data-pmet="'+v+'"'+(_pMet===v?' data-on="1"':'')+' title=""'+tip.replace(/"/g,'&quot;')+'" style="cursor:pointer;padding:3px 10px;border-radius:9px;font-size:9px;user-select:none;white-space:nowrap;border:1px solid '+(_pMet===v?'var(--green)':'var(--border)')+';color:'+(_pMet===v?'var(--text)':'var(--text4)')+';background:'+(_pMet===v?'color-mix(in srgb,var(--green) 14%,transparent)':'var(--bg2)')+'">'+lab+'</span>';
+      const _pmBtn=(v,lab,tip)=>'<span data-pmet="'+v+'"'+(_pMet===v?' data-on="1"':'')+' title="'+tip.replace(/"/g,'&quot;')+'" style="cursor:pointer;padding:3px 10px;border-radius:9px;font-size:9px;user-select:none;white-space:nowrap;border:1px solid '+(_pMet===v?'var(--green)':'var(--border)')+';color:'+(_pMet===v?'var(--text)':'var(--text4)')+';background:'+(_pMet===v?'color-mix(in srgb,var(--green) 14%,transparent)':'var(--bg2)')+'">'+lab+'</span>';
       // v64.25 (owner): the metric buttons ride the 2B title row (hdrCtl) in classic; _pmTog
       //   stays for the other layouts that still stack it as its own row.
       const _pmBtns=(_pmAvail&&dL.points.length>1)?(_pmBtn('pnl','NET $','each config colored / ranked by its net PnL (the original view)')
@@ -42252,7 +42253,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           //   put it as a simple button embedded on the 1e label"). It is a mode switch for the
           //   whole card rather than a drawing control, so it belongs with the card's name - and
           //   the controls row gets its width back for the view and column rails.
-          const _twinBtn=(showScatter?('<span data-mtxtwin'+(APREF.mtxTwin?' data-on="1"':'')+' title=""'+(APREF.mtxTwin?'close the second 1E card and give the column back to the distributions':'open a SECOND 1E card beside this one, on its own tab, to compare two views side by side')+'" style="cursor:pointer;user-select:none;white-space:nowrap;font-size:8px;font-weight:700;letter-spacing:.4px;padding:2px 7px;border-radius:6px;margin-left:6px;border:1px solid '+(APREF.mtxTwin?'var(--text)':'var(--border)')+';color:'+(APREF.mtxTwin?'var(--bg)':'var(--text4)')+';'+(APREF.mtxTwin?'background:var(--text);':'')+'">&#8862; OVERLAY'+(APREF.mtxTwin?' ON':'')+'</span>'):'');
+          const _twinBtn=(showScatter?('<span data-mtxtwin'+(APREF.mtxTwin?' data-on="1"':'')+' title="'+(APREF.mtxTwin?'close the second 1E card and give the column back to the distributions':'open a SECOND 1E card beside this one, on its own tab, to compare two views side by side')+'" style="cursor:pointer;user-select:none;white-space:nowrap;font-size:8px;font-weight:700;letter-spacing:.4px;padding:2px 7px;border-radius:6px;margin-left:6px;border:1px solid '+(APREF.mtxTwin?'var(--text)':'var(--border)')+';color:'+(APREF.mtxTwin?'var(--bg)':'var(--text4)')+';'+(APREF.mtxTwin?'background:var(--text);':'')+'">&#8862; OVERLAY'+(APREF.mtxTwin?' ON':'')+'</span>'):'');
           const _tabRail=(isK?'':_distViewRail(_MTXK.view,_mV,[['table','TABLE'],['parallel','PARALLEL'],['scatter','SCATTER']])+((_mV==='scatter')?'':_mtxColsRail(_MTXK.cols)));
           // v73.13 (owner ask): a run scored before the 2026-08-10 gate look-ahead fix carries an
           //   amber pill next to the tab strip whenever an ML tab (GATE / TILT / HYBRID family) is
