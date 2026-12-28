@@ -30,6 +30,11 @@ import sys
 import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+from augur_engine.master_write import write_master_csv  # noqa: E402
+
 # session -> (filename, source, registry session, clock shift in hours, first minute, end minute, cut in words, manifest,
 #             bar minutes)
 SESSIONS = {
@@ -92,7 +97,7 @@ def main():
     if a.dry_run:
         return
     path = os.path.join(a.uploads, FILENAME)
-    out.to_csv(path, index=False)
+    write_master_csv(out, path)                 # refuses to lose rows: a shorter --end stops here
     prov = {"source": SOURCE, "vendor": "Bitstamp BTC/USD spot, public /api/v2/ohlc, step %d" % (60 * bar_min),
             "what": "RESEARCH PROXY for CME Bitcoin futures / a spot fund; not a traded instrument",
             "session_cut": cut_words, "raw_files": [os.path.basename(f) for f in files],
