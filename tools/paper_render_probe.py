@@ -2158,7 +2158,7 @@ def _paper_cell(run, cell, variant, how, ids):
     """index.html's cfgPaperCell, mirrored (board 258, owner 12-08): a paper leg's old set number (its place in the run's grid by in-sample net) -> the ONE stored
     config id every screen prints. Returns (id or None, the words that stand for it when there is none)."""
     if cell is None or cell == '':
-        return None, ' set ?'
+        return None, ''   # board 388: an unknown setting prints nothing
     if _num(cell) is not None and _num(cell) <= 0:
         return cell, ''
     m = ids.get(str(run))
@@ -2523,11 +2523,11 @@ def run(alt_index=None, timeout=300):
             if [q for q in (x.get('rowTags') or []) if q != 'ML']:
                 fails.append('paper2 book as-if: a book chip stands on the row of %s, not in its expansion: %r' % (x.get('key') or x.get('id'), x.get('rowTags')))
         _orb = _lv0.get('ORB') or {}
-        if _orb.get('kind') != 'live' or _orb.get('on') != 'true' or _orb.get('tags') != ['30', '#463']:
-            fails.append("paper2 book as-if: ORB is not a 'live' row on its strategy switch with the chips of both books that hold it: %r" % (_orb,))
+        if _orb.get('kind') is not None or _orb.get('on') != 'true' or _orb.get('tags') != ['30', '#463']:
+            fails.append("paper2 book as-if: ORB is not a row without a word tag (board 388: live = the blue dot) on its strategy switch with the chips of both books that hold it: %r" % (_orb,))
         for _lk in ('ENGUQ_335', 'NOISE_422', 'TTM_299_SSOF2R5'):
-            if (_lv0.get(_lk) or {}).get('kind') != 'live' or (_lv0.get(_lk) or {}).get('tags') != ['#463']:
-                fails.append("paper2 book as-if: %s is not a 'live' row with the #463 chip: %r" % (_lk, _lv0.get(_lk)))
+            if (_lv0.get(_lk) or {'kind': '?'}).get('kind') is not None or (_lv0.get(_lk) or {}).get('tags') != ['#463']:
+                fails.append("paper2 book as-if: %s is not a row without a word tag with the #463 chip: %r" % (_lk, _lv0.get(_lk)))
         leg0 = {x.get('id'): x for x in (s0.get('legs') or [])}
         for lid, val in (('OPUS55a', '+$750.00'), ('PICK6', '+$300.00')):   # the as-if fixture: +1,000 - 250, and +300
             x = leg0.get(lid) or {}

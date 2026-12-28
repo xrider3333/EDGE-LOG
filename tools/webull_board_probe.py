@@ -401,8 +401,8 @@ WANT_LIVE = ['ORB', 'NOISE']   # the legs that trade on Webull: ENGU-Q is a no-o
 RETIRED_KEY = 'ENGUQ'          # the page's retired leg (QE_LEGS_RETIRED); a case that empties the list (window.__qbRetiredLegs = []) has none
 RETIRED_SINCE = '2026-09-28'   # the day the fixture's ENGU-Q went flat, which the Retired fold names
 LEG_RE = re.compile(r'^(ORB|ENGU-Q|NOISE) #\d+$')
-# owner 10-31 15:50: the row's words - family, run.set (or 'set ?'), the model word (api/paper_leg_params.py)
-LABEL_RE = re.compile(r'^(ORB|ENGU-Q|NOISE|DIP) #\d+(?:\.(\d+)| set \?| defaults) (raw|keel|fixed|hybrid|tilt|comp)$')
+# owner 10-31 15:50: the row's words - family, run.set (no number when it is not known), the model word (api/paper_leg_params.py)
+LABEL_RE = re.compile(r'^(ORB|ENGU-Q|NOISE|DIP) #\d+(?:\.(\d+)| defaults)? (raw|keel|fixed|hybrid|tilt|comp)$')
 MONEY_RE = re.compile(r'^-?\$[\d,]+\.\d\d$')
 # LEDGER step 6, redesign step 10 (owner 2026-11-01): the shared stat tiles, in this order on every board. NET P&L took the first slot
 # (it is the only tile that answers 'did this range make money' without arithmetic) and the TRADES tile it displaced is now the Net P&L
@@ -5927,7 +5927,7 @@ def _ny_wall(s):
 
 def shadow_leg_name(k):
     """index.html qbShLegName (v91.91 ONE LABEL): 'ENGUQ_335' -> 'ENGU-Q #335.0 raw', 'NOISE_422_KEEL' -> 'NOISE #422.2 keel',
-    'DIP_424F' -> 'DIP #424.1 fixed' (SHADOW_LEG_NAMES); a key with no recorded set -> 'FAMILY #N set ? mode'.
+    'DIP_424F' -> 'DIP #424.1 fixed' (SHADOW_LEG_NAMES); a key with no recorded set -> 'FAMILY #N mode' (board 388).
     v92.20 config labels: set 0 is the run's OWN DEFAULTS, and the page spells that word out instead of printing '.0'."""
     if str(k or '') in SHADOW_LEG_NAMES:
         return SHADOW_LEG_NAMES[str(k)]
@@ -5936,7 +5936,7 @@ def shadow_leg_name(k):
         return str(k) if k not in (None, '') else '—'
     v = (m.group(3) or '').lower()
     mode = next((w for w in ('hybrid', 'keel', 'tilt', 'gate', 'fixed') if w in v), 'raw')
-    return FAMILY.get(m.group(1).upper(), m.group(1).upper()) + ' #' + m.group(2) + ' set ? ' + mode
+    return FAMILY.get(m.group(1).upper(), m.group(1).upper()) + ' #' + m.group(2) + ' ' + mode
 
 
 def _shadow_block_trades(doc):
@@ -6055,7 +6055,7 @@ PARAMS_NOTE = '· set'
 # owner 10-31 (row 76): the words of a strategy name on the page carry run.set and the model word - 'NOISE #382.2 keel',
 # 'DIP #424 set ? raw' - in the legend, the chips, the trade rows and the open line. _plain() takes them back to family + run
 # ('NOISE #382') so every check pinned on the plain words keeps reading; the words themselves are judged by LABEL_RE on the rows.
-SETW_RE = re.compile(r'(#\d+)(?:(?:\.\d+| set \?| defaults)(?: (?:raw|keel|fixed|hybrid|tilt|comp))?)(?=$|[^\w.])')
+SETW_RE = re.compile(r'(#\d+)(?:(?:\.\d+| defaults)?(?: (?:raw|keel|fixed|hybrid|tilt|comp))|(?:\.\d+| defaults))(?=$|[^\w.])')
 
 
 def _plain(name):
