@@ -3082,7 +3082,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.35';
+const VERSION='99.36';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -9171,7 +9171,7 @@ function _xpStart(){
   if(_xpMonAll())_recMonWant('all',null,null);
   // the two small documents EXPLORE asks for on its first draw: read now, or each of them draws the page once more
   try{if(window._rbWatch.state==='idle')_loadRbWatch();if(window._runExpo.state==='idle')_loadRunExpo();}catch(e){}
-  _xpRead(uid).then(rows=>{if(gen!==window._xpGen||uid!==_runsUid)return;
+  Promise.race([_xpRead(uid),new Promise((_,rej)=>setTimeout(()=>rej(new Error('no answer in 6 s')),6000))]).then(rows=>{if(gen!==window._xpGen||uid!==_runsUid)return;
     if(!rows||rows.size<75){window._xpSt='none';setTimeout(()=>{if(gen===window._xpGen)_xpFill(uid).catch(e=>console.warn('[explore] runs not kept:',(e&&e.message)||e));},_xpOn()?9000:1500);return;}
     window._xpRows=rows;window._xpSt='ok';})
   .catch(e=>{console.warn('[explore] kept runs not used:',(e&&e.message)||e);if(gen===window._xpGen)window._xpSt='none';})
@@ -9180,26 +9180,40 @@ const _xpMonAll=()=>{try{const m=JSON.parse(localStorage.getItem('augurPrefs')||
 // handed over at the start of the draw that shows EXPLORE: the newest 75 as the detailed list, the others as the older runs, in one go
 function _xpTake(){
   if(window._xpSt!=='ok'||!window._xpRows||_xpWait())return;
+  if(!_elCovers('runs')){window._xpRows=null;window._xpSt='none';_xpRecOld();return;}   // the store went away since: what was read cannot be checked
   const M=window._xpRows;window._xpRows=null;window._xpSt='used';if(!window._runsSlim)return;
   if(Date.now()-window._xpAt>20000)setTimeout(_xpCatch,600);
   const T=[];M.forEach((d,id)=>{T.push([typeof d.timestamp==='string'?d.timestamp:'',id,d]);});
   T.sort((a,b)=>a[0]<b[0]?1:a[0]>b[0]?-1:0);
   const L=T.map(x=>_wfoLate(_bookUnitsOnRead(_isoTs(Object.assign(x[2],{id:x[1],_lite:true})))));
-  window._xpAll=L;const top=L.slice(0,75);_wfoDropStale(top);runHistory=top;window._runsSlim=false;window._runsHeavyBusy=false;window._runsLoadedLimit=top.length;
+  window._xpAll=L;const top=L.slice(0,75),newer=(runHistory||[]).filter(r=>r&&!r._slim&&!M.has(String(r.id)));   // read from Firestore already, not in the store yet
+  if(newer.length){top.push(...newer);top.sort((a,b)=>String(b.timestamp||'').localeCompare(String(a.timestamp||'')));}
+  _wfoDropStale(top);runHistory=top;window._runsSlim=false;window._runsHeavyBusy=false;window._runsLoadedLimit=top.length;
   let arch=false;try{arch=!!JSON.parse(localStorage.getItem('augurPrefs')||'{}').rfArch;}catch(e){}   // archived runs are read when they are asked for (_oldRunsLoad)
   window._oldRuns=L.slice(75).filter(r=>arch||!r.archived);window._oldRunsGen++;window._oldRunsState='idle';
   if(window._rbWatch&&window._rbWatch.state==='ok')_rbWatchRunsMaybeLoad(_runsUid);
   setTimeout(function(){_wfoFoldsAhead(75);},2500);}
+// they could not be checked: what came from the kept runs is given back and EXPLORE reads its lists the way it always did
+function _xpDrop(why){console.warn('[explore] kept runs given back:',why);window._xpGen++;window._xpSt='none';window._xpRows=null;window._xpAll=null;
+  window._oldRuns=[];window._oldRunsGen++;window._oldRunsState='idle';window._runsHeavyAsked=0;window._runsSlim=true;_xpRecOld();if(_xpOn())_reSoon();}
+// ...and the chat records read long before the tab was opened are read again with them
+function _xpRecOld(){const R=window._recMon.all;if(R&&R.state==='ok'&&Date.now()-R.at>20000)delete window._recMon.all;}
 // read a while before the tab was opened: what changed in between is read now, and drawn if there is any
 async function _xpCatch(){const uid=_runsUid,gen=window._xpGen;try{
-  const c=await _xpFeed(window._xpSeq);if(!c||gen!==window._xpGen)return;let n=0;
-  if(c.runs.size&&c.runs.size<200){const got=await _xpDocs([...c.runs]);if(gen!==window._xpGen||uid!==_runsUid)return;
+  const c=await _xpFeed(window._xpSeq);if(gen!==window._xpGen||uid!==_runsUid)return;if(!c){_xpDrop('gap in the change feed');return;}let n=0;
+  if(c.runs.size){const got=await _xpDocs([...c.runs]);if(gen!==window._xpGen||uid!==_runsUid)return;
     got.forEach((d,id)=>{const r=d&&_wfoLate(_bookUnitsOnRead(_isoTs(Object.assign(d,{id:id,_lite:true}))));let hit=0;
       [runHistory,window._oldRuns].forEach(L=>{const i=L.findIndex(x=>x&&String(x.id)===id);if(i>=0){hit=1;if(r)L.splice(i,1,r);else L.splice(i,1);}});
       if(!hit&&r)runHistory=[r].concat(runHistory).sort((a,b)=>String(b.timestamp||'').localeCompare(String(a.timestamp||'')));n++;});}
   if(c.recs&&(window._recMon.all||{}).state==='ok'){const rows=await _recWhole();if(gen!==window._xpGen)return;window._recMon.all=Object.assign({},window._recMon.all,{rows:rows,at:Date.now()});n++;}
-  window._xpSeq=c.seq;window._xpAt=Date.now();if(n&&_xpOn())_reSoon();
-}catch(e){console.warn('[explore] changes not read:',(e&&e.message)||e);}}
+  window._xpSeq=c.seq;window._xpAt=Date.now();
+  // a run the desktop finished can be in Firestore minutes before it is here: the three newest are asked for there, as the list read has always done
+  const top=await _runsLiteFetchFs(uid,3).catch(()=>null);if(gen!==window._xpGen||uid!==_runsUid)return;
+  if(top){const have=new Set();[runHistory,window._oldRuns].forEach(L=>L.forEach(r=>have.add(String(r.id))));let add=top.filter(r=>!have.has(String(r.id)));
+    if(add.length&&add.length===top.length){const more=await _runsLiteFetchFs(uid,75).catch(()=>null);if(gen!==window._xpGen||uid!==_runsUid)return;if(more)add=more.filter(r=>!have.has(String(r.id)));}
+    if(add.length){runHistory=add.concat(runHistory).sort((a,b)=>String(b.timestamp||'').localeCompare(String(a.timestamp||'')));n++;}}
+  if(n&&_xpOn())_reSoon();
+}catch(e){if(gen===window._xpGen&&uid===_runsUid)_xpDrop((e&&e.message)||e);}}
 function _recWhole(){return _elLocalGet('/v1/coll/research_runs').then(j=>{
   const rows=(j.docs||[]).filter(x=>x&&x.data&&typeof x.data.timestamp==='string').map(x=>Object.assign({id:String(x.id)},_elUnfs(x.data)));if(!rows.length)throw new Error('no records in the store');
   return rows.sort((a,b)=>a.timestamp<b.timestamp?1:a.timestamp>b.timestamp?-1:(a.id<b.id?-1:1));});}   // records of one minute in the order the store lists them
