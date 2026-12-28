@@ -3087,7 +3087,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.16';
+const VERSION='99.17';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -65545,6 +65545,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const allOn=on.filter(o=>/^ALL\b/i.test(label(o)))[0];
           let face;
           if(capKey==='WHEN'){const fx=on.map(label).filter(t=>!/^all\b/i.test(t));face=fx.length?fx.join(' \u00b7 '):'All time';}
+          // the pick was emptied (ALL clicked off, owner 11-23): the button must not go on reading ALL over an empty board (owner 12-27)
+          else if(!on.length&&opts.some(o=>o.matches('[data-refam=""],[data-recfgfamall]')))face='None';
           else if(!on.length)face=multi?'All':(capKey==='COMPARE FOR'?'Custom':'—');
           else if(allOn)face=label(allOn);
           else if(on.length===1)face=label(on[0]);
