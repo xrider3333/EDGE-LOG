@@ -1529,6 +1529,13 @@ def plan_for(mod, arrays, strategy_name=None, params=None):
                 raise RollGuardError(msg)
             plan["warn"] = msg
     if src.startswith(("db_adj", "db_fadj")):
+        if getattr(mod, "ADJUSTS_ROLLS_ITSELF", False) and not report_only:
+            msg = ("this file takes the contract switches out itself, and %s has them out already, so every switch "
+                   "would come off twice. Run it on %s instead."
+                   % (meta.get("filename") or meta.get("name") or src, noadj_twin(meta, root)))
+            if not waived:
+                raise RollGuardError(msg)
+            plan["warn"] = msg
         plan.update(kind="adjusted master", method="difference", method_source="master")
         st = stale_after(meta, root)
         if st is not None and len(times) and times[-1] >= st and not report_only:

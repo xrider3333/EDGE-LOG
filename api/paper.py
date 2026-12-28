@@ -2015,7 +2015,7 @@ PAPER_LEGS = [
     # 428s crowned cell (the STAGED book leg). FORWARD EVIDENCE ONLY.
     {"key": "TTM_299_SSOF2R", "strategy": "TTMSQZ_3_0_ES30SSOF2R.py", "instrument": "ES",
      "timeframe": "30m", "session": "rth", "params": TTM_299_SSOF2R,
-     "cost_pts": _ES_COST_PTS, "mult": _ES_MULT, "px_tuple6": True,
+     "cost_pts": _ES_COST_PTS, "mult": _ES_MULT, "px_tuple6": True, "contract_px": True,
      "source": LEG_SOURCE["TTM_299_SSOF2R"]},
     {"key": "TTM_299_SSOF2R5", "strategy": "TTMSQZ_3_0_ES30SSOF2R.py", "instrument": "ES",
      "timeframe": "30m", "session": "rth", "params": TTM_299_SSOF2R5,
@@ -2025,7 +2025,7 @@ PAPER_LEGS = [
     # on the same pre-2025-07-01 trades Custom ML scored.
     {"key": "TTM_458_KEEL", "strategy": "TTMSQZ_3_0_ES30SSOF2R347.py", "instrument": "ES",
      "timeframe": "30m", "session": "rth", "params": TTM_458,
-     "cost_pts": _ES_COST_PTS, "mult": _ES_MULT, "px_tuple6": True, "book_weight": 1.0,
+     "cost_pts": _ES_COST_PTS, "mult": _ES_MULT, "px_tuple6": True, "contract_px": True, "book_weight": 1.0,
      "gate": TTM_458_KEEL_GATE, "history_from": _GATE_HISTORY_FROM,
      "source": LEG_SOURCE["TTM_458_KEEL"]},
     # ADDED 2026-09-08 (owner): the validated-gate tilt leg beside C15. FORWARD EVIDENCE ONLY.

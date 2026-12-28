@@ -64,6 +64,7 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
     return sc
 
 
+roll_offsets = _guard.roll_offsets        # the paper page takes them off again (api/paper.py _contract_prices)
 squeeze_indicators = _guard.squeeze_indicators
 _ADMISSIBLE = _guard._ADMISSIBLE
 _in_neighbourhood = _guard._in_neighbourhood
@@ -71,6 +72,10 @@ _in_neighbourhood = _guard._in_neighbourhood
 STRATEGY_NAME = 'TTMSQZ 3.0 ES30SSOF2R347 - roll-guarded TTM book leg at 3 / 4 / 7 ES contracts'
 DESCRIPTION = ("Book-leg file: run 428 (the roll-guarded TTM leg) with each trade already sized 3, 4 or 7 "
                "whole ES contracts by its own tilt ladder. Carry it in a book at weight 1.0.")
+# This file takes the contract switches out itself (roll_offsets). It must get the REAL contract prices: when the engine also
+# adjusts them, every switch comes off twice (found 2026-12-27: 251 trades instead of 250, 17 of them different).
+ROLL_SIGNAL = "raw"
+ADJUSTS_ROLLS_ITSELF = True      # an already adjusted price file is refused (augur_engine/rolls.py)
 _AUGUR_MARKET = {"instrument": "ES", "timeframe": "30m"}
 _AUGUR_PARENT = "TTMSQZ_3_0_ES30SSOF2R.py"
 

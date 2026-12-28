@@ -73,4 +73,4 @@ def test_paper_ttm_leg_shows_the_prices_of_the_contract_held(monkeypatch):
     assert (r["entry_px"], r["exit_px"], r["stop_px"], r["stops"][0]["px"], r["target_px"]) == (7728.5, 7738.5, 7708.5, 7708.5, None)
     assert (r["pnl_pts"], r["pnl_usd"], t["entry_px"], t["stops"][0]["px"]) == (9.4, 470.0, 7860.0, 7840.0)
     assert P._contract_prices({"strategy": "x.py"}, {"index": idx}, [t]) == [t]
-    assert [l["key"] for l in P.PAPER_LEGS if l.get("contract_px")] == ["TTM_299_SSOF2R5"]
+    assert [l["key"] for l in P.PAPER_LEGS if l.get("contract_px")] == ["TTM_299_SSOF2R", "TTM_299_SSOF2R5", "TTM_458_KEEL"]

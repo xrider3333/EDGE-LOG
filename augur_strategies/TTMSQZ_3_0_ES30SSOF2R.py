@@ -120,6 +120,10 @@ STRATEGY_NAME = 'TTMSQZ 3.0 ES30SSOF2R - the book leg (run 369) with a roll guar
 DESCRIPTION = ("Run 369 on a price series with every true ES contract switch removed, so a roll is no "
                "longer read as an opening gap. A correction, not an improvement: it drops the fake "
                "squeezes the roll audit found 0-2 days after some switches.")
+# This file takes the contract switches out itself (roll_offsets). It must get the REAL contract prices: when the engine also
+# adjusts them, every switch comes off twice (found 2026-12-27: 251 trades instead of 250, 17 of them different).
+ROLL_SIGNAL = "raw"
+ADJUSTS_ROLLS_ITSELF = True      # an already adjusted price file is refused (augur_engine/rolls.py)
 _AUGUR_MARKET = {"instrument": "ES", "timeframe": "30m"}
 _AUGUR_PARENT = "TTMSQZ_3_0_ES30SSOF2.py"
 
