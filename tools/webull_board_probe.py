@@ -4268,6 +4268,8 @@ __S11JS__
       }
     },2500);
   });
+  // 12-27: this script is long; a page that was complete before the line above ran never sends 'load' again (read as 'app did not boot')
+  try{if(phase===0&&D().readyState==='complete'&&/index[.]html/.test(W().location.href))fr.dispatchEvent(new Event('load'));}catch(e){}
 })();
 </script>
 </body></html>
