@@ -13,7 +13,16 @@ import math
 import numpy as np
 from scipy import stats as _sst
 
-from .trade_stats import sharpe_from_pnls, sortino_from_pnls   # the one definition of both (board 408)
+try:
+    from .trade_stats import sharpe_from_pnls, sortino_from_pnls   # the one definition of both (board 408)
+except ImportError:
+    # tools/backfill_wf_oos.py loads this FILE by its path while an older engine is the package: take the file beside it
+    import importlib.util as _ilu
+    import os as _os
+    _sp = _ilu.spec_from_file_location("_trade_stats_beside_analytics", _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "trade_stats.py"))
+    _ts = _ilu.module_from_spec(_sp)
+    _sp.loader.exec_module(_ts)
+    sharpe_from_pnls, sortino_from_pnls = _ts.sharpe_from_pnls, _ts.sortino_from_pnls
 
 _GAMMA = 0.5772156649   # Euler-Mascheroni
 
