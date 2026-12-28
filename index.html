@@ -5957,7 +5957,7 @@ function ledgerRowPrep(r,S,U){
   if(fx)L.push('<div class="lg-x-line lg-x-fx"><span class="lg-row-unit">'+esc(U)+'</span><span>Off: not in the sized account. This figure is its as-traded size ('+esc(U)+'), not sized - switch it on to size it with the account.</span></div>');
   (Array.isArray(r.xlines)?r.xlines:[]).forEach(t=>{if(t)L.push('<div class="lg-x-line lg-x-note"><span>'+esc(t)+'</span></div>');});
   if(tex)L.push('<div class="lg-x-line lg-x-note"><span>'+tex+'</span></div>');
-  const tg=(String(tag).match(/<span class="(?:bka-btag|qbx-sh-seed)(?:[^>"]|"[^"]*")*>[^<]*<\/span>/g)||[]).map(h=>h.replace(/\sdata-[\w-]+="[^"]*"/g,''));   // the row shows as many as fit
+  const tg=(String(tag).match(/<span class="(?:bka-btag|qbx-sh-seed)[^"]*"(?:[^>"]|"[^"]*")*>[^<]*<\/span>/g)||[]).map(h=>h.replace(/\sdata-[\w-]+="[^"]*"/g,''));   // the row shows as many as fit
   if(tg.length)L.push('<div class="lg-x-line lg-x-books lg-x-tags">'+tg.join('')+'</div>');
   if(bk)L.push('<div class="lg-x-line lg-x-books"><span>In books</span><span>'+bk+'</span></div>');
   if(champ)L.push('<div class="lg-x-line lg-x-champ"><span>Champion: '+esc(champ)+'</span></div>');
