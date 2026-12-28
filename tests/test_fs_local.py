@@ -169,6 +169,23 @@ def test_server_reads_writes_feed_and_guards(env):
         con.close()
 
 
+def test_a_refused_write_still_gets_its_answer(env):
+    """The refusal comes before the body is read; it must arrive all the same, every time."""
+    srv = fs_mirror_server.make_server(0)
+    port = srv.server_address[1]
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    big = {"a": "x" * 900000}
+    try:
+        for _ in range(15):
+            assert _http(port, "PUT", "/v1/doc/meta/x?from=T", big, {"Origin": "https://evil.example"})[0] == 403
+            assert _http(port, "PUT", "/v1/nothing", big)[0] == 404
+            assert _http(port, "POST", "/v1/cmd/nothing", big)[0] == 404
+            assert _http(port, "PUT", "/v1/doc/meta/x?from=T", big, {"Content-Type": "text/plain"})[0] == 415
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
 def test_local_first_status_doc(env, monkeypatch):
     db, sent = env
     rule = {"meta/pc_load": {"every": 170, "ignore": ["ts"]}}

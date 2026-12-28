@@ -443,7 +443,32 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Private-Network", "true")
             self.send_header("Access-Control-Max-Age", "600")
 
+    def _body(self, n):
+        self._body_read = True
+        return self.rfile.read(n)
+
+    def _drain(self):
+        """Read (and drop) a body the answer did not need. Closing with unread bytes makes Windows abort
+        the connection, and the caller then sees WinError 10053 instead of our 403 (board 411 tests)."""
+        if self._body_read:
+            return
+        self._body_read = True
+        try:
+            left = min(int(self.headers.get("Content-Length") or 0), 2 * MAX_BODY)
+            if left > 0:
+                self.connection.settimeout(2.0)
+                while left > 0:
+                    got = self.rfile.read(min(left, 65536))
+                    if not got:
+                        break
+                    left -= len(got)
+        except (OSError, ValueError):
+            pass
+
+    _body_read = False
+
     def _send(self, code, obj, html=False, raw_json=False):
+        self._drain()
         body = (obj if isinstance(obj, str) else _json(obj)).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "text/html; charset=utf-8" if html
@@ -569,7 +594,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(413, {"error": "body too large"})
         con = fs_mirror.connect()
         try:
-            data = json.loads(self.rfile.read(n).decode("utf-8") or "null") if n else None
+            data = json.loads(self._body(n).decode("utf-8") or "null") if n else None
             if op != "delete" and not isinstance(data, dict):
                 return self._send(400, {"error": "body must be a JSON object"})
             self._send(200, {"recorded": fs_mirror.record_many(con, [("/".join(parts[2:]), op, data)])})
@@ -589,7 +614,7 @@ class Handler(BaseHTTPRequestHandler):
         if n < 0 or n > MAX_BODY:
             return self._send(413, {"error": "body too large"})
         try:
-            payload = json.loads(self.rfile.read(n).decode("utf-8") or "{}") if n else {}
+            payload = json.loads(self._body(n).decode("utf-8") or "{}") if n else {}
             if not isinstance(payload, dict):
                 return self._send(400, {"error": "body must be a JSON object"})
             t0 = time.time()
@@ -620,7 +645,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(413, {"error": "body must be 1..%d bytes" % MAX_BODY})
         con = fs_mirror.connect()
         try:
-            data = json.loads(self.rfile.read(n).decode("utf-8"))
+            data = json.loads(self._body(n).decode("utf-8"))
             sid = fs_mirror.put(con, "/".join(parts[2:]), data, q.get("from") or "",
                                 merge=q.get("replace") not in ("1", "true"))
             self._send(200, {"queued": sid})
