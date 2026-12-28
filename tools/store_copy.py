@@ -11,7 +11,10 @@ The Razer is the only source: nothing here writes to Firestore or back to the st
   python tools/store_copy.py --speed --db <file>    the same on another store file (the Razer's own)
 START  the full copy on Drive, then every file after its change number. In place: readers keep the
   same path and never see a half-applied file (one transaction per file).
-A DIFFERENCE is reported, never repaired by itself: --restart takes the full copy again.
+A HOLE or a WRONG CHECKSUM: the full copy is taken again by itself, and MANAGER gets one line. What
+  still differs after that is reported, not tried again until a newer full copy is on Drive.
+  python tools/store_copy.py --snapshot FILE   a frozen, read-only copy for one job (a page round);
+  FILE must not exist yet and lives outside the copy's folder. The job removes it when it is done.
 Stdlib only.
 """
 from __future__ import annotations
@@ -69,9 +72,15 @@ def put_state(con, **kw):
 
 
 # ---- the full copy ------------------------------------------------------------------------------
-def take_base(con, src, log=print):
+def base_stamp(src):
+    """Which full copy lies on Drive: [time, size]."""
+    s = os.stat(os.path.join(src, "mirror.db"))
+    return [round(s.st_mtime), s.st_size]
+
+
+def take_base(con, src, log=print, why=None):
     """Make the copy equal to the full copy on Drive, inside one transaction. Returns its change number."""
-    t0 = time.time()
+    t0, base = time.time(), base_stamp(src)
     tmp = os.path.join(COPY, "base.db")
     shutil.copyfile(os.path.join(src, "mirror.db"), tmp)
     b = sqlite3.connect(tmp)
@@ -90,6 +99,8 @@ def take_base(con, src, log=print):
                     "SELECT n.path,n.coll,n.id,n.data,n.update_time,n.pulled_at,0 FROM b.docs n "
                     "LEFT JOIN docs o ON o.path=n.path WHERE o.path IS NULL OR o.data<>n.data")
         con.execute("DELETE FROM pulls")
+        if why:
+            put_state(con, renewed={"at": time.time(), "why": why, "base": base})
         con.execute("INSERT INTO pulls(coll,at,n,mode) SELECT coll,at,n,mode FROM b.pulls")
         con.execute("DELETE FROM changes")
         con.execute("INSERT INTO changes(seq,path,op,ts) SELECT seq,path,op,ts FROM b.changes WHERE seq>?", (seq - 20000,))
@@ -218,7 +229,7 @@ def catch_up(con, src, mem, log=print):
             mem.setdefault("gap", time.time())
             if time.time() - mem["gap"] < GAP_WAIT:
                 return n
-            base = take_base(con, src, log)
+            base = take_base(con, src, log, "changes %d to %d never arrived" % (seq, frm))
             mem.pop("gap", None)
             if base < frm and not any(f <= base <= t for _p, f, t, _x in todo):
                 raise LookupError("changes %d to %d are missing on Drive and the full copy is older" % (seq, frm))
@@ -234,6 +245,9 @@ def catch_up(con, src, mem, log=print):
         seq, n = d["to"], n + 1
         mem.setdefault("lags", []).append(round(time.time() - d["as_of"], 1))
         del mem["lags"][:-200]
+        if bad and d.get("checks") and (st.get("renewed") or {}).get("base") != base_stamp(src):
+            take_base(con, src, log, "wrong checksum in %s at change %d" % (", ".join(sorted(bad)), seq))
+            return n                             # the next look applies the files after it again
         if bad and d.get("checks") and bad != mem.get("said"):
             mem["said"] = json.loads(json.dumps(bad))
             log("%s DIFFERENT from the Razer: %s" % (time.strftime("%m-%d %H:%M:%S"), json.dumps(bad)))
@@ -251,7 +265,7 @@ def report(con, src, mem, stopped=None):
         "behind_s": round(time.time() - st["as_of"], 1) if st.get("as_of") else None,
         "behind_median_s": lags[len(lags) // 2] if lags else None, "behind_worst_s": lags[-1] if lags else None,
         "proved": len(pr), "equal": sum(1 for p in pr.values() if p["ok"]), "bad": st.get("bad") or {},
-        "stopped": stopped, "cpu_s": round(time.process_time(), 1), "up_s": round(time.time() - mem["t0"])})
+        "renewed": st.get("renewed"), "stopped": stopped, "cpu_s": round(time.process_time(), 1), "up_s": round(time.time() - mem["t0"])})
 
 
 def status_text(con, now=None):
@@ -280,6 +294,26 @@ def status_text(con, now=None):
     for c, n, b in con.execute("SELECT coll,COUNT(*),SUM(LENGTH(data)) FROM docs WHERE coll NOT LIKE '%/%' GROUP BY coll"):
         out.append("  %-18s %6d docs %8.1f MB" % (c, n, (b or 0) / 1e6))
     return "\n".join(out)
+
+
+def snapshot(dst):
+    """A frozen copy of this moment in ONE file, marked read-only."""
+    dst = os.path.abspath(dst)
+    if os.path.exists(dst):
+        raise FileExistsError("%s exists already: a snapshot is never overwritten" % dst)
+    if os.path.dirname(dst).lower() == os.path.abspath(COPY).lower():
+        raise ValueError("put the snapshot in the job's own folder, not in %s" % COPY)
+    src, out = F.ro(db_path()), sqlite3.connect(dst + ".part")
+    try:
+        src.backup(out)
+        out.execute("PRAGMA journal_mode=DELETE")
+        st = state(out)
+    finally:
+        out.close()
+        src.close()
+    os.replace(dst + ".part", dst)
+    os.chmod(dst, 0o444)
+    return st
 
 
 def speed(path, rounds=5):
@@ -323,6 +357,7 @@ def loop(log=print):
     if lock is None:
         log("already running")
         return 0
+    F.low_priority()
     mem, con, last_rep, last_bad, fails = {"t0": time.time()}, None, 0.0, None, 0
     while True:
         try:
@@ -331,7 +366,8 @@ def loop(log=print):
             catch_up(con, src, mem, log)
             side_files(src, mem)
             fails = 0
-            bad = state(con).get("bad") or {}
+            now_st = state(con)
+            bad = [now_st.get("bad") or {}, now_st.get("renewed")]
             if time.time() - last_rep > 600 or bad != last_bad:
                 report(con, src, mem)
                 last_rep, last_bad = time.time(), bad
@@ -355,12 +391,18 @@ def main(argv=None):
     for f in ("once", "status", "speed", "restart"):
         ap.add_argument("--" + f, action="store_true")
     ap.add_argument("--db")
+    ap.add_argument("--snapshot", metavar="FILE")
     a = ap.parse_args(argv)
     if a.status:
         if not os.path.exists(db_path()):
             print("no copy at %s" % db_path())
             return 1
         print(status_text(F.ro(db_path())))
+        return 0
+    if a.snapshot:
+        st = snapshot(a.snapshot)
+        print("%s: change %s, as of %s" % (a.snapshot, st.get("seq"), time.strftime(
+            "%Y-%m-%d %H:%M:%S", time.localtime(st.get("as_of") or 0))))
         return 0
     if a.speed:
         print(json.dumps(speed(a.db or db_path()), indent=1))

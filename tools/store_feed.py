@@ -27,7 +27,7 @@ import gzip
 import hashlib
 import json
 import os
-import shutil
+import re
 import sqlite3
 import sys
 import time
@@ -38,7 +38,7 @@ STATE_DIR = os.environ.get("EDGELOG_STORE_FEED_STATE") or os.path.join(HOME, "st
 DRIVE = os.environ.get("EDGELOG_STORE_FEED_DRIVE") or r"G:\My Drive\EdgeLog-data\fs_mirror"
 EVERY = 60.0
 CHECK_EVERY = 3600.0
-KEEP_H = 72                       # hours of feed kept: three daily full copies
+KEEP_H = 48                       # hours of feed kept BEFORE the last full copy (nothing newer is ever removed)
 BIG_FILE_EVERY = 300.0            # a side file over 1 MB goes at most this often
 # (group -> cut points) a big collection is proved in parts, so no single minute is heavy
 SPLITS = {"runs": ["3"], "backtests": ["V"]}
@@ -212,12 +212,46 @@ def hour_dir(t):
     return time.strftime("%Y%m%d_%H", time.gmtime(t))
 
 
-def trim(drive, now):
-    root = os.path.join(drive, "feed")
-    old = hour_dir(now - KEEP_H * 3600)
-    for d in (os.listdir(root) if os.path.isdir(root) else []):
-        if len(d) == 11 and d[8] == "_" and d < old:
-            shutil.rmtree(os.path.join(root, d), ignore_errors=True)
+OWN = re.compile(r"f_\d+_\d+_\d+\.json\.gz(\.part)?")
+
+
+def trim(drive):
+    """Remove this program's own files from hours more than KEEP_H before the last full copy. No full
+    copy = nothing goes. Any other file stays, and so does its folder. Returns the number removed."""
+    root, n = os.path.join(drive, "feed"), 0
+    try:
+        old = hour_dir(os.path.getmtime(os.path.join(drive, "mirror.db")) - KEEP_H * 3600)
+        hours = os.listdir(root)
+    except OSError:
+        return 0
+    for d in hours:
+        if not re.fullmatch(r"\d{8}_\d\d", d) or d >= old:
+            continue
+        p = os.path.join(root, d)
+        try:
+            for f in os.listdir(p):
+                if OWN.fullmatch(f):
+                    os.remove(os.path.join(p, f))
+                    n += 1
+            if not os.listdir(p):
+                os.rmdir(p)
+        except OSError:                          # Drive busy: the next hour tries again
+            continue
+    return n
+
+
+def low_priority():
+    """Below normal: the owner's windows and the store come first."""
+    if os.name == "nt":
+        try:
+            import ctypes
+            k = ctypes.WinDLL("kernel32", use_last_error=True)
+            k.GetCurrentProcess.restype = ctypes.c_void_p
+            k.SetPriorityClass.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+            return bool(k.SetPriorityClass(k.GetCurrentProcess(), 0x4000))
+        except Exception:
+            return False
+    return False
 
 
 def tell_manager(text):
@@ -230,17 +264,20 @@ def tell_manager(text):
 
 
 def other_pc(st, drive):
-    """The copy's own report. A NEW difference or a stop is one line to MANAGER, once each."""
+    """The copy's own report. A fresh full copy taken there, a difference that is left after it,
+    or a stop is one line to MANAGER, once each."""
     r = read_json(os.path.join(drive, "back", "copy_status.json"))
     if not r:
         return None
-    for key in ("bad", "stopped"):
+    for key in ("renewed", "bad", "stopped"):
         v = r.get(key) or None
         if v != st.get("told_" + key):
             st["told_" + key] = v
             if v:
-                tell_manager(("DESKTOP COPY DIFFERS from the Razer (nothing repaired): %s" if key == "bad" else
-                              "DESKTOP COPY STOPPED: %s") % (json.dumps(v) if key == "bad" else v))
+                tell_manager({"renewed": "DESKTOP COPY took a fresh full copy by itself: %s",
+                              "bad": "DESKTOP COPY STILL DIFFERS from the Razer after a fresh full copy: %s",
+                              "stopped": "DESKTOP COPY STOPPED: %s"}[key]
+                             % (v["why"] if key == "renewed" else json.dumps(v) if key == "bad" else v))
     return r
 
 
@@ -286,7 +323,7 @@ def one_pass(st, drive=None, now=None, log=print):
     nf = side_files(st, drive, now)
     other_pc(st, drive)
     if now - st.get("trimmed", 0) > 3600:
-        trim(drive, now)
+        trim(drive)
         st["trimmed"] = now
     st["last"] = {"at": now, "seq": d["to"], "docs": len(d["docs"]), "bytes": len(z), "files": nf,
                   "checks": sorted(d.get("checks") or {})}
@@ -302,12 +339,7 @@ def loop(log=print):
     if lock is None:
         log("already running")
         return 0
-    if os.name == "nt":                          # below normal: the owner's windows come first
-        try:
-            import ctypes
-            ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x4000)
-        except Exception:
-            pass
+    low_priority()
     st, bad_since, told = read_json(state_path(), {}) or {}, None, False
     while True:
         t0 = time.time()

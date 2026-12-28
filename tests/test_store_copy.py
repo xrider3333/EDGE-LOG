@@ -75,25 +75,89 @@ def test_the_copy_follows_and_is_proved_equal(rig):
     cp.close()
 
 
-def test_a_difference_is_reported_once_and_not_repaired(rig):
+def quiet(m):
+    pass
+
+
+def test_a_wrong_checksum_takes_one_fresh_full_copy_and_tells(rig):
     con, mem = rig["con"], {"t0": 0}
     cp = C.open_rw()
     feed(rig)
-    C.catch_up(cp, str(rig["drv"]), mem, log=lambda m: None)
-    with con:                                                    # a write that skipped the change list
-        con.execute("UPDATE docs SET data='{\"a\": 2}' WHERE path='meta/x'")
+    C.catch_up(cp, str(rig["drv"]), mem, log=quiet)
+    cp.execute("UPDATE docs SET data='{}' WHERE path='meta/x'")     # damage on the copy's side
     feed(rig, 3700)
-    C.catch_up(cp, str(rig["drv"]), mem, log=lambda m: None)
-    assert set(C.state(cp)["bad"]) == {"meta"} and json.loads(docs(cp)["meta/x"]) == {"a": 1}
+    C.catch_up(cp, str(rig["drv"]), mem, log=quiet)
+    C.catch_up(cp, str(rig["drv"]), mem, log=quiet)
+    assert docs(cp) == docs(con) and C.state(cp)["bad"] == {}
     C.report(cp, str(rig["drv"]), mem)
     feed(rig)
     feed(rig)
-    assert len(rig["told"]) == 1 and "meta" in rig["told"][0]
-    with con:                                                    # it goes away only when the Razer sends the doc
-        fs_mirror._upsert(con, "meta/x", {"a": 3})
+    assert len(rig["told"]) == 1 and "fresh full copy" in rig["told"][0] and "meta" in rig["told"][0]
+    with con:                                                    # a write that skipped the change list:
+        con.execute("UPDATE docs SET data='{}' WHERE path='meta/x'")   # the same full copy cannot help
     feed(rig, 3700)
-    C.catch_up(cp, str(rig["drv"]), mem, log=lambda m: None)
-    assert C.state(cp)["bad"] == {}
+    before = C.state(cp)["renewed"]
+    C.catch_up(cp, str(rig["drv"]), mem, log=quiet)
+    assert set(C.state(cp)["bad"]) == {"meta"} and C.state(cp)["renewed"] == before
+    C.report(cp, str(rig["drv"]), mem)
+    feed(rig)
+    feed(rig)
+    assert len(rig["told"]) == 2 and "STILL DIFFERS" in rig["told"][1]
+    cp.close()
+
+
+def test_a_night_without_the_razer_is_caught_up_in_order(rig):
+    con, mem = rig["con"], {"t0": 0}
+    cp = C.open_rw()
+    feed(rig)
+    C.catch_up(cp, str(rig["drv"]), mem, log=quiet)
+    rig["t"][0] += 14 * 3600
+    for i in range(3):
+        with con:
+            fs_mirror._upsert(con, "meta/x", {"a": 20 + i})
+        feed(rig)
+    assert C.catch_up(cp, str(rig["drv"]), mem, log=quiet) == 3
+    assert docs(cp) == docs(con) and not C.state(cp).get("renewed")
+    cp.close()
+
+
+def test_only_own_old_files_go(rig):
+    drv = rig["drv"]
+    os.utime(drv / "mirror.db", (1.8e9, 1.8e9))
+    for h in (49, 47, -1):
+        d = drv / "feed" / F.hour_dir(1.8e9 - h * 3600)
+        d.mkdir(parents=True)
+        (d / "f_1_2_3.json.gz").write_text("x")
+    old = drv / "feed" / F.hour_dir(1.8e9 - 49 * 3600)
+    (old / "notes.txt").write_text("not ours")
+    (drv / "feed" / "20200101_00").mkdir()
+    (drv / "feed" / "20200101_00" / "f_1_2_3.json.gz").write_text("x")
+    assert F.trim(str(drv)) == 2
+    assert [p.name for p in old.iterdir()] == ["notes.txt"] and not (drv / "feed" / "20200101_00").exists()
+    assert len(list((drv / "feed").glob("*/f_*.gz"))) == 2
+    os.remove(drv / "mirror.db")
+    assert F.trim(str(drv)) == 0
+
+
+def test_a_snapshot_stays_as_it_was(rig):
+    con, mem, dst = rig["con"], {"t0": 0}, rig["tmp"] / "round1.db"
+    cp = C.open_rw()
+    feed(rig)
+    C.catch_up(cp, str(rig["drv"]), mem, log=quiet)
+    C.snapshot(str(dst))
+    old = docs(cp)
+    with con:
+        fs_mirror._upsert(con, "meta/x", {"a": 99})
+    feed(rig)
+    C.catch_up(cp, str(rig["drv"]), mem, log=quiet)
+    s = F.ro(str(dst))
+    assert docs(s) == old != docs(cp)
+    s.close()
+    with pytest.raises(FileExistsError):
+        C.snapshot(str(dst))
+    with pytest.raises(ValueError):
+        C.snapshot(os.path.join(C.COPY, "x.db"))
+    os.chmod(dst, 0o666)
     cp.close()
 
 
@@ -113,7 +177,7 @@ def test_a_missing_file_stops_the_copy_then_the_full_copy_is_taken(rig):
     shutil.copyfile(fs_mirror.backup(con, log=lambda m: None), rig["drv"] / "mirror.db")
     mem["gap"] -= C.GAP_WAIT + 1
     C.catch_up(cp, str(rig["drv"]), mem, log=lambda m: None)
-    assert docs(cp) == docs(con)
+    assert docs(cp) == docs(con) and "never arrived" in C.state(cp)["renewed"]["why"]
     cp.close()
 
 
