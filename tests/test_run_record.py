@@ -63,11 +63,17 @@ def recdir(tmp_path, monkeypatch):
     return d
 
 
+# schema 2 (board 408): these tests are about the four numbers; the per-trade fields have their own file,
+# tests/test_run_records_408.py. A reason for a figure that IS there is ignored, so one dict fits every call.
+NOFIG = {k: "test" for k in RR.NEED_REASON}
+NOFIG_ARGS = [x for k in RR.NEED_REASON for x in ("--no-figure", k + "=test")]
+
+
 def base(**over):
     """The keyword arguments every call carries; `over` replaces or adds."""
     kw = dict(strategy="disc_ctxshort_r1", family="DISC", instrument="NQ", timeframe="1m",
               trades=210, gross_pt=1.433, cost_pt=0.533, ledger_row="2.195", sha=SHA, ts=TS,
-              note="ctxshort r1 primary rule")
+              note="ctxshort r1 primary rule", no_figure=NOFIG)
     kw.update(over)
     return kw
 
@@ -135,8 +141,8 @@ def test_a_daily_series_in_gives_four_numbers_out_the_one_definition_computed(re
 def test_the_record_carries_the_frozen_schema_and_nothing_else(recdir, daily):
     write(daily=daily)
     (rec,) = lines(recdir)
-    assert list(rec) == list(RR.FIELDS), "the schema is frozen: same fields, same order, every record"
-    assert rec["schema_v"] == 1
+    assert list(rec) == list(RR.FIELDS + RR.FIELDS_2), "the schema is frozen: same fields, same order, every record"
+    assert rec["schema_v"] == 2
     assert rec["lane"] == LANE, "the lane name is kept verbatim; only the FILENAME is slugged"
     assert (rec["where"], rec["stage"], rec["host"]) == ("lane", "WF", "test-box")
     assert (rec["trades"], rec["gross_pt"], rec["cost_pt"]) == (210, 1.433, 0.533)
@@ -623,7 +629,8 @@ for i in range(rows):
                     trades=133, cost_pt=0.533, sha="9f1c2ab", ts=ts, note="%s row %d" % (tag, i),
                     numbers={"roc_30k": 10.0, "dd5_usd": 9000.0, "dd_pct_peak": 11.37,
                              "sortino": 1.42, "one_episode": False, "net_usd": 36000.0,
-                             "max_dd_usd": 12000.0, "years": 9.0})
+                             "max_dd_usd": 12000.0, "years": 9.0},
+                    no_figure=dict.fromkeys(RR.NEED_REASON, "test"))
 '''
 
 
@@ -649,7 +656,7 @@ def test_four_lane_processes_appending_at_once_each_land_a_whole_line(recdir, tm
     assert raw.endswith("\n") and raw.count("\n") == 240, "every append landed as its own line"
     recs = [json.loads(x) for x in raw.splitlines()]     # a torn line is not JSON
     assert len({r["note"] for r in recs}) == 240, "and none overwrote or interleaved into another"
-    assert all(r["schema_v"] == 1 and r["lane"] == LANE for r in recs), "no line is torn"
+    assert all(r["schema_v"] == 2 and r["lane"] == LANE for r in recs), "no line is torn"
 
 
 def test_an_append_refuses_rather_than_interleaving_when_another_lane_holds_the_lock(recdir, daily):
@@ -706,7 +713,7 @@ def test_the_cli_appends_from_a_daily_csv(recdir, tmp_path, daily):
         f.write("date,usd\n")
         for d, v in daily.items():
             f.write("%s,%r\n" % (str(d.date()), float(v)))   # repr: the CSV round-trips the float exactly
-    code = RR.main(["--lane", LANE, "--where", "lane", "--stage", "WF", "--strategy", "s",
+    code = RR.main(NOFIG_ARGS + ["--lane", LANE, "--where", "lane", "--stage", "WF", "--strategy", "s",
                     "--family", "DISC", "--instrument", "NQ", "--timeframe", "1m",
                     "--daily-csv", str(csv_path), "--trades", "210", "--cost-pt", "0.533",
                     "--sha", SHA, "--ts", TS, "--note", "from a shell"])
@@ -721,7 +728,7 @@ def test_the_cli_dry_run_writes_nothing(recdir, tmp_path, capsys, daily):
     with open(csv_path, "w", encoding="utf-8", newline="\n") as f:
         for d, v in daily.items():
             f.write("%s,%r\n" % (str(d.date()), float(v)))   # repr: the CSV round-trips the float exactly
-    code = RR.main(["--lane", LANE, "--where", "lane", "--stage", "LB", "--strategy", "s",
+    code = RR.main(NOFIG_ARGS + ["--lane", LANE, "--where", "lane", "--stage", "LB", "--strategy", "s",
                     "--family", "DISC", "--instrument", "NQ", "--timeframe", "1m",
                     "--daily-csv", str(csv_path), "--trades", "9", "--sha", SHA, "--dry"])
     out = capsys.readouterr().out
@@ -748,7 +755,7 @@ def test_the_cli_will_not_take_handed_in_numbers_beside_a_daily_csv(recdir, tmp_
     with open(csv_path, "w", encoding="utf-8", newline="\n") as f:
         for d, v in daily.items():
             f.write("%s,%r\n" % (str(d.date()), float(v)))   # repr: the CSV round-trips the float exactly
-    code = RR.main(["--lane", LANE, "--where", "lane", "--stage", "WF", "--strategy", "s",
+    code = RR.main(NOFIG_ARGS + ["--lane", LANE, "--where", "lane", "--stage", "WF", "--strategy", "s",
                     "--family", "F", "--instrument", "NQ", "--timeframe", "1m", "--trades", "10",
                     "--sha", SHA, "--daily-csv", str(csv_path), "--roc30k", "94.0", "--strict"])
     assert code == 2 and "do not hand them in as well" in capsys.readouterr().err

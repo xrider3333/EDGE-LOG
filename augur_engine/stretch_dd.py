@@ -490,7 +490,7 @@ def reading(val, members, lo_bar, hi_bar, expect_usd, weights=None, expect_n=Non
     from .drawdowns import four_numbers
     f = four_numbers([float(v) for v in ser], dates=[str(d) for d in fr.days[d0:d1 + 1]],
                      start=start_usd())
-    return {"dd_pct_peak": f["dd_pct_peak"], "dd_usd": f["max_dd"],
+    return {"dd_pct_peak": f["dd_pct_peak"], "dd_usd": f["max_dd"], "dd5_usd": f["dd5_usd"],
             "marked": int(val.marked[idx].sum())}, None
 
 

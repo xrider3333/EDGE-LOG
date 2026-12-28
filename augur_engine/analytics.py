@@ -13,6 +13,8 @@ import math
 import numpy as np
 from scipy import stats as _sst
 
+from .trade_stats import sharpe_from_pnls, sortino_from_pnls   # the one definition of both (board 408)
+
 _GAMMA = 0.5772156649   # Euler-Mascheroni
 
 
@@ -252,41 +254,6 @@ def equity_curve_from_pnls(pnls, cap=160, times=None):
 def trade_pnls(trades):
     """The per-trade NET PnL series from a trade list, or [] when there is none."""
     return [float(t[2]) for t in (trades or []) if len(t) >= 3]
-
-
-def sharpe_from_pnls(pnls, years):
-    """Annualized Sharpe of a per-trade NET-PnL list. None when too few trades, no
-    span, or no dispersion - never a number standing in for a missing one.
-
-    THE ONE DEFINITION (v73.7x). ml_gate._risk_adj used to carry its own copy for the
-    GATE / TILT / HYBRID blocks - sample (n-1) deviation, and a downside term built from
-    deviations-about-the-mean of the losing trades - so the same SORTINO row meant one
-    thing on the RAW tab and another on the GATE tab. Both now come through here:
-    population deviation, downside = squared shortfall below ZERO, annualised by
-    sqrt(trades per year). Runs scored before this keep the scalars they saved."""
-    p = [float(x) for x in (pnls or [])]
-    n = len(p)
-    if n < 3 or not years or years <= 0:
-        return None
-    mean = sum(p) / n
-    sd = (sum((x - mean) ** 2 for x in p) / n) ** 0.5
-    if sd <= 0:
-        return None
-    return (mean / sd) * ((n / years) ** 0.5)
-
-
-def sortino_from_pnls(pnls, years):
-    """Annualized Sortino - Sharpe with only DOWNSIDE dispersion in the denominator
-    (squared shortfall below zero, over ALL n trades). See sharpe_from_pnls."""
-    p = [float(x) for x in (pnls or [])]
-    n = len(p)
-    if n < 3 or not years or years <= 0:
-        return None
-    mean = sum(p) / n
-    dd = (sum(min(0.0, x) ** 2 for x in p) / n) ** 0.5
-    if dd <= 0:
-        return None
-    return (mean / dd) * ((n / years) ** 0.5)
 
 
 def sharpe_from_trades(trades, years):

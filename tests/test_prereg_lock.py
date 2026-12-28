@@ -40,7 +40,7 @@ def prereg(home):
 def _record(**kw):
     nums = dict(roc30k=12.0, dd5=4000.0, ddpct=5.0, sortino=1.2, one_episode=False)
     return rr.build_record("TEST", "lane", "WF", strategy="s", family="F", instrument="NQ", timeframe="5m",
-                           numbers=nums, trades=100, sha=SHA, **kw)
+                           numbers=nums, trades=100, sha=SHA, no_figure=dict.fromkeys(rr.NEED_REASON, "test"), **kw)
 
 
 # ---------------------------------------------------------------- lock / check / amend
@@ -144,7 +144,8 @@ def test_exploratory_downgrades_the_verdict(home):
 def test_write_record_forgiving_mode_refuses_with_one_line(home, capsys):
     nums = dict(roc30k=12.0, dd5=4000.0, ddpct=5.0, sortino=1.2, one_episode=False)
     out = rr.write_record("TEST", "lane", "WF", strategy="s", family="F", instrument="NQ", timeframe="5m",
-                          numbers=nums, trades=100, sha=SHA, verdict="PASS")
+                          numbers=nums, trades=100, sha=SHA, verdict="PASS",
+                          no_figure=dict.fromkeys(rr.NEED_REASON, "test"))
     assert out is None
     err = capsys.readouterr().err.strip().splitlines()
     assert len(err) == 1 and "no prereg" in err[0]

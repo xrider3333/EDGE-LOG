@@ -402,6 +402,36 @@ def _stats(trades):
     }
 
 
+def _axis_figures(closed, valued, first, last):
+    """The figures of one part of a book that _stats does not hold (board 408): (closed block, valued-daily block).
+
+    Two readings of the same trades, never mixed: basis "closed" books a trade on the day it closes (the headline),
+    "valued_daily" values open trades every day (book.mtm). The per-trade figures (augur_engine/trade_stats.py) are
+    the same in both and sit on the closed block only; no per-trade Sharpe or Sortino, because a book mixes legs of
+    different size. The daily ones are drawdowns.four_numbers over EVERY calendar day
+    from first to last, on a $100,000 account - the reading the board 408 backfill gives the older books."""
+    from .drawdowns import four_numbers
+    from .trade_stats import trade_stats
+    D = lambda x: np.datetime64(x, "D")
+    days = [D(t[0]) for t in closed] + [D(t[0]) for t in valued]
+    a, b = min(days + [D(first)]), max(days + [D(last)])
+    years = float((b - a).astype(int)) / 365.25
+    grid = np.arange(a, b + np.timedelta64(1, "D"))
+
+    def daily(incs):
+        v = np.zeros(len(grid))
+        np.add.at(v, [int((D(t[0]) - a).astype(int)) for t in incs], [float(t[1]) for t in incs])
+        f = four_numbers([float(x) for x in v], dates=[str(d) for d in grid], years=years)
+        return {"sortino": f["sortino"], "dd_pct_peak": f["dd_pct_peak"], "dd5_usd": f["dd5_usd"],
+                "roc30": f["roc30"], "years": years}
+
+    one = dict(daily(closed), basis="closed")
+    t, _ = trade_stats([p[1] for p in closed], years)
+    one.update(avg_win=t["avg_win_usd"], avg_loss=t["avg_loss_usd"],
+               **{k: t[k] for k in ("ev_r", "r_per_year")})
+    return one, dict(daily(valued), basis="valued_daily")
+
+
 def _stretch_attribution(pooled, per_leg, leg_info):
     """The book's worst peak-to-trough stretch, decomposed leg by leg.
 
@@ -645,6 +675,24 @@ def run_book(legs, *, date_from=None, date_to=None, lockbox_months=12,
     except Exception as _e:                     # a reporting extra must never fail a book run
         mtm["error"] = "%s: %s" % (type(_e).__name__, _e)
 
+    # ── THE REST OF THE FIGURES EXPLORE DRAWS (board 408) ─────────────────────────────────
+    # Added to the blocks above, under new names; no figure already there changes.
+    axis_error = None
+    try:
+        _a, _z = days[0], days[-1]
+        _parts = [(whole, mtm.get("whole"), pooled, pooled_mtm, _a, _z)]
+        if lb_from is not None and pre:
+            _parts.append((best, mtm.get("pre_lockbox"), pre, m_pre, _a, lb_from - np.timedelta64(1, "D")))
+        if lb_from is not None and lb:
+            _parts.append((lb_st, mtm.get("lockbox"), lb, m_lb, lb_from, _z))
+        for _blk, _mblk, _tr, _mt, _f, _l in _parts:
+            _one, _two = _axis_figures(_tr, _mt, _f, _l)
+            _blk.update({k: v for k, v in _one.items() if k not in _blk})
+            if _mblk:
+                _mblk.update({k: v for k, v in _two.items() if k not in _mblk})
+    except Exception as _e:                     # a reporting extra must never fail a book run
+        axis_error = "%s: %s" % (type(_e).__name__, _e)
+
     if _bs_report is not None:
         # The unsized raw twin on the same lockbox split, both readings, so a sized book always
         # carries the comparison it is judged against.
@@ -692,6 +740,7 @@ def run_book(legs, *, date_from=None, date_to=None, lockbox_months=12,
                            if worst else []),
             "day_rule": day_rule,
             "mtm": mtm,
+            **({"axis_error": axis_error} if axis_error else {}),
             **({"book_sizing": _bs_report} if _bs_report is not None else {}),
         },
         # the report card the app already knows how to read. WF is deliberately absent.

@@ -141,8 +141,10 @@ from api.util import json_safe      # noqa: E402  (house rule: everything bound 
 
 ToolError = rw.ToolError
 COLLECTION = "research_runs"          # users/{uid}/research_runs - the web app plots these beside users/{uid}/runs
-SCHEMA_V = 1
+SCHEMA_V = 2                          # the newest; schema 1 lines keep their field set, their hash and their id
+SCHEMA_1_UNTIL = "2026-12-30"         # a schema 1 line stamped on or after this day is a NEW record without the board 408 fields
 MARKER_NAME = ".run_records_sync.json"
+REFUSED_LOG = "refused.log"           # tools/run_record.py writes the same file
 MARKER_RETRIES = 12                   # module level so a test can turn the Windows retry loop down to nothing
 MARKER_SLEEP = 0.05
 
@@ -256,11 +258,25 @@ VERDICT_FIELDS = ("verdict", "prereg")
 #   and leaves the row off the chart. Optional and copied only when present, as the verdict fields are.
 STOPPED_FIELD = "stopped"
 STOPPED_FIGURES = ("roc30k", "dd5", "ddpct", "sortino", "one_episode", "net_usd", "max_dd_usd")
-KNOWN = set(SCHEMA) | set(VERDICT_FIELDS) | {STOPPED_FIELD}
+# SCHEMA 2 (board 408, 2026-12-28): the per-trade figures tools/run_record.py works out from the trade list, the name of
+#   the daily line's own file and the reasons for what is missing. A schema 1 line may carry none of them, and a schema
+#   2 line has a value or a reason for every one, so a dash on the page always has its reason.
+NUMBER_2 = {"pf": 0.0, "win_rate": 0.0, "avg_win_usd": 0.0, "avg_loss_usd": 0.0, "ev_r": None, "r_per_year": None,
+            "sharpe": None, "sortino_trade": None}
+COUNT_2 = ("wins", "losses")
+DAILY_ID, NO_FIGURE = "daily_id", "no_figure"
+SIDE = {DAILY_ID: "daily", "trades_id": "trades"}       # the two files on disk a record names
+COUNT_2B = ("trades_taken", "rows")                      # beside the figures, with no reason asked when they are absent
+DD_BASIS = ("exit day", "entry day", "open trades valued daily")
+FIELDS_2 = COUNT_2 + tuple(NUMBER_2) + COUNT_2B + ("dd_basis",) + tuple(SIDE) + (NO_FIGURE,)
+NEED_REASON = COUNT_2 + tuple(NUMBER_2) + ("max_dd_usd", DAILY_ID)
+KNOWN = set(SCHEMA) | set(VERDICT_FIELDS) | {STOPPED_FIELD} | set(FIELDS_2)
 # the fields the SYNC adds to the document. They are deliberately NOT in KNOWN: a line that carries one is
 #   refused as an unknown field, so a lane cannot forge its own provenance. `timestamp` is the normalised ts under
 #   the name the page's month query actually filters on - see payload().
 SYNC_FIELDS = ("timestamp", "sync_file", "sync_at")
+# `filled` (figures added later from the same test run again, board 408) is neither a lane's field nor written here, so a line that
+#   carries it is refused, and a re-send (merge=True) leaves it alone.
 
 DOC_ID_PREFIX = "rr_"                 # as api/nt_sync.py prefixes its trade docs "nt_": recognisable in the console
 DOC_ID_HEX = 24                       # see doc_id_for() for why 24
@@ -306,7 +322,7 @@ def _number(rec, key):
     if v != v or v in (float("inf"), float("-inf")):
         raise Refusal("%s is not a finite number (%s) - a figure that does not exist is written as null"
                       % (key, _show(rec.get(key))))
-    lo = NUMBER[key]
+    lo = NUMBER[key] if key in NUMBER else NUMBER_2[key]
     if lo is not None and v < lo:
         raise Refusal("%s is %s - it cannot be below %s" % (key, _show(v), lo))
     return v
@@ -415,6 +431,62 @@ def _norm_ts(raw):
                   'shape' % _show(raw))
 
 
+def _validate_2(rec, out):
+    """The schema 2 fields, read into `out`: each has a value or its reason, and the values agree with each other."""
+    for k in NUMBER_2:
+        out[k] = _number(rec, k) if rec.get(k) is not None else None
+    for k in COUNT_2 + COUNT_2B:
+        v = rec.get(k)
+        if v is not None and (isinstance(v, bool) or not isinstance(v, int) or v < 0):
+            raise Refusal("%s must be a whole number, got %s" % (k, _show(v)))
+        out[k] = v
+    for k in SIDE:
+        out[k] = rec.get(k)
+        if out[k] is not None and not re.fullmatch(r"[0-9a-f]{24}", str(out[k])):
+            raise Refusal("%s is %s - it is the name of the record's own file on disk" % (k, _show(out[k])))
+    out["dd_basis"] = rec.get("dd_basis")
+    if out["dd_basis"] is not None and out["dd_basis"] not in DD_BASIS:
+        raise Refusal("dd_basis is %s - it is one of %s" % (_show(out["dd_basis"]), " / ".join(DD_BASIS)))
+    why = rec.get(NO_FIGURE)
+    if why is None:
+        why = {}
+    if not isinstance(why, dict) or set(why) - set(NEED_REASON) or \
+            any(not isinstance(v, str) or not v.strip() for v in why.values()):
+        raise Refusal("no_figure is %s - it is {field: reason} for %s" % (_show(why), ", ".join(NEED_REASON)))
+    bare = [k for k in NEED_REASON if out[k] is None and k not in why]
+    if bare:
+        raise Refusal("no %s and no reason for it in no_figure (board 408)" % ", ".join(bare))
+    both = [k for k in why if out[k] is not None]
+    if both:
+        raise Refusal("no_figure gives a reason for %s, which has a figure" % ", ".join(both))
+    out[NO_FIGURE] = {k: why[k].strip() for k in sorted(why)}
+    if out["win_rate"] is not None and out["win_rate"] > 100:
+        raise Refusal("win_rate is %s - it is a percent, 0 to 100" % _show(out["win_rate"]))
+    w, l, n = out["wins"], out["losses"], out["trades_taken"]
+    if n is not None and out["trades"] is not None and n > out["trades"]:
+        raise Refusal("trades_taken %d is more than trades %d" % (n, out["trades"]))
+    if None not in (w, l, n):
+        if w + l > n:
+            raise Refusal("%d wins and %d losses in %d trades" % (w, l, n))
+        if out["win_rate"] is not None and n and abs(out["win_rate"] - 100.0 * w / n) > 0.01:
+            raise Refusal("win_rate %s is not %d wins of %d trades" % (_show(out["win_rate"]), w, n))
+
+
+def read_side(folder, key, name):
+    """The daily line or the trade list a record names, or Refusal. The name is the content's own hash, so a changed
+    file is refused."""
+    path = os.path.join(folder, SIDE[key], name + ".json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            line = json.load(f)
+    except (OSError, ValueError) as e:
+        raise Refusal("its file %s cannot be read (%s)" % (path, type(e).__name__)) from None
+    blob = json.dumps(line, sort_keys=True, separators=(",", ":"))
+    if hashlib.sha256(blob.encode("utf-8")).hexdigest()[:24] != name:
+        raise Refusal("its file %s was changed after the record was written" % path)
+    return line
+
+
 def validate(rec):
     """The normalised record, or Refusal with the reason. Nothing is computed or repaired - only read and checked.
 
@@ -424,10 +496,14 @@ def validate(rec):
     if not isinstance(rec, dict):
         raise Refusal("a record is ONE JSON object per line, got %s" % _show(rec))
 
-    sv = rec.get("schema_v", SCHEMA_V)
-    if sv != SCHEMA_V or isinstance(sv, bool):
-        raise Refusal("schema_v is %s - this tool only knows schema %d; a new field needs a bumped schema_v and a "
+    sv = rec.get("schema_v", 1)
+    if isinstance(sv, bool) or sv not in (1, SCHEMA_V):
+        raise Refusal("schema_v is %s - this tool only knows schema 1 and %d; a new field needs a bumped schema_v and a "
                       "matching change here, never a quiet extra key" % (_show(sv), SCHEMA_V))
+    if sv == 1:
+        early = sorted(set(rec) & set(FIELDS_2))
+        if early:
+            raise Refusal("a schema 1 line carries %s - those are schema 2 fields" % ", ".join(early))
     unknown = sorted(set(rec) - KNOWN)
     if unknown:
         raise Refusal("field(s) the frozen schema does not have: %s (MANAGER #127; a sync-owned field like %s is "
@@ -443,12 +519,16 @@ def validate(rec):
     # the fields a line is allowed to leave out, filled in BEFORE the content hash runs: a line that spells
     #   start_usd 100000 out and one that leaves it to the default are the same reading of the same run
     rec = dict(rec)
-    for k, v in DEFAULTS.items():
+    for k, v in (dict(DEFAULTS, schema_v=sv)).items():
         if rec.get(k) is None:
             rec[k] = v
 
     out = {}
     out["ts"] = _norm_ts(_text(rec, "ts"))
+    if sv == 1 and out["ts"] >= SCHEMA_1_UNTIL:
+        raise Refusal("a new record needs schema 2 (board 408): profit factor, win %, average win and loss, EV in R, R "
+                      "a year, Sharpe and the daily line, or a reason for each. Write it with tools/run_record.py "
+                      "(trade_pnl= and daily=)")
     # WHERE AND STAGE ARE BUCKETS, NOT FIGURES, so an unknown one is a WRONG value and still refuses. The page
     #   maps the stage to the stretch field it fills (`_recF`: IS and preWF are in-sample money, WF is
     #   walk-forward, LB and forward are lockbox) and falls back to 'wf' for anything it does not know - so an
@@ -586,13 +666,15 @@ def validate(rec):
             raise Refusal('ledger_row is %s - it is a ledger row like "2.195", or null' % _show(row))
         row = row.strip() or None         # a blank is an absence, as it is for every other label (_opt_text)
     out["ledger_row"] = row
-    out["schema_v"] = SCHEMA_V
+    out["schema_v"] = sv
     for k in VERDICT_FIELDS:
         if rec.get(k) is not None:
             out[k] = _opt_text(rec, k)
     if (out.get("verdict") is None) != (out.get("prereg") is None):
         raise Refusal("verdict and prereg go together (board C8): a verdict names its locked prereg")
 
+    if sv == SCHEMA_V and stopped is None:
+        _validate_2(rec, out)
     # == THE PAIR RULES: two readings of the SAME curve that cannot both be true ============================
     # Every one of them is an invariant of augur_engine.drawdowns.four_numbers, the one producer of these figures
     #   (MANAGER #170), MEASURED over 400 random daily series straight through it (the measurement is re-run in
@@ -950,6 +1032,9 @@ def plan_file(path, known, seen, now=None):
             doc_id = doc_id_for(digest)
             doc = payload(rec, path, now)
             size = check_size(doc)
+            for k in SIDE:                  # both files stay on disk; they must be there and unchanged
+                if rec.get(k) and known.get(doc_id) != digest:
+                    read_side(os.path.dirname(os.path.abspath(path)), k, rec[k])
         except Refusal as e:
             rep.refused.append((n, str(e)))
             continue
@@ -970,6 +1055,83 @@ def plan_file(path, known, seen, now=None):
 
 
 # ── the write ────────────────────────────────────────────────────────────────────────────────
+class _StoreRef(object):
+    def __init__(self, path=()):
+        self.path = path
+
+    def collection(self, name):
+        return _StoreRef(self.path + (name,))
+
+    document = collection
+
+
+class StoreDb(_StoreRef):
+    """This PC's own store behind the few client calls upload() makes: it is the master, and its outbox takes the same
+    change to Firestore (tools/fs_mirror.py put). A field the line has no value for never overwrites one the document
+    has - and `filled` is in no line at all, so a record sent again keeps its figures."""
+    def __init__(self, store, con):
+        super().__init__()
+        self.store, self.con = store, con
+
+    def batch(self):
+        return _StoreBatch(self)
+
+
+class _StoreBatch(object):
+    def __init__(self, db):
+        self.db, self.ops = db, []
+
+    def set(self, ref, doc, merge=True):
+        self.ops.append(("/".join(ref.path), doc))
+
+    def commit(self):
+        M, con = self.db.store, self.db.con
+        for path, doc in self.ops:
+            M.begin(con)
+            try:
+                old = M.get(con, path) or {}
+                M.put(con, path, {k: v for k, v in doc.items() if v is not None or old.get(k) is None}, "run_records_sync")
+            except BaseException:
+                if con.in_transaction:
+                    con.rollback()
+                raise
+
+
+def open_store():
+    """The store of this PC, or Firestore where a PC has none."""
+    import tools.fs_mirror as M
+    if not M.enabled() or not os.path.exists(M.db_path()):
+        return rw.real_client()
+    return StoreDb(M, M.connect())
+
+
+def note_refused(folder, reports, write, out):
+    """refused.log beside the records is the one list of tests that are on no page: the ones their own program refused
+    (tools/run_record.py keep_refused) and, from a --write pass, the lines refused here. Each once; the line itself
+    stays in its records file. Repaired = delete its line from the log."""
+    path = os.path.join(folder, REFUSED_LOG)
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            have = f.read()
+    except OSError:
+        have = ""
+    new = ""
+    for rep in reports:
+        for n, why in rep.refused:
+            key = " | %s line %d | %s" % (os.path.basename(rep.path), n, " ".join(why.split()))
+            if key not in have + new:
+                new += datetime.datetime.now().strftime("%Y-%m-%d %H:%M") + key + "\n"
+    if write and new:
+        with open(path, "a", encoding="utf-8", newline="\n") as f:
+            f.write(new)
+        have += new
+    lines = [x for x in have.splitlines() if x.strip()]
+    if lines:
+        out("[run-records] %d refused test(s) in %s are on no page, the newest:" % (len(lines), path))
+        for x in lines[-5:]:
+            out("    " + x)
+
+
 def upload(db, items, written, marker, out=print):
     """set(merge=True) every item in batches, and flush the marker after EVERY commit. Returns (ids, commits).
 
@@ -1067,6 +1229,7 @@ def run(args, open_db, out=print, now=None):
     if len(items) > PREVIEW_LINES:
         out("  + ... and %d more" % (len(items) - PREVIEW_LINES))
 
+    note_refused(os.path.abspath(args.dir), reports, args.write, out)
     ids, commits = [], 0
     if args.write and items:
         ids, commits = upload(open_db(), items, written, marker, out)
@@ -1123,7 +1286,7 @@ def main(argv=None):
             pass
     code = 1
     try:
-        code, _, _ = run(args, rw.real_client)
+        code, _, _ = run(args, open_store)
     except ToolError as e:
         print("error: %s" % e, file=sys.stderr)
     # A Firestore client's gRPC channel holds the process open for a minute or more after the commit has returned,

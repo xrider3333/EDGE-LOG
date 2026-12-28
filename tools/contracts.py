@@ -77,6 +77,23 @@ class RunRecord(BaseModel):
     win_start: Optional[str] = None
     win_end: Optional[str] = None
     schema_v: Optional[int] = None
+    # schema 2 (board 408): the per-trade figures, the daily line's file and the reasons for what is missing
+    wins: Num = None
+    losses: Num = None
+    pf: Num = None
+    win_rate: Num = None
+    avg_win_usd: Num = None
+    avg_loss_usd: Num = None
+    ev_r: Num = None
+    r_per_year: Num = None
+    sharpe: Num = None
+    sortino_trade: Num = None
+    trades_taken: Num = None
+    rows: Num = None
+    dd_basis: Optional[str] = None
+    daily_id: Optional[str] = None
+    trades_id: Optional[str] = None
+    no_figure: Optional[dict[str, str]] = None
     stopped: Optional[str] = None                    # the reason a test ended before its figures
 
     @field_validator("stage")

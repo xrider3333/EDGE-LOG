@@ -61,7 +61,7 @@ def test_overnight_holder_closed_dd_zero_valued_dd_600():
     v = S.Valuation(fr, [(0, 4, 5.0, 1, 100.0)], 20.0)
     r, why = S.reading(v, [True], 0, fr.n - 1, 5.0 * 20)
     assert why is None
-    assert r == {"dd_pct_peak": 0.5988, "dd_usd": 600.0, "marked": 1}
+    assert r == {"dd_pct_peak": 0.5988, "dd_usd": 600.0, "dd5_usd": 600.0, "marked": 1}
     assert r["dd_pct_peak"] == round(600 / 100200 * 100, 4)
     assert list(v.row_usd) == [200.0, -600.0, 500.0]                  # +200, -600, +500
     assert math.fsum(v.row_usd) == pytest.approx(100.0, abs=1e-9)     # = 5 pts x 20
@@ -341,7 +341,7 @@ def test_wf_lb_is_the_chain_then_the_lockbox_as_one_daily_series():
         ser[np.searchsorted(grid, d)] += u
     assert math.fsum(ser) == pytest.approx((3.0 - 2.0 + 4.0) * 20.0, abs=1e-9)
     f = four_numbers(list(ser), dates=[str(d) for d in grid])
-    assert dd["wf_lb"] == {"dd_pct_peak": f["dd_pct_peak"], "dd_usd": f["max_dd"], "marked": 2}
+    assert dd["wf_lb"] == {"dd_pct_peak": f["dd_pct_peak"], "dd_usd": f["max_dd"], "dd5_usd": f["dd5_usd"], "marked": 2}
     # the shared boundary day (trading day 01-05) carries fold 2's close AND the lockbox's first mark
     k = int(np.searchsorted(grid, np.datetime64("2024-01-05")))
     lb_mark = -1 * (arr["close"][8] - (arr["close"][8] + 1.0)) * 20.0
@@ -612,7 +612,7 @@ def test_validate_dd_pct_has_all_five_stretches_valued(validate_pair):
     assert set(dd) == set(S.STRETCHES)
     assert src["status"] == "OK", src
     for k in S.STRETCHES:
-        assert set(dd[k]) == {"dd_pct_peak", "dd_usd", "marked"}, k
+        assert set(dd[k]) == {"dd_pct_peak", "dd_usd", "dd5_usd", "marked"}, k
         assert dd[k]["marked"] > 0, k                       # every trade here is held overnight
         assert dd[k]["dd_usd"] >= 0 and dd[k]["dd_pct_peak"] >= 0
     assert src["day_rule"] == "et_date" and src["mult"] == 20.0 and src["mult_src"] == "table"

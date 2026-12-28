@@ -88,6 +88,7 @@ import argparse
 import contextlib
 import csv
 import datetime
+import hashlib
 import json
 import math
 import os
@@ -102,7 +103,7 @@ ROOT = os.path.dirname(HERE)
 if ROOT not in sys.path:                      # so `python tools/run_record.py` can import augur_engine
     sys.path.insert(0, ROOT)
 
-SCHEMA_V = 1
+SCHEMA_V = 2                                  # 2 (board 408): FIELDS_2 below; schema 1 lines stay valid as they are
 WHERE = ("runner", "lane", "lab", "box")
 STAGES = ("IS", "WF", "LB", "preWF", "forward", "full", "preLB")
 # full = the whole run read as ONE stretch; preLB = everything before the lockbox. Both were already in use by
@@ -175,6 +176,22 @@ FIELDS = ("ts", "lane", "host", "where", "strategy", "family", "instrument", "ti
           "roc30k", "dd5", "ddpct", "sortino", "trades", "gross_pt", "cost_pt", "one_episode",
           "ledger_row", "run_id", "sha", "note",
           "start_usd", "net_usd", "max_dd_usd", "years", "win_start", "win_end", "schema_v")
+
+# SCHEMA 2 (board 408, owner 12-28: every axis on Explore has to work for every run). The per-trade figures are worked
+# out HERE from trade_pnl= by augur_engine/trade_stats.py, never typed in. daily_id and trades_id name the record's two
+# side files, <records>/daily/<daily_id>.json and <records>/trades/<trades_id>.json, so no later figure needs the test
+# run again; they stay on disk. no_figure = {field: reason} for each figure that is null. trades_taken = the trades the
+# per-trade figures rest on (trades less the ones a rule skipped); rows = days of the daily line; dd_basis = how it books
+# a held trade.
+TRADE_FIELDS = ("wins", "losses", "pf", "win_rate", "avg_win_usd", "avg_loss_usd", "ev_r", "r_per_year", "sharpe",
+                "sortino_trade")
+FIELDS_2 = TRADE_FIELDS + ("trades_taken", "rows", "dd_basis", "daily_id", "trades_id", "no_figure")
+NEED_REASON = TRADE_FIELDS + ("max_dd_usd", "daily_id")
+DAILY_DIR, TRADES_DIR = "daily", "trades"
+REFUSED_DIR, REFUSED_LOG = "refused", "refused.log"   # where a refused record is kept, and the list of them
+SIDE = {"daily_id": DAILY_DIR, "trades_id": TRADES_DIR}
+DD_BASIS = ("exit day", "entry day", "open trades valued daily")
+TRADE_INFO = ("d", "e", "x", "s", "r")              # day, entry, exit, side, $ from entry to the real stop
 
 # The key each producer in this repo uses for the same figure, so a lane hands in its own read dict
 # unchanged rather than re-keying it at the call site (where a typo would silently write a null).
@@ -691,7 +708,8 @@ def build_record(lane, where, stage, *, strategy, family, instrument, timeframe,
                  daily=None, dates=None, numbers=None, trades=None,
                  gross_pt=None, cost_pt=None, start_usd=None, years=None,
                  run_id=None, ledger_row=None, sha=None, note="", ts=None, host=None,
-                 verdict=None, prereg=None, run_start=None, stopped=None):
+                 verdict=None, prereg=None, run_start=None, stopped=None, trade_pnl=None, no_figure=None, skipped=0,
+                 trade_info=None, dd_basis=None):
     """One validated record, or RunRecordError. Pure: nothing is written and nothing is read but the
     host name and the code sha.
 
@@ -708,6 +726,12 @@ def build_record(lane, where, stage, *, strategy, family, instrument, timeframe,
     nothing here measured anything, so the default is only an assumption about someone else's run -
     it is still written (the schema has no null there), but a DD % the assumed account would refuse
     is sent back for the account rather than refused on a guess (_check_units start_given).
+
+    trade_pnl= is the net $ of every trade taken, after cost, and gives the per-trade figures. Trades a rule
+    skipped (size 0) are not in it: skipped= is how many `trades` counts on top. trade_info= may add columns to
+    the saved trade list, {"d": days, "e": entry times, "x": exit times, "s": sides, "r": $ to the stop}.
+    dd_basis= says how the daily series books a held trade (DD_BASIS). A record without them, without its worst drawdown or without a daily line is refused
+    unless no_figure= gives the reason for each: {"pf": "the test kept no trade list", ...}.
 
     stopped= is the reason a test ended BEFORE its return and drawdown were worked out. It replaces
     daily= / numbers=: every figure is null, trades may be None, and a figure handed in beside it is
@@ -743,6 +767,8 @@ def build_record(lane, where, stage, *, strategy, family, instrument, timeframe,
     src = numbers if isinstance(numbers, dict) else {}
     if trades is None:
         trades, _ = _pick(src, COUNT_KEYS["trades"])
+    if trades is None and trade_pnl is not None:
+        trades = len(trade_pnl) + skipped
     if gross_pt is None:
         gross_pt, _ = _pick(src, COUNT_KEYS["gross_pt"])
     if cost_pt is None:
@@ -783,7 +809,12 @@ def build_record(lane, where, stage, *, strategy, family, instrument, timeframe,
         "schema_v": SCHEMA_V,
     }
     _check_units(rec, start_given=start_given, figures=stopped is None)
-    out = {k: rec[k] for k in FIELDS}
+    out = Record((k, rec[k]) for k in FIELDS)
+    if stopped is None:
+        line = None if daily is None else daily_line(daily, dates, start_usd)
+        tlist = None if trade_pnl is None else trade_list(trade_pnl, trade_info)
+        out.update(_figures_2(rec, tlist, line, no_figure, skipped, dd_basis))
+        out.side = {k: v for k, v in (("daily_id", line), ("trades_id", tlist)) if v is not None}
     if stopped is not None:                          # only then: every other record keeps the keys it had
         out["stopped"] = _short(stopped)
     # BOARD C8 - NO VERDICT WITHOUT A LOCKED PREREG. A record with no verdict is untouched (no new keys, so
@@ -793,6 +824,108 @@ def build_record(lane, where, stage, *, strategy, family, instrument, timeframe,
     if verdict is not None and str(verdict).strip():
         out["verdict"] = _verdict(verdict, prereg, run_start or stamp)
         out["prereg"] = str(prereg).strip()
+    return out
+
+
+class Record(dict):
+    """The record as build_record returns it: a plain dict to every reader, carrying its daily line and
+    its trade list for append_record, which writes each to its own file."""
+    side = {}
+
+
+def daily_line(daily, dates=None, start_usd=DEFAULT_START_USD):
+    """The daily line as its file holds it: only the days with a result, the window, and the number of days the
+    series had (zero days included), so the daily figures can be worked out again from it."""
+    vals, dts = drawdowns_module()._rows(daily, dates)
+    days = [_as_day(d).isoformat() for d in dts]
+    rows = [(d, round(float(v), 2)) for d, v in zip(days, vals)]
+    return {"v": 1, "start": days[0], "end": days[-1], "n_days": len(days), "start_usd": float(start_usd),
+            "d": [d for d, v in rows if v], "p": [v for d, v in rows if v]}
+
+
+def trade_list(trade_pnl, info=None):
+    """The trade list as its file holds it: p = net $ of each trade, and the TRADE_INFO columns the test had."""
+    try:
+        out = {"v": 1, "p": [round(float(x), 4) for x in trade_pnl]}
+    except (TypeError, ValueError) as e:
+        _refuse("trade_pnl= is the net $ of each trade, one number a trade (%s)" % e)
+    if not all(math.isfinite(x) for x in out["p"]):
+        _refuse("trade_pnl= is the net $ of each trade, one number a trade, and one of them is not finite")
+    for k, v in (info or {}).items():
+        v = list(v)
+        if k not in TRADE_INFO or len(v) != len(out["p"]):
+            _refuse("trade_info= has %r with %d values for %d trades; it takes %s, one value a trade"
+                    % (k, len(v), len(out["p"]), ", ".join(TRADE_INFO)))
+        out[k] = [None if x is None or x != x else x if isinstance(x, (int, float, str)) else
+                  x.item() if hasattr(x, "item") else str(x) for x in v]
+    return out
+
+
+def side_id(line):
+    """A side file's name: 24 hex of the sha256 of its content, so a record can only point at the one it was made with."""
+    return hashlib.sha256(json.dumps(line, sort_keys=True, separators=(",", ":"), allow_nan=False)
+                          .encode("utf-8")).hexdigest()[:24]
+
+
+def write_side(folder, line):
+    """Write a side file once. The name is the content, so a file that is there already is the same one."""
+    path = os.path.join(folder, side_id(line) + ".json")
+    if not os.path.exists(path):
+        os.makedirs(folder, exist_ok=True)
+        tmp = "%s.%d.tmp" % (path, os.getpid())
+        with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(line, f, separators=(",", ":"), allow_nan=False)
+        os.replace(tmp, path)
+    return path
+
+
+def trade_figures(trade_pnl, years):
+    """augur_engine/trade_stats.py's figures, that file loaded as drawdowns.py is (drawdowns_module says why)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "_run_record_trade_stats", os.path.join(ROOT, "augur_engine", "trade_stats.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    try:
+        return mod.trade_stats(trade_pnl, years)
+    except (TypeError, ValueError) as e:
+        _refuse("trade_pnl= is the net $ of each trade, one number a trade (%s)" % e)
+
+
+def _figures_2(rec, tlist, line, no_figure, skipped, dd_basis):
+    """The schema 2 part: the per-trade figures, the daily line's name, and a reason for each one that is missing."""
+    said = {str(k): str(v).strip() for k, v in (no_figure or {}).items()}
+    odd = sorted(set(said) - set(NEED_REASON))
+    if odd:
+        _refuse("no_figure= has %s - it takes a reason for %s" % (", ".join(odd), ", ".join(NEED_REASON)))
+    out, why = dict.fromkeys(FIELDS_2), {}
+    if tlist is not None:
+        trade_pnl = tlist["p"]
+        if len(trade_pnl) + skipped != rec["trades"]:
+            _refuse("trade_pnl= has %d trades, skipped= is %d and trades is %d - one list, one count"
+                    % (len(trade_pnl), skipped, rec["trades"]))
+        years = rec["years"] or window_years(None, rec["win_start"], rec["win_end"])
+        got, why = trade_figures(trade_pnl, years)
+        net = math.fsum(trade_pnl)
+        if rec["net_usd"] is not None and abs(net - rec["net_usd"]) > max(1.0, 0.001 * sum(abs(x) for x in trade_pnl)):
+            _refuse("the trades sum to $%.2f and net_usd is $%.2f - they came off different runs of the test, or one "
+                    "is before cost" % (net, rec["net_usd"]))
+        out.update({k: round(v, 6) if isinstance(v, float) else v for k, v in got.items()})
+        out["trades_taken"], out["trades_id"] = len(trade_pnl), side_id(tlist)
+    if line is not None:
+        out["daily_id"], out["rows"] = side_id(line), line["n_days"]
+    if dd_basis is not None:
+        if dd_basis not in DD_BASIS:
+            _refuse("dd_basis is %r - it is one of %s" % (dd_basis, " / ".join(DD_BASIS)))
+        out["dd_basis"] = dd_basis
+    have = dict(out, max_dd_usd=rec["max_dd_usd"])
+    gone = [k for k in NEED_REASON if have[k] is None]
+    out["no_figure"] = {k: _short(why.get(k) or said.get(k) or "") for k in gone}
+    bare = [k for k in gone if not out["no_figure"][k]]
+    if bare:
+        _refuse("no %s and no reason for it. Pass trade_pnl= (the net $ of every trade) and daily= (the daily $ "
+                "series); for a figure this test really cannot give, no_figure={field: reason} (board 408)"
+                % ", ".join(bare))
     return out
 
 
@@ -964,6 +1097,14 @@ def append_record(rec, records_dir=None, timeout=LOCK_WAIT_SECONDS):
     except ValueError as e:
         _refuse("the record is not JSON (%s)" % e)
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    folder = os.path.dirname(path)
+    side = getattr(rec, "side", {})
+    for k, sub in SIDE.items():                      # the side files first: a record never points at a missing one
+        if k in side:
+            write_side(os.path.join(folder, sub), side[k])
+        elif rec.get(k) and not os.path.exists(os.path.join(folder, sub, rec[k] + ".json")):
+            _refuse("the record names %s %s and its file is not there - append the record build_record returned, "
+                    "not a copy of it" % (k, rec[k]))
     with _os_lock(path + ".lock", timeout) as held:
         if not held:
             _refuse("another lane held the append lock on %s for %.0f s - nothing written"
@@ -973,6 +1114,32 @@ def append_record(rec, records_dir=None, timeout=LOCK_WAIT_SECONDS):
             f.flush()
             os.fsync(f.fileno())                     # a run finishing is often a box about to sleep
     return path
+
+
+def keep_refused(why, given, records_dir=None):
+    """A refused record is never lost: everything handed over goes to <records>/refused/<time>_<lane>.json, and one
+    line to <records>/refused.log, the one place to look (tools/run_records_sync.py prints its open lines on every
+    pass). Never raises. Returns the kept file, or None."""
+    def plain(v):
+        if hasattr(v, "index") and hasattr(v, "tolist") and not isinstance(v, (list, tuple, str)):    # a pandas Series
+            return {"index": [str(x) for x in v.index], "values": v.tolist()}
+        return v.tolist() if hasattr(v, "tolist") else str(v)
+    try:
+        folder = records_dir or records_root()
+        os.makedirs(os.path.join(folder, REFUSED_DIR), exist_ok=True)
+        at = datetime.datetime.now()
+        name = "%s_%d_%s.json" % (at.strftime("%Y%m%d_%H%M%S_%f"), os.getpid(),
+                                  re.sub(r"[^a-z0-9]+", "-", str(given.get("lane")).lower()).strip("-")[:40] or "x")
+        path = os.path.join(folder, REFUSED_DIR, name)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"why": str(why), "given": given}, f, default=plain, skipkeys=True)
+        with open(os.path.join(folder, REFUSED_LOG), "a", encoding="utf-8", newline="\n") as f:
+            f.write(" | ".join([at.strftime("%Y-%m-%d %H:%M"), _short(given.get("lane")), _short(given.get("strategy")),
+                                " ".join(str(why).split()), "kept in %s/%s" % (REFUSED_DIR, name)]) + "\n")
+        return path
+    except Exception as e:                           # noqa: BLE001 - keeping it must not hide why it was refused
+        sys.stderr.write("[run-record] the refused record could not be kept: %s: %s\n" % (type(e).__name__, e))
+        return None
 
 
 def write_record(lane, where, stage, *, records_dir=None, strict=False,
@@ -988,11 +1155,14 @@ def write_record(lane, where, stage, *, records_dir=None, strict=False,
         rec = build_record(lane, where, stage, **kw)
         return append_record(rec, records_dir=records_dir, timeout=lock_timeout)
     except RunRecordError as e:
+        keep_refused(e, dict(kw, lane=lane, where=where, stage=stage), records_dir)
         if strict:
             raise
         sys.stderr.write("[run-record] refused: %s\n" % e)
         return None
     except Exception as e:                           # noqa: BLE001 - a records writer never kills a run's save path
+        keep_refused("unexpected %s: %s" % (type(e).__name__, e), dict(kw, lane=lane, where=where, stage=stage),
+                     records_dir)
         if strict:
             raise
         sys.stderr.write("[run-record] refused: unexpected %s: %s\n" % (type(e).__name__, e))
@@ -1000,6 +1170,28 @@ def write_record(lane, where, stage, *, records_dir=None, strict=False,
 
 
 # ================================================================================ CLI
+def trades_from_csv(path):
+    """The net $ of each trade: the last column of a CSV, a header row skipped."""
+    out = []
+    with open(path, newline="", encoding="utf-8") as f:
+        for n, r in enumerate(csv.reader(f), 1):
+            if not r or not str(r[-1]).strip():
+                continue
+            try:
+                out.append(float(r[-1]))
+            except ValueError:
+                if n > 1:
+                    _refuse("%s line %d: %r is not a dollar figure" % (path, n, r[-1]))
+    return out
+
+
+def _reason(s):
+    k, eq, why = str(s).partition("=")
+    if not eq or not why.strip():
+        raise argparse.ArgumentTypeError("--no-figure is field=reason")
+    return k.strip(), why.strip()
+
+
 def daily_from_csv(path):
     """(date, $) pairs from a two-column CSV, a header row skipped when its second field is not a
     number. For a lane that has its daily series on disk rather than in hand."""
@@ -1044,6 +1236,10 @@ def build_parser():
     ap.add_argument("--timeframe", required=True)
     ap.add_argument("--daily-csv", help="'date,dollars' a day, EVERY day of the stretch (zero days "
                                         "included): the four numbers are measured from it")
+    ap.add_argument("--trades-csv", help="the net $ of every trade, last column of the file: gives profit factor, "
+                                         "win %%, average win and loss, EV in R, R a year and Sharpe")
+    ap.add_argument("--no-figure", type=_reason, action="append", metavar="FIELD=REASON",
+                    help="why this record has no such figure (%s)" % ", ".join(NEED_REASON))
     ap.add_argument("--roc30k", type=float, help="handed-in instead of --daily-csv: ROC %%/yr at a $30k drawdown")
     ap.add_argument("--dd5", type=float, help="DOLLARS: the average of the 5 deepest episodes")
     ap.add_argument("--ddpct", type=float, help="percent from the equity HIGH (13.09 means 13.09%%)")
@@ -1091,8 +1287,11 @@ def main(argv=None):
     kw = dict(strategy=a.strategy, family=a.family, instrument=a.instrument, timeframe=a.timeframe,
               trades=a.trades, gross_pt=a.gross_pt, cost_pt=a.cost_pt, start_usd=a.start_usd,
               run_id=a.run_id, ledger_row=a.ledger_row, sha=a.sha, note=a.note, ts=a.ts, host=a.host,
-              verdict=a.verdict, prereg=a.prereg, run_start=a.run_start, stopped=a.stopped)
+              verdict=a.verdict, prereg=a.prereg, run_start=a.run_start, stopped=a.stopped,
+              no_figure=dict(a.no_figure or []))
     try:
+        if a.trades_csv:
+            kw["trade_pnl"] = trades_from_csv(a.trades_csv)
         if a.daily_csv:
             if any(v is not None for k, v in handed.items() if k in REQUIRED_NUMBERS):
                 _refuse("--daily-csv measures the four numbers; do not hand them in as well")

@@ -15,7 +15,8 @@ def _daily(n, start="2026-10-12"):
 def _rec(n):
     vals, dates = _daily(n)
     return R.build_record("TBIS", "lane", "LB", strategy="X.py", family="MISC", instrument="NQ",
-                          timeframe="5m", daily=vals, dates=dates, trades=30, ts="2026-11-08 13:00")
+                          timeframe="5m", daily=vals, dates=dates, trades=30, ts="2026-11-08 13:00",
+                          no_figure=dict.fromkeys(R.NEED_REASON, "test"))
 
 
 def test_short_window_nulls_roc_and_tags_note():

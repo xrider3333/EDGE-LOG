@@ -392,18 +392,19 @@ def test_a_record_the_lane_side_writer_produced_goes_straight_through(tmp_path):
     #   the board draws for it.
     flat = {"roc30k": None, "dd5": 0.0, "ddpct": 0.0, "sortino": None, "one_episode": "NOT TESTABLE",
             "trades": 3, "net_usd": 3200.0, "max_dd_usd": 0.0, "years": 1.1}
+    why = dict.fromkeys(rr.NEED_REASON, "the test kept no trade list")
     rows = [rr.build_record("NOISE", "lane", "WF", strategy="NOISE_4_2.py", family="NOISE", instrument="NQ",
                             timeframe="5m", numbers=full, ledger_row="2.195", sha="0a102780",
-                            note="interop", ts="2026-10-17 14:35"),
+                            note="interop", ts="2026-10-17 14:35", no_figure=why),
             rr.build_record("QWEN-LAB", "lab", "preWF", strategy="Q48.py", family="MISC", instrument="NQ",
-                            timeframe="5m", numbers=lab, sha="0a102780", ts="2026-10-18 09:00"),
+                            timeframe="5m", numbers=lab, sha="0a102780", ts="2026-10-18 09:00", no_figure=why),
             rr.build_record("ORB", "lane", "IS", strategy="ORB_3_0.py", family="ORB", instrument="NQ",
-                            timeframe="5m", numbers=flat, sha="0a102780", ts="2026-10-18 10:00")]
+                            timeframe="5m", numbers=flat, sha="0a102780", ts="2026-10-18 10:00", no_figure=why)]
     write_records(tmp_path, "INTEROP_202610.jsonl", rows)
     p = go(tmp_path, "--write")
     assert p.code == 0 and len(p.db.sets) == 3
     assert [d["one_episode"] for _p, d, _m in p.db.sets] == [False, None, None]
-    assert set(rows[0]) == set(rs.SCHEMA)               # the writer's field set IS the schema this tool knows
+    assert set(rows[0]) == set(rs.SCHEMA) | set(rs.FIELDS_2)      # the writer's field set IS the schema this tool knows
     # AND THE ONE WRITER SHAPE THIS TOOL STILL REFUSES, so the cost of the plotted-figure rule is on the record:
     #   a run with no ROC and no net has no coordinate on any axis the board draws. It would upload, cost a
     #   write, and appear nowhere - and the owner could not tell it from a run never recorded at all. 231 of the
@@ -485,7 +486,7 @@ def test_a_malformed_line_is_reported_with_its_line_number_and_the_good_lines_st
     ({"run_id": "1760000000"}, "PROVISIONAL id, int(time.time())"),    # quoting it does not get it past
     ({"run_id": 3.5}, "a lane's own run id"),
     ({"ledger_row": 2.195}, "ledger_row is 2.195"),
-    ({"schema_v": 2}, "this tool only knows schema 1"),
+    ({"schema_v": 3}, "this tool only knows schema 1 and 2"),
     ({"roc_30k": 41.7}, "field(s) the frozen schema does not have: roc_30k"),
     ({"sync_file": "NOISE.jsonl"}, "field(s) the frozen schema does not have: sync_file"),
 ])
@@ -805,9 +806,9 @@ def test_the_vocabularies_and_defaults_are_the_ones_manager_127_froze():
     #   outcome worse than not plotting it.
     assert rs.STAGES == ("IS", "WF", "LB", "preWF", "forward", "full", "preLB")
     assert rs.STAGE_CANON["full"] == "full" and rs.STAGE_CANON["prelb"] == "preLB"
-    assert rs.SCHEMA_V == 1 and rs.DEFAULTS["start_usd"] == 100000.0 and rs.DEFAULTS["note"] == ""
+    assert rs.SCHEMA_V == 2 and rs.DEFAULTS["start_usd"] == 100000.0 and rs.DEFAULTS["note"] == ""
     assert set(rec()) == set(rs.SCHEMA) and len(rs.SCHEMA) == 28   # rec() IS the whole schema
-    assert set(rs.KNOWN) == set(rs.SCHEMA) | {"verdict", "prereg", "stopped"}   # board C8 and 354: optional
+    assert set(rs.KNOWN) == set(rs.SCHEMA) | {"verdict", "prereg", "stopped"} | set(rs.FIELDS_2)   # C8, 354, 408
     # THE REQUIRED LIST IS THE FIVE FIELDS THAT PLACE A ROW, plus one figure the chart can put on an axis. The
     #   test a required field has to pass is "take it away and there is no row to draw" - and dd5, ddpct, trades,
     #   sha, host, strategy, instrument and timeframe all fail it, because the page dashes every one of them.
