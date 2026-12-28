@@ -19,8 +19,8 @@ move with sizing, so matching those two proves nothing.
   python tools/roc_parity_probe.py --pull     refresh the cached run documents (2 reads)
   python tools/roc_parity_probe.py            render both screens and print the table
 
-Diagnostic, not a gate: it prints what it measured and exits 0 unless it could not measure
-at all. Stdlib only, plus local Chrome, plus firebase-admin for --pull.
+It prints what it measured and ends with PASS (0) when the report and EXPLORE show the same ROC
+for run 483's three hybrid sizings, FAIL (1) when not, 2 when it could not measure. Stdlib only, plus local Chrome, plus firebase-admin for --pull.
 """
 import argparse
 import http.server
@@ -84,7 +84,7 @@ var MODEL = __MODEL__;
       if((tb[t].textContent||'').toLowerCase().indexOf(MODEL)<0)continue;
       var cell=function(e){return (e.textContent||'').replace(/\\s+/g,' ').trim();};
       var th=tb[t].querySelectorAll('thead th'),head=[];
-      for(var h=0;h<th.length;h++)head.push(cell(th[h])||th[h].getAttribute('data-mtxallsort')||'');
+      for(var h=0;h<th.length;h++)head.push(th[h].getAttribute('data-recol')||cell(th[h])||th[h].getAttribute('data-mtxallsort')||'')   /* 12-28: Explore prints short headings, the full name is data-recol */;
       var rows=[],rs=tb[t].querySelectorAll('tr');
       for(var k=0;k<rs.length&&rows.length<60;k++){
         var cells=[];
@@ -130,31 +130,31 @@ var MODEL = __MODEL__;
          "activeTab='augur';augurSub='runs';augurRunSel='483';renderApp();"],
         // EXPLORE, 1E CONFIGS of run 483, the same WF+LB tick
         // EXPLORE is augurSub 'cmp2' (COMPARE BETA), the same sub cmp2_render_probe drives
-        ['explore-483',{c2Screen:'explore',resLvl:'valid',resVirt:false,resSegs:['wf','lb'],resShow:'configs',
+        ['explore-483',{c2Screen:'explore',resLvl:'valid',resCfgFam:[],resVirt:false,resSegs:['wf','lb'],resShow:'configs',
                         resCfgRun:['483'],c2Tbl:true,resCols:'all',resBasis:'year',reSortK:'run',resOrd:'res'},
          "activeTab='augur';augurSub='cmp2';renderApp();"],
         // and EXPLORE with both runs loaded, which is the screen the owner was reading
-        ['explore-all',{c2Screen:'explore',resLvl:'valid',resVirt:false,resSegs:['wf','lb'],resShow:'configs',
+        ['explore-all',{c2Screen:'explore',resLvl:'valid',resCfgFam:[],resVirt:false,resSegs:['wf','lb'],resShow:'configs',
                         resCfgRun:['483','434'],c2Tbl:true,resCols:'all',resBasis:'year',reSortK:'run',resOrd:'res'},
          "activeTab='augur';augurSub='cmp2';renderApp();"],
         // THE SAME BOARD ON THE OTHER TICKS. ROC % / YR divides by the ticked stretch's own
         //   years, so the identical configuration reads higher on a shorter tick - which is how
         //   the same row can be 60% on one screen and 82% on another with nothing wrong.
-        ['explore-wf',{c2Screen:'explore',resLvl:'valid',resVirt:false,resSegs:['wf'],resShow:'configs',
+        ['explore-wf',{c2Screen:'explore',resLvl:'valid',resCfgFam:[],resVirt:false,resSegs:['wf'],resShow:'configs',
                        resCfgRun:['483','434'],c2Tbl:true,resCols:'all',resBasis:'year',reSortK:'run',resOrd:'res'},
          "activeTab='augur';augurSub='cmp2';renderApp();"],
-        ['explore-lb',{c2Screen:'explore',resLvl:'valid',resVirt:false,resSegs:['lb'],resShow:'configs',
+        ['explore-lb',{c2Screen:'explore',resLvl:'valid',resCfgFam:[],resVirt:false,resSegs:['lb'],resShow:'configs',
                        resCfgRun:['483','434'],c2Tbl:true,resCols:'all',resBasis:'year',reSortK:'run',resOrd:'res'},
          "activeTab='augur';augurSub='cmp2';renderApp();"],
         // ROC % / YR IS MEASURED AGAINST THE ACCT CHIP, and the chip is a click away on the
         //   board: the same configuration reads 1/0.75 higher on a $75k account than on $100k.
         //   This case exists because a figure read off the owner's screen cannot be reproduced
         //   without knowing where his chip was set.
-        ['explore-acct75',{c2Screen:'explore',resLvl:'valid',resVirt:false,resSegs:['wf','lb'],resShow:'configs',
+        ['explore-acct75',{c2Screen:'explore',resLvl:'valid',resCfgFam:[],resVirt:false,resSegs:['wf','lb'],resShow:'configs',
                            resCfgRun:['483','434'],c2Tbl:true,resCols:'all',resBasis:'year',rocAcct:75000,
                            reSortK:'run',resOrd:'res'},
          "activeTab='augur';augurSub='cmp2';renderApp();"],
-        ['explore-full',{c2Screen:'explore',resLvl:'valid',resVirt:false,resSegs:['is','wf','lb'],resShow:'configs',
+        ['explore-full',{c2Screen:'explore',resLvl:'valid',resCfgFam:[],resVirt:false,resSegs:['is','wf','lb'],resShow:'configs',
                          resCfgRun:['483','434'],c2Tbl:true,resCols:'all',resBasis:'year',reSortK:'run',resOrd:'res'},
          "activeTab='augur';augurSub='cmp2';renderApp();"]
       ];
@@ -218,6 +218,8 @@ def num(s):
         v = abs(float(t))
     except ValueError:
         return None
+    k = re.match(r'\s*([kKM])', str(s).replace('\u2212', '-')[m.end():])   # '$609k'
+    v *= {'k': 1e3, 'K': 1e3, 'M': 1e6}[k.group(1)] if k else 1
     return -v if neg else v
 
 
@@ -298,6 +300,7 @@ def main():
     if rep.get('err'):
         print('  probe error: %s' % rep['err'])
 
+    seen = {}      # (case, config label) -> ROC, for the verdict at the end
     for nm, r in (rep.get('cases') or {}).items():
         print('\n== %s  call=%s' % (nm, r.get('call')))
         c = r.get('census') or {}
@@ -329,9 +332,15 @@ def main():
                     off = (len(cells) - len(tb['head'])) if len(cells) > len(tb['head']) else 0
                     g = lambda i: (cells[i + off] if (i is not None and 0 <= i + off < len(cells)) else None)
                     roc, net = num(g(roc_c)), num(g(net_c))
+                    # TOTAL is every stretch; the ROC is of the ticked ones, so the money beside it is theirs too
+                    segs = {'explore-wf': ['WALK-FWD'], 'explore-lb': ['LOCKBOX'], 'explore-full': None}.get(nm, ['WALK-FWD', 'LOCKBOX'])
+                    if nm.startswith('explore') and segs:
+                        part = [num(g(pick(ix, x))) for x in segs]
+                        net = sum(part) if all(x is not None for x in part) else None
                     row = (' '.join(cells[:4]), net, roc, g(yrs_c))
                     if args.model in ' '.join(cells).lower():
                         say(*row)
+                        seen[(nm, ' '.join(cells[:4]))] = roc
                     if roc is not None:
                         keep.append(row)
                 # THE HIGHEST ROC ON THE BOARD, whatever its model: that is the lone dot far
@@ -350,7 +359,18 @@ def main():
                     continue
                 say(nmc, num(nrow[j]) if (nrow and j < len(nrow)) else None,
                     num(rrow[j]) if (rrow and j < len(rrow)) else None)
-    return PASS
+                seen[(nm, 'report')] = num(rrow[j]) if (rrow and j < len(rrow)) else None
+    # THE VERDICT (12-28): the report's three hybrid sizings against the same three rows on EXPLORE, same run, same ticks
+    bad = 0
+    for case, tag in (('report-hyb', ''), ('report-hyb2', 'HR'), ('report-hyb3', 'HD')):
+        a = seen.get((case, 'report'))
+        b = [v for (n, l), v in seen.items() if n == 'explore-483' and ' hybrid ' in l
+             and (re.search(r'\b(HR|HD)\b', l) or [''])[0] == tag]
+        ok = a is not None and len(b) == 1 and b[0] is not None and abs(a - b[0]) < 0.05
+        bad += not ok
+        print('%s %s: report %s, EXPLORE %s' % ('same     ' if ok else 'DIFFERENT', case, a, b))
+    print('ROC PROBE: %s' % ('PASS' if not bad else 'FAIL (%d of 3 differ or were not read)' % bad))
+    return FAIL if bad else PASS
 
 
 if __name__ == '__main__':
