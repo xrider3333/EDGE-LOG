@@ -1881,7 +1881,7 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
                 s.legs=[].map.call(d.querySelectorAll(_BR),function(e){var sw=e.querySelector('.lg-sw:not(.lg-sw-ph)'),kd=e.querySelector('[data-lgkind]'),g=e.closest('[data-lggroup]');
                   return {id:_bid(e),kind:kd?kd.getAttribute('data-lgkind'):null,grp:g?g.getAttribute('data-lggroup'):null,sw:sw?(sw.hasAttribute('data-lgsw')?'lgsw':(sw.hasAttribute('data-bkasw')?'bkasw':'?')):null,
                     on:sw?sw.getAttribute('aria-checked'):null,off:e.classList.contains('off'),val:_t(e.querySelector('.lg-row-val')),tags:_btags(e,e.getAttribute('data-lgbkarow')),rowTags:_rtags(e),
-                    dot:(function(){var i=e.querySelector('.lg-row-name > i');return i?getComputedStyle(i).backgroundColor:null;})(),
+                    dot:(function(){var i=e.querySelector('.lg-row-name i');return i?getComputedStyle(i).backgroundColor:null;})(),
                     why:(function(){var b=_bmore(e.getAttribute('data-lgbkarow')),n=b?b.querySelector('.lg-x-nil'):null;return n?_t(n):'';})()};});
                 // a leg NinjaTrader trades keeps its own row: the 'live' tag, its strategy switch, and the chips of the books that hold it
                 s.live=[].map.call(d.querySelectorAll(_BL+' [data-lggroup="book"] [data-lgrow]'),function(e){var sw=e.querySelector('[data-lgsw]'),kd=e.querySelector('[data-lgkind]');
