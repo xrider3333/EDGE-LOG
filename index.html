@@ -11366,7 +11366,7 @@ function loadPaper(uidArg,force){
   Promise.all([
     _paperTradesLoad(base,tl=>{if(!window._paperLoading)return;   // ABPT 12-15: draw from the bundle at once
       window._paperTrades=tl.trades;window._paperTradeInfo=tl.info;
-      if(activeTab==='augur'&&(augurSub==='paper'||augurSub==='paper2'))renderApp();}),
+      if(activeTab==='augur'&&(augurSub==='paper'||augurSub==='paper2'))_landSoon();}),
     base.collection('paper_reports').where(firebase.firestore.FieldPath.documentId(),'>=',new Date(Date.now()-60*86400000).toLocaleDateString('en-CA')).limit(90).get(),
     base.collection('meta').doc('nt_bridge').get(),
     base.collection('meta').doc('nt_preflight').get(),
@@ -11383,7 +11383,7 @@ function loadPaper(uidArg,force){
     window._ntAlert=na.exists?na.data():null; // api/nt_heartbeat.py dead-man's-switch: critical/warning/ok
     window._ntBtMatch=nbm.exists?nbm.data():null;
     window._paperLoaded=true;window._paperLoading=false;
-    if(activeTab==='augur'&&(augurSub==='paper'||augurSub==='paper2'))renderApp();
+    if(activeTab==='augur'&&(augurSub==='paper'||augurSub==='paper2'))_landSoon();
   }).catch(e=>{
     window._paperErr=String((e&&e.message)||e);window._paperLoading=false;window._paperLoaded=true;
     if(activeTab==='augur'&&(augurSub==='paper'||augurSub==='paper2'))renderApp();
@@ -11395,6 +11395,15 @@ function loadPaper(uidArg,force){
 //    a re-fetch. The runner republishes this doc roughly every 2 minutes during
 //    market hours, so a manual refresh is the only way to see a fresher read
 //    between polls.
+// (speed 12-27, board 397) ONE REDRAW FOR DATA THAT LANDS TOGETHER: opening a paper ledger drew the whole board again for each of its 4 to 6 reads.
+//   A landing now waits 150 ms for the next one (500 ms at most); a redraw from anything else in between already shows it.
+let _landT=null,_landT0=0;
+function _landSoon(){const n=Date.now();if(_landT)clearTimeout(_landT);else _landT0=n;
+  _landT=setTimeout(()=>{_landT=null;const wb=activeTab==='augur'&&augurSub==='qqqpaper';
+    if(wb&&(window._qbChartHoverActive||window._qbSheet)){window._qqqExecRenderPending=true;return;}
+    if(window._qbChartHoverActive)return;
+    if(wb){window._qqqExecLastRenderAt=n;window._qqqExecRenderPending=false;}
+    renderApp();},Math.max(0,Math.min(150,_landT0+500-n)));}
 function loadQqqPaper(uidArg,force){
   if(!force&&window._qqqPaperLoaded)return;
   if(window._qqqPaperLoading)return;
@@ -11404,7 +11413,7 @@ function loadQqqPaper(uidArg,force){
   db.collection('users').doc(u).collection('meta').doc('qqq_paper').get().then(d=>{
     window._qqqPaper=d.exists?d.data():null;
     window._qqqPaperLoaded=true;window._qqqPaperLoading=false;
-    if(activeTab==='augur'&&augurSub==='qqqpaper')renderApp();
+    if(activeTab==='augur'&&augurSub==='qqqpaper')_landSoon();
   }).catch(e=>{
     window._qqqPaperErr=String((e&&e.message)||e);window._qqqPaperLoading=false;window._qqqPaperLoaded=true;
     if(activeTab==='augur'&&augurSub==='qqqpaper')renderApp();
@@ -11429,7 +11438,7 @@ function loadQqqExec(uidArg,force){
     window._qqqExecLoaded=true;window._qqqExecLoading=false;
     if(!fc){window._qqqExecFetchedAt=Date.now();window._qbCheckedMs=qbNowMs();}
     if(typeof qbTopChipRefresh==='function')qbTopChipRefresh(); // the top bar chip on any tab
-    if(activeTab==='augur'&&augurSub==='qqqpaper')renderApp();
+    if(activeTab==='augur'&&augurSub==='qqqpaper')_landSoon();
   }).catch(e=>{
     window._qqqExecErr=String((e&&e.message)||e);window._qqqExecLoading=false;window._qqqExecLoaded=true;
     if(typeof qbTopChipRefresh==='function')qbTopChipRefresh();
@@ -11448,7 +11457,7 @@ function loadQbAnnot(){
     db.collection('users').doc(u).collection('meta').doc('qb_annot').get().then(d=>{
       const was=JSON.stringify(window._qbAnnot||null);
       window._qbAnnot=(d&&d.exists)?d.data():null;window._qbAnnotLoading=false;
-      if(JSON.stringify(window._qbAnnot||null)!==was&&activeTab==='augur'&&augurSub==='qqqpaper')renderApp();
+      if(JSON.stringify(window._qbAnnot||null)!==was&&activeTab==='augur'&&augurSub==='qqqpaper')_landSoon();
     }).catch(()=>{window._qbAnnotLoading=false;});
   }catch(e){window._qbAnnotLoading=false;}
 }
@@ -11749,7 +11758,7 @@ function bkaSetOn(board,ids,on){const S=bkaOn(board).slice();
 function bkaEnsure(){try{
   if(window._bkaUnsub||typeof db==='undefined'||!db||!auth||!auth.currentUser)return;
   const u=auth.currentUser.uid,m=db.collection('users').doc(u).collection('meta');
-  let t=null;const rr=()=>{if(t)return;t=setTimeout(()=>{t=null;try{if(!window._qbChartHoverActive&&typeof renderApp==='function')renderApp();}catch(e){}},300);};
+  const rr=()=>_landSoon();
   const a=m.doc('book_asif').onSnapshot(d=>{const was=window._bookAsif&&window._bookAsif.generated_at;window._bookAsif=d.exists?d.data():null;
     if((window._bookAsif&&window._bookAsif.generated_at)!==was)rr();},e=>{window._bookAsifErr=(e&&e.message)||'read failed';});
   const b=m.doc('book_legs').onSnapshot(d=>{const had=!!window._bookLegs;window._bookLegs=d.exists?d.data():null;if(!had)rr();},e=>console.warn('book_legs listener:',e&&e.message));
@@ -12435,7 +12444,7 @@ function booksWrite(legs){
 function _booksEnsureLive(u){
   if(window._booksUnsub)return;
   const m=db.collection('users').doc(u).collection('meta'),rr=()=>{try{_qqqExecLiveRender();}catch(e){}};
-  const a=m.doc('book_legs').onSnapshot(d=>{window._bookLegs=d.exists?d.data():null;rr();},e=>console.warn('book_legs listener:',e&&e.message));
+  const a=m.doc('book_legs').onSnapshot(d=>{window._bookLegs=d.exists?d.data():null;_landSoon();},e=>console.warn('book_legs listener:',e&&e.message));
   const b=m.doc('books_toggle').onSnapshot(d=>{window._booksToggle=d.exists?d.data():null;rr();},e=>console.warn('books_toggle listener:',e&&e.message));
   const c=m.doc('books_toggle_applied').onSnapshot(d=>{window._booksApplied=d.exists?d.data():null;rr();},e=>console.warn('books_toggle_applied listener:',e&&e.message));
   window._booksUnsub=()=>{a();b();c();};
@@ -29943,6 +29952,7 @@ function mlResearchHtml(){
     big=Array.from(document.body.children).find(x=>had.indexOf(x)<0&&x.style&&x.style.position==='fixed')||null;},true);
 })();
 function renderApp(){
+  if(_landT){clearTimeout(_landT);_landT=null;}   // this redraw shows what had landed (_landSoon)
   if(window._lgxl)setTimeout(()=>{if(window._lgxl&&!document.querySelector('.lgxl'))window._lgxl=null;},0);   // another screen: the large chart does not come back by itself
   const _split=window._rsSplit===1;window._rsSplit=0;window._rsPostG=0;
   window._rs3Gen=(window._rs3Gen||0)+1;window._rsFinWait=0;window._rs3Html='';window._rs3Tail=null;
