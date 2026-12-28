@@ -3169,7 +3169,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.72';
+const VERSION='99.73';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3190,6 +3190,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'99.73',date:'2026-12-28',notes:['EXPLORE: one STAGE selector (IS, WF, LB, FORWARD) instead of PROFIT STAGE and RECORD STAGE. It sets the money columns and shows the chat tests measured on a ticked stretch. How many rows are held back stands under it; a click ticks every stage.','EXPLORE: SOURCE has five choices: ALL TESTS, CHAT TESTS, SITE RUNS, AUTO-VALIDATED (with BOTH / AV1 / AV2 beside it) and BOOKS. EVERY SETTING inside a run moved to VIEW.','EXPLORE: the yellow warning above the dots moved behind the info sign, which turns yellow, and the table ends between two columns.']},
 {v:'99.72',date:'2026-12-28',notes:['NEW TESTS from a chat are saved with profit factor, win %, average win and loss, EV in R, R a year, Sharpe, the trade list and the daily line, or with a reason for each one they cannot give. A test that lacks one is refused, kept on this PC and listed. (board 408)','NEW VALIDATES also save DD5 for every stretch; NEW BOOKS also save Sortino, DD %, DD5, average win and loss, EV in R and R a year for every stretch, by closing day and valued daily. Older runs keep their figures. (board 408)']},
 {v:'99.71',date:'2026-12-28',notes:['EXPLORE: the sign beside P&L says how many lines are drawn and, in plain words with counts, why the others are not: over the limit of 300, tested on another stretch, or no daily line saved. (board 408)']},
 {v:'99.70',date:'2026-12-28',notes:['WEBULL PAPER: the hover on SIZE at a RISK % says which trades are sized off their stop and which off the worst backtest loss (DIP has no stop); it called them all stop-sized. No figure changed']},
@@ -48826,7 +48827,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   name promises validated RUNS and delivers their CANDIDATES, which is the same
         //   mislabelling the owner reported, pointing the other way. 'valid' keeps its label for
         //   the legacy pref translation and the places that still name the level.
-        const _reSrcs=[['all','ALL'],['chat','CHAT SWEEPS'],['el','EDGE LOG RUNS'],['valid','AUTO-VALIDATED'],['av1','AUTO-VALIDATED AV1'],['av2','AUTO-VALIDATED AV2'],['mix','BOOKS'],['cfg','ALL CANDIDATES']];
+        const _reSrcs=[['all','ALL TESTS'],['chat','CHAT TESTS'],['el','SITE RUNS'],['valid','AUTO-VALIDATED'],['av1','AUTO-VALIDATED AV1'],['av2','AUTO-VALIDATED AV2'],['mix','BOOKS'],['cfg','EVERY SETTING']];
         // A BOARD LEFT ON THE OLD CONTROLS KEEPS THE OLD MEANING until its reader touches the new
         //   one. A FIRST DRAFT OF THIS SHIP KEPT BOTH MEANINGS ALIVE - an old board went on
         //   reading resLvl until its reader clicked a chip - and an adversarial review of that
@@ -48869,7 +48870,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // AV1 / AV2 (board 409): AUTO-VALIDATED narrowed to one side; everything else reads the same source
         const _reAvOnly=(_reSrcPick==='av1')?'AV1':((_reSrcPick==='av2')?'AV2':'');
         // BOOKS (board 409): a saved test of several strategies together also carries a validate block, but it is no Auto-Validate run. It has its own choice
-        const _reMixOnly=(_reSrcPick==='mix');let _reMixN=0;
+        const _reMixOnly=(_reSrcPick==='mix');let _reMixN=0,_reHeldRun=0;
         const _reIsMix=function(d){return !!(d&&d.validate&&((d.book&&Array.isArray(d.book.legs))||String(d.scope||'').indexOf('Book')>=0));};
         const _reSrcNm=(_reSrcs.filter(function(x){return x[0]===(_reMixOnly?'mix':(_reAvOnly?_reAvOnly.toLowerCase():_reSrc));})[0]||['',''])[1];
         // the old board is TRANSLATED, never rendered: nothing below may branch on the old pref.
@@ -48900,14 +48901,26 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           if(!x)return 'none';
           const hit=_RE_REC_STG.filter(function(g){return g.toLowerCase()===x.toLowerCase();})[0];
           return hit||('');};   // '' = a stage this page does not know
-        const _reRecStgOn=(function(){const a=APREF.resRecStg;
-          if(!Array.isArray(a))return null;
-          const k=a.map(function(x){return _reRecStgKey(x);}).filter(function(x){return x&&(x==='none'||_RE_REC_STG.indexOf(x)>=0);});
-          return k.length?k:null;})();
-        const _reRecStgOk=function(s){if(!_reRecStgOn)return true;
-          const k=_reRecStgKey(s);
-          if(!k)return true;                       // never drop a row for a stage we cannot name
-          return _reRecStgOn.indexOf(k)>=0;};
+        // ONE STAGE SELECTOR (board 409, owner 12-28 "why is profit stage and record stage separate"): IS / WF / LB / FORWARD. A tick sets the
+        //   money columns and shows the chat tests measured on that stretch. FORWARD exists on chat tests alone, so it is offered where
+        //   they can be on the board. Nothing saved in the new pref: the old PROFIT STAGE ticks, plus FORWARD
+        const _RE_STG4=['is','wf','lb','fwd'];
+        const _reStgFwdCan=(_reSrc==='all'||_reSrc==='chat'||_reSrc==='el');
+        const _reStg=(function(){const a=Array.isArray(APREF.resStg)?APREF.resStg.filter(function(x){return _RE_STG4.indexOf(x)>=0;}):[];
+          // an old RECORD STAGE pick carries over while PROFIT STAGE was on all three; else the PROFIT STAGE ticks do
+          const sg=Array.isArray(APREF.resSegs)?APREF.resSegs:null,rs=(Array.isArray(APREF.resRecStg)&&APREF.resRecStg.length)?APREF.resRecStg:null;
+          if(!a.length&&rs&&(!sg||['is','wf','lb'].every(function(x){return sg.indexOf(x)>=0;}))){const h=function(x){return rs.indexOf(x)>=0;};
+            if(h('IS')||h('preWF')||h('preLB'))a.push('is');if(h('WF')||h('preLB'))a.push('wf');if(h('LB'))a.push('lb');if(h('forward'))a.push('fwd');if(h('FULL')||h('none'))a.splice(0,9,'is','wf','lb','fwd');}
+          let k=a.length?a:(Array.isArray(APREF.resSegs)?APREF.resSegs:((APREF.resStage&&APREF.resStage!=='tot')?[APREF.resStage]:['is','wf','lb'])).concat(['fwd']);
+          k=_RE_STG4.filter(function(x){return k.indexOf(x)>=0&&(x!=='fwd'||_reStgFwdCan);});return k.length?k:['is','wf','lb'];})();
+        const _reStgHas=function(x){return _reStg.indexOf(x)>=0;};
+        const _reStgAll=_RE_STG4.every(function(x){return x==='fwd'?(_reStgHas(x)||!_reStgFwdCan):_reStgHas(x);});
+        const _reFwdOnly=(_reStg.length===1&&_reStg[0]==='fwd');   // only chat tests have a forward stretch: a run or a write-up is held back and counted
+        const _reRecStgOk=function(s){if(_reStgAll)return true;const k=_reRecStgKey(s);
+          if(k==='IS'||k==='preWF')return _reStgHas('is');
+          if(k==='preLB')return _reStgHas('is')&&_reStgHas('wf');
+          if(k==='WF')return _reStgHas('wf');if(k==='LB')return _reStgHas('lb');if(k==='forward')return _reStgHas('fwd');
+          return false;};   // the whole run, no stage, a stage this page does not know: with every tick on
         // THE OLD INTERNALS, DERIVED. Forty-odd places read _reLvl and _reShowCfg - the row
         //   builders, the study titles, the column picker, the notes - and they keep working off
         //   one answer. The NEW distinctions (a run with a validate block or without, a record by
@@ -48921,12 +48934,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const _reStages=['is','wf','lb'];
         // the ticked set. A legacy single-value pref reads across; 'tot' becomes all three, which
         //   is the nearest honest reading of what it used to mean.
-        const _reSegs=(()=>{
-          const a=APREF.resSegs;
-          if(Array.isArray(a)){const k=a.filter(x=>_reStages.indexOf(x)>=0);if(k.length)return _reStages.filter(x=>k.indexOf(x)>=0);}
-          const one=APREF.resStage;
-          if(one&&one!=='tot'&&_reStages.indexOf(one)>=0)return [one];
-          return _reStages.slice();})();
+        const _reSegs=(()=>{const k=_reStages.filter(x=>_reStgHas(x));return k.length?k:['lb'];})();   // FORWARD alone: a forward test files its money in the lockbox column
         // ON THE CONFIGS LEVEL THE STAGE IS PINNED (owner-facing bug, caught on run 243).
         //   A configuration record is scored on ONE window - the optimize window - and holds
         //   no walk-forward or lockbox figure of its own. With WF ticked, every gate, tilt
@@ -48944,7 +48952,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   null only when it records none of them.
         const _reSegsEff=_reSegPin?['is']:_reSegs;
         const _reSegVal=(rw,segOv)=>{
-          const segs=segOv||_reSegsEff;
+          const segs=(rw&&rw._rec&&rw._stage==='forward'&&!segOv)?['lb']:(segOv||_reSegsEff);   // a forward test's money is its own, whatever else is ticked
           // A TICKED STRETCH THAT TOOK NO TRADES has no reading to place or rank - its money included, the rule the
           //   LEADERBOARD and RUNBOARD apply to a lockbox with no trades. The stretch money column still prints its $0.
           //   IN-SAMPLE + LOCKBOX has no joint block, so there the lockbox's real $0 still adds to in-sample.
@@ -49700,7 +49708,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
               return (isFinite(tv)&&tv>0)?{v:tv}:null;})():_reTrd(rw));
           return (p==null||!t||!t.v)?null:(p/t.v);};
         const _rePptWhy=(st,rw)=>(_reNum(rw,'tot')==null)?_reWhy(st,rw,'tot'):_reTrdWhy;
-        const _rePptTip='Not the same figure as EV on the parallel chart: that axis follows the ticked stretch (its money over its trades), this column is always the whole run. Whole-run profit divided by the number of trades: the average dollars the variant made per trade it took. It is one of the two figures on this board that a mismatched window barely touches, because it is a property of the trade population rather than of the calendar - the other is profit factor. IT IS A WHOLE-RUN FIGURE AND CANNOT FOLLOW THE PROFIT STAGE: a trade count is recorded once per row, not per stage, so there is no in-sample or lockbox trade count to divide by. It also ignores COMPARE ON for the same reason - a per-trade average is already free of window length, and the saved curve a common-window slice reads has no trade count in it at all. The 1E matrix in a run report calls this same figure EV (expected value); this board keeps its own $/TRD label.';
+        const _rePptTip='Not the same figure as EV on the parallel chart: that axis follows the ticked stretch (its money over its trades), this column is always the whole run. Whole-run profit divided by the number of trades: the average dollars the variant made per trade it took. It is one of the two figures on this board that a mismatched window barely touches, because it is a property of the trade population rather than of the calendar - the other is profit factor. IT IS A WHOLE-RUN FIGURE AND CANNOT FOLLOW THE STAGE: a trade count is recorded once per row, not per stage, so there is no in-sample or lockbox trade count to divide by. It also ignores COMPARE ON for the same reason - a per-trade average is already free of window length, and the saved curve a common-window slice reads has no trade count in it at all. The 1E matrix in a run report calls this same figure EV (expected value); this board keeps its own $/TRD label.';
         const _reAxFmt=(f,ov)=>(ov||(_reMoneyF[f]?'money':'num'));
         // A MONEY TICK ROUNDED TO THOUSANDS IS USELESS ON A SMALL AXIS. Owner-reported
         //   2026-08-30: with EXPECTANCY PER TRADE up the side - figures in the hundreds -
@@ -50144,8 +50152,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const _reYSuf=()=>((['roc','roc30','ddp','wr'].indexOf(_reMode())>=0)?'%':((_reMode()==='ddr')?'R':''));
         const _reXSuf=()=>((['roc','roc30','ddp','wr'].indexOf(_reXAxis)>=0)?'%':((_reXAxis==='ddr')?'R':''));   // the unit the X ticks print, for the hover
         const _reYfmt=()=>(['ratio','pf','wr','evr','sh','so','rpy','roc','roc30','ddp','ddr'].indexOf(_reMode())>=0)?'num':'money';
-        const _rePfCap='Profit factor \u2014 gross winnings over gross losses, HIGHER is better. It ignores PROFIT STAGE and COMPARE ON: a profit factor is recorded once per row, and it is already free of window length because it counts trades rather than calendar';
-        const _rePptCap='Whole-run profit per trade \u2014 HIGHER is better. It ignores PROFIT STAGE and COMPARE ON, because a trade count is recorded once per row and a per-trade average is already free of window length';
+        const _rePfCap='Profit factor \u2014 gross winnings over gross losses, HIGHER is better. It ignores STAGE and COMPARE ON: a profit factor is recorded once per row, and it is already free of window length because it counts trades rather than calendar';
+        const _rePptCap='Whole-run profit per trade \u2014 HIGHER is better. It ignores STAGE and COMPARE ON, because a trade count is recorded once per row and a per-trade average is already free of window length';
         // ONE chart covering several studies cannot borrow one study's word for the in-sample
         //   column, because the studies do not all mean the same thing by it: several have no
         //   separate walk-forward stage and call it PRE-LOCKBOX, one calls it SELECTION WINDOW.
@@ -50215,7 +50223,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const _reRunDoc=r=>{if(!_reIsEL(r))return null;
           for(let i=0;i<r.runs.length;i++){const x=_reRunRec(r.runs[i]);if(x)return x;}
           return null;};
-        const _reLvlPass=(st,r)=>{
+        const _reLvlPass=(st,r)=>{if(_reFwdOnly)return false;return _reLvlPass0(st,r);};
+        const _reLvlPass0=(st,r)=>{
           // ALL SHOWS ALL (owner 2026-10-20, item 1: "all shows all"). A write-up used to be DROPPED
           //   here when every run it cited had its own run row on the board - the run was held to make
           //   the write-up redundant. It does not: the write-up carries the owner's own words, its
@@ -50979,7 +50988,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           const pd=(hi-lo)*0.07,e0=lo-pd,e1=hi+pd;
           return vs.filter(v=>v<e0||v>e1).length;};
         // on EXPLORE these two stand on the chart card's strip of selectors; the chart is built first and leaves them here
-        let _reHdZoom='',_reHdCol='',_reHdKey='';
+        let _reHdZoom='',_reHdCol='',_reHdKey='',_reHdWarn='';
         const _reZoomChip=(pts)=>{
           if(!pts||pts.length<8)return '';
           // HOW MANY ROWS ARE ACTUALLY OFF THE SCALE - not how many dots are on the chart.
@@ -52467,7 +52476,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             const k=_reIsLbls(pts.map(p=>({st:p.st})));
             if(k.length>1){const by={};
               pts.forEach(p=>{const q=String(p.st.isLbl||'IN-SAMPLE');(by[q]=by[q]||{})[p.st.title]=1;});
-              mixed=' IN-SAMPLE is among the ticked PROFIT STAGE stages, and the rows now on the chart do not all mean the same thing by it: '
+              // behind the info sign: the kinds with how many studies each, the studies by name on its hover
+              if(_c2Exp)_reHdWarn=Object.keys(by).map(q=>{const n=Object.keys(by[q]).length;return q+' in '+n+(n===1?' study':' studies');}).join(', ')+'. PRE-LOCKBOX is everything before the lockbox. To compare rows, tick LB alone.';
+              mixed=' IN-SAMPLE is among the ticked stages, and the rows now on the chart do not all mean the same thing by it: '
                 +k.map(q=>q+' \u2014 '+Object.keys(by[q]).join('; ')).join(' \u00b7 ')
                 +'. A study labelled PRE-LOCKBOX has no separate walk-forward stage at all, so that figure is everything before the lockbox pooled together, which is a longer stretch than a true in-sample column. Read this stage one study at a time, or untick IN-SAMPLE and read LOCKBOX alone, or read the TOTAL column (COLUMNS ▸ ALL), which mean the same thing everywhere.';}}
           if(_reSplitRun)omit+=' SPLIT BY RUN is on, so the faded points are the ones that were never run as a validate run - the same rows the tables below put in their second block.';
@@ -52628,7 +52639,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                   })())
                 :_reFamLegend(_ptsAll))
             +(_c2Exp?'':'<span title="'+_reEsc(_hint)+'" style="font-size:9px;color:var(--text5);cursor:help">\u24d8</span>')
-            +(mixed?('<span title="'+_reEsc(mixed)+'" style="font-size:8px;color:'+_reWarnC+';cursor:help">\u26a0 IN-SAMPLE is not one thing here</span>'):'')
+            +((mixed&&!_c2Exp)?('<span title="'+_reEsc(mixed)+'" style="font-size:8px;color:'+_reWarnC+';cursor:help">\u26a0 IN-SAMPLE is not one thing here</span>'):'')
             +(hidden.length?('<span data-reunhide="1" title="'+_reEsc(hidden.slice(0,10).map(function(h){return h.name;}).join(', ')+(hidden.length>10?(' and '+(hidden.length-10)+' more'):''))+'" style="font-size:8px;color:var(--text4);cursor:pointer;text-decoration:underline">'+hidden.length+' DOT'+(hidden.length===1?'':'S')+' HIDDEN \u00b7 SHOW ALL</span>'):'')
             +_reZoomChip(pts)
             +(_c2Exp?(function(){const C=window._reCause||{},f=k=>+C[k]||0,a=f('plotted'),t=a+['missBoth','missX','missY','missGN','older','gone','zero','rel','fail'].reduce((x,k)=>x+f(k),0);return '<span class="rx-cnt2">'+a.toLocaleString()+' / '+t.toLocaleString()+'</span>';})():'')
@@ -53174,15 +53185,17 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   field (measured over the newest 120 runs on 2026-10-20: 114 carry one, 6 do not).
           //   CHAT SWEEPS keeps no run rows at all; its rows are the registry write-ups that cite
           //   no run, plus the lane and lab records below.
-          const _reRunSrcOk=function(r){
+          const _reRunSrcOk=function(r,cnt){
             if(_reHideBk&&r.fam==='BOOK')return false;
+            if(_reFwdOnly&&cnt!==true)return false;
             if(_reSrc==='chat')return false;
             if(_reSrc!=='valid'&&_reSrc!=='el')return true;
             const doc=_reRunDoc(r)||r._x||null;
             const hasV=!!(doc&&doc.validate);
             return (_reSrc==='valid')?(hasV&&_reIsMix(doc)===_reMixOnly&&(!_reAvOnly||window._avKind(doc)===_reAvOnly)):!hasV;};
+          if(_reFwdOnly)_reHeldRun=RR.filter(function(r){return _reRunSrcOk(r,true)&&_reWhenOk(r)===1;}).length;
           _reMixN=RR.filter(function(r){return _reIsMix(_reRunDoc(r)||r._x||null)&&_reWhenOk(r)===1;}).length;
-          const keep=RR.filter(_reFacetKeep(_runSt0,RR)).filter(_reRunSrcOk).filter(function(r){
+          const keep=RR.filter(_reFacetKeep(_runSt0,RR)).filter(function(r){return _reRunSrcOk(r);}).filter(function(r){
             const ok=_reMonOk(r);if(!ok)_reMonHeld.runs++;return ok;});
           const runSt={key:'runs',
             title:((_reSrc==='el')?'EDGE LOG RUNS':((_reSrc==='valid')?(_reMixOnly?'BOOKS':'AUTO-VALIDATE RUNS'):'RUNS')),fam:'RUN',isLbl:'IN-SAMPLE',
@@ -53205,7 +53218,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   and AUTO-VALIDATED printed the same per-family numbers over disjoint rows. The facet
           //   and month filters are NOT applied: the rail sets the family, so counting after it
           //   would leave exactly one button on screen.
-          if(!_reShowCfg)RR.filter(_reRunSrcOk).filter(function(r){return _reWhenOk(r)===1;}).forEach(function(r){_reRunFam[r.fam]=(_reRunFam[r.fam]||0)+1;});
+          if(!_reShowCfg)RR.filter(function(r){return _reRunSrcOk(r);}).filter(function(r){return _reWhenOk(r)===1;}).forEach(function(r){_reRunFam[r.fam]=(_reRunFam[r.fam]||0)+1;});
           keep.forEach(function(r){_reItems.push({st:runSt,r:r});});
           if(keep.length){_rePrep.push({st:runSt,all:RR,kept:keep,rows:keep,filtOut:RR.length-keep.length,outSc:[]});
             _reShown+=keep.length;}
@@ -53229,7 +53242,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             const _recRows=[];
             // what the RECORD STAGE control is holding back, so the line under the chart can name
             //   it. A record is never dropped without being counted here.
-            window._reRecStgHeld={n:0,by:{}};
+            window._reRecStgHeld={n:0,by:{}};const _recHold=[];
             // the same record uploaded twice (a re-sync under a new doc id) draws once, counted below (w130 #21)
             const _recSeen=new Set();window._reRecDup=0;
             _reRecSt.rows.forEach(function(d,i){
@@ -53246,8 +53259,6 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               if(!_reRecSrcOk(d.where))return;
               const _rk=[d.run_id,d.stage,d.strategy,d.family,d.instrument,d.timeframe,d.trades,net,roc].join('|')+stop;
               if(_recSeen.has(_rk)){window._reRecDup++;return;}_recSeen.add(_rk);
-              if(!_reRecStgOk(d.stage)){const _hk=_reRecStgKey(d.stage)||'none';
-                window._reRecStgHeld.n++;window._reRecStgHeld.by[_hk]=(window._reRecStgHeld.by[_hk]||0)+1;return;}
               // STAGE CASE (w131): 51 records say FULL, 16 say full. Fold any casing onto the one spelling the
               //   marks, names and stretch columns use, so FULL draws as the whole-run square, not an unknown dot.
               const stg=(function(x){const t=String(x||'').trim();const k=['IS','preWF','WF','preLB','LB','full','forward']
@@ -53320,7 +53331,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               {const _m=row._runId.match(/^#?(\d+)\b/);
                if(_m&&_reRunRec(_m[1])){
                  row._avTwin=_m[1];row.name+=' \u00b7 also Auto-Validate run #'+runShown(_m[1]);}}
+              // held back by STAGE: kept aside, so the count under the table follows the strategy, time and other filters
+              if(!_reRecStgOk(d.stage)){row._hk=_reRecStgKey(d.stage)||'none';_recHold.push(row);return;}
               _recRows.push(row);});
+            if(_recHold.length)_recHold.filter(_reFacetKeep({fam:'REC',key:'recs',title:'LANE AND LAB RUNS'},_recHold)).forEach(function(r){if(_reWhenOk(r)!==1)return;
+              const H=window._reRecStgHeld;H.n++;H.by[r._hk]=(H.by[r._hk]||0)+1;});
             if(_recRows.length){
               // ALL TIME has no window to name, and the records are read for it since 2026-10-20,
               //   so the title says what it is rather than reading a null window's name.
@@ -53355,6 +53370,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 filtOut:_recRows.length-recKeep.length,outSc:[]});
                 _reShown+=recKeep.length;}}}
         }
+        // HOW MANY ROWS THE STAGE TICKS HOLD BACK, by kind: the line under the table prints the sum, its hover the parts
+        {const H=(_reRecSt&&_reRecSt.state==='ok'&&_reSrc!=='valid'&&!_reShowCfg&&window._reRecStgHeld)||{n:0,by:{}};let wr=0;
+          if(_reFwdOnly)RESEARCH_STUDIES.forEach(function(st){(st.rows||[]).forEach(function(r){if(_reLvlPass0(st,r)&&!(_reHideBk&&_reFamOf(st,r)==='BOOK'))wr++;});});
+          window._reStgHeld=H.n+wr+_reHeldRun;
+          window._reStgHeldTip=[].concat(Object.keys(H.by).map(function(k){return H.by[k].toLocaleString()+' chat tests '+(k==='none'?'without a stage':({FULL:'over the whole run',preLB:'over IS + WF',preWF:'over IS (preWF)',forward:'on FORWARD'})[k]||('on '+k));}),
+            wr?[wr.toLocaleString()+' write-ups (no forward stretch)']:[],_reHeldRun?[_reHeldRun.toLocaleString()+' runs (no forward stretch)']:[]).join('\n')+'\nClick: tick every stage';}
         // owner 12-19: the picked strategy has no rows in this SOURCE. Said only once the lists are in, and only when no other
         //   control is what holds its rows back ('' = not that case)
         const _reFamGone=(function(){const pk=(_reFilt.fam||[]).filter(function(f){return f!==RE_NONE;});
@@ -54116,8 +54137,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   chosen it keeps it; it is simply no longer what the board picks by itself.
         const _reOneTbl=(_reViewPref!=='study');
         const _reViewBtns=_reCtl(15,'VIEW','how the tables are laid out. ONE TABLE pools every surviving row from every study into a single ranked table - the consolidated read of a strategy - with a study tag on each row so nothing loses its provenance. BY STUDY is one table per study, each with its own notes. Left alone the board decides: one table while a strategy is picked, by study when everything is showing.',
-            _reBtn('data-resview="one"','ONE TABLE',_reOneTbl,'pool the studies into one ranked table. This is the consolidated view of everything tested for the picked strategy, wherever it was researched - an ORB row that happens to sit in a NOISE-titled study is here with the rest of ORB',_TONE.heat)
-           +_reBtn('data-resview="study"','BY STUDY',!_reOneTbl,'one table per study, with each study own notes and discovery date. This is where the reasoning behind each campaign lives',_TONE.heat),_TONE.heat);
+            _reBtn('data-resview="one"','ONE TABLE',_reOneTbl&&!_reShowCfg,'pool the studies into one ranked table. This is the consolidated view of everything tested for the picked strategy, wherever it was researched - an ORB row that happens to sit in a NOISE-titled study is here with the rest of ORB',_TONE.heat)
+           +_reBtn('data-resview="study"','BY STUDY',!_reOneTbl&&!_reShowCfg,'one table per study, with each study own notes and discovery date. This is where the reasoning behind each campaign lives',_TONE.heat)
+           +_reBtn('data-resview="cfg"','EVERY SETTING',_reShowCfg,'every setting inside the Auto-Validate runs you tick under RUNS, one row each',_TONE.heat),_TONE.heat);
         const _reColBtns=_reCtl(14,'COLUMNS','how much of each row the TABLES print. KEY prints every column this width has room for, most useful first - MAR, ROC @ $30K DD, PF, EV R, dollars per trade and the trade counts, then the rest of the ratios, then CONFIG and the verdict, then the money columns (TOTAL, DRAWDOWN, DD5, the three stages) and the row details as room allows - and leaves the rest out rather than squeezing it; the TABLES heading says how many it left out. ALL prints every column and the table scrolls sideways inside its own box. Nothing is lost in KEY: hover the READ cell of any row and it prints the whole row, all three stages included.',
             _reBtn('data-rescols="key"','KEY',!_reFull,'every column this width has room for, most useful first: the figures that barely move when two rows cover different stretches of history (MAR, ROC @ $30K DD, PF, EV R, dollars per trade) lead, and the raw money columns come in only as room allows - read raw dollars side by side only where the DATA WINDOW agrees',_TONE.heat)
            +_reBtn('data-rescols="all"','ALL',_reFull,'every column, whatever the width: the three profit stages, the total, the drawdown and DD5, then what the variant does, its date and its data window - the table scrolls sideways inside its own box when they do not all fit',_TONE.heat),_TONE.heat);
@@ -54595,40 +54617,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   family with two is a registry problem the owner should see rather than have averaged
         //   away. Nothing here changes a tag - it only picks which crown the CHART reads against.
         const _reMoreBtn='<span data-remoretog title="'+_reEsc((_reMore?'hide':'show')+' the rest of the controls: the comparison basis, the time scope, the scope date, the colour setting and every filter chip. They keep working while hidden - the status chips below always say what is in force.')+'" style="font-size:8px;font-weight:700;letter-spacing:.4px;padding:3px 8px;border-radius:6px;cursor:pointer;color:'+(_reMore?'var(--text2)':'var(--text4)')+';border:1px solid var(--border);background:'+(_reMore?'var(--bg2)':'var(--bg1)')+'">'+(_reMore?'\u25b4 LESS':'\u25be MORE')+(_reFiltOn?' \u00b7 filtered':'')+'</span>';
-        const _reStageBtns=_reCtl(3,'PROFIT STAGE','which stretch of history every study is read on - the chart height, the highlighted column and the profit divided by drawdown column all follow it',
-            _reStages.map(sg=>_reBtn(_reSegPin?'data-restagepin':('data-resstage="'+sg+'"'),_reStageNm[sg],_reSegsEff.indexOf(sg)>=0,
-              (_reSegPin?'PINNED on the CONFIGS level: a configuration record is scored on the optimize window and holds no walk-forward or lockbox figure of its own, so there is no other stage to pick. Leave this level and the tick is yours again. ':'')+
-              (sg==='is'?'the stretch the config was tuned on - a study whose rows had no separate walk-forward stage calls this column everything before the lockbox instead':
-               (sg==='wf'?'data held back while tuning and then tested forward - a row that never ran this stage shows a dash and drops off the chart':
-               (sg==='lb'?'the stretch never touched until the very end, the honest forward read':'the whole run end to end')))
-              +'. A row with no figure for this stage shows a dash that says why and leaves the chart. No other stage is ever substituted for it.',_TONE.samp)).join(''),_TONE.samp);
-        // CONTROL 3b - RECORD STAGE (owner #179). Only drawn when lane or lab records are on the
-        //   board, and only lists the stages those records actually carry, each with its count in
-        //   this window. Every stage is ON unless the owner turns it off; ALL puts the lot back.
-        const _reRecStgBtns=(function(){
-          const C=_reRecSt;
-          if(!(C&&C.state==='ok'&&C.rows&&C.rows.length))return '';
-          const cnt={},seen=[];
-          C.rows.forEach(function(d){if(!_reRecSrcOk(d&&d.where))return;
-            const k=_reRecStgKey(d&&d.stage);if(!k)return;
-            if(!(k in cnt)){cnt[k]=0;seen.push(k);}cnt[k]++;});
-          if(!seen.length)return '';
-          const order=_RE_REC_STG.concat(['none']);
-          const list=order.filter(function(k){return seen.indexOf(k)>=0;});
-          if(list.length<2&&!_reRecStgOn)return '';
-          const words={IS:'the stretch the lane tuned on',
-            preWF:'everything before the walk-forward - the tuning years pooled, the commonest stamp on this board',
-            WF:'data held back while tuning and then tested forward - the house yardstick',
-            preLB:'everything before the lockbox: in-sample and walk-forward together',
-            LB:'the stretch never touched until the end',
-            FULL:'the whole run end to end, which is why its money sits in the row total and in no stretch column',
-            forward:'measured forward after the lockbox was opened',
-            none:'records that never stamped a stage - they are shown by default, because a missing stamp is not a reason to hide a tested row'};
-          const btns=list.map(function(k){
-            return _reBtn('data-resrecstg="'+k+'"',(k==='none'?'NO STAGE':k.toUpperCase()),(!_reRecStgOn||_reRecStgOn.indexOf(k)>=0),
-              (k==='none'?'NO STAGE':k)+' - '+words[k]+'. '+cnt[k]+' record'+(cnt[k]===1?'':'s')+' in this window carr'+(cnt[k]===1?'ies':'y')+' it. Turning it off removes those rows from the chart and the table, and the line under the chart says how many are being held back. A stage this page does not recognise is never hidden.',_TONE.samp);}).join('');
-          return _reCtl('3b','RECORD STAGE','which stretch each LANE OR LAB record covers. A record is one stretch and it stamps which; this picks the stamps you want to see. It is separate from PROFIT STAGE, which decides the money COLUMNS a run or configuration saved a figure for. Every stage is on unless you turn it off.',
-            btns+_reBtn('data-resrecstgall="1"','ALL',!_reRecStgOn,'show every stage again, including any stamp this page does not recognise.',_TONE.samp),_TONE.samp);})();
+        const _reStageBtns=_reCtl(3,'STAGE','which stretch of history the board reads: it sets the money columns and the chart, and shows the chat tests measured on a ticked stretch',
+            _RE_STG4.filter(sg=>sg!=='fwd'||_reStgFwdCan).map(sg=>_reBtn('data-resstg="'+sg+'"'+(_reStgHas(sg)?' data-stgon':''),sg==='fwd'?'FORWARD':_reStageNm[sg],_reStgHas(sg),
+              ({is:'the years the settings were tuned on. Chat tests stamped IS or preWF count here',
+                wf:'years held back while tuning, then tested forward. A chat test over IS and WF together (preLB) shows when both are ticked',
+                lb:'the stretch never touched until the very end',
+                fwd:'measured after the lockbox was opened. Only chat tests have it'})[sg]
+              +'. Chat tests over the whole run, or without a stage, show when every stage is ticked. The line under the table says how many are held back.',_TONE.samp)).join(''),_TONE.samp);
+        const _reRecStgBtns='';
         // CHART TYPE (owner ask 2026-08-24). SCATTER answers drawdown-against-profit; PARALLEL
         //   lays every scale-free measure side by side so a row that wins on money can be checked
         //   against whether it also wins on efficiency, edge and sample. Same rows, same filters,
@@ -54658,15 +54654,16 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   data-reshow handler stays alive so an old bookmark or pref still lands somewhere sane.
         const _reShowBtns='';
         const _reSrcBtns=_reCtl(2,'SOURCE','where the rows on this board came from. A chat sweep, an EDGELOG run and an Auto-Validate run are three different grades of evidence, and putting them in one ranked list reads as if they were comparable - so this asks one question and the chart marks the answer. A crowned run keeps its ring on every one of them.',
-           _reBtn('data-resrc="all"','ALL',_reSrc==='all','everything this board holds: what the chats ran for themselves, what was run through EDGELOG, and what was Auto-Validated. The marks keep them apart - a chat sweep draws dashed, a run solid - and a crowned run keeps its ring wherever it appears.',_TONE.rank)
-           +_reBtn('data-resrc="chat"','CHAT SWEEPS',_reSrc==='chat','what a chat ran for itself: the preliminary searches written up in the registry, and the runs each lane or the Qwen Lab recorded through run_record. None of it went through EDGELOG, so none of it has been walk-forwarded or shown a lockbox by this app - they are ideas with measured numbers on them.',_TONE.rank)
-           +_reBtn('data-resrc="el"','EDGE LOG RUNS',_reSrc==='el','runs made through EDGELOG that are NOT Auto-Validate runs - a grid or single job - plus any run a lane recorded as having run on the runner or the box. Real engine runs on real data, without the in-sample, walk-forward and lockbox split that Auto-Validate adds.',_TONE.rank)
-           +_reBtn('data-resrc="valid"','AUTO-VALIDATED',_reSrc==='valid'&&!_reAvOnly&&!_reMixOnly,'ONE ROW PER Auto-Validate run, each split into in-sample, walk-forward and lockbox. This is where a figure has been tested on years the search never saw, and it is every validated run, crowned or not - a crown is a mark a row carries, never a filter. For the candidates INSIDE those runs, pick ALL CANDIDATES.',_TONE.rank)
-           +_reBtn('data-resrc="av1"','AUTO-VALIDATED AV1',_reAvOnly==='AV1','the AUTO-VALIDATED runs of the first round only (AV1).',_TONE.rank)
-           +_reBtn('data-resrc="av2"','AUTO-VALIDATED AV2',_reAvOnly==='AV2','the AUTO-VALIDATED runs of the second round only (AV2).',_TONE.rank)
+           _reBtn('data-resrc="all"','ALL TESTS',_reSrc==='all','everything on this board: chat tests, runs made on this site and Auto-Validate runs. On the chart a chat test is dashed, a run is solid.',_TONE.rank)
+           +_reBtn('data-resrc="chat"','CHAT TESTS',_reSrc==='chat','what a chat tested by itself. This site has not validated any of it.',_TONE.rank)
+           +_reBtn('data-resrc="el"','SITE RUNS',_reSrc==='el','runs made on this site that are not Auto-Validate runs.',_TONE.rank)
+           +_reBtn('data-resrc="valid"','AUTO-VALIDATED',(_reSrc==='valid'&&!_reMixOnly)||_reSrc==='cfg','one row per Auto-Validate run, split into IS, WF and LB. ROUND picks AV1 or AV2. For every setting inside the runs: VIEW, EVERY SETTING.',_TONE.rank)
            +_reBtn('data-resrc="mix"','BOOKS \u00b7 '+_reMixN,_reMixOnly,'tests of several strategies together. They are not Auto-Validate runs.',_TONE.rank)
-           +_reBtn('data-resrc="cfg"','ALL CANDIDATES',_reSrc==='cfg','every configuration inside the Auto-Validate runs ticked below - the crown, the raw top-10 and the gate, tilt, keel and hybrid variants, coloured by family. One row per CANDIDATE, so a run contributes many rows here; it was labelled AUTO-VALIDATED, which read as one row per run.',_TONE.rank)
-          ,_TONE.rank);
+          ,_TONE.rank)
+          // the second choice, only while AUTO-VALIDATED is picked
+          +((_reSrc==='valid'&&!_reMixOnly)?_reCtl('','ROUND','which Auto-Validate runs: both rounds, the first (AV1) or the second (AV2)',
+             _reBtn('data-resrc="valid"','BOTH',!_reAvOnly,'both rounds',_TONE.rank)+_reBtn('data-resrc="av1"','AV1',_reAvOnly==='AV1','the first round only',_TONE.rank)
+             +_reBtn('data-resrc="av2"','AV2',_reAvOnly==='AV2','the second round only',_TONE.rank),_TONE.rank):'');
         // WHICH RUN the CONFIGS level reads. Only rendered on that level - on every other
         //   level there is no run to pick, and an inert control is worse than no control.
         // TICK AS MANY RUNS AS YOU LIKE. A dropdown can only ever answer 'which run';
@@ -54790,7 +54787,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
              ['dd',_reBtn('data-resaxis="dd"','DRAWDOWN',_reAxis==='dd','plot the worst peak-to-trough loss in DOLLARS. LOWER is better, so the good rows sit toward the BOTTOM and the ranking puts the shallowest first. Dollars scale with size and with how long the row ran, so use DD % or DD (R) to compare strategies traded at different sizes.',_TONE.samp)],
              ['ratio',_reBtn('data-resaxis="ratio"','MAR',_reAxis==='ratio','plot MAR - profit PER YEAR divided by the worst drawdown, the same annualised MAR the MAR column, the RUNBOARD and the 1E matrix print. The ticks read as plain numbers, not dollars. Be careful with it: a drawdown is one single worst event, and this project measured the confidence interval around a maximum drawdown to be WIDER than the drawdown itself, so this is the most fragile of the readings here',_TONE.rank)],
              ['roc30',_reBtn('data-resaxis="roc30"','ROC @ $30K DD',_reAxis==='roc30','plot ROC % / YR at a $30k worst drawdown: the row resized so its worst drawdown on the ticked stretch is $30,000 - return per unit of risk in ROC terms. Equals 30 x MAR on a $100k account.',_TONE.rank)],
-             ['pf',_reBtn('data-resaxis="pf"','PF',_reAxis==='pf','plot profit factor - gross winnings over gross losses. With $/TRADE it is the most window-robust reading on this board, because it counts trades rather than calendar, so two rows covering different years can still be read against each other. It ignores COMPARE ON, which changes the tables only - but PF follows PROFIT STAGE on a run or a configuration row, each ticked stretch saving its own; a sweep or write-up row instead records one PF for the whole row, because it never split its trades by stretch',_TONE.rank)],
+             ['pf',_reBtn('data-resaxis="pf"','PF',_reAxis==='pf','plot profit factor - gross winnings over gross losses. With $/TRADE it is the most window-robust reading on this board, because it counts trades rather than calendar, so two rows covering different years can still be read against each other. It ignores COMPARE ON, which changes the tables only - but PF follows STAGE on a run or a configuration row, each ticked stretch saving its own; a sweep or write-up row instead records one PF for the whole row, because it never split its trades by stretch',_TONE.rank)],
              ['wr',_reBtn('data-resaxis="wr"','WIN %',_reAxis==='wr','plot the share of trades that won, for the ticked stretch. Read it beside PF: a system can win a minority of its trades and still be the better one when its winners are large - ENGU-Q wins about a quarter of the time by design.',_TONE.samp)],
              ['evr',_reBtn('data-resaxis="evr"','EV R',_reAxis==='evr','plot expectancy in R - the average trade divided by the average LOSING trade. This is the leverage-blind one: a row trading one contract and a row trading ten land on the same number, which dollar expectancy cannot do.',_TONE.samp)],
              ['ppt',_reBtn('data-resaxis="ppt"','EV',_reAxis==='ppt','plot expectancy in DOLLARS - whole-run money per trade. With profit factor it is among the most window-robust readings here, because both are properties of the trade population rather than of the calendar.',_TONE.samp)],
@@ -55224,9 +55221,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // RECORD STAGE holding rows back is stated, with the stages it is holding (owner #179:
           //   never drop a row for its stage without saying so).
           const _RSH=window._reRecStgHeld;
-          if(_RSH&&_RSH.n)parts.push('RECORD STAGE is holding back '+_RSH.n+' lane record'+(_RSH.n===1?'':'s')
+          if(_RSH&&_RSH.n)parts.push('STAGE is holding back '+_RSH.n+' chat test'+(_RSH.n===1?'':'s')
             +' - '+Object.keys(_RSH.by).map(function(k){return _RSH.by[k]+' '+(k==='none'?'with no stage recorded':k);}).join(', ')
-            +'; tick the stage back on in control 3b and '+((_RSH.n===1)?'it returns':'they return'));
+            +'; tick the stage back on and '+((_RSH.n===1)?'it returns':'they return'));
           if(window._reRecDup)parts.push(window._reRecDup+' lane record'+(window._reRecDup===1?' is':'s are')+' an exact repeat of another (same run, stage, strategy, trades and figures - a re-upload) and '+(window._reRecDup===1?'is':'are')+' drawn once');
           if(st(C)==='err')parts.push('the lane-record read failed ('+String((C&&C.why)||'no reason given')+')');
           parts.push('the figures on screen are the '+_reSegsEff.map(function(g){return _reSegLong[g];}).join(' + ')
@@ -55569,7 +55566,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 +_reMoreCtl('cht','CHART, MARKS, COMPARE FOR, ZOOM TO MIDDLE',_reChartBtns+_reMarkChip+((_reParOn||_reRadOn||_reLatOn)?'':_rePreBtns)+_reHdZoom,
                   ((_reParOn||_reRadOn||_reLatOn)?1:0)+(_reDots?0:1)+((!!_reHdZoom&&!_reZoomMid)?1:0))+'</div>'
                 // ONE INFO SIGN (board 409): pointing shows the short lines, a click keeps the panel open and adds DETAILS
-                +'<div class="rx-morewrap rx-infow" data-rxmore="inf" data-renote="1"><button type="button" class="rx-morebtn" aria-label="About this chart">\u24d8</button><div class="rx-morebox rx-infobox"><div class="rx-inf">'+_reSumNote+(_reHdKey?('<div class="rx-infkey">'+_reHdKey+'</div>'):'')+'</div>'+_reDetBox+'</div></div>')
+                +'<div class="rx-morewrap rx-infow" data-rxmore="inf" data-renote="1"><button type="button" class="rx-morebtn" aria-label="About this chart"'+(_reHdWarn?(' data-rewarn="1" style="color:'+_reWarnC+'!important"'):'')+'>\u24d8</button><div class="rx-morebox rx-infobox"><div class="rx-inf">'+(_reHdWarn?('<div data-rewarntx style="color:'+_reWarnC+'"><b style="color:inherit">\u26a0 IN-SAMPLE is not one thing here.</b> '+_reEsc(String(_reHdWarn).trim())+'</div>'):'')+_reSumNote+(_reHdKey?('<div class="rx-infkey">'+_reHdKey+'</div>'):'')+'</div>'+_reDetBox+'</div></div>')
               :(_reChartBtns+_reMarkChip+((_reParOn||_reRadOn||_reLatOn)?'':(_rePreBtns+_reAxisBtns+_reXAxisBtns))))+_reXpBtn('board')+'</div>'
             // the two axis pickers sit ON the chart: they are its own questions, and nothing
             //   else on the page reads them.
@@ -55720,7 +55717,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +'<button type="button" class="rx-sidetog" data-rxside aria-expanded="'+(_rxShut?'false':'true')+'" title="Open or close the selectors">'
               +'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M6.3 3v10"/></svg>'
               +'<span class="rx-sidet">SELECTORS</span>'+(_rxActN?('<span class="rx-cnt" data-rxactn="'+_rxActN+'" title="'+_rxActN+' filter'+(_rxActN===1?'':'s')+' set">'+_rxActN+'</span>'):'')+'</button>'
-            +'<div class="rx-row">'+_reWhenBtns+_reSrcBtns+_reHideBkSw+_reStageBtns+_reRecStgBtns+_reFamRail
+            +'<div class="rx-row">'+_reWhenBtns+_reSrcBtns+_reHideBkSw+_reStageBtns
+              +(window._reStgHeld?('<button type="button" data-resstgall="1" title="'+_reEsc(window._reStgHeldTip||'')+'" style="display:block;width:100%;margin:-3px 0 3px;padding:0;border:0;background:none;text-align:right;font:inherit;font-size:10.5px;color:var(--text4);cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px">'+window._reStgHeld.toLocaleString()+' held back</button>'):'')
+              +_reFamRail
               +(_reShowCfg?(_reCfgSel+_reCfgFamBtns):'')+_reStudySel
               +(_c2Sheet?('<span data-remenus style="display:contents">'+_reFailBtns+_reMinTrdBtns+_reSBasisBtns+_reFiltBtns+'</span>'):'')
               +'<div class="rx-acts">'+_rxMoreBtn+(_reClear||'')+_reHelpBtn+'</div></div>'
@@ -66039,7 +66038,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           document.addEventListener('pointercancel',fin,true);}
         const root=content.querySelector('[data-rexp]');
         if(!root){window._rxOpen=null;return;}
-        const ONE=/^(WHEN|MONTH|SOURCE|CHART|COMPARE FOR|VERTICAL AXIS|HORIZONTAL AXIS|PLOT FAILURES|MIN TRADES|RANGE|DATE|VIEW|COLUMNS|ORDER|SPLIT BY RUN|COMPARE ON|MARKS|COLOUR)$/;
+        const ONE=/^(WHEN|MONTH|SOURCE|ROUND|CHART|COMPARE FOR|VERTICAL AXIS|HORIZONTAL AXIS|PLOT FAILURES|MIN TRADES|RANGE|DATE|VIEW|COLUMNS|ORDER|SPLIT BY RUN|COMPARE ON|MARKS|COLOUR)$/;
         const sty=el=>String(el.getAttribute('style')||'');
         const isOpt=el=>el.tagName==='SPAN'&&/cursor:\s*pointer/.test(sty(el))&&[].some.call(el.attributes,a=>a.name.indexOf('data-')===0);
         const isOn=el=>/(^|;)\s*color:\s*var\(--text\)/.test(sty(el));
@@ -66047,7 +66046,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         // a shape-only option (the VERDICT marks) has no text: its name is the head of its own hover
         // SENTENCE CASE (owner 12-11, Board 2's look): plain words read in sentence case; a short code (IS, WF, LB, ROC, DD, R),
         //   a family tag (NOISE, ORB) and anything with a figure in it keep their capitals
-        const RXW=new Set('ALL TIME TODAY WK MO SELECT DISCOVERED DATE RAN ONE TABLE BY STUDY STUDIES KEY RESULT RATIOS AS PER YEAR SCATTER PARALLEL RADAR LATTICE DOTS FOUR NUMBERS SORTINO SHARPE CALMAR OFF ON CANDIDATES CLEAR FILTERS HOW TO READ CUSTOM EXPLORE OVERLAY RUNBOARD PICK RUNS FEATURES BOOKS LEADERBOARD NEWEST LOAD MORE TRADES WIN NET PROFIT FACTOR DRAWDOWN RANK BEST WORST TOP RAW TREE CHAMPION FAILED WORKS BUT FRAGILE BEAT IT AND HELD UP SHOW HIDE FULL RANGE MONTH ZOOM IN OUT OF THE A FOR STAGE SHAPES EDGE RISK QUALITY MONEY LEVERAGE LINE FAMILY VERDICT WHERE'.split(' '));
+        const RXW=new Set('ALL TESTS CHAT SITE EVERY SETTING BOTH FORWARD TIME TODAY WK MO SELECT DISCOVERED DATE RAN ONE TABLE BY STUDY STUDIES KEY RESULT RATIOS AS PER YEAR SCATTER PARALLEL RADAR LATTICE DOTS FOUR NUMBERS SORTINO SHARPE CALMAR OFF ON CANDIDATES CLEAR FILTERS HOW TO READ CUSTOM EXPLORE OVERLAY RUNBOARD PICK RUNS FEATURES BOOKS LEADERBOARD NEWEST LOAD MORE TRADES WIN NET PROFIT FACTOR DRAWDOWN RANK BEST WORST TOP RAW TREE CHAMPION FAILED WORKS BUT FRAGILE BEAT IT AND HELD UP SHOW HIDE FULL RANGE MONTH ZOOM IN OUT OF THE A FOR STAGE SHAPES EDGE RISK QUALITY MONEY LEVERAGE LINE FAMILY VERDICT WHERE'.split(' '));
         window._rxNice=t=>{const w=String(t).split(/(\s+)/);let any=false;const o=w.map(x=>{if(RXW.has(x)){any=true;return x.toLowerCase();}return x;}).join('');
           if(!any)return t;const i=o.search(/[A-Za-z]/);return (i<0)?o:(o.slice(0,i)+o.charAt(i).toUpperCase()+o.slice(i+1));};
         const label=el=>window._rxNice(_rxLab0(el));
@@ -66124,7 +66123,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             sw.onclick=e=>{e.stopPropagation();proxy(lit?oOff:oOn,e);};return;}
           // owner 12-11: PROFIT STAGE, MIN TRADES and DATE are dropdowns, not option strips
           // owner 12-25: on the strips of the table and the chart and in the left panel everything with more than one choice is a dropdown
-          if(!g.closest('.rx-tblctl,[data-rexbar]')&&opts.length<=6&&labs.join('').length<=30&&!/^(PROFIT STAGE|MIN TRADES|DATE)$/.test(capKey)){
+          if(!g.closest('.rx-tblctl,[data-rexbar]')&&opts.length<=6&&labs.join('').length<=30&&!/^(STAGE|MIN TRADES|DATE)$/.test(capKey)){
             const seg=document.createElement('span');seg.className='rx-seg';
             opts.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.textContent=labs[i];
               if(isOn(o))b.className='on';if(o.closest('[data-refail]'))b.style.opacity='.55';b.title=o.getAttribute('title')||'';
@@ -66137,6 +66136,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           else if(!on.length&&opts.some(o=>o.matches('[data-refam=""],[data-recfgfamall]')))face='None';
           else if(!on.length)face=multi?'All':(capKey==='COMPARE FOR'?'Custom':'—');
           else if(allOn)face=label(allOn);
+          else if(capKey==='STAGE'&&on.length===opts.length)face='All stages';
           else if(on.length===1)face=label(on[0]);
           else{const j=on.map(label).join(', ');face=(j.length<=18)?j:(label(on[0])+' +'+(on.length-1));}
           const _full=face;face=face.replace(/^AUTO-VALIDATED/,'Auto-validated');
@@ -66193,7 +66193,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   EXPLORE's tick set to that one stretch. FULL has no tick of its own on EXPLORE -
         //   it is the whole window, not one of the three - so it leaves that board as it was
         //   rather than silently standing in for a stretch EXPLORE does not offer.
-        if(['is','wf','lb'].indexOf(_v)>=0)savePref('resSegs',[_v]);
+        if(['is','wf','lb'].indexOf(_v)>=0){savePref('resSegs',[_v]);if(Array.isArray(APREF.resStg))savePref('resStg',[_v].concat(APREF.resStg.indexOf('fwd')>=0?['fwd']:[]));}
         renderApp();};});
       content.querySelectorAll('[data-c2fam]').forEach(h=>{h.onclick=()=>{const k=decodeURIComponent(h.dataset.c2fam);
         if(window._c2Open.has(k))window._c2Open.delete(k);else window._c2Open.add(k);renderApp();};});
@@ -66407,45 +66407,21 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         setTimeout(()=>{document.addEventListener('mousedown',window._reFunOut,true);document.addEventListener('keydown',window._reFunEsc,true);},0);};
       content.querySelectorAll('[data-ressplitrun]').forEach(b=>{b.onclick=()=>{savePref('resSplitRun',b.dataset.ressplitrun==='1');renderApp();};});
       // STUDIES board: profit stage, vertical axis and the data-driven filter chips
-      // PROFIT STAGE is a set of ticks: click one to add or drop it. The board refuses to
-      //   untick the last one - an empty set has no figure to plot and nothing to say.
-      content.querySelectorAll('[data-resstage]').forEach(b=>{b.onclick=()=>{
-        const all=['is','wf','lb'];
-        let cur=Array.isArray(APREF.resSegs)?APREF.resSegs.filter(x=>all.indexOf(x)>=0):all.slice();
-        if(!cur.length)cur=all.slice();
-        const v=b.dataset.resstage,i=cur.indexOf(v);
-        if(i>=0){if(cur.length===1)return;cur.splice(i,1);}else cur.push(v);
-        const _keep=all.filter(x=>cur.indexOf(x)>=0);
-        savePref('resSegs',_keep);
-        // ONE STAGE ACROSS THE RESULTS SCREENS (owner GO 2026-11-13, retiring COMPARE). The
-        //   LEADERBOARD and the hosted boards read a SINGLE stage (c2Stage); EXPLORE ticks a SET,
-        //   because it compares several stretches of one row side by side. Those are genuinely
-        //   different controls, so they are joined where they can agree and left alone where they
-        //   cannot: tick exactly one stretch here and every other screen follows it. Tick two or
-        //   three and the other screens keep the last single stage they were given - the
-        //   alternative would be inventing one of the ticks as 'the' stage, which is a figure
-        //   nobody chose.
-        if(_keep.length===1)savePref('c2Stage',_keep[0]);
-        renderApp();};});
-      // RECORD STAGE (control 3b, owner #179). Nothing saved means every stage, so the first
-      //   click has to start from the full list and remove one - otherwise turning one off would
-      //   read as turning only that one ON. Turning the last one off is refused the same way
-      //   PROFIT STAGE refuses it: an empty control would empty the board with no way to tell why.
-      const _RECSTG_ALL=['IS','preWF','WF','preLB','LB','FULL','forward','none'];
-      content.querySelectorAll('[data-resrecstg]').forEach(b=>{b.onclick=()=>{
-        let cur=Array.isArray(APREF.resRecStg)?APREF.resRecStg.filter(x=>_RECSTG_ALL.indexOf(x)>=0):_RECSTG_ALL.slice();
-        if(!cur.length)cur=_RECSTG_ALL.slice();
-        const v=b.dataset.resrecstg,i=cur.indexOf(v);
-        if(i>=0){if(cur.length===1)return;cur.splice(i,1);}else cur.push(v);
-        const keep=_RECSTG_ALL.filter(x=>cur.indexOf(x)>=0);
-        savePref('resRecStg',(keep.length===_RECSTG_ALL.length)?null:keep);renderApp();};});
-      content.querySelectorAll('[data-resrecstgall]').forEach(b=>{b.onclick=()=>{savePref('resRecStg',null);renderApp();};});
+      // STAGE is a set of ticks; the last one cannot be taken off (an empty board with no way to tell why). One money stretch alone
+      //   also sets the single stage of the other RESULTS screens (c2Stage); two or more leave it as it was.
+      window._reStgSave=k=>{const A=['is','wf','lb','fwd'],v=A.filter(x=>k.indexOf(x)>=0),m=v.filter(x=>x!=='fwd');if(!v.length)return;
+        savePref('resStg',v);if(m.length)savePref('resSegs',m);if(m.length===1)savePref('c2Stage',m[0]);};
+      content.querySelectorAll('[data-resstg]').forEach(b=>{b.onclick=e=>{const v=b.dataset.resstg,a=[...content.querySelectorAll('[data-resstg]')];
+        let cur=a.filter(x=>x.hasAttribute('data-stgon')).map(x=>x.dataset.resstg);
+        if(e&&e.shiftKey)cur=[v];else{const i=cur.indexOf(v);if(i>=0){if(cur.length===1)return;cur.splice(i,1);}else cur.push(v);}
+        window._reStgSave(cur);renderApp();};});
+      content.querySelectorAll('[data-resstgall]').forEach(b=>{b.onclick=()=>{window._reStgSave(['is','wf','lb','fwd']);renderApp();};});
       // item 12: the not-on-chart note's "tick THIS stretch instead" offer sets the
       //   whole set at once (the note already counted what that exact set would
       //   place), rather than toggling one stretch the way control 3 does.
       content.querySelectorAll('[data-resstagealt]').forEach(b=>{b.onclick=()=>{
         const v=String(b.getAttribute('data-resstagealt')||'').split(',').filter(Boolean);
-        if(v.length)savePref('resSegs',v);renderApp();};});
+        if(v.length)window._reStgSave(v.concat(!Array.isArray(APREF.resStg)||APREF.resStg.indexOf('fwd')>=0?['fwd']:[]));renderApp();};});
       // item 12's own LOAD ALL offer: the exact same load the top-bar loader
       //   kicks off (see the data-c2loadruns 'all' branch above), on its own
       //   attribute so this note's button never shows up in a count of that bar.
@@ -66759,7 +66735,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       //   below write, so the rail and the chips are one setting rather than two that could
       //   disagree. A rail button ticks exactly that one family (never adds to a selection),
       //   and ALL clears the family filter while leaving every other filter alone.
-      content.querySelectorAll('[data-resview]').forEach(b=>{b.onclick=()=>{savePref('resView',b.dataset.resview);renderApp();};});
+      content.querySelectorAll('[data-resview]').forEach(b=>{b.onclick=()=>{const v=b.dataset.resview,q=String(APREF.resSrc||'');
+        if(v==='cfg'){if(q!=='cfg')savePref('resSrcBack',q||'all');savePref('resSrc','cfg');}
+        else{if(q==='cfg')savePref('resSrc',String(APREF.resSrcBack||'valid'));savePref('resView',v);}renderApp();};});
       content.querySelectorAll('[data-rescols]').forEach(b=>{b.onclick=()=>{savePref('resCols',b.dataset.rescols);renderApp();};});
       const _reSelWire=sl=>{sl.onchange=()=>{
         let o={};try{const _rf=APREF.resFilt;o=(_rf&&typeof _rf==='object'&&!Array.isArray(_rf))?JSON.parse(JSON.stringify(_rf)):(JSON.parse(_rf||'{}')||{});}catch(e){o={};}
@@ -66929,7 +66907,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // (speed sweep 12-13) EXPLORE MEASURES ONLY ROWS IT HAS NOT SEEN. Its widths only ever grow this session (_reExpW), so a
           //   row measured once never needs measuring again: a re-sort that brings back rows already seen lays out no clone, and
           //   one that brings new rows measures just those and keeps the widest of old and new
-          const _xBase=(isExp?JSON.stringify(['resFilt','resSrc','resSegs','resCols','resView','resScope','c2Month','resBasis','resVd','resMinTrd','resHideBk'].map(k=>(window._reP?window._reP[0]:{})[k])):'')+'|'+[window.innerWidth||0,!isExp&&!!document.querySelector('[data-resplitl]'),cs0.fontSize,cs0.fontFamily].join('|')+'#'+hdSig;
+          const _xBase=(isExp?JSON.stringify(['resFilt','resSrc','resSegs','resStg','resCols','resView','resScope','c2Month','resBasis','resVd','resMinTrd','resHideBk'].map(k=>(window._reP?window._reP[0]:{})[k])):'')+'|'+[window.innerWidth||0,!isExp&&!!document.querySelector('[data-resplitl]'),cs0.fontSize,cs0.fontFamily].join('|')+'#'+hdSig;
           const _xP=(isExp&&!M&&window._reFitX&&window._reFitX.base===_xBase&&window._reFitM)?window._reFitX:null;
           let _xPick=pick;
           // a row's identity for this is its text with the RANK figure read as its shape: a re-sort renumbers every row
@@ -67046,7 +67024,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   instead of being spread over every column as empty space between the figures
           if(extra>0&&t0.closest('[data-rexp]'))extra=0;
           // (board 409, owner 12-28) the room left over goes to CONFIG, whose text is then cut later; a width you dragged stays
-          if(isExp){const iC=nm.indexOf('CONFIG');if(iC>=0&&show[iC]&&!(rem[iC]>0)&&avail>sum)fin[iC]+=avail-sum;}
+          if(isExp){const iC=nm.indexOf('CONFIG');if(iC>=0&&show[iC]&&!(rem[iC]>0)&&avail>sum)fin[iC]+=avail-sum;
+            // (board 409) wider than its box: the columns before the right edge share the few pixels left, so the edge falls between two columns
+            //   and no single letter of the next one peeks out. Never more than 10 px each, never a width you dragged
+            else if(sum>avail){let c=0,k=0;for(;k<fin.length;k++){if(!show[k])continue;if(c+fin[k]>avail)break;c+=fin[k];}
+              const gap=avail-c,cs=[];for(let i=0;i<k;i++)if(show[i]&&!(rem[i]>0)&&!STK[nm[i]])cs.push(i);
+              if(gap>0&&cs.length&&gap<=10*cs.length)cs.forEach((i,j)=>{fin[i]+=Math.floor(gap/cs.length)+(j<gap%cs.length?1:0);});}}
           if(extra>0){const fl=[];let fs=0;show.forEach((s,i)=>{if(s&&!STK[nm[i]]&&!(short&&CAP[nm[i]])){fl.push(i);fs+=fin[i];}});
             if(fs>0){let g3=0;const ex=extra;fl.forEach((i,k)=>{const a=(k===fl.length-1)?(ex-g3):Math.floor(ex*fin[i]/fs);fin[i]+=a;g3+=a;});}}
           // EXPLORE FIT (owner 12-12 "make the tables fit"): wider than its tile -> every column you have not dragged gives
@@ -67324,7 +67307,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   the whole list (_reVTbl), not from what is assembled - it used to say '181 rows' on a 1,836-row table
           const rows=sc.querySelectorAll('table>tbody>tr[data-rerow]');
           const over=sc.scrollHeight-sc.clientHeight;
-          if(!rows.length||over<=2){el.style.display='none';el.textContent='';return;}
+          if(!rows.length||(over<=2&&!window._reStgHeld)){el.style.display='none';el.textContent='';return;}
           const bot=sc.scrollTop+sc.clientHeight;let below=0,total=rows.length;
           const VT=window._reVTbl&&window._reVTbl[key];
           if(VT&&!VT.full){total=VT.n;const th=sc.querySelector('table>thead');const h=VT.h||21;
@@ -67332,7 +67315,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           else for(let i=0;i<rows.length;i++){const r=rows[i];if(r.offsetTop+r.offsetHeight-2>bot)below++;}
           const atEnd=(over-sc.scrollTop)<=2;
           el.style.display='';
-          el.textContent=total.toLocaleString()+' rows \u00b7 '+(atEnd?'at the end of the table':(below+' more below this edge \u2014 the table scrolls'));};
+          const H=window._reStgHeld||0,tx=total.toLocaleString()+' rows \u00b7 '+(atEnd?'at the end of the table':(below.toLocaleString()+' more below'));
+          if(!H)el.textContent=tx;else{el.textContent=tx+' \u00b7 ';const a=document.createElement('span');a.setAttribute('data-resstgall','1');a.style.cssText='cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px';a.textContent=H.toLocaleString()+' held back by STAGE';a.title=window._reStgHeldTip||'';a.onclick=()=>{window._reStgSave(['is','wf','lb','fwd']);renderApp();};el.appendChild(a);}};
         content.querySelectorAll('[data-rescroll]').forEach(sc=>{
           if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{if(sc.isConnected)window._reCutNote(sc);});else window._reCutNote(sc);
           if(!sc._reCutWired){sc._reCutWired=1;
@@ -67566,7 +67550,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           svg.ondblclick=e=>{e.preventDefault();const p=at(e);if(p.x<L){V.y=null;go();}else if(p.y>B){V.x0=L;V.x1=R;go();}else window._reXpSet('curve');};
           draw();};
         // ONE LINE PER LEGEND (board 409): the names that do not fit go behind '+N more', whose hover names them
-        const _keyFit=k=>{const kids=[...k.children].filter(c=>!c.classList.contains('rx-kbr')),W=k.clientWidth;if(!W||k._rxW===W)return;k._rxW=W;
+        const _keyFit=k=>{const kids=[...k.children].filter(c=>!c.classList.contains('rx-kbr')),W=k.clientWidth;if(!W||(k._rxW===W&&k.scrollWidth<=W))return;k._rxW=W;
           k.querySelectorAll('.rx-kh').forEach(c=>c.classList.remove('rx-kh'));k.querySelectorAll('.rx-km').forEach(c=>c.remove());
           const b=kids.findIndex(c=>c.classList.contains('rx-kb'));if(b>0&&!k.querySelector('.rx-kbr')){const br=document.createElement('i');br.className='rx-kbr';k.insertBefore(br,kids[b]);}
           (b>0?[kids.slice(0,b),kids.slice(b)]:[kids]).forEach(row=>{const list=row.filter(c=>c.children.length>2&&c.tagName==='SPAN').sort((x,y)=>y.children.length-x.children.length)[0];if(!list)return;

@@ -237,7 +237,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         function col(m,nm){return ((m&&m.cols)||[]).filter(function(c){return c.nm===nm;})[0]||null;}
         function band(m){return ((m&&m.cols)||[]).filter(function(c){return c.vis&&c.nm!=='CONFIG'&&c.blank>BAND_MAX;}).map(function(c){return c.nm+' '+c.blank+'px';});}
         // (board 409, owner 12-28) CONFIG, the last column, takes the width that is left; every other column is as wide at every width
-        function same(a,b){return a.cols.length===b.cols.length&&a.cols.every(function(c,i){var e=b.cols[i];return !c.vis||c.nm==='CONFIG'||(e.nm===c.nm&&Math.abs(e.w-c.w)<=2);});}
+        function same(a,b){return a.cols.length===b.cols.length&&a.cols.every(function(c,i){var e=b.cols[i];return !c.vis||c.nm==='CONFIG'||(e.nm===c.nm&&Math.abs(e.w-c.w)<=12);});}   // up to 10 px more, so the right edge falls between two columns
         function cut(m){return ((m&&m.cols)||[]).filter(function(c){return c.cut;}).map(function(c){return c.nm;});}
         function nHid(m){return ((m&&m.cols)||[]).filter(function(c){return !c.vis;}).length;}
         function rawRow(){return [].filter.call(d.querySelectorAll('tr[data-rerow]'),function(tr){return /#[0-9]+ RAW crowned/.test(rowTx(tr));})[0]||null;}
@@ -277,7 +277,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           '1559: no column holds an empty band':M.found&&band(M).length===0,
           '2000: ROC @ $30K DD is only as wide as its heading and figures':K.found&&!!col(K,'ROC @ $30K DD')&&col(K,'ROC @ $30K DD').vis&&col(K,'ROC @ $30K DD').w<=200,
           '2000: CONFIG takes the spare room, the table ends at its box':K.found&&Math.abs(K.tblW-K.box)<=1&&K.boxSW<=K.box+1&&K.cols.filter(function(c){return c.vis;}).pop().nm==='CONFIG',
-          '1559: every column but CONFIG is as wide as at 2000, the table fills its box or scrolls inside it':M.found&&same(K,M)&&(Math.abs(M.tblW-M.box)<=1||(M.tblW>M.box&&M.boxSW>M.box)),
+          '1559: every column but CONFIG is as wide as at 2000 (10 px of play), the table fills its box or scrolls inside it':M.found&&same(K,M)&&(Math.abs(M.tblW-M.box)<=1||(M.tblW>M.box&&M.boxSW>M.box)),
           'the page never scrolls sideways':[K,M,S,A].every(function(m){return m.found&&m.pageSW<=m.pageW+1;}),
           '2000 and 1559: no heading is cut':K.found&&M.found&&cut(K).length===0&&cut(M).length===0,
           '2000 and 1559: TRADES / YR shows, heading whole':K.found&&M.found&&!!col(K,'TRADES / YR')&&col(K,'TRADES / YR').vis&&!col(K,'TRADES / YR').cut&&!!col(M,'TRADES / YR')&&col(M,'TRADES / YR').vis&&!col(M,'TRADES / YR').cut,
@@ -4106,8 +4106,8 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         dfxCase('g4_f21',calls,{
           'renders OK':calls.every(function(c){return c==='OK';}),
           'the PF axis button exists':!!btn,
-          'the hover no longer claims PF ignores PROFIT STAGE':res.pfHover.indexOf('ignores PROFIT STAGE')<0,
-          'the hover says PF follows PROFIT STAGE on run and configuration rows':res.pfHover.indexOf('follows PROFIT STAGE')>=0,
+          'the hover no longer claims PF ignores STAGE':res.pfHover.indexOf('ignores STAGE')<0,
+          'the hover says PF follows STAGE on run and configuration rows':res.pfHover.indexOf('follows STAGE')>=0,
           'the hover no longer points to a false "says so on the axis" claim':res.pfHover.indexOf('says so on the axis')<0
         },res);
       })();
@@ -7684,8 +7684,10 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         function chips(){return [].map.call(d.querySelectorAll('[data-resrc]'),function(b){
           return {v:b.getAttribute('data-resrc'),on:/color-mix/.test(b.getAttribute('style')||'')};});}
         function txt(){return dfxN(d.body.textContent||'');}
+        // EVERY SETTING is a choice of VIEW, no longer a SOURCE (board 409)
+        function vw(){var b=d.querySelector('[data-resview="cfg"]');return !!b&&/color-mix/.test(b.getAttribute('style')||'');}
 
-        calls.push(doRender(P('all'),WIN));chk('all');
+        calls.push(doRender(P('all'),WIN));chk('all');var vAll=vw();
         var cAll=chips(),rAll=recN(),kAll=runKeys(),tAll=txt();
         calls.push(doRender(P('chat'),WIN));chk('chat');
         var rChat=recN(),kChat=runKeys(),tChat=txt();
@@ -7694,7 +7696,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         calls.push(doRender(P('valid'),WIN));chk('valid');
         var rVal=recN(),kVal=runKeys();
         calls.push(doRender(P('cfg'),WIN));chk('cfg');
-        var cCfg=chips(),tCfg=txt();
+        var cCfg=chips(),tCfg=txt(),vCfg=vw();
         // AND AN OLD BOARD IS TRANSLATED, not rendered in a second meaning. The first draft of
         //   this ship kept the old LEVEL meaning alive until its reader clicked a chip; a review
         //   killed that, because the chip row lit CHAT SWEEPS over a board holding no chat record,
@@ -7704,7 +7706,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
         function mig(pref){var p={c2Screen:'explore',resAxis:'roc30',resXAxis:'ddp',c2Month:'all'};
           for(var k in pref)p[k]=pref[k];
           calls.push(doRender(p,WIN));chk('mig '+JSON.stringify(pref));
-          return {lit:(chips().filter(function(c){return c.on;})[0]||{}).v,runs:runKeys(),recs:recN()};}
+          return {lit:(chips().filter(function(c){return c.on;})[0]||{}).v,runs:runKeys(),recs:recN(),every:vw()};}
         var mValid=mig({resLvl:'valid'}),mSweep=mig({resLvl:'sweep'}),
             mCrown=mig({resLvl:'crown'}),mCfg=mig({resShow:'configs'});
 
@@ -7713,8 +7715,8 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           mig:{valid:mValid,sweep:mSweep,crown:mCrown,cfg:mCfg},
           cfgLit:(cCfg.filter(function(c){return c.on;})[0]||{}).v,errs:errAcc.slice(0,3)};
         dfxCase('w50_source',calls,{
-          'one selector, seven chips (AV1 and AV2 since 12-28), and the one picked is the one lit':
-            cAll.length===7&&info.lit==='all'&&info.cfgLit==='cfg',
+          'one SOURCE selector with five choices, the one picked is lit, and EVERY SETTING is lit under VIEW':
+            cAll.length===5&&info.lit==='all'&&!vAll&&info.cfgLit==='valid'&&vCfg,
           'ALL draws the chat records and the runs together':rAll===4&&kAll.length>=1,
           'CHAT SWEEPS draws what a chat ran for itself and no run rows at all':
             rChat===2&&kChat.length===0,
@@ -7728,8 +7730,8 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
             mSweep.lit==='chat'&&mSweep.recs===2&&mSweep.runs.length===0,
           'an old CROWN board is translated to the runs, because a crown is a MARK now and not a filter':
             mCrown.lit==='valid'&&mCrown.runs.length===1,
-          'an old SHOW=CONFIGS board is translated to ML CONFIGS':
-            mCfg.lit==='cfg',
+          'an old SHOW=CONFIGS board opens on EVERY SETTING':
+            mCfg.lit==='valid'&&mCfg.every&&!mValid.every,
           'the chat records are read on ALL TIME, with no month picked':rAll===4&&rChat===2,
           'no console errors on any of the six renders':errAcc.length===0
         },info);
@@ -8245,48 +8247,41 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
                   rec('s5','LB'),rec('s6','FULL'),rec('s7','forward'),rec('s8','ZNEWSTAMP')];
         var W=dfxWin([],"window._recMon['all']={state:'ok',rows:"+JSON.stringify(ROWS)+",at:Date.now()};window._reMonKey='all';");
         function look(){
-          var btns=[].map.call(d.querySelectorAll('[data-resrecstg]'),function(b){
+          var btns=[].map.call(d.querySelectorAll('[data-resstg]'),function(b){
             // NO BACKSLASH IN THIS FILE'S JS: the probe page is a Python string, so a regex
             //   written here as backslash-s arrives in the browser as something else entirely.
-            return {k:b.getAttribute('data-resrecstg'),tx:dfxN(b.textContent||'')};});
+            return {k:b.getAttribute('data-resstg'),tx:dfxN(b.textContent||'')};});
           var names=[].map.call(d.querySelectorAll('[data-repoint]'),function(g){
             var t=g.querySelector('title');return dfxN(t?(t.textContent||''):'');});
           // THE NOTE HAS ITS OWN BOX. body.textContent on this page includes the inline script,
           //   so a regex over it finds the SOURCE of the line rather than the line - which is what
           //   this case reported on its first run. Every other case reads [data-redetbox].
           var box=d.querySelector('[data-redetbox]'),note=box?dfxN(box.textContent||''):'';
-          var ctl=!!d.querySelector('[data-regrp="RECORD STAGE"]');
+          var ctl=!!d.querySelector('[data-regrp="STAGE"]');
           // a record's hover upper-cases its stage, so the search is upper-cased too
           var up=names.map(function(n){return String(n).toUpperCase();});
           return {keys:btns.map(function(b){return b.k;}),labels:btns.map(function(b){return b.tx;}),
                   nDots:names.length,names:names,
                   has:function(s){var S=String(s).toUpperCase();
                     return up.filter(function(n){return n.indexOf(S)>=0;}).length;},
-                  held:(note.match(/RECORD STAGE is holding back [^.;]*/)||[''])[0],
+                  held:(note.match(/STAGE is holding back [^.;]*/)||[''])[0],
                   hasCtl:ctl};}
         var base={c2Screen:'explore',resSrc:'chat',c2Month:'all',resAxis:'so',resXAxis:'roc30',
                   resFilt:{fam:['ZSTG']},resMarks:'dot',c2Tbl:true};
         calls.push(doRender(base,W));chk('default');
         var A=look();
-        calls.push(doRender(Object.assign({},base,{resRecStg:['IS','preWF','WF','LB','FULL','forward','none']}),W));
-        chk('preLB off');
-        var B=look();
+        // ONE STAGE SELECTOR (board 409, owner 12-28): IS / WF / LB / FORWARD set the money columns and pick the chat tests
+        function pick(st){calls.push(doRender(Object.assign({},base,{resStg:st}),W));chk(st.join('+'));return look();}
+        var B=pick(['is','wf']),L=pick(['lb']),F=pick(['fwd']);
         dfxCase('a5_record_stage',calls,{
-          'there IS a control for the stage a lane record carries - PROFIT STAGE never had buttons for four of them':
-            A.hasCtl&&A.keys.length>=6,
-          'and it offers EVERY stage these records carry, not just the three money columns':
-            ['IS','preWF','WF','preLB','LB','FULL','forward'].filter(function(k){return A.keys.indexOf(k)<0;}).length===0,
+          'one STAGE selector, and no RECORD STAGE or PROFIT STAGE beside it':A.hasCtl&&!d.querySelector('[data-regrp="RECORD STAGE"],[data-regrp="PROFIT STAGE"]'),
+          'it offers IS, WF, LB and FORWARD':A.keys.join()==='is,wf,lb,fwd',
           'BY DEFAULT every stage is shown - all eight records are on the chart':A.nDots===8,
           'by default nothing is held back, so no line claims otherwise':A.held==='',
-          'preWF - the commonest stamp on this board - is drawn by default':A.has(' PREWF ')===1,
-          'and so are preLB, FULL and forward, the three that had no button before':
-            A.has(' PRELB ')===1&&A.has(' FULL ')===1&&A.has(' FORWARD ')===1,
-          'TURNING preLB OFF removes exactly that one row and keeps the others':
-            B.nDots===7&&B.has(' PRELB ')===0&&B.has(' PREWF ')===1&&B.has(' FULL ')===1,
-          'and the line under the chart COUNTS what is being held back and names its stage':
-            /holding back 1 lane record/.test(B.held)&&/preLB/.test(B.held),
-          'a stamp this page has never seen is NEVER hidden - it draws even when it is not ticked':
-            A.has('ZNEWSTAMP')===1&&B.has('ZNEWSTAMP')===1,
+          'IS + WF: IS, preWF, WF and preLB, nothing else':B.nDots===4&&B.has(' PREWF ')===1&&B.has(' PRELB ')===1&&B.has(' FULL ')===0&&B.has('ZNEWSTAMP')===0,
+          'and the note counts the four held back':/holding back 4 chat tests/.test(B.held),
+          'LB: the lockbox record alone, seven counted':L.nDots===1&&/holding back 7 chat tests/.test(L.held),
+          'FORWARD: the forward record alone, seven counted':F.nDots===1&&F.has(' FORWARD ')===1&&/holding back 7 chat tests/.test(F.held),
           'no console errors':errAcc.length===0
         },{keys:A.keys,labels:A.labels,nA:A.nDots,nB:B.nDots,held:B.held.slice(0,200),
            aHeld:A.held.slice(0,120),errs:errAcc.slice(0,2)});
