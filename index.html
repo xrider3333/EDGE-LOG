@@ -1086,7 +1086,7 @@ select option:checked{background:var(--bg3);color:var(--text)}
 #res-detail>:not(#res-head) :is([style*="margin-left:auto"],[style*="margin-left: auto"]):has([data-tbcur],[data-dvcur],[data-tb]),#res-detail .rts-ctl{margin-left:4px!important}@media (max-width:430px){#res-detail .sc2l{gap:4px!important}#res-detail .sc2l>span:first-child{flex-basis:58px!important}#res-detail .sc2l>span:nth-child(3){flex-basis:80px!important}#res-detail .sc2l>span:nth-child(4){flex-basis:28px!important}#res-detail .sc2l{padding-left:3px!important;padding-right:3px!important}}
 /* RESULTS sweep 12-15: on a phone the report header (star, number, family, AV1 / AV2, ROBUSTNESS, layout + run buttons) is wider than the screen
    and pushed the whole page sideways (155-200 px at 375-400 px): it wraps onto a second line there instead */
-@media (max-width:1100px){#res-head #res-pills{min-width:max-content!important}}@media (max-width:1100px){#res-head{flex-wrap:wrap!important;white-space:normal!important;row-gap:4px}#res-head>*{white-space:nowrap}}
+@media (min-width:1301px){#res-head>span:nth-child(3){flex:0 1 auto!important}}#res-head>span:nth-child(3){min-width:0!important;max-width:100%;overflow:hidden;padding-block:3px}#res-head>span:nth-child(3)>span{min-width:0;overflow:hidden;text-overflow:ellipsis;padding-block:2px}#res-head #res-pills{min-width:max-content!important}@media (max-width:1300px){#res-head{flex-wrap:wrap!important;white-space:normal!important;row-gap:4px}#res-head>*{white-space:nowrap}}
 /* WALK-FORWARD P&L shown as a 1A view: the card title already names it, so the panel keeps only its date window */
 [data-eqcard]>[data-szc-run]{border-top:0!important}[data-rs1a] .rts-panel{margin-top:0;padding-top:0;border-top:0}[data-rs1a] .rts-ttl{font-size:0}[data-rs1a] .rts-ttl .rts-win{font-size:9px;margin-left:0!important}
 /* owner 12-11: the charts in the 1A card (1A, 1B, 1C, WALK-FORWARD TEST, 1D) sit right under each other; the drag handle between them is one thin full-width bar */
@@ -3086,7 +3086,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.11';
+const VERSION='99.12';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
