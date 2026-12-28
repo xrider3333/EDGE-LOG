@@ -705,6 +705,8 @@ select option:checked{background:var(--bg3);color:var(--text)}
 /* the flagged-row word shows wherever the list's own box is 800 px or narrower (the flags column then has less than its 147 px and clips); this was a window
    width of 1279 px, a number only this board used. The box width is what the row needs: 796 px holds every cell. */
 .qbx-tl{container-type:inline-size;container-name:qbtl}
+.qbx-offt{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--warn);margin-left:5px;vertical-align:1px}
+.qbx-tl .qbx-cav[data-qbcav="OFF TAPE"]{width:6px;height:6px;padding:0;border:0;border-radius:50%;background:var(--warn);font-size:0}
 @container qbtl (max-width:800px){.qbx-tl .qbx-cav{display:block}}
 @container qbtl (max-width:800px){.qbx-tl .qbx-mech{display:block;font-size:10px;line-height:1.2;color:var(--text4)}.qbx-tl .qbx-mech-sep{display:none}}
 /* owner 10-31 (row 76): in the trade list the set + model words ('.2 keel') sit under the strategy name in the name's own colour (one line per name, never cut off) */
@@ -1707,7 +1709,7 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
 .lg-tl-table tr.lg-tl-daydiv .lg-tl-dayhd{height:0!important;min-height:0!important;min-width:0!important;width:auto!important;padding:0!important;margin:0!important;overflow:hidden;position:static!important}
 .lg-tl-table tr.lg-tl-daydiv:first-child td{border-top:0}
 .lg-tl-table .lg-c-daycol{width:1%;white-space:nowrap;text-align:right}
-.lg-tl-table td.lg-c-daycol .lg-tl-daynet{margin:0;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600}
+.lg-tl-table td.lg-c-daycol .lg-tl-daynet{margin:0;font-family:'JetBrains Mono',monospace;font-size:10px!important;font-weight:400!important;color:var(--text4)!important}
 @media (max-width:740px){.lg-tl-table .lg-c-daycol{display:none}.lg-tl-table tr.lg-tl-daydiv .lg-tl-dayhd{height:auto!important;padding:5px 8px 2px!important;overflow:visible}.lg-tl-table tr.lg-tl-daydiv td{height:auto}}
 @keyframes lgFlashBg{0%,40%{background:color-mix(in srgb,var(--text) 16%,var(--bg))}100%{background:var(--bg)}}
 /* LEDGER shared trade panel (unify step 9): ONE panel for every board's trade - a right-hand panel on a laptop, a bottom sheet on a phone
@@ -3080,7 +3082,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.31';
+const VERSION='99.32';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3101,6 +3103,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'99.32',date:'2026-12-28',notes:['NT8 PAPER and WEBULL PAPER: both trade tables have the same columns in the same order and fit the page; the tick boxes, HOLD, SLIP, the difference to NinjaTrader and REAL P&L are out of the table and stand in the trade panel, one tap on the row.','The same pages: a strategy name leaves out raw, defaults and no-pick (they stay on hover), and a calculated strategy that also trades for real ends in calc.','DAY and CUM are quiet grey, a fill off the tape is a small dot with its text on hover, and the Webull fills note no longer shows on NT8 PAPER.']},
 {v:'99.31',date:'2026-12-28',notes:['NT8 PAPER and WEBULL PAPER are calmer: a trade carries one badge at most, calendar days with a data note carry a dot instead of stripes over the figure, and the second total above the strategies, the crowns and the ML tags are gone.','WEBULL PAPER: the trades open as a table with the same column order as NT8 PAPER, and the calendar stands level with the chart. LIST is still under VIEW.']},
 {v:'99.30',date:'2026-12-28',notes:['NT8 PAPER and WEBULL PAPER: nothing is greyed out any more. A strategy that is only calculated looks like the ones that really trade, in the list, on the chart and in the trades table; the blue dot marks the ones that really trade.','The same pages: trades of a calculated strategy that is switched on are listed and counted like the others. A total that holds them says incl. calculated.']},
 {v:'99.28',date:'2026-12-28',notes:['EXPLORE: with WINDOWED ROWS off, a long table shows its first rows at once and adds the others while you read; before, it stood empty until all of them were ready.','EXPLORE: the count beside ALL on STRATEGY says SO FAR while older runs and tests are still being read.']},
@@ -5970,6 +5973,16 @@ function ledgerUnEsc(v){return String(v==null?'':v).replace(/&quot;/g,'"').repla
 // owner 12-25 (board 363): the chips of the books that hold a strategy (20 25 ... #463) are a line of its expansion, not of the row; 'time exit, no
 // price stop' is two words on the row and the full words there
 const LEDGER_BOOKTAG_RE=/\s?<span class="bka-btag" data-bkabtag="(?!ML")[^"]*">[^<]*<\/span>/g,LEDGER_TEX_RE=/(<small class="bka-tex"(?:[^>"]|"[^"]*")*>)([^<]*)(<\/small>)/;
+// owner 12-28 (board 406): a strategy's name on a ledger row leaves out the words that say 'nothing special' (raw, defaults, no-pick); the full
+// name stays on hover. Two rows that would then read the same are told apart by one word: the calculated one ends in 'calc'.
+function ledgerNameShort(h){return String(h==null?'':h).replace(/\s*<span class="qbx-vrt"(?:[^>"]|"[^"]*")*>\s*(?:raw|defaults|no-pick)\s*<\/span>/g,'')
+  .replace(/((?:#\d[\d.]*|<\/span>)?(?: AV\d)?)((?: (?:defaults|raw|no-pick))+)(?=$|<| x\d| \u00b7)/g,(m,a)=>a||m);}
+function ledgerNameTxt(h){return ledgerNameShort(h).replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();}
+function ledgerCalcName(n,live){const t=ledgerNameTxt(n);return (live||[]).some(x=>ledgerNameTxt(x)===t)?(ledgerNameShort(n)+' calc'):ledgerNameShort(n);}
+function ledgerNamesApart(groups){const by={};
+  (groups||[]).forEach(g=>((g&&g.rows)||[]).forEach(r=>{if(r&&r._prep&&r.key!=='~other'){const t=ledgerNameTxt(r.name);(by[t]=by[t]||[]).push(r);}}));
+  Object.keys(by).forEach(t=>{const L=by[t];if(L.length<2)return;L.filter((r,i)=>L.some(x=>x.venueDot)?!r.venueDot:i>0).forEach(r=>{r.name+=' <span data-lgcalcname="1" title="calculated: the same strategy also trades for real, in the row without this word">calc</span>';});});
+  return groups;}
 function ledgerRowPrep(r,S,U){
   if(!r||r.key==='~other'||r._prep)return r;
   const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -6004,6 +6017,8 @@ function ledgerRowPrep(r,S,U){
     +'’s report in PAST RUNS - the run'+(cell?(' and parameter set '+esc(cell)):'')+' this row is pinned to">Past run #'+esc(runShown(run,cell?('.'+cell):''))+' &rsaquo;</span></div>'):'';
   const body=L.join('')+((r.more&&r.more.html)||'')+(desc?('<div class="lg-x-line lg-x-desc">'+esc(desc)+'</div>'):'')+past;
   const open=(r.more&&r.more.open!=null)?!!r.more.open:!!(S&&(typeof S.has==='function'?S.has(r.key):S[r.key]));
+  const full=ledgerTxt(name).trim(),shortN=ledgerNameShort(name);
+  if(shortN!==name)name=/^<span title="/.test(shortN)?shortN.replace(/^<span title="/,'<span title="'+esc(full)+' \u00b7 '):('<span title="'+esc(full)+'">'+shortN+'</span>');
   return Object.assign({},r,{_prep:1,name:name,
     tag:tag,venueDot:r.venue?('<span class="lg-venue" data-lgvenue="'+esc(r.venue.label)+'" role="img" aria-label="'+esc(r.venue.tip)+'" title="'+esc(r.venue.tip)+'"></span>'):'',
     warnDot:W.length?('<span class="lg-warn-dot" data-lgwarn="'+W.length+'" role="img" aria-label="warning: '+esc(dotTip)+'" title="'+esc(dotTip)+'">&#9679;</span>'):'',
@@ -6175,7 +6190,7 @@ function ledgerKpVars(C){const tot=C.on.indexOf('tot')>=0,N=C.on.length-(tot?1:0
 function ledgerListHtml(groups,o){
   o=o||{};const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
   if(o.sortOn){const S=o.moreSet||LEDGER_MORE_SETS[String(o.id||'lg')]||null;   // owner 11-30 round 3: one row format (ledgerRowPrep)
-    groups=(groups||[]).map(g=>(g&&g.rows)?Object.assign({},g,{rows:g.rows.map(r=>ledgerRowPrep(r,S,o.sizedUnit||''))}):g);}
+    groups=(groups||[]).map(g=>(g&&g.rows)?Object.assign({},g,{rows:g.rows.map(r=>ledgerRowPrep(r,S,o.sizedUnit||''))}):g);ledgerNamesApart(groups);}
   const anySw=(groups||[]).some(g=>(g.rows||[]).some(r=>r&&r.sw));
   const KC=o.kp?ledgerKpCtx(String(o.id||''),o.kp):null;let kpHd=0;   // board 362: the key figures
   const anyMore=(groups||[]).some(g=>(g.rows||[]).some(r=>r&&r.more));
@@ -30245,8 +30260,8 @@ function renderApp(){
   // REAL / NT8 PAPER / WEBULL PAPER - the dot, its sentence and the red / fills chips, in plain sight.
   const _pwarn=(()=>{try{const d=window._qbStatusDot;if(!d||!_homeLit)return '';
     const cur=activeTab==='home'?'real':augurSub;if(cur!=='qqqpaper'&&cur!=='paper2')return '';
-    return '<span class="tb-paperwarn" id="tb-paperwarn"><span style="color:'+d.col+'">&#9679;</span>'
-      +'<span class="tb-paperwarn-t">'+d.txt+'</span>'+(d.chips||'')+'</span>';}catch(_e){return '';}})();
+    return '<span class="tb-paperwarn" id="tb-paperwarn"><span style="color:'+(cur==='paper2'?d.colNt:d.col)+'">&#9679;</span>'
+      +'<span class="tb-paperwarn-t">'+d.txt+'</span>'+((cur==='paper2'?d.chipsNt:d.chips)||'')+'</span>';}catch(_e){return '';}})();
   // owner 12-11: COMPARE beta's one tab row (LEADERBOARD .. BOOKS + the run loader) lives in this top bar; renderApp moves it in after wiring
   const _c2Slot=(activeTab==='augur'&&augurSub==='cmp2')?'<span data-c2navslot style="display:flex;align-items:center;min-width:0;flex:1 1 auto"></span>':'';
   // owner 12-12 (board 294: "where is the button?"): LEDGER > REAL carries a plain Chart button beside its tabs - the TradingView-style chart
@@ -57699,8 +57714,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       const qeTradeSetSpan=nm=>nm.replace(/(#\d+)(\.\d+)?( AV[12])?( (?:raw|keel|fixed|hybrid|tilt|comp))?(?=$| \u00b7 )/,(m,a,c,v,w)=>{const z=x=>x?('<span class="qbx-setw">'+x+'</span>'):'';return a+z(c)+(v||'')+z(w);});
       // a DIP lot's mechanism rides in its own span: on one line on a wide list ('DIP #424 · RSI'), under the name where the list box is 800 px or
       // narrower (a phone row keeps the whole name, never 'DIP #424 · GA...')
-      const qeTradeLegHtml=t=>{const nm=qeTradeLegName(t),mc=qbFamOf(t&&t.leg)==='DIP'?qbDipMech(t):'',cut=mc?nm.lastIndexOf(' \u00b7 '+mc):-1;
-        return '<span class="qb-trade-leg" title="the strategy (family, run.set and model word) that took this trade">'
+      const qeTradeLegHtml=t=>{const nm0=qeTradeLegName(t),nm=ledgerNameShort(nm0),mc=qbFamOf(t&&t.leg)==='DIP'?qbDipMech(t):'',cut=mc?nm.lastIndexOf(' \u00b7 '+mc):-1;
+        return '<span class="qb-trade-leg" title="'+String(nm0).replace(/"/g,'&quot;')+': the strategy (family, run.set and model word) that took this trade">'
           +(cut>0?(qeTradeSetSpan(nm.slice(0,cut))+'<span class="qbx-mech"><span class="qbx-mech-sep"> \u00b7 </span>'+mc+'</span>'):qeTradeSetSpan(nm))+'</span>';};
       // v91.89: the chart line colours (QE_LEGS) are the one map - the trade rows read the same one
       const legColorQE=k=>{const f=QE_LEGS.find(x=>x[0]===qbFamOf(k));return (f&&f[2])||'var(--text3)';};
@@ -57937,6 +57952,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         // the sentence the line used to carry now rides in the top bar's one status dot
         try{window._qbStatusDot={txt:statusBits+' &middot; '+chk,
           chips:((red.length||qbFillsChip)?('<span class="tbdot-chips">'+red.join('')+qbFillsChip+'</span>'):''),
+          chipsNt:red.length?('<span class="tbdot-chips">'+red.join('')+'</span>'):'',colNt:red.length?'var(--attn-red)':(amb.length?'var(--attn-amber)':'var(--attn-ok)'),
           col:red.length?'var(--attn-red)':((amb.length||qbFillsChip)?'var(--attn-amber)':'var(--attn-ok)')};}catch(_e){}
         const more='<div class="qbx-st-more qbx-st-more-open" id="qb-st-more" data-qbstmore>'
           +(amb.length?'<div class="qbx-st-chips">'+amb.join('')+'</div>':'')
@@ -58567,7 +58583,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const fwd=qbShOn.map(k=>{const mine=closedRows.filter(t=>t.leg===k&&t.exitDate&&(!from||t.exitDate>=from));if(!mine.length)return null;
             const fid=bkaUniverse().find(id=>!(BOOKS_LEG_CLASS[id]||{}).exec_leg&&_lgvShKeyQb(id)===k)||null;
             return {id:fid||k,name:qbShLegName(k),style:bkaLineStyle(fid||k),shKey:k,days:bkaDaysOfTrades(mine,t=>t.exitDate,t=>+t.pnl_record||0)};}).filter(Boolean);
-          return lgvShadowLegs('qb',from,null,id=>!!((BOOKS_LEG_CLASS[id]||{}).exec_leg||_lgvShKeyQb(id)),fwd);};
+          const live=QE_LEGS.map(l=>qbLegFullName(l[0],l[3]));
+          return lgvShadowLegs('qb',from,null,id=>!!((BOOKS_LEG_CLASS[id]||{}).exec_leg||_lgvShKeyQb(id)),fwd).map(x=>Object.assign({},x,{name:ledgerCalcName(x.name,live)}));};
         // v91.89: _lgvShQbMem = the REMEMBERED shadows (enables WHAT-IF); _lgvShQbRaw = the APPLIED ones (empty in LIVE)
         const _lgvShQbMem=(()=>{try{return _lgvShSetQb(_lgvFromQb,qbShClosed);}catch(e){console.warn('ledger views shadows:',e);return [];}})();
         const _lgvEffQb=(lgvApplied('qb')&&_lgvShQbMem.length)?'whatif':'live';
@@ -59667,9 +59684,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           placeholder:'strategy, side, date',countNote:[(qbRange&&qbRange!=='ALL')?qbRangeWord:''],ord:_lgOrdGet('wb'),dayAsc:_lgOrdGet('wb')==='asc',
           countExtra:(qbTlClear?'<span class="qbx-tl-clear" data-qbclear role="button" tabindex="0" title="clear the search and the chip">&#10005; clear</span>':''),
           acts:'<button type="button" class="lgc-g lgc-btn qbx-csv" data-qeexportcsv title="Export the '+matchedN+' trade'+(matchedN===1?'':'s')+' in this list as a CSV file">&#11015; CSV</button>',
-          labels:{time:'ENTRY (ET)',sym:'STRATEGY',size:'SHARES',pnl:'P&amp;L',pts:'PTS',strat:'EXIT / FLAGS'},
+          labels:{time:'ENTRY (ET)',sym:'STRATEGY',size:'SIZE',pnl:'P&amp;L',pts:'PTS',strat:'CHECKS'},
           // v91.89 (owner 11-22): entry date + exit date, entry time + exit time, entry $ + exit $ back to back (dates MM/DD/YY), then the rest
-          order:['chart','edt','xdt','time','out','epx','xpx','sym','side','size','pts','pnl','run','real','exp','trk','ntp','slip','strat']});
+          order:['chart','edt','xdt','time','out','epx','xpx','sym','side','size','pts','pnl','run','exp','trk','ntp','strat']});
         // owner 10-31 15:30: the open positions sit at the TOP of the trade list as a small OPEN group (one row a leg or DIP lot: entry time,
         // strategy and run, side, shares, the unrealized mark), then the closed trades newest first as before. Read from the same positions
         // the headline and the strategy rows use (the live leg's mark when it has one, else the book's own); counted nowhere, no panel.
@@ -59886,6 +59903,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 const why=String(naS(t.exit_reason)).replace(/\s*\(px:[^)]*\)/g,''),ws=[],re=/<span style="[^"]*">([A-Z][A-Z ()]*[A-Z)])<\/span>/g;let m;while((m=re.exec(h)))if(m[1]!=='EOD')ws.push(m[1]);
                 const w=qbCavWord(t)||ws[0];if(!w)return qbEsc(why);
                 const tip=[qbEsc(why)].concat((h.match(/title="[^"]*"/g)||[]).map(x=>x.slice(7,-1))).filter(Boolean).join(' · ');
+                if(w==='OFF TAPE')return '<span title="'+tip+'">'+qbEsc(why)+'<span class="qbx-offt" role="img" aria-label="off tape"></span></span>';
                 return '<span title="'+tip+'">'+qePill(w,/^(CHECK FILL|FILL GAP|PARITY NOTE)$/.test(w)?'var(--attn-red)':(/^(BREAKER|KILL)$/.test(w)?'var(--red)':(/^(MISSED|BOOK ONLY|OFF TAPE)$/.test(w)?'var(--warn)':'var(--text4)')))+'</span>';};
               const qbHay=v=>[v.strategy,v._t.leg,v.side,'QQQ',v._t.exit_reason,v._t.trade_id,v.date,String(v._t.exit_ts||'').slice(0,10),qbFlagsText(v._t)].join(' ');
               const qbMatch=v=>{
@@ -59985,18 +60003,13 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 {k:'out',label:'EXIT (ET)',td:v=>{const m=/[ T](\d{2}:\d{2})/.exec(String(v._t.exit_ts||''));return m?m[1]:'\u2014';}},
                 tcol('epx','ENTRY $',v=>qbPxCell(v._t,v._t.entry_px)),
                 tcol('xpx','EXIT $',v=>qbPxCell(v._t,v._t.exit_px)),
-                tcol('run','CUM',v=>'<span style="color:var(--text3)">'+qeMoney(qbRun[v.id])+'</span>')
+                tcol('run','CUM',v=>'<span style="color:var(--text4)">'+ledgerSigned(qbRun[v.id])+'</span>')
               ].concat(hasNt?[
                 qbHas('nt_points')&&tcol('ntp','NT POINTS',v=>'<span style="color:var(--text3)">'+(v._t.nt_points!=null?qeNum(v._t.nt_points,2):'—')+'</span>'),
                 qbHas('expected_usd')&&tcol('exp','EXPECTED $',v=>'<span style="color:var(--text3)">'+(v._t.expected_usd!=null?qeMoney(v._t.expected_usd):'—')+'</span>'),
                 qbHas('track_err_usd')&&tcol('trk','TRACK ERR',v=>{const t=v._t,hp=t.parity_ok!==undefined&&t.parity_ok!==null;
                   return '<span style="color:'+(hp?(t.parity_ok?pnlCol(v.pnl):'var(--attn-red)'):'var(--text5)')+'">'+(t.track_err_usd!=null?qeMoney(t.track_err_usd):'—')+'</span>';})
-              ]:[]).concat([
-                // ledgerfix5 E: the board 146 SIZED column is gone - under RISK n % the SHARES column itself reads the sized quantity
-                tcol('real','REAL P&amp;L',v=>{const rp=v._t.real_pnl!=null?Number(v._t.real_pnl):null;
-                  return '<span style="color:'+(rp!=null?pnlCol(rp):'var(--text5)')+'">'+(rp!=null?qeMoney(rp):'—')+'</span>';}),
-                tcol('slip','SLIP/SH',v=>{const sp=avgSlip(v._t);return '<span style="color:var(--text3)">'+(sp!=null?qeNum(sp,3):'—')+'</span>';})
-              ]).filter(Boolean);
+              ]:[]).filter(Boolean);   // owner 12-28: REAL P&L and SLIP/SH stand in the trade panel, as on NT8 PAPER
               // ledgerfix5 C: the count reads real trades only (shadow rows are ghosts), so the toolbar also says how many shadow as-if rows are listed
               const qbFO=qbFrameOpts(qbShownVm,window._qeTradesForExport.length);
               qbFO.total+=qbShadowVm.length;if(window._qbShadowShownN)qbFO.countAttr='data-qbshcount="'+window._qbShadowShownN+'"';
@@ -61851,7 +61864,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       // the calendar follow; the chart adds the same days (lgvApplyShadows). LIVE (and WHAT-IF with nothing on) = the account, as before.
       const _lgvFromP2=_pcwFrom||_allDates[0]||PAPER_START;
       // v91.89: _lgvShP2Mem = the REMEMBERED shadows (enables WHAT-IF); _lgvShP2Raw = the APPLIED ones (empty in LIVE)
-      const _lgvShP2Mem=(()=>{try{return lgvShadowLegs('nt8',_lgvFromP2,null,id=>{const k=BKA_NT8_LIVE[id];return !!(k&&_bookSet.has(k));});}catch(e){return [];}})();
+      const _lgvShP2Mem=(()=>{try{return lgvShadowLegs('nt8',_lgvFromP2,null,id=>{const k=BKA_NT8_LIVE[id];return !!(k&&_bookSet.has(k));}).map(x=>Object.assign({},x,{name:ledgerCalcName(x.name,[..._bookSet].map(k=>_legLabel[k]||k))}));}catch(e){return [];}})();
       const _lgvEffP2=(lgvApplied('p2')&&_lgvShP2Mem.length)?'whatif':'live';
       const _lgvShP2Raw=_lgvEffP2==='whatif'?_lgvShP2Mem:[];
       const _lgvShP2=(()=>{if(!_lgvSizedP2||!_lgvShP2Raw.length)return _lgvShP2Raw;
@@ -62179,7 +62192,6 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       const _ntTl=(()=>{
         const ID='nt8',CAP=200;
         const X=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-        const SEL=()=>(window._ptSel instanceof Set)?window._ptSel:(window._ptSel=new Set());
         // the New York HH:MM:SS of an epoch-seconds stamp (the shared close order reads a time of day as text)
         const _hmsM=window._hmsM||(window._hmsM=new Map());
         const hms=sec=>{if(!sec)return '';const hit=_hmsM.get(sec);if(hit!==undefined)return hit;const v=hms0(sec);if(_hmsM.size>20000)_hmsM.clear();_hmsM.set(sec,v);return v;};
@@ -62279,9 +62291,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           return {ntIn:ntIn,slip:slip,word:word,notes:notes,why:X(String(t.exit_reason||t.exitReason||t.reason||''))};};
         const colCls=k=>'lg-c lg-c-'+k+(LEDGER_TL_PHONE[k]?' lg-ph':' lg-nph')+(k==='chart'?' lg-skip':'');
         const build=()=>{
-          const m=model(),sel=SEL();
-          const have=new Set(m.display.map(r=>r.id));
-          [...sel].forEach(i=>{if(!have.has(i))sel.delete(i);});
+          const m=model();
           // the chart rows, in the order the list reads: a CHART pill, ALL CHARTS, OPEN N CHARTS and PREV / NEXT in the viewer walk the same trades
           const crow=[];
           m.display.forEach(r=>{if(!r._shRow)crow.push(crowOf(r,pno(r)));});   // board 155: a shadow row has no NT8 chart
@@ -62291,23 +62301,20 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           ledgerByClose(m.shown).forEach(r=>{if(r._unc){cum.set(r.id,null);return;}run+=(+r.pnl||0);cum.set(r.id,run);});
           const eng=r=>r._shRow?'<span style="color:var(--text3)">calculated</span>'
             :_engineCell(r._raw).replace(/^<td[^>]*>/,'').replace(/<\/td>$/,'');
-          const mt=r=>r.entryIso?(_ntMatch[_ntKey(r._leg,r.entryIso)]||null):null;
           const md=ds=>String(ds||'').slice(5);
           const exTxt=r=>r._ex?((r._ex.slice(0,10)!==r._en.slice(0,10)?md(r._ex.slice(0,10))+' ':'')+r._ex.slice(11,16)):'—';
-          const tick=r=>r._shRow?'<span class="p2tk" aria-hidden="true"></span>':'<label class="p2tk" title="tick to chart this trade"><input type="checkbox" data-pttick="'+X(r.id)+'"'+(sel.has(r.id)?' checked':'')+' aria-label="select this trade for the chart gallery"></label>';
-          const allTick='<label class="p2tk" title="tick every trade shown"><input type="checkbox" data-pttickall aria-label="tick every trade shown"></label>';
           const cells={
             time:(r,v)=>{
               const op=r._open?'<b class="p2tl-open">OPEN</b> ':'';
               return v==='table'
-                ?'<span class="p2tlt">'+tick(r)+'<span>'+X(r._en.slice(11,16)||'--')+'</span></span>'   // v91.89: the date sits in ENTRY DATE
-                :'<span class="p2tlt">'+tick(r)+'<span class="p2tlt-tx">'+X(r._en.slice(11,16)||'--')+'<small>→ '+op+X(exTxt(r))+'</small></span></span>';
+                ?X(r._en.slice(11,16)||'--')   // v91.89: the date sits in ENTRY DATE
+                :'<span class="p2tlt"><span class="p2tlt-tx">'+X(r._en.slice(11,16)||'--')+'<small>→ '+op+X(exTxt(r))+'</small></span></span>';
             },
             sym:r=>{
-              if(r._shRow)return '<span data-pc="leg"><span style="color:'+r._shColor+';font-weight:700" data-lgvshrow="1">'+X(r.strategy)+'</span></span>';
+              if(r._shRow)return '<span data-pc="leg"><span style="color:'+r._shColor+'" data-lgvshrow="1">'+X(r.strategy)+'</span></span>';
               const t=r._raw,leg=r._leg,lc=_legColor[leg]||'#5b8def';
               const roll=t.roll_artifact?'<span title="'+String(t.roll_note||'2026-09 contract roll splice (ROLL_AUDIT 4.5.4) - kept, not deleted').replace(/"/g,'&quot;')+'" style="margin-left:4px;font-size:8px;font-weight:700;letter-spacing:.5px;padding:1px 5px;border-radius:4px;border:1px solid var(--attn-amber);color:var(--attn-amber);cursor:help">ROLL</span>':'';
-              return '<span data-pc="leg"><span style="color:'+lc+';font-weight:700">'+(_legLabel[leg]||leg)+'</span>'+roll+(r._unc?_othBadge:'')+'</span>';
+              return '<span data-pc="leg"><span style="color:'+lc+'" title="'+X(_legLabel[leg]||leg)+'">'+ledgerNameShort(_legLabel[leg]||leg)+'</span>'+roll+(r._unc?_othBadge:'')+'</span>';
             },
             side:r=>r.type?'<span class="lg-side '+(r.type==='LONG'?'long':'short')+'">'+r.type+'</span>':'—',
             // ledgerfix5 E (owner 11-22): under RISK n % SIZE is the SIZED contracts (hover: 'traded N'); FIXED = as traded, as before
@@ -62322,26 +62329,24 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               ?'<span data-ptchart="'+X(r.id)+'" class="p2tl-chart" role="button" tabindex="0" title="open this trade session candles"><svg width="12" height="11" viewBox="0 0 14 13" aria-hidden="true"><path d="M3.5 1v11M10.5 2.5v9" stroke="currentColor" stroke-width="1"/><rect x="1.8" y="3.5" width="3.4" height="5.5" fill="currentColor"/><rect x="8.8" y="4.5" width="3.4" height="4.5" fill="none" stroke="currentColor" stroke-width="1"/></svg></span>'
               :'<span title="this trade has no usable entry time, so there is nothing to centre a chart on" style="font-size:8px;color:var(--text5)">—</span>'
           };
-          const rowAttr=r=>'data-pcd="'+X(r._cd)+'" data-ptleg="'+X(r._leg)+'"'+(r._shRow?' data-ptshadow="1"':'')+(sel.has(r.id)?' data-ptsel="1"':'')+(r._unc?' data-ptunc="1"':'')+(r._open?' data-ptopenrow="1"':'');
+          const rowAttr=r=>'data-pcd="'+X(r._cd)+'" data-ptleg="'+X(r._leg)+'"'+(r._shRow?' data-ptshadow="1"':'')+(r._unc?' data-ptunc="1"':'')+(r._open?' data-ptopenrow="1"':'');
           // the sort headers of the old table, on the frame columns: a click re-renders in the new order (a date sort keeps the day headers)
           const arrow=k=>_psCol===k?'<span style="margin-left:3px;color:var(--text3)">'+(_psDir==='asc'?'▲':'▼')+'</span>':'<span style="margin-left:3px;color:var(--text5);opacity:.45">▾</span>';
-          const sortTh=(label,cls,sk,withTick)=>'<th class="'+cls+'" title="click to sort by this column, click again to flip it'+(_psCol===sk?(_psDir==='asc'?' (now oldest / lowest first)':' (now newest / highest first)'):'')+'">'
-            +(withTick?allTick:'')+'<span data-psort="'+sk+'" style="cursor:pointer;user-select:none">'+label+arrow(sk)+'</span></th>';
+          const sortTh=(label,cls,sk)=>'<th class="'+cls+'" title="click to sort by this column, click again to flip it'+(_psCol===sk?(_psDir==='asc'?' (now oldest / lowest first)':' (now newest / highest first)'):'')+'">'
+            +'<span data-psort="'+sk+'" style="cursor:pointer;user-select:none">'+label+arrow(sk)+'</span></th>';
           const th=(k,label,cls)=>{
             switch(k){
-              case 'time':return sortTh('<span class="p2tl-hlong">'+label+'</span><span class="p2tl-hshort">ENTRY</span>',cls,'date',true);
-              case 'sym':return sortTh(label,cls,'leg',false);
-              case 'side':return sortTh(label,cls,'side',false);
-              case 'pnl':return sortTh(label,cls+' num','usd',false);
-              case 'pts':return sortTh(label,cls+' num','pts',false);
-              case 'epx':return sortTh(label,cls+' num','entrypx',false);
-              case 'xt':return sortTh(label,cls,'exit',false);
-              case 'xpx':return sortTh(label,cls+' num','exitpx',false);
+              case 'time':return sortTh('<span class="p2tl-hlong">'+label+'</span><span class="p2tl-hshort">ENTRY</span>',cls,'date');
+              case 'sym':return sortTh(label,cls,'leg');
+              case 'side':return sortTh(label,cls,'side');
+              case 'pnl':return sortTh(label,cls+' num','usd');
+              case 'pts':return sortTh(label,cls+' num','pts');
+              case 'epx':return sortTh(label,cls+' num','entrypx');
+              case 'xt':return sortTh(label,cls,'exit');
+              case 'xpx':return sortTh(label,cls+' num','exitpx');
             }
             return null;
           };
-          const slipOf=r=>{const x=mt(r);return (x&&x.entry_slip_pts!=null)?+x.entry_slip_pts:null;};
-          const dltOf=r=>{const x=mt(r);return (x&&x.pnl_diff_usd!=null)?+x.pnl_diff_usd:null;};
           const dash='<span class="lg-flat">—</span>';
           const cols=[
             // owner board 111 (11-20): a row reads as the trade happened - entry time, entry price, exit time, exit price - then the rest
@@ -62351,24 +62356,16 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             {k:'epx',label:'ENTRY $',cls:'num',attr:()=>'title="entry price"',td:r=>r.entry_px!=null?(+r.entry_px).toFixed(2):'—'},
             {k:'xt',label:'EXIT (ET)',attr:()=>'title="exit time, New York time"',td:r=>r._ex?X(r._ex.slice(11,16)):'—'},
             {k:'xpx',label:'EXIT $',cls:'num',attr:()=>'title="exit price"',td:r=>r.exit_px!=null?(+r.exit_px).toFixed(2):'—'},
-            {k:'hold',label:'HOLD',cls:'num',attr:()=>'title="time in the trade, entry to exit"',td:r=>X(durStr(r))},
-            {k:'slip',label:'SLIP',cls:'num',attr:()=>'title="entry slippage in points vs the engine, signed AGAINST us: positive = the live fill was worse. Matched NinjaTrader trades only"',
-              td:r=>{const s=slipOf(r);return s==null?dash:'<span class="'+(s>0?'lg-down':(s<0?'lg-up':'lg-flat'))+'">'+(s>0?'+':'')+s.toFixed(2)+'</span>';}},
-            {k:'dlt',label:'Δ $',cls:'num',attr:()=>'title="live P and L minus engine P and L, matched trades only"',
-              td:r=>{const d=dltOf(r);return d==null?dash:'<span class="'+ledgerPnlCls(d)+'">'+ledgerSigned(d)+'</span>';}},
+            // owner 12-28: the same columns as WEBULL PAPER; hold, slip and the difference to NinjaTrader stand in the trade panel (a tap on the row)
             // board 146: under RISK n % the contracts each trade is re-priced at (lgv_units off _lgvSizedP2), next to the NET $
             // ledgerfix5 E: the board 146 SIZED column is gone - SIZE itself reads the sized contracts under RISK n %
             {k:'cum',label:'CUM',cls:'num',attr:()=>'title="running total of the counted rows shown, in the order they closed"',
-              td:r=>{const c=cum.get(r.id);return c==null?dash:'<span class="'+ledgerPnlCls(c)+'" style="opacity:.8">'+ledgerSigned(c)+'</span>';}},
-            {k:'eng',label:'ENGINES',tip:'EL / NT / TV: green = matched, red = missed, grey = not run or not checked',attr:()=>'data-pc="eng" style="white-space:nowrap"',td:eng}
+              td:r=>{const c=cum.get(r.id);return c==null?dash:'<span style="color:var(--text4)">'+ledgerSigned(c)+'</span>';}},
+            {k:'eng',label:'CHECKS',tip:'EL / NT / TV: green = matched, red = missed, grey = not run or not checked',attr:()=>'data-pc="eng" style="white-space:nowrap"',td:eng}
           ].filter(Boolean);
-          // the toolbar row: the tick for every row shown (LIST; a TABLE has it in its header), ALL CHARTS, OPEN N CHARTS and the day order
-          const n=sel.size;
+          // the toolbar row: ALL CHARTS and the day order (owner 12-28: the tick boxes are gone; a row opens its trade, its chart icon the chart)
           const sortName={leg:'strategy',side:'side',entry:'entry time',exit:'exit time',entrypx:'entry price',exitpx:'exit price',pts:'points',usd:'$'};
-          const slot=(m.tbl?'':'<label class="p2tl-all" title="tick every trade shown"><input type="checkbox" data-pttickall aria-label="tick every trade shown"> <span class="lgc-lbl">TICK ALL</span></label>')
-            +'<button type="button" class="lgc-g lgc-btn" data-ptallcharts title="open every trade shown as its own live chart in one window">ALL CHARTS</button>'
-            +'<button type="button" class="lgc-g lgc-btn p2tl-go'+(n?' on':'')+'" data-ptopen data-n="'+n+'"'+(n?'':' disabled hidden')+' title="open the ticked trades as charts in one scrollable window">OPEN '+n+' CHART'+(n===1?'':'S')+'</button>'
-            +'<button type="button" class="p2tl-link" data-ptclear'+(n?'':' hidden')+'>clear ticks</button>';
+          const slot='<button type="button" class="lgc-g lgc-btn" data-ptallcharts title="open every trade shown as its own live chart in one window">ALL CHARTS</button>';
           const openRow=r=>'<div class="lg-tl-row" data-lgtrade="'+X(r.id)+'" '+rowAttr(r)+' tabindex="0" role="button" aria-label="'+X(r.strategy)+' open trade">'
             +['time','sym','side','size','pnl','pts','chart'].map(k=>'<span class="'+colCls(k)+'">'+(cells[k](r,'list')||'')+'</span>').join('')
             +'<span class="lg-c lg-c-slot lg-nph">'+eng(r)+'</span></div>';
@@ -62390,23 +62387,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             countExtra:(m.query.trim()||m.chip!=='ALL'||m.famSel.length)?'<button type="button" class="p2tl-link" data-ptreset title="clear the search and the filters">✕ clear</button>':'',
             ord:_psCol==='date'?_psDir:'',ordFace:'BY '+(sortName[_psCol]||_psCol),
             slot:slot,afterBar:openBlock,empty:empty,cells:cells,hide:['strat'],
-            labels:{time:'ENTRY (ET)',sym:'STRATEGY',pnl:'NET $'},
+            labels:{time:'ENTRY (ET)',sym:'STRATEGY',size:'SIZE',pnl:'P&amp;L',pts:'PTS'},
             attr:{time:()=>'title="entry time, New York time (the date is in ENTRY DATE, the exit in EXIT). The day header is the day the trade CLOSED"'},
             rowAttr:rowAttr,rowSlot:eng,dayHeaders:m.dayOn,dayCol:true,dayAsc:m.dayAsc,th:th,cols:cols,calc:r=>!!r._shRow,
-            order:['chart','edt','xdt','time','xt','epx','xpx','sym','side','size','hold','pts','pnl','cum','dlt','slip','eng'],
+            order:['chart','edt','xdt','time','xt','epx','xpx','sym','side','size','pts','pnl','cum','eng'],
             deferFrom:(m.view==='table'&&m.shown.length>90&&!(window.matchMedia&&matchMedia('(max-width:600px)').matches))?40:0});
-        };
-        // ticks: repaint in place (no redraw), so a keyboard user keeps the focus and the page keeps its scroll
-        const paint=root=>{
-          const sel=SEL(),rows=[].slice.call(root.querySelectorAll('[data-lgtrade]')),n=sel.size;
-          rows.forEach(r=>{const on=sel.has(r.getAttribute('data-lgtrade'));
-            if(on)r.setAttribute('data-ptsel','1');else r.removeAttribute('data-ptsel');
-            const cb=r.querySelector('input[data-pttick]');if(cb)cb.checked=on;});
-          const all=root.querySelector('[data-pttickall]');
-          if(all){all.checked=rows.length>0&&rows.every(r=>sel.has(r.getAttribute('data-lgtrade')));all.indeterminate=n>0&&!all.checked;}
-          const ob=root.querySelector('[data-ptopen]');
-          if(ob){ob.textContent='OPEN '+n+' CHART'+(n===1?'':'S');ob.setAttribute('data-n',String(n));ob.disabled=!n;ob.hidden=!n;ob.classList.toggle('on',n>0);}
-          const cl=root.querySelector('[data-ptclear]');if(cl)cl.hidden=!n;
         };
         const draw=()=>{
           const box=document.getElementById(ID+'-tl');if(!box)return;
@@ -62428,34 +62413,22 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             onOrder:v=>{window._paperSortCol='date';window._paperSortDir=v;renderApp();},
             onRow:id=>{if(String(id).indexOf('SH|')===0)return;window._ptRowId=id;window._ntPanelId=id;syncPanel();}});   // LEDGER step 9: a row click opens the shared trade panel for that trade
           if(!fr)return null;
-          const sel=SEL();
           fr.querySelectorAll('[data-ptchart]').forEach(b=>{
             const go=ev=>{ev.stopPropagation();const rows=window._paperCandleRows||[],key=b.getAttribute('data-ptchart'),x=rows.find(q=>String(q._pid)===key);
               if(x&&window._openTradeCandles)window._openTradeCandles(x,b,{B:{},all:()=>rows,order:()=>rows});};
             b.onclick=go;b.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go(ev);}};
           });
-          fr.querySelectorAll('input[data-pttick]').forEach(cb=>{cb.onchange=()=>{
-            const id=cb.getAttribute('data-pttick');if(cb.checked)sel.add(id);else sel.delete(id);paint(fr);};});
-          fr.querySelectorAll('[data-pttickall]').forEach(cb=>{cb.onchange=()=>{
-            [].forEach.call(fr.querySelectorAll('[data-lgtrade]'),r=>{const id=r.getAttribute('data-lgtrade');if(cb.checked)sel.add(id);else sel.delete(id);});paint(fr);};});
           fr.querySelectorAll('[data-ptallcharts]').forEach(b=>{b.onclick=()=>{
             const rows=window._paperCandleRows||[];if(!rows.length)return;
             window.openChartGallery({},rows,'recent','ALL PAPER TRADES',{title:'CHART GALLERY &middot; ALL '+rows.length+' PAPER TRADES',filePrefix:'paper_',keepOrder:true});};});
-          fr.querySelectorAll('[data-ptopen]').forEach(b=>{b.onclick=()=>{
-            const picked=(window._paperCandleRows||[]).filter(x=>sel.has(x._pid));if(!picked.length)return;
-            window.openChartGallery({},picked,'recent','SELECTED TRADES',{title:'CHART GALLERY &middot; '+picked.length+' SELECTED TRADE'+(picked.length>1?'S':''),filePrefix:'paper_',keepOrder:true,showAll:true});};});
-          fr.querySelectorAll('[data-ptclear]').forEach(b=>{b.onclick=()=>{sel.clear();paint(fr);};});
           fr.querySelectorAll('[data-ptreset]').forEach(b=>{b.onclick=()=>{window._ptChip='ALL';window._ptFams=[];window._ptQuery='';draw();};});
           fr.querySelectorAll('[data-psort]').forEach(b=>{b.onclick=ev=>{ev.stopPropagation();sortBy(b.getAttribute('data-psort'));};});
-          paint(fr);
           syncPanel();   // the open trade panel (in <body>) follows every redraw of the list or of the board
           return fr;
         };
         // a calendar day tap: show every trade, tick the rows that CLOSED that day and scroll the list to that day header
         const pickDay=ds=>{
           window._ptChip='ALL';window._ptFams=[];window._ptQuery='';window._ptReach=ds;
-          const sel=SEL();sel.clear();
-          model().display.forEach(r=>{if(r._cd===ds)sel.add(r.id);});
           draw();
           const g=document.querySelector('#'+ID+'-tl [data-lgday="'+ds+'"]');
           if(g){g.scrollIntoView({behavior:'smooth',block:'start'});g.classList.remove('lg-flash');void g.offsetWidth;g.classList.add('lg-flash');setTimeout(()=>g.classList.remove('lg-flash'),1700);
@@ -62534,7 +62507,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         };
         // EL / NT / TV: the same verdict chips the list row carries, with theme tokens in place of the three fixed hues (MONO has none)
         const pChips=r=>_engineCell(r._raw).replace(/^<td[^>]*>/,'').replace(/<\/td>$/,'').replace(/#4a9edb/g,'var(--blue)').replace(/#e0a33a/g,'var(--yellow)').replace(/#8a8a8a/g,'var(--text4)');
-        const pActions=r=>'<button type="button" data-ntpgallery title="tick this trade and open the ticked trades as charts in one scrollable window">OPEN IN GALLERY</button>'
+        const pActions=r=>'<button type="button" data-ntpgallery title="open this trade as a chart in the chart gallery">OPEN IN GALLERY</button>'
           +'<div class="p2pn-chips" data-ntpchips>'+pChips(r)+'</div>'
           +'<div class="lg-panel-hint">EL / NT / TV: ✓ matched · ✗ missed · ≈ NinjaTrader backtest agrees · n/a, ? or – not run or not checked. Nothing here changes the trade.</div>';
         // the chart slot: the chart the gallery draws for one trade (same bars, same markers) with its chips TRADE and FULL, plus - + and PNG
@@ -62609,10 +62582,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         };
         const pGallery=id=>{
           const r=rowOf(id);if(!r)return;
-          const sel=SEL();sel.add(r.id);
-          const fr=document.querySelector('[data-lglist-frame="'+ID+'"]');if(fr)paint(fr);
-          const x=crowOf(r,pno(r)),rows=window._paperCandleRows||[],picked=rows.filter(q=>sel.has(q._pid)).map(q=>(q._pid===r.id?x:q));
-          if(!picked.some(q=>q._pid===r.id))picked.push(x);
+          const picked=[crowOf(r,pno(r))];
           if(window.openChartGallery)window.openChartGallery({},picked,'recent','SELECTED TRADES',{title:'CHART GALLERY &middot; '+picked.length+' SELECTED TRADE'+(picked.length>1?'S':''),filePrefix:'paper_',keepOrder:true,showAll:true});
         };
         const panelSpec=id=>{
