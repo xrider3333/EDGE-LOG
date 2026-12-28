@@ -5869,7 +5869,7 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
           'no console errors or uncaught exceptions on any render':errAcc.length===0,
           'RUNBOARD (LB): #428 has by far the best MAR yet is the LAST column':aIds.length===3&&aIds[2]==='428',
           'the two normal runs lead, best MAR first':aIds[0]===NA.id&&aIds[1]===NB.id,
-          '#428 carries a VOID tag, and its hover is the reason (impossible exits, the restated MAR 0.76)':!!aVoidTag&&aVoidTag.textContent==='VOID'&&(aVoidTag.getAttribute('title')||'').indexOf('impossible exits')>=0&&(aVoidTag.getAttribute('title')||'').indexOf('MAR 0.76')>=0,
+          '#428 carries a VOID tag, and its hover is the reason (impossible exits, re-ran as #467)':!!aVoidTag&&aVoidTag.textContent==='VOID'&&(aVoidTag.getAttribute('title')||'').indexOf('impossible exits')>=0&&(aVoidTag.getAttribute('title')||'').indexOf('as #467')>=0,
           '#428 header is muted (opacity .55)':aMuted,
           '#428 is not tagged PRE-FIX TTM as well (a VOID run is only VOID)':!!a428&&!a428.querySelector('[data-rbprefix]'),
           'the crown is on the best real run, not on #428':!!aNA&&(aNA.textContent||'').indexOf(CR)>=0&&!!a428&&(a428.textContent||'').indexOf(CR)<0,
