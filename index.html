@@ -3088,7 +3088,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='99.23';
+const VERSION='99.24';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -66980,6 +66980,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           svg.ondblclick=e=>{e.preventDefault();const p=at(e);if(p.x<L){V.y=null;go();}else if(p.y>B){V.x0=L;V.x1=R;go();}else window._reXpSet('curve');};
           draw();};
         window._reWireChart=function(root){
+          // (12-27) the page keeps a drawing's outer element and swaps what is inside it, so the zoom went on moving the old, removed curves: a drawing
+          //   whose inside is newer than its handlers is replaced by a fresh copy, which has none, and is wired again below
+          if(!window._reDragging)root.querySelectorAll('svg[data-rezoomsvg],svg[data-recurvesvg]').forEach(function(s){const g=s.hasAttribute('data-rezoomsvg')?window._reVwGeom:window._reCvG;
+            if(s.__reG&&s.__reG!==g){const c=s.cloneNode(true),on=s===window._reChartCur;s.replaceWith(c);if(on){window._reChartCur=null;window._reChartArm(c);}s=c;}s.__reG=g;});
           // -- W128: THE SCATTER MOVES (owner 2026-11-13: the dots bunch up, he wants to zoom
           //    into a region and move around). No library: the chart is already redrawn from
           //    _reItems alone by _reRedrawChart, in milliseconds, so a zoom is just a new view
