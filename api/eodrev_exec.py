@@ -421,7 +421,7 @@ def missing_signal_msg(text):
             if text.startswith("signal file missing")
             else "PICK6 did not trade today - its signal file was not usable")
     return ntfy_push.simple("PICK6: no trade today", what, trading="PICK6 skips today",
-                            you="check the PICK6 signal job on the PC before tomorrow")["message"]
+                            you="check the PICK6 signal job on the box before tomorrow")["message"]
 
 
 def _notify(msg, title="PICK6 #511", log=print):

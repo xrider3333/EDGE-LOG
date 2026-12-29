@@ -86,7 +86,7 @@ def test_pick6_missing_signal_text_is_three_plain_lines():
     msg = E.missing_signal_msg("signal file missing at gate (signal_2026-12-01.json)")
     assert msg.split("\n") == ["PICK6 did not trade today - its signal file never arrived",
                                "Trading: AFFECTED - PICK6 skips today",
-                               "You: check the PICK6 signal job on the PC before tomorrow"]
+                               "You: check the PICK6 signal job on the box before tomorrow"]
     assert N.lint_simple({"title": "PICK6: no trade today", "message": msg, "priority": "high"}) == []
 
 
