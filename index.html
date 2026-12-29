@@ -48325,11 +48325,11 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           const _wtip=_w?(_wvt+(_wbits.length?(' - '+_wbits.join(', ')):'')+(_w.note?(' - '+window.noteText(String(_w.note).trim())):'')):'';
           const _wshort=_w?((_wvt.length>28)?(_wvt.slice(0,28)+'…'):_wvt):'';
           const _wChip=_w?('<span title="'+_wfoEsc(_wtip)+'" style="flex:0 0 auto;font-size:8px;color:var(--text4);border:1px solid var(--border);border-radius:9px;padding:1px 6px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:help">'+_wfoEsc(_wshort)+'</span>'):'';
-          return '<div title="automatic — this family champion is picked by score" style="display:flex;align-items:center;gap:5px;padding:4px 2px;border-radius:6px;font-size:var(--fsxs)">'
+          return '<div title="automatic — this family champion is picked by score" style="display:flex;align-items:center;gap:4px;padding:4px 2px;border-radius:6px;font-size:var(--fsxs)">'
             +'<span style="flex:0 0 10px;height:10px;border-radius:3px;background:'+swc+'"></span>'
             +'<span style="flex:0 0 auto;min-width:33px;white-space:nowrap;text-align:right;color:var(--text3)">#'+runShown(r.id)+'</span>'+(window.runFamId(r,1)?'<span style="flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;font-weight:700;color:var(--text5)" title="family run id '+window.runFamId(r,1)+'">'+window.runFamId(r,1)+'</span>':'')
             +'<span style="flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+runTag(r)+'</span>'
-            +'<span style="flex:0 3 52px;min-width:28px;font-size:8px;color:var(--text5);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+instTag(window.runMarket(r))+' '+(r.timeframe||'')+'</span>'
+            +'<span style="flex:0 99 auto;min-width:26px;font-size:8px;color:var(--text5);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+instTag(window.runMarket(r))+' '+(r.timeframe||'')+'</span>'
             +'<span style="flex:0 0 54px;white-space:nowrap;text-align:right;color:'+((r.best_pnl_usd||0)>=0?'var(--green)':'var(--red)')+'">'+fmtUsd(Math.round(r.best_pnl_usd||0))+'</span>'
             +'<span style="flex:0 0 20px;text-align:right;font-weight:700;color:'+(sc>=70?'var(--green)':sc>=45?'var(--yellow)':'var(--red)')+'">'+_scTxt(sc)+'</span>'
             +'<span style="flex:0 0 26px;font-size:8px;font-weight:700;color:'+(vv==='PASS'?'var(--green)':vv==='WEAK'?'var(--yellow)':'var(--red)')+'">'+(vv||'')+'</span>'
