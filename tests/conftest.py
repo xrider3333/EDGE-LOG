@@ -1,4 +1,8 @@
 import os as _os_ntacct
+# A push hook hands its GIT_DIR to whatever it starts. A test's "git init" / "git commit" in a temp folder then
+# hits the REAL repository: core.bare turned true for every chat and the commit landed in the lane (12-29).
+for _k in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_PREFIX", "GIT_COMMON_DIR"):
+    _os_ntacct.environ.pop(_k, None)
 _os_ntacct.environ.setdefault("EDGELOG_NT_ACCOUNT", "DEMO7240108")   # NT fixtures predate the 11-11 Sim101 switch
 _os_ntacct.environ["EDGELOG_HOST_TAG"] = "desktop"   # queue tests act as a desktop runner: only that one claims (12-27)
 """Guard rails between the test suite and the owner's LIVE trading setup.

@@ -16,6 +16,11 @@
 # Emergency override (only if the owner asks for it): git push --no-verify
 
 repo_root="$(git rev-parse --show-toplevel)"
+if [ -z "$repo_root" ]; then
+  echo "Push refused: git finds no work tree. Most likely the shared setting core.bare is true (12-29)."
+  echo "Look: git config core.bare   Put right, in the shared folder: git config core.bare false"
+  exit 1
+fi
 
 # What git is pushing ('<local ref> <local sha> <remote ref> <remote sha>' per line), read FIRST,
 # before any gate below could consume stdin. tools/hook_tests.py uses it to check that the commit
@@ -127,6 +132,8 @@ if [ ! -f "$repo_root/tools/hook_tests.py" ]; then
   echo ""
   exit 1
 fi
+# The tests must not see this hook's git variables: their throwaway "git init" would hit this repository (12-29).
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX GIT_COMMON_DIR
 printf '%s\n' "$push_refs" | python "$repo_root/tools/hook_tests.py" hook --root "$repo_root"
 if [ $? -ne 0 ]; then
   echo ""
