@@ -152,8 +152,25 @@ def _start(monkeypatch, rows, ago, keep=(), now=False):
 
 def test_a_second_start_within_five_minutes_leaves_the_first_alone(monkeypatch):
     assert _start(monkeypatch, _rows(), 96) == (3, [])
-    assert _start(monkeypatch, [], 5) == (3, [])             # the first one is still coming up
     assert fr.recent_start() > 4                             # held back: the first start's time stays
+
+
+@pytest.mark.parametrize("comes_up", [True, False])
+def test_a_first_start_still_coming_up_is_waited_for_and_a_failed_one_replaced(monkeypatch, comes_up):
+    clock, looks = [1000.0], []
+    monkeypatch.setattr(fr.time, "time", lambda: clock[0])
+    monkeypatch.setattr(fr, "LOG_PATH", os.devnull)
+    monkeypatch.setattr(fr, "kill_pid", lambda pid: pytest.fail("nothing to end"))
+
+    def rows():
+        looks.append(clock[0])
+        return [r for r in _rows() if r["pid"] < 200] if comes_up and clock[0] >= 1012 else []
+    monkeypatch.setattr(fr, "live_rows", rows)
+    monkeypatch.setattr(fr.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
+    with open(fr.START_NOTE, "w", encoding="utf-8") as f:
+        f.write("995")
+    assert fr.run_helper(set(), 0) == (3 if comes_up else 0)
+    assert clock[0] == (1012 if comes_up else 1027)          # up: at once; not up 30 s after the first start: its own
 
 
 def test_a_start_that_is_needed_is_never_held_back(monkeypatch):

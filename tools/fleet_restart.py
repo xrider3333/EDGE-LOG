@@ -166,7 +166,9 @@ def fmt_inventory(inv):
 
 # TWO STARTS AT SIGN-IN (board 417, 2026-12-29). The premarket task (tools/premarket_ensure.py) found no runner at
 # 06:56:38 and started one; the Startup entry EdgeLogRunner.vbs came at 06:58:14 and killed it to start another.
-# A plain start within AGAIN_SEC of the last one does nothing while that primary lives or is still coming up.
+# A plain start within AGAIN_SEC of the last one does nothing while that primary LIVES. While it may still be coming
+# up (STARTING_SEC) the second start waits and looks again; with no primary by then it starts one itself, so two
+# calls can never end with none.
 # A restart on purpose is never held back: run_keep() sets NOW_ENV, and api/fs_heal.py passes a keep list.
 START_NOTE = os.path.join(os.path.dirname(LOG_PATH), "fleet_start.txt")
 AGAIN_SEC, STARTING_SEC = 300.0, 30.0
@@ -183,6 +185,10 @@ def recent_start():
     return ago if 0 <= ago < AGAIN_SEC else None
 
 
+def has_primary(inv):
+    return any(r["role"] == "primary" for r in inv)
+
+
 def note_start():
     try:
         with open(START_NOTE, "w", encoding="utf-8") as f:
@@ -197,8 +203,12 @@ def run_helper(keep, n_workers):
     Exit 3 tells the bat the primary is kept and it must NOT launch another one."""
     inv = classify(live_rows())
     first = recent_start()
-    if first is not None and not keep and not os.environ.get(NOW_ENV) and (
-            first < STARTING_SEC or any(r["role"] == "primary" for r in inv)):
+    if keep or os.environ.get(NOW_ENV):
+        first = None
+    while first is not None and first < STARTING_SEC and not has_primary(inv):
+        time.sleep(3)                        # the first one is still coming up - or it failed: look, never assume
+        first, inv = recent_start(), classify(live_rows())
+    if first is not None and has_primary(inv):
         log("helper: second start %.0f s after the first one - nothing done (a restart on purpose: "
             "tools/fleet_restart.py --keep)" % first)
         return 3
