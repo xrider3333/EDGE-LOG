@@ -3181,7 +3181,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='100.97';
+const VERSION='100.98';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -54836,7 +54836,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const T={key:key,n:n,keys:list.map(o=>o.st.key+':'+o.r.n),ncol:_reNColsF(),h:(prev&&prev.h>4)?prev.h:21,hm:!!(prev&&prev.hm),vis:(prev&&prev.vis)||0,a:0,b:0,cache:new Array(n),grow:false,full:(!_reVirt||n<=_reVN*3)};
           // (board 403) WINDOWED ROWS OFF ON A LONG TABLE: 6,347 rows were built, laid out and measured in one go, and the table stood empty until all of it was
           //   done. Now the rows on screen come first, as with the switch on, and the others when a page search or a print needs them (_reVAll)
-          if(!_reVirt&&_c2Exp&&n>1000&&!window._reAllRows){   // _reAllRows=1: the render checks read every row at once
+          if(!_reVirt&&_c2Exp&&n>300&&!window._reAllRows){   // _reAllRows=1: the render checks read every row at once. (board 432) was n>1000. Measured 12-29: with 460 rows the window scrolls better (56 against 44 frames a second), with 227 all rows in the page do (59 against 54)
             T.full=false;T.grow=true;}
           const _at=function(first,rows,lead){
             let a=0,b=n;
@@ -54872,6 +54872,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             const w=_at(first,rows,lead),a=w[0],b=w[1];
             T.a=a;T.b=b;
             return _sp(a*T.h,'top')+_rows(a,b)+_sp((n-b)*T.h,'bot');};
+          // (board 432) the rows that do not stand in the page, read for the column widths only (_reFitCols): without them a column grew while the table scrolled.
+          //   In the order the columns stand in now, like the rows in the page
+          T.rest=function(tb){if(!T.all){const t=document.createElement('template');t.innerHTML='<table><tbody>'+_rows(0,n)+'</tbody></table>';T.all=Array.prototype.filter.call(t.content.querySelector('tbody').children,r=>r.hasAttribute('data-rerow'));}
+            const here=new Set(Array.prototype.map.call(tb?tb.children:[],r=>r.getAttribute('data-rerow'))),R=T.all.filter(r=>!here.has(r.getAttribute('data-rerow')));
+            if(tb&&window._rxColApply)window._rxColApply(tb.closest('table'),R);return R;};
           window._reVTbl[key]=T;
           // (speed sweep 12-18) DRAWN WHERE THE TABLE IS SCROLLED TO. The rows at the top were built on every redraw and thrown away a frame later,
           //   when the scroll position came back and the rows there were built instead: two tables per click on a scrolled board
@@ -67425,6 +67430,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const rowsAll=[];
           tbls.forEach(t=>{const tb=t.tBodies[0];if(!tb)return;
             Array.prototype.forEach.call(tb.rows,tr=>{if(tr.cells.length===N&&tr.hasAttribute('data-rerow'))rowsAll.push(tr);});});
+          if(isExp)tbls.forEach(t=>{const T=(window._reVTbl||{})[(t.parentElement&&t.parentElement.getAttribute('data-rescroll'))||''];if(T&&T.grow&&!T.full&&T.n<=1000&&T.rest)T.rest(t.tBodies[0]).forEach(tr=>{if(tr.cells.length===N&&tr.hasAttribute('data-rerow'))rowsAll.push(tr);});});   // (board 432)
           // EXPLORE: the sample is drawn from the rows in a fixed order (by their text), not the order the table is sorted
           //   in, so the same rows are measured whatever the sort - and every column comes out the same width
           if(isExp){const tx=new Map();rowsAll.forEach(tr=>tx.set(tr,tr.textContent));rowsAll.sort((a,b)=>{const x=tx.get(a),y=tx.get(b);return x<y?-1:(x>y?1:0);});}
@@ -67809,7 +67815,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             // (sweep 12-18) MEASURED ONCE, then kept: rows are 22 or 23 px by what they hold, and taking whichever came first made the height
             //   flip from one redraw to the next - deep in a 1,800-row table the rows on screen moved by about a dozen. A real change (> 3 px) counts
             // (scroll lag 12-25) the EXACT height (22.14, not 22): with the rounded one every step moved all the rows on screen by 2-3 px and drew the whole table again
-            const tr=tb.querySelector('tr[data-rerow]'),rh=tr?tr.getBoundingClientRect().height:0;if(rh>4&&(!T2.hm||Math.abs(rh-T2.h)>3)){T2.h=rh;T2.hm=true;}
+            const tr=tb.querySelector('tr[data-rerow]'),rh=tr?tr.getBoundingClientRect().height:0;if(rh>4&&(!T2.hm||Math.abs(rh-T2.h)>3)){
+              // (board 432) the AVERAGE of the rows that stand here, not the first one alone (15.2 against 15.0): deep in the table the rows stood up to 14 px off
+              const rw=tb.querySelectorAll('tr[data-rerow]'),av=tb.querySelector('[data-rerecdet]')?0:(rw[rw.length-1].getBoundingClientRect().bottom-rw[0].getBoundingClientRect().top)/rw.length;T2.h=Math.abs(av-rh)<3?av:rh;T2.hm=true;}
             const first=Math.floor(sc.scrollTop/T2.h),vis=Math.ceil(sc.clientHeight/T2.h)+1;
             T2.vis=vis;
             const at0=T2.at,dir=(at0==null)?0:(first>at0?1:(first<at0?-1:(T2.dir||0)));T2.at=first;T2.dir=dir;
@@ -67926,6 +67934,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           if(!on&&!window._reHLLit.has(k))return;
           if(on)window._reHLLit.add(k);else window._reHLLit.delete(k);
           const HL='color-mix(in srgb,var(--text) 16%,transparent)';
+          // (board 432) a row scrolled out of its box is not coloured: nobody sees it, and it painted the whole table again under every dot and line the pointer
+          //   crossed. Asked before anything is written, so it lays nothing out
+          const rowsHL=Array.prototype.filter.call(document.querySelectorAll('tr[data-rerow="'+CSS.escape(k)+'"]'),function(t){if(!on||!t.closest('[data-rexp]'))return true;
+            const b=t.closest('[data-rescroll]');if(!b)return true;const q=t.getBoundingClientRect(),w=b.getBoundingClientRect();return q.bottom>w.top&&q.top<w.bottom;});
           document.querySelectorAll('[data-repoint="'+CSS.escape(k)+'"]').forEach(function(p){
             const h=window._reHlOf(p,on);if(h)h.setAttribute('opacity',on?'1':'0');window._reTipFill(p,on);});
           // ITS OWN CURVE, on the P&L chart under the scatter. These are ATTRIBUTES, not a class:
@@ -67940,7 +67952,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               if(c.parentNode&&c.parentNode.lastChild!==c)window._reLift(c,c.parentNode);}
             else{c.setAttribute('stroke-opacity',c.dataset.reop||'0.5');
               c.setAttribute('stroke-width',c.dataset.rewd||'1.1');delete c.dataset.reop;delete c.dataset.rewd;window._reDrop(c);}});
-          document.querySelectorAll('tr[data-rerow="'+CSS.escape(k)+'"]').forEach(function(t){
+          rowsHL.forEach(function(t){
             // (highlight lag 12-25) the row under the pointer is lit by the stylesheet already: writing the same look into it painted it twice
             if(on?(t.dataset.rebg==null&&t.matches(':hover')):t.dataset.rebg==null)return;
             if(on){if(t.dataset.rebg==null)t.dataset.rebg=t.style.background||'';t.style.background=HL;}
