@@ -21,7 +21,9 @@ STATE=r"""()=>{const b=document.querySelector('[data-rexp="1"]');if(!b)return nu
  b.querySelectorAll('[data-regrp]').forEach(g=>{const k=g.getAttribute('data-regrp');if(G[k])return;const d=g.querySelector('.rx-dd'),s=g.querySelector('.rx-seg'),w=g.querySelector('.rx-sw');
   if(d)G[k]={kind:'menu',face:(d.querySelector('.rx-face')||d).textContent.trim()};else if(s)G[k]={kind:'strip',face:[...s.children].filter(isOn).map(x=>x.textContent.trim()).join(', '),opts:[...s.children].map(x=>x.textContent.trim())};
   else if(w)G[k]={kind:'switch',face:w.getAttribute('aria-checked')==='true'?'ON':'OFF',lit:w.classList.contains('on')}});
- return {G,rows:no?0:[...b.querySelectorAll('table tr')].filter(r=>r.querySelector('td')).length,no,msg:no?(t.match(/NO ROWS ON THIS BOARD[\s\S]{0,260}/i)||[''])[0]:''}}"""
+ // VIEW By study: every study is folded, so no table row is drawn; the list of studies is not an empty page (false alarm of 12-28)
+ const tr=[...b.querySelectorAll('table tr')].filter(r=>r.querySelector('td')).length;
+ return {G,rows:no?0:(tr||b.querySelectorAll('[data-rechev]').length),no,msg:no?(t.match(/NO ROWS ON THIS BOARD[\s\S]{0,260}/i)||[''])[0]:''}}"""
 OPEN=r"""k=>{const g=[...document.querySelectorAll('[data-rexp="1"] [data-regrp]')].find(x=>x.getAttribute('data-regrp')===k);const d=g&&g.querySelector('.rx-dd');if(!d)return null;
  let p=document.querySelector('body>.rx-pop');if(!p||!d.classList.contains('open')){d.click();p=document.querySelector('body>.rx-pop')}
  return p&&[...p.querySelectorAll('.rx-opt')].map(o=>({t:o.querySelector('.rx-ot').textContent.trim(),on:o.classList.contains('on'),multi:!!o.querySelector('.rx-ck')}))}"""
