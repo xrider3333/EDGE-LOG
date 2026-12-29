@@ -3169,7 +3169,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='100.07';
+const VERSION='100.08';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3189,7 +3189,8 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'100.06',date:'2026-12-28',notes:['WEBULL PAPER and NT8 PAPER: in the strategy list the word calc stood behind the retired strategy with real trades (ENGU-Q #335) instead of behind its calculated copy. Now the calculated copy has it. (board 406)']},
+const CHANGELOG=[{v:'100.08',date:'2026-12-28',notes:['CHARTS bar replay: with replay on an old day, picking another bar size left the chart empty and loading without end. Now it shows the bars up to the replay time. (board 330)','RUN PAGE: a run that ended without a profit showed top-5 NaN% of net. Now it says no net profit (for example #535 AV1). (board 386)','RUN PAGE and EXPLORE: run numbers in the hover of a note say AV1 or AV2. (board 386)']},
+{v:'100.06',date:'2026-12-28',notes:['WEBULL PAPER and NT8 PAPER: in the strategy list the word calc stood behind the retired strategy with real trades (ENGU-Q #335) instead of behind its calculated copy. Now the calculated copy has it. (board 406)']},
 {v:'100.02',date:'2026-12-28',notes:['EXPLORE: the ENGU-Q row RTH champion 1 NQ says that its total is the study\'s own and differs from run #227 AV1. (board 408)']},
 {v:'100.01',date:'2026-12-28',notes:['EXPLORE: with all stages ticked, 57 written tests (43 NOISE, 7 ENGU-Q, 6 ORB, #227) show the total of the whole run instead of the sum of stages that had been run one by one, for example NOISE Champion $335,981, not $313,409. ORB efficiency floor (#278) divides by its own 11 years, not 16. (board 408)']},
 {v:'99.95',date:'2026-12-28',notes:['EXPLORE: with all stages ticked, 82 more tests show their true total: 47 had counted days twice (38 old runs #60 to #123, 8 DIP tests, #427), 18 had left a stretch out, and 17 squeeze tests (#268 to #301) show the whole run. 42 written tests divided by the wrong number of years; ROC, MAR and ROC at $30k are right now. (board 408)']},
@@ -20572,7 +20573,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
     if(MC.T&&MC.T.own0&&!P.src.own&&!(await mcTBasis(P,got))){if(!mcAlive()||P.seq!==seq)return;P.src=mcOwnSrc(MC.T,P.sym);if((TFMIN[P.tf]||1)<(TFMIN[P.src.base]||1))P.tf=P.src.base;P.busy=false;try{mcCtl();}catch(_e){}return mcLoadPane(P);}   // another price basis: the trade's own bars
     if(!mcAlive()||P.seq!==seq)return;P.busy=false;P.loaded=true;const D=(got&&got.days)||{};Object.keys(D).forEach(d=>{P.days[d]=D[d];});
     if(MC.R.on&&mcFollows(P))P.rT=MC.R.T;else if(!MC.R.on)P.rT=null;
-    const fin=()=>{mcDraw(P,'latest');mcFreshen(P,seq,true);if(MC.T&&P.rT==null)mcTView(P);if(P.rT!=null)mcRView(P,'force');mcInfo();mcTop(P,seq).then(()=>mcHvFill(P,seq)).then(()=>{try{mcPreIdle();}catch(_e){}});};
+    const fin=()=>{mcDraw(P,'latest');mcFreshen(P,seq,true);if(MC.T&&P.rT==null)mcTView(P);if(mcRBack(P)){mcInfo();return;}if(P.rT!=null)mcRView(P,'force');mcInfo();mcTop(P,seq).then(()=>mcHvFill(P,seq)).then(()=>{try{mcPreIdle();}catch(_e){}});};
     if(mcHeld()){mcHeld.n=(mcHeld.n|0)+1;mcHoldQ.push(()=>{if(mcAlive()&&P.seq===seq&&P.chart){mcHeld.ran=(mcHeld.ran|0)+1;fin();mcIdlePing();}});}else fin();};
   window._mcHeld=()=>({held:mcHeld.n|0,ran:mcHeld.ran|0});   // test hook: draws held on the way into an item, and how many of them ran after all (the rest were read again)
   // a 30m / 4h / daily pane wants some history: read back a few sessions more
@@ -20632,10 +20633,12 @@ window.candleSVG=function(bars,overlays,markers,opts){
     if(tx&&R.on&&L){const B=L.bars||[],b=B[B.length-1];let s='';if(b)s=mcDt(L,b.time);
       tx.textContent=L.sym+' '+L.tf+(s?' · '+s:'');}};
   const mcRPick=()=>{if(!mcAlive()||!MC.LW)return;MC.R.pick=true;MC.menuShow(null);mcRBar();};
+  // also when another bar size or session is picked in replay: the read brought the newest days only and the chart stayed empty (chart sweep 12-28)
+  const mcRBack=Q=>{if(Q.rT==null||!Q.src.loadAt||!(Q.all||[]).length||Q.all[0].time<Q.rT)return false;mcJumpLoad(Q,Q.rT-1,()=>{if(mcAlive()&&MC.R.on&&Q.rT!=null&&Q.chart)mcRView(Q,'force');});return true;};
   const mcRApply=mode=>{mcVis().forEach(Q=>{const f=MC.R.on&&mcFollows(Q),was=Q.rT;Q.rT=f?MC.R.T:null;if(!Q.chart||(was==null&&Q.rT==null))return;
     mcDraw(Q,'stay');if(f)mcRView(Q,mode);
     // a pane that holds no bar before the replay time (a 1m pane with two days, replay started on an earlier date) reads back to that day
-    if(f&&Q.src.loadAt&&(Q.all||[]).length&&Q.all[0].time>=Q.rT)mcJumpLoad(Q,Q.rT-1,()=>{if(mcAlive()&&MC.R.on&&Q.rT!=null&&Q.chart)mcRView(Q,'force');});});mcInfo();};
+    if(f)mcRBack(Q);});mcInfo();};
   // the replay time that holds a whole bar; a month is its own length (1 February + 30 days let the first days of March in, 31-day months lost the 31st)
   const mcREnd=(t,n)=>{if(n<43200)return t+n*60;const x=new Date(t*1000);return Date.UTC(x.getUTCFullYear(),x.getUTCMonth()+1,1)/1000;};
   const mcRStart=(P,k)=>{const B=P.bars||[];if(!B.length)return;k=Math.max(0,Math.min(B.length-1,k));const n=TFMIN[P.tf]||1;
@@ -32977,6 +32980,8 @@ function renderApp(){
     //   run document carries, and again the moment the real trade list turns up in the
     //   blotter cache. Both paths through the same code is the point - an exact read and
     //   an estimate cannot drift into disagreeing about what they mean.
+    // a run that did not end with a profit has no share of the net: it printed NaN% (sweep 12-28, #535)
+    const _concHas=c=>!!c&&c.s5!=null&&isFinite(c.s5);
     const _concBody=(_cc,_ccc)=>('' +'<div style="font-size:12px;font-weight:700;color:'+_ccc+';margin:2px 0 1px">'
             +(_cc.half?('Half the profit came from '+(_cc.halfEst?'about ':'')+'<b>'+_cc.half.toLocaleString()+'</b> of '+_cc.halfOf.toLocaleString()+' trades'
                         +' <span style="opacity:.75;font-weight:400">('+((_cc.halfFrac*100)<1?'<1':Math.round(_cc.halfFrac*100))+'% of them)</span>')
@@ -32991,7 +32996,7 @@ function renderApp(){
              //   in two languages. A line that climbs past 100% and falls back is a book whose
              //   remaining trades lose money - visible here, and impossible to state as a
              //   percentage.
-             const C=_cc.curve||[];if(C.length<4)return '';
+             const C=_cc.curve||[];if(C.length<4||!_concHas(_cc))return '';
              // SIZE. The previous version scaled a 520-unit viewBox to whatever width the card
              //   had, which stretched every label with it - the text tripled on a wide screen.
              //   It now draws at a FIXED pixel size inside a box that scrolls if the card is
@@ -33051,12 +33056,12 @@ function renderApp(){
                +'<text x="'+((L+x(1))/2)+'" y="'+(H-6)+'" text-anchor="middle" font-size="9" fill="var(--text4)">SHARE OF TRADES (best first)</text>'
                +'<text transform="translate(13,'+((T+y(0))/2)+') rotate(-90)" text-anchor="middle" font-size="9" fill="var(--text4)">SHARE OF PROFIT</text>'
                +'</svg></div>';})()
-          +'<div style="font-size:var(--fsxs);color:'+_ccc+'">top 1 = '+Math.round(_cc.s1*100)+'% \u00b7 top 5 = '+Math.round(_cc.s5*100)+'% \u00b7 top 10 = '+Math.round(_cc.s10*100)+'% of net'
+          +'<div style="font-size:var(--fsxs);color:'+_ccc+'">'+(_concHas(_cc)?('top 1 = '+Math.round(_cc.s1*100)+'% \u00b7 top 5 = '+Math.round(_cc.s5*100)+'% \u00b7 top 10 = '+Math.round(_cc.s10*100)+'% of net'):'No net profit, so no share of it can be shown')
             // "net without the top five" is subtracted from the SAMPLE's net when the exact
             //   figure is missing, so it goes negative on runs that are nothing of the kind.
             //   Better to say the read is unavailable than to print a loss that is arithmetic.
             +(_cc.exact?(' \u00b7 net without top 5 '+fmtUsd(Math.round(_cc.wo5))+' \u00b7 without top 10 '+fmtUsd(Math.round(_cc.wo10))):'')
-            +(_cc.exact?'':' <span style="color:var(--text5)">(shares are a floor: measured from the '+_cc.n.toLocaleString()+' trades this run saved, so the true share can only be higher)</span>')+'</div>');
+            +((_cc.exact||!_concHas(_cc))?'':' <span style="color:var(--text5)">(shares are a floor: measured from the '+_cc.n.toLocaleString()+' trades this run saved, so the true share can only be higher)</span>')+'</div>');
     const _distViewRail=(key,cur,opts,lbl)=>{
       const on=opts.filter(o=>o[0]===cur)[0]||opts[0]||['',''];
       const tip=(o)=>String(o[2]||('show '+String(o[1]).replace(/<[^>]*>/g,''))).replace(/"/g,'&quot;');
@@ -41988,7 +41993,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       const _lbOk=!!(d.best_params&&typeof d.best_params==='object'&&Object.keys(d.best_params).length&&!d.book);
       const _lbQ=!!(window._lbQueued&&window._lbQueued[String(d.id)]);
       return '<span style="'+_actTray+'">'
-        +'<button id="det-note" data-note-id="'+d.id+'" data-note-val="'+_noteEsc+'" title="'+(_hasNote?_noteEsc:'add a note')+'" style="'+_actChip(_hasNote,'var(--green)')+'">&#9998;</button>'
+        +'<button id="det-note" data-note-id="'+d.id+'" data-note-val="'+_noteEsc+'" title="'+(_hasNote?runText(_noteEsc):'add a note')+'" style="'+_actChip(_hasNote,'var(--green)')+'">&#9998;</button>'
         +'<select id="det-relabel" data-relabel-id="'+d.id+'" title="re-label strategy" style="'+_actChip(false,'var(--blue)')+';-webkit-appearance:none;-moz-appearance:none;appearance:none;text-align:center;text-align-last:center"><option value="">&#8801;</option>'+(metaStrats||[]).map(s=>'<option value="'+s.file+'">'+stratInfo(s.file).label+'</option>').join('')+'</select>'
         +'<button id="det-arch" data-arch-id="'+d.id+'" title="'+(d.archived?'un-archive - show this run in Past Runs again':'archive - hide this run from Past Runs (keeps the data, reversible)')+'" style="'+_actChip(!!d.archived,'var(--yellow)')+'">&#9707;</button>'
         +(_lbOk?('<button id="det-lockbox" data-lb-id="'+d.id+'" title="'+(_lbQ?'lockbox test queued for this run - it shows in the queue dials at the top':'test this run winner once on the lockbox - one backtest of its best config from your holdout date to the end of the data')+'" style="'+_actChip(_lbQ,'var(--purple)')+'">'
@@ -42336,7 +42341,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       //   the profit, which is worth seeing whatever colour it earns. Concentration is
       //   not a pass/fail gate, it is a standing fact about the strategy.
       if(_cc){const _ccc=_cc.st==='bad'?'var(--red)':_cc.st==='warn'?'var(--yellow)':_cc.st==='ok'?'var(--green)':'var(--text4)';
-        _chips.unshift({k:'conc',ic:'&#9878;',nm:'CONCENTRATION',q:'do a few trades carry the net?',st:_cc.st,cc:_ccc,chip:(_cc.half?('half the profit came from '+_cc.half+' of '+_cc.halfOf.toLocaleString()+' trades'):((_cc.bound?'\u2265':'')+'top-5 '+Math.round(_cc.s5*100)+'% of net')),
+        _chips.unshift({k:'conc',ic:'&#9878;',nm:'CONCENTRATION',q:'do a few trades carry the net?',st:_cc.st,cc:_ccc,chip:(_cc.half?('half the profit came from '+_cc.half+' of '+_cc.halfOf.toLocaleString()+' trades'):(_concHas(_cc)?((_cc.bound?'\u2265':'')+'top-5 '+Math.round(_cc.s5*100)+'% of net'):'no net profit')),
           html:'<div class="lbl" style="margin:12px 0 2px" title="How much of the net a handful of trades carry. warn = over 50% of net in 5 trades or over 25% in one; bad = the net goes negative without the top 5 (the strategy IS those trades). Open 2B SCATTER to see which trades they are.">&#9878; PROFIT CONCENTRATION - do a few trades carry the net?'
           +_distViewRail('concAx',(String(APREF.concAx||'')==='even'?'even':'full'),
               [['full','FIT CURVE','the axis follows the curve, so you can see how far the winners get and how much the losers give back - the evenly-spread line lies flat because the two axes cover different ranges'],
@@ -49721,7 +49726,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             +'\n'+(w?('Data window '+w.f+' to '+w.t+', '+w.src.replace(/^[a-z]/,c=>c)+'.')
                     :'No data window recorded, so there is no way to tell what stretch of history these figures cover.');
           const lv=_reLiveV(rw);
-          if(lv!=='none')s2+='\n'+((rw&&rw.liveWhy)||_reLiveTip[lv]);
+          if(lv!=='none')s2+='\n'+(runText(rw&&rw.liveWhy)||_reLiveTip[lv]);
           return s2;};
         const _reMoneyF={is:1,wf:1,lb:1,tot:1,dd:1};
         const _reFldNm={is:'In-sample',wf:'Walk-forward profit',lb:'Lockbox',tot:'Total profit',dd:'Worst drawdown',pf:'Profit factor',pdd:'MAR',trd:'Trades',ppt:'Total profit per trade'};
@@ -51060,7 +51065,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           let s='',lt='';
           if(v==='crown'||v==='both')s+=_rePill('CROWN','var(--blue)');
           if(v==='paper'||v==='both'){const ly=_reLayerV(rw);s+=_rePill((ly==='both')?'PAPER+NT':(ly==='nt')?'NT ONLY':'PAPER','var(--green)');lt=_reLayerTip[ly];}
-          return '<span title="'+_reEsc(((rw&&rw.liveWhy)||_reLiveTip[v])+lt)+'" style="cursor:help;white-space:nowrap;margin-left:5px">'+s+'</span>';};
+          return '<span title="'+_reEsc((runText(rw&&rw.liveWhy)||_reLiveTip[v])+lt)+'" style="cursor:help;white-space:nowrap;margin-left:5px">'+s+'</span>';};
         // the run chip beside the name: the run number a row was persisted as, readable without
         //   scrolling to the RUN column (which sits off-screen in the pooled view). Shown in ONE
         //   TABLE view and whenever SPLIT BY RUN is on. Click opens the run report, as the row does.
@@ -54602,7 +54607,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           if(!out.length)return '';
           out.sort((a,b)=>(a.fam<b.fam?-1:a.fam>b.fam?1:a.r.n-b.r.n));
           return '<div style="font-size:9px;color:var(--text4);line-height:1.9;margin:8px 0 0;max-width:960px"><span class="lbl" style="font-size:8px;letter-spacing:1.2px;color:var(--text5)">ALSO IN PAPER, ON THEIR OWN ROWS</span> <span style="color:var(--text5)">\u00b7 pointers, not copies: the PAPER pill on each row is the single statement that it is running</span><br>'
-            +out.map(o=>'<span'+(o.run?(' data-rank-run="'+o.run+'"'):'')+' title="'+_reEsc(_famText(o.r.name)+' - researched in: '+window.studyName(o.st.title)+'. '+((o.r.liveWhy)||_reLiveTip[_reLiveV(o.r)])+_reLayerTip[_reLayerV(o.r)]+(o.run?(' Click to open run #'+runShown(o.run)+'.'):''))+'" style="display:inline-block;margin:0 10px 3px 0;'+(o.run?'cursor:pointer':'')+'"><b style="color:'+(_reTone[o.r.tone]||'var(--text4)')+'">'+o.r.n+'</b> <b style="color:var(--text)">'+_reEsc(_famText(o.r.name))+'</b> <span style="color:var(--text5)">'+_reEsc(_famText(o.fam))+'</span>'+(o.run?_reRunChip(o.r):'')+_reLiveInline(o.r)+'</span>').join('')+'</div>';};
+            +out.map(o=>'<span'+(o.run?(' data-rank-run="'+o.run+'"'):'')+' title="'+_reEsc(_famText(o.r.name)+' - researched in: '+window.studyName(o.st.title)+'. '+(runText(o.r.liveWhy)||_reLiveTip[_reLiveV(o.r)])+_reLayerTip[_reLayerV(o.r)]+(o.run?(' Click to open run #'+runShown(o.run)+'.'):''))+'" style="display:inline-block;margin:0 10px 3px 0;'+(o.run?'cursor:pointer':'')+'"><b style="color:'+(_reTone[o.r.tone]||'var(--text4)')+'">'+o.r.n+'</b> <b style="color:var(--text)">'+_reEsc(_famText(o.r.name))+'</b> <span style="color:var(--text5)">'+_reEsc(_famText(o.fam))+'</span>'+(o.run?_reRunChip(o.r):'')+_reLiveInline(o.r)+'</span>').join('')+'</div>';};
         // ONE TABLE: every surviving row from every study, pooled, ranked together, ordered by
         //   ORDER, split by SPLIT BY RUN, each row tagged with its study. Left on AUTO it turns
         //   itself on while a strategy is picked - that is the "show me everything for ORB"

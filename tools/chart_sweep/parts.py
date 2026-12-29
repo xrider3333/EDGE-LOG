@@ -33,7 +33,9 @@ class Tab:
         s.dir=tempfile.mkdtemp(prefix='chartsweep_');s.p=subprocess.Popen([exe,'--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--remote-debugging-port=0','--user-data-dir='+s.dir,'--window-size=%d,%d'%(w,h),'--disable-background-timer-throttling','--disable-renderer-backgrounding','--js-flags=--max-old-space-size=1500','about:blank'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         f=os.path.join(s.dir,'DevToolsActivePort')
         for _ in range(300):
-            if os.path.exists(f) and open(f).read().strip():break
+            try:
+                if os.path.exists(f) and open(f).read().strip():break
+            except PermissionError:pass   # Chrome still writes it
             time.sleep(.2)
         port=open(f).read().split()[0];L=json.load(urllib.request.urlopen('http://127.0.0.1:%s/json/list'%port,timeout=20))
         s.ws=connect(next(x for x in L if x['type']=='page')['webSocketDebuggerUrl'],max_size=None,open_timeout=30);s.n=0
