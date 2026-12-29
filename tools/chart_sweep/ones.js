@@ -11,7 +11,11 @@ T.oneS=async function(cfg){const E=T.E;cfg=cfg||{};const o={bad:[],skip:[],n:0};
   const idle=async ms=>{const t0=Date.now();await T.wait(500);while(Date.now()-t0<(ms||30000)){const p=P();if(!p.busy&&!p.rtT&&!p.jumpD)return Date.now()-t0;await T.wait(150);}return 'STUCK';};
   const mid=()=>{try{const B=P().bars,lr=P().lr;const b=B[Math.max(0,Math.min(B.length-1,Math.round((lr.from+lr.to)/2)))];return new Date(b.time*1000).toISOString().slice(0,16).replace('T',' ');}catch(e){return 'none';}};
   const near=(a,b,min)=>Math.abs(Date.parse(a.replace(' ','T')+'Z')-Date.parse(b.replace(' ','T')+'Z'))<=min*60000;
-  const sw=async on=>{try{return await fetch('/cmd/sweep_1s',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({on:on})}).then(r=>r.json());}catch(e){return {ok:false};}};
+  // the stand-in's day must be one the page looks at when it searches backwards from today (0, 1, 2, 3, 5, 8 weekdays) and one the 10s file holds whole
+  // (its fixed 23 December fell between two steps on the 29th): the newest such day; the server moves its file to it
+  let want=null;for(const off of [0,1,2,3,5,8]){const d=E('brBack')(E('etToday')(),off);let ok=true;for(const i of ['NQ','ES']){let r=null;try{r=await window._runCmd('get_bars',{instrument:i,timeframe:'10s',session:'eth',entry_time:d+' 12:00',exit_time:null,pad_sessions:0},60000);}catch(e){}const B=(r&&r.bars)||[];if(B.length<4000||!B.some(b=>String(b.t).slice(11,16)==='10:15')||!B.some(b=>String(b.t).slice(11,16)==='11:00'))ok=false;}if(ok){want=d;break;}}
+  if(!want&&!cfg.day1s){o.bad.push('no whole 10s day among the days the page looks at: nothing tested');return o;}
+  const sw=async on=>{try{return await fetch('/cmd/sweep_1s',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({on:on,day:want})}).then(r=>r.json());}catch(e){return {ok:false};}};
   const ck=(ok,what)=>{o.n++;if(!ok)bad(what+' ['+P().sym+' '+P().tf+(P().tfWas?' (for '+P().tfWas+')':'')+' n='+(P().bars||[]).length+' mid='+mid()+' msg="'+msg().slice(0,90)+'"]');};
   const tf=async(t,ms)=>{E('mcSetTf')(t);return await idle(ms);};
   const go=async(sym,t,bar,ms)=>{const pr=E('cnGo')(null,{sym:sym,tf:t,barNy:bar});await T.wait(600);const r=await idle(ms||30000);try{await Promise.race([pr,T.wait(8000)]);}catch(e){}await T.wait(900);const r2=await idle(20000);return r==='STUCK'||r2==='STUCK'?'STUCK':r;};

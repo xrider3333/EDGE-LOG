@@ -15,6 +15,19 @@ import augur_engine.data as D
 D.UPLOADS = P.UPLOADS; D.DB_PATH = P.DB_PATH
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 LOCK = threading.Lock()
+def redate(src, day):
+    """the stand-in 1s files moved to another day, in their own folder beside them (the clock time of each row stays)"""
+    import datetime as dt, re
+    if not re.fullmatch(r"\d{4}-\d\d-\d\d", day): raise ValueError("day")
+    out = src + "_" + day
+    for f in ("NQ_1s.csv", "ES_1s.csv"):
+        g = os.path.join(out, f)
+        if os.path.exists(g): continue
+        os.makedirs(out, exist_ok=True); L = open(os.path.join(src, f)).read().split("\n")
+        d0 = dt.datetime.fromtimestamp(int(L[1].split(",")[0]) - 5 * 3600, dt.timezone.utc).date(); s = (dt.date.fromisoformat(day) - d0).days * 86400
+        with open(g + ".tmp", "w", newline="") as h: h.write("\n".join([L[0]] + [str(int(x.split(",", 1)[0]) + s) + "," + x.split(",", 1)[1] if x.strip() else x for x in L[1:]]))
+        os.replace(g + ".tmp", g)
+    return out
 class H(SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
     def end_headers(self):
@@ -42,7 +55,9 @@ class H(SimpleHTTPRequestHandler):
                 import api.bars as _b
                 _d = os.path.dirname(os.path.abspath(__file__))
                 _b.RAW_1S_DIR = "C:/EdgeLog/ohlc_addon" if body.get("real") else os.path.join(_d, "raw1s" if body.get("on") else "raw1s_none")   # real: the live capture, read only
-                _day = None
+                _day = None; _want = body.get("day")
+                if _want and body.get("on") and not body.get("real"):
+                    _b.RAW_1S_DIR = redate(_b.RAW_1S_DIR, _want)
                 if body.get("on") and not body.get("real"):
                     import datetime as _dt
                     with open(os.path.join(_b.RAW_1S_DIR, "NQ_1s.csv")) as _f:

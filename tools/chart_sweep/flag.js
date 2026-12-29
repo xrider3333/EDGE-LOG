@@ -24,6 +24,8 @@ T.proof=async function(pi,set,was,nv){for(let t=0;t<3;t++){await set(was);const 
   await set(nv);const p1=await T.still(pi);if(!p1)continue;if(T.diff(p0,p1).indexOf('cv')<0)return false;await set(was);const p2=await T.still(pi);if(p2&&!T.diff(p0,p2).length){await set(nv);return true;}}return null;};
 T.flagInd=async function(pi,k,key,ty,opt){opt=opt||{};const P=()=>E('MC.P')[pi];const out={flag:k+'.'+key+'('+ty+')',pane:T.st().panes[pi]};const e0=window._errs.length;
   if(!E('MC.cfg.ind')[k]){E('mcInd')(k);await T.wait(700);}
+  // the opening range is a box from 09:30 to 16:00 at one price: a 10s chart of the afternoon does not hold it, so look at its start
+  if(k==='orb'&&opt.at==null){const L=P().orbs||[];if(L.length)opt=Object.assign({},opt,{at:Math.max(46,L[L.length-1].i0+20)});}
   const first=opt.first||{from:P().lr.from,to:P().lr.to};
   // a line's colour / width show only while the line is on
   let onKey=null,onWas=null;if(/[CW]$/.test(key)&&(ty==='col'||ty==='alpha'||ty==='w')){const oe=await ctl(pi,k,key.slice(0,-1)+'On','chk');if(oe){onKey=key.slice(0,-1)+'On';onWas=oe.checked;if(!onWas)await put(pi,k,onKey,'chk',true);}}
