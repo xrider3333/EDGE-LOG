@@ -227,3 +227,21 @@ def test_book_parts_get_both_readings_under_their_own_basis():
     assert one["ev_r"] == t["ev_r"] and one["avg_loss"] == 60 and two["dd5_usd"] == 90 and "sharpe" not in one
     assert one["sharpe_daily"] == pytest.approx(c.mean() / c.std(ddof=0) * (30 / (29 / 365.25)) ** 0.5, abs=1e-6) != two["sharpe_daily"]
     assert BK._axis_figures([], [], D("2024-01-02"), D("2024-01-31"))[0]["sharpe_daily"] is None
+
+
+def test_a_corrected_line_goes_to_the_old_document_and_not_beside_it(tmp_path):
+    """Board 414: a test run again with honest fills keeps its row, also when a file is sent again from scratch."""
+    old, new = old_line(ts="2026-10-08 09:00"), old_line(ts="2026-10-08 09:00", roc30k=14.1, note="run again")
+    ids = [RS.doc_id_for(RS.content_hash(RS.validate(dict(x)))) for x in (old, new)]
+    assert ids[0] != ids[1]
+    f, pairs = tmp_path / "a_202610.jsonl", tmp_path / RS.REPLACED_NAME
+    f.write_text(json.dumps(new) + "\n", encoding="utf-8")
+    assert [x.doc_id for x in RS.plan_file(str(f), {}, {}).items] == [ids[1]]
+    pairs.write_text(json.dumps({ids[1]: ids[0]}), encoding="utf-8")
+    it = RS.plan_file(str(f), {}, {}).items[0]
+    assert it.doc_id == ids[0] and it.doc["roc30k"] == 14.1
+    assert RS.plan_file(str(f), {ids[0]: it.digest}, {}).already == 1
+    for bad in ("{", "[]", json.dumps({ids[1]: "x"})):
+        pairs.write_text(bad, encoding="utf-8")
+        with pytest.raises(RS.ToolError):
+            RS.plan_file(str(f), {}, {})

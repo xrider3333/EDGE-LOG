@@ -144,6 +144,7 @@ COLLECTION = "research_runs"          # users/{uid}/research_runs - the web app 
 SCHEMA_V = 2                          # the newest; schema 1 lines keep their field set, their hash and their id
 SCHEMA_1_UNTIL = "2026-12-30"         # a schema 1 line stamped on or after this day is a NEW record without the board 408 fields
 MARKER_NAME = ".run_records_sync.json"
+REPLACED_NAME = "replaced_ids.json"    # {id of the corrected line: id of the document it corrects}, see replaced_ids()
 REFUSED_LOG = "refused.log"           # tools/run_record.py writes the same file
 MARKER_RETRIES = 12                   # module level so a test can turn the Windows retry loop down to nothing
 MARKER_SLEEP = 0.05
@@ -792,6 +793,27 @@ def doc_id_for(digest):
     return DOC_ID_PREFIX + digest[:DOC_ID_HEX]
 
 
+def replaced_ids(folder):
+    """{id of a corrected line: id of the document it corrects}, from <folder>/replaced_ids.json (board 414).
+
+    The id is the content's hash, so a line whose figures were put right would open a SECOND row beside the one it
+    corrects. A pair in this file sends it to the old document instead. A file that is there and cannot be read stops
+    the pass: going on without it would put every corrected test on the board twice."""
+    path = os.path.join(folder, REPLACED_NAME)
+    if not os.path.exists(path):
+        return {}
+    try:
+        with open(path, encoding="utf-8") as f:
+            pairs = json.load(f)
+    except (OSError, ValueError) as e:
+        raise ToolError("%s could not be read (%s) - nothing is sent, or corrected tests would appear twice" % (path, e))
+    good = re.compile(r"^%s[0-9a-f]{%d}$" % (DOC_ID_PREFIX, DOC_ID_HEX))
+    if (not isinstance(pairs, dict) or len(set(pairs.values())) != len(pairs)
+            or not all(isinstance(x, str) and good.match(x) for kv in pairs.items() for x in kv)):
+        raise ToolError("%s is not a list of id pairs, each old id once - nothing is sent" % path)
+    return pairs
+
+
 def payload(rec, src_file, now=None):
     """The Firestore document: the record, plus the three fields the SYNC owns.
 
@@ -1015,6 +1037,7 @@ def plan_file(path, known, seen, now=None):
     again after a restart - is ONE document, so the repeat is reported and sent once."""
     rep = FileReport(path)
     rows, unterminated = read_lines(path)
+    replaced = replaced_ids(os.path.dirname(os.path.abspath(path)))
     rep.lines = len(rows)
     last_no = rows[-1][0] if rows else None
     for n, text in rows:
@@ -1030,6 +1053,7 @@ def plan_file(path, known, seen, now=None):
             rec = validate(raw)
             digest = content_hash(rec)
             doc_id = doc_id_for(digest)
+            doc_id = replaced.get(doc_id, doc_id)
             doc = payload(rec, path, now)
             size = check_size(doc)
             for k in SIDE:                  # both files stay on disk; they must be there and unchanged
