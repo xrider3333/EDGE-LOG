@@ -114,3 +114,22 @@ def test_prepare_wraps_once():
     a, b = ml_keel.keel_features, ml_keel._predict_z
     leg_memo.prepare([cs.CROWN_LEGS["NOISE_382"]["strategy"]], log=print)
     assert (ml_keel.keel_features, ml_keel._predict_z) == (a, b) and a._leg_memo and b._leg_memo
+
+
+def test_fixed_tilts_from_one_column_equal_the_full_table():
+    """board 203 (12-28): the sizing reads sq60_on alone; built on its own it must be the table's."""
+    leg_memo.prepare([], log=print)
+    f = ml_keel.fixed_tilt_sizes_v12
+    assert f._leg_memo and f.__wrapped__ is not f
+    df, ones = _tape(), 0
+    for n in (len(df), len(df) - 31, len(df) - 60):
+        now = css._effective_now_for_bar(int(df["time"].iloc[n - 1]) + 300, 1)
+        a = cs.closed_arrays(df.iloc[:n].reset_index(drop=True), now, "5m",
+                             cs.leg_warmup_sessions(cs.CROWN_LEGS["NOISE_555"]))
+        bars = np.arange(len(a["close"]))
+        want = f.__wrapped__(a, bars)
+        with leg_memo.shared_pass():
+            got = f(a, bars)
+        assert np.array_equal(np.asarray(want), np.asarray(got), equal_nan=True)
+        ones += len(set(np.asarray(want).tolist())) > 1
+    assert ones, "the tape must reach both sizes"
