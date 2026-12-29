@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 import nt_stranded_guard as G   # noqa: E402
 
 PHX = G.PHX
+REAL_TO_CLOSE, REAL_PHONE_ENV = G._to_close, G._phone_env
 
 
 @pytest.fixture(autouse=True)
@@ -608,7 +609,7 @@ def _last(pos=(NP,), strat=(), orders=(NS,), saved=SAVED, price=27200.0, age=5, 
     st, out = dict(state or {}), []
     at = lambda v, t: v(t) if callable(v) else v
     for t in range(start, stop, 20):
-        a, st = G.noise_close(list(at(pos, t)), list(at(strat, t)), at(orders, t) if at(orders, t) is None else list(at(orders, t)),
+        a, st = G.noise_close(list(at(pos, t)), at(strat, t) if at(strat, t) is None else list(at(strat, t)), at(orders, t) if at(orders, t) is None else list(at(orders, t)),
                               at(saved, t), at(price, t), at(age, t), base + dt.timedelta(seconds=t), st, 1000.0 + t)
         out += [(t,) + x for x in a]
     return [x[0] for x in out if x[1] == "noise_close"], [x for x in out if x[1] == "push"]
@@ -721,6 +722,48 @@ def test_a_sale_that_is_still_on_its_way_is_never_followed_by_a_second(monkeypat
         st = {}
         G.send_noise_close(NP, st, 5.0)
         assert len(sent) == 1 and st[k]["n"] == n and len([t for t in told if "LOOK" in t]) == look, state
+
+
+def test_the_disk_says_no_other_sale_while_one_is_out_and_the_clock_is_read_again(monkeypatch, tmp_path):
+    import types
+    k, on_disk = "noisesold|" + G.key_of(NP), []
+    def post():
+        on_disk.append(G._load()[k]["n"])
+        return {"ok": False, "filled": [], "rejected": ["MNQ 03-27: close Rejected - stop kept"], "not_flat_after": []}
+    told, sent = _send(monkeypatch, tmp_path, _bridge(after=(NP,), orders_after=(NS,)), post)
+    st = {}
+    G.send_noise_close(NP, st, 5.0)
+    assert on_disk == [G.NOISE_TRIES] and st[k]["n"] == 1
+    # a strategies list that cannot be read after the sale: not "SOLD"
+    told, sent = _send(monkeypatch, tmp_path, _bridge(strat_after=None), lambda: {"ok": True, "filled": ["MNQ 03-27"]})
+    G.send_noise_close(NP, {}, 5.0)
+    assert len(told) == 1 and "LOOK" in told[0]
+    # the real clock, read at the sale and not at the start of the pass
+    real = REAL_TO_CLOSE
+    for sec, want in ((0, 1), (55, 1), (59, 0)):
+        told, sent = _send(monkeypatch, tmp_path, _bridge(), lambda: {"ok": True, "filled": ["MNQ 03-27"]})
+        monkeypatch.setattr(G, "_to_close", real)
+        now = types.SimpleNamespace(now=lambda tz=None: LAST.replace(second=sec, tzinfo=PHX))
+        monkeypatch.setattr(G, "dt", types.SimpleNamespace(datetime=now, timedelta=dt.timedelta))
+        G.send_noise_close(NP, {}, 5.0)
+        assert len(sent) == want, sec
+
+
+def test_only_ninjatraders_own_simulator(monkeypatch):
+    monkeypatch.setattr(G, "LOCAL_SIM", False)
+    sold, notes = _last()
+    assert sold == [] and len(notes) == 1 and "own simulator" in notes[0][3]
+
+
+def test_the_phone_address_is_loaded_for_a_note(monkeypatch, tmp_path):
+    from tools import nt_readiness
+    f = tmp_path / "ntfy.env"
+    f.write_text("NTFY_TOPIC=only-a-test\n")
+    monkeypatch.setattr(nt_readiness, "NTFY_ENV_PATH", str(f))
+    monkeypatch.setenv("NTFY_TOPIC", "x")                               # so that it is put back afterwards
+    monkeypatch.delenv("NTFY_TOPIC")
+    REAL_PHONE_ENV()
+    assert os.environ.get("NTFY_TOPIC") == "only-a-test"
 
 
 def test_a_note_goes_to_phone_and_inbox_and_a_failed_one_is_a_log_line(monkeypatch, capsys):

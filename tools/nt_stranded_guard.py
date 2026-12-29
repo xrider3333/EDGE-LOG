@@ -515,7 +515,8 @@ def noise_close(positions, strategies, orders, saved, price, price_age, now_mst,
 
 def noise_keep(state, now):
     """The count of sales and the note already sent, for twelve hours."""
-    return {k: v for k, v in state.items() if k.startswith(("noisesold|", "noisekept|", "noiseerr|")) and now - v.get("at", 0) < 43200}
+    return {k: v for k, v in state.items() if k.startswith(("noisesold|", "noisekept|", "noiseerr|"))
+            and now - (v.get("at") or now) < 43200}
 
 
 def _phone_env():
@@ -567,7 +568,10 @@ def send_noise_close(p, new, now):
     """Counts, looks at everything once more, sells, looks again. The bridge sells first and takes the stop away only after
     the fill, then closes a trade that turned round in between (EdgeLogBridge.cs, Flatten)."""
     k, was = "noisesold|" + key_of(p), dict(new.get("noisesold|" + key_of(p)) or {})
-    new[k] = {"n": was.get("n", 0) + 1, "at": now}
+    off = new.get("noiseoff|" + key_of(p)) or {}
+    # the disk says "no other sale" while this one is out: a pass that dies here is not followed by a second one.
+    # Only a refusal that is over (below) gives the second try back.
+    new[k] = {"n": NOISE_TRIES, "at": now}
     if not _save(new):                          # not on disk = no limit
         print("  -> not sent: the count of tries could not be saved")
         return
@@ -591,32 +595,33 @@ def send_noise_close(p, new, now):
             new[k] = was
         else:
             new.pop(k)
-        if "noiseoff|" + key_of(p) in new:
-            new["noiseoff|" + key_of(p)]["why"] = why
+        off["why"] = why
         return
+    off["why"] = "a sale was sent and NinjaTrader did not fill it"
     what = f"{str(p.get('side')).lower()} {p.get('qty')} {root_of(p.get('instrument'))} @ {p.get('avg_price')}"
     try:
         res = _post(f"/flatten?account={DEMO}")
     except Exception as e:                      # it may still fill: a second sale could turn the trade round
-        new[k]["n"] = NOISE_TRIES
         _tell(f"NT paper {DEMO}: sale of NOISE's trade UNCLEAR", f"{what}: the bridge gave no answer ({type(e).__name__}). "
               f"This rule sends no other sale. Look in NinjaTrader.")
         return
     print(f"  -> {res}")
     try:
         left = [q for q in _get("/positions").get("positions") or [] if q.get("account") == DEMO and q.get("qty")]
-        orders, back = read_orders(_get("/orders")), noise_rows(_strategies())
+        orders, listed = read_orders(_get("/orders")), _strategies()
+        back = None if listed is None else noise_rows(listed)
         rest = None if orders is None else [o for o in orders if o.get("account") == DEMO and o.get("instrument") == p.get("instrument")]
     except Exception:
         left = rest = back = None
-    seen = left is not None and rest is not None
+    seen = left is not None and rest is not None and back is not None
     if seen and res.get("ok") and not left and not rest and not back:
         _tell(f"NT paper {DEMO}: NOISE's trade SOLD at the close", f"{what}. NOISE was not running, so the guard sold it in "
               f"the last minute. The account is flat.")
         return
     if seen and ended_refusal(res) and [key_of(q) for q in left] == [key_of(p)] and len(rest) == 1 and has_working_stop(p, rest) and not back:
-        return                                  # refused for good, trade and stop as before: one more try, then the note
-    new[k]["n"] = NOISE_TRIES                   # half sold, turned round, still on its way, or not to be seen: a person
+        new[k]["n"] = was.get("n", 0) + 1        # refused for good, trade and stop as before: one more try, then the note
+        return
+    # half sold, turned round, still on its way, or not to be seen: a person
     _tell(f"NT paper {DEMO}: sale of NOISE's trade - LOOK", f"{what}: " + ("NOISE came back during the sale. " if back else "") +
           f"the account is not surely flat. Bridge said: {res}. This rule sends no other sale.")
 
@@ -759,7 +764,7 @@ def run_once(whatif=False):
     if any(a[0] == "noise_close" for a in more):    # one close a pass; the minute is short: before the notes
         acts = acts if any(a[0] == "flatten" for a in acts) else more + acts
     else:
-        acts += more
+        acts = sorted(acts, key=lambda a: a[0] == "push") + more    # a close before the notes: each note can take 8 seconds
     for a in acts:
         if a[0] == "push":
             print(f"PUSH {a[1]} - {a[2]}")
