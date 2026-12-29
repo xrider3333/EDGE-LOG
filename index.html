@@ -51102,13 +51102,15 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //    ringed, which is what the line under the chart already explains.
         //    NO LOG SCALE, and the hover says why instead of leaving it a silent omission: these
         //    axes carry negative numbers and a log scale cannot place one at all.
+        // with one stage ticked the far dots are mostly tests with a handful of trades there, close enough together to miss the 6 (profit factor 0 to 18 over a middle of 0.3 to 7): the trim starts at 2 (board 422)
+        const _reTrimAt=(_reSegsEff.length===1)?2:6;
         const _reZoomWould=(pts,k)=>{
           const vs=pts.map(p=>p[k]).filter(v=>v!=null&&isFinite(v)).sort((a,b)=>a-b);
           if(vs.length<8)return 0;
           const t=Math.max(1,Math.ceil(vs.length*0.02));
           const b0=vs[t],b1=vs[vs.length-1-t];
           let lo=vs[0],hi=vs[vs.length-1];
-          if(!(b1>b0&&(hi-lo)>6*(b1-b0)))return 0;
+          if(!(b1>b0&&(hi-lo)>_reTrimAt*(b1-b0)))return 0;
           lo=b0;hi=b1;
           if(!_reRel){lo=Math.min(lo,0);hi=Math.max(hi,0);}
           const pd=(hi-lo)*0.07,e0=lo-pd,e1=hi+pd;
@@ -52200,7 +52202,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 //   and it is the one a reader can check by counting dots.
                 const t=Math.max(1,Math.ceil(vs.length*0.02));
                 const b0=vs[t],b1=vs[vs.length-1-t];
-                if(b1>b0&&(hi-lo)>6*(b1-b0)){lo=b0;hi=b1;}}
+                if(b1>b0&&(hi-lo)>_reTrimAt*(b1-b0)){lo=b0;hi=b1;}}
               // ABSOLUTE axes always reach zero (owner: "show the zero line for the x/y axis").
               //   CHAMPION re-centres on the champion, whose zero is the crosshair below.
               if(!_reRel){lo=Math.min(lo,0);hi=Math.max(hi,0);}
