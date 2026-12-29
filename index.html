@@ -25072,15 +25072,17 @@ window.cmpOvlMount=function(hostId){
   //   height is no longer hard-wired at 300 — the caller parks a saved height on window._cmpOvlH
   //   and the drag handle under the chart writes to it, exactly like the section-1 handle rows.
   const CH=Math.max(170,Math.min(900,Math.round(+window._cmpOvlH||300)));
+  // board 423: on the RUNBOARD the names stand below the chart, in as many columns as fit; elsewhere the box stays on the plot
+  const _below=!!window._cmpOvl1A;
   host.innerHTML='<svg class="cmpovl-svg" style="display:block;width:100%;height:'+CH+'px"></svg>'
-    +'<div class="cmpovl-key" style="position:absolute;top:8px;left:8px;background:color-mix(in srgb,var(--bg1) 82%,transparent);border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:9px;line-height:1.75;pointer-events:auto;z-index:2"></div>'
+    +'<div class="cmpovl-key" style="'+(_below?'display:grid;column-gap:14px;margin-top:6px;cursor:default':'position:absolute;top:8px;left:8px;background:color-mix(in srgb,var(--bg1) 82%,transparent);z-index:2')+';border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:9px;line-height:1.75;pointer-events:auto"></div>'
     +'<div class="cmpovl-read" style="position:absolute;top:8px;right:8px;text-align:right;background:color-mix(in srgb,var(--bg1) 82%,transparent);border:1px solid var(--border);border-radius:6px;padding:3px 7px;font-size:7.5px;line-height:1.6;pointer-events:none;z-index:2;display:none"></div>'
     +'<div class="cmpovl-vln" style="position:absolute;top:0;width:0;border-left:1px dashed var(--text4);opacity:.7;pointer-events:none;display:none"></div>'
     +'<div class="cmpovl-xchip" style="position:absolute;pointer-events:none;display:none;background:var(--text2);color:var(--bg1);font-size:9px;font-weight:700;padding:2px 6px;border-radius:5px;transform:translateX(-50%);z-index:2"></div>'
     +'<div class="cmpovl-ychip" style="position:absolute;pointer-events:none;display:none;background:var(--text2);color:var(--bg1);font-size:9px;font-weight:700;padding:2px 6px;border-radius:5px;transform:translateY(-50%);z-index:2"></div>'
     // v71.25: the hint used to sit permanently ON the date-axis row. It now fades in only while
     //   the cursor is over the chart, so the axis reads clean.
-    +'<div class="cmpovl-hint" style="position:absolute;bottom:3px;right:8px;font-size:7.5px;color:var(--text5);pointer-events:none;z-index:3;opacity:0;transition:opacity .12s;background:color-mix(in srgb,var(--bg1) 88%,transparent);border-radius:4px;padding:0 4px">wheel zoom · drag pan · dbl-click reset · ⛶ '+((ALL.length&&ALL.every(sr=>sr.wfoCurve))?'':'trades + ')+'more</div>';
+    +'<div class="cmpovl-hint" style="position:absolute;'+(_below?('top:'+(CH-15)+'px'):'bottom:3px')+';right:8px;font-size:7.5px;color:var(--text5);pointer-events:none;z-index:3;opacity:0;transition:opacity .12s;background:color-mix(in srgb,var(--bg1) 88%,transparent);border-radius:4px;padding:0 4px">wheel zoom · drag pan · dbl-click reset · ⛶ '+((ALL.length&&ALL.every(sr=>sr.wfoCurve))?'':'trades + ')+'more</div>';
   host.style.cursor='crosshair';
   {const _hint=host.querySelector('.cmpovl-hint');
    host.addEventListener('mouseenter',()=>{if(_hint)_hint.style.opacity='1';});
@@ -25131,6 +25133,8 @@ window.cmpOvlMount=function(hostId){
       ?('<div title="'+String(c.why).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')+'" style="white-space:nowrap;cursor:help;color:var(--text5)">#'+runShown(c.id)+(c.rbLink?_rbOpenGlyph(c.id):'')+' '+c.label+' · no walk-forward curve</div>')
       :('<div style="white-space:nowrap;color:var(--text5)">#'+runShown(c.id)+(c.rbLink?_rbOpenGlyph(c.id):'')+' '+c.label+' · no curve saved</div>')).join('');
 
+  // two columns when every name fits in full, else one; looked at again when the panel gets another width
+  if(_below){let w0=-1;const fit=()=>{const w=keyEl.clientWidth;if(!w||w===w0)return;w0=w;keyEl.style.gridTemplateColumns='auto auto';if(keyEl.scrollWidth>w)keyEl.style.gridTemplateColumns='auto';};fit();try{new ResizeObserver(fit).observe(keyEl);}catch(_e){}}
   // ── v71.24 (owner: "the funnel still doesnt look like a 1a funnel"): 1A MODE. The RUNBOARD
   //    sets window._cmpOvl1A before mounting, and the chart then wears the SAME visual language
   //    as 1A CHAMPION EQUITY in the run report:
@@ -25291,7 +25295,7 @@ window.cmpOvlMount=function(hostId){
     gl.addEventListener('mousedown',e=>{e.stopPropagation();});
     gl.addEventListener('dblclick',e=>{e.stopPropagation();});
     gl.addEventListener('click',e=>{e.stopPropagation();_rbOpenRun(gl.getAttribute('data-rbopen'),e);});});
-  host.addEventListener('wheel',e=>{
+  host.addEventListener('wheel',e=>{if(_below&&e.target.closest('.cmpovl-key'))return;   // over the names the page scrolls
     const st=svg._g;if(!st)return;const r=host.getBoundingClientRect();if(!(r.width>0))return;
     e.preventDefault();
     const sx=r.width/st.g.W,gx=(e.clientX-r.left)/sx;
@@ -25308,7 +25312,7 @@ window.cmpOvlMount=function(hostId){
     VS.va=drag.va-dx;VS.vb=drag.vb-dx;_clampView();render();
   };
   const _onUp=()=>{drag=null;host.style.cursor='crosshair';window.removeEventListener('mousemove',_onMove);window.removeEventListener('mouseup',_onUp);};
-  host.addEventListener('mousedown',e=>{
+  host.addEventListener('mousedown',e=>{if(_below&&e.target.closest('.cmpovl-key'))return;
     const st=svg._g;if(!st)return;
     drag={x:e.clientX,va:VS.va,vb:VS.vb,st:st,moved:false};
     host.style.cursor='grabbing';
@@ -25324,7 +25328,7 @@ window.cmpOvlMount=function(hostId){
     VS.va=0;VS.vb=1;render();});
   host.addEventListener('mousemove',e=>{
     const st=svg._g;if(!st)return;
-    const r=host.getBoundingClientRect();if(!(r.width>0&&r.height>0))return;
+    const r=(_below?svg:host).getBoundingClientRect();if(!(r.width>0&&r.height>0))return;
     const sx=r.width/st.g.W,sy=r.height/st.g.H;
     const gx=(e.clientX-r.left)/sx,gy=(e.clientY-r.top)/sy;
     if(gx<st.g.pL||gx>st.g.pL+st.g.pw||gy<0||gy>st.g.ddB){
