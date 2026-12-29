@@ -15,7 +15,7 @@ SAME_NAME = {}
 
 # every file name goes through: the name on lists and tags (label, without the family number), its parts, and the plain name of COMPARE
 _RUN = r'''
-globalThis.window=globalThis;
+globalThis.window=globalThis;globalThis.document={addEventListener(){}};
 const store={};globalThis.localStorage={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v);}};
 globalThis.runHistory=[];globalThis.metaStrats=[];globalThis.APREF={};
 const INPUT=JSON.parse(require('fs').readFileSync(process.argv[2],'utf8'));
