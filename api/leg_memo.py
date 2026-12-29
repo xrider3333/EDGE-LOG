@@ -93,6 +93,27 @@ def _wrap_keel(fn):
     return keel_features
 
 
+def _wrap_fixed_tilts(fn):
+    """ml_keel.fixed_tilt_sizes_v12 without the ~30 other feature columns (12-28, board 203). It
+    reads ONE column of keel_features at the entry bars, sq60_on, which is _squeeze60 < 1 and
+    nothing else; the whole table was built twice per bar for it, about a sixth of the pass. The sizing
+    itself stays ml_keel's own code, handed that column through its `feats` argument.
+    tests/test_leg_memo.py compares the two at every bar of a tape."""
+    @functools.wraps(fn)
+    def fixed_tilt_sizes_v12(arrays, entry_bars, feats=None):
+        if feats is None and getattr(_LOCAL, "store", None) is not None:
+            try:
+                from augur_engine import ml_keel
+                sq = _through("squeeze60", [(k, arrays.get(k)) for k in _KEEL_FIELDS],
+                              lambda: ml_keel._squeeze60(arrays))
+                feats = ((np.asarray(sq) < 1.0).astype(float).reshape(-1, 1), ["sq60_on"])
+            except Exception:
+                feats = None
+        return fn(arrays, entry_bars, feats=feats)
+    fixed_tilt_sizes_v12._leg_memo = True
+    return fixed_tilt_sizes_v12
+
+
 def _wrap_walk(fn, tag):
     """`fn` (a walk, or the squeeze it is sized by) behind the pass's store, by its own inputs."""
     @functools.wraps(fn)                     # keeps inspect.signature (the wrappers read it)
@@ -177,6 +198,8 @@ def prepare(strategies, log=None):
                 ml_keel.keel_features = _wrap_keel(ml_keel.keel_features)
             if not getattr(ml_keel._predict_z, "_leg_memo", False):
                 ml_keel._predict_z = _wrap_predict_z(ml_keel._predict_z)
+            if not getattr(ml_keel.fixed_tilt_sizes_v12, "_leg_memo", False):
+                ml_keel.fixed_tilt_sizes_v12 = _wrap_fixed_tilts(ml_keel.fixed_tilt_sizes_v12)
             for s in strategies:
                 try:
                     walks, squeezes = _modules(load_strategy(s))
