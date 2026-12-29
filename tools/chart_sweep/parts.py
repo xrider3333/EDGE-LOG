@@ -5,7 +5,7 @@
 DIR/<part>.json = {part, step, sec, flags, errs, ok}; DIR/ALL.json last. No part runs longer than 290 s. Nothing is written outside DIR."""
 import sys,os,json,time,subprocess,tempfile,shutil,threading,queue,argparse,urllib.request,socket
 from websockets.sync.client import connect
-HERE=os.path.dirname(os.path.abspath(__file__))
+HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE);import see
 LIMIT=205   # seconds a part may run: one_chrome.py ends everything at 240
 MODS="set ctx persist ind draw ui ws nt cond sweep matrix lab flag ones live slow speed last hidden late exc keep minfail wander".split()
 def parts(walks=3,seed=0,skip=()):
@@ -105,7 +105,10 @@ def run(name,over,cfg,port,out):
             if d['saved']['diff'] or d['saved']['rail']!='same':d['flags']['after reload']=d['saved']['diff'] or [d['saved']['rail']]
     except Exception as e:d['errs']=(d.get('errs') or [])+['RUNNER %s: %s'%(type(e).__name__,str(e)[:300])]
     finally:
-        if t:t.close()
+        if t:
+            try:see.tab(t,os.path.join(out,'see'),name,d.get('version'))
+            except Exception as e:d['see']='nothing saved: '+str(e)[:120]
+            t.close()
     d['part']=name;d['t']=round(time.time()-T0);d['ok']=d['step']=='done' and not d['errs'] and not d['flags']
     json.dump(d,open(os.path.join(out,name+'.json'),'w',encoding='utf-8'),indent=1);print('%-6s %-5s %4d s %s %s %s'%(name,'CLEAN' if d['ok'] else 'FLAG',d['t'],d['step'],json.dumps(d['flags'])[:500],d['errs'][:3]),flush=True);return d
 def main():

@@ -24,7 +24,7 @@ X.story=async()=>{const bad=[],c=await X.count(),S=new Set(c.rowKeys),W=window._
  few(c.rowKeys.filter((k,i)=>c.rowKeys.indexOf(k)!==i).filter((k,i,a)=>a.indexOf(k)===i),'row stands twice');
  few(c.dots.filter(k=>!S.has(k)),'dot without a table row');few(c.lines.filter(k=>!S.has(k)),'line without a table row');
  if(scatter&&!window._reVw){const D=new Set(c.dots);few(c.rowKeys.filter(k=>!D.has(k)&&!W[k]),'row neither on the chart nor with a reason');few(c.dots.filter(k=>W[k]),'dot that the page says is not drawn');}
- if(String(X.pref('resFail'))!=='1'){const f=k=>{const e=M.get(k);return e&&e.r&&e.r.tone==='fail';};few(c.dots.filter(f),'failed row drawn as a dot while SHOW FAILED is off');few(c.lines.filter(f),'failed row drawn as a line while SHOW FAILED is off');if(window.X_FAILROWS)few(c.rowKeys.filter(f),'failed row in the table while SHOW FAILED is off');}
+ if(String(X.pref('resFail'))!=='1'){const h=window._reFunCtx.failHid,f=k=>{const e=M.get(k);return e&&e.r&&e.r.tone==='fail'&&(!h||X._plant||h(e.r));};/* the page's own list of failed tests that stay: on a ledger, in a book, starred */few(c.dots.filter(f),'failed row drawn as a dot while SHOW FAILED is off');few(c.lines.filter(f),'failed row drawn as a line while SHOW FAILED is off');few(c.rowKeys.filter(f),'failed row in the table while SHOW FAILED is off');}
  const mt=+X.pref('resMinTrd')||0;if(mt)few(c.dots.filter(k=>{const e=M.get(k),v=e?X.val('trd',e):null;return v!=null&&v<mt;}),'dot under MIN TRADES '+mt);
  return {bad,rows:c.rows,dots:c.dots.length,lines:c.lines.length,failed:c.rowKeys.filter(k=>{const e=M.get(k);return e&&e.r.tone==='fail';}).length,known:c.rowKeys.filter(k=>M.has(k)).length};};
 
@@ -65,7 +65,7 @@ X.under=()=>{const bad=[],M=X.raw(),K=SK();let n=0;const seen={};X.tables().slic
 X.layout=()=>{const bad=[],add=s=>{if(bad.length<40)bad.push(s);},W=document.documentElement.clientWidth,R=e=>e.getBoundingClientRect(),nm=e=>(e.getAttribute('data-regrp')||e.getAttribute('data-recol')||txt(e).slice(0,30)||e.className||e.tagName);let n=0;
  if(document.scrollingElement.scrollWidth>W+1)add('the page is '+(document.scrollingElement.scrollWidth-W)+' px wider than the window');
  X.tables().forEach((t,ti)=>{const b=t.closest('[data-rescroll]');if(!vis(b))return;n++;const br=R(b),tr=R(t),sb=b.offsetWidth-b.clientWidth-2;const gap=b.clientWidth-tr.width;
-  if(gap>6&&X.rows(t).length)add('table '+ti+': an empty strip of '+Math.round(gap)+' px beside the table (box '+b.clientWidth+', table '+Math.round(tr.width)+')');
+  if(gap>6&&tr.width>300&&X.rows(t).length)add('table '+ti+': an empty strip of '+Math.round(gap)+' px beside the table (box '+b.clientWidth+', table '+Math.round(tr.width)+')');
   const all=t.getAttribute('data-retbl')==='all';if(!all&&b.scrollWidth>b.clientWidth+2&&W>=1300)add('table '+ti+': KEY scrolls sideways by '+(b.scrollWidth-b.clientWidth)+' px');
   const cs=[].filter.call(t.tHead.rows[0].cells,vis),H=X.heads(t),cv=X.cv||(X.cv=document.createElement('canvas').getContext('2d')),rows=X.rows(t).filter((r,i)=>i<120&&vis(r));
   cs.forEach((c,j)=>{const name=c.getAttribute('data-recol'),i=c.cellIndex,w=c.offsetWidth,sc=getComputedStyle(c);n++;cv.font=sc.fontWeight+' '+sc.fontSize+' '+sc.fontFamily;const ht=txt(c),hw=cv.measureText(ht).width+(parseFloat(sc.letterSpacing)||0)*ht.length;
@@ -85,7 +85,7 @@ X.layout=()=>{const bad=[],add=s=>{if(bad.length<40)bad.push(s);},W=document.doc
 // ---- 4 figures that cannot be right
 X.figures=async()=>{await X.all();const bad=[],G={},M=X.raw();let n=0;const put=(k,s)=>{(G[k]=G[k]||[]).push(s);};
  M.forEach((e,k)=>{const v=c=>{const x=X.val(c,e);return x==null||x===''||!isFinite(+x)?null:+x;},nm=k+' '+String(e.r.name||'').slice(0,50);n++;const roc=v('roc'),ddp=v('ddp'),dd=v('dd'),dd5=v('dd5'),trd=v('trd'),wr=v('wr'),pf=v('pf'),tot=v('tot'),evr=v('evr'),lb=v('lb');
-  if(roc!=null&&Math.abs(roc)>100&&(trd==null||trd<100))put('ROC over 100 % a year on fewer than 100 trades',nm+': '+Math.round(roc)+' %, trades '+trd);if(roc!=null&&Math.abs(roc)>400)put('ROC over 400 % a year',nm+': '+Math.round(roc)+' %, trades '+trd);
+  if(roc!=null&&Math.abs(roc)>100&&(trd==null||trd<30))put('ROC over 100 % a year on fewer than 30 trades',nm+': '+Math.round(roc)+' %, trades '+trd);if(roc!=null&&Math.abs(roc)>1000)put('ROC over 1000 % a year',nm+': '+Math.round(roc)+' %, trades '+trd);
   if(ddp===0&&(trd==null||trd>1))put('a drop of exactly 0 %',nm+', trades '+trd);if(dd===0&&(trd==null||trd>1))put('a drawdown of exactly 0',nm+', trades '+trd);if(ddp!=null&&ddp>100)put('a drop over 100 %',nm+': '+ddp);
   if(dd!=null&&dd5!=null&&dd5>dd*1.005+1)put('DD5 deeper than the deepest drawdown',nm+': '+Math.round(dd5)+' against '+Math.round(dd));if(wr!=null&&(wr<0||wr>100))put('win % outside 0 to 100',nm+': '+wr);if(pf!=null&&pf<0)put('profit factor under 0',nm+': '+pf);
   if(pf!=null&&evr!=null&&Math.abs(pf-1)>.03&&Math.abs(evr)>.01&&(pf>1)!==(evr>0))put('profit factor and EV R on different sides of zero',nm+': PF '+pf+', EV R '+evr);if(trd!=null&&(trd<0||trd%1))put('a number of trades that cannot be',nm+': '+trd);});

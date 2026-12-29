@@ -1,9 +1,10 @@
-"""expl.py --list SEED | --part NAME --seed N --repo CODE --store http://127.0.0.1:PORT --out FILE.json [--plant NAME] [--shots DIR]
+"""expl.py --list SEED | --part NAME --seed N --repo CODE --store http://127.0.0.1:PORT --out FILE.json [--plant NAME] [--see DIR]
 EXPLORE rounds (order of 29 December 2026): one part of one round, under 240 seconds, one hidden Chrome. Reads only: the page runs on a COPY of the records
 (never port 8791), every write to the store and every live address is refused, settings live in a throw-away browser profile.
 Exit 0 = clean, 1 = flags, 2 = could not run. --plant puts a known fault into the page: the part must then turn red."""
 import argparse,http.server,json,os,random,re,sys,threading,time,urllib.request
-H=os.path.dirname(os.path.abspath(__file__));A=argparse.ArgumentParser();[A.add_argument('--'+a) for a in ('list','part','repo','store','out','plant','shots','chrome')];A.add_argument('--seed',type=int,default=1);A.add_argument('--budget',type=int,default=215);a=A.parse_args()
+H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H);import see
+LAST=[];A=argparse.ArgumentParser();[A.add_argument('--'+a) for a in ('list','part','repo','store','out','plant','see','chrome')];A.add_argument('--seed',type=int,default=1);A.add_argument('--budget',type=int,default=215);a=A.parse_args()
 NC=6;SIZES=[(1366,768),(1920,1080),(2560,1300),(3840,1900)]
 PARTS=['ctl%d'%i for i in range(NC)]+['src','sort0','sort1','sort2','head']+['lay%d'%w for w,_ in SIZES]+['fig','dots','fps']
 if a.list:print(json.dumps(PARTS));sys.exit(0)
@@ -20,6 +21,7 @@ from playwright.sync_api import sync_playwright
 STORE=a.store.rstrip('/');assert ':8791' not in STORE,'8791 is the live store'
 get=lambda u:json.load(urllib.request.urlopen(STORE+'/v1/'+u,timeout=60))
 page=open(a.repo+'/index.html',encoding='utf-8',newline='').read().replace('http://127.0.0.1:8791',STORE)
+VER=re.search(r"^const VERSION='([^']*)'",page,re.M)[1];OUT['version']=VER
 def door(x,y,must=1):
     global page
     if page.count(x)!=1:
@@ -27,11 +29,12 @@ def door(x,y,must=1):
         return
     page=page.replace(x,y)
 door('window._reFunCtx={def:_reColDef,','window._reFunCtx={rows:_reFunRows,def:_reColDef,')
+door('window._reFunCtx={rows:_reFunRows,','window._reFunCtx={failHid:_reFailHid,rows:_reFunRows,')
 door('window._reVwGeom={k:_vwK,L:L','window._rePtsX=pts.map(p=>({k:p.st.key+":"+p.r.n,x:p.x,y:p.y,pin:!!(p._pinX||p._pinY)}));window._reVwGeom={k:_vwK,L:L')
 PLANT={'sort':"setTimeout(()=>{const o=X.order;X.order=(n,k)=>{X.tables().forEach(t=>{const R=X.rows(t);if(R.length>9)R[2].parentNode.insertBefore(R[R.length-1],R[2]);});return o(n,k);};},0)",
  'strip':"document.head.insertAdjacentHTML('beforeend','<style>[data-rexp] table[data-retbl]{max-width:70%!important;width:70%!important}</style>')",
  'wide':"document.head.insertAdjacentHTML('beforeend','<style>[data-rexp] th[data-recol=\"PF\"],[data-rexp] th[data-recol=\"TRADES\"]{min-width:190px!important;width:190px!important}</style>')",
- 'failed':"(()=>{const s=X.story;X.story=async()=>{const M=X.raw();X.raw=()=>M;const c=await X.count();const e=M.get(c.dots[0]);const t=e.r.tone;e.r.tone='fail';const o=await s();e.r.tone=t;return o;};})()",
+ 'failed':"(()=>{const s=X.story;X.story=async()=>{const M=X.raw();X.raw=()=>M;const c=await X.count();const e=M.get(c.dots[0]);const t=e.r.tone;e.r.tone='fail';X._plant=1;const o=await s();e.r.tone=t;return o;};})()",
  'figure':"(()=>{const g=window.X.val;X.val=(k,e)=>k==='roc'&&e.r&&!X._p?(X._p=1,446):(k==='trd'&&X._p===1?(X._p=2,12):g(k,e));})()",
  'dot':"(()=>{const f=()=>{document.querySelectorAll('[data-rexp] [data-redots]').forEach(g=>g.setAttribute('transform','translate(25 0)'));requestAnimationFrame(f)};f()})()",
  'under':"(()=>{const u=X.under;X.under=()=>{X.tables().forEach(t=>X.rows(t).slice(0,5).forEach(r=>r.appendChild(r.cells[4])));return u();};})()",
@@ -59,7 +62,7 @@ class S:
         s.b=p.chromium.launch(headless=True,executable_path=a.chrome) if a.chrome else p.chromium.launch(headless=True,channel='chrome')
         s.c=s.b.new_context(viewport=dict(width=w,height=h));s.c.route('**/*',route);pg=s.pg=s.c.new_page();pg.set_default_timeout(60000)
         pg.on('pageerror',lambda e:None if 'firebase is not defined' in str(e) else OUT['errs'].append(str(e)[:240]));pg.on('dialog',lambda d:d.dismiss())
-        s.base=dict(BASE,**(pr or {}));s.boot(True)
+        s.base=dict(BASE,**(pr or {}));LAST[:]=[s];s.boot(True)
     def boot(s,fresh=False):
         pg=s.pg;u='http://127.0.0.1:%d/index.html?local=1'%srv.server_address[1];ready="typeof subscribeAll==='function'&&typeof renderApp==='function'&&typeof db!=='undefined'&&!!db"
         pg.goto(u,wait_until='domcontentloaded');pg.wait_for_function(ready)
@@ -82,9 +85,9 @@ class S:
         if not s.e("o=>X.set(o)",o):flag('the page does not come to rest after '+json.dumps(o)[:120])
     def reset(s):s.set(**s.base)
     def click(s,xy,button='left',n=1):s.pg.mouse.move(*xy);s.pg.mouse.click(xy[0],xy[1],button=button,click_count=n)
-    def shot(s,n):
-        if a.shots:os.makedirs(a.shots,exist_ok=True);s.pg.screenshot(path='%s/%s_%s.png'%(a.shots,a.part,n))
-SAME=re.compile(r'^(CHART|COMPARE FOR|VERTICAL AXIS|HORIZONTAL AXIS|MIN TRADES|SHOW FAILED|COLUMNS|ORDER|SPLIT BY RUN|COMPARE ON|MARKS|COLOUR|DATE)$')
+    def shot(s,n):   # what a reader would see: text, rows, picture
+        if a.see:see.save(a.see,'%s_%s'%(a.part,n),a.part,VER,s.e(see.JS),s.pg.screenshot(type='jpeg',quality=60,scale='css'))
+SAME=re.compile(r'^(CHART|COMPARE FOR|VERTICAL AXIS|HORIZONTAL AXIS|MIN TRADES|COLUMNS|ORDER|SPLIT BY RUN|COMPARE ON|MARKS|COLOUR|DATE)$')
 def ctl(p,k):
     """every option of every selector, one at a time from the same start; what may change, what must not"""
     s=S(p,1920,1080);st=s.e("()=>X.story()");flags('start',st);L=[(g['cap'],o) for g in s.e("()=>X.list()") for o in g['opts']];mine=[x for i,x in enumerate(L) if i%NC==k];r2=random.Random(a.seed*100+k);r2.shuffle(mine)
@@ -100,6 +103,7 @@ def ctl(p,k):
         if not o['on'] and h['on'] is False and not re.match(r'^(STRATEGY|STUDY|SOURCE|COMPARE FOR)',cap):flag(w+' | is not lit after the click')
         if SAME.match(cap) and R!=R0:flag(w+' | changes the rows of the table: %d before, %d after'%(len(R0),len(R)))
         if cap=='MIN TRADES' and not D<=D0:flag(w+' | brings dots that were not there: %d'%len(D-D0))
+        if cap=='SHOW FAILED' and not R>=R0:flag(w+' | takes rows away: %d'%len(R0-R))
         if cap=='SHOW FAILED' and not D>=D0:flag(w+' | takes dots away: %d'%len(D0-D))
         if cap in('WHEN','MONTH','RANGE') and not R<=R0:flag(w+' | shows rows that ALL TIME does not have: %d, first %s'%(len(R-R0),sorted(R-R0)[:3]))
         if cap in('ORDER','SPLIT BY RUN','COLUMNS','COMPARE ON','DATE') and D!=D0:flag(w+' | moves dots: %d before, %d after'%(len(D0),len(D)))
@@ -204,7 +208,7 @@ def lay(p,w):
         if left()<20:break
         s.set(**dict(s.base,**o));s.pg.wait_for_timeout(500);s.e("()=>{scrollTo(0,0);const b=document.querySelector('[data-rexp] [data-rescroll]');if(b)b.scrollTop=0}");q=s.e("()=>X.layout()");n+=1;OUT['info'][nm]=[q['n'],q['table']]
         flags('%d px, %s'%(w,nm),q)
-        if q['bad'] or a.shots:s.shot(str(i))
+        s.shot(str(i))
         # the same after the rows below have come in by scrolling
         if i in(0,1):
             s.e("()=>{const b=document.querySelector('[data-rexp] [data-rescroll]');b.scrollTop=2500}");s.pg.wait_for_timeout(900);flags('%d px, %s, scrolled'%(w,nm),s.e("()=>X.layout()"))
@@ -261,6 +265,8 @@ try:
     UID=get('whoami')['uid']
     with sync_playwright() as p:
         n=a.part;f=(lambda:ctl(p,int(n[3:]))) if n[:3]=='ctl' else (lambda:sort(p,int(n[4:]))) if n[:4]=='sort' else (lambda:lay(p,int(n[3:]))) if n[:3]=='lay' else (lambda:dict(src=src,head=head,fig=fig,dots=dots,fps=fps)[n](p));f()
+        try:LAST[0].shot('end')
+        except Exception as e:OUT['see']=str(e)[:120]
     OUT['state']='DONE';OUT['errs']=sorted(set(OUT['errs']))[:8]
     if OUT['errs']:flag('page errors: '+' ; '.join(OUT['errs'][:3]))
     OUT['ok']=not OUT['flags']
