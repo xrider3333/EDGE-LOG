@@ -206,11 +206,11 @@ def head(p):
         q=s.e("([n,m])=>{const k=X.sortKeys()[n],M=X.raw(),B=[];let N=0;X.tables().forEach(t=>X.keys(t).forEach(q=>{N++;const e=M.get(q),v=e&&X.val(k,e);if(e&&(v==null||+v<m))B.push(q+' '+v)}));return [N,B]}",[f,round(v,3)])
         if not q[0]:flag('filter %s from %s: no row left'%(f,v))
         if q[1]:flag('filter %s from %s: %d of %d rows are under it, first %s'%(f,round(v,3),len(q[1]),q[0],q[1][:3]))
-    a1=s.e("()=>[X.shown(),X.pref('rxFrz'),X.widths()]");n1=s.e("()=>X.count()")['rows'];s.boot();s.e("()=>X.all()");a2=s.e("()=>[X.shown(),X.pref('rxFrz'),X.widths()]");n2=s.e("()=>X.count()")['rows']
+    a1=s.e("()=>[X.shown(),X.pref('rxFrz'),X.widths()]");k1=set(s.e("()=>X.count()")['rowKeys']);n1=len(k1);s.boot();s.e("()=>X.all()");a2=s.e("()=>[X.shown(),X.pref('rxFrz'),X.widths()]");k2=set(s.e("()=>X.count()")['rowKeys']);n2=len(k2)
     if a1[0]!=a2[0]:flag('after a reload other columns: %s, before %s'%(a2[0],a1[0]))
     if a1[1]!=a2[1]:flag('after a reload %s columns frozen, before %s'%(a2[1],a1[1]))
     if abs(a1[2].get(y,0)-a2[2].get(y,0))>3:flag('after a reload %s is %s px wide, before %s'%(y,a2[2].get(y),a1[2].get(y)))
-    if n1!=n2:flag('after a reload %d rows, before %d'%(n2,n1))
+    if n1!=n2:flag('after a reload %d rows, before %d (gone %s, new %s)'%(n2,n1,sorted(k1-k2)[:9],sorted(k2-k1)[:9]))
     if menu(y,'reset'):
         H4=s.e("()=>X.shown()")
         if H4!=H0:flag('put all columns back: %s, at the start %s'%(H4,H0))
