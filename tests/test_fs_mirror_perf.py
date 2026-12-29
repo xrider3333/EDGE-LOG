@@ -146,6 +146,9 @@ def test_pooled_readers_never_serve_an_old_snapshot(store, server):
         assert json.loads(_get(server, "/v1/doc/meta/x"))["data"] == {"v": want}
         got = json.loads(_get(server, "/v1/coll/meta?limit=1"))["docs"]
         assert got == [{"id": "x", "data": {"v": want}}]
+    end = time.time() + 20                         # the server answers first and gives the connection back after that:
+    while not S._POOL["idle"] and time.time() < end:   # on a busy PC the reply was here before the pool had it (12-27)
+        time.sleep(0.01)
     assert S._POOL["idle"] and len(S._POOL["idle"]) <= S.POOL_IDLE
     with pytest.raises(Exception):                  # the pool's connections are read-only
         S._POOL["idle"][0].execute("DELETE FROM docs")

@@ -493,8 +493,8 @@ def main():
     if not chrome:
         print('HDPROBE: INCONCLUSIVE -- chrome not found')
         return 2
-    out_dir = sys.argv[1] if len(sys.argv) > 1 else tempfile.gettempdir()
-    if not os.path.isdir(out_dir):
+    out_dir = sys.argv[1] if len(sys.argv) > 1 else None
+    if out_dir and not os.path.isdir(out_dir):
         os.makedirs(out_dir)
     HOME = "activeTab='home';window._lastLogTab='home';"
     ANAL = "activeTab='analytics';window._lastLogTab='analytics';"
@@ -528,7 +528,7 @@ def main():
              ('quotaout_375', 375, 812, '', QOUT + HOME, True))
     fails = []
     for nm, w, h, theme, tab_js, want_sub in cases:
-        shot = os.path.join(out_dir, 'header_%s.png' % nm)
+        shot = os.path.join(out_dir, 'header_%s.png' % nm) if out_dir else None   # a second Chrome a case: only for a named folder
         r = run_case(chrome, nm, w, h, theme, tab_js, shot)
         m = r.get('measure') or {}
         brief = {k: m.get(k) for k in ('topH', 'headerH', 'nTabs', 'tabsInTopbar', 'nSubRows',
@@ -539,7 +539,7 @@ def main():
             brief['strip'] = m.get('strip'); brief['statInSubRow'] = m.get('statInSubRow')
             brief['tabNamed'] = m.get('tabNamed'); brief['chips'] = m.get('chips')
             brief['subTabs'] = m.get('subTabs')
-        print('%s: %s  shot -> %s' % (nm, json.dumps(brief), shot))
+        print('%s: %s%s' % (nm, json.dumps(brief), '  shot -> %s' % shot if shot else ''))
         fails += judge(nm, r, want_sub)
     if fails:
         print('HDPROBE: FAIL')

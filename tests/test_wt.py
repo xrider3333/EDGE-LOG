@@ -98,10 +98,10 @@ def test_every_gate_ship_has_run_is_still_in_the_table_in_the_same_order():
         ('importtz-selftest', 'import time-zone gate SELF-TEST FAILED - the gate no longer '
                               'catches the pre-fix build - not pushing'),
         ('header', 'header render gate FAILED - not pushing'),
-        ('home', 'HOME render gate FAILED - not pushing'),
+        *[('home-%d' % k, 'HOME render gate FAILED - not pushing') for k in (1, 2, 3)],
         ('home-selftest', 'HOME gate SELF-TEST FAILED - the gate no longer catches a '
                           'deliberately broken build - not pushing'),
-        ('webull', 'WEBULL PAPER render gate FAILED - not pushing'),
+        *[('webull-%d' % k, 'WEBULL PAPER render gate FAILED - not pushing') for k in range(1, 5)],
         ('webull-selftest', 'WEBULL gate SELF-TEST FAILED - the gate no longer catches a '
                             'deliberately broken build - not pushing'),
         ('registry', 'STUDIES registry gate FAILED - not pushing.'),
@@ -112,7 +112,7 @@ def test_the_triggers_are_the_ones_ship_always_used():
     trig = dict((g.key, g.trigger) for g in wt.GATES)
     assert trig['boot'] == 'always'
     for k in ('studies', 'paper', 'report', 'axes', *['cmp2-%d' % k for k in range(1, 10)], 'pc', 'research', 'importtz',
-              'home', 'webull', 'registry'):
+              *['home-%d' % k for k in (1, 2, 3)], *['webull-%d' % k for k in range(1, 5)], 'registry'):
         assert trig[k] == 'index', k
     assert trig['report-selftest'] == ('tools/report_render_probe.py',
                                        'tools/fixtures/run_report.json')
@@ -283,8 +283,8 @@ def test_only_exit_2_is_inconclusive_and_a_silent_exit_0_is_no_pass(tmp_path, mo
 
 
 def test_a_gate_prints_the_line_it_always_printed():
-    assert _gate('home').pick('noise\nHOMEPROBE: PASS (x)\nmore') == 'HOMEPROBE: PASS (x)'
-    assert _gate('home').pick('nothing useful') == '(HOME probe produced no output)'
+    assert _gate('home-1').pick('noise\nHOMEPROBE: PASS (x)\nmore') == 'HOMEPROBE: PASS (x)'
+    assert _gate('home-1').pick('nothing useful') == '(HOME probe produced no output)'
     assert _gate('paper').pick('PAPERPROBE: PASS\nsecond') == 'PAPERPROBE: PASS'
     assert _gate('studies').pick('first\nSTUDIES PROBE: PASS') == 'STUDIES PROBE: PASS'
     assert _gate('boot').pick('') == '(preflight produced no output)'
@@ -297,10 +297,10 @@ def _stamp(**gates):
 
 
 def test_a_fast_gate_is_reused_only_on_the_exact_tree_it_passed_on():
-    st = _stamp(home={'tree': 'T1', 'at': '18:00', 'line': 'HOMEPROBE: PASS'})
-    assert 'exact tree' in wt.reuse_reason(_gate('home'), st, 'T1', _never)
+    st = _stamp(**{'home-1': {'tree': 'T1', 'at': '18:00', 'line': 'HOMEPROBE: PASS'}})
+    assert 'exact tree' in wt.reuse_reason(_gate('home-1'), st, 'T1', _never)
     # a different tree means it runs again - and the cover rule is never even consulted
-    assert wt.reuse_reason(_gate('home'), st, 'T2', _never) is None
+    assert wt.reuse_reason(_gate('home-1'), st, 'T2', _never) is None
 
 
 def test_a_selftest_is_reused_when_nothing_it_reads_changed():
@@ -339,9 +339,9 @@ def test_no_record_means_run_it():
 
 
 def test_a_record_for_one_gate_never_vouches_for_another():
-    st = _stamp(home={'tree': 'T1', 'at': '18:00', 'line': 'HOMEPROBE: PASS'})
+    st = _stamp(**{'home-1': {'tree': 'T1', 'at': '18:00', 'line': 'HOMEPROBE: PASS'}})
     assert wt.reuse_reason(_gate('home-selftest'), st, 'T1', _never) is None
-    assert wt.reuse_reason(_gate('webull'), st, 'T1', _never) is None
+    assert wt.reuse_reason(_gate('webull-1'), st, 'T1', _never) is None
 
 
 def test_a_selftest_is_not_reused_when_the_final_page_lost_one_of_its_mutant_anchors():
@@ -358,7 +358,7 @@ def test_a_selftest_is_not_reused_when_the_final_page_lost_one_of_its_mutant_anc
     # on the exact tree it passed on, the run itself counted them: no recount
     assert 'exact tree' in wt.reuse_reason(g, st, 'T1', _never, _never)
     # a fast gate is never carried across trees, so never recounted either
-    assert wt.reuse_reason(_gate('home'), _stamp(home={'tree': 'T1'}), 'T2', _never, _never) is None
+    assert wt.reuse_reason(_gate('home-1'), _stamp(**{'home-1': {'tree': 'T1'}}), 'T2', _never, _never) is None
 
 
 ANCHOR_PROBE = """
@@ -416,11 +416,11 @@ def test_the_stamp_round_trips(tmp_path):
     p = str(tmp_path / 'stamp.json')
     st = wt.load_stamp(p, wt.gates_key())
     assert st == {'key': wt.gates_key(), 'gates': {}}
-    wt.record_pass(st, _gate('home'), 'T1', 'B1', 'HOMEPROBE: PASS', 'pre-lock')
+    wt.record_pass(st, _gate('home-1'), 'T1', 'B1', 'HOMEPROBE: PASS', 'pre-lock')
     wt.save_stamp(p, st)
     back = wt.load_stamp(p, wt.gates_key())
-    assert back['gates']['home']['tree'] == 'T1' and back['gates']['home']['base'] == 'B1'
-    assert back['gates']['home']['line'] == 'HOMEPROBE: PASS'
+    assert back['gates']['home-1']['tree'] == 'T1' and back['gates']['home-1']['base'] == 'B1'
+    assert back['gates']['home-1']['line'] == 'HOMEPROBE: PASS'
 
 
 def test_a_corrupt_or_foreign_stamp_only_means_re_run(tmp_path):
@@ -559,6 +559,7 @@ def test_no_state_directory_means_no_cap_rather_than_no_ship(tmp_path, monkeypat
 
 # =========================================================== end to end: real ships, fake gates
 FAKE_GATE = r'''# probe v1
+# takes '--no-retry' and '--part' K/N, as the real probes do (wt.py skips a row whose probe does not name the row's options in quotes)
 import os, subprocess, sys, time
 
 # The one mutant this fake selftest "builds" from index.html: its anchor must appear exactly once
@@ -902,14 +903,14 @@ def test_quiet_main_every_gate_runs_before_the_lock_and_nothing_runs_under_it(tm
     rc, out = _ship(env, shared, session)
     assert rc == 0, out
     assert _landed(env, origin, session), out
-    assert sorted(_log(tmp_path)) == ['home_render_probe plain unlocked',
+    assert sorted(_log(tmp_path)) == ['home_render_probe plain unlocked'] * 3 + [
                                       'home_render_probe selftest unlocked',
                                       'preflight_boot plain unlocked'], out
     assert 'PRE-LOCK (round 1 of 3)' in out
     assert 'LOCKED: origin/main has not moved since the pre-lock run' in out
-    assert out.count('reused from the pre-lock run: ') == 3, out
+    assert out.count('reused from the pre-lock run: ') == 5, out
     assert 'reused from the pre-lock run: HOME gate SELF-TEST - SELFTEST: PASS' in out
-    assert 'LOCKED: 0 gate(s) run under the lock, 3 reused from the pre-lock run' in out
+    assert 'LOCKED: 0 gate(s) run under the lock, 5 reused from the pre-lock run' in out
     assert 'lock phase took ' in out
     assert 'pushed (verified on main): ' in out
     # (a) the gates ran before the lock - on exactly the tree that landed
@@ -943,14 +944,14 @@ def test_main_moved_elsewhere_the_selftest_is_reused_and_the_fast_gates_rerun_lo
     log = _log(tmp_path)
     assert log.count('home_render_probe selftest unlocked') == 1, out
     assert 'home_render_probe selftest locked' not in log, out
-    assert log.count('home_render_probe plain locked') == 1, out
+    assert log.count('home_render_probe plain locked') == 3, out
     assert log.count('preflight_boot plain locked') == 1, out
     assert 'LOCKED: origin/main moved 2 commit(s) since the pre-lock run' in out, out
     assert ('reused from the pre-lock run: HOME gate SELF-TEST - SELFTEST: PASS -- gate caught '
             '1/1 broken builds (fake) (passed at ') in out, out
-    assert 'differs from this one only outside tools/home_render_probe.py, tools/ledger_removed.py' in out
+    assert 'differs from this one only outside tools/home_render_probe.py, tools/page_parts.py, tools/ledger_removed.py' in out
     assert 'its mutant anchors re-counted in this index.html' in out, out
-    assert 'LOCKED: 2 gate(s) run under the lock, 1 reused from the pre-lock run' in out, out
+    assert 'LOCKED: 4 gate(s) run under the lock, 1 reused from the pre-lock run' in out, out
     # the ship carries main's VERSION + 1, and both lanes' work is on main
     idx = _git(env, origin, 'show', 'main:index.html')
     assert "const VERSION='1.04';" in idx, idx
@@ -959,7 +960,7 @@ def test_main_moved_elsewhere_the_selftest_is_reused_and_the_fast_gates_rerun_lo
     _assert_fast_gates_passed_on_what_landed(env, origin, tmp_path)
     _assert_lock_and_queue_free(tmp_path)
     # under the push lock no gate slot is taken: one lane holds it already
-    assert [r[5] for r in _trees(tmp_path) if r[2] == 'locked'] == ['0/0', '0/0']
+    assert [r[5] for r in _trees(tmp_path) if r[2] == 'locked'] == ['0/0'] * 4
 
 
 def test_main_changed_the_probe_the_lock_is_given_back_and_the_selftest_reruns_outside(tmp_path):
@@ -1090,7 +1091,7 @@ def test_the_realign_and_the_ledger_renumbering_happen_under_the_lock_after_the_
     i_realign = out.index('version realigned ', i_lock)
     assert '1.03 -> 1.04' in out[i_realign:], out[i_realign:i_realign+200]
     i_moved = out.index('LOCKED: origin/main moved 2 commit(s)', i_lock)
-    assert max(i_renumber, i_realign) < i_moved < out.index('LOCKED: 2 gate(s) run under the lock')
+    assert max(i_renumber, i_realign) < i_moved < out.index('LOCKED: 4 gate(s) run under the lock')
     _assert_fast_gates_passed_on_what_landed(env, origin, tmp_path)
     assert [r[2] for r in _trees(tmp_path) if r[1] == 'plain'][-2:] == ['locked', 'locked']
 
@@ -1119,7 +1120,7 @@ def test_a_push_refused_because_main_moved_regates_the_rebased_tree_before_pushi
     assert 'another lane' in _git(env, origin, 'show', 'main:cloud.txt')
     # the cloud lane took 1.2, the version this ship had realigned to before the lock
     assert "const VERSION='1.03';" in _git(env, origin, 'show', 'main:index.html')
-    assert 'LOCKED (retry): 2 gate(s) run under the lock, 1 reused' in out, out
+    assert 'LOCKED (retry): 4 gate(s) run under the lock, 1 reused' in out, out
     _assert_fast_gates_passed_on_what_landed(env, origin, tmp_path)
     assert 'home_render_probe selftest locked' not in _log(tmp_path), 'cover unchanged: reused'
     _assert_lock_and_queue_free(tmp_path)
@@ -1246,7 +1247,7 @@ def test_an_inconclusive_selftest_is_never_stamped_and_stops_the_ship_before_the
             'ticket, no lock, nothing pushed') in out, out
     assert _git(env, origin, 'rev-parse', 'main') == before and _never_queued(tmp_path)
     assert 'home-selftest' not in _stamp_of(env, session)['gates'], 'never stamped'
-    assert set(_stamp_of(env, session)['gates']) == {'boot', 'home'}, 'real passes still are'
+    assert set(_stamp_of(env, session)['gates']) == {'boot', 'home-1', 'home-2', 'home-3'}, 'real passes still are'
 
     rc, out = _ship(_env(tmp_path), shared, session)              # Chrome is fine again
     assert rc == 0, out
@@ -1264,11 +1265,11 @@ def test_an_inconclusive_fast_gate_never_blocks_but_runs_again_on_the_final_tree
     assert rc == 0, out
     assert _landed(env, origin, session), out
     log = _log(tmp_path)
-    assert log.count('home_render_probe plain unlocked') == 1, out
-    assert log.count('home_render_probe plain locked') == 1, 'it must run again on the final tree'
+    assert log.count('home_render_probe plain unlocked') == 3, out
+    assert log.count('home_render_probe plain locked') == 3, 'it must run again on the final tree'
     assert log.count('preflight_boot plain locked') == 0, 'a real pass on the same tree is reused'
-    assert 'HOME render gate: INCONCLUSIVE never blocks a render gate, but it is no pass either' in out
-    assert 'home' not in _stamp_of(env, session)['gates']
+    assert 'HOME render gate, part 1 of 3: INCONCLUSIVE never blocks a render gate, but it is no pass either' in out
+    assert not [k for k in _stamp_of(env, session)['gates'] if re.match(r'home-\d', k)]
 
 
 def test_a_fast_gate_that_crashes_under_the_lock_is_a_fail_not_waved_through(tmp_path):
@@ -1282,7 +1283,7 @@ def test_a_fast_gate_that_crashes_under_the_lock_is_a_fail_not_waved_through(tmp
     assert rc != 0, out
     assert re.search(r'HOME render gate FAILED - not pushing \(the gate exited (3221226091|-\d+) '
                      r'- not PASS, FAIL or INCONCLUSIVE', out), out
-    assert ('LOCKED: HOME render gate FAILED on the final tree - nothing was pushed; the push lock '
+    assert ('LOCKED: HOME render gate, part 1 of 3 FAILED on the final tree - nothing was pushed; the push lock '
             'goes with this process') in out, out
     assert not _landed(env, origin, session)
     assert 'another lane' in _git(env, origin, 'log', '-1', '--format=%s', 'main')
@@ -1314,12 +1315,12 @@ def test_a_fast_gate_that_exits_0_with_no_verdict_line_is_never_stamped(tmp_path
     assert rc == 0, out
     assert _landed(env, origin, session), out
     assert '(HOME probe produced no output)' in out, out
-    assert ('HOME render gate exited 0 without its verdict line - no verdict, so it counts as '
+    assert ('HOME render gate, part 1 of 3 exited 0 without its verdict line - no verdict, so it counts as '
             'INCONCLUSIVE, never as a pass') in out, out
-    assert 'home' not in _stamp_of(env, session)['gates']
+    assert not [k for k in _stamp_of(env, session)['gates'] if re.match(r'home-\d', k)]
     log = _log(tmp_path)
-    assert log.count('home_render_probe plain unlocked') == 1, out
-    assert log.count('home_render_probe plain locked') == 1, 'it must run again on the final tree'
+    assert log.count('home_render_probe plain unlocked') == 3, out
+    assert log.count('home_render_probe plain locked') == 3, 'it must run again on the final tree'
 
 
 def test_a_selftest_that_exits_0_with_no_verdict_line_stops_the_ship_unstamped(tmp_path):
@@ -1439,7 +1440,7 @@ def test_a_file_edited_while_a_gate_runs_is_not_stamped_as_passed(tmp_path):
     assert _landed(env, origin, session), out
     log = _log(tmp_path)
     assert log.count('home_render_probe selftest unlocked') == 2, 'it must run again:\n' + out
-    assert out.count('already passed, not re-run: ') == 2, out    # boot + HOME, each verified
+    assert out.count('already passed, not re-run: ') == 4, out    # boot + HOME's three parts, each verified
     _assert_fast_gates_passed_on_what_landed(env, origin, tmp_path)
 
 
@@ -1481,15 +1482,15 @@ def test_a_re_run_ship_on_an_unchanged_tree_reuses_the_stamp(tmp_path):
     rc, out = _ship(env, shared, session)
     assert rc != 0 and 'push failed, and not because main moved' in out, out
     assert not _landed(env, origin, session)
-    assert len(_log(tmp_path)) == 3, out
+    assert len(_log(tmp_path)) == 5, out
     _assert_lock_and_queue_free(tmp_path)
 
     rc, out = _ship(env, shared, session)
     assert rc == 0, out
     assert _landed(env, origin, session), out
-    assert len(_log(tmp_path)) == 3, 'the re-run repeated a gate:\n' + out
-    assert out.count('already passed, not re-run: ') == 3, out
-    assert 'PRE-LOCK: 0 gate(s) run, 3 already passed' in out, out
+    assert len(_log(tmp_path)) == 5, 'the re-run repeated a gate:\n' + out
+    assert out.count('already passed, not re-run: ') == 5, out
+    assert 'PRE-LOCK: 0 gate(s) run, 5 already passed' in out, out
     _assert_fast_gates_passed_on_what_landed(env, origin, tmp_path)
 
 

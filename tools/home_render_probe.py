@@ -236,6 +236,7 @@ import threading
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import page_parts  # noqa: E402
 from ledger_daily_check import DAILY_CHECK_JS, judge_daily, summary as daily_summary  # noqa: E402 (owner 11-21)
 
 PASS, FAIL, INCONCLUSIVE = 0, 1, 2
@@ -2945,7 +2946,7 @@ def _render_page(chrome, root, alt_index, cases, inter, qs, data_obj, bars, pane
     return data, None
 
 
-def _attempt(chrome, root, alt_index):
+def _attempt(chrome, root, alt_index, split=None):
     """Lint index.html for identifiers the clean-up removed, render every case and interaction once in a fresh headless Chrome, then the
     ?oldboards=1 page (which must draw the same board) in a second page load.
     Returns (verdict, fails, notes, data, retry_worthy)."""
@@ -2953,21 +2954,30 @@ def _attempt(chrome, root, alt_index):
     if probs:
         return FAIL, probs, [], None, False
     data_obj, bars = build_data()
-    data, err = _render_page(chrome, root, alt_index, CASES, INTERACTIONS, '', data_obj, bars)
-    if err:
-        return INCONCLUSIVE, [err], [], None, True
-    flag, err = _render_page(chrome, root, alt_index, FLAG_CASES, [], '?oldboards=1', data_obj, bars)
-    if err:
-        return INCONCLUSIVE, ['?oldboards=1 pass: %s' % err], [], data, True
-    pnl, err = _render_page(chrome, root, alt_index, [], [], '', data_obj, bars, PANEL_CASES)
-    if err:
-        return INCONCLUSIVE, ['trade panel pass: %s' % err], [], data, True
-    wid, err = _render_page(chrome, root, alt_index, [], [], '', data_obj, bars, None, WIDTH_RUNS)
-    if err:
-        return INCONCLUSIVE, ['width sweep pass: %s' % err], [], data, True
-    fld, err = _render_page(chrome, root, alt_index, [], [], '', data_obj, bars, None, None, FOLD_RUNS)
-    if err:
-        return INCONCLUSIVE, ['fold pass (reload): %s' % err], [], data, True
+    # Every pass is a page load of its own in a Chrome of its own, two at once, or with --part one after the other (tools/page_parts.py):
+    # on a full PC all of them one after the other took 270 s of the 300 of tools/post_push_tests.py (27 December)
+    half = (len(CASES) + 1) // 2
+    jobs = [('', (CASES[:half], INTERACTIONS, '', data_obj, bars)),
+            ('', (CASES[half:], [], '', data_obj, bars)),
+            ('?oldboards=1 pass: ', (FLAG_CASES, [], '?oldboards=1', data_obj, bars)),
+            ('trade panel pass: ', ([], [], '', data_obj, bars, PANEL_CASES)),
+            ('width sweep pass: ', ([], [], '', data_obj, bars, None, WIDTH_RUNS)),
+            ('fold pass (reload): ', ([], [], '', data_obj, bars, None, None, FOLD_RUNS))]
+    got = page_parts.draw(jobs, lambda j: _render_page(chrome, root, alt_index, *j[1]), split,
+                          split and page_parts.parts_file('home', [alt_index or os.path.join(root, 'index.html'), os.path.abspath(__file__)]),
+                          lambda g: not g[1] and g[0].get('why') == 'done')
+    if got is None:
+        return PASS, [], [], None, False
+    for (name, _), (_, err) in zip(jobs, got):
+        if err:
+            return INCONCLUSIVE, [name + err], [], None, True
+    data, more, flag, pnl, wid, fld = [g[0] for g in got]
+    data.setdefault('cases', {}).update(more.get('cases') or {})   # the second half of the cases; what else that load reported counts too
+    for k, v in (more.get('bootNoise') or {}).items():
+        was = (data.get('bootNoise') or {}).get(k)
+        data.setdefault('bootNoise', {})[k] = (was + v) if isinstance(was, list) and isinstance(v, list) else (was or v)
+    if more.get('err') or more.get('why') != data.get('why'):
+        data.update({k: more.get(k) for k in ('err', 'why', 'renderApp') if k in more})
     if os.environ.get('HOMEPROBE_DUMP'):
         io.open(os.path.join(root, '_homeprobe_dump.json'), 'w', encoding='utf-8').write(
             json.dumps({'main': data, 'flag': flag, 'panels': pnl, 'widths': wid, 'folds': fld}, indent=1, ensure_ascii=False))
@@ -5377,6 +5387,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--file', default=None, help='gate this file as if it were index.html')
     ap.add_argument('--no-retry', action='store_true', help='do not re-render a failed attempt')
+    ap.add_argument('--part', default=None, help='K/N: this part of the page loads, one Chrome at a time; the last part judges all (tools/page_parts.py)')
     ap.add_argument('--selftest', action='store_true',
                     help='assert FAIL on every MUTANT of index.html, then PASS on the real file')
     ap.add_argument('--only', default=None, metavar='NAME[,NAME...]',
@@ -5403,7 +5414,12 @@ def main(argv=None):
     if not chrome:
         print('HOMEPROBE: INCONCLUSIVE -- Chrome not found')
         return INCONCLUSIVE
-    return _report(t0, _attempt(chrome, root, alt_index), not args.no_retry, chrome, root, alt_index)
+    part = page_parts.split(args.part)
+    res = _attempt(chrome, root, alt_index, part)
+    if part and part[0] < part[1] and res[0] == PASS:
+        print('HOMEPROBE: PASS (part %d drawn in %.1fs, part %d judges it)' % (part[0], time.time() - t0, part[1]))
+        return PASS
+    return _report(t0, res, not args.no_retry, chrome, root, alt_index)
 
 
 if __name__ == '__main__':

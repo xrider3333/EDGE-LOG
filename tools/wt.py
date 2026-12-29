@@ -25,7 +25,8 @@ USAGE
                                      IMPORT time zones (+ self-test), HOME (+ self-test),
                                      WEBULL PAPER (+ self-test), STUDIES row numbers)
   python tools/wt.py list            show every session worktree
-  python tools/wt.py drop <name>     remove a worktree (refuses if it has uncommitted work)
+  python tools/wt.py drop <name>     remove a worktree (refuses if it has uncommitted work, or commits
+                                     that are not on main unless --discard-unshipped is given)
 
 `ship` run from inside a worktree needs no name.
 
@@ -377,10 +378,22 @@ def resolve_version_changelog_conflict(path):
             def _entries(side):
                 body = nl.join(side).replace('const CHANGELOG=[', '', 1)
                 return [e.strip().rstrip(',') for e in re.split(r"(?<=\}),\s*(?=\{v:')", body) if e.strip()]
+            def _words(e):                        # an entry without its number
+                return re.sub(r"^\{v:'[^']*',", '', e)
             seen = set(_entries(head))
             new = [e for e in _entries(mine) if e not in seen]
             if not new:
                 return False
+            # A lane adds its entry in one commit and gets a new number for it in a later one (by hand,
+            #   or by the realign, which amends only the tip). Replaying both onto a moved main put the
+            #   entry there twice, once per number (TTM #572, 12-27: 98.75 and 98.81). Same words = the
+            #   same entry: the one already there stays, the realign gives it the number that ships.
+            there = set(_words(e) for e in seen)
+            new = [e for e in new if _words(e) not in there]
+            if not new:
+                out.extend(head)
+                i = k + 1
+                continue
             out.append('const CHANGELOG=[' + new[0] + ',')
             out.extend(e + ',' for e in new[1:])
             out.append(head[0].replace('const CHANGELOG=[', '', 1))
@@ -766,9 +779,10 @@ GATES = [
     # home_render_probe.py seeds synthetic trades, SHOULD HAVE TRADED entries and packed trade bars
     # (no network), renders laptop / phone x glass / paper x SIMPLE / FULL / FEED and drives the
     # trade panel chart, the SHOULD HAVE TRADED panel, + ADD / SAVE and the paste box.
-    Gate('home', 'HOME render gate', 'tools/home_render_probe.py', 'index',
-         'HOME render gate FAILED - not pushing', '(HOME probe produced no output)',
-         prefix='HOMEPROBE:'),
+    # In parts, one Chrome at a time (2026-12-27, tools/page_parts.py): the last one judges all.
+    *[Gate('home-%d' % k, 'HOME render gate, part %d of 3' % k, 'tools/home_render_probe.py', 'index',
+           'HOME render gate FAILED - not pushing', '(HOME probe produced no output)',
+           prefix='HOMEPROBE:', args=('--no-retry', '--part', '%d/3' % k)) for k in (1, 2, 3)],
     # ... and its SELF-TEST (deliberately broken copies of index.html must FAIL) when the probe
     # changed. It also lints with tools/ledger_removed.py, so that is part of what it reads, and
     # its entry point is getting tools/kill_on_exit.py (TRADING-LOG's queued ship) - a cover may
@@ -778,7 +792,7 @@ GATES = [
          'HOME gate SELF-TEST FAILED - the gate no longer catches a deliberately broken build - '
          'not pushing', '(HOME probe self-test produced no output)',
          prefix='SELFTEST:', args=('--selftest',), slow=True,
-         cover=('tools/home_render_probe.py', 'tools/ledger_removed.py',
+         cover=('tools/home_render_probe.py', 'tools/page_parts.py', 'tools/ledger_removed.py',
                 'tools/kill_on_exit.py',
                 'tools/ledger_daily_check.py')),
 
@@ -786,9 +800,9 @@ GATES = [
     # webull_board_probe.py hands the board a fixed copy of the box's status doc
     # (tools/fixtures/qqq_exec_box1005.json, no network, no Firestore) and renders it on a laptop
     # and a phone in dark and MONO.
-    Gate('webull', 'WEBULL PAPER render gate', 'tools/webull_board_probe.py', 'index',
-         'WEBULL PAPER render gate FAILED - not pushing', '(WEBULL probe produced no output)',
-         prefix='WEBULLPROBE:'),
+    *[Gate('webull-%d' % k, 'WEBULL PAPER render gate, part %d of 4' % k, 'tools/webull_board_probe.py', 'index',
+           'WEBULL PAPER render gate FAILED - not pushing', '(WEBULL probe produced no output)',
+           prefix='WEBULLPROBE:', args=('--no-retry', '--part', '%d/4' % k)) for k in range(1, 5)],
     # ... and its SELF-TEST (the broken copies must FAIL) when the probe or one of its fixtures changed
     # (2026-10-09, MANAGER #87 (d): the probe lays tools/fixtures/qqq_exec_shadow_trades.json, the
     # status doc's shadow_trades block, over qqq_exec_box1005.json for its shadow cases; 2026-10-20,
@@ -2321,7 +2335,9 @@ def _clear_ff_blockers(root):
     norm = lambda t: (t or '').replace('\r\n', '\n').strip()
 
     def porcelain():
-        out = run(['git', '-C', root, 'status', '--porcelain'], check=False, quiet=True)
+        # not run(): it strips the output, and ' M file' without its first blank loses a letter of the name
+        out = subprocess.run(['git', '-C', root, 'status', '--porcelain'], capture_output=True,
+                             text=True, encoding='utf-8', errors='replace').stdout
         m = {}
         for line in (out or '').splitlines():
             if len(line) < 4:
@@ -2411,11 +2427,28 @@ def cmd_list():
     print(run(['git', '-C', root, 'worktree', 'list']))
 
 
-def cmd_drop(name):
+def unshipped(root, path, branch):
+    """The commits a drop would lose ('sha subject' each): on this worktree's HEAD or its session
+    branch, and not on origin/main. git failing here stops the drop - it must not read as 'none'."""
+    run(['git', '-C', root, 'fetch', '-q', 'origin'], check=False, quiet=True)
+    tips = [run(['git', '-C', path, 'rev-parse', 'HEAD'])] if os.path.isdir(path) else []
+    if run(['git', '-C', root, 'branch', '--list', branch]):
+        tips.append('refs/heads/' + branch)
+    return run(['git', '-C', root, 'log', '--oneline'] + tips +
+               ['--not', 'refs/remotes/origin/main']).splitlines() if tips else []
+
+
+def cmd_drop(name, discard_unshipped=False):
     root = repo_root()
     path = os.path.join(wt_root(), name)
     if run(['git', '-C', path, 'status', '--porcelain'], check=False, quiet=True):
         raise SystemExit('worktree has uncommitted changes - ship or discard them first')
+    if not discard_unshipped:
+        lost = unshipped(root, path, BRANCH_PREFIX + name)
+        if lost:
+            raise SystemExit('NOT dropped - %d commit(s) here are not on main:\n  %s\nShip them, or throw them '
+                             'away with: python tools/wt.py drop %s --discard-unshipped'
+                             % (len(lost), '\n  '.join(lost), name))
     run(['git', '-C', root, 'worktree', 'remove', path])
     run(['git', '-C', root, 'branch', '-D', BRANCH_PREFIX + name], check=False, quiet=True)
     print('removed ' + path)
@@ -2454,6 +2487,8 @@ def main():
                    help='SHIP = B: touched-file tests, push, full tiers in the background')
     sub.add_parser('list')
     d = sub.add_parser('drop'); d.add_argument('name')
+    d.add_argument('--discard-unshipped', action='store_true',
+                   help='also throw away commits that are not on main')
     a = ap.parse_args()
     if a.cmd == 'new':
         cmd_new(a.name)
@@ -2462,7 +2497,7 @@ def main():
     elif a.cmd == 'list':
         cmd_list()
     elif a.cmd == 'drop':
-        cmd_drop(a.name)
+        cmd_drop(a.name, a.discard_unshipped)
 
 
 if __name__ == '__main__':

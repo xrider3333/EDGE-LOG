@@ -1,4 +1,5 @@
 """OWNER HARD RULE 11-25: no check over 5 min - shards, a 5-min kill, no stacking per lane."""
+import json
 import os
 import sys
 
@@ -187,7 +188,7 @@ def test_page_test_is_killed_at_its_cap(tmp_path):
 def test_the_real_list_holds_the_page_tests_and_no_self_test():
     import wt
     keys = [g.key for g in wt.GATES if g.trigger == 'index' and not g.slow]
-    assert {'studies', 'paper', 'report', 'rtsprobe', 'axes', 'importtz', 'header', 'home'} <= set(keys)
+    assert {'studies', 'paper', 'report', 'rtsprobe', 'axes', 'importtz', 'header', 'home-1', 'home-2', 'home-3', 'webull-1', 'webull-4'} <= set(keys)
     assert not any('selftest' in k for k in keys) and 'boot' not in keys
     assert set(P.PAGE_TOO_LONG) <= set(keys)               # a renamed one would be started again without a word
 
@@ -204,9 +205,9 @@ def test_page_tests_over_five_minutes_are_named_not_run(tmp_path, monkeypatch):
 
 def test_new_push_cancels_older_run_for_same_lane(tmp_path):
     pf = str(tmp_path / 'lane.pid')
-    open(pf, 'w').write('999999 oldsha')
+    open(pf, 'w').write('999999 oldsha\n[5.0, ["python", "post_push_tests.py"]]')
     killed = []
-    P.take_lane('wbcalm', 'newsha', pf=pf, kill=killed.append)
+    P.take_lane('wbcalm', 'newsha', pf=pf, kill=killed.append, look=lambda pid: [5.0, ['python', 'post_push_tests.py']])
     assert killed == [999999]
     assert P.still_mine(pf)
     open(pf, 'w').write('424242 newer')
@@ -302,3 +303,71 @@ def test_killed_piece_adds_to_the_file_total():
                  kill=lambda pid: None, learned=learned)
     assert learned['tests/f.py'] >= 100 and learned['tests/f.py::hang'] >= 100
 
+# ---- 12-27: gentle on the PC the owner works on, and one run for pushes that wait together
+def test_a_run_and_its_children_are_below_normal_and_on_the_slow_cores():
+    import subprocess
+    look = ("import ctypes as c; k=c.WinDLL('kernel32'); k.GetCurrentProcess.restype=c.c_void_p; k.GetPriorityClass.argtypes=[c.c_void_p]; "
+            "k.GetProcessAffinityMask.argtypes=[c.c_void_p]+[c.POINTER(c.c_size_t)]*2; h=k.GetCurrentProcess(); a=c.c_size_t(); b=c.c_size_t(); "
+            "k.GetProcessAffinityMask(h,c.byref(a),c.byref(b)); print(k.GetPriorityClass(h), a.value)")
+    run = ("import sys,subprocess; sys.path.insert(0,%r); import post_push_tests as P; assert P.be_gentle(); "
+           "print(subprocess.run([sys.executable,'-c',%r],capture_output=True,text=True).stdout)" % (os.path.dirname(P.__file__), look))
+    r = subprocess.run([sys.executable, '-c', run], capture_output=True, text=True)
+    prio, mask = (int(x) for x in r.stdout.split())
+    assert prio == 0x4000
+    assert mask == sum(1 << c for c in P.SLOW_CORES) if (os.cpu_count() or 0) >= 20 else mask
+    assert P.MAX_GROUPS == 3 and 2 * P.SHARD_TARGET_S < P.CHECK_CAP_S      # slow cores may take twice the measured time
+
+
+def test_an_older_waiting_run_skips_itself_and_its_push_stays_owed(tmp_path):
+    g = _repo(tmp_path)
+    shas = []
+    for i in range(3):
+        (tmp_path / 'index.html').write_text('push %d' % i)
+        g('commit', '-qam', 'p%d' % i)
+        shas.append(P._git('rev-parse', 'HEAD', cwd=str(tmp_path)).stdout.strip())
+    st = tmp_path / 'state'
+    st.mkdir()
+    mark, cwd = str(st / 'tested.txt'), str(tmp_path)
+    mine = st / 'post_push_lane_a.pid'
+    mine.write_text('11 ' + shas[1])
+    b, run = st / 'post_push_lane_b.pid', [5.5, ['python', 'post_push_tests.py']]
+    b.write_text('22 %s\n%s' % (shas[2], json.dumps(run)))
+
+    def ask(sha, live={22: run}):
+        return P.covered_by(sha, cwd, mine=str(mine), state=str(st), tested=P.tested_sha(mark) or 'none', look=dict(live).get)
+    assert 'b tests the newer main' in ask(shas[1])       # a newer push of ANOTHER lane waits
+    assert ask(shas[1], live=()) is None                  # that run is gone: this one must run
+    assert ask(shas[1], live={22: [9.9, run[1]]}) is None           # its number belongs to a younger process now
+    assert ask(shas[1], live={22: [5.5, ['python', 'x.py']]}) is None
+    b.write_text('22 ' + shas[2])                         # an entry without start time proves nothing
+    assert ask(shas[1]) is None
+    b.write_text('22 %s\n%s' % (shas[2], json.dumps(run)))
+    assert ask(shas[2]) is None                           # the newest never skips for an older or equal one
+    P.mark_tested(shas[1], cwd, mark)
+    assert ask(shas[0], live=()) and ask(shas[1], live=()) and ask(shas[2], live=()) is None
+    P.mark_tested(shas[0], cwd, mark)                     # an older run ending late moves nothing back
+    assert P.tested_sha(mark) == shas[1]
+
+
+def test_the_full_output_of_a_failed_group_is_kept_and_the_failing_test_is_named(tmp_path):
+    """12-27: only the last 300 characters of a failed group survived, so its cause was lost."""
+    import subprocess as sp
+    keep, text = str(tmp_path / 'log' / 'x_1234.fails.txt'), (
+        'THE CAUSE stands far above the end\n' + 'x' * 9000 +
+        '\nFAILED tests/test_a.py::test_two[a - b] - AssertionError: 1 != 2\n1 failed, 55 passed in 75.38s\n')
+    (tmp_path / 'say.py').write_text('print(%r)\nraise SystemExit(1)\n' % text, encoding='utf-8')
+
+    def popen(cmd, **kw):
+        return sp.Popen([sys.executable, str(tmp_path / 'say.py')], stdout=kw['stdout'], stderr=kw['stderr'])
+    res = P.run_shards('.', [['tests/test_a.py', 'tests/test_b.py']], {}, 1, popen=popen, sleep=lambda s: None, keep=keep)
+    assert res[0][1] == 'fail' and res[0][2].endswith('failing: tests/test_a.py::test_two[a - b]')
+    kept = open(keep, encoding='utf-8').read()
+    assert 'THE CAUSE' in kept and 'fail tests/test_a.py tests/test_b.py' in kept
+    assert P.failed_tests('ERROR tests/test_c.py - ImportError: x\n2 FAILED tests here') == ['tests/test_c.py']
+
+
+def test_a_full_run_takes_every_test_file(tmp_path):
+    (tmp_path / 'tests').mkdir()
+    for n in ('test_b.py', 'test_a.py', 'conftest.py', 'test_x.txt'):
+        (tmp_path / 'tests' / n).write_text('')
+    assert P.test_plan(str(tmp_path), {}, every=True) == (['tests/test_a.py', 'tests/test_b.py'], {})

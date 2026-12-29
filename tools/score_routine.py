@@ -113,7 +113,7 @@ def discard(name):
         run(['git', '-C', path, 'rebase', '--abort'], check=False)
         run(['git', '-C', path, 'reset', '--hard', '-q'], check=False)
         run(['git', '-C', path, 'clean', '-fdq'], check=False)
-    run([PY, WT, 'drop', name], cwd=SHARED, check=False)
+    run([PY, WT, 'drop', name, '--discard-unshipped'], cwd=SHARED, check=False)
 
 
 def shelve(tag):
