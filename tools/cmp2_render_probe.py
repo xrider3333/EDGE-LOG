@@ -2501,9 +2501,9 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
       // -- case e2_causes: item 12 - LEVEL ALL, SHOW RUNS, ORB strategy, WF stage.
       //    Part A: a synthetic FAIL run sits beside the REAL embedded ORB write-ups
       //    (LEVEL ALL reads the real registry too), so the note under the chart has
-      //    to say why BOTH kinds of row are off screen: PLOT FAILURES hiding the
+      //    to say why BOTH kinds of row are off screen: SHOW FAILED hiding the
       //    run, older-run write-ups it cannot place, and write-ups recording no
-      //    walk-forward money at all. Clicking the note's own PLOT FAILURES ON must
+      //    walk-forward money at all. Clicking the note's own SHOW FAILED ON must
       //    plot the run, reading back the PF and ROC it actually saved. Part B:
       //    three fully controlled runs (LEVEL = AUTO VAL, so no registry rows at
       //    all) miss Sortino on purpose; the note must offer EV R with an honest
@@ -2666,7 +2666,7 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         Object.keys(res).forEach(function(k){r[k]=res[k];});
       })();
 
-      // -- case r4_failnote: hidden failures are counted under PLOT FAILURES only when they would be drawn.
+      // -- case r4_failnote: hidden failures are counted under SHOW FAILED only when they would be drawn.
       __B(67)&&(function(){
         function mkRun(id,verdict){
           return {id:id,strategy:'ORB_3_6_1_0.py',starred:false,multiplier:20,date_from:'2010-06-07',date_to:'2026-08-01',
@@ -4042,7 +4042,7 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
       })();
 
       // -- g4_f20 (F20): EXPLORE's "N of M rows plotted" hover must count only the failed
-      //    rows PLOT FAILURES would actually draw (both figures present), not every hidden
+      //    rows SHOW FAILED would actually draw (both figures present), not every hidden
       //    failed row, and must say so about the rest instead of promising the switch draws
       //    all of them. --
       __B(114)&&(function(){
@@ -4073,7 +4073,7 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         dfxCase('g4_f20',calls,{
           'renders OK':calls.every(function(c){return c==='OK';}),
           'the count says 1 failed row could be drawn, not every failed row (2)':hintOff.fail===1&&hintOff.hid===2,
-          'turning PLOT FAILURES on actually draws the placeable failed row':res.failPlDrawnOn,
+          'turning SHOW FAILED on actually draws the placeable failed row':res.failPlDrawnOn,
           'MIN TRADES: a failed row under the floor is not offered as one the switch would draw':hintMin.fail===1
         },res);
       })();
@@ -10766,7 +10766,7 @@ def main(argv=None):
         fail('e1_sticky: the identifying columns or the header row do not stay put -- failed %s -- see the e1_sticky line'
              % [k for k, v in e1k_chk.items() if not v])
     # case e2_causes: item 12 - the note breaks off-chart rows down by cause with
-    # counts, offers a working PLOT FAILURES ON button, and an offered
+    # counts, offers a working SHOW FAILED ON button, and an offered
     # alternative's count matches the plotted count after actually switching to it.
     r = cases.get('e2_causes', {})
     causeA = r.get('causeA') or {}
@@ -10775,12 +10775,12 @@ def main(argv=None):
     e2c_chk = {
         'renders OK': r.get('call') == 'OK',
         'note found (mentions "not on this chart")': 'not on this chart' in (r.get('noteText') or ''),
-        'the PLOT FAILURES ON button is in the note': bool(r.get('failBtnFound')),
+        'the SHOW FAILED ON button is in the note': bool(r.get('failBtnFound')),
         'at least one row is hidden as a failure before the click': (causeA.get('fail') or 0) >= 1,
         'at least one row is missing a figure on this stage': ((causeA.get('missBoth') or 0) + (causeA.get('missX') or 0) + (causeA.get('missY') or 0)) >= 1,
         'the missing-figure cause names the real reason (no WF money)': 'no WF money recorded' in (r.get('noteText') or ''),
         'the run is not plotted before the click': r.get('myPointBefore') is False,
-        "clicking the note's PLOT FAILURES ON plots the run": r.get('myPointAfter') is True,
+        "clicking the note's SHOW FAILED ON plots the run": r.get('myPointAfter') is True,
         "the plotted run's own PF and ROC read back what it saved": r.get('myPf') == '1.35' and str(r.get('myRoc') or '').startswith('34.4'),
         'part B renders OK': r.get('callB1') == 'OK' and r.get('callB2') == 'OK',
         'the controlled fixture starts fully off the chart, missing Sortino': causeB1.get('plotted') == 0 and causeB1.get('missY') == 3,
@@ -10792,7 +10792,7 @@ def main(argv=None):
          % ([k for k, v in e2c_chk.items() if not v], causeA, r.get('myPointBefore'), r.get('myPointAfter'),
             r.get('myPf'), r.get('myRoc'), causeB1, evr_offer, r.get('plottedAfterSwitch')))
     if not e2c_ok:
-        fail('e2_causes: the not-on-chart note should break off-chart rows down by cause with a working PLOT FAILURES ON button and honestly-counted alternatives -- see the e2_causes line')
+        fail('e2_causes: the not-on-chart note should break off-chart rows down by cause with a working SHOW FAILED ON button and honestly-counted alternatives -- see the e2_causes line')
 
     # case e2_wryears: item 13 - a write-up under a partial tick dashes its
     # per-year figures with the real reason instead of dividing a stretch's
@@ -10881,14 +10881,14 @@ def main(argv=None):
 
     # case r4_failnote
     r = cases.get('r4_failnote', {})
-    _m = re.search(r'PLOT FAILURES ON\D*(\d+)\s*$', str(r.get('pfBtnTxt') or ''))
+    _m = re.search(r'SHOW FAILED ON\D*(\d+)\s*$', str(r.get('pfBtnTxt') or ''))
     _n = int(_m.group(1)) if _m else None
     r4f_chk = {
         'renders OK': r.get('call') == 'OK',
         'default board, failures hidden: no note (only rows lacking a figure raise it)': r.get('defNote') is None,
         'placeable failures are fewer than hidden failures there': (r.get('defFail') or 0) < (r.get('defFailHidden') or 0),
-        'failed run with no WF Sortino: no PLOT FAILURES ON offer': r.get('soFailBtn') is False,
-        'failed run that places: PLOT FAILURES ON carries its count': _n is not None and _n == r.get('pfFail') and _n >= 1,
+        'failed run with no WF Sortino: no SHOW FAILED ON offer': r.get('soFailBtn') is False,
+        'failed run that places: SHOW FAILED ON carries its count': _n is not None and _n == r.get('pfFail') and _n >= 1,
         'the click draws exactly that many more points': _n is not None and r.get('pfPlottedAfter') == (r.get('pfPlotted') or 0) + _n,
         'LOAD ALL counts fewer rows when no run records a WF Sortino': r.get('soOlder') is not None and r.get('pfOlder') is not None and r.get('soOlder') < r.get('pfOlder'),
         'LOAD ALL hover says the write-ups give way to run rows on this level': 'replaced by each run' in (r.get('loadTip') or ''),
@@ -10898,7 +10898,7 @@ def main(argv=None):
          % ([k for k, v in r4f_chk.items() if not v], r.get('defNote'), r.get('defFail'), r.get('defFailHidden'),
             r.get('soFailBtn'), r.get('soOlder'), r.get('pfBtnTxt'), r.get('pfFail'), r.get('pfPlotted'), r.get('pfPlottedAfter'), r.get('pfOlder')))
     if not r4f_ok:
-        fail('r4_failnote: PLOT FAILURES ON and LOAD ALL must only claim rows they can place -- see the r4_failnote line')
+        fail('r4_failnote: SHOW FAILED ON and LOAD ALL must only claim rows they can place -- see the r4_failnote line')
 
     # case r4_relnote: the AXIS / CHAMPION control came off on 2026-11-13 (board w127). A saved 'crown' setting must still draw, skip no row for
     #   it any more, and every row the chart pass read must be counted once, by its own cause

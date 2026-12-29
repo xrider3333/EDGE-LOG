@@ -3171,7 +3171,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='100.44';
+const VERSION='100.45';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3191,7 +3191,8 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'100.44',date:'2026-12-29',notes:['EXPLORE: the RUN column is as wide as the longest run name; a longer test name is cut and stands whole in the hover. The table takes only the width its columns need and the scatter gets the rest, unless you dragged the divider yourself.']},
+const CHANGELOG=[{v:'100.45',date:'2026-12-29',notes:['EXPLORE scatter: zooming out with the wheel goes on until every dot stands on the chart. FIT ALL, a double-click and a click on the OFF SCALE count show the full range at once; the switch ZOOM TO MIDDLE goes back.','EXPLORE: the zero line of a drawdown axis no longer says break even.','EXPLORE: PLOT FAILURES is called SHOW FAILED now. Failed tests as dots on the chart, off by default as before.']},
+{v:'100.44',date:'2026-12-29',notes:['EXPLORE: the RUN column is as wide as the longest run name; a longer test name is cut and stands whole in the hover. The table takes only the width its columns need and the scatter gets the rest, unless you dragged the divider yourself.']},
 {v:'100.42',date:'2026-12-29',notes:['EXPLORE: the table went empty when scrolled far down, since v100.40. A row without a run number broke the new LEDG hover. Repaired. (board 425)']},
 {v:'100.41',date:'2026-12-29',notes:['EXPLORE: the LEDG hover of ENGU-Q #335 says that its amount is the followed line, and gives its real trades beside it. DIP #424 names its real trades with their number and days too. (board 425)']},
 {v:'100.40',date:'2026-12-29',notes:['EXPLORE: LEDG no longer shows DIP #424, which is retired on Webull. Its two followed versions are not in the ledger list either, so both pages now show the same strategies. The hover gives the retirement day and what its old trades made. (board 425)']},
@@ -49226,7 +49227,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   is one click. It only engages when the full range is more than six times the middle, so
         //   a board with no outlier is drawn exactly as it was.
         const _reZoomMid=(APREF.resZoom!=='all');
-        // PLOT FAILURES (control 5, owner ask 2026-08-23). Chart only, and OFF by
+        // SHOW FAILED (control 5, owner ask 2026-08-23). Chart only, and OFF by
         //   default: ten failed rows carry $300k-$694k drawdowns and were setting the
         //   axis width for all 618, so everything else stacked into the left edge. The
         //   tables are untouched and the line under the chart says what was left off.
@@ -51290,8 +51291,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             : ('The scale covers every dot drawn, so no dot is on an edge and no figure is hidden. Press this to trim the outer 2% of the dots on each axis instead, so a tight cluster can spread out - about '
                +would+' dot'+(would===1?'':'s')+' would then sit off the scale, ringed and named under the chart. '
                +'There is no log scale here on purpose: these axes carry negative numbers - a losing config, a drawdown read as a fall - and a log scale cannot place a negative number at all, so it would drop exactly the rows worth looking at.');
-          if(_c2Exp){_reHdZoom='<span data-rezoom="'+(_reZoomMid?'all':'mid')+'" class="rx-grp rx-grp-sw" role="switch" tabindex="0" aria-checked="'+(_reZoomMid?'true':'false')+'" title="'+_reEsc(why)+'"><span class="rx-lbl">ZOOM TO MIDDLE</span><span class="rx-sw'+(_reZoomMid?' on':'')+'"></span></span>';
-            return (_reZoomMid&&off)?('<span data-reoffn="'+off+'" title="'+_reEsc(why)+'" style="font-size:8px;color:var(--text4);cursor:help">'+off+' OFF SCALE</span>'):'';}
+          if(_c2Exp){const mid=_reZoomMid&&!(window._reVw&&window._reVw.full);_reHdZoom='<span data-rezoom="'+(mid?'all':'mid')+'" class="rx-grp rx-grp-sw" role="switch" tabindex="0" aria-checked="'+(mid?'true':'false')+'" title="'+_reEsc(why)+'"><span class="rx-lbl">ZOOM TO MIDDLE</span><span class="rx-sw'+(mid?' on':'')+'"></span></span>';
+            return (_reZoomMid&&off)?('<span data-reoffn="'+off+'" role="button" tabindex="0" title="Show every dot" style="font-size:8px;color:var(--text4);cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px">'+off+' OFF SCALE</span>'):'';}
           return '<span data-rezoom="'+(_reZoomMid?'all':'mid')+'" title="'+_reEsc(why)+'" style="font-size:8px;cursor:pointer;text-decoration:underline;color:'
             +(_reZoomMid?'var(--text2)':'var(--text4)')+'">'+(_reZoomMid?('ZOOMED TO MIDDLE'+(off?(' \u00b7 '+off+' OFF SCALE'):'')+' \u00b7 SHOW FULL RANGE'):('ZOOM TO MIDDLE \u00b7 '+would+' WOULD GO OFF'))+'</span>';};
         // ── THE LEGEND UNDER THE MAIN SCATTER. It used to name the verdict shapes only, which
@@ -52174,10 +52175,10 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           const _reLblBoxes=[];  // boxes already taken by a row label on THIS chart
           const _reCauseRows=[];   // item 12: {o, older, zero, rel, fail, mx, my} for every row left off for lack of a figure
           // REVIEW ROUND 4. Every offer in the note is counted over _reElig - each row that reached the two readers
-          //   and is not held off by PLOT FAILURES or MIN TRADES, the rows already ON the chart included - so an offer
+          //   and is not held off by SHOW FAILED or MIN TRADES, the rows already ON the chart included - so an offer
           //   says how many rows the chart would hold after the switch, never a tally of just the missing ones (which
           //   read 'IS 225' on a switch that left 225 points where 394 had been). _reFailPl holds the hidden failures
-          //   that WOULD be drawn with PLOT FAILURES on.
+          //   that WOULD be drawn with SHOW FAILED on.
           const _reElig=[],_reFailPl=[],_reFailMinTrd=[];
           // CAN LOADING THE CITED RUN SUPPLY THIS MEASURE? A write-up citing a run outside the loaded slice used to go
           //   under LOAD ALL whatever it lacked, though a registry-only figure never comes off a run. On ALL + RUNS a
@@ -52249,8 +52250,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             // control 5: a failed row leaves the CHART so the axis can fit the rest. It
             //   keeps its table row and its figures; nothing is recomputed or hidden.
             // (review round 4) Its two figures are read FIRST. Only a failure that would actually be drawn counts
-            //   under PLOT FAILURES in the note; one missing a figure (or, under CHAMPION, a champion's figure) is
-            //   counted by what it lacks - a failed run with no walk-forward Sortino was offered PLOT FAILURES ON,
+            //   under SHOW FAILED in the note; one missing a figure (or, under CHAMPION, a champion's figure) is
+            //   counted by what it lacks - a failed run with no walk-forward Sortino was offered SHOW FAILED ON,
             //   and the click placed nothing.
             if(!_reFailOn&&o.r&&o.r.tone==='fail'){failOut.push(o);
               const fx=_reXv(o.st,o.r),fy=_reYv(o.st,o.r,com);
@@ -52315,7 +52316,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             skip.forEach(z=>{const o=z.o,x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               S(o,(x0==null&&y0==null)?('no '+ax(true)+dsh(o,true)+'; no '+ax(false)+dsh(o,false)):(x0==null?('no '+ax(true)+dsh(o,true)):(y0==null?('no '+ax(false)+dsh(o,false)):'no figure to measure it against')));});
             stopOut.forEach(o=>S(o,'the test stopped before its figures: '+o.r._stop));
-            failOut.forEach(o=>{if(!W[o.st.key+':'+o.r.n])S(o,'a failed row - PLOT FAILURES is off');});
+            failOut.forEach(o=>{if(!W[o.st.key+':'+o.r.n])S(o,'a failed row - SHOW FAILED is off');});
             thinOut.forEach(z=>S(z.o,'fewer than MIN TRADES ('+z.n+' trades)'));thinNoCt.forEach(o=>S(o,'no trade count, and MIN TRADES is set'));
             hidden.forEach(h=>{items.forEach(o=>{if(o&&o.r&&_reHideKey(o.st,o.r)===h.k)S(o,'hidden by a right-click - SHOW ALL brings it back');});});
             window._reOffWhy=W;})();
@@ -52373,7 +52374,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               const pd=(hi-lo)*0.07,e=[lo-pd,hi+pd];
               pts.forEach(p=>{if(p[k]<e[0]||p[k]>e[1]){p[(k==='x')?'_pinX':'_pinY']=1;_axPin[k].push(p);}});
               return e;};
-            let xe=ext('x'),ye=ext('y');
+            // (owner 12-29) THE FULL RANGE, over every dot: where zooming out ends, and what FIT ALL and the OFF SCALE count show
+            const _all=k=>{let lo=Infinity,hi=-Infinity;pts.forEach(p=>{if(p[k]<lo)lo=p[k];if(p[k]>hi)hi=p[k];});if(!_reRel){lo=Math.min(lo,0);hi=Math.max(hi,0);}if(!(hi>lo)){const q=Math.abs(hi)*0.1||1;lo=hi-q;hi=hi+q;}const pd=(hi-lo)*0.07;return [lo-pd,hi+pd];};
+            const _aX=_all('x'),_aY=_all('y');
+            let xe=ext('x'),ye=ext('y');const _cutR=_aX[0]<xe[0]||_aX[1]>xe[1]||_aY[0]<ye[0]||_aY[1]>ye[1];
+            if(window._reVw&&window._reVw.full)window._reVw=_cutR?{k:String(_reAxis)+'|'+String(_reXAxis)+'|'+(_reRel?'c':'a'),full:1,x0:_aX[0],x1:_aX[1],y0:_aY[0],y1:_aY[1]}:null;
             // ── W128: ZOOM AND PAN (owner 2026-11-13: the dots bunch up, he wants to zoom into a
             //    region and move around, like a price chart). _reVw is a VIEW WINDOW in data units,
             //    written by the wheel, the drag, the box-zoom and the pinch wired in _reWireChart.
@@ -52410,7 +52415,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             try{window._reVwGeom={k:_vwK,L:L,R:R,T:T,B:B,CH:CH,
               x0:xe[0],x1:xe[1],y0:ye[0],y1:ye[1],
               fx0:_vwFit.x[0],fx1:_vwFit.x[1],fy0:_vwFit.y[0],fy1:_vwFit.y[1],
-              on:!!_vw,out:_vwOut,shown:pts.length};}catch(_eg){window._reVwGeom=null;}
+              ax0:_aX[0],ax1:_aX[1],ay0:_aY[0],ay1:_aY[1],
+              on:!!_vw,full:!!(_vw&&_vw.full),out:_vwOut,shown:pts.length};}catch(_eg){window._reVwGeom=null;}
             // the line under the chart reads these: name, which axis, and the row's REAL figure
             try{window._rePin={x:_axPin.x.map(p=>({nm:String((p.r&&p.r.name)||(p.r&&p.r.n)||''),v:p.x})),
                                y:_axPin.y.map(p=>({nm:String((p.r&&p.r.name)||(p.r&&p.r.n)||''),v:p.y})),
@@ -52442,7 +52448,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             //   actually crosses zero - never as a decoration on a range that does not.
             if(!_reRel&&ye[0]<0&&ye[1]>0){const zy=py(0);
               g+='<line x1="'+L+'" y1="'+zy.toFixed(1)+'" x2="'+R+'" y2="'+zy.toFixed(1)+'" stroke="var(--text5)" stroke-width="1.2" stroke-dasharray="6,4" opacity="0.8"/>'
-                +'<text x="'+(R-4)+'" y="'+(zy-5).toFixed(1)+'" fill="var(--text5)" font-size="10" text-anchor="end">break even</text>';}
+                +'<text x="'+(R-4)+'" y="'+(zy-5).toFixed(1)+'" fill="var(--text5)" font-size="10" text-anchor="end">'+((_reYLow()||['pf','wr'].indexOf(_reMode())>=0)?'zero':'break even')+'</text>';}
             if(!_reRel&&xe[0]<0&&xe[1]>0){const zx=px(0);
               g+='<line x1="'+zx.toFixed(1)+'" y1="'+T+'" x2="'+zx.toFixed(1)+'" y2="'+B+'" stroke="var(--text5)" stroke-width="1.2" stroke-dasharray="6,4" opacity="0.8"/>'
                 +'<text x="'+(zx+4).toFixed(1)+'" y="'+(T+10)+'" fill="var(--text5)" font-size="10">zero</text>';}
@@ -52715,7 +52721,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             const _l1='Nothing to plot'+(skip.length?(': not one of these '+_lackN+
               ' rows records both '+(_reYcapShort[_reMode()]?String(_reYcapShort[_reMode()]).split(' \u2014')[0]
                 :'the profit stage')+' and '+(_reXNm[_reXAxis]||'the horizontal measure')+'.'
-              +(_lackFail?(' '+_lackFail+' of them are failures PLOT FAILURES is hiding.'):'')
+              +(_lackFail?(' '+_lackFail+' of them are failures SHOW FAILED is hiding.'):'')
               ):': no row is shown at all under the controls above.');
             g+='<!--rx-alt-->'+'<text x="'+((L+R)/2)+'" y="'+((T+B)/2-(_wy?10:0))+'" fill="var(--text4)" font-size="13" text-anchor="middle">'+_reEsc(_mixE?_wy:_l1)+'</text>'
               +((_wy&&!_mixE)?('<text x="'+((L+R)/2)+'" y="'+((T+B)/2+14)+'" fill="var(--text5)" font-size="11" text-anchor="middle">'+_reEsc(_wy.length>150?(_wy.slice(0,149)+'\u2026'):_wy)+'</text>'
@@ -52753,19 +52759,19 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   sentence instead of being folded into a promise the switch cannot keep.
           if(failOut.length){const _flPlc=_reFailPl.length,_flMin=_reFailMinTrd.length,_flLack=failOut.length-_flPlc-_flMin;
             if(_flPlc>0){const _fdd=_reFailPl.map(o=>_reNum(o.r,'dd')).filter(v=>v!=null);
-              omit+=' '+_flPlc+' failed row'+(_flPlc===1?' is':'s are')+' left off the chart on purpose (control 5, PLOT FAILURES)'
+              omit+=' '+_flPlc+' failed row'+(_flPlc===1?' is':'s are')+' left off the chart on purpose (control 5, SHOW FAILED)'
                 +(_fdd.length?(', the worst of them drawing down '+_reExact(Math.max.apply(null,_fdd))):'')
                 +'. They are all still in the tables with every figure they hold - this only stops a handful of very deep drawdowns setting the width of the axis for everything else. Switch control 5 to ON to draw them.';
             }
             // F20 fix (repair round): a failed row held under MIN TRADES has BOTH figures - it is
             //   not missing anything, so it gets its own sentence naming the real reason instead
-            //   of being folded into "no figure on these axes", which PLOT FAILURES would not
+            //   of being folded into "no figure on these axes", which SHOW FAILED would not
             //   fix either way and which used to be the ONLY sentence shown when every placeable
             //   failure happened to also be under the MIN TRADES floor (_flPlc===0).
-            if(_flMin>0)omit+=' '+_flMin+' failed row'+(_flMin===1?' is':'s are')+' held under the MIN TRADES floor (control 4), the same as any other row - PLOT FAILURES would not draw '+(_flMin===1?'it':'them')+' either.';
+            if(_flMin>0)omit+=' '+_flMin+' failed row'+(_flMin===1?' is':'s are')+' held under the MIN TRADES floor (control 4), the same as any other row - SHOW FAILED would not draw '+(_flMin===1?'it':'them')+' either.';
             if(_flLack>0)omit+=(_flPlc>0||_flMin>0)
                 ?(' The other '+_flLack+' failed row'+(_flLack===1?' has':' have')+' no figure on these axes and would not be drawn either way.')
-                :(' '+_flLack+' failed row'+(_flLack===1?' has':' have')+' no figure on these axes, so PLOT FAILURES would not draw '+(_flLack===1?'it':'any of them')+' either.');
+                :(' '+_flLack+' failed row'+(_flLack===1?' has':' have')+' no figure on these axes, so SHOW FAILED would not draw '+(_flLack===1?'it':'any of them')+' either.');
           }
           if(thinOut.length||thinNoCt.length){
             const _mx=thinOut.length?Math.max.apply(null,thinOut.map(t=>t.n)):null;
@@ -52804,7 +52810,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           if(_reRel)omit+=' AXIS is set to CHAMPION, so both axes are measured FROM the champion of each row own family: the crown sits on the zero lines and every other point is the difference it added against it on the two measures now on the axes — '+_reYBetterWord()+' and to the '+_reXBetterWord()+' beats the champion on both of them. The subtraction uses exactly the figures the tables below print, and those tables still show the absolute numbers.';
           // ── ITEM 12: BY-CAUSE BREAKDOWN + ONE-CLICK OFFERS (owner: "fix this why is
           //    this not showing anything?"). Three causes with a one-click fix each:
-          //    PLOT FAILURES for a hidden failure, LOAD ALL for a write-up citing a run
+          //    SHOW FAILED for a hidden failure, LOAD ALL for a write-up citing a run
           //    outside the loaded slice, and - for a row that plainly records neither
           //    figure on this stage - the switches that would actually place it, each
           //    counted by calling the SAME readers just used above with the alternative
@@ -52880,11 +52886,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 if(n>now)out.push({m:m,n:n,now:now});});
               out.sort((a,b)=>b.n-a.n);return out.slice(0,2);};
             window._reCause={
-              // failures PLOT FAILURES is hiding that would be drawn with it on; failHidden is every hidden failure
+              // failures SHOW FAILED is hiding that would be drawn with it on; failHidden is every hidden failure
               fail:_reFailPl.length,
               failHidden:failOut.length,
               // rows off for lack of a figure that are ALSO hidden failures - left out of the note's 10% gate,
-              //   which has always counted only the rows PLOT FAILURES is not hiding
+              //   which has always counted only the rows SHOW FAILED is not hiding
               lackFail:_reCauseRows.filter(c=>c.fail).length,
               older:olderRows.length,
               olderIds:(function(){const seen={},o2=[];olderRows.forEach(c=>{
@@ -52959,7 +52965,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               ?('<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px">'
                 +(_c2Exp?'':'<span title="'+_reEsc('Scroll to zoom where the pointer is. Drag to move. Shift-drag to box-zoom a region. Drag the numbers of an axis to stretch or squeeze it, double-click them to fit that axis. Double-click to zoom in, and double-click again to put every dot back. On a phone: pinch to zoom, drag with one finger.')
                 +'" style="font-size:9px;color:var(--text4);letter-spacing:.3px;cursor:help">CLICK, THEN SCROLL TO ZOOM · DRAG TO MOVE · DRAG AN AXIS TO STRETCH IT</span>')
-                +(window._reVwGeom.on?('<span data-revwfit="1" title="'+_reEsc('put every dot back on the chart - the same as double-clicking it')
+                +((window._reVwGeom.on&&!window._reVwGeom.full)?('<span data-revwfit="1" title="'+_reEsc('put every dot back on the chart - the same as double-clicking it')
                 +'" style="font-size:9px;font-weight:700;letter-spacing:.4px;padding:4px 9px;border-radius:6px;cursor:pointer;border:1px solid color-mix(in srgb,var(--blue) 55%,transparent);color:var(--blue)">FIT ALL</span>'
                 +'<span style="font-size:9px;color:var(--text4);letter-spacing:.3px">ZOOMED · '+window._reVwGeom.shown+' dot'+(window._reVwGeom.shown===1?'':'s')+' in view'
                 +((window._reVw&&window._reVw.q&&window._reVw.off)?(' \u00b7 '+window._reVw.off+' better but off the scale'):'')
@@ -55148,7 +55154,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
              ['dd5',_reBtn('data-resaxis="dd5"','DD5',_reAxis==='dd5','plot DD5 - the AVERAGE of the five deepest separate drawdowns in dollars, the same figure the DD5 column prints and read through the same reader, so a dot and its row can never disagree. It is the steadier half of the drawdown question: a single worst drawdown is one event, and this project measured the confidence interval around it to be WIDER than the drawdown itself, so the fifth-worst says more about what a strategy does repeatedly. LOWER is better, so the good rows sit toward the BOTTOM.',_TONE.rank)],
            ],_reAxis,'y')
           ,_TONE.samp);
-        // MIN TRADES (control 8). Sits beside PLOT FAILURES because it does the same job:
+        // MIN TRADES (control 8). Sits beside SHOW FAILED because it does the same job:
         //   keep a row out of the CHART without touching its table line or its figures.
         const _reMinTrdBtns=_reCtl(8,'MIN TRADES','the fewest trades a row must have before any chart will draw it. It reads the same figure the TRADES column prints. Only a configuration row or a run row - on the stretch you tick - records a per-stage count; every other row is judged on its whole-run count, and the note under the chart says how many were. A profit factor or an expectancy read off a handful of trades is an anecdote with two decimal places, and on a shared chart it sets the scale for everything else. Measured on the lockbox 2026-09-05: the best TTM run showed EV R 1.19 from 25 trades beside NOISE at 0.59 from 389, and the chart gave them equal weight. Rows below the floor keep their table lines and every figure they hold - this only stops them being drawn. 100 is a reasonable floor for a lockbox; 250 is strict.',
             _reBtn('data-remintrd="0"','OFF',_reMinTrd===0,'draw every row, however few trades it took.',_TONE.samp)
@@ -55156,7 +55162,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +_reBtn('data-remintrd="100"','100',_reMinTrd===100,'need at least 100 trades on the ticked stage to be drawn.',_TONE.samp)
             +_reBtn('data-remintrd="250"','250',_reMinTrd===250,'need at least 250 trades on the ticked stage to be drawn.',_TONE.samp)
           ,_TONE.samp);
-        const _reFailBtns=_reCtl(5,'PLOT FAILURES','whether rows judged a failure are drawn on the chart. They are always in the tables either way - this only decides whether they are plotted. OFF is the default because a few very deep drawdowns were setting the width of the axis for every other row, which flattened everything else into the left edge',
+        const _reFailBtns=_reCtl(5,'SHOW FAILED','whether rows judged a failure are drawn on the chart. They are always in the tables either way - this only decides whether they are plotted. OFF is the default because a few very deep drawdowns were setting the width of the axis for every other row, which flattened everything else into the left edge',
             _reBtn('data-resfail="1"','ON',_reFailOn,'draw every row, failures included. The axis then has to reach the deepest drawdown on the board',_TONE.samp)
            +_reBtn('data-resfail="0"','OFF',!_reFailOn,'leave failed rows off the chart so the axis fits the rows that worked. Nothing is deleted - the count and the deepest drawdown left off are named under the chart, and every row keeps its place in the tables',_TONE.samp),_TONE.samp);
         const _reScopeItems=
@@ -55205,7 +55211,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         // the sixteen STUDY titles are long, so that one facet trims its labels and keeps the
         //   whole title on hover. Every cell in the grid wraps, so nothing runs off the edge.
         const _reShort=v=>{const t=String(v);return (t.length>26)?(t.slice(0,25)+'\u2026'):t;};
-        let _reFiltN=7;   // filters start at 8 now that PLOT FAILURES is control 5
+        let _reFiltN=7;   // filters start at 8 now that SHOW FAILED is control 5
         const _reFiltBtns=_reFacets.filter(f=>f.k!=='fam'&&f.k!=='study').map(f=>{const sel=_reFilt[f.k]||[];
           const ftip=f.tip+'. Click a value to narrow the chart and the tables together; click it again to widen back. Nothing ticked means everything is shown.';
           return _reCtl(++_reFiltN,f.cap,ftip,
@@ -55621,12 +55627,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const missN=(+C.missBoth||0)+(+C.missX||0)+(+C.missY||0)+(+C.missGN||0);
           // every row off the chart for want of a figure - its own, or under CHAMPION its champion's...
           const lackN=missN+(+C.older||0)+(+C.gone||0)+(+C.zero||0)+(+C.rel||0);
-          // ...plus the hidden failures that would be drawn with PLOT FAILURES on
+          // ...plus the hidden failures that would be drawn with SHOW FAILED on
           const offN=lackN+(+C.fail||0);
           const tot=plotted+offN;
           if(!offN||!tot)return '';
           // WHEN THE NOTE SPEAKS (review round 4). While more of the board is on the chart than off it, the gate is
-          //   the one this note always had: the rows lacking a figure, among the rows PLOT FAILURES is not hiding,
+          //   the one this note always had: the rows lacking a figure, among the rows SHOW FAILED is not hiding,
           //   must reach a tenth of them. Failures hidden by control 5's default never raise it on their own - they
           //   used to, and '644 of the 1675 rows ... record nothing' counted 611 failures that record both figures.
           //   Once the note shows, failures are their own clause with their own switch.
@@ -55638,9 +55644,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const stageNm=seg=>seg.map(sg=>_reStageNm[sg]).join(' + ');
           const plural=(n,one,many)=>(n===1)?one:many;
           const stretchNm=(_reSegsEff.map(sg=>_reSegLong[sg]).join(' + ')||'ticked stretches');
-          // PLOT FAILURES ON carries the number it would actually draw, and is never offered for none
+          // SHOW FAILED ON carries the number it would actually draw, and is never offered for none
           // F20 grammar fix: plural() only swapped is/are, so a count above 1 read "21 failed row are" - "row" itself never pluralised.
-          const failBtn=()=>btn('data-resfail="1"','PLOT FAILURES ON · '+C.fail,'draw every row, failures included - the same switch as control 5 above. '+C.fail+' failed row'+plural(C.fail,' is','s are')+' ready to place; a failed row missing a figure is counted by what it lacks instead.');
+          const failBtn=()=>btn('data-resfail="1"','SHOW FAILED ON · '+C.fail,'draw every row, failures included - the same switch as control 5 above. '+C.fail+' failed row'+plural(C.fail,' is','s are')+' ready to place; a failed row missing a figure is counted by what it lacks instead.');
           // LOAD ALL says what loading does ON THIS LEVEL: on ALL + RUNS a write-up whose runs all load is replaced by
           //   the runs' own rows; on 1E CONFIGS it stays and reads what its run saved.
           const loadBtn=()=>btn('data-resloadall="1"','LOAD ALL',(_reLvl==='all'&&!_reShowCfg)
@@ -55663,7 +55669,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             if(C.zero)parts.push(C.zero+' took no trades in the '+stretchNm);
             if(C.rel)parts.push(C.rel+' '+plural(C.rel,'has','have')+' no champion figure to be read against');
             if(C.older)parts.push(C.older+' '+plural(C.older,'cites','cite')+' a run older than what is loaded'+loadBtn());
-            if(C.fail)parts.push(C.fail+' failed, hidden while PLOT FAILURES is off'+failBtn());
+            if(C.fail)parts.push(C.fail+' failed, hidden while SHOW FAILED is off'+failBtn());
             return '<div style="font-size:8.5px;color:var(--text4);margin-top:7px">'
               +'<b>'+offN+' of the '+tot+' rows on screen are not on this chart</b> - '+parts.join('; ')+'.'
               +(missN?' <span title="Nothing was substituted to put them on. Most are local sweep rows: the studies registry never recorded a Sharpe, a Sortino or an average losing trade for them, so any axis built on those cannot place them. Pick PF or ROC to see far more of them (DRAWDOWN dashes too for a run row on walk-forward plus lockbox, which saves no joined drawdown), or re-run the study to fill the figures in. The full row-by-row reason is in this chart hover." style="cursor:help">ⓘ</span>':'')+'</div>';}
@@ -55696,7 +55702,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             if(mode==='dd'||mode==='ddr')return 'no drawdown recorded';
             return 'not recorded';};
           let body='';
-          if(C.fail)body+=' '+C.fail+' failed, PLOT FAILURES off.'+failBtn();
+          if(C.fail)body+=' '+C.fail+' failed, SHOW FAILED off.'+failBtn();
           if(C.older)body+=' '+C.older+' cite'+(C.older>1?'':'s')+' a run older than what is loaded'
             +((C.olderIds&&C.olderIds.length)?(' (#'+C.olderIds.slice(0,6).join(', #')+(C.olderIds.length>6?', …':'')+')'):'')
             +'.'
@@ -55857,7 +55863,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               {n:n('missY'),t:'record no '+String(yName),b:_reBestAlt},
               {n:n('missX'),t:'record no '+String(xName),b:_reBestAlt},
               {n:n('missGN'),t:'cannot split their winning and losing money, so neither PF nor EV R can be built',b:_reBestAlt},
-              {n:n('fail'),t:'failed and PLOT FAILURES is off',b:(n('fail')-n('lackFail')>0)?btn('data-resfail="1"','PLOT FAILURES ON \u00b7 '+(n('fail')-n('lackFail')),'draw the '+(n('fail')-n('lackFail'))+' failed row'+((n('fail')-n('lackFail'))===1?'':'s')+' that can be placed on these axes'):''},
+              {n:n('fail'),t:'failed and SHOW FAILED is off',b:(n('fail')-n('lackFail')>0)?btn('data-resfail="1"','SHOW FAILED ON \u00b7 '+(n('fail')-n('lackFail')),'draw the '+(n('fail')-n('lackFail'))+' failed row'+((n('fail')-n('lackFail'))===1?'':'s')+' that can be placed on these axes'):''},
               {n:n('older'),t:'are older than the runs this page has loaded',b:''},
               {n:n('zero'),t:'took no trades on this stretch',b:''},
               {n:n('rel'),t:'have no champion to be measured against',b:''},
@@ -56057,7 +56063,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   behind MORE FILTERS (it says how many are set); the table's own settings moved onto the TABLES card and the
           //   chart's onto the chart card. _c2Bar / _c2SheetWrap / _c2Keep above are kept for the record, not drawn.
           void _c2Bar;void _c2SheetWrap;void _c2Keep;
-          const _rxMoreBtn='<span data-c2sheet="filters" class="rx-morebtn'+(_c2Sheet?' on':'')+'" title="'+_reEsc('Plot failures, min trades, date and the column filters. They narrow the chart and the tables together.')+'">'
+          const _rxMoreBtn='<span data-c2sheet="filters" class="rx-morebtn'+(_c2Sheet?' on':'')+'" title="'+_reEsc('Show failed, min trades, date and the column filters. They narrow the chart and the tables together.')+'">'
             +'<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4h12M4.5 8h7M7 12h2"/></svg>'
             +'More filters'+(_c2FiltN?('<span class="rx-cnt">'+_c2FiltN+'</span>'):'')+'</span>';
           // A PANEL AT THE LEFT (owner 12-25: "make it a collapsable side window to the left"): label over control, one under the other. Open or closed is
@@ -66395,7 +66401,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           document.addEventListener('pointercancel',fin,true);}
         const root=content.querySelector('[data-rexp]');
         if(!root){window._rxOpen=null;return;}
-        const ONE=/^(WHEN|LEDGER P&L|MONTH|SOURCE|ROUND|CHART|COMPARE FOR|VERTICAL AXIS|HORIZONTAL AXIS|PLOT FAILURES|MIN TRADES|RANGE|DATE|VIEW|COLUMNS|ORDER|SPLIT BY RUN|COMPARE ON|MARKS|COLOUR)$/;
+        const ONE=/^(WHEN|LEDGER P&L|MONTH|SOURCE|ROUND|CHART|COMPARE FOR|VERTICAL AXIS|HORIZONTAL AXIS|SHOW FAILED|MIN TRADES|RANGE|DATE|VIEW|COLUMNS|ORDER|SPLIT BY RUN|COMPARE ON|MARKS|COLOUR)$/;
         const sty=el=>String(el.getAttribute('style')||'');
         const isOpt=el=>el.tagName==='SPAN'&&/cursor:\s*pointer/.test(sty(el))&&[].some.call(el.attributes,a=>a.name.indexOf('data-')===0);
         const isOn=el=>/(^|;)\s*color:\s*var\(--text\)/.test(sty(el));
@@ -67021,7 +67027,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       //   than one tagged crown is read against. None of them changes a stored figure.
       content.querySelectorAll('[data-resrel]').forEach(b=>{b.onclick=()=>{savePref('resRel',b.dataset.resrel);renderApp();};});
       // ZOOM TO MIDDLE (owner 2026-10-28): 'mid' trims the axes, 'all' puts them back over every dot.
-      content.querySelectorAll('[data-rezoom]').forEach(b=>{b.onclick=()=>{savePref('resZoom',b.dataset.rezoom);renderApp();};
+      content.querySelectorAll('[data-rezoom]').forEach(b=>{b.onclick=()=>{const v=b.dataset.rezoom;if(b.closest('[data-rexp]')){window._reVw=null;if(v==='mid'&&APREF.resZoom!=='all'&&window._reRedrawChart){window._reRedrawChart();return;}}savePref('resZoom',v);renderApp();};
         if(b.getAttribute('role')==='switch')b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();b.click();}};});
       // what the dot colour codes (owner 2026-10-28): family, verdict or where it ran.
       content.querySelectorAll('[data-redotcol]').forEach(b=>{b.onclick=()=>{savePref('resDotCol',b.dataset.redotcol);renderApp();};});
@@ -67838,6 +67844,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             window._reWireChart(box);
             // an active chart stays active: the redraw of the first wheel step put it to sleep, so every step needed a click (12-27)
             if(_live){const _sv=box.querySelector(_live);window._reChartCur=null;if(_sv)window._reChartArm(_sv);}
+            document.querySelectorAll('[data-rexp] .rx-cht [data-rezoom]').forEach(b=>{const on=APREF.resZoom!=='all'&&!(window._reVw&&window._reVw.full);b.dataset.rezoom=on?'all':'mid';b.setAttribute('aria-checked',on?'true':'false');const s=b.querySelector('.rx-sw');if(s)s.classList.toggle('on',on);});
             if(!keep&&window._reXp)window._reXpFit();   // the lines above and under the drawing may have changed
           }catch(e){renderApp();}
         };
@@ -67992,8 +67999,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               if(!(isFinite(x0)&&isFinite(x1)&&isFinite(y0)&&isFinite(y1)))return;
               if(!(x1>x0)||!(y1>y0))return;
               const fw=Math.abs(G.fx1-G.fx0)||1,fh=Math.abs(G.fy1-G.fy0)||1;
-              if(!pan&&(x1-x0)>=fw&&(y1-y0)>=fh){window._reVw=null;redraw();return;}
-              if((x1-x0)>fw*5||(y1-y0)>fh*5)return;
+              // (owner 12-29) zooming out ends at the range that holds EVERY dot, each axis by itself
+              const aw=G.ax1-G.ax0,ah=G.ay1-G.ay0;
+              if(!pan){const X=(x1-x0)>=aw*.999,Y=(y1-y0)>=ah*.999;if(X){x0=G.ax0;x1=G.ax1;}if(Y){y0=G.ay0;y1=G.ay1;}if(X&&Y){window._reVw={full:1};redraw();return;}}
+              if((x1-x0)>Math.max(fw,aw)*5||(y1-y0)>Math.max(fh,ah)*5)return;
               if((x1-x0)<fw*1e-4||(y1-y0)<fh*1e-4)return;   // a floor: it cannot zoom into nothing
               window._reVw={k:G.k,x0:x0,x1:x1,y0:y0,y1:y1};redraw();};
             const zoomAt=function(c,f){const v=cur();
@@ -68006,7 +68015,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             svg.addEventListener('wheel',function(e){
               if(!_reChartLive(svg))return;        // not active: no preventDefault, the page scrolls
               e.preventDefault();
-              const p=toVb(e.clientX,e.clientY),f=(e.deltaY>0)?1.18:(1/1.18),v=cur();lastP={x:e.clientX,y:e.clientY};
+              const p=toVb(e.clientX,e.clientY),v=cur(),far=e.deltaY>0&&((v.x1-v.x0)>=(G.fx1-G.fx0)*.999||(v.y1-v.y0)>=(G.fy1-G.fy0)*.999),f=(e.deltaY>0)?(far?1.6:1.18):(1/1.18);lastP={x:e.clientX,y:e.clientY};
               // the wheel over the numbers of an axis stretches that axis alone
               if(p.x<G.L){const c=(v.y0+v.y1)/2;put(v.x0,v.x1,c-(c-v.y0)*f,c+(v.y1-c)*f);}
               else if(p.y>G.B){const c=(v.x0+v.x1)/2;put(c-(c-v.x0)*f,c+(v.x1-c)*f,v.y0,v.y1);}
@@ -68016,9 +68025,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             svg.addEventListener('pointerdown',function(){_reChartArm(svg);});
             svg.addEventListener('dblclick',function(e){
               const p=toVb(e.clientX,e.clientY),v=cur();
-              if(p.x<G.L){put(v.x0,v.x1,G.fy0,G.fy1);return;}
-              if(p.y>G.B){put(G.fx0,G.fx1,v.y0,v.y1);return;}
-              if(window._reVw){window._reVw=null;redraw();return;}
+              if(p.x<G.L){put(v.x0,v.x1,G.ay0,G.ay1);return;}
+              if(p.y>G.B){put(G.ax0,G.ax1,v.y0,v.y1);return;}
+              if(window._reVw&&!window._reVw.full){window._reVw={full:1};redraw();return;}
               zoomAt(dataAt(toVb(e.clientX,e.clientY)),1/2.5);});
             // POINTERS. One finger or the left button drags; two fingers pinch. A drag only
             //   starts after 4px, so a plain click on a dot still opens its run, and the click
@@ -68100,8 +68109,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           root.querySelectorAll('svg[data-rezoomsvg]').forEach(s=>{const words=()=>{const w=s.clientWidth;if(!w)return;const k=Math.min(1.7,Math.max(1,(+(s.getAttribute('viewBox')||'').split(/\s+/)[2]||980)/w));if(k<1.03)return;
             s.querySelectorAll(':scope>text').forEach(t=>{const f=+t.getAttribute('font-size');if(f>=12&&!t.hasAttribute('data-fs')){t.setAttribute('data-fs',f);t.setAttribute('font-size',(f*k).toFixed(1));}});};
             if(!window.ResizeObserver)words();else{const o=new ResizeObserver(()=>{o.disconnect();words();});o.observe(s);}});
-          root.querySelectorAll('[data-revwfit]').forEach(function(b){
-            b.onclick=function(){window._reVw=null;window._reRedrawChart();};});
+          root.querySelectorAll('[data-revwfit],[data-reoffn]').forEach(function(b){
+            b.onclick=function(e){e.stopPropagation();window._reVw={full:1};window._reRedrawChart();};});
           root.querySelectorAll('[data-requad]').forEach(function(b){b.onclick=function(e){e.stopPropagation();window._reVw=(window._reVw&&window._reVw.q)?null:{q:1};window._reRedrawChart();};});
           root.querySelectorAll('[data-rechh]').forEach(g=>{
         const key=g.dataset.rechh;
