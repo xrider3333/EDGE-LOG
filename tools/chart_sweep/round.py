@@ -36,6 +36,7 @@ def work(i=0):
                 if not any(n not in busy and n not in gone and not os.path.exists(os.path.join(out,n+'.json')) for n,_ in Q) and not busy:return
             time.sleep(7)
         while psutil.virtual_memory().available<3*2**30 and not stop():time.sleep(5)
+        if stop():break
         with LK:
             t=next(((n,o) for n,o in Q if n not in busy and n not in gone and not os.path.exists(os.path.join(out,n+'.json'))),None)
             if t:busy.add(t[0])
@@ -56,7 +57,7 @@ def work(i=0):
             tries[n]=tries.get(n,0)+1;H=halves(n,o,d) if d and not d['errs'] and d['step'] not in('start','boot','lay0','go') else None
             say('%-8s not finished (rc %s, %s at %s %s, start %s)'%(n,rc,'%d s'%d['t'] if d else 'no result',d['step'] if d else '?',(d or {}).get('errs') or '',(d or {}).get('boot')))
             if H:
-                i=next(i for i,q in enumerate(Q) if q[0]==n);Q[i:i+1]=H;say(n+' runs again as two: '+json.dumps([h[1] for h in H])[:400]);json.dump(Q,open(pf,'w'))
+                k=next(k for k,q in enumerate(Q) if q[0]==n);Q[k:k+1]=H;say(n+' runs again as two: '+json.dumps([h[1] for h in H])[:400]);json.dump(Q,open(pf,'w'))
             elif tries[n]>=3:gone.add(n);say(n+' GIVEN UP after 3 tries');fault(n,{'not finished':'3 tries','last':(d or {}).get('step'),'holds':(d or {}).get('pick')})
 W=[threading.Thread(target=work,args=(i,)) for i in range(a.workers)]
 for w in W:w.start();time.sleep(5)
