@@ -2858,7 +2858,7 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 html.rx-rs [data-rexp] table[data-retbl] thead th,html.rx-rs [data-rexp] table[data-retbl] thead th *{cursor:col-resize!important}
 html.rx-mv,html.rx-mv *{cursor:grabbing!important}
 @media (hover:hover){[data-rexp] [data-recolgrip]{pointer-events:none}}
-[data-rexp] .refun{right:5px}[data-rexp] .refun::after{content:'\25BE'}
+[data-rexp] .refun{right:5px}[data-rexp] th[data-rxnar]>.refun{display:none}[data-rexp] th[data-rxnar]>.refun.on{display:block;right:1px;top:1px;transform:none;pointer-events:none;background:none}[data-rexp] .refun::after{content:'\25BE'}
 [data-rexp] [data-rescroll] table[data-retbl] th[data-recolw]:not(#z){overflow:hidden;text-overflow:ellipsis}
 #rx-hmenu .rx-pop{max-height:min(560px,92vh);overflow:auto}
 /* ── BOARD 2 LOOK (owner 12-11: "look at the edgelog board for ui / format / font / selecting toggles and apply that ... a bit of a
@@ -3181,7 +3181,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='100.57';
+const VERSION='100.58';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3201,7 +3201,7 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'100.58',date:'2026-12-29',notes:['COMPARE: the run count beside the screens leaves out archived runs, which stand on no board. It moved between 528 and 529 with the way the list was read; it is 512.']},
+const CHANGELOG=[{v:'100.58',date:'2026-12-29',notes:['COMPARE: the run count beside the screens leaves out archived runs, which stand on no board. It moved between 528 and 529 with the way the list was read; it is 512.','EXPLORE: a column filter (PF from 2, top 50, a word) now reaches runs and chat tests too, not only the write-ups.','EXPLORE: a click in the middle of a narrow head sorts; the menu arrow shows only where there is room, right click opens the menu everywhere. RUN: chat tests that show a run number stand with that run, tests without one stand last.']},
   {v:'100.57',date:'2026-12-29',notes:['EXPLORE: the table tile is never wider than its table, also with a divider you dragged; the chart takes the rest.','EXPLORE column heads work like Google Sheets: drag a head to move the column, drag its edge to change the width, double click the edge to fit, right click or the small arrow for the menu: sort both ways, filter, fit, hide, freeze, bring back.','EXPLORE: RUN sorts by the number it shows; FAMILY and DATE can be sorted too.']},
   {v:'100.56',date:'2026-12-29',notes:['EXPLORE: a click on a column head orders all rows as one list by that column, rows without a figure at the very bottom. Ledger rows first holds only while no head is picked; ORDER brings it back.','EXPLORE: a KEEL row with a replay stands from the first draw and stays when its run report cannot be read; its other cells say so until the report is there.','EXPLORE, RPLY: the dash of an empty cell stands under the amounts.']},
 {v:'100.55',date:'2026-12-29',notes:['EXPLORE, RPLY: narrow again. The later first day stands as a small 08-26 behind the amount, the sentence is in the hover, and the amounts stand under each other.']},
@@ -50413,8 +50413,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // a drawdown on this row's ticked block that was cut from the thinned curve, not saved
         const _reDdApx=rw=>{const b=_reCfgBlk(rw);return !!(b&&b._ddApx);};
         // RUN sorts and filters by the number the cell SHOWS (run 619 stands there as #526.3 AV2), not by the record's own number
-        const _reRunSv=rw=>{const id=_reRunNo(rw);if(id==null)return null;const M=window._reRunSvM=(window._reRunSvM&&window._reRunSvM.h===runHistory)?window._reRunSvM:{h:runHistory,m:new Map()};let v=M.m.get(id);
-          if(v===undefined){const q=/^(\d+)(?:\.(\d+))?.*?(?:AV\s*(\d+))?$/.exec(String(runShown(id)).trim());v=q?(+q[1]+(+q[2]||0)/1000+(+q[3]||0)/1e6):id;M.m.set(id,v);}return v;};
+        //   a chat test that shows the run it belongs to stands with that run; one that shows only its own name has no number and stands last
+        const _reRunSv=rw=>{if(!rw)return null;const id=_reRunNo(rw);let t=(id!=null&&rw._lblS)||'';if(!t){if(id!=null)t=runShown(id);else if(rw._rec){const q=window.recRunOf(rw._recRid,rw._recS);t=q?q.t:'';}}
+          const m=/^#?(\d+)(?:\.(\d+))?(?:\s+AV(\d))?/.exec(String(t||'').trim());return m?(+m[1]+(+m[3]||0)/10+(+m[2]||0)/1e5):id;};
         // FAMILY as a number in alphabet order (its first ten letters), DATE as yyyymmdd: both sort like any other column
         const _reFamSv=(st,r)=>{const t=String(window.famShow(_reColV('fam',st,r))||'').toUpperCase();let v=0;for(let i=0;i<10;i++){const c=t.charCodeAt(i);v=v*37+(c>=65&&c<=90?c-54:(c>=48&&c<=57?c-47:0));}return t?v:null;};
         const _reDateSv=(st,r)=>{const d=_reColV('date',st,r);return d?+d.replace(/-/g,''):null;};
@@ -53141,8 +53142,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _reColKeep=_reColKeepOf((function(){const L=[];RESEARCH_STUDIES.forEach(st=>(st.rows||[]).forEach(r=>{if(_rePass(st,r))L.push({st:st,r:r});}));return L;})());
         // the configuration rows on screen, filled in once they are built below; the popover reads
         //   it at click time, so the FAMILY list counts DIP RAW / DIP GATE and the rest (0 values before)
-        let _reCfgFeed=[];
-        const _reFunRows=()=>{const L=[];RESEARCH_STUDIES.forEach(st=>(st.rows||[]).forEach(r=>{if(_rePass(st,r))L.push({st:st,r:r});}));return L.concat(_reCfgFeed);};
+        let _reCfgFeed=[],_reFunMore=[];
+        const _reFunRows=()=>{const L=[];RESEARCH_STUDIES.forEach(st=>(st.rows||[]).forEach(r=>{if(_rePass(st,r))L.push({st:st,r:r});}));return L.concat(_reFunMore,_reCfgFeed);};
         // what the popover needs from this render: the defs, the current pick, the distinct values
         //   of a word column with their counts, and the span of a number column - all over the rows
         //   the other controls let through
@@ -53794,6 +53795,15 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               if(recKeep.length){_rePrep.push({st:recSt,all:_recRows,kept:recKeep,rows:recKeep,
                 filtOut:_recRows.length-recKeep.length,outSc:[]});
                 _reShown+=recKeep.length;}}}
+          // THE COLUMN FILTERS REACH THESE ROWS TOO (12-29): they were asked of the write-ups only, so PF from 2 left 3,000 runs and chat tests below 2 on the board.
+          //   One list over everything, so TOP N is the top of the whole table
+          {const _own=function(P){return P.st&&(P.st.key==='runs'||P.st.key==='recs');};
+            _reFunMore=[];_rePrep.forEach(function(P){if(_own(P))P.rows.forEach(function(r){_reFunMore.push({st:P.st,r:r});});});
+            const L=[];if(_reColFKeys.length&&!_reShowCfg)_rePrep.forEach(function(P){P.rows.forEach(function(r){L.push({st:P.st,r:r});});});
+            const K=L.length?_reColKeepOf(L):null;
+            if(K){for(let i=_rePrep.length-1;i>=0;i--){const P=_rePrep[i],n0=P.rows.length,rows=P.rows.filter(function(r){return K.has(P.st.key+':'+r.n);}),d=n0-rows.length;if(!d)continue;
+                P.rows=rows;P.kept=rows;P.filtOut+=d;_reShown-=d;_reHidden+=d;_reFiltOut+=d;if(!rows.length&&_own(P))_rePrep.splice(i,1);}
+              const I=_reItems.filter(function(o){return K.has(o.st.key+':'+o.r.n);});_reItems.length=0;I.forEach(function(o){_reItems.push(o);});}}
         }
         // HOW MANY ROWS THE STAGE TICKS HOLD BACK, by kind: the line under the table prints the sum, its hover the parts
         {const H=(_reRecSt&&_reRecSt.state==='ok'&&_reSrc!=='valid'&&!_reShowCfg&&window._reRecStgHeld)||{n:0,by:{}};let wr=0;
@@ -67547,6 +67557,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               if(th.getAttribute('data-rehw')!==String(lo))th.setAttribute('data-rehw',String(lo));
               // the drag grip hangs 3px past its heading edge; on the last visible heading that overhang made the box scroll 3px sideways
               const g=th.querySelector('[data-recolgrip]'),gr=(i===lv)?'0px':'-3px';if(g&&g.style.right!==gr)g.style.right=gr;   // (sweep 12-13) '-3px', as drawn: '' dropped every grip off its heading edge
+              if(isExp){const nr=fin[i]<44;if(th.hasAttribute('data-rxnar')!==nr)th.toggleAttribute('data-rxnar',nr);}   // no room for the menu arrow beside the word: right click has the menu
               if(STK[nm[i]]||!show[i])return;const fw=fin[i]+'px';
               if(th.style.width!==fw)th.style.width=fw;if(th.style.maxWidth!==fw)th.style.maxWidth=fw;if(th.style.minWidth)th.style.minWidth='';});
             Array.prototype.forEach.call(t.querySelectorAll('td[colspan]'),td=>{const cs=Math.max(1,N-hid.length);if(td.colSpan!==cs)td.colSpan=cs;});
