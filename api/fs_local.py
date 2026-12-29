@@ -366,6 +366,12 @@ def install(cfg=None, log=print):
                                      _doc.DocumentReference.set)
     o_docdel = _doc.DocumentReference.delete
 
+    def in_batch(self, rel):
+        """This batch already holds a write for that doc: the next one is never skipped. "Unchanged" compares
+        with the last SAVED version, not with the write just before it: two DIP trades with one entry time
+        share a doc, and on 12-28 the second was skipped, so the first stayed (board 417)."""
+        return any(p == rel for p, _op, _e, _fp in self.__dict__.get("_fsl_ops") or ())
+
     def b_set(self, reference, document_data, merge=False):
         rel = e = fp = None
         try:
@@ -374,7 +380,7 @@ def install(cfg=None, log=print):
                 e = fm.enc(document_data)
                 t, tfp = (None, None) if isinstance(self, _txn.Transaction) else _tfp(rel, e, merge)
                 if t:
-                    if (not getattr(_tl, "single", False)
+                    if (not getattr(_tl, "single", False) and not in_batch(self, rel)
                             and fm.fp_fresh(_con(), TKEY + rel, tfp, t["every"])):
                         self.__dict__["_fsl_skipped"] = self.__dict__.get("_fsl_skipped", 0) + 1
                         STATS["throttled"] += 1
@@ -384,7 +390,7 @@ def install(cfg=None, log=print):
                 if isinstance(merge, bool):
                     fp = fingerprint(e, merge)
                     if (_state["cfg"].get("dedupe") and not isinstance(self, _txn.Transaction)
-                            and not getattr(_tl, "single", False)
+                            and not getattr(_tl, "single", False) and not in_batch(self, rel)
                             and fm.fp_fresh(_con(), rel, fp, DEDUPE_MAX_AGE)):
                         self.__dict__["_fsl_skipped"] = self.__dict__.get("_fsl_skipped", 0) + 1
                         STATS["skipped"] += 1

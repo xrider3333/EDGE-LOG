@@ -113,6 +113,22 @@ def test_dedupe_skips_unchanged_batched_sets_only(env, monkeypatch):
     con.close()
 
 
+def test_a_doc_written_twice_in_one_batch_keeps_the_last(env):
+    """Board 417 (12-28): two DIP trades share a doc. The second was skipped as 'unchanged' and the first stayed."""
+    db, sent = env
+    fs_local.install({"write_through": True, "dedupe": True}, log=lambda m: None)
+    con = fs_mirror.connect()
+    for _ in range(3):                                   # the same evening pass, run again and again
+        b = db.batch()
+        for pnl in (1.0, 2.0):
+            b.set(_trade(db, 0), {"leg": "DIP", "pnl": pnl}, merge=True)
+        b.set(_trade(db, 1), {"leg": "ORB", "pnl": 5.0}, merge=True)
+        b.commit()
+        assert fs_mirror.get(con, "paper_trades/t0")["pnl"] == 2.0
+    assert sent == [3, 2, 2]                             # an unchanged single doc is still skipped
+    con.close()
+
+
 def test_failed_commit_records_nothing(env):
     db, sent = env
     fs_local.install({"write_through": True, "dedupe": True}, log=lambda m: None)
