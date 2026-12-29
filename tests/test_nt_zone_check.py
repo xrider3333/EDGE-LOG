@@ -104,8 +104,8 @@ class Box:
         s = s.replace("$ErrorActionPreference = 'Stop'\n", "$ErrorActionPreference = 'Stop'\n" + STUBS.replace("@T@", self.t), 1)
         s = s.replace("$deadline4 = (Get-Date).AddMinutes(4)", "$deadline4 = (Get-Date).AddSeconds(6)")      # a red test ends soon
         assert "AddSeconds(6)" in s
-        # nothing of the real PC may be left in the copy
-        assert "C:\\EdgeLog" not in s.split("param([switch]$WhatIf)")[1].replace("C:\\EdgeLog`", "") and "8391" not in s.split("param(")[1]
+        # nothing of the real PC may be left in the copy (but this Python's own path: on the desktop it lies in C:\\EdgeLog)
+        assert "C:\\EdgeLog" not in s.split("param([switch]$WhatIf)")[1].replace("$py = '%s'" % sys.executable, "").replace("C:\\EdgeLog`", "") and "8391" not in s.split("param(")[1]
         self.ps1 = os.path.join(self.t, "pass.ps1")
         with open(self.ps1, "w", encoding="utf-8-sig") as f:
             f.write(s)

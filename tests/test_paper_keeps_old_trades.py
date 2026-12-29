@@ -96,5 +96,10 @@ def test_a_leg_that_lost_its_newer_panel_still_alarms(tmp_path, monkeypatch, cap
 
 def test_every_leg_with_a_newer_panel_is_marked_as_such(monkeypatch):
     monkeypatch.setattr(b, "panel_ext_info", lambda *a, **k: {})            # the newer file is missing
+    # the runs' own market and cost, so that no PC needs the run cache or a key file for this
+    files = {511: "MISC_EODREV_1_2.py", 526: "MISC_AUCHABIT_1_0.py", 541: "MISC_GLDNIGHT_1_0.py"}
+    monkeypatch.setattr(b, "run_doc", lambda rid, *a, **k: {
+        "strategy": files[rid], "instrument": "GLD" if rid == 541 else "SPY", "timeframe": "5m",
+        "source_name": "SPY 5m (Alpaca RTH)", "cost_pts": 0.0, "multiplier": 1.0, "best_params": {"notional": 100000}})
     for leg in b._PANEL_EXT:
         assert b.leg_spec(leg, {"strategy": "S.py", "params": {}}).get("panel_ext") == {}
