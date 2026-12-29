@@ -400,6 +400,8 @@ button{cursor:pointer;font-family:'JetBrains Mono',monospace;border:none;transit
 .content{padding:calc(var(--pad)*1.5) calc(var(--pad)*1.75);max-width:2400px;margin:0 auto}
 /* Responsive: as the window narrows (e.g. dragging the right edge in), reclaim the side
    padding so tables/tiles keep as much width as possible before anything scrolls. */
+/* (owner 12-29) EXPLORE uses the whole window: no empty strip beside the selectors on a wide screen */
+.content.rx-wide{max-width:none}
 @media (max-width:1200px){.content{padding:14px 16px}}
 @media (max-width:820px){.content{padding:10px 10px}}
 /* REPORT COLUMNS (owner ask): #res-detail carries data-repcols=3/2/1, written by runDetail()
@@ -3171,7 +3173,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='100.48';
+const VERSION='100.49';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3191,7 +3193,8 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'100.48',date:'2026-12-29',notes:['EXPLORE: an empty RPLY cell says why in its hover: failed, chat test, book, archived, or not replayed yet.']},
+const CHANGELOG=[{v:'100.49',date:'2026-12-29',notes:['EXPLORE uses the whole window: no empty strip beside the selectors, the room goes to the charts.','The table tile is as wide as its columns and no column stretches. A divider position or column width dragged before today is forgotten once.','The heading of the table tile and its column header stay in sight when the page scrolls.','DD % is back where v100.46 left it empty. A figure read off a saved curve is marked ~; where the curve steps over the worst fall it shows the least the fall can be.']},
+{v:'100.48',date:'2026-12-29',notes:['EXPLORE: an empty RPLY cell says why in its hover: failed, chat test, book, archived, or not replayed yet.']},
 {v:'100.47',date:'2026-12-29',notes:['EXPLORE: SOURCE has ticks now. Any mix of CHAT TESTS, SITE RUNS, AUTO-VALIDATED and BOOKS; all four ticked = ALL TESTS, shift-click = only that one. ROUND stays while AUTO-VALIDATED is ticked.','EXPLORE: HIDE BOOKS is gone, the BOOKS tick does it. Your saved choice is carried over.']},
 {v:'100.46',date:'2026-12-29',notes:['EXPLORE: DD % from peak stays empty where the saved curve is too coarse and steps over the worst fall. Such rows stood at 0.0 % (runs #33 to #52 of ENGU) or read too small. The hover gives the reason.']},
 {v:'100.45',date:'2026-12-29',notes:['EXPLORE scatter: zooming out with the wheel goes on until every dot stands on the chart. FIT ALL, a double-click and a click on the OFF SCALE count show the full range at once; the switch ZOOM TO MIDDLE goes back.','EXPLORE: the zero line of a drawdown axis no longer says break even.','EXPLORE: PLOT FAILURES is called SHOW FAILED now. Failed tests as dots on the chart, off by default as before.']},
@@ -30843,7 +30846,7 @@ function renderApp(){
           if(ar.left<sr.left||ar.right>rEdge)sc.scrollLeft+=(ar.left-sr.left)-12;}});
     }catch(e){}
   }catch(e){}};
-  let content=document.createElement('div');content.className='content';wrap.appendChild(content);
+  let content=document.createElement('div');content.className=(activeTab==='augur'&&augurSub==='cmp2'&&_ap.c2Screen==='explore')?'content rx-wide':'content';wrap.appendChild(content);
   // PARTIAL REDRAW 12-15: on RESULTS the page root and its content box stay in place (their other parts are swapped for the new ones) so the run
   //   list inside can be patched rather than rebuilt - see _rsMorphWrite. Anything unexpected = the old full rebuild.
   let _rsKeep=false;
@@ -49203,7 +49206,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const _reSplit=_reNar?false:(APREF.resSplit? (APREF.resSplit==='side') : true);   // phone: two 280 px panes cannot sit side by side (page scrolled sideways 584 > 400), so it stacks
         // how much of the width the chart takes in the split layout, as a percentage. Dragged on
         //   the bar between the two columns, double-click puts it back.
-        const _reSplitW=(()=>{const v=+APREF.resSplitW;return (isFinite(v)&&v>=22&&v<=78&&!(_c2Exp&&v===48))?v:(_c2Exp?63.4:48);})();
+        // (owner 12-29) EXPLORE keeps its divider under a name of its own (resSplitX): a position dragged before the tile hugged the table is forgotten, a new one is kept
+        const _reSplitW=(()=>{const v=+(_c2Exp?APREF.resSplitX:APREF.resSplitW);return (isFinite(v)&&v>=22&&v<=78)?v:(_c2Exp?63.4:48);})();
         window._reSplitAuto=!!_c2Exp&&_reSplitW===63.4;if(_c2Exp&&window._reHugW==null){let h=0;try{h=+localStorage.getItem('edgelog_reHug')||0;}catch(_h){}window._reHugW=(h>200&&h<4000)?h:0;}
         const _reSplitCss=(window._reSplitAuto&&window._reHugW)?('min(63.4%,'+Math.max(420,window._reHugW)+'px)'):(_reSplitW+'%');
         // READ AS (owner ask, 2026-08-19). VS CROWN subtracts the family crowned configuration
@@ -49546,8 +49550,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // the remembered per-column widths. Declared HERE, above _reTblFix, which reads it
         //   on the spot - a const is hoisted but not initialised, so declaring it beside its
         //   own drag handler 1,700 lines below threw before the board could draw.
-        // (board 409) widths dragged before 12-28 held empty room beside short figures: they are dropped once, a new drag marks its own (resColWv)
-        const _reColW=(function(){const o=(_c2Exp&&+APREF.resColWv!==409)?null:APREF.resColW;
+        // (board 409, again owner 12-29) widths dragged before 12-29 held empty room beside short figures: they are dropped once, a new drag marks its own (resColWv)
+        const _reColW=(function(){const o=(_c2Exp&&+APREF.resColWv!==1229)?null:APREF.resColW;
           return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};})();
         // item 14/15: RANK / FAMILY / RUN stay the sticky identifying columns on the left, so a
         //   row is still readable however far right you scroll to reach a KPI. Fixed widths (by
@@ -50259,11 +50263,13 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             const sv=(B&&B.dd_pct_peak!=null&&isFinite(+B.dd_pct_peak)&&(+rw._sf||1)===1
                       &&_rocAcct()===DD_PCT_START_USD)?+B.dd_pct_peak:null;
             const v=_ddPctOfCfg({dd_pct_peak:sv,equity:{cum:d.cv}},1);
-            // (owner 12-29) A THINNED CURVE CAN STEP OVER THE FALL: a run with 4,259 trades read 0.0 %. The dollar drawdown over the highest account the curve reaches is
-            //   the least the percent can be; a reading below that is known to be too small and is left empty
+            // (owner 12-29) A THINNED CURVE CAN STEP OVER THE FALL: a run with 4,259 trades read 0.0 %. The recorded dollar drawdown over the highest account the curve
+            //   reaches is the least the percent can be. A reading below it gives way to it; every figure off a saved curve is marked ~ (ap), the real one can be larger
             const _dd$=Math.abs(+_reNum(rw,'dd')||0),_top=_rocAcct()+Math.max(0,...d.cv.map(Number).filter(isFinite)),_low=_dd$/_top*100;
-            if(sv==null&&v!=null&&_dd$>0&&v<_low*.95){o={why:'The saved curve has only '+d.cv.length+' points and steps over the worst fall. It reads '+v.toFixed(2)+' %, but a fall of $'+Math.round(_dd$).toLocaleString()+' is at least '+_low.toFixed(2)+' % here. So this figure stays empty.',sh:'the saved curve is too coarse for DD %: it steps over the worst fall'};_reDdpMemo.set(rw,{k:k,o:o});return o;}
-            o=(v!=null&&isFinite(v))?{v:v,src:(sv!=null)?'the engine figure for this stretch':d.src}:{why:'The saved curve holds a value this page cannot read.'};}
+            if(v==null||!isFinite(v))o={why:'The saved curve holds a value this page cannot read.'};
+            else if(sv!=null)o={v:v,src:'the engine figure for this stretch'};
+            else if(_dd$>0&&v<_low)o={v:_low,ap:1,src:'At least this much: the recorded fall of $'+Math.round(_dd$).toLocaleString()+' measured against the highest account of the stretch. The real figure can be larger. The saved curve has only '+d.cv.length+' points and reads '+v.toFixed(2)+' %, too little'};
+            else o={v:v,ap:1,src:d.src+'. Read off a saved curve of '+d.cv.length+' points, so the real figure can be a bit larger'};}
           else o={why:'DD % from peak is read off the curve this row saved for the '+_reDd5Nm()+' - the curve DD5 reads - and there is none to read here: '
             +String((d&&d.why)||'no curve is saved.')+' A stored dollar drawdown cannot be turned into one: the worst fall in percent need not be the worst in dollars once the account has grown.',
             // board 171: the short form, for the hovered row's 'not on this chart' note in the chart corner
@@ -51664,7 +51670,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
               return (v==null||!isFinite(v))?_reDash(_sW||_reWfYrsWhy(rw)||_reGrossWhy(rw)||_reZeroOr(rw,((_reNum(rw,'pf')==null)&&_reWfTestWhy(rw,'pf'))||'R / YR needs an expectancy in R, a trade count and a window; this row is missing at least one.')):((_c2Exp&&Math.abs(v)>=99.95)?('<span title="'+v.toFixed(1)+'R">'+Math.round(v)+'</span>'):(v.toFixed(1)+(_c2Exp?'':'R')));})())
             +td((function(){const v=_reRoc(st,rw);
               return (v==null||!isFinite(v))?_reDash(_sW||_reRecRocWhy(rw)||_reWfYrsWhy(rw)||((_reSegVal(rw)!=null&&_reWrPartial(rw))?_reWrPartWhy(rw,'ROC % / YR'):_reZeroOr(rw,'ROC needs a profit for the ticked stretch and a window to annualise it over. This row is missing one of them.'))):('<span'+(_c2Exp?' title="'+v.toFixed(1)+'%"':'')+' style="color:'+((v>=0)?'#1d9e75':'#e24b4a')+'">'+v.toFixed((_c2Exp&&Math.abs(v)>=99.95)?0:1)+'%</span>');})())
-            +(_c2Exp?td((function(){const o=_reDdpOf(st,rw)||{},v=o.v;return (v==null||!isFinite(v))?_reDash(o.why||'No fall from the high was saved for this stage.'):('<span title="'+_reEsc(Math.abs(v).toFixed(2)+'% below the high. '+(o.src||''))+'" style="cursor:help;color:'+_reDn+'">'+Math.abs(v).toFixed(Math.abs(v)>=99.95?0:1)+'%</span>');})()):'')
+            +(_c2Exp?td((function(){const o=_reDdpOf(st,rw)||{},v=o.v;return (v==null||!isFinite(v))?_reDash(o.why||'No fall from the high was saved for this stage.'):('<span title="'+_reEsc(Math.abs(v).toFixed(2)+'% below the high. '+(o.src||''))+'" style="cursor:help;color:'+_reDn+'">'+(o.ap?'~':'')+Math.abs(v).toFixed(Math.abs(v)>=99.95?0:1)+'%</span>');})()):'')
             +td((function(){const v=_reRoc30(st,rw);
               return (v==null||!isFinite(v))?_reDash(_sW||_reMarWhy(st,rw)||'ROC at a $30k drawdown needs a profit, a drawdown and a window for the ticked stretch - the same three inputs MAR reads.'):('<span'+(_c2Exp?' title="'+v.toFixed(1)+'%"':'')+' style="color:'+((v>=0)?'#1d9e75':'#e24b4a')+'">'+v.toFixed((_c2Exp&&Math.abs(v)>=99.95)?0:1)+'%</span>');})())
             +td((()=>{const v=_rePpt(rw,st);return (v==null)?_reDash(_rePptWhy(st,rw)):('<span title="'+_reExact(v)+' per trade" style="cursor:help;color:'+((v>=0)?_reUp:_reDn)+'">'+(v>=0?'$':'-$')+_reAbbr(v)+'</span>');})())
@@ -52615,7 +52621,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 +'\n'+String(_reXNm[_reXAxis]||'across')+' '+((p.x==null)?'not measured':((_reRel&&p.x>=0)?'+':'')+_reVal(p.x,xf)+_reXSuf()+(_reRel?' vs champion':''))   // sweep 6 #1: relative mode = signed differences, said so
                 +'   \u00b7   '+String(_reYNm(items)||'up')+' '+((p.y==null)?'not measured':((_reRel&&p.y>=0)?'+':'')+_reVal(p.y,yf)+_reYSuf()+(_reRel?' vs champion':''))
                 +'\nROC @ $30K DD '+_hvF('roc30',v=>v.toFixed(1)+'%')+'   DD5 '+_hvF('dd5',v=>_reVal(v,'money'))
-                +'   DD % '+_hvF('ddp',v=>v.toFixed(1)+'%')+'   SORTINO '+_hvF('so',v=>v.toFixed(2))+'   TRADES / YR '+_hvTpy
+                +'   DD % '+((_reDdpOf(st,r)||{}).ap?'~':'')+_hvF('ddp',v=>v.toFixed(1)+'%')+'   SORTINO '+_hvF('so',v=>v.toFixed(2))+'   TRADES / YR '+_hvTpy
                 +'\n'
                 +'ROW '+r.n+'  \u00b7  '+String(r.name).toUpperCase()+'  \u00b7  '+window.famShow(_reFamOf(st,r)).toUpperCase()+((r._cfg&&r._strat)?('  \u00b7  '+window.famShow(r._strat).toUpperCase()):'')
                 +'\n'+(grank[st.key+':'+r.n]?('RANK '+grank[st.key+':'+r.n]+' of '+pts.length):'UNRANKED')
@@ -56125,7 +56131,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           body='<div data-rexp="1">'+_c2ExpTop+'<div class="rx-shell">'+_rxBar
             +'<div class="rx-main">'
               +(_c2CanSplit?('<div style="display:flex;align-items:flex-start;flex-wrap:nowrap">'
-                  +'<div data-resplitl style="width:'+_reSplitCss+';min-width:280px;position:sticky;top:0px;overflow:auto'+(window._reSplitLH?(';max-height:'+window._reSplitLH):'')+'">')
+                  +'<div data-resplitl style="width:'+_reSplitCss+';min-width:280px;position:sticky;top:84px;overflow:auto'+(window._reSplitLH?(';max-height:'+window._reSplitLH):'')+'">')
                 :(_reBody?('<div data-restackl style="max-height:'+_reStackH+'px;overflow:auto">'):'<div>'))
               +_reBody
               +(_c2CanSplit?('</div>'+_reSplitBar
@@ -66862,7 +66868,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);
             // a stray click on the 7px strip is not a resize
             if(Math.abs(w-w0)<2)return;
-            const o=Object.assign({},(_xp&&+APREF.resColWv!==409)?{}:(APREF.resColW||{}));o[nm]=Math.round(w);if(_xp)savePref('resColWv',409);savePref('resColW',o);
+            const o=Object.assign({},(_xp&&+APREF.resColWv!==1229)?{}:(APREF.resColW||{}));o[nm]=Math.round(w);if(_xp)savePref('resColWv',1229);savePref('resColW',o);
             renderApp();};
           window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);});
         _reOn(gp,'s2','dblclick',e=>{e.preventDefault();e.stopPropagation();
@@ -67104,9 +67110,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const mv=ev=>{if(!mvd&&Math.abs(ev.clientX-e.clientX)<4)return;mvd=true;window._reSplitAuto=false;pct=Math.max(22,Math.min(78,(ev.clientX-rr.left)/(rr.width||1)*100));
             left.style.width=pct.toFixed(1)+'%';};
           const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);
-            if(!mvd)return;savePref('resSplitW',(ex&&Math.round(pct)===48)?47:Math.round(pct));if(typeof window._reFitCols==='function')window._reFitCols();};
+            if(!mvd)return;savePref(ex?'resSplitX':'resSplitW',Math.round(pct));if(typeof window._reFitCols==='function')window._reFitCols();};
           window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);});
-        _reOn(bar,'s13','dblclick',()=>{const ex=!!left.closest('[data-rexp]');window._reSplitAuto=ex;left.style.width=ex?'63.4%':'48%';savePref('resSplitW',48);if(typeof window._reFitCols==='function')window._reFitCols();});});
+        _reOn(bar,'s13','dblclick',()=>{const ex=!!left.closest('[data-rexp]');window._reSplitAuto=ex;left.style.width=ex?'63.4%':'48%';savePref(ex?'resSplitX':'resSplitW',ex?0:48);if(typeof window._reFitCols==='function')window._reFitCols();});});
       content.querySelectorAll('[data-rxside]').forEach(b=>{b.onclick=e=>{e.stopPropagation();const s=b.closest('.rx-side');if(!s)return;
         const shut=!s.classList.contains('shut'),ph=(window.innerWidth||1000)<=760;s.classList.toggle('shut',shut);b.setAttribute('aria-expanded',shut?'false':'true');
         savePref(ph?'resPanelPh':'resPanel',shut?'shut':'open');
@@ -67447,14 +67453,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // (owner 12-29) THE TILE HUGS THE TABLE: side by side, and as long as you have not dragged the divider, it is as wide as its columns (never more
           //   than before) and the chart gets the rest. Kept for the next opening, so the page is drawn at that width at once
           if(isExp){const sl=t0.closest('[data-resplitl]'),row=sl&&sl.parentElement;
-            if(sl&&row&&window._reSplitAuto){const was=sl.offsetWidth,over=was-avail,cap=Math.floor(row.clientWidth*.634),w=Math.max(Math.min(420,cap),Math.min(cap,sum+over));
-              if(window._reHugW!==sum+over){window._reHugW=sum+over;try{localStorage.setItem('edgelog_reHug',String(sum+over));}catch(_h){}}
-              if(Math.abs(w-was)>1){sl.style.width=w+'px';avail+=w-was;}}
-            // (board 409) wider than its box: the columns before the right edge share the few pixels left, so the edge falls between two columns
-            //   and no single letter of the next one peeks out. Never more than 10 px each, never a width you dragged
-            if(sum>avail){let c=0,k=0;for(;k<fin.length;k++){if(!show[k])continue;if(c+fin[k]>avail)break;c+=fin[k];}
-              const gap=avail-c,cs=[];for(let i=0;i<k;i++)if(show[i]&&!(rem[i]>0)&&!STK[nm[i]])cs.push(i);
-              if(gap>0&&cs.length&&gap<=10*cs.length)cs.forEach((i,j)=>{fin[i]+=Math.floor(gap/cs.length)+(j<gap%cs.length?1:0);});}}
+            if(sl&&row&&window._reSplitAuto){const was=sl.offsetWidth,over=was-avail,cap=Math.floor(row.clientWidth*.634);let tgt=sum+over;
+              // wider than its share: the tile ends on the edge between two columns, so no single letter of the next one peeks out
+              if(tgt>cap){let c=0;for(let i=0;i<fin.length;i++){if(!show[i])continue;if(c+fin[i]>cap-over)break;c+=fin[i];}if(c>300)tgt=c+over;}
+              const w=Math.max(Math.min(420,cap),Math.min(cap,tgt));
+              if(window._reHugW!==tgt){window._reHugW=tgt;try{localStorage.setItem('edgelog_reHug',String(tgt));}catch(_h){}}
+              if(Math.abs(w-was)>1){sl.style.width=w+'px';avail+=w-was;}}}
           if(extra>0){const fl=[];let fs=0;show.forEach((s,i)=>{if(s&&!STK[nm[i]]&&!(short&&CAP[nm[i]])){fl.push(i);fs+=fin[i];}});
             if(fs>0){let g3=0;const ex=extra;fl.forEach((i,k)=>{const a=(k===fl.length-1)?(ex-g3):Math.floor(ex*fin[i]/fs);fin[i]+=a;g3+=a;});}}
           // EXPLORE FIT (owner 12-12 "make the tables fit"): wider than its tile -> every column you have not dragged gives
@@ -67580,9 +67584,13 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _reSizeSplitL=()=>{
           const sl=document.querySelector('[data-resplitl]');
           if(!sl)return;
-          if(sl.style.position!=='sticky'){sl.style.position='sticky';sl.style.top='0px';}
-          const wh=window.innerHeight||900,sr=sl.getBoundingClientRect(),top=Math.max(0,Math.round(sr.top));
-          const h=Math.max(260,Math.min(wh-12,wh-top-12));
+          // (owner 12-29) EXPLORE: the tile stops under the two bars at the top (84 px, as the selectors do), so its heading and the column header stay in
+          //   sight when the page scrolls. It leaves the page's own bottom margin free, or the end of the page would push it up behind the bars
+          const T0=sl.closest('[data-rexp]')?84:0;
+          if(sl.style.position!=='sticky'){sl.style.position='sticky';sl.style.top=T0+'px';}
+          const wh=window.innerHeight||900,sr=sl.getBoundingClientRect(),top=Math.max(T0,Math.round(sr.top));
+          let mb=12;if(T0&&sl.parentElement){const u=Math.ceil(document.documentElement.scrollHeight-(sl.parentElement.getBoundingClientRect().bottom+(window.scrollY||0)));if(u>12&&u<=80)mb=u;}
+          const h=Math.max(260,Math.min(wh-T0-mb,wh-top-mb));
           const bxs=Array.prototype.filter.call(sl.querySelectorAll('[data-rescroll]'),bx=>bx.offsetParent!==null);   // a closed study: sized when it opens
           const rel=bxs.map(bx=>bx.getBoundingClientRect().top-sr.top+sl.scrollTop);
           const hs=h+'px';if(sl.style.maxHeight!==hs)sl.style.maxHeight=hs;if(sl.style.overflow!=='auto')sl.style.overflow='auto';
