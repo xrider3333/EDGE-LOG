@@ -2836,8 +2836,8 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 [data-rexp] [data-rescroll] table th[data-resort]:hover{color:var(--text)!important}
 [data-rexp] [data-rescroll] table[data-rxwrap] thead th{white-space:normal!important;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;line-height:1.15!important;padding-left:4px!important;padding-right:4px!important}
 [data-rexp] [data-rescroll] table[data-rxwrap] td{padding-left:4px!important;padding-right:4px!important}
-/* (speed 12-25) the table box scrolls on the graphics card: without this its small see-through ground made the page paint every scroll frame itself */
-[data-rexp] [data-rescroll]{will-change:scroll-position}
+/* (board 432) NO will-change ON THE TABLE BOX: with it Chrome sorted every cut-off cell (1,890) into layers again on each change, 110 ms a frame: scroll 7 -> 43 frames a second,
+   rows 6 -> 60, P&L lines 17 -> 54 on the long table, measured 12-29; no difference on a short one */
 /* (scroll lag 12-25) NO ROUND CLIP ROUND A TABLE: Chrome does not scroll a box by itself when the box or a clipping parent has round corners, it waits for the
    page on every wheel step. The box clips square, its first heading cell carries the corner; the card round it no longer clips (the table never reaches its edge) */
 [data-rexp] [data-rescroll]{border-radius:0!important}
@@ -3181,7 +3181,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='100.90';
+const VERSION='100.91';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
