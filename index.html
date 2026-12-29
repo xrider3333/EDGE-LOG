@@ -3173,7 +3173,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='100.52';
+const VERSION='100.53';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -4652,6 +4652,8 @@ function savePref(k,v){prefs[k]=v;localStorage.setItem('el_prefs',JSON.stringify
 //   so a second tab left parked on COMPARE kept stamping COMPARE over the tab you were actually
 //   using, and the next refresh restored that. Only the VISIBLE tab writes now.
 function _saveView(){try{if(document.hidden)return;localStorage.setItem('el_view',JSON.stringify({activeTab:activeTab,augurSub:augurSub,augurRunSel:augurRunSel,analyticsSubTab:analyticsSubTab,activeChart:activeChart,chartTF:chartTF,chartMode:chartMode,distMetric:distMetric,dataSub:window._dataSubTab||null,lastLogTab:window._lastLogTab||null,homeRange:homeRange,homeChartMode:homeChartMode,homeFeedMode:homeFeedMode,homeView:homeView,homeChip:homeChip}));}catch(e){}}
+// (12-29) a tab chosen while the page was still loading was only saved by the draw that followed; a reload before it went back to the tab before
+window.addEventListener('pagehide',()=>{if(typeof currentUser!=='undefined'&&currentUser)_saveView();});
 // SPEED 12-14 (tab sweep): a plain n.toLocaleString() builds the number format from scratch on every call (19 us each in Chrome, 136 call sites,
 //   thousands per report draw); the same default format, built once, is 40x faster and prints the same text. Calls with a locale or options are untouched.
 (function(){try{const _tl=Number.prototype.toLocaleString,_nf=new Intl.NumberFormat();if(_nf.format(1234567.891)!==(1234567.891).toLocaleString())return;
