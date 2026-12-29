@@ -49626,6 +49626,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         let _reStopT='';   // set while a row that stopped before its figures is drawn
         const _reDash=why=>'<span title="'+_reEsc(_reStopT||why||'This figure was never measured for this row.')+'" style="color:var(--text5);cursor:help">—</span>';
         const _reWhy=(st,rw,f)=>{
+          if(_reOneFig[f]&&_reOne(rw))return _reOneWhy;
           const _cust=(rw.why&&rw.why[f])||(st.dashWhy&&st.dashWhy[f]);
           if(_cust)return _cust;
           // DRAWDOWN under a CONFIG row's missing combination (item 2, owner audit round 2):
@@ -49654,7 +49655,20 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // PF, drawdown and the trade count are read through here by every cell, sort key
         //   and axis, so a config row's stage-aware reads are intercepted in ONE place.
         //   Money scales with the sizing factor; a ratio never does.
+        // ONE STRETCH TICKED, A ROW TYPED IN FOR THE WHOLE TEST (board 422): its profit factor, worst drop, trades, win rate, Sharpe, Sortino, EV R and $ per trade
+        //   belong to the whole test, so under IN-SAMPLE, WALK-FORWARD or LOCKBOX alone they are not the figures of that stretch. The same test run again gives them where it
+        //   has that stretch (board 408); otherwise the row shows nothing there. A row whose whole test IS the ticked stretch (its money is the row's total) keeps its own.
+        let _reSegTmp=null;   // the stretch a 'what if this were ticked' count asks for
+        const _reSegNow=()=>_reSegTmp||_reSegsEff;
+        const _reOne=rw=>{if(!rw||rw._rec||rw._cfg||rw._stRun)return false;const s=_reSegNow();if(s.length!==1)return false;
+          const nm=k=>(rw[k]==null||!isFinite(rw[k]))?null:+rw[k],v=nm(s[0]),T=nm('tot');if(v==null)return true;
+          return !(T!=null?Math.abs(v-T)<=Math.max(2,Math.abs(T)*1e-4):['is','wf','lb'].filter(k=>nm(k)!=null).length===1);};
+        const _reOneWhy='This row was typed in for the whole test. This figure was not recorded for the ticked stretch alone.';
+        let _reStM=null;
+        const _reStOf=rw=>{if(!_reStM){_reStM=new WeakMap();RESEARCH_STUDIES.forEach(st=>(st.rows||[]).forEach(r=>_reStM.set(r,st)));}return _reStM.get(rw)||null;};
+        const _reOneFig={pf:'pf',dd:'max_dd_usd',trd:'trades'};
         const _reNum=(r,f)=>{
+          if(_reOneFig[f]&&_reOne(r)){const b=_tyB(_reStOf(r),r),x=b?b.f[_reOneFig[f]]:null;return (x==null||!isFinite(x))?null:+x;}
           if(r&&r.wh&&_reSegsEff.length===3&&r.wh[f]!=null)return r.wh[f];   // all stages: the whole run, not its tuning strip (the typed figures)
           if(r&&r._st){
             const m={pf:['profit_factor',0],dd:['max_drawdown',1],trd:['num_trades',0]}[f];
@@ -49739,7 +49753,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           const v=_reNum(rw,'trd');
           if(v!=null)return {v:v,borrowed:false,src:(rw&&rw._stRun)?'counted for the ticked stretch from what the run saved.':'recorded in the studies registry for this row.'};
           // a row that saves stretch blocks has no count for this tick - the run's whole-run count is not it
-          if(rw&&(rw._stRun||_reStAny(rw)))return null;
+          if(rw&&(rw._stRun||_reStAny(rw)||_reOne(rw)))return null;
           const runs=Array.isArray(rw.runs)?rw.runs:[];
           if(runs.length){const r=_reRunRec(runs[0]),V=(r&&r.validate)||{};
             const t=+((V.total_trades!=null)?V.total_trades:((r&&r.best_trades!=null)?r.best_trades:NaN));
@@ -49750,6 +49764,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // the sentence above is about a studies-registry row. A run or configuration row that saves one
         //   block per stretch dashes TRADES for a different reason: a ticked stretch it has no count for.
         const _reTrdWhyOf=(st,rw)=>{
+          if(_reOne(rw))return _reOneWhy;
           if(!(rw&&_reStAny(rw)))return _reTrdWhy;
           const miss=_reSegsEff.filter(sg=>{const b=rw._st[sg];return !(b&&b.num_trades!=null&&isFinite(+b.num_trades));});
           if(rw._stRun)return miss.length?_reWhy(st,rw,miss[0]):'This run saved no trade count for the ticked stretches.';
@@ -49763,17 +49778,17 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   its own; used only while name and trade count still are the ones that were filled. Composites come whole from here, never half from the row and half from the fill
         const _tyB=(st,rw,whole)=>{if(!st||!rw||rw.n==null||rw._rec||rw._cfg)return null;_fillTyped();const M=window._tyMap;if(!M||!M.size)return null;
           if(rw._stRun){   // a run of the site: its number is the key, and only one stretch alone or all three (is = everything before the lockbox)
-            const e=M.get('run:'+rw.n),k=(whole||_reSegsEff.length===3)?'full':(_reSegsEff.length===1?_reSegsEff[0]:''),f=(e&&k&&e.trd===(rw.trd==null?null:+rw.trd))?e.s[k]:null;
+            const e=M.get('run:'+rw.n),k=(whole||_reSegNow().length===3)?'full':(_reSegNow().length===1?_reSegNow()[0]:''),f=(e&&k&&e.trd===(rw.trd==null?null:+rw.trd))?e.s[k]:null;
             return f?{f:f,k:k,src:'the same test run again ('+e.src+')'}:null;}
           const e=M.get(st.key+':'+rw.n);if(!e||e.name!==rw.name||e.trd!==(rw.trd==null?null:+rw.trd))return null;
-          const rec=['is','wf','lb'].filter(k=>_reNum(rw,k)!=null),on=['is','wf','lb'].filter(k=>_reSegsEff.indexOf(k)>=0),cv=on.filter(k=>rec.indexOf(k)>=0),hasIs=rec.indexOf('is')>=0;
+          const rec=['is','wf','lb'].filter(k=>_reNum(rw,k)!=null),on=['is','wf','lb'].filter(k=>_reSegNow().indexOf(k)>=0),cv=on.filter(k=>rec.indexOf(k)>=0),hasIs=rec.indexOf('is')>=0;
           const k=(whole||(on.length===3&&(hasIs||!rec.length||_reNum(rw,'tot')!=null))||(hasIs&&rec.length>1&&cv.length===rec.length))?'full':(cv.length?cv:on).join(',');
           const f=e.s[k];return f?{f:f,k:k,src:'the same test run again ('+e.src+')'}:null;};
         const _tyG={wr:f=>f.win_rate,sh:f=>f.sharpe,so:f=>f.sortino,evr:f=>f.ev_r,rpy:f=>f.r_per_year,pf:f=>f.pf,dd:f=>f.max_dd_usd,raw:f=>f.net_usd,ppt:f=>f.trades>0?f.net_usd/f.trades:null,
           tpy:f=>f.years>0?f.trades/f.years:null,roc:f=>f.years>0?f.net_usd/f.years/_rocAcct()*100:null,mar:f=>f.max_dd_usd>0?_marAnn(f.net_usd,f.years,f.max_dd_usd):null,
           roc30:f=>{const m=_tyG.mar(f);return m==null?null:m*30000/_rocAcct()*100;}};
         const _tyOr=(st,rw,v,g,whole)=>{if(v!=null&&isFinite(v))return v;const b=_tyB(st,rw,whole),x=b?_tyG[g](b.f):null;return (x!=null&&isFinite(x))?+x:v;};
-        const _rePpt=(rw,st)=>_tyOr(st,rw,_rePpt0(rw),'ppt',true);
+        const _rePpt=(rw,st)=>_reOne(rw)?_tyOr(st,rw,null,'ppt'):_tyOr(st,rw,_rePpt0(rw),'ppt',true);
         const _rePpt0=rw=>{const p=_reNum(rw,'tot');
           const _wt=(rw&&rw.wh&&_reSegsEff.length===3)?rw.wh.trd:(rw?rw.trd:null),own=(_wt!=null&&isFinite(+_wt)&&+_wt>0)?+_wt:null;
           // no count of its own: a row with per-stage blocks must NOT fall back to the stage-aware
@@ -49786,8 +49801,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
               const tv=+((V.total_trades!=null)?V.total_trades:((rr&&rr.best_trades!=null)?rr.best_trades:NaN));
               return (isFinite(tv)&&tv>0)?{v:tv}:null;})():_reTrd(rw));
           return (p==null||!t||!t.v)?null:(p/t.v);};
-        const _rePptWhy=(st,rw)=>(_reNum(rw,'tot')==null)?_reWhy(st,rw,'tot'):_reTrdWhy;
-        const _rePptTip='Not the same figure as EV on the parallel chart: that axis follows the ticked stretch (its money over its trades), this column is always the whole run. Whole-run profit divided by the number of trades: the average dollars the variant made per trade it took. It is one of the two figures on this board that a mismatched window barely touches, because it is a property of the trade population rather than of the calendar - the other is profit factor. IT IS A WHOLE-RUN FIGURE AND CANNOT FOLLOW THE STAGE: a trade count is recorded once per row, not per stage, so there is no in-sample or lockbox trade count to divide by. It also ignores COMPARE ON for the same reason - a per-trade average is already free of window length, and the saved curve a common-window slice reads has no trade count in it at all. The 1E matrix in a run report calls this same figure EV (expected value); this board keeps its own $/TRD label.';
+        const _rePptWhy=(st,rw)=>_reOne(rw)?_reOneWhy:(_reNum(rw,'tot')==null)?_reWhy(st,rw,'tot'):_reTrdWhy;
+        const _rePptTip='Not the same figure as EV on the parallel chart: that axis follows the ticked stretch (its money over its trades), this column is always the whole run (a row typed in by hand shows it for the ticked stretch, or nothing). Whole-run profit divided by the number of trades: the average dollars the variant made per trade it took. It is one of the two figures on this board that a mismatched window barely touches, because it is a property of the trade population rather than of the calendar - the other is profit factor. IT IS A WHOLE-RUN FIGURE AND CANNOT FOLLOW THE STAGE: a trade count is recorded once per row, not per stage, so there is no in-sample or lockbox trade count to divide by. It also ignores COMPARE ON for the same reason - a per-trade average is already free of window length, and the saved curve a common-window slice reads has no trade count in it at all. The 1E matrix in a run report calls this same figure EV (expected value); this board keeps its own $/TRD label.';
         const _reAxFmt=(f,ov)=>(ov||(_reMoneyF[f]?'money':'num'));
         // A MONEY TICK ROUNDED TO THOUSANDS IS USELESS ON A SMALL AXIS. Owner-reported
         //   2026-08-30: with EXPECTANCY PER TRADE up the side - figures in the hundreds -
@@ -50141,6 +50156,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const _reDdr=(st,rw)=>{const v=_reDdr0(st,rw);if(v!=null&&isFinite(v))return v;const b=_tyB(st,rw),l=b?+b.f.avg_loss_usd:0,d=(b&&b.k==='full'&&_reNum(rw,'dd')!=null)?_reNum(rw,'dd'):(b?b.f.max_dd_usd:null);
           return (l>1e-9&&d!=null)?Math.abs(d)/l:v;};
         const _reDdr0=(st,rw)=>{const d=_reNum(rw,'dd');if(d==null)return null;
+          if(_reOne(rw))return null;   // from the test run again, or not at all
           // a configuration row: the ticked stretch's own average loss, scaled like its drawdown,
           //   so DD (R) stays scale-free and stretch-true whatever size the row runs at
           if(rw&&rw._cfg){const al=_reBlkNum(rw,'avg_loss',1);if(al!=null&&Math.abs(al)>1e-9)return Math.abs(d)/Math.abs(al);}
@@ -50186,13 +50202,14 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // TRADES / YR: the same trade count and the same window R / YR multiplies EV R by, so
         //   EV R x TRADES / YR is R / YR on every row, and the two can never disagree.
         //   Both divide by the row's whole window on a write-up (wholeRow, review round 4): the count is whole-row.
-        const _reTpy=(st,rw)=>_tyOr(st,rw,_reTpy0(st,rw),'tpy',true);
+        const _reTpy=(st,rw)=>_reOne(rw)?_tyOr(st,rw,null,'tpy'):_tyOr(st,rw,_reTpy0(st,rw),'tpy',true);
         const _reTpy0=(st,rw)=>{const n=_reNum(rw,'trd'),y=_reYrs(st,rw,null,true);
           return (n!=null&&y!=null&&y>0&&isFinite(n))?(n/y):null;};
         const _reRpy=(st,rw,segOv)=>segOv?_reRpy0(st,rw,segOv):_tyOr(st,rw,_reRpy0(st,rw,segOv),'rpy');
-        const _reRpy0=(st,rw,segOv)=>{const e=_reEvR0(st,rw),n=(rw&&rw._tk!=null)?rw._tk:_reNum(rw,'trd'),y=_reYrs(st,rw,segOv,true);
+        const _reRpy0=(st,rw,segOv)=>{if(_reOne(rw)){const b=_tyB(st,rw);if(b&&b.f.r_per_year!=null)return b.f.r_per_year;}const e=_reEvR0(st,rw),n=(rw&&rw._tk!=null)?rw._tk:_reNum(rw,'trd'),y=_reYrs(st,rw,segOv,!_reOne(rw));
           return (e!=null&&n!=null&&y!=null&&y>0&&isFinite(e)&&isFinite(n))?(e*n/y):null;};
         const _reYv=(st,rw,com,modeOv,segOv)=>{
+          if(segOv&&_reSegTmp!==segOv){const q=_reSegTmp;_reSegTmp=segOv;try{return _reYv(st,rw,com,modeOv,segOv);}finally{_reSegTmp=q;}}
           const M=modeOv||_reMode();
           if(M==='pf')return _tyOr(st,rw,_reNum(rw,'pf'),'pf');
           // WIN % in percent whichever way the row stored it, the same reading the WIN % column prints
@@ -50216,6 +50233,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           // MAR IS PER YEAR here too, the same annualised figure the MAR column prints
           if(M!=='ratio')return p;const d=_reNum(rw,'dd'),v=(d==null||!d)?null:_marAnn(p,_reYrs(st,rw,segOv),d);return segOv?v:_tyOr(st,rw,v,'mar');};
         const _reYwhy=(st,rw,com)=>{
+          if(_reOne(rw))return _reOneWhy;
           if(_reMode()!=='ppt'&&rw&&rw._st&&_reBlkZero(rw))return _reZeroWhy(rw);
           if(_reMode()==='pf')return _reWhy(st,rw,'pf');
           if(_reMode()==='wr')return 'This row records no win rate for the ticked stretch.';
@@ -50238,8 +50256,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const _reYSuf=()=>((['roc','roc30','ddp','wr'].indexOf(_reMode())>=0)?'%':((_reMode()==='ddr')?'R':''));
         const _reXSuf=()=>((['roc','roc30','ddp','wr'].indexOf(_reXAxis)>=0)?'%':((_reXAxis==='ddr')?'R':''));   // the unit the X ticks print, for the hover
         const _reYfmt=()=>(['ratio','pf','wr','evr','sh','so','rpy','roc','roc30','ddp','ddr'].indexOf(_reMode())>=0)?'num':'money';
-        const _rePfCap='Profit factor \u2014 gross winnings over gross losses, HIGHER is better. It ignores STAGE and COMPARE ON: a profit factor is recorded once per row, and it is already free of window length because it counts trades rather than calendar';
-        const _rePptCap='Whole-run profit per trade \u2014 HIGHER is better. It ignores STAGE and COMPARE ON, because a trade count is recorded once per row and a per-trade average is already free of window length';
+        const _rePfCap='Profit factor \u2014 gross winnings over gross losses, HIGHER is better. With one stretch ticked, a row typed in by hand shows the figure of that stretch, or nothing. It ignores COMPARE ON: a profit factor is recorded once per row, and it is already free of window length because it counts trades rather than calendar';
+        const _rePptCap='Whole-run profit per trade \u2014 HIGHER is better. With one stretch ticked, a row typed in by hand shows the figure of that stretch, or nothing. It ignores COMPARE ON, because a trade count is recorded once per row and a per-trade average is already free of window length';
         // ONE chart covering several studies cannot borrow one study's word for the in-sample
         //   column, because the studies do not all mean the same thing by it: several have no
         //   separate walk-forward stage and call it PRE-LOCKBOX, one calls it SELECTION WINDOW.
@@ -50382,7 +50400,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const _reGrossWhy=rw=>{if(!(rw&&rw._stRun&&rw._gWhy)||_reSegsEff.length>=3)return null;
           const b=_reCfgBlk(rw);if(!b||b.profit_factor!=null)return null;
           return _reSegsEff.map(sg=>rw._gWhy[sg]).filter(Boolean)[0]||null;};
-        const _reZeroOr=(rw,generic)=>(rw&&rw._st&&_reBlkZero(rw))?_reZeroWhy(rw):generic;
+        const _reZeroOr=(rw,generic)=>_reOne(rw)?_reOneWhy:(rw&&rw._st&&_reBlkZero(rw))?_reZeroWhy(rw):generic;
         // one number off that block, scaled where the family is sized (a tilt or a
         //   recycled hybrid trades several contracts, so money scales and ratios do not).
         const _reBlkNum=(r,f,scale)=>{const b=_reCfgBlk(r);if(!b)return null;
@@ -50780,7 +50798,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const _reBookShWhy=(rw,what)=>{if(!(rw&&rw._stRun))return '';
           const d=_reRunDoc(rw);return (d&&_c2IsBook(d))
             ?_reMixWhy(what):'';};
-        const _reCfgDashWhy=(rw,generic,what)=>{if(rw&&rw._st&&_reBlkZero(rw))return _reZeroWhy(rw);
+        const _reCfgDashWhy=(rw,generic,what)=>{if(_reOne(rw))return _reOneWhy;if(rw&&rw._st&&_reBlkZero(rw))return _reZeroWhy(rw);
           if((what==='sh'||what==='so')&&rw&&rw._stRun){const bw=_reBookShWhy(rw,what);if(bw)return bw;}
           if(rw&&rw._stRun){const w=_reRunCurveWhy(rw,what||'sh');if(w)return w;}
           return (rw&&rw._cfg&&!rw._stRun&&rw._st&&_reCfgBlk(rw)==null)?_reCfgCurveWhy(rw):generic;};
@@ -50792,8 +50810,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           //   (item 2) - never the row's fixed whole-window rate a few lines below.
           if(r&&r._cfg&&!r._stRun)return _reCfgWr(r);
           if(r&&r._stRun)return null;
-          if(r&&r.wr!=null&&isFinite(r.wr))return +r.wr;
-          if(r&&r._wr!=null&&isFinite(r._wr))return +r._wr;
+          if(_reOne(r)){if(_reNum(r,_reSegNow()[0])==null&&!_tyB(st,r))return null;}   // no money of its own for the ticked stretch and not run again there: nothing is borrowed from the run it cites
+          else{if(r&&r.wr!=null&&isFinite(r.wr))return +r.wr;
+          if(r&&r._wr!=null&&isFinite(r._wr))return +r._wr;}
           const d=_reRunDoc(r);if(!d)return null;const V=d.validate||null;
           if(_reOneSeg==='is')return (d.best_win_rate!=null)?+d.best_win_rate:null;
           if(_reOneSeg==='lb'){const lb=V&&V.lockbox;return (lb&&lb.win_rate!=null)?+lb.win_rate:null;}
@@ -50817,8 +50836,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           const _b=_reBlkNum(r,'sortino');if(_b!=null)return _b;
           if(r&&r._cfg&&(_reCfgBlk(r)==null||_reBlkZero(r)))return null;
           if(r&&r._stRun)return null;
-          if(r&&r.so!=null&&isFinite(r.so))return +r.so;
-          if(r&&r._so!=null&&isFinite(r._so))return +r._so;
+          if(_reOne(r)){if(_reNum(r,_reSegNow()[0])==null&&!_tyB(st,r))return null;}   // no money of its own for the ticked stretch and not run again there: nothing is borrowed from the run it cites
+          else{if(r&&r.so!=null&&isFinite(r.so))return +r.so;
+          if(r&&r._so!=null&&isFinite(r._so))return +r._so;}
           const d=_reRunDoc(r);if(!d)return null;const V=d.validate||null;if(!V)return null;
           if(_reOneSeg==='lb'){const lb=V.lockbox;return (lb&&lb.sortino!=null)?+lb.sortino:null;}
           if(_reOneSeg)return null;   // one stage ticked with no figure of its own: a dash, never the whole run's
@@ -50831,6 +50851,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   configuration record, and never on a registry row - so a sweep shows nothing.
         const _reEvR=(st,r)=>_tyOr(st,r,_reEvR0(st,r),'evr');
         const _reEvR0=(st,r)=>{
+          if(_reOne(r)){const b=_tyB(st,r);if(b&&b.f.ev_r!=null)return b.f.ev_r;const w=_reWrOf(st,r),q=_reNum(r,'pf');return (w!=null&&q!=null&&w>=0&&w<100)?((1-w/100)*(q-1)):null;}
           if(r&&r.evr!=null&&isFinite(r.evr))return +r.evr;   // a sweep that recorded it outright
           // closed form from PF and WIN % - exact, not an estimate: EV/avgLoss = (1-wr)(PF-1).
           //   The same number the 1E matrix EV R row prints; it rescues every row (gate
@@ -50870,8 +50891,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           const _b=_reBlkNum(r,'sharpe');if(_b!=null)return _b;
           if(r&&r._cfg&&(_reCfgBlk(r)==null||_reBlkZero(r)))return null;
           if(r&&r._stRun)return null;
-          if(r&&r.sh!=null&&isFinite(r.sh))return +r.sh;
-          if(r&&r._sh!=null&&isFinite(r._sh))return +r._sh;
+          if(_reOne(r)){if(_reNum(r,_reSegNow()[0])==null&&!_tyB(st,r))return null;}   // no money of its own for the ticked stretch and not run again there: nothing is borrowed from the run it cites
+          else{if(r&&r.sh!=null&&isFinite(r.sh))return +r.sh;
+          if(r&&r._sh!=null&&isFinite(r._sh))return +r._sh;}
           const d=_reRunDoc(r);if(!d)return null;const V=d.validate||null;if(!V)return null;
           if(_reOneSeg==='is')return (V.is_sharpe!=null)?+V.is_sharpe:null;
           if(_reOneSeg==='lb'){const lb=V.lockbox;return (lb&&lb.sharpe!=null)?+lb.sharpe:null;}
@@ -51519,6 +51541,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   A pick of his own still wins - this changes what the board opens on, nothing else.
         const _reXAxis=_reLevOn?'dd':((['dd','sh','so','evr','pf','wr','rpy','roc','roc30','ddp','ddr','raw','ratio','ppt','dd5'].indexOf(APREF.resXAxis)>=0)?APREF.resXAxis:'roc30');
         const _reXv=(st,rw,modeOv,segOv)=>{
+          if(segOv&&_reSegTmp!==segOv){const q=_reSegTmp;_reSegTmp=segOv;try{return _reXv(st,rw,modeOv,segOv);}finally{_reSegTmp=q;}}
           const M=modeOv||_reXAxis;
           if(M==='sh')return _reShOf(st,rw);
           if(M==='so')return _reSoOf(st,rw);
@@ -51538,6 +51561,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           if(M==='ppt')return _rePpt(rw,st);
           return _tyOr(st,rw,_reNum(rw,'dd'),'dd');};
         const _reXwhy=(st,rw)=>{
+          if(_reOne(rw))return _reOneWhy;
           if(_reXAxis!=='ppt'&&rw&&rw._st&&_reBlkZero(rw))return _reZeroWhy(rw);
           if(_reXAxis==='evr'){const g=_reGrossWhy(rw);if(g)return g;}
           if(_reXAxis==='sh')return _reCfgDashWhy(rw,'This row records no Sharpe. Only a run, or a study re-run since 2026-08-28, carries one.','sh');
@@ -51693,7 +51717,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
            v:(st,r)=>_reRoc(st,r),
            f:v=>v.toFixed(1)+'%'},
           {k:'tpy', t:'TRADES / YR',
-           v:(st,r)=>{const n=_reNum(r,'trd'),y=_reYrs(st,r,null,true);return (n&&y&&y>0)?n/y:null;},
+           v:(st,r)=>{const n=_reNum(r,'trd'),y=_reYrs(st,r,null,!_reOne(r));return (n&&y&&y>0)?n/y:null;},
            f:v=>Math.round(v).toLocaleString()},
           {k:'net', t:'NET $', last:true,
            v:(st,r)=>_reSegVal(r),
