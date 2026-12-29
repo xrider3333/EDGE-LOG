@@ -9498,6 +9498,8 @@ function _xpStart(){
   if(_xpMonAll())_recMonWant('all',null,null);
   // the two small documents EXPLORE asks for on its first draw: read now, or each of them draws the page once more
   try{if(window._rbWatch.state==='idle')_loadRbWatch();if(window._runExpo.state==='idle')_loadRunExpo();}catch(e){}
+  // (12-29) and the three packed ones that came later, for the same reason: LEDGER P&L, the filled figures, the weekly lines (three whole redraws after each first opening)
+  try{_ledPnl();_fillTyped();_fillLines();}catch(e){}
   Promise.race([_xpRead(uid),new Promise((_,rej)=>setTimeout(()=>rej(new Error('no answer in 6 s')),6000))]).then(rows=>{if(gen!==window._xpGen||uid!==_runsUid)return;
     if(!rows||rows.size<75){window._xpSt='none';setTimeout(()=>{if(gen===window._xpGen)_xpFill(uid).catch(e=>console.warn('[explore] runs not kept:',(e&&e.message)||e));},_xpOn()?9000:1500);return;}
     window._xpRows=rows;window._xpSt='ok';})
@@ -9546,7 +9548,8 @@ function _recWhole(){return _elLocalGet('/v1/coll/research_runs').then(j=>{
   return rows.sort((a,b)=>a.timestamp<b.timestamp?1:a.timestamp>b.timestamp?-1:(a.id<b.id?-1:1));});}   // records of one minute in the order the store lists them
 // a draw nobody asked for (trades, a small document landing) while the kept runs are on their way: they are in within a moment and draw it all at once. 2.5 s at most
 //   (the runs still being read, or the runs there and the chat records of ALL TIME not yet)
-function _xpWait(){return (window._xpSt==='busy'||(window._xpSt==='ok'&&_xpMonAll()&&(window._recMon.all||{}).state==='busy'))&&Date.now()-window._xpT0<2500;}
+const _xpPacks=()=>window._lpSt==='busy'||window._tySt==='busy'||window._flSt==='busy';
+function _xpWait(){return (window._xpSt==='busy'||(window._xpSt==='ok'&&_xpPacks())||(window._xpSt==='ok'&&_xpMonAll()&&(window._recMon.all||{}).state==='busy'))&&Date.now()-window._xpT0<2500;}
 function _xpHolds(){return _xpWait()&&_xpOn()&&!!document.querySelector('[data-rexp="1"]')&&!window._reClickNow&&!(window.event&&/^(click|dbl|key|pointer|mouse|change|input|touch|pop|hash)/.test(window.event.type||''));}
 // EXPLORE stands with every run and these stars on it already: the starred list landing changes nothing there
 function _xpHasStars(sr){if(window._xpSt!=='used'||!_xpOn())return false;const m=new Map();[runHistory,window._oldRuns].forEach(L=>L.forEach(r=>m.set(String(r.id),r)));
@@ -9906,9 +9909,10 @@ function _monRunsExtra(cur){
 // THE LANE AND LAB RECORDS. No projection: a research_runs document is a couple of dozen small
 //   fields, so a mask would cost code and save nothing.
 // FILLED FIGURES (board 408): the same saved test run again later gave the figures it had not kept. They stand in `filled` on the record; what was saved always comes first
-function _recFill(d){const f=d&&d.filled,g=f&&f.figures;if(!g||typeof g!=='object')return d;
+const _recFillW=new WeakMap();   // (speed 12-29) worked out once per record as it was read, not on every redraw
+function _recFill(d){const f=d&&d.filled,g=f&&f.figures;if(!g||typeof g!=='object')return d;const w=_recFillW.get(d);if(w&&w.f===f)return w.o;
   const o=Object.assign({},d),got=[];Object.keys(g).forEach(k=>{if(o[k]==null&&g[k]!=null){o[k]=g[k];got.push(k);}});
-  o._got=got;o._gotWhy=(f.saved?'from its own saved results':'from the same test run again')+(f.date?' on '+String(f.date).slice(0,10):'')+(f.source?' ('+String(f.source)+(f.basis?'; '+String(f.basis):'')+')':'');return o;}
+  o._got=got;o._gotWhy=(f.saved?'from its own saved results':'from the same test run again')+(f.date?' on '+String(f.date).slice(0,10):'')+(f.source?' ('+String(f.source)+(f.basis?'; '+String(f.basis):'')+')':'');_recFillW.set(d,{f:f,o:o});return o;}
 // a test charged less than a real trade costs says so in its name; NQ and ES only, where that cost is settled
 function _recCostTag(d){const c=d.cost_pt,h={NQ:0.533,ES:0.45}[String(d.instrument||'')];if(c==null||!isFinite(+c)||h==null||+c>=h-1e-9)return '';
   const m=/ entry=(\w+) fill=(\w+)/.exec(String(d.note||''));
@@ -30807,13 +30811,16 @@ function renderApp(){
     //   grew AFTER this ran and the spacer kept its old width: NT8 PAPER / WEBULL PAPER / Chart sat under the chips at every
     //   scroll position. Re-run whenever the cluster changes size.
     // (ABPT 12-15, review #8) one observer, moved to each render's new cluster (one per render was made and never disconnected)
+    // (speed 12-29) a redraw of EXPLORE does not lay the page out for the tab strip (160 ms): the observer comes right after the browser's own layout, before the picture, and does it then
+    const _late=!phone&&!!window.ResizeObserver&&!st._psRO&&activeTab==='augur'&&augurSub==='cmp2';
     if(window.ResizeObserver&&!st._psRO){st._psRO=1;let _lw=-1;if(window._psROo)window._psROo.disconnect();window._psROo=new ResizeObserver(()=>{const cw=Math.round(st.getBoundingClientRect().width);
+      if(_late&&_lw<0){_lw=cw;if(st.isConnected)window._placeStat();return;}
       if(cw!==_lw){_lw=cw;requestAnimationFrame(()=>{if(st.isConnected&&typeof window._placeStat==='function')window._placeStat();});}});window._psROo.observe(st);}
     // AND WHATEVER TAB YOU ARE ON IS THE ONE YOU CAN SEE. The strip is a sideways scroller by
     //   design, so on a phone the tabs past the third are off the side; landing on BUILDER and
     //   seeing LEDGER is what reads as a clipped tab. Bring the active one into view, in both rows.
     try{
-      [strip,row].forEach(sc=>{if(!sc)return;
+      if(!_late)[strip,row].forEach(sc=>{if(!sc)return;
         const a=sc.querySelector('.nav-btn.active,.active[data-tab],[data-hometab].active,.btn-ghost.on,[aria-current="page"]');
         if(a&&sc.scrollWidth>sc.clientWidth+1){
           const ar=a.getBoundingClientRect(),sr=sc.getBoundingClientRect();
@@ -30850,8 +30857,9 @@ function renderApp(){
          const v=Math.round(bs?bs.blockSize:e.target.offsetHeight)+'px';window._subTopPx=v;if(sub.style.top!==v)sub.style.top=v;});
        window._subTopRO.observe(tb0);}}
    else requestAnimationFrame(_pinSub);
-   setTimeout(_pinSub,400);
-   try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(_pinSub,0));}catch(_e){}
+   // (speed 12-29) the observer above reports every change of height, also the one a late font makes; asking for fonts.ready lays the whole page out, on every redraw
+   if(typeof ResizeObserver!=='function'){setTimeout(_pinSub,400);
+   try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(_pinSub,0));}catch(_e){}}
    if(!window._subPinWired){window._subPinWired=1;window.addEventListener('resize',()=>{const w=document.getElementById('app');const tb=w&&w.querySelector('.topbar'),sb=w&&w.querySelector('.nav-subrow');if(typeof _placeStat==='function')_placeStat();if(tb&&sb)sb.style.top=tb.offsetHeight+'px';});}}
 
   // TABS-NAV COLLAPSE: 'lib'/'ref' dropped out of the ASUBS membership test when they left the
@@ -54669,8 +54677,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // (scroll lag 12-25) dir = the way the table moves: up to 46 rows are kept ready ahead of the rows on screen and 14 behind. The box scrolls by itself now,
           //   so rows have to stand there BEFORE they are reached. 12 rows a frame, unless the screen needs more: one long task became several short ones
           T.step=function(tb,first,dir,win){   // win = [first row, last row] to hold, for _reVAll
-            const a0=T.a,b0=T.b,w=win||((dir&&T.vis>0)?(dir>0?[Math.max(0,Math.min(first-3,Math.max(first-14,a0))),Math.min(n,Math.max(first+T.vis+6,Math.min(first+T.vis+46,b0+12)))]
-              :[Math.max(0,Math.min(first-6,Math.max(first-46,a0-12))),Math.min(n,Math.max(first+T.vis+3,Math.min(first+T.vis+14,b0)))]):_at(first)),a=w[0],b=w[1];if(a>=b0||b<=a0)return null;
+            const mg=Math.max(3,Math.floor(_reVN/6)),a0=T.a,b0=T.b,w=win||((dir&&T.vis>0)?(dir>0?[Math.max(0,Math.min(first-mg,Math.max(first-14,a0))),Math.min(n,Math.max(first+T.vis+6,Math.min(first+T.vis+46,b0+12)))]   // mg = what _reVWire asks for: with a fixed 3 a tall window (4 and more asked) rebuilt the table for ever
+              :[Math.max(0,Math.min(first-6,Math.max(first-46,a0-12))),Math.min(n,Math.max(first+T.vis+mg,Math.min(first+T.vis+14,b0)))]):_at(first)),a=w[0],b=w[1];if(a>=b0||b<=a0)return null;
             const top=a0>0?tb.firstElementChild:null,bot=b0<n?tb.lastElementChild:null,all=tb.children;
             if((top&&top.getAttribute('data-revsp')!=='top')||(bot&&bot.getAttribute('data-revsp')!=='bot')||all.length!==(b0-a0)+(top?1:0)+(bot?1:0))return null;
             const o=top?1:0;for(const i of [a0,b0-1]){const r=all[o+i-a0];if(!r||r.getAttribute('data-rerow')!==T.keys[i])return null;}
@@ -66508,7 +66516,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // ONE LINE, ALWAYS (board 409): too long -> the last selector's name goes, then every name (Y and X stay), then the values get '...'
           const one=h=>{const c=h.querySelector('.rx-tblctl');if(!c||!c.lastElementChild)return;const K=['rx-hd4','rx-hd5','rx-hd6'];K.forEach(k=>h.classList.remove(k));if(h.classList.contains('rx-hd3'))return;
             for(let i=0;i<3&&c.lastElementChild.getBoundingClientRect().right>c.getBoundingClientRect().right+.5;i++)h.classList.add(K[i]);};
-          if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>hs.forEach(h=>{if(h.isConnected)one(h);}));
+          // (speed 12-29) asking for fonts.ready lays the whole page out (130 ms on EXPLORE), so it is asked once; the observer below measures every new heading by itself
+          if(!window._rxFontsIn)(window._rxFontsP=window._rxFontsP||((document.fonts&&document.fonts.ready)||Promise.resolve())).then(()=>{window._rxFontsIn=1;hs.forEach(h=>{if(h.isConnected)one(h);});});
           window._rxHdRO=new ResizeObserver(es=>{es.forEach(x=>W.set(x.target,x.contentRect.width));const v=[...W.values()].filter(x=>x>0);if(!v.length)return;const m=Math.min.apply(null,v);
             hs.forEach(h=>{h.classList.toggle('rx-hd2',m<720);h.classList.toggle('rx-hd3',m<330);one(h);});});
           hs.forEach(h=>window._rxHdRO.observe(h));}
@@ -67595,7 +67604,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             const at0=T2.at,dir=(at0==null)?0:(first>at0?1:(first<at0?-1:(T2.dir||0)));T2.at=first;T2.dir=dir;
             const mg=Math.max(3,Math.floor(VN/6)),mU=dir<0?34:mg,mD=dir>0?34:mg,need=(first<T2.a+mU&&T2.a>0)||(first+vis>T2.b-mD&&T2.b<T2.n);
             if(!need)return;
-            const add=T2.step?T2.step(tb,first,dir):null;if(!add)tb.innerHTML=dir?T2.html(first,vis+12,6):T2.html(first);if(window._reWireRows)window._reWireRows(tb);
+            const a1=T2.a,b1=T2.b,add=T2.step?T2.step(tb,first,dir):null;if(!add)tb.innerHTML=dir?T2.html(first,vis+12,6):T2.html(first);if(window._reWireRows)window._reWireRows(tb,add);
+            if(add&&T2.a===a1&&T2.b===b1)return;   // nothing came in or left: asking again would go round for ever
             if(dir&&((first<T2.a+mU&&T2.a>0)||(first+vis>T2.b-mD&&T2.b<T2.n)))more();
             // (speed 12-25) rows that came in and hold nothing wider than what is measured already need no new fit
             if(add&&window._reFitKnown&&window._reFitKnown(tb,add))return;
@@ -67616,7 +67626,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             const rest=performance.now()-Math.max(window._reLastScroll||-1e9,window._reUserAct||-1e9);if(rest<400){G[key]=setTimeout(run,420-rest);return;}
             const t0=performance.now(),add=T.step(tb,0,0,T.b<T.n?[T.a,Math.min(T.n,T.b+k)]:[Math.max(0,T.a-k),T.b]);
             if(!add){G[key]=setTimeout(run,1000);return;}
-            if(window._reWireRows)window._reWireRows(tb);
+            if(window._reWireRows)window._reWireRows(tb,add);
             if(T.a<=0&&T.b>=T.n){T.full=true;T.cache=[];if(window._reCutNote)window._reCutNote(sc);window._reVFitSoon();return;}
             k=(performance.now()-t0<60)?Math.min(800,k*2):Math.max(60,Math.round(k/2));G[key]=setTimeout(run,30);};
           G[key]=setTimeout(run,300);};
@@ -67844,10 +67854,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               svg.setAttribute('aria-label','chart asleep - click inside it to zoom and pan');}catch(_){}
         };
         // THE CROSSHAIR with its two axis labels, one for both charts. p = pointer in drawing units, null takes it away
-        window._reCross=function(svg,G,p,tx,ty){let c=svg.querySelector('[data-recross]');
+        window._reCross=function(svg,G,p,tx,ty,cw){let c=svg.querySelector('[data-recross]');
           if(!p||p.x<G.L||p.x>G.R||p.y<G.T||p.y>G.B){if(c)c.remove();return;}
           if(!c){c=document.createElementNS('http://www.w3.org/2000/svg','g');c.setAttribute('data-recross','1');c.setAttribute('pointer-events','none');svg.appendChild(c);}
-          const k=Math.min(2.1,Math.max(1,(+(svg.getAttribute('viewBox')||'').split(/\s+/)[2]||980)/(svg.clientWidth||980))),fs=11*k,h=fs*1.5,w=t=>String(t).length*fs*.58+10*k,E=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+          const k=Math.min(2.1,Math.max(1,(+(svg.getAttribute('viewBox')||'').split(/\s+/)[2]||980)/(Math.round(cw||0)||svg.clientWidth||980))),fs=11*k,h=fs*1.5,w=t=>String(t).length*fs*.58+10*k,E=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
           const box=(x,y,t)=>'<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w(t).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3" fill="var(--text3)"/><text x="'+(x+w(t)/2).toFixed(1)+'" y="'+(y+h*.72).toFixed(1)+'" font-size="'+fs.toFixed(1)+'" text-anchor="middle" fill="var(--bg)" font-weight="600">'+E(t)+'</text>';
           c.innerHTML='<path d="M'+G.L+' '+p.y.toFixed(1)+'H'+G.R+'M'+p.x.toFixed(1)+' '+G.T+'V'+G.B+'" fill="none" stroke="var(--text4)" stroke-width="1" stroke-dasharray="4,4" vector-effect="non-scaling-stroke"/>'
             +(ty?box(Math.max(0,G.L-w(ty)-2),Math.max(0,p.y-h/2),ty):'')+(tx?box(Math.max(G.L,Math.min(G.R-w(tx),p.x-w(tx)/2)),G.B+3,tx):'');};
@@ -67861,12 +67871,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const isFit=()=>V.x0<=L+.01&&V.x1>=R-.01&&!V.y;
           const fitBtn=svg.parentNode&&svg.parentNode.querySelector('[data-recvfit]');
           let yy=[T,B],raf=0,last=null,hl=null;
+          // (speed 12-29) the width it had last time, checked by the observer after the layout (_reWireChart): asking for it here laid the page out in the middle of every redraw
+          let cw=window._reCvCW||svg.clientWidth;svg.__cvWid=w=>{if(!w)return;window._reCvCW=w;if(w!==cw){cw=w;draw();}};
           const X2=x=>L+(x-V.x0)/(V.x1-V.x0)*PW,Y2=y=>T+(y-yy[0])/(yy[1]-yy[0])*PH,BX=x=>V.x0+(x-L)/PW*(V.x1-V.x0),BY=y=>yy[0]+(y-T)/PH*(yy[1]-yy[0]);
           const val=by=>G.lo+(B-by)/PH*(G.hi-G.lo),day=bx=>G.t0+(bx-L)/PW*(G.t1-G.t0),MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
           const dTx=t=>{const d=new Date(t);return d.getUTCDate()+' '+MON[d.getUTCMonth()]+' '+d.getUTCFullYear();};
           const draw=()=>{yy=V.y||(isFit()?[T,B]:yAuto());
             const sx=PW/(V.x1-V.x0),sy=PH/(yy[1]-yy[0]);mv.setAttribute('transform','matrix('+sx+' 0 0 '+sy+' '+(L-V.x0*sx)+' '+(T-yy[0]*sy)+')');
-            const k=Math.min(2.1,Math.max(1,G.W/(svg.clientWidth||G.W)));let h='';
+            const k=Math.min(2.1,Math.max(1,G.W/(cw||G.W)));let h='';
             window._reNice(val(yy[1]),val(yy[0]),4).forEach(v=>{const y=Y2(B-(v-G.lo)/(G.hi-G.lo)*PH);if(y<T-1||y>B+1)return;
               h+='<line x1="'+L+'" y1="'+y.toFixed(1)+'" x2="'+R+'" y2="'+y.toFixed(1)+'" stroke="var(--border)"/><text x="'+(L-9)+'" y="'+(y+4*k).toFixed(1)+'" fill="var(--text3)" font-size="11" text-anchor="end">'+G.fmt(v)+'</text>';});
             if(G.t0!=null){const a=day(V.x0),b=day(V.x1),n=Math.max(2,Math.min(8,Math.round(PW/(105*k)))),sp=(b-a)/DAY/n,tk=[];
@@ -67936,7 +67948,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             if(svg.__reZoomWired)return;svg.__reZoomWired=1;
             const vb=String(svg.getAttribute('viewBox')||'').split(/\s+/);
             const VW=(+vb[2])||980,VH=(+vb[3])||(G.CH||440);
-            const toVb=function(cx,cy){const rc=(svg.isConnected?svg:(document.querySelector('[data-rechartbox] svg[data-rezoomsvg]')||svg)).getBoundingClientRect();
+            const toVb=function(cx,cy,r0){const rc=r0||(svg.isConnected?svg:(document.querySelector('[data-rechartbox] svg[data-rezoomsvg]')||svg)).getBoundingClientRect();
               return {x:(cx-rc.left)/(rc.width||1)*VW,y:(cy-rc.top)/(rc.height||1)*VH};};
             // THE VIEW NOW, not the view this drawing was built from: two wheel notches inside
             //   one frame must compound, and they cannot if both read the geometry of the last
@@ -67949,12 +67961,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               y:c.y0+((G.B-p.y)/((G.B-G.T)||1))*(c.y1-c.y0)};};
             let raf=0,took=0,lastP=null,late=0;
             const svNow=function(){return svg.isConnected?svg:(document.querySelector('[data-rechartbox] svg[data-rezoomsvg]')||svg);};
-            const showX=function(){const g2=window._reVwGeom;if(!lastP||!g2||!g2.fmtX)return;const p=toVb(lastP.x,lastP.y),d=dataAt(p);window._reCross(svNow(),G,p,g2.fmtX(d.x),g2.fmtY(d.y));};
+            const showX=function(rc){const g2=window._reVwGeom;if(!lastP||!g2||!g2.fmtX)return;const p=toVb(lastP.x,lastP.y,rc),d=dataAt(p);window._reCross(svNow(),G,p,g2.fmtX(d.x),g2.fmtY(d.y),rc&&rc.width);};
             const redraw=function(){if(raf)return;
               // a heavy board (2,000 dots) is drawn as often as it can be while dragging, never more, so the pointer stays free
               if(window._reDragging&&took>24&&performance.now()-late<took*1.4){clearTimeout(svg.__lt);svg.__lt=setTimeout(redraw,took*1.4);return;}late=performance.now();
               raf=1;(window.requestAnimationFrame||window.setTimeout)(function(){raf=0;
-                const t0=performance.now();window._reCvHold=true;window._reRedrawChart();window._reCvHold=false;took=performance.now()-t0;showX();},16);};
+                const t0=performance.now(),r0=svNow().getBoundingClientRect();window._reCvHold=true;window._reRedrawChart();window._reCvHold=false;took=performance.now()-t0;showX(r0);},16);};   // r0: the drawing stands where it stood; asking the new one lays it out twice (speed 12-29)
             // A VIEW WIDER THAN THE FIT IS NO VIEW AT ALL: zooming back out past everything
             //   clears the window rather than leaving one nobody can tell from the fit.
             const put=function(x0,x1,y0,y1,pan){
@@ -68057,12 +68069,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // the words on the P&L chart keep their size in a narrow tile (owner 12-27: they shrank with the drawing to 5 px)
           root.querySelectorAll('svg[data-recurvesvg]').forEach(s=>{const fit=()=>{const w=s.clientWidth,v=+((s.getAttribute('viewBox')||'').split(/\s+/)[2]);if(!w||!v)return;const k=Math.min(2.1,Math.max(1,v/w));
               s.querySelectorAll('text').forEach(t=>{const f=+t.getAttribute('data-fs')||+t.getAttribute('font-size')||10;t.setAttribute('data-fs',f);t.setAttribute('font-size',(f*k).toFixed(1));});};
-            fit();if(window.ResizeObserver&&!s._fitRo){s._fitRo=new ResizeObserver(fit);s._fitRo.observe(s);}});
+            // (speed 12-29) not by laying the page out in the middle of the redraw (150 ms): the observer reports right after the layout and before the picture
+            if(!window.ResizeObserver)fit();else{if(s._fitRo)s._fitRo.disconnect();s._fitRo=new ResizeObserver(()=>{if(s.__cvWid)s.__cvWid(s.clientWidth);fit();});s._fitRo.observe(s);}});
           root.querySelectorAll('svg[data-recurvesvg]').forEach(s=>window._reCvWire(s));
           // the scatter's axis words keep their size in a narrow tile too (their own size stands in data-fs: a redraw copies the chart, and a copy keeps attributes only,
           //   so words already made larger were made larger once more on every second redraw)
-          root.querySelectorAll('svg[data-rezoomsvg]').forEach(s=>{const w=s.clientWidth;if(!w)return;const k=Math.min(1.7,Math.max(1,(+(s.getAttribute('viewBox')||'').split(/\s+/)[2]||980)/w));if(k<1.03)return;
-            s.querySelectorAll(':scope>text').forEach(t=>{const f=+t.getAttribute('font-size');if(f>=12&&!t.hasAttribute('data-fs')){t.setAttribute('data-fs',f);t.setAttribute('font-size',(f*k).toFixed(1));}});});
+          root.querySelectorAll('svg[data-rezoomsvg]').forEach(s=>{const words=()=>{const w=s.clientWidth;if(!w)return;const k=Math.min(1.7,Math.max(1,(+(s.getAttribute('viewBox')||'').split(/\s+/)[2]||980)/w));if(k<1.03)return;
+            s.querySelectorAll(':scope>text').forEach(t=>{const f=+t.getAttribute('font-size');if(f>=12&&!t.hasAttribute('data-fs')){t.setAttribute('data-fs',f);t.setAttribute('font-size',(f*k).toFixed(1));}});};
+            if(!window.ResizeObserver)words();else{const o=new ResizeObserver(()=>{o.disconnect();words();});o.observe(s);}});
           root.querySelectorAll('[data-revwfit]').forEach(function(b){
             b.onclick=function(){window._reVw=null;window._reRedrawChart();};});
           root.querySelectorAll('[data-requad]').forEach(function(b){b.onclick=function(e){e.stopPropagation();window._reVw=(window._reVw&&window._reVw.q)?null:{q:1};window._reRedrawChart();};});
@@ -68163,7 +68177,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   were last put in (el._rxP: place -> column as built; none = as built), and whatever differs from its heading is brought into line
         const rxAlign=(el,cells,S)=>{const P=el._rxP;if(P===S||cells.length!==S.length)return;
           const at=[];S.forEach((c,i)=>{at[P?P[i]:i]=i;});const ord=S.map(c=>at[c]);if(!ord.every((v,i)=>v===i))rxPerm(cells,ord);el._rxP=S;};
-        window._rxColApply=function(scope){try{
+        window._rxColApply=function(scope,add){try{
+          // (speed 12-29) rows that came in by scrolling: the heading and the other rows stand as they are
+          if(scope&&add){const h=scope.tHead&&scope.tHead.rows[0];if(!h||!scope.closest('[data-rexp]'))return;const N=h.cells.length,nm=rxNames(scope);
+            add.forEach(tr=>{if(!tr.hasAttribute('data-rerow'))return;if(h._rxP)rxAlign(tr,tr.cells,h._rxP);if(tr.cells.length===N)rxTint(tr,nm);});return;}
           (scope?[scope]:[].slice.call(document.querySelectorAll('[data-rexp] table[data-retbl]'))).forEach(t=>{
             if(!t||!t.tHead||!t.closest('[data-rexp]'))return;const h=t.tHead.rows[0];if(!h)return;
             const N=h.cells.length;let nm=rxNames(t);const ord=rxPlan(nm);
@@ -68209,9 +68226,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             const w=150-(performance.now()-(window._reLastScroll||0));if(w>0){window._reRowT=setTimeout(f,w+10);return;}
             window._reRowOff(k);window._reSetHL(k,true);},90);};
         window._reRowOff=function(keep){if(window._reHLTimer)return;Array.from(window._reHLLit||[]).forEach(function(k){if(k!==keep)window._reSetHL(k,false);});};
-        window._reWireRows=function(root){
-          if(window._rxColApply){const _t=root.closest?root.closest('table[data-retbl]'):null;window._rxColApply(_t||undefined);}
-          root.querySelectorAll('tr[data-rerow]').forEach(t=>{const k=t.getAttribute('data-rerow');
+        window._reWireRows=function(root,add){
+          if(window._rxColApply){const _t=root.closest?root.closest('table[data-retbl]'):null;window._rxColApply(_t||undefined,_t&&add);}
+          (add?add.filter(t=>t.hasAttribute('data-rerow')):root.querySelectorAll('tr[data-rerow]')).forEach(t=>{const k=t.getAttribute('data-rerow');
             if(t.hasAttribute('data-rank-run'))t.onclick=(e)=>{_rankOpenRun(t.dataset.rankRun,e);};   // a kept row gets this redraw's handler
             // a record row opens its details card, also a row that scrolled into the table after the redraw (it had no click before 12-27)
             if(t.hasAttribute('data-rerecopen'))t.onclick=(e)=>{if(e&&e.stopPropagation)e.stopPropagation();const q=t.getAttribute('data-rerecopen'),x=t.nextElementSibling;
