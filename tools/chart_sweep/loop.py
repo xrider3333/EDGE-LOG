@@ -61,7 +61,7 @@ def charts(d,k):
     T=C+'/_t'
     if not os.path.exists(T):shutil.copytree(C+'/tools/chart_sweep',T);os.makedirs(T+'/raw1s_none',exist_ok=True);import zipfile;zipfile.ZipFile(PACK+'/raw1s.zip').extractall(T)
     shutil.copy2(REPO+'/optimizer_history.db',K+'/registry.db');json.dump(cfg(k),open(d+'/cfg.json','w'));say('%s v%s starts: %s'%(os.path.basename(d),VER,json.dumps(cfg(k))));seen=set()
-    watch(PY+[T+'/round.py','--cfg',d+'/cfg.json','--out',d,'--workers',str(S.get('workers',3)),'--shared',REPO,'--runner',PACK+'/run_limited.py','--stop',W+('/STOP' if not os.path.exists(W+'/STOP_charts') else '/STOP_charts'),'--faults',d+'/faults.jsonl','--seed',str(S['seed']*1000+k)]+(['--skip',','.join(S['skip'])] if S.get('skip') else []),d,seen,W);flags(d,seen)
+    watch(PY+[T+'/round.py','--cfg',d+'/cfg.json','--out',d,'--workers',str(S.get('workers',3)),'--shared',REPO,'--runner',PACK+'/run_limited.py','--stop',W+'/STOP,'+W+'/STOP_charts','--faults',d+'/faults.jsonl','--seed',str(S['seed']*1000+k)]+(['--skip',','.join(S['skip'])] if S.get('skip') else []),d,seen,W);flags(d,seen)
 PRG={'explore':'expl','tabs':'tabs'}.get(KIND);PORT=S['port']+(2 if KIND=='tabs' else 0)
 def explore(d,k):
     Q=json.loads(subprocess.run(PY+[C+'/tools/chart_sweep/'+PRG+'.py','--list','1'],capture_output=True,text=True,env=env,creationflags=LOW).stdout);Q=[q for q in Q if q not in(S.get(KIND+'_skip') or [])];NM=KIND=='tabs' and time.time()-(os.path.getmtime(K+'/names_done') if os.path.exists(K+'/names_done') else 0)>20*3600;json.dump([[q,{}] for q in Q+['names']*NM],open(d+'/plan.json','w'));seen=set();say('%s v%s starts: %d parts'%(os.path.basename(d),VER,len(Q)))

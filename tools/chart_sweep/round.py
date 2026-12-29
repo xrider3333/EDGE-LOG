@@ -11,7 +11,7 @@ json.dump(Q,open(pf,'w'));LK=threading.Lock();busy=set();tries={};gone=set()
 def load(f):return json.load(open(f,encoding='utf-8')) if os.path.exists(f) else None
 def say(s):
     s=time.strftime('%H:%M:%S ')+s;print(s,flush=True);open(os.path.join(out,'round.txt'),'a',encoding='utf-8').write(s+'\n')
-def stop():return os.path.exists(a.stop or os.path.join(HERE,'STOP')) or bool(a.until and time.time()>a.until)
+def stop():return any(os.path.exists(f) for f in (a.stop or os.path.join(HERE,'STOP')).split(',')) or bool(a.until and time.time()>a.until)   # several files with a comma between, looked at all the time
 def fault(n,x):
     if a.faults:
         with open(a.faults,'a',encoding='utf-8') as h:h.write(json.dumps({'round':os.path.basename(out),'part':n,'at':time.strftime('%m-%d %H:%M'),'what':x})+'\n')
