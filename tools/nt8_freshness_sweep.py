@@ -532,7 +532,12 @@ def check_report_and_bundle(now_ts, db=None, uid=None):
             uid = UID
         u = db.collection("users").document(uid)
         snap = u.collection("paper_reports").document(want.isoformat()).get()
-        if not snap.exists:
+        if not snap.exists and want < now_et.date() and _trading_day(now_et.date()):
+            # Since 12-28 (board 417) a missed pass waits for the close on purpose and runs before today's; if it
+            # does not, today's report is missing at REPORT_DUE_ET and that is the alarm.
+            out.append(_item("report", "warn", "Nightly paper report",
+                             f"no report for {want} yet - the missed pass waits for the close and runs before today's"))
+        elif not snap.exists:
             out.append(_item("report", "fail", "Nightly paper report",
                              f"no report for {want} (the nightly runner pass, which lands ~17:00-17:15 ET, did not write it)"))
         else:

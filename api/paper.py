@@ -2887,6 +2887,21 @@ def _missing_report_days(db, uid, target_date, days=EOD_GAP_DAYS):
     return out
 
 
+_HOLD_FROM_AZ = (4, 0)     # Arizona: a pass takes 1 to 2 hours, so one begun later would run into 06:00
+_hold_said = set()         # target days whose wait was logged in this process
+
+
+def missed_pass_waits(et_now, target_date):
+    """True while a MISSED pass (an earlier day's) must wait for today's 16:10 ET pass: weekdays from 04:00
+    Arizona on (WORK_RULES rule 15, owner 2026-12-28; board 417). 8 of the last 24 passes ran in the working day
+    and held the main loop for over an hour. At 16:10 ET the target becomes today, and the gap fill runs the
+    missed day first. Nothing about a pass changes but its hour."""
+    if et_now.weekday() >= 5 or target_date >= et_now.date():
+        return False
+    az = et_now.tz_convert("America/Phoenix")
+    return (az.hour, az.minute) >= _HOLD_FROM_AZ
+
+
 def _run_eod_check(q, *, force=False, dry_run=False):
     et_now = _et_now()
     # No weekday/time-of-day early return here: _last_completed_trading_day already
@@ -2895,6 +2910,13 @@ def _run_eod_check(q, *, force=False, dry_run=False):
     # morning restart still catch up a Friday the PC was off for at Friday's close.
     target_date = _last_completed_trading_day(et_now, force=force)
     target_date_s = target_date.isoformat()
+    if not force and not dry_run and missed_pass_waits(et_now, target_date):
+        if target_date_s not in _hold_said:
+            _hold_said.add(target_date_s)
+            for uid in list(getattr(q, "allow", None) or []):
+                if str((_get_state(q.db, uid) or {}).get("last_run_date") or "") < target_date_s:
+                    _log(f"uid={uid} the pass of {target_date_s} was missed - it runs at 16:10 ET, before today's")
+        return None
 
     reports = {}
     for uid in list(getattr(q, "allow", None) or []):
