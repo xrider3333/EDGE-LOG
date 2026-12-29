@@ -1,0 +1,125 @@
+"""tabs.py --list SEED | --part VIEW_KIND --seed N --repo CODE --store http://127.0.0.1:PORT --out FILE.json [--see DIR] [--plant NAME]
+LEDGER, NT8 PAPER, WEBULL PAPER, RESULTS and LEADERBOARD (board 437): every clickable thing once, every column head both ways, layout in four widths, figures.
+Same rules as expl.py: a COPY of the records, all writes and live addresses refused, a throw-away profile, under 240 seconds. Exit 0 clean, 1 flags, 2 could not run."""
+import argparse,http.server,json,os,random,re,sys,threading,time,urllib.request
+H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H);import see
+A=argparse.ArgumentParser();[A.add_argument('--'+a) for a in ('list','part','repo','store','out','plant','see','chrome')];A.add_argument('--seed',type=int,default=1);A.add_argument('--budget',type=int,default=215);a=A.parse_args()
+VIEWS=['ledger','nt','webull','results','lead'];CUT=3;SIZES=[(1366,768),(1920,1080),(2560,1300),(3840,1900)]
+PARTS=['%s_click%d'%(v,i) for v in VIEWS for i in range(CUT)]+[v+'_heads' for v in VIEWS]+[v+'_look' for v in VIEWS]
+if a.list:print(json.dumps(PARTS));sys.exit(0)
+T0=time.time();OUT=dict(part=a.part,seed=a.seed,ok=False,flags=[],info={},errs=[],state='COULD NOT RUN');left=lambda:a.budget-(time.time()-T0);VIEW,KIND=a.part.split('_')
+def flag(s):
+    if s not in OUT['flags'] and len(OUT['flags'])<60:OUT['flags'].append(s)
+r=random.Random(a.seed*100+PARTS.index(a.part));THEME=random.Random(a.seed).choice(['dusk','paper','dark'])
+STORE=a.store.rstrip('/');assert ':8791' not in STORE,'8791 is the live store'
+page=open(a.repo+'/index.html',encoding='utf-8',newline='').read().replace('http://127.0.0.1:8791',STORE);VER=re.search(r"^const VERSION='([^']*)'",page,re.M)[1];OUT['version']=VER
+UID=json.load(urllib.request.urlopen(STORE+'/v1/whoami',timeout=60))['uid']
+# known faults for the self test: a control that does nothing, a list out of order, two buttons on top of each other, a broken figure
+PLANT=dict(dead="const K=V.click;V.click=async n=>{const f=e=>{e.stopImmediatePropagation();e.preventDefault();};['click','change','input','pointerdown','mousedown'].forEach(k=>window.addEventListener(k,f,true));const x=await K(n);['click','change','input','pointerdown','mousedown'].forEach(k=>window.removeEventListener(k,f,true));return x;}",
+ order="const S=V.sort;V.sort=async(i,j,n)=>{const t=V.tables()[i];const x=await S(i,j,n);if(x&&x.up!=null)return Object.assign(x,{up:x.up+1,dn:x.dn+1});return x;}",
+ figure="const G=V.go;V.go=async v=>{const x=await G(v);document.querySelector('.content').insertAdjacentHTML('beforeend','<div>NaN</div>');return x;}")
+class W(http.server.SimpleHTTPRequestHandler):
+    def __init__(s,*x,**k):super().__init__(*x,directory=a.repo,**k)
+    def do_GET(s):
+        if s.path.split('?')[0]!='/index.html':return super().do_GET()
+        d=page.encode('utf-8');s.send_response(200);s.send_header('Content-Type','text/html; charset=utf-8');s.send_header('Content-Length',str(len(d)));s.end_headers();s.wfile.write(d)
+    def log_message(s,*x):pass
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),W);threading.Thread(target=srv.serve_forever,daemon=True).start()
+HOSTS=('firestore.googleapis','identitytoolkit','securetoken','firebaseinstallations','google-analytics','googletagmanager',':8791')
+SIGN="""u=>{currentUser={uid:u,email:'sweep@local',displayName:'sweep',getIdToken:()=>Promise.reject(new Error('sweep: no token')),isAnonymous:false};try{Object.defineProperty(auth,'currentUser',{get:()=>currentUser,configurable:true});}catch(e){}window._elLocalP=null;subscribeAll(u);}"""
+def route(q):
+    u=q.request.url
+    if any(h in u for h in HOSTS):return q.abort()
+    if u.startswith(STORE):
+        if q.request.method not in('GET','OPTIONS') and '/v1/cmd/get_' not in u:return q.abort()
+        if u.endswith('/v1/whoami'):
+            z=q.fetch();j=z.json();j['local']=sorted(j.get('pulled') or {});return q.fulfill(response=z,json=j)
+    return q.continue_()
+class S:
+    def __init__(s,p,w=1920,h=1080):
+        s.b=p.chromium.launch(headless=True,executable_path=a.chrome) if a.chrome else p.chromium.launch(headless=True,channel='chrome')
+        s.c=s.b.new_context(viewport=dict(width=w,height=h));s.c.route('**/*',route);pg=s.pg=s.c.new_page();pg.set_default_timeout(60000);s.new=[]
+        pg.on('pageerror',lambda e:None if re.search('firebase is not defined|sweep: no token|Failed to fetch',str(e)) else s.new.append(str(e)[:240]));pg.on('dialog',lambda d:d.dismiss());pg.on('popup',lambda q:q.close());s.boot(True)
+    def e(s,js,*x):return s.pg.evaluate(js,*x)
+    def boot(s,fresh=False):
+        pg=s.pg;u='http://127.0.0.1:%d/index.html?local=1'%srv.server_address[1];ready="typeof subscribeAll==='function'&&typeof renderApp==='function'&&typeof db!=='undefined'&&!!db"
+        pg.goto(u,wait_until='domcontentloaded');pg.wait_for_function(ready)
+        pg.evaluate("([o,f])=>{localStorage.clear();localStorage.setItem('augurPrefs',JSON.stringify(o));}",[dict(theme=THEME),fresh]);pg.goto(u,wait_until='domcontentloaded');pg.wait_for_function(ready)
+        pg.evaluate(SIGN,UID);pg.wait_for_function("()=>window._elLocal===true&&(runHistory||[]).length>100");pg.add_script_tag(path=H+'/tabs.js')
+        if a.plant:pg.evaluate("()=>{"+PLANT[a.plant]+"}")
+        s.go();n=-1;t=time.time()
+        while time.time()-t<20:   # until no more rows arrive
+            pg.wait_for_timeout(900);m=pg.evaluate("()=>(document.body.innerText||'').length")
+            if m==n:break
+            n=m
+        s.keep=pg.evaluate("()=>JSON.stringify(Object.assign({},localStorage))")
+    def go(s):s.still=s.e("v=>V.go(v)",VIEW)
+    def back(s):   # as at the start: settings, open boxes, the page itself
+        s.pg.keyboard.press('Escape');s.e("k=>{localStorage.clear();const o=JSON.parse(k);for(const x in o)localStorage.setItem(x,o[x]);}",s.keep);s.go()
+    def shot(s,n):
+        if a.see:see.save(a.see,'%s_%s'%(a.part,n),a.part,VER,s.e(see.JS),s.pg.screenshot(type='jpeg',quality=60,scale='css'))
+    def errs(s,w):
+        for x in sorted(set(s.new)):flag('%s | page error: %s'%(w,x))
+        s.new=[]
+def click(s,k):
+    L=s.e("n=>V.list(n)",8);N=L['names'];OUT['info'].update(kinds=L['kinds'],different=L['all'],chosen=len(N))
+    if len(N)<8:flag('only %d things to click on this page'%len(N))
+    r0=random.Random(a.seed);r0.shuffle(N);mine=[x for i,x in enumerate(N) if i%CUT==k];done=0;gone=[];dead=0;loud=0
+    s.errs('at the start')
+    for i,nm in enumerate(mine):
+        if left()<25:OUT['info']['not reached']=mine[i:];break
+        if i and i%12==0:s.boot()
+        x=s.e("n=>V.click(n)",nm)
+        if x is None:
+            s.boot();x=s.e("n=>V.click(n)",nm)
+            if x is None:gone.append(nm);continue
+        done+=1;w='click '+nm
+        if x.get('skip'):continue
+        s.errs(w)
+        if x['empty']:flag(w+' | the page is empty after it')
+        for b in x['broken']:flag(w+' | '+b)
+        if not x['still'] and x['quiet']:flag(w+' | the page does not come to rest')
+        if x['stop']>1500:flag(w+' | the page stood still for %d ms'%x['stop'])
+        loud+=not x['quiet']
+        if not x['changed'] and not x['lit']:flag(w+' | nothing changes')
+        s.back()
+    OUT['info'].update(tried=done,not_found_again=gone[:20],changing_by_itself=loud)
+def heads(s,k):
+    L=s.e("()=>V.heads()");r.shuffle(L);n=0;OUT['info']['heads']=len(L)
+    for i,(t,j,nm) in enumerate(L):
+        if left()<25:OUT['info']['not reached']=[x[2] for x in L[i:]];break
+        w='table %d, head %s'%(t,nm);x=s.e("([i,j,n])=>V.sort(i,j,n)",[t,j,nm]);y=s.e("([i,j,n])=>V.sort(i,j,n)",[t,j,nm]);s.errs(w)
+        if x and y and x.get('n') and y.get('n'):
+            n+=1
+            for c,z in(('first click',x),('second click',y)):
+                if z.get('words'):continue
+                if z['up'] and z['dn']:flag('%s, %s | not one straight list: %d steps up, %d down, begins %s'%(w,c,z['up'],z['dn'],z['first']))
+                if z['mid']:flag('%s, %s | empty cells between the figures'%(w,c))
+            if x['key']==y['key'] and (x.get('words') or x['up'] or x['dn']):flag(w+' | the second click changes nothing')
+        s.back()
+    OUT['info']['sorted']=n
+def look(s,k):
+    n=0
+    for w,h in SIZES:
+        s.pg.set_viewport_size(dict(width=w,height=h));s.pg.wait_for_timeout(700);s.back();s.pg.wait_for_timeout(500)
+        for y in(0,1):
+            if y:s.e("()=>scrollTo(0,document.body.scrollHeight/2)");s.pg.wait_for_timeout(400)
+            q=s.e("()=>V.layout()");n+=q['n']
+            for b in q['bad']:flag('%d px | %s'%(w,b))
+        if w==1920:
+            q=s.e("()=>V.figures()");OUT['info']['rows read']=q['n']
+            for b in q['bad']:flag(b)
+        s.errs('%d px'%w);s.shot(str(w))
+    OUT['info']['measured']=n
+    if n<20:flag('only %d things were measured'%n)
+from playwright.sync_api import sync_playwright
+try:
+    with sync_playwright() as p:
+        s=S(p)
+        if len(s.e("()=>document.body.innerText"))<300:flag('the page is empty')
+        k=int(KIND[5:]) if KIND[:5]=='click' else 0;dict(click=click,heads=heads,look=look)[KIND.rstrip('0123456789')](s,k)
+        try:s.shot('end')
+        except Exception as e:OUT['see']=str(e)[:120]
+    OUT['state']='DONE';OUT['ok']=not OUT['flags']
+except Exception as e:OUT['why']=repr(e)[:700]
+OUT['s']=int(time.time()-T0);OUT['look']=dict(theme=THEME);json.dump(OUT,open(a.out,'w',encoding='utf-8'),ensure_ascii=False,indent=1);print(json.dumps(OUT,ensure_ascii=False,indent=1)[:9000]);sys.stdout.flush();os._exit(0 if OUT['ok'] else 1 if OUT['state']=='DONE' else 2)

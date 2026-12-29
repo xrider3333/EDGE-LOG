@@ -1,5 +1,5 @@
 """loop.py KIND settings.json : ONE round of one kind of page check, called again and again by start.py (order of 29 December 2026: day and night until 10 clean in a row).
-KIND = charts (board 435) | explore (436). Exit 0 = the round ended, 10 = the goal is reached, 3 = stopped, 4 = could not run.
+KIND = charts (board 435) | explore (436) | tabs (437: LEDGER, both PAPER pages, RESULTS, LEADERBOARD, and once a day the names pass). Exit 0 = the round ended, 10 = the goal is reached, 3 = stopped, 4 = could not run.
 Every flag goes to settings 'copy_to' within half a minute. Charts: up to 3 browsers, the 2nd and 3rd only while the PC has room; EXPLORE one. No backtest, no order; of the repo only price files and the list of runs are read."""
 import glob,json,os,random,re,shutil,subprocess,sys,time,urllib.request
 KIND=sys.argv[1];S=json.load(open(sys.argv[2],encoding='utf-8'));C=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))).replace('\\','/');W=S['work'];K=W+'/'+KIND;OUT=S['copy_to']+'/'+KIND;REPO=S['repo'];PACK=S['pack'];GOAL=S.get('goal',10)
@@ -61,12 +61,13 @@ def charts(d,k):
     if not os.path.exists(T):shutil.copytree(C+'/tools/chart_sweep',T);os.makedirs(T+'/raw1s_none',exist_ok=True);import zipfile;zipfile.ZipFile(PACK+'/raw1s.zip').extractall(T)
     shutil.copy2(REPO+'/optimizer_history.db',K+'/registry.db');json.dump(cfg(k),open(d+'/cfg.json','w'));say('%s v%s starts: %s'%(os.path.basename(d),VER,json.dumps(cfg(k))));seen=set()
     watch(PY+[T+'/round.py','--cfg',d+'/cfg.json','--out',d,'--workers',str(S.get('workers',3)),'--shared',REPO,'--runner',PACK+'/run_limited.py','--stop',W+('/STOP' if not os.path.exists(W+'/STOP_charts') else '/STOP_charts'),'--faults',d+'/faults.jsonl','--seed',str(S['seed']*1000+k)]+(['--skip',','.join(S['skip'])] if S.get('skip') else []),d,seen,W);flags(d,seen)
+PRG={'explore':'expl','tabs':'tabs'}.get(KIND);PORT=S['port']+(2 if KIND=='tabs' else 0)
 def explore(d,k):
-    Q=json.loads(subprocess.run(PY+[C+'/tools/chart_sweep/expl.py','--list','1'],capture_output=True,text=True,env=env,creationflags=LOW).stdout);Q=[q for q in Q if q not in(S.get('explore_skip') or [])];json.dump([[q,{}] for q in Q],open(d+'/plan.json','w'));seen=set();say('%s v%s starts: %d parts'%(os.path.basename(d),VER,len(Q)))
+    Q=json.loads(subprocess.run(PY+[C+'/tools/chart_sweep/'+PRG+'.py','--list','1'],capture_output=True,text=True,env=env,creationflags=LOW).stdout);Q=[q for q in Q if q not in(S.get(KIND+'_skip') or [])];NM=KIND=='tabs' and time.time()-(os.path.getmtime(K+'/names_done') if os.path.exists(K+'/names_done') else 0)>20*3600;json.dump([[q,{}] for q in Q+['names']*NM],open(d+'/plan.json','w'));seen=set();say('%s v%s starts: %d parts'%(os.path.basename(d),VER,len(Q)))
     RD=W+'/records.db'
     if not os.path.exists(RD):
         import zipfile;zipfile.ZipFile(PACK+'/records.zip').extractall(W+'/unz');os.replace(W+'/unz/records.db',RD)
-    U='http://127.0.0.1:%d'%S['port'];v=subprocess.Popen([sys.executable,C+'/tools/fs_mirror_server.py','--port',str(S['port'])],env=dict(env,EDGELOG_FS_MIRROR_DB=RD,EDGELOG_CHART_READY='0'),cwd=C,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,creationflags=LOW)
+    U='http://127.0.0.1:%d'%PORT;v=subprocess.Popen([sys.executable,C+'/tools/fs_mirror_server.py','--port',str(PORT)],env=dict(env,EDGELOG_FS_MIRROR_DB=RD,EDGELOG_CHART_READY='0'),cwd=C,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,creationflags=LOW)
     try:
         for _ in range(90):
             try:urllib.request.urlopen(U+'/v1/whoami',timeout=5).read();break
@@ -75,20 +76,34 @@ def explore(d,k):
         for q in Q:
             for go in(1,2):
                 if stop():return
-                rc=watch(PY+[C+'/tools/chart_sweep/expl.py','--part',q,'--seed',str(S['seed']*1000+k),'--repo',C,'--store',U,'--out',d+'/_'+q+'.tmp','--see',d+'/see'],d,seen,W,290)
+                rc=watch(PY+[C+'/tools/chart_sweep/'+PRG+'.py','--part',q,'--seed',str(S['seed']*1000+k),'--repo',C,'--store',U,'--out',d+'/_'+q+'.tmp','--see',d+'/see'],d,seen,W,290)
                 if rc in(0,1):break
                 say('%s %s: no result (%s), try %d'%(os.path.basename(d),q,rc,go))
             if os.path.exists(d+'/_'+q+'.tmp') and rc!='time limit':os.replace(d+'/_'+q+'.tmp',d+'/'+q+'.json')
             flags(d,seen)
         proof(d,k,Q,U)
+        if NM and not stop():names(d,seen)
     finally:v.kill()
+def names(d,seen):
+    # the names pass (board 386) in pieces of 25 places, once a day; its goal is reached, this only watches that it stays so
+    c=0;F=[];n=0;whole=False
+    while not stop():
+        sf=d+'/_names_set.tmp';rf=d+'/_names_%d.tmp'%c;json.dump({'repo':C,'page':'file:'+C+'/index.html','store_copy':W+'/records.db','store_port':PORT+1,'chrome':CH,'passes':1,'chunk_size':25,'result':rf,'only':None},open(sf,'w'));watch(PY+[PACK+'/names_part.py',sf,'1',str(c)],d,seen,W,290)
+        x=load(rf) if os.path.exists(rf) else {};
+        if x.get('state')!='DONE':break
+        F+=x['faults'];n+=x['done'];c+=1
+        if c*25>=x['places']:whole=n==x['places'];break
+    if stop():return
+    json.dump(dict(part='names',ok=whole and not F,flags=['%s, %d times: %s'%(f['kind'],f['n'],f['first']) for f in F],info=dict(places=n),why='' if whole else 'piece %d did not finish'%c),open(d+'/names.json','w',encoding='utf-8'),ensure_ascii=False);flags(d,seen)
+    if whole:open(K+'/names_done','w').write('x')
+CH=next((p for p in (os.path.join(os.environ.get(e,''),'Google/Chrome/Application/chrome.exe') for e in('ProgramFiles','ProgramFiles(x86)','LOCALAPPDATA')) if os.path.exists(p)),'')
 def proof(d,k,Q,U):
     # do the checks see anything? A known fault is put into the page (in this browser only); the part must then say something it did not say in this round without it. Once per state of the checks
     import hashlib
-    hs=hashlib.sha256(b''.join(open(C+'/tools/chart_sweep/'+f,'rb').read() for f in('expl.py','expl.js'))).hexdigest()[:12];F=K+'/proof_%s.json'%hs;R=load(F) if os.path.exists(F) else {}
-    for plant,q in dict(dead='ctl0',failed='ctl1',sort='sort0',under='sort0',strip='lay1920',wide='lay1920',figure='fig',dot='dots',slow='fps').items():
+    hs=hashlib.sha256(b''.join(open(C+'/tools/chart_sweep/'+f,'rb').read() for f in(PRG+'.py',PRG+'.js'))).hexdigest()[:12];F=K+'/proof_%s.json'%hs;R=load(F) if os.path.exists(F) else {}
+    for plant,q in (dict(dead='ctl0',failed='ctl1',sort='sort0',under='sort0',strip='lay1920',wide='lay1920',figure='fig',dot='dots',slow='fps') if KIND=='explore' else dict(dead='ledger_click0',order='ledger_heads',figure='ledger_look')).items():
         if q not in Q or plant in R or stop() or not os.path.exists(d+'/'+q+'.json'):continue
-        o=d+'/_plant_'+plant+'.tmp';rc=watch(PY+[C+'/tools/chart_sweep/expl.py','--part',q,'--seed',str(S['seed']*1000+k),'--repo',C,'--store',U,'--out',o,'--plant',plant],d,set(PLACE(d)),W,290)
+        o=d+'/_plant_'+plant+'.tmp';rc=watch(PY+[C+'/tools/chart_sweep/'+PRG+'.py','--part',q,'--seed',str(S['seed']*1000+k),'--repo',C,'--store',U,'--out',o,'--plant',plant],d,set(PLACE(d)),W,290)
         if rc not in(0,1) or not os.path.exists(o):say('planted fault %s in %s: could not run (%s)'%(plant,q,rc));continue
         old=set(load(d+'/'+q+'.json')['flags']);new=[x for x in load(o)['flags'] if x not in old];R[plant]=dict(part=q,seen=bool(new),says=new[:3]);json.dump(R,open(F,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
         say('planted fault %s in %s: %s'%(plant,q,'SEEN' if new else 'NOT SEEN, the check is blind'));copy(F)
@@ -105,7 +120,7 @@ def main():
         if not state(q).get('end'):put(q,end='CUT OFF')   # stopped in the middle: counts neither way
     for q in rounds()[:-2]:shutil.rmtree(q+'/_run',ignore_errors=True);shutil.rmtree(q+'/see',ignore_errors=True)
     k=int(os.path.basename(rounds()[-1])[1:])+1 if rounds() else 1;d=K+'/r%03d'%k;os.makedirs(d);put(d,version=VER,commit=COMMIT,start=time.strftime('%m-%d %H:%M'));t=time.time()
-    dict(charts=charts,explore=explore)[KIND](d,k)
+    dict(charts=charts,explore=explore,tabs=explore)[KIND](d,k)
     P=[q[0] for q in load(d+'/plan.json')] if os.path.exists(d+'/plan.json') else [];X={n:load(d+'/'+n+'.json') for n in P if os.path.exists(d+'/'+n+'.json')};bad=[n for n,x in X.items() if not x['ok']];miss=[n for n in P if n not in X]
     end='CUT OFF' if stop() and miss else 'FLAGS' if any(X[n]['flags'] for n in bad) else 'NOT WHOLE' if bad or miss or not P else 'NOT WHOLE' if state(d).get('blind') else 'CLEAN'
     put(d,end=end,flagged=bad,missing=miss,minutes=int((time.time()-t)/60));summary(d);say('%s ends: %s, %d parts, flagged %s, no result %s, %d minutes. Clean in a row: %d of %d'%(os.path.basename(d),end,len(P),bad,miss,(time.time()-t)/60,row(),GOAL));copy(K+'/log.txt');shutil.rmtree(K+'/tmp',ignore_errors=True)
