@@ -1072,13 +1072,19 @@ class _SnapRead:
         return self._d
 
 
-def _db():
+def _records_db():
+    """What main() reads the run records from: the copy EDGELOG_FS_MIRROR_DB names, else the live store (_db, which
+    tools/sizing_backfill.py also calls to WRITE its result while that variable is set)."""
     copy = os.environ.get("EDGELOG_FS_MIRROR_DB")
     if copy:                                     # board 408: a pack that brings its own records must not read the live store
         if not os.path.isfile(copy):
             raise SystemExit("EDGELOG_FS_MIRROR_DB: no such file %s" % copy)
         _say("run records from the copy %s (read only)" % copy)
         return _SnapDoc(copy, ())
+    return _db()
+
+
+def _db():
     import firebase_admin
     from firebase_admin import credentials, firestore
     cred = next((p for p in (os.path.join(ROOT, "serviceAccount.json"), os.path.join(SHARED, "serviceAccount.json"))
@@ -1305,7 +1311,7 @@ def main(argv=None):
     _setup_data_env()
     import augur_engine
     _say("engine from %s" % os.path.dirname(augur_engine.__file__))
-    db = _db()
+    db = _records_db()
     runs = list(a.runs)
     req = []
     if a.requests:
