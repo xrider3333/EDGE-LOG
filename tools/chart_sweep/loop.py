@@ -27,6 +27,9 @@ def summary(d,now=''):
     L=['%s: %d clean rounds in a row, goal %d'%(KIND.upper(),row(),GOAL),'written %s'%time.strftime('%m-%d %H:%M'),'','%s, page v%s (%s): %d of %d parts done, %s'%(os.path.basename(d),z.get('version'),z.get('commit','')[:8],len(P),len(Q),z.get('end') or now or 'running')]
     for n,x in P:
         if not x['ok']:L.append('  FLAG %s: %s %s'%(n,json.dumps(x['flags'],ensure_ascii=False)[:1500],x.get('errs') or x.get('why') or ''))
+    for n,x in P:
+        if (x.get('info') or {}).get('not reached'):L.append('  not reached in time, %s: %s'%(n,json.dumps(x['info']['not reached'],ensure_ascii=False)[:300]))
+    if z.get('blind'):L.append('  BLIND CHECKS (planted fault not seen): '+' '.join(z['blind']))
     L+=['','earlier rounds:']+['  %s v%s %s, %s min %s'%(os.path.basename(q),state(q).get('version'),state(q).get('end'),state(q).get('minutes'),' '.join(state(q).get('flagged') or [])) for q in rounds()[-31:-1][::-1]]
     open(K+'/summary.txt','w',encoding='utf-8').write('\n'.join(L)+'\n');copy(K+'/summary.txt');copy(K+'/log.txt')
 def flags(d,seen):   # a new flag travels at once, with its picture and text
@@ -77,7 +80,20 @@ def explore(d,k):
                 say('%s %s: no result (%s), try %d'%(os.path.basename(d),q,rc,go))
             if os.path.exists(d+'/_'+q+'.tmp') and rc!='time limit':os.replace(d+'/_'+q+'.tmp',d+'/'+q+'.json')
             flags(d,seen)
+        proof(d,k,Q,U)
     finally:v.kill()
+def proof(d,k,Q,U):
+    # do the checks see anything? A known fault is put into the page (in this browser only); the part must then say something it did not say in this round without it. Once per state of the checks
+    import hashlib
+    hs=hashlib.sha256(b''.join(open(C+'/tools/chart_sweep/'+f,'rb').read() for f in('expl.py','expl.js'))).hexdigest()[:12];F=K+'/proof_%s.json'%hs;R=load(F) if os.path.exists(F) else {}
+    for plant,q in dict(dead='ctl0',failed='ctl1',sort='sort0',under='sort0',strip='lay1920',wide='lay1920',figure='fig',dot='dots',slow='fps').items():
+        if q not in Q or plant in R or stop() or not os.path.exists(d+'/'+q+'.json'):continue
+        o=d+'/_plant_'+plant+'.tmp';rc=watch(PY+[C+'/tools/chart_sweep/expl.py','--part',q,'--seed',str(S['seed']*1000+k),'--repo',C,'--store',U,'--out',o,'--plant',plant],d,set(PLACE(d)),W,290)
+        if rc not in(0,1) or not os.path.exists(o):say('planted fault %s in %s: could not run (%s)'%(plant,q,rc));continue
+        old=set(load(d+'/'+q+'.json')['flags']);new=[x for x in load(o)['flags'] if x not in old];R[plant]=dict(part=q,seen=bool(new),says=new[:3]);json.dump(R,open(F,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
+        say('planted fault %s in %s: %s'%(plant,q,'SEEN' if new else 'NOT SEEN, the check is blind'));copy(F)
+    if any(not x['seen'] for x in R.values()):put(d,blind=[p for p,x in R.items() if not x['seen']])
+PLACE=lambda d:[os.path.basename(f)[:-5] for f in glob.glob(d+'/*.json')]
 def main():
     if stop():return 3
     if row()>=GOAL:say('the goal is reached: %d clean rounds in a row'%row());return 10
@@ -91,7 +107,7 @@ def main():
     k=int(os.path.basename(rounds()[-1])[1:])+1 if rounds() else 1;d=K+'/r%03d'%k;os.makedirs(d);put(d,version=VER,commit=COMMIT,start=time.strftime('%m-%d %H:%M'));t=time.time()
     dict(charts=charts,explore=explore)[KIND](d,k)
     P=[q[0] for q in load(d+'/plan.json')] if os.path.exists(d+'/plan.json') else [];X={n:load(d+'/'+n+'.json') for n in P if os.path.exists(d+'/'+n+'.json')};bad=[n for n,x in X.items() if not x['ok']];miss=[n for n in P if n not in X]
-    end='CUT OFF' if stop() and miss else 'FLAGS' if any(X[n]['flags'] for n in bad) else 'NOT WHOLE' if bad or miss or not P else 'CLEAN'
+    end='CUT OFF' if stop() and miss else 'FLAGS' if any(X[n]['flags'] for n in bad) else 'NOT WHOLE' if bad or miss or not P else 'NOT WHOLE' if state(d).get('blind') else 'CLEAN'
     put(d,end=end,flagged=bad,missing=miss,minutes=int((time.time()-t)/60));summary(d);say('%s ends: %s, %d parts, flagged %s, no result %s, %d minutes. Clean in a row: %d of %d'%(os.path.basename(d),end,len(P),bad,miss,(time.time()-t)/60,row(),GOAL));copy(K+'/log.txt');shutil.rmtree(K+'/tmp',ignore_errors=True)
     if end=='NOT WHOLE' and time.time()-t<300:return 4
     return 10 if row()>=GOAL else 0
