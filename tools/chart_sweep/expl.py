@@ -32,7 +32,7 @@ door('window._reFunCtx={def:_reColDef,','window._reFunCtx={rows:_reFunRows,def:_
 door('window._reFunCtx={rows:_reFunRows,','window._reFunCtx={failHid:_reFailHid,rows:_reFunRows,')
 door('window._reVwGeom={k:_vwK,L:L','window._rePtsX=pts.map(p=>({k:p.st.key+":"+p.r.n,x:p.x,y:p.y,pin:!!(p._pinX||p._pinY)}));window._reVwGeom={k:_vwK,L:L')
 PLANT={'sort':"setTimeout(()=>{const o=X.order;X.order=(n,k)=>{X.tables().forEach(t=>{const R=X.rows(t);if(R.length>9)R[2].parentNode.insertBefore(R[R.length-1],R[2]);});return o(n,k);};},0)",
- 'strip':"document.head.insertAdjacentHTML('beforeend','<style>[data-rexp] table[data-retbl]{max-width:70%!important;width:70%!important}</style>')",
+ 'strip':"document.head.insertAdjacentHTML('beforeend','<style>[data-rexp] [data-rescroll]{padding-right:0!important}[data-rexp] table[data-retbl]{zoom:.8!important}</style>')",
  'wide':"document.head.insertAdjacentHTML('beforeend','<style>[data-rexp] th[data-recol=\"PF\"],[data-rexp] th[data-recol=\"TRADES\"]{min-width:190px!important;width:190px!important}</style>')",
  'failed':"(()=>{const s=X.story;X.story=async()=>{const M=X.raw();X.raw=()=>M;const c=await X.count();const e=M.get(c.dots[0]);const t=e.r.tone;e.r.tone='fail';X._plant=1;const o=await s();e.r.tone=t;return o;};})()",
  'figure':"(()=>{const g=window.X.val;X.val=(k,e)=>k==='roc'&&e.r&&!X._p?(X._p=1,446):(k==='trd'&&X._p===1?(X._p=2,12):g(k,e));})()",
