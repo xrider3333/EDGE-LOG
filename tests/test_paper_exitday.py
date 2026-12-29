@@ -158,7 +158,7 @@ def board(monkeypatch):
     b = B()
     b.trades = {l["key"]: [] for l in LEGS}
     monkeypatch.setattr(paper, "PAPER_LEGS", LEGS)
-    monkeypatch.setattr(paper, "run_shadow", lambda leg, d: {
+    monkeypatch.setattr(paper, "run_shadow", lambda leg, d, as_of=False: {
         "trades": list(b.trades[leg["key"]]), "ungated_trades": [], "gate": None, "bars_appended": 0,
         "data_fresh_thru": None, "warnings": [], "ran_ok": True})
     monkeypatch.setattr(paper, "collect_live_fills", lambda d: {})
@@ -366,3 +366,15 @@ def test_the_nightly_run_writes_corrected_sizes_and_takes_a_cleared_mark_off(boa
     assert _leg_pnl(board.db, "2026-09-15", "ORB") == 250.0                      # the day counts the corrected size
     row = dict(zip(paper_bundle.FIELDS, paper_bundle.encode_row("x", doc(c))))
     assert row["switch_note"] == "counted again" and row["roll_artifact"] is None
+
+
+def test_a_day_made_up_later_writes_its_report_and_leaves_every_trade_alone(board):
+    """Board 417: the trade list of a missed day ends with that day. A later trade must not go, a closed one not reopen."""
+    done, later = _trade("2026-09-15 10:00", "2026-09-16 11:00", 70), _trade("2026-09-17 10:00", "2026-09-17 11:00", 5)
+    board.trades["ORB"] = [done, later]
+    board.night("2026-09-17")
+    before = {k: dict(v) for k, v in board.db.trade_docs().items()}
+    board.trades["ORB"] = [_trade("2026-09-14 10:00", "2026-09-15 11:00", 30), _trade("2026-09-15 10:00", "2026-09-15 16:55", 9, open_=True)]
+    paper._run_one_uid(FakeQ(board.db), UID, dt.date(2026, 9, 15), as_of=True)
+    assert board.db.trade_docs() == before
+    assert _leg_pnl(board.db, "2026-09-15", "ORB") == 30.0 and _leg_pnl(board.db, "2026-09-17", "ORB") == 5.0

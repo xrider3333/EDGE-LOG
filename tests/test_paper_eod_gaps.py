@@ -54,7 +54,8 @@ def test_the_missed_day_runs_first_after_the_close(monkeypatch):
     monkeypatch.setattr(P, "_get_state", lambda db, uid: dict(state))
     monkeypatch.setattr(P, "_set_state", lambda db, uid, patch: state.update(patch))
     monkeypatch.setattr(P, "_pc_doc", lambda db, uid, name, day, col=None, kind="live": (_Snap(day in have), True))
-    monkeypatch.setattr(P, "_run_one_uid", lambda q, uid, d, dry_run=False: (ran.append(d.isoformat()), have.add(d.isoformat())))
+    monkeypatch.setattr(P, "_run_one_uid", lambda q, uid, d, dry_run=False, as_of=False: (
+        ran.append(d.isoformat() + (" cut" if as_of else "")), have.add(d.isoformat())))
     monkeypatch.setattr(P, "_gap_checked", {})
     monkeypatch.setattr(P, "_hold_said", set())
     logs = []
@@ -69,7 +70,7 @@ def test_the_missed_day_runs_first_after_the_close(monkeypatch):
     for t in ("16:10", "18:30"):
         clock["t"] = "2026-12-29 " + t
         P._run_eod_check(Q())
-    assert ran == ["2026-12-28", "2026-12-29"] and state["last_run_date"] == "2026-12-29"
+    assert ran == ["2026-12-28 cut", "2026-12-29"] and state["last_run_date"] == "2026-12-29"
 
 
 def test_a_finished_pass_is_not_called_missed(monkeypatch):
@@ -82,3 +83,29 @@ def test_a_finished_pass_is_not_called_missed(monkeypatch):
     class Q:
         allow, db = ["u"], None
     assert P._run_eod_check(Q()) is None and logs == []
+
+
+def test_a_day_made_up_later_sees_no_bar_after_its_own_end(monkeypatch):
+    import numpy as np
+    seen = {}
+    idx = pd.date_range("2026-12-21 09:30", "2026-12-23 15:55", freq="5min", tz="US/Eastern")
+    px = np.arange(len(idx), dtype=float)
+    arrays = {"index": idx, "open": px, "high": px, "low": px, "close": px, "volume": px, "day_id": np.zeros(len(idx), int),
+              "meta": {"filename": "x"}, "fingerprint": "abc", "bar_checks": {}}
+    t = pd.date_range("2026-12-22 16:00", "2026-12-23 16:10", freq="10s", tz="US/Eastern")
+    ticks = pd.DataFrame({"time": (t.tz_convert("UTC") - pd.Timestamp(0, tz="UTC")) // pd.Timedelta(seconds=1),
+                          "open": 1.0, "high": 1.0, "low": 1.0, "close": 1.0, "volume": 1.0})
+    monkeypatch.setattr(P, "find_master", lambda *a, **k: {"filename": "x"})
+    monkeypatch.setattr(P, "load_master_arrays", lambda *a, **k: dict(arrays))
+    monkeypatch.setattr(P, "_load_fresh_ticks", lambda inst="NQ": (ticks, "t"))
+    monkeypatch.setattr(P, "_capture_tail_contract_check", lambda *a: (True, ""))
+    monkeypatch.setattr(P, "run_backtest", lambda strat, arrays=None, **k: seen.update(a=arrays) or {"trades": []})
+    leg = {"key": "K", "strategy": "ORB_3_0.py", "instrument": "NQ", "timeframe": "5m", "session": "eth", "params": {}, "mult": 20.0}
+    r = P.run_shadow(leg, dt.date(2026, 12, 22), as_of=True)
+    end = pd.Timestamp("2026-12-22 17:00", tz="US/Eastern")
+    assert r["ran_ok"], r["warnings"]
+    assert seen["a"]["index"][-1] <= end and r["data_fresh_thru"] == int(end.timestamp())
+    assert {len(seen["a"][k]) for k in ("open", "close", "day_id", "index")} == {len(seen["a"]["index"])}
+    assert seen["a"]["fingerprint"] != "abc"
+    P.run_shadow(leg, dt.date(2026, 12, 22))
+    assert seen["a"]["index"][-1] > end and len(arrays["open"]) == len(idx)

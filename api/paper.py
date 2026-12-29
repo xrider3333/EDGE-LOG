@@ -2591,12 +2591,29 @@ def _extract_trades(leg, arrays, sized, key=None, levels=None):
 
 
 # ── per-leg shadow run ────────────────────────────────────────────────────────────
-def run_shadow(leg, today):
+def cut_arrays(arrays, end):
+    """The price arrays up to and including `end` (a tz-aware time); every per-bar entry is cut alike. The bars are in
+    time order. The fingerprint names the cut window, so no saved result of the uncut one is taken for it."""
+    n = int((arrays["index"] <= end).sum())
+    size = len(arrays["index"])
+    if n == size:
+        return arrays
+    out = {k: (v[:n] if k != "meta" and hasattr(v, "__len__") and not isinstance(v, (str, dict)) and len(v) == size else v)
+           for k, v in arrays.items()}
+    if out.get("fingerprint"):
+        out["fingerprint"] = f"{out['fingerprint']}|to {n}"
+    return out
+
+
+def run_shadow(leg, today, *, as_of=False):
     """Re-run one crowned leg on master + fresh-tail data. Never raises.
 
     today: a date (or anything pandas.Timestamp can parse) — the trading day this
     shadow run is being produced for; only used to size the warm-up window and the
     staleness check (today's close, 13:00 ET on short days).
+
+    as_of: a missed day made up later (board 417). The data stops at 17:00 New York of `today`, the end of that
+    day's session, so the day reads as it did that evening and not with what came after it.
 
     Returns {trades, ungated_trades, gate, bars_appended, data_fresh_thru, warnings}.
     `trades` only includes trades whose entry date is >= PAPER_START. `ungated_trades` is
@@ -2647,8 +2664,14 @@ def run_shadow(leg, today):
                      or (min(pd.Timestamp(today_d), pd.Timestamp(PAPER_START))
                          - pd.Timedelta(days=_WARMUP_DAYS)).strftime("%Y-%m-%d"))
         arrays = load_master_arrays(master, date_from=date_from, date_to=None)
+        day_end = pd.Timestamp(f"{today_d} 17:00", tz="US/Eastern")
+        if as_of:
+            arrays = cut_arrays(arrays, day_end)
 
         ticks_df, ticks_path = _load_fresh_ticks(leg.get("instrument") or "NQ")
+        if as_of and ticks_df is not None:
+            ticks_df = ticks_df[ticks_df["time"] <= int(day_end.timestamp())].reset_index(drop=True)
+            ticks_df = ticks_df if len(ticks_df) else None
         if ticks_df is None:
             warnings.append(f"10s data file missing/empty: {ticks_path}")
         else:
@@ -2929,7 +2952,7 @@ def _run_eod_check(q, *, force=False, dry_run=False):
                 _gap_checked[uid] = target_date_s
                 for gd in _missing_report_days(q.db, uid, target_date):
                     try:
-                        _run_one_uid(q, uid, gd, dry_run=False)
+                        _run_one_uid(q, uid, gd, dry_run=False, as_of=True)
                         _log(f"uid={uid} gap-filled {gd.isoformat()}")
                     except Exception as e:
                         _log(f"uid={uid} gap {gd.isoformat()} failed: {type(e).__name__}: {e}")
@@ -3037,7 +3060,7 @@ def rerun_legs(q, keys, target_date, *, dry_run=False):
     return out
 
 
-def _run_one_uid(q, uid, target_date, *, dry_run=False, only_legs=None):
+def _run_one_uid(q, uid, target_date, *, dry_run=False, only_legs=None, as_of=False):
     """Run both legs for one uid, upsert trades + write the daily report doc.
     Returns the report dict (also written to Firestore unless dry_run).
 
@@ -3106,7 +3129,7 @@ def _run_one_uid(q, uid, target_date, *, dry_run=False, only_legs=None):
                     # _extract_trades already carries it; only this projection lost it.
                     "size": t.get("size"),
                 })
-            if not dry_run:
+            if not dry_run and not as_of:
                 doc = json_safe({
                     "leg": key, "strategy": leg["strategy"],
                     "side": t["side"], "entryTime": entry_unix, "exitTime": exit_unix,
@@ -3179,7 +3202,7 @@ def _run_one_uid(q, uid, target_date, *, dry_run=False, only_legs=None):
             new bars arrive.
         """
         nonlocal batch, pending
-        if dry_run or not ran_ok:
+        if dry_run or as_of or not ran_ok:
             return 0
         keep = {int(t["entry_dt"].timestamp()) for t in trades}
         start_unix = int(pd.Timestamp(PAPER_START).timestamp())
@@ -3221,7 +3244,9 @@ def _run_one_uid(q, uid, target_date, *, dry_run=False, only_legs=None):
     _legs_to_run = ([lg for lg in PAPER_LEGS if lg["key"] in set(only_legs)]
                     if only_legs else PAPER_LEGS)
     for leg in _legs_to_run:
-        r = run_shadow(leg, target_date)
+        # as_of = a missed day made up later: only its REPORT is written. Its trade list ends with that day, so writing
+        # or pruning trades from it would set back or delete later ones; every trade is written by the newest day's pass.
+        r = run_shadow(leg, target_date, as_of=True) if as_of else run_shadow(leg, target_date)
 
         # A gated leg's matched control is written FIRST so the board reads control-then-
         # test, and so a failure writing the test never leaves the control missing.
@@ -3480,6 +3505,8 @@ def _run_one_uid(q, uid, target_date, *, dry_run=False, only_legs=None):
                 _log(f"uid={uid} {_day}: exit-day re-merge" + (f" (book ${_bk:,.0f})" if _bk is not None else ""))
         except Exception as e:
             _log(f"uid={uid} exit-day re-merge failed: {type(e).__name__}: {e}")
+        if as_of:                                    # no trade was written: the packed list stays as it is
+            return report
         # ONE COMPACT COPY OF EVERY TRADE for the board (api/paper_bundle.py): it reads these few documents
         # instead of the newest 500 trade docs, so "All" covers every trade at about 1 read per 1,200 trades.
         # Fail-soft: a bundle problem costs the report nothing, the board falls back to its direct read.
