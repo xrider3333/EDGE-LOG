@@ -1,8 +1,9 @@
-"""Which process a post-push run may end, and which checkouts it may remove (12-27). No real process is ended here."""
+"""Which process a post-push run may end, and which checkouts it may remove (12-27). Real processes are ended in one test only, all of them its own."""
 import json
 import os
 import subprocess
 import sys
+import time
 import types
 
 import pytest
@@ -78,6 +79,41 @@ def test_only_what_the_run_started_goes_with_it(monkeypatch):
     del ended[:]
     P.kill_tree(10, start=99.0)
     assert ended == []
+
+
+def test_real_processes_only_the_own_tree_ends():
+    """The same with real processes: a program of the same name and command line beside the tree stays, whatever is asked."""
+    psutil = pytest.importorskip('psutil')
+    leaf = 'import time; time.sleep(60)'
+    tree = 'import subprocess, sys, time; subprocess.Popen([sys.executable, "-c", %r]); time.sleep(60)' % leaf
+    run = [subprocess.Popen([sys.executable, '-c', c]) for c in (tree, tree, leaf)]
+    own, twin, single = [psutil.Process(p.pid) for p in run]
+
+    def has_leaf(p):
+        return [c for c in p.children(recursive=True) if leaf == c.cmdline()[-1]]
+    try:
+        end = time.time() + 40
+        while not (has_leaf(own) and has_leaf(twin)) and time.time() < end:
+            time.sleep(0.1)
+        mine, others = [own] + own.children(recursive=True), [twin, single] + twin.children(recursive=True)
+        assert has_leaf(own) and has_leaf(twin)
+        P.kill_tree(own.pid, start=own.create_time() - 1)          # another start time: nothing ends
+        time.sleep(0.5)
+        assert all(q.is_running() for q in mine + others)
+        P.kill_tree(own.pid, start=own.create_time())
+        gone, left = psutil.wait_procs(mine, timeout=10)
+        assert not left and all(q.is_running() for q in others)
+    finally:
+        for q in run:
+            try:
+                kids = psutil.Process(q.pid).children(recursive=True)
+            except psutil.Error:
+                kids = []
+            for x in kids + [q]:
+                try:
+                    x.kill()
+                except (psutil.Error, OSError):
+                    pass
 
 
 # main() in its own process on a throwaway repository and its own state folder. The run is stopped (Ctrl-C) where it would
