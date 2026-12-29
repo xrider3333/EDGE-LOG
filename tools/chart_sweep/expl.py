@@ -70,11 +70,14 @@ class S:
             pg.evaluate("o=>{const p=JSON.parse(localStorage.getItem('augurPrefs')||'{}');Object.assign(p,o);localStorage.setItem('augurPrefs',JSON.stringify(p));}",s.base);pg.goto(u,wait_until='domcontentloaded');pg.wait_for_function(ready)
         pg.evaluate("()=>{activeTab='augur';augurSub='cmp2'}");pg.evaluate(SIGN,UID);pg.wait_for_function("()=>window._elLocal===true&&(runHistory||[]).length>100");pg.evaluate("()=>renderApp()")
         pg.wait_for_function("()=>document.querySelectorAll('[data-rexp] tr[data-rerow]').length>5");pg.add_script_tag(path=H+'/expl.js')
-        n=-1;t=time.time()   # until no more rows arrive
-        while time.time()-t<30:
-            pg.evaluate("()=>X.still(8000)");m=pg.evaluate("()=>X.raw().size")
-            if m==n:break
-            n=m;pg.wait_for_timeout(1800)
+        n=None;same=0;t=time.time()   # until the same rows and dots stand there for 5 seconds: the saved runs come in light first and lose their failed ones when the rest arrives
+        while time.time()-t<60:
+            pg.evaluate("()=>X.still(8000)");m=pg.evaluate("()=>X.count().then(c=>[X.raw().size,c.rowKeys.length,c.dots.length,!window._runsSlim&&window._oldRunsState!=='loading'&&(window._oldRuns||[]).length>0])");same=same+1 if m==n else 0;n=m
+            if same>=4 and m[3]:break
+            pg.wait_for_timeout(1000)
+        if not n[3]:flag('the older runs have not arrived after 60 seconds')
+        OUT['info']['ready after s']=round(time.time()-t);n=n[0]
+        pg.evaluate("()=>X.snap()")
         OUT['info']['tests']=n
         if n<500:flag('only %s tests on the board'%n)
         if a.plant:
@@ -83,7 +86,8 @@ class S:
     def e(s,js,*x):return s.pg.evaluate(js,*x)
     def set(s,**o):
         if not s.e("o=>X.set(o)",o):flag('the page does not come to rest after '+json.dumps(o)[:120])
-    def reset(s):s.set(**s.base)
+    def reset(s):   # every setting as it was at the start, also those only a click sets
+        if not s.e("()=>X.back()"):flag('the page does not come to rest after going back to the start')
     def click(s,xy,button='left',n=1):s.pg.mouse.move(*xy);s.pg.mouse.click(xy[0],xy[1],button=button,click_count=n)
     def shot(s,n):   # what a reader would see: text, rows, picture
         if a.see:see.save(a.see,'%s_%s'%(a.part,n),a.part,VER,s.e(see.JS),s.pg.screenshot(type='jpeg',quality=60,scale='css'))
@@ -101,16 +105,19 @@ def ctl(p,k):
         pr=s.e("()=>X.prefs()")
         if not o['on'] and pr==pr0 and R==R0 and D==D0:flag(w+' | the click changes nothing')
         if not o['on'] and h['on'] is False and not re.match(r'^(STRATEGY|STUDY|SOURCE|COMPARE FOR)',cap):flag(w+' | is not lit after the click')
-        if SAME.match(cap) and R!=R0:flag(w+' | changes the rows of the table: %d before, %d after'%(len(R0),len(R)))
+        if SAME.match(cap) and R!=R0 and o['t'].strip().upper()!='LEVERAGE LINE':   # that one has a table of its own
+            flag(w+' | changes the rows of the table: %d before, %d after'%(len(R0),len(R)))
         if cap=='MIN TRADES' and not D<=D0:flag(w+' | brings dots that were not there: %d'%len(D-D0))
         if cap=='SHOW FAILED' and not R>=R0:flag(w+' | takes rows away: %d'%len(R0-R))
         if cap=='SHOW FAILED' and not D>=D0:flag(w+' | takes dots away: %d'%len(D0-D))
         if cap in('WHEN','MONTH','RANGE') and not R<=R0:flag(w+' | shows rows that ALL TIME does not have: %d, first %s'%(len(R-R0),sorted(R-R0)[:3]))
         if cap in('ORDER','SPLIT BY RUN','COLUMNS','COMPARE ON','DATE') and D!=D0:flag(w+' | moves dots: %d before, %d after'%(len(D0),len(D)))
         if cap=='WHEN' and o['id'].startswith('data-rewhen=m:') and R:
-            x=s.e("""m=>{const M=X.raw(),B=[];X.tables().forEach(t=>X.rows(t).forEach(r=>{const e=M.get(r.getAttribute('data-rerow')),d=e&&String(X.val('date',e)||'');if(d&&d.slice(0,7)!==m)B.push(r.getAttribute('data-rerow')+' '+d);}));return B;}""",o['id'].split('m:')[1])
+            x=s.e("""m=>{const M=X.raw(),B=[];X.tables().forEach(t=>X.keys(t).forEach(k=>{const e=M.get(k),d=e&&String(X.val('date',e)||'');if(d&&d.slice(0,7)!==m)B.push(k+' '+d);}));return B;}""",o['id'].split('m:')[1])
             if x:flag(w+' | %d rows of another month, first %s'%(len(x),x[:3]))
-        s.reset()
+        s.reset();b=s.e("()=>X.count()");R1=set(b['rowKeys']);D1=set(b['dots'])
+        if R1!=R0 or D1!=D0:   # name the click that did it, then go on from the new start
+            lost=sorted(R0-R1);new=sorted(R1-R0);flag('back to the start after %s: rows %d, before %d (gone %s, new %s), dots %d, before %d (gone %s, new %s)'%(w,len(R1),len(R0),lost[:4],new[:4],len(D1),len(D0),sorted(D0-D1)[:4],sorted(D1-D0)[:4]));R0=R1;D0=D1
     b=s.e("()=>X.count()")
     if done and (set(b['rowKeys'])!=R0 or set(b['dots'])!=D0):flag('after all clicks and back to the start the board is another: rows %d / %d, dots %d / %d'%(len(R0),b['rows'],len(D0),len(b['dots'])))
     OUT['info']['tried']=done
@@ -148,8 +155,8 @@ def sort(p,k):
             if not b:flag(n+' | the head cannot be found');break
             s.click((b[0]+min(b[2]*.4,14),b[1]+b[3]/2));s.e("()=>X.still(15000)");s.e("()=>X.all()");p1=s.e("()=>[String(X.pref('reSortK')||''),!!X.pref('reSortRev')]")
             if p1!=[ks[n],way==2]:flag('%s | click %d does not sort by it (now %s)'%(n,way,p1));break
-            flags('click %d'%way,s.e("([n,k])=>X.order(n,k)",[n,ks[n]]));F.append(s.e("n=>X.first(n)",n))
-        if len(F)==2 and F[0]==F[1] and len(set(F[0]))>2:flag(n+' | both directions show the same order')
+            od=s.e("([n,k])=>X.order(n,k)",[n,ks[n]]);flags('click %d'%way,od);F.append(s.e("n=>X.first(n)",n))
+        if len(F)==2 and F[0]==F[1] and od['many']>1:flag(n+' | both directions show the same order')
         b=s.e("n=>X.headBox(n)",n)
         if b:
             s.click((b[0]+min(b[2]*.4,14),b[1]+b[3]/2));s.e("()=>X.still(15000)")
@@ -190,7 +197,7 @@ def head(p):
     v=s.e("n=>{const k=X.sortKeys()[n],a=[];X.raw().forEach(e=>{const v=X.val(k,e);if(v!=null&&isFinite(+v))a.push(+v)});a.sort((x,y)=>x-y);return a.length>20?a[Math.floor(a.length/2)]:null}",f)
     if v is not None and menu(f,'filter'):
         s.pg.wait_for_timeout(150);s.pg.fill('#refunpop [data-fmin]',repr(round(v,3)));s.pg.click('#refunpop [data-fapply]');s.e("()=>X.still(15000)");flags('filter on '+f,s.e("()=>X.story()"))
-        q=s.e("([n,m])=>{const k=X.sortKeys()[n],M=X.raw(),B=[];let N=0;X.tables().forEach(t=>X.rows(t).forEach(r=>{N++;const e=M.get(r.getAttribute('data-rerow')),v=e&&X.val(k,e);if(e&&(v==null||+v<m))B.push(r.getAttribute('data-rerow')+' '+v)}));return [N,B]}",[f,round(v,3)])
+        q=s.e("([n,m])=>{const k=X.sortKeys()[n],M=X.raw(),B=[];let N=0;X.tables().forEach(t=>X.keys(t).forEach(q=>{N++;const e=M.get(q),v=e&&X.val(k,e);if(e&&(v==null||+v<m))B.push(q+' '+v)}));return [N,B]}",[f,round(v,3)])
         if not q[0]:flag('filter %s from %s: no row left'%(f,v))
         if q[1]:flag('filter %s from %s: %d of %d rows are under it, first %s'%(f,round(v,3),len(q[1]),q[0],q[1][:3]))
     a1=s.e("()=>[X.shown(),X.pref('rxFrz'),X.widths()]");n1=s.e("()=>X.count()")['rows'];s.boot();s.e("()=>X.all()");a2=s.e("()=>[X.shown(),X.pref('rxFrz'),X.widths()]");n2=s.e("()=>X.count()")['rows']

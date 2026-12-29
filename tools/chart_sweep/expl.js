@@ -9,14 +9,18 @@ X.still=async(cap)=>{const t0=Date.now();let a='',n=0;while(Date.now()-t0<(cap||
 X.set=async o=>{for(const k in o)P()[1](k,o[k]);renderApp();return X.still();};
 const num=t=>{t=String(t).replace(/[,\s$%~]/g,'').replace(/[\u2212\u2013]/g,'-').replace(/^\+/,'');const m=/^\(?(-?)\$?(\d*\.?\d+)([kKmMbB]?)/.exec(t);if(!m)return null;return (m[1]||t[0]==='('?-1:1)*(+m[2])*({k:1e3,m:1e6,b:1e9}[(m[3]||'').toLowerCase()]||1);};X.num=num;
 // all rows, also those that are only built while scrolling
-X.all=async()=>{if(window._reVAll)window._reVAll();await wait(250);};
+// the table holds only the rows on screen (78 of 6,000); the whole list, in the order shown, stands in _reVTbl
+X.keys=t=>{const b=t.closest('[data-rescroll]'),T=b&&(window._reVTbl||{})[b.getAttribute('data-rescroll')||''],d=X.rows(t).map(r=>r.getAttribute('data-rerow'));if(!T||!T.keys||T.keys.length<d.length)return d;if(d.some(k=>!T.keys.includes(k)))return d;return T.keys.slice();};
+X.all=async()=>{await wait(60);};
+X.snap=()=>{X._snap=JSON.stringify(P()[0]);return 1;};
+X.back=async()=>{const s=JSON.parse(X._snap),p=P()[0],f=P()[1];Object.keys(p).forEach(k=>{if(!(k in s))f(k,undefined);});for(const k in s)if(JSON.stringify(p[k])!==JSON.stringify(s[k]))f(k,s[k]);renderApp();return X.still();};
 X.tables=()=>Q('[data-rexp] table[data-retbl]').filter(t=>t.tHead&&t.tHead.rows[0]);
 X.heads=t=>[].map.call(t.tHead.rows[0].cells,c=>c.getAttribute('data-recol')||'');
 X.rows=t=>[].concat(...[].map.call(t.tBodies,b=>[].filter.call(b.rows,r=>r.hasAttribute('data-rerow'))));
 // raw figures of the page itself (expl.py opens this one door in the copy it serves)
 X.raw=()=>{const C=window._reFunCtx,m=new Map();if(C&&C.rows)C.rows().forEach(({st,r})=>{const k=st.key+':'+r.n;if(!m.has(k))m.set(k,{st,r});});return m;};
 X.val=(k,e)=>{const D=window._reFunCtx.def[k];if(!D)return null;let v;try{v=D.get(e.st,e.r);}catch(x){return null;}return v;};
-X.count=async()=>{await X.all();const T=X.tables(),R=[].concat(...T.map(X.rows)),K=R.map(r=>r.getAttribute('data-rerow')),D=Q('[data-rexp] [data-rechartbox] [data-repoint]').map(e=>e.getAttribute('data-repoint')),L=Q('path[data-recurve]').map(e=>e.getAttribute('data-recurve'));
+X.count=async()=>{await X.all();const T=X.tables(),K=[].concat(...T.map(X.keys)),D=Q('[data-rexp] [data-rechartbox] [data-repoint]').map(e=>e.getAttribute('data-repoint')),L=Q('path[data-recurve]').map(e=>e.getAttribute('data-recurve'));
  return {rows:K.length,rowKeys:K,dots:[...new Set(D)],lines:[...new Set(L)],dotEls:D.length};};
 // table, dots and lines tell one story: a dot or a line has its row, a row without a dot has its reason, nothing stands twice, no failed dot while failed is off
 X.story=async()=>{const bad=[],c=await X.count(),S=new Set(c.rowKeys),W=window._reOffWhy||{},M=X.raw(),scatter=!!q('[data-rexp] svg[data-rezoomsvg]');
@@ -44,16 +48,19 @@ X.prefs=()=>localStorage.getItem('augurPrefs')||'{}';
 const SK=()=>{const o={};X.tables().forEach(t=>[].forEach.call(t.tHead.rows[0].cells,c=>{const k=c.getAttribute('data-resort');if(k)o[c.getAttribute('data-recol')]=k;}));return o;};X.sortKeys=SK;
 const step=t=>{t=String(t).replace(/[,\s$%~+]/g,'');const m=/\.(\d+)/.exec(t),u=/k/i.test(t)?1e3:/m/i.test(t)?1e6:1;return u*Math.pow(10,-(m?m[1].length:0));};
 // one straight list: the shown figures (within what rounding hides) and the raw figures, rows without one last, whatever stands between the rows
-X.order=(name,key)=>{const bad=[],M=X.raw();let n=0;X.tables().forEach((t,ti)=>{const i=X.heads(t).indexOf(name);if(i<0)return;const R=X.rows(t);if(R.length<2)return;n++;
- const L=R.map(r=>{const c=r.cells[i],s=txt(c),e=M.get(r.getAttribute('data-rerow'));let v=e?X.val(key,e):null;if(v!=null&&typeof v!=='string'&&!isFinite(+v))v=null;return {k:r.getAttribute('data-rerow'),s,e:!!e,v:(v===''||v==null)?null:v,blank:!s||/^[\u2014\u2013-]$/.test(s)};});
- const word=key==='fam'||key==='date',g=L.filter(x=>!x.blank).map(x=>word?x.s:num(x.s));const lastFig=L.map(x=>!x.blank).lastIndexOf(true),firstBlank=L.findIndex(x=>x.blank);
+// the figure of a cell without the small print beside it ($498 and the day under it, a footnote sign)
+const lead=c=>{const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const t=n.nodeValue.trim();if(t&&!/^[\u25a0-\u25ff\u25cb\u25cf~\u2248*\u00b7]+$/.test(t))return t;}return '';};X.lead=lead;
+X.order=(name,key)=>{const bad=[],M=X.raw(),many=new Set();let n=0;X.tables().forEach((t,ti)=>{const i=X.heads(t).indexOf(name);if(i<0)return;const R=X.rows(t);if(R.length<2)return;n++;
+ const L=R.map(r=>{const c=r.cells[i],s=lead(c),e=M.get(r.getAttribute('data-rerow'));let v=e?X.val(key,e):null;if(v!=null&&typeof v!=='string'&&!isFinite(+v))v=null;return {k:r.getAttribute('data-rerow'),s,e:!!e,v:(v===''||v==null)?null:v,blank:!s||/^[\u2014\u2013-]$/.test(s)};});
+ const word=key==='fam'||key==='date',g=L.filter(x=>!x.blank).map(x=>key==='fam'?String(x.v||'').toUpperCase().slice(0,10):word?x.s:num(x.s));const lastFig=L.map(x=>!x.blank).lastIndexOf(true),firstBlank=L.findIndex(x=>x.blank);
  if(firstBlank>=0&&firstBlank<lastFig)bad.push(name+' table '+ti+': a row without a figure stands at '+(firstBlank+1)+', figures go on to '+(lastFig+1));
  const run=(A,tol)=>{let up=0,dn=0,fu=-1,fd=-1;for(let j=1;j<A.length;j++){const a=A[j-1],b=A[j];if(a==null||b==null)continue;const d=typeof a==='string'?a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'}):a-b,e=tol?tol(j):0;if(d>e){dn++;if(fd<0)fd=j;}else if(d<-e){up++;if(fu<0)fu=j;}}return {up,dn,fu,fd};};
  const F=L.filter(x=>!x.blank),o=run(g,word?null:j=>1.01*Math.max(step(F[j].s),step(F[j-1].s)));
  if(!/^(run|date)$/.test(key)&&o.up&&o.dn){const j=o.up<o.dn?o.fu:o.fd;bad.push(name+' table '+ti+': not one straight list, '+Math.min(o.up,o.dn)+' step(s) the wrong way, first at row '+(j+1)+': '+F[j-1].s+' then '+F[j].s);}
- const V=L.filter(x=>x.e&&x.v!=null);if(key!=='fam'&&V.length>1){const A=V.map(x=>key==='date'?String(x.v):+x.v),e=x=>1e-6*Math.max(1,Math.abs(x)),r=run(A,key==='date'?null:j=>e(A[j]));if(r.up&&r.dn){const j=r.up<r.dn?r.fu:r.fd;bad.push(name+' table '+ti+': the exact figures are not one straight list, '+Math.min(r.up,r.dn)+' step(s), first '+V[j-1].k+' '+V[j-1].v+' then '+V[j].k+' '+V[j].v);}}});
- return {bad,n};};
-X.first=(name)=>{const t=X.tables()[0],i=t?X.heads(t).indexOf(name):-1;return i<0?null:X.rows(t).slice(0,400).map(r=>txt(r.cells[i]));};
+ const W=X.keys(t).map(k=>{const e=M.get(k);let v=e?X.val(key,e):null;if(v===''||v==null||(typeof v!=='string'&&!isFinite(+v)))v=null;return {k,e:!!e,v};}).filter(x=>x.e);n+=W.length;if(!/^(run|fam)$/.test(key)){const nb=W.findIndex(x=>x.v==null),lf=W.map(x=>x.v!=null).lastIndexOf(true);if(nb>=0&&nb<lf)bad.push(name+' table '+ti+': '+W[nb].k+' has no figure and stands at '+(nb+1)+' of '+W.length+', figures go on to '+(lf+1));}
+ W.forEach(x=>{if(x.v!=null)many.add(x.v);});const V=W.filter(x=>x.v!=null);if(key!=='fam'&&V.length>1){const A=V.map(x=>key==='date'?String(x.v):+x.v),e=x=>1e-6*Math.max(1,Math.abs(x)),r=run(A,key==='date'?null:j=>e(A[j]));if(r.up&&r.dn){const j=r.up<r.dn?r.fu:r.fd;bad.push(name+' table '+ti+': the exact figures are not one straight list, '+Math.min(r.up,r.dn)+' step(s), first '+V[j-1].k+' '+V[j-1].v+' then '+V[j].k+' '+V[j].v);}}});
+ return {bad,n,many:many.size};};
+X.first=(name)=>{const t=X.tables()[0],i=t?X.heads(t).indexOf(name):-1;return i<0?null:X.keys(t).slice(0,400);};
 X.headBox=(name)=>{const b=X.tables().map(t=>[].find.call(t.tHead.rows[0].cells,c=>c.getAttribute('data-recol')===name)).find(vis);if(!b)return null;const s=b.closest('[data-rescroll]');const r0=b.getBoundingClientRect(),s0=s.getBoundingClientRect();if(r0.right>s0.right-4||r0.left<s0.left+60)s.scrollLeft+=r0.left-s0.left-s0.width/2;if(r0.top<70||r0.top>innerHeight-120)s.scrollIntoView({block:'start'}),scrollBy(0,-90);const r=b.getBoundingClientRect();return [r.left,r.top,r.width,r.height];};
 X.shown=()=>{const t=X.tables()[0];return t?[].filter.call(t.tHead.rows[0].cells,vis).map(c=>c.getAttribute('data-recol')):[];};
 X.widths=()=>{const t=X.tables()[0],o={};if(t)[].forEach.call(t.tHead.rows[0].cells,c=>{if(vis(c))o[c.getAttribute('data-recol')]=Math.round(c.getBoundingClientRect().width);});return o;};
@@ -62,6 +69,9 @@ X.under=()=>{const bad=[],M=X.raw(),K=SK();let n=0;const seen={};X.tables().slic
  ['PF','WIN %','EV R','TRADES','MAR','SHARPE','SORTINO'].forEach(h=>{const i=H.indexOf(h),k=K[h];if(i<0||!k||seen[h]>2)return;const v=X.val(k,e),s=num(txt(r.cells[i]));if(v==null||s==null||!isFinite(+v))return;n++;let a=+v;if(Math.abs(s-a)>1.01*step(txt(r.cells[i]))+Math.abs(a)*.006&&!(h==='WIN %'&&Math.abs(s-a*100)<1)){seen[h]=(seen[h]||0)+1;bad.push(h+' of '+r.getAttribute('data-rerow')+': the cell says '+txt(r.cells[i])+', the figure is '+Math.round(a*1000)/1000);}});});});return {bad,n};};
 
 // ---- 3 layout, measured
+// text that runs out of its cell is a fault only when it reaches the text of the cell beside it, or the edge of the table
+const off=d=>{const b=d.getBoundingClientRect(),w=document.createTreeWalker(d,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(!n.nodeValue.trim())continue;const g=document.createRange();g.selectNodeContents(n);const a=g.getBoundingClientRect();if(a.width&&(a.right>b.right+1.5||a.left<b.left-1.5)){const e=document.elementFromPoint(a.right>b.right+1.5?a.right-1.5:a.left+1.5,a.top+a.height/2);if(e&&!d.contains(e))return true;}/* seen on the screen all the same = not cut */}return false;};
+const hits=(d,rg)=>{const a=rg.getBoundingClientRect(),f=c=>{if(!c||!txt(c))return null;const g=document.createRange();g.selectNodeContents(c);return g.getBoundingClientRect();},l=f(d.previousElementSibling),r=f(d.nextElementSibling),t=d.closest('table').getBoundingClientRect();return !!((l&&l.right>a.left+1)||(r&&r.left<a.right-1)||a.right>t.right+2);};
 X.layout=()=>{const bad=[],add=s=>{if(bad.length<40)bad.push(s);},W=document.documentElement.clientWidth,R=e=>e.getBoundingClientRect(),nm=e=>(e.getAttribute('data-regrp')||e.getAttribute('data-recol')||txt(e).slice(0,30)||e.className||e.tagName);let n=0;
  if(document.scrollingElement.scrollWidth>W+1)add('the page is '+(document.scrollingElement.scrollWidth-W)+' px wider than the window');
  X.tables().forEach((t,ti)=>{const b=t.closest('[data-rescroll]');if(!vis(b))return;n++;const br=R(b),tr=R(t),sb=b.offsetWidth-b.clientWidth-2;const gap=b.clientWidth-tr.width;
@@ -70,7 +80,7 @@ X.layout=()=>{const bad=[],add=s=>{if(bad.length<40)bad.push(s);},W=document.doc
   const cs=[].filter.call(t.tHead.rows[0].cells,vis),H=X.heads(t),cv=X.cv||(X.cv=document.createElement('canvas').getContext('2d')),rows=X.rows(t).filter((r,i)=>i<120&&vis(r));
   cs.forEach((c,j)=>{const name=c.getAttribute('data-recol'),i=c.cellIndex,w=c.offsetWidth,sc=getComputedStyle(c);n++;cv.font=sc.fontWeight+' '+sc.fontSize+' '+sc.fontFamily;const ht=txt(c),hw=cv.measureText(ht).width+(parseFloat(sc.letterSpacing)||0)*ht.length;
    if(hw>w+1)add('head '+name+' is cut: '+w+' px wide, its word needs '+Math.round(hw));
-   let mw=0,mt='',cut=0,ct='';rows.forEach(r=>{const d=r.cells[i];if(!d)return;const x=getComputedStyle(d);let rg=document.createRange();rg.selectNodeContents(d);const rr=rg.getBoundingClientRect().width+parseFloat(x.paddingLeft)+parseFloat(x.paddingRight);if(rr>mw){mw=rr;mt=txt(d);}if(d.scrollWidth>d.clientWidth+1&&x.overflow!=='visible'||rr>w+2&&x.overflow==='visible'){cut++;ct=ct||txt(d);}});
+   let mw=0,mt='',cut=0,ct='';rows.forEach(r=>{const d=r.cells[i];if(!d)return;const x=getComputedStyle(d);let rg=document.createRange();rg.selectNodeContents(d);const rr=rg.getBoundingClientRect().width+parseFloat(x.paddingLeft)+parseFloat(x.paddingRight);if(rr>mw){mw=rr;mt=txt(d);}if(x.overflow!=='visible'&&off(d)||rr>w+2&&x.overflow==='visible'&&hits(d,rg)){cut++;ct=ct||txt(d);}});
    const free=/^(CONFIG|WHAT IT DOES|FAMILY|RUN|READ|DATA WINDOW)$/.test(name),userW=+c.getAttribute('data-recolw')>0;
    if(!free&&!userW&&cut)add('column '+name+': '+cut+' of '+rows.length+' figures cut or running out, first "'+ct+'" ('+w+' px)');
    const need=Math.max(mw,hw+8);if(rows.length&&!userW&&name!=='CONFIG'&&name!=='WHAT IT DOES'&&w>need*1.6+14&&j<cs.length-1)add('column '+name+' is '+w+' px wide, its longest text needs '+Math.round(need)+' ("'+mt.slice(0,40)+'")');});});
