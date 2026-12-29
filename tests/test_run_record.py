@@ -168,7 +168,8 @@ def test_a_lane_read_dict_and_the_labs_own_keys_are_both_understood(recdir):
     is where a typo writes a null."""
     write(numbers=LAB, trades=None, gross_pt=None, cost_pt=None, where="lab")
     lane_read = {"roc30": 10.0, "dd5": 9000.0, "dd_pct_peak": 11.37, "sortino": 1.42,
-                 "one_episode": True, "net_usd": 36000.0, "max_dd": 12000.0, "years": 9.0}
+                 "one_episode": True, "net_usd": 36000.0, "max_dd": 12000.0, "years": 9.0,
+                 "from": "2016-07-01", "to": "2025-06-30"}
     write(numbers=lane_read, trades=210)
     a, b = lines(recdir)
     assert (a["roc30k"], a["dd5"], a["ddpct"], a["sortino"]) == (10.0, 9000.0, 11.37, 1.42)

@@ -386,12 +386,13 @@ def test_a_record_the_lane_side_writer_produced_goes_straight_through(tmp_path):
             "net_usd": 61240.0, "max_dd_usd": 21100.0, "years": 4.2, "from": "2022-06-01", "to": "2026-08-29",
             "trades": 318, "gross_pt": 3.41, "cost_pt": 0.533}
     lab = {"roc30k": 9.4, "dd5": 18450.0, "ddpct": 13.09, "sortino": 0.81, "one_episode": "NOT TESTABLE",
-           "trades": 12}
+           "trades": 12, "win_start": "2010-06-07", "win_end": "2016-06-30"}
     # A CURVE THAT NEVER DREW DOWN has no ROC @ $30k - there is no $30k drawdown to scale to - and no Sortino,
     #   because no day lost. It still MADE money, so the net is the figure that places it, and that is the row
     #   the board draws for it.
     flat = {"roc30k": None, "dd5": 0.0, "ddpct": 0.0, "sortino": None, "one_episode": "NOT TESTABLE",
-            "trades": 3, "net_usd": 3200.0, "max_dd_usd": 0.0, "years": 1.1}
+            "trades": 3, "net_usd": 3200.0, "max_dd_usd": 0.0, "years": 1.1,
+            "win_start": "2015-05-26", "win_end": "2016-06-30"}
     why = dict.fromkeys(rr.NEED_REASON, "the test kept no trade list")
     rows = [rr.build_record("NOISE", "lane", "WF", strategy="NOISE_4_2.py", family="NOISE", instrument="NQ",
                             timeframe="5m", numbers=full, ledger_row="2.195", sha="0a102780",

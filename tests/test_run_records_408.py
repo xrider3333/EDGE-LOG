@@ -56,7 +56,8 @@ def test_a_new_record_without_a_figure_is_refused_unless_it_says_why():
         build(trade_pnl=None)
     r = build(trade_pnl=None, no_figure={k: "the test kept no trade list" for k in RR.TRADE_FIELDS})
     assert r["pf"] is None and r["no_figure"]["pf"] == "the test kept no trade list" and "daily_id" not in r["no_figure"]
-    nums = dict(roc30k=10.0, dd5=9000.0, ddpct=11.0, sortino=1.4, one_episode=False, net_usd=sum(NET), years=1.0)
+    nums = dict(roc30k=10.0, dd5=9000.0, ddpct=11.0, sortino=1.4, one_episode=False, net_usd=sum(NET), years=1.0,
+                win_start="2024-01-01", win_end="2024-12-31")
     with pytest.raises(RR.RunRecordError, match="no max_dd_usd, daily_id and no reason"):
         build(daily=None, numbers=nums)
     with pytest.raises(RR.RunRecordError, match="takes a reason for"):
@@ -64,7 +65,7 @@ def test_a_new_record_without_a_figure_is_refused_unless_it_says_why():
 
 
 def test_a_new_record_without_its_first_and_last_day_is_refused():
-    nums = dict(roc30k=10.0, dd5=9000.0, ddpct=11.0, sortino=1.4, one_episode=False, net_usd=sum(NET), years=1.0, max_dd_usd=9000.0)
+    nums = dict(roc30k=10.0, dd5=9000.0, ddpct=8.0, sortino=1.4, one_episode=False, net_usd=sum(NET), years=1.0, max_dd_usd=9000.0)
     why = {"daily_id": "test"}
     with pytest.raises(RR.RunRecordError, match="no win_start and win_end"):
         build(daily=None, numbers=nums, no_figure=why)
