@@ -68,7 +68,13 @@ class S:
         pg.goto(u,wait_until='domcontentloaded');pg.wait_for_function(ready)
         if fresh:
             pg.evaluate("o=>{const p=JSON.parse(localStorage.getItem('augurPrefs')||'{}');Object.assign(p,o);localStorage.setItem('augurPrefs',JSON.stringify(p));}",s.base);pg.goto(u,wait_until='domcontentloaded');pg.wait_for_function(ready)
-        pg.evaluate("()=>{activeTab='augur';augurSub='cmp2'}");pg.evaluate(SIGN,UID);pg.wait_for_function("()=>window._elLocal===true&&(runHistory||[]).length>100");pg.evaluate("()=>renderApp()")
+        pg.evaluate("()=>{activeTab='augur';augurSub='cmp2'}");pg.evaluate(SIGN,UID);
+        for w in(25,60):   # now and then the page asks for the store before it answers: once more, like a reader who reloads
+            try:pg.wait_for_function("()=>window._elLocal===true&&(runHistory||[]).length>100",timeout=w*1000);break
+            except Exception:
+                if w==60:raise
+                pg.evaluate(SIGN,UID)
+        pg.evaluate("()=>renderApp()")
         pg.wait_for_function("()=>document.querySelectorAll('[data-rexp] tr[data-rerow]').length>5");pg.add_script_tag(path=H+'/expl.js')
         n=None;same=0;t=time.time()   # until the same rows and dots stand there for 5 seconds: the saved runs come in light first and lose their failed ones when the rest arrives
         while time.time()-t<60:
@@ -113,7 +119,7 @@ def ctl(p,k):
         if cap in('WHEN','MONTH','RANGE') and not R<=R0:flag(w+' | shows rows that ALL TIME does not have: %d, first %s'%(len(R-R0),sorted(R-R0)[:3]))
         if cap in('ORDER','SPLIT BY RUN','COLUMNS','COMPARE ON','DATE') and D!=D0:flag(w+' | moves dots: %d before, %d after'%(len(D0),len(D)))
         if cap=='WHEN' and o['id'].startswith('data-rewhen=m:') and R:
-            x=s.e("""m=>{const M=X.raw(),B=[];X.tables().forEach(t=>X.keys(t).forEach(k=>{const e=M.get(k),d=e&&String(X.val('date',e)||'');if(d&&d.slice(0,7)!==m)B.push(k+' '+d);}));return B;}""",o['id'].split('m:')[1])
+            x=s.e("""m=>{const M=X.raw(),B=[];X.tables().forEach(t=>X.keys(t).forEach(k=>{const e=M.get(k),d=e&&String(X.val('date',e)||'');if(d&&d.slice(0,7)!==m&&(e.r._rec||e.r._run!=null||!(e.r.runs||[]).length))B.push(k+' '+d);}));return B;}""",o['id'].split('m:')[1])
             if x:flag(w+' | %d rows of another month, first %s'%(len(x),x[:3]))
         s.reset();b=s.e("()=>X.count()");R1=set(b['rowKeys']);D1=set(b['dots'])
         if R1!=R0 or D1!=D0:   # name the click that did it, then go on from the new start

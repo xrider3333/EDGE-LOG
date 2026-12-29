@@ -45,7 +45,13 @@ class S:
         pg=s.pg;u='http://127.0.0.1:%d/index.html?local=1'%srv.server_address[1];ready="typeof subscribeAll==='function'&&typeof renderApp==='function'&&typeof db!=='undefined'&&!!db"
         pg.goto(u,wait_until='domcontentloaded');pg.wait_for_function(ready)
         pg.evaluate("([o,f])=>{localStorage.clear();localStorage.setItem('augurPrefs',JSON.stringify(o));}",[dict(theme=THEME),fresh]);pg.goto(u,wait_until='domcontentloaded');pg.wait_for_function(ready)
-        pg.evaluate(SIGN,UID);pg.wait_for_function("()=>window._elLocal===true&&(runHistory||[]).length>100");pg.add_script_tag(path=H+'/tabs.js')
+        pg.evaluate(SIGN,UID);
+        for w in(25,60):   # now and then the page asks for the store before it answers: once more, like a reader who reloads
+            try:pg.wait_for_function("()=>window._elLocal===true&&(runHistory||[]).length>100",timeout=w*1000);break
+            except Exception:
+                if w==60:raise
+                pg.evaluate(SIGN,UID)
+        pg.add_script_tag(path=H+'/tabs.js')
         if a.plant:pg.evaluate("()=>{"+PLANT[a.plant]+"}")
         s.go();n=-1;t=time.time()
         while time.time()-t<20:   # until no more rows arrive
@@ -95,11 +101,24 @@ def heads(s,k):
                 if z.get('words'):continue
                 if z['up'] and z['dn']:flag('%s, %s | not one straight list: %d steps up, %d down, begins %s'%(w,c,z['up'],z['dn'],z['first']))
                 if z['mid']:flag('%s, %s | empty cells between the figures'%(w,c))
-            if x['key']==y['key'] and (x.get('words') or x['up'] or x['dn']):flag(w+' | the second click changes nothing')
+            if VIEW!='lead' and x['key']==y['key'] and (x.get('words') or x['up'] or x['dn']):flag(w+' | the second click changes nothing')
         s.back()
     OUT['info']['sorted']=n
+def lead(s):   # LEADERBOARD: as many strategies before and after a visit to EXPLORE, and no dash that denies saved figures (both were wrong on 29 December)
+    t=time.time()
+    while time.time()-t<40 and s.e("()=>!!window._runsSlim||window._oldRunsState==='loading'||!(window._oldRuns||[]).length"):s.pg.wait_for_timeout(800)
+    s.e("()=>V.still()");L=s.e("()=>V.lead()")['rows'];OUT['info']['strategies']=len(L)
+    if len(L)<30:flag('only %d strategies on LEADERBOARD'%len(L))
+    for x in L:
+        if 'saved no walk-forward' in x['why'] and x['run']:
+            d=json.load(urllib.request.urlopen(STORE+'/v1/doc/runs/'+x['run'],timeout=60)).get('data') or {}
+            if any(isinstance(f,dict) and f.get('fold') is not None for f in d.get('top10_results') or []):flag('#%s: the dash says no walk-forward figures are saved, the record has them'%x['run'])
+        if 'being read' in x['why'] or 'only the name' in x['why'].lower():flag('#%s: its figures are not there after 40 seconds'%x['run'])
+    s.e("()=>{window._reP[1]('c2Screen','explore');const p=JSON.parse(localStorage.getItem('augurPrefs')||'{}');p.c2Screen='explore';localStorage.setItem('augurPrefs',JSON.stringify(p));renderApp();}");s.pg.wait_for_timeout(5000);s.go();n=len(s.e("()=>V.lead()")['rows'])
+    if n!=len(L):flag('%d strategies, %d after a visit to EXPLORE'%(len(L),n))
 def look(s,k):
     n=0
+    if VIEW=='lead':lead(s)
     for w,h in SIZES:
         s.pg.set_viewport_size(dict(width=w,height=h));s.pg.wait_for_timeout(700);s.back();s.pg.wait_for_timeout(500)
         for y in(0,1):

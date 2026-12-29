@@ -26,7 +26,7 @@ X.count=async()=>{await X.all();const T=X.tables(),K=[].concat(...T.map(X.keys))
 X.story=async()=>{const bad=[],c=await X.count(),S=new Set(c.rowKeys),W=window._reOffWhy||{},M=X.raw(),scatter=!!q('[data-rexp] svg[data-rezoomsvg]');
  const few=(a,f)=>a.length?bad.push(f+': '+a.length+', first '+a.slice(0,3).join(' ; ')):0;
  few(c.rowKeys.filter((k,i)=>c.rowKeys.indexOf(k)!==i).filter((k,i,a)=>a.indexOf(k)===i),'row stands twice');
- few(c.dots.filter(k=>!S.has(k)),'dot without a table row');few(c.lines.filter(k=>!S.has(k)),'line without a table row');
+ const closed=X.pref('resView')==='study';/* a closed study shows its name only */if(!closed){few(c.dots.filter(k=>!S.has(k)),'dot without a table row');few(c.lines.filter(k=>!S.has(k)),'line without a table row');}
  if(scatter&&!window._reVw){const D=new Set(c.dots);few(c.rowKeys.filter(k=>!D.has(k)&&!W[k]),'row neither on the chart nor with a reason');few(c.dots.filter(k=>W[k]),'dot that the page says is not drawn');}
  if(String(X.pref('resFail'))!=='1'){const h=window._reFunCtx.failHid,f=k=>{const e=M.get(k);return e&&e.r&&e.r.tone==='fail'&&(!h||X._plant||h(e.r));};/* the page's own list of failed tests that stay: on a ledger, in a book, starred */few(c.dots.filter(f),'failed row drawn as a dot while SHOW FAILED is off');few(c.lines.filter(f),'failed row drawn as a line while SHOW FAILED is off');few(c.rowKeys.filter(f),'failed row in the table while SHOW FAILED is off');}
  const mt=+X.pref('resMinTrd')||0;if(mt)few(c.dots.filter(k=>{const e=M.get(k),v=e?X.val('trd',e):null;return v!=null&&v<mt;}),'dot under MIN TRADES '+mt);
