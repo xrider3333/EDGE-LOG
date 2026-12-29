@@ -1038,7 +1038,47 @@ def fill_missing_stops(doc, payload, log=_say, overlay=True):
 
 
 # ── Firestore ────────────────────────────────────────────────────────────────────────────────────────────
+class _SnapDoc:
+    """One record of a copy of the PC store, with the two things build_one reads: .exists and .to_dict()."""
+    def __init__(self, db, parts):
+        self.db, self.parts = db, parts
+
+    def collection(self, name):
+        return _SnapDoc(self.db, self.parts + (name,))
+
+    document = collection
+
+    def get(self):
+        import sqlite3
+        path = "/".join(self.parts[2:] if self.parts[:1] == ("users",) else self.parts)      # stored without users/<uid>/
+        con = sqlite3.connect("file:%s?mode=ro" % self.db.replace(os.sep, "/"), uri=True)
+        try:
+            row = con.execute("select data from docs where path=? or path=?", (path, "users/%s/%s" % (UID, path))).fetchone()
+        finally:
+            con.close()
+        return _SnapRead(json.loads(row[0]) if row and row[0] else None)
+
+    def set(self, *a, **k):
+        raise SystemExit("EDGELOG_FS_MIRROR_DB names a copy of the store: it is read only, nothing is published")
+
+    delete = update = set
+
+
+class _SnapRead:
+    def __init__(self, data):
+        self._d, self.exists = data, data is not None
+
+    def to_dict(self):
+        return self._d
+
+
 def _db():
+    copy = os.environ.get("EDGELOG_FS_MIRROR_DB")
+    if copy:                                     # board 408: a pack that brings its own records must not read the live store
+        if not os.path.isfile(copy):
+            raise SystemExit("EDGELOG_FS_MIRROR_DB: no such file %s" % copy)
+        _say("run records from the copy %s (read only)" % copy)
+        return _SnapDoc(copy, ())
     import firebase_admin
     from firebase_admin import credentials, firestore
     cred = next((p for p in (os.path.join(ROOT, "serviceAccount.json"), os.path.join(SHARED, "serviceAccount.json"))
@@ -1260,6 +1300,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     global OUT_TAG
     OUT_TAG = a.out_tag or ""
+    if a.write and os.environ.get("EDGELOG_FS_MIRROR_DB"):
+        ap.error("--write with EDGELOG_FS_MIRROR_DB: a copy of the store is read only")
     _setup_data_env()
     import augur_engine
     _say("engine from %s" % os.path.dirname(augur_engine.__file__))
