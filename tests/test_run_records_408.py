@@ -65,7 +65,7 @@ def test_a_new_record_without_a_figure_is_refused_unless_it_says_why():
 
 
 def test_a_new_record_without_its_first_and_last_day_is_refused():
-    nums = dict(roc30k=10.0, dd5=9000.0, ddpct=8.0, sortino=1.4, one_episode=False, net_usd=sum(NET), years=1.0, max_dd_usd=9000.0)
+    nums = dict(roc30k=round(30 * sum(NET) / 9000.0, 3), dd5=9000.0, ddpct=8.0, sortino=1.4, one_episode=False, net_usd=sum(NET), years=1.0, max_dd_usd=9000.0)
     why = {"daily_id": "test"}
     with pytest.raises(RR.RunRecordError, match="no win_start and win_end"):
         build(daily=None, numbers=nums, no_figure=why)
