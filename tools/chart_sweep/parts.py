@@ -8,11 +8,11 @@ from websockets.sync.client import connect
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE);import see
 LIMIT=205   # seconds a part may run: one_chrome.py ends everything at 240
 MODS="set ctx persist ind draw ui ws nt cond sweep matrix lab flag ones live slow speed last hidden late exc keep minfail wander".split()
-def parts(walks=3,seed=0,skip=()):
+def parts(walks=3,seed=0,skip=(),inds=4):
     P=[('keep',dict(only=['keep','minf'])),('exc',dict(only=['exc'])),('rtt',dict(only=['rtt','late','hid'])),('set',dict(only=['set','cond','cond2','live','bar','hv']))]
     P+=[('wander%d'%i,dict(only=['wander'],walk=1000*(seed or 1)+i)) for i in range(walks)]
     P+=[('hvol%d'%i,dict(only=['ind'],ind=['hvol'],indCS=[i,3])) for i in range(3)]
-    P+=[('ind%d'%i,dict(only=['ind'],indS=[i,4])) for i in range(4)]
+    P+=[('ind%d'%i,dict(only=['ind'],indS=[i,inds])) for i in range(inds)]
     P+=[('draw%d'%i,dict(only=['draw'],drawS=[i,6])) for i in range(6)]
     P+=[('mx%d'%i,dict(only=['mx'],mxS=[i,4])) for i in range(4)]
     P+=[('lay',dict(only=['lay','ovl','sync','rail'])),('trade',dict(only=['note','trade','newest','tmode'])),('ws',dict(only=['wsT','wsN','wsHop'])),

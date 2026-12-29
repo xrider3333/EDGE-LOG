@@ -5,7 +5,8 @@ import sys,os,json,time,subprocess,argparse,threading,psutil
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE);import parts as PT
 a=argparse.ArgumentParser();a.add_argument('--cfg');a.add_argument('--out');a.add_argument('--workers',type=int,default=3);a.add_argument('--shared',default='C:/Users/xride/OneDrive/Desktop/EDGE-LOG');a.add_argument('--runner',default='C:/EdgeLog/manager/night/one_chrome.py');a.add_argument('--until',type=float,default=0);a.add_argument('--stop',default='');a.add_argument('--faults',default='');a.add_argument('--seed',type=int,default=0);a.add_argument('--only',default='');a.add_argument('--skip',default='');a=a.parse_args()
 WT=os.path.dirname(HERE);out=os.path.join(HERE,a.out);tmp=os.path.join(out,'_run');os.makedirs(tmp,exist_ok=True);pf=os.path.join(out,'plan.json')
-Q=json.load(open(pf)) if os.path.exists(pf) else [[n,o] for n,o in PT.parts(seed=a.seed,skip=a.skip.split(',')) if not a.only or n in a.only.split(',')]
+FINE=12 if json.load(open(os.path.join(HERE,a.cfg))).get('tf')=='10s' else 4   # 10 second bars: the studies in 12 pieces from the start (29 December: 9 of 13 pieces ran into the time limit and began again, 31 minutes)
+Q=json.load(open(pf)) if os.path.exists(pf) else [[n,o] for n,o in PT.parts(seed=a.seed,skip=a.skip.split(','),inds=FINE) if not a.only or n in a.only.split(',')]
 json.dump(Q,open(pf,'w'));LK=threading.Lock();busy=set();tries={};gone=set()
 def load(f):return json.load(open(f,encoding='utf-8')) if os.path.exists(f) else None
 def say(s):
@@ -27,8 +28,13 @@ def halves(n,o,d):
         x,m=o.get('indCS') or [0,1]
         if m<=12:return [t(0,ind=L,indCS=[x,2*m]),t(1,ind=L,indCS=[x+m,2*m])]
     return None
-def work():
+def work(i=0):
     while not stop():
+        # a part mostly waits for the page to settle, so several run beside each other; the 2nd and 3rd only begin a part while the PC has room
+        while i and not stop() and (psutil.cpu_percent(3)>65 or psutil.virtual_memory().available<(3+i)*2**30):
+            with LK:
+                if not any(n not in busy and n not in gone and not os.path.exists(os.path.join(out,n+'.json')) for n,_ in Q) and not busy:return
+            time.sleep(7)
         while psutil.virtual_memory().available<3*2**30 and not stop():time.sleep(5)
         with LK:
             t=next(((n,o) for n,o in Q if n not in busy and n not in gone and not os.path.exists(os.path.join(out,n+'.json'))),None)
@@ -52,7 +58,7 @@ def work():
             if H:
                 i=next(i for i,q in enumerate(Q) if q[0]==n);Q[i:i+1]=H;say(n+' runs again as two: '+json.dumps([h[1] for h in H])[:400]);json.dump(Q,open(pf,'w'))
             elif tries[n]>=3:gone.add(n);say(n+' GIVEN UP after 3 tries');fault(n,{'not finished':'3 tries','last':(d or {}).get('step'),'holds':(d or {}).get('pick')})
-W=[threading.Thread(target=work) for _ in range(a.workers)]
+W=[threading.Thread(target=work,args=(i,)) for i in range(a.workers)]
 for w in W:w.start();time.sleep(5)
 for w in W:w.join()
 R={n:load(os.path.join(out,n+'.json')) for n,_ in Q}
