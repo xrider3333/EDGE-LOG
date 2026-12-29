@@ -378,3 +378,32 @@ def test_a_day_made_up_later_writes_its_report_and_leaves_every_trade_alone(boar
     paper._run_one_uid(FakeQ(board.db), UID, dt.date(2026, 9, 15), as_of=True)
     assert board.db.trade_docs() == before
     assert _leg_pnl(board.db, "2026-09-15", "ORB") == 30.0 and _leg_pnl(board.db, "2026-09-17", "ORB") == 5.0
+
+
+# -- board 420: several trades of one line with the same entry --------------------------------
+def test_trades_with_the_same_entry_get_their_own_place_and_others_keep_their_name():
+    e = "2026-09-15 09:30"
+    u = int(_et(e).timestamp())
+    a, b = _trade(e, "2026-09-17 09:30", 100), _trade(e, "2026-09-16 09:30", 50)
+    one = _trade("2026-09-18 09:30", "2026-09-21 09:30", 7)
+    ids = paper.trade_doc_ids("ORB", [a, b, one])
+    assert ids == [f"pt_ORB_{u}-2", f"pt_ORB_{u}", f"pt_ORB_{int(_et('2026-09-18 09:30').timestamp())}"]
+    assert all(i[len("pt_"):].rsplit("_", 1)[0] == "ORB" for i in ids)       # guard_r1 reads the leg this way
+    still = _trade(e, "2026-09-15 16:00", 1, open_=True)                     # open: always behind the closed ones
+    assert paper.trade_doc_ids("ORB", [still, a, b]) == [f"pt_ORB_{u}-3", f"pt_ORB_{u}-2", f"pt_ORB_{u}"]
+
+
+def test_the_pass_saves_every_trade_takes_over_the_old_place_and_removes_a_number_that_is_gone(board):
+    e = "2026-09-15 09:30"
+    u = int(_et(e).timestamp())
+    a, b = _trade(e, "2026-09-16 09:30", 50), _trade(e, "2026-09-17 09:30", 100)
+    board.db.store[f"users/{UID}/paper_trades/pt_ORB_{u}"] = {"leg": "ORB", "entryTime": u, "pnl_usd": 100.0}
+    board.trades["ORB"] = [a, b]
+    for _ in range(2):                                                       # a second pass changes nothing
+        board.night("2026-09-17")
+        docs = board.db.trade_docs("ORB")
+        assert {k: d["pnl_usd"] for k, d in docs.items()} == {f"pt_ORB_{u}": 50.0, f"pt_ORB_{u}-2": 100.0}
+    assert _leg_pnl(board.db, "2026-09-17", "ORB") == 100.0
+    board.trades["ORB"] = [a]
+    board.night("2026-09-17")
+    assert set(board.db.trade_docs("ORB")) == {f"pt_ORB_{u}"}

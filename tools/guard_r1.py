@@ -442,11 +442,12 @@ def classify_pair(p, c, *, band, mult, n_contracts):
 
 def _match_window(paper, cold, *, key, mult, n_contracts, band, artifacts, bar_seconds, covered_until_unix):
     """Match one population. Returns the stats dict (counts + id lists). `artifacts` = set of (leg, entry_unix)."""
-    cold_by_unix = {}
+    cold_by_unix = {}                        # entry -> its trades: DIP can hold several with one entry (board 420)
     for c in cold:
-        cold_by_unix.setdefault(c["entry_unix"], c)
+        cold_by_unix.setdefault(c["entry_unix"], []).append(c)
     art_days = {_et_date(u).isoformat() for (lg, u) in artifacts if lg == key}
     matched, used = [], set()
+    paper_exits = {(p["entry_unix"], p["exit_unix"]) for p in paper}
     st = {"n_paper": len(paper), "n_cold": len(cold), "uncovered": [], "matched": 0, "exact": 0, "band": 0, "out": 0,
           "open_either": 0, "explained": [], "missing": [], "extra": [], "out_ids": [], "out_detail": [],
           "explained_missing": [], "side_mismatch": [], "band_ids": []}
@@ -457,7 +458,10 @@ def _match_window(paper, cold, *, key, mult, n_contracts, band, artifacts, bar_s
         if covered_until_unix is not None and p["entry_unix"] > covered_until_unix:
             st["uncovered"].append(p["id"])
             continue
-        c = cold_by_unix.get(p["entry_unix"])
+        left = [x for x in cold_by_unix.get(p["entry_unix"], ()) if id(x) not in used]
+        # the same exit first, then one that is no other paper trade's, then any
+        c = next((x for x in left if x["exit_unix"] == p["exit_unix"]), None) \
+            or next((x for x in left if (x["entry_unix"], x["exit_unix"]) not in paper_exits), left[0] if left else None)
         is_art = (key, p["entry_unix"]) in artifacts
         if c is not None and c["side"] != p["side"]:
             st["side_mismatch"].append(p["id"])
@@ -469,7 +473,7 @@ def _match_window(paper, cold, *, key, mult, n_contracts, band, artifacts, bar_s
                 st["extra"].append(p["id"])
                 eligible += 1
             continue
-        used.add(c["entry_unix"])
+        used.add(id(c))
         status, reasons, mx = classify_pair(p, c, band=band, mult=mult, n_contracts=n_contracts)
         st["matched"] += 1
         if p["open"] or c["open"]:
@@ -490,8 +494,8 @@ def _match_window(paper, cold, *, key, mult, n_contracts, band, artifacts, bar_s
             else:
                 st["band"] += 1
                 st["band_ids"].append(p["id"])
-    for u, c in cold_by_unix.items():
-        if u in used:
+    for u, c in ((u, c) for u, L in cold_by_unix.items() for c in L):
+        if id(c) in used:
             continue
         if _et_date(u).isoformat() in art_days:
             st["explained_missing"].append(c["id"])

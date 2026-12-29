@@ -3060,6 +3060,24 @@ def rerun_legs(q, keys, target_date, *, dry_run=False):
     return out
 
 
+def trade_doc_ids(key, trades):
+    """The document id of every trade, in list order: pt_<leg>_<entry unix>, and -2, -3 ... behind it for further trades
+    of the leg with the SAME entry. DIP holds up to four trades at once, one per entry rule, and they shared one id until
+    12-28: 42 calculated, 27 saved (board 420). The strategy file does not say which rule a trade came from and is frozen
+    for its forward test, so the number follows the exit: first out = the old id, and a trade that closes later never
+    moves an earlier one. The dash keeps "all before the last _ is the leg" true for readers of the id."""
+    same = {}
+    for i, t in enumerate(trades):
+        same.setdefault(int(t["entry_dt"].timestamp()), []).append(i)
+    out = [None] * len(trades)
+    for u, ix in same.items():
+        ix.sort(key=lambda i: (bool(trades[i].get("open")), trades[i]["exit_dt"], float(trades[i].get("exit_px") or 0.0),
+                               float(trades[i].get("pnl_usd") or 0.0)))
+        for n, i in enumerate(ix, 1):
+            out[i] = f"pt_{key}_{u}" + (f"-{n}" if n > 1 else "")
+    return out
+
+
 def _run_one_uid(q, uid, target_date, *, dry_run=False, only_legs=None, as_of=False):
     """Run both legs for one uid, upsert trades + write the daily report doc.
     Returns the report dict (also written to Firestore unless dry_run).
@@ -3097,10 +3115,9 @@ def _run_one_uid(q, uid, target_date, *, dry_run=False, only_legs=None, as_of=Fa
         leg_pnl = _by_day.get(target_date.isoformat(), 0.0)
         leg_days[key] = {"by_day": _by_day, "n_closed": _n_by_day.get(target_date.isoformat(), 0),
                          "open_n": _open_n, "open_pnl": _open_pnl}
-        for t in trades:
+        for t, doc_id in zip(trades, trade_doc_ids(key, trades)):
             entry_unix = int(t["entry_dt"].timestamp())
             exit_unix = int(t["exit_dt"].timestamp())
-            doc_id = f"pt_{key}_{entry_unix}"
             # run_shadow re-scans the WHOLE window since PAPER_START every day, so this
             # loop sees every trade ever, not just today's. Two consequences, both handled
             # here (bug found 2026-08-12: ORB's single Aug-11 trade was being re-reported
@@ -3205,6 +3222,7 @@ def _run_one_uid(q, uid, target_date, *, dry_run=False, only_legs=None, as_of=Fa
         if dry_run or as_of or not ran_ok:
             return 0
         keep = {int(t["entry_dt"].timestamp()) for t in trades}
+        keep_ids = set(trade_doc_ids(key, trades))
         start_unix = int(pd.Timestamp(PAPER_START).timestamp())
         removed = 0
         try:
@@ -3227,7 +3245,9 @@ def _run_one_uid(q, uid, target_date, *, dry_run=False, only_legs=None, as_of=Fa
             for d in docs:
                 t = d.to_dict() or {}
                 et = t.get("entryTime")
-                if et is None or int(et) < start_unix or int(et) in keep:
+                # a numbered place (board 420) whose trade is gone goes too, though another trade has its entry
+                numbered = "-" in d.id.rsplit("_", 1)[-1]
+                if et is None or int(et) < start_unix or (int(et) in keep and (d.id in keep_ids or not numbered)):
                     continue
                 batch.delete(d.reference)
                 removed += 1

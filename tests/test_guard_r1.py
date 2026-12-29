@@ -750,3 +750,13 @@ def test_config_drift_note_names_the_enguq_cost_difference():
     assert len(notes) == 1 and "cost_pts: paper 0.533 vs registered 0.783" in notes[0]
     book[0]["cost_pts"] = 0.533
     assert G.config_drift_notes(paper_legs, book) == []
+
+
+# -- board 420: several trades of one line with the same entry --------------------------------
+def test_two_trades_with_one_entry_are_matched_by_their_exit():
+    a, b = mk("ORB", "2026-10-06", xday="2026-10-07"), mk("ORB", "2026-10-06", xday="2026-10-08", exit_=20030.0)
+    b2 = dict(b, id=b["id"] + "-2")
+    f = compare([a, b2], [dict(b), dict(a)])["forward"]
+    assert (f["matched"], f["exact_n"]) == (2, 2) and not f["missing"] and not f["extra"]
+    f = compare([a], [dict(b), dict(a)])["forward"]                          # one was never saved: say so
+    assert f["matched"] == 1 and len(f["missing"]) == 1
