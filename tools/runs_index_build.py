@@ -137,7 +137,9 @@ def main():
         d = {k: jsonable(v) for k, v in (snap.to_dict() or {}).items()}
         if not args.full:                    # AV1 / AV2 needs the lockbox length: one word in the row, not the whole block
             v = av_kind(d)
-            d.pop('validate', None)
+            vd = (d.pop('validate', None) or {}).get('verdict')   # and the verdict: EXPLORE hides a failed run before its details are read
+            if vd:
+                d['verd'] = vd
             if v:
                 d['av'] = v
         d['id'] = snap.id
