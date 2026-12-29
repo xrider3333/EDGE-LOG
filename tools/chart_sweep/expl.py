@@ -213,7 +213,7 @@ def lay(p,w):
     h=dict(SIZES)[w];s=S(p,w,h);n=0
     for i,(nm,o) in enumerate([('one table, KEY',{}),('one table, ALL',dict(resCols='all')),('by study',dict(resView='study',resFilt=json.dumps(dict(fam=[FAMS[0]])))),('few rows',dict(resFilt=json.dumps(dict(fam=[FAMS[1]])),resSrcT=['valid'],resSrc='valid')),('sorted by DD5',dict(reSortK='dd5')),('per year, all columns',dict(resBasis='year',resCols='all')),('chat tests',dict(resSrcT=['chat'],resSrc='chat'))]):
         if left()<20:break
-        s.set(**dict(s.base,**o));s.pg.wait_for_timeout(500);s.e("()=>{scrollTo(0,0);const b=document.querySelector('[data-rexp] [data-rescroll]');if(b)b.scrollTop=0}");q=s.e("()=>X.layout()");n+=1;OUT['info'][nm]=[q['n'],q['table']]
+        s.set(**dict(s.base,**o));s.pg.wait_for_timeout(500);s.e("()=>{scrollTo(0,0);const b=document.querySelector('[data-rexp] [data-rescroll]');if(b)b.scrollTop=0}");s.pg.wait_for_timeout(1300);s.e("()=>X.still(6000)");q=s.e("()=>X.layout()");n+=1;OUT['info'][nm]=[q['n'],q['table']]
         flags('%d px, %s'%(w,nm),q)
         s.shot(str(i))
         # the same after the rows below have come in by scrolling
