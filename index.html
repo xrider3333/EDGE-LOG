@@ -3173,7 +3173,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='100.55';
+const VERSION='100.56';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3193,7 +3193,7 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'100.56',date:'2026-12-29',notes:['EXPLORE: a KEEL row with a replay stands from the first draw and stays when its run report cannot be read; its other cells say so until the report is there.','EXPLORE, RPLY: the dash of an empty cell stands under the amounts.']},
+const CHANGELOG=[{v:'100.56',date:'2026-12-29',notes:['EXPLORE: a click on a column head orders all rows as one list by that column, rows without a figure at the very bottom. Ledger rows first holds only while no head is picked; ORDER brings it back.','EXPLORE: a KEEL row with a replay stands from the first draw and stays when its run report cannot be read; its other cells say so until the report is there.','EXPLORE, RPLY: the dash of an empty cell stands under the amounts.']},
 {v:'100.55',date:'2026-12-29',notes:['EXPLORE, RPLY: narrow again. The later first day stands as a small 08-26 behind the amount, the sentence is in the hover, and the amounts stand under each other.']},
 {v:'100.54',date:'2026-12-29',notes:['EXPLORE, REPLAY: a sum that begins later than the first day picked says so in the cell (from 26 Aug). A saved week that began before that day no longer counts.','EXPLORE, REPLAY: ~ marks 14 chat tests that hold over night and may contain a trade bought before 25 August.','EXPLORE: the hover of #198, #223, #295 and #310 says what the run made without its last, still open position.']},
 {v:'100.52',date:'2026-12-29',notes:['BOOKS: a book row says RUN and its number (LIVE RUN read as if the book were traded live), and the last column is no longer cut off.','EXPLORE: the hover of #422 AV1 names its two trades that never existed.']},
@@ -48943,6 +48943,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // ORDER: by date, or by result. Nothing else. A saved pref from the three-way control is
         //   read across: its RESULT setting means the same thing, its two date settings mean DATE.
         const _reOrd=((APREF.resOrd==='res')||(APREF.resOrd==null&&APREF.resDate==='res'))?'res':'date';
+        // THE COLUMN HEAD IN FORCE ('' = none, the opening order). A clicked head makes ONE list of all rows by that column (owner 12-29): no ledger-first parts, no split by run
+        const _reHdK=(_reOrd==='res'&&/^(mar|sh|so|pf|wr|evr|rpy|roc|ppt|lp|lr|trd|tpy|run|tot|dd|roc30|dd5|ddp)$/.test(String(APREF.reSortK||'')))?String(APREF.reSortK):'';
         // SPLIT BY RUN: group each table into rows that were persisted as a real validate run and
         //   rows that never were. It used to be a hidden side effect of ordering by DATE RAN.
         const _reSplitRun=!!APREF.resSplitRun;
@@ -49978,7 +49980,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           o={x:y||ledPnlOf(k,_lpSz,f,t),L:L,m:y?L.mode:'',f:f,t:t};_lpMemo.set(k,o);return o;};
         const _lpV=r=>{const x=_lpGet(r).x;return x?x.v:null;},_lpRV=r=>{const L=_lpGet(r).L;return L&&L.n?L.v:null;},_lpNm=_lpSz==='wb'?'Webull':'NinjaTrader';
         // the rows with a ledger figure stand first, then those with a replay figure, each part in the order picked (board 425, owner 12-29); a tick in the LEDGER P&L button turns it off
-        const _lpTop=(list,f)=>{if(!_lpOn()||APREF.resLpTop===false)return;const D=window._lpD,has=_ledPnlVers(_lpSz)||new Map();
+        const _lpTop=(list,f)=>{if(!_lpOn()||APREF.resLpTop===false||_reHdK)return;const D=window._lpD,has=_ledPnlVers(_lpSz)||new Map();
           const t=new Map();list.forEach(o=>{const r=f(o),k=_lpKeyOf(r);t.set(o,!k?2:(!r._rec&&has.has(String(r.runs[0]))&&_lpRV(r)!=null)?0:(D.m.has(k)&&_lpV(r)!=null)?1:2);});list.sort((a,b)=>t.get(a)-t.get(b));};
         // what follows an amount in REPLAY (marks, then the day MM-DD its sum begins when later than the first day picked) stands in a slot as wide as the longest one, so the amounts stay under each other
         let _lpSlotN=-1;const _lpSlot=()=>{if(_lpSlotN<0){const D=window._lpD,t=_lpTo||D.to;_lpSlotN=0;D.m.forEach((e,k)=>{const x=ledPnlOf(k,_lpSz,_lpFrom||D.from,t);if(x)_lpSlotN=Math.max(_lpSlotN,(x.old?1:0)+(x.end<t?1:0)+(x.beg?5:0));});}return _lpSlotN;};
@@ -54661,10 +54663,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _reHd=(st,merged)=>{_reXtraFill();
           const _hd=_reHdCell,_emH=_reEmH,stg=_reSegCap;
           // a sortable ratio heading: click it to order every table on that column (RESULT order)
-          const _sk=String(APREF.reSortK||'');
+          const _sk=_reHdK;   // the arrow stands only on a head that really orders the table
           //   every sortable heading says so in its own tooltip, because five of them used to
           //   be clickable and the rest were not with nothing on screen to tell them apart.
-          const _hs=(k,t,tip,extra)=>'<th data-resort="'+k+'" data-recol="'+_reEsc(String(t).replace(/<[^>]*>/g,'').trim())+'" class="recg recg-'+_reGrpOf(String(t).replace(/<[^>]*>/g,'').trim())+'"'+_reColAttr(String(t).replace(/<[^>]*>/g,'').trim())+' title="'+_reEsc(_reHdF(t,tip)+' \u00b7 click to order every table on this column, click again to release it.')+'" style="position:relative;'+_reColWCssF(String(t).replace(/<[^>]*>/g,'').trim())+'position:sticky;top:0;z-index:2;background:var(--bg2);'+(extra||'')+';text-align:'+((k==='run')?'left':'right')+';font-size:7px;letter-spacing:.8px;font-weight:700;padding:3px 5px;border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;color:'+((_sk===k)?'var(--text)':'var(--text5)')+'">'+_reHdT(t)+((_sk===k)?(_c2Exp?'<i class="rx-ar">&#8595;</i>':' &#8595;'):'')+_reGrip+_reFun(String(t).replace(/<[^>]*>/g,'').trim())+'</th>';
+          const _hs=(k,t,tip,extra)=>'<th data-resort="'+k+'" data-recol="'+_reEsc(String(t).replace(/<[^>]*>/g,'').trim())+'" class="recg recg-'+_reGrpOf(String(t).replace(/<[^>]*>/g,'').trim())+'"'+_reColAttr(String(t).replace(/<[^>]*>/g,'').trim())+' title="'+_reEsc(_reHdF(t,tip)+' \u00b7 click to order every table on this column, click again to release it.')+'" style="position:relative;'+_reColWCssF(String(t).replace(/<[^>]*>/g,'').trim())+'position:sticky;top:0;z-index:2;background:var(--bg2);'+(extra||'')+';text-align:'+((k==='run')?'left':'right')+';font-size:7px;letter-spacing:.8px;font-weight:700;padding:3px 5px;border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;color:'+((_sk===k)?'var(--text)':'var(--text5)')+'">'+_reHdT(t)+((_sk===k)?(_c2Exp?'<i class="rx-ar">'+(APREF.reSortRev?'&#8593;':'&#8595;')+'</i>':' &#8595;'):'')+_reGrip+_reFun(String(t).replace(/<[^>]*>/g,'').trim())+'</th>';
           // the columns KEY builds only when the table box has room for them (see _reXtra), marked for the fit pass
           const _hdx=(x,t,al,tip,extra)=>_reXtra[x]?_hd(t,al,tip,extra,({is:'perf',wf:'perf',lb:'perf',tot:'perf',dd:'risk'})[x]).replace('<th ','<th data-rextra="'+x+'" '):'';
           const _hsx=(x,k,t,tip,extra)=>_reXtra[x]?_hs(k,t,tip,extra).replace('<th ','<th data-rextra="'+x+'" '):'';
@@ -54819,7 +54821,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 if(da===db)return 0;if(!da)return 1;if(!db)return -1;return (db>da)?1:-1;});
             }
             _lpTop(sorted,r=>r);
-            if(!_reSplitRun){
+            if(!_reSplitRun||(_c2Exp&&_reHdK)){
               bodyRows=_reVBody(st.key,sorted.map(r=>({st:st,r:r})),o=>_reRow(st,o.r,rank[o.r.n],com));
             }else{
               const withRun=sorted.filter(r=>Array.isArray(r.runs)&&r.runs.length);
@@ -54936,7 +54938,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             .sort((a,b)=>(b.v-a.v)*_sg)
             .forEach((o,i)=>{rk[o.it.st.key+':'+o.it.r.n]=i+1;});}
           let bodyRows;
-          if(!_reSplitRun){
+          if(!_reSplitRun||(_c2Exp&&_reHdK)){
             // the study chip is worth showing only when the rows come from MORE THAN ONE
             //   study. On the configs view they all come from the same pick, and the chip
             //   repeated the identical text on every row - the heading above says it once.
@@ -66761,7 +66763,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         savePref('cmpMode',k);renderApp();};});
       // RUNBOARD: sample (FULL/IS/LB) + rank-by controls
       // RESEARCH board: DATE DISCOVERED / DATE RAN ordering toggle (persisted like every other view pref)
-      content.querySelectorAll('[data-resord]').forEach(b=>{b.onclick=()=>{savePref('resOrd',b.dataset.resord);renderApp();};});
+      content.querySelectorAll('[data-resord]').forEach(b=>{b.onclick=()=>{savePref('reSortK','');savePref('reSortRev',false);savePref('resOrd',b.dataset.resord);renderApp();};});
       // a ratio heading click = RESULT order on that column; clicking it again releases it
       content.querySelectorAll('[data-resort]').forEach(b=>{b.onclick=e=>{e.stopPropagation();const k=b.dataset.resort;
         savePref('reSortK',(String(APREF.reSortK||'')===k)?'':k);savePref('reSortRev',false);savePref('resOrd','res');renderApp();};});
@@ -67239,13 +67241,13 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       {const b=content.querySelector('[data-lpbtn]'),D=window._lpD,CAP='LEDGER P&L';
        const shut=()=>{window._rxOpen=null;document.querySelectorAll('body>.rx-pop').forEach(p=>p.remove());b.classList.remove('open');};
        const open=()=>{document.querySelectorAll('body>.rx-pop').forEach(p=>p.remove());document.querySelectorAll('.rx-dd.open').forEach(x=>x.classList.remove('open'));window._rxOpen=CAP;b.classList.add('open');
-         const sz=APREF.resLpSz==='nt'?'nt':'wb',top=APREF.resLpTop!==false,o=(k,t,on,h)=>'<div class="rx-opt'+(on?' on':'')+'" data-lpo="'+k+'" title="'+h+'"><span class="'+(k==='top'?'rx-ck':'rx-tick')+'"></span><span class="rx-ot">'+t+'</span></div>';
+         const sz=APREF.resLpSz==='nt'?'nt':'wb',hdOn=!!APREF.reSortK&&APREF.resOrd==='res',top=APREF.resLpTop!==false&&!hdOn,o=(k,t,on,h)=>'<div class="rx-opt'+(on?' on':'')+'" data-lpo="'+k+'" title="'+h+'"><span class="'+(k==='top'?'rx-ck':'rx-tick')+'"></span><span class="rx-ot">'+t+'</span></div>';
          const d=(k,t,v)=>'<label style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 8px;font-size:11px">'+t+'<input type="date" data-lpd="'+k+'" min="'+D.from+'" max="'+D.to+'" value="'+(v||(k==='resLpFrom'?D.from:D.to))+'" style="color-scheme:dark;font-size:11px;padding:3px 6px;border-radius:7px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.2);color:inherit;width:auto;margin:0"></label>';
          const p=document.createElement('div');p.className='rx-pop';p.innerHTML='<div class="rx-ph">Ledger P&amp;L</div>'+o('wb','Webull',sz==='wb','10 QQQ shares per unit')+o('nt','NinjaTrader',sz==='nt','1 contract')+'<div class="rx-ph rx-sec">Days</div>'+d('resLpFrom','From',APREF.resLpFrom)+d('resLpTo','To',APREF.resLpTo)
-           +'<div class="rx-ph rx-sec">Table</div>'+o('top','Ledger rows first',top,'rows with a ledger figure stand first, then those with a replay figure');
+           +'<div class="rx-ph rx-sec">Table</div>'+o('top','Ledger rows first',top,hdOn?'off while the table is ordered by a column head; a click releases that head and puts the ledger rows first':'rows with a ledger figure stand first, then those with a replay figure');
          document.body.appendChild(p);const r=b.getBoundingClientRect(),h=p.offsetHeight;
          p.style.left=Math.round(Math.max(6,Math.min(r.left,innerWidth-p.offsetWidth-8)))+'px';p.style.top=Math.round((r.bottom+4+h>innerHeight-6&&r.top-h-4>6)?(r.top-h-4):(r.bottom+4))+'px';
-         p.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-lpo]');if(!x)return;e.stopPropagation();const k=x.getAttribute('data-lpo');if(k==='top')savePref('resLpTop',!top);else savePref('resLpSz',k);renderApp();});
+         p.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-lpo]');if(!x)return;e.stopPropagation();const k=x.getAttribute('data-lpo');if(k==='top'){if(hdOn){savePref('reSortK','');savePref('reSortRev',false);}savePref('resLpTop',!top);}else savePref('resLpSz',k);renderApp();});
          p.querySelectorAll('[data-lpd]').forEach(i=>{i.onchange=()=>{savePref(i.getAttribute('data-lpd'),i.value||'');renderApp();};});};
        if(b&&D){b.onclick=e=>{e.stopPropagation();if(b.classList.contains('open'))shut();else open();};if(window._rxOpen===CAP)open();}}
       content.querySelectorAll('[data-ressbasis]').forEach(b=>{b.onclick=()=>{savePref('resSBasis',b.dataset.ressbasis);renderApp();};});
