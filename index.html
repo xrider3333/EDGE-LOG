@@ -3170,7 +3170,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='100.33';
+const VERSION='100.34';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3190,7 +3190,8 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'100.33',date:'2026-12-29',notes:['EXPLORE table: DD % stands beside ROC, the largest fall from a high to the low after it on the picked stages. Click the heading to sort, smallest first.','EXPLORE table: CONFIG and READ are gone; their words stand in the hover of the RUN cell.']},
+const CHANGELOG=[{v:'100.34',date:'2026-12-29',notes:['EXPLORE table: LEDGER P&L now covers every strategy of the ledger list, also the calculated ones (mark C). A second version of a run (ORB 314 hybrid) has its own row. The hover of NOISE 382 names the older trades the ledger list still counts.','EXPLORE scatter: Top right ends its scale where 99 of 100 dots lie and counts the others as off the scale.','EXPLORE selectors: the LEDGER P&L button is short enough to read whole.']},
+{v:'100.33',date:'2026-12-29',notes:['EXPLORE table: DD % stands beside ROC, the largest fall from a high to the low after it on the picked stages. Click the heading to sort, smallest first.','EXPLORE table: CONFIG and READ are gone; their words stand in the hover of the RUN cell.']},
 {v:'100.32',date:'2026-12-29',notes:['EXPLORE table and scatter: the three NOISE runs the ledger trades in their KEEL version have a second row for it, with its own figures, REPLAY P&L and LEDGER P&L.']},
 {v:'100.31',date:'2026-12-29',notes:['WEBULL PAPER chart: a strategy that is the only one of the ledger\u2019s own switched on (NOISE beside calculated TTM, ORB and DISC) has its line and its legend entry again. No figure changed']},
 {v:'100.30',date:'2026-12-29',notes:['EXPLORE scatter: the button Top right shows only the dots that are better on both axes, with the axes zoomed to them and their count beside it. A second click brings every dot back.']},
@@ -9410,15 +9411,24 @@ function _ledPnlLoad(size){const A=(window._lpAsk=window._lpAsk||{});if(A[size])
   try{if(size==='wb'){if(!window._qqqExecLoaded&&!window._qqqExecLoading)loadQqqExec();}else if(!window._paperLoaded&&!window._paperLoading)loadPaper();}catch(e){}
   let n=0;const t=setInterval(()=>{const ok=size==='wb'?!!(window._qqqExec&&Array.isArray(window._qqqExec.trades_all)):!!(window._paperLoaded&&Array.isArray(window._paperTrades));if(!ok&&++n<120)return;clearInterval(t);if(ok)_augurRunsRedraw();else A[size]=0;},500);}
 function _ledPnlSrc(size){const Q=size==='wb'?(window._qqqExec&&window._qqqExec.trades_all):window._paperTrades,C=(window._lpSrc=window._lpSrc||{})[size];
-  if(!Array.isArray(Q)){_ledPnlLoad(size);return null;}const rp=size==='wb'?null:window._paperReports;if(C&&C.q===Q&&C.n===Q.length&&C.r===rp)return C.s;
-  let S=null;try{S=ledgerKpSrc(size==='wb'?'qb':'p2','ALL');}catch(e){console.warn('[ledger pnl]',(e&&e.message)||e);}window._lpSrc[size]={q:Q,n:Q.length,r:rp,s:S};return S;}
+  if(!Array.isArray(Q)){_ledPnlLoad(size);return null;}const rp=size==='wb'?null:window._paperReports,ba=window._bookAsif,bl=window._bookLegs;if(!ba||!bl)bkaEnsure();if(C&&C.q===Q&&C.n===Q.length&&C.r===rp&&C.ba===ba&&C.bl===bl)return C.s;
+  let S=null;try{S=ledgerKpSrc(size==='wb'?'qb':'p2','ALL');}catch(e){console.warn('[ledger pnl]',(e&&e.message)||e);}window._lpSrc[size]={q:Q,n:Q.length,r:rp,ba:ba,bl:bl,s:S};return S;}
+// every strategy of a ledger's list by the run it stands for: run -> [{mode, kind, list, ids}], one per version (raw, keel, gate ...), the traded one before a followed, a calculated, an old one
+function _ledPnlVers(size){const S=_ledPnlSrc(size);if(!S)return null;if(S._vers)return S._vers;const V=new Map(),rk={live:0,shadow:1,replay:2,other:3};
+  S.rows.forEach(x=>{if(!(x.kind in rk))return;let run='',mode='';const id=String((x.ids||[])[0]||'');
+    if(x.kind==='replay'){try{const c=bkaLegCfg(id.slice(4));run=c.run;mode=c.mode;}catch(e){}}
+    else if(x.sig){const a=x.sig.split('.');run=a[0];mode=a[a.length-1];}
+    else{const P=PAPER_LEG_PARAMS[id];if(P){run=P.run;mode=window.ledgerModeWord(P.variant,id.split('_').slice(2).join('_'));}}
+    const L=x.list||(x.days?x.days.map(d=>({d:d.d,p:d.p,n:d.n})):null);if(!run||!mode||!L)return;run=String(run);const l=V.get(run)||V.set(run,[]).get(run),o={mode:mode,kind:x.kind,list:L,ids:x.ids},i=l.findIndex(y=>y.mode===mode);
+    if(i<0)l.push(o);else if(rk[o.kind]<rk[l[i].kind])l[i]=o;});
+  V.forEach(l=>l.sort((a,b)=>rk[a.kind]-rk[b.kind]));S._vers=V;return V;}
 // what the ledger itself made with that run and kind over the same days, from the key figures the two ledger pages use: {v, n, kind} or null
 const LEDGER_RUN_SINCE={'382':'2026-09-24'};   // Webull line NOISE: run 304 before that day (QE_LEG_VERSIONS)
-function ledPnlReal(run,kind,size,from,to){const S=_ledPnlSrc(size);if(!S)return null;
-  const rk=x=>(x.kind==='live'?0:2)+(x.sig.split('.').pop()===kind?0:1),k=S.rows.filter(x=>x.list&&/^(live|other|shadow)$/.test(x.kind)&&x.sig&&x.sig.indexOf(run+'.')===0).sort((a,b)=>rk(a)-rk(b))[0];if(!k)return null;
-  const vf=(size==='wb'&&LEDGER_RUN_SINCE[run])||'',kl=vf?k.list.filter(t=>t.d>=vf):k.list;   // a line that changed its run: only the trades of this run
-  const L=kl.filter(t=>!(from&&t.d<from)&&!(to&&t.d>to));const P=(typeof PAPER_LEG_PARAMS!=='undefined'&&PAPER_LEG_PARAMS[k.ids[0]])||{};
-  return {v:L.reduce((a,t)=>a+t.p,0),n:L.length,kind:k.kind,mode:k.sig.split('.').pop(),oth:P.how==='defaults'?1:0,first:kl.reduce((a,t)=>(!a||t.d<a)?t.d:a,'')};}
+function ledPnlReal(run,kind,size,from,to){const V=_ledPnlVers(size),l=V&&V.get(String(run));if(!l)return null;
+  const k=l.find(x=>x.mode===kind)||(kind==='raw'?l[0]:null);if(!k)return null;
+  const vf=(size==='wb'&&k.kind==='live'&&LEDGER_RUN_SINCE[run])||'',kl=vf?k.list.filter(t=>t.d>=vf):k.list,inR=t=>!(from&&t.d<from)&&!(to&&t.d>to);   // a line that changed its run: only the trades of this run
+  const L=kl.filter(inR),old=vf?k.list.filter(t=>t.d<vf&&inR(t)):[],P=(typeof PAPER_LEG_PARAMS!=='undefined'&&PAPER_LEG_PARAMS[k.ids[0]])||{},cnt=a=>a.reduce((s,t)=>s+(t.n!=null?t.n:1),0);
+  return {v:L.reduce((a,t)=>a+t.p,0),n:cnt(L),kind:k.kind,mode:k.mode,oth:P.how==='defaults'?1:0,first:kl.reduce((a,t)=>(t.n!==0&&(!a||t.d<a))?t.d:a,''),since:vf,oldN:old.length,oldV:old.reduce((a,t)=>a+t.p,0)};}
 // THE FILLED FIGURES OF THE ROWS TYPED INTO THIS PAGE (board 408): meta/fill_typed says version, slot, field order and how many packed documents. Read once per page.
 //   window._tyMap: "section:n" -> {name, trd, src, s:{full|is|wf|lb|'is,wf': {field: value}}}. window._tySt: '' | 'busy' | 'ok' | 'err' (asked again after a minute)
 window._tyMap=null;window._tySt='';window._tyAt=0;window._tyUid='';
@@ -49881,6 +49891,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         if(_c2Exp)_ledPnl();
         const _lpSz=(APREF.resLpSz==='nt')?'nt':'wb',_lpFrom=String(APREF.resLpFrom||''),_lpTo=String(APREF.resLpTo||''),_lpOn=()=>_c2Exp&&!!window._lpD;
         const _lpKeyOf=r=>{if(!r)return '';if(r._rec)return 'rec:'+r._recId;if(!Array.isArray(r.runs)||!r.runs.length)return '';
+          if(r._lpK)return r.runs[0]+':'+r._lm;
           if(!r._lm)return (r._stRun&&+r.n===+r.runs[0])?(r.runs[0]+':raw'):'';
           if(r._lm==='raw')return /^\u{1F451}/u.test(String(r._ld||''))?(r.runs[0]+':raw'):'';return r._lm==='keel'?(r.runs[0]+':keel'):'';};
         // REPLAY = the strategy worked out on the prices of those days, LEDGER = the trades the ledger really holds. Where the ledger trades the KEEL version of the run, the replay beside it is that version's (mark K)
@@ -49889,13 +49900,13 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           o={x:y||ledPnlOf(k,_lpSz,f,t),L:L,m:y?L.mode:'',f:f,t:t};_lpMemo.set(k,o);return o;};
         const _lpV=r=>{const x=_lpGet(r).x;return x?x.v:null;},_lpRV=r=>{const L=_lpGet(r).L;return L&&L.n?L.v:null;},_lpNm=_lpSz==='wb'?'Webull':'NinjaTrader';
         // the rows with a ledger figure stand first, then those with a replay figure, each part in the order picked (board 425, owner 12-29); a tick in the LEDGER P&L button turns it off
-        const _lpTop=(list,f)=>{if(!_lpOn()||APREF.resLpTop===false)return;const D=window._lpD,S=_ledPnlSrc(_lpSz),has=new Set();if(S)S.rows.forEach(x=>{if(x.list&&x.sig&&/^(live|other|shadow)$/.test(x.kind))has.add(x.sig.split('.')[0]);});
+        const _lpTop=(list,f)=>{if(!_lpOn()||APREF.resLpTop===false)return;const D=window._lpD,has=_ledPnlVers(_lpSz)||new Map();
           const t=new Map();list.forEach(o=>{const r=f(o),k=_lpKeyOf(r);t.set(o,!k?2:(!r._rec&&has.has(String(r.runs[0]))&&_lpRV(r)!=null)?0:(D.m.has(k)&&_lpV(r)!=null)?1:2);});list.sort((a,b)=>t.get(a)-t.get(b));};
         const _lpSp=(v,n,tip,mk)=>'<span title="'+_reEsc(tip)+'" style="cursor:help;color:'+(n?((v>=0)?_reUp:_reDn):'var(--text5)')+'">'+(n?((v>=0?'$':'-$')+_reAbbr(v)):'$0')+(mk?'<b style="color:var(--text3)">\u00a0'+mk+'</b>':'')+'</span>';
         const _lpCell=r=>{const o=_lpGet(r),x=o.x;if(!x)return _reDash('No result by day in '+_lpNm+' size for these days: the test ends before them, only totals were saved, or it was never worked out on '+(_lpSz==='wb'?'QQQ prices.':'these prices.'));
           const short=x.end<o.t;return _lpSp(x.v,x.n,(o.m?'The '+o.m.toUpperCase()+' version, as the ledger trades it. ':'')+_reExact(x.v)+' on '+x.n+(x.wk?' weeks':' days')+' with a result, '+o.f+' to '+(short?x.end:o.t)+'. '+x.src+'.'+(short?' Its data end '+x.end+'.':''),(o.m?o.m.charAt(0).toUpperCase():'')+(short?'*':''));};
         const _lpRCell=r=>{const o=_lpGet(r),L=o.L;if(!L)return _reDash('This strategy has no trades on the '+_lpNm+' ledger.');
-          return _lpSp(L.v,L.n,(L.n?(_reExact(L.v)+' in '+L.n+' closed trades'):'No closed trade')+', '+o.f+' to '+o.t+'. '+(L.kind==='live'?'Traded in the '+_lpNm+' book':'Followed on '+_lpNm+' paper, not in the book')+(L.mode!=='raw'?', '+L.mode.toUpperCase()+' version':'')+'. In the size it was traded.'+(L.first>o.f?' Its first trade there closed on '+L.first+': pick that day as the first one to compare.':'')+(L.oth?' It trades another setting than this row.':''),L.kind==='live'?'':'S');};
+          return _lpSp(L.v,L.n,(L.n?(_reExact(L.v)+' in '+L.n+' closed trades'):'No closed trade')+', '+o.f+' to '+o.t+'. '+(L.kind==='live'?'Traded in the '+_lpNm+' book':L.kind==='replay'?'C = calculated from the prices, as that ledger\'s own list shows it, not traded':'Followed on '+_lpNm+' paper, not in the book')+(L.mode!=='raw'?', '+L.mode.toUpperCase()+' version':'')+'. In the size it was traded.'+(L.first>o.f?' Its first trade there closed on '+L.first+': pick that day as the first one to compare.':'')+(L.oth?' It trades another setting than this row.':'')+(L.oldN?' The ledger\'s own list shows '+_reExact(L.v+L.oldV)+': it still counts '+L.oldN+' trades of run #304 from before '+L.since+' ('+_reExact(L.oldV)+').':''),L.kind==='live'?'':L.kind==='replay'?'C':'S');};
         const _rePptTip='Not the same figure as EV on the parallel chart: that axis follows the ticked stretch (its money over its trades), this column is always the whole run (a row typed in by hand shows it for the ticked stretch, or nothing). Whole-run profit divided by the number of trades: the average dollars the variant made per trade it took. It is one of the two figures on this board that a mismatched window barely touches, because it is a property of the trade population rather than of the calendar - the other is profit factor. IT IS A WHOLE-RUN FIGURE AND CANNOT FOLLOW THE STAGE: a trade count is recorded once per row, not per stage, so there is no in-sample or lockbox trade count to divide by. It also ignores COMPARE ON for the same reason - a per-trade average is already free of window length, and the saved curve a common-window slice reads has no trade count in it at all. The 1E matrix in a run report calls this same figure EV (expected value); this board keeps its own $/TRD label.';
         const _reAxFmt=(f,ov)=>(ov||(_reMoneyF[f]?'money':'num'));
         // A MONEY TICK ROUNDED TO THOUSANDS IS USELESS ON A SMALL AXIS. Owner-reported
@@ -51540,7 +51551,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             +(bg?(' title="'+_reEsc(_reBgWhy[rw.tone]||'')+'"'):'')
             +' style="'+((runs.length||_recOpen)?'cursor:pointer;':'')+((_reFlGrey&&!(typeof augurSub!=='undefined'&&augurSub==='cmp2'))?'opacity:0.5;':'')+(bg?('background:'+bg):'')+'">'
             +td('<span style="color:var(--text4)">'+(rank?rank:_reDash(_reZeroOr(rw,'This row has no figure for the stage now selected, so it cannot be ranked on it.')))+'</span>',null,_reStickyCss('RANK',1)+_reStickyBg(bg))
-            +td((function(){const isCfg=!!rw._cfg,fam=rw._lpK?'KEEL':String((isCfg&&rw.fam)||'RAW');
+            +td((function(){const isCfg=!!rw._cfg,fam=rw._lpK?rw._tab:String((isCfg&&rw.fam)||'RAW');
                 const stratCol=(isCfg&&(_reByStrat||rw._lpK)&&rw._strat)?_reStratCol(rw._strat):null;
                 const fc=stratCol||((_c2Exp&&!isCfg)?_reStratCol(rw._cfgRun?String(rw._strat||'UNTAGGED'):_reFamOf(st,rw)):_reCfgPal[fam])||'var(--text3)';   // a run or a chat test: its family's colour, as in the key of the scatter (owner 12-29)
                 // THE MARK MATCHES THE CHART POINT: a plain dot used to carry only the
@@ -52334,8 +52345,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             if(window._reVw&&window._reVw.q){
               const cut=(k,low)=>{const v=pts.map(p=>p[k]).sort((a,b)=>a-b),n=v.length;return {c:(v[0]<0&&v[n-1]>0)?0:(n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2),low:low};};
               const cx=cut('x',_reXBetterWord()==='left'),cy=cut('y',_reYBetterWord()==='down'),ok=(v,c)=>c.low?v<=c.c:v>=c.c,In=pts.filter(p=>ok(p.x,cx)&&ok(p.y,cy));
-              const rg=(k,c)=>{const v=In.map(p=>p[k]);let e=v.length?(c.low?v.reduce((a,b)=>Math.min(a,b)):v.reduce((a,b)=>Math.max(a,b))):c.c;const w=Math.abs(e-c.c)||Math.abs(c.c)*0.1||1;return c.low?[c.c-w*1.06,c.c]:[c.c,c.c+w*1.06];};
-              const X=rg('x',cx),Y=rg('y',cy);window._reVw={k:_vwK,q:1,x0:X[0],x1:X[1],y0:Y[0],y1:Y[1]};}
+              const rg=(k,c)=>{const v=In.map(p=>p[k]).sort((a,b)=>c.low?b-a:a-b);let e=v.length?v[v.length>=20?Math.floor((v.length-1)*0.99):v.length-1]:c.c;   // from 20 dots on the scale ends at the 99th in 100: a few far ones pressed all others into the corner
+                const w=Math.abs(e-c.c)||Math.abs(c.c)*0.1||1;return c.low?[c.c-w*1.06,c.c]:[c.c,c.c+w*1.06];};
+              const X=rg('x',cx),Y=rg('y',cy);window._reVw={k:_vwK,q:1,x0:X[0],x1:X[1],y0:Y[0],y1:Y[1],off:In.filter(p=>p.x<X[0]||p.x>X[1]||p.y<Y[0]||p.y>Y[1]).length};}
             let _vw=(window._reVw&&window._reVw.k===_vwK)?window._reVw:null;
             let _vwOut=0;
             if(_vw){
@@ -52602,11 +52614,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 //   system draws exactly as before.
                 +((pts.length>250)
                   ?(r._rec?_reRecMark(r._stage,cx,cy,2.9,col,dim?0.16:0.8)
-                    :(r._cfg?_reCfgMark(r._lpK?'KEEL':r.fam,cx,cy,champ?3.8:2.8,col,dim?0.16:(champ?1:0.7),champ,dim,(_reLv?_reLv.cls:null)):('<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+(champ?'3.4':'2')
+                    :(r._cfg?_reCfgMark(r._lpK?r._tab:r.fam,cx,cy,champ?3.8:2.8,col,dim?0.16:(champ?1:0.7),champ,dim,(_reLv?_reLv.cls:null)):('<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+(champ?'3.4':'2')
                     +'" fill="'+col+'" fill-opacity="'+(dim?'0.16':(champ?'1':'0.7'))
                     +(champ?('" stroke="var(--text)" stroke-opacity="'+(dim?'0.3':'1')+'" stroke-width="1.2'):'')+'"/>')))
                   :(r._rec?_reRecMark(r._stage,cx,cy,sz,col,dim?0.16:0.82)
-                    :(r._cfg?_reCfgMark(r._lpK?'KEEL':r.fam,cx,cy,sz,col,dim?0.16:(champ?0.95:0.72),champ,dim,(_reLv?_reLv.cls:null)):_reShape(r.tone,cx,cy,sz,col,dim?0.16:(champ?0.95:0.72),dim?0.3:1))))
+                    :(r._cfg?_reCfgMark(r._lpK?r._tab:r.fam,cx,cy,sz,col,dim?0.16:(champ?0.95:0.72),champ,dim,(_reLv?_reLv.cls:null)):_reShape(r.tone,cx,cy,sz,col,dim?0.16:(champ?0.95:0.72),dim?0.3:1))))
                 +(showN?(function(){
                   // LABELS THAT DO NOT PILE UP (owner 11-06: the ORB 121 / 131 / 133 smear).
                   //   Points a few pixels apart are NOT coincident, so the duplicate stack above
@@ -52904,6 +52916,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 +(window._reVwGeom.on?('<span data-revwfit="1" title="'+_reEsc('put every dot back on the chart - the same as double-clicking it')
                 +'" style="font-size:9px;font-weight:700;letter-spacing:.4px;padding:4px 9px;border-radius:6px;cursor:pointer;border:1px solid color-mix(in srgb,var(--blue) 55%,transparent);color:var(--blue)">FIT ALL</span>'
                 +'<span style="font-size:9px;color:var(--text4);letter-spacing:.3px">ZOOMED · '+window._reVwGeom.shown+' dot'+(window._reVwGeom.shown===1?'':'s')+' in view'
+                +((window._reVw&&window._reVw.q&&window._reVw.off)?(' \u00b7 '+window._reVw.off+' better but off the scale'):'')
                 +(window._reVwGeom.out?(' · '+window._reVwGeom.out+' outside it'):'')+'</span>'):'')
                 +'</div>')
               :'')
@@ -53419,7 +53432,13 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             Object.keys(_byFam).forEach(function(f){_byFam[f].tone='champ';});
           }
           // THE KEEL VERSION THE LEDGER TRADES (board 425): a run with a KEEL replay by day gets a second row, from the KEEL figures its own report saved. Its number is the run's plus a half, so it is a row of its own
-          try{if(_c2Exp&&window._lpD)Array.from(window._lpD.m.keys()).forEach(function(key){const id=(/^(\d+):keel$/.exec(key)||[])[1],i=id?RR.findIndex(r=>String(r.n)===id):-1;if(i<0)return;
+          try{if(_c2Exp&&window._lpD)(function(){const o=new Set(Array.from(window._lpD.m.keys()).filter(k=>/^\d+:keel$/.test(k))),V=_ledPnlVers(_lpSz);
+            // and every further version of a run the ledger's list holds (ORB 314 raw and hybrid): the run's own row shows the raw one, or its only one
+            if(V)V.forEach((l,run)=>{const own=(l.find(x=>x.mode==='raw')||l[0]).mode;l.forEach(x=>{if(x.mode!==own)o.add(run+':'+x.mode);});});return Array.from(o);})().forEach(function(key){const id=key.split(':')[0],md=key.split(':')[1],i=RR.findIndex(r=>String(r.n)===id);if(i<0)return;
+            if(md!=='keel'){const b=RR[i],W=md.toUpperCase(),w='The ledger does not say which '+W+' version of the run report this is, so only its ledger result stands here.',q=['gate','hybrid','tilt','fixed','comp','cut','no-pick'].indexOf(md);
+              RR.splice(i+1,0,{n:+id+0.01*(q+2),name:'#'+runShown(id)+' '+W+' \u00b7 '+String(b.name||'').split(' \u00b7 ').slice(1).join(' \u00b7 '),fam:b.fam,tone:'ref',read:W+' version',what:'The '+W+' version of run #'+runShown(id)+', as the ledger follows it.',
+                _lpK:1,_cfg:1,_tab:W,_strat:b.fam,_lm:md,_ld:'',_lblS:'#'+runShown(id)+' '+W,_lbl:b.fam+' #'+runShown(id)+' '+W,_run:id,runs:[+id],is:null,wf:null,lb:null,tot:null,dd:null,pf:null,trd:null,_sp:b._sp,_mu:1,_sf:1,win:b.win,
+                _st:{is:null,wf:null,lb:null,pre:null,full:null,wf_lb:null},why:{is:w,wf:w,lb:w,tot:w,dd:w,pf:w,trd:w}});return;}
             const d=(window._runFull||{})[id]||(window._runCfg||{})[id];if(!d){try{_hydrateCfg(id);}catch(e){}return;}
             const K=(d.gate_validate||{}).keel,b=RR[i];if(!K||K.error||!K.full)return;
             const m=_mcOf(b._x),f=K.full,usd=x=>(x&&x.total_pnl!=null)?+x.total_pnl*m:null,k=window.runOwnCfg(id,1),
@@ -54556,7 +54575,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +_hs('roc30','ROC @ $30K DD','ROC % / YR at a $30k worst drawdown: the row resized so its worst drawdown on the ticked stretch is $30,000 - return per unit of risk in ROC terms. Equals 30 x MAR on a $100k account.')
             +_hs('ppt','$/TRD',_rePptTip)
             +(_lpOn()?(_hs('lp','REPLAY P&L','What the strategy makes on the prices of the days picked under LEDGER P&L, in '+(_lpSz==='wb'?'Webull size (10 QQQ shares per unit)':'NinjaTrader size (1 contract)')+'. * = its data end before the last day. K = the KEEL version, because the ledger trades that one')
-              +_hs('lr','LEDGER P&L','What the '+_lpNm+' ledger really made with this strategy in the same days, in the size it was traded. S = followed on paper, not in the book')):'')
+              +_hs('lr','LEDGER P&L','What the '+_lpNm+' ledger really made with this strategy in the same days, in the size it was traded. S = followed on paper, not in the book. C = calculated from the prices, not traded')):'')
             // THE MONEY COLUMNS sit after the ratios (owner 2026-10-07, and item 14: the KPIs up front), so on KEY they
             //   fill the room the ratios leave instead of pushing them right. DD5 sits beside DRAWDOWN as on the RUNBOARD.
             +(_hdx('is',st.isLbl||'IN-SAMPLE',null,(st.isLbl==='PRE-LOCKBOX')?'Everything before the lockbox, pooled together.':((merged&&!st.isLbl)?'The first money stage. The pooled studies do not all mean the same thing by it - hover each row figure for its own meaning.':'The stretch the config was tuned on.'),_emH('is'))
@@ -55123,8 +55142,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
            +'<span data-rxsec="Custom">'+_reBtn('data-rewhen="s:sel"','CUSTOM RANGE',_reScope==='sel','pick a from and to date',_TONE.samp)+'</span>',_TONE.samp)
           +((_reScope==='sel')?('<div class="rx-grp rx-dates">'+_reSelInputs+'</div>'):'');
         // one button (owner 12-29): the ledger and its two dates; a click opens the choices, made where the button is wired
-        const _lpDay=s=>{const m=/^\d{4}-(\d\d)-(\d\d)$/.exec(s);return m?((+m[2])+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[1]-1]):s;};
-        const _lpBtns=!_lpOn()?'':'<div class="rx-grp rx-dates"><div class="rx-lbl">LEDGER P&amp;L</div><button type="button" class="rx-dd set" data-lpbtn aria-haspopup="dialog" title="'+_reEsc('Which ledger and which days the columns RPLY and LEDG read: '+(_lpSz==='wb'?'Webull, 10 QQQ shares per unit':'NinjaTrader, 1 contract')+', '+(_lpFrom||window._lpD.from)+' to '+(_lpTo||window._lpD.to))+'" style="letter-spacing:0!important;text-transform:none!important;padding:0 7px!important"><span class="rx-face">'+(_lpSz==='wb'?'WEBULL':'NINJA')+' \u00b7 '+_reEsc(_lpDay(_lpFrom||window._lpD.from)+' - '+_lpDay(_lpTo||window._lpD.to))+'</span><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
+        const _lpDay=s=>{const m=/^\d{4}-(\d\d)-(\d\d)$/.exec(s);return m?((+m[1])+'/'+(+m[2])):s;};
+        const _lpBtns=!_lpOn()?'':'<div class="rx-grp rx-dates"><div class="rx-lbl">LEDGER P&amp;L</div><button type="button" class="rx-dd set" data-lpbtn aria-haspopup="dialog" title="'+_reEsc('Which ledger and which days the columns RPLY and LEDG read: '+(_lpSz==='wb'?'Webull, 10 QQQ shares per unit':'NinjaTrader, 1 contract')+', '+(_lpFrom||window._lpD.from)+' to '+(_lpTo||window._lpD.to))+'" style="letter-spacing:0!important;text-transform:none!important;padding:0 7px!important"><span class="rx-face">'+(_lpSz==='wb'?'WB ':'NT ')+_reEsc(_lpDay(_lpFrom||window._lpD.from)+'-'+_lpDay(_lpTo||window._lpD.to))+'</span><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>';
         const _reSBasisBtns=_reCtl(7,'DATE','WHICH of the two dates a row carries the board means, asked once. It sets the date column in every table, what ORDER BY DATE sorts on, and what TIME SCOPE reads - one answer everywhere instead of the same question in two places',
             _reBtn('data-ressbasis="disc"','DISCOVERED',_reSOn!=='ran','the date the result was found in research. EVERY row on the board has one, so nothing is ever held back for want of it',_TONE.heat)
            +_reBtn('data-ressbasis="ran"','DATE RAN',_reSOn==='ran','the date the real validate run finished, read from run history. Only a row persisted as a run has one at all - the rest show a dash, and under a time scope they are counted and named by row number rather than dropped without a word',_TONE.heat),_TONE.heat);
