@@ -3171,7 +3171,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='100.42';
+const VERSION='100.43';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -9499,7 +9499,7 @@ function _xpStart(){
   // the two small documents EXPLORE asks for on its first draw: read now, or each of them draws the page once more
   try{if(window._rbWatch.state==='idle')_loadRbWatch();if(window._runExpo.state==='idle')_loadRunExpo();}catch(e){}
   // (12-29) and the three packed ones that came later, for the same reason: LEDGER P&L, the filled figures, the weekly lines (three whole redraws after each first opening)
-  try{_ledPnl();_fillTyped();_fillLines();}catch(e){}
+  try{_ledPnl();_fillTyped();_fillLines();_xpCfgAhead();}catch(e){}
   Promise.race([_xpRead(uid),new Promise((_,rej)=>setTimeout(()=>rej(new Error('no answer in 6 s')),6000))]).then(rows=>{if(gen!==window._xpGen||uid!==_runsUid)return;
     if(!rows||rows.size<75){window._xpSt='none';setTimeout(()=>{if(gen===window._xpGen)_xpFill(uid).catch(e=>console.warn('[explore] runs not kept:',(e&&e.message)||e));},_xpOn()?9000:1500);return;}
     window._xpRows=rows;window._xpSt='ok';})
@@ -9548,7 +9548,13 @@ function _recWhole(){return _elLocalGet('/v1/coll/research_runs').then(j=>{
   return rows.sort((a,b)=>a.timestamp<b.timestamp?1:a.timestamp>b.timestamp?-1:(a.id<b.id?-1:1));});}   // records of one minute in the order the store lists them
 // a draw nobody asked for (trades, a small document landing) while the kept runs are on their way: they are in within a moment and draw it all at once. 2.5 s at most
 //   (the runs still being read, or the runs there and the chat records of ALL TIME not yet)
-const _xpPacks=()=>window._lpSt==='busy'||window._tySt==='busy'||window._flSt==='busy';
+// THE SETTINGS OF THE FEW RUNS THAT GET A KEEL ROW (speed 12-29): the draw asked for them and was made twice more when they came. The run numbers it asks for are
+//   remembered in this browser and their settings read ahead with the rest. window._cfgPre = 1 while only this reading is under way: no other page is redrawn for it
+const _xpCfgIds=()=>{try{return String(localStorage.getItem('edgelogXpCfg')||'').split(',').filter(x=>/^\d+$/.test(x)).slice(-24);}catch(e){return [];}};
+function _xpCfgNote(id){try{const L=_xpCfgIds();if(L.indexOf(String(id))<0)localStorage.setItem('edgelogXpCfg',L.concat(String(id)).slice(-24).join(','));}catch(e){}}
+function _xpCfgAhead(){const idle=!Object.keys(window._runCfgBusy).length;window._cfgPreNow=1;try{_xpCfgIds().forEach(id=>_hydrateCfg(id));}finally{window._cfgPreNow=0;}
+  if(idle&&Object.keys(window._runCfgBusy).length)window._cfgPre=1;}
+const _xpPacks=()=>!!window._cfgPre||window._lpSt==='busy'||window._tySt==='busy'||window._flSt==='busy';
 function _xpWait(){return (window._xpSt==='busy'||(window._xpSt==='ok'&&_xpPacks())||(window._xpSt==='ok'&&_xpMonAll()&&(window._recMon.all||{}).state==='busy'))&&Date.now()-window._xpT0<2500;}
 function _xpHolds(){return _xpWait()&&_xpOn()&&!!document.querySelector('[data-rexp="1"]')&&!window._reClickNow&&!(window.event&&/^(click|dbl|key|pointer|mouse|change|input|touch|pop|hash)/.test(window.event.type||''));}
 // EXPLORE stands with every run and these stars on it already: the starred list landing changes nothing there
@@ -9606,10 +9612,12 @@ const RUN_CFG_FIELDS=['selection','gate_validate','ml_gate','multiplier','strate
   //   on its own, only for a run that puts configuration rows in the table, once a session.
   'best_pnl_pts','validate.champion','config_ids'];   // board 258: the stored config ids   // gate_validate, fetched whole above, carries the stretch marks
 window._runCfg=window._runCfg||{};window._runCfgBusy=window._runCfgBusy||{};window._runCfgQ=window._runCfgQ||[];
-function _runCfgNext(){const n=window._runCfgQ.shift();if(n)_hydrateCfg(n);}
-function _hydrateCfg(id){
+function _runCfgNext(){const n=window._runCfgQ.shift();if(n)_hydrateCfg(n,1);}
+function _hydrateCfg(id,_nx){
   id=String(id);
-  if(window._runCfg[id]||window._runCfgBusy[id])return;
+  if(window._runCfg[id])return;
+  if(!window._cfgPreNow&&!_nx)window._cfgPre=0;   // a page waits for it: it is redrawn when the reading is done
+  if(window._runCfgBusy[id])return;
   // (sweep 12-14) A READ THAT JUST FAILED IS NOT ASKED AGAIN ON THE NEXT DRAW. A failure redraws the page (so LOADING clears),
   //   and that draw asked for the same run again: with Firestore out (cold start, read quota spent) the page fetched, failed
   //   and redrew in a loop, a ~300 ms draw after another, and every click waited behind them. Now a failed run waits 60 s.
@@ -9673,6 +9681,7 @@ function _hydrateCfg(id){
 //   to land and draws once.
 function _runCfgSettled(){
   if(Object.keys(window._runCfgBusy).length||window._runCfgQ.length){_runCfgProgress();return;}
+  if(window._cfgPre){window._cfgPre=0;if(_xpOn())_reSoon();return;}
   renderApp();
 }
 // TEXT ONLY, NEVER A REDRAW. Updates the "N of M runs in" line the EXPLORE loading panels
@@ -53473,7 +53482,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               RR.splice(i+1,0,{n:+id+0.01*(q+2),name:'#'+runShown(id)+' '+W+' \u00b7 '+String(b.name||'').split(' \u00b7 ').slice(1).join(' \u00b7 '),fam:b.fam,tone:'ref',read:W+' version',what:'The '+W+' version of run #'+runShown(id)+', as the ledger follows it.',
                 _lpK:1,_cfg:1,_tab:W,_strat:b.fam,_lm:md,_ld:'',_lblS:'#'+runShown(id)+' '+W,_lbl:b.fam+' #'+runShown(id)+' '+W,_run:id,runs:[+id],is:null,wf:null,lb:null,tot:null,dd:null,pf:null,trd:null,_sp:b._sp,_mu:1,_sf:1,win:b.win,
                 _st:{is:null,wf:null,lb:null,pre:null,full:null,wf_lb:null},why:{is:w,wf:w,lb:w,tot:w,dd:w,pf:w,trd:w}});return;}
-            const d=(window._runFull||{})[id]||(window._runCfg||{})[id];if(!d){try{_hydrateCfg(id);}catch(e){}return;}
+            _xpCfgNote(id);const d=(window._runFull||{})[id]||(window._runCfg||{})[id];if(!d){try{_hydrateCfg(id);}catch(e){}return;}
             const K=(d.gate_validate||{}).keel,b=RR[i];if(!K||K.error||!K.full)return;
             const m=_mcOf(b._x),f=K.full,usd=x=>(x&&x.total_pnl!=null)?+x.total_pnl*m:null,k=window.runOwnCfg(id,1),
               cv=(function(){const e=K.equity,t=e&&e.lb_tail;if(!e||!Array.isArray(e.cum)||e.cum.length<2)return null;const c=e.cum.map(Number),j=t?+t.j0:NaN,o={};
