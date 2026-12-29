@@ -106,14 +106,16 @@ def lines(recdir, lane=LANE, ts=TS):
 # account with a $12k worst drawdown can show.
 LAB = {"roc_30k": 10.0, "dd5_usd": 9000.0, "dd_pct_peak": 11.37, "sortino": 1.42,
        "one_episode": False, "net_usd": 36000.0, "max_dd_usd": 12000.0, "years": 9.0,
-       "trades": 133, "gross_pts_per_trade": 1.2, "cost_pts": 0.533}
+       "trades": 133, "gross_pts_per_trade": 1.2, "cost_pts": 0.533,
+       "win_start": "2016-07-01", "win_end": "2025-06-30"}
 
 # The honest over-100% reading the ceiling must keep letting through, with the dollars that make it
 # possible: a $100,000 account taken to -$200,000 fell $200,000 from a $100,000 high, so its bound is
 # 100 x 200000 / 100000 = 200%. 30 x (-240000 / 8) / 200000 = -4.5; DD5 sits between 200000 / 5 and
 # 200000; the worst episode is more than 1.3 x DD5, so the one-episode flag says so.
 BLOWUP = {"roc_30k": -4.5, "dd5_usd": 140000.0, "dd_pct_peak": 117.4, "sortino": -0.81,
-          "one_episode": True, "net_usd": -240000.0, "max_dd_usd": 200000.0, "years": 8.0}
+          "one_episode": True, "net_usd": -240000.0, "max_dd_usd": 200000.0, "years": 8.0,
+          "win_start": "2017-07-01", "win_end": "2025-06-30"}
 
 
 # ══════════════════════════════════════════════════════════ the happy path
@@ -629,7 +631,8 @@ for i in range(rows):
                     trades=133, cost_pt=0.533, sha="9f1c2ab", ts=ts, note="%s row %d" % (tag, i),
                     numbers={"roc_30k": 10.0, "dd5_usd": 9000.0, "dd_pct_peak": 11.37,
                              "sortino": 1.42, "one_episode": False, "net_usd": 36000.0,
-                             "max_dd_usd": 12000.0, "years": 9.0},
+                             "max_dd_usd": 12000.0, "years": 9.0,
+                             "win_start": "2016-07-01", "win_end": "2025-06-30"},
                     no_figure=dict.fromkeys(RR.NEED_REASON, "test"))
 '''
 

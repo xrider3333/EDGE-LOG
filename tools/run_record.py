@@ -809,6 +809,9 @@ def build_record(lane, where, stage, *, strategy, family, instrument, timeframe,
         "schema_v": SCHEMA_V,
     }
     _check_units(rec, start_given=start_given, figures=stopped is None)
+    if stopped is None and rec["win_start"] is None:   # board 408: a figure whose years nobody can name
+        _refuse("no win_start and win_end: every new test says the first and the last day of the prices it ran on "
+                "(numbers= takes win_start / win_end or from / to; daily= has them already) (board 408)")
     out = Record((k, rec[k]) for k in FIELDS)
     if stopped is None:
         line = None if daily is None else daily_line(daily, dates, start_usd)
@@ -1258,8 +1261,8 @@ def build_parser():
     ap.add_argument("--win-start", help="the DATA window start, YYYY-MM-DD")
     ap.add_argument("--win-end")
     ap.add_argument("--start-usd", type=float, default=None,
-                    help="the account the DD %% was measured on (default %s). Left out beside "
-                         "handed-in numbers it is an ASSUMPTION about someone else's run, so a DD %% "
+                    help="the account the DD %%%% was measured on (default %s). Left out beside "
+                         "handed-in numbers it is an ASSUMPTION about someone else's run, so a DD %%%% "
                          "that the assumed account would make impossible asks for this flag instead"
                          % DEFAULT_START_USD)
     ap.add_argument("--run-id", help="the engine run number, when the run has one")

@@ -63,6 +63,19 @@ def test_a_new_record_without_a_figure_is_refused_unless_it_says_why():
         build(no_figure={"roc": "x"})
 
 
+def test_a_new_record_without_its_first_and_last_day_is_refused():
+    nums = dict(roc30k=10.0, dd5=9000.0, ddpct=11.0, sortino=1.4, one_episode=False, net_usd=sum(NET), years=1.0, max_dd_usd=9000.0)
+    why = {"daily_id": "test"}
+    with pytest.raises(RR.RunRecordError, match="no win_start and win_end"):
+        build(daily=None, numbers=nums, no_figure=why)
+    r = build(daily=None, numbers=dict(nums, win_start="2024-01-01", win_end="2024-12-31"), no_figure=why)
+    assert (r["win_start"], r["win_end"]) == ("2024-01-01", "2024-12-31")
+
+
+def test_help_prints():
+    assert "DD %" in RR.build_parser().format_help()
+
+
 def test_a_list_that_is_not_this_tests_list_is_refused():
     with pytest.raises(RR.RunRecordError, match="120 trades, skipped= is 0 and trades is 121"):
         build(trade_pnl=NET[:-1])
