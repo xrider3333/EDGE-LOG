@@ -74,6 +74,8 @@ def run(check_only=False):
         return 1
     try:
         from api import ntfy_push
+        from tools.nt_readiness import _load_ntfy_env
+        _load_ntfy_env()                        # its caller has no phone topic in its environment (found 2026-12-29)
         ntfy_push.push(msg[1], title=msg[0], priority="high")
         with open(MARKER, "w", encoding="utf-8") as f:
             f.write(key)

@@ -31,6 +31,7 @@ import csv
 import datetime as dt
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -51,6 +52,7 @@ CLOSE_WINDOW_SEC = 300            # this long before the cash close; New York ti
 PHX = ZoneInfo("America/Phoenix")
 NY = ZoneInfo("America/New_York")
 NOISE = "EdgeLogNOISE"
+LOCAL_SIM = nt_account.stops_need_nt(DEMO)    # NinjaTrader's own simulator: the only place where noise_close() may sell
 NOISE_STATE = os.environ.get("EDGELOG_NOISE_STATE", r"C:\EdgeLog\noise_state.json")   # written by the strategy at each fill
 STATE = os.environ.get("EDGELOG_STRANDED_STATE", r"C:\EdgeLog\nt_stranded_state.json")
 PRICE_CSV = os.environ.get("EDGELOG_NQ_10S", r"C:\EdgeLog\ohlc\NQ_10s.csv")
@@ -123,8 +125,8 @@ RETRY_PER_HOUR = 6             # and never more than this in an hour, the first 
 RETRY_UNTIL_NY = (16, 55)      # a close refused in the window stays due until here (14:55 MST in winter, 13:55 in summer).
                                # 2026-11-19: prices came back at 14:08.
 NOISE_LAST_SEC = 60            # board 347 b: NOISE's own trade is sold only in the last minute before the cash close,
-NOISE_NOTE_SEC = 30            # and from this many seconds before it one note says why it was not
-NOISE_TRIES = 2                # sales sent for one trade, never more
+NOISE_LEAST_SEC = 2            # no sale goes out later than this before the close,
+NOISE_TRIES = 2                # sales sent for one trade, never more. After the close one note says why it is still open
 NOSTOP_SEC = 360               # a running strategy's trade without a stop this long = one note (NOISE's own takes up to 300 s)
 NOSTOP_AGAIN_SEC = 3600        # the same trade is told once an hour at most, also when its strategy flickers
 UNSEEN_SEC = 120               # not looked at for this long (NinjaTrader off overnight) = the six minutes start again
@@ -430,12 +432,16 @@ def noise_rows(strategies):
 
 def noise_refusal(positions, strategies, orders, saved, price, price_age):
     """None when the open trade is NOISE's own, NOISE is off, and a sale can hit nothing else; else the plain reason."""
+    if not LOCAL_SIM:
+        return "this account is not NinjaTrader's own simulator"
     mine = [p for p in positions or [] if p.get("account") == DEMO and p.get("qty")]
     if len(mine) != 1:
         return "it is not the only open trade, and the bridge can only close the whole account"
     p = mine[0]
     if LEG_OF_ROOT.get(root_of(p.get("instrument"))) != NOISE:
         return "the open trade is not NOISE's contract"
+    if strategies is None:
+        return "the list of running strategies cannot be read"
     if noise_rows(strategies):
         return "NOISE is running or starting again"
     # the watchdog's own test before it hands a trade back (nt_recover.ps1, NoiseAdoptRefusal)
@@ -454,10 +460,9 @@ def noise_refusal(positions, strategies, orders, saved, price, price_age):
         return "it does not match NOISE's saved trade"
     if orders is None:
         return "the open orders cannot be read"
-    want = "sell" if side == "long" else "buy"
-    if any(o.get("account") == DEMO and (o.get("instrument") != p.get("instrument")
-                                         or not str(o.get("action", "")).lower().startswith(want)) for o in orders):
-        return "another order is waiting in the account"
+    own = [o for o in orders if o.get("account") == DEMO]
+    if len(own) > 1 or any("stop" not in str(o.get("type", "")).lower() or o.get("instrument") != p.get("instrument") for o in own):
+        return "another order than its stop is waiting in the account"      # also a sale of ours that is still on its way
     if not has_working_stop(p, orders, price):
         return "it has no working stop, that is the other rule's case"
     if price is None or price_age is None or price_age > RETRY_PRICE_AGE_SEC:
@@ -469,67 +474,125 @@ def noise_close(positions, strategies, orders, saved, price, price_age, now_mst,
     """Board 347 b, pure: -> (actions, state entries). NOISE was down at the close on five days in autumn 2026 and its trade
     stayed open. In the last minute before the cash close its own trade is sold, also with its stop still working: the one
     exception to the owner's word of 12-03. actions = ("noise_close", trade) or ("push", title, text). A trade WITHOUT a
-    stop belongs to decide(). After the close nothing is sold here any more."""
-    keep = {k: v for k, v in state.items() if (k.startswith("noisesold|") or k.startswith("noisekept|")) and now - v.get("at", 0) < 43200}
+    stop belongs to decide(). After the close nothing is sold here any more, one note says why the trade is still open.
+    strategies None = the list could not be read: that is not the same as NOISE being off."""
+    keep = noise_keep(state, now)
     p = next((p for p in positions or [] if p.get("account") == DEMO and p.get("qty")
               and LEG_OF_ROOT.get(root_of(p.get("instrument"))) == NOISE), None)
-    if p is None or noise_rows(strategies):
-        return [], keep                          # nothing open, or its strategy is there: the clock ends
-    key = key_of(p)
-    off = dict(state.get("noiseoff|" + key) or {"since": now, "last": now, "looks": 0})
-    if now - off["last"] > UNSEEN_SEC:
-        off = {"since": now, "last": now, "looks": 0}
-    off["last"], off["looks"] = now, off["looks"] + 1
-    keep["noiseoff|" + key] = off
-    left = _to_close(now_mst)
-    if left is None or not -CLOSE_WINDOW_SEC < left <= NOISE_LAST_SEC:
+    if p is None:
         return [], keep
-    if left > 0:
-        why = noise_refusal(positions, strategies, orders, saved, price, price_age)
-        if why is None and (now - off["since"] < STRANDED_SEC or off["looks"] < 2):
-            why = "NOISE was still running a moment ago"
-        if why is None and (state.get("noisesold|" + key) or {}).get("n", 0) >= NOISE_TRIES:
-            why = f"{NOISE_TRIES} sales were sent and NinjaTrader filled none"
-        if why is None:
-            return [("noise_close", p)], keep
-        off["why"] = why
-    if left <= NOISE_NOTE_SEC and "noisekept|" + key not in keep and (orders is None or has_working_stop(p, orders, price)):
+    key, left = key_of(p), _to_close(now_mst)
+    after = left is not None and -CLOSE_WINDOW_SEC < left <= 0
+    rows = noise_rows(strategies)
+    if rows:                                     # its strategy is there: the clock ends. It sells by itself before the close
+        why = "NOISE runs, but did not sell it" if after and left <= -20 else None
+    else:
+        off = dict(state.get("noiseoff|" + key) or {"since": now, "last": now, "looks": 0})
+        if now - off["last"] > UNSEEN_SEC:
+            off = {"since": now, "last": now, "looks": 0}
+        if strategies is not None:
+            off["last"], off["looks"] = now, off["looks"] + 1
+        keep["noiseoff|" + key] = off
+        if left is not None and 0 < left <= NOISE_LAST_SEC:
+            why = noise_refusal(positions, strategies, orders, saved, price, price_age)
+            if why is None and (now - off["since"] < STRANDED_SEC or off["looks"] < 2):
+                why = "NOISE was still running a moment ago"
+            if why is None and (state.get("noisesold|" + key) or {}).get("n", 0) >= NOISE_TRIES:
+                why = "a sale was sent and NinjaTrader did not fill it"
+            if why is None:
+                return [("noise_close", p)], keep
+            off["why"] = why
+        why = (off.get("why") or "the sale did not go through in the last minute") if after and (
+            orders is None or has_working_stop(p, orders, price)) else None
+    if why and after and "noisekept|" + key not in keep:
         keep["noisekept|" + key] = {"at": now}
-        why = off.get("why") or "the sale did not go through in the last minute"
         return [("push", f"NT paper {DEMO}: NOISE's trade stays open over the close",
-                 f"NOISE is not running and its {str(p.get('side')).lower()} {p.get('qty')} {root_of(p.get('instrument'))} "
-                 f"@ {p.get('avg_price')} was not sold: {why}. Its stop works only while NinjaTrader runs. "
+                 f"{str(p.get('side')).lower()} {p.get('qty')} {root_of(p.get('instrument'))} @ {p.get('avg_price')} "
+                 f"was not sold: {why}. A stop works only while NinjaTrader runs. "
                  f"Close it by hand if you do not want to hold it.")], keep
     return [], keep
 
 
-def _tell(title, text):
-    print(f"PUSH {title} - {text}")
+def noise_keep(state, now):
+    """The count of sales and the note already sent, for twelve hours."""
+    return {k: v for k, v in state.items() if k.startswith(("noisesold|", "noisekept|", "noiseerr|")) and now - v.get("at", 0) < 43200}
+
+
+def _phone_env():
+    """The poller is started without a phone topic in its environment (found 2026-12-29: until then no note of this guard
+    reached the phone, only the inbox). The topic lies in secrets\\ntfy.env; nt_readiness reads it and never prints it."""
+    try:
+        from tools.nt_readiness import _load_ntfy_env
+        _load_ntfy_env()
+    except Exception as e:
+        print(f"push failed: no phone settings ({type(e).__name__})")
+
+
+def _phone(title, text):
+    """One phone note. A note that did not go out is a line in the poller's log, never silence."""
+    _phone_env()
     try:
         from api import ntfy_push
-        ntfy_push.push(text, title=title, priority="high")
+        if ntfy_push.push(text, title=title, priority="high") is False:
+            print(f"push failed: {title}")
     except Exception as e:
         print(f"push failed: {e}")
 
 
-def send_noise_close(p, new, now):
-    """Looks at everything once more, counts, sells, looks again. The bridge sells first and takes the stop away only after
-    the fill, then closes a trade that turned round in between (EdgeLogBridge.cs, Flatten)."""
+def _tell(title, text):
+    """Phone and inbox."""
+    print(f"PUSH {title} - {text}")
+    _phone(title, text)
+    line = f"{title}: {text}".translate({ord(c): "'" if c == '"' else " " for c in '"%&|<>^\r\n'})
+    os.system(f'"{sys.executable}" "{os.path.join(ROOT, "tools", "chat_inbox.py")}" post --from NT-CONNPOLL PAPER-NT8 "{line}"')
+
+
+def _strategies():
+    """The bridge's list of running strategies, or None when the answer holds no list."""
+    rows = _get("/strategies").get("strategies")
+    return rows if isinstance(rows, list) else None
+
+
+def noise_row_runs():
+    """A second witness: the row in the Strategies tab. True only when it can be read and says NOISE is not off; the list above
+    can miss a strategy when the bridge stumbles over it. The row itself is often unreadable, that says nothing."""
     try:
-        positions, strategies = _get("/positions").get("positions") or [], _get("/strategies").get("strategies") or []
-        price, age = last_price()
-        why = noise_refusal(positions, strategies, read_orders(_get("/orders")), read_noise_state(), price, age)
+        d = _get(f"/strategy/params?name={NOISE}")
+    except Exception:
+        return False
+    return d.get("account") == DEMO and str(d.get("state")) in ("Realtime", "Transition", "Historical", "DataLoaded", "Active")
+
+
+def send_noise_close(p, new, now):
+    """Counts, looks at everything once more, sells, looks again. The bridge sells first and takes the stop away only after
+    the fill, then closes a trade that turned round in between (EdgeLogBridge.cs, Flatten)."""
+    k, was = "noisesold|" + key_of(p), dict(new.get("noisesold|" + key_of(p)) or {})
+    new[k] = {"n": was.get("n", 0) + 1, "at": now}
+    if not _save(new):                          # not on disk = no limit
+        print("  -> not sent: the count of tries could not be saved")
+        return
+    try:
+        orders, saved, (price, age) = read_orders(_get("/orders")), read_noise_state(), last_price()
+        positions = _get("/positions").get("positions") or []
+        runs = noise_row_runs()
+        why = noise_refusal(positions, _strategies(), orders, saved, price, age)       # the strategies last: they can come back
+        if why is None and runs:
+            why = "NOISE is running or starting again"
         if why is None and key_of(p) not in [key_of(q) for q in positions if q.get("account") == DEMO]:
             why = "the trade changed in this second"
+        left = _to_close(dt.datetime.now(PHX))
+        if why is None and (left is None or not NOISE_LEAST_SEC <= left <= NOISE_LAST_SEC):
+            why = "the last minute is over"
     except Exception as e:
         why = f"the second look failed ({type(e).__name__})"
     if why:
         print(f"  -> not sent: {why}")
-        return
-    k = "noisesold|" + key_of(p)
-    new[k] = {"n": (new.get(k) or {}).get("n", 0) + 1, "at": now}
-    if not _save(new):                          # not on disk = no limit
-        print("  -> not sent: the count of tries could not be saved")
+        if was:
+            new[k] = was
+        else:
+            new.pop(k)
+        if "noiseoff|" + key_of(p) in new:
+            new["noiseoff|" + key_of(p)]["why"] = why
         return
     what = f"{str(p.get('side')).lower()} {p.get('qty')} {root_of(p.get('instrument'))} @ {p.get('avg_price')}"
     try:
@@ -537,26 +600,25 @@ def send_noise_close(p, new, now):
     except Exception as e:                      # it may still fill: a second sale could turn the trade round
         new[k]["n"] = NOISE_TRIES
         _tell(f"NT paper {DEMO}: sale of NOISE's trade UNCLEAR", f"{what}: the bridge gave no answer ({type(e).__name__}). "
-              f"The guard sends no other sale. Look in NinjaTrader.")
+              f"This rule sends no other sale. Look in NinjaTrader.")
         return
     print(f"  -> {res}")
-    if plain_refusal(res):
-        return                                  # its stop is still there; one more try, then the note
     try:
         left = [q for q in _get("/positions").get("positions") or [] if q.get("account") == DEMO and q.get("qty")]
-        orders = read_orders(_get("/orders"))
-        rest = orders is None or [o for o in orders if o.get("account") == DEMO and o.get("instrument") == p.get("instrument")]
-        back = noise_rows(_get("/strategies").get("strategies"))
+        orders, back = read_orders(_get("/orders")), noise_rows(_strategies())
+        rest = None if orders is None else [o for o in orders if o.get("account") == DEMO and o.get("instrument") == p.get("instrument")]
     except Exception:
-        left = rest = back = True
-    if res.get("ok") and not left and not rest and not back:
+        left = rest = back = None
+    seen = left is not None and rest is not None
+    if seen and res.get("ok") and not left and not rest and not back:
         _tell(f"NT paper {DEMO}: NOISE's trade SOLD at the close", f"{what}. NOISE was not running, so the guard sold it in "
               f"the last minute. The account is flat.")
         return
-    new[k]["n"] = NOISE_TRIES                   # half sold, turned round, or not to be seen: a person, no second sale
-    _tell(f"NT paper {DEMO}: sale of NOISE's trade - LOOK", f"{what}: " + (
-        "NOISE came back during the sale. " if back and back is not True else "") +
-        f"the account is not surely flat. Bridge said: {res}. The guard sends no other sale.")
+    if seen and ended_refusal(res) and [key_of(q) for q in left] == [key_of(p)] and len(rest) == 1 and has_working_stop(p, rest) and not back:
+        return                                  # refused for good, trade and stop as before: one more try, then the note
+    new[k]["n"] = NOISE_TRIES                   # half sold, turned round, still on its way, or not to be seen: a person
+    _tell(f"NT paper {DEMO}: sale of NOISE's trade - LOOK", f"{what}: " + ("NOISE came back during the sale. " if back else "") +
+          f"the account is not surely flat. Bridge said: {res}. This rule sends no other sale.")
 
 
 # NO-TICK ALERT (11-19): every NT price stopped at 12:58:20 MST after a Simulation reconnect storm
@@ -646,10 +708,17 @@ def plain_refusal(res):
     return bool(res.get("rejected")) and not res.get("filled") and not res.get("error") and "PARTIAL" not in text and "flipped" not in text
 
 
+def ended_refusal(res):
+    """Refused, and the order is over: "Rejected" or "Cancelled". An order that is still Working or CancelPending can fill later."""
+    said = res.get("rejected") or []
+    return plain_refusal(res) and all(re.search(r": close (Rejected|Cancelled)\b", str(x)) for x in said)
+
+
 def run_once(whatif=False):
     try:
         positions = _get("/positions").get("positions") or []
-        strategies = _get("/strategies").get("strategies") or []
+        listed = _strategies()
+        strategies = listed or []
     except Exception as e:
         print(f"bridge not answering ({type(e).__name__}) - nothing to do")
         return 0
@@ -678,22 +747,24 @@ def run_once(whatif=False):
     if push:
         acts.append(("push",) + push)
     try:
-        more, keep = noise_close(positions, strategies, orders, read_noise_state(), price, age, now_mst, state, now)
-    except Exception as e:                      # this rule may never cost the one above
-        print(f"NOISE close check failed: {type(e).__name__}: {e}")
-        more, keep = [], {}
+        more, keep = noise_close(positions, listed, orders, read_noise_state(), price, age, now_mst, state, now)
+    except Exception as e:                      # this rule may never cost the one above, nor lose its count
+        print(f"  -> NOISE close check failed: {type(e).__name__}: {e}")
+        more, keep = [], noise_keep(state, now)
+        if "noiseerr|" not in keep:
+            keep["noiseerr|"] = {"at": now}
+            more = [("push", f"NT paper {DEMO}: the check of NOISE at the close is broken",
+                     f"{type(e).__name__}. NOISE's trade is not sold by the guard if NOISE is down at the close. Tell MANAGER.")]
     new.update(keep)
-    if not any(a[0] == "flatten" for a in acts):    # one close a pass
+    if any(a[0] == "noise_close" for a in more):    # one close a pass; the minute is short: before the notes
+        acts = acts if any(a[0] == "flatten" for a in acts) else more + acts
+    else:
         acts += more
     for a in acts:
         if a[0] == "push":
             print(f"PUSH {a[1]} - {a[2]}")
             if not whatif:
-                try:
-                    from api import ntfy_push
-                    ntfy_push.push(a[2], title=a[1], priority="high")
-                except Exception as e:
-                    print(f"push failed: {e}")
+                _phone(a[1], a[2])
                 os.system(f'"{sys.executable}" "{os.path.join(ROOT, "tools", "chat_inbox.py")}" post '
                           f'--from NT-CONNPOLL PAPER-NT8 "{a[1]}: {a[2]}"')
         elif a[0] == "noise_close":
@@ -723,23 +794,14 @@ def run_once(whatif=False):
                             continue             # an answer of another kind is told once per trade
                         for v in told:
                             v["odd"] = True
-                    try:
-                        from api import ntfy_push
-                        ntfy_push.push(f"{a[1]}. NOT flat. rejected={res.get('rejected')} "
-                                       f"not_flat_after={res.get('not_flat_after')} error={res.get('error')}",
-                                       title=f"NT paper {DEMO}: flatten FAILED - needs a person", priority="high")
-                    except Exception:
-                        pass
+                    _phone(f"NT paper {DEMO}: flatten FAILED - needs a person",
+                           f"{a[1]}. NOT flat. rejected={res.get('rejected')} "
+                           f"not_flat_after={res.get('not_flat_after')} error={res.get('error')}")
                     continue
                 for k, v in new.items():
                     if k.startswith("tries|") and now in (v.get("times") or []):
                         v["ok"] = True
-                try:
-                    from api import ntfy_push
-                    ntfy_push.push(f"{a[1]}. Bridge said: {res}", title="NT demo: stranded trade - flatten SENT",
-                                   priority="high")
-                except Exception:
-                    pass
+                _phone("NT demo: stranded trade - flatten SENT", f"{a[1]}. Bridge said: {res}")
     if not whatif:
         _save(new)
     return 0

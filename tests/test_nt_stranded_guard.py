@@ -3,10 +3,21 @@ import datetime as dt
 import os
 import sys
 
+import pytest
+
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
 import nt_stranded_guard as G   # noqa: E402
 
 PHX = G.PHX
+
+
+@pytest.fixture(autouse=True)
+def _no_real_phone(monkeypatch):
+    monkeypatch.setattr(G, "_phone_env", lambda: None)
+    monkeypatch.delenv("NTFY_TOPIC", raising=False)
+    monkeypatch.setattr(G, "LOCAL_SIM", True)                           # conftest.py names the old demo account
+
+
 NOISE_POS = {"account": "DEMO7240108", "instrument": "MNQ 12-26", "side": "Long", "qty": 11, "avg_price": 28676}
 ENGUQ_POS = {"account": "DEMO7240108", "instrument": "NQ 12-26", "side": "Long", "qty": 1, "avg_price": 28750.5}
 ENGUQ_RT = {"account": "DEMO7240108", "name": "EdgeLogENGUQ1m", "state": "Realtime", "position": "Long 1"}
@@ -623,20 +634,26 @@ def test_any_doubt_sells_nothing_and_says_so_once():
                      (dict(saved=dict(SAVED, instrument="MNQ 12-26")), "does not match"), (dict(saved=dict(SAVED, qty="x")), "does not match"),
                      (dict(orders=None), "orders cannot be read"),
                      (dict(orders=(NS, dict(NS, instrument="NQ 03-27", action="Buy", type="Limit"))), "another order"),
+                     (dict(orders=(NS, dict(NS, type="Market", stop=0))), "another order"),          # our own sale, still on its way
+                     (dict(strat=lambda t: None), "cannot be read"),
                      (dict(price=None, age=None), "no fresh price"), (dict(age=600), "no fresh price")):     # 2026-11-19
         sold, notes = _last(**kw)
         assert sold == [] and len(notes) == 1 and word in notes[0][3], (kw, notes)
-        assert notes[0][0] == 40                                        # in the last 30 seconds, not before: it may still clear up
+        assert notes[0][0] == 60                                        # after the close, not before: it may still clear up
     assert _last(pos=(real,)) == ([], []) and _last(pos=(NQP,)) == ([], []) and _last(pos=()) == ([], [])
     assert _last(orders=()) == ([], [])                                 # no stop: the other rule closes it
 
 
 def test_noise_that_runs_or_starts_again_is_never_sold_under():
     for state in ("Realtime", "Transition", "Historical", "DataLoaded", "Configure"):
-        assert _last(strat=(dict(RUNS, state=state),)) == ([], [])
+        sold, notes = _last(strat=(dict(RUNS, state=state),))
+        assert sold == [] and [n[0] for n in notes] == [80] and "did not sell it" in notes[0][3]     # still open 20 s after the close
     # one poll without NOISE is not "down"; off since 15:58:40 it is after 40 s
     assert _last(strat=lambda t: () if t == 20 else (RUNS,))[0] == []
     assert _last(strat=lambda t: (RUNS,) if t < -20 else ())[0] == [20, 40]
+    assert _last(strat=lambda t: (RUNS,) if t < -20 else (), pos=lambda t: (NP,) if t < 40 else ())[1] == []      # no early note
+    # an unreadable list neither proves that NOISE is off nor forgets that it was
+    assert _last(strat=lambda t: None if t < 40 else (), start=0)[0] == [] and _last(strat=lambda t: None if t == 20 else ())[0] == [0, 40]
     assert _last(start=0)[0] == [40]                                    # the guard itself has just started
 
 
@@ -647,6 +664,7 @@ def _send(monkeypatch, tmp_path, get, post):
     monkeypatch.setattr(G, "last_price", lambda *a, **k: (27200.0, 5))
     monkeypatch.setattr(G, "_tell", lambda title, text: told.append(title))
     monkeypatch.setattr(G, "_get", lambda path: get(path, len(sent)))
+    monkeypatch.setattr(G, "_to_close", lambda m: 30.0)
     def p(path):
         sent.append(path)
         return post()
@@ -654,9 +672,11 @@ def _send(monkeypatch, tmp_path, get, post):
     return told, sent
 
 
-def _bridge(pos=(NP,), after=(), strat=(), strat_after=(), orders=(NS,), orders_after=()):
+def _bridge(pos=(NP,), after=(), strat=(), strat_after=(), orders=(NS,), orders_after=(), row="Configure"):
     def get(path, n):
-        return {"/positions": {"positions": list(after if n else pos)}, "/strategies": {"strategies": list(strat_after if n else strat)},
+        now = strat_after if n else strat
+        return {"/positions": {"positions": list(after if n else pos)}, "/strategies": {} if now is None else {"strategies": list(now)},
+                "/strategy/params?name=EdgeLogNOISE": {"account": G.DEMO, "state": row},
                 "/orders": {"orders": list(orders_after if n else orders)}}[path]
     return get
 
@@ -669,7 +689,8 @@ def test_the_sender_looks_again_counts_first_and_checks_the_result(monkeypatch, 
     G.send_noise_close(NP, st, 5.0)
     assert sent == [f"/flatten?account={G.DEMO}"] and st[k]["n"] == 1 and G._load()[k]["n"] == 1 and "SOLD" in told[0]
     # the watchdog hands the trade back between the two looks; ENGU-Q buys between them; the trade is another one now
-    for kw in (dict(strat=(dict(RUNS, state="Transition"),)), dict(pos=(NP, NQP)), dict(pos=(dict(NP, qty=2),)), dict(pos=())):
+    for kw in (dict(strat=(dict(RUNS, state="Transition"),)), dict(pos=(NP, NQP)), dict(pos=(dict(NP, qty=2),)), dict(pos=()),
+               dict(strat=None), dict(row="Realtime")):
         told, sent = _send(monkeypatch, tmp_path, _bridge(**kw), ok)
         st = {}
         G.send_noise_close(NP, st, 5.0)
@@ -682,6 +703,57 @@ def test_the_sender_looks_again_counts_first_and_checks_the_result(monkeypatch, 
         assert len(sent) == 1 and "LOOK" in told[0] and st[k]["n"] == G.NOISE_TRIES
 
 
+def test_a_slow_pass_sells_nothing_after_the_close(monkeypatch, tmp_path):
+    for left, want in ((59.0, 1), (2.0, 1), (1.0, 0), (-3.0, 0), (61.0, 0), (None, 0)):
+        told, sent = _send(monkeypatch, tmp_path, _bridge(), lambda: {"ok": True, "filled": ["MNQ 03-27"]})
+        monkeypatch.setattr(G, "_to_close", lambda m: left)
+        G.send_noise_close(NP, {}, 5.0)
+        assert len(sent) == want, left
+
+
+def test_a_sale_that_is_still_on_its_way_is_never_followed_by_a_second(monkeypatch, tmp_path):
+    k = "noisesold|" + G.key_of(NP)
+    for state, after, n, look in (("CancelPending", (NP,), 2, 1), ("Working", (NP,), 2, 1), ("Submitted", (NP,), 2, 1),
+                                  ("Rejected", (), 2, 1),               # "refused", yet the trade is gone: its stop is an open order now
+                                  ("Cancelled", (NP,), 1, 0), ("Rejected", (NP,), 1, 0)):
+        res = {"ok": False, "flattened": 0, "filled": [], "rejected": [f"MNQ 03-27: close {state} - stop kept"], "not_flat_after": []}
+        told, sent = _send(monkeypatch, tmp_path, _bridge(after=after, orders_after=(NS,)), lambda: res)
+        st = {}
+        G.send_noise_close(NP, st, 5.0)
+        assert len(sent) == 1 and st[k]["n"] == n and len([t for t in told if "LOOK" in t]) == look, state
+
+
+def test_a_note_goes_to_phone_and_inbox_and_a_failed_one_is_a_log_line(monkeypatch, capsys):
+    import types
+    import api
+    for back, want in ((True, 0), (False, 1)):
+        got, posts = [], []
+        fake = types.SimpleNamespace(push=lambda text, title="", priority="": got.append(title) or back)
+        monkeypatch.setitem(sys.modules, "api.ntfy_push", fake)
+        monkeypatch.setattr(api, "ntfy_push", fake, raising=False)
+        monkeypatch.setattr(G.os, "system", lambda c: posts.append(c) or 0)
+        capsys.readouterr()
+        G._tell("title", 'said "x" & 5%')
+        out = capsys.readouterr().out
+        assert got == ["title"] and len(posts) == 1 and "PAPER-NT8" in posts[0] and "&" not in posts[0] and "%" not in posts[0]
+        assert out.startswith("PUSH title") and len([ln for ln in out.splitlines() if ln.startswith("push failed")]) == want
+
+
+def test_a_broken_check_keeps_its_count_and_says_so_once(monkeypatch, tmp_path):
+    told, sent = _send(monkeypatch, tmp_path, _bridge(), lambda: {"ok": True})
+    k, notes = "noisesold|" + G.key_of(NP), []
+    monkeypatch.setattr(G, "save_snapshot", lambda *a, **kw: None)
+    monkeypatch.setattr(G, "_phone", lambda title, text: notes.append(title))
+    monkeypatch.setattr(G.os, "system", lambda c: 0)
+    def broken(*a):
+        raise KeyError("x")
+    monkeypatch.setattr(G, "noise_close", broken)
+    G._save({k: {"n": 2, "at": G.time.time()}})
+    G.run_once()
+    G.run_once()
+    assert G._load()[k]["n"] == 2 and sent == [] and len([t for t in notes if "is broken" in t]) == 1
+
+
 def test_a_refused_sale_gets_one_more_and_an_unclear_one_none(monkeypatch, tmp_path):
     k = "noisesold|" + G.key_of(NP)
     no = lambda: {"ok": False, "flattened": 0, "filled": [], "rejected": ["MNQ 03-27: close Rejected - stop kept"], "not_flat_after": []}
@@ -692,8 +764,11 @@ def test_a_refused_sale_gets_one_more_and_an_unclear_one_none(monkeypatch, tmp_p
     monkeypatch.setattr(G, "_get", lambda path: _bridge()(path, 0))
     G.send_noise_close(NP, st, 25.0)
     assert st[k]["n"] == 2 and len(sent) == 2
+    monkeypatch.undo()
+    monkeypatch.setattr(G, "LOCAL_SIM", True)
+    monkeypatch.setattr(G, "_phone_env", lambda: None)
     sold, notes = _last(state=st)
-    assert sold == [] and len(notes) == 1 and "filled none" in notes[0][3]
+    assert sold == [] and len(notes) == 1 and "did not fill it" in notes[0][3]
     def gone():
         raise TimeoutError()
     told, sent = _send(monkeypatch, tmp_path, _bridge(), gone)
@@ -711,22 +786,47 @@ def test_a_refused_sale_gets_one_more_and_an_unclear_one_none(monkeypatch, tmp_p
     assert sent == []
 
 
-def test_a_whole_pass_sells_once_and_never_beside_the_other_rule(monkeypatch, tmp_path):
+def test_whole_passes_through_the_last_minutes(monkeypatch, tmp_path):
+    """run_once every 20 s from 15:55 to 16:04 with a stand-in bridge that keeps an account. Who sells, when, how often."""
     import types
-    clock = types.SimpleNamespace(now=lambda tz=None: LAST.replace(second=30, tzinfo=PHX))
-    for orders, want in (((NS,), 1), ((), 1)):                          # with its stop: this rule; without: the old one. Never both
-        told, sent = _send(monkeypatch, tmp_path, _bridge(orders=orders), lambda: {"ok": True, "filled": ["MNQ 03-27"]})
-        now = G.time.time()
-        key = G.key_of(NP)
-        monkeypatch.setattr(G, "_load", lambda: {key: {"first": now - 100, "pushed": True},
-                                                 "noiseoff|" + key: {"since": now - 100, "last": now - 20, "looks": 5}})
-        monkeypatch.setattr(G, "save_snapshot", lambda *a, **k: None)
-        monkeypatch.setattr(G, "dt", types.SimpleNamespace(datetime=clock, timedelta=dt.timedelta))
-        monkeypatch.setitem(sys.modules, "api.ntfy_push", types.SimpleNamespace(push=lambda *a, **k: None))
-        import api
-        monkeypatch.setattr(api, "ntfy_push", sys.modules["api.ntfy_push"], raising=False)
-        monkeypatch.setattr(G.os, "system", lambda c: 0)
-        G.run_once(whatif=True)
-        assert sent == []
-        G.run_once()
-        assert len(sent) == want
+    monkeypatch.setattr(G, "save_snapshot", lambda *a, **k: None)
+    monkeypatch.setattr(G, "last_price", lambda *a, **k: (27200.0, 5))
+    monkeypatch.setattr(G, "read_noise_state", lambda path=None: SAVED)
+    monkeypatch.setattr(G.os, "system", lambda c: 0)
+
+    def run(orders=(NS,), fills=True, pos=(NP,)):
+        acc = {"pos": list(pos), "orders": list(orders)}
+        sales, notes, clock = [], [], {"t": 0}
+        def get(path):
+            if path.startswith("/strategy/params"):
+                raise OSError("row not readable")
+            return {"/positions": {"positions": list(acc["pos"])}, "/orders": {"orders": list(acc["orders"])}, "/strategies": {"strategies": []}}[path]
+        def post(path):
+            sales.append(clock["t"])
+            if not fills:
+                return {"ok": False, "filled": [], "rejected": ["MNQ 03-27: close Rejected - stop kept"], "not_flat_after": []}
+            acc.update(pos=[], orders=[])
+            return {"ok": True, "filled": ["MNQ 03-27"], "rejected": [], "not_flat_after": []}
+        at = lambda tz=None: (dt.datetime(2026, 12, 30, 13, 55) + dt.timedelta(seconds=clock["t"])).replace(tzinfo=PHX)
+        monkeypatch.setattr(G, "STATE", str(tmp_path / f"s{G.time.perf_counter_ns()}.json"))
+        monkeypatch.setattr(G, "_get", get)
+        monkeypatch.setattr(G, "_post", post)
+        monkeypatch.setattr(G, "_phone", lambda title, text: notes.append((clock["t"], title)))
+        monkeypatch.setattr(G, "dt", types.SimpleNamespace(datetime=types.SimpleNamespace(now=at), timedelta=dt.timedelta))
+        monkeypatch.setattr(G, "time", types.SimpleNamespace(time=lambda: 5000.0 + clock["t"]))
+        for t in range(5, 540, 20):
+            clock["t"] = t
+            G.run_once()
+        return sales, notes
+
+    real_time = G.time
+    sales, notes = run()                                                # its stop works: 15:59:05, once, and it is told
+    assert sales == [245] and len([n for n in notes if "SOLD" in n[1]]) == 1 and not [n for n in notes if "stays open" in n[1]]
+    monkeypatch.setattr(G, "time", real_time)
+    sales, notes = run(fills=False)                                     # refused: two tries, then one note after the close
+    assert sales == [245, 265] and [n[0] for n in notes if "stays open" in n[1]] == [305]
+    monkeypatch.setattr(G, "time", real_time)
+    assert run(orders=())[0] == [5]                                     # no stop: the older rule at 15:55, and only that one
+    monkeypatch.setattr(G, "time", real_time)
+    sales, notes = run(pos=(NP, NQP))                                   # ENGU-Q's trade beside it: nothing is sold
+    assert sales == [] and len([n for n in notes if "stays open" in n[1]]) == 1
