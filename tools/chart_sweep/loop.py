@@ -2,6 +2,7 @@
 KIND = charts (board 435) | explore (436) | tabs (437: LEDGER, both PAPER pages, RESULTS, LEADERBOARD, and once a day the names pass). Exit 0 = the round ended, 10 = the goal is reached, 3 = stopped, 4 = could not run.
 Every flag goes to settings 'copy_to' within half a minute. Charts: up to 3 browsers, the 2nd and 3rd only while the PC has room; EXPLORE one. No backtest, no order; of the repo only price files and the list of runs are read."""
 import glob,json,os,random,re,shutil,subprocess,sys,time,urllib.request
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import accts,room
 KIND=sys.argv[1];S=json.load(open(sys.argv[2],encoding='utf-8'));C=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))).replace('\\','/');W=S['work'];K=W+'/'+KIND;OUT=S['copy_to']+'/'+KIND;REPO=S['repo'];PACK=S['pack'];GOAL=S.get('goal',10)
 COMMIT=open(C+'/COMMIT.txt').read().strip();VER=re.search(r"^const VERSION='([^']*)'",open(C+'/index.html',encoding='utf-8').read(),re.M)[1];stop=lambda:os.path.exists(W+'/STOP') or os.path.exists(W+'/STOP_'+KIND)
 LOW=subprocess.BELOW_NORMAL_PRIORITY_CLASS|subprocess.CREATE_NO_WINDOW;PY=[sys.executable,'-X','utf8','-u']
@@ -67,6 +68,12 @@ def explore(d,k):
     RD=W+'/records.db'
     if not os.path.exists(RD):
         import zipfile;zipfile.ZipFile(PACK+'/records.zip').extractall(W+'/unz');os.replace(W+'/unz/records.db',RD)
+        os.path.exists(W+'/records_clean') and os.remove(W+'/records_clean')
+    MK=W+'/records_clean'   # one copy for EXPLORE and the other tabs, cleaned once
+    if not os.path.exists(MK):
+        a,b=accts.clean(RD);say('account numbers in the copy of the records replaced in %d records, left in %d'%(a,b))
+        if b:raise RuntimeError('account numbers are still in the copy of the records')
+        open(MK,'w').write('x')
     U='http://127.0.0.1:%d'%PORT;v=subprocess.Popen([sys.executable,C+'/tools/fs_mirror_server.py','--port',str(PORT)],env=dict(env,EDGELOG_FS_MIRROR_DB=RD,EDGELOG_CHART_READY='0'),cwd=C,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,creationflags=LOW)
     try:
         for _ in range(90):
@@ -75,7 +82,7 @@ def explore(d,k):
         else:raise RuntimeError('the server of the records did not start')
         for q in Q:
             for go in(1,2):
-                if stop():return
+                if stop() or not room.wait(stop,say):return
                 rc=watch(PY+[C+'/tools/chart_sweep/'+PRG+'.py','--part',q,'--seed',str(S['seed']*1000+k),'--repo',C,'--store',U,'--out',d+'/_'+q+'.tmp','--see',d+'/see'],d,seen,W,290)
                 if rc in(0,1):break
                 say('%s %s: no result (%s), try %d'%(os.path.basename(d),q,rc,go))
@@ -115,6 +122,7 @@ def main():
     import psutil
     free=shutil.disk_usage(W).free/2**30
     if free<S.get('disk_gb',2):say('only %.1f GB free on the disk'%free);return 4
+    if not room.ok():say('no round begins: '+room.say());time.sleep(120);return 0
     if psutil.virtual_memory().available<3*2**30:say('waits for memory');time.sleep(120);return 0
     for q in rounds():
         if not state(q).get('end'):put(q,end='CUT OFF')   # stopped in the middle: counts neither way

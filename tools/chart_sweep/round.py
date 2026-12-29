@@ -2,7 +2,7 @@
 what is left) and starts and ends its own page server. A part that runs out of time runs again as two halves. Safe to start again: finished parts stay.
   python -X utf8 round.py --cfg pass1.json --out r1 [--workers 3]"""
 import sys,os,json,time,subprocess,argparse,threading,psutil
-HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE);import parts as PT
+HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE);import parts as PT,room
 a=argparse.ArgumentParser();a.add_argument('--cfg');a.add_argument('--out');a.add_argument('--workers',type=int,default=3);a.add_argument('--shared',default='C:/Users/xride/OneDrive/Desktop/EDGE-LOG');a.add_argument('--runner',default='C:/EdgeLog/manager/night/one_chrome.py');a.add_argument('--until',type=float,default=0);a.add_argument('--stop',default='');a.add_argument('--faults',default='');a.add_argument('--seed',type=int,default=0);a.add_argument('--only',default='');a.add_argument('--skip',default='');a=a.parse_args()
 WT=os.path.dirname(HERE);out=os.path.join(HERE,a.out);tmp=os.path.join(out,'_run');os.makedirs(tmp,exist_ok=True);pf=os.path.join(out,'plan.json')
 FINE=12 if json.load(open(os.path.join(HERE,a.cfg))).get('tf')=='10s' else 4   # 10 second bars: the studies in 12 pieces from the start (29 December: 9 of 13 pieces ran into the time limit and began again, 31 minutes)
@@ -31,7 +31,7 @@ def halves(n,o,d):
 def work(i=0):
     while not stop():
         # a part mostly waits for the page to settle, so several run beside each other; the 2nd and 3rd only begin a part while the PC has room
-        while i and not stop() and (psutil.cpu_percent(3)>65 or psutil.virtual_memory().available<(3+i)*2**30):
+        while i and not stop() and (psutil.cpu_percent(3)>65 or psutil.virtual_memory().available<(3+i)*2**30 or not room.ok()):
             with LK:
                 if not any(n not in busy and n not in gone and not os.path.exists(os.path.join(out,n+'.json')) for n,_ in Q) and not busy:return
             time.sleep(7)
