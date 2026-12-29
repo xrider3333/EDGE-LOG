@@ -164,11 +164,45 @@ def fmt_inventory(inv):
     return "\n".join("  %-10s pid %d" % (r["role"], r["pid"]) for r in inv)
 
 
+# TWO STARTS AT SIGN-IN (board 417, 2026-12-29). The premarket task (tools/premarket_ensure.py) found no runner at
+# 06:56:38 and started one; the Startup entry EdgeLogRunner.vbs came at 06:58:14 and killed it to start another.
+# A plain start within AGAIN_SEC of the last one does nothing while that primary lives or is still coming up.
+# A restart on purpose is never held back: run_keep() sets NOW_ENV, and api/fs_heal.py passes a keep list.
+START_NOTE = os.path.join(os.path.dirname(LOG_PATH), "fleet_start.txt")
+AGAIN_SEC, STARTING_SEC = 300.0, 30.0
+NOW_ENV = "EDGELOG_RESTART_NOW"
+
+
+def recent_start():
+    """Seconds since the last start through the bat, or None when it is over AGAIN_SEC ago or unknown."""
+    try:
+        with open(START_NOTE, encoding="utf-8") as f:
+            ago = time.time() - float(f.read().strip())
+    except (OSError, ValueError):
+        return None
+    return ago if 0 <= ago < AGAIN_SEC else None
+
+
+def note_start():
+    try:
+        with open(START_NOTE, "w", encoding="utf-8") as f:
+            f.write("%.0f" % time.time())
+    except OSError:
+        pass
+
+
 # ── entry points ───────────────────────────────────────────────────────────────────
 def run_helper(keep, n_workers):
     """The step the bat calls: kill everything not kept, relaunch the workers not kept.
     Exit 3 tells the bat the primary is kept and it must NOT launch another one."""
     inv = classify(live_rows())
+    first = recent_start()
+    if first is not None and not keep and not os.environ.get(NOW_ENV) and (
+            first < STARTING_SEC or any(r["role"] == "primary" for r in inv)):
+        log("helper: second start %.0f s after the first one - nothing done (a restart on purpose: "
+            "tools/fleet_restart.py --keep)" % first)
+        return 3
+    note_start()
     p = plan(inv, keep, n_workers)
     log("helper: keep=%s  running before:\n%s" % (sorted(keep) or "-", fmt_inventory(inv)))
     for pid in p["kill"]:
@@ -190,6 +224,7 @@ def run_keep(keep):
     """User-facing: hand the keep list to the detached launcher and return."""
     env = dict(os.environ)
     env["EDGELOG_KEEP"] = ",".join(sorted(keep))
+    env[NOW_ENV] = "1"                       # asked for: never "the second start within five minutes"
     log("restart requested keep=%s via %s" % (sorted(keep) or "-", HIDDEN_VBS))
     subprocess.Popen(["wscript", HIDDEN_VBS], env=env, close_fds=True)
     return 0

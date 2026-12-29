@@ -33,6 +33,13 @@ def _rows():
     return rows
 
 
+@pytest.fixture(autouse=True)
+def _own_start_note(tmp_path, monkeypatch):
+    """Never the real C:/EdgeLog/fleet_start.txt."""
+    monkeypatch.setattr(fr, "START_NOTE", str(tmp_path / "fleet_start.txt"))
+    monkeypatch.delenv(fr.NOW_ENV, raising=False)
+
+
 def test_classify_roles_come_from_the_parent_wrapper():
     inv = fr.classify(_rows())
     roles = {r["pid"]: r["role"] for r in inv}
@@ -120,3 +127,48 @@ def test_main_helper_reads_env(monkeypatch):
     monkeypatch.setattr(fr, "run_helper", lambda keep, n: seen.update(keep=keep, n=n) or 0)
     assert fr.main(["--helper"]) == 0
     assert seen == {"keep": {"2", "primary"}, "n": 4}
+
+
+# -- board 417: the premarket task and the sign-in entry each start the runner, 96 s apart ----------------
+def _start(monkeypatch, rows, ago, keep=(), now=False):
+    """One start through the bat, `ago` seconds after the last one (None = no note). Returns (exit, killed)."""
+    killed = []
+    monkeypatch.setattr(fr, "live_rows", lambda: rows)
+    monkeypatch.setattr(fr, "kill_pid", lambda pid: killed.append(pid) or True)
+    monkeypatch.setattr(fr, "launch_worker", lambda n: None)
+    monkeypatch.setattr(fr.time, "sleep", lambda s: None)
+    monkeypatch.setattr(fr, "LOG_PATH", os.devnull)
+    monkeypatch.delenv(fr.NOW_ENV, raising=False)
+    if now:
+        monkeypatch.setenv(fr.NOW_ENV, "1")
+    if ago is None:
+        if os.path.exists(fr.START_NOTE):
+            os.remove(fr.START_NOTE)
+    else:
+        with open(fr.START_NOTE, "w", encoding="utf-8") as f:
+            f.write(str(fr.time.time() - ago))
+    return fr.run_helper(set(keep), 0), killed
+
+
+def test_a_second_start_within_five_minutes_leaves_the_first_alone(monkeypatch):
+    assert _start(monkeypatch, _rows(), 96) == (3, [])
+    assert _start(monkeypatch, [], 5) == (3, [])             # the first one is still coming up
+    assert fr.recent_start() > 4                             # held back: the first start's time stays
+
+
+def test_a_start_that_is_needed_is_never_held_back(monkeypatch):
+    for rows, ago, kw in ((_rows(), None, {}), (_rows(), 301, {}), (_rows(), -50, {}),
+                          ([], 96, {}),                      # the first one died
+                          (_rows(), 96, {"now": True}),      # asked for (tools/fleet_restart.py --keep)
+                          (_rows(), 96, {"keep": {"2"}})):   # api/fs_heal.py replaces a hung primary
+        rc, killed = _start(monkeypatch, rows, ago, **kw)
+        assert rc == 0 and (101 in killed) == bool(rows), (ago, kw)
+        assert fr.recent_start() < 5                         # and it is the new first start
+
+
+def test_a_restart_on_purpose_says_so(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(fr, "LOG_PATH", os.devnull)
+    monkeypatch.setattr(fr.subprocess, "Popen", lambda *a, **k: seen.update(k["env"]))
+    fr.run_keep(set())
+    assert seen[fr.NOW_ENV] == "1"
