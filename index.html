@@ -3169,7 +3169,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='100.16';
+const VERSION='100.17';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3189,7 +3189,8 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'100.16',date:'2026-12-28',notes:['EXPLORE with ONE TABLE on: the notes of the studies stand behind one closed line, STUDY NOTES, below the table; a click opens them. Nothing is deleted. (board 416)']},
+const CHANGELOG=[{v:'100.17',date:'2026-12-29',notes:['EXPLORE: two new columns, RPLY and LEDG. RPLY = what a strategy makes on the prices of the days you pick, LEDG = what the ledger really made with it in the same days. Under SELECTORS, LEDGER P&L picks WEBULL or NINJATRADER and the first and last day. A row without results by day shows a dash. (board 425)']},
+{v:'100.16',date:'2026-12-28',notes:['EXPLORE with ONE TABLE on: the notes of the studies stand behind one closed line, STUDY NOTES, below the table; a click opens them. Nothing is deleted. (board 416)']},
 {v:'100.15',date:'2026-12-28',notes:['RUNBOARD, chart 1A FUNNEL: the ten strategy names stand below the chart, so every line can be seen. (board 423)','RUNBOARD: in the list on the right, score and verdict are always readable. They were cut off for some runs, for example #617 AV1. (board 402)']},
 {v:'100.14',date:'2026-12-28',notes:['EXPLORE: with a single stage ticked, a hand-typed row shows only the figures of that stage, no longer those of the whole test. The chart axes then follow the bulk of the dots; dots beyond stand at the edge. With all stages ticked nothing changes. (board 422)']},
 {v:'100.11',date:'2026-12-28',notes:['EXPLORE: two new stock tests have a real family name, STOCK NEWS and CLOSE REVERSAL, where they read ONE-OFF IDEA.']},
@@ -9360,6 +9361,35 @@ async function _fillLines(){const uid=(typeof currentUser!=='undefined'&&current
     window._flMap=m;window._flSt='ok';if(m.size)_augurRunsRedraw();
   }catch(e){if(window._flUid===uid){window._flSt='err';window._flAt=Date.now();}console.warn('[fill lines]',(e&&e.message)||e);}
   finally{try{if(db)db.close();}catch(e){}}}
+// LEDGER P&L (board 425): meta/ledger_pnl holds, for every row with dated results, the dollars of each day since the ledger began: nt = NinjaTrader size
+//   (1 contract), wb = Webull size (10 QQQ shares per unit). Written once a day from outside; read once per page, on EXPLORE only.
+window._lpD=null;window._lpSt='';window._lpAt=0;window._lpUid='';
+async function _ledPnl(){const uid=(typeof currentUser!=='undefined'&&currentUser&&currentUser.uid)||'';if(!uid)return;
+  if(window._lpUid!==uid){window._lpUid=uid;window._lpD=null;window._lpSt='';}
+  if(window._lpSt==='ok'||window._lpSt==='busy'||(window._lpSt==='err'&&Date.now()-window._lpAt<60000))return;
+  window._lpSt='busy';window._lpAt=Date.now();
+  try{const base='https://firestore.googleapis.com/v1/projects/'+(((firebase.app().options||{}).projectId)||'edge-tracker-b55af')+'/databases/(default)/documents/users/'+uid+'/meta/ledger_pnl';
+    const tok=await _idToken().catch(e=>{if(window._elLocal&&_elCovers('meta'))return '';throw e;});
+    const r=await _elFsFetch(base,{headers:{'Authorization':'Bearer '+tok}});if(r.status!==404&&!r.ok)throw new Error('ledger_pnl '+r.status);
+    const h=r.status===404?null:_fsFields((await r.json()).fields||{}),j=h&&h.gzip_b64?JSON.parse(await _gunzipB64(h.gzip_b64)):null;if(window._lpUid!==uid)return;
+    if(j){const m=new Map();j.rows.forEach(x=>m.set(x.rec?('rec:'+x.rec):(x.run+':'+x.kind),x));window._lpD={from:j.from,to:j.to,lot:j.lot,m:m};}
+    window._lpSt='ok';if(j)_augurRunsRedraw();
+  }catch(e){if(window._lpUid===uid){window._lpSt='err';window._lpAt=Date.now();}console.warn('[ledger pnl]',(e&&e.message)||e);}}
+// one row's dollars between two days (both counted), or null: {v, n = days with a result, end = last day its data reach, wk = 1 when only weekly sums are saved, src}
+function ledPnlOf(key,size,from,to){const D=window._lpD,x=D&&key&&D.m.get(key),s=x&&x[size];if(!s)return null;const t0=Date.parse(D.from+'T12:00:00Z');let v=0,n=0;
+  s.d.forEach((d,i)=>{const day=new Date(t0+d*864e5).toISOString().slice(0,10);if(!(from&&day<from)&&!(to&&day>to)){v+=s.p[i];n++;}});
+  return (from&&s.end<from)?null:{v:v,n:n,end:s.end,wk:x.wk||0,src:s.src};}
+function _ledPnlLoad(size){const A=(window._lpAsk=window._lpAsk||{});if(A[size])return;A[size]=1;
+  try{if(size==='wb'){if(!window._qqqExecLoaded&&!window._qqqExecLoading)loadQqqExec();}else if(!window._paperLoaded&&!window._paperLoading)loadPaper();}catch(e){}
+  let n=0;const t=setInterval(()=>{const ok=size==='wb'?!!(window._qqqExec&&Array.isArray(window._qqqExec.trades_all)):!!(window._paperLoaded&&Array.isArray(window._paperTrades));if(!ok&&++n<120)return;clearInterval(t);if(ok)_augurRunsRedraw();else A[size]=0;},500);}
+function _ledPnlSrc(size){const Q=size==='wb'?(window._qqqExec&&window._qqqExec.trades_all):window._paperTrades,C=(window._lpSrc=window._lpSrc||{})[size];
+  if(!Array.isArray(Q)){_ledPnlLoad(size);return null;}const rp=size==='wb'?null:window._paperReports;if(C&&C.q===Q&&C.n===Q.length&&C.r===rp)return C.s;
+  let S=null;try{S=ledgerKpSrc(size==='wb'?'qb':'p2','ALL');}catch(e){console.warn('[ledger pnl]',(e&&e.message)||e);}window._lpSrc[size]={q:Q,n:Q.length,r:rp,s:S};return S;}
+// what the ledger itself made with that run and kind over the same days, from the key figures the two ledger pages use: {v, n, kind} or null
+function ledPnlReal(run,kind,size,from,to){const S=_ledPnlSrc(size);if(!S)return null;
+  const rk=x=>(x.kind==='live'?0:2)+(x.sig.split('.').pop()===kind?0:1),k=S.rows.filter(x=>x.list&&/^(live|other|shadow)$/.test(x.kind)&&x.sig&&x.sig.indexOf(run+'.')===0).sort((a,b)=>rk(a)-rk(b))[0];if(!k)return null;
+  const L=k.list.filter(t=>!(from&&t.d<from)&&!(to&&t.d>to));const P=(typeof PAPER_LEG_PARAMS!=='undefined'&&PAPER_LEG_PARAMS[k.ids[0]])||{};
+  return {v:L.reduce((a,t)=>a+t.p,0),n:L.length,kind:k.kind,mode:k.sig.split('.').pop(),oth:P.how==='defaults'?1:0,first:k.list.reduce((a,t)=>(!a||t.d<a)?t.d:a,'')};}
 // THE FILLED FIGURES OF THE ROWS TYPED INTO THIS PAGE (board 408): meta/fill_typed says version, slot, field order and how many packed documents. Read once per page.
 //   window._tyMap: "section:n" -> {name, trd, src, s:{full|is|wf|lb|'is,wf': {field: value}}}. window._tySt: '' | 'busy' | 'ok' | 'err' (asked again after a minute)
 window._tyMap=null;window._tySt='';window._tyAt=0;window._tyUid='';
@@ -49506,7 +49536,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           let used=0;
           it.sort((p,q)=>p.p-q.p).forEach(c=>{if(c.p===0||used+c.w<=L.box){used+=c.w;if(c.x)o[c.x]=1;}});};
         // the column count of this render's tables (the empty-table and section rows span them all)
-        const _reNColsF=()=>{_reXtraFill();return 17+_reXtraKeys.filter(k=>_reXtra[k]).length+((_reBasis==='year')?3:0);};
+        const _reNColsF=()=>{_reXtraFill();return 17+(_lpOn()?2:0)+_reXtraKeys.filter(k=>_reXtra[k]).length+((_reBasis==='year')?3:0);};
         // how many years the row OWN window covers. PER YEAR divides by this and nothing else.
         //    A CONFIG ROW MEASURES THE TICKED STRETCH, not the whole run. The report
         //    spans the first ticked stretch's start to the last one's end, off the run's
@@ -49810,6 +49840,22 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
               return (isFinite(tv)&&tv>0)?{v:tv}:null;})():_reTrd(rw));
           return (p==null||!t||!t.v)?null:(p/t.v);};
         const _rePptWhy=(st,rw)=>_reOne(rw)?_reOneWhy:(_reNum(rw,'tot')==null)?_reWhy(st,rw,'tot'):_reTrdWhy;
+        // LEDGER P&L (board 425): only a run's own row (its crowned setting), its KEEL row and a chat test have dated results of their own
+        if(_c2Exp)_ledPnl();
+        const _lpSz=(APREF.resLpSz==='nt')?'nt':'wb',_lpFrom=String(APREF.resLpFrom||''),_lpTo=String(APREF.resLpTo||''),_lpOn=()=>_c2Exp&&!!window._lpD;
+        const _lpKeyOf=r=>{if(!r)return '';if(r._rec)return 'rec:'+r._recId;if(!Array.isArray(r.runs)||!r.runs.length)return '';
+          if(!r._lm)return (r._stRun&&+r.n===+r.runs[0])?(r.runs[0]+':raw'):'';
+          if(r._lm==='raw')return /^\u{1F451}/u.test(String(r._ld||''))?(r.runs[0]+':raw'):'';return r._lm==='keel'?(r.runs[0]+':keel'):'';};
+        // REPLAY = the strategy worked out on the prices of those days, LEDGER = the trades the ledger really holds. Where the ledger trades the KEEL version of the run, the replay beside it is that version's (mark K)
+        const _lpMemo=new Map(),_lpGet=r=>{const k=_lpOn()?_lpKeyOf(r):'';if(!k)return {};let o=_lpMemo.get(k);if(o)return o;
+          const D=window._lpD,f=_lpFrom||D.from,t=_lpTo||D.to,a=k.split(':'),L=a[0]==='rec'?null:ledPnlReal(a[0],a[1],_lpSz,f,t),y=(L&&L.mode!==a[1])?ledPnlOf(a[0]+':'+L.mode,_lpSz,f,t):null;
+          o={x:y||ledPnlOf(k,_lpSz,f,t),L:L,m:y?L.mode:'',f:f,t:t};_lpMemo.set(k,o);return o;};
+        const _lpV=r=>{const x=_lpGet(r).x;return x?x.v:null;},_lpRV=r=>{const L=_lpGet(r).L;return L&&L.n?L.v:null;},_lpNm=_lpSz==='wb'?'Webull':'NinjaTrader';
+        const _lpSp=(v,n,tip,mk)=>'<span title="'+_reEsc(tip)+'" style="cursor:help;color:'+(n?((v>=0)?_reUp:_reDn):'var(--text5)')+'">'+(n?((v>=0?'$':'-$')+_reAbbr(v)):'$0')+(mk?'<b style="color:var(--text3)">\u00a0'+mk+'</b>':'')+'</span>';
+        const _lpCell=r=>{const o=_lpGet(r),x=o.x;if(!x)return _reDash('No result by day in '+_lpNm+' size for these days: the test ends before them, only totals were saved, or it was never worked out on '+(_lpSz==='wb'?'QQQ prices.':'these prices.'));
+          const short=x.end<o.t;return _lpSp(x.v,x.n,(o.m?'The '+o.m.toUpperCase()+' version, as the ledger trades it. ':'')+_reExact(x.v)+' on '+x.n+(x.wk?' weeks':' days')+' with a result, '+o.f+' to '+(short?x.end:o.t)+'. '+x.src+'.'+(short?' Its data end '+x.end+'.':''),(o.m?o.m.charAt(0).toUpperCase():'')+(short?'*':''));};
+        const _lpRCell=r=>{const o=_lpGet(r),L=o.L;if(!L)return _reDash('This strategy has no trades on the '+_lpNm+' ledger.');
+          return _lpSp(L.v,L.n,(L.n?(_reExact(L.v)+' in '+L.n+' closed trades'):'No closed trade')+', '+o.f+' to '+o.t+'. '+(L.kind==='live'?'Traded in the '+_lpNm+' book':'Followed on '+_lpNm+' paper, not in the book')+(L.mode!=='raw'?', '+L.mode.toUpperCase()+' version':'')+'. In the size it was traded.'+(L.first>o.f?' Its first trade there closed on '+L.first+': pick that day as the first one to compare.':'')+(L.oth?' It trades another setting than this row.':''),L.kind==='live'?'':'S');};
         const _rePptTip='Not the same figure as EV on the parallel chart: that axis follows the ticked stretch (its money over its trades), this column is always the whole run (a row typed in by hand shows it for the ticked stretch, or nothing). Whole-run profit divided by the number of trades: the average dollars the variant made per trade it took. It is one of the two figures on this board that a mismatched window barely touches, because it is a property of the trade population rather than of the calendar - the other is profit factor. IT IS A WHOLE-RUN FIGURE AND CANNOT FOLLOW THE STAGE: a trade count is recorded once per row, not per stage, so there is no in-sample or lockbox trade count to divide by. It also ignores COMPARE ON for the same reason - a per-trade average is already free of window length, and the saved curve a common-window slice reads has no trade count in it at all. The 1E matrix in a run report calls this same figure EV (expected value); this board keeps its own $/TRD label.';
         const _reAxFmt=(f,ov)=>(ov||(_reMoneyF[f]?'money':'num'));
         // A MONEY TICK ROUNDED TO THOUSANDS IS USELESS ON A SMALL AXIS. Owner-reported
@@ -51480,6 +51526,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             +td((function(){const v=_reRoc30(st,rw);
               return (v==null||!isFinite(v))?_reDash(_reMarWhy(st,rw)||'ROC at a $30k drawdown needs a profit, a drawdown and a window for the ticked stretch - the same three inputs MAR reads.'):('<span'+(_c2Exp?' title="'+v.toFixed(1)+'%"':'')+' style="color:'+((v>=0)?'#1d9e75':'#e24b4a')+'">'+v.toFixed((_c2Exp&&Math.abs(v)>=99.95)?0:1)+'%</span>');})())
             +td((()=>{const v=_rePpt(rw,st);return (v==null)?_reDash(_rePptWhy(st,rw)):('<span title="'+_reExact(v)+' per trade" style="cursor:help;color:'+((v>=0)?_reUp:_reDn)+'">'+(v>=0?'$':'-$')+_reAbbr(v)+'</span>');})())
+            +(_lpOn()?(td(_lpCell(rw))+td(_lpRCell(rw))):'')
             // the money columns + DD5, after the ratios (owner 2026-10-07; the headings say why)
             +(_reXtra.is?td(_reCell(st,rw,'is',_reMoney),null,(_reSegsEff.indexOf('is')>=0)?em:''):'')
             +(_reXtra.wf?td(_reCell(st,rw,'wf',v=>_reMoney(v)),null,(_reSegsEff.indexOf('wf')>=0)?em:''):'')
@@ -52846,6 +52893,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           roc:{t:'num',nm:'ROC % / YR',get:(st,r)=>_reRoc(st,r)},
           roc30:{t:'num',nm:'ROC @ $30K DD',get:(st,r)=>_reRoc30(st,r)},
           ppt:{t:'num',nm:'$/TRD',get:(st,r)=>_rePpt(r,st)},
+          lp:{t:'num',nm:'REPLAY P&L',get:(st,r)=>_lpV(r)},
+          lr:{t:'num',nm:'LEDGER P&L',get:(st,r)=>_lpRV(r)},
           is:{t:'num',nm:'IN-SAMPLE',get:(st,r)=>_reNum(r,'is')},
           wf:{t:'num',nm:'WALK-FWD',get:(st,r)=>_reNum(r,'wf')},
           lb:{t:'num',nm:'LOCKBOX',get:(st,r)=>_reNum(r,'lb')},
@@ -52859,7 +52908,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           tone:{t:'set',nm:'READ',get:(st,r)=>String(_reToneNm[(r&&r.tone)||'ref']||(r&&r.tone)||'')},
           cfg:{t:'set',nm:'CONFIG',get:(st,r)=>String((r&&r.name)||'')}};
         // heading text -> column key (the first money heading reads PRE-LOCKBOX on some studies)
-        const _reFunKey={FAMILY:'fam',RUN:'run',MAR:'mar',SHARPE:'sh',SORTINO:'so',PF:'pf','WIN %':'wr','EV R':'evr','R / YR':'rpy','ROC % / YR':'roc','ROC @ $30K DD':'roc30','$/TRD':'ppt','IN-SAMPLE':'is','PRE-LOCKBOX':'is','WALK-FWD':'wf',LOCKBOX:'lb',TOTAL:'tot',DRAWDOWN:'dd',DD5:'dd5',TRADES:'trd','TRADES / YR':'tpy','WHAT IT DOES':'what',READ:'tone',CONFIG:'cfg','DATE RAN':'date',DISCOVERED:'date'};
+        const _reFunKey={FAMILY:'fam',RUN:'run',MAR:'mar',SHARPE:'sh',SORTINO:'so',PF:'pf','WIN %':'wr','EV R':'evr','R / YR':'rpy','ROC % / YR':'roc','ROC @ $30K DD':'roc30','$/TRD':'ppt','REPLAY P&L':'lp','LEDGER P&L':'lr','IN-SAMPLE':'is','PRE-LOCKBOX':'is','WALK-FWD':'wf',LOCKBOX:'lb',TOTAL:'tot',DRAWDOWN:'dd',DD5:'dd5',TRADES:'trd','TRADES / YR':'tpy','WHAT IT DOES':'what',READ:'tone',CONFIG:'cfg','DATE RAN':'date',DISCOVERED:'date'};
         const _reColV=(k,st,r)=>{const D=_reColDef[k];if(!D)return null;let v;try{v=D.get(st,r);}catch(e){v=null;}
           if(D.t==='num')return (v==null||!isFinite(+v))?null:+v;
           if(D.t==='date'){const s=(v==null)?'':String(v).slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(s)?s:'';}
@@ -54360,7 +54409,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +'<span data-reaxrest="'+which+'" style="'+(open?'display:inline-flex':'display:none')
               +';flex-wrap:wrap;gap:3px;align-items:center">'+rest.join('')+'</span>';};
         const _reAxCol={ratio:'MAR',sh:'SHARPE',so:'SORTINO',pf:'PF',wr:'WIN %',evr:'EV R',rpy:'R / YR',roc:'ROC % / YR',roc30:'ROC @ $30K DD',ppt:'$/TRD',raw:'TOTAL',dd:'DRAWDOWN',ddp:'DRAWDOWN',ddr:'DRAWDOWN',dd5:'DD5'};
-        const _reSkCol={mar:'MAR',sh:'SHARPE',so:'SORTINO',pf:'PF',wr:'WIN %',evr:'EV R',rpy:'R / YR',roc:'ROC % / YR',roc30:'ROC @ $30K DD',ppt:'$/TRD',trd:'TRADES',tpy:'TRADES / YR',run:'RUN',tot:'TOTAL',dd:'DRAWDOWN',dd5:'DD5'};
+        const _reSkCol={mar:'MAR',sh:'SHARPE',so:'SORTINO',pf:'PF',wr:'WIN %',evr:'EV R',rpy:'R / YR',roc:'ROC % / YR',roc30:'ROC @ $30K DD',ppt:'$/TRD',lp:'REPLAY P&L',lr:'LEDGER P&L',trd:'TRADES',tpy:'TRADES / YR',run:'RUN',tot:'TOTAL',dd:'DRAWDOWN',dd5:'DD5'};
         const _reColPOf=nm=>{
           // -1 IS WHO THE ROW IS: rank, strategy, run. Those three are kept at any width because a
           //   row without them is unreadable, and they are the only columns that outrank the box.
@@ -54387,12 +54436,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   ACTIVITY - trades, trades a year and the years covered. Every heading carries one (class recg-*, styles beside
         //   .retd); a <col> per heading carries the column tint (_reColsOf).
         const _reGrpMap={MAR:'perf',SHARPE:'perf',SORTINO:'perf',PF:'perf','WIN %':'perf','EV R':'perf','R / YR':'perf','ROC % / YR':'perf',
-          'ROC @ $30K DD':'perf','$/TRD':'perf','WALK-FWD':'perf',LOCKBOX:'perf',TOTAL:'perf','PER YEAR':'perf','MAR / YR':'perf',
+          'ROC @ $30K DD':'perf','$/TRD':'perf','REPLAY P&L':'perf','LEDGER P&L':'perf','WALK-FWD':'perf',LOCKBOX:'perf',TOTAL:'perf','PER YEAR':'perf','MAR / YR':'perf',
           DRAWDOWN:'risk',DD5:'risk',TRADES:'act','TRADES / YR':'act',YEARS:'act'};
         const _reGrpOf=nm=>_reGrpMap[nm]||'id';
         const _reColsOf=hd=>{let s='';String(hd).replace(/<th [^>]*?class="recg recg-([a-z]+)"/g,(m,g)=>{s+='<col class="recg-'+g+'">';return m;});return s;};
         // EXPLORE: one short word per heading, the full name first in its hover (owner 12-28, board 412). data-recol keeps the full name: widths, order and filters hang on it
-        const _reHdS={RANK:'#',SHARPE:'SHRP',SORTINO:'SORT','WIN %':'WIN','EV R':'EV','R / YR':'R/Y','ROC % / YR':'ROC','ROC @ $30K DD':'ROC30','$/TRD':'$/T',TOTAL:'NET',DRAWDOWN:'DD',TRADES:'TRD','TRADES / YR':'T/Y','IN-SAMPLE':'IS','PRE-LOCKBOX':'PRE','WALK-FWD':'WF',LOCKBOX:'LB','PER YEAR':'$/Y','MAR / YR':'MAR/Y',YEARS:'YRS','WHAT IT DOES':'WHAT','DATA WINDOW':'DATA'};
+        const _reHdS={RANK:'#',SHARPE:'SHRP',SORTINO:'SORT','WIN %':'WIN','EV R':'EV','R / YR':'R/Y','ROC % / YR':'ROC','ROC @ $30K DD':'ROC30','$/TRD':'$/T','REPLAY P&L':'RPLY','LEDGER P&L':'LEDG',TOTAL:'NET',DRAWDOWN:'DD',TRADES:'TRD','TRADES / YR':'T/Y','IN-SAMPLE':'IS','PRE-LOCKBOX':'PRE','WALK-FWD':'WF',LOCKBOX:'LB','PER YEAR':'$/Y','MAR / YR':'MAR/Y',YEARS:'YRS','WHAT IT DOES':'WHAT','DATA WINDOW':'DATA'};
         const _reHdT=t=>{const k=String(t).replace(/<[^>]*>/g,'').trim();return (_c2Exp&&_reHdS[k])||t;},_reHdF=(t,tip)=>{const k=String(t).replace(/<[^>]*>/g,'').trim();return (_c2Exp&&_reHdS[k])?(k+(tip?': '+tip:'')):tip;};
         const _reHdCell=(t,al,tip,extra,grp)=>{
           const _nm=String(t).replace(/<[^>]*>/g,'').trim();
@@ -54431,6 +54480,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +_hs('roc','ROC % / YR','ROC % / YR: the ticked stretch profit, annualised, as a percentage of the fixed account ROC is measured against (the chip on the run report sets it). It is the one measure on this row that is NOT leverage-blind - every ratio beside it divides money by something that scales with position size, so sizing cancels out, while this divides by an account you set, which does not. Read it beside R / YR: R / YR says how much edge the configuration earns, this says what that edge is worth on your account. A dash means this row is missing a profit figure or a data window to annualise it over.')
             +_hs('roc30','ROC @ $30K DD','ROC % / YR at a $30k worst drawdown: the row resized so its worst drawdown on the ticked stretch is $30,000 - return per unit of risk in ROC terms. Equals 30 x MAR on a $100k account.')
             +_hs('ppt','$/TRD',_rePptTip)
+            +(_lpOn()?(_hs('lp','REPLAY P&L','What the strategy makes on the prices of the days picked under LEDGER P&L, in '+(_lpSz==='wb'?'Webull size (10 QQQ shares per unit)':'NinjaTrader size (1 contract)')+'. * = its data end before the last day. K = the KEEL version, because the ledger trades that one')
+              +_hs('lr','LEDGER P&L','What the '+_lpNm+' ledger really made with this strategy in the same days, in the size it was traded. S = followed on paper, not in the book')):'')
             // THE MONEY COLUMNS sit after the ratios (owner 2026-10-07, and item 14: the KPIs up front), so on KEY they
             //   fill the room the ratios leave instead of pushing them right. DD5 sits beside DRAWDOWN as on the RUNBOARD.
             +(_hdx('is',st.isLbl||'IN-SAMPLE',null,(st.isLbl==='PRE-LOCKBOX')?'Everything before the lockbox, pooled together.':((merged&&!st.isLbl)?'The first money stage. The pooled studies do not all mean the same thing by it - hover each row figure for its own meaning.':'The stretch the config was tuned on.'),_emH('is'))
@@ -54544,7 +54595,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               // EVERY numeric column can order the board, not the five that happened to be
               //   wired. A row with no figure for the picked column still sits last rather
               //   than being given a place it did not earn.
-              const _skG={mar:(st,r)=>{const p=_reSegVal(r),d=_reNum(r,'dd');return _tyOr(st,r,(p==null||!d)?null:_marAnn(p,_reYrs(st,r),d),'mar');},sh:(st,r)=>_reShOf(st,r),so:(st,r)=>_reSoOf(st,r),pf:(st,r)=>_tyOr(st,r,_reNum(r,'pf'),'pf'),wr:(st,r)=>{const v=_reWrOf(st,r);return (v==null||!isFinite(v))?null:+v;},evr:(st,r)=>_reEvR(st,r),rpy:(st,r)=>_reRpy(st,r),roc:(st,r)=>_reRoc(st,r),ppt:(st,r)=>_rePpt(r,st),trd:(st,r)=>_reNum(r,'trd'),tpy:(st,r)=>_reTpy(st,r),run:(st,r)=>_reRunNo(r),tot:(st,r)=>_reSegVal(r),dd:(st,r)=>_reNum(r,'dd'),roc30:(st,r)=>_reRoc30(st,r),dd5:(st,r)=>_reDd5V(st,r)};
+              const _skG={mar:(st,r)=>{const p=_reSegVal(r),d=_reNum(r,'dd');return _tyOr(st,r,(p==null||!d)?null:_marAnn(p,_reYrs(st,r),d),'mar');},sh:(st,r)=>_reShOf(st,r),so:(st,r)=>_reSoOf(st,r),pf:(st,r)=>_tyOr(st,r,_reNum(r,'pf'),'pf'),wr:(st,r)=>{const v=_reWrOf(st,r);return (v==null||!isFinite(v))?null:+v;},evr:(st,r)=>_reEvR(st,r),rpy:(st,r)=>_reRpy(st,r),roc:(st,r)=>_reRoc(st,r),ppt:(st,r)=>_rePpt(r,st),lp:(st,r)=>_lpV(r),lr:(st,r)=>_lpRV(r),trd:(st,r)=>_reNum(r,'trd'),tpy:(st,r)=>_reTpy(st,r),run:(st,r)=>_reRunNo(r),tot:(st,r)=>_reSegVal(r),dd:(st,r)=>_reNum(r,'dd'),roc30:(st,r)=>_reRoc30(st,r),dd5:(st,r)=>_reDd5V(st,r)};
               const _skLow={dd:1,ddr:1,dd5:1};
               const _skGet=_skG[_skK];
               const _skSgn=(_skGet?(_skLow[_skK]?-1:1):_reYSgn())*((_skGet&&APREF.reSortRev)?-1:1);
@@ -54658,7 +54709,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const sorted=items.slice();
           if(_reOrd==='res'){
             const _skK2=String(APREF.reSortK||'');
-            const _skG2={mar:(st,r)=>{const p=_reSegVal(r),d=_reNum(r,'dd');return _tyOr(st,r,(p==null||!d)?null:_marAnn(p,_reYrs(st,r),d),'mar');},sh:(st,r)=>_reShOf(st,r),so:(st,r)=>_reSoOf(st,r),pf:(st,r)=>_tyOr(st,r,_reNum(r,'pf'),'pf'),wr:(st,r)=>{const v=_reWrOf(st,r);return (v==null||!isFinite(v))?null:+v;},evr:(st,r)=>_reEvR(st,r),rpy:(st,r)=>_reRpy(st,r),roc:(st,r)=>_reRoc(st,r),ppt:(st,r)=>_rePpt(r,st),trd:(st,r)=>_reNum(r,'trd'),tpy:(st,r)=>_reTpy(st,r),run:(st,r)=>_reRunNo(r),tot:(st,r)=>_reSegVal(r),dd:(st,r)=>_reNum(r,'dd'),roc30:(st,r)=>_reRoc30(st,r),dd5:(st,r)=>_reDd5V(st,r)};
+            const _skG2={mar:(st,r)=>{const p=_reSegVal(r),d=_reNum(r,'dd');return _tyOr(st,r,(p==null||!d)?null:_marAnn(p,_reYrs(st,r),d),'mar');},sh:(st,r)=>_reShOf(st,r),so:(st,r)=>_reSoOf(st,r),pf:(st,r)=>_tyOr(st,r,_reNum(r,'pf'),'pf'),wr:(st,r)=>{const v=_reWrOf(st,r);return (v==null||!isFinite(v))?null:+v;},evr:(st,r)=>_reEvR(st,r),rpy:(st,r)=>_reRpy(st,r),roc:(st,r)=>_reRoc(st,r),ppt:(st,r)=>_rePpt(r,st),lp:(st,r)=>_lpV(r),lr:(st,r)=>_lpRV(r),trd:(st,r)=>_reNum(r,'trd'),tpy:(st,r)=>_reTpy(st,r),run:(st,r)=>_reRunNo(r),tot:(st,r)=>_reSegVal(r),dd:(st,r)=>_reNum(r,'dd'),roc30:(st,r)=>_reRoc30(st,r),dd5:(st,r)=>_reDd5V(st,r)};
             const _skLow2={dd:1,ddr:1,dd5:1};
             const _skGet2=_skG2[_skK2];
             const _skSgn2=(_skGet2?(_skLow2[_skK2]?-1:1):_reYSgn())*((_skGet2&&APREF.reSortRev)?-1:1);   // reverse toggle, as the per-study sort
@@ -54994,6 +55045,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
            +'<span data-rxsec="Month">'+_reMonDefs.map(o=>_reBtn('data-rewhen="m:'+o[0]+'"',o[1],_reScope==='all'&&_reWhenM===o[0],'read '+o[2],_TONE.samp)).join('')+'</span>'
            +'<span data-rxsec="Custom">'+_reBtn('data-rewhen="s:sel"','CUSTOM RANGE',_reScope==='sel','pick a from and to date',_TONE.samp)+'</span>',_TONE.samp)
           +((_reScope==='sel')?('<div class="rx-grp rx-dates">'+_reSelInputs+'</div>'):'');
+        const _lpIn=(a,v,t)=>'<input type="date" '+a+' min="'+window._lpD.from+'" max="'+window._lpD.to+'" value="'+_reEsc(v)+'" title="'+t+'" style="font-size:8px;padding:2px 4px;border-radius:5px;border:1px solid var(--border);background:var(--bg1);color:var(--text3);width:auto;margin:0">';
+        const _lpBtns=!_lpOn()?'':_reCtl(6,'LEDGER P&L','which ledger the columns REPLAY P&L and LEDGER P&L read',
+            _reBtn('data-relpsz="wb"','WEBULL',_lpSz==='wb','10 QQQ shares per unit',_TONE.samp)+_reBtn('data-relpsz="nt"','NINJATRADER',_lpSz==='nt','1 contract',_TONE.samp),_TONE.samp)
+          +'<div class="rx-grp rx-dates"><span style="display:inline-flex;align-items:center;gap:4px;margin-left:6px">'+_lpIn('data-relpfrom',_lpFrom||window._lpD.from,'first day of LEDGER P&L')+'<span style="font-size:8px;color:var(--text5)">\u2192</span>'+_lpIn('data-relpto',_lpTo||window._lpD.to,'last day of LEDGER P&L')+'</span></div>';
         const _reSBasisBtns=_reCtl(7,'DATE','WHICH of the two dates a row carries the board means, asked once. It sets the date column in every table, what ORDER BY DATE sorts on, and what TIME SCOPE reads - one answer everywhere instead of the same question in two places',
             _reBtn('data-ressbasis="disc"','DISCOVERED',_reSOn!=='ran','the date the result was found in research. EVERY row on the board has one, so nothing is ever held back for want of it',_TONE.heat)
            +_reBtn('data-ressbasis="ran"','DATE RAN',_reSOn==='ran','the date the real validate run finished, read from run history. Only a row persisted as a run has one at all - the rest show a dash, and under a time scope they are counted and named by row number rather than dropped without a word',_TONE.heat),_TONE.heat);
@@ -55868,7 +55923,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +'<button type="button" class="rx-sidetog" data-rxside aria-expanded="'+(_rxShut?'false':'true')+'" title="Open or close the selectors">'
               +'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M6.3 3v10"/></svg>'
               +'<span class="rx-sidet">SELECTORS</span>'+(_rxActN?('<span class="rx-cnt" data-rxactn="'+_rxActN+'" title="'+_rxActN+' filter'+(_rxActN===1?'':'s')+' set">'+_rxActN+'</span>'):'')+'</button>'
-            +'<div class="rx-row">'+_reWhenBtns+_reSrcBtns+_reHideBkSw+_reStageBtns
+            +'<div class="rx-row">'+_reWhenBtns+_reSrcBtns+_reHideBkSw+_reStageBtns+_lpBtns
               +(window._reStgHeld?('<button type="button" data-resstgall="1" title="'+_reEsc(window._reStgHeldTip||'')+'" style="display:block;width:100%;margin:-3px 0 3px;padding:0;border:0;background:none;text-align:right;font:inherit;font-size:10.5px;color:var(--text4);cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px">'+window._reStgHeld.toLocaleString()+' held back</button>'):'')
               +_reFamRail
               +(_reShowCfg?(_reCfgSel+_reCfgFamBtns):'')+_reStudySel
@@ -66189,7 +66244,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           document.addEventListener('pointercancel',fin,true);}
         const root=content.querySelector('[data-rexp]');
         if(!root){window._rxOpen=null;return;}
-        const ONE=/^(WHEN|MONTH|SOURCE|ROUND|CHART|COMPARE FOR|VERTICAL AXIS|HORIZONTAL AXIS|PLOT FAILURES|MIN TRADES|RANGE|DATE|VIEW|COLUMNS|ORDER|SPLIT BY RUN|COMPARE ON|MARKS|COLOUR)$/;
+        const ONE=/^(WHEN|LEDGER P&L|MONTH|SOURCE|ROUND|CHART|COMPARE FOR|VERTICAL AXIS|HORIZONTAL AXIS|PLOT FAILURES|MIN TRADES|RANGE|DATE|VIEW|COLUMNS|ORDER|SPLIT BY RUN|COMPARE ON|MARKS|COLOUR)$/;
         const sty=el=>String(el.getAttribute('style')||'');
         const isOpt=el=>el.tagName==='SPAN'&&/cursor:\s*pointer/.test(sty(el))&&[].some.call(el.attributes,a=>a.name.indexOf('data-')===0);
         const isOn=el=>/(^|;)\s*color:\s*var\(--text\)/.test(sty(el));
@@ -66959,6 +67014,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       {const _f=content.querySelector('[data-reselfrom]'),_t=content.querySelector('[data-reselto]');
        if(_f)_f.onchange=()=>{savePref('resSelFrom',_f.value||'');renderApp();};
        if(_t)_t.onchange=()=>{savePref('resSelTo',_t.value||'');renderApp();};}
+      content.querySelectorAll('[data-relpsz]').forEach(b=>{b.onclick=()=>{savePref('resLpSz',b.dataset.relpsz);renderApp();};});
+      [['relpfrom','resLpFrom'],['relpto','resLpTo']].forEach(a=>{const i=content.querySelector('[data-'+a[0]+']');if(i)i.onchange=()=>{savePref(a[1],i.value||'');renderApp();};});
       content.querySelectorAll('[data-ressbasis]').forEach(b=>{b.onclick=()=>{savePref('resSBasis',b.dataset.ressbasis);renderApp();};});
       content.querySelectorAll('[data-redet]').forEach(b=>{b.onclick=e=>{e.stopPropagation();
         savePref('c2Det',b.dataset.redet);renderApp();};});
