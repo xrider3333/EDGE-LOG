@@ -688,7 +688,7 @@ def test_the_sender_looks_again_counts_first_and_checks_the_result(monkeypatch, 
     told, sent = _send(monkeypatch, tmp_path, _bridge(), ok)
     st = {}
     G.send_noise_close(NP, st, 5.0)
-    assert sent == [f"/flatten?account={G.DEMO}"] and st[k]["n"] == 1 and G._load()[k]["n"] == 1 and "SOLD" in told[0]
+    assert sent == [f"/flatten?account={G.DEMO}"] and st[k]["n"] == G._load()[k]["n"] == G.NOISE_TRIES and "SOLD" in told[0]
     # the watchdog hands the trade back between the two looks; ENGU-Q buys between them; the trade is another one now
     for kw in (dict(strat=(dict(RUNS, state="Transition"),)), dict(pos=(NP, NQP)), dict(pos=(dict(NP, qty=2),)), dict(pos=()),
                dict(strat=None), dict(row="Realtime")):

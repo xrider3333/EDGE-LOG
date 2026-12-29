@@ -574,6 +574,8 @@ def send_noise_close(p, new, now):
     new[k] = {"n": NOISE_TRIES, "at": now}
     if not _save(new):                          # not on disk = no limit
         print("  -> not sent: the count of tries could not be saved")
+        new[k] = was or {"n": 0, "at": now}
+        off["why"] = "the count of tries could not be saved"
         return
     try:
         orders, saved, (price, age) = read_orders(_get("/orders")), read_noise_state(), last_price()
