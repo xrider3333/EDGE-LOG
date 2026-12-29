@@ -19,7 +19,7 @@ def _node():
 def _say(filt, none=False, cols=(), out=5):
     a = HTML.index('const _reEmptyNote=()=>{')
     src = HTML[a:HTML.index("+'</div>';};", a) + len("+'</div>';};")]
-    js = ("const _reShown=0,_reTotal=5,_reFamGone='',_reScopeOut=0,_reScopeNm='ALL',_reSOnNm='DISCOVERED',_reNoDate=[],_reEsc=x=>x,"
+    js = ("const _reShown=0,_reTotal=5,_reFamGone='',_reScopeOut=0,_reScopeNm='ALL',_reSOnNm='DISCOVERED',_reNoDate=[],_reHideBk=false,_reEsc=x=>x,"
           "_reFiltOut=%d,_reFilt=%s,_reFamNone=%s,_reColFKeys=%s,_reColDef={pf:{nm:'PF'}},_reFacets=[{k:'fam',cap:'STRATEGY TYPE'},{k:'study',cap:'STUDY'}];"
           "%s;console.log(_reEmptyNote());" % (out, json.dumps(filt), json.dumps(none), json.dumps(list(cols)), src))
     r = subprocess.run([_node(), '-e', js], capture_output=True, text=True, encoding='utf-8', timeout=60)
