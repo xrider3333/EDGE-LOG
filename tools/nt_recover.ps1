@@ -123,7 +123,7 @@ function NotifyRejectHold($name, $t) {
   $msg = "NinjaTrader rejected $name's order at $($t.ToString('HH:mm')) and switched it off (usually not enough margin on the demo). The watchdog is NOT switching it back on for $rejectHoldMin min."
   try {
     $env:PYTHONIOENCODING = 'utf-8'
-    & python -c "import sys; sys.path.insert(0, r'C:\Users\xride\OneDrive\Desktop\EDGE-LOG'); from api import ntfy_push; ntfy_push.push(sys.argv[1], title='NT demo 7240108: order rejected - strategy held', priority='high')" $msg 2>&1 | Out-Null
+    & python -c "import sys; sys.path.insert(0, r'C:\Users\xride\OneDrive\Desktop\EDGE-LOG'); from tools.nt_readiness import _load_ntfy_env; _load_ntfy_env(); from api import ntfy_push; ntfy_push.push(sys.argv[1], title='NinjaTrader paper: order rejected - strategy held', priority='high')" $msg 2>&1 | Out-Null
     & python 'C:\Users\xride\OneDrive\Desktop\EDGE-LOG\tools\chat_inbox.py' post --from NT-CONNPOLL PAPER-NT8 $msg 2>&1 | Out-Null
   } catch {}
 }
