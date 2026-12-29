@@ -3181,7 +3181,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='100.82';
+const VERSION='100.83';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3201,7 +3201,8 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'100.80',date:'2026-12-29',notes:['EXPLORE: sorting by TRADES places the counts marked with a small circle by their number, not at the end with the dashes.','EXPLORE: failed older runs no longer stand in the table for a moment after opening while SHOW FAILED is off.','BOOKS: the notes say that the contract price jump is still in 17 books.']},
+const CHANGELOG=[{v:'100.83',date:'2026-12-29',notes:['LEADERBOARD on the PC now reads every run: 33 of 43 strategies carry their walk-forward figures instead of 5, and none of them disappears after a visit to EXPLORE. Where only the name of a run is loaded, the dash says so.']},
+{v:'100.80',date:'2026-12-29',notes:['EXPLORE: sorting by TRADES places the counts marked with a small circle by their number, not at the end with the dashes.','EXPLORE: failed older runs no longer stand in the table for a moment after opening while SHOW FAILED is off.','BOOKS: the notes say that the contract price jump is still in 17 books.']},
   {v:'100.75',date:'2026-12-29',notes:['EXPLORE: the KEEL rows keep their figures. Half of the 14 could show dashes and have no dot, and which half changed from draw to draw.']},
   {v:'100.74',date:'2026-12-29',notes:['BOOKS: 17 books say in the hover that their profit is too high, because the contract price jump is still in the ENGU-Q leg, and that they are being run again.']},
   {v:'100.71',date:'2026-12-29',notes:['ENGU-Q #144, #146, #149 and #152 (VOID) say in the hover that they are being run again with real fills.']},
@@ -43589,6 +43590,10 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
     //   code executing - which is the only way to promise the picture is unchanged. The new
     //   chrome replaces that sidebar afterwards, a control group at a time.
     const _c2Exp=(augurSub==='cmp2'&&APREF.c2Screen==='explore');
+    // LEADERBOARD ranks every strategy, so on a PC that reads its own store it uses every run too, as EXPLORE does (board 437, 12-29): from the light list alone 38 of 43
+    //   strategies stood there without a figure, and after a visit to EXPLORE 19 of them were gone (only the newest 75 runs were left in the list)
+    const _c2AllR=_c2Exp||(augurSub==='cmp2'&&APREF.c2Screen!=='cmp'&&!!window._elLocal&&(window._runsIdx||[]).length>0);
+    if(_c2AllR&&!_c2Exp){try{if(window._runsSlim)window._ensureRunsHeavy(0,false);else _oldRunsLoad(!!APREF.rfArch);}catch(e){console.warn('[leaderboard] runs not read:',e);}}
     // PHASE 5. The old tab is off the rail, so everything it still draws has to be
     //   reachable from this one. Two of its views have no replacement yet - the funnel
     //   and matrix, and the picked-run tabs and saved sets - so they are HOSTED here the
@@ -43719,7 +43724,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
     //   read budget), and COMPARE used to rank, crown and overlay from that slice without
     //   saying so - so a crown older than the slice simply was not there. Every screen now
     //   names the slice and offers the same loader Past Runs has.
-    const _oldAll=_c2Exp&&_oldRunsAll(!!APREF.rfArch);
+    const _oldAll=_c2AllR&&_oldRunsAll(!!APREF.rfArch);
     const _c2RunWin=(function(){let rh=(typeof runHistory!=='undefined'&&Array.isArray(runHistory))?runHistory:[];
       // a load that has come back (the list changed size) releases the one-at-a-time guard
       if(window._c2RunsLoading&&window._c2RunsLen!==rh.length)window._c2RunsLoading=0;
@@ -57582,7 +57587,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       //   - RUNBOARD now shares this exact rule instead of keeping an older one that
       //   let a book steal a strategy's slot. Same names, same behaviour, callable
       //   from both COMPARE branches.
-      const _c2Val=(r,_rk)=>{const _c2Rank=_rk||_c2RankP;const S=_c2StageOf(r);if(!S)return {v:null,why:'This run saved no '+({is:'in-sample',wf:'walk-forward',lb:'lockbox',full:'whole-run'}[_c2Stage])+' figures.'};
+      const _c2Val=(r,_rk)=>{const _c2Rank=_rk||_c2RankP;const S=_c2StageOf(r);if(!S&&r&&r._slim)return {v:null,why:window._elLocal?'The figures of this run are being read.':'Only the name of this run is loaded here. LOAD ALL reads its figures.'};if(!S)return {v:null,why:'This run saved no '+({is:'in-sample',wf:'walk-forward',lb:'lockbox',full:'whole-run'}[_c2Stage])+' figures.'};
         // A LOCKBOX THAT TOOK ZERO TRADES HAS NO READING ON ANY RANK (item 11) - net, PF, MAR
         //   and R per year are all built on money and a drawdown this stretch never had a
         //   chance to make, not a genuine $0.
@@ -58229,7 +58234,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         // ── LEADERBOARD: one row per strategy family, its champion by the robustness
         //    score (the same rule BY STRATEGY and RUNBOARD use), ranked on ONE figure
         //    measured on ONE stage. Tap a family for its runs; tap a run for its report.
-        const rs=(runHistory||[]).filter(r=>r&&r.id!=null).concat((typeof _c2StarExtra==='function')?_c2StarExtra(runHistory):[]).filter(r=>!r.archived||!!APREF.rfArch);   // F11: archived runs stay out of LEADERBOARD / TOP RUNS, matching Past Runs
+        const rs=(function(){const L=(runHistory||[]).filter(r=>r&&r.id!=null).concat((typeof _c2StarExtra==='function')?_c2StarExtra(runHistory):[]);if(!_c2AllR)return L;
+          const m=new Map();L.concat(window._oldRuns,_oldRunsLight(!!APREF.rfArch)).forEach(r=>{const k=String(r.id),o=m.get(k);if(!o||(o._slim&&!r._slim))m.set(k,r);});return [...m.values()].sort((a,b)=>(+b.id||0)-(+a.id||0));})()   // every run once, a detailed copy before a light one
+          .filter(r=>!r.archived||!!APREF.rfArch);   // F11: archived runs stay out of LEADERBOARD / TOP RUNS, matching Past Runs
         // an unrecognised strategy keeps its own name as its family - merging every one of
         //   them under one row labelled with the champion name mislabelled the others
         const fams=_c2FamsOf(rs).map(f=>({k:f.k,runs:f.runs,ch:f.ch,val:_c2Val(f.ch)}));
