@@ -3170,7 +3170,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='100.31';
+const VERSION='100.32';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3190,7 +3190,7 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[
+const CHANGELOG=[{v:'100.32',date:'2026-12-29',notes:['EXPLORE table and scatter: the three NOISE runs the ledger trades in their KEEL version have a second row for it, with its own figures, REPLAY P&L and LEDGER P&L.']},
 {v:'100.31',date:'2026-12-29',notes:['WEBULL PAPER chart: a strategy that is the only one of the ledger\u2019s own switched on (NOISE beside calculated TTM, ORB and DISC) has its line and its legend entry again. No figure changed']},
 {v:'100.30',date:'2026-12-29',notes:['EXPLORE scatter: the button Top right shows only the dots that are better on both axes, with the axes zoomed to them and their count beside it. A second click brings every dot back.']},
 {v:'100.29',date:'2026-12-29',notes:['EXPLORE selectors: LEDGER P&L is one button with the ledger and its two dates; a click opens the choices.','EXPLORE table: rows with a ledger or replay figure stand first, so the P&L is in sight at once. The tick Ledger rows first in the same button turns that off.']},
@@ -51114,7 +51114,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // ONE READER FOR BOTH DRAWINGS. The dot loop and the P&L chart under it each held their own
         //   copy of this expression, so a change to one disagreed silently with the other.
         const _reDotColOf=(st,r)=>{
-          if(r&&r._cfg)return _reByStrat?_reStratCol(r._strat):(_reCfgPal[r.fam]||_reTone[r.tone]||'var(--text4)');
+          if(r&&r._cfg)return (_reByStrat||r._lpK)?_reStratCol(r._strat):(_reCfgPal[r.fam]||_reTone[r.tone]||'var(--text4)');
           const m=_reDotMode();
           if(m==='family')return _reStratCol(_reFamOf(st,r));
           // WHERE IT RAN is a record's own fact; a run row has no 'where', so it keeps the verdict.
@@ -51539,8 +51539,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             +(bg?(' title="'+_reEsc(_reBgWhy[rw.tone]||'')+'"'):'')
             +' style="'+((runs.length||_recOpen)?'cursor:pointer;':'')+((_reFlGrey&&!(typeof augurSub!=='undefined'&&augurSub==='cmp2'))?'opacity:0.5;':'')+(bg?('background:'+bg):'')+'">'
             +td('<span style="color:var(--text4)">'+(rank?rank:_reDash(_reZeroOr(rw,'This row has no figure for the stage now selected, so it cannot be ranked on it.')))+'</span>',null,_reStickyCss('RANK',1)+_reStickyBg(bg))
-            +td((function(){const isCfg=!!rw._cfg,fam=String((isCfg&&rw.fam)||'RAW');
-                const stratCol=(isCfg&&_reByStrat&&rw._strat)?_reStratCol(rw._strat):null;
+            +td((function(){const isCfg=!!rw._cfg,fam=rw._lpK?'KEEL':String((isCfg&&rw.fam)||'RAW');
+                const stratCol=(isCfg&&(_reByStrat||rw._lpK)&&rw._strat)?_reStratCol(rw._strat):null;
                 const fc=stratCol||((_c2Exp&&!isCfg)?_reStratCol(rw._cfgRun?String(rw._strat||'UNTAGGED'):_reFamOf(st,rw)):_reCfgPal[fam])||'var(--text3)';   // a run or a chat test: its family's colour, as in the key of the scatter (owner 12-29)
                 // THE MARK MATCHES THE CHART POINT: a plain dot used to carry only the
                 //   config type's colour, which stopped being unique the moment colour
@@ -52600,11 +52600,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 //   system draws exactly as before.
                 +((pts.length>250)
                   ?(r._rec?_reRecMark(r._stage,cx,cy,2.9,col,dim?0.16:0.8)
-                    :(r._cfg?_reCfgMark(r.fam,cx,cy,champ?3.8:2.8,col,dim?0.16:(champ?1:0.7),champ,dim,(_reLv?_reLv.cls:null)):('<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+(champ?'3.4':'2')
+                    :(r._cfg?_reCfgMark(r._lpK?'KEEL':r.fam,cx,cy,champ?3.8:2.8,col,dim?0.16:(champ?1:0.7),champ,dim,(_reLv?_reLv.cls:null)):('<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+(champ?'3.4':'2')
                     +'" fill="'+col+'" fill-opacity="'+(dim?'0.16':(champ?'1':'0.7'))
                     +(champ?('" stroke="var(--text)" stroke-opacity="'+(dim?'0.3':'1')+'" stroke-width="1.2'):'')+'"/>')))
                   :(r._rec?_reRecMark(r._stage,cx,cy,sz,col,dim?0.16:0.82)
-                    :(r._cfg?_reCfgMark(r.fam,cx,cy,sz,col,dim?0.16:(champ?0.95:0.72),champ,dim,(_reLv?_reLv.cls:null)):_reShape(r.tone,cx,cy,sz,col,dim?0.16:(champ?0.95:0.72),dim?0.3:1))))
+                    :(r._cfg?_reCfgMark(r._lpK?'KEEL':r.fam,cx,cy,sz,col,dim?0.16:(champ?0.95:0.72),champ,dim,(_reLv?_reLv.cls:null)):_reShape(r.tone,cx,cy,sz,col,dim?0.16:(champ?0.95:0.72),dim?0.3:1))))
                 +(showN?(function(){
                   // LABELS THAT DO NOT PILE UP (owner 11-06: the ORB 121 / 131 / 133 smear).
                   //   Points a few pixels apart are NOT coincident, so the duplicate stack above
@@ -52937,7 +52937,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           return F;})();
         const _reColLow={dd:1,dd5:1};
         const _reColDef={
-          fam:{t:'set',nm:'FAMILY',get:(st,r)=>((r&&r._cfg)?(String(r._strat||'UNTAGGED')+(r.fam?(' '+r.fam):'')):_reFamOf(st,r))},
+          fam:{t:'set',nm:'FAMILY',get:(st,r)=>((r&&r._cfg)?(r._lpK?String(r.fam):(String(r._strat||'UNTAGGED')+(r.fam?(' '+r.fam):''))):_reFamOf(st,r))},
           run:{t:'num',nm:'RUN',get:(st,r)=>_reRunNo(r)},
           mar:{t:'num',nm:'MAR',get:(st,r)=>{const p=_reSegVal(r),d=_reNum(r,'dd');return _tyOr(st,r,(p==null||!d)?null:_marAnn(p,_reYrs(st,r),d),'mar');}},
           sh:{t:'num',nm:'SHARPE',get:(st,r)=>_reShOf(st,r)},
@@ -53415,6 +53415,18 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             //   the champion ringed among them, which is the owner's instruction.
             Object.keys(_byFam).forEach(function(f){_byFam[f].tone='champ';});
           }
+          // THE KEEL VERSION THE LEDGER TRADES (board 425): a run with a KEEL replay by day gets a second row, from the KEEL figures its own report saved. Its number is the run's plus a half, so it is a row of its own
+          try{if(_c2Exp&&window._lpD)Array.from(window._lpD.m.keys()).forEach(function(key){const id=(/^(\d+):keel$/.exec(key)||[])[1],i=id?RR.findIndex(r=>String(r.n)===id):-1;if(i<0)return;
+            const d=(window._runFull||{})[id]||(window._runCfg||{})[id];if(!d){try{_hydrateCfg(id);}catch(e){}return;}
+            const K=(d.gate_validate||{}).keel,b=RR[i];if(!K||K.error||!K.full)return;
+            const m=_mcOf(b._x),f=K.full,usd=x=>(x&&x.total_pnl!=null)?+x.total_pnl*m:null,k=window.runOwnCfg(id,1),
+              cv=(function(){const e=K.equity,t=e&&e.lb_tail;if(!e||!Array.isArray(e.cum)||e.cum.length<2)return null;const c=e.cum.map(Number),j=t?+t.j0:NaN,o={};
+                if(t&&Array.isArray(t.cum)&&t.cum.length>1&&t.base!=null&&isFinite(+t.base)&&j>1&&j<=c.length){o.pre=c.slice(0,j).concat([+t.base]);o.lb=t.cum.map(v=>+v-t.base);o.full=o.pre.concat(t.cum.map(Number));o.li=j;}else o.full=c;return o;})();
+            RR.splice(i+1,0,{n:+id+0.5,name:'#'+runShown(id)+' KEEL \u00b7 '+String(b.name||'').split(' \u00b7 ').slice(1).join(' \u00b7 '),fam:b.fam,tone:'ref',read:'KEEL version',what:'The KEEL version of run #'+runShown(id)+': the same trades, each sized by KEEL.',
+              _lpK:1,_cfg:1,_tab:'KEEL',_strat:b.fam,_lm:'keel',_ld:'',_lblS:window.cfgRowLabelShort(id,k,'keel',''),_lbl:window.cfgRowLabel(b.fam,id,k,'keel',''),_run:id,runs:[+id],
+              is:usd(K.is_rng),wf:usd(K.wf_rng),lb:usd(K.lockbox),tot:usd(f),dd:f.max_drawdown!=null?Math.abs(+f.max_drawdown)*m:null,pf:f.profit_factor!=null?Math.min(+f.profit_factor,99):null,trd:f.num_trades!=null?+f.num_trades:null,
+              _wr:f.win_rate!=null?+f.win_rate:null,_avl:f.avg_loss!=null?Math.abs(+f.avg_loss)*m:null,_sp:b._sp,_mu:m,_sf:1,_szMd:'one',_cv:cv,win:b.win,
+              _st:{is:K.is_rng||null,wf:K.wf_rng||null,lb:K.lockbox||null,pre:K.pre||null,full:f,wf_lb:K.wf_lb||null}});});}catch(e){console.warn('[keel rows]',(e&&e.message)||e);}
           // the STRATEGY rail and the filter chips narrow runs exactly as they narrow rows.
           //   NOT _rePass: that now asks the LEVEL gate first, and the level gate says no to
           //   every registry row on this level - which would refuse these too. Only the facet
