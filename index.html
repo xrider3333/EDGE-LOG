@@ -3181,7 +3181,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='100.58';
+const VERSION='100.59';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3201,7 +3201,8 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'100.58',date:'2026-12-29',notes:['COMPARE: the run count beside the screens leaves out archived runs, which stand on no board. It moved between 528 and 529 with the way the list was read; it is 512.','EXPLORE: a column filter (PF from 2, top 50, a word) now reaches runs and chat tests too, not only the write-ups.','EXPLORE: a click in the middle of a narrow head sorts; the menu arrow shows only where there is room, right click opens the menu everywhere. RUN: chat tests that show a run number stand with that run, tests without one stand last.']},
+const CHANGELOG=[{v:'100.59',date:'2026-12-29',notes:['EXPLORE: SHOW FAILED off now takes failed rows out of the table and the P&L lines too, not only off the scatter. Runs on a ledger or in a book stay, with their FAIL mark; the count left out stands under the table.','RSIDIV #163 AV1 is archived: it was buy and hold with up to 4 contracts, not a strategy result (446 % ROC from 12 trades).']},
+  {v:'100.58',date:'2026-12-29',notes:['COMPARE: the run count beside the screens leaves out archived runs, which stand on no board. It moved between 528 and 529 with the way the list was read; it is 512.','EXPLORE: a column filter (PF from 2, top 50, a word) now reaches runs and chat tests too, not only the write-ups.','EXPLORE: a click in the middle of a narrow head sorts; the menu arrow shows only where there is room, right click opens the menu everywhere. RUN: chat tests that show a run number stand with that run, tests without one stand last.']},
   {v:'100.57',date:'2026-12-29',notes:['EXPLORE: the table tile is never wider than its table, also with a divider you dragged; the chart takes the rest.','EXPLORE column heads work like Google Sheets: drag a head to move the column, drag its edge to change the width, double click the edge to fit, right click or the small arrow for the menu: sort both ways, filter, fit, hide, freeze, bring back.','EXPLORE: RUN sorts by the number it shows; FAMILY and DATE can be sorted too.']},
   {v:'100.56',date:'2026-12-29',notes:['EXPLORE: a click on a column head orders all rows as one list by that column, rows without a figure at the very bottom. Ledger rows first holds only while no head is picked; ORDER brings it back.','EXPLORE: a KEEL row with a replay stands from the first draw and stays when its run report cannot be read; its other cells say so until the report is there.','EXPLORE, RPLY: the dash of an empty cell stands under the amounts.']},
 {v:'100.55',date:'2026-12-29',notes:['EXPLORE, RPLY: narrow again. The later first day stands as a small 08-26 behind the amount, the sentence is in the hover, and the amounts stand under each other.']},
@@ -49275,6 +49276,12 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   axis width for all 618, so everything else stacked into the left edge. The
         //   tables are untouched and the line under the chart says what was left off.
         const _reFailOn=(APREF.resFail==='1');
+        // SHOW FAILED off = a failed row is gone from the table, the scatter and the P&L lines alike (owner 12-29: a FAIL stood on top of the table with the switch off).
+        //   A run on a ledger or in a book stays, with its FAIL mark. A version row (KEEL, hybrid) goes with its run
+        const _reFailIds=new Set();let _reFailKp=null;window._reFailHeld=0;
+        const _reFailHid=r=>{if(!_c2Exp||_reFailOn||!r||!(r.tone==='fail'||(r._lpK&&_reFailIds.has(String(r._run)))))return false;
+          if(!_reFailKp){_reFailKp=new Set(_keyRunIds());const V=_lpOn()&&_ledPnlVers(_lpSz);if(V)V.forEach((l,id)=>_reFailKp.add(String(id)));}
+          return !(_reLiveV(r)==='paper'||_reLiveV(r)==='both'||(Array.isArray(r.runs)&&r.runs.some(x=>_reFailKp.has(String(x)))));};
         const _reMinTrd=(function(){const v=+APREF.resMinTrd;
           return ([0,30,100,250].indexOf(v)>=0)?v:0;})();
         // stored as a JSON STRING by every writer on this board, but an object handed
@@ -51993,7 +52000,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             return _rePAxes.filter(function(a){return a.k===k;})[0];}).filter(Boolean);
           const rows=[],skip=[];
           items.forEach(function(o){
-            if(!_reFailOn&&o.r&&o.r.tone==='fail')return;
+            if(_c2Exp?_reFailHid(o.r):(!_reFailOn&&o.r&&o.r.tone==='fail'))return;
             // the same trade floor the scatter applies - see _reMinTrd
             if(_reMinTrd>0){const _t=_reTrd(o.r);if(_t&&_t.v<_reMinTrd)return;}
             const vals=AX.map(function(a){return a.v(o.st,o.r);});
@@ -52056,7 +52063,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const _reRadAll=function(items){
           const AX=_rePAxes,rows=[],skip=[];
           items.forEach(function(o){
-            if(!_reFailOn&&o.r&&o.r.tone==='fail')return;
+            if(_c2Exp?_reFailHid(o.r):(!_reFailOn&&o.r&&o.r.tone==='fail'))return;
             // the same trade floor the scatter applies - see _reMinTrd
             if(_reMinTrd>0){const _t=_reTrd(o.r);if(_t&&_t.v<_reMinTrd)return;}
             const vals=AX.map(function(a){return a.v(o.st,o.r);});
@@ -52139,7 +52146,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const _reParAll=function(items){
           const AX=_rePAxes,rows=[],skip=[];
           items.forEach(function(o){
-            if(!_reFailOn&&o.r&&o.r.tone==='fail')return;
+            if(_c2Exp?_reFailHid(o.r):(!_reFailOn&&o.r&&o.r.tone==='fail'))return;
             // the same trade floor the scatter applies - see _reMinTrd
             if(_reMinTrd>0){const _t=_reTrd(o.r);if(_t&&_t.v<_reMinTrd)return;}
             const vals=AX.map(function(a){return a.v(o.st,o.r);});
@@ -52324,7 +52331,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             //   under SHOW FAILED in the note; one missing a figure (or, under CHAMPION, a champion's figure) is
             //   counted by what it lacks - a failed run with no walk-forward Sortino was offered SHOW FAILED ON,
             //   and the click placed nothing.
-            if(!_reFailOn&&o.r&&o.r.tone==='fail'){failOut.push(o);
+            if(_c2Exp?_reFailHid(o.r):(!_reFailOn&&o.r&&o.r.tone==='fail')){failOut.push(o);
               const fx=_reXv(o.st,o.r),fy=_reYv(o.st,o.r,com);
               if(fx==null||fy==null){_reCauseRows.push(_reMissOf(o,fx,fy,true));return;}
               if(_reRel){const fb=_reBaseOf(_reFamOf(o.st,o.r));
@@ -53139,11 +53146,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             cur=cur.map(o=>({o:o,v:_reColV(k,o.st,o.r)})).filter(x=>x.v!=null)
               .sort((a,b)=>low?(a.v-b.v):(b.v-a.v)).slice(0,Math.round(+F.top)).map(x=>x.o);});
           const s=new Set();cur.forEach(o=>s.add(o.st.key+':'+o.r.n));return s;};
-        const _reColKeep=_reColKeepOf((function(){const L=[];RESEARCH_STUDIES.forEach(st=>(st.rows||[]).forEach(r=>{if(_rePass(st,r))L.push({st:st,r:r});}));return L;})());
+        const _reColKeep=_reColKeepOf((function(){const L=[];RESEARCH_STUDIES.forEach(st=>(st.rows||[]).forEach(r=>{if(!_reFailHid(r)&&_rePass(st,r))L.push({st:st,r:r});}));return L;})());
         // the configuration rows on screen, filled in once they are built below; the popover reads
         //   it at click time, so the FAMILY list counts DIP RAW / DIP GATE and the rest (0 values before)
         let _reCfgFeed=[],_reFunMore=[];
-        const _reFunRows=()=>{const L=[];RESEARCH_STUDIES.forEach(st=>(st.rows||[]).forEach(r=>{if(_rePass(st,r))L.push({st:st,r:r});}));return L.concat(_reFunMore,_reCfgFeed);};
+        const _reFunRows=()=>{const L=[];RESEARCH_STUDIES.forEach(st=>(st.rows||[]).forEach(r=>{if(!_reFailHid(r)&&_rePass(st,r))L.push({st:st,r:r});}));return L.concat(_reFunMore,_reCfgFeed);};
         // what the popover needs from this render: the defs, the current pick, the distinct values
         //   of a word column with their counts, and the span of a number column - all over the rows
         //   the other controls let through
@@ -53159,7 +53166,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           +_reColFKeys.map(k=>'<span class="refchip" title="'+_reEsc('Click the funnel on the column heading to change it; \u00d7 clears it.')+'"><b>'+_reEsc(_reColDef[k].nm)+'</b> '+_reEsc(_reColFSay(k))+'<span data-refclr="'+k+'" title="clear this filter">\u00d7</span></span>').join('')
           +'<span class="refchip" data-refclrall style="cursor:pointer" title="clear every column filter">CLEAR ALL</span></div>'):'';
         const _rePrep=RESEARCH_STUDIES.map(st=>{
-          const all=(st.rows||[]).slice();
+          const all=(st.rows||[]).filter(r=>{if(!_reFailHid(r))return true;if(_rePass(st,r)&&_reInScope(st,r).ok)window._reFailHeld++;return false;});
           const kept=all.filter(r=>_rePass(st,r)&&(!_reColKeep||_reColKeep.has(st.key+':'+r.n)));
           const filtOut=all.length-kept.length;
           // THE TIME SCOPE is applied after the filter chips and counted on its own, so the board
@@ -53614,8 +53621,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             return (_reSrc==='valid')?(hasV&&_reIsMix(doc)===_reMixOnly&&(!_reAvOnly||window._avKind(doc)===_reAvOnly)):!hasV;};
           if(_reFwdOnly)_reHeldRun=RR.filter(function(r){return _reRunSrcOk(r,true)&&_reWhenOk(r)===1;}).length;
           _reMixN=RR.filter(function(r){return _reIsMix(_reRunDoc(r)||r._x||null)&&_reWhenOk(r)===1;}).length;
+          RR.forEach(function(r){if(r.tone==='fail')_reFailIds.add(String(r.n));});
           const keep=RR.filter(_reFacetKeep(_runSt0,RR)).filter(function(r){return _reRunSrcOk(r);}).filter(function(r){
-            const ok=_reMonOk(r);if(!ok)_reMonHeld.runs++;return ok;});
+            const ok=_reMonOk(r);if(!ok)_reMonHeld.runs++;return ok;}).filter(function(r){if(!_reFailHid(r))return true;if(!_reShowCfg)window._reFailHeld++;return _reShowCfg;});
           const runSt={key:'runs',
             title:((_reSrc==='el')?'EDGE LOG RUNS':(_reMixOnly?'BOOKS':((_reSrc==='valid')?'AUTO-VALIDATE RUNS':'RUNS'))),fam:'RUN',isLbl:'IN-SAMPLE',
             // THE PARAGRAPH FOLLOWS THE CHIP. It is printed above the open table and is the
@@ -53637,7 +53645,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   and AUTO-VALIDATED printed the same per-family numbers over disjoint rows. The facet
           //   and month filters are NOT applied: the rail sets the family, so counting after it
           //   would leave exactly one button on screen.
-          if(!_reShowCfg)RR.filter(function(r){return _reRunSrcOk(r);}).filter(function(r){return _reWhenOk(r)===1;}).forEach(function(r){_reRunFam[r.fam]=(_reRunFam[r.fam]||0)+1;});
+          if(!_reShowCfg)RR.filter(function(r){return _reRunSrcOk(r)&&!_reFailHid(r);}).filter(function(r){return _reWhenOk(r)===1;}).forEach(function(r){_reRunFam[r.fam]=(_reRunFam[r.fam]||0)+1;});
           keep.forEach(function(r){_reItems.push({st:runSt,r:r});});
           if(keep.length){_rePrep.push({st:runSt,all:RR,kept:keep,rows:keep,filtOut:RR.length-keep.length,outSc:[]});
             _reShown+=keep.length;}
@@ -55254,8 +55262,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +_reBtn('data-remintrd="250"','250',_reMinTrd===250,'need at least 250 trades on the ticked stage to be drawn.',_TONE.samp)
           ,_TONE.samp);
         const _reFailBtns=_reCtl(5,'SHOW FAILED','whether rows judged a failure are drawn on the chart. They are always in the tables either way - this only decides whether they are plotted. OFF is the default because a few very deep drawdowns were setting the width of the axis for every other row, which flattened everything else into the left edge',
-            _reBtn('data-resfail="1"','ON',_reFailOn,'draw every row, failures included. The axis then has to reach the deepest drawdown on the board',_TONE.samp)
-           +_reBtn('data-resfail="0"','OFF',!_reFailOn,'leave failed rows off the chart so the axis fits the rows that worked. Nothing is deleted - the count and the deepest drawdown left off are named under the chart, and every row keeps its place in the tables',_TONE.samp),_TONE.samp);
+            _reBtn('data-resfail="1"','ON',_reFailOn,(_c2Exp?'failed rows stand in the table, on the scatter and in the P&L lines':'draw every row, failures included. The axis then has to reach the deepest drawdown on the board'),_TONE.samp)
+           +_reBtn('data-resfail="0"','OFF',!_reFailOn,(_c2Exp?'failed rows are left out of the table, the scatter and the P&L lines. Runs on a ledger or in a book stay, with their FAIL mark. The count left out stands under the table':'leave failed rows off the chart so the axis fits the rows that worked. Nothing is deleted - the count and the deepest drawdown left off are named under the chart, and every row keeps its place in the tables'),_TONE.samp),_TONE.samp);
         const _reScopeItems=
             _reScopeDefs.map(o=>_reBtn('data-resscope="'+o[0]+'"',o[1],_reScope===o[0],
               (o[0]==='all')?'no range at all - every row on the board is eligible whatever date it carries'
@@ -55348,7 +55356,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             _rws.forEach(function(r){
               // (sweep 12-13) ALL SHOWS ALL: a write-up that cites a run is its own row on the table, so it counts here too;
               //   and the WHEN range narrows the count as it narrows the rows (it used to follow the month only)
-              if(!_keepC(r))return;
+              if(_reFailHid(r)||!_keepC(r))return;
               if(!_reLvlPass(st,r))return;   // CHAT SWEEPS holds only the write-ups that cite no run (sweep 12-13: 1716 counted, 1556 shown)
               if(!_reInScope(st,r).ok)return;
               const f=_reFamOf(st,r);_reFamCnt[f]=(_reFamCnt[f]||0)+1;});});
@@ -67806,7 +67814,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   the whole list (_reVTbl), not from what is assembled - it used to say '181 rows' on a 1,836-row table
           const rows=sc.querySelectorAll('table>tbody>tr[data-rerow]');
           const over=sc.scrollHeight-sc.clientHeight;
-          if(!rows.length||(over<=2&&!window._reStgHeld)){el.style.display='none';el.textContent='';return;}
+          if(!rows.length||(over<=2&&!window._reStgHeld&&!window._reFailHeld)){el.style.display='none';el.textContent='';return;}
           const bot=sc.scrollTop+sc.clientHeight;let below=0,total=rows.length;
           const VT=window._reVTbl&&window._reVTbl[key];
           if(VT&&!VT.full){total=VT.n;const th=sc.querySelector('table>thead');const h=VT.h||21;
@@ -67815,7 +67823,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const atEnd=(over-sc.scrollTop)<=2;
           el.style.display='';
           const H=window._reStgHeld||0,tx=total.toLocaleString()+' rows \u00b7 '+(atEnd?'at the end of the table':(below.toLocaleString()+' more below'));
-          if(!H)el.textContent=tx;else{el.textContent=tx+' \u00b7 ';const a=document.createElement('span');a.setAttribute('data-resstgall','1');a.style.cssText='cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px';a.textContent=H.toLocaleString()+' held back by STAGE';a.title=window._reStgHeldTip||'';a.onclick=()=>{window._reStgSave(['is','wf','lb','fwd']);renderApp();};el.appendChild(a);}};
+          if(!H)el.textContent=tx;else{el.textContent=tx+' \u00b7 ';const a=document.createElement('span');a.setAttribute('data-resstgall','1');a.style.cssText='cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px';a.textContent=H.toLocaleString()+' held back by STAGE';a.title=window._reStgHeldTip||'';a.onclick=()=>{window._reStgSave(['is','wf','lb','fwd']);renderApp();};el.appendChild(a);}
+          const F=window._reFailHeld||0;if(F&&sc.closest('[data-rexp]')){el.appendChild(document.createTextNode(' \u00b7 '));const a=document.createElement('span');a.style.cssText='cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px';a.textContent=F.toLocaleString()+' failed hidden';a.title='SHOW FAILED is off. Click: show them';a.onclick=()=>{(window._reP||[APREF,savePref])[1]('resFail','1');renderApp();};el.appendChild(a);}};
         content.querySelectorAll('[data-rescroll]').forEach(sc=>{
           if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{if(sc.isConnected)window._reCutNote(sc);});else window._reCutNote(sc);
           if(!sc._reCutWired){sc._reCutWired=1;
