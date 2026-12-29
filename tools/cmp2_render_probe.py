@@ -121,7 +121,8 @@ PROBE_HTML = """<!DOCTYPE html>
 <script>
 var FIX = __FIX__;
 var __Q=new URLSearchParams(location.search),__LO=+(__Q.get('lo')||0),__HI=+(__Q.get('hi')||1e9),__IX=0;
-function __B(i){__IX++;return i>=__LO&&i<__HI;}
+var __ON=(__Q.get('on')||'').split(',').filter(Boolean).map(Number);
+function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
 (function(){
   var reported=false;
   function hook(w){
@@ -8882,7 +8883,34 @@ function __B(i){__IX++;return i>=__LO&&i<__HI;}
 """
 
 
-N_BLOCKS = len(re.findall(r'__B\(\d+\)&&\(function\(\)\{', PROBE_HTML))
+def _blocks():
+    """[case names of block 0, of block 1, ...] read off PROBE_HTML itself, so a part knows which cases it owes."""
+    at = [m.start() for m in re.finditer(r'__B\(\d+\)&&\(function\(\)\{', PROBE_HTML)] + [len(PROBE_HTML)]
+    pat = re.compile(r"(?:snap|dfxCase)\('([A-Za-z0-9_-]+)'|out\.cases\.([A-Za-z0-9_]+)\s*=|out\.cases\['([^']+)'\]\s*=")
+    return [list(dict.fromkeys(a or b or c for a, b, c in pat.findall(PROBE_HTML[lo:hi]))) for lo, hi in zip(at, at[1:])]
+
+
+BLOCKS = _blocks()
+N_BLOCKS = len(BLOCKS)
+
+
+def part_range(part, bsize):
+    """'2/3' -> (first block, end block). Whole batches only: a case may lean on what an earlier one of its batch left."""
+    k, n = (int(x) for x in str(part).split('/'))
+    nb = (N_BLOCKS + bsize - 1) // bsize
+    if not 1 <= k <= n <= nb:
+        raise ValueError('--part %s: want K/N with 1 <= K <= N <= %d' % (part, nb))
+    return nb * (k - 1) // n * bsize, min(N_BLOCKS, nb * k // n * bsize)
+
+
+# a case judged against another case's reading: a part that holds the first must run the second too
+LEANS_ON = {'rbstage': 'runboard'}
+
+
+def leaned_blocks(owed):
+    """The blocks to run besides the `owed` cases' own, because one of them is judged against a reading that is not among them."""
+    want = set(LEANS_ON[c] for c in owed if c in LEANS_ON) - set(owed)
+    return [i for i, b in enumerate(BLOCKS) if want & set(b)]
 
 
 def find_chrome():
@@ -8939,7 +8967,24 @@ def main(argv=None):
     ap.add_argument('--file', default=None,
                     help='gate this file as if it were index.html (self-test / diff use)')
     ap.add_argument('--fixture', default=None, help='override the run fixture path')
+    ap.add_argument('--part', default='1/1', help='K/N: only the K-th of N shares of the cases')
+    ap.add_argument('--only', default='', help='case names, comma separated: just the blocks that report them (by hand, never a gate)')
     args = ap.parse_args(argv)
+    bsize = max(1, int(os.environ.get('CMP2_BATCH') or 20))
+    b_lo, b_hi = part_range(args.part, bsize)
+    owed = [c for b in BLOCKS[b_lo:b_hi] for c in b]
+    spans = ['?lo=%d&hi=%d' % (lo, min(lo + bsize, b_hi)) for lo in range(b_lo, b_hi, bsize)]
+    if args.only:
+        want = set(args.only.split(','))
+        on = [i for i, b in enumerate(BLOCKS) if want & set(b)]
+        owed = [c for i in on for c in BLOCKS[i]]
+        if not want <= set(owed):
+            ap.error('no such case: ' + ', '.join(sorted(want - set(owed))))
+        args.part, spans = 'by hand', ['?on=' + ','.join(str(i) for i in on)]
+    lean = leaned_blocks(owed)
+    if lean:
+        spans.append('?on=' + ','.join(str(i) for i in lean))
+        owed += [c for i in lean for c in BLOCKS[i]]
 
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     alt_index = os.path.abspath(args.file) if args.file else None
@@ -8964,7 +9009,8 @@ def main(argv=None):
 
     pdir = os.path.join(root, '_probe')
     os.makedirs(pdir, exist_ok=True)
-    ppath = os.path.join(pdir, PROBE_FILENAME)
+    fname = PROBE_FILENAME.replace('.html', '_%d.html' % os.getpid())   # parts run side by side in one tree
+    ppath = os.path.join(pdir, fname)
     html = PROBE_HTML.replace('__FIX__', json.dumps(fixture))
     with open(ppath, 'w', encoding='utf-8') as f:
         f.write(html)
@@ -8972,17 +9018,16 @@ def main(argv=None):
     httpd = http.server.ThreadingHTTPServer(('127.0.0.1', 0), make_handler(root, alt_index))
     port = httpd.server_address[1]
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    url = 'http://127.0.0.1:%d/_probe/%s' % (port, PROBE_FILENAME)
+    url = 'http://127.0.0.1:%d/_probe/%s' % (port, fname)
     try:
         # BATCHED (2026-11-14, MANAGER): all 174 cases in one page piled up state until a single
         #   headless renderer held 9 GB and the PC sat at 0.5 GB free. Each batch of CMP2_BATCH
         #   top-level case blocks (default 20) now runs in its own fresh Chrome, which exits
         #   and frees its memory before the next starts; the readings are merged below.
         budget = int(os.environ.get('CMP2_PROBE_TIMEOUT') or 900)
-        bsize = max(1, int(os.environ.get('CMP2_BATCH') or 20))
         t_chrome = time.time()
         outs = []
-        for lo in range(0, N_BLOCKS, bsize):
+        for span in spans:
             left = budget - (time.time() - t_chrome)
             if left <= 0:
                 print('CMP2 PROBE: INCONCLUSIVE (chrome timed out after %d s; raise CMP2_PROBE_TIMEOUT)' % budget)
@@ -8990,7 +9035,7 @@ def main(argv=None):
             with tempfile.TemporaryDirectory() as ud:
                 cargs = [chrome, '--headless=new', '--disable-gpu', '--no-sandbox',
                          '--hide-scrollbars', '--virtual-time-budget=30000',
-                         '--user-data-dir=' + ud, '--dump-dom', url + '?lo=%d&hi=%d' % (lo, lo + bsize)]
+                         '--user-data-dir=' + ud, '--dump-dom', url + span]
                 try:
                     outs.append(subprocess.run(cargs, capture_output=True, text=True, encoding='utf-8',
                                                errors='replace', timeout=left).stdout or '')
@@ -9030,18 +9075,29 @@ def main(argv=None):
         return INCONCLUSIVE
 
     cases = data.get('cases') or {}
-    if len(cases) != N_CASES:
-        _want = set(re.findall(r"(?:snap|dfxCase)\('([A-Za-z0-9_]+)'", PROBE_HTML)) | set(re.findall(r"out\.cases\.([A-Za-z0-9_]+)\s*=", PROBE_HTML))
-        print('  missing cases: %s' % ', '.join(sorted(_want - set(cases)))[:600])
-        print('CMP2 PROBE: INCONCLUSIVE (only %d of %d cases reported, why=%s)'
-              % (len(cases), N_CASES, data.get('why')))
+    if sum(len(b) for b in BLOCKS) != N_CASES or set(cases) != set(owed):
+        print('  missing cases: %s' % ', '.join(sorted(set(owed) - set(cases)))[:600])
+        print('CMP2 PROBE: INCONCLUSIVE (%d of %d owed cases reported, %d cases in the file, want %d, why=%s)'
+              % (len(cases), len(owed), sum(len(b) for b in BLOCKS), N_CASES, data.get('why')))
         return INCONCLUSIVE
 
-    print('CMP2 PROBE: version %s, %d cases' % (data.get('VERSION'), len(cases)))
+    print('  part %s, version %s, %d of %d cases' % (args.part, data.get('VERSION'), len(cases), N_CASES))
+    # WHOSE LINE IS IT: a few lines have a name of their own and read another case's data (axes, columns, stage-counts,
+    #   control-count, a_famlabel_ovl). A part must not judge a case it did not run, so every line and every failure is
+    #   filed under the case that was read last before it.
+    class _Cases(dict):
+        last = None
+
+        def get(self, k, *a):
+            self.last = k
+            return dict.get(self, k, *a)
+    cases = _Cases(cases)
     bad = []
 
     def fail(msg):
-        bad.append(msg)
+        head = re.split(r'[: ]', msg, maxsplit=1)[0]
+        bad.append((head if head in _every else cases.last, msg))
+    _every = set(c for b in BLOCKS for c in b)
 
     # LINES PRINT AT THE END, labelled by what the verdict counted (2026-11-14, FRONTIER/MANAGER: the
     #   standalone probe printed explore/hosted FAIL above a PASS verdict). A case whose strict summary
@@ -9050,7 +9106,7 @@ def main(argv=None):
     _lines = []
 
     def line(name, ok, detail):
-        _lines.append((name, ok, detail))
+        _lines.append((name if name in _every else cases.last, name, ok, detail))
 
     # case 1: empty
     r = cases.get('empty', {})
@@ -10353,6 +10409,12 @@ def main(argv=None):
     line('c_mintrd', c_mintrd_ok, 'failed=%s | on=%s off=%s' % ([k for k, v in c_mintrd_chk.items() if not v], _on, _of))
     if not c_mintrd_ok:
         fail('c_mintrd: MIN TRADES should not double-count a no-trade-count row in the "rows plotted" headline -- see the c_mintrd line')
+    # case c_champmsg: the draw itself still counts (a saved 'crown' setting must not break the board), the note must stay gone
+    r = cases.get('c_champmsg', {})
+    cm_ok = r.get('call') == 'OK' and not r.get('errors') and not r.get('uncaught') and not r.get('hint')
+    line('c_champmsg', cm_ok, 'call=%s hint=%r errors=%s' % (r.get('call'), (r.get('hint') or '')[:80], (r.get('errors') or r.get('uncaught') or [])[:1]))
+    if not cm_ok:
+        fail('c_champmsg: a saved crown-relative setting breaks the EXPLORE draw, or the retired AXIS note is back')
     # case c_champmsg was RETIRED on 2026-11-13 (board w127): the AXIS control that put the
     #   chart into CHAMPION mode came off the screen, so there is no such note to check.
     # == review-round regression cases (r_*) ==
@@ -10834,6 +10896,17 @@ def main(argv=None):
     if not r4f_ok:
         fail('r4_failnote: PLOT FAILURES ON and LOAD ALL must only claim rows they can place -- see the r4_failnote line')
 
+    # case r4_relnote: the AXIS / CHAMPION control came off on 2026-11-13 (board w127). A saved 'crown' setting must still draw, skip no row for
+    #   it any more, and every row the chart pass read must be counted once, by its own cause
+    r = cases.get('r4_relnote', {})
+    r4n_chk = {'renders OK': r.get('call') == 'OK' and not r.get('errors') and not r.get('uncaught'),
+               'no row skipped for the retired CHAMPION axis': not r.get('rel'),
+               'every row read is counted once': (r.get('shownN') or 0) > 0 and r.get('sum') == r.get('shownN')}
+    r4n_ok = all(r4n_chk.values())
+    line('r4_relnote', r4n_ok, 'failed=%s | rel=%r sum=%r shown=%r head=%r'
+         % ([k for k, v in r4n_chk.items() if not v], r.get('rel'), r.get('sum'), r.get('shownN'), r.get('head')))
+    if not r4n_ok:
+        fail('r4_relnote: a saved crown-relative setting must draw, skip nothing for it, and count every row read -- see the r4_relnote line')
     # case r4_relnote was RETIRED on 2026-11-13 (board w127) with the AXIS / CHAMPION control.
 
     # case r4_offers
@@ -11130,8 +11203,16 @@ def main(argv=None):
         if not ok:
             fail(name + ': see the ' + name + ' line')
 
+    # a part judges the cases it ran
+    other = _every - set(owed)
+    _lines = [x for x in _lines if x[0] not in other]
+    bad = [m for own, m in bad if own not in other]
+    unseen = set(owed) - set(x[0] for x in _lines)
+    if unseen:
+        fail_note = 'case(s) that ran but are judged nowhere: ' + ', '.join(sorted(unseen))
+        bad.append(fail_note)
     nwarn = 0
-    for name, ok, detail in _lines:
+    for _own, name, ok, detail in _lines:
         counted = any(x.startswith(name + ':') or x.startswith(name + ' ') for x in bad)
         lab = 'OK' if ok else ('FAIL' if counted else 'WARN')
         if lab == 'WARN':
@@ -11144,7 +11225,7 @@ def main(argv=None):
         for b in bad:
             print('  - ' + b)
         return FAIL
-    print('CMP2 PROBE: PASS (VERSION=%s, %d cases%s)' % (data.get('VERSION'), len(cases),
+    print('CMP2 PROBE: PASS (VERSION=%s, part %s, %d cases%s)' % (data.get('VERSION'), args.part, len(cases),
           (', %d WARN' % nwarn) if nwarn else ''))
     return PASS
 

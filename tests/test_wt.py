@@ -89,7 +89,7 @@ def test_every_gate_ship_has_run_is_still_in_the_table_in_the_same_order():
                             'known-bad build - not pushing'),
         ('rtsprobe', 'past-run WF P&L panel render gate FAILED - not pushing'),   # 2026-11-22 board 131 + 132
         ('axes', '1E axes / 1A funnel render gate FAILED - not pushing'),
-        ('cmp2', 'COMPARE beta (cmp2) render gate FAILED - not pushing'),
+        *[('cmp2-%d' % k, 'COMPARE beta (cmp2) render gate, part %d of 9 FAILED - not pushing' % k) for k in range(1, 10)],
         ('pc', 'PC page render gate FAILED - not pushing'),
         ('boardidx', 'BOARD INDEX gate FAILED - not pushing'),
         ('tradeidx', 'TRADES INDEX gate FAILED - not pushing'),
@@ -111,7 +111,7 @@ def test_every_gate_ship_has_run_is_still_in_the_table_in_the_same_order():
 def test_the_triggers_are_the_ones_ship_always_used():
     trig = dict((g.key, g.trigger) for g in wt.GATES)
     assert trig['boot'] == 'always'
-    for k in ('studies', 'paper', 'report', 'axes', 'cmp2', 'pc', 'research', 'importtz',
+    for k in ('studies', 'paper', 'report', 'axes', *['cmp2-%d' % k for k in range(1, 10)], 'pc', 'research', 'importtz',
               'home', 'webull', 'registry'):
         assert trig[k] == 'index', k
     assert trig['report-selftest'] == ('tools/report_render_probe.py',

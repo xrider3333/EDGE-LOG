@@ -589,6 +589,9 @@ var CASES=__CASES__, FIX=__FIX__, CANNED=__CANNED__, FIXX=__FIXX__;
           // EXPANDED VIEW: open it the way a double-click does (expandEquity on the card's own data-eqx host), read it, close it
           if(cfg.expand){var E={};try{var host=q('#res-step-8[data-eqx]')||q('#res-step-8 [data-eqx]');E.host=!!host;
             if(host){var pay=JSON.parse(decodeURIComponent(host.getAttribute('data-eqx')));E.payAlt=pay.alt||0;E.payMode=pay.ddMode||null;E.title=pay.title||'';
+              // it draws on requestAnimationFrame. Under --virtual-time-budget a busy PC hands out no frame at all while the page clock runs through any
+              //   wait (15 s of it passed in a moment, 27 December), so while the view is open its frames come from the page clock itself
+              E.raf=w.requestAnimationFrame;w.requestAnimationFrame=function(f){return w.setTimeout(function(){f(w.performance.now());},16);};
               w.expandEquity(host);E.open=!!d.getElementById('eqx-svg');}}catch(_ee){E.err=String(_ee&&_ee.stack?_ee.stack:_ee);}A.exp=E;}
           r.a1=A;}
         r.errors=sink.errors.slice(0,20);
@@ -596,13 +599,16 @@ var CASES=__CASES__, FIX=__FIX__, CANNED=__CANNED__, FIXX=__FIXX__;
       }catch(e){r.sampleErr=String(e&&e.stack?e.stack:e);}
       if(cfg.steps&&!r.sampleErr){r.expoSteps=[];stepExpo(0);return;}
       if(cfg.sSteps&&!r.sampleErr){r.stampSteps=[];stepStamp(0);return;}
-      if(cfg.expand&&r.a1&&r.a1.exp&&r.a1.exp.open){var _e0=Date.now();   // wait for the drawn labels, not a fixed time: on a busy PC 0.6 s was too short (12-24)
-        (function drawn(){var q=d.getElementById('eqx-svg');if(!(q&&q.querySelector('text'))&&Date.now()-_e0<8000){setTimeout(drawn,100);return;}setTimeout(expRead,600);})();return;}
+      if(cfg.expand&&r.a1&&r.a1.exp&&r.a1.exp.open){expWait(Date.now());return;}
       out.cases[nm]=r;
       runCase(i+1);
     }
-    // the expanded 1A draws on its own frame: read it once it has painted, hover it, close it
-    function expRead(){var E=r.a1.exp;
+    // wait until the expanded 1A has drawn (not a fixed 600 ms). Never drawn in 15 s of the page clock = read as it is, so it fails
+    function expWait(t0){var sv=d.getElementById('eqx-svg');
+      if(!(sv&&sv.querySelector('g[data-eqxbars]')&&sv.querySelector('text'))&&Date.now()-t0<15000){setTimeout(function(){expWait(t0);},100);return;}
+      r.a1.exp.waitedMs=Date.now()-t0;expRead();}
+    // read it, hover it, close it
+    function expRead(){var E=r.a1.exp;if(E.raf){w.requestAnimationFrame=E.raf;delete E.raf;}
       try{var sv2=d.getElementById('eqx-svg'),ch2=d.getElementById('eqx-chart'),rd2=d.getElementById('eqx-read');
         if(sv2){E.bars=sv2.querySelectorAll('g[data-eqxbars] rect').length;var gb=sv2.querySelector('g[data-eqxbars]');E.barsKind=gb?gb.getAttribute('data-eqxbars'):null;
           E.ddLabels=[].map.call(sv2.querySelectorAll('text'),function(t){return t.textContent||'';}).filter(function(t){return /^-~|^-[$]|^0%$|^[$]0$/.test(t);});
@@ -1004,7 +1010,7 @@ def _check_1a(nm, A, fixture):
             f.append('%s: the CHAMPION button should be in place but hidden while the champion is drawn (got %r)' % (nm, A.get('backVis')))
         if A.get('bars') != 1:
             f.append('%s: the champion chart carries %s daily-bar layers, want 1' % (nm, A.get('bars')))
-        bad = [t for t in (A.get('optText') or [])[1:] if not re.match(r'^(\U0001F451 )?#' + rid + r'\.\S+ (raw|gate|tilt|hybrid|keel) \u00b7 ', t)]
+        bad = [t for t in (A.get('optText') or [])[1:] if not re.match(r'^(\U0001F451 )?#' + rid + r'\.\S+ AV1 (raw|gate|tilt|hybrid|keel) \u00b7 ', t)]
         if bad:
             f.append('%s: %d picker rows are not in the stored-number label format, e.g. %r' % (nm, len(bad), bad[:2]))
     if nm in ('a1-ddpct', 'a1-daily') and A.get('bars1b') != 1:
@@ -1123,12 +1129,12 @@ def _check_cfg_labels(nm, r, fixture):
     want = _cfg_rows_of(fixture)
     if len(want) < 20:
         return ['%s: the sample run carries no stored config numbers - the case tests nothing' % nm]
-    lab = re.compile(r'^#' + rid + r'\.(\d+) (raw|gate|tilt|hybrid|keel) ' + dot + r' (\S.*)$')
+    lab = re.compile(r'^#' + rid + r'\.(\d+) AV1 (raw|gate|tilt|hybrid|keel) ' + dot + r' (\S.*)$')
     n_raw = n_ml = 0
     for key, txt in rows:
         m = lab.match(txt)
         if not m:
-            f.append('%s: row %s reads %r, want "#%s.<stored number> <type> . <detail>"' % (nm, key, txt, rid))
+            f.append('%s: row %s reads %r, want "#%s.<stored number> AV1 <type> . <detail>"' % (nm, key, txt, rid))
             continue
         n_raw += m.group(2) == 'raw'
         n_ml += m.group(2) != 'raw'
@@ -1400,8 +1406,7 @@ def _attempt(chrome, root, alt_index, fixture):
     "the app did not boot", which is deterministic and belongs to the boot gate.
     """
     pdir = os.path.join(root, '_reportprobe')
-    if not os.path.isdir(pdir):
-        os.makedirs(pdir)
+    os.makedirs(pdir, exist_ok=True)
     ppath = os.path.join(pdir, 'probe.html')
     html = (PROBE_HTML
             .replace('__CASES__', json.dumps([[n, c] for n, c in CASES]))
@@ -1608,7 +1613,7 @@ def _attempt(chrome, root, alt_index, fixture):
             have = dict(((x[0], x[1]), x[2]) for x in L)
             for (kind, k), want in ((('paper', 'ENGUQ_335'), 'ENGU-Q #335 defaults raw'), (('book', 'ORB234'), 'ORB #234.3 raw'),
                                     (('book', 'NOISE422'), 'NOISE #422.26 raw'), (('book', 'OPUS55a'), 'SMALL LEGS #524.6 raw'),
-                                    (('book', 'ENGUQ335'), 'ENGU-Q #335 fold 8'), (('book', 'GLDNIGHT'), 'GOLD OVERNIGHT #541 champ raw')):
+                                    (('book', 'ENGUQ335'), 'ENGU-Q #335 fold 8'), (('book', 'GLDNIGHT'), 'GOLD OVERNIGHT #541 defaults raw')):
                 if have.get((kind, k)) != want:
                     fails.append('%s: %s leg %s reads %r, want %r' % (nm, kind, k, have.get((kind, k)), want))
         if nm == 'funnel-eqr-482':

@@ -696,9 +696,11 @@ GATES = [
     # CMP2 GATE (2026-09-08): the COMPARE beta LEADERBOARD (augurSub==='cmp2'), its
     # expand-a-family sub-rows and the COMPARE/EXPLORE placeholder screens, rendered from the run
     # fixture plus an empty-runHistory case.
-    Gate('cmp2', 'COMPARE beta (cmp2) render gate', 'tools/cmp2_render_probe.py', 'index',
-         'COMPARE beta (cmp2) render gate FAILED - not pushing', '(cmp2 probe produced no output)',
-         prefix='CMP2 PROBE:'),
+    # In NINE parts, one browser each (2026-12-27): all 178 cases in one run took over the 5 minutes a check may last, and on the
+    # slow cores of a full PC (post_push_tests.be_gentle) two browsers in a row did too.
+    *[Gate('cmp2-%d' % k, 'COMPARE beta (cmp2) render gate, part %d of 9' % k, 'tools/cmp2_render_probe.py', 'index',
+           'COMPARE beta (cmp2) render gate, part %d of 9 FAILED - not pushing' % k, '(cmp2 probe produced no output)',
+           prefix='CMP2 PROBE:', args=('--part', '%d/9' % k)) for k in range(1, 10)],
 
     # PC PAGE GATE (2026-10-29, board pc p12): a brand new view with its own two Firestore
     # documents - it reads the runner's quiet_status and its one button writes control/quiet.
@@ -800,7 +802,7 @@ GATES = [
          'WEBULL gate SELF-TEST FAILED - the gate no longer catches a deliberately broken build - '
          'not pushing', '(WEBULL probe self-test produced no output)',
          prefix='SELFTEST:', args=('--selftest',), slow=True,
-         cover=('tools/webull_board_probe.py', 'tools/fixtures/qqq_exec_box1005.json',
+         cover=('tools/webull_board_probe.py', 'tools/page_parts.py', 'tools/fixtures/qqq_exec_box1005.json',
                 'tools/fixtures/qqq_exec_shadow_trades.json', 'tools/fixtures/qqq_exec_dip_live.json',
                 'tools/fixtures/qqq_exec_next_trade.json', 'tools/fixtures/paper_board.json',
                 'tools/paper_render_probe.py', 'tools/ledger_removed.py', 'tools/kill_on_exit.py',
