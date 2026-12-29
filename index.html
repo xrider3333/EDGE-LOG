@@ -3171,7 +3171,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='100.43';
+const VERSION='100.44';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3191,7 +3191,8 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'100.42',date:'2026-12-29',notes:['EXPLORE: the table went empty when scrolled far down, since v100.40. A row without a run number broke the new LEDG hover. Repaired. (board 425)']},
+const CHANGELOG=[{v:'100.44',date:'2026-12-29',notes:['EXPLORE: the RUN column is as wide as the longest run name; a longer test name is cut and stands whole in the hover. The table takes only the width its columns need and the scatter gets the rest, unless you dragged the divider yourself.']},
+{v:'100.42',date:'2026-12-29',notes:['EXPLORE: the table went empty when scrolled far down, since v100.40. A row without a run number broke the new LEDG hover. Repaired. (board 425)']},
 {v:'100.41',date:'2026-12-29',notes:['EXPLORE: the LEDG hover of ENGU-Q #335 says that its amount is the followed line, and gives its real trades beside it. DIP #424 names its real trades with their number and days too. (board 425)']},
 {v:'100.40',date:'2026-12-29',notes:['EXPLORE: LEDG no longer shows DIP #424, which is retired on Webull. Its two followed versions are not in the ledger list either, so both pages now show the same strategies. The hover gives the retirement day and what its old trades made. (board 425)']},
 {v:'100.39',date:'2026-12-29',notes:['EXPLORE: the hover over RUN says when a chat test covers in-sample and walk-forward years together. 1,322 tests stand under one of the two; 1,230 of them saved no dates, only about 15 years of length, and say so. No figure changed. (board 408)']},
@@ -49181,6 +49182,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // how much of the width the chart takes in the split layout, as a percentage. Dragged on
         //   the bar between the two columns, double-click puts it back.
         const _reSplitW=(()=>{const v=+APREF.resSplitW;return (isFinite(v)&&v>=22&&v<=78&&!(_c2Exp&&v===48))?v:(_c2Exp?63.4:48);})();
+        window._reSplitAuto=!!_c2Exp&&_reSplitW===63.4;if(_c2Exp&&window._reHugW==null){let h=0;try{h=+localStorage.getItem('edgelog_reHug')||0;}catch(_h){}window._reHugW=(h>200&&h<4000)?h:0;}
+        const _reSplitCss=(window._reSplitAuto&&window._reHugW)?('min(63.4%,'+Math.max(420,window._reHugW)+'px)'):(_reSplitW+'%');
         // READ AS (owner ask, 2026-08-19). VS CROWN subtracts the family crowned configuration
         //   from every point, so the crown sits at the origin and every other variant reads as the
         //   money and the drawdown it ADDED or GAVE UP against the thing actually being traded.
@@ -52322,7 +52325,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const grank={};
           pts.slice().sort((a,b)=>(b.y-a.y)*_reYSgn()).forEach((p,i)=>{grank[p.st.key+':'+p.r.n]=i+1;});
           const yf=_reYfmt(),xf=(['dd','dd5','raw','ppt'].indexOf(_reXAxis)>=0)?'money':'num';
-          const _xz=_reXpWH('board'),W=_xz?_xz.W:980,CH=_xz?_xz.H:_reChH(),L=88,R=W-30,T=22,B=CH-56,XT=CH-36,XC=CH-10;
+          const _xz=_reXpWH('board'),_cw=(_c2Exp&&window._reChW>980)?window._reChW:980,W=_xz?_xz.W:_cw,CH=_xz?_xz.H:((_cw>980&&!(+_reChHs.board))?Math.max(560,Math.min(Math.round(560*_cw/980),(window.innerHeight||900)-300)):_reChH()),L=88,R=W-30,T=22,B=CH-56,XT=CH-36,XC=CH-10;
           const showN=(pts.length<=_reLblMax);
           let g='';
           // W128: the zoom geometry belongs to THIS drawing. Cleared first, so a chart with
@@ -55958,7 +55961,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
 
         // TABLES on the left of the drag bar, CHART on its right. With the split off they
         //   simply stack, which is what a narrow window gets.
-        const _reSplitBar='<div data-resplitbar title="'+_reEsc('Drag left or right to give the tables more or less of the width. The size is remembered and survives a reload. Double-click to put it back to half.')+'" style="flex:0 0 '+(_c2Exp?8:14)+'px;align-self:stretch;min-height:180px;padding-top:'+(_c2Exp?44:0)+'px;box-sizing:border-box;cursor:col-resize;display:flex;align-items:flex-start;justify-content:center;touch-action:none"><div style="position:sticky;top:46vh;width:5px;height:72px;border-radius:3px;background:var(--border2)"></div></div>';
+        const _reSplitBar='<div data-resplitbar title="'+_reEsc('Drag left or right to give the tables more or less of the width. The size is remembered and survives a reload. Double-click to fit the table.')+'" style="flex:0 0 '+(_c2Exp?8:14)+'px;align-self:stretch;min-height:180px;padding-top:'+(_c2Exp?44:0)+'px;box-sizing:border-box;cursor:col-resize;display:flex;align-items:flex-start;justify-content:center;touch-action:none"><div style="position:sticky;top:46vh;width:5px;height:72px;border-radius:3px;background:var(--border2)"></div></div>';
         const _reSideBarDrag='<div data-residebar title="'+_reEsc('Drag left or right to set how wide the controls are. The width is remembered and survives a reload. Double-click to put it back.')+'" style="flex:0 0 11px;border-left:1px solid var(--border2);align-self:stretch;min-height:180px;cursor:col-resize;display:flex;align-items:flex-start;justify-content:center;touch-action:none"><div style="position:sticky;top:46vh;width:3px;height:56px;border-radius:2px;background:var(--border2)"></div></div>';
         // STACKED IS DRAGGABLE TOO (owner 2026-08-28: "need to be able to resize stuff when
         //   im in both horizontal and vertical split"). Side-by-side has always had a bar;
@@ -56078,7 +56081,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           body='<div data-rexp="1">'+_c2ExpTop+'<div class="rx-shell">'+_rxBar
             +'<div class="rx-main">'
               +(_c2CanSplit?('<div style="display:flex;align-items:flex-start;flex-wrap:nowrap">'
-                  +'<div data-resplitl style="width:'+_reSplitW+'%;min-width:280px;position:sticky;top:0px;overflow:auto'+(window._reSplitLH?(';max-height:'+window._reSplitLH):'')+'">')
+                  +'<div data-resplitl style="width:'+_reSplitCss+';min-width:280px;position:sticky;top:0px;overflow:auto'+(window._reSplitLH?(';max-height:'+window._reSplitLH):'')+'">')
                 :(_reBody?('<div data-restackl style="max-height:'+_reStackH+'px;overflow:auto">'):'<div>'))
               +_reBody
               +(_c2CanSplit?('</div>'+_reSplitBar
@@ -67049,13 +67052,13 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const row=bar.parentElement,left=content.querySelector('[data-resplitl]');
         if(!row||!left)return;
         _reOn(bar,'s12','pointerdown',e=>{e.preventDefault();
-          const rr=row.getBoundingClientRect();let pct=parseFloat(left.style.width)||48;
-          const mv=ev=>{pct=Math.max(22,Math.min(78,(ev.clientX-rr.left)/(rr.width||1)*100));
+          const rr=row.getBoundingClientRect(),ex=!!left.closest('[data-rexp]');let mvd=!ex,pct=ex?(left.getBoundingClientRect().width/(rr.width||1)*100):(parseFloat(left.style.width)||48);
+          const mv=ev=>{if(!mvd&&Math.abs(ev.clientX-e.clientX)<4)return;mvd=true;window._reSplitAuto=false;pct=Math.max(22,Math.min(78,(ev.clientX-rr.left)/(rr.width||1)*100));
             left.style.width=pct.toFixed(1)+'%';};
           const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);
-            savePref('resSplitW',Math.round(pct));if(typeof window._reFitCols==='function')window._reFitCols();};
+            if(!mvd)return;savePref('resSplitW',(ex&&Math.round(pct)===48)?47:Math.round(pct));if(typeof window._reFitCols==='function')window._reFitCols();};
           window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);});
-        _reOn(bar,'s13','dblclick',()=>{left.style.width=left.closest('[data-rexp]')?'63.4%':'48%';savePref('resSplitW',48);if(typeof window._reFitCols==='function')window._reFitCols();});});
+        _reOn(bar,'s13','dblclick',()=>{const ex=!!left.closest('[data-rexp]');window._reSplitAuto=ex;left.style.width=ex?'63.4%':'48%';savePref('resSplitW',48);if(typeof window._reFitCols==='function')window._reFitCols();});});
       content.querySelectorAll('[data-rxside]').forEach(b=>{b.onclick=e=>{e.stopPropagation();const s=b.closest('.rx-side');if(!s)return;
         const shut=!s.classList.contains('shut'),ph=(window.innerWidth||1000)<=760;s.classList.toggle('shut',shut);b.setAttribute('aria-expanded',shut?'false':'true');
         savePref(ph?'resPanelPh':'resPanel',shut?'shut':'open');
@@ -67235,7 +67238,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const t0=vis[0],hr0=t0.tHead&&t0.tHead.rows[0];if(!hr0)return null;
           // EXPLORE shows its whole fixed column set (see _reXtraFill) and scrolls sideways; RUN is capped so one long
           //   configuration label cannot widen it for every row (owner 12-11 "the run column will expand too much")
-          const isExp=!!t0.closest('[data-rexp]'),RUNCAP=230;
+          const isExp=!!t0.closest('[data-rexp]');
+          // (owner 12-29) RUN is as wide as the longest run name, 16 letters; a longer chat test name is cut, whole in its hover. No column takes spare room
+          const RUNCAP=(()=>{if(!isExp)return 230;const c=t0.querySelector('tbody tr[data-rerow] td:nth-child('+(Array.prototype.findIndex.call(hr0.cells,h=>h.getAttribute('data-recol')==='RUN')+1)+')');if(!c)return 130;
+            const s=getComputedStyle(c),k=s.fontWeight+' '+s.fontSize+' '+s.fontFamily;if(window._reRunW&&window._reRunW.k===k)return window._reRunW.w;const x=document.createElement('canvas').getContext('2d');x.font=k;const w=Math.ceil(x.measureText('#555.42 AV1 KEEL').width)+12;window._reRunW={k:k,w:w};return w;})();
           const N=hr0.cells.length,all=(t0.getAttribute('data-retbl')==='all');
           const nmH=Array.prototype.map.call(hr0.cells,th=>th.getAttribute('data-recol')||'');
           const iR=nmH.indexOf('RANK'),iF=nmH.indexOf('FAMILY'),iN=nmH.indexOf('RUN');
@@ -67358,7 +67364,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             rem[i]=+(th.getAttribute('data-recolw')||0);xt[i]=th.hasAttribute('data-rextra');});
           const want=nat.map((w,i)=>{
             // EXPLORE = spreadsheet columns (owner 12-12): a dragged width is THE width, wider or narrower than the content
-            if(isExp&&!(rem[i]>0)&&mnw[i]){const once=!!t0.querySelector('[data-rename]'),cap={RUN:once?1e4:RUNCAP,CONFIG:240,READ:200,FAMILY:240}[nm[i]]||1e4;return Math.max(24,mnh[i]||0,Math.min(cap,mnw[i]+2));}   // (board 409) the longest figure or the heading on two lines, plus 10 px: no empty room
+            if(isExp&&!(rem[i]>0)&&mnw[i]){const cap={RUN:RUNCAP,CONFIG:240,READ:200,FAMILY:240}[nm[i]]||1e4;return Math.max(24,mnh[i]||0,Math.min(cap,mnw[i]+2));}   // (board 409) the longest figure or the heading on two lines, plus 10 px: no empty room
             if(nm[i]==='FAMILY'){const lo=Math.max(hw[i],fmn||w);return Math.max(lo,Math.min(w,(rem[i]>0)?rem[i]:lo));}
             if(isExp&&rem[i]>0)return Math.max(24,mnh[i]||0,rem[i]);   // (board 409) but never narrower than its heading on two lines
             if(isExp&&nm[i]==='RUN')return Math.max(hw[i],Math.min(w,RUNCAP));
@@ -67369,7 +67375,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // (12-25) and the short candidate rows of ONE TABLE do not inherit the width the long ones had in the by-study view
           if(isExp){const vk=_xBase+'|'+all+'|'+(t0.querySelector('[data-rename]')?1:0);if(!window._reExpW||window._reExpW.vk!==vk)window._reExpW={vk:vk,w:{}};const W=window._reExpW.w;
             want.forEach((w,i)=>{if(rem[i]>0)return;const k=nm[i];if(!(W[k]>=w))W[k]=w;else want[i]=W[k];});}
-          const avail=Math.floor(Math.min.apply(null,vis.map(t=>t.parentElement.clientWidth)));
+          let avail=Math.floor(Math.min.apply(null,vis.map(t=>t.parentElement.clientWidth)));
           const show=want.map(()=>all||isExp);
           if(!all&&!isExp){let used=0;
             want.map((w,i)=>i).sort((a,b)=>(pr[a]-pr[b])||(a-b)).forEach(i=>{if(pr[i]<0||used+want[i]<=avail){show[i]=true;used+=want[i];}});}
@@ -67390,11 +67396,15 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // EXPLORE (owner 12-11 "too much gaps"): the columns keep their own width there; spare room stays at the right edge
           //   instead of being spread over every column as empty space between the figures
           if(extra>0&&t0.closest('[data-rexp]'))extra=0;
-          // (board 409, owner 12-28) the room left over goes to CONFIG, or to RUN where the table has no CONFIG, whose text is then cut later; a width you dragged stays
-          if(isExp){const iC=nm.indexOf('CONFIG')>=0?nm.indexOf('CONFIG'):iN;if(iC>=0&&show[iC]&&!(rem[iC]>0)&&avail>sum)fin[iC]+=avail-sum;
+          // (owner 12-29) THE TILE HUGS THE TABLE: side by side, and as long as you have not dragged the divider, it is as wide as its columns (never more
+          //   than before) and the chart gets the rest. Kept for the next opening, so the page is drawn at that width at once
+          if(isExp){const sl=t0.closest('[data-resplitl]'),row=sl&&sl.parentElement;
+            if(sl&&row&&window._reSplitAuto){const was=sl.offsetWidth,over=was-avail,cap=Math.floor(row.clientWidth*.634),w=Math.max(Math.min(420,cap),Math.min(cap,sum+over));
+              if(window._reHugW!==sum+over){window._reHugW=sum+over;try{localStorage.setItem('edgelog_reHug',String(sum+over));}catch(_h){}}
+              if(Math.abs(w-was)>1){sl.style.width=w+'px';avail+=w-was;}}
             // (board 409) wider than its box: the columns before the right edge share the few pixels left, so the edge falls between two columns
             //   and no single letter of the next one peeks out. Never more than 10 px each, never a width you dragged
-            else if(sum>avail){let c=0,k=0;for(;k<fin.length;k++){if(!show[k])continue;if(c+fin[k]>avail)break;c+=fin[k];}
+            if(sum>avail){let c=0,k=0;for(;k<fin.length;k++){if(!show[k])continue;if(c+fin[k]>avail)break;c+=fin[k];}
               const gap=avail-c,cs=[];for(let i=0;i<k;i++)if(show[i]&&!(rem[i]>0)&&!STK[nm[i]])cs.push(i);
               if(gap>0&&cs.length&&gap<=10*cs.length)cs.forEach((i,j)=>{fin[i]+=Math.floor(gap/cs.length)+(j<gap%cs.length?1:0);});}}
           if(extra>0){const fl=[];let fs=0;show.forEach((s,i)=>{if(s&&!STK[nm[i]]&&!(short&&CAP[nm[i]])){fl.push(i);fs+=fin[i];}});
@@ -68081,6 +68091,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             // (speed 12-29) not by laying the page out in the middle of the redraw (150 ms): the observer reports right after the layout and before the picture
             if(!window.ResizeObserver)fit();else{if(s._fitRo)s._fitRo.disconnect();s._fitRo=new ResizeObserver(()=>{if(s.__cvWid)s.__cvWid(s.clientWidth);fit();});s._fitRo.observe(s);}});
           root.querySelectorAll('svg[data-recurvesvg]').forEach(s=>window._reCvWire(s));
+          // (owner 12-29) a scatter wider than 980 px is drawn at its own width: the dots spread out. Measured by the observer after the layout, drawn again only when the width changed
+          {const s=root.querySelector('[data-rexp] svg[data-rezoomsvg]')||(root.closest&&root.closest('[data-rexp]')?root.querySelector('svg[data-rezoomsvg]'):null);if(window._reSvRO){window._reSvRO.disconnect();window._reSvRO=null;}
+            if(s&&window.ResizeObserver){window._reSvRO=new ResizeObserver(es=>{if(window._reXp||window._reDragging||!s.isConnected)return;const w=Math.round(es[es.length-1].contentRect.width);if(!w)return;const W=w>980?w:980;if(Math.abs(W-(+(s.getAttribute('viewBox')||'').split(/\s+/)[2]||980))<=6)return;
+              window._reChW=W;clearTimeout(window._reSvT);window._reSvT=setTimeout(()=>{if(!window._reXp&&!window._reDragging&&window._reChartRedo)window._reRedrawChart(1);},60);});window._reSvRO.observe(s);}}
           // the scatter's axis words keep their size in a narrow tile too (their own size stands in data-fs: a redraw copies the chart, and a copy keeps attributes only,
           //   so words already made larger were made larger once more on every second redraw)
           root.querySelectorAll('svg[data-rezoomsvg]').forEach(s=>{const words=()=>{const w=s.clientWidth;if(!w)return;const k=Math.min(1.7,Math.max(1,(+(s.getAttribute('viewBox')||'').split(/\s+/)[2]||980)/w));if(k<1.03)return;
