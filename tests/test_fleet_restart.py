@@ -183,6 +183,13 @@ def test_a_start_that_is_needed_is_never_held_back(monkeypatch):
         assert fr.recent_start() < 5                         # and it is the new first start
 
 
+def test_the_note_is_never_in_the_future(monkeypatch):
+    for t in (1000.0, 1000.5, 1000.999):
+        monkeypatch.setattr(fr.time, "time", lambda: t)
+        fr.note_start()
+        assert 0 <= fr.recent_start() < 1
+
+
 def test_a_restart_on_purpose_says_so(monkeypatch):
     seen = {}
     monkeypatch.setattr(fr, "LOG_PATH", os.devnull)

@@ -192,7 +192,7 @@ def has_primary(inv):
 def note_start():
     try:
         with open(START_NOTE, "w", encoding="utf-8") as f:
-            f.write("%.0f" % time.time())
+            f.write("%d" % time.time())      # cut, never rounded up: a time in the future counts as unknown
     except OSError:
         pass
 
