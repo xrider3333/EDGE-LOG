@@ -3181,7 +3181,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='100.91';
+const VERSION='100.92';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3201,7 +3201,8 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'100.90',date:'2026-12-29',notes:['BOOKS: the older three-leg book (study rows 1667 and 1681) was run again without the contract price jump; its figures are new.']},
+const CHANGELOG=[{v:'100.92',date:'2026-12-29',notes:['SYNC TABS: a click on a strategy shows its run in the RESULTS tab again when the run is older than the newest 75.','PAST RUNS: older AV1 and AV2 pairs stay one row after a visit to EXPLORE.']},
+{v:'100.90',date:'2026-12-29',notes:['BOOKS: the older three-leg book (study rows 1667 and 1681) was run again without the contract price jump; its figures are new.']},
   {v:'100.88',date:'2026-12-29',notes:['EXPLORE: the hover of a run with a note mark now also gives the sentence of the note, not only its name.']},
   {v:'100.87',date:'2026-12-29',notes:['PAST RUNS on the PC reads the figures of every run: the four walk-forward columns are filled, and a sort by them ranks all runs, not only the few that were loaded. LOAD 75 MORE goes on to the oldest run without another read.']},
 {v:'100.84',date:'2026-12-29',notes:['BOOKS: 17 books were run again without the contract price jump in the ENGU-Q leg. Their figures, study rows and notes are new; the mark and the hover BEING RUN AGAIN are gone.']},
@@ -6515,7 +6516,7 @@ function _lgSyncShow(m){
   if(!m||!m.run||!m.n||m.n===_lgSyncSeen)return;_lgSyncSeen=m.n;
   if(!_lgSyncOn()||activeTab!=='augur'||augurSub!=='runs')return;
   const k=String(m.run),cfg=String(m.cfg||'');
-  if(Array.isArray(runHistory)&&runHistory.length&&!runHistory.some(r=>r&&String(r.id)===k))return;   // no saved run
+  if(Array.isArray(runHistory)&&runHistory.length&&!_runsEvery(runHistory,true).some(r=>r&&String(r.id)===k))return;   // no saved run
   window._lgSyncCfg=cfg?{run:k,cfg:cfg}:null;
   augurRunSel=k;augurSub='runs';renderApp();}   // the same three steps as a click in the run list ([data-run])
 const _lgSyncBc=(()=>{try{const b=new BroadcastChannel('el_lg_sync');b.onmessage=e=>_lgSyncShow(e.data);return b;}catch(e){return null;}})();
@@ -9388,8 +9389,8 @@ window._oldRuns=window._oldRuns||[];window._oldRunsState='idle';window._oldRunsG
 function _oldRunsWant(arch){const have=new Set();
   [runHistory,window._oldRuns,window._starRuns,window._keyRuns].forEach(L=>(L||[]).forEach(r=>{if(r&&r.id!=null&&!r._slim)have.add(String(r.id));}));
   return (window._runsIdx||[]).filter(r=>r&&r.id!=null&&(arch||!r.archived)&&!have.has(String(r.id))).map(r=>String(r.id));}
-function _oldRunsLoad(arch){
-  if(!_runsUid||!window._elLocal||window._runsSlim||window._oldRunsState==='loading'||Date.now()<window._oldRunsAt)return;
+function _oldRunsLoad(arch,beside){   // beside = the light list of every run stays the loaded list (_runsEveryLoad)
+  if(!_runsUid||!window._elLocal||(window._runsSlim&&!beside)||window._oldRunsState==='loading'||Date.now()<window._oldRunsAt)return;
   const q=_oldRunsWant(arch).filter(id=>!window._oldRunsBad[id]);if(!q.length)return;
   window._oldRunsState='loading';const gen=++window._oldRunsGen,got=[],fl=encodeURIComponent(RUNS_LOCAL_FIELDS.join(','));let miss=0;
   const one=()=>{const id=q.shift();if(id==null||gen!==window._oldRunsGen)return Promise.resolve();
@@ -9617,7 +9618,8 @@ function _oldRunsDue(arch){return !!(window._elLocal&&_runsUid&&(window._runsSli
 // LEADERBOARD and PAST RUNS on a PC with its own store (board 437, 12-29): they rank every run, so they read every run, as EXPLORE does. From the light list alone the
 //   walk-forward columns showed a dash, and a sort by them ranked only the few runs whose details happened to be there
 function _runsEveryOn(){return !!window._elLocal&&!!_runsUid&&(window._runsIdx||[]).length>0;}
-function _runsEveryLoad(arch){try{if(!_runsEveryOn())return;if(window._runsSlim)window._ensureRunsHeavy(0,false);else _oldRunsLoad(arch);}catch(e){console.warn('[runs] older runs not read:',e);}}
+function _runsEveryLoad(arch){try{if(_runsEveryOn())_oldRunsLoad(arch,1);}catch(e){console.warn('[runs] older runs not read:',e);}}   // the loaded list keeps its length: BUILDER, SYNC TABS and the report count in it
+function _runsEveryAll(arch){return _runsEveryOn()&&!_oldRunsWant(arch).length;}
 function _runsEvery(L,arch){if(!_runsEveryOn())return L;const m=new Map();L.concat(window._oldRuns,_oldRunsLight(arch)).forEach(r=>{if(!r||r.id==null)return;const k=String(r.id),o=m.get(k);if(!o||(o._slim&&!r._slim))m.set(k,r);});
   return [...m.values()].sort((a,b)=>(+b.id||0)-(+a.id||0));}   // every run once, a detailed copy before a light one
 function _oldRunsExtra(base){const have=new Set((base||[]).filter(r=>r&&r.id!=null).map(r=>String(r.id)));return window._oldRuns.filter(r=>!have.has(String(r.id)));}
@@ -33806,9 +33808,9 @@ function renderApp(){
     // AV pair = the other kind under the SAME number (board 367, runShown above); archived runs only pair with archived runs. The runs are grouped once
     //   per list, because the run list asks this for every row (SPEED 12-15); rebuilt when the list changes, or after 3 s.
     window._avSib=(d)=>{const k=window._avKind(d);if(!k)return null;const want=(k==='AV1'?'AV2':'AV1'),L0=window._runLbl(d);
-      const H=runHistory||[];let G=window._avSibG;
-      if(!G||G.h!==H||G.n!==H.length||Date.now()-G.t>3000){G=window._avSibG={h:H,n:H.length,t:Date.now(),L:new Map()};
-        for(const r of H){if(!r)continue;const rk=window._avKind(r);if(!rk)continue;const kl=rk+'|'+window._runLbl(r);(G.L.get(kl)||G.L.set(kl,[]).get(kl)).push(r);}}
+      const H=runHistory||[],O=window._oldRuns||[];let G=window._avSibG;
+      if(!G||G.h!==H||G.n!==H.length+O.length||Date.now()-G.t>3000){G=window._avSibG={h:H,n:H.length+O.length,t:Date.now(),L:new Map()};
+        for(const r of H.concat(O)){if(!r)continue;const rk=window._avKind(r);if(!rk)continue;const kl=rk+'|'+window._runLbl(r);(G.L.get(kl)||G.L.set(kl,[]).get(kl)).push(r);}}
       // board 367: only the run's OWN pair - the one under the same number. A run that merely shares the file and the window is another number
       let o=null;for(const r of (G.L.get(want+'|'+L0)||[]))if(+r.id!==+d.id&&(!r.archived||!!d.archived)&&(!o||(+r.id)>(+o.id)))o=r;return o;};
     // THIN LANDSCAPE (owner note on run 590, 12-13: "lots of missing data ... everything in section 2"): run 590 searched 4 configs
@@ -43734,7 +43736,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
     //   read budget), and COMPARE used to rank, crown and overlay from that slice without
     //   saying so - so a crown older than the slice simply was not there. Every screen now
     //   names the slice and offers the same loader Past Runs has.
-    const _oldAll=_c2AllR&&_oldRunsAll(!!APREF.rfArch);
+    const _oldAll=_c2Exp?_oldRunsAll(!!APREF.rfArch):(_c2AllR&&_runsEveryAll(!!APREF.rfArch));
     const _c2RunWin=(function(){let rh=(typeof runHistory!=='undefined'&&Array.isArray(runHistory))?runHistory:[];
       // a load that has come back (the list changed size) releases the one-at-a-time guard
       if(window._c2RunsLoading&&window._c2RunsLen!==rh.length)window._c2RunsLoading=0;
@@ -65528,7 +65530,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   click bumps synchronously before its bigger list is back.
         const _rmLoadedLim=(typeof window._runsLoadedLimit==='number')?window._runsLoadedLimit:runsLimit;
         const _rmFetching=(typeof window._runsLoadedLimit==='number')&&(typeof runsLimit!=='undefined')&&runsLimit!==window._runsLoadedLimit;
-        const _runsMoreRow=(_prCut||(!(_runsEveryOn()&&_oldRunsAll(!!APREF.rfArch))&&((typeof _rmLoadedLim!=='undefined'&&runHistory.length>=_rmLoadedLim)||_rmFetching)))?('<div style="text-align:center;padding:9px 0 3px"><span data-runsmore style="cursor:pointer;user-select:none;font-size:9px;font-weight:700;letter-spacing:1px;padding:6px 16px;border-radius:7px;border:1px solid var(--border);color:var(--text3)">LOAD 75 MORE</span></div>'):'';
+        const _runsMoreRow=(_prCut||(!_runsEveryAll(!!APREF.rfArch)&&((typeof _rmLoadedLim!=='undefined'&&runHistory.length>=_rmLoadedLim)||_rmFetching)))?('<div style="text-align:center;padding:9px 0 3px"><span data-runsmore style="cursor:pointer;user-select:none;font-size:9px;font-weight:700;letter-spacing:1px;padding:6px 16px;border-radius:7px;border:1px solid var(--border);color:var(--text3)">LOAD 75 MORE</span></div>'):'';
         const _runsMoreRowX=(window._runsLiteOk===false&&_runsMoreRow)?'<div data-runsmoreoff style="text-align:center;padding:9px 0 3px;font-size:9px;color:var(--text5)">older runs cannot load right now - the quick read failed (reads may be rate-limited); reload later</div>':_runsMoreRow;
         // ── RUN RAIL (owner 11-26, "redo the run list"): the list as a calm left rail beside the report - one status dot,
         //    run number, family, file / market / date, and ONE number on the right (ROC at $30k unless the sort names another).
