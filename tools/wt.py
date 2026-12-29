@@ -222,8 +222,16 @@ def safe_print(text):
             pass
 
 
+def refuse_if_bare(folder):
+    """core.bare true in the shared config makes every push die with "must be run in a work tree" (12-29)."""
+    if run(['git', '-C', folder, 'config', '--type=bool', '--get', 'core.bare'], check=False) == 'true':
+        raise SystemExit('STOPPED: the shared git setting core.bare is true, so git refuses every push. Nothing was '
+                         'changed. Put it right in the shared checkout: git config core.bare false')
+
+
 def repo_root():
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    refuse_if_bare(here)
     return run(['git', '-C', here, 'rev-parse', '--show-toplevel'])
 
 
