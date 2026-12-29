@@ -3003,7 +3003,7 @@ col.recg-act{background:color-mix(in srgb,var(--blue) 5%,transparent)}
 html.rx-fit0 [data-rexp="1"] [data-rescroll]{visibility:hidden}
 [data-rexp] .rx-cht [data-rezoom]{cursor:pointer;white-space:nowrap}
 [data-rexp] .rx-cht [data-rezoom] .rx-sw{display:inline-block}
-[data-rexp] [data-rehidebk] .rx-sw{display:inline-block}[data-rexp] [data-rehidebk][aria-disabled] .rx-sw{cursor:default}
+
 [data-rexbar] .rx-acts{margin-left:auto}
 .rx-pop .rx-sec{border-top:1px solid rgba(255,255,255,.08);margin-top:4px;padding-top:6px}
 .rx-pop .rx-sec:first-child{border-top:0;margin-top:0}
@@ -3171,7 +3171,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='100.46';
+const VERSION='100.47';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3191,7 +3191,8 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'100.46',date:'2026-12-29',notes:['EXPLORE: DD % from peak stays empty where the saved curve is too coarse and steps over the worst fall. Such rows stood at 0.0 % (runs #33 to #52 of ENGU) or read too small. The hover gives the reason.']},
+const CHANGELOG=[{v:'100.47',date:'2026-12-29',notes:['EXPLORE: SOURCE has ticks now. Any mix of CHAT TESTS, SITE RUNS, AUTO-VALIDATED and BOOKS; all four ticked = ALL TESTS, shift-click = only that one. ROUND stays while AUTO-VALIDATED is ticked.','EXPLORE: HIDE BOOKS is gone, the BOOKS tick does it. Your saved choice is carried over.']},
+{v:'100.46',date:'2026-12-29',notes:['EXPLORE: DD % from peak stays empty where the saved curve is too coarse and steps over the worst fall. Such rows stood at 0.0 % (runs #33 to #52 of ENGU) or read too small. The hover gives the reason.']},
 {v:'100.45',date:'2026-12-29',notes:['EXPLORE scatter: zooming out with the wheel goes on until every dot stands on the chart. FIT ALL, a double-click and a click on the OFF SCALE count show the full range at once; the switch ZOOM TO MIDDLE goes back.','EXPLORE: the zero line of a drawdown axis no longer says break even.','EXPLORE: PLOT FAILURES is called SHOW FAILED now. Failed tests as dots on the chart, off by default as before.']},
 {v:'100.44',date:'2026-12-29',notes:['EXPLORE: the RUN column is as wide as the longest run name; a longer test name is cut and stands whole in the hover. The table takes only the width its columns need and the scatter gets the rest, unless you dragged the divider yourself.']},
 {v:'100.42',date:'2026-12-29',notes:['EXPLORE: the table went empty when scrolled far down, since v100.40. A row without a run number broke the new LEDG hover. Repaired. (board 425)']},
@@ -49033,13 +49034,31 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   ('one selector, five chips') among them, and the owner's #197 asks for that very board
         //   as the default. A run and its 504 candidates are two different questions; the two chips
         //   answer one each.
-        const _reSrc=_reSrcRaw();
+        // SOURCE IS A SET OF TICKS on EXPLORE (owner 12-29): any mix of CHAT TESTS / SITE RUNS / AUTO-VALIDATED / BOOKS; all four = ALL TESTS. A row stands under
+        //   one of the four (_reOut below): a test of several strategies together under BOOKS, wherever it ran. One tick alone reads as that source always
+        //   did, any other mix as ALL with the rest held back. A choice saved before the ticks is carried over, HIDE BOOKS as BOOKS not ticked
+        const _RE_SRC4=['chat','el','valid','mix'],_reSrcCfg=_reSrcRaw()==='cfg';
+        const _reTk=(function(){if(!_c2Exp)return null;const a=Array.isArray(APREF.resSrcT)?_RE_SRC4.filter(function(x){return APREF.resSrcT.indexOf(x)>=0;}):[];if(a.length)return a;
+          const q=_reSrcCfg?String(APREF.resSrcBack||'all'):_reSrcPick;if(q==='mix')return ['mix'];if(q==='av1'||q==='av2')return ['valid'];
+          const s=_reSrcCfg?q:_reSrcRaw();if(s==='chat'||s==='el'||s==='valid')return [s];
+          return APREF.resHideBk===true?['chat','el','valid']:_RE_SRC4.slice();})();
+        const _reTkHas=function(x){return !_reTk||_reTk.indexOf(x)>=0;},_reTkAll=!_reTk||_reTk.length===4;
+        const _reSrc=_reSrcCfg?'cfg':(_reTk?((_reTk.length===1&&_reTk[0]!=='mix')?_reTk[0]:'all'):_reSrcRaw());
         // AV1 / AV2 (board 409): AUTO-VALIDATED narrowed to one side; everything else reads the same source
-        const _reAvOnly=(_reSrcPick==='av1')?'AV1':((_reSrcPick==='av2')?'AV2':'');
+        const _reAvOnly=(_c2Exp&&APREF.resRnd!=null)?((_reTkHas('valid')&&(APREF.resRnd==='AV1'||APREF.resRnd==='AV2'))?APREF.resRnd:''):((_reSrcPick==='av1')?'AV1':((_reSrcPick==='av2')?'AV2':''));
         // BOOKS (board 409): a saved test of several strategies together also carries a validate block, but it is no Auto-Validate run. It has its own choice
-        const _reMixOnly=(_reSrcPick==='mix');let _reMixN=0,_reHeldRun=0;
+        const _reMixOnly=_reTk?(!_reSrcCfg&&_reTk.length===1&&_reTk[0]==='mix'):(_reSrcPick==='mix');let _reMixN=0,_reHeldRun=0;
         const _reIsMix=function(d){return !!(d&&d.validate&&((d.book&&Array.isArray(d.book.legs))||String(d.scope||'').indexOf('Book')>=0));};
-        const _reSrcNm=(_reSrcs.filter(function(x){return x[0]===(_reMixOnly?'mix':(_reAvOnly?_reAvOnly.toLowerCase():_reSrc));})[0]||['',''])[1];
+        const _reSrcNm=(_reTk&&!_reSrcCfg&&!_reTkAll)?_reTk.map(function(x){return (x==='valid'&&_reAvOnly)?('AUTO-VALIDATED '+_reAvOnly):(_reSrcs.filter(function(y){return y[0]===x;})[0]||['',''])[1];}).join(' + ')
+          :(_reSrcs.filter(function(x){return x[0]===(_reMixOnly?'mix':((_reAvOnly&&!_reTk)?_reAvOnly.toLowerCase():_reSrc));})[0]||['',''])[1];
+        // a row whose source is not ticked. A write-up that names a run counts as a chat test and needs that run's source as well
+        const _reOut=function(st,r){if(!_reTk||(_reTkAll&&!_reAvOnly))return false;
+          const x=(r._rec||!(Array.isArray(r.runs)&&r.runs.length))?null:(_reRunDoc(r)||r._x||null);
+          if(_reFamOf(st,r)==='BOOK'||_reIsMix(x))return !_reTkHas('mix');
+          if(_reSrcCfg)return false;
+          if(r._rec)return !_reTkHas((r._where==='runner'||r._where==='box')?'el':'chat');
+          const run=!!(r._stRun||r._cfg||r._lpK);if(!run&&!_reTkHas('chat'))return true;if(!run&&!(Array.isArray(r.runs)&&r.runs.length))return false;
+          const v=!!(x&&x.validate);return !_reTkHas(v?'valid':'el')||(run&&v&&!!_reAvOnly&&window._avKind(x)!==_reAvOnly);};
         // the old board is TRANSLATED, never rendered: nothing below may branch on the old pref.
         const _reMigrated=(!_reSrcSet&&(APREF.resLvl!=null||APREF.resShow!=null));
         // WHERE A RECORD WAS RUN decides which chip it belongs to, and this is the ONE test that
@@ -49049,7 +49068,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   AUTO-VALIDATED - a lane measures its own stretch, it does not run the validate job.
         const _reRecSrcOk=function(w){
           const x=String(w||'lane');
-          if(_reSrc==='all')return true;
+          if(_reSrc==='all')return _reTkAll||_reTkHas('mix')||_reTkHas((x==='runner'||x==='box')?'el':'chat');
           if(_reSrc==='chat')return (x==='lane'||x==='lab');
           if(_reSrc==='el')return (x==='runner'||x==='box');
           return false;};
@@ -49247,9 +49266,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const _reFilt=(()=>{try{const raw=APREF.resFilt;
           if(raw&&typeof raw==='object'&&!Array.isArray(raw))return raw;
           const o=JSON.parse(raw||'{}');return (o&&typeof o==='object')?o:{};}catch(e){return {};}})();
-        // HIDE BOOKS (owner 12-28, board 412): the switch under SOURCE takes every row, dot and count of several strategies off the screen, whatever SOURCE
-        //   says; SOURCE = BOOKS sets it aside. A STRATEGY pick of BOOK is set aside with it, so the board never stands empty for it
-        const _reHideBk=!!_c2Exp&&APREF.resHideBk===true&&!_reMixOnly;
+        // BOOKS not ticked under SOURCE: no row, dot or count of several strategies. A STRATEGY pick of BOOK is set aside with it, so the board never stands empty for it
+        const _reHideBk=!!_c2Exp&&!_reTkHas('mix');
         if(_reHideBk&&Array.isArray(_reFilt.fam)&&_reFilt.fam.indexOf('BOOK')>=0){_reFilt.fam=_reFilt.fam.filter(function(f){return f!=='BOOK';});if(!_reFilt.fam.length)delete _reFilt.fam;}
         // ALL toggled off on the STRATEGY row (owner 11-23): fam holds just RE_NONE, so every family test fails
         const _reFamNone=Array.isArray(_reFilt.fam)&&_reFilt.fam.indexOf(RE_NONE)>=0;
@@ -50485,6 +50503,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           return null;};
         const _reLvlPass=(st,r)=>{if(_reFwdOnly)return false;return _reLvlPass0(st,r);};
         const _reLvlPass0=(st,r)=>{
+          if(_reOut(st,r))return false;
           // ALL SHOWS ALL (owner 2026-10-20, item 1: "all shows all"). A write-up used to be DROPPED
           //   here when every run it cited had its own run row on the board - the run was held to make
           //   the write-up redundant. It does not: the write-up carries the owner's own words, its
@@ -51070,7 +51089,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         _reFacets.forEach(f=>{const seen={},out=[];
           RESEARCH_STUDIES.forEach(st=>(st.rows||[]).forEach(r=>{const v=f.val(st,r);if(!seen[v]){seen[v]=1;out.push(v);}}));
           out.sort();_reOpts[f.k]=out;});
-        const _rePass=(st,r)=>_reLvlPass(st,r)&&!(_reHideBk&&_reFamOf(st,r)==='BOOK')&&_reFacets.every(f=>{const sel=_reFilt[f.k];
+        const _rePass=(st,r)=>_reLvlPass(st,r)&&_reFacets.every(f=>{const sel=_reFilt[f.k];
           return !(sel&&sel.length)||sel.indexOf(f.val(st,r))>=0;});
         const _reFiltOn=_reFacets.some(f=>(_reFilt[f.k]||[]).length);
         // ── MONOCHROME-SAFE MARKS (owner 2026-08-18: "dots dont apear as colors (monochrome
@@ -53143,7 +53162,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   NOISE - and a study pick does the same on a run level. A filter that CAN match
         //   still applies exactly as before, so nothing is loosened.
         const _reFacetKeep=(st,rows)=>function(r){
-          if(_reHideBk&&_reFamOf(st,r)==='BOOK')return false;
+          if(_reOut(st,r))return false;
           return _reFacets.every(function(f){const sel=_reFilt[f.k];
             if(!(sel&&sel.length))return true;
             if(sel.indexOf(RE_NONE)>=0)return false;   // ALL toggled off: nothing on this rail is picked
@@ -53534,7 +53553,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   CHAT SWEEPS keeps no run rows at all; its rows are the registry write-ups that cite
           //   no run, plus the lane and lab records below.
           const _reRunSrcOk=function(r,cnt){
-            if(_reHideBk&&r.fam==='BOOK')return false;
+            if((_reHideBk&&r.fam==='BOOK')||_reOut(_runSt0,r))return false;
             if(_reFwdOnly&&cnt!==true)return false;
             if(_reSrc==='chat')return false;
             if(_reSrc!=='valid'&&_reSrc!=='el')return true;
@@ -53546,7 +53565,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const keep=RR.filter(_reFacetKeep(_runSt0,RR)).filter(function(r){return _reRunSrcOk(r);}).filter(function(r){
             const ok=_reMonOk(r);if(!ok)_reMonHeld.runs++;return ok;});
           const runSt={key:'runs',
-            title:((_reSrc==='el')?'EDGE LOG RUNS':((_reSrc==='valid')?(_reMixOnly?'BOOKS':'AUTO-VALIDATE RUNS'):'RUNS')),fam:'RUN',isLbl:'IN-SAMPLE',
+            title:((_reSrc==='el')?'EDGE LOG RUNS':(_reMixOnly?'BOOKS':((_reSrc==='valid')?'AUTO-VALIDATE RUNS':'RUNS'))),fam:'RUN',isLbl:'IN-SAMPLE',
             // THE PARAGRAPH FOLLOWS THE CHIP. It is printed above the open table and is the
             //   collapsed header's hover, so on EDGE LOG RUNS it used to assert that every row
             //   "records its own validate block" - which is exactly the rows that chip throws
@@ -53727,7 +53746,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         }
         // HOW MANY ROWS THE STAGE TICKS HOLD BACK, by kind: the line under the table prints the sum, its hover the parts
         {const H=(_reRecSt&&_reRecSt.state==='ok'&&_reSrc!=='valid'&&!_reShowCfg&&window._reRecStgHeld)||{n:0,by:{}};let wr=0;
-          if(_reFwdOnly)RESEARCH_STUDIES.forEach(function(st){(st.rows||[]).forEach(function(r){if(_reLvlPass0(st,r)&&!(_reHideBk&&_reFamOf(st,r)==='BOOK'))wr++;});});
+          if(_reFwdOnly)RESEARCH_STUDIES.forEach(function(st){(st.rows||[]).forEach(function(r){if(_reLvlPass0(st,r))wr++;});});
           window._reStgHeld=H.n+wr+_reHeldRun;
           window._reStgHeldTip=[].concat(Object.keys(H.by).map(function(k){return H.by[k].toLocaleString()+' chat tests '+(k==='none'?'without a stage':({FULL:'over the whole run',preLB:'over IS + WF',preWF:'over IS (preWF)',forward:'on FORWARD'})[k]||('on '+k));}),
             wr?[wr.toLocaleString()+' write-ups (no forward stretch)']:[],_reHeldRun?[_reHeldRun.toLocaleString()+' runs (no forward stretch)']:[]).join('\n')+'\nClick: tick every stage';}
@@ -55016,14 +55035,20 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   data-reshow handler stays alive so an old bookmark or pref still lands somewhere sane.
         const _reShowBtns='';
         const _reSrcBtns=_reCtl(2,'SOURCE','where the rows on this board came from. A chat sweep, an EDGELOG run and an Auto-Validate run are three different grades of evidence, and putting them in one ranked list reads as if they were comparable - so this asks one question and the chart marks the answer. A crowned run keeps its ring on every one of them.',
-           _reBtn('data-resrc="all"','ALL TESTS',_reSrc==='all','everything on this board: chat tests, runs made on this site and Auto-Validate runs. On the chart a chat test is dashed, a run is solid.',_TONE.rank)
+           _reTk?(_reBtn('data-resrct="all"','ALL TESTS',!_reSrcCfg&&_reTkAll,'tick all four.',_TONE.rank)
+             +[['chat','CHAT TESTS','what a chat tested by itself. This site has not validated any of it.'],['el','SITE RUNS','runs made on this site that are not Auto-Validate runs.'],
+               ['valid','AUTO-VALIDATED','one row per Auto-Validate run, split into IS, WF and LB. ROUND picks AV1 or AV2. For every setting inside the runs: VIEW, EVERY SETTING.'],
+               ['mix','BOOKS','tests of several strategies together, from a chat or from this site.']].map(function(q){const on=_reSrcCfg?q[0]==='valid':_reTkHas(q[0]);return _reBtn('data-resrct="'+q[0]+'"'+(on?' data-srcon':''),q[1],on,q[2]+' Shift-click: only this one.',_TONE.rank);}).join(''))
+           :(_reBtn('data-resrc="all"','ALL TESTS',_reSrc==='all','everything on this board: chat tests, runs made on this site and Auto-Validate runs. On the chart a chat test is dashed, a run is solid.',_TONE.rank)
            +_reBtn('data-resrc="chat"','CHAT TESTS',_reSrc==='chat','what a chat tested by itself. This site has not validated any of it.',_TONE.rank)
            +_reBtn('data-resrc="el"','SITE RUNS',_reSrc==='el','runs made on this site that are not Auto-Validate runs.',_TONE.rank)
            +_reBtn('data-resrc="valid"','AUTO-VALIDATED',(_reSrc==='valid'&&!_reMixOnly)||_reSrc==='cfg','one row per Auto-Validate run, split into IS, WF and LB. ROUND picks AV1 or AV2. For every setting inside the runs: VIEW, EVERY SETTING.',_TONE.rank)
-           +_reBtn('data-resrc="mix"','BOOKS \u00b7 '+_reMixN,_reMixOnly,'tests of several strategies together. They are not Auto-Validate runs.',_TONE.rank)
+           +_reBtn('data-resrc="mix"','BOOKS \u00b7 '+_reMixN,_reMixOnly,'tests of several strategies together. They are not Auto-Validate runs.',_TONE.rank))
           ,_TONE.rank)
           // the second choice, only while AUTO-VALIDATED is picked
-          +((_reSrc==='valid'&&!_reMixOnly)?_reCtl('','ROUND','which Auto-Validate runs: both rounds, the first (AV1) or the second (AV2)',
+          +(_reTk?((!_reSrcCfg&&_reTkHas('valid'))?_reCtl('','ROUND','which Auto-Validate runs: both rounds, the first (AV1) or the second (AV2)',
+             [['','BOTH','both rounds'],['AV1','AV1','the first round only'],['AV2','AV2','the second round only']].map(function(q){return _reBtn('data-rernd="'+q[0]+'"',q[1],_reAvOnly===q[0],q[2],_TONE.rank);}).join(''),_TONE.rank):''):
+          (_reSrc==='valid'&&!_reMixOnly)?_reCtl('','ROUND','which Auto-Validate runs: both rounds, the first (AV1) or the second (AV2)',
              _reBtn('data-resrc="valid"','BOTH',!_reAvOnly,'both rounds',_TONE.rank)+_reBtn('data-resrc="av1"','AV1',_reAvOnly==='AV1','the first round only',_TONE.rank)
              +_reBtn('data-resrc="av2"','AV2',_reAvOnly==='AV2','the second round only',_TONE.rank),_TONE.rank):'');
         // WHICH RUN the CONFIGS level reads. Only rendered on that level - on every other
@@ -55315,7 +55340,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _reStudyCnt={},_reStudyList=[];
         RESEARCH_STUDIES.forEach(st=>{
           const t=String(st.title||st.key);
-          const n=(st.rows||[]).filter(r=>!(_reHideBk&&_reFamOf(st,r)==='BOOK')&&(!_reFamPick.length||_reFamPick.indexOf(_reFamOf(st,r))>=0)).length;
+          const n=(st.rows||[]).filter(r=>!_reOut(st,r)&&(!_reFamPick.length||_reFamPick.indexOf(_reFamOf(st,r))>=0)).length;
           _reStudyCnt[t]=n;
           if(n||_reStudyPick===t)_reStudyList.push(t);});
         const _reStudyReach=_reStudyList.reduce((a,t)=>a+(_reStudyCnt[t]||0),0);
@@ -55351,7 +55376,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           if(_reScopeOut>0)why.push(_reScopeOut+' of the '+_reTotal+' rows fall outside RANGE \u00b7 '+_reScopeNm
             +', which reads each row\u2019s '+_reSOnNm+' date');
           // the control that empties it, by the name it carries on the page (owner 12-27: "held back by the filters" named none)
-          const by=_reFacets.filter(f=>(_reFilt[f.k]||[]).length).map(f=>f.k==='fam'?'STRATEGY':f.cap).concat(_reHideBk?['HIDE BOOKS']:[]).concat(_reColFKeys.map(k=>'the column filter '+_reColDef[k].nm));
+          const by=_reFacets.filter(f=>(_reFilt[f.k]||[]).length).map(f=>f.k==='fam'?'STRATEGY':f.cap).concat((_reTk&&!_reTkAll)?['SOURCE']:[]).concat(_reColFKeys.map(k=>'the column filter '+_reColDef[k].nm));
           if(_reFiltOut>0)why.push(_reFiltOut+(_reFamNone?' are held back because nothing is picked on STRATEGY':(by.length?' are held back by '+by.join(' and '):' are held back by the filters')));
           if(!why.length)return '';
           return '<div data-reempty="1" style="margin-top:10px;background:var(--bg2);border-radius:8px;padding:16px 14px;font-size:10px;color:var(--text3);line-height:1.6">'
@@ -56075,14 +56100,13 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   remembered (resPanel); closed it is a narrow strip with the button and how many filters narrow the board. On a phone it stands
           //   above the page and starts closed (resPanelPh). The button only moves the page, nothing is drawn anew
           const _rxPh=(window.innerWidth||1000)<=760,_rxShut=_rxPh?(APREF.resPanelPh!=='open'):(APREF.resPanel==='shut');
-          const _rxActN=(_reWhenAll?0:1)+Object.keys(_reFilt||{}).filter(k=>Array.isArray(_reFilt[k])&&_reFilt[k].length).length+((_reMinTrd>0)?1:0)+(_reHideBk?1:0)
+          const _rxActN=(_reWhenAll?0:1)+Object.keys(_reFilt||{}).filter(k=>Array.isArray(_reFilt[k])&&_reFilt[k].length).length+((_reMinTrd>0)?1:0)+((_reTk&&!_reTkAll)?1:0)
             +(_reShowCfg?((_reCfgRunAllOn?0:1)+((_reCfgFam&&_reCfgFam.length)?1:0)):0);
-          const _reHideBkSw='<div data-rehidebk="'+(_reHideBk?'0':'1')+'" class="rx-grp rx-grp-sw"'+(_reMixOnly?' aria-disabled="true"':' tabindex="0"')+' role="switch" aria-checked="'+(_reHideBk?'true':'false')+'" title="'+_reEsc(_reMixOnly?'SOURCE shows only books now, so there is nothing to hide.':'ON: no table row, dot, line or count of several strategies together, whatever SOURCE says.')+'" style="'+(_reMixOnly?'opacity:.4;cursor:default':'cursor:pointer')+'"><span class="rx-lbl">HIDE BOOKS</span><span class="rx-sw'+(_reHideBk?' on':'')+'"></span></div>';
           const _rxBar='<div data-rexbar class="rx-bar rx-side'+(_rxShut?' shut':'')+'">'
             +'<button type="button" class="rx-sidetog" data-rxside aria-expanded="'+(_rxShut?'false':'true')+'" title="Open or close the selectors">'
               +'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2"/><path d="M6.3 3v10"/></svg>'
               +'<span class="rx-sidet">SELECTORS</span>'+(_rxActN?('<span class="rx-cnt" data-rxactn="'+_rxActN+'" title="'+_rxActN+' filter'+(_rxActN===1?'':'s')+' set">'+_rxActN+'</span>'):'')+'</button>'
-            +'<div class="rx-row">'+_reWhenBtns+_reSrcBtns+_reHideBkSw+_reStageBtns+_lpBtns
+            +'<div class="rx-row">'+_reWhenBtns+_reSrcBtns+_reStageBtns+_lpBtns
               +(window._reStgHeld?('<button type="button" data-resstgall="1" title="'+_reEsc(window._reStgHeldTip||'')+'" style="display:block;width:100%;margin:-3px 0 3px;padding:0;border:0;background:none;text-align:right;font:inherit;font-size:10.5px;color:var(--text4);cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px">'+window._reStgHeld.toLocaleString()+' held back</button>'):'')
               +_reFamRail
               +(_reShowCfg?(_reCfgSel+_reCfgFamBtns):'')+_reStudySel
@@ -66406,7 +66430,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           document.addEventListener('pointercancel',fin,true);}
         const root=content.querySelector('[data-rexp]');
         if(!root){window._rxOpen=null;return;}
-        const ONE=/^(WHEN|LEDGER P&L|MONTH|SOURCE|ROUND|CHART|COMPARE FOR|VERTICAL AXIS|HORIZONTAL AXIS|SHOW FAILED|MIN TRADES|RANGE|DATE|VIEW|COLUMNS|ORDER|SPLIT BY RUN|COMPARE ON|MARKS|COLOUR)$/;
+        const ONE=/^(WHEN|LEDGER P&L|MONTH|ROUND|CHART|COMPARE FOR|VERTICAL AXIS|HORIZONTAL AXIS|SHOW FAILED|MIN TRADES|RANGE|DATE|VIEW|COLUMNS|ORDER|SPLIT BY RUN|COMPARE ON|MARKS|COLOUR)$/;
         const sty=el=>String(el.getAttribute('style')||'');
         const isOpt=el=>el.tagName==='SPAN'&&/cursor:\s*pointer/.test(sty(el))&&[].some.call(el.attributes,a=>a.name.indexOf('data-')===0);
         const isOn=el=>/(^|;)\s*color:\s*var\(--text\)/.test(sty(el));
@@ -66716,8 +66740,6 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       content.querySelectorAll('[data-refun]').forEach(b=>{b.onclick=e=>{e.stopPropagation();e.preventDefault();window._reFunOpen(b,b.getAttribute('data-refun'));};});
       content.querySelectorAll('[data-refclr]').forEach(b=>{b.onclick=e=>{e.stopPropagation();const o=Object.assign({},(APREF.resColF&&typeof APREF.resColF==='object')?APREF.resColF:{});delete o[b.getAttribute('data-refclr')];savePref('resColF',o);renderApp();};});
       content.querySelectorAll('[data-refclrall]').forEach(b=>{b.onclick=()=>{savePref('resColF',{});renderApp();};});
-      content.querySelectorAll('[data-rehidebk]').forEach(b=>{if(b.getAttribute('aria-disabled')==='true')return;b.onclick=e=>{e.stopPropagation();savePref('resHideBk',b.getAttribute('data-rehidebk')==='1');renderApp();};
-        b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();b.click();}};});
       content.querySelectorAll('[data-revirt]').forEach(b=>{b.onclick=e=>{e.stopPropagation();savePref('resVirt',b.getAttribute('data-revirt')==='1');renderApp();};
         if(b.getAttribute('role')==='switch')b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();b.click();}};});
       window._reFunClose=function(){const p=document.getElementById('refunpop');if(p)p.remove();document.removeEventListener('mousedown',window._reFunOut,true);document.removeEventListener('keydown',window._reFunEsc,true);};
@@ -66873,7 +66895,13 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       content.querySelectorAll('[data-resxaxis]').forEach(b=>{b.onclick=()=>{savePref('resXAxis',b.getAttribute('data-resxaxis'));savePref('resLev',false);renderApp();};});
       content.querySelectorAll('[data-resaxis]').forEach(b=>{b.onclick=()=>{savePref('resAxis',b.dataset.resaxis);savePref('resLev',false);renderApp();};});
       content.querySelectorAll('[data-reschart]').forEach(b=>{b.onclick=()=>{savePref('resChart',b.dataset.reschart);renderApp();};});
-      content.querySelectorAll('[data-resrc]').forEach(b=>{b.onclick=()=>{savePref('resSrc',b.dataset.resrc);renderApp();};});
+      {const cur=()=>{const a=[...new Set([...content.querySelectorAll('[data-resrct][data-srcon]')].map(x=>x.dataset.resrct))];return a.length?a:['chat','el','valid','mix'];};
+        const put=a=>{savePref('resSrcT',a);savePref('resHideBk',false);savePref('resSrc',(a.length===1)?a[0]:'all');};
+        content.querySelectorAll('[data-resrct]').forEach(b=>{b.onclick=e=>{const v=b.dataset.resrct;let a=cur();
+          if(v==='all')a=['chat','el','valid','mix'];else if(e&&e.shiftKey)a=[v];else{const i=a.indexOf(v);if(i>=0){if(a.length===1)return;a.splice(i,1);}else a.push(v);}
+          put(a);renderApp();};});
+        content.querySelectorAll('[data-rernd]').forEach(b=>{b.onclick=()=>{put(cur());savePref('resRnd',b.dataset.rernd||'');renderApp();};});}
+      content.querySelectorAll('[data-resrc]').forEach(b=>{b.onclick=()=>{savePref('resSrcT',null);savePref('resRnd',null);savePref('resSrc',b.dataset.resrc);renderApp();};});
       content.querySelectorAll('[data-relvl]').forEach(b=>{b.onclick=()=>{savePref('resLvl',b.getAttribute('data-relvl'));renderApp();};});
       content.querySelectorAll('[data-recfgfam]').forEach(b=>{b.onclick=(ev)=>{
         const v=b.getAttribute('data-recfgfam');
@@ -66901,7 +66929,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         //   beside it so an old bookmark or a saved pref still lands somewhere sane, but no code
         //   branches on it any more.
         const v=String(b.getAttribute('data-reshow')||'runs');
-        savePref('resSrc',(v==='configs')?'cfg':'valid');
+        if(v!=='configs'){savePref('resSrcT',null);savePref('resRnd',null);}savePref('resSrc',(v==='configs')?'cfg':'valid');
         savePref('resShow',v);
         renderApp();};});
       // ISOLATE ONE ROW ON HOVER, BOTH DIRECTIONS (owner 2026-08-28: "hover of a line in
@@ -67291,7 +67319,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // (speed sweep 12-13) EXPLORE MEASURES ONLY ROWS IT HAS NOT SEEN. Its widths only ever grow this session (_reExpW), so a
           //   row measured once never needs measuring again: a re-sort that brings back rows already seen lays out no clone, and
           //   one that brings new rows measures just those and keeps the widest of old and new
-          const _xBase=(isExp?JSON.stringify(['resFilt','resSrc','resSegs','resStg','resCols','resView','resScope','c2Month','resBasis','resVd','resMinTrd','resHideBk'].map(k=>(window._reP?window._reP[0]:{})[k])):'')+'|'+[window.innerWidth||0,!isExp&&!!document.querySelector('[data-resplitl]'),cs0.fontSize,cs0.fontFamily].join('|')+'#'+hdSig;
+          const _xBase=(isExp?JSON.stringify(['resFilt','resSrc','resSrcT','resRnd','resSegs','resStg','resCols','resView','resScope','c2Month','resBasis','resVd','resMinTrd','resHideBk'].map(k=>(window._reP?window._reP[0]:{})[k])):'')+'|'+[window.innerWidth||0,!isExp&&!!document.querySelector('[data-resplitl]'),cs0.fontSize,cs0.fontFamily].join('|')+'#'+hdSig;
           const _xP=(isExp&&!M&&window._reFitX&&window._reFitX.base===_xBase&&window._reFitM)?window._reFitX:null;
           let _xPick=pick;
           // a row's identity for this is its text with the RANK figure read as its shape: a re-sort renumbers every row
