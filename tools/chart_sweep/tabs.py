@@ -5,9 +5,9 @@ import argparse,http.server,json,os,random,re,sys,threading,time,urllib.request
 H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H);import see
 A=argparse.ArgumentParser();[A.add_argument('--'+a) for a in ('list','part','repo','store','out','plant','see','chrome')];A.add_argument('--seed',type=int,default=1);A.add_argument('--budget',type=int,default=215);a=A.parse_args()
 VIEWS=['ledger','nt','webull','results','lead'];CUT=3;SIZES=[(1366,768),(1920,1080),(2560,1300),(3840,1900)]
-PARTS=['%s_click%d'%(v,i) for v in VIEWS for i in range(CUT)]+[v+'_heads' for v in VIEWS]+[v+'_look' for v in VIEWS]+['saves_all']
+PARTS=['%s_click%d'%(v,i) for v in VIEWS for i in range(CUT)]+[v+'_heads' for v in VIEWS]+[v+'_look' for v in VIEWS]+['saves_pages','saves_charts']
 if a.list:print(json.dumps(PARTS));sys.exit(0)
-if a.part=='saves_all':
+if a.part[:6]=='saves_':
     import saves;saves.run(a)
 T0=time.time();OUT=dict(part=a.part,seed=a.seed,ok=False,flags=[],info={},errs=[],state='COULD NOT RUN');left=lambda:a.budget-(time.time()-T0);VIEW,KIND=a.part.split('_')
 def flag(s):

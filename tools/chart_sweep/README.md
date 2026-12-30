@@ -130,8 +130,14 @@ not be planted because the page changed at that spot, leaves the round uncounted
 
 ## saves.py (29 December): is it really saved?
 
-`tabs.py --part saves_all`, once in every round of the other tabs. It makes its own small store (3 made-up trades, 2 made-up runs, nothing real), writes on the page, opens
-the page again in a browser without memory (another device) and reads back: star, note of a run (write, clear), SHOULD HAVE TRADED (add, change, delete), note of a LEDGER trade and its entry in the list
-of changes, JOURNAL entry, note on a chart (add, delete); in the same browser: theme and the screen of RESULTS. Firestore is played by the program itself.
-Star, SHOULD HAVE TRADED form and its save go through the page's own buttons; LEDGER note, JOURNAL and chart note call the page's own save function.
-`--plant lost` (writes answered but dropped) and `--plant forget` (settings dropped) must be named. Rows ticked on NT8 PAPER are kept until the page is loaded again, by design.
+`tabs.py --part saves_pages` and `saves_charts`, in every round of the other tabs. It makes its own small store (3 made-up trades, 2 made-up runs, made-up candles, nothing
+real), writes the way the owner does (typing into the form, pressing its button), opens the page again in a browser without memory (another device) and reads back.
+Pages: star, note of a run (write, clear), SHOULD HAVE TRADED (add, change, delete), note of a LEDGER trade and its entry in the list of changes, JOURNAL entry.
+Charts: note on a chart (add, change, delete); in the same browser loaded again: layout, market, bar size and indicators of a chart, theme, the screen of RESULTS.
+Firestore is played by the program itself. `--plant lost` (writes answered but dropped) and `--plant forget` (settings dropped) must be named.
+Rows ticked on NT8 PAPER are kept until the page is loaded again, by design.
+
+## names_part.py (29 December)
+
+The names pass, moved here from the pack on Drive. A run that does not open is looked at once more after a longer wait; if it opens then, it is no flag and stands in the log as slow, with
+its seconds. A flag names every place it stands for, also when the texts differ only in figures. Settings key `plant` ({"slow": [run], "never": [run]}) tries both.

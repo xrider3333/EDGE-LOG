@@ -1,4 +1,4 @@
-"""Does the page really save? (order of 29 December 2026, evening.) tabs.py --part saves_all calls this. A made-up store of its own: made-up trades and two made-up runs, no real
+"""Does the page really save? (order of 29 December 2026, evening.) tabs.py --part saves_pages / saves_charts calls this. A made-up store of its own: made-up trades and two made-up runs, no real
 record in it. Write on the page, load the page again in a browser WITHOUT its own memory (another device), read back; what is meant for this browser only is read back in the same one.
 Firestore is played by this program: the same rules (merge, dotted fields, markers, an undefined value is refused), kept in the made-up store. Every real address is refused.
 --plant lost: a write is answered with yes and dropped. --plant forget: the browser's own memory drops the settings."""
@@ -65,6 +65,9 @@ T('serverTimestamp',()=>({__fv:'ts'}));T('increment',x=>({__fv:'inc',x:x[0]}));T
 const enc=(v,p)=>{if(v===undefined)throw new Error('Unsupported field value: undefined (field '+p+')');if(!v||typeof v!=='object')return v;if(v._pl)return v._pl.x?{__fv:v._pl.__fv,x:enc(v._pl.x,p)}:v._pl;if(v instanceof Date)return v.toISOString();if(typeof v.toDate==='function')return v.toDate().toISOString();if(Array.isArray(v))return v.map((x,i)=>enc(x,p+'.'+i));const o={};for(const k in v)o[k]=enc(v[k],(p?p+'.':'')+k);return o;};
 const send=async(ref,op,d)=>{const b=JSON.stringify(op==='delete'?null:enc(d,''));window._sent.push(op+' '+ref.path.split('/').slice(2).join('/'));const r=await fetch('/__cloud?op='+op+'&path='+encodeURIComponent(ref.path.split('/').slice(2).join('/')),{method:'POST',body:b});if(!r.ok){const e=new Error(await r.text());e.code='not-found';throw e;}};
 DR.set=async function(d,o){return send(this,o&&o.merge?'merge':'set',d);};DR.update=async function(d){return send(this,'update',d);};DR.delete=async function(){return send(this,'delete');};CR.add=async function(d){const r=this.doc();await r.set(d);return r;};};"""
+        BARS="""()=>{window._runCmd=async(a,p)=>{if(a!=='get_bars')throw new Error('not in this test: '+a);const n={'10s':1/6,'1s':1/60,'1m':1,'5m':5,'15m':15,'30m':30}[p.timeframe]||5,d0=Date.parse(String(p.entry_time).slice(0,10)+'T00:00:00Z'),pad=Math.min(+p.pad_sessions||0,8),B=[];
+for(let q=-pad-3;q<=pad+1;q++){const d=new Date(d0+q*864e5),w=d.getUTCDay();if(!w||w===6||d>Date.now())continue;for(let m=570;m<(n<1?600:960);m+=n){const s=Math.round(m*60),x=20000+20*Math.sin(m/17+q),t=new Date(d.getTime()+s*1000).toISOString();B.push({t:t.slice(0,10)+' '+t.slice(11,n<1?19:16),o:x,h:x+5,l:x-5,c:x+2,v:100});}}
+return {ok:true,bars:B,overlays:{vwap:[]},entry_idx:null,exit_idx:null,meta:{}};};}"""
         class W(http.server.SimpleHTTPRequestHandler):
             def __init__(s,*x,**k):super().__init__(*x,directory=a.repo,**k)
             def out(s,c,b,t='text/html; charset=utf-8'):s.send_response(c);s.send_header('Content-Type',t);s.send_header('Content-Length',str(len(b)));s.end_headers();s.wfile.write(b)
@@ -87,11 +90,11 @@ DR.set=async function(d,o){return send(this,o&&o.merge?'merge':'set',d);};DR.upd
         with sync_playwright() as p:
             k=dict(headless=True,args=['--disable-gpu','--renderer-process-limit=1']);k.update(dict(executable_path=a.chrome) if a.chrome else dict(channel='chrome'));b=p.chromium.launch(**k);say={'t':''};asked=[]
             def dev():
-                c=b.new_context(viewport=dict(width=1920,height=1080));c.route('**/*',route);c.add_init_script(SHIM+("const _si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(/^(el_prefs|augurPrefs)$/.test(k)&&this.length>3)return;return _si.call(this,k,v);};" if a.plant=='forget' else ''));g=c.new_page();g.set_default_timeout(30000)
+                c=b.new_context(viewport=dict(width=1920,height=1080));c.route('**/*',route);c.add_init_script(SHIM+("const _si=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(/^(el_prefs|augurPrefs|el_mc)$/.test(k)&&this.length>3)return;return _si.call(this,k,v);};" if a.plant=='forget' else ''));g=c.new_page();g.set_default_timeout(30000)
                 g.on('dialog',lambda d:(asked.append(d.message[:80]),d.accept(say['t']) if d.type=='prompt' else d.accept()));g.on('pageerror',lambda e:None if re.search('firebase is not defined|sweep: no token|Failed to fetch',str(e)) else O['errs'].append(str(e)[:200]));load(g);return g
             def load(g):
                 ready="typeof subscribeAll==='function'&&typeof renderApp==='function'&&typeof db!=='undefined'&&!!db";g.goto(URL,wait_until='domcontentloaded');g.wait_for_function(ready);g.evaluate(SIGN,UID)
-                g.wait_for_function("()=>window._elLocal===true&&(trades||[]).length>0&&(runHistory||[]).length>0");g.wait_for_timeout(800)
+                g.wait_for_function("()=>window._elLocal===true&&(trades||[]).length>0&&(runHistory||[]).length>0");g.wait_for_timeout(800);g.evaluate(BARS)
             def tab(g,t,sub=''):g.evaluate("([t,s])=>{(0,eval)(\"activeTab='\"+t+\"';\"+(s?\"augurSub='\"+s+\"';\":'')+'renderApp()')}",[t,sub]);g.wait_for_timeout(1200)
             def other(g):   # another device: nothing in its memory
                 g.context.close();return dev()
@@ -99,6 +102,7 @@ DR.set=async function(d,o){return send(this,o&&o.merge?'merge':'set',d);};DR.upd
                 done.append(w)
                 if not ok:flag('%s: not saved%s'%(w,(' ('+str(x)[:160]+')') if x!='' else ''))
             def part(w,f):
+                if (w in('note on a chart','chart layout','settings'))!=(a.part=='saves_charts'):return
                 try:return f()
                 except Exception as e:flag('%s: could not be tried: %s'%(w,repr(e)[:260]))
             g=dev()
@@ -127,21 +131,39 @@ DR.set=async function(d,o){return send(this,o&&o.merge?'merge':'set',d);};DR.upd
                 tab(g,'home');g.evaluate("i=>window.hmEditMissed(i)",m[0][0]);g.wait_for_timeout(900);g.fill('#hmmf-note','second words');g.click('#hmmf-save');g.wait_for_timeout(1200);g=other(g);n=g.evaluate(F);chk('SHOULD HAVE TRADED note changed',len(n)==1 and n[0][5]=='second words' and n[0][:5]==m[0][:5],n)
                 tab(g,'home');g.evaluate("i=>window.hmDeleteMissed(i)",m[0][0]);g.wait_for_timeout(1200);g=other(g);chk('SHOULD HAVE TRADED entry deleted',not g.evaluate(F) and g.evaluate("()=>missedTrades.length")==1)
             part('SHOULD HAVE TRADED',missed)
-            def ledger():
+            def ledger():   # the owner's way: click the trade, type into the note box, click somewhere else
                 nonlocal g
-                tab(g,'home');g.evaluate("()=>updateTrade('mt1',{notes:'my note'})");g.wait_for_timeout(1000);r=(doc('meta/trades_index') or {}).get('recent') or [];g=other(g)
-                chk('note of a LEDGER trade',g.evaluate("()=>(trades.find(t=>t.id==='mt1')||{}).notes")=='my note');chk('note of a LEDGER trade, in the list of changes',any(((x.get('trade') or {}).get('notes'))=='my note' for x in r),len(r))
+                tab(g,'home');g.locator('[data-hmid="mt1"]:not(select):visible').first.click();g.wait_for_selector('#hm-sheet-notes');g.click('#hm-sheet-notes');g.keyboard.type('my note');g.evaluate("()=>document.activeElement.blur()");g.wait_for_timeout(1300);r=(doc('meta/trades_index') or {}).get('recent') or [];g=other(g)
+                x=g.evaluate("()=>(trades.find(t=>t.id==='mt1')||{}).notes");chk('note of a LEDGER trade',x=='my note',x);chk('note of a LEDGER trade, in the list of changes',any(((x.get('trade') or {}).get('notes'))=='my note' for x in r),len(r))
             part('note of a LEDGER trade',ledger)
             def journal():
                 nonlocal g
-                g.evaluate("()=>addLesson({title:'t1',body:'b1',date:'2026-12-20',tags:['a']})");g.wait_for_timeout(900);g=other(g);chk('JOURNAL entry',g.evaluate("()=>(lessons||[]).some(l=>l.title==='t1'&&l.body==='b1'&&l.tags[0]==='a')"))
+                tab(g,'home')
+                if not g.locator('#hlb:visible').count():g.click('#hm-journal-hd')
+                g.wait_for_selector('#hlb');[(g.click(k),g.keyboard.type(v)) for k,v in(('#hlt','t1'),('#hltags','a, b'),('#hlb','typed into the box'))];g.click('#hladd');g.wait_for_timeout(1200);g=other(g)
+                x=g.evaluate("()=>(lessons||[]).filter(l=>l.title==='t1').map(l=>[l.body,l.tags])");chk('JOURNAL entry',x==[['typed into the box',['a','b']]],x)
             part('JOURNAL entry',journal)
+            E="s=>window._mcEval(s)"
+            def opench(h):   # CHARTS with made-up candles
+                h.evaluate("()=>{window._lwMulti({});}")
+                h.wait_for_function("()=>{const s=window._mcState&&window._mcState();return s&&s.lib&&s.panes.length&&s.panes.every(p=>p.chart&&!p.busy&&p.bars>0);}",timeout=30000);h.wait_for_timeout(900)
             def chart():
                 nonlocal g
-                E="s=>window._mcEval(s)";g.evaluate(E,"(()=>{const S=cnAll();S.n.sw1={id:'sw1',type:'note',sym:'MNQ',tf:'5m',barNy:'2026-12-16 10:00:00',text:'chart words',createdAt:'2026-12-16T15:00:00Z',num:cnHw()+1};S.p.sw1=Date.now();cnKeep();return cnSend('sw1').then(()=>1);})()");g.wait_for_timeout(600);g=other(g)
-                g.evaluate(E,"cnPull(true)");g.wait_for_timeout(1500);n=g.evaluate(E,"JSON.stringify(cnAll().n.sw1||null)");n=json.loads(n);chk('note on a chart',bool(n) and n.get('text')=='chart words' and n.get('barNy')=='2026-12-16 10:00:00' and n.get('num')==1,n)
-                g.evaluate(E,"(()=>{const S=cnAll();delete S.n.sw1;S.p.sw1=Date.now();cnKeep();return cnSend('sw1').then(()=>1,e=>String(e));})()");g.wait_for_timeout(600);g=other(g);g.evaluate(E,"cnPull(true)");g.wait_for_timeout(1500);chk('note on a chart deleted','note on a chart' in done and g.evaluate(E,"!cnAll().n.sw1"))
+                opench(g);NEW="JSON.stringify(Object.values(cnAll().n).map(x=>[x.id,x.text,x.sym,x.barNy,x.stop,x.num]))";box='[data-mccn] '
+                want=json.loads(g.evaluate(E,"(()=>{const P=MC.P[MC.act],i=P.bars.length-20;cnOpen(P,i,null,200,200);return JSON.stringify([P.sym,new Date((P.bars[i].time+cnOff(P))*1000).toISOString().slice(0,19).replace('T',' ')]);})()"))
+                g.fill(box+'[data-cnpx="stop"]','19990.25');g.click(box+'[data-cntx]');g.keyboard.type('chart words');g.click(box+'[data-cnok]');g.wait_for_timeout(1200);g=other(g);opench(g);g.evaluate(E,"cnPull(true)");g.wait_for_timeout(1500);n=json.loads(g.evaluate(E,NEW))
+                chk('note on a chart',len(n)==1 and n[0][1:]==['chart words',want[0],want[1],19990.25,1],n)
+                if not n:return
+                g.evaluate(E,"cnOpen(MC.P[MC.act],-1,'%s',200,200)"%n[0][0]);g.fill(box+'[data-cntx]','other words');g.click(box+'[data-cnok]');g.wait_for_timeout(1200);g=other(g);opench(g);g.evaluate(E,"cnPull(true)");g.wait_for_timeout(1500);m=json.loads(g.evaluate(E,NEW));chk('note on a chart changed',len(m)==1 and m[0][1]=='other words' and m[0][2:]==n[0][2:],m)
+                g.evaluate(E,"cnOpen(MC.P[MC.act],-1,'%s',200,200)"%n[0][0]);g.click(box+'[data-cndel]');g.wait_for_timeout(1200);g=other(g);opench(g);g.evaluate(E,"cnPull(true)");g.wait_for_timeout(1500);chk('note on a chart deleted',json.loads(g.evaluate(E,NEW))==[])
             part('note on a chart',chart)
+            def layout():   # the same browser, loaded again: layout, market, bar size, indicators, one study's own setting
+                opench(g);LOOK="JSON.stringify([MC.cfg.lay,MC.P.map(P=>P.sym+' '+P.tf),Object.keys(MC.cfg.ind).filter(k=>MC.cfg.ind[k]).sort()])";o=json.loads(g.evaluate(E,LOOK));press="k=>{const b=window._mcEval('MC.ov').querySelector(k);if(!b)throw new Error('no button '+k);b.click();}"
+                lay='4' if o[0]!='4' else '2';g.evaluate(press,'[data-mclay="%s"]'%lay);g.wait_for_timeout(1500)
+                for k in('bb','rsi','ma'):g.evaluate(press,'[data-mcmenu="ind"] [data-mcind="%s"]'%k);g.wait_for_timeout(500)
+                g.evaluate(E,"mcAct(1);mcSetSym('ES');mcSetTf('15m')");g.wait_for_timeout(2500);a=json.loads(g.evaluate(E,LOOK));g.evaluate("()=>localStorage.setItem('el_keep','1')");g.reload(wait_until='domcontentloaded');load(g);opench(g);b1=json.loads(g.evaluate(E,LOOK))
+                chk('chart layout',a[0]==lay and b1[0]==lay,[o[0],a[0],b1[0]]);chk('market and bar size of a chart',a[1]!=o[1] and 'ES 15m' in a[1] and b1[1]==a[1],[a[1],b1[1]]);chk('indicators of a chart',a[2]!=o[2] and b1[2]==a[2],[o[2],a[2],b1[2]])
+            part('chart layout',layout)
             # settings are kept in this browser: the same one, loaded again
             def settings():
                 g.evaluate("()=>{savePref('theme','paper');applyTheme();localStorage.setItem('el_keep','1');}");tab(g,'augur','cmp2');g.evaluate("()=>{if(window._reP)window._reP[1]('c2Screen','lead');renderApp();}");g.wait_for_timeout(700)
@@ -149,7 +171,8 @@ DR.set=async function(d,o){return send(this,o&&o.merge?'merge':'set',d);};DR.upd
                 chk('theme',g.evaluate("()=>document.documentElement.getAttribute('data-theme')")=='paper');chk('screen of RESULTS',b0=='lead' and g.evaluate("()=>JSON.parse(localStorage.getItem('augurPrefs')||'{}').c2Screen")=='lead',b0)
             part('settings',settings);b.close()
         O['info']=dict(tried=len(done),checks=done,questions=sorted(set(asked)))
-        if len(done)<15 and not O['flags']:flag('only %d of 15 things were tried'%len(done))
+        need=8 if a.part=='saves_charts' else 11
+        if len(done)<need and not O['flags']:flag('only %d of %d things were tried'%(len(done),need))
         for x in sorted(set(O['errs'])):flag('page error: '+x)
         O['errs']=[];O['state']='DONE';O['ok']=not O['flags']
     except Exception as e:O['why']=repr(e)[:700]
