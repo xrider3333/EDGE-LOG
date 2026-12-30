@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='101.43';
+const VERSION='101.44';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -13186,7 +13186,7 @@ function bkaPanelHtml(ctx){
         +ledgerMsRow('Cost',esc(String(LL.cost_pts!=null?LL.cost_pts:'?'))+' pts')+(cap.q?ledgerMsRow('Size',esc(cap.q)):'')):'';
       // owner 11-30 round 3: every row the same - the ML legs carry the shadow tag too; a no-data word left the row for its expansion
       let xl=null;try{if(on&&bkaSizedOf(board)){const T=bkaTradesGet(id),w=T&&T.st==='ok'&&(T.rows||[]).find(x=>x&&x.risk_src);
-        if(w&&w.risk_src==='worst_loss')xl=['Sized off worst backtest loss, no stop'+(w.risk_usd?(': $'+Math.round(+w.risk_usd).toLocaleString('en-US')+' a contract'+(w.q&&w.q.risk_usd?(', $'+(+w.q.risk_usd).toFixed(2)+' a QQQ share'):'')):'')+'.'];
+        if(w&&w.risk_src==='worst_loss')xl=['Sized off worst backtest loss, no stop'+(w.risk_usd?(': '+(+w.risk_pts>0?Math.round(+w.risk_pts)+' points, ':'')+'$'+Math.round(+w.risk_usd).toLocaleString('en-US')+' a contract'+(w.q&&w.q.risk_usd?(', $'+(+w.q.risk_usd).toFixed(2)+' a QQQ share'):'')):'')+'.'];
         else if(w&&w.risk_src==='median_loss')xl=['Sized off the median backtest loss, no stop (the next as-if run switches it to the worst loss).'];}}catch(e){}
       let cw=null;try{const K=board==='qb'?window._lgvConcQb:null;if(on&&K&&K.id===String(id))
         cw='Carries '+Math.round(K.share*100)+' % of the sized net ('+ledgerSigned(K.net)+' of '+ledgerSigned(K.tot)+')'+(K.atCap?(', at the 10-NQ size cap on '+K.atCap+' of '+K.n+' trades'):'')
