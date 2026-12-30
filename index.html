@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='102.10';
+const VERSION='102.11';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -7492,8 +7492,11 @@ function ledgerTradeListHtml(o){
     // ledger sweep 12-16 (speed): o.deferFrom = rows from this index on are drawn hidden (tr.lg-defer) and shown a few at a time right after
     //   the first paint (ledgerTradeListWire -> _lgDeferShow), so a 200-row board opens in one short task, not one 250-390 ms task
     const dfr=(view==='table'&&o.deferFrom>0)?o.deferFrom:1e9,dCls=i=>i>=dfr?' lg-defer':'';
+    // a trade added later keeps its own number (addedNo: A1, A2 ...), so the numbers of the others do not move (board 459)
+    const nos=[];if(o.numbered){const g=o.dayHeaders?byDay(closeOrder()):null,dr=g?g.order.reduce((x,ds)=>x.concat(g.m[ds]),[]):rows;   // dr = the rows as drawn
+      for(let i=dr.length-1,n=rows.length-dr.length;i>=0;i--)nos[i]=(dr[i]&&dr[i].addedNo)?String(dr[i].addedNo):String(++n).padStart(2,'0');}
     const trow=(t,i,dc)=>'<tr data-lgtrade="'+tid(t)+'"'+((G(t)||i>=dfr)?' class="'+((G(t)?'lg-tl-ghost':'')+dCls(i)).trim()+'"':'')+(o.rowAttr?' '+o.rowAttr(t):'')+'>'
-      +(o.numbered?'<td class="num lg-c lg-c-num lg-nph'+(colCls.num?' '+colCls.num:'')+'">'+String(rows.length-i).padStart(2,'0')+'</td>':'')
+      +(o.numbered?'<td class="num lg-c lg-c-num lg-nph'+(colCls.num?' '+colCls.num:'')+'">'+esc(nos[i])+'</td>':'')
       +ucols.map(c=>c.d(t,i,dc)).join('')
       +'</tr>'
       // the strip is its own row in the table, spanning every column (a div between two <tr> is not allowed)
@@ -18826,7 +18829,7 @@ window.candleSVG=function(bars,overlays,markers,opts){
   //   market or all; a click jumps to the entry candle and draws that trade's arrows and its entry-to-exit line. Read-only.
   const mcTrAll=()=>{const src=(typeof trades!=='undefined'&&Array.isArray(trades))?trades:[];const c=MC.trC;if(c&&c.a===src&&c.n===src.length)return c.L;
     const L=src.map(t=>{try{return (t&&window._hmCandleRow)?window._hmCandleRow(t):null;}catch(_e){return null;}}).filter(r=>r&&r._pb&&String(r._et||'').length>=16&&num(r._ep)!=null).sort((a,b)=>a._et<b._et?-1:(a._et>b._et?1:0));
-    const ord=src.filter(t=>t&&t.id!=null).slice().sort((a,b)=>{const ka=String(a.date||'')+' '+String(a.entryTime||''),kb=String(b.date||'')+' '+String(b.entryTime||'');return ka<kb?-1:(ka>kb?1:0);}),num0=new Map(ord.map((t,i)=>[String(t.id),i+1]));
+    const ord=src.filter(t=>t&&t.id!=null).slice().sort((a,b)=>{const ka=String(a.date||'')+' '+String(a.entryTime||''),kb=String(b.date||'')+' '+String(b.entryTime||'');return ka<kb?-1:(ka>kb?1:0);}),num0=new Map();let nn0=0;ord.forEach(t=>num0.set(String(t.id),t.addedNo||++nn0));   // board 459: addedNo = the own number of a trade added later
     MC.trNum=num0;L.forEach(r=>{r._trN=num0.get(String(r._tid))||'';});MC.trC={a:src,n:src.length,L:L};return L;};   // owner 12-20: the same number as the LEDGER (all trades, oldest = 1)
   const mcTrList=()=>{const P=MC.P[MC.act],m=P?mcMk(P):'',L=mcTrAll();return (MC.trAll?L:L.filter(r=>r._pb.instrument===m)).slice().reverse();};
   const mcTrSig=()=>mcTrAll().length+'|'+(MC.trAll?1:0)+'|'+(MC.P[MC.act]?mcMk(MC.P[MC.act]):'')+'|'+(MC.trPick?MC.trPick.x._no:'');
