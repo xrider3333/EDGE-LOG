@@ -53,6 +53,7 @@ import datetime as _dt
 import numpy as np
 import pandas as pd
 
+from augur_engine import keel_share
 from augur_engine.ml_gate import entry_features, _CLOCK_FEATS, _stats  # noqa: F401
 
 # -- constants -----------------------------------------------------------------
@@ -485,18 +486,24 @@ def keel_walk(arrays, trades, feats=None, seed=SEED, trust_mode="skill", version
     tm = {k: np.zeros(n) for k in ("logit", "et", "huber")}
     size = np.ones(n)
     sc = members = None; fitted_on = -1; n_fits = 0
+    # The learning (fits + raw scores) of an equal earlier walk of this paper pass, else None (keel_share.py)
+    share_key = keel_share.key(arrays, X, E, Xi, P, (int(seed), cfg["target"], tuple(cfg["members"]), MIN_HISTORY,
+                                                     REFIT_EVERY, TAU)) if n else None
+    shared = keel_share.get(share_key)
+    raw_z = [None] * n
     for k in range(n):
         done = Xi[:k] < E[k]
         nd = int(done.sum())
         if nd < MIN_HISTORY:
             continue
-        if members is None or (nd - fitted_on) >= REFIT_EVERY:
+        if shared is None and (members is None or (nd - fitted_on) >= REFIT_EVERY):
             idx = np.where(done)[0]
             age = (nd - 1 - np.arange(nd)).astype(float)
             w = np.exp(-age / TAU)
             sc, members = _fit_members(X[idx], P[idx], w, seed, target=cfg["target"], use=cfg["members"])
             fitted_on = nd; n_fits += 1
-        zs = _predict_z(sc, members, X[k:k + 1])
+        zs = _predict_z(sc, members, X[k:k + 1]) if shared is None else shared[0][k]
+        raw_z[k] = zs
         for kk, v in zs.items():
             zm[kk][k] = v
         led = np.where(done)[0]
@@ -526,6 +533,10 @@ def keel_walk(arrays, trades, feats=None, seed=SEED, trust_mode="skill", version
             size[k] = float(np.clip(1.0 - shade["k"] * z[k], shade["lo"], shade["hi"]))
         else:
             size[k] = float(np.clip(1.0 + K * tr * z[k], lo, hi))
+    if shared is None:
+        keel_share.put(share_key, raw_z, n_fits)
+    else:
+        n_fits = shared[1]
     dow = cfg.get("dow")
     if dow:
         # a-priori day-of-week multiplier on the entry bar's weekday (0=Mon .. 4=Fri)
@@ -545,7 +556,7 @@ def keel_walk(arrays, trades, feats=None, seed=SEED, trust_mode="skill", version
         size = np.where(_pre, size * float(ev.get("mult", 0.5)), size)
     return {"trades": T, "E": E, "X": Xi, "P": P, "size": size, "z": z, "z_members": zm,
             "trust": trust, "rho": rho, "trust_members": tm, "n_fits": n_fits,
-            "feature_names": names, "version": version}
+            "feature_names": names, "version": version, "learning": "own" if shared is None else "shared"}
 
 
 def compression_sizes(arrays, trades, mult=1.5, feature="sq60_on", deep=None, thr=0.85, dow=None, cap=3.0,

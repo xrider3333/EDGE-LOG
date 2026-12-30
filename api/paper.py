@@ -31,6 +31,7 @@ import pandas as pd
 
 from augur_engine.data import find_master, load_master_arrays
 from augur_engine.engine import run_backtest
+from augur_engine.keel_share import shared_learning
 from .util import json_safe
 from . import paper_exitday as _xd
 from . import live_safety as _ls
@@ -3078,6 +3079,7 @@ def trade_doc_ids(key, trades):
     return out
 
 
+@shared_learning()      # KEEL lines with the very same learning do it once per pass (board 417)
 def _run_one_uid(q, uid, target_date, *, dry_run=False, only_legs=None, as_of=False):
     """Run both legs for one uid, upsert trades + write the daily report doc.
     Returns the report dict (also written to Firestore unless dry_run).

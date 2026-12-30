@@ -217,7 +217,7 @@ def apply_gate(arrays, trades, gate):
             info.update({"ok": True, "n_kept": len(kept), "n_skipped": 0,
                          "n_warmup": int(np.isnan(kw["z"]).sum()), "skipped_pnl_pts": 0.0,
                          "avg_size": round(float(w.mean()), 3), "max_size": round(float(w.max()), 3),
-                         "keel_version": kw.get("version"),
+                         "keel_version": kw.get("version"), "learning": kw.get("learning"),
                          "trust_mean": round(float(kw["trust"].mean()), 3),
                          "trust_on": round(float((kw["trust"] > 0).mean()), 3),
                          "trust_last": round(float(kw["trust"][-1]), 3),
