@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='101.61';
+const VERSION='101.62';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -3228,6 +3228,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_545_K12":{"cell":1,"grid":270,"how":"champion","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_555_K12":{"cell":1,"grid":27,"how":"champion","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+  {v:'101.62',date:'2026-12-30',notes:['RESULTS and COMPARE: DD % and DD5 of a book now come from the saved full daily list, like EXPLORE; a figure read off the thinned curve carries ~.']},
   {v:'101.61',date:'2026-12-30',notes:['EXPLORE: #442 #489 #531 #532 #549 hold their corrected whole period; the hover of the drawdown says closed trades.']},
   {v:'101.60',date:'2026-12-30',notes:['EXPLORE: DD % and DD5 of book runs now come from the saved full daily list, not from the thinned curve, which was off for 77 books.']},
   {v:'101.59',date:'2026-12-30',notes:['EXPLORE: three book rows of September show the repeated figures of runs 336, 341 and 342; a fourth says that its figures are old.']},
@@ -23788,6 +23789,9 @@ window.expandEquity=function(host){
   const mcDD=_pct?((D.mcP!=null&&isFinite(D.mcP))?D.mcP:null):((D.mcDD!=null&&isFinite(D.mcDD))?D.mcDD:null);
   const fmt$=v=>(v<0?'-$':'$')+Math.abs(Math.round(v)).toLocaleString();
   const fmtDD=v=>_pct?(Math.abs(v)<1e-9?'0%':('-~'+Math.abs(v).toFixed(1)+'%')):fmt$(v);
+  // the stated worst fall is the saved one, as on the card (board 414)
+  const _rlX=(!D.alt&&D.real)?(_pct?D.real.pct:D.real.usd):null;let _exX=false;
+  const _ddReal=()=>{_exX=_rlX!=null&&_rlX>=-DDMIN-(_pct?0.05:0.5);if(_exX)DDMIN=-_rlX;else if(_pct&&!D.alt&&D.real&&D.real.usd>0)DDMIN=Math.min(DDMIN,-ddPctLow(P.map(x=>x.v),D.real.usd,+D.acct));};_ddReal();
   const _dayMap={};try{const _dd0=(!D.alt&&D.rid&&window._1aDaily&&window._1aDaily[D.rid]&&window._1aDaily[D.rid].days)||[];_dd0.forEach(x=>{_dayMap[x.d]=x.v;});}catch(_e){}
   const _hasDays=Object.keys(_dayMap).length>0;
   const fmtD=t=>timeOk?new Date(t).toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'2-digit'}):('pt '+Math.round(t));
@@ -23907,7 +23911,7 @@ window.expandEquity=function(host){
     if(dvis.length>1){
       s+='<g clip-path="url(#eqx-clipd)"><path d="M '+X(g,dvis[0].t).toFixed(1)+' '+Yd(0).toFixed(1)+' '+dvis.map(p=>'L '+X(g,p.t).toFixed(1)+' '+Yd(DD[p.i]).toFixed(1)).join(' ')+' L '+X(g,dvis[dvis.length-1].t).toFixed(1)+' '+Yd(0).toFixed(1)+' Z" fill="rgba(193,66,106,0.45)" stroke="#d6557a" stroke-width="1"/></g>';
       s+='<line x1="0" y1="'+Yd(DDMIN).toFixed(1)+'" x2="'+g.pw+'" y2="'+Yd(DDMIN).toFixed(1)+'" stroke="#d6557a" stroke-width="1.2" stroke-dasharray="5,3"/>'
-        +'<text x="'+(g.pw+6)+'" y="'+(Yd(DDMIN)+3.5).toFixed(1)+'" font-size="10" fill="#d6557a">'+fmtDD(DDMIN)+'</text>';
+        +'<text x="'+(g.pw+6)+'" y="'+(Yd(DDMIN)+3.5).toFixed(1)+'" font-size="10" fill="#d6557a">'+(_exX?fmtDD(DDMIN).replace('~',''):fmtDD(DDMIN))+'</text>';
       if(mcDD!=null){s+='<line x1="0" y1="'+Yd(mcDD).toFixed(1)+'" x2="'+g.pw+'" y2="'+Yd(mcDD).toFixed(1)+'" stroke="#f5c842" stroke-width="1.2" stroke-dasharray="5,3"/>'
         +'<text x="'+(g.pw+6)+'" y="'+(Yd(mcDD)+3.5).toFixed(1)+'" font-size="10" fill="#f5c842">'+fmtDD(mcDD)+'</text>';}
       s+='<text x="'+(g.pw+6)+'" y="'+(Yd(0)+3.5).toFixed(1)+'" font-size="9" fill="var(--text5)">'+(_pct?'0%':'$0')+'</text>';}
@@ -24105,7 +24109,7 @@ window.expandEquity=function(host){
     //    run's downsampled curve, so zoomed-in the line connects dot-to-dot (TradingView feel). ──
     if(timeOk&&rows.length>3){
       const bp=rows.map(x2=>({t:(x2._tx||x2._t),v:x2._cum})).filter(p=>isFinite(p.t)&&isFinite(p.v)).sort((a2,b2)=>a2.t-b2.t).map((p,i2)=>({t:p.t,v:p.v,i:i2}));
-      if(bp.length>3){P=bp;DD=_ddOf(P);DDU=_ddOfU(P);DDMIN=Math.min.apply(null,DD)||(_pct?-0.01:-1);
+      if(bp.length>3){P=bp;DD=_ddOf(P);DDU=_ddOfU(P);DDMIN=Math.min.apply(null,DD)||(_pct?-0.01:-1);_ddReal();
         LI=lbS?P.findIndex(p=>p.t>=lbS):-1;if(LI<0)LI=P.length;}
     }
     blFee=(B&&B.cost_pts!=null&&B.mult)?(+B.cost_pts*+B.mult):null;
@@ -26526,6 +26530,25 @@ function _ddPctTxt(r){return (r&&isFinite(r.pct))?('~'+r.pct.toFixed(1)+'%'):'-'
 // ONE ACCOUNT PER AXIS (item 51, 2026-10-25): the engine measures its figure on a $100k start. A percent
 //   from peak cannot be rescaled to another start, so the stored figure is used only while the chip IS
 //   $100k; on any other account the row reads its curve at the chip like every other row, or has none.
+// THE SAVED FALL OF A RUN, ONE READER FOR EXPLORE, THE RUN REPORT AND COMPARE (board 414, 12-30). The saved curve holds about 400
+//   points and steps over the worst day, so a figure off it reads too good. A book saves its own per stretch: book.mtm (open trades
+//   valued every day) and the block on closed trades; a single run saves validate.dd_pct. key = full | is | pre | wf | lb.
+function ddBookSeg(r,key){const B=r&&r.book;if(!B||!Array.isArray(B.legs))return null;const q=({full:'whole',lb:'lockbox',is:'pre_lockbox',pre:'pre_lockbox'})[key];return q?{c:B[q]||null,m:(B.mtm&&B.mtm[q])||null}:null;}
+function ddBookPct(b){const m=b&&b.m&&b.m.dd_pct_peak,w=b&&b.c&&b.c.dd_pct_peak;
+  if(m!=null&&isFinite(+m))return {v:+m,src:'the fall of the book with open trades valued every day; the drawdown in dollars counts closed trades'};
+  if(w!=null&&isFinite(+w))return {v:+w,src:'the fall of the book on closed trades'};return null;}
+function ddBookDd5(b){const v=b&&b.c&&b.c.dd5_usd;return (v!=null&&+v>0&&isFinite(+v))?+v:null;}
+// the saved percent is on the engine's $100k start: another account reads the curve
+function ddSavedPct(r,key,acct){if((+acct||DD_PCT_START_USD)!==DD_PCT_START_USD)return null;if(r&&r.book)return ddBookPct(ddBookSeg(r,key));
+  const D=r&&r.validate&&r.validate.dd_pct,B=D&&typeof D==='object'?D[key]:null;
+  return (B&&B.dd_pct_peak!=null&&isFinite(+B.dd_pct_peak)&&B.marked!==false)?{v:+B.dd_pct_peak,src:'measured on the daily figures of the run'}:null;}
+// nothing saved: the curve's reading, never below the recorded dollar fall against the highest account the curve reaches
+function ddPctLow(cum,usd,acct){const d=Math.abs(+usd||0);return d/((+acct||DD_PCT_START_USD)+Math.max(0,...cum.map(Number).filter(isFinite)))*100;}
+function ddThinPct(cum,usd,acct){const p=_ddPctPeakOf(cum,1,acct);return (p&&isFinite(p.pct))?Math.max(p.pct,ddPctLow(cum,usd,acct)):null;}
+// DD5 off a thinned curve: its deepest dip gives way to the recorded worst fall
+function dd5Pin(R,top){if(!R||top==null||!isFinite(top)||!(top>(R.n?R.max:0)+0.5))return R;
+  if(R.n)R.eps[0]=Object.assign({},R.eps[0],{curve:R.eps[0].depth,depth:top});else{R.eps=[{pi:null,ti:null,depth:top,open:false,curve:0}];R.n=1;}
+  R.dd5=R.eps.reduce((a,e)=>a+e.depth,0)/R.n;R.max=top;R.one=(top>1.3*R.dd5);R.pinned=true;return R;}
 function _ddPctOfCfg(c,mult){
   if(!c)return null;
   let S=DD_PCT_START_USD;
@@ -39354,9 +39377,12 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       const ddMinP=Math.min(Math.min.apply(null,ddSeriesP),(_pkF&&isFinite(_pkF.pct))?-_pkF.pct:0)||-0.01;
       const mcDDP=(mcDDU!=null)?-(Math.abs(mcDDU)/(((_pkF&&_pkF.peakUsd>0)?_pkF.peakUsd:(_ddS+Math.max(0,...eq))))*100):null;
       const _isP=(_ddMode==='pct');
-      const ddSeries=_isP?ddSeriesP:ddSeriesU,ddMin=_isP?ddMinP:ddMinU,mcDD=_isP?mcDDP:mcDDU;
+      // the stated worst fall is the SAVED one (_o.real, board 414); the thinned line steps over it. Only a reading with nothing saved carries ~
+      const _rl=_o.alt?null:_o.real,_svP=(_rl&&_rl.pct!=null&&_rl.pct>=-ddMinP-0.05)?_rl.pct:null,_svU=(_rl&&_rl.usd>0&&_rl.usd>=-ddMinU-0.5)?_rl.usd:null,_ex=_isP?_svP!=null:_svU!=null;
+      const _lowP=(_svP==null&&_rl&&_rl.usd>0)?ddPctLow(_er,_rl.usd,_ddS):0;
+      const ddSeries=_isP?ddSeriesP:ddSeriesU,ddMin=_isP?(_svP!=null?-_svP:Math.min(ddMinP,-_lowP)):(_svU!=null?-_svU:ddMinU),mcDD=_isP?mcDDP:mcDDU;
       const _ddLab=v=>_isP?(Math.abs(v)<1e-9?'0%':('-~'+Math.abs(v).toFixed(1)+'%')):fmtAx(v,1);
-      const _ddTipR=_isP?('realised worst DD % from peak: '+_ddPctTxt(_pkF)+' (account $'+Math.round(_ddS).toLocaleString()+' start) - '+DD_PCT_NOTE):'realised max drawdown';
+      const _ddTipR=_isP?('realised worst DD % from peak: '+(_ex?(_svP.toFixed(1)+'%, open trades valued every day. The drawn line counts closed trades and has fewer points'):((_lowP>-ddMinP?'at least ':'~')+Math.max(_lowP,-ddMinP).toFixed(1)+'%'))+' (account $'+Math.round(_ddS).toLocaleString()+' start)'+(_ex?'':(' - '+DD_PCT_NOTE))):('realised max drawdown'+(_ex?', closed trades':' off the saved curve'));
       const _ddTipM=_isP?('Monte-Carlo P95 drawdown floor '+fmtAx(mcDDU,1)+', as a percent of the high the realised worst fell from'):'Monte-Carlo P95 drawdown floor';
       const _ddBtn=(k,l,t)=>'<button type="button" data-1addmode="'+k+'"'+(k===_ddMode?' data-on="1"':'')+' title="'+t+'" style="font-size:8px;font-weight:700;line-height:1;padding:2px 5px;border-radius:4px;cursor:pointer;border:1px solid '+(k===_ddMode?'var(--text4)':'color-mix(in srgb,var(--border) 70%,transparent)')+';background:'+(k===_ddMode?'var(--bg3)':'var(--bg1)')+';color:'+(k===_ddMode?'var(--text)':'var(--text5)')+'">'+l+'</button>';
       const _ddTg='<span data-1addcur="'+_ddMode+'" style="position:absolute;left:4px;bottom:3px;display:flex;gap:2px;z-index:3">'
@@ -39381,7 +39407,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         +'<span style="position:absolute;left:1px;top:calc('+(Y(_eqEnd)/EH*100).toFixed(2)+'% - 6px);white-space:nowrap;font-weight:800;color:#04130c;background:'+_endCol+';padding:0 4px;border-radius:4px;z-index:2">'+fmtAx(_eqEnd)+'</span>'
         +'</div>'
         +'<div style="height:5px"></div>'
-        +'<div style="position:relative;flex:1;min-height:0;font-size:8px"><span style="position:absolute;left:3px;top:0">'+(_isP?'0%':'$0')+'</span><span data-1addref="real" title="'+_ddTipR+'" style="position:absolute;left:1px;top:calc('+(ddY(ddMin)/DDH*100).toFixed(1)+'% - 6px);white-space:nowrap;font-weight:800;color:#04130c;background:#d6557a;padding:0 4px;border-radius:4px;z-index:2">'+_ddLab(ddMin)+'</span>'+(mcDD!=null?'<span data-1addref="mc" title="'+_ddTipM+'" style="position:absolute;left:1px;top:calc('+(ddY(mcDD)/DDH*100).toFixed(1)+'% - 6px);white-space:nowrap;font-weight:800;color:#04130c;background:#f5c842;padding:0 4px;border-radius:4px;z-index:2">'+_ddLab(mcDD)+'</span>':'')+'</div>'
+        +'<div style="position:relative;flex:1;min-height:0;font-size:8px"><span style="position:absolute;left:3px;top:0">'+(_isP?'0%':'$0')+'</span><span data-1addref="real" title="'+_ddTipR+'" style="position:absolute;left:1px;top:calc('+(ddY(ddMin)/DDH*100).toFixed(1)+'% - 6px);white-space:nowrap;font-weight:800;color:#04130c;background:#d6557a;padding:0 4px;border-radius:4px;z-index:2">'+(_ex?_ddLab(ddMin).replace('~',''):_ddLab(ddMin))+'</span>'+(mcDD!=null?'<span data-1addref="mc" title="'+_ddTipM+'" style="position:absolute;left:1px;top:calc('+(ddY(mcDD)/DDH*100).toFixed(1)+'% - 6px);white-space:nowrap;font-weight:800;color:#04130c;background:#f5c842;padding:0 4px;border-radius:4px;z-index:2">'+_ddLab(mcDD)+'</span>':'')+'</div>'
         +'<div style="height:12px"></div></div>';
       // CROSSHAIR (owner 11-23 #3): one vertical cursor across the P&L and DD panes plus a readout (date, cum P&L, that day's bar,
       //   DD % and $), both absolute overlays with pointer-events:none so nothing moves; mouse, pen and touch (tap / drag) through
@@ -41356,7 +41382,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         if(!S.all)return null;
         const eq=(Array.isArray(V.equity)&&V.equity.length>1)?V.equity.map(v=>+v*mlt):null;
         let dd5=null,ddp=null,so=null;
-        try{if(eq){const D5=_dd5Of(eq,5);if(D5&&D5.n)dd5=D5.dd5;const p=_ddPctPeakOf(eq,1,DD_PCT_START_USD);if(p&&isFinite(p.pct))ddp=p.pct;}}catch(e){}
+        const sv5=k=>{const v=ddBookDd5(ddBookSeg(d,k));return v==null?null:v*mlt;},svP=k=>ddSavedPct(d,k),sP=svP('full'),s5=sv5('full');
+        try{if(sP)ddp=sP.v;else if(eq)ddp=ddThinPct(eq,S.all.dd,DD_PCT_START_USD);if(s5!=null)dd5=s5;else if(eq){const D5=dd5Pin(_dd5Of(eq,5),S.all.dd);if(D5&&D5.n)dd5=D5.dd5;}}catch(e){}
+        const f5=v=>'$'+(v/1e3).toFixed(1)+'k',subS=(f,g)=>{const a=[];[['LB','lb'],['IS','is']].forEach(k=>{const v=f(k[1]);if(v!=null)a.push(k[0]+' '+g(v));});return a.join(' &middot; ');},w5=B.mtm&&B.mtm.whole&&n(B.mtm.whole.dd5_usd);
         try{const O=_wfOosOf(d,mlt);if(O&&n(O.sortino)!=null)so=+O.sortino;}catch(e){}
         const tab=(APREF.tearTab==='setup')?'setup':'overview';
         const chips=(X.chips||[]),nWarn=chips.filter(c=>c.st==='warn').length,nBad=chips.filter(c=>c.st==='bad').length;
@@ -41379,8 +41407,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const kpi=(l,v,s,c,sm)=>'<div class="tkpi'+(sm?' sm':'')+'"><div class="tl">'+l+'</div><div class="v '+(c||'')+'">'+v+'</div><div class="s">'+(s||'&nbsp;')+'</div></div>';
         const kpis='<div class="tkpis" title="Read on the whole book.">'
           +kpi('ROC at $30k',S.all.roc!=null?fp(S.all.roc):'&ndash;',sub(x=>x.roc!=null?fp(x.roc):null),cl(S.all.roc))
-          +kpi('DD5',dd5!=null?('~$'+(dd5/1e3).toFixed(1)+'k'):'&ndash;',dd5!=null?'avg of 5 deepest falls':'no saved curve')
-          +kpi('DD % from high',ddp!=null?('~'+fp(ddp)):'&ndash;',ddp!=null?'off the saved curve':'no saved curve')
+          +kpi('DD5',dd5!=null?((s5!=null?'':'~')+f5(dd5)):'&ndash;',s5!=null?('<span title="Average of the 5 deepest falls, counted on closed trades.'+(w5?(' With open trades valued every day: '+f5(w5*mlt)+'.'):'')+'">'+subS(sv5,f5)+'</span>'):(dd5!=null?'off the saved curve':'no saved curve'))
+          +kpi('DD % from high',ddp!=null?((sP?'':'~')+fp(ddp)):'&ndash;',sP?('<span title="'+E(sP.src.charAt(0).toUpperCase()+sP.src.slice(1))+'. $100k start.">'+subS(k=>{const q=svP(k);return q?q.v:null;},v=>fp(v))+'</span>'):(ddp!=null?'off the saved curve':'no saved curve'))
           +(so!=null?kpi('Sortino',fn(so),'whole book'):kpi('Max drawdown',S.all.dd!=null?fk(S.all.dd):'&ndash;',S.all.mdd!=null?('marked daily '+fk(S.all.mdd)):'by closed trade'))
           +kpi('Net',fk(S.all.net),S.all.yrs?(S.all.yrs.toFixed(1)+' years'):'',cl(S.all.net),1)
           +kpi('Profit factor',fn(S.all.pf),sub(x=>x.pf!=null?fn(x.pf):null),'',1)
@@ -41396,8 +41424,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         if(tab==='overview'){
           let eqCard='';
           if(eq){const nD=n(B.trading_days)||eq.length,li=n(V.lb_idx),cut=(li!=null&&li>0&&li<eq.length)?Math.round(li/(eq.length-1)*nD):null;
-            TD.eq={e:eq,nTr:nD,cuts:cut!=null?[cut,cut]:null,bn:['IS','','LB'],unit:'Day',d0:mYr(dF),d1:mYr(lbF),d2:'',d3:mYr(dT)};
-            eqCard=card('Equity and drawdown','whole book, by day &middot; saved curve, so the drawdown pane reads a touch shallow','<div class="tchart" data-tearc="eq"></div>');}
+            TD.eq={e:eq,dd:S.all.dd,nTr:nD,cuts:cut!=null?[cut,cut]:null,bn:['IS','','LB'],unit:'Day',d0:mYr(dF),d1:mYr(lbF),d2:'',d3:mYr(dT)};
+            eqCard=card('Equity and drawdown','whole book, by day &middot; saved curve; the lowest drawdown mark is the recorded worst fall','<div class="tchart" data-tearc="eq"></div>');}
           const cols=[['is','IS',S.is,dF,lbF],['lb','LB',S.lb,lbF,dT],['all','Whole book',S.all,dF,dT]].filter(c=>c[2]);
           const rows=[['Net',x=>fk(x.net),x=>cl(x.net)],['Max drawdown',x=>x.dd!=null?fk(-x.dd):'&ndash;',x=>'tneg'],['Max drawdown, marked daily',x=>x.mdd!=null?fk(-x.mdd):'&ndash;',x=>'tneg'],['ROC at $30k',x=>fp(x.roc)],['MAR',x=>fn(x.mar)],['Profit factor',x=>fn(x.pf)],['Win %',x=>x.wr!=null?fp(x.wr,0):'&ndash;'],['Avg trade',x=>f$(x.avg),x=>cl(x.avg)],['Avg win',x=>f$(x.aw)],['Avg loss',x=>f$(x.al)],['Trades',x=>fi(x.n)],['Years',x=>x.yrs!=null?x.yrs.toFixed(1):'&ndash;']];
           const stage='<table class="tt"><thead><tr><th>Metric</th>'+cols.map(c=>'<th class="'+(c[0]==='all'?'wf':'')+'">'+c[1]+((c[3]&&c[4])?('<small>'+c[3].slice(0,4)+'&ndash;'+c[4].slice(0,4)+'</small>'):'')+'</th>').join('')+'</tr></thead><tbody>'
@@ -41467,19 +41495,19 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       // the walk-forward headline reads the SAME checked block PAST RUNS sorts on, so the list and the report agree
       let O=null;try{O=_wfOosOf(d,mlt);}catch(e){}
       if(S.wf&&O&&n(O.mar)!=null){S.wf.mar=+O.mar;S.wf.roc=_roc30Of(O.mar);}
-      let dd5=null;try{if(O&&O.curve&&O.curve.length>1){const D5=_dd5Of(O.curve,5);if(D5&&D5.n)dd5=D5.dd5;}}catch(e){}
+      let dd5=null;try{if(O&&O.curve&&O.curve.length>1){const D5=dd5Pin(_dd5Of(O.curve,5),O.dd);if(D5&&D5.n)dd5=D5.dd5;}}catch(e){}
       // DD % FROM HIGH with no engine figure (owner 12-01, #511 showed a dash: the engine marks stock runs UNSIZED): read off
       //   the saved curves at the house $100k start - WF off the re-tuned chain, IS / LB / whole run off the crowned config's
       //   curve cut at the same trade counts the equity chart uses. '~' = a thinned curve, reads a little shallow.
       let ddApx=false;
-      try{const pk=c=>{const r=_ddPctPeakOf(c,1,DD_PCT_START_USD);return (r&&isFinite(r.pct))?r.pct:null;};
-        if(S.wf&&S.wf.ddp==null&&O&&O.curve&&O.curve.length>1){S.wf.ddp=pk(O.curve);ddApx=S.wf.ddp!=null;}
+      try{const pk=(x,c)=>{x.ddp=ddThinPct(c,x.dd,DD_PCT_START_USD);x.dda=x.ddp!=null;};
+        if(S.wf&&S.wf.ddp==null&&O&&O.curve&&O.curve.length>1)pk(S.wf,O.curve);
         const ve=(Array.isArray(V.equity)&&V.equity.length>2)?V.equity.map(v=>+v*mlt):null,nT=n(V.total_trades);
         if(ve){const li=n(V.lb_idx);
-          if(S.lb&&S.lb.ddp==null&&li!=null&&li>0&&li<ve.length-1){const b0=ve[li-1];S.lb.ddp=pk(ve.slice(li).map(v=>v-b0));}
-          if(S.is&&S.is.ddp==null&&S.is.n&&nT&&S.is.n<nT){const ci=Math.round(S.is.n/nT*(ve.length-1));if(ci>1)S.is.ddp=pk(ve.slice(0,ci+1));}
-          if(S.all&&S.all.ddp==null)S.all.ddp=pk(ve);}}catch(e){}
-      const H=S.wf||S.all||{},hName=S.wf?'walk-forward':'whole run';
+          if(S.lb&&S.lb.ddp==null&&li!=null&&li>0&&li<ve.length-1){const b0=ve[li-1];pk(S.lb,ve.slice(li).map(v=>v-b0));}
+          if(S.is&&S.is.ddp==null&&S.is.n&&nT&&S.is.n<nT){const ci=Math.round(S.is.n/nT*(ve.length-1));if(ci>1)pk(S.is,ve.slice(0,ci+1));}
+          if(S.all&&S.all.ddp==null)pk(S.all,ve);}}catch(e){}
+      const H=S.wf||S.all||{},hName=S.wf?'walk-forward':'whole run';ddApx=!!H.dda;
       const tab=(APREF.tearTab==='charts'||APREF.tearTab==='deep'||APREF.tearTab==='setup')?APREF.tearTab:'overview';
       const chips=(X.chips||[]),nWarn=chips.filter(c=>c.st==='warn').length,nBad=chips.filter(c=>c.st==='bad').length;
       const plain=h=>String(h==null?'':h).replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
@@ -41498,7 +41526,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       const folds=(W&&Array.isArray(W.folds))?W.folds:[],fGreen=folds.filter(f=>n(f.net)!=null&&f.net>0).length;
       const cautions=chips.filter(c=>c.st==='warn'||c.st==='bad').map(c=>plain(c.nm).toLowerCase()).slice(0,5);
       let sum='';
-      if(S.wf){sum='Walk-forward made <b>'+fk(S.wf.net)+(S.wf.yrs?(' in '+S.wf.yrs.toFixed(1)+' years'):'')+'</b>'+(S.wf.ddp!=null?(' with a <b>'+fp(S.wf.ddp)+'</b> worst fall from the high'):'')+(folds.length?(', and '+fGreen+' of '+folds.length+(_lo?' folds were green (one setting in all of them)':' re-tuned folds were green')):'')+'.'
+      if(S.wf){sum='Walk-forward made <b>'+fk(S.wf.net)+(S.wf.yrs?(' in '+S.wf.yrs.toFixed(1)+' years'):'')+'</b>'+(S.wf.ddp!=null?(' with a <b>'+(S.wf.dda?'~':'')+fp(S.wf.ddp)+'</b> worst fall from the high'):'')+(folds.length?(', and '+fGreen+' of '+folds.length+(_lo?' folds were green (one setting in all of them)':' re-tuned folds were green')):'')+'.'
           +(S.lb?(' LB (the unseen stretch) '+(S.lb.net>=0?'held at':'lost')+' <b class="'+cl(S.lb.net)+'">'+fk(S.lb.net)+'</b>'+(S.lb.pf!=null?(' at PF '+fn(S.lb.pf)):'')+'.'):'');}
       else if(S.all)sum='Whole run <b>'+fk(S.all.net)+'</b>'+(S.all.pf!=null?(' at PF '+fn(S.all.pf)):'')+'. This run has no walk-forward stretch, so it is not scored on unseen data.';
       const hasML=!!(G&&(G.ungated_pre||G.chosen||G.keel))||!!d.ml_gate;
@@ -41510,7 +41538,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       const kpis='<div class="tkpis" title="'+E('The four numbers are read on the '+hName+' stretch. Each grey line under a figure is the SAME measure on the other stretches: LB and '+_isN+' are the crowned config on its own, '+_wfT+'.'+(_sp?(' Search = '+_isT):'')+' ROC at $30k = 30 x net a year / worst fall, so a short stretch with a shallow fall (LB is one year) reads high.')+'">'
         +kpi('ROC at $30k',H.roc!=null?fp(H.roc):'&ndash;',sub(x=>x.roc!=null?(fp(x.roc)+((x===S.lb&&x.yrs!=null&&x.yrs<1.5)?(' ('+(x.yrs<1.05?'1 yr':x.yrs.toFixed(1)+' yrs')+')'):'')):null),cl(H.roc))
         +kpi('DD5',dd5!=null?('~$'+(dd5/1e3).toFixed(1)+'k'):'&ndash;',dd5!=null?'avg of 5 deepest falls':'no saved curve')
-        +kpi('DD % from high',H.ddp!=null?((ddApx?'~':'')+fp(H.ddp)):'&ndash;',sub(x=>x.ddp!=null?fp(x.ddp):null)||(ddApx?'$100k start, saved curve':''))
+        +kpi('DD % from high',H.ddp!=null?((ddApx?'~':'')+fp(H.ddp)):'&ndash;',sub(x=>x.ddp!=null?((x.dda?'~':'')+fp(x.ddp)):null)||(ddApx?'$100k start, saved curve':''))
         +kpi('Sortino',fn(H.so),sub(x=>x.so!=null?fn(x.so):null))
         +kpi(S.wf?'WF net':'Net',fk(H.net),H.yrs?(H.yrs.toFixed(1)+' years'):'',cl(H.net),1)
         +kpi('Profit factor',fn(H.pf),sub(x=>x.pf!=null?fn(x.pf):null),'',1)
@@ -41529,8 +41557,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         // equity + drawdown, stretches marked by trade count
         let eqCard='';
         if(eqPts){const nTr=n(V.total_trades)||(S.all&&S.all.n)||eqPts.length;const cuts=(!_lo&&S.is&&S.wf&&S.is.n&&S.wf.n)?[S.is.n,S.is.n+S.wf.n]:null;
-          TD.eq={e:eqPts.map(v=>+v*mlt),nTr:nTr,cuts:(cuts&&cuts[1]<=nTr*1.02)?cuts:null,d0:mYr(allFrom),d1:mYr(win.wf_split),d2:mYr(lb0),d3:mYr(dTo)};
-          eqCard=card('Equity and drawdown','whole run, by trade &middot; saved curve, so the drawdown pane reads a touch shallow','<div class="tchart" data-tearc="eq"></div>');}
+          TD.eq={e:eqPts.map(v=>+v*mlt),dd:S.all&&S.all.dd,nTr:nTr,cuts:(cuts&&cuts[1]<=nTr*1.02)?cuts:null,d0:mYr(allFrom),d1:mYr(win.wf_split),d2:mYr(lb0),d3:mYr(dTo)};
+          eqCard=card('Equity and drawdown','whole run, by trade &middot; saved curve; the lowest drawdown mark is the recorded worst fall','<div class="tchart" data-tearc="eq"></div>');}
         else eqCard=lgRaw(X.P.equity);
         // MAIN CHART (owner 11-26: "the MLs seem like an afterthought ... they should be on the main pnl chart. top 3 of each
         //   family (raw, hybrid etc). daily pnl bars too"). One P&L chart for the whole run: the three highest-ending lines of
@@ -41754,7 +41782,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       const equity=(el,Q)=>{const e=Q.e,N=e.length,Wd=el.clientWidth||700,pL=52,pR=10,pT=24,eh=176,gap=14,dh=46,H=pT+eh+gap+dh+24,iw=Wd-pL-pR;
         let pk=-1e18;const dd=e.map(v=>{pk=Math.max(pk,v,0);return v-pk;});
         const mx=Math.max.apply(null,e),mn=Math.min.apply(null,[0].concat(e)),stp=nice(mx-mn,4),top=Math.ceil(mx/stp)*stp||stp,bot=mn<-stp*.2?Math.floor(mn/stp)*stp:mn;
-        const x=i=>pL+i/(N-1)*iw,y=v=>pT+(top-v)/((top-bot)||1)*eh,dmin=Math.min.apply(null,dd)||-1,yd=v=>pT+eh+gap+(v/dmin)*dh,xt=t=>pL+t/Q.nTr*iw;
+        const x=i=>pL+i/(N-1)*iw,y=v=>pT+(top-v)/((top-bot)||1)*eh,dmin=Math.min(Math.min.apply(null,dd),-(Q.dd||0))||-1,yd=v=>pT+eh+gap+(v/dmin)*dh,xt=t=>pL+t/Q.nTr*iw;
         let g='';const c=Q.cuts;
         const bn=Q.bn||['IS','WF','LB'];
         if(c){[[0,c[0],bn[0]],[c[0],c[1],bn[1]],[c[1],Q.nTr,bn[2]]].forEach((b,i)=>{const x0=xt(b[0]),x1=xt(Math.min(b[1],Q.nTr));
@@ -42237,6 +42265,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       // ── data payload for the RICH 1A expand (window.expandEquity): full-res equity + windows +
       //    folds + Monte-Carlo DD, plus the blotter-fetch config, carried as attrs on the 1A wrapper.
       //    Works for validate runs (V.equity) AND grid/auto runs (d.equity.cum). ──
+      let _real1=null;
       const _eqxA=(function(){try{
         const V=d.validate;let eqA,liA,oS,oE,lS,lE;
         if(V&&V.equity&&V.equity.length>2){eqA=V.equity.map(x=>Math.round(x*mlt));liA=Math.min(V.lb_idx||eqA.length,eqA.length);
@@ -42250,7 +42279,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const _acc1=(function(){let S=DD_PCT_START_USD;try{const v=+(APREF&&APREF.rocAcct);if(isFinite(v)&&v>0)S=v;}catch(_e){}return S;})();
         const _mc1=((V&&V.mc_p95!=null)?Math.round(V.mc_p95*mlt):((d.mc&&d.mc.p95!=null)?Math.round(d.mc.p95*mlt):null));
         const _pk1=_ddPctPeakOf(eqA,1,_acc1);
-        const pay={eq:eqA,li:liA,optS:oS,optE:oE,lbS:lS,lbE:lE,folds:fr,rid:String(d.id),ddMode:(APREF.dd1a==='usd'?'usd':'pct'),acct:_acc1,
+        _real1=(function(){const a=ddSavedPct(d,'full',_acc1),w=d.book?(d.book.whole&&d.book.whole.max_drawdown):(V&&V.total_dd);return {pct:a?a.v:null,src:a?a.src:'',usd:(w!=null&&isFinite(+w))?Math.abs(+w)*mlt:null};})();
+        const pay={eq:eqA,li:liA,optS:oS,optE:oE,lbS:lS,lbE:lE,folds:fr,rid:String(d.id),ddMode:(APREF.dd1a==='usd'?'usd':'pct'),acct:_acc1,real:_real1,
           mcP:(_mc1!=null&&_pk1&&_pk1.peakUsd>0)?-(Math.abs(_mc1)/_pk1.peakUsd*100):null,
           mcDD:((V&&V.mc_p95!=null)?Math.round(V.mc_p95*mlt):((d.mc&&d.mc.p95!=null)?Math.round(d.mc.p95*mlt):null)),
           title:'RUN #'+runShown(d)+' CHAMPION EQUITY · '+(d.book?window.bookTitle(d):stratInfo(window.runStrat(d)).label)};
@@ -42304,7 +42334,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         _cardSty=_card;
         _eqChart=''
           +'<div style="display:flex;align-items:center;gap:10px;margin:0 0 4px;flex-wrap:wrap"><span style="font-weight:700;font-size:9px;color:var(--text2);letter-spacing:.5px;display:none">'+(_eqcInfo=_infoIc(_ipAB('The champion config equity curve, chronological: in-sample + walk-forward first (green), then the purple LOCKBOX holdout the optimizer never saw. The labels inside the top of the chart mark its three sections: IS = in-sample, WF = walk-forward, LB = lockbox (with its held/fail mark). Blue bands = the walk-forward test windows; pink segments = high-water marks; the red pane below = underwater drawdown on the same time axis. Double-click expands with a live crosshair and trade blotter. GRAPH DETAIL thins only the drawn line — never the totals.','best config · 1 contract · whole run')))+'</span><span style="display:flex;align-items:center;gap:6px;font-size:8px;color:var(--text5)"><span style="letter-spacing:.5px">GRAPH DETAIL</span><input type="range" class="fillrng" min="5" max="100" step="5" value="'+Math.round((window._eqDetail||1)*100)+'" oninput="this.nextElementSibling.textContent=this.value+\'%\';this.style.background=\'linear-gradient(90deg,var(--blue) \'+((this.value-5)/95*100)+\'%,var(--bg1) 0)\'" onchange="window._eqDetail=+this.value/100;renderApp()" style="width:120px;background:linear-gradient(90deg,var(--blue) '+(((Math.round((window._eqDetail||1)*100))-5)/95*100).toFixed(1)+'%,var(--bg1) 0)"><span>'+Math.round((window._eqDetail||1)*100)+'%</span></span><!--1ACFG--></div>'
-          +'<div id="res-step-8" style="scroll-margin-top:64px"'+_eqxA+'>'+championEquityHtml(_vLbWarm(d),mlt,d.top10_results,1,_wfOosOf(d,mlt),{rid:String(d.id),ddMode:APREF.dd1a})+'</div>';
+          +'<div id="res-step-8" style="scroll-margin-top:64px"'+_eqxA+'>'+championEquityHtml(_vLbWarm(d),mlt,d.top10_results,1,_wfOosOf(d,mlt),{rid:String(d.id),ddMode:APREF.dd1a,real:_real1})+'</div>';
         // owner 11-23: what the 1A config picker needs once the 1E rows exist (see _eq1aSwap), and the run's own daily series when it carries one
         _eq1aArgs={V:_vLbWarm(d),folds:d.top10_results,eqxA:_eqxA};try{const _dd0=_1aDailyOfDoc(d);if(_dd0)window._1aDaily[String(d.id)]=_dd0;}catch(_e1){}
         _tP.rs=runSeriesPanelHtml(d)||'';_tP.sz=szcPanelHtml(d)||'';_tP.mo=monthlyPnlHtml(d.regime,mlt,_V,d.id)||'';_tP.wf=isOosFoldsHtml(d,mlt)||'';_tP.st=stressPanelHtml(d.stress,mlt,'1D',_dscope)||'';
@@ -48483,15 +48513,13 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           //   Python dd5 on a real daily curve does by construction. Never moved shallower - a saved figure under the
           //   curve's reading is a different peak rule, and the curve is kept.
           if(o&&o.res){const dd=_ddOf2(r),R=o.res,top=(dd!=null&&isFinite(dd))?Math.abs(+dd):null;
-            if(top!=null&&top>(R.n?R.max:0)+0.5){
-              if(R.n){R.eps[0]=Object.assign({},R.eps[0],{curve:R.eps[0].depth,depth:top});}
-              else{R.eps=[{pi:null,ti:null,depth:top,open:false,curve:0}];R.n=1;}
-              R.dd5=R.eps.reduce((a,e)=>a+e.depth,0)/R.n;R.max=top;R.one=(top>1.3*R.dd5);R.pinned=true;}}
+            dd5Pin(R,top);
+            const _c5=ddBookDd5(ddBookSeg(r,_rbS));if(_c5!=null&&R.n){R.dd5=_c5;R.one=((top||R.max)>1.3*_c5);o.exact=true;o.src='the full daily list of the book (closed trades); the dips listed here come off the thinned curve';}}
           // TOO FEW POINTS TO TELL DIPS APART. A lockbox year is only some 20-30 of a run's 400 saved points, so its smaller
           //   dips merge or read far too shallow and DD5 reads low - book #463's lockbox reads worst/DD5 1.67 on its saved
           //   curve against 1.10 on its real daily curve, a 1 EPISODE call that is not there. Under _RB_DD5_MIN_PTS points
           //   the figure still shows, marked ~, and the one-episode test is not made; the hover says why.
-          if(o&&o.res&&o.cv){o.pts=o.cv.length;o.coarse=(o.pts<_RB_DD5_MIN_PTS);o.res.ratio=(o.res.dd5>0)?(o.res.max/o.res.dd5):null;
+          if(o&&o.res&&o.cv){o.pts=o.cv.length;o.coarse=(!o.exact&&o.pts<_RB_DD5_MIN_PTS);o.res.ratio=(o.res.dd5>0)?(o.res.max/o.res.dd5):null;
             if(o.coarse)o.res.one=false;}
           _rbDd5Memo.set(r,o);return o;};
         // the DD5 cell: the figure (n= when under 5) with every dip on hover, the same list under the figure on a tap
@@ -50660,7 +50688,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   stretch has no figure: a stored dollar drawdown cannot be turned back into one. _reDd5 is declared further down;
         //   both are only called once the board is built.
         // the saved figures of a book for the ticked stretch: {c: closed trades, m: valued every day}, or null
-        const _bookSeg=(rw,key)=>{const B=rw&&rw._stRun&&rw._x&&rw._x.book;if(!B||!Array.isArray(B.legs))return null;const q=({full:'whole',lb:'lockbox',is:'pre_lockbox',pre:'pre_lockbox'})[key];return q?{c:B[q]||null,m:(B.mtm&&B.mtm[q])||null}:null;};
+        const _bookSeg=(rw,key)=>(rw&&rw._stRun)?ddBookSeg(rw._x,key):null;
         // (board 414) runs whose whole period was counted again: the drawdown in dollars is new and counts closed trades; the DD % saved for the whole period is still of the first count. Take a run out when its daily fall is written
         const _reWhl=new Set([182,183,188,190,191,198,223,224,226,227,232,234,235,243,247,265,283,286,295,307,315,340,400,401,423,424,425,506,529,442,489,531,532,549]),_reWhlOn=rw=>!!(rw&&rw._stRun&&!rw._lm&&Array.isArray(rw.runs)&&+rw.n===+rw.runs[0]&&_reWhl.has(+rw.runs[0])&&_reSegsEff.length===3);
         const _reDdpMemo=new WeakMap();
@@ -50710,10 +50738,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
               if(B2&&B2.dd_pct_peak!=null&&isFinite(+B2.dd_pct_peak)&&B2.marked!==false)
                 return {v:+B2.dd_pct_peak,src:'the figure the engine re-measured for this stretch on this run own daily series'};}
             // (board 414, 12-30) A BOOK SAVES ITS OWN: the fall valued every day (book.mtm), else the one on closed trades. Read off the thinned curve 77 of 86 books were off
-            const _bq=_bookSeg(rw,_ddpKey);if(_bq){const m=_bq.m&&_bq.m.dd_pct_peak,w=_bq.c&&_bq.c.dd_pct_peak;
-              if(m!=null&&isFinite(+m))return {v:+m,src:'the fall of the book with open trades valued every day; the drawdown in dollars counts closed trades'};
-              if(w!=null&&isFinite(+w))return {v:+w,src:'the fall of the book on closed trades'};}
-            return null;})();
+            return ddBookPct(_bookSeg(rw,_ddpKey));})();
           //   AND IT KEEPS ONE ACCOUNT (v73.1347, 10-25). The engine measures on a $100k start and
           //   does not rescale, so on any other ACCT chip every dot on this axis reads its own curve at
           //   the chip instead - the same guard the curve branch below applies. Without this the stored
@@ -50745,7 +50770,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             const v=_ddPctOfCfg({dd_pct_peak:sv,equity:{cum:d.cv}},1);
             // (owner 12-29) A THINNED CURVE CAN STEP OVER THE FALL: a run with 4,259 trades read 0.0 %. The recorded dollar drawdown over the highest account the curve
             //   reaches is the least the percent can be. A reading below it gives way to it; every figure off a saved curve is marked ~ (ap), the real one can be larger
-            const _dd$=Math.abs(+_reNum(rw,'dd')||0),_top=_rocAcct()+Math.max(0,...d.cv.map(Number).filter(isFinite)),_low=_dd$/_top*100;
+            const _dd$=Math.abs(+_reNum(rw,'dd')||0),_low=ddPctLow(d.cv,_dd$,_rocAcct());
             if(v==null||!isFinite(v))o={why:'The saved curve holds a value this page cannot read.'};
             else if(sv!=null)o={v:v,src:'the engine figure for this stretch'};
             else if(_dd$>0&&v<_low)o={v:_low,ap:1,src:'At least this much: the recorded fall of $'+Math.round(_dd$).toLocaleString()+' measured against the highest account of the stretch. The real figure can be larger. The saved curve has only '+d.cv.length+' points and reads '+v.toFixed(2)+' %, too little'};
@@ -51413,12 +51438,9 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           if(o&&o.cv&&_reNum(rw,'dd')==null)return (function(){const w={why:'No worst drawdown is saved for the '+nm+' on this row (the DRAWDOWN column says why), and DD5 pins its deepest dip to that figure because the thinned saved curve reads it shallow - so DD5 is not read here either.'};_reDd5Memo.set(rw,{k:k,o:w});return w;})();
           if(o&&o.cv){o.res=_dd5Of(o.cv,5);if(!o.res)o.why='The saved curve holds a value this page cannot read.';}
           if(o&&o.res){const dd=_reNum(rw,'dd'),R=o.res,top=(dd!=null&&isFinite(dd))?Math.abs(+dd):null;
-            if(top!=null&&top>(R.n?R.max:0)+0.5){
-              if(R.n){R.eps[0]=Object.assign({},R.eps[0],{curve:R.eps[0].depth,depth:top});}
-              else{R.eps=[{pi:null,ti:null,depth:top,open:false,curve:0}];R.n=1;}
-              R.dd5=R.eps.reduce((a,e)=>a+e.depth,0)/R.n;R.max=top;R.one=(top>1.3*R.dd5);R.pinned=true;}
-            const _b5=_bookSeg(rw,key),_c5=(_b5&&_b5.c&&_b5.c.dd5_usd!=null)?+_b5.c.dd5_usd:0;if(_c5>0&&(+rw._sf||1)===1&&R.n){R.dd5=_c5;R.one=((top||R.max)>1.3*_c5);o.src='the five deepest falls of the book, counted on its full daily list (closed trades)';}
-            o.pts=o.cv.length;o.coarse=(o.pts<60);R.ratio=(R.dd5>0)?(R.max/R.dd5):null;if(o.coarse)R.one=false;}
+            dd5Pin(R,top);
+            const _c5=ddBookDd5(_bookSeg(rw,key));if(_c5!=null&&(+rw._sf||1)===1&&R.n){R.dd5=_c5;R.one=((top||R.max)>1.3*_c5);o.src='the five deepest falls of the book, counted on its full daily list (closed trades)';o.exact=true;}
+            o.pts=o.cv.length;o.coarse=(!o.exact&&o.pts<60);R.ratio=(R.dd5>0)?(R.max/R.dd5):null;if(o.coarse)R.one=false;}
           _reDd5Memo.set(rw,{k:k,o:o});return o;};
         const _reDd5V=(st,rw)=>{const d=_reDd5(st,rw);return (d&&!d.why&&d.res)?d.res.dd5:null;};
         const _reDd5Cell=(st,rw)=>{const d=_reDd5(st,rw);
@@ -56783,8 +56805,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               let _cv=null;
               if(_lbSt){const _q5=_rbDd5(r);_cv=(_q5&&Array.isArray(_q5.cv))?_q5.cv:null;}
               else{const _O=_wfoIsBook(r)?null:_wfoOf(r);_cv=(_O&&!_O.zeroTr&&Array.isArray(_O.curve)&&_O.curve.length>2)?_O.curve:null;}
-              const _pk=_cv?_ddPctPeakOf(_cv,1,_rocAcct()):null;
-              return {id:String(r.id),name:(r.runTag||''),fam:window.runFam(r),ddUsd:+dd,y:roc,ddPct:(_pk&&isFinite(_pk.pct))?_pk.pct:null,isVoid:_c2IsVoid(r)};}).filter(Boolean),_rocAcct(),_rbS):''));
+              const _sv=ddSavedPct(r,_lbSt?'lb':'wf',_rocAcct()),_pk=_sv?{pct:_sv.v}:(_cv?{pct:ddThinPct(_cv,dd,_rocAcct())}:null);
+              return {id:String(r.id),name:(r.runTag||''),fam:window.runFam(r),ddUsd:+dd,y:roc,ddPct:(_pk&&_pk.pct!=null&&isFinite(_pk.pct))?_pk.pct:null,isVoid:_c2IsVoid(r)};}).filter(Boolean),_rocAcct(),_rbS):''));
         // v71.27: saved chart height + a drag HANDLE ROW under the chart, the same grip the
         //   section-1 charts use (rsRow). cmpOvlMount reads window._cmpOvlH when it draws.
         const _rbFH=Math.max(170,Math.min(900,Math.round(+APREF.rbFunnelH||300)));
@@ -58236,13 +58258,12 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             //   the scope string for a sealed run contains the letters book and once matched
             //   every lockbox run in the history.
             // W129 #13: THE FOUR NUMBERS on a live book row. ROC@$30k = 30 x (net / years) / worst drawdown
-            //   of the row's stage (house four_numbers), years from the stage's own dates. DD5, DD% from peak
-            //   and Sortino need the daily P&L, which a book run does not save (a 400-point curve only) - say so.
+            //   of the row's stage (house four_numbers), years from the stage's own dates. DD5 and DD % = the saved ones (ddBookSeg).
             const _bk4n=(bk,s)=>{const y=(a,b2)=>{const t0=Date.parse(a),t1=Date.parse(b2);return (t0&&t1&&t1>t0)?(t1-t0)/864e5/365.25:0;};
               const yr=(_bkK==='lb')?y(bk.lockbox_from,bk.date_to):((_bkK==='is')?y(bk.date_from,bk.lockbox_from):y(bk.date_from,bk.date_to));
               const _m=bk.mtm?((_bkK==='lb')?bk.mtm.lockbox:((_bkK==='is')?bk.mtm.pre_lockbox:bk.mtm.whole)):null,dd=(_m&&+_m.max_drawdown>0)?Math.abs(+_m.max_drawdown):s.dd,nt=(_m&&_m.total_pnl!=null)?+_m.total_pnl:s.net;
-              const roc=(dd>0&&yr>0)?(30*(nt/yr)/dd):null;
-              return '<div title="ROC@$30k = 30 x (net / years) / worst drawdown of this stage on the valued-daily curve (open trades marked at each close, the house yardstick; at-close when no valued-daily block is stored), years from the stage dates. DD5, DD% from peak and Sortino need the daily P&amp;L series; a book run saves only a 400-point equity curve, so they are not stored for this run." style="font-size:8.5px;color:var(--text4);cursor:help">ROC@$30k '+(roc!=null?roc.toFixed(2):'—')+' · DD5, DD%, Sortino not stored for this run</div>';};
+              const roc=(dd>0&&yr>0)?(30*(nt/yr)/dd):null,_q5=ddBookSeg({book:bk},_bkK),_v5=ddBookDd5(_q5),_vp=ddBookPct(_q5);
+              return '<div title="ROC@$30k = 30 x (net / years) / worst drawdown of this stage on the valued-daily curve (open trades marked at each close, the house yardstick; at-close when no valued-daily block is stored), years from the stage dates. DD5 = the five deepest falls on closed trades; DD % = the worst fall from the high with open trades valued every day, $100k start." style="font-size:8.5px;color:var(--text4);cursor:help">ROC@$30k '+(roc!=null?roc.toFixed(2):'—')+' · DD5 '+(_v5!=null?_bkF(_v5):'—')+' · DD '+(_vp?_vp.v.toFixed(1)+'%':'—')+'</div>';};
             const _bkRuns=rs2.filter(r=>r&&r.book&&Array.isArray(r.book.legs)).sort((a,b)=>(+b.id||0)-(+a.id||0));
             const _bkLive=_bkRuns.map(r=>{const bk=r.book||{},vv=r.validate?r.validate.verdict:'';
               const _st=(_bkK==='lb')?bk.lockbox:((_bkK==='is')?bk.pre_lockbox:bk.whole);
@@ -65673,10 +65694,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _prW4M={};
         const _prWf4=r=>{const k=String(r.id);if(_prW4M[k])return _prW4M[k];const O=_T(r).wf;const o={roc:null,dd5:null,ddp:null,ddpEx:false,so:null,O:O||null};
           if(O){if(O.mar!=null&&isFinite(O.mar))o.roc=_roc30Of(O.mar);
-            const D=(O.curve&&O.curve.length>1)?_dd5Of(O.curve,5):null;if(D&&D.n)o.dd5=D.dd5;
+            const D=(O.curve&&O.curve.length>1)?dd5Pin(_dd5Of(O.curve,5),O.dd):null;if(D&&D.n)o.dd5=D.dd5;
             const B=r.validate&&r.validate.dd_pct&&r.validate.dd_pct.wf;
             if(B&&B.dd_pct_peak!=null&&isFinite(+B.dd_pct_peak)&&B.marked!==false){o.ddp=+B.dd_pct_peak;o.ddpEx=true;}
-            else if(O.curve&&O.curve.length>1){const p=_ddPctPeakOf(O.curve,1,DD_PCT_START_USD);if(p&&isFinite(p.pct))o.ddp=p.pct;}
+            else if(O.curve&&O.curve.length>1)o.ddp=ddThinPct(O.curve,O.dd,DD_PCT_START_USD);
             if(O.sortino!=null&&isFinite(+O.sortino))o.so=+O.sortino;}
           _prW4M[k]=o;return o;};
         SC.wfroc=(a,b)=>_scD(_prWf4(a).roc,_prWf4(b).roc);SC.wfdd5=(a,b)=>_scA(_prWf4(a).dd5,_prWf4(b).dd5);
@@ -65799,7 +65820,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const td=(v,tip)=>'<td class="prwf" title="'+(w.O?tip:why)+'" style="text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:help;color:var(--text2)">'+(v==null?N:v)+'</td>';
           const vd=r.validate?r.validate.verdict:'';
           return td(w.roc==null?null:('<b style="color:'+(w.roc>=0?'var(--text)':'var(--red)')+'">'+w.roc.toFixed(1)+'%</b>'),'WF ROC @ $30K DD = 30 x walk-forward net a year / walk-forward max drawdown (the four_numbers yardstick).')
-            +td(w.dd5==null?null:('~'+_dd5Usd(w.dd5)),'WF DD5 = the average of the 5 deepest drawdowns on the saved walk-forward curve (thinned, so ~ reads a touch shallow).')
+            +td(w.dd5==null?null:('~'+_dd5Usd(w.dd5)),'WF DD5 = the average of the 5 deepest drawdowns on the saved walk-forward curve (thinned, so ~); the deepest one is the recorded worst fall.')
             +td(w.ddp==null?null:((w.ddpEx?'':'~')+w.ddp.toFixed(1)+'%'),w.ddpEx?'WF DD % from peak, as the engine measured it on the daily series ($100k start).':'WF DD % from peak off the saved walk-forward curve, $100k start (thinned, so ~).')
             +td(w.so==null?null:w.so.toFixed(2),'WF Sortino, as the engine saved it for the walk-forward test.')
             +'<td style="white-space:nowrap">'+(vd?'<span style="font-size:8px;font-weight:700;color:'+(vd==='PASS'?'var(--green)':vd==='WEAK'?'var(--yellow)':'var(--red)')+'">'+vd+'</span>':'<span style="color:var(--text5)">&ndash;</span>')+'</td>';};
