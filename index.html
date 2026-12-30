@@ -3181,7 +3181,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='100.99';
+const VERSION='101.00';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -54839,6 +54839,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           //   done. Now the rows on screen come first, as with the switch on, and the others when a page search or a print needs them (_reVAll)
           if(!_reVirt&&_c2Exp&&n>300&&!window._reAllRows){   // _reAllRows=1: the render checks read every row at once. (board 432) was n>1000. Measured 12-29: with 460 rows the window scrolls better (56 against 44 frames a second), with 227 all rows in the page do (59 against 54)
             T.full=false;T.grow=true;}
+          // (board 432) A SORT PUTS THE ROWS IN SIGHT UP FIRST. The same rows in another order were all built and laid out in one go, half a second for 227 rows. The
+          //   others follow in small portions once the pointer and the table rest (_reVFill). The columns keep their widths: a sort brings no new figure
+          else if(!_reVirt&&_c2Exp&&window._reSorting&&n>_reVN*3&&prev&&prev.n===n&&prev.vis>0&&!window._reAllRows){const was=new Set(prev.keys);
+            if(T.keys.every(k=>was.has(k))){T.full=false;T.grow=true;T.fill=true;}}
           const _at=function(first,rows,lead){
             let a=0,b=n;
             if(!T.full&&rows>0){a=Math.max(0,first-lead);b=Math.min(n,a+rows);a=Math.max(0,Math.min(a,b-rows));}
@@ -66872,7 +66876,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       content.querySelectorAll('[data-resord]').forEach(b=>{b.onclick=()=>{savePref('reSortK','');savePref('reSortRev',false);savePref('resOrd',b.dataset.resord);renderApp();};});
       // best first, then turned round, then released (Google Sheets has both directions one click apart)
       window._rxSortCl=function(k){const P=window._reP||[APREF,savePref],on=String(P[0].reSortK||'')===k&&P[0].resOrd==='res',rv=!!P[0].reSortRev;
-        P[1]('reSortK',(on&&rv)?'':k);P[1]('reSortRev',on&&!rv);P[1]('resOrd','res');renderApp();};
+        P[1]('reSortK',(on&&rv)?'':k);P[1]('reSortRev',on&&!rv);P[1]('resOrd','res');window._reSorting=1;try{renderApp();}finally{window._reSorting=0;}};
       // a ratio heading click = RESULT order on that column; clicking it again releases it
       content.querySelectorAll('[data-resort]').forEach(b=>{b.onclick=e=>{e.stopPropagation();const k=b.dataset.resort;
         window._rxSortCl(k);};});
@@ -67431,7 +67435,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const rowsAll=[];
           tbls.forEach(t=>{const tb=t.tBodies[0];if(!tb)return;
             Array.prototype.forEach.call(tb.rows,tr=>{if(tr.cells.length===N&&tr.hasAttribute('data-rerow'))rowsAll.push(tr);});});
-          if(isExp)tbls.forEach(t=>{const T=(window._reVTbl||{})[(t.parentElement&&t.parentElement.getAttribute('data-rescroll'))||''];if(T&&T.grow&&!T.full&&T.n<=1000&&T.rest)T.rest(t.tBodies[0]).forEach(tr=>{if(tr.cells.length===N&&tr.hasAttribute('data-rerow'))rowsAll.push(tr);});});   // (board 432)
+          if(isExp)tbls.forEach(t=>{const T=(window._reVTbl||{})[(t.parentElement&&t.parentElement.getAttribute('data-rescroll'))||''];if(T&&T.grow&&!T.full&&!T.fill&&T.n<=1000&&T.rest)T.rest(t.tBodies[0]).forEach(tr=>{if(tr.cells.length===N&&tr.hasAttribute('data-rerow'))rowsAll.push(tr);});});   // (board 432)
           // EXPLORE: the sample is drawn from the rows in a fixed order (by their text), not the order the table is sorted
           //   in, so the same rows are measured whatever the sort - and every column comes out the same width
           if(isExp){const tx=new Map();rowsAll.forEach(tr=>tx.set(tr,tr.textContent));rowsAll.sort((a,b)=>{const x=tx.get(a),y=tx.get(b);return x<y?-1:(x>y?1:0);});}
@@ -67809,6 +67813,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             window.__reFitNow=1;try{window._reFitCols();}finally{window.__reFitNow=0;}},moving?90:0);};
         window._reVWire=function(sc){
           const key=sc.getAttribute('data-rescroll')||'';const T=window._reVTbl&&window._reVTbl[key];
+          // (board 432) a table that stands whole notes its row height and the rows in sight as well: the next sort draws those first
+          if(T&&T.full&&T.n>(window._reVN||60)&&T.n<=300&&sc.clientHeight){const b0=sc.querySelector('table>tbody'),h=(b0&&!b0.querySelector('[data-rerecdet]')&&b0.rows.length===T.n)?b0.getBoundingClientRect().height/T.n:0;if(h>4){T.h=h;T.hm=true;T.vis=Math.ceil(sc.clientHeight/h)+1;}}
           if(!T||T.full)return;
           const tb=sc.querySelector('table>tbody');if(!tb)return;
           const VN=window._reVN||60;
@@ -67836,19 +67842,19 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           let pend=false;const go=()=>{if(!pend)return;pend=false;upd();};
           const more=()=>{if(pend)return;pend=true;requestAnimationFrame(go);setTimeout(go,60);};
           _reOn(sc,'s14','scroll',more,{passive:true});
-          upd();};
+          upd();if(T.fill)window._reVGrow(sc,key,12);};
         // (board 403) every row into the page, in growing portions, only while nobody clicks or scrolls: below the window first, then above it.
         //   An open details card is one row too many for T.step: wait until it is closed.
         // (board 407) STARTED BY A PAGE SEARCH (Ctrl+F, F3), no longer by every redraw: each portion lays the whole table out again, some 20 s of 0.2-0.7 s freezes on
         //   6,347 rows after each opening, sort or filter. A print takes them all at once, before it starts
-        window._reVGrow=function(sc,key){const G=window._reVGT=window._reVGT||{};clearTimeout(G[key]);let k=120;
+        window._reVGrow=function(sc,key,sm){const G=window._reVGT=window._reVGT||{};clearTimeout(G[key]);let k=sm||120;   // sm = small portions, after a sort (board 432)
           const run=()=>{const T=window._reVTbl[key],tb=sc.isConnected&&sc.querySelector('table>tbody');if(!T||!T.grow||T.full||!tb)return;
             const rest=performance.now()-Math.max(window._reLastScroll||-1e9,window._reUserAct||-1e9);if(rest<400){G[key]=setTimeout(run,420-rest);return;}
             const t0=performance.now(),add=T.step(tb,0,0,T.b<T.n?[T.a,Math.min(T.n,T.b+k)]:[Math.max(0,T.a-k),T.b]);
             if(!add){G[key]=setTimeout(run,1000);return;}
             if(window._reWireRows)window._reWireRows(tb,add);
             if(T.a<=0&&T.b>=T.n){T.full=true;T.cache=[];if(window._reCutNote)window._reCutNote(sc);window._reVFitSoon();return;}
-            k=(performance.now()-t0<60)?Math.min(800,k*2):Math.max(60,Math.round(k/2));G[key]=setTimeout(run,30);};
+            if(!sm)k=(performance.now()-t0<60)?Math.min(800,k*2):Math.max(60,Math.round(k/2));G[key]=setTimeout(run,30);};
           G[key]=setTimeout(run,300);};
         const _reVBoxes=f=>{if(!(activeTab==='augur'&&augurSub==='cmp2'))return;document.querySelectorAll('[data-rexp] [data-rescroll]').forEach(sc=>{const key=sc.getAttribute('data-rescroll')||'',T=(window._reVTbl||{})[key],tb=sc.querySelector('table>tbody');if(T&&T.grow&&!T.full&&tb)f(sc,key,T,tb);});};
         window._reVFind=()=>_reVBoxes((sc,key)=>window._reVGrow(sc,key));
