@@ -92,7 +92,7 @@ def click(s,k):
         if not x['still'] and x['quiet']:flag(w+' | the page does not come to rest')
         if x['stop']>1500:flag(w+' | the page stood still for %d ms'%x['stop'])
         loud+=not x['quiet']
-        if 'data-qqqrefresh' in nm and any('qqq_exec' in u for u in ASK[q0:]):continue   # a refresh that finds nothing new shows nothing: that it asked is its work
+        if any(k in nm and any(d in u for u in ASK[q0:]) for k,d in(('data-qqqrefresh','qqq_exec'),('data-paperrefresh','paper_bundle'))):continue   # a refresh that finds nothing new shows nothing: that it asked is its work
         if not x['changed'] and not x['lit']:   # once more on a new page: a click before it can leave a list without rows (29 December: tick all with nothing to tick)
             s.boot();y=s.e("n=>V.click(n)",nm)
             if y is None or not(y.get('skip') or y['changed'] or y['lit']):flag(w+' | nothing changes')
