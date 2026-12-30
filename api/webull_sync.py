@@ -385,18 +385,37 @@ def fetch_positions(keys, log=print):
     return {s: round(q, 4) for s, q in out.items() if abs(q) > 1e-6}
 
 
-def reconcile(fills, keys, log=print):
+def merge_saved(saved, fills):
+    """All fills seen so far, for reconcile only: {order id: {dt, symbol, action, qty}}. The
+    newest read of an order wins (a part fill grows). No account, no price."""
+    out = dict(saved or {})
+    for f in fills:
+        dt = f["dt"].isoformat() if hasattr(f["dt"], "isoformat") else str(f["dt"])
+        out[f.get("exec_id") or f"{dt}|{f['symbol']}|{f['action']}|{f['qty']}"] = {
+            "dt": dt, "symbol": f["symbol"], "action": f["action"], "qty": f["qty"]}
+    return out
+
+
+def reconcile(fills, keys, log=print, more=None):
     """Compare the broker's live positions to the fills-implied positions — an INDEPENDENT
     integrity check: a mismatch means a fill probably failed to sync. Returns a dict for
-    meta/webull_sync, or None if positions couldn't be read. (Assumes no position is held
-    longer than the pull window — safe for a day-trader; the flat case is always exact.)"""
+    meta/webull_sync, or None if positions couldn't be read. `fills` = every fill saved so
+    far, not only the last pull (a share held longer than the 7-day pull warned for ever,
+    2026-12-30). `more()`, asked only on a mismatch, returns a fuller list or None."""
     brk = fetch_positions(keys, log=log)
     if brk is None:
         return None
-    jrnl = _open_positions(fills)
-    syms = set(brk) | set(jrnl)
-    mism = [{"symbol": s, "broker": brk.get(s, 0.0), "log": jrnl.get(s, 0.0)}
-            for s in sorted(syms) if abs(brk.get(s, 0.0) - jrnl.get(s, 0.0)) > 1e-4]
+
+    def compare(fl):
+        jrnl = _open_positions(fl)
+        return [{"symbol": s, "broker": brk.get(s, 0.0), "log": jrnl.get(s, 0.0)}
+                for s in sorted(set(brk) | set(jrnl))
+                if abs(brk.get(s, 0.0) - jrnl.get(s, 0.0)) > 1e-4]
+    mism = compare(fills)
+    if mism and more:
+        fuller = more()
+        if fuller is not None:
+            mism = compare(fuller)
     return {"ok": not mism, "flat": not brk, "mismatches": mism,
             "positions": brk, "checked_at": time.time()}
 
@@ -413,13 +432,13 @@ def drift_text(recon):
     return "; ".join(parts) or "no detail"
 
 
-def reconcile_and_log(fills, keys, log=print):
+def reconcile_and_log(fills, keys, log=print, more=None):
     """reconcile() plus its log line; the result (or None) for meta/webull_sync. A failure to
     READ positions logs 'reconcile failed'; a drift logs 'WARNING reconcile drift: ...' -- and
     a log callable that cannot print a character can never turn a finished reconcile into a
     'failed' one (the result is kept). Never raises."""
     try:
-        recon = reconcile(fills, keys, log=log)
+        recon = reconcile(fills, keys, log=log, more=more)
     except Exception as e:
         try:
             log(f"  [webull] reconcile failed: {type(e).__name__}: {e}")
@@ -648,7 +667,9 @@ def sync_trades(db, uid, keys_path=DEFAULT_KEYS, log=print, force=False):
         except Exception as _e:
             print('[wb-sync] trades index not updated: %s: %s' % (type(_e).__name__, _e))
 
-    state = {"written": written, "last_run_day": today, "last_sync": time.time(),
+    saved = merge_saved(state.get("saved_fills"), fills)
+    wide_day = state.get("wide_day")
+    state = {"written": written, "saved_fills": saved, "wide_day": wide_day, "last_run_day": today, "last_sync": time.time(),
              "last_run_final": _is_final_time(),
              "total_trades": len(written), "fills": len(fills), "fail_until": 0}
     try:
@@ -665,7 +686,28 @@ def sync_trades(db, uid, keys_path=DEFAULT_KEYS, log=print, force=False):
         log(f"  [webull] balance fetch failed: {type(e).__name__}: {e}")
 
     # reconcile: broker live positions vs the fills-implied positions (independent check).
-    recon = reconcile_and_log(fills, keys, log=log)
+    # On a mismatch, at most once a day, the same history request over the longest window
+    # fills the saved list up (first run, or the PC was off longer than the 7-day pull). Those
+    # older fills go to this check only, never into the journal.
+    def more():
+        if state["wide_day"] == today:
+            return None
+        state["wide_day"] = today
+        try:
+            wide = fetch_fills(keys, (datetime.now() - timedelta(days=keys["backfill_days"]))
+                               .strftime("%Y-%m-%d"), end, log=log)
+        except Exception as e:
+            log(f"  [webull] older fills not read: {type(e).__name__}")
+            return None
+        state["saved_fills"] = merge_saved({}, wide) | saved
+        return list(state["saved_fills"].values())
+
+    recon = reconcile_and_log(list(saved.values()), keys, log=log, more=more)
+    if state["wide_day"] != wide_day:
+        try:
+            json.dump(state, open(sp, "w", encoding="utf-8"))
+        except Exception:
+            pass
 
     # status doc for the web UI (mirrors meta/nt_sync) — one write per day, cheap.
     # total_trades = cumulative Webull round-trips in the journal (from the persisted

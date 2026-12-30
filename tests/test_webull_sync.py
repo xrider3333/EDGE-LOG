@@ -91,3 +91,79 @@ def test_every_log_line_in_webull_sync_is_ascii():
     bad = [(i, ln) for i, ln in enumerate(inspect.getsource(W).splitlines(), 1)
            if ("log(" in ln or "print(" in ln) and not ln.isascii()]
     assert bad == []
+
+
+# -- holdings against ALL saved fills, not the last 7 days (CNTB warned for ever, 2026-12-30) --
+
+def _sync(tmp_path, monkeypatch, history, held, days, wide_fails=False):
+    """sync_trades once per day in `days` (ages in days: 0 = today) with a stand-in Webull that
+    answers a history request like the real one: only the fills inside the window asked for."""
+    import sys
+    import types
+    from datetime import timedelta
+    from unittest.mock import MagicMock
+    monkeypatch.setitem(sys.modules, "webull", types.ModuleType("webull"))
+    now0, asked, out = datetime(2026, 12, 30, 17, 0), [], []
+    clock = {"t": now0}
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return clock["t"]
+    monkeypatch.setattr(W, "datetime", Clock)
+    monkeypatch.setattr(W, "_ny_now", lambda: clock["t"])
+    monkeypatch.setattr(W, "load_keys", lambda p: {"backfill_days": 180})
+    monkeypatch.setattr(W, "fetch_balance", lambda keys, log=print: None)
+    monkeypatch.setattr(W, "fetch_positions", lambda keys, log=print: dict(held))
+
+    def fetch(keys, start, end, log=print):
+        span = (datetime.fromisoformat(end) - datetime.fromisoformat(start)).days
+        asked.append(span)
+        if wide_fails and span > 30:
+            raise RuntimeError("busy")
+        return [f for f in history if start <= f["dt"].strftime("%Y-%m-%d") < end]
+    monkeypatch.setattr(W, "fetch_fills", fetch)
+    state = tmp_path / ".webull_sync_state.json"
+    if not state.exists():
+        state.write_text('{"written": {}, "last_run_day": "2026-12-01"}')
+    db = MagicMock()
+    for age in days:
+        clock["t"] = now0 - timedelta(days=age)
+        lines = []
+        W.sync_trades(db, "u", keys_path=str(tmp_path / "k.json"), log=lines.append, force=True)
+        out.append([x for x in lines if "drift" in x])
+    return out, asked, state, db
+
+
+OLD = _fill("BUY", 1, 2.5, datetime(2026, 9, 30, 15, 0), symbol="CNTB", exec_id="old", account="Webull-9999")
+
+
+def test_a_share_bought_months_ago_is_no_drift_and_is_asked_for_once(tmp_path, monkeypatch):
+    out, asked, state, db = _sync(tmp_path, monkeypatch, [OLD], {"CNTB": 1.0}, [2, 1, 0])
+    assert out == [[], [], []]
+    assert asked == [8, 181, 8, 8]                    # the long window once, then never again
+    assert "9999" not in state.read_text()            # no account in the saved list
+    assert not db.batch.return_value.set.called       # an old fill never reaches the journal
+
+
+def test_a_real_mismatch_still_warns_and_asks_once_a_day(tmp_path, monkeypatch):
+    out, asked, *_ = _sync(tmp_path, monkeypatch, [OLD], {"CNTB": 1.0, "QQQ": 6.0}, [1, 0, 0])
+    assert out == [["  [webull] WARNING reconcile drift: QQQ Webull 6 vs journal 0"]] * 3
+    assert asked == [8, 181, 8, 181, 8]
+
+
+def test_the_sale_of_the_old_share_ends_flat(tmp_path, monkeypatch):
+    _sync(tmp_path, monkeypatch, [OLD], {"CNTB": 1.0}, [1])
+    sale = _fill("SELL", 1, 3.0, datetime(2026, 12, 30, 15, 0), symbol="CNTB", exec_id="new")
+    out, *_ = _sync(tmp_path, monkeypatch, [OLD, sale], {}, [0])
+    assert out == [[]]
+
+
+def test_a_failed_long_read_keeps_the_warning(tmp_path, monkeypatch):
+    out, asked, *_ = _sync(tmp_path, monkeypatch, [OLD], {"CNTB": 1.0}, [0], wide_fails=True)
+    assert out == [["  [webull] WARNING reconcile drift: CNTB Webull 1 vs journal 0"]]
+
+
+def test_a_part_fill_that_grows_counts_once():
+    a, b = dict(OLD, qty=1.0), dict(OLD, qty=3.0)
+    assert W._open_positions(W.merge_saved(W.merge_saved({}, [a]), [b]).values()) == {"CNTB": 3.0}
