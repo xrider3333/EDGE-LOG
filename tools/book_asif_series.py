@@ -141,7 +141,10 @@ LEG_SPECS = {
     "ORB314":    {"run": 314},
     "ORB421":    {"run": 421, "note": "= #257 seat"},
     "TTIBS300":  {"run": 300},
-    "OPUS55a":   {"run": 524, "note": "up to 2 NQ = one 1-NQ trade tuple per leg trade, legs can overlap; weight 1"},
+    # owner 12-30 (board 445): the noon part ranks each day against 250 earlier ones and makes no trade before 370 FULL sessions; WARM_DAYS
+    # (330 calendar days, ~226 sessions) never woke it up. "late" = these trades were worked out afterwards, nobody saw them on the day.
+    "OPUS55a":   {"run": 524, "note": "up to 2 NQ = one 1-NQ trade tuple per leg trade, legs can overlap; weight 1",
+                  "warm_from": "2024-06-03", "late": {"at": "12:00", "to": "2026-12-30"}},
     "OPUS107a":  {"run": 518},
     "OPUS58c":   {"run": 543, "params": _EXPCAL_ONLY, "params_from": _EXPCAL_FROM},
     "OPUS58c_h": {"run": 543, "weight": 0.5, "note": "half size", "params": _EXPCAL_ONLY,
@@ -371,6 +374,8 @@ def leg_spec(leg_id, book_leg):
         spec["ask_stops"] = True
     if s.get("warm_from"):       # KEEL legs: the pre-freeze state is built on the leg's whole trade history
         spec["warm_from"] = s["warm_from"]
+    if s.get("late"):            # trades a repair added after the fact: marked in the rows
+        spec["late"] = dict(s["late"])
     if leg_id in _PANEL_EXT:
         spec["panel_ext"] = panel_ext_info(*_PANEL_EXT[leg_id])
     spec["pnl_units"] = strategy_pnl_units(spec["strategy"])
@@ -941,7 +946,7 @@ def simulate(spec, date_to=None):
     out = {"master": info.get("master"), "last_bar_usd": round(last_bar_usd, 2), "last_bar_n": last_bar_n,
            "data_end": last_day, "qqq": qb}
     try:
-        out["tr"] = trade_rows(spec, st, pq)
+        out["tr"] = mark_late(trade_rows(spec, st, pq), spec.get("late"))
     except Exception as e:                   # a reporting extra must never fail the series
         out["tr_error"] = "%s: %s" % (type(e).__name__, str(e)[:200])
     if n_sized:
@@ -951,6 +956,14 @@ def simulate(spec, date_to=None):
         out["gate"] = info["gate"]
     out["n_trades"] = len(entries)
     return days, out
+
+
+def mark_late(rows, late):
+    """rows entered at `at` (New York) up to and including day `to` get late = 1: worked out afterwards (board 445)."""
+    for r in rows if late else []:
+        if r["et"][11:16] == late["at"] and r["et"][:10] <= late["to"]:
+            r["late"] = 1
+    return rows
 
 
 def _ts(idx, i):
@@ -1184,6 +1197,110 @@ def build_leg(leg_id, book_leg, force=False, say=print):
     say("  %-10s %s  %3d trades  net %+10.2f  data to %s  (%.1fs)" % (
         leg_id, spec["strategy"], series["trades"], series["net"], series["data_end"], series["secs"]))
     return rec, True
+
+
+# ── KEEL sizes: saved once (owner 12-30, board 440) ──
+# KEEL learns from every older trade each time the line is replayed: one trade of 2010 more or less changed 60 of 165 sizes of #545
+# since June, so a finished trade could change its size and its money weeks later. From now on the size a trade was first PUBLISHED with
+# stays. The replay and its cache keep the raw sizes; only the rows, the daily sums and the QQQ block that go to the page are put back.
+KEEL_SIZES = os.path.join(OUT_DIR, "keel_sizes.json")
+
+
+def is_keel(leg_id):
+    return ((LEG_SPECS.get(leg_id) or {}).get("gate") or {}).get("mode") == "keel"
+
+
+def _ny_today():
+    from zoneinfo import ZoneInfo
+    return dt.datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
+
+
+def _row_key(r):
+    return "%s|%s" % (r.get("et"), r.get("side"))
+
+
+def keep_keel_sizes(rec, saved, shown, today, cap):
+    """(record as it may be published, {key: entry} to save once it IS published).
+    rec = the replayed leg, saved = this leg's entries of KEEL_SIZES or None (nothing saved yet), shown = its published record.
+    A trade keeps its saved size; one without an entry that the page already shows keeps the shown size; a new one keeps today's.
+    late = the size was not saved on the day the trade was entered. Uses neither numpy nor pandas (the half-hour round has none)."""
+    rows = rec.get("tr")
+    if not rows:
+        return rec, {}
+    seen = {_row_key(r): r for r in (shown or {}).get("tr") or []}
+    new, out, d_usd, d_q, lb, lbq = {}, [], {}, {}, 0.0, 0.0
+    q0 = rec.get("qqq") if isinstance(rec.get("qqq"), dict) else {}
+    for r in rows:
+        k = _row_key(r)
+        e = (saved or {}).get(k) or new.get(k)
+        if e is None:
+            if k in seen:
+                e = {"s": seen[k]["size"], "late": 1 if saved is None else int(bool(seen[k].get("late")))}
+            else:
+                e = {"s": r["size"], "late": int(str(r["et"])[:10] != today)}
+            e["on"] = today
+            new[k] = e
+        r = {a: b for a, b in r.items() if a != "late"}
+        if abs(float(e["s"]) - float(r["size"])) > 1e-9 and float(r["size"]) > 0:
+            f = float(e["s"]) / float(r["size"])
+            pnl = round(float(r["pnl"]) * f, 2)
+            dp, dq = pnl - float(r["pnl"]), 0.0
+            r.update(size=e["s"], pnl=pnl)
+            if r.get("q") and q0.get("shares") and r["q"].get("sh"):
+                n, _c = box_sized_shares(q0["shares"], e["s"], cap)
+                usd = round(float(r["q"]["usd"]) / r["q"]["sh"] * n, 2)
+                dq = usd - float(r["q"]["usd"])
+                r["q"] = dict(r["q"], sh=n, usd=usd)        # risk_usd there is $ a share, risk_usd here $ a contract: both stay
+            if r.get("open"):
+                lb, lbq = lb + dp, lbq + dq
+            else:
+                d_usd[r["d"]] = d_usd.get(r["d"], 0.0) + dp
+                d_q[r["d"]] = d_q.get(r["d"], 0.0) + dq
+        if e.get("late"):
+            r["late"] = 1
+        out.append(r)
+    res = dict(rec, tr=out)
+    if d_usd or lb:
+        _put_back(res, d_usd, lb)
+        if q0.get("d") is not None:
+            q = dict(q0)
+            _put_back(q, d_q, lbq)
+            sh = sorted({r["q"]["sh"] for r in out if r.get("q") and not r.get("open")})
+            q.pop("shares_range", None)
+            if len(sh) > 1:
+                q["shares_range"] = [sh[0], sh[-1]]
+            res["qqq"] = q
+    return res, new
+
+
+def _put_back(s, by_day, last_bar):
+    """the daily sums of a series after some of its trades got their saved size back"""
+    s["p"] = [round(float(p) + by_day.get(d, 0.0), 2) for d, p in zip(s["d"], s["p"])]
+    s["net"] = round(float(s["net"]) + sum(by_day.values()), 2)
+    if last_bar:
+        s["last_bar_usd"] = round(float(s.get("last_bar_usd") or 0) + last_bar, 2)
+
+
+def save_keel_sizes(new, path=None):
+    """adds entries, never changes one that is there. An unreadable file stops the save (and the next publish), it is never replaced."""
+    if not any(new.values()):
+        return
+    path = path or KEEL_SIZES
+    have = load_keel_sizes(path)
+    for leg, es in new.items():
+        have["legs"].setdefault(leg, {}).update({k: e for k, e in es.items() if k not in have["legs"].get(leg, {})})
+    _write_json(path, have)
+
+
+def load_keel_sizes(path=None):
+    path = path or KEEL_SIZES
+    if not os.path.exists(path):
+        return {"v": 1, "what": "size each KEEL trade was first published with; late = 1: worked out afterwards, not on the day", "legs": {}}
+    with open(path, encoding="utf-8") as f:
+        have = json.load(f)
+    if not isinstance(have.get("legs"), dict):
+        raise ValueError("%s is damaged" % path)
+    return have
 
 
 # ── the whole table ──────────────────────────────────────────────────────────────────────────────────────
@@ -1465,6 +1582,12 @@ def main(argv=None):
     prev =_load_json(os.path.join(OUT_DIR, "book_asif.json"), {}) or {}
     out_legs = dict(prev.get("legs") or {})
     st = {"changed": False, "last_pub": time.time(), "prev": prev}
+    keel_new, keel_cap = {}, int(exec_sizing().get("max") or 0)
+    try:
+        keel = load_keel_sizes()
+    except Exception as e:          # board 440: a damaged file holds back the KEEL lines only, they stay as published
+        keel = None
+        print("KEEL SIZES: %s cannot be read (%s) - the KEEL lines stay as they are" % (KEEL_SIZES, e))
     th = hashlib.sha1(json.dumps(table.get("books"), sort_keys=True, default=str).encode()).hexdigest()[:12]
     if th != prev.get("book_table_hash"):
         st["changed"] = True
@@ -1509,6 +1632,7 @@ def main(argv=None):
                 _write_json(hp, hashes)
             # sweep 4 item 3: the local copy is the "last published" mark - written only AFTER every Firestore write above
             _write_json(os.path.join(OUT_DIR, "book_asif.json"), doc)
+            save_keel_sizes(keel_new)          # board 440: a size counts from the moment the page has it, never before
             st["prev"] = doc; st["changed"] = False; st["last_pub"] = time.time()
             if final:
                 try:
@@ -1533,6 +1657,13 @@ def main(argv=None):
         rec, ch = build_leg(lid, legs[lid], force=a.force)
         if isinstance(rec, dict) and rec.get("strategy") in _stopless_files():
             rec = dict(rec, no_stop=True)   # owner 12-15: the row says 'time exit · no price stop' (kept on the as-if)
+        if is_keel(lid) and keel is None:
+            if lid in out_legs:
+                continue
+        elif is_keel(lid):
+            rec, new = keep_keel_sizes(rec, keel["legs"].get(lid), (prev.get("legs") or {}).get(lid), _ny_today(), keel_cap)
+            if new:
+                keel_new[lid] = new
         if out_legs.get(lid) != rec:
             st["changed"] = True
         out_legs[lid] = rec

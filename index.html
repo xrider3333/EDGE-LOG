@@ -12647,8 +12647,8 @@ function bkaShadowRaw(s,o){o=o||{};let raw=o.rows,stock=false;
     const mult=pos(L&&L.mult)||(stock?1:null);
     T.rows.forEach((r,i)=>{if(r.open===true)return;
       if(stock||!o.qqq){const st=pos(r.stop),ep=pos(r.ep);
-        raw.push({i:i,d:r.d,et:r.et,xt:r.xt,side:r.side,ep:r.ep,xp:r.xp,qty:+r.size,fu:stock,pnl:r.pnl,r:pos(r.risk_usd)||((st&&ep&&mult&&Math.abs(ep-st)>0)?Math.abs(ep-st)*mult:null)});}
-      else if(r.q&&r.q.usd!=null&&+r.q.sh>0)raw.push({i:i,d:r.d,et:r.et,xt:r.xt,side:r.side,ep:r.ep,xp:r.xp,qty:+r.q.sh,pnl:r.q.usd,pxWord:'NQ',r:pos(r.q.risk_usd)});});}
+        raw.push({i:i,d:r.d,et:r.et,xt:r.xt,side:r.side,ep:r.ep,xp:r.xp,qty:+r.size,fu:stock,late:!!r.late,pnl:r.pnl,r:pos(r.risk_usd)||((st&&ep&&mult&&Math.abs(ep-st)>0)?Math.abs(ep-st)*mult:null)});}
+      else if(r.q&&r.q.usd!=null&&+r.q.sh>0)raw.push({i:i,d:r.d,et:r.et,xt:r.xt,side:r.side,ep:r.ep,xp:r.xp,qty:+r.q.sh,late:!!r.late,pnl:r.q.usd,pxWord:'NQ',r:pos(r.q.risk_usd)});});}
   return {stock:stock,rows:raw};}
 // board 155 (owner 11-22): ONE walk of a switched-on shadow leg's as-if trades for a ledger table - WEBULL PAPER (board 147) and NT8 PAPER
 // both read it. s = a board shadow ({id, days, tU?, tFix?, fixed?}: lgvShadowLegs, then lgvScaleShadows under RISK n %). o = {qqq: true on
@@ -12670,6 +12670,8 @@ function bkaCalcCandle(id,r){const L=bkaLeg(id)||{},ins=String(L.instrument||'')
     _lwsrc:'nt8',_mult:m[1]==='ES'?50:20,_lv:{stop_px:null,target_px:null,stops:[]},_leg:r.name,_xline:window._legXline(String(id)),_qty:r.qty!=null?r.qty:null,_why:r.reason||'',
     _ntf:{ntIn:null,slip:null,word:'',why:r.reason||'',notes:['calculated from '+m[1]+' futures prices - no order was sent'].concat(adj?['its prices come from a price series adjusted for contract rolls, so an older trade can sit beside these bars']:[])}};}
 const BKA_NOCHART_TIP='no single chart: this trade is a basket of stocks, or it has no entry time';
+// owner 12-30 (boards 440, 445): a calculated trade whose size, or which itself, was not there on the day it was entered (row field late)
+function bkaCalcWord(late){return late?'worked out afterwards':'calculated';}
 function bkaShadowTrades(s,o){o=o||{};const out=[];if(!s||!s.days)return out;
   const W=bkaShadowRaw(s,o);if(!W)return out;const raw=W.rows,stock=W.stock;
   const tU=s.tU||null,tFix=s.tFix||{};
@@ -12679,7 +12681,7 @@ function bkaShadowTrades(s,o){o=o||{};const out=[];if(!s||!s.days)return out;
     if(o.sized){if(tU&&tU[i]!=null&&!tFix[i]){sizedLeg=true;qty=+tU[i];pnl=pu*qty;}
       else if(!tU&&!s.fixed&&s.units&&s.units[d]!=null){sizedLeg=true;const m=+s.units[d]||0;qty=r.qty*m;pnl=+r.pnl*m;}   // v91.83 daily path (a leg-level stop_risk_usd)
       else fixed=true;}
-    out.push({i:i,d:d,et:r.et,xt:r.xt,side:r.side,ep:r.ep,xp:r.xp,qty:Math.round(qty*1000)/1000,as:r.qty,pu:pu,fu:!!r.fu,
+    out.push({i:i,d:d,et:r.et,xt:r.xt,side:r.side,ep:r.ep,xp:r.xp,qty:Math.round(qty*1000)/1000,as:r.qty,pu:pu,fu:!!r.fu,late:!!r.late,
       pnl:Math.round(pnl*100)/100,pxWord:r.pxWord||null,stock:stock,sizedLeg:sizedLeg,fixed:fixed});});
   return out;}
 // cumulative as-if $ of one leg through each chart date (ascending; a null date = the range start, $0), counting days from `from` on
@@ -61136,7 +61138,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               const qbAnnChip=t=>{
                 if(t&&t._missed)return ' <span title="'+qbEsc(t.note)+'. Not counted in any total.">'+qePill('MISSED','var(--warn)')+'</span>';
                 const n=qbAnnotNote(t);return n?' <span title="'+qbEsc(n)+'">'+qePill('NOTE','var(--text4)')+'</span>':'';};
-              const qbFlagsHtml=t=>(t&&t._shadow)?(' <span style="color:var(--text3)">calculated</span>')
+              const qbFlagsHtml=t=>(t&&t._shadow)?(' <span style="color:var(--text3)">'+bkaCalcWord(t._late)+'</span>')
                 :(t&&t._missed)?qbAnnChip(t):(tagFor(t.exit_reason)+bookOnlyChip(t)+parityChip(t)+qbAnnChip(t));
               const qbFlagsText=t=>qbFlagsHtml(t).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
               // the one caveat word a row carries where the flags column is not drawn (a phone row, a list box 800 px or narrower): the first of these
@@ -61178,7 +61180,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                     const en=String(r.et||'').replace('T',' ').slice(0,16),ex=String(r.xt||'').replace('T',' ').slice(0,16);
                     const t={_shadow:true,leg:'SH_'+s.id,trade_id:'SH-'+s.id+'-'+i,side:r.side||'',entry_ts:en?en+':00':'',exit_ts:ex?ex+':00':'',
                       entry_px:r.ep,exit_px:r.xp,shares:q,pnl_record:p,exit_reason:'',book_only:false,
-                      _shName:s.name,_shColor:col,_pxWord:r.pxWord||null,_szU:r.sizedLeg?q:undefined,_szFixed:r.fixed,_szAs:r.as,_szWord:r.fu?'units':'sh',_szFu:!!r.fu,_szNoStop:!!(r.fixed&&s.noStop)};
+                      _shName:s.name,_shColor:col,_late:!!r.late,_pxWord:r.pxWord||null,_szU:r.sizedLeg?q:undefined,_szFixed:r.fixed,_szAs:r.as,_szWord:r.fu?'units':'sh',_szFu:!!r.fu,_szNoStop:!!(r.fixed&&s.noStop)};
                     out.push({id:'SH|'+s.id+'|'+i,date:en.slice(0,10),entryTime:en.slice(11,16)+':00',exitTime:ex.slice(11,16)+':00',exitDate:d,
                       symbol:s.name,strategy:s.name,side:r.side?String(r.side).toUpperCase():'',size:q,pnl:p,points:(!r.fu&&isFinite(+r.pu))?+r.pu:null,_t:t,_ghost:true,_shRow:true});});});   // R6: a stock leg (file units) has no per-share PTS
                 return out;})();
@@ -63484,7 +63486,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               out.push({id:'SH|'+s.id+'|'+r.i,date:en.slice(0,10),exitDate:r.d,entryTime:en.slice(11,16)+':00',exitTime:ex.slice(11,16)+':00',
                 type:sg>0?'LONG':(sg<0?'SHORT':''),pnl:r.pnl,pnl_usd:r.pnl,points:pts,strategy:s.name,size:r.qty,bw:1,entry_px:r.ep,exit_px:r.xp,
                 durationSecs:(a>0&&b>=a)?(b-a):null,_raw:{leg:'SH_'+s.id,side:sg,entryTime:a,exitTime:b,entry_px:r.ep,exit_px:r.xp,pnl_pts:pts,pnl_usd:r.pnl},
-                _leg:'SH_'+s.id,_unc:false,_open:false,_en:en,_ex:ex,_cd:r.d,_shRow:true,_shColor:col,_shWord:w,_shAs:r.as,_shSized:r.sizedLeg,_shFixed:r.fixed});});});
+                _leg:'SH_'+s.id,_unc:false,_open:false,_en:en,_ex:ex,_cd:r.d,_shRow:true,_shLate:!!r.late,_shColor:col,_shWord:w,_shAs:r.as,_shSized:r.sizedLeg,_shFixed:r.fixed});});});
           window._ntShadowRowsN=out.length;return out;};
         // what the list shows right now: the board filters (_tSorted) then the search and the chips
         const model=()=>{
@@ -63556,7 +63558,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const cum=new Map();let run=0;
           ledgerByClose(m.shown).forEach(r=>{if(r._unc){cum.set(r.id,null);return;}run+=(+r.pnl||0);cum.set(r.id,run);});
           // owner 12-28: why the trade closed; the EL / NT / TV marks stand in the trade panel
-          const eng=r=>r._shRow?'<span style="color:var(--text3)">calculated</span>':(r._open?'open':X(String(r._raw.exit_reason||r._raw.exitReason||'').trim()||'\u2014'));
+          const eng=r=>r._shRow?'<span style="color:var(--text3)">'+bkaCalcWord(r._shLate)+'</span>':(r._open?'open':X(String(r._raw.exit_reason||r._raw.exitReason||'').trim()||'\u2014'));
           const md=ds=>String(ds||'').slice(5);
           const exTxt=r=>r._ex?((r._ex.slice(0,10)!==r._en.slice(0,10)?md(r._ex.slice(0,10))+' ':'')+r._ex.slice(11,16)):'—';
           const tick=r=>(r._shRow&&!hasC.has(r.id))?'<span class="p2tk" aria-hidden="true"></span>':'<label class="p2tk" title="tick to chart this trade"><input type="checkbox" data-pttick="'+X(r.id)+'"'+(sel.has(r.id)?' checked':'')+' aria-label="select this trade for the chart gallery"></label>';
