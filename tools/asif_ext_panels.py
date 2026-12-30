@@ -283,6 +283,70 @@ def window_bars_kept(symbols, days, keys=None, log=print, threads=3, folder=None
     return {sym: pd.concat(v, ignore_index=True) for sym, v in out.items()}
 
 
+CHECK_DAYS = 5
+
+
+def _by_day(got):
+    """{day yyyymmdd: {symbol: its bars, index 0..}} of a window_bars answer."""
+    out = {}
+    for sym, df in got.items():
+        if df is None or not len(df):
+            continue
+        d = pd.to_datetime(df["t"], utc=True).dt.tz_convert(NY).dt.strftime("%Y%m%d").values
+        for day in pd.unique(d):
+            out.setdefault(int(day), {})[sym] = df[d == day].reset_index(drop=True)
+    return out
+
+
+def _same_prices(a, b):
+    """Two sessions' bars agree: the same symbols, bar times, opens and closes (volume may be corrected later)."""
+    return set(a) == set(b) and all(
+        len(a[s]) == len(b[s]) and all(list(a[s][c]) == list(b[s][c]) for c in ("t", "o", "c")) for s in a)
+
+
+def window_bars_new_days(symbols, days, keys=None, log=print, threads=3, folder=None, fetch=None, step=25):
+    """The same bars, but only the sessions the store lacks are pulled, plus its last CHECK_DAYS sessions as a check.
+    Alpaca re-adjusts all old bars after a split, so a split shows in those check sessions: then (or with other names,
+    or no store) everything is pulled again, in parts, and the old store stays until the new bars are complete."""
+    fetch = fetch or L.window_bars
+    top = folder or os.path.dirname(EOD_OUT)
+    p = os.path.join(top, "window_bars_store.pkl")
+    days, symbols = [int(d) for d in days], list(symbols)
+    st = None
+    if os.path.exists(p):
+        with open(p, "rb") as fh:
+            st = pickle.load(fh)               # written by this function on this machine, never downloaded
+        if st["symbols"] != symbols:
+            log("refresh: other names than in the store - all sessions again")
+            st = None
+    if st is not None:
+        have = [d for d in days if d in st["days"]]
+        ask = have[-CHECK_DAYS:] + [d for d in days if d not in st["days"]]
+        log("refresh: %d sessions kept, %d pulled (%d of them as a check)" % (len(have), len(ask), len(have[-CHECK_DAYS:])))
+        new = _by_day(fetch(symbols, sorted(ask), keys=keys, log=lambda *_: None, threads=threads))
+        bad = [d for d in have[-CHECK_DAYS:] if not _same_prices(st["days"][d], new.get(d, {}))]
+        if have and not bad:
+            old = st["days"]
+            old.update({d: new.get(d, {}) for d in ask})
+        else:
+            log("refresh: the check sessions differ (%s) - all sessions again" % (bad or "none kept"))
+            st = None
+    if st is None:
+        got = window_bars_kept(symbols, days, keys=keys, log=log, threads=threads, folder=folder, fetch=fetch, step=step)
+        new = _by_day(got)
+        st = {"symbols": symbols, "days": {d: new.get(d, {}) for d in days}}
+    # a session without any bar (not published yet) is asked again next time
+    st["days"] = {d: x for d, x in st["days"].items() if x}
+    with open(p + ".tmp", "wb") as fh:
+        pickle.dump(st, fh)
+    os.replace(p + ".tmp", p)
+    out = {}
+    for d in days:
+        for sym, df in st["days"].get(d, {}).items():
+            out.setdefault(sym, []).append(df)
+    return {sym: pd.concat(v, ignore_index=True) for sym, v in out.items()}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("what", choices=("gldnight", "auchabit", "eodrev", "check"))
@@ -294,7 +358,7 @@ def main(argv=None):
     elif a.what == "eodrev":
         days_back = (dt.date.today() - dt.date.fromisoformat(EOD_START)).days
         assert os.path.abspath(EOD_OUT) not in {os.path.abspath(p) for p in PINNED | {L.DEFAULT_PANEL}}
-        whole, L.window_bars = L.window_bars, lambda *x, **k: window_bars_kept(*x, fetch=whole, **k)
+        whole, L.window_bars = L.window_bars, lambda *x, **k: window_bars_new_days(*x, fetch=whole, **k)
         try:
             L.refresh_panel(EOD_OUT, days_back=days_back)
         finally:
