@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='101.27';
+const VERSION='101.28';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -3208,6 +3208,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'101.28',date:'2026-12-30',notes:['WEBULL PAPER: ready to count all trades of the shadow strategies, not only the newest 300 the box sends. The older ones will come from the nightly backup of the box; until that list is published nothing changes, then the full totals show and the orange dot goes (board 446)']},
 {v:'101.27',date:'2026-12-30',notes:['WEBULL PAPER: shadow strategies (NOISE #422, DIP, ENGU-Q #335) carry an orange dot when the chosen range reaches back further than the trades the box still sends. It sends only the newest 300, so their total was not the full one and could move by itself; open the row to read from which day it counts']},
 {v:'101.26',date:'2026-12-30',notes:['NT8 PAPER and WEBULL PAPER charts: with STRATEGY LINES on, each strategy line is thicker and in full colour and the green fill under the total is faint. NOISE was a thin green line on a green fill and easy to miss']},
 {v:'101.25',date:'2026-12-30',notes:['CHARTS: best and worst price of a trade held through the night are right on an RTH chart too (it counted from 09:30 only).']},
@@ -6371,7 +6372,7 @@ function ledgerKpSrc(board,range){
     const eq=num(Q.equity&&Q.equity.net_liq),opn=lv?PL.reduce((a,l)=>a+num(l.open_pnl),0):(num(Q.today&&Q.today.unrealized_pnl)||0);if(eq!==null)base=eq-opn-shown;
     const gone=['ENGUQ','DIP'].concat(Object.keys((Q.retired_legs&&typeof Q.retired_legs==='object')?Q.retired_legs:{}));
     Object.keys(LEDGER_KP_QBKEY).concat(Object.keys(L).filter(k=>!LEDGER_KP_QBKEY[k])).forEach(k=>{const l=L[k]||[],op=O[k];put(k,Object.assign(ledgerKpOfLeg(LEDGER_KP_QBKEY[k]||k),{kind:gone.indexOf(k)>=0?'retired':'live',list:l,tot:op!=null?r2(sum(l)+op):null}));});
-    const S=(Q.shadow_trades&&typeof Q.shadow_trades==='object')?Q.shadow_trades:{},sb=num(S.base_shares)>0?num(S.base_shares):10,SL={};(Array.isArray(S.legs)?S.legs:[]).forEach(k=>{SL[String(k)]=[];});
+    const S=qbShadowBlock(Q)||{},sb=num(S.base_shares)>0?num(S.base_shares):10,SL={};(Array.isArray(S.legs)?S.legs:[]).forEach(k=>{SL[String(k)]=[];});
     (Array.isArray(S.trades)?S.trades:[]).forEach(x=>{if(!x||!x.leg||!x.exit_time)return;const k=String(x.leg);SL[k]=SL[k]||[];const s=String(x.exit_time);let d=s.slice(0,10);
       if(/(Z|[+-]\d{2}:?\d{2})$/.test(s)){const ms=Date.parse(s);if(!isFinite(ms))return;d=qbNyParts(ms).date;}
       let p=num(x.pnl_usd);if(p===null){const a=num(x.entry_px),b=num(x.exit_px);if(a===null||b===null)return;const sh=num(x.shares)!==null?num(x.shares):Math.round(sb*(num(x.size)>0?num(x.size):1)*1e4)/1e4;p=r2((b-a)*sh*(String(x.side||'').toLowerCase()==='short'?-1:1));}
@@ -12103,6 +12104,32 @@ function loadQqqPaper(uidArg,force){
 //    the PC runner's own thread, ticking every ~5s during 09:25-16:05 ET Mon-Fri). SHADOW
 //    ONLY — no order is ever sent anywhere; this mirrors NinjaTrader's live NQ fills into
 //    paper QQQ share lots. Same one-shot-not-listener pattern as loadQqqPaper above.
+// THE FULL SHADOW TRADE LIST (board 446, 12-30). The box's doc carries only its newest 300 shadow trades and says how many it left out (capped).
+// The PC publishes every closed one from the nightly box backup in meta/qqq_shadow_history, rows of the same shape. qbShadowBlock joins the two by
+// leg + trade id (the box's row wins) and lowers `capped` to what is still missing: 0 = whole. No history, another base size, or more rows than
+// the box says exist (a trade it has taken back) = the box's block as it is. Read once, then again after 6 hours (1 hour while there is none).
+function qbShHistEnsure(){
+  if(window._qbShHistBusy||(window._qbShHistAt&&Date.now()-window._qbShHistAt<(window._qbShHist?6:1)*3600000))return;
+  const u=auth&&auth.currentUser&&auth.currentUser.uid;if(!db||!u)return;
+  window._qbShHistBusy=true;window._qbShHistAt=Date.now();
+  db.collection('users').doc(u).collection('meta').doc('qqq_shadow_history').get().then(d=>{
+    window._qbShHistBusy=false;const h=d.exists?d.data():null;if(!h||!Array.isArray(h.trades))return;window._qbShHist=h;
+    if(activeTab==='augur'&&(augurSub==='qqqpaper'||augurSub==='paper2'))_landSoon();
+  }).catch(e=>{window._qbShHistBusy=false;console.warn('shadow history:',e&&e.message);});
+}
+function qbShadowBlock(QE){
+  const S=QE&&QE.shadow_trades;if(!S||typeof S!=='object'||Array.isArray(S))return null;
+  const n=+S.capped||0;if(!(n>0)||S.error||!Array.isArray(S.trades))return S;
+  try{qbShHistEnsure();}catch(e){}
+  const H=window._qbShHist,c=window._qbShJoin;if(!H)return S;
+  if(c&&c.S===S&&c.H===H)return c.out;
+  let out=S;const id=t=>String(t.leg)+'|'+String(t.trade_id),have=new Set(S.trades.filter(Boolean).map(id));
+  if(+H.base_shares===+S.base_shares){
+    const old=H.trades.filter(t=>t&&t.leg&&t.trade_id&&t.exit_time&&!have.has(id(t))&&have.add(id(t))),left=n-old.length;
+    if(old.length&&left>=0){let cut=null;S.trades.forEach(t=>{if(t&&t.exit_time&&t.entry_time){const x=String(t.entry_time).slice(0,10);if(!cut||x<cut)cut=x;}});
+      out=Object.assign({},S,{trades:S.trades.concat(old).sort((a,b)=>String(a.entry_time)<String(b.entry_time)?1:-1),capped:left,joined:old.length,liveCut:cut});}}
+  window._qbShJoin={S:S,H:H,out:out};return out;
+}
 function loadQqqExec(uidArg,force){
   if(!force&&window._qqqExecLoaded)return;
   if(window._qqqExecLoading)return;
@@ -59542,7 +59569,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         // the strategy list's "Shadow - not counted" fold reads qbShTr: never the account number, the chart, the stats, the calendar, the trade
         // list, the export or the BOOK / Retired groups. A trade id the block carries is shown once, from the block (an older shadow-flagged
         // trades_all row with the same id is left out of the fold). Times are the box's ISO stamps, read as New York days and clock times.
-        const qbShB=(QE.shadow_trades&&typeof QE.shadow_trades==='object'&&!Array.isArray(QE.shadow_trades))?QE.shadow_trades:null;
+        const qbShB=qbShadowBlock(QE);   // the box's newest 300 joined with the PC's full list
         const qbShBase=(qbShB&&qeFin(qbShB.base_shares)>0)?qeFin(qbShB.base_shares):10;
         const qbShWhen=s=>{s=String(s||'').trim();if(!s)return null;
           if(/(Z|[+-]\d{2}:?\d{2})$/.test(s)){const ms=Date.parse(s);if(!isFinite(ms))return null;const p=qbNyParts(ms);return {date:p.date,hm:p.hm};}
@@ -60307,7 +60334,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // range's total moves with no trade of its own. The page cannot add what it is not sent: a row whose range starts before the first
           // trade still sent carries the orange dot and says so.
           const shCut=(()=>{if(!qbShB||!(qeFin(qbShB.capped)>0))return null;let d=null;qbShTr.forEach(t=>{const x=!t.open&&t.en?t.en.date:null;if(x&&(!d||x<d))d=x;});
-            const c=qbRange&&qbRange!=='ALL'?ledgerCutoff(qbRange):null;return d&&(!c||c<=d)?d:null;})();
+            const c=qbRange&&qbRange!=='ALL'?ledgerCutoff(qbRange):null;if(qbShB.liveCut)d=qbShB.liveCut;return d&&(!c||c<=d)?d:null;})();
           const shRows=shOrd.map((nm,i)=>{const s=shBy[nm],f=qbRangeFigs(s.closed),mine=s.closed.concat(s.open);
             let tip=nm+': a shadow leg. '+(s.lk?('Its would-be trades from its own signals, priced at '+qbShBase+' shares \u00d7 its size at the signal prices. '):'')
               +(qbShInfo(s.lk)?window.legText(qbShInfo(s.lk).note):'')
@@ -60319,7 +60346,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 +' for '+ledgerSigned(rec)+((bk!==null&&Math.abs(bk-rec)>=0.005)?' (book price '+ledgerSigned(bk)+')':'')
                 +', in the '+shLiveGroup(lv.leg)+' '+qeTradeLegName(lv)+' row. This row is the strategy\u2019s own hold.';}
             const seeded=mine.some(t=>t.seeded===true);
-            return {key:s.lk?('sh:'+s.lk):('~s'+i),warn:(s.lk&&shCut)?['Not the full total: the box sends only its newest '+qbShTr.length+' shadow trades, and older ones are missing here (all shadow strategies together: '+qeFin(qbShB.capped)+'). This figure counts only what was entered from '+_lgDateLbl(shCut,true)+' on.']:null,kp:Object.assign(s.lk?ledgerKpOfLeg(s.lk):{ids:[],sig:null},{list:s.closed.map(t=>({d:t.exitDate||qeTradeDate(t)||'',p:qePnlOf(t)})),tot:f.n?f.net:null}),name:'<span data-qbshleg="'+esc(s.lk||nm)+'" title="'+esc(tip)+'">'+esc(nm)+'</span>',
+            return {key:s.lk?('sh:'+s.lk):('~s'+i),warn:(s.lk&&shCut)?[qbShB.joined?('Not the full total: '+qeFin(qbShB.capped)+' older shadow trade'+(qeFin(qbShB.capped)===1?'':'s')+' (all shadow strategies together) '+(qeFin(qbShB.capped)===1?'has':'have')+' not arrived here yet.'):'Not the full total: the box sends only its newest '+qbShTr.length+' shadow trades, and older ones are missing here (all shadow strategies together: '+qeFin(qbShB.capped)+'). This figure counts only what was entered from '+_lgDateLbl(shCut,true)+' on.']:null,kp:Object.assign(s.lk?ledgerKpOfLeg(s.lk):{ids:[],sig:null},{list:s.closed.map(t=>({d:t.exitDate||qeTradeDate(t)||'',p:qePnlOf(t)})),tot:f.n?f.net:null}),name:'<span data-qbshleg="'+esc(s.lk||nm)+'" title="'+esc(tip)+'">'+esc(nm)+'</span>',
               desc:tip,nilWhy:'No closed shadow trades in the chosen range.',   // owner 11-30 round 3: it expands like every row
               more:{open:null,html:ledgerMsRow('Trades in range',String(f.n))+(f.n?ledgerMsRow('Net in range',ledgerSigned(f.net),ledgerCls(f.net)):'')
                 +(f.n&&f.wr!=null?ledgerMsRow('Win rate',Math.round(f.wr*100)+'%'):'')+(s.open.length?ledgerMsRow('Open now',String(s.open.length)):'')},
@@ -60400,7 +60427,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const gShadow={key:'shadow',title:'SHADOW',count:shRows.length,
             titleTip:'Shadow: no-order legs. Their trades are never in the account number, the chart, the stats or the calendar.'+(shRows.length?'':' None are in the box’s status doc right now.')
               +(qbShB?((qbShTr.length?' Would-be P&L at '+qbShBase+' shares × size, from the signal prices.':'')
-                +(qeFin(qbShB.capped)>0?' Only the newest '+qbShTr.length+' trades are here; '+qeFin(qbShB.capped)+' older ones were left out.':'')
+                +(qeFin(qbShB.capped)>0&&!qbShB.joined?' Only the newest '+qbShTr.length+' trades are here; '+qeFin(qbShB.capped)+' older ones were left out.':'')
                 +(qbShB.error?' The box sent no shadow trades this time ('+esc(String(qbShB.error).slice(0,160))+').':'')):''),
             rows:shRows};
           // owner 12-29: a retired strategy that is on counts in the total, so the closed fold's line says how many are on and their P&L in the range
