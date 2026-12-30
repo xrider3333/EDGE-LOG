@@ -167,7 +167,7 @@ def test_home_size_scan_is_reused_and_whoami_stays_fresh(store, server, monkeypa
     h3 = json.loads(_get(server, "/v1/home"))
     assert [x["n"] for x in h3["held"] if x["coll"] == "runs"] == [2]
     w1 = json.loads(_get(server, "/v1/whoami"))
-    assert list(w1) == ["uid", "pulled", "now", "local", "seq"]
+    assert list(w1) == ["uid", "pulled", "now", "local", "late_n", "late_min", "seq"]
     with store:
         fs_mirror._upsert(store, "runs/3", {"a": 3})
     w2 = json.loads(_get(server, "/v1/whoami"))
