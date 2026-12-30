@@ -5559,7 +5559,9 @@ def _flag_problems(tag, r, plain, fails):
 
 # rules outside the house widths that are known and harmless, named one by one: the 26 px tap size of the CHART glyph (board 183, 11-25) and the open row's
 # unrealized figure on a line of its own both start at 700 px instead of 600 (tools/paper_render_probe.py BP_KNOWN names the first one too)
-BP_KNOWN = ['.lg-paper .qbx-candle,.lg-paper .p2tl-chart{min-width:26px', '.qbx-openrow .lg-c-pnl .qbx-unr{display:block']
+# 701 (board 453, 12-30): BOX SILENT stands once, in the top line's words on a wide page (they go at 700 px) and as the chip under the figures below that
+BP_KNOWN = ['.lg-paper .qbx-candle,.lg-paper .p2tl-chart{min-width:26px', '.qbx-openrow .lg-c-pnl .qbx-unr{display:block',
+            '#qb-hero-chips [data-qbfresh="silent"]{display:none!important}']
 
 
 def _static_breakpoints(path):
@@ -6795,6 +6797,20 @@ def _v2_base(got):
     return TODAY_SUFFIX_RE.sub('', got or '')
 
 
+def _retired_head(n_ret, fold_open, fig):
+    """v100.36 (owner 12-29): the closed fold's line says how many retired strategies are on and what they add to the total in the range,
+    'retired (1) · 1 on · +$43.38' (no amount without a trade); open, its rows say it and the line is 'retired (1)'. fig: the retired leg's
+    own figure (_row_figs). No probe case switches a strategy off, so every retired one is on."""
+    h = 'retired (%d)' % n_ret
+    if fold_open or not n_ret:
+        return h
+    return h + ' · %d on' % n_ret + (' · ' + fig['value'] if fig.get('n') else '')
+
+
+def _head_words(head):
+    return re.sub(r'\s+', ' ', (head or '').replace('▾', '').replace('?', '').replace('\xa0', ' ')).strip()
+
+
 def _judge_list(tag, lg, vp, theme, doc, cutoff, range_key, retired_open, shadow_open, fails, distance=True, retired=True):
     """The strategy list on the shared list: its groups in order, the BOOK rows named with run numbers and carrying the
     range's P&L of record, trades and win rate, the Retired and Shadow folds closed (their rows outside the account number),
@@ -7002,8 +7018,9 @@ def _judge_list(tag, lg, vp, theme, doc, cutoff, range_key, retired_open, shadow
     rg = by.get('retired') or {}
     fold_open = bool(retired_open)
     if ret:
-        if not rg.get('fold') or (rg.get('head') or '').replace('▾', '').replace('?', '').strip() != 'retired (%d)' % n_ret:
-            fails.append('%s: the retired group reads %r (fold %s), want a fold reading %r' % (tag, rg.get('head'), rg.get('fold'), 'retired (%d)' % n_ret))
+        want_h = _retired_head(n_ret, fold_open, figs[RETIRED_NAME])
+        if not rg.get('fold') or _head_words(rg.get('head')) != want_h:
+            fails.append('%s: the retired group reads %r (fold %s), want a fold reading %r' % (tag, rg.get('head'), rg.get('fold'), want_h))
         if rg.get('expanded') != ('true' if fold_open else 'false'):
             fails.append('%s: the retired group is aria-expanded=%r, want %r (closed until a viewer opens it)'
                          % (tag, rg.get('expanded'), 'true' if fold_open else 'false'))
@@ -7322,7 +7339,8 @@ def _judge_shadow_block(tag, r, sc_, doc, got_st, fails):
     if got_open:   # DIP #424 retired 11-16: no DIP row is drawn, so it has no open line
         fails.append("%s: the probe's own case is wrong: retired DIP #424 still has open lines %r" % (tag, got_open))
     rt = [g for g in lg.get('groups') or [] if g.get('key') == 'retired']
-    if n_ret and (not rt or (rt[0].get('head') or '').replace('▾', '').strip() != 'retired (%d)' % n_ret):
+    # the line's own wording and amount are judged in _judge_list
+    if n_ret and (not rt or not _head_words(rt[0].get('head')).startswith('retired (%d)' % n_ret)):
         fails.append('%s: the retired fold reads %r, want "retired (%d)"' % (tag, rt[0].get('head') if rt else None, n_ret))
     if sc_.get('list_open'):
         hs = [(x.get('name'), x.get('h')) for x in sh_rows]
@@ -7691,7 +7709,7 @@ def tl_heads(has_nt):
     nt = has_nt if isinstance(has_nt, dict) else {k: bool(has_nt) for k in ('nt_points', 'expected_usd', 'track_err_usd')}
     # v91.89 (owner 11-22): entry date + exit date, entry time + exit time, entry $ + exit $ back to back, then the rest
     # owner 12-28 (board 406): the same columns and order as NT8 PAPER; REAL P&L and SLIP/SH stand in the trade panel only
-    return (['CHART', 'ENTRY DATE', 'EXIT DATE', 'ENTRY (ET)', 'EXIT (ET)', 'ENTRY $', 'EXIT $', 'STRATEGY', 'SIDE', 'SIZE', 'PTS', 'P&L', 'DAY', 'CUM']
+    return (['CHART', 'ENTRY DATE', 'EXIT DATE', 'ENTRY (ET)', 'EXIT (ET)', 'ENTRY $', 'EXIT $', 'STRATEGY', 'SIDE', 'SIZE', 'PTS', 'P&L', 'DAY', 'CUM', 'LAT s']   # LAT s: owner 12-30, always drawn (a trade without a time says why)
             + (['EXPECTED $'] if nt['expected_usd'] else []) + (['TRACK ERR'] if nt['track_err_usd'] else [])
             + (['NT POINTS'] if nt['nt_points'] else []) + ['REASON'])
 
