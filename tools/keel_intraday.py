@@ -1028,7 +1028,8 @@ def process_inbox(home, nq_file, leg_key=LEG_KEY, log=_log, max_rounds=20, ratio
 FEED_NQ_YAHOO = "nq_yahoo"        # api/cloud_signal.KEEL_LIVE_FEED_NQ
 FEED_QQQ_INBOX = "qqq_inbox"      # api/cloud_signal.KEEL_LIVE_FEED_QQQ
 YAHOO_TICKER = "NQ=F"
-YAHOO_PERIOD = "5d"               # covers a long weekend + a missed nightly push
+YAHOO_PERIOD = "1mo"              # was "5d": since 2026-12-30 Yahoo answers short NQ=F requests with nothing.
+                                  # Only the bars after the master are used, however many come
 NQ_TAG = "NQ"                     # trade ids: <leg>-NQ-<entry bar UTC>-<L|S>
 RESTATED_KEEP = 50
 
