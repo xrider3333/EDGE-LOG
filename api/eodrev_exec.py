@@ -456,11 +456,13 @@ def _look_unknown(ad, e, log, last=False):
         f"{'still no clear answer' if e.get('open_unknown') else e['open_reason']}")
 
 
-def unwind(ad, e, day, why, log=print):
+def unwind(ad, e, day, why, log=print, save=None):
     """Take an accepted entry back out. Cancel any unfilled remainder FIRST, re-read the order's
     final state, then MARKET-close only the quantity that actually filled. A lookup that fails
     every retry sends NOTHING (never close a position that may not exist): the leg is left for
-    the exit / fallback and a note is returned for the alert. Returns a note string or None."""
+    the exit / fallback and a note is returned for the alert. Returns a note string or None.
+    `save` puts the basket on disk: called with the close marked "close unclear" BEFORE it
+    leaves, so a restart reads that close at Webull (_look_unwind) and never sends a second."""
     e["unwind_reason"] = why
     try:                                             # ALWAYS cancel the open first
         c = ad.cancel_order(e["open_rec"].get("client_order_id") or e["open_sid"]) or {}
@@ -468,22 +470,35 @@ def unwind(ad, e, day, why, log=print):
         c = {"ok": False, "reason": f"{type(ex).__name__}: {ex}"}
     e["unwind_cancel"] = {"ok": bool(c.get("ok")), "reason": c.get("reason")}
     ans = lookup_retry(ad, e["open_rec"])            # final state AFTER the cancel (fill race)
+    for _ in range(CANCEL_TRIES):        # an accepted cancel is no end: the order may still fill
+        if ans is None or _done(ans):
+            break
+        if LOOKUP_PAUSE_S:
+            time.sleep(LOOKUP_PAUSE_S)
+        ans = lookup_retry(ad, e["open_rec"]) or ans
     if ans is None:
         e["unwind"] = "lookup failed"
         return f"{e['sym']} {e['side']}: order lookup failed, left for the exit"
     filled = _shares(ans, e["qty"])
-    if filled is None or not _book_unknown(ad, e, ans):       # not final: prep_at settles it
+    if filled is None or not _done(ans) or not _book_unknown(ad, e, ans):  # prep_at settles it
         e["unwind"] = "cancel unconfirmed"
         return f"{e['sym']} {e['side']}: cancel not confirmed, left for the exit"
     if filled <= 0:
-        if _done(ans) or e["unwind_cancel"].get("ok"):
-            e.update(unwind="cancelled", open_ok=False)
-            log(f"[PICK6 #511] UNWIND cancel {e['leg']} {e['sym']}: {why}")
-            return None
-        e["unwind"] = "cancel unconfirmed"
-        return f"{e['sym']} {e['side']}: cancel not confirmed, left for the exit"
+        e.update(unwind="cancelled", open_ok=False)
+        log(f"[PICK6 #511] UNWIND cancel {e['leg']} {e['sym']}: {why}")
+        return None
     e["close_qty"] = filled
+    sid = signal_id(day, e["leg"], "UW")
+    was = {k: e.pop(k) for k in ("exit_ok", "exit_reason", "exit_rec") if k in e}
+    e.update(unwind="close unclear", exit_ok=False, exit_reason="being sent",
+             exit_rec={"ok": False, "outcome": "UNKNOWN", "_sid": sid,
+                       "client_order_id": _client_id(sid)})
+    if save:
+        save()
     rec = send(ad, e, "CLOSE", day, order_type="MARKET", what="UW", qty=filled)
+    for k in ("exit_ok", "exit_reason", "exit_rec"):
+        e.pop(k, None)
+    e.update(was)
     if rec.get("ok"):
         e.update(unwind="closed", exit_ok=True, exit_reason=rec.get("reason"), exit_rec=rec)
     elif _no_clear_answer(rec):  # Webull may have done it: a second sale could sell twice
@@ -646,6 +661,9 @@ def run_day(p=None, now_fn=_et_now, adapter=None, log=print, notify=_notify, sle
     one_sided = None
     handled = set()
 
+    def save():
+        _save_basket(p, state, day, entries)
+
     def guard(when):
         """Pair rule: one refused entry unwinds its rank pair; >1 refused flattens the basket."""
         nonlocal one_sided
@@ -668,7 +686,7 @@ def run_day(p=None, now_fn=_et_now, adapter=None, log=print, notify=_notify, sle
                       else "no open pair to unwind")
         if dark:
             action += f" (no answer yet, may be held: {', '.join(dark)})"
-        notes = [n for n in (unwind(ad, t, day, f"entry refused: {why}", log=log) for t in targets) if n]
+        notes = [n for n in (unwind(ad, t, day, f"entry refused: {why}", log=log, save=save) for t in targets) if n]
         one_sided = one_sided or {"refused": [], "reason": "", "action": "", "unwound": []}
         one_sided["refused"] += [e["leg"] for e in new]
         one_sided["reason"] = "; ".join(x for x in (one_sided["reason"], why) if x)
@@ -688,7 +706,8 @@ def run_day(p=None, now_fn=_et_now, adapter=None, log=print, notify=_notify, sle
             pr = pair_of(e, entries) or {}
             if (e.pop("open_late", None) and e["open_ok"] and not e.get("unwind")
                     and (flat or pr.get("leg") in handled)):
-                n = unwind(ad, e, day, "answer came after its pair was taken back", log=log)
+                n = unwind(ad, e, day, "answer came after its pair was taken back", log=log,
+                           save=save)
                 one_sided["unwound"].append(e["leg"])
                 notify(f"PICK6 #511: {e['sym']} {e['side']} was open after all - taken back too"
                        + (f" | {n}" if n else ""), log=log)
@@ -704,6 +723,7 @@ def run_day(p=None, now_fn=_et_now, adapter=None, log=print, notify=_notify, sle
         look_again()
         _save_basket(p, state, day, entries)
     guard("at entry")
+    save()                                            # what was taken back is on disk too
     # a late start: Webull still gets LOOK_AFTER_S to refuse an order before the look
     wait(max(_at(day, cfg.get("async_check_at") or "15:31:00"),
              sent_at + _dt.timedelta(seconds=LOOK_AFTER_S)))

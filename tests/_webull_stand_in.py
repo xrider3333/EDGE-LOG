@@ -26,12 +26,14 @@ class Webull:
     """send[x]: ok | refused | lost (taken, the answer never comes) | gone (never arrived), for x
     like 'L1-O'. fill[x]: shares it fills (default all); the rest keeps working. dark(hhmmss):
     lookups give nothing at that moment. no_price: fills carry no price.
-    no_count: Webull's record says no number of shares."""
+    no_count: Webull's record says no number of shares.
+    send 'dies taken' / 'dies gone': the program dies inside that send, once.
+    late_fill[x]: hhmmss at which an order with an ACCEPTED cancel fills whole after all."""
     def __init__(self, clock, send=None, fill=None, dark=None, cancel_ok=True, no_price=False,
-                 no_count=False):
+                 no_count=False, late_fill=None):
         self.clock, self.send, self.fill = clock, send or {}, fill or {}
         self.dark, self.cancel_ok, self.no_price = dark or (lambda t: False), cancel_ok, no_price
-        self.no_count = no_count
+        self.no_count, self.late_fill = no_count, late_fill or {}
         self.orders, self.taken, self.lock = {}, [], threading.Lock()
         self.order_v3 = self.account_v2 = self
 
@@ -45,6 +47,9 @@ class Webull:
         o = orders[0]
         x = "-".join(o["client_order_id"].split("-")[-2:])
         how = self.send.get(x, "ok")
+        if how == "dies gone":
+            self.send = dict(self.send, **{x: "ok"})
+            raise Died()
         if how == "refused":
             raise Refused("HTTP Status: 417 refused")
         if how == "gone":
@@ -55,6 +60,8 @@ class Webull:
             self.taken.append((self._t(), x, o["side"], q))
             self.orders[o["client_order_id"]] = {"sym": o["symbol"], "side": o["side"], "qty": q, "filled": f,
                                                  "status": "FILLED" if f == q else "PARTIAL_FILLED" if f else "SUBMITTED"}
+        if how == "dies taken":
+            raise Died()
         if how == "lost":
             raise TimeoutError("read timed out")
         return {"client_order_id": o["client_order_id"]}
@@ -63,6 +70,8 @@ class Webull:
         if self.dark(self._t()):
             raise TimeoutError("read timed out")
         o = self.orders.get(coid)
+        if o and self._t() >= o.get("late", "99"):
+            o.update(status="FILLED", filled=o["qty"])
         if o is None:
             raise Exception("HTTP Status: 404 ORDER_NOT_FOUND")
         return {"orders": [{"client_order_id": coid, "status": o["status"], "filled_quantity": None if self.no_count else str(o["filled"]),
@@ -72,7 +81,10 @@ class Webull:
         if self.dark(self._t()) or not self.cancel_ok:
             raise TimeoutError("read timed out")
         o = self.orders.get(coid)
-        if o and o["status"] in ("SUBMITTED", "PARTIAL_FILLED"):
+        x = "-".join(coid.split("-")[-2:])
+        if o and x in self.late_fill:
+            o.setdefault("late", self.late_fill[x])
+        elif o and o["status"] in ("SUBMITTED", "PARTIAL_FILLED"):
             o["status"] = "CANCELLED"
         return {}
 

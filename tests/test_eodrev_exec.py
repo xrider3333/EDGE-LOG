@@ -293,7 +293,9 @@ def _qty(ad, sid):
 def test_unwind_partial_fill_cancels_rest_then_closes_filled_only(tmp_path, monkeypatch):
     _sig(str(tmp_path))
     ad = CancelAd(refuse={("XOM", "MARKET")})
-    seq = {"EODREV-20261116-L2-O": [{"status": "PARTIALLY_FILLED", "filled": 3, "price": 410.0}]}
+    # still working on the first read, final on the second: only a final count is closed
+    seq = {"EODREV-20261116-L2-O": [{"status": "PARTIALLY_FILLED", "filled": 2, "price": 410.0},
+                                    {"status": "CANCELLED", "filled": 3, "price": 410.0}]}
     monkeypatch.setattr(ex, "LOOKUP_PAUSE_S", 0)
     monkeypatch.setattr(ex, "lookup", _seq_lookup(monkeypatch, seq, {}))
     p = ex.paths(str(tmp_path))
