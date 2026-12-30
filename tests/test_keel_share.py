@@ -89,6 +89,40 @@ def test_one_difference_and_the_line_learns_by_itself(what, feats):
     _same(alone, got)
 
 
+def test_the_target_is_in_the_key(feats):
+    alone = _walk(feats, version="v1")
+    with S.shared_learning():
+        _walk(feats, version="v2")                     # same members, other target
+        got = _walk(feats, version="v1")
+    assert got["learning"] == "own"
+    _same(alone, got)
+
+
+def test_the_refit_constants_are_in_the_key(feats, monkeypatch):
+    with S.shared_learning():
+        _walk(feats)
+        for name in ("MIN_HISTORY", "REFIT_EVERY", "TAU"):
+            with monkeypatch.context() as m:
+                m.setattr(K, name, getattr(K, name) + 1)
+                assert _walk(feats)["learning"] == "own", name
+
+
+def test_every_different_learning_of_the_pass_fits_in():
+    """ENGUQ_309_K is the first KEEL line of the pass and ENGUQ_309_K9 the last: all learnings between must fit."""
+    from api.paper import PAPER_LEGS
+    legs = [lg for lg in PAPER_LEGS if str((lg.get("gate") or {}).get("mode")).startswith("keel")]
+    assert {"ENGUQ_309_K", "ENGUQ_309_K9", "NOISE_SBS_V90_K", "NOISE_SBS_V90_K11"} <= {lg["key"] for lg in legs}
+    with S.shared_learning():
+        got = {}
+        for lg in legs:
+            k = repr((lg["strategy"], lg["params"], lg["timeframe"])).encode()
+            got[lg["key"]] = S.get(k) is not None
+            if not got[lg["key"]]:
+                S.put(k, [None], 0)
+    assert got["ENGUQ_309_K9"] and got["NOISE_SBS_V90_K12"] and got["NOISE_SBS_V90_K11"]
+    assert len(legs) < S.KEEP
+
+
 def test_bars_after_the_last_trade_do_not_count(feats):
     arrays = dict(_ARRAYS)
     last = max(t[1] for t in _TRADES)

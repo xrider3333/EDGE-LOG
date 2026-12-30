@@ -17,7 +17,7 @@ import threading
 import numpy as np
 
 _LOCAL = threading.local()
-KEEP = 4                  # learnings held at once; the oldest goes first
+KEEP = 16                 # learnings held at once (one pass has 5 different ones); the oldest goes first
 _BARS = ("open", "high", "low", "close")
 
 
