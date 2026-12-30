@@ -34,7 +34,7 @@ door('window._reVwGeom={k:_vwK,L:L','window._rePtsX=pts.map(p=>({k:p.st.key+":"+
 PLANT={'sort':"setTimeout(()=>{const o=X.order;X.order=(n,k)=>{X.tables().forEach(t=>{const R=X.rows(t);if(R.length>9)R[2].parentNode.insertBefore(R[R.length-1],R[2]);});return o(n,k);};},0)",
  'strip':"document.head.insertAdjacentHTML('beforeend','<style>[data-rexp] [data-rescroll]{padding-right:0!important}[data-rexp] table[data-retbl]{zoom:.8!important}</style>')",
  'wide':"document.head.insertAdjacentHTML('beforeend','<style>[data-rexp] th[data-recol=\"PF\"],[data-rexp] th[data-recol=\"TRADES\"]{min-width:190px!important;width:190px!important}</style>')",
- 'failed':"(()=>{const s=X.story;X.story=async()=>{const M=X.raw();X.raw=()=>M;const c=await X.count();const e=M.get(c.dots[0]);const t=e.r.tone;e.r.tone='fail';X._plant=1;const o=await s();e.r.tone=t;return o;};})()",
+ 'failed':"(()=>{const s=X.story;X.story=async()=>{const M=X.raw();X.raw=()=>M;const c=await X.count();const e=c.dots.map(k=>M.get(k)).find(x=>x&&x.r);if(!e)return s();const t=e.r.tone;e.r.tone='fail';X._plant=1;const o=await s();e.r.tone=t;return o;};})()",
  'figure':"(()=>{const g=window.X.val;X.val=(k,e)=>k==='roc'&&e.r&&!X._p?(X._p=1,446):(k==='trd'&&X._p===1?(X._p=2,12):g(k,e));})()",
  'dot':"(()=>{const f=()=>{document.querySelectorAll('[data-rexp] [data-redots]').forEach(g=>g.setAttribute('transform','translate(25 0)'));requestAnimationFrame(f)};f()})()",
  'under':"(()=>{const u=X.under;X.under=()=>{X.tables().forEach(t=>X.rows(t).slice(0,5).forEach(r=>r.appendChild(r.cells[4])));return u();};})()",

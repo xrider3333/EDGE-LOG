@@ -107,14 +107,14 @@ CH=next((p for p in (os.path.join(os.environ.get(e,''),'Google/Chrome/Applicatio
 def proof(d,k,Q,U):
     # do the checks see anything? A known fault is put into the page (in this browser only); the part must then say something it did not say in this round without it. Once per state of the checks
     import hashlib
-    hs=hashlib.sha256(b''.join(open(C+'/tools/chart_sweep/'+f,'rb').read() for f in(PRG+'.py',PRG+'.js'))).hexdigest()[:12];F=K+'/proof_%s.json'%hs;R=load(F) if os.path.exists(F) else {}
+    hs=hashlib.sha256(b''.join(open(C+'/tools/chart_sweep/'+f,'rb').read() for f in(PRG+'.py',PRG+'.js'))).hexdigest()[:12];F=K+'/proof_%s.json'%hs;R=load(F) if os.path.exists(F) else {};lame=[]
     for plant,q in (dict(dead='ctl0',failed='ctl1',sort='sort0',under='sort0',strip='lay1920',wide='lay1920',figure='fig',dot='dots',slow='fps') if KIND=='explore' else dict(dead='ledger_click0',order='ledger_heads',figure='ledger_look')).items():
         if q not in Q or plant in R or stop() or not os.path.exists(d+'/'+q+'.json'):continue
         o=d+'/_plant_'+plant+'.tmp';rc=watch(PY+[C+'/tools/chart_sweep/'+PRG+'.py','--part',q,'--seed',str(S['seed']*1000+k),'--repo',C,'--store',U,'--out',o,'--plant',plant],d,set(PLACE(d)),W,290)
-        if rc not in(0,1) or not os.path.exists(o):say('planted fault %s in %s: could not run (%s)'%(plant,q,rc));continue
+        if rc not in(0,1) or not os.path.exists(o):say('planted fault %s in %s: could not run (%s)'%(plant,q,rc));lame.append(plant);continue
         old=set(load(d+'/'+q+'.json')['flags']);new=[x for x in load(o)['flags'] if x not in old];R[plant]=dict(part=q,seen=bool(new),says=new[:3]);json.dump(R,open(F,'w',encoding='utf-8'),ensure_ascii=False,indent=1)
         say('planted fault %s in %s: %s'%(plant,q,'SEEN' if new else 'NOT SEEN, the check is blind'));copy(F)
-    if any(not x['seen'] for x in R.values()):put(d,blind=[p for p,x in R.items() if not x['seen']])
+    if lame or any(not x['seen'] for x in R.values()):put(d,blind=[p for p,x in R.items() if not x['seen']]+lame)   # a proof that could not run proves nothing
 PLACE=lambda d:[os.path.basename(f)[:-5] for f in glob.glob(d+'/*.json')]
 def main():
     if stop():return 3
