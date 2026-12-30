@@ -68,8 +68,8 @@ def explore(d,k):
     RD=W+'/records.db'
     if not os.path.exists(RD):
         import zipfile;zipfile.ZipFile(PACK+'/records.zip').extractall(W+'/unz');os.replace(W+'/unz/records.db',RD)
-        os.path.exists(W+'/records_clean2') and os.remove(W+'/records_clean2')
-    MK=W+'/records_clean2'   # one copy for EXPLORE and the other tabs, cleaned once
+        os.path.exists(W+'/records_clean3') and os.remove(W+'/records_clean3')
+    MK=W+'/records_clean3'   # one copy for EXPLORE and the other tabs, cleaned once
     if not os.path.exists(MK):
         a,b=accts.clean(RD);say('account numbers in the copy of the records replaced in %d records, left in %d'%(a,b))
         if b:raise RuntimeError('account numbers are still in the copy of the records')

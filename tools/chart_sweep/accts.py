@@ -16,6 +16,7 @@ def find(db):
     return A
 FIG=re.compile(r'^(cash|net_?liq(uidation)?|buying_?power|balance|equity|realized|unrealized|change_today|broker_net)(_usd)?$',re.I)
 IDS=('buyFillId','sellFillId','positionId','pairId','orderId','ntExecId','wbOrderId','buyOrderId','sellOrderId','execId','exitExecId')
+OWN=re.compile(r'\b((?:your|the owner.?s) (?:own |real |manual )*trades: )(?=[^.]*\d)(?:[^.]|\.(?=\d))*',re.I)   # a result of the real trades told in words, up to the end of the sentence
 def unreal(db):
     z=random.Random(20261229);G={};N={}
     def like(v):return ''.join(z.choice('123456789') if c.isdigit() else z.choice('ABCDEFGHJKLMNPQRSTUVWXYZ') if c.isupper() else z.choice('abcdefghjkmnpqrstuvwxyz') if c.islower() else c for c in v)
@@ -51,6 +52,9 @@ def unreal(db):
         if p.endswith('meta/webull_sync'):q['recon']=dict(q.get('recon') or {},mismatches=[],positions={})
         y=json.dumps(q,ensure_ascii=False)
         if y!=json.dumps(o,ensure_ascii=False):db.execute('update docs set data=? where path=?',(y,p))
+    said=lambda o:OWN.sub(r'\1left out',o) if isinstance(o,str) else {k:said(v) for k,v in o.items()} if isinstance(o,dict) else [said(v) for v in o] if isinstance(o,list) else o
+    for p,d in db.execute("select path,data from docs where coll in('board','meta','paper_reports','control')").fetchall():
+        if OWN.search(d):db.execute('update docs set data=? where path=?',(json.dumps(said(json.loads(d)),ensure_ascii=False),p))
     for p,i,t in L:db.execute('update docs set data=? where path=?',(json.dumps(G[i],ensure_ascii=False),p))
     if R:
         for p,i,d in db.execute("select path,id,data from docs where coll in('trades','meta','missed_trades')").fetchall():
