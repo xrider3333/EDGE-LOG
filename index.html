@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='101.52';
+const VERSION='101.53';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -2271,7 +2271,16 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
 .lgxl.lgxl.lgxl.lgxl{position:fixed;inset:0;z-index:9000;display:block;width:100%;height:100%;max-width:none;max-height:none;margin:0!important;border:0;border-radius:0;box-sizing:border-box;padding:16px 22px 28px;overflow:auto;overscroll-behavior:contain;color:inherit;background:linear-gradient(var(--uc-card,transparent),var(--uc-card,transparent)),var(--bg)}
 .lgxl::backdrop{background:var(--bg)}
 .lgxl-head{display:flex;align-items:center;gap:12px;margin:0 0 14px;font:600 12px/1.3 var(--lg-sans);color:var(--text2)}.lgxl-head b{font:600 17px/1.2 var(--lg-num)}
-.lgxl-x{margin-left:auto;width:32px;height:32px;border:0;border-radius:50%;background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text2);font-size:13px;cursor:pointer}.lgxl-x:hover{color:var(--text)}
+.lgz-b{border:0;border-radius:999px;padding:3px 11px;background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text3);font:inherit;cursor:pointer}.lgz-b:hover{color:var(--text)}
+.lgz-body{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;font:400 12px/18px var(--lg-sans);user-select:none;-webkit-user-select:none}.lgz-plot{position:relative;min-height:0;min-width:0;cursor:crosshair;touch-action:none;overflow:hidden}.lgz-plot.axis{cursor:ns-resize}.lgz-plot.drag:not(.axis){cursor:grabbing}
+.lgz-plot canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lgz-tip{position:absolute;pointer-events:none;max-width:340px;padding:8px 10px;border-radius:8px;background:var(--bg2);border:1px solid var(--border2);font-size:11px;line-height:17px;white-space:nowrap}.lgz-tip[hidden]{display:none}.lgz-tip b{font-weight:500}.lgz-tip div{display:flex;align-items:center;gap:7px;color:var(--text3)}.lgz-tip div.hot{color:var(--text)}.lgz-tip em{margin-left:auto;padding-left:14px;font-style:normal;font-variant-numeric:tabular-nums}
+.lgz-tip i,.lgz-list i{width:12px;height:3px;border-radius:2px;flex:none}.lgz-body small{color:var(--text5);font-size:10px}
+.lgz-side{min-height:0;display:flex;flex-direction:column;gap:6px}.lgz-sh{display:flex;align-items:center;gap:6px;color:var(--text4)}.lgz-sh span{flex:1}.lgz-list{overflow:auto;min-height:0}
+.lgz-list button{display:flex;align-items:center;gap:8px;width:100%;padding:5px 8px;border:0;border-radius:7px;background:none;color:var(--text2);font:inherit;text-align:left;cursor:pointer}.lgz-list button.hot,.lgz-list button:hover{background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text)}.lgz-list button.off{opacity:.42}
+.lgz-list .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lgz-list .v{font-variant-numeric:tabular-nums}
+@media (max-width:740px){.lgz-body{grid-template-columns:minmax(0,1fr);gap:8px}.lgz-side.lgz-side{max-height:200px!important}}
+.lgxl .lgc-col [data-lgopt="slines"]{display:none}.lgxl-x{margin-left:auto;width:32px;height:32px;border:0;border-radius:50%;background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text2);font-size:13px;cursor:pointer}.lgxl-x:hover{color:var(--text)}
 .lgxl-uh{display:flex;align-items:baseline;gap:12px;margin:12px 0 2px}.lgxl-uh>span+span{font:500 11px/1.4 var(--lg-num);color:var(--text2)}
 .lgxl-tabs{display:flex;flex-wrap:wrap;gap:18px 40px;margin-top:18px}.lgxl-tw{flex:0 1 760px;min-width:0;overflow-x:auto}
 .lgxl-tab{width:100%;border-collapse:collapse;font:500 11.5px/1.4 var(--lg-num);font-variant-numeric:tabular-nums}
@@ -3219,9 +3228,10 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_545_K12":{"cell":1,"grid":270,"how":"champion","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_555_K12":{"cell":1,"grid":27,"how":"champion","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+  {v:'101.53',date:'2026-12-30',notes:['WEBULL PAPER and NT8 PAPER: the P&L chart can be handled in its large view (expand button beside the chart, or double click): wheel zooms, drag moves, drag the money axis to stretch it, double click resets; every strategy line in a list to switch on and off, the line under the mouse stands out','LEDGER, size of a strategy in its hover: TTM #572 in the #463 book says 3-6.75 ES (it said 3 ES). Amounts are unchanged']},
   {v:'101.52',date:'2026-12-30',notes:['EXPLORE: 11 test rows that quote the books #311 #312 #346 #347 #348 #349 #431 now show the repeated figures of 30 December.']},{v:'101.51',date:'2026-12-30',notes:['SCORES: 1 trade from 2026-12-29 scored, 0 marked NA (no price data).']},
   {v:'101.49',date:'2026-12-30',notes:['PAPERS: the settings behind the paper lines #545 (NOISE_545_K12) and #555 (NOISE_555_K12) are filled in.']},
-  {v:'101.43',date:'2026-12-30',notes:['LEDGER, size of a strategy in its hover: ENGU-Q #556 says 0.25-4 NQ and Night fade no-pick 0.2-1 NQ (both said 1 NQ); strategies that size each trade say 1 NQ base, sized per trade. Amounts are unchanged']},
+  {v:'101.48',date:'2026-12-30',notes:['LEDGER, size of a strategy in its hover: ENGU-Q #556 says 0.25-4 NQ and Night fade no-pick 0.2-1 NQ (both said 1 NQ); strategies that size each trade say 1 NQ base, sized per trade. Amounts are unchanged']},
   {v:'101.44',date:'2026-12-30',notes:['EXPLORE: #291 and #300 carry the mark BEING COUNTED AGAIN; the note on #198 that it stops trading in 2025 is gone, it no longer does.']},
   {v:'101.42',date:'2026-12-30',notes:['WEBULL PAPER: the hover of the fills warning names the two late ORB orders of 5 and 9 November while they count in it']},
   {v:'101.41',date:'2026-12-30',notes:['WEBULL PAPER: the fills warning counts every fill again; v101.40 had left out two late ORB entries of November by mistake']},
@@ -8320,8 +8330,8 @@ function _lgFitWatch(wrap,o,draw){try{if(wrap._lgFitRO){wrap._lgFitRO.disconnect
 // box - over the whole page, with the fall below the high under the line and a table of the strategies. Esc or the button puts it back. In memory only (a reload
 // always starts with the page). The card itself goes to the browser's top layer (popover), so every handler of the page keeps working.
 const LEDGER_XL={hm:['[data-hmsec="chart"]','REAL'],p2:['[data-p2sec="chart"]','NT8 PAPER'],qb:['.qb-chart-wrap','WEBULL PAPER']};
-function ledgerXlBtn(id){const on=window._lgxl===id;return '<button type="button" class="lgc-g lgc-btn" data-lgxl="'+id+'" aria-pressed="'+on+'" title="'+(on?'back to the page (Esc)':'the chart large, with the fall below the high and a table of the strategies (or double click the chart)')+'">'
-  +'<svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="'+(on?'M6 2v4H2M10 14v-4h4':'M10 2h4v4M6 14H2v-4M14 2L9 7M2 14l5-5')+'"/></svg>'+(on?'CLOSE':'LARGE')+'</button>';}
+function ledgerXlBtn(id){const on=window._lgxl===id;return '<button type="button" class="lgc-g lgc-btn" data-lgxl="'+id+'" aria-pressed="'+on+'" title="'+(on?'back to the page (Esc)':'the chart large, with the fall below the high and a table of the strategies (or double click the chart)')+'" aria-label="'+(on?'close the large chart':'open the chart large')+'">'
+  +'<svg viewBox="0 0 16 16" width="'+(on||id==='hm'?10:14)+'" height="'+(on||id==='hm'?10:14)+'" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="'+(on?'M6 2v4H2M10 14v-4h4':'M10 2h4v4M6 14H2v-4M14 2L9 7M2 14l5-5')+'"/></svg>'+(on?'CLOSE':(id==='hm'?'LARGE':''))+'</button>';}
 function _lgXlCard(wrap){const c=wrap&&wrap.closest?wrap.closest('.lgxl'):null;return c&&window._lgxl?c:null;}
 // the plot's height in the large view (0 = the card is in the page)
 function _lgXlH(wrap){if(!_lgXlCard(wrap))return 0;const h=window.innerHeight||800;return Math.round(Math.max(240,Math.min(900,(window.innerWidth||1200)<=740?h*0.42:h*0.54)));}
@@ -8333,9 +8343,9 @@ function ledgerXlApply(id){if(window._lgxl&&window._lgxl!==id)window._lgxl=null;
     const mn=el.querySelector('.lgc-main');if(mn){const m=document.createElement('div');m.className='lgxl-more';mn.appendChild(m);}}
   const b=el.querySelector('.lgc-col [data-lgxl]');if(b)b.outerHTML=ledgerXlBtn(id);ledgerXlMore(el,id);}
 function _lgXlRedraw(el){el.querySelectorAll('.lg-chart,#hm-chart-wrap').forEach(w=>{if(w._lgRedraw)w._lgRedraw();});}
-function ledgerXlOpen(id){if(!LEDGER_XL[id]||window._lgxl===id)return;const el=document.querySelector(LEDGER_XL[id][0]);if(!el)return;window._lgxlY=window.scrollY||0;window._lgxl=id;ledgerXlApply(id);_lgXlRedraw(el);
+function ledgerXlOpen(id){if(!LEDGER_XL[id]||window._lgxl===id)return;const el=document.querySelector(LEDGER_XL[id][0]);if(!el)return;window._lgxlY=window.scrollY||0;window._lgxl=id;window._lgzSt=null;ledgerXlApply(id);_lgXlRedraw(el);
   const b=el.querySelector('.lgxl-head [data-lgxl]');if(b)b.focus({preventScroll:true});}
-function ledgerXlClose(){const id=window._lgxl;window._lgxl=null;const el=document.querySelector('.lgxl');if(!el)return;
+function ledgerXlClose(){const id=window._lgxl;window._lgxl=null;window._lgzSt=null;const el=document.querySelector('.lgxl');if(!el)return;
   if(el.hidePopover){try{el.hidePopover();}catch(e){}el.removeAttribute('popover');}
   el.classList.remove('lgxl');el.removeAttribute('role');el.removeAttribute('aria-label');el.querySelectorAll('.lgxl-head,.lgxl-more').forEach(x=>x.remove());
   const b=el.querySelector('.lgc-col [data-lgxl]');if(b)b.outerHTML=ledgerXlBtn(id);_lgXlRedraw(el);window.scrollTo(0,window._lgxlY||0);
@@ -8388,7 +8398,91 @@ function ledgerXlUnder(wrap,geo){const el=_lgXlCard(wrap);if(!el)return;const bo
   const mv=ev=>{const sv=box.firstChild,r=sv.getBoundingClientRect();if(!r.width)return;const sx=(ev.clientX-r.left)*W/r.width;let b=P[0];P.forEach(p=>{if(Math.abs(p.x-sx)<Math.abs(b.x-sx))b=p;});
     cr.setAttribute('x1',b.x);cr.setAttribute('x2',b.x);cr.setAttribute('visibility','visible');if(rd)rd.innerHTML=_hmEsc(_lgXlDay(b.d))+' &middot; '+(b.v>0?ledgerMoney(b.v)+(b.pct!=null?' &middot; '+_lgXlPct(b.pct):''):'at the high');};
   const lv=()=>{cr.setAttribute('visibility','hidden');if(rd)rd.innerHTML=rest;};
-  box.onmousemove=mv;box.onmouseleave=lv;const sv=wrap.querySelector(':scope > svg')||wrap.querySelector('svg');if(sv){sv.addEventListener('mousemove',mv);sv.addEventListener('mouseleave',lv);}}
+  box.onmousemove=mv;box.onmouseleave=lv;const sv=wrap.querySelector(':scope > svg')||wrap.querySelector('svg');if(sv&&!geo.bare){sv.addEventListener('mousemove',mv);sv.addEventListener('mouseleave',lv);}}
+// ── THE LARGE CHART TO HANDLE (owner 12-30, board 454: 'expandable so i can manipulat the chart adn see config lines a bit better') ── in the large view of
+// WEBULL PAPER and NT8 PAPER the plot is this one: wheel zooms, drag moves, the money axis stretches, a list switches the lines. It reads what the small chart was
+// drawn from (o: sizing, range, names as chosen there) and writes nothing back; the view and the switches (window._lgzSt) live until the large view is closed and
+// outlast a redraw of the page. Two canvases: the lines, and the crosshair over them, so moving the mouse never redraws the lines unless another line comes under it.
+const LEDGER_ZOOM={qbwb:'WEBULL PAPER',p2:'NT8 PAPER'};
+function ledgerZoomMount(el,o,Hpx){
+  const id=o.id,M=window._lgzSt||(window._lgzSt={on:{}}),esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  el.innerHTML='<div class="lgz-body"><div class="lgz-plot" data-lgzplot style="height:'+Hpx+'px"><canvas></canvas><canvas></canvas><div class="lgz-tip" hidden></div></div>'
+    +'<div class="lgz-side" style="max-height:'+Hpx+'px"><div class="lgz-sh"><span>Lines</span><button type="button" class="lgz-b" data-lgzall="1">all</button><button type="button" class="lgz-b" data-lgzall="0">none</button><button type="button" class="lgz-b" data-lgzreset title="the whole range again (or double click the chart)">reset</button></div><div class="lgz-list" data-lgzlist></div></div></div>';
+  const box=el.querySelector('[data-lgzplot]'),[cv,cx]=box.querySelectorAll('canvas'),g=cv.getContext('2d'),k=cx.getContext('2d'),tip=el.querySelector('.lgz-tip'),list=el.querySelector('[data-lgzlist]');
+  const probe=document.createElement('i');probe.style.display='none';el.appendChild(probe);
+  const css={},C=c=>{if(!css[c]){probe.style.color='';probe.style.color=c;css[c]=getComputedStyle(probe).color||'#888';}return css[c];};
+  let S=[],pts=[],n=0,x0=0,x1=1,Y=null,hot=null,m=null,W=0,H=0,L=8,R=74,geo=null,rq=0,rk=0;const T=14,B=26;
+  pts=o.pts;n=pts.length;x1=n-1;
+  S=[{name:'Total',total:true,color:o.totalColor||(o.up===false?'var(--red)':'var(--green)'),vals:pts.map(p=>+p.v),on:true}]
+    .concat((o.lines||[]).map(l=>({name:String(l.name),color:l.color||'var(--text4)',vals:(l.vals||[]).slice(0,n),on:l.on!==false,calc:!!l.shadow,whatif:!!l.whatif})));
+  S.forEach(s=>{if(s.name in M.on)s.on=M.on[s.name];s.end=null;for(let i=s.vals.length-1;i>=0;i--)if(s.vals[i]!=null&&isFinite(+s.vals[i])){s.end=+s.vals[i];break;}});
+  S.sort((a,b)=>(b.total?1:0)-(a.total?1:0)||(b.end==null?-1e15:b.end)-(a.end==null?-1e15:a.end));
+  const DB=o.dailyBars?_lgDayBarsOf(pts,o.comps):[],keep=()=>{M.v=(x0<=0&&x1>=n-1&&!Y)?null:{a:x0,b:x1,Y:Y,d:String(pts[0].date||'')+'|'+String((pts[1]||{}).date||'')};};
+  if(M.v&&M.v.d===String(pts[0].date||'')+'|'+String((pts[1]||{}).date||'')&&M.v.b<=n-1){x0=M.v.a;x1=M.v.b;Y=M.v.Y;}   // the same range as before the redraw
+  const rows=()=>{list.innerHTML=S.map((s,i)=>'<button type="button" data-lgzrow="'+i+'" class="'+(s.on?'':'off')+'" aria-pressed="'+s.on+'"><i style="background:'+s.color+'"></i><span class="nm">'+esc(s.name)+(s.calc&&!s.whatif?' <small>calculated</small>':'')+'</span><span class="v '+(s.end==null?'':ledgerCls(s.end))+'">'+(s.end==null?'&ndash;':ledgerSigned(s.end))+'</span></button>').join('');};
+  const X=i=>L+(i-x0)/((x1-x0)||1)*(W-L-R),yOf=v=>T+(geo.hi-v)/((geo.hi-geo.lo)||1)*(H-T-B);
+  const barOf=q=>{let u=0,d=0;(q.segs.length?q.segs:[{v:q.net}]).forEach(s=>{if(s.v>0)u+=s.v;else d+=s.v;});return [u,d];};
+  const fitY=()=>{let lo=Infinity,hi=-Infinity;const a=Math.max(0,Math.floor(x0)),b=Math.min(n-1,Math.ceil(x1));S.forEach(s=>{if(!s.on)return;for(let i=a;i<=b;i++){const v=s.vals[i];if(v==null||!isFinite(+v))continue;if(v<lo)lo=+v;if(v>hi)hi=+v;}});
+    DB.forEach(q=>{if(q.i<a||q.i>b)return;const z=barOf(q);lo=Math.min(lo,z[1],0);hi=Math.max(hi,z[0],0);});
+    if(!(hi>=lo)){lo=-1;hi=1;}if(hi===lo){lo-=1;hi+=1;}const p=(hi-lo)*0.07;return {lo:lo-p,hi:hi+p};};
+  const line=(s,w,al)=>{const st=_lgStepOn();g.beginPath();let pen=false,py=0;const a=Math.max(0,Math.floor(x0)-1),b=Math.min(n-1,Math.ceil(x1)+1);
+    for(let i=a;i<=b;i++){const v=s.vals[i];if(v==null||!isFinite(+v)){pen=false;continue;}const x=X(i),y=yOf(+v);if(!pen)g.moveTo(x,y);else{if(st)g.lineTo(x,py);g.lineTo(x,y);}pen=true;py=y;}
+    g.strokeStyle=C(s.color);g.lineWidth=w;g.globalAlpha=al;g.stroke();g.globalAlpha=1;};
+  const draw=()=>{rq=0;if(!el.isConnected)return;const dp=window.devicePixelRatio||1,w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;
+    if(w!==W||h!==H||cv.width!==Math.round(w*dp)){W=w;H=h;[cv,cx].forEach(c=>{c.width=Math.round(w*dp);c.height=Math.round(h*dp);});}
+    geo=Y||fitY();const pB=(o.pctBase>0)?+o.pctBase:null;L=pB?58:10;R=W<600?60:78;
+    g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,W,H);g.font='10px "JetBrains Mono", monospace';g.textBaseline='middle';g.lineJoin='round';
+    _lgNiceTicks(geo.lo,geo.hi,Math.max(3,Math.round(H/90))).forEach(v=>{const y=yOf(v);if(y<T-1||y>H-B+1)return;g.strokeStyle=C('var(--border2)');g.globalAlpha=Math.abs(v)<1e-9?1:0.5;g.lineWidth=1;g.beginPath();g.moveTo(L,y);g.lineTo(W-R,y);g.stroke();g.globalAlpha=1;
+      g.fillStyle=C('var(--text4)');g.textAlign='left';g.fillText(_lgAxisMoney(v),W-R+8,y);if(pB){g.textAlign='right';g.fillText(_lgAxisPct(v/pB*100),L-8,y);}});
+    const yrs=new Set(pts.filter(p=>p.date).map(p=>String(p.date).slice(0,4))).size>1,cnt=Math.max(1,Math.floor((W-L-R)/110)),stp=Math.max(1,Math.ceil((x1-x0)/cnt));
+    g.fillStyle=C('var(--text4)');g.textAlign='center';for(let i=Math.ceil(x0/stp)*stp;i<=x1;i+=stp){if(pts[i]&&pts[i].date){const x=X(i);if(x>L+20&&x<W-R-12)g.fillText(_lgDateLbl(pts[i].date,yrs),x,H-10);}}
+    g.save();g.beginPath();g.rect(L,T-4,W-L-R,H-T-B+8);g.clip();
+    if(o.bands&&ledgerCavOn()){const hw=Math.max(1,(W-L-R)/((x1-x0)||1)/2);o.bands.forEach(q=>{g.globalAlpha=0.13;g.fillStyle=C(q.fix?'var(--attn-blue)':'var(--yellow)');g.fillRect(X(q.i)-hw,T,hw*2,H-T-B);});g.globalAlpha=1;}
+    if(DB.length){const bw=Math.max(2,Math.min(34,(W-L-R)/((x1-x0)||1)*0.7));g.globalAlpha=0.55;DB.forEach(q=>{let u=0,d=0;const x=X(q.i)-bw/2;(q.segs.length?q.segs:[{v:q.net,color:q.net>=0?'var(--green)':'var(--red)'}]).forEach(s=>{const a=s.v>0?u:d,e=a+s.v;if(s.v>0)u=e;else d=e;g.fillStyle=C(s.color);g.fillRect(x,Math.min(yOf(a),yOf(e)),bw,Math.max(0.8,Math.abs(yOf(a)-yOf(e))));});});g.globalAlpha=1;}
+    const dim=hot&&hot.on;S.slice().reverse().forEach(s=>{if(s.on&&s!==hot)line(s,s.total||s.whatif?2.4:1.6,dim?0.18:1);});if(dim)line(hot,3.2,1);
+    g.restore();keep();cross();
+    // the fall below the high under it keeps to the same days
+    const sw=el.clientWidth;ledgerXlUnder(el,{W:sw,L:L,R:R+(sw-W),x0:Math.max(L,X(0)),bare:1,xs:pts.map((p,i)=>[p.date?String(p.date).slice(0,10):'',X(i),i]).filter(q=>q[2]&&q[0]&&q[2]>=x0-1e-6&&q[2]<=x1+1e-6)});};
+  const ask=()=>{if(!rq)rq=requestAnimationFrame(draw);},askK=()=>{if(!rk)rk=requestAnimationFrame(cross);};
+  const inPlot=()=>m&&m.x>=L&&m.x<=W-R&&m.y>=0&&m.y<=H-B;
+  const cross=()=>{rk=0;const dp=window.devicePixelRatio||1;k.setTransform(dp,0,0,dp,0,0);k.clearRect(0,0,W,H);if(!geo||!inPlot()||drag){tip.hidden=true;return;}
+    const i=Math.max(0,Math.min(n-1,Math.round(x0+(m.x-L)/(W-L-R)*(x1-x0)))),x=X(i),on=S.filter(s=>s.on&&s.vals[i]!=null&&isFinite(+s.vals[i]));
+    k.strokeStyle=C('var(--text5)');k.lineWidth=1;k.beginPath();k.moveTo(x,T);k.lineTo(x,H-B);k.stroke();
+    on.forEach(s=>{const y=yOf(+s.vals[i]);if(y<T-4||y>H-B+4)return;k.fillStyle=C(s.color);k.beginPath();k.arc(x,y,s===hot?4.5:3,0,7);k.fill();});
+    tip.hidden=false;tip.innerHTML='<b>'+esc(pts[i].date?_lgXlDay(String(pts[i].date).slice(0,10)):'start of the range')+'</b>'+on.slice().sort((a,b)=>(b.total?1:0)-(a.total?1:0)||b.vals[i]-a.vals[i]).map(s=>'<div class="'+(s===hot?'hot':'')+'"><i style="background:'+s.color+'"></i><span>'+esc(s.name)+(s.calc&&!s.whatif?' <small>calculated</small>':'')+'</span><em class="'+ledgerCls(s.vals[i])+'">'+ledgerSigned(+s.vals[i])+'</em></div>').join('');
+    const tw=tip.offsetWidth,th=tip.offsetHeight;tip.style.left=Math.max(4,x+16+tw>W-R?x-16-tw:x+16)+'px';tip.style.top=Math.max(4,Math.min(H-th-4,m.y-th/2))+'px';};
+  // the line under the mouse: the nearest one within 14 px, measured on the drawn line between two days
+  const near=()=>{if(!inPlot()||!geo)return null;const f=x0+(m.x-L)/(W-L-R)*(x1-x0),a=Math.max(0,Math.min(n-1,Math.floor(f))),b=Math.min(n-1,a+1),st=_lgStepOn();let best=null,bd=14;
+    S.forEach(s=>{if(!s.on)return;const u=s.vals[a],v=s.vals[b];if(u==null||v==null)return;const d=Math.abs(yOf(st?+u:+u+(v-u)*(f-a))-m.y);if(d<bd){bd=d;best=s;}});return best;};
+  const setHot=s=>{if(s===hot)return;hot=s;list.querySelectorAll('[data-lgzrow]').forEach(b=>b.classList.toggle('hot',S[+b.getAttribute('data-lgzrow')]===s));ask();};
+  const clampX=(a,b)=>{const w=Math.min(n-1,Math.max(Math.min(4,n-1),b-a));if(a<0)a=0;if(a+w>n-1)a=n-1-w;x0=a;x1=a+w;};
+  const zoomX=(px,f)=>{const c=x0+(px-L)/(W-L-R)*(x1-x0),w=Math.min(n-1,Math.max(Math.min(4,n-1),(x1-x0)*f)),t=(c-x0)/((x1-x0)||1);clampX(c-t*w,c-t*w+w);};
+  const zoomY=(c,f)=>{const q=Y||geo;Y={lo:c-(c-q.lo)*f,hi:c+(q.hi-c)*f};};
+  const reset=()=>{M.v=null;x0=0;x1=n-1;Y=null;ask();};
+  const pos=e=>{const r=box.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};};
+  let drag=null;const P=new Map();
+  box.addEventListener('wheel',e=>{e.preventDefault();if(!geo)return;m=pos(e);const d=Math.max(-240,Math.min(240,e.deltaY*(e.deltaMode===1?33:1))),f=Math.exp(d*0.0016);if(m.x>W-R)zoomY((geo.lo+geo.hi)/2,f);else zoomX(Math.max(L,Math.min(W-R,m.x)),f);ask();},{passive:false});
+  box.addEventListener('pointerdown',e=>{if(e.button||!geo)return;const q=pos(e);P.set(e.pointerId,q);try{box.setPointerCapture(e.pointerId);}catch(x){}m=q;
+    if(P.size===2){const a=[...P.values()];drag={pinch:Math.max(20,Math.abs(a[0].x-a[1].x)),c:(a[0].x+a[1].x)/2,x0:x0,x1:x1};return;}
+    drag={q:q,x0:x0,x1:x1,Y:Object.assign({},geo),axis:q.x>W-R};box.classList.add('drag');askK();});
+  box.addEventListener('pointermove',e=>{const q=pos(e);m=q;box.classList.toggle('axis',q.x>W-R);if(P.has(e.pointerId))P.set(e.pointerId,q);
+    if(!drag){setHot(near());askK();return;}
+    if(drag.pinch){if(P.size<2)return;const a=[...P.values()],f=drag.pinch/Math.max(20,Math.abs(a[0].x-a[1].x));x0=drag.x0;x1=drag.x1;zoomX(drag.c,f);ask();return;}
+    if(drag.axis){const f=Math.exp((q.y-drag.q.y)*0.005),c=(drag.Y.lo+drag.Y.hi)/2,h=(drag.Y.hi-drag.Y.lo)/2*f;if(Math.abs(q.y-drag.q.y)>2||Y)Y={lo:c-h,hi:c+h};}
+    else{const w=drag.x1-drag.x0,s=(q.x-drag.q.x)/(W-L-R)*w;clampX(drag.x0-s,drag.x1-s);if(Y){const v=(q.y-drag.q.y)/(H-T-B)*(drag.Y.hi-drag.Y.lo);Y={lo:drag.Y.lo+v,hi:drag.Y.hi+v};}}
+    ask();});
+  const up=e=>{P.delete(e.pointerId);if(P.size)return;drag=null;box.classList.remove('drag');if(e.pointerType==='touch')m=null;askK();};
+  box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+  box.addEventListener('pointerleave',()=>{if(drag)return;m=null;setHot(null);askK();});
+  box.addEventListener('dblclick',e=>{e.preventDefault();e.stopPropagation();reset();});
+  list.addEventListener('click',e=>{const b=e.target.closest('[data-lgzrow]');if(!b)return;const s=S[+b.getAttribute('data-lgzrow')];s.on=!s.on;M.on[s.name]=s.on;b.classList.toggle('off',!s.on);b.setAttribute('aria-pressed',s.on);ask();});
+  list.addEventListener('mouseover',e=>{const b=e.target.closest('[data-lgzrow]');setHot(b?S[+b.getAttribute('data-lgzrow')]:null);});
+  list.addEventListener('mouseleave',()=>setHot(null));
+  el.querySelectorAll('.lgz-sh button').forEach(t=>{t.onclick=()=>{if(t.hasAttribute('data-lgzreset')){reset();return;}const on=t.getAttribute('data-lgzall')==='1';S.forEach(s=>{s.on=on;M.on[s.name]=on;});rows();ask();};});
+  // the page holds its redraw while the mouse is on the plot, as it does for the small chart
+  if(id==='qbwb'){box.addEventListener('pointerenter',()=>{window._qbChartHoverActive=true;});box.addEventListener('pointerleave',()=>{if(!drag&&o.onLeave)o.onLeave();});}
+  el._lgz=()=>({x0:x0,x1:x1,n:n,Y:Y,geo:geo,hot:hot&&hot.name,W:W,H:H,L:L,R:R,on:S.filter(s=>s.on).map(s=>s.name)});
+  rows();draw();}
 function ledgerChartRender(wrap,o){
   if(!wrap)return;
   wrap.classList.add('lg-chart');
@@ -8550,6 +8644,7 @@ function ledgerChartRender(wrap,o){
     [].slice.call(wrap.querySelectorAll('[data-lglegall]')).forEach(b=>{b.onclick=()=>{const on=b.getAttribute('data-lglegall')==='1';
       (o.lines||[]).forEach(l=>{if(!l||(l.on!==false)===on)return;l.on=on;if(o.onToggle)o.onToggle(l.name,on);});draw();};});
     if(window._lgxl)ledgerXlUnder(wrap,{W:W,L:L,R:R,x0:X(0),xs:pts.map((p,i)=>[p.date?String(p.date).slice(0,10):'',X(i)]).filter((q,i)=>i&&q[0])});
+    if(LEDGER_ZOOM[o.id]&&n>1&&_lgXlCard(wrap)){ledgerZoomMount(wrap,o,Math.round(H*1.1));return;}
     if(!o._fitBusy)fit();
   };
   // the chart card and the calendar card one height (see _lgCardFit / _lgFitRun)
@@ -12579,7 +12674,7 @@ function bkaLegRunWord(l){const t=runText(String((l&&l.run)||'').split(' ')[0]),
 //   say them (tools/book_asif_series.py notes), the rest say that 1 NQ is only the base
 const BKA_OWN_SIZE={ENGUQ556:'0.25-4 NQ',NIGHTFADE_nopick:'0.2-1 NQ'};
 const BKA_SIZED_LEG=/^(NOISE(422|561|562)|NOISE\d+_keel|ORB\d+_gate|DISC525_hybrid)$/;
-function bkaLegSize(l){const z=String((l&&l.size)||''),id=String((l&&l.id)||'');if(!/^1 NQ\b/.test(z))return z;
+function bkaLegSize(l){const z=String((l&&l.size)||''),id=String((l&&l.id)||'');if(id==='TTMx3'&&z==='3 ES')return '3-6.75 ES';if(!/^1 NQ\b/.test(z))return z;
   return BKA_OWN_SIZE[id]||(BKA_SIZED_LEG.test(id)?z.replace(/^1 NQ\b/,'1 NQ base, sized per trade'):z);}
 function bkaNote(t){const s=String(t==null?'':t).replace(/:? ?\b\w+\.csv\b/g,'').replace(/ \(box shadow leg \w+\)/g,'').replace(/(NOISE #(?:555|545|382))\.\d\b/g,'$1').replace(/ \+ KEEL v\d+\b/g,' keel').replace(/\bKEEL leg\b/g,'keel leg').replace(/, not #398\b/g,', not #528');   // the saved words name old set numbers, and #398 where the leg replays #528
   return window.legText?window.legText(s):runText(s);}
