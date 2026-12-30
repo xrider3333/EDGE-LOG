@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='101.70';
+const VERSION='101.71';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -3228,6 +3228,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_545_K12":{"cell":1,"grid":270,"how":"champion","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_555_K12":{"cell":1,"grid":27,"how":"champion","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+  {v:'101.69',date:'2026-12-30',notes:['EXPLORE, RUNBOARD: the curve and DD5 of books and older runs are there again.']},
   {v:'101.67',date:'2026-12-30',notes:['EXPLORE: a strategy whose runs all failed no longer reads as if it had none. It says how many are hidden, with one click to show them.','EXPLORE and COMPARE: the hover of DD5 of a book says that closed trades are shown and gives the figure with open trades valued every day beside it.','EXPLORE with the LEVERAGE LINE: above, on or below the line stands in the hover of RUN again.','EXPLORE: the hover of RUN gives the reason of a VOID mark again, not only the word.','Run report: where the new count proves a larger fall than the old DD %, the larger one stands there with ~, as on EXPLORE.']},
   {v:'101.66',date:'2026-12-30',notes:['Lockbox of #328 #335 #376 #380 #383 #384 #526: the corrected figures are shown again, not the old replay.']},
   {v:'101.65',date:'2026-12-30',notes:['EXPLORE: where the new count proves a larger fall than the old DD %, the row shows the larger one with ~.']},
@@ -43992,7 +43993,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
     const _c2Exp=(augurSub==='cmp2'&&APREF.c2Screen==='explore');
     // LEADERBOARD ranks every strategy, so on a PC that reads its own store it uses every run too, as EXPLORE does (board 437, 12-29): from the light list alone 38 of 43
     //   strategies stood there without a figure, and after a visit to EXPLORE 19 of them were gone (only the newest 75 runs were left in the list)
-    const _c2AllR=_c2Exp||(augurSub==='cmp2'&&APREF.c2Screen!=='cmp'&&_runsEveryOn());
+    const _c2AllR=_c2Exp||(augurSub==='cmp2'&&_runsEveryOn());   // RUNBOARD, PICK RUNS and the rest too: opened on their own they had the light list only, no curve and no DD5 (12-30)
     if(_c2AllR&&!_c2Exp)_runsEveryLoad(!!APREF.rfArch);
     // PHASE 5. The old tab is off the rail, so everything it still draws has to be
     //   reachable from this one. Two of its views have no replacement yet - the funnel
@@ -45110,7 +45111,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       //   migrated - a stale '1' in somebody's browser now means nothing, which is the safe way for
       //   a dropped control to fail.
       window._reMonKey=_reMonWin?_reMonSel:'';
-      const rs=runHistory.slice()
+      const _rs0=runHistory.slice()
         .concat((typeof _c2StarExtra==='function')?_c2StarExtra(runHistory):[])
         // W47: and the runs of the month on screen that the newest-75 slice never loaded. Same
         //   precedent as the starred rows above - a small extra read, joined to the one pool, so
@@ -45121,6 +45122,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         .filter(function(r){const k=r&&String(r.id);if(!_c2Exp||!r)return true;if(this.has(k))return false;this.add(k);return true;},new Set())   // once each
         .filter(r=>r&&(!r.archived||!!APREF.rfArch))
         .sort((a,b)=>b.id-a.id);
+      // RUNBOARD and the other lists beside EXPLORE: a run whose details are read already stands with them, not with its light copy (books had no curve and no DD5)
+      const rs=(!_c2Exp&&_c2AllR)?_runsEvery(_rs0,!!APREF.rfArch).filter(r=>r&&(!r.archived||!!APREF.rfArch)):_rs0;
       // v67.6 (owner ask): BY STRATEGY mode — one curve per strategy family (its champion config,
       //   picked automatically by score) instead of manually picked runs. PICK RUNS stays the
       //   default, so every existing Compare behaviour below is unchanged unless this flips.
@@ -48534,6 +48537,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           if(o&&o.res){const dd=_ddOf2(r),R=o.res,top=(dd!=null&&isFinite(dd))?Math.abs(+dd):null;
             dd5Pin(R,top);
             const _c5=ddBookDd5(ddBookSeg(r,_rbS));if(_c5!=null&&R.n){R.dd5=_c5;R.one=((top||R.max)>1.3*_c5);o.exact=true;o.v5=ddBookDd5M(ddBookSeg(r,_rbS));o.src='the full daily list of the book; the dips listed here come off the thinned curve';}}
+          // a book without its curve at hand (the list loads without curves) still shows the DD5 saved for it, only the dips cannot be listed
+          if(o&&!o.res&&_rbS!=='wf'){const sg=ddBookSeg(r,_rbS),c5=ddBookDd5(sg),dd=_ddOf2(r);if(c5!=null){o.saved=c5;o.v5=ddBookDd5M(sg);o.sOne=dd!=null&&isFinite(dd)&&Math.abs(+dd)>1.3*c5;}}
           // TOO FEW POINTS TO TELL DIPS APART. A lockbox year is only some 20-30 of a run's 400 saved points, so its smaller
           //   dips merge or read far too shallow and DD5 reads low - book #463's lockbox reads worst/DD5 1.67 on its saved
           //   curve against 1.10 on its real daily curve, a 1 EPISODE call that is not there. Under _RB_DD5_MIN_PTS points
@@ -48545,6 +48550,8 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         //   (a details fold, so it needs no click wiring on either board host), and the 1 EPISODE chip when the
         //   worst dip is more than 1.3x DD5.
         const _rbDd5Cell=r=>{const d=_rbDd5(r);
+          if(d&&d.saved!=null)return '<span data-rbdd5="'+Math.round(d.saved)+'" title="'+_wfoEsc('DD5 = the average of the 5 worst drawdowns on this stage: '+_dd5Usd(d.saved)+'.\nShown: closed trades only.'+(d.v5!=null?(' With open trades valued every day: '+_dd5Usd(d.v5)+'.'):'')+'\nRead off the full daily list of the book.')+'" style="cursor:help">'+_dd5Usd(d.saved)+'</span>'
+            +(d.sOne?' <span data-rbdd5-one title="The worst drop on this stage is more than 1.3 times DD5: ROC @ $30K DD rests on that one episode." style="font-size:7px;font-weight:700;letter-spacing:.4px;white-space:nowrap;border:1px solid var(--text4);border-radius:3px;padding:0 3px;color:var(--text2);cursor:help">1 EPISODE</span>':'');
           if(!d||d.why||!d.res)return '<span data-rbdd5="" title="'+_wfoEsc((d&&d.why)||'No DD5 on this stage.')+'" style="color:var(--text5);cursor:help">—</span>';
           const R=d.res,exact=!!d.ts,at=i=>exact?(String((d.ts||[])[i]||'').slice(0,10)||null):_dd5DateAt(i,d.an);
           if(!R.n)return '<span data-rbdd5="0" data-rbdd5-n="0" title="'+_wfoEsc('No drawdown on this stage: the curve never fell below a high it had already made, and no drawdown is saved for it ('+d.src+').')+'" style="color:var(--text4);cursor:help">$0 (n=0)</span>';
