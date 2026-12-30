@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='101.42';
+const VERSION='101.43';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -2883,8 +2883,8 @@ html.rx-mv,html.rx-mv *{cursor:grabbing!important}
   box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
 [data-rexp] [data-rescroll]{background:transparent!important}
 /* (board 450) a browser that draws WITHOUT the graphics card (Chrome's "graphics acceleration" off; _reGpuLook): the blur behind the tiles took a wide window from 60 to 7 frames
-   a second, and what lies behind them in DUSK is one smooth gradient. Wide windows only: at 1,480 px the table scrolled slower without it. With the card nothing changes */
-@media (min-width:2400px){html[data-nogpu][data-theme="dusk"] [data-rexp] .hero-card,html[data-nogpu][data-theme="dusk"] [data-rexp] .rx-bar,html[data-nogpu][data-theme="dusk"] [data-rexp="lead"] .c2-card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+   a second, and what lies behind them in DUSK is one smooth gradient. From 2,000 px on: at 2,023 px (the window of the owner) table 33 to 58, P&L lines 8 to 45 frames a second; at 1,480 px the table scrolled slower without it. With the card nothing changes */
+@media (min-width:2000px){html[data-nogpu][data-theme="dusk"] [data-rexp] .hero-card,html[data-nogpu][data-theme="dusk"] [data-rexp] .rx-bar,html[data-nogpu][data-theme="dusk"] [data-rexp="lead"] .c2-card{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
 [data-rexp] .rx-lbl,[data-rexp] .c2-lbl{font:500 10.5px/1 var(--lg-sans)!important;color:var(--b2fnt)!important;letter-spacing:0!important;text-transform:none!important}
 .rx-seg,[data-rexp] .c2-seg,[data-rexp] .c2-seg.sub{background:var(--b2trk,rgba(0,0,0,.2))!important;border:0!important;border-radius:9px!important;padding:3px!important;gap:2px!important;height:auto!important}
 .rx-seg>button,[data-rexp] .c2-seg>span,[data-rexp] .c2-seg.sub>span{font:500 11px/1 var(--lg-sans)!important;letter-spacing:0!important;text-transform:none!important;color:var(--b2mut,#ada59a)!important;
