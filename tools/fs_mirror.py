@@ -72,6 +72,15 @@ MAX_READS = 10000                            # per pull invocation
 MAX_WRITES = 2000                            # per push invocation
 HEADROOM = 2000                              # stay this far under the breaker's reserve
 BATCH = 400
+# PACKAGE SIZE (12-30). Firestore refuses a commit whose whole transaction is too big, and what counts is not
+# only the text: every field also costs index entries, and an overwrite the entries of the old version. 63 book
+# runs plus two 306 kB docs (2.4 MB of text) were refused, and as the same package came first every minute,
+# nothing of any chat reached Firestore for 15 minutes. The estimate is rough on purpose: push() halves what is
+# refused all the same.
+PACK_COST = 1500000                          # one package holds at most this much: text bytes + FIELD_COST a field
+FIELD_COST = 64
+REFUSED_REST = 1800                          # a doc Firestore refuses even alone is tried again this often (s)
+LATE_AFTER = 900                             # a change waiting longer than this is reported (s)
 
 # Paths (fnmatch, relative to users/{uid}/) that are live and may never be written via the mirror.
 LIVE_DENY = [
@@ -874,6 +883,11 @@ def pending(con):
     return [(p, op, d, ids) for p, (op, d, ids) in out.items()]
 
 
+def waiting_since(con):
+    """When the oldest change that has not reached Firestore was made (epoch), None when nothing waits."""
+    return con.execute("SELECT MIN(ts) t FROM outbox WHERE pushed_at IS NULL").fetchone()["t"]
+
+
 # ---- for other tools: read from the mirror, tell the mirror about a live write -----------------
 def _when(v):
     try:
@@ -1196,8 +1210,55 @@ def pull(con, db, colls=None, full=False, max_reads=MAX_READS, log=print):
     return res
 
 
+def _fields(v):
+    """How many fields and list items a stored value holds (each one costs Firestore index entries)."""
+    if isinstance(v, dict):
+        return 1 if "__fs__" in v else 1 + sum(_fields(x) for x in v.values())
+    return 1 + sum(_fields(x) for x in v) if isinstance(v, list) else 1
+
+
+def _packages(todo):
+    """The queue cut into packages, order kept: at most BATCH docs and about PACK_COST each."""
+    out, cost = [], 0
+    for it in todo:
+        c = len(_dumps(it[2]).encode("utf-8")) + FIELD_COST * _fields(it[2])
+        if not out or len(out[-1]) >= BATCH or cost + c > PACK_COST:
+            out.append([])
+            cost = 0
+        out[-1].append(it)
+        cost += c
+    return out
+
+
+def _is_refusal(e):
+    """Firestore's 400 InvalidArgument: something IN the package is wrong or too big, so sending it again
+    unchanged can never work. Every other error (no network, quota) is about the moment, not the content."""
+    return any(k.__name__ == "InvalidArgument" for k in type(e).__mro__)
+
+
+_REFUSED = {}                                # doc path -> (its outbox ids then, try again at, logged at)
+
+
+def _refuse(item, e, log):
+    p, _op, _d, ids = item
+    now, old = time.time(), _REFUSED.get(p)
+    say = not old or now - old[2] >= REFUSED_REST
+    _REFUSED[p] = (tuple(ids), now + REFUSED_REST, now if say else old[2])
+    if say:
+        log("[push] REFUSED %s: Firestore does not take this doc (%s: %s). It stays in the queue, the others go on"
+            % (p, type(e).__name__, str(e)[:200]))
+
+
+def _resting(item):
+    """Refused a short while ago and not changed since."""
+    r = _REFUSED.get(item[0])
+    return bool(r) and r[0] == tuple(item[3]) and time.time() < r[1]
+
+
 def push(con, db, max_writes=MAX_WRITES, dry=False, log=print):
-    """Send the outbox to Firestore, one write per changed doc. Returns the number of docs written."""
+    """Send the outbox to Firestore, one write per changed doc. Returns the number of docs written.
+    A package Firestore refuses is halved until it goes through; a doc refused alone is skipped, stays in
+    the queue and never holds up the others."""
     todo = pending(con)
     if not todo:
         log("[push] outbox empty")
@@ -1210,13 +1271,38 @@ def push(con, db, max_writes=MAX_WRITES, dry=False, log=print):
     cap = int(max_writes) if room is None else min(int(max_writes), room)
     if cap <= 0:
         raise MirrorError("no write budget left today (reserve reached); outbox kept, push tomorrow")
-    todo, held, done = todo[:cap], len(todo) - min(len(todo), cap), 0
-    for i in range(0, len(todo), BATCH):
-        chunk = todo[i:i + BATCH]
-        batch = db.batch()
-        for p, op, d, _ids in chunk:
-            batch.set(_ref(db, p), dec(d, db), merge=(op == "merge"))
-        batch.commit()
+    todo = [t for t in todo if not _resting(t)]
+    if not todo:
+        return 0
+    todo, held, done, tried = todo[:cap], len(todo) - min(len(todo), cap), 0, 0
+    left = _packages(todo)
+    while left:
+        chunk = left.pop(0)
+        if room is not None and tried + len(chunk) > room:      # a refused try is counted as writes too
+            held += len(chunk) + sum(len(x) for x in left)
+            break
+        tried += len(chunk)
+        try:
+            batch = db.batch()
+            for p, op, d, _ids in chunk:
+                batch.set(_ref(db, p), dec(d, db), merge=(op == "merge"))
+        except (TypeError, ValueError) as e:                    # a value the Firestore client itself cannot take
+            bad = e
+        else:
+            bad = None
+            try:
+                batch.commit()
+            except Exception as e:
+                if not _is_refusal(e):
+                    raise
+                bad = e
+        if bad is not None:
+            if len(chunk) == 1:
+                _refuse(chunk[0], bad, log)
+            else:
+                half = len(chunk) // 2
+                left[:0] = [chunk[:half], chunk[half:]]
+            continue
         now = time.time()
         with con:
             begin(con)
@@ -1224,6 +1310,8 @@ def push(con, db, max_writes=MAX_WRITES, dry=False, log=print):
                 con.executemany("UPDATE outbox SET pushed_at=? WHERE id=?", [(now, j) for j in ids])
                 con.execute("UPDATE docs SET dirty=0 WHERE path=? AND NOT EXISTS "
                             "(SELECT 1 FROM outbox WHERE path=? AND pushed_at IS NULL)", (p, p))
+        for p, _op, _d, _ids in chunk:
+            _REFUSED.pop(p, None)
         done += len(chunk)
     log("[push] %d doc(s) written%s" % (done, ", %d held for the next push (write cap)" % held if held else ""))
     u = _usage()

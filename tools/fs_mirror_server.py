@@ -452,14 +452,22 @@ WHO_TTL = 2.0                          # whoami's "pulled" + "local" are reused 
 _WHO = {}
 
 
+def late_min(since):
+    """Whole minutes the oldest unsent change has waited, 0 while that is normal (up to LATE_AFTER)."""
+    s = time.time() - since if since else 0
+    return int(s // 60) if s > fs_mirror.LATE_AFTER else 0
+
+
 def whoami(con):
     key, now = fs_mirror.db_path(), time.time()
     hit = _WHO.get(key)
     if not hit or now - hit[0] >= WHO_TTL:
-        hit = (now, {r["coll"]: r["at"] for r in con.execute("SELECT coll, at FROM pulls")}, local_colls(con))
+        hit = (now, {r["coll"]: r["at"] for r in con.execute("SELECT coll, at FROM pulls")}, local_colls(con),
+               fs_mirror.waiting_since(con))
         _WHO.clear()
         _WHO[key] = hit
     return {"uid": fs_mirror.UID, "pulled": dict(hit[1]), "now": time.time(), "local": list(hit[2]),
+            "late_min": late_min(hit[3]),
             "seq": con.execute("SELECT MAX(seq) m FROM changes").fetchone()["m"] or 0}
 
 
@@ -1230,11 +1238,25 @@ def _stamp_loop(feed, stop, every=None):
             con.close()
 
 
+def _late_note(con, late, log):
+    """One line when a change has waited longer than LATE_AFTER to reach Firestore, one when that is over.
+    `late` = whether the first line is out; returns the new value."""
+    m = late_min(fs_mirror.waiting_since(con))
+    if m and not late:
+        todo = fs_mirror.pending(con)
+        log("[mirror] LATE: %d doc(s) have not reached Firestore, the oldest for %d min (first: %s). This PC has "
+            "them; the phone and other computers see the old version" % (len(todo), m, todo[0][0] if todo else "?"))
+    elif late and not m:
+        log("[mirror] LATE is over: nothing waits longer than %d min" % (fs_mirror.LATE_AFTER // 60))
+    return bool(m)
+
+
 def publish_loop(db, stop=None, every=PUBLISH_EVERY, log=print, live=False):
     """THE publisher: every `every` seconds send what is waiting in the outbox (changed docs only,
     one write per doc, budgeted). Never raises; says a failure once per 10 minutes."""
     stop = stop or threading.Event()
     last_err = 0.0
+    late = False
     last_new = time.time()
     feed = None
     if live:
@@ -1311,6 +1333,10 @@ def publish_loop(db, stop=None, every=PUBLISH_EVERY, log=print, live=False):
                                                            type(e).__name__, e))
         finally:
             if con is not None:
+                try:
+                    late = _late_note(con, late, log)
+                except Exception:
+                    pass
                 con.close()
 
 
