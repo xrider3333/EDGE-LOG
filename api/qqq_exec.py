@@ -15522,10 +15522,33 @@ def _verdict_load(ctx):
     return ctx
 
 
+# LATE ORB ENTRY (board 453, 2026-12-30). On 11-03, 11-04, 11-05 and 11-09 ORB's 09:40 bar was
+# ordered at 09:50, one whole bar late (repaired 11-18, 04dc5a74). The minute before such a send
+# is not the signal bar's close, so the breakout-level test below read the fault as a known
+# design gap and never judged it. An ORB entry sent more than this many seconds after its signal
+# bar's close is LATE: judged like any other fill, never design.
+ORB_LATE_ENTRY_S = 60.0
+_ORB_TID_BAR_RE = re.compile(r"-(\d{8}T\d{6})Z-[LS]$")
+
+
+def _orb_entry_late_s(trade_id, send_ep):
+    """Seconds from the close of an ORB entry's 5-minute signal bar (its start, UTC, is in the
+    trade id) to the send, or None when either is unknown. Never raises."""
+    try:
+        m = _ORB_TID_BAR_RE.search(str(trade_id or "").strip())
+        if not m or send_ep is None:
+            return None
+        start = datetime.strptime(m.group(1), "%Y%m%dT%H%M%S").replace(tzinfo=timezone.utc)
+        return float(send_ep) - start.timestamp() - 300.0
+    except Exception:
+        return None
+
+
 def _fill_verdict(row, intent, s, eng, by_base, ctx):
     """The per-fill hatch verdict for one _side_parity dict: {parity_band_c (dollars a
     share, despite the name), parity_ok, outside_minute_range, orb_breakout_gap_design}.
-    parity_ok / outside_minute_range are None when that side cannot be judged. Never raises."""
+    parity_ok / outside_minute_range are None when that side cannot be judged. A LATE ORB
+    entry (ORB_LATE_ENTRY_S) also carries late_order_s. Never raises."""
     out = {"parity_band_c": None, "parity_ok": None, "outside_minute_range": None,
            "orb_breakout_gap_design": False, "hatch_worse": None}
     try:
@@ -15544,6 +15567,11 @@ def _fill_verdict(row, intent, s, eng, by_base, ctx):
                 if lg == leg and abs(ep - send_ep) <= 60 and (best is None or abs(ep - send_ep) < best[0]):
                     best = (abs(ep - send_ep), ac)
             after = best[1] if best else None
+        late_s = _orb_entry_late_s(tid, send_ep) if leg == "ORB" and intent == "OPEN" else None
+        late = late_s is not None and late_s > ORB_LATE_ENTRY_S
+        if late:
+            out["late_order_s"] = int(round(late_s))
+            after = None    # the on-time band: one that grows with the delay excuses the delay
         band = parity_band_ps(after)
         out["parity_band_c"] = _r4(band)
         mstart = int(send_ep // 60 * 60) if send_ep is not None else None
@@ -15559,7 +15587,7 @@ def _fill_verdict(row, intent, s, eng, by_base, ctx):
             gap = float(s.get("slp") or 0.0) + float(s.get("unx") or 0.0)
         elif fill is not None and bt is not None:
             gap = fill - bt
-        if (leg == "ORB" and intent == "OPEN" and bt is not None and prev is not None
+        if (leg == "ORB" and intent == "OPEN" and not late and bt is not None and prev is not None
                 and abs(bt - prev[3]) >= 0.01):
             # the backtest bought the breakout LEVEL, not the signal bar's close (the
             # close of the minute before the send) -- measure against the send minute's open
@@ -15767,6 +15795,8 @@ def _broker_trade_parity(row, by_base, engine_px=None, log=print, verdict_ctx=No
             note = ("FLAGGED, the resting order filled where the backtest did not exit -- "
                     if all(s.get("why") == "diverged" for s in odd) else
                     "FLAGGED, a Webull fill does not fit the tape -- ") + note
+        if en.get("late_order_s") is not None:
+            note = f"LATE ORDER, sent {en['late_order_s']} s after its bar closed -- " + note
         if hv["top"].get("fill_parity_off_tape"):
             note = ("OFF TAPE, a Webull fill outside its own minute's high/low (a paper "
                     "fill artefact): booked at the minute close, not judged, no flag -- "
