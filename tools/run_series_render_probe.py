@@ -265,7 +265,7 @@ def _usd(v, sg=False):
 
 # the runs of the page's void list (RUN_VOID): look-ahead (TTIBS close fills, ORB volume filter), #163, the seven TTM runs of 12-24,
 # (the five ENGU-Q runs of 12-27 were run again on 12-29 and are no longer void)
-VOID_RUNS = [161, 163, 164, 165, 167, 168, 169, 170, 174, 201, 205, 206, 207, 208, 209, 352, 353, 364, 368, 369, 428, 455]
+VOID_RUNS = [161, 163, 164, 165, 167, 168, 169, 170, 174, 201, 205, 206, 207, 208, 209, 352, 353, 364, 368, 369]
 
 
 def check(data, ser, serw):

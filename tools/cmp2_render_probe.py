@@ -5714,7 +5714,7 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         },{L:L,T:T,W:W,hNz:hNz,hEq:hEq,fullCold:fullCold,fullWf:fullWf,tabFullWf:tabFullWf,lbWfAnywhere:lbWfAnywhere,errAcc:errAcc.slice(0,3)});
       })();
 
-      // -- n3 (lead's real-data hunt 2026-10-07, fixes F1-F8 + the ELWA watch-row caveat). VOID: the TTM lane voided #369 / #428 / #455 (a structural stop that
+      // -- n3 (lead's real-data hunt 2026-10-07, fixes F1-F8 + the ELWA watch-row caveat). VOID: #205 / #206 (a look-ahead; until 29 December 2026 this used #428 / #455, repaired since) and #369 (a structural stop that
       //    booked impossible exits when the open gapped past it). A VOID run counts as MISSING on every ranking: on the RUNBOARD it is the LAST column (hand-
       //    pinned or not), never wears the crown, never takes a green best mark, carries a VOID tag whose hover is the reason and a muted header; on the
       //    LEADERBOARD it is never a family's top pick, and is listed with the tag. PRE-FIX TTM: a run (or a book with a TTMSQZ_3_0_ES30SS leg) run before the
@@ -5754,25 +5754,25 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         function rocRow(){var tr=null;[].forEach.call(d.querySelectorAll('#rb-mtx-box table tr'),function(t){if(tr)return;var c=t.children;if(c.length&&c[0].querySelector('[data-rbroc]'))tr=t;});return tr;}
         function numOf(v){return (v==null)?null:parseFloat(String(v).replace(/[^0-9.-]/g,''));}
 
-        // ---- (a) RUNBOARD, LB stage: #428 has the best MAR by far and two normal runs trail it ----
-        var V428=lbRun('428','ZN3VOID428_1_0.py',9000,100,true,'2026-09-20 09:00'),NA=lbRun(N(691001),'ZN3NA_1_0.py',4000,400,true),NB=lbRun(N(691002),'ZN3NB_1_0.py',2000,400,false);
-        V428.strategy='TTMSQZ_3_0_ES30SSOF2.py';   // a structural-stop TTM file run before the fix - but VOID, so it must NOT also read PRE-FIX TTM
-        var wcA=wcOf([V428,NA,NB]);
-        calls.push(doRender({c2Screen:'cmp',c2View:'board',c2Src:'pick',c2Stage:'lb',cmpIds:[V428.id,NA.id,NB.id]},wcA));chk('a-cmp2');
-        var aIds=hdrIds(),a428=hdr('428'),aNA=hdr(NA.id);
-        var aMarV=cell('MAR','428'),aMarN=cell('MAR',NA.id),aTotV=cell('TOTAL','428'),aTotN=cell('TOTAL',NA.id);
-        var aVoidTag=a428?a428.querySelector('[data-rbvoid="428"]'):null;
-        var aMuted=!!(a428&&a428.querySelector('span[style*="opacity:.55"]'));
-        calls.push(doRender({c2Screen:'cmp',c2View:'board',c2Src:'pick',c2Stage:'lb',cmpIds:[V428.id,NA.id,NB.id],rbAdd:['428']},wcA));chk('a-pinned');
-        var aPinIds=hdrIds(),aPinCrown=hdr(NA.id)&&(hdr(NA.id).textContent||'').indexOf(CR)>=0,aPin428Crown=hdr('428')&&(hdr('428').textContent||'').indexOf(CR)>=0;
-        calls.push(doRender({cmpMode:'board',rbSample:'lb',rbRank:'mar',cmpIds:[V428.id,NA.id,NB.id]},wcA,'cmp'));chk('a-tab');
-        var aTabIds=hdrIds(),aTabVoid=!!(hdr('428')&&hdr('428').querySelector('[data-rbvoid="428"]')),aTabCrown=hdr(NA.id)&&(hdr(NA.id).textContent||'').indexOf(CR)>=0;
-        var aTabGreen=greenIn(cell('MAR','428'));
+        // ---- (a) RUNBOARD, LB stage: #205 has the best MAR by far and two normal runs trail it ----
+        var V205=lbRun('205','ZN3VOID205_1_0.py',9000,100,true,'2026-09-20 09:00'),NA=lbRun(N(691001),'ZN3NA_1_0.py',4000,400,true),NB=lbRun(N(691002),'ZN3NB_1_0.py',2000,400,false);
+        V205.strategy='TTMSQZ_3_0_ES30SSOF2.py';   // a structural-stop TTM file run before the fix - but VOID, so it must NOT also read PRE-FIX TTM
+        var wcA=wcOf([V205,NA,NB]);
+        calls.push(doRender({c2Screen:'cmp',c2View:'board',c2Src:'pick',c2Stage:'lb',cmpIds:[V205.id,NA.id,NB.id]},wcA));chk('a-cmp2');
+        var aIds=hdrIds(),a205=hdr('205'),aNA=hdr(NA.id);
+        var aMarV=cell('MAR','205'),aMarN=cell('MAR',NA.id),aTotV=cell('TOTAL','205'),aTotN=cell('TOTAL',NA.id);
+        var aVoidTag=a205?a205.querySelector('[data-rbvoid="205"]'):null;
+        var aMuted=!!(a205&&a205.querySelector('span[style*="opacity:.55"]'));
+        calls.push(doRender({c2Screen:'cmp',c2View:'board',c2Src:'pick',c2Stage:'lb',cmpIds:[V205.id,NA.id,NB.id],rbAdd:['205']},wcA));chk('a-pinned');
+        var aPinIds=hdrIds(),aPinCrown=hdr(NA.id)&&(hdr(NA.id).textContent||'').indexOf(CR)>=0,aPin205Crown=hdr('205')&&(hdr('205').textContent||'').indexOf(CR)>=0;
+        calls.push(doRender({cmpMode:'board',rbSample:'lb',rbRank:'mar',cmpIds:[V205.id,NA.id,NB.id]},wcA,'cmp'));chk('a-tab');
+        var aTabIds=hdrIds(),aTabVoid=!!(hdr('205')&&hdr('205').querySelector('[data-rbvoid="205"]')),aTabCrown=hdr(NA.id)&&(hdr(NA.id).textContent||'').indexOf(CR)>=0;
+        var aTabGreen=greenIn(cell('MAR','205'));
 
-        // ---- (b) LEADERBOARD, the TTM family: #455 (VOID) has the best score, #458 is the fixed re-run ----
-        var T455=lbRun('455','TTMSQZ_3_0_ES30SSOF2.py',9000,100,true,'2026-09-20 09:00'),T458=lbRun('458','TTMSQZ_3_0_ES30SSOF2.py',4000,400,false,'2026-09-28T12:00:00.000Z');
+        // ---- (b) LEADERBOARD, the TTM family: #206 (VOID) has the best score, #458 is the fixed re-run ----
+        var T206=lbRun('206','TTMSQZ_3_0_ES30SSOF2.py',9000,100,true,'2026-09-20 09:00'),T458=lbRun('458','TTMSQZ_3_0_ES30SSOF2.py',4000,400,false,'2026-09-28T12:00:00.000Z');
         var V369=lbRun('369','ZN3ALLVOID_1_0.py',3000,300,false,'2026-09-20 09:00');   // a family of ONE run, and that run is VOID
-        var wcB=wcOf([T455,T458,V369]);
+        var wcB=wcOf([T206,T458,V369]);
         calls.push(doRender({c2Screen:'lead',c2Rank:'rpy',c2Stage:'lb'},wcB));chk('b-lead');
         var famRow=d.querySelector('.c2-row[data-c2fam]'),fk=famRow?decodeURIComponent(famRow.getAttribute('data-c2fam')):null;
         var famWho=famRow?dfxN((famRow.querySelector('.c2-who')||{}).textContent):'';
@@ -5780,9 +5780,9 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         var famRows=[].slice.call(d.querySelectorAll('.c2-row[data-c2fam]')),avRow=famRows.filter(function(r){return dfxN((r.querySelector('.c2-who')||{}).textContent).indexOf('#369')>=0;})[0];
         var avVoid=!!(avRow&&avRow.querySelector('[data-rbvoid="369"]')),avLast=!!avRow&&famRows[famRows.length-1]===avRow;
         calls.push(doRender({c2Screen:'lead',c2Rank:'rpy',c2Stage:'lb'},wcB+"window._c2Open=new Set(["+JSON.stringify(fk)+"]);"));chk('b-lead-open');
-        var r455=d.querySelector('[data-c2run="455"]'),r458=d.querySelector('[data-c2run="458"]');
-        var b455Void=r455?r455.querySelector('[data-rbvoid="455"]'):null,b455Pre=!!(r455&&r455.querySelector('[data-rbprefix]')),b458Void=!!(r458&&r458.querySelector('[data-rbvoid]')),b458Pre=!!(r458&&r458.querySelector('[data-rbprefix]'));
-        // the RUNBOARD's default auto-populate (top run per family) skips #455 the same way
+        var r206=d.querySelector('[data-c2run="206"]'),r458=d.querySelector('[data-c2run="458"]');
+        var b206Void=r206?r206.querySelector('[data-rbvoid="206"]'):null,b206Pre=!!(r206&&r206.querySelector('[data-rbprefix]')),b458Void=!!(r458&&r458.querySelector('[data-rbvoid]')),b458Pre=!!(r458&&r458.querySelector('[data-rbprefix]'));
+        // the RUNBOARD's default auto-populate (top run per family) skips #206 the same way
         calls.push(doRender({c2Screen:'cmp',c2View:'board',c2Src:'pick',c2Stage:'lb'},wcB));chk('b-board');
         var bBoardIds=hdrIds();
 
@@ -5809,7 +5809,7 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         // ---- (d) WATCH with more than 40 watched runs: the cut-off note names the runs past the cap ----
         var W=[],WROWS=[];
         for(var i=0;i<45;i++){var wr=lbRun(N(692000+i),'ZN3W'+i+'_1_0.py',4000-i*50,400,true);wr.famKey='ZN3';wr.famSeq=i+1;W.push(wr);WROWS.push({id:+wr.id,family:'ZN3',lane:'X',verdict:'CANDIDATE'});}
-        var V2=lbRun('428','ZN3VOID428_1_0.py',9000,100,true);V2.famKey='ZN3';V2.famSeq=99;W.push(V2);WROWS.push({id:428,family:'ZN3',lane:'X',verdict:'CANDIDATE'});
+        var V2=lbRun('205','ZN3VOID205_1_0.py',9000,100,true);V2.famKey='ZN3';V2.famSeq=99;W.push(V2);WROWS.push({id:205,family:'ZN3',lane:'X',verdict:'CANDIDATE'});
         calls.push(doRender({c2Screen:'cmp',c2View:'board',c2Src:'pick',c2Stage:'lb',rbFam:'__WATCH__'},wcOf(W)+watchOf(WROWS)));chk('d-watch');
         var dIds=hdrIds(),dTxt=dfxN((d.body&&(d.body.innerText||d.body.textContent))||'');
         var dNoteEl=[].filter.call(d.querySelectorAll('div'),function(x){return /^[+][0-9]+ more watched run/.test(dfxN(x.textContent));})
@@ -5839,9 +5839,9 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         // ---- (g) the watch-row caveat on the run header, both hosts, verbatim ----
         var WHY='Lockbox scored cold (before warm starts) - do not rank on it. "quoted" & <b>bold</b>';
         var rowsG=[{id:+NA.id,family:'ORB',lane:'ORB',verdict:'CANDIDATE',caveat:'cold',caveat_why:WHY,caveat_by:'NOISE',caveat_at:'2026-10-08'},
-                   {id:+NB.id,family:'ORB',lane:'ORB',verdict:'CANDIDATE'},{id:428,family:'TTM',lane:'TTM',verdict:'VOID'}];
+                   {id:+NB.id,family:'ORB',lane:'ORB',verdict:'CANDIDATE'},{id:205,family:'TTM',lane:'TTM',verdict:'VOID'}];
         calls.push(doRender({c2Screen:'cmp',c2View:'board',c2Src:'pick',c2Stage:'lb',rbFam:'__WATCH__'},wcA+watchOf(rowsG)));chk('g-cmp2');
-        var gA=hdr(NA.id)?hdr(NA.id).querySelector('[data-rbcaveat]'):null,gB=hdr(NB.id)?hdr(NB.id).querySelector('[data-rbcaveat]'):null,g428=hdr('428')?hdr('428').querySelector('[data-rbcaveat]'):null;
+        var gA=hdr(NA.id)?hdr(NA.id).querySelector('[data-rbcaveat]'):null,gB=hdr(NB.id)?hdr(NB.id).querySelector('[data-rbcaveat]'):null,g205=hdr('205')?hdr('205').querySelector('[data-rbcaveat]'):null;
         var gInject=!!(hdr(NA.id)&&hdr(NA.id).querySelector('b'));
         var gAny=d.querySelectorAll('[data-rbcaveat]').length;
         calls.push(doRender({c2Screen:'cmp',c2View:'board',c2Src:'pick',c2Stage:'lb',rbFam:'__WATCH__',rbOrient:'h'},wcA+watchOf(rowsG)));chk('g-horiz');
@@ -5852,22 +5852,22 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         dfxCase('n3_rb_void_prefix',calls,{
           'renders OK on every board, the LEADERBOARD, the WATCH views and the research plane':calls.every(function(c){return c==='OK';}),
           'no console errors or uncaught exceptions on any render':errAcc.length===0,
-          'RUNBOARD (LB): #428 has by far the best MAR yet is the LAST column':aIds.length===3&&aIds[2]==='428',
+          'RUNBOARD (LB): #205 has by far the best MAR yet is the LAST column':aIds.length===3&&aIds[2]==='205',
           'the two normal runs lead, best MAR first':aIds[0]===NA.id&&aIds[1]===NB.id,
-          '#428 carries a VOID tag, and its hover is the reason (impossible exits, re-ran as #467)':!!aVoidTag&&aVoidTag.textContent==='VOID'&&(aVoidTag.getAttribute('title')||'').indexOf('impossible exits')>=0&&(aVoidTag.getAttribute('title')||'').indexOf('as #467')>=0,
-          '#428 header is muted (opacity .55)':aMuted,
-          '#428 is not tagged PRE-FIX TTM as well (a VOID run is only VOID)':!!a428&&!a428.querySelector('[data-rbprefix]'),
-          'the crown is on the best real run, not on #428':!!aNA&&(aNA.textContent||'').indexOf(CR)>=0&&!!a428&&(a428.textContent||'').indexOf(CR)<0,
-          '#428 takes no green best mark on MAR or TOTAL, though its figures are the biggest':!!aMarV&&!greenIn(aMarV)&&!!aTotV&&!greenIn(aTotV),
+          '#205 carries a VOID tag, and its hover is the reason (a look-ahead)':!!aVoidTag&&aVoidTag.textContent==='VOID'&&(aVoidTag.getAttribute('title')||'').indexOf('look-ahead')>=0,
+          '#205 header is muted (opacity .55)':aMuted,
+          '#205 is not tagged PRE-FIX TTM as well (a VOID run is only VOID)':!!a205&&!a205.querySelector('[data-rbprefix]'),
+          'the crown is on the best real run, not on #205':!!aNA&&(aNA.textContent||'').indexOf(CR)>=0&&!!a205&&(a205.textContent||'').indexOf(CR)<0,
+          '#205 takes no green best mark on MAR or TOTAL, though its figures are the biggest':!!aMarV&&!greenIn(aMarV)&&!!aTotV&&!greenIn(aTotV),
           'the best real run takes the green best mark on MAR and TOTAL':greenIn(aMarN)&&greenIn(aTotN),
-          'a VOID run you hand-pinned (+ADD) is still the last column and still wears no crown':aPinIds.length===3&&aPinIds[2]==='428'&&aPinCrown&&!aPin428Crown,
-          'the older RUNBOARD tab: #428 last, VOID-tagged, no green best mark, crown on the best real run':aTabIds[2]==='428'&&aTabVoid&&!aTabGreen&&aTabCrown,
-          'LEADERBOARD, TTM family with #455 (best score) and #458: the top pick is #458':famWho.indexOf('crown #458')>=0&&famWho.indexOf('#455')<0&&famWho.indexOf('of 2 runs')>=0,
+          'a VOID run you hand-pinned (+ADD) is still the last column and still wears no crown':aPinIds.length===3&&aPinIds[2]==='205'&&aPinCrown&&!aPin205Crown,
+          'the older RUNBOARD tab: #205 last, VOID-tagged, no green best mark, crown on the best real run':aTabIds[2]==='205'&&aTabVoid&&!aTabGreen&&aTabCrown,
+          'LEADERBOARD, TTM family with #206 (best score) and #458: the top pick is #458':famWho.indexOf('crown #458')>=0&&famWho.indexOf('#206')<0&&famWho.indexOf('of 2 runs')>=0,
           'the family row itself is not VOID-tagged':!famRowVoid,
           'a family whose every run is VOID shows that run with the VOID tag, and sinks to the last row':avVoid&&avLast,
-          '#455 is still listed in the family, tagged VOID with the reason on hover':!!b455Void&&(b455Void.getAttribute('title')||'').indexOf('re-ran on the fixed file as #458')>=0,
-          '#455 is not also PRE-FIX TTM, and #458 (a fixed re-run) carries neither tag':!b455Pre&&!b458Void&&!b458Pre,
-          'the RUNBOARD default (one top run per family) shows #458 and skips #455':bBoardIds.indexOf('458')>=0&&bBoardIds.indexOf('455')<0,
+          '#206 is still listed in the family, tagged VOID with the reason on hover':!!b206Void&&(b206Void.getAttribute('title')||'').indexOf('look-ahead')>=0,
+          '#206 is not also PRE-FIX TTM, and #458 (a fixed re-run) carries neither tag':!b206Pre&&!b458Void&&!b458Pre,
+          'the RUNBOARD default (one top run per family) shows #458 and skips #206':bBoardIds.indexOf('458')>=0&&bBoardIds.indexOf('206')<0,
           'RUNBOARD with three books: all three are columns':cIds.indexOf(BP.id)>=0&&cIds.indexOf(BA.id)>=0&&cIds.indexOf(BN.id)>=0,
           'PRE-FIX TTM sinks: the pre-fix book has the best figures yet sits after both fixed books, and only the VOID book is after it':cIds.length===4&&cIds[2]===BP.id&&cIds[3]==='209',
           'the pre-fix book wears no crown and takes no green best mark; the crown is on column 1 and a fixed book takes the mark':!cCrownBP&&cCrown0&&cIds[0]!==BP.id&&!cGreenBP&&cGreenFixed,
@@ -5878,9 +5878,9 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
           'LEADERBOARD: the pre-fix book row carries PRE-FIX TTM, the 09-28 book and the ES30N book do not':!!lBP&&!lBA&&!lBN,
           'LEADERBOARD: the BOOKS top pick is a fixed book, not the pre-fix one with the best figures (the row carries no PRE-FIX tag)':!lBooksPre&&lBooksWho.indexOf('#'+BP.id)<0&&(lBooksWho.indexOf('#'+BA.id)>=0||lBooksWho.indexOf('#'+BN.id)>=0),
           'RSIDIV #163 is VOID on the LEADERBOARD, with the audited reason on hover (leveraged buy-and-hold)':!!l163&&l163.textContent==='VOID'&&l163Tip.indexOf('leveraged buy-and-hold')>=0&&l163Tip.indexOf('not a bug')>=0,
-          'WATCH with 46 watched runs: the board stops at the 40-column cap, #428 not among them':dIds.length===40&&dIds.indexOf('428')<0,
+          'WATCH with 46 watched runs: the board stops at the 40-column cap, #205 not among them':dIds.length===40&&dIds.indexOf('205')<0,
           'the cut-off note says "more watched run" and names the runs by number':dNote.indexOf('+6 more watched runs past the 40-column limit:')>=0&&dNote.indexOf('#'+N(692044))>=0,
-          'the note gives the family-run alias, and marks the VOID run VOID':dNote.indexOf('#428 AV1 ZN3-99 VOID')>=0&&dNote.indexOf('#'+N(692044)+' AV1 ZN3-45')>=0,
+          'the note gives the family-run alias, and marks the VOID run VOID':dNote.indexOf('#205 AV1 ZN3-99 VOID')>=0&&dNote.indexOf('#'+N(692044)+' AV1 ZN3-45')>=0,
           'the note has no doubled "the" and no strategy labels':dNote.indexOf('the the')<0&&dTxt.indexOf('the the')<0&&dNote.indexOf('below the')<0&&dNote.indexOf('famil')<0,
           'research plane, FULL stage: an engine dot is drawn':eFull.has&&eFull.y!=null,
           'its ROC equals the same run on the WF stage (walk-forward figure, same stretch as the research rows)':eFull.y!=null&&eWf.y!=null&&Math.abs(eFull.y-eWf.y)<0.051&&eWfRocCell!=null&&Math.abs(eWf.y-eWfRocCell)<0.051,
@@ -5891,10 +5891,10 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
           'CAVEAT: the watched run with a caveat shows CAVEAT: cold on its header':!!gA&&gA.textContent==='CAVEAT: cold'&&gA.getAttribute('data-rbcaveat')===NA.id,
           'its hover is caveat_why VERBATIM plus who and when':!!gA&&gA.getAttribute('title')===WHY+' - marked by NOISE on 2026-10-08',
           'the caveat text is escaped (no <b> element appeared in the header)':!gInject,
-          'a watched run without a caveat, and the VOID one, show no CAVEAT tag':!gB&&!g428&&gAny===1,
+          'a watched run without a caveat, and the VOID one, show no CAVEAT tag':!gB&&!g205&&gAny===1,
           'the caveat shows in the sideways table too':gH>=1,
           'the older RUNBOARD tab shows the caveat on that run and not on the other':!!gT&&gT.textContent==='CAVEAT: cold'&&!gTB
-        },{aIds:aIds,aPinIds:aPinIds,aTabIds:aTabIds,aMuted:aMuted,famWho:famWho,fk:fk,b455:!!b455Void,bBoardIds:bBoardIds,cIds:cIds.length,cBP:!!cBP,cBA:!!cBA,cBN:!!cBN,
+        },{aIds:aIds,aPinIds:aPinIds,aTabIds:aTabIds,aMuted:aMuted,famWho:famWho,fk:fk,b206:!!b206Void,bBoardIds:bBoardIds,cIds:cIds.length,cBP:!!cBP,cBA:!!cBA,cBN:!!cBN,
           lBP:!!lBP,lBA:!!lBA,lBN:!!lBN,lBooksPre:lBooksPre,dN:dIds.length,dNote:dNote.slice(0,330),eFull:eFull.y,eIs:eIs.y,eWf:eWf.y,eWfRocCell:eWfRocCell,eFullRocCell:eFullRocCell,
           gAny:gAny,gH:gH,gTitle:gA?(gA.getAttribute('title')||'').slice(0,120):null,errAcc:errAcc.slice(0,3)});
       })();
