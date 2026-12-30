@@ -128,7 +128,7 @@ def ctl(p,k):
         if cap in('WHEN','MONTH','RANGE') and not R<=R0:flag(w+' | shows rows that ALL TIME does not have: %d, first %s'%(len(R-R0),sorted(R-R0)[:3]))
         if cap in('ORDER','SPLIT BY RUN','COLUMNS','COMPARE ON','DATE') and D!=D0:flag(w+' | moves dots: %d before, %d after'%(len(D0),len(D)))
         if cap=='WHEN' and o['id'].startswith('data-rewhen=m:') and R:
-            x=s.e("""m=>{const M=X.raw(),B=[];X.tables().forEach(t=>X.keys(t).forEach(k=>{const e=M.get(k),d=e&&String(X.val('date',e)||'');if(d&&d.slice(0,7)!==m&&(e.r._rec||e.r._run!=null||!(e.r.runs||[]).length))B.push(k+' '+d);}));return B;}""",o['id'].split('m:')[1])
+            x=s.e("""m=>{const M=X.raw(),B=[];X.tables().forEach(t=>X.keys(t).forEach(k=>{const e=M.get(k),d=e&&String(X.val('date',e)||'');if(d&&d.slice(0,7)!==m)B.push(k+' '+d);}));return B;}""",o['id'].split('m:')[1])
             if x:flag(w+' | %d rows of another month, first %s'%(len(x),x[:3]))
         s.reset();b=s.e("()=>X.count()");R1=set(b['rowKeys']);D1=set(b['dots'])
         if R1!=R0 or D1!=D0:   # name the click that did it, then go on from the new start
