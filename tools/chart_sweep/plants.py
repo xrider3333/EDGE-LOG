@@ -49,7 +49,7 @@ PLANTS={
  'arrow text switch dead':(dict(only=['cond2']),r'execLbl',[H('mcSetVal','(k,v)',"if(k==='execLbl')return;")]),
  'countdown a minute off':(dict(only=['live']),r'bar end',[W('mcBarEnd','(P,t)','P,t',"return @+60")]),
  '1s chart without limit':(dict(only=['oneS']),r'max 3600',[("const MC_1S_MAX=3600;","const MC_1S_MAX=36000;")]),
- '1s bars off the file':(dict(only=['real1']),r'differ from the file',[W('mcDraw','(P,keep)','P,keep',"@;if(P.tf==='1s')(P.bars||[]).slice(-50).forEach(b=>{if(!b._pl){b._pl=1;b.close+=0.25;}})")]),
+ '1s bars off the file':(dict(only=['oneS']),r'differ from the file',[W('mcDraw','(P,keep)','P,keep',"@;if(P.tf==='1s')(P.bars||[]).slice(-50).forEach(b=>{if(!b._pl){b._pl=1;b.close+=0.25;}})")]),
  'hidden chart moved':(dict(only=['hid']),r'came back as',[("mcRange(P,q.from+k,q.to+k,{n:q.n,from:q.from,to:q.to});","mcRange(P,q.from+k-40,q.to+k-40);")]),
  'redraw after closing':(dict(only=['late']),r'then close',[W('mcInd','(k,menu)','k,menu',"setTimeout(()=>{MC.P[MC.act].chart.timeScale();},40);return @")]),
  'old lines while loading':(dict(only=['loadc']),r'old lines',[("P.cs.__dh=P.vs.__dh=P.vw.__dh=null;mcWipe(P);","P.cs.__dh=P.vs.__dh=P.vw.__dh=null;")]),

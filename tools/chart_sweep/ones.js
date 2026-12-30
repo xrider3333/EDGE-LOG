@@ -45,6 +45,9 @@ T.oneS=async function(cfg){const E=T.E;cfg=cfg||{};const o={bad:[],skip:[],n:0};
   for(const sym of ['NQ','MES']){
     let r=await go(sym,'10s',day+' 10:15');ck(r!=='STUCK'&&P().tf==='10s','B '+sym+' 10s');
     r=await tf('1s',60000);const B=P().bars||[];ck(r!=='STUCK'&&P().tf==='1s'&&B.length>10000&&!P().err,'1s with a file: no bars');
+    // every bar on the chart is the file's own (the live capture has the same test in speed.js; the desktop holds only the stand-in file)
+    {const g={},iso=x=>new Date(x*1000).toISOString().slice(0,19).replace('T',' ');((await window._runCmd('get_bars',{instrument:sym,timeframe:'1s',session:'eth',entry_time:day+' 12:00',exit_time:null,pad_sessions:0},60000)).bars||[]).forEach(b=>{g[b.t]=b;});
+      const e=(b,x,y)=>Math.abs(x-(b.ba||0)-y)<1e-6,off=B.filter(b=>{const f=g[iso(b.time)];return !(f&&e(b,b.open,f.o)&&e(b,b.high,f.h)&&e(b,b.low,f.l)&&e(b,b.close,f.c)&&+f.v===+b.volume);}).length;ck(!off,'1s with a file: '+off+' of '+B.length+' bars differ from the file');}
     if(B.length>100){const d0=new Date(B[0].time*1000).toISOString().slice(0,10),d1=new Date(B[B.length-1].time*1000).toISOString().slice(0,10);ck(d0===day&&d1===day,'1s: more than the one day loaded ('+d0+'..'+d1+')');
       let mn=1e9;for(let k=1;k<Math.min(B.length,3000);k++)mn=Math.min(mn,B[k].time-B[k-1].time);ck(mn===1,'1s: bars '+mn+' s apart');
       ck(near(mid(),day+' 10:15',25),'1s: the view left 10:15 of the 10s chart');

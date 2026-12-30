@@ -28,10 +28,12 @@ class W(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*x):pass
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),W);threading.Thread(target=srv.serve_forever,daemon=True).start()
 from tabs_common import HOSTS,SIGN
+ASK=[]   # what the page asked the store for
 def route(q):
     u=q.request.url
     if any(h in u for h in HOSTS):return q.abort()
     if u.startswith(STORE):
+        ASK.append(u)
         if q.request.method not in('GET','OPTIONS') and '/v1/cmd/get_' not in u:return q.abort()
         if u.endswith('/v1/whoami'):
             z=q.fetch();j=z.json();j['local']=sorted(j.get('pulled') or {});return q.fulfill(response=z,json=j)
@@ -55,6 +57,8 @@ class S:
         pg.add_script_tag(path=H+'/tabs.js')
         if a.plant:pg.evaluate("()=>{"+PLANT[a.plant]+"}")
         s.go();n=-1;t=time.time()
+        if VIEW in('nt','webull'):   # the paper trades must be there: without them the page has no list (30 December: heads read while they were still loading)
+            pg.wait_for_function("v=>v==='nt'?window._paperLoaded&&!window._paperLoading:window._qqqExecLoaded&&!window._qqqExecLoading",arg=VIEW,timeout=75000);t=time.time()
         while time.time()-t<20:   # until no more rows arrive
             pg.wait_for_timeout(900);m=pg.evaluate("()=>(document.body.innerText||'').length")
             if m==n:break
@@ -76,7 +80,7 @@ def click(s,k):
     for i,nm in enumerate(mine):
         if left()<25:OUT['info']['not reached']=mine[i:];break
         if i and i%12==0:s.boot()
-        x=s.e("n=>V.click(n)",nm)
+        q0=len(ASK);x=s.e("n=>V.click(n)",nm)
         if x is None:
             s.boot();x=s.e("n=>V.click(n)",nm)
             if x is None:gone.append(nm);continue
@@ -88,6 +92,7 @@ def click(s,k):
         if not x['still'] and x['quiet']:flag(w+' | the page does not come to rest')
         if x['stop']>1500:flag(w+' | the page stood still for %d ms'%x['stop'])
         loud+=not x['quiet']
+        if 'data-qqqrefresh' in nm and any('qqq_exec' in u for u in ASK[q0:]):continue   # a refresh that finds nothing new shows nothing: that it asked is its work
         if not x['changed'] and not x['lit']:   # once more on a new page: a click before it can leave a list without rows (29 December: tick all with nothing to tick)
             s.boot();y=s.e("n=>V.click(n)",nm)
             if y is None or not(y.get('skip') or y['changed'] or y['lit']):flag(w+' | nothing changes')

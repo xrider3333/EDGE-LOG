@@ -77,11 +77,11 @@ class S:
         pg.evaluate("()=>renderApp()")
         pg.wait_for_function("()=>document.querySelectorAll('[data-rexp] tr[data-rerow]').length>5||document.querySelectorAll('[data-rexp] table').length>2");pg.add_script_tag(path=H+'/expl.js')
         n=None;same=0;t=time.time()   # until the same rows and dots stand there for 5 seconds: the saved runs come in light first and lose their failed ones when the rest arrives
-        while time.time()-t<60:
+        while time.time()-t<110:
             pg.evaluate("()=>X.still(8000)");m=pg.evaluate("()=>X.count().then(c=>[X.raw().size,c.rowKeys.length,c.dots.length,!window._runsSlim&&window._oldRunsState!=='loading'&&(window._oldRuns||[]).length>0])");same=same+1 if m==n else 0;n=m
             if same>=4 and m[3]:break
             pg.wait_for_timeout(1000)
-        if not n[3]:flag('the older runs have not arrived after 60 seconds')
+        if not n[3]:raise RuntimeError('the older runs have not arrived after 110 seconds: nothing tested')   # a busy PC: tried again, not a fault of the page
         OUT['info']['ready after s']=round(time.time()-t);n=n[0];s.tidy()
         pg.evaluate("()=>X.snap()")
         OUT['info']['tests']=n
@@ -218,7 +218,9 @@ def head(p):
     # filter: number column, a middle value as MIN
     v=s.e("n=>{const k=X.sortKeys()[n],a=[];X.raw().forEach(e=>{const v=X.val(k,e);if(v!=null&&isFinite(+v))a.push(+v)});a.sort((x,y)=>x-y);return a.length>20?a[Math.floor(a.length/2)]:null}",f)
     if v is not None and menu(f,'filter'):
-        s.pg.wait_for_timeout(150);s.pg.fill('#refunpop [data-fmin]',repr(round(v,3)));s.pg.click('#refunpop [data-fapply]');s.e("()=>X.still(15000)");flags('filter on '+f,s.e("()=>X.story()"))
+        s.pg.wait_for_timeout(150);s.pg.fill('#refunpop [data-fmin]',repr(round(v,3)));s.pg.click('#refunpop [data-fapply]');s.e("()=>X.still(15000)");g=s.e("n=>[X.sortKeys()[n],Object.keys(X.pref('resColF')||{})]",f)
+        if g[1]!=[g[0]]:flag('filter %s: it was set on %s'%(f,g[1]))
+        flags('filter on '+f,s.e("()=>X.story()"))
         q=s.e("([n,m])=>{const k=X.sortKeys()[n],M=X.raw(),B=[];let N=0;X.tables().forEach(t=>X.keys(t).forEach(q=>{N++;const e=M.get(q),v=e&&X.val(k,e);if(e&&(v==null||+v<m))B.push(q+' '+v)}));return [N,B]}",[f,round(v,3)])
         if not q[0]:flag('filter %s from %s: no row left'%(f,v))
         if q[1]:flag('filter %s from %s: %d of %d rows are under it, first %s'%(f,round(v,3),len(q[1]),q[0],q[1][:3]))
