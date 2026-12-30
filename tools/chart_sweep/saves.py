@@ -109,6 +109,14 @@ DR.set=async function(d,o){return send(this,o&&o.merge?'merge':'set',d);};DR.upd
                 star="i=>{const r=(runHistory||[]).find(x=>String(x.id)===i);return r?!!r.starred:null;}";chk('star of a run',g.evaluate(star,rid) is True,'after loading again: %s'%g.evaluate(star,rid));tab(g,'augur','runs')
                 chk('star of a run, drawn','\u2605' in (g.locator('[data-star="%s"]:visible'%rid).first.inner_text()));g.locator('[data-star="%s"]:visible'%rid).first.click();g.wait_for_timeout(1200);g=other(g);chk('star taken off',not g.evaluate(star,rid) and bool('star of a run' in done and 'update runs/'+rid))
             part('star of a run',results)
+            def runnote():   # the note button of a run asks for the text in a question box
+                nonlocal g
+                def press(t):
+                    nonlocal g
+                    g.evaluate("()=>{activeTab='augur';augurSub='runs';augurRunSel='1';renderApp();}");g.wait_for_selector('#det-note');g.wait_for_timeout(700);say['t']=t;g.click('#det-note');g.wait_for_timeout(1200);say['t']='';g=other(g)
+                    return g.evaluate("()=>((runHistory||[]).find(x=>String(x.id)==='1')||{}).note||''")
+                x=press('note of run one');chk('note of a run',x=='note of run one',x);x=press('');chk('note of a run cleared','note of a run' in done and x=='',x)
+            part('note of a run',runnote)
             def missed():
                 nonlocal g
                 tab(g,'home');g.evaluate("()=>{window._hmMissedEdit={type:'LONG',date:'2026-12-15',source:'form'};_hmFoldSet('missed',true);renderApp();}");g.wait_for_timeout(900)
@@ -141,7 +149,7 @@ DR.set=async function(d,o){return send(this,o&&o.merge?'merge':'set',d);};DR.upd
                 chk('theme',g.evaluate("()=>document.documentElement.getAttribute('data-theme')")=='paper');chk('screen of RESULTS',b0=='lead' and g.evaluate("()=>JSON.parse(localStorage.getItem('augurPrefs')||'{}').c2Screen")=='lead',b0)
             part('settings',settings);b.close()
         O['info']=dict(tried=len(done),checks=done,questions=sorted(set(asked)))
-        if len(done)<13 and not O['flags']:flag('only %d of 13 things were tried'%len(done))
+        if len(done)<15 and not O['flags']:flag('only %d of 15 things were tried'%len(done))
         for x in sorted(set(O['errs'])):flag('page error: '+x)
         O['errs']=[];O['state']='DONE';O['ok']=not O['flags']
     except Exception as e:O['why']=repr(e)[:700]
