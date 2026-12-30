@@ -486,11 +486,35 @@ def unwind(ad, e, day, why, log=print):
     rec = send(ad, e, "CLOSE", day, order_type="MARKET", what="UW", qty=filled)
     if rec.get("ok"):
         e.update(unwind="closed", exit_ok=True, exit_reason=rec.get("reason"), exit_rec=rec)
+    elif _no_clear_answer(rec):  # Webull may have done it: a second sale could sell twice
+        e.update(unwind="close unclear", exit_ok=False, exit_reason=rec.get("reason"), exit_rec=rec)
+        log(f"[PICK6 #511] UNWIND close {filled} {e['leg']} {e['sym']}: NO CLEAR ANSWER ({why})")
+        return f"{e['sym']} close sent, no answer from Webull: read again before the exit"
     else:                       # left WITHOUT exit_rec so the exit AND the fallback retry it
         e.update(unwind="close refused", unwind_rec=rec, unwind_close_reason=rec.get("reason"))
     log(f"[PICK6 #511] UNWIND close {filled} {e['leg']} {e['sym']}: "
         f"{'ok' if rec.get('ok') else 'REFUSED ' + str(rec.get('reason'))} ({why})")
     return None if rec.get("ok") else f"{e['sym']} unwind close refused, exit will retry"
+
+
+def _look_unwind(ad, e, log):
+    """prep_at: the close that took an entry back got no answer. Read it at Webull. Filled =
+    done. Dead with nothing filled, or unknown to Webull while the account still holds every
+    share = it never happened, the normal exit goes. Anything else (part filled, working,
+    unreadable) is left to the fallback, which reads, cancels and sends only the rest."""
+    xr = e["exit_rec"]
+    ans = lookup_retry(ad, xr) or {}
+    if ans and not _done(ans) and ans.get("status") != "NOT_FOUND":
+        ans = _cancel_confirm(ad, xr)[1] or {}
+    n = _shares(ans, e["close_qty"]) if _done(ans) else None
+    if n is not None and hasattr(ad, "apply_order_outcome"):
+        ad.apply_order_outcome(xr["_sid"], ans["status"], n)
+    if n is not None and n >= e["close_qty"]:
+        e.update(unwind="closed", exit_ok=True)
+    elif n == 0 or (ans.get("status") == "NOT_FOUND" and _live_qty(ad, e) == e["close_qty"]):
+        e.update(unwind="close refused", unwind_rec=xr, exit_rec=None)
+    log(f"[PICK6 #511] LOOK close {e['leg']} {e['sym']}: {ans.get('status') or 'unreadable'} "
+        f"-> {e['unwind']}")
 
 
 def missing_signal_msg(text):
@@ -632,7 +656,8 @@ def run_day(p=None, now_fn=_et_now, adapter=None, log=print, notify=_notify, sle
             return late_ones()
         handled.update(e["leg"] for e in new)
         why = "; ".join(f"{e['sym']} {e['side']}: {str(e['open_reason'])[:80]}" for e in new)
-        live = [e for e in entries if e["open_ok"] and e.get("unwind") not in ("cancelled", "closed")]
+        live = [e for e in entries if e["open_ok"]
+                and e.get("unwind") not in ("cancelled", "closed", "close unclear")]
         dark = [e["sym"] for e in entries if e.get("open_unknown")]
         if len(refused) > 1:
             targets, action = live, "flattened the whole basket"
@@ -946,6 +971,10 @@ def _close_out(ad, entries, day, cfg, wait, notify, log, now_fn=_et_now):
     wait(_at(day, t["prep_at"]))
 
     def prep(e):
+        if e.get("unwind") == "close unclear":
+            _look_unwind(ad, e, log)
+            if not _exit_due(e):
+                return
         if e.get("open_unknown") or e.get("open_lost"):       # the last look at an unclear entry
             _look_unknown(ad, e, log, last=True)
             if e.get("open_unknown"):
@@ -956,7 +985,8 @@ def _close_out(ad, entries, day, cfg, wait, notify, log, now_fn=_et_now):
         e["_prep_ok"] = _read_close_qty(ad, e)
         if e.get("close_qty"):
             e["exit_order"] = _build_exit(e, day)
-    _pool_each(prep, [e for e in entries if _exit_due(e) or e.get("open_unknown") or e.get("open_lost")])
+    _pool_each(prep, [e for e in entries if _exit_due(e) or e.get("open_unknown") or e.get("open_lost")
+                      or e.get("unwind") == "close unclear"])
     _warm(ad)
 
     wait(_at(day, t["exit_at"]))
