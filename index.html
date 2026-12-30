@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='101.39';
+const VERSION='101.40';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -2069,6 +2069,9 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
 .tb-paperwarn-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
 .tb-paperwarn .tbdot-chips{margin-left:0}
 @media (max-width:700px){.tb-paperwarn-t{display:none}}
+/* BOX SILENT once (board 453): the words in the line on a wide page, the chip under the figures on a phone (its line has no words) */
+.tb-paperwarn [data-qbfresh="silent"]{display:none!important}
+@media (min-width:701px){#qb-hero-chips [data-qbfresh="silent"]{display:none!important}}
 .lgv-keelx{margin-left:4px;color:var(--text5);font-size:8px;letter-spacing:.2px}
 /* board 183 round 2 (owner 11-25) item 6: the warnings are one small row in the tab header; the
    hero block stays in the page for screen readers (and the board probe) but draws nothing. */
@@ -3214,6 +3217,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+  {v:'101.38',date:'2026-12-30',notes:['WEBULL PAPER: BOX SILENT shows only after a fresh read proved it, and once instead of twice; an old copy on this page reads checking and is read again by itself','WEBULL PAPER: the fills chip leaves out ORB entries at the breakout level, a known difference to the backtest']},
   {v:'101.38',date:'2026-12-30',notes:['EXPLORE: the hover of P&L says in plain words what is real and what is a test: real fills at Webull or NinjaTrader, the same strategy on our saved prices, and the difference taken apart by days.','EXPLORE: MIN TRADES takes rows with fewer trades out of the table too, not only off the scatter. The number left out stands under the table; runs on a ledger or in a book always stay.','EXPLORE: P&L shows an amount for 34 more failed or archived runs, worked out from their futures result.']},
 {v:'101.37',date:'2026-12-30',notes:['NT8 PAPER: the LAT column is gone again, it could only show dashes there; WEBULL PAPER keeps it']},
 {v:'101.36',date:'2026-12-30',notes:['EXPLORE table: one P&L column instead of RPLY and LEDG. A blue dot = what the ledger really made, no dot = what the strategy makes on the prices of the same days. The hover gives both. (board 425)','EXPLORE table: it slides on past its last column, with the bar, with shift and the wheel, and by pulling the rows sideways with the mouse.']},
@@ -8786,7 +8790,9 @@ function _elCovers(coll){return !!(window._elLocal&&!_elL.down&&_elL.colls&&_elL
 function _elDec(v){if(v&&typeof v==='object'){if(Array.isArray(v))return v.map(_elDec);if(v.__fs__){if(v.__fs__==='ts'){const d=new Date(v.v);return isNaN(d)?v.v:firebase.firestore.Timestamp.fromDate(d);}if(v.__fs__==='num')return Number(v.v);return v.v;}const o={};for(const k in v)o[k]=_elDec(v[k]);return o;}return v;}
 function _elPlainVal(v){if(v===null||typeof v==='string'||typeof v==='number'||typeof v==='boolean')return true;return Array.isArray(v)&&v.every(x=>x===null||typeof x==='string'||typeof x==='number'||typeof x==='boolean');}
 function _elUrl(rel){return rel.split('/').map(encodeURIComponent).join('/');}
-function _elDocFetch(rel){return fetch(EL_LOCAL+'/v1/doc/'+_elUrl(rel),{cache:'no-store'}).then(r=>{if(r.status===404)return null;if(!r.ok)throw new Error('local '+r.status);return r.json().then(j=>j.data||{});});}
+// (board 453) every read of the PC store has a time limit: one read that never answered held its listener ('busy') for good
+function _elSig(ms){try{return AbortSignal.timeout(ms);}catch(e){return undefined;}}
+function _elDocFetch(rel){return fetch(EL_LOCAL+'/v1/doc/'+_elUrl(rel),{cache:'no-store',signal:_elSig(20000)}).then(r=>{if(r.status===404)return null;if(!r.ok)throw new Error('local '+r.status);return r.json().then(j=>j.data||{});});}
 function _elQFetch(q){let u='/v1/coll/'+_elUrl(q.coll)+'?fs=1';if(q.where.length)u+='&where='+encodeURIComponent(JSON.stringify(q.where));if(q.order)u+='&order_by='+encodeURIComponent(q.order)+(q.desc?'&desc=1':'');if(q.limit!=null)u+='&limit='+q.limit;
   // the same query already being read, asked since the last change the page heard of, answers this one too (same rows)
   const fl=_elL.qin||(_elL.qin={}),hit=fl[u];let pr;
@@ -8854,7 +8860,7 @@ function _elDownChk(){if(!_elL.down||_elL.downChk)return;_elL.downChk=1;setTimeo
 function _elPollStart(){if(_elL.polling)return;_elL.polling=true;
   (function loop(){
     if(!window._elLocal||_elL.down||!_elL.subs.size){_elL.polling=false;return;}
-    fetch(EL_LOCAL+'/v1/changes?since='+_elL.seq+'&wait=20',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('poll');return r.json();}).then(j=>{
+    fetch(EL_LOCAL+'/v1/changes?since='+_elL.seq+'&wait=20',{cache:'no-store',signal:_elSig(35000)}).then(r=>{if(!r.ok)throw new Error('poll');return r.json();}).then(j=>{
       _elL.pollFail=0;const ch=j.changes||[];if((j.seq|0)>_elL.seq)_elL.seq=j.seq|0;
       if(ch.length){const docs={},colls={};ch.forEach(c=>{docs[c.path]=1;colls[c.path.slice(0,c.path.lastIndexOf('/'))]=1;});
         _elL.subs.forEach(e=>{if(e.mode==='local'&&(e.doc?docs[e.rel]:colls[e.coll]))(e.doc?_elSubPull(e):_elSubKick(e));});}
@@ -12204,6 +12210,73 @@ function qbShadowBlock(QE){
       out=Object.assign({},S,{trades:S.trades.concat(old).sort((a,b)=>String(a.entry_time)<String(b.entry_time)?1:-1),capped:left,joined:old.length,liveCut:cut,histAsOf:String(H.as_of||'').slice(0,10)});}}
   window._qbShJoin={S:S,H:H,out:out};return out;
 }
+// ── IS THE BOX SILENT, OR IS THIS PAGE'S COPY OLD (board 453, owner 12-30) ── one place takes every copy of the status doc. An answer of the
+//    PC store (metadata.elLocal) is a read, a browser-cache copy is not; an older store copy never replaces a newer one. True = not a read.
+function qbExecTake(d){
+  const M=(d&&d.metadata)||{},v=d.exists?d.data():null,cur=window._qqqExec;
+  const a=String((v&&v.updated_at)||''),b=String((cur&&cur.updated_at)||'');
+  if(!(M.elLocal&&v&&cur&&a&&b&&a<b)){window._qqqExec=v;window._qqqExecMissing=!d.exists;if(a!==b)window._qbChkErr=0;}
+  return !!(M.fromCache&&!M.elLocal);
+}
+// a copy older than 45 s in the session (or stale by the board's own rule) is read again: the PC store first, then the server itself, at most
+// once a minute (every 5 min outside the session). Only a server read that brings back an old doc proves the box silent (_qbProof); a failed
+// one means this page cannot read. any = also away from the board (right after its one read there).
+function qbExecWatch(any){
+  try{
+    const u=auth&&auth.currentUser&&auth.currentUser.uid;
+    if(!db||!u||document.visibilityState!=='visible'||window._qbWatchBusy||(!any&&!(activeTab==='augur'&&augurSub==='qqqpaper')))return;
+    const need=()=>{const QE=window._qqqExec;if(!QE)return null;const F=qbFreshness(QE);return F.ok&&(F.raw||(F.inSession&&F.ageS>45))?F:null;};
+    let F=need();if(!F)return;
+    const was=String(window._qqqExec.updated_at||''),ref=db.collection('users').doc(u).collection('meta').doc('qqq_exec');
+    const lim=p=>Promise.race([p,new Promise((ok,no)=>setTimeout(()=>no(new Error('no answer in 15 s')),15000))]);
+    const read=d=>{if(!qbExecTake(d)){window._qqqExecFetchedAt=Date.now();window._qbCheckedMs=qbNowMs();}};
+    const store=!!window._elLocal&&Date.now()-(window._qbStoreAt||0)>=12000,srv=()=>Date.now()-(window._qbSrvAt||0)>=(F.inSession?60000:300000);
+    if(!store&&!srv())return;
+    window._qbWatchBusy=true;if(store)window._qbStoreAt=Date.now();
+    (store?lim(ref.get()).then(read).catch(()=>{}):Promise.resolve()).then(()=>{
+      F=need();if(!F||!srv())return;
+      window._qbSrvAt=Date.now();
+      return lim(ref.get({source:'server'})).then(d=>{read(d);window._qbChkErr=0;
+        const Q=window._qqqExec,G=Q?qbFreshness(Q):null;if(G&&G.raw)window._qbProof={at:Date.now(),doc:String(Q.updated_at||'')};},
+        ()=>{window._qbChkErr=Date.now();});
+    }).catch(()=>{}).then(()=>{window._qbWatchBusy=false;qbTopChipRefresh();
+      const Q=window._qqqExec;if(Q&&(String(Q.updated_at||'')!==was||qbFreshKey(qbFreshness(Q))!==window._qbFreshDrawnKey))_qqqExecLiveRender();});
+  }catch(e){window._qbWatchBusy=false;}
+}
+if(!window._qbWatchTimer)window._qbWatchTimer=setInterval(()=>qbExecWatch(),5000);
+// the last server read brought back this very copy, already too old. On the board that proof lasts until the next read is due; elsewhere the chip
+// speaks of the moment it checked. A page with no way to read (nobody signed in) judges the copy it was given.
+function qbSilentProven(QE,F){
+  try{if(!db||!auth||!auth.currentUser)return true;}catch(e){return true;}
+  const P=window._qbProof;if(!P||P.doc!==String(QE.updated_at||''))return false;
+  return !(activeTab==='augur'&&augurSub==='qqqpaper')||Date.now()-P.at<(F.inSession?100000:340000);
+}
+// ── FILLS: the box marks a side whose gap is ORB's breakout level (12th field of the packed side) as a known difference and never judges it, but
+//    its running average still counted it. The page works that average out again without those sides, over the same last trades; with fewer
+//    trades on the page than the box used, the box's own figure stays.
+function qbParityOwn(QE){
+  const P=QE&&QE.broker_parity;if(!P||!P.legs)return P||null;
+  if(window._qbParOwn&&window._qbParOwn.QE===QE)return window._qbParOwn.out;
+  let out=P;
+  try{
+    const N=Number(P.roll_n)||20,tol=Number(P.tol_roll_ps)||0.05,only=['limit','level','late','nodac','open'],nm=v=>v===''||v==null?null:Number(v);
+    const side=s=>{if(typeof s==='string'){const q=s.split('|');return {fs:q[2],edge:nm(q[3]),slp:nm(q[5]),unx:nm(q[6]),why:q[7]||'',orb:q[11]==='1'};}
+      return s?{fs:s.fs==='suspect'?'s':'o',edge:nm(s.edge),slp:nm(s.slp),unx:nm(s.unx),why:s.why||'',orb:!!s.orb_breakout_gap_design}:{edge:null};};
+    const ts=t=>String(t.exit_ts||t.entry_ts||'');
+    const comp=(QE.trades_all||[]).filter(t=>t&&t.fp&&t.fp.exec_ps!=null&&t.broker_parity_ok!=null&&String(t.signal_source||'').trim().toLowerCase()!=='ninjatrader')
+      .sort((a,b)=>ts(a)<ts(b)?-1:ts(a)>ts(b)?1:0);
+    const roll=(L,rows)=>{const w=rows.slice(-N);if(!L||w.length!==Number(L.n))return L;
+      const s=[];w.forEach(t=>s.push(side(t.fp.en),side(t.fp.ex)));
+      const slip=s.filter(x=>x.edge!==null&&x.fs!=='s'&&x.why!=='suspect'&&!(Math.abs(x.unx||0)>=0.00005)&&only.indexOf(x.why)<0),k=slip.filter(x=>!x.orb);
+      if(k.length===slip.length)return L;
+      const avg=k.length?k.reduce((a,x)=>a+(x.slp||0),0)/k.length:null;
+      return Object.assign({},L,{avg_exec_ps:avg,fills:k.length,flag:avg!==null&&avg< -tol-1e-9});};
+    const legs={};Object.keys(P.legs).forEach(k=>{legs[k]=roll(P.legs[k],comp.filter(t=>t.leg===k));});
+    const board=roll(P.board,comp);
+    out=Object.assign({},P,{legs:legs,board:board,board_flag:!!(board&&board.flag)||Object.keys(legs).some(k=>legs[k]&&legs[k].flag)});
+  }catch(e){out=P;}
+  window._qbParOwn={QE:QE,out:out};return out;
+}
 function loadQqqExec(uidArg,force){
   if(!force&&window._qqqExecLoaded)return;
   if(window._qqqExecLoading)return;
@@ -12213,12 +12286,12 @@ function loadQqqExec(uidArg,force){
   window._qqqExecLoading=true;window._qqqExecErr=null;
   db.collection('users').doc(u).collection('meta').doc('qqq_exec').get().then(d=>{
     // a copy served from this browser's cache (offline) is not a check of the box
-    const fc=!!(d&&d.metadata&&d.metadata.fromCache);
-    window._qqqExec=d.exists?d.data():null;window._qqqExecMissing=!d.exists;
+    const fc=qbExecTake(d);
     if(typeof qbNotePubFails==='function')qbNotePubFails(window._qqqExec,fc);
     window._qqqExecLoaded=true;window._qqqExecLoading=false;
     if(!fc){window._qqqExecFetchedAt=Date.now();window._qbCheckedMs=qbNowMs();}
     if(typeof qbTopChipRefresh==='function')qbTopChipRefresh(); // the top bar chip on any tab
+    qbExecWatch(true);
     if(activeTab==='augur'&&augurSub==='qqqpaper')_landSoon();
   }).catch(e=>{
     window._qqqExecErr=String((e&&e.message)||e);window._qqqExecLoading=false;window._qqqExecLoaded=true;
@@ -12270,6 +12343,7 @@ function qbOnPageShown(){
     // Windows hides and shows a window each time other windows cover and uncover it
     const onBoard=activeTab==='augur'&&augurSub==='qqqpaper';
     if(document.visibilityState==='visible'&&!window._qqqExecLoading&&Date.now()-(window._qqqExecTriedAt||0)>(onBoard?30000:300000))loadQqqExec(null,true);
+    qbExecWatch();
   }catch(e){}
 }
 // ── QQQ EXEC LIVE LISTENER (2026-09-25, owner: "whyd doesnt it show live pnl") -- while the
@@ -13273,8 +13347,7 @@ function _qqqExecEnsureLive(){
       },function(e){ try{ console.warn('pc_load listener:',e&&e.message); }catch(_){} });
       try{_booksEnsureLive(u);}catch(e){}
       window._qqqExecUnsub=db.collection('users').doc(u).collection('meta').doc('qqq_exec').onSnapshot(function(d){
-        const fc=!!(d&&d.metadata&&d.metadata.fromCache);
-        window._qqqExec=d.exists?d.data():null;window._qqqExecMissing=!d.exists;
+        const fc=qbExecTake(d);
         // the first snapshot can be this browser's cached copy: never a starting count for UPDATES FAILING
         if(typeof qbNotePubFails==='function')qbNotePubFails(window._qqqExec,fc);
         window._qqqExecLoaded=true;window._qqqExecLoading=false;
@@ -13475,6 +13548,9 @@ function qbFreshness(QE,nowMs){
     r.stale=nowMs>=lc+900e3?t<lc:t<lc-90e3;
     if(!r.stale&&r.ageS>Math.max(1800,3*cadEff))r.stale=true;
   }
+  // an old copy alone does not prove a silent box (qbExecWatch reads again first): until then it is 'checking', never red
+  r.raw=r.stale;
+  if(r.stale&&!qbCantRead()&&!qbSilentProven(QE,r)){r.stale=false;r.checking=true;}
   r.silentTxt=r.stale?(r.ageS<3600?('BOX SILENT '+Math.max(1,Math.floor(r.ageS/60))+' min'):('BOX SILENT since '+r.sinceTxt)):'';
   const H=QE.health||{};
   r.pubFails=Number(H.publish_fail_today)||0;
@@ -13517,7 +13593,7 @@ function qbFreshness(QE,nowMs){
   r.tickGap=(isFinite(tg)&&tg>60&&gapToday)?Math.round(tg):null;
   return r;
 }
-function qbFreshKey(F){return [qbCantRead()?1:0,F.ok?1:0,F.stale?F.silentTxt:'fresh',F.isToday?1:0,F.pubFailing?1:0,F.pubGap?1:0,F.inSession?1:0,F.tickGap?1:0,
+function qbFreshKey(F){return [qbCantRead()?1:0,F.ok?1:0,F.stale?F.silentTxt:F.checking?'checking':'fresh',F.isToday?1:0,F.pubFailing?1:0,F.pubGap?1:0,F.inSession?1:0,F.tickGap?1:0,
   Object.keys(F.keel||{}).map(k=>k+F.keel[k].behind+(F.keel[k].rebuild||'')).join(',')].join('|');}
 // The page's own read failed (a listener error, a failed .get(), the daily read quota running
 // out) and nothing has been read since: an old copy then says nothing about the box, only about
@@ -13525,6 +13601,7 @@ function qbFreshKey(F){return [qbCantRead()?1:0,F.ok?1:0,F.stale?F.silentTxt:'fr
 function qbCantRead(){
   // this device is offline: the listener just goes quiet (no error), and that is not the box's fault
   try{if(typeof navigator!=='undefined'&&navigator.onLine===false)return true;}catch(e){}
+  if(window._qbChkErr)return true;   // the server read that would prove a silent box failed
   const errAt=Math.max(+window._qqqExecLiveErrorAt||0,window._qqqExecErr?(+window._qqqExecTriedAt||0):0);
   return errAt>0&&!window._qqqExecLive&&!((+window._qqqExecFetchedAt||0)>errAt);
 }
@@ -30958,7 +31035,7 @@ function renderApp(){
   }
   // board 183 round 2 item 6 (owner 11-25): the paper warnings are ONE small row right here, next to
   // REAL / NT8 PAPER / WEBULL PAPER - the dot, its sentence and the red / fills chips, in plain sight.
-  const _pwarn=(()=>{try{const d=window._qbStatusDot;if(!d||!_homeLit)return '';
+  const _pwarn=(window._qbPwarn=()=>{try{const d=window._qbStatusDot;if(!_homeLit)return '';if(!d)return '<span id="tb-paperwarn" style="display:none"></span>';
     const cur=activeTab==='home'?'real':augurSub;if(cur!=='qqqpaper'&&cur!=='paper2')return '';
     return '<span class="tb-paperwarn" id="tb-paperwarn"><span style="color:'+(cur==='paper2'?d.colNt:d.col)+'">&#9679;</span>'
       +'<span class="tb-paperwarn-t">'+d.txt+'</span>'+((cur==='paper2'?d.chipsNt:d.chips)||'')+'</span>';}catch(_e){return '';}})();
@@ -58902,7 +58979,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       // price. QPAR/_trade_parity stay exactly as they were for a row that genuinely
       // mirrors NinjaTrader -- see effParity()/parityChip() below for how a row picks
       // between the two.
-      const QBPAR=QE&&QE.broker_parity?QE.broker_parity:null;
+      const QBPAR=qbParityOwn(QE);
       const QFEED=(QE&&Array.isArray(QE.feed_days))?QE.feed_days:null;
       const QRHIST=(QE&&Array.isArray(QE.ratio_hist))?QE.ratio_hist:null;
       const QRHEALTH=QE&&QE.ratio_health?QE.ratio_health:null;
@@ -59059,8 +59136,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const statusBits=(QF.ok&&QF.stale)
           ?[(mOpen?'open':'closed'),
             (qbNoRead?'<b data-qbfresh-strip="noread" style="color:var(--warn)">THIS PAGE CANNOT READ</b>'
-              :('<b data-qbfresh-strip="silent" style="color:var(--attn-red)">'+QF.silentTxt+'</b>')),
+              :('<b data-qbfresh-strip="silent" title="The box has not updated this page since '+QF.sinceTxt+' New York time. Every number and flag here is from then." style="color:var(--attn-red)">'+QF.silentTxt+'</b>')),
             ('<span title="'+(qbNoRead?'its last copy is from ':'the last update from the box is from ')+QF.sinceTxt+' ('+qbAgoText(QF.ageS)+' ago), so everything here is from then">last '+QF.sinceTxt+' ('+qbAgoText(QF.ageS)+' ago)</span>')].join(' · ')
+          :QF.checking?[(mOpen?'open':'closed'),
+            '<span data-qbfresh-strip="checking" title="this page\u2019s copy is '+qbAgoText(QF.ageS)+' old; it is being read again">checking</span>','last '+QF.sinceTxt+' ('+qbAgoText(QF.ageS)+' ago)'].join(' · ')
           :[(mOpen?'open':'closed'),
             (QE?(QE.feed_stale?'feed stale':'feed OK'):'feed unknown'),
             (QF.ok?('<span title="the box last updated this page’s doc '+qbAgoText(QF.ageS)+' ago">box '+qbAgoText(QF.ageS)+'</span>'):null),
@@ -59122,7 +59201,9 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         try{window._qbStatusDot={txt:statusBits+' &middot; '+chk,
           chips:((red.length||qbFillsChip)?('<span class="tbdot-chips">'+red.join('')+qbFillsChip+'</span>'):''),
           chipsNt:red.length?('<span class="tbdot-chips">'+red.join('')+'</span>'):'',colNt:red.length?'var(--attn-red)':(amb.length?'var(--attn-amber)':'var(--attn-ok)'),
-          col:red.length?'var(--attn-red)':((amb.length||qbFillsChip)?'var(--attn-amber)':'var(--attn-ok)')};}catch(_e){}
+          col:red.length?'var(--attn-red)':QF.checking?'var(--text4)':((amb.length||qbFillsChip)?'var(--attn-amber)':'var(--attn-ok)')};
+          // the top bar is built before the board: without this the line always showed the state of the draw before
+          setTimeout(()=>{try{const el=document.getElementById('tb-paperwarn');if(el&&window._qbPwarn){const h=window._qbPwarn();if(h)el.outerHTML=h;}}catch(_x){}},0);}catch(_e){}
         const more='<div class="qbx-st-more qbx-st-more-open" id="qb-st-more" data-qbstmore>'
           +(amb.length?'<div class="qbx-st-chips">'+amb.join('')+'</div>':'')
           +(ratioWord?'<div class="qbx-st-note" data-qbstratio>'+ratioWord+'</div>':'')
@@ -61478,7 +61559,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +(bRoll?qePill('RUNNING AVG WORSE','var(--attn-red)',true):(bFlagged?qePill(bFlagged+' TRADE'+(bFlagged===1?'':'S')+' FLAGGED','var(--attn-red)',true):qePill('WITHIN LIMITS','var(--attn-ok)',true)))
             +'</div>'
             +'<div style="margin-top:8px;font-size:13px;font-weight:700;color:var(--text)">Last '+(bd.n||0)+' trade'+(bd.n===1?'':'s')+': '+(bd.avg_exec_ps===null||bd.avg_exec_ps===undefined?'no Webull fill with slippage to compare yet':('Webull fills '+qeAvgVsBtP(bd.avg_exec_ps)+' on slippage'))+'</div>'
-            +'<div style="margin-top:4px;font-size:var(--fsxs);color:var(--text3);line-height:1.7">known design gaps (15:59 flatten, limit vs market, stop and target levels) are shown apart'+(bd.med_dsg_ps!==null&&bd.med_dsg_ps!==undefined?(': the typical one (middle of '+(bd.dsg_fills||0)+' fill'+(bd.dsg_fills===1?'':'s')+') was '+qeThanBtP(bd.med_dsg_ps)):'')
+            +'<div style="margin-top:4px;font-size:var(--fsxs);color:var(--text3);line-height:1.7">known design gaps (15:59 flatten, limit vs market, stop and target levels, ORB entries at the breakout level) are shown apart'+(bd.med_dsg_ps!==null&&bd.med_dsg_ps!==undefined?(': the typical one (middle of '+(bd.dsg_fills||0)+' fill'+(bd.dsg_fills===1?'':'s')+') was '+qeThanBtP(bd.med_dsg_ps)):'')
             +'<br>the slippage average leaves out limit entries, stop or target exits, and NOISE before 09-26 or on a bar whose close decision did not run (all design gap)'+(bd.suspect_fills?(' and '+bd.suspect_fills+(bd.suspect_fills===1?' fill that does':' fills that do')+' not fit the tape (marked CHECK FILL)'):'')
             +'<br>flags: a fill'+(QBPAR.round_trip_check?(' (or a trade'+"'"+'s two fills together)'):'')+' more than '+tolT+'&cent; a share worse, or a running average more than '+tolR+'&cent; a share worse over the last '+(QBPAR.roll_n||20)+' trades'
             +(QBPAR.n_both?('<br>P&amp;L where both are known ('+QBPAR.n_both+' trade'+(QBPAR.n_both===1?'':'s')+'): Webull '+qeMoney(QBPAR.webull_usd)+' vs backtest '+qeMoney(QBPAR.backtest_usd)):'')
