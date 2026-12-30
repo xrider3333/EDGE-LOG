@@ -5,8 +5,10 @@ import argparse,http.server,json,os,random,re,sys,threading,time,urllib.request
 H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H);import see
 A=argparse.ArgumentParser();[A.add_argument('--'+a) for a in ('list','part','repo','store','out','plant','see','chrome')];A.add_argument('--seed',type=int,default=1);A.add_argument('--budget',type=int,default=215);a=A.parse_args()
 VIEWS=['ledger','nt','webull','results','lead'];CUT=3;SIZES=[(1366,768),(1920,1080),(2560,1300),(3840,1900)]
-PARTS=['%s_click%d'%(v,i) for v in VIEWS for i in range(CUT)]+[v+'_heads' for v in VIEWS]+[v+'_look' for v in VIEWS]
+PARTS=['%s_click%d'%(v,i) for v in VIEWS for i in range(CUT)]+[v+'_heads' for v in VIEWS]+[v+'_look' for v in VIEWS]+['saves_all']
 if a.list:print(json.dumps(PARTS));sys.exit(0)
+if a.part=='saves_all':
+    import saves;saves.run(a)
 T0=time.time();OUT=dict(part=a.part,seed=a.seed,ok=False,flags=[],info={},errs=[],state='COULD NOT RUN');left=lambda:a.budget-(time.time()-T0);VIEW,KIND=a.part.split('_')
 def flag(s):
     if s not in OUT['flags'] and len(OUT['flags'])<60:OUT['flags'].append(s)
@@ -25,8 +27,7 @@ class W(http.server.SimpleHTTPRequestHandler):
         d=page.encode('utf-8');s.send_response(200);s.send_header('Content-Type','text/html; charset=utf-8');s.send_header('Content-Length',str(len(d)));s.end_headers();s.wfile.write(d)
     def log_message(s,*x):pass
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),W);threading.Thread(target=srv.serve_forever,daemon=True).start()
-HOSTS=('firestore.googleapis','identitytoolkit','securetoken','firebaseinstallations','google-analytics','googletagmanager',':8791')
-SIGN="""u=>{currentUser={uid:u,email:'sweep@local',displayName:'sweep',getIdToken:()=>Promise.reject(new Error('sweep: no token')),isAnonymous:false};try{Object.defineProperty(auth,'currentUser',{get:()=>currentUser,configurable:true});}catch(e){}window._elLocalP=null;subscribeAll(u);}"""
+from tabs_common import HOSTS,SIGN
 def route(q):
     u=q.request.url
     if any(h in u for h in HOSTS):return q.abort()
@@ -94,7 +95,9 @@ def click(s,k):
     OUT['info'].update(tried=done,not_found_again=gone[:20],changing_by_itself=loud)
 def heads(s,k):
     L=s.e("()=>V.heads()");r.shuffle(L);n=0;OUT['info']['heads']=len(L)
-    if not L and VIEW not in('ledger','webull'):flag('no column head to click: nothing was sorted')   # those two have no column head to click
+    if not L:
+        if VIEW in('ledger','webull'):OUT['info']['nothing to sort']='this page has no column head to click'   # not clean, not a fault: said in the report
+        else:flag('no column head to click: nothing was sorted')
     for i,(t,j,nm) in enumerate(L):
         if left()<25:OUT['info']['not reached']=[x[2] for x in L[i:]];break
         w='table %d, head %s'%(t,nm);x=s.e("([i,j,n])=>V.sort(i,j,n)",[t,j,nm]);y=s.e("([i,j,n])=>V.sort(i,j,n)",[t,j,nm]);s.errs(w)

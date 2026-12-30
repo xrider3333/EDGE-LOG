@@ -30,6 +30,8 @@ def summary(d,now=''):
         if not x['ok']:L.append('  FLAG %s: %s %s'%(n,json.dumps(x['flags'],ensure_ascii=False)[:1500],x.get('errs') or x.get('why') or ''))
     for n,x in P:
         if (x.get('info') or {}).get('not reached'):L.append('  not reached in time, %s: %s'%(n,json.dumps(x['info']['not reached'],ensure_ascii=False)[:300]))
+    for n,x in P:
+        if (x.get('info') or {}).get('nothing to sort'):L.append('  nothing to sort, %s: %s (no sorting was tested there)'%(n,x['info']['nothing to sort']))
     if z.get('blind'):L.append('  THE ROUND DOES NOT COUNT, planted faults not seen or not run: '+', '.join(z['blind']))
     L+=['','earlier rounds:']+['  %s v%s %s, %s min %s'%(os.path.basename(q),state(q).get('version'),state(q).get('end'),state(q).get('minutes'),' '.join(state(q).get('flagged') or [])) for q in rounds()[-31:-1][::-1]]
     open(K+'/summary.txt','w',encoding='utf-8').write('\n'.join(L)+'\n');copy(K+'/summary.txt');copy(K+'/log.txt')
@@ -107,9 +109,12 @@ def explore(d,k):
     finally:v.kill()
 def names(d,seen):
     # the names pass (board 386) in pieces of 25 places, once a day; its goal is reached, this only watches that it stays so
-    c=0;F=[];n=0;whole=False
+    c=0;F=[];n=0;whole=False;NP=W+'/names_pack';os.makedirs(NP,exist_ok=True)   # the program of the pack, with a longer wait: on a loaded PC a run opened later than after 2.5 s (29 December, #413)
+    for f in('shared.json','known.txt'):shutil.copyfile(PACK+'/'+f,NP+'/'+f)
+    q=open(PACK+'/names_part.py',encoding='utf-8').read();a='pg.wait_for_timeout(2500)\n            h=pg.evaluate(';assert q.count(a)==1,'names_part.py has changed'
+    open(NP+'/names_part.py','w',encoding='utf-8').write(q.replace(a,'pg.wait_for_timeout(2500)\n            for _ in range(60):\n                if pg.evaluate("()=>/REPORT \\\\d+/.test((document.querySelector(\'#res-head\')||{}).innerText||\'\')"):break\n                pg.wait_for_timeout(250)\n            h=pg.evaluate('))
     while not stop():
-        sf=d+'/_names_set.tmp';rf=d+'/_names_%d.tmp'%c;json.dump({'repo':C,'page':'file:'+C+'/index.html','store_copy':W+'/records.db','store_port':PORT+1,'chrome':CH,'passes':1,'chunk_size':25,'result':rf,'only':None},open(sf,'w'));watch(PY+[PACK+'/names_part.py',sf,'1',str(c)],d,seen,W,290)
+        sf=d+'/_names_set.tmp';rf=d+'/_names_%d.tmp'%c;json.dump({'repo':C,'page':'file:'+C+'/index.html','store_copy':W+'/records.db','store_port':PORT+1,'chrome':CH,'passes':1,'chunk_size':25,'result':rf,'only':None},open(sf,'w'));watch(PY+[NP+'/names_part.py',sf,'1',str(c)],d,seen,W,290)
         x=load(rf) if os.path.exists(rf) else {};
         if x.get('state')!='DONE':break
         F+=x['faults'];n+=x['done'];c+=1
@@ -121,8 +126,8 @@ CH=next((p for p in (os.path.join(os.environ.get(e,''),'Google/Chrome/Applicatio
 def proof(d,k,Q,U):
     # do the checks see anything? A known fault is put into the page (in this browser only); the part must then say something it did not say in this round without it. Once per state of the checks
     import hashlib
-    hs=hashlib.sha256(b''.join(open(C+'/tools/chart_sweep/'+f,'rb').read() for f in(PRG+'.py',PRG+'.js'))).hexdigest()[:12];F=K+'/proof_%s.json'%hs;R=load(F) if os.path.exists(F) else {};lame=[]
-    for plant,q in (dict(dead='ctl0',failed='ctl1',sort='sort0',under='sort0',strip='lay1920',wide='lay1920',figure='fig',dot='dots',slow='fps') if KIND=='explore' else dict(dead='ledger_click0',order='nt_heads',figure='ledger_look')).items():
+    hs=hashlib.sha256(b''.join(open(C+'/tools/chart_sweep/'+f,'rb').read() for f in[PRG+'.py',PRG+'.js']+['saves.py']*(KIND=='tabs'))).hexdigest()[:12];F=K+'/proof_%s.json'%hs;R=load(F) if os.path.exists(F) else {};lame=[]
+    for plant,q in (dict(dead='ctl0',failed='ctl1',sort='sort0',under='sort0',strip='lay1920',wide='lay1920',figure='fig',dot='dots',slow='fps') if KIND=='explore' else dict(dead='ledger_click0',order='nt_heads',figure='ledger_look',lost='saves_all',forget='saves_all')).items():
         if q not in Q or plant in R:continue
         if stop() or not os.path.exists(d+'/'+q+'.json'):lame.append(plant);continue
         o=d+'/_plant_'+plant+'.tmp';rc=watch(PY+[C+'/tools/chart_sweep/'+PRG+'.py','--part',q,'--seed',str(S['seed']*1000+k),'--repo',C,'--store',U,'--out',o,'--plant',plant],d,set(PLACE(d)),W,290)

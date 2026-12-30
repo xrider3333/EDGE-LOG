@@ -79,10 +79,10 @@ T.sweepA=function(cfg){window._S={step:'start',r:{},eth:cfg.eth,tf:cfg.tf};const
     await step('minf',async()=>{if(!T.minFail)await T.load('minfail');const o=await T.minFail();if(o.n<7)o.bad.push('only '+o.n+' checks');return o;});
     await step('late',async()=>{if(!T.lateFrames)await T.load('late');await T.laySweep(['4']);const o=await T.lateFrames();if(o.n<17)o.bad.push('only '+o.n+' checks');await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('hid',async()=>{const o=await T.hiddenBack();if(o.n<12)o.bad.push('only '+o.n+' checks');await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
-    await step('cmp',async()=>{const o=await T.cmpStep();if(o.n<3000)o.bad.push('only '+o.n+' checks');await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
+    await step('cmp',async()=>{const o=await T.cmpStep(cfg.cmpPart);if(!cfg.cmpPart&&o.n<3000)o.bad.push('only '+o.n+' checks');await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('wl',async()=>{const o=await T.wlStep();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('fresh',async()=>{const o=await T.freshStep();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
-    await step('days10',async()=>{const o=await T.daysAll();await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
+    await step('days10',async()=>{const o=await T.daysAll(cfg);await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('slow',async()=>{const o=await T.slowJumps({rounds:1});await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);return o;});
     await step('oneS',async()=>{if(!T.oneS)await T.load('ones');const o=await T.oneS(cfg);try{E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);}catch(e){}return o;});
     await step('real1',async()=>{if(!T.real1s)await T.load('speed');const o=await T.real1s();try{await T.laySweep([cfg.lay||'1']);E('mcAct')(0);await T.go(cfg.sym,cfg.tf,cfg.bar);}catch(e){}return o;});
