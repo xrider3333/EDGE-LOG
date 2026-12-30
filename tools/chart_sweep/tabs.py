@@ -141,4 +141,6 @@ try:
         except Exception as e:OUT['see']=str(e)[:120]
     OUT['state']='DONE';OUT['ok']=not OUT['flags']
 except Exception as e:OUT['why']=repr(e)[:700]
+def bare(o):return re.sub(r'\d[\d.,:/-]*','#',o) if isinstance(o,str) else [bare(x) for x in o] if isinstance(o,(list,tuple)) else {k:bare(v) for k,v in o.items()} if isinstance(o,dict) else o
+if VIEW=='ledger':OUT.update({k:bare(OUT[k]) for k in('flags','errs','info','why') if k in OUT})   # the real account: a flag names the fault and the column, never a figure
 OUT['s']=int(time.time()-T0);OUT['look']=dict(theme=THEME);json.dump(OUT,open(a.out,'w',encoding='utf-8'),ensure_ascii=False,indent=1);print(json.dumps(OUT,ensure_ascii=False,indent=1)[:9000]);sys.stdout.flush();os._exit(0 if OUT['ok'] else 1 if OUT['state']=='DONE' else 2)

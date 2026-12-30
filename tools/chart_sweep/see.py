@@ -6,8 +6,9 @@ import base64,json,os,re,time
 import accts
 PRIVATE=re.compile(r'^(ledger|nt|webull)_|^names')
 JS="""(()=>{const vis=e=>{if(!e.getClientRects().length)return false;const r=e.getBoundingClientRect();return r.width>1&&r.height>1;},one=e=>String(e.innerText||e.textContent||'').replace(/\\s+/g,' ').trim();
-const T=[...document.querySelectorAll('table')].filter(vis).slice(0,12).map(t=>{const R=[...t.rows].filter(vis);return {heads:t.tHead&&t.tHead.rows[0]?[...t.tHead.rows[0].cells].filter(vis).map(c=>c.getAttribute('data-recol')||one(c)):[],rows_in_all:R.length,rows:R.slice(0,150).map(r=>[...r.cells].filter(vis).map(c=>one(c).slice(0,160)))};});
-return JSON.stringify({text:String(document.body.innerText||'').replace(/[ \\t]+/g,' ').replace(/\\n{3,}/g,'\\n\\n').slice(0,120000),tables:T,window:[innerWidth,innerHeight]});})()"""
+const E=document.querySelector('[data-rexp]'),B=E||document.body;/* EXPLORE: its own part only */let own=0;try{const ok=s=>/^RT:(t\\d{1,2}|nt_[a-z]|x20\\d\\d-.*)$/.test(s)||!/^RT:/.test(s);[...document.querySelectorAll('[data-mctrgo]')].forEach(e=>{if(!ok(e.getAttribute('data-mctrgo')))own++;});(window._mcTrRows?window._mcTrRows():[]).forEach(r=>{if(!ok(String(r.no)))own++;});}catch(e){}
+const T=[...B.querySelectorAll('table')].filter(vis).slice(0,12).map(t=>{const R=[...t.rows].filter(vis);return {heads:t.tHead&&t.tHead.rows[0]?[...t.tHead.rows[0].cells].filter(vis).map(c=>c.getAttribute('data-recol')||one(c)):[],rows_in_all:R.length,rows:R.slice(0,150).map(r=>[...r.cells].filter(vis).map(c=>one(c).slice(0,160)))};});
+return JSON.stringify({own,text:String(B.innerText||'').replace(/[ \\t]+/g,' ').replace(/\\n{3,}/g,'\\n\\n').slice(0,120000),tables:T,window:[innerWidth,innerHeight]});})()"""
 REAL=re.compile(r'\bALL ACCOUNTS\b',re.I)   # stands on the page of the real account only
 WORTH=re.compile(r'equity|balance|buying power|account value|net liq|\bcash\b|margin|deposit|withdraw',re.I);NUM=re.compile(r'\d[\d,.]*')
 def money(d):
@@ -26,7 +27,7 @@ def money(d):
     return d
 def save(folder,name,part,version,text,jpg):
     d=json.loads(accts.mask(text));hide=bool(PRIVATE.match(part))
-    if part.startswith('ledger') or (hide and REAL.search(d['text'])):return
+    if part.startswith('ledger') or (hide and REAL.search(d['text'])) or d.pop('own',0):return   # own: a chart that lists trades other than the sweep's made-up ones (t1 to t99, nt_a to nt_z)
     if hide:money(d)
     os.makedirs(folder,exist_ok=True);d.update(part=part,version=version,at=time.strftime('%Y-%m-%d %H:%M:%S'),picture=None if hide else name+'.jpg')
     if not hide:
