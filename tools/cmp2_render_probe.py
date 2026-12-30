@@ -5714,7 +5714,7 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         },{L:L,T:T,W:W,hNz:hNz,hEq:hEq,fullCold:fullCold,fullWf:fullWf,tabFullWf:tabFullWf,lbWfAnywhere:lbWfAnywhere,errAcc:errAcc.slice(0,3)});
       })();
 
-      // -- n3 (lead's real-data hunt 2026-10-07, fixes F1-F8 + the ELWA watch-row caveat). VOID: #205 / #206 (a look-ahead; until 29 December 2026 this used #428 / #455, repaired since) and #369 (a structural stop that
+      // -- n3 (lead's real-data hunt 2026-10-07, fixes F1-F8 + the ELWA watch-row caveat). VOID: #205 / #206 (a look-ahead; until 29 December 2026 this used #428 / #455, repaired since) and #209 (the same look-ahead; until 30 December 2026 this used #369, repaired since; a structural stop that
       //    booked impossible exits when the open gapped past it). A VOID run counts as MISSING on every ranking: on the RUNBOARD it is the LAST column (hand-
       //    pinned or not), never wears the crown, never takes a green best mark, carries a VOID tag whose hover is the reason and a muted header; on the
       //    LEADERBOARD it is never a family's top pick, and is listed with the tag. PRE-FIX TTM: a run (or a book with a TTMSQZ_3_0_ES30SS leg) run before the
@@ -5771,14 +5771,14 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
 
         // ---- (b) LEADERBOARD, the TTM family: #206 (VOID) has the best score, #458 is the fixed re-run ----
         var T206=lbRun('206','TTMSQZ_3_0_ES30SSOF2.py',9000,100,true,'2026-09-20 09:00'),T458=lbRun('458','TTMSQZ_3_0_ES30SSOF2.py',4000,400,false,'2026-09-28T12:00:00.000Z');
-        var V369=lbRun('369','ZN3ALLVOID_1_0.py',3000,300,false,'2026-09-20 09:00');   // a family of ONE run, and that run is VOID
+        var V369=lbRun('209','ZN3ALLVOID_1_0.py',3000,300,false,'2026-09-20 09:00');   // a family of ONE run, and that run is VOID
         var wcB=wcOf([T206,T458,V369]);
         calls.push(doRender({c2Screen:'lead',c2Rank:'rpy',c2Stage:'lb'},wcB));chk('b-lead');
         var famRow=d.querySelector('.c2-row[data-c2fam]'),fk=famRow?decodeURIComponent(famRow.getAttribute('data-c2fam')):null;
         var famWho=famRow?dfxN((famRow.querySelector('.c2-who')||{}).textContent):'';
         var famRowVoid=!!(famRow&&famRow.querySelector('[data-rbvoid]'));
-        var famRows=[].slice.call(d.querySelectorAll('.c2-row[data-c2fam]')),avRow=famRows.filter(function(r){return dfxN((r.querySelector('.c2-who')||{}).textContent).indexOf('#369')>=0;})[0];
-        var avVoid=!!(avRow&&avRow.querySelector('[data-rbvoid="369"]')),avLast=!!avRow&&famRows[famRows.length-1]===avRow;
+        var famRows=[].slice.call(d.querySelectorAll('.c2-row[data-c2fam]')),avRow=famRows.filter(function(r){return dfxN((r.querySelector('.c2-who')||{}).textContent).indexOf('#209')>=0;})[0];
+        var avVoid=!!(avRow&&avRow.querySelector('[data-rbvoid="209"]')),avLast=!!avRow&&famRows[famRows.length-1]===avRow;
         calls.push(doRender({c2Screen:'lead',c2Rank:'rpy',c2Stage:'lb'},wcB+"window._c2Open=new Set(["+JSON.stringify(fk)+"]);"));chk('b-lead-open');
         var r206=d.querySelector('[data-c2run="206"]'),r458=d.querySelector('[data-c2run="458"]');
         var b206Void=r206?r206.querySelector('[data-rbvoid="206"]'):null,b206Pre=!!(r206&&r206.querySelector('[data-rbprefix]')),b458Void=!!(r458&&r458.querySelector('[data-rbvoid]')),b458Pre=!!(r458&&r458.querySelector('[data-rbprefix]'));
