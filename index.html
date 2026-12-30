@@ -3183,7 +3183,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='101.16';
+const VERSION='101.17';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -3203,7 +3203,8 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'101.15',date:'2026-12-29',notes:['EXPLORE, ledger P&L of #382 AV1 KEEL: the hover names the earlier run #304 with its AV1.']},
+const CHANGELOG=[{v:'101.17',date:'2026-12-29',notes:['EXPLORE hovers: every run number carries its AV1 or AV2, in the row text, the reading and the source of a filled figure.']},
+  {v:'101.15',date:'2026-12-29',notes:['EXPLORE, ledger P&L of #382 AV1 KEEL: the hover names the earlier run #304 with its AV1.']},
   {v:'101.11',date:'2026-12-29',notes:['ENGU-Q #148 was run again with real stop fills and repaired prices: its filter makes less money and falls less; the lockbox still holds.','Report, small table: 21 more old runs name their first column Search part.']},
   {v:'101.10',date:'2026-12-29',notes:['ENGU-Q #143, #144, #146, #149 and #152: the small table of the report names its first column Search part, with its own years, and the texts no longer say that the folds were re-tuned.']},
   {v:'101.07',date:'2026-12-29',notes:['BOOKS: all four hand-made rows are marked BEING RUN AGAIN.','BUILDER: the frozen #149 setting is no longer called certified.']},
@@ -49968,11 +49969,11 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           const runs=Array.isArray(rw.runs)?rw.runs:[];
           const w=_reWinOf(st,rw),t=_reTrd(rw),ppt=_rePpt(rw,st);
           const dd=_reNum(rw,'dd'),tot=_reNum(rw,'tot'),pf=_reNum(rw,'pf');
-          let s2='READ: '+String(rw.read||'').toUpperCase()
+          let s2='READ: '+runText(String(rw.read||'').toUpperCase())
             +'\nVerdict: '+(_reToneNm[rw.tone]||rw.tone)+'.'
             +'\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n'
-            +'ROW '+rw.n+' \u00b7 '+rw.name+' \u00b7 '+window.famShow(_reFamOf(st,rw))
-            +'\n'+rw.what
+            +'ROW '+rw.n+' \u00b7 '+runText(rw.name)+' \u00b7 '+window.famShow(_reFamOf(st,rw))
+            +'\n'+runText(rw.what)
             +'\nStudy: '+window.studyName(st.title)+'.'
             +'\n\nTOTAL '+f(tot)+'   DRAWDOWN '+((dd==null)?'not measured':_reExact(Math.abs(dd)))
             // the MAR of the TICKED stretch, the same figure its own column prints: that stretch's
@@ -50033,11 +50034,11 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
         const _tyB=(st,rw,whole)=>{if(!st||!rw||rw.n==null||rw._rec||rw._cfg)return null;_fillTyped();const M=window._tyMap;if(!M||!M.size)return null;
           if(rw._stRun){   // a run of the site: its number is the key, and only one stretch alone or all three (is = everything before the lockbox)
             const e=M.get('run:'+rw.n),k=(whole||_reSegNow().length===3)?'full':(_reSegNow().length===1?_reSegNow()[0]:''),f=(e&&k&&e.trd===(rw.trd==null?null:+rw.trd))?e.s[k]:null;
-            return f?{f:f,k:k,src:'the same test run again ('+e.src+')'}:null;}
+            return f?{f:f,k:k,src:'the same test run again ('+runText(e.src)+')'}:null;}
           const e=M.get(st.key+':'+rw.n);if(!e||!_tyNm(e,rw)||e.trd!==(rw.trd==null?null:+rw.trd))return null;
           const rec=['is','wf','lb'].filter(k=>_reNum(rw,k)!=null),on=['is','wf','lb'].filter(k=>_reSegNow().indexOf(k)>=0),cv=on.filter(k=>rec.indexOf(k)>=0),hasIs=rec.indexOf('is')>=0;
           const k=(whole||(on.length===3&&(hasIs||!rec.length||_reNum(rw,'tot')!=null))||(hasIs&&rec.length>1&&cv.length===rec.length))?'full':(cv.length?cv:on).join(',');
-          const f=e.s[k];return f?{f:f,k:k,src:'the same test run again ('+e.src+')'}:null;};
+          const f=e.s[k];return f?{f:f,k:k,src:'the same test run again ('+runText(e.src)+')'}:null;};
         const _tyG={wr:f=>f.win_rate,sh:f=>f.sharpe,so:f=>f.sortino,evr:f=>f.ev_r,rpy:f=>f.r_per_year,pf:f=>f.pf,dd:f=>f.max_dd_usd,raw:f=>f.net_usd,ppt:f=>f.trades>0?f.net_usd/f.trades:null,
           tpy:f=>f.years>0?f.trades/f.years:null,roc:f=>f.years>0?f.net_usd/f.years/_rocAcct()*100:null,mar:f=>f.max_dd_usd>0?_marAnn(f.net_usd,f.years,f.max_dd_usd):null,
           roc30:f=>{const m=_tyG.mar(f);return m==null?null:m*30000/_rocAcct()*100;}};
@@ -51778,7 +51779,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
                 return '<div style="display:flex;align-items:center;min-width:0">'+mark
                   +'<span data-restrat '+((mx&&_c2Exp)?('data-mixcard="'+_reEsc(mx.h)+'" title="'):('title="'+_reEsc(mx?((_c2Exp&&mx.h.indexOf(mx.t)<0?mx.t+'\n':'')+mx.h):('Strategy family: '+sn+(plain?'.':'. Configuration type: '+fam+'.')))))+'" style="flex:none;white-space:nowrap;color:'+fc+';font-weight:700;cursor:help">'+_reEsc(sh)+'</span> '
                   +((once||plain)?'':'<span data-retype title="'+_reEsc('Configuration type: '+fam+'. Strategy family: '+sh+'.')+'" style="min-width:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:4px;color:'+fc+';opacity:.8;font-size:7px;font-weight:600;cursor:help">'+_reEsc(fam)+'</span>')+'</div>';})(),'left',_reStickyCss('FAMILY',1)+_reStickyBg(bg))
-            +td(_c2Exp?runCell.replace(/title="/,()=>'title="'+_reEsc((rank?'Rank '+rank:'No rank: no figure for this stage')+'\n'+_famText(rw.name)+(rw._cov?'\n'+rw._cov:'')+(rw.read?'\n'+rw.read:'')+_reFlags.map(fl=>'\n\u26a0 '+fl.txt+(fl.k==='note'&&fl.tip?': '+String(fl.tip).replace(/^#[^:]*: /,''):'')).join('')+((showSt&&st.title)?'\nStudy: '+window.studyName(st.title):'')+'\n'+_reReadTip(st,rw))+'\n'):runCell,'left',_reStickyCss('RUN',1)+_reStickyBg(bg))
+            +td(_c2Exp?runCell.replace(/title="/,()=>'title="'+_reEsc((rank?'Rank '+rank:'No rank: no figure for this stage')+'\n'+runText(_famText(rw.name))+(rw._cov?'\n'+rw._cov:'')+(rw.read?'\n'+runText(rw.read):'')+_reFlags.map(fl=>'\n\u26a0 '+fl.txt+(fl.k==='note'&&fl.tip?': '+String(fl.tip).replace(/^#[^:]*: /,''):'')).join('')+((showSt&&st.title)?'\nStudy: '+window.studyName(st.title):'')+'\n'+_reReadTip(st,rw))+'\n'):runCell,'left',_reStickyCss('RUN',1)+_reStickyBg(bg))
             +((_reDateUp&&_reXtra.date)?td('<span style="color:var(--text4);font-size:8px;white-space:nowrap">'+dCell+'</span>','left'):'')
             // the ratio block, in the 1E ALL table order: MAR SHARPE SORTINO PF WIN % EV R
             +td(pddCell)
@@ -52741,7 +52742,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               const _hvF=(M,f)=>{let v=null;try{v=_reXv(st,r,M);}catch(e){v=null;}return (v==null||!isFinite(v))?'\u2014':f(v);};
               const _hvTpy=(()=>{let v=null;try{v=_reTpy(st,r);}catch(e){v=null;}return (v==null||!isFinite(v))?'\u2014':((v>=10)?Math.round(v).toLocaleString():v.toFixed(1));})();
               let tp=_reLblOf(st,r)
-                +'\nREAD: '+String(r.read||(r._rec?'lane record':_reToneNm[r.tone])||'').toUpperCase()
+                +'\nREAD: '+runText(String(r.read||(r._rec?'lane record':_reToneNm[r.tone])||'').toUpperCase())
                 +'\n'+String(_reXNm[_reXAxis]||'across')+' '+((p.x==null)?'not measured':((_reRel&&p.x>=0)?'+':'')+_reVal(p.x,xf)+_reXSuf()+(_reRel?' vs champion':''))   // sweep 6 #1: relative mode = signed differences, said so
                 +'   \u00b7   '+String(_reYNm(items)||'up')+' '+((p.y==null)?'not measured':((_reRel&&p.y>=0)?'+':'')+_reVal(p.y,yf)+_reYSuf()+(_reRel?' vs champion':''))
                 +'\nROC @ $30K DD '+_hvF('roc30',v=>v.toFixed(1)+'%')+'   DD5 '+_hvF('dd5',v=>_reVal(v,'money'))
