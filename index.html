@@ -3032,6 +3032,8 @@ html.rx-fit0 [data-rexp="1"] [data-rescroll]{visibility:hidden}
 [data-rexp] :is(.rx-seg>button.on,.rx-seg>button[aria-pressed=true],.c2-seg>span.on):not(#z):not(#z){background:color-mix(in srgb,var(--text) 12%,transparent)!important;color:var(--text)!important}
 [data-rexp] .rx-lbl:not(#z):not(#z){color:var(--text5)!important}
 [data-rexp] table[data-retbl]>tbody>tr[data-rerow]>td{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* (board 432) a cell whose text fits needs no edge to be cut at (_reFits): 9,000 cut-off boxes were sorted and painted again at every step of the divider and under every P&L line */
+[data-rexp] table[data-retbl]>tbody>tr[data-refits]>td:not([data-recut1]){overflow:visible}
 [data-rexp] [data-rescroll] table th{font:600 9.5px/1.2 var(--lg-sans)!important;color:var(--b2fnt)!important;letter-spacing:.04em!important;text-transform:uppercase;border-bottom:1px solid var(--b2ln)!important}
 [data-rexp] [data-rescroll] table td{border-bottom:1px solid rgba(255,255,255,.05)!important}
 [data-rexp] [data-rescroll] table tbody tr:hover td{background:rgba(255,255,255,.05)!important}
@@ -3181,7 +3183,7 @@ window.addEventListener('error',function(e){
   if(/ResizeObserver loop/.test(String(e&&e.message||'')))return;
   window._loadError(e.error||e.message,window._stages[window._stages.length-1]?.name);
 });
-const VERSION='101.04';
+const VERSION='101.05';
 // Deduped 10s-feed warnings off the newest paper report. Global so the GLOBAL TOP BAR can
 // show it from any tab: a stale/missing tick feed is an infrastructure condition affecting
 // every leg equally, not a PAPER-tab detail, and it used to render as an identical badge on
@@ -68530,7 +68532,21 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             const w=150-(performance.now()-(window._reLastScroll||0));if(w>0){window._reRowT=setTimeout(f,w+10);return;}
             window._reRowOff(k);window._reSetHL(k,true);},90);};
         window._reRowOff=function(keep){if(window._reHLTimer)return;Array.from(window._reHLLit||[]).forEach(function(k){if(k!==keep)window._reSetHL(k,false);});};
-        window._reWireRows=function(root,add){
+        // (board 432) WHICH CELLS FIT. Every cell starts cut off at its edge, as always. Once the table rests, its rows are read in portions: a row that was read is
+        //   marked (data-refits) and only its cells that really are too long (data-recut1) keep the edge. A column that changes its width, or a font that lands,
+        //   takes all marks back in the same frame, before anything is drawn. window._reNoFits=1 turns it off
+        window._reFits=function(){clearTimeout(window._reFitsT);if(window._reNoFits)return;
+          window._reFitsT=setTimeout(function f(){const w=180-(performance.now()-(window._reLastScroll||-1e9));if(w>0||window._reDragging){window._reFitsT=setTimeout(f,Math.max(w,120));return;}
+            const R=document.querySelectorAll('[data-rexp] table[data-retbl]>tbody>tr[data-rerow]:not([data-refits])');if(!R.length)return;
+            const RO=window._reFitsRO||(window._reFitsRO=new ResizeObserver(es=>{let ch=false;es.forEach(e=>{const t=e.target,v=e.contentRect.width;if(t._reFw!=null&&Math.abs(t._reFw-v)>.05)ch=true;t._reFw=v;});if(ch)window._reFitsOff();}));
+            const P=[],tb=new Set();for(let i=0;i<R.length&&P.length<40;i++){const t=R[i];if(!t.offsetParent)continue;tb.add(t.parentNode.parentNode);
+              const cut=[];for(const c of t.cells)if(c.scrollWidth>c.clientWidth||c.scrollHeight>c.clientHeight)cut.push(c);P.push([t,cut]);}
+            tb.forEach(t=>{if(t.tHead&&t.tHead.rows[0])for(const h of t.tHead.rows[0].cells)if(!h._reFo){h._reFo=1;RO.observe(h);}});
+            P.forEach(([t,cut])=>{for(const c of t.querySelectorAll('td[data-recut1]'))c.removeAttribute('data-recut1');cut.forEach(c=>c.setAttribute('data-recut1',''));t.setAttribute('data-refits','');});
+            if(P.length)window._reFitsT=setTimeout(f,30);},220);};
+        window._reFitsOff=function(){document.querySelectorAll('[data-rexp] tr[data-refits]').forEach(t=>t.removeAttribute('data-refits'));window._reFits();};
+        if(!window._reFitsW){window._reFitsW=1;if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>window._reFitsOff());}
+        window._reWireRows=function(root,add){window._reFits();
           if(window._rxColApply){const _t=root.closest?root.closest('table[data-retbl]'):null;window._rxColApply(_t||undefined,_t&&add);}
           (add?add.filter(t=>t.hasAttribute('data-rerow')):root.querySelectorAll('tr[data-rerow]')).forEach(t=>{const k=t.getAttribute('data-rerow');
             if(t.hasAttribute('data-rank-run'))t.onclick=(e)=>{_rankOpenRun(t.dataset.rankRun,e);};   // a kept row gets this redraw's handler
