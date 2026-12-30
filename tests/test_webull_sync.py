@@ -167,3 +167,25 @@ def test_a_failed_long_read_keeps_the_warning(tmp_path, monkeypatch):
 def test_a_part_fill_that_grows_counts_once():
     a, b = dict(OLD, qty=1.0), dict(OLD, qty=3.0)
     assert W._open_positions(W.merge_saved(W.merge_saved({}, [a]), [b]).values()) == {"CNTB": 3.0}
+
+
+def test_half_a_trade_in_the_long_answer_is_no_open_share(tmp_path, monkeypatch):
+    """Webull's long answer left out the sale of XRX (closed the same day): not a drift."""
+    half = _fill("BUY", 50, 3.5, datetime(2026, 7, 30, 9, 31), symbol="XRX", exec_id="half")
+    out, *_ = _sync(tmp_path, monkeypatch, [OLD, half], {"CNTB": 1.0}, [1, 0])
+    assert out == [[], []]
+
+
+def test_the_list_of_the_first_version_is_dropped(tmp_path, monkeypatch):
+    import json
+    bad = {"half": {"dt": "2026-07-30T09:31:00", "symbol": "XRX", "action": "BUY", "qty": 50.0}}
+    (tmp_path / ".webull_sync_state.json").write_text(json.dumps(
+        {"written": {}, "last_run_day": "2026-12-29", "saved_fills": bad, "wide_day": "2026-12-29"}))
+    out, _, state, _ = _sync(tmp_path, monkeypatch, [OLD], {"CNTB": 1.0}, [0])
+    assert out == [[]] and "XRX" not in state.read_text()
+
+
+def test_a_sale_missing_in_our_own_list_still_warns(tmp_path, monkeypatch):
+    buy = _fill("BUY", 5, 3.5, datetime(2026, 12, 29, 9, 31), symbol="ABC", exec_id="b")
+    out, asked, *_ = _sync(tmp_path, monkeypatch, [buy], {}, [0])
+    assert out == [["  [webull] WARNING reconcile drift: ABC Webull 0 vs journal 5"]] and asked == [8]

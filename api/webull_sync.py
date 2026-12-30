@@ -401,7 +401,8 @@ def reconcile(fills, keys, log=print, more=None):
     integrity check: a mismatch means a fill probably failed to sync. Returns a dict for
     meta/webull_sync, or None if positions couldn't be read. `fills` = every fill saved so
     far, not only the last pull (a share held longer than the 7-day pull warned for ever,
-    2026-12-30). `more()`, asked only on a mismatch, returns a fuller list or None."""
+    2026-12-30). `more(held)`, asked only when Webull holds a name the fills do not explain,
+    returns a fuller list or None."""
     brk = fetch_positions(keys, log=log)
     if brk is None:
         return None
@@ -412,8 +413,9 @@ def reconcile(fills, keys, log=print, more=None):
                 for s in sorted(set(brk) | set(jrnl))
                 if abs(brk.get(s, 0.0) - jrnl.get(s, 0.0)) > 1e-4]
     mism = compare(fills)
-    if mism and more:
-        fuller = more()
+    held = {m["symbol"] for m in mism if m["broker"]}
+    if held and more:
+        fuller = more(held)
         if fuller is not None:
             mism = compare(fuller)
     return {"ok": not mism, "flat": not brk, "mismatches": mism,
@@ -667,9 +669,9 @@ def sync_trades(db, uid, keys_path=DEFAULT_KEYS, log=print, force=False):
         except Exception as _e:
             print('[wb-sync] trades index not updated: %s: %s' % (type(_e).__name__, _e))
 
-    saved = merge_saved(state.get("saved_fills"), fills)
+    saved = merge_saved(state.get("seen_fills"), fills)
     wide_day = state.get("wide_day")
-    state = {"written": written, "saved_fills": saved, "wide_day": wide_day, "last_run_day": today, "last_sync": time.time(),
+    state = {"written": written, "seen_fills": saved, "wide_day": wide_day, "last_run_day": today, "last_sync": time.time(),
              "last_run_final": _is_final_time(),
              "total_trades": len(written), "fills": len(fills), "fail_until": 0}
     try:
@@ -686,10 +688,12 @@ def sync_trades(db, uid, keys_path=DEFAULT_KEYS, log=print, force=False):
         log(f"  [webull] balance fetch failed: {type(e).__name__}: {e}")
 
     # reconcile: broker live positions vs the fills-implied positions (independent check).
-    # On a mismatch, at most once a day, the same history request over the longest window
-    # fills the saved list up (first run, or the PC was off longer than the 7-day pull). Those
+    # A name Webull HOLDS that the saved fills do not explain: at most once a day the same
+    # history request over the longest window. Webull answers that with only about 100 orders,
+    # whole fills missing in between (2026-12-30: 8 closed names looked open), so it may explain
+    # a holding and is used for the held names only; it never shows that anything is open. Those
     # older fills go to this check only, never into the journal.
-    def more():
+    def more(held):
         if state["wide_day"] == today:
             return None
         state["wide_day"] = today
@@ -699,8 +703,8 @@ def sync_trades(db, uid, keys_path=DEFAULT_KEYS, log=print, force=False):
         except Exception as e:
             log(f"  [webull] older fills not read: {type(e).__name__}")
             return None
-        state["saved_fills"] = merge_saved({}, wide) | saved
-        return list(state["saved_fills"].values())
+        state["seen_fills"] = merge_saved({}, [f for f in wide if f["symbol"] in held]) | saved
+        return list(state["seen_fills"].values())
 
     recon = reconcile_and_log(list(saved.values()), keys, log=log, more=more)
     if state["wide_day"] != wide_day:
