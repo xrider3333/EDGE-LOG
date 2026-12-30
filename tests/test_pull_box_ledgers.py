@@ -51,6 +51,7 @@ def _all_files(skip=()):
 def _no_shadow_history(monkeypatch):
     """These tests are about the copy; the document and the chat posts have their own tests."""
     monkeypatch.setattr(pb, "_publish_shadow_history", lambda run_dir: None)
+    monkeypatch.setattr(pb, "_publish_order_times", lambda run_dir: None)
 
 
 class Box:

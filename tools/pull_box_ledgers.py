@@ -75,6 +75,8 @@ FILES = [
     "eodrev/exec.log", "eodrev/config.json",
 ]
 SHADOW_LEDGER = "cloud_signal/shadow/signals.csv"
+ORDER_TIME_FILES = ("qqq_exec/trades.csv", "qqq_exec/broker_orders.csv", "webull_orders/state.json",
+                    "cloud_signal/signals.csv")
 DEFAULT_DEST = r"C:\EdgeLog\box_backup"
 LOG_PATH = r"C:\EdgeLog\logs\pull_box_ledgers.log"
 KEEP_DAYS = 60
@@ -310,6 +312,28 @@ def _publish_shadow_history(run_dir):
             _log(f"SHADOW HISTORY: the chats could not be told: {type(e2).__name__}")
 
 
+def _publish_order_times(run_dir):
+    """The real order times per trade of this backup, for the ledger's LAT column
+    (tools/order_times_publish.py). Like the shadow list: one ORDER TIMES line, never an OK/FAIL
+    line, never changes the backup's own result, told to both chats when not written. Never raises."""
+    try:
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        if root not in sys.path:      # the scheduled task runs this file by path
+            sys.path.insert(0, root)
+        from tools import order_times_publish as otp
+        _log(f"ORDER TIMES written: {otp.publish(run_dir)['n']} trades")
+    except Exception as e:
+        why = f"{type(e).__name__}: {str(e)[:200]}"
+        _log(f"ORDER TIMES not written: {why}")
+        try:
+            from tools import chat_inbox
+            for chat in ("MANAGER", "PAPER-WB"):
+                chat_inbox.post(chat, "Ledger LAT column: tonight's order times were not written, the older ones "
+                                f"stay. {why}", "PAPER-WB-BACKUP")
+        except Exception as e2:
+            _log(f"ORDER TIMES: the chats could not be told: {type(e2).__name__}")
+
+
 def _pull(args):
     run_dir = os.path.join(args.dest, _dt.datetime.now().strftime("%Y-%m-%d_%H%M"))
     if args.dry_run:
@@ -350,6 +374,8 @@ def _pull(args):
          + (f"; grew while read (kept): {', '.join(changed)}" if changed else ""))
     if SHADOW_LEDGER in written and "qqq_exec/config.json" in written:
         _publish_shadow_history(run_dir)
+    if all(f in written for f in ORDER_TIME_FILES):
+        _publish_order_times(run_dir)
     return 0 if status == "OK" else 1
 
 
