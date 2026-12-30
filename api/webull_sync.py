@@ -202,6 +202,21 @@ def _extract_orders(payload):
     return flat
 
 
+def _fee_total(v):
+    """Dollars in Webull's `fees` / `commission`: a number, a list of {type, actual_value,
+    receivable_value}, or {actual_commission, receivable_commission} ({} / [] = none). The list
+    was read as 0.00 until 2026-12-30."""
+    if isinstance(v, (list, tuple)):
+        return sum(_fee_total(x) for x in v)
+    if isinstance(v, dict):
+        v = _field(v, "actual_value", "actual_commission", "receivable_value",
+                   "receivable_commission", default=0)
+    try:
+        return abs(float(v or 0))
+    except (TypeError, ValueError):
+        return 0.0
+
+
 def _order_to_fill(o):
     """One FILLED Webull order → a fill dict for FIFO pairing. None if not a fill."""
     status = str(_field(o, "order_status", "status", "orderStatus", default="")).upper()
@@ -226,12 +241,7 @@ def _order_to_fill(o):
     # Real per-fill cost: Webull US stock commission is $0, but sells carry small
     # regulatory fees (SEC/TAF). Both fields ship in the payload — sum them so the
     # journal's fee column is honest (commission is ~always 0, so no double-count).
-    fee = 0.0
-    for fk in ("fees", "commission"):
-        try:
-            fee += abs(float(_field(o, fk, default=0) or 0))
-        except (TypeError, ValueError):
-            pass
+    fee = sum(_fee_total(_field(o, fk, default=0)) for fk in ("fees", "commission"))
     return {
         "exec_id": str(_field(o, "order_id", "orderId", "client_order_id", "clientOrderId",
                               default="")) or None,
@@ -423,8 +433,8 @@ def reconcile(fills, keys, log=print, more=None):
     integrity check: a mismatch means a fill probably failed to sync. Returns a dict for
     meta/webull_sync, or None if positions couldn't be read. `fills` = every fill saved so
     far, not only the last pull (a share held longer than the 7-day pull warned for ever,
-    2026-12-30). `more(held)`, asked only when Webull holds a name the fills do not explain,
-    returns a fuller list. None = the older fills are not known whole: no comparison is made
+    2026-12-30). `more(names)`, asked only when Webull holds a name the fills do not explain
+    or has sold more than they bought, returns a fuller list. None = the older fills are not known whole: no comparison is made
     (None is returned), so an incomplete list never names a share as missing."""
     brk = fetch_positions(keys, log=log)
     if brk is None:
@@ -437,12 +447,17 @@ def reconcile(fills, keys, log=print, more=None):
                 if abs(brk.get(s, 0.0) - jrnl.get(s, 0.0)) > 1e-4]
     mism = compare(fills)
     held = {m["symbol"] for m in mism if m["broker"]}
-    if held and more:
-        fuller = more(held)
+    # a sale without its buy: bought before the list starts, or a fill is missing
+    sold = {m["symbol"] for m in mism if not m["broker"] and m["log"] < 0}
+    if (held or sold) and more:
+        fuller = more(held | sold)
         if fuller is None:
             log("  [webull] fills not complete, no comparison with the holdings")
             return None
-        mism = compare(fuller)
+        full = {m["symbol"]: m for m in compare(fuller)}
+        # the older fills settle a sold name only when they bring it to exactly zero
+        mism = [m for m in ((full.get(m["symbol"]) if m["symbol"] in held
+                             else m if m["symbol"] in full else None) for m in mism) if m]
     return {"ok": not mism, "flat": not brk, "mismatches": mism,
             "positions": brk, "checked_at": time.time()}
 
@@ -659,11 +674,19 @@ def sync_trades(db, uid, keys_path=DEFAULT_KEYS, log=print, force=False):
 
     trades = build_trades(fills)
     written = state.get("written", {}) if isinstance(state, dict) else {}
+    # Trades saved before fees were read (2026-12-30) keep their figures: they are compared
+    # without fees. Fixed once, on the first run of this code, so a later trade still gets a
+    # fee that Webull adds afterwards.
+    no_fee = state.get("no_fee_ids")
+    if no_fee is None:
+        no_fee = sorted(written)
     col = db.collection("users").document(uid).collection("trades")
     added = updated = pending = 0
     batch = db.batch()
     todo = []
     for t in trades:
+        if t["doc_id"] in no_fee:
+            t = dict(t, fees=0.0, pnl=t["grossPnl"])
         h = _trade_hash(t)
         prev = written.get(t["doc_id"])
         if prev == h:
@@ -697,7 +720,7 @@ def sync_trades(db, uid, keys_path=DEFAULT_KEYS, log=print, force=False):
 
     saved = merge_saved(state.get("seen_fills"), fills)
     wide = state.get("wide") or {}        # the last long read: {"day", "whole"}
-    state = {"written": written, "seen_fills": saved, "wide": wide, "last_run_day": today, "last_sync": time.time(),
+    state = {"written": written, "no_fee_ids": no_fee, "seen_fills": saved, "wide": wide, "last_run_day": today, "last_sync": time.time(),
              "last_run_final": _is_final_time(),
              "total_trades": len(written), "fills": len(fills), "fail_until": 0}
     try:
@@ -716,16 +739,16 @@ def sync_trades(db, uid, keys_path=DEFAULT_KEYS, log=print, force=False):
     # reconcile: broker live positions vs the fills-implied positions (independent check).
     # A name Webull HOLDS that the saved fills do not explain: after the close, at most once a
     # day, the same history request over the longest window, in pieces (up to a minute). Used
-    # for the held names only (a sale of something bought before the window is no open share);
+    # for the names asked about only, held or sold without a buy;
     # those older fills go to this check only, never into the journal.
-    def more(held):
+    def more(names):
         if final_now and state["wide"].get("day") != today:
             miss = []
             try:
                 old = fetch_fills(keys, (datetime.now() - timedelta(days=keys["backfill_days"]))
                                   .strftime("%Y-%m-%d"), end, log=log, gaps=miss)
                 state["seen_fills"] = merge_saved(
-                    {}, [f for f in old if f["symbol"] in held]) | saved
+                    {}, [f for f in old if f["symbol"] in names]) | saved
             except Exception as e:
                 log(f"  [webull] older fills not read: {type(e).__name__}")
                 miss.append("not read")

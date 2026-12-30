@@ -169,6 +169,8 @@ def _page(db):
     return calls[-1].args[0].get("recon")
 
 
+import json
+
 import pytest  # noqa: E402
 
 
@@ -271,3 +273,69 @@ def test_a_single_day_that_is_full_is_named_as_a_gap(monkeypatch):
     gaps = []
     W.fetch_fills({}, "2026-12-20", "2026-12-28", log=lambda m: None, gaps=gaps)
     assert gaps == ["2026-12-21 full (100 orders)"]
+
+
+# -- a sale whose buy is older than the 7-day pull ----------------------------------------------
+
+def test_a_sale_after_more_than_a_week_is_settled_by_the_long_read(tmp_path, monkeypatch):
+    sale = _fill("SELL", 1, 3.0, datetime(2026, 12, 30, 15, 0), symbol="CNTB", exec_id="new")
+    out, asked, *_ = _sync(tmp_path, monkeypatch, [OLD, sale], {}, [0, 0])
+    assert out == [[], []] and asked == [8, 181, 8]
+
+
+def test_a_sale_without_any_buy_still_warns(tmp_path, monkeypatch):
+    sale = _fill("SELL", 3, 3.0, datetime(2026, 12, 30, 15, 0), symbol="CNTB", exec_id="new")
+    out, *_ = _sync(tmp_path, monkeypatch, [OLD, sale], {}, [0])
+    assert out == [["  [webull] WARNING reconcile drift: CNTB Webull 0 vs journal -3"]]
+
+
+# -- fees as Webull really sends them (a sale of 4 September 2026, ids and account taken out) ---
+
+def _real_sale(**kw):
+    return dict({"side": "SELL", "status": "FILLED", "symbol": "CDTG", "filled_quantity": "1000",
+                 "filled_price": "1.53", "filled_time": "2026-09-04T14:56:00.000Z",
+                 "instrument_type": "EQUITY", "order_id": "masked", "commission": {},
+                 "fees": [{"type": "SEC_FEE", "actual_value": "0.04", "receivable_value": "0.04"},
+                          {"type": "FINRA_FEE", "actual_value": "0.2", "receivable_value": "0.2"}]}, **kw)
+
+
+@pytest.mark.parametrize("kw,fee", [
+    ({}, 0.24), ({"fees": []}, 0.0), ({"fees": None, "commission": None}, 0.0), ({"fees": "0.05"}, 0.05),
+    ({"commission": {"actual_commission": "1.00", "receivable_commission": "1.00"}}, 1.24),
+    ({"fees": [{"type": "SEC_FEE", "receivable_value": "0.04"}]}, 0.04), ({"fees": ["?"]}, 0.0)])
+def test_fees_are_read_from_webulls_list(kw, fee):
+    assert W._order_to_fill(_real_sale(**kw))["fee"] == fee
+
+
+def test_the_fee_reaches_the_trade():
+    buy = W._order_to_fill(_real_sale(side="BUY", fees=[], order_id="b", filled_time="2026-09-04T14:55:00.000Z"))
+    t, = W.build_trades([buy, W._order_to_fill(_real_sale())])
+    assert (t["grossPnl"], t["fees"], t["pnl"]) == (0.0, 0.24, -0.24)
+
+
+def _day_trip(fee, **kw):
+    d = datetime(2026, 12, 29, 15, 0)
+    return [_fill("BUY", 10, 2.0, d, exec_id="b1", **kw),
+            _fill("SELL", 10, 3.0, d.replace(minute=5), exec_id="s1", fee=fee, **kw)]
+
+
+def _written(db):
+    return [c.args[1] for c in db.batch.return_value.set.call_args_list]
+
+
+def test_a_trade_saved_before_fees_were_read_keeps_its_figures(tmp_path, monkeypatch):
+    old, = W.build_trades(_day_trip(0.0))
+    (tmp_path / ".webull_sync_state.json").write_text(json.dumps(
+        {"written": {old["doc_id"]: W._trade_hash(old)}, "last_run_day": "2026-12-29"}))
+    _, _, state, db = _sync(tmp_path, monkeypatch, _day_trip(0.24), {}, [0, 0])
+    assert not _written(db)
+    assert json.loads(state.read_text())["no_fee_ids"] == [old["doc_id"]]
+
+
+def test_a_new_trade_gets_a_fee_that_webull_adds_later(tmp_path, monkeypatch):
+    (tmp_path / ".webull_sync_state.json").write_text(json.dumps(
+        {"written": {}, "last_run_day": "2026-12-28"}))
+    _, _, _, db = _sync(tmp_path, monkeypatch, _day_trip(0.0), {}, [1])
+    assert [(d["fees"], d["pnl"]) for d in _written(db)] == [(0.0, 10.0)]
+    _, _, _, db = _sync(tmp_path, monkeypatch, _day_trip(0.24), {}, [0])
+    assert [(d["fees"], d["pnl"]) for d in _written(db)] == [(0.24, 9.76)]
