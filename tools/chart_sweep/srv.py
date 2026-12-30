@@ -35,6 +35,8 @@ class H(SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path.split("?")[0] in ("/index.html", "/"):
             h = open(os.path.join(WT, "index.html"), encoding="utf-8", newline="").read()
+            if os.environ.get("CHART_PLANT"):
+                sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import plants; h = plants.put(h, os.environ["CHART_PLANT"])   # a known fault, in this test copy only
             k = "window._mcPickT=k=>mcPick(k);"
             assert k in h
             h = h.replace(k, k + "window._mcEval=s=>eval(s);", 1)

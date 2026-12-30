@@ -30,7 +30,7 @@ def summary(d,now=''):
         if not x['ok']:L.append('  FLAG %s: %s %s'%(n,json.dumps(x['flags'],ensure_ascii=False)[:1500],x.get('errs') or x.get('why') or ''))
     for n,x in P:
         if (x.get('info') or {}).get('not reached'):L.append('  not reached in time, %s: %s'%(n,json.dumps(x['info']['not reached'],ensure_ascii=False)[:300]))
-    if z.get('blind'):L.append('  BLIND CHECKS (planted fault not seen): '+' '.join(z['blind']))
+    if z.get('blind'):L.append('  THE ROUND DOES NOT COUNT, planted faults not seen or not run: '+', '.join(z['blind']))
     L+=['','earlier rounds:']+['  %s v%s %s, %s min %s'%(os.path.basename(q),state(q).get('version'),state(q).get('end'),state(q).get('minutes'),' '.join(state(q).get('flagged') or [])) for q in rounds()[-31:-1][::-1]]
     open(K+'/summary.txt','w',encoding='utf-8').write('\n'.join(L)+'\n');copy(K+'/summary.txt');copy(K+'/log.txt')
 def flags(d,seen):   # a new flag travels at once, with its picture and text
@@ -61,7 +61,21 @@ def charts(d,k):
     T=C+'/_t'
     if not os.path.exists(T):shutil.copytree(C+'/tools/chart_sweep',T);os.makedirs(T+'/raw1s_none',exist_ok=True);import zipfile;zipfile.ZipFile(PACK+'/raw1s.zip').extractall(T)
     shutil.copy2(REPO+'/optimizer_history.db',K+'/registry.db');json.dump(cfg(k),open(d+'/cfg.json','w'));say('%s v%s starts: %s'%(os.path.basename(d),VER,json.dumps(cfg(k))));seen=set()
-    watch(PY+[T+'/round.py','--cfg',d+'/cfg.json','--out',d,'--workers',str(S.get('workers',3)),'--shared',REPO,'--runner',PACK+'/run_limited.py','--stop',W+'/STOP,'+W+'/STOP_charts','--faults',d+'/faults.jsonl','--seed',str(S['seed']*1000+k)]+(['--skip',','.join(S['skip'])] if S.get('skip') else []),d,seen,W);flags(d,seen)
+    watch(PY+[T+'/round.py','--cfg',d+'/cfg.json','--out',d,'--workers',str(S.get('workers',3)),'--shared',REPO,'--runner',PACK+'/run_limited.py','--stop',W+'/STOP,'+W+'/STOP_charts','--faults',d+'/faults.jsonl','--seed',str(S['seed']*1000+k)]+(['--skip',','.join(S['skip'])] if S.get('skip') else []),d,seen,W);flags(d,seen);prove(d,T)
+def prove(d,T):
+    # the same question for CHARTS (order of 29 December, evening): every known fault of plants.py goes into a test copy of the page, the check of its kind must name it. Once per state of the checks
+    import hashlib;sys.path.insert(0,T);import plants
+    hs=hashlib.sha256(b''.join(open(f,'rb').read() for f in sorted(glob.glob(T+'/*.js'))+[T+'/parts.py',T+'/plants.py',T+'/srv.py'])).hexdigest()[:12];F=K+'/proof_%s.json'%hs;R=load(F) if os.path.exists(F) else {};lame=[]
+    for n in plants.PLANTS:
+        if n in R:continue
+        g=d+'/_proof/'+n.replace(' ','_')+'.proof';z={}
+        for go in(1,2):
+            if stop() or not room.wait(stop,say):break
+            watch(PY+[T+'/plants.py','--wt',C,'--shared',REPO,'--out',d+'/_proof','--only',n],d,set(PLACE(d)),W,290);z=load(g) if os.path.exists(g) else {}
+            if z.get('seen') is not None:break
+        if z.get('seen') is None:lame.append(n);say('planted fault "%s": could not run %s'%(n,z.get('why') or z.get('step') or ''));continue
+        R[n]=dict(seen=z['seen'],says=z['says']);json.dump(R,open(F,'w',encoding='utf-8'),ensure_ascii=False,indent=1);say('planted fault "%s": %s'%(n,'SEEN' if z['seen'] else 'NOT SEEN, the check is blind'));copy(F);copy(K+'/log.txt')
+    if lame or any(not x['seen'] for x in R.values()):put(d,blind=[n for n,x in R.items() if not x['seen']]+lame)
 PRG={'explore':'expl','tabs':'tabs'}.get(KIND);PORT=S['port']+(2 if KIND=='tabs' else 0)
 def explore(d,k):
     Q=json.loads(subprocess.run(PY+[C+'/tools/chart_sweep/'+PRG+'.py','--list','1'],capture_output=True,text=True,env=env,creationflags=LOW).stdout);Q=[q for q in Q if q not in(S.get(KIND+'_skip') or [])];NM=KIND=='tabs' and time.time()-(os.path.getmtime(K+'/names_done') if os.path.exists(K+'/names_done') else 0)>20*3600;json.dump([[q,{}] for q in Q+['names']*NM],open(d+'/plan.json','w'));seen=set();say('%s v%s starts: %d parts'%(os.path.basename(d),VER,len(Q)))
@@ -108,8 +122,9 @@ def proof(d,k,Q,U):
     # do the checks see anything? A known fault is put into the page (in this browser only); the part must then say something it did not say in this round without it. Once per state of the checks
     import hashlib
     hs=hashlib.sha256(b''.join(open(C+'/tools/chart_sweep/'+f,'rb').read() for f in(PRG+'.py',PRG+'.js'))).hexdigest()[:12];F=K+'/proof_%s.json'%hs;R=load(F) if os.path.exists(F) else {};lame=[]
-    for plant,q in (dict(dead='ctl0',failed='ctl1',sort='sort0',under='sort0',strip='lay1920',wide='lay1920',figure='fig',dot='dots',slow='fps') if KIND=='explore' else dict(dead='ledger_click0',order='ledger_heads',figure='ledger_look')).items():
-        if q not in Q or plant in R or stop() or not os.path.exists(d+'/'+q+'.json'):continue
+    for plant,q in (dict(dead='ctl0',failed='ctl1',sort='sort0',under='sort0',strip='lay1920',wide='lay1920',figure='fig',dot='dots',slow='fps') if KIND=='explore' else dict(dead='ledger_click0',order='nt_heads',figure='ledger_look')).items():
+        if q not in Q or plant in R:continue
+        if stop() or not os.path.exists(d+'/'+q+'.json'):lame.append(plant);continue
         o=d+'/_plant_'+plant+'.tmp';rc=watch(PY+[C+'/tools/chart_sweep/'+PRG+'.py','--part',q,'--seed',str(S['seed']*1000+k),'--repo',C,'--store',U,'--out',o,'--plant',plant],d,set(PLACE(d)),W,290)
         if rc not in(0,1) or not os.path.exists(o):say('planted fault %s in %s: could not run (%s)'%(plant,q,rc));lame.append(plant);continue
         old=set(load(d+'/'+q+'.json')['flags']);new=[x for x in load(o)['flags'] if x not in old];R[plant]=dict(part=q,seen=bool(new),says=new[:3]);json.dump(R,open(F,'w',encoding='utf-8'),ensure_ascii=False,indent=1)

@@ -89,11 +89,11 @@ T.wlStep0=async function(){const E=T.E,bad=[],rows=[],F=window._runCmd;await T.l
   const chk=async k=>{const M=E('BR_SYMS')[k],q=E('MC').wlq[k];if(!q||q.last==null){bad.push(k+': no price');return;}
     const day=q.t.slice(0,10),B=await ask(M[0],'5m',M[1]?'rth':'eth',5,day);let n=B[B.length-1];if(!n){bad.push(k+': no bars of '+day);return;}
     if(M[2]){const S=await ask(M[0],'10s','eth',0,day),e=S[S.length-1];if(e&&e.t>n.t)n=e;}
-    const ev=!M[1]&&+q.t.slice(11,13)>=18,td=ev?E('addDay')(day,1):day,R=B.filter(b=>{const h=b.t.slice(11,16);return h>='09:30'&&h<'16:00'&&b.t.slice(0,10)<td;});let pv=R[R.length-1];if(M[2]&&pv){const S=(await ask(M[0],'10s','eth',0,pv.t.slice(0,10))).filter(b=>{const h=b.t.slice(11,16);return h>='09:30'&&h<'16:00'&&b.t.slice(0,10)===pv.t.slice(0,10);}),e=S[S.length-1];if(e&&e.t>pv.t)pv=e;}   // the 5m file of a half day can end before the 10s one
+    const ev=!M[1]&&+q.t.slice(11,13)>=18,td=ev?E('addDay')(day,1):day,R=B.filter(b=>{const h=b.t.slice(11,16);return h>='09:30'&&h<'16:00'&&b.t.slice(0,10)<td;});let pv=R[R.length-1];const pv5=pv;if(M[2]&&pv){const S=(await ask(M[0],'10s','eth',0,pv.t.slice(0,10))).filter(b=>{const h=b.t.slice(11,16);return h>='09:30'&&h<'16:00'&&b.t.slice(0,10)===pv.t.slice(0,10);}),e=S[S.length-1];if(e&&e.t>pv.t)pv=e;}   // the 5m file of a half day can end before the 10s one
     // an open 1m chart names the last minute of the same 5m bar (16:59 for 16:55): the same newest price
     const ms=x=>Date.parse(String(x).replace(' ','T').slice(0,16)+':00Z'),in5=ms(q.t)>ms(n.t)&&ms(q.t)<ms(n.t)+3e5&&String(n.t).length<=16;
     if(!(q.t.startsWith(String(n.t).slice(0,16))||in5)||Math.abs(q.last-n.c)>0.011)bad.push(k+': shows '+q.last+' of '+q.t+', file '+n.c+' of '+n.t);
-    if(!pv||Math.abs(q.prev-pv.c)>0.011)bad.push(k+': close before '+q.prev+', file '+(pv?pv.c+' of '+pv.t:'none'));
+    if(!pv||Math.min(Math.abs(q.prev-pv.c),pv5.t.slice(0,10)===pv.t.slice(0,10)?Math.abs(q.prev-pv5.c):9)>0.011)/* the 5m and the 10s file of one day may end a tick apart (ES 28 December: 7481.25 and 7481.50): either is the close */bad.push(k+': close before '+q.prev+', file '+(pv?pv.c+' of '+pv.t:'none'));
     const b=E('MC').ov.querySelector('[data-mcwlsym="'+k+'"]').textContent;if(b.indexOf(q.last.toFixed(2))<0)bad.push(k+': row '+b);rows.push(k+' '+b.replace(k,'')+' '+q.t.slice(5,16)+' before '+q.prev);};
   for(const k of all())await chk(k);
   E('mcSetSym')('ES');await T.wait(300);await T.ready(60000);await T.wait(800);const q=E('MC').wlq.ES,det=E('MC').ov.querySelector('[data-mcrldet]').textContent;

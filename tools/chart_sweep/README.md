@@ -121,3 +121,9 @@ Old code: 16 of 31 wrong.
 
 `T.minFail()` (9 checks): the minute read of a ledger trade fails on a 15m chart (no answer, or a day that is not on file): no best / worst price,
 a line on the chart that says so, and the right figure when it is read again later.
+
+## Known faults on purpose (plants.py, 29 December)
+
+`python -X utf8 plants.py --wt . --shared <price files> --out DIR [--only "name"] [--clean]` (run it from the `_t` copy) writes one known fault into the TEST copy
+of the page and runs one short part, which must name it. The desktop loop does this once for every state of the checks; a fault that is not seen, or could
+not be planted because the page changed at that spot, leaves the round uncounted. A new kind of check needs its plant here.

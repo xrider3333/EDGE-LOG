@@ -24,7 +24,7 @@ def parts(walks=3,seed=0,skip=(),inds=4):
         ('ones',dict(only=['oneS','real1'])),('fast',dict(only=['fast','persist'],keepCheck=1))]
     return [(n,dict(o,only=[k for k in o['only'] if k not in skip])) for n,o in P if any(k not in skip for k in o['only'])]
 PS="""(()=>{const S=window._S||{step:'boot',r:{}},o={},q={},c={};for(const k in S.r){if(/_ms$/.test(k)){o[k.slice(0,-3)]=Math.round(S.r[k]/1000);continue;}const v=S.r[k];
- const b=v&&typeof v==='object'?[].concat(v.bad||[],v.err||[],v.errors||[],v.skip||v.skipped||[],v.fails||[],v.noOutput||[],v.noPaint||[],v.notStored||[]):[];if(b.length)q[k]=b.slice(0,40);
+ const b=v&&typeof v==='object'?[].concat(v.bad||[],v.err||[],v.errors||[],v.skip||v.skipped||[],v.fails||[],v.noOutput||[],v.noPaint||[],v.notStored||[],v.also||[],v.cancel||[],v.defaults||[],v.undo||[]):[];if(b.length)q[k]=b.slice(0,40);
  if(v&&typeof v==='object'){const z={};for(const f in v){if(typeof v[f]==='number')z[f]=v[f];else if(Array.isArray(v[f])&&v[f].length)z['#'+f]=v[f].length;}c[k]=z;}}
  return JSON.stringify({pick:S.pick||null,step:S.step,sec:o,flags:q,cnt:c,errs:window._errs,sum:S.step==='done'?T.sweepSum():null});})()"""
 class Tab:

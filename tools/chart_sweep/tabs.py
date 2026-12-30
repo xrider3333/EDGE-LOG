@@ -87,11 +87,14 @@ def click(s,k):
         if not x['still'] and x['quiet']:flag(w+' | the page does not come to rest')
         if x['stop']>1500:flag(w+' | the page stood still for %d ms'%x['stop'])
         loud+=not x['quiet']
-        if not x['changed'] and not x['lit']:flag(w+' | nothing changes')
+        if not x['changed'] and not x['lit']:   # once more on a new page: a click before it can leave a list without rows (29 December: tick all with nothing to tick)
+            s.boot();y=s.e("n=>V.click(n)",nm)
+            if y is None or not(y.get('skip') or y['changed'] or y['lit']):flag(w+' | nothing changes')
         s.back()
     OUT['info'].update(tried=done,not_found_again=gone[:20],changing_by_itself=loud)
 def heads(s,k):
     L=s.e("()=>V.heads()");r.shuffle(L);n=0;OUT['info']['heads']=len(L)
+    if not L and VIEW not in('ledger','webull'):flag('no column head to click: nothing was sorted')   # those two have no column head to click
     for i,(t,j,nm) in enumerate(L):
         if left()<25:OUT['info']['not reached']=[x[2] for x in L[i:]];break
         w='table %d, head %s'%(t,nm);x=s.e("([i,j,n])=>V.sort(i,j,n)",[t,j,nm]);y=s.e("([i,j,n])=>V.sort(i,j,n)",[t,j,nm]);s.errs(w)
@@ -104,6 +107,7 @@ def heads(s,k):
             if VIEW not in('lead','results') and x['key']==y['key'] and (x.get('words') or x['up'] or x['dn']):flag(w+' | the second click changes nothing')
         s.back()
     OUT['info']['sorted']=n
+    if L and not n:flag('no column could be read after sorting')
 def lead(s):   # LEADERBOARD: as many strategies before and after a visit to EXPLORE, and no dash that denies saved figures (both were wrong on 29 December)
     t=time.time()
     while time.time()-t<40 and s.e("()=>!!window._runsSlim||window._oldRunsState==='loading'||!(window._oldRuns||[]).length"):s.pg.wait_for_timeout(800)
