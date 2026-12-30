@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='101.34';
+const VERSION='101.35';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -2221,6 +2221,7 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
 [data-theme="mono"]{--lgp-m:#a8a8a8;--lgp-i:#ededed;--lgp-t:#d2d2d2;--lgp-f:#8a8a8a;--lgp-b:rgba(44,44,44,.97);--lgp-c:rgba(36,36,36,.95)}
 /* key figures beside every strategy (board 362): one line where they fit, else a second line under the name */
 @media (min-width:1100px) and (max-width:1499px){.lg-frame.lg-lside:has(.lg-kpx-1){--lgf-side:370px!important}.lg-frame.lg-lside:has(.lg-kpx-2){--lgf-side:402px!important}}
+@media (min-width:1300px) and (max-width:1499px){.lg-frame.lg-lside:has(.lg-kpx-3){--lgf-side:446px!important}}
 @media (min-width:1500px){.lg-frame.lg-lside:has(.lg-kpx-1){--lgf-side:356px!important}.lg-frame.lg-lside:has(.lg-kpx-2){--lgf-side:404px!important}.lg-frame.lg-lside:has(.lg-kpx-3){--lgf-side:452px!important}.lg-frame.lg-lside:has(.lg-kpx-4){--lgf-side:500px!important}.lg-frame.lg-lside:has(.lg-kpx-5){--lgf-side:548px!important}.lg-frame.lg-lside:has(.lg-kpx-6){--lgf-side:596px!important}.lg-frame.lg-lside:has(.lg-kpx-7){--lgf-side:644px!important}.lg-frame.lg-lside:has(.lg-kpx-8){--lgf-side:692px!important}.lg-frame.lg-lside:has(.lg-kpx-9){--lgf-side:740px!important}.lg-frame.lg-lside:has(.lg-kpx-10){--lgf-side:788px!important}}
 .lg-kp-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px 7px}
 .lg-kp-bar .lgc-g:not(.lgc-sw){flex-direction:row;align-items:center;gap:6px}.lg-kp-bar .lgc-dd.lgc-dd{width:auto;min-width:42px;gap:6px}.lg-kp-bar .lgc-sw{width:auto}
@@ -3207,7 +3208,9 @@ window._dataFeedWarn=function(){
 //    {v,date,notes:[...]} entry here — short bullets, user-facing. Full history is in git.
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
-const CHANGELOG=[{v:'101.34',date:'2026-12-30',notes:['BOOKS: the hover on PASS is in the CLASSIC layout of a run report too.']},
+const CHANGELOG=[
+{v:'101.35',date:'2026-12-30',notes:['LEDGER: new column LAT in the trades of WEBULL PAPER and NT8 PAPER: seconds from the close of the signal bar to our order leaving, entry / exit, red above 1 second; hover for the times. The strategy list shows the middle value. NT8 PAPER trades send no orders of ours, so they show a dash with the reason']},
+{v:'101.34',date:'2026-12-30',notes:['BOOKS: the hover on PASS is in the CLASSIC layout of a run report too.']},
   {v:'101.33',date:'2026-12-30',notes:['EXPLORE and RESULTS: 63 books hold the figures of their repeat of 30 December, played with today’s program on repaired prices; every setting is unchanged and all 63 stay PASS. 56 study rows and their notes follow. #238 is marked: the setting of its NOISE part is not proven.','BOOKS: the hover on PASS says what it tests, how deep the book fell, and names a part that is weak on its own.','EXPLORE: a dot no longer says never run as a validate run when it was one (#353).']},
   {v:'101.31',date:'2026-12-30',notes:['EXPLORE: the squeeze runs #276 #343 #352 #353 #364 #368 #369 #459 and ORB #118 to #121 hold the figures of their repeat of 30 December, and 31 study rows with them. The VOID marks of the five squeeze runs are gone; #179 and #181 get one. The hover says for 102 older runs what the repeat gave.','EXPLORE, LEDG column: a followed Webull strategy counts all its trades, not only the newest the box sends (board 446). While older ones are missing it shows an orange dot.']},
   
@@ -6290,13 +6293,14 @@ const LEDGER_KP=[
   ['pf','PF','Profit factor','money won divided by money lost; needs '+LEDGER_KPI_MIN.trades+' trades and '+LEDGER_KPI_MIN.losses+' losing ones'],
   ['avg','AVG','Average trade','closed P&L divided by the number of trades; needs '+LEDGER_KPI_MIN.trades+' trades'],
   ['n','TRADES','Trades','closed trades in the chosen range'],
-  ['ago','DAYS','Days since last trade','calendar days since the last trade of the range closed']];
-const LEDGER_KP_DEF=['tot','ret','dd'];
+  ['ago','DAYS','Days since last trade','calendar days since the last trade of the range closed'],
+  ['lat','LAT','Order delay (median)','the middle value, in seconds, of all entry and exit delays: from the close of the signal bar to our order leaving. Only WEBULL PAPER sends orders']];
+const LEDGER_KP_DEF=['tot','ret','dd','lat'];
 const LEDGER_KP_NAME={p2:'NT8 PAPER',qb:'WEBULL PAPER'},LEDGER_KP_SHORT={p2:'NT8',qb:'WB'};
 function ledgerKpPrefs(){let o=null;try{o=JSON.parse(localStorage.getItem('el_lg_kp')||'null');}catch(e){}
   const all=LEDGER_KP.map(d=>d[0]),ok=a=>(Array.isArray(a)?a:[]).filter((k,i,b)=>all.indexOf(k)>=0&&b.indexOf(k)===i);
-  const ord=ok(o&&o.order);all.forEach(k=>{if(ord.indexOf(k)<0)ord.push(k);});
-  const on=(o&&Array.isArray(o.on))?ok(o.on):LEDGER_KP_DEF;return {order:ord,on:ord.filter(k=>on.indexOf(k)>=0)};}
+  const ord=ok(o&&o.order),newLat=ord.indexOf('lat')<0;all.forEach(k=>{if(ord.indexOf(k)<0)ord.push(k);});
+  const on=(o&&Array.isArray(o.on))?ok(o.on).concat(newLat?['lat']:[]):LEDGER_KP_DEF;return {order:ord,on:ord.filter(k=>on.indexOf(k)>=0)};}
 function ledgerKpSave(P){try{localStorage.setItem('el_lg_kp',JSON.stringify({order:P.order,on:P.on}));}catch(e){}}
 function ledgerKpCmpOn(){try{return localStorage.getItem('el_lg_kpcmp')==='1';}catch(e){return false;}}
 // the full amount, to the cent ('+$26,912.34'): the hover of a shortened one
@@ -6343,6 +6347,9 @@ function ledgerKpCalc(k,base){
   o.pf=noT||noP||(n<M.trades?few(n,n===1?'trade':'trades',M.trades):(l<M.losses?few(l,l===1?'losing trade':'losing trades',M.losses):{v:gw/gl,t:(gw/gl).toFixed(2),f:ledgerMoneyFull(gw)+' won, '+ledgerMoneyFull(gl)+' lost'}));
   o.avg=noT||(n<M.trades?few(n,n===1?'trade':'trades',M.trades):(v=>({v:v,t:(Math.abs(v)>=100&&Math.abs(v)<1000)?((v<0?'-':'+')+'$'+Math.round(Math.abs(v))):elMoney(v,{signed:true,compactFrom:1000}),f:ledgerMoneyFull(v,true),c:ledgerCls(v)}))(net/n));
   o.n=noT||{v:n,t:String(n),f:n+' closed trades'};
+  o.lat=!k.lat?no('only calculated or in another ledger, no order times'):(()=>{const a=[],md=q=>{if(!q.length)return null;q=q.slice().sort((x,y)=>x-y);const h=q.length>>1;return q.length%2?q[h]:(q[h-1]+q[h])/2;},en=[],ex=[];
+    k.lat.forEach(L=>{if(L.en.v!=null){en.push(L.en.v);a.push(L.en.v);}if(L.ex.v!=null){ex.push(L.ex.v);a.push(L.ex.v);}});const v=md(a);if(v==null)return no('no order times stored for the trades of this range');const w=(n,q)=>n+' '+(q.length?md(q).toFixed(1)+' s ('+q.length+')':'none');
+    return {v:v,t:lgLatTxt(v)+'s',f:w('entries',en)+', '+w('exits',ex)+', of '+k.lat.length+' trades',c:v>1?'lg-down':''};})();
   o.ago=noT||(d=>{const a=Math.max(0,Math.round((Date.parse(ledgerTodayNY()+'T12:00:00Z')-Date.parse(d+'T12:00:00Z'))/864e5));return {v:a,t:a+'d',f:'last trade closed '+d};})(live.length?live[live.length-1].d:days[days.length-1].d);
   return o;}
 // THE OTHER LEDGER for COMPARE, worked out of the data that ledger itself draws from, as traded (FIXED size), over the same range:
@@ -6396,8 +6403,8 @@ function ledgerKpMatch(k,S){if(!k||!S)return null;const rk={live:0,shadow:1,repl
   return a.concat(b.filter(x=>a.indexOf(x)<0)).sort((x,y)=>rk[x.kind]-rk[y.kind])[0]||null;}
 const LEDGER_KP_KIND={live:'trades there',shadow:'shadow there, no orders',replay:'a replay there, no orders',other:'not counted there',retired:'retired there'};
 // what one list draws: the picked figures, one line or two (small screens, or more figures than fit), and the other ledger's rows
-function ledgerKpCtx(id,kp){if(id!=='p2'&&id!=='qb')return null;const P=ledgerKpPrefs(),cmp=ledgerKpCmpOn(),oth=id==='p2'?'qb':'p2';
-  const N=P.on.filter(k=>k!=='tot').length,beside=N*(cmp?2:1)+((cmp&&P.on.indexOf('tot')>=0)?1:0),W=window.innerWidth||1200,cap=W>=2200?10:(W>=1800?6:(W>=1500?4:(W>=1100?2:Math.floor((W-290)/48))));
+function ledgerKpCtx(id,kp){if(id!=='p2'&&id!=='qb')return null;const P=ledgerKpPrefs(),cmp=ledgerKpCmpOn(),oth=id==='p2'?'qb':'p2';if(id==='p2'||(window.innerWidth||1200)<1300||(cmp&&(window.innerWidth||1200)<1800))['on','order'].forEach(q=>{P[q]=P[q].filter(k=>k!=='lat');});   // NT8 PAPER sends no orders; on a narrow window it would push every strategy onto two lines, there the opened row has it
+  const N=P.on.filter(k=>k!=='tot').length,beside=N*(cmp?2:1)+((cmp&&P.on.indexOf('tot')>=0)?1:0),W=window.innerWidth||1200,cap=W>=2200?10:(W>=1800?6:(W>=1500?4:(W>=1300?3:(W>=1100?2:Math.floor((W-290)/48)))));
   // one line with the other ledger's figure beside each (wide screens), under each, or - with more figures than fit - on lines of their own
   const one=(W>=1500||!cmp)&&beside<=cap,stk=!one&&cmp&&N<=cap,extra=one?beside:N;
   let S=null,why='';if(cmp){if(!kp.fixed)why='COMPARE reads both ledgers as traded: set SIZE to FIXED';else{
@@ -12117,6 +12124,43 @@ function loadQqqPaper(uidArg,force){
 //    the PC runner's own thread, ticking every ~5s during 09:25-16:05 ET Mon-Fri). SHADOW
 //    ONLY — no order is ever sent anywhere; this mirrors NinjaTrader's live NQ fills into
 //    paper QQQ share lots. Same one-shot-not-listener pattern as loadQqqPaper above.
+// LATENCY (owner 12-30): seconds from the close of the signal bar to our order leaving, entry / exit, on every trade row. The PC publishes the order
+// times per trade id in meta/webull_order_times: trades[id].en|ex = {bar, sent, filled, booked, kind}. 'bar' is what the clock starts from: the
+// bar's close, the planned time of an end-of-day sale, the touch of a stop when it is known. An older trade has no 'sent': it is measured to the
+// fill or the booking, in whole seconds, and marked. Nothing is estimated: no time = a dash and the reason.
+function lgLatEnsure(){
+  if(window._lgOtBusy||(window._lgOtAt&&Date.now()-window._lgOtAt<(window._lgOt?1800000:600000)))return;
+  const u=auth&&auth.currentUser&&auth.currentUser.uid;if(!db||!u)return;
+  window._lgOtBusy=true;window._lgOtAt=Date.now();
+  db.collection('users').doc(u).collection('meta').doc('webull_order_times').get().then(d=>{
+    window._lgOtBusy=false;const h=d.exists?d.data():null;if(!h||!h.trades||typeof h.trades!=='object')return;window._lgOt=h;
+    if(activeTab==='augur'&&augurSub==='qqqpaper')_landSoon();
+  }).catch(e=>{window._lgOtBusy=false;console.warn('order times:',e&&e.message);});
+}
+function lgLatSide(x,none,dip){
+  if(!x)return {v:null,why:none};
+  const ms=s=>{const v=s?Date.parse(s):NaN;return isFinite(v)?v:null;},b=ms(x.bar),s=ms(x.sent),f=ms(x.filled),k=ms(x.booked),w=x.kind==='eod'?'planned time':(x.kind==='stop'?'stop touched':'bar closed');
+  const at=v=>{const p=new Date(v).toLocaleTimeString('en-GB',{timeZone:'America/New_York',hour12:false}),m=v%1000;return p+(m?'.'+String(m).padStart(3,'0'):'');};
+  const T=[b!=null?w+' '+at(b):'',s!=null?'order sent '+at(s):'',f!=null?'filled '+at(f):'',(k!=null&&s==null&&f==null)?'booked '+at(k):''].filter(Boolean).join(', ');
+  if(b==null)return {v:null,why:x.why||(x.kind==='stop'?'a stop, and the time the price touched it is not known':(x.kind==='owner'?'closed by the owner, so there is no signal to count from':(dip?'DIP decides at the close of the day before, for the next open, so there is no bar to count from':'the time of the signal is not stored'))),T:T};
+  const e=s!=null?s:(f!=null?f:k);if(e==null)return {v:null,why:x.why||'the time the order left is not stored',T:T};
+  if(e<b)return {v:null,why:'the order was already waiting at Webull before this time',T:T};
+  return {v:s!=null?(s-b)/1000:Math.round((e-b)/1000),sec:s==null,to:s!=null?'':(f!=null?'the fill':'the booking'),T:T};
+}
+function lgLatOf(t){
+  const id=t&&t.trade_id?String(t.trade_id):'',H=window._lgOt,r=H&&id?H.trades[id]:null;
+  const none=!id?'an old trade without a trade id, so no order can be matched to it':(!H?'the order times are not loaded yet':'no order time is stored for this trade'+(H.as_of&&t.exit_ts&&String(t.exit_ts).slice(0,10)>=String(H.as_of).slice(0,10)?' yet, the stored times end on '+_lgDateLbl(String(H.as_of).slice(0,10),true):''));
+  const dip=/^DIP/.test(String((t&&t.leg)||''));return {en:lgLatSide(r&&r.en,none,dip),ex:lgLatSide(r&&r.ex,none,dip)};
+}
+const lgLatTxt=v=>v>=9.95?String(Math.round(v)):v.toFixed(1);
+function lgLatCell(L){
+  const esc=v=>String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  const one=s=>s.v==null?'<span style="color:var(--text5)">\u2013</span>':'<span style="color:var('+(s.v>1?'--attn-red':'--text3')+')">'+(s.sec?s.v+'<sup style="font-size:7px;color:var(--text4)">s</sup>':lgLatTxt(s.v))+'</span>';
+  const tip=(n,s)=>n+': '+(s.v==null?'no value, '+s.why+(s.T?' ('+s.T+')':''):(s.sec?s.v+' s, only to the second, measured to '+s.to:s.v.toFixed(3)+' s')+' ('+s.T+' ET)');
+  return '<span data-lglat="'+(L.en.v==null?'':L.en.v)+'/'+(L.ex.v==null?'':L.ex.v)+'" title="'+esc(tip('Entry',L.en)+'\n'+tip('Exit',L.ex))+'">'+one(L.en)+' / '+one(L.ex)+'</span>';
+}
+const lgLatNone=why=>'<span style="color:var(--text5)" title="'+why+'">\u2013</span>';
+const LG_LAT_TIP='seconds from the close of the signal bar to our order leaving, entry / exit; red = more than 1 second. An end-of-day sale counts from its planned time';
 // THE FULL SHADOW TRADE LIST (board 446, 12-30). The box's doc carries only its newest 300 shadow trades and says how many it left out (capped).
 // The PC publishes every closed one from the nightly box backup in meta/webull_shadow_history, rows of the same shape. qbShadowBlock joins the two by
 // leg + trade id (the box's row wins) and lowers `capped` to what is still missing: 0 = whole. No history, another base size, or more rows than
@@ -60287,6 +60331,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 +ledgerMsRow('Payoff',legS.payoff==null?'--':legS.payoff.toFixed(2)+'x')+ledgerMsRow('Max DD',ledgerMoney(legS.maxDD))
                 +ledgerMsRow('Largest loss',legS.largestLoss>0?ledgerMoney(legS.largestLoss):'--',legS.largestLoss>0?'lg-down':'')+ledgerMsRow('Avg hold',holdTxt)):'')
               +ledgerMsRow('Last trade',legLast?legLast:'--')
+              +(x=>ledgerMsRow('Order delay (median)',x.v==null?'--':'<span title="'+x.f+'">'+x.t+'</span>',x.v==null?'':x.c))(ledgerKpCalc({list:[],tot:null,lat:legRangeRows.filter(t=>!t.book_only).map(lgLatOf)},null).lat)
               // THE COLLAPSED ROW CARRIES ONE NUMBER (owner 2026-11-08, final spec), so the split
               //   behind it lands here as its own labelled facts rather than being lost: what is
               //   realized in the range, what is open now, the lots and shares behind that open
@@ -60308,7 +60353,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 //   10-18 note always intended ("a leg that holds overnight reads as one figure").
                 //   Under it, small, the open part alone - no lots, no share count. Everything else
                 //   is in the expander, one tap away: the split, the lots, the shares, the set.
-              row:{key:key,kp:Object.assign(ledgerKpOfLeg(LEDGER_KP_QBKEY[key]||key),{list:legRangeRows.map(t=>({d:qeTradeDate(t)||'',p:qePnlOf(t)})),tot:fgHas?fgTot:null}),name:label+' '+qbRunLinkHtml(qeLegShortTag(key,runNo),key),nameColor:color,tag:pill+infoToggleHtml+qbKeelDot.replace(/title="[^"]*"/,()=>'title="'+qbKeelWhy+'"'),wrap:true,
+              row:{key:key,kp:Object.assign(ledgerKpOfLeg(LEDGER_KP_QBKEY[key]||key),{lat:legRangeRows.filter(t=>!t.book_only).map(lgLatOf),list:legRangeRows.map(t=>({d:qeTradeDate(t)||'',p:qePnlOf(t)})),tot:fgHas?fgTot:null}),name:label+' '+qbRunLinkHtml(qeLegShortTag(key,runNo),key),nameColor:color,tag:pill+infoToggleHtml+qbKeelDot.replace(/title="[^"]*"/,()=>'title="'+qbKeelWhy+'"'),wrap:true,
                 venue:(!qbRetiredNow&&!/no orders/i.test(String(caveat||'')))?{label:'BOX',tip:'Live: runs on the Oracle box, which places this leg’s orders on the Webull paper account.'}:null,
                 // owner 12-01 (board 206): a plain reason instead of the dash. Box at 0 shares (its config turns the leg off) = its
                 //   signals open no position, and each engine exit is logged 'exit_no_lot'; the count of those is shown in the hover
@@ -60798,7 +60843,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           acts:'<button type="button" class="lgc-g lgc-btn qbx-csv" data-qeexportcsv title="Export the '+matchedN+' trade'+(matchedN===1?'':'s')+' in this list as a CSV file">&#11015; CSV</button>',
           labels:{time:'ENTRY (ET)',sym:'STRATEGY',size:'SIZE',pnl:'P&amp;L',pts:'PTS',strat:'REASON'},
           // v91.89 (owner 11-22): entry date + exit date, entry time + exit time, entry $ + exit $ back to back (dates MM/DD/YY), then the rest
-          order:['chart','edt','xdt','time','out','epx','xpx','sym','side','size','pts','pnl','run','exp','trk','ntp','strat']});
+          order:['chart','edt','xdt','time','out','epx','xpx','sym','side','size','pts','pnl','run','lat','exp','trk','ntp','strat']});
         // owner 10-31 15:30: the open positions sit at the TOP of the trade list as a small OPEN group (one row a leg or DIP lot: entry time,
         // strategy and run, side, shares, the unrealized mark), then the closed trades newest first as before. Read from the same positions
         // the headline and the strategy rows use (the live leg's mark when it has one, else the book's own); counted nowhere, no panel.
@@ -61114,13 +61159,15 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               const tcol=(k,label,td)=>({k:k,label:label,cls:'qbx-num',td:td});
               // board 147: a futures shadow row's prices are NQ points (its $ is the QQQ conversion), so they print as points, never as QQQ $
               const qbPxCell=(t,px)=>(t&&t._pxWord)?((px==null||!isFinite(+px))?'—':('<span title="'+t._pxWord+' price (the as-if leg trades '+t._pxWord+'; its $ is the QQQ conversion)">'+(+px).toFixed(2)+' <small>'+t._pxWord+'</small></span>')):qeMoney(px);
+              lgLatEnsure();
               const qbCols=[
                 {k:'edt',label:'ENTRY DATE',td:v=>lgMDY(v._t.entry_ts)},
                 {k:'xdt',label:'EXIT DATE',td:v=>lgMDY(v._t.exit_ts)},
                 {k:'out',label:'EXIT (ET)',td:v=>{const m=/[ T](\d{2}:\d{2})/.exec(String(v._t.exit_ts||''));return m?m[1]:'\u2014';}},
                 tcol('epx','ENTRY $',v=>qbPxCell(v._t,v._t.entry_px)),
                 tcol('xpx','EXIT $',v=>qbPxCell(v._t,v._t.exit_px)),
-                tcol('run','CUM',v=>'<span style="color:var(--text4)">'+ledgerSigned(qbRun[v.id])+'</span>')
+                tcol('run','CUM',v=>'<span style="color:var(--text4)">'+ledgerSigned(qbRun[v.id])+'</span>'),
+                Object.assign(tcol('lat','LAT <span style="text-transform:none">s</span>',v=>v._t._shadow?lgLatNone('calculated, no order was sent'):(v._t._missed?lgLatNone('missed signal, no order was sent'):(v._t.book_only?lgLatNone('book only, the order never reached Webull'):lgLatCell(lgLatOf(v._t))))),{tip:LG_LAT_TIP})
               ].concat(hasNt?[
                 qbHas('nt_points')&&tcol('ntp','NT POINTS',v=>'<span style="color:var(--text3)">'+(v._t.nt_points!=null?qeNum(v._t.nt_points,2):'—')+'</span>'),
                 qbHas('expected_usd')&&tcol('exp','EXPECTED $',v=>'<span style="color:var(--text3)">'+(v._t.expected_usd!=null?qeMoney(v._t.expected_usd):'—')+'</span>'),
@@ -63483,6 +63530,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             // ledgerfix5 E: the board 146 SIZED column is gone - SIZE itself reads the sized contracts under RISK n %
             {k:'cum',label:'CUM',cls:'num',attr:()=>'title="running total of the counted rows shown, in the order they closed"',
               td:r=>{const c=cum.get(r.id);return c==null?dash:'<span style="color:var(--text4)">'+ledgerSigned(c)+'</span>';}},
+            // owner 12-30: no row here is an order of ours - the engine works these trades out after the fact - so the column says why it is empty
+            {k:'lat',label:'LAT <span style="text-transform:none">s</span>',cls:'num',tip:LG_LAT_TIP,td:r=>lgLatNone(r._shRow?'calculated, no order was sent':(_ntMatch[_ntKey(r._leg,r.entryIso)]?'NinjaTrader took this trade, but only the minute of its fill is stored':'worked out by the engine, no order time is stored'))},
             {k:'eng',label:'REASON',tip:'why the trade closed; the EL / NT / TV checks are in the trade panel (a tap on the row)',attr:()=>'data-pc="why" style="white-space:nowrap"',td:eng}
           ].filter(Boolean);
           // the toolbar row: ALL CHARTS and the day order (owner 12-28: TICK ALL, OPEN N CHARTS and the other boxes show once a trade is ticked)
@@ -63516,7 +63565,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             labels:{time:'ENTRY (ET)',sym:'STRATEGY',size:'SIZE',pnl:'P&amp;L',pts:'PTS'},
             attr:{time:()=>'title="entry time, New York time (the date is in ENTRY DATE, the exit in EXIT). The day header is the day the trade CLOSED"'},
             rowAttr:rowAttr,rowSlot:eng,dayHeaders:m.dayOn,dayCol:true,dayAsc:m.dayAsc,th:th,cols:cols,calc:r=>!!r._shRow,
-            order:['chart','edt','xdt','time','xt','epx','xpx','sym','side','size','pts','pnl','cum','eng'],
+            order:['chart','edt','xdt','time','xt','epx','xpx','sym','side','size','pts','pnl','cum','lat','eng'],
             deferFrom:(m.view==='table'&&m.shown.length>90&&!(window.matchMedia&&matchMedia('(max-width:600px)').matches))?40:0});
         };
         // ticks: repaint in place (no redraw), so a keyboard user keeps the focus and the page keeps its scroll
