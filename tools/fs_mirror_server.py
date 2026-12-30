@@ -452,10 +452,9 @@ WHO_TTL = 2.0                          # whoami's "pulled" + "local" are reused 
 _WHO = {}
 
 
-def late_min(since):
-    """Whole minutes the oldest unsent change has waited, 0 while that is normal (up to LATE_AFTER)."""
-    s = time.time() - since if since else 0
-    return int(s // 60) if s > fs_mirror.LATE_AFTER else 0
+def late_min(late):
+    """Whole minutes the oldest of the late docs has waited (0 = none is late)."""
+    return int((time.time() - min(late.values())) // 60) if late else 0
 
 
 def whoami(con):
@@ -463,11 +462,11 @@ def whoami(con):
     hit = _WHO.get(key)
     if not hit or now - hit[0] >= WHO_TTL:
         hit = (now, {r["coll"]: r["at"] for r in con.execute("SELECT coll, at FROM pulls")}, local_colls(con),
-               fs_mirror.waiting_since(con))
+               fs_mirror.waiting_late(con))
         _WHO.clear()
         _WHO[key] = hit
     return {"uid": fs_mirror.UID, "pulled": dict(hit[1]), "now": time.time(), "local": list(hit[2]),
-            "late_min": late_min(hit[3]),
+            "late_n": len(hit[3]), "late_min": late_min(hit[3]),
             "seq": con.execute("SELECT MAX(seq) m FROM changes").fetchone()["m"] or 0}
 
 
@@ -1240,12 +1239,13 @@ def _stamp_loop(feed, stop, every=None):
 
 def _late_note(con, late, log):
     """One line when a change has waited longer than LATE_AFTER to reach Firestore, one when that is over.
-    `late` = whether the first line is out; returns the new value."""
-    m = late_min(fs_mirror.waiting_since(con))
+    `late` = whether the first line is out; returns the new value. A doc Firestore refuses has its own REFUSED
+    line and is left out, or it would keep this note on and hide the next real stop."""
+    old = fs_mirror.waiting_late(con, skip=fs_mirror._REFUSED)
+    m = late_min(old)
     if m and not late:
-        todo = fs_mirror.pending(con)
-        log("[mirror] LATE: %d doc(s) have not reached Firestore, the oldest for %d min (first: %s). This PC has "
-            "them; the phone and other computers see the old version" % (len(todo), m, todo[0][0] if todo else "?"))
+        log("[mirror] LATE: %d doc(s) have not reached Firestore, the oldest for %d min (%s). This PC has "
+            "them; the phone and other computers see the old version" % (len(old), m, min(old, key=old.get)))
     elif late and not m:
         log("[mirror] LATE is over: nothing waits longer than %d min" % (fs_mirror.LATE_AFTER // 60))
     return bool(m)

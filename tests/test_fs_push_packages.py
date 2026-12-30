@@ -177,12 +177,12 @@ def test_the_write_caps_stay(con, monkeypatch):
 def test_late_is_said_once_and_its_end_once(con):
     said, now = [], time.time()
     put(con, 2)
-    assert S._late_note(con, False, said.append) is False and said == [] and S.whoami(con)["late_min"] == 0
+    assert S._late_note(con, False, said.append) is False and said == [] and S.whoami(con)["late_n"] == 0
     con.execute("UPDATE outbox SET ts=?", (now - 1200,))
     con.commit()
     S._WHO.clear()
     late = S._late_note(con, False, said.append)
-    assert late is True and "LATE: 2 doc(s)" in said[0] and "20 min" in said[0] and S.whoami(con)["late_min"] == 20
+    assert late is True and "LATE: 2 doc(s)" in said[0] and "20 min" in said[0] and S.whoami(con)["late_min"] == 20 and S.whoami(con)["late_n"] == 2
     assert S._late_note(con, True, said.append) is True and len(said) == 1
     M.push(con, Fake(), log=quiet)
     S._WHO.clear()
@@ -205,3 +205,61 @@ def test_the_publisher_says_late_even_when_the_send_fails(con):
     t.start()
     t.join(20)
     assert not t.is_alive() and any("LATE: 1 doc(s)" in m for m in said)
+
+
+def test_a_refused_doc_does_not_hide_the_next_stop(con):
+    said, db = [], Fake(bad=["runs/0"])
+    put(con, 1)
+    M.push(con, db, log=quiet)
+    con.execute("UPDATE outbox SET ts=ts-90000")
+    con.commit()
+    assert S._late_note(con, False, said.append) is False and said == []                    # it has its REFUSED line
+    put(con, 3)
+    con.execute("UPDATE outbox SET ts=ts-2000 WHERE path<>'runs/0'")
+    con.commit()
+    assert S._late_note(con, False, said.append) is True and "LATE: 2 doc(s)" in said[0]
+
+
+def test_a_refused_doc_that_keeps_changing_costs_one_write_a_pass(con):
+    put(con, 60)
+    db = Fake(bad=["runs/3"])
+    M.push(con, db, log=quiet)
+    for turn in range(3):
+        put(con, 60)
+        del db.tries[:]
+        assert M.push(con, db, log=quiet) == 59 and db.tries == [59, 1]
+
+
+def test_a_malformed_stored_value_is_skipped_too(con):
+    put(con, 6)
+    M.put(con, "runs/2", {"when": {"__fs__": "ts"}}, "T", merge=False)
+    M.put(con, "runs/4", {"at": {"__fs__": "geo", "v": [1]}}, "T", merge=False)
+    db = Fake()
+    assert M.push(con, db, log=quiet) == 4 and waiting(con) == ["runs/2", "runs/4"]
+
+
+def test_when_everything_is_refused_it_stops_and_says_so(con):
+    put(con, 200)
+    db = Fake(limit=0)
+    with pytest.raises(InvalidArgument):
+        M.push(con, db, log=quiet)
+    assert len([n for n in db.tries if n == 1]) == M.REFUSED_STOP and len(waiting(con)) == 200
+
+
+def test_a_change_made_while_a_package_is_sent_goes_with_the_next_one(con):
+    M.put(con, "runs/1", {"v": 1}, "T", merge=False)
+    db = Fake()
+    real = Batch.commit
+
+    def commit(self):
+        real(self)
+        if len(db.packages) == 1:
+            M.put(con, "runs/1", {"v": 2}, "T")
+    Batch.commit = commit
+    try:
+        M.push(con, db, log=quiet)
+        assert db.docs["runs/1"] == {"v": 1} and waiting(con) == ["runs/1"]
+        M.push(con, db, log=quiet)
+    finally:
+        Batch.commit = real
+    assert db.docs["runs/1"] == {"v": 2} and waiting(con) == []

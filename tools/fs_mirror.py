@@ -80,6 +80,7 @@ BATCH = 400
 PACK_COST = 1500000                          # one package holds at most this much: text bytes + FIELD_COST a field
 FIELD_COST = 64
 REFUSED_REST = 1800                          # a doc Firestore refuses even alone is tried again this often (s)
+REFUSED_STOP = 20                            # this many refusals in a pass and nothing sent: it is not the docs
 LATE_AFTER = 900                             # a change waiting longer than this is reported (s)
 
 # Paths (fnmatch, relative to users/{uid}/) that are live and may never be written via the mirror.
@@ -883,9 +884,11 @@ def pending(con):
     return [(p, op, d, ids) for p, (op, d, ids) in out.items()]
 
 
-def waiting_since(con):
-    """When the oldest change that has not reached Firestore was made (epoch), None when nothing waits."""
-    return con.execute("SELECT MIN(ts) t FROM outbox WHERE pushed_at IS NULL").fetchone()["t"]
+def waiting_late(con, skip=()):
+    """{doc path: when its oldest unsent change was made} for docs waiting longer than LATE_AFTER."""
+    return {r["path"]: r["t"] for r in con.execute(
+        "SELECT path, MIN(ts) t FROM outbox WHERE pushed_at IS NULL GROUP BY path HAVING MIN(ts) < ?",
+        (time.time() - LATE_AFTER,)) if r["path"] not in skip}
 
 
 # ---- for other tools: read from the mirror, tell the mirror about a live write -----------------
@@ -1218,16 +1221,17 @@ def _fields(v):
 
 
 def _packages(todo):
-    """The queue cut into packages, order kept: at most BATCH docs and about PACK_COST each."""
+    """The queue cut into packages, order kept: at most BATCH docs and about PACK_COST each. A doc refused
+    before goes last and alone, so its next refusal costs one write and not a halving of everybody."""
     out, cost = [], 0
-    for it in todo:
+    for it in [t for t in todo if t[0] not in _REFUSED]:
         c = len(_dumps(it[2]).encode("utf-8")) + FIELD_COST * _fields(it[2])
         if not out or len(out[-1]) >= BATCH or cost + c > PACK_COST:
             out.append([])
             cost = 0
         out[-1].append(it)
         cost += c
-    return out
+    return out + [[t] for t in todo if t[0] in _REFUSED]
 
 
 def _is_refusal(e):
@@ -1275,7 +1279,7 @@ def push(con, db, max_writes=MAX_WRITES, dry=False, log=print):
     if not todo:
         return 0
     todo, held, done, tried = todo[:cap], len(todo) - min(len(todo), cap), 0, 0
-    left = _packages(todo)
+    left, refused = _packages(todo), 0
     while left:
         chunk = left.pop(0)
         if room is not None and tried + len(chunk) > room:      # a refused try is counted as writes too
@@ -1286,7 +1290,7 @@ def push(con, db, max_writes=MAX_WRITES, dry=False, log=print):
             batch = db.batch()
             for p, op, d, _ids in chunk:
                 batch.set(_ref(db, p), dec(d, db), merge=(op == "merge"))
-        except (TypeError, ValueError) as e:                    # a value the Firestore client itself cannot take
+        except Exception as e:                                  # no network here: a value in it cannot be read or taken
             bad = e
         else:
             bad = None
@@ -1299,6 +1303,9 @@ def push(con, db, max_writes=MAX_WRITES, dry=False, log=print):
         if bad is not None:
             if len(chunk) == 1:
                 _refuse(chunk[0], bad, log)
+                refused += 1
+                if refused >= REFUSED_STOP and not done:
+                    raise bad
             else:
                 half = len(chunk) // 2
                 left[:0] = [chunk[:half], chunk[half:]]

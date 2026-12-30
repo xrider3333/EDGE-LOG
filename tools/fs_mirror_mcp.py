@@ -201,6 +201,9 @@ def tool_mirror_sync(args):
         db = fs_mirror.firestore_client()
         if do_push:
             fs_mirror.push(con, db, log=lines.append)
+            n = len(fs_mirror.pending(con))
+            if n:
+                lines.append("[push] %d doc(s) still waiting" % n)
         if colls is not None:
             fs_mirror.pull(con, db, colls or None, full=bool(args.get("full")), log=lines.append)
         return _text("\n".join(lines))

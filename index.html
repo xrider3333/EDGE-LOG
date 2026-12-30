@@ -3203,7 +3203,7 @@ window.addEventListener('error',function(e){
 // each leg tile (owner 2026-08-15: "has nothing to do with paper trading").
 window._dataFeedWarn=function(){
   // (12-30) saves on this PC that have not reached the online copy for over 15 minutes, as the PC's store says it
-  const late=(window._elLocal&&typeof _elL!=='undefined'&&_elL.late)?['Saves have waited '+_elL.late+' min to reach the online copy - this PC is right, the phone shows older data']:[];
+  const late=(window._elLocal&&typeof _elL!=='undefined'&&_elL.late)?[_elL.late.n+(_elL.late.n===1?' save has':' saves have')+' waited up to '+_elL.late.min+' min to reach the online copy - this PC is right, the phone shows older data']:[];
   try{
     const r=(window._paperReports||[])[0]; if(!r||!r.legs)return late;
     const s=new Set();
@@ -8858,7 +8858,9 @@ function _elFsBack(){_elL.subs.forEach(function(e){if(e.dead||e.mode!=='fs'||e.p
 function _elResync(){_elL.subs.forEach(e=>{const was=e.mode;_elSubSet(e);if(was==='local'&&e.mode==='local')_elSubPull(e);});}
 function _elWho(){return fetch(EL_LOCAL+'/v1/whoami',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||j.uid!==window._elLocalUid)throw new Error('who');
     const c=(j.local||[]).slice().sort(),ch=JSON.stringify(c)!==JSON.stringify(_elL.colls||[]);_elL.colls=c;if(!_elL.seq)_elL.seq=j.seq|0;
-    const lt=j.late_min|0;if(lt!==(_elL.late|0)){_elL.late=lt;try{_tbSwap('tb-status',_tbStatusHtml());}catch(_e){}}
+    // drawn again when the number of late saves changes, never under an open status panel (a redraw would shut it)
+    _elL.late=(j.late_n|0)?{n:j.late_n|0,min:j.late_min|0}:null;const ln=j.late_n|0;
+    if(ln!==(_elL.lateDrawn|0)&&!document.querySelector('[data-tbdotpanel]:not([hidden])')){try{_tbSwap('tb-status',_tbStatusHtml());_elL.lateDrawn=ln;}catch(_e){}}
     if(_elL.down){_elL.down=false;_elL.pollFail=0;_elLocalBack();_elPollStart();}else if(ch)_elResync();else _elFsBack();return true;})
   .catch(function(){return false;});}
 // ledger sweep 12-14: while the PC store is down, look for it every 5 s (not only the once-a-minute check), so a store that
