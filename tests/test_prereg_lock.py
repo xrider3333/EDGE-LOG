@@ -37,8 +37,12 @@ def prereg(home):
     return p
 
 
+# every new test names its first and last day (board 408); without them the record is refused before the prereg is looked at
+WINDOW = dict(win_start="2016-07-01", win_end="2025-06-30")
+
+
 def _record(**kw):
-    nums = dict(roc30k=12.0, dd5=4000.0, ddpct=5.0, sortino=1.2, one_episode=False)
+    nums = dict(roc30k=12.0, dd5=4000.0, ddpct=5.0, sortino=1.2, one_episode=False, **WINDOW)
     return rr.build_record("TEST", "lane", "WF", strategy="s", family="F", instrument="NQ", timeframe="5m",
                            numbers=nums, trades=100, sha=SHA, no_figure=dict.fromkeys(rr.NEED_REASON, "test"), **kw)
 
@@ -142,7 +146,7 @@ def test_exploratory_downgrades_the_verdict(home):
 
 
 def test_write_record_forgiving_mode_refuses_with_one_line(home, capsys):
-    nums = dict(roc30k=12.0, dd5=4000.0, ddpct=5.0, sortino=1.2, one_episode=False)
+    nums = dict(roc30k=12.0, dd5=4000.0, ddpct=5.0, sortino=1.2, one_episode=False, **WINDOW)
     out = rr.write_record("TEST", "lane", "WF", strategy="s", family="F", instrument="NQ", timeframe="5m",
                           numbers=nums, trades=100, sha=SHA, verdict="PASS",
                           no_figure=dict.fromkeys(rr.NEED_REASON, "test"))
@@ -159,6 +163,7 @@ def test_cli_verdict_round_trip(prereg, home):
             "--instrument", "NQ", "--timeframe", "5m", "--roc30k", "12", "--dd5", "4000", "--ddpct", "5",
             "--sortino", "1.2", "--one-episode", "false", "--trades", "100", "--sha", SHA,
             *[x for k in rr.NEED_REASON for x in ("--no-figure", k + "=test")],
+            "--win-start", WINDOW["win_start"], "--win-end", WINDOW["win_end"],
             "--ts", "2026-10-20 10:00", "--verdict", "HOLDS", "--prereg", "PREREG_test_r1", "--strict"]
     assert rr.main(args) == 0
     files = [f for f in os.listdir(str(home / "rr")) if f.endswith(".jsonl")]

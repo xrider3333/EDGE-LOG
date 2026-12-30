@@ -437,7 +437,7 @@ def test_wt_waits_before_prelock_gates_but_never_under_the_lock(monkeypatch, tmp
     monkeypatch.setattr(wt, "run_gate", lambda *a: ("PASS", 0))
     monkeypatch.setattr(wt, "tree_moved", lambda *a: None)
     monkeypatch.setattr(wt, "save_stamp", lambda *a: None)
-    g = [x for x in wt.GATES if x.key == "home"][0]
+    g = [x for x in wt.GATES if x.key == "home-1"][0]      # HOME runs in parts since 28 December
     stamp = {"key": "k", "gates": {}}
     wt.run_plan(str(tmp_path), str(tmp_path), [(g, None)], stamp, "s", "T", "B", "pre-lock")
     assert waits == [g.label]

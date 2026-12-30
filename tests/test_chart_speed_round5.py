@@ -67,7 +67,7 @@ def test_off_switch_and_store_only():
 
 def test_changelog_names_round_5():
     i = HTML.index("const CHANGELOG=[")
-    assert "CHARTS speed (round 5)" in HTML[i:i + 60000]
+    assert "CHARTS speed (round 5)" in HTML[i:HTML.index("\n];", i)]      # the whole list: newer entries push it down
 
 
 def test_library_is_fetched_early_only_when_the_charts_were_used():
