@@ -98,13 +98,17 @@ def test_newest_run_skips_half_copies_and_folders_without_the_ledger(tmp_path):
 
 
 def test_the_nightly_backup_reports_it_and_a_failure_never_fails_the_backup(tmp_path, monkeypatch):
-    lines = []
+    from tools import chat_inbox
+    lines, posts = [], []
+    monkeypatch.setattr(chat_inbox, "post", lambda chat, text, frm: posts.append((chat, text)))
     monkeypatch.setattr(pb, "_log", lines.append)
     monkeypatch.setattr(shp, "publish", lambda run: {"n": 7})
     pb._publish_shadow_history("x")
+    assert posts == []
 
     def boom(run):
         raise shp.Refused("gone")
     monkeypatch.setattr(shp, "publish", boom)
     pb._publish_shadow_history("x")
     assert lines == ["SHADOW HISTORY written: 7 closed trades", "SHADOW HISTORY not written: Refused: gone"]
+    assert [c for c, _t in posts] == ["MANAGER", "PAPER-WB"] and all("gone" in t for _c, t in posts)

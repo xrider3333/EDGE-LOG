@@ -47,6 +47,12 @@ def _all_files(skip=()):
     return {f: f"content of {f}\n".encode() for f in pb.FILES if f not in skip}
 
 
+@pytest.fixture(autouse=True)
+def _no_shadow_history(monkeypatch):
+    """These tests are about the copy; the document and the chat posts have their own tests."""
+    monkeypatch.setattr(pb, "_publish_shadow_history", lambda run_dir: None)
+
+
 class Box:
     """Stands in for _run: each call pops the next scripted outcome (a CompletedProcess, an
     exception to raise) and records the client used."""

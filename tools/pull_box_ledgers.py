@@ -289,7 +289,8 @@ def _land(stage, run_dir):
 def _publish_shadow_history(run_dir):
     """Every closed shadow trade of this backup into its own document (board 446,
     tools/shadow_history_publish.py). Its result is one SHADOW HISTORY line, never an OK/FAIL
-    line, and never changes the backup's own result. Never raises."""
+    line, and never changes the backup's own result. A list not written is also posted to
+    MANAGER and PAPER-WB. Never raises."""
     try:
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         if root not in sys.path:      # the scheduled task runs this file by path
@@ -297,7 +298,16 @@ def _publish_shadow_history(run_dir):
         from tools import shadow_history_publish as shp
         _log(f"SHADOW HISTORY written: {shp.publish(run_dir)['n']} closed trades")
     except Exception as e:
-        _log(f"SHADOW HISTORY not written: {type(e).__name__}: {str(e)[:200]}")
+        why = f"{type(e).__name__}: {str(e)[:200]}"
+        _log(f"SHADOW HISTORY not written: {why}")
+        try:      # said, not only logged: a trade the box took back makes the page ignore the old list
+            from tools import chat_inbox
+            for chat in ("MANAGER", "PAPER-WB"):
+                chat_inbox.post(chat, "WEBULL shadow totals (board 446): the nightly full list was not written, the "
+                                f"older one stays. {why}. If the box corrected its shadow file on purpose: "
+                                "python tools/shadow_history_publish.py --write --allow-fewer", "PAPER-WB-BACKUP")
+        except Exception as e2:
+            _log(f"SHADOW HISTORY: the chats could not be told: {type(e2).__name__}")
 
 
 def _pull(args):
