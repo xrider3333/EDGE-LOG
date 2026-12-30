@@ -11,7 +11,9 @@ ONE DAY (python -m api.eodrev_exec run, started by a systemd timer at 15:27 ET M
          "long":[{"sym","px","score","exch"} x k],"short":[...], "panel_date", ...}
          missing / wrong date / malformed = no trade + phone alert; SKIP = no trade, no alert.
   15:30  6 MARKET entries: top k long (BUY), bottom k short (SHORT), equal dollars,
-         usd_per_side / k per name, whole shares, sized from the file's 15:20 px.
+         usd_per_side / k per name, whole shares, sized from the file's 15:20 px. All six go
+         IN PARALLEL, the way the exits do (_open_all, 2026-12-30: one after another the last
+         left 1.65 s late).
          ONE-SIDED GUARD: a refused entry closes (or cancels, if unfilled) its rank pair
          (L_i <-> S_i); more than one refused = flatten the whole basket. One alert, reason
          in the ledger.
@@ -521,6 +523,7 @@ def run_day(p=None, now_fn=_et_now, adapter=None, log=print, notify=_notify, sle
         return finish("no trade", why="kill file present")
     plan = plan_entries(sig, cfg, day)
     ad = adapter or make_adapter(p, log=log)
+    _warm(ad)                                         # client + account id ready before 15:30
 
     wait(_at(day, cfg["enter_at"]))
     # ENTRY GUARD (MANAGER 11-20): only ever blocks an ENTRY -- exits / resume untouched.
@@ -535,14 +538,8 @@ def run_day(p=None, now_fn=_et_now, adapter=None, log=print, notify=_notify, sle
         if ob_today:
             return {"day": str(day), "result": "entry refused", "why": why}
         return finish("entry refused", why=why)
-    entries = []
-    for e in plan:
-        rec = send(ad, e, "OPEN", day)
-        e = dict(e, open_ok=bool(rec.get("ok")), open_sid=rec["_sid"],
-                 open_reason=rec.get("reason"), open_rec=rec)
-        entries.append(e)
-        log(f"[PICK6 #511] OPEN {e['leg']} {e['side']} {e['qty']} {e['sym']}: "
-            f"{'ok' if e['open_ok'] else 'REFUSED ' + str(e['open_reason'])}")
+    sent_at = now_fn()
+    entries = _open_all(ad, plan, day, log)
     one_sided = None
     handled = set()
 
@@ -575,6 +572,10 @@ def run_day(p=None, now_fn=_et_now, adapter=None, log=print, notify=_notify, sle
                 + (" | " + "; ".join(notes) if notes else ""))[:400], log=log)
 
     _save_basket(p, state, day, entries)             # at once: a crash before 15:31 must not lose it
+    if any(not e["open_ok"] for e in entries):
+        # the partner's order is as old as it was when the six went one after another (about
+        # 2 s) before it is taken back: a cancel right behind the order races its own fill
+        wait(sent_at + _dt.timedelta(seconds=PAIR_HOLD_S))
     guard("at entry")
     wait(_at(day, cfg.get("async_check_at") or "15:31:00"))
     for e in entries:                                 # ASYNC REJECT: refused after acceptance
@@ -657,6 +658,7 @@ def _save_basket(p, state, day, entries):
 
 
 EXIT_POOL = 6            # one worker per basket name (k=3 -> 6 legs)
+PAIR_HOLD_S = 2.0        # a partner's entry is taken back no sooner than this after the six went
 CANCEL_TRIES = 3         # reads after a working exit's cancel, LOOKUP_PAUSE_S apart
 DEAD = ("REJECTED", "CANCELLED", "CANCELED", "FAILED")
 
@@ -679,6 +681,34 @@ def _pool_each(fn, items):
                 errs.append(ex)
     if errs:
         raise errs[0]
+
+
+def _open_all(ad, plan, day, log):
+    """The entries, all on the wire together: the same parallel send as the 15:59:50 exits (the
+    adapter lock let go for the HTTP call only; every name is its own symbol). A refused, slow
+    or timed-out entry holds up no other one. One send per signal id, never a second. Returns
+    the entries in plan order once every answer is in -- the same dicts the one-after-another
+    loop made, so all that follows (basket, pair rule, 15:31 look, exits, restart) is as before."""
+    entries = [dict(e) for e in plan]
+
+    def one(e):
+        o = {"leg": e["leg"], "signal_id": signal_id(day, e["leg"], "O"), "symbol": e["sym"],
+             "side": broker_side(e["side"], "OPEN"), "qty": int(e["qty"]), "intent": "OPEN",
+             "order_type": "MARKET", "tif": "DAY"}
+        rec = send_order(ad, o, wire_unlocked=True)
+        e.update(open_ok=bool(rec.get("ok")), open_sid=rec["_sid"],
+                 open_reason=rec.get("reason"), open_rec=rec)
+        log(f"[PICK6 #511] OPEN {e['leg']} {e['side']} {e['qty']} {e['sym']}: "
+            f"{'ok' if e['open_ok'] else 'REFUSED ' + str(e['open_reason'])}")
+    _pool_each(one, entries)
+    sent = [e["open_rec"] for e in entries]
+    t0 = min(r["_t0"] for r in sent)
+    spread = {"n": len(sent), "start_ms": round((max(r["_t0"] for r in sent) - t0) * 1e3, 1),
+              "all_back_ms": round((max(r["_t1"] for r in sent) - t0) * 1e3, 1)}
+    for e in entries:
+        e["open_spread"] = spread
+    log(f"[PICK6 #511] ENTRY SPREAD {spread}")
+    return entries
 
 
 def _exit_due(e):
