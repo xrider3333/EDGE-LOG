@@ -143,7 +143,12 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
   }
   // a candidate's row in ONE TABLE says its full CONFIG name ("#306 RAW crowned") in the hover only (owner 12-25: each thing once),
   //   so a case that looks a row up by that name reads the text plus the name kept on the cell
-  function rowTx(tr){var n=tr.querySelector('[data-rename]');return (tr.textContent||'')+(n?' '+n.getAttribute('data-rename'):'');}
+  //   (12-29: EXPLORE has no # and no CONFIG column any more; rank, name, verdict and warnings stand in the hover of the RUN cell, one per line)
+  function runTip(tr){var o=null;[].forEach.call(tr?tr.querySelectorAll('[title]'):[],function(e){var t=e.getAttribute('title')||'';if(o===null&&/^(Rank [0-9]|No rank:)/.test(t))o=t;});return o||'';}
+  // the rank as it stands in that hover: ['1', line] or [dash, the reason]
+  function rowRank(tr){if(!tr)return null;var l=runTip(tr).split(String.fromCharCode(10))[0],m=/^Rank ([0-9]+)/.exec(l);return [m?m[1]:String.fromCharCode(8212),l];}
+  function rowName(tr){return runTip(tr).split(String.fromCharCode(10))[1]||'';}
+  function rowTx(tr){var n=tr.querySelector('[data-rename]');return (tr.textContent||'')+(n?' '+n.getAttribute('data-rename'):'')+' '+rowName(tr);}
   function report(why){
     if(reported)return; reported=true;
     var out={why:why,cases:{}};
@@ -248,7 +253,7 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         function same(a,b){return a.cols.length===b.cols.length&&a.cols.every(function(c,i){var e=b.cols[i];return !c.vis||c.nm==='CONFIG'||(e.nm===c.nm&&Math.abs(e.w-c.w)<=12);});}   // up to 10 px more, so the right edge falls between two columns
         function cut(m){return ((m&&m.cols)||[]).filter(function(c){return c.cut;}).map(function(c){return c.nm;});}
         function nHid(m){return ((m&&m.cols)||[]).filter(function(c){return !c.vis;}).length;}
-        function rawRow(){return [].filter.call(d.querySelectorAll('tr[data-rerow]'),function(tr){return /#[0-9]+ RAW crowned/.test(rowTx(tr));})[0]||null;}
+        function rawRow(){return [].filter.call(d.querySelectorAll('tr[data-rerow]'),function(tr){return /#[0-9]+ (AV[0-9]+ )?RAW crowned/.test(rowTx(tr));})[0]||null;}
         function cellOf(tr,nm){if(!tr)return null;var t=tr.closest('table'),ths=[].slice.call(t.tHead.rows[0].cells);
           for(var i=0;i<ths.length;i++)if(ths[i].getAttribute('data-recol')===nm){var c=tr.cells[i],sp=c?c.querySelector('[title]'):null;
             return {t:c?(c.textContent||'').trim():null,tip:sp?(sp.getAttribute('title')||''):'',dd5:(c&&c.querySelector('[data-redd5]'))?c.querySelector('[data-redd5]').getAttribute('data-redd5'):null};}
@@ -284,15 +289,16 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
           '2000: no column holds an empty band':K.found&&band(K).length===0,
           '1559: no column holds an empty band':M.found&&band(M).length===0,
           '2000: ROC @ $30K DD is only as wide as its heading and figures':K.found&&!!col(K,'ROC @ $30K DD')&&col(K,'ROC @ $30K DD').vis&&col(K,'ROC @ $30K DD').w<=200,
-          '2000: CONFIG takes the spare room, the table ends at its box':K.found&&Math.abs(K.tblW-K.box)<=1&&K.boxSW<=K.box+1&&K.cols.filter(function(c){return c.vis;}).pop().nm==='CONFIG',
-          '1559: every column but CONFIG is as wide as at 2000 (10 px of play), the table fills its box or scrolls inside it':M.found&&same(K,M)&&(Math.abs(M.tblW-M.box)<=1||(M.tblW>M.box&&M.boxSW>M.box)),
+          // owner 12-29: every column as wide as its content, none takes spare room; no CONFIG column on EXPLORE
+          '2000: no column takes spare room, the table ends inside its box':K.found&&K.tblW<=K.box+1&&K.boxSW<=K.box+1&&!col(K,'CONFIG')&&!col(K,'RANK'),
+          '1559: every column is as wide as at 2000 (10 px of play), the table ends inside its box or scrolls in it':M.found&&same(K,M)&&(M.tblW<=M.box+1||M.boxSW>M.box),
           'the page never scrolls sideways':[K,M,S,A].every(function(m){return m.found&&m.pageSW<=m.pageW+1;}),
           '2000 and 1559: no heading is cut':K.found&&M.found&&cut(K).length===0&&cut(M).length===0,
           '2000 and 1559: TRADES / YR shows, heading whole':K.found&&M.found&&!!col(K,'TRADES / YR')&&col(K,'TRADES / YR').vis&&!col(K,'TRADES / YR').cut&&!!col(M,'TRADES / YR')&&col(M,'TRADES / YR').vis&&!col(M,'TRADES / YR').cut,
           '2000: the freed width carries TOTAL, DRAWDOWN and DD5':K.found&&['TOTAL','DRAWDOWN','DD5'].every(function(n){var c=col(K,n);return !!(c&&c.vis);}),
           'KEY shows the same columns at every width':K.found&&M.found&&S.found&&nHid(K)===nHid(M)&&nHid(M)===nHid(S),
           '390 KEY: no column is squeezed, the table scrolls inside its box':S.found&&same(K,S)&&S.boxSW>S.box,
-          '390 KEY: RANK, FAMILY and RUN stay':S.found&&['RANK','FAMILY','RUN'].every(function(n){var c=col(S,n);return !!(c&&c.vis);}),
+          '390 KEY: FAMILY and RUN stay':S.found&&['FAMILY','RUN'].every(function(n){var c=col(S,n);return !!(c&&c.vis);}),
           '390 ALL: every column shows, scrolling sideways inside the table box':A.found&&nHid(A)===0&&A.boxSW>A.box&&!A.note,
           'DD5 on IN-SAMPLE + WALK-FWD matches the definition worked out from the saved curve':want5!=null&&!!(res.rawPre.dd5&&res.rawPre.dd5.dd5)&&Math.abs((+res.rawPre.dd5.dd5)-want5)<=1,
           'a RAW row on all three stretches keeps the DD5 dash, with the reason':!!res.rawAll.dd5&&res.rawAll.dd5.t==='\u2014'&&res.rawAll.dd5.tip.indexOf('No worst drawdown is saved')>=0,
@@ -356,6 +362,7 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
           o.hidden=t.getAttribute('data-refit-hidden')||'';o.left=+(t.getAttribute('data-refit-left')||0);
           o.pin=rows.length?w.getComputedStyle(rows[0].cells[0]).position:null;
           var sc=t.parentElement;o.box=sc.clientWidth;o.boxSW=sc.scrollWidth;
+          o.noTip=rows.filter(function(tr){return rowName(tr).length<2;}).length;
           o.sampleRun=rows.slice(0,3).map(function(tr){return (tr.cells[iN].textContent||'').trim();});
           o.sampleFam=rows.slice(0,3).map(function(tr){return (tr.cells[iF].textContent||'').trim();});
           return o;}
@@ -369,8 +376,12 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         // the planted truncation: the FAMILY column squeezed below its strategy names must fail the name check (the fixed
         //   table hands the room it frees back to every column, so it is planted well below any name)
         var mut=d.createElement('style');mut.id='t2mut';
-        mut.textContent='table[data-retbl]>thead>tr>:nth-child(2),table[data-retbl]>tbody>tr[data-rerow]>:nth-child(2){width:20px!important;min-width:20px!important;max-width:20px!important}';
-        d.head.appendChild(mut);void d.body.offsetWidth;L.mut=look();mut.remove();
+        mut.textContent='table[data-retbl]>thead>tr>:nth-child(1),table[data-retbl]>tbody>tr[data-rerow]>:nth-child(1){width:20px!important;min-width:20px!important;max-width:20px!important}';
+        d.head.appendChild(mut);
+        // the fit writes stronger rules of its own, so the squeeze goes onto the cells themselves
+        var sq=[].slice.call(d.querySelectorAll('table[data-retbl]>colgroup>col:first-child,table[data-retbl]>thead>tr>th:first-child,table[data-retbl]>tbody>tr[data-rerow]>td:first-child'));
+        sq.forEach(function(x){['width','min-width','max-width'].forEach(function(k){x.style.setProperty(k,'20px','important');});});
+        void d.body.offsetWidth;L.mut=look();mut.remove();sq.forEach(function(x){['width','min-width','max-width'].forEach(function(k){x.style.removeProperty(k);});});
         // DD % from peak, on one run, in-sample + walk-forward (its saved optimize-window curve), plotted across
         size(1400);
         calls.push(doRender({c2Screen:'explore',resLvl:'valid',resShow:'configs',resCfgRun:[IDS[2]],resSegs:['is','wf'],resAxis:'evr',resXAxis:'ddp',c2Tbl:true,resCols:'key'},wc));chk('ddp');
@@ -401,7 +412,7 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
           'every heading carries its column group':allOk(function(o){return o.hdrNoGrp.length===0;}),
           'one <col> per heading, same group, hidden with it':allOk(function(o){return o.nCol===o.nTh&&o.colsMatch;}),
           '1400: DRAWDOWN and DD5 show':ok(M)&&M.ddVis&&M.dd5Vis,
-          '1400: CONFIG is wider than 240px only to fill the box':ok(M)&&M.cfgW!=null&&(M.cfgW<=241||M.boxSW<=M.box+1),
+          '1400: no CONFIG column, its name is in the hover of RUN (owner 12-29)':ok(M)&&M.cfgW==null&&M.noTip===0,
           '2000: every column shows, as before':ok(K)&&K.left===0&&K.hidden==='',
           'a table that fits its box pins no body cell (no per-cell layers to move on scroll)':allOk(function(o){return o.boxSW>o.box+1||o.pin==='static';}),
           '2000: no sideways scroll in the box':ok(K)&&K.boxSW<=K.box+1,
@@ -1988,7 +1999,7 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
           var C=JSON.parse(w.eval('JSON.stringify(window._reCause||{})')),ks=['missBoth','missX','missY','missGN','older','gone','zero','rel','fail'];
           return {n:m?+m[1].replace(/,/g,''):null,all:m?+m[2].replace(/,/g,''):null,plotted:+C.plotted||0,
             off:ks.reduce(function(x,k){return x+(+C[k]||0);},0),hid:(+C.failHidden||0)-(+C.fail||0)-(+C.lackFail||0),
-            pts:d.querySelectorAll('[data-repoint]').length,rows:d.querySelectorAll('tr[data-rerow]').length};}
+            pts:d.querySelectorAll('[data-repoint]').length,rows:d.querySelectorAll('tr[data-rerow]').length,held:+w.eval('window._reMinHeld||0')};}
         r.on=cnt();
         doRender({c2Screen:'explore',resLvl:'all',resAxis:'dd',resXAxis:'raw',resMinTrd:'0'}, EMPTY_WIN);
         r.off=cnt();
@@ -2211,11 +2222,9 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         //   ranked on money either - the LEADERBOARD / RUNBOARD rule - and its RANK dash says why
         r.cB=rd({c2Screen:'explore',resLvl:'cfg',resCfgRun:[CID],resSegs:['lb'],resAxis:'raw',resXAxis:'ppt',c2Tbl:true,resCols:'all'}, wcC);
         r.cfgTipMoney=tipOf('RAW CROWNED');r.cfgPtsMoney=d.querySelectorAll('[data-repoint]').length;
-        (function(){var hdr=[].map.call(d.querySelectorAll('tr th'),function(x){return (x.textContent||'').replace(/[^A-Z /%$()-]/g,'').trim();});
-          var tr=[].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){return rowTx(t).indexOf('RAW crowned')>=0;})[0];
-          var i=hdr.indexOf('RANK'),c=(tr&&i>=0)?tr.cells[i]:null,sp=c?c.querySelector('[title]'):null;
-          r.cfgRankMoney=c?[(c.textContent||'').trim(),sp?sp.getAttribute('title'):null]:null;
-          r.cfgRanked=[].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){var cc=(i>=0)?t.cells[i]:null;return cc&&/^[0-9]+$/.test((cc.textContent||'').trim());}).length;})();
+        (function(){var trs=[].slice.call(d.querySelectorAll('tr[data-rerow]'));
+          r.cfgRankMoney=rowRank(trs.filter(function(t){return rowTx(t).indexOf('RAW crowned')>=0;})[0]);
+          r.cfgRanked=trs.filter(function(t){return /^[0-9]+$/.test((rowRank(t)||[''])[0]);}).length;})();
         // IN-SAMPLE + LOCKBOX pools to exactly the in-sample PF and trade count
         r.cC=rd({c2Screen:'explore',resLvl:'cfg',resCfgRun:[CID],resSegs:['is','lb'],resAxis:'pf',resXAxis:'wr'}, wcC);
         var tIsLb=tipOf('RAW CROWNED');r.pfIsLb=pfOf(tIsLb);r.trIsLb=trOf(tIsLb);
@@ -2236,10 +2245,7 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         r.runCellsZ=cellsOf('#'+Z.id);
         // (review round 4) the same two runs on money and on ROC over $ per trade (a whole-run measure, so only the
         //   vertical axis decides): the empty lockbox neither plots nor ranks; IN-SAMPLE + LOCKBOX still adds its $0
-        function rankOf(key){var hdr=[].map.call(d.querySelectorAll('tr th'),function(x){return (x.textContent||'').replace(/[^A-Z /%$()-]/g,'').trim();});
-          var tr=[].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){return rowTx(t).indexOf(key)>=0;})[0];
-          var i=hdr.indexOf('RANK'),c=(tr&&i>=0)?tr.cells[i]:null,sp=c?c.querySelector('[title]'):null;
-          return c?[(c.textContent||'').trim(),sp?sp.getAttribute('title'):null]:null;}
+        function rankOf(key){return rowRank([].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){return rowTx(t).indexOf(key)>=0;})[0]);}
         r.cR2=rd({c2Screen:'explore',resLvl:'valid',resShow:'runs',resSegs:['lb'],resAxis:'raw',resXAxis:'ppt',c2Tbl:true,resCols:'all'}, wcR);
         r.moneyTipZ=tipOf('#'+Z.id);r.moneyTipN=tipOf('#'+NN.id);r.moneyRankZ=rankOf('#'+Z.id);r.moneyRankN=rankOf('#'+NN.id);
         r.cR3=rd({c2Screen:'explore',resLvl:'valid',resShow:'runs',resSegs:['lb'],resAxis:'roc',resXAxis:'ppt',c2Tbl:true,resCols:'all'}, wcR);
@@ -2278,7 +2284,7 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
           if(tip===null&&(t.textContent||'').indexOf(key)>=0)tip=t.textContent;});return tip;}
         function pfOf(tip){var m=tip&&tip.match(/PF ([0-9]+[.][0-9]+)/);return m?parseFloat(m[1]):null;}
         function trOf(tip){var m=tip&&tip.match(/Trades ([0-9,.]+)/);return m?parseFloat(m[1].split(',').join('')):null;}
-        function P(segs,tbl){var o={c2Screen:'explore',resLvl:'cfg',resCfgRun:[CID],resSegs:segs,resAxis:'pf',resXAxis:'wr'};
+        function P(segs,tbl){var o={c2Screen:'explore',resFail:'1',resLvl:'cfg',resCfgRun:[CID],resSegs:segs,resAxis:'pf',resXAxis:'wr'};
           if(tbl){o.c2Tbl=true;o.resCols='all';}return o;}
         r.wholeTrd=(cand&&cand.metrics&&cand.metrics.num_trades!=null)?+cand.metrics.num_trades:null;
         r.isTrd=(cand&&cand.is_rng)?+cand.is_rng.num_trades:null;
@@ -2292,7 +2298,7 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         // (c) GATE rows with no lockbox block
         r.c1=rd(P(['lb'],true), wcMod(NOGLB));
         // the configuration type: its own span since FAMILY leads with the strategy name (2026-10-09), the whole cell before
-        r.gates=[].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){var c=cellsTr(t),ty=t.querySelector('[data-retype]');return c.FAMILY&&((ty?(ty.textContent||'').trim():c.FAMILY[0])==='GATE'||/#[0-9]+ GATE /.test(rowTx(t)));})
+        r.gates=[].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){var c=cellsTr(t),ty=t.querySelector('[data-retype]');return c.FAMILY&&((ty?(ty.textContent||'').trim():c.FAMILY[0])==='GATE'||/#[0-9]+ (AV[0-9]+ )?GATE /.test(rowTx(t)));})
           .map(function(t){return cellsTr(t).TRADES;});
       })();
 
@@ -2374,20 +2380,19 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
           var hdr=tb?[].map.call(tb.querySelectorAll('tr th'),function(x){return (x.textContent||'').trim();}):[];
           var rows=tb?[].slice.call(tb.querySelectorAll('tr[data-rerow]')):[];
           var bad=rows.filter(function(x){return x.cells.length!==hdr.length;}).length;
-          var lastTd=rows.length?rows[0].cells[rows[0].cells.length-1]:null;
           return {hdr:hdr,rowN:rows.length,bad:bad,
-            lastIsConfig:lastTd?(lastTd.innerHTML||'').indexOf('permanent row handle')>=0:false};
+            gone:hdr.filter(function(h){return h==='RANK'||h==='CONFIG'||h==='READ';}).length,named:rows.filter(function(x){return rowName(x).length>1;}).length};
         }
         var callKey=doRender({c2Screen:'explore',resLvl:'sweep',resFilt:'{"fam":["ORB"]}',c2Tbl:true}, EMPTY_WIN);
         var r=snap('e1_colorder', callKey);
         var key=readTbl();
         r.keyHdr=key.hdr.slice(0,3);r.keyHdrLast=key.hdr[key.hdr.length-1];
-        r.keyBad=key.bad;r.keyRows=key.rowN;r.keyLastIsConfig=key.lastIsConfig;r.keyN=key.hdr.length;
+        r.keyBad=key.bad;r.keyRows=key.rowN;r.keyGone=key.gone;r.keyNamed=key.named;r.keyN=key.hdr.length;
         var callAll=doRender({c2Screen:'explore',resLvl:'sweep',resFilt:'{"fam":["ORB"]}',c2Tbl:true,resCols:'all'}, EMPTY_WIN);
         r.allCall=callAll;
         var all=readTbl();
         r.allHdr=all.hdr.slice(0,3);r.allHdrLast=all.hdr[all.hdr.length-1];
-        r.allBad=all.bad;r.allRows=all.rowN;r.allLastIsConfig=all.lastIsConfig;r.allN=all.hdr.length;
+        r.allBad=all.bad;r.allRows=all.rowN;r.allGone=all.gone;r.allNamed=all.named;r.allN=all.hdr.length;
       })();
 
       // ── case e1_scroll: item 15(a) (owner: "the table keeps snapping me back to the
@@ -2488,10 +2493,10 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
           +"var s=sc.getBoundingClientRect();"
           +"var at=function(el){var q=el.getBoundingClientRect();return [Math.round(q.left-s.left),Math.round(q.top-s.top)];};"
           +"var o={found:true,sx:sc.scrollLeft,sy:sc.scrollTop,cellL:[],headL:[],cellPos:[],cellBg:[],headBg:[]};"
-          +"for(var i=0;i<3;i++){o.cellL.push(at(tr.cells[i])[0]);o.headL.push(at(ths[i])[0]);"
+          +"for(var i=0;i<2;i++){o.cellL.push(at(tr.cells[i])[0]);o.headL.push(at(ths[i])[0]);"
           +"o.cellPos.push(getComputedStyle(tr.cells[i]).position);o.cellBg.push(getComputedStyle(tr.cells[i]).backgroundColor);"
           +"o.headBg.push(getComputedStyle(ths[i]).backgroundColor);}"
-          +"o.kpiL=at(tr.cells[3])[0];"
+          +"o.kpiL=at(tr.cells[2])[0];"
           +"o.hdrTops=ths.map(function(x){return at(x)[1];});"
           +"o.offTop=ths.filter(function(x){var t=at(x)[1];return t<0||t>2;}).map(function(x){return (x.textContent||'').trim();});"
           +"return JSON.stringify(o);}catch(e){return JSON.stringify({err:String(e&&e.stack?e.stack:e)});}})()");
@@ -2528,10 +2533,11 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         r.myPointBefore=!!d.querySelector('[data-repoint="runs:990325"]');
         var note=findNote();
         r.noteText=note?note.textContent:null;
-        var failBtn=note?note.querySelector('[data-resfail]'):null;
-        r.failBtnFound=!!failBtn;
         r.causeA=w.eval('window._reCause');
-        if(failBtn&&failBtn.onclick)failBtn.onclick();
+        // off, a failed run is off the chart and the table alike and counted for the line under the table (owner 12-29); on, it is drawn
+        r.failHeld=+w.eval('window._reFailHeld||0');r.shownOff=+w.eval('window._reShownN');
+        r.callOn=doRender({c2Screen:'explore',resLvl:'all',resShow:'runs',resFilt:{fam:['ORB']},resSegs:['wf'],resAxis:'pf',resXAxis:'roc',c2Tbl:true,resFail:'1'}, wcA);
+        r.shownOn=+w.eval('window._reShownN');
         r.myPointAfter=!!d.querySelector('[data-repoint="runs:990325"]');
         var tr=d.querySelector('tr[data-rerow="runs:990325"]');
         if(tr){
@@ -2677,21 +2683,23 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         // (i) the default board with failures hidden: 611 hidden failures used to raise the note on their own
         calls.push(doRender({c2Screen:'explore',resLvl:'all',resAxis:'raw',resXAxis:'dd'},EMPTY_WIN));
         var n=r4Note(),C=w.eval('window._reCause')||{};
-        res.defNote=n?n.textContent.slice(0,240):null;res.defFail=C.fail;res.defFailHidden=C.failHidden;
+        res.defNote=n?n.textContent.slice(0,240):null;res.defFail=C.fail;res.defHeld=+w.eval('window._reFailHeld||0');
         // (ii) a failed run with no walk-forward Sortino, Sortino up: the switch would place nothing
         // (deferred round, D14) LOAD ALL is only offered while the loaded list is capped, so this one-run list stands for a capped one
         var WR=r4Win([mkRun(990325,'FAIL')])+"runsLimit=1;";
         calls.push(doRender({c2Screen:'explore',resLvl:'all',resShow:'runs',resFilt:{fam:['ORB']},resSegs:['wf'],resAxis:'so',resXAxis:'roc',c2Tbl:true},WR));
         n=r4Note();C=w.eval('window._reCause')||{};
-        res.soNote=n?n.textContent.slice(0,300):null;res.soFailBtn=n?!!n.querySelector('[data-resfail]'):null;res.soOlder=C.older;
+        res.soNote=n?n.textContent.slice(0,300):null;res.soFailBtn=n?!!n.querySelector('[data-resfail]'):null;
+        calls.push(doRender({c2Screen:'explore',resLvl:'all',resShow:'runs',resFilt:{fam:['ORB']},resSegs:['wf'],resAxis:'so',resXAxis:'roc',c2Tbl:true,resFail:'1'},WR));
+        res.soOlder=(w.eval('window._reCause')||{}).older;
         // (iii) the same board on PF: the failed run places, so the button carries the count and draws exactly that many
         calls.push(doRender({c2Screen:'explore',resLvl:'all',resShow:'runs',resFilt:{fam:['ORB']},resSegs:['wf'],resAxis:'pf',resXAxis:'roc',c2Tbl:true},WR));
-        n=r4Note();C=w.eval('window._reCause')||{};
-        var fb=n?n.querySelector('[data-resfail]'):null,lb=n?n.querySelector('[data-resloadall]'):null;
-        res.pfOlder=C.older;res.pfFail=C.fail;res.pfBtnTxt=fb?fb.textContent:null;res.loadTip=lb?(lb.getAttribute('title')||''):null;
-        res.pfPlotted=r4Pts();
-        if(fb&&fb.onclick)fb.onclick();
-        res.pfPlottedAfter=r4Pts();
+        // off, the failed run is off the board and counted (owner 12-29); on, exactly the counted rows come back and this one places
+        res.pfPlotted=r4Pts();res.pfHeld=+w.eval('window._reFailHeld||0');res.pfShown=+w.eval('window._reShownN');
+        calls.push(doRender({c2Screen:'explore',resLvl:'all',resShow:'runs',resFilt:{fam:['ORB']},resSegs:['wf'],resAxis:'pf',resXAxis:'roc',c2Tbl:true,resFail:'1'},WR));
+        n=r4Note();C=w.eval('window._reCause')||{};var lb=n?n.querySelector('[data-resloadall]'):null;
+        res.pfOlder=C.older;res.loadTip=lb?(lb.getAttribute('title')||''):null;
+        res.pfPlottedAfter=r4Pts();res.pfShownOn=+w.eval('window._reShownN');
         w.eval('runsLimit=75');
         var r=snap('r4_failnote',calls.every(function(c){return c==='OK';})?'OK':('ERR '+calls.join(' / ')));
         Object.keys(res).forEach(function(k){r[k]=res[k];});
@@ -2725,16 +2733,20 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
       // -- case r4_tpydash: a whole-row count over a whole-row window is not dashed by a partial stretch tick.
       __B(70)&&(function(){
         function cnt(segs){
-          var call=doRender({c2Screen:'explore',resLvl:'sweep',resView:'one',resSegs:segs,resCols:'all',c2Tbl:true},EMPTY_WIN);
+          var call=doRender({c2Screen:'explore',resLvl:'sweep',resFail:'1',resView:'one',resSegs:segs,resCols:'all',c2Tbl:true},EMPTY_WIN);
           var tb=d.querySelector('[data-rescroll] table');if(!tb)return {call:call,found:false};
           var hdr=[].map.call(tb.querySelectorAll('thead th'),function(x){return (x.textContent||'').trim();});
           var iT=-1;hdr.forEach(function(h,i){if(iT<0&&h.indexOf('TRADES / YR')===0)iT=i;});
-          var num=0,dash=0,b55=null;
-          [].forEach.call(tb.querySelectorAll('tr[data-rerow]'),function(tr){var c=tr.cells[iT];var t=c?(c.textContent||'').trim():'';
-            if(t==='—'||!t)dash++;else num++;if(tr.getAttribute('data-rerow')==='book55:1733')b55=t;});
-          return {call:call,found:iT>=0,num:num,dash:dash,b55:b55};}
+          var num=0,dash=0,by={};
+          [].forEach.call(tb.querySelectorAll('tr[data-rerow]'),function(tr){var c=tr.cells[iT],t=c?(c.textContent||'').trim():'',no=t==='\u2014'||!t,q=c&&c.querySelector('[title]');
+            if(no)dash++;else num++;by[tr.getAttribute('data-rerow')]=[no?'':t,q?q.getAttribute('title'):''];});
+          return {call:call,found:iT>=0,num:num,dash:dash,by:by};}
         var lb=cnt(['lb']),all=cnt(['is','wf','lb']);
         var r=snap('r4_tpydash',(lb.call==='OK'&&all.call==='OK')?'OK':('ERR '+lb.call+' / '+all.call));
+        // the write-ups that lose their figure when one stage is ticked: how many, and how many of those say why
+        var L=lb.by||{},A=all.by||{},lost=Object.keys(A).filter(function(k){return A[k][0]&&L[k]&&!L[k][0];});
+        lb.lost=lost.length;lb.why=lost.filter(function(k){return L[k][1].indexOf('typed in for the whole test')>=0;}).length;lb.eg=lost.slice(0,2).map(function(k){return [k,L[k][1]];});
+        delete lb.by;delete all.by;
         r.lb=lb;r.all=all;
       })();
       // ---- REVIEW ROUND 5 (patch_R4.py R4-5 .. R4-9) -------------------------------------------
@@ -2874,7 +2886,7 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
             windows:{optimize:['2010-06-07','2025-06-29'],wf_split:'2016-10-12',lockbox:['2025-06-29','2026-06-29']}}};
         var WC="var F="+JSON.stringify(FIX)+";var doc=(typeof _bookUnitsOnRead==='function'&&typeof _isoTs==='function')?_bookUnitsOnRead(_isoTs(F)):F;"
           +"runHistory=["+JSON.stringify(RUN)+",doc];window._runFull={};window._runFull[String(F.id)]=doc;window._runCfg={};window._runCfg[String(F.id)]=doc;window._runFullOrder=[String(F.id)];window._runHydrating={};window._c2Open=new Set();";
-        var base={c2Screen:'explore',resLvl:'all',resShow:'runs',resFilt:'{"fam":["ORB"]}',resSegs:['wf'],c2Tbl:true};
+        var base={c2Screen:'explore',resLvl:'all',resShow:'runs',resFilt:'{"fam":["ORB"]}',resSegs:['wf'],c2Tbl:true,resFail:'1'};   // off, a failed row is not on the board at all (owner 12-29)
         var calls=[],res={};
         [['so','pf'],['so','dd'],['pf','so'],['dd','so']].forEach(function(ax){
           var p=JSON.parse(JSON.stringify(base));p.resAxis=ax[0];p.resXAxis=ax[1];calls.push(doRender(p,WC));
@@ -2980,7 +2992,7 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
             pos:w.getComputedStyle(sl).position,boxH:Math.round(b.height),boxBottom:Math.round(b.bottom),
             boxMax:Math.round(parseFloat(bx.style.maxHeight)||0),
             inside:(b.bottom<=q.bottom+1)&&(b.bottom<=w.innerHeight+1)&&(b.bottom>=0),
-            reaches:(Math.round(q.top)+cm)>=(w.innerHeight-20)};}
+            reaches:(Math.round(q.top)+cm)>=(w.innerHeight-26)};}   // EXPLORE leaves the page its own bottom margin, 24 px here (owner 12-29)
         var B6={c2Screen:'explore',resLvl:'sweep',resFilt:'{"fam":["ORB"]}',resView:'one',resCols:'all',c2Tbl:true,resSplit:'side',c2Sheet:'filters'};
         var calls=[],res={};
         [[1366,768],[1400,650]].forEach(function(sz){
@@ -3134,12 +3146,12 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
       // D15 - hovering a table row lights its three pinned cells too, and leaving puts them back
       __B(89)&&(function(){var c=doRender({c2Screen:'explore',resLvl:'sweep',c2Tbl:true,resCols:'all'},dfxWin([FIX])),res={};
         var tr=[].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){return t.children.length>3&&w.getComputedStyle(t.children[0]).backgroundImage==='none';})[0];
-        function imgs(){return [0,1,2].map(function(i){return w.getComputedStyle(tr.children[i]).backgroundImage;});}
-        if(tr){res.before=imgs();tr.dispatchEvent(new w.MouseEvent('mouseenter'));res.on=imgs();tr.dispatchEvent(new w.MouseEvent('mouseleave'));res.after=imgs();
+        function imgs(){return [0,1].map(function(i){return w.getComputedStyle(tr.children[i]).backgroundImage;});}
+        if(tr){try{tr.scrollIntoView({block:'center'});}catch(e){}res.before=imgs();tr.dispatchEvent(new w.MouseEvent('mouseenter'));res.on=imgs();tr.dispatchEvent(new w.MouseEvent('mouseleave'));res.after=imgs();
           res.pos=w.getComputedStyle(tr.children[0]).position;res.col=w.getComputedStyle(tr.children[0]).backgroundColor;}
-        dfxCase('dfx_d15',[c],{'a plain row was found':!!tr,'its first three cells are pinned':res.pos==='sticky',
-          'hovered: all three carry the highlight layer':!!res.on&&res.on.every(function(s){return s.indexOf('gradient')>=0;}),
-          'and stay opaque':/^rgb[(]/.test(res.col||''),'left: all three are back as they were':!!res.after&&JSON.stringify(res.after)===JSON.stringify(res.before)},res);})();
+        dfxCase('dfx_d15',[c],{'a plain row was found':!!tr,'its first two cells are pinned':res.pos==='sticky',
+          'hovered: both carry the highlight layer':!!res.on&&res.on.every(function(s){return s.indexOf('gradient')>=0;}),
+          'and stay opaque':/^rgb[(]/.test(res.col||''),'left: both are back as they were':!!res.after&&JSON.stringify(res.after)===JSON.stringify(res.before)},res);})();
 
       // D16 - STACK layout at 1366x768. resSplit:'stack' is now SET here: SIDE became the default
       //   again at v90.14 (the owner's split view), so a case about the stacked column has to ask for it.
@@ -3252,8 +3264,7 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         var hasB1=rows.some(function(x){return (x.textContent||'').indexOf('#'+B1.id)>=0;});
         var hasB2=rows.some(function(x){return (x.textContent||'').indexOf('#'+B2.id)>=0;});
         var row2=rows.filter(function(x){return (x.textContent||'').indexOf('#'+B2.id)>=0;})[0];
-        var nameEl=row2?[].filter.call(row2.querySelectorAll('b'),function(b){return (b.textContent||'').indexOf('BOOK')>=0;})[0]:null;
-        var nameTxt=nameEl?dfxN(nameEl.textContent):'';
+        var nameTxt=row2?dfxN((row2.querySelector('[data-restrat]')||{}).textContent||''):'';
         var whatCell=row2?[].filter.call(row2.querySelectorAll('td'),function(td){var t=td.textContent||'';return t.indexOf('Auto-Validate run #')>=0||t.indexOf('Book run #')>=0;})[0]:null;
         var whatTxt=whatCell?dfxN(whatCell.textContent):'';
         dfxCase('g1_f7',[c],{
@@ -4053,9 +4064,10 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         delete FAILNF.validate.lockbox;
         var Wr=dfxWin([PASS,FAILPL,FAILNF]);
         calls.push(doRender({c2Screen:'explore',resLvl:'valid',resShow:'runs',resSegs:['lb'],resAxis:'raw',resXAxis:'dd',resFail:'0'}, Wr));
-        function why(){return JSON.parse(w.eval('JSON.stringify({fail:(window._reCause||{}).fail,hid:(window._reCause||{}).failHidden})'));}
+        function why(){return JSON.parse(w.eval('JSON.stringify({fail:(window._reCause||{}).fail,held:window._reFailHeld||0,min:window._reMinHeld||0,shown:window._reShownN})'));}
         var hintOff=why();res.off=hintOff;
         calls.push(doRender({c2Screen:'explore',resLvl:'valid',resShow:'runs',resSegs:['lb'],resAxis:'raw',resXAxis:'dd',resFail:'1'}, Wr));
+        res.on=why();
         var plottedTitles=[].map.call(d.querySelectorAll('[data-repoint] title'),function(t){return t.textContent||'';});
         res.failPlDrawnOn=plottedTitles.some(function(s){return s.indexOf('#'+FAILPL.id)>=0;});
         // F20 follow-up (repair round): a failed row held under MIN TRADES has BOTH figures -
@@ -4072,9 +4084,10 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         var hintMin=why();res.min=hintMin;
         dfxCase('g4_f20',calls,{
           'renders OK':calls.every(function(c){return c==='OK';}),
-          'the count says 1 failed row could be drawn, not every failed row (2)':hintOff.fail===1&&hintOff.hid===2,
+          'off, both failed rows are held out and counted, none is called missing from the chart':hintOff.held===2&&!hintOff.fail,
+          'on, exactly those two are back':res.on.held===0&&res.on.shown===hintOff.shown+2,
           'turning SHOW FAILED on actually draws the placeable failed row':res.failPlDrawnOn,
-          'MIN TRADES: a failed row under the floor is not offered as one the switch would draw':hintMin.fail===1
+          'MIN TRADES: a failed row under the floor is counted once, as failed':hintMin.held===3&&hintMin.min===0
         },res);
       })();
 
@@ -5872,7 +5885,7 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
           'PRE-FIX TTM sinks: the pre-fix book has the best figures yet sits after both fixed books, and only the VOID book is after it':cIds.length===4&&cIds[2]===BP.id&&cIds[3]==='209',
           'the pre-fix book wears no crown and takes no green best mark; the crown is on column 1 and a fixed book takes the mark':!cCrownBP&&cCrown0&&cIds[0]!==BP.id&&!cGreenBP&&cGreenFixed,
           'a book dated 2026-09-26 with a TTMSQZ_3_0_ES30SS leg: PRE-FIX TTM on its header':!!cBP&&cBP.textContent==='PRE-FIX TTM'&&cBP.getAttribute('data-rbprefix')===BP.id,
-          'its hover names the fix date, the restated leg and the fixed re-runs':!!cBP&&(cBP.getAttribute('title')||'').indexOf('(2026-09-27)')>=0&&(cBP.getAttribute('title')||'').indexOf('$135,884 to $87,109')>=0&&(cBP.getAttribute('title')||'').indexOf('#458, #459 and #463 onward')>=0,
+          'its hover names the fix date, the restated leg and the fixed re-runs':!!cBP&&(cBP.getAttribute('title')||'').indexOf('(2026-09-27)')>=0&&(cBP.getAttribute('title')||'').indexOf('$135,884 then and $71,795')>=0&&(cBP.getAttribute('title')||'').indexOf('#458, #459 and #463 onward')>=0,
           'the same book dated 2026-09-28 (after the fix): no tag':!cBA,
           'a 2026-09-08 book whose leg is the ATR-engine file TTMSQZ_3_0_ES30N: no tag':!cBN,
           'LEADERBOARD: the pre-fix book row carries PRE-FIX TTM, the 09-28 book and the ES30N book do not':!!lBP&&!lBA&&!lBN,
@@ -6397,11 +6410,11 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         function landsOn(L,id){return L.sub==='runs'&&L.sel===String(id)&&L.head===String(id)&&(famOf(id)==='BOOKS'||L.headFam===famOf(id));}
 
         // ================= 1. EXPLORE configuration rows, both runs ticked =================
-        var CFGP={c2Screen:'explore',resLvl:'valid',resShow:'configs',resCfgRun:['326','424'],c2Tbl:true,resCols:'all'};
+        var CFGP={c2Screen:'explore',resFail:'1',resLvl:'valid',resShow:'configs',resCfgRun:['326','424'],c2Tbl:true,resCols:'all'};
         function tagFam(fm){var hits=FAMS.filter(function(x){return String(fm||'').indexOf(x)>=0;});return hits.length===1?hits[0]:null;}
         function exRows(){return [].slice.call(d.querySelectorAll('tr[data-rank-run]')).map(function(tr){
-          var last=tr.lastElementChild,chip=[].filter.call(last.querySelectorAll('span[title]'),function(s){return (s.getAttribute('title')||'').indexOf('This row is run #')===0;})[0]||null;
-          return {tr:tr,rid:tr.getAttribute('data-rank-run'),nm:last.querySelector('[data-rename]')?last.querySelector('[data-rename]').getAttribute('data-rename'):dfxN(last.textContent),fam:tagFam(dfxN(tr.cells[1].textContent)),run:dfxN(tr.cells[2].textContent),chip:chip?dfxN(chip.textContent):null};});}
+          var chip=[].filter.call(tr.querySelectorAll('span[title]'),function(s){return (s.getAttribute('title')||'').indexOf('This row is run #')===0;})[0]||null;
+          return {tr:tr,rid:tr.getAttribute('data-rank-run'),nm:rowName(tr).replace(/^(#[0-9]+) AV[0-9]+ /,'$1 '),fam:tagFam(dfxN(tr.cells[0].textContent)),run:dfxN(tr.cells[1].textContent),chip:chip?dfxN(chip.textContent):null};});}
         calls.push(doRender(CFGP,wc));chk('explore');
         var R1=exRows();
         // the run pills that tick a run: label, id and hover come from one record
@@ -6448,7 +6461,7 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         //    (a registry write-up whose run is loaded gives way to that run's own row, so the run rows are what carry the fixture ids here; the write-ups of runs that are not on the account keep their static link).
         calls.push(doRender({c2Screen:'explore',resLvl:'all',c2Tbl:true,resCols:'all'},wc));chk('explore-all');
         var stRows=[].slice.call(d.querySelectorAll('tr[data-rank-run]')).map(function(tr){
-          return {tr:tr,rid:tr.getAttribute('data-rank-run'),key:tr.getAttribute('data-rerow')||'',nm:dfxN(tr.lastElementChild.textContent)+' '+dfxN(tr.cells[1].textContent),run:dfxN(tr.cells[2].textContent)};});
+          return {tr:tr,rid:tr.getAttribute('data-rank-run'),key:tr.getAttribute('data-rerow')||'',nm:rowName(tr)+' '+dfxN(tr.cells[0].textContent),run:dfxN(tr.cells[1].textContent)};});
         var deadPtr=[].slice.call(d.querySelectorAll('[data-rank-run]')).filter(function(el){return el.tagName!=='TR'&&!el.onclick;}).length;
         stRows.forEach(function(r){hit('study rows');
           if(lead(r.run)!==r.rid)offend('EXPLORE study row','row '+r.key+' links run '+r.rid+' but its RUN column prints '+r.run);
@@ -7081,10 +7094,9 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
           var tr=d.querySelector('tr[data-rerow="runs:'+id+'"]');
           if(!tr)return {found:false,tags:[],tips:[],grey:false};
           var style=tr.getAttribute('style')||'';
-          var spans=[].filter.call(tr.querySelectorAll('span[title]'),function(s){return (s.textContent||'').indexOf(WARN)===0;});
+          var spans=runTip(tr).split(String.fromCharCode(10)).filter(function(s){return s.indexOf(WARN)===0;});   // the warnings stand in the hover of RUN
           return {found:true,grey:style.indexOf('opacity:0.5')>=0,
-            tags:spans.map(function(s){return dfxN(s.textContent);}),
-            tips:spans.map(function(s){return s.getAttribute('title')||'';})};}
+            tags:spans.map(dfxN),tips:spans};}
         function pointTip(id){var g=d.querySelector('[data-repoint="runs:'+id+'"]'),t=g?g.querySelector('title'):null;
           return t?t.textContent:null;}
         var errAcc=[];
@@ -7275,9 +7287,9 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         var errAcc=[];
         function chk(tag){if(sink.errors.length||sink.uncaught.length)errAcc.push(tag+': '+sink.errors.concat(sink.uncaught).join(' | '));}
         function findRowBy(sub){return [].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){return rowTx(t).indexOf(sub)>=0;})[0]||null;}
-        function levChipOf(tr){if(!tr)return null;
-          var spans=[].slice.call(tr.querySelectorAll('span[title]'));
-          return spans.filter(function(s){var t=(s.textContent||'').trim();return t==='\u25b2 ABOVE'||t==='= ON'||t==='\u25bc BELOW';})[0]||null;}
+        // EXPLORE has no CONFIG column: the class is a line in the hover of RUN
+        function levChipOf(tr){var l=tr?runTip(tr).split(String.fromCharCode(10)).filter(function(t){return / the leverage line[.] /.test(t);})[0]:null;
+          return l?{textContent:l.split(' the leverage line. ')[0],getAttribute:function(){return l;}}:null;}
         function pointTitleFor(sub){
           var ts=[].map.call(d.querySelectorAll('[data-repoint]'),function(g){var t=g.querySelector('title');return t?(t.textContent||''):'';});
           return ts.filter(function(t){return t.indexOf(sub)>=0;})[0]||null;}
@@ -7667,8 +7679,10 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         function recN(){return dots().filter(function(o){return o.k.indexOf('recs:')===0;}).length;}
         function runKeys(){return dots().filter(function(o){return o.k.indexOf('runs:')===0;})
           .map(function(o){return o.k;});}
-        function chips(){return [].map.call(d.querySelectorAll('[data-resrc]'),function(b){
-          return {v:b.getAttribute('data-resrc'),on:/color-mix/.test(b.getAttribute('style')||'')};});}
+        // SOURCE is four ticks and ALL (v100.47): a ticked one carries data-srcon; all four ticked = ALL
+        function chips(){return [].map.call(d.querySelectorAll('[data-resrct]'),function(b){
+          return {v:b.getAttribute('data-resrct'),on:b.hasAttribute('data-srcon')};});}
+        function litOf(c){var on=c.filter(function(x){return x.on;}).map(function(x){return x.v;});return on.length===4?'all':on.join('+');}
         function txt(){return dfxN(d.body.textContent||'');}
         // EVERY SETTING is a choice of VIEW, no longer a SOURCE (board 409)
         function vw(){var b=d.querySelector('[data-resview="cfg"]');return !!b&&/color-mix/.test(b.getAttribute('style')||'');}
@@ -7692,14 +7706,14 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         function mig(pref){var p={c2Screen:'explore',resAxis:'roc30',resXAxis:'ddp',c2Month:'all'};
           for(var k in pref)p[k]=pref[k];
           calls.push(doRender(p,WIN));chk('mig '+JSON.stringify(pref));
-          return {lit:(chips().filter(function(c){return c.on;})[0]||{}).v,runs:runKeys(),recs:recN(),every:vw()};}
+          return {lit:litOf(chips()),runs:runKeys(),recs:recN(),every:vw()};}
         var mValid=mig({resLvl:'valid'}),mSweep=mig({resLvl:'sweep'}),
             mCrown=mig({resLvl:'crown'}),mCfg=mig({resShow:'configs'});
 
-        info={chips:cAll.length,lit:(cAll.filter(function(c){return c.on;})[0]||{}).v,
+        info={chips:cAll.length,lit:litOf(cAll),
           rAll:rAll,kAll:kAll,rChat:rChat,kChat:kChat.length,rEl:rEl,kEl:kEl,rVal:rVal,kVal:kVal,
           mig:{valid:mValid,sweep:mSweep,crown:mCrown,cfg:mCfg},
-          cfgLit:(cCfg.filter(function(c){return c.on;})[0]||{}).v,errs:errAcc.slice(0,3)};
+          cfgLit:litOf(cCfg),errs:errAcc.slice(0,3)};
         dfxCase('w50_source',calls,{
           'one SOURCE selector with five choices, the one picked is lit, and EVERY SETTING is lit under VIEW':
             cAll.length===5&&info.lit==='all'&&!vAll&&info.cfgLit==='valid'&&vCfg,
@@ -8467,13 +8481,15 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         var W=dfxWin([],"window._recMon['all']={state:'ok',rows:"+JSON.stringify([
           rec('a4short','ZSHORT',0.115),rec('a4long','ZLONG',3.0)])+",at:Date.now()};window._reMonKey='all';");
         calls.push(doRender({c2Screen:'explore',resSrc:'chat',c2Month:'all',resAxis:'so',
-          resXAxis:'roc30',resFilt:{fam:['ZSHORT','ZLONG']},resMarks:'dot',c2Tbl:true},W));
+          resXAxis:'ddp',resFilt:{fam:['ZSHORT','ZLONG']},resMarks:'dot',c2Tbl:true,resCols:'all'},W));   // (owner 12-29) under a year no figure per year is made, so an axis that needs none
+        function cellTip(fam,nm){var tr=[].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){return dfxN(t.textContent||'').indexOf(fam)>=0;})[0];if(!tr)return null;
+          var hs=[].slice.call(tr.closest('table').tHead.rows[0].cells),i=hs.map(function(h){return h.getAttribute('data-recol');}).indexOf(nm),c=tr.cells[i],q=c&&c.querySelector('[title]');
+          return c?[dfxN(c.textContent||''),q?q.getAttribute('title'):'']:null;}
         chk('short window');
         var R=(function(){
           var txt=dfxN(d.body.textContent||'');
-          var flags=[].map.call(d.querySelectorAll('[title]'),function(x){
-              return {tip:dfxN(x.getAttribute('title')||''),tx:dfxN(x.textContent||'')};})
-            .filter(function(o){return /SHORT WINDOW/.test(o.tx);});
+          // the flag stands in the hover of RUN
+          var flags=[].filter.call(d.querySelectorAll('tr[data-rerow]'),function(t){return /SHORT WINDOW/.test(runTip(t));}).map(function(t){return {tip:runTip(t)};});
           var dots=[].map.call(d.querySelectorAll('[data-repoint]'),function(g){
             // A RECORD'S MARK IS NOT A CIRCLE - _reRecMark draws the stretch as its own glyph, and
             //   a forward record is a cross with no fill at all. Take the opacity off whichever
@@ -8494,14 +8510,12 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
           'BOTH rows are on the chart - a window too short to annualise is never a reason to drop a row':
             R.nDots===2,
           'the six-week row is flagged SHORT WINDOW and the three-year row is not':R.nFlags===1,
-          'the flag says how many days the row actually covers':/42 days/.test(R.tip),
-          'and by how much its per-year figures were multiplied, so the ROC reads as arithmetic':
-            /multiplied up by about /.test(R.tip),
-          'and it tells the reader what to read instead':/trade count/.test(R.tip),
+          'its figures per year dash and say how many days it covers':['ROC % / YR','ROC @ $30K DD'].every(function(n){var c=cellTip('ZSHORT',n);return !!c&&c[0]==='\u2014'&&/^Only 42 days of data, too short/.test(c[1]);}),
+          'the three-year row keeps its figure':/^40/.test((cellTip('ZLONG','ROC @ $30K DD')||[''])[0]),
           'the short row is drawn fainter than the other record, so the eye discounts it too':
             R.shortOp!=null&&R.longOp!=null&&+R.shortOp<+R.longOp,
           'no console errors':errAcc.length===0
-        },{nFlags:R.nFlags,nDots:R.nDots,shortOp:R.shortOp,longOp:R.longOp,
+        },{cells:[cellTip('ZSHORT','ROC % / YR'),cellTip('ZSHORT','ROC @ $30K DD'),cellTip('ZLONG','ROC @ $30K DD')],nFlags:R.nFlags,nDots:R.nDots,shortOp:R.shortOp,longOp:R.longOp,
            tip:R.tip.slice(0,220),errs:errAcc.slice(0,2)});
       })();
       // -- case d1_windowed_default (owner 2026-11-06: "why still laggy"). WINDOWED ROWS is now
@@ -8716,8 +8730,10 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
           return {full:s.getAttribute('data-relbl')||'',short:dfxN(s.textContent||''),tip:s.getAttribute('title')||'',row:tr?dfxN(rowTx(tr)):'',
             cut:(function(){var td=s.closest('td');return !!td&&td.scrollWidth>td.clientWidth+1;})()};});
         var shortRe=new RegExp('^#'+CID+'[.][0-9]+([.][0-9]+)? AV[12] (raw|gate|tilt|hybrid|keel)( |$)');
-        var crow=L.filter(function(o){return new RegExp('#'+CID+' RAW crowned').test(o.row);})[0]||null;
-        var ovl=L.filter(function(o){return / (gate|tilt|hybrid) /.test(o.short);});
+        // (12-29) the cell leaves the word raw out and writes GATE / TILT / HYBRID / KEEL in capitals; the hover and the dot keep the full label
+        var cellRe=new RegExp('^#'+CID+'[.][0-9]+([.][0-9]+)? AV[12]( (GATE|TILT|HYBRID|KEEL)( |$).*)?$');
+        var crow=L.filter(function(o){return new RegExp('#'+CID+'( AV[12])? RAW crowned').test(o.row);})[0]||null;
+        var ovl=L.filter(function(o){return / (GATE|TILT|HYBRID) /.test(o.short);});
         var seen={},dup=[];L.forEach(function(o){if(seen[o.full])dup.push(o.full);seen[o.full]=1;});
         var tips=[].map.call(d.querySelectorAll('[data-repoint] title'),function(t){return t.textContent||'';});
         var tip=tips.filter(function(t){return t.indexOf('NOISE #'+CID+'.')===0;})[0]||'';
@@ -8726,10 +8742,10 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         dfxCase('c163_cfg_labels',calls,{
           'the fixture has ranked rows and a crowned candidate, so this case tests something':rk.length>10&&want!=null,
           'every configuration row carries the one label (raw + gate + tilt + hybrid rows)':L.length>=30,
-          'every RUN cell reads #RUN.CFG MODE (raw) or #RUN.CFG.N MODE (ML), e.g. "#306.6 raw", "#306.6.1 gate"':L.length>0&&L.every(function(o){return shortRe.test(o.short);}),
+          'every RUN cell reads #RUN.CFG AV1 (raw) or #RUN.CFG AV1 MODE (ML), e.g. "#306.6 AV1", "#306.53 AV1 GATE"':L.length>0&&L.every(function(o){return cellRe.test(o.short);}),
           'every full label (the hover) leads with the family: "NOISE #306.N ..."':L.length>0&&L.every(function(o){return o.full.indexOf('NOISE #'+CID+'.')===0;}),
-          'the crowned row carries the rank worked out here':!!crow&&crow.short.indexOf('#'+CID+'.'+want+' AV1 raw')===0&&/R1/.test(crow.short),
-          'the overlays (gate / tilt / hybrid) carry their own rank, of a row of their own kind, and a model detail':ovl.length>=20&&ovl.every(function(o){var m=new RegExp('^#'+CID+'[.]([0-9]+) AV1 (gate|tilt|hybrid) ').exec(o.short),kd=m?kindAt[+m[1]]:'';return !!m&&(m[2]==='hybrid'?/^(hybrid|hr|hd)$/.test(kd):kd===m[2])&&o.short.indexOf(' '+DOT+' ')>0;}),
+          'the crowned row carries the rank worked out here':!!crow&&crow.short==='#'+CID+'.'+want+' AV1'&&/R1/.test(crow.full),
+          'the overlays (gate / tilt / hybrid) carry their own rank, of a row of their own kind, and a model detail':ovl.length>=20&&ovl.every(function(o){var m=new RegExp('^#'+CID+'[.]([0-9]+) AV1 (GATE|TILT|HYBRID) ').exec(o.short),kd=m?kindAt[+m[1]]:'';return !!m&&(m[2]==='HYBRID'?/^(hybrid|hr|hd)$/.test(kd):kd===m[2].toLowerCase())&&o.short.indexOf(' '+DOT+' ')>0;}),
           'no two configurations of the run read alike':dup.length===0,
           'no RUN cell is cut (long labels end in an ellipsis inside the cell)':L.every(function(o){return !o.cut;}),
           'the hover of a label says what the set number means':!!crow&&crow.tip.indexOf('number '+want+' of '+rk.length+' rows of run #'+CID)>=0,
@@ -9079,6 +9095,7 @@ def main(argv=None):
         return INCONCLUSIVE
 
     cases = data.get('cases') or {}
+    if os.environ.get('CMP2_DUMP'): json.dump(cases, io.open(os.environ['CMP2_DUMP'], 'w', encoding='utf-8'))
     if sum(len(b) for b in BLOCKS) != N_CASES or set(cases) != set(owed):
         print('  missing cases: %s' % ', '.join(sorted(set(owed) - set(cases)))[:600])
         print('CMP2 PROBE: INCONCLUSIVE (%d of %d owed cases reported, %d cases in the file, want %d, why=%s)'
@@ -10406,7 +10423,8 @@ def main(argv=None):
         'floor on: the count in the chart head = plotted + every cause': _on.get('n') is not None and _on['n'] == _on.get('plotted') and _on.get('all') == _on['plotted'] + _on.get('off', 0),
         'floor off: the same sum holds': _of.get('n') is not None and _of['n'] == _of.get('plotted') and _of.get('all') == _of['plotted'] + _of.get('off', 0),
         'the count never exceeds the rows in the table (no row counted twice)': 0 < (_on.get('all') or 0) <= (_on.get('rows') or 0) and 0 < (_of.get('all') or 0) <= (_of.get('rows') or 0),
-        'the floor takes rows away, never adds any': (_on.get('all') or 0) < (_of.get('all') or 0) and _on.get('rows') == _of.get('rows'),
+        'the floor takes rows out of the chart and the table alike (board 439), never adds any': (_on.get('all') or 0) < (_of.get('all') or 0) and (_on.get('rows') or 0) == (_of.get('rows') or 0) - (_on.get('held') or 0),
+        'and counts them': (_on.get('held') or 0) > 0 and _of.get('held') == 0,
         'the dots drawn are the rows counted as plotted': _on.get('pts') == _on.get('plotted') and _of.get('pts') == _of.get('plotted'),
     }
     c_mintrd_ok = all(c_mintrd_chk.values())
@@ -10679,17 +10697,17 @@ def main(argv=None):
         {h: (_v(ri, P1s, h)[1] or '')[:90] for h in ('PF', 'EV R')}))
     if not ok:
         fail('r_runZeroStretch: see the r_runZeroStretch line')
-    # case e1_colorder: item 14 -- RANK / FAMILY / RUN lead, CONFIG is last, both column modes
+    # case e1_colorder: item 14 -- FAMILY / RUN lead, both column modes; rank, name and READ stand in the hover of RUN (owner 12-29)
     r = cases.get('e1_colorder', {})
     e1c_chk = {
         'KEY renders OK': r.get('call') == 'OK',
         'ALL renders OK': r.get('allCall') == 'OK',
-        'KEY header starts RANK, FAMILY, RUN': r.get('keyHdr') == ['RANK', 'FAMILY', 'RUN'],
-        'ALL header starts RANK, FAMILY, RUN': r.get('allHdr') == ['RANK', 'FAMILY', 'RUN'],
-        'KEY header ends CONFIG': r.get('keyHdrLast') == 'CONFIG',
-        'ALL header ends CONFIG': r.get('allHdrLast') == 'CONFIG',
-        'KEY last cell is the CONFIG cell': bool(r.get('keyLastIsConfig')),
-        'ALL last cell is the CONFIG cell': bool(r.get('allLastIsConfig')),
+        'KEY header starts FAMILY, RUN': (r.get('keyHdr') or [])[:2] == ['FAMILY', 'RUN'],
+        'ALL header starts FAMILY, RUN': (r.get('allHdr') or [])[:2] == ['FAMILY', 'RUN'],
+        'KEY has no # and no CONFIG column (owner 12-29)': r.get('keyGone') == 0,
+        'ALL has no # and no CONFIG column (owner 12-29)': r.get('allGone') == 0,
+        'KEY: the name of every row stands in the hover of RUN': r.get('keyNamed') == r.get('keyRows'),
+        'ALL: the name of every row stands in the hover of RUN': r.get('allNamed') == r.get('allRows'),
         'KEY has rows to check': (r.get('keyRows') or 0) > 0,
         'ALL has rows to check': (r.get('allRows') or 0) > 0,
         'KEY cells align with headers (no misaligned rows)': r.get('keyBad') == 0,
@@ -10750,13 +10768,13 @@ def main(argv=None):
     e1k_chk = {
         'renders OK': r.get('call') == 'OK',
         'a table box was found and scrolled both ways': bool(rs.get('found')) and (rs.get('sx') or 0) > 0 and (rs.get('sy') or 0) > 0,
-        'RANK / FAMILY / RUN body cells are position:sticky': rs.get('cellPos') == ['sticky', 'sticky', 'sticky'],
-        'RANK body cell is pinned at the left edge': len(cl) == 3 and 0 <= cl[0] <= 1,
-        'each pinned body cell sits under its own pinned header': len(cl) == 3 and cl == hl,
-        'the pinned cells keep their order (no overlap)': len(cl) == 3 and cl[0] < cl[1] < cl[2],
-        'the first KPI cell scrolled under them': len(cl) == 3 and rs.get('kpiL') is not None and rs.get('kpiL') < cl[2],
-        'pinned body cells have an opaque fill': len(rs.get('cellBg') or []) == 3 and clear not in rs.get('cellBg'),
-        'pinned headers have an opaque fill': len(rs.get('headBg') or []) == 3 and clear not in rs.get('headBg'),
+        'FAMILY / RUN body cells are position:sticky': rs.get('cellPos') == ['sticky', 'sticky'],
+        'FAMILY body cell is pinned at the left edge': len(cl) == 2 and 0 <= cl[0] <= 1,
+        'each pinned body cell sits under its own pinned header': len(cl) == 2 and cl == hl,
+        'the pinned cells keep their order (no overlap)': len(cl) == 2 and cl[0] < cl[1],
+        'the first KPI cell scrolled under them': len(cl) == 2 and rs.get('kpiL') is not None and rs.get('kpiL') < cl[1],
+        'pinned body cells have an opaque fill': len(rs.get('cellBg') or []) == 2 and clear not in rs.get('cellBg'),
+        'pinned headers have an opaque fill': len(rs.get('headBg') or []) == 2 and clear not in rs.get('headBg'),
         'every heading stays at the top of the box': (rs.get('offTop') == []) and bool(rs.get('hdrTops')),
     }
     e1k_ok = all(e1k_chk.values())
@@ -10775,12 +10793,12 @@ def main(argv=None):
     e2c_chk = {
         'renders OK': r.get('call') == 'OK',
         'note found (mentions "not on this chart")': 'not on this chart' in (r.get('noteText') or ''),
-        'the SHOW FAILED ON button is in the note': bool(r.get('failBtnFound')),
-        'at least one row is hidden as a failure before the click': (causeA.get('fail') or 0) >= 1,
+        'a failed row is held out of chart and table, and counted': (r.get('failHeld') or 0) >= 1 and (causeA.get('fail') or 0) == 0,
+        'SHOW FAILED on shows exactly the counted rows more': r.get('callOn') == 'OK' and r.get('shownOn') == (r.get('shownOff') or 0) + (r.get('failHeld') or 0),
         'at least one row is missing a figure on this stage': ((causeA.get('missBoth') or 0) + (causeA.get('missX') or 0) + (causeA.get('missY') or 0)) >= 1,
         'the missing-figure cause names the real reason (no WF money)': 'no WF money recorded' in (r.get('noteText') or ''),
-        'the run is not plotted before the click': r.get('myPointBefore') is False,
-        "clicking the note's SHOW FAILED ON plots the run": r.get('myPointAfter') is True,
+        'the run is not plotted while SHOW FAILED is off': r.get('myPointBefore') is False,
+        'SHOW FAILED on plots the run': r.get('myPointAfter') is True,
         "the plotted run's own PF and ROC read back what it saved": r.get('myPf') == '1.35' and str(r.get('myRoc') or '').startswith('34.4'),
         'part B renders OK': r.get('callB1') == 'OK' and r.get('callB2') == 'OK',
         'the controlled fixture starts fully off the chart, missing Sortino': causeB1.get('plotted') == 0 and causeB1.get('missY') == 3,
@@ -10792,7 +10810,7 @@ def main(argv=None):
          % ([k for k, v in e2c_chk.items() if not v], causeA, r.get('myPointBefore'), r.get('myPointAfter'),
             r.get('myPf'), r.get('myRoc'), causeB1, evr_offer, r.get('plottedAfterSwitch')))
     if not e2c_ok:
-        fail('e2_causes: the not-on-chart note should break off-chart rows down by cause with a working SHOW FAILED ON button and honestly-counted alternatives -- see the e2_causes line')
+        fail('e2_causes: the not-on-chart note should break off-chart rows down by cause with the failed rows held and counted and honestly-counted alternatives -- see the e2_causes line')
 
     # case e2_wryears: item 13 - a write-up under a partial tick dashes its
     # per-year figures with the real reason instead of dividing a stretch's
@@ -10846,12 +10864,12 @@ def main(argv=None):
         'renders OK': r.get('call') == 'OK',
         'row 1741 found on every render': all(x.get('found') for x in (lbL, allL, isL, lbN)),
         'TRADES / YR is a number, not the whole-run count': bool(re.match(r'^[0-9][0-9,.]*$', str(allL.get('tpy') or ''))) and allL.get('tpy') != allL.get('trd'),
-        'TRADES / YR on LOCKBOX (run loaded) equals all three stretches': lbL.get('tpy') == allL.get('tpy'),
-        'TRADES / YR on IN-SAMPLE (run loaded) equals all three stretches': isL.get('tpy') == allL.get('tpy'),
-        'TRADES / YR on LOCKBOX with the run not loaded is the same number, not a dash': lbN.get('tpy') == allL.get('tpy'),
+        # board 422: with ONE stage ticked a typed-in row never shows a whole-test figure as if it were that stage's
+        'TRADES, TRADES / YR and R / YR dash with one stage ticked, run loaded or not': all(x.get(k) == dash for x in (lbL, isL, lbN) for k in ('trd', 'tpy', 'rpy')),
+        'and the dash says the row was typed in for the whole test': all('typed in for the whole test' in (x.get('tpyTip') or '') for x in (lbL, isL, lbN)),
         'no write-up partial-tick reason on TRADES / YR': 'records one window' not in (lbN.get('tpyTip') or ''),
-        'R / YR column on LOCKBOX equals all three stretches': bool(allL.get('rpy')) and allL.get('rpy') != dash and lbL.get('rpy') == allL.get('rpy'),
-        'R / YR chart axis on LOCKBOX equals all three stretches': allL.get('axis') is not None and lbL.get('axis') == allL.get('axis'),
+        'R / YR is on the table and the chart with all three stages': bool(allL.get('rpy')) and allL.get('rpy') != dash and allL.get('axis') is not None,
+        'and off the chart on LOCKBOX alone': lbL.get('axis') is None,
         'LOCKBOX ROC % / YR is still dated off the loaded run': bool(re.match(r'^-?[0-9.]+%$', str(lbL.get('roc') or ''))),
         'IN-SAMPLE ROC % / YR is never dated off the run (dash)': isL.get('roc') == dash,
         'that dash names the write-up reason': 'records one window for the whole row' in (isL.get('rocTip') or ''),
@@ -10862,7 +10880,7 @@ def main(argv=None):
             {k: lbL.get(k) for k in ('trd', 'tpy', 'rpy', 'roc', 'axis')}, {k: allL.get(k) for k in ('trd', 'tpy', 'rpy', 'roc', 'axis')},
             {k: isL.get(k) for k in ('tpy', 'rpy', 'roc')}, {k: lbN.get(k) for k in ('tpy', 'rpy', 'roc')}))
     if not r4w_ok:
-        fail('r4_wrwhole: a write-up citing a loaded run must keep whole-row TRADES / YR and R / YR on every tick -- see the r4_wrwhole line')
+        fail('r4_wrwhole: a write-up citing a loaded run must dash whole-test TRADES / YR and R / YR on a single tick, with the reason -- see the r4_wrwhole line')
 
     # case r4_wfpool
     r = cases.get('r4_wfpool', {})
@@ -10881,22 +10899,20 @@ def main(argv=None):
 
     # case r4_failnote
     r = cases.get('r4_failnote', {})
-    _m = re.search(r'SHOW FAILED ON\D*(\d+)\s*$', str(r.get('pfBtnTxt') or ''))
-    _n = int(_m.group(1)) if _m else None
     r4f_chk = {
         'renders OK': r.get('call') == 'OK',
         'default board, failures hidden: no note (only rows lacking a figure raise it)': r.get('defNote') is None,
-        'placeable failures are fewer than hidden failures there': (r.get('defFail') or 0) < (r.get('defFailHidden') or 0),
+        'the held failures are counted there, none is counted as missing from the chart': (r.get('defHeld') or 0) > 0 and not r.get('defFail'),
         'failed run with no WF Sortino: no SHOW FAILED ON offer': r.get('soFailBtn') is False,
-        'failed run that places: SHOW FAILED ON carries its count': _n is not None and _n == r.get('pfFail') and _n >= 1,
-        'the click draws exactly that many more points': _n is not None and r.get('pfPlottedAfter') == (r.get('pfPlotted') or 0) + _n,
+        'SHOW FAILED on shows exactly the held rows more': (r.get('pfHeld') or 0) >= 1 and r.get('pfShownOn') == (r.get('pfShown') or 0) + (r.get('pfHeld') or 0),
+        'and the failed run that places is drawn': (r.get('pfPlottedAfter') or 0) > (r.get('pfPlotted') or 0),
         'LOAD ALL counts fewer rows when no run records a WF Sortino': r.get('soOlder') is not None and r.get('pfOlder') is not None and r.get('soOlder') < r.get('pfOlder'),
         'LOAD ALL hover says the write-ups give way to run rows on this level': 'replaced by each run' in (r.get('loadTip') or ''),
     }
     r4f_ok = all(r4f_chk.values())
-    line('r4_failnote', r4f_ok, 'failed=%s | defNote=%r defFail=%s/%s | soFailBtn=%s soOlder=%s | pfBtn=%r pfFail=%s pts %s->%s pfOlder=%s'
-         % ([k for k, v in r4f_chk.items() if not v], r.get('defNote'), r.get('defFail'), r.get('defFailHidden'),
-            r.get('soFailBtn'), r.get('soOlder'), r.get('pfBtnTxt'), r.get('pfFail'), r.get('pfPlotted'), r.get('pfPlottedAfter'), r.get('pfOlder')))
+    line('r4_failnote', r4f_ok, 'failed=%s | defNote=%r defFail=%s held=%s | soFailBtn=%s soOlder=%s | pfHeld=%s shown %s->%s pts %s->%s pfOlder=%s'
+         % ([k for k, v in r4f_chk.items() if not v], r.get('defNote'), r.get('defFail'), r.get('defHeld'),
+            r.get('soFailBtn'), r.get('soOlder'), r.get('pfHeld'), r.get('pfShown'), r.get('pfShownOn'), r.get('pfPlotted'), r.get('pfPlottedAfter'), r.get('pfOlder')))
     if not r4f_ok:
         fail('r4_failnote: SHOW FAILED ON and LOAD ALL must only claim rows they can place -- see the r4_failnote line')
 
@@ -10934,13 +10950,14 @@ def main(argv=None):
     r4t_chk = {
         'renders OK': r.get('call') == 'OK' and _lb.get('found') and _all.get('found'),
         'TRADES / YR shows numbers': (_all.get('num') or 0) > 0,
-        'LOCKBOX shows a number on as many rows as all three stretches': _lb.get('num') == _all.get('num'),
-        'book round 55 row 1733 reads the same on both': _lb.get('b55') is not None and _lb.get('b55') == _all.get('b55'),
+        # board 422: one stage ticked = no whole-test figure
+        'LOCKBOX alone shows fewer numbers than all three stretches': (_lb.get('num') or 0) < (_all.get('num') or 0),
+        'and every row that loses its number says why': (_lb.get('lost') or 0) > 0 and _lb.get('why') == _lb.get('lost'),
     }
     r4t_ok = all(r4t_chk.values())
     line('r4_tpydash', r4t_ok, 'failed=%s | lb=%s | all=%s' % ([k for k, v in r4t_chk.items() if not v], _lb, _all))
     if not r4t_ok:
-        fail('r4_tpydash: TRADES / YR must not dash a whole-row count under a partial stretch tick -- see the r4_tpydash line')
+        fail('r4_tpydash: TRADES / YR must dash a whole-test count under a single stage, with its reason -- see the r4_tpydash line')
 
     # ---- REVIEW ROUND 5 (patch_R4.py R4-5 .. R4-9) --------------------------------------------
     dash5 = chr(0x2014)
@@ -10993,23 +11010,24 @@ def main(argv=None):
     _lb, _al = (r.get('lb') or {}), (r.get('all') or {})
     _ll, _wl, _lu = (r.get('lbLoaded') or {}), (r.get('wflbLoaded') or {}), (r.get('lbUnloaded') or {})
     _noIs = 'money only for its lockbox'
+    _one = 'typed in for the whole test'   # board 422: MAR and TRADES / YR rest on whole-test figures, one stage ticked shows none
     r5l_chk = {
         'renders OK': r.get('call') == 'OK',
         'rows found on every render': all(x.get('found') for x in (_lb, _al, _ll, _wl, _lu)),
         'LOCKBOX: MAR, ROC % / YR and PER YEAR dash on row 696': all(_lb.get(k) == dash5 for k in ('MAR', 'ROC % / YR', 'PER YEAR')),
-        'LOCKBOX: each dash says the row records no in-sample money': all(_noIs in (_lb.get(k + '_tip') or '') for k in ('MAR', 'ROC % / YR', 'PER YEAR')),
+        'LOCKBOX: each dash says the row records no in-sample money': all(_noIs in (_lb.get(k + '_tip') or '') for k in ('ROC % / YR', 'PER YEAR')) and _one in (_lb.get('MAR_tip') or ''),
         'all three stretches: the whole-row total over the whole window ($33,468 over 16.06 years)':
             _al.get('PER YEAR') == '$2.1k' and '$33,468 spread over the 16.06 years' in (_al.get('PER YEAR_tip') or '') and _al.get('ROC % / YR') == '2.1%',
         'row 696 is off the ROC chart on LOCKBOX': _lb.get('pt') is False,
         # (owner 2026-10-07) TRADES / YR prints one decimal under 10 and a whole number from 10 up, so 36.6 a year reads 37
-        'TRADES / YR is still the whole-row figure (36.6, shown 37)': _lb.get('TRADES / YR') == '37' and _al.get('TRADES / YR') == '37',
-        'loaded run: LOCKBOX is still placed on the year the run dates (MAR 1.36, hover says 1.00 years)':
-            _ll.get('MAR') == '1.36' and '1.00 years the run this row cites dates' in (_ll.get('PER YEAR_tip') or ''),
+        'TRADES / YR is the whole-row figure on all three (36.6, shown 37), a dash with its reason on LOCKBOX': _al.get('TRADES / YR') == '37' and _lb.get('TRADES / YR') == dash5 and _one in (_lb.get('TRADES / YR_tip') or ''),
+        'loaded run: PER YEAR on LOCKBOX is still placed on the year the run dates (hover says 1.00 years), MAR 1.36 on WF + LB only':
+            _wl.get('MAR') == '1.36' and _ll.get('MAR') == dash5 and '1.00 years the run this row cites dates' in (_ll.get('PER YEAR_tip') or ''),
         'loaded run: WALK-FORWARD + LOCKBOX dates only the lockbox it covers':
             _wl.get('PER YEAR') == _ll.get('PER YEAR') and '1.00 years the run this row cites dates' in (_wl.get('PER YEAR_tip') or ''),
         'loaded run: YEARS shows the whole window the row records, not the dated stretch (round 6)':
             _ll.get('YEARS') == '16.1' and _wl.get('YEARS') == '16.1',
-        'run not loaded: MAR dashes and names the lockbox-only reason': _lu.get('MAR') == dash5 and _noIs in (_lu.get('MAR_tip') or ''),
+        'run not loaded: MAR dashes with its reason, PER YEAR names the lockbox-only one': _lu.get('MAR') == dash5 and _one in (_lu.get('MAR_tip') or '') and _noIs in (_lu.get('PER YEAR_tip') or ''),
     }
     r5l_ok = all(r5l_chk.values())
     line('r5_lbonly', r5l_ok, 'failed=%s | lb=%s | all=%s | lbLoaded=%s | wflbLoaded=%s | lbUnloaded=%s'
