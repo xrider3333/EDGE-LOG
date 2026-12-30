@@ -33,6 +33,8 @@ import argparse
 import datetime as dt
 import hashlib
 import os
+import pickle
+import shutil
 import sys
 
 import numpy as np
@@ -250,6 +252,37 @@ def check():
         pnl_cmp("#511 champion", a, b, 20260102)
 
 
+def window_bars_kept(symbols, days, keys=None, log=print, threads=3, folder=None, fetch=None, step=25):
+    """eodrev_live.window_bars in parts of `step` sessions, each part kept on disk for TODAY only (12-30: the pull grows
+    by one session a day and passed the Razer's 5-minute limit; a stopped build now goes on where it was). Parts of an
+    earlier day are never read: Alpaca re-adjusts old bars after a split, so all parts of a panel come from one day."""
+    fetch = fetch or L.window_bars
+    today = dt.datetime.now(L._ny()).strftime("%Y%m%d")
+    top = folder or os.path.dirname(EOD_OUT)
+    keep = os.path.join(top, "parts_" + today)
+    for x in os.listdir(top):
+        if x.startswith("parts_") and x != "parts_" + today:
+            shutil.rmtree(os.path.join(top, x), ignore_errors=True)
+    os.makedirs(keep, exist_ok=True)
+    days, symbols, out = list(days), list(symbols), {}
+    for i in range(0, len(days), step):
+        part = days[i:i + step]
+        tag = hashlib.sha256(repr((symbols, [str(d) for d in part])).encode()).hexdigest()[:16]
+        p = os.path.join(keep, tag + ".pkl")
+        if os.path.exists(p):
+            with open(p, "rb") as fh:
+                got = pickle.load(fh)          # written by this function on this machine, never downloaded
+        else:
+            got = fetch(symbols, part, keys=keys, log=lambda *_: None, threads=threads)
+            with open(p + ".tmp", "wb") as fh:
+                pickle.dump(got, fh)
+            os.replace(p + ".tmp", p)
+        for sym, df in got.items():
+            out.setdefault(sym, []).append(df)
+        log("refresh: %d / %d sessions" % (min(i + step, len(days)), len(days)))
+    return {sym: pd.concat(v, ignore_index=True) for sym, v in out.items()}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("what", choices=("gldnight", "auchabit", "eodrev", "check"))
@@ -261,7 +294,11 @@ def main(argv=None):
     elif a.what == "eodrev":
         days_back = (dt.date.today() - dt.date.fromisoformat(EOD_START)).days
         assert os.path.abspath(EOD_OUT) not in {os.path.abspath(p) for p in PINNED | {L.DEFAULT_PANEL}}
-        L.refresh_panel(EOD_OUT, days_back=days_back)
+        whole, L.window_bars = L.window_bars, lambda *x, **k: window_bars_kept(*x, fetch=whole, **k)
+        try:
+            L.refresh_panel(EOD_OUT, days_back=days_back)
+        finally:
+            L.window_bars = whole
     else:
         check()
     return 0
