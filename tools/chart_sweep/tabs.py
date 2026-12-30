@@ -37,7 +37,7 @@ def route(q):
     return q.continue_()
 class S:
     def __init__(s,p,w=1920,h=1080):
-        s.b=p.chromium.launch(headless=True,executable_path=a.chrome) if a.chrome else p.chromium.launch(headless=True,channel='chrome')
+        k=dict(headless=True,args=['--disable-gpu','--disable-gpu-compositing','--renderer-process-limit=1','--js-flags=--max-old-space-size=1100']);k.update(dict(executable_path=a.chrome) if a.chrome else dict(channel='chrome'));s.b=p.chromium.launch(**k)
         s.c=s.b.new_context(viewport=dict(width=w,height=h));s.c.route('**/*',route);pg=s.pg=s.c.new_page();pg.set_default_timeout(60000);s.new=[]
         pg.on('pageerror',lambda e:None if re.search('firebase is not defined|sweep: no token|Failed to fetch',str(e)) else s.new.append(str(e)[:240]));pg.on('dialog',lambda d:d.dismiss());pg.on('popup',lambda q:q.close());s.boot(True)
     def e(s,js,*x):return s.pg.evaluate(js,*x)

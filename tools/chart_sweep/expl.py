@@ -59,7 +59,7 @@ def route(q):
     return q.continue_()
 class S:
     def __init__(s,p,w=1920,h=1080,pr=None):
-        s.b=p.chromium.launch(headless=True,executable_path=a.chrome) if a.chrome else p.chromium.launch(headless=True,channel='chrome')
+        k=dict(headless=True,args=['--disable-gpu','--disable-gpu-compositing','--renderer-process-limit=1','--js-flags=--max-old-space-size=1100']);k.update(dict(executable_path=a.chrome) if a.chrome else dict(channel='chrome'));s.b=p.chromium.launch(**k)   # memory (29 December: 2.6 to 3.8 GB a part)
         s.c=s.b.new_context(viewport=dict(width=w,height=h));s.c.route('**/*',route);pg=s.pg=s.c.new_page();pg.set_default_timeout(60000)
         pg.on('pageerror',lambda e:None if 'firebase is not defined' in str(e) else OUT['errs'].append(str(e)[:240]));pg.on('dialog',lambda d:d.dismiss())
         s.base=dict(BASE,**(pr or {}));LAST[:]=[s];s.boot(True)
@@ -75,24 +75,33 @@ class S:
                 if w==60:raise
                 pg.evaluate(SIGN,UID)
         pg.evaluate("()=>renderApp()")
-        pg.wait_for_function("()=>document.querySelectorAll('[data-rexp] tr[data-rerow]').length>5");pg.add_script_tag(path=H+'/expl.js')
+        pg.wait_for_function("()=>document.querySelectorAll('[data-rexp] tr[data-rerow]').length>5||document.querySelectorAll('[data-rexp] table').length>2");pg.add_script_tag(path=H+'/expl.js')
         n=None;same=0;t=time.time()   # until the same rows and dots stand there for 5 seconds: the saved runs come in light first and lose their failed ones when the rest arrives
         while time.time()-t<60:
             pg.evaluate("()=>X.still(8000)");m=pg.evaluate("()=>X.count().then(c=>[X.raw().size,c.rowKeys.length,c.dots.length,!window._runsSlim&&window._oldRunsState!=='loading'&&(window._oldRuns||[]).length>0])");same=same+1 if m==n else 0;n=m
             if same>=4 and m[3]:break
             pg.wait_for_timeout(1000)
         if not n[3]:flag('the older runs have not arrived after 60 seconds')
-        OUT['info']['ready after s']=round(time.time()-t);n=n[0]
+        OUT['info']['ready after s']=round(time.time()-t);n=n[0];s.tidy()
         pg.evaluate("()=>X.snap()")
         OUT['info']['tests']=n
-        if n<500:flag('only %s tests on the board'%n)
+        if n<(100 if 'fam' in str(s.base.get('resFilt')) else 500):flag('only %s tests on the board'%n)
         if a.plant:
             if a.plant not in PLANT:raise SystemExit('no such plant')
             pg.evaluate('()=>{'+PLANT[a.plant]+'}');pg.wait_for_timeout(300)
     def e(s,js,*x):return s.pg.evaluate(js,*x)
+    def tidy(s,every=1):   # let go of what earlier steps left behind, or a long part grows by 700 MB
+        s.k=getattr(s,'k',0)+1
+        if s.k%every:return
+        try:
+            if getattr(s,'cdpg',None) is not s.pg:s.cdp=s.c.new_cdp_session(s.pg);s.cdpg=s.pg
+            s.cdp.send('HeapProfiler.collectGarbage')
+        except Exception:s.cdpg=None
     def set(s,**o):
+        s.tidy(4)
         if not s.e("o=>X.set(o)",o):flag('the page does not come to rest after '+json.dumps(o)[:120])
     def reset(s):   # every setting as it was at the start, also those only a click sets
+        s.tidy(4)
         if not s.e("()=>X.back()"):flag('the page does not come to rest after going back to the start')
     def click(s,xy,button='left',n=1):s.pg.mouse.move(*xy);s.pg.mouse.click(xy[0],xy[1],button=button,click_count=n)
     def shot(s,n):   # what a reader would see: text, rows, picture
@@ -138,7 +147,11 @@ def src(p):
     if B!=A0:flag('SOURCE all four ticks is not ALL: %d against %d'%(len(B),len(A0)))
     n=sum(len(v) for v in T.values())
     if n!=len(U):flag('SOURCE: %d rows stand under two sources'%(n-len(U)))
-    if A0-U:flag('SOURCE: %d rows of ALL under none of the four, first %s'%(len(A0-U),sorted(A0-U)[:3]))
+    X0=A0-U;OUT['info']['need two ticks']=len(X0)   # a write-up that names a run needs CHAT TESTS and the source of that run (T14, 29 December)
+    for v in('el','valid','mix'):
+        if X0:s.set(resSrcT=['chat',v],resSrc='all');X0=X0-set(s.e("()=>X.count()")['rowKeys'])
+    s.reset()
+    if X0:flag('SOURCE: %d rows of ALL under no tick and no pair with CHAT TESTS, first %s'%(len(X0),sorted(X0)[:3]))
     F={}
     for f in FAMS:
         s.set(**dict(s.base,resFilt=json.dumps(dict(fam=[f]))));F[f]=set(s.e("()=>X.count()")['rowKeys']);flags('STRATEGY '+f,s.e("()=>X.story()"))
@@ -149,14 +162,17 @@ def src(p):
     OUT['info']['strategies']={k:len(v) for k,v in F.items()}
 def sort(p,k):
     """both ways on every head, by a real click, in this table view"""
-    V=[dict(resView='one',resCols='all'),dict(resView='study',resCols='all',resFilt=json.dumps(dict(fam=[FAMS[0]]))),dict(resView='one',resCols='key',resSrcT=['chat'],resSrc='chat')][k];s=S(p,2560,1300,V);ks=s.e("()=>X.sortKeys()");N=list(ks);random.Random(a.seed+k).shuffle(N);OUT['info']['heads']=len(N);done=0
+    V=[dict(resView='one',resCols='all'),dict(resView='study',resCols='all',resFilt=json.dumps(dict(fam=[FAMS[0]]))),dict(resView='one',resCols='key',resSrcT=['chat'],resSrc='chat')][k];s=S(p,2560,1300,V)
+    if k==1:s.set(resOpen=s.e("()=>[...document.querySelectorAll('[data-rexp] [data-rebody]')].map(e=>e.getAttribute('data-rebody'))"))   # the studies start closed: open them, or there is nothing to sort
+    ks=s.e("()=>X.sortKeys()");N=list(ks);random.Random(a.seed+k).shuffle(N);OUT['info']['heads']=len(N);done=0
     if len(N)<8:flag('only %d heads can be sorted'%len(N))
     flags('before sorting',s.e("()=>X.under()"))
     for n in N:
         if left()<20:break
         if s.e("n=>!X.shown().includes(n)",n):continue
-        F=[]
+        F=[];s.tidy()
         for way in(1,2):
+            s.tidy(2)
             b=s.e("n=>X.headBox(n)",n)
             if not b:flag(n+' | the head cannot be found');break
             s.click((b[0]+min(b[2]*.4,14),b[1]+b[3]/2));s.e("()=>X.still(15000)");s.e("()=>X.all()");p1=s.e("()=>[String(X.pref('reSortK')||''),!!X.pref('reSortRev')]")
