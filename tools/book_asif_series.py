@@ -1219,6 +1219,25 @@ def _row_key(r):
     return "%s|%s" % (r.get("et"), r.get("side"))
 
 
+def _one_contract(rec, r):
+    """$ of one contract of a row at its own prices, cost off; None when the row or the leg does not say"""
+    try:
+        return ((float(r["xp"]) - float(r["ep"])) * (1 if r["side"] == "long" else -1) - float(rec["cost_pts"])) * \
+            float(rec["mult"]) * float(rec.get("weight") or 1)
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def _exact_size(rec, r):
+    """the size of a row before it was rounded to 3 decimals, read back from its money; the rounded one when that says nothing"""
+    one = _one_contract(rec, r)
+    if one and abs(one) >= 200:
+        x = float(r["pnl"]) / one
+        if abs(x - float(r["size"])) <= 0.0006:
+            return round(x, 8)
+    return float(r["size"])
+
+
 def keep_keel_sizes(rec, saved, shown, today, cap):
     """(record as it may be published, {key: entry} to save once it IS published).
     rec = the replayed leg, saved = this leg's entries of KEEL_SIZES or None (nothing saved yet), shown = its published record.
@@ -1235,19 +1254,22 @@ def keep_keel_sizes(rec, saved, shown, today, cap):
         e = (saved or {}).get(k) or new.get(k)
         if e is None:
             if k in seen:
-                e = {"s": seen[k]["size"], "late": 1 if saved is None else int(bool(seen[k].get("late")))}
+                e = {"s": seen[k]["size"], "x": _exact_size(shown, seen[k]), "late": 1 if saved is None else int(bool(seen[k].get("late")))}
             else:
-                e = {"s": r["size"], "late": int(str(r["et"])[:10] != today)}
+                e = {"s": r["size"], "x": _exact_size(rec, r), "late": int(str(r["et"])[:10] != today)}
+            sh = ((seen[k] if k in seen else r).get("q") or {}).get("sh")
+            if sh:                       # the QQQ shares too: a size on the edge of a rounding must not move by one share
+                e["sh"] = sh
             e["on"] = today
             new[k] = e
         r = {a: b for a, b in r.items() if a != "late"}
         if abs(float(e["s"]) - float(r["size"])) > 1e-9 and float(r["size"]) > 0:
-            f = float(e["s"]) / float(r["size"])
-            pnl = round(float(r["pnl"]) * f, 2)
+            x, one = float(e.get("x") or e["s"]), _one_contract(rec, r)
+            pnl = round(one * x if one is not None else float(r["pnl"]) * x / float(r["size"]), 2)
             dp, dq = pnl - float(r["pnl"]), 0.0
             r.update(size=e["s"], pnl=pnl)
             if r.get("q") and q0.get("shares") and r["q"].get("sh"):
-                n, _c = box_sized_shares(q0["shares"], e["s"], cap)
+                n = e.get("sh") or box_sized_shares(q0["shares"], x, cap)[0]
                 usd = round(float(r["q"]["usd"]) / r["q"]["sh"] * n, 2)
                 dq = usd - float(r["q"]["usd"])
                 r["q"] = dict(r["q"], sh=n, usd=usd)        # risk_usd there is $ a share, risk_usd here $ a contract: both stay

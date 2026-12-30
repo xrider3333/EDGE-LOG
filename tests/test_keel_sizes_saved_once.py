@@ -92,6 +92,19 @@ def test_published_but_not_saved_takes_the_size_of_the_page():
     assert out["tr"][0]["size"] == 1.5 and new["2026-12-31T10:00|long"]["late"] == 0
 
 
+def test_the_money_comes_back_to_the_cent():
+    """the row shows 3 decimals of the size; the unrounded one is read back from the money, the shares are saved as they were"""
+    def real(x, sh):
+        net = round(((28337.25 - 28000.0) - 0.533) * 20.0 * x, 2)
+        r = dict(row("2026-07-01T10:00", 1.0), ep=28000.0, xp=28337.25, size=round(x, 3), pnl=net, q={"sh": sh, "usd": 1.1 * sh})
+        return dict(leg([r]), cost_pts=0.533, mult=20.0, weight=1.0)
+    page = real(1.2504321, 13)
+    shown, saved = b.keep_keel_sizes(page, None, page, "2026-12-30", 60)
+    out, _ = b.keep_keel_sizes(real(3.1, 31), saved, shown, "2026-12-31", 60)
+    assert out["tr"][0]["pnl"] == page["tr"][0]["pnl"] and out["net"] == page["net"]
+    assert out["tr"][0]["q"]["sh"] == 13
+
+
 def test_the_file_never_changes_an_entry(tmp_path):
     f = str(tmp_path / "k.json")
     b.save_keel_sizes({"X": {"a|long": {"s": 1.5, "late": 0, "on": "d1"}}}, f)
