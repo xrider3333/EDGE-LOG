@@ -9042,6 +9042,100 @@
    ],
    "overall": 64,
    "summary": "You shorted a real breakdown to new session lows, and price fell 64 points in your favor within four minutes. You then gave nearly all of it back and closed for 3 points when the 09:45 bar snapped higher. Getting out there was still right, because price was above 28030 by 09:53, but taking profit or trailing the stop during the 09:43 flush would have kept far more."
+  },
+  {
+   "sym": "MES",
+   "date": "2026-12-29",
+   "dir": "SHORT",
+   "key_time": true,
+   "interval": "1m",
+   "entry_time": "10:12",
+   "exit_time": "10:13",
+   "entry": 7464.0,
+   "exit": 7463.75,
+   "qty": 1,
+   "entry_ts": "10:12:56",
+   "exit_ts": "10:13:33",
+   "breakout_candle": "10:11",
+   "stop": 7469.25,
+   "setup": [
+    {
+     "label": "Trend / context",
+     "weight": 20,
+     "score": 16,
+     "note": "Highs stepped down from 7479.50 at 09:59 to 7477.25 at 10:02, and the 10:11 bar broke under the 09:52 low of 7468.25."
+    },
+    {
+     "label": "Entry location",
+     "weight": 20,
+     "score": 10,
+     "note": "The 7464.00 fill was 3.75 points under the 10:10 low of 7467.75 and 13.25 points below the 10:02 high, so it was a late, extended short."
+    },
+    {
+     "label": "Risk definition",
+     "weight": 15,
+     "score": 10,
+     "note": "The 10:11 signal bar high of 7469.25 gave a clear stop, 5.25 points above the fill."
+    },
+    {
+     "label": "R:R to a real level",
+     "weight": 10,
+     "score": 5,
+     "note": "Price was already at new lows for the 30 minutes of bars before entry, so no nearby level marked a target against 5.25 points of risk."
+    },
+    {
+     "label": "Setup match",
+     "weight": 15,
+     "score": 7,
+     "note": "No setup was tagged; the bars show a plain breakdown, with the 10:11 bar closing at 7464.75 near its 7464.00 low."
+    },
+    {
+     "label": "Liquidity / volatility",
+     "weight": 10,
+     "score": 9,
+     "note": "The 10:11 breakdown bar traded 4,222 contracts, the most of any bar since 09:42, over a 5.25 point range."
+    },
+    {
+     "label": "Time of day",
+     "weight": 10,
+     "score": 8,
+     "note": "The 10:12 entry was inside the active first hour of the regular session."
+    }
+   ],
+   "exec": [
+    {
+     "label": "Entry timing",
+     "weight": 25,
+     "score": 14,
+     "note": "The fill came at 10:12:56, almost a full bar after the 10:11 breakdown closed at 7464.75, with 7462.75 already printed in the 10:12 bar."
+    },
+    {
+     "label": "Risk control / MAE",
+     "weight": 25,
+     "score": 21,
+     "note": "The 10:13 bar topped at 7465.00, at most 1.00 point against the fill and well inside the 7469.25 stop."
+    },
+    {
+     "label": "Exit vs MFE",
+     "weight": 25,
+     "score": 8,
+     "note": "The cover at 7463.75 took 0.25 points after 37 seconds; within the next 15 minutes price bounced to 7468.75, under the stop, then reached 7459.00 at 10:22."
+    },
+    {
+     "label": "Sizing",
+     "weight": 15,
+     "score": 12,
+     "note": "One MES contract put about $26 at risk to the 7469.25 stop."
+    },
+    {
+     "label": "Plan adherence",
+     "weight": 10,
+     "score": 4,
+     "note": "No setup, stop or target was logged, so the 37-second exit cannot be checked against a plan."
+    }
+   ],
+   "overall": 62,
+   "summary": "You shorted a real breakdown in a falling tape, but the fill at 7464.00 came nearly a full bar after the move. You covered 37 seconds later for 0.25 points, which fees turned into a $0.63 loss. Price bounced to 7468.75 without reaching the 7469.25 signal-bar stop, then traded down to 7459.00 at 10:22, so holding to the stop would have offered up to 5 points."
   }
  ],
  "na": [
