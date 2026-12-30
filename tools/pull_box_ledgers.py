@@ -74,6 +74,7 @@ FILES = [
     "eodrev/ledger.jsonl", "eodrev/orders_state.json", "eodrev/exec_state.json",
     "eodrev/exec.log", "eodrev/config.json",
 ]
+SHADOW_LEDGER = "cloud_signal/shadow/signals.csv"
 DEFAULT_DEST = r"C:\EdgeLog\box_backup"
 LOG_PATH = r"C:\EdgeLog\logs\pull_box_ledgers.log"
 KEEP_DAYS = 60
@@ -285,6 +286,20 @@ def _land(stage, run_dir):
             os.replace(src, dst)
 
 
+def _publish_shadow_history(run_dir):
+    """Every closed shadow trade of this backup into its own document (board 446,
+    tools/shadow_history_publish.py). Its result is one SHADOW HISTORY line, never an OK/FAIL
+    line, and never changes the backup's own result. Never raises."""
+    try:
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        if root not in sys.path:      # the scheduled task runs this file by path
+            sys.path.insert(0, root)
+        from tools import shadow_history_publish as shp
+        _log(f"SHADOW HISTORY written: {shp.publish(run_dir)['n']} closed trades")
+    except Exception as e:
+        _log(f"SHADOW HISTORY not written: {type(e).__name__}: {str(e)[:200]}")
+
+
 def _pull(args):
     run_dir = os.path.join(args.dest, _dt.datetime.now().strftime("%Y-%m-%d_%H%M"))
     if args.dry_run:
@@ -323,6 +338,8 @@ def _pull(args):
          + (f"; FAILED: {', '.join(f + (' (' + why[f] + ')' if f in why else '') for f in failed)}"
             if failed else "")
          + (f"; grew while read (kept): {', '.join(changed)}" if changed else ""))
+    if SHADOW_LEDGER in written and "qqq_exec/config.json" in written:
+        _publish_shadow_history(run_dir)
     return 0 if status == "OK" else 1
 
 
