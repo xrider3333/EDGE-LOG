@@ -25,10 +25,13 @@ class Refused(Exception):
 class Webull:
     """send[x]: ok | refused | lost (taken, the answer never comes) | gone (never arrived), for x
     like 'L1-O'. fill[x]: shares it fills (default all); the rest keeps working. dark(hhmmss):
-    lookups give nothing at that moment. no_price: fills carry no price."""
-    def __init__(self, clock, send=None, fill=None, dark=None, cancel_ok=True, no_price=False):
+    lookups give nothing at that moment. no_price: fills carry no price.
+    no_count: Webull's record says no number of shares."""
+    def __init__(self, clock, send=None, fill=None, dark=None, cancel_ok=True, no_price=False,
+                 no_count=False):
         self.clock, self.send, self.fill = clock, send or {}, fill or {}
         self.dark, self.cancel_ok, self.no_price = dark or (lambda t: False), cancel_ok, no_price
+        self.no_count = no_count
         self.orders, self.taken, self.lock = {}, [], threading.Lock()
         self.order_v3 = self.account_v2 = self
 
@@ -62,7 +65,7 @@ class Webull:
         o = self.orders.get(coid)
         if o is None:
             raise Exception("HTTP Status: 404 ORDER_NOT_FOUND")
-        return {"orders": [{"client_order_id": coid, "status": o["status"], "filled_quantity": str(o["filled"]),
+        return {"orders": [{"client_order_id": coid, "status": o["status"], "filled_quantity": None if self.no_count else str(o["filled"]),
                             "filled_price": None if self.no_price else "100.0"}]}
 
     def cancel_order(self, acct, coid):

@@ -338,7 +338,7 @@ def lookup(ad, rec):
         return None
     coids = [pt.get("client_order_id") for pt in (rec.get("parts") or []) if pt.get("client_order_id")]
     coids = coids or [rec.get("client_order_id")]
-    filled, notional, statuses, counts = 0.0, 0.0, [], []
+    priced, notional, statuses, counts = 0.0, 0.0, [], []
     for c in coids:
         if not c:
             continue
@@ -349,15 +349,16 @@ def lookup(ad, rec):
         q = float(ans.get("filled") or 0)
         counts.append(ans.get("filled"))
         if q and ans.get("price"):
-            filled += q
+            priced += q
             notional += q * float(ans["price"])
     if not statuses:
         return None
     st = statuses[0] if len(set(statuses)) == 1 else "MIXED:" + ",".join(statuses)
-    out = {"status": st, "filled": filled, "price": (notional / filled) if filled else None}
-    n = None if any(c is None for c in counts) else sum(float(c) for c in counts)
-    if n != filled:                 # shares without a price, or no count: read by _count only
-        out["count"] = n
+    # shares count with or without a price (2026-12-30: no price = "0 filled", never sold)
+    out = {"status": st, "filled": sum(float(c or 0) for c in counts),
+           "price": (notional / priced) if priced else None}
+    if any(c is None for c in counts):
+        out["count"] = None         # Webull gave no number: see _count / _shares
     return out
 
 
@@ -406,6 +407,14 @@ def _count(ans):
     """Shares filled in a lookup() answer; None when Webull gave no count."""
     c = ans.get("count", ans.get("filled"))
     return None if c is None else float(c)
+
+
+def _shares(ans, qty):
+    """Whole shares filled of an order for `qty`; None when nobody can say."""
+    n = _count(ans)
+    if n is None:
+        return int(qty) if ans.get("status") == "FILLED" else None
+    return int(n)
 
 
 def _book_unknown(ad, e, ans):
@@ -462,12 +471,10 @@ def unwind(ad, e, day, why, log=print):
     if ans is None:
         e["unwind"] = "lookup failed"
         return f"{e['sym']} {e['side']}: order lookup failed, left for the exit"
-    filled = int(float(ans.get("filled") or 0))
-    if _no_clear_answer(e["open_rec"]):
-        if not _book_unknown(ad, e, ans):             # not final: prep_at settles it
-            e["unwind"] = "cancel unconfirmed"
-            return f"{e['sym']} {e['side']}: cancel not confirmed, left for the exit"
-        filled = int(e["qty"] if _count(ans) is None else _count(ans))
+    filled = _shares(ans, e["qty"])
+    if filled is None or not _book_unknown(ad, e, ans):       # not final: prep_at settles it
+        e["unwind"] = "cancel unconfirmed"
+        return f"{e['sym']} {e['side']}: cancel not confirmed, left for the exit"
     if filled <= 0:
         if _done(ans) or e["unwind_cancel"].get("ok"):
             e.update(unwind="cancelled", open_ok=False)
@@ -840,14 +847,15 @@ def _read_close_qty(ad, e, tries=None):
     ans = lookup_retry(ad, e["open_rec"], tries=tries)
     if ans is None:
         return False
-    q = int(float(ans.get("filled") or 0))
     if _no_clear_answer(e["open_rec"]):
         # its books move only on a final state: a rest still working is cancelled first
         if not _done(ans):
             ans = _cancel_confirm(ad, e["open_rec"])[1]
         if ans is None or not _book_unknown(ad, e, ans):
             return False
-        q = int(e["qty"] if _count(ans) is None else _count(ans))
+    q = _shares(ans, e["qty"])
+    if q is None:                                     # no number: nothing is sent on a guess
+        return False
     if q <= 0:
         e.update(unwind="cancelled", open_ok=False)
     else:
@@ -1107,7 +1115,7 @@ def _after_close(ad, entries, day, notify, log):
                     working = True
             if ans and hasattr(ad, "apply_order_outcome"):
                 try:
-                    ad.apply_order_outcome(xr.get("_sid"), ans.get("status"), ans.get("filled"))
+                    ad.apply_order_outcome(xr.get("_sid"), ans.get("status"), _count(ans))
                 except Exception:
                     pass
         if working:
@@ -1167,6 +1175,8 @@ def _settle(ad, entries, day, cfg, state, wait, notify, finish, sig=None, one_si
                 x["price"] = (pre * float(px0) + f1 * float(x["price"])) / (pre + f1)
             elif not f1:
                 x["price"] = px0
+            else:
+                x["price"] = None                    # one part unpriced: no average, no P&L
             x["filled"] = pre + f1
         e.update(entry_fill=o.get("price"), filled_qty=o.get("filled") or 0,
                  exit_fill=x.get("price"), exit_status=x.get("status"),
