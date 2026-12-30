@@ -149,3 +149,54 @@ def test_run_with_no_firestore_doc_yet_is_created_without_error(monkeypatch):
     # `starred`/`archived` key as falsy (index.html: `r.starred?0:1`), so a brand new
     # run reads as unstarred/unarchived without sync_runs having to invent the key.
     assert "starred" not in runs.docs["99"]
+
+
+def test_corrected_runs_keep_their_new_figures(monkeypatch):
+    """Board 414: a start must not put the old table's figures back over a corrected run."""
+    runs = _Col({"118": {"id": 118, "best_pnl_usd": 39640, "repaired": {"at": "x"}},
+                 "7": {"id": 7, "best_pnl_usd": 1}})
+    q = _queue(runs)
+    monkeypatch.setattr(runner_mod, "_corrected_run_ids", lambda: {"118"})
+    monkeypatch.setattr(runner_mod.ae, "list_runs", lambda: [{"id": 118}, {"id": 7}])
+    monkeypatch.setattr(runner_mod.ae, "get_run", lambda rid: {"id": rid, "best_pnl_usd": 614875})
+
+    assert q.sync_runs(log=lambda *a: None) == 1
+    assert runs.docs["118"]["best_pnl_usd"] == 39640
+    assert runs.docs["7"]["best_pnl_usd"] == 614875
+
+
+def test_nothing_is_pushed_when_the_store_cannot_be_read(monkeypatch):
+    runs = _Col({"118": {"id": 118, "best_pnl_usd": 39640}})
+    q = _queue(runs)
+    monkeypatch.setattr(runner_mod, "_corrected_run_ids", lambda: None)
+    monkeypatch.setattr(runner_mod.ae, "list_runs", lambda: [{"id": 118}])
+    monkeypatch.setattr(runner_mod.ae, "get_run", lambda rid: {"id": rid, "best_pnl_usd": 614875})
+
+    assert q.sync_runs(log=lambda *a: None) == 0
+    assert runs.docs["118"]["best_pnl_usd"] == 39640
+
+
+def test_marks_that_protect_a_run(monkeypatch):
+    import json
+    from api import fs_local
+
+    class _Con:
+        def execute(self, _q):
+            return self
+
+        def fetchall(self):
+            return self.rows
+
+        def close(self):
+            pass
+
+    con = _Con()
+    con.rows = [("118", json.dumps({"repaired": 1})), ("310", json.dumps({"corrected_1230": {}})),
+                ("125", json.dumps({"rerun_of": 9})), ("7", json.dumps({"note": "corrected"}))]
+    monkeypatch.setattr(fs_local, "config", lambda: {"write_through": True})
+    monkeypatch.setattr(fs_local, "_fm", lambda: type("M", (), {"connect": staticmethod(lambda: con)}))
+    assert runner_mod._corrected_run_ids() == {"118", "310", "125"}
+    con.rows = []
+    assert runner_mod._corrected_run_ids() is None
+    monkeypatch.setattr(fs_local, "config", lambda: {"write_through": False})
+    assert runner_mod._corrected_run_ids() == set()

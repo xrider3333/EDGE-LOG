@@ -251,6 +251,32 @@ def _is_protected_key(k) -> bool:
 _WEB_OWNED_RUN_FIELDS = ("starred", "note", "archived")
 
 
+def _corrected_run_ids():
+    """Ids of stored runs whose figures were corrected or re-run later: sync_runs must never put the
+    old figures of optimizer_history.db back over them (board 414: at every start #118-#121 got their
+    leaked 2026-07 results back). Read from the PC's store, no Firestore read. Empty set when this
+    machine keeps no store; None when it does but cannot be read - the caller then pushes nothing,
+    which costs nothing: the old table has had no new run since #125."""
+    from . import fs_local as _fl
+    if not _fl.config().get("write_through"):
+        return set()
+    try:
+        con = _fl._fm().connect()
+        try:
+            rows = con.execute("SELECT id, data FROM docs WHERE coll='runs'").fetchall()
+        finally:
+            con.close()
+        if not rows:
+            return None
+        out = set()
+        for rid, data in rows:
+            if any(k in ("repaired", "rerun_of") or k.startswith("corrected_") for k in json.loads(data)):
+                out.add(str(rid))
+        return out
+    except Exception:
+        return None
+
+
 def _fs_value_size(v) -> int:
     """Firestore's documented storage size of one value: string = UTF-8 bytes + 1,
     number / timestamp = 8, boolean / null = 1, array = sum of its elements, map = sum of
@@ -1806,10 +1832,16 @@ class FirestoreQueue:
         skipped ... 11,534,336 bytes" production failure in BACKTESTING_STACK.md)."""
         import json as _json
         total = 0
+        kept = _corrected_run_ids()
+        if kept is None:
+            log("  [sync-runs] skipped: the store could not be read, corrected runs cannot be told apart")
+            return 0
         for uid in (self.allow or []):
             col = self.db.collection("users").document(uid).collection("runs")
             batch = self.db.batch(); pending = 0; batch_bytes = 0
             for r in ae.list_runs():
+                if str(r["id"]) in kept:
+                    continue
                 doc = ae.get_run(r["id"])
                 if doc is None:
                     continue
