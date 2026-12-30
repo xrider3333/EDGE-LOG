@@ -434,7 +434,8 @@ def test_basket_saved_right_after_entries(tmp_path, monkeypatch):
         [k["signal_id"] for k in ad.sent]), orig(p, st, d, e)))
     ad = FakeAd()
     _run(tmp_path, ad, monkeypatch)
-    assert len(calls) >= 3 and len(calls[0]) == 6 and all(s.endswith("-O") for s in calls[0])
+    assert calls[0] == []             # the plan, before the first order leaves (2026-12-30)
+    assert len(calls) >= 4 and len(calls[1]) == 6 and all(s.endswith("-O") for s in calls[1])
 
 
 def test_exit_and_fallback_close_filled_qty(tmp_path, monkeypatch):

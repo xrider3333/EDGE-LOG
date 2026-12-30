@@ -14,6 +14,8 @@ ONE DAY (python -m api.eodrev_exec run, started by a systemd timer at 15:27 ET M
          usd_per_side / k per name, whole shares, sized from the file's 15:20 px. All six go
          IN PARALLEL, the way the exits do (_open_all, 2026-12-30: one after another the last
          left 1.65 s late).
+         No clear answer (time-out) is not a refusal: Webull's own record is read after the
+         send, at 15:31 and at prep_at (_look_unknown); still unclear = phone alert.
          ONE-SIDED GUARD: a refused entry closes (or cancels, if unfilled) its rank pair
          (L_i <-> S_i); more than one refused = flatten the whole basket. One alert, reason
          in the ledger.
@@ -336,7 +338,7 @@ def lookup(ad, rec):
         return None
     coids = [pt.get("client_order_id") for pt in (rec.get("parts") or []) if pt.get("client_order_id")]
     coids = coids or [rec.get("client_order_id")]
-    filled, notional, statuses = 0.0, 0.0, []
+    filled, notional, statuses, counts = 0.0, 0.0, [], []
     for c in coids:
         if not c:
             continue
@@ -345,13 +347,18 @@ def lookup(ad, rec):
             return None
         statuses.append(ans["status"])
         q = float(ans.get("filled") or 0)
+        counts.append(ans.get("filled"))
         if q and ans.get("price"):
             filled += q
             notional += q * float(ans["price"])
     if not statuses:
         return None
     st = statuses[0] if len(set(statuses)) == 1 else "MIXED:" + ",".join(statuses)
-    return {"status": st, "filled": filled, "price": (notional / filled) if filled else None}
+    out = {"status": st, "filled": filled, "price": (notional / filled) if filled else None}
+    n = None if any(c is None for c in counts) else sum(float(c) for c in counts)
+    if n != filled:                 # shares without a price, or no count: read by _count only
+        out["count"] = n
+    return out
 
 
 def pair_of(e, entries):
@@ -382,6 +389,64 @@ def _done(ans):
     return str((ans or {}).get("status")) in ("FILLED", "REJECTED", "CANCELLED", "CANCELED", "FAILED")
 
 
+# -- an entry WITHOUT A CLEAR ANSWER (S7's reading, 2026-12-30) --------------------------------
+# Sent together, one short outage can lose the answers of all six. Such an entry is not a
+# refusal: Webull may have filled it. It is `open_unknown` until Webull's own record is read
+# (after the send, at 15:31, at prep_at). Never sent again, never sold on a guess.
+def _no_clear_answer(rec):
+    """True when a send that is not ok may still have put shares in the account."""
+    rec = rec or {}
+    parts = rec.get("parts") or []
+    return not rec.get("ok") and bool(
+        rec.get("outcome") == "UNKNOWN" or any(p.get("filled") for p in parts)
+        or (rec.get("sent") and not parts))       # the adapter itself failed around the send
+
+
+def _count(ans):
+    """Shares filled in a lookup() answer; None when Webull gave no count."""
+    c = ans.get("count", ans.get("filled"))
+    return None if c is None else float(c)
+
+
+def _book_unknown(ad, e, ans):
+    """The adapter booked nothing for an entry without an answer, and closes only what it
+    booked: tell it the FINAL state. True when the books know (or need not be told)."""
+    if e.get("open_booked") or not _no_clear_answer(e.get("open_rec")):
+        return True
+    n = _count(ans)
+    if not _done(ans) or (n is None and ans.get("status") != "FILLED"):
+        return False
+    fn = getattr(ad, "apply_order_outcome", None)
+    for _ in range(3):
+        if fn is None or not (fn(e["open_sid"], ans["status"], n) or {}).get("deferred"):
+            e["open_booked"] = True
+            return True
+    return False
+
+
+def _look_unknown(ad, e, log, last=False):
+    """Read an unclear entry at Webull. Filled or working = an open entry like any other; dead
+    with nothing filled = refused. No answer = still unknown. "No such order" is believed only
+    at a later look (`last`) and only when the account holds nothing of the name either; it
+    is read once more at prep_at all the same (open_lost)."""
+    ans = lookup_retry(ad, e["open_rec"]) or {}
+    st, n = str(ans.get("status")), _count(ans) if ans else None
+    if st == "NOT_FOUND" or not ans:
+        if st == "NOT_FOUND" and last and _live_qty(ad, e) == 0:
+            e.update(open_unknown=False, open_lost=True, open_ok=False,
+                     open_reason="no answer, and Webull knows no such order")
+    elif _done(ans) and st != "FILLED" and n is None:
+        pass                                          # dead, but nobody says how much filled
+    else:
+        up = st == "FILLED" or not _done(ans) or bool(n)
+        e.update(open_unknown=False, open_lost=False, open_ok=up, open_late=up,
+                 open_reason=f"no answer to the send; Webull's record: {st}"
+                             + (f", {n:g} filled" if n is not None else ""))
+        _book_unknown(ad, e, ans)
+    log(f"[PICK6 #511] LOOK {e['leg']} {e['sym']}: "
+        f"{'still no clear answer' if e.get('open_unknown') else e['open_reason']}")
+
+
 def unwind(ad, e, day, why, log=print):
     """Take an accepted entry back out. Cancel any unfilled remainder FIRST, re-read the order's
     final state, then MARKET-close only the quantity that actually filled. A lookup that fails
@@ -398,6 +463,11 @@ def unwind(ad, e, day, why, log=print):
         e["unwind"] = "lookup failed"
         return f"{e['sym']} {e['side']}: order lookup failed, left for the exit"
     filled = int(float(ans.get("filled") or 0))
+    if _no_clear_answer(e["open_rec"]):
+        if not _book_unknown(ad, e, ans):             # not final: prep_at settles it
+            e["unwind"] = "cancel unconfirmed"
+            return f"{e['sym']} {e['side']}: cancel not confirmed, left for the exit"
+        filled = int(e["qty"] if _count(ans) is None else _count(ans))
     if filled <= 0:
         if _done(ans) or e["unwind_cancel"].get("ok"):
             e.update(unwind="cancelled", open_ok=False)
@@ -538,6 +608,8 @@ def run_day(p=None, now_fn=_et_now, adapter=None, log=print, notify=_notify, sle
         if ob_today:
             return {"day": str(day), "result": "entry refused", "why": why}
         return finish("entry refused", why=why)
+    # on disk BEFORE the first order leaves: a crash while the six are out finds them all again
+    _save_basket(p, state, day, [_planned(e, day) for e in plan])
     sent_at = now_fn()
     entries = _open_all(ad, plan, day, log)
     one_sided = None
@@ -546,13 +618,15 @@ def run_day(p=None, now_fn=_et_now, adapter=None, log=print, notify=_notify, sle
     def guard(when):
         """Pair rule: one refused entry unwinds its rank pair; >1 refused flattens the basket."""
         nonlocal one_sided
-        refused = [e for e in entries if not e["open_ok"] and e.get("unwind") != "cancelled"]
+        refused = [e for e in entries if not e["open_ok"] and e.get("unwind") != "cancelled"
+                   and not e.get("open_unknown")]
         new = [e for e in refused if e["leg"] not in handled]
         if not new:
-            return
+            return late_ones()
         handled.update(e["leg"] for e in new)
         why = "; ".join(f"{e['sym']} {e['side']}: {str(e['open_reason'])[:80]}" for e in new)
         live = [e for e in entries if e["open_ok"] and e.get("unwind") not in ("cancelled", "closed")]
+        dark = [e["sym"] for e in entries if e.get("open_unknown")]
         if len(refused) > 1:
             targets, action = live, "flattened the whole basket"
         else:
@@ -560,6 +634,8 @@ def run_day(p=None, now_fn=_et_now, adapter=None, log=print, notify=_notify, sle
             targets = [pr] if pr in live else []
             action = (f"unwound its pair {targets[0]['sym']} {targets[0]['side']}" if targets
                       else "no open pair to unwind")
+        if dark:
+            action += f" (no answer yet, may be held: {', '.join(dark)})"
         notes = [n for n in (unwind(ad, t, day, f"entry refused: {why}", log=log) for t in targets) if n]
         one_sided = one_sided or {"refused": [], "reason": "", "action": "", "unwound": []}
         one_sided["refused"] += [e["leg"] for e in new]
@@ -570,16 +646,42 @@ def run_day(p=None, now_fn=_et_now, adapter=None, log=print, notify=_notify, sle
         one_sided.setdefault("when", []).append(when)
         notify((f"PICK6 #511: entries refused ({when}) - {why} -> {action}"
                 + (" | " + "; ".join(notes) if notes else ""))[:400], log=log)
+        late_ones()
+
+    def late_ones():
+        """An entry that turned out open only after its pair (or the basket) was taken back
+        goes the same way."""
+        flat = sum(1 for x in entries if x["leg"] in handled) > 1
+        for e in entries:
+            pr = pair_of(e, entries) or {}
+            if (e.pop("open_late", None) and e["open_ok"] and not e.get("unwind")
+                    and (flat or pr.get("leg") in handled)):
+                n = unwind(ad, e, day, "answer came after its pair was taken back", log=log)
+                one_sided["unwound"].append(e["leg"])
+                notify(f"PICK6 #511: {e['sym']} {e['side']} was open after all - taken back too"
+                       + (f" | {n}" if n else ""), log=log)
+
+    def look_again(last=False):
+        _pool_each(lambda e: _look_unknown(ad, e, log, last), [e for e in entries if e.get("open_unknown")])
 
     _save_basket(p, state, day, entries)             # at once: a crash before 15:31 must not lose it
     if any(not e["open_ok"] for e in entries):
         # the partner's order is as old as it was when the six went one after another (about
         # 2 s) before it is taken back: a cancel right behind the order races its own fill
         wait(sent_at + _dt.timedelta(seconds=PAIR_HOLD_S))
+        look_again()
+        _save_basket(p, state, day, entries)
     guard("at entry")
-    wait(_at(day, cfg.get("async_check_at") or "15:31:00"))
+    # a late start: Webull still gets LOOK_AFTER_S to refuse an order before the look
+    wait(max(_at(day, cfg.get("async_check_at") or "15:31:00"),
+             sent_at + _dt.timedelta(seconds=LOOK_AFTER_S)))
+    look_again(last=True)
+    dark = [f"{e['sym']} {e['side']} {e['qty']}" for e in entries if e.get("open_unknown")]
+    if dark:
+        notify(f"PICK6 #511: no answer from Webull for {', '.join(dark)} - MAY BE HELD, check the "
+               f"account; read again at the exit", log=log)
     for e in entries:                                 # ASYNC REJECT: refused after acceptance
-        if not e["open_ok"] or e.get("unwind"):
+        if not e["open_ok"] or e.get("unwind") or e.get("open_booked"):     # booked = final
             continue
         ans = lookup_retry(ad, e["open_rec"])
         if ans and str(ans["status"]) in ("REJECTED", "CANCELLED", "CANCELED", "FAILED") \
@@ -602,7 +704,7 @@ RESUME_UNTIL = "16:00"
 
 def open_legs(entries):
     """Basket legs that hold (or may hold) a position no exit has been sent for."""
-    return [e for e in entries or () if e.get("open_ok")
+    return [e for e in entries or () if (e.get("open_ok") or e.get("open_unknown"))
             and e.get("unwind") not in ("cancelled", "closed")
             and not e.get("exit_ok") and not e.get("fb_ok")]
 
@@ -659,6 +761,7 @@ def _save_basket(p, state, day, entries):
 
 EXIT_POOL = 6            # one worker per basket name (k=3 -> 6 legs)
 PAIR_HOLD_S = 2.0        # a partner's entry is taken back no sooner than this after the six went
+LOOK_AFTER_S = 30.0      # the look for late refusals comes no sooner than this after the six went
 CANCEL_TRIES = 3         # reads after a working exit's cancel, LOOKUP_PAUSE_S apart
 DEAD = ("REJECTED", "CANCELLED", "CANCELED", "FAILED")
 
@@ -683,13 +786,23 @@ def _pool_each(fn, items):
         raise errs[0]
 
 
+def _planned(e, day):
+    """A planned entry as saved before the send: nobody knows yet whether it arrived."""
+    sid = signal_id(day, e["leg"], "O")
+    return dict(e, open_ok=False, open_unknown=True, open_sid=sid, open_reason="being sent",
+                open_rec={"ok": False, "outcome": "UNKNOWN", "_sid": sid,
+                          "client_order_id": _client_id(sid)})
+
+
 def _open_all(ad, plan, day, log):
     """The entries, all on the wire together: the same parallel send as the 15:59:50 exits (the
     adapter lock let go for the HTTP call only; every name is its own symbol). A refused, slow
     or timed-out entry holds up no other one. One send per signal id, never a second. Returns
     the entries in plan order once every answer is in -- the same dicts the one-after-another
-    loop made, so all that follows (basket, pair rule, 15:31 look, exits, restart) is as before."""
+    loop made; a send without a clear answer is marked open_unknown (see _look_unknown)."""
     entries = [dict(e) for e in plan]
+    if not entries:
+        return entries
 
     def one(e):
         o = {"leg": e["leg"], "signal_id": signal_id(day, e["leg"], "O"), "symbol": e["sym"],
@@ -698,8 +811,11 @@ def _open_all(ad, plan, day, log):
         rec = send_order(ad, o, wire_unlocked=True)
         e.update(open_ok=bool(rec.get("ok")), open_sid=rec["_sid"],
                  open_reason=rec.get("reason"), open_rec=rec)
+        if _no_clear_answer(rec):
+            e["open_unknown"] = True
         log(f"[PICK6 #511] OPEN {e['leg']} {e['side']} {e['qty']} {e['sym']}: "
-            f"{'ok' if e['open_ok'] else 'REFUSED ' + str(e['open_reason'])}")
+            + ("ok" if e["open_ok"] else ("NO CLEAR ANSWER " if e.get("open_unknown") else "REFUSED ")
+               + str(e["open_reason"])))
     _pool_each(one, entries)
     sent = [e["open_rec"] for e in entries]
     t0 = min(r["_t0"] for r in sent)
@@ -718,12 +834,20 @@ def _exit_due(e):
 def _read_close_qty(ad, e, tries=None):
     """Set e["close_qty"] from the entry's FILLED qty (never the ordered qty). Returns False
     when the order state could not be read (close_qty left unset)."""
-    if e.get("close_qty"):
+    dark = _no_clear_answer(e["open_rec"]) and not e.get("open_booked")
+    if e.get("close_qty") and not dark:
         return True
     ans = lookup_retry(ad, e["open_rec"], tries=tries)
     if ans is None:
         return False
     q = int(float(ans.get("filled") or 0))
+    if _no_clear_answer(e["open_rec"]):
+        # its books move only on a final state: a rest still working is cancelled first
+        if not _done(ans):
+            ans = _cancel_confirm(ad, e["open_rec"])[1]
+        if ans is None or not _book_unknown(ad, e, ans):
+            return False
+        q = int(e["qty"] if _count(ans) is None else _count(ans))
     if q <= 0:
         e.update(unwind="cancelled", open_ok=False)
     else:
@@ -731,15 +855,18 @@ def _read_close_qty(ad, e, tries=None):
     return True
 
 
+def _client_id(sid):
+    try:
+        from api.webull_orders import _sanitize_client_order_id as _coid
+        return _coid(sid)
+    except Exception:                 # pragma: no cover
+        return sid
+
+
 def _build_exit(e, day, what="X", qty=None):
     """The exit order, built at prep_at so exit_at only has the HTTP send left."""
     sid = signal_id(day, e["leg"], what)
-    try:
-        from api.webull_orders import _sanitize_client_order_id as _coid
-        coid = _coid(sid)
-    except Exception:                 # pragma: no cover
-        coid = sid
-    return {"leg": e["leg"], "signal_id": sid, "client_order_id": coid, "symbol": e["sym"],
+    return {"leg": e["leg"], "signal_id": sid, "client_order_id": _client_id(sid), "symbol": e["sym"],
             "side": broker_side(e["side"], "CLOSE"),
             "qty": int(qty if qty is not None else e["close_qty"]), "intent": "CLOSE",
             "order_type": "MARKET", "tif": "DAY", "session": "CORE"}
@@ -811,10 +938,17 @@ def _close_out(ad, entries, day, cfg, wait, notify, log, now_fn=_et_now):
     wait(_at(day, t["prep_at"]))
 
     def prep(e):
+        if e.get("open_unknown") or e.get("open_lost"):       # the last look at an unclear entry
+            _look_unknown(ad, e, log, last=True)
+            if e.get("open_unknown"):
+                notify(f"PICK6 #511: {e['sym']} {e['side']} {e['qty']}: Webull never gave a clear "
+                       f"answer to the entry - MAY BE HELD, nothing sent, check the account", log=log)
+            if not e["open_ok"]:
+                return
         e["_prep_ok"] = _read_close_qty(ad, e)
         if e.get("close_qty"):
             e["exit_order"] = _build_exit(e, day)
-    _pool_each(prep, [e for e in entries if _exit_due(e)])
+    _pool_each(prep, [e for e in entries if _exit_due(e) or e.get("open_unknown") or e.get("open_lost")])
     _warm(ad)
 
     wait(_at(day, t["exit_at"]))
