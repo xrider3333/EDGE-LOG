@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='101.48';
+const VERSION='101.49';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -8856,11 +8856,13 @@ function _elGoFs(e){const r=e.reg;e.mode='fs';
 function _elFsBack(){_elL.subs.forEach(function(e){if(e.dead||e.mode!=='fs'||e.probe||!_elMine(e.path)||!_elCovers(e.coll))return;e.probe=1;
   (e.doc?_elDocFetch(e.rel):_elQFetch(e.q)).then(function(){e.probe=0;_elSubSet(e);},function(){e.probe=0;});});}
 function _elResync(){_elL.subs.forEach(e=>{const was=e.mode;_elSubSet(e);if(was==='local'&&e.mode==='local')_elSubPull(e);});}
+function _elLateKey(){const l=_elL.late;return l?l.n+':'+Math.floor(l.min/15):'';}
 function _elWho(){return fetch(EL_LOCAL+'/v1/whoami',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||j.uid!==window._elLocalUid)throw new Error('who');
     const c=(j.local||[]).slice().sort(),ch=JSON.stringify(c)!==JSON.stringify(_elL.colls||[]);_elL.colls=c;if(!_elL.seq)_elL.seq=j.seq|0;
-    // drawn again when the number of late saves changes, never under an open status panel (a redraw would shut it)
-    _elL.late=(j.late_n|0)?{n:j.late_n|0,min:j.late_min|0}:null;const ln=j.late_n|0;
-    if(ln!==(_elL.lateDrawn|0)&&!document.querySelector('[data-tbdotpanel]:not([hidden])')){try{_tbSwap('tb-status',_tbStatusHtml());_elL.lateDrawn=ln;}catch(_e){}}
+    // drawn again when the number of late saves changes or a quarter of an hour is over, never under an open status panel
+    //   (a redraw would shut it). lateDrawn is noted where the line is built, so any other redraw counts too
+    _elL.late=(j.late_n|0)?{n:j.late_n|0,min:j.late_min|0}:null;
+    if(_elLateKey()!==(_elL.lateDrawn||'')&&!document.querySelector('[data-tbdotpanel]:not([hidden])')){try{_tbSwap('tb-status',_tbStatusHtml());}catch(_e){}}
     if(_elL.down){_elL.down=false;_elL.pollFail=0;_elLocalBack();_elPollStart();}else if(ch)_elResync();else _elFsBack();return true;})
   .catch(function(){return false;});}
 // ledger sweep 12-14: while the PC store is down, look for it every 5 s (not only the once-a-minute check), so a store that
@@ -30435,6 +30437,7 @@ function _tbStatusLines(){
           ['webull',(typeof qbTopChipHtml==='function')?qbTopChipHtml():''],
           ['paper',(()=>{const d=window._qbStatusDot;return d?('<span style="color:'+d.col+'">&#9679;</span> <span style="color:var(--text4)">'+d.txt+'</span>'+(d.chips||'')+(d.more||'')):'';})()]];}
 function _tbStatusHtml(){try{
+  if(window._elLocal)_elL.lateDrawn=_elLateKey();
   const lines=_tbStatusLines(),body=lines.map(x=>x[1]).join('');
   const col=_tbStatusCol(body);
   const word=col==='var(--attn-ok)'?'everything checks out':(col==='var(--attn-amber)'?'something wants a look':'something needs you now');

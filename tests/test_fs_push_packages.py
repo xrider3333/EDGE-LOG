@@ -66,6 +66,7 @@ def con(tmp_path, monkeypatch):
     monkeypatch.setenv("EDGELOG_FS_MIRROR_DB", str(tmp_path / "m.db"))
     monkeypatch.setattr(M, "_usage", lambda: None)
     monkeypatch.setattr(M, "_REFUSED", {})
+    monkeypatch.setattr(M, "_PAUSE", {"until": 0.0})
     c = M.connect()
     yield c
     c.close()
@@ -238,12 +239,17 @@ def test_a_malformed_stored_value_is_skipped_too(con):
     assert M.push(con, db, log=quiet) == 4 and waiting(con) == ["runs/2", "runs/4"]
 
 
-def test_when_everything_is_refused_it_stops_and_says_so(con):
+def test_when_everything_is_refused_it_stops_says_so_and_pauses(con, monkeypatch):
     put(con, 200)
     db = Fake(limit=0)
     with pytest.raises(InvalidArgument):
         M.push(con, db, log=quiet)
     assert len([n for n in db.tries if n == 1]) == M.REFUSED_STOP and len(waiting(con)) == 200
+    n, now = len(db.tries), time.time()
+    db.limit = 10 ** 9
+    assert M.push(con, db, log=quiet) == 0 and len(db.tries) == n                           # paused: costs nothing
+    monkeypatch.setattr(M.time, "time", lambda: now + M.REFUSED_REST + 5)
+    assert M.push(con, db, log=quiet) == 200 and waiting(con) == []                         # and it comes back by itself
 
 
 def test_a_change_made_while_a_package_is_sent_goes_with_the_next_one(con):

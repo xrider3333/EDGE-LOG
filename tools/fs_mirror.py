@@ -1240,6 +1240,7 @@ def _is_refusal(e):
     return any(k.__name__ == "InvalidArgument" for k in type(e).__mro__)
 
 
+_PAUSE = {"until": 0.0}                      # after REFUSED_STOP this process sends nothing until then
 _REFUSED = {}                                # doc path -> (its outbox ids then, try again at, logged at)
 
 
@@ -1276,7 +1277,7 @@ def push(con, db, max_writes=MAX_WRITES, dry=False, log=print):
     if cap <= 0:
         raise MirrorError("no write budget left today (reserve reached); outbox kept, push tomorrow")
     todo = [t for t in todo if not _resting(t)]
-    if not todo:
+    if not todo or time.time() < _PAUSE["until"]:
         return 0
     todo, held, done, tried = todo[:cap], len(todo) - min(len(todo), cap), 0, 0
     left, refused = _packages(todo), 0
@@ -1304,7 +1305,8 @@ def push(con, db, max_writes=MAX_WRITES, dry=False, log=print):
             if len(chunk) == 1:
                 _refuse(chunk[0], bad, log)
                 refused += 1
-                if refused >= REFUSED_STOP and not done:
+                if refused >= REFUSED_STOP and not done:        # or every minute would cost hundreds of writes
+                    _PAUSE["until"] = time.time() + REFUSED_REST
                     raise bad
             else:
                 half = len(chunk) // 2
