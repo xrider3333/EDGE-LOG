@@ -22,6 +22,9 @@ def e(env, monkeypatch):  # noqa: F811
     monkeypatch.setattr(qe, "_query_broker_fill", lambda ad, sid, account_id=None, log=None, outcome=None:
                         _ask(env, ad, sid, outcome))
     qe._STOP_WATCH.arm([])
+    # one watch for the whole process, and every test here opens the same made-up trade id at the same
+    # made-up second: the 5 s rest after a touch (COOLDOWN_S) of the test before must not count here
+    monkeypatch.setattr(qe._STOP_WATCH, "_cool", {})
     env.file = os.path.join(qe.OUT_DIR, "STOP_TRIAL")
     _start(env)
     yield env
@@ -147,7 +150,7 @@ def test_it_sells_only_its_own_share(e):
         e.adapter._apply_intent_to_sent("NOISE", "QQQ", "BUY", 10, "ACCT1", "OPEN")
     e.fake.pos += 10
     e.at_wall(at(DAY, 11, 1, 0))
-    touch(e, 699.89)
+    assert touch(e, 699.89) == [ST.LEG]
     qe._stop_watch_step(e.state, e.cfg, at(DAY, 11, 1, 0), log=e.log)
     assert e.sent()[-1] == ("SELL", 1) and e.fake.pos == 10
     assert e.books()["NOISE"] == 10 and e.books()[ST.LEG] == 0
@@ -168,7 +171,7 @@ def test_a_refused_sale_is_sent_again_and_never_twice(e):
     open_one(e)
     e.fake.refuse_next = [(1, "OPENAPI_TEST_REFUSAL")]
     e.at_wall(at(DAY, 11, 1, 0))
-    touch(e, 699.89)
+    assert touch(e, 699.89) == [ST.LEG]
     e.tick(at(DAY, 11, 1, 0))
     assert e.fake.pos == 1
     for s in range(5, 40, 5):
@@ -186,7 +189,7 @@ def test_a_sale_without_an_answer_is_never_sent_again(e, monkeypatch):
                         lambda *a, **k: calls.append(k["intent"]) or
                         {"ok": False, "sent": True, "outcome": "UNKNOWN"})
     e.at_wall(at(DAY, 11, 1, 0))
-    touch(e, 699.89)
+    assert touch(e, 699.89) == [ST.LEG]
     for s in range(0, 55, 5):
         e.tick(at(DAY, 11, 1, s))
     e.tick(at(DAY, 11, 2, 10))
@@ -304,7 +307,7 @@ def test_a_restart_keeps_the_open_share_watched(e):
 def test_a_leftover_is_told(e):
     open_one(e)
     e.at_wall(at(DAY, 11, 1, 0))
-    touch(e, 699.89)
+    assert touch(e, 699.89) == [ST.LEG]
     e.tick(at(DAY, 11, 1, 0))
     e.tick(at(DAY, 11, 1, 5))
     e.fake.pos = 1                                # Webull holds a share nobody booked
