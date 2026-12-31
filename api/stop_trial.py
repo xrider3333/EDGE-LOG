@@ -9,19 +9,23 @@ ONLY ON PAPER. begin and every send ask the adapter's effective mode; anything b
 nothing. (With real money the gateway refuses the leg as well: it is never in live_legs.)
 
 STARTED BY A FILE: <OUT_DIR>/STOP_TRIAL holding today's date (YYYY-MM-DD). Without it, or with any
-other date, nothing here runs. Remove the file to stop: an open share is then sold at once.
+other date, nothing here runs. Remove the file to stop: an open share is then sold at the next pass.
 
 NEVER IN THE WAY OF A STRATEGY
   * starts only when no strategy holds, sends, re-sends or awaits anything, 10:00 to 15:20;
   * lives inside ONE 5-minute bar: opens 20 to 60 s after a bar's close and is sold at the latest
-    210 s after it, so it is flat a minute before the next bar on which ORB or NOISE can act;
+    210 s after it, so it is flat a minute before the next bar on which ORB or NOISE can act.
+    Only a refusal or a missing answer of Webull can make it longer: a refused sale is sent again
+    with a growing gap, never in the last 50 or first 20 s of a bar (SELL_FROM_S, SELL_TO_S);
+  * asks and sends nothing while the book is quiet (the seconds around a bar's close);
   * its share is the leg STOPTEST in the gateway's books: the gateway clamps a close to what that
     leg holds, so it can never sell a strategy's share;
   * no lot in state["legs"], no row in orders.csv / trades.csv / broker_orders.csv: its own record is
     <OUT_DIR>/stop_trial.csv.
 
 ENDS ITSELF: MAX_TRIES tries a day; once both sides are proven, or from 15:31, one look at Webull
-that nothing is left over (a phone note if it is). A share left by any fault is also seen by the
+that nothing is left over (a phone note if it is). It never ends while an order of its own has no
+final answer from Webull, and sells a share that turns up after the end. A share left by any fault is also seen by the
 book's own reconcile and by its after-hours sell, like any strategy's."""
 import os
 import time
@@ -31,7 +35,9 @@ from . import webull_orders
 LEG = "STOPTEST"
 STOP_AWAY = 0.10
 MAX_TRIES = 4
-CLOSE_TRIES = 3
+TELL_AFTER, GAP_MAX_S = 3, 60.0          # refused sales: a phone note, the longest gap
+ASK_FAST_S, ASK_EVERY_S = 30.0, 30.0     # no answer: ask at every pass, later only this often
+SELL_FROM_S, SELL_TO_S = 20.0, 250.0
 FILL_WAIT_S = 20.0
 START_AT, LAST_START, END_AT, CHECK_AT = "10:00", "15:20", "15:30", "15:31"
 OPEN_FROM_S, OPEN_TO_S, OUT_BY_S = 20.0, 60.0, 210.0
@@ -71,13 +77,24 @@ def _qty(book, leg=LEG):
     return int(round(float(p.get("qty", 0) or 0)))
 
 
-def _undecided(adapter, sid):
-    """True while Webull's answer on this order is not known: it may still fill, so it is never
-    sent a second time."""
+def _undecided(adapter):
+    """True while an order of the test has no final answer from Webull (accepted counts as none):
+    it may still fill or be rejected, so nothing is sold, repeated or ended on it."""
     if _qe()._send_inflight_future() is not None:
         return True
-    coid = webull_orders._sanitize_client_order_id(sid)
-    return any(str(c).startswith(coid) for c in (adapter.status() or {}).get("pending_parts") or [])
+    parts = adapter._state.get("order_parts") or {}
+    return any(c == "unreadable" or (parts.get(c) or {}).get("leg") == LEG
+               for c in adapter._unanswered_orders(adapter._state))
+
+
+def _ask(adapter, lot, sid, log):
+    """Webull's fill price of one test order, or None; its answer goes into the books. Every pass
+    at first, every ASK_EVERY_S once it has kept silent for ASK_FAST_S: one look can take 4 s."""
+    wall = time.time()
+    if wall - lot["at"] > ASK_FAST_S and wall - float(lot.get("asked") or 0) < ASK_EVERY_S:
+        return None
+    lot["asked"] = wall
+    return _qe()._query_broker_fill(adapter, sid, log=log, outcome={})[0]
 
 
 def _clear(state, adapter):
@@ -97,6 +114,8 @@ def _clear(state, adapter):
         return "orders are on hold"
     if st.get("pending_parts") or st.get("open_legs"):
         return "the gateway awaits an order"
+    if _undecided(adapter):
+        return "an earlier test order has no final answer from Webull"
     for book in ("believed_positions", "broker_sent_positions"):
         if any(abs(float((p or {}).get("qty", 0) or 0)) > 1e-9 for p in (st.get(book) or {}).values()):
             return "the gateway's books are not flat"
@@ -123,7 +142,7 @@ def _send(state, adapter, lot, intent, sid, log):
 def _alert(state, problem, log):
     qe = _qe()
     from . import ntfy_push
-    qe._say(state, "stop_trial", qe._phone_day(None), ntfy_push.plain(
+    qe._say(state, "stop_trial", f"{qe._phone_day(None)} {problem}", ntfy_push.plain(
         qe.PHONE_AREA, "CHECK NOW", "not affected (paper test share)", problem,
         "ask Claude", priority="high"), log=log)
 
@@ -151,6 +170,7 @@ def _close(state, t, adapter, why, log, hit=None):
         lot["touch_to_send_s"] = round(t0 - hit["at"], 3)
         lot["touch_to_ack_s"] = round(time.time() - hit["at"], 3)
     lot["phase"], lot["at"], lot["sent_ok"] = "closing", time.time(), bool(rec.get("ok"))
+    lot["asked"] = 0.0
     log(f"[qqq-exec] STOPTEST close {lot['close_id']} ({why}): ok={rec.get('ok')} "
         f"{rec.get('reason') or rec.get('error') or ''}")
 
@@ -181,36 +201,56 @@ def on_hit(state, hit, log=print):
         log(f"[qqq-exec] STOPTEST stop close failed: {type(e).__name__}: {e}")
 
 
+def _tell(state, lot, problem, log):
+    """One phone note per test share and phase."""
+    if lot.get("told") != lot["phase"]:
+        lot["told"] = lot["phase"]
+        _alert(state, problem, log)
+
+
 def _manage(state, t, adapter, nowdt, go, log):
-    """Move the one open test share on. `go` False: it must be sold now."""
-    qe = _qe()
+    """Move the one open test share on, never while the book is quiet. `go` False: sell it now."""
     lot = t["lot"]
     wall = time.time()
     late = (not go or _bar_pos(nowdt) >= OUT_BY_S or wall - lot["opened_at"] >= OUT_BY_S
             or nowdt.strftime("%H:%M") >= END_AT)
+    may_sell = SELL_FROM_S <= _bar_pos(nowdt) <= SELL_TO_S
     if lot["phase"] == "opening":
-        out = {}
-        px, _note = qe._query_broker_fill(adapter, lot["open_id"], log=log, outcome=out)
+        px = _ask(adapter, lot, lot["open_id"], log)
+        if _undecided(adapter):                  # it may still fill: a sale now would be refused
+            if wall - lot["at"] > 60:
+                _tell(state, lot, "Webull has not answered the opening order of the paper test", log)
+            return
+        if not _qty((adapter.status() or {}).get("broker_sent_positions")):
+            return _row(state, t, lot, "not proven", "the opening order did not fill", log)
+        if px is None and not late:
+            return                               # filled, its price is asked again
         if px is not None:
             sign = 1 if lot["side"] == "long" else -1
-            lot.update(phase="open", entry_px=px, stop_px=round(px - sign * STOP_AWAY, 2),
-                       from_epoch=time.time())
-        elif out.get("final"):
-            return _row(state, t, lot, "not proven", f"the opening order is {out.get('status')}", log)
-        elif late or wall - lot["at"] > FILL_WAIT_S:
-            return _close(state, t, adapter, "no answer on the opening order", log)
+            lot.update(entry_px=px, stop_px=round(px - sign * STOP_AWAY, 2), from_epoch=time.time())
+            if not late:
+                lot["phase"] = "open"
+        if late and may_sell:
+            _close(state, t, adapter, "filled too late to be watched", log)
+        return
     if lot["phase"] == "open":
-        if late:
+        if late and may_sell:
             _close(state, t, adapter, "time is up, stop not touched", log)
         return
     if lot["phase"] != "closing":
         return
-    px, unknown = None, bool(lot.get("close_id")) and _undecided(adapter, lot["close_id"])
-    if lot["sent_ok"] or unknown:
-        px, _note = qe._query_broker_fill(adapter, lot["close_id"], log=log, outcome={})
-        unknown = unknown and _undecided(adapter, lot["close_id"])
-    left = _qty((adapter.status() or {}).get("broker_sent_positions"))
-    if px is not None and left == 0:
+    px = None
+    if lot.get("close_id") and (lot["sent_ok"] or _undecided(adapter)):
+        px = _ask(adapter, lot, lot["close_id"], log)
+    if _undecided(adapter):                      # never a second order beside an open question
+        if wall - lot["at"] > 60:
+            _tell(state, lot, "Webull has not answered the sale of the paper test share", log)
+        return
+    if not _qty((adapter.status() or {}).get("broker_sent_positions")):
+        if px is None:
+            if lot["sent_ok"] and wall - lot["at"] <= FILL_WAIT_S:
+                return                           # sold, its price is asked again
+            return _row(state, t, lot, "not proven", lot["why"] + ", no fill price", log)
         lot["exit_px"] = px
         fast = lot.get("touch_to_send_s")
         proven = fast is not None and fast <= PROVEN_S and lot["closes"] == 1
@@ -219,22 +259,12 @@ def _manage(state, t, adapter, nowdt, go, log):
         return _row(state, t, lot, "PROVEN" if proven else "not proven",
                     lot["why"] if proven or fast is None else f"{lot['why']}, but not in one order "
                     f"within {PROVEN_S:g} s", log)
-    if unknown:                                  # never a second order beside an open question
-        if wall - lot["at"] > 60 and not lot.get("told"):
-            lot["told"] = True
-            _alert(state, "Webull has not answered the sale of the paper test share", log)
-        return
-    if wall - lot["at"] <= FILL_WAIT_S and lot["sent_ok"]:
-        return                                   # its fill is still on the way
-    if left == 0:
-        return _row(state, t, lot, "not proven", lot["why"] + ", no fill price", log)
-    if wall - lot["at"] < 2.0:
-        return
-    if lot["closes"] < CLOSE_TRIES:
-        return _close(state, t, adapter, "close again", log)
-    if not lot.get("told"):
-        lot["told"] = True
-        _alert(state, "the paper test share could not be sold; the book sells it after the close", log)
+    # the share is still there: refused, or rejected after it was accepted
+    if lot["closes"] >= TELL_AFTER:
+        _tell(state, lot, f"Webull refused the sale of the paper test share {lot['closes']} times; "
+                          f"it is tried again until it is sold", log)
+    if may_sell and wall - lot["at"] >= min(GAP_MAX_S, 2.0 ** min(lot["closes"], 10)):
+        _close(state, t, adapter, "close again", log)
 
 
 def _finish(state, t, adapter, log):
@@ -268,32 +298,39 @@ def step(state, cfg, nowdt, kill=False, quiet=False, log=print):
         day = nowdt.strftime("%Y-%m-%d")
         have = state.get("stop_trial") or {}
         go = wanted(qe.OUT_DIR, day)
-        if not go and not have.get("lot") and (have.get("day") != day or not have.get("tries")
-                                               or have.get("ended")):
+        if not go and not have.get("lot") and (have.get("day") != day or not have.get("tries")):
             return
         adapter = qe._get_broker_adapter(log=log)
         if adapter.effective_mode()[0] != webull_orders.MODE_PAPER:
             if go and have.get("refused") != day:
                 state["stop_trial"] = dict(have, refused=day)
                 log("[qqq-exec] STOPTEST refused: the account mode is not paper")
+            if have.get("lot"):
+                _tell(state, have["lot"], "the account is not on paper any more and the paper test "
+                                          "share is still open there", log)
+            return
+        if quiet:                                # the seconds around a bar's close
             return
         t = _t(state, day)
-        if t["ended"]:
-            return
         if t["lot"]:
             return _manage(state, t, adapter, nowdt, go and not kill, log)
+        if _undecided(adapter) and t["tries"]:
+            return                               # not over: its last order may still change the books
         left = _qty((adapter.status() or {}).get("broker_sent_positions"))
         if left:
-            # an opening order without an answer was filled after all: sell that one share
+            # a test share nobody follows, also after the end: sell that one share
+            t["ended"] = False
             t["lot"] = {"id": f"qxSTOPTEST{nowdt.strftime('%y%m%d%H%M%S')}X",
                         "side": "long" if left > 0 else "short", "phase": "closing", "closes": 0,
                         "sent_ok": False, "at": 0.0, "opened_at": time.time(),
-                        "why": "late fill of the opening order"}
+                        "why": "a share left over"}
             return _manage(state, t, adapter, nowdt, False, log)
+        if t["ended"]:
+            return
         hhmm = nowdt.strftime("%H:%M")
         todo = [s for s in ("long", "short") if s not in t["proven"]]
         if t["tries"] and (not todo or not go or t["tries"] >= MAX_TRIES or hhmm >= CHECK_AT):
-            if not quiet and time.time() - float(state.get("_last_broker_send_at") or 0) > 15:
+            if time.time() - float(state.get("_last_broker_send_at") or 0) > 15:
                 _finish(state, t, adapter, log)
             return
         if (kill or not go or not todo or not START_AT <= hhmm < LAST_START
@@ -313,7 +350,8 @@ def step(state, cfg, nowdt, kill=False, quiet=False, log=print):
         qe.save_state(state, log=log)            # on disk before the order leaves
         rec = _send(state, adapter, lot, "OPEN", lot["open_id"], log)
         lot["at"] = time.time()
-        if not rec.get("ok") and not (rec.get("sent") or rec.get("outcome") == "UNKNOWN"):
+        if not rec.get("ok") and not (rec.get("sent") or rec.get("outcome") == "UNKNOWN"
+                                      or _undecided(adapter)):
             _row(state, t, lot, "not proven", f"not opened: {rec.get('reason') or rec.get('error')}", log)
     except Exception as e:
         log(f"[qqq-exec] STOPTEST step failed (non-fatal): {type(e).__name__}: {e}")

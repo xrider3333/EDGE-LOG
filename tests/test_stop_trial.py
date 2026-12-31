@@ -1,6 +1,7 @@
 """STOPTEST (board 460): the one paper share that proves the stop watch, through whole ticks.
 Harness: tests/test_qqq_exec_combined_orders.py's Env (real PAPER adapter, FakeAccount, fake wall
 clock). No network, no key."""
+import datetime as dt
 import os
 from types import SimpleNamespace
 
@@ -30,7 +31,10 @@ def e(env, monkeypatch):  # noqa: F811
 def _ask(e, adapter, sid, outcome):
     """The real query without its worker thread."""
     from api import webull_orders as WO
-    f = WO.order_status_fields(adapter.order_status(sid).get("response"), sid)
+    got = adapter.order_status(sid)
+    if not got.get("ok"):
+        return None, got.get("reason")
+    f = WO.order_status_fields(got.get("response"), sid)
     res = adapter.apply_order_outcome(sid, f.get("status"), f.get("filled_quantity"))
     if isinstance(res, dict) and outcome is not None:
         outcome.update(res)
@@ -175,7 +179,7 @@ def test_a_refused_sale_is_sent_again_and_never_twice(e):
 
 def test_a_sale_without_an_answer_is_never_sent_again(e, monkeypatch):
     open_one(e)
-    monkeypatch.setattr(ST, "_undecided", lambda ad, sid: True)
+    monkeypatch.setattr(ST, "_undecided", lambda ad: True)
     monkeypatch.setattr(qe, "_query_broker_fill", lambda *a, **k: (None, "timeout"))
     calls = []
     monkeypatch.setattr(qe, "_place_stock_order_with_timeout",
@@ -189,6 +193,104 @@ def test_a_sale_without_an_answer_is_never_sent_again(e, monkeypatch):
     e.tick(at(DAY, 11, 2, 20))
     assert calls == ["CLOSE"]
     assert len([p for p in e.alarms() if "test share" in p["message"]]) == 1
+
+
+def _run(e, h, m, s, until, step=5, quiet=None):
+    """Ticks every `step` seconds; {clock: orders sent so far} and the clocks with a hold."""
+    t, end, held = at(DAY, h, m, s), at(DAY, *until), []
+    while t <= end:
+        if quiet is None:
+            e.tick(t)
+        else:
+            e.at_wall(t)
+            qe.tick(cfg=e.cfg, state=e.state, now=t, quiet=quiet, log=e.log)
+        if e.adapter.halt_state()[0]:
+            held.append(t.strftime("%H:%M:%S"))
+        t += dt.timedelta(seconds=step)
+    return held
+
+
+def test_a_sale_refused_three_times_is_tried_until_it_is_sold(e):
+    """S7, 2026-12-31: after three refusals the share stayed for the rest of the day."""
+    open_one(e)
+    e.fake.refuse_next = [(1, "OPENAPI_TEST_REFUSAL")] * 5
+    os.remove(e.file)
+    _run(e, 11, 3, 30, (11, 12, 0))
+    assert e.fake.pos == 0 and len(e.fake.refused) == 5
+    assert e.sent() == [("BUY", 1), ("SELL", 1)]
+    assert rows(e)[0]["result"] == "not proven" and e.books()[ST.LEG] == 0
+    assert len([p for p in e.alarms() if "refused the sale" in p["message"]]) == 1
+
+
+@pytest.mark.parametrize("sec", [15, 40, 90, 230])
+def test_a_slow_opening_fill_is_never_sold_before_it_is_there(e, sec):
+    """S7: a sale beside a working buy was refused three times and the share stayed."""
+    e.fake.async_fills = True
+    e.fake.fill_after_sec = sec
+    e.tick(at(DAY, 11, 0, 30))
+    t = at(DAY, 11, 0, 35)
+    while not (e.state["stop_trial"].get("lot") or {}).get("entry_px"):
+        assert t < at(DAY, 11, 9, 0) and e.sent() == [("BUY", 1)]
+        e.tick(t)
+        t += dt.timedelta(seconds=5)
+    os.remove(e.file)
+    e.fake.async_fills = False
+    _run(e, 11, 10, 0, (11, 12, 0))
+    assert e.fake.refused == [] and e.fake.pos == 0 and e.books()[ST.LEG] == 0
+    assert e.state["stop_trial"]["ended"] and e.state["stop_trial"]["clean"]
+
+
+def test_it_does_not_end_while_its_opening_order_has_no_answer(e):
+    """S7: the start file removed, 'ended', then the buy filled: one share stayed."""
+    place, detail = e.fake.order_v3.place_order.side_effect, e.fake.order_v3.get_order_detail.side_effect
+
+    def lost(acct, orders):
+        place(acct, orders)
+        raise TimeoutError("read timed out")
+    e.fake.async_fills = True
+    e.fake.order_v3.place_order.side_effect = lost
+    e.fake.order_v3.get_order_detail.side_effect = TimeoutError("read timed out")
+    e.tick(at(DAY, 11, 0, 30))
+    e.fake.order_v3.place_order.side_effect = place
+    os.remove(e.file)
+    _run(e, 11, 0, 35, (11, 3, 0))
+    assert not e.state["stop_trial"]["ended"] and len(e.fake.sent) == 1
+    assert len([p for p in e.alarms() if "not answered the opening" in p["message"]]) == 1
+    e.fake.order_v3.get_order_detail.side_effect = detail
+    e.fake.fill_pending()
+    e.fake.async_fills = False
+    _run(e, 11, 3, 5, (11, 8, 0))
+    assert e.sent() == [("BUY", 1), ("SELL", 1)] and e.fake.pos == 0
+    assert e.state["stop_trial"]["ended"] and e.state["stop_trial"]["clean"]
+
+
+def test_a_share_that_turns_up_after_the_end_is_sold(e):
+    open_one(e)
+    os.remove(e.file)
+    _run(e, 11, 0, 40, (11, 1, 30))
+    assert e.state["stop_trial"]["ended"]
+    with e.adapter._lock:
+        e.adapter._apply_intent_to_sent(ST.LEG, "QQQ", "BUY", 1, "ACCT1", "OPEN")
+    e.fake.pos = 1
+    _run(e, 11, 1, 35, (11, 2, 30))
+    assert e.fake.pos == 0 and e.state["stop_trial"]["ended"]
+
+
+def test_while_the_book_is_quiet_it_asks_and_sends_nothing(e, monkeypatch):
+    open_one(e)
+    asked = []
+    monkeypatch.setattr(ST, "_ask", lambda *a: asked.append(a))
+    _run(e, 11, 3, 30, (11, 4, 55), quiet=lambda: True)
+    assert asked == [] and e.sent() == [("BUY", 1)]
+
+
+def test_an_open_share_when_the_mode_is_no_longer_paper_is_told(e, monkeypatch):
+    open_one(e)
+    monkeypatch.setattr(e.adapter, "effective_mode", lambda: ("OFF", "test"))
+    for s in (40, 45):
+        ST.step(e.state, e.cfg, at(DAY, 11, 0, s), log=e.log)
+    assert e.sent() == [("BUY", 1)]
+    assert len([p for p in e.alarms() if "not on paper any more" in p["message"]]) == 1
 
 
 def test_a_restart_keeps_the_open_share_watched(e):
