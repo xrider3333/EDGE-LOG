@@ -2344,10 +2344,11 @@ class FirestoreQueue:
         if job.get("type") == "validate" and isinstance(doc.get("validate"), dict):
             try:
                 from augur_engine import luck_seat
-                _ls = luck_seat.for_run(job.get("strategy"), result.get("best_params"),
-                                        famkey or self._family_of(job.get("strategy", "")),
-                                        job.get("instrument"), mm, job.get("cost_pts"), df, dt,
-                                        own_tries=result.get("n_evaluated"))
+                with self._method_as_the_run(job, result.get("method_params")):
+                    _ls = luck_seat.for_run(job.get("strategy"), result.get("best_params"),
+                                            famkey or self._family_of(job.get("strategy", "")),
+                                            job.get("instrument"), mm, job.get("cost_pts"), df, dt,
+                                            own_tries=result.get("n_evaluated"))
                 if _ls:
                     doc["validate"]["luck_seat"] = json_safe(_ls)
             except Exception as _e:

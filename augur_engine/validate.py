@@ -715,7 +715,7 @@ _METHOD_ROUNDS = 3     # how often a validate may start over because its winner 
 def _price_methods(strategy, params, kw, optimize_to):
     """What the roll guard answers for these settings on the validate's search window and on its whole window: the same
     question, by the same function (rolls.plan_for), that a plain play of the run asks. None = nothing to compare (no
-    contract switches here, or the guard refuses the file with these settings: a plain play cannot be made either)."""
+    contract switches here); "refused" = the guard refuses the file with these settings, so no plain play exists either."""
     from . import rolls as _R
     from .strategies import load_strategy
     mod = load_strategy(strategy) if isinstance(strategy, str) else strategy
@@ -731,49 +731,68 @@ def _price_methods(strategy, params, kw, optimize_to):
             with _R.one_method(params):
                 plan = _R.plan_for(mod, arrays, getattr(mod, "__file__", None) or str(strategy), params)
         except _R.RollGuardError:
-            return None
+            return "refused"
         if plan.get("root") is None:
             return None
-        out.append((plan.get("method"), plan.get("kind")))
+        out.append(plan.get("method"))
     return out
 
 
 def _one_method_per_run(fn):
-    """One Auto-Validate, one answer from the roll guard's method test (rolls.one_method) - and the answer a plain play of
-    its winner gets. The winner is not known before the search, so the run asks with empty settings first. When the winner,
-    asked with its own settings, gets another answer (#269: its test read raw prices, its trade list did not), the whole
-    validate is done again with the winner's answer, and `method_params` names the settings that were asked. The second
-    search may pick another winner, so that one is asked too. A run that never settles says so (`method_unsettled`)."""
+    """One Auto-Validate, one answer from the roll guard's method test (rolls.one_method) - and, where that takes a contract
+    jump out, the answer a plain play of its winner gets. The winner is not known before the search, so the run asks with
+    empty settings first. When the winner's own settings then get another, jump-free answer (#269: its test read raw prices,
+    its trade list did not), the whole validate is done again with that answer, and `method_params` names the settings that
+    were asked. The second search may pick another winner, so that one is asked too. A winner that asks for RAW prices never
+    starts a second round: that would put the jump back into the signals (board 414).
+    Whatever does not come out even is saved in validate.price_method.note, never passed over:
+      "winner reads raw" / "winner refused" / "not settled" / "second round refused" (then the last finished result stands)."""
     @_functools.wraps(fn)
     def run(*args, **kw):
         from . import rolls as _R
         with _R.one_method():
             out = fn(*args, **kw)
-        asked, evolved = {}, (out or {}).get("evolved_file") if isinstance(out, dict) else None
+        if not isinstance(out, dict):
+            return out
+        asked, note, rounds, evolved, err, first = {}, None, 1, out.get("evolved_file"), None, None
         strategy = evolved or (args[0] if args else kw.get("strategy"))
-        for again in range(1, _METHOD_ROUNDS + 1):
-            own = out.get("best_params") if isinstance(out, dict) else None
-            to = (((out.get("validate") or {}).get("windows") or {}).get("optimize") or [None, None])[1] if own else None
+        while True:
+            own = out.get("best_params")
+            to = (((out.get("validate") or {}).get("windows") or {}).get("optimize") or [None, None])[1]
             if not own or not strategy or not to:
                 break
             want = _price_methods(strategy, own, kw, to)
-            have = _price_methods(strategy, asked, kw, to) if want else None
-            if not want or not have or want == have:
+            have = _price_methods(strategy, asked, kw, to) if want not in (None, "refused") else None
+            first = first or have                                    # what the first round read
+            if want == "refused":
+                note = "winner refused"
                 break
-            if again == _METHOD_ROUNDS:
-                out["method_unsettled"] = True
-                print("[validate] price method NOT SETTLED after %d rounds: the winner asks for %s, the run read %s"
-                      % (again, want, have))
+            if want is None or have in (None, "refused") or want == have:
+                break
+            if "raw" in want:
+                note = "winner reads raw"
+                break
+            if rounds == _METHOD_ROUNDS:
+                note = "not settled"
                 break
             print("[validate] the winner's own settings ask for %s, the run read %s: validated again with the winner's method"
                   % (want, have))
-            asked = dict(own)
             redo = dict(kw, discover="auto") if evolved else kw      # the rewrite is done: judge the same file again
-            with _R.one_method(asked):
-                out = fn(strategy, *args[1:], **redo) if args else fn(**dict(redo, strategy=strategy))
-            out["method_params"] = asked
+            try:
+                with _R.one_method(own):
+                    new = fn(strategy, *args[1:], **redo) if args else fn(**dict(redo, strategy=strategy))
+            except _R.RollGuardError as e:                           # hours of finished work: keep it, and say what is wrong
+                note, err = "second round refused", str(e)[:300]
+                break
             if evolved:
-                out["evolved_file"] = evolved
+                new["evolved_file"] = evolved
+                new["validate"].update({k: out["validate"].get(k) for k in ("discover", "evolved_file", "discover_err")})
+            out, asked, rounds = new, dict(own), rounds + 1
+            out["method_params"] = asked
+        if rounds > 1 or note:
+            out.setdefault("validate", {})["price_method"] = dict(rounds=rounds, note=note, asked=asked, want=want, have=have, first=first,
+                                                                  **({"error": err} if err else {}))
+            print("[validate] price method: %d round(s)%s" % (rounds, ", " + note.upper() if note else ""))
         return out
     return run
 

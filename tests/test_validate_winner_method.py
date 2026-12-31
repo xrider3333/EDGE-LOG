@@ -57,7 +57,8 @@ def test_the_test_and_the_plain_play_count_the_same_trades(tape, tmp_path, count
     p = _file(tmp_path, float(np.median(O)))
     r = run(p, **JOB)
     own = r["best_params"]
-    assert own["flat"] == 0.0 and seen == [{}, own] and r["method_params"] == own and "method_unsettled" not in r
+    assert own["flat"] == 0.0 and seen == [{}, own] and r["method_params"] == own and r["validate"]["price_method"] == dict(
+        rounds=2, note=None, asked=own, want=["difference"] * 2, have=["difference"] * 2, first=["raw"] * 2)
     plain = run_backtest(p, arrays=_load(), params=own, return_trades=True)
     assert plain["_meta"]["roll_stamp"]["signal_method"] == "difference"
     n, net = _full(r)
@@ -70,7 +71,7 @@ def test_the_test_and_the_plain_play_count_the_same_trades(tape, tmp_path, count
 def test_a_run_whose_answers_agree_is_played_once_and_says_nothing(tape, tmp_path, counted):  # noqa: F811
     run, seen = counted
     r = run(_file(tmp_path, 0.0), **JOB)
-    assert seen == [{}] and "method_params" not in r and "method_unsettled" not in r
+    assert seen == [{}] and "method_params" not in r and "price_method" not in r["validate"]
 
 
 @pytest.mark.parametrize("name", ["NQDIP_1_2.py"])
@@ -87,16 +88,59 @@ def test_a_file_that_takes_the_jump_out_itself_is_left_alone(tape, name):  # noq
     assert plan["kind"] == "roll-aware strategy" and not plan["adjust"]
 
 
-def test_a_run_that_never_settles_says_so(tape, tmp_path):  # noqa: F811
-    from augur_engine.validate import _METHOD_ROUNDS, _one_method_per_run
-    p, level = _file(tmp_path, 0.0), {"flat": float(np.median(O))}
+def _fake(best, refuse_from=99):
+    """A validate that only picks a winner; best(asked settings) -> the winner's settings."""
+    from augur_engine.validate import _one_method_per_run
     seen = []
 
-    def fake(strategy, **k):                                   # on raw prices the plain setting wins, on adjusted ones the level
+    def one(strategy, **k):
         seen.append(R.asked_settings())
-        return {"best_params": {"flat": 0.0} if seen[-1].get("flat") else dict(level), "validate": WINDOW}
-    out = _one_method_per_run(fake)(p, **MARKET)
-    assert len(seen) == _METHOD_ROUNDS and out["method_unsettled"] is True
+        if len(seen) >= refuse_from:
+            raise R.RollGuardError("a searched setting held a trade over a contract switch")
+        return {"best_params": best(seen[-1]), "validate": dict(WINDOW), "round": len(seen)}
+    return _one_method_per_run(one), seen
+
+
+def test_a_run_that_never_settles_says_so(tape, tmp_path, monkeypatch):  # noqa: F811
+    import augur_engine.validate as V
+    ask = {0.0: ["ratio"] * 2, 1.0: ["difference"] * 2}
+    monkeypatch.setattr(V, "_price_methods", lambda s, p, kw, to: ask[p["k"]] if p else ["raw"] * 2)
+    run, seen = _fake(lambda asked: {"k": 1.0 - asked.get("k", 0.0)})      # every round picks the other one
+    out = run("x.py", **MARKET)
+    assert len(seen) == V._METHOD_ROUNDS and out["validate"]["price_method"]["note"] == "not settled"
+    assert out["validate"]["price_method"]["rounds"] == V._METHOD_ROUNDS and out["method_params"] == seen[-1]
+
+
+def test_a_refused_second_round_keeps_the_finished_one(tape, tmp_path):  # noqa: F811
+    p = _file(tmp_path, float(np.median(O)))
+    run, seen = _fake(lambda asked: {"flat": 0.0}, refuse_from=2)
+    out = run(p, **MARKET)
+    pm = out["validate"]["price_method"]
+    assert seen == [{}, {"flat": 0.0}] and out["round"] == 1 and "method_params" not in out
+    assert pm["note"] == "second round refused" and pm["rounds"] == 1 and "contract switch" in pm["error"]
+    assert pm["have"] == ["raw", "raw"] and pm["want"] == ["difference", "difference"]
+
+
+def test_a_winner_that_reads_raw_does_not_put_the_jump_back(tape, tmp_path):  # noqa: F811
+    run, seen = _fake(lambda asked: {"flat": float(np.median(O))})
+    out = run(_file(tmp_path, 0.0), **MARKET)
+    assert seen == [{}] and out["validate"]["price_method"]["note"] == "winner reads raw" and "method_params" not in out
+
+
+def test_a_winner_the_guard_refuses_is_named(tape, tmp_path):  # noqa: F811
+    p = _file(tmp_path, 0.0)
+    s = open(p, encoding="utf-8").read()
+    open(p, "w", encoding="utf-8").write('ROLL_SIGNAL = "difference"\n' + s)
+    run, seen = _fake(lambda asked: {"flat": float(np.median(O))})
+    out = run(p, **MARKET)
+    assert seen == [{}] and out["validate"]["price_method"]["note"] == "winner refused"
+
+
+def test_the_luck_line_is_measured_the_way_the_run_was():
+    """The runner measures it after the validate, so it must be inside the same question as curve, stamp and trade list."""
+    import re
+    src = open(os.path.join(ROOT, "api", "runner.py"), encoding="utf-8").read()
+    assert re.search(r'_method_as_the_run\(job, result\.get\("method_params"\)\):\s+_ls = luck_seat\.for_run', src)
 
 
 def test_folds_in_worker_processes_get_the_same_method(tape, tmp_path, monkeypatch):  # noqa: F811

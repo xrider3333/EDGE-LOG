@@ -82,12 +82,12 @@ def top_configs(doc, keys, n=TOP_N):
     return out
 
 
-def month_rows(cfgs, arrays, idx, strategy, cost_pts, label):
+def month_rows(cfgs, arrays, idx, strategy, cost_pts, label, asked=None):
     """One dict of {(year, month): net} per config, from one backtest each."""
     rows, n = [], len(idx)
     for i, cfg in enumerate(cfgs, 1):
         try:
-            with one_method():               # the Auto-Validate priced all its rows with one method
+            with one_method(asked):          # the Auto-Validate priced all its rows with one method
                 bt = run_backtest(strategy, arrays=arrays, params=cfg, cost_pts=cost_pts,
                                   return_trades=True)
         except Exception as e:
@@ -181,8 +181,8 @@ def main():
         rA, rB = _load(cache)
         print("month rows read from cache (%d + %d configs)" % (len(rA), len(rB)))
     else:
-        rA = month_rows(cA, arrays, idx, strategy, cost, "A")
-        rB = month_rows(cB, arrays, idx, strategy, cost, "B")
+        rA = month_rows(cA, arrays, idx, strategy, cost, "A", A.get("method_params"))
+        rB = month_rows(cB, arrays, idx, strategy, cost, "B", B.get("method_params"))
         _save(cache, rA, rB)
         print("month rows cached ->", cache)
 
