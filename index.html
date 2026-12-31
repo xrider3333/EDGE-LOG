@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='102.18';
+const VERSION='102.19';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -13277,8 +13277,8 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.closest&&e.targ
 // -> {chips: [{key, label ('20' | '#463'), name ('Book 20' | '#463 today')}], ml: [keys]}
 const BKA_LIMS=['20','25','30','35','40','50'];
 // board 319 (12-20): raw one-leg SHADOW books whose leg is a row of the ledgers' one list (shadow tag only: no book chip, no ML tag).
-// A key here must be in tools/book_legs_publish.py SHADOW_BOOKS and hold only legs classed 'shadow' (tests/test_ledger_raw_shadow_books.py).
-const BKA_RAW_BOOKS=['616_nopick','616','556_raw','562','561','511'];
+// A key here must be in tools/book_legs_publish.py SHADOW_BOOKS and hold only legs that can never be PAPER (tests/test_ledger_raw_shadow_books.py).
+const BKA_RAW_BOOKS=['616_nopick','616','556_raw','562','561','524','511'];
 function bkaPanelBooks(B){const out={chips:[],ml:[],raw:[]};const bk=(B&&B.books&&typeof B.books==='object')?B.books:null;if(!bk)return out;
   const has=k=>!!bk[k]&&!booksIsGold(B,k);
   BKA_LIMS.forEach(l=>{const k=[l+'_nogold_ml',l+'_nogold',l].find(has);if(k)out.chips.push({key:k,label:l,name:'Book '+l});});

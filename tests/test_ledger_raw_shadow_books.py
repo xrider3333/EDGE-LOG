@@ -35,7 +35,7 @@ def _raw_books():
 def test_raw_books_are_named_and_published():
     keys = _raw_books()
     assert keys and len(keys) == len(set(keys))
-    assert keys == ["616_nopick", "616", "556_raw", "562", "561", "511"]      # the judged no-pick row first, then its comparison; PICK6 #511 last (board 327)
+    assert keys == ["616_nopick", "616", "556_raw", "562", "561", "524", "511"]      # the judged no-pick row first, then its comparison; #524 left the books 12-30 (board 442); PICK6 #511 last (board 327)
     for k in keys:
         assert k in pub.SHADOW_BOOKS, "%s is not on the publish list (tools/book_legs_publish.py SHADOW_BOOKS)" % k
         # the ML shadow books have their own rule on the page (the _keel / _gate / _hybrid key); a raw book is none of them
@@ -68,7 +68,8 @@ def test_raw_book_legs_are_shadow_only_and_have_an_as_if_spec():
         assert len(legs) == 1, "%s: a raw shadow book is one leg" % k
         for leg in legs:
             c = bt.BOOK_LEG_CLASS[leg["id"]]
-            assert c["cls"] == "shadow" and c["max"] == "SHADOW" and c["exec_leg"] is None, (k, leg["id"], c)
+            # 'grey' = NQ futures with no QQQ executor (#524): even less than SHADOW, never an order
+            assert (c["cls"], c["max"]) in (("shadow", "SHADOW"), ("grey", "OFF")) and c["exec_leg"] is None, (k, leg["id"], c)
             assert leg["id"] in asif.LEG_SPECS, "%s has no as-if spec (tools/book_asif_series.py LEG_SPECS)" % leg["id"]
 
 
