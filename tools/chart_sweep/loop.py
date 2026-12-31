@@ -56,6 +56,7 @@ def watch(cmd,d,seen,cwd,limit=0):
         p=subprocess.Popen(cmd,env=env,cwd=cwd,stdin=subprocess.DEVNULL,stdout=lf,stderr=subprocess.STDOUT,creationflags=LOW);last=0
         while p.poll() is None:
             time.sleep(2)
+            if p.poll() is not None:break   # it ended by itself, perhaps while this program was paused: then the clock says nothing (30 December: 4 finished parts were thrown away as 'time limit')
             if time.time()-last>25:flags(d,seen);last=time.time()
             if (limit and time.time()-t>limit) or (limit and stop()):subprocess.run(['taskkill','/F','/T','/PID',str(p.pid)],capture_output=True);p.wait();return 'time limit'
     return p.returncode
