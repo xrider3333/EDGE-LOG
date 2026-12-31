@@ -31,7 +31,7 @@ def _setup(monkeypatch, answers, t0=1000.0):
 
     monkeypatch.setattr(qe, "_query_broker_fill", fake_query)
     monkeypatch.setattr(qe, "_finish_fill_capture",
-                        lambda item, px, note, log=print: finished.append((item["signal_id"], px)))
+                        lambda item, px, note, log=print, state=None: finished.append((item["signal_id"], px)))
     state = {}
     qe._queue_broker_fill_capture(state, leg="L1", intent="OPEN", signal_id="S1",
                                   account_id="A", shadow_px=100.0, log=NOOP)
