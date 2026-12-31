@@ -7,6 +7,7 @@ import collections,http.server,json,os,random,re,subprocess,sys,threading,time,u
 H=os.path.dirname(os.path.abspath(__file__));A=sys.argv[1:];PASS=int(A[1]);CHUNK=int(A[2])
 S=json.load(open(A[0] if A else os.path.join(H,'settings.json'),encoding='utf-8'));H=S.get('pack') or H;SH=json.load(open(os.path.join(H,'shared.json'),encoding='utf-8'))
 SLOW=[];PL=dict(dict(slow=[],never=[]),**(S.get('plant') or {}));RES=os.path.join(H,S['result']);REPO=S['repo'];PORT=int(S['store_port']);T0=time.time();LOG=[];FAULTS=collections.OrderedDict();SRV=None
+assert SH['COLLECT'].count('t.slice(0,900)')==1;SH['COLLECT']=SH['COLLECT'].replace('t.slice(0,900)','t.slice(0,20000)')   # whole texts: cut at 900 letters, '#362 AV1' became '#362 AV', and nothing behind it was ever read (30 December)
 BAD=[re.compile(SH['BAD_A']),re.compile(SH['BAD_B'])]
 KNOWN=[re.compile(l.rstrip('\n')) for l in open(os.path.join(H,'known.txt'),encoding='utf-8') if l.strip() and l[0]!='#']
 # Judged on 28 December, one by one: these are right as they stand. Only the words themselves are taken out, the rest of the same text is still read.
@@ -20,10 +21,10 @@ def write(state,places=0,done=0,todo=0):
         json.dump({'state':state,'pass':PASS,'chunk':CHUNK,'places':places,'done':done,'todo':todo,'version':VER,'runs':RUNS,'log':LOG,'slow':SLOW,'faults':[{'kind':k,'n':c,'first':x,'places':w} for (k,_),(c,x,w) in FAULTS.items()]},f,indent=1,ensure_ascii=False)
 RUNS=0
 VER='?'
-def fault(kind,where,text,extra=''):
+def fault(kind,where,text,extra='',at=0):   # at = where in the text it stands
     t=re.sub(r'\s+',' ',str(text))
     if any(k.search(t) for k in KNOWN): return
-    k=(kind,re.sub(r'\d+','9',t)[:80]);c,f,w=FAULTS.get(k,(0,None,[]));FAULTS[k]=(c+1,f or '%s | %s | %s'%(where,t[:240],extra),w+[str(where)]*(str(where) not in w));CUR[0]+=1   # the same words with other figures are one line, but every place is named
+    k=(kind,re.sub(r'\d+','9',t)[:80]);c,f,w=FAULTS.get(k,(0,None,[]));i=len(re.sub(r'\s+',' ',str(text)[:at]));FAULTS[k]=(c+1,f or '%s | %s | %s'%(where,t[:240] if i<200 else t[:80]+' ... '+t[max(0,i-110):i+110],extra),w+[str(where)]*(str(where) not in w));CUR[0]+=1   # the same words with other figures are one line, but every place is named
 CUR=[0]
 def git(*a): return subprocess.run(['git','-C',REPO]+list(a),capture_output=True,check=True).stdout
 def get(u): return json.load(urllib.request.urlopen('http://127.0.0.1:%d/v1/%s'%(PORT,u),timeout=60))
@@ -75,12 +76,12 @@ def main():
             t=q['t']
             for rx,_ in RIGHT:t=rx.sub(' ',t)
             m=BAD[0].search(t) or BAD[1].search(t)
-            if m: fault('word '+m[0][:16],where,t,m[0])
+            if m: fault('word '+m[0][:16],where,t,m[0],m.start())
             for m in re.finditer(r'(?:#|\b[Rr]un |\bREPORT )(\d{1,3})(?![\d%])((?:\.\d+)?)( AV[12])?',t):
                 if m[1] not in REC: continue
                 n,av=want(m[1])
-                if n!=m[1]: fault('old number',where,t,'%s is #%s'%(m[0],n))
-                elif m[0][0]=='#' and av and not m[3] and not re.match(r'\W{0,4}\(?AV[12]',t[m.end():]) and 'AV' not in (q['c'] or ''): fault('side missing',where,t,m[0]+' '+av)
+                if n!=m[1]: fault('old number',where,t,'%s is #%s'%(m[0],n),m.start())
+                elif m[0][0]=='#' and av and not m[3] and not re.match(r'\W{0,4}\(?AV[12]',t[m.end():]) and 'AV' not in (q['c'] or ''): fault('side missing',where,t,m[0]+' '+av,m.start())
     def head(pg,x,sec):   # the report of this very run; None = not there after so many seconds
         t=time.time()
         while time.time()-t<sec:
