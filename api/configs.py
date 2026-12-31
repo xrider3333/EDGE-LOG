@@ -141,6 +141,9 @@ def load_config_trades(root, payload, log=print) -> dict:
     config = str(payload.get("config") or "raw").lower()
     if config not in CONFIGS:
         return {"ok": False, "error": f"unknown config {config!r} (must be one of {CONFIGS})"}
+    from api.blotter import REPEATED_PLAY, repeated_run
+    if repeated_run(payload.get("run_id"), log):
+        return {"ok": False, "error": REPEATED_PLAY}
 
     instrument = payload.get("instrument")
     timeframe = payload.get("timeframe") or "5m"

@@ -500,6 +500,42 @@ def blotter_readings(rows, payload):
         return {"ok": False, "error": "%s: %s" % (type(e).__name__, e)}
 
 
+REPEATED_MARKS = ("repaired", "corrected_1227", "corrected_1230")
+REPEATED_LIST = "this run was repeated, its trade list is not stored yet"
+REPEATED_PLAY = "this run was repeated with corrected prices or rules, playing it here would give other trades than its report"
+
+
+def _store_db():
+    """The local store's file (tools/fs_mirror.py: db_path), or None on a machine without one."""
+    p = os.environ.get("EDGELOG_FS_MIRROR_DB") or os.path.join(
+        os.environ.get("EDGELOG_HOME") or r"C:\EdgeLog", "fs_mirror", "mirror.db")
+    return p if os.path.isfile(p) else None
+
+
+def repeated_run(rid, log=print):
+    """True when the run's record says it was played again with corrected prices or rules (REPEATED_MARKS). Playing such
+    a run from its saved settings gives other trades than its report, for some with hindsight, so no caller may do it
+    (MANAGER, 30 Dec, board 414). Only reads the store. A store that is there but cannot be read also counts as True:
+    no list is better than a wrong one. No store on this machine: False, as before."""
+    db = _store_db()
+    if not db or rid in (None, ""):
+        return False
+    import json
+    import sqlite3
+    from urllib.request import pathname2url
+    try:
+        con = sqlite3.connect("file:" + pathname2url(db) + "?mode=ro", uri=True, timeout=10)
+        try:
+            r = con.execute("SELECT data FROM docs WHERE path=?", ("runs/%s" % rid,)).fetchone()
+        finally:
+            con.close()
+        d = json.loads(r[0]) if r and r[0] else {}
+    except Exception as e:
+        log(f"    -> run {rid}: the local store cannot be read ({type(e).__name__}: {e}), so it is not played again")
+        return True
+    return any(isinstance(d.get(k), dict) and d[k].get("on") for k in REPEATED_MARKS)
+
+
 def load_blotter_rows(root, payload, log=print):
     """Serve a run's blotter to the web (get_blotter runner command).
 
@@ -508,6 +544,8 @@ def load_blotter_rows(root, payload, log=print):
     payload carries the champion config (strategy/params/window), regenerate the blotter
     on the spot and cache it under {root}/blotters for next time. Returns a json-safe
     {ok, rows, n, source|regenerated} dict — rows use the FIELDS schema.
+
+    A run that was repeated (repeated_run) is never regenerated: its stored list is served as it is, or none.
 
     A truthy payload["readings"] also attaches out["readings"] (see blotter_readings: cost,
     realistic, limits, summary), computed from ALL the run's rows before the MAXR cap trims what
@@ -538,24 +576,25 @@ def load_blotter_rows(root, payload, log=print):
         return out
 
     stale_sized = False
+    may_play = bool(payload.get("params")) and not repeated_run(rid, log)
     for pth in cands:
         if os.path.isfile(pth):
             with open(pth, newline="", encoding="utf-8") as f:
                 rows = [dict(r) for r in csv.DictReader(f)]
-            if rows and "size" not in rows[0] and payload.get("params") and _folds_size_source(root, payload):
+            if rows and "size" not in rows[0] and may_play and _folds_size_source(root, payload):
                 # written before 2026-11-26 by a file that folds a size: its exit_px is one-contract
                 # arithmetic on a sized trade (drawn far past the bars). Rebuild it below.
                 log(f"    -> blotter {pth} predates per-trade size and its file folds a size: rebuilding")
                 stale_sized = True
                 break
-            if rows and "stop_px" not in rows[0] and payload.get("params") \
+            if rows and "stop_px" not in rows[0] and may_play \
                     and _folds_size_source(root, payload, LEVELS_MARK):
                 # written before the level columns by a file that reports its stops: rebuild so the
                 # charts can draw them (LEVELS_MARK)
                 log(f"    -> blotter {pth} predates the stop columns and its file reports stops: rebuilding")
                 stale_sized = True
                 break
-            if rows and "exit_line" not in rows[0] and payload.get("params") \
+            if rows and "exit_line" not in rows[0] and may_play \
                     and _exit_line(_strategy_file(root, payload), payload.get("params")):
                 log(f"    -> blotter {pth} predates the exit-line column and its run exits on the VWAP: rebuilding")
                 stale_sized = True
@@ -574,6 +613,8 @@ def load_blotter_rows(root, payload, log=print):
     if not payload.get("strategy") or not params:
         return {"ok": False,
                 "error": f"no saved blotter ({name}) and the run carries no champion config to regenerate one"}
+    if not may_play:
+        return {"ok": False, "error": REPEATED_LIST}
     # Resolve the strategy: filename -> label match -> the run's own CODE SNAPSHOT (web doc
     # or local DB) when the plugin file no longer exists on disk.
     strat = _resolve_strategy(root, payload["strategy"])

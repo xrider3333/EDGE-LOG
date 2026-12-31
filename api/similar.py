@@ -189,6 +189,8 @@ def find_similar_setups(root, payload, log=print) -> dict:
     meta} dict, or {ok: False, error}.
     """
     t_start = time.time()
+    if _bl.repeated_run(payload.get("run_id"), log):
+        return {"ok": False, "error": _bl.REPEATED_PLAY}
     instrument = payload.get("instrument")
     timeframe = payload.get("timeframe") or "5m"
     session = payload.get("session") or "rth"

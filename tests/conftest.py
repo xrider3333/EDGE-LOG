@@ -678,3 +678,11 @@ def _isolate_qwen_router_last(tmp_path, monkeypatch):
     """2026-10-30 MANAGER #225: qwen_runner.cline_busy reads the router's last_request.json - never the real one."""
     monkeypatch.setenv("QWEN_ROUTER_LAST", str(tmp_path / "no_router_last.json"))
     monkeypatch.setenv("QWEN_VSCODE_RUNNING", "0")
+
+
+@pytest.fixture(autouse=True)
+def _isolate_repeated_run_store(monkeypatch):
+    """2026-12-30: api.blotter.repeated_run looks a run up in the local store; a made-up run id must never meet a real run."""
+    b = sys.modules.get("api.blotter")
+    if b is not None and hasattr(b, "_store_db"):
+        monkeypatch.setattr(b, "_store_db", lambda: None)
