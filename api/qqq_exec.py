@@ -93,6 +93,7 @@ from . import nt_sync
 from . import ntfy_push
 from . import books_toggle
 from . import order_speed
+from . import stop_trial
 from . import trade_id as _trade_id
 from . import webull_orders
 
@@ -7338,7 +7339,10 @@ def _stop_watch_arm(state, cfg, nowdt, active):
             adapter = _get_broker_adapter()
             rests = (_orb_resting_mode(cfg) in RESTING_STOP_MODES
                      or bool((state.get("orb_resting") or {}).get("live_seen")))
-            for leg in _stop_watch_legs(adapter, cfg, adapter.effective_mode()[0]):
+            mode = adapter.effective_mode()[0]
+            if mode == webull_orders.MODE_PAPER:
+                items.append(stop_trial.watch_item(state))
+            for leg in _stop_watch_legs(adapter, cfg, mode):
                 if leg == RESTING_LEG and rests:
                     continue
                 items.append(order_speed.watch_item(leg, (state.get("legs") or {}).get(leg)))
@@ -7371,6 +7375,9 @@ def _stop_watch_step(state, cfg, nowdt, log=print):
         if not hits or not _stop_watch_on(cfg):
             return
         adapter = _get_broker_adapter(log=log)
+        for h in hits:
+            if h["leg"] == stop_trial.LEG:       # the paper test share, see api/stop_trial.py
+                stop_trial.on_hit(state, h, log=log)
         legs = _stop_watch_legs(adapter, cfg, adapter.effective_mode()[0])
         hits = [h for h in hits if h["leg"] in legs]
         if not hits:
@@ -18710,6 +18717,10 @@ def tick(*, fills_path=DEFAULT_FILLS, now=None, quote_fn=default_webull_quote,
     if src_mode == "engine":
         _maybe_note_eod_gave_up(state, nowdt, log=log)
 
+    # STOPTEST (board 460): one paper share that proves the stop watch; does nothing without its
+    # start file. After every order of the strategies in this tick, before the watch is armed.
+    if active:
+        stop_trial.step(state, cfg, nowdt, kill=kill_present, quiet=quiet(), log=log)
     _flush_fill_notes(state, log=log)      # DIP: any family fill notes still queued
     _maybe_send_fill_digest(state, nowdt, log=log)   # one 16:05 ET fill digest (#265)
     _note_flat_by(state, cfg, nowdt, today)

@@ -1,0 +1,218 @@
+"""STOPTEST (board 460): the one paper share that proves the stop watch, through whole ticks.
+Harness: tests/test_qqq_exec_combined_orders.py's Env (real PAPER adapter, FakeAccount, fake wall
+clock). No network, no key."""
+import os
+from types import SimpleNamespace
+
+import pytest
+
+import test_qqq_exec_combined_orders as C
+from test_qqq_exec_combined_orders import DAY, _fresh_tick_budget, at, ds, env  # noqa: F401
+
+from api import qqq_exec as qe
+from api import stop_trial as ST
+
+
+@pytest.fixture
+def e(env, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(qe, "_qqq_stream_instance", lambda: SimpleNamespace(is_fresh=lambda: True))
+    monkeypatch.setattr(qe._STOP_WATCH, "_clock", lambda: env.wall[0])
+    monkeypatch.setattr(qe._STOP_WATCH, "on_hit", None)
+    monkeypatch.setattr(qe, "_query_broker_fill", lambda ad, sid, account_id=None, log=None, outcome=None:
+                        _ask(env, ad, sid, outcome))
+    qe._STOP_WATCH.arm([])
+    env.file = os.path.join(qe.OUT_DIR, "STOP_TRIAL")
+    _start(env)
+    yield env
+    qe._STOP_WATCH.arm([])
+
+
+def _ask(e, adapter, sid, outcome):
+    """The real query without its worker thread."""
+    from api import webull_orders as WO
+    f = WO.order_status_fields(adapter.order_status(sid).get("response"), sid)
+    res = adapter.apply_order_outcome(sid, f.get("status"), f.get("filled_quantity"))
+    if isinstance(res, dict) and outcome is not None:
+        outcome.update(res)
+    return (float(f["filled_price"]), None) if f.get("status") == "FILLED" else (None, "not yet")
+
+
+def _start(e, text=None):
+    with open(e.file, "w", encoding="utf-8") as f:
+        f.write(ds(DAY) if text is None else text)
+
+
+def rows(e):
+    return C._rows(os.path.join(qe.OUT_DIR, "stop_trial.csv"))
+
+
+def open_one(e, h=11, m=0):
+    """Opens at h:m:30 and is watched from the next tick on."""
+    e.tick(at(DAY, h, m, 30))
+    e.tick(at(DAY, h, m, 35))
+    return e.state["stop_trial"]["lot"]
+
+
+def touch(e, px):
+    t = e.wall[0]
+    return qe._STOP_WATCH.on_print(px, t, px - 0.01, px + 0.01, t)
+
+
+def test_long_then_short_are_proven_and_it_ends_itself(e):
+    lot = open_one(e)
+    assert e.sent() == [("BUY", 1)] and (lot["entry_px"], lot["stop_px"]) == (700.0, 699.9)
+    assert set(qe._STOP_WATCH.armed()) == {ST.LEG}
+    e.at_wall(at(DAY, 11, 1, 0))
+    assert touch(e, 699.95) == [], "above the stop"
+    assert touch(e, 699.89) == [ST.LEG]
+    e.fake.fill_px = 699.88
+    e.tick(at(DAY, 11, 1, 0))
+    assert e.sent() == [("BUY", 1), ("SELL", 1)] and e.fake.pos == 0
+    e.tick(at(DAY, 11, 1, 5))
+    assert rows(e)[0]["result"] == "PROVEN" and rows(e)[0]["exit_px"] == "699.88"
+    # the short, one bar later
+    e.fake.fill_px = 700.0
+    lot = open_one(e, 11, 5)
+    assert lot["side"] == "short" and lot["stop_px"] == 700.1
+    e.at_wall(at(DAY, 11, 6, 0))
+    assert touch(e, 700.12) == [ST.LEG]
+    e.tick(at(DAY, 11, 6, 0))
+    e.tick(at(DAY, 11, 6, 5))
+    assert e.sent() == [("BUY", 1), ("SELL", 1), ("SHORT", 1), ("BUY", 1)] and e.fake.pos == 0
+    assert [r["result"] for r in rows(e)] == ["PROVEN", "PROVEN"]
+    # the look that nothing is left, then nothing ever again today
+    e.tick(at(DAY, 11, 6, 40))
+    t = e.state["stop_trial"]
+    assert t["ended"] and t["clean"] and t["proven"] == ["long", "short"]
+    e.tick(at(DAY, 11, 10, 30))
+    assert len(e.fake.sent) == 4 and e.alarms() == []
+    # nothing in the strategies' records
+    assert e.broker_rows() == [] and e.state["legs"] == {} and C._rows(qe.TRADES_CSV) == []
+    assert C._rows(qe.ORDERS_CSV) == []
+
+
+def test_untouched_it_is_sold_before_the_next_bar_and_tried_four_times_at_most(e):
+    for i in range(6):
+        m = 5 * i
+        e.tick(at(DAY, 11, m, 30))
+        e.tick(at(DAY, 11, m, 35))
+        e.tick(at(DAY, 11, m + 3, 25))
+        assert e.fake.pos == (1 if i < 4 else 0)
+        e.tick(at(DAY, 11, m + 3, 31))
+        assert e.fake.pos == 0, "flat a minute before the next 5-minute close"
+        e.tick(at(DAY, 11, m + 3, 36))
+        e.tick(at(DAY, 11, m + 4, 10))
+    assert len(rows(e)) == 4 and {r["result"] for r in rows(e)} == {"not proven"}
+    assert e.state["stop_trial"]["ended"] and e.state["stop_trial"]["clean"]
+
+
+@pytest.mark.parametrize("text", [None, "", "2026-10-12", "yes"])
+def test_without_todays_date_in_the_file_nothing_happens(e, text):
+    os.remove(e.file) if text is None else _start(e, text)
+    before = dict(e.state)
+    open_ = [e.tick(at(DAY, 11, 0, s)) for s in (25, 30, 35)]
+    assert open_ and e.fake.sent == [] and "stop_trial" not in e.state and "stop_trial" not in before
+
+
+def test_it_refuses_when_the_mode_is_not_paper(e, monkeypatch):
+    monkeypatch.setattr(e.adapter, "effective_mode", lambda: ("LIVE", "test"))
+    ST.step(e.state, e.cfg, at(DAY, 11, 0, 30), log=e.log)
+    assert ST._send(e.state, e.adapter, {"side": "long"}, "OPEN", "x", e.log)["sent"] is False
+    assert e.fake.sent == [] and not (e.state["stop_trial"]).get("lot")
+    assert sum("refused" in x for x in e.lines) == 1
+
+
+@pytest.mark.parametrize("h,m,s", [(9, 55, 30), (15, 20, 30), (11, 0, 10), (11, 1, 30), (11, 4, 30)])
+def test_it_starts_only_in_its_window(e, h, m, s):
+    e.at_wall(at(DAY, h, m, s))
+    e.tick(at(DAY, h, m, s))
+    assert e.fake.sent == []
+
+
+def test_it_never_starts_beside_a_strategy(e):
+    C.three_noise(e)
+    n = len(e.fake.sent)
+    e.tick(at(DAY, 10, 55, 30))
+    assert len(e.fake.sent) == n and any("STOPTEST waits" in x for x in e.lines)
+
+
+def test_it_sells_only_its_own_share(e):
+    """A strategy's shares appear in the same account: the test's close still sells one."""
+    open_one(e)
+    with e.adapter._lock:
+        e.adapter._apply_intent_to_sent("NOISE", "QQQ", "BUY", 10, "ACCT1", "OPEN")
+    e.fake.pos += 10
+    e.at_wall(at(DAY, 11, 1, 0))
+    touch(e, 699.89)
+    qe._stop_watch_step(e.state, e.cfg, at(DAY, 11, 1, 0), log=e.log)
+    assert e.sent()[-1] == ("SELL", 1) and e.fake.pos == 10
+    assert e.books()["NOISE"] == 10 and e.books()[ST.LEG] == 0
+
+
+@pytest.mark.parametrize("how", ["file", "kill"])
+def test_removing_the_file_or_a_kill_sells_it_at_once(e, how):
+    open_one(e)
+    if how == "file":
+        os.remove(e.file)
+    else:
+        open(e.cfg["kill_file"], "w").close()
+    e.tick(at(DAY, 11, 0, 40))
+    assert e.sent() == [("BUY", 1), ("SELL", 1)] and e.fake.pos == 0
+
+
+def test_a_refused_sale_is_sent_again_and_never_twice(e):
+    open_one(e)
+    e.fake.refuse_next = [(1, "OPENAPI_TEST_REFUSAL")]
+    e.at_wall(at(DAY, 11, 1, 0))
+    touch(e, 699.89)
+    e.tick(at(DAY, 11, 1, 0))
+    assert e.fake.pos == 1
+    for s in range(5, 40, 5):
+        e.tick(at(DAY, 11, 1, s))
+    assert e.fake.pos == 0 and e.sent() == [("BUY", 1), ("SELL", 1)]
+    assert rows(e)[0]["result"] == "not proven", "it needed a second order"
+
+
+def test_a_sale_without_an_answer_is_never_sent_again(e, monkeypatch):
+    open_one(e)
+    monkeypatch.setattr(ST, "_undecided", lambda ad, sid: True)
+    monkeypatch.setattr(qe, "_query_broker_fill", lambda *a, **k: (None, "timeout"))
+    calls = []
+    monkeypatch.setattr(qe, "_place_stock_order_with_timeout",
+                        lambda *a, **k: calls.append(k["intent"]) or
+                        {"ok": False, "sent": True, "outcome": "UNKNOWN"})
+    e.at_wall(at(DAY, 11, 1, 0))
+    touch(e, 699.89)
+    for s in range(0, 55, 5):
+        e.tick(at(DAY, 11, 1, s))
+    e.tick(at(DAY, 11, 2, 10))
+    e.tick(at(DAY, 11, 2, 20))
+    assert calls == ["CLOSE"]
+    assert len([p for p in e.alarms() if "test share" in p["message"]]) == 1
+
+
+def test_a_restart_keeps_the_open_share_watched(e):
+    open_one(e)
+    e.state = qe.load_state(log=e.log)
+    qe._STOP_WATCH.arm([])
+    e.tick(at(DAY, 11, 0, 45))
+    assert set(qe._STOP_WATCH.armed()) == {ST.LEG}
+
+
+def test_a_leftover_is_told(e):
+    open_one(e)
+    e.at_wall(at(DAY, 11, 1, 0))
+    touch(e, 699.89)
+    e.tick(at(DAY, 11, 1, 0))
+    e.tick(at(DAY, 11, 1, 5))
+    e.fake.pos = 1                                # Webull holds a share nobody booked
+    os.remove(e.file)
+    e.tick(at(DAY, 11, 1, 40))
+    assert e.state["stop_trial"]["ended"] and e.state["stop_trial"]["clean"] is False
+    assert any("do not agree" in p["message"] for p in e.alarms())
+
+
+def test_the_start_file_is_not_read_as_wanted_when_broken(tmp_path):
+    (tmp_path / "STOP_TRIAL").write_bytes(b"\xff\xfe\x00")
+    assert ST.wanted(str(tmp_path), ds(DAY)) is False
+    assert ST.wanted(str(tmp_path / "none"), ds(DAY)) is False
