@@ -933,6 +933,14 @@ MUTANTS = [
      ".hm-wrap.lg-frame{max-width:1320px}",
      ".hm-wrap.lg-frame{max-width:1600px}",
      'the page frame is wider than the shared width (WEBULL\'s column)'),
+    ('wide-table-stays-beside-accounts',
+     "f.classList.toggle('hm-fullw',w);}catch(e)",
+     "f.classList.toggle('hm-fullw',false);}catch(e)",
+     'a table that does not fit beside the accounts list stays there and is cut off (board 463)'),
+    ('short-table-under-accounts',
+     "f.classList.toggle('hm-fullw',w);}catch(e)",
+     "f.classList.toggle('hm-fullw',true);}catch(e)",
+     'the trade list goes under the accounts list although its table fits beside it (board 463)'),
     ('side-panel-pushes-list-down',
      ".lg-frame-2>.lg-frame-side>.lg-frame-side-in{position:absolute;top:6px;left:0;right:0;bottom:24px;",
      ".lg-frame-2>.lg-frame-side>.lg-frame-side-in{position:relative;min-height:1400px;top:6px;left:0;right:0;bottom:24px;",
@@ -1144,7 +1152,9 @@ var KIT=__KIT__, CASES=__CASES__, INTER=__INTER__, VP=__VP__, DATA=__DATA__, BAR
     o.kpi=R(kpi);o.top=R(top);o.side=R(side);o.rest=R(rest);
     var acct=d.querySelector('[data-hmsec="acct"]'),lst=d.querySelector('[data-hmsec="list"]'),hero=d.querySelector('[data-hmsec="hero"]');
     o.acctInSide=!!(acct&&side&&side.contains(acct));o.listInRest=!!(lst&&rest&&rest.contains(lst));o.heroInTop=!!(hero&&top&&top.contains(hero));o.heroInSide=!!(hero&&side&&side.contains(hero));
-    o.acct=R(acct);o.cal=R(d.querySelector('[data-hmsec="cal"]'));o.list=R(lst);o.hero=R(hero);
+    o.acct=R(acct);o.cal=R(d.querySelector('[data-hmsec="cal"]'));o.list=R(lst);
+    // board 463: the least width the drawn table can have (null = the short list, which fits anywhere), measured here and not read from the page's class
+    o.tblMin=null;var tb=rest&&rest.querySelector('.hm-dtable');if(tb&&tb.getClientRects().length){var tw=tb.style.width,tm=tb.style.minWidth;tb.style.width='1px';tb.style.minWidth='0';o.tblMin=tb.offsetWidth;tb.style.width=tw;tb.style.minWidth=tm;}o.hero=R(hero);
     var lhd=d.querySelector('[data-lglist="hm"] .lg-list-hd');o.listHd=R(lhd);
     var hl=d.getElementById('hm-hero-label');o.heroLabel=R(hl);
     var st=d.querySelector('[data-lgstatus="hm"]');
@@ -1159,7 +1169,7 @@ var KIT=__KIT__, CASES=__CASES__, INTER=__INTER__, VP=__VP__, DATA=__DATA__, BAR
     // LEDGER redesign step 2: the switch sits on the chart's control row beside the caption, not inside the caption's own box
     var ftrow=ft?(ft.closest('.lg-chart-row')||ft):null;
     o.foot=ft?{r:R(ft),eq:!!(ftrow&&ftrow.querySelector('#hm-mode-toggle [data-hmmode="equity"]')),pnl:!!(ftrow&&ftrow.querySelector('#hm-mode-toggle [data-hmmode="pnl"]')),
-      cap:((ft.querySelector('#hm-mode-toggle button.active')||{}).title||'').trim(),gap:cw?Math.round(w.innerWidth>740?(ft.getBoundingClientRect().left-cw.getBoundingClientRect().right):(cw.getBoundingClientRect().top-ft.getBoundingClientRect().bottom)):null,
+      cap:((ft.querySelector('#hm-mode-toggle button.active')||{}).title||'').trim(),gap:cw?Math.round(w.innerWidth>740?((ft.closest('.lgc-bar')||ft).getBoundingClientRect().left-cw.getBoundingClientRect().right):(cw.getBoundingClientRect().top-ft.getBoundingClientRect().bottom)):null,
       inChartSec:!!ft.closest('[data-hmsec="chart"]')}:null;
     o.toggles=d.querySelectorAll('#hm-mode-toggle').length;
     var fl=d.querySelector('[data-lglist="hm"] [data-lgfilters="hm"]'),fbt=fl?fl.querySelector('[data-lgfilt="hm"]'):null,fbd=fl?fl.querySelector('.lg-filters-body'):null;
@@ -3916,9 +3926,14 @@ def _judge_frame(tag, fr, px, fails):
             kp = fr.get('kpi') or top   # board 198: the row of four tiles is the top of the main column
             if abs((side.get('t') or 0) - (kp.get('t') or 0)) > 2:
                 fails.append('%s: the accounts panel starts %spx down, the row of tiles %spx - they must start level' % (tag, side.get('t'), kp.get('t')))
-            if px < SIDE_LOCK_FROM and lst and lst.get('w', 0) < (top.get('r') or 0) - (side.get('l') or 0) - 2:
-                fails.append('%s: the trade list is %spx wide - it must run the full width under the sidebar and the main column (%spx)'
-                             % (tag, lst.get('w'), (top.get('r') or 0) - (side.get('l') or 0)))
+            # board 463: beside the accounts when the table fits there, else the full width under both; the short list always fits
+            if lst:
+                main, full, need = top['r'] - top['l'], top['r'] - side['l'], fr.get('tblMin')
+                fits = need is None or need <= main - 2
+                want, frm = (main, top['l']) if fits else (full, side['l'])
+                if abs(lst.get('w', 0) - want) > 2 or abs(lst.get('l', 0) - frm) > 2:
+                    fails.append('%s: the trade list is %spx wide from %spx - its table needs %spx, so it must be %s: %spx from %spx'
+                                 % (tag, lst.get('w'), lst.get('l'), need, 'beside the accounts' if fits else 'the full width under both', want, frm))
     else:
         if fr.get('grid'):
             fails.append('%s: at %d px the frame still has two columns - under %d px the accounts list sits under the calendar' % (tag, px, FRAME_SIDE_FROM))

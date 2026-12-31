@@ -4665,7 +4665,11 @@ def _judge_s11(cases, fixture, data, fails):
                 if not rl or 'fixed' in (rl.get('pos'), rl.get('sidePos')):
                     fails.append('%s: the strategy list is missing or fixed at %d px (%r) - the sidebar box is sticky, never fixed' % (nm, vw, rl))
             else:
-                at = [x['top'] for x in vsec]
+                # 12-31 (board 465): the range button stands in the chart's own bar, so it lies inside the chart section; every other section is stacked
+                pi_, cs_ = byk.get('pills'), byk.get('chart')
+                if pi_ and cs_ and (pi_['top'] < cs_['top'] - 1 or pi_['top'] + pi_['h'] > cs_['top'] + cs_['h'] + 1 or pi_['left'] < cs_['left'] - 1 or pi_['left'] + pi_['w'] > cs_['left'] + cs_['w'] + 1):
+                    fails.append('%s: the range button is not inside the chart section at %d px (button %r, chart %r)' % (nm, vw, pi_, cs_))
+                at = [x['top'] for x in vsec if x['k'] != 'pills']
                 if any(b <= a for a, b in zip(at, at[1:])):
                     fails.append('%s: the page sections are not stacked top to bottom in the fixed order at %d px (tops %r)' % (nm, vw, at))
             if any((x['h'] or 0) <= 0 for x in vsec):

@@ -5727,7 +5727,7 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         },{L:L,T:T,W:W,hNz:hNz,hEq:hEq,fullCold:fullCold,fullWf:fullWf,tabFullWf:tabFullWf,lbWfAnywhere:lbWfAnywhere,errAcc:errAcc.slice(0,3)});
       })();
 
-      // -- n3 (lead's real-data hunt 2026-10-07, fixes F1-F8 + the ELWA watch-row caveat). VOID: #205 / #206 (a look-ahead; until 29 December 2026 this used #428 / #455, repaired since) and #209 (the same look-ahead; until 30 December 2026 this used #369, repaired since; a structural stop that
+      // -- n3 (lead's real-data hunt 2026-10-07, fixes F1-F8 + the ELWA watch-row caveat). VOID: #205 / #206 (a look-ahead; until 29 December 2026 this used #428 / #455, repaired since) and #209 (the same look-ahead; until 30 December 2026 this used #369, repaired since; #206 was repeated without hindsight and is good since 30 December 2026, #207 took its place; a structural stop that
       //    booked impossible exits when the open gapped past it). A VOID run counts as MISSING on every ranking: on the RUNBOARD it is the LAST column (hand-
       //    pinned or not), never wears the crown, never takes a green best mark, carries a VOID tag whose hover is the reason and a muted header; on the
       //    LEADERBOARD it is never a family's top pick, and is listed with the tag. PRE-FIX TTM: a run (or a book with a TTMSQZ_3_0_ES30SS leg) run before the
@@ -5782,10 +5782,10 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         var aTabIds=hdrIds(),aTabVoid=!!(hdr('205')&&hdr('205').querySelector('[data-rbvoid="205"]')),aTabCrown=hdr(NA.id)&&(hdr(NA.id).textContent||'').indexOf(CR)>=0;
         var aTabGreen=greenIn(cell('MAR','205'));
 
-        // ---- (b) LEADERBOARD, the TTM family: #206 (VOID) has the best score, #458 is the fixed re-run ----
-        var T206=lbRun('206','TTMSQZ_3_0_ES30SSOF2.py',9000,100,true,'2026-09-20 09:00'),T458=lbRun('458','TTMSQZ_3_0_ES30SSOF2.py',4000,400,false,'2026-09-28T12:00:00.000Z');
+        // ---- (b) LEADERBOARD, the TTM family: #207 (VOID) has the best score, #458 is the fixed re-run ----
+        var T207=lbRun('207','TTMSQZ_3_0_ES30SSOF2.py',9000,100,true,'2026-09-20 09:00'),T458=lbRun('458','TTMSQZ_3_0_ES30SSOF2.py',4000,400,false,'2026-09-28T12:00:00.000Z');
         var V369=lbRun('209','ZN3ALLVOID_1_0.py',3000,300,false,'2026-09-20 09:00');   // a family of ONE run, and that run is VOID
-        var wcB=wcOf([T206,T458,V369]);
+        var wcB=wcOf([T207,T458,V369]);
         calls.push(doRender({c2Screen:'lead',c2Rank:'rpy',c2Stage:'lb'},wcB));chk('b-lead');
         var famRow=d.querySelector('.c2-row[data-c2fam]'),fk=famRow?decodeURIComponent(famRow.getAttribute('data-c2fam')):null;
         var famWho=famRow?dfxN((famRow.querySelector('.c2-who')||{}).textContent):'';
@@ -5793,9 +5793,9 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         var famRows=[].slice.call(d.querySelectorAll('.c2-row[data-c2fam]')),avRow=famRows.filter(function(r){return dfxN((r.querySelector('.c2-who')||{}).textContent).indexOf('#209')>=0;})[0];
         var avVoid=!!(avRow&&avRow.querySelector('[data-rbvoid="209"]')),avLast=!!avRow&&famRows[famRows.length-1]===avRow;
         calls.push(doRender({c2Screen:'lead',c2Rank:'rpy',c2Stage:'lb'},wcB+"window._c2Open=new Set(["+JSON.stringify(fk)+"]);"));chk('b-lead-open');
-        var r206=d.querySelector('[data-c2run="206"]'),r458=d.querySelector('[data-c2run="458"]');
-        var b206Void=r206?r206.querySelector('[data-rbvoid="206"]'):null,b206Pre=!!(r206&&r206.querySelector('[data-rbprefix]')),b458Void=!!(r458&&r458.querySelector('[data-rbvoid]')),b458Pre=!!(r458&&r458.querySelector('[data-rbprefix]'));
-        // the RUNBOARD's default auto-populate (top run per family) skips #206 the same way
+        var r207=d.querySelector('[data-c2run="207"]'),r458=d.querySelector('[data-c2run="458"]');
+        var b207Void=r207?r207.querySelector('[data-rbvoid="207"]'):null,b207Pre=!!(r207&&r207.querySelector('[data-rbprefix]')),b458Void=!!(r458&&r458.querySelector('[data-rbvoid]')),b458Pre=!!(r458&&r458.querySelector('[data-rbprefix]'));
+        // the RUNBOARD's default auto-populate (top run per family) skips #207 the same way
         calls.push(doRender({c2Screen:'cmp',c2View:'board',c2Src:'pick',c2Stage:'lb'},wcB));chk('b-board');
         var bBoardIds=hdrIds();
 
@@ -5875,12 +5875,12 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
           'the best real run takes the green best mark on MAR and TOTAL':greenIn(aMarN)&&greenIn(aTotN),
           'a VOID run you hand-pinned (+ADD) is still the last column and still wears no crown':aPinIds.length===3&&aPinIds[2]==='205'&&aPinCrown&&!aPin205Crown,
           'the older RUNBOARD tab: #205 last, VOID-tagged, no green best mark, crown on the best real run':aTabIds[2]==='205'&&aTabVoid&&!aTabGreen&&aTabCrown,
-          'LEADERBOARD, TTM family with #206 (best score) and #458: the top pick is #458':famWho.indexOf('crown #458')>=0&&famWho.indexOf('#206')<0&&famWho.indexOf('of 2 runs')>=0,
+          'LEADERBOARD, TTM family with #207 (best score) and #458: the top pick is #458':famWho.indexOf('crown #458')>=0&&famWho.indexOf('#207')<0&&famWho.indexOf('of 2 runs')>=0,
           'the family row itself is not VOID-tagged':!famRowVoid,
           'a family whose every run is VOID shows that run with the VOID tag, and sinks to the last row':avVoid&&avLast,
-          '#206 is still listed in the family, tagged VOID with the reason on hover':!!b206Void&&(b206Void.getAttribute('title')||'').indexOf('look-ahead')>=0,
-          '#206 is not also PRE-FIX TTM, and #458 (a fixed re-run) carries neither tag':!b206Pre&&!b458Void&&!b458Pre,
-          'the RUNBOARD default (one top run per family) shows #458 and skips #206':bBoardIds.indexOf('458')>=0&&bBoardIds.indexOf('206')<0,
+          '#207 is still listed in the family, tagged VOID with the reason on hover':!!b207Void&&(b207Void.getAttribute('title')||'').indexOf('look-ahead')>=0,
+          '#207 is not also PRE-FIX TTM, and #458 (a fixed re-run) carries neither tag':!b207Pre&&!b458Void&&!b458Pre,
+          'the RUNBOARD default (one top run per family) shows #458 and skips #207':bBoardIds.indexOf('458')>=0&&bBoardIds.indexOf('207')<0,
           'RUNBOARD with three books: all three are columns':cIds.indexOf(BP.id)>=0&&cIds.indexOf(BA.id)>=0&&cIds.indexOf(BN.id)>=0,
           'PRE-FIX TTM sinks: the pre-fix book has the best figures yet sits after both fixed books, and only the VOID book is after it':cIds.length===4&&cIds[2]===BP.id&&cIds[3]==='209',
           'the pre-fix book wears no crown and takes no green best mark; the crown is on column 1 and a fixed book takes the mark':!cCrownBP&&cCrown0&&cIds[0]!==BP.id&&!cGreenBP&&cGreenFixed,
@@ -5907,7 +5907,7 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
           'a watched run without a caveat, and the VOID one, show no CAVEAT tag':!gB&&!g205&&gAny===1,
           'the caveat shows in the sideways table too':gH>=1,
           'the older RUNBOARD tab shows the caveat on that run and not on the other':!!gT&&gT.textContent==='CAVEAT: cold'&&!gTB
-        },{aIds:aIds,aPinIds:aPinIds,aTabIds:aTabIds,aMuted:aMuted,famWho:famWho,fk:fk,b206:!!b206Void,bBoardIds:bBoardIds,cIds:cIds.length,cBP:!!cBP,cBA:!!cBA,cBN:!!cBN,
+        },{aIds:aIds,aPinIds:aPinIds,aTabIds:aTabIds,aMuted:aMuted,famWho:famWho,fk:fk,b207:!!b207Void,bBoardIds:bBoardIds,cIds:cIds.length,cBP:!!cBP,cBA:!!cBA,cBN:!!cBN,
           lBP:!!lBP,lBA:!!lBA,lBN:!!lBN,lBooksPre:lBooksPre,dN:dIds.length,dNote:dNote.slice(0,330),eFull:eFull.y,eIs:eIs.y,eWf:eWf.y,eWfRocCell:eWfRocCell,eFullRocCell:eFullRocCell,
           gAny:gAny,gH:gH,gTitle:gA?(gA.getAttribute('title')||'').slice(0,120):null,errAcc:errAcc.slice(0,3)});
       })();
@@ -7206,15 +7206,15 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
         for(var mi=0;mi<82;mi++){var mr=mkRun(String(992000+mi),'PASS');mr.strategy='NOISE_1_8_1_0.py';mr.timestamp='2026-09-20T00:00:00Z';many.push(mr);}
         var OLDW=mkRun('991450','PASS');OLDW.timestamp='2026-01-01T00:00:00Z';
         var OLDS=mkRun('991460','PASS');OLDS.starred=true;OLDS.timestamp='2026-01-01T00:00:00Z';
-        var OLDV=mkRun('206','PASS');OLDV.timestamp='2025-08-11T00:00:00Z';
+        var OLDV=mkRun('207','PASS');OLDV.timestamp='2025-08-11T00:00:00Z';
         var wcA3="runHistory="+JSON.stringify(many.concat([OLDW,OLDS,OLDV]))+";"
           +"window._runFull={};window._runFullOrder=[];window._runHydrating={};window._c2Open=new Set();"
           +"window._starRuns=[];"
-          +"window._rbWatch={state:'ok',runs:[{id:'206',family:'ORB',lane:'ORB',verdict:'VOID'},{id:'991450',family:'ORB',lane:'ORB',verdict:'CROWN'}],at:Date.now()};"
+          +"window._rbWatch={state:'ok',runs:[{id:'207',family:'ORB',lane:'ORB',verdict:'VOID'},{id:'991450',family:'ORB',lane:'ORB',verdict:'CROWN'}],at:Date.now()};"
           +"window._rbWatchRuns=[];window._rbWatchRunsState='ok';window._rbWatchRunsWant=[];";
         var callA3=doRender({c2Screen:'explore',resLvl:'valid',resShow:'configs',resFilt:{fam:['ORB']},c2Tbl:true},wcA3);acc();
         var pillIdsA3=pillList().map(function(p){return p.id;});
-        var voidPill=d.querySelector('[data-revoid] [data-recfgrun="206"]');
+        var voidPill=d.querySelector('[data-revoid] [data-recfgrun="207"]');
         var voidPillTxt=voidPill?(voidPill.textContent||''):'';
         var voidPillTip=voidPill?(voidPill.getAttribute('title')||''):'';
         var pickedA3=pillList().filter(function(p){return p.on;}).map(function(p){return p.id;});
@@ -7251,9 +7251,9 @@ function __B(i){__IX++;return __ON.length?__ON.indexOf(i)>=0:(i>=__LO&&i<__HI);}
           'renders OK (pill default/order, pill pick, ROC30 axis+column)': [callA1,callA2,callA3,callB].every(function(c){return c==='OK';}),
           'PILLS (all loaded, past the newest 80): a watch-list run already in runHistory still gets a pill': pillIdsA3.indexOf('991450')>=0,
           'PILLS (all loaded, past the newest 80): a starred run already in runHistory still gets a pill': pillIdsA3.indexOf('991460')>=0,
-          'PILLS: a watched VOID run (#206) is still offered, marked VOID, greyed, with the reason on hover': !!voidPill&&/VOID/.test(voidPillTxt)&&/look-ahead|volume/i.test(voidPillTip),
-          'PILLS: the VOID pill sorts after every usable run, even though it is watch-listed first': pillIdsA3.indexOf('206')===pillIdsA3.length-1,
-          'PILLS: the default pick is never the VOID run': pickedA3.indexOf('206')<0&&pickedA3.length>0,
+          'PILLS: a watched VOID run (#207) is still offered, marked VOID, greyed, with the reason on hover': !!voidPill&&/VOID/.test(voidPillTxt)&&/look-ahead|volume/i.test(voidPillTip),
+          'PILLS: the VOID pill sorts after every usable run, even though it is watch-listed first': pillIdsA3.indexOf('207')===pillIdsA3.length-1,
+          'PILLS: the default pick is never the VOID run': pickedA3.indexOf('207')<0&&pickedA3.length>0,
           'no console errors or uncaught exceptions across any render': allErrors.length===0&&allUncaught.length===0,
           'PILLS: all six runs are offered (in-window PASS/FAIL, starred, watch-only)': pillIds.length===6,
           'PILLS: a watch-list run outside runHistory and starRuns appears as a pill': pillIds.indexOf('991400')>=0,

@@ -397,7 +397,8 @@ NEXT_FIXTURE = os.path.join(ROOT, 'tools', 'fixtures', 'qqq_exec_next_trade.json
 VIEWPORTS = {'laptop': [1366, 768], 'phone': [375, 812], 'phone390': [390, 844]}
 CASES = [['%s/%s' % (vp, th), {'vp': vp, 'theme': th}] for vp in ('laptop', 'phone') for th in ('dark', 'mono')]
 LEDGER_RANGES = ['TODAY', '1W', '1M', '3M', 'YTD', 'ALL']
-WANT_LINES = ['ORB #314', 'ENGU-Q #335', 'NOISE #382']
+WANT_LINES = ['ORB #314', 'ENGU-Q #335', 'NOISE #304 + #382']   # the NOISE leg changed its run in the sample trades: its line names both (12-31)
+WANT_LINES_SLIM = ['ORB #314', 'ENGU-Q #335', 'NOISE #382 +1']   # the same names in a narrow bar (the hover has both runs)
 WANT_LIVE = ['ORB', 'NOISE']   # the legs that trade on Webull: ENGU-Q is a no-order tracker since 2026-10-09 (owner decision, MANAGER #113)
 RETIRED_KEY = 'ENGUQ'          # the page's retired leg (QE_LEGS_RETIRED); a case that empties the list (window.__qbRetiredLegs = []) has none
 RETIRED_SINCE = '2026-09-28'   # the day the fixture's ENGU-Q went flat, which the Retired fold names
@@ -3327,11 +3328,11 @@ var BKL=__BKL__, CASES=__CASES__, VP=__VP__, FIX=__FIX__, NOW=__NOW__, VARS=__VA
     function rowRead(b){
       var nm=b.querySelector('.lg-row-name'),cn=nm?nm.cloneNode(true):null,tg=null,tag=cn?cn.querySelector('.lg-row-tag'):null;
       // owner 11-30 (one flat list): the tag holds the row's kind ('live' / 'shadow') and the chips of the books that hold it; both are read apart, and
-      // the marks after the name (the orange warning dot, the blue venue dot) are no part of the name
+      // the marks after the name (the orange warning dot, the blue venue dot, 'to 10/05' on a line that is behind, the LONG / SHORT badge) are no part of the name
       var kind=null,books=[],wdot=b.querySelector('.lg-row-name .lg-warn-dot'),wdotT=wdot?(wdot.getAttribute('title')||''):null;
       if(b.querySelector('.lg-row-name .lg-venue'))kind='live';   // board 388: a row that trades here has its blue dot and no word
       var calc=!!(cn&&cn.querySelector('[data-lgcalcname]'));if(cn)cn.querySelectorAll('[data-lgcalcname]').forEach(function(e){e.parentNode.removeChild(e);});   // 'calc': read apart, judged in _judge_list
-      if(cn)cn.querySelectorAll('.lg-warn-dot,.lg-venue').forEach(function(e){e.parentNode.removeChild(e);});
+      if(cn)cn.querySelectorAll('.lg-warn-dot,.lg-venue,[data-lgbehind],.lg-pos').forEach(function(e){e.parentNode.removeChild(e);});
       if(tag){var kd=tag.querySelector('[data-lgkind]');kind=kd?kd.getAttribute('data-lgkind'):kind;if(kd)kd.parentNode.removeChild(kd);
         tag.querySelectorAll('[data-bkabtag]').forEach(function(e){books.push(e.getAttribute('data-bkabtag'));e.parentNode.removeChild(e);});
         tg=(tag.textContent||'').replace(/\\s+/g,' ').trim()||null;tag.parentNode.removeChild(tag);}
@@ -5131,8 +5132,8 @@ def _s11_order_problems(tag, s11, iw, doc, fails):
     # owner 10-31 18:00: headline (hero + status), the KPI tiles, the chart (pills + legend + caption on its one row), the calendar, then More stats
     # from 1100 px (the left-sidebar page): the SIDE column reads hero, status, stats, list, More stats, then the own folds; the MAIN column reads the
     # chart and the calendar at one top, the range pills under the chart, then the trade list
-    # owner 11-30 (change log 93.40): the KPI tiles are one row on top of both columns from 1100 px; 98.61: the chart controls (RANGE first) are one column left
-    # of the chart, so the range button is judged beside the chart below, not in this chain
+    # owner 11-30 (change log 93.40): the KPI tiles are one row on top of both columns from 1100 px; 98.61: the chart controls (RANGE first) are one bar right
+    # of the plot (since 12-31, board 465), so the range button is judged beside the chart below, not in this chain
     chain = (['stats', 'hero', 'status', 'list', 'more'] if two_col
              else ['hero', 'status', 'stats', 'chart', 'cal', 'more', 'listfold' if iw <= 600 else 'list', 'trades'])
     last, last_k = None, None
@@ -5160,8 +5161,8 @@ def _s11_order_problems(tag, s11, iw, doc, fails):
             if ft and (ch['l'] < ft['l'] - 1 or ac['r'] > ft['r'] + 1):
                 fails.append('%s: the chart and the calendar are not inside the main column top block (chart %s, calendar %s, top block %s)' % (tag, ch, ac, ft))
             cbx = pos.get('chart')
-            if not pl or not pl.get('shown') or (cbx and cbx.get('shown') and (pl['r'] > cbx['l'] + 1 or pl['t'] < ch['t'] - 1 or pl['b'] > ch['b'] + 1)):
-                fails.append('%s: the RANGE button (%s) must sit in the control column left of the chart (%s), inside its section' % (tag, pl, cbx))
+            if not pl or not pl.get('shown') or (cbx and cbx.get('shown') and (pl['l'] < cbx['r'] - 1 or pl['t'] < ch['t'] - 1 or pl['b'] > ch['b'] + 1)):
+                fails.append('%s: the RANGE button (%s) must sit in the bar right of the plot (%s), inside its section' % (tag, pl, cbx))
             if tr0 and tr0.get('shown') and tr0['t'] < max(ch['b'], ac['b']) - 1:
                 fails.append('%s: the trade list (top %s) does not start under the chart (bottom %s) and the calendar (bottom %s)' % (tag, tr0['t'], ch['b'], ac['b']))
     st = s11.get('strip') or {}
@@ -5463,15 +5464,15 @@ def _frame_problems(tag, fr, iw, fails, wide=False, retired=True):
                          'range pills (top %s)' % (tag, sb.get('t'), sb.get('b'), st.get('afterHero'), hero.get('b'), pills.get('t')))
         if st.get('line'):
             fails.append('%s: the board still draws its own status line [data-lgstatus="qb"] - the one top-bar dot carries the status now' % tag)
-    # the chart foot and its caption are gone; the controls stand in ONE column [data-lgccol="qb"] in the chart section, left of the plot
+    # the chart foot and its caption are gone; the controls stand in ONE column [data-lgccol="qb"] in the chart section, right of the plot (12-31, board 465)
     fo, co = fr.get('foot') or {}, fr.get('col') or {}
     if fo.get('n') or fo.get('caps'):
         fails.append('%s: the old chart foot or its caption is back (%s foot, %s caption)' % (tag, fo.get('n'), fo.get('caps')))
     cb, ch = co.get('box') or {}, co.get('chart') or {}
     if co.get('n') != 1 or not co.get('inChart') or not co.get('range') or co.get('sws') != 2:
         fails.append('%s: want one column of chart controls in the chart section with RANGE and the two switches (%r)' % (tag, co))
-    elif lside and ch and (cb.get('r') is None or cb['r'] > ch['l'] + 1):
-        fails.append('%s: the chart controls (right edge %s) are not left of the plot (left edge %s)' % (tag, cb.get('r'), ch.get('l')))
+    elif lside and ch and (cb.get('l') is None or cb['l'] < (ch.get('r') or 0) - 1):
+        fails.append('%s: the chart controls (left edge %s) are not right of the plot (right edge %s)' % (tag, cb.get('l'), ch.get('r')))
     # the Filters row, right after the list header, closed
     fl = fr.get('filt') or {}
     if fl.get('n'):   # LEDGER UI r2 step 7: nothing to filter on this board - the Filters row is gone and must stay gone
@@ -9347,7 +9348,7 @@ def _judge(data, fixture):
             elif 'NOISE' not in (r.get('markText') or '') or '#382' not in (r.get('markText') or ''):
                 fails.append('%s: the run-change marker reads %r (needs family + run, e.g. NOISE #304 -> #382)'
                              % (nm, r.get('markText')))
-            if [_plain(x) for x in (r.get('lines') or [])] != WANT_LINES:
+            if [_plain(x) for x in (r.get('lines') or [])] not in (WANT_LINES, WANT_LINES_SLIM):
                 fails.append('%s: the chart legend lines are %r, not %r' % (nm, r.get('lines'), WANT_LINES))
             elif (r.get('lineIconW') or 0) > 24:
                 fails.append('%s: the legend line icons are %spx wide (the legend wraps; want 16px)'
@@ -9387,7 +9388,7 @@ def _judge(data, fixture):
                              % (nm, dict(sorted(got.items())), dict(sorted(want.items()))))
         dashes = r.get('lineDashes') or []
         # board 183 (owner 11-25): every strategy line on the paper ledgers is solid, under MONO too
-        if r.get('lines') == WANT_LINES and (len(dashes) != len(WANT_LINES) or set(dashes) != {'none'}):
+        if r.get('lines') in (WANT_LINES, WANT_LINES_SLIM) and (len(dashes) != len(WANT_LINES) or set(dashes) != {'none'}):
             fails.append('%s: the strategy lines are not all solid (%r)' % (nm, dashes))
         if cfg['vp'] == 'phone' and (r.get('scrollW') or 0) > (r.get('clientW') or 0) + 1:
             fails.append('%s: the page scrolls sideways on a phone (scrollWidth %s > clientWidth %s; sticking out: %s)'
