@@ -2487,6 +2487,11 @@ class FirestoreQueue:
                 # never race to serve the same doc.
                 if action in READONLY_ACTIONS:
                     continue
+                # The rest acts on THIS PC (its Webull keys, fills, NinjaTrader, strategy files),
+                # and the page means the main program's PC. A worker used to claim it first and
+                # answer "no --webull-keys path configured", so Sync now did nothing (12-30).
+                if _IS_WORKER and action not in COMPUTE_COMMANDS:
+                    continue
                 ref.update({"status": "running", "startedAt": _now_utc()})
                 # NinjaTrader trade refresh is a Firestore-write op (db+uid), so it's
                 # handled here rather than in lib_commands (which is file-ops only).

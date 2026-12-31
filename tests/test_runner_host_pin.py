@@ -386,3 +386,32 @@ def test_a_job_named_on_the_razer_runs_on_a_desktop_with_other_line_ends(monkeyp
     ran, _, _ = _poll(monkeypatch, [{"type": "backtest", "strategy": "X.py", "strategy_sha": "0" * 64}],
                       tag="desktop", worker=True)
     assert ran == [], "another build is still refused"
+
+
+def test_a_worker_leaves_the_commands_of_the_main_pc_alone(monkeypatch):
+    """12-30: the desktop's worker claimed 'Sync now' and answered that it has no Webull keys."""
+    import types
+    from api import webull_sync, nt_watchdog
+    pulls, switched = [], []
+    monkeypatch.setattr(webull_sync, "sync_trades", lambda *a, **k: (pulls.append(k), {"added": 0})[1])
+    monkeypatch.setattr(nt_watchdog, "set_enabled", lambda on: (switched.append(on), {"ok": True, "state": "x"})[1])
+    monkeypatch.setattr(nt_watchdog, "state", lambda **k: {"ok": True, "state": "x"})
+
+    def poll(docs, worker, keys):
+        snaps = [types.SimpleNamespace(reference=_Ref(), to_dict=lambda d=d: dict(d)) for d in docs]
+
+        class Col:
+            def collection(self, *_): return self
+            document = where = limit = lambda self, *a, **k: self
+            def stream(self): return iter(snaps)
+        q = R.FirestoreQueue.__new__(R.FirestoreQueue)
+        q.db, q.allow, q.webull_keys, q.nt_fills = Col(), ["u"], keys, None
+        monkeypatch.setattr(R, "_IS_WORKER", worker)
+        q.run_commands(log=lambda *_: None)
+        return [s.reference.updates for s in snaps]
+
+    cmds = [{"action": a} for a in ("sync_webull", "sync_trades", "nt_watchdog", "delete", "relabel_run")]
+    assert poll(cmds, True, "") == [[]] * 5, "a worker neither claims nor answers"
+    assert pulls == [] and switched == []
+    got = poll(cmds[:1], False, "keys.json")[0]
+    assert pulls == [{"force": True}] and got[-1]["status"] == "done", "the main program serves it"
