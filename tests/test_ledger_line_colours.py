@@ -15,6 +15,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BOOK_TABLE = r"C:/EdgeLog/manager/open_board/book_legs.json"
 MOVED_IN_9764 = ("NOISE398", "NOISE422", "NOISE561_keel", "NOISE562_keel", "OPUS58c", "ORB314_gate", "ORB421", "TTMx3")
 NEW = ("NIGHTFADE616", "NIGHTFADE_nopick")
+# followed on WEBULL PAPER only since 12-30 (boards 455, 456; meta/book_asif_x): each owns its slot, nobody else moved
+WEBULL_ONLY = {"ORB550_keel": 2, "ORB493_keel": 6, "ORB575_keel": 3, "GAPGO529_keel": 5, "OHABIT563": 1, "WB_ORB234_keel": 4}
 
 
 def _html():
@@ -54,7 +56,7 @@ def _old_deal(ids, n=8):
 
 def test_the_24_older_legs_keep_the_slot_the_old_dealing_gave_them():
     pins = _pins()
-    old = {k: v for k, v in pins.items() if k not in NEW}
+    old = {k: v for k, v in pins.items() if k not in NEW and k not in WEBULL_ONLY}
     assert len(old) == 24
     assert _old_deal(old) == old              # exactly the colours of the page before v97.64
     assert all(0 <= v < 8 for v in pins.values())
@@ -67,6 +69,12 @@ def test_night_fade_rows_take_slots_of_their_own():
     moved = {pins[k] for k in MOVED_IN_9764}
     assert pins["NIGHTFADE616"] != pins["NIGHTFADE_nopick"]
     assert pins["NIGHTFADE616"] not in moved and pins["NIGHTFADE_nopick"] not in moved
+
+
+def test_the_webull_only_lines_have_their_own_slots():
+    pins = _pins()
+    assert {k: pins.get(k) for k in WEBULL_ONLY} == WEBULL_ONLY
+    assert len(set(WEBULL_ONLY.values())) == len(WEBULL_ONLY)          # no two of them alike
 
 
 def test_the_page_reads_the_pin_and_falls_back_to_the_ids_own_hash():

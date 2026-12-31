@@ -56,6 +56,7 @@ def _js():
         cut('const BOOKS_GATES=', '// ONE renderer for NT8 PAPER'),
         cut('const BKA_CHAMP_CELL=', 'function bkaLegLabel(id)'),
         cut('function bkaLegLabel(id)', ''),
+        cut('function bkaInBookOn(id){', 'function bkaLeg(id){'),       # a leg's Webull replacement line (board 456), asked by bkaLeg
         cut('function bkaLeg(id){', ''),
         cut('function booksCardHtml(QE){', 'function booksWrite(')])
 
