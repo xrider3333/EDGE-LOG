@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='101.78';
+const VERSION='101.79';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -3228,6 +3228,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_545_K12":{"cell":1,"grid":270,"how":"champion","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_555_K12":{"cell":1,"grid":27,"how":"champion","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+  {v:'101.78',date:'2026-12-30',notes:['RESULTS, report of a corrected run: tables still counted on the first trades say (old count), and 1A draws no daily bars from a trade list that does not add up to the run.']},
   {v:'101.77',date:'2026-12-30',notes:['EXPLORE, RESULTS: 19 runs show their exact drawdown, the first count mark is off; #291 #300 are counted again, that mark is off too.','EXPLORE: the walk-forward drawdown of 176 runs is now the one of the walk-forward test itself; it was the one of a replay with a single setting (#309 42.9 %, not 15.1 %).']},
   {v:'101.76',date:'2026-12-30',notes:['RESULTS, 1A: the hover of a drawdown that is not measured exactly says about, never at least.']},
   {v:'101.75',date:'2026-12-30',notes:['EXPLORE: the hover of a ~ drawdown says about, no longer at least.']},
@@ -26644,10 +26645,17 @@ function _1aDailyNorm(rows){const by={};
   (rows||[]).forEach(r=>{const ds=String(r[0]||'').slice(0,10),v=+r[1];if(!/^\d{4}-\d\d-\d\d$/.test(ds)||!isFinite(v))return;by[ds]=(by[ds]||0)+v;});
   return Object.keys(by).sort().map(k=>({d:k,t:Date.parse(k+'T00:00:00Z'),v:Math.round(by[k]*100)/100}));}
 // the champion's trade list (blotter rows: exit_time, pnl_usd) summed by EXIT date
+// a corrected run whose stored trade list is still another count (its sum is off the run's own curve by more than 2 %): no bars from it, the note says why
+function _1aListOf(rid,days,c){const o={days:days,src:'the champion trade list, summed by exit date'+(c&&c.capped?' (capped list)':'')};
+  try{const r=(window._runFull||{})[String(rid)],V=r&&r.validate;if(!r||!(r.corrected_1230||r.corrected_1227)||!V||!Array.isArray(V.equity)||!V.equity.length)return o;
+    const e=+V.equity[V.equity.length-1]*(+r.multiplier||1),t=days.reduce((a,x)=>a+x.v,0),f=v=>(v<0?'-$':'$')+Math.abs(Math.round(v)).toLocaleString('en-US');
+    if(!isFinite(e)||Math.abs(t-e)<=Math.max(50,0.02*Math.abs(e)))return o;
+    return {why:'no daily bars: this run was corrected, its stored trade list ('+f(t)+') does not add up to it ('+f(e)+')',off:1};}catch(_e){return o;}}
 function _1aDailyFromRows(rows){return _1aDailyNorm((rows||[]).map(x=>[x&&x.exit_time,x&&x.pnl_usd]));}
 window._1aDaily=window._1aDaily||{};
 // draws the daily bars into one 1A host; the <g> carries the chart's own geometry (viewBox units)
 function _1aBarsDraw(g,D){try{
+  if(D&&D.why){g.innerHTML='';const nt=(g.closest('[data-1abox]')||document).querySelector('[data-1abarsnote]');if(nt){nt.textContent=D.why;nt.setAttribute('data-1abarsstate','none');}return;}
   const T0=+g.getAttribute('data-t0'),T1=+g.getAttribute('data-t1'),px=+g.getAttribute('data-px'),pw=+g.getAttribute('data-pw'),
         z=+g.getAttribute('data-z'),up=+g.getAttribute('data-up'),dn=+g.getAttribute('data-dn');
   const box=g.closest('[data-1abox]'),note=box?box.querySelector('[data-1abarsnote]'):null;
@@ -26852,7 +26860,7 @@ function _svgTextStd(root){try{const svs=[].slice.call((root||document).querySel
 //   its report is drawn, so 1A is drawn once with it. Same series, same numbers the later fill would put there.
 function _1aDailyWarm(rid){try{rid=String(rid);const C=window._1aDaily;if(C[rid]||typeof _blotGet!=='function')return Promise.resolve();
   return _blotGet(rid).then(c=>{if(C[rid]||!c||!c.rows||!c.rows.length)return;const days=_1aDailyFromRows(c.rows);
-    if(days.length)C[rid]={days:days,src:'the champion trade list, summed by exit date'+(c.capped?' (capped list)':'')};}).catch(()=>{});}catch(e){return Promise.resolve();}}
+    if(days.length)C[rid]=_1aListOf(rid,days,c);}).catch(()=>{});}catch(e){return Promise.resolve();}}
 // SPEED 12-15: read the runs a click is likely to open next (the AV1/AV2 twin, the rows either side in PAST RUNS, a row the pointer
 //   rests on) while the page is idle - stored only, nothing redrawn, at most 2 in flight - so opening one draws the report at once
 function _runPrefetch(ids){try{if(typeof runsRef==='undefined'||!runsRef)return;window._runPfSilent=window._runPfSilent||{};
@@ -26872,14 +26880,14 @@ function _1aBarsFill(root){try{
     if(C[rid]&&C[rid].why){_1aNote(rid,C[rid].why,'none');
       // a TRADES click since then may have cached the list: look again (IndexedDB only, never the runner twice)
       if(typeof _blotGet==='function')_blotGet(rid).then(c=>{const days=(c&&c.rows)?_1aDailyFromRows(c.rows):[];
-        if(days.length){C[rid]={days:days,src:'the champion trade list, summed by exit date'+(c.capped?' (capped list)':'')};
+        if(days.length){C[rid]=_1aListOf(rid,days,c);
           document.querySelectorAll('g[data-1abars="'+rid+'"]').forEach(x=>_1aBarsDraw(x,C[rid]));_1aCurveRe(rid);}}).catch(()=>{});
       return;}
     if(C[rid]&&C[rid].busy){_1aNote(rid,'loading bars ... (champion trade list)','wait');return;}
     C[rid]={busy:true};_1aNote(rid,'loading bars ... (champion trade list)','wait');
     const fromRep=r=>(r&&r.rows&&r.rows.length)?r:null;
     const done=c=>{const days=c?_1aDailyFromRows(c.rows):[];
-      if(days.length){C[rid]={days:days,src:'the champion trade list, summed by exit date'+(c.capped?' (capped list)':'')};
+      if(days.length){C[rid]=_1aListOf(rid,days,c);
         document.querySelectorAll('g[data-1abars="'+rid+'"]').forEach(x=>_1aBarsDraw(x,C[rid]));_1aCurveRe(rid);return;}
       throw new Error('the trade list came back empty');};
     const ask=()=>{const B=_1aBlotPay(rid);
@@ -26891,7 +26899,7 @@ function _1aBarsFill(root){try{
         try{if(typeof _blotPut==='function')_blotPut(rid,{rows:r.rows,capped:r.capped||null,source:r.source||null,master:r.master||null,ts:Date.now()}).catch(()=>{});}catch(_p){}
         return r;}return null;});};
     const cached=(typeof _blotGet==='function')?_blotGet(rid).catch(()=>null):Promise.resolve(null);
-    cached.then(c=>{if(c&&c.rows&&c.rows.length)return c;
+    cached.then(c=>{if(c&&c.rows&&c.rows.length&&(window._1aAsked[rid]||!_1aListOf(rid,_1aDailyFromRows(c.rows),c).off))return c;
         if(window._rdInflight&&window._rdInflight[rid])return window._rdInflight[rid].then(fromRep).catch(()=>null).then(r=>r||ask());
         return ask();})
       .then(done)
@@ -41574,8 +41582,13 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       const tabs='<div class="ttabs">'+tabsDef.map(t=>'<span class="ttab'+(tab===t[0]?' on':'')+'" data-teartab="'+t[0]+'">'+t[1]+(t[2]?('<small>'+t[2]+'</small>'):'')+'</span>').join('')+'</div>';
       // WHOLE_OLD runs: only the walk-forward and the held-back year are corrected, so what reads the whole list or the gate replay says so (as EXPLORE does)
       const _oc=WHOLE_OLD.has(+d.id)?' <span data-oldcount="1" class="tmut" style="font-weight:400;font-size:11px;cursor:help" title="Still the first count, being corrected. The walk-forward and the held-back year (LB) of the run itself are corrected already: they stand in the head of the report and in By stretch.">(old count)</span>':'';
-      const _ocT=/^(Net by year|Monthly net|Rolling 12 months|Net \/ max DD by version|Does ML earn its keep|Gate models tried)/;
-      const card=(title,note,body,pad)=>'<section class="tc"><header><h3>'+title+(_ocT.test(title)?_oc:'')+'</h3>'+(note?('<p>'+note+'</p>'):'')+'</header>'+(pad===false?('<div class="tw">'+body+'</div>'):('<div class="tb">'+body+'</div>'))+'</section>';
+      // a corrected run lists itself what is still of the first count (corrected_12xx.still_old): the trade breakdown, the ML tables, the IS days
+      const _so=((d.corrected_1230||{}).still_old||(d.corrected_1227||{}).still_old||[]),_ocK=(k,t)=>_oc||(_so.indexOf(k)>=0?(' <span data-oldcount="1" class="tmut" style="font-weight:400;font-size:11px;cursor:help" title="'+t+'">(old count)</span>'):'');
+      const _ocR=_ocK('regime','Still counted on the trades of the first run, which was corrected since. It does not add up to the figures in the head of the report.'),
+        _ocM=_ocK('gate_validate','The gate and sizing versions are still of the first run. No ML is corrected already, so the two cannot be compared.'),
+        _ocS=_ocK('series/is','The days before the walk-forward are still of the first run.');
+      const _ocOf=t=>/^(Net by year|Monthly net)/.test(t)?_ocR:/^(Net \/ max DD by version|Does ML earn its keep|Gate models tried)/.test(t)?_ocM:/^Rolling 12 months/.test(t)?_ocS:'';
+      const card=(title,note,body,pad)=>'<section class="tc"><header><h3>'+title+_ocOf(title)+'</h3>'+(note?('<p>'+note+'</p>'):'')+'</header>'+(pad===false?('<div class="tw">'+body+'</div>'):('<div class="tb">'+body+'</div>'))+'</section>';
       const lg=h=>(h&&String(h).replace(/\s/g,''))?('<div class="tlg"><div style="'+X.colStyle+'">'+h+'</div></div>'):'';
       const lgRaw=h=>(h&&String(h).replace(/\s/g,''))?('<div class="tlg">'+h+'</div>'):'';
       const lgRow=arr=>{const c=arr.map(lg).filter(Boolean);return c.length?('<div class="tlgrow">'+c.join('')+'</div>'):'';};
@@ -41629,7 +41642,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
               const MCd=(d.mc&&typeof d.mc==='object')?d.mc:{},ddLim=[20,25,30,35,40,50].indexOf(+APREF.tearDdLim)>=0?+APREF.tearDdLim:25;
               TD.hero={lines:lines,wf:wfMs,lb:lbMs,id:String(d.id),hasWf:(typeof rtsHasWf==='function')?rtsHasWf(d):false,eqr:eqr,pct:ddPc,lim:ddLim,
                 mc:n(V.mc_p95)!=null?Math.abs(+V.mc_p95)*mlt:null,mc99:n(MCd.p99)!=null?Math.abs(+MCd.p99)*mlt:null,real:n(MCd.as_traded)!=null?Math.abs(+MCd.as_traded)*mlt:null};
-              heroCard='<section class="tc"><header><h3>P&amp;L, every version'+_oc+'</h3><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
+              heroCard='<section class="tc"><header><h3>P&amp;L, every version'+_ocM+'</h3><span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
                 +(hasML?(G.gate_earns_pre===false?'<span class="tst" style="font-weight:400;color:var(--text3)"><span class="tdot warn"></span>ML: no lift before LB</span>':(G.gate_earns_pre===true?'<span class="tst" style="font-weight:400;color:var(--text3)"><span class="tdot ok"></span>ML: a gate earns its keep</span>':'')):'')
                 +'<select class="tlay" data-teardlim title="Your drawdown limit, peak to trough, as a percent of a $100k account. The yellow line on the fall pane says how many times the run size fits under it.">'+[20,25,30,35,40,50].map(v=>'<option value="'+v+'"'+(v===ddLim?' selected':'')+'>DD limit '+v+'%</option>').join('')+'</select>'
                 +'<span class="tseg" title="The fall pane under the lines: % = the fall from the running high of a $100k account plus P&amp;L, as a percent of that high (the house DD % from high); $ = dollars below the high."><span data-teardd="pct" class="'+(ddPc?'on':'')+'">Fall %</span><span data-teardd="usd" class="'+(ddPc?'':'on')+'">Fall $</span></span>'
@@ -41669,7 +41682,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
           if(TL)rws.push(['Sizing tilt &middot; '+E(TL.model),n(TL.pre_rec),n(TL.pre&&TL.pre.total_pnl)]);
           if(HY)rws.push(['Gate + sizing &middot; '+E(HY.model),n(HY.pre_rec),n(HY.pre&&HY.pre.total_pnl)]);
           if(K)rws.push(['KEEL'+(K.version?(' '+E(K.version)):''),n(K.pre_rec),n(K.pre&&K.pre.total_pnl)]);
-          mlCard='<section class="tc"><header><h3>ML'+_oc+'</h3><p>'+(G.gate_earns_pre===false?'<span class="tst"><span class="tdot warn"></span>No lift</span>':(G.gate_earns_pre===true?'<span class="tst"><span class="tdot ok"></span>Gate earns</span>':''))+'</p></header><div class="tw"><table class="tt tcmp"><thead><tr><th>Version</th><th class="wf">Net / max DD</th><th>vs no ML</th><th>Net</th></tr></thead><tbody>'
+          mlCard='<section class="tc"><header><h3>ML'+_ocM+'</h3><p>'+(G.gate_earns_pre===false?'<span class="tst"><span class="tdot warn"></span>No lift</span>':(G.gate_earns_pre===true?'<span class="tst"><span class="tdot ok"></span>Gate earns</span>':''))+'</p></header><div class="tw"><table class="tt tcmp"><thead><tr><th>Version</th><th class="wf">Net / max DD</th><th>vs no ML</th><th>Net</th></tr></thead><tbody>'
             +rws.map(r=>'<tr><td>'+r[0]+'</td><td class="wf">'+fn(r[1])+'</td><td class="'+((r[3]||r[1]==null||u==null)?'':(r[1]>=u?'tpos':'tneg'))+'">'+((r[3]||r[1]==null||u==null)?'&ndash;':((r[1]>=u?'+':'')+(r[1]-u).toFixed(2)))+'</td><td>'+fk(r[2]!=null?r[2]*mlt:null)+'</td></tr>').join('')
             +'</tbody></table><span class="tmore" data-tearjump="ml">IS + WF, before LB &middot; full ML readout</span></div></section>';}
         // checks at a glance: only what needs a look, the rest counted
@@ -41690,7 +41703,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
             +mr.map(r=>{const t=(r.months||[]).reduce((s,v)=>s+(v||0),0)*mlt;return '<tr><td class="y">'+r.year+'</td>'+(r.months||[]).map((v,i)=>cell(v,MON[i]+' '+r.year)).join('')+'<td class="tot '+cl(t)+'">'+fk(t)+'</td></tr>';}).join('')+'</tbody></table>',false);}
         const dims=[['hour','Hour'],['dow','Day'],['side','Side'],['hold','Hold time'],['vol','Volatility'],['trend','Trend'],['tod','Session'],['month','Month'],['year','Year']].filter(x=>Array.isArray(R[x[0]])&&R[x[0]].length);
         if(dims.length){const cur=(dims.filter(x=>x[0]===APREF.tearBrk)[0]||dims[0]),a=R[cur[0]],mx=Math.max.apply(null,a.map(x=>Math.abs(+x.pnl||0)))||1;
-          bkCard='<section class="tc"><header><h3>Where the money comes from'+_oc+'</h3><span class="tseg">'+dims.map(x=>'<span data-tearbrk="'+x[0]+'" class="'+(x[0]===cur[0]?'on':'')+'">'+x[1]+'</span>').join('')+'</span></header><div class="tw"><table class="tt"><thead><tr><th>'+cur[1]+'</th><th>Trades</th><th>Win %</th><th>PF</th><th>Avg trade</th><th>Net</th><th class="l" style="width:130px">Share</th></tr></thead><tbody>'
+          bkCard='<section class="tc"><header><h3>Where the money comes from'+_ocR+'</h3><span class="tseg">'+dims.map(x=>'<span data-tearbrk="'+x[0]+'" class="'+(x[0]===cur[0]?'on':'')+'">'+x[1]+'</span>').join('')+'</span></header><div class="tw"><table class="tt"><thead><tr><th>'+cur[1]+'</th><th>Trades</th><th>Win %</th><th>PF</th><th>Avg trade</th><th>Net</th><th class="l" style="width:130px">Share</th></tr></thead><tbody>'
             +a.map(x=>{const net=(+x.pnl||0)*mlt,avg=(+x.avg||0)*mlt;return '<tr><td>'+E(x.bucket)+'</td><td>'+fi(x.n)+'</td><td>'+(x.wr!=null?fp(x.wr,0):'&ndash;')+'</td><td>'+fn(n(x.pf))+'</td><td class="'+cl(avg)+'">'+f$(avg)+'</td><td class="'+cl(net)+'" style="font-weight:600">'+f$(net)+'</td><td class="l"><span class="tbar" style="width:'+Math.max(2,Math.abs(net)/mx*110).toFixed(0)+'px;background:var(--'+(net<0?'red':'green')+')"></span></td></tr>';}).join('')
             +'</tbody></table></div></section>';}
         if(mCard||bkCard)body+='<div class="tgrid '+((mCard&&bkCard)?'tg2':'')+'">'+mCard+bkCard+'</div>';
