@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='102.25';
+const VERSION='102.26';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -3115,6 +3115,34 @@ html.rx-fit0 [data-rexp="1"] [data-rescroll]{visibility:hidden}
   [data-theme="dusk"] .lg-frame>.lg-frame-kpis .lg-stats{background:transparent;border:0;box-shadow:none}
   [data-theme="dusk"] .lg-frame>.lg-frame-kpis .lg-stat{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.14)}
 }
+/* owner 12-30 (board 463): the edge under the four tiles and the edge under chart | calendar are handles (ledgerHbarHtml): a drag makes the row
+   above smaller or larger, a double click is automatic again. --lg-kh = the tiles' height, --lg-kf = that height against the normal one */
+.lg-hbar{display:none}
+@media (min-width:1100px){
+  .lg-lside>.lg-hbar,.hm-lside>.lg-hbar{display:block;grid-column:2;height:14px;z-index:4;cursor:ns-resize;touch-action:none;position:relative}
+  .lg-hbar[data-lghbar="k"]{grid-row:1;align-self:end}
+  .lg-hbar[data-lghbar="c"]{grid-row:3;align-self:start;transform:translateY(calc(-1*var(--lg-hgap,0px)))}
+  .hm-lside:not(.lg-has-kpis)>.lg-hbar,.lg-lside:not(.lg-has-kpis)>.lg-hbar{display:none}
+  .lg-hbar::after{content:'';position:absolute;left:0;right:0;top:6px;height:2px;border-radius:2px;background:color-mix(in srgb,var(--text) 34%,transparent);opacity:0}
+  .lg-hbar:hover::after,.lg-hbar.on::after{opacity:1}
+  .lg-frame[data-lgkh]>.lg-frame-kpis .lg-stats{height:var(--lg-kh)}
+  .lg-frame[data-lgkh]>.lg-frame-kpis .lg-stat{box-sizing:border-box;height:100%;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding-top:0;padding-bottom:0;container-type:inline-size}
+  .lg-frame[data-lgkh]>.lg-frame-kpis .lg-stat-lbl{font-size:calc(12px*var(--lg-kf));line-height:1.25;margin-bottom:calc(8px*var(--lg-kf))}
+  .lg-frame[data-lgkh]>.lg-frame-kpis .lg-stat-val{font-size:min(calc(26px*var(--lg-kf)),17cqi)}
+  .lg-frame[data-lgkh]>.lg-frame-kpis .lg-stat-sub{font-size:min(calc(11.5px*var(--lg-kf)),6.6cqi);line-height:1.25;margin-top:calc(6px*var(--lg-kf))}
+  .lg-frame[data-lgkh="flat"]>.lg-frame-kpis .lg-stat{flex-direction:row;align-items:baseline;align-content:center;justify-content:flex-start;gap:0 10px;padding-left:14px;padding-right:14px;container-type:size}
+  .lg-frame[data-lgkh="flat"]>.lg-frame-kpis .lg-stat>*{margin:0;white-space:nowrap;flex:none;line-height:var(--lg-kh)}
+  .lg-frame[data-lgkh="flat"]>.lg-frame-kpis .lg-stat-lbl{font-size:11px}
+  .lg-frame[data-lgkh="flat"]>.lg-frame-kpis .lg-stat-val{font-size:15px}
+  .lg-frame[data-lgkh="flat"]>.lg-frame-kpis .lg-stat-sub{font-size:10.5px}
+  @container (max-width:235px){.lg-frame[data-lgkh="flat"]>.lg-frame-kpis .lg-stat-sub{display:none}}
+}
+.lg-cal-panel.lg-cal-fit .lg-cal-grid{grid-template-rows:min-content;grid-auto-rows:minmax(min-content,1fr)}
+.lg-cal-panel.lg-cal-sq{overflow:hidden}
+.lg-cal-panel.lg-cal-sq .lg-cal-grid{grid-auto-rows:minmax(0,1fr);min-height:0}
+.lg-cal-panel.lg-cal-sq .lg-cal-day.lg-cal-day{min-height:0;padding-top:1px;padding-bottom:1px;gap:1px}
+.lg-cal-panel.lg-cal-sq.lg-cal-sq1 .lg-cal-day .n{display:none}
+.lg-calm-wrap[style*="--calm-g"] .lg-calm-grid{max-width:var(--calm-g);margin-inline:auto}
 /* owner 11-30 (board 198 item 7): History keeps ALL / LONG / SHORT / WINS / LOSSES as chips; every strategy chip and BOOK ONLY fold into
    ONE 'Filter' button - a multi-select menu, the button shows how many are on */
 .lg-tl-fmenu{position:relative;display:inline-flex;flex:none}
@@ -6717,14 +6745,52 @@ const LEDGER_PAPER_TOP_ORDER=['hero','status','stats','pills','chart','cal','mor
 // Markers: [data-lgframe="<id>"] (.lg-frame-2 when the panel is on), [data-lgframe-top], [data-lgframe-side], [data-lgframe-rest].
 function ledgerFrameHtml(o){
   o=o||{};const id=String(o.id||'lg').replace(/[^\w-]/g,'');
-  const w=Math.round(+o.sideW||LEDGER_FRAME_SIDE_W);
-  return '<div class="lg-frame'+(LEDGER_FRAME_SIDE?' lg-frame-2':'')+(o.kpis?' lg-has-kpis':'')+(o.cls?' '+o.cls:'')+'" data-lgframe="'+id+'" style="--lgf-side:'+w+'px"'+(o.attr?' '+o.attr:'')+'>'
-    +(o.kpis?'<div class="lg-frame-kpis" data-lgframe-kpis="'+id+'">'+o.kpis+'</div>':'')
+  const w=Math.round(+o.sideW||LEDGER_FRAME_SIDE_W),kv=o.kpis?_lgKpiVars(id):null;
+  return '<div class="lg-frame'+(LEDGER_FRAME_SIDE?' lg-frame-2':'')+(o.kpis?' lg-has-kpis':'')+(o.cls?' '+o.cls:'')+'" data-lgframe="'+id+'"'+(kv?' data-lgkh="'+kv.m+'"':'')+' style="--lgf-side:'+w+'px'+(kv?';--lg-kh:'+kv.h+'px;--lg-kf:'+kv.f:'')+'"'+(o.attr?' '+o.attr:'')+'>'
+    +(o.kpis?'<div class="lg-frame-kpis" data-lgframe-kpis="'+id+'">'+o.kpis+'</div>'+ledgerHbarHtml(id,'k'):'')
     +'<div class="lg-frame-top" data-lgframe-top="'+id+'">'+(o.top||'')+'</div>'
     +'<div class="lg-frame-side" data-lgframe-side="'+id+'">'+(o.handle||'')+'<div class="lg-frame-side-in">'+(o.side||'')+'</div></div>'
     +'<div class="lg-frame-rest" data-lgframe-rest="'+id+'">'+(o.rest||'')+'</div>'
+    +(o.kpis?ledgerHbarHtml(id,'c'):'')
     +'</div>';
 }
+// ── HEIGHTS BY HAND (owner 12-30, board 463: 'depending on size of screen charts become distorted ... i can adjust these heights') ──
+// From 1100 px the edge under the four tiles ('k') and the edge under chart | calendar ('c') can be dragged. What is kept is the row's share of the
+// window's height, per ledger and browser (el_lg_hts_<id> = {k,c}), so another screen shows the same picture. No share = automatic. A double click
+// on an edge puts that row back to automatic. Chart and calendar change together (_lgFitRun0), the trade list takes the rest.
+const LEDGER_HT={k:[34,220],c:[230,0]};   // smallest and largest height in px (c: at most 85 % of the window)
+const _lgHts={};
+function ledgerHts(id){if(_lgHts[id])return _lgHts[id];let o={};try{const j=JSON.parse(localStorage.getItem('el_lg_hts_'+id)||'{}')||{};['k','c'].forEach(k=>{if(+j[k]>0&&+j[k]<=1)o[k]=+j[k];});}catch(e){}return _lgHts[id]=o;}
+function ledgerHtsSave(id){const o=ledgerHts(id);try{if(o.k||o.c)localStorage.setItem('el_lg_hts_'+id,JSON.stringify(o));else localStorage.removeItem('el_lg_hts_'+id);}catch(e){}}
+function _lgHtWide(){return (window.innerWidth||0)>=1100;}
+// the height in px a reader chose for a row, 0 = automatic
+function ledgerHt(id,k){const v=ledgerHts(id)[k];if(!v||!_lgHtWide())return 0;const ih=window.innerHeight||800,L=LEDGER_HT[k];return Math.round(Math.max(L[0],Math.min(L[1]||ih*.85,v*ih)));}
+function ledgerHbarHtml(id,k){return '<div class="lg-hbar" data-lghbar="'+k+'" data-lghbarid="'+id+'" role="separator" aria-orientation="horizontal" aria-label="height of the '+(k==='k'?'four tiles':'chart and the calendar')+'"></div>';}
+// the tiles: under 76 px each is one flat line, above it the type goes with the height
+function _lgKpiVars(id){const h=ledgerHt(id,'k');if(!h)return null;return {h:h,f:Math.min(1.7,Math.max(.72,h/104)).toFixed(3),m:h<76?'flat':'1'};}
+function ledgerKpiHt(fr){const id=fr.getAttribute('data-lgframe'),v=_lgKpiVars(id);
+  if(!v){fr.removeAttribute('data-lgkh');fr.style.removeProperty('--lg-kh');fr.style.removeProperty('--lg-kf');return;}
+  fr.setAttribute('data-lgkh',v.m);fr.style.setProperty('--lg-kh',v.h+'px');fr.style.setProperty('--lg-kf',v.f);}
+function _lgRowFit(fr){fr.querySelectorAll('.lg-frame-top .lg-chart,.lg-frame-top .hm-chart-wrap').forEach(w=>{if(w._lgFit)w._lgFit();});}
+(function(){let D=null,raf=0;
+  const paint=()=>{raf=0;if(!D)return;const fr=D.bar.closest('.lg-frame');if(!fr)return;if(D.k==='k')ledgerKpiHt(fr);else _lgRowFit(fr);};
+  const end=ok=>{if(!D)return;const d=D;D=null;window._lgHbar=0;if(raf){cancelAnimationFrame(raf);raf=0;}d.bar.classList.remove('on');document.body.style.cursor='';
+    if(d.moved){D=d;paint();D=null;ledgerHtsSave(d.id);}
+    try{_prFlush();}catch(e){}};
+  document.addEventListener('pointerdown',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-lghbar]');if(!b||e.button!==0||!e.isPrimary||D)return;
+    const fr=b.closest('.lg-frame'),k=b.getAttribute('data-lghbar'),el=k==='k'?fr.querySelector('.lg-frame-kpis .lg-stats'):[].slice.call(fr.querySelectorAll('.lg-frame-top [data-hmsec="chart"],.lg-frame-top .qb-chart-wrap,.lg-frame-top [data-p2sec="chart"]')).find(c=>c.offsetParent);
+    if(!el)return;e.preventDefault();
+    D={bar:b,k:k,id:b.getAttribute('data-lghbarid'),y:e.clientY,h:el.getBoundingClientRect().height,pid:e.pointerId,moved:false};window._lgHbar=1;b.classList.add('on');document.body.style.cursor='ns-resize';try{b.setPointerCapture(e.pointerId);}catch(_e){}});
+  document.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.pid)return;if(e.pointerType==='mouse'&&!(e.buttons&1)){end();return;}
+    const dy=e.clientY-D.y;if(!D.moved&&Math.abs(dy)<3)return;D.moved=true;const ih=window.innerHeight||800,L=LEDGER_HT[D.k];
+    ledgerHts(D.id)[D.k]=+(Math.max(L[0],Math.min(L[1]||ih*.85,D.h+dy))/ih).toFixed(4);if(!raf)raf=requestAnimationFrame(paint);});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>document.addEventListener(n,e=>{if(D&&e.pointerId===D.pid)end();}));
+  window.addEventListener('blur',()=>end());
+  document.addEventListener('dblclick',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-lghbar]');if(!b)return;const id=b.getAttribute('data-lghbarid'),k=b.getAttribute('data-lghbar'),fr=b.closest('.lg-frame');
+    delete ledgerHts(id)[k];ledgerHtsSave(id);if(fr){if(k==='k')ledgerKpiHt(fr);else _lgRowFit(fr);}});
+  // another window size: the shares give other heights
+  let t=0,ih=window.innerHeight;window.addEventListener('resize',()=>{if(window.innerHeight===ih)return;ih=window.innerHeight;if(t)return;t=requestAnimationFrame(()=>{t=0;document.querySelectorAll('.lg-frame').forEach(fr=>{const H=ledgerHts(fr.getAttribute('data-lgframe'));if(H.k)ledgerKpiHt(fr);if(H.c)_lgRowFit(fr);});});});
+})();
 // ONE status line, directly under the hero numbers. o = {id, line (html, one line: what the board says about its feed / sync / box),
 // act (html, the board's button on the right: REFRESH), after (html under the line: a fold's panel), label (default 'Status'; '' = none),
 // tip, cls, attr}. Markers: [data-lgstatus="<id>"], .lg-status-line, .lg-status-act.
@@ -8387,13 +8453,14 @@ function ledgerCavSet(on){try{localStorage.setItem('el_lg_cav',on?'1':'0');}catc
 // card side by side with this chart (a phone / stacked layout, the calendar folded away) - then nothing is moved.
 function _lgCardFit(wrap){const card=wrap&&wrap.closest&&wrap.closest('[data-hmsec="chart"],.qb-chart-wrap,[data-p2sec="chart"]');if(!card||card.classList.contains('lgxl'))return null;
   const row=card.closest('.lg-frame-top'),cal=row?[].slice.call(row.querySelectorAll('.lg-cal-panel')).find(c=>!c.hidden&&c.offsetParent):null;
-  card.style.marginTop='';card.style.alignSelf='';if(cal){cal.style.marginTop='';cal.style.minHeight='';cal.classList.remove('lg-cal-fit');}if(!cal)return null;
+  card.style.marginTop='';card.style.alignSelf='';if(cal){cal.style.marginTop='';cal.style.minHeight='';cal.style.height='';cal.style.flex='';cal.classList.remove('lg-cal-fit','lg-cal-sq','lg-cal-sq1');
+    const mw=cal.querySelector('.lg-calm-wrap');if(mw){mw.style.gridTemplateColumns='';mw.style.removeProperty('--calm-g');}}if(!cal)return null;
   // the chart card keeps its own height (no grid stretch): NT8's calendar carries an 8 px bottom margin, so a stretched chart card ran
   // 8 px past the calendar's bottom edge and every fit pass grew it again
   card.style.alignSelf='start';
   const a=card.getBoundingClientRect();
   // REAL's calendar card is stretched to its row: read it without the chart card's own height, or a chart once drawn taller could never come back
-  const st=!!row.closest('.hm-lside');if(st){card.style.height='0px';card.style.overflow='hidden';}
+  const st=!!row.closest('.hm-lside');if(st){card.style.height='0px';card.style.overflow='hidden';cal.style.flex='none';}
   const b=cal.getBoundingClientRect();if(st){card.style.height='';card.style.overflow='';}if(!a.width||!b.width||(a.left<b.right-4&&b.left<a.right-4)){card.style.alignSelf='';return null;}
   const dt=Math.round(b.top-a.top);if(dt>0)card.style.marginTop=dt+'px';else if(dt<0)cal.style.marginTop=(-dt)+'px';
   return {card:card,cal:cal,ch:a.height,cl:b.height};}
@@ -8402,12 +8469,36 @@ function _lgCardFit(wrap){const card=wrap&&wrap.closest&&wrap.closest('[data-hms
 const _lgFitMem={};
 function _lgFitRun(wrap,o,draw){_lgFitRun0(wrap,o,draw);if(o.id)_lgFitMem[o.id+'|'+Math.round(wrap.clientWidth||0)]=o._fitAdd||0;}
 function _lgFitRun0(wrap,o,draw){const F=_lgCardFit(wrap),re=v=>{o._fitAdd=v;o._fitBusy=true;try{draw();}finally{o._fitBusy=false;}};
-  if(!F){if(o._fitAdd)re(0);return;}
-  const add=o._fitAdd||0,nat=F.ch-add;
-  if(F.cl>nat+2){const want=Math.round(F.cl-nat);if(want-add>2||want<add)re(want);}   // never left taller than the calendar: the page would be 1-2 px longer until the next redraw
-  else{if(add)re(0);F.cal.style.minHeight=Math.round(nat)+'px';F.cal.classList.add('lg-cal-fit');}}
+  const card=wrap.closest('[data-hmsec="chart"],.qb-chart-wrap,[data-p2sec="chart"]'),fr=wrap.closest('.lg-frame.lg-lside,.lg-frame.hm-lside'),mine=fr&&!_lgXlCard(wrap)?ledgerHt(fr.getAttribute('data-lgframe'),'c'):0,add=o._fitAdd||0;
+  if(!F){   // no calendar beside it: the chart alone takes the height a reader chose
+    const want=mine&&card?Math.round(mine-(card.getBoundingClientRect().height-add)):0;if(Math.abs(want-add)>2)re(want);return;}
+  // board 463: the row's height = the reader's own, or in automatic the calendar's, but no taller than .55 of the chart's width (352 px at least): on a tall
+  // window, or with a calendar of many months, the chart used to be stretched to whatever height the calendar had
+  // drawn lower than its own height the card may stand on its control column: only the plain height tells how much to add
+  let nat=F.ch-add;if(add<0){if(!mine||!o._fitNat)re(0);nat=mine&&o._fitNat||F.card.getBoundingClientRect().height;}
+  if(!mine||add>=0||!o._fitNat)o._fitNat=nat;
+  const T=mine||Math.max(nat,Math.min(F.cl,Math.max(352,Math.round(.55*F.card.clientWidth))));
+  const want=Math.round(T-nat),at=o._fitAdd||0;if(want-at>2||want<at)re(want);   // never left taller than the calendar: the page would be 1-2 px longer until the next redraw
+  let h=Math.round(F.card.getBoundingClientRect().height);
+  if(h<T-1&&want>0){re((o._fitAdd||0)+T-h);h=Math.round(F.card.getBoundingClientRect().height);}   // the card stood on its control column: the plot had to fill that first
+  if(mine&&h>T+2){const m=wrap.closest('.lgc-main'),e=m&&m.lastElementChild,sl=e?Math.floor(F.card.getBoundingClientRect().bottom-(parseFloat(getComputedStyle(F.card).paddingBottom)||0)-e.getBoundingClientRect().bottom):0;if(sl>2)re((o._fitAdd||0)+sl);}   // the control column is the taller one: the plot fills the card
+  const h2=_lgCalTo(F.cal,h,F.cl);
+  if(h2>h+2)re((o._fitAdd||0)+Math.round(h2-h));   // the calendar's smallest size is taller: the chart goes with it
+  // REAL under 1500 px: the list beside it can make the row taller than its cards; the edge stays right under the cards
+  if(fr){const gp=Math.round(fr.querySelector('.lg-frame-top').getBoundingClientRect().bottom-F.card.getBoundingClientRect().bottom);if(gp>2)fr.style.setProperty('--lg-hgap',gp+'px');else fr.style.removeProperty('--lg-hgap');}}
+// the calendar card at a given height. One month: the days share the height, the number of trades leaves a day that is too low for three lines. Several months: as many
+// side by side as give the largest squares. Returns the height it has (more than asked for when the smallest size is reached)
+function _lgCalTo(cal,h,cl){const mw=cal.querySelector('.lg-calm-wrap'),g=cal.querySelector('.lg-cal-grid');
+  if(mw&&mw.children.length){const M=[].slice.call(mw.children),n=M.length,W=mw.clientWidth,m0=M[0].getBoundingClientRect(),g0=M[0].querySelector('.lg-calm-grid'),r0=g0?g0.getBoundingClientRect():m0,
+      hd=Math.min.apply(null,M.map(b=>{const q=b.querySelector('.lg-calm-grid');return q?b.getBoundingClientRect().height-q.getBoundingClientRect().height:99;})),pad=m0.width-r0.width,avail=h-(cl-mw.getBoundingClientRect().height),wk=Math.max.apply(null,M.map(b=>Math.ceil(b.querySelectorAll('.lg-calm-d').length/7)));
+    let best=null;for(let c=1;c<=n;c++){const rows=Math.ceil(n/c),cw=((W-10*(c-1))/c-pad-12)/7,ch=((avail-10*(rows-1))/rows-hd-2*(wk-1))/wk,q=Math.min(cw,Math.max(9,ch));if(!best||q>best.q+.1||(c>best.c&&q>best.q-.1&&ch<9))best={c:c,q:q};}
+    const q=Math.max(4,best.q);mw.style.gridTemplateColumns='repeat('+best.c+',minmax(0,1fr))';mw.style.setProperty('--calm-g',Math.floor(q*7+12)+'px');
+    const now=cal.getBoundingClientRect().height;if(now>h+2)return now;cal.style.minHeight=h+'px';cal.style.flex='none';return h;}
+  if(cl<=h+2||!g){cal.style.minHeight=h+'px';cal.style.flex='none';cal.classList.add('lg-cal-fit');return Math.max(h,cl);}
+  const rows=Math.max(1,Math.round(g.children.length/8)-1),dow=g.firstElementChild?g.firstElementChild.getBoundingClientRect().height:14,rest=cl-g.getBoundingClientRect().height+dow+3*rows,low=Math.round(rest+rows*24),H=Math.max(h,low);
+  cal.classList.add('lg-cal-fit','lg-cal-sq');cal.classList.toggle('lg-cal-sq1',(H-rest)/rows<38);cal.style.height=H+'px';cal.style.flex='none';return H;}
 // fit on the next frame, then again whenever either card changes size (the what-if bar, the KPI table, the calendar month fill in later)
-function _lgFitWatch(wrap,o,draw){try{if(wrap._lgFitRO){wrap._lgFitRO.disconnect();wrap._lgFitRO=null;}
+function _lgFitWatch(wrap,o,draw){wrap._lgFit=()=>{if(!o._fitBusy)_lgFitRun(wrap,o,draw);};try{if(wrap._lgFitRO){wrap._lgFitRO.disconnect();wrap._lgFitRO=null;}
   requestAnimationFrame(()=>{if(!wrap.isConnected)return;if(!o._fitBusy)_lgFitRun(wrap,o,draw);
     const card=wrap.closest('[data-hmsec="chart"],.qb-chart-wrap,[data-p2sec="chart"]'),row=card&&card.closest('.lg-frame-top'),cal=row&&row.querySelector('.lg-cal-panel');
     if(!card||!cal||!window.ResizeObserver)return;let q=0;
@@ -71404,7 +71495,8 @@ function _rsMenuWaits(){
 //   1 s at most (a held button, a drag). One asked for by the reader's own click, key or pick is never held.
 let _prT=0,_prHeld=false,_prTm=0;
 function _prFlush(){clearTimeout(_prTm);_prTm=0;_prT=0;if(_prHeld){_prHeld=false;renderApp();}}
-function _pressWaits(){if(!_prT||window._reClickNow||window._rsSplit||(window.event&&/^(click|dbl|key|pointer|mouse|change|input|touch|pop|hash)/.test(window.event.type||'')))return false;
+function _pressWaits(){if(window._lgHbar){_prHeld=true;return true;}   // an edge of the LEDGER is being dragged (board 463): the redraw comes when it is let go
+  if(!_prT||window._reClickNow||window._rsSplit||(window.event&&/^(click|dbl|key|pointer|mouse|change|input|touch|pop|hash)/.test(window.event.type||'')))return false;
   const left=1000-(Date.now()-_prT);if(left<=0){_prT=0;return false;}
   _prHeld=true;if(!_prTm)_prTm=setTimeout(_prFlush,left);return true;}
 document.addEventListener('pointerdown',e=>{if(e.isTrusted&&e.isPrimary&&e.button===0&&e.target&&e.target.closest&&e.target.closest('#app'))_prT=Date.now();},true);
