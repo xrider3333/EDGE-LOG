@@ -28,6 +28,7 @@ def copy_env(monkeypatch):
     clean = {"since": None, "book_ok": False, "book_at": 0.0, "unwatched": None, "login": None, "login_at": 0,
              "blind": None, "close_only": None}
     lc._MEM.update(clean)
+    monkeypatch.setattr("api.first_bar.why_not", lambda *a: None)       # tests/test_first_bar.py
     yield
     lc._MEM.update(clean)
 

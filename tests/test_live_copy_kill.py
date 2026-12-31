@@ -14,6 +14,7 @@ class Refused(Exception):
 @pytest.fixture
 def k(tmp_path, monkeypatch):
     monkeypatch.setenv("EDGELOG_QQQ_ROLE", "live_copy")
+    monkeypatch.setattr("api.first_bar.why_not", lambda *a: None)
     cfg = _live_cfg(tmp_path); cfg["rails"]["live_legs"] = ["ORB"]
     a, c = _wire(tmp_path, monkeypatch, cfg)
     class X: pass

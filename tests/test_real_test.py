@@ -60,10 +60,12 @@ def w(tmp_path, monkeypatch):
     x.file = tmp_path / "REAL_TEST"
     x.file.write_text("2026-11-18")
     x.orders = lambda: x.client.order_v3.place_order.call_count
-    x.lines = []
+    x.lines, x.fresh_balance = [], False
 
     def go(sec=5, n=1, kill=False):
         for _ in range(n):
+            if x.fresh_balance:                                 # the program reads it every 60 s
+                x.state["equity"]["_epoch"] = x.now[0].timestamp()
             rt.step(x.state, CFG, x.now[0], kill=kill, log=x.lines.append)
             x.now[0] += timedelta(seconds=sec)
     x.go = go
@@ -72,12 +74,13 @@ def w(tmp_path, monkeypatch):
 
 
 def test_buys_one_sells_one_and_reads_zero(w):
+    w.fresh_balance = True
     w.go()
     assert w.orders() == 1 and w.phase() == "opening", w.lines
     assert w.saved[0]["real_test"]["phase"] == "opening"
     w.go(n=300)                                                 # long, then short, then nothing more
     assert w.phase() == "done" and w.orders() == 4, w.lines
-    assert w.held[0] == 0 and w.notes == [("done_long", "default"), ("done_short", "default")]
+    assert w.held[0] == 0 and w.notes == [("test_done_long", "default"), ("test_done_short", "default")]
     sides = [c.args[1][0]["side"] for c in w.client.order_v3.place_order.call_args_list]
     assert sides == ["BUY", "SELL", "SHORT", "BUY"]
 
@@ -152,7 +155,7 @@ def test_one_wrong_zero_does_not_lose_the_share(w):
     w.go(n=3)                                                   # wrong for 15 s
     w.held[0] = right
     w.go(n=60)
-    assert w.orders() == 2 and w.held[0] == 0 and w.notes[0] == ("done_long", "default"), w.lines
+    assert w.orders() == 2 and w.held[0] == 0 and w.notes[0] == ("test_done_long", "default"), w.lines
 
 
 def test_errors_while_holding_ring(w, monkeypatch):
@@ -164,7 +167,7 @@ def test_errors_while_holding_ring(w, monkeypatch):
     w.go(n=3)
     monkeypatch.setattr(rt, "_manage", lambda *a: 1 / 0)
     w.go(n=1)
-    assert set(w.notes) == {("error", "urgent")} and w.phase() == "held"
+    assert set(w.notes) == {("test_error", "urgent")} and w.phase() == "held"
 
 
 def test_orb_opens_nothing_on_the_test_day(w):

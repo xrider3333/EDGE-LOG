@@ -184,6 +184,7 @@ from api import close_fetch as _close_fetch                                 # no
 from api import paper_leg_params as _plp                                    # noqa: E402
 from api.paper import ORB_314, ENGUQ_335                                    # noqa: E402
 import tools.qqq_paper as qp                                                # noqa: E402
+from api import first_bar                                                   # noqa: E402
 
 TZ = qp.TZ                             # "US/Eastern" — same convention everywhere in this repo
 RTH_OPEN = qp.RTH_OPEN
@@ -1411,6 +1412,9 @@ def fetch_and_merge(timeframe, paths=None, log=print):
         # 5m CACHE NEVER SHRINKS: the reach only ever moves earlier; a guard tail is done with
         _record_bar_cache_reach(timeframe, paths, merged, reach, log=log)
         _drop_guard_tail(timeframe, paths, log=log)
+    if timeframe == "5m" and cache_ok:
+        # board 460 point 19: which source the 09:30 bar came from, for the real-money copy alone
+        first_bar.record(fresh, merged, source, paths["ohlc_dir"], log=log)
     # Splice any older Alpaca-backfill history onto the RETURNED frame only -- `merged` was
     # already written to disk above with none of it, so the on-disk cache never gains
     # backfill rows (see historical_bars / tools/backfill_qqq_5m_alpaca.py "UPLOAD").

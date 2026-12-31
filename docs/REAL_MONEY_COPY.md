@@ -22,6 +22,9 @@ No `ARM_LIVE` file: the order mode is OFF, nothing can be sent. Read after each 
 - `rehearsal_stops.csv`: stop touches, print to decision;
 - the same entries, exits and prices as ORB in the paper program's own files.
 
+## First bar of the day
+The signal program writes `ohlc/first_bar_source.json`: which source each session's 09:30 bar came from. The copy opens no ORB trade unless today's bar and the 20 before are all Webull's (Yahoo's first bar carries the whole pre-market volume); one phone note. Once, after the signal program runs with this version and outside the session: `python -m api.first_bar --seed 2026-12-02 2026-12-31` marks the days that were checked by hand against Alpaca.
+
 ## Only the owner, and only for real money
 1. Money in the account. 2. `account.stock_last4` in `orders_config.json`. 3. `ORB` in `rails.live_legs`. 4. the empty file `qqq_live/ARM_LIVE`. 5. a restart of the copy while it is flat.
 `live.stop_watch` above does nothing in the rehearsal but write down; with step 4 it acts on real money, so it is part of the same yes.

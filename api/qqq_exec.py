@@ -1273,11 +1273,16 @@ def _phone_close(nowdt=None):
         return "the close"
 
 
+REAL_OFF = "real orders are off"
+
+
 def _phone_why(reason):
     """A broker reason in a few plain words for the phone (no codes, ids or numbers); the
     raw text stays in the log line and the timeline event."""
     s = str(reason or "")
     low = s.lower()
+    if low.startswith(REAL_OFF):             # the real-money copy only (webull_orders, a held close)
+        return REAL_OFF
     m = _WEBULL_ERROR_CODE_RE.search(s)
     if m and "SIDE_NOT_MATCH" in m.group(1):
         return "Webull says the account holds the other side of QQQ"
@@ -2912,6 +2917,10 @@ def _say_exit_late(state, leg, why, side=None, log=print, problem=None):
     overrides the problem line (an UNKNOWN outcome must not say the sell did not go
     through -- it may have)."""
     w, act = _leg_word(leg), _close_word(side)
+    if why == REAL_OFF:                      # the order never left, and may not leave today
+        return _say(state, _exit_key(leg), _phone_day(), ntfy_push.plain(
+            PHONE_AREA, "CHECK NOW", f"the {w} {act} was not sent", f"The {w} {act} was not sent, {why}",
+            "close QQQ in the Webull app", priority="urgent"), log=log)
     return _say(state, _exit_key(leg), _phone_day(), ntfy_push.plain(
         PHONE_AREA, "CHECK NOW", f"the {w} {act} is late",
         problem or f"The {w} {act} did not go through ({why})",

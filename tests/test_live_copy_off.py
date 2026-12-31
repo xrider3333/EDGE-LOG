@@ -34,6 +34,7 @@ def test_bar_exit_key_gone(k, monkeypatch):
     x.now[0] += timedelta(minutes=5); mirror(x, "CLOSE")
     q = x.st.get("_broker_resend") or {}
     assert x.pos[0] == 1 and [i["why"] for i in q.values()] == ["close_retry"] and x.notes, (q, x.notes)
+    assert "was not sent" in x.notes[0][1] and x.notes[0][0] == "urgent", x.notes
     assert x.a._held_legs(x.a._state) == {"ORB": 1}
     monkeypatch.setattr(WO, "load_live_keys", keys)             # readable again: the queue sells it, once
     for _ in range(12):

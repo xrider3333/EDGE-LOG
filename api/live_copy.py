@@ -17,6 +17,9 @@ and never writes a file of the paper program or the signal program.
   or has cost an entry. While a trade is open the copy then asks Webull for the price itself, about
   once a second (SlowPrice), and feeds the same stop watch.
 
+  FIRST BAR OF THE DAY not from Webull (today's or one of the 20 before): no ORB entry that day, one
+  phone note (api/first_bar.py; the signal program writes the record).
+
   START GUARD (refusals): any folder of the paper program, any leg but ORB, any size but 1, any
   order mode but LIVE = no start. The paper program in turn refuses the order mode LIVE.
 
@@ -39,6 +42,7 @@ TEST_LEG = "REALTEST"                        # api/real_test.py
 NOT_NAMED = f"{LEG} is not switched on for real money"
 SHARES = 1
 OWN_AREA = "QQQ real money"
+FIRST_BAR = "first bar of the day: "         # its own phone note, never a second one for the entry
 WAKE_PORT, PRICE_PORT = 47626, 47627
 OLD_S = 5.0
 NOTE_AFTER_S = 30.0
@@ -609,7 +613,7 @@ def block_entries(state, cfg, nowdt, log=print, clock=time.time):
         if _MEM["since"] is not None and clock() - _MEM["since"] > OLD_S:
             log(f"[live-copy] prices are back after {clock() - _MEM['since']:.0f} s")
         _MEM["since"] = None
-        return None
+        return first_bar_block(state, nowdt, log)
     if _MEM["since"] is None:
         _MEM["since"] = clock()
         log("[live-copy] prices passed on by the paper program are old -- no new entry")
@@ -617,6 +621,18 @@ def block_entries(state, cfg, nowdt, log=print, clock=time.time):
         _tell(state, "prices", "it gets no prices from the paper program and opens no new trade",
               "high", log)
     return f"prices are older than {OLD_S:g} s"
+
+
+def first_bar_block(state, nowdt, log=print):
+    """None, or why no ORB entry today: a first bar of the day that is not Webull's, today's or one
+    of the 20 before (api/first_bar.py). One phone note a day; before READY_AT it only waits."""
+    from . import cloud_signal, first_bar
+    why = first_bar.why_not(cloud_signal.DEFAULT_PATHS["ohlc_dir"], nowdt)
+    if why is None:
+        return None
+    if nowdt.strftime("%H:%M") >= first_bar.READY_AT:
+        _tell(state, "first_bar", f"no {LEG} trade today, {why}", "high", log)
+    return FIRST_BAR + why
 
 
 def _signed(d):
@@ -869,7 +885,7 @@ def kill_wait(state, adapter, mode, kb, log=print):
 
 def entry_lost(state, events, why, log=print):
     """An entry signal arrived while block_entries said no: say so once a day."""
-    if why and why != NOT_NAMED and any(e.get("leg") == LEG and e.get("event") == "ENTRY" for e in events or []):
+    if why and why != NOT_NAMED and not why.startswith(FIRST_BAR) and any(e.get("leg") == LEG and e.get("event") == "ENTRY" for e in events or []):
         _tell(state, "entry", f"an {LEG} entry was not taken: {why}", "high", log)
 
 
