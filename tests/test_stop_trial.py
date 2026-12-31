@@ -326,3 +326,47 @@ def test_a_broken_test_share_never_takes_a_strategy_off_the_watch(e):
         e.state["stop_trial"] = {"day": ds(DAY), "lot": bad}
         qe._stop_watch_arm(e.state, e.cfg, at(DAY, 10, 51, 0), True)
         assert set(qe._STOP_WATCH.armed()) == {leg for _x, leg in C.NOISES}
+
+
+def test_after_a_kill_sold_the_share_it_is_never_sold_again(e):
+    """S7: sale refused once, KILL, the kill order sold the share, then the trial went on selling."""
+    open_one(e)
+    e.fake.refuse_next = [(1, "OPENAPI_TEST_REFUSAL")]
+    _run(e, 11, 3, 58, (11, 3, 58))
+    assert len(e.fake.refused) == 1
+    open(e.cfg["kill_file"], "w").close()
+    _run(e, 11, 4, 12, (11, 9, 0))
+    assert e.sent() == [("BUY", 1), ("SELL", 1)] and e.fake.sent[-1][2].startswith("qxKILL")
+    assert len(e.fake.refused) == 1 and e.fake.pos == 0
+    assert e.books()[ST.LEG] == 0 and rows(e)[0]["why"] == "the share was already sold at Webull"
+
+
+def test_a_share_that_is_gone_at_webull_is_not_sold_again(e):
+    open_one(e)
+    os.remove(e.file)
+    e.fake.refuse_next = [(1, "OPENAPI_TEST_REFUSAL")]
+    _run(e, 11, 0, 40, (11, 0, 40))
+    e.fake.pos = 0                                # sold by hand
+    _run(e, 11, 0, 45, (11, 2, 0))
+    assert e.sent() == [("BUY", 1)] and len(e.fake.refused) == 1 and e.books()[ST.LEG] == 0
+
+
+def test_no_order_of_the_trial_after_the_bell(e):
+    e.tick(at(DAY, 15, 15, 30))
+    e.tick(at(DAY, 15, 15, 35))
+    e.fake.refuse_next = [(1, "OPENAPI_TEST_REFUSAL")] * 60
+    os.remove(e.file)
+    _run(e, 15, 58, 0, (15, 59, 50), step=10)
+    n = e.state["stop_trial"]["lot"]["closes"]
+    assert n >= 1
+    _run(e, 16, 0, 0, (16, 4, 30), step=10)
+    assert e.state["stop_trial"]["lot"]["closes"] == n
+
+
+@pytest.mark.parametrize("h,m,starts", [(12, 15, True), (12, 25, False), (12, 55, False), (14, 0, False)])
+def test_a_half_day_has_no_late_start(e, h, m, starts):
+    _start(e, "2026-11-27")
+    now = dt.datetime(2026, 11, 27, h, m, 30, tzinfo=at(DAY, 9, 0).tzinfo)
+    e.at_wall(now)
+    ST.step(e.state, e.cfg, now, log=e.log)
+    assert len(e.fake.sent) == (1 if starts else 0)

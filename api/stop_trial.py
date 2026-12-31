@@ -16,7 +16,12 @@ NEVER IN THE WAY OF A STRATEGY
   * lives inside ONE 5-minute bar: opens 20 to 60 s after a bar's close and is sold at the latest
     210 s after it, so it is flat a minute before the next bar on which ORB or NOISE can act.
     Only a refusal or a missing answer of Webull can make it longer: a refused sale is sent again
-    with a growing gap, never in the last 50 or first 20 s of a bar (SELL_FROM_S, SELL_TO_S);
+    with a growing gap, never in the last 60 or first 20 s of a bar (SELL_FROM_S, SELL_TO_S);
+  * sends a sale again only after Webull's own position still shows the share;
+  * with the KILL file it sends at most in the first KILL_OWN_S seconds, then leaves the share to
+    the book's own kill sale (kill_from_broker) until that has read Webull flat;
+  * does nothing outside regular hours (the after-hours sale has the share then) and starts nothing
+    in the last 40 minutes of a session, half days included;
   * asks and sends nothing while the book is quiet (the seconds around a bar's close);
   * its share is the leg STOPTEST in the gateway's books: the gateway clamps a close to what that
     leg holds, so it can never sell a strategy's share;
@@ -29,6 +34,7 @@ final answer from Webull, and sells a share that turns up after the end. A share
 book's own reconcile and by its after-hours sell, like any strategy's."""
 import os
 import time
+from datetime import timedelta
 
 from . import webull_orders
 
@@ -37,7 +43,9 @@ STOP_AWAY = 0.10
 MAX_TRIES = 4
 TELL_AFTER, GAP_MAX_S = 3, 60.0          # refused sales: a phone note, the longest gap
 ASK_FAST_S, ASK_EVERY_S = 30.0, 30.0     # no answer: ask at every pass, later only this often
-SELL_FROM_S, SELL_TO_S = 20.0, 250.0
+SELL_FROM_S, SELL_TO_S = 20.0, 240.0
+KILL_OWN_S, KILL_AFTER_S, LOOK_EVERY_S = 15.0, 30.0, 10.0
+MIN_LEFT = timedelta(minutes=40)
 FILL_WAIT_S = 20.0
 START_AT, LAST_START, END_AT, CHECK_AT = "10:00", "15:20", "15:30", "15:31"
 OPEN_FROM_S, OPEN_TO_S, OUT_BY_S = 20.0, 60.0, 210.0
@@ -196,6 +204,8 @@ def on_hit(state, hit, log=print):
         lot = t.get("lot") or {}
         if lot.get("phase") != "open" or lot.get("id") != hit.get("trade_id"):
             return
+        if lot.get("kill_at") is not None:       # KILL: see _sell
+            return
         _close(state, t, _qe()._get_broker_adapter(log=log), "stop touched", log, hit=hit)
     except Exception as e:
         log(f"[qqq-exec] STOPTEST stop close failed: {type(e).__name__}: {e}")
@@ -206,6 +216,48 @@ def _tell(state, lot, problem, log):
     if lot.get("told") != lot["phase"]:
         lot["told"] = lot["phase"]
         _alert(state, problem, log)
+
+
+def _share_there(adapter, log):
+    """Webull's own account against the books: True = the test share is there, False = it is
+    gone, None = not readable or neither."""
+    qe = _qe()
+    broker = (qe._positions_with_timeout(adapter, log=log) or {}).get("broker")
+    if broker is None:
+        return None
+    books = (adapter.status() or {}).get("broker_sent_positions") or {}
+    at = float(broker.get(qe.BROKER_SYMBOL, 0.0) or 0.0)
+    book = qe._ah_account_net({"broker_sent_positions": books})
+    if abs(at - book) < 1e-6:
+        return True
+    return False if abs(at - (book - _qty(books))) < 1e-6 else None
+
+
+def _sell(state, t, adapter, why, log):
+    """A timed or repeated sale. After a refusal or a KILL, or for a share left over, Webull's position is read first: a
+    share somebody else sold is booked as sold, never sold again."""
+    lot, wall = t["lot"], time.time()
+    seen = lot.get("kill_at")
+    if seen is not None:
+        kb = state.get("_kill_broker") or {}
+        if lot["kill_on"]:
+            if not kb.get("confirmed") and wall - seen > KILL_OWN_S:
+                return                           # kill_from_broker sells what Webull holds
+        elif wall - lot["kill_last"] < KILL_AFTER_S:
+            return                               # its last order may still be on the way
+    if lot.get("closes") or lot.get("check") or (seen is not None and wall - seen > KILL_OWN_S):
+        if wall - float(lot.get("looked") or 0) < LOOK_EVERY_S and lot.get("look") is None:
+            return
+        lot["looked"], lot["look"] = wall, _share_there(adapter, log)
+        if lot["look"] is None:
+            return _tell(state, lot, "Webull's position could not be matched with the paper test "
+                                     "share, so it is not sold again yet", log)
+        if lot["look"] is False:
+            left = _qty((adapter.status() or {}).get("broker_sent_positions"))
+            if not adapter.apply_unacked_close_fill(LEG, abs(left)):
+                return                           # the books are busy: looked at again
+            return _row(state, t, lot, "not proven", "the share was already sold at Webull", log)
+    return _close(state, t, adapter, why, log)
 
 
 def _manage(state, t, adapter, nowdt, go, log):
@@ -231,11 +283,11 @@ def _manage(state, t, adapter, nowdt, go, log):
             if not late:
                 lot["phase"] = "open"
         if late and may_sell:
-            _close(state, t, adapter, "filled too late to be watched", log)
+            _sell(state, t, adapter, "filled too late to be watched", log)
         return
     if lot["phase"] == "open":
         if late and may_sell:
-            _close(state, t, adapter, "time is up, stop not touched", log)
+            _sell(state, t, adapter, "time is up, stop not touched", log)
         return
     if lot["phase"] != "closing":
         return
@@ -264,7 +316,7 @@ def _manage(state, t, adapter, nowdt, go, log):
         _tell(state, lot, f"Webull refused the sale of the paper test share {lot['closes']} times; "
                           f"it is tried again until it is sold", log)
     if may_sell and wall - lot["at"] >= min(GAP_MAX_S, 2.0 ** min(lot["closes"], 10)):
-        _close(state, t, adapter, "close again", log)
+        _sell(state, t, adapter, "close again", log)
 
 
 def _finish(state, t, adapter, log):
@@ -309,6 +361,13 @@ def step(state, cfg, nowdt, kill=False, quiet=False, log=print):
                 _tell(state, have["lot"], "the account is not on paper any more and the paper test "
                                           "share is still open there", log)
             return
+        if have.get("lot"):                      # before the quiet return: _sell counts from here
+            if kill:
+                have["lot"].setdefault("kill_at", time.time())
+                have["lot"]["kill_last"] = time.time()
+            have["lot"]["kill_on"] = bool(kill)
+        if qe._outside_regular_hours(nowdt):     # the after-hours sale has the share alone
+            return
         if quiet:                                # the seconds around a bar's close
             return
         t = _t(state, day)
@@ -323,7 +382,10 @@ def step(state, cfg, nowdt, kill=False, quiet=False, log=print):
             t["lot"] = {"id": f"qxSTOPTEST{nowdt.strftime('%y%m%d%H%M%S')}X",
                         "side": "long" if left > 0 else "short", "phase": "closing", "closes": 0,
                         "sent_ok": False, "at": 0.0, "opened_at": time.time(),
-                        "why": "a share left over"}
+                        "why": "a share left over", "check": True,
+                        "kill_on": bool(kill)}
+            if kill:                             # how long already is not known: not our seconds
+                t["lot"].update(kill_at=0.0, kill_last=time.time())
             return _manage(state, t, adapter, nowdt, False, log)
         if t["ended"]:
             return
@@ -334,7 +396,8 @@ def step(state, cfg, nowdt, kill=False, quiet=False, log=print):
                 _finish(state, t, adapter, log)
             return
         if (kill or not go or not todo or not START_AT <= hhmm < LAST_START
-                or not OPEN_FROM_S <= _bar_pos(nowdt) <= OPEN_TO_S or not qe._stop_watch_on(cfg)):
+                or not OPEN_FROM_S <= _bar_pos(nowdt) <= OPEN_TO_S or not qe._stop_watch_on(cfg)
+                or qe._market_closed_for_orders(nowdt + MIN_LEFT)):
             return
         why = _clear(state, adapter)
         if why:
