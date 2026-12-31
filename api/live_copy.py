@@ -574,10 +574,27 @@ def _tell(state, key, problem, priority, log):
         "nothing" if priority == "default" else "ask Claude (PAPER-WB chat)", priority=priority if real else "default"), log=log)
 
 
+def _failed(state, what, e, log):
+    log(f"[live-copy] {what} failed: {type(e).__name__}: {e}")
+    try:
+        _tell(state, "check_failed", "one of its own checks fails, it may open no new trade", "high", log)
+    except Exception as e2:
+        log(f"[live-copy] no phone note: {type(e2).__name__}: {e2}")
+
+
 def block_entries(state, cfg, nowdt, log=print, clock=time.time):
-    """None, or why the copy opens nothing now. Called by every tick in the session."""
+    """None, or why the copy opens nothing now. Called by every tick in the session, BEFORE the stop
+    watch's step: whatever raises in here means no entry, never a lost stop (S7)."""
     if not is_copy():
         return None
+    try:
+        return _block_entries(state, cfg, nowdt, log, clock)
+    except Exception as e:
+        _failed(state, "the check before an entry", e, log)
+        return "one of the copy's own checks failed"
+
+
+def _block_entries(state, cfg, nowdt, log, clock):
     from . import qqq_exec as qe
     if _MEM["close_only"]:
         _tell(state, "close_only", f"wrong setting, it only closes the open share: {_MEM['close_only']}",
@@ -627,7 +644,11 @@ def first_bar_block(state, nowdt, log=print):
     """None, or why no ORB entry today: a first bar of the day that is not Webull's, today's or one
     of the 20 before (api/first_bar.py). One phone note a day; before READY_AT it only waits."""
     from . import cloud_signal, first_bar
-    why = first_bar.why_not(cloud_signal.DEFAULT_PATHS["ohlc_dir"], nowdt)
+    try:
+        why = first_bar.why_not(cloud_signal.DEFAULT_PATHS["ohlc_dir"], nowdt)
+    except Exception as e:                       # readable, but not our shape
+        log(f"[live-copy] first bar record: {type(e).__name__}: {e}")
+        why = "the record of the first bars cannot be read"
     if why is None:
         return None
     if nowdt.strftime("%H:%M") >= first_bar.READY_AT:
@@ -712,9 +733,16 @@ def watch_note(state, cfg, nowdt, log=print, clock=time.time):
     """Every tick of the session: a note when the open trade gets no prices; and with REAL MONEY when
     it has had no live stop watch for UNWATCHED_S (Webull never confirmed the entry, or the
     watch is off), when Webull refused the login, and when real orders are off although ARM_LIVE
-    is there or a share is booked."""
+    is there or a share is booked. Stands before the stop watch's step, so it never raises (S7)."""
     if not is_copy():
         return
+    try:
+        _watch_note(state, cfg, nowdt, log, clock)
+    except Exception as e:
+        _failed(state, "the check of the open share", e, log)
+
+
+def _watch_note(state, cfg, nowdt, log, clock):
     from . import qqq_exec as qe
     _blind_note(state, log, clock)
     adapter = qe._get_broker_adapter(log=log)
@@ -884,9 +912,14 @@ def kill_wait(state, adapter, mode, kb, log=print):
 
 
 def entry_lost(state, events, why, log=print):
-    """An entry signal arrived while block_entries said no: say so once a day."""
-    if why and why != NOT_NAMED and not why.startswith(FIRST_BAR) and any(e.get("leg") == LEG and e.get("event") == "ENTRY" for e in events or []):
-        _tell(state, "entry", f"an {LEG} entry was not taken: {why}", "high", log)
+    """An entry signal arrived while block_entries said no: say so once a day. Never raises: the
+    exits of the same pass are routed after it."""
+    try:
+        if (why and why != NOT_NAMED and not why.startswith(FIRST_BAR)
+                and any(e.get("leg") == LEG and e.get("event") == "ENTRY" for e in events or [])):
+            _tell(state, "entry", f"an {LEG} entry was not taken: {why}", "high", log)
+    except Exception as e:
+        log(f"[live-copy] lost entry not told: {type(e).__name__}: {e}")
 
 
 def rehearsing(mode):

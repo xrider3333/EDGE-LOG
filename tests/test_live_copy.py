@@ -366,6 +366,7 @@ def test_rehearsal_writes_the_stop_down_once_and_sends_nothing(copy_env, tmp_pat
 
 
 def test_rehearsal_order_is_written_with_its_times_and_not_sent(copy_env, monkeypatch, tmp_path):
+    monkeypatch.setattr(qe.webull_orders, "_now_ny", lambda: NOW)    # in the session at any hour
     monkeypatch.setattr(qe, "BROKER_ORDERS_CSV", str(tmp_path / "broker_orders.csv"))
     qe._mirror_to_broker({}, leg="ORB", side="long", shares=1, shadow_px=500.0, intent="OPEN", ts="x",
                          trade_id="ORB_1-20261118T143500Z-L", log=NOOP)

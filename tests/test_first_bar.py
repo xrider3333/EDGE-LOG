@@ -126,3 +126,26 @@ def test_a_fault_while_writing_never_stops_or_delays_the_fetch(tmp_path, monkeyp
     merged, source, ok = cs.fetch_and_merge("5m", paths, log=lines.append)
     assert (source, ok, len(merged)) == ("webull", True, 75) and len(calls) == 1
     assert any("not recorded" in s for s in lines) and fb.why_not(paths["ohlc_dir"], NOW)
+
+
+@pytest.mark.parametrize("rec", [{"src": {}, "sessions": 5}, {"src": {"2026-11-18": 5}, "sessions": ["2026-11-18"] * 21},
+                                 {"src": {}, "sessions": [1, 2]}, {"src": {}, "sessions": None}, []])
+def test_an_odd_record_is_no_entry_and_never_raises(tmp_path, monkeypatch, rec):
+    monkeypatch.setitem(cs.DEFAULT_PATHS, "ohlc_dir", str(tmp_path))
+    monkeypatch.setattr(lc, "_tell", NOOP)
+    (tmp_path / fb.FILE).write_text(json.dumps(rec))
+    assert lc.first_bar_block({}, NOW, NOOP).startswith(lc.FIRST_BAR)
+
+
+def test_whatever_raises_before_the_stop_watch_is_only_no_entry(monkeypatch):
+    monkeypatch.setenv("EDGELOG_QQQ_ROLE", "live_copy")
+
+    def boom(*a, **k):
+        raise TypeError("odd")
+    for name in ("_block_entries", "_watch_note", "_tell"):
+        monkeypatch.setattr(lc, name, boom)
+    lines = []
+    assert "failed" in lc.block_entries({}, {}, NOW, log=lines.append)
+    assert lc.watch_note({}, {}, NOW, log=lines.append) is None
+    lc.entry_lost({}, [{"leg": "ORB", "event": "ENTRY"}], "x", log=lines.append)
+    assert len([s for s in lines if "TypeError" in s]) == 5
