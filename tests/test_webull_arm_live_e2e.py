@@ -115,5 +115,11 @@ def test_armed_open_goes_live_then_disarm_is_close_only(tmp_path, monkeypatch):
     assert client.order_v3.place_order.call_count == 2
     assert _held(live_path).get(LEG) in (None, 0)
 
-    # flat + disarmed = OFF
+    # disarmed and flat in the books, but Webull has only ACCEPTED the orders: it can still
+    # reject the sell, so the adapter keeps asking (board 460) ...
+    assert adapter.effective_mode()[1].startswith("CLOSE-ONLY")
+    for coid, part in list(adapter._parts().items()):
+        if part.get("booked"):
+            adapter.apply_order_outcome(coid, "FILLED", part["qty"])
+    # ... and flat + disarmed + every order answered = OFF
     assert adapter.effective_mode()[0] == WO.MODE_OFF

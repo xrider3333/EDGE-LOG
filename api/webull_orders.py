@@ -1577,6 +1577,19 @@ class OrderAdapter:
                 out[leg] = q
         return out
 
+    @staticmethod
+    def _unanswered_orders(state):
+        """[client_order_id] of the orders Webull accepted (or may have) without a final answer
+        yet. The books count an accepted sell as done at once, so they read flat while Webull can
+        still reject it (board 460). Unreadable counts as unanswered. Resting orders have their
+        own records."""
+        try:
+            return [c for c, p in list((state.get("order_parts") or {}).items())
+                    if isinstance(p, dict) and not p.get("resting") and not p.get("final_status")
+                    and (p.get("pending") or int(p.get("booked") or 0))]
+        except Exception:
+            return ["unreadable"]
+
     def _paper_held(self):
         """Paper shares still booked as sent (B1: refuse to arm LIVE over them)."""
         try:
@@ -1636,6 +1649,12 @@ class OrderAdapter:
         if requested == MODE_LIVE:
             arm = self._arm_file()
             live_held = self._held_legs(self._state)
+            waits = [] if os.path.exists(arm) or live_held else self._unanswered_orders(self._state)
+            if waits and load_live_keys(self._live_keys_path()):
+                # board 460: OFF here would stop asking Webull, so a sell it rejects after
+                # accepting it would leave real shares with no re-send and no note
+                return MODE_LIVE, (f"CLOSE-ONLY: arm file removed, {len(waits)} LIVE order(s) "
+                                   f"without a final answer from Webull -- no new entries")
             if not os.path.exists(arm) and live_held:
                 # B2 (live audit 11-04): a disarm with REAL shares held used to fall to OFF,
                 # book every close as done without sending it and stop reconciling --

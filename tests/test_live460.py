@@ -4,6 +4,7 @@ A real LIVE OrderAdapter with a fake Webull client (tests/test_webull_arm_live_e
 no network, no key, every path under tmp_path."""
 import os
 from datetime import datetime
+from unittest.mock import MagicMock
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -110,6 +111,76 @@ def test_the_stop_still_sells_after_the_arm_file_is_removed(live):
     live.touch()
     live.step(c)
     assert live.orders() == 2 and _held(live.path).get(LEG) == 0
+
+
+def _answer(live, status, filled):
+    """Webull's own record of every order from now on."""
+    def detail(_acct, coid):
+        r = MagicMock()
+        r.status_code = 200
+        r.json.return_value = {"client_order_id": coid, "orders": [{
+            "client_order_id": coid, "status": status, "filled_quantity": str(filled),
+            "total_quantity": "3", "filled_price": "498.0" if filled else None, "symbol": "QQQ"}]}
+        return r
+    live.client.order_v3.get_order_detail.side_effect = detail
+
+
+def _pump(live, n=1, back=9):
+    """n rounds of the book's own re-send and fill reading, `back` s later each."""
+    for _ in range(n):
+        for q in ("_broker_fill_capture", "_broker_resend"):
+            for it in (live.state.get(q) or {}).values():
+                for k in ("first_at", "last_at"):
+                    if it.get(k):
+                        it[k] -= back if q == "_broker_fill_capture" else 90
+        qe._order_lookup_timeout_at["t"] = 0.0
+        qe._maybe_resend_broker_orders(live.state, _cfg(True), NOW, True, log=NOOP)
+        qe._maybe_capture_broker_fills(live.state, _cfg(True), NOW, True, log=NOOP)
+
+
+@pytest.mark.parametrize("how", ["stop watch", "engine exit"])
+@pytest.mark.parametrize("armed", [True, False])
+def test_a_sell_rejected_after_it_was_accepted_goes_out_once_more(live, armed, how):
+    """S7, 2026-12-31: with the arm file gone the mode fell to OFF at the acceptance; the later
+    rejection was never read and 3 real shares stayed without a stop or a note."""
+    _answer(live, "FILLED", 3)
+    _pump(live)                                          # the entry's own fill
+    if not armed:
+        os.remove(live.cfg["arm_live_file"])
+    if how == "stop watch":
+        live.arm(_cfg(True))
+        live.touch()
+        live.step(_cfg(True))
+    else:
+        _send(live.state, "CLOSE", TID)
+    assert live.orders() == 2 and _held(live.path).get(LEG) == 0
+    assert live.adapter.effective_mode()[0] == WO.MODE_LIVE, "no final answer yet"
+    _answer(live, "REJECTED", 0)
+    _pump(live)
+    assert _held(live.path).get(LEG) == 3, "the books hold the shares again"
+    _answer(live, "FILLED", 3)
+    _pump(live, 4)
+    assert live.orders() == 3 and _held(live.path).get(LEG) == 0, "exactly one more sell"
+    assert live.adapter.effective_mode()[0] == (WO.MODE_LIVE if armed else WO.MODE_OFF)
+
+
+def test_no_new_entry_while_an_order_waits_for_its_answer(live):
+    _answer(live, "FILLED", 3)
+    _pump(live)
+    os.remove(live.cfg["arm_live_file"])
+    _send(live.state, "CLOSE", TID)
+    n = live.orders()
+    _send(live.state, "OPEN", "ORB_1-20261118T150000Z-L")
+    assert live.orders() == n and live.adapter.effective_mode()[1].startswith("CLOSE-ONLY")
+
+
+def test_unanswered_orders_reads_the_parts():
+    f = WO.OrderAdapter._unanswered_orders
+    parts = {"ok": {"booked": 3, "final_status": "FILLED"}, "acked": {"booked": 3},
+             "unknown": {"pending": True}, "refused": {"booked": 0, "pending": False},
+             "resting": {"resting": True, "pending": True}}
+    assert f({"order_parts": parts}) == ["acked", "unknown"]
+    assert f({}) == [] and f(None) == ["unreadable"]
 
 
 def test_legs_by_mode(live):
