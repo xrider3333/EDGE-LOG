@@ -567,7 +567,7 @@ class SlowPrice:
 _MEM = {"since": None, "book_ok": False, "book_at": 0.0, "unwatched": None, "login": None,
         "blind": None, "close_only": None, "result": None, "late_exit": None,
         "acct": None, "acct_at": 0.0, "sale": False, "sale_tries": [],
-        "sighted": None}
+        "sighted": None, "orphan": None}
 
 
 def _in_session(nowdt):
@@ -641,6 +641,9 @@ def _block_entries(state, cfg, nowdt, log, clock):
     adapter = qe._get_broker_adapter(log=log)
     if adapter.effective_mode()[0] == "LIVE" and LEG not in qe.webull_orders.live_legs(adapter.cfg):
         return NOT_NAMED                     # the day of the 1-share test: no book trade either
+    if (adapter.effective_mode()[0] == "LIVE" and adapter._held_legs(adapter._state).get(LEG)
+            and not (state.get("legs") or {}).get(LEG)):
+        return "a share of the last trade is still booked, it is sold first"      # orphan_sale
     kb = state.get("_kill_broker") or {}
     if kill_open(kb) and not kb.get("last_try"):     # KILL was taken away with its order open
         why = "the last KILL order has no final answer"
@@ -895,6 +898,94 @@ def _blind_note(state, cfg, log, clock):
             "its stop acts only when the 5-minute bar closes"), "urgent", log)
 
 
+def settle_buys(state, adapter, log=print):
+    """REAL MONEY ONLY (S7). A buy without an answer that Webull later confirms: its row in
+    broker_orders.csv still says "not ok", so its trade would be missing from the loss limits. The row becomes
+    ok with the shares the books count, and Webull's price is asked for. No row = one is written."""
+    from . import qqq_exec as qe
+    done = state.setdefault("_settled_buys", [])
+    todo = [(c, dict(p)) for c, p in list((adapter._state.get("order_parts") or {}).items())
+            if p.get("leg") == LEG and p.get("intent") == "OPEN" and not p.get("pending")
+            and int(p.get("booked") or 0) > 0 and c not in done]
+    if not todo or qe._send_inflight_future() is not None:
+        return
+    from .webull_orders import _sanitize_client_order_id as clean
+    rows = _rows()
+    for coid, p in todo:
+        row = next((r for r in rows if r.get("intent") == "OPEN" and coid in (
+            r.get("client_order_id"), clean(r.get("signal_id") or "x"))), None)
+        sid = (row or {}).get("signal_id") or coid
+        if row is None or str(row.get("ok")) != "True":
+            new = {"ok": True, "sent": True, "mode": "LIVE", "shares": int(p["booked"]),
+                   "reason": "Webull confirmed it later"}
+            if row is None:
+                at = datetime.fromtimestamp(float(p.get("ts") or time.time()), qe._now_et().tzinfo)
+                qe._append_csv(qe.BROKER_ORDERS_CSV, qe.BROKER_ORDER_COLS, dict(
+                    new, ts_et=at.strftime("%Y-%m-%d %H:%M:%S"), leg=LEG, intent="OPEN", side=p.get("side"),
+                    signal_id=sid, client_order_id=coid), qe.BROKER_ORDERS_KEEP)
+            elif not qe._update_broker_order_row(sid, new, log=log):
+                continue                                  # the file is busy: next tick
+            qe._queue_broker_fill_capture(
+                state, leg=LEG, intent="OPEN", signal_id=sid, account_id=p.get("account_id"),
+                shadow_px=_num((row or {}).get("shadow_px")), log=log,
+                side="long" if p.get("side") == "BUY" else "short", live=True)
+            log(f"[live-copy] the {LEG} buy {coid} counts now: Webull confirmed it later")
+        done.append(coid)
+    del done[:-50]
+
+
+def orphan_sold_here(leg, nowdt):
+    """True = the copy sells a buy that landed after its trade was over by itself (orphan_sale), so no note
+    may ask the owner to sell it too."""
+    return is_copy() and leg == LEG and nowdt is not None and _in_session(nowdt)
+
+
+ORPHAN_S = 60.0
+
+
+def orphan_sale(state, adapter, nowdt, log=print, clock=time.time):
+    """REAL MONEY ONLY (S7). The books hold a share, no trade is open, and no order is on its way, unanswered
+    or waiting: the buy was confirmed after its trade's own exit. Sold at once, through the one way every
+    exit takes (_mirror_to_broker: books, re-send queue, no double), once the real account shows it too: the
+    owner may have sold it by hand while Webull gave no answer (account_watch then clears the books). An
+    account that cannot be read for ORPHAN_S does not hold the sale up."""
+    from . import qqq_exec as qe
+    lot = (state.get("legs") or {}).get(LEG)
+    if lot:
+        state["_last_lot"] = {k: lot.get(k) for k in ("trade_id", "entry_px")}
+        return
+    n, kb = adapter._held_legs(adapter._state).get(LEG), state.get("_kill_broker") or {}
+    if (not n or not _in_session(nowdt) or qe._send_inflight_future() is not None or qe._SEND_BATCH["items"]
+            or adapter._unanswered_orders(adapter._state) or kb.get("last_try") or kill_open(kb)
+            or any((q or {}).get("leg") == LEG for q in (state.get("_broker_resend") or {}).values())):
+        _MEM["orphan"] = None
+        return
+    m = _MEM["orphan"] = _MEM.get("orphan") or {"since": clock()}
+    job, unread = m.get("job"), clock() - m["since"] >= ORPHAN_S and not m.get("seen")
+    if job and job.get("done"):
+        m["job"], qty = None, job.get("qty")
+        if qty is not None and qty != n:
+            m["seen"] = True
+            return
+        if qty is None and not unread:
+            return
+    elif not unread:
+        if not job or clock() - job["at"] > 20:
+            m["job"] = _ask_account(adapter)
+            m["job"]["at"] = clock()
+        return
+    _MEM["orphan"] = None
+    last, side = state.get("_last_lot") or {}, "long" if n > 0 else "short"
+    trade_id = last.get("trade_id") or f"{LEG}_LATE-{nowdt.strftime('%Y%m%d')}-{side[0].upper()}"
+    base = qe._broker_signal_id(LEG, None, "CLOSE", trade_id=trade_id)
+    tries = sum(1 for r in _rows() if str(r.get("signal_id") or "").startswith(base))
+    log(f"[live-copy] {n:g} {LEG} booked without an open trade: sold now")
+    _tell(state, "orphan", "a buy was confirmed only after its trade was over; it sells that share now by "
+                           "itself, do not sell it by hand", "urgent", log)
+    qe._mirror_to_broker(state, leg=LEG, side=side, shares=abs(int(n)), shadow_px=any_price(last)[0],
+                         intent="CLOSE", ts=None, trade_id=trade_id, resend=tries + 1, nowdt=nowdt, log=log)
+
+
 def blind_sale(state, cfg, nowdt, adapter, log=print, clock=time.time):
     """Board 478. BLIND_S without one usable price, neither passed on nor asked for, while the stop watch
     guards a trade: sell it, through the stop watch's own step (one seller, entry confirmed, no double).
@@ -970,6 +1061,12 @@ def _watch_note(state, cfg, nowdt, log, clock):
     adapter = qe._get_broker_adapter(log=log)
     _late_exit_note(state, adapter, log)
     account_watch(state, adapter, log, clock)
+    if adapter.effective_mode()[0] == "LIVE":
+        try:
+            settle_buys(state, adapter, log)
+        except Exception as e:
+            _failed(state, "counting a buy confirmed late", e, log, "late_buy")
+        orphan_sale(state, adapter, nowdt, log, clock)
     try:
         blind_sale(state, cfg, nowdt, adapter, log, clock)
     except Exception as e:                                # never in the way of the notes below

@@ -6373,6 +6373,8 @@ def _push_pending_changes(state, adapter, log=print, nowdt=None):
                 msg += (f"; the book holds no {leg}, so Webull may hold shares the book "
                         f"does not -- check Webull")
             _log_event(state, "broker", msg, log=log)
+            if orphan_buy and live_copy.orphan_sold_here(leg, nowdt):
+                continue                  # the real-money copy sells it itself, with its own note
             # WEBULL PUSH PLAN 10-07, group D: the books now match Webull (default); HIGH only
             # when the text says "sell by hand" (no trade context to re-send the rest).
             # 10-08 review: a dead CLOSE whose unsold shares are re-sent is group A (the

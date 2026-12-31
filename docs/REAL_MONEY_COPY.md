@@ -44,6 +44,8 @@ $25 a day (closed trades and the open one), $40 a week and $60 in total (closed 
 
 **No prices (board 478, off until the owner says yes: `live.sell_blind_s` 60 = on, 0 or missing = off).** A held share and 60 s without one usable price, neither passed on nor from the copy's own request: it is sold at once, by the same path as a stop. If Webull answers but its last trade does not move, trading is halted: nothing is sent, one note. A restart starts the 60 s again. Off or in the rehearsal, `blind_sales.csv` says when it would have sold.
 
+**A buy confirmed late (S7, 31 December).** Webull took the buy, its answer was lost, and it confirms it later. The buy's row in `broker_orders.csv` becomes ok, so its trade counts for the loss limits. If the trade is already over by then, the share is sold at once by the usual way of every exit, after one look at the real account (sold by hand meanwhile = nothing is sent; account unreadable for 60 s = it sells anyway). One urgent note; until it is sold no new trade opens.
+
 **Late signals.** An ORB entry more than 30 s after the end of its bar, or on a bar that is not Webull's, is not taken (one note). An exit is sent at once, however late; more than 30 s gives a note with the reason and "still held" or "closed". The stop and the target do not wait for a bar: the live stop watch sells on the first trade price that touches them. That also covers 11 November 2026, when the signal program saw an ORB exit a bar late because the bar's close was exactly the stop price (691.11).
 
 ## Off switch

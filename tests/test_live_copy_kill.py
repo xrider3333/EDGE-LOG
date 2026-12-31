@@ -44,7 +44,7 @@ def k(tmp_path, monkeypatch):
         return m
     c.order_v3.place_order.side_effect = place
     c.order_v3.get_order_detail.side_effect = lambda acct, coid, *a: type("R", (), {"json": lambda s: {"orders": [{"client_order_id": coid, "status": "FILLED", "filled_quantity": "1"}]}})()
-    lc._MEM.update(since=None, book_ok=True, unwatched=None, login=None, login_at=0, blind=None, close_only=None, result=None, late_exit=None, acct=None, acct_at=0.0, sale=False, sale_tries=[], sighted=None)
+    lc._MEM.update(since=None, book_ok=True, unwatched=None, login=None, login_at=0, blind=None, close_only=None, result=None, late_exit=None, acct=None, acct_at=0.0, sale=False, sale_tries=[], sighted=None, orphan=None)
     x.unread = False
     def account(*_a, **_k):
         if x.unread: raise TimeoutError("no answer")
@@ -301,7 +301,7 @@ def test_an_unreadable_account_changes_nothing_and_the_exit_still_sells(k, monke
 
 
 def test_a_sale_in_the_gap_rings_buy_it_back(k):
-    x = k; mirror(x, "OPEN"); _watch(x, 40); x.pos[0] = 0; x.now[0] += timedelta(seconds=5); mirror(x, "CLOSE")
+    x = k; mirror(x, "OPEN"); _lot(x); _watch(x, 40); x.pos[0] = 0; x.now[0] += timedelta(seconds=5); mirror(x, "CLOSE"); x.st["legs"].clear()
     assert x.pos[0] == -1
     _watch(x, 45)
     assert [p for p, m in x.notes if "buy 1 QQQ back" in m or "short 1 QQQ" in m] == ["urgent"], x.notes
@@ -309,7 +309,7 @@ def test_a_sale_in_the_gap_rings_buy_it_back(k):
 
 
 def test_one_zero_alone_or_during_an_order_is_not_believed(k):
-    x = k; mirror(x, "OPEN"); x.pos[0] = 0; _watch(x, 15); x.pos[0] = 1; _watch(x, 90)
+    x = k; mirror(x, "OPEN"); _lot(x); x.pos[0] = 0; _watch(x, 15); x.pos[0] = 1; _watch(x, 90)
     assert x.a._held_legs(x.a._state) == {"ORB": 1.0}
     part = next(iter(x.a._state["order_parts"].values())); part.pop("final_status", None); part["pending"] = True
     x.pos[0] = 0; _watch(x, 200)
@@ -329,7 +329,7 @@ def test_the_owners_answer_stays_after_the_next_order_and_an_old_file_waits(k, t
 def test_a_hanging_account_read_never_holds_the_tick(k, monkeypatch):
     import threading
     import time as real
-    x = k; mirror(x, "OPEN"); gate = threading.Event()
+    x = k; mirror(x, "OPEN"); _lot(x); gate = threading.Event()
     monkeypatch.setattr(lc, "_ask_account", ASK)
     monkeypatch.setattr(lc, "_read_account", lambda ad: gate.wait(5) and 0.0)
     t0 = real.perf_counter(); _watch(x, 200); took = real.perf_counter() - t0
@@ -359,7 +359,7 @@ def test_a_late_close_is_not_limited(k):
 
 
 def test_the_account_check_never_signs_in(k, monkeypatch):
-    x = k; mirror(x, "OPEN"); monkeypatch.setattr(x.a, "_build_client", lambda m: pytest.fail("signed in")); x.a._clients.clear()
+    x = k; mirror(x, "OPEN"); _lot(x); monkeypatch.setattr(x.a, "_build_client", lambda m: pytest.fail("signed in")); x.a._clients.clear()
     _watch(x, 120); assert x.a._held_legs(x.a._state) == {"ORB": 1.0}
 
 
