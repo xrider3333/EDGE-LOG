@@ -695,6 +695,17 @@ def test_an_orb_entry_sent_a_bar_late_reaches_the_phone(env, monkeypatch, hh, mm
     """November's fault: ORB's 09:40 bar (closed 09:45:00) sent at 09:50:12, 312 s late."""
     e = env
     monkeypatch.setattr(qe, "_late_alerted", set())
+    # this file's clock carries no time zone, the live one does: without one the age of the bar cannot
+    # be computed ("latency calc failed") and no note goes out, so the order row gets the live kind
+    import zoneinfo
+    real, ny = qe._record_order, zoneinfo.ZoneInfo("America/New_York")
+
+    def record(*a, **k):
+        with monkeypatch.context() as m:
+            m.setattr(qe, "_now_et", lambda: e.clock[0].replace(tzinfo=ny))
+            return real(*a, **k)
+
+    monkeypatch.setattr(qe, "_record_order", record)
     e.price = e.fake.fill_px = 700.0
     e.tick(at(DAY, hh, mm, ss), events=[orb_entry(DAY, 9, 40, "long", 700.0)])
     assert e.sent() == [("BUY", 10)], "late or not, the order goes out"
