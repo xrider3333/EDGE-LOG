@@ -387,6 +387,7 @@ def rebuild_plan(d):
             "run_id": d.get("id"), "data_fp": d.get("data_fp")}
     plan["warm_days"], plan["warm_why"] = warm_days_for_doc(d)
     plan["timestamp"] = d.get("timestamp")
+    plan["method_params"] = d.get("method_params")      # set when the run was validated again with its winner's price method
     return plan, None
 
 
@@ -658,10 +659,11 @@ def rebuild_from_market_data(plan, log=print):
     plan = dict(plan, folds=resolve_fold_bounds(plan, index, n))
     log(f"  loaded {n} bars {plan['date_from']}..{plan['date_to']}, {len(plan['folds'])} fold(s)")
 
-    return replay_arms(plan, index, params_list,
-                       lambda wd: make_slice_evaluator(mod, arrays, plan["cost_pts"],
-                                                       warm_days=wd),
-                       log=log)
+    def evaluator(wd):
+        from augur_engine.rolls import one_method
+        with one_method(plan.get("method_params")):
+            return make_slice_evaluator(mod, arrays, plan["cost_pts"], warm_days=wd)
+    return replay_arms(plan, index, params_list, evaluator, log=log)
 
 
 # ── payload + Firestore plumbing (mirrors tools/backfill_lb_tails.py's discipline) ────────

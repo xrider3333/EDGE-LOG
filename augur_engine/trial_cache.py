@@ -449,6 +449,10 @@ def build_ctx(mod, arrays, *, cost_pts=0.0, session=None, date_from=None, date_t
             # rolls._settings_key that method could be the one another run of the file had left behind.
             ctx["roll_guard"] = "%s|%s|%s" % ("v5" if _plan else "v6", (_plan or {}).get("kind") or "unplanned",
                                               _R.table_sha(_root))
+            # an unplanned key cannot name its method, so it names the settings the method is asked with, when they are not
+            # the empty ones: the same file, settings and bars can stand here once on raw and once on adjusted prices
+            if not _plan and _R.asked_settings():
+                ctx["roll_guard"] += "|asked " + _R._settings_key(_R.asked_settings())
     except Exception:
         return None          # cannot source the roll field -> do not cache this job
     return ctx

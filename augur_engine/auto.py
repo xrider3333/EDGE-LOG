@@ -1110,10 +1110,11 @@ def _boot_wf_pool(specs, nproc, strategy, master, date_from, date_to, arrays_to_
     can be run on its own thread (see _WF_POOL_BOOT_TIMEOUT_S below) and so a test can
     swap it for a fake that never returns without touching real multiprocessing."""
     from concurrent.futures import ProcessPoolExecutor
+    from . import rolls as _R
     from . import wf_pool as WP
     ex = ProcessPoolExecutor(max_workers=nproc, initializer=WP.init_worker,
                              initargs=(strategy, master, date_from, date_to, arrays_to_send,
-                                       cost_pts, session, int(warm_days or 0)))
+                                       cost_pts, session, int(warm_days or 0), _R.asked_settings()))
     futs = [ex.submit(WP.fold_task, s) for s in specs]
     return ex, futs
 
@@ -1147,12 +1148,15 @@ def _run_folds_parallel(strategy, master, date_from, date_to, arrays_to_send, co
 
     boot = {}
     abandoned = threading.Event()
+    from . import rolls as _R
+    asked = _R.asked_settings()      # read here: the boot thread below does not see this thread's one_method
 
     def _boot():
         try:
-            ex, futs = _boot_wf_pool(specs, nproc, strategy, master, date_from, date_to,
-                                     arrays_to_send, cost_pts, session,
-                                     int(warm_days or 0))
+            with _R.one_method(asked):
+                ex, futs = _boot_wf_pool(specs, nproc, strategy, master, date_from, date_to,
+                                         arrays_to_send, cost_pts, session,
+                                         int(warm_days or 0))
         except BaseException as exc:
             boot["error"] = exc
             return

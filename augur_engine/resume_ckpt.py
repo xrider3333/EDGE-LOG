@@ -79,6 +79,9 @@ def call_key(strategy, kw):
         if not fp:
             return None
         blob = repr((ssha, os.path.abspath(path), fp, _engine_sha(), args))
+        from . import rolls as _R
+        if _R.asked_settings():          # a validate done again with its winner's price method must not find its first half
+            blob += _R._settings_key(_R.asked_settings())
         return hashlib.sha256(blob.encode()).hexdigest()[:40]
     except Exception:
         return None

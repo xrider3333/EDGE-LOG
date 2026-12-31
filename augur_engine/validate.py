@@ -709,13 +709,72 @@ def _select_oos_champion(strategy, arrays, champ, bestA, A, wf_anch, cost_pts=0.
     return dict(winner["params"]), dict(winner.get("metrics") or {}), selection
 
 
+_METHOD_ROUNDS = 3     # how often a validate may start over because its winner asks for another price method
+
+
+def _price_methods(strategy, params, kw, optimize_to):
+    """What the roll guard answers for these settings on the validate's search window and on its whole window: the same
+    question, by the same function (rolls.plan_for), that a plain play of the run asks. None = nothing to compare (no
+    contract switches here, or the guard refuses the file with these settings: a plain play cannot be made either)."""
+    from . import rolls as _R
+    from .strategies import load_strategy
+    mod = load_strategy(strategy) if isinstance(strategy, str) else strategy
+    master = find_master(kw.get("instrument"), kw.get("timeframe", "5m"), kw.get("session", "rth"), kw.get("source"))
+    if master is None:
+        return None
+    out = []
+    for to in (optimize_to, kw.get("date_to")):
+        arrays = load_master_arrays(master, date_from=kw.get("date_from"), date_to=to)
+        if arrays.get("meta") is None:
+            arrays = dict(arrays, meta=master)
+        try:
+            with _R.one_method(params):
+                plan = _R.plan_for(mod, arrays, getattr(mod, "__file__", None) or str(strategy), params)
+        except _R.RollGuardError:
+            return None
+        if plan.get("root") is None:
+            return None
+        out.append((plan.get("method"), plan.get("kind")))
+    return out
+
+
 def _one_method_per_run(fn):
-    """One Auto-Validate, one answer from the roll guard's method test: see rolls.one_method."""
+    """One Auto-Validate, one answer from the roll guard's method test (rolls.one_method) - and the answer a plain play of
+    its winner gets. The winner is not known before the search, so the run asks with empty settings first. When the winner,
+    asked with its own settings, gets another answer (#269: its test read raw prices, its trade list did not), the whole
+    validate is done again with the winner's answer, and `method_params` names the settings that were asked. The second
+    search may pick another winner, so that one is asked too. A run that never settles says so (`method_unsettled`)."""
     @_functools.wraps(fn)
     def run(*args, **kw):
         from . import rolls as _R
         with _R.one_method():
-            return fn(*args, **kw)
+            out = fn(*args, **kw)
+        asked, evolved = {}, (out or {}).get("evolved_file") if isinstance(out, dict) else None
+        strategy = evolved or (args[0] if args else kw.get("strategy"))
+        for again in range(1, _METHOD_ROUNDS + 1):
+            own = out.get("best_params") if isinstance(out, dict) else None
+            to = (((out.get("validate") or {}).get("windows") or {}).get("optimize") or [None, None])[1] if own else None
+            if not own or not strategy or not to:
+                break
+            want = _price_methods(strategy, own, kw, to)
+            have = _price_methods(strategy, asked, kw, to) if want else None
+            if not want or not have or want == have:
+                break
+            if again == _METHOD_ROUNDS:
+                out["method_unsettled"] = True
+                print("[validate] price method NOT SETTLED after %d rounds: the winner asks for %s, the run read %s"
+                      % (again, want, have))
+                break
+            print("[validate] the winner's own settings ask for %s, the run read %s: validated again with the winner's method"
+                  % (want, have))
+            asked = dict(own)
+            redo = dict(kw, discover="auto") if evolved else kw      # the rewrite is done: judge the same file again
+            with _R.one_method(asked):
+                out = fn(strategy, *args[1:], **redo) if args else fn(**dict(redo, strategy=strategy))
+            out["method_params"] = asked
+            if evolved:
+                out["evolved_file"] = evolved
+        return out
     return run
 
 

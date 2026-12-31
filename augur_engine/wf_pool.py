@@ -28,11 +28,18 @@ _W = {}
 
 
 def init_worker(strategy, master, date_from, date_to, arrays, cost_pts, session,
-                warm_days=0):
+                warm_days=0, method_params=None):
     """Pool initializer: one evaluator per worker process, built the way run_auto builds
     its own. `arrays` is None when the worker should reload from `master`. `warm_days`
     (RESEARCH.md item 7) is handed straight to make_slice_evaluator so a worker's fold
-    warms up exactly like the in-line loop's does; 0 keeps the old behaviour."""
+    warms up exactly like the in-line loop's does; 0 keeps the old behaviour. `method_params` = the settings
+    the parent run asks its price method with (rolls.one_method is per thread, so a new process knows nothing of it)."""
+    from . import rolls as _R
+    with _R.one_method(method_params):
+        _init(strategy, master, date_from, date_to, arrays, cost_pts, session, warm_days)
+
+
+def _init(strategy, master, date_from, date_to, arrays, cost_pts, session, warm_days):
     from .strategies import load_strategy
     from .data import load_master_arrays
     from . import trial_cache as TC

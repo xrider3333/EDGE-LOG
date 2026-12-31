@@ -88,7 +88,7 @@ def main():
     else:
         rows = []
         for i, cfg in enumerate(cfgs, 1):
-            with one_method():               # the Auto-Validate priced all its rows with one method
+            with one_method(D.get("method_params")):   # the Auto-Validate priced all its rows with one method
                 bt = run_backtest(strategy, arrays=arrays, params=cfg, cost_pts=cost, return_trades=True)
             mon = defaultdict(float)
             for t in (bt.get("trades") or []):

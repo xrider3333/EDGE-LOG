@@ -643,7 +643,11 @@ def replay_run(doc, tapes=None, log=_say, pin_root=None):
             continue
         n = len(arrays["close"])
         log("  tape %s %s: %d bars %s..%s" % (kind, path, n, plan["date_from"], plan["date_to"]))
-        res = _replay_on(plan, mod, arrays, folds, params_list, levels, mult, eth, log)
+        if doc.get("method_params"):     # validated again with the winner's price method (validate._one_method_per_run)
+            with one_method(doc["method_params"]):
+                res = _replay_on(plan, mod, arrays, folds, params_list, levels, mult, eth, log)
+        else:
+            res = _replay_on(plan, mod, arrays, folds, params_list, levels, mult, eth, log)
         if res is not None:
             res.update(tape=(None if kind == "today" else path), tape_kind=kind, plan=plan, mult=mult,
                        params_filled=filled or None)
