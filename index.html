@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='101.79';
+const VERSION='101.80';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -3228,6 +3228,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_545_K12":{"cell":1,"grid":270,"how":"champion","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_555_K12":{"cell":1,"grid":27,"how":"champion","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+  {v:'101.80',date:'2026-12-30',notes:['RESULTS: the TRADES table of a corrected run says OLD COUNT while its stored list is still the one from before the correction, and the chart keeps the corrected line.']},
   {v:'101.78',date:'2026-12-30',notes:['RESULTS, report of a corrected run: tables still counted on the first trades say (old count), and 1A draws no daily bars from a trade list that does not add up to the run.']},
   {v:'101.77',date:'2026-12-30',notes:['EXPLORE, RESULTS: 19 runs show their exact drawdown, the first count mark is off; #291 #300 are counted again, that mark is off too.','EXPLORE: the walk-forward drawdown of 176 runs is now the one of the walk-forward test itself; it was the one of a replay with a single setting (#309 42.9 %, not 15.1 %).']},
   {v:'101.76',date:'2026-12-30',notes:['RESULTS, 1A: the hover of a drawdown that is not measured exactly says about, never at least.']},
@@ -24115,16 +24116,16 @@ window.expandEquity=function(host){
   const _applyBlot=(r,cached)=>{
     const rows=(r.rows||[]).map(x=>({_no:+x.trade_no,_t:_ms(x.entry_time),_tx:_ms(x.exit_time),_usd:+x.pnl_usd,_cum:+x.cum_usd,_pts:+x.pnl_pts,_hold:+x.hold_bars,_ep:+x.entry_px,_xp:+x.exit_px,_et:String(x.entry_time),_xt2:String(x.exit_time),_side:(x.side||null),_qty:_blotQty(x),_lv:_blotLv(x)}));
     if(!rows.length)throw new Error('blotter came back empty');
-    blotRows=rows;
+    blotRows=rows;const _oldL=_1aOldList(B&&B.run_id,r);   // the list of the first count: shown and named, never drawn as the line of the corrected run
     // ── swap in the FULL-RESOLUTION line: per-trade cum-$ at real trade times replaces the
     //    run's downsampled curve, so zoomed-in the line connects dot-to-dot (TradingView feel). ──
-    if(timeOk&&rows.length>3){
+    if(timeOk&&rows.length>3&&!_oldL){
       const bp=rows.map(x2=>({t:(x2._tx||x2._t),v:x2._cum})).filter(p=>isFinite(p.t)&&isFinite(p.v)).sort((a2,b2)=>a2.t-b2.t).map((p,i2)=>({t:p.t,v:p.v,i:i2}));
       if(bp.length>3){P=bp;DD=_ddOf(P);DDU=_ddOfU(P);DDMIN=Math.min.apply(null,DD)||(_pct?-0.01:-1);_ddReal();
         LI=lbS?P.findIndex(p=>p.t>=lbS):-1;if(LI<0)LI=P.length;}
     }
     blFee=(B&&B.cost_pts!=null&&B.mult)?(+B.cost_pts*+B.mult):null;
-    blMeta='TRADE BLOTTER · champion config · '+rows.length+' trades'+(r.capped?' (most recent — '+r.capped+' older stay in the CSV)':'')
+    blMeta=(_oldL?'OLD COUNT: these are the trades before this run was corrected, they do not add up to it · ':'')+'TRADE BLOTTER · champion config · '+rows.length+' trades'+(r.capped?' (most recent — '+r.capped+' older stay in the CSV)':'')
       +(cached?' · saved on this browser'+(r.ts?' '+new Date(r.ts).toLocaleDateString():'')+' — Shift+click TRADES to regenerate':(r.regenerated?' · regenerated on your PC':(r.source?' · '+r.source:'')))
       +(r.master?' · master: '+r.master:'')
       +' · click a header to sort / filter · click a row to fly to it';
@@ -25412,7 +25413,7 @@ window.expandCompareEq=function(series,opts){
         // full-resolution swap (nice-to-have, task item 5): per-trade cum-$ replaces the run's
         //   downsampled curve; the old lockbox-split + walk-forward-start FRACTIONS are preserved
         //   onto the new length so the SOLID/DASHED/DOTTED segments stay aligned after the swap.
-        if(rows.length>2){
+        if(rows.length>2&&!_1aOldList(p.blot&&p.blot.run_id,r)){
           const oldN=p.pts.length,oldLiFrac=(p.li!=null&&oldN>1)?(p.li/(oldN-1)):null,
             oldWfiFrac=(p.wfi!=null&&oldN>1)?(p.wfi/(oldN-1)):null;
           p.pts=rows.map(x=>({x:0,v:x.cum,t:0}));
@@ -26651,6 +26652,7 @@ function _1aListOf(rid,days,c){const o={days:days,src:'the champion trade list, 
     const e=+V.equity[V.equity.length-1]*(+r.multiplier||1),t=days.reduce((a,x)=>a+x.v,0),f=v=>(v<0?'-$':'$')+Math.abs(Math.round(v)).toLocaleString('en-US');
     if(!isFinite(e)||Math.abs(t-e)<=Math.max(50,0.02*Math.abs(e)))return o;
     return {why:'no daily bars: this run was corrected, its stored trade list ('+f(t)+') does not add up to it ('+f(e)+')',off:1};}catch(_e){return o;}}
+function _1aOldList(rid,c){try{return !!(rid!=null&&c&&c.rows&&_1aListOf(rid,_1aDailyFromRows(c.rows),c).off);}catch(e){return false;}}
 function _1aDailyFromRows(rows){return _1aDailyNorm((rows||[]).map(x=>[x&&x.exit_time,x&&x.pnl_usd]));}
 window._1aDaily=window._1aDaily||{};
 // draws the daily bars into one 1A host; the <g> carries the chart's own geometry (viewBox units)
@@ -70146,7 +70148,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             +'<div style="font-size:9px;color:var(--text5)">measured from '
               +(_capped?('the most recent '+usd.length.toLocaleString()+' of '+(usd.length+_capped).toLocaleString())
                        :('all '+usd.length.toLocaleString()))
-              +' trades in this run\'s blotter</div>';
+              +' trades in this run\'s blotter'+(_1aOldList(rid,c)?' (old count, before the correction)':'')+'</div>';
           // ── AND THE CHIP ABOVE IT, FROM THE SAME NUMBERS ─────────────────────────────
           //   The chip's text and colour were computed once at render from the 400-trade
           //   sample. On run #384 that sample never reaches half the run's real net, so the
