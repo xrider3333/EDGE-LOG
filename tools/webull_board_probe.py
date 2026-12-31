@@ -4091,16 +4091,18 @@ __S11JS__
           if(tw){tw.scrollTop=60;tw.dispatchEvent(new isw.Event('scroll'));out.iscroll.before=tw.scrollTop;isw.renderApp();await new Promise(function(r){setTimeout(r,300);});
             var tw2=isd.querySelector('.lg-tl-wrap');out.iscroll.after=tw2?tw2.scrollTop:null;out.iscroll.fresh=tw2!==tw;}
           ist.remove();isw._qeTradesView=isv0;isw.renderApp();}catch(e){out.iscroll={threw:String(e&&e.stack?e.stack:e)};}
-        // STRATEGY SWITCHES (owner 11-18): DIP off by default changes the totals vs DIP on; a switch changes the net and the curve
+        // STRATEGY SWITCHES (board 477, 12-31): all on by default; the headline counts every strategy whatever the switches say, a switch changes the chart alone and its total says so
         try{var TV=null;for(var tj=0;tj<VARS.length;tj++)if(/^DIP #424 live: ORB [+] NOISE open/.test(VARS[tj].name)){TV=VARS[tj];break;}
           out.tog={has:!!TV};
           if(TV){var rd=function(){var d=D(),h=d.querySelector('.qbx-hero .lg-hero-big')||d.querySelector('.qbx-hero [class*="big"]'),ex=d.querySelector('.lg-hero-excl'),
               lg=d.querySelector('#qb-lg-chart > svg')||d.querySelector('.qbx-chart svg');
-              return {net:h?h.textContent.trim():null,excl:ex?ex.textContent.trim():null,curve:lg?lg.innerHTML.length+'|'+(lg.innerHTML.match(/ d="[^"]{0,80}/)||[''])[0]:null,
+              return {net:h?h.textContent.trim():null,excl:ex?ex.textContent.trim():null,key:(d.querySelector('.qbx-chart [data-lgckeytotal]')||{}).textContent||'',curve:lg?lg.innerHTML.length+'|'+(lg.innerHTML.match(/ d="[^"]{0,80}/)||[''])[0]:null,
                 sw:[].slice.call(d.querySelectorAll('[data-lglist="qb"] [data-lgsw]')).filter(function(x){return x.offsetWidth>0&&x.offsetHeight>0;}).map(function(x){return x.getAttribute('data-lgsw')+':'+(x.classList.contains('on')?1:0);})};};
             await runCase('__tog',{vp:'laptop',theme:'dark',fix:Object.assign({},TV.doc,{shadow_trades:SHB}),nowMs:TV.renderMs||TV.nowMs,legsDefault:true});delete out.cases.__tog;
             out.tog.def=rd();
             var dsw=D().querySelector('[data-lglist="qb"] [data-lgsw="DIP"]');if(dsw){dsw.click();await new Promise(function(r){setTimeout(r,300);});}
+            out.tog.dipOff=rd();
+            dsw=D().querySelector('[data-lglist="qb"] [data-lgsw="DIP"]');if(dsw){dsw.click();await new Promise(function(r){setTimeout(r,300);});}
             out.tog.dipOn=rd();
             var osw=D().querySelector('[data-lglist="qb"] [data-lgsw="ORB"]');if(osw){osw.click();await new Promise(function(r){setTimeout(r,300);});}
             out.tog.orbOff=rd();
@@ -9501,17 +9503,21 @@ def _judge(data, fixture):
     elif not tg.get('has'):
         fails.append("strategy switch run: the probe's DIP #424 live variant is missing")
     else:
-        d0, d1, d2 = tg.get('def') or {}, tg.get('dipOn') or {}, tg.get('orbOff') or {}
-        if 'DIP:0' not in (d0.get('sw') or []) or 'ORB:1' not in (d0.get('sw') or []):
-            fails.append('strategy switch run: by default DIP should be off and the live legs on, the switches read %r' % d0.get('sw'))
-        if 'DIP' not in (d0.get('excl') or ''):
-            fails.append("strategy switch run: with DIP off the headline does not say 'excluding DIP' (%r)" % d0.get('excl'))
-        if d0.get('net') == d1.get('net'):
-            fails.append('strategy switch run: switching DIP on did not change the headline (%r both ways)' % d0.get('net'))
-        if d1.get('excl'):
-            fails.append("strategy switch run: with every leg on the headline still says %r" % d1.get('excl'))
-        if d1.get('net') == d2.get('net') or d1.get('curve') == d2.get('curve'):
-            fails.append('strategy switch run: switching ORB off left the headline or the chart unchanged (net %r -> %r)' % (d1.get('net'), d2.get('net')))
+        d0, dx, d1, d2 = tg.get('def') or {}, tg.get('dipOff') or {}, tg.get('dipOn') or {}, tg.get('orbOff') or {}
+        # board 477 (owner 12-31): the headline counts every strategy that ever traded; a switch changes the chart alone, whose total then says what it leaves out
+        if 'DIP:1' not in (d0.get('sw') or []) or 'ORB:1' not in (d0.get('sw') or []):
+            fails.append('strategy switch run: by default every strategy that traded should be on, the switches read %r' % d0.get('sw'))
+        nets = [d.get('net') for d in (d0, dx, d1, d2)]
+        if not nets[0] or len(set(nets)) != 1:
+            fails.append('strategy switch run: a switch moved the headline (all on %r, DIP off %r, DIP on %r, ORB off %r)' % tuple(nets))
+        if 'DIP:0' not in (dx.get('sw') or []) or not (dx.get('key') or '').startswith('Without DIP') or dx.get('curve') == d0.get('curve'):
+            fails.append('strategy switch run: with DIP off the chart did not change or its total does not say so (%r, switches %r)' % (dx.get('key'), dx.get('sw')))
+        if not (d2.get('key') or '').startswith('Without ORB') or d1.get('curve') == d2.get('curve'):
+            fails.append('strategy switch run: with ORB off the chart did not change or its total does not say so (%r)' % d2.get('key'))
+        if not (d0.get('key') or '').startswith('Total') or d1.get('key') != d0.get('key') or d1.get('curve') != d0.get('curve'):
+            fails.append('strategy switch run: with everything on the chart is not the full total again (%r, %r)' % (d0.get('key'), d1.get('key')))
+        if d0.get('excl') or d1.get('excl') or dx.get('excl') != 'chart without DIP' or d2.get('excl') != 'chart without ORB':
+            fails.append('strategy switch run: the note behind the status line must name what the CHART leaves out (%r)' % [d.get('excl') for d in (d0, dx, d1, d2)])
         if tg.get('shN'):
             if tg.get('shOnDef') or tg.get('shLinesDef'):
                 fails.append('shadow switch run: a shadow leg is on by default (%s switches on, %s shadow lines)' % (tg.get('shOnDef'), tg.get('shLinesDef')))
@@ -9716,7 +9722,7 @@ def _judge(data, fixture):
             # ledgerfix5 C, changed by the owner 12-28 (board 406): a calculated trade takes a place on the page like any other, so every day net is the
             # whole day. Cut to 5 rows only the newest calculated trade is listed; with every row drawn both are, and the count says so
             pg, pa = lv.get('shPg') or {}, lv.get('shAll') or {}
-            if pg.get('threw') or len(pg.get('rows') or []) != 1 or str(pg.get('tag')) != '1' or not pg.get('more') or (pg.get('drawn') or 0) > 12:
+            if pg.get('threw') or len(pg.get('rows') or []) != 1 or str(pg.get('tag')) != '1' or not pg.get('more') or (pg.get('drawn') or 0) > 13:   # whole days: 12 real trades (a DIP lot counts since board 477) + the calculated one
                 fails.append('ledgerfix5 C: with the page cut to 5 trades only the newest PICK6 calculated row may be listed and counted (%r)' % (pg,))
             if len(pa.get('rows') or []) != 2 or str(pa.get('tag')) != '2':
                 fails.append('ledgerfix5 C: with every trade drawn both PICK6 calculated rows (oldest + newest day) must be listed and counted (%r)' % (pa,))
