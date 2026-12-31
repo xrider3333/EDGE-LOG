@@ -351,6 +351,33 @@ def test_a_position_read_that_fails_for_one_account_is_not_flat(monkeypatch):
     assert W.fetch_positions({}, log=lambda m: None) is None
 
 
+@pytest.mark.parametrize("list_fails, b_fails, want, asked", [
+    (0, 0, {"CNTB": 3.0}, ["A", "B"]),
+    (1, 1, {"CNTB": 3.0}, ["A", "B", "B"]),        # one busy answer each: asked again, not doubled
+    (0, 2, None, ["A", "B", "B"]),                 # twice: unknown, and no third try
+    (2, 0, None, []),
+])
+def test_a_holdings_read_is_repeated_once(monkeypatch, list_fails, b_fails, want, asked):
+    from types import SimpleNamespace as NS
+    fails, seen, slept = {"list": list_fails, "B": b_fails}, [], []
+
+    def answer(name, rows):
+        if fails.get(name, 0) > 0:
+            fails[name] -= 1
+            raise RuntimeError("busy")
+        return NS(json=lambda: rows)
+
+    def pos(aid):
+        seen.append(aid)
+        return answer(aid, [{"symbol": "CNTB", "quantity": "1" if aid == "A" else "2"}])
+    monkeypatch.setattr(W.time, "sleep", slept.append)
+    monkeypatch.setattr(W, "_client", lambda keys: NS(account_v2=NS(
+        get_account_list=lambda: answer("list", [{"account_id": "A"}, {"account_id": "B"}]),
+        get_account_position=pos)))
+    assert W.fetch_positions({}, log=lambda m: None) == want
+    assert seen == asked and slept.count(4.0) == min(list_fails, 1) + min(b_fails, 1)
+
+
 # -- a full answer is asked again in halves ---------------------------------------------------
 
 def _broker(monkeypatch, per_day, cap=100):

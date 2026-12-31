@@ -406,8 +406,18 @@ def fetch_positions(keys, log=print):
     """Live open positions {symbol: net_qty} across the non-futures accounts — the
     broker's own view, used to reconcile against the fills-implied position. {} = flat."""
     tc = _client(keys)
+
+    def ask(call):
+        """One repeat after a few seconds: a single busy answer must not cost the comparison."""
+        try:
+            return _extract_orders(call().json())
+        except Exception as e:
+            log(f"  [webull] holdings read failed once, asked again: {type(e).__name__}")
+            time.sleep(4.0)
+            return _extract_orders(call().json())
+
     try:
-        accts = _extract_orders(tc.account_v2.get_account_list().json())
+        accts = ask(tc.account_v2.get_account_list)
     except Exception:
         return None
     out, sample = {}, False
@@ -420,7 +430,7 @@ def fetch_positions(keys, log=print):
             continue
         time.sleep(1.2)
         try:
-            items = _extract_orders(tc.account_v2.get_account_position(aid).json())
+            items = ask(lambda: tc.account_v2.get_account_position(aid))
         except Exception as e:
             log(f"  [webull] positions ...{str(aid)[-4:]} not read: {type(e).__name__}")
             return None              # part of the holdings is not "flat"
