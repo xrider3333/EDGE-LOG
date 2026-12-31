@@ -6,7 +6,7 @@ import argparse,http.server,json,os,random,re,sys,threading,time,urllib.request
 H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H);import see
 LAST=[];A=argparse.ArgumentParser();[A.add_argument('--'+a) for a in ('list','part','repo','store','out','plant','see','chrome')];A.add_argument('--seed',type=int,default=1);A.add_argument('--budget',type=int,default=215);a=A.parse_args()
 NC=6;SIZES=[(1366,768),(1920,1080),(2560,1300),(3840,1900)]
-PARTS=['ctl%d'%i for i in range(NC)]+['src','sort0','sort1','sort2','head']+['lay%d'%w for w,_ in SIZES]+['fig','dots','fps']
+PARTS=['ctl%d'%i for i in range(NC)]+['src','sort0','sort1','sort2','sort3','head']+['lay%d'%w for w,_ in SIZES]+['fig','dots','fps']
 if a.list:print(json.dumps(PARTS));sys.exit(0)
 T0=time.time();OUT=dict(part=a.part,seed=a.seed,ok=False,flags=[],info={},errs=[],state='COULD NOT RUN');left=lambda:a.budget-(time.time()-T0)
 def flag(s):
@@ -161,11 +161,12 @@ def src(p):
     if B!=F[FAMS[0]]|F[FAMS[1]]:flag('STRATEGY %s together: %d rows, one by one %d'%(' + '.join(FAMS),len(B),len(F[FAMS[0]]|F[FAMS[1]])))
     OUT['info']['strategies']={k:len(v) for k,v in F.items()}
 def sort(p,k):
-    """both ways on every head, by a real click, in this table view"""
+    """both ways on every head, by a real click, in this table view; the studies' table is the slow one: sort1 and sort3 take half of its heads each"""
+    half=k in(1,3);h=int(k==3);k=1 if half else k
     V=[dict(resView='one',resCols='all'),dict(resView='study',resCols='all',resFilt=json.dumps(dict(fam=[FAMS[0]]))),dict(resView='one',resCols='key',resSrcT=['chat'],resSrc='chat')][k];s=S(p,2560,1300,V)
     if k==1:s.set(resOpen=s.e("()=>[...document.querySelectorAll('[data-rexp] [data-rebody]')].map(e=>e.getAttribute('data-rebody'))"))   # the studies start closed: open them, or there is nothing to sort
-    ks=s.e("()=>X.sortKeys()");N=list(ks);random.Random(a.seed+k).shuffle(N);OUT['info']['heads']=len(N);done=0
-    if len(N)<8:flag('only %d heads can be sorted'%len(N))
+    ks=s.e("()=>X.sortKeys()");N=list(ks);random.Random(a.seed+k).shuffle(N);OUT['info']['heads']=len(N);done=0;few=len(N)<8;N=N[h::2] if half else N
+    if few:flag('only %d heads can be sorted'%len(ks))
     flags('before sorting',s.e("()=>X.under()"))
     for n in N:
         if left()<20:break

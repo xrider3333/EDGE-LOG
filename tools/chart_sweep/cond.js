@@ -51,7 +51,7 @@ T.condSweep2=async function(){const out={bad:[],ok:[],skip:[]};const e0=window._
   const flip=async(k,v,name)=>{const r=await T.cond(k,v);if(/NO EFFECT/.test(r))bad((name||k)+': '+r);else out.ok.push(k);};
   const S=k=>E('mcS')(T.P())[k];
   try{
-    await T.go('ES','5m','2026-12-14 05:30');{const P=T.P();const i=(E('mcCcsAt')(P).filter(q=>new Date(P.bars[q].time*1000).toISOString().slice(0,10)==='2026-12-14')[0]);if(i==null)bad('no contract switch found on 12-14: '+JSON.stringify(E('mcCcsAt')(P).map(q=>new Date(P.bars[q].time*1000).toISOString().slice(0,16))));else{E('mcRange')(P,i-60,i+60);await T.wait(500);await flip('ccs',!S('ccs'),'ccs (switch on show)');await flip('ccsB',!S('ccsB'),'ccsB (switch on show)');}}
+    await T.go('ES','5m','2026-12-14 05:30');{const P=T.P();const sw=()=>E('mcCcsAt')(P).filter(q=>new Date(P.bars[q].time*1000).toISOString().slice(0,10)==='2026-12-14')[0];let i=sw();if(i==null){await T.go('ES','5m','2026-12-10 11:00');await T.wait(500);i=sw();}   /* the loaded days may begin after the switch (31 December): go back a few more */ if(i==null)bad('no contract switch found on 12-14: '+JSON.stringify(E('mcCcsAt')(P).map(q=>new Date(P.bars[q].time*1000).toISOString().slice(0,16))));else{E('mcRange')(P,i-60,i+60);await T.wait(500);await flip('ccs',!S('ccs'),'ccs (switch on show)');await flip('ccsB',!S('ccsB'),'ccsB (switch on show)');}}
     // an alert line
     {const P=T.P(),m=E('mcMk')(P),B=P.bars,b=B[Math.round((P.lr.from+P.lr.to)/2)];const d={t:'hline',alert:1,p:[{t:b.time,v:b.close+3}]};E('mcAddD')(P,d);await T.wait(300);E('mcDSel')(null);await T.wait(200);
       await flip('alTag',!S('alTag'),'alTag (an alert on show)');const was=S('alTag');if(!was)await T.setOne('alTag',true);await flip('alC','#ff00aa','alC');
