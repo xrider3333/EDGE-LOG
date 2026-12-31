@@ -6941,7 +6941,7 @@ def _resting_entry_confirmed(adapter, lot, leg=None):
     leg = leg or RESTING_LEG
     tid = (lot or {}).get("trade_id")
     if not tid:
-        return False, "the ORB trade has no trade id"
+        return False, f"the {leg} trade has no trade id"
     prefix = webull_orders._sanitize_client_order_id(
         _broker_signal_id(leg, None, "OPEN", trade_id=tid))
     fn = getattr(adapter, "order_parts", None)
@@ -6951,13 +6951,13 @@ def _resting_entry_confirmed(adapter, lot, leg=None):
              if not p.get("resting") and str(p.get("client_order_id") or "").startswith(prefix)
              and (p.get("pending") or int(p.get("booked") or 0) > 0 or p.get("final_status"))]
     if not parts:
-        return False, "ORB's entry has no order at Webull (a book-only trade rests nothing)"
+        return False, f"{leg}'s entry has no order at Webull (a book-only trade rests nothing)"
     if any(p.get("pending") for p in parts):
-        return False, "ORB's entry order outcome is not settled at Webull yet"
+        return False, f"{leg}'s entry order outcome is not settled at Webull yet"
     if any(not p.get("final_status") for p in parts):
-        return False, "ORB's entry is not confirmed FILLED at Webull yet"
+        return False, f"{leg}'s entry is not confirmed FILLED at Webull yet"
     if not any(int(p.get("booked") or 0) > 0 for p in parts):
-        return False, "ORB's entry never filled at Webull"
+        return False, f"{leg}'s entry never filled at Webull"
     return True, None
 
 
@@ -7402,6 +7402,10 @@ def _stop_watch_step(state, cfg, nowdt, log=print):
                     log(f"[qqq-exec] STOP WATCH {h['leg']}: {h['kind']} {h['level']:.2f} touched "
                         f"at {h['px']:.2f}, nothing sent yet -- its entry has no final answer from "
                         f"Webull ({why})")
+                    if lot.get("stop_watch_waited") is None:      # on the page, once per trade
+                        lot["stop_watch_waited"] = round(h["px"], 2)
+                        _log_event(state, "stop_watch", f"{h['leg']}: stop {h['level']:.2f} touched, "
+                                   f"nothing sent yet -- Webull has not confirmed the entry", log=log)
                     continue
             held = _resting_broker_qty(adapter, h["leg"])
             long_ = lot.get("side") == "long"

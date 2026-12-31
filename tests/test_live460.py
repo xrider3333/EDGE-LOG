@@ -140,6 +140,9 @@ def test_an_entry_without_a_final_answer_is_never_sold(live, monkeypatch, answer
     assert live.touch() == [LEG]
     live.step(c)
     assert live.orders() == 1 and "broker_closed" not in live.state["legs"][LEG]
+    live.step(c)
+    said = [x for x in live.state["events"] if x["kind"] == "stop_watch"]
+    assert len(said) == 1 and said[0]["text"].startswith(LEG)
     _answer(live, answer, 3 if answer == "FILLED" else 0)
     _pump(live)
     clock[0] = T + order_speed.COOLDOWN_S + 1
