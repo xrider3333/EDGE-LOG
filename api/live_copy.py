@@ -567,7 +567,7 @@ class SlowPrice:
 _MEM = {"since": None, "book_ok": False, "book_at": 0.0, "unwatched": None, "login": None,
         "blind": None, "close_only": None, "result": None, "late_exit": None,
         "acct": None, "acct_at": 0.0, "sale": False, "sale_tries": [],
-        "sighted": None, "orphan": None}
+        "sighted": None, "orphan": None, "answers": {}}
 
 
 def _in_session(nowdt):
@@ -898,21 +898,66 @@ def _blind_note(state, cfg, log, clock):
             "its stop acts only when the 5-minute bar closes"), "urgent", log)
 
 
-def settle_buys(state, adapter, log=print):
-    """REAL MONEY ONLY (S7). A buy without an answer that Webull later confirms: its row in
+ANSWER_AFTER_S, ANSWER_EVERY_S = 120.0, 30.0
+
+
+def _ask_order(adapter, coid, account_id):
+    """One look at Webull's record of an order, in a thread of its own; its final answer goes into the books."""
+    job = {}
+
+    def run():
+        try:
+            client = adapter._clients.get("LIVE")        # never a new sign-in (as _read_account)
+            ans = adapter._lookup_order(client, account_id, coid) if client is not None else None
+            if ans and adapter._lock.acquire(timeout=5.0):
+                try:
+                    job["change"] = adapter._settle_part_answer(coid, ans)
+                finally:
+                    adapter._lock.release()
+        except Exception as e:
+            job["error"] = type(e).__name__
+        job["done"] = True
+    threading.Thread(target=run, name="live-copy-order", daemon=True).start()
+    return job
+
+
+def late_answers(adapter, after_s=ANSWER_AFTER_S, every_s=ANSWER_EVERY_S, log=print, clock=time.time):
+    """REAL MONEY ONLY (S7). An order without a final answer stops KILL, the late sale, the account check and
+    the loss count. The program's own lookups give up after a while; this one asks again, the
+    oldest-asked first, until Webull says how it ended."""
+    from . import qqq_exec as qe
+    m = _MEM["answers"]
+    if qe._send_inflight_future() is not None or abs(clock() - m.get("at", 0.0)) < every_s:
+        return
+    if m.get("job") and not m["job"].get("done") and clock() - m["at"] < 60:
+        return
+    parts = adapter._state.get("order_parts") or {}
+    asked = m.setdefault("asked", {})
+    old = sorted((c for c in adapter._unanswered_orders(adapter._state)
+                  if c in parts and clock() - float(parts[c].get("ts") or 0) >= after_s),
+                 key=lambda c: asked.get(c, 0.0))
+    if old:
+        m["at"] = asked[old[0]] = clock()
+        log(f"[live-copy] {old[0]} has no final answer yet: asked again")
+        m["job"] = _ask_order(adapter, old[0], parts[old[0]].get("account_id"))
+
+
+def settle_rows(state, adapter, log=print):
+    """REAL MONEY ONLY (S7). A buy or sale without an answer that Webull later confirms: its row in
     broker_orders.csv still says "not ok", so its trade would be missing from the loss limits. The row becomes
     ok with the shares the books count, and Webull's price is asked for. No row = one is written."""
     from . import qqq_exec as qe
-    done = state.setdefault("_settled_buys", [])
+    done = state.setdefault("_settled_rows", [])
     todo = [(c, dict(p)) for c, p in list((adapter._state.get("order_parts") or {}).items())
-            if p.get("leg") == LEG and p.get("intent") == "OPEN" and not p.get("pending")
+            if p.get("leg") == LEG and not p.get("resting") and not p.get("pending")
             and int(p.get("booked") or 0) > 0 and c not in done]
     if not todo or qe._send_inflight_future() is not None:
         return
     from .webull_orders import _sanitize_client_order_id as clean
     rows = _rows()
     for coid, p in todo:
-        row = next((r for r in rows if r.get("intent") == "OPEN" and coid in (
+        what = p.get("intent")
+        row = next((r for r in rows if r.get("intent") == what and coid in (
             r.get("client_order_id"), clean(r.get("signal_id") or "x"))), None)
         sid = (row or {}).get("signal_id") or coid
         if row is None or str(row.get("ok")) != "True":
@@ -921,21 +966,21 @@ def settle_buys(state, adapter, log=print):
             if row is None:
                 at = datetime.fromtimestamp(float(p.get("ts") or time.time()), qe._now_et().tzinfo)
                 qe._append_csv(qe.BROKER_ORDERS_CSV, qe.BROKER_ORDER_COLS, dict(
-                    new, ts_et=at.strftime("%Y-%m-%d %H:%M:%S"), leg=LEG, intent="OPEN", side=p.get("side"),
+                    new, ts_et=at.strftime("%Y-%m-%d %H:%M:%S"), leg=LEG, intent=what, side=p.get("side"),
                     signal_id=sid, client_order_id=coid), qe.BROKER_ORDERS_KEEP)
             elif not qe._update_broker_order_row(sid, new, log=log):
                 continue                                  # the file is busy: next tick
             qe._queue_broker_fill_capture(
-                state, leg=LEG, intent="OPEN", signal_id=sid, account_id=p.get("account_id"),
+                state, leg=LEG, intent=what, signal_id=sid, account_id=p.get("account_id"),
                 shadow_px=_num((row or {}).get("shadow_px")), log=log,
-                side="long" if p.get("side") == "BUY" else "short", live=True)
-            log(f"[live-copy] the {LEG} buy {coid} counts now: Webull confirmed it later")
+                side="long" if (p.get("side") == "BUY") == (what == "OPEN") else "short", live=True)
+            log(f"[live-copy] the {LEG} {what} {coid} counts now: Webull confirmed it later")
         done.append(coid)
     del done[:-50]
 
 
 def orphan_sold_here(leg, nowdt):
-    """True = the copy sells a buy that landed after its trade was over by itself (orphan_sale), so no note
+    """True = the copy sells a share left after its trade was over by itself (orphan_sale), so no note
     may ask the owner to sell it too."""
     return is_copy() and leg == LEG and nowdt is not None and _in_session(nowdt)
 
@@ -945,7 +990,7 @@ ORPHAN_S = 60.0
 
 def orphan_sale(state, adapter, nowdt, log=print, clock=time.time):
     """REAL MONEY ONLY (S7). The books hold a share, no trade is open, and no order is on its way, unanswered
-    or waiting: the buy was confirmed after its trade's own exit. Sold at once, through the one way every
+    or waiting: the buy was confirmed after its trade's own exit, or an accepted sale died. Sold at once, through the one way every
     exit takes (_mirror_to_broker: books, re-send queue, no double), once the real account shows it too: the
     owner may have sold it by hand while Webull gave no answer (account_watch then clears the books). An
     account that cannot be read for ORPHAN_S does not hold the sale up."""
@@ -980,7 +1025,7 @@ def orphan_sale(state, adapter, nowdt, log=print, clock=time.time):
     base = qe._broker_signal_id(LEG, None, "CLOSE", trade_id=trade_id)
     tries = sum(1 for r in _rows() if str(r.get("signal_id") or "").startswith(base))
     log(f"[live-copy] {n:g} {LEG} booked without an open trade: sold now")
-    _tell(state, "orphan", "a buy was confirmed only after its trade was over; it sells that share now by "
+    _tell(state, "orphan", "a share was still there after its trade was over; it sells that share now by "
                            "itself, do not sell it by hand", "urgent", log)
     qe._mirror_to_broker(state, leg=LEG, side=side, shares=abs(int(n)), shadow_px=any_price(last)[0],
                          intent="CLOSE", ts=None, trade_id=trade_id, resend=tries + 1, nowdt=nowdt, log=log)
@@ -1065,9 +1110,10 @@ def _watch_note(state, cfg, nowdt, log, clock):
     account_watch(state, adapter, log, clock)
     if adapter.effective_mode()[0] == "LIVE":
         try:
-            settle_buys(state, adapter, log)
+            late_answers(adapter, log=log, clock=clock)
+            settle_rows(state, adapter, log)
         except Exception as e:
-            _failed(state, "counting a buy confirmed late", e, log, "late_buy")
+            _failed(state, "counting an order confirmed late", e, log, "late_order")
         orphan_sale(state, adapter, nowdt, log, clock)
     try:
         blind_sale(state, cfg, nowdt, adapter, log, clock)
@@ -1281,6 +1327,10 @@ def kill_wait(state, adapter, mode, kb, log=print):
     why = None
     if qe._send_inflight_future() is not None or adapter._unanswered_orders(adapter._state):
         why = "another order has no final answer yet"
+        try:
+            late_answers(adapter, 15.0, 10.0, log, lambda: time.time())       # the tick's own look stands still under KILL
+        except Exception as e:
+            log(f"[live-copy] no look at the open order: {type(e).__name__}: {e}")
     if why is None and kill_open(kb):
         why = _ask_kill(adapter, mode, kb)
         if why is None and kb["last_order"]["final"] != "REFUSED":

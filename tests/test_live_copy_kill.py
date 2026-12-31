@@ -44,7 +44,7 @@ def k(tmp_path, monkeypatch):
         return m
     c.order_v3.place_order.side_effect = place
     c.order_v3.get_order_detail.side_effect = lambda acct, coid, *a: type("R", (), {"json": lambda s: {"orders": [{"client_order_id": coid, "status": "FILLED", "filled_quantity": "1"}]}})()
-    lc._MEM.update(since=None, book_ok=True, unwatched=None, login=None, login_at=0, blind=None, close_only=None, result=None, late_exit=None, acct=None, acct_at=0.0, sale=False, sale_tries=[], sighted=None, orphan=None)
+    lc._MEM.update(since=None, book_ok=True, unwatched=None, login=None, login_at=0, blind=None, close_only=None, result=None, late_exit=None, acct=None, acct_at=0.0, sale=False, sale_tries=[], sighted=None, orphan=None, answers={})
     x.unread = False
     def account(*_a, **_k):
         if x.unread: raise TimeoutError("no answer")
@@ -312,6 +312,7 @@ def test_one_zero_alone_or_during_an_order_is_not_believed(k):
     x = k; mirror(x, "OPEN"); _lot(x); x.pos[0] = 0; _watch(x, 15); x.pos[0] = 1; _watch(x, 90)
     assert x.a._held_legs(x.a._state) == {"ORB": 1.0}
     part = next(iter(x.a._state["order_parts"].values())); part.pop("final_status", None); part["pending"] = True
+    x.c.order_v3.get_order_detail.side_effect = TimeoutError("no answer")          # else it is asked again and settled
     x.pos[0] = 0; _watch(x, 200)
     assert x.a._held_legs(x.a._state) == {"ORB": 1.0}
 

@@ -46,6 +46,8 @@ $25 a day (closed trades and the open one), $40 a week and $60 in total (closed 
 
 **A buy confirmed late (S7, 31 December).** Webull took the buy, its answer was lost, and it confirms it later. The buy's row in `broker_orders.csv` becomes ok, so its trade counts for the loss limits. If the trade is already over by then, the share is sold at once by the usual way of every exit, after one look at the real account (sold by hand meanwhile = nothing is sent; account unreadable for 60 s = it sells anyway). One urgent note; until it is sold no new trade opens.
 
+**A sale without an answer (S7, 31 December).** Webull took the sale and its answer was lost. As soon as Webull says how it ended, the order is marked final and its row counts for the loss limits. An order without a final answer for 2 minutes is asked about again every 30 s until there is one (under KILL after 15 s, every 10 s), because KILL, the late sale and the account check all wait for it.
+
 **Late signals.** An ORB entry more than 30 s after the end of its bar, or on a bar that is not Webull's, is not taken (one note). An exit is sent at once, however late; more than 30 s gives a note with the reason and "still held" or "closed". The stop and the target do not wait for a bar: the live stop watch sells on the first trade price that touches them. That also covers 11 November 2026, when the signal program saw an ORB exit a bar late because the bar's close was exactly the stop price (691.11).
 
 ## Off switch
