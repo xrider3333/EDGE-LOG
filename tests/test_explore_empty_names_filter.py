@@ -16,12 +16,12 @@ def _node():
     return exe
 
 
-def _say(filt, none=False, cols=(), out=5):
+def _say(filt, none=False, cols=(), out=5, src4=None):
     a = HTML.index('const _reEmptyNote=()=>{')
-    src = HTML[a:HTML.index("+'</div>';};", a) + len("+'</div>';};")]
-    js = ("const _reShown=0,_reTotal=5,_reFamGone='',_reScopeOut=0,_reScopeNm='ALL',_reSOnNm='DISCOVERED',_reNoDate=[],_reHideBk=false,_reEsc=x=>x,"
+    body = HTML[a:HTML.index("+'</div>';};", a) + len("+'</div>';};")]
+    js = ("const _reShown=0,_reTotal=5,_reFamGone='',_reScopeOut=0,_reScopeNm='ALL',_reSOnNm='DISCOVERED',_reNoDate=[],_reHideBk=false,_reEsc=x=>x,_reTk=%s,_reTkAll=!_reTk||_reTk.length===4,"
           "_reFiltOut=%d,_reFilt=%s,_reFamNone=%s,_reColFKeys=%s,_reColDef={pf:{nm:'PF'}},_reFacets=[{k:'fam',cap:'STRATEGY TYPE'},{k:'study',cap:'STUDY'}];"
-          "%s;console.log(_reEmptyNote());" % (out, json.dumps(filt), json.dumps(none), json.dumps(list(cols)), src))
+          "%s;console.log(_reEmptyNote());" % (json.dumps(src4), out, json.dumps(filt), json.dumps(none), json.dumps(list(cols)), body))
     r = subprocess.run([_node(), '-e', js], capture_output=True, text=True, encoding='utf-8', timeout=60)
     assert not r.returncode, r.stderr[:500]
     return r.stdout
@@ -38,3 +38,8 @@ def test_each_filter_in_force_is_named():
 
 def test_no_named_filter_keeps_the_old_words():
     assert '5 are held back by the filters.' in _say({})
+
+
+def test_a_narrowed_source_is_named():
+    assert 'held back by STRATEGY and SOURCE' in _say({'fam': ['ORB']}, src4=['valid'])
+    assert 'SOURCE' not in _say({'fam': ['ORB']}, src4=['valid', 'cfg', 'rec', 'mix'])
