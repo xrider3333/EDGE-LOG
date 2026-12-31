@@ -1303,12 +1303,59 @@ def _put_back(s, by_day, last_bar):
         s["last_bar_usd"] = round(float(s.get("last_bar_usd") or 0) + last_bar, 2)
 
 
+# ── ES to QQQ factor: kept per closed trade (MANAGER 12-30) ──
+# An ES line is turned into QQQ dollars with a beta that is worked out anew every day (the last 252 days). 1.424 became 1.422 and five
+# finished trades of TTMx3 would have changed by cents. A closed trade keeps the factor it was first PUBLISHED with; an open one keeps
+# today's until it closes. Futures points and dollars never use the factor. The replay and its cache keep today's factor.
+ES_FACTORS = os.path.join(OUT_DIR, "es_factors.json")
+KEPT_FACTOR = {"TTMx3"}
+
+
+def keep_es_factor(rec, saved, shown, today, slip):
+    """(record as it may be published, {key: entry} to save once it IS published). An entry is the factor `b` with the money it gave
+    (usd, ru = risk a share), so that rounding cannot move a cent. If the points or shares of a trade change, its money follows them,
+    at the kept factor. Uses neither numpy nor pandas (the half-hour round has none)."""
+    q0 = rec.get("qqq") if isinstance(rec.get("qqq"), dict) else {}
+    now = q0.get("beta")
+    if not rec.get("tr") or not now or q0.get("d") is None:
+        return rec, {}
+    was = ((shown or {}).get("qqq") or {}).get("beta")
+    seen = {_row_key(r): r for r in (shown or {}).get("tr") or [] if r.get("q") and not r.get("open")}
+    new, out, d_q = {}, [], {}
+    for r in rec["tr"]:
+        q, k = r.get("q"), _row_key(r)
+        if not q or r.get("open"):
+            out.append(r)
+            continue
+        e = (saved or {}).get(k)
+        if e is None:
+            b, x = (was, seen[k]["q"]) if was and k in seen else (now, q)
+            e = new[k] = {"b": b, "usd": x["usd"], "ru": x.get("risk_usd"), "on": today}
+        f, c = float(e["b"]) / float(now), 2.0 * float(slip) * q["sh"]
+        usd = round((float(q["usd"]) + c) * f - c, 2)
+        if abs(usd - float(e["usd"])) < 0.0151:
+            usd = e["usd"]
+        q2 = dict(q, usd=usd)
+        if q.get("risk_usd") is not None:
+            ru = round(float(q["risk_usd"]) * f, 4)
+            q2["risk_usd"] = e["ru"] if e.get("ru") is not None and abs(ru - float(e["ru"])) < 0.00025 else ru
+        d_q[r["d"]] = d_q.get(r["d"], 0.0) + usd - float(q["usd"])
+        out.append(dict(r, q=q2))
+    q1 = dict(q0, rule=str(q0.get("rule") or "") + " A closed trade keeps the beta it was first published with.")
+    if any(abs(x) > 1e-9 for x in d_q.values()):
+        _put_back(q1, d_q, 0.0)
+        q1["net"] = round(sum(q1["p"]), 2)
+    return dict(rec, tr=out, qqq=q1), new
+
+
 def save_keel_sizes(new, path=None):
     """adds entries, never changes one that is there. An unreadable file stops the save (and the next publish), it is never replaced."""
     if not any(new.values()):
         return
     path = path or KEEL_SIZES
     have = load_keel_sizes(path)
+    if path == ES_FACTORS:
+        have["what"] = "ES to QQQ factor (b) each closed trade was first published with, and the QQQ money it gave"
     for leg, es in new.items():
         have["legs"].setdefault(leg, {}).update({k: e for k, e in es.items() if k not in have["legs"].get(leg, {})})
     _write_json(path, have)
@@ -1610,6 +1657,12 @@ def main(argv=None):
     except Exception as e:          # board 440: a damaged file holds back the KEEL lines only, they stay as published
         keel = None
         print("KEEL SIZES: %s cannot be read (%s) - the KEEL lines stay as they are" % (KEEL_SIZES, e))
+    fac_new, fac_slip = {}, float(exec_sizing().get("slip") or 0)
+    try:
+        fac = load_keel_sizes(ES_FACTORS)
+    except Exception as e:
+        fac = None
+        print("ES FACTORS: %s cannot be read (%s) - %s stays as it is" % (ES_FACTORS, e, ", ".join(sorted(KEPT_FACTOR))))
     th = hashlib.sha1(json.dumps(table.get("books"), sort_keys=True, default=str).encode()).hexdigest()[:12]
     if th != prev.get("book_table_hash"):
         st["changed"] = True
@@ -1654,6 +1707,7 @@ def main(argv=None):
                 _write_json(hp, hashes)
             # sweep 4 item 3: the local copy is the "last published" mark - written only AFTER every Firestore write above
             _write_json(os.path.join(OUT_DIR, "book_asif.json"), doc)
+            save_keel_sizes(fac_new, ES_FACTORS)
             save_keel_sizes(keel_new)          # board 440: a size counts from the moment the page has it, never before
             st["prev"] = doc; st["changed"] = False; st["last_pub"] = time.time()
             if final:
@@ -1686,6 +1740,13 @@ def main(argv=None):
             rec, new = keep_keel_sizes(rec, keel["legs"].get(lid), (prev.get("legs") or {}).get(lid), _ny_today(), keel_cap)
             if new:
                 keel_new[lid] = new
+        if lid in KEPT_FACTOR and fac is None:
+            if lid in out_legs:
+                continue
+        elif lid in KEPT_FACTOR:
+            rec, new = keep_es_factor(rec, fac["legs"].get(lid), (prev.get("legs") or {}).get(lid), _ny_today(), fac_slip)
+            if new:
+                fac_new[lid] = new
         if out_legs.get(lid) != rec:
             st["changed"] = True
         out_legs[lid] = rec
