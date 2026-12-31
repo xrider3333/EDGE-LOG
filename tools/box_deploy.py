@@ -173,6 +173,8 @@ _STATIC_BOOK_PATHS = [
     "api/qqq_exec.py",
     "api/webull_orders.py",
     "api/live_copy.py",
+    "api/real_test.py",
+    "api/first_bar.py",
     "api/order_speed.py",
     "api/stop_trial.py",
     "api/webull_stream.py",

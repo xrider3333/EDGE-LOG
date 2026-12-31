@@ -69,7 +69,8 @@ def drill_wanted(copy_dir, day, name="SILENT_TEST"):
 def step(copy, copy_dir, now_epoch, day, in_session, mem, send=push_back, cancel=take_back, log=print):
     """One pass. `copy` = webull_freshness's snap["live_copy"] (None = not installed), `mem` = a dict
     kept between passes. Returns "sent" / "failed" / "silent" / "waiting" / "taken back" / None."""
-    held = bool(copy) and bool(copy.get("armed") and copy.get("held"))
+    real = bool(copy) and bool(copy.get("real", copy.get("armed")))     # ARM_LIVE, or a real share without it
+    held = real and bool(copy.get("held"))
     planned = drill_wanted(copy_dir, day, "PLANNED_STOP")
     on = bool(copy) and (held or drill_wanted(copy_dir, day) or (in_session and not planned))
     if not on:
@@ -84,12 +85,11 @@ def step(copy, copy_dir, now_epoch, day, in_session, mem, send=push_back, cancel
     epoch = copy.get("epoch")
     if epoch is None or now_epoch - float(epoch) > COPY_OLD_S:
         return "silent"                      # the copy does not tick: let the waiting note ring
-    armed = bool(copy.get("armed"))
-    if mem.get("armed") == armed and 0 <= now_epoch - float(mem.get("at") or 0) < EVERY_S:
+    if mem.get("armed") == real and 0 <= now_epoch - float(mem.get("at") or 0) < EVERY_S:
         return "waiting"
-    ok, detail = send(armed)
+    ok, detail = send(real)
     if not ok:
         log(f"[server-silent] the note could not be pushed back: {detail}")
         return "failed"
-    mem.update(waiting=True, at=now_epoch, armed=armed)
+    mem.update(waiting=True, at=now_epoch, armed=real)
     return "sent"

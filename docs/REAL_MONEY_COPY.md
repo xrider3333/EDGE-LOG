@@ -34,7 +34,9 @@ The signal program writes `ohlc/first_bar_source.json`: which source each sessio
 Same steps, but `rails.live_legs` is `["REALTEST"]`, and a file `qqq_live/REAL_TEST` with the day's date (2027-01-06), both made by the owner. Between 10:00 and 11:00 New York it buys 1 QQQ, sells it about two minutes later and reads the account: 0 left. Only if that was clean, it does the same with 1 share short in a later 5-minute bar. One try each, never repeated. To test a restart: restart the copy within the two minutes. ORB opens nothing that day.
 
 ## Loss limits (owner, 31 December 2026)
-$25 a day (closed trades and the open one), $40 a week and $60 in total (closed trades only). A hit closes the share and opens nothing more. The day limit ends the next day. Week and total write the file `qqq_live/LOSS_STOP_HALT`: no new trade until the owner deletes it, then that limit counts from zero. Making `ARM_LIVE` again resets nothing. A limit is checked every few seconds, so a fast market can go past it by a little.
+$25 a day (closed trades and the open one), $40 a week and $60 in total (closed trades only). A hit closes the share and opens nothing more. The day limit ends the next day. Week and total write the file `qqq_live/LOSS_STOP_HALT`: no new trade until the owner deletes it, then that limit counts from zero. Making `ARM_LIVE` again resets nothing. The 1-share test is not counted. A limit is checked every few seconds, so a fast market can go past it by a little.
+
+**A sale without a known price** (KILL without an answer, sold by hand in the app): no new trade, one phone note. Write the price from the Webull app into `qqq_live/SALE_PRICE` (one number, or `NONE` when that trade never happened); the program notes it, counts it and trades again.
 
 ## Off switch
 Delete `qqq_live/ARM_LIVE`: no new trade, a held share is still sold. `qqq_live/KILL`: sell now. The paper program's own KILL file does not reach the copy.

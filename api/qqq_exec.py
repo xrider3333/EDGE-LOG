@@ -6150,6 +6150,10 @@ def _broker_realized_today(today, log=print, held_seeds=None, family=None):
 
     `family` (DIP #424, 2026-10-10): None = every leg's rows; RAIL_SHARED = every leg but DIP
     (the adapter's shared daily_pnl -- DIP has its own rail in the book)."""
+    if live_copy.is_copy():      # the real-money copy pairs its own trades, KILL's sale included
+        pnl, _n, priced = live_copy.realized(today + " 00:00:00",
+                                             (webull_orders.MODE_PAPER, webull_orders.MODE_LIVE))
+        return pnl, priced
     realized = 0.0
     any_broker_priced = False
     open_px_by_leg = {leg: dict(v) for leg, v in (held_seeds or {}).items()
@@ -13921,6 +13925,8 @@ def _broker_realized_since(start_ts, modes, log=print):
     FIFO-paired per leg exactly as _broker_realized_today pairs them (broker_fill_px, else
     that row's shadow_px). An OPEN before start_ts is not seen, so its CLOSE adds nothing.
     `closes` = CLOSE rows that paired. Never raises; an unreadable file is (0.0, 0)."""
+    if live_copy.is_copy():
+        return live_copy.realized(start_ts, modes)[:2]
     realized, closes = 0.0, 0
     open_by_leg = {}
     try:

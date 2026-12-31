@@ -22,7 +22,7 @@ and never writes a file of the paper program or the signal program.
 
   LOSS LIMITS (LIMITS): the order program's own three stops, in dollars. A hit closes the share and
   opens nothing more: the day until tomorrow, week and total until the owner deletes LOSS_STOP_HALT.
-  The total counts every real order ever sent; deleting and making ARM_LIVE again does not reset it.
+  The total counts every real trade of the book (not the 1-share test); deleting and making ARM_LIVE again does not reset it.
 
   START GUARD (refusals): any folder of the paper program, any leg but ORB, any size but 1, any
   order mode but LIVE = no start. The paper program in turn refuses the order mode LIVE.
@@ -30,6 +30,7 @@ and never writes a file of the paper program or the signal program.
   REHEARSAL: order mode LIVE without the ARM_LIVE file is OFF -- every order is written down
   (broker_orders.csv: bar_end_ts, send_ts) and none is sent. A touched stop goes to
   rehearsal_stops.csv. Only this module's own phone notes ring then."""
+import csv
 import json
 import math
 import os
@@ -547,7 +548,7 @@ class SlowPrice:
 
 # -- in the copy's tick ------------------------------------------------------------------------------
 _MEM = {"since": None, "book_ok": False, "book_at": 0.0, "unwatched": None, "login": None,
-        "blind": None, "close_only": None}
+        "blind": None, "close_only": None, "result": None}
 
 
 def _in_session(nowdt):
@@ -633,7 +634,8 @@ def _block_entries(state, cfg, nowdt, log, clock):
                                        "app whether QQQ is open", "urgent", log)
             return why
         _MEM["book_ok"] = False                      # compare account and book again
-    why = book_check(state, adapter, log=log, clock=clock)
+    why = (book_check(state, adapter, log=log, clock=clock)
+           or result_block(state, adapter, log=log, clock=clock))
     if why:
         return why
     if not _in_session(nowdt):
@@ -668,6 +670,111 @@ def first_bar_block(state, nowdt, log=print):
     if nowdt.strftime("%H:%M") >= first_bar.READY_AT:
         _tell(state, "first_bar", f"no {LEG} trade today, {why}", "high", log)
     return FIRST_BAR + why
+
+
+# -- what the real trades made (the loss limits) ---------------------------------------------------
+SALE_FILE = "SALE_PRICE"
+
+
+def _rows():
+    from . import qqq_exec as qe
+    try:
+        with open(qe.BROKER_ORDERS_CSV, encoding="utf-8", newline="") as f:
+            return list(csv.DictReader(f))
+    except FileNotFoundError:
+        return []
+
+
+def real_trades(rows, modes):
+    """One dict per entry in `rows`, in time order. An entry never mixes with the one before. A sale of any
+    name (ORB or KILL) closes the open trade. A later sale with Webull's own price takes the place of an
+    earlier one without (that order died). `sale_px` on the entry's row = the owner's answer (SALE_FILE)."""
+    out, cur, last = [], None, None
+    for r in rows:
+        if r.get("mode") not in modes or str(r.get("ok")) != "True" or not (_num(r.get("shares")) or 0) > 0:
+            continue
+        fill = _num(r.get("broker_fill_px"))
+        px = fill if fill is not None else _num(r.get("shadow_px"))
+        if r.get("intent") == "OPEN":
+            t = {"id": r.get("signal_id"), "side": r.get("side"), "n": _num(r.get("shares")), "open": px,
+                 "px": None, "ts": str(r.get("ts_et") or ""), "closed": False, "sure": False,
+                 "webull": fill is not None, "none": False}
+            out.append(t)
+            said = str(r.get("sale_px") or "").strip()
+            if said:
+                t.update(px=_num(said), none=said.upper() == "NONE", closed=True, sure=True)
+            cur, last = (None if said else t), t
+        elif r.get("intent") == "CLOSE":
+            t = cur or (last if last and not last["sure"] and fill is not None else None)
+            if t is None or r.get("side") == t["side"]:
+                continue
+            t.update(px=px, ts=str(r.get("ts_et") or ""), closed=True, sure=fill is not None,
+                     webull=t["webull"] or fill is not None)
+            cur = None
+    return out
+
+
+def _result(t):
+    if t["none"]:
+        return 0.0
+    if t["px"] is None or t["open"] is None:
+        return None
+    return (t["px"] - t["open"]) * (1 if t["side"] == "BUY" else -1) * t["n"]
+
+
+def realized(start_ts, modes):
+    """(dollars, sales, any price from Webull) of the real trades closed at or after start_ts."""
+    try:
+        got = [(t, _result(t)) for t in real_trades(_rows(), modes) if t["closed"] and t["ts"] >= start_ts]
+    except Exception:
+        return 0.0, 0, False
+    got = [(t, v) for t, v in got if v is not None]
+    return round(sum(v for _t, v in got), 2), len(got), any(t["webull"] for t, _v in got)
+
+
+def _owner_price(unknown, log):
+    """The owner's answer for the oldest trade without a result: one number (what the share was sold or
+    bought back at, from the Webull app), or NONE = that trade never happened. True = written down."""
+    from . import qqq_exec as qe
+    path = os.path.join(qe.OUT_DIR, SALE_FILE)
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            said = f.read(32).strip().upper()
+    except (OSError, UnicodeDecodeError):
+        return False
+    px, t = _num(said), unknown[0]
+    if said != "NONE" and not (px and t["open"] and abs(px / t["open"] - 1) <= 0.2):
+        log(f"[live-copy] {SALE_FILE} is not a price near the entry ({t['open']}) -- not used")
+        return False
+    if not qe._update_broker_order_row(t["id"], {"sale_px": said}, log=log):
+        return False
+    log(f"[live-copy] {t['id']}: result written down from the owner's {SALE_FILE}: {said}")
+    os.replace(path, f"{path}.done-{qe._now_et():%Y%m%d-%H%M%S}")
+    return True
+
+
+def result_block(state, adapter, log=print, clock=time.time):
+    """REAL MONEY ONLY. None, or why nothing is opened: a real trade is over and nobody knows what it
+    was sold at (KILL without a price, sold by hand, a sale Webull never confirmed)."""
+    from . import qqq_exec as qe
+    if adapter.effective_mode()[0] != "LIVE":
+        return None
+    if qe._send_inflight_future() is not None or adapter._unanswered_orders(adapter._state):
+        return None                              # still on its way, the entry has its own checks
+    held = bool(adapter._held_legs(adapter._state))
+    trades = real_trades(_rows(), ("LIVE",))
+    unknown = [t for i, t in enumerate(trades) if _result(t) is None
+               and not (held and not t["closed"] and i == len(trades) - 1)]
+    if unknown and not _owner_price(unknown, log):
+        first = _MEM.get("result") or clock()
+        _MEM["result"] = first
+        if clock() - first >= UNWATCHED_S:
+            _tell(state, "result_unknown", "it does not know what the last real share was sold at, so it "
+                                           "opens no new trade; tell Claude the price from the Webull app",
+                  "high", log)
+        return "the result of the last real trade is not known"
+    _MEM["result"] = None
+    return "the result of the last real trade was just written down" if unknown else None
 
 
 def _signed(d):
@@ -901,6 +1008,13 @@ def _ask_kill(adapter, mode, kb):
     if not _book_sold(adapter, last.get("side"), sold):
         return "the last kill order is final, the books are busy"
     last["final"] = got
+    try:                                         # its row gets Webull's price, or says that nothing was sold
+        from . import qqq_exec as qe
+        px = _num(f.get("filled_price"))
+        qe._update_broker_order_row(last["client_order_id"], dict(
+            {"ok": bool(sold), "outcome": got}, **({"broker_fill_px": px} if sold and px else {})))
+    except Exception as e:                       # never in KILL's way: a row without a price blocks entries
+        print(f"[live-copy] the KILL sale's row was not updated: {type(e).__name__}: {e}")
     return None
 
 

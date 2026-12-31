@@ -793,3 +793,25 @@ def test_server_silent_uses_the_fixed_name_and_hides_the_address(monkeypatch):
         raise OSError("http://x/made-up")
     monkeypatch.setattr(ss.urllib.request, "urlopen", boom)
     assert "made-up" not in ss.push_back(True)[1]
+
+@pytest.mark.parametrize("orders,real", [
+    ({"broker_sent_positions": {"ORB": {"qty": 1}}}, True),
+    ({"order_parts": {"c": {"leg": "ORB", "pending": True}}}, True),
+    ({"broker_sent_positions": {"ORB": {"qty": 0}}, "believed_positions": {"ORB": {"qty": 1}}}, False)])
+def test_arm_file_away_with_a_real_share_stays_a_real_alarm(tmp_path, orders, real):
+    from tools import server_silent as ss, webull_freshness as wf
+    d = tmp_path / "qqq_live"; d.mkdir()
+    for name, body in (("config.json", {}), ("state.json", {"legs": {"ORB": {}}}), ("orders_state.LIVE.json", orders)):
+        (d / name).write_text(json.dumps(body))
+    (d / "PLANNED_STOP").write_text("2026-11-18")
+    paths = wf.default_paths(str(tmp_path))
+    copy = wf.collect(paths, lambda *a, **k: type("R", (), {"returncode": 0, "stdout": "", "stderr": ""})())["live_copy"]
+    assert copy["armed"] is False and copy["real"] is real and copy["held"] == ["ORB"]
+    sent = []
+    for session in (True, False):
+        got = ss.step(dict(copy, epoch=T), str(d), T + 1, "2026-11-18", session, {}, log=NOOP,
+                      send=lambda a: sent.append(a) or (True, ""), cancel=lambda: (True, ""))
+        assert got == ("sent" if real else None)
+    assert sent == ([True, True] if real else [])
+    v = wf.check_live_copy({"live_copy": dict(copy, epoch=T - 300)}, NOW)[0]
+    assert (v["severity"] == wf.URGENT and "REAL share" in v["plain"]["affects"]) is real

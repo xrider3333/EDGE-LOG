@@ -35,7 +35,7 @@ def k(tmp_path, monkeypatch):
         return m
     c.order_v3.place_order.side_effect = place
     c.order_v3.get_order_detail.side_effect = lambda acct, coid, *a: type("R", (), {"json": lambda s: {"orders": [{"client_order_id": coid, "status": "FILLED", "filled_quantity": "1"}]}})()
-    lc._MEM.update(since=None, book_ok=True, unwatched=None, login=None, login_at=0, blind=None, close_only=None)
+    lc._MEM.update(since=None, book_ok=True, unwatched=None, login=None, login_at=0, blind=None, close_only=None, result=None)
     x.st = {"legs": {}, "events": []}
     qe._inflight_send.update(future=None)
     return x
@@ -93,3 +93,82 @@ def test_login(k, monkeypatch):
     for _ in range(36):
         x.now[0] += timedelta(seconds=5); qe._maybe_resend_broker_orders(x.st, {"session": {}}, x.now[0], True, log=lambda *a: None)
     assert n[0] <= 2 and x.st.get("_broker_resend"), (n, x.notes)
+
+def _real(x):
+    return qe._broker_realized_since("", ("LIVE",), log=lambda *a: None)
+
+
+def _kill_day(x, tmp_path, price, resend=False):
+    """Bought at 600 through the gateway, the book's own close refused, KILL (or the re-send) sells it."""
+    monkey = {"client_order_id": None, "status": "FILLED", "filled_quantity": "1"}
+    if price:
+        monkey["filled_price"] = str(price)
+    x.c.order_v3.get_order_detail.side_effect = lambda acct, coid, *a: type("R", (), {"json": lambda s: {"orders": [dict(monkey, client_order_id=coid)]}})()
+    mirror(x, "OPEN"); x.now[0] += timedelta(minutes=5)
+    kf = str(tmp_path / "BOOK_KILL"); open(kf, "w").close(); cfg = {"kill_file": kf, "session": {"flat_by": "15:59"}}
+    x.refuse[0] = 400; mirror(x, "CLOSE"); x.refuse[0] = None
+    for _ in range(40):
+        qe.kill_from_broker(x.st, cfg, x.now[0], log=lambda *a: None)
+        if resend:
+            qe._maybe_resend_broker_orders(x.st, cfg, x.now[0], True, log=lambda *a: None)
+        x.now[0] += timedelta(seconds=5)
+    assert x.pos[0] == 0 and [o[1] for o in x.sent] == ["BUY", "SELL"] and ("KILL" in x.sent[1][2]) is not resend
+
+
+def _result_block(x):
+    return lc.result_block(x.st, x.a, log=lambda *a: None, clock=lambda: x.now[0].timestamp())
+
+
+def test_a_kill_sale_counts_with_webulls_own_price(k, tmp_path):
+    _kill_day(k, tmp_path, 590)
+    assert _real(k) == (-10.0, 1) and _result_block(k) is None
+    assert qe._broker_realized_today("2026-11-18", log=lambda *a: None) == (-10.0, True)      # the day limit too
+
+
+def test_the_books_own_re_sent_sale_counts_too(k, tmp_path):
+    _kill_day(k, tmp_path, 590, resend=True)
+    assert _real(k)[1] == 1 and _result_block(k) is None
+
+
+def test_a_kill_sale_without_a_price_opens_nothing_until_the_owner_says_it(k, tmp_path):
+    x = k; _kill_day(x, tmp_path, None)
+    assert _real(x) == (0.0, 0) and _result_block(x)
+    x.now[0] += timedelta(seconds=70)
+    assert _result_block(x) and any("does not know what the last" in m for _p, m in x.notes)
+    f = tmp_path / "SALE_PRICE"
+    for bad in ("", "59", "abc", "-590", "nan"):
+        f.write_text(bad); assert _result_block(x) and f.exists() and _real(x) == (0.0, 0), bad
+    f.write_text("590\n")
+    assert "just written down" in _result_block(x) and not f.exists()
+    assert _result_block(x) is None and _real(x) == (-10.0, 1)
+
+
+def test_a_share_sold_by_hand_blocks_and_never_mixes(k, tmp_path):
+    x = k; mirror(x, "OPEN"); assert _result_block(x) is None                 # held: normal
+    x.pos[0] = 0; assert lc.books_flat(x.a)                                   # KILL read 0 at Webull
+    assert _result_block(x) and _real(x) == (0.0, 0)
+    (tmp_path / "SALE_PRICE").write_text("NONE")
+    assert _result_block(x) and _result_block(x) is None and _real(x)[0] == 0.0
+
+
+def _r(ts, leg, intent, side, px, fill="same", **kw):
+    return dict({"ts_et": ts, "leg": leg, "intent": intent, "side": side, "shares": "1", "mode": "LIVE", "ok": "True",
+                 "signal_id": ts, "shadow_px": px, "broker_fill_px": px if fill == "same" else fill}, **kw)
+
+
+@pytest.mark.parametrize("rows,want", [
+    ([_r("1", "ORB", "OPEN", "BUY", 600), _r("2", "KILL", "CLOSE", "SELL", 590),
+      _r("3", "ORB", "OPEN", "BUY", 500), _r("4", "ORB", "CLOSE", "SELL", 501)], [-10, 1]),
+    ([_r("1", "ORB", "OPEN", "BUY", 600), _r("2", "KILL", "CLOSE", "SELL", "", ""),
+      _r("3", "ORB", "OPEN", "BUY", 660), _r("4", "ORB", "CLOSE", "SELL", 660)], [None, 0]),
+    ([_r("1", "ORB", "OPEN", "BUY", 600), _r("3", "ORB", "OPEN", "BUY", 660), _r("4", "ORB", "CLOSE", "SELL", 660)], [None, 0]),
+    ([_r("1", "ORB", "OPEN", "SELL", 600), _r("2", "KILL", "CLOSE", "BUY", 610)], [-10]),      # a short
+    ([_r("1", "ORB", "OPEN", "BUY", 600), _r("2", "ORB", "CLOSE", "SELL", 599, ""),            # that sale died at Webull,
+      _r("3", "KILL", "CLOSE", "SELL", "", 580)], [-20]),                                      # KILL sold it
+    ([_r("1", "ORB", "OPEN", "BUY", 600), _r("2", "KILL", "CLOSE", "SELL", "", "", ok="False"),
+      _r("3", "KILL", "CLOSE", "SELL", "", 580)], [-20]),
+    ([_r("1", "ORB", "OPEN", "BUY", 600, sale_px="NONE"), _r("3", "ORB", "OPEN", "BUY", 500), _r("4", "ORB", "CLOSE", "SELL", 501)], [0, 1]),
+    ([_r("1", "ORB", "OPEN", "BUY", 600), _r("2", "ORB", "CLOSE", "SELL", 590), _r("3", "KILL", "CLOSE", "SELL", 500)], [-10])])
+def test_trades_never_mix(rows, want):
+    assert [lc._result(t) for t in lc.real_trades(rows, ("LIVE",))] == want
+    assert lc.real_trades(rows, ("PAPER",)) == []

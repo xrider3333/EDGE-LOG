@@ -1375,11 +1375,14 @@ def collect(paths, run_cmd=None):
     if copy_dir and os.path.exists(os.path.join(copy_dir, "config.json")):
         st, _err = read_json(os.path.join(copy_dir, "state.json"))
         orders, orders_err = read_json(os.path.join(copy_dir, "orders_state.LIVE.json"))
+        orders_there = os.path.exists(os.path.join(copy_dir, "orders_state.LIVE.json"))
+        armed = os.path.exists(os.path.join(copy_dir, "ARM_LIVE"))
         snap["live_copy"] = {
             "epoch": serving_lock_epoch(os.path.join(copy_dir, "SERVING.lock")),
-            "armed": os.path.exists(os.path.join(copy_dir, "ARM_LIVE")),
-            "held": copy_held(st, orders,
-                              os.path.exists(os.path.join(copy_dir, "orders_state.LIVE.json")))}
+            "armed": armed,
+            # real money: switched on, OR switched off with a real share or order still there
+            "real": armed or bool(copy_orders(orders, orders_there)),
+            "held": copy_held(st, orders, orders_there)}
         # the login check judges the program that can send real orders
         copy_live = read_live_config(os.path.join(copy_dir, "orders_config.json"),
                                      os.path.join(copy_dir, "ARM_LIVE"))
@@ -1682,14 +1685,17 @@ def copy_held(state, orders, orders_there):
     out = set((state or {}).get("legs") or {}) if isinstance(state, dict) else {"unreadable"}
     if isinstance(state, dict) and (state.get("real_test") or {}).get("phase") in ("opening", "held", "closing"):
         out.add("REALTEST")
-    if isinstance(orders, dict):
-        out |= {k for k, p in (orders.get("broker_sent_positions") or {}).items() if (p or {}).get("qty")}
-        out |= {str(p.get("leg")) for p in (orders.get("order_parts") or {}).values()
-                if isinstance(p, dict) and not p.get("resting") and not p.get("final_status")
-                and (p.get("pending") or p.get("booked"))}
-    elif orders_there:
-        out.add("unreadable")
-    return sorted(out)
+    return sorted(out | copy_orders(orders, orders_there))
+
+
+def copy_orders(orders, orders_there):
+    """Real shares and unanswered real orders alone. A rehearsal trade is in none of these."""
+    if not isinstance(orders, dict):
+        return {"unreadable"} if orders_there else set()
+    out = {k for k, p in (orders.get("broker_sent_positions") or {}).items() if (p or {}).get("qty")}
+    return out | {str(p.get("leg")) for p in (orders.get("order_parts") or {}).values()
+                  if isinstance(p, dict) and not p.get("resting") and not p.get("final_status")
+                  and (p.get("pending") or p.get("booked"))}
 
 
 def check_live_copy(snap, now_et):
@@ -1701,7 +1707,7 @@ def check_live_copy(snap, now_et):
         return [_verdict("live_copy_loop", "live_copy", None, HIGH, "real-money copy")]
     age = None if c.get("epoch") is None else max(0.0, now_et.timestamp() - c["epoch"])
     dead = age is None or age > COPY_SILENT_SEC
-    real = bool(c.get("armed"))
+    real = bool(c.get("real", c.get("armed")))
     held = c.get("held")
     affects = ("a REAL share may be open with no stop, close it in the Webull app" if real and held
                else "the real-money book is not running" if real else None)
