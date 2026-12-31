@@ -1203,6 +1203,8 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
     o.oldMarks=OLDMARKS.filter(function(s){return !!d.querySelector(s);});
     o.flagConst=(function(){try{return w.eval('typeof LEDGER_OLDBOARDS');}catch(e){return 'error';}})();
     if(nm==='paper2'||nm==='flag-paper2'){
+      // the chart and the calendar settle on one height over a few fit passes; the two pages are compared settled (12-31: one was a pass behind, 346 against 352 px)
+      var fz=[].filter.call(bd.querySelectorAll('.lgc-main *'),function(e){return e._lgFit;});for(var fi=0;fi<4;fi++)fz.forEach(function(e){e._lgFit();});
       var css=[].map.call(bd.querySelectorAll('style'),function(s){return s.textContent;}).join('\\n');
       var tree=[].map.call(bd.querySelectorAll('*'),function(e){
         var cl=(typeof e.className==='string'?e.className:'').trim().split(/\\s+/).filter(Boolean).sort().join('.');
