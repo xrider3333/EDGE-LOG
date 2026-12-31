@@ -40,6 +40,8 @@ $25 a day (closed trades and the open one), $40 a week and $60 in total (closed 
 
 **Closed by hand in the Webull app.** While a real share is held the account is read about every 30 s, on a thread of its own. 0 twice, 30 s apart = the share is gone: nothing more is sent, one note, no new trade until `SALE_PRICE` is written. The program's own exit inside that gap (about a minute) can still sell once more; the account is then short 1 and the phone says "buy 1 QQQ back in the Webull app". The emergency stop first, then the app, avoids this.
 
+**Entry sent again.** Only within 30 s of the end of its bar and only when it surely never reached Webull. No clear answer = never again. Then no entry and one note. Sales are not limited by this.
+
 **Late signals.** An ORB entry more than 30 s after the end of its bar, or on a bar that is not Webull's, is not taken (one note). An exit is sent at once, however late; more than 30 s gives a note with the reason and "still held" or "closed". The stop and the target do not wait for a bar: the live stop watch sells on the first trade price that touches them. That also covers 11 November 2026, when the signal program saw an ORB exit a bar late because the bar's close was exactly the stop price (691.11).
 
 ## Off switch

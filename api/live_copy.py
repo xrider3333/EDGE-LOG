@@ -854,7 +854,10 @@ def book_check(state, adapter, log=print, clock=time.time):
         return None
     log(f"[live-copy] the real account holds {at:g} QQQ, the gateway booked {booked:g}, the open trades "
         f"{lots:g}, it believes {believed} -- no new entry")
-    if at or booked:                         # a trade of the rehearsal alone is no real share
+    if at and not booked and not lots:
+        _tell(state, "no_stop", f"a real QQQ share may be open without a stop ({abs(at):g} QQQ in the account, none "
+                                f"in its book); look in the Webull app", "urgent", log)
+    elif at or booked:                       # a trade of the rehearsal alone is no real share
         _tell(state, "book_differs", f"the real account holds {at:g} QQQ, but its own book says "
                                      f"{lots:g}, so it opens no new trade", "urgent", log)
     return "the real account and the book differ"
@@ -1003,6 +1006,37 @@ def keep_kill(kb):
     return {k: kb[k] for k in ("last_order", "waits", "asked") if k in kb} if last else {}
 
 
+def _bar_age(ref_time, nowdt):
+    """Seconds since the end of the 5-minute bar that began at `ref_time` (both New York wall time)."""
+    at = datetime.fromisoformat(str(ref_time))
+    return (nowdt.replace(tzinfo=None) - at.replace(tzinfo=None)).total_seconds() - BAR_S
+
+
+def late_resend(state, queue, nowdt, log=print):
+    """MANAGER, 31 December: an entry goes again only within LATE_S of the end of its bar, and only when it
+    surely never reached Webull (refused there, or held back here). Otherwise it is dropped, one note.
+    Closes are never touched."""
+    if not is_copy():
+        return
+    for key in [k for k, it in queue.items() if (it or {}).get("intent") == "OPEN"]:
+        it, lot = queue[key], (state.get("legs") or {}).get(queue[key].get("leg")) or {}
+        try:
+            late = _bar_age(lot.get("entry_ref_time"), nowdt) > LATE_S
+        except (TypeError, ValueError):
+            late = True
+        if not late and not it.get("needs_verify"):
+            continue
+        queue.pop(key)
+        why = ("Webull gave no clear answer to the first try" if it.get("needs_verify") else
+               f"it could not be sent within {LATE_S:g} s after the end of the bar")
+        if lot.get("trade_id") == it.get("trade_id") and not it.get("needs_verify"):
+            lot["broker_closed"] = {"by": "never bought", "ok": True, "px": None, "id": None,
+                                    "at": nowdt.strftime("%Y-%m-%d %H:%M:%S"),
+                                    "note": "its entry never reached Webull, there is nothing to sell"}
+        log(f"[live-copy] the waiting entry {key} is dropped: {why}")
+        _tell(state, "entry", f"an {LEG} entry was not taken: {why}", "high", log)
+
+
 def one_seller(state, queue, log=print):
     """True = the re-send queue sends nothing: once KILL has sent an order it is the only seller (the
     queued closes are dropped), and while its order has no final answer nobody else sends."""
@@ -1074,7 +1108,9 @@ def kill_wait(state, adapter, mode, kb, log=print):
 def _read_account(adapter):
     """QQQ in the real account. A thread of its own: a slow answer never holds a sale (or KILL's read) back."""
     from . import qqq_exec as qe
-    client = adapter._client("LIVE")
+    client = adapter._clients.get("LIVE")                # never a new sign-in: those are for the sales (S7)
+    if client is None:
+        raise RuntimeError("not signed in")
     got = adapter._read_positions(client.account_v2.get_account_position(adapter._account_id("LIVE", client)))
     return float(got.get(qe.BROKER_SYMBOL, 0.0) or 0.0)
 
@@ -1135,7 +1171,7 @@ def _account_says(state, adapter, w, n, at, log, clock):
         w.pop("wrong_at", None)
         if n:
             w.pop("zero_at", None)
-        elif sure_zero(w, clock()):
+        elif sure_zero(w, clock()) and w.get("hand") != qe._now_et().strftime("%Y-%m-%d"):
             state.pop("_acct_watch", None)               # flat, twice: the trade is over
         return
     _MEM["book_ok"] = False                              # no entry before account and book agree again
@@ -1150,8 +1186,11 @@ def _account_says(state, adapter, w, n, at, log, clock):
         do = f"buy {what} back" if at < 0 else f"sell {what}"
         return _tell(state, "one_too_many", f"the real account is {'short' if at < 0 else 'long'} {what} after "
                      f"one sale too many; {do} in the Webull app", "urgent", log)
+    if not n:                                            # the zero before was wrong, or it was bought by hand
+        return _tell(state, "no_stop", f"a real QQQ share may be open without a stop ({what} in the account, none "
+                     f"in its book); look in the Webull app", "urgent", log)
     if clock() - w.setdefault("wrong_at", clock()) >= 30.0:
-        _tell(state, "book_differs", f"the real account holds {at:g} QQQ, its own book says {n or 0:g}; look at "
+        _tell(state, "book_differs", f"the real account holds {at:g} QQQ, its own book says {n:g}; look at "
                                      f"QQQ in the Webull app", "urgent", log)
 
 
@@ -1169,6 +1208,7 @@ def _sold_by_hand(state, adapter, w, n, log):
         queue.pop(key)
         log(f"[live-copy] the waiting order {key} is dropped: the share is gone")
     w.pop("zero_at", None)
+    w["hand"] = qe._now_et().strftime("%Y-%m-%d")         # watched for the rest of the day: that 0 could be wrong
     state["_reconcile_due"] = True
     log(f"[live-copy] the real account holds no QQQ, the book had {n:g}: closed by hand, nothing is sent")
     _tell(state, "by_hand", "its share is gone from the real account (closed by hand), so it sends nothing "
@@ -1191,8 +1231,7 @@ def late_entry(events, nowdt, log=print):
         if not _is_entry(e):
             continue
         try:
-            at = datetime.fromisoformat(str(e.get("ref_time")))       # both are New York wall time
-            late = (nowdt.replace(tzinfo=None) - at.replace(tzinfo=None)).total_seconds() - BAR_S
+            late = _bar_age(e.get("ref_time"), nowdt)
         except (TypeError, ValueError):
             return "the time of its signal cannot be read"
         if late > LATE_S:

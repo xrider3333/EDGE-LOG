@@ -5090,6 +5090,7 @@ def _maybe_resend_broker_orders(state, cfg, nowdt, active, log=print):
         return
     if live_copy.one_seller(state, q, log=log):              # False in the paper program
         return
+    live_copy.late_resend(state, q, nowdt, log=log)          # nothing in the paper program
     try:
         now = time.time()
         sess = cfg.get("session") or {}

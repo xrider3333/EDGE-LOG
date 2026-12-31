@@ -280,7 +280,8 @@ def test_sold_by_hand_is_seen_and_no_seller_sells_again(k, queued, monkeypatch):
     assert "ORB" not in x.st["legs"]                                              # the exit ran to its end
     assert x.pos[0] == 0 and [o[1] for o in x.sent] == ["BUY"], x.sent
     assert _result_block(x)                                                       # the price is asked for
-    _watch(x, 100); assert "_acct_watch" not in x.st
+    _watch(x, 100); assert "_acct_watch" in x.st                                  # that 0 could be wrong: watched all day
+    x.now[0] += timedelta(days=1); _watch(x, 100); assert "_acct_watch" not in x.st
 
 
 def test_the_same_sellers_do_sell_a_held_share_once(k, monkeypatch):
@@ -334,3 +335,35 @@ def test_a_hanging_account_read_never_holds_the_tick(k, monkeypatch):
     t0 = real.perf_counter(); _watch(x, 200); took = real.perf_counter() - t0
     gate.set()
     assert took < 1.0 and x.a._held_legs(x.a._state) == {"ORB": 1.0}
+
+
+@pytest.mark.parametrize("code, after_s, sends", [("DUPLICATE_ORDER_CHECK", 20, 1), ("DUPLICATE_ORDER_CHECK", 45, 0), ("unclear", 20, 0)])
+def test_an_entry_goes_again_only_in_time_and_after_a_clear_refusal(k, code, after_s, sends):
+    x = k; _lot(x); lot = x.st["legs"]["ORB"]
+    end = x.now[0]; lot["entry_ref_time"] = (end - timedelta(seconds=300)).strftime("%Y-%m-%dT%H:%M:%S")
+    clear = code != "unclear"
+    x.st["_broker_resend"] = {"ORB:OPEN": {"leg": "ORB", "intent": "OPEN", "side": "long", "shares": 1, "shadow_px": 600.0, "ts": lot["entry_ts"],
+        "seq": 0, "trade_id": lot["trade_id"], "why": "duplicate", "tries": 0, "first_at": x.now[0].timestamp(), "last_at": 0,
+        "session_date": end.strftime("%Y-%m-%d"), "sent": True, "needs_verify": not clear}}
+    x.now[0] = end + timedelta(seconds=after_s)
+    for _ in range(3):
+        qe._maybe_resend_broker_orders(x.st, {"session": {}, "broker_open_resend_window_min": 1}, x.now[0], True, log=lambda *a: None)
+    assert [o[1] for o in x.sent] == ["BUY"] * sends
+    assert len([m for _p, m in x.notes if "entry was not taken" in m]) == 1 - sends, x.notes
+    assert not x.st["_broker_resend"] and (lot.get("broker_closed") is not None) == (clear and not sends)
+
+
+def test_a_late_close_is_not_limited(k):
+    x = k; q = {"ORB:CLOSE:t": {"leg": "ORB", "intent": "CLOSE", "needs_verify": True}}
+    lc.late_resend(x.st, q, x.now[0], log=lambda *a: None); assert q
+
+
+def test_the_account_check_never_signs_in(k, monkeypatch):
+    x = k; mirror(x, "OPEN"); monkeypatch.setattr(x.a, "_build_client", lambda m: pytest.fail("signed in")); x.a._clients.clear()
+    _watch(x, 120); assert x.a._held_legs(x.a._state) == {"ORB": 1.0}
+
+
+@pytest.mark.parametrize("gone_s", [70, 100, 200, 900])
+def test_a_wrong_zero_rings_share_without_a_stop(k, gone_s):
+    x = k; mirror(x, "OPEN"); _lot(x); _watch(x, 60); x.pos[0] = 0; _watch(x, gone_s); x.pos[0] = 1; n = len(x.notes); _watch(x, 45)
+    assert [p for p, m in x.notes[n:] if "without a stop" in m] == ["urgent"], x.notes[n:]
