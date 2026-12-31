@@ -332,6 +332,13 @@ DEFAULT_CONFIG = {
         "max_open_notional_pct_equity": 1.5,
         "daily_loss_pct": 2.0,
         "weekly_loss_pct": 5.0,
+        # STOP WATCH with real money (board 460, 2026-12-31): False = real money closes at the
+        # 5m bar's close, as before. True = the watch below acts for the legs in live_legs too.
+        # Only the owner turns it on.
+        "stop_watch": False,
+        # FAR FILL ALERT (board 460): one phone note when a real fill is worse than the price the
+        # order was sent on by more than this many dollars a share (0 = off).
+        "far_fill_alert_ps": 0.25,
     },
     # DIP #424 (OWNER GO 2026-10-10): the family's own caps -- code defaults, see DIP_LEGS.
     # dip_max_total_shares: every open DIP lot's shares together (0 = no cap);
@@ -404,7 +411,8 @@ DEFAULT_CONFIG = {
     "orb_resting": {"mode": "log_only"},
     # STOP WATCH (board 203, 2026-12-18, OWNER: orders inside 1 second): close ORB / NOISE at
     # Webull the moment the live tape touches the trade's stop (ORB: breakeven and 5R target
-    # too) instead of at the 5m bar's close. PAPER only. False = the bar's close, as before.
+    # too) instead of at the 5m bar's close. Real money also needs
+    # live.stop_watch. False = the bar's close, as before.
     "stop_watch": True,
 }
 
@@ -4190,6 +4198,7 @@ def _mirror_to_broker(state, *, leg, side, shares, shadow_px, intent, ts=None, s
                                    account_id=rec.get("account_id"), shadow_px=shadow_px,
                                    parts=rec_parts if rec_parts and len(rec_parts) > 1 else None,
                                    log=log, side=side,
+                                   live=rec.get("mode") == webull_orders.MODE_LIVE,
                                    # for _requeue_close_unfilled
                                    retry=({"side": side, "ts": None if ts is None else str(ts),
                                            "seq": seq, "trade_id": trade_id,
@@ -5556,7 +5565,7 @@ def _rate_limited_note(note):
 
 
 def _queue_broker_fill_capture(state, *, leg, intent, signal_id, account_id, shadow_px,
-                               parts=None, log=print, retry=None, side=None):
+                               parts=None, log=print, retry=None, side=None, live=False):
     """Queue a deferred order_status() query for a just-accepted real send -- serviced
     later by _maybe_capture_broker_fills, from tick(). A pure `state` write: no network
     call, cannot block or raise into the order path. Never raises.
@@ -5592,6 +5601,8 @@ def _queue_broker_fill_capture(state, *, leg, intent, signal_id, account_id, sha
         }
         if side is not None:
             job["side"] = side     # for the phone note's "buy" / "short sale" (10-08 review)
+        if live:
+            job["live"] = True     # sent with real money: see _far_fill_alert
         if parts and len(parts) > 1:
             job["parts"] = [
                 {"client_order_id": p.get("client_order_id"), "qty": p.get("qty"),
@@ -5687,7 +5698,37 @@ def _update_broker_order_row(signal_id, updates, log=print):
                                keep_tmp_on_failure=False)
 
 
-def _finish_fill_capture(item, px, note, log=print):
+def _far_fill_alert(state, *, leg, intent, side, fill_px, ref_px, live, log=print):
+    """FAR FILL ALERT (board 460): a fill worse than the price the order was sent on by more
+    than live.far_fill_alert_ps a share. Real money: one phone note per leg, intent and day.
+    Paper: a log line only. `side` is the TRADE's side (long / short). Sends no order, changes
+    no book. Never raises."""
+    try:
+        fill, ref = _finite_or_none(fill_px), _finite_or_none(ref_px)
+        if fill is None or ref is None or side not in ("long", "short"):
+            return False
+        cfg = load_config(log=lambda *_: None) if os.path.exists(CONFIG_PATH) else {}
+        limit = _finite_or_none(_live_cfg(cfg).get("far_fill_alert_ps"))
+        buys = (side == "long") == (intent == "OPEN")
+        worse = round(fill - ref if buys else ref - fill, 4)
+        if not limit or limit <= 0 or worse <= limit + 1e-9:
+            return False
+        what = f"{leg} {intent} filled at {fill:.2f}, {worse * 100:.0f}c a share worse than {ref:.2f}"
+        log(f"[qqq-exec] FAR FILL {'REAL MONEY' if live else 'paper'}: {what}")
+        if live:
+            day = _now_et().strftime("%Y-%m-%d")
+            _say(state, f"far_fill:{leg}:{intent}", day, ntfy_push.plain(
+                PHONE_AREA, "CHECK NOW", "not affected (the order filled)",
+                f"the {_leg_word(leg)} {_open_word(side) if intent == 'OPEN' else _close_word(side)} "
+                f"filled at {fill:.2f}, {worse * 100:.0f} cents a share worse than expected",
+                "compare the fill in the Webull app", priority="high"), log=log)
+        return True
+    except Exception as e:
+        log(f"[qqq-exec] far-fill check failed (non-fatal): {type(e).__name__}: {e}")
+        return False
+
+
+def _finish_fill_capture(item, px, note, log=print, state=None):
     """Terminal step for one fill-capture job -- either a captured price or a final
     give-up. Updates broker_orders.csv's own row for this order (see
     _update_broker_order_row) and logs the outcome. Never raises."""
@@ -5717,6 +5758,9 @@ def _finish_fill_capture(item, px, note, log=print):
         if px is not None:
             log(f"[qqq-exec] fill-capture CAPTURED {item.get('leg')} {item.get('intent')} "
                 f"(signal {item.get('signal_id')}): broker_fill_px={px}")
+            _far_fill_alert(state, leg=item.get("leg"), intent=item.get("intent"),
+                            side=item.get("side"), fill_px=px, ref_px=item.get("shadow_px"),
+                            live=bool(item.get("live")), log=log)
         else:
             log(f"[qqq-exec] fill-capture GAVE UP for {item.get('leg')} {item.get('intent')} "
                 f"(signal {item.get('signal_id')}) after {item.get('tries', 0)} "
@@ -5725,7 +5769,7 @@ def _finish_fill_capture(item, px, note, log=print):
         log(f"[qqq-exec] fill-capture finish failed (non-fatal): {type(e).__name__}: {e}")
 
 
-def _finish_fill_capture_parts(item, log=print):
+def _finish_fill_capture_parts(item, log=print, state=None):
     """Terminal step for a MULTI-part fill-capture job (ORDER NETTING, 2026-09-24 --
     see _queue_broker_fill_capture's `parts`). Combines whichever parts actually
     resolved a price into ONE quantity-weighted fill price for the leg event -- a part
@@ -5746,7 +5790,7 @@ def _finish_fill_capture_parts(item, log=print):
         px = None
         notes = [p.get("last_note") for p in parts if p.get("last_note")]
         note = "; ".join(dict.fromkeys(notes)) or "gave up waiting for a fill price"
-    _finish_fill_capture(item, px, note, log=log)
+    _finish_fill_capture(item, px, note, log=log, state=state)
 
 
 def _requeue_close_unfilled(state, item, order_id, unsold, nowdt=None, log=print):
@@ -5964,7 +6008,7 @@ def _maybe_capture_broker_fills(state, cfg, nowdt, active, log=print, fast=False
                 if age > BROKER_FILL_CAPTURE_MAX_AGE_SEC and not any(
                         p.get("working") and not p.get("resolved") for p in parts):
                     q.pop(key, None)
-                    _finish_fill_capture_parts(item, log=log)
+                    _finish_fill_capture_parts(item, log=log, state=state)
                     continue
                 if age < first_delay:
                     continue
@@ -6001,7 +6045,7 @@ def _maybe_capture_broker_fills(state, cfg, nowdt, active, log=print, fast=False
                         f"{item.get('intent')} part {target['client_order_id']}: {note}")
                 if all(p.get("resolved") for p in parts):
                     q.pop(key, None)
-                    _finish_fill_capture_parts(item, log=log)
+                    _finish_fill_capture_parts(item, log=log, state=state)
                 return  # ONE order_status() SDK call per tick
             # -- ordinary, single-order job: unchanged from before ORDER NETTING --
             # (except: a job Webull last reported still working never ages out)
@@ -6025,7 +6069,7 @@ def _maybe_capture_broker_fills(state, cfg, nowdt, active, log=print, fast=False
                                nowdt=nowdt)
             if px is not None:
                 q.pop(key, None)
-                _finish_fill_capture(item, px, None, log=log)
+                _finish_fill_capture(item, px, None, log=log, state=state)
             elif outcome.get("final"):
                 q.pop(key, None)   # dead at Webull: no price will ever come
                 _finish_fill_capture(item, None, f"{outcome.get('status')} at Webull", log=log)
@@ -7254,8 +7298,8 @@ def _resting_market_close(state, lot, qty, level, why, nowdt, log=print):
 # stays with the close re-send queue and the engine's EXIT, as any other.
 #
 # NOT watched: DIP and ENGU-Q (their stops are not this rule); ORB while a resting stop mode
-# runs; a leg with no levels, a queued re-send or no confirmed shares at Webull; anything
-# outside PAPER mode (live money keeps today's path until the owner says otherwise).
+# runs; a leg with no levels, a queued re-send or no confirmed shares at Webull. REAL MONEY: only
+# with config live.stop_watch true, and only the legs in rails.live_legs (_stop_watch_legs).
 STOP_WATCH_LEGS = ("ORB", "NOISE", "NOISE555", "NOISE545")
 
 
@@ -7273,16 +7317,28 @@ def _stop_watch_on(cfg):
     return not (v is False or str(v).strip().lower() in ("false", "0", "off", "no"))
 
 
+def _stop_watch_legs(adapter, cfg, mode):
+    """The legs the watch may act on in this mode: all of STOP_WATCH_LEGS on paper; with real
+    money only the owner's live_legs, and only once he set live.stop_watch true (a real True:
+    a missing, misspelt or text value is off); none in any other mode."""
+    if mode == webull_orders.MODE_PAPER:
+        return STOP_WATCH_LEGS
+    if mode == webull_orders.MODE_LIVE and _live_cfg(cfg or {}).get("stop_watch") is True:
+        named = webull_orders.live_legs(adapter.cfg)
+        return tuple(leg for leg in STOP_WATCH_LEGS if leg in named)
+    return ()
+
+
 def _stop_watch_arm(state, cfg, nowdt, active):
     """Hand the open lots' levels to the watch (every tick; empty = nothing watched)."""
     try:
         items = []
         if (active and _stop_watch_on(cfg) and market_calendar.is_session(nowdt)
-                and not _past_flat_by(nowdt, cfg.get("session") or {})
-                and _get_broker_adapter().effective_mode()[0] == webull_orders.MODE_PAPER):
+                and not _past_flat_by(nowdt, cfg.get("session") or {})):
+            adapter = _get_broker_adapter()
             rests = (_orb_resting_mode(cfg) in RESTING_STOP_MODES
                      or bool((state.get("orb_resting") or {}).get("live_seen")))
-            for leg in STOP_WATCH_LEGS:
+            for leg in _stop_watch_legs(adapter, cfg, adapter.effective_mode()[0]):
                 if leg == RESTING_LEG and rests:
                     continue
                 items.append(order_speed.watch_item(leg, (state.get("legs") or {}).get(leg)))
@@ -7315,8 +7371,9 @@ def _stop_watch_step(state, cfg, nowdt, log=print):
         if not hits or not _stop_watch_on(cfg):
             return
         adapter = _get_broker_adapter(log=log)
-        mode, why = adapter.effective_mode()
-        if mode != webull_orders.MODE_PAPER:
+        legs = _stop_watch_legs(adapter, cfg, adapter.effective_mode()[0])
+        hits = [h for h in hits if h["leg"] in legs]
+        if not hits:
             return
         if _past_flat_by(nowdt, cfg.get("session") or {}) or _market_closed_for_orders(nowdt):
             return
