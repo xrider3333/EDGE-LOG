@@ -35,7 +35,7 @@ def k(tmp_path, monkeypatch):
         return m
     c.order_v3.place_order.side_effect = place
     c.order_v3.get_order_detail.side_effect = lambda acct, coid, *a: type("R", (), {"json": lambda s: {"orders": [{"client_order_id": coid, "status": "FILLED", "filled_quantity": "1"}]}})()
-    lc._MEM.update(since=None, book_ok=True, unwatched=None, login=None, login_at=0, blind=None, close_only=None, result=None)
+    lc._MEM.update(since=None, book_ok=True, unwatched=None, login=None, login_at=0, blind=None, close_only=None, result=None, late_exit=None)
     x.st = {"legs": {}, "events": []}
     qe._inflight_send.update(future=None)
     return x
@@ -172,3 +172,32 @@ def _r(ts, leg, intent, side, px, fill="same", **kw):
 def test_trades_never_mix(rows, want):
     assert [lc._result(t) for t in lc.real_trades(rows, ("LIVE",))] == want
     assert lc.real_trades(rows, ("PAPER",)) == []
+
+@pytest.mark.parametrize("sec,src,taken", [(2, "ownbar", True), (30, "webull", True), (31, "ownbar", False),
+                                           (42, "yfinance", False), (5, "yfinance", False), (301, "webull", False)])
+def test_a_late_entry_is_not_taken(k, sec, src, taken):
+    ev = {"leg": "ORB", "event": "ENTRY", "ref_time": T0.replace(minute=0).isoformat(), "bar_source": src}
+    now = T0.replace(minute=5) + timedelta(seconds=sec)
+    assert (lc.late_entry([ev], now) is None) is taken
+    assert lc.late_entry([dict(ev, event="EXIT")], now) is None and lc.late_entry([dict(ev, leg="NOISE")], now) is None
+    assert lc.late_entry([dict(ev, ref_time="")], now)
+
+
+def test_a_late_entry_is_blocked_in_the_paper_program_never(k, monkeypatch):
+    monkeypatch.delenv("EDGELOG_QQQ_ROLE")
+    ev = {"leg": "ORB", "event": "ENTRY", "ref_time": T0.replace(minute=0).isoformat(), "bar_source": "yfinance"}
+    assert lc.late_entry([ev], T0.replace(minute=30)) is None
+
+
+@pytest.mark.parametrize("sold", [True, False])
+def test_a_late_exit_says_held_or_closed(k, sold):
+    x = k; x.st["orb_resting"] = {}; mirror(x, "OPEN")
+    assert qe._late_order_alert("ORB", "EXIT", "long", 29.0) is False and lc._MEM["late_exit"] is None
+    qe._late_order_alert("ORB", "EXIT", "long", 307.4)
+    if sold:
+        mirror(x, "CLOSE")
+    note = lambda: lc.watch_note(x.st, {"session": {}}, x.now[0], log=lambda *a: None, clock=lambda: x.now[0].timestamp())
+    note(); assert not any("exit went out" in m for _p, m in x.notes)
+    x.now[0] += timedelta(seconds=11); note(); note()
+    got = [p for p, m in x.notes if "exit went out 307 s" in m]
+    assert got == ["high" if sold else "urgent"], x.notes

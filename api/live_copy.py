@@ -61,6 +61,7 @@ SLOW_BACKOFF_S = 10.0
 RESEND_MIN = 1                               # an entry held back is sent at most a minute later
 BOOK_EVERY_S = 30.0
 UNWATCHED_S = 60.0
+BAR_S, LATE_S, LATE_TELL_S = 300.0, 30.0, 10.0    # an order later than LATE_S after the end of its bar
 LOGIN_EVERY_S = 600.0
 KILL_NOTE_AFTER = 2
 STOP_COLS = ["ts_et", "trade_id", "side", "kind", "level", "print_px", "print_to_decision_s", "shares"]
@@ -548,7 +549,7 @@ class SlowPrice:
 
 # -- in the copy's tick ------------------------------------------------------------------------------
 _MEM = {"since": None, "book_ok": False, "book_at": 0.0, "unwatched": None, "login": None,
-        "blind": None, "close_only": None, "result": None}
+        "blind": None, "close_only": None, "result": None, "late_exit": None}
 
 
 def _in_session(nowdt):
@@ -868,6 +869,7 @@ def _watch_note(state, cfg, nowdt, log, clock):
     from . import qqq_exec as qe
     _blind_note(state, log, clock)
     adapter = qe._get_broker_adapter(log=log)
+    _late_exit_note(state, adapter, log)
     if adapter.effective_mode()[0] != "LIVE":
         if at_stake(adapter):
             log(f"[live-copy] armed or holding, but no orders go out: {adapter.effective_mode()[1]}")
@@ -1038,6 +1040,51 @@ def kill_wait(state, adapter, mode, kb, log=print):
         _tell(state, "kill_waits", "KILL waits, Webull has not answered an order; close QQQ in the "
                                    "Webull app", "urgent", log)
     return why
+
+
+def late_entry(events, nowdt, log=print):
+    """None, or why this pass's ORB entry is not taken: its bar ended more than LATE_S ago (Webull's price
+    bars failed and the reserve source came in, 14 December 2026: 42 s), or the bar is not Webull's.
+    An unreadable time counts as late. Never touches an exit."""
+    if not is_copy():
+        return None
+    from datetime import datetime
+    for e in events or []:
+        if e.get("leg") != LEG or e.get("event") != "ENTRY":
+            continue
+        try:
+            late = (nowdt - datetime.fromisoformat(str(e.get("ref_time")))).total_seconds() - BAR_S
+        except (TypeError, ValueError):
+            return "the time of its signal cannot be read"
+        if late > LATE_S:
+            return f"its signal came {late:.0f} s after the end of the bar"
+        if str(e.get("bar_source") or "").lower() in ("yfinance", "yahoo"):
+            return "its price bar is not from Webull"
+    return None
+
+
+def late_exit(leg, action, after_close_s):
+    """The book closed the ORB trade on a signal more than LATE_S after its bar: told by watch_note a few
+    seconds later, when it is known whether the share is gone. The sale itself never waits."""
+    try:
+        if leg == LEG and action == "EXIT" and float(after_close_s) > LATE_S:
+            _MEM["late_exit"] = {"s": float(after_close_s), "at": time.time()}
+    except (TypeError, ValueError):
+        pass
+    return False
+
+
+def _late_exit_note(state, adapter, log):
+    m = _MEM.get("late_exit")
+    if not m or time.time() - m["at"] < LATE_TELL_S:
+        return
+    _MEM["late_exit"] = None
+    held = (bool(adapter._held_legs(adapter._state) or adapter._unanswered_orders(adapter._state))
+            if adapter.effective_mode()[0] == "LIVE" else LEG in (state.get("legs") or {}))
+    why = "the signal came a whole bar late" if m["s"] >= BAR_S - LATE_S else "its price bar came late"
+    _tell(state, "late_exit", f"the {LEG} exit went out {m['s']:.0f} s after the end of its bar ({why}); "
+          + ("the share is STILL HELD, look at QQQ in the Webull app" if held else "the share is closed"),
+          "urgent" if held else "high", log)
 
 
 def entry_lost(state, events, why, log=print):

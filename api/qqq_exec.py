@@ -1881,6 +1881,8 @@ _late_alerted = set()
 
 
 def _late_order_alert(leg, action, side, after_close_s, log=print):
+    if live_copy.is_copy():
+        return live_copy.late_exit(leg, action, after_close_s)
     try:
         if after_close_s is None or after_close_s == "" or float(after_close_s) <= LATE_ORDER_ALERT_S:
             return False
@@ -18665,6 +18667,8 @@ def tick(*, fills_path=DEFAULT_FILLS, now=None, quote_fn=default_webull_quote,
         if src_mode == "engine":
             _stop_watch_step(state, cfg, nowdt, log=log)
             events = _consume_engine_signals(state, cfg, nowdt, log=log)
+            copy_block = copy_block or live_copy.late_entry(events, nowdt, log=log)      # None in the paper program
+            entries_blocked = entries_blocked or bool(copy_block)
             if copy_block:
                 live_copy.entry_lost(state, events, copy_block, log=log)
             if events:

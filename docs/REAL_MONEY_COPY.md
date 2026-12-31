@@ -38,6 +38,8 @@ $25 a day (closed trades and the open one), $40 a week and $60 in total (closed 
 
 **A sale without a known price** (KILL without an answer, sold by hand in the app): no new trade, one phone note. Write the price from the Webull app into `qqq_live/SALE_PRICE` (one number, or `NONE` when that trade never happened); the program notes it, counts it and trades again.
 
+**Late signals.** An ORB entry more than 30 s after the end of its bar, or on a bar that is not Webull's, is not taken (one note). An exit is sent at once, however late; more than 30 s gives a note with the reason and "still held" or "closed". The stop and the target do not wait for a bar: the live stop watch sells on the first trade price that touches them. That also covers 11 November 2026, when the signal program saw an ORB exit a bar late because the bar's close was exactly the stop price (691.11).
+
 ## Off switch
 Delete `qqq_live/ARM_LIVE`: no new trade, a held share is still sold. `qqq_live/KILL`: sell now. The paper program's own KILL file does not reach the copy.
 
