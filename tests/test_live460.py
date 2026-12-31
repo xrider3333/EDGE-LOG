@@ -29,7 +29,7 @@ def _cfg(on, **live):
 
 
 @pytest.fixture
-def live(tmp_path, monkeypatch):
+def live(tmp_path, monkeypatch, request):
     """ORB long 3 shares held with real money, stop 498.00, and an empty watch."""
     cfg = _live_cfg(tmp_path)
     adapter, client = _wire(tmp_path, monkeypatch, cfg)
@@ -40,6 +40,9 @@ def live(tmp_path, monkeypatch):
         "day": qe._now_et().strftime("%Y-%m-%d")}}
     _send(state, "OPEN", TID)
     assert client.order_v3.place_order.call_count == 1
+    if getattr(request, "param", "filled") == "filled":
+        for coid, part in list(adapter._parts().items()):
+            adapter.apply_order_outcome(coid, "FILLED", part["qty"])
     state["legs"][LEG] = {"leg": LEG, "trade_id": TID, "side": "long", "shares_total": 3,
                           "shares_remaining": 3, "entry_ts": "x", "entry_px": 500.0,
                           "entry_stop_px": 498.0, "entry_ref_time": BAR.isoformat()}
@@ -123,6 +126,28 @@ def _answer(live, status, filled):
             "total_quantity": "3", "filled_price": "498.0" if filled else None, "symbol": "QQQ"}]}
         return r
     live.client.order_v3.get_order_detail.side_effect = detail
+
+
+@pytest.mark.parametrize("live", ["accepted only"], indirect=True)
+@pytest.mark.parametrize("answer", ["REJECTED", "FILLED"])
+def test_an_entry_without_a_final_answer_is_never_sold(live, monkeypatch, answer):
+    """S7, 2026-12-31: entry accepted, the stop touched, then the entry REJECTED: 3 shares never
+    bought were sold."""
+    clock = [T]
+    monkeypatch.setattr(live.watch, "_clock", lambda: clock[0])
+    c = _cfg(True)
+    live.arm(c)
+    assert live.touch() == [LEG]
+    live.step(c)
+    assert live.orders() == 1 and "broker_closed" not in live.state["legs"][LEG]
+    _answer(live, answer, 3 if answer == "FILLED" else 0)
+    _pump(live)
+    clock[0] = T + order_speed.COOLDOWN_S + 1
+    live.arm(c)
+    assert live.watch.on_print(497.98, clock[0], 497.97, 497.99, clock[0]) == [LEG]
+    live.step(c)
+    assert live.orders() == (2 if answer == "FILLED" else 1)
+    assert _held(live.path).get(LEG) == 0
 
 
 def _pump(live, n=1, back=9):

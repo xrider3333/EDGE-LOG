@@ -6933,17 +6933,19 @@ def _resting_broker_qty(adapter, leg):
         return None
 
 
-def _resting_entry_confirmed(adapter, lot):
+def _resting_entry_confirmed(adapter, lot, leg=None):
     """(True, None) once ORB's OPEN is confirmed at Webull -- every order part of it
     settled (FILLED, or dead after a partial fill: the filled shares rest) -- else
-    (False, why). A book-only lot (no part at all) never is."""
+    (False, why). A book-only lot (no part at all) never is. `leg`: another leg's lot (the stop
+    watch with real money); None = ORB."""
+    leg = leg or RESTING_LEG
     tid = (lot or {}).get("trade_id")
     if not tid:
         return False, "the ORB trade has no trade id"
     prefix = webull_orders._sanitize_client_order_id(
-        _broker_signal_id(RESTING_LEG, None, "OPEN", trade_id=tid))
+        _broker_signal_id(leg, None, "OPEN", trade_id=tid))
     fn = getattr(adapter, "order_parts", None)
-    parts = fn(leg=RESTING_LEG, intent="OPEN") if callable(fn) else []
+    parts = fn(leg=leg, intent="OPEN") if callable(fn) else []
     # a part refused outright (4xx: booked 0, nothing pending) never reached Webull's book
     parts = [p for p in (parts if isinstance(parts, list) else [])
              if not p.get("resting") and str(p.get("client_order_id") or "").startswith(prefix)
@@ -7378,7 +7380,8 @@ def _stop_watch_step(state, cfg, nowdt, log=print):
         for h in hits:
             if h["leg"] == stop_trial.LEG:       # the paper test share, see api/stop_trial.py
                 stop_trial.on_hit(state, h, log=log)
-        legs = _stop_watch_legs(adapter, cfg, adapter.effective_mode()[0])
+        mode = adapter.effective_mode()[0]
+        legs = _stop_watch_legs(adapter, cfg, mode)
         hits = [h for h in hits if h["leg"] in legs]
         if not hits:
             return
@@ -7390,6 +7393,16 @@ def _stop_watch_step(state, cfg, nowdt, log=print):
             lot = (state.get("legs") or {}).get(h["leg"])
             if not lot or lot.get("trade_id") != h["trade_id"] or lot.get("broker_closed"):
                 continue
+            if mode == webull_orders.MODE_LIVE:
+                # REAL MONEY (S7, board 460): the books count an entry when Webull ACCEPTS it. Until
+                # Webull says FILLED it can still be rejected, and a sell now would sell shares
+                # never bought. The next print at the stop after COOLDOWN_S asks again.
+                sure, why = _resting_entry_confirmed(adapter, lot, leg=h["leg"])
+                if not sure:
+                    log(f"[qqq-exec] STOP WATCH {h['leg']}: {h['kind']} {h['level']:.2f} touched "
+                        f"at {h['px']:.2f}, nothing sent yet -- its entry has no final answer from "
+                        f"Webull ({why})")
+                    continue
             held = _resting_broker_qty(adapter, h["leg"])
             long_ = lot.get("side") == "long"
             qty = int(round(abs(held))) if held and (held > 0) == long_ else 0
