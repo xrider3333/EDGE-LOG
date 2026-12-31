@@ -398,7 +398,6 @@ VIEWPORTS = {'laptop': [1366, 768], 'phone': [375, 812], 'phone390': [390, 844]}
 CASES = [['%s/%s' % (vp, th), {'vp': vp, 'theme': th}] for vp in ('laptop', 'phone') for th in ('dark', 'mono')]
 LEDGER_RANGES = ['TODAY', '1W', '1M', '3M', 'YTD', 'ALL']
 WANT_LINES = ['ORB #314', 'ENGU-Q #335', 'NOISE #304 + #382']   # the NOISE leg changed its run in the sample trades: its line names both (12-31)
-WANT_LINES_SLIM = ['ORB #314', 'ENGU-Q #335', 'NOISE #382 +1']   # the same names in a narrow bar (the hover has both runs)
 WANT_LIVE = ['ORB', 'NOISE']   # the legs that trade on Webull: ENGU-Q is a no-order tracker since 2026-10-09 (owner decision, MANAGER #113)
 RETIRED_KEY = 'ENGUQ'          # the page's retired leg (QE_LEGS_RETIRED); a case that empties the list (window.__qbRetiredLegs = []) has none
 RETIRED_SINCE = '2026-09-28'   # the day the fixture's ENGU-Q went flat, which the Retired fold names
@@ -492,7 +491,7 @@ DIP_WANT = {
     'stop': '$23.80 of $400.00 daily stop used',
     'rail': DIP_RAIL_OK, 'row_rail': None,
     'trades': ['DIP #424 \u00b7 GAPDN', 'DIP #424 \u00b7 STREAK', 'DIP #424 \u00b7 PB'],   # STREAK: the longest mechanism, kept whole on a phone
-    'chip': 'DIP #424', 'lines': ['ORB #314', 'ENGU-Q #335', 'NOISE #382', 'DIP #424'],
+    'chip': 'DIP #424', 'lines': ['ORB #314', 'ENGU-Q #335', 'NOISE #304 + #382', 'DIP #424'],
     'detail': ['42 sh in 7 lots @ avg $746.90', 'gap -$67.62'],
 }
 
@@ -3332,10 +3331,13 @@ var BKL=__BKL__, CASES=__CASES__, VP=__VP__, FIX=__FIX__, NOW=__NOW__, VARS=__VA
       var kind=null,books=[],wdot=b.querySelector('.lg-row-name .lg-warn-dot'),wdotT=wdot?(wdot.getAttribute('title')||''):null;
       if(b.querySelector('.lg-row-name .lg-venue'))kind='live';   // board 388: a row that trades here has its blue dot and no word
       var calc=!!(cn&&cn.querySelector('[data-lgcalcname]'));if(cn)cn.querySelectorAll('[data-lgcalcname]').forEach(function(e){e.parentNode.removeChild(e);});   // 'calc': read apart, judged in _judge_list
+      var posT=cn?[].map.call(cn.querySelectorAll('.lg-pos'),function(e){return (e.textContent||'').trim();}).join(' '):'';   // the side badge stands before the grey words (12-31): put back in front of them below
       if(cn)cn.querySelectorAll('.lg-warn-dot,.lg-venue,[data-lgbehind],.lg-pos').forEach(function(e){e.parentNode.removeChild(e);});
       if(tag){var kd=tag.querySelector('[data-lgkind]');kind=kd?kd.getAttribute('data-lgkind'):kind;if(kd)kd.parentNode.removeChild(kd);
         tag.querySelectorAll('[data-bkabtag]').forEach(function(e){books.push(e.getAttribute('data-bkabtag'));e.parentNode.removeChild(e);});
+        tag.querySelectorAll('.lg-mw').forEach(function(e){if((e.textContent||'').trim()==='night')e.parentNode.removeChild(e);});   // 'night': also trades outside the day session, no part of the tag judged here
         tg=(tag.textContent||'').replace(/\\s+/g,' ').trim()||null;tag.parentNode.removeChild(tag);}
+      if(posT)tg=posT+(tg?' '+tg:'');
       var v=b.querySelector('.lg-row-val'),vc=v?v.cloneNode(true):null,sm=vc?vc.querySelector('small:not(.lg-row-v3)'):null,sm0=v?v.querySelector('small'):null,v2=null;
       // board 363: an amount from $1,000 up is printed short ('+$26.9k'); data-lgk = the same figure as it was printed before
       if(vc)vc.querySelectorAll('[data-lgk]').forEach(function(e){e.textContent=e.getAttribute('data-lgk');});
@@ -3416,7 +3418,11 @@ var BKL=__BKL__, CASES=__CASES__, VP=__VP__, FIX=__FIX__, NOW=__NOW__, VARS=__VA
     if(g0){var shr=g0.rows.filter(function(x){return x.kind==='shadow';});g0.rows=g0.rows.filter(function(x){return x.kind!=='shadow';});
       if(shr.length)gs.splice(gs.indexOf(g0)+1,0,{key:'shadow',head:null,fold:false,expanded:null,note:null,rows:shr});}
     var she=lst.querySelector('[data-qbsherr]');
-    return {rawGroups:rawGroups,shErr:she?(she.textContent||'').trim():null,onoff:lst.querySelectorAll('[data-lgonoff]').length,chipline:!!lst.querySelector('[data-bkash="qb"].bka-chipline .bka-chip'),
+    // board 456: a line that changed its run is two rows; the older run's row (NOISE #304) has no key of its own among the live rows
+    var oldRuns=[].map.call(lst.querySelectorAll('[data-lgbkarow^="~old:"]'),function(e){var v=e.querySelector('.lg-row-val'),c=v?v.cloneNode(true):null,n=e.querySelector('.lg-row-name'),m=n?/^\\s*(\\S+ #\\d+)/.exec(n.textContent||''):null;
+      if(c){c.querySelectorAll('[data-lgk]').forEach(function(x){x.textContent=x.getAttribute('data-lgk');});c.querySelectorAll('small').forEach(function(x){x.parentNode.removeChild(x);});}
+      return {name:m?m[1]:(n?n.textContent.trim():null),value:c?(c.textContent||'').replace(/\\s+/g,' ').trim():null};});
+    return {oldRuns:oldRuns,rawGroups:rawGroups,shErr:she?(she.textContent||'').trim():null,onoff:lst.querySelectorAll('[data-lgonoff]').length,chipline:!!lst.querySelector('[data-bkash="qb"].bka-chipline .bka-chip'),
       title:hs[0]?(hs[0].textContent||'').trim():null,count:hd&&hd.querySelector('span.n')?(hd.querySelector('span.n').textContent||'').replace(/\\s+/g,' ').trim():null,sync:!!(hd&&hd.querySelector('[data-lgsync]')),
       bk:bh?{text:(bh.textContent||'').replace(/\\s+/g,' ').trim(),key:bh.getAttribute('data-qbbookkey'),est:!!bh.querySelector('[data-qbbookest]'),
         was:!!bh.querySelector('[data-qbbookwas] s'),none:!!bh.querySelector('[data-qbbooknone]'),sw:bh.scrollWidth,cw:bh.clientWidth}:null,
@@ -4140,7 +4146,7 @@ __S11JS__
                 o.chipsAbove=!!(ch0&&rw0&&(ch0.compareDocumentPosition(rw0)&4));o.inRail=!!d.querySelector('.qbx-side [data-bkash="qb"]')&&!!d.querySelector('.qbx-side [data-lgbkarow]');
                 // board 363: the chips of the books that hold a strategy stand in its row's expansion; board 388: a strategy that trades here has the blue dot, no word
                 var _tg=function(e,k){var b=d.querySelector(_BL+' [data-lgrowmorebody="'+k+'"]');return [].map.call([].slice.call(e.querySelectorAll('[data-bkabtag]')).concat(b?[].slice.call(b.querySelectorAll('[data-bkabtag]')):[]),function(x){return x.getAttribute('data-bkabtag');});};
-                o.legs=[].map.call(d.querySelectorAll(_BL+' [data-lgbkarow]'),function(e){var id=String(e.getAttribute('data-lgbkarow')).replace(/^bka:/,''),sw=e.querySelector('.lg-sw:not(.lg-sw-ph)'),kd=e.querySelector('[data-lgkind]'),g=e.closest('[data-lggroup]'),
+                o.legs=[].map.call(d.querySelectorAll(_BL+' [data-lgbkarow]:not([data-lgbkarow^="~old:"])'),function(e){var id=String(e.getAttribute('data-lgbkarow')).replace(/^bka:/,''),sw=e.querySelector('.lg-sw:not(.lg-sw-ph)'),kd=e.querySelector('[data-lgkind]'),g=e.closest('[data-lggroup]'),
                     b=[].filter.call(d.querySelectorAll(_BL+' [data-lgrowmorebody]'),function(x){return x.getAttribute('data-lgrowmorebody')==='bka:'+id;})[0],n=b?b.querySelector('.lg-x-nil'):null,ds=b?b.querySelector('.lg-x-desc'):null,i=e.querySelector('.lg-row-name i'),v=e.querySelector('.lg-row-val');
                   return {id:id,kind:kd?kd.getAttribute('data-lgkind'):null,grp:g?g.getAttribute('data-lggroup'):null,sw:sw?(sw.hasAttribute('data-bkasw')?'bkasw':(sw.hasAttribute('data-lgsw')?'lgsw':'?')):null,on:sw?sw.getAttribute('aria-checked'):null,
                     off:e.classList.contains('off'),val:v?v.textContent.trim():null,tags:_tg(e,'bka:'+id),dot:i?CS(i).backgroundColor:null,
@@ -4177,7 +4183,7 @@ __S11JS__
                 bw._bookLegs.books['525_hybrid']={row:'525 hybrid',legs:[{id:'DISC525_hybrid',name:'DISC525_hybrid',run:'#525',instrument:'stock'}]};
                 bw.renderApp();await wt3();var ms=bs();BK.ml={lists:ms.lists,grps:ms.grps,rows:ms.legs.filter(function(x){return /_(keel|gate|hybrid)$/.test(x.id);})};
                 bw._bkaOn_qb=[];LSb.removeItem('el_bka_on_qb');
-                if(bsw('NOISE382_keel')){bsw('NOISE382_keel').click();await wt3();BK.ml.stored=LSb.getItem('el_bka_on_qb');}
+                if(bsw('DISC525_hybrid')){bsw('DISC525_hybrid').click();await wt3();BK.ml.stored=LSb.getItem('el_bka_on_qb');}
                 bw._bookLegs=Bq;}catch(e){BK.ml={err:String(e)};}
               bw._bkaOn_qb=[];bw._bkaOpen_qb=null;LSb.removeItem('el_bka_on_qb');LSb.removeItem('el_bka_open_qb');LSb.removeItem('el_bka_panel_qb');
               if(vwb0==null)LSb.removeItem('el_lgv_view_qb');else LSb.setItem('el_lgv_view_qb',vwb0);
@@ -6135,6 +6141,12 @@ PARAMS_NOTE = '· set'
 SETW_RE = re.compile(r'(#\d+)(?:(?:\.\d+| defaults)?(?: (?:raw|keel|fixed|hybrid|tilt|comp))|(?:\.\d+| defaults))(?=$|[^\w.])')
 
 
+def _lines_ok(lines, want):
+    """The chart's line names, without set number and model word, in full or as a narrow bar writes a line that holds two runs ('NOISE #382 +1')."""
+    got = [re.sub(r' (?:raw|keel)$', '', _plain(x)) for x in lines or []]
+    return got in (want, [re.sub(r'#\d+ \+ (#\d+)', r'\1 +1', x) for x in want])
+
+
 def _plain(name):
     return SETW_RE.sub(r'\1', name) if isinstance(name, str) else name
 
@@ -6434,8 +6446,17 @@ def expected_leg_figs(trades, cutoff=None, doc=None):
     rows = _range_rows(trades, cutoff)
     out = {}
     for key, nm in LEG_KEYS:
-        out[nm] = _row_figs([qe_pnl_of(t) for t in rows if t.get('leg') == key])
+        out[nm] = _row_figs([qe_pnl_of(t) for t in rows if t.get('leg') == key and (key != 'NOISE' or expected_leg_name(t) == nm)])   # board 456: each run its own row
     return out
+
+
+def expected_old_runs(trades, cutoff=None):
+    """[(name, value)]: the rows of the runs a live line traded before its present one (NOISE #304), each with its own trades in the range."""
+    by = {}
+    for t in _range_rows(trades, cutoff):
+        if t.get('leg') == 'NOISE' and expected_leg_name(t) != dict(LEG_KEYS)['NOISE']:
+            by.setdefault(expected_leg_name(t), []).append(qe_pnl_of(t))
+    return [(k, _row_figs(v)['value']) for k, v in sorted(by.items())]
 
 
 def expected_other_figs(trades, cutoff=None):
@@ -6892,6 +6913,9 @@ def _judge_list(tag, lg, vp, theme, doc, cutoff, range_key, retired_open, shadow
             fails.append("%s: list row ORB #314's leg line reads %r, want the book table's $40.0k/yr" % (tag, bl))
         if ret and x.get('key') == 'NOISE' and '$' in bl:
             fails.append("%s: list row NOISE #382's leg line reads %r - the book table has no $/yr for it" % (tag, bl))
+    old_rows, want_old = sorted((x.get('name'), x.get('value')) for x in lg.get('oldRuns') or []), expected_old_runs(trades, cutoff)
+    if old_rows != want_old:
+        fails.append('%s: the rows of earlier runs are %r, the fixture says %r (board 456: one row per run, each with its own trades)' % (tag, old_rows, want_old))
     names = [x['name'] for x in bk.get('rows') or []]
     if names != want_names:
         fails.append('%s: the BOOK rows are %r, want %r (family + run number, from the leg definitions%s)'
@@ -7057,7 +7081,7 @@ def _judge_list(tag, lg, vp, theme, doc, cutoff, range_key, retired_open, shadow
             if v is None:
                 v = x.get('value')       # a board drawn without the expander's facts
             return 0.0 if v in ('—', '--', None) else _money_val(v)
-        counted = [_realized(x) for g in (bk, rt) if g for x in g.get('rows') or []]
+        counted = [_realized(x) for g in (bk, rt) if g for x in g.get('rows') or []] + [_realized(x) for x in lg.get('oldRuns') or []]
         # closed in the range (the open part reads under the headline, and in full in the expander)
         want_tot = round(sum(qe_pnl_of(t) for t in _range_rows(trades, cutoff)), 2)
         if None not in counted and abs(sum(counted) - want_tot) > 0.011:
@@ -9348,7 +9372,7 @@ def _judge(data, fixture):
             elif 'NOISE' not in (r.get('markText') or '') or '#382' not in (r.get('markText') or ''):
                 fails.append('%s: the run-change marker reads %r (needs family + run, e.g. NOISE #304 -> #382)'
                              % (nm, r.get('markText')))
-            if [_plain(x) for x in (r.get('lines') or [])] not in (WANT_LINES, WANT_LINES_SLIM):
+            if not _lines_ok(r.get('lines'), WANT_LINES):
                 fails.append('%s: the chart legend lines are %r, not %r' % (nm, r.get('lines'), WANT_LINES))
             elif (r.get('lineIconW') or 0) > 24:
                 fails.append('%s: the legend line icons are %spx wide (the legend wraps; want 16px)'
@@ -9388,7 +9412,7 @@ def _judge(data, fixture):
                              % (nm, dict(sorted(got.items())), dict(sorted(want.items()))))
         dashes = r.get('lineDashes') or []
         # board 183 (owner 11-25): every strategy line on the paper ledgers is solid, under MONO too
-        if r.get('lines') in (WANT_LINES, WANT_LINES_SLIM) and (len(dashes) != len(WANT_LINES) or set(dashes) != {'none'}):
+        if _lines_ok(r.get('lines'), WANT_LINES) and (len(dashes) != len(WANT_LINES) or set(dashes) != {'none'}):
             fails.append('%s: the strategy lines are not all solid (%r)' % (nm, dashes))
         if cfg['vp'] == 'phone' and (r.get('scrollW') or 0) > (r.get('clientW') or 0) + 1:
             fails.append('%s: the page scrolls sideways on a phone (scrollWidth %s > clientWidth %s; sticking out: %s)'
@@ -9523,12 +9547,12 @@ def _judge(data, fixture):
             else:
                 if _ml.get('lists') != 1 or [g[0] for g in _ml.get('grps') or []] != grp:
                     fails.append('one strategy list: %r lists, groups %r, want one list with %r' % (_ml.get('lists'), _ml.get('grps'), grp))
-                if sorted(x.get('id') for x in _ml.get('rows') or []) != ['DISC525_hybrid', 'NOISE382_keel']:
-                    fails.append('one strategy list: ML legs listed %r, want DISC525_hybrid and NOISE382_keel once each' % ([x.get('id') for x in _ml.get('rows') or []],))
+                if sorted(x.get('id') for x in _ml.get('rows') or []) != ['DISC525_hybrid']:   # NOISE382_keel is the calculation of the live NOISE line, which has its own row (BKA_WB_REAL)
+                    fails.append('one strategy list: ML legs listed %r, want DISC525_hybrid once and no second row for the live NOISE line' % ([x.get('id') for x in _ml.get('rows') or []],))
                 for x in _ml.get('rows') or []:
                     if x.get('grp') != 'book' or x.get('kind') is not None or x.get('tags') != [] or x.get('sw') != 'bkasw':
                         fails.append("one strategy list: the ML leg %s is not a plain row of the list (no word tag) with its own switch: %r" % (x.get('id'), x))
-                if '"NOISE382_keel"' not in str(_ml.get('stored') or ''):
+                if '"DISC525_hybrid"' not in str(_ml.get('stored') or ''):
                     fails.append('one strategy list: the ML row switch did not write el_bka_on_qb (%r)' % (_ml.get('stored'),))
             gone = bka.get('gone') or {}
             if gone.get('panel') != 0 or gone.get('view') != 0:
@@ -10021,7 +10045,7 @@ def _dip_problems(tag, r, ex, fails):
         dc = r.get('dipChip') or {}
         if sorted(dc.get('legs') or []) != sorted(want['trades']):
             fails.append('%s: the DIP chip leaves %r in the list, want exactly %r' % (tag, dc.get('legs') if 'legs' in dc else dc, sorted(want['trades'])))
-    if not ex.get('vp', 'laptop').startswith('phone') and [_plain(x) for x in (r.get('lines') or [])] != want['lines']:
+    if not ex.get('vp', 'laptop').startswith('phone') and not _lines_ok(r.get('lines'), want['lines']):
         fails.append("%s: the chart legend lines are %r, want %r (DIP #424's lots on ONE line)" % (tag, r.get('lines'), want['lines']))
     if ex.get('open_leg') == 'DIP' and not ex.get('vp', 'laptop').startswith('phone'):
         for s in want['detail']:

@@ -1209,7 +1209,7 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
         var at=[].map.call(e.attributes,function(a){return a.name;}).filter(function(n){return n!=='class';}).sort().join(',');
         return e.tagName.toLowerCase()+'.'+cl+'|'+at;}).join('\\n');
       // the lines themselves, so a tree mismatch can SAY which element differs instead of printing two hashes
-      o.dig={css:s11digest(css),cssLen:css.length,tree:s11digest(tree),treeN:bd.querySelectorAll('*').length,lines:tree.split('\\n'),
+      o.dig={css:s11digest(css),cssLen:css.length,tree:s11digest(tree),treeN:bd.querySelectorAll('*').length,fit:['.lg-cal-panel','[data-p2sec="chart"]','[data-p2sec="chart"] .lgc-bar','[data-p2sec="chart"] .lgc-key'].map(function(q){var e=bd.querySelector(q);return e?Math.round(e.getBoundingClientRect().height*10)/10:null;}),lines:tree.split('\\n'),
         folds:bd.querySelectorAll('[data-p2fold],[data-p2sec],.p2own,.p2fold-hd').length};
     }
     return o;
@@ -4955,8 +4955,8 @@ def _judge_s11(cases, fixture, data, fails):
             a_, b_ = pd_.get('lines') or [], o.get('lines') or []
             where = next((i for i in range(max(len(a_), len(b_)))
                           if (a_[i] if i < len(a_) else None) != (b_[i] if i < len(b_) else None)), None)
-            fails.append('flag-paper2: the markup tree behind ?oldboards=1 is not the plain page tree (digest %s, %d elements; plain %s, %d elements)%s'
-                         % (o.get('tree'), o.get('treeN'), pd_.get('tree'), pd_.get('treeN'),
+            fails.append('flag-paper2: the markup tree behind ?oldboards=1 is not the plain page tree (digest %s, %d elements; plain %s, %d elements; heights of calendar, chart, bar, line list: flag %r, plain %r)%s'
+                         % (o.get('tree'), o.get('treeN'), pd_.get('tree'), pd_.get('treeN'), o.get('fit'), pd_.get('fit'),
                             '' if where is None else ('; first difference at element %d: plain %r, flag %r (the element before it: %r)'
                                                       % (where, a_[where] if where < len(a_) else None,
                                                          b_[where] if where < len(b_) else None,
