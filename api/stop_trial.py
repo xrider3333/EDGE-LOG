@@ -54,6 +54,11 @@ def wanted(out_dir, day):
         return False
 
 
+def _bar_pos(nowdt):
+    """Seconds since the last 5-minute close, on the tick's own New York clock."""
+    return nowdt.minute % 5 * 60 + nowdt.second
+
+
 def _t(state, day):
     t = state.get("stop_trial")
     if not isinstance(t, dict) or (t.get("day") != day and not t.get("lot")):
@@ -151,12 +156,17 @@ def _close(state, t, adapter, why, log, hit=None):
 
 
 def watch_item(state):
-    """The open test share's level for StopWatch.arm, or None."""
-    lot = (state.get("stop_trial") or {}).get("lot") or {}
-    if lot.get("phase") != "open":
+    """The open test share's level for StopWatch.arm, or None. Never raises: a fault here must
+    not take the strategies' stops off the watch."""
+    try:
+        lot = (state.get("stop_trial") or {}).get("lot") or {}
+        if lot.get("phase") != "open":
+            return None
+        return {"leg": LEG, "trade_id": lot["id"], "long": lot["side"] == "long",
+                "stop": float(lot["stop_px"]), "target": None,
+                "from_epoch": float(lot["from_epoch"])}
+    except Exception:
         return None
-    return {"leg": LEG, "trade_id": lot["id"], "long": lot["side"] == "long",
-            "stop": lot["stop_px"], "target": None, "from_epoch": lot["from_epoch"]}
 
 
 def on_hit(state, hit, log=print):
@@ -176,7 +186,7 @@ def _manage(state, t, adapter, nowdt, go, log):
     qe = _qe()
     lot = t["lot"]
     wall = time.time()
-    late = (not go or wall % 300 >= OUT_BY_S or wall - lot["opened_at"] >= OUT_BY_S
+    late = (not go or _bar_pos(nowdt) >= OUT_BY_S or wall - lot["opened_at"] >= OUT_BY_S
             or nowdt.strftime("%H:%M") >= END_AT)
     if lot["phase"] == "opening":
         out = {}
@@ -287,7 +297,7 @@ def step(state, cfg, nowdt, kill=False, quiet=False, log=print):
                 _finish(state, t, adapter, log)
             return
         if (kill or not go or not todo or not START_AT <= hhmm < LAST_START
-                or not OPEN_FROM_S <= time.time() % 300 <= OPEN_TO_S or not qe._stop_watch_on(cfg)):
+                or not OPEN_FROM_S <= _bar_pos(nowdt) <= OPEN_TO_S or not qe._stop_watch_on(cfg)):
             return
         why = _clear(state, adapter)
         if why:

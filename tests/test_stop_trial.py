@@ -216,3 +216,11 @@ def test_the_start_file_is_not_read_as_wanted_when_broken(tmp_path):
     (tmp_path / "STOP_TRIAL").write_bytes(b"\xff\xfe\x00")
     assert ST.wanted(str(tmp_path), ds(DAY)) is False
     assert ST.wanted(str(tmp_path / "none"), ds(DAY)) is False
+
+
+def test_a_broken_test_share_never_takes_a_strategy_off_the_watch(e):
+    C._stopped(e)
+    for bad in ({"phase": "open"}, "x", {"phase": "open", "id": "i", "side": "long", "stop_px": None}):
+        e.state["stop_trial"] = {"day": ds(DAY), "lot": bad}
+        qe._stop_watch_arm(e.state, e.cfg, at(DAY, 10, 51, 0), True)
+        assert set(qe._STOP_WATCH.armed()) == {leg for _x, leg in C.NOISES}
