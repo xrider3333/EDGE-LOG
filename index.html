@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='102.34';
+const VERSION='102.35';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -2442,7 +2442,8 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
 .qbx-opensec .lg-tl-dayhd{font-size:9px;letter-spacing:.4px;padding:4px 2px;border-bottom:1px solid color-mix(in srgb,var(--border) 55%,transparent)}
 .qbx-opensec .lg-tl-daylbl{font-weight:500;color:var(--text4)}
 .qbx-opensec .lg-tl-daymeta{font-weight:400;color:var(--text5)}
-.qbx-openrow{padding:4px 2px;min-height:0}
+.qbx-openrow{padding:4px 2px;min-height:0;position:relative}
+.qbx-oplat{font-size:10px;font-variant-numeric:tabular-nums;white-space:nowrap}.qbx-oplat.col{position:absolute;top:50%;transform:translateY(-50%)}
 .qbx-openrow .lg-c-sym{font-size:11px;font-weight:400;line-height:1.3}
 .qbx-openrow .lg-c-sym small,.qbx-openrow .lg-c-time small{display:inline;margin-left:4px;font-size:9px}
 .qbx-openrow .lg-c-time,.qbx-openrow .lg-c-size,.qbx-openrow .lg-c-side,.qbx-openrow .lg-c-pts,.qbx-openrow .lg-c-strat{font-size:10px;font-weight:400}
@@ -3264,6 +3265,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_545_K12":{"cell":1,"grid":270,"how":"champion","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_555_K12":{"cell":1,"grid":27,"how":"champion","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+  {v:'102.60',date:'2026-12-31',notes:['LEDGER > WEBULL PAPER: open positions show their entry delay under LAT, and trades closed today show theirs at once, not only the next day.']},
   {v:'102.60',date:'2026-12-31',notes:['LEDGER > REAL: the trade table takes the whole width when it does not fit beside the account list, so nothing has to be scrolled sideways.']},
   {v:'102.63',date:'2026-12-31',notes:['EXPLORE: #497 and #500 AV1 show their corrected whole period; the mark "whole period: old count" is gone.']},
   {v:'102.62',date:'2026-12-31',notes:['EXPLORE: #442, #489 and #549 AV1 show their new DD % for the whole period; the note "order rule looks ahead" is gone from #442 #489 #491 #548 #549 #557 #560, whose records follow the live rule now.']},
@@ -12488,8 +12490,30 @@ function lgLatSide(x,none,dip){
 function lgLatOf(t){
   const id=t&&t.trade_id?String(t.trade_id):'',H=window._lgOt,r=H&&id?H.trades[id]:null;
   const none=!id?'an old trade without a trade id, so no order can be matched to it':(!H?'the order times are not loaded yet':'no order time is stored for this trade'+(H.as_of&&t.exit_ts&&String(t.exit_ts).slice(0,10)>=String(H.as_of).slice(0,10)?' yet, the stored times end on '+_lgDateLbl(String(H.as_of).slice(0,10),true):''));
-  const dip=/^DIP/.test(String((t&&t.leg)||''));return {en:lgLatSide(r&&r.en,none,dip),ex:lgLatSide(r&&r.ex,none,dip)};
+  const dip=/^DIP/.test(String((t&&t.leg)||''));
+  const side=(x,act,ts)=>x?lgLatSide(x,none,dip):(lgLatToday(t,act,ts,dip)||lgLatSide(null,none,dip));
+  return {en:side(r&&r.en,'ENTER',t&&t.entry_ts),ex:side(r&&r.ex,'EXIT',t&&t.exit_ts)};
 }
+// board 467 (owner 12-31 'need latency'): today's orders are in the box's own doc (today.orders: after_close_s = seconds from the close of the signal
+// bar to our order leaving) until the nightly order times hold them. Matched by leg + action + second, never by place in the list. null = no such order
+function lgLatToday(t,act,ts,dip){
+  const O=((window._qqqExec||{}).today||{}).orders,k=String(ts||'').replace('T',' ').slice(0,19);if(!t||!t.leg||!Array.isArray(O)||k.length<19)return null;
+  const sd=String(t.side||'').toLowerCase(),A=O.filter(o=>o&&String(o.leg)===String(t.leg)&&String(o.action||'').toUpperCase()===act&&String(o.ts_et||'').replace('T',' ').slice(0,19)===k
+    &&(act!=='ENTER'||!sd||!o.side||String(o.side).toLowerCase()===sd));
+  if(!A.length)return null;
+  const o=A[0],T='order sent '+k.slice(11),no=why=>({v:null,why:why,T:T}),r=String(o.reason||''),raw=o.after_close_s,v=(raw===''||raw==null)?NaN:Number(raw);
+  if(dip)return no('DIP decides at the close of the day before, for the next open, so there is no bar to count from');
+  if(/resting/i.test(r)||(isFinite(v)&&v<0))return no('the order was already waiting at Webull before this time');
+  if(/stop/i.test(r))return no('a stop, and the time the price touched it is not known');
+  if(/\bEOD\b|end of day|flatten/i.test(r))return no('an end-of-day sale, its seconds come with the stored order times tonight');
+  if(!isFinite(v))return no('the box gave no seconds for this order');
+  if(A.some(x=>Number(x.after_close_s)!==v))return no('more than one order of this strategy left in the same second');
+  return {v:v,to:'',T:T};
+}
+// the open rows stand above the closed trades, outside their table: their delay is put under that table's LAT head
+function qbOpenLatPos(){try{const L=document.querySelectorAll('.qbx-openrow .qbx-oplat');if(!L.length)return;const c=document.querySelector('[data-qblatcol]'),h=c&&c.closest('th'),R=h&&h.getClientRects().length?h.getBoundingClientRect():null;
+  L.forEach(e=>{const w=e.closest('.qbx-openrow').getBoundingClientRect(),on=!!(R&&R.right<=w.right+2);e.classList.toggle('col',on);e.style.right=on?Math.max(0,Math.round(w.right-R.right+(parseFloat(getComputedStyle(h).paddingRight)||0)))+'px':'';});}catch(e){console.warn('open rows, delay:',e);}}
+window.addEventListener('resize',()=>{if(augurSub==='qqqpaper'&&!window._qbOlQ){window._qbOlQ=1;requestAnimationFrame(()=>{window._qbOlQ=0;qbOpenLatPos();});}});
 const lgLatTxt=v=>v>=9.95?String(Math.round(v)):v.toFixed(1);
 function lgLatCell(L){
   const esc=v=>String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
@@ -61492,7 +61516,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               +'<span class="'+cc('side')+'">'+(side?('<span class="lg-side '+(side==='long'?'long':'short')+'">'+side.toUpperCase()+'</span>'):'')+'</span>'
               +'<span class="'+cc('size')+'">'+(isFinite(sh)?qeInt(sh):'--')+'</span>'
               +'<span class="'+cc('pnl')+'">'+(pnl!=null?('<span class="'+ledgerPnlCls(pnl)+'" style="font-style:italic">'+ledgerSigned(pnl)+'</span>'):'<span class="hm-suffix">not priced</span>')+' <small class="qbx-unr">unrealized</small></span>'
-              +'<span class="'+cc('pts')+'">--</span><span class="'+cc('strat')+'">open</span></div>';
+              +'<span class="'+cc('pts')+'">--</span><span class="'+cc('strat')+'">open</span><span class="qbx-oplat">'+lgLatCell((L=>({en:L.en,ex:{v:null,why:'the position is still open'}}))(lgLatOf({leg:k,side:side,trade_id:p.trade_id,entry_ts:p.entry_ts})))+'</span></div>';
           });
           return '<div class="qbx-opensec" data-qbopensec="'+keys.length+'"><div class="lg-tl-dayhd"><span class="lg-tl-daylbl">OPEN</span><span class="lg-tl-daymeta">'+keys.length+' position'+(keys.length===1?'':'s')
             +' &middot; unrealized '+(priced?ledgerSigned(Math.round(tot*100)/100):'not priced yet')+'</span></div>'+rows.join('')+'</div>';
@@ -61795,7 +61819,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 tcol('epx','ENTRY $',v=>qbPxCell(v._t,v._t.entry_px)),
                 tcol('xpx','EXIT $',v=>qbPxCell(v._t,v._t.exit_px)),
                 tcol('run','CUM',v=>'<span style="color:var(--text4)">'+ledgerSigned(qbRun[v.id])+'</span>'),
-                Object.assign(tcol('lat','LAT <span style="text-transform:none">s</span>',v=>v._t._shadow?lgLatNone('calculated, no order was sent'):(v._t._missed?lgLatNone('missed signal, no order was sent'):(v._t.book_only?lgLatNone('book only, the order never reached Webull'):lgLatCell(lgLatOf(v._t))))),{tip:LG_LAT_TIP})
+                Object.assign(tcol('lat','LAT <span data-qblatcol="1" style="text-transform:none">s</span>',v=>v._t._shadow?lgLatNone('calculated, no order was sent'):(v._t._missed?lgLatNone('missed signal, no order was sent'):(v._t.book_only?lgLatNone('book only, the order never reached Webull'):lgLatCell(lgLatOf(v._t))))),{tip:LG_LAT_TIP})
               ].concat(hasNt?[
                 qbHas('nt_points')&&tcol('ntp','NT POINTS',v=>'<span style="color:var(--text3)">'+(v._t.nt_points!=null?qeNum(v._t.nt_points,2):'—')+'</span>'),
                 qbHas('expected_usd')&&tcol('exp','EXPECTED $',v=>'<span style="color:var(--text3)">'+(v._t.expected_usd!=null?qeMoney(v._t.expected_usd):'—')+'</span>'),
@@ -69632,6 +69656,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         // The search box keeps its focus and caret across a redraw, and lets go after the viewer leaves it (the phone keyboard's Done, Tab,
         // a tap elsewhere): since shared parts round 1 (v73.1141, contract 4f) ledgerTradeListWire does both itself, so this board keeps no
         // tracker of its own (TRADING-LOG #101).
+        qbOpenLatPos();requestAnimationFrame(qbOpenLatPos);
         _qbSyncPanel();   // LEDGER step 9: the trade panel (in <body>, outside this redraw) is made to match window._qbPanelKey: refreshed in place, or closed when its trade is gone
       }
       // B. event timeline "show more"
