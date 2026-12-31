@@ -2669,6 +2669,8 @@ INSTALL_JS = r"""
     // LEDGER step 12: a Webull sync with a reconcile on file - its check is in the status line under the hero, no longer a chip in the hero
     wbSync={last_sync:Math.floor(Date.now()/1000)-300,recon:{ok:true,flat:true}};ntSync=null;
     ledgerEvents=S.ledger||[];lessons=S.lessons||[];
+    // board 462: an account whose balance nobody knows prints --, so the probe types in a start of $0 for each account (START_EQUITY)
+    window._ntBridge=null;accountEquity=0;localStorage.setItem('el_broker_equity',JSON.stringify({NinjaTrader:0,Webull:0}));
     // LEDGER improvement 9: a deposit this month (cfg depNow: only the second seed of goal/laptop/glass and of goal/laptop/account) - dated today,
     // on NinjaTrader unless the case names another account (depBroker). ledgerEvents is rebuilt from the fixture on every seed, so the next seed has
     // it gone again
@@ -2788,7 +2790,7 @@ LEDGER_EVENTS = [
     {'date': '2026-09-29', 'amount': 1000.0, 'desc': 'probe deposit', 'broker': 'NinjaTrader'},
     {'date': '2026-09-30', 'amount': -250.0, 'desc': 'probe withdrawal', 'broker': 'NinjaTrader'},
 ]
-START_EQUITY = 0.0          # the probe seeds no starting equity (accountEquity 0, no Webull net liq, no el_broker_equity)
+START_EQUITY = 0.0          # the probe types in a start of $0 for each account (el_broker_equity; no broker reading)
 PROBE_TAG = 'probe-tag'     # the one custom tag the probe defines, so the tag editors have a button to show
 STUB_DEPOSIT = {'date': '2026-10-02', 'amount': '500', 'desc': 'probe stub deposit'}    # what the ADD DEPOSIT prompts are answered with
 
