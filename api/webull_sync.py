@@ -17,9 +17,20 @@ repo auto-pushes to GitHub — nothing secret may live in it). The SDK's 2FA tok
 kept in C:\\EdgeLog\\webull_token\\. Neither path is ever written to Firestore.
 
 Stock math (NOT the futures tick math): gross = (exit-entry)*dir*shares.
-Webull US stock commission is $0; regulatory sell-side fees (SEC/TAF) are pennies
-and are not reported per-order, so fees default to 0 — the journal's fee column
-stays honest at the order level.
+Webull US stock commission is $0; the regulatory sell-side fees (SEC/TAF, pennies) come with
+each order as a list (_fee_total).
+
+THE KEPT LIST (2026-12-30). Trades and the holdings check are built from every fill seen so far,
+kept in the local state file, not from the last pull: a share held longer than the 7-day pull
+lost its trade, or became a false short. Rules:
+  * a pull reaches back to the last COMPLETE one, so the list has no holes; an incomplete pull
+    writes nothing and is made again;
+  * the list starts with one 180-day read after the close (`base_from`). Before that, and after a
+    day too full to read, a trade is saved only when list and holdings agree on the name;
+  * a plain SELL never opens a short (Webull's own side for that is SHORT): more sold than the
+    list has bought = the buy is not known, no trade is saved;
+  * a trade already in the journal is never written over by one with fewer shares; those saved
+    before this version (`frozen`) are never written again.
 """
 import os
 import json
@@ -234,7 +245,7 @@ def _order_to_fill(o):
         qty = float(qty); px = float(px)
     except (TypeError, ValueError):
         return None
-    if qty <= 0 or px <= 0 or not sym or side not in ("BUY", "SELL") or when is None:
+    if qty <= 0 or px <= 0 or not sym or side not in ("BUY", "SELL", "SHORT") or when is None:
         return None
     if itype not in ("EQUITY", "ETF", "STOCK", ""):
         return None                            # options/crypto out of scope (stocks/ETFs only)
@@ -245,7 +256,8 @@ def _order_to_fill(o):
     return {
         "exec_id": str(_field(o, "order_id", "orderId", "client_order_id", "clientOrderId",
                               default="")) or None,
-        "dt": when, "symbol": sym, "action": side,
+        "dt": when, "symbol": sym, "action": "BUY" if side == "BUY" else "SELL",
+        "short": side == "SHORT",
         "qty": qty, "price": px, "fee": round(fee, 4),
         "account": str(_field(o, "account_id", "accountId", default="")),
     }
@@ -254,7 +266,10 @@ def _order_to_fill(o):
 FULL_ANSWER = 90        # Webull hands back about 100 orders however long the window is
 
 
-def fetch_fills(keys, start_date, end_date, log=print, page_size=100, gaps=None):
+READ_LIMIT_SEC = 120    # a pull stops asking after this long (it runs in the PC's main loop)
+
+
+def fetch_fills(keys, start_date, end_date, log=print, page_size=100, gaps=None, full=None):
     """Pull FILLED stock/ETF fills from every Webull account on the key.
 
     An answer holds only about 100 orders, cancelled ones included, with orders missing in
@@ -264,7 +279,8 @@ def fetch_fills(keys, start_date, end_date, log=print, page_size=100, gaps=None)
     The API's max window is ~180 days (wider: OAUTH_OPENAPI_PARAM_ERR).
     Per-account failures (PARAM_ERR on unsupported account types, TOO_MANY_REQUESTS) are
     caught and skipped so one bad account never sinks the whole pull. `gaps` (a list) gets one
-    line per piece that could not be read whole: then the fills are NOT complete."""
+    line per piece that could not be read whole: then the fills are NOT complete. `full` (a
+    list) takes the single days that are too full to read, as [account, day], instead."""
     from webull.core.exception.exceptions import ServerException
     gaps = [] if gaps is None else gaps
     tc = _client(keys)
@@ -273,9 +289,14 @@ def fetch_fills(keys, start_date, end_date, log=print, page_size=100, gaps=None)
     except Exception as e:
         raise RuntimeError(f"get_account_list failed: {type(e).__name__}: {e}")
 
+    t0 = time.monotonic()
+
     def ask(acct_id, d0, d1):
         """The orders of [d0, d1), or None when it was not read."""
         for attempt in range(3):
+            if time.monotonic() - t0 > READ_LIMIT_SEC:
+                gaps.append(f"{d0}..{d1} not read: time limit")
+                return None
             time.sleep(1.5)                      # stay inside the ~2 req / 2 s trade limit
             try:
                 res = tc.order_v2.get_order_history(acct_id, page_size=page_size,
@@ -298,17 +319,20 @@ def fetch_fills(keys, start_date, end_date, log=print, page_size=100, gaps=None)
                 gaps.append(f"{d0}..{d1} not read")
                 return None
 
-    def whole(acct_id, d0, d1):
+    def whole(acct_id, d0, d1, label):
         orders = ask(acct_id, d0, d1)
         if orders is None or len(orders) < FULL_ANSWER:
             return orders or []
         a, b = datetime.strptime(d0, "%Y-%m-%d"), datetime.strptime(d1, "%Y-%m-%d")
         days = (b - a).days
         if days <= 1:
-            gaps.append(f"{d0} full ({len(orders)} orders)")
+            if full is None:
+                gaps.append(f"{d0} full ({len(orders)} orders)")
+            else:
+                full.append([label, d0])
             return orders
         mid = (a + timedelta(days=days // 2)).strftime("%Y-%m-%d")
-        return whole(acct_id, d0, mid) + whole(acct_id, mid, d1)
+        return whole(acct_id, d0, mid, label) + whole(acct_id, mid, d1, label)
 
     fills, first_sample_logged = [], False
     for a in accts:
@@ -317,7 +341,7 @@ def fetch_fills(keys, start_date, end_date, log=print, page_size=100, gaps=None)
             continue
         acct_num = str(_field(a, "account_number", "accountNumber", default=""))
         label = "Webull-" + acct_num[-4:] if len(acct_num) >= 4 else "Webull"
-        orders = whole(acct_id, start_date, end_date)
+        orders = whole(acct_id, start_date, end_date, label)
         if not orders:
             continue
         if not first_sample_logged:
@@ -398,8 +422,8 @@ def fetch_positions(keys, log=print):
         try:
             items = _extract_orders(tc.account_v2.get_account_position(aid).json())
         except Exception as e:
-            log(f"  [webull] positions ...{str(aid)[-4:]} skipped: {type(e).__name__}")
-            continue
+            log(f"  [webull] positions ...{str(aid)[-4:]} not read: {type(e).__name__}")
+            return None              # part of the holdings is not "flat"
         for it in items:
             if not sample:  # one-time field-shape log (positions are empty when flat)
                 log(f"  [webull] position fields: {sorted(it.keys())}")
@@ -417,47 +441,74 @@ def fetch_positions(keys, log=print):
     return {s: round(q, 4) for s, q in out.items() if abs(q) > 1e-6}
 
 
-def merge_saved(saved, fills):
-    """All fills seen so far, for reconcile only: {order id: {dt, symbol, action, qty}}. The
-    newest read of an order wins (a part fill grows). No account, no price."""
-    out = dict(saved or {})
+def keep(kept, fills, new):
+    """The kept list {order id: fill} with `fills` added; the newest read of an order wins (a
+    part fill grows). new = seen by a daily pull: only such a sale may still make a trade; the
+    fills of the long read are there to explain it."""
+    out = dict(kept or {})
     for f in fills:
-        dt = f["dt"].isoformat() if hasattr(f["dt"], "isoformat") else str(f["dt"])
-        out[f.get("exec_id") or f"{dt}|{f['symbol']}|{f['action']}|{f['qty']}"] = {
-            "dt": dt, "symbol": f["symbol"], "action": f["action"], "qty": f["qty"]}
+        dt = f["dt"].isoformat()
+        k = f.get("exec_id") or f"{dt}|{f['symbol']}|{f['action']}|{f['qty']}"
+        out[k] = {**{x: f.get(x) for x in ("symbol", "action", "qty", "price", "fee", "account",
+                                           "exec_id", "short")},
+                  "dt": dt, "new": bool(new or (out.get(k) or {}).get("new"))}
     return out
 
 
-def reconcile(fills, keys, log=print, more=None):
+def known_trips(kept, full_days=()):
+    """(fills of the round trips that are known from first to last fill, unmatched sales).
+    Per account and name, from flat to flat. A plain SELL of more than the list has bought means
+    that a buy is not known: that round trip is left out whole. A day too full to read ends
+    whatever was open: nothing across it is known."""
+    lost_days, groups, out, unmatched = {tuple(x) for x in full_days}, {}, [], []
+    for v in kept.values():
+        groups.setdefault((v["account"], v["symbol"]), []).append(
+            dict(v, dt=datetime.fromisoformat(v["dt"])))
+    for (account, _sym), grp in groups.items():
+        # same moment: the buy first, unless the sale opens a short
+        grp.sort(key=lambda f: (f["dt"], f["action"] == "SELL" and not f["short"]))
+        trip, pos = [], 0.0
+        for f in grp:
+            if (account, f["dt"].strftime("%Y-%m-%d")) in lost_days:
+                trip, pos = [], 0.0
+                continue
+            if f["action"] == "SELL" and not f["short"] and f["qty"] > pos + 1e-6:
+                unmatched.append(f)
+                trip, pos = [], 0.0
+                continue
+            trip.append(f)
+            pos += f["qty"] if f["action"] == "BUY" else -f["qty"]
+            if abs(pos) < 1e-6:
+                out += trip
+                trip, pos = [], 0.0
+    return out, unmatched
+
+
+_ASK = object()
+
+
+def _mismatches(fills, brk):
+    jrnl = _open_positions(fills)
+    return [{"symbol": s, "broker": brk.get(s, 0.0), "log": jrnl.get(s, 0.0)}
+            for s in sorted(set(brk) | set(jrnl))
+            if abs(brk.get(s, 0.0) - jrnl.get(s, 0.0)) > 1e-4]
+
+
+def reconcile(fills, keys, log=print, brk=_ASK, sure=True):
     """Compare the broker's live positions to the fills-implied positions — an INDEPENDENT
     integrity check: a mismatch means a fill probably failed to sync. Returns a dict for
-    meta/webull_sync, or None if positions couldn't be read. `fills` = every fill saved so
-    far, not only the last pull (a share held longer than the 7-day pull warned for ever,
-    2026-12-30). `more(names)`, asked only when Webull holds a name the fills do not explain
-    or has sold more than they bought, returns a fuller list. None = the older fills are not known whole: no comparison is made
-    (None is returned), so an incomplete list never names a share as missing."""
-    brk = fetch_positions(keys, log=log)
+    meta/webull_sync, or None if positions couldn't be read. `fills` = the kept list. sure=False:
+    the list is not known whole, so a mismatch is no finding and None is returned."""
+    if brk is _ASK:
+        brk = fetch_positions(keys, log=log)
     if brk is None:
         return None
-
-    def compare(fl):
-        jrnl = _open_positions(fl)
-        return [{"symbol": s, "broker": brk.get(s, 0.0), "log": jrnl.get(s, 0.0)}
-                for s in sorted(set(brk) | set(jrnl))
-                if abs(brk.get(s, 0.0) - jrnl.get(s, 0.0)) > 1e-4]
-    mism = compare(fills)
-    held = {m["symbol"] for m in mism if m["broker"]}
-    # a sale without its buy: bought before the list starts, or a fill is missing
-    sold = {m["symbol"] for m in mism if not m["broker"] and m["log"] < 0}
-    if (held or sold) and more:
-        fuller = more(held | sold)
-        if fuller is None:
-            log("  [webull] fills not complete, no comparison with the holdings")
-            return None
-        full = {m["symbol"]: m for m in compare(fuller)}
-        # the older fills settle a sold name only when they bring it to exactly zero
-        mism = [m for m in ((full.get(m["symbol"]) if m["symbol"] in held
-                             else m if m["symbol"] in full else None) for m in mism) if m]
+    seen = {f["symbol"] for f in fills if f.get("new")}
+    # shares left over only in the long read, of a name not held: no trade of ours, no finding
+    mism = [m for m in _mismatches(fills, brk) if m["broker"] or m["symbol"] in seen]
+    if mism and not sure:
+        log("  [webull] fills not complete, no comparison with the holdings")
+        return None
     return {"ok": not mism, "flat": not brk, "mismatches": mism,
             "positions": brk, "checked_at": time.time()}
 
@@ -474,13 +525,13 @@ def drift_text(recon):
     return "; ".join(parts) or "no detail"
 
 
-def reconcile_and_log(fills, keys, log=print, more=None):
+def reconcile_and_log(fills, keys, log=print, **kw):
     """reconcile() plus its log line; the result (or None) for meta/webull_sync. A failure to
     READ positions logs 'reconcile failed'; a drift logs 'WARNING reconcile drift: ...' -- and
     a log callable that cannot print a character can never turn a finished reconcile into a
     'failed' one (the result is kept). Never raises."""
     try:
-        recon = reconcile(fills, keys, log=log, more=more)
+        recon = reconcile(fills, keys, log=log, **kw)
     except Exception as e:
         try:
             log(f"  [webull] reconcile failed: {type(e).__name__}: {e}")
@@ -602,6 +653,28 @@ def _trade_hash(t):
     return hashlib.sha1(key.encode("utf-8")).hexdigest()[:16]
 
 
+def _save_state(sp, state):
+    """Whole or not at all: a broken state file would start the 180-day import again."""
+    try:
+        with open(sp + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(state, f, indent=1)
+        os.replace(sp + ".tmp", sp)
+    except Exception:
+        pass
+
+
+def _pull_start(state, now, backfill_days):
+    """(first day of this pull, True when it joins the last complete one). At least 7 days of
+    overlap (idempotent doc ids make it free), further back after a pause."""
+    back = timedelta(days=backfill_days)
+    last = state.get("whole_to") or state.get("last_run_day")
+    if not last:
+        return (now - back).strftime("%Y-%m-%d"), False
+    last = datetime.strptime(last, "%Y-%m-%d") - timedelta(days=1)
+    start = min(now - timedelta(days=7), last)
+    return max(start, now - back).strftime("%Y-%m-%d"), last >= now - back
+
+
 # ── daily-gated sync entrypoint (called from the runner loop) ──────
 
 def sync_trades(db, uid, keys_path=DEFAULT_KEYS, log=print, force=False):
@@ -640,19 +713,15 @@ def sync_trades(db, uid, keys_path=DEFAULT_KEYS, log=print, force=False):
 
     from firebase_admin import firestore
 
-    # window: first run backfills backfill_days; later runs re-pull 7 days of
-    # overlap (idempotent doc ids make the overlap free — same trick as nt_sync).
-    if state.get("last_run_day"):
-        start = (datetime.now() - timedelta(days=7)).strftime("%Y-%m-%d")
-    else:
-        start = (datetime.now() - timedelta(days=keys["backfill_days"])).strftime("%Y-%m-%d")
+    first = not state.get("last_run_day")
+    start, joined = _pull_start(state, datetime.now(), keys["backfill_days"])
     # get_order_history end_date is EXCLUSIVE (verified: end=today returns 0 of today's
     # orders; end=tomorrow returns them) — so query through TOMORROW to include today's trades.
     end = (datetime.now() + timedelta(days=1)).strftime("%Y-%m-%d")
 
     try:
-        gaps = []
-        fills = fetch_fills(keys, start, end, log=log, gaps=gaps)
+        gaps, full = [], []
+        fills = fetch_fills(keys, start, end, log=log, gaps=gaps, full=full)
     except Exception as e:
         msg = f"{type(e).__name__}: {e}"
         u = msg.upper()
@@ -660,10 +729,7 @@ def sync_trades(db, uid, keys_path=DEFAULT_KEYS, log=print, force=False):
         log(f"  [webull] pull failed{' - token needs re-approval in the Webull app' if reauth else ''}: {msg}")
         # back off ~30 min so we don't re-block the runner every loop; surface for the UI
         state["fail_until"] = time.time() + 1800
-        try:
-            json.dump(state, open(sp, "w", encoding="utf-8"))
-        except Exception:
-            pass
+        _save_state(sp, state)
         try:
             db.collection("users").document(uid).collection("meta").document("webull_sync").set(
                 {"last_error": msg, "reauth_needed": bool(reauth), "last_error_at": time.time()},
@@ -672,24 +738,85 @@ def sync_trades(db, uid, keys_path=DEFAULT_KEYS, log=print, force=False):
             pass
         return {"error": msg, "reauth_needed": bool(reauth)}
 
-    trades = build_trades(fills)
-    written = state.get("written", {}) if isinstance(state, dict) else {}
-    # Trades saved before fees were read (2026-12-30) keep their figures: they are compared
-    # without fees. Fixed once, on the first run of this code, so a later trade still gets a
-    # fee that Webull adds afterwards.
-    no_fee = state.get("no_fee_ids")
-    if no_fee is None:
-        no_fee = sorted(written)
+    meta_ref = db.collection("users").document(uid).collection("meta").document("webull_sync")
+    if gaps:             # not complete: no trade, no comparison, the day stays open
+        log(f"  [webull] pull not complete, nothing saved: {'; '.join(gaps)[:200]}")
+        state.update(last_sync=time.time(), last_run_final=False)
+        _save_state(sp, state)
+        try:
+            meta_ref.set({"last_sync": time.time(), "compare": "not complete",
+                          "recon": firestore.DELETE_FIELD}, merge=True)
+        except Exception as e:
+            log(f"  [webull] status write failed: {e}")
+        return {"added": 0, "updated": 0, "total": 0, "fills": len(fills), "incomplete": True}
+
+    written = state.get("written") or {}
+    # saved before this version: never written again (they carry no fees; the owner knows them)
+    frozen = set(sorted(written) if state.get("frozen") is None else state["frozen"])
+    sizes = dict(state.get("sizes") or {})
+    kept = keep(state.get("kept") if joined else {}, fills, True)
+    full_days = [list(x) for x in sorted({tuple(x) for x in (state.get("full_days") or []) + full})]
+    base_from = start if first else (state.get("base_from") if joined else None)
+    base_try = state.get("base_try")
+    try:
+        brk = fetch_positions(keys, log=log)
+    except Exception as e:
+        brk = None
+        log(f"  [webull] reconcile failed: {type(e).__name__}: {e}")
+    # THE LONG READ: the kept list needs one, after the close, tried once a day until it is whole
+    if not base_from and final_now and base_try != today:
+        base_try, miss, old_full = today, [], []
+        b0 = (datetime.now() - timedelta(days=keys["backfill_days"])).strftime("%Y-%m-%d")
+        try:
+            old = fetch_fills(keys, b0, end, log=log, gaps=miss, full=old_full)
+        except Exception as e:
+            miss.append(f"not read: {type(e).__name__}")
+        if miss:
+            log(f"  [webull] older fills not complete: {'; '.join(miss)[:200]}")
+        else:
+            kept, base_from = keep(kept, old, False), b0
+            full_days = [list(x) for x in sorted({tuple(x) for x in full_days + old_full})]
+
+    # LEFTOVERS: the list still counts shares of a name Webull does not hold (a reverse split, a
+    # sale Webull left out). It stands on the page for a week; kept for ever it would warn for ever
+    # and block the name's next trades. A week, so that one wrong empty answer drops nothing.
+    left = dict(state.get("left") or {})
+    if base_from and final_now and brk is not None:
+        fresh = {f["symbol"] for f in fills}
+        left = {m["symbol"]: left.get(m["symbol"], today) for m in _mismatches(kept.values(), brk)
+                if not m["broker"]}
+        week = (datetime.now() - timedelta(days=7)).strftime("%Y-%m-%d")
+        stale = {n for n, since in left.items() if since <= week and n not in fresh}
+        if stale:
+            log(f"  [webull] old fills that do not add up are dropped: {', '.join(sorted(stale))}")
+            kept = {k: v for k, v in kept.items() if v["symbol"] not in stale}
+            left = {n: d for n, d in left.items() if n not in stale}
+
+    sure = bool(base_from) and not full_days
+    known, unmatched = known_trips(kept, full_days)
+    # a name is good when list and holdings agree; with a whole list it is enough that Webull does
+    # not hold shares the list cannot explain
+    off = None if brk is None else {m["symbol"] for m in _mismatches(kept.values(), brk)
+                                    if m["broker"] or not sure}
+    trades, held_back = [], set()
+    for t in build_trades(known):
+        if not (kept.get(t["wbOrderId"]) or {}).get("new"):
+            continue                     # closed before the first pull: not this import's trade
+        if t["symbol"] not in off if off is not None else sure:
+            trades.append(t)
+        elif t["doc_id"] not in written:
+            held_back.add(t["symbol"])
+    alone = {f["symbol"] for f in unmatched if f["new"]}
+    if held_back or alone:
+        log(f"  [webull] no trade saved, fills not known whole: {', '.join(sorted(held_back | alone))}")
     col = db.collection("users").document(uid).collection("trades")
     added = updated = pending = 0
     batch = db.batch()
     todo = []
     for t in trades:
-        if t["doc_id"] in no_fee:
-            t = dict(t, fees=0.0, pnl=t["grossPnl"])
         h = _trade_hash(t)
         prev = written.get(t["doc_id"])
-        if prev == h:
+        if prev == h or t["doc_id"] in frozen or t["size"] < sizes.get(t["doc_id"], 0):
             continue
         doc = {k: v for k, v in t.items() if k != "doc_id"}
         doc["createdAt"] = firestore.SERVER_TIMESTAMP
@@ -697,8 +824,12 @@ def sync_trades(db, uid, keys_path=DEFAULT_KEYS, log=print, force=False):
         todo.append((t["doc_id"], doc, h, prev))
     safe = dict(owner_safe(db, col, [(i, d) for i, d, _h, _p in todo]))
     for doc_id, _doc, h, prev in todo:
-        batch.set(col.document(doc_id), safe[doc_id], merge=True)
         written[doc_id] = h
+        if prev is None and "createdAt" not in safe[doc_id]:
+            frozen.add(doc_id)           # in the journal, but not by this list: leave it alone
+            continue
+        batch.set(col.document(doc_id), safe[doc_id], merge=True)
+        sizes[doc_id] = safe[doc_id]["size"]
         added += 1 if prev is None else 0
         updated += 0 if prev is None else 1
         pending += 1
@@ -718,15 +849,12 @@ def sync_trades(db, uid, keys_path=DEFAULT_KEYS, log=print, force=False):
         except Exception as _e:
             print('[wb-sync] trades index not updated: %s: %s' % (type(_e).__name__, _e))
 
-    saved = merge_saved(state.get("seen_fills"), fills)
-    wide = state.get("wide") or {}        # the last long read: {"day", "whole"}
-    state = {"written": written, "no_fee_ids": no_fee, "seen_fills": saved, "wide": wide, "last_run_day": today, "last_sync": time.time(),
-             "last_run_final": _is_final_time(),
+    state = {"written": written, "frozen": sorted(frozen), "sizes": sizes, "kept": kept,
+             "full_days": full_days, "left": left, "base_from": base_from, "base_try": base_try,
+             "whole_to": datetime.now().strftime("%Y-%m-%d"),
+             "last_run_day": today, "last_sync": time.time(), "last_run_final": final_now,
              "total_trades": len(written), "fills": len(fills), "fail_until": 0}
-    try:
-        json.dump(state, open(sp, "w", encoding="utf-8"))
-    except Exception:
-        pass
+    _save_state(sp, state)
 
     # current account value → lets the web show a real per-account balance + derive the
     # Webull starting equity (no deposit-history endpoint exists). Best-effort.
@@ -736,35 +864,8 @@ def sync_trades(db, uid, keys_path=DEFAULT_KEYS, log=print, force=False):
     except Exception as e:
         log(f"  [webull] balance fetch failed: {type(e).__name__}: {e}")
 
-    # reconcile: broker live positions vs the fills-implied positions (independent check).
-    # A name Webull HOLDS that the saved fills do not explain: after the close, at most once a
-    # day, the same history request over the longest window, in pieces (up to a minute). Used
-    # for the names asked about only, held or sold without a buy;
-    # those older fills go to this check only, never into the journal.
-    def more(names):
-        if final_now and state["wide"].get("day") != today:
-            miss = []
-            try:
-                old = fetch_fills(keys, (datetime.now() - timedelta(days=keys["backfill_days"]))
-                                  .strftime("%Y-%m-%d"), end, log=log, gaps=miss)
-                state["seen_fills"] = merge_saved(
-                    {}, [f for f in old if f["symbol"] in names]) | saved
-            except Exception as e:
-                log(f"  [webull] older fills not read: {type(e).__name__}")
-                miss.append("not read")
-            state["wide"] = {"day": today, "whole": not miss}
-        return list(state["seen_fills"].values()) if state["wide"].get("whole") else None
-
-    if gaps:
-        recon = None
-        log("  [webull] fills not complete, no comparison with the holdings")
-    else:
-        recon = reconcile_and_log(list(saved.values()), keys, log=log, more=more)
-    if state["wide"] != wide:
-        try:
-            json.dump(state, open(sp, "w", encoding="utf-8"))
-        except Exception:
-            pass
+    # reconcile: broker live positions vs the kept fills (independent check)
+    recon = reconcile_and_log(list(kept.values()), keys, log=log, brk=brk, sure=sure)
 
     # status doc for the web UI (mirrors meta/nt_sync) — one write per day, cheap.
     # total_trades = cumulative Webull round-trips in the journal (from the persisted
@@ -778,7 +879,9 @@ def sync_trades(db, uid, keys_path=DEFAULT_KEYS, log=print, force=False):
             meta.update(bal)
         if recon:
             meta["recon"] = recon
-        db.collection("users").document(uid).collection("meta").document("webull_sync").set(meta)
+        elif brk is not None:
+            meta["compare"] = "not complete"
+        meta_ref.set(meta)
     except Exception as e:
         log(f"  [webull] status write failed: {e}")
 
