@@ -1159,7 +1159,7 @@ var KIT=__KIT__, CASES=__CASES__, INTER=__INTER__, VP=__VP__, DATA=__DATA__, BAR
     // LEDGER redesign step 2: the switch sits on the chart's control row beside the caption, not inside the caption's own box
     var ftrow=ft?(ft.closest('.lg-chart-row')||ft):null;
     o.foot=ft?{r:R(ft),eq:!!(ftrow&&ftrow.querySelector('#hm-mode-toggle [data-hmmode="equity"]')),pnl:!!(ftrow&&ftrow.querySelector('#hm-mode-toggle [data-hmmode="pnl"]')),
-      cap:((ft.querySelector('#hm-mode-toggle button.active')||{}).title||'').trim(),gap:cw?Math.round(w.innerWidth>740?(cw.getBoundingClientRect().left-ft.getBoundingClientRect().right):(cw.getBoundingClientRect().top-ft.getBoundingClientRect().bottom)):null,
+      cap:((ft.querySelector('#hm-mode-toggle button.active')||{}).title||'').trim(),gap:cw?Math.round(w.innerWidth>740?(ft.getBoundingClientRect().left-cw.getBoundingClientRect().right):(cw.getBoundingClientRect().top-ft.getBoundingClientRect().bottom)):null,
       inChartSec:!!ft.closest('[data-hmsec="chart"]')}:null;
     o.toggles=d.querySelectorAll('#hm-mode-toggle').length;
     var fl=d.querySelector('[data-lglist="hm"] [data-lgfilters="hm"]'),fbt=fl?fl.querySelector('[data-lgfilt="hm"]'):null,fbd=fl?fl.querySelector('.lg-filters-body'):null;
@@ -1505,7 +1505,7 @@ var KIT=__KIT__, CASES=__CASES__, INTER=__INTER__, VP=__VP__, DATA=__DATA__, BAR
     // the legend under the chart (P&L view, two brokers): each name is one short line - a chart-size rule once
     // made every swatch 260px tall. Switch to P&L, measure, switch back to the case's own view (EQUITY, or P&L for a 'chartMode' case).
     W().eval("homeChartMode='pnl';renderApp();");
-    var lgb=d.querySelectorAll('#hm-chart-wrap .lg-legend button');r.legendN=lgb.length;
+    var lgb=d.querySelectorAll('[data-hmsec="chart"] .lg-legend [data-lgline]');r.legendN=lgb.length;
     // v91.70: the P&L view's % axis - one % label per $ grid line when one base fits the range (no deposit inside it), else none
     (function(){var sv=d.querySelector('#hm-chart-wrap svg');r.pnlPct={want:!!W().eval('(function(){var b0=_hmWindowStartEquity(homeRange),b=_hmPnlPctBase(homeRange);return !!(b&&Math.abs(Math.abs(b0)-b)<0.005);})()'),
       pct:sv?sv.querySelectorAll('[data-lgpcttick]').length:0,usd:sv?sv.querySelectorAll('[data-lgtick]').length:0};})();

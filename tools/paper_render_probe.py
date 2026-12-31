@@ -1183,7 +1183,7 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
     var cw=d.getElementById('p2-chart'),CR=d.querySelectorAll('[data-p2sec="chart"] .lgc-col'),ap=d.querySelectorAll('[data-p2sec="pills"] [data-pcwin="ALL"]');
     o.chartFootN=d.querySelectorAll('[data-lgchartfoot]').length;o.chartDrawn=!!cw;o.chartRowN=CR.length;
     if(CR.length){var c0=CR[0];
-      o.chartRow={right:bx(c0).left+bx(c0).w,chartLeft:cw?bx(cw).left:null,top:bx(c0).top,bottom:bx(c0).bottom,h:bx(c0).h,chartBottom:cw?bx(cw).bottom:null,chartTop:cw?bx(cw).top:null,pills:!!c0.querySelector('[data-p2sec="pills"]'),
+      o.chartRow={left:bx(c0).left,chartRight:cw?bx(cw).left+bx(cw).w:null,top:bx(c0).top,bottom:bx(c0).bottom,h:bx(c0).h,chartBottom:cw?bx(cw).bottom:null,chartTop:cw?bx(cw).top:null,pills:!!c0.querySelector('[data-p2sec="pills"]'),
         allN:ap.length,help:ap.length?(ap[0].getAttribute('title')||''):null};}
     o.keyOnPills=d.querySelectorAll('[data-p2sec="pills"] .p2rhkey').length;
     var FLT=d.querySelectorAll('[data-lgfilters="p2"]');o.filtN=FLT.length;
@@ -1894,7 +1894,7 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
                 s.inRail=!!d.querySelector('.p2rail [data-bkash="nt8"]')&&!!d.querySelector('.p2rail [data-lgbkarow]');
                 // each shadow line's stroke, its row's dot, its entry in the line key
                 s.paths=[].map.call(d.querySelectorAll('#p2-chart path[data-lgshadow]'),function(e){return [e.getAttribute('data-lgshadow'),getComputedStyle(e).stroke,e.getAttribute('stroke-width'),e.getAttribute('stroke-dasharray')];});
-                s.legsh=[].map.call(d.querySelectorAll('#p2-lg-legend [data-lglegshadow], #p2-chart [data-lglegshadow]'),function(e){var ln=e.querySelector('line');return [e.getAttribute('data-lglegshadow'),ln?getComputedStyle(ln).stroke:'',!!e.querySelector('.lg-shmark')];});
+                s.legsh=[].map.call(d.querySelectorAll('#p2-lg-legend [data-lglegshadow], [data-p2sec="chart"] [data-lglegshadow]'),function(e){var ln=e.querySelector('line');return [e.getAttribute('data-lglegshadow'),ln?getComputedStyle(ln).stroke:'',!!e.querySelector('.lg-shmark')];});
                 var ksl=d.querySelector('#p2-bka-kpi');s.kpi=d.querySelectorAll('[data-bkakpi],[data-bkakpinone],[data-bkakcol]').length;s.kslot=ksl?ksl.offsetHeight:0;
                 s.strayTags=[].filter.call(d.querySelectorAll('.lgv-tag'),function(e){return !e.closest('[data-lgvbar]')&&getComputedStyle(e).visibility!=='hidden'&&e.offsetParent;}).map(function(e){return e.textContent;});
                 return s;};
@@ -5208,9 +5208,9 @@ def _judge_s12(cases, fixture, data, fails):
             else:
                 cf = s.get('chartRow') or {}
                 if vw > 740:
-                    if not cf.get('pills') or cf.get('chartLeft') is None or not cf.get('h') or (cf.get('right') or 0) > cf['chartLeft'] + 1:
-                        fails.append('%s: the controls column must stand left of the chart at %d px (column right %s, chart left %s, range in it %s)'
-                                     % (nm, vw, cf.get('right'), cf.get('chartLeft'), cf.get('pills')))
+                    if not cf.get('pills') or cf.get('chartRight') is None or not cf.get('h') or (cf.get('left') or 0) < cf['chartRight'] - 1:
+                        fails.append('%s: the controls bar must stand right of the chart at %d px (bar left %s, chart right %s, range in it %s)'
+                                     % (nm, vw, cf.get('left'), cf.get('chartRight'), cf.get('pills')))
                 elif not cf.get('pills') or cf.get('chartTop') is None or not cf.get('h') or (cf.get('bottom') or 0) > cf['chartTop'] + 1:
                     fails.append('%s: the controls must stand above the chart at %d px (bottom %s, chart top %s, range in it %s)'
                                  % (nm, vw, cf.get('bottom'), cf.get('chartTop'), cf.get('pills')))

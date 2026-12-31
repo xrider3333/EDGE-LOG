@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='102.36';
+const VERSION='102.37';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -2172,9 +2172,33 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
 .lg-cal-cav>summary .lg-cal-cavn{display:inline-flex;align-items:center;gap:4px}
 .lg-cal-cavrow{padding:3px 0 0 18px;line-height:1.35;position:relative}.lg-cal-cavrow b{font-weight:600;color:var(--text3);margin-right:4px}
 .lg-cal-cavrow .lg-cal-cavsw{position:absolute;left:0;top:5px;width:10px;height:8px}
-/* LEDGER CONTROL COLUMN (owner 12-25): one narrow column left of the plot, the same on REAL, NT8 PAPER and WEBULL PAPER; drop-downs and switches in
+/* LEDGER CONTROL COLUMN (owner 12-25; right of the plot since 12-31): one narrow column, the same on REAL, NT8 PAPER and WEBULL PAPER; drop-downs and switches in
    EXPLORE's look (.rx-dd, .rx-sw). Phone: a wrapping row above the chart. */
-.lgc{display:grid;grid-template-columns:118px minmax(0,1fr);gap:0 14px;align-items:start;width:100%;min-width:0}
+.lgc{display:grid;grid-template-columns:minmax(0,1fr) clamp(134px,30%,236px);gap:0 12px;align-items:stretch;width:100%;min-width:0}
+/* ONE BAR RIGHT OF THE PLOT (owner 12-31, board 465): the selectors, and under them each drawn line's colour, name and total. The lines take what height is left and
+   scroll; the bar never sets the height by its lines. In a small card it gets narrower before the plot does. */
+.lgc>.lgc-main{grid-column:1;grid-row:1}
+.lgc-bar{grid-column:2;grid-row:1;display:flex;flex-direction:column;min-width:0;min-height:0;box-sizing:border-box;padding-left:13px;border-left:1px solid color-mix(in srgb,var(--text) 11%,transparent)}
+.lgc-bar .lgc-col,.lgc-bar .lgc-sws{gap:2px;padding-top:0;flex:none}
+.lgc-bar .lgc-g:not(.lgc-btn){flex-direction:row;align-items:center;justify-content:space-between;gap:8px;height:26px}
+.lgc-bar .lgc-lbl{font:400 12px/1.2 var(--lg-sans);letter-spacing:0;color:var(--text4);display:block;overflow:hidden;text-overflow:ellipsis}
+.lgc-bar .lgc-ddw{flex:0 1 auto}.lgc-bar .lgc-dd.lgc-dd{width:auto;gap:6px}
+.lgc-bar .lgc-ddw .lgc-pop.lgc-pop.lgc-pop{left:auto;right:0}
+.lgc-ft{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:4px}.lgc-fb{display:flex;gap:4px;margin-left:auto}.lgc-fb .lgc-btn.lgc-btn{flex:none;gap:4px;padding:0 5px}.lgc-fb .lgc-btn.lgc-btn:only-child{padding:0 6px}
+.lgc-key{flex:1 1 0px;min-height:var(--lgc-kmin,0px);overflow:auto;overscroll-behavior:contain;margin-top:8px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--text) 11%,transparent)}
+.lgc-key:empty{display:none}
+.lgc-key::-webkit-scrollbar{width:5px}.lgc-key::-webkit-scrollbar-track{background:transparent}.lgc-key::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--text) 20%,transparent);border-radius:3px}
+.lgc-key .lg-legend.lg-legend{display:block;margin:0;letter-spacing:0}
+.lgc-kr.lgc-kr{display:grid;grid-template-columns:14px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;height:24px;box-sizing:border-box;padding:0 4px 0 0;font:400 12px/1.2 var(--lg-sans);color:var(--text2);text-align:left;text-decoration:none!important}
+button.lgc-kr:hover{color:var(--text)}
+/* a narrow bar cuts the words after the run number first, then the family, never the number */
+.lgc-kr .nm{min-width:0;overflow:hidden;white-space:pre;display:flex}.lgc-kr .nm>span{overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}.lgc-kr .nm>.no{flex:none}.lgc-kr .nm>.no+span{flex-shrink:1000000}
+.lgc-kr .v{font:500 11.5px/1.2 var(--lg-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lgc-kr.lgc-kr.off{opacity:.5}
+.lgc-kr svg.lgc-ks.lgc-ks{display:block;width:14px!important;height:4px!important}
+@media (min-width:741px) and (max-width:1600px){.lgc-key .lgc-kr.lgc-kr{gap:6px;font-size:11px;grid-template-columns:10px minmax(0,1fr) auto;padding-right:2px}.lgc-key .lgc-kr .v{font-size:10.5px}.lgc-kr svg.lgc-ks.lgc-ks{width:10px!important}}
+.lgc-kh{display:flex;justify-content:flex-end;gap:10px;height:18px;padding-right:4px}.lgc-kh .lg-leg-all.lg-leg-all{font:400 11px/1.2 var(--lg-sans);color:var(--text5);opacity:1;text-decoration:none}.lgc-kh .lg-leg-all:hover{color:var(--text2)}
+.lgxl .lgc-key .lgz-side{max-height:none!important}.lgxl .lgz-body.one{grid-template-columns:minmax(0,1fr)}.lgxl .lgc{grid-template-columns:minmax(0,1fr) clamp(158px,30%,290px)}
 .lgc-main{min-width:0}
 .lgc-main>.hm-chart-wrap.hm-chart-wrap.hm-chart-wrap,.lgc-main>.p2cw,.lgc-main>.qbx-lgchart{margin:0!important}
 .lgc-col,.lgc-sws{display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:0}
@@ -2199,7 +2223,7 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
   font:500 9.5px/14px var(--lg-sans)!important;letter-spacing:.6px!important;text-transform:uppercase;white-space:nowrap;cursor:pointer}
 .lgc-ddw .lgc-pop.lgc-pop.lgc-pop button:hover,.lgc-ddw .lgc-pop.lgc-pop.lgc-pop button:focus-visible{background:rgba(255,255,255,.07)!important;color:var(--lgp-i,#f2ede6)!important}
 .lgc-ddw .lgc-pop.lgc-pop.lgc-pop button.active{background:rgba(255,255,255,.11)!important;color:var(--lgp-i,#f2ede6)!important}
-@media (max-width:740px){.lgc{grid-template-columns:minmax(0,1fr);gap:8px 0}.lgc-col{flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:8px 12px}.lgc-sws{display:contents}.lgc-g:not(.lgc-sw):not(.lgc-btn){min-width:74px}.lgc-g.lgc-sw{gap:6px;height:22px}.lgc-g.lgc-btn{padding:0 11px}}
+@media (max-width:740px){.lgc.lgc.lgc{display:flex;flex-direction:column;gap:8px}.lgc-bar,.lgc-ft{display:contents}.lgc>.lgc-main{order:1;width:100%}.lgc-key{order:2;flex:none;max-height:176px;margin-top:0}.lgc-bar .lgc-g:not(.lgc-btn){height:22px;gap:6px}.lgc-bar .lgc-ddw .lgc-pop.lgc-pop.lgc-pop{left:0;right:auto}.lgc-bar .lgc-ddw .lgc-pop.lgc-pop.lgc-pop.r{left:auto;right:0}.lgc-bar .lgc-col{gap:8px 12px}.lgc-col{flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:8px 12px}.lgc-sws{display:contents}.lgc-g:not(.lgc-sw):not(.lgc-btn){min-width:74px}.lgc-g.lgc-sw{gap:6px;height:22px}.lgc-g.lgc-btn{padding:0 11px}}
 @media (max-width:600px){.lgc-sw.lg-dens.lg-dens{display:none}}
 /* chart | calendar -> trade list: the same 16 px on every ledger, one toolbar row */
 .lg-uni.lg-uni>.lg-frame-rest{margin-top:16px}
@@ -3265,6 +3289,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_545_K12":{"cell":1,"grid":270,"how":"champion","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_555_K12":{"cell":1,"grid":27,"how":"champion","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+  {v:'102.37',date:'2026-12-31',notes:['LEDGER (REAL, NT8 PAPER, WEBULL PAPER): one bar right of the P&L chart. The selectors stand on top, under them each drawn line with its color, name and total; click a line to hide or show it (board 465).']},
   {v:'102.60',date:'2026-12-31',notes:['LEDGER > NT8 PAPER / WEBULL PAPER strategy list: sorted by NAME, a family stands together with its best total first.','The TO column is gone. Only a line that is behind shows its last day beside the name.']},
   {v:'102.60',date:'2026-12-31',notes:['LEDGER > WEBULL PAPER: open positions show their entry delay under LAT, and trades closed today show theirs at once, not only the next day.']},
   {v:'102.60',date:'2026-12-31',notes:['LEDGER > REAL: the trade table takes the whole width when it does not fit beside the account list, so nothing has to be scrolled sideways.']},
@@ -8049,13 +8074,34 @@ function ledgerLineDdHtml(id){const s=_lgStepOn(),b=(v,l,t)=>'<button type="butt
 function ledgerDensSwHtml(){const c=(typeof prefs!=='undefined'&&prefs&&prefs.density==='compact');
   return ledgerSwHtml('COMPACT',c,'data-lgdens data-lgdensv="'+(c?'normal':'compact')+'"','shorter chart, tighter rows (the same switch as Settings > APPEARANCE)','lg-dens');}
 // o: {range, second (the VIEW or SIZE drop-down), bars (true = the paper boards' two chart switches), foot}
+const _lgcSmall=h=>h.replace(/(<span class="lgc-lbl">)([A-Z])([A-Z ]*)(?=<)/g,(m,a,b,c)=>a+b+c.toLowerCase());   // the bar's own labels: Range, Line style ...
 function ledgerChartColHtml(id,o){const b=_lgBarsOn(id),l=_lgSLinesOn(id);
-  return '<div class="lgc-col" data-lgccol="'+id+'">'+o.range+(o.second||'')+ledgerLineDdHtml(id)
+  return _lgcSmall('<div class="lgc-col" data-lgccol="'+id+'">'+o.range+(o.second||'')+ledgerLineDdHtml(id)
     +(o.bars?'<div class="lgc-sws" data-lgchartopts="'+id+'">'
       +ledgerSwHtml('DAILY BARS',b,'data-lgopt="bars" data-lgoptid="'+id+'"','one stacked bar per day, split by strategy in its line colour')
       +ledgerSwHtml('STRATEGY LINES',l,'data-lgopt="slines" data-lgoptid="'+id+'"','each strategy own running P&amp;L line')+'</div>':'')
-    +ledgerDensSwHtml()+(o.bars?'<span class="lgc-cav" data-lgcavslot="'+id+'"></span>':'')+(o.foot||'')+ledgerXlBtn(id)+'</div>';}
-function ledgerChartGridHtml(col,main){return '<div class="lgc">'+col+'<div class="lgc-main">'+main+'</div></div>';}
+    +(o.bars?'<span class="lgc-cav" data-lgcavslot="'+id+'"></span>':'')+'<div class="lgc-ft">'+ledgerDensSwHtml()+'<span class="lgc-fb">'+(o.foot||'')+ledgerXlBtn(id)+'</span></div></div>');}
+function ledgerChartGridHtml(col,main){return '<div class="lgc"><div class="lgc-bar">'+col+'<div class="lgc-key" data-lgckey></div></div><div class="lgc-main">'+main+'</div></div>';}
+// THE LINES IN THE BAR (board 465): the total first, then each strategy (or broker) line the chart draws, the largest total first, with its colour, name and total at the
+//   end of the range; a line switched off keeps its place, dimmed, 'off'. A click switches it, as the old names above the plot did. False = no bar here (the saved picture).
+//   o: {id, name, v (the total's last value), text (written instead of the signed amount), color, lines, lo (the chart's options for the dashes), toggle(line, on), redraw}
+function _lgcKeyDraw(wrap,o){const g=wrap&&wrap.closest?wrap.closest('.lgc'):null,box=g&&g.querySelector('[data-lgckey]');if(!box)return false;
+  const esc=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'),mem=window._lgcKeyY||(window._lgcKeyY={}),y=box.firstChild?box.scrollTop:(mem[o.id]||0);
+  const end=l=>{for(let i=Math.min((l.vals||[]).length,o.n||1e9)-1;i>=0;i--)if(l.vals[i]!=null&&isFinite(+l.vals[i]))return +l.vals[i];return null;};
+  const R=(o.lines||[]).map((l,i)=>({l:l,i:i,v:end(l)})).sort((a,b)=>(b.v==null?-1e15:b.v)-(a.v==null?-1e15:a.v)||a.i-b.i);
+  const slim=(box.clientWidth||999)<150,fig=v=>Math.abs(v)<10?ledgerSigned(v):slim&&Math.abs(v)>=9999.5?(v<0?'-$':'+$')+(Math.abs(v)/1000).toFixed(1)+'k':(v<0?'-$':'+$')+Math.abs(Math.round(v)).toLocaleString('en-US');
+  const nm=t=>{const m=/^(.*?)(#[\d.]+)(.*)$/.exec(String(t));return m?'<span>'+esc(m[1])+'</span><span class="no">'+esc(m[2])+'</span><span>'+esc(m[3])+'</span>':'<span>'+esc(t)+'</span>';};
+  const sw=(c,d)=>'<svg class="lgc-ks" viewBox="0 0 14 4" aria-hidden="true"><line x1="0" y1="2" x2="14" y2="2" style="stroke:'+c+'" stroke-width="3"'+(d&&d!=='none'?' stroke-dasharray="'+d+'"':'')+'/></svg>';
+  box.innerHTML='<div class="lg-legend"><div class="lgc-kr" data-lgckeytotal>'+sw(o.color||'var(--text)')+'<span class="nm">'+esc(o.name||'Total')+'</span><span class="v '+(o.text?'':ledgerCls(o.v))+'">'+(o.text||fig(o.v))+'</span></div>'
+    +R.map(q=>{const l=q.l,off=l.on===false;return '<button type="button" class="lgc-kr'+(off?' off':'')+(l.shadow?' lg-shleg':'')+'" data-lgline="'+q.i+'" aria-pressed="'+(!off)+'"'+(l.shadow?' data-lglegshadow="'+esc(l.whatif?'whatif':(l.bka||l.bkaFwd||l.name))+'"':'')
+      +' title="'+esc(l.name+(q.v==null?'':' '+ledgerSigned(q.v)))+': show or hide this line'+(l.shadow?' (shadow: as-if, never the account)':'')+'">'+sw(l.color||'var(--text4)',_lgDashOf(l,o.lo||{}))+'<span class="nm">'+nm(l.name)+'</span><span class="v '+(off||q.v==null?'':ledgerCls(q.v))+'">'+(off?'off':(q.v==null?'&ndash;':fig(q.v)))+'</span></button>';}).join('')
+    +(R.length>=3?'<div class="lgc-kh"><button type="button" class="lg-leg-all" data-lglegall="1" title="show every line">all</button><button type="button" class="lg-leg-all" data-lglegall="0" title="hide every line">none</button></div>':'')+'</div>';
+  box.style.setProperty('--lgc-kmin',(15+24*Math.min(4,R.length+1))+'px');
+  box.scrollTop=y;box.onscroll=()=>{mem[o.id]=box.scrollTop;};
+  box.onclick=e=>{const b=e.target.closest('[data-lgline],[data-lglegall]');if(!b)return;const k=b.getAttribute('data-lgline'),set=(l,on)=>{if(!l||(l.on!==false)===on)return;l.on=on;if(o.toggle)o.toggle(l,on);};
+    if(k!=null){const l=o.lines[+k];set(l,l.on===false);}else o.lines.forEach(l=>set(l,b.getAttribute('data-lglegall')==='1'));
+    o.redraw();if(e.detail===0){const n=box.querySelector(k!=null?'[data-lgline="'+k+'"]':'[data-lglegall="'+b.getAttribute('data-lglegall')+'"]');if(n)n.focus({preventScroll:true});}};
+  return true;}
 function _lgcSync(){document.querySelectorAll('[data-lgcdd]').forEach(b=>{const on=b.getAttribute('data-lgcdd')===window._lgcOpen,p=b.parentNode.querySelector('.lgc-pop');
   b.classList.toggle('open',on);b.setAttribute('aria-expanded',on?'true':'false');if(!p)return;p.hidden=!on;if(on)_lgcPlace(p);});}
 function _lgcPlace(p){p.classList.remove('r','u');const r=p.getBoundingClientRect(),b=p.parentNode.getBoundingClientRect();
@@ -8156,7 +8202,7 @@ function ledgerDailyChart(wrapEl,pts,o){
   let cvs=null;
   const tw=(txt,px,ls)=>{let w=0;try{cvs=cvs||document.createElement('canvas');const g=cvs.getContext('2d');g.font=px+'px '+FONT;w=g.measureText(txt).width;}catch(e){}
     return (w>0?w:txt.length*px*0.6)+txt.length*(ls||0);};
-  const draw=()=>{
+  const draw=()=>{_lgcKeyDraw(wrapEl,{id:o.id,v:cum[cum.length-1],color:'var(--text3)'});
     const W=Math.max(240,Math.round(wrapEl.clientWidth||900)),H=_lgXlH(wrapEl)||((W<420&&(window.innerWidth||0)<1100)?((o.phoneH&&(window.innerWidth||0)<=600)?o.phoneH:220):Math.max(160,(o.height||330)+(o._fitAdd||0))),narrow=W<420,fs=narrow?9:10;
     wrapEl._lgdW=W;
     // tick money: whole dollars from $10 up (cents only under $10), so a label is as short as it can be and the gutters stay thin
@@ -8493,8 +8539,10 @@ const _lgFitMem={};
 function _lgFitRun(wrap,o,draw){_lgFitRun0(wrap,o,draw);if(o.id)_lgFitMem[o.id+'|'+Math.round(wrap.clientWidth||0)]=o._fitAdd||0;}
 function _lgFitRun0(wrap,o,draw){const F=_lgCardFit(wrap),re=v=>{o._fitAdd=v;o._fitBusy=true;try{draw();}finally{o._fitBusy=false;}};
   const card=wrap.closest('[data-hmsec="chart"],.qb-chart-wrap,[data-p2sec="chart"]'),fr=wrap.closest('.lg-frame.lg-lside,.lg-frame.hm-lside'),mine=fr&&!_lgXlCard(wrap)?ledgerHt(fr.getAttribute('data-lgframe'),'c'):0,add=o._fitAdd||0;
+  // the bar right of the plot is the taller one: the plot goes down to its end
+  const fill=()=>{const m=wrap.closest('.lgc-main'),e=m&&m.lastElementChild;if(!e||_lgXlCard(wrap))return;const sl=Math.floor(m.getBoundingClientRect().bottom-e.getBoundingClientRect().bottom);if(sl>2)re((o._fitAdd||0)+sl);};
   if(!F){   // no calendar beside it: the chart alone takes the height a reader chose
-    const want=mine&&card?Math.round(mine-(card.getBoundingClientRect().height-add)):0;if(Math.abs(want-add)>2)re(want);return;}
+    const want=mine&&card?Math.round(mine-(card.getBoundingClientRect().height-add)):0;if(Math.abs(want-add)>2)re(want);fill();return;}
   // board 463: the row's height = the reader's own, or in automatic the calendar's, but no taller than .55 of the chart's width (352 px at least): on a tall
   // window, or with a calendar of many months, the chart used to be stretched to whatever height the calendar had
   // drawn lower than its own height the card may stand on its control column: only the plain height tells how much to add
@@ -8504,7 +8552,7 @@ function _lgFitRun0(wrap,o,draw){const F=_lgCardFit(wrap),re=v=>{o._fitAdd=v;o._
   const want=Math.round(T-nat),at=o._fitAdd||0;if(want-at>2||want<at)re(want);   // never left taller than the calendar: the page would be 1-2 px longer until the next redraw
   let h=Math.round(F.card.getBoundingClientRect().height);
   if(h<T-1&&want>0){re((o._fitAdd||0)+T-h);h=Math.round(F.card.getBoundingClientRect().height);}   // the card stood on its control column: the plot had to fill that first
-  if(mine&&h>T+2){const m=wrap.closest('.lgc-main'),e=m&&m.lastElementChild,sl=e?Math.floor(F.card.getBoundingClientRect().bottom-(parseFloat(getComputedStyle(F.card).paddingBottom)||0)-e.getBoundingClientRect().bottom):0;if(sl>2)re((o._fitAdd||0)+sl);}   // the control column is the taller one: the plot fills the card
+  fill();
   const h2=_lgCalTo(F.cal,h,F.cl);
   if(h2>h+2)re((o._fitAdd||0)+Math.round(h2-h));   // the calendar's smallest size is taller: the chart goes with it
   // REAL under 1500 px: the list beside it can make the row taller than its cards; the edge stays right under the cards
@@ -8609,7 +8657,9 @@ function ledgerZoomMount(el,o,Hpx){
   const id=o.id,M=window._lgzSt||(window._lgzSt={on:{}}),esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
   el.innerHTML='<div class="lgz-body"><div class="lgz-plot" data-lgzplot style="height:'+Hpx+'px"><canvas></canvas><canvas></canvas><div class="lgz-tip" hidden></div></div>'
     +'<div class="lgz-side" style="max-height:'+Hpx+'px"><div class="lgz-sh"><span>Lines</span><button type="button" class="lgz-b" data-lgzall="1">all</button><button type="button" class="lgz-b" data-lgzall="0">none</button><button type="button" class="lgz-b" data-lgzreset title="the whole range again (or double click the chart)">reset</button></div><div class="lgz-list" data-lgzlist></div></div></div>';
+  const sideBtns=el.querySelectorAll('.lgz-sh button'),bar=el.closest('.lgc')&&el.closest('.lgc').querySelector('[data-lgckey]');
   const box=el.querySelector('[data-lgzplot]'),[cv,cx]=box.querySelectorAll('canvas'),g=cv.getContext('2d'),k=cx.getContext('2d'),tip=el.querySelector('.lgz-tip'),list=el.querySelector('[data-lgzlist]');
+  if(bar){bar.innerHTML='';bar.onclick=null;bar.onscroll=null;bar.appendChild(el.querySelector('.lgz-side'));el.querySelector('.lgz-body').classList.add('one');}   // board 465: one bar here too
   const probe=document.createElement('i');probe.style.display='none';el.appendChild(probe);
   const css={},C=c=>{if(!css[c]){probe.style.color='';probe.style.color=c;css[c]=getComputedStyle(probe).color||'#888';}return css[c];};
   let S=[],pts=[],n=0,x0=0,x1=1,Y=null,hot=null,m=null,W=0,H=0,L=8,R=74,geo=null,rq=0,rk=0;const T=14,B=26;
@@ -8679,7 +8729,7 @@ function ledgerZoomMount(el,o,Hpx){
   list.addEventListener('click',e=>{const b=e.target.closest('[data-lgzrow]');if(!b)return;const s=S[+b.getAttribute('data-lgzrow')];s.on=!s.on;M.on[s.name]=s.on;b.classList.toggle('off',!s.on);b.setAttribute('aria-pressed',s.on);ask();});
   list.addEventListener('mouseover',e=>{const b=e.target.closest('[data-lgzrow]');setHot(b?S[+b.getAttribute('data-lgzrow')]:null);});
   list.addEventListener('mouseleave',()=>setHot(null));
-  el.querySelectorAll('.lgz-sh button').forEach(t=>{t.onclick=()=>{if(t.hasAttribute('data-lgzreset')){reset();return;}const on=t.getAttribute('data-lgzall')==='1';S.forEach(s=>{s.on=on;M.on[s.name]=on;});rows();ask();};});
+  sideBtns.forEach(t=>{t.onclick=()=>{if(t.hasAttribute('data-lgzreset')){reset();return;}const on=t.getAttribute('data-lgzall')==='1';S.forEach(s=>{s.on=on;M.on[s.name]=on;});rows();ask();};});
   // the page holds its redraw while the mouse is on the plot, as it does for the small chart
   if(id==='qbwb'){box.addEventListener('pointerenter',()=>{window._qbChartHoverActive=true;});box.addEventListener('pointerleave',()=>{if(!drag&&o.onLeave)o.onLeave();});}
   el._lgz=()=>({x0:x0,x1:x1,n:n,Y:Y,geo:geo,hot:hot&&hot.name,W:W,H:H,L:L,R:R,on:S.filter(s=>s.on).map(s=>s.name)});
@@ -8796,6 +8846,8 @@ function ledgerChartRender(wrap,o){
     // board 153 (owner 11-22): on a board with the STRATEGY LINES toggle (NT8 PAPER, WEBULL PAPER) the legend shows only while STRATEGY
     // LINES is on (so the shadow legs show with it only in WHAT-IF, board 151). The header slot is left empty. Owner 11-30: it no longer sits
     // on top of the lines - it is ONE line above the plot (and above the day strip), scrolling sideways when the names do not fit.
+    const keyed=_lgcKeyDraw(wrap,{id:o.id,n:n,name:o.keyName,v:pts[n-1].v,text:o.keyText?o.keyText(pts[n-1].v):'',color:col,lines:o.stratLines===false?[]:(o.lines||[]),lo:o,toggle:(l,on)=>{if(o.onToggle)o.onToggle(l.name,on);},redraw:()=>draw()});
+    if(keyed)lg='';   // board 465: the names stand in the bar
     const lgIn=o.stratLines!==undefined;let lgRow='';
     if(lgIn){if(le)le.innerHTML='';
       if(o.stratLines!==false&&lg)lgRow=lg.replace('<div class="lg-legend">','<div class="lg-legend lg-legend-row" data-lglegin="1">'
@@ -8810,7 +8862,7 @@ function ledgerChartRender(wrap,o){
     if(lgRow)h=lgRow+h;
     // the caveat days' switch stands in the control column (its slot is empty while the range has none)
     const cs=wrap.closest('.lgc')?wrap.closest('.lgc').querySelector('[data-lgcavslot]'):null;
-    if(cs)cs.innerHTML=(o.bands&&o.bands.length)?ledgerSwHtml('CAVEATS',ledgerCavOn(),'data-lgcav="1"','show the hatched data-caveat days ('+o.bands.length+')'):'';
+    if(cs)cs.innerHTML=(o.bands&&o.bands.length)?ledgerSwHtml('Caveats',ledgerCavOn(),'data-lgcav="1"','show the hatched data-caveat days ('+o.bands.length+')'):'';
     wrap.innerHTML=h;
     const cv=cs&&cs.querySelector('[data-lgcav]');if(cv)cv.onclick=ev=>{ev.stopPropagation();ledgerCavSet(!ledgerCavOn());draw();};
     const sv=wrap.querySelector(':scope > svg')||wrap.querySelector('svg'),xl=sv.querySelector('[data-lgx]'),dot=sv.querySelector('[data-lgdot]'),dtip=wrap.querySelector('[data-lgdaily-tip]');
@@ -28667,7 +28719,7 @@ function _hmRenderChartInto(root){
   _hmRenderHeroDefault(endVal,startVal);
   if(endVal==null){wrapEl.innerHTML='<div class="hm-empty-state">No balance reading from the broker yet</div>';return;}
   ledgerChartRender(wrapEl,{id:'hm',height:(wrapEl.clientWidth||900)<420?200:_lgTokH(wrapEl,'--lg-real-h',330),pts:ser,up:up,aria:'REAL '+(homeChartMode==='equity'?'account equity':'P&L')+', '+(_HM_RANGE_LABEL[homeRange]||''),
-    lines:_hmBrokerLines(ser),refs:_hmGoalRefs(ser),
+    lines:_hmBrokerLines(ser),refs:_hmGoalRefs(ser),keyName:homeChartMode==='equity'?'Equity':'Total',keyText:homeChartMode==='equity'?(v=>ledgerMoney(v)):null,
     // v91.70 (owner 11-21, same as NT8 PAPER): P&L view gets the % axis of the hover's own base (the account at the range start), only
     // while no deposit or withdrawal falls inside the range - then one base fits every point; equity view and a range with cash moves: none
     ...(()=>{if(homeChartMode==='equity')return {};const b0=_hmWindowStartEquity(homeRange),b=_hmPnlPctBase(homeRange);

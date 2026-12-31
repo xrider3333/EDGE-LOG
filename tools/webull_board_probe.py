@@ -3619,8 +3619,8 @@ var BKL=__BKL__, CASES=__CASES__, VP=__VP__, FIX=__FIX__, NOW=__NOW__, VARS=__VA
     r.chartSig=csv?[].map.call(csv.querySelectorAll('path,polyline'),function(e){return e.getAttribute('d')||e.getAttribute('points')||'';}).join('|'):null;
     var mk=csv?csv.querySelector('[data-lgmark]'):null;
     r.markText=mk&&mk.nextElementSibling?(mk.nextElementSibling.textContent||'').trim():null;
-    r.lines=[].map.call(d.querySelectorAll('.qbx-chart .lg-legend [data-lgline]'),function(b){return (b.textContent||'').trim();});
-    r.lineDashes=[].map.call(d.querySelectorAll('.qbx-chart .lg-legend svg line'),function(l){return l.getAttribute('stroke-dasharray')||'none';});
+    var lgL=[].slice.call(d.querySelectorAll('.qbx-chart .lg-legend [data-lgline]')).sort(function(a,b){return a.getAttribute('data-lgline')-b.getAttribute('data-lgline');});r.lines=lgL.map(function(b){return ((b.querySelector('.nm')||b).textContent||'').trim();});
+    r.lineDashes=[].map.call(lgL.map(function(b){return b.querySelector('svg line');}),function(l){return l.getAttribute('stroke-dasharray')||'none';});
     r.lineIconW=Math.max.apply(null,[0].concat([].map.call(d.querySelectorAll('.qbx-chart .lg-legend svg'),function(s){return Math.round(s.getBoundingClientRect().width);})));
     // board 209 (owner 12-01): no caption and no key under the chart. What the lines mean is the ALL pill's hover; the caveat days have their own switch in
     // the control column (off by default, owner 11-18), its hover counting them; each hatched day says its own caveat
@@ -4102,7 +4102,7 @@ __S11JS__
             // (board 183: no LIVE / WHAT-IF view), and leaves both again when it is switched off
             var shs=[].slice.call(D().querySelectorAll('[data-lglist="qb"] [data-lgsw^="sh:"]'));out.tog.shN=shs.length;out.tog.shOnDef=shs.filter(function(x){return x.classList.contains('on');}).length;
             out.tog.views=D().querySelectorAll('[data-lgvboard="qb"][data-lgvview]').length;
-            var shl=function(){return [].map.call(D().querySelectorAll('.qbx-chart [data-lgline][data-lglegshadow]'),function(b){return b.textContent;}).filter(function(t){return !!t;});};
+            var shl=function(){return [].map.call(D().querySelectorAll('.qbx-chart [data-lgline][data-lglegshadow]'),function(b){return (b.querySelector('.nm')||b).textContent;}).filter(function(t){return !!t;});};
             out.tog.shLinesDef=shl().length;
             if(shs.length){var shKeys=shs.map(function(x){return x.getAttribute('data-lgsw');}),swq=function(k){return [].filter.call(D().querySelectorAll('[data-lglist="qb"] [data-lgsw]'),function(x){return x.getAttribute('data-lgsw')===k;})[0]||null;};
               for(var si=0;si<shKeys.length;si++){var sb1=swq(shKeys[si]);sb1.click();await new Promise(function(r){setTimeout(r,300);});if(shl().length){out.tog.shPick=shKeys[si];break;}
