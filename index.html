@@ -1207,9 +1207,7 @@ svg rect[data-hmc]:hover{stroke:rgba(255,255,255,.75);stroke-width:1.2px}[data-s
 .bka.bka-chipline .bka-chips{padding:2px 0 4px}.bka.bka-chipline .bka-whatif{padding:0 0 2px}
 .lg-row .lg-kind{text-transform:lowercase;font-weight:600}
 .lg-warn-dot{color:var(--warn,var(--yellow));font-size:9px;margin-left:4px;cursor:help;vertical-align:1px}
-/* owner 11-30 round 3: the on / off line, the venue marker (green, unlike the orange warning dot), the one placeholder, the expansion lines */
-.lg-onoff{display:flex;align-items:center;gap:6px;margin:18px 4px 14px;font-size:8.5px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--text5)}
-.lg-onoff::after{content:'';flex:1;height:1px;background:var(--border2)}
+/* owner 11-30 round 3: the venue marker (green, unlike the orange warning dot), the one placeholder, the expansion lines */
 /* owner 11-30 (board 195): 'implemented' = ONE small blue dot after the name, no label; where it runs is its hover and its expansion line */
 .lg-venue{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--blue);margin:0 0 0 5px;vertical-align:1px;cursor:help;flex:none}
 .lg-row-nil{color:var(--text5)}
@@ -2121,10 +2119,6 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
   padding:8px;background:var(--bg1);border:1px solid var(--border);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .lg-paper .lg-row{padding:4px 6px;border-bottom:1px solid color-mix(in srgb,var(--border2) 35%,transparent);border-radius:0}
 .lg-paper .lg-row-name{font-size:11px;font-weight:400;letter-spacing:.2px}
-.lg-paper .lg-row .lg-sw,.lg-paper .lg-row .lg-row-sw{opacity:0;transition:opacity .12s}
-.lg-paper .lg-row:hover .lg-sw,.lg-paper .lg-row:focus-within .lg-sw,
-.lg-paper .lg-row:hover .lg-row-sw,.lg-paper .lg-row:focus-within .lg-row-sw{opacity:1}
-@media (hover:none){.lg-paper .lg-row .lg-sw,.lg-paper .lg-row .lg-row-sw{opacity:1}}
 /* ══ BOARD 183 (owner 11-25: 'less stimulating, more Robinhood-esque minimalist') ══════════════
    The paper ledgers keep every number - daily bars, strategy lines, every ledger trade, the
    calendar where it is. This sheet changes only the look: one small type scale, normal weight,
@@ -2245,6 +2239,9 @@ button.lg-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
 .lg-kp-hide.lg-kp-hide.lg-kp-hide{display:none!important}
 .lg-row.lg-kp-head.lg-kp-head.lg-kp-head{cursor:default;min-height:0!important;padding-top:3px!important;padding-bottom:3px!important;background:none!important}
 .lg-kp-head .lg-kp.lg-kp{font:500 8px/1.3 var(--lg-sans);letter-spacing:.4px;color:var(--text5);cursor:help}
+/* a heading sorts the list by its column (board 464) */
+.lg-kp-head [data-lgsort].lg-kph{cursor:pointer;user-select:none;-webkit-user-select:none;white-space:nowrap}.lg-kp-head .lg-kph:not(.lg-kp){display:block;font:500 8px/1.3 var(--lg-sans);letter-spacing:.4px;color:var(--text5)}
+.lg-kp-head .lg-kph.lg-kph:hover,.lg-kp-head .lg-kph.lg-kph.on{color:var(--text2)}.lg-sarr{display:inline-block;margin-left:2px;font-size:6px;font-style:normal;letter-spacing:0;vertical-align:1px}
 .lg-kp-head .lg-sw.lg-sw-ph{height:1px!important}
 .lg-list.lg-list-row1.lg-kp1[data-lglist] .lg-row{grid-template-columns:minmax(0,1fr) var(--kt) auto;gap:0 4px}
 /* the other ledger's figure under this one's */
@@ -3132,7 +3129,6 @@ html.rx-fit0 [data-rexp="1"] [data-rescroll]{visibility:hidden}
 .lg-tl-fclear{margin-top:4px;align-self:flex-end;background:none;border:0;color:var(--text4);font-size:11px;padding:4px 8px;cursor:pointer}
 .lg-tl-fclear:disabled{opacity:.4;cursor:default}
 /* owner 11-30 (board 202): under RISK n % an OFF row keeps its as-traded figure - greyed, with the size it is in, so units never mix */
-.lg-row-val.lg-row-val-fx,.lg-row-val.lg-row-val-fx *{color:var(--text5)!important}
 .lg-row-unit{display:inline-block;margin-left:5px;padding:0 5px;border:1px solid var(--border2);border-radius:999px;font-size:9px;line-height:14px;color:var(--text5);font-family:var(--lg-sans);font-weight:400;vertical-align:1px;white-space:nowrap}
 .lg-x-line .lg-row-unit{margin:0 6px 0 0;flex:none}
 /* DUSK (owner 11-29, from the glass-dashboard reel): a warm dusk gradient behind one dark see-through ledger window, amber accent.
@@ -6273,32 +6269,41 @@ function ledgerCalStep(days,mo,n){const ms=ledgerCalMonths(days);if(!ms.length)r
 // o.moreSet; the handler keeps it current, so the board's next render draws the same rows open. NT8's p2more span and WEBULL's html
 // splice are gone; the rows are built from the same slot.
 const LEDGER_MORE_SETS={};
-// owner 11-30 (GO via MANAGER, full spec): the paper ledgers' strategy lists. TOP block = every leg whose switch is ON
-// (it moves up when switched on, back down when off; board 388: a live leg too); below it the rest; retired at the very bottom. Inside each block A-Z
-// by name - family, then run number (#382.2 before #422.2) - and the same family + run by P&L high to low. Order only: what is counted, the
-// rows, switches and money are unchanged. ledgerListHtml(groups, {sortOn:true}) sorts each group's rows ('~other' stays last) together with
-// its g.xrows (html rows: the ML shadow rows that sit in that block); bkaPanelHtml sorts its own book rows the same way.
+// The paper ledgers' strategy lists: ONE list, whatever is switched on or off (owner 12-30, board 464; before, the rows switched off stood in a
+// second part). The reader sorts it by a click on a column's heading; the start is A-Z by name - family, then run number (#382.2 before #422.2) - and
+// the same family + run by P&L high to low. Retired stays its own fold at the bottom. Order only: what is counted, the rows, switches and money are
+// unchanged. ledgerListHtml(groups, {sortOn:true}) sorts each group's rows ('~other' stays last) together with its g.xrows (html rows);
+// bkaPanelHtml sorts its own book rows the same way.
 function ledgerTxt(v){return String(v==null?'':v).replace(/<[^>]*>/g,'').replace(/&[a-z#0-9]+;/gi,' ').replace(/\s+/g,' ').trim().replace(/^[^A-Za-z0-9]+/,'');}
-function ledgerRowNum(v){const t=String(v==null?'':v).replace(/<[^>]*>/g,' ').replace(/\u2212/g,'-').replace(/,/g,'');const m=/([+-]?)\s*\$\s*(\d+(?:\.\d+)?)/.exec(t)||/([+-]?)(\d+(?:\.\d+)?)/.exec(t);
-  return m?(m[1]==='-'?-1:1)*(+m[2]):null;}
+function ledgerRowNum(v){const t=String(v==null?'':v).replace(/<[^>]*>/g,' ').replace(/\u2212/g,'-').replace(/,/g,'');const m=/([+-]?)\s*\$\s*(\d+(?:\.\d+)?)([kM]?)/.exec(t)||/([+-]?)(\d+(?:\.\d+)?)/.exec(t);
+  return m?(m[1]==='-'?-1:1)*(+m[2])*(m[3]==='k'?1e3:(m[3]==='M'?1e6:1)):null;}   // '+$1.4k' is 1,400, more than '+$969.87'
 function ledgerRunKey(t){const m=/^(.*?#\s*\d+(?:\.\d+)*)/.exec(String(t||''));return m?m[1]:String(t||'');}   // 'NOISE #422.2 raw' -> 'NOISE #422.2'
 function ledgerOrderCmp(a,b){const o={numeric:true,sensitivity:'base'},c=ledgerRunKey(a.nm).localeCompare(ledgerRunKey(b.nm),undefined,o);if(c)return c;
   const pa=a.pl==null?-Infinity:a.pl,pb=b.pl==null?-Infinity:b.pl;if(pa!==pb)return pb>pa?1:-1;
   return a.nm.localeCompare(b.nm,undefined,o);}
-// owner 11-30 follow-up (ONE flat list): o.sortOn sorts a group's rows - the rows switched on (r.sw; a row without a switch: r.top) first, then ledgerOrderCmp. o.sortBy {col:'name'|'net', dir} = a board's own sort control instead (NT8 Name / Net).
+// the chosen order of one list, kept in this browser: {k: 'nm' or a key figure, d: 1 up / -1 down}
+function ledgerSortGet(id){let m=null;try{m=/^([a-z]+):(-?1)$/.exec(localStorage.getItem('el_lg_sort_'+id)||'');}catch(e){}
+  return (m&&(m[1]==='nm'||LEDGER_KP.some(d=>d[0]===m[1])))?{k:m[1],d:+m[2]}:{k:'nm',d:1};}
+// the number a row is sorted by: the real one behind its cell, never the printed text; null = the row shows a dash (it goes to the end)
+function ledgerSortNum(r,k,base){
+  if(k==='tot'){if(/lg-row-nil/.test(String(r.value)))return null;const p=ledgerRowNum(r.value),t=(r.kp&&r.kp.tot!=null&&isFinite(r.kp.tot))?+r.kp.tot:null;
+    return (t!=null&&(p==null||Math.abs(t-p)<=Math.max(1,Math.abs(p)*0.006)))?t:p;}
+  const c=r.kp?ledgerKpCalc(r.kp,base)[k]:null;return (c&&c.v!=null&&isFinite(c.v))?+c.v:null;}
+// o.sortOn: a group's rows in the order o.srt ({k, d, base}, set by ledgerListHtml); equal figures stand A-Z
 function ledgerGroupRowsHtml(g,o,row){const R=(g.rows||[]).filter(Boolean),X=(g.xrows||[]).filter(Boolean);
   if(!o.sortOn)return R.map(row).join('')+X.map(x=>x.html||'').join('');
-  const tail=R.filter(r=>r.key==='~other'),by=o.sortBy||null,nl=v=>v==null||!isFinite(v);
-  const it=R.filter(r=>r.key!=='~other').map((r,i)=>({h:()=>row(r),i:i,top:r.sw?!!r.sw.on&&!r.off:(r.top!=null?!!r.top:!r.off),nm:ledgerTxt(r.name),pl:ledgerRowNum(r.value)}))
-    .concat(X.map((x,j)=>({h:()=>x.html||'',i:R.length+j,top:!!x.on,nm:x.nm||'',pl:x.pl})));
-  const sg=by&&by.dir==='asc'?1:-1;
-  const cmp=(by&&by.col==='name')?((a,b)=>sg*a.nm.localeCompare(b.nm,undefined,{numeric:true,sensitivity:'base'}))
-    :(by&&by.col==='net')?((a,b)=>nl(a.pl)&&nl(b.pl)?0:nl(a.pl)?1:nl(b.pl)?-1:(a.pl===b.pl?0:sg*(a.pl<b.pl?-1:1)))
-    :ledgerOrderCmp;
-  // owner 12-27 (board 388): above the 'off' line stand only the rows switched on for the chart; every row switched off, live or not, stands
-  // under it, whatever the sort (the sort orders each of the two parts)
-  const srt=it.sort((a,b)=>(a.top!==b.top?(a.top?-1:1):0)||cmp(a,b)||(a.i-b.i)),dv=it.some(x=>!x.top)&&(it.some(x=>x.top)||(g.rows||[]).some(r=>r&&r.sw));
-  return srt.map((x,k)=>((dv&&!x.top&&(!k||srt[k-1].top))?'<div class="lg-onoff" role="separator" data-lgonoff="1" title="above: on the chart - below: switched off">off</div>':'')+x.h()).join('')+tail.map(row).join('');}
+  const tail=R.filter(r=>r.key==='~other'),S=o.srt||{k:'nm',d:1};
+  const it=R.filter(r=>r.key!=='~other').map((r,i)=>({h:()=>row(r),i:i,nm:ledgerTxt(r.name),pl:ledgerRowNum(r.value),v:S.k==='nm'?null:ledgerSortNum(r,S.k,S.base)}))
+    .concat(X.map((x,j)=>({h:()=>x.html||'',i:R.length+j,nm:x.nm||'',pl:x.pl,v:S.k==='tot'?x.pl:null})));
+  const cmp=S.k==='nm'?((a,b)=>S.d*ledgerOrderCmp(a,b)):((a,b)=>a.v==null||b.v==null?(a.v==null?1:0)-(b.v==null?1:0):S.d*(a.v-b.v));
+  return it.sort((a,b)=>cmp(a,b)||ledgerOrderCmp(a,b)||(a.i-b.i)).map(x=>x.h()).join('')+tail.map(row).join('');}
+document.addEventListener('click',ledgerSortTap);
+document.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')ledgerSortTap(e);});
+function ledgerSortTap(e){const h=e.target&&e.target.closest?e.target.closest('[data-lgsort]'):null,l=h?h.closest('[data-lglist]'):null;if(!l)return;
+  e.preventDefault();const k=h.getAttribute('data-lgsort'),id=l.getAttribute('data-lglist'),was=h.getAttribute('data-lgsortd');
+  try{localStorage.setItem('el_lg_sort_'+id,k+':'+(was?-was:(k==='nm'?1:-1)));}catch(x){}
+  if(id==='p2')window._legSortCol=null;   // the sort inside its Filters row gives way to the heading
+  renderApp();if(e.type==='keydown'){const n=document.querySelector('[data-lglist="'+id+'"] [data-lgsort="'+k+'"]');if(n)n.focus({preventScroll:true});}}
 // the small word on a row for what it is (shadow), drawn like the book chips; a live row has its blue dot and no word (board 388)
 function ledgerKindTag(k){return ' <span class="bka-btag lg-kind" data-lgkind="'+k+'">'+k+'</span>';}
 // owner 11-30 follow-up: ONE flat list - merge the book as-if rows (bkaPanelHtml part 'flat') into a board's own rows. A book leg that IS
@@ -6324,7 +6329,7 @@ const LEDGER_WARN_RE=/\s?<span class="(?:lg-row-warn|bka-stale|lg-warn-dot)"(?:[
 const LEDGER_CROWN_RE=new RegExp('<span title="([^"]*)"[^>]*>'+String.fromCodePoint(0x1F451)+'</span>','g');
 function ledgerUnEsc(v){return String(v==null?'':v).replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');}
 // owner 11-30 (board 202): U = the board's fixed size word ('10 sh', '1 NQ') while it shows a SIZED view (RISK n %), else ''. An OFF row
-// is not in the sized account, so its figure stays as traded: greyed, a small U tag beside it and a line in its expansion. r.xlines = plain
+// is not in the sized account, so its figure stays as traded: a small U tag beside it and a line in its expansion. r.xlines = plain
 // extra lines for the expansion (e.g. 'sized off worst backtest loss, no stop').
 // owner 12-25 (board 363): the chips of the books that hold a strategy (20 25 ... #463) are a line of its expansion, not of the row; 'time exit, no
 // price stop' is two words on the row and the full words there
@@ -6385,7 +6390,7 @@ function ledgerRowPrep(r,S,U){
     tag:tag,venueDot:r.venue?('<span class="lg-venue" data-lgvenue="'+esc(r.venue.label)+'" role="img" aria-label="'+esc(r.venue.tip)+'" title="'+esc(r.venue.tip)+'"></span>'):'',
     warnDot:W.length?('<span class="lg-warn-dot" data-lgwarn="'+W.length+'" role="img" aria-label="warning: '+esc(dotTip)+'" title="'+esc(dotTip)+'">&#9679;</span>'):'',
     value:nil?('<span class="lg-row-nil'+(r.nilShort?' lg-row-niltxt':'')+'" title="'+esc(nilTxt)+'">'+(r.nilShort?esc(r.nilShort):'&mdash;')+'</span>'):(fx?(r.value+'<span class="lg-row-unit" title="off: its as-traded figure at '+esc(U)+', not sized">'+esc(U)+'</span>'):r.value),
-    cls:nil?'':(fx?'lg-row-val-fx':r.cls),
+    cls:nil?'':r.cls,
     more:body?{open:open,html:body}:r.more});}
 // ── KEY FIGURES (owner 12-25, board 362): small figures to the right of every strategy name in the lists of NT8 PAPER and WEBULL PAPER. ONE
 //   choice and order for both ledgers (el_lg_kp), so a strategy reads the same in both; COMPARE (el_lg_kpcmp) puts the other ledger's figure for
@@ -6533,10 +6538,12 @@ function ledgerKpCells(C,r,val){const esc=v=>String(v==null?'':v).replace(/&/g,'
   const pre=m?(LEDGER_KP_NAME[C.oth]+', '+m.label+' ('+LEDGER_KP_KIND[m.kind]+(C.S.from?', since '+C.S.from:'')+') · '):(LEDGER_KP_NAME[C.oth]+' · ');
   const h=C.on.map(k=>{if(k!=='tot')i++;return (k==='tot'?val:cell(k,own,'own','not a single strategy',''))+(C.cmp?cell(k,ot,'oth',C.S?'this strategy is not in that ledger':C.why,pre):'');}).join('');
   return (C.on.indexOf('tot')<0?val.replace('class="lg-row-val','class="lg-kp-hide lg-row-val'):'')+h;}
-// the heading of the columns: each figure's short name, its definition on hover
-function ledgerKpHead(C){if(!C.on.length)return '';let i=0;const esc=v=>String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
-  return '<div class="lg-row lg-kp-head" data-lgkphead="1"><span>&nbsp;</span>'+C.on.map(k=>{const d=LEDGER_KP.find(x=>x[0]===k);if(k!=='tot')i++;const c=k==='tot'?0:i;
-    return '<span class="lg-kp own'+(k==='tot'?' tot':'')+'" style="--c:'+c+';--p:'+(C.on.indexOf(k)+1)+'" title="'+esc(d[2]+': '+d[3])+'">'+d[1]+'</span>'+(C.cmp?'<span class="lg-kp oth'+(k==='tot'?' tot':'')+'" style="--c:'+c+';--p:'+(C.on.indexOf(k)+1)+'" title="'+esc(d[2]+' of the same strategy in '+LEDGER_KP_NAME[C.oth]+', same range, as traded')+'">'+LEDGER_KP_SHORT[C.oth]+'</span>':'');}).join('')+'<span class="lg-sw lg-sw-ph" aria-hidden="true"></span></div>';}
+// the heading of the columns: each figure's short name, its definition on hover; a click sorts the list by it, a second click turns the order round
+function ledgerKpHead(C,S){let i=0;const esc=v=>String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+  const at=(k,w)=>{const on=S&&S.k===k;return ' role="button" tabindex="0" data-lgsort="'+k+'"'+(on?' data-lgsortd="'+S.d+'"':'')+' aria-label="'+esc('sort by '+w+(on?(S.d>0?', now rising':', now falling'):''))+'"';};
+  const ar=k=>S&&S.k===k?'<i class="lg-sarr" aria-hidden="true">'+(S.d>0?'&#9650;':'&#9660;')+'</i>':'',cl=k=>' lg-kph'+(S&&S.k===k?' on':'');
+  return '<div class="lg-row lg-kp-head" data-lgkphead="1"><span><span class="'+cl('nm').trim()+'"'+at('nm','name')+' title="Name: a click sorts the list, a second click turns the order round">NAME'+ar('nm')+'</span></span>'+C.on.map(k=>{const d=LEDGER_KP.find(x=>x[0]===k);if(k!=='tot')i++;const c=k==='tot'?0:i;
+    return '<span class="lg-kp own'+(k==='tot'?' tot':'')+cl(k)+'"'+at(k,d[2])+' style="--c:'+c+';--p:'+(C.on.indexOf(k)+1)+'" title="'+esc(d[2]+': '+d[3])+'">'+d[1]+ar(k)+'</span>'+(C.cmp?'<span class="lg-kp oth'+(k==='tot'?' tot':'')+'" style="--c:'+c+';--p:'+(C.on.indexOf(k)+1)+'" title="'+esc(d[2]+' of the same strategy in '+LEDGER_KP_NAME[C.oth]+', same range, as traded')+'">'+LEDGER_KP_SHORT[C.oth]+'</span>':'');}).join('')+'<span class="lg-sw lg-sw-ph" aria-hidden="true"></span></div>';}
 // FIGURES (which ones, in what order) and COMPARE: one slim line under the list's title
 function ledgerKpBar(C){const P=C.P,nm=k=>LEDGER_KP.find(d=>d[0]===k);
   const opts=P.order.map((k,i)=>'<span class="lg-kp-opt"><button type="button" class="'+(P.on.indexOf(k)>=0?'active':'')+'" data-lgkpon="'+k+'" aria-pressed="'+(P.on.indexOf(k)>=0)+'" title="'+nm(k)[3].replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+nm(k)[2]+'</button>'
@@ -6562,6 +6569,9 @@ function ledgerListHtml(groups,o){
     groups=(groups||[]).map(g=>(g&&g.rows)?Object.assign({},g,{rows:g.rows.map(r=>ledgerRowPrep(r,S,o.sizedUnit||''))}):g);ledgerNamesApart(groups);}
   const anySw=(groups||[]).some(g=>(g.rows||[]).some(r=>r&&r.sw));
   const KC=o.kp?ledgerKpCtx(String(o.id||''),o.kp):null;let kpHd=0;   // board 362: the key figures
+  // the order (board 464): the board's own sort control (NT8 PAPER's Filters row) while it is set, else the heading the reader clicked; a column this window does not show falls back to the name
+  if(o.sortOn){let s=o.sortBy?{k:o.sortBy.col==='name'?'nm':'tot',d:o.sortBy.dir==='asc'?1:-1}:ledgerSortGet(String(o.id||'lg'));if(!o.sortBy&&s.k!=='nm'&&(!KC||KC.on.indexOf(s.k)<0))s={k:'nm',d:1};
+    o=Object.assign({},o,{srt:{k:s.k,d:s.d,base:KC?KC.base:null}});}
   const anyMore=(groups||[]).some(g=>(g.rows||[]).some(r=>r&&r.more));
   if(o.moreSet)LEDGER_MORE_SETS[String(o.id||'lg')]=o.moreSet;
   const row=r=>(r.div?'<div class="lg-row lg-row-div'+(r.off?' off':'')+'" data-lgbkarow="'+esc(r.key)+'"'+(r.title?' title="'+esc(r.title)+'"':'')+(r.more?' aria-expanded="'+!!r.more.open+'"':'')+'>'
@@ -6584,7 +6594,7 @@ function ledgerListHtml(groups,o){
       const hd=g.title?(g.fold
         ?'<button type="button" class="lg-grp-hd" data-lggrp="'+esc(g.key)+'" aria-expanded="'+!!g.open+'"'+(g.titleTip?' title="'+esc(g.titleTip)+'"':'')+'><span>'+g.title+(g.count!=null?' &middot; '+g.count:'')+help+'</span><span class="lg-chev" aria-hidden="true">&#9662;</span></button>'
         :'<div class="lg-grp-hd'+(g.hdHidden?' lg-sr':'')+'"'+(g.titleTip?' title="'+esc(g.titleTip)+'"':'')+'><span>'+g.title+(g.count!=null?' &middot; '+g.count:'')+help+'</span></div>'):'';
-      const body=(!g.fold||g.open)?((g.lbl?'<div class="lg-grp-lbl" aria-hidden="true">'+g.lbl+'</div>':'')+(g.note?'<div class="lg-grp-note">'+g.note+'</div>':'')+((KC&&(g.rows||[]).length&&!kpHd++)?ledgerKpHead(KC):'')+ledgerGroupRowsHtml(g,o,row)+(g.after||'')):'';   // g.after: html under the rows (11-23: the ML shadow rows, the book panel)
+      const body=(!g.fold||g.open)?((g.lbl?'<div class="lg-grp-lbl" aria-hidden="true">'+g.lbl+'</div>':'')+(g.note?'<div class="lg-grp-note">'+g.note+'</div>':'')+((KC&&(g.rows||[]).length&&!kpHd++)?ledgerKpHead(KC,o.srt):'')+ledgerGroupRowsHtml(g,o,row)+(g.after||'')):'';   // g.after: html under the rows (11-23: the ML shadow rows, the book panel)
       return '<div class="lg-grp" data-lggroup="'+esc(g.key||'')+'">'+hd+body+'</div>';
   };
   const foot=o.foot?'<div class="lg-list-foot">'+o.foot+'</div>':'';
@@ -65636,7 +65646,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 +seg('pkind','ML',PKIND==='ML','ML','only the ML overlays (hybrid gates and size tilts)')+'</div>'
               +'<div class="p2seg" data-ptray>'+seg('pfam','ALL',PFAM==='ALL','All','every strategy family')
                 +_famList.map(f=>seg('pfam',f,PFAM===f,f,'show only the '+f+' family')).join('')+'</div>'
-              +'<div class="p2seg" data-ptray>'+['board','leg','net'].map(k=>'<span data-lsort="'+k+'" title="'+_pnX(k==='board'?'Board order: the live strategies and the shadows switched on at the top, then A-Z, then P&L':('Sort by '+sortLbl[k].toLowerCase()+(_lsCol===k?(_lsDir==='asc'?' (lowest first - tap again to flip)':' (highest first - tap again to flip)'):'')))+'"'
+              +'<div class="p2seg" data-ptray>'+['board','leg','net'].map(k=>'<span data-lsort="'+k+'" title="'+_pnX(k==='board'?'Board order: the order chosen on the headings of the list (A-Z to start with)':('Sort by '+sortLbl[k].toLowerCase()+(_lsCol===k?(_lsDir==='asc'?' (lowest first - tap again to flip)':' (highest first - tap again to flip)'):'')))+'"'
                 +(_lsCol===k?' class="on"':'')+'>'+sortLbl[k]+((_lsCol===k&&k!=='board')?(_lsDir==='asc'?' ▲':' ▼'):'')+'</span>').join('')+'</div>'
               +'<div class="p2pills"><span class="p2pill'+(PBASE?' on':'')+'" data-pbase role="switch" aria-checked="'+(PBASE?'true':'false')+'" title="Show only each family baseline configuration. An ML overlay is never a baseline, so this hides every ML leg.">Baselines only</span></div>'
             +'</div>';
