@@ -445,6 +445,17 @@ class SlowPrice:
         self._watched = watched or self._armed
         self._ask, self._retry_at, self._stop = None, 0.0, threading.Event()
         self.last_ok, self.asked, self.failed, self._proved = None, 0, 0, None
+        self._sign_ins = []              # its own count: prices never use up a sign-in of the orders
+
+    def _client(self):
+        if self._ask is None:
+            self._ask = sign_in(lambda: _bounded(self._make, SLOW_TIMEOUT_S * 3), self._sign_ins, self._clock)
+        return self._ask
+
+    def _drop(self, e):
+        """A new sign-in rewrites the shared sign-in file: only when Webull refused this one."""
+        if any(w in str(e).upper() for w in LOGIN_WORDS):
+            self._ask = None
 
     @staticmethod
     def _armed():
@@ -466,8 +477,8 @@ class SlowPrice:
                 self.log(f"[live-copy] slow price step failed: {type(e).__name__}: {e}")
 
     def prove(self, nowdt=None):
-        """Once a session day from 09:32 New York, before ORB can have opened: ask once, write down how long it took and how old
-        the price was. Goes nowhere else."""
+        """Once a session day from 09:32 New York, before ORB can have opened: ask once, write down
+        how long it took and how old the price was. Goes nowhere else."""
         from . import qqq_exec as qe
         nowdt = nowdt or qe._now_et()
         day = nowdt.strftime("%Y-%m-%d")
@@ -475,12 +486,12 @@ class SlowPrice:
             return None
         self._proved, t0, price, epoch, why = day, self._clock(), None, None, ""
         try:
-            if self._ask is None:
-                self._ask = _bounded(self._make, SLOW_TIMEOUT_S * 3)
+            ask = self._client()
             t0 = self._clock()
-            price, epoch = read_snapshot(_bounded(self._ask, SLOW_TIMEOUT_S))[:2]
+            price, epoch = read_snapshot(_bounded(ask, SLOW_TIMEOUT_S))[:2]
         except Exception as e:
-            self._ask, why = None, f"{type(e).__name__}: {str(e)[:120]}"
+            self._drop(e)
+            why = f"{type(e).__name__}: {str(e)[:120]}"
         now = self._clock()
         row = {"ts_et": nowdt.strftime("%Y-%m-%d %H:%M:%S"), "ok": price is not None and epoch is not None,
                "took_s": round(now - t0, 3), "age_s": "" if epoch is None else round(now - epoch, 3),
@@ -496,14 +507,13 @@ class SlowPrice:
                 or self._clock() < self._retry_at:
             return False
         try:
-            if self._ask is None:
-                self._ask = _bounded(self._make, SLOW_TIMEOUT_S * 3)
-                self.log("[live-copy] no fresh trade price with a trade open -- asking Webull for the price")
+            client = self._client()
             self.asked += 1
-            price, epoch, bid, ask, q = read_snapshot(_bounded(self._ask, SLOW_TIMEOUT_S))
+            price, epoch, bid, ask, q = read_snapshot(_bounded(client, SLOW_TIMEOUT_S))
         except Exception as e:
             self.failed += 1
-            self._ask, self._retry_at = None, self._clock() + SLOW_BACKOFF_S
+            self._drop(e)
+            self._retry_at = self._clock() + SLOW_BACKOFF_S
             self.log(f"[live-copy] own price request failed, next one in {SLOW_BACKOFF_S:g} s: "
                      f"{type(e).__name__}: {str(e)[:200]}")
             return False
@@ -723,7 +733,7 @@ LOGIN_WORDS = ("INVALID_TOKEN", "UNAUTHORIZED", "ERROR_INIT_TOKEN", "ERROR_CHECK
 def sign_in(build, tries, clock=time.time):
     """Every sign-in of the copy (OrderAdapter._client): at most two in LOGIN_EVERY_S, because each
     one may rewrite the sign-in file the paper program reads and ask the owner for an approval.
-    A try that never reached the login (no network) does not count."""
+    A try that failed for another reason (no network) does not count, one that hung does."""
     now = clock()
     tries[:] = [t for t in tries if 0 <= now - t < LOGIN_EVERY_S]
     if len(tries) >= 2:
@@ -732,7 +742,7 @@ def sign_in(build, tries, clock=time.time):
     try:
         return build()
     except Exception as e:
-        if not any(w in str(e).upper() for w in LOGIN_WORDS):
+        if not isinstance(e, TimeoutError) and not any(w in str(e).upper() for w in LOGIN_WORDS):
             tries.remove(now)
         raise
 
@@ -789,8 +799,11 @@ def kill_open(kb):
 
 
 def keep_kill(kb):
-    """What stays of KILL's record when the KILL file is taken away: an order without an answer."""
-    last = kill_open(kb) if is_copy() else None
+    """What stays of KILL's record when the KILL file is taken away: an order without an answer. The
+    waiting closes were dropped, so account and book are compared again: a share left rings."""
+    if not is_copy():
+        return {}
+    _MEM["book_ok"], last = False, kill_open(kb)
     return {k: kb[k] for k in ("last_order", "waits", "asked") if k in kb} if last else {}
 
 

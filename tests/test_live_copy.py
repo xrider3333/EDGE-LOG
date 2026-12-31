@@ -233,6 +233,43 @@ def test_slow_price_backs_off_after_a_failure_or_a_hang(monkeypatch):
     assert len(n) == 2
 
 
+def test_slow_price_signs_in_again_only_when_webull_refused_it():
+    clock, made, err = [T], [], ["connection reset"]
+    s = lc.RelayStream(log=NOOP, clock=lambda: clock[0], slow=_Slow())
+
+    def ask():
+        raise RuntimeError(err[0])
+
+    def go(n, make):
+        p = lc.SlowPrice(s, log=NOOP, clock=lambda: clock[0], make=make, watched=lambda: True)
+        for _ in range(n):
+            assert p.step() is False
+            clock[0] += lc.SLOW_BACKOFF_S + 1
+        return p
+    good = lambda: made.append(1) or ask  # noqa: E731
+    assert go(9, good).failed == 9 and len(made) == 1             # no network: the client stays
+    made.clear()
+    err[0] = "HTTP Status: 401 UNAUTHORIZED"
+    go(9, good)
+    assert len(made) == 2                                         # refused: twice in 10 minutes at most
+    made.clear()
+
+    def hung():
+        made.append(1)
+        raise TimeoutError("no answer within 18 s")
+    go(9, hung)
+    assert len(made) == 2
+
+
+def test_kill_file_removed_with_a_final_order_compares_again(copy_env, monkeypatch):
+    kb = {"last_try": T, "last_order": {"client_order_id": "x", "final": "REJECTED"}}
+    lc._MEM["book_ok"] = True
+    assert lc.keep_kill(kb) == {} and lc._MEM["book_ok"] is False
+    lc._MEM["book_ok"] = True
+    monkeypatch.delenv("EDGELOG_QQQ_ROLE")
+    assert lc.keep_kill(kb) == {} and lc._MEM["book_ok"] is True
+
+
 def test_snapshot_fields():
     assert lc.read_snapshot({"close": "500.1", "last_trade_time": 1.7e12, "bid": "500", "ask": "500.2",
                              "quote_time": 1.7e12}) == (500.1, 1.7e9, 500.0, 500.2, 1.7e9)
