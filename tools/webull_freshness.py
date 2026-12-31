@@ -1374,10 +1374,12 @@ def collect(paths, run_cmd=None):
     copy_dir = paths.get("live_copy_dir")
     if copy_dir and os.path.exists(os.path.join(copy_dir, "config.json")):
         st, _err = read_json(os.path.join(copy_dir, "state.json"))
+        orders, orders_err = read_json(os.path.join(copy_dir, "orders_state.LIVE.json"))
         snap["live_copy"] = {
             "epoch": serving_lock_epoch(os.path.join(copy_dir, "SERVING.lock")),
             "armed": os.path.exists(os.path.join(copy_dir, "ARM_LIVE")),
-            "held": sorted((st or {}).get("legs") or {}) if isinstance(st, dict) else ["unreadable"]}
+            "held": copy_held(st, orders,
+                              os.path.exists(os.path.join(copy_dir, "orders_state.LIVE.json")))}
         # the login check judges the program that can send real orders
         copy_live = read_live_config(os.path.join(copy_dir, "orders_config.json"),
                                      os.path.join(copy_dir, "ARM_LIVE"))
@@ -1672,6 +1674,22 @@ def check_exec(snap, now_et, mstate, ev):
                      affects="the QQQ book is not running"),
         quiet=tick_crash_open(snap, now_et, loop_age)))
     return out
+
+
+def copy_held(state, orders, orders_there):
+    """What the real-money copy may hold: open trades, shares and unanswered orders of the order
+    gateway, a running 1-share test. An unreadable file counts as held."""
+    out = set((state or {}).get("legs") or {}) if isinstance(state, dict) else {"unreadable"}
+    if isinstance(state, dict) and (state.get("real_test") or {}).get("phase") in ("opening", "held", "closing"):
+        out.add("REALTEST")
+    if isinstance(orders, dict):
+        out |= {k for k, p in (orders.get("broker_sent_positions") or {}).items() if (p or {}).get("qty")}
+        out |= {str(p.get("leg")) for p in (orders.get("order_parts") or {}).values()
+                if isinstance(p, dict) and not p.get("resting") and not p.get("final_status")
+                and (p.get("pending") or p.get("booked"))}
+    elif orders_there:
+        out.add("unreadable")
+    return sorted(out)
 
 
 def check_live_copy(snap, now_et):

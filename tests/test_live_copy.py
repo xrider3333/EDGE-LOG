@@ -24,7 +24,8 @@ ENTRY = {"leg": "ORB", "event": "ENTRY"}
 @pytest.fixture
 def copy_env(monkeypatch):
     monkeypatch.setenv("EDGELOG_QQQ_ROLE", "live_copy")
-    clean = {"since": None, "book_ok": False, "book_at": 0.0, "unwatched": None, "login": None, "login_at": 0}
+    clean = {"since": None, "book_ok": False, "book_at": 0.0, "unwatched": None, "login": None, "login_at": 0,
+             "blind": None, "close_only": None}
     lc._MEM.update(clean)
     yield
     lc._MEM.update(clean)
@@ -143,9 +144,8 @@ def test_relay_over_the_real_ports(tmp_path, monkeypatch):
         (tmp_path / "qqq_live" / "config.json").write_text("{}")
         r = lc.Relay(str(tmp_path))
         r.price(500.0, now, 499.99, 500.01, now)
-        r.wake(b"stop")
         r.wake(b"ORB:1")
-        assert woken.wait(1.0) == b"ORB:1"                      # the paper program's own "stop" stays there
+        assert woken.wait(1.0) == b"ORB:1"
         end = time.time() + 2
         while not got and time.time() < end:
             time.sleep(0.01)
@@ -198,7 +198,7 @@ def test_slow_price_closes_the_gap_only_when_needed():
 
     def ask():
         asked.append(1)
-        return dict(snap, last_trade_time=clock[0] * 1000)
+        return dict(snap, last_trade_time=(clock[0] - snap.get("age", 0.0)) * 1000)
     p = lc.SlowPrice(s, log=NOOP, clock=lambda: clock[0], make=lambda: ask,
                      watched=lambda: bool(watch.armed()))
     assert p.step() is False and not asked                       # nothing is watched
@@ -206,11 +206,15 @@ def test_slow_price_closes_the_gap_only_when_needed():
                 "from_epoch": T - 60}])
     s.feed(json.dumps({"p": 499.0, "t": T, "w": T}))
     assert p.step() is False and not asked                       # the passed-on prices are fresh
-    clock[0] = T + 6
+    clock[0] = T + 4
+    s.feed(json.dumps({"b": 489.9, "a": 490.1, "q": T + 4, "w": T + 4}))
+    assert s.is_fresh()                                          # quotes run, trades stopped (S7)
+    snap["age"] = 3.5
+    assert p.step() is False and not p.works() and asked         # too old for the stop watch: no price
+    snap["age"] = 0.0
     assert p.step() is True and prints[-1] == []                 # one print alone is no touch
-    clock[0] = T + 7
-    assert p.step() is True and prints[-1] == ["ORB"]
-    assert p.works() and not s.is_fresh()                        # it never allows an entry
+    clock[0] = T + 5
+    assert p.step() is True and prints[-1] == ["ORB"] and p.works()
 
 
 def test_slow_price_backs_off_after_a_failure_or_a_hang(monkeypatch):
@@ -259,11 +263,31 @@ def test_old_prices_block_entries_and_tell_after_30_s(copy_env, monkeypatch, tol
     assert "older than 5 s" in ask({}) and told == []
     clock[0] += 31
     assert ask({}) and told == [("prices", "high")]
-    assert ask({"legs": {"ORB": {}}}) and told[-1] == ("held_blind", "urgent")
     lc.entry_lost({}, [ENTRY], "x", log=NOOP)
     assert told[-1] == ("entry", "high")
     fresh[0] = True
     assert ask({}) is None and lc._MEM["since"] is None
+
+
+def test_held_trade_without_trade_prices_rings_although_quotes_run(copy_env, monkeypatch, told):
+    watch = order_speed.StopWatch(clock=lambda: T)
+    monkeypatch.setattr(qe, "_STOP_WATCH", watch)
+    watch.arm([{"leg": "ORB", "trade_id": "t", "long": True, "stop": 498.0, "target": None, "from_epoch": T}])
+    age, slow = [1.0], _Slow()
+    slow.last_ok = None
+    s = type("S", (), {"trade_age": lambda self: age[0], "is_fresh": lambda self: True, "slow": slow})()
+    monkeypatch.setattr(qe, "_qqq_stream_instance", lambda: s)
+    go = lambda dt: lc.watch_note({"legs": {"ORB": _lot()}}, {"session": {}}, NOW, log=NOOP,  # noqa: E731
+                                  clock=lambda: T + dt)
+    go(0)
+    age[0] = 9.0
+    go(10), go(39)
+    assert told == []
+    slow.last_ok = T + 35                                         # the slow price reached the watch
+    go(41), go(64)
+    assert told == []
+    go(66)
+    assert told == [("held_blind", "urgent")]
 
 
 def test_changed_size_blocks_entries_and_the_paper_program_is_never_blocked(copy_env, monkeypatch, told):
@@ -334,10 +358,17 @@ class _Adapter:
         self.cfg, self._state, self._clients = {"rails": {"live_legs": ["ORB"]}}, {}, {mode: "signed in"}
         self.booked, self.mode, self.unanswered, self.order = booked, mode, list(unanswered), order
         self.order_v3 = self
+        self.arm = ""
         self.placed = 0
 
     def effective_mode(self):
         return self.mode, ""
+
+    def _arm_file(self):
+        return self.arm
+
+    def _held_legs(self, state):
+        return {"ORB": self.booked} if self.booked else {}
 
     def status(self):
         return {"broker_sent_positions": {"ORB": {"symbol": "QQQ", "qty": self.booked}}}
@@ -409,6 +440,73 @@ def test_refused_login_signs_in_again_once(real, told, monkeypatch):
     assert lc.login_check(real, bad, clock=lambda: T + 9999, log=NOOP) is False
 
 
+def test_armed_but_off_is_real_and_rings(real, told, monkeypatch, tmp_path):
+    real.mode = "OFF"
+    assert lc.rehearsing("OFF") and lc.mute("QQQ fill: ORB", "OFF") and not lc.at_stake()
+    real.arm = str(tmp_path)                                      # ARM_LIVE is there, the key is not
+    assert lc.at_stake() and not lc.rehearsing("OFF") and not lc.mute("QQQ book: sell failed", "OFF")
+    lc.watch_note({}, {}, NOW, log=NOOP)
+    assert told == [("armed_off", "urgent")]
+    real.arm, real.booked = "", 1                                 # or a real share is booked
+    assert lc.at_stake() and not lc.mute("QQQ book: sell failed", "OFF")
+
+
+def _files(tmp_path, monkeypatch, shares, orders_state):
+    a = _good(tmp_path)
+    a[2]["shares"]["ORB"] = shares
+    monkeypatch.setattr(WO, "DEFAULT_CONFIG_PATH", a[4])
+    monkeypatch.setattr(WO, "load_config", lambda path=None: a[3])
+    monkeypatch.setattr(ownbar, "exec_port", lambda: lc.WAKE_PORT)
+    for p in (a[4], os.path.join(a[1], "config.json")):
+        with open(p, "w", encoding="utf-8") as f:
+            f.write("{}")
+    if orders_state is not None:
+        with open(os.path.join(a[1], "orders_state.LIVE.json"), "w", encoding="utf-8") as f:
+            f.write(orders_state)
+    return a, lambda: lc.start_refusals(a[0], a[1], lambda: a[2], "local")
+
+
+HOLDS = json.dumps({"broker_sent_positions": {"ORB": {"symbol": "QQQ", "qty": 1}}})
+
+
+@pytest.mark.parametrize("orders_state", [None, "{}", HOLDS, "broken"])
+def test_wrong_size_with_a_real_share_starts_for_closes_only(copy_env, told, tmp_path, monkeypatch, orders_state):
+    share = orders_state in (HOLDS, "broken")
+    a, start = _files(tmp_path, monkeypatch, 2, orders_state)
+    assert (start() == []) == share and bool(lc._MEM["close_only"]) == share
+    if share:
+        assert "not 1" in lc.block_entries({}, OK, NOW, log=NOOP) and told == [("close_only", "urgent")]
+        a[3]["mode"] = "PAPER"                                    # wrong place or mode: never
+        assert start()
+
+
+def test_a_refused_start_rings_once_a_day(copy_env, tmp_path):
+    (tmp_path / "qqq_live").mkdir()
+    out = []
+    send = lambda note, log=None: out.append(note) or True  # noqa: E731
+    for _ in range(3):
+        lc.tell_refused(str(tmp_path), ["wrong size"], log=NOOP, send=send)
+    assert len(out) == 1 and out[0]["priority"] == "default"
+    (tmp_path / "qqq_live" / "orders_state.LIVE.json").write_text(HOLDS)
+    lc.tell_refused(str(tmp_path), ["other"], log=NOOP, send=send)
+    assert len(out) == 2 and out[1]["priority"] == "urgent" and "REAL share" in out[1]["title"] + out[1]["message"]
+
+
+def test_unknown_position_answer_is_not_zero(copy_env, monkeypatch):
+    r = lambda x: type("R", (), {"json": lambda self: x})()  # noqa: E731
+    line = {"symbol": "QQQ", "quantity": "1", "side": "SHORT"}
+    assert WO._positions_strict(r([])) == {} and WO._positions_strict(r({"data": []})) == {}
+    assert WO._positions_strict(r([line])) == WO._positions_strict(r({"data": [line]})) == {"QQQ": -1.0}
+    for bad in (None, "x", {}, {"code": "X", "msg": "later"}, [{"code": "X"}], [{"symbol": "QQQ"}], {"data": None}):
+        with pytest.raises((ValueError, TypeError)):
+            WO._positions_strict(r(bad))
+        assert WO._positions_from_response(r(bad)) == {}          # the paper program reads as before
+    cfg = {"mode": "OFF"}
+    assert WO.OrderAdapter(config=dict(cfg), log=NOOP)._read_positions is WO._positions_strict
+    monkeypatch.delenv("EDGELOG_QQQ_ROLE")
+    assert WO.OrderAdapter(config=dict(cfg), log=NOOP)._read_positions is WO._positions_from_response
+
+
 def _kill(real, monkeypatch, tmp_path):
     kill = tmp_path / "KILL"
     kill.write_text("")
@@ -435,9 +533,13 @@ def test_kill_never_sends_a_second_order_over_an_open_one(real, told, monkeypatc
     real.order = "FILLED"
     assert go() == "order open"                                   # final: the position is read next time
     real.at[0] = 0.0
-    assert go() == "flat" and go() == "confirmed" and real.placed == 1
-    real.at[0] = 1.0                                              # a late fill after "flat"
+    assert go() == "zero once"
+    real.at[0] = 1.0                                              # the 0 was wrong: the share is there
     assert go() == "sent" and real.placed == 2
+    real.at[0] = 0.0
+    assert [go() for _ in range(4)] == ["order open", "zero once", "flat", "confirmed"] and real.placed == 2
+    real.at[0] = 1.0                                              # a late fill after "flat"
+    assert go() == "sent" and real.placed == 3
 
 
 def test_kill_waits_for_a_queued_close(real, told, monkeypatch, tmp_path):
@@ -466,9 +568,13 @@ def test_close_goes_out_without_a_price(copy_env, monkeypatch):
 # -- tools ----------------------------------------------------------------------------------------------
 def test_deploy_sees_the_copy(monkeypatch):
     from tools import box_deploy as bd
-    files = {}
+    files, says = {}, [0, "none"]
+    monkeypatch.setattr(bd, "_ssh", lambda *a, **k: type("R", (), {"returncode": says[0], "stdout": says[1]})())
     monkeypatch.setattr(bd, "_read_remote_json", lambda p: files.get(os.path.basename(p)))
     assert bd._copy_check() == (False, [])
+    says[:] = [255, ""]                                           # ssh failed: not "not installed"
+    assert bd._copy_check()[1]
+    says[:] = [0, "there"]
     files.update({"config.json": {"x": 1}, "state.json": {"legs": {"ORB": _lot()}},
                   "orders_state.LIVE.json": {"broker_sent_positions": {"ORB": {"symbol": "QQQ", "qty": 1}}}})
     there, why = bd._copy_check()
@@ -487,6 +593,15 @@ def test_monitor_tells_when_the_copy_stops():
     snap["live_copy"]["epoch"] = T - 300
     v = wf.check_live_copy(snap, NOW)[0]
     assert v["ok"] is False and v["severity"] == wf.URGENT and "REAL share" in v["plain"]["affects"]
+
+
+def test_monitor_sees_shares_the_book_does_not():
+    from tools import webull_freshness as wf
+    assert wf.copy_held({"legs": {}}, {}, True) == [] == wf.copy_held({"legs": {}}, None, False)
+    assert wf.copy_held({"legs": {}, "real_test": {"phase": "held"}}, {}, True) == ["REALTEST"]
+    assert wf.copy_held({"legs": {}}, json.loads(HOLDS), True) == ["ORB"]
+    assert wf.copy_held({"legs": {}}, {"order_parts": {"c": {"leg": "ORB", "pending": True}}}, True) == ["ORB"]
+    assert wf.copy_held(None, None, True) == ["unreadable"]
 
 
 def test_unit_reads_its_own_folders_last():

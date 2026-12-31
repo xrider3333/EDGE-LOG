@@ -17,7 +17,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
+import pytest  # noqa: E402
+
 from tools import box_deploy  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _no_copy_installed(monkeypatch):
+    monkeypatch.setattr(box_deploy, "_copy_there", lambda: False)
 
 
 # ── _in_protected_window ──────────────────────────────────────────────────────────────

@@ -534,9 +534,18 @@ def _read_remote_json(path):
     return data if isinstance(data, dict) else None
 
 
+def _copy_there():
+    """True / False, None when the box gave no clear answer."""
+    r = _ssh(f"if [ -e {COPY_DIR}/config.json ]; then echo there; else echo none; fi")
+    return {"there": True, "none": False}.get((r.stdout or "").strip()) if r.returncode == 0 else None
+
+
 def _copy_check():
     """The real-money copy on the box -> (installed, [reason it may not be restarted, ...])."""
-    if _read_remote_json(f"{COPY_DIR}/config.json") is None:
+    there = _copy_there()
+    if there is None:
+        return True, ["real-money copy: the box did not say whether it is installed"]
+    if not there:
         return False, []
     state = _read_remote_json(f"{COPY_DIR}/state.json")
     orders = _read_remote_json(f"{COPY_DIR}/orders_state.LIVE.json")

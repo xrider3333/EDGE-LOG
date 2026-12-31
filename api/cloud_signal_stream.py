@@ -67,6 +67,7 @@ import os
 import time
 
 from api import cloud_signal as cs                                          # noqa: E402
+from api import live_copy                                                   # noqa: E402
 from api import leg_memo                                                    # noqa: E402
 from api import webull_stream as _wstream                                   # noqa: E402
 
@@ -814,6 +815,7 @@ def handle_ownbar(now, five_m_legs, paths, log, wall=None):
     def _wake_exec(legs_events):
         names = "+".join(k for k, _ in legs_events)
         ob.wake(ob.exec_port(), f"{names}:{bar_end}".encode())
+        live_copy.relay(home).wake(f"{names}:{bar_end}".encode())     # nothing while no copy is installed
         t_now = _t.time()
         src = " (clock bar)" if payload.get("source") == "clock" else ""
         for leg_key, _ in legs_events:

@@ -132,7 +132,7 @@ def test_a_share_the_owner_sold_is_not_sold_again(w):
     w.go(n=3)
     assert w.phase() == "held"
     w.held[0] = 0.0
-    w.go(n=33)
+    w.go(n=46)
     assert w.orders() == 1 and w.phase() == "done" and rt._booked(w.adapter) == 0
 
 
@@ -141,8 +141,27 @@ def test_kill_leaves_the_share_to_the_kill_sale(w):
     w.go(n=20, kill=True)
     assert w.orders() == 1 and w.phase() == "held"
     w.held[0] = 0.0
-    w.go(n=14)
-    assert w.orders() == 1 and w.phase() == "done"
+    w.go(n=24)
+    assert w.orders() == 1 and w.phase() == "done" and w.state["real_test"]["result"].startswith("somebody")
+
+
+def test_one_wrong_zero_does_not_lose_the_share(w):
+    w.go(n=3)
+    w.go(n=22)
+    w.held[0], right = 0.0, w.held[0]
+    w.go(n=3)                                                   # wrong for 15 s
+    w.held[0] = right
+    w.go(n=60)
+    assert w.orders() == 2 and w.held[0] == 0 and w.notes[0] == ("done_long", "default"), w.lines
+
+
+def test_errors_while_holding_ring(w, monkeypatch):
+    w.go(n=3)
+    monkeypatch.setattr(rt, "_manage", lambda *a: 1 / 0)
+    w.go(n=1)
+    assert w.notes == []
+    w.go(n=2)
+    assert set(w.notes) == {("error", "urgent")} and w.phase() == "held"
 
 
 def test_orb_opens_nothing_on_the_test_day(w):

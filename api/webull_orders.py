@@ -562,6 +562,24 @@ def _positions_from_response(resp):
     return {s: round(q, 4) for s, q in out.items() if abs(q) > 1e-9}
 
 
+def _positions_strict(resp):
+    """_positions_from_response for the real-money copy (board 460): an answer that is not a list
+    of positions raises instead of reading as 0 shares."""
+    body = _safe_response(resp)
+    items = body if isinstance(body, list) else next(
+        (body[k] for k in ("data", "items", "positions", "list")
+         if isinstance(body, dict) and isinstance(body.get(k), list)), None)
+    if items is None and isinstance(body, dict) and _field(body, "symbol", "ticker", "disSymbol"):
+        items = [body]
+    if items is None:
+        raise ValueError(f"Webull's position answer has an unknown shape ({type(body).__name__})")
+    for it in items:
+        if not isinstance(it, dict) or not _field(it, "symbol", "ticker", "disSymbol"):
+            raise ValueError("Webull's position answer has a line without a symbol")
+        float(_field(it, "quantity", "qty", "position", "shares"))      # missing or unreadable raises
+    return _positions_from_response(items)
+
+
 def _account_class(a):
     return str(_field(a, "account_class", "accountClass", default="")).upper()
 
@@ -1511,6 +1529,9 @@ class OrderAdapter:
         self.cfg = config or load_config(config_path)
         self._state = _load_state(self._state_path())
         self._clients = {}          # mode -> TradeClient (lazy, only PAPER/LIVE)
+        # the real-money copy only (api/live_copy.py); the paper program reads as before
+        self._read_positions = (_positions_strict if os.environ.get("EDGELOG_QQQ_ROLE") == "live_copy"
+                                else _positions_from_response)
         self._account_id_cache = {}  # mode -> account_id
         self._last_order = None
         self._last_error = None
@@ -2950,7 +2971,7 @@ class OrderAdapter:
         err, broker = None, None
         with self._lock_released():
             try:
-                broker = _positions_from_response(client.account_v2.get_account_position(acct))
+                broker = self._read_positions(client.account_v2.get_account_position(acct))
             except Exception as e:
                 err = f"{type(e).__name__}: {e}"[:200]
         if broker is None:
@@ -4794,7 +4815,7 @@ class OrderAdapter:
         try:
             account_id = account_id or self._account_id(mode, client)
             resp = client.account_v2.get_account_position(account_id)
-            out["broker"] = _positions_from_response(resp)
+            out["broker"] = self._read_positions(resp)
         except Exception as e:
             out["error"] = f"{type(e).__name__}: {e}"
         return out
@@ -4876,7 +4897,7 @@ class OrderAdapter:
                     self._resolve_pending(client)
                 if self._state.get("resting_absent"):
                     absent_open = self.open_orders(account_id=account_id)
-                broker = _positions_from_response(client.account_v2.get_account_position(account_id))
+                broker = self._read_positions(client.account_v2.get_account_position(account_id))
         except Exception as e:
             return self.fail_closed(f"can't read positions at Webull: {type(e).__name__}: {e}")
 

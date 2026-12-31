@@ -30,6 +30,8 @@ import socket
 import threading
 import time
 
+from .order_speed import PRINT_MAX_AGE_S
+
 ROLE = "live_copy"
 DIR_NAME = "qqq_live"
 LEG = "ORB"
@@ -89,7 +91,13 @@ def size_refusals(cfg):
 
 
 def refusals(home, out_dir, cfg, orders_cfg, orders_config_path, wake_port, lease_mode):
-    """Why the copy may not start ([] = it may). Pure apart from resolving paths."""
+    """Why the copy may not start ([] = it may): wrong place first, then wrong size."""
+    return (place_refusals(home, out_dir, cfg, orders_cfg, orders_config_path, wake_port, lease_mode)
+            + rail_refusals(orders_cfg) + size_refusals(cfg))
+
+
+def place_refusals(home, out_dir, cfg, orders_cfg, orders_config_path, wake_port, lease_mode):
+    """Wrong folder, mode, port or lease: never started, whatever is held."""
     folder = os.path.join(str(home), DIR_NAME)
     bad = []
     if os.path.normcase(os.path.realpath(str(out_dir))) != os.path.normcase(os.path.realpath(folder)):
@@ -103,6 +111,15 @@ def refusals(home, out_dir, cfg, orders_cfg, orders_config_path, wake_port, leas
             bad.append(f"{name} {path} is not inside {folder}")
     if str(orders_cfg.get("mode") or "").upper() != "LIVE":
         bad.append(f"the order mode is {orders_cfg.get('mode')!r}, not LIVE")
+    if int(wake_port) != WAKE_PORT:
+        bad.append(f"its wake port is {wake_port}, not {WAKE_PORT}")
+    if lease_mode != "local":
+        bad.append("lease_mode is not local")
+    return bad
+
+
+def rail_refusals(orders_cfg):
+    bad = []
     rails = orders_cfg.get("rails") or {}
     for k in ("max_shares_per_leg", "max_total_position_shares"):
         if type(rails.get(k)) is not int or rails.get(k) != SHARES:
@@ -111,11 +128,52 @@ def refusals(home, out_dir, cfg, orders_cfg, orders_config_path, wake_port, leas
     legs = {legs} if isinstance(legs, str) else {str(x) for x in legs}
     if legs not in (set(), {LEG}, {TEST_LEG}):
         bad.append(f"live_legs must be empty, {LEG} alone or {TEST_LEG} alone, not {sorted(legs)}")
-    if int(wake_port) != WAKE_PORT:
-        bad.append(f"its wake port is {wake_port}, not {WAKE_PORT}")
-    if lease_mode != "local":
-        bad.append("lease_mode is not local")
-    return bad + size_refusals(cfg)
+    return bad
+
+
+def share_on_disk(orders_state_path):
+    """True when the copy's order state shows a real share or an order without a final answer (or
+    cannot be read). No file = False."""
+    from . import webull_orders as wo
+    try:
+        with open(orders_state_path, encoding="utf-8") as f:
+            st = json.load(f)
+        return (any(_signed(p) for p in (st.get("broker_sent_positions") or {}).values())
+                or bool(wo.OrderAdapter._unanswered_orders(st)))
+    except FileNotFoundError:
+        return False
+    except Exception:
+        return True
+
+
+def tell_refused(home, bad, log=print, send=None):
+    """The copy did not start: one phone note a day and reason (it is restarted every minute)."""
+    if not is_copy():
+        return
+    from . import ntfy_push
+    folder = os.path.join(str(home), DIR_NAME)
+    path = os.path.join(folder, "REFUSED.json")
+    now = {"day": time.strftime("%Y-%m-%d"), "why": bad[0]}
+    try:
+        with open(path, encoding="utf-8") as f:
+            if json.load(f) == now:
+                return
+    except (OSError, ValueError):
+        pass
+    share = share_on_disk(os.path.join(folder, "orders_state.LIVE.json"))
+    real = share or os.path.exists(os.path.join(folder, "ARM_LIVE"))
+    sent = (send or ntfy_push.send)(ntfy_push.plain(
+        OWN_AREA, "CHECK NOW" if real else "rehearsal",
+        "a REAL share may be open without a stop" if share else "the real-money program is not running"
+        if real else "not affected (rehearsal, no real order)",
+        f"it did not start: {bad[0]}", "close QQQ in the Webull app" if share else "ask Claude (PAPER-WB chat)",
+        priority="urgent" if real else "default"), log=log)
+    if sent:
+        try:
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(now, f)
+        except OSError as e:
+            log(f"[live-copy] REFUSED.json: {type(e).__name__}: {e}")
 
 
 def start_refusals(home, out_dir, load_cfg, lease_mode):
@@ -133,13 +191,20 @@ def start_refusals(home, out_dir, load_cfg, lease_mode):
         for path in (os.path.join(str(out_dir), "config.json"), webull_orders.DEFAULT_CONFIG_PATH):
             if not os.path.exists(path):
                 return [f"{path} is missing"]
-        return refusals(home, out_dir, load_cfg(), orders_cfg, webull_orders.DEFAULT_CONFIG_PATH,
-                        ownbar.exec_port(), lease_mode)
+        cfg = load_cfg()
+        bad = place_refusals(home, out_dir, cfg, orders_cfg, webull_orders.DEFAULT_CONFIG_PATH,
+                             ownbar.exec_port(), lease_mode)
+        wrong = rail_refusals(orders_cfg) + size_refusals(cfg)
+        root, ext = os.path.splitext(str(orders_cfg.get("state_path") or ""))
+        if wrong and not bad and share_on_disk(f"{root}.LIVE{ext or '.json'}"):
+            _MEM["close_only"] = wrong[0]    # it is the only seller of that share: start for closes
+            return []
+        return bad + wrong
     except Exception as e:
         return [f"the start guard could not read the settings ({type(e).__name__}: {e})"]
 
 
-# -- the paper program's side: pass prices and the wake-up on --------------------------------------
+# -- the other programs' side: pass prices (paper program) and the wake-up (signal program) on --------------------------------------
 class Relay:
     """Sends to the copy's ports on this machine, never waits, never raises. Off while the copy's
     folder has no config.json (looked at every 10 s at most)."""
@@ -176,7 +241,8 @@ class Relay:
                                                "w": self._clock()}).encode())
 
     def wake(self, msg):
-        if msg != b"stop" and self.on():         # "stop" is the paper program's own
+        """Called by the signal program itself, so a busy paper program never delays the copy."""
+        if self.on():
             self._send(WAKE_PORT, msg)
 
 
@@ -284,6 +350,12 @@ class RelayStream:
         a = self.age()
         return a is not None and a <= OLD_S and self._trade is not None
 
+    def trade_age(self):
+        """Seconds since the last TRADE passed on happened; None = never. Quotes do not count: the
+        stop acts on trades alone."""
+        with self._lock:
+            return None if self._trade is None else max(0.0, self._clock() - self._trade["epoch"])
+
     def _view(self, d):
         return None if d is None else dict(d, age=max(0.0, self._clock() - d["epoch"]))
 
@@ -365,13 +437,14 @@ def read_snapshot(d):
 
 class SlowPrice:
     """Asks Webull for the price about once a second, ONLY while a trade's level is watched and the
-    passed-on prices are old. Its prices go to the stop watch alone: they never allow an entry."""
+    last passed-on TRADE is too old for the stop watch. Once each morning it asks a single time to
+    prove the request works (slow_price_checks.csv). Its prices go to the stop watch alone: they never allow an entry."""
 
     def __init__(self, stream, log=print, clock=time.time, make=_snapshot_client, watched=None):
         self.stream, self.log, self._clock, self._make = stream, log, clock, make
         self._watched = watched or self._armed
         self._ask, self._retry_at, self._stop = None, 0.0, threading.Event()
-        self.last_ok, self.asked, self.failed = None, 0, 0
+        self.last_ok, self.asked, self.failed, self._proved = None, 0, 0, None
 
     @staticmethod
     def _armed():
@@ -388,17 +461,44 @@ class SlowPrice:
         while not self._stop.wait(SLOW_EVERY_S):
             try:
                 self.step()
+                self.prove()
             except Exception as e:
                 self.log(f"[live-copy] slow price step failed: {type(e).__name__}: {e}")
 
+    def prove(self, nowdt=None):
+        """Once a session day from 09:35 New York: ask once, write down how long it took and how old
+        the price was. Goes nowhere else."""
+        from . import qqq_exec as qe
+        nowdt = nowdt or qe._now_et()
+        day = nowdt.strftime("%Y-%m-%d")
+        if self._proved == day or nowdt.strftime("%H:%M") < "09:35" or not _in_session(nowdt):
+            return None
+        self._proved, t0, price, epoch, why = day, self._clock(), None, None, ""
+        try:
+            if self._ask is None:
+                self._ask = _bounded(self._make, SLOW_TIMEOUT_S * 3)
+            t0 = self._clock()
+            price, epoch = read_snapshot(_bounded(self._ask, SLOW_TIMEOUT_S))[:2]
+        except Exception as e:
+            self._ask, why = None, f"{type(e).__name__}: {str(e)[:120]}"
+        now = self._clock()
+        row = {"ts_et": nowdt.strftime("%Y-%m-%d %H:%M:%S"), "ok": price is not None and epoch is not None,
+               "took_s": round(now - t0, 3), "age_s": "" if epoch is None else round(now - epoch, 3),
+               "why": why}
+        qe._append_csv(os.path.join(qe.OUT_DIR, "slow_price_checks.csv"), list(row), row, 400)
+        self.log(f"[live-copy] morning check of the slow price: {row}")
+        return row
+
     def step(self):
-        """One pass -> True when a usable price reached the stop watch."""
-        if self.stream.is_fresh() or not self._watched() or self._clock() < self._retry_at:
+        """One pass -> True when a price the stop watch accepts reached it."""
+        age = self.stream.trade_age()
+        if (age is not None and age <= PRINT_MAX_AGE_S) or not self._watched() \
+                or self._clock() < self._retry_at:
             return False
         try:
             if self._ask is None:
                 self._ask = _bounded(self._make, SLOW_TIMEOUT_S * 3)
-                self.log("[live-copy] prices are old with a trade open -- asking Webull for the price")
+                self.log("[live-copy] no fresh trade price with a trade open -- asking Webull for the price")
             self.asked += 1
             price, epoch, bid, ask, q = read_snapshot(_bounded(self._ask, SLOW_TIMEOUT_S))
         except Exception as e:
@@ -407,7 +507,7 @@ class SlowPrice:
             self.log(f"[live-copy] own price request failed, next one in {SLOW_BACKOFF_S:g} s: "
                      f"{type(e).__name__}: {str(e)[:200]}")
             return False
-        if price is None or epoch is None or abs(self._clock() - epoch) > OLD_S:
+        if price is None or epoch is None or abs(self._clock() - epoch) > PRINT_MAX_AGE_S:
             return False
         self.last_ok = self._clock()
         if self.stream.on_print is not None:
@@ -419,7 +519,8 @@ class SlowPrice:
 
 
 # -- in the copy's tick ------------------------------------------------------------------------------
-_MEM = {"since": None, "book_ok": False, "book_at": 0.0, "unwatched": None, "login": None}
+_MEM = {"since": None, "book_ok": False, "book_at": 0.0, "unwatched": None, "login": None,
+        "blind": None, "close_only": None}
 
 
 def _in_session(nowdt):
@@ -428,13 +529,30 @@ def _in_session(nowdt):
     return bool(market_calendar.is_session(nowdt)) and "09:30" <= hm < market_calendar.session_close_et(nowdt)
 
 
+def at_stake(adapter=None):
+    """True unless this is a clean rehearsal: ARM_LIVE is there, or a real share or an unanswered
+    order is booked, whatever the order mode says. Doubt = True."""
+    from . import qqq_exec as qe
+    try:
+        a = adapter or qe._get_broker_adapter()
+        return bool(a.effective_mode()[0] == "LIVE" or os.path.exists(a._arm_file())
+                    or a._held_legs(a._state) or a._unanswered_orders(a._state))
+    except Exception:
+        return True
+
+
+def sure_zero(mem, now, gap=30.0):
+    """Webull said 0 shares: believed only when it says so again at least `gap` s later. The caller
+    drops mem["zero_at"] when it reads anything else."""
+    if mem.get("zero_at") is None:
+        mem["zero_at"] = now
+    return now - float(mem["zero_at"]) >= gap
+
+
 def _tell(state, key, problem, priority, log):
     """One phone note a day per key. Priority "default" = good news, no action."""
     from . import ntfy_push, qqq_exec as qe
-    try:
-        real = qe._get_broker_adapter(log=log).effective_mode()[0] == "LIVE"
-    except Exception:
-        real = True
+    real = at_stake()
     qe._say(state, f"live_copy:{key}", f"{qe._phone_day(None)} {key}", ntfy_push.plain(
         OWN_AREA, "rehearsal" if not real else "OK" if priority == "default" else "CHECK NOW",
         "not affected (rehearsal, no real order)" if not real
@@ -447,6 +565,10 @@ def block_entries(state, cfg, nowdt, log=print, clock=time.time):
     if not is_copy():
         return None
     from . import qqq_exec as qe
+    if _MEM["close_only"]:
+        _tell(state, "close_only", f"wrong setting, it only closes the open share: {_MEM['close_only']}",
+              "urgent", log)
+        return _MEM["close_only"]
     bad = size_refusals(cfg)
     if bad:
         _tell(state, "settings", f"its settings changed, no new trade: {bad[0]}", "high", log)
@@ -470,14 +592,8 @@ def block_entries(state, cfg, nowdt, log=print, clock=time.time):
         _MEM["since"] = clock()
         log("[live-copy] prices passed on by the paper program are old -- no new entry")
     if clock() - _MEM["since"] >= NOTE_AFTER_S:
-        held = bool((state.get("legs") or {}).get(LEG))
-        slow = getattr(s, "slow", None)
-        if held and not (slow is not None and slow.works()):
-            _tell(state, "held_blind", "it holds a trade and gets no prices at all, so its stop acts "
-                                       "only when the 5-minute bar closes", "urgent", log)
-        else:
-            _tell(state, "prices", "it gets no prices from the paper program and opens no new trade"
-                  + (", its stop runs on slower prices" if held else ""), "high", log)
+        _tell(state, "prices", "it gets no prices from the paper program and opens no new trade",
+              "high", log)
     return f"prices are older than {OLD_S:g} s"
 
 
@@ -523,14 +639,39 @@ def book_check(state, adapter, log=print, clock=time.time):
     return "the real account and the book differ"
 
 
+def _blind_note(state, log, clock):
+    """The watched trade has had no trade price young enough for the stop watch for NOTE_AFTER_S,
+    neither passed on nor asked for."""
+    from . import qqq_exec as qe
+    s = qe._qqq_stream_instance()
+    age = s.trade_age() if s is not None else None
+    slow = getattr(s, "slow", None)
+    if LEG not in qe._STOP_WATCH.armed() or (age is not None and age <= PRINT_MAX_AGE_S):
+        _MEM["blind"] = None
+        return
+    if _MEM["blind"] is None:
+        _MEM["blind"] = clock()
+    last = max(_MEM["blind"], (slow.last_ok or 0.0) if slow is not None else 0.0)
+    if clock() - last >= NOTE_AFTER_S:
+        _tell(state, "held_blind", "it holds a trade and gets no trade prices, so its stop acts only "
+                                   "when the 5-minute bar closes", "urgent", log)
+
+
 def watch_note(state, cfg, nowdt, log=print, clock=time.time):
-    """REAL MONEY ONLY, every tick of the session: a note when the open trade has had no live stop
-    watch for UNWATCHED_S (Webull never confirmed the entry, or the watch is off), and when
-    Webull refused the login."""
+    """Every tick of the session: a note when the open trade gets no prices; and with REAL MONEY when
+    it has had no live stop watch for UNWATCHED_S (Webull never confirmed the entry, or the
+    watch is off), when Webull refused the login, and when real orders are off although ARM_LIVE
+    is there or a share is booked."""
     if not is_copy():
         return
     from . import qqq_exec as qe
-    if qe._get_broker_adapter(log=log).effective_mode()[0] != "LIVE":
+    _blind_note(state, log, clock)
+    adapter = qe._get_broker_adapter(log=log)
+    if adapter.effective_mode()[0] != "LIVE":
+        if at_stake(adapter):
+            log(f"[live-copy] armed or holding, but no orders go out: {adapter.effective_mode()[1]}")
+            _tell(state, "armed_off", "real orders do not go out although it is armed or holds a share, "
+                                      "close QQQ in the Webull app", "urgent", log)
         return
     if _MEM["login"]:
         _tell(state, "login", "Webull refused its login and it signs in again by itself; look in the "
@@ -623,7 +764,7 @@ def entry_lost(state, events, why, log=print):
 
 
 def rehearsing(mode):
-    return is_copy() and mode == "OFF"
+    return is_copy() and mode == "OFF" and not at_stake()
 
 
 def rehearse_stops(state, hits, out_dir, nowdt, log=print, clock=time.time):
@@ -644,6 +785,7 @@ def rehearse_stops(state, hits, out_dir, nowdt, log=print, clock=time.time):
 
 
 def mute(title, mode):
-    """True for a phone note the copy only logs: in the rehearsal all but this module's own (the
-    paper program sends the same ones)."""
-    return is_copy() and mode == "OFF" and not str(title).startswith(OWN_AREA)
+    """True for a phone note the copy only logs: in a clean rehearsal all but this module's own (the
+    paper program sends the same ones). `mode` = the order mode or a function giving it."""
+    return (is_copy() and OWN_AREA not in str(title)
+            and rehearsing(mode() if callable(mode) else mode))

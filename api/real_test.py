@@ -11,7 +11,8 @@ ORDER OF EVENTS
      today's balance and buying power, and fresh prices. Anything missing = no order, asked again.
   2. "bought" is saved on disk BEFORE the buy order goes out: ONE try, also after a restart.
   3. HOLD_S after the fill it sells. Before EVERY sale Webull's own position is read: a share somebody
-     else sold (the owner, the kill sale) is booked as sold, never sold again. While an order has no final answer nothing more is sent.
+     else closed (the owner, the kill sale) is never closed again. While an order has no final
+     answer nothing more is sent. A 0 counts only when Webull says it twice, 30 s apart.
   4. reads the account again: 0 QQQ left, then one phone note with both prices.
   5. Only when that ended clean ("bought and sold", 0 left): the same steps with a short, again ONE
      try, in a later 5-minute bar of the same hour. A refused short ends the test with a note why.
@@ -19,7 +20,7 @@ ORDER OF EVENTS
 import os
 import time
 
-from . import webull_orders
+from . import live_copy, webull_orders
 
 LEG = "REALTEST"
 FILE = "REAL_TEST"
@@ -34,6 +35,7 @@ ASK_FAST_S, ASK_EVERY_S = 30.0, 30.0
 SILENT_S = 60.0
 LOOK_EVERY_S = 10.0
 KILL_AFTER_S = 30.0
+BY_HAND = "close QQQ in the Webull app"
 FILL_WAIT_S = 30.0
 COLS = ["ts_et", "part", "result", "entry_px", "exit_px", "buy_ack_s", "sell_ack_s", "sales", "open_id",
         "close_id"]
@@ -45,7 +47,6 @@ def _qe():
 
 
 def _tell(state, key, problem, priority, log):
-    from . import live_copy
     live_copy._tell(state, f"test_{key}", problem, priority, log)
 
 
@@ -179,7 +180,11 @@ def _sell(state, t, adapter, log):
             _tell(state, "unread", "the real account cannot be read and 1 share may be open, look in "
                                    "the Webull app", "urgent", log)
         return
-    if at * _sign(t) < 1 - 1e-9:
+    if at * _sign(t) >= 1 - 1e-9:
+        t.pop("zero_at", None)
+    elif not live_copy.sure_zero(t, wall):
+        return
+    else:
         if not _booked(adapter) or adapter.apply_unacked_close_fill(LEG, 1):
             t.update(phase="closing", gone=True, at=wall)
         return
@@ -240,7 +245,7 @@ def _manage(state, t, adapter, nowdt, kill, log):
 
 
 def _finish(state, t, adapter, result, log):
-    """The last look: the real account must show 0 QQQ."""
+    """The last look: the real account must show 0 QQQ, twice."""
     wall = time.time()
     if wall - float(t.get("looked_end") or 0) < LOOK_EVERY_S:
         return
@@ -252,10 +257,15 @@ def _finish(state, t, adapter, result, log):
                                    "Webull app", "urgent", log)
         return
     if abs(at) > 1e-9:
+        t.pop("zero_at", None)
         if wall - t["at"] > FILL_WAIT_S:
             _tell(state, "left", "the real account still shows QQQ after the test, look in the Webull "
                                  "app", "urgent", log)
         return
+    if not live_copy.sure_zero(t, wall):
+        return
+    if t.get("gone"):
+        result = "somebody else closed the share"
     _end(state, t, result, log)
     good = result == GOOD[t["part"]]
     _tell(state, f"done_{t['part']}", f"{t['part']} test {'clean' if good else 'over'}, {result}"
@@ -265,8 +275,8 @@ def _finish(state, t, adapter, result, log):
 
 def step(state, cfg, nowdt, kill=False, quiet=False, log=print):
     """One pass, from the copy's tick in the session. Never raises."""
+    t = {}
     try:
-        from . import live_copy
         qe = _qe()
         t = state.get("real_test") or {}
         busy = t.get("phase") in ("opening", "held", "closing")
@@ -282,7 +292,9 @@ def step(state, cfg, nowdt, kill=False, quiet=False, log=print):
                                      "the Webull app", "urgent", log)
             return
         if busy:
-            return _manage(state, t, adapter, nowdt, kill, log)
+            _manage(state, t, adapter, nowdt, kill, log)
+            t["errors"] = 0
+            return
         if kill:
             return
         if t.get("phase"):                       # ONE try of each part, ever
@@ -296,3 +308,8 @@ def step(state, cfg, nowdt, kill=False, quiet=False, log=print):
             _buy(state, cfg, t, adapter, nowdt, log)
     except Exception as e:
         log(f"[live-copy] REAL TEST step failed: {type(e).__name__}: {e}")
+        if t.get("phase") in ("opening", "held", "closing"):
+            t["errors"] = int(t.get("errors") or 0) + 1
+            if t["errors"] >= 2:
+                _tell(state, "error", "the test runs into errors and 1 share may be open, " + BY_HAND,
+                      "urgent", log)

@@ -1077,7 +1077,7 @@ def _notify(msg, title, log=print, priority=None):
     now owns delivery, so a caller must not retry it itself. Routine pushes (no priority,
     'default', 'low') stay one fire-and-forget try."""
     title = _account_title(title)
-    if live_copy.is_copy() and live_copy.mute(title, _broker_mode_now()):
+    if live_copy.mute(title, _broker_mode_now):
         log(f"[qqq-exec] REHEARSAL, not sent to the phone: {title}: {msg}")
         return None
     topic = (os.environ.get("NTFY_TOPIC") or "").strip()
@@ -2051,8 +2051,6 @@ def _wait_next_tick(stop=None, now=None, fill_step=None, fill_hot=None):
         if wake is not None:
             # OWN-BAR (2026-11-21): the engine's 'rows committed' datagram ends the wait
             got = wake.wait(sec)
-            if got and not live_copy.is_copy():
-                live_copy.relay(EDGELOG_HOME).wake(got)
             if stop is not None and stop.is_set():
                 return True
             if got:
@@ -14207,6 +14205,8 @@ def kill_from_broker(state, cfg, nowdt, log=print):
         if abs(qty) < 1e-9:
             if kb.get("confirmed"):
                 return "confirmed"
+            if copy and not live_copy.sure_zero(kb, now_wall):
+                return "zero once"
             kb["confirmed"] = True
             kb["confirmed_at"] = (nowdt or _now_et()).strftime("%Y-%m-%d %H:%M:%S")
             sent = int(kb.get("sent") or 0)
@@ -14226,6 +14226,7 @@ def kill_from_broker(state, cfg, nowdt, log=print):
         n = int(round(abs(qty)))
         if copy:                             # on disk before it goes out: a restart must ask for it
             kb.pop("confirmed", None)
+            kb.pop("zero_at", None)
             nowdt = nowdt or _now_et()
             kb["last_order"] = {"client_order_id": f"qxKILL{nowdt:%Y%m%d%H%M%S}"}
             save_state(state, log=log)
@@ -18230,6 +18231,8 @@ def publish_async(db, uid, doc, state, force=False, log=print, cfg=None):
     _LeaseHolder machinery unchanged (this never bypasses it with a side-channel
     write), so lease renewal semantics are exactly as before this fix."""
     try:
+        if db is None and live_copy.is_copy():
+            return
         should, h, now = _should_publish(state, doc, force=force, cfg=cfg)
         if not should:
             return
@@ -18635,6 +18638,7 @@ def tick(*, fills_path=DEFAULT_FILLS, now=None, quote_fn=default_webull_quote,
                                    or px_feed_stale or kill_present)
         copy_block = live_copy.block_entries(state, cfg, nowdt, log=log)     # None in the paper program
         entries_blocked = entries_blocked or bool(copy_block)
+        dip_entries_blocked = dip_entries_blocked or bool(copy_block)
         live_copy.watch_note(state, cfg, nowdt, log=log)                     # nothing in the paper program
         if src_mode == "engine":
             _stop_watch_step(state, cfg, nowdt, log=log)
@@ -19141,6 +19145,8 @@ def _start_refused(log=print):
                                    _lease_mode(_read_config_for_gate(log=log)))
     for why in bad:
         log(f"[qqq-exec] REFUSING to start: {why}")
+    if bad:
+        live_copy.tell_refused(EDGELOG_HOME, bad, log=log)      # nothing in the paper program
     return bool(bad)
 
 
