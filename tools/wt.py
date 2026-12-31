@@ -347,10 +347,16 @@ def own_changelog_tag(diff):
     Only a '+' line can match, so an entry that is merely present on both sides (someone
     else's work) is never relabelled - the 2026-09-03 rule below still holds.
     """
-    for ln in (diff or '').splitlines():
-        if ln.startswith('+') and not ln.startswith('+++'):
-            m = re.match(r"^\+(?:const CHANGELOG=\[)?\{v:'([\d.]+)',", ln)
-            if m:
+    # 2026-12-31: an entry may stand indented (the page's own style is two spaces); twelve entries of
+    #   that day kept their placeholder number 102.60 because only column 0 matched. An older entry
+    #   whose number alone was corrected (the same words on a '-' line) is not this ship's own.
+    entry = re.compile(r"^[+-]\s*(?:const CHANGELOG=\[)?\s*\{v:'([\d.]+)',(.*)$")
+    lines = [ln for ln in (diff or '').splitlines() if not ln.startswith(('+++', '---'))]
+    was = {m.group(2).strip() for m in (entry.match(ln) for ln in lines if ln.startswith('-')) if m}
+    for ln in lines:
+        if ln.startswith('+'):
+            m = entry.match(ln)
+            if m and m.group(2).strip() not in was:
                 return m.group(1)
     return None
 

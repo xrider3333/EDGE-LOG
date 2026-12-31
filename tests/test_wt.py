@@ -1690,3 +1690,25 @@ def test_a_lane_still_on_the_old_form_is_realigned_even_though_it_looks_ahead(tm
     """
     assert wt.ver_parts('73.1500') > wt.ver_parts('87.67')
     assert '73.1500' != wt.ver_text(*wt.ver_parts('73.1500'))
+
+
+# -- whose what's-new entry a ship relabels (2026-12-31) ------------------------------------------
+@pytest.mark.parametrize('lead', ['', '  ', '\t', 'const CHANGELOG=['])
+def test_the_new_changelog_entry_is_found_however_it_is_indented(lead):
+    diff = ("--- a/index.html\n+++ b/index.html\n@@ -1,2 +1,3 @@\n const CHANGELOG=[\n"
+            "+%s{v:'102.60',date:'2026-12-31',notes:['new']},\n"
+            "   {v:'102.38',date:'2026-12-31',notes:['someone else']},\n" % lead)
+    assert wt.own_changelog_tag(diff) == '102.60'
+
+
+def test_an_old_entry_with_a_corrected_number_is_not_the_ships_own():
+    fixed = ("-  {v:'102.60',date:'2026-12-30',notes:['old']},\n"
+             "+  {v:'102.25',date:'2026-12-30',notes:['old']},\n")
+    assert wt.own_changelog_tag(fixed) is None
+    assert wt.own_changelog_tag("+  {v:'102.61',date:'2026-12-31',notes:['new']},\n" + fixed) == '102.61'
+    assert wt.own_changelog_tag(fixed + "+  {v:'102.61',date:'2026-12-31',notes:['new']},\n") == '102.61'
+
+
+def test_an_entry_that_only_stands_in_the_context_is_not_the_ships_own():
+    assert wt.own_changelog_tag("   {v:'102.38',date:'2026-12-31',notes:['x']},\n+const a=1;\n") is None
+    assert wt.own_changelog_tag('') is None
