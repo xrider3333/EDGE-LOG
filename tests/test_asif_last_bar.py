@@ -44,4 +44,4 @@ def test_build_leg_adds_only_the_time(monkeypatch, tmp_path, panel_end, want):
     old, _ = b.build_leg("NOISE422", {}, force=True, say=lambda *a: None)
     skip = {"last_bar_at", "built_at", "secs"}
     assert {k: v for k, v in new.items() if k not in skip} == {k: v for k, v in old.items() if k not in skip}
-    assert "intraday" not in b.build_leg("OPUS58c", {}, force=True, say=lambda *a: None)[0]
+    assert "intraday" not in b.build_leg("OPUS107a", {}, force=True, say=lambda *a: None)[0]      # evening run only

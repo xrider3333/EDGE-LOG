@@ -1335,7 +1335,7 @@ KEPT_FACTOR = {"TTMx3"}
 # board 451: the lines the half-hour rounds rebuild during the market day. The page takes "to HH:MM" from these; the others are built once
 # after the close (NIGHTFADE: once in the morning, its night ends 07:30 New York).
 INTRADAY = {"NOISE422", "NOISE382", "NOISE304", "NOISE398", "NOISE562", "NOISE561", "ORB546", "ORB421", "ORB234", "OPUS55a", "ENGUQ335",
-            "ENGUQ556"}
+            "ENGUQ556", "TTMx3", "OPUS58c", "OPUS58c_h"}
 
 
 def keep_es_factor(rec, saved, shown, today, slip):
