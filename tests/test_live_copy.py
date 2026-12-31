@@ -19,7 +19,7 @@ NOOP = lambda *a, **k: None  # noqa: E731
 NY = ZoneInfo("America/New_York")
 NOW = datetime(2026, 11, 18, 10, 1, 0, tzinfo=NY)            # a Wednesday, in session
 T = NOW.timestamp()
-ENTRY = {"leg": "ORB", "event": "ENTRY"}
+ENTRY = {"leg": "ORB_R6", "event": "ENTRY"}         # the name in the signal program's own rows
 
 
 @pytest.fixture

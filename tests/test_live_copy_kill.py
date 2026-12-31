@@ -176,16 +176,16 @@ def test_trades_never_mix(rows, want):
 @pytest.mark.parametrize("sec,src,taken", [(2, "ownbar", True), (30, "webull", True), (31, "ownbar", False),
                                            (42, "yfinance", False), (5, "yfinance", False), (301, "webull", False)])
 def test_a_late_entry_is_not_taken(k, sec, src, taken):
-    ev = {"leg": "ORB", "event": "ENTRY", "ref_time": T0.replace(minute=0).isoformat(), "bar_source": src}
+    ev = {"leg": "ORB_R6", "event": "ENTRY", "ref_time": T0.replace(minute=0).isoformat(), "bar_source": src}
     now = T0.replace(minute=5) + timedelta(seconds=sec)
     assert (lc.late_entry([ev], now) is None) is taken
-    assert lc.late_entry([dict(ev, event="EXIT")], now) is None and lc.late_entry([dict(ev, leg="NOISE")], now) is None
+    assert lc.late_entry([dict(ev, event="EXIT")], now) is None and lc.late_entry([dict(ev, leg="NOISE_382")], now) is None
     assert lc.late_entry([dict(ev, ref_time="")], now)
 
 
 def test_a_late_entry_is_blocked_in_the_paper_program_never(k, monkeypatch):
     monkeypatch.delenv("EDGELOG_QQQ_ROLE")
-    ev = {"leg": "ORB", "event": "ENTRY", "ref_time": T0.replace(minute=0).isoformat(), "bar_source": "yfinance"}
+    ev = {"leg": "ORB_R6", "event": "ENTRY", "ref_time": T0.replace(minute=0).isoformat(), "bar_source": "yfinance"}
     assert lc.late_entry([ev], T0.replace(minute=30)) is None
 
 
@@ -201,3 +201,23 @@ def test_a_late_exit_says_held_or_closed(k, sold):
     x.now[0] += timedelta(seconds=11); note(); note()
     got = [p for p, m in x.notes if "exit went out 307 s" in m]
     assert got == ["high" if sold else "urgent"], x.notes
+
+@pytest.mark.parametrize("sec,taken", [(1, True), (42, False)])
+def test_the_signal_programs_own_row_is_recognised(k, tmp_path, monkeypatch, sec, taken):
+    """A row written and read by the programs' own code: it is named ORB_R6, not ORB."""
+    import csv
+    from api import cloud_signal as cs
+    x = k; bar = T0.replace(minute=0); now = bar + timedelta(seconds=300 + sec); p = str(tmp_path / "signals.csv")
+    row = {"emitted_at": now.isoformat(), "leg": "ORB_R6", "event": "ENTRY", "side": "long", "ref_time": bar.isoformat(),
+           "ref_price": "600.0", "bar_source": "ownbar", "trade_id": "ORB_R6-20261118T160000Z-L", "size": "1.0", "stop_px": "598"}
+    with open(p, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, cs.SIGNAL_COLS); w.writeheader(); w.writerow(row)
+    monkeypatch.setitem(cs.DEFAULT_PATHS, "signals_path", p)
+    st = dict(x.st, engine_cursor=0)
+    events = qe._consume_engine_signals(st, dict(qe.DEFAULT_CONFIG, signal_source="engine"), now, log=lambda *a: None)
+    assert [e["leg"] for e in events] == ["ORB_R6"]
+    for clock in (now, now.replace(tzinfo=None)):
+        why = lc.late_entry(events, clock)
+        assert (why is None) is taken, why
+    x.now[0] = now; lc.entry_lost(x.st, events, why, log=lambda *a: None)
+    assert any("ORB entry was not taken" in m for _p, m in x.notes) is not taken

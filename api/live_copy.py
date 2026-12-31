@@ -1042,6 +1042,12 @@ def kill_wait(state, adapter, mode, kb, log=print):
     return why
 
 
+def _is_entry(e):
+    """An entry row of the signal program for our strategy: it is named by the ENGINE's key (ORB_R6)."""
+    from . import qqq_exec as qe
+    return e.get("event") == "ENTRY" and qe._exec_leg_for(e.get("leg"), e.get("trade_id")) == LEG
+
+
 def late_entry(events, nowdt, log=print):
     """None, or why this pass's ORB entry is not taken: its bar ended more than LATE_S ago (Webull's price
     bars failed and the reserve source came in, 14 December 2026: 42 s), or the bar is not Webull's.
@@ -1050,10 +1056,11 @@ def late_entry(events, nowdt, log=print):
         return None
     from datetime import datetime
     for e in events or []:
-        if e.get("leg") != LEG or e.get("event") != "ENTRY":
+        if not _is_entry(e):
             continue
         try:
-            late = (nowdt - datetime.fromisoformat(str(e.get("ref_time")))).total_seconds() - BAR_S
+            at = datetime.fromisoformat(str(e.get("ref_time")))       # both are New York wall time
+            late = (nowdt.replace(tzinfo=None) - at.replace(tzinfo=None)).total_seconds() - BAR_S
         except (TypeError, ValueError):
             return "the time of its signal cannot be read"
         if late > LATE_S:
@@ -1092,7 +1099,7 @@ def entry_lost(state, events, why, log=print):
     exits of the same pass are routed after it."""
     try:
         if (why and why != NOT_NAMED and not why.startswith(FIRST_BAR)
-                and any(e.get("leg") == LEG and e.get("event") == "ENTRY" for e in events or [])):
+                and any(_is_entry(e) for e in events or [])):
             _tell(state, "entry", f"an {LEG} entry was not taken: {why}", "high", log)
     except Exception as e:
         log(f"[live-copy] lost entry not told: {type(e).__name__}: {e}")

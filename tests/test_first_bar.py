@@ -106,7 +106,7 @@ def test_the_copy_opens_nothing_and_says_it_once(tmp_path, monkeypatch, hm, ring
     monkeypatch.setattr(lc, "_tell", lambda st, key, *a: told.append(key))
     why = lc.first_bar_block({}, LAST.replace(hour=hm[0], minute=hm[1]), NOOP)
     assert why.startswith(lc.FIRST_BAR) and told == ["first_bar"] * rings
-    lc.entry_lost({}, [{"leg": "ORB", "event": "ENTRY"}], why, log=NOOP)
+    lc.entry_lost({}, [{"leg": "ORB_R6", "event": "ENTRY"}], why, log=NOOP)
     assert told == ["first_bar"] * rings
 
 
@@ -147,5 +147,5 @@ def test_whatever_raises_before_the_stop_watch_is_only_no_entry(monkeypatch):
     lines = []
     assert "failed" in lc.block_entries({}, {}, NOW, log=lines.append)
     assert lc.watch_note({}, {}, NOW, log=lines.append) is None
-    lc.entry_lost({}, [{"leg": "ORB", "event": "ENTRY"}], "x", log=lines.append)
+    lc.entry_lost({}, [{"leg": "ORB_R6", "event": "ENTRY"}], "x", log=lines.append)
     assert len([s for s in lines if "TypeError" in s]) == 5
