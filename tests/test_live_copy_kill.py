@@ -44,7 +44,7 @@ def k(tmp_path, monkeypatch):
         return m
     c.order_v3.place_order.side_effect = place
     c.order_v3.get_order_detail.side_effect = lambda acct, coid, *a: type("R", (), {"json": lambda s: {"orders": [{"client_order_id": coid, "status": "FILLED", "filled_quantity": "1"}]}})()
-    lc._MEM.update(since=None, book_ok=True, unwatched=None, login=None, login_at=0, blind=None, close_only=None, result=None, late_exit=None, acct=None, acct_at=0.0)
+    lc._MEM.update(since=None, book_ok=True, unwatched=None, login=None, login_at=0, blind=None, close_only=None, result=None, late_exit=None, acct=None, acct_at=0.0, sale=False, sale_tries=[])
     x.unread = False
     def account(*_a, **_k):
         if x.unread: raise TimeoutError("no answer")
@@ -367,3 +367,25 @@ def test_the_account_check_never_signs_in(k, monkeypatch):
 def test_a_wrong_zero_rings_share_without_a_stop(k, gone_s):
     x = k; mirror(x, "OPEN"); _lot(x); _watch(x, 60); x.pos[0] = 0; _watch(x, gone_s); x.pos[0] = 1; n = len(x.notes); _watch(x, 45)
     assert [p for p, m in x.notes[n:] if "without a stop" in m] == ["urgent"], x.notes[n:]
+
+
+@pytest.mark.parametrize("kill", [False, True])
+def test_a_refused_login_holds_a_sale_back_a_minute_not_ten(k, monkeypatch, tmp_path, kill):
+    x = k; mirror(x, "OPEN"); _lot(x); x.now[0] += timedelta(minutes=5); t0 = x.now[0]; client = x.c
+    def build(mode):
+        if (x.now[0] - t0).total_seconds() < 20: raise Exception("HTTP Status: 401, Code: UNAUTHORIZED")
+        return client
+    clock = lambda: x.now[0].timestamp()
+    monkeypatch.setattr(x.a, "_build_client", build); x.a._clients.clear()
+    x.a._sign_ins[:] = [clock(), clock()]                         # other requests used their two up
+    x.a._sign_in = lambda b, t: lc.sign_in(b, t, clock=clock)
+    kf = tmp_path / "BOOK_KILL"
+    if kill: kf.write_text("")
+    else: mirror(x, "CLOSE")
+    while x.pos[0] and (x.now[0] - t0).total_seconds() < 300:
+        x.now[0] += timedelta(seconds=5)
+        if kill: qe.kill_from_broker(x.st, {"kill_file": str(kf), "session": {"flat_by": "15:59"}}, x.now[0], log=lambda *a: None)
+        else: qe._maybe_resend_broker_orders(x.st, {"session": {}}, x.now[0], True, log=lambda *a: None)
+    assert x.pos[0] == 0 and (x.now[0] - t0).total_seconds() <= 100
+    with pytest.raises(RuntimeError):                             # prices keep the old limit
+        lc.sign_in(build, [clock(), clock()], clock=clock, prices=True)

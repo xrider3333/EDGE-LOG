@@ -67,6 +67,7 @@ UNWATCHED_S = 60.0
 AFTER_SEND_S, UNREAD_S = 10.0, 300.0         # the account is asked this long after an order; silent: a note
 BAR_S, LATE_S, LATE_TELL_S = 300.0, 30.0, 10.0    # an order later than LATE_S after the end of its bar
 LOGIN_EVERY_S = 600.0
+SALE_LOGIN_S = 60.0
 KILL_NOTE_AFTER = 2
 STOP_COLS = ["ts_et", "trade_id", "side", "kind", "level", "print_px", "print_to_decision_s", "shares"]
 
@@ -472,7 +473,8 @@ class SlowPrice:
 
     def _client(self):
         if self._ask is None:
-            self._ask = sign_in(lambda: _bounded(self._make, SLOW_TIMEOUT_S * 3), self._sign_ins, self._clock)
+            self._ask = sign_in(lambda: _bounded(self._make, SLOW_TIMEOUT_S * 3), self._sign_ins, self._clock,
+                                prices=True)
         return self._ask
 
     def _drop(self, e):
@@ -554,7 +556,7 @@ class SlowPrice:
 # -- in the copy's tick ------------------------------------------------------------------------------
 _MEM = {"since": None, "book_ok": False, "book_at": 0.0, "unwatched": None, "login": None,
         "blind": None, "close_only": None, "result": None, "late_exit": None,
-        "acct": None, "acct_at": 0.0}
+        "acct": None, "acct_at": 0.0, "sale": False, "sale_tries": []}
 
 
 def _in_session(nowdt):
@@ -901,6 +903,8 @@ def _watch_note(state, cfg, nowdt, log, clock):
     adapter = qe._get_broker_adapter(log=log)
     _late_exit_note(state, adapter, log)
     account_watch(state, adapter, log, clock)
+    if _MEM.get("sale") and not adapter._held_legs(adapter._state):
+        _MEM["sale"] = False
     if adapter.effective_mode()[0] != "LIVE":
         if at_stake(adapter):
             log(f"[live-copy] armed or holding, but no orders go out: {adapter.effective_mode()[1]}")
@@ -929,13 +933,26 @@ LOGIN_WORDS = ("INVALID_TOKEN", "UNAUTHORIZED", "ERROR_INIT_TOKEN", "ERROR_CHECK
                "HTTP STATUS: 401")
 
 
-def sign_in(build, tries, clock=time.time):
+def sale_wanted(intent="CLOSE"):
+    """A sale (or KILL) goes out now: until one is accepted or nothing is held, the orders may sign in
+    once a minute (S7: a login refused for 20 s held a sale back for 10 minutes)."""
+    if is_copy() and intent == "CLOSE":
+        _MEM["sale"] = True
+
+
+def sign_in(build, tries, clock=time.time, prices=False):
     """Every sign-in of the copy (OrderAdapter._client): at most two in LOGIN_EVERY_S, because each
     one may rewrite the sign-in file the paper program reads and ask the owner for an approval.
+    While a sale waits: two at once, then one in SALE_LOGIN_S, on a list no other request uses up.
     A try that failed for another reason (no network) does not count, one that hung does."""
     now = clock()
+    sale = bool(_MEM.get("sale")) and not prices
+    if sale:
+        tries = _MEM["sale_tries"]
     tries[:] = [t for t in tries if 0 <= now - t < LOGIN_EVERY_S]
-    if len(tries) >= 2:
+    if sale and len(tries) >= 2 and now - tries[-1] < SALE_LOGIN_S:
+        raise RuntimeError(f"no new sign-in at Webull for {SALE_LOGIN_S - (now - tries[-1]):.0f} s more")
+    if not sale and len(tries) >= 2:
         raise RuntimeError(f"no new sign-in at Webull for {LOGIN_EVERY_S - (now - tries[0]):.0f} s more")
     tries.append(now)
     try:
@@ -948,15 +965,19 @@ def sign_in(build, tries, clock=time.time):
 
 def login_check(adapter, rec, clock=time.time, log=print):
     """Webull refused the login of an order: drop the signed-in client, so the next send (the close
-    re-send comes by itself) signs in again. At most once in LOGIN_EVERY_S: a new sign-in may ask
-    the owner for an approval and it rewrites the shared sign-in file."""
-    if not is_copy() or not isinstance(rec, dict) or rec.get("ok"):
+    re-send comes by itself) signs in again. At most once in LOGIN_EVERY_S (SALE_LOGIN_S while a sale
+    waits): a new sign-in may ask the owner for an approval and it rewrites the shared sign-in file."""
+    if not is_copy() or not isinstance(rec, dict):
+        return False
+    if rec.get("ok"):
+        _MEM["sale"] = False
         return False
     text = f"{rec.get('reason') or ''} {rec.get('error') or ''}".upper()
     if rec.get("http_status") != 401 and not any(w in text for w in LOGIN_WORDS):
         return False
     _MEM["login"] = True
-    if abs(clock() - float(_MEM.get("login_at") or 0)) < LOGIN_EVERY_S:
+    if abs(clock() - float(_MEM.get("login_at") or 0)) < (SALE_LOGIN_S if _MEM.get("sale")
+                                                               else LOGIN_EVERY_S):
         return False
     _MEM["login_at"] = clock()
     adapter._clients.pop(adapter.effective_mode()[0], None)
@@ -1086,6 +1107,7 @@ def kill_wait(state, adapter, mode, kb, log=print):
     """KILL sale of the copy: None = a new order may go out now, else why not. The last kill order
     must have a final answer, and after it the position is read afresh before anything is sent."""
     from . import qqq_exec as qe
+    sale_wanted()
     why = None
     if qe._send_inflight_future() is not None or adapter._unanswered_orders(adapter._state):
         why = "another order has no final answer yet"

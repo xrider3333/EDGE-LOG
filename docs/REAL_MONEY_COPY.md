@@ -52,7 +52,7 @@ Every 2 minutes in the session the monitor leaves a phone note at the phone-note
 
 ## Known limits
 - KILL: once it has sent an order it is the only seller. If that order gets no answer (or was cut off), the copy sends nothing more and the phone rings: close QQQ in the Webull app.
-- Webull refuses the login: at most two new sign-ins in 10 minutes, then the close waits; the phone rings at the first refusal.
+- Webull refuses the login: a waiting sale (KILL too) signs in again twice at once, then once a minute; everything else at most twice in 10 minutes. The phone rings at the first refusal.
 - Real orders follow the signal program's own-bar decisions, which only the paper account used until now.
 - The account must hold no QQQ of the owner's: the copy opens nothing if it finds any at its start, and KILL sells all QQQ in the account.
 - The sign-in file is shared with the paper program. A folder of its own needs one more approval in the Webull app, and whether a second sign-in ends the first is not known.

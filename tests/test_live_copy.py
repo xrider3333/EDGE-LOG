@@ -26,7 +26,7 @@ ENTRY = {"leg": "ORB_R6", "event": "ENTRY"}         # the name in the signal pro
 def copy_env(monkeypatch):
     monkeypatch.setenv("EDGELOG_QQQ_ROLE", "live_copy")
     clean = {"since": None, "book_ok": False, "book_at": 0.0, "unwatched": None, "login": None, "login_at": 0,
-             "blind": None, "close_only": None}
+             "blind": None, "close_only": None, "sale": False, "sale_tries": []}
     lc._MEM.update(clean)
     monkeypatch.setattr("api.first_bar.why_not", lambda *a: None)       # tests/test_first_bar.py
     yield

@@ -3660,6 +3660,7 @@ def _place_stock_order_with_timeout(adapter, *, leg, signal_id, symbol, side, qt
                "signal_id": signal_id, "client_order_id": coid, "mode": "BLOCKED",
                "ok": False, "sent": False, "duplicate": False, "reason": reason,
                "inflight_blocked": True}
+    live_copy.sale_wanted(intent)                            # nothing in the paper program
     fut = _place_order_executor.submit(
         adapter.place_stock_order, leg=leg, signal_id=signal_id, symbol=symbol,
         side=side, qty=qty, intent=intent, **({"remainder": True} if remainder else {}),
@@ -14221,6 +14222,7 @@ def kill_from_broker(state, cfg, nowdt, log=print):
             kb.pop("zero_at", None)          # only two 0 in a row count
         if broker is None:
             kb["unread"] = int(kb.get("unread") or 0) + 1
+            live_copy.login_check(adapter, {"reason": info.get("error")}, log=log)     # nothing in the paper program
             log(f"[qqq-exec] KILL: could not read Webull's position "
                 f"({info.get('error') or 'no client'}) -- looks again in "
                 f"{KILL_BROKER_RETRY_SEC:g} s")
