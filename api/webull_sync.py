@@ -91,6 +91,14 @@ FINAL_AFTER = (16, 15)      # NY hh,mm — regular session + settle margin
 INTRADAY_MIN = 30           # minutes between pre-close re-pulls
 
 
+def _bar_end_now(now_ny=None):
+    """True from 15 s before to 90 s after the end of a 5-minute bar in the session. The server asks Webull for
+    prices then, with the same key, and Webull allows 10 sign-ins in 10 s for it: a pull waits (board 479)."""
+    n = now_ny or _ny_now()
+    s = (n.minute % 5) * 60 + n.second
+    return n.weekday() < 5 and (9, 30) <= (n.hour, n.minute) < (16, 2) and (s < 90 or s >= 285)
+
+
 def _is_final_time(now_ny=None):
     n = now_ny or _ny_now()
     return (n.hour, n.minute) >= FINAL_AFTER
@@ -714,6 +722,8 @@ def sync_trades(db, uid, keys_path=DEFAULT_KEYS, log=print, force=False):
     # instead of retrying — and blocking the runner ~15s — on every 20s loop pass.
     if not force and time.time() < float(state.get("fail_until", 0) or 0):
         return {"skipped": "backoff"}
+    if not force and _bar_end_now():
+        return {"skipped": "bar-end"}
 
     try:
         import webull  # noqa: F401 — presence check only

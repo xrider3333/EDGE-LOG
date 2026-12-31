@@ -493,3 +493,9 @@ def test_a_new_trade_gets_a_fee_that_webull_adds_later(tmp_path, monkeypatch):
     assert [(d["fees"], d["pnl"]) for d in _written(db)] == [(0.0, 10.0)]
     _, _, _, db = _sync(tmp_path, monkeypatch, _day_trip(0.24), {}, [0])
     assert [(d["fees"], d["pnl"]) for d in _written(db)] == [(0.24, 9.76)]
+
+
+@pytest.mark.parametrize("at, waits", [("10:04:44", False), ("10:04:46", True), ("10:05:00", True), ("10:06:29", True),
+                                       ("10:06:31", False), ("16:10:00", False), ("09:25:10", False)])
+def test_a_pull_keeps_away_from_the_end_of_a_bar(at, waits):
+    assert W._bar_end_now(datetime.strptime("2026-12-30 " + at, "%Y-%m-%d %H:%M:%S")) is waits
