@@ -35,6 +35,7 @@ ASK_FAST_S, ASK_EVERY_S = 30.0, 30.0
 SILENT_S = 60.0
 LOOK_EVERY_S = 10.0
 KILL_AFTER_S = 30.0
+ERRORS_S = 150.0                         # two errors within this time ring
 BY_HAND = "close QQQ in the Webull app"
 FILL_WAIT_S = 30.0
 COLS = ["ts_et", "part", "result", "entry_px", "exit_px", "buy_ack_s", "sell_ack_s", "sales", "open_id",
@@ -293,7 +294,8 @@ def step(state, cfg, nowdt, kill=False, quiet=False, log=print):
             return
         if busy:
             _manage(state, t, adapter, nowdt, kill, log)
-            t["errors"] = 0
+            if time.time() - float(t.get("error_at") or 0) > ERRORS_S:
+                t["errors"] = 0              # a pass between two looks proves nothing
             return
         if kill:
             return
@@ -309,7 +311,7 @@ def step(state, cfg, nowdt, kill=False, quiet=False, log=print):
     except Exception as e:
         log(f"[live-copy] REAL TEST step failed: {type(e).__name__}: {e}")
         if t.get("phase") in ("opening", "held", "closing"):
-            t["errors"] = int(t.get("errors") or 0) + 1
+            t["errors"], t["error_at"] = int(t.get("errors") or 0) + 1, time.time()
             if t["errors"] >= 2:
                 _tell(state, "error", "the test runs into errors and 1 share may be open, " + BY_HAND,
                       "urgent", log)

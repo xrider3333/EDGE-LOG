@@ -42,5 +42,5 @@ Every 2 minutes in the session the monitor leaves a phone note at the phone-note
 - The account must hold no QQQ of the owner's: the copy opens nothing if it finds any at its start, and KILL sells all QQQ in the account.
 - The sign-in file is shared with the paper program. A folder of its own needs one more approval in the Webull app, and whether a second sign-in ends the first is not known.
 - ORB must stay switched on in the paper program: the signal program decides only strategies that are on there.
-- If the paper program stops, the copy opens nothing. A held share keeps its stop through the copy's own price request, about once a second. The copy tries that request once each morning at 09:35 (`slow_price_checks.csv`).
+- If the paper program stops, the copy opens nothing. A held share keeps its stop through the copy's own price request, about once a second. The copy tries that request once each morning at 09:32 (`slow_price_checks.csv`).
 - If the copy or the server itself stops, nothing protects the share: no order rests at Webull. The copy restarts after 60 s; the phone rings after about 10 minutes.

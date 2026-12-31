@@ -1532,9 +1532,10 @@ class OrderAdapter:
         self._clients = {}          # mode -> TradeClient (lazy, only PAPER/LIVE)
         # the real-money copy only (api/live_copy.py); the paper program reads as before
         self._read_positions, self._sign_ins = _positions_from_response, []
-        if os.environ.get("EDGELOG_QQQ_ROLE") == "live_copy":
+        if os.environ.get("EDGELOG_QQQ_ROLE"):
             from . import live_copy
-            self._read_positions, self._sign_in = _positions_strict, live_copy.sign_in
+            if live_copy.is_copy():
+                self._read_positions, self._sign_in = _positions_strict, live_copy.sign_in
         self._account_id_cache = {}  # mode -> account_id
         self._last_order = None
         self._last_error = None
@@ -4475,6 +4476,15 @@ class OrderAdapter:
             self._record_order(coid, record)
             self._last_error = mode_reason
             self.log(f"  [webull-orders] BLOCKED {symbol} {side} {qty} (leg {leg}): {mode_reason}")
+            return {"done": True, "record": record}
+
+        if mode == MODE_OFF and self._sign_in and intent == "CLOSE" and leg in self._held_legs(self._state):
+            # real-money copy (S7): a REAL share is booked and real orders are off just now (key
+            # unreadable, ARM_LIVE gone) -- not ok, so the close waits in the re-send queue
+            record.update(ok=False, sent=False, reason=f"real orders are off, the share is not sold: {mode_reason}")
+            self._record_order(coid, record)
+            self._last_error = record["reason"]
+            self.log(f"  [webull-orders] NOT SENT {symbol} {side} {qty} (leg {leg}): {record['reason']}")
             return {"done": True, "record": record}
 
         if mode == MODE_OFF:

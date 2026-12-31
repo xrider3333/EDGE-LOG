@@ -14197,6 +14197,8 @@ def kill_from_broker(state, cfg, nowdt, log=print):
                 return "order open"
         info = _positions_with_timeout(adapter, log=log)
         broker = info.get("broker")
+        if copy and (broker is None or broker.get(BROKER_SYMBOL)):
+            kb.pop("zero_at", None)          # only two 0 in a row count
         if broker is None:
             kb["unread"] = int(kb.get("unread") or 0) + 1
             log(f"[qqq-exec] KILL: could not read Webull's position "
@@ -14230,7 +14232,6 @@ def kill_from_broker(state, cfg, nowdt, log=print):
         n = int(round(abs(qty)))
         if copy:                             # on disk before it goes out: a restart must ask for it
             kb.pop("confirmed", None)
-            kb.pop("zero_at", None)
             nowdt = nowdt or _now_et()
             kb["last_order"] = {"client_order_id": f"qxKILL{nowdt:%Y%m%d%H%M%S}", "side": side, "qty": n}
             save_state(state, log=log)

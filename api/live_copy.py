@@ -147,21 +147,21 @@ def share_on_disk(orders_state_path):
 
 
 def tell_refused(home, bad, log=print, send=None):
-    """The copy did not start: one phone note a day and reason (it is restarted every minute)."""
+    """The copy did not start: one phone note a day, reason and danger (it is restarted every minute)."""
     if not is_copy():
         return
     from . import ntfy_push
     folder = os.path.join(str(home), DIR_NAME)
     path = os.path.join(folder, "REFUSED.json")
-    now = {"day": time.strftime("%Y-%m-%d"), "why": bad[0]}
+    share = share_on_disk(os.path.join(folder, "orders_state.LIVE.json"))
+    real = share or os.path.exists(os.path.join(folder, "ARM_LIVE"))
+    now = {"day": time.strftime("%Y-%m-%d"), "why": bad[0], "share": share, "real": real}
     try:
         with open(path, encoding="utf-8") as f:
             if json.load(f) == now:
                 return
     except (OSError, ValueError):
         pass
-    share = share_on_disk(os.path.join(folder, "orders_state.LIVE.json"))
-    real = share or os.path.exists(os.path.join(folder, "ARM_LIVE"))
     sent = (send or ntfy_push.send)(ntfy_push.plain(
         OWN_AREA, "CHECK NOW" if real else "rehearsal",
         "a REAL share may be open without a stop" if share else "the real-money program is not running"
@@ -466,12 +466,12 @@ class SlowPrice:
                 self.log(f"[live-copy] slow price step failed: {type(e).__name__}: {e}")
 
     def prove(self, nowdt=None):
-        """Once a session day from 09:35 New York: ask once, write down how long it took and how old
+        """Once a session day from 09:32 New York, before ORB can have opened: ask once, write down how long it took and how old
         the price was. Goes nowhere else."""
         from . import qqq_exec as qe
         nowdt = nowdt or qe._now_et()
         day = nowdt.strftime("%Y-%m-%d")
-        if self._proved == day or nowdt.strftime("%H:%M") < "09:35" or not _in_session(nowdt):
+        if self._proved == day or nowdt.strftime("%H:%M") < "09:32" or not _in_session(nowdt):
             return None
         self._proved, t0, price, epoch, why = day, self._clock(), None, None, ""
         try:

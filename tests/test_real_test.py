@@ -160,7 +160,10 @@ def test_errors_while_holding_ring(w, monkeypatch):
     monkeypatch.setattr(rt, "_manage", lambda *a: 1 / 0)
     w.go(n=1)
     assert w.notes == []
-    w.go(n=2)
+    monkeypatch.setattr(rt, "_manage", lambda *a: None)          # a pass that only waits forgets nothing
+    w.go(n=3)
+    monkeypatch.setattr(rt, "_manage", lambda *a: 1 / 0)
+    w.go(n=1)
     assert set(w.notes) == {("error", "urgent")} and w.phase() == "held"
 
 
