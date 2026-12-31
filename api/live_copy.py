@@ -44,6 +44,11 @@ QUOTE_EVERY_S = 0.25
 SLOW_EVERY_S = 1.0
 SLOW_TIMEOUT_S = 6.0
 SLOW_BACKOFF_S = 10.0
+RESEND_MIN = 1                               # an entry held back is sent at most a minute later
+BOOK_EVERY_S = 30.0
+UNWATCHED_S = 60.0
+LOGIN_EVERY_S = 600.0
+KILL_NOTE_AFTER = 2
 STOP_COLS = ["ts_et", "trade_id", "side", "kind", "level", "print_px", "print_to_decision_s", "shares"]
 
 
@@ -73,6 +78,9 @@ def size_refusals(cfg):
                       ("live.max_shares", (live.get("max_shares") or {}).get(LEG))):
         if type(got) is not int or got != SHARES:
             bad.append(f"{name} for {LEG} is {got!r}, not {SHARES}")
+    if cfg.get("broker_open_resend_window_min") != RESEND_MIN:
+        bad.append(f"broker_open_resend_window_min is {cfg.get('broker_open_resend_window_min')!r}, "
+                   f"not {RESEND_MIN}")
     if str(cfg.get("signal_source") or "engine").lower() != "engine":
         bad.append("signal_source is not engine")
     if str(cfg.get("size_mode") or "fixed").lower() != "fixed":
@@ -411,7 +419,7 @@ class SlowPrice:
 
 
 # -- in the copy's tick ------------------------------------------------------------------------------
-_MEM = {"since": None, "open_since": None}
+_MEM = {"since": None, "book_ok": False, "book_at": 0.0, "unwatched": None, "login": None}
 
 
 def _in_session(nowdt):
@@ -446,6 +454,9 @@ def block_entries(state, cfg, nowdt, log=print, clock=time.time):
     adapter = qe._get_broker_adapter(log=log)
     if adapter.effective_mode()[0] == "LIVE" and LEG not in qe.webull_orders.live_legs(adapter.cfg):
         return NOT_NAMED                     # the day of the 1-share test: no book trade either
+    why = book_check(state, adapter, log=log, clock=clock)
+    if why:
+        return why
     if not _in_session(nowdt):
         _MEM["since"] = None
         return None
@@ -468,6 +479,141 @@ def block_entries(state, cfg, nowdt, log=print, clock=time.time):
             _tell(state, "prices", "it gets no prices from the paper program and opens no new trade"
                   + (", its stop runs on slower prices" if held else ""), "high", log)
     return f"prices are older than {OLD_S:g} s"
+
+
+def _signed(d):
+    try:
+        return float((d or {}).get("qty", 0) or 0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def book_check(state, adapter, log=print, clock=time.time):
+    """REAL MONEY ONLY. After every start, no entry until the QQQ in the real account, the shares the
+    order gateway booked and the open trades agree: catches a lost book file and QQQ that is not
+    the copy's (KILL would sell it). None = they agree, checked once per start."""
+    from . import qqq_exec as qe
+    if adapter.effective_mode()[0] != "LIVE" or _MEM["book_ok"]:
+        return None
+    if abs(clock() - _MEM["book_at"]) < BOOK_EVERY_S:
+        return "the real account is not compared with the book yet"
+    _MEM["book_at"] = clock()
+    if qe._send_inflight_future() is not None or adapter._unanswered_orders(adapter._state):
+        return "an order has no final answer from Webull yet"
+    broker = (qe._positions_with_timeout(adapter, log=log) or {}).get("broker")
+    if broker is None:
+        _tell(state, "account_unread", "it cannot read the real account and opens no new trade",
+              "urgent", log)
+        return "the real account could not be read"
+    at = float(broker.get(qe.BROKER_SYMBOL, 0.0) or 0.0)
+    booked = sum(_signed(p) for p in ((adapter.status() or {}).get("broker_sent_positions") or {}).values())
+    lots = 0.0
+    for lot in (state.get("legs") or {}).values():
+        if isinstance(lot, dict) and not lot.get("broker_closed"):
+            lots += float(lot.get("shares_remaining") or 0) * (1 if lot.get("side") == "long" else -1)
+    if at == booked == lots:
+        _MEM["book_ok"] = True
+        log(f"[live-copy] the real account, the gateway and the book agree: {at:g} QQQ")
+        return None
+    log(f"[live-copy] the real account holds {at:g} QQQ, the gateway booked {booked:g}, the open trades "
+        f"{lots:g} -- no new entry")
+    if at or booked:                         # a trade of the rehearsal alone is no real share
+        _tell(state, "book_differs", f"the real account holds {at:g} QQQ, but its own book says "
+                                     f"{lots:g}, so it opens no new trade", "urgent", log)
+    return "the real account and the book differ"
+
+
+def watch_note(state, cfg, nowdt, log=print, clock=time.time):
+    """REAL MONEY ONLY, every tick of the session: a note when the open trade has had no live stop
+    watch for UNWATCHED_S (Webull never confirmed the entry, or the watch is off), and when
+    Webull refused the login."""
+    if not is_copy():
+        return
+    from . import qqq_exec as qe
+    if qe._get_broker_adapter(log=log).effective_mode()[0] != "LIVE":
+        return
+    if _MEM["login"]:
+        _tell(state, "login", "Webull refused its login and it signs in again by itself; look in the "
+                              "Webull app whether QQQ is still open", "urgent", log)
+        _MEM["login"] = None
+    lot = (state.get("legs") or {}).get(LEG)
+    watched = LEG in qe._STOP_WATCH.armed()
+    if (not lot or lot.get("broker_closed") or watched or not _in_session(nowdt)
+            or qe._past_flat_by(nowdt, cfg.get("session") or {})):
+        _MEM["unwatched"] = None
+        return
+    if _MEM["unwatched"] is None:
+        _MEM["unwatched"] = clock()
+    elif clock() - _MEM["unwatched"] >= UNWATCHED_S:
+        _tell(state, "unwatched", "its open trade has no live stop watch (Webull may not have confirmed "
+                                  "the entry), the stop acts only at the bar close", "urgent", log)
+
+
+def login_check(adapter, rec, clock=time.time, log=print):
+    """Webull refused the login of an order: drop the signed-in client, so the next send (the close
+    re-send comes by itself) signs in again. At most once in LOGIN_EVERY_S: a new sign-in may ask
+    the owner for an approval and it rewrites the shared sign-in file."""
+    if not is_copy() or not isinstance(rec, dict) or rec.get("ok"):
+        return False
+    text = f"{rec.get('reason') or ''} {rec.get('error') or ''}".upper()
+    if rec.get("http_status") != 401 and not any(
+            w in text for w in ("INVALID_TOKEN", "UNAUTHORIZED", "ERROR_INIT_TOKEN", "ERROR_CHECK_TOKEN",
+                                "HTTP STATUS: 401")):
+        return False
+    _MEM["login"] = True
+    if abs(clock() - float(_MEM.get("login_at") or 0)) < LOGIN_EVERY_S:
+        return False
+    _MEM["login_at"] = clock()
+    adapter._clients.pop(adapter.effective_mode()[0], None)
+    log("[live-copy] Webull refused the login -- the next order signs in again")
+    return True
+
+
+def any_price(lot):
+    """(price, source) for the BOOK when nothing fresh prices a close: the market order itself needs
+    none, and a trade must never stay open for want of a figure."""
+    from . import qqq_exec as qe
+    s = qe._qqq_stream_instance()
+    last = (s.last_trade() or {}).get("price") if s is not None else None
+    return (_num(last) or _num(lot.get("entry_px")) or 1.0), "last_known"
+
+
+def kill_wait(state, adapter, mode, kb, log=print):
+    """KILL sale of the copy: None = a new order may go out now, else why not. The last kill order
+    must have a final answer, and after it the position is read afresh before anything is sent."""
+    from . import qqq_exec as qe
+    from . import webull_orders as wo
+    why = None
+    if qe._send_inflight_future() is not None or adapter._unanswered_orders(adapter._state):
+        why = "another order has no final answer yet"
+    last = kb.get("last_order") or {}
+    coid = last.get("client_order_id")
+    if why is None and coid and not last.get("final"):
+        if last.get("refused"):
+            last["final"] = "REFUSED"
+        else:
+            try:
+                client = adapter._client(mode)
+                resp = _bounded(lambda: wo._safe_response(client.order_v3.get_order_detail(
+                    adapter._account_id(mode, client), coid)), SLOW_TIMEOUT_S)
+                got = str(wo.order_status_fields(resp, coid).get("status") or "").upper()
+            except Exception as e:
+                got = f"unknown ({type(e).__name__})"
+            if got != "FILLED" and got not in wo.DEAD_STATUSES:
+                why = f"the last kill order is {got or 'unknown'}"
+            else:
+                last["final"] = got
+                kb["last_order"], kb["waits"] = last, 0
+                return "the last kill order is final, the position is read again first"
+        kb["last_order"] = last
+    if why is None:
+        kb["waits"] = 0
+        return None
+    kb["waits"] = int(kb.get("waits") or 0) + 1
+    if kb["waits"] >= KILL_NOTE_AFTER:
+        _tell(state, "kill_waits", "KILL waits, Webull has not answered an order; close QQQ in the "
+                                   "Webull app", "urgent", log)
+    return why
 
 
 def entry_lost(state, events, why, log=print):

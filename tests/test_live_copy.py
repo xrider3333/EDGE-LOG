@@ -24,15 +24,17 @@ ENTRY = {"leg": "ORB", "event": "ENTRY"}
 @pytest.fixture
 def copy_env(monkeypatch):
     monkeypatch.setenv("EDGELOG_QQQ_ROLE", "live_copy")
-    lc._MEM.update(since=None)
+    clean = {"since": None, "book_ok": False, "book_at": 0.0, "unwatched": None, "login": None, "login_at": 0}
+    lc._MEM.update(clean)
     yield
-    lc._MEM.update(since=None)
+    lc._MEM.update(clean)
 
 
 def _good(home):
     d = os.path.join(str(home), "qqq_live")
     os.makedirs(d, exist_ok=True)
     cfg = {"shares": {"ORB": 1, "NOISE": 0, "DIP_RSI": 0}, "kill_file": os.path.join(d, "KILL"),
+           "broker_open_resend_window_min": 1,
            "live": {"base_shares": {"ORB": 1}, "max_shares": {"ORB": 1}}}
     orders = {"mode": "LIVE", "state_path": os.path.join(d, "orders_state.json"),
               "kill_file": os.path.join(d, "ORDERS_KILL"), "arm_live_file": os.path.join(d, "ARM_LIVE"),
@@ -63,7 +65,7 @@ def _set(path, value):
     _set((2, "shares", "NOISE"), 10), _set((2, "shares", "ORB"), 2), _set((2, "shares", "ORB"), True),
     _set((2, "shares", "ORB"), 1.0), _set((2, "live", "base_shares"), {}),
     _set((2, "live", "max_shares"), {"ORB": 3}), _set((2, "size_mode"), "nt_notional"),
-    _set((2, "signal_source"), "ninjatrader"), _set((3, "mode"), "PAPER"), _set((3, "mode"), "OFF"),
+    _set((2, "signal_source"), "ninjatrader"), _set((2, "broker_open_resend_window_min"), 10), _set((3, "mode"), "PAPER"), _set((3, "mode"), "OFF"),
     _set((3, "rails", "max_shares_per_leg"), 60), _set((3, "rails", "max_total_position_shares"), 85),
     _set((3, "rails", "live_legs"), ["ORB", "NOISE"]), _set((3, "rails", "live_legs"), ["ORB", "REALTEST"]), _set((5,), 47616), _set((6,), "firestore")])
 def test_guard_refuses_every_other_setting(tmp_path, change):
@@ -233,7 +235,7 @@ def test_snapshot_fields():
 
 
 # -- in the tick -----------------------------------------------------------------------------------------
-OK = {"shares": {"ORB": 1}, "live": {"base_shares": {"ORB": 1}, "max_shares": {"ORB": 1}}}
+OK = {"shares": {"ORB": 1}, "broker_open_resend_window_min": 1, "live": {"base_shares": {"ORB": 1}, "max_shares": {"ORB": 1}}}
 
 
 @pytest.fixture
@@ -324,6 +326,143 @@ def test_keel_never_learns_from_the_copy(copy_env, monkeypatch):
     qe._maybe_emit_keel_closes({"_keel_closes": [{"x": 1}]}, log=NOOP)
 
 
+# -- real money: book, watch, login, KILL -----------------------------------------------------------
+class _Adapter:
+    """Only what the checks read."""
+
+    def __init__(self, booked=0, mode="LIVE", unanswered=(), order="FILLED"):
+        self.cfg, self._state, self._clients = {"rails": {"live_legs": ["ORB"]}}, {}, {mode: "signed in"}
+        self.booked, self.mode, self.unanswered, self.order = booked, mode, list(unanswered), order
+        self.order_v3 = self
+        self.placed = 0
+
+    def effective_mode(self):
+        return self.mode, ""
+
+    def status(self):
+        return {"broker_sent_positions": {"ORB": {"symbol": "QQQ", "qty": self.booked}}}
+
+    def _unanswered_orders(self, state):
+        return self.unanswered
+
+    def _client(self, mode):
+        return self
+
+    def _account_id(self, mode, client):
+        return "ACCT1"
+
+    def get_order_detail(self, account, coid):
+        if self.order is None:
+            raise RuntimeError("not found")
+        return {"client_order_id": coid, "orders": [{"client_order_id": coid, "status": self.order}]}
+
+    def place_order(self, account, orders):
+        self.placed += 1
+        return {}
+
+
+@pytest.fixture
+def real(copy_env, monkeypatch, told):
+    at = [0.0]
+    a = _Adapter()
+    monkeypatch.setattr(qe, "_get_broker_adapter", lambda log=print: a)
+    monkeypatch.setattr(qe, "_positions_with_timeout", lambda x, log=print: {
+        "broker": None if at[0] is None else {"QQQ": at[0]}})
+    a.at = at
+    return a
+
+
+@pytest.mark.parametrize("at,booked,lots,ok", [
+    (0, 0, 0, True), (1, 1, 1, True), (3, 0, 0, False), (1, 1, 0, False), (0, 1, 1, False),
+    (0, 0, 1, False), (None, 0, 0, False)])
+def test_no_entry_until_account_gateway_and_book_agree(real, told, at, booked, lots, ok):
+    real.at[0], real.booked = at, booked
+    state = {"legs": {"ORB": _lot()} if lots else {}}
+    why = lc.book_check(state, real, log=NOOP, clock=lambda: T)
+    assert (why is None) == ok and lc._MEM["book_ok"] == ok
+    assert bool(told) == (at is None or (not ok and bool(at or booked)))
+    if not ok:                                                    # looks again after 30 s, not before
+        real.at[0], real.booked = 0, 0
+        assert lc.book_check({}, real, log=NOOP, clock=lambda: T + 5)
+        assert lc.book_check({}, real, log=NOOP, clock=lambda: T + 31) is None
+
+
+def test_open_trade_without_a_live_watch_rings_after_a_minute(real, told, monkeypatch):
+    monkeypatch.setattr(qe, "_STOP_WATCH", order_speed.StopWatch(clock=lambda: T))
+    cfg, state = {"session": {"flat_by": "15:59"}}, {"legs": {"ORB": _lot()}}
+    lc.watch_note(state, cfg, NOW, log=NOOP, clock=lambda: T)
+    lc.watch_note(state, cfg, NOW, log=NOOP, clock=lambda: T + 59)
+    assert told == []
+    lc.watch_note(state, cfg, NOW, log=NOOP, clock=lambda: T + 61)
+    assert told == [("unwatched", "urgent")]
+
+
+def test_refused_login_signs_in_again_once(real, told, monkeypatch):
+    bad = {"ok": False, "http_status": 401, "reason": "x"}
+    assert lc.login_check(real, {"ok": False, "http_status": 417}, clock=lambda: T, log=NOOP) is False
+    assert lc.login_check(real, bad, clock=lambda: T, log=NOOP) is True and real._clients == {}
+    real._clients["LIVE"] = "again"
+    assert lc.login_check(real, bad, clock=lambda: T + 60, log=NOOP) is False and real._clients
+    lc.watch_note({}, {}, NOW, log=NOOP)
+    assert told == [("login", "urgent")]
+    monkeypatch.delenv("EDGELOG_QQQ_ROLE")
+    assert lc.login_check(real, bad, clock=lambda: T + 9999, log=NOOP) is False
+
+
+def _kill(real, monkeypatch, tmp_path):
+    kill = tmp_path / "KILL"
+    kill.write_text("")
+    clock = [T]
+    monkeypatch.setattr(qe.time, "time", lambda: clock[0])
+    monkeypatch.setattr(qe, "BROKER_ORDERS_CSV", str(tmp_path / "broker_orders.csv"))
+    monkeypatch.setattr(qe, "save_state", lambda s, **k: True)
+    monkeypatch.setattr(qe, "_say", NOOP)
+    state = {"events": []}
+
+    def go():
+        clock[0] += 31
+        from datetime import timedelta
+        return qe.kill_from_broker(state, {"kill_file": str(kill)}, NOW + timedelta(seconds=clock[0] - T), log=NOOP)
+    return state, go
+
+
+def test_kill_never_sends_a_second_order_over_an_open_one(real, told, monkeypatch, tmp_path):
+    state, go = _kill(real, monkeypatch, tmp_path)
+    real.at[0], real.order = 1.0, "SUBMITTED"
+    assert go() == "armed" and go() == "sent" and real.placed == 1
+    assert [go() for _ in range(3)] == ["order open"] * 3 and real.placed == 1
+    assert ("kill_waits", "urgent") in told
+    real.order = "FILLED"
+    assert go() == "order open"                                   # final: the position is read next time
+    real.at[0] = 0.0
+    assert go() == "flat" and go() == "confirmed" and real.placed == 1
+    real.at[0] = 1.0                                              # a late fill after "flat"
+    assert go() == "sent" and real.placed == 2
+
+
+def test_kill_waits_for_a_queued_close(real, told, monkeypatch, tmp_path):
+    state, go = _kill(real, monkeypatch, tmp_path)
+    real.at[0], real.unanswered = 1.0, ["c1"]
+    assert go() == "armed" and go() == "order open" and real.placed == 0
+    real.unanswered = []
+    assert go() == "sent" and real.placed == 1
+
+
+def test_close_goes_out_without_a_price(copy_env, monkeypatch):
+    sent = []
+    monkeypatch.setattr(qe, "_exit_price_for_leg", lambda leg, log=print: (None, None))
+    monkeypatch.setattr(qe, "_reduce_lot", lambda *a, **k: sent.append(a))
+    monkeypatch.setattr(qe, "_cancel_resting_for_flatten", NOOP)
+    monkeypatch.setattr(qe, "_internal_cross_for_flatten", lambda *a, **k: {})
+    monkeypatch.setattr(qe, "_qqq_stream_instance", lambda: None)
+    state = {"legs": {"ORB": dict(_lot(), nq_qty_remaining=1)}}
+    qe._close_all(state, {}, "EOD", None, None, log=NOOP, nowdt=NOW)
+    assert len(sent) == 1 and sent[0][5] == 500.0
+    monkeypatch.delenv("EDGELOG_QQQ_ROLE")
+    qe._close_all(state, {}, "EOD", None, None, log=NOOP, nowdt=NOW)
+    assert len(sent) == 1                                         # paper program: as before
+
+
 # -- tools ----------------------------------------------------------------------------------------------
 def test_deploy_sees_the_copy(monkeypatch):
     from tools import box_deploy as bd
@@ -358,3 +497,47 @@ def test_unit_reads_its_own_folders_last():
     assert env == ["EnvironmentFile=__EDGELOG_HOME__/edgelog.env",
                    "EnvironmentFile=__EDGELOG_HOME__/qqq_live/live_copy.env"]
     assert not [x for x in lines if x.startswith("Environment=")]
+
+
+def test_server_silent_note_is_pushed_back_and_taken_back(tmp_path):
+    from tools import server_silent as ss
+    sent, back, mem = [], [], {}
+
+    def go(at, copy, session=True, ok=True):
+        return ss.step(copy, str(tmp_path), at, "2026-11-18", session, mem, log=NOOP,
+                       send=lambda armed: sent.append(armed) or (ok, "x"),
+                       cancel=lambda: back.append(1) or (ok, "x"))
+    alive = lambda at: {"epoch": at - 5, "armed": True}  # noqa: E731
+    assert go(T, None) is None and go(T, alive(T), session=False) is None
+    assert go(T, alive(T)) == "sent" and go(T + 120, alive(T + 120)) == "waiting"
+    assert go(T + 240, alive(T + 240)) == "sent" and sent == [True, True]
+    assert go(T + 480, alive(T + 240)) == "silent" and len(sent) == 2    # a dead copy lets it ring
+    assert go(T + 600, alive(T + 600), ok=False) == "failed"
+    assert go(T + 720, alive(T + 720)) == "sent"
+    assert go(T + 840, alive(T + 840), session=False, ok=False) == "failed" and mem["waiting"]
+    assert go(T + 960, alive(T + 960), session=False) == "taken back" and not mem
+    (tmp_path / "SILENT_TEST").write_text("2026-11-18")
+    assert go(T + 999, alive(T + 999), session=False) == "sent"
+
+
+def test_server_silent_uses_the_fixed_name_and_hides_the_address(monkeypatch):
+    from tools import server_silent as ss
+    seen = []
+
+    class R:
+        status = 200
+        __enter__ = lambda self: self  # noqa: E731
+        __exit__ = lambda self, *a: False  # noqa: E731
+    monkeypatch.setenv("NTFY_TOPIC", "made-up")
+    monkeypatch.setenv("NTFY_SERVER", "http://127.0.0.1:9")
+    monkeypatch.delenv("NTFY_TOKEN", raising=False)
+    monkeypatch.setattr(ss.urllib.request, "urlopen", lambda q, timeout: seen.append(q) or R())
+    assert ss.push_back(True) == (True, "HTTP 200") and ss.take_back()[0]
+    assert [q.get_method() for q in seen] == ["POST", "DELETE"]
+    assert all(q.full_url.endswith("/made-up/" + ss.NAME) for q in seen)
+    assert seen[0].get_header("In") == "600s"
+
+    def boom(q, timeout):
+        raise OSError("http://x/made-up")
+    monkeypatch.setattr(ss.urllib.request, "urlopen", boom)
+    assert "made-up" not in ss.push_back(True)[1]

@@ -44,6 +44,9 @@ REMOTE_HOME = "/home/ubuntu/edgelog"
 REMOTE_FILES = [
     (f"{REMOTE_HOME}/qqq_exec/config.json", "qqq_exec/config.json"),
     (f"{REMOTE_HOME}/webull_orders/config.json", "webull_orders/config.json"),
+    (f"{REMOTE_HOME}/qqq_live/config.json", "qqq_live/config.json"),
+    (f"{REMOTE_HOME}/qqq_live/orders_config.json", "qqq_live/orders_config.json"),
+    (f"{REMOTE_HOME}/qqq_live/live_copy.env", "qqq_live/live_copy.env"),
     (f"{REMOTE_HOME}/cloud_signal/config.json", "cloud_signal/config.json"),
     (f"{REMOTE_HOME}/cloud_signal/stream_config.json", "cloud_signal/stream_config.json"),
     ("/etc/logrotate.d/edgelog", "etc/logrotate.d/edgelog"),

@@ -9,7 +9,7 @@ A second process of the QQQ order program, beside the paper program. Code: `api/
 ```json
 {"shares": {"ORB": 1}, "legs_off": ["DIP", "NOISE", "NOISE555", "NOISE545", "ENGUQ"],
  "live": {"base_shares": {"ORB": 1}, "max_shares": {"ORB": 1}, "stop_watch": true},
- "session": {"flat_by": "15:59"}, "lease_mode": "local", "serving_hosts": ["edgelog"]}
+ "session": {"flat_by": "15:59"}, "broker_open_resend_window_min": 1, "lease_mode": "local", "serving_hosts": ["edgelog"]}
 ```
 `qqq_live/orders_config.json`
 ```json
@@ -27,12 +27,17 @@ No `ARM_LIVE` file: the order mode is OFF, nothing can be sent. Read after each 
 `live.stop_watch` above does nothing in the rehearsal but write down; with step 4 it acts on real money, so it is part of the same yes.
 
 ## The real 1-share test (`api/real_test.py`), before ORB
-Same steps, but `rails.live_legs` is `["REALTEST"]`, and a file `qqq_live/REAL_TEST` with the day's date (2027-01-06), both made by the owner. Between 10:00 and 11:00 New York it buys 1 QQQ, sells it about a minute later and reads the account: 0 left. One try, never repeated. ORB opens nothing that day.
+Same steps, but `rails.live_legs` is `["REALTEST"]`, and a file `qqq_live/REAL_TEST` with the day's date (2027-01-06), both made by the owner. Between 10:00 and 11:00 New York it buys 1 QQQ, sells it about two minutes later and reads the account: 0 left. Only if that was clean, it does the same with 1 share short in a later 5-minute bar. One try each, never repeated. To test a restart: restart the copy within the two minutes. ORB opens nothing that day.
 
 ## Off switch
 Delete `qqq_live/ARM_LIVE`: no new trade, a held share is still sold. `qqq_live/KILL`: sell now. The paper program's own KILL file does not reach the copy.
 
+## Server dead
+Every 2 minutes in the session the monitor leaves a phone note at the phone-note service, to be delivered in 10 minutes, and replaces it with a later one (`tools/server_silent.py`). If the server, its internet, the copy or the monitor stops, the note is not replaced and rings. No new account, no other machine. Test after the close: file `qqq_live/SILENT_TEST` with the day's date, wait 5 minutes, stop the copy, note the minutes.
+
 ## Known limits
+- The account must hold no QQQ of the owner's: the copy opens nothing if it finds any at its start, and KILL sells all QQQ in the account.
+- The sign-in file is shared with the paper program. A folder of its own needs one more approval in the Webull app, and whether a second sign-in ends the first is not known.
 - ORB must stay switched on in the paper program: the signal program decides only strategies that are on there.
 - If the paper program stops, the copy opens nothing. A held share keeps its stop through the copy's own price request, about once a second; that request (`get_snapshot`) has not been tried from the server yet.
-- If the copy or the server itself stops, nothing protects the share: no order rests at Webull. The copy restarts after 60 s; the monitor tells the phone, but it runs on the same server.
+- If the copy or the server itself stops, nothing protects the share: no order rests at Webull. The copy restarts after 60 s; the phone rings after about 10 minutes.

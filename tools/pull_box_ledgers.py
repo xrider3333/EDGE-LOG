@@ -54,6 +54,10 @@ FILES = [
     "qqq_exec/reprice.csv", "qqq_exec/state.json", "qqq_exec/config.json",
     "qqq_exec/corrections.log",
     "webull_orders/state.json", "webull_orders/config.json",
+    # the real-money copy (api/live_copy.py); listed as missing while it is not installed
+    "qqq_live/trades.csv", "qqq_live/broker_orders.csv", "qqq_live/state.json",
+    "qqq_live/orders_state.LIVE.json", "qqq_live/config.json", "qqq_live/orders_config.json",
+    "qqq_live/rehearsal_stops.csv", "qqq_live/real_test.csv",
     "cloud_signal/signals.csv", "cloud_signal/state.json", "cloud_signal/corrections.log",
     "cloud_signal/keel/NOISE_382_v12_summary.json",
     # NOISE #555.1 keel / #545.1 keel (live paper, 2026-11-22): their own KEEL summaries

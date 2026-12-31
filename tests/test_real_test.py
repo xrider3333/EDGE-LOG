@@ -75,12 +75,19 @@ def test_buys_one_sells_one_and_reads_zero(w):
     w.go()
     assert w.orders() == 1 and w.phase() == "opening", w.lines
     assert w.saved[0]["real_test"]["phase"] == "opening"
-    w.go(n=60)
-    assert w.phase() == "done" and w.orders() == 2, w.lines
-    assert w.held[0] == 0 and w.notes == [("done", "default")]
-    w.now[0] += timedelta(minutes=2)
-    w.go(n=100)
-    assert w.orders() == 2                                      # never a second time
+    w.go(n=300)                                                 # long, then short, then nothing more
+    assert w.phase() == "done" and w.orders() == 4, w.lines
+    assert w.held[0] == 0 and w.notes == [("done_long", "default"), ("done_short", "default")]
+    sides = [c.args[1][0]["side"] for c in w.client.order_v3.place_order.call_args_list]
+    assert sides == ["BUY", "SELL", "SHORT", "BUY"]
+
+
+def test_no_short_unless_the_long_part_was_clean(w):
+    w.answer[0] = None
+    w.state["real_test"] = {"day": "2026-11-18", "part": "long", "phase": "done", "ended": 0,
+                            "result": "no share was opened"}
+    w.go(n=300)
+    assert w.orders() == 0
 
 
 def test_no_file_other_day_or_paper_program_does_nothing(w, monkeypatch):
@@ -114,7 +121,7 @@ def test_no_buy_unless_everything_is_there(w, how, tmp_path):
 
 
 def test_restart_after_the_save_never_buys_again(w):
-    w.state["real_test"] = {"day": "2026-11-18", "phase": "opening", "open_id": "qxREALTEST261118O",
+    w.state["real_test"] = {"day": "2026-11-18", "part": "long", "phase": "opening", "open_id": "qxREALTEST261118LO",
                             "at": T0.timestamp(), "sales": 0}
     w.answer[0] = None
     w.go(n=40)
@@ -125,7 +132,7 @@ def test_a_share_the_owner_sold_is_not_sold_again(w):
     w.go(n=3)
     assert w.phase() == "held"
     w.held[0] = 0.0
-    w.go(n=40)
+    w.go(n=33)
     assert w.orders() == 1 and w.phase() == "done" and rt._booked(w.adapter) == 0
 
 
@@ -134,12 +141,12 @@ def test_kill_leaves_the_share_to_the_kill_sale(w):
     w.go(n=20, kill=True)
     assert w.orders() == 1 and w.phase() == "held"
     w.held[0] = 0.0
-    w.go(n=20)
+    w.go(n=14)
     assert w.orders() == 1 and w.phase() == "done"
 
 
 def test_orb_opens_nothing_on_the_test_day(w):
-    ok = {"shares": {"ORB": 1}, "live": {"base_shares": {"ORB": 1}, "max_shares": {"ORB": 1}}}
+    ok = {"shares": {"ORB": 1}, "broker_open_resend_window_min": 1, "live": {"base_shares": {"ORB": 1}, "max_shares": {"ORB": 1}}}
     assert lc.block_entries({}, ok, T0, log=w.lines.append) == lc.NOT_NAMED
     lc.entry_lost({}, [{"leg": "ORB", "event": "ENTRY"}], lc.NOT_NAMED, log=w.lines.append)
     assert w.notes == []

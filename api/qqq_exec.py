@@ -3661,6 +3661,7 @@ def _place_stock_order_with_timeout(adapter, *, leg, signal_id, symbol, side, qt
     try:
         result = fut.result(timeout=BROKER_SEND_HARD_TIMEOUT_SEC)
         _inflight_send["future"] = None
+        live_copy.login_check(adapter, result, log=log)      # nothing in the paper program
         return result
     except concurrent.futures.TimeoutError:
         fut.cancel()   # no-op once the worker has started it; drops it if it had not
@@ -11498,6 +11499,8 @@ def _close_all(state, cfg, reason, quote_fn, ratio_fn, log=print, nowdt=None, le
             # flatten at the LIVE NQ price (fallback: last known) -- never at the entry price
             exit_nq = nq_now if nq_now is not None else (lot.get("last_nq_px") or lot["nq_entry_px"])
             qqq_px, src = resolve_price(cfg, state, exit_nq, quote_fn, ratio_fn, log=log)
+        if qqq_px is None and live_copy.is_copy():
+            qqq_px, src = live_copy.any_price(lot)
         if qqq_px is None:
             log(f"[qqq-exec] cannot price {leg} for {reason} close -- no quote/ratio "
                 f"available, lot left open")
@@ -14150,6 +14153,8 @@ def _send_kill_market_order(adapter, mode, side, qty, nowdt, log=print):
         rec["reason"] = "kill: flattening Webull's own QQQ position"
     except Exception as e:
         rec["reason"] = f"{type(e).__name__}: {e}"
+        rec["refused"] = webull_orders._definite_refusal(e)
+        rec["http_status"] = webull_orders._http_status(e)
         log(f"[qqq-exec] KILL broker order {side} {qty} QQQ FAILED: {rec['reason']}")
     return rec
 
@@ -14172,7 +14177,8 @@ def kill_from_broker(state, cfg, nowdt, log=print):
         mode, _why = adapter.effective_mode()
         if mode not in (webull_orders.MODE_PAPER, webull_orders.MODE_LIVE):
             return None
-        if kb.get("confirmed"):
+        copy = live_copy.is_copy()           # the real-money copy keeps reading after "flat"
+        if kb.get("confirmed") and not copy:
             return "confirmed"
         now_wall = time.time()
         if not kb.get("last_try"):
@@ -14184,6 +14190,11 @@ def kill_from_broker(state, cfg, nowdt, log=print):
         if now_wall - float(kb["last_try"]) < KILL_BROKER_RETRY_SEC:
             return "waiting"
         kb["last_try"] = now_wall
+        if copy:
+            why = live_copy.kill_wait(state, adapter, mode, kb, log=log)
+            if why:
+                log(f"[qqq-exec] KILL waits: {why}")
+                return "order open"
         info = _positions_with_timeout(adapter, log=log)
         broker = info.get("broker")
         if broker is None:
@@ -14194,6 +14205,8 @@ def kill_from_broker(state, cfg, nowdt, log=print):
             return "unread"
         qty = float(broker.get(BROKER_SYMBOL, 0.0) or 0.0)
         if abs(qty) < 1e-9:
+            if kb.get("confirmed"):
+                return "confirmed"
             kb["confirmed"] = True
             kb["confirmed_at"] = (nowdt or _now_et()).strftime("%Y-%m-%d %H:%M:%S")
             sent = int(kb.get("sent") or 0)
@@ -14211,9 +14224,17 @@ def kill_from_broker(state, cfg, nowdt, log=print):
             return "closed"
         side = "SELL" if qty > 0 else "BUY"
         n = int(round(abs(qty)))
+        if copy:                             # on disk before it goes out: a restart must ask for it
+            kb.pop("confirmed", None)
+            nowdt = nowdt or _now_et()
+            kb["last_order"] = {"client_order_id": f"qxKILL{nowdt:%Y%m%d%H%M%S}"}
+            save_state(state, log=log)
         rec = _send_kill_market_order(adapter, mode, side, n, nowdt, log=log)
         kb["sent"] = int(kb.get("sent") or 0) + (1 if rec.get("sent") else 0)
         kb["last_order"] = {k: rec.get(k) for k in ("side", "qty", "client_order_id", "ok", "reason")}
+        if copy:
+            kb["last_order"]["refused"] = bool(rec.get("refused"))
+            live_copy.login_check(adapter, rec, log=log)
         row = {"ts_et": _now_et().strftime("%Y-%m-%d %H:%M:%S"), "leg": "KILL",
                "intent": "CLOSE", "side": side, "shares": n, "signal_id": rec["client_order_id"],
                "client_order_id": rec["client_order_id"], "mode": mode, "ok": rec.get("ok"),
@@ -18614,6 +18635,7 @@ def tick(*, fills_path=DEFAULT_FILLS, now=None, quote_fn=default_webull_quote,
                                    or px_feed_stale or kill_present)
         copy_block = live_copy.block_entries(state, cfg, nowdt, log=log)     # None in the paper program
         entries_blocked = entries_blocked or bool(copy_block)
+        live_copy.watch_note(state, cfg, nowdt, log=log)                     # nothing in the paper program
         if src_mode == "engine":
             _stop_watch_step(state, cfg, nowdt, log=log)
             events = _consume_engine_signals(state, cfg, nowdt, log=log)

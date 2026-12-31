@@ -339,6 +339,7 @@ if ROOT not in sys.path:
 from api import market_calendar  # noqa: E402  (see sys.path insert above)
 from api import ntfy_push  # noqa: E402  (stdlib only; the one plain phone format)
 from api import pc_heartbeat  # noqa: E402  (stdlib only; board 205 PC-off gate)
+from tools import server_silent  # noqa: E402  (stdlib only; the server-dead alarm)
 from tools import reconcile_core  # noqa: E402  (pure; the broker-agnostic fill reconcile)
 from api import trade_id as _trade_id  # noqa: E402  (stdlib only; the broker signal id rule)
 
@@ -1377,6 +1378,11 @@ def collect(paths, run_cmd=None):
             "epoch": serving_lock_epoch(os.path.join(copy_dir, "SERVING.lock")),
             "armed": os.path.exists(os.path.join(copy_dir, "ARM_LIVE")),
             "held": sorted((st or {}).get("legs") or {}) if isinstance(st, dict) else ["unreadable"]}
+        # the login check judges the program that can send real orders
+        copy_live = read_live_config(os.path.join(copy_dir, "orders_config.json"),
+                                     os.path.join(copy_dir, "ARM_LIVE"))
+    else:
+        copy_live = None
     if paths.get("exec_tick_crash"):
         crash, _err = read_json(paths["exec_tick_crash"])
         snap["tick_crash"] = crash if isinstance(crash, dict) else None
@@ -1395,6 +1401,9 @@ def collect(paths, run_cmd=None):
     snap["live"] = read_live_config(
         paths["orders_config"], paths.get("orders_arm"),
         token_name=os.path.basename(os.path.dirname(paths["token_files"][0])))
+    if copy_live and copy_live["armed"]:
+        copy_live["token_name"] = snap["live"]["token_name"]
+        snap["live"] = copy_live
     snap["cs_state"], snap["cs_state_err"] = read_json(paths["cs_state"])
     snap["cs_hb"], snap["cs_hb_err"] = read_json(paths["cs_heartbeat"])
     snap["shadow_hb"], snap["shadow_hb_err"] = read_json(paths["shadow_heartbeat"])
@@ -3362,6 +3371,13 @@ def run_once(paths=None, now=None, cfg=None, push_fn=None, run_cmd=None, dry_run
     opened, recovered, expired = apply_verdicts(alerts, verdicts, groups, now_epoch, label)
     pushes = compose_pushes(opened, recovered, expired)
     pushes += preopen_step(snap, now_et, mstate, alerts, ev)
+    if not dry_run and paths.get("live_copy_dir"):
+        try:
+            server_silent.step(snap.get("live_copy"), paths["live_copy_dir"], now_epoch,
+                               now_et.strftime("%Y-%m-%d"), in_session(now_et),
+                               mstate.setdefault("server_silent", {}), log=log)
+        except Exception as e:
+            log(f"[freshness] server-silent step failed: {type(e).__name__}: {e}")
     if not dry_run:
         for n in pc_heartbeat.step(paths.get("home"), now_epoch):
             pushes.append((n["title"], n["message"], n["priority"]))

@@ -1,5 +1,5 @@
-"""REAL 1-SHARE TEST (board 460, 2026-12-31): one QQQ share bought and sold with real money by the
-real-money copy (api/live_copy.py), before any strategy may trade there.
+"""REAL 1-SHARE TEST (board 460, 2026-12-31): one QQQ share bought and sold, then one sold short and
+bought back, with real money by the real-money copy (api/live_copy.py), before any strategy may trade there.
 
 RUNS ONLY in the copy, with the order mode LIVE (so the owner's ARM_LIVE exists), with
 rails.live_legs = ["REALTEST"] and nothing else, and with a file <OUT_DIR>/REAL_TEST holding
@@ -13,6 +13,8 @@ ORDER OF EVENTS
   3. HOLD_S after the fill it sells. Before EVERY sale Webull's own position is read: a share somebody
      else sold (the owner, the kill sale) is booked as sold, never sold again. While an order has no final answer nothing more is sent.
   4. reads the account again: 0 QQQ left, then one phone note with both prices.
+  5. Only when that ended clean ("bought and sold", 0 left): the same steps with a short, again ONE
+     try, in a later 5-minute bar of the same hour. A refused short ends the test with a note why.
   With the KILL file the share is left to the copy's own kill sale (kill_from_broker)."""
 import os
 import time
@@ -24,14 +26,16 @@ FILE = "REAL_TEST"
 START_AT, LAST_START = "10:00", "11:00"
 OPEN_FROM_S, OPEN_TO_S = 20, 60
 SELL_FROM_S, SELL_TO_S = 20, 240
-HOLD_S = 60.0
+HOLD_S = 120.0                               # long enough for one restart of the copy while holding
+PARTS = ("long", "short")
+GOOD = {"long": "bought and sold", "short": "sold short and bought back"}
 BALANCE_MAX_AGE_S = 180.0
 ASK_FAST_S, ASK_EVERY_S = 30.0, 30.0
 SILENT_S = 60.0
 LOOK_EVERY_S = 10.0
 KILL_AFTER_S = 30.0
 FILL_WAIT_S = 30.0
-COLS = ["ts_et", "result", "entry_px", "exit_px", "buy_ack_s", "sell_ack_s", "sales", "open_id",
+COLS = ["ts_et", "part", "result", "entry_px", "exit_px", "buy_ack_s", "sell_ack_s", "sales", "open_id",
         "close_id"]
 
 
@@ -53,8 +57,12 @@ def wanted(out_dir, day):
         return False
 
 
+def _sign(t):
+    return -1 if t.get("part") == "short" else 1
+
+
 def _booked(adapter):
-    """The test's shares in the adapter's own books."""
+    """The test's shares in the adapter's own books (negative = short)."""
     p = ((adapter.status() or {}).get("broker_sent_positions") or {}).get(LEG) or {}
     return int(round(float(p.get("qty", 0) or 0)))
 
@@ -107,13 +115,13 @@ def _not_ready(state, cfg, adapter, log):
     return None if abs(at) < 1e-9 else "the real account already holds QQQ"
 
 
-def _send(state, adapter, intent, sid, log):
+def _send(state, adapter, t, intent, sid, log):
     qe = _qe()
     if adapter.effective_mode()[0] != webull_orders.MODE_LIVE:
         return {"ok": False, "sent": False, "reason": "the order mode is not LIVE any more"}
     rec = qe._place_stock_order_with_timeout(
         adapter, leg=LEG, signal_id=sid, symbol=qe.BROKER_SYMBOL,
-        side=qe._broker_side("long", intent), qty=1, intent=intent,
+        side=qe._broker_side(t["part"], intent), qty=1, intent=intent,
         mode=webull_orders.MODE_LIVE, log=log)
     state["_reconcile_due"] = True
     state["_last_broker_send_at"] = time.time()
@@ -131,7 +139,7 @@ def _ask(adapter, t, sid, log):
 
 def _end(state, t, result, log):
     qe = _qe()
-    t.update(phase="done", result=result)
+    t.update(phase="done", result=result, ended=time.time())
     row = {"ts_et": qe._now_et().strftime("%Y-%m-%d %H:%M:%S"), "result": result}
     row.update({k: t.get(k, "") for k in COLS if k not in row})
     qe._append_csv(os.path.join(qe.OUT_DIR, "real_test.csv"), COLS, row, 200)
@@ -146,14 +154,16 @@ def _buy(state, cfg, t, adapter, nowdt, log):
             log(f"[live-copy] REAL TEST waits: {why}")
         return
     qe = _qe()
-    t.update(phase="opening", open_id=f"qxREALTEST{nowdt.strftime('%y%m%d')}O", at=time.time(), sales=0)
+    t.update(phase="opening", at=time.time(), sales=0,
+             open_id=f"qxREALTEST{nowdt.strftime('%y%m%d')}{t['part'][0].upper()}O")
     if not qe.save_state(state, log=log):        # not on disk = a restart could buy twice
         t["phase"] = "failed"
         return _tell(state, "save", "the test could not save its state, nothing was bought", "high", log)
     t0 = time.time()
-    rec = _send(state, adapter, "OPEN", t["open_id"], log)
+    rec = _send(state, adapter, t, "OPEN", t["open_id"], log)
+    t["why"] = "" if rec.get("ok") else str(rec.get("reason") or rec.get("error") or "")[:120]
     t["buy_ack_s"] = round(time.time() - t0, 3)
-    log(f"[live-copy] REAL TEST buy sent={rec.get('sent')} ok={rec.get('ok')} "
+    log(f"[live-copy] REAL TEST {t['part']} open sent={rec.get('sent')} ok={rec.get('ok')} "
         f"{rec.get('reason') or rec.get('error') or ''}")
 
 
@@ -169,21 +179,21 @@ def _sell(state, t, adapter, log):
             _tell(state, "unread", "the real account cannot be read and 1 share may be open, look in "
                                    "the Webull app", "urgent", log)
         return
-    if at < 1 - 1e-9:
+    if at * _sign(t) < 1 - 1e-9:
         if not _booked(adapter) or adapter.apply_unacked_close_fill(LEG, 1):
             t.update(phase="closing", gone=True, at=wall)
         return
     if t["sales"]:
-        _tell(state, "refused", "Webull did not take the sale of the test share, it is sent again",
+        _tell(state, "refused", "Webull did not take the closing order of the test share, it is sent again",
               "urgent", log)
     t["sales"] += 1
     t.update(phase="closing", close_id=f"{t['open_id'][:-1]}C{t['sales']}", at=time.time(), asked=0.0)
     if not _qe().save_state(state, log=log):
         log("[live-copy] REAL TEST: the state could not be saved before the sale -- sold anyway")
     t0 = time.time()
-    rec = _send(state, adapter, "CLOSE", t["close_id"], log)
+    rec = _send(state, adapter, t, "CLOSE", t["close_id"], log)
     t["sell_ack_s"], t["sent_ok"] = round(time.time() - t0, 3), bool(rec.get("ok"))
-    log(f"[live-copy] REAL TEST sale {t['sales']} sent={rec.get('sent')} ok={rec.get('ok')} "
+    log(f"[live-copy] REAL TEST {t['part']} close {t['sales']} sent={rec.get('sent')} ok={rec.get('ok')} "
         f"{rec.get('reason') or rec.get('error') or ''}")
 
 
@@ -198,11 +208,11 @@ def _manage(state, t, adapter, nowdt, kill, log):
         px = _ask(adapter, t, t["open_id"], log)
         if _undecided(adapter):
             if wall - t["at"] > SILENT_S:
-                _tell(state, "silent", "Webull has not answered the buy of the test share, look in "
+                _tell(state, "silent", "Webull has not answered the test order, look in "
                                        "the Webull app", "urgent", log)
             return
         if not _booked(adapter):
-            return _finish(state, t, adapter, "the buy did not fill", log)
+            return _finish(state, t, adapter, "no share was opened", log)
         if px is None and wall - t["at"] < FILL_WAIT_S:
             return
         t.update(phase="held", looked=0.0, entry_px=px if px is not None else "", held_at=wall)
@@ -218,13 +228,13 @@ def _manage(state, t, adapter, nowdt, kill, log):
             t["exit_px"] = px
     if _undecided(adapter):
         if wall - t["at"] > SILENT_S:
-            _tell(state, "silent_sale", "Webull has not answered the sale of the test share, look in "
+            _tell(state, "silent_sale", "Webull has not answered the closing order of the test, look in "
                                         "the Webull app", "urgent", log)
         return
     if not _booked(adapter):
         if t.get("exit_px") in (None, "") and not t.get("gone") and wall - t["at"] < FILL_WAIT_S:
             return
-        return _finish(state, t, adapter, "bought and sold", log)
+        return _finish(state, t, adapter, GOOD[t["part"]], log)
     if may_sell:
         _sell(state, t, adapter, log)
 
@@ -247,9 +257,10 @@ def _finish(state, t, adapter, result, log):
                                  "app", "urgent", log)
         return
     _end(state, t, result, log)
-    sold = result == "bought and sold"
-    _tell(state, "done", f"test over, bought at {t.get('entry_px') or '?'} and sold, nothing left"
-          if sold else f"test over, {result}, nothing left", "default", log)
+    good = result == GOOD[t["part"]]
+    _tell(state, f"done_{t['part']}", f"{t['part']} test {'clean' if good else 'over'}, {result}"
+          + (f" ({t['why']})" if t.get("why") and not good else "") + ", nothing left",
+          "default" if good else "high", log)
 
 
 def step(state, cfg, nowdt, kill=False, quiet=False, log=print):
@@ -272,11 +283,16 @@ def step(state, cfg, nowdt, kill=False, quiet=False, log=print):
             return
         if busy:
             return _manage(state, t, adapter, nowdt, kill, log)
-        if t.get("phase") or kill:               # ONE test, ever: a second one needs a new state
+        if kill:
             return
+        if t.get("phase"):                       # ONE try of each part, ever
+            if not (t["phase"] == "done" and t.get("part") == "long" and t.get("day") == day
+                    and t.get("result") == GOOD["long"] and time.time() - t["ended"] >= SILENT_S):
+                return
+            state["real_test_long"], state["real_test"] = t, {"day": day, "part": "short"}
         pos = nowdt.minute % 5 * 60 + nowdt.second
         if START_AT <= nowdt.strftime("%H:%M") < LAST_START and OPEN_FROM_S <= pos <= OPEN_TO_S:
-            t = state.setdefault("real_test", {"day": day})
+            t = state.setdefault("real_test", {"day": day, "part": "long"})
             _buy(state, cfg, t, adapter, nowdt, log)
     except Exception as e:
         log(f"[live-copy] REAL TEST step failed: {type(e).__name__}: {e}")
