@@ -28,6 +28,7 @@ class W(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*x):pass
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),W);threading.Thread(target=srv.serve_forever,daemon=True).start()
 from tabs_common import HOSTS,SIGN
+AT=['start',T0]   # the step it is in
 ASK=[]   # what the page asked the store for
 def route(q):
     u=q.request.url
@@ -43,8 +44,10 @@ class S:
         k=dict(headless=True,args=['--disable-gpu','--disable-gpu-compositing','--renderer-process-limit=1','--js-flags=--max-old-space-size=1100']);k.update(dict(executable_path=a.chrome) if a.chrome else dict(channel='chrome'));s.b=p.chromium.launch(**k)
         s.c=s.b.new_context(viewport=dict(width=w,height=h));s.c.route('**/*',route);pg=s.pg=s.c.new_page();pg.set_default_timeout(60000);s.new=[]
         pg.on('pageerror',lambda e:None if re.search('firebase is not defined|sweep: no token|Failed to fetch',str(e)) else s.new.append(str(e)[:240]));pg.on('dialog',lambda d:d.dismiss());pg.on('popup',lambda q:q.close());s.boot(True)
-    def e(s,js,*x):return s.pg.evaluate(js,*x)
+    def e(s,js,*x):
+        AT[:]=[' '.join([js[:44]]+[str(z)[:120] for z in x if len(str(z))<400]),time.time()];z=s.pg.evaluate(js,*x);AT[:]=['between two steps after '+AT[0],time.time()];return z
     def boot(s,fresh=False):
+        AT[:]=['opening the page',time.time()];t0=time.time()
         pg=s.pg;u='http://127.0.0.1:%d/index.html?local=1'%srv.server_address[1];ready="typeof subscribeAll==='function'&&typeof renderApp==='function'&&typeof db!=='undefined'&&!!db"
         pg.goto(u,wait_until='domcontentloaded');pg.wait_for_function(ready)
         pg.evaluate("([o,f])=>{localStorage.clear();localStorage.setItem('augurPrefs',JSON.stringify(o));}",[dict(theme=THEME),fresh]);pg.goto(u,wait_until='domcontentloaded');pg.wait_for_function(ready)
@@ -63,6 +66,7 @@ class S:
             pg.wait_for_timeout(900);m=pg.evaluate("()=>(document.body.innerText||'').length")
             if m==n:break
             n=m
+        s.tb=time.time()-t0   # what opening it costs on this PC now
         s.keep=pg.evaluate("()=>JSON.stringify(Object.assign({},localStorage))")
     def go(s):s.still=s.e("v=>V.go(v)",VIEW)
     def back(s):   # as at the start: settings, open boxes, the page itself
@@ -78,10 +82,11 @@ def click(s,k):
     r0=random.Random(a.seed);r0.shuffle(N);mine=[x for i,x in enumerate(N) if i%CUT==k];done=0;gone=[];dead=0;loud=0
     s.errs('at the start')
     for i,nm in enumerate(mine):
-        if left()<25:OUT['info']['not reached']=mine[i:];break
+        if left()<25+s.tb*(i>0 and i%12==0):OUT['info']['not reached']=mine[i:];break
         if i and i%12==0:s.boot()
         q0=len(ASK);x=s.e("n=>V.click(n)",nm)
         if x is None:
+            if left()<25+s.tb:OUT['info']['not reached']=mine[i:];break
             s.boot();x=s.e("n=>V.click(n)",nm)
             if x is None:gone.append(nm);continue
         done+=1;w='click '+nm
@@ -94,6 +99,7 @@ def click(s,k):
         loud+=not x['quiet']
         if any(k in nm and any(d in u for u in ASK[q0:]) for k,d in(('data-qqqrefresh','qqq_exec'),('data-paperrefresh','paper_bundle'))):continue   # a refresh that finds nothing new shows nothing: that it asked is its work
         if not x['changed'] and not x['lit']:   # once more on a new page: a click before it can leave a list without rows (29 December: tick all with nothing to tick)
+            if left()<25+s.tb:OUT['info']['not reached']=mine[i:];break
             s.boot();y=s.e("n=>V.click(n)",nm)
             if y is None or not(y.get('skip') or y['changed'] or y['lit']):flag(w+' | nothing changes')
         s.back()
@@ -143,6 +149,13 @@ def look(s,k):
         s.errs('%d px'%w);s.shot(str(w))
     OUT['info']['measured']=n
     if n<20:flag('only %d things were measured'%n)
+def bare(o):return re.sub(r'\d[\d.,:/-]*','#',o) if isinstance(o,str) else [bare(x) for x in o] if isinstance(o,(list,tuple)) else {k:bare(v) for k,v in o.items()} if isinstance(o,dict) else o
+def watchdog():   # a page that never answers holds the whole part: say where, before the loop kills it without a word (30 December: webull_click2, twice)
+    while time.time()-T0<a.budget+53:time.sleep(1)
+    n,t=AT;OUT.update(state='COULD NOT RUN',ok=False,s=int(time.time()-T0),look=dict(theme=THEME),why='still in: %s, since %d s (that step began %d s after the start)'%(n,time.time()-t,t-T0))
+    if VIEW=='ledger':OUT.update({k:bare(OUT[k]) for k in('flags','errs','info','why') if k in OUT})
+    json.dump(OUT,open(a.out,'w',encoding='utf-8'),ensure_ascii=False,indent=1);os._exit(2)
+threading.Thread(target=watchdog,daemon=True).start()
 from playwright.sync_api import sync_playwright
 try:
     with sync_playwright() as p:
@@ -151,8 +164,9 @@ try:
         k=int(KIND[5:]) if KIND[:5]=='click' else 0;dict(click=click,heads=heads,look=look)[KIND.rstrip('0123456789')](s,k)
         try:s.shot('end')
         except Exception as e:OUT['see']=str(e)[:120]
+    m,n=len(OUT['info'].get('not reached') or []),OUT['info'].get('tried',OUT['info'].get('sorted')) or 0
+    if m>(m+n)/4 and not OUT['flags']:raise RuntimeError('too slow: %d of %d not reached'%(m,m+n))   # a page hardly looked at is not a clean page; a few left over come in another round, the order is drawn anew
     OUT['state']='DONE';OUT['ok']=not OUT['flags']
 except Exception as e:OUT['why']=repr(e)[:700]
-def bare(o):return re.sub(r'\d[\d.,:/-]*','#',o) if isinstance(o,str) else [bare(x) for x in o] if isinstance(o,(list,tuple)) else {k:bare(v) for k,v in o.items()} if isinstance(o,dict) else o
 if VIEW=='ledger':OUT.update({k:bare(OUT[k]) for k in('flags','errs','info','why') if k in OUT})   # the real account: a flag names the fault and the column, never a figure
 OUT['s']=int(time.time()-T0);OUT['look']=dict(theme=THEME);json.dump(OUT,open(a.out,'w',encoding='utf-8'),ensure_ascii=False,indent=1);print(json.dumps(OUT,ensure_ascii=False,indent=1)[:9000]);sys.stdout.flush();os._exit(0 if OUT['ok'] else 1 if OUT['state']=='DONE' else 2)

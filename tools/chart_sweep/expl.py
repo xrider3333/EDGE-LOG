@@ -298,6 +298,8 @@ try:
         n=a.part;f=(lambda:ctl(p,int(n[3:]))) if n[:3]=='ctl' else (lambda:sort(p,int(n[4:]))) if n[:4]=='sort' else (lambda:lay(p,int(n[3:]))) if n[:3]=='lay' else (lambda:dict(src=src,head=head,fig=fig,dots=dots,fps=fps)[n](p));f()
         try:LAST[0].shot('end')
         except Exception as e:OUT['see']=str(e)[:120]
+    m,n=OUT['info'].get('not reached') or 0,OUT['info'].get('tried') or 0;m=m if isinstance(m,int) else len(m)
+    if m>(m+n)/4 and not OUT['flags']:raise RuntimeError('too slow: %d of %d not reached'%(m,m+n))   # a page hardly looked at is not a clean page
     OUT['state']='DONE';OUT['errs']=sorted(set(OUT['errs']))[:8]
     if OUT['errs']:flag('page errors: '+' ; '.join(OUT['errs'][:3]))
     OUT['ok']=not OUT['flags']
