@@ -16,6 +16,8 @@ This script builds those extension panels from fresh Alpaca SIP pulls. It NEVER 
                                                    nightly live panel, but from a FIXED start 2025-09-01: the live
                                                    panel rolls 420 days back, so its July 2026 betas would lose their
                                                    warm-up within weeks and the as-if would drift)
+    python tools/asif_ext_panels.py defrot       -> C:/EdgeLog/alpaca_cache/defrot_panel/defrot_panel_asif.npz
+                                                   (tools/defrot_ext_panel.py, board 472: MISC_DEFROT_1_0, run #518)
     python tools/asif_ext_panels.py check        -> each extension panel against its pinned panel on the overlap
 
 Layouts are the pinned builders' (tools/misc_gldnight_panel.py, tools/misc_auchabit_panel.py) with these differences:
@@ -349,12 +351,15 @@ def window_bars_new_days(symbols, days, keys=None, log=print, threads=3, folder=
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("what", choices=("gldnight", "auchabit", "eodrev", "check"))
+    ap.add_argument("what", choices=("gldnight", "auchabit", "eodrev", "defrot", "check"))
     a = ap.parse_args(argv)
     if a.what == "gldnight":
         build_gldnight()
     elif a.what == "auchabit":
         build_auchabit()
+    elif a.what == "defrot":
+        from tools import defrot_ext_panel
+        return defrot_ext_panel.build()
     elif a.what == "eodrev":
         days_back = (dt.date.today() - dt.date.fromisoformat(EOD_START)).days
         assert os.path.abspath(EOD_OUT) not in {os.path.abspath(p) for p in PINNED | {L.DEFAULT_PANEL}}

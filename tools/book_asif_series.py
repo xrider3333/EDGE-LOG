@@ -90,8 +90,11 @@ _PANEL_EXT = {
     "PICK6": ("MISC_EODREV_1_2_PANEL_EXT", r"C:/EdgeLog/alpaca_cache/eodrev_panel/eodrev_u100_panel_asif.npz"),
     "OPUS86a": ("MISC_AUCHABIT_1_0_PANEL_EXT", r"C:/EdgeLog/alpaca_cache/auchabit_panel/auchabit_panel_asif.npz"),
     "GLDNIGHT": ("MISC_GLDNIGHT_1_0_PANEL_EXT", r"C:/EdgeLog/alpaca_cache/gldnight_panel/gldnight_panel_asif.npz"),
+    "OPUS107a": ("MISC_DEFROT_1_0_PANEL_EXT", r"C:/EdgeLog/alpaca_cache/defrot_panel/defrot_panel_asif.npz"),
 }
-_PANEL_BUILD = {"PICK6": "eodrev", "OPUS86a": "auchabit", "GLDNIGHT": "gldnight"}   # tools/asif_ext_panels.py <what>
+_PANEL_BUILD = {"PICK6": "eodrev", "OPUS86a": "auchabit", "GLDNIGHT": "gldnight",   # tools/asif_ext_panels.py <what>
+                "OPUS107a": "defrot"}
+_PANEL_TODAY = {"OPUS107a"}         # built from 5m bars only: takes TODAY as soon as the SPY master holds it (no daily bars to wait for)
 PANEL_STAMP = os.path.join(OUT_DIR, "panel_refresh.json")
 PANEL_BUILD_TIMEOUT = 20 * 60
 
@@ -1485,16 +1488,22 @@ def stock_extend_cmd(master_end, now=None):
 PANEL_TRIES = 3          # failed builds per panel per session (12-19: one failure on 12-18 left two legs stuck until Monday)
 
 
+def panel_target(leg_id, master_end, today_cap):
+    """The session a leg's extension panel should reach: the stock master's end, and for a panel that needs daily bars
+    never a session that is not over by the calendar (today_cap)."""
+    return master_end if leg_id in _PANEL_TODAY else min(master_end, today_cap)
+
+
 def panels_to_refresh(leg_ids, master_end, stamp, today_cap):
     """[(leg, what)] whose extension panel ends before the stock master's last COMPLETED session and that were not
     already built for that session. A FAILED build gets PANEL_TRIES tries per session, so the 30-min task never loops."""
     if not master_end:
         return []
-    target = min(master_end, today_cap)
     out = []
     for lid in leg_ids:
         if lid not in _PANEL_EXT:
             continue
+        target = panel_target(lid, master_end, today_cap)
         info = panel_ext_info(*_PANEL_EXT[lid])
         end = info.get("end") or ""
         st = stamp or {}
@@ -1526,10 +1535,11 @@ def refresh_ext_panels(leg_ids, say=print, runner=None):
         except Exception as e:
             say("stock master extend failed: %s: %s" % (type(e).__name__, e))
     stamp = _load_json(PANEL_STAMP, {}) or {}
-    target = min(mend or "", _last_completed_session_et())
-    todo = panels_to_refresh(leg_ids, mend, stamp, _last_completed_session_et())
+    cap = _last_completed_session_et()
+    todo = panels_to_refresh(leg_ids, mend, stamp, cap)
     done = []
     for lid, what in todo:
+        target = panel_target(lid, mend, cap)
         cmd = [sys.executable, os.path.join(HERE, "tools", "asif_ext_panels.py"), what]
         say("panel refresh: %s panel ends before %s - %s" % (lid, target, " ".join(cmd[1:])))
         t0 = time.time()
@@ -1644,7 +1654,7 @@ def main(argv=None):
     ap.add_argument("--force", action="store_true", help="rebuild every leg and publish")
     ap.add_argument("--no-publish", action="store_true")
     ap.add_argument("--no-panel-refresh", action="store_true",
-                    help="skip re-pulling the PICK6 / OPUS86a / GLDNIGHT extension panels")
+                    help="skip re-pulling the PICK6 / OPUS86a / GLDNIGHT / OPUS107a extension panels")
     ap.add_argument("--panels-only", action="store_true",
                     help="only refresh the stale extension panels, then exit")
     a = ap.parse_args(argv)

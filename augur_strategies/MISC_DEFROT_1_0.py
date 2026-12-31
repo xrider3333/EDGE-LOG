@@ -66,6 +66,11 @@ _AUGUR_MARKET = {"instrument": "NQ", "timeframe": "5m", "session": "rth", "sourc
 
 PANEL_PATH = r"C:/EdgeLog/alpaca_cache/defrot_panel/defrot_panel_v1.npz"
 PANEL_SHA256 = "b49482c3a647c4ed3c9b960abf4889c38941d8359aa002641a12fb3690a4595e"
+# AS-IF EXTENSION (board 472): the book as-if tool may name a newer panel here (tools/asif_ext_panels.py defrot).
+# Unset (the default, every run and validate) = the pinned panel alone, byte for byte. Only sessions AFTER the pinned
+# end are taken from it; every session up to that end still comes from the pinned, sha-checked panel.
+# A set path that does not exist raises - never a silent fall-back. Never set it on the runner or for a validate.
+PANEL_EXT_ENV = "MISC_DEFROT_1_0_PANEL_EXT"
 
 DEFAULT_PARAMS = {
     "sig_min": {"hard_min": 600, "default": 720, "min": 660, "max": 780, "step": 30, "type": "int",
@@ -108,6 +113,35 @@ _CACHE = {}          # per-process: the panel and the z series by (sig_min, bask
 
 
 def _panel():
+    ext = (os.environ.get(PANEL_EXT_ENV) or "").strip()
+    return _with_ext(_pinned(), ext) if ext else _pinned()
+
+
+def _with_ext(p, path):
+    """The pinned panel plus the sessions after its end from the as-if extension panel."""
+    if p is None:
+        return None
+    path = os.path.abspath(path)
+    if ("ext", path) in _CACHE:
+        return _CACHE["ext", path]
+    if not os.path.exists(path):
+        raise RuntimeError("MISC_DEFROT_1_0: %s names %s, which does not exist" % (PANEL_EXT_ENV, path))
+    z = np.load(path, allow_pickle=False)
+    col = {str(x): i for i, x in enumerate(z["names"])}
+    pick = [col[n] for n in sorted(p["col"], key=p["col"].get)]
+    d = z["dates"].astype("int64")
+    if (np.diff(d) <= 0).any():
+        raise RuntimeError("MISC_DEFROT_1_0: the sessions of %s are not in order" % path)
+    new = d > p["dates"][-1]
+    q = {"id": path, "col": p["col"], "dates": np.concatenate([p["dates"], d[new]]),
+         "o930": np.concatenate([p["o930"], z["o930"][new][:, pick].astype("float64")]),
+         "cl": np.concatenate([p["cl"], z["cl"][new][:, :, pick].astype(p["cl"].dtype)]),
+         "last": np.concatenate([p["last"], z["last"][new][:, pick].astype("int64")])}
+    _CACHE["ext", path] = q
+    return q
+
+
+def _pinned():
     if "panel" in _CACHE:
         return _CACHE["panel"]
     p = None
@@ -118,7 +152,7 @@ def _panel():
             raise RuntimeError("MISC_DEFROT_1_0: side panel %s is not the pinned build" % PANEL_PATH)
         z = np.load(PANEL_PATH, allow_pickle=False)
         names = [str(x) for x in z["names"]]
-        p = {"dates": z["dates"].astype("int64"), "col": {n: i for i, n in enumerate(names)},
+        p = {"id": "", "dates": z["dates"].astype("int64"), "col": {n: i for i, n in enumerate(names)},
              "o930": z["o930"].astype("float64"), "cl": z["cl"], "last": z["last"].astype("int64")}
     _CACHE["panel"] = p
     return p
@@ -126,7 +160,7 @@ def _panel():
 
 def _zmap(p, sig_min, basket, win):
     """{yyyymmdd: z} over the eligible sessions that have a full fit window before them."""
-    key = ("z", int(sig_min), int(basket), int(win))
+    key = ("z", p.get("id", ""), int(sig_min), int(basket), int(win))
     if key in _CACHE:
         return _CACHE[key]
     col = p["col"]; k = (int(sig_min) - 5 - _OPEN_MIN) // 5

@@ -250,6 +250,20 @@ def test_panel_refresh_once_per_master_day(monkeypatch):
     assert b.panels_to_refresh(["PICK6"], "2026-11-20", failed, "2026-11-20") == [("PICK6", "eodrev")]
     assert b.panels_to_refresh(["PICK6"], "2026-11-20", dict(failed, PICK6_tries=3), "2026-11-20") == []
     assert b.panels_to_refresh(["PICK6"], "2026-11-20", dict(failed, PICK6_rc="0"), "2026-11-20") == []
+    # board 472: DEFROT's sector fund panel is made of 5m bars only, so it takes today as soon as the master holds it
+    assert b.panels_to_refresh(["PICK6", "OPUS107a"], "2026-11-21", {}, "2026-11-19") == [("OPUS107a", "defrot")]
+    assert b.panels_to_refresh(["OPUS107a"], "2026-11-21", {"OPUS107a": "2026-11-21"}, "2026-11-20") == []
+    assert set(b._PANEL_BUILD) == set(b._PANEL_EXT)
+
+
+def test_refresh_stamps_each_panel_with_its_own_session(monkeypatch, tmp_path):
+    monkeypatch.setattr(b, "panel_ext_info", lambda env, path: {"end": "2026-11-18"})
+    monkeypatch.setattr(b, "stock_master_end", lambda: "2026-11-20")
+    monkeypatch.setattr(b, "_last_completed_session_et", lambda now=None: "2026-11-19")
+    monkeypatch.setattr(b, "PANEL_STAMP", str(tmp_path / "stamp.json"))
+    b.refresh_ext_panels(["PICK6", "OPUS107a"], say=lambda *a: None, runner=lambda cmd: 0)
+    s = b._load_json(b.PANEL_STAMP, {})
+    assert s["PICK6"] == "2026-11-19" and s["OPUS107a"] == "2026-11-20"
 
 
 def test_fetch_bars_survives_a_dropped_connection(monkeypatch):
