@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='102.20';
+const VERSION='102.21';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -3236,6 +3236,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_545_K12":{"cell":1,"grid":270,"how":"champion","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_555_K12":{"cell":1,"grid":27,"how":"champion","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+  {v:'102.20',date:'2026-12-30',notes:['REAL: the NinjaTrader balance is the cash NinjaTrader itself reports for the real account, like Webull. Before, a browser without a typed start showed the profit as the balance. Without a reading it says --. All accounts, the equity curve, ACCT and ACCT% follow.']},
   {v:'102.19',date:'2026-12-30',notes:['EXPLORE: #369, #455 and #467 are the same tests as #459, #458 and #428 and no longer stand there twice. The hover of the one that stays says so. All other pages keep them. (board 408)']},
   {v:'102.18',date:'2026-12-30',notes:['EXPLORE: the hover of a dot names the whole run with its AV number.']},
   {v:'102.17',date:'2026-12-30',notes:['EXPLORE: five chat tests that cover all years show their profit again with all stages ticked. (board 408)']},
@@ -5345,17 +5346,28 @@ function scopedNetPnl(){const ts=bScope(trades);return ts.length?+ts.reduce((s,t
 // balance is a REAL sum of each account's own balance (not one global start + all P&L).
 function _brokerList(){return [...new Set(trades.map(t=>t.broker||_LEGACY_BROKER))];}
 function _pnlForBroker(b){return +trades.filter(t=>(t.broker||_LEGACY_BROKER)===b).reduce((s,t)=>s+(t.pnl||0),0).toFixed(2);}
+// board 462 (12-30): NinjaTrader by the same rule - its own cash (meta/nt_bridge, the live-locked REAL account only, never Sim / demo / playback) less the
+// saved profit. With NinjaTrader closed the last reading counts. No reading and no start typed in = null: every reader prints --, never the profit as a balance
+function ntRealCash(){try{const B=window._ntBridge||null;if(!B)return null;const real=L=>(Array.isArray(L)?L:[]).filter(a=>a&&a.live_locked===true&&a.cash!=null&&isFinite(+a.cash)&&+a.cash>0);
+  let L=B.up?real(B.accounts):[],at=B.checked_at;if(!L.length){L=real(B.last_accounts);at=B.last_accounts_at;}if(!L.length)return null;
+  const t=at?Date.parse(String(at).replace(' ','T')+'Z'):NaN;return {cash:+L.reduce((s,a)=>s+(+a.cash),0).toFixed(2),at:isFinite(t)?t:null};}catch(e){return null;}}
+function brokerCashAuto(b){return b==='Webull'?!!(wbSync&&wbSync.net_liq!=null):(b===_LEGACY_BROKER&&!!ntRealCash());}
+function brokerBalanceTip(b){if(b!==_LEGACY_BROKER)return 'balance';const c=ntRealCash();if(!c)return brokerBalance(b)==null?'balance: no reading from NinjaTrader yet':'balance, from the start you typed in';
+  return 'balance: NinjaTrader\'s own cash'+(c.at?', read '+new Date(c.at).toLocaleString('en-US',{timeZone:'America/Phoenix',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})+' Arizona':'');}
 function _startForBroker(b){
+  if(b===_LEGACY_BROKER){const c=ntRealCash();if(c)return +(c.cash-_pnlForBroker(b)).toFixed(2);}
   if(b==='Webull'&&wbSync&&wbSync.net_liq!=null)return +((+wbSync.net_liq)-_pnlForBroker('Webull')).toFixed(2);
   try{const m=JSON.parse(localStorage.getItem('el_broker_equity')||'{}');if(m[b]!=null&&m[b]!=='')return +m[b];}catch(e){}
-  return b===_LEGACY_BROKER?(accountEquity||0):0;
+  return (b===_LEGACY_BROKER&&accountEquity>0)?accountEquity:null;
 }
-function brokerBalance(b){return +(_startForBroker(b)+_pnlForBroker(b)).toFixed(2);}
+function brokerBalance(b){const s=_startForBroker(b);return s==null?null:+(s+_pnlForBroker(b)).toFixed(2);}
+function allBalance(){return _brokerList().reduce((s,b)=>{const v=brokerBalance(b);return s==null||v==null?null:+(s+v).toFixed(2);},0);}   // one account unknown = the sum is unknown
 function brokerStartEquity(){
   if(activeBroker)return _startForBroker(activeBroker);
-  return +_brokerList().reduce((s,b)=>s+_startForBroker(b),0).toFixed(2);   // ALL = Σ account starts
+  return _brokerList().reduce((s,b)=>{const v=_startForBroker(b);return s==null||v==null?null:+(s+v).toFixed(2);},0);   // ALL = Σ account starts, null = one is unknown
 }
-function liveBalance(){return +((brokerStartEquity()+scopedNetPnl())).toFixed(2);}
+function liveBalance(){const s=brokerStartEquity();return s==null?null:+(s+scopedNetPnl()).toFixed(2);}
+function acctStart(){const s=brokerStartEquity();return s>0?s:0;}   // the start the percentages stand on; 0 = not known
 // Reconciliation badge — compares Webull's LIVE positions to what your logged fills imply
 // (written to meta/webull_sync by the daily sync). ✓ = broker agrees (no missing fills);
 // ⚠ = a position is out of sync (a fill likely didn't import). Shown on the Webull + ALL views.
@@ -8772,7 +8784,7 @@ function calcStats(tds){
     const rwr=rt>0?rW/rt:0,rawW=rW>0?rGW/rW:0,rawL=rL>0?rGL/rL:0;rolling.ev.push(+(rwr*rawW-(1-rwr)*rawL).toFixed(2));});
   // Avg % gain/loss per trade (requires accountEquity)
   const pctGains=[];const pctLosses=[];
-  let runBal2=accountEquity>0?accountEquity:0;
+  let runBal2=acctStart();
   tds.forEach(t=>{
     const base=runBal2>0?runBal2:1;
     const p=(t.pnl/base)*100;
@@ -27956,7 +27968,7 @@ function _hmWindowNet(list,range){
 function _hmWindowStartEquity(range){
   const netPnlWindow=_hmWindowNet(bScope(trades),range);
   const netDepWindow=_hmWindowNet(scopedLedger(),range);
-  return +(liveBalance()-netPnlWindow-netDepWindow).toFixed(2);
+  const lb=liveBalance();return lb==null?null:+(lb-netPnlWindow-netDepWindow).toFixed(2);
 }
 // What the P&L-mode percent is measured against: the account at the start of the range plus
 // any deposits made inside the range (up to `uptoDate` while hovering). The old base was the
@@ -27974,7 +27986,7 @@ function _hmRangeDeposits(range,uptoDate){
 function _hmPnlPctBase(range,uptoDate){
   // board 144 item 16: the same deposits reader as the headline, so uptoDate '' (the range's first point) counts NO deposits here too
   const dep=_hmRangeDeposits(range,uptoDate);
-  const base=_hmWindowStartEquity(range)+dep;
+  const ws=_hmWindowStartEquity(range);if(ws==null)return null;const base=ws+dep;
   return Math.abs(base)>0.005?Math.abs(base):null;
 }
 // Equity-mode series for the selected range: starts at _hmWindowStartEquity(range) (deposits
@@ -27988,7 +28000,7 @@ function _hmEquitySeriesForRange(range){
     ...windowDep.map(e=>({date:e.date,ord:0,key:'',amt:e.amount,id:null})),
     ...windowTr.map(t=>({date:ledgerCloseDay(t),ord:1,key:ledgerCloseKey(t),amt:ledgerNum(t.pnl),id:t.id}))
   ].filter(ev=>ev.amt!=null).sort((a,b)=>a.date!==b.date?(a.date<b.date?-1:1):(a.ord-b.ord||(a.key<b.key?-1:(a.key>b.key?1:0))));
-  let bal=_hmWindowStartEquity(range);
+  let bal=_hmWindowStartEquity(range);if(bal==null)return [];   // no balance known: no equity curve
   const pts=[{v:+bal.toFixed(2),date:null}];
   events.forEach(ev=>{bal=+(bal+ev.amt).toFixed(2);pts.push({v:bal,date:ev.date,id:ev.id});});
   return pts;
@@ -28012,6 +28024,7 @@ function _hmRangeSeries(range,mode){
 // this tab is new code, not a refactor of the Trades tab table. Kept in lock-step so the
 // two tabs never disagree.
 function _hmRunningBalances(){
+  if(brokerStartEquity()==null)return {};   // ACCT and ACCT% read --
   const byDate={};
   (scopedLedger()||[]).forEach(ev=>{byDate[ev.date]=(byDate[ev.date]||0)+ev.amount;});
   // board 144 item 17: CLOSE order (the order the money landed), and a deposit is applied by the close day, not the entry
@@ -28452,6 +28465,7 @@ function _hmRenderHeroDefault(endVal,startVal){
   const stl=document.getElementById('hm-status-line');if(stl)stl.innerHTML=_hmStatusLine();
   const lsb=document.getElementById('hm-lossbar');if(lsb)lsb.innerHTML=_hmLossBarHtml();
   const gl=document.getElementById('hm-goal');if(gl)gl.innerHTML=_hmGoalHtml();
+  if(endVal==null){_hmPaintBig('--');_hmPaintDelta(_hmWindowNet(bScope(trades),homeRange),null,_HM_RANGE_LABEL[homeRange]||'');return;}
   _hmPaintBig(elMoney(endVal));
   const dep=homeChartMode==='equity'?_hmRangeDeposits(homeRange):0;
   const delta=endVal-startVal-dep;
@@ -28498,6 +28512,7 @@ function _hmRenderChartInto(root){
   const startVal=ser.length?ser[0].v:0;
   const up=(endVal-startVal-(homeChartMode==='equity'?_hmRangeDeposits(homeRange):0))>=0;
   _hmRenderHeroDefault(endVal,startVal);
+  if(endVal==null){wrapEl.innerHTML='<div class="hm-empty-state">No balance reading from the broker yet</div>';return;}
   ledgerChartRender(wrapEl,{id:'hm',height:(wrapEl.clientWidth||900)<420?200:_lgTokH(wrapEl,'--lg-real-h',330),pts:ser,up:up,aria:'REAL '+(homeChartMode==='equity'?'account equity':'P&L')+', '+(_HM_RANGE_LABEL[homeRange]||''),
     lines:_hmBrokerLines(ser),refs:_hmGoalRefs(ser),
     // v91.70 (owner 11-21, same as NT8 PAPER): P&L view gets the % axis of the hover's own base (the account at the range start), only
@@ -28531,14 +28546,14 @@ function _hmAccountListHtml(){
     r.forEach(t=>{const p=+t.pnl||0;net+=p;fees+=(+t.fees||0);if(t&&t.statsExcluded)return;n++;const q=+pnlVal(t)||0;if(q>0)w++;else if(q<0)l++;});
     const hasOpen=nOpen>0&&(key===''||key==='NinjaTrader');
     const body=ledgerMsRow('Trades',String(n))+ledgerMsRow('Win rate',(w+l)?Math.round(w/(w+l)*100)+'%':'--')
-      +ledgerMsRow('Fees',fees>0?ledgerMoney(fees):'--')+ledgerMsRow('Balance',ledgerMoney(bal));
+      +ledgerMsRow('Fees',fees>0?ledgerMoney(fees):'--')+ledgerMsRow('Balance',bal==null?'--':ledgerMoney(bal));
     return {key:key,name:name,sel:(activeBroker||'')===key,cls:r.length?ledgerCls(net):'',wrap:true,
       value:r.length?'<span title="closed trades in the range">'+ledgerSigned(net)+'</span>':'&mdash;',
       value3:hasOpen?'<span data-hmrowopen="'+_hmEsc(key||'all')+'" title="NinjaTrader reports '+nOpen+' open position'+(nOpen===1?'':'s')+'; no feed on this board publishes a mark, so there is no unrealized figure - it is not zero, it is not known here">unrealized '+LEDGER_NO_FIGURE_SHORT+' &middot; '+nOpen+' open at NinjaTrader</span>':'',
-      value2:'<span title="balance">'+ledgerMoney(bal)+'</span>',
+      value2:'<span title="'+_hmEsc(key?brokerBalanceTip(key):'balance of all accounts'+(_brokerList().includes(_LEGACY_BROKER)?'; '+brokerBalanceTip(_LEGACY_BROKER).replace('balance','NinjaTrader'):''))+'">'+(bal==null?'--':ledgerMoney(bal))+'</span>',
       more:{open:openSet.has(key),html:body}};
   };
-  const all=_brokerList().reduce((s,b)=>s+brokerBalance(b),0);
+  const all=allBalance();
   const rows=[rowFor('','All accounts',trades,all)].concat(brokers.map(b=>rowFor(b,_hmEsc(b),trades.filter(t=>t.broker===b),brokerBalance(b))));
   // r2 step 5 (items 18, 19): no Filters row (this list has none) and no 'tap one to show only it' (the rows are buttons; the chosen one is marked)
   return ledgerListHtml([{key:'acct',rows:rows}],{id:'hm',title:'Accounts',moreSet:openSet});
@@ -28663,7 +28678,7 @@ function _hmOwnStatGroups(stats,rangeTrades){
     if(i>0&&p.id==null&&prev!=null&&pk!=null)pk+=v-prev;
     prev=v;if(pk==null||v>pk)pk=v;if(pk>0&&(pk-v)/pk>mx)mx=(pk-v)/pk;});return pk==null?null:mx*100;}catch(e){return null;}})();
   // r2 step 16 (item 22): 'Gross P&L', 'Fee drag', 'Start balance'
-  return [{title:'Account',rows:[['Account balance',_hmMoney(liveBalance())],['<span title="the balance where the chosen range began">Start balance</span>',_hmMoney(_hmWindowStartEquity(homeRange))],
+  return [{title:'Account',rows:[['Account balance',(v=>v==null?'--':_hmMoney(v))(liveBalance())],['<span title="the balance where the chosen range began">Start balance</span>',(v=>v==null?'--':_hmMoney(v))(_hmWindowStartEquity(homeRange))],
     ['<span title="before fees">Gross P&amp;L</span>',S?_hmSigned(S.grossNet):M,S?_hmCls(S.grossNet).replace('hm-','lg-'):''],['Total fees',S?_hmMoney(S.totalFees):M],
     ['<span title="fees as a percentage of gross P&amp;L">Fee drag</span>',S?S.feeImpact.toFixed(1)+'%':M],
     ['<span title="the deepest fall from the account\'s highest balance in this range, as a percentage of that high">Max DD %</span>',ddPct==null?'--':ddPct.toFixed(1)+'%',ddPct>0?'lg-down':''],
@@ -29395,8 +29410,8 @@ function _hmJournalSummary(){
 function _hmJournalFold(){return _hmFoldHtml('journal','Journal',_hmJournalSummary(),()=>_hmJournalSectionHtml());}
 // the account list: always drawn on a laptop; on a phone one line (the account in view and its balance) that opens the list
 function _hmAcctSummary(){
-  const bal=activeBroker?brokerBalance(activeBroker):_brokerList().reduce((s,b)=>s+brokerBalance(b),0);
-  return _hmSumLine(activeBroker||'All accounts')+' &middot; '+ledgerMoney(bal);
+  const bal=activeBroker?brokerBalance(activeBroker):allBalance();
+  return _hmSumLine(activeBroker||'All accounts')+' &middot; '+(bal==null?'--':ledgerMoney(bal));
 }
 // LEDGER improvement 7 (owner order 10-12): today on REAL beside today on the NT8 paper book, as one faded line under the accounts. The
 // book figure is the one the NT8 PAPER hero shows today, left behind when that board last drew in this session; it is never added to
@@ -31706,7 +31721,7 @@ function renderApp(){
             // Sort filtered trades by date (already sorted but ensure)
             const sortedTr=[...filtTr].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
             // Find any deposits that happen BEFORE first filtered trade — use as starting balance
-            let bal=brokerStartEquity();
+            let bal=acctStart();
             const _appliedDates=new Set();
             const firstTradeDate=sortedTr[0]?.date;
             if(firstTradeDate){
@@ -31771,7 +31786,7 @@ function renderApp(){
         <span style="color:var(--text4)">R:R <span style="color:${S.rr>=1?'var(--green)':'var(--red)'};font-family:'Bebas Neue',monospace;font-size:13px;margin-left:4px">${S.rr.toFixed(2)}R</span></span>
         <span style="color:var(--text4)">RECOVERY <span style="color:${S.recovery>=1?'var(--green)':'var(--red)'};font-family:'Bebas Neue',monospace;font-size:13px;margin-left:4px">${S.recovery.toFixed(2)}×</span></span>
         <span style="color:var(--text4)">SHARPE <span style="color:${S.sharpe>=0?'var(--green)':'var(--red)'};font-family:'Bebas Neue',monospace;font-size:13px;margin-left:4px">${S.sharpe.toFixed(2)}</span></span>
-        ${accountEquity>0?`<span style="color:var(--text4)">BALANCE <span style="color:var(--blue);font-family:'Bebas Neue',monospace;font-size:13px;margin-left:4px" title="Starting balance + cumulative net P&L (live)">$${liveBalance().toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</span></span>`:''}${reconBadge()}${ntReconBadge()}
+        ${liveBalance()!=null?`<span style="color:var(--text4)">BALANCE <span style="color:var(--blue);font-family:'Bebas Neue',monospace;font-size:13px;margin-left:4px" title="Starting balance + cumulative net P&L (live)">$${liveBalance().toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</span></span>`:''}${reconBadge()}${ntReconBadge()}
       </div>
     </div>
           <div class="section ov-cal">${calHTML}</div>
@@ -31847,7 +31862,7 @@ function renderApp(){
     <!-- ROW 1: HERO KPIs (4 across, large) -->
 
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:4px">
-      ${heroKPI('NET P&L', fmt(tfS.net), accountEquity>0?((tfS.net/accountEquity)*100).toFixed(1)+'% of acct · '+tfTrades.length+' trades':tfTrades.length+' trades cumulative', tfS.net>=0?'#00e5a0':'#ff3d5a', _running.net, 'NET P&L', tfS.net>=0?Math.min(1,tfS.net/Math.max(100,Math.abs(tfS.net)*1.5)):0, 0.5, '$0')}
+      ${heroKPI('NET P&L', fmt(tfS.net), acctStart()>0?((tfS.net/acctStart())*100).toFixed(1)+'% of acct · '+tfTrades.length+' trades':tfTrades.length+' trades cumulative', tfS.net>=0?'#00e5a0':'#ff3d5a', _running.net, 'NET P&L', tfS.net>=0?Math.min(1,tfS.net/Math.max(100,Math.abs(tfS.net)*1.5)):0, 0.5, '$0')}
       ${heroKPI('WIN RATE', (tfS.wr*100).toFixed(0)+'%', tfS.wins+' wins · '+tfS.losses+' losses', tfS.wr>=0.5?'#00e5a0':tfS.wr>=0.4?'#f5c842':'#ff3d5a', _running.wr.map(w=>w*100), 'WIN RATE', tfS.wr, 0.5, '50%')}
       ${heroKPI('PROFIT FACTOR', isFinite(tfS.pf)?tfS.pf.toFixed(2):'∞', tfS.pf>=1.5?'Healthy':tfS.pf>=1?'Marginal':'Losing edge', tfS.pf>=1.5?'#00e5a0':tfS.pf>=1?'#f5c842':'#ff3d5a', _running.pf, 'PROFIT FACTOR', Math.min(1,tfS.pf/3), 0.333, '1.0')}
       ${heroKPI('EXP VALUE', '$'+tfS.ev.toFixed(2), 'Per trade · '+(tfS.ev*tfTrades.length).toFixed(0)+' projected', tfS.ev>0?'#00e5a0':'#ff3d5a', _running.ev, 'EXP VALUE', tfS.ev>0?Math.min(1,tfS.ev/50):0, 0, '$0')}
@@ -31901,7 +31916,7 @@ function renderApp(){
             // Sort filtered trades by date (already sorted but ensure)
             const sortedTr=[...filtTr].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
             // Find any deposits that happen BEFORE first filtered trade — use as starting balance
-            let bal=brokerStartEquity();
+            let bal=acctStart();
             const _appliedDates=new Set();
             const firstTradeDate=sortedTr[0]?.date;
             if(firstTradeDate){
@@ -31966,7 +31981,7 @@ function renderApp(){
         <span style="color:var(--text4)">R:R <span style="color:${S.rr>=1?'var(--green)':'var(--red)'};font-family:'Bebas Neue',monospace;font-size:13px;margin-left:4px">${S.rr.toFixed(2)}R</span></span>
         <span style="color:var(--text4)">RECOVERY <span style="color:${S.recovery>=1?'var(--green)':'var(--red)'};font-family:'Bebas Neue',monospace;font-size:13px;margin-left:4px">${S.recovery.toFixed(2)}×</span></span>
         <span style="color:var(--text4)">SHARPE <span style="color:${S.sharpe>=0?'var(--green)':'var(--red)'};font-family:'Bebas Neue',monospace;font-size:13px;margin-left:4px">${S.sharpe.toFixed(2)}</span></span>
-        ${accountEquity>0?`<span style="color:var(--text4)">BALANCE <span style="color:var(--blue);font-family:'Bebas Neue',monospace;font-size:13px;margin-left:4px" title="Starting balance + cumulative net P&L (live)">$${liveBalance().toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</span></span>`:''}${reconBadge()}${ntReconBadge()}
+        ${liveBalance()!=null?`<span style="color:var(--text4)">BALANCE <span style="color:var(--blue);font-family:'Bebas Neue',monospace;font-size:13px;margin-left:4px" title="Starting balance + cumulative net P&L (live)">$${liveBalance().toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}</span></span>`:''}${reconBadge()}${ntReconBadge()}
       </div>
     </div>
 
@@ -32294,7 +32309,7 @@ function renderApp(){
       // Fallback: if no deposits, use accountEquity
       if(brokerStartEquity()>0){_runBal=brokerStartEquity();Object.keys(_ledgerByDate).forEach(d=>_appliedDates.add(d));}
       const _runBals={},_eqPcts={};
-      _tradesByDate.forEach(t=>{
+      if(brokerStartEquity()!=null)_tradesByDate.forEach(t=>{
         // Apply any deposits/withdrawals that happen on or before this trade's date
         Object.keys(_ledgerByDate).forEach(d=>{
           if(!_appliedDates.has(d)&&d<=t.date){
@@ -32760,7 +32775,7 @@ function renderApp(){
           pnl:{label:'Net P&L per Trade',unit:'$',vals:()=>_dT.map(t=>t.pnl),fmt:v=>_usd0(v),desc:'Distribution of net profit/loss per trade. Positive skew (tail right) is ideal — means occasional large wins relative to losses.'},
           gross:{label:'Gross P&L per Trade',unit:'$',vals:()=>_dT.map(t=>t.grossPnl||t.pnl),fmt:v=>_usd0(v),desc:'Distribution of gross P&L before fees. Reveals your raw edge before commissions.'},
           pts:{label:'Points / Ticks per Trade',unit:'pts',vals:()=>_dT.map(t=>{const p=PRESETS[t.symbol];const dir=t.type==='LONG'?1:-1;const raw=(t.exit-t.entry)*dir;return+(p?raw/p.ts:raw).toFixed(1);}),fmt:v=>v.toFixed(1)+'pts',desc:'Raw tick/point movement captured per trade. Separates P&L from position sizing and fees.'},
-          pct:{label:'% Account Gain/Loss',unit:'%',vals:()=>{let bal=accountEquity>0?accountEquity:50000;return _dT.map(t=>{const p=(t.pnl/bal)*100;bal+=t.pnl;return+p.toFixed(3);});},fmt:v=>v.toFixed(2)+'%',desc:'P&L as % of account equity at time of trade. Shows risk exposure and position sizing consistency.'},
+          pct:{label:'% Account Gain/Loss',unit:'%',vals:()=>{let bal=acctStart()||50000;return _dT.map(t=>{const p=(t.pnl/bal)*100;bal+=t.pnl;return+p.toFixed(3);});},fmt:v=>v.toFixed(2)+'%',desc:'P&L as % of account equity at time of trade. Shows risk exposure and position sizing consistency.'},
           dur:{label:'Trade Duration (minutes)',unit:'min',vals:()=>_dT.filter(t=>t.durationMins>0).map(t=>t.durationMins),fmt:v=>v.toFixed(0)+'m',desc:'Time held per trade in minutes. Clusters reveal your typical holding period and whether longer holds correlate with better outcomes.'},
           rr:{label:'Realized R:R per Trade',unit:'R',vals:()=>_dT.map(t=>{const avgL=_dT.filter(x=>x.pnl<0).reduce((s,x)=>s+Math.abs(x.pnl),0)/Math.max(1,_dT.filter(x=>x.pnl<0).length)||1;return+(t.pnl/avgL).toFixed(2);}),fmt:v=>v.toFixed(2)+'R',desc:"P&L as a multiple of avg loss. How often you achieve 1R, 2R, etc."},
         };
@@ -32860,7 +32875,7 @@ function renderApp(){
       content.appendChild(summDiv);
       // Bell curve below — compact, uses same distMetric
       if(trades.length>=3){
-        const _dm2={'pnl':trades.map(t=>t.pnl),'gross':trades.map(t=>t.grossPnl||t.pnl),'pts':trades.map(t=>{const p=PRESETS[t.symbol];if(!p)return null;const d=t.type==='LONG'?1:-1;return+((t.exit-t.entry)*d/p.ts).toFixed(1);}).filter(v=>v!==null),'pct':(()=>{let b=accountEquity>0?accountEquity:50000;return trades.map(t=>{const p=(t.pnl/b)*100;b+=t.pnl;return+p.toFixed(3);});})(),'dur':trades.filter(t=>t.durationMins>0).map(t=>t.durationMins),'rr':trades.map(t=>{const al=trades.filter(x=>x.pnl<0).reduce((s,x)=>s+Math.abs(x.pnl),0)/Math.max(1,trades.filter(x=>x.pnl<0).length)||1;return+(t.pnl/al).toFixed(2);})};
+        const _dm2={'pnl':trades.map(t=>t.pnl),'gross':trades.map(t=>t.grossPnl||t.pnl),'pts':trades.map(t=>{const p=PRESETS[t.symbol];if(!p)return null;const d=t.type==='LONG'?1:-1;return+((t.exit-t.entry)*d/p.ts).toFixed(1);}).filter(v=>v!==null),'pct':(()=>{let b=acctStart()||50000;return trades.map(t=>{const p=(t.pnl/b)*100;b+=t.pnl;return+p.toFixed(3);});})(),'dur':trades.filter(t=>t.durationMins>0).map(t=>t.durationMins),'rr':trades.map(t=>{const al=trades.filter(x=>x.pnl<0).reduce((s,x)=>s+Math.abs(x.pnl),0)/Math.max(1,trades.filter(x=>x.pnl<0).length)||1;return+(t.pnl/al).toFixed(2);})};
         const _vals2=(_dm2[distMetric]||_dm2.pnl).filter(v=>!isNaN(v)&&isFinite(v));
         const _m2=_vals2.reduce((a,b)=>a+b,0)/Math.max(_vals2.length,1);
         const _s2=Math.sqrt(_vals2.reduce((s,v)=>s+(v-_m2)**2,0)/Math.max(_vals2.length,1))||1;
@@ -32926,7 +32941,7 @@ function renderApp(){
     // ── CHARTS ───────────────────────────────────────────────────
     if(curSub==='charts'){
       const cs=document.createElement('div');cs.className='section';
-      if(activeChart==='equity'){let c=accountEquity>0?accountEquity:0,pk=c,c2=c,pk2=c;const eqP=[{y:c,pnl:0},...trades.map(t=>{c+=t.pnl;if(c>pk)pk=c;return{y:+c.toFixed(2),pnl:t.pnl};})];const ddP=[{y:0,pnl:0},...trades.map(t=>{c2+=t.pnl;if(c2>pk2)pk2=c2;return{y:+(pk2-c2).toFixed(2),pnl:0};})];cs.innerHTML=`<div class="sec-hd"><span>CUMULATIVE P&L</span><span style="color:var(--red)">MAX DD -$${S.maxDD.toFixed(2)}</span></div><div style="padding:12px 4px 4px;overflow-x:auto">${svgLineLabeled(eqP,'#00e5a0',940,170,true)}<div style="padding:5px 14px 3px;font-size:var(--fsxs);color:var(--text5);border-top:1px solid var(--text5);margin-top:6px">DRAWDOWN</div>${svgLine(ddP,'#ff3d5a',940,90)}</div>`;}
+      if(activeChart==='equity'){let c=acctStart(),pk=c,c2=c,pk2=c;const eqP=[{y:c,pnl:0},...trades.map(t=>{c+=t.pnl;if(c>pk)pk=c;return{y:+c.toFixed(2),pnl:t.pnl};})];const ddP=[{y:0,pnl:0},...trades.map(t=>{c2+=t.pnl;if(c2>pk2)pk2=c2;return{y:+(pk2-c2).toFixed(2),pnl:0};})];cs.innerHTML=`<div class="sec-hd"><span>CUMULATIVE P&L</span><span style="color:var(--red)">MAX DD -$${S.maxDD.toFixed(2)}</span></div><div style="padding:12px 4px 4px;overflow-x:auto">${svgLineLabeled(eqP,'#00e5a0',940,170,true)}<div style="padding:5px 14px 3px;font-size:var(--fsxs);color:var(--text5);border-top:1px solid var(--text5);margin-top:6px">DRAWDOWN</div>${svgLine(ddP,'#ff3d5a',940,90)}</div>`;}
       if(activeChart==='daily'){const bars=Object.entries(S.byDay).sort(([a],[b])=>a>b?1:-1).map(([d,v])=>({d:d.slice(5),v:+v.toFixed(2)}));cs.innerHTML=`<div class="sec-hd"><span>DAILY P&L</span><span>${bars.length} days</span></div><div style="padding:12px 4px 8px;overflow-x:auto">${svgBar(bars,940,240)}</div>`;}
       if(activeChart==='monthly'){const months=Object.entries(S.monthly).sort(([a],[b])=>a>b?1:-1);cs.innerHTML=`<div class="sec-hd">MONTHLY P&L</div><table><thead><tr><th>MONTH</th><th>TRADES</th><th>WR</th><th>${useGross?'GROSS':'NET'} P&L</th><th></th></tr></thead><tbody>${months.map(([m,d])=>`<tr class="tr-row"><td style="color:var(--text);font-family:'Bebas Neue',monospace;font-size:15px">${m}</td><td>${d.trades}</td><td style="color:${d.wins/d.trades>=.5?'var(--green)':'var(--red)'}">${(d.wins/d.trades*100).toFixed(0)}%</td><td style="color:${gch(d.vpnl)};font-family:'Bebas Neue',monospace;font-size:16px">${fmt(d.vpnl)}</td><td><span style="font-size:var(--fsxs);padding:1px 8px;background:${d.vpnl>=0?'#00e5a018':'#ff3d5a18'};color:${d.vpnl>=0?'#00e5a0':'#ff3d5a'}">${d.vpnl>=0?'PROFIT':'LOSS'}</span></td></tr>`).join('')}</tbody></table>`;}
       if(activeChart==='dow'){const order=['Mon','Tue','Wed','Thu','Fri'],maxA=Math.max(...order.map(d=>Math.abs(S.dow[d].vpnl)),1);cs.innerHTML=`<div class="sec-hd">DAY OF WEEK</div><div style="padding:18px;display:flex;flex-direction:column;gap:11px">${order.map(d=>{const{pnl,t}=S.dow[d],bw=Math.round(Math.abs(pnl)/maxA*100);return`<div style="display:grid;grid-template-columns:48px 1fr 60px 90px;gap:12px;align-items:center"><div style="font-family:'Bebas Neue',monospace;font-size:18px;color:var(--text2)">${d}</div><div style="background:var(--bg2);height:10px"><div style="width:${bw}%;height:100%;background:${pnl>=0?'#00e5a030':'#ff3d5a30'};border-right:2px solid ${pnl>=0?'#00e5a0':'#ff3d5a'}"></div></div><div style="font-size:var(--fsxs);color:var(--text4)">${t} trades</div><div style="font-family:'Bebas Neue',monospace;font-size:16px;color:${gch(pnl)};text-align:right">${fmt(pnl)}</div></div>`;}).join('')}</div>`;}
@@ -32941,7 +32956,7 @@ function renderApp(){
           pnl:{label:'Net P&L per Trade',unit:'$',vals:()=>_dT.map(t=>t.pnl),fmt:v=>_usd0(v),desc:'Distribution of net profit/loss per trade. Positive skew (tail right) is ideal — means occasional large wins relative to losses.'},
           gross:{label:'Gross P&L per Trade',unit:'$',vals:()=>_dT.map(t=>t.grossPnl||t.pnl),fmt:v=>_usd0(v),desc:'Distribution of gross P&L before fees. Reveals your raw edge before commissions.'},
           pts:{label:'Points / Ticks per Trade',unit:'pts',vals:()=>_dT.map(t=>{const p=PRESETS[t.symbol];const dir=t.type==='LONG'?1:-1;const raw=(t.exit-t.entry)*dir;return+(p?raw/p.ts:raw).toFixed(1);}),fmt:v=>v.toFixed(1)+'pts',desc:'Raw tick/point movement captured per trade. Separates P&L from position sizing and fees.'},
-          pct:{label:'% Account Gain/Loss',unit:'%',vals:()=>{let bal=accountEquity>0?accountEquity:50000;return _dT.map(t=>{const p=(t.pnl/bal)*100;bal+=t.pnl;return+p.toFixed(3);});},fmt:v=>v.toFixed(2)+'%',desc:'P&L as % of account equity at time of trade. Shows risk exposure and position sizing consistency.'},
+          pct:{label:'% Account Gain/Loss',unit:'%',vals:()=>{let bal=acctStart()||50000;return _dT.map(t=>{const p=(t.pnl/bal)*100;bal+=t.pnl;return+p.toFixed(3);});},fmt:v=>v.toFixed(2)+'%',desc:'P&L as % of account equity at time of trade. Shows risk exposure and position sizing consistency.'},
           dur:{label:'Trade Duration (minutes)',unit:'min',vals:()=>_dT.filter(t=>t.durationMins>0).map(t=>t.durationMins),fmt:v=>v.toFixed(0)+'m',desc:'Time held per trade in minutes. Clusters reveal your typical holding period and whether longer holds correlate with better outcomes.'},
           rr:{label:'Realized R:R per Trade',unit:'R',vals:()=>_dT.map(t=>{const avgL=_dT.filter(x=>x.pnl<0).reduce((s,x)=>s+Math.abs(x.pnl),0)/Math.max(1,_dT.filter(x=>x.pnl<0).length)||1;return+(t.pnl/avgL).toFixed(2);}),fmt:v=>v.toFixed(2)+'R',desc:"P&L as a multiple of avg loss. How often you achieve 1R, 2R, etc."},
         };
@@ -71061,21 +71076,21 @@ function _setPaneLog(){
     </div>
     <div id="fees-saved" style="display:none;color:var(--green);font-size:var(--fsm);margin-top:8px">✓ Saved successfully</div>`)
   +_setCard('ACCOUNT BALANCE',
-    _setNote('Set each <b>account’s</b> current balance — EDGELOG stores the implied starting balance and tracks forward with each trade’s P&amp;L. <b style="color:var(--text2)">Webull auto-fills</b> from its live balance. The combined total below is the real sum of every account.')
+    _setNote('Set each <b>account’s</b> current balance — EDGELOG stores the implied starting balance and tracks forward with each trade’s P&amp;L. <b style="color:var(--text2)">Webull and NinjaTrader auto-fill</b> from their own balance. The combined total below is the real sum of every account.')
     +(_brokerList().length?_brokerList():[_LEGACY_BROKER]).sort().map(b=>{
-      const auto=(b==='Webull'&&wbSync&&wbSync.net_liq!=null);
+      const auto=brokerCashAuto(b);
       const bal=brokerBalance(b), st=_startForBroker(b), pn=_pnlForBroker(b);
       return `<div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:8px">
         <div style="width:170px"><label class="lbl">${b}${auto?' <span style="color:var(--green);font-size:8px">AUTO</span>':''}</label>
           ${auto
             ? `<div style="font-family:'Bebas Neue',monospace;font-size:16px;color:var(--green);padding:3px 0">$${money(bal)}</div>`
-            : `<input type="number" class="acct-bal-input" data-broker="${b}" value="${(st!==0||pn!==0)?bal:''}" placeholder="current $" step="100"/>`}
+            : `<input type="number" class="acct-bal-input" data-broker="${b}" value="${bal!=null?bal:''}" placeholder="current $" step="100"/>`}
         </div>
         ${auto?'':`<button class="btn-g acct-bal-save" data-broker="${b}">SET</button>`}
-        <span style="font-size:var(--fsxs);color:var(--text4)">= start $${money(st)} ${pn>=0?'+':'−'} $${money(Math.abs(pn))} P&amp;L${auto?' · live net-liq':''}</span>
+        <span style="font-size:var(--fsxs);color:var(--text4)">${st==null?'no balance known yet':`= start $${money(st)} ${pn>=0?'+':'−'} $${money(Math.abs(pn))} P&amp;L${auto?(b==='Webull'?' · live net-liq':' · '+brokerBalanceTip(b).replace('balance: ','')):''}`}</span>
       </div>`;
     }).join('')
-    +(_brokerList().length>1?`<div style="margin-top:6px;padding-top:8px;border-top:1px solid var(--border);font-size:var(--fsxs);color:var(--text4)">ALL ACCOUNTS <span style="color:var(--blue);font-family:'Bebas Neue',monospace;font-size:15px;margin-left:6px">$${money(_brokerList().reduce((s,b)=>s+brokerBalance(b),0))}</span></div>`:''))
+    +(_brokerList().length>1?`<div style="margin-top:6px;padding-top:8px;border-top:1px solid var(--border);font-size:var(--fsxs);color:var(--text4)">ALL ACCOUNTS <span style="color:var(--blue);font-family:'Bebas Neue',monospace;font-size:15px;margin-left:6px">${allBalance()==null?'--':'$'+money(allBalance())}</span></div>`:''))
   +_setCard('ACCOUNT INFO',
     _setNote('Your broker account number and broker name. Stamped on new and imported trades for record-keeping. Use "Apply to All" to back-fill existing trades.')
     +`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px">
