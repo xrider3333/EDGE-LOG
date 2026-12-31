@@ -13997,6 +13997,8 @@ def _since_arm_anchor(state, adapter, modes):
     """The since-arm window's start: the first fill after the arm file's creation, stamped
     into state["loss_stop"] once (a restart keeps it); a new arm file (different mtime)
     re-anchors. None while the arm file is missing or no fill followed it yet."""
+    if live_copy.is_copy():      # the real-money copy: every real order ever, a new arm file resets nothing
+        return _first_fill_ts_since("", modes)
     ls = state.setdefault("loss_stop", {})
     mtime = _arm_file_mtime(adapter)
     if mtime is None:

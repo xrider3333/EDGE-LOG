@@ -171,7 +171,8 @@ def test_errors_while_holding_ring(w, monkeypatch):
 
 
 def test_orb_opens_nothing_on_the_test_day(w):
-    ok = {"shares": {"ORB": 1}, "broker_open_resend_window_min": 1, "live": {"base_shares": {"ORB": 1}, "max_shares": {"ORB": 1}}}
+    ok = {"shares": {"ORB": 1}, "broker_open_resend_window_min": 1, **lc.LIMITS,
+          "live": {"base_shares": {"ORB": 1}, "max_shares": {"ORB": 1}, "daily_loss_pct": 0, "weekly_loss_pct": 0}}
     assert lc.block_entries({}, ok, T0, log=w.lines.append) == lc.NOT_NAMED
     lc.entry_lost({}, [{"leg": "ORB", "event": "ENTRY"}], lc.NOT_NAMED, log=w.lines.append)
     assert w.notes == []

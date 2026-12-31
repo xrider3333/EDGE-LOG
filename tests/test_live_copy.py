@@ -37,8 +37,8 @@ def _good(home):
     d = os.path.join(str(home), "qqq_live")
     os.makedirs(d, exist_ok=True)
     cfg = {"shares": {"ORB": 1, "NOISE": 0, "DIP_RSI": 0}, "kill_file": os.path.join(d, "KILL"),
-           "broker_open_resend_window_min": 1,
-           "live": {"base_shares": {"ORB": 1}, "max_shares": {"ORB": 1}}}
+           "broker_open_resend_window_min": 1, **lc.LIMITS,
+           "live": {"base_shares": {"ORB": 1}, "max_shares": {"ORB": 1}, "daily_loss_pct": 0, "weekly_loss_pct": 0}}
     orders = {"mode": "LIVE", "state_path": os.path.join(d, "orders_state.json"),
               "kill_file": os.path.join(d, "ORDERS_KILL"), "arm_live_file": os.path.join(d, "ARM_LIVE"),
               "rails": {"max_shares_per_leg": 1, "max_total_position_shares": 1, "live_legs": []}}
@@ -278,7 +278,8 @@ def test_snapshot_fields():
 
 
 # -- in the tick -----------------------------------------------------------------------------------------
-OK = {"shares": {"ORB": 1}, "broker_open_resend_window_min": 1, "live": {"base_shares": {"ORB": 1}, "max_shares": {"ORB": 1}}}
+OK = {"shares": {"ORB": 1}, "broker_open_resend_window_min": 1, **lc.LIMITS,
+      "live": {"base_shares": {"ORB": 1}, "max_shares": {"ORB": 1}, "daily_loss_pct": 0, "weekly_loss_pct": 0}}
 
 
 @pytest.fixture

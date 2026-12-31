@@ -8,7 +8,8 @@ A second process of the QQQ order program, beside the paper program. Code: `api/
 `qqq_live/config.json`
 ```json
 {"shares": {"ORB": 1}, "legs_off": ["DIP", "NOISE", "NOISE555", "NOISE545", "ENGUQ"],
- "live": {"base_shares": {"ORB": 1}, "max_shares": {"ORB": 1}, "stop_watch": true},
+ "live": {"base_shares": {"ORB": 1}, "max_shares": {"ORB": 1}, "stop_watch": true, "daily_loss_pct": 0, "weekly_loss_pct": 0},
+ "daily_loss_limit_usd": 25, "weekly_loss_limit_usd": 40, "max_loss_since_arm_usd": 60,
  "session": {"flat_by": "15:59"}, "broker_open_resend_window_min": 1, "lease_mode": "local", "serving_hosts": ["edgelog"]}
 ```
 `qqq_live/orders_config.json`
@@ -31,6 +32,9 @@ The signal program writes `ohlc/first_bar_source.json`: which source each sessio
 
 ## The real 1-share test (`api/real_test.py`), before ORB
 Same steps, but `rails.live_legs` is `["REALTEST"]`, and a file `qqq_live/REAL_TEST` with the day's date (2027-01-06), both made by the owner. Between 10:00 and 11:00 New York it buys 1 QQQ, sells it about two minutes later and reads the account: 0 left. Only if that was clean, it does the same with 1 share short in a later 5-minute bar. One try each, never repeated. To test a restart: restart the copy within the two minutes. ORB opens nothing that day.
+
+## Loss limits (owner, 31 December 2026)
+$25 a day (closed trades and the open one), $40 a week and $60 in total (closed trades only). A hit closes the share and opens nothing more. The day limit ends the next day. Week and total write the file `qqq_live/LOSS_STOP_HALT`: no new trade until the owner deletes it, then that limit counts from zero. Making `ARM_LIVE` again resets nothing. A limit is checked every few seconds, so a fast market can go past it by a little.
 
 ## Off switch
 Delete `qqq_live/ARM_LIVE`: no new trade, a held share is still sold. `qqq_live/KILL`: sell now. The paper program's own KILL file does not reach the copy.

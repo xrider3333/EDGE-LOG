@@ -20,6 +20,10 @@ and never writes a file of the paper program or the signal program.
   FIRST BAR OF THE DAY not from Webull (today's or one of the 20 before): no ORB entry that day, one
   phone note (api/first_bar.py; the signal program writes the record).
 
+  LOSS LIMITS (LIMITS): the order program's own three stops, in dollars. A hit closes the share and
+  opens nothing more: the day until tomorrow, week and total until the owner deletes LOSS_STOP_HALT.
+  The total counts every real order ever sent; deleting and making ARM_LIVE again does not reset it.
+
   START GUARD (refusals): any folder of the paper program, any leg but ORB, any size but 1, any
   order mode but LIVE = no start. The paper program in turn refuses the order mode LIVE.
 
@@ -41,6 +45,9 @@ LEG = "ORB"
 TEST_LEG = "REALTEST"                        # api/real_test.py
 NOT_NAMED = f"{LEG} is not switched on for real money"
 SHARES = 1
+# the owner's loss limits in dollars (31 December 2026), for 1 share: the day (closed trades and the
+# open one), the week and all real trades together (closed trades only)
+LIMITS = {"daily_loss_limit_usd": 25, "weekly_loss_limit_usd": 40, "max_loss_since_arm_usd": 60}
 OWN_AREA = "QQQ real money"
 FIRST_BAR = "first bar of the day: "         # its own phone note, never a second one for the entry
 WAKE_PORT, PRICE_PORT = 47626, 47627
@@ -91,6 +98,12 @@ def size_refusals(cfg):
         bad.append("signal_source is not engine")
     if str(cfg.get("size_mode") or "fixed").lower() != "fixed":
         bad.append("size_mode is not fixed")
+    for name, want in LIMITS.items():
+        if isinstance(cfg.get(name), bool) or cfg.get(name) != want:
+            bad.append(f"{name} is {cfg.get(name)!r}, not {want}")
+    for name in ("daily_loss_pct", "weekly_loss_pct"):      # a share of the balance would replace the dollars
+        if isinstance(live.get(name), bool) or live.get(name) != 0:
+            bad.append(f"live.{name} is {live.get(name)!r}, not 0")
     return bad
 
 
@@ -574,10 +587,11 @@ def _tell(state, key, problem, priority, log):
         "nothing" if priority == "default" else "ask Claude (PAPER-WB chat)", priority=priority if real else "default"), log=log)
 
 
-def _failed(state, what, e, log):
+def _failed(state, what, e, log, key="check_failed", priority="high",
+            problem="one of its own checks fails, it may open no new trade"):
     log(f"[live-copy] {what} failed: {type(e).__name__}: {e}")
     try:
-        _tell(state, "check_failed", "one of its own checks fails, it may open no new trade", "high", log)
+        _tell(state, key, problem, priority, log)
     except Exception as e2:
         log(f"[live-copy] no phone note: {type(e2).__name__}: {e2}")
 
@@ -739,7 +753,8 @@ def watch_note(state, cfg, nowdt, log=print, clock=time.time):
     try:
         _watch_note(state, cfg, nowdt, log, clock)
     except Exception as e:
-        _failed(state, "the check of the open share", e, log)
+        _failed(state, "the check of the open share", e, log, "share_check", "urgent",
+                "a check of the open share fails, look at QQQ in the Webull app")
 
 
 def _watch_note(state, cfg, nowdt, log, clock):
