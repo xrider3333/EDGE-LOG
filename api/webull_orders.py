@@ -4481,7 +4481,8 @@ class OrderAdapter:
         if mode == MODE_OFF and self._sign_in and intent == "CLOSE" and leg in self._held_legs(self._state):
             # real-money copy (S7): a REAL share is booked and real orders are off just now (key
             # unreadable, ARM_LIVE gone) -- not ok, so the close waits in the re-send queue
-            record.update(ok=False, sent=False, reason=f"real orders are off, the share is not sold: {mode_reason}")
+            # and rings at once (mode OFF counts as a wanted no-op and would stay silent)
+            record.update(mode="BLOCKED", ok=False, sent=False, reason=f"real orders are off, the share is not sold: {mode_reason}")
             self._record_order(coid, record)
             self._last_error = record["reason"]
             self.log(f"  [webull-orders] NOT SENT {symbol} {side} {qty} (leg {leg}): {record['reason']}")

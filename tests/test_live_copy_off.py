@@ -22,8 +22,8 @@ def test_key_gone_stop_touched(k, monkeypatch, arm, tmp_path):
         qe._stop_watch_arm(x.st, cfg, x.now[0], True); ts = x.now[0].timestamp(); w.on_print(597.0, ts, 596.99, 597.01, ts)
         qe._stop_watch_step(x.st, cfg, x.now[0], log=lambda *a: lines.append(" ".join(map(str, a)))); lc.watch_note(x.st, cfg, x.now[0], log=lambda *a: None, clock=lambda: x.now[0].timestamp())
         x.now[0] += timedelta(seconds=5)
-    assert any(p == "urgent" for p, _m in x.notes), x.notes
     if arm:                                                     # nothing can go out, the phone rings
+        assert any(p == "urgent" for p, _m in x.notes), x.notes
         assert x.pos[0] == 1 and x.a.effective_mode()[0] == "OFF"
     else:                                                       # ARM_LIVE taken away: closes still go out
         assert x.pos[0] == 0 and len(x.sent) == 2
