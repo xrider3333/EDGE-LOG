@@ -37,6 +37,8 @@ import os
 import socket
 import threading
 import time
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from .order_speed import PRINT_MAX_AGE_S
 
@@ -50,6 +52,7 @@ SHARES = 1
 # open one), the week and all real trades together (closed trades only)
 LIMITS = {"daily_loss_limit_usd": 25, "weekly_loss_limit_usd": 40, "max_loss_since_arm_usd": 60}
 OWN_AREA = "QQQ real money"
+NY = ZoneInfo("America/New_York")
 FIRST_BAR = "first bar of the day: "         # its own phone note, never a second one for the entry
 WAKE_PORT, PRICE_PORT = 47626, 47627
 OLD_S = 5.0
@@ -61,6 +64,7 @@ SLOW_BACKOFF_S = 10.0
 RESEND_MIN = 1                               # an entry held back is sent at most a minute later
 BOOK_EVERY_S = 30.0
 UNWATCHED_S = 60.0
+AFTER_SEND_S, UNREAD_S = 10.0, 300.0         # the account is asked this long after an order; silent: a note
 BAR_S, LATE_S, LATE_TELL_S = 300.0, 30.0, 10.0    # an order later than LATE_S after the end of its bar
 LOGIN_EVERY_S = 600.0
 KILL_NOTE_AFTER = 2
@@ -549,7 +553,8 @@ class SlowPrice:
 
 # -- in the copy's tick ------------------------------------------------------------------------------
 _MEM = {"since": None, "book_ok": False, "book_at": 0.0, "unwatched": None, "login": None,
-        "blind": None, "close_only": None, "result": None, "late_exit": None}
+        "blind": None, "close_only": None, "result": None, "late_exit": None,
+        "acct": None, "acct_at": 0.0}
 
 
 def _in_session(nowdt):
@@ -675,21 +680,37 @@ def first_bar_block(state, nowdt, log=print):
 
 # -- what the real trades made (the loss limits) ---------------------------------------------------
 SALE_FILE = "SALE_PRICE"
+ANSWERS = "sale_answers.json"                    # {entry's signal id: price or NONE}: the order list drops
+                                                 # a column that is not its own with the next order
+
+
+def _answers():
+    from . import qqq_exec as qe
+    try:
+        with open(os.path.join(qe.OUT_DIR, ANSWERS), encoding="utf-8") as f:
+            return dict(json.load(f))
+    except FileNotFoundError:
+        return {}
 
 
 def _rows():
     from . import qqq_exec as qe
     try:
         with open(qe.BROKER_ORDERS_CSV, encoding="utf-8", newline="") as f:
-            return list(csv.DictReader(f))
+            rows = list(csv.DictReader(f))
     except FileNotFoundError:
         return []
+    said = _answers()
+    for r in rows:
+        if said and r.get("intent") == "OPEN" and r.get("signal_id") in said:
+            r["sale_px"] = said[r["signal_id"]]
+    return rows
 
 
 def real_trades(rows, modes):
     """One dict per entry in `rows`, in time order. An entry never mixes with the one before. A sale of any
     name (ORB or KILL) closes the open trade. A later sale with Webull's own price takes the place of an
-    earlier one without (that order died). `sale_px` on the entry's row = the owner's answer (SALE_FILE)."""
+    earlier one without (that order died). `sale_px` on the entry's row = the owner's answer (ANSWERS)."""
     out, cur, last = [], None, None
     for r in rows:
         if r.get("mode") not in modes or str(r.get("ok")) != "True" or not (_num(r.get("shares")) or 0) > 0:
@@ -698,7 +719,7 @@ def real_trades(rows, modes):
         px = fill if fill is not None else _num(r.get("shadow_px"))
         if r.get("intent") == "OPEN":
             t = {"id": r.get("signal_id"), "side": r.get("side"), "n": _num(r.get("shares")), "open": px,
-                 "px": None, "ts": str(r.get("ts_et") or ""), "closed": False, "sure": False,
+                 "px": None, "ts": str(r.get("ts_et") or ""), "opened": str(r.get("ts_et") or ""), "closed": False, "sure": False,
                  "webull": fill is not None, "none": False}
             out.append(t)
             said = str(r.get("sale_px") or "").strip()
@@ -737,18 +758,24 @@ def _owner_price(unknown, log):
     """The owner's answer for the oldest trade without a result: one number (what the share was sold or
     bought back at, from the Webull app), or NONE = that trade never happened. True = written down."""
     from . import qqq_exec as qe
-    path = os.path.join(qe.OUT_DIR, SALE_FILE)
+    path, t = os.path.join(qe.OUT_DIR, SALE_FILE), unknown[0]
     try:
         with open(path, encoding="utf-8-sig") as f:
             said = f.read(32).strip().upper()
+        written = datetime.fromtimestamp(os.path.getmtime(path), NY).strftime("%Y-%m-%d %H:%M:%S")
     except (OSError, UnicodeDecodeError):
         return False
-    px, t = _num(said), unknown[0]
+    if written < t["opened"]:
+        log(f"[live-copy] {SALE_FILE} is older than the trade it would answer ({written}) -- not used")
+        return False
+    px = _num(said)
     if said != "NONE" and not (px and t["open"] and abs(px / t["open"] - 1) <= 0.2):
         log(f"[live-copy] {SALE_FILE} is not a price near the entry ({t['open']}) -- not used")
         return False
-    if not qe._update_broker_order_row(t["id"], {"sale_px": said}, log=log):
-        return False
+    keep = os.path.join(qe.OUT_DIR, ANSWERS)
+    with open(keep + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(dict(_answers(), **{t["id"]: said}), f)
+    os.replace(keep + ".tmp", keep)
     log(f"[live-copy] {t['id']}: result written down from the owner's {SALE_FILE}: {said}")
     os.replace(path, f"{path}.done-{qe._now_et():%Y%m%d-%H%M%S}")
     return True
@@ -870,6 +897,7 @@ def _watch_note(state, cfg, nowdt, log, clock):
     _blind_note(state, log, clock)
     adapter = qe._get_broker_adapter(log=log)
     _late_exit_note(state, adapter, log)
+    account_watch(state, adapter, log, clock)
     if adapter.effective_mode()[0] != "LIVE":
         if at_stake(adapter):
             log(f"[live-copy] armed or holding, but no orders go out: {adapter.effective_mode()[1]}")
@@ -1042,6 +1070,111 @@ def kill_wait(state, adapter, mode, kb, log=print):
     return why
 
 
+# -- the share in the real account while a trade runs --------------------------------------------------
+def _read_account(adapter):
+    """QQQ in the real account. A thread of its own: a slow answer never holds a sale (or KILL's read) back."""
+    from . import qqq_exec as qe
+    client = adapter._client("LIVE")
+    got = adapter._read_positions(client.account_v2.get_account_position(adapter._account_id("LIVE", client)))
+    return float(got.get(qe.BROKER_SYMBOL, 0.0) or 0.0)
+
+
+def _ask_account(adapter):
+    job = {}
+
+    def run():
+        try:
+            job["qty"] = _read_account(adapter)
+        except Exception as e:
+            job["error"] = type(e).__name__
+        job["done"] = True
+    threading.Thread(target=run, name="live-copy-account", daemon=True).start()
+    return job
+
+
+def account_watch(state, adapter, log=print, clock=time.time):
+    """REAL MONEY ONLY, every BOOK_EVERY_S from a real entry until the account is flat again.
+      booked share, account 0 twice at least 30 s apart  = sold by hand: the books and the trade count as
+          closed, so that no seller (exit, stop watch, flat_by, loss stop, re-send) sells it again;
+      account on the other side                          = one sale too many: urgent note at once;
+      anything else that does not fit twice              = urgent note.
+    An answer counts only when no order was sent or open meanwhile. No answer changes nothing."""
+    from . import qqq_exec as qe
+    held = adapter._held_legs(adapter._state)
+    n, w = held.get(LEG), state.get("_acct_watch")
+    if n and (not isinstance(w, dict) or w.get("booked") != n):
+        w = state["_acct_watch"] = {"booked": n}
+    if not isinstance(w, dict) or TEST_LEG in held:
+        _MEM["acct"] = None
+        return
+    sent_at = float(state.get("_last_broker_send_at") or 0)
+    idle = (qe._send_inflight_future() is None and not adapter._unanswered_orders(adapter._state)
+            and not kill_open(state.get("_kill_broker")))
+    mark, job = [n, sent_at], _MEM.get("acct")
+    if job and (job.get("done") or clock() - job["at"] > 2 * BOOK_EVERY_S):
+        _MEM["acct"] = None
+        if idle and job["mark"] == mark and job.get("qty") is not None:
+            w.pop("unread", None)
+            _account_says(state, adapter, w, n, job["qty"], log, clock)
+        elif job.get("qty") is None:
+            w.pop("zero_at", None)
+            log(f"[live-copy] the real account could not be read ({job.get('error') or 'no answer'})")
+            if clock() - w.setdefault("unread", clock()) >= UNREAD_S:
+                _tell(state, "account_unread", "it cannot read the real account; stop and exit still sell",
+                      "high", log)
+    if (_MEM.get("acct") is None and idle and clock() - sent_at >= AFTER_SEND_S
+            and abs(clock() - float(_MEM.get("acct_at") or 0)) >= BOOK_EVERY_S):
+        _MEM["acct_at"] = clock()
+        _MEM["acct"] = _ask_account(adapter)
+        _MEM["acct"].update(at=clock(), mark=mark)
+
+
+def _account_says(state, adapter, w, n, at, log, clock):
+    from . import qqq_exec as qe
+    if at == (n or 0):
+        w.pop("wrong_at", None)
+        if n:
+            w.pop("zero_at", None)
+        elif sure_zero(w, clock()):
+            state.pop("_acct_watch", None)               # flat, twice: the trade is over
+        return
+    _MEM["book_ok"] = False                              # no entry before account and book agree again
+    if at == 0:
+        w.pop("wrong_at", None)
+        if sure_zero(w, clock()):
+            _sold_by_hand(state, adapter, w, n, log)
+        return
+    w.pop("zero_at", None)
+    what = f"{abs(at):g} QQQ"
+    if at * w["booked"] < 0:
+        do = f"buy {what} back" if at < 0 else f"sell {what}"
+        return _tell(state, "one_too_many", f"the real account is {'short' if at < 0 else 'long'} {what} after "
+                     f"one sale too many; {do} in the Webull app", "urgent", log)
+    if clock() - w.setdefault("wrong_at", clock()) >= 30.0:
+        _tell(state, "book_differs", f"the real account holds {at:g} QQQ, its own book says {n or 0:g}; look at "
+                                     f"QQQ in the Webull app", "urgent", log)
+
+
+def _sold_by_hand(state, adapter, w, n, log):
+    from . import qqq_exec as qe
+    if not adapter.apply_unacked_close_fill(LEG, abs(n)):
+        return                                           # the books are busy: the next answer does it
+    lot = (state.get("legs") or {}).get(LEG)
+    if isinstance(lot, dict):
+        lot["broker_closed"] = {"by": "hand", "ok": True, "px": None, "id": None,
+                                "at": qe._now_et().strftime("%Y-%m-%d %H:%M:%S"),
+                                "note": "its share is gone at Webull (sold by hand)"}
+    queue = state.get("_broker_resend") or {}
+    for key in [k for k, it in queue.items() if (it or {}).get("leg") == LEG]:
+        queue.pop(key)
+        log(f"[live-copy] the waiting order {key} is dropped: the share is gone")
+    w.pop("zero_at", None)
+    state["_reconcile_due"] = True
+    log(f"[live-copy] the real account holds no QQQ, the book had {n:g}: closed by hand, nothing is sent")
+    _tell(state, "by_hand", "its share is gone from the real account (closed by hand), so it sends nothing "
+                            "more; tell Claude the price from the Webull app", "high", log)
+
+
 def _is_entry(e):
     """An entry row of the signal program for our strategy: it is named by the ENGINE's key (ORB_R6)."""
     from . import qqq_exec as qe
@@ -1054,7 +1187,6 @@ def late_entry(events, nowdt, log=print):
     An unreadable time counts as late. Never touches an exit."""
     if not is_copy():
         return None
-    from datetime import datetime
     for e in events or []:
         if not _is_entry(e):
             continue

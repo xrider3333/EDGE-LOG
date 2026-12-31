@@ -11,6 +11,15 @@ NY = ZoneInfo("America/New_York"); T0 = datetime(2026, 11, 18, 11, 1, 0, tzinfo=
 class Refused(Exception):
     def __init__(s, code): s.http_status = code; super().__init__(f"HTTP Status: {code}")
 
+ASK = lc._ask_account
+
+
+def _job(read):
+    try:
+        return {"qty": read(), "done": True}
+    except Exception as e:
+        return {"error": type(e).__name__, "done": True}
+
 @pytest.fixture
 def k(tmp_path, monkeypatch):
     monkeypatch.setenv("EDGELOG_QQQ_ROLE", "live_copy")
@@ -35,7 +44,15 @@ def k(tmp_path, monkeypatch):
         return m
     c.order_v3.place_order.side_effect = place
     c.order_v3.get_order_detail.side_effect = lambda acct, coid, *a: type("R", (), {"json": lambda s: {"orders": [{"client_order_id": coid, "status": "FILLED", "filled_quantity": "1"}]}})()
-    lc._MEM.update(since=None, book_ok=True, unwatched=None, login=None, login_at=0, blind=None, close_only=None, result=None, late_exit=None)
+    lc._MEM.update(since=None, book_ok=True, unwatched=None, login=None, login_at=0, blind=None, close_only=None, result=None, late_exit=None, acct=None, acct_at=0.0)
+    x.unread = False
+    def account(*_a, **_k):
+        if x.unread: raise TimeoutError("no answer")
+        q = x.pos[0]
+        line = {"symbol": "QQQ", "quantity": str(abs(q)), "side": "SHORT" if q < 0 else "LONG"}
+        return type("R", (), {"json": lambda s: [line] if q else []})()
+    c.account_v2.get_account_position.side_effect = account
+    monkeypatch.setattr(lc, "_ask_account", lambda ad: _job(lambda: lc._read_account(ad)))
     x.st = {"legs": {}, "events": []}
     qe._inflight_send.update(future=None)
     return x
@@ -221,3 +238,99 @@ def test_the_signal_programs_own_row_is_recognised(k, tmp_path, monkeypatch, sec
         assert (why is None) is taken, why
     x.now[0] = now; lc.entry_lost(x.st, events, why, log=lambda *a: None)
     assert any("ORB entry was not taken" in m for _p, m in x.notes) is not taken
+
+def _lot(x):
+    x.st["legs"]["ORB"] = {"leg": "ORB", "trade_id": "ORB_1-20261118T143500Z-L", "side": "long", "shares_total": 1, "shares_remaining": 1,
+                           "entry_px": 600.0, "entry_ts": "2026-11-18 11:01:00", "nq_qty_total": 1, "nq_qty_remaining": 1}
+
+
+def _watch(x, seconds, each=None):
+    for _ in range(int(seconds / 5)):
+        x.now[0] += timedelta(seconds=5)
+        lc.watch_note(x.st, {"session": {"flat_by": "15:59"}}, x.now[0], log=lambda *a: None, clock=lambda: x.now[0].timestamp())
+        if each: each()
+
+
+def _all_sellers(x):
+    """Every way the book sells, after the share is gone."""
+    lot = x.st["legs"]["ORB"]
+    w = osp.StopWatch(clock=lambda: x.now[0].timestamp())
+    w.take = lambda: [{"leg": "ORB", "trade_id": lot["trade_id"], "kind": "stop", "level": 598.0, "px": 597.0, "at": x.now[0].timestamp()}]
+    old, qe._STOP_WATCH = qe._STOP_WATCH, w
+    try:
+        qe._stop_watch_step(x.st, {"live": {"stop_watch": True}, "session": {"flat_by": "15:59"}, "orb_resting": {"mode": "log_only"}}, x.now[0], log=lambda *a: None)
+    finally:
+        qe._STOP_WATCH = old
+    qe._maybe_resend_broker_orders(x.st, {"session": {}}, x.now[0], True, log=lambda *a: None)
+    x.st.update(_px_source="t")                       # exit, flat_by, loss stop and KILL all close through _reduce_lot
+    qe._reduce_lot(x.st, dict(qe.DEFAULT_CONFIG), "ORB", 1, None, 599.0, 0.0, "signal exit", None, log=lambda *a: None, nowdt=x.now[0])
+
+
+@pytest.mark.parametrize("queued", [False, True])
+def test_sold_by_hand_is_seen_and_no_seller_sells_again(k, queued, monkeypatch):
+    x = k; monkeypatch.setattr(qe, "_record_trade", lambda *a, **kw: 0.0); mirror(x, "OPEN"); _lot(x)
+    _watch(x, 120); assert "broker_closed" not in x.st["legs"]["ORB"]              # held in both: nothing
+    if queued:
+        x.refuse[0] = 400; mirror(x, "CLOSE"); x.refuse[0] = None
+        assert x.st["_broker_resend"]
+    x.pos[0] = 0; _watch(x, 100)
+    assert x.a._held_legs(x.a._state) == {} and x.st["legs"]["ORB"]["broker_closed"]["by"] == "hand"
+    assert any("closed by hand" in m for _p, m in x.notes) and not x.st.get("_broker_resend")
+    _all_sellers(x)
+    assert "ORB" not in x.st["legs"]                                              # the exit ran to its end
+    assert x.pos[0] == 0 and [o[1] for o in x.sent] == ["BUY"], x.sent
+    assert _result_block(x)                                                       # the price is asked for
+    _watch(x, 100); assert "_acct_watch" not in x.st
+
+
+def test_the_same_sellers_do_sell_a_held_share_once(k, monkeypatch):
+    """The other side of the test above: with the share still there they are not silent."""
+    x = k; monkeypatch.setattr(qe, "_record_trade", lambda *a, **kw: 0.0)
+    monkeypatch.setattr(qe, "_resting_entry_confirmed", lambda *a, **kw: (True, "")); mirror(x, "OPEN"); _lot(x); _watch(x, 100)
+    _all_sellers(x)
+    assert "ORB" not in x.st["legs"] and x.pos[0] == 0 and [o[1] for o in x.sent] == ["BUY", "SELL"], x.sent
+
+
+def test_an_unreadable_account_changes_nothing_and_the_exit_still_sells(k, monkeypatch):
+    x = k; monkeypatch.setattr(qe, "_record_trade", lambda *a, **kw: 0.0); mirror(x, "OPEN"); _lot(x)
+    x.unread = True; _watch(x, 400)
+    assert x.a._held_legs(x.a._state) == {"ORB": 1.0} and any("cannot read the real account" in m for _p, m in x.notes)
+    x.st["legs"]["ORB"].pop("broker_closed", None); mirror(x, "CLOSE")
+    assert x.pos[0] == 0 and [o[1] for o in x.sent] == ["BUY", "SELL"]
+
+
+def test_a_sale_in_the_gap_rings_buy_it_back(k):
+    x = k; mirror(x, "OPEN"); _watch(x, 40); x.pos[0] = 0; x.now[0] += timedelta(seconds=5); mirror(x, "CLOSE")
+    assert x.pos[0] == -1
+    _watch(x, 45)
+    assert [p for p, m in x.notes if "buy 1 QQQ back" in m or "short 1 QQQ" in m] == ["urgent"], x.notes
+    x.pos[0] = 0; _watch(x, 100); assert "_acct_watch" not in x.st
+
+
+def test_one_zero_alone_or_during_an_order_is_not_believed(k):
+    x = k; mirror(x, "OPEN"); x.pos[0] = 0; _watch(x, 15); x.pos[0] = 1; _watch(x, 90)
+    assert x.a._held_legs(x.a._state) == {"ORB": 1.0}
+    part = next(iter(x.a._state["order_parts"].values())); part.pop("final_status", None); part["pending"] = True
+    x.pos[0] = 0; _watch(x, 200)
+    assert x.a._held_legs(x.a._state) == {"ORB": 1.0}
+
+
+def test_the_owners_answer_stays_after_the_next_order_and_an_old_file_waits(k, tmp_path):
+    x = k; f = tmp_path / "SALE_PRICE"; f.write_text("600"); os.utime(f, (1, 1)); _kill_day(x, tmp_path, None)
+    assert "not known" in _result_block(x) and f.exists() and _real(x) == (0.0, 0)
+    f.write_text("590"); assert "written down" in _result_block(x) and _real(x) == (-10.0, 1)
+    for ts, intent, side, px in (("10:00:00", "OPEN", "BUY", 600), ("11:00:00", "CLOSE", "SELL", 601)):
+        qe._append_csv(qe.BROKER_ORDERS_CSV, qe.BROKER_ORDER_COLS, dict({c: "" for c in qe.BROKER_ORDER_COLS}, ts_et="2026-11-19 " + ts,
+                       leg="ORB", intent=intent, side=side, shares=1, signal_id="n1" + intent, mode="LIVE", ok=True, shadow_px=px, broker_fill_px=px), qe.BROKER_ORDERS_KEEP)
+    assert _real(x) == (-9.0, 2) and _result_block(x) is None
+
+
+def test_a_hanging_account_read_never_holds_the_tick(k, monkeypatch):
+    import threading
+    import time as real
+    x = k; mirror(x, "OPEN"); gate = threading.Event()
+    monkeypatch.setattr(lc, "_ask_account", ASK)
+    monkeypatch.setattr(lc, "_read_account", lambda ad: gate.wait(5) and 0.0)
+    t0 = real.perf_counter(); _watch(x, 200); took = real.perf_counter() - t0
+    gate.set()
+    assert took < 1.0 and x.a._held_legs(x.a._state) == {"ORB": 1.0}
