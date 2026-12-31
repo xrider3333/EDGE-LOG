@@ -16,7 +16,7 @@ COVERS
   3. Keys: _entry_key/_rekey unchanged for slot-less trades; 7 trades on one bar -> 7 keys;
      a re-key never merges slots.
   4. Mechanism split: the union of single-mechanism runs is the all-on run (synthetic; plus the
-     real NQ master through the DIP_424K KEEL builder's own walk, n = 3423 on #424's window,
+     real NQ master through the DIP_424K KEEL builder's own walk, n = 3424 on #424's window,
      when EDGELOG_NQ_MASTER / augur_uploads has it).
   5. The file's own 5m-RTH aggregation equals the daily series run trade for trade.
   6. The probe: parity with the full-history truth at many cuts per mechanism, P = 32,
@@ -354,15 +354,17 @@ def test_real_nq_run_424_and_its_mechanism_split(monkeypatch):
     """#424's NQ walk as the DIP_424K KEEL build runs it -- tools/keel_live_state's own loader
     (the master declared NQ / db_noadj_rth) and runner (a report-only path under main's ENGINE
     ROLL GUARD: raw prices, the file's own roll-session rule on the roll table's switches) --
-    over run #424's window: 3,423 trades (run #424 saw 3,431 with the file's gap detector,
-    retired by 17279c26), and the union of single-mechanism runs is the all-on run."""
+    over run #424's window: 3,424 trades (run #424 saw 3,431 with the file's gap detector,
+    retired by 17279c26; 3,423 until the price file got its missing half day 2026-06-19
+    after 2026-10-23 -- old and new program both count 3,424 on it, checked 2026-12-31, board 417),
+    and the union of single-mechanism runs is the all-on run."""
     import tools.keel_live_state as kls
     monkeypatch.setenv("AUGUR_TRIAL_CACHE", "0")
     leg = kls.resolve_leg("DIP_424K")
     arr, _dropped = kls.load_nq_arrays(_nq_master(), date_from="2010-06-07", date_to="2026-08-24",
                                        drop_incomplete=False, log=QUIET)
     allon, res = kls.run_nq_backtest(arr, leg=leg, log=QUIET)
-    assert len(allon) == 3423 and all(len(t) == 6 for t in allon)
+    assert len(allon) == 3424 and all(len(t) == 6 for t in allon)
     assert res["_meta"]["roll_stamp"]["calendar"] == "raw (live/paper path)"
     parts = []
     for _m, f in cs.DIP_MECHS:
