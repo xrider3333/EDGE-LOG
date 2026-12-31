@@ -2,6 +2,7 @@
 import json
 import os
 import socket
+import threading
 import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -360,6 +361,16 @@ class _Adapter:
         self.order_v3 = self
         self.arm = ""
         self.placed = 0
+        self._lock, self.saved, self.busy = threading.RLock(), 0, False
+
+    def _save_state(self):
+        self.saved += 1
+
+    def apply_unacked_close_fill(self, leg, qty):
+        if self.busy:
+            return None
+        self.booked -= qty if self.booked > 0 else -qty
+        return {"sent": qty}
 
     def effective_mode(self):
         return self.mode, ""
@@ -408,6 +419,7 @@ def real(copy_env, monkeypatch, told):
     (0, 0, 1, False), (None, 0, 0, False)])
 def test_no_entry_until_account_gateway_and_book_agree(real, told, at, booked, lots, ok):
     real.at[0], real.booked = at, booked
+    real._state["believed_positions"] = {"ORB": {"qty": booked}}
     state = {"legs": {"ORB": _lot()} if lots else {}}
     why = lc.book_check(state, real, log=NOOP, clock=lambda: T)
     assert (why is None) == ok and lc._MEM["book_ok"] == ok
@@ -426,6 +438,53 @@ def test_open_trade_without_a_live_watch_rings_after_a_minute(real, told, monkey
     assert told == []
     lc.watch_note(state, cfg, NOW, log=NOOP, clock=lambda: T + 61)
     assert told == [("unwatched", "urgent")]
+
+
+def test_unconfirmed_entry_rings_although_the_watch_is_armed(real, told, monkeypatch):
+    monkeypatch.setattr(qe, "_STOP_WATCH", type("W", (), {"armed": lambda self: ["ORB"]})())
+    monkeypatch.setattr(lc, "_blind_note", NOOP)
+    sure = [True]
+    monkeypatch.setattr(qe, "_resting_entry_confirmed", lambda a, lot, leg=None: (sure[0], "x"))
+    state, go = {"legs": {"ORB": _lot()}}, lambda dt: lc.watch_note(  # noqa: E731
+        state, {"session": {}}, NOW, log=NOOP, clock=lambda: T + dt)
+    go(0), go(99)
+    assert told == []
+    sure[0] = False
+    go(100), go(159)
+    assert told == []
+    go(161)
+    assert told == [("unwatched", "urgent")]
+
+
+def test_rehearsal_trade_left_in_the_gateway_is_forgotten(real, told):
+    real._state.update(believed_positions={"ORB": {"qty": 1}}, open_legs={"ORB": True})
+    assert lc.book_check({"legs": {"ORB": _lot()}}, real, log=NOOP, clock=lambda: T)     # still open in the book
+    assert real._state["open_legs"]
+    assert lc.book_check({"legs": {}}, real, log=NOOP, clock=lambda: T + 31) is None
+    assert not real._state["open_legs"] and not real._state["believed_positions"] and real.saved == 1
+
+
+def test_sign_in_at_most_twice_in_ten_minutes():
+    clock, n, tries = [T], [0], []
+
+    def build(err="ERROR_INIT_TOKEN"):
+        n[0] += 1
+        if err:
+            raise RuntimeError(err)
+        return "client"
+    go = lambda b=build: lc.sign_in(b, tries, clock=lambda: clock[0])  # noqa: E731
+    for _ in range(9):
+        with pytest.raises(RuntimeError):
+            go()
+        clock[0] += 5
+    assert n[0] == 2
+    clock[0] = T + 601
+    assert go(lambda: build(None)) == "client" and n[0] == 3
+    tries.clear()
+    for _ in range(5):                                            # no network: not a sign-in
+        with pytest.raises(RuntimeError):
+            go(lambda: build("connection timed out"))
+    assert n[0] == 8 and tries == []
 
 
 def test_refused_login_signs_in_again_once(real, told, monkeypatch):
@@ -542,6 +601,38 @@ def test_kill_never_sends_a_second_order_over_an_open_one(real, told, monkeypatc
     assert go() == "sent" and real.placed == 3
 
 
+def test_kill_books_what_it_sold_and_sells_alone(real, told, monkeypatch, tmp_path):
+    state, go = _kill(real, monkeypatch, tmp_path)
+    real.at[0] = real.booked = 1
+    q = {"ORB:CLOSE:t": {"intent": "CLOSE"}}
+    assert go() == "armed" and lc.one_seller(state, q) is False   # until its own order the queue may sell
+    assert go() == "sent" and lc.one_seller(state, q) is True and q == {}
+    real.at[0], real.busy = 0.0, True
+    assert go() == "order open" and real.booked == 1              # books busy: asked again
+    real.busy = False
+    assert go() == "order open" and real.booked == 0
+    assert [go(), go()] == ["zero once", "flat"] and real.placed == 1
+
+
+def test_kill_file_removed_and_put_back_keeps_the_open_order(real, told, monkeypatch, tmp_path):
+    state, go = _kill(real, monkeypatch, tmp_path)
+    real.at[0], real.order = 1.0, "SUBMITTED"
+    assert go() == "armed" and go() == "sent"
+    (tmp_path / "KILL").unlink()
+    assert go() is None and go() is None and lc.kill_open(state["_kill_broker"])
+    q = {"k": {"intent": "CLOSE"}}
+    assert lc.one_seller(state, q) is True and q                  # held back, not dropped
+    monkeypatch.setattr(lc, "size_refusals", lambda cfg: [])
+    ask = lambda dt: lc.block_entries(state, {}, NOW, log=NOOP, clock=lambda: T + dt)  # noqa: E731
+    assert "kill order" in ask(0) and ("kill_waits", "urgent") in told
+    (tmp_path / "KILL").write_text("")
+    assert go() == "armed" and go() == "order open" and real.placed == 1
+    real.order = "FILLED"
+    assert go() == "order open" and go() == "sent" and real.placed == 2
+    monkeypatch.delenv("EDGELOG_QQQ_ROLE")                        # the paper program forgets as before
+    assert lc.keep_kill(state["_kill_broker"]) == {} and lc.one_seller(state, q) is False
+
+
 def test_kill_waits_for_a_queued_close(real, told, monkeypatch, tmp_path):
     state, go = _kill(real, monkeypatch, tmp_path)
     real.at[0], real.unanswered = 1.0, ["c1"]
@@ -631,8 +722,14 @@ def test_server_silent_note_is_pushed_back_and_taken_back(tmp_path):
     assert go(T + 720, alive(T + 720)) == "sent"
     assert go(T + 840, alive(T + 840), session=False, ok=False) == "failed" and mem["waiting"]
     assert go(T + 960, alive(T + 960), session=False) == "taken back" and not mem
+    (tmp_path / "PLANNED_STOP").write_text("2026-11-18")          # a planned stop: no note ...
+    assert go(T + 961, alive(T + 961)) is None
+    held = dict(alive(T + 962), held=["ORB"])
+    assert go(T + 962, held) == "sent"                            # ... but never over a real share
+    assert go(T + 1202, dict(alive(T + 1202), held=["ORB"]), session=False) == "sent"
+    assert go(T + 1300, alive(T + 1300)) == "taken back"
     (tmp_path / "SILENT_TEST").write_text("2026-11-18")
-    assert go(T + 999, alive(T + 999), session=False) == "sent"
+    assert go(T + 1999, alive(T + 1999), session=False) == "sent"
 
 
 def test_server_silent_uses_the_fixed_name_and_hides_the_address(monkeypatch):

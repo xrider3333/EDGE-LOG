@@ -33,9 +33,12 @@ Same steps, but `rails.live_legs` is `["REALTEST"]`, and a file `qqq_live/REAL_T
 Delete `qqq_live/ARM_LIVE`: no new trade, a held share is still sold. `qqq_live/KILL`: sell now. The paper program's own KILL file does not reach the copy.
 
 ## Server dead
-Every 2 minutes in the session the monitor leaves a phone note at the phone-note service, to be delivered in 10 minutes, and replaces it with a later one (`tools/server_silent.py`). If the server, its internet, the copy or the monitor stops, the note is not replaced and rings. No new account, no other machine. Test after the close: file `qqq_live/SILENT_TEST` with the day's date, wait 5 minutes, stop the copy, note the minutes.
+Every 2 minutes in the session the monitor leaves a phone note at the phone-note service, to be delivered in 10 minutes, and replaces it with a later one (`tools/server_silent.py`). If the server, its internet, the copy or the monitor stops, the note is not replaced and rings. No new account, no other machine. Test after the close: file `qqq_live/SILENT_TEST` with the day's date, wait 5 minutes, stop the copy, note the minutes. Before a planned stop in the session: file `qqq_live/PLANNED_STOP` with the day's date, wait 2 minutes (ignored while a share is held).
 
 ## Known limits
+- KILL: once it has sent an order it is the only seller. If that order gets no answer (or was cut off), the copy sends nothing more and the phone rings: close QQQ in the Webull app.
+- Webull refuses the login: at most two new sign-ins in 10 minutes, then the close waits; the phone rings at the first refusal.
+- Real orders follow the signal program's own-bar decisions, which only the paper account used until now.
 - The account must hold no QQQ of the owner's: the copy opens nothing if it finds any at its start, and KILL sells all QQQ in the account.
 - The sign-in file is shared with the paper program. A folder of its own needs one more approval in the Webull app, and whether a second sign-in ends the first is not known.
 - ORB must stay switched on in the paper program: the signal program decides only strategies that are on there.

@@ -576,6 +576,18 @@ def block_entries(state, cfg, nowdt, log=print, clock=time.time):
     adapter = qe._get_broker_adapter(log=log)
     if adapter.effective_mode()[0] == "LIVE" and LEG not in qe.webull_orders.live_legs(adapter.cfg):
         return NOT_NAMED                     # the day of the 1-share test: no book trade either
+    kb = state.get("_kill_broker") or {}
+    if kill_open(kb) and not kb.get("last_try"):     # KILL was taken away with its order open
+        why = "the last KILL order has no final answer"
+        if abs(clock() - float(kb.get("asked") or 0)) >= BOOK_EVERY_S:
+            kb["asked"] = clock()
+            mode = adapter.effective_mode()[0]
+            why = _ask_kill(adapter, mode, kb) if mode == "LIVE" else why
+        if why:
+            _tell(state, "kill_waits", "Webull has not answered the last KILL order, look in the Webull "
+                                       "app whether QQQ is open", "urgent", log)
+            return why
+        _MEM["book_ok"] = False                      # compare account and book again
     why = book_check(state, adapter, log=log, clock=clock)
     if why:
         return why
@@ -627,12 +639,25 @@ def book_check(state, adapter, log=print, clock=time.time):
     for lot in (state.get("legs") or {}).values():
         if isinstance(lot, dict) and not lot.get("broker_closed"):
             lots += float(lot.get("shares_remaining") or 0) * (1 if lot.get("side") == "long" else -1)
-    if at == booked == lots:
+    believed = {k: _signed(p) for k, p in (adapter._state.get("believed_positions") or {}).items()
+                if _signed(p)}
+    if at == booked == lots == 0 and (believed or adapter._state.get("open_legs")):
+        # left over from a rehearsal trade that was open when real money was switched on
+        if not adapter._lock.acquire(timeout=1.0):
+            return "the gateway's books are busy"
+        try:
+            adapter._state["believed_positions"], adapter._state["open_legs"] = {}, {}
+            adapter._save_state()
+        finally:
+            adapter._lock.release()
+        log(f"[live-copy] nothing is held anywhere: the gateway forgets its rehearsal trade {believed}")
+        believed = {}
+    if at == booked == lots == sum(believed.values()):
         _MEM["book_ok"] = True
         log(f"[live-copy] the real account, the gateway and the book agree: {at:g} QQQ")
         return None
     log(f"[live-copy] the real account holds {at:g} QQQ, the gateway booked {booked:g}, the open trades "
-        f"{lots:g} -- no new entry")
+        f"{lots:g}, it believes {believed} -- no new entry")
     if at or booked:                         # a trade of the rehearsal alone is no real share
         _tell(state, "book_differs", f"the real account holds {at:g} QQQ, but its own book says "
                                      f"{lots:g}, so it opens no new trade", "urgent", log)
@@ -678,7 +703,8 @@ def watch_note(state, cfg, nowdt, log=print, clock=time.time):
                               "Webull app whether QQQ is still open", "urgent", log)
         _MEM["login"] = None
     lot = (state.get("legs") or {}).get(LEG)
-    watched = LEG in qe._STOP_WATCH.armed()
+    # the watch is armed for an unanswered entry too, but then its stop sends nothing
+    watched = LEG in qe._STOP_WATCH.armed() and qe._resting_entry_confirmed(adapter, lot, LEG)[0]
     if (not lot or lot.get("broker_closed") or watched or not _in_session(nowdt)
             or qe._past_flat_by(nowdt, cfg.get("session") or {})):
         _MEM["unwatched"] = None
@@ -690,6 +716,27 @@ def watch_note(state, cfg, nowdt, log=print, clock=time.time):
                                   "the entry), the stop acts only at the bar close", "urgent", log)
 
 
+LOGIN_WORDS = ("INVALID_TOKEN", "UNAUTHORIZED", "ERROR_INIT_TOKEN", "ERROR_CHECK_TOKEN",
+               "HTTP STATUS: 401")
+
+
+def sign_in(build, tries, clock=time.time):
+    """Every sign-in of the copy (OrderAdapter._client): at most two in LOGIN_EVERY_S, because each
+    one may rewrite the sign-in file the paper program reads and ask the owner for an approval.
+    A try that never reached the login (no network) does not count."""
+    now = clock()
+    tries[:] = [t for t in tries if 0 <= now - t < LOGIN_EVERY_S]
+    if len(tries) >= 2:
+        raise RuntimeError(f"no new sign-in at Webull for {LOGIN_EVERY_S - (now - tries[0]):.0f} s more")
+    tries.append(now)
+    try:
+        return build()
+    except Exception as e:
+        if not any(w in str(e).upper() for w in LOGIN_WORDS):
+            tries.remove(now)
+        raise
+
+
 def login_check(adapter, rec, clock=time.time, log=print):
     """Webull refused the login of an order: drop the signed-in client, so the next send (the close
     re-send comes by itself) signs in again. At most once in LOGIN_EVERY_S: a new sign-in may ask
@@ -697,9 +744,7 @@ def login_check(adapter, rec, clock=time.time, log=print):
     if not is_copy() or not isinstance(rec, dict) or rec.get("ok"):
         return False
     text = f"{rec.get('reason') or ''} {rec.get('error') or ''}".upper()
-    if rec.get("http_status") != 401 and not any(
-            w in text for w in ("INVALID_TOKEN", "UNAUTHORIZED", "ERROR_INIT_TOKEN", "ERROR_CHECK_TOKEN",
-                                "HTTP STATUS: 401")):
+    if rec.get("http_status") != 401 and not any(w in text for w in LOGIN_WORDS):
         return False
     _MEM["login"] = True
     if abs(clock() - float(_MEM.get("login_at") or 0)) < LOGIN_EVERY_S:
@@ -719,34 +764,86 @@ def any_price(lot):
     return (_num(last) or _num(lot.get("entry_px")) or 1.0), "last_known"
 
 
+def _book_sold(adapter, side, qty):
+    """Shares a KILL order sold (or bought back) leave the gateway's books, so that no other close
+    is sent for them. False = the books were busy, ask again."""
+    left = float(qty or 0)
+    for leg, held in sorted(adapter._held_legs(adapter._state).items()):
+        n = min(left, abs(held)) if side is None or (held > 0) == (side == "SELL") else 0
+        if n > 0:
+            if adapter.apply_unacked_close_fill(leg, n) is None:
+                return False
+            left -= n
+    return True
+
+
+def books_flat(adapter):
+    """KILL read Webull at 0 twice with no order open: the gateway's books say 0 as well."""
+    return _book_sold(adapter, None, 1e9)
+
+
+def kill_open(kb):
+    """The last KILL order when it still has no final answer, else None."""
+    last = (kb or {}).get("last_order") or {}
+    return last if last.get("client_order_id") and not last.get("final") else None
+
+
+def keep_kill(kb):
+    """What stays of KILL's record when the KILL file is taken away: an order without an answer."""
+    last = kill_open(kb) if is_copy() else None
+    return {k: kb[k] for k in ("last_order", "waits", "asked") if k in kb} if last else {}
+
+
+def one_seller(state, queue, log=print):
+    """True = the re-send queue sends nothing: once KILL has sent an order it is the only seller (the
+    queued closes are dropped), and while its order has no final answer nobody else sends."""
+    kb = state.get("_kill_broker") or {}
+    if not is_copy() or not (kb.get("last_order") or {}).get("client_order_id"):
+        return False
+    if kb.get("last_try"):                   # the KILL file is there
+        for key in [k for k, it in queue.items() if (it or {}).get("intent") != "OPEN"]:
+            queue.pop(key)
+            log(f"[live-copy] KILL sells alone now -- the waiting close {key} is dropped")
+        return True
+    return kill_open(kb) is not None
+
+
+def _ask_kill(adapter, mode, kb):
+    """Ask Webull about the last KILL order. None = it is final and booked, else why not yet."""
+    from . import webull_orders as wo
+    last = kb["last_order"]
+    if last.get("refused") or last.get("sent") is False:
+        last["final"] = "REFUSED"
+        return None
+    try:
+        client = adapter._client(mode)
+        resp = _bounded(lambda: wo._safe_response(client.order_v3.get_order_detail(
+            adapter._account_id(mode, client), last["client_order_id"])), SLOW_TIMEOUT_S)
+        f = wo.order_status_fields(resp, last["client_order_id"])
+        got = str(f.get("status") or "").upper()
+    except Exception as e:
+        return f"the last kill order is unknown ({type(e).__name__})"
+    if got != "FILLED" and got not in wo.DEAD_STATUSES:
+        return f"the last kill order is {got or 'unknown'}"
+    sold = _num(last.get("qty")) if got == "FILLED" else _num(f.get("filled_quantity"))
+    if not _book_sold(adapter, last.get("side"), sold):
+        return "the last kill order is final, the books are busy"
+    last["final"] = got
+    return None
+
+
 def kill_wait(state, adapter, mode, kb, log=print):
     """KILL sale of the copy: None = a new order may go out now, else why not. The last kill order
     must have a final answer, and after it the position is read afresh before anything is sent."""
     from . import qqq_exec as qe
-    from . import webull_orders as wo
     why = None
     if qe._send_inflight_future() is not None or adapter._unanswered_orders(adapter._state):
         why = "another order has no final answer yet"
-    last = kb.get("last_order") or {}
-    coid = last.get("client_order_id")
-    if why is None and coid and not last.get("final"):
-        if last.get("refused"):
-            last["final"] = "REFUSED"
-        else:
-            try:
-                client = adapter._client(mode)
-                resp = _bounded(lambda: wo._safe_response(client.order_v3.get_order_detail(
-                    adapter._account_id(mode, client), coid)), SLOW_TIMEOUT_S)
-                got = str(wo.order_status_fields(resp, coid).get("status") or "").upper()
-            except Exception as e:
-                got = f"unknown ({type(e).__name__})"
-            if got != "FILLED" and got not in wo.DEAD_STATUSES:
-                why = f"the last kill order is {got or 'unknown'}"
-            else:
-                last["final"] = got
-                kb["last_order"], kb["waits"] = last, 0
-                return "the last kill order is final, the position is read again first"
-        kb["last_order"] = last
+    if why is None and kill_open(kb):
+        why = _ask_kill(adapter, mode, kb)
+        if why is None and kb["last_order"]["final"] != "REFUSED":
+            kb["waits"] = 0
+            return "the last kill order is final, the position is read again first"
     if why is None:
         kb["waits"] = 0
         return None

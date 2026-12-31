@@ -12,6 +12,8 @@ EnvironmentFile=__EDGELOG_HOME__/edgelog.env
 # the copy's OWN folders, read second so that they win over edgelog.env (systemd: Environment= lines
 # lose against any EnvironmentFile, the later file wins). Missing file = the unit does not start.
 EnvironmentFile=__EDGELOG_HOME__/qqq_live/live_copy.env
+# after the signal program and the paper program have signed in: they share the Webull sign-in file
+ExecStartPre=/bin/sleep 45
 ExecStart=__EDGELOG_VENV__/bin/python -u -m api.qqq_exec --serve --uid __EDGELOG_ALLOW_UID__ --cred serviceAccount.json
 Restart=always
 RestartSec=60

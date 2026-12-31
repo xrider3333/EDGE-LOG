@@ -5077,6 +5077,8 @@ def _maybe_resend_broker_orders(state, cfg, nowdt, active, log=print):
     q = state.get("_broker_resend") or {}
     if not q:
         return
+    if live_copy.one_seller(state, q, log=log):              # False in the paper program
+        return
     try:
         now = time.time()
         sess = cfg.get("session") or {}
@@ -14168,7 +14170,7 @@ def kill_from_broker(state, cfg, nowdt, log=print):
         kb = state["_kill_broker"] = {}
     if not kill_present:
         if kb:
-            state["_kill_broker"] = {}
+            state["_kill_broker"] = live_copy.keep_kill(kb)      # {} in the paper program
         return None
     try:
         adapter = _get_broker_adapter(log=log)
@@ -14207,6 +14209,8 @@ def kill_from_broker(state, cfg, nowdt, log=print):
                 return "confirmed"
             if copy and not live_copy.sure_zero(kb, now_wall):
                 return "zero once"
+            if copy and not live_copy.books_flat(adapter):
+                return "books busy"
             kb["confirmed"] = True
             kb["confirmed_at"] = (nowdt or _now_et()).strftime("%Y-%m-%d %H:%M:%S")
             sent = int(kb.get("sent") or 0)
@@ -14228,13 +14232,13 @@ def kill_from_broker(state, cfg, nowdt, log=print):
             kb.pop("confirmed", None)
             kb.pop("zero_at", None)
             nowdt = nowdt or _now_et()
-            kb["last_order"] = {"client_order_id": f"qxKILL{nowdt:%Y%m%d%H%M%S}"}
+            kb["last_order"] = {"client_order_id": f"qxKILL{nowdt:%Y%m%d%H%M%S}", "side": side, "qty": n}
             save_state(state, log=log)
         rec = _send_kill_market_order(adapter, mode, side, n, nowdt, log=log)
         kb["sent"] = int(kb.get("sent") or 0) + (1 if rec.get("sent") else 0)
         kb["last_order"] = {k: rec.get(k) for k in ("side", "qty", "client_order_id", "ok", "reason")}
         if copy:
-            kb["last_order"]["refused"] = bool(rec.get("refused"))
+            kb["last_order"].update(refused=bool(rec.get("refused")), sent=bool(rec.get("sent")))
             live_copy.login_check(adapter, rec, log=log)
         row = {"ts_et": _now_et().strftime("%Y-%m-%d %H:%M:%S"), "leg": "KILL",
                "intent": "CLOSE", "side": side, "shares": n, "signal_id": rec["client_order_id"],

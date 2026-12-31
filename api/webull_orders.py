@@ -1523,6 +1523,7 @@ class OrderAdapter:
     """One instance per process is plenty -- it's stateless aside from the JSON file
     at cfg["state_path"] (loaded on construction, written after every mutating call)
     and a lazily-built, cached SDK client per mode."""
+    _sign_in = None                 # set in the real-money copy only
 
     def __init__(self, config=None, config_path=None, log=print):
         self.log = log
@@ -1530,8 +1531,10 @@ class OrderAdapter:
         self._state = _load_state(self._state_path())
         self._clients = {}          # mode -> TradeClient (lazy, only PAPER/LIVE)
         # the real-money copy only (api/live_copy.py); the paper program reads as before
-        self._read_positions = (_positions_strict if os.environ.get("EDGELOG_QQQ_ROLE") == "live_copy"
-                                else _positions_from_response)
+        self._read_positions, self._sign_ins = _positions_from_response, []
+        if os.environ.get("EDGELOG_QQQ_ROLE") == "live_copy":
+            from . import live_copy
+            self._read_positions, self._sign_in = _positions_strict, live_copy.sign_in
         self._account_id_cache = {}  # mode -> account_id
         self._last_order = None
         self._last_error = None
@@ -1750,7 +1753,8 @@ class OrderAdapter:
         if mode not in (MODE_PAPER, MODE_LIVE):
             return None
         if mode not in self._clients:
-            self._clients[mode] = self._build_client(mode)
+            build = lambda: self._build_client(mode)  # noqa: E731
+            self._clients[mode] = self._sign_in(build, self._sign_ins) if self._sign_in else build()
         return self._clients[mode]
 
     def _account_id(self, mode, client, purpose="stock"):
