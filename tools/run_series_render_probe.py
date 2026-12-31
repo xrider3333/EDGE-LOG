@@ -46,8 +46,8 @@ CASES
   othersize  the saved list has no stops and another size on every trade: the table stays
   standin    the table was made with a stand-in stop, the saved list has them all: Out of date
   twoparts   a table put together from two (sizing_sweep.settle): WF and LB draw, no ALL, no lockbox line
-  void       run 352 carries the VOID mark in its header (306 does not); the header reads the page's own void list
-  voidtear   the TEAR SHEET layout has its own header: run 369 carries the mark there too
+  void       the made-up run 99901, put on the page's void list by this test, carries the VOID mark in its header (306 does not)
+  voidtear   the TEAR SHEET layout has its own header: the made-up run 99902 carries the mark there too
 Every case: renderApp did not throw, no console.error, no uncaught error, the report did not fall to its
 "couldn't render" card.
 
@@ -167,8 +167,8 @@ for(var mk in MORE)(mk.indexOf('SZ')===0?SZS:SERS)[mk]=MORE[mk];
     ['othersize',{seed:'ok',ser:'SERZ',sz:'SZ',mode:'curve',size:'fixed'}],
     ['standin',{seed:'ok',ser:'SER',sz:'SZM',mode:'curve',size:'fixed'}],
     ['twoparts',{seed:'ok',ser:'SER',lb:'SER',sz:'SZPP',mode:'curve',size:'fixed',click:'[data-szc-st="lb"]'}],
-    ['void',   {seed:'ok',ser:'SER',sz:'SZ',mode:'curve',size:'fixed',rid:352}],
-    ['voidtear',{seed:'ok',ser:'SER', sz:'SZ', rid:369,pref:{repLayout:'tear'},wait:'[data-tearc="sz"] tbody tr'}],
+    ['void',   {seed:'ok',ser:'SER',sz:'SZ',mode:'curve',size:'fixed',rid:99901}],
+    ['voidtear',{seed:'ok',ser:'SER', sz:'SZ', rid:99902,pref:{repLayout:'tear'},wait:'[data-tearc="sz"] tbody tr'}],
     ['card',   {seed:'ok',ser:'SER', sz:'SZ', pref:{repLayout:'tear'},wait:'[data-tearc="sz"] tbody tr'}],
     ['cardno', {seed:'ok',ser:'SERO',sz:'SZM',pref:{repLayout:'tear'},wait:'[data-tearc="sz"] tbody tr'}],
     ['strip',  {seed:'ok',ser:'SER', sz:'SZ', size:'r1',pref:{repLayout:'tabs',repTab:'equity',distSecs:['wf']},wait:'[data-tearc="szx"] span'}],
@@ -243,8 +243,8 @@ def make_handler(root, alt_index):
             super().__init__(*a, directory=root, **kw)
 
         def do_GET(self):
-            if alt_index and (self.path == '/index.html' or self.path.startswith('/index.html?')):
-                data = open(alt_index, 'rb').read()
+            if self.path == '/index.html' or self.path.startswith('/index.html?'):
+                data = plant_void(open(alt_index or os.path.join(root, 'index.html'), encoding='utf-8').read()).encode('utf-8')
                 self.send_response(200)
                 self.send_header('Content-Type', 'text/html; charset=utf-8')
                 self.send_header('Content-Length', str(len(data)))
@@ -263,9 +263,17 @@ def _usd(v, sg=False):
     return ('-' if v < 0 else ('+' if sg and v > 0 else '')) + '$' + format(abs(round(v)), ',')
 
 
-# the runs of the page's void list (RUN_VOID): look-ahead (TTIBS close fills, ORB volume filter), #163, the seven TTM runs of 12-24,
-# (the five ENGU-Q runs of 12-27 were run again on 12-29 and are no longer void)
-VOID_RUNS = [161, 163, 164, 165, 167, 168, 169, 170, 174, 179, 181, 201, 205, 206, 207, 208, 209]
+# Two made-up runs are put on the page's void list (RUN_VOID) before the page is served: real runs leave that list when they are
+# run again (352 and 369 did on 2026-12-30), so no check here may depend on a real run being on it.
+VOID_HEAD = 'const RUN_VOID={\n'
+VOID_WHY = 'VOID - page test, a made-up reason: it sells before it buys. Ignore it on every ranking.'
+VOID_PLANT = ''.join("        %d:'%s',\n" % (i, VOID_WHY) for i in (99901, 99902))
+
+
+def plant_void(src):
+    """The page with the two made-up runs on its void list (unchanged when the list is not found: the void cases then fail)."""
+    src = src.replace('\r\n', '\n')
+    return src.replace(VOID_HEAD, VOID_HEAD + VOID_PLANT, 1)
 
 
 def check(data, ser, serw):
@@ -286,7 +294,7 @@ def check(data, ser, serw):
         need(nm, not r.get('uncaught'), 'uncaught: %s' % r.get('uncaught'))
         b = r.get('before') or {}
         need(nm, b.get('detail') and not b.get('cantRender'), 'report missing or fell to its couldnt-render card')
-        rid = {'void': '352', 'voidtear': '369'}.get(nm, '306')
+        rid = {'void': '99901', 'voidtear': '99902'}.get(nm, '306')
         need(nm, nm in ('card', 'cardno', 'voidtear') or (b.get('panel') and b.get('panelId') == rid), 'no WALK-FORWARD P&L panel for run %s in #res-detail' % rid)
         need(nm, b.get('voidId') == (rid if nm.startswith('void') else None), 'VOID mark on %s' % b.get('voidId'))
     fx = ser['sizing']['cols']['fixed']
@@ -396,8 +404,10 @@ def check(data, ser, serw):
     tips = [((C.get(nm) or {}).get('before') or {}).get('stripTip') or '' for nm in ('strip', 'stripno')]
     need('stripno', tips[1].startswith('WF: ' + says) and 'missing on' not in tips[0], 'header strip hover reads %r' % tips)
     for nm in ('void', 'voidtear'):
-        need(nm, 'impossible exits' in (((C.get(nm) or {}).get('before') or {}).get('voidTip') or ''), 'the VOID mark does not say why')
-    need('void', data.get('voidPage') == VOID_RUNS, 'void runs on the page %s' % data.get('voidPage'))
+        need(nm, (((C.get(nm) or {}).get('before') or {}).get('voidTip') or '') == VOID_WHY, 'the VOID mark does not say why')
+    vp = data.get('voidPage')                                           # which runs are void is not this test's business, that each says why is
+    need('void', vp is not None, 'the void list of the page was not found')
+    need('void', not [k for k, w in (vp or []) if not w.startswith("'VOID - ") or len(w) < 60], 'void runs without a reason: %s' % vp)
     return msgs
 
 
@@ -469,7 +479,7 @@ def run(alt_index=None, verbose=False):
         return INCONCLUSIVE
     src = open(alt_index or os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
     vp = re.search(r'const RUN_VOID=\{(.*?)\n      \};', src.replace('\r\n', '\n'), re.S)
-    data['voidPage'] = sorted(int(x) for x in re.findall(r'^        (\d+):', vp.group(1), re.M)) if vp else None
+    data['voidPage'] = re.findall(r"^        (\d+):(.*)$", vp.group(1), re.M) if vp else None
     if verbose:
         print(json.dumps(data, indent=1)[:6000])
     msgs = check(data, ser, serw)
