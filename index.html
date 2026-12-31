@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='102.35';
+const VERSION='102.36';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -3265,6 +3265,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_545_K12":{"cell":1,"grid":270,"how":"champion","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_555_K12":{"cell":1,"grid":27,"how":"champion","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+  {v:'102.60',date:'2026-12-31',notes:['LEDGER > NT8 PAPER / WEBULL PAPER strategy list: sorted by NAME, a family stands together with its best total first.','The TO column is gone. Only a line that is behind shows its last day beside the name.']},
   {v:'102.60',date:'2026-12-31',notes:['LEDGER > WEBULL PAPER: open positions show their entry delay under LAT, and trades closed today show theirs at once, not only the next day.']},
   {v:'102.60',date:'2026-12-31',notes:['LEDGER > REAL: the trade table takes the whole width when it does not fit beside the account list, so nothing has to be scrolled sideways.']},
   {v:'102.63',date:'2026-12-31',notes:['EXPLORE: #497 and #500 AV1 show their corrected whole period; the mark "whole period: old count" is gone.']},
@@ -6313,8 +6314,8 @@ function ledgerCalStep(days,mo,n){const ms=ledgerCalMonths(days);if(!ms.length)r
 // splice are gone; the rows are built from the same slot.
 const LEDGER_MORE_SETS={};
 // The paper ledgers' strategy lists: ONE list, whatever is switched on or off (owner 12-30, board 464; before, the rows switched off stood in a
-// second part). The reader sorts it by a click on a column's heading; the start is A-Z by name - family, then run number (#382.2 before #422.2) - and
-// the same family + run by P&L high to low. Retired stays its own fold at the bottom. Order only: what is counted, the rows, switches and money are
+// second part). The reader sorts it by a click on a column's heading; the start is the families A-Z and inside a
+// family the highest total first (board 469). Retired stays its own fold at the bottom. Order only: what is counted, the rows, switches and money are
 // unchanged. ledgerListHtml(groups, {sortOn:true}) sorts each group's rows ('~other' stays last) together with its g.xrows (html rows);
 // bkaPanelHtml sorts its own book rows the same way.
 function ledgerTxt(v){return String(v==null?'':v).replace(/<[^>]*>/g,'').replace(/&[a-z#0-9]+;/gi,' ').replace(/\s+/g,' ').trim().replace(/^[^A-Za-z0-9]+/,'');}
@@ -6324,6 +6325,10 @@ function ledgerRunKey(t){const m=/^(.*?#\s*\d+(?:\.\d+)*)/.exec(String(t||''));r
 function ledgerOrderCmp(a,b){const o={numeric:true,sensitivity:'base'},c=ledgerRunKey(a.nm).localeCompare(ledgerRunKey(b.nm),undefined,o);if(c)return c;
   const pa=a.pl==null?-Infinity:a.pl,pb=b.pl==null?-Infinity:b.pl;if(pa!==pb)return pb>pa?1:-1;
   return a.nm.localeCompare(b.nm,undefined,o);}
+// board 469 (owner 12-31 'when alphabetical need secondary to be by pnl'): NAME sorts the families A-Z (a second click Z-A); inside a family always the
+// highest exact total first, a row without a total last, equal totals by run number, then the settings
+function ledgerFamCmp(a,b,d){const f=t=>String(t||'').split('#')[0].trim(),c=f(a.nm).localeCompare(f(b.nm),undefined,{sensitivity:'base'});if(c)return d*c;
+  const x=a.v==null?-Infinity:a.v,y=b.v==null?-Infinity:b.v;return x===y?0:(y>x?1:-1);}
 // the chosen order of one list, kept in this browser: {k: 'nm' or a key figure, d: 1 up / -1 down}
 function ledgerSortGet(id){let m=null;try{m=/^([a-z]+):(-?1)$/.exec(localStorage.getItem('el_lg_sort_'+id)||'');}catch(e){}
   return (m&&(m[1]==='nm'||LEDGER_KP.some(d=>d[0]===m[1])))?{k:m[1],d:+m[2]}:{k:'nm',d:1};}
@@ -6336,9 +6341,9 @@ function ledgerSortNum(r,k,base){
 function ledgerGroupRowsHtml(g,o,row){const R=(g.rows||[]).filter(Boolean),X=(g.xrows||[]).filter(Boolean);
   if(!o.sortOn)return R.map(row).join('')+X.map(x=>x.html||'').join('');
   const tail=R.filter(r=>r.key==='~other'),S=o.srt||{k:'nm',d:1};
-  const it=R.filter(r=>r.key!=='~other').map((r,i)=>({h:()=>row(r),i:i,nm:ledgerTxt(r.name),pl:ledgerRowNum(r.value),v:S.k==='nm'?null:ledgerSortNum(r,S.k,S.base)}))
-    .concat(X.map((x,j)=>({h:()=>x.html||'',i:R.length+j,nm:x.nm||'',pl:x.pl,v:S.k==='tot'?x.pl:null})));
-  const cmp=S.k==='nm'?((a,b)=>S.d*ledgerOrderCmp(a,b)):((a,b)=>a.v==null||b.v==null?(a.v==null?1:0)-(b.v==null?1:0):S.d*(a.v-b.v));
+  const it=R.filter(r=>r.key!=='~other').map((r,i)=>({h:()=>row(r),i:i,nm:ledgerTxt(r.name),pl:ledgerRowNum(r.value),v:ledgerSortNum(r,S.k==='nm'?'tot':S.k,S.base)}))
+    .concat(X.map((x,j)=>({h:()=>x.html||'',i:R.length+j,nm:x.nm||'',pl:x.pl,v:(S.k==='tot'||S.k==='nm')?x.pl:null})));
+  const cmp=S.k==='nm'?((a,b)=>ledgerFamCmp(a,b,S.d)):((a,b)=>a.v==null||b.v==null?(a.v==null?1:0)-(b.v==null?1:0):S.d*(a.v-b.v));
   return it.sort((a,b)=>cmp(a,b)||ledgerOrderCmp(a,b)||(a.i-b.i)).map(x=>x.h()).join('')+tail.map(row).join('');}
 document.addEventListener('click',ledgerSortTap);
 document.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')ledgerSortTap(e);});
@@ -6449,10 +6454,9 @@ const LEDGER_KP=[
   ['pf','PF','Profit factor','money won divided by money lost; needs '+LEDGER_KPI_MIN.trades+' trades and '+LEDGER_KPI_MIN.losses+' losing ones'],
   ['avg','AVG','Average trade','closed P&L divided by the number of trades; needs '+LEDGER_KPI_MIN.trades+' trades'],
   ['n','TRADES','Trades','closed trades in the chosen range'],
-  ['to','TO','Last day','the last day this line has data for: a day after it is not counted yet, so two lines compare only up to the earlier of the two days'],
   ['ago','DAYS','Days since last trade','calendar days since the last trade of the range closed'],
   ['lat','LAT','Order delay (median)','the middle value, in seconds, of all entry and exit delays: from the close of the signal bar to our order leaving. Only WEBULL PAPER sends orders']];
-const LEDGER_KP_DEF=['tot','to','ret','dd','lat'];
+const LEDGER_KP_DEF=['tot','ret','dd','lat'];
 const LEDGER_KP_NAME={p2:'NT8 PAPER',qb:'WEBULL PAPER'},LEDGER_KP_SHORT={p2:'NT8',qb:'WB'};
 function ledgerKpPrefs(){let o=null;try{o=JSON.parse(localStorage.getItem('el_lg_kp')||'null');}catch(e){}
   const all=LEDGER_KP.map(d=>d[0]),ok=a=>(Array.isArray(a)?a:[]).filter((k,i,b)=>all.indexOf(k)>=0&&b.indexOf(k)===i);
@@ -6487,6 +6491,11 @@ function ledgerKpBka(board,id,from,to){const L=bkaLegB(board,id);if(!L||!Array.i
   else L.d.forEach((d,i)=>{if(!(from&&d<from)&&!(to&&d>to))days.push({d:d,p:+L.p[i]||0,n:+((L.n||[])[i])||0});});
   const s=days.reduce((a,x)=>{a.net+=x.p;a.n+=x.n;return a;},{net:0,n:0}),net=Math.round(s.net*100)/100;
   return Object.assign(ledgerKpOfBka(id),{kind:'replay',end:L.data_end||null,days:days,tot:s.n?net:null,list:z?null:ledgerKpBkaPer(board,id,from,to,net)});}
+// board 465 (owner 12-31): no TO column; only a line that is behind says so, with its last day. Behind = its data end before the last finished session
+// (today is never asked of it: a line worked out once a day gets it in the evening). An ended line keeps its 'until', a retired one says nothing.
+function ledgerBehindTag(r){const e=String((r.kp&&r.kp.end)||'');if(!/^\d{4}-\d\d-\d\d$/.test(e)||r.kp.kind==='retired'||/until |data-qbretpill|retired/.test(String(r.tag||'')))return '';
+  let w='';try{w=qbPrevSessionDay(bkaTodayNY());}catch(x){}if(!w||e>=w)return '';
+  return ' <small class="lg-mw" data-lgbehind="'+e+'" title="behind: this line holds data to '+lgMDY(e)+', the last finished session is '+lgMDY(w)+'. The days after it are not counted yet">to '+e.slice(5).replace('-','/')+'</small>';}
 // the figures of one row
 function ledgerKpCalc(k,base){
   const days=k.days||(()=>{const m={};(k.list||[]).forEach(t=>{const x=m[t.d]||(m[t.d]={d:t.d,p:0,n:0});x.p+=t.p;x.n++;});return Object.keys(m).sort().map(d=>m[d]);})();
@@ -6504,7 +6513,6 @@ function ledgerKpCalc(k,base){
   o.pf=noT||noP||(n<M.trades?few(n,n===1?'trade':'trades',M.trades):(l<M.losses?few(l,l===1?'losing trade':'losing trades',M.losses):{v:gw/gl,t:(gw/gl).toFixed(2),f:ledgerMoneyFull(gw)+' won, '+ledgerMoneyFull(gl)+' lost'}));
   o.avg=noT||(n<M.trades?few(n,n===1?'trade':'trades',M.trades):(v=>({v:v,t:(Math.abs(v)>=100&&Math.abs(v)<1000)?((v<0?'-':'+')+'$'+Math.round(Math.abs(v))):elMoney(v,{signed:true,compactFrom:1000}),f:ledgerMoneyFull(v,true),c:ledgerCls(v)}))(net/n));
   o.n=noT||{v:n,t:String(n),f:n+' closed trades'};
-  o.to=/^\d{4}-\d\d-\d\d$/.test(String(k.end||''))?{v:+String(k.end).replace(/-/g,''),t:String(k.end).slice(5).replace('-','/'),f:'data to '+k.end}:no('last day not stored');
   o.lat=!k.lat?no('only calculated or in another ledger, no order times'):(()=>{const a=[],md=q=>{if(!q.length)return null;q=q.slice().sort((x,y)=>x-y);const h=q.length>>1;return q.length%2?q[h]:(q[h-1]+q[h])/2;},en=[],ex=[];
     k.lat.forEach(L=>{if(L.en.v!=null){en.push(L.en.v);a.push(L.en.v);}if(L.ex.v!=null){ex.push(L.ex.v);a.push(L.ex.v);}});const v=md(a);if(v==null)return no('no order times stored for the trades of this range');const w=(n,q)=>n+' '+(q.length?md(q).toFixed(1)+' s ('+q.length+')':'none');
     return {v:v,t:lgLatTxt(v)+'s',f:w('entries',en)+', '+w('exits',ex)+', of '+k.lat.length+' trades',c:v>1?'lg-down':''};})();
@@ -6619,7 +6627,7 @@ function ledgerListHtml(groups,o){
   if(o.moreSet)LEDGER_MORE_SETS[String(o.id||'lg')]=o.moreSet;
   const row=r=>(r.div?'<div class="lg-row lg-row-div'+(r.off?' off':'')+'" data-lgbkarow="'+esc(r.key)+'"'+(r.title?' title="'+esc(r.title)+'"':'')+(r.more?' aria-expanded="'+!!r.more.open+'"':'')+'>'
       :'<button type="button" class="lg-row'+(r.sel?' sel':'')+(r.off?' off':'')+(r.wrap?' wrap':'')+'" data-lgrow="'+esc(r.key)+'"'+(r.title?' title="'+esc(r.title)+'"':'')+(r.sel?' aria-current="true"':'')+(r.more?' aria-expanded="'+!!r.more.open+'"':'')+'>')
-    +'<span style="min-width:0"><span class="lg-row-name" style="display:block">'+(r._prep?'<span class="lg-nm">':'')+(r.color?'<i style="background:'+r.color+'"></i>':'')+(r.nameColor?'<span class="lg-row-nm" style="color:'+r.nameColor+'">'+r.name+'</span>':r.name)+(r.venueDot||'')+(r.warnDot||'')+(r._prep?'</span>':'')+(r.tag?'<span class="lg-row-tag">'+r.tag+'</span>':'')+'</span>'
+    +'<span style="min-width:0"><span class="lg-row-name" style="display:block">'+(r._prep?'<span class="lg-nm">':'')+(r.color?'<i style="background:'+r.color+'"></i>':'')+(r.nameColor?'<span class="lg-row-nm" style="color:'+r.nameColor+'">'+r.name+'</span>':r.name)+(r.venueDot||'')+(r.warnDot||'')+(r._prep?'</span>':'')+(r.kp?ledgerBehindTag(r):'')+(r.tag?'<span class="lg-row-tag">'+r.tag+'</span>':'')+'</span>'
     +(r.sub?'<span class="lg-row-sub">'+r.sub+'</span>':'')+'</span>'
     +(v=>KC?ledgerKpCells(KC,r,v):v)('<span class="lg-row-val'+(r.cls?' '+r.cls:'')+'">'+(r.value==null?'':(KC?ledgerKpShort(r.value,r.kp?r.kp.tot:null):r.value))+(r.value3?'<small class="lg-row-v3">'+r.value3+'</small>':'')+(r.value2?'<small class="lg-row-v2">'+r.value2+'</small>':'')+'</span>')
     +(r.more?'<span class="lg-row-more" role="button" tabindex="0" data-lgrowmore="'+esc(r.key)+'" aria-expanded="'+!!r.more.open+'" aria-label="more about '+esc(String(r.name).replace(/<span class="qbx-lg-pill"[^>]*>[^<]*<\/span>/g,'').replace(/<[^>]*>/g,''))+'" title="'+(r.more.open?'less':'more')+'"><span class="lg-chev" aria-hidden="true">&#9662;</span></span>':(anyMore?'<span></span>':''))
