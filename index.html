@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='102.28';
+const VERSION='102.29';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -3260,6 +3260,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_545_K12":{"cell":1,"grid":270,"how":"champion","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_555_K12":{"cell":1,"grid":27,"how":"champion","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+  {v:'102.60',date:'2026-12-31',notes:['LEDGER > WEBULL PAPER: ORB #421 and NOISE #528 have their own row and switch (off until you switch them on). A calculated line without a row never counts in the total.']},
   {v:'102.60',date:'2026-12-31',notes:['LEDGER > REAL in smaller windows: the trade list starts right under the chart and calendar, no empty strip any more.']},
   {v:'102.60',date:'2026-12-31',notes:['LEDGER > NT8 PAPER / WEBULL PAPER: the time beside the strategy list turns orange after 100 minutes, not 65 (the free futures prices come about an hour late).']},
   {v:'102.41',date:'2026-12-31',notes:['EXPLORE: NOISE #382 and #398 AV1 show their repeats on today’s engine; the hover names the old lockbox and why it was too high. Book #472 says that it was built with the old setting of #398.']},
@@ -6539,7 +6540,7 @@ function ledgerKpSrc(board,range){
     const sk=Object.keys(SL);Object.keys(BOOKS_LEG_CLASS).forEach(id=>{const ex=bkaRealOf(id);if(ex){if(by[ex]&&by[ex].kind==='live')map[id]=ex;return;}
       const m=/^([A-Za-z]+?)(\d+)/.exec(id);if(!m)return;const pre=(m[1]+'_'+m[2]).toUpperCase(),c=sk.filter(k=>{const u=k.toUpperCase();return u===pre||u.indexOf(pre+'_')===0;});if(c.length)map[id]='sh:'+(c.find(k=>/_PLAIN$/i.test(k))||c[0]);});}
   const from=(cut&&first&&cut<first)?first:(cut||first||(board==='p2'?'2026-08-11':null));   // board 410: never before that ledger's first own trade
-  try{const seen={};bkaUniverse().forEach(id=>{id=String(id);if(seen[id]||(board==='p2'&&bkaIsX(id)))return;seen[id]=1;if(map[id]){by[map[id]].ids.push('bka:'+id);return;}
+  try{const seen={};bkaUniverse().concat(board==='p2'?[]:bkaQbExtra()).forEach(id=>{id=String(id);if(seen[id]||(board==='p2'&&bkaIsX(id)))return;seen[id]=1;if(map[id]){by[map[id]].ids.push('bka:'+id);return;}
     const L=bkaLegB(board==='p2'?'nt8':'qb',id,'one');if(!L||!Array.isArray(L.d))return;const days=[];L.d.forEach((d,i)=>{if(!(from&&d<from))days.push({d:d,p:+L.p[i]||0,n:+((L.n||[])[i])||0});});
     const n=days.reduce((a,x)=>a+x.n,0),net=r2(sum(days));rows.push(Object.assign(ledgerKpOfBka(id),{kind:'replay',end:L.data_end||null,days:days,tot:n?net:null,list:ledgerKpBkaPer(board==='p2'?'nt8':'qb',id,from,null,net,'one')}));});}catch(e){console.warn('key figures, replay rows:',e);}
   return {base:base,from:from,rows:rows};}
@@ -12851,11 +12852,16 @@ function bkaInBookOn(id){const B=window._bookLegs;if(!B||!B.books)return false;c
   try{return bkaPanelBooks(B).chips.some(c=>{const L=(B.books[c.key].legs||[]).map(l=>String((l&&l.id)||'')).filter(k=>{const a=bkaLeg(k);return k&&!bkaRealOf(k)&&!fw(k)&&!(a&&(a.reason||(a.qqq&&a.qqq.reason)));});return L.indexOf(id)>=0&&L.every(k=>on.indexOf(k)>=0);});}catch(e){return false;}}
 function bkaWb(id,m){const X=window._bookAsifX;if(!X||!X.legs)return null;if(BKA_UNIT[id]&&m!=='one'&&(m==='book'||bkaInBookOn(String(id))))return null;if(window._bkaWbX!==X){window._bkaWbX=X;const M=window._bkaWbM={};Object.keys(X.legs).forEach(k=>{const o=X.legs[k]&&X.legs[k].instead_of;if(o)M[String(o)]=k;});}
   const k=window._bkaWbM[String(id)];return k?{id:k,leg:X.legs[k]}:null;}
-// WEBULL PAPER: these run with real paper orders, so their replay never stands beside the real line (MANAGER 12-30)
-const BKA_WB_REAL={NOISE382_keel:'NOISE',NOISE545_keel:'NOISE545',NOISE555_keel:'NOISE555'};
+// WEBULL PAPER: these run with real paper orders, so their replay never stands beside the real line (MANAGER 12-30; NOISE #304 12-31: its real orders ran until 23 September)
+const BKA_WB_REAL={NOISE304:'NOISE',NOISE382_keel:'NOISE',NOISE545_keel:'NOISE545',NOISE555_keel:'NOISE555'};
 function bkaRealOf(id){return ((BOOKS_LEG_CLASS[id]||{}).exec_leg)||(Object.prototype.hasOwnProperty.call(BKA_WB_REAL,id)?BKA_WB_REAL[id]:null);}
 function bkaTrId(id,qqq,m){const w=qqq?bkaWb(id,m):null;return w?w.id:String(id==null?'':id);}
 function bkaXIds(){const X=window._bookAsifX,A=(window._bookAsif&&window._bookAsif.legs)||{};return X&&X.legs?Array.from(new Set(Object.keys(X.legs).map(id=>String((X.legs[id]&&X.legs[id].instead_of)||id)))).filter(id=>!A[id]).sort():[];}
+// board 456 (12-31): a leg no saved book holds any more but that has a Webull line of its own (instead_of): a row on WEBULL PAPER only, never one with real orders there
+function bkaQbExtra(){const X=window._bookAsifX;if(!X||!X.legs)return [];const U=bkaUniverse();if(!U.length)return [];
+  return Array.from(new Set(Object.keys(X.legs).map(k=>X.legs[k]&&X.legs[k].instead_of).filter(Boolean).map(String))).filter(id=>U.indexOf(id)<0&&!bkaRealOf(id)&&bkaLeg(id)).sort();}
+// nothing counts on WEBULL PAPER that has no row in its list (12-31); the remembered switches stay as they are
+function bkaCounts(board,id){if(board!=='qb')return true;const U=bkaUniverse();return !U.length||U.indexOf(String(id))>=0||bkaQbExtra().indexOf(String(id))>=0;}
 function bkaIsX(id){return bkaXIds().indexOf(String(id))>=0;}
 function bkaLeg(id){const D=window._bookAsif,X=window._bookAsifX;return (D&&D.legs&&D.legs[id])||(X&&X.legs&&X.legs[id])||(bkaWb(id,'one')||{}).leg||null;}
 // v91.91 ONE LABEL for a book leg: FAMILY #RUN.CFG raw. A book leg is a raw replay of a run's CHAMPION (meta/book_asif params_from
@@ -13243,10 +13249,10 @@ function lgvBoardOf(board){return board==='nt8'?'p2':board;}
 function lgvApplied(b){if(b==='qb'||b==='p2')return true;   // board 183 (owner 11-25): no view switch on the paper ledgers - a switched-on leg is always applied
   return lgvView(b)==='whatif';}
 // the as-if legs switched on AND applied (the view is WHAT-IF); bkaOn = the remembered set the switches draw
-function bkaOnA(board){return lgvApplied(lgvBoardOf(board))?bkaOn(board):[];}
+function bkaOnA(board){return lgvApplied(lgvBoardOf(board))?bkaOn(board).filter(id=>bkaCounts(board,id)):[];}
 // how many shadows a board remembers (as-if legs that are not live here, plus Webull's box shadow switches)
 function lgvMemCount(b){const board=b==='p2'?'nt8':b,C=b==='p2'?window._p2BkaCtx:window._qbBkaCtx;
-  let n=bkaOn(board).filter(id=>!(C&&C.live&&C.live(id))&&!(C&&C.fwd&&C.fwd(id))).length;
+  let n=bkaOn(board).filter(id=>bkaCounts(board,id)&&!(C&&C.live&&C.live(id))&&!(C&&C.fwd&&C.fwd(id))).length;
   if(b==='qb'){let q=window._qbShOn;if(!Array.isArray(q)){try{q=JSON.parse(localStorage.getItem('el_qb_sh_on')||'[]');}catch(e){q=[];}}n+=Array.isArray(q)?q.length:0;}
   return n;}
 function lgvAfterToggle(b,on){if(on)_lgvLsSet('el_lgv_view_'+b,'whatif');else if(lgvView(b)==='whatif'&&!lgvMemCount(b))_lgvLsSet('el_lgv_view_'+b,'live');}
@@ -13317,7 +13323,7 @@ function lgvScaleShadows(shadows,liveByDay,o){o=o||{};liveByDay=liveByDay||{};
 // the switched-on SHADOW legs of a board as day maps in [from, to]: the Books panel as-if legs (skip(id) = live here, or drawn as a forward
 // leg) plus `extra` (Webull: the box's own shadow legs switched on, already {id, name, style, days}); each keeps its v91.79 colour
 function lgvShadowLegs(board,from,to,skip,extra){const out=[],seen={};
-  bkaOn(board).forEach(id=>{if(seen[id]||(skip&&skip(id)))return;seen[id]=1;const L=bkaLegB(board,id);if(!L||!Array.isArray(L.d))return;
+  bkaOn(board).forEach(id=>{if(seen[id]||(skip&&skip(id))||!bkaCounts(board,id))return;seen[id]=1;const L=bkaLegB(board,id);if(!L||!Array.isArray(L.d))return;
     const sr=(board==='qb'&&L._q)?L._q.stop_risk_usd:L.stop_risk_usd;
     out.push({id:id,name:bkaLegLabel(id),style:bkaLineStyle(id),days:bkaDaysOf(L,from||null,to||null),stopRisk:(sr!=null&&isFinite(+sr)&&+sr>0)?+sr:null});});
   (extra||[]).forEach(x=>{if(x&&x.days&&Object.keys(x.days).length)out.push(x);});
@@ -13494,7 +13500,7 @@ function bkaPanelHtml(ctx){
   PB.chips.forEach(c=>{(B.books[c.key].legs||[]).forEach(l=>{const id=String((l&&l.id)||'');if(!id)return;(holders[id]=holders[id]||[]).push(c.label);if(!firstLeg[id]){firstLeg[id]=l;mainIds.push(id);}});});
   (PB.raw||[]).forEach(k=>{(B.books[k].legs||[]).forEach(l=>{const id=String((l&&l.id)||'');if(!id||firstLeg[id])return;firstLeg[id]=l;mainIds.push(id);});});
   PB.ml.forEach(k=>{(B.books[k].legs||[]).forEach(l=>{const id=String((l&&l.id)||'');if(!id||firstLeg[id])return;firstLeg[id]=l;mlIds.push(id);});});
-  if(board==='qb')bkaXIds().forEach(id=>{if(firstLeg[id])return;const L=bkaLeg(id)||{};firstLeg[id]={id:id,run:L.run,size:L.size,instrument:L.instrument};(/_(keel|gate|hybrid)$/i.test(id)?mlIds:mainIds).push(id);});
+  if(board==='qb')bkaXIds().concat(bkaQbExtra()).forEach(id=>{if(firstLeg[id])return;const L=bkaLeg(id)||{};firstLeg[id]={id:id,run:L.run,size:L.size,instrument:L.instrument};(/_(keel|gate|hybrid)$/i.test(id)?mlIds:mainIds).push(id);});
   const tagsOf=id=>(holders[id]||[]).map(x=>' <span class="bka-btag" data-bkabtag="'+esc(x)+'">'+esc(x)+'</span>').join('');
   // owner 11-23 ('move ml shadows above the books ... there should just be one shadow section'): the ML shadow rows left the panel; the
   // board draws them (ctx.part='ml': the same rows, switches, colours and $) at the end of its ONE SHADOW section, above this panel.
