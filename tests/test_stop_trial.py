@@ -373,3 +373,30 @@ def test_a_half_day_has_no_late_start(e, h, m, starts):
     e.at_wall(now)
     ST.step(e.state, e.cfg, now, log=e.log)
     assert len(e.fake.sent) == (1 if starts else 0)
+
+
+def test_the_copys_checks_raise_and_the_touched_stop_still_sells_once(e, monkeypatch):
+    """S7: the real-money copy's own checks stand before the stop step of the tick. Here they run in a
+    whole paper tick (only they see the copy's role) and raise: the held share is sold, once."""
+    import sys
+
+    from api import live_copy as lc
+    open_one(e)
+    mine, ran = ("block_entries", "watch_note"), []
+
+    def boom(name):
+        def f(*a, **k):
+            ran.append(name)
+            raise TypeError("odd record")
+        return f
+    monkeypatch.setattr(lc, "is_copy", lambda: sys._getframe(1).f_code.co_name in mine)
+    monkeypatch.setattr(lc, "_block_entries", boom("block_entries"))
+    monkeypatch.setattr(lc, "_watch_note", boom("watch_note"))
+    monkeypatch.setattr(lc, "_tell", lambda *a: None)
+    e.at_wall(at(DAY, 11, 1, 0))
+    assert touch(e, 699.89) == [ST.LEG]
+    e.fake.fill_px = 699.88
+    for sec in (0, 5, 10):
+        e.tick(at(DAY, 11, 1, sec))
+    assert set(ran) == set(mine)
+    assert e.sent() == [("BUY", 1), ("SELL", 1)] and e.fake.pos == 0
