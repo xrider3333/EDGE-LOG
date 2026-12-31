@@ -686,3 +686,19 @@ def test_slow_reads_stand_aside_while_an_order_may_be_due(env, monkeypatch):
     assert ran == []
     qe.tick(cfg=e.cfg, state=e.state, now=now, quiet=lambda: False, log=e.log)
     assert len(ran) == 4
+
+
+# -- board 460 (2026-12-31): the late-order note, proven on a whole made-up tick -------------------
+
+@pytest.mark.parametrize("hh,mm,ss,late", [(9, 50, 12, True), (9, 45, 1, False)])
+def test_an_orb_entry_sent_a_bar_late_reaches_the_phone(env, monkeypatch, hh, mm, ss, late):
+    """November's fault: ORB's 09:40 bar (closed 09:45:00) sent at 09:50:12, 312 s late."""
+    e = env
+    monkeypatch.setattr(qe, "_late_alerted", set())
+    e.price = e.fake.fill_px = 700.0
+    e.tick(at(DAY, hh, mm, ss), events=[orb_entry(DAY, 9, 40, "long", 700.0)])
+    assert e.sent() == [("BUY", 10)], "late or not, the order goes out"
+    notes = [p for p in e.pushes if p["title"].startswith("Late order: ORB")]
+    assert len(notes) == (1 if late else 0)
+    if late:
+        assert "312 s after its bar closed" in notes[0]["message"]
