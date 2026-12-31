@@ -42,7 +42,7 @@ $25 a day (closed trades and the open one), $40 a week and $60 in total (closed 
 
 **Entry sent again.** Only within 30 s of the end of its bar and only when it surely never reached Webull. No clear answer = never again. Then no entry and one note. Sales are not limited by this.
 
-**No prices (board 478, off until the owner says yes: `live.sell_blind_s` 60 = on, 0 or missing = off).** A held share and 60 s without one usable price, neither passed on nor from the copy's own request: it is sold at once, by the same path as a stop. If Webull answers but its last trade does not move, trading is halted: nothing is sent, one note. A restart starts the 60 s again. Off or in the rehearsal, `blind_sales.csv` says when it would have sold.
+**No prices (board 478, off until the owner says yes: `live.sell_blind_s` 60 = on, 0 or missing = off).** A held share and 60 s without one usable price, neither passed on nor from the copy's own request: it is sold at once, by the same path as a stop. If Webull answers but its last trade does not move, trading is halted: nothing is sent, one note; 60 s without any answer ends that and it sells. A restart starts the 60 s again. Off or in the rehearsal, `blind_sales.csv` says when it would have sold.
 
 **A buy confirmed late (S7, 31 December).** Webull took the buy, its answer was lost, and it confirms it later. The buy's row in `broker_orders.csv` becomes ok, so its trade counts for the loss limits. If the trade is already over by then, the share is sold at once by the usual way of every exit, after one look at the real account (sold by hand meanwhile = nothing is sent; account unreadable for 60 s = it sells anyway). One urgent note; until it is sold no new trade opens.
 

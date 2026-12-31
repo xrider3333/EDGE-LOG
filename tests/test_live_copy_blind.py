@@ -106,6 +106,18 @@ def test_halt_sends_nothing_and_a_late_but_moving_price_sells(b):
     assert b.run(20) < 20 and b.pos[0] == 0 and [o[1] for o in b.sent] == ["BUY", "SELL"]
 
 
+def test_a_halt_ends_when_webull_stops_answering(b):
+    b.pushed = False
+    last = b.clock()
+    b.reply = lambda: {"price": 600.0, "last_trade_time": last * 1000}
+    assert b.run(90) == 90 and rows(b) == ["halted, nothing sent"]
+
+    def silent():
+        raise TimeoutError("no answer")
+    b.reply = silent
+    assert 50 <= b.run(300) <= 70 and b.pos[0] == 0 and [o[1] for o in b.sent] == ["BUY", "SELL"]
+
+
 def test_a_restart_starts_the_minute_again(b):
     b.pushed = False
     b.run(50)

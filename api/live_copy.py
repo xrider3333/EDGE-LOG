@@ -991,7 +991,7 @@ def blind_sale(state, cfg, nowdt, adapter, log=print, clock=time.time):
     guards a trade: sell it, through the stop watch's own step (one seller, entry confirmed, no double).
     Only with live.sell_blind_s = BLIND_S; otherwise, and in the rehearsal, it is only written down, once a
     trade. The time starts new after a restart. Webull answers but its last trade does not move = trading is
-    halted: nothing can be sold, one note."""
+    halted: nothing can be sold, one note; BLIND_S without an answer ends that."""
     from . import qqq_exec as qe
     item = qe._STOP_WATCH.armed().get(LEG)
     lot = (state.get("legs") or {}).get(LEG)
@@ -1013,6 +1013,8 @@ def blind_sale(state, cfg, nowdt, adapter, log=print, clock=time.time):
     got = getattr(slow, "answered", None)
     if got and now - got[0] <= HALT_ANSWER_S:            # the market's own word: moves = trades go on
         m["halt"] = now - got[2] >= BLIND_S - 5
+    elif not got or now - got[0] >= BLIND_S:             # Webull is silent too: nobody says halt any more (S7)
+        m.pop("halt", None)
     mode = adapter.effective_mode()[0]
     real, on = mode == "LIVE", _on(cfg)
     held = abs(adapter._held_legs(adapter._state).get(LEG) or 0)
