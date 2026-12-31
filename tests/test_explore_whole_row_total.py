@@ -6,7 +6,7 @@ S = (pathlib.Path(__file__).resolve().parents[1] / "index.html").read_text(encod
 def test_total_is_the_figure_before_the_sum_of_parts():
     a = S.index("const _reSegVal=(rw,segOv)=>{")
     body = S[a:S.index("const _reSegMiss=", a)]
-    assert body.index("if(segs.length===3&&_reWrNoIs(rw))return +_reNum(rw,'tot');") < body.index("let t=0,got=0;")
+    assert body.index("if(segs.length===3&&(_reWrNoIs(rw)||(rw&&rw._mvFull&&_reNum(rw,'tot')!=null)))return +_reNum(rw,'tot');") < body.index("let t=0,got=0;")
 
 
 def test_only_all_three_make_the_row_whole():
