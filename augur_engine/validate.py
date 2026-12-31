@@ -746,7 +746,8 @@ def _one_method_per_run(fn):
     were asked. The second search may pick another winner, so that one is asked too. A winner that asks for RAW prices never
     starts a second round: that would put the jump back into the signals (board 414).
     Whatever does not come out even is saved in validate.price_method.note, never passed over:
-      "winner reads raw" / "winner refused" / "not settled" / "second round refused" (then the last finished result stands)."""
+      "winner reads raw" / "winner refused" / "not settled" / "second round refused" (then the last finished result stands) /
+      "two windows, two methods" (the search window reads other prices than the whole one, for the winner too)."""
     @_functools.wraps(fn)
     def run(*args, **kw):
         from . import rolls as _R
@@ -767,7 +768,10 @@ def _one_method_per_run(fn):
             if want == "refused":
                 note = "winner refused"
                 break
-            if want is None or have in (None, "refused") or want == have:
+            if want is None or have in (None, "refused"):
+                break
+            if want == have:
+                note = "two windows, two methods" if len(set(have)) > 1 else None
                 break
             if "raw" in want:
                 note = "winner reads raw"

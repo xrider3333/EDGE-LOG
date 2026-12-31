@@ -127,6 +127,13 @@ def test_a_winner_that_reads_raw_does_not_put_the_jump_back(tape, tmp_path):  # 
     assert seen == [{}] and out["validate"]["price_method"]["note"] == "winner reads raw" and "method_params" not in out
 
 
+def test_two_windows_with_two_methods_are_named(monkeypatch):
+    import augur_engine.validate as V
+    monkeypatch.setattr(V, "_price_methods", lambda *a: ["difference", "raw"])
+    run, seen = _fake(lambda asked: {"k": 1.0})
+    assert run("x.py", **MARKET)["validate"]["price_method"]["note"] == "two windows, two methods" and seen == [{}]
+
+
 def test_a_winner_the_guard_refuses_is_named(tape, tmp_path):  # noqa: F811
     p = _file(tmp_path, 0.0)
     s = open(p, encoding="utf-8").read()
