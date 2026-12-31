@@ -93,6 +93,7 @@ from . import nt_sync
 from . import ntfy_push
 from . import books_toggle
 from . import order_speed
+from . import live_copy
 from . import stop_trial
 from . import trade_id as _trade_id
 from . import webull_orders
@@ -1075,6 +1076,9 @@ def _notify(msg, title, log=print, priority=None):
     now owns delivery, so a caller must not retry it itself. Routine pushes (no priority,
     'default', 'low') stay one fire-and-forget try."""
     title = _account_title(title)
+    if live_copy.is_copy() and live_copy.mute(title, _broker_mode_now()):
+        log(f"[qqq-exec] REHEARSAL, not sent to the phone: {title}: {msg}")
+        return None
     topic = (os.environ.get("NTFY_TOPIC") or "").strip()
     if not topic:
         log(f"[qqq-exec] NTFY_TOPIC unset, push skipped: {title}: {msg}")
@@ -1093,6 +1097,14 @@ def _notify(msg, title, log=print, priority=None):
         log(f"[qqq-exec] ntfy push failed: {detail}")
         return False
     return True
+
+
+def _broker_mode_now():
+    """The order adapter's effective mode; unreadable reads as LIVE. Never raises."""
+    try:
+        return _get_broker_adapter().effective_mode()[0]
+    except Exception:
+        return webull_orders.MODE_LIVE
 
 
 def _account_title(title):
@@ -2038,6 +2050,8 @@ def _wait_next_tick(stop=None, now=None, fill_step=None, fill_hot=None):
         if wake is not None:
             # OWN-BAR (2026-11-21): the engine's 'rows committed' datagram ends the wait
             got = wake.wait(sec)
+            if got and not live_copy.is_copy():
+                live_copy.relay(EDGELOG_HOME).wake(got)
             if stop is not None and stop.is_set():
                 return True
             if got:
@@ -2065,6 +2079,8 @@ def _ownbar_active_cached():
     """ownbar.active() (flag + PAPER config), re-read at most every 60 s. Never raises."""
     try:
         from . import ownbar
+        if live_copy.is_copy():      # decides nothing itself: it only listens for the wake-up
+            return ownbar.enabled()
         if time.monotonic() - _OWNBAR_ACTIVE["at"] > 60.0:
             _OWNBAR_ACTIVE.update(at=time.monotonic(), on=bool(ownbar.active()[0]))
         return _OWNBAR_ACTIVE["on"]
@@ -2221,6 +2237,8 @@ def _webull_stream_factory():
     every test in this repo -- belt-and-suspenders alongside that fixture, never a
     substitute for it). Production always returns the real class. Lazy import so a
     broken/missing api.webull_stream can never break THIS module's own import."""
+    if live_copy.is_copy():
+        return live_copy.RelayStream
     from . import webull_stream
     return webull_stream.WebullBarStreamer
 
@@ -2270,7 +2288,7 @@ def _start_qqq_stream(cfg, log=print):
             try:
                 cls = _webull_stream_factory()
                 streamer = cls(symbols=[_QQQ_STREAM_SYMBOL], log=log)
-                streamer.on_print = _STOP_WATCH.on_print
+                live_copy.attach(streamer, _STOP_WATCH.on_print, EDGELOG_HOME)
                 streamer.start()
                 with _qqq_stream_lock:
                     stood_down = bool(_qqq_stream_state.get("stop_requested"))
@@ -7329,6 +7347,8 @@ def _stop_watch_legs(adapter, cfg, mode):
     if mode == webull_orders.MODE_LIVE and _live_cfg(cfg or {}).get("stop_watch") is True:
         named = webull_orders.live_legs(adapter.cfg)
         return tuple(leg for leg in STOP_WATCH_LEGS if leg in named)
+    if live_copy.rehearsing(mode) and _live_cfg(cfg or {}).get("stop_watch") is True:
+        return (live_copy.LEG,)      # real-money copy without ARM_LIVE: written down, never sent
     return ()
 
 
@@ -7347,7 +7367,10 @@ def _stop_watch_arm(state, cfg, nowdt, active):
             for leg in _stop_watch_legs(adapter, cfg, mode):
                 if leg == RESTING_LEG and rests:
                     continue
-                items.append(order_speed.watch_item(leg, (state.get("legs") or {}).get(leg)))
+                lot = (state.get("legs") or {}).get(leg)
+                if live_copy.rehearsing(mode) and (lot or {}).get("rehearsed_stop"):
+                    continue
+                items.append(order_speed.watch_item(leg, lot))
         _STOP_WATCH.arm(items)
     except Exception:
         _STOP_WATCH.arm([])
@@ -7387,6 +7410,8 @@ def _stop_watch_step(state, cfg, nowdt, log=print):
             return
         if _past_flat_by(nowdt, cfg.get("session") or {}) or _market_closed_for_orders(nowdt):
             return
+        if live_copy.rehearsing(mode):
+            return live_copy.rehearse_stops(state, hits, OUT_DIR, nowdt, log=log)
         busy = {str((v or {}).get("leg") or "") for v in (state.get("_broker_resend") or {}).values()}
         due = []
         for h in hits:
@@ -10802,7 +10827,7 @@ def _maybe_emit_keel_closes(state, log=print):
     """Every tick: hand the queued closes (_queue_keel_close) to the KEEL inbox in close order --
     see the block above. Never raises."""
     q = state.get("_keel_closes")
-    if not q:
+    if not q or live_copy.is_copy():         # the sizing model learns from the paper record alone
         return
     try:
         by_base = _broker_orders_by_base(_all_broker_orders_from_csv())
@@ -18586,9 +18611,13 @@ def tick(*, fills_path=DEFAULT_FILLS, now=None, quote_fn=default_webull_quote,
         # DIP #424: the shared breaker never blocks DIP; DIP's own rail blocks only DIP
         dip_entries_blocked = bool(_dip_rail_blocking(state, today) or feed_stale
                                    or px_feed_stale or kill_present)
+        copy_block = live_copy.block_entries(state, cfg, nowdt, log=log)     # None in the paper program
+        entries_blocked = entries_blocked or bool(copy_block)
         if src_mode == "engine":
             _stop_watch_step(state, cfg, nowdt, log=log)
             events = _consume_engine_signals(state, cfg, nowdt, log=log)
+            if copy_block:
+                live_copy.entry_lost(state, events, copy_block, log=log)
             if events:
                 try:
                     # COMBINED ORDERS (2026-12-15): this pass's same-direction sends by
@@ -18728,7 +18757,7 @@ def tick(*, fills_path=DEFAULT_FILLS, now=None, quote_fn=default_webull_quote,
     # REPRICE MERGE (feature #48 half) + EOD PHONE SUMMARY (feature #55): both are
     # once-per-ET-day, time-gated jobs that must never block or crash a tick -- see
     # _maybe_run_reprice / _maybe_send_eod_summary for the schedule.
-    if not quiet():
+    if not quiet() and not live_copy.is_copy():
         _maybe_run_reprice(state, nowdt, log=log)
     # EOD SETTLE GAVE UP (finding 30): the engine's own record -> one board event
     if src_mode == "engine":
@@ -18764,6 +18793,8 @@ def run_once(uid=None, fills_path=DEFAULT_FILLS, db=None, log=print):
     real Webull paper order, exactly the "PC takes over the book" case this gate exists
     to close. Refused here, this never enters the host slot, never ticks, never mirrors
     to the broker."""
+    if _start_refused(log=log):
+        return None
     hosts_ok, hosts_reason = _serving_hosts_ok(_read_config_for_gate(log=log), log=log)
     if not hosts_ok:
         log(f"[qqq-exec] REFUSING --once: {hosts_reason} -- never entering the host slot, "
@@ -19079,6 +19110,16 @@ def _books_toggle_step(db, uid, state, log=print, now=None):
         return "error"
 
 
+def _start_refused(log=print):
+    """True when api/live_copy.py's start guard refuses this process (each reason logged): the paper
+    program with the order mode LIVE, or the real-money copy with any setting not its own."""
+    bad = live_copy.start_refusals(EDGELOG_HOME, OUT_DIR, lambda: load_config(log=log),
+                                   _lease_mode(_read_config_for_gate(log=log)))
+    for why in bad:
+        log(f"[qqq-exec] REFUSING to start: {why}")
+    return bool(bad)
+
+
 def qqq_exec_thread(db, uids, stop=None, log=print, on_tick=None):
     """Own thread, ticking every TICK_SEC -- never blocks the runner's main loop and
     never takes it down. Publishes to every allow-listed uid each tick that changed,
@@ -19107,6 +19148,10 @@ def qqq_exec_thread(db, uids, stop=None, log=print, on_tick=None):
     2026-09-26): load_config writes a default file when one is missing, a side effect
     this gate must never trigger just to decide whether this host may even touch the
     book."""
+    if _start_refused(log=log):
+        return
+    if live_copy.is_copy():
+        db = None                            # the copy publishes nothing: the page is the paper book's
     hosts_ok, hosts_reason = _serving_hosts_ok(_read_config_for_gate(log=log), log=log)
     if not hosts_ok:
         log(f"[qqq-exec] REFUSING to run the shadow book: {hosts_reason} -- never "
@@ -20534,6 +20579,8 @@ def serve(db, uids, log=print):
         log(f"[qqq-exec] REFUSING to serve: {hosts_reason} -- no lease read, no SERVING "
             "line")
         return
+    if _start_refused(log=log):
+        return
     alive, pid = serving_alive()
     if alive and pid != os.getpid():
         log(f"[qqq-exec] another standalone is already serving (pid {pid}) -- exiting")
@@ -20566,7 +20613,10 @@ def main():
         ap.print_help()
         return
     db = None
-    if a.uid:
+    if live_copy.is_copy() and not a.serve:
+        print("[qqq-exec] the real-money copy runs only with --serve")
+        return
+    if a.uid and not live_copy.is_copy():    # the copy publishes nothing
         try:
             import firebase_admin
             from firebase_admin import credentials, firestore

@@ -83,7 +83,7 @@ mkdir -p "${EDGELOG_HOME}/ohlc" "${EDGELOG_HOME}/qqq_exec" "${EDGELOG_HOME}/logs
 # it runs FIRST because `touch` on a root-owned file fails, and set -e would stop here. -h:
 # a symlink among the logs has the LINK chowned, never the file it points at.
 sudo chown -h "${RUN_USER}:${RUN_USER}" "${EDGELOG_HOME}"/logs/*.log 2>/dev/null || true
-for log in runner qqq_exec cloud_signal keel_state keel_intraday qqq_bars freshness live_parity; do
+for log in runner qqq_exec cloud_signal keel_state keel_intraday qqq_bars freshness live_parity qqq_live; do
   touch "${EDGELOG_HOME}/logs/${log}.log"
 done
 # LIVE KEEL (2026-10-12): the inbox edgelog-keel-append.path watches, the executor's tmp dir beside
@@ -152,7 +152,7 @@ fi
 # 6. systemd units ------------------------------------------------------------------
 echo "==> installing systemd units"
 UNIT_SRC="${REPO_DIR}/deploy/cloud"
-for unit in edgelog-runner.service edgelog-qqq-exec.service edgelog-cloud-signal.service edgelog-healthcheck.service edgelog-healthcheck.timer edgelog-keel-state.service edgelog-keel-state.timer edgelog-keel-state.path edgelog-keel-append.service edgelog-keel-append.path edgelog-keel-append.timer edgelog-freshness.service edgelog-freshness.timer edgelog-parity.service edgelog-parity.timer edgelog-uptime-ping.service edgelog-uptime-ping.timer; do
+for unit in edgelog-runner.service edgelog-qqq-exec.service edgelog-qqq-live.service edgelog-cloud-signal.service edgelog-healthcheck.service edgelog-healthcheck.timer edgelog-keel-state.service edgelog-keel-state.timer edgelog-keel-state.path edgelog-keel-append.service edgelog-keel-append.path edgelog-keel-append.timer edgelog-freshness.service edgelog-freshness.timer edgelog-parity.service edgelog-parity.timer edgelog-uptime-ping.service edgelog-uptime-ping.timer; do
   sed \
     -e "s#__EDGELOG_USER__#${RUN_USER}#g" \
     -e "s#__EDGELOG_REPO__#${REPO_DIR}#g" \

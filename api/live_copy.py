@@ -1,0 +1,496 @@
+"""REAL-MONEY COPY (board 460, 2026-12-31): the QQQ order program a second time, for ORB #314 AV1 with
+ONE share of real money, beside the paper program, which stays as it is.
+
+WHY A COPY. Real money through the paper program's own switch would turn its fast path off (own-bar
+decisions are PAPER only, api/ownbar.live_refusal) and end the paper record.
+
+THE SAME CODE, another process: EDGELOG_QQQ_ROLE=live_copy (deploy/cloud/edgelog-qqq-live.service).
+Everything it owns lies in <home>/qqq_live. It never publishes, never opens a live price connection
+and never writes a file of the paper program or the signal program.
+
+  PRICES AND WAKE-UP come from the paper program over two loopback ports: every QQQ trade, the
+  bid/ask at most every QUOTE_EVERY_S, and the signal program's "rows committed" datagram.
+  Freshness counts BOTH trades and quotes: trades alone pause longer than 5 s in half of all
+  5-minute bars (400 bars to 31 Dec: median longest pause 5.5 s, any message 0.4 s at most).
+
+  PRICES OLDER THAN OLD_S in the session: no new entry; a phone note once that lasts NOTE_AFTER_S
+  or has cost an entry. While a trade is open the copy then asks Webull for the price itself, about
+  once a second (SlowPrice), and feeds the same stop watch.
+
+  START GUARD (refusals): any folder of the paper program, any leg but ORB, any size but 1, any
+  order mode but LIVE = no start. The paper program in turn refuses the order mode LIVE.
+
+  REHEARSAL: order mode LIVE without the ARM_LIVE file is OFF -- every order is written down
+  (broker_orders.csv: bar_end_ts, send_ts) and none is sent. A touched stop goes to
+  rehearsal_stops.csv. Only this module's own phone notes ring then."""
+import json
+import math
+import os
+import socket
+import threading
+import time
+
+ROLE = "live_copy"
+DIR_NAME = "qqq_live"
+LEG = "ORB"
+SHARES = 1
+OWN_AREA = "QQQ real money"
+WAKE_PORT, PRICE_PORT = 47626, 47627
+OLD_S = 5.0
+NOTE_AFTER_S = 30.0
+QUOTE_EVERY_S = 0.25
+SLOW_EVERY_S = 1.0
+SLOW_TIMEOUT_S = 6.0
+SLOW_BACKOFF_S = 10.0
+STOP_COLS = ["ts_et", "trade_id", "side", "kind", "level", "print_px", "print_to_decision_s", "shares"]
+
+
+def is_copy():
+    return str(os.environ.get("EDGELOG_QQQ_ROLE") or "").strip().lower() == ROLE
+
+
+# -- start guard -------------------------------------------------------------------------------
+def _inside(path, folder):
+    try:
+        p, f = (os.path.normcase(os.path.realpath(str(x))) for x in (path, folder))
+        return p != f and os.path.commonpath([p, f]) == f
+    except (ValueError, TypeError, OSError):
+        return False
+
+
+def size_refusals(cfg):
+    """Why this executor config may not trade real money ([] = it may). Pure."""
+    bad = []
+    shares = cfg.get("shares") or {}
+    on = sorted(k for k, v in shares.items() if v and k != LEG)
+    if on:
+        bad.append(f"strategies other than {LEG} are on: {', '.join(on)}")
+    live = cfg.get("live") or {}
+    for name, got in (("shares", shares.get(LEG)),
+                      ("live.base_shares", (live.get("base_shares") or {}).get(LEG)),
+                      ("live.max_shares", (live.get("max_shares") or {}).get(LEG))):
+        if type(got) is not int or got != SHARES:
+            bad.append(f"{name} for {LEG} is {got!r}, not {SHARES}")
+    if str(cfg.get("signal_source") or "engine").lower() != "engine":
+        bad.append("signal_source is not engine")
+    if str(cfg.get("size_mode") or "fixed").lower() != "fixed":
+        bad.append("size_mode is not fixed")
+    return bad
+
+
+def refusals(home, out_dir, cfg, orders_cfg, orders_config_path, wake_port, lease_mode):
+    """Why the copy may not start ([] = it may). Pure apart from resolving paths."""
+    folder = os.path.join(str(home), DIR_NAME)
+    bad = []
+    if os.path.normcase(os.path.realpath(str(out_dir))) != os.path.normcase(os.path.realpath(folder)):
+        bad.append(f"its folder is {out_dir}, not {folder}")
+    for name, path in (("order settings", orders_config_path),
+                       ("order state", orders_cfg.get("state_path")),
+                       ("order kill file", orders_cfg.get("kill_file")),
+                       ("ARM_LIVE", orders_cfg.get("arm_live_file")),
+                       ("kill file", cfg.get("kill_file"))):
+        if not _inside(path, folder):
+            bad.append(f"{name} {path} is not inside {folder}")
+    if str(orders_cfg.get("mode") or "").upper() != "LIVE":
+        bad.append(f"the order mode is {orders_cfg.get('mode')!r}, not LIVE")
+    rails = orders_cfg.get("rails") or {}
+    for k in ("max_shares_per_leg", "max_total_position_shares"):
+        if type(rails.get(k)) is not int or rails.get(k) != SHARES:
+            bad.append(f"rails.{k} is {rails.get(k)!r}, not {SHARES}")
+    legs = rails.get("live_legs") or []
+    legs = {legs} if isinstance(legs, str) else {str(x) for x in legs}
+    if legs - {LEG}:
+        bad.append(f"live_legs names more than {LEG}: {', '.join(sorted(legs - {LEG}))}")
+    if int(wake_port) != WAKE_PORT:
+        bad.append(f"its wake port is {wake_port}, not {WAKE_PORT}")
+    if lease_mode != "local":
+        bad.append("lease_mode is not local")
+    return bad + size_refusals(cfg)
+
+
+def start_refusals(home, out_dir, load_cfg, lease_mode):
+    """The guard of BOTH programs, before anything else runs. Fails closed; never raises."""
+    try:
+        from . import ownbar, webull_orders
+        orders_cfg = webull_orders.load_config()
+        if not is_copy():
+            bad = []
+            if str(orders_cfg.get("mode") or "").upper() == "LIVE":
+                bad.append("the paper program never sends real orders: its order mode is LIVE")
+            if os.path.basename(os.path.normpath(str(out_dir))) == DIR_NAME:
+                bad.append(f"{out_dir} belongs to the real-money copy")
+            return bad
+        for path in (os.path.join(str(out_dir), "config.json"), webull_orders.DEFAULT_CONFIG_PATH):
+            if not os.path.exists(path):
+                return [f"{path} is missing"]
+        return refusals(home, out_dir, load_cfg(), orders_cfg, webull_orders.DEFAULT_CONFIG_PATH,
+                        ownbar.exec_port(), lease_mode)
+    except Exception as e:
+        return [f"the start guard could not read the settings ({type(e).__name__}: {e})"]
+
+
+# -- the paper program's side: pass prices and the wake-up on --------------------------------------
+class Relay:
+    """Sends to the copy's ports on this machine, never waits, never raises. Off while the copy's
+    folder has no config.json (looked at every 10 s at most)."""
+
+    def __init__(self, home, clock=time.time):
+        self._path = os.path.join(str(home), DIR_NAME, "config.json")
+        self._clock = clock
+        self._looked, self._on, self._quote_at, self._sock = 0.0, False, 0.0, None
+
+    def on(self):
+        now = self._clock()
+        if abs(now - self._looked) > 10.0:
+            self._looked, self._on = now, os.path.exists(self._path)
+        return self._on
+
+    def _send(self, port, data):
+        try:
+            if self._sock is None:
+                self._sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+                self._sock.setblocking(False)
+            self._sock.sendto(data, ("127.0.0.1", port))
+        except Exception:
+            pass
+
+    def price(self, price, epoch, bid, ask, quote_epoch):
+        if self.on():
+            self._send(PRICE_PORT, json.dumps({"p": price, "t": epoch, "b": bid, "a": ask,
+                                               "q": quote_epoch, "w": self._clock()}).encode())
+
+    def quote(self, bid, ask, quote_epoch):
+        if self.on() and abs(self._clock() - self._quote_at) >= QUOTE_EVERY_S:
+            self._quote_at = self._clock()
+            self._send(PRICE_PORT, json.dumps({"b": bid, "a": ask, "q": quote_epoch,
+                                               "w": self._clock()}).encode())
+
+    def wake(self, msg):
+        if msg != b"stop" and self.on():         # "stop" is the paper program's own
+            self._send(WAKE_PORT, msg)
+
+
+_RELAY = {"r": None}
+
+
+def relay(home):
+    if _RELAY["r"] is None:
+        _RELAY["r"] = Relay(home)
+    return _RELAY["r"]
+
+
+def attach(streamer, on_print, home):
+    """Hook a new price stream up: the stop watch first, then (paper program) the relay."""
+    if is_copy():
+        streamer.on_print = on_print
+        return
+    r = relay(home)
+
+    def both(price, epoch, bid=None, ask=None, quote_epoch=None):
+        try:
+            return on_print(price, epoch, bid, ask, quote_epoch)
+        finally:
+            r.price(price, epoch, bid, ask, quote_epoch)
+    streamer.on_print = both
+    streamer.on_quote = r.quote
+
+
+# -- the copy's side -----------------------------------------------------------------------------
+def _num(x):
+    try:
+        x = float(x)
+        return x if math.isfinite(x) and x > 0 else None
+    except (TypeError, ValueError):
+        return None
+
+
+class RelayStream:
+    """Stands where WebullBarStreamer stands in the paper program, fed by the relay."""
+
+    def __init__(self, symbols=None, log=print, clock=time.time, port=PRICE_PORT, slow=None):
+        self.log, self._clock, self._port = log, clock, port
+        self.on_print = None
+        self._lock = threading.Lock()
+        self._trade = self._quote = self._alive = None
+        self._stop = threading.Event()
+        self._sock = None
+        self.slow = slow
+
+    def start(self):
+        self._sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self._sock.bind(("127.0.0.1", self._port))
+        self._sock.settimeout(0.5)
+        threading.Thread(target=self._loop, name="live-copy-prices", daemon=True).start()
+        if self.slow is None:
+            self.slow = SlowPrice(self, log=self.log)
+        self.slow.start()
+
+    def stop(self):
+        self._stop.set()
+        if self.slow is not None:
+            self.slow.stop()
+        if self._sock is not None:
+            self._sock.close()
+
+    def _loop(self):
+        while not self._stop.is_set():
+            try:
+                data, _ = self._sock.recvfrom(1024)
+            except socket.timeout:
+                continue
+            except OSError:
+                if self._stop.is_set():
+                    return
+                time.sleep(0.2)
+                continue
+            try:
+                self.feed(data)
+            except Exception as e:
+                self.log(f"[live-copy] a price could not be read: {type(e).__name__}: {e}")
+
+    def feed(self, data):
+        m = json.loads(data)
+        now = self._clock()
+        sent = _num(m.get("w"))
+        if sent is None or abs(now - sent) > OLD_S:
+            return
+        bid, ask, q = _num(m.get("b")), _num(m.get("a")), _num(m.get("q"))
+        price, epoch = _num(m.get("p")), _num(m.get("t"))
+        with self._lock:
+            self._alive = sent
+            if bid is not None and ask is not None and q is not None:
+                self._quote = {"bid": bid, "ask": ask, "epoch": q}
+            if price is not None and epoch is not None:
+                self._trade = {"price": price, "epoch": epoch}
+        if price is not None and epoch is not None and self.on_print is not None:
+            self.on_print(price, epoch, bid, ask, q)
+
+    def age(self):
+        """Seconds since the paper program last passed anything on; None = never."""
+        with self._lock:
+            return None if self._alive is None else max(0.0, self._clock() - self._alive)
+
+    def is_fresh(self):
+        a = self.age()
+        return a is not None and a <= OLD_S and self._trade is not None
+
+    def _view(self, d):
+        return None if d is None else dict(d, age=max(0.0, self._clock() - d["epoch"]))
+
+    def last_trade(self):
+        with self._lock:
+            t = self._view(self._trade)
+        return None if t is None else dict(t, size=None)
+
+    def last_quote(self):
+        with self._lock:
+            return self._view(self._quote)
+
+    def health(self):
+        return {"fresh": self.is_fresh(), "connected": self.age() is not None,
+                "last_message_age": self.age()}
+
+
+def _bounded(fn, timeout):
+    """fn() on a thread of its own, at most `timeout` seconds (this SDK's own limits are not
+    reliable). A call that hangs is left behind and raises TimeoutError here."""
+    box, done = {}, threading.Event()
+
+    def run():
+        try:
+            box["v"] = fn()
+        except Exception as e:
+            box["e"] = e
+        done.set()
+    threading.Thread(target=run, name="live-copy-ask", daemon=True).start()
+    if not done.wait(timeout):
+        raise TimeoutError(f"no answer within {timeout:g} s")
+    if "e" in box:
+        raise box["e"]
+    return box["v"]
+
+
+def _snapshot_client():
+    """-> ask(): one QQQ snapshot as a dict, with the key and the sign-in file the signal
+    program's price requests use (the same set-up as cloud_signal's bar request)."""
+    from . import qqq_exec as qe
+    import logging
+    with open(qe.WEBULL_KEYS, encoding="utf-8") as f:
+        keys = json.load(f)
+    from webull.core.client import ApiClient
+    from webull.core.http.initializer.client_initializer import ClientInitializer
+    from webull.data.common.category import Category
+    from webull.data.quotes.market_data import MarketData
+    api = ApiClient(keys["app_key"].strip(), keys["app_secret"].strip(),
+                    (keys.get("region") or "us").strip().lower(),
+                    token_check_duration_seconds=10, token_check_interval_seconds=3,
+                    connect_timeout=4, timeout=5)
+    api.set_token_dir(qe._WEBULL_TOKEN_DIR)
+    api._file_logger_set = True
+    logging.getLogger("webull.core").addHandler(logging.NullHandler())
+    ClientInitializer.initializer(api)
+    md = MarketData(api)
+
+    def ask():
+        r = md.get_snapshot(["QQQ"], Category.US_ETF)
+        body = r.json() if hasattr(r, "json") else r
+        return body[0] if isinstance(body, list) and body else body
+    return ask
+
+
+def read_snapshot(d):
+    """(price, epoch, bid, ask, quote_epoch) out of one snapshot; price None = not usable."""
+    def when(*names):
+        for n in names:
+            t = _num(d.get(n))
+            if t is not None:
+                return t / 1000.0 if t > 1e12 else t
+        return None
+    if not isinstance(d, dict):
+        return None, None, None, None, None
+    price = _num(d.get("price")) or _num(d.get("close")) or _num(d.get("last_price"))
+    return (price, when("last_trade_time", "trade_time"), _num(d.get("bid")), _num(d.get("ask")),
+            when("quote_time", "last_trade_time", "trade_time"))
+
+
+class SlowPrice:
+    """Asks Webull for the price about once a second, ONLY while a trade's level is watched and the
+    passed-on prices are old. Its prices go to the stop watch alone: they never allow an entry."""
+
+    def __init__(self, stream, log=print, clock=time.time, make=_snapshot_client, watched=None):
+        self.stream, self.log, self._clock, self._make = stream, log, clock, make
+        self._watched = watched or self._armed
+        self._ask, self._retry_at, self._stop = None, 0.0, threading.Event()
+        self.last_ok, self.asked, self.failed = None, 0, 0
+
+    @staticmethod
+    def _armed():
+        from . import qqq_exec as qe
+        return bool(qe._STOP_WATCH.armed())
+
+    def start(self):
+        threading.Thread(target=self._loop, name="live-copy-slow", daemon=True).start()
+
+    def stop(self):
+        self._stop.set()
+
+    def _loop(self):
+        while not self._stop.wait(SLOW_EVERY_S):
+            try:
+                self.step()
+            except Exception as e:
+                self.log(f"[live-copy] slow price step failed: {type(e).__name__}: {e}")
+
+    def step(self):
+        """One pass -> True when a usable price reached the stop watch."""
+        if self.stream.is_fresh() or not self._watched() or self._clock() < self._retry_at:
+            return False
+        try:
+            if self._ask is None:
+                self._ask = _bounded(self._make, SLOW_TIMEOUT_S * 3)
+                self.log("[live-copy] prices are old with a trade open -- asking Webull for the price")
+            self.asked += 1
+            price, epoch, bid, ask, q = read_snapshot(_bounded(self._ask, SLOW_TIMEOUT_S))
+        except Exception as e:
+            self.failed += 1
+            self._ask, self._retry_at = None, self._clock() + SLOW_BACKOFF_S
+            self.log(f"[live-copy] own price request failed, next one in {SLOW_BACKOFF_S:g} s: "
+                     f"{type(e).__name__}: {str(e)[:200]}")
+            return False
+        if price is None or epoch is None or abs(self._clock() - epoch) > OLD_S:
+            return False
+        self.last_ok = self._clock()
+        if self.stream.on_print is not None:
+            self.stream.on_print(price, epoch, bid, ask, q)
+        return True
+
+    def works(self):
+        return self.last_ok is not None and self._clock() - self.last_ok <= 2 * OLD_S
+
+
+# -- in the copy's tick ------------------------------------------------------------------------------
+_MEM = {"since": None, "open_since": None}
+
+
+def _in_session(nowdt):
+    from . import market_calendar
+    hm = nowdt.strftime("%H:%M")
+    return bool(market_calendar.is_session(nowdt)) and "09:30" <= hm < market_calendar.session_close_et(nowdt)
+
+
+def _tell(state, key, problem, priority, log):
+    from . import ntfy_push, qqq_exec as qe
+    try:
+        real = qe._get_broker_adapter(log=log).effective_mode()[0] == "LIVE"
+    except Exception:
+        real = True
+    qe._say(state, f"live_copy:{key}", f"{qe._phone_day(None)} {key}", ntfy_push.plain(
+        OWN_AREA, "CHECK NOW" if real else "rehearsal",
+        "the real-money share" if real else "not affected (rehearsal, no real order)", problem,
+        "ask Claude (PAPER-WB chat)", priority=priority if real else "default"), log=log)
+
+
+def block_entries(state, cfg, nowdt, log=print, clock=time.time):
+    """None, or why the copy opens nothing now. Called by every tick in the session."""
+    if not is_copy():
+        return None
+    from . import qqq_exec as qe
+    bad = size_refusals(cfg)
+    if bad:
+        _tell(state, "settings", f"its settings changed, no new trade: {bad[0]}", "high", log)
+        return bad[0]
+    if not _in_session(nowdt):
+        _MEM["since"] = None
+        return None
+    s = qe._qqq_stream_instance()
+    if s is not None and s.is_fresh():
+        if _MEM["since"] is not None and clock() - _MEM["since"] > OLD_S:
+            log(f"[live-copy] prices are back after {clock() - _MEM['since']:.0f} s")
+        _MEM["since"] = None
+        return None
+    if _MEM["since"] is None:
+        _MEM["since"] = clock()
+        log("[live-copy] prices passed on by the paper program are old -- no new entry")
+    if clock() - _MEM["since"] >= NOTE_AFTER_S:
+        held = bool((state.get("legs") or {}).get(LEG))
+        slow = getattr(s, "slow", None)
+        if held and not (slow is not None and slow.works()):
+            _tell(state, "held_blind", "it holds a trade and gets no prices at all, so its stop acts "
+                                       "only when the 5-minute bar closes", "urgent", log)
+        else:
+            _tell(state, "prices", "it gets no prices from the paper program and opens no new trade"
+                  + (", its stop runs on slower prices" if held else ""), "high", log)
+    return f"prices are older than {OLD_S:g} s"
+
+
+def entry_lost(state, events, why, log=print):
+    """An entry signal arrived while block_entries said no: say so once a day."""
+    if why and any(e.get("leg") == LEG and e.get("event") == "ENTRY" for e in events or []):
+        _tell(state, "entry", f"an {LEG} entry was not taken: {why}", "high", log)
+
+
+def rehearsing(mode):
+    return is_copy() and mode == "OFF"
+
+
+def rehearse_stops(state, hits, out_dir, nowdt, log=print, clock=time.time):
+    """REHEARSAL: write down the stop closes that real money would send now."""
+    from . import qqq_exec as qe
+    for h in hits:
+        lot = (state.get("legs") or {}).get(h["leg"])
+        if h["leg"] != LEG or not lot or lot.get("trade_id") != h["trade_id"] or lot.get("rehearsed_stop"):
+            continue
+        lot["rehearsed_stop"] = round(float(h["px"]), 2)
+        row = {"ts_et": nowdt.strftime("%Y-%m-%d %H:%M:%S"), "trade_id": h["trade_id"],
+               "side": lot.get("side"), "kind": h["kind"], "level": round(h["level"], 4),
+               "print_px": h["px"], "print_to_decision_s": round(clock() - h["at"], 3),
+               "shares": lot.get("shares_remaining")}
+        qe._append_csv(os.path.join(out_dir, "rehearsal_stops.csv"), STOP_COLS, row, 2000)
+        log(f"[live-copy] REHEARSAL: the {h['kind']} {h['level']:.2f} was touched at {h['px']:.2f}, a "
+            f"close would go out {row['print_to_decision_s']:.2f} s after the print; nothing sent")
+
+
+def mute(title, mode):
+    """True for a phone note the copy only logs: in the rehearsal all but this module's own (the
+    paper program sends the same ones)."""
+    return is_copy() and mode == "OFF" and not str(title).startswith(OWN_AREA)

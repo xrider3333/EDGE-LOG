@@ -1,0 +1,360 @@
+"""Board 460: the real-money copy (api/live_copy.py). No network but loopback, no key, no order."""
+import json
+import os
+import socket
+import time
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+import pytest
+
+from api import live_copy as lc
+from api import order_speed
+from api import ownbar
+from api import qqq_exec as qe
+from api import webull_orders as WO
+
+NOOP = lambda *a, **k: None  # noqa: E731
+NY = ZoneInfo("America/New_York")
+NOW = datetime(2026, 11, 18, 10, 1, 0, tzinfo=NY)            # a Wednesday, in session
+T = NOW.timestamp()
+ENTRY = {"leg": "ORB", "event": "ENTRY"}
+
+
+@pytest.fixture
+def copy_env(monkeypatch):
+    monkeypatch.setenv("EDGELOG_QQQ_ROLE", "live_copy")
+    lc._MEM.update(since=None)
+    yield
+    lc._MEM.update(since=None)
+
+
+def _good(home):
+    d = os.path.join(str(home), "qqq_live")
+    os.makedirs(d, exist_ok=True)
+    cfg = {"shares": {"ORB": 1, "NOISE": 0, "DIP_RSI": 0}, "kill_file": os.path.join(d, "KILL"),
+           "live": {"base_shares": {"ORB": 1}, "max_shares": {"ORB": 1}}}
+    orders = {"mode": "LIVE", "state_path": os.path.join(d, "orders_state.json"),
+              "kill_file": os.path.join(d, "ORDERS_KILL"), "arm_live_file": os.path.join(d, "ARM_LIVE"),
+              "rails": {"max_shares_per_leg": 1, "max_total_position_shares": 1, "live_legs": []}}
+    return [str(home), d, cfg, orders, os.path.join(d, "orders_config.json"), lc.WAKE_PORT, "local"]
+
+
+def test_guard_accepts_only_its_own_settings(tmp_path):
+    a = _good(tmp_path)
+    assert lc.refusals(*a) == []
+    a[3]["rails"]["live_legs"] = ["ORB"]
+    assert lc.refusals(*a) == []
+
+
+def _set(path, value):
+    def go(a):
+        d = a[path[0]]
+        for k in path[1:-1]:
+            d = d[k]
+        if len(path) == 1:
+            a[path[0]] = value
+        else:
+            d[path[-1]] = value
+    return go
+
+
+@pytest.mark.parametrize("change", [
+    _set((2, "shares", "NOISE"), 10), _set((2, "shares", "ORB"), 2), _set((2, "shares", "ORB"), True),
+    _set((2, "shares", "ORB"), 1.0), _set((2, "live", "base_shares"), {}),
+    _set((2, "live", "max_shares"), {"ORB": 3}), _set((2, "size_mode"), "nt_notional"),
+    _set((2, "signal_source"), "ninjatrader"), _set((3, "mode"), "PAPER"), _set((3, "mode"), "OFF"),
+    _set((3, "rails", "max_shares_per_leg"), 60), _set((3, "rails", "max_total_position_shares"), 85),
+    _set((3, "rails", "live_legs"), ["ORB", "NOISE"]), _set((5,), 47616), _set((6,), "firestore")])
+def test_guard_refuses_every_other_setting(tmp_path, change):
+    a = _good(tmp_path)
+    change(a)
+    assert lc.refusals(*a)
+
+
+@pytest.mark.parametrize("which", ["state_path", "kill_file", "arm_live_file"])
+def test_guard_refuses_a_folder_of_the_paper_program(tmp_path, which):
+    a = _good(tmp_path)
+    a[3][which] = str(tmp_path / "webull_orders" / "x")
+    assert any("is not inside" in x for x in lc.refusals(*a))
+    b = _good(tmp_path)
+    b[1] = str(tmp_path / "qqq_exec")
+    assert lc.refusals(*b)
+    c = _good(tmp_path)
+    c[2]["kill_file"] = str(tmp_path / "qqq_live" / ".." / "qqq_exec" / "KILL")
+    assert lc.refusals(*c)
+
+
+def test_paper_program_refuses_real_orders(tmp_path, monkeypatch):
+    monkeypatch.delenv("EDGELOG_QQQ_ROLE", raising=False)
+    monkeypatch.setattr(WO, "load_config", lambda path=None: {"mode": "LIVE"})
+    lines = []
+    monkeypatch.setattr(qe, "_enter_host_slot", lambda **k: pytest.fail("started"))
+    qe.qqq_exec_thread(None, ["u"], log=lines.append)
+    assert any("never sends real orders" in x for x in lines)
+    monkeypatch.setattr(WO, "load_config", lambda path=None: {"mode": "PAPER"})
+    assert lc.start_refusals(str(tmp_path), str(tmp_path / "qqq_exec"), dict, "local") == []
+    assert lc.start_refusals(str(tmp_path), str(tmp_path / "qqq_live"), dict, "local")
+
+
+def test_copy_without_its_settings_files_does_not_start(tmp_path, copy_env, monkeypatch):
+    monkeypatch.setattr(WO, "DEFAULT_CONFIG_PATH", str(tmp_path / "qqq_live" / "orders_config.json"))
+    bad = lc.start_refusals(str(tmp_path), str(tmp_path / "qqq_live"), lambda: pytest.fail("read"), "local")
+    assert bad and "missing" in bad[0]
+
+
+# -- prices and wake-up ---------------------------------------------------------------------------
+def _port():
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.bind(("127.0.0.1", 0))
+    p = s.getsockname()[1]
+    s.close()
+    return p
+
+
+class _Slow:
+    start = stop = lambda self: None  # noqa: E731
+
+    def __init__(self, ok=False):
+        self.ok = ok
+
+    def works(self):
+        return self.ok
+
+
+def test_relay_over_the_real_ports(tmp_path, monkeypatch):
+    p, w = _port(), _port()
+    monkeypatch.setattr(lc, "PRICE_PORT", p)
+    monkeypatch.setattr(lc, "WAKE_PORT", w)
+    got = []
+    s = lc.RelayStream(["QQQ"], log=NOOP, port=p, slow=_Slow())
+    s.on_print = lambda *a: got.append(a)
+    s.start()
+    woken = ownbar.WakeSocket(w)
+    try:
+        now = time.time()
+        off = lc.Relay(str(tmp_path))
+        off.price(500.0, now, 499.99, 500.01, now)               # no copy installed: nothing sent
+        off.wake(b"ORB:1")
+        assert woken.wait(0.2) is None and s.age() is None and not s.is_fresh()
+        (tmp_path / "qqq_live").mkdir()
+        (tmp_path / "qqq_live" / "config.json").write_text("{}")
+        r = lc.Relay(str(tmp_path))
+        r.price(500.0, now, 499.99, 500.01, now)
+        r.wake(b"stop")
+        r.wake(b"ORB:1")
+        assert woken.wait(1.0) == b"ORB:1"                      # the paper program's own "stop" stays there
+        end = time.time() + 2
+        while not got and time.time() < end:
+            time.sleep(0.01)
+        assert got == [(500.0, now, 499.99, 500.01, now)]
+        assert s.is_fresh() and s.last_trade()["price"] == 500.0 and s.last_quote()["bid"] == 499.99
+    finally:
+        woken.close()
+        s.stop()
+
+
+def test_quotes_keep_the_prices_fresh_and_bad_messages_do_not():
+    clock = [1000.0]
+    s = lc.RelayStream(log=NOOP, clock=lambda: clock[0], slow=_Slow())
+    s.feed(json.dumps({"p": 500.0, "t": 1000.0, "w": 1000.0}))
+    clock[0] = 1006.0
+    assert not s.is_fresh()
+    s.feed(json.dumps({"p": 501.0, "t": 1000.0, "w": 1000.0}))   # a message that waited too long
+    assert not s.is_fresh() and s.last_trade()["price"] == 500.0
+    s.feed(json.dumps({"b": 500.0, "a": 500.02, "q": 1006.0, "w": 1006.0}))
+    assert s.is_fresh() and s.last_trade()["age"] == 6.0
+    s.feed(json.dumps({"p": float("nan"), "t": 1006.0, "w": 1006.0}))
+    assert s.last_trade()["price"] == 500.0
+
+
+def test_attach_feeds_the_stop_watch_first_and_survives_its_fault(tmp_path, monkeypatch):
+    monkeypatch.delenv("EDGELOG_QQQ_ROLE", raising=False)
+    seen = []
+    monkeypatch.setitem(lc._RELAY, "r", type("R", (), {
+        "price": lambda self, *a: seen.append("relay"), "quote": NOOP})())
+
+    class S:
+        pass
+    s = S()
+    lc.attach(s, lambda *a: seen.append("watch"), str(tmp_path))
+    s.on_print(500.0, 1.0)
+    assert seen == ["watch", "relay"]
+    lc.attach(s, lambda *a: 1 / 0, str(tmp_path))
+    with pytest.raises(ZeroDivisionError):
+        s.on_print(500.0, 1.0)
+    assert seen[-1] == "relay"
+
+
+# -- the copy's own slower price ----------------------------------------------------------------------
+def test_slow_price_closes_the_gap_only_when_needed():
+    clock, prints, asked = [T], [], []
+    watch = order_speed.StopWatch(clock=lambda: clock[0])
+    s = lc.RelayStream(log=NOOP, clock=lambda: clock[0], slow=_Slow())
+    s.on_print = lambda *a: prints.append(watch.on_print(*a))
+    snap = {"price": "497.90", "last_trade_time": T * 1000}
+
+    def ask():
+        asked.append(1)
+        return dict(snap, last_trade_time=clock[0] * 1000)
+    p = lc.SlowPrice(s, log=NOOP, clock=lambda: clock[0], make=lambda: ask,
+                     watched=lambda: bool(watch.armed()))
+    assert p.step() is False and not asked                       # nothing is watched
+    watch.arm([{"leg": "ORB", "trade_id": "t", "long": True, "stop": 498.0, "target": None,
+                "from_epoch": T - 60}])
+    s.feed(json.dumps({"p": 499.0, "t": T, "w": T}))
+    assert p.step() is False and not asked                       # the passed-on prices are fresh
+    clock[0] = T + 6
+    assert p.step() is True and prints[-1] == []                 # one print alone is no touch
+    clock[0] = T + 7
+    assert p.step() is True and prints[-1] == ["ORB"]
+    assert p.works() and not s.is_fresh()                        # it never allows an entry
+
+
+def test_slow_price_backs_off_after_a_failure_or_a_hang(monkeypatch):
+    monkeypatch.setattr(lc, "SLOW_TIMEOUT_S", 0.05)
+    clock, n = [T], []
+    s = lc.RelayStream(log=NOOP, clock=lambda: clock[0], slow=_Slow())
+
+    def hang():
+        n.append(1)
+        time.sleep(0.5)
+    p = lc.SlowPrice(s, log=NOOP, clock=lambda: clock[0], make=lambda: hang, watched=lambda: True)
+    assert p.step() is False and p.step() is False and len(n) == 1
+    clock[0] += lc.SLOW_BACKOFF_S + 1
+    p.step()
+    assert len(n) == 2
+
+
+def test_snapshot_fields():
+    assert lc.read_snapshot({"close": "500.1", "last_trade_time": 1.7e12, "bid": "500", "ask": "500.2",
+                             "quote_time": 1.7e12}) == (500.1, 1.7e9, 500.0, 500.2, 1.7e9)
+    assert lc.read_snapshot(None)[0] is None and lc.read_snapshot({"price": 0})[0] is None
+
+
+# -- in the tick -----------------------------------------------------------------------------------------
+OK = {"shares": {"ORB": 1}, "live": {"base_shares": {"ORB": 1}, "max_shares": {"ORB": 1}}}
+
+
+@pytest.fixture
+def told(monkeypatch):
+    out = []
+    monkeypatch.setattr(lc, "_tell", lambda state, key, problem, prio, log: out.append((key, prio)))
+    return out
+
+
+def _stream(monkeypatch, fresh, slow=False):
+    s = type("S", (), {"is_fresh": lambda self: fresh[0], "slow": _Slow(slow)})()
+    monkeypatch.setattr(qe, "_qqq_stream_instance", lambda: s)
+
+
+def test_old_prices_block_entries_and_tell_after_30_s(copy_env, monkeypatch, told):
+    fresh, clock = [True], [T]
+    _stream(monkeypatch, fresh)
+    ask = lambda st: lc.block_entries(st, OK, NOW, log=NOOP, clock=lambda: clock[0])  # noqa: E731
+    assert ask({}) is None
+    fresh[0] = False
+    assert "older than 5 s" in ask({}) and told == []
+    clock[0] += 31
+    assert ask({}) and told == [("prices", "high")]
+    assert ask({"legs": {"ORB": {}}}) and told[-1] == ("held_blind", "urgent")
+    lc.entry_lost({}, [ENTRY], "x", log=NOOP)
+    assert told[-1] == ("entry", "high")
+    fresh[0] = True
+    assert ask({}) is None and lc._MEM["since"] is None
+
+
+def test_changed_size_blocks_entries_and_the_paper_program_is_never_blocked(copy_env, monkeypatch, told):
+    _stream(monkeypatch, [True])
+    assert lc.block_entries({}, dict(OK, shares={"ORB": 2}), NOW, log=NOOP) and told
+    monkeypatch.delenv("EDGELOG_QQQ_ROLE")
+    assert lc.block_entries({}, dict(OK, shares={"ORB": 10}), NOW, log=NOOP) is None
+
+
+def test_no_block_before_the_open(copy_env, monkeypatch, told):
+    _stream(monkeypatch, [False])
+    assert lc.block_entries({}, OK, NOW.replace(hour=9, minute=27), log=NOOP) is None
+
+
+def _lot():
+    return {"leg": "ORB", "trade_id": "t1", "side": "long", "shares_remaining": 1, "entry_px": 500.0,
+            "entry_stop_px": 498.0, "entry_ref_time": NOW.replace(hour=9, minute=35, second=0).isoformat()}
+
+
+def test_rehearsal_writes_the_stop_down_once_and_sends_nothing(copy_env, tmp_path, monkeypatch):
+    watch = order_speed.StopWatch(clock=lambda: T)
+    monkeypatch.setattr(qe, "_STOP_WATCH", watch)
+    monkeypatch.setattr(qe, "OUT_DIR", str(tmp_path))
+    monkeypatch.setattr(qe, "_mirror_to_broker", lambda *a, **k: pytest.fail("an order in the rehearsal"))
+    cfg = {"live": {"stop_watch": True}, "session": {"flat_by": "15:59"}, "orb_resting": {"mode": "log_only"}}
+    state = {"legs": {"ORB": _lot()}}
+    qe._stop_watch_arm(state, cfg, NOW, True)
+    assert watch.on_print(497.98, T, 497.97, 497.99, T) == ["ORB"]
+    qe._stop_watch_step(state, cfg, NOW, log=NOOP)
+    assert (tmp_path / "rehearsal_stops.csv").read_text().count("t1") == 1
+    assert "broker_closed" not in state["legs"]["ORB"]
+    qe._stop_watch_arm(state, cfg, NOW, True)
+    assert watch.armed() == {}
+    monkeypatch.delenv("EDGELOG_QQQ_ROLE")
+    qe._stop_watch_arm({"legs": {"ORB": _lot()}}, cfg, NOW, True)
+    assert watch.armed() == {}                                   # OFF without the role: as before
+
+
+def test_rehearsal_order_is_written_with_its_times_and_not_sent(copy_env, monkeypatch, tmp_path):
+    monkeypatch.setattr(qe, "BROKER_ORDERS_CSV", str(tmp_path / "broker_orders.csv"))
+    qe._mirror_to_broker({}, leg="ORB", side="long", shares=1, shadow_px=500.0, intent="OPEN", ts="x",
+                         trade_id="ORB_1-20261118T143500Z-L", log=NOOP)
+    row = (tmp_path / "broker_orders.csv").read_text().splitlines()
+    d = dict(zip(row[0].split(","), row[1].split(",")))
+    assert d["mode"] == "OFF" and d["sent"] == "False" and float(d["send_ts"]) > 0
+
+
+def test_phone_in_the_rehearsal_only_its_own_notes(copy_env):
+    assert lc.mute("QQQ fill: ORB bought", "OFF") and not lc.mute("QQQ real money: rehearsal", "OFF")
+    assert not lc.mute("QQQ fill: ORB bought", "LIVE")
+
+
+def test_copy_listens_and_uses_the_relay(copy_env, monkeypatch):
+    monkeypatch.setenv("EDGELOG_OWNBAR_DECIDE", "1")
+    assert qe._ownbar_active_cached() is True
+
+
+def test_keel_never_learns_from_the_copy(copy_env, monkeypatch):
+    monkeypatch.setattr(qe, "_all_broker_orders_from_csv", lambda *a, **k: pytest.fail("read"))
+    qe._maybe_emit_keel_closes({"_keel_closes": [{"x": 1}]}, log=NOOP)
+
+
+# -- tools ----------------------------------------------------------------------------------------------
+def test_deploy_sees_the_copy(monkeypatch):
+    from tools import box_deploy as bd
+    files = {}
+    monkeypatch.setattr(bd, "_read_remote_json", lambda p: files.get(os.path.basename(p)))
+    assert bd._copy_check() == (False, [])
+    files.update({"config.json": {"x": 1}, "state.json": {"legs": {"ORB": _lot()}},
+                  "orders_state.LIVE.json": {"broker_sent_positions": {"ORB": {"symbol": "QQQ", "qty": 1}}}})
+    there, why = bd._copy_check()
+    assert there and why
+    files["state.json"], files["orders_state.LIVE.json"] = {"legs": {}}, {"broker_sent_positions": {}}
+    assert bd._copy_check() == (True, [])
+    files["orders_state.LIVE.json"] = None
+    assert bd._copy_check()[1]
+
+
+def test_monitor_tells_when_the_copy_stops():
+    from tools import webull_freshness as wf
+    snap = {"live_copy": {"epoch": T - 30, "armed": True, "held": ["ORB"]}}
+    assert wf.check_live_copy({}, NOW) is None
+    assert wf.check_live_copy(snap, NOW)[0]["ok"] is True
+    snap["live_copy"]["epoch"] = T - 300
+    v = wf.check_live_copy(snap, NOW)[0]
+    assert v["ok"] is False and v["severity"] == wf.URGENT and "REAL share" in v["plain"]["affects"]
+
+
+def test_unit_reads_its_own_folders_last():
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "deploy", "cloud", "edgelog-qqq-live.service"), encoding="utf-8") as f:
+        lines = [x.strip() for x in f]
+    env = [x for x in lines if x.startswith("EnvironmentFile=")]
+    assert env == ["EnvironmentFile=__EDGELOG_HOME__/edgelog.env",
+                   "EnvironmentFile=__EDGELOG_HOME__/qqq_live/live_copy.env"]
+    assert not [x for x in lines if x.startswith("Environment=")]

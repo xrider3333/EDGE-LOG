@@ -1,0 +1,35 @@
+# The real-money copy (board 460): ORB #314 AV1, 1 share
+
+A second process of the QQQ order program, beside the paper program. Code: `api/live_copy.py` (its top explains the rules), unit `edgelog-qqq-live.service`. Everything it owns lies in `~/edgelog/qqq_live`.
+
+## Files on the server (made by Claude after the owner's yes)
+`qqq_live/live_copy.env`: `deploy/cloud/live_copy.env.example` with the home folder filled in.
+
+`qqq_live/config.json`
+```json
+{"shares": {"ORB": 1}, "legs_off": ["DIP", "NOISE", "NOISE555", "NOISE545", "ENGUQ"],
+ "live": {"base_shares": {"ORB": 1}, "max_shares": {"ORB": 1}, "stop_watch": true},
+ "session": {"flat_by": "15:59"}, "lease_mode": "local", "serving_hosts": ["edgelog"]}
+```
+`qqq_live/orders_config.json`
+```json
+{"mode": "LIVE", "rails": {"max_shares_per_leg": 1, "max_total_position_shares": 1, "live_legs": []}}
+```
+
+## Rehearsal
+No `ARM_LIVE` file: the order mode is OFF, nothing can be sent. Read after each session:
+- `broker_orders.csv`: `send_ts - bar_end_ts` = end of the bar to the sending (limit 1 s);
+- `rehearsal_stops.csv`: stop touches, print to decision;
+- the same entries, exits and prices as ORB in the paper program's own files.
+
+## Only the owner, and only for real money
+1. Money in the account. 2. `account.stock_last4` in `orders_config.json`. 3. `ORB` in `rails.live_legs`. 4. the empty file `qqq_live/ARM_LIVE`. 5. a restart of the copy while it is flat.
+`live.stop_watch` above does nothing in the rehearsal but write down; with step 4 it acts on real money, so it is part of the same yes.
+
+## Off switch
+Delete `qqq_live/ARM_LIVE`: no new trade, a held share is still sold. `qqq_live/KILL`: sell now. The paper program's own KILL file does not reach the copy.
+
+## Known limits
+- ORB must stay switched on in the paper program: the signal program decides only strategies that are on there.
+- If the paper program stops, the copy opens nothing. A held share keeps its stop through the copy's own price request, about once a second; that request (`get_snapshot`) has not been tried from the server yet.
+- If the copy or the server itself stops, nothing protects the share: no order rests at Webull. The copy restarts after 60 s; the monitor tells the phone, but it runs on the same server.

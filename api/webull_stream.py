@@ -771,6 +771,8 @@ class WebullBarStreamer:
         # STOP WATCH (board 203): on_print(price, event_epoch, bid, ask, quote_wall) for every
         # regular-session TRADE print, on the feed's own thread -- see api/order_speed.py
         self.on_print = None
+        # on_quote(bid, ask, quote_wall) for every quote -- see api/live_copy.py Relay
+        self.on_quote = None
         # board 203 CLOCK-CLOSE SHADOW (log only): print-gap histogram per 5m bar, and which
         # symbol label the pushes carry (proof needed before SPY/TQQQ join the subscription --
         # the decoders stamp every push as symbols[0] today).
@@ -807,6 +809,11 @@ class WebullBarStreamer:
             with self._lock:
                 self._last_quote = bq
                 self._last_quote_wall = self._clock()
+            if self.on_quote is not None:
+                try:
+                    self.on_quote(bq.bid, bq.ask, self._last_quote_wall)
+                except Exception as e:
+                    self.log(f"[webull-stream] quote hook failed: {type(e).__name__}: {e}")
             return
 
         update = None

@@ -544,6 +544,7 @@ LEG_WORDS = dict({"ENGUQ": "ENGU-Q", "NOISE555": "NOISE #555.1 keel", "NOISE545"
 UNIT_WORDS = {
     "edgelog-qqq-exec.service": ("The QQQ order program", True),
     "edgelog-cloud-signal.service": ("The QQQ signal program", True),
+    "edgelog-qqq-live.service": ("The real-money QQQ program", True),
     "edgelog-qqq-bars.service": ("The QQQ chart download", False),
     "edgelog-keel-state.service": ("The KEEL model rebuild", False),
     "edgelog-freshness.service": ("This monitor", False),
@@ -718,6 +719,7 @@ SUPPRESS_PHRASE = b"suppressing broker sends"
 SUPPRESS_WINDOW_SEC = 900.0
 SUPPRESS_MIN_HITS = 3
 EXEC_LOOP_SILENT_SEC = 600.0
+COPY_SILENT_SEC = 120.0                # the real-money copy (api/live_copy.py)
 DISK_PCT_MAX = 80.0
 LOG_MAX_BYTES = 100 * 1024 * 1024
 ENGINE_HB_STALE_SEC = 180.0          # 2x api/qqq_exec.py's ENGINE_HEARTBEAT_STALE_SEC
@@ -778,6 +780,7 @@ def default_paths(home=None):
         "exec_kill": os.path.join(exec_dir, "KILL"),
         "serving_lock": os.path.join(exec_dir, "SERVING.lock"),
         "serving_standby": os.path.join(exec_dir, "SERVING.lock.standby"),
+        "live_copy_dir": os.path.join(home, "qqq_live"),
         "exec_tick_crash": os.path.join(exec_dir, "tick_crash.json"),
         # FILL RECONCILE (B1-A): the executor's own records, read only after the close
         "exec_trades": os.path.join(exec_dir, "trades.csv"),
@@ -1367,6 +1370,13 @@ def collect(paths, run_cmd=None):
     snap["exec_state_mtime"] = mtime(paths["exec_state"])
     snap["serving_epoch"] = serving_lock_epoch(paths["serving_lock"])
     snap["standby_mtime"] = mtime(paths["serving_standby"])
+    copy_dir = paths.get("live_copy_dir")
+    if copy_dir and os.path.exists(os.path.join(copy_dir, "config.json")):
+        st, _err = read_json(os.path.join(copy_dir, "state.json"))
+        snap["live_copy"] = {
+            "epoch": serving_lock_epoch(os.path.join(copy_dir, "SERVING.lock")),
+            "armed": os.path.exists(os.path.join(copy_dir, "ARM_LIVE")),
+            "held": sorted((st or {}).get("legs") or {}) if isinstance(st, dict) else ["unreadable"]}
     if paths.get("exec_tick_crash"):
         crash, _err = read_json(paths["exec_tick_crash"])
         snap["tick_crash"] = crash if isinstance(crash, dict) else None
@@ -1653,6 +1663,25 @@ def check_exec(snap, now_et, mstate, ev):
                      affects="the QQQ book is not running"),
         quiet=tick_crash_open(snap, now_et, loop_age)))
     return out
+
+
+def check_live_copy(snap, now_et):
+    """The real-money copy, once installed: running in the session, and what it holds if not."""
+    c = snap.get("live_copy")
+    if not c:
+        return None
+    if not in_session(now_et):
+        return [_verdict("live_copy_loop", "live_copy", None, HIGH, "real-money copy")]
+    age = None if c.get("epoch") is None else max(0.0, now_et.timestamp() - c["epoch"])
+    dead = age is None or age > COPY_SILENT_SEC
+    real = bool(c.get("armed"))
+    held = c.get("held")
+    affects = ("a REAL share may be open with no stop, close it in the Webull app" if real and held
+               else "the real-money book is not running" if real else None)
+    return [_verdict("live_copy_loop", "live_copy", not dead, URGENT if real and held else HIGH,
+                     "the real-money copy is not running",
+                     f"no tick for {fmt_age(age)}; armed {real}, open legs {held or 'none'}",
+                     plain=_plain("The real-money QQQ program has stopped.", affects=affects))]
 
 
 def check_systemd(snap):
@@ -3268,6 +3297,7 @@ def evaluate(snap, now_et, mstate):
     checks = [
         ("exec", lambda: check_exec(snap, now_et, mstate, ev)),
         ("systemd", lambda: check_systemd(snap)),
+        ("live_copy", lambda: check_live_copy(snap, now_et)),
         ("disk", lambda: check_disk(snap)),
         ("evening", lambda: check_evening(snap, now_et, mstate)),
         ("session", lambda: check_session(snap, now_et, mstate, ev)),

@@ -148,6 +148,10 @@ REMOTE_REPO = f"{REMOTE_HOME}/EDGE-LOG"
 SERVICES = ["edgelog-qqq-exec", "edgelog-cloud-signal"]
 QQQ_LOG = f"{REMOTE_HOME}/logs/qqq_exec.log"
 CS_LOG = f"{REMOTE_HOME}/logs/cloud_signal.log"
+# the real-money copy (api/live_copy.py): runs from the same checkout, so it is checked flat and
+# restarted with the other two whenever it is installed
+COPY_UNIT = "edgelog-qqq-live"
+COPY_DIR = f"{REMOTE_HOME}/qqq_live"
 
 # -- protected deploy window (WEBULL_GO_LIVE.md 1.9) -----------------------------------
 PROTECTED_START = _dt.time(9, 25)
@@ -168,6 +172,9 @@ LOG_PATH = os.path.join(os.environ.get("EDGELOG_HOME") or r"C:\EdgeLog", "logs",
 _STATIC_BOOK_PATHS = [
     "api/qqq_exec.py",
     "api/webull_orders.py",
+    "api/live_copy.py",
+    "api/order_speed.py",
+    "api/stop_trial.py",
     "api/webull_stream.py",
     "api/webull_sync.py",
     "api/cloud_signal.py",
@@ -527,6 +534,27 @@ def _read_remote_json(path):
     return data if isinstance(data, dict) else None
 
 
+def _copy_check():
+    """The real-money copy on the box -> (installed, [reason it may not be restarted, ...])."""
+    if _read_remote_json(f"{COPY_DIR}/config.json") is None:
+        return False, []
+    state = _read_remote_json(f"{COPY_DIR}/state.json")
+    orders = _read_remote_json(f"{COPY_DIR}/orders_state.LIVE.json")
+    if state is None and orders is None:
+        r = _ssh(f"ls {COPY_DIR}/state.json {COPY_DIR}/orders_state.LIVE.json 2>/dev/null | wc -l")
+        if r.returncode == 0 and (r.stdout or "").strip() == "0":
+            return True, []                      # installed, never ran
+    flat, reasons, held = _book_check(state, orders, ())
+    if held:
+        reasons = reasons + ["it holds a trade overnight, which it never should"]
+    return True, [f"real-money copy: {x}" for x in reasons]
+
+
+def _copy_running():
+    r = _ssh(f"systemctl is-active {COPY_UNIT}")
+    return (r.stdout or "").strip() in ("active", "activating")
+
+
 def _remote_line_count(path):
     r = _ssh(f"wc -l < {shlex.quote(path)} 2>/dev/null")
     try:
@@ -816,6 +844,15 @@ def main(argv=None):
         for lot in held:
             print(f"  (held overnight and matching Webull, fine on its own: {_held_lot_words(lot)})")
         return 1
+    copy_there, copy_reasons = _copy_check()
+    if copy_reasons:
+        print("REFUSED: the real-money copy is not flat on the box:")
+        for r_ in copy_reasons:
+            print(f"  - {r_}")
+        return 1
+    if copy_there:
+        print("the real-money copy is installed and flat"
+              + (" -- it is restarted too." if _copy_running() else ", not running -- left alone."))
     if held:
         print(f"book is flat on the box except {len(held)} lot(s) held overnight on purpose, "
               f"each matching Webull -- ACCEPTED (they stay open through the restart):")
@@ -921,6 +958,16 @@ def main(argv=None):
         for r_ in reasons2:
             print(f"  - {r_}")
         return 1
+    copy_there, copy_reasons = _copy_check()
+    if copy_reasons:
+        _log(f"DEPLOY ABORTED real-money copy not flat reasons={copy_reasons}")
+        print("ABORTED: the real-money copy is not flat right before the restart -- "
+              "nothing was stopped or started:")
+        for r_ in copy_reasons:
+            print(f"  - {r_}")
+        return 1
+    if copy_there and COPY_UNIT not in SERVICES and _copy_running():
+        SERVICES.append(COPY_UNIT)
     now_et2 = _dt.datetime.now(_NY) if _NY else _dt.datetime.now()
     if _in_protected_window(now_et2) and not args.owner_waiver:
         _log(f"DEPLOY ABORTED entered-protected-window now={now_et2.isoformat()}")

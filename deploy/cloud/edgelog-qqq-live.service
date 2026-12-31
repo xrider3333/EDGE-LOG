@@ -1,0 +1,24 @@
+[Unit]
+Description=EDGE-LOG QQQ real-money copy: ORB, 1 share (api/live_copy.py)
+Documentation=https://github.com/xrider3333/EDGE-LOG/blob/main/deploy/cloud/README.md
+After=network-online.target edgelog-runner.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__EDGELOG_USER__
+WorkingDirectory=__EDGELOG_REPO__
+EnvironmentFile=__EDGELOG_HOME__/edgelog.env
+# the copy's OWN folders, read second so that they win over edgelog.env (systemd: Environment= lines
+# lose against any EnvironmentFile, the later file wins). Missing file = the unit does not start.
+EnvironmentFile=__EDGELOG_HOME__/qqq_live/live_copy.env
+ExecStart=__EDGELOG_VENV__/bin/python -u -m api.qqq_exec --serve --uid __EDGELOG_ALLOW_UID__ --cred serviceAccount.json
+Restart=always
+RestartSec=60
+StandardOutput=append:__EDGELOG_HOME__/logs/qqq_live.log
+StandardError=append:__EDGELOG_HOME__/logs/qqq_live.log
+Nice=0
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
