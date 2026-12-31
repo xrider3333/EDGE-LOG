@@ -44,7 +44,7 @@ def k(tmp_path, monkeypatch):
         return m
     c.order_v3.place_order.side_effect = place
     c.order_v3.get_order_detail.side_effect = lambda acct, coid, *a: type("R", (), {"json": lambda s: {"orders": [{"client_order_id": coid, "status": "FILLED", "filled_quantity": "1"}]}})()
-    lc._MEM.update(since=None, book_ok=True, unwatched=None, login=None, login_at=0, blind=None, close_only=None, result=None, late_exit=None, acct=None, acct_at=0.0, sale=False, sale_tries=[])
+    lc._MEM.update(since=None, book_ok=True, unwatched=None, login=None, login_at=0, blind=None, close_only=None, result=None, late_exit=None, acct=None, acct_at=0.0, sale=False, sale_tries=[], sighted=None)
     x.unread = False
     def account(*_a, **_k):
         if x.unread: raise TimeoutError("no answer")

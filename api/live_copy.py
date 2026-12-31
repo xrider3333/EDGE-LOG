@@ -68,6 +68,9 @@ AFTER_SEND_S, UNREAD_S = 10.0, 300.0         # the account is asked this long af
 BAR_S, LATE_S, LATE_TELL_S = 300.0, 30.0, 10.0    # an order later than LATE_S after the end of its bar
 LOGIN_EVERY_S = 600.0
 SALE_LOGIN_S = 60.0
+BLIND_S = 60                                 # live.sell_blind_s: this many seconds without a price = sell; 0 = off
+HALT_ANSWER_S = 30.0                         # Webull answered this lately, but its last trade does not move: a halt
+BLIND_COLS = ["ts_et", "trade_id", "side", "seconds_without_price", "last_price", "own_request", "what"]
 KILL_NOTE_AFTER = 2
 STOP_COLS = ["ts_et", "trade_id", "side", "kind", "level", "print_px", "print_to_decision_s", "shares"]
 
@@ -111,6 +114,8 @@ def size_refusals(cfg):
     for name in ("daily_loss_pct", "weekly_loss_pct"):      # a share of the balance would replace the dollars
         if isinstance(live.get(name), bool) or live.get(name) != 0:
             bad.append(f"live.{name} is {live.get(name)!r}, not 0")
+    if isinstance(live.get("sell_blind_s", 0), bool) or live.get("sell_blind_s", 0) not in (0, BLIND_S):
+        bad.append(f"live.sell_blind_s is {live.get('sell_blind_s')!r}, not 0 or {BLIND_S}")
     return bad
 
 
@@ -469,6 +474,7 @@ class SlowPrice:
         self._watched = watched or self._armed
         self._ask, self._retry_at, self._stop = None, 0.0, threading.Event()
         self.last_ok, self.asked, self.failed, self._proved = None, 0, 0, None
+        self.answered = None             # (when Webull last answered, time of its last trade, when that one moved)
         self._sign_ins = []              # its own count: prices never use up a sign-in of the orders
 
     def _client(self):
@@ -542,6 +548,10 @@ class SlowPrice:
             self.log(f"[live-copy] own price request failed, next one in {SLOW_BACKOFF_S:g} s: "
                      f"{type(e).__name__}: {str(e)[:200]}")
             return False
+        if epoch is not None:
+            now, old = self._clock(), self.answered
+            known = old is not None and now - old[0] <= HALT_ANSWER_S
+            self.answered = (now, epoch, epoch if not known else old[2] if old[1] == epoch else now)
         if price is None or epoch is None or abs(self._clock() - epoch) > PRINT_MAX_AGE_S:
             return False
         self.last_ok = self._clock()
@@ -556,7 +566,8 @@ class SlowPrice:
 # -- in the copy's tick ------------------------------------------------------------------------------
 _MEM = {"since": None, "book_ok": False, "book_at": 0.0, "unwatched": None, "login": None,
         "blind": None, "close_only": None, "result": None, "late_exit": None,
-        "acct": None, "acct_at": 0.0, "sale": False, "sale_tries": []}
+        "acct": None, "acct_at": 0.0, "sale": False, "sale_tries": [],
+        "sighted": None}
 
 
 def _in_session(nowdt):
@@ -865,7 +876,7 @@ def book_check(state, adapter, log=print, clock=time.time):
     return "the real account and the book differ"
 
 
-def _blind_note(state, log, clock):
+def _blind_note(state, cfg, log, clock):
     """The watched trade has had no trade price young enough for the stop watch for NOTE_AFTER_S,
     neither passed on nor asked for."""
     from . import qqq_exec as qe
@@ -879,8 +890,64 @@ def _blind_note(state, log, clock):
         _MEM["blind"] = clock()
     last = max(_MEM["blind"], (slow.last_ok or 0.0) if slow is not None else 0.0)
     if clock() - last >= NOTE_AFTER_S:
-        _tell(state, "held_blind", "it holds a trade and gets no trade prices, so its stop acts only "
-                                   "when the 5-minute bar closes", "urgent", log)
+        _tell(state, "held_blind", "it holds a trade and gets no trade prices, so " + (
+            f"it sells after {BLIND_S} s without one" if _on(cfg) else
+            "its stop acts only when the 5-minute bar closes"), "urgent", log)
+
+
+def blind_sale(state, cfg, nowdt, adapter, log=print, clock=time.time):
+    """Board 478. BLIND_S without one usable price, neither passed on nor asked for, while the stop watch
+    guards a trade: sell it, through the stop watch's own step (one seller, entry confirmed, no double).
+    Only with live.sell_blind_s = BLIND_S; otherwise, and in the rehearsal, it is only written down, once a
+    trade. The time starts new after a restart. Webull answers but its last trade does not move = trading is
+    halted: nothing can be sold, one note."""
+    from . import qqq_exec as qe
+    item = qe._STOP_WATCH.armed().get(LEG)
+    lot = (state.get("legs") or {}).get(LEG)
+    if not item or not lot or lot.get("trade_id") != item["trade_id"] or not _in_session(nowdt):
+        _MEM["sighted"] = None
+        return
+    s, now = qe._qqq_stream_instance(), clock()
+    slow = getattr(s, "slow", None)
+    m = _MEM.get("sighted")
+    if not m or m["trade_id"] != item["trade_id"]:
+        m = _MEM["sighted"] = {"trade_id": item["trade_id"], "at": now}
+    age = s.trade_age() if s is not None else None
+    seen = max(m["at"], now - age if age is not None else 0.0, getattr(slow, "last_ok", None) or 0.0)
+    if seen > m["at"]:
+        m.update(at=seen)
+        m.pop("halt", None)
+    if now - seen < BLIND_S:
+        return
+    got = getattr(slow, "answered", None)
+    if got and now - got[0] <= HALT_ANSWER_S:            # the market's own word: moves = trades go on
+        m["halt"] = now - got[2] >= BLIND_S - 5
+    mode = adapter.effective_mode()[0]
+    real, on = mode == "LIVE", _on(cfg)
+    held = abs(adapter._held_legs(adapter._state).get(LEG) or 0)
+    if real and (not held or lot.get("broker_closed") or adapter._unanswered_orders(adapter._state)
+                 or qe._send_inflight_future() is not None or kill_open(state.get("_kill_broker"))):
+        return
+    price, _src = any_price(lot)
+    what = "halted, nothing sent" if m.get("halt") else "sold" if real and on else "would have sold"
+    if lot.get("blind_noted") != what:
+        lot["blind_noted"] = what
+        qe._append_csv(os.path.join(qe.OUT_DIR, "blind_sales.csv"), BLIND_COLS, {
+            "ts_et": nowdt.strftime("%Y-%m-%d %H:%M:%S"), "trade_id": item["trade_id"], "side": lot.get("side"),
+            "seconds_without_price": round(now - seen, 1), "last_price": price,
+            "own_request": "answered" if got and now - got[0] <= HALT_ANSWER_S else "no answer", "what": what}, 2000)
+        log(f"[live-copy] no usable price for {now - seen:.0f} s: {what}")
+    if m.get("halt"):
+        if real:
+            _tell(state, "halted", "QQQ does not trade at the moment (a halt), so its share cannot be sold; "
+                                   "look in the Webull app", "urgent", log)
+        return
+    if real and on:
+        qe._STOP_WATCH.force(LEG, f"{BLIND_S} s without prices", price)
+
+
+def _on(cfg):
+    return (cfg.get("live") or {}).get("sell_blind_s") == BLIND_S
 
 
 def watch_note(state, cfg, nowdt, log=print, clock=time.time):
@@ -899,10 +966,14 @@ def watch_note(state, cfg, nowdt, log=print, clock=time.time):
 
 def _watch_note(state, cfg, nowdt, log, clock):
     from . import qqq_exec as qe
-    _blind_note(state, log, clock)
+    _blind_note(state, cfg, log, clock)
     adapter = qe._get_broker_adapter(log=log)
     _late_exit_note(state, adapter, log)
     account_watch(state, adapter, log, clock)
+    try:
+        blind_sale(state, cfg, nowdt, adapter, log, clock)
+    except Exception as e:                                # never in the way of the notes below
+        log(f"[live-copy] the check for missing prices failed: {type(e).__name__}: {e}")
     if _MEM.get("sale") and not adapter._held_legs(adapter._state):
         _MEM["sale"] = False
     if adapter.effective_mode()[0] != "LIVE":
