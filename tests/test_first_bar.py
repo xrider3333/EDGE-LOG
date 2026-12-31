@@ -108,3 +108,21 @@ def test_the_copy_opens_nothing_and_says_it_once(tmp_path, monkeypatch, hm, ring
     assert why.startswith(lc.FIRST_BAR) and told == ["first_bar"] * rings
     lc.entry_lost({}, [{"leg": "ORB", "event": "ENTRY"}], why, log=NOOP)
     assert told == ["first_bar"] * rings
+
+
+def test_a_fault_while_writing_never_stops_or_delays_the_fetch(tmp_path, monkeypatch):
+    d, calls = days(25), []
+    paths = cs._paths(str(tmp_path))
+    monkeypatch.setattr(cs, "_PROVISIONAL_GUARD_ON", False)
+    monkeypatch.setattr(cs, "_wall_epoch", lambda: NOW.timestamp())
+    monkeypatch.setattr(cs, "_fetch_webull", lambda tf, log=print: bars(d))
+
+    def locked(*a):
+        calls.append(a)
+        raise PermissionError("locked")
+    monkeypatch.setattr(fb.os, "replace", locked)
+    monkeypatch.setattr(cs.qp, "_replace_with_retry", lambda *a, **k: True)
+    lines = []
+    merged, source, ok = cs.fetch_and_merge("5m", paths, log=lines.append)
+    assert (source, ok, len(merged)) == ("webull", True, 75) and len(calls) == 1
+    assert any("not recorded" in s for s in lines) and fb.why_not(paths["ohlc_dir"], NOW)

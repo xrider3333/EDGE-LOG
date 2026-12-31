@@ -15,14 +15,19 @@ unreadable file, a bar changed since its mark = not known = no entry.
 START: `python -m api.first_bar --seed 2026-12-02 2026-12-31` (outside the session, once) marks
 days checked by hand against a second source; a bar whose prices have Yahoo's long decimals is
 never marked."""
+import datetime as _dt
 import json
 import os
+import time
+from zoneinfo import ZoneInfo
 
 FILE = "first_bar_source.json"
 BEFORE = 20                      # ORB_3_6's V-PACE look-back in sessions
 KEEP = BEFORE + 5
 TAIL = KEEP * 78 + 78
 GOOD = "webull"
+SLOW_S = 0.1
+NY = ZoneInfo("America/New_York")
 READY_AT = "09:37"               # the 09:30 bar closes 09:35 and is in the cache some seconds later
 
 
@@ -41,30 +46,33 @@ def read(ohlc_dir):
 
 def _firsts(frame):
     """[(date, 09:30 volume or None)] of `frame`'s last sessions, oldest first. None = that session
-    has no 09:30 bar."""
-    import pandas as pd
+    has no 09:30 bar. The cache holds regular hours only, so a session's UTC date is its own date.
+    Plain numbers, no pandas dates: this runs in the signal program at every fetch."""
     if frame is None or not len(frame):
         return []
-    f = frame.sort_values("time").tail(TAIL)
-    ts = pd.to_datetime(pd.to_numeric(f["time"]), unit="s", utc=True).dt.tz_convert("America/New_York")
-    out = {}
-    for day, hm, vol in zip(ts.dt.strftime("%Y-%m-%d"), ts.dt.strftime("%H:%M"), f["volume"]):
-        out.setdefault(day, None)
-        if hm == "09:30":
-            out[day] = float(vol)
-    return list(out.items())
+    bars = {}
+    for t, v in zip(frame["time"].to_numpy()[-TAIL:].tolist(), frame["volume"].to_numpy()[-TAIL:].tolist()):
+        bars[int(t)] = float(v)
+    out = []
+    for n in sorted({t // 86400 for t in bars}):
+        day = _dt.date(1970, 1, 1) + _dt.timedelta(days=n)
+        first = _dt.datetime(day.year, day.month, day.day, 9, 30, tzinfo=NY)
+        out.append((day.isoformat(), bars.get(int(first.timestamp()))))
+    return out
 
 
-def _write(ohlc_dir, rec, log):
-    from tools import qqq_paper as qp
+def _write(ohlc_dir, rec):
+    """One try, no wait: this runs in the signal program, and the next fetch writes it again."""
     tmp = path_in(ohlc_dir) + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(rec, f)
-    return qp._replace_with_retry(tmp, path_in(ohlc_dir), log=log, what="[cloud-signal] first bar source")
+    os.replace(tmp, path_in(ohlc_dir))
 
 
 def record(fresh, merged, source, ohlc_dir, log=print):
-    """After a good 5m cache write: `fresh` = the rows this fetch really brought in. Never raises."""
+    """After a good 5m cache write: `fresh` = the rows this fetch really brought in. Never raises,
+    never waits; the log says so when it took longer than SLOW_S."""
+    t0 = time.perf_counter()
     try:
         old = read(ohlc_dir)
         src, yahoo_day = dict(old.get("src") or {}), old.get("yahoo_day")
@@ -80,9 +88,12 @@ def record(fresh, merged, source, ohlc_dir, log=print):
             if d in rec["src"] and rec["src"][d][1] != v:
                 del rec["src"][d]
         if rec != old:
-            _write(ohlc_dir, rec, log)
+            _write(ohlc_dir, rec)
     except Exception as e:
         log(f"[cloud-signal] first bar source not recorded ({type(e).__name__}: {e})")
+    took = time.perf_counter() - t0
+    if took > SLOW_S:
+        log(f"[cloud-signal] first bar source took {took * 1000:.0f} ms")
 
 
 def why_not(ohlc_dir, nowdt):
@@ -124,7 +135,7 @@ def seed(ohlc_dir, first, last, log=print):
             done.append(d)
     days = [d for d, _v in now][-KEEP:]
     _write(ohlc_dir, {"sessions": days, "src": {d: src[d] for d in days if d in src},
-                      "yahoo_day": rec.get("yahoo_day")}, log)
+                      "yahoo_day": rec.get("yahoo_day")})
     log(f"marked {len(done)} day(s): {', '.join(done)}; not marked (Yahoo form): {sorted(long_form & set(days))}")
     return done
 
