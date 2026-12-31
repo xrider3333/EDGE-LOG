@@ -47,6 +47,7 @@ import datetime as dt
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 import traceback
@@ -944,7 +945,7 @@ def simulate(spec, date_to=None):
     except Exception as e:
         qb = {"reason": "QQQ conversion failed: %s: %s" % (type(e).__name__, str(e)[:200])}
     out = {"master": info.get("master"), "last_bar_usd": round(last_bar_usd, 2), "last_bar_n": last_bar_n,
-           "data_end": last_day, "qqq": qb}
+           "data_end": last_day, "qqq": qb, "last_bar_at": bar_end(st.get("index"), last, spec.get("timeframe"))}
     try:
         out["tr"] = mark_late(trade_rows(spec, st, pq), spec.get("late"))
     except Exception as e:                   # a reporting extra must never fail the series
@@ -964,6 +965,20 @@ def mark_late(rows, late):
         if r["et"][11:16] == late["at"] and r["et"][:10] <= late["to"]:
             r["late"] = 1
     return rows
+
+
+def bar_end(idx, i, timeframe):
+    """board 451: when bar i ENDED, New York time with offset ("2026-12-30T10:50:00-05:00"), or None when that is not known"""
+    import pandas as pd
+    m = re.fullmatch(r"(\d+)m", str(timeframe or ""))
+    if idx is None or i is None or not m:
+        return None
+    try:
+        t = pd.Timestamp(idx[i])
+        t = t.tz_localize("America/New_York") if t.tzinfo is None else t.tz_convert("America/New_York")
+        return (t + pd.Timedelta(minutes=int(m.group(1)))).isoformat(timespec="seconds")
+    except Exception:
+        return None
 
 
 def _ts(idx, i):
@@ -1126,6 +1141,8 @@ def build_leg(leg_id, book_leg, force=False, say=print):
     rec = {"id": leg_id, "name": book_leg.get("name") or leg_id, "run": book_leg.get("run") or "",
            "instrument": book_leg.get("instrument") or "", "size": book_leg.get("size") or "",
            "usd_per_year": book_leg.get("usd_per_year"), "src": "replay"}
+    if leg_id in INTRADAY:
+        rec["intraday"] = True
     try:
         spec = leg_spec(leg_id, book_leg)
     except Exception as e:
@@ -1172,6 +1189,8 @@ def build_leg(leg_id, book_leg, force=False, say=print):
         series["data_end"] = min(series["data_end"][:10], ext["end"])
     else:                       # a pinned side file with no newer one: the leg's data ends where that file ends
         series.update(side_end_fields(spec, series["data_end"]))
+    if info.get("last_bar_at") and series["data_end"][:10] == str(info.get("data_end"))[:10]:   # a panel that ends earlier: not known
+        series["last_bar_at"] = info["last_bar_at"]
     for k in ("sized", "gate", "tr", "tr_error"):
         if info.get(k):
             series[k] = info[k]
@@ -1309,6 +1328,11 @@ def _put_back(s, by_day, last_bar):
 # today's until it closes. Futures points and dollars never use the factor. The replay and its cache keep today's factor.
 ES_FACTORS = os.path.join(OUT_DIR, "es_factors.json")
 KEPT_FACTOR = {"TTMx3"}
+
+# board 451: the lines the half-hour rounds rebuild during the market day. The page takes "to HH:MM" from these; the others are built once
+# after the close (NIGHTFADE: once in the morning, its night ends 07:30 New York).
+INTRADAY = {"NOISE422", "NOISE382", "NOISE304", "NOISE398", "NOISE562", "NOISE561", "ORB546", "ORB421", "ORB234", "OPUS55a", "ENGUQ335",
+            "ENGUQ556"}
 
 
 def keep_es_factor(rec, saved, shown, today, slip):
