@@ -33,6 +33,8 @@ import time
 ROLE = "live_copy"
 DIR_NAME = "qqq_live"
 LEG = "ORB"
+TEST_LEG = "REALTEST"                        # api/real_test.py
+NOT_NAMED = f"{LEG} is not switched on for real money"
 SHARES = 1
 OWN_AREA = "QQQ real money"
 WAKE_PORT, PRICE_PORT = 47626, 47627
@@ -99,8 +101,8 @@ def refusals(home, out_dir, cfg, orders_cfg, orders_config_path, wake_port, leas
             bad.append(f"rails.{k} is {rails.get(k)!r}, not {SHARES}")
     legs = rails.get("live_legs") or []
     legs = {legs} if isinstance(legs, str) else {str(x) for x in legs}
-    if legs - {LEG}:
-        bad.append(f"live_legs names more than {LEG}: {', '.join(sorted(legs - {LEG}))}")
+    if legs not in (set(), {LEG}, {TEST_LEG}):
+        bad.append(f"live_legs must be empty, {LEG} alone or {TEST_LEG} alone, not {sorted(legs)}")
     if int(wake_port) != WAKE_PORT:
         bad.append(f"its wake port is {wake_port}, not {WAKE_PORT}")
     if lease_mode != "local":
@@ -419,15 +421,17 @@ def _in_session(nowdt):
 
 
 def _tell(state, key, problem, priority, log):
+    """One phone note a day per key. Priority "default" = good news, no action."""
     from . import ntfy_push, qqq_exec as qe
     try:
         real = qe._get_broker_adapter(log=log).effective_mode()[0] == "LIVE"
     except Exception:
         real = True
     qe._say(state, f"live_copy:{key}", f"{qe._phone_day(None)} {key}", ntfy_push.plain(
-        OWN_AREA, "CHECK NOW" if real else "rehearsal",
-        "the real-money share" if real else "not affected (rehearsal, no real order)", problem,
-        "ask Claude (PAPER-WB chat)", priority=priority if real else "default"), log=log)
+        OWN_AREA, "rehearsal" if not real else "OK" if priority == "default" else "CHECK NOW",
+        "not affected (rehearsal, no real order)" if not real
+        else None if priority == "default" else "the real-money share", problem,
+        "nothing" if priority == "default" else "ask Claude (PAPER-WB chat)", priority=priority if real else "default"), log=log)
 
 
 def block_entries(state, cfg, nowdt, log=print, clock=time.time):
@@ -439,6 +443,9 @@ def block_entries(state, cfg, nowdt, log=print, clock=time.time):
     if bad:
         _tell(state, "settings", f"its settings changed, no new trade: {bad[0]}", "high", log)
         return bad[0]
+    adapter = qe._get_broker_adapter(log=log)
+    if adapter.effective_mode()[0] == "LIVE" and LEG not in qe.webull_orders.live_legs(adapter.cfg):
+        return NOT_NAMED                     # the day of the 1-share test: no book trade either
     if not _in_session(nowdt):
         _MEM["since"] = None
         return None
@@ -465,7 +472,7 @@ def block_entries(state, cfg, nowdt, log=print, clock=time.time):
 
 def entry_lost(state, events, why, log=print):
     """An entry signal arrived while block_entries said no: say so once a day."""
-    if why and any(e.get("leg") == LEG and e.get("event") == "ENTRY" for e in events or []):
+    if why and why != NOT_NAMED and any(e.get("leg") == LEG and e.get("event") == "ENTRY" for e in events or []):
         _tell(state, "entry", f"an {LEG} entry was not taken: {why}", "high", log)
 
 

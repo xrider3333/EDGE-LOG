@@ -26,6 +26,9 @@ No `ARM_LIVE` file: the order mode is OFF, nothing can be sent. Read after each 
 1. Money in the account. 2. `account.stock_last4` in `orders_config.json`. 3. `ORB` in `rails.live_legs`. 4. the empty file `qqq_live/ARM_LIVE`. 5. a restart of the copy while it is flat.
 `live.stop_watch` above does nothing in the rehearsal but write down; with step 4 it acts on real money, so it is part of the same yes.
 
+## The real 1-share test (`api/real_test.py`), before ORB
+Same steps, but `rails.live_legs` is `["REALTEST"]`, and a file `qqq_live/REAL_TEST` with the day's date (2027-01-06), both made by the owner. Between 10:00 and 11:00 New York it buys 1 QQQ, sells it about a minute later and reads the account: 0 left. One try, never repeated. ORB opens nothing that day.
+
 ## Off switch
 Delete `qqq_live/ARM_LIVE`: no new trade, a held share is still sold. `qqq_live/KILL`: sell now. The paper program's own KILL file does not reach the copy.
 

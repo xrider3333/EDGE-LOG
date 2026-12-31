@@ -94,6 +94,7 @@ from . import ntfy_push
 from . import books_toggle
 from . import order_speed
 from . import live_copy
+from . import real_test
 from . import stop_trial
 from . import trade_id as _trade_id
 from . import webull_orders
@@ -18767,6 +18768,7 @@ def tick(*, fills_path=DEFAULT_FILLS, now=None, quote_fn=default_webull_quote,
     # start file. After every order of the strategies in this tick, before the watch is armed.
     if active:
         stop_trial.step(state, cfg, nowdt, kill=kill_present, quiet=quiet(), log=log)
+        real_test.step(state, cfg, nowdt, kill=kill_present, quiet=quiet(), log=log)
     _flush_fill_notes(state, log=log)      # DIP: any family fill notes still queued
     _maybe_send_fill_digest(state, nowdt, log=log)   # one 16:05 ET fill digest (#265)
     _note_flat_by(state, cfg, nowdt, today)

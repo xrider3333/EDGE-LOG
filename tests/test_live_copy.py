@@ -65,7 +65,7 @@ def _set(path, value):
     _set((2, "live", "max_shares"), {"ORB": 3}), _set((2, "size_mode"), "nt_notional"),
     _set((2, "signal_source"), "ninjatrader"), _set((3, "mode"), "PAPER"), _set((3, "mode"), "OFF"),
     _set((3, "rails", "max_shares_per_leg"), 60), _set((3, "rails", "max_total_position_shares"), 85),
-    _set((3, "rails", "live_legs"), ["ORB", "NOISE"]), _set((5,), 47616), _set((6,), "firestore")])
+    _set((3, "rails", "live_legs"), ["ORB", "NOISE"]), _set((3, "rails", "live_legs"), ["ORB", "REALTEST"]), _set((5,), 47616), _set((6,), "firestore")])
 def test_guard_refuses_every_other_setting(tmp_path, change):
     a = _good(tmp_path)
     change(a)
