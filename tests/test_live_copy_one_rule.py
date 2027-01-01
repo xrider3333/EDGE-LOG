@@ -308,3 +308,46 @@ def test_an_entry_that_never_came_and_never_rang_asks_nothing(start, side):
 def lc_out():
     from api import qqq_exec as qe
     return qe.OUT_DIR
+
+
+@SIDES
+@pytest.mark.parametrize("when", [-10, 25])
+@pytest.mark.parametrize("how", ["lost", "never_all", "two_of_his"])
+def test_his_own_sold_beside_our_exit_never_says_buy_back(start, side, when, how):
+    """F4: the account is empty (or one of his is left), only the old count makes it look short."""
+    w = start(side)
+    T.opened(w)
+    w.run(60)
+    T.by_hand(w, up(w) * (2 if how == "two_of_his" else 1))
+    w.run(150)
+    his = -up(w) * (1 if how == "lost" else 2)
+    if when < 0:
+        T.by_hand(w, his)
+        w.run(-when)
+    if how == "never_all":
+        w.answer(("never", 0))
+    else:
+        no_record(w, 10 ** 7)
+    w.leave()
+    if when > 0:
+        w.run(when)
+        T.by_hand(w, his)
+    w.run(400)
+    assert w.pos == 0 and not w.told("buy back") and not w.told("too many") and len(w.sent) == 2, w.notes
+    w.at(16, 10)
+    assert not w.told("should not be there") and not w.unanswered() and not w.books() and not w.state["_acct_base"]
+
+
+def test_what_the_account_shows_decides_the_words(start, monkeypatch):
+    w = start()
+    T.opened(w)
+    told = []
+    monkeypatch.setattr(lc, "_tell", lambda st, key, text, prio, log: told.append((key.split(":")[0], text)))
+    for at, raw, key, words in ((-1, 0, "all_gone", "do not buy or sell"), (-1, 1, "hand", "close QQQ by hand"),
+                                (-2, -1, "wrong_side", "short 1 QQQ, buy back 1 share"),
+                                (-1, -1, "wrong_side", "short 1 QQQ, buy back 1 share")):
+        told.clear()
+        lc._MEM["answers"].pop("hand", None)
+        assert lc._wrong_side(w.state, w.adapter, at, raw, Q, lambda: w.wall)
+        assert told[0][0] == key and words in told[0][1], told
+    assert not lc._wrong_side(w.state, w.adapter, 1, 2, Q, lambda: w.wall)

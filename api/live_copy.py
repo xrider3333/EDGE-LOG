@@ -1567,16 +1567,24 @@ def _last_open(adapter):
                key=lambda p: float(p.get("ts") or 0), default=None)
 
 
-def _wrong_side(state, adapter, at, log):
+def _wrong_side(state, adapter, at, raw, log, clock):
     """True when the account is on the other side of our last trade: two sales filled, or somebody sold by hand.
-    No order of any kind goes out then, the owner is told what to do (MANAGER, 31 December)."""
+    No order of any kind goes out then, the owner is told what to do (MANAGER, 31 December). `at` = without the owner's
+    own QQQ, `raw` = what the account really shows: he may have sold his own since, so only `raw` says what to do (F4)."""
     last = _last_open(adapter)
     if not at or not last or (at > 0) == (last.get("side") == "BUY"):
         return False
-    n = f"{abs(at):g}"
-    what = (f"the account is short {n} QQQ, buy back {n} share in the Webull app; {SHORT_LATE}" if at < 0 else
-            f"the account holds {n} QQQ too many, sell {n} share in the Webull app")
     _MEM["recheck"] = True
+    if not raw:
+        _tell(state, "all_gone", "the account holds no QQQ any more, its share is gone as well. Nothing to do by hand, do "
+              "not buy or sell. It sends nothing and opens nothing until this is cleared up after the close", "high", log)
+        return True
+    if (raw > 0) == (last.get("side") == "BUY"):
+        _by_hand(state, datetime.fromtimestamp(clock(), NY), raw, False, log)
+        return True
+    n = f"{abs(raw):g}"
+    what = (f"the account is short {n} QQQ, buy back {n} share in the Webull app; {SHORT_LATE}" if raw < 0 else
+            f"the account holds {n} QQQ too many, sell {n} share in the Webull app")
     _tell(state, "wrong_side", f"{what}. The program sends nothing and opens nothing until the account is at 0",
           "urgent", log)
     return True
@@ -1595,7 +1603,7 @@ def second_exit_watch(state, adapter, log=print, clock=_clock):
         return
     at = looks(state, adapter, clock, log, after=AGAIN_AFTER_S)
     if at is not None:
-        _wrong_side(state, adapter, at, log)
+        _wrong_side(state, adapter, at, at + _not_ours(state), log, clock)
 
 
 def _flat_wanted(state):
@@ -1664,7 +1672,8 @@ def closer(state, adapter, nowdt, log=print, clock=_clock, kill=None):
             and clock() - _last_send(state, adapter) < LOOK_LONG_S:
         return "looking"                                     # every order is final: the book is right, Webull lags
     mine = SHARES if kill is not None else _ours_at_most(state, adapter)
-    if not mine and state.get("_sold_ahead") and _wrong_side(state, adapter, at, log):
+    raw = at if kill is not None else at + _not_ours(state)  # KILL looks at all there is
+    if not mine and state.get("_sold_ahead") and _wrong_side(state, adapter, at, raw, log, clock):
         return "wrong side"                                  # both sales filled: that share is ours to report
     if not mine:                                             # ours is sold: what is left was bought by hand
         state["_acct_base"] = _not_ours(state) + at
@@ -1672,7 +1681,7 @@ def closer(state, adapter, nowdt, log=print, clock=_clock, kill=None):
         _tell(state, "not_ours", f"the real account holds {abs(at):g} QQQ that are not from its trade. It does not sell "
                                  "them and opens nothing while they are there", "high", log)
         return "flat"
-    if _wrong_side(state, adapter, at, log):
+    if _wrong_side(state, adapter, at, raw, log, clock):
         return "wrong side"                                  # no order of any kind, KILL included (MANAGER)
     side, n = ("SELL" if at > 0 else "BUY"), int(round(abs(at)))
     if kill is None:
