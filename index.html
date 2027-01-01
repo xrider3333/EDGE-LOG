@@ -2254,6 +2254,9 @@ button.lgc-kr:hover{color:var(--text)}
 .lg-uni .lg-tl-bar .hm-ghostbtn.hm-ghostbtn.hm-ghostbtn:not(td *):hover{color:var(--text);background:color-mix(in srgb,var(--text) 10%,transparent)}
 @media (max-width:740px){.lg-tl[data-lglist-frame] .lg-tl-bar .lg-tl-search.lg-tl-search{flex:1 1 150px;max-width:none}}
 @media (min-width:1500px){.lg-tl[data-lglist-frame] .lg-tl-bar.lg-tl-bar{gap:8px 14px}.lg-tl-bar .lg-tl-views.lg-tl-views{gap:8px 14px}.lg-tl[data-lglist-frame] .lg-tl-bar .lgc-g:not(.lgc-btn){gap:6px}.lg-tl[data-lglist-frame] .lg-tl-bar .lg-tl-search.lg-tl-search{flex-basis:150px}}
+.lg-sig{display:inline-flex;align-items:center;gap:2px;order:1}.lg-sig .lgc-lbl{margin-right:4px;font-size:9.5px;letter-spacing:.5px;color:var(--text4)}
+.lg-sig button{border:0;background:none;color:var(--text4);font:500 9.5px/20px var(--lg-sans,inherit);padding:0 8px;border-radius:10px;cursor:pointer}.lg-sig button.active{background:color-mix(in srgb,var(--text) 10%,transparent);color:var(--text)}
+@media (max-width:740px){.lg-sig button{line-height:28px;padding:0 11px;border-radius:14px}}
 /* SYNC TABS, in the list's header */
 .lg-list-hd .lg-syncsw{flex:none;align-self:center;width:auto}.lg-list-hd:has(.lg-syncsw)>.n{margin-left:auto}
 [data-theme="mono"]{--lgp-m:#a8a8a8;--lgp-i:#ededed;--lgp-t:#d2d2d2;--lgp-f:#8a8a8a;--lgp-b:rgba(44,44,44,.97);--lgp-c:rgba(36,36,36,.95)}
@@ -3301,6 +3304,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_545_K12":{"cell":1,"grid":270,"how":"champion","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_555_K12":{"cell":1,"grid":27,"how":"champion","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'103.70',date:'2027-01-02',notes:['LEDGER WEBULL PAPER: groundwork for one switch, signals from QQQ or NQ. Not visible yet.']},
   {v:'102.89',date:'2027-01-01',notes:['EXPLORE, ledger P&L in Webull size: the amounts are worked out as the Webull server would have traded them, in real QQQ prices. The hover says so, and names trades left out and trades held over night.']},
   {v:'102.88',date:'2027-01-01',notes:['EXPLORE: 18 old ENGU runs (#19 to #66) were run again with honest stop fills, 6 of them change. 28 old runs that cannot be repeated are archived. The hover of each says why.']},
   {v:'102.87',date:'2027-01-01',notes:['EXPLORE: the hover of TTM #290 and #293 says why their saved setting cannot be played again.']},
@@ -6677,7 +6681,7 @@ function ledgerKpBar(C){const P=C.P,nm=k=>LEDGER_KP.find(d=>d[0]===k);
   const opts=P.order.map((k,i)=>'<span class="lg-kp-opt"><button type="button" class="'+(P.on.indexOf(k)>=0?'active':'')+'" data-lgkpon="'+k+'" aria-pressed="'+(P.on.indexOf(k)>=0)+'" title="'+nm(k)[3].replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+nm(k)[2]+'</button>'
     +'<button type="button" class="mv" data-lgkpmv="'+k+':-1" aria-label="'+nm(k)[2]+' earlier"'+(i?'':' disabled')+'>&#9650;</button><button type="button" class="mv" data-lgkpmv="'+k+':1" aria-label="'+nm(k)[2]+' later"'+(i<P.order.length-1?'':' disabled')+'>&#9660;</button></span>').join('');
   return '<div class="lg-kp-bar">'+ledgerDdHtml('kp:'+C.id,'FIGURES',String(P.on.length),opts,{popCls:'lg-kp-pop',popAttrs:'data-lgckeep',aria:'key figures',title:P.on.map(k=>nm(k)[2]).join(', ')})
-    +ledgerSwHtml('COMPARE '+(C.oth==='qb'?'WEBULL':'NT8'),C.cmp,'data-lgkpcmp="1"','the same strategy\'s figures in '+LEDGER_KP_NAME[C.oth]+', beside these')+'</div>';}
+    +ledgerSwHtml('COMPARE '+(C.oth==='qb'?'WEBULL':'NT8'),C.cmp,'data-lgkpcmp="1"','the same strategy\'s figures in '+LEDGER_KP_NAME[C.oth]+', beside these')+(C.id==='qb'&&qbSigCan()?qbSigHtml():'')+'</div>';}
 document.addEventListener('click',function(e){const t=e.target&&e.target.closest?e.target:null;if(!t)return;const a=t.closest('[data-lgkpon]'),m=t.closest('[data-lgkpmv]'),c=t.closest('[data-lgkpcmp]');if(!a&&!m&&!c)return;
   if(c){try{localStorage.setItem('el_lg_kpcmp',ledgerKpCmpOn()?'0':'1');}catch(x){}}
   else{const P=ledgerKpPrefs();if(a){const k=a.getAttribute('data-lgkpon'),i=P.on.indexOf(k);if(i>=0)P.on.splice(i,1);else P.on.push(k);}
@@ -8873,7 +8877,7 @@ function ledgerLinesStart(C){const P=(C&&C.pts)||[],n=P.length,day=i=>P[i]&&P[i]
 // owner 01-01 ('if its accurate to webull how it would have traded, then there should be no delination'): a strategy that trades now and got its first order after the chart's first
 //   day is ONE line: its calculated days before that order (its own line of meta/book_asif_x, instead_of = the leg id) and its real trades from then on. Only a strategy that is ONE
 //   run. -> {id, first (its first calculated day of all), days {d: {p, n}} from `from` up to the day before the first order} or null
-function bkaBefore(exec,order1,from){const I=Object.keys(BKA_WB_REAL).filter(k=>BKA_WB_REAL[k]===exec),W=I.length===1&&order1?bkaWb(I[0]):null,q=W&&W.leg&&W.leg.qqq;if(!q||!Array.isArray(q.d))return null;
+function bkaBefore(exec,order1,from){const I=Object.keys(BKA_WB_REAL).filter(k=>BKA_WB_REAL[k]===exec),W=I.length===1&&order1?bkaWb(I[0],'qqq'):null,q=W&&W.leg&&W.leg.qqq;if(!q||!Array.isArray(q.d))return null;
   const days=bkaDaysOf(q,from||null,null);Object.keys(days).forEach(d=>{if(d>=order1)delete days[d];});return Object.keys(days).length?{id:I[0],first:q.d[0],days:days}:null;}
 function ledgerChartRender(wrap,o){
   if(!wrap)return;
@@ -13091,13 +13095,32 @@ if(!window._bkaAsOfT)window._bkaAsOfT=setInterval(()=>{if(!document.hidden)docum
 function bkaInBookOn(id){const B=window._bookLegs;if(!B||!B.books)return false;const on=bkaOnA('qb');if(on.indexOf(id)<0)return false;
   const S=((qbShadowBlock(window._qqqExec||{})||{}).legs||[]).map(k=>String(k).toUpperCase()),fw=k=>{const q=/^([A-Za-z]+?)(\d+)/.exec(k),p=q?(q[1]+'_'+q[2]).toUpperCase():'';return !!p&&S.some(u=>u===p||u.indexOf(p+'_')===0);};
   try{return bkaPanelBooks(B).chips.some(c=>{const L=(B.books[c.key].legs||[]).map(l=>String((l&&l.id)||'')).filter(k=>{const a=bkaLeg(k);return k&&!bkaRealOf(k)&&!fw(k)&&!(a&&(a.reason||(a.qqq&&a.qqq.reason)));});return L.indexOf(id)>=0&&L.every(k=>on.indexOf(k)>=0);});}catch(e){return false;}}
+// ONE SWITCH FOR THE SIGNALS (owner 01-02, board 490: 'shold we apply it to all and justmake one toggle?'), WEBULL PAPER only. On NQ every line that has a twin in meta/book_asif_x
+//   (its key + _NQ, or twin_of = the key; signals from NQ, bought and sold in QQQ) shows the twin's figures, line and trades in the same row, colour and on / off state. The four
+//   lines with real orders show their real trades on QQQ and the calculated twin on NQ. Nothing is saved but the switch itself (el_qb_sig, this browser).
+//   QB_SIG_LIVE false = the switch is not drawn (el_qb_sig_try = '1' shows it in one browser, for a look before it goes live)
+const QB_SIG_LIVE=false,QB_TWIN_REAL={ORB314:'ORB',NOISE382_keel:'NOISE',NOISE545_keel:'NOISE545',NOISE555_keel:'NOISE555'};
+function qbSigCan(){if(QB_SIG_LIVE)return true;try{return localStorage.getItem('el_qb_sig_try')==='1';}catch(e){return false;}}
+function qbSigNq(){if(!qbSigCan())return false;try{return localStorage.getItem('el_qb_sig')==='NQ';}catch(e){return false;}}
+function qbTwins(){const X=window._bookAsifX;if(!X||!X.legs)return {calc:{},real:{}};if(window._qbTwX===X)return window._qbTwM;const M={calc:{},real:{}};
+  Object.keys(X.legs).forEach(k=>{if(!/_NQ$/.test(k))return;const b=String(X.legs[k].twin_of||k.replace(/_NQ$/,'')),l=X.legs[b],id=l?String(l.instead_of||b):b.replace(/^WB_/,''),ex=QB_TWIN_REAL[id];
+    if(ex)M.real[ex]=k;else if(id!=='NOISE304')M.calc[id]=k;});window._qbTwX=X;return window._qbTwM=M;}
+// the twin of a line with real orders, its trades in the shape of the box's own ones. null = NQ is off, no twin, or its trades are not read yet (the real ones stay until then)
+function qbTwinTrades(exec,from){if(!qbSigNq())return null;const k=qbTwins().real[exec];if(!k)return null;const T=bkaTradesGet(k);if(!T||T.st!=='ok'||!(T.rows||[]).length)return null;
+  const run=(/(\d{3,})/.exec(k)||[])[1]||'0',ts=x=>String(x||'').replace('T',' ').slice(0,16)+':00';
+  return T.rows.filter(x=>x&&x.open!==true&&(!from||String(x.xt||x.d).slice(0,10)>=from)).map(x=>{const q=x.q||{},et=x.et||x.d+'T09:30',xt=x.xt||x.d+'T16:00',v=q.usd!=null?+q.usd:+x.pnl||0;return {leg:exec,_nq:true,trade_id:'NQ_'+run+'-'+String(et).replace(/[-:]/g,'').slice(0,13)+'00Z-'+(x.side==='short'?'S':'L'),
+    side:x.side,shares:String(q.sh||x.size||10),size:'1.0',entry_ts:ts(et),exit_ts:ts(xt),entry_px:x.ep,exit_px:x.xp,stop_px:x.stop!=null?x.stop:null,pnl:v,pnl_record:v,pnl_record_src:'calc',exit_reason:'calculated, NQ signals',book_only:false};});}
+function qbSigHtml(){const nq=qbSigNq(),b=(v,t)=>'<button type="button" data-qbsig="'+v+'" class="'+((v==='NQ')===nq?'active':'')+'" aria-pressed="'+((v==='NQ')===nq)+'" title="'+t+'">'+v+'</button>';
+  return '<span class="lg-sig" role="group" aria-label="signals"><span class="lgc-lbl">SIGNALS</span>'+b('QQQ','signals from QQQ prices, as the box trades')+b('NQ','signals from NQ prices, bought and sold in QQQ: calculated, no orders')+'</span>';}
+document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-qbsig]');if(!b)return;const v=b.getAttribute('data-qbsig');if((v==='NQ')===qbSigNq())return;
+  try{localStorage.setItem('el_qb_sig',v);}catch(x){}renderApp();});
 function bkaWb(id,m){const X=window._bookAsifX;if(!X||!X.legs)return null;if(BKA_UNIT[id]&&m!=='one'&&(m==='book'||bkaInBookOn(String(id))))return null;if(window._bkaWbX!==X){window._bkaWbX=X;const M=window._bkaWbM={};Object.keys(X.legs).forEach(k=>{const o=X.legs[k]&&X.legs[k].instead_of;if(o)M[String(o)]=k;});}
-  const k=window._bkaWbM[String(id)];return k?{id:k,leg:X.legs[k]}:null;}
+  const k=(m!=='qqq'&&qbSigNq()&&qbTwins().calc[String(id)])||window._bkaWbM[String(id)];return k?{id:k,leg:X.legs[k]}:null;}
 // WEBULL PAPER: these run with real paper orders, so their replay never stands beside the real line (MANAGER 12-30; NOISE #304 12-31: its real orders ran until 23 September)
 const BKA_WB_REAL={NOISE304:'NOISE',NOISE382_keel:'NOISE',NOISE545_keel:'NOISE545',NOISE555_keel:'NOISE555'};
 function bkaRealOf(id){return ((BOOKS_LEG_CLASS[id]||{}).exec_leg)||(Object.prototype.hasOwnProperty.call(BKA_WB_REAL,id)?BKA_WB_REAL[id]:null);}
 function bkaTrId(id,qqq,m){const w=qqq?bkaWb(id,m):null;return w?w.id:String(id==null?'':id);}
-function bkaXIds(){const X=window._bookAsifX,A=(window._bookAsif&&window._bookAsif.legs)||{};return X&&X.legs?Array.from(new Set(Object.keys(X.legs).map(id=>String((X.legs[id]&&X.legs[id].instead_of)||id)))).filter(id=>!A[id]).sort():[];}
+function bkaXIds(){const X=window._bookAsifX,A=(window._bookAsif&&window._bookAsif.legs)||{};return X&&X.legs?Array.from(new Set(Object.keys(X.legs).filter(id=>!/_NQ$/.test(id)||(id==='WB_ORB314_NQ'&&!qbSigCan())).map(id=>String((X.legs[id]&&X.legs[id].instead_of)||id)))).filter(id=>!A[id]).sort():[];}
 // board 456 (12-31): a leg no saved book holds any more but that has a Webull line of its own (instead_of): a row on WEBULL PAPER only, never one with real orders there
 function bkaQbExtra(){const X=window._bookAsifX;if(!X||!X.legs)return [];const U=bkaUniverse();if(!U.length)return [];
   return Array.from(new Set(Object.keys(X.legs).map(k=>X.legs[k]&&X.legs[k].instead_of).filter(Boolean).map(String))).filter(id=>U.indexOf(id)<0&&!bkaRealOf(id)&&bkaLeg(id)).sort();}
@@ -13233,7 +13256,7 @@ function bkaTradesGet(id){id=String(id==null?'':id);if(!id)return null;const C=w
   // R5 (11-22): the cache is per stamp - book_asif.generated_at and the leg's built_at. A new stamp (the daily series moved on) reads the
   // trades again; the old rows stay on screen until the new ones land. A failed read ('err') is asked again after 60 s; a missing doc ('none')
   // waits for the stamp change above (sweep 5 #1: a 60 s retry of a doc that is not there only burns reads).
-  const _D=Object.prototype.hasOwnProperty.call(BKA_NT,id)?window._bookAsifN:(bkaIsX(id)||(window._bookAsifX&&window._bookAsifX.legs&&window._bookAsifX.legs[id]&&window._bookAsifX.legs[id].instead_of))?window._bookAsifX:window._bookAsif,_L=bkaLeg(id),g=(_D&&_D.generated_at)||null,ba=(_L&&_L.built_at)||null,c=C[id];
+  const _D=Object.prototype.hasOwnProperty.call(BKA_NT,id)?window._bookAsifN:(bkaIsX(id)||/_NQ$/.test(id)||(window._bookAsifX&&window._bookAsifX.legs&&window._bookAsifX.legs[id]&&window._bookAsifX.legs[id].instead_of))?window._bookAsifX:window._bookAsif,_L=bkaLeg(id),g=(_D&&_D.generated_at)||null,ba=(_L&&_L.built_at)||null,c=C[id];
   if(c){const stale=c.st!=='loading'&&((c.g&&g&&c.g!==g)||(c.ba&&ba&&c.ba!==ba));
     const retry=c.st==='err'&&Date.now()-(c.errAt||0)>60000;   // (sweep 3 #7) + R5; sweep 5 #1: 'none' is not retried
     if(!stale&&!retry)return c;}
@@ -60334,7 +60357,11 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           +tile('<div style="color:var(--text5);font-size:var(--fsxs);text-align:center;padding:20px;min-height:140px;display:flex;align-items:center;justify-content:center">'+(qeLoading?'loading…':'no qqq_exec doc yet — the runner publishes users/{uid}/meta/qqq_exec once its own thread ticks (every ~5s, 09:25-16:05 ET Mon-Fri)')+'</div>')
           +modelSection+'</div>';
       }else{
-        const positions=QE.positions||{};
+        // SIGNALS on NQ: a line whose twin is read shows the twin's trades for its own; its real lots and today figure stay out with its real trades
+        //   Both positions count from the same day, the ledger's first real trade (board 410), else every other line would move with the switch
+        const qbNq={},qbFirst0=(QE.trades_all||[]).reduce((a,t)=>{const d=t&&t.shadow!==true&&String(t.shadow||'').toLowerCase()!=='true'&&String(t.layer||'').toLowerCase()!=='shadow'?String(t.exit_ts||t.entry_ts||'').slice(0,10):'';return d&&(!a||d<a)?d:a;},'');if(qbSigNq())['ORB','NOISE','NOISE545','NOISE555'].forEach(k=>{const T=qbTwinTrades(k,qbFirst0);if(T)qbNq[k]=T;});
+        const qbNqHas=k=>Object.prototype.hasOwnProperty.call(qbNq,k),qbNqAny=Object.keys(qbNq).length>0;
+        const positions=qbNqAny?Object.fromEntries(Object.entries(QE.positions||{}).filter(x=>!qbNqHas(qbFamOf(x[0])))):(QE.positions||{});
         const qbHeld=qbHeldLegs(QE);   // HOLD OVERNIGHT: {leg: {gap}} for the lots the box carries past the close on purpose
         // Shadow legs never enter this board (owner rule). The box keeps them out of trades_all; a row flagged
         // shadow that ever slips in is dropped once, here, so the hero, the chart, the stats, the calendar, the
@@ -60347,7 +60374,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         window._qbLegIds=QE_LEGS.map(l=>l[0]);   // the saved selections read it
         const qbLegsOff=(()=>{if(Array.isArray(window._qbLegsOff))return window._qbLegsOff;let a=null;try{const v=localStorage.getItem('el_qb_legs_off');if(v!=null)a=JSON.parse(v);}catch(e){}
           return window._qbLegsOff=Array.isArray(a)?a:(Array.isArray(window.__qbLegsOffDefault)?window.__qbLegsOffDefault.slice():[]);})();
-        const qbAllTradesFixed=(QE.trades_all||[]).filter(t=>!qbIsShadowRow(t));   // every counted-kind trade, the switches aside (the leg rows read these)
+        const qbRealTrades=(QE.trades_all||[]).filter(t=>!qbIsShadowRow(t)),qbAllTradesFixed=!qbNqAny?qbRealTrades:qbRealTrades.filter(t=>!qbNqHas(qbFamOf(t&&t.leg))).concat(...Object.values(qbNq)).sort((a,b)=>String(b.exit_ts||'')<String(a.exit_ts||'')?-1:1);   // every counted-kind trade, the switches aside (the leg rows read these)
         // v91.81 SIZING (owner 11-22: 'what the pnls would look like if they werent the 10 share'): RISK n % re-prices every closed trade in the
         // range with lgvSizeChain (the v91.80 rule) in QQQ SHARES, the share equivalent of the NQ rule: start = the hero's realized-% base (the
         // account at the range start: net_liq - the open mark - the range's realized, as traded; no account read = $30,000, said so), risk a share
@@ -60363,7 +60390,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const cut=(qbRange&&qbRange!=='ALL')?(ledgerCutoff(qbRange)||''):'';
           const inR=t=>{const d=_lgvQbDay(t);return !!d&&(!cut||d>=cut);};
           const eqN=(QE.equity&&QE.equity.net_liq!=null&&isFinite(Number(QE.equity.net_liq)))?Number(QE.equity.net_liq):null;
-          const legOn=()=>true,onR=qbAllTradesFixed.filter(t=>inR(t)&&legOn(t));
+          const legOn=()=>true,onR=qbRealTrades.filter(t=>inR(t)&&legOn(t));
           const rawR=onR.reduce((a,t)=>a+_lgvQbPnl(t),0);
           const start=eqN!==null?Math.round((eqN-(Number(QE.today&&QE.today.unrealized_pnl)||0)-rawR)*100)/100:30000;
           const rh=QE.ratio_health&&isFinite(Number(QE.ratio_health.current))?Number(QE.ratio_health.current):41;
@@ -60465,18 +60492,19 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         // today's closed trades at the P&L of record (Webull fills) when the doc has it
         const qeTodayRealized0=(QE.today&&qeFin(QE.today.realized_pnl_record)!==null)?Number(QE.today.realized_pnl_record):(Number(QE.today&&QE.today.realized_pnl)||0);
         // v91.81: under a RISK % the box's own today figure (as traded) gives way to the sized trades that closed today
-        const qeTodayRealized=_lgvSizedQb?Math.round(trades.filter(t=>_lgvQbDay(t)===bkaTodayNY()).reduce((a,t)=>a+qePnlOf(t),0)*100)/100:qeTodayRealized0;
-        const todayPnl=qeTodayRealized+(Number(QE.today&&QE.today.unrealized_pnl)||0);
+        const qeTodayRealized=(_lgvSizedQb||qbNqAny)?Math.round(trades.filter(t=>_lgvQbDay(t)===bkaTodayNY()).reduce((a,t)=>a+qePnlOf(t),0)*100)/100:qeTodayRealized0;
+        const qbUnreal0=Number(QE.today&&QE.today.unrealized_pnl)||0,qbUnreal=qbNqAny?Object.values(positions).reduce((a,p)=>a+(Number(p&&p.unrealized)||0),0):qbUnreal0;
+        const todayPnl=qeTodayRealized+qbUnreal;
         // open trades marked at the LIVE price when the positions block has one (the same
         // figure as the sidebar lines and ACCOUNT's Total open P&L), else at the last bar
         // close the book itself uses -- so the hero never disagrees with the rows under it.
         // Only when it prices EVERY open book position (a leg with no price, or a positions
         // block that failed and came back empty, falls back to the bar-close figure whole).
-        const plLegs=QPOSLIVE&&Array.isArray(QPOSLIVE.legs)?QPOSLIVE.legs:null;
+        const plLegs=QPOSLIVE&&Array.isArray(QPOSLIVE.legs)?QPOSLIVE.legs.filter(l=>!qbNqHas(qbFamOf(l&&l.leg))):null;
         const qbOpenLive=!!(plLegs&&plLegs.length===posCount&&plLegs.every(l=>l&&l.open_pnl!=null&&isFinite(Number(l.open_pnl))));
         const openMarkPnl=qbOpenLive
           ?plLegs.reduce((s,l)=>s+Number(l.open_pnl),0)
-          :(Number(QE.today&&QE.today.unrealized_pnl)||0);
+          :qbUnreal;
         const sinceStartPnl=closedSum+openMarkPnl;
         // ONE OPEN FIGURE (owner 10-31 14:35): the open P&L and lot count per strategy, from the SAME source as openMarkPnl above - the live legs
         // when every one is priced, else the book's own positions (whose sum is the box's unrealized_pnl) - so the headline's 'open' and the
@@ -60571,7 +60599,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const qbEqNet=(QEQUITY&&qeFinRec(QEQUITY.net_liq)!==null)?Number(QEQUITY.net_liq):null;
         const qbPctDayBase=qbEqNet!==null?(qbEqNet-((QEQUITY&&qeFinRec(QEQUITY.change_today)!==null)?Number(QEQUITY.change_today):0)):null;
         // v91.81: under a RISK % the base is the sizing start (the same account at the range start, from the as-traded figures)
-        const qbPctRangeBase=_lgvSizedQb?_lgvSizedQb.start:(qbEqNet!==null?(qbEqNet-sinceStartPnl+(closedSum-qbRangePnl)):null);
+        const qbPctRangeBase=_lgvSizedQb?_lgvSizedQb.start:(qbEqNet!==null?((qbNqAny?qbEqNet-qbUnreal0-qbRealTrades.reduce((a,t)=>a+qePnlOf(t),0):qbEqNet-sinceStartPnl)+(closedSum-qbRangePnl)):null);
         window._qbKpiBase=qbPctRangeBase;   // v91.79: the what-if KPI table's % base (the hero's realized-% base)
         // three places under 0.1% (a $1M paper account moves in thousandths); a figure that rounds to nothing reads 0.00%, never -0.000%
         const qbPctTxt=(v,base)=>{v=Number(v);if(base==null||!isFinite(base)||base<=0||!isFinite(v))return '';const p=v/base*100,a=Math.abs(p);
@@ -60651,7 +60679,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _lgvShKeyQb=id=>{const m=/^([A-Za-z]+?)(\d+)/.exec(String(id||''));if(!m)return null;const pre=(m[1]+'_'+m[2]).toUpperCase();
           const c=qbShLegs.filter(k=>{const u=String(k).toUpperCase();return u===pre||u.indexOf(pre+'_')===0;});
           return c.length?(c.find(k=>/_PLAIN$/i.test(k))||c[0]):null;};
-        const _lgvFirstQb=(()=>{let d=null;qbAllTrades.forEach(t=>{const x=qeTradeDate(t);if(x&&(!d||x<d))d=x;});return d;})();
+        const _lgvFirstQb=(()=>{let d=null;qbRealTrades.forEach(t=>{const x=qeTradeDate(t);if(x&&(!d||x<d))d=x;});return d;})();
         // board 410: a calculated leg counts from the ledger's first own trade at every range (YTD and 3M reached back to June, ALL did not)
         const _lgvFromQb=(c=>c&&_lgvFirstQb&&c<_lgvFirstQb?_lgvFirstQb:(c||_lgvFirstQb||null))((qbRange&&qbRange!=='ALL'&&ledgerCutoff(qbRange))||null);
         const _lgvShSetQb=(from,closedRows)=>{
@@ -60664,7 +60692,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _lgvShQbMem=(()=>{try{return _lgvShSetQb(_lgvFromQb,qbShClosed);}catch(e){console.warn('ledger views shadows:',e);return [];}})();
         // board 482: the calculated days of each strategy that trades now before its first order, as a leg of their own (preOf = the strategy). The chart and the strategy's row always
         //   hold them; the headline, the tiles, the calendar and the trade list only while another calculated strategy is on ('incl. calculated') - else those are the account alone
-        const _lgvPreSet=from=>{try{return QE_LEGS.filter(l=>QE_LEGS_RETIRED.indexOf(l[0])<0).map(l=>{const f=qbAllTrades.reduce((a,t)=>{const d=qbFamOf((t&&t.leg)||'?')===l[0]?qeTradeDate(t):null;return d&&(!a||d<a)?d:a;},null),q=bkaBefore(l[0],f,from);
+        const _lgvPreSet=from=>{try{return QE_LEGS.filter(l=>QE_LEGS_RETIRED.indexOf(l[0])<0&&!qbNqHas(l[0])).map(l=>{const f=qbAllTrades.reduce((a,t)=>{const d=qbFamOf((t&&t.leg)||'?')===l[0]?qeTradeDate(t):null;return d&&(!a||d<a)?d:a;},null),q=bkaBefore(l[0],f,from);
           return q?{id:q.id,preOf:l[0],name:qbLegFullName(l[0],l[3]),style:{color:l[2]},first:q.first,days:q.days,stopRisk:null}:null;}).filter(Boolean);}catch(e){console.warn('ledger calculated days:',e);return [];}};
         const _lgvPreMem=_lgvPreSet(_lgvFromQb),_lgvCalcOn=_lgvShQbMem.length>0||(_lgvPreMem.length>0&&(()=>{try{return _lgvShSetQb(_lgvFirstQb,qbShClosed).length>0;}catch(e){return false;}})());
         const _lgvEffQb=(lgvApplied('qb')&&_lgvCalcOn)?'whatif':'live';
@@ -60829,7 +60857,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const qbCalWant=(()=>{let m=window._qqqCalMonth||null;if(!m){try{m=localStorage.getItem('el_qb_cal_month');}catch(e){}}return /^\d{4}-\d{2}$/.test(String(m||''))?m:null;})();
         const qbCalOpen=(()=>{let o=window._qbCalOpen!=null?!!window._qbCalOpen:(window.innerWidth||1200)>600;try{const sv=localStorage.getItem('el_qb_cal_open2');if(sv!=null)o=sv==='1';}catch(e){}return o;})();
         window._qbCalDays=qbCalDays;   // the month arrows step through the months that have trades in this range
-        const qbCalHtml=ledgerCalendarHtml({id:'qb',calc:_lgvEffQb==='whatif',bare:_hmCalBare(),month:ledgerCalPick(qbCalDays,qbCalWant),days:qbCalDays,caveats:qbCalCav,open:qbCalOpen,cavFixed:qbCalCavFixed,
+        const qbCalHtml=ledgerCalendarHtml({id:'qb',calc:_lgvEffQb==='whatif'||qbNqAny,bare:_hmCalBare(),month:ledgerCalPick(qbCalDays,qbCalWant),days:qbCalDays,caveats:qbCalCav,open:qbCalOpen,cavFixed:qbCalCavFixed,
           note:'Each day is the P&amp;L of record of the trades that closed that day, in the chosen range (Webull fills, else the book price). A day with a dot carries a data caveat (amber = open, blue = its cause has been fixed); its trades still count. Tap a day to jump the trade list there.'});
 
         // ── QB LEGS — per leg: the position pill, the live line, the figures of the box's day and the detail a tap opens
@@ -60855,7 +60883,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           if(cm!==null&&ep!==null)return s+(cm-ep)*mult*sh;
           if(/^\d{4}-\d{2}-\d{2}$/.test(since)&&since<qeBoxDay){const l=qbOpenLive?plLegs.find(x=>x&&x.leg===k):null;const o=l?qeFinRec(l.open_pnl):qeFinRec(p.unrealized);return s+(o!==null?o:0);}
           return s;},0)+((QE.today&&qeFinRec(QE.today.held_carry_usd))||0);
-        const qeLegsRecord=(QE.today&&QE.today.legs_record&&typeof QE.today.legs_record==='object')
+        const qeLegsRecord=(!qbNqAny&&QE.today&&QE.today.legs_record&&typeof QE.today.legs_record==='object')
           ?QE.today.legs_record
           :(()=>{const o={};trades.forEach(t=>{if(qeTradeDate(t)!==qeBoxDay)return;const k=(t&&t.leg)||'?';const b=o[k]||(o[k]={pnl:0,n:0,book:0});b.pnl+=qePnlOf(t);b.n++;if(String(t.pnl_record_src||'')!=='webull')b.book++;});return o;})();
         // DIP #424 LIVE: its lots (one per mechanism, up to 7) added up as ONE position for its row and the Account line - the side, the
@@ -61169,7 +61197,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           // below) -- reads QPOSLIVE.legs (the SAME feed the old qb-sec-positions card
           // read) rather than the older `positions[key]`/legUnreal figures, which stay
           // exactly as they were, still reachable one tap away in qb-leg-detail below.
-          const liveLeg=key==='DIP'?qbDipAgg.live:((QPOSLIVE&&Array.isArray(QPOSLIVE.legs))?QPOSLIVE.legs.find(l=>l&&l.leg===key):null);
+          const liveLeg=qbNqHas(key)?null:key==='DIP'?qbDipAgg.live:((QPOSLIVE&&Array.isArray(QPOSLIVE.legs))?QPOSLIVE.legs.find(l=>l&&l.leg===key):null);
           // TWO-LINE OPEN/TOTAL (2026-09-25, owner: "for postions put any open pnl and
           // then total"). Line 1 is the position (side/shares/entry/now); line 2 is this
           // leg's OPEN P&L -- the SAME QPOSLIVE figure the hero's openMarkPnl sums, so it
@@ -61210,7 +61238,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           const noteOpen=!!legNoteOpenMap[key];
           const infoToggleHtml='';   // r2 step 7: the note is in the row's expander; no separate ⓘ (hasNote / noteOpen kept for the map's sake)
           // RETIRED (owner decision 9): no position (book or live) and nothing closed on the box's day
-          const qbHeldLive=(QPOSLIVE&&Array.isArray(QPOSLIVE.legs))?QPOSLIVE.legs.some(l=>l&&qbFamOf(l.leg)===key):false;
+          const qbHeldLive=(!qbNqHas(key)&&QPOSLIVE&&Array.isArray(QPOSLIVE.legs))?QPOSLIVE.legs.some(l=>l&&qbFamOf(l.leg)===key):false;
           const qbRetiredNow=QE_LEGS_RETIRED.indexOf(key)>=0&&!p&&!qbHeldLive&&!legTodayN;
           if(qbRetiredNow)qbRetiredInfo.push({key:key,label:qbLegFullName(key,runNo),
             since:legTradesArr.map(qeTradeDate).filter(Boolean).sort().pop()||null});
@@ -61283,7 +61311,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 +ledgerMsRow('Payoff',legS.payoff==null?'--':legS.payoff.toFixed(2)+'x')+ledgerMsRow('Max DD',ledgerMoney(legS.maxDD))
                 +ledgerMsRow('Largest loss',legS.largestLoss>0?ledgerMoney(legS.largestLoss):'--',legS.largestLoss>0?'lg-down':'')+ledgerMsRow('Avg hold',holdTxt)):'')
               +ledgerMsRow('Last trade',legLast?legLast:'--')
-              +(x=>ledgerMsRow('Order delay (median)',x.v==null?'--':'<span title="'+x.f+'">'+x.t+'</span>',x.v==null?'':x.c))(ledgerKpCalc({list:[],tot:null,lat:legRangeRows.filter(t=>!t.book_only&&!t._calcPre).map(lgLatOf)},null).lat)
+              +(x=>ledgerMsRow('Order delay (median)',x.v==null?'--':'<span title="'+x.f+'">'+x.t+'</span>',x.v==null?'':x.c))(ledgerKpCalc({list:[],tot:null,lat:legRangeRows.filter(t=>!t.book_only&&!t._calcPre&&!t._nq).map(lgLatOf)},null).lat)
               // THE COLLAPSED ROW CARRIES ONE NUMBER (owner 2026-11-08, final spec), so the split
               //   behind it lands here as its own labelled facts rather than being lost: what is
               //   realized in the range, what is open now, the lots and shares behind that open
@@ -61305,14 +61333,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 //   10-18 note always intended ("a leg that holds overnight reads as one figure").
                 //   Under it, small, the open part alone - no lots, no share count. Everything else
                 //   is in the expander, one tap away: the split, the lots, the shares, the set.
-              row:{key:key,kp:Object.assign(ledgerKpOfLeg(LEDGER_KP_QBKEY[key]||key),{end:QF.docDate||null,lat:legRangeRows.filter(t=>!t.book_only&&!t._calcPre).map(lgLatOf),list:legRangeRows.map(t=>({d:qeTradeDate(t)||'',p:qePnlOf(t)})),tot:fgHas?fgTot:null}),name:label+' '+qbRunLinkHtml(qeLegShortTag(key,runNo),key),nameColor:color,tag:pill+infoToggleHtml+qbKeelDot.replace(/title="[^"]*"/,()=>'title="'+qbKeelWhy+'"'),wrap:true,
-                venue:(!qbRetiredNow&&!/no orders/i.test(String(caveat||'')))?{label:'BOX',tip:'Live: runs on the Oracle box, which places this leg’s orders on the Webull paper account.'}:null,
+              row:{key:key,kp:Object.assign(ledgerKpOfLeg(LEDGER_KP_QBKEY[key]||key),{end:(qbNqHas(key)&&((window._bookAsifX.legs[qbTwins().real[key]]||{}).data_end))||QF.docDate||null,lat:legRangeRows.filter(t=>!t.book_only&&!t._calcPre&&!t._nq).map(lgLatOf),list:legRangeRows.map(t=>({d:qeTradeDate(t)||'',p:qePnlOf(t)})),tot:fgHas?fgTot:null}),name:label+' '+qbRunLinkHtml(qeLegShortTag(key,runNo),key),nameColor:color,tag:pill+infoToggleHtml+qbKeelDot.replace(/title="[^"]*"/,()=>'title="'+qbKeelWhy+'"'),wrap:true,
+                venue:(!qbRetiredNow&&!qbNqHas(key)&&!/no orders/i.test(String(caveat||'')))?{label:'BOX',tip:'Live: runs on the Oracle box, which places this leg’s orders on the Webull paper account.'}:null,
                 // owner 12-01 (board 206): a plain reason instead of the dash. Box at 0 shares (its config turns the leg off) = its
                 //   signals open no position, and each engine exit is logged 'exit_no_lot'; the count of those is shown in the hover
                 nilWhy:fgHas?null:(qbBoxOff(window._qqqExec,key)?('Off on the box: its config has this leg paused at 0 shares, so its signals open no position'+(qbNoLotN(window._qqqExec,key)?(' ('+qbNoLotN(window._qqqExec,key)+' signalled entries skipped in the box log)'):'')+'. Turning it back on is a box change, not a switch on this page.')
                   :(legLast?('No closed trades in the chosen range - its last trade closed '+legLast+'.'):'No trades yet - the box has not closed a trade for this leg.')),
                 nilShort:fgHas?null:(qbBoxOff(window._qqqExec,key)?'off on box':(legLast?'none in range':'no trades yet')),sw:{on:qbLegsOff.indexOf(key)<0},off:qbLegsOff.indexOf(key)>=0,
-                xlines:(_lgvSizedQb&&_lgvSizedQb.worstL&&_lgvSizedQb.worstL[key])?[(w=>'Sized off worst backtest loss, no stop: '+(w.pct?((w.pct*100).toFixed(2)+' % of the entry price a share (about $'+(+w.ps).toFixed(0)+' on the last trade)'):('$'+(+w.ps).toFixed(2)+' a share of risk'))+'.')(_lgvSizedQb.worstL[key])]:null,
+                xlines:qbNqHas(key)?['SIGNALS is on NQ: calculated since the first paper trade here, bought and sold in QQQ, no orders. The real paper trades stand under QQQ.']:(_lgvSizedQb&&_lgvSizedQb.worstL&&_lgvSizedQb.worstL[key])?[(w=>'Sized off worst backtest loss, no stop: '+(w.pct?((w.pct*100).toFixed(2)+' % of the entry price a share (about $'+(+w.ps).toFixed(0)+' on the last trade)'):('$'+(+w.ps).toFixed(2)+' a share of risk'))+'.')(_lgvSizedQb.worstL[key])]:null,
                 sub:'',
                 value:fgHas?('<span data-qbrowequity="'+key+'" title="'+(legOpenPnl!=null?'closed trades in the range PLUS the open position now':'closed trades in the range - nothing open')+'">'+ledgerSigned(fgTot)+'</span>'):'&mdash;',cls:fgHas?ledgerCls(fgTot):'',
                 value3:'',
@@ -61496,7 +61524,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               return {key:ex,on:qbLegsOff.indexOf(ex)<0,net:Math.round((Number(m.fg&&m.fg.net)||0)*100)/100,label:'on the box, paper orders'};};
             const fwd=id=>{const c=BOOKS_LEG_CLASS[id]||{};if(c.exec_leg)return null;const sk=shKeyFor(id);if(!sk)return null;
               const f=qbRangeFigs(qbShRangeClosed.filter(t=>t.leg===sk));return {key:'sh:'+sk,on:qbShOn.indexOf(sk)>=0,net:f.n?f.net:0,n:f.n,label:qbShLegName(sk)};};
-            const firstDay=(()=>{let d=null;qbAllTrades.forEach(t=>{const x=qeTradeDate(t);if(x&&(!d||x<d))d=x;});return d;})();
+            const firstDay=(()=>{let d=null;qbRealTrades.forEach(t=>{const x=qeTradeDate(t);if(x&&(!d||x<d))d=x;});return d;})();
             const from=_lgvFromQb;
             const ctx={board:'qb',listId:'qbbk',from:from,live:live,fwd:fwd,order:['stock','mixed','futures'],
               active:_bkAct?_bkAct.k:null,activeWord:'on the box',accountNet:qbRangePnl,accountWord:'realized',fwdOnNet:qbShOnSum};
@@ -61520,6 +61548,8 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
            gAll.rows.forEach(r=>{const k=String((r&&r.key)||'');if(/^(?:bka|sh):(?:NIGHTFADE|ENGUQ_?(?:335|556))/.test(k))mw(r,'night','Also trades outside 9:30 to 16:00 New York.');
              if(/^bka:ORB(?:234|314)_gate$/.test(k))mw(r,'NQ + filter','NQ signals, filtered: its trades come from NQ prices, filtered by the model, with the dollars turned into QQQ size. EXPLORE has no row to compare it with.');
              if(BKA_UNIT[k.slice(4)]&&k.slice(0,4)==='bka:'&&bkaWb(k.slice(4),'one')&&!bkaWb(k.slice(4)))mw(r,'x'+BKA_UNIT[k.slice(4)]+' in book','A book that holds this line is switched on, so it counts '+BKA_UNIT[k.slice(4)]+' units, as the book trades it. Without the book it is one unit, as on EXPLORE.');
+             if(qbSigNq()){const id=k.slice(0,4)==='bka:'?k.slice(4):'',w=id?(bkaWb(id,'qqq')||{leg:(window._bookAsifX&&window._bookAsifX.legs||{})[id]}).leg:null,tw=qbTwins();   // board 490
+               if(id?(w&&w.instrument==='QQQ'&&!BKA_UNIT[id]&&!tw.calc[id]):(/^(?:ORB|NOISE|NOISE545|NOISE555)$/.test(k)&&!tw.real[k]))mw(r,'QQQ','No NQ version yet: this line still takes its signals from QQQ.');}
              if(k==='bka:ORB546')mw(r,'real: #314','Same settings as '+runText('#314')+': the real paper fills stand under '+runText('#314')+'.');});
            legListHtml=ledgerListHtml([gAll].concat(retRows.length?[gRet]:[]),{id:'qb',kp:{base:qbPctRangeBase,range:qbRange,fixed:lgvSize('qb')==='fixed'},sortOn:true,title:'Strategies',cls:'lg-list-row1 lgv-side',sizedUnit:lgvSize('qb')!=='fixed'?'10 sh':'',
             moreSet:qbLegOpenSet});}
@@ -61625,7 +61655,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             const dated=pts.map((p,i)=>(i&&p.date)?i:-1).filter(i=>i>0);
             if(dated.length){
               const d0=pts[dated[0]].date,d1=pts[dated[dated.length-1]].date;
-              Array.from(new Set(QE_LEG_VERSIONS.map(v=>v.date))).sort().forEach(md=>{
+              Array.from(new Set(QE_LEG_VERSIONS.filter(v=>!qbNqHas(v.leg)).map(v=>v.date))).sort().forEach(md=>{
                 if(md<d0||md>d1)return;
                 const idx=dated.find(i=>pts[i].date>=md);if(idx==null)return;
                 const vsAt=QE_LEG_VERSIONS.filter(v=>v.date===md);
@@ -61677,7 +61707,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             const heroEls=()=>({big:document.getElementById('qb-hero-value'),today:document.getElementById('qb-hero-today'),range:document.getElementById('qb-hero-range')});
             // TOTAL = SOLID in the page's text colour (white on dark, black on light, white under MONO), each strategy DOTTED in its legend
             // colour (owner 10-31) - the direction still reads from the hero's arrow and sign
-            window._qbLgChart={id:'qbwb',legendInto:'#qb-lg-legend',keyName:'Total',keySub:qbChartOut.length?qbChartOut.length+' off':(qbPreAlone?'calculated':''),keyTip:(qbPreAlone?' calculated':'')+(qbChartOut.length?', without '+qbChartOut.join(', '):''),calc:qbPreAlone,pts:cpts,up:lastV>=0,lines:lines,bands:bands,marks:marks,totalColor:'var(--text)',lineOpacity:0.85,lineWidth:1.4,
+            window._qbLgChart={id:'qbwb',legendInto:'#qb-lg-legend',keyName:'Total',keySub:qbChartOut.length?qbChartOut.length+' off':(qbPreAlone||qbNqAny?'calculated':''),keyTip:(qbPreAlone||qbNqAny?' calculated':'')+(qbChartOut.length?', without '+qbChartOut.join(', '):''),calc:qbPreAlone||qbNqAny,pts:cpts,up:lastV>=0,lines:lines,bands:bands,marks:marks,totalColor:'var(--text)',lineOpacity:0.85,lineWidth:1.4,
               aria:'Webull paper P&L of record, '+(LEDGER_RANGE_LABEL[qbRange]||qbRange),
               // v91.70 (owner 11-21, same as NT8 PAPER): the % axis beside the $ one, of the hero's realized-% base (the account at the range start)
               pctBase:(qbPctRangeBase!=null&&isFinite(qbPctRangeBase)&&qbPctRangeBase>0)?qbPctRangeBase:null,
@@ -62011,7 +62041,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
               const qbAnnChip=t=>{
                 if(t&&t._missed)return ' <span title="'+qbEsc(t.note)+'. Not counted in any total.">'+qePill('MISSED','var(--warn)')+'</span>';
                 const n=qbAnnotNote(t);return n?' <span title="'+qbEsc(n)+'">'+qePill('NOTE','var(--text4)')+'</span>':'';};
-              const qbFlagsHtml=t=>(t&&t._shadow)?(' <span style="color:var(--text3)">'+bkaCalcWord(t._late)+'</span>')
+              const qbFlagsHtml=t=>(t&&(t._shadow||t._nq))?(' <span style="color:var(--text3)">'+bkaCalcWord(t._late||t._nq)+'</span>')
                 :(t&&t._missed)?qbAnnChip(t):(tagFor(t.exit_reason)+bookOnlyChip(t)+parityChip(t)+qbAnnChip(t));
               const qbFlagsText=t=>qbFlagsHtml(t).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
               // the one caveat word a row carries where the flags column is not drawn (a phone row, a list box 800 px or narrower): the first of these
@@ -62505,13 +62535,13 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         // the hero's "broker made $X of that" line: the page's own sum over `trades` (shadow rows already dropped), book-only trades left out -
         // the same rule as More stats' Broker made on ALL. Not the box's book_only_summary: the box sums before a shadow row is dropped and
         // before the doc is trimmed, so the two could disagree (post-landing review L3); with no shadow rows and no trim they are the same figure.
-        const qbBrokerInfo=(()=>{let n=0,net=0;trades.forEach(t=>{if(t.book_only)n++;else net+=qePnlOf(t);});return {book_only_count:n,broker_net:Math.round(net*100)/100};})();
+        const qbBrokerInfo=(()=>{let n=0,net=0;(qbNqAny?qbRealTrades:trades).forEach(t=>{if(t.book_only)n++;else net+=qePnlOf(t);});return {book_only_count:n,broker_net:Math.round(net*100)/100};})();
         // who holds the open lots: 'DIP #424 · 4 lots' (family + live run number, from the same qbOpenByFam the strategy rows read)
         const qbOpenWho=Object.keys(qbOpenByFam).map(f=>{const L=QE_LEGS.find(l=>l[0]===f),o=qbOpenByFam[f];return (L?qbLegFullName(f,L[3]):f)+' &middot; '+o.lots+' lot'+(o.lots===1?'':'s');}).join(', ');
         // v91.81 WHAT-IF: the hero adds the switched-on shadows (since the start, in the range, today); LIVE adds 0
         const _lgvHeroRange=Math.round((qbRangePnl+_lgvWiQb.range)*100)/100,_lgvHeroToday=Math.round((heroTodayVal+_lgvWiQb.today)*100)/100;
         const qbHero=qbHeroBuild(Math.round((sinceStartPnl+_lgvWiQb.since)*100)/100,qbSinceLabel,parFailed,qbBrokerInfo,_lgvHeroToday,
-          {calc:_lgvEffQb==='whatif'||!!_lgvWiQb.since,val:_lgvHeroRange,open:posCount>0,openVal:openMarkPnl,openWho:qbOpenWho,rangeWord:(qbRange&&qbRange!=='ALL')?qbRangeWord:'',
+          {calc:_lgvEffQb==='whatif'||qbNqAny||!!_lgvWiQb.since,val:_lgvHeroRange,open:posCount>0,openVal:openMarkPnl,openWho:qbOpenWho,rangeWord:(qbRange&&qbRange!=='ALL')?qbRangeWord:'',
            todayPct:qbPctHtml(_lgvHeroToday,qbPctDayBase,'today'),realPct:qbPctHtml(_lgvHeroRange,qbPctRangeBase,'realized'),
            sinceWord:(QE.live_from&&/^\d{4}-\d{2}-\d{2}/.test(String(QE.live_from)))?('since '+String(QE.live_from).slice(5,10)):''});
         const qbHeroHtml=qbHero.main;
@@ -62995,7 +63025,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         // under the one 'No trades' line (LEDGER_NO_TRADES) by itself, so the Account rows (equity, cash, open exposure, the daily
         // loss limit), which do not depend on the range, stay visible with no board-side wrapper.
         // owner 10-31 ('clean this up'): the four tiles, then the CALENDAR (open by default), then the More stats fold under it
-        const qbLgStatsHtml=ledgerStatStripHtml(qbLs,{id:'qb-stat-strip',short:true,calc:_lgvEffQb==='whatif'});
+        const qbLgStatsHtml=ledgerStatStripHtml(qbLs,{id:'qb-stat-strip',short:true,calc:_lgvEffQb==='whatif'||qbNqAny});
         // r2 step 3 (items 2, 40): the ? note no longer repeats the range word; the range goes in so DD5 / ROC know ALL / YTD
         // FULL BREAKDOWN (owner 2026-11-26): one strategy at a time, its Webull trades in the chosen range bucketed by time of day,
         //   day, long / short, hold time, month and year, beside the same buckets from the run it trades (e.g. NOISE #555). The
