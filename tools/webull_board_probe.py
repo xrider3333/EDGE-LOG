@@ -4099,6 +4099,7 @@ __S11JS__
               return {net:h?h.textContent.trim():null,excl:ex?ex.textContent.trim():null,key:(d.querySelector('.qbx-chart [data-lgckeytotal]')||{}).textContent||'',curve:lg?lg.innerHTML.length+'|'+(lg.innerHTML.match(/ d="[^"]{0,80}/)||[''])[0]:null,
                 sw:[].slice.call(d.querySelectorAll('[data-lglist="qb"] [data-lgsw]')).filter(function(x){return x.offsetWidth>0&&x.offsetHeight>0;}).map(function(x){return x.getAttribute('data-lgsw')+':'+(x.classList.contains('on')?1:0);})};};
             await runCase('__tog',{vp:'laptop',theme:'dark',fix:Object.assign({},TV.doc,{shadow_trades:SHB}),nowMs:TV.renderMs||TV.nowMs,legsDefault:true});delete out.cases.__tog;
+            await new Promise(function(r){setTimeout(r,300);});   // the same wait as after each switch: the first drawing may still be settling its height
             out.tog.def=rd();
             var dsw=D().querySelector('[data-lglist="qb"] [data-lgsw="DIP"]');if(dsw){dsw.click();await new Promise(function(r){setTimeout(r,300);});}
             out.tog.dipOff=rd();
@@ -9515,7 +9516,7 @@ def _judge(data, fixture):
         if not (d2.get('key') or '').startswith('Total, 1 off') or d1.get('curve') == d2.get('curve'):
             fails.append('strategy switch run: with ORB off the chart did not change or its total does not say so (%r)' % d2.get('key'))
         if not (d0.get('key') or '').startswith('Total') or d1.get('key') != d0.get('key') or d1.get('curve') != d0.get('curve'):
-            fails.append('strategy switch run: with everything on the chart is not the full total again (%r, %r)' % (d0.get('key'), d1.get('key')))
+            fails.append('strategy switch run: with everything on the chart is not the full total again (%r, %r; curve %r, %r)' % (d0.get('key'), d1.get('key'), d0.get('curve'), d1.get('curve')))
         if d0.get('excl') or d1.get('excl') or dx.get('excl') != 'chart without DIP' or d2.get('excl') != 'chart without ORB':
             fails.append('strategy switch run: the note behind the status line must name what the CHART leaves out (%r)' % [d.get('excl') for d in (d0, dx, d1, d2)])
         if tg.get('shN'):

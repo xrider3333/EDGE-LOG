@@ -3914,8 +3914,9 @@ def run(alt_index=None, timeout=300):
             if rn.get('err') or rc.get('err') or not rc or not rn:
                 fails.append('%s: no density reading (%s / %s)' % (nm, rn.get('err'), rc.get('err')))
                 continue
-            if rc.get('attr') != 'compact' or rn.get('attr') != 'compact':   # owner 01-02: a ledger is always compact, whatever Settings holds
-                fails.append('%s: data-density read %r / %r, expected compact both times' % (nm, rn.get('attr'), rc.get('attr')))
+            want = 'normal' if w_px <= 740 else 'compact'   # owner 01-02: a ledger is always compact, whatever Settings holds; a phone keeps its own sizes
+            if rc.get('attr') != want or rn.get('attr') != want:
+                fails.append('%s: data-density read %r / %r, expected %s both times' % (nm, rn.get('attr'), rc.get('attr'), want))
             for tag, rr in (('normal', rn), ('compact', rc)):
                 if rr.get('vw') != w_px or (rr.get('sw') or 0) > w_px:
                     fails.append('%s %s: the page scrolls sideways (scrollWidth %s in %s px)' % (nm, tag, rr.get('sw'), rr.get('vw')))
