@@ -136,6 +136,9 @@ def test_never_beside_another_order_or_outside_the_session(b, what, monkeypatch)
         monkeypatch.setattr(qe, "_resting_entry_confirmed", lambda *a, **kw: (False, "no answer"))
     else:
         monkeypatch.setattr(lc, "_in_session", lambda n: False)
+    if what == "unanswered":                     # not by the blind sale: the closer, after two looks at the account
+        assert 70 <= b.run(150) < 110 and b.pos[0] == 0 and [o[1] for o in b.sent] == ["BUY", "SELL"]
+        return
     assert b.run(150) == 150 and b.pos[0] == 1
 
 

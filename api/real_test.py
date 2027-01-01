@@ -274,6 +274,24 @@ def _finish(state, t, adapter, result, log):
           "default" if good else "high", log)
 
 
+def _again(state, t, adapter, log):
+    """"Somebody else closed the share" can be a wrong 0 of Webull: the account is read on for BACK_S. A share there
+    again, twice, and nothing sent since = still the test's own: booked again and sold."""
+    wall = time.time()
+    if wall - float(t.get("looked") or 0) < LOOK_EVERY_S:
+        return
+    t["looked"], at = wall, _at_webull(adapter, log)
+    if at is None or at * _sign(t) < 1 - 1e-9:
+        return t.pop("back_at", None) and None
+    if wall - t.setdefault("back_at", wall) < LOOK_EVERY_S or not live_copy.book_again(adapter, LEG, _sign(t)):
+        return
+    for key in ("gone", "zero_at", "back_at", "looked_end", "exit_px"):
+        t.pop(key, None)
+    t.update(phase="held", held_at=wall - HOLD_S)
+    _tell(state, "back", "Webull shows the test share again, its 0 before was wrong; the test sells it now, do not "
+                         "sell it by hand", "urgent", log)
+
+
 def step(state, cfg, nowdt, kill=False, quiet=False, log=print):
     """One pass, from the copy's tick in the session. Never raises."""
     t = {}
@@ -299,6 +317,8 @@ def step(state, cfg, nowdt, kill=False, quiet=False, log=print):
             return
         if kill:
             return
+        if t.get("phase") == "done" and t.get("gone") and time.time() - t["ended"] <= live_copy.BACK_S:
+            return _again(state, t, adapter, log)
         if t.get("phase"):                       # ONE try of each part, ever
             if not (t["phase"] == "done" and t.get("part") == "long" and t.get("day") == day
                     and t.get("result") == GOOD["long"] and time.time() - t["ended"] >= SILENT_S):

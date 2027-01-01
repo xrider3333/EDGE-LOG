@@ -87,7 +87,10 @@ def test_kill_off_on(k, tmp_path):
         for _ in range(n):
             qe.kill_from_broker(x.st, cfg, x.now[0], log=lambda *a: None); x.now[0] += timedelta(seconds=5)
     run(30); a = len(x.sent); os.remove(kf); run(1); open(kf, "w").close(); run(20)
-    assert a == 1 and len(x.sent) == 1, x.sent
+    # the order never landed and the share is there in two looks each time: sold again, never sooner than that
+    at = [datetime.strptime(t, "%H:%M:%S") for t, _s in x.sent]
+    assert a <= 2 and {s for _t, s in x.sent} == {"SELL"}
+    assert all((n - m).total_seconds() >= 30 for m, n in zip(at, at[1:])), x.sent
 
 def test_unconfirmed_entry_note(k, monkeypatch):
     x = k; w = osp.StopWatch(clock=lambda: x.now[0].timestamp()); monkeypatch.setattr(qe, "_STOP_WATCH", w)
@@ -109,7 +112,7 @@ def test_login(k, monkeypatch):
     x.refuse[0] = 401; x.now[0] += timedelta(minutes=5); mirror(x, "CLOSE")
     for _ in range(36):
         x.now[0] += timedelta(seconds=5); qe._maybe_resend_broker_orders(x.st, {"session": {}}, x.now[0], True, log=lambda *a: None)
-    assert n[0] <= 2 and x.st.get("_broker_resend"), (n, x.notes)
+    assert 2 <= n[0] <= 5 and x.st.get("_broker_resend"), (n, x.notes)     # a sale waits: two at once, then one a minute
 
 def _real(x):
     return qe._broker_realized_since("", ("LIVE",), log=lambda *a: None)
@@ -120,7 +123,7 @@ def _kill_day(x, tmp_path, price, resend=False):
     monkey = {"client_order_id": None, "status": "FILLED", "filled_quantity": "1"}
     if price:
         monkey["filled_price"] = str(price)
-    x.c.order_v3.get_order_detail.side_effect = lambda acct, coid, *a: type("R", (), {"json": lambda s: {"orders": [dict(monkey, client_order_id=coid)]}})()
+    x.c.order_v3.get_order_detail.side_effect = lambda acct, coid, *a: type("R", (), {"json": lambda s: {"orders": [dict(monkey, client_order_id=coid, **({"filled_price": "600"} if price and coid.endswith("O") else {}))]}})()
     mirror(x, "OPEN"); x.now[0] += timedelta(minutes=5)
     kf = str(tmp_path / "BOOK_KILL"); open(kf, "w").close(); cfg = {"kill_file": kf, "session": {"flat_by": "15:59"}}
     x.refuse[0] = 400; mirror(x, "CLOSE"); x.refuse[0] = None
@@ -128,6 +131,7 @@ def _kill_day(x, tmp_path, price, resend=False):
         qe.kill_from_broker(x.st, cfg, x.now[0], log=lambda *a: None)
         if resend:
             qe._maybe_resend_broker_orders(x.st, cfg, x.now[0], True, log=lambda *a: None)
+        qe._maybe_capture_broker_fills(x.st, cfg, x.now[0], True, log=lambda *a: None)
         x.now[0] += timedelta(seconds=5)
     assert x.pos[0] == 0 and [o[1] for o in x.sent] == ["BUY", "SELL"] and ("KILL" in x.sent[1][2]) is not resend
 
@@ -185,7 +189,9 @@ def _r(ts, leg, intent, side, px, fill="same", **kw):
     ([_r("1", "ORB", "OPEN", "BUY", 600), _r("2", "KILL", "CLOSE", "SELL", "", "", ok="False"),
       _r("3", "KILL", "CLOSE", "SELL", "", 580)], [-20]),
     ([_r("1", "ORB", "OPEN", "BUY", 600, sale_px="NONE"), _r("3", "ORB", "OPEN", "BUY", 500), _r("4", "ORB", "CLOSE", "SELL", 501)], [0, 1]),
-    ([_r("1", "ORB", "OPEN", "BUY", 600), _r("2", "ORB", "CLOSE", "SELL", 590), _r("3", "KILL", "CLOSE", "SELL", 500)], [-10])])
+    ([_r("1", "ORB", "OPEN", "BUY", 600), _r("2", "ORB", "CLOSE", "SELL", 590), _r("3", "KILL", "CLOSE", "SELL", 500)], [-10, None]),
+    ([_r("1", "ORB", "OPEN", "BUY", 600), _r("2", "ORB", "CLOSE", "SELL", 590), _r("3", "KILL", "CLOSE", "SELL", 589),      # one sale
+      _r("4", "KILL", "CLOSE", "BUY", 591)], [-10, -2])])                                      # too many, bought back: counted
 def test_trades_never_mix(rows, want):
     assert [lc._result(t) for t in lc.real_trades(rows, ("LIVE",))] == want
     assert lc.real_trades(rows, ("PAPER",)) == []
@@ -366,8 +372,11 @@ def test_the_account_check_never_signs_in(k, monkeypatch):
 
 @pytest.mark.parametrize("gone_s", [70, 100, 200, 900])
 def test_a_wrong_zero_rings_share_without_a_stop(k, gone_s):
-    x = k; mirror(x, "OPEN"); _lot(x); _watch(x, 60); x.pos[0] = 0; _watch(x, gone_s); x.pos[0] = 1; n = len(x.notes); _watch(x, 45)
-    assert [p for p, m in x.notes[n:] if "without a stop" in m] == ["urgent"], x.notes[n:]
+    x = k; mirror(x, "OPEN"); _lot(x); _watch(x, 60); x.pos[0] = 0; _watch(x, gone_s); x.pos[0] = 1; n = len(x.notes); _watch(x, 90)
+    if gone_s < lc.BACK_S:                       # the same share is back and nothing was sent: guarded again
+        assert any("shows its share again" in m for _p, m in x.notes[n:]) and x.a._held_legs(x.a._state) == {"ORB": 1.0}
+    else:
+        assert [p for p, m in x.notes[n:] if "without a stop" in m] == ["urgent"], x.notes[n:]
 
 
 @pytest.mark.parametrize("kill", [False, True])

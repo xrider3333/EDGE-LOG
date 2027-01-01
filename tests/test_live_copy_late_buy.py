@@ -81,13 +81,13 @@ def test_confirmed_after_the_exit_is_sold_once_and_counts(x):
     x.silent = 300
     mirror(x, "OPEN"); ticks(x, 145); leave(x)
     assert x.pos[0] == 1 and [s for s, _ in x.sent] == ["BUY"]
-    while not held(x):
-        ticks(x, 5)
-    assert "still booked" in lc.block_entries(x.st, CFG, x.now[0], log=Q)
-    ticks(x, 200)
+    ticks(x, 60)
+    assert x.pos[0] == 0                         # sold by what the account shows, long before the buy is confirmed
+    assert lc.block_entries(x.st, CFG, x.now[0], log=Q)
+    ticks(x, 500)
     assert x.pos[0] == 0 and [s for s, _ in x.sent] == ["BUY", "SELL"] and held(x) == {}
     assert lc.realized("2026-01-01", ("LIVE",))[1] == 1
-    said = [m for p, m in x.notes if p == "urgent" and "after its trade was over" in m]
+    said = [m for p, m in x.notes if p == "urgent" and "no clear answer" in m]
     assert len(said) == 1 and not any("sell any" in m or "landed at Webull after" in m for _p, m in x.notes)
 
 
@@ -208,7 +208,7 @@ def test_kill_asks_about_an_open_order_itself(x, monkeypatch, tmp_path):
 
 
 def test_an_accepted_order_that_nobody_followed_up_is_asked_again(x, monkeypatch):
-    """The fill look gave up and the record has no final answer: asked again, not before two minutes."""
+    """The fill look gave up and the record has no final answer: asked again after ten seconds."""
     monkeypatch.setattr(lc, "threading", type("T", (), {"Thread": _Now}))
     x.lost = False
     mirror(x, "OPEN")
@@ -220,8 +220,8 @@ def test_an_accepted_order_that_nobody_followed_up_is_asked_again(x, monkeypatch
     monkeypatch.setattr(x.a, "_lookup_order", lambda *a, **kw: asks.append(x.now[0]) or look(*a, **kw))
     for _ in range(40):
         x.now[0] += timedelta(seconds=5)
-        lc.late_answers(x.a, log=Q, clock=lambda: x.now[0].timestamp())
-    assert len(asks) == 1 and (asks[0] - x.t0).total_seconds() == 120 and part["final_status"] == "FILLED"
+        lc.late_answers(x.st, x.a, log=Q, clock=lambda: x.now[0].timestamp())
+    assert len(asks) == 1 and (asks[0] - x.t0).total_seconds() == 10 and part["final_status"] == "FILLED"
 
 
 def test_an_accepted_sale_that_died_is_sold_again_without_a_note_to_sell_by_hand(x, monkeypatch):
