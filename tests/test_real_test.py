@@ -29,6 +29,8 @@ def w(tmp_path, monkeypatch):
     cfg["rails"]["live_legs"] = ["REALTEST"]
     cfg["rails"]["max_shares_per_leg"] = cfg["rails"]["max_total_position_shares"] = 1
     x = W()
+    x.threads = []
+    monkeypatch.setattr(rt, "_spawn", x.threads.append)
     x.adapter, x.client = _wire(tmp_path, monkeypatch, cfg)
     x.now, x.held, x.notes, x.saved = [T0], [0.0], [], []
     monkeypatch.setattr(qe.time, "time", lambda: x.now[0].timestamp())
@@ -176,3 +178,55 @@ def test_orb_opens_nothing_on_the_test_day(w):
     assert lc.block_entries({}, ok, T0, log=w.lines.append) == lc.NOT_NAMED
     lc.entry_lost({}, [{"leg": "ORB", "event": "ENTRY"}], lc.NOT_NAMED, log=w.lines.append)
     assert w.notes == []
+
+
+# -- how long until the account shows the share ---------------------------------------------------------
+class Clock:
+    def __init__(self):
+        self.t = 50.0
+
+    def __call__(self):
+        return self.t
+
+    def sleep(self, s):
+        self.t += s
+
+
+def test_count_delay_finds_the_first_answer_that_shows_it_and_keeps_the_limit():
+    c, asked = Clock(), []
+
+    def read():
+        asked.append(c.t)
+        c.t += 0.3
+        if len(asked) == 2:
+            raise TimeoutError("no answer")
+        return 1.0 if c.t - 50.0 > 9 else 0.0
+    seen, reads, failed = rt.count_delay(read, lambda q: q >= 1, 50.0, c, c.sleep)
+    assert 8.4 <= seen <= 10.8 and failed == 1 and reads == len(asked)
+    assert min(b - a for a, b in zip(asked, asked[1:])) >= 2.0
+    assert rt.count_delay(lambda: 0.0, lambda q: q >= 1, c.t, c, c.sleep)[0] is None
+
+
+def test_every_order_of_the_test_gets_one_line_and_no_order_waits_for_it(w, monkeypatch, tmp_path):
+    import csv
+    w.fresh_balance = True
+    w.go(n=300)
+    assert w.orders() == 4 and len(w.threads) == 4
+    counts = iter([0.0, 1.0, 1.0, 0.0, 0.0, -1.0, -1.0, 0.0])
+    monkeypatch.setattr(lc, "_read_account", lambda a: next(counts))
+    monkeypatch.setattr(rt, "COUNT_EVERY_S", 0.0)
+    monkeypatch.setattr(rt, "COUNT_FOR_S", 1e6)
+    for work in w.threads:
+        work()
+    with open(tmp_path / "share_delay.csv", newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    assert [(r["part"], r["order"], r["reads"]) for r in rows] == [
+        ("long", "OPEN", "2"), ("long", "CLOSE", "2"), ("short", "OPEN", "2"), ("short", "CLOSE", "2")]
+    assert all(float(r["seen_after_send_s"]) >= float(r["seen_after_answer_s"]) for r in rows)
+
+
+def test_a_measuring_thread_that_fails_harms_nothing(w, monkeypatch):
+    monkeypatch.setattr(rt, "_spawn", lambda work: (_ for _ in ()).throw(RuntimeError("no thread")))
+    w.fresh_balance = True
+    w.go(n=300)
+    assert w.orders() == 4 and w.held[0] == 0 and w.phase() == "done"

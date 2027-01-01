@@ -18,6 +18,7 @@ ORDER OF EVENTS
      try, in a later 5-minute bar of the same hour. A refused short ends the test with a note why.
   With the KILL file the share is left to the copy's own kill sale (kill_from_broker)."""
 import os
+import threading
 import time
 
 from . import live_copy, webull_orders
@@ -40,6 +41,9 @@ BY_HAND = "close QQQ in the Webull app"
 FILL_WAIT_S = 30.0
 COLS = ["ts_et", "part", "result", "entry_px", "exit_px", "buy_ack_s", "sell_ack_s", "sales", "open_id",
         "close_id"]
+COUNT_EVERY_S, COUNT_FOR_S = 2.1, 100.0      # Webull allows 2 account reads in 2 s: one is left for the program
+COUNT_COLS = ["ts_et", "part", "order", "order_id", "answer_s", "seen_after_send_s", "seen_after_answer_s", "reads",
+              "failed"]
 
 
 def _qe():
@@ -117,8 +121,51 @@ def _not_ready(state, cfg, adapter, log):
     return None if abs(at) < 1e-9 else "the real account already holds QQQ"
 
 
+def count_delay(read, shows, sent, clock=time.monotonic, sleep=time.sleep):
+    """Reads the account until it shows the order: (seconds since `sent` at which the first answer that shows it was
+    asked for, or None, reads, failed ones). `shows` = a count -> bool."""
+    reads = failed = 0
+    while clock() - sent < COUNT_FOR_S:
+        at, reads = clock(), reads + 1
+        try:
+            if shows(read()):
+                return at - sent, reads, failed
+        except Exception:
+            failed += 1
+        sleep(max(0.0, COUNT_EVERY_S - (clock() - at)))
+    return None, reads, failed
+
+
+def _spawn(work):
+    threading.Thread(target=work, name="real-test-count", daemon=True).start()
+
+
+def _measure(adapter, t, intent, sid, sent, log):
+    """How long until the real account shows this order (MANAGER, 1 January): one line in share_delay.csv. It fills
+    between the sending and Webull's answer, so both times are written. On a thread of its own, decides nothing."""
+    answered, way, part, qe = time.monotonic() - sent, _sign(t), t["part"], _qe()
+
+    def work():
+        try:
+            held = (lambda q: q * way >= 1 - 1e-9) if intent == "OPEN" else (lambda q: q * way < 1 - 1e-9)
+            seen, reads, failed = count_delay(lambda: live_copy._read_account(adapter), held, sent)
+            qe._append_csv(os.path.join(qe.OUT_DIR, "share_delay.csv"), COUNT_COLS, {
+                "ts_et": qe._now_et().strftime("%Y-%m-%d %H:%M:%S"), "part": part, "order": intent, "order_id": sid,
+                "answer_s": round(answered, 2), "seen_after_send_s": "never" if seen is None else round(seen, 2),
+                "seen_after_answer_s": "never" if seen is None else round(seen - answered, 2), "reads": reads,
+                "failed": failed}, 200)
+            log(f"[live-copy] REAL TEST {part} {intent}: the account showed it "
+                + (f"{seen:.1f} s after the sending" if seen is not None else f"not within {COUNT_FOR_S:g} s"))
+        except Exception as e:
+            log(f"[live-copy] REAL TEST: the delay was not written: {type(e).__name__}: {e}")
+    try:
+        _spawn(work)
+    except Exception as e:
+        log(f"[live-copy] REAL TEST: the delay is not measured: {type(e).__name__}: {e}")
+
+
 def _send(state, adapter, t, intent, sid, log):
-    qe = _qe()
+    qe, sent = _qe(), time.monotonic()
     if adapter.effective_mode()[0] != webull_orders.MODE_LIVE:
         return {"ok": False, "sent": False, "reason": "the order mode is not LIVE any more"}
     rec = qe._place_stock_order_with_timeout(
@@ -127,6 +174,8 @@ def _send(state, adapter, t, intent, sid, log):
         mode=webull_orders.MODE_LIVE, log=log)
     state["_reconcile_due"] = True
     state["_last_broker_send_at"] = time.time()
+    if rec.get("sent"):
+        _measure(adapter, t, intent, sid, sent, log)
     return rec
 
 

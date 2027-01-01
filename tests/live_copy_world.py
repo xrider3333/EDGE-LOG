@@ -58,6 +58,7 @@ class World:
         mp.setenv("EDGELOG_QQQ_ROLE", "live_copy")
         mp.setattr(os, "fsync", Q)
         mp.setattr("api.first_bar.why_not", lambda *a: None)
+        mp.setattr("api.real_test._spawn", Q)                 # its measuring thread: tests/test_real_test.py
         mp.setattr(qe.time, "time", lambda: self.wall)
         mp.setattr(WO, "_sleep", lambda s: self.pass_time(s))
         mp.setattr(qe, "_now_et", lambda: self.now)
