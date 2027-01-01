@@ -786,6 +786,8 @@ def _one_method_per_run(fn):
                 break
             print("[validate] the winner's own settings ask for %s, the run read %s: validated again with the winner's method"
                   % (want, have))
+            # the winner may be the plateau pick from auto-expand's widened range, which the search itself never recorded
+            tried.setdefault(tuple(sorted(own.items())), dict(own))
             redo = dict(kw, also_try=list(tried.values()))
             if evolved:
                 redo["discover"] = "auto"                            # the rewrite is done: judge the same file again
@@ -799,7 +801,10 @@ def _one_method_per_run(fn):
                 new["evolved_file"] = evolved
                 new["validate"].update({k: out["validate"].get(k) for k in ("discover", "evolved_file", "discover_err")})
             also = len(tried)
-            tried.update((tuple(sorted(p.items())), p) for p in new.pop("_tried", None) or ())
+            now = {tuple(sorted(p.items())): p for p in new.pop("_tried", None) or ()}
+            if new.get("n_evaluated"):       # the family's luck line (luck_seat) reads this one: too few trades now was still a try
+                new["n_evaluated"] += len(tried.keys() - now.keys())
+            tried.update(now)
             out, asked, rounds = new, dict(own), rounds + 1
             out["method_params"] = asked
         if rounds > 1 or note:

@@ -215,6 +215,22 @@ def test_round_two_also_plays_what_round_one_tried(monkeypatch):
     assert out["validate"]["price_method"]["also_tried"] == 2 and out["validate"]["price_method"]["counted"] == 3
 
 
+def test_round_two_plays_a_winner_the_search_did_not_record(monkeypatch):
+    """The plateau pick can lie in auto-expand's widened range: crowned, but not among the recorded settings."""
+    import augur_engine.validate as V
+    monkeypatch.setattr(V, "_price_methods", lambda s, p, kw, to: ["difference"] * 2 if p else ["raw"] * 2)
+    got = []
+
+    def one(strategy, also_try=None, **k):
+        got.append(also_try)
+        return {"best_params": {"k": 9.0}, "validate": dict(WINDOW), "n_evaluated": 5,
+                "_tried": [{"k": 1.0}, {"k": 2.0}] if also_try is None else [{"k": 2.0}, {"k": 3.0}, {"k": 9.0}]}
+    out = V._one_method_per_run(one)("x.py", **MARKET)
+    assert got == [None, [{"k": 1.0}, {"k": 2.0}, {"k": 9.0}]] and out["method_params"] == {"k": 9.0}
+    pm = out["validate"]["price_method"]
+    assert pm["also_tried"] == 3 and pm["counted"] == 4 and out["n_evaluated"] == 5 + 1       # k = 1 has too few trades now
+
+
 @pytest.mark.parametrize("steer", [False, True])
 def test_the_luck_line_counts_the_settings_of_both_rounds(tape, tmp_path, steer):  # noqa: F811
     """The search's own draws stay, the earlier settings rank with them, and each different one counts once."""
