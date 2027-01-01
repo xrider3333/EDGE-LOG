@@ -352,6 +352,49 @@ def window_bars_new_days(symbols, days, keys=None, log=print, threads=3, folder=
     return {sym: pd.concat(v, ignore_index=True) for sym, v in out.items()}
 
 
+def same_day_aside(fetch, folder=None, now=None, log=print):
+    """A fetch_bars that also asks for the day that has just ended, in the SAME daily requests, and puts those bars into
+    folder/aside_<day>.json without handing them on: the table is built exactly as before. They are compared the next
+    evening with what the normal step then gets (board 511, MANAGER 1 January). Before 16:20 New York, or for any other
+    request, it changes nothing; when Alpaca refuses the later end, the normal request goes out."""
+    import json
+    now = now or dt.datetime.now(L._ny())
+    day = now.strftime("%Y-%m-%d")
+    path = os.path.join(folder or os.path.dirname(EOD_OUT), "aside", "aside_%s.json" % day)
+    late = (now.hour, now.minute) >= (16, 20)
+    got = {}
+
+    def f(symbols, timeframe, start, end, **k):
+        if timeframe != "1Day" or not late:
+            return fetch(symbols, timeframe, start, end, **k)
+        # the free feed refuses the last 15 minutes
+        to = (now.astimezone(dt.timezone.utc) - dt.timedelta(minutes=20)).isoformat(timespec="seconds").replace("+00:00", "Z")
+        try:
+            out = fetch(symbols, timeframe, start, to, **k)
+        except RuntimeError as e:
+            log("refresh: same-day bars not put aside (%s)" % str(e)[:120])
+            return fetch(symbols, timeframe, start, end, **k)
+        cut, normal, today = pd.Timestamp(end), {}, {}
+        for s, df in out.items():
+            new = pd.to_datetime(df["t"], utc=True) >= cut
+            if new.any():
+                r = df[new].iloc[0]
+                today[s] = [str(r["t"]), float(r["c"]), float(r["v"])]
+            if not new.all():
+                normal[s] = df[~new].reset_index(drop=True)
+        if today:
+            got[k.get("adjustment", "split")] = today
+            try:
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path + ".tmp", "w") as fh:
+                    json.dump({"day": day, "at": now.isoformat(timespec="seconds"), **got}, fh)
+                os.replace(path + ".tmp", path)
+            except OSError as e:
+                log("refresh: same-day bars not put aside (%s)" % e)
+        return normal
+    return f
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("what", choices=("gldnight", "auchabit", "eodrev", "defrot", "check"))
@@ -367,10 +410,12 @@ def main(argv=None):
         days_back = (dt.date.today() - dt.date.fromisoformat(EOD_START)).days
         assert os.path.abspath(EOD_OUT) not in {os.path.abspath(p) for p in PINNED | {L.DEFAULT_PANEL}}
         whole, L.window_bars = L.window_bars, lambda *x, **k: window_bars_new_days(*x, fetch=whole, **k)
+        daily, L.fetch_bars = L.fetch_bars, same_day_aside(L.fetch_bars)
         try:
             L.refresh_panel(EOD_OUT, days_back=days_back)
         finally:
             L.window_bars = whole
+            L.fetch_bars = daily
     else:
         check()
     return 0
