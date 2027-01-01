@@ -745,6 +745,9 @@ def _one_method_per_run(fn):
     its trade list did not), the whole validate is done again with that answer, and `method_params` names the settings that
     were asked. The second search may pick another winner, so that one is asked too. A winner that asks for RAW prices never
     starts a second round: that would put the jump back into the signals (board 414).
+    The second round also plays every setting the first one tried, on the new prices, and its luck line counts the
+    different settings of both: without that #269's second search never met the first winner, whose held-back year loses,
+    and called its own draw a PASS. `also_tried` / `counted` in price_method say how many.
     Whatever does not come out even is saved in validate.price_method.note, never passed over:
       "winner reads raw" / "winner refused" / "not settled" / "second round refused" (then the last finished result stands) /
       "two windows, two methods" (the search window reads other prices than the whole one, for the winner too)."""
@@ -755,6 +758,8 @@ def _one_method_per_run(fn):
             out = fn(*args, **kw)
         if not isinstance(out, dict):
             return out
+        tried = {tuple(sorted(p.items())): p for p in out.pop("_tried", None) or ()}
+        also = 0
         asked, note, rounds, evolved, err, first = {}, None, 1, out.get("evolved_file"), None, None
         strategy = evolved or (args[0] if args else kw.get("strategy"))
         while True:
@@ -781,7 +786,9 @@ def _one_method_per_run(fn):
                 break
             print("[validate] the winner's own settings ask for %s, the run read %s: validated again with the winner's method"
                   % (want, have))
-            redo = dict(kw, discover="auto") if evolved else kw      # the rewrite is done: judge the same file again
+            redo = dict(kw, also_try=list(tried.values()))
+            if evolved:
+                redo["discover"] = "auto"                            # the rewrite is done: judge the same file again
             try:
                 with _R.one_method(own):
                     new = fn(strategy, *args[1:], **redo) if args else fn(**dict(redo, strategy=strategy))
@@ -791,11 +798,14 @@ def _one_method_per_run(fn):
             if evolved:
                 new["evolved_file"] = evolved
                 new["validate"].update({k: out["validate"].get(k) for k in ("discover", "evolved_file", "discover_err")})
+            also = len(tried)
+            tried.update((tuple(sorted(p.items())), p) for p in new.pop("_tried", None) or ())
             out, asked, rounds = new, dict(own), rounds + 1
             out["method_params"] = asked
         if rounds > 1 or note:
             out.setdefault("validate", {})["price_method"] = dict(rounds=rounds, note=note, asked=asked, want=want, have=have, first=first,
-                                                                  **({"error": err} if err else {}))
+                                                                  **({"error": err} if err else {}),
+                                                                  **({"also_tried": also, "counted": len(tried)} if rounds > 1 else {}))
             print("[validate] price method: %d round(s)%s" % (rounds, ", " + note.upper() if note else ""))
         return out
     return run
@@ -862,7 +872,9 @@ def run_validate(strategy, *, instrument=None, timeframe="5m", session="rth", so
                  #    for validate.dd_pct. None = the house table's for a futures root; an unsized
                  #    instrument (QQQ, stocks, yahoo_adj, usd-unit files) stores no DD either way.
                  #    Changes no other value. AUGUR_STRETCH_DD=0 turns the whole block off.
-                 dd_mult=None):
+                 dd_mult=None,
+                 # settings the earlier round(s) of this same validate tried (_one_method_per_run). Never set by a caller.
+                 also_try=None):
     # Walk-forward folds in parallel processes (augur_engine.wf_pool). The runner sets
     # EDGELOG_VALIDATE_WORKERS in its launcher; a caller may pass workers= explicitly.
     # Only Stage B uses it - Stage A is an adaptive search and stays in-line.
@@ -957,7 +969,7 @@ def run_validate(strategy, *, instrument=None, timeframe="5m", session="rth", so
                  # default stays False (library neutrality); this call site is the opt-in.
                  auto_steer=True,
                  auto_expand=auto_expand,   # see the note on the signature above
-                 warm_days=_warm_days,
+                 warm_days=_warm_days, keep_tried=True, **({"also_try": also_try} if also_try else {}),
                  date_from=opt_from, date_to=opt_to, progress_cb=_a_cb) or {}
     _clk.end("stage_a", tail=("stage_a_tail" if _a_search_done[0] else None))
     # #88 (2026-07-20): `select_oos_topk` USED to follow the same "library default off,
@@ -1947,7 +1959,7 @@ def run_validate(strategy, *, instrument=None, timeframe="5m", session="rth", so
     _clk.total()
     # Shape stays compatible with the Runs-history saver (best / top / dsr).
     return {
-        "mode": "validate", "validate": report,
+        "mode": "validate", "validate": report, "_tried": A.get("_tried"),     # taken out by _one_method_per_run
         "best_params": champ, "best": bestA, "top": folds,
         "dsr": (dsr or None), "n_combos": n_trials * 2, "n_valid": A.get("n_valid"),
         "bars": A.get("bars"), "wf": True, "best_oos_pnl": sOos, "evolved_file": evolved_file,

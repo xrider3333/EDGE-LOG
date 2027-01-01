@@ -57,7 +57,9 @@ def test_the_test_and_the_plain_play_count_the_same_trades(tape, tmp_path, count
     p = _file(tmp_path, float(np.median(O)))
     r = run(p, **JOB)
     own = r["best_params"]
-    assert own["flat"] == 0.0 and seen == [{}, own] and r["method_params"] == own and r["validate"]["price_method"] == dict(
+    pm = r["validate"]["price_method"]
+    assert pm.pop("also_tried") >= 1 and pm.pop("counted") >= 1 and "_tried" not in r
+    assert own["flat"] == 0.0 and seen == [{}, own] and r["method_params"] == own and pm == dict(
         rounds=2, note=None, asked=own, want=["difference"] * 2, have=["difference"] * 2, first=["raw"] * 2)
     plain = run_backtest(p, arrays=_load(), params=own, return_trades=True)
     assert plain["_meta"]["roll_stamp"]["signal_method"] == "difference"
@@ -71,7 +73,7 @@ def test_the_test_and_the_plain_play_count_the_same_trades(tape, tmp_path, count
 def test_a_run_whose_answers_agree_is_played_once_and_says_nothing(tape, tmp_path, counted):  # noqa: F811
     run, seen = counted
     r = run(_file(tmp_path, 0.0), **JOB)
-    assert seen == [{}] and "method_params" not in r and "price_method" not in r["validate"]
+    assert seen == [{}] and "method_params" not in r and "price_method" not in r["validate"] and "_tried" not in r
 
 
 @pytest.mark.parametrize("name", ["NQDIP_1_2.py"])
@@ -196,3 +198,46 @@ def test_no_store_mixes_the_two_price_methods(tape, tmp_path, monkeypatch):  # n
         assert plain and key() == plain
     with R.one_method({"flat": 3.0}):
         assert key() and key() != plain
+
+
+def test_round_two_also_plays_what_round_one_tried(monkeypatch):
+    """#269: the second search never met the first winner, so its own draw was called a PASS."""
+    import augur_engine.validate as V
+    monkeypatch.setattr(V, "_price_methods", lambda s, p, kw, to: ["difference"] * 2 if p else ["raw"] * 2)
+    got = []
+
+    def one(strategy, also_try=None, **k):
+        got.append(also_try)
+        new = [{"k": 1.0}, {"k": 2.0}] if also_try is None else [{"k": 2.0}, {"k": 3.0}]
+        return {"best_params": new[0], "validate": dict(WINDOW), "_tried": new}
+    out = V._one_method_per_run(one)("x.py", **MARKET)
+    assert got == [None, [{"k": 1.0}, {"k": 2.0}]] and "_tried" not in out
+    assert out["validate"]["price_method"]["also_tried"] == 2 and out["validate"]["price_method"]["counted"] == 3
+
+
+@pytest.mark.parametrize("steer", [False, True])
+def test_the_luck_line_counts_the_settings_of_both_rounds(tape, tmp_path, steer):  # noqa: F811
+    """The search's own draws stay, the earlier settings rank with them, and each different one counts once."""
+    import re
+    from augur_engine.auto import run_auto
+    p = _file(tmp_path, 0.0)
+    s, n = re.subn(r'DEFAULT_PARAMS = \{.*?\}(\s*\})', 'DEFAULT_PARAMS = {"knob": {"type": "int", "min": 2, "max": 60, "step": 1, '
+                   '"default": 2}}', open(p, encoding="utf-8").read(), count=1, flags=re.S)
+    s, m = re.subn(r"a \+ 2\b", "a + int(knob)", s)
+    s, o = re.subn(r"int\(a\) \+ 2\b", "int(a) + int(knob)", s)
+    assert n == 1 and m and o
+    open(p, "w", encoding="utf-8").write(s)
+    kw = dict(MARKET, method="single", oos=True, n_trials=20, min_trades=1, seed=3, compute_dsr=True, mc_sims=0,
+              auto_expand=False, auto_steer=steer, date_to="2025-12-26")
+    plain = run_auto(p, **kw)
+    kept = run_auto(p, keep_tried=True, **kw)
+    first = kept.pop("_tried")
+    assert kept == plain and "_tried" not in plain and len(first) == plain["n_valid"] >= 8     # nothing else moves
+    assert plain["dsr"]["n_cfg"] == len(first)
+    other = run_auto(p, keep_tried=True, **dict(kw, seed=99))["_tried"]
+    both = run_auto(p, keep_tried=True, also_try=other + first[:2], **kw)
+    union = {x["knob"] for x in first + other}
+    assert both["_tried"][:len(first)] == first and sorted(x["knob"] for x in both["_tried"]) == sorted(union)
+    assert both["n_valid"] == both["dsr"]["n_cfg"] == len(union) > len(first)
+    few = run_auto(p, also_try=[{"knob": 10 ** 7}], **kw)          # no trade at all: not recorded, but it was a try
+    assert few["n_valid"] == len(first) and few["dsr"]["n_cfg"] == len(first) + 1

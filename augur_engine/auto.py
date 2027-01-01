@@ -1270,8 +1270,14 @@ def _run_auto_search(strategy, *, instrument=None, timeframe="5m", session="rth"
              auto_expand=True, auto_expand_max_rounds=2, auto_expand_max_global_rounds=6,
              compute_surrogate=False,
              auto_steer=False, steer_seed_frac=0.4, steer_batch_frac=0.15,
-             steer_method="gp", workers=1, warm_days=0, keep_oos_detail=False, wf_cut="bar"):
+             steer_method="gp", workers=1, warm_days=0, keep_oos_detail=False, wf_cut="bar",
+             also_try=None, keep_tried=False):
     """Smart search. Returns the same shape as run_grid plus OOS columns.
+
+    also_try (board 414, run #269): settings an earlier round of the same Auto-Validate already tried. They are played
+    AFTER this search, so its own draws do not move, rank with the rest, and the luck line (DSR) counts the different
+    settings of both rounds - also one that has too few trades here. Single split only.
+    keep_tried: the result carries `_tried`, the settings this search recorded; validate takes it out again.
 
     keep_oos_detail (owner item 51): False (the default) leaves every result exactly as before.
     True also carries each walk-forward fold's transient `_oos_side` / `_oos_px` / `_oos_pnlf`
@@ -1620,6 +1626,9 @@ def _run_auto_search(strategy, *, instrument=None, timeframe="5m", session="rth"
                 _eval_one(pe)
                 if progress_cb and (i % 10 == 0 or i + 1 == n_trials):
                     progress_cb(i + 1, n_trials)
+        for pe in also_try or ():
+            if tuple(sorted(pe.items())) not in seen:
+                _eval_one(dict(pe))
         if oos_on:
             for rec in records:
                 pp = {k: rec[k] for k in pkeys if k in rec}
@@ -1687,6 +1696,8 @@ def _run_auto_search(strategy, *, instrument=None, timeframe="5m", session="rth"
            "wf": is_wf}
     if is_wf:
         out["wf_cut"] = _cut_used
+    if keep_tried:
+        out["_tried"] = [{k: r[k] for k in pkeys if k in r} for r in records]
     if steer_info is not None:   # P2 steering (#36) — only ever set by the non-WF branch
         out["steering"] = steer_info
     if not is_wf:   # config-PnL spread + param points for distribution / scatter / heatmap
@@ -2096,13 +2107,16 @@ def _run_auto_search(strategy, *, instrument=None, timeframe="5m", session="rth"
                 out["mc"] = monte_carlo_drawdown(win_pnls, n_sims=int(mc_sims))
             if compute_dsr:
                 srs = []
+                # an earlier round's setting that has too few trades in this one was still a try
+                _have = {tuple(sorted((k, r[k]) for k in pkeys if k in r)) for r in records} if also_try else set()
+                _unrecorded = len({tuple(sorted(p.items())) for p in also_try or ()} - _have)
                 for r in ranked[:40]:
                     pp = {k: r.get(k) for k in pkeys if k in r}
                     ent = _pn_cache.get(id(r)) or _etop_entry(pp)[0]
                     if not ent["empty"] and ent["sr"] is not None:
                         srs.append(ent["sr"])
                 out["dsr"] = deflated_sharpe(annualized_sr(win_pnls, years), srs,
-                                             len(records), years)
+                                             len(records) + _unrecorded, years)
     # MAE/MFE always (cheap winner backtest) so AI-loop diagnostics get it too.
     if best and "mae_mfe" not in out:
         try:
