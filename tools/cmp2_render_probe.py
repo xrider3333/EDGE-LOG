@@ -11005,6 +11005,21 @@ def main(argv=None):
     if not r5b_ok:
         fail('r5_rbpf0: RUNBOARD must keep a real profit factor of 0 on a stretch that traded -- see the r5_rbpf0 line')
 
+    # Study row ttmsqz4:1026 (run #289) is rewritten when its run is repeated (31 December 2026: lockbox $5,073 -> $10,919),
+    #   so r5_lbonly and r6_yrscol work out its figures from the row in the page under test, never from a typed number.
+    #   The injected run dates the lockbox 2025-06-30 to 2026-06-30: 365 days.
+    _pg = io.open(alt_index or os.path.join(root, 'index.html'), encoding='utf-8').read()
+    _rows1026 = [x for x in _pg.splitlines() if x.lstrip().startswith('{n:1026,') and 'runs:[289]' in x]
+    _py1026 = _mar1026 = None
+    if len(_rows1026) == 1:
+        _f1026 = [re.search(r',%s:([0-9.]+)' % k, _rows1026[0].split('runs:[289]')[1]) for k in ('lb', 'dd')]
+        if all(_f1026):
+            _v1026 = float(_f1026[0].group(1)) / (365 / 365.25)
+            _py1026 = '$%.*fk' % (1 if _v1026 < 10000 else 0, _v1026 / 1000)
+            _mar1026 = '%.2f' % (_v1026 / float(_f1026[1].group(1)))
+    if _py1026 is None:
+        fail('study row 1026 (run #289) is not in the page once with its lockbox and drawdown -- r5_lbonly and r6_yrscol read it')
+
     # case r5_lbonly
     r = cases.get('r5_lbonly', {})
     _lb, _al = (r.get('lb') or {}), (r.get('all') or {})
@@ -11021,8 +11036,8 @@ def main(argv=None):
         'row 696 is off the ROC chart on LOCKBOX': _lb.get('pt') is False,
         # (owner 2026-10-07) TRADES / YR prints one decimal under 10 and a whole number from 10 up, so 36.6 a year reads 37
         'TRADES / YR is the whole-row figure on all three (36.6, shown 37), a dash with its reason on LOCKBOX': _al.get('TRADES / YR') == '37' and _lb.get('TRADES / YR') == dash5 and _one in (_lb.get('TRADES / YR_tip') or ''),
-        'loaded run: PER YEAR on LOCKBOX is still placed on the year the run dates (hover says 1.00 years), MAR 1.36 on WF + LB only':
-            _wl.get('MAR') == '1.36' and _ll.get('MAR') == dash5 and '1.00 years the run this row cites dates' in (_ll.get('PER YEAR_tip') or ''),
+        'loaded run: PER YEAR on LOCKBOX is still placed on the year the run dates (hover says 1.00 years), MAR from the row on WF + LB only':
+            _mar1026 is not None and _wl.get('MAR') == _mar1026 and _ll.get('PER YEAR') == _py1026 and _ll.get('MAR') == dash5 and '1.00 years the run this row cites dates' in (_ll.get('PER YEAR_tip') or ''),
         'loaded run: WALK-FORWARD + LOCKBOX dates only the lockbox it covers':
             _wl.get('PER YEAR') == _ll.get('PER YEAR') and '1.00 years the run this row cites dates' in (_wl.get('PER YEAR_tip') or ''),
         'loaded run: YEARS shows the whole window the row records, not the dated stretch (round 6)':
@@ -11117,7 +11132,7 @@ def main(argv=None):
         'the YEARS heading says what the column holds for each kind of row':
             'stretches now ticked added up' in _hd6 and 'whole window it records' in _hd6,
         'loaded run: YEARS is the whole window while PER YEAR stays on the dated stretch':
-            _ld.get('YEARS') == '16.1' and _ld.get('PER YEAR') == '$5.1k' and '1.00 years the run this row cites dates' in (_ld.get('PER YEAR_tip') or ''),
+            _ld.get('YEARS') == '16.1' and _py1026 is not None and _ld.get('PER YEAR') == _py1026 and '1.00 years the run this row cites dates' in (_ld.get('PER YEAR_tip') or ''),
         'a run row keeps the ticked stretch length (LOCKBOX 1.0, all three 16.1)': _rl.get('YEARS') == '1.0' and _ra.get('YEARS') == '16.1',
     }
     r6y_ok = all(r6y_chk.values())
