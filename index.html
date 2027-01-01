@@ -8877,8 +8877,8 @@ function ledgerLinesStart(C){const P=(C&&C.pts)||[],n=P.length,day=i=>P[i]&&P[i]
 // owner 01-01 ('if its accurate to webull how it would have traded, then there should be no delination'): a strategy that trades now and got its first order after the chart's first
 //   day is ONE line: its calculated days before that order (its own line of meta/book_asif_x, instead_of = the leg id) and its real trades from then on. Only a strategy that is ONE
 //   run. -> {id, first (its first calculated day of all), days {d: {p, n}} from `from` up to the day before the first order} or null
-function bkaBefore(exec,order1,from){const I=Object.keys(BKA_WB_REAL).filter(k=>BKA_WB_REAL[k]===exec),W=I.length===1&&order1?bkaWb(I[0],'qqq'):null,q=W&&W.leg&&W.leg.qqq;if(!q||!Array.isArray(q.d))return null;
-  const days=bkaDaysOf(q,from||null,null);Object.keys(days).forEach(d=>{if(d>=order1)delete days[d];});return Object.keys(days).length?{id:I[0],first:q.d[0],days:days}:null;}
+function bkaBefore(exec,order1,from){const I=Object.keys(BKA_WB_REAL).filter(k=>BKA_WB_REAL[k]===exec),W=I.length===1&&order1?bkaWb(I[0],'qqq'):null,q0=W&&W.leg&&W.leg.qqq,tw=q0&&qbSigNq()?qbTwins().real[I[0]]:null,q=tw&&tw.leg.qqq?tw.leg.qqq:q0;if(!q||!Array.isArray(q.d))return null;
+  const days=bkaDaysOf(q,tw&&tw.from&&!(from&&from>tw.from)?tw.from:(from||null),null);Object.keys(days).forEach(d=>{if(d>=order1)delete days[d];});return Object.keys(days).length?{id:tw?tw.key:I[0],first:tw?Object.keys(days).sort()[0]:q.d[0],days:days}:null;}
 function ledgerChartRender(wrap,o){
   if(!wrap)return;
   wrap.classList.add('lg-chart');
@@ -13099,23 +13099,28 @@ function bkaInBookOn(id){const B=window._bookLegs;if(!B||!B.books)return false;c
 //   (its key + _NQ, or twin_of = the key; signals from NQ, bought and sold in QQQ) shows the twin's figures, line and trades in the same row, colour and on / off state. The four
 //   lines with real orders show their real trades on QQQ and the calculated twin on NQ. Nothing is saved but the switch itself (el_qb_sig, this browser).
 //   QB_SIG_LIVE false = the switch is not drawn (el_qb_sig_try = '1' shows it in one browser, for a look before it goes live)
-const QB_SIG_LIVE=false,QB_TWIN_REAL={ORB314:'ORB',NOISE382_keel:'NOISE',NOISE545_keel:'NOISE545',NOISE555_keel:'NOISE555'};
+const QB_SIG_LIVE=false,QB_TWIN_REAL={ORB314:'ORB',NOISE304:'NOISE',NOISE382_keel:'NOISE',NOISE545_keel:'NOISE545',NOISE555_keel:'NOISE555'};
+//   Both positions hold the same days: a twin never starts before the first day its QQQ line has. #546 has the settings of #314 and no twin of its own: it shows the twin of #314
+const QB_TWIN_SAME={ORB546:'WB_ORB314_NQ'};
 function qbSigCan(){if(QB_SIG_LIVE)return true;try{return localStorage.getItem('el_qb_sig_try')==='1';}catch(e){return false;}}
 function qbSigNq(){if(!qbSigCan())return false;try{return localStorage.getItem('el_qb_sig')==='NQ';}catch(e){return false;}}
-function qbTwins(){const X=window._bookAsifX;if(!X||!X.legs)return {calc:{},real:{}};if(window._qbTwX===X)return window._qbTwM;const M={calc:{},real:{}};
-  Object.keys(X.legs).forEach(k=>{if(!/_NQ$/.test(k))return;const b=String(X.legs[k].twin_of||k.replace(/_NQ$/,'')),l=X.legs[b],id=l?String(l.instead_of||b):b.replace(/^WB_/,''),ex=QB_TWIN_REAL[id];
-    if(ex)M.real[ex]=k;else if(id!=='NOISE304')M.calc[id]=k;});window._qbTwX=X;return window._qbTwM=M;}
+function qbTwins(){const X=window._bookAsifX;if(!X||!X.legs)return {calc:{},real:{}};if(window._qbTwX===X)return window._qbTwM;const M={calc:{},real:{}},Q=id=>X.legs[Object.keys(X.legs).find(k=>String(X.legs[k].instead_of||'')===id)]||X.legs[id]||X.legs['WB_'+id]||null;
+  const put=(id,k)=>{const l=X.legs[k],q=l.qqq||{},a=(Q(id)||{}).qqq,f=a&&Array.isArray(a.d)&&a.d[0]||null;if(QB_TWIN_REAL[id]){M.real[id]={key:k,leg:l,from:f};return;}
+    if(!f||!Array.isArray(q.d)||!(q.d[0]<f)){M.calc[id]={id:k,leg:l};return;}
+    const I=q.d.map((d,i)=>i).filter(i=>q.d[i]>=f),z=A=>I.map(i=>(A||[])[i]),p=z(q.p),n=z(q.n);M.calc[id]={id:k,leg:Object.assign({},l,{_from:f,qqq:Object.assign({},q,{d:z(q.d),p:p,n:n,net:Math.round(p.reduce((x,v)=>x+(+v||0),0)*100)/100,trades:n.reduce((x,v)=>x+(+v||0),0)})})};};
+  Object.keys(X.legs).forEach(k=>{if(!/_NQ$/.test(k))return;const b=String(X.legs[k].twin_of||k.replace(/_NQ$/,'')),l=X.legs[b];put(l?String(l.instead_of||b):b.replace(/^WB_/,''),k);});
+  Object.keys(QB_TWIN_SAME).forEach(id=>{if(!M.calc[id]&&X.legs[QB_TWIN_SAME[id]])put(id,QB_TWIN_SAME[id]);});window._qbTwX=X;return window._qbTwM=M;}
 // the twin of a line with real orders, its trades in the shape of the box's own ones. null = NQ is off, no twin, or its trades are not read yet (the real ones stay until then)
-function qbTwinTrades(exec,from){if(!qbSigNq())return null;const k=qbTwins().real[exec];if(!k)return null;const T=bkaTradesGet(k);if(!T||T.st!=='ok'||!(T.rows||[]).length)return null;
+function qbTwinTrades(id,from,to){const w=qbSigNq()?qbTwins().real[id]:null;if(!w)return null;const k=w.key,exec=QB_TWIN_REAL[id],T=bkaTradesGet(k);if(!T||T.st!=='ok'||!(T.rows||[]).length)return null;
   const run=(/(\d{3,})/.exec(k)||[])[1]||'0',ts=x=>String(x||'').replace('T',' ').slice(0,16)+':00';
-  return T.rows.filter(x=>x&&x.open!==true&&(!from||String(x.xt||x.d).slice(0,10)>=from)).map(x=>{const q=x.q||{},et=x.et||x.d+'T09:30',xt=x.xt||x.d+'T16:00',v=q.usd!=null?+q.usd:+x.pnl||0;return {leg:exec,_nq:true,trade_id:'NQ_'+run+'-'+String(et).replace(/[-:]/g,'').slice(0,13)+'00Z-'+(x.side==='short'?'S':'L'),
+  return T.rows.filter(x=>x&&x.open!==true&&(!from||String(x.et||x.d).slice(0,10)>=from)&&(!to||String(x.et||x.d).slice(0,10)<=to)).map(x=>{const q=x.q||{},et=x.et||x.d+'T09:30',xt=x.xt||x.d+'T16:00',v=q.usd!=null?+q.usd:+x.pnl||0;return {leg:exec,_nq:true,trade_id:'NQ_'+run+'-'+String(et).replace(/[-:]/g,'').slice(0,13)+'00Z-'+(x.side==='short'?'S':'L'),
     side:x.side,shares:String(q.sh||x.size||10),size:'1.0',entry_ts:ts(et),exit_ts:ts(xt),entry_px:x.ep,exit_px:x.xp,stop_px:x.stop!=null?x.stop:null,pnl:v,pnl_record:v,pnl_record_src:'calc',exit_reason:'calculated, NQ signals',book_only:false};});}
 function qbSigHtml(){const nq=qbSigNq(),b=(v,t)=>'<button type="button" data-qbsig="'+v+'" class="'+((v==='NQ')===nq?'active':'')+'" aria-pressed="'+((v==='NQ')===nq)+'" title="'+t+'">'+v+'</button>';
   return '<span class="lg-sig" role="group" aria-label="signals"><span class="lgc-lbl">SIGNALS</span>'+b('QQQ','signals from QQQ prices, as the box trades')+b('NQ','signals from NQ prices, bought and sold in QQQ: calculated, no orders')+'</span>';}
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-qbsig]');if(!b)return;const v=b.getAttribute('data-qbsig');if((v==='NQ')===qbSigNq())return;
   try{localStorage.setItem('el_qb_sig',v);}catch(x){}renderApp();});
 function bkaWb(id,m){const X=window._bookAsifX;if(!X||!X.legs)return null;if(BKA_UNIT[id]&&m!=='one'&&(m==='book'||bkaInBookOn(String(id))))return null;if(window._bkaWbX!==X){window._bkaWbX=X;const M=window._bkaWbM={};Object.keys(X.legs).forEach(k=>{const o=X.legs[k]&&X.legs[k].instead_of;if(o)M[String(o)]=k;});}
-  const k=(m!=='qqq'&&qbSigNq()&&qbTwins().calc[String(id)])||window._bkaWbM[String(id)];return k?{id:k,leg:X.legs[k]}:null;}
+  const tw=m!=='qqq'&&qbSigNq()&&qbTwins().calc[String(id)];if(tw)return tw;const k=window._bkaWbM[String(id)];return k?{id:k,leg:X.legs[k]}:null;}
 // WEBULL PAPER: these run with real paper orders, so their replay never stands beside the real line (MANAGER 12-30; NOISE #304 12-31: its real orders ran until 23 September)
 const BKA_WB_REAL={NOISE304:'NOISE',NOISE382_keel:'NOISE',NOISE545_keel:'NOISE545',NOISE555_keel:'NOISE555'};
 function bkaRealOf(id){return ((BOOKS_LEG_CLASS[id]||{}).exec_leg)||(Object.prototype.hasOwnProperty.call(BKA_WB_REAL,id)?BKA_WB_REAL[id]:null);}
@@ -13285,7 +13290,7 @@ function bkaShadowRaw(s,o){o=o||{};let raw=o.rows,stock=false;
   if(!raw){const T=bkaTradesGet(bkaTrId(s.id,o.qqq,o.m));if(!T||T.st!=='ok')return null;
     const L=bkaLegB(o.qqq?'qb':'nt8',s.id,o.m);stock=!L||L.kind==='stock'||!!(o.qqq&&L.qqq&&L.qqq.same);raw=[];
     const mult=pos(L&&L.mult)||(stock?1:null);
-    T.rows.forEach((r,i)=>{if(r.open===true)return;
+    T.rows.forEach((r,i)=>{if(r.open===true||(o.qqq&&L&&L._from&&r.d<L._from))return;
       if(stock||!o.qqq){const st=pos(r.stop),ep=pos(r.ep);
         raw.push({i:i,d:r.d,et:r.et,xt:r.xt,side:r.side,ep:r.ep,xp:r.xp,qty:+r.size,fu:stock,late:!!r.late,pnl:r.pnl,r:pos(r.risk_usd)||((st&&ep&&mult&&Math.abs(ep-st)>0)?Math.abs(ep-st)*mult:null)});}
       else if(r.q&&r.q.usd!=null&&+r.q.sh>0)raw.push({i:i,d:r.d,et:r.et,xt:r.xt,side:r.side,ep:r.ep,xp:r.xp,qty:+r.q.sh,late:!!r.late,pnl:r.q.usd,pxWord:r.px==='QQQ'?null:(r.px||(/STOCK|PANEL|BASKET/i.test(String((L&&L.instrument)||''))?'stock':'NQ')),r:pos(r.q.risk_usd)});});}
@@ -60358,15 +60363,19 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
           +modelSection+'</div>';
       }else{
         // SIGNALS on NQ: a line whose twin is read shows the twin's trades for its own; its real lots and today figure stay out with its real trades
-        //   Both positions count from the same day, the ledger's first real trade (board 410), else every other line would move with the switch
-        const qbNq={},qbFirst0=(QE.trades_all||[]).reduce((a,t)=>{const d=t&&t.shadow!==true&&String(t.shadow||'').toLowerCase()!=='true'&&String(t.layer||'').toLowerCase()!=='shadow'?String(t.exit_ts||t.entry_ts||'').slice(0,10):'';return d&&(!a||d<a)?d:a;},'');if(qbSigNq())['ORB','NOISE','NOISE545','NOISE555'].forEach(k=>{const T=qbTwinTrades(k,qbFirst0);if(T)qbNq[k]=T;});
-        const qbNqHas=k=>Object.prototype.hasOwnProperty.call(qbNq,k),qbNqAny=Object.keys(qbNq).length>0;
+        //   Both positions hold the same days: the twin's trades stand for the real ones from that line's first real trade on (the days before it stay calculated days, _lgvPreSet), and
+        //   within the days of its run (#304 until 23 September, #382 after)
+        const qbIsShadowRow=t=>!!t&&(t.shadow===true||String(t.shadow||'').toLowerCase()==='true'||String(t.layer||'').toLowerCase()==='shadow');
+        const qbNqSeg=!qbSigNq()?[]:Object.keys(QB_TWIN_REAL).map(id=>{const k=QB_TWIN_REAL[id],no='#'+(/\d{3,}/.exec(id)||[])[0],V=QE_LEG_VERSIONS.filter(v=>v.leg===k),a=V.filter(v=>v.to===no).map(v=>v.date).sort()[0]||null,z=V.filter(v=>v.from===no).map(v=>v.date).sort()[0]||null,
+          to=z?new Date(Date.parse(z+'T12:00:00Z')-864e5).toISOString().slice(0,10):null,day=t=>String((t&&(t.entry_ts||t.exit_ts))||'').slice(0,10),f=(QE.trades_all||[]).reduce((m,t)=>{const d=t&&qbFamOf(t.leg)===k&&!qbIsShadowRow(t)?day(t):'';return d&&(!m||d<m)?d:m;},''),from=a&&a>f?a:f;
+          const T=qbTwinTrades(id,from||null,to);return T?{id:id,leg:k,run:no,from:from,to:to,rows:T,has:t=>qbFamOf(t&&t.leg)===k&&day(t)>=from&&(!to||day(t)<=to)}:null;}).filter(Boolean);
+        const qbNqOf=(k,no)=>qbNqSeg.find(x=>x.leg===k&&(no?x.run===no:!x.to)),qbNqHas=k=>!!qbNqOf(k),qbNqAny=qbNqSeg.length>0;
+        const qbNqEnd=x=>{const e=x?((qbTwins().real[x.id]||{}).leg||{}).data_end:null;return e&&x.to&&e>x.to?x.to:e||null;};
         const positions=qbNqAny?Object.fromEntries(Object.entries(QE.positions||{}).filter(x=>!qbNqHas(qbFamOf(x[0])))):(QE.positions||{});
         const qbHeld=qbHeldLegs(QE);   // HOLD OVERNIGHT: {leg: {gap}} for the lots the box carries past the close on purpose
         // Shadow legs never enter this board (owner rule). The box keeps them out of trades_all; a row flagged
         // shadow that ever slips in is dropped once, here, so the hero, the chart, the stats, the calendar, the
         // trade list and the export all count the same trades.
-        const qbIsShadowRow=t=>!!t&&(t.shadow===true||String(t.shadow||'').toLowerCase()==='true'||String(t.layer||'').toLowerCase()==='shadow');
         // STRATEGY SWITCHES (owner 11-18): each strategy in the list has an on / off switch; board 477 (12-31): the headline, the stats,
         // the calendar and the trade list count EVERY strategy that ever traded here, retired ones too; a switch changes the chart alone, whose
         // total then says what it leaves out. All are on by default. Remembered per viewer (el_qb_legs_off, a JSON list of families). Nothing is deleted: an off leg keeps
@@ -60374,7 +60383,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         window._qbLegIds=QE_LEGS.map(l=>l[0]);   // the saved selections read it
         const qbLegsOff=(()=>{if(Array.isArray(window._qbLegsOff))return window._qbLegsOff;let a=null;try{const v=localStorage.getItem('el_qb_legs_off');if(v!=null)a=JSON.parse(v);}catch(e){}
           return window._qbLegsOff=Array.isArray(a)?a:(Array.isArray(window.__qbLegsOffDefault)?window.__qbLegsOffDefault.slice():[]);})();
-        const qbRealTrades=(QE.trades_all||[]).filter(t=>!qbIsShadowRow(t)),qbAllTradesFixed=!qbNqAny?qbRealTrades:qbRealTrades.filter(t=>!qbNqHas(qbFamOf(t&&t.leg))).concat(...Object.values(qbNq)).sort((a,b)=>String(b.exit_ts||'')<String(a.exit_ts||'')?-1:1);   // every counted-kind trade, the switches aside (the leg rows read these)
+        const qbRealTrades=(QE.trades_all||[]).filter(t=>!qbIsShadowRow(t)),qbAllTradesFixed=!qbNqAny?qbRealTrades:qbRealTrades.filter(t=>!qbNqSeg.some(x=>x.has(t))).concat(...qbNqSeg.map(x=>x.rows)).sort((a,b)=>String(b.exit_ts||'')<String(a.exit_ts||'')?-1:1);   // every counted-kind trade, the switches aside (the leg rows read these)
         // v91.81 SIZING (owner 11-22: 'what the pnls would look like if they werent the 10 share'): RISK n % re-prices every closed trade in the
         // range with lgvSizeChain (the v91.80 rule) in QQQ SHARES, the share equivalent of the NQ rule: start = the hero's realized-% base (the
         // account at the range start: net_liq - the open mark - the range's realized, as traded; no account read = $30,000, said so), risk a share
@@ -60692,7 +60701,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         const _lgvShQbMem=(()=>{try{return _lgvShSetQb(_lgvFromQb,qbShClosed);}catch(e){console.warn('ledger views shadows:',e);return [];}})();
         // board 482: the calculated days of each strategy that trades now before its first order, as a leg of their own (preOf = the strategy). The chart and the strategy's row always
         //   hold them; the headline, the tiles, the calendar and the trade list only while another calculated strategy is on ('incl. calculated') - else those are the account alone
-        const _lgvPreSet=from=>{try{return QE_LEGS.filter(l=>QE_LEGS_RETIRED.indexOf(l[0])<0&&!qbNqHas(l[0])).map(l=>{const f=qbAllTrades.reduce((a,t)=>{const d=qbFamOf((t&&t.leg)||'?')===l[0]?qeTradeDate(t):null;return d&&(!a||d<a)?d:a;},null),q=bkaBefore(l[0],f,from);
+        const _lgvPreSet=from=>{try{return QE_LEGS.filter(l=>QE_LEGS_RETIRED.indexOf(l[0])<0).map(l=>{const f=qbRealTrades.reduce((a,t)=>{const d=qbFamOf((t&&t.leg)||'?')===l[0]?qeTradeDate(t):null;return d&&(!a||d<a)?d:a;},null),q=bkaBefore(l[0],f,from);
           return q?{id:q.id,preOf:l[0],name:qbLegFullName(l[0],l[3]),style:{color:l[2]},first:q.first,days:q.days,stopRisk:null}:null;}).filter(Boolean);}catch(e){console.warn('ledger calculated days:',e);return [];}};
         const _lgvPreMem=_lgvPreSet(_lgvFromQb),_lgvCalcOn=_lgvShQbMem.length>0||(_lgvPreMem.length>0&&(()=>{try{return _lgvShSetQb(_lgvFirstQb,qbShClosed).length>0;}catch(e){return false;}})());
         const _lgvEffQb=(lgvApplied('qb')&&_lgvCalcOn)?'whatif':'live';
@@ -61333,14 +61342,14 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
                 //   10-18 note always intended ("a leg that holds overnight reads as one figure").
                 //   Under it, small, the open part alone - no lots, no share count. Everything else
                 //   is in the expander, one tap away: the split, the lots, the shares, the set.
-              row:{key:key,kp:Object.assign(ledgerKpOfLeg(LEDGER_KP_QBKEY[key]||key),{end:(qbNqHas(key)&&((window._bookAsifX.legs[qbTwins().real[key]]||{}).data_end))||QF.docDate||null,lat:legRangeRows.filter(t=>!t.book_only&&!t._calcPre&&!t._nq).map(lgLatOf),list:legRangeRows.map(t=>({d:qeTradeDate(t)||'',p:qePnlOf(t)})),tot:fgHas?fgTot:null}),name:label+' '+qbRunLinkHtml(qeLegShortTag(key,runNo),key),nameColor:color,tag:pill+infoToggleHtml+qbKeelDot.replace(/title="[^"]*"/,()=>'title="'+qbKeelWhy+'"'),wrap:true,
+              row:{key:key,kp:Object.assign(ledgerKpOfLeg(LEDGER_KP_QBKEY[key]||key),{end:qbNqEnd(qbNqOf(key))||QF.docDate||null,lat:legRangeRows.filter(t=>!t.book_only&&!t._calcPre&&!t._nq).map(lgLatOf),list:legRangeRows.map(t=>({d:qeTradeDate(t)||'',p:qePnlOf(t)})),tot:fgHas?fgTot:null}),name:label+' '+qbRunLinkHtml(qeLegShortTag(key,runNo),key),nameColor:color,tag:pill+infoToggleHtml+qbKeelDot.replace(/title="[^"]*"/,()=>'title="'+qbKeelWhy+'"'),wrap:true,
                 venue:(!qbRetiredNow&&!qbNqHas(key)&&!/no orders/i.test(String(caveat||'')))?{label:'BOX',tip:'Live: runs on the Oracle box, which places this leg’s orders on the Webull paper account.'}:null,
                 // owner 12-01 (board 206): a plain reason instead of the dash. Box at 0 shares (its config turns the leg off) = its
                 //   signals open no position, and each engine exit is logged 'exit_no_lot'; the count of those is shown in the hover
                 nilWhy:fgHas?null:(qbBoxOff(window._qqqExec,key)?('Off on the box: its config has this leg paused at 0 shares, so its signals open no position'+(qbNoLotN(window._qqqExec,key)?(' ('+qbNoLotN(window._qqqExec,key)+' signalled entries skipped in the box log)'):'')+'. Turning it back on is a box change, not a switch on this page.')
                   :(legLast?('No closed trades in the chosen range - its last trade closed '+legLast+'.'):'No trades yet - the box has not closed a trade for this leg.')),
                 nilShort:fgHas?null:(qbBoxOff(window._qqqExec,key)?'off on box':(legLast?'none in range':'no trades yet')),sw:{on:qbLegsOff.indexOf(key)<0},off:qbLegsOff.indexOf(key)>=0,
-                xlines:qbNqHas(key)?['SIGNALS is on NQ: calculated since the first paper trade here, bought and sold in QQQ, no orders. The real paper trades stand under QQQ.']:(_lgvSizedQb&&_lgvSizedQb.worstL&&_lgvSizedQb.worstL[key])?[(w=>'Sized off worst backtest loss, no stop: '+(w.pct?((w.pct*100).toFixed(2)+' % of the entry price a share (about $'+(+w.ps).toFixed(0)+' on the last trade)'):('$'+(+w.ps).toFixed(2)+' a share of risk'))+'.')(_lgvSizedQb.worstL[key])]:null,
+                xlines:qbNqHas(key)?['SIGNALS is on NQ: calculated over the same days, bought and sold in QQQ, no orders. The real paper trades stand under QQQ.']:(_lgvSizedQb&&_lgvSizedQb.worstL&&_lgvSizedQb.worstL[key])?[(w=>'Sized off worst backtest loss, no stop: '+(w.pct?((w.pct*100).toFixed(2)+' % of the entry price a share (about $'+(+w.ps).toFixed(0)+' on the last trade)'):('$'+(+w.ps).toFixed(2)+' a share of risk'))+'.')(_lgvSizedQb.worstL[key])]:null,
                 sub:'',
                 value:fgHas?('<span data-qbrowequity="'+key+'" title="'+(legOpenPnl!=null?'closed trades in the range PLUS the open position now':'closed trades in the range - nothing open')+'">'+ledgerSigned(fgTot)+'</span>'):'&mdash;',cls:fgHas?ledgerCls(fgTot):'',
                 value3:'',
@@ -61548,9 +61557,10 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
            gAll.rows.forEach(r=>{const k=String((r&&r.key)||'');if(/^(?:bka|sh):(?:NIGHTFADE|ENGUQ_?(?:335|556))/.test(k))mw(r,'night','Also trades outside 9:30 to 16:00 New York.');
              if(/^bka:ORB(?:234|314)_gate$/.test(k))mw(r,'NQ + filter','NQ signals, filtered: its trades come from NQ prices, filtered by the model, with the dollars turned into QQQ size. EXPLORE has no row to compare it with.');
              if(BKA_UNIT[k.slice(4)]&&k.slice(0,4)==='bka:'&&bkaWb(k.slice(4),'one')&&!bkaWb(k.slice(4)))mw(r,'x'+BKA_UNIT[k.slice(4)]+' in book','A book that holds this line is switched on, so it counts '+BKA_UNIT[k.slice(4)]+' units, as the book trades it. Without the book it is one unit, as on EXPLORE.');
-             if(qbSigNq()){const id=k.slice(0,4)==='bka:'?k.slice(4):'',w=id?(bkaWb(id,'qqq')||{leg:(window._bookAsifX&&window._bookAsifX.legs||{})[id]}).leg:null,tw=qbTwins();   // board 490
-               if(id?(w&&w.instrument==='QQQ'&&!BKA_UNIT[id]&&!tw.calc[id]):(/^(?:ORB|NOISE|NOISE545|NOISE555)$/.test(k)&&!tw.real[k]))mw(r,'QQQ','No NQ version yet: this line still takes its signals from QQQ.');}
-             if(k==='bka:ORB546')mw(r,'real: #314','Same settings as '+runText('#314')+': the real paper fills stand under '+runText('#314')+'.');});
+             if(qbSigNq()){const old=/^~old:([A-Z0-9]+?)(\d{3})$/.exec(k);if(old&&!qbNqOf(old[1],'#'+old[2]))mw(r,'QQQ','No NQ version yet: this line still takes its signals from QQQ.');
+               const id=k.slice(0,4)==='bka:'?k.slice(4):'',w=id?(bkaWb(id,'qqq')||{leg:(window._bookAsifX&&window._bookAsifX.legs||{})[id]}).leg:null,tw=qbTwins();   // board 490
+               if(id?(w&&w.instrument==='QQQ'&&!BKA_UNIT[id]&&!tw.calc[id]):(/^(?:ORB|NOISE|NOISE545|NOISE555)$/.test(k)&&!qbNqOf(k)))mw(r,'QQQ','No NQ version yet: this line still takes its signals from QQQ.');}
+             if(k==='bka:ORB546'&&!qbSigNq())mw(r,'real: #314','Same settings as '+runText('#314')+': the real paper fills stand under '+runText('#314')+'.');});
            legListHtml=ledgerListHtml([gAll].concat(retRows.length?[gRet]:[]),{id:'qb',kp:{base:qbPctRangeBase,range:qbRange,fixed:lgvSize('qb')==='fixed'},sortOn:true,title:'Strategies',cls:'lg-list-row1 lgv-side',sizedUnit:lgvSize('qb')!=='fixed'?'10 sh':'',
             moreSet:qbLegOpenSet});}
           // the phone's one-line header for the list (item 38): 'N live · +$X · N open'
@@ -61655,7 +61665,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
             const dated=pts.map((p,i)=>(i&&p.date)?i:-1).filter(i=>i>0);
             if(dated.length){
               const d0=pts[dated[0]].date,d1=pts[dated[dated.length-1]].date;
-              Array.from(new Set(QE_LEG_VERSIONS.filter(v=>!qbNqHas(v.leg)).map(v=>v.date))).sort().forEach(md=>{
+              Array.from(new Set(QE_LEG_VERSIONS.map(v=>v.date))).sort().forEach(md=>{
                 if(md<d0||md>d1)return;
                 const idx=dated.find(i=>pts[i].date>=md);if(idx==null)return;
                 const vsAt=QE_LEG_VERSIONS.filter(v=>v.date===md);
