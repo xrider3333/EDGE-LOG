@@ -73,6 +73,13 @@ def test_future_bars_do_not_change_the_past(kw):
             if upto: assert math.isclose(got[-1][5], t[5], rel_tol=1e-12) and got[-1][1] == t[1]
 
 
+def test_levels_rows_are_the_first_stops_and_change_nothing():
+    ix, o, h, l, c = tape(); a = S.run_backtest(o, h, l, c, index=ix, return_trades=True); b = S.run_backtest(o, h, l, c, index=ix, return_trades=True, return_levels=True)
+    assert "levels" not in a and a["trades"] == b["trades"] and len(b["levels"]) == len(b["trades"])
+    for t, r in zip(b["trades"], b["levels"]):
+        assert (r["entry_bar"], r["side"], r["entry"]) == (t[0], t[3], t[4]) and math.isclose(abs(r["entry"] - r["stop"]), t[6]) and math.isclose(r["risk"], t[6])
+
+
 def test_scale_flat_at_1555_and_times():
     ix, o, h, l, c = tape(); a = S.run_backtest(o, h, l, c, index=ix, return_trades=True)["trades"]; b = S.run_backtest(2 * o, 2 * h, 2 * l, 2 * c, index=ix, return_trades=True)["trades"]
     assert [x[:2] for x in a] == [x[:2] for x in b] and np.allclose([x[2] * 2 for x in a], [x[2] for x in b])

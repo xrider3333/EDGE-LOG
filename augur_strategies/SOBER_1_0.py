@@ -30,6 +30,7 @@ STRATEGY_NAME = "SOBER TREND 1.0 - average, 8-bar high, efficiency and noise ban
 DESCRIPTION = ("NQ 5m: close beyond a rising EMA, the last 8 bars, the noise band and an efficiency ratio of 0.4, 09:40 to 15:00; "
                "stop 2 x ATR, trail 3.5 x ATR (0 = none), out at 15:55.")
 _AUGUR_MARKET = {"instrument": "NQ", "timeframe": "5m"}
+PNL_UNITS = "points"
 ROLL_SIGNAL = "ratio"          # every rule is a ratio of prices: the contract switch comes out as a factor, fills stay raw
 
 DEFAULT_PARAMS = {
@@ -89,7 +90,7 @@ def _features(o, h, l, c, mins, day, p):
 
 def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=None, ema_len=50, brk_len=8, er_min=0.4, er_len=10,
                  band_mult=1.0, stop_k=2.0, trail_k=3.5, max_trades=0, day_ema=0, band_days=14, atr_len=14, rise_bars=1,
-                 anchor_close=1, trail_live=0, return_trades=False, _stop_event=None, _pause_event=None, **_ignore):
+                 anchor_close=1, trail_live=0, return_trades=False, return_levels=False, _stop_event=None, _pause_event=None, **_ignore):
     o, h, l, c = (np.asarray(x, float) for x in (opens, highs, lows, closes)); n = len(c)
     if n < 500 or index is None:
         return None
@@ -135,4 +136,7 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
            "wins": int(len(w)), "losses": int(len(q))}
     if return_trades:
         out["trades"] = log
+        if return_levels:                                    # the first stop of every trade, in the shape NOISE_1_0 uses; log only
+            out["levels"] = [{"entry_bar": t[0], "side": t[3], "entry": t[4], "risk": t[6], "stop": t[4] - t[3] * t[6], "target": None,
+                              "be_trigger": None, "be_stop": None, "be_bar": None, "trail": False, "partial": False} for t in log]
     return out
