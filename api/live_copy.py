@@ -1308,7 +1308,7 @@ def _never_landed(state, adapter, coid, times, log, clock):
     if part.get("intent") == "CLOSE" and without and at == without + n * way:
         if test:
             _sale_landed(state, adapter, coid, part, n, log)
-        elif _share_gone(state, adapter, coid, log, clock):
+        elif _share_gone(state, adapter, coid, log, clock) and not _not_ours(state):      # else gone_watch rings
             _tell(state, f"sold_unknown:{coid}", "its share is gone from the account, but Webull does not find the sale. "
                   "It opens nothing and keeps looking until the close; if the share shows again, it is sold again", "high",
                   log)
@@ -1407,16 +1407,23 @@ def entry_share(state, adapter, nowdt, log=print, clock=_clock, kill=False):
         _tell(state, f"ours:{coid}", f"Webull has no record of the {LEG} entry, but the account shows its share. It treats "
               "the share as its own: stop and exit work, do not sell it by hand", "urgent", log)
         return
+    if _by_hand(state, nowdt, at + _not_ours(state), kill, log):
+        log(f"[live-copy] {coid} has no record and the account shows {at:g} QQQ on top of the count: nothing is sent")
+        part["hand"] = True                                  # he closes it: day_end asks for the price
+
+
+def _by_hand(state, nowdt, n, kill, log):
+    """Nobody can tell whose the QQQ in the account are: an urgent note every minute. True = it rang."""
     minute = f"{nowdt:%H:%M}"
     if kill or not _in_session(nowdt) or _MEM["answers"].get("hand") == minute:
-        return
+        return False
     _MEM["answers"]["hand"] = minute
     lot = (state.get("legs") or {}).get(LEG) or {}
     stop = _num((lot.get("levels") or {}).get("stop_px"))
-    log(f"[live-copy] {coid} has no record and the account shows {at:g} QQQ on top of the count: nothing is sent")
     _tell(state, f"hand:{minute}", f"it cannot tell whose QQQ this is, so it sells nothing and there is NO STOP: close "
-          f"QQQ by hand in the Webull app. The account shows {at + _not_ours(state):g} QQQ"
+          f"QQQ by hand in the Webull app. The account shows {n:g} QQQ"
           + (f", the stop price is {stop:.2f}" if stop else ""), "urgent", log)
+    return True
 
 
 def _never_ours(state, adapter, part, log):
@@ -1450,8 +1457,9 @@ def _share_gone(state, adapter, coid, log, clock):
     return True
 
 
-def gone_watch(state, adapter, nowdt, log=print, clock=_clock):
-    """One rule, 2, and the end of the day for everything that is still unclear."""
+def gone_watch(state, adapter, nowdt, log=print, clock=_clock, kill=False):
+    """One rule, 2, and the end of the day for everything that is still unclear. Gone only because the owner's own
+    QQQ are taken off, while the account still shows some = it may be ours (S7, F3): no sale, the hand note."""
     g, ids = state.get("_share_gone"), unclear(state, adapter)
     parts = adapter._state.get("order_parts") or {}
     if not g and ids and all((parts.get(c) or {}).get("ours") for c in ids) and adapter._held_legs(adapter._state).get(LEG):
@@ -1468,6 +1476,8 @@ def gone_watch(state, adapter, nowdt, log=print, clock=_clock):
                 _tell(state, "back_again", "Webull shows its share again, the 0 before was wrong. Its stop and its exit work "
                                            "again, do not sell it by hand", "high", log)
                 log(f"[live-copy] the real account shows {at:g} QQQ again: the share is guarded again")
+        elif at is not None and at + _not_ours(state):
+            _by_hand(state, nowdt, at + _not_ours(state), kill, log)
     done = state.get("_day_ended")
     if ids:
         day_end(state, adapter, nowdt, ids, log, clock)
@@ -1502,6 +1512,8 @@ def day_end(state, adapter, nowdt, ids, log=print, clock=_clock):
     at, seen, shut = looks(state, adapter, clock, log), _MEM["answers"].get("looks") or [], _close_of(max(since))
     if at is None or not seen or seen[-1][0] < shut:
         return
+    if at and at + _not_ours(state) == 0:                    # the account is empty: the owner's own are gone as well
+        state["_acct_base"] = at = 0
     if at:
         if not _in_session(nowdt):
             _still_there(state, at, ids, nowdt, log)
@@ -1770,7 +1782,7 @@ def kill_step(state, adapter, nowdt, kb, log=print, clock=_clock):
     from . import qqq_exec as qe
     late_answers(state, adapter, log, clock)
     entry_share(state, adapter, nowdt, log, clock, kill=True)
-    gone_watch(state, adapter, nowdt, log, clock)
+    gone_watch(state, adapter, nowdt, log, clock, kill=True)
     settle_rows(state, adapter, log)
     said = closer(state, adapter, nowdt, log, clock, kill=kb)
     second_exit_watch(state, adapter, log, clock)
@@ -1839,13 +1851,16 @@ def settle_rows(state, adapter, log=print, clock=_clock):
             r.get("client_order_id"), clean(r.get("signal_id") or "x"))), None)
         sid = (row or {}).get("signal_id") or coid
         ok = str((row or {}).get("ok")) == "True"
+        if not n and p.get("hand") and final == "NOT_PLACED":  # he was told to close it: a trade until he says its price, or NONE
+            n = int(p.get("qty") or 0)
         if not n:
             if ok and not qe._update_broker_order_row(sid, {"ok": False, "outcome": final}, log=log):
                 continue
             done.append(coid)
             continue
         if not ok:
-            new = {"ok": True, "sent": True, "mode": "LIVE", "shares": n, "reason": "Webull confirmed it later"}
+            new = {"ok": True, "sent": True, "mode": "LIVE", "shares": n, "reason": "closed by hand as told, Webull has no record"
+                   if p.get("hand") and final == "NOT_PLACED" else "Webull confirmed it later"}
             if row is None:
                 at = datetime.fromtimestamp(float(p.get("ts") or clock()), qe._now_et().tzinfo)
                 qe._append_csv(qe.BROKER_ORDERS_CSV, qe.BROKER_ORDER_COLS, dict(
@@ -1853,7 +1868,10 @@ def settle_rows(state, adapter, log=print, clock=_clock):
                     signal_id=sid, client_order_id=coid), qe.BROKER_ORDERS_KEEP)
             elif not qe._update_broker_order_row(sid, new, log=log):
                 continue                                  # the file is busy: next tick
-            log(f"[live-copy] the {LEG} {what} {coid} counts now: Webull confirmed it later")
+            log(f"[live-copy] the {LEG} {what} {coid} counts now: {new['reason']}")
+            if "by hand" in new["reason"]:                # Webull has no price for it: result_block asks him
+                done.append(coid)
+                continue
         if final and _num((row or {}).get("broker_fill_px")) is not None:
             done.append(coid)
         elif clock() - asked.get(coid, 0.0 if not ok else float(p.get("ts") or 0)) >= PRICE_EVERY_S:

@@ -59,7 +59,8 @@ $25 a day (closed trades and the open one), $40 a week and $60 in total (closed 
 **Whose share is it (one rule, MANAGER and S7, 31 December; built 1 January 2027).** Only an order's own record at Webull says bought, sold or never happened. The account alone says "unclear". Case by case:
 - **Before an entry** the account is counted, about every 5 s around the end of each 5-minute bar. The count must be 0 and at most 15 s old, else no entry and one note. Count and time are saved before the order goes out (`entry_counts.csv` has the age of each).
 - **Entry without a record, the account changed by exactly our share in our direction, within 15 minutes:** it counts as ours. Stop and exit work at once; one note.
-- **Entry without a record, any other change (for example you bought too), or later than 15 minutes:** nothing is sold and there is NO STOP. The phone rings every minute: close QQQ by hand in the Webull app, with the number of shares and the stop price.
+- **Entry without a record, any other change (for example you bought too), or later than 15 minutes:** nothing is sold and there is NO STOP. The phone rings every minute: close QQQ by hand in the Webull app, with the number of shares and the stop price. After the close it asks for the price you got (`SALE_PRICE`, or `NONE` if that trade never happened); no new trade before that.
+- **You hold QQQ of your own beside ours and sell them within about 30 s of our exit, and our exit has no record:** the account shows one share and nobody can tell whose. Nothing is sold, and the same note rings every minute.
 - **Entry without a record, nothing in the account:** it is asked about until the close. "Not found" never ends an entry. If the share shows after the trade is over, it is sold at once.
 - **Webull says later that the entry never happened, and a share counted as ours:** the program lets go of it, sends nothing more, one note.
 - **One entry without a clear answer = no other entry that day.**

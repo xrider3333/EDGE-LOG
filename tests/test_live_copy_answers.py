@@ -819,7 +819,7 @@ def test_a_wrong_zero_never_hides_the_share(tmp_path, monkeypatch, side, gap, ho
     if gap <= 300:
         assert w.pos == 0 and not w.books(), (path(w), w.sent)
     else:                                                    # later than BACK_S: the owner is told
-        assert w.pos == 0 or any(n[1] == "urgent" and "without a stop" in n[2] for n in w.notes), w.notes
+        assert w.pos == 0 and not w.books(), (path(w), w.notes)
 
 
 @pytest.mark.parametrize("own", [1, -1])

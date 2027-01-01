@@ -213,3 +213,98 @@ def test_one_unclear_entry_bars_the_day_only(start):
     T.next_morning(w)
     w.run(400, until=lambda: w.wall % 300 < 10)
     assert blocked(w) is None and not w.unanswered()
+
+
+# -- S7's reading of ae4bcd0a: F3 and N1 ---------------------------------------------------------------
+def _f3(w, when):
+    """The owner holds one of his own beside ours and sells it within 30 s of our exit, which never arrives."""
+    T.opened(w)
+    w.run(60)
+    T.by_hand(w, up(w))
+    w.run(150)
+    if when < 0:
+        T.by_hand(w, -up(w))
+        w.run(-when)
+    w.answer(("never", 0))
+    w.touch()
+    if when > 0:
+        w.run(when)
+        T.by_hand(w, -up(w))
+    w.run(600)
+
+
+@SIDES
+@pytest.mark.parametrize("when", [-10, 25])
+def test_one_share_left_that_may_be_ours_rings_every_minute_and_is_not_sold(start, side, when):
+    """F3. He closes it as told: nothing is left, nothing rings after the close."""
+    w = start(side)
+    _f3(w, when)
+    rings = w.told(HAND)
+    assert w.pos == up(w) and len(rings) >= 7 and all(n[1] == "urgent" and f"{up(w)} QQQ" in n[2] for n in rings)
+    assert rings[0][0] <= "10:12:30" and not w.told("its share is gone from the account"), rings[0]
+    sent = len(w.sent)
+    T.by_hand(w, -up(w))
+    w.run(120)
+    quiet = len(w.told(HAND))
+    w.at(16, 10)
+    assert len(w.told(HAND)) == quiet and len(w.sent) == sent and w.pos == 0 and not w.books()
+    assert not w.told("should not be there") and not w.unanswered() and not w.state["_acct_base"]
+
+
+@SIDES
+def test_kill_sells_the_share_nobody_can_tell(start, side):
+    w = start(side)
+    _f3(w, 25)
+    w.make_kill()
+    w.run(120)
+    n = len(w.told(HAND))
+    w.run(120)
+    assert w.pos == 0 and not w.books() and len(w.told(HAND)) == n
+
+
+@SIDES
+@pytest.mark.parametrize("says", ["price", "NONE"])
+def test_an_entry_he_closed_as_told_asks_for_its_price(start, side, says):
+    """N1: no record of the entry, closed by hand: no new trade until he says the price, and it counts."""
+    import os
+    w = start(side)
+    no_record(w, 10 ** 7)
+    w.enter()
+    T.by_hand(w, up(w))
+    w.run(120)
+    w.leave()
+    w.run(60)
+    assert w.told(HAND)
+    T.by_hand(w, -2 * up(w))
+    w.run(300)
+    w.at(16, 10)
+    T.next_morning(w)
+    w.run(300)
+    assert not w.unanswered() and w.pos == 0 and not w.books()
+    assert blocked(w) == "the result of the last real trade is not known" and w.told("what the last real share was sold at")
+    entry = lc.real_trades(lc._rows(), ("LIVE",))[-1]["open"]
+    path = os.path.join(lc_out(), lc.SALE_FILE)
+    with open(path, "w") as f:
+        f.write("NONE" if says == "NONE" else str(entry - 2 * up(w)))
+    os.utime(path, (w.wall, w.wall))
+    blocked(w)
+    assert blocked(w) is None or "result" not in blocked(w)
+    assert lc.realized("2026-01-01", ("LIVE",))[0] == (0.0 if says == "NONE" else -2.0)
+
+
+@SIDES
+def test_an_entry_that_never_came_and_never_rang_asks_nothing(start, side):
+    w = start(side)
+    w.answer(("never", 10 ** 7))
+    w.enter()
+    w.run(200)
+    w.leave()
+    w.at(16, 10)
+    T.next_morning(w)
+    w.run(300)
+    assert not w.unanswered() and "result" not in str(blocked(w)) and not w.told("was sold at")
+
+
+def lc_out():
+    from api import qqq_exec as qe
+    return qe.OUT_DIR
