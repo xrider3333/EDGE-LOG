@@ -802,7 +802,7 @@ def _one_method_per_run(fn):
                 new["validate"].update({k: out["validate"].get(k) for k in ("discover", "evolved_file", "discover_err")})
             also = len(tried)
             now = {tuple(sorted(p.items())): p for p in new.pop("_tried", None) or ()}
-            if new.get("n_evaluated"):       # the family's luck line (luck_seat) reads this one: too few trades now was still a try
+            if new.get("n_evaluated"):       # the family's luck line reads this one: too few trades now was still a try
                 new["n_evaluated"] += len(tried.keys() - now.keys())
             tried.update(now)
             out, asked, rounds = new, dict(own), rounds + 1
