@@ -44,7 +44,7 @@ def k(tmp_path, monkeypatch):
         return m
     c.order_v3.place_order.side_effect = place
     c.order_v3.get_order_detail.side_effect = lambda acct, coid, *a: type("R", (), {"json": lambda s: {"orders": [{"client_order_id": coid, "status": "FILLED", "filled_quantity": "1"}]}})()
-    lc._MEM.update(since=None, book_ok=True, unwatched=None, login=None, login_at=0, blind=None, close_only=None, result=None, late_exit=None, acct=None, acct_at=0.0)
+    lc._MEM.update(since=None, book_ok=True, unwatched=None, login=None, login_at=0, blind=None, close_only=None, result=None, late_exit=None, acct=None, acct_at=0.0, sale=False, sale_tries=[], sighted=None, orphan=None, answers={})
     x.unread = False
     def account(*_a, **_k):
         if x.unread: raise TimeoutError("no answer")
@@ -58,6 +58,8 @@ def k(tmp_path, monkeypatch):
     return x
 
 def mirror(x, intent):
+    if intent == "OPEN":                             # block_entries lets no entry out without a fresh count
+        x.st["_count"] = {"at": x.now[0].timestamp(), "qty": 0}
     qe._mirror_to_broker(x.st, leg="ORB", side="long", shares=1, shadow_px=600.0, intent=intent, ts="x",
                          trade_id="ORB_1-20261118T143500Z-L", nowdt=x.now[0], log=lambda *a: None)
 
@@ -87,7 +89,10 @@ def test_kill_off_on(k, tmp_path):
         for _ in range(n):
             qe.kill_from_broker(x.st, cfg, x.now[0], log=lambda *a: None); x.now[0] += timedelta(seconds=5)
     run(30); a = len(x.sent); os.remove(kf); run(1); open(kf, "w").close(); run(20)
-    assert a == 1 and len(x.sent) == 1, x.sent
+    # the order never landed and the share is there in two looks each time: sold again, never sooner than that
+    at = [datetime.strptime(t, "%H:%M:%S") for t, _s in x.sent]
+    assert a <= 2 and {s for _t, s in x.sent} == {"SELL"}
+    assert all((n - m).total_seconds() >= 30 for m, n in zip(at, at[1:])), x.sent
 
 def test_unconfirmed_entry_note(k, monkeypatch):
     x = k; w = osp.StopWatch(clock=lambda: x.now[0].timestamp()); monkeypatch.setattr(qe, "_STOP_WATCH", w)
@@ -109,7 +114,7 @@ def test_login(k, monkeypatch):
     x.refuse[0] = 401; x.now[0] += timedelta(minutes=5); mirror(x, "CLOSE")
     for _ in range(36):
         x.now[0] += timedelta(seconds=5); qe._maybe_resend_broker_orders(x.st, {"session": {}}, x.now[0], True, log=lambda *a: None)
-    assert n[0] <= 2 and x.st.get("_broker_resend"), (n, x.notes)
+    assert 2 <= n[0] <= 5 and x.st.get("_broker_resend"), (n, x.notes)     # a sale waits: two at once, then one a minute
 
 def _real(x):
     return qe._broker_realized_since("", ("LIVE",), log=lambda *a: None)
@@ -120,7 +125,7 @@ def _kill_day(x, tmp_path, price, resend=False):
     monkey = {"client_order_id": None, "status": "FILLED", "filled_quantity": "1"}
     if price:
         monkey["filled_price"] = str(price)
-    x.c.order_v3.get_order_detail.side_effect = lambda acct, coid, *a: type("R", (), {"json": lambda s: {"orders": [dict(monkey, client_order_id=coid)]}})()
+    x.c.order_v3.get_order_detail.side_effect = lambda acct, coid, *a: type("R", (), {"json": lambda s: {"orders": [dict(monkey, client_order_id=coid, **({"filled_price": "600"} if price and coid.endswith("O") else {}))]}})()
     mirror(x, "OPEN"); x.now[0] += timedelta(minutes=5)
     kf = str(tmp_path / "BOOK_KILL"); open(kf, "w").close(); cfg = {"kill_file": kf, "session": {"flat_by": "15:59"}}
     x.refuse[0] = 400; mirror(x, "CLOSE"); x.refuse[0] = None
@@ -128,6 +133,7 @@ def _kill_day(x, tmp_path, price, resend=False):
         qe.kill_from_broker(x.st, cfg, x.now[0], log=lambda *a: None)
         if resend:
             qe._maybe_resend_broker_orders(x.st, cfg, x.now[0], True, log=lambda *a: None)
+        qe._maybe_capture_broker_fills(x.st, cfg, x.now[0], True, log=lambda *a: None)
         x.now[0] += timedelta(seconds=5)
     assert x.pos[0] == 0 and [o[1] for o in x.sent] == ["BUY", "SELL"] and ("KILL" in x.sent[1][2]) is not resend
 
@@ -185,7 +191,9 @@ def _r(ts, leg, intent, side, px, fill="same", **kw):
     ([_r("1", "ORB", "OPEN", "BUY", 600), _r("2", "KILL", "CLOSE", "SELL", "", "", ok="False"),
       _r("3", "KILL", "CLOSE", "SELL", "", 580)], [-20]),
     ([_r("1", "ORB", "OPEN", "BUY", 600, sale_px="NONE"), _r("3", "ORB", "OPEN", "BUY", 500), _r("4", "ORB", "CLOSE", "SELL", 501)], [0, 1]),
-    ([_r("1", "ORB", "OPEN", "BUY", 600), _r("2", "ORB", "CLOSE", "SELL", 590), _r("3", "KILL", "CLOSE", "SELL", 500)], [-10])])
+    ([_r("1", "ORB", "OPEN", "BUY", 600), _r("2", "ORB", "CLOSE", "SELL", 590), _r("3", "KILL", "CLOSE", "SELL", 500)], [-10, None]),
+    ([_r("1", "ORB", "OPEN", "BUY", 600), _r("2", "ORB", "CLOSE", "SELL", 590), _r("3", "KILL", "CLOSE", "SELL", 589),      # one sale
+      _r("4", "KILL", "CLOSE", "BUY", 591)], [-10, -2])])                                      # too many, bought back: counted
 def test_trades_never_mix(rows, want):
     assert [lc._result(t) for t in lc.real_trades(rows, ("LIVE",))] == want
     assert lc.real_trades(rows, ("PAPER",)) == []
@@ -274,14 +282,15 @@ def test_sold_by_hand_is_seen_and_no_seller_sells_again(k, queued, monkeypatch):
         x.refuse[0] = 400; mirror(x, "CLOSE"); x.refuse[0] = None
         assert x.st["_broker_resend"]
     x.pos[0] = 0; _watch(x, 100)
-    assert x.a._held_legs(x.a._state) == {} and x.st["legs"]["ORB"]["broker_closed"]["by"] == "hand"
-    assert any("closed by hand" in m for _p, m in x.notes) and not x.st.get("_broker_resend")
+    assert x.st["_share_gone"]["coid"] is None and any("gone from the real account" in m for _p, m in x.notes)
+    assert lc.unclear(x.st, x.a) and lc.block_entries(x.st, {"shares": {"ORB": 1}}, x.now[0], log=lambda *a: None)
     _all_sellers(x)
     assert "ORB" not in x.st["legs"]                                              # the exit ran to its end
     assert x.pos[0] == 0 and [o[1] for o in x.sent] == ["BUY"], x.sent
+    _watch(x, 900); assert x.st["_share_gone"]                                    # that 0 could be wrong: unclear all day
+    x.now[0] += timedelta(days=1); _watch(x, 100)
+    assert "_share_gone" not in x.st and not x.a._held_legs(x.a._state) and not x.st.get("_broker_resend")
     assert _result_block(x)                                                       # the price is asked for
-    _watch(x, 100); assert "_acct_watch" in x.st                                  # that 0 could be wrong: watched all day
-    x.now[0] += timedelta(days=1); _watch(x, 100); assert "_acct_watch" not in x.st
 
 
 def test_the_same_sellers_do_sell_a_held_share_once(k, monkeypatch):
@@ -301,7 +310,7 @@ def test_an_unreadable_account_changes_nothing_and_the_exit_still_sells(k, monke
 
 
 def test_a_sale_in_the_gap_rings_buy_it_back(k):
-    x = k; mirror(x, "OPEN"); _watch(x, 40); x.pos[0] = 0; x.now[0] += timedelta(seconds=5); mirror(x, "CLOSE")
+    x = k; mirror(x, "OPEN"); _lot(x); _watch(x, 40); x.pos[0] = 0; x.now[0] += timedelta(seconds=5); mirror(x, "CLOSE"); x.st["legs"].clear()
     assert x.pos[0] == -1
     _watch(x, 45)
     assert [p for p, m in x.notes if "buy 1 QQQ back" in m or "short 1 QQQ" in m] == ["urgent"], x.notes
@@ -309,9 +318,10 @@ def test_a_sale_in_the_gap_rings_buy_it_back(k):
 
 
 def test_one_zero_alone_or_during_an_order_is_not_believed(k):
-    x = k; mirror(x, "OPEN"); x.pos[0] = 0; _watch(x, 15); x.pos[0] = 1; _watch(x, 90)
+    x = k; mirror(x, "OPEN"); _lot(x); x.pos[0] = 0; _watch(x, 15); x.pos[0] = 1; _watch(x, 90)
     assert x.a._held_legs(x.a._state) == {"ORB": 1.0}
     part = next(iter(x.a._state["order_parts"].values())); part.pop("final_status", None); part["pending"] = True
+    x.c.order_v3.get_order_detail.side_effect = TimeoutError("no answer")          # else it is asked again and settled
     x.pos[0] = 0; _watch(x, 200)
     assert x.a._held_legs(x.a._state) == {"ORB": 1.0}
 
@@ -329,7 +339,7 @@ def test_the_owners_answer_stays_after_the_next_order_and_an_old_file_waits(k, t
 def test_a_hanging_account_read_never_holds_the_tick(k, monkeypatch):
     import threading
     import time as real
-    x = k; mirror(x, "OPEN"); gate = threading.Event()
+    x = k; mirror(x, "OPEN"); _lot(x); gate = threading.Event()
     monkeypatch.setattr(lc, "_ask_account", ASK)
     monkeypatch.setattr(lc, "_read_account", lambda ad: gate.wait(5) and 0.0)
     t0 = real.perf_counter(); _watch(x, 200); took = real.perf_counter() - t0
@@ -346,6 +356,7 @@ def test_an_entry_goes_again_only_in_time_and_after_a_clear_refusal(k, code, aft
         "seq": 0, "trade_id": lot["trade_id"], "why": "duplicate", "tries": 0, "first_at": x.now[0].timestamp(), "last_at": 0,
         "session_date": end.strftime("%Y-%m-%d"), "sent": True, "needs_verify": not clear}}
     x.now[0] = end + timedelta(seconds=after_s)
+    x.st["_count"] = {"at": x.now[0].timestamp() - 10, "qty": 0}
     for _ in range(3):
         qe._maybe_resend_broker_orders(x.st, {"session": {}, "broker_open_resend_window_min": 1}, x.now[0], True, log=lambda *a: None)
     assert [o[1] for o in x.sent] == ["BUY"] * sends
@@ -359,11 +370,34 @@ def test_a_late_close_is_not_limited(k):
 
 
 def test_the_account_check_never_signs_in(k, monkeypatch):
-    x = k; mirror(x, "OPEN"); monkeypatch.setattr(x.a, "_build_client", lambda m: pytest.fail("signed in")); x.a._clients.clear()
+    x = k; mirror(x, "OPEN"); _lot(x); monkeypatch.setattr(x.a, "_build_client", lambda m: pytest.fail("signed in")); x.a._clients.clear()
     _watch(x, 120); assert x.a._held_legs(x.a._state) == {"ORB": 1.0}
 
 
 @pytest.mark.parametrize("gone_s", [70, 100, 200, 900])
 def test_a_wrong_zero_rings_share_without_a_stop(k, gone_s):
-    x = k; mirror(x, "OPEN"); _lot(x); _watch(x, 60); x.pos[0] = 0; _watch(x, gone_s); x.pos[0] = 1; n = len(x.notes); _watch(x, 45)
-    assert [p for p, m in x.notes[n:] if "without a stop" in m] == ["urgent"], x.notes[n:]
+    x = k; mirror(x, "OPEN"); _lot(x); _watch(x, 60); x.pos[0] = 0; _watch(x, gone_s); x.pos[0] = 1; n = len(x.notes); _watch(x, 90)
+    assert any("shows its share again" in m for _p, m in x.notes[n:]) and x.a._held_legs(x.a._state) == {"ORB": 1.0}
+    assert "_share_gone" not in x.st and "broker_closed" not in x.st["legs"]["ORB"]
+
+
+@pytest.mark.parametrize("kill", [False, True])
+def test_a_refused_login_holds_a_sale_back_a_minute_not_ten(k, monkeypatch, tmp_path, kill):
+    x = k; mirror(x, "OPEN"); _lot(x); x.now[0] += timedelta(minutes=5); t0 = x.now[0]; client = x.c
+    def build(mode):
+        if (x.now[0] - t0).total_seconds() < 20: raise Exception("HTTP Status: 401, Code: UNAUTHORIZED")
+        return client
+    clock = lambda: x.now[0].timestamp()
+    monkeypatch.setattr(x.a, "_build_client", build); x.a._clients.clear()
+    x.a._sign_ins[:] = [clock(), clock()]                         # other requests used their two up
+    x.a._sign_in = lambda b, t: lc.sign_in(b, t, clock=clock)
+    kf = tmp_path / "BOOK_KILL"
+    if kill: kf.write_text("")
+    else: mirror(x, "CLOSE")
+    while x.pos[0] and (x.now[0] - t0).total_seconds() < 300:
+        x.now[0] += timedelta(seconds=5)
+        if kill: qe.kill_from_broker(x.st, {"kill_file": str(kf), "session": {"flat_by": "15:59"}}, x.now[0], log=lambda *a: None)
+        else: qe._maybe_resend_broker_orders(x.st, {"session": {}}, x.now[0], True, log=lambda *a: None)
+    assert x.pos[0] == 0 and (x.now[0] - t0).total_seconds() <= 100
+    with pytest.raises(RuntimeError):                             # prices keep the old limit
+        lc.sign_in(build, [clock(), clock()], clock=clock, prices=True)

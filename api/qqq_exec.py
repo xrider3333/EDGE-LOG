@@ -2945,6 +2945,9 @@ def _say_exit_stuck(state, leg, problem, problem_id=None, log=print, nowdt=None,
         return _say(state, _exit_key(leg), problem_id or _phone_day(), ntfy_push.plain(
             PHONE_AREA, "CHECK NOW", f"the {w} sell moves to after hours", problem,
             _ah_leave_alone_words(state, cfg, nowdt, ah_end), priority="high"), log=log)
+    if live_copy.orphan_sold_here(leg, nowdt):      # the real-money copy sells what the account shows
+        log(f"[qqq-exec] {problem}: no note to sell by hand, live_copy.closer sells it")
+        return None, None
     return _say(state, _exit_key(leg), problem_id or _phone_day(), ntfy_push.plain(
         PHONE_AREA, "CHECK NOW", f"Webull may still hold {w} shares", problem,
         f"check the Webull app and sell {w} by hand if it is still held",
@@ -3284,6 +3287,8 @@ def _maybe_check_webull_flat_after_eod(state, cfg, nowdt, log=print):
         # now would race its order); once every leg is done it clears _eod_flat_checked_for
         # when all ended flat, so this runs again
         if _ah_flat_check_hold(state, cfg, nowdt, log=log):
+            return
+        if live_copy.still_selling(state, nowdt, log=log):      # False in the paper program
             return
         # HOLD OVERNIGHT: with a lot held overnight (or a close waiting for the open) still in
         # the book, Webull is judged only from the session close on. Before it the held lot
@@ -3660,6 +3665,7 @@ def _place_stock_order_with_timeout(adapter, *, leg, signal_id, symbol, side, qt
                "signal_id": signal_id, "client_order_id": coid, "mode": "BLOCKED",
                "ok": False, "sent": False, "duplicate": False, "reason": reason,
                "inflight_blocked": True}
+    live_copy.sale_wanted(intent)                            # nothing in the paper program
     fut = _place_order_executor.submit(
         adapter.place_stock_order, leg=leg, signal_id=signal_id, symbol=symbol,
         side=side, qty=qty, intent=intent, **({"remainder": True} if remainder else {}),
@@ -4001,6 +4007,10 @@ def _mirror_to_broker(state, *, leg, side, shares, shadow_px, intent, ts=None, s
     _lat_send = _lat_ack = None
     if not shares or shares <= 0:
         return
+    if _rec is None and live_copy.wait_for_entry(state, leg, intent, log=log):   # False in the paper program
+        return
+    if _rec is None and not _nodefer:
+        live_copy.before_entry(state, leg, intent, log=log)                      # nothing in the paper program
     if _rec is None and not _nodefer and _SEND_BATCH["items"] is not None:
         # COMBINED ORDERS (2026-12-15): inside a send batch (_combined_send_batch) an
         # ordinary first send waits for the batch's end, where same-direction neighbours go
@@ -6372,6 +6382,9 @@ def _push_pending_changes(state, adapter, log=print, nowdt=None):
                 msg += (f"; the book holds no {leg}, so Webull may hold shares the book "
                         f"does not -- check Webull")
             _log_event(state, "broker", msg, log=log)
+            if ((orphan_buy or (sell_by_hand and not (state.get("legs") or {}).get(leg)))
+                    and live_copy.orphan_sold_here(leg, nowdt)):
+                continue                  # the real-money copy sells it itself, with its own note
             # WEBULL PUSH PLAN 10-07, group D: the books now match Webull (default); HIGH only
             # when the text says "sell by hand" (no trade context to re-send the rest).
             # 10-08 review: a dead CLOSE whose unsold shares are re-sent is group A (the
@@ -6990,7 +7003,7 @@ def _resting_entry_confirmed(adapter, lot, leg=None):
         return False, f"{leg}'s entry has no order at Webull (a book-only trade rests nothing)"
     if any(p.get("pending") for p in parts):
         return False, f"{leg}'s entry order outcome is not settled at Webull yet"
-    if any(not p.get("final_status") for p in parts):
+    if any(not p.get("final_status") and not p.get("ours") for p in parts):     # "ours": the real-money copy alone
         return False, f"{leg}'s entry is not confirmed FILLED at Webull yet"
     if not any(int(p.get("booked") or 0) > 0 for p in parts):
         return False, f"{leg}'s entry never filled at Webull"
@@ -14197,8 +14210,11 @@ def kill_from_broker(state, cfg, nowdt, log=print):
         mode, _why = adapter.effective_mode()
         if mode not in (webull_orders.MODE_PAPER, webull_orders.MODE_LIVE):
             return None
-        copy = live_copy.is_copy()           # the real-money copy keeps reading after "flat"
-        if kb.get("confirmed") and not copy:
+        if live_copy.is_copy():              # the real-money copy: one rule for every unclear answer
+            kb.setdefault("last_try", time.time())
+            kb.setdefault("started", (nowdt or _now_et()).strftime("%Y-%m-%d %H:%M:%S"))
+            return live_copy.kill_step(state, adapter, nowdt or _now_et(), kb, log=log)
+        if kb.get("confirmed"):
             return "confirmed"
         now_wall = time.time()
         if not kb.get("last_try"):
@@ -14210,15 +14226,8 @@ def kill_from_broker(state, cfg, nowdt, log=print):
         if now_wall - float(kb["last_try"]) < KILL_BROKER_RETRY_SEC:
             return "waiting"
         kb["last_try"] = now_wall
-        if copy:
-            why = live_copy.kill_wait(state, adapter, mode, kb, log=log)
-            if why:
-                log(f"[qqq-exec] KILL waits: {why}")
-                return "order open"
         info = _positions_with_timeout(adapter, log=log)
         broker = info.get("broker")
-        if copy and (broker is None or broker.get(BROKER_SYMBOL)):
-            kb.pop("zero_at", None)          # only two 0 in a row count
         if broker is None:
             kb["unread"] = int(kb.get("unread") or 0) + 1
             log(f"[qqq-exec] KILL: could not read Webull's position "
@@ -14227,12 +14236,6 @@ def kill_from_broker(state, cfg, nowdt, log=print):
             return "unread"
         qty = float(broker.get(BROKER_SYMBOL, 0.0) or 0.0)
         if abs(qty) < 1e-9:
-            if kb.get("confirmed"):
-                return "confirmed"
-            if copy and not live_copy.sure_zero(kb, now_wall):
-                return "zero once"
-            if copy and not live_copy.books_flat(adapter):
-                return "books busy"
             kb["confirmed"] = True
             kb["confirmed_at"] = (nowdt or _now_et()).strftime("%Y-%m-%d %H:%M:%S")
             sent = int(kb.get("sent") or 0)
@@ -14250,17 +14253,9 @@ def kill_from_broker(state, cfg, nowdt, log=print):
             return "closed"
         side = "SELL" if qty > 0 else "BUY"
         n = int(round(abs(qty)))
-        if copy:                             # on disk before it goes out: a restart must ask for it
-            kb.pop("confirmed", None)
-            nowdt = nowdt or _now_et()
-            kb["last_order"] = {"client_order_id": f"qxKILL{nowdt:%Y%m%d%H%M%S}", "side": side, "qty": n}
-            save_state(state, log=log)
         rec = _send_kill_market_order(adapter, mode, side, n, nowdt, log=log)
         kb["sent"] = int(kb.get("sent") or 0) + (1 if rec.get("sent") else 0)
         kb["last_order"] = {k: rec.get(k) for k in ("side", "qty", "client_order_id", "ok", "reason")}
-        if copy:
-            kb["last_order"].update(refused=bool(rec.get("refused")), sent=bool(rec.get("sent")))
-            live_copy.login_check(adapter, rec, log=log)
         row = {"ts_et": _now_et().strftime("%Y-%m-%d %H:%M:%S"), "leg": "KILL",
                "intent": "CLOSE", "side": side, "shares": n, "signal_id": rec["client_order_id"],
                "client_order_id": rec["client_order_id"], "mode": mode, "ok": rec.get("ok"),

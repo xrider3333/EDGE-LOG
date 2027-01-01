@@ -2013,6 +2013,9 @@ class OrderAdapter:
                     filled = (parts[c]["qty"] if _norm_status((v or {}).get("status")) == "FILLED"
                               else _to_qty((v or {}).get("filled")))
                     if filled is not None:
+                        st = _norm_status((v or {}).get("status"))
+                        if st == "FILLED" or st in DEAD_STATUSES:
+                            self._mark_final(c, st)      # else it counts as unanswered for ever (S7, 31 December)
                         took += self._book_part(c, filled, pending=False)
                 return {"sent": took, "believed": took}
             if qty <= 0:

@@ -162,6 +162,17 @@ class StopWatch:
             self.on_hit(new)
         return new
 
+    def force(self, leg, kind, level):
+        """A close without a touch (the real-money copy, no prices): goes the way of every other touch."""
+        now = self._clock()
+        with self._lock:
+            it = self._items.get(leg)
+            if it is None or leg in self._hits or now < self._cool.get((leg, it["trade_id"]), 0.0):
+                return False
+            self._hits[leg] = {"leg": leg, "trade_id": it["trade_id"], "kind": kind, "level": float(level),
+                               "px": float(level), "print_epoch": now, "at": now}
+        return True
+
     def take(self):
         """The touches since the last call (each once)."""
         with self._lock:
