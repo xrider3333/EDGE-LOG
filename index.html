@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='102.68';
+const VERSION='102.69';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -3293,6 +3293,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_545_K12":{"cell":1,"grid":270,"how":"champion","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_555_K12":{"cell":1,"grid":27,"how":"champion","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'102.69',date:'2027-01-02',notes:['LEDGER charts (REAL, NT8 PAPER, WEBULL PAPER): click Total in the line list to take the total line off, in the normal and the large chart. The scale then fits the strategy lines; the choice is kept per page.']},
 {v:'102.68',date:'2027-01-01',notes:['LEDGER WEBULL PAPER: NOISE #545 and #555 are one line from the first day of the chart, calculated days and real trades together, with one number in the chart, the list and the chart total. The account headline still counts real orders only, unless a calculated strategy is switched on (board 482).']},
   {v:'102.67',date:'2027-01-01',notes:['EXPLORE: the note of #269 AV1 says why its mark stays FAIL']},
   {v:'102.66',date:'2027-01-01',notes:['EXPLORE: the note of #269 AV1 says that its test is being checked and its mark is not final']},
@@ -8114,6 +8115,10 @@ function ledgerChartGridHtml(col,main){return '<div class="lgc"><div class="lgc-
 // pointing at (or tabbing to) a name in the bar: k = the line's number, 'total', or null. A name whose line is not drawn changes nothing
 function _lgHotLine(wrap,k){wrap._lgHot=k;const sv=wrap.querySelector('svg');if(!sv)return;const q=k==null?null:sv.querySelector(k==='total'?'[data-lgtotal]':'[data-lgln="'+k+'"]');
   sv.querySelectorAll('.hot').forEach(e=>e.classList.remove('hot'));sv.classList.toggle('lg-hotline',!!q);if(q)q.classList.add('hot');}
+// THE TOTAL LINE (owner 01-02, 'remove total equity line so i just see the stratgies pnl lines'): its entry in the list switches it like any other line, one choice per page for the
+//   normal and the large chart (el_lg_total_<page> = '0' when off). Only the drawing changes: no headline, tile, calendar or list reads it. The equity view of REAL is that one line, so it has no switch.
+function ledgerTotOn(id){try{return localStorage.getItem('el_lg_total_'+(id==='hmx'?'hm':id))!=='0';}catch(e){return true;}}
+function ledgerTotSet(id,on){try{if(on)localStorage.removeItem('el_lg_total_'+id);else localStorage.setItem('el_lg_total_'+id,'0');}catch(e){}}
 function _lgcKeyDraw(wrap,o){const g=wrap&&wrap.closest?wrap.closest('.lgc'):null,box=g&&g.querySelector('[data-lgckey]');if(!box)return false;
   const esc=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'),mem=window._lgcKeyY||(window._lgcKeyY={}),y=box.firstChild?box.scrollTop:(mem[o.id]||0);
   const end=l=>{for(let i=Math.min((l.vals||[]).length,o.n||1e9)-1;i>=0;i--)if(l.vals[i]!=null&&isFinite(+l.vals[i]))return +l.vals[i];return null;};
@@ -8121,7 +8126,7 @@ function _lgcKeyDraw(wrap,o){const g=wrap&&wrap.closest?wrap.closest('.lgc'):nul
   const slim=(box.parentNode.clientWidth||999)<164,fig=v=>Math.abs(v)<10?ledgerSigned(v):slim&&Math.abs(v)>=9999.5?(v<0?'-$':'+$')+(Math.abs(v)/1000).toFixed(1)+'k':(v<0?'-$':'+$')+Math.abs(Math.round(v)).toLocaleString('en-US');
   const nm=t=>{const m=/^(.*?)(#[\d.]+(?:(?: AV\d+)? \+ #[\d.]+)*)(.*)$/.exec(String(t));return m?'<span>'+esc(m[1])+'</span><span class="no">'+esc(slim&&/ \+ /.test(m[2])?m[2].replace(/^.* \+ /,'')+' +'+(m[2].split(' + ').length-1):m[2])+'</span><span>'+esc(m[3])+'</span>':'<span>'+esc(t)+'</span>';};
   const sw=(c,d)=>'<svg class="lgc-ks" viewBox="0 0 14 4" aria-hidden="true"><line x1="0" y1="2" x2="14" y2="2" style="stroke:'+c+'" stroke-width="3"'+(d&&d!=='none'?' stroke-dasharray="'+d+'"':'')+'/></svg>';
-  box.innerHTML='<div class="lg-legend"><div class="lgc-kr" data-lgckeytotal>'+sw(o.color||'var(--text)')+'<span class="nm">'+esc(o.name||'Total')+'</span><span class="v '+(o.text?'':ledgerCls(o.v))+'">'+(o.text||fig(o.v))+'</span></div>'
+  box.innerHTML='<div class="lg-legend">'+(o.fixed?'<div class="lgc-kr" data-lgckeytotal>':'<button type="button" class="lgc-kr'+(ledgerTotOn(o.id)?'':' off')+'" data-lgckeytotal aria-pressed="'+ledgerTotOn(o.id)+'" title="'+esc(o.name||'Total')+': show or hide this line">')+sw(o.color||'var(--text)')+'<span class="nm">'+esc(o.name||'Total')+'</span><span class="v '+(o.text?'':ledgerCls(o.v))+'">'+(o.text||fig(o.v))+'</span>'+(o.fixed?'</div>':'</button>')
     +R.map(q=>{const l=q.l,off=l.on===false;return '<button type="button" class="lgc-kr'+(off?' off':'')+(l.shadow?' lg-shleg':'')+'" data-lgline="'+q.i+'" aria-pressed="'+(!off)+'"'+(l.shadow?' data-lglegshadow="'+esc(l.whatif?'whatif':(l.bka||l.bkaFwd||l.name))+'"':'')
       +' title="'+esc(l.name+(q.v==null?'':' '+ledgerSigned(q.v)))+': show or hide this line'+(l.shadow?' (shadow: as-if, never the account)':'')+'">'+sw(l.color||'var(--text4)',_lgDashOf(l,o.lo||{}))+'<span class="nm">'+nm(l.name)+'</span><span class="v '+(off||q.v==null?'':ledgerCls(q.v))+'">'+(off?'off':(q.v==null?'&ndash;':fig(q.v)))+'</span></button>';}).join('')
     +(R.length>=3?'<div class="lgc-kh"><button type="button" class="lg-leg-all" data-lglegall="1" title="show every line">all</button><button type="button" class="lg-leg-all" data-lglegall="0" title="hide every line">none</button></div>':'')+'</div>';
@@ -8130,7 +8135,8 @@ function _lgcKeyDraw(wrap,o){const g=wrap&&wrap.closest?wrap.closest('.lgc'):nul
   const at=e=>{const b=e.target.closest&&e.target.closest('.lgc-kr');return b?(b.getAttribute('data-lgline')||'total'):null;},hot=k=>{if(o.hot)o.hot(k);};
   box.onpointerover=e=>{if(e.pointerType==='mouse')hot(at(e));};box.onpointerleave=()=>hot(null);
   if(!box._lgFoc){box._lgFoc=1;box.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible')&&box._lgHotFn)box._lgHotFn(at(e));});box.addEventListener('focusout',()=>{if(box._lgHotFn)box._lgHotFn(null);});}box._lgHotFn=hot;
-  box.onclick=e=>{const b=e.target.closest('[data-lgline],[data-lglegall]');if(!b)return;const k=b.getAttribute('data-lgline'),set=(l,on)=>{if(!l||(l.on!==false)===on)return;l.on=on;if(o.toggle)o.toggle(l,on);};
+  box.onclick=e=>{const t=e.target.closest('button[data-lgckeytotal]');if(t){ledgerTotSet(o.id,!ledgerTotOn(o.id));o.redraw();if(e.detail===0){const n=box.querySelector('[data-lgckeytotal]');if(n)n.focus({preventScroll:true});}return;}
+    const b=e.target.closest('[data-lgline],[data-lglegall]');if(!b)return;const k=b.getAttribute('data-lgline'),set=(l,on)=>{if(!l||(l.on!==false)===on)return;l.on=on;if(o.toggle)o.toggle(l,on);};
     if(k!=null){const l=o.lines[+k];set(l,l.on===false);}else o.lines.forEach(l=>set(l,b.getAttribute('data-lglegall')==='1'));
     o.redraw();if(e.detail===0){const n=box.querySelector(k!=null?'[data-lgline="'+k+'"]':'[data-lglegall="'+b.getAttribute('data-lglegall')+'"]');if(n)n.focus({preventScroll:true});}};
   return true;}
@@ -8234,21 +8240,21 @@ function ledgerDailyChart(wrapEl,pts,o){
   let cvs=null;
   const tw=(txt,px,ls)=>{let w=0;try{cvs=cvs||document.createElement('canvas');const g=cvs.getContext('2d');g.font=px+'px '+FONT;w=g.measureText(txt).width;}catch(e){}
     return (w>0?w:txt.length*px*0.6)+txt.length*(ls||0);};
-  const draw=()=>{_lgcKeyDraw(wrapEl,{id:o.id,v:cum[cum.length-1],color:'var(--text3)'});
+  const draw=()=>{const TOT=o.id!=='hm'||ledgerTotOn(o.id);_lgcKeyDraw(wrapEl,{id:o.id,fixed:o.id!=='hm',v:cum[cum.length-1],color:'var(--text3)',redraw:()=>draw(),hot:()=>{}});
     const W=Math.max(240,Math.round(wrapEl.clientWidth||900)),H=_lgXlH(wrapEl)||((W<420&&(window.innerWidth||0)<1100)?((o.phoneH&&(window.innerWidth||0)<=600)?o.phoneH:220):Math.max(160,(o.height||330)+(o._fitAdd||0))),narrow=W<420,fs=narrow?9:10;
     wrapEl._lgdW=W;
     // tick money: whole dollars from $10 up (cents only under $10), so a label is as short as it can be and the gutters stay thin
     const money=v=>(v<0?'-':'')+'$'+Math.abs(v).toLocaleString(undefined,{maximumFractionDigits:Math.abs(v)<10?2:0});
     const pt=22,pb=22,ph=H-pt-pb;
     const mk=(T,B)=>v=>pt+(T-v)/((T-B)||1)*ph;
-    const y=mk(bT,bB),yc=mk(cT,cB);
+    const own=bmx-bmn||1,y=TOT?mk(bT,bB):mk(bmx||own*0.05,bmn),yc=mk(cT,cB);   // total off: the bars fill the height
     const tk=(T,B)=>[T,T/2,0,B/2,B].filter(v=>Math.abs(v)>0.004||v===0).filter((v,k,a)=>a.findIndex(u=>Math.abs(u-v)<1e-9)===k);
-    const lt=tk(bT,bB).filter((v,k,a)=>a.findIndex(u=>Math.abs(y(u)-y(v))<14)===k);
-    const rt=tk(cT,cB).filter((v,k,a)=>a.findIndex(u=>Math.abs(yc(u)-yc(v))<14)===k);
+    const lt=(TOT?tk(bT,bB):tk(bmx,bmn)).filter((v,k,a)=>a.findIndex(u=>Math.abs(y(u)-y(v))<14)===k);
+    const rt=!TOT?[]:tk(cT,cB).filter((v,k,a)=>a.findIndex(u=>Math.abs(yc(u)-yc(v))<14)===k);
     // each gutter = its widest tick label + 6 px to the plot + 2 px to the card edge (the titles have their own row, so they never widen it)
     const gap=6,edge=2,tfs=8.5,tls=1;
     const pl=Math.ceil(Math.max(...lt.map(v=>tw(money(v),fs)))+gap+edge);
-    const pr=Math.ceil(Math.max(...rt.map(v=>tw(money(v),fs)))+gap+edge);
+    const pr=Math.ceil(Math.max(6,...rt.map(v=>tw(money(v),fs)))+gap+edge);
     const slot=(W-pl-pr)/days.length,bw=Math.max(2,Math.min(28,slot*0.7)),y0=y(0),cx=i=>pl+slot*i+slot/2;
     let bars='',line='';
     days.forEach((d,i)=>{const v=by[d],x=pl+slot*i+(slot-bw)/2,yy=Math.min(y(v),y0),h=Math.max(1,Math.abs(y(v)-y0));
@@ -8271,7 +8277,7 @@ function ledgerDailyChart(wrapEl,pts,o){
       +rt.map(v=>'<text x="'+(W-pr+gap)+'" y="'+(yc(v)+3.5).toFixed(1)+'" text-anchor="start" font-size="'+fs+'" font-family="'+FONT+'" fill="var(--text3)" data-'+A+'-yr="1">'+money(v)+'</text>').join('')
       // the titles sit in their own row (y 0-12) at the card's outer edges, over their own axis; the top tick label starts below y 15
       +'<text x="'+edge+'" y="10" text-anchor="start" font-size="'+tfs+'" letter-spacing="'+tls+'" font-family="'+FONT+'" fill="var(--text5)" data-'+A+'-ylab="day">DAY</text>'
-      +'<text x="'+(W-edge)+'" y="10" text-anchor="end" font-size="'+tfs+'" letter-spacing="'+tls+'" font-family="'+FONT+'" fill="var(--text3)" data-'+A+'-ylab="total">TOTAL</text>';
+      +(!TOT?'':'<text x="'+(W-edge)+'" y="10" text-anchor="end" font-size="'+tfs+'" letter-spacing="'+tls+'" font-family="'+FONT+'" fill="var(--text3)" data-'+A+'-ylab="total">TOTAL</text>');
     // dates: first, middle, last close day
     const di=[...new Set([0,Math.floor((days.length-1)/2),days.length-1])];
     const xAx=di.map(i=>'<text x="'+cx(i).toFixed(1)+'" y="'+(H-6)+'" text-anchor="'+(i===0&&days.length>1?'start':(i===days.length-1&&days.length>1?'end':'middle'))+'" font-size="'+fs+'" font-family="'+FONT+'" fill="var(--text5)" data-'+A+'-x="1">'+days[i].slice(5).replace('-','/')+'</text>').join('');
@@ -8280,15 +8286,15 @@ function ledgerDailyChart(wrapEl,pts,o){
       +'<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+String(o.aria||'daily P&L bars and running total').replace(/"/g,'&quot;')+'" data-'+A+'="'+(A==='hmdaily'?'1':(o.id||''))+'" style="width:100%;height:'+H+'px;display:block;touch-action:pan-y">'
       +grad+yAx
       +'<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'" stroke="var(--text5)" stroke-width="1.2" opacity="0.7" data-'+A+'-zero="1"/>'
-      +'<path d="'+area+'" fill="url(#'+gid+')" stroke="none" data-'+A+'-area="1"/>'
-      +bars+'<path d="'+line+'" fill="none" stroke="var(--text3)" stroke-width="1.6" data-'+A+'-line="1"/>'+xAx
+      +(TOT?'<path d="'+area+'" fill="url(#'+gid+')" stroke="none" data-'+A+'-area="1"/>':'')
+      +bars+(TOT?'<path d="'+line+'" fill="none" stroke="var(--text3)" stroke-width="1.6" data-'+A+'-line="1"/>':'')+xAx
       +'<line data-'+A+'-cross="1" x1="0" x2="0" y1="'+pt+'" y2="'+(H-pb)+'" stroke="var(--text4)" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/></svg>';
     const svg=wrapEl.querySelector('svg'),cross=svg.querySelector('[data-'+A+'-cross]'),tip=wrapEl.querySelector('[data-'+A+'-tip]');
     let on=false;
     const show=ev=>{const r=svg.getBoundingClientRect();if(!r.width)return;const sx=(ev.clientX-r.left)*W/r.width;
       const i=Math.max(0,Math.min(days.length-1,Math.floor((sx-pl)/slot)));const X=cx(i);
       cross.setAttribute('x1',X.toFixed(1));cross.setAttribute('x2',X.toFixed(1));cross.setAttribute('visibility','visible');
-      on=true;_lgHoverBox(tip,wrapEl,svg,X*r.width/W,ev.clientY-r.top,{date:dl(days[i]),day:by[days[i]],total:cum[i],rows:stk[days[i]]||[],attr:A,note:o.tipNote});
+      on=true;_lgHoverBox(tip,wrapEl,svg,X*r.width/W,ev.clientY-r.top,{date:dl(days[i]),day:by[days[i]],total:TOT?cum[i]:null,rows:stk[days[i]]||[],attr:A,note:o.tipNote});
       if(o.onHover)try{o.onHover(cum[i],days[i]);}catch(e){}};
     const hide=()=>{cross.setAttribute('visibility','hidden');tip.hidden=true;tip.innerHTML='';if(!on)return;on=false;if(o.onLeave)try{o.onLeave();}catch(e){}};
     svg.addEventListener('mousemove',show);svg.addEventListener('pointermove',ev=>{if(ev.pointerType!=='touch')show(ev);});
@@ -8696,9 +8702,9 @@ function ledgerZoomMount(el,o,Hpx){
   const css={},C=c=>{if(!css[c]){probe.style.color='';probe.style.color=c;css[c]=getComputedStyle(probe).color||'#888';}return css[c];};
   let S=[],pts=[],n=0,x0=0,x1=1,Y=null,hot=null,m=null,W=0,H=0,L=8,R=74,geo=null,rq=0,rk=0;const T=14,B=26;
   pts=o.pts;n=pts.length;x1=n-1;
-  S=[{name:'Total',total:true,color:o.totalColor||(o.up===false?'var(--red)':'var(--green)'),vals:pts.map(p=>+p.v),on:true,calc:!!o.calc}]
+  S=[{name:'Total',total:true,color:o.totalColor||(o.up===false?'var(--red)':'var(--green)'),vals:pts.map(p=>+p.v),on:ledgerTotOn(id),calc:!!o.calc}]
     .concat((o.lines||[]).map(l=>({name:String(l.name),color:l.color||'var(--text4)',vals:(l.vals||[]).slice(0,n),on:l.on!==false,calc:!!(l.shadow||l.calc),whatif:!!l.whatif})));
-  S.forEach(s=>{if(s.name in M.on)s.on=M.on[s.name];s.end=null;for(let i=s.vals.length-1;i>=0;i--)if(s.vals[i]!=null&&isFinite(+s.vals[i])){s.end=+s.vals[i];break;}});
+  S.forEach(s=>{if(!s.total&&s.name in M.on)s.on=M.on[s.name];s.end=null;for(let i=s.vals.length-1;i>=0;i--)if(s.vals[i]!=null&&isFinite(+s.vals[i])){s.end=+s.vals[i];break;}});
   S.sort((a,b)=>(b.total?1:0)-(a.total?1:0)||(b.end==null?-1e15:b.end)-(a.end==null?-1e15:a.end));
   const DB=o.dailyBars?_lgDayBarsOf(pts,o.comps):[],keep=()=>{M.v=(x0<=0&&x1>=n-1&&!Y)?null:{a:x0,b:x1,Y:Y,d:String(pts[0].date||'')+'|'+String((pts[1]||{}).date||'')};};
   if(M.v&&M.v.d===String(pts[0].date||'')+'|'+String((pts[1]||{}).date||'')&&M.v.b<=n-1){x0=M.v.a;x1=M.v.b;Y=M.v.Y;}   // the same range as before the redraw
@@ -8758,10 +8764,10 @@ function ledgerZoomMount(el,o,Hpx){
   box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
   box.addEventListener('pointerleave',()=>{if(drag)return;m=null;setHot(null);askK();});
   box.addEventListener('dblclick',e=>{e.preventDefault();e.stopPropagation();reset();});
-  list.addEventListener('click',e=>{const b=e.target.closest('[data-lgzrow]');if(!b)return;const s=S[+b.getAttribute('data-lgzrow')];s.on=!s.on;M.on[s.name]=s.on;b.classList.toggle('off',!s.on);b.setAttribute('aria-pressed',s.on);ask();});
+  list.addEventListener('click',e=>{const b=e.target.closest('[data-lgzrow]');if(!b)return;const s=S[+b.getAttribute('data-lgzrow')];s.on=!s.on;if(s.total)ledgerTotSet(id,s.on);else M.on[s.name]=s.on;b.classList.toggle('off',!s.on);b.setAttribute('aria-pressed',s.on);ask();});
   list.addEventListener('mouseover',e=>{const b=e.target.closest('[data-lgzrow]');setHot(b?S[+b.getAttribute('data-lgzrow')]:null);});
   list.addEventListener('mouseleave',()=>setHot(null));
-  sideBtns.forEach(t=>{t.onclick=()=>{if(t.hasAttribute('data-lgzreset')){reset();return;}const on=t.getAttribute('data-lgzall')==='1';S.forEach(s=>{s.on=on;M.on[s.name]=on;});rows();ask();};});
+  sideBtns.forEach(t=>{t.onclick=()=>{if(t.hasAttribute('data-lgzreset')){reset();return;}const on=t.getAttribute('data-lgzall')==='1';S.forEach(s=>{if(s.total)return;s.on=on;M.on[s.name]=on;});rows();ask();};});
   // the page holds its redraw while the mouse is on the plot, as it does for the small chart
   if(id==='qbwb'){box.addEventListener('pointerenter',()=>{window._qbChartHoverActive=true;});box.addEventListener('pointerleave',()=>{if(!drag&&o.onLeave)o.onLeave();});}
   el._lgz=()=>({x0:x0,x1:x1,n:n,Y:Y,geo:geo,hot:hot&&hot.name,W:W,H:H,L:L,R:R,on:S.filter(s=>s.on).map(s=>s.name)});
@@ -8792,9 +8798,9 @@ function ledgerChartRender(wrap,o){
     // board 151 (owner 11-22): a shadow / as-if leg line is a strategy line too - it draws only when WHAT-IF (the board passes it at all)
     // AND STRATEGY LINES are both on; STRATEGY LINES off hides it. Only the what-if total stays.
     const lines=(o.lines||[]).filter(l=>l.on!==false&&(o.stratLines!==false||l.whatif));
-    const DB=o.dailyBars?_lgDayBarsOf(pts,o.comps):[];
+    const DB=o.dailyBars?_lgDayBarsOf(pts,o.comps):[],TOT=!!o.totalFixed||ledgerTotOn(o.id);
     let lo=Infinity,hi=-Infinity;
-    pts.forEach(p=>{if(p.v<lo)lo=p.v;if(p.v>hi)hi=p.v;});
+    if(TOT)pts.forEach(p=>{if(p.v<lo)lo=p.v;if(p.v>hi)hi=p.v;});
     DB.forEach(b=>{let up=0,dn=0;if(b.segs.length)b.segs.forEach(x=>{if(x.v>0)up+=x.v;else dn+=x.v;});else{if(b.net>0)up=b.net;else dn=b.net;}
       b.up=up;b.dn=dn;if(dn<lo)lo=dn;if(up>hi)hi=up;if(0<lo)lo=0;if(0>hi)hi=0;});
     // B9: vals is walked by the pts index, so it is a PAIRED ARRAY - bands, marks and refs are already
@@ -8804,6 +8810,7 @@ function ledgerChartRender(wrap,o){
     // a level joins the y range unless that would squeeze the curve into under a quarter of the height (a $50,000 goal on a $400
     // month): then it is pinned to the top or bottom edge and its label says the level is above or below the chart
     const refs=(o.refs||[]).filter(r=>r&&isFinite(+r.v)).map(r=>Object.assign({},r,{v:+r.v}));
+    if(!(hi>=lo))lo=hi=0;   // every line off: an empty plot around $0
     const dlo=lo,dhi=hi;
     refs.forEach(r=>{const nlo=Math.min(lo,r.v),nhi=Math.max(hi,r.v);
       if(dhi-dlo>0&&(dhi-dlo)/(nhi-nlo)<0.25){r.pin=r.v>dhi?'top':'bottom';return;}
@@ -8819,7 +8826,7 @@ function ledgerChartRender(wrap,o){
     // o.totalColor: a board's own colour for the total line (WEBULL PAPER: the page's text colour, so the total reads as the one solid
     // line under every theme and the strategies are the dotted ones); the default stays green up / red down
     const col=o.totalColor||(o.up===false?'var(--red)':'var(--green)'),gid='lgGrad_'+(o.id||'c');
-    let h='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" style="height:'+H+'px;touch-action:pan-y" role="img" aria-label="'+esc(o.aria||'equity chart')+'">'
+    let h='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" data-lgup="'+(o.up===false?0:1)+'" style="height:'+H+'px;touch-action:pan-y" role="img" aria-label="'+esc(o.aria||'equity chart')+'">'
       +'<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" style="stop-color:'+col+'" stop-opacity="0.12"/><stop offset="100%" style="stop-color:'+col+'" stop-opacity="0"/></linearGradient></defs>';
     const hid='lgHatch_'+(o.id||'c'),half=n>1?pw/(n-1)/2:pw/2;
     // owner 11-21: a band with fix:true (every caveat of that day fixed, docs/caveat_fixes.json) hatches BLUE at the other angle
@@ -8833,7 +8840,7 @@ function ledgerChartRender(wrap,o){
         +'<text data-lgtick="1" x="'+(L+pw+6)+'" y="'+(+yy+3)+'" font-size="9" style="fill:var(--text5)" font-family="JetBrains Mono, monospace">'+esc((o.fmtAxis||_lgAxisMoney)(tv))+'</text>'
         +(pB?'<text data-lgpcttick="1" x="'+(L-6)+'" y="'+(+yy+3)+'" text-anchor="end" font-size="9" style="fill:var(--text5)" font-family="JetBrains Mono, monospace"><title>'+esc(o.pctTip||('% of '+_lgAxisMoney(pB)))+'</title>'+esc(pctLbl[k])+'</text>':'');});
     const by=Y(pts[0].v).toFixed(1);
-    h+='<line x1="'+L+'" x2="'+(L+pw)+'" y1="'+by+'" y2="'+by+'" style="stroke:var(--text5)" stroke-opacity="0.5" stroke-width="1" stroke-dasharray="4 4"/>';
+    if(TOT||(pts[0].v>=lo&&pts[0].v<=hi))h+='<line x1="'+L+'" x2="'+(L+pw)+'" y1="'+by+'" y2="'+by+'" style="stroke:var(--text5)" stroke-opacity="0.5" stroke-width="1" stroke-dasharray="4 4"/>';
     refs.forEach(r=>{const yy=(r.pin==='top'?T+1:(r.pin==='bottom'?T+ph-1:Y(r.v))).toFixed(1),i0=Math.max(0,Math.min(n-1,+r.i||0)),x0=Math.min(X(i0),L+pw-40);
       if(r.pin&&r.label)r.label+=r.pin==='top'?' ↑ above the chart':' ↓ below the chart';
       const lw=String(r.label||'').length*5.6,lEnd=x0+3+lw>L+pw-3;   // 9 px mono is about 5.6 px a character; past the scale: end it at the plot edge
@@ -8873,7 +8880,7 @@ function ledgerChartRender(wrap,o){
     h+='<defs><linearGradient id="'+zid+'" gradientUnits="userSpaceOnUse" x1="0" y1="'+T+'" x2="0" y2="'+(T+ph)+'" data-lgzero="'+zf.toFixed(4)+'">'
       +'<stop offset="0" style="stop-color:var(--green)" stop-opacity="'+wa+'"/><stop offset="'+zf.toFixed(4)+'" style="stop-color:var(--green)" stop-opacity="0"/>'
       +'<stop offset="'+zf.toFixed(4)+'" style="stop-color:var(--red)" stop-opacity="0"/><stop offset="1" style="stop-color:var(--red)" stop-opacity="'+wa+'"/></linearGradient></defs>';
-    h+='<polygon data-lgzerofill="1" points="'+X(0).toFixed(1)+','+y0c.toFixed(1)+' '+line+' '+X(n-1).toFixed(1)+','+y0c.toFixed(1)+'" fill="url(#'+zid+')" stroke="none"/>'
+    if(TOT)h+='<polygon data-lgzerofill="1" points="'+X(0).toFixed(1)+','+y0c.toFixed(1)+' '+line+' '+X(n-1).toFixed(1)+','+y0c.toFixed(1)+'" fill="url(#'+zid+')" stroke="none"/>'
       +'<polyline points="'+line+'" fill="none" style="stroke:'+col+'" stroke-width="'+(SL?2.2:1.4)+'" stroke-linejoin="round" stroke-linecap="round" data-lgtotal="1"/>'
       +'<circle cx="'+X(n-1).toFixed(1)+'" cy="'+Y(pts[n-1].v).toFixed(1)+'" r="3.5" style="fill:'+col+'"/>';
     // dates along the bottom: evenly spread, about 110 px apart; the year shows when the range crosses one
@@ -8891,7 +8898,7 @@ function ledgerChartRender(wrap,o){
     // board 153 (owner 11-22): on a board with the STRATEGY LINES toggle (NT8 PAPER, WEBULL PAPER) the legend shows only while STRATEGY
     // LINES is on (so the shadow legs show with it only in WHAT-IF, board 151). The header slot is left empty. Owner 11-30: it no longer sits
     // on top of the lines - it is ONE line above the plot (and above the day strip), scrolling sideways when the names do not fit.
-    const keyed=_lgcKeyDraw(wrap,{id:o.id,n:n,name:o.keyName,v:pts[n-1].v,text:o.keyText?o.keyText(pts[n-1].v):'',color:col,lines:o.stratLines===false?[]:(o.lines||[]),lo:o,toggle:(l,on)=>{if(o.onToggle)o.onToggle(l.name,on);},redraw:()=>draw(),hot:k=>_lgHotLine(wrap,k)});
+    const keyed=_lgcKeyDraw(wrap,{id:o.id,fixed:!!o.totalFixed,n:n,name:o.keyName,v:pts[n-1].v,text:o.keyText?o.keyText(pts[n-1].v):'',color:col,lines:o.stratLines===false?[]:(o.lines||[]),lo:o,toggle:(l,on)=>{if(o.onToggle)o.onToggle(l.name,on);},redraw:()=>draw(),hot:k=>_lgHotLine(wrap,k)});
     if(keyed)lg='';   // board 465: the names stand in the bar
     const lgIn=o.stratLines!==undefined;let lgRow='';
     if(lgIn){if(le)le.innerHTML='';
@@ -8918,7 +8925,7 @@ function ledgerChartRender(wrap,o){
       let dl=p.date?String(p.date).slice(0,10):'start of the range';try{if(p.date)dl=_hmFmtDateLong(dl);}catch(e){}
       const LN=(b||o.stratLines===false)?[]:(o.lines||[]).filter(l=>l&&l.on!==false&&l.vals&&l.vals[i]!=null&&isFinite(+l.vals[i]));
       const r=sv.getBoundingClientRect();
-      _lgHoverBox(dtip,wrap,sv,X(i)*(r.width||W)/W,ev?ev.clientY-r.top:null,{date:dl,day:b?b.net:(i>0&&p.date?Math.round((p.v-pts[i-1].v)*100)/100:null),total:p.v,word:b?'day':'total',
+      _lgHoverBox(dtip,wrap,sv,X(i)*(r.width||W)/W,ev?ev.clientY-r.top:null,{date:dl,day:b?b.net:(TOT&&i>0&&p.date?Math.round((p.v-pts[i-1].v)*100)/100:null),total:TOT?p.v:null,word:b?'day':'total',
         rows:b?b.segs:LN.map(l=>({k:l.bka||l.name,name:l.name,color:l.color||'var(--text4)',v:+l.vals[i]})),note:b?o.tipNote:null});};
     let held=false;
     const heroLock=on=>{const fr=wrap.closest('.lg-frame')||null;if(!fr)return;[].slice.call(fr.querySelectorAll('.lg-hero')).forEach(el=>{
@@ -8927,7 +8934,7 @@ function ledgerChartRender(wrap,o){
     const at=ev=>{const r=sv.getBoundingClientRect();const fx=(ev.clientX-r.left)*(W/(r.width||W));
       return Math.max(0,Math.min(n-1,Math.round(n<=1?0:((fx-L)/pw)*(n-1))));};
     const show=(i,ev)=>{const xx=X(i).toFixed(1);xl.setAttribute('x1',xx);xl.setAttribute('x2',xx);xl.setAttribute('visibility','visible');
-      dot.setAttribute('cx',xx);dot.setAttribute('cy',Y(pts[i].v).toFixed(1));dot.setAttribute('visibility','visible');
+      dot.setAttribute('cx',xx);dot.setAttribute('cy',Y(pts[i].v).toFixed(1));dot.setAttribute('visibility',TOT?'visible':'hidden');
       dtipShow(i,ev);
       if(o.onScrub){heroLock(true);o.onScrub(i,pts[i]);}};
     const hide=()=>{held=false;xl.setAttribute('visibility','hidden');dot.setAttribute('visibility','hidden');if(dtip){dtip.hidden=true;dtip.innerHTML='';}if(o.onLeave)o.onLeave();heroLock(false);};
@@ -28549,11 +28556,11 @@ function _hmBoardSvg(){
   y+=10;
   // the chart again, drawn off screen at the picture's width with the same series, colour, account lines and goal level
   const ser=ledgerDailyPoints(_hmRangeSeries(homeRange,homeChartMode));
-  const pl=sv.querySelector('polyline'),up=!/--red/.test((pl&&pl.getAttribute('style'))||'');
+  const up=sv.getAttribute('data-lgup')!=='0';
   const box=document.createElement('div');box.style.cssText='position:absolute;left:-10000px;top:0;width:'+CW+'px';document.body.appendChild(box);
   let chart='',CH=0,key=[];
   try{
-    ledgerChartRender(box,{id:'hmx',pts:ser,up:up,aria:'',lines:_hmBrokerLines(ser),refs:_hmGoalRefs(ser)});
+    ledgerChartRender(box,{id:'hmx',pts:ser,up:up,aria:'',lines:_hmBrokerLines(ser),refs:_hmGoalRefs(ser),totalFixed:homeChartMode==='equity'});
     const esv=box.querySelector('svg');
     if(esv){
       esv.querySelectorAll('[data-lgx],[data-lgdot]').forEach(e=>e.remove());
@@ -28764,7 +28771,7 @@ function _hmRenderChartInto(root){
   _hmRenderHeroDefault(endVal,startVal);
   if(endVal==null){wrapEl.innerHTML='<div class="hm-empty-state">No balance reading from the broker yet</div>';return;}
   ledgerChartRender(wrapEl,{id:'hm',height:(wrapEl.clientWidth||900)<420?200:_lgTokH(wrapEl,'--lg-real-h',330),pts:ser,up:up,aria:'REAL '+(homeChartMode==='equity'?'account equity':'P&L')+', '+(_HM_RANGE_LABEL[homeRange]||''),
-    lines:_hmBrokerLines(ser),refs:_hmGoalRefs(ser),keyName:homeChartMode==='equity'?'Equity':'Total',keyText:homeChartMode==='equity'?(v=>ledgerMoney(v)):null,
+    lines:_hmBrokerLines(ser),refs:_hmGoalRefs(ser),totalFixed:homeChartMode==='equity',keyName:homeChartMode==='equity'?'Equity':'Total',keyText:homeChartMode==='equity'?(v=>ledgerMoney(v)):null,
     // v91.70 (owner 11-21, same as NT8 PAPER): P&L view gets the % axis of the hover's own base (the account at the range start), only
     // while no deposit or withdrawal falls inside the range - then one base fits every point; equity view and a range with cash moves: none
     ...(()=>{if(homeChartMode==='equity')return {};const b0=_hmWindowStartEquity(homeRange),b=_hmPnlPctBase(homeRange);
