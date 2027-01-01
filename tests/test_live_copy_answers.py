@@ -436,12 +436,17 @@ def test_something_crosses_a_waiting_order(tmp_path, monkeypatch, cross, step, a
         open(w.wo_cfg["arm_live_file"], "w").close()         # armed again: what was open is settled first
         w.run(180)
     if c == "C12":      # a share the owner buys there: never more than the account shows, never through zero
+        if w.pos and w.unanswered():                          # the entry has no record: he is told to close it himself
+            assert w.told("close QQQ by hand") and len(w.sent) == 1
+            by_hand(w, -w.pos)
         if w.pos == 0:
             to_day_end(w)
         assert w.pos in (0, 1) and min(path(w)) >= min(0, up(w)) and not w.books() and not w.unanswered()
         return
     if c == "C11" and hasattr(w, "hand_at"):
         # two sellers at once: it can end on the wrong side only when our own order fills after the hand sale
+        if w.pos == 0:
+            to_day_end(w)
         assert not w.books() and not w.unanswered()
         assert w.pos in (0, -up(w)) and (w.pos == 0 or w.told("in the Webull app"))
         assert w.told("Webull app") or w.told("too many")

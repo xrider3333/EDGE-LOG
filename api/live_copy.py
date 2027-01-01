@@ -1034,6 +1034,9 @@ def _ours_at_most(state, adapter):
     n = [abs(x) for x in adapter._held_legs(adapter._state).values()]
     if isinstance(lot, dict) and not lot.get("broker_closed") and not lost_entry(adapter):
         n.append(abs(float(lot.get("shares_remaining") or 0)))
+    parts = adapter._state.get("order_parts") or {}          # a sale Webull accepted is out of the books and can still die
+    n += [int(parts[c].get("booked") or 0) for c in adapter._unanswered_orders(adapter._state)
+          if (parts.get(c) or {}).get("intent") == "CLOSE" and parts[c].get("leg") == LEG]
     return min(SHARES, int(max(n, default=0)))
 
 
@@ -1404,12 +1407,14 @@ def entry_share(state, adapter, nowdt, log=print, clock=_clock, kill=False):
         _tell(state, f"ours:{coid}", f"Webull has no record of the {LEG} entry, but the account shows its share. It treats "
               "the share as its own: stop and exit work, do not sell it by hand", "urgent", log)
         return
-    if kill or not _in_session(nowdt):
+    minute = f"{nowdt:%H:%M}"
+    if kill or not _in_session(nowdt) or _MEM["answers"].get("hand") == minute:
         return
+    _MEM["answers"]["hand"] = minute
     lot = (state.get("legs") or {}).get(LEG) or {}
     stop = _num((lot.get("levels") or {}).get("stop_px"))
     log(f"[live-copy] {coid} has no record and the account shows {at:g} QQQ on top of the count: nothing is sent")
-    _tell(state, f"hand:{nowdt:%H:%M}", f"it cannot tell whose QQQ this is, so it sells nothing and there is NO STOP: close "
+    _tell(state, f"hand:{minute}", f"it cannot tell whose QQQ this is, so it sells nothing and there is NO STOP: close "
           f"QQQ by hand in the Webull app. The account shows {at + _not_ours(state):g} QQQ"
           + (f", the stop price is {stop:.2f}" if stop else ""), "urgent", log)
 
@@ -2247,6 +2252,8 @@ def _ask_kill(adapter, mode, kb, state=None):
     if not _book_sold(adapter, last.get("side"), sold, state):
         return "the last kill order is final, the books are busy"
     last["final"] = got
+    if sold and state is not None and not _num(f.get("filled_price")):       # settle_rows asks for it until it is there
+        state.setdefault("_price_due", []).append(last["client_order_id"])
     try:                                         # its row gets Webull's price, or says that nothing was sold
         from . import qqq_exec as qe
         px = _num(f.get("filled_price"))
