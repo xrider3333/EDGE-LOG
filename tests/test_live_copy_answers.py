@@ -197,8 +197,18 @@ def next_morning(w):
     w.wall = (DAY + timedelta(days=1, hours=9, minutes=31)).timestamp()
 
 
+def to_day_end(w):
+    """Whatever never got a record stays unclear until the account is empty after the close (one rule, 2)."""
+    if w.unanswered() or w.state.get("_share_gone"):
+        assert lc.block_entries(w.state, w.cfg, w.now, log=Q)
+        w.at(16, 5)
+        next_morning(w)
+        w.run(120)
+
+
 def clean(w):
     """E1, E2, E3."""
+    to_day_end(w)
     p = path(w)
     assert all(x * up(w) in (0, 1) for x in p), f"E1 the account went {p}"
     assert w.pos == 0 and not w.books() and not w.unanswered() and not w.state.get("_broker_resend"), \
@@ -224,6 +234,10 @@ def next_trade(w):
         w.at(16, 5)
         next_morning(w)
         w.run(240)
+    if w.state.get("_no_more_entries") == w.now.strftime("%Y-%m-%d"):      # one entry without a clear answer: no other today
+        assert "no clear answer" in lc.block_entries(w.state, w.cfg, w.now, log=Q)
+        next_morning(w)
+        w.run(60)
     if w.state.get("breaker_tripped"):                       # a loss limit: until the next day
         next_morning(w)
         w.run(60)
@@ -422,6 +436,8 @@ def test_something_crosses_a_waiting_order(tmp_path, monkeypatch, cross, step, a
         open(w.wo_cfg["arm_live_file"], "w").close()         # armed again: what was open is settled first
         w.run(180)
     if c == "C12":      # a share the owner buys there: never more than the account shows, never through zero
+        if w.pos == 0:
+            to_day_end(w)
         assert w.pos in (0, 1) and min(path(w)) >= min(0, up(w)) and not w.books() and not w.unanswered()
         return
     if c == "C11" and hasattr(w, "hand_at"):
@@ -528,7 +544,9 @@ def test_hand_sale_is_found_and_never_sold_again(tmp_path, monkeypatch, side, a)
     w.run(120)
     w.drop_kill()
     w.at(15, 59, 30)
-    assert len(w.sent) == sent and w.pos == 0 and not w.books()
+    assert w.state["_share_gone"] and lc.block_entries(w.state, w.cfg, w.now, log=Q)
+    to_day_end(w)
+    assert len(w.sent) == sent and w.pos == 0 and not w.books() and not w.state.get("_share_gone")
     assert w.told("tell Claude the price")
     assert "not known" in str(lc.block_entries(w.state, w.cfg, w.now, log=Q))
 

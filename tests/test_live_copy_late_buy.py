@@ -80,9 +80,8 @@ def test_confirmed_before_the_exit_its_loss_counts(x):
 def test_confirmed_after_the_exit_is_sold_once_and_counts(x):
     x.silent = 300
     mirror(x, "OPEN"); ticks(x, 145); leave(x)
-    assert x.pos[0] == 1 and [s for s, _ in x.sent] == ["BUY"]
+    assert x.pos[0] == 0 and [s for s, _ in x.sent] == ["BUY", "SELL"]   # the share is ours by the count: its exit sells
     ticks(x, 60)
-    assert x.pos[0] == 0                         # sold by what the account shows, long before the buy is confirmed
     assert lc.block_entries(x.st, CFG, x.now[0], log=Q)
     ticks(x, 500)
     assert x.pos[0] == 0 and [s for s, _ in x.sent] == ["BUY", "SELL"] and held(x) == {}
@@ -93,10 +92,16 @@ def test_confirmed_after_the_exit_is_sold_once_and_counts(x):
 
 def test_sold_by_hand_meanwhile_is_not_sold_again(x):
     x.silent = 300
-    mirror(x, "OPEN"); ticks(x, 145); leave(x)
+    mirror(x, "OPEN"); ticks(x, 145)
     x.pos[0] = 0
-    ticks(x, 900)
-    assert x.pos[0] == 0 and [s for s, _ in x.sent] == ["BUY"] and held(x) == {}
+    ticks(x, 60)
+    assert x.st["_share_gone"]
+    leave(x); ticks(x, 900)
+    assert x.pos[0] == 0 and [s for s, _ in x.sent] == ["BUY"] and x.st["_share_gone"]   # unclear until the close
+    assert lc.block_entries(x.st, CFG, x.now[0], log=Q)
+    x.now[0] += timedelta(days=1)
+    ticks(x, 120)
+    assert x.pos[0] == 0 and [s for s, _ in x.sent] == ["BUY"] and held(x) == {} and "_share_gone" not in x.st
 
 
 def test_an_unreadable_account_holds_the_sale_up_for_a_minute_only(x):
@@ -109,7 +114,7 @@ def test_an_unreadable_account_holds_the_sale_up_for_a_minute_only(x):
 
 def test_a_refused_sale_goes_through_the_queue_once(x):
     x.silent = 300
-    mirror(x, "OPEN"); ticks(x, 145); leave(x)
+    mirror(x, "OPEN"); ticks(x, 145)
     place = x.c.order_v3.place_order.side_effect
     n = [0]
 
@@ -119,7 +124,7 @@ def test_a_refused_sale_goes_through_the_queue_once(x):
             raise type("R", (Exception,), {"http_status": 400})("HTTP Status: 400")
         return place(acct, orders)
     x.c.order_v3.place_order.side_effect = refuse
-    ticks(x, 400)
+    leave(x); ticks(x, 400)
     assert x.pos[0] == 0 and [s for s, _ in x.sent] == ["BUY", "SELL"] and n[0] == 4
 
 

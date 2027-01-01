@@ -4009,6 +4009,8 @@ def _mirror_to_broker(state, *, leg, side, shares, shadow_px, intent, ts=None, s
         return
     if _rec is None and live_copy.wait_for_entry(state, leg, intent, log=log):   # False in the paper program
         return
+    if _rec is None and not _nodefer:
+        live_copy.before_entry(state, leg, intent, log=log)                      # nothing in the paper program
     if _rec is None and not _nodefer and _SEND_BATCH["items"] is not None:
         # COMBINED ORDERS (2026-12-15): inside a send batch (_combined_send_batch) an
         # ordinary first send waits for the batch's end, where same-direction neighbours go
@@ -7001,7 +7003,7 @@ def _resting_entry_confirmed(adapter, lot, leg=None):
         return False, f"{leg}'s entry has no order at Webull (a book-only trade rests nothing)"
     if any(p.get("pending") for p in parts):
         return False, f"{leg}'s entry order outcome is not settled at Webull yet"
-    if any(not p.get("final_status") for p in parts):
+    if any(not p.get("final_status") and not p.get("ours") for p in parts):     # "ours": the real-money copy alone
         return False, f"{leg}'s entry is not confirmed FILLED at Webull yet"
     if not any(int(p.get("booked") or 0) > 0 for p in parts):
         return False, f"{leg}'s entry never filled at Webull"

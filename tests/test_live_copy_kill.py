@@ -58,6 +58,8 @@ def k(tmp_path, monkeypatch):
     return x
 
 def mirror(x, intent):
+    if intent == "OPEN":                             # block_entries lets no entry out without a fresh count
+        x.st["_count"] = {"at": x.now[0].timestamp(), "qty": 0}
     qe._mirror_to_broker(x.st, leg="ORB", side="long", shares=1, shadow_px=600.0, intent=intent, ts="x",
                          trade_id="ORB_1-20261118T143500Z-L", nowdt=x.now[0], log=lambda *a: None)
 
@@ -280,14 +282,15 @@ def test_sold_by_hand_is_seen_and_no_seller_sells_again(k, queued, monkeypatch):
         x.refuse[0] = 400; mirror(x, "CLOSE"); x.refuse[0] = None
         assert x.st["_broker_resend"]
     x.pos[0] = 0; _watch(x, 100)
-    assert x.a._held_legs(x.a._state) == {} and x.st["legs"]["ORB"]["broker_closed"]["by"] == "hand"
-    assert any("closed by hand" in m for _p, m in x.notes) and not x.st.get("_broker_resend")
+    assert x.st["_share_gone"]["coid"] is None and any("gone from the real account" in m for _p, m in x.notes)
+    assert lc.unclear(x.st, x.a) and lc.block_entries(x.st, {"shares": {"ORB": 1}}, x.now[0], log=lambda *a: None)
     _all_sellers(x)
     assert "ORB" not in x.st["legs"]                                              # the exit ran to its end
     assert x.pos[0] == 0 and [o[1] for o in x.sent] == ["BUY"], x.sent
+    _watch(x, 900); assert x.st["_share_gone"]                                    # that 0 could be wrong: unclear all day
+    x.now[0] += timedelta(days=1); _watch(x, 100)
+    assert "_share_gone" not in x.st and not x.a._held_legs(x.a._state) and not x.st.get("_broker_resend")
     assert _result_block(x)                                                       # the price is asked for
-    _watch(x, 100); assert "_acct_watch" in x.st                                  # that 0 could be wrong: watched all day
-    x.now[0] += timedelta(days=1); _watch(x, 100); assert "_acct_watch" not in x.st
 
 
 def test_the_same_sellers_do_sell_a_held_share_once(k, monkeypatch):
@@ -353,6 +356,7 @@ def test_an_entry_goes_again_only_in_time_and_after_a_clear_refusal(k, code, aft
         "seq": 0, "trade_id": lot["trade_id"], "why": "duplicate", "tries": 0, "first_at": x.now[0].timestamp(), "last_at": 0,
         "session_date": end.strftime("%Y-%m-%d"), "sent": True, "needs_verify": not clear}}
     x.now[0] = end + timedelta(seconds=after_s)
+    x.st["_count"] = {"at": x.now[0].timestamp() - 10, "qty": 0}
     for _ in range(3):
         qe._maybe_resend_broker_orders(x.st, {"session": {}, "broker_open_resend_window_min": 1}, x.now[0], True, log=lambda *a: None)
     assert [o[1] for o in x.sent] == ["BUY"] * sends
@@ -373,10 +377,8 @@ def test_the_account_check_never_signs_in(k, monkeypatch):
 @pytest.mark.parametrize("gone_s", [70, 100, 200, 900])
 def test_a_wrong_zero_rings_share_without_a_stop(k, gone_s):
     x = k; mirror(x, "OPEN"); _lot(x); _watch(x, 60); x.pos[0] = 0; _watch(x, gone_s); x.pos[0] = 1; n = len(x.notes); _watch(x, 90)
-    if gone_s < lc.BACK_S:                       # the same share is back and nothing was sent: guarded again
-        assert any("shows its share again" in m for _p, m in x.notes[n:]) and x.a._held_legs(x.a._state) == {"ORB": 1.0}
-    else:
-        assert [p for p, m in x.notes[n:] if "without a stop" in m] == ["urgent"], x.notes[n:]
+    assert any("shows its share again" in m for _p, m in x.notes[n:]) and x.a._held_legs(x.a._state) == {"ORB": 1.0}
+    assert "_share_gone" not in x.st and "broker_closed" not in x.st["legs"]["ORB"]
 
 
 @pytest.mark.parametrize("kill", [False, True])
