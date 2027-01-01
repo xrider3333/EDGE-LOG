@@ -11,6 +11,11 @@ nothing. (With real money the gateway refuses the leg as well: it is never in li
 STARTED BY A FILE: <OUT_DIR>/STOP_TRIAL holding today's date (YYYY-MM-DD). Without it, or with any
 other date, nothing here runs. Remove the file to stop: an open share is then sold at the next pass.
 
+KILL DRILL (2027-01-01): the same file with "YYYY-MM-DD KILL" buys one paper share, once, in a bar that
+starts 15:35 to 15:45, without a stop, and waits for the KILL file. With KILL the trial sells NOTHING:
+the book's own kill sale (kill_from_broker) has to, and only that counts as proven. Without a KILL
+file it sells its share itself 210 s after the bar's start, as always.
+
 NEVER IN THE WAY OF A STRATEGY
   * starts only when no strategy holds, sends, re-sends or awaits anything, 10:00 to 15:20;
   * lives inside ONE 5-minute bar: opens 20 to 60 s after a bar's close and is sold at the latest
@@ -49,6 +54,7 @@ MIN_LEFT = timedelta(minutes=40)
 FILL_WAIT_S = 20.0
 START_AT, LAST_START, END_AT, CHECK_AT = "10:00", "15:20", "15:30", "15:31"
 OPEN_FROM_S, OPEN_TO_S, OUT_BY_S = 20.0, 60.0, 210.0
+DRILL_AT, DRILL_LAST, DRILL_LEFT = "15:35", "15:50", timedelta(minutes=9)
 PROVEN_S = 1.0
 COLS = ["ts_et", "try", "side", "result", "entry_px", "stop_px", "touch_px", "touch_to_send_s",
         "touch_to_ack_s", "exit_px", "why", "open_id", "close_id"]
@@ -188,7 +194,7 @@ def watch_item(state):
     not take the strategies' stops off the watch."""
     try:
         lot = (state.get("stop_trial") or {}).get("lot") or {}
-        if lot.get("phase") != "open":
+        if lot.get("phase") != "open" or lot.get("drill"):
             return None
         return {"leg": LEG, "trade_id": lot["id"], "long": lot["side"] == "long",
                 "stop": float(lot["stop_px"]), "target": None,
@@ -241,7 +247,7 @@ def _sell(state, t, adapter, why, log):
     if seen is not None:
         kb = state.get("_kill_broker") or {}
         if lot["kill_on"]:
-            if not kb.get("confirmed") and wall - seen > KILL_OWN_S:
+            if not kb.get("confirmed") and (lot.get("drill") or wall - seen > KILL_OWN_S):
                 return                           # kill_from_broker sells what Webull holds
         elif wall - lot["kill_last"] < KILL_AFTER_S:
             return                               # its last order may still be on the way
@@ -256,6 +262,9 @@ def _sell(state, t, adapter, why, log):
             left = _qty((adapter.status() or {}).get("broker_sent_positions"))
             if not adapter.apply_unacked_close_fill(LEG, abs(left)):
                 return                           # the books are busy: looked at again
+            kb = state.get("_kill_broker") or {}
+            if lot.get("drill") and lot["kill_on"] and kb.get("confirmed") and kb.get("sent") and not lot.get("closes"):
+                return _row(state, t, lot, "PROVEN", "the KILL file sold the share", log)
             return _row(state, t, lot, "not proven", "the share was already sold at Webull", log)
     return _close(state, t, adapter, why, log)
 
@@ -265,7 +274,7 @@ def _manage(state, t, adapter, nowdt, go, log):
     lot = t["lot"]
     wall = time.time()
     late = (not go or _bar_pos(nowdt) >= OUT_BY_S or wall - lot["opened_at"] >= OUT_BY_S
-            or nowdt.strftime("%H:%M") >= END_AT)
+            or (nowdt.strftime("%H:%M") >= END_AT and not lot.get("drill")))
     may_sell = SELL_FROM_S <= _bar_pos(nowdt) <= SELL_TO_S
     if lot["phase"] == "opening":
         px = _ask(adapter, lot, lot["open_id"], log)
@@ -287,7 +296,8 @@ def _manage(state, t, adapter, nowdt, go, log):
         return
     if lot["phase"] == "open":
         if late and may_sell:
-            _sell(state, t, adapter, "time is up, stop not touched", log)
+            _sell(state, t, adapter, "time is up, no KILL file" if lot.get("drill") else
+                  "time is up, stop not touched", log)
         return
     if lot["phase"] != "closing":
         return
@@ -343,14 +353,38 @@ def _finish(state, t, adapter, log):
         _alert(state, "after the paper test Webull and the books do not agree", log)
 
 
+def _begin(state, t, adapter, nowdt, side, drill, log):
+    """Open the one test share, if nothing stands in the way."""
+    qe = _qe()
+    why = _clear(state, adapter)
+    if why:
+        if t.get("waits") != why:
+            t["waits"] = why
+            log(f"[qqq-exec] STOPTEST waits: {why}")
+        return
+    t["waits"] = None
+    t["tries"] += 1
+    tid = f"qxSTOPTEST{nowdt.strftime('%y%m%d%H%M%S')}{side[0].upper()}"
+    lot = t["lot"] = {"id": tid, "side": side, "open_id": tid + "O", "phase": "opening",
+                      "opened_at": time.time(), "at": time.time()}
+    if drill:
+        t["drilled"], t["ended"], lot["drill"] = True, False, True       # one try; the look at the end comes again
+    qe.save_state(state, log=log)                # on disk before the order leaves
+    rec = _send(state, adapter, lot, "OPEN", lot["open_id"], log)
+    lot["at"] = time.time()
+    if not rec.get("ok") and not (rec.get("sent") or rec.get("outcome") == "UNKNOWN"
+                                  or _undecided(adapter)):
+        _row(state, t, lot, "not proven", f"not opened: {rec.get('reason') or rec.get('error')}", log)
+
+
 def step(state, cfg, nowdt, kill=False, quiet=False, log=print):
     """One pass, from tick() in the session. Never raises."""
     try:
         qe = _qe()
         day = nowdt.strftime("%Y-%m-%d")
         have = state.get("stop_trial") or {}
-        go = wanted(qe.OUT_DIR, day)
-        if not go and not have.get("lot") and (have.get("day") != day or not have.get("tries")):
+        go, drill = wanted(qe.OUT_DIR, day), wanted(qe.OUT_DIR, day + " KILL")
+        if not go and not drill and not have.get("lot") and (have.get("day") != day or not have.get("tries")):
             return
         adapter = qe._get_broker_adapter(log=log)
         if adapter.effective_mode()[0] != webull_orders.MODE_PAPER:
@@ -372,7 +406,7 @@ def step(state, cfg, nowdt, kill=False, quiet=False, log=print):
             return
         t = _t(state, day)
         if t["lot"]:
-            return _manage(state, t, adapter, nowdt, go and not kill, log)
+            return _manage(state, t, adapter, nowdt, (drill if t["lot"].get("drill") else go) and not kill, log)
         if _undecided(adapter) and t["tries"]:
             return                               # not over: its last order may still change the books
         left = _qty((adapter.status() or {}).get("broker_sent_positions"))
@@ -387,9 +421,13 @@ def step(state, cfg, nowdt, kill=False, quiet=False, log=print):
             if kill:                             # how long already is not known: not our seconds
                 t["lot"].update(kill_at=0.0, kill_last=time.time())
             return _manage(state, t, adapter, nowdt, False, log)
+        hhmm = nowdt.strftime("%H:%M")
+        if (drill and not kill and not t.get("drilled") and DRILL_AT <= hhmm < DRILL_LAST
+                and OPEN_FROM_S <= _bar_pos(nowdt) <= OPEN_TO_S
+                and not qe._market_closed_for_orders(nowdt + DRILL_LEFT)):
+            return _begin(state, t, adapter, nowdt, "long", True, log)
         if t["ended"]:
             return
-        hhmm = nowdt.strftime("%H:%M")
         todo = [s for s in ("long", "short") if s not in t["proven"]]
         if t["tries"] and (not todo or not go or t["tries"] >= MAX_TRIES or hhmm >= CHECK_AT):
             if time.time() - float(state.get("_last_broker_send_at") or 0) > 15:
@@ -399,22 +437,6 @@ def step(state, cfg, nowdt, kill=False, quiet=False, log=print):
                 or not OPEN_FROM_S <= _bar_pos(nowdt) <= OPEN_TO_S or not qe._stop_watch_on(cfg)
                 or qe._market_closed_for_orders(nowdt + MIN_LEFT)):
             return
-        why = _clear(state, adapter)
-        if why:
-            if t.get("waits") != why:
-                t["waits"] = why
-                log(f"[qqq-exec] STOPTEST waits: {why}")
-            return
-        t["waits"] = None
-        t["tries"] += 1
-        tid = f"qxSTOPTEST{nowdt.strftime('%y%m%d%H%M%S')}{todo[0][0].upper()}"
-        lot = t["lot"] = {"id": tid, "side": todo[0], "open_id": tid + "O", "phase": "opening",
-                          "opened_at": time.time(), "at": time.time()}
-        qe.save_state(state, log=log)            # on disk before the order leaves
-        rec = _send(state, adapter, lot, "OPEN", lot["open_id"], log)
-        lot["at"] = time.time()
-        if not rec.get("ok") and not (rec.get("sent") or rec.get("outcome") == "UNKNOWN"
-                                      or _undecided(adapter)):
-            _row(state, t, lot, "not proven", f"not opened: {rec.get('reason') or rec.get('error')}", log)
+        _begin(state, t, adapter, nowdt, todo[0], False, log)
     except Exception as e:
         log(f"[qqq-exec] STOPTEST step failed (non-fatal): {type(e).__name__}: {e}")

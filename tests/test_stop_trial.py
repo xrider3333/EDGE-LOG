@@ -400,3 +400,65 @@ def test_the_copys_checks_raise_and_the_touched_stop_still_sells_once(e, monkeyp
         e.tick(at(DAY, 11, 1, sec))
     assert set(ran) == set(mine)
     assert e.sent() == [("BUY", 1), ("SELL", 1)] and e.fake.pos == 0
+
+
+# -- the KILL drill: the book's kill sale has to sell, the trial itself never --------------------------
+def _drill(e, h=15, m=40):
+    _start(e, ds(DAY) + " KILL")
+    _run(e, h, m, 15, (h, m, 50))
+
+
+def test_kill_drill_the_kill_sale_sells_the_share_and_only_that_is_proven(e):
+    _drill(e)
+    assert e.sent() == [("BUY", 1)] and e.state["stop_trial"]["lot"]["drill"]
+    assert touch(e, 600.0) == [], "the drill has no stop"
+    open(e.cfg["kill_file"], "w").close()
+    _run(e, 15, 41, 0, (15, 46, 0))
+    assert e.sent() == [("BUY", 1), ("SELL", 1)] and e.fake.sent[-1][2].startswith("qxKILL")
+    assert e.fake.pos == 0 and e.books()[ST.LEG] == 0 and e.fake.refused == []
+    assert [(r["result"], r["why"]) for r in rows(e)] == [("PROVEN", "the KILL file sold the share")]
+    assert e.state["stop_trial"]["ended"] and e.state["stop_trial"]["clean"]
+    os.remove(e.cfg["kill_file"])                 # file gone, the word still there: no second try
+    _run(e, 15, 46, 5, (15, 49, 0))
+    assert len(e.fake.sent) == 2
+
+
+def test_kill_drill_without_a_kill_file_sells_itself_before_the_next_bar(e):
+    _drill(e)
+    _run(e, 15, 41, 0, (15, 44, 0))
+    assert e.sent() == [("BUY", 1), ("SELL", 1)] and e.fake.pos == 0
+    assert rows(e)[0]["result"] == "not proven" and rows(e)[0]["why"] == "time is up, no KILL file"
+    _run(e, 15, 45, 15, (15, 49, 0))
+    assert len(e.fake.sent) == 2
+
+
+def test_kill_drill_kill_taken_away_before_it_sold_leaves_no_share(e):
+    _drill(e)
+    open(e.cfg["kill_file"], "w").close()
+    _run(e, 15, 41, 0, (15, 41, 5))
+    os.remove(e.cfg["kill_file"])
+    _run(e, 15, 41, 10, (15, 46, 0))
+    assert e.fake.pos == 0 and e.sent() == [("BUY", 1), ("SELL", 1)] and rows(e)[0]["result"] == "not proven"
+
+
+def test_kill_drill_runs_after_the_stop_trial_of_the_same_day(e):
+    open_one(e)
+    os.remove(e.file)
+    _run(e, 11, 0, 40, (11, 3, 0))
+    assert e.state["stop_trial"]["ended"]
+    _drill(e)
+    assert e.fake.pos == 1 and e.state["stop_trial"]["lot"]["drill"]
+
+
+@pytest.mark.parametrize("h,m", [(11, 0), (15, 30), (15, 50)])
+def test_kill_drill_only_in_its_window(e, h, m):
+    _drill(e, h, m)
+    assert e.fake.sent == []
+
+
+def test_kill_drill_never_beside_a_strategy(e):
+    C.three_noise(e)
+    before = len(e.fake.sent)
+    _start(e, ds(DAY) + " KILL")
+    e.tick(at(DAY, 15, 40, 30))
+    assert not (e.state.get("stop_trial") or {}).get("lot") and len(e.fake.sent) == before
