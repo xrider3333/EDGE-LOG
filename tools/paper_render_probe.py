@@ -1721,12 +1721,12 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
           try{await Promise.race([d.fonts.load('500 10px Inter','-$0123456789.KM'),pnSleep(8000)]);}catch(_e){}
           var cfInter=Array.from(d.fonts).some(function(f){return /Inter/.test(f.family)&&f.status==='loaded';}),cfs=d.createElement('style');
           cfs.textContent='.lg-cal-day .m{font-family:'+(cfInter?'Inter':'"Courier New"')+' !important;font-weight:500 !important}';d.head.appendChild(cfs);r.calFont=cfInter?'Inter':'stand-in';
-          [375,1100,1200,1280,1366,1440,1536,1690].forEach(function(px){fr.style.width=px+'px';void fr.offsetWidth;void d.documentElement.offsetWidth;
+          [375,1100,1200,1280,1366,1440,1536,1690].forEach(function(px){fr.style.width=px+'px';void fr.offsetWidth;w._densApply();void d.documentElement.offsetWidth;   // the page hears of a new width only later
             [].forEach.call(d.querySelectorAll('.lg-cal[data-lgcal="p2"] .lg-cal-day'),function(c){var m0=c.querySelector('.m');if(!m0||!c.offsetParent)return;
               [-999.99,888.88,-888800,9999,-88.88,5,-8888000].forEach(function(v){var b=d.createElement('div');b.innerHTML=w.eval('ledgerCalAmt('+v+')');var m=b.firstChild;c.replaceChild(m,c.querySelector('.m'));
                 r.calFit.push([px,m.textContent,Math.round(10*m.getBoundingClientRect().width)/10,Math.round(10*(c.getBoundingClientRect().width-2))/10,parseFloat(w.getComputedStyle(m).fontSize)]);});
               c.replaceChild(m0,c.querySelector('.m'));});});
-          cfs.remove();fr.style.width=cf0;void fr.offsetWidth;void d.documentElement.offsetWidth;
+          cfs.remove();fr.style.width=cf0;void fr.offsetWidth;w._densApply();void d.documentElement.offsetWidth;
         }catch(e){r.calFit={err:String(e&&e.stack?e.stack:e)};}}
         // LEDGER step 9: the panel at this width (the width sweep), then the panel cases
         r.pw=null;

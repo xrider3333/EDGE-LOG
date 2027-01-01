@@ -6144,6 +6144,19 @@ PARAMS_NOTE = '· set'
 SETW_RE = re.compile(r'(#\d+)(?:(?:\.\d+| defaults)?(?: (?:raw|keel|fixed|hybrid|tilt|comp))|(?:\.\d+| defaults))(?=$|[^\w.])')
 
 
+def _same_curve(a, b):
+    """The same drawing, give or take the 2 px the page leaves in a chart's height (_lgFitRun0 spares itself a redraw for less).
+    a / b = '<length of the svg>|<the first points>'. x must agree, y may differ by 2 px; a line more or less changes the length."""
+    if a == b:
+        return True
+    try:
+        (la, pa), (lb, pb) = [(int(s.split('|', 1)[0]), re.findall(r'[ML](-?[\d.]+),(-?[\d.]+)(?=[ML])', s)) for s in (a, b)]
+    except (AttributeError, ValueError, IndexError):
+        return False
+    return (abs(la - lb) <= 24 and len(pa) == len(pb) > 2
+            and all(abs(float(p[0]) - float(q[0])) < .15 and abs(float(p[1]) - float(q[1])) <= 2.05 for p, q in zip(pa, pb)))
+
+
 def _lines_ok(lines, want):
     """The chart's line names, without set number and model word, in full or as a narrow bar writes a line that holds two runs ('NOISE #382 +1')."""
     got = [re.sub(r' (?:raw|keel)$', '', _plain(x)) for x in lines or []]
@@ -9515,7 +9528,7 @@ def _judge(data, fixture):
             fails.append('strategy switch run: with DIP off the chart did not change or its total does not say so (%r, switches %r)' % (dx.get('key'), dx.get('sw')))
         if not (d2.get('key') or '').startswith('Total, 1 off') or d1.get('curve') == d2.get('curve'):
             fails.append('strategy switch run: with ORB off the chart did not change or its total does not say so (%r)' % d2.get('key'))
-        if not (d0.get('key') or '').startswith('Total') or d1.get('key') != d0.get('key') or d1.get('curve') != d0.get('curve'):
+        if not (d0.get('key') or '').startswith('Total') or d1.get('key') != d0.get('key') or not _same_curve(d1.get('curve'), d0.get('curve')):
             fails.append('strategy switch run: with everything on the chart is not the full total again (%r, %r; curve %r, %r)' % (d0.get('key'), d1.get('key'), d0.get('curve'), d1.get('curve')))
         if d0.get('excl') or d1.get('excl') or dx.get('excl') != 'chart without DIP' or d2.get('excl') != 'chart without ORB':
             fails.append('strategy switch run: the note behind the status line must name what the CHART leaves out (%r)' % [d.get('excl') for d in (d0, dx, d1, d2)])
@@ -9602,7 +9615,7 @@ def _judge(data, fixture):
                              % (on1, bka.get('stored'), bka.get('stored2'), bka.get('daily')))
             for nm_, bx in (('OPUS55a switched off', b2), ('a second tap on the 30 chip', b6)):
                 for k in ('net', 'tot', 'sh', 'paths', 'chips', 'whatif', 'curve'):
-                    if bx.get(k) != b0.get(k):
+                    if bx.get(k) != b0.get(k) and not (k == 'curve' and _same_curve(bx.get(k), b0.get(k))):
                         fails.append('book as-if run: after %s the %s is not the account again (%r -> %r)' % (nm_, k, _first(str(b0.get(k)), 120), _first(str(bx.get(k)), 120)))
             if b5.get('sh') != ['PICK6'] or b5.get('tot') is None or t0 is None or round(b5['tot'] - t0, 2) != 300.0 or '30*' not in (b5.get('chips') or []) or '#463*' in (b5.get('chips') or []):
                 fails.append('book as-if run: one tap on the 30 chip switched on %r (total %r -> %r, chips %r), want its one shadow leg PICK6, +300, only that chip lit'
