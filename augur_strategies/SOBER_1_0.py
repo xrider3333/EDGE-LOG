@@ -12,7 +12,7 @@ RULE (long; short is the mirror image). Read at the close of a finished bar, fil
   4. close outside the noise band: anchor x (1 + band_mult x mean |close / 09:30 open - 1| of the last band_days days at this time);
   5. the bar closes from 09:40 to 15:00 New York.
   Stop stop_k x average range (ATR of the signal bar) from the fill; trail_k > 0: a trailing stop trail_k x ATR behind the best
-  price of the finished bars since entry; all out at the 15:55 open (short days: the last close before it). One position at a time.
+  price of the finished bars since entry; all out at the 15:55 open (no 15:55 bar, as on short days: the last close before the break). One position at a time.
 VERSION A = the defaults. B = trail_k 0. C = trail_k 0, stop_k 3.0, max_trades 1, day_ema 50.
 
 SAID by the sources: 5-minute bars, 8 bars, 0.4, 14 days, 09:40 to 15:00, stop 2 x, trail 3.5 x, 15:55.
@@ -51,7 +51,7 @@ DEFAULT_PARAMS = {
 }
 PARAM_GRID_PRESETS = {"Short (version A)": {k: [v["default"]] for k, v in DEFAULT_PARAMS.items()}}
 
-OPEN, FIRST, LAST, OUT, EVE = 570, 575, 895, 955, 1080      # minutes of the day, New York, of a bar's START
+OPEN, FIRST, LAST, OUT, EVE = 570, 575, 895, 955, 960      # minutes of the day, New York, of a bar's START
 
 
 def _features(o, h, l, c, mins, day, p):
@@ -119,7 +119,7 @@ def run_backtest(opens, highs, lows, closes, volumes=None, day_id=None, index=No
                 ex = o[j]; break
             if (l[j] if s > 0 else h[j]) * s <= lvl * s:
                 ex = lvl; break
-            if j + 1 >= n or day[j + 1] != day[j] or mins[j + 1] >= EVE:      # short day: no 15:55 bar
+            if j + 1 >= n or day[j + 1] != day[j] or mins[j + 1] >= EVE:      # no 15:55 bar follows: a short day
                 ex = c[j]; break
             if tk:
                 best = max(best, h[j]) if s > 0 else min(best, l[j]); z = best - s * tk * (atr[j] if trail_live else a)
