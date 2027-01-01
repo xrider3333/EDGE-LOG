@@ -3627,7 +3627,7 @@ var BKL=__BKL__, CASES=__CASES__, VP=__VP__, FIX=__FIX__, NOW=__NOW__, VARS=__VA
     var mk=csv?csv.querySelector('[data-lgmark]'):null;
     r.markText=mk&&mk.nextElementSibling?(mk.nextElementSibling.textContent||'').trim():null;
     var lgL=[].slice.call(d.querySelectorAll('.qbx-chart .lg-legend [data-lgline]')).sort(function(a,b){return a.getAttribute('data-lgline')-b.getAttribute('data-lgline');});r.lines=lgL.map(function(b){return ((b.querySelector('.nm')||b).textContent||'').trim();});
-    r.lineDashes=[].map.call(lgL.map(function(b){return b.querySelector('svg line');}),function(l){return l.getAttribute('stroke-dasharray')||'none';});
+    r.lineDashes=[].map.call(lgL.map(function(b){return b.querySelector('svg line,svg rect');}),function(l){return l.getAttribute('stroke-dasharray')||'none';});
     r.lineIconW=Math.max.apply(null,[0].concat([].map.call(d.querySelectorAll('.qbx-chart .lg-legend svg'),function(s){return Math.round(s.getBoundingClientRect().width);})));
     // board 209 (owner 12-01): no caption and no key under the chart. What the lines mean is the ALL pill's hover; the caveat days have their own switch in
     // the control column (off by default, owner 11-18), its hover counting them; each hatched day says its own caveat
@@ -4161,7 +4161,7 @@ __S11JS__
                 o.tot=(c.pts&&c.pts.length)?c.pts[c.pts.length-1].v:null;
                 var wi=d.querySelector('[data-bkawhatif="qb"]');o.whatif=wi?parseFloat(wi.getAttribute('data-bkawhatifv')):null;
                 o.paths=[].map.call(d.querySelectorAll('#qb-lg-chart > svg path[data-lgshadow]'),function(e){return [e.getAttribute('data-lgshadow'),CS(e).stroke,e.getAttribute('stroke-width'),e.getAttribute('stroke-dasharray')];});
-                o.legsh=[].map.call(d.querySelectorAll('.qbx-chart [data-lglegshadow]'),function(e){var ln=e.querySelector('line');return [e.getAttribute('data-lglegshadow'),ln?CS(ln).stroke:'',!!e.querySelector('.lg-shmark')];});
+                o.legsh=[].map.call(d.querySelectorAll('.qbx-chart [data-lglegshadow]'),function(e){var ln=e.querySelector('line,rect');return [e.getAttribute('data-lglegshadow'),ln?CS(ln).stroke:'',!!e.querySelector('.lg-shmark')];});
                 o.kpi=d.querySelectorAll('[data-bkakpi],[data-bkakpinone],[data-bkakcol]').length;var ksl=d.querySelector('#qb-bka-kpi');o.kslot=ksl?ksl.offsetHeight:0;
                 o.strayTags=[].filter.call(d.querySelectorAll('.lgv-tag'),function(e){return !e.closest('[data-lgvbar]')&&CS(e).visibility!=='hidden'&&e.offsetParent;}).map(function(e){return e.textContent;});
                 return o;};

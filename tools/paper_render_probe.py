@@ -1896,7 +1896,7 @@ var CASES=__CASES__, FIX=__FIX__, HOUSE=__HOUSE__, S11K=__S11K__, OLDMARKS=__OLD
                 s.inRail=!!d.querySelector('.p2rail [data-bkash="nt8"]')&&!!d.querySelector('.p2rail [data-lgbkarow]');
                 // each shadow line's stroke, its row's dot, its entry in the line key
                 s.paths=[].map.call(d.querySelectorAll('#p2-chart path[data-lgshadow]'),function(e){return [e.getAttribute('data-lgshadow'),getComputedStyle(e).stroke,e.getAttribute('stroke-width'),e.getAttribute('stroke-dasharray')];});
-                s.legsh=[].map.call(d.querySelectorAll('#p2-lg-legend [data-lglegshadow], [data-p2sec="chart"] [data-lglegshadow]'),function(e){var ln=e.querySelector('line');return [e.getAttribute('data-lglegshadow'),ln?getComputedStyle(ln).stroke:'',!!e.querySelector('.lg-shmark')];});
+                s.legsh=[].map.call(d.querySelectorAll('#p2-lg-legend [data-lglegshadow], [data-p2sec="chart"] [data-lglegshadow]'),function(e){var ln=e.querySelector('line,rect');return [e.getAttribute('data-lglegshadow'),ln?getComputedStyle(ln).stroke:'',!!e.querySelector('.lg-shmark')];});
                 var ksl=d.querySelector('#p2-bka-kpi');s.kpi=d.querySelectorAll('[data-bkakpi],[data-bkakpinone],[data-bkakcol]').length;s.kslot=ksl?ksl.offsetHeight:0;
                 s.strayTags=[].filter.call(d.querySelectorAll('.lgv-tag'),function(e){return !e.closest('[data-lgvbar]')&&getComputedStyle(e).visibility!=='hidden'&&e.offsetParent;}).map(function(e){return e.textContent;});
                 return s;};
