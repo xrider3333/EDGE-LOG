@@ -776,3 +776,56 @@ def test_a_share_without_an_order_record_keeps_its_seller(tmp_path, monkeypatch,
         assert w.told("QQQ still open"), w.notes
         return
     assert w.pos == 0, (path(w), w.sent, w.notes)
+
+
+@pytest.mark.parametrize("how", ["stop", "exit"])
+@pytest.mark.parametrize("gap", [60, 90, 300, 900])
+@pytest.mark.parametrize("side", SIDES)
+def test_a_wrong_zero_never_hides_the_share(tmp_path, monkeypatch, side, gap, how):
+    """F1: the sale never arrived and the account answers "empty" for a while. The share is sold again, or it rings."""
+    w = World(tmp_path, monkeypatch, side)
+    w.tick()
+    w.at(10, 5)
+    opened(w)
+    w.run(60)
+    w.answer(("never", 0))
+    w.pos_bad = (w.wall + gap, "empty")
+    (w.touch if how == "stop" else w.leave)()
+    w.run(gap + 400)
+    assert all(0 <= p * up(w) <= 1 for p in path(w)), path(w)
+    if gap <= 300:
+        assert w.pos == 0 and not w.books(), (path(w), w.sent)
+    else:                                                    # later than BACK_S: the owner is told
+        assert w.pos == 0 or any(n[1] == "urgent" and "without a stop" in n[2] for n in w.notes), w.notes
+
+
+@pytest.mark.parametrize("own", [1, -1])
+@pytest.mark.parametrize("a", ["A1", "A8_0", "A15_400"])
+@pytest.mark.parametrize("side", SIDES)
+def test_no_entry_on_an_old_look(tmp_path, monkeypatch, side, a, own):
+    """F2: the owner trades QQQ two minutes before the signal: seen in time, no entry goes out."""
+    w = World(tmp_path, monkeypatch, side)
+    w.tick()
+    w.at(10, 13, 5)
+    by_hand(w, own)
+    w.at(10, 15)
+    arm(w, a)
+    w.enter()
+    w.run(120)
+    assert not w.sent and w.pos == own, w.sent
+
+
+@pytest.mark.parametrize("side", SIDES)
+def test_no_entry_when_the_account_is_unread(tmp_path, monkeypatch, side):
+    """F2: no look for a minute = no entry. Looks are back = the next signal is taken."""
+    w = World(tmp_path, monkeypatch, side)
+    w.tick()
+    w.at(10, 5)
+    w.pos_bad = (w.wall + 200, "raise")
+    w.run(100)
+    w.enter()
+    w.run(20)
+    assert not w.sent
+    w.leave()
+    w.run(200)
+    next_trade(w)

@@ -63,6 +63,7 @@ SLOW_TIMEOUT_S = 6.0
 SLOW_BACKOFF_S = 10.0
 RESEND_MIN = 1                               # an entry held back is sent at most a minute later
 BOOK_EVERY_S = 30.0
+ZERO_OLD_S = 60.0                            # an entry needs the account seen at 0 QQQ this recently (S7, F2)
 UNWATCHED_S = 60.0
 AFTER_SEND_S, UNREAD_S = 10.0, 300.0         # the account is asked this long after an order; silent: a note
 BAR_S, LATE_S, LATE_TELL_S = 300.0, 30.0, 10.0    # an order later than LATE_S after the end of its bar
@@ -673,6 +674,9 @@ def _block_entries(state, cfg, nowdt, log, clock):
     if not _in_session(nowdt):
         _MEM["since"] = None
         return None
+    if adapter.effective_mode()[0] == "LIVE" and not (state.get("legs") or {}).get(LEG) \
+            and clock() - float(_MEM.get("zero_look") or 0) > ZERO_OLD_S:
+        return "the real account was not seen at 0 QQQ in the last minute"      # account_watch looks every 30 s
     s = qe._qqq_stream_instance()
     if s is not None and s.is_fresh():
         if _MEM["since"] is not None and clock() - _MEM["since"] > OLD_S:
@@ -888,6 +892,8 @@ def book_check(state, adapter, log=print, clock=_clock):
         believed = {}
     if at == booked == lots == sum(believed.values()):
         _MEM["book_ok"] = True
+        if not at:
+            _MEM["zero_look"] = _MEM["book_at"]
         state["_acct_base"] = 0                              # counted before every entry: nothing but ours is there
         state.pop("_sold_ahead", None)
         log(f"[live-copy] the real account, the gateway and the book agree: {at:g} QQQ")
@@ -1248,6 +1254,18 @@ def late_answers(state, adapter, log=print, clock=_clock):
             late_answers(state, adapter, log, clock)
 
 
+def _gone_trace(state, coid, n, rest=0):
+    """A sale counts as done by the account alone: it is looked at for the rest of the day, that 0 could be wrong
+    (S7, F1). `n` = the share as it was held, `coid` = the sale to take back then (_back_again), `rest` = what was left
+    in the account besides the owner's known own."""
+    from . import qqq_exec as qe
+    w = state.get("_acct_watch")
+    if not isinstance(w, dict):
+        w = state["_acct_watch"] = {"booked": n}
+    w["gone"] = {"n": n, "at": time.time(), "coid": coid, "rest": rest}
+    w["hand"] = qe._now_et().strftime("%Y-%m-%d")
+
+
 def _sale_landed(state, adapter, coid, part, n, log):
     """Webull does not find the sale, but the share is gone from the account, twice: it counts as sold. Its price is
     asked for as ever; if Webull never finds it (somebody sold by hand), the owner says it."""
@@ -1269,6 +1287,7 @@ def _sale_landed(state, adapter, coid, part, n, log):
         lot["broker_closed"] = {"by": "account", "ok": True, "px": None, "id": coid,
                                 "at": qe._now_et().strftime("%Y-%m-%d %H:%M:%S"), "note": "its share is gone at Webull"}
     log(f"[live-copy] {coid} counts as sold: Webull does not find it, but the account no longer shows its share")
+    _gone_trace(state, coid, -n if part.get("side") == "BUY" else n)
     _tell(state, f"sold_unknown:{coid}", "its share is sold, but Webull does not find the sale. It opens nothing until it "
           "knows the price; if that lasts, tell Claude the price from the Webull app", "high", log)
 
@@ -1535,6 +1554,9 @@ def _gone_order(state, adapter, kb, clock):
         from . import qqq_exec as qe
         qe._update_broker_order_row(last["client_order_id"], {"ok": True, "outcome": "FILLED"})
         state.setdefault("_price_due", []).append(last["client_order_id"])
+        if not last.get("all"):
+            _gone_trace(state, last["client_order_id"], last["qty"] if last["side"] == "SELL" else -last["qty"],
+                        at)
     return True
 
 
@@ -2065,6 +2087,9 @@ def account_watch(state, adapter, log=print, clock=_clock):
     n, w = held.get(LEG), state.get("_acct_watch")
     if n and (not isinstance(w, dict) or w.get("booked") != n):
         w = state["_acct_watch"] = {"booked": n}
+    if not isinstance(w, dict) and adapter.effective_mode()[0] == "LIVE" and _in_session(
+            datetime.fromtimestamp(clock(), NY)) and not (state.get("real_test") or {}).get("phase"):
+        w = _MEM["flat_watch"] = _MEM.get("flat_watch") or {"booked": 0}    # flat: looked at all day, an entry needs a 0 (F2)
     if not isinstance(w, dict) or TEST_LEG in held:
         _MEM["acct"] = None
         return
@@ -2075,6 +2100,8 @@ def account_watch(state, adapter, log=print, clock=_clock):
         _MEM["acct"] = None
         if idle and job["mark"] == mark and job.get("qty") is not None:
             w.pop("unread", None)
+            if not n and not job["qty"]:
+                _MEM["zero_look"] = job["at"]
             _account_says(state, adapter, w, n, job["qty"], log, clock)
         elif job.get("qty") is None:
             w.pop("zero_at", None)
@@ -2112,10 +2139,10 @@ def _account_says(state, adapter, w, n, at, log, clock):
         return
     w.pop("zero_at", None)
     gone = w.get("gone") or {}
-    if not n and gone and at == gone["n"] and clock() - gone["at"] <= BACK_S \
+    if not n and gone and at - _not_ours(state) == gone["n"] + gone.get("rest", 0) and clock() - gone["at"] <= BACK_S \
             and _last_send(state, adapter) <= gone["at"]:
         if clock() - w.setdefault("again_at", clock()) >= LOOK_EVERY_S:
-            _back_again(state, adapter, w, at, log)
+            _back_again(state, adapter, w, gone["n"], log)
         return
     what = f"{abs(at):g} QQQ"
     if at * w["booked"] < 0:
@@ -2171,13 +2198,35 @@ def book_again(adapter, leg, n):
     return True
 
 
+def _sale_undone(state, adapter, coid, n):
+    """A sale that counted as done by the account alone (_gone_trace) was none."""
+    from . import qqq_exec as qe
+    if adapter._lock.acquire(timeout=5.0):
+        try:
+            part = adapter._parts().setdefault(coid, {
+                "leg": LEG, "symbol": "QQQ", "side": "SELL" if n > 0 else "BUY", "qty": abs(int(n)), "intent": "CLOSE",
+                "account_id": None, "ts": _clock(), "order_type": "MARKET", "session": "CORE"})
+            part.update(booked=0, pending=False)
+            adapter._mark_final(coid, "NOT_PLACED")
+            adapter._save_state()
+        finally:
+            adapter._lock.release()
+    for key in ("_price_due", "_settled_rows"):
+        if coid in (state.get(key) or []):
+            state[key].remove(coid)
+    qe._update_broker_order_row(coid, {"ok": False, "outcome": "NOT_PLACED"})
+
+
 def _back_again(state, adapter, w, n, log):
     """The two 0 were wrong (S7): the account shows the same share again and nothing was sent since. It is booked
     again, its stop and its exit sell it; without an open trade orphan_sale does."""
     if not book_again(adapter, LEG, n):
         return
+    coid = (w.get("gone") or {}).get("coid")
+    if coid:                                             # that sale never filled: late_answers keeps asking for it
+        _sale_undone(state, adapter, coid, n)
     lot = (state.get("legs") or {}).get(LEG)
-    if isinstance(lot, dict) and (lot.get("broker_closed") or {}).get("by") == "hand":
+    if isinstance(lot, dict) and (lot.get("broker_closed") or {}).get("by") in ("hand", "account"):
         lot.pop("broker_closed")
     for key in ("gone", "hand", "again_at"):
         w.pop(key, None)
