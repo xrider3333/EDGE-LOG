@@ -57,11 +57,21 @@ def test_a_flat_piece_after_the_first_trade_stays():
     assert _start(vals=[0, 0, 0, 0, 0, 20], first="2026-12-03")["vals"] == [None, None, 0, 0, 0, 20]
 
 
-def test_the_calculated_piece_ends_at_its_own_sum_and_never_enters_the_line():
-    pre = {"d": ["2026-12-01", "2026-12-02"], "p": [-10, 4], "n": [1, 2]}
-    o = _start(vals=[0, 0, 0, 50, 50, 20], first="2026-12-03", pre=pre)
-    assert o["vals"] == [None, None, 0, 50, 50, 20]
-    assert o["preV"] == [0, -10, -6, None, None, None]
+def _before(order1, frm):
+    leg = {"qqq": {"d": ["2026-08-25", "2026-12-01", "2026-12-02", "2026-12-03"], "p": [7, -10, 4, 99], "n": [1, 1, 2, 5]}}
+    js = "const BKA_WB_REAL={NOISE304:'NOISE',NOISE382_keel:'NOISE',NOISE545_keel:'NOISE545'},bkaWb=id=>({id:'WB_'+id,leg:%s});\n" % json.dumps(leg)
+    return _run(js + _fn(_html(), "bkaDaysOf") + "\n" + _fn(_html(), "bkaBefore") + "\nconsole.log(JSON.stringify([bkaBefore('NOISE545',%s,%s),bkaBefore('NOISE',%s,null)]));"
+                % (json.dumps(order1), json.dumps(frm), json.dumps(order1)))
+
+
+def test_a_strategy_is_calculated_up_to_its_first_order_and_never_twice():
+    # first order 3 December: the calculated 3 December (+99) is left out, its real trades stand there; August lies before the chart
+    one, two = _before("2026-12-03", "2026-12-01")
+    assert one["days"] == {"2026-12-01": {"p": -10, "n": 1}, "2026-12-02": {"p": 4, "n": 2}} and one["id"] == "NOISE545_keel"
+    # a strategy that changed its run has no single calculated line
+    assert two is None
+    # a range that begins after the first order holds real trades only
+    assert _before("2026-12-03", "2026-12-10")[0] is None
 
 
 def test_the_what_if_total_is_left_alone():
