@@ -8,7 +8,8 @@ usd_stress (net of stress cost), g (gross P&L in the cell's LONG direction, doll
 import os
 import sys
 
-ROOT = r"C:\Users\xride\OneDrive\Desktop\EDGE-LOG"
+# the tree this file lies in (the shared checkout when run as said above): a test that imports it keeps its own code
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 os.chdir(ROOT)
 os.environ.setdefault("AUGUR_TRIAL_CACHE", "1")

@@ -44,7 +44,10 @@ import pandas as pd
 
 SHARED = r"C:\Users\xride\OneDrive\Desktop\EDGE-LOG"
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, SHARED)          # the shared checkout's augur_engine + master registry (the worktree registry trap)
+# Run as a program: the shared checkout's augur_engine + master registry (the worktree registry trap). Imported (a test): the
+# code of the tree this file lies in, or every test loaded after it in the same process tests shared main (12-31: 143 red).
+ENGINE_ROOT = SHARED if __name__ == "__main__" else HERE
+sys.path.insert(0, ENGINE_ROOT)
 from api import eodrev_live as L  # noqa: E402  (fetch_bars, window_bars, _keys, refresh_panel)
 
 NY = "America/New_York"
@@ -78,7 +81,7 @@ def _master_sessions(sym):
     """{yyyymmdd: (first minute, last minute)} of the sym 5m RTH alpaca_split_rth master (shared registry)."""
     cwd = os.getcwd()
     os.chdir(SHARED)
-    sys.path.insert(0, SHARED)
+    sys.path.insert(0, ENGINE_ROOT)
     from augur_engine import data as D
     try:
         m = D.find_master(sym, "5m", "rth", "alpaca_split_rth")
