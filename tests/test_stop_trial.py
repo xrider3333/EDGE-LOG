@@ -462,3 +462,31 @@ def test_kill_drill_never_beside_a_strategy(e):
     _start(e, ds(DAY) + " KILL")
     e.tick(at(DAY, 15, 40, 30))
     assert not (e.state.get("stop_trial") or {}).get("lot") and len(e.fake.sent) == before
+
+
+@pytest.mark.parametrize("word", ["2026-10-12 KILL", "KILL", "kill", "{d} kill", "{d} KILL now", "{d}KILL"])
+def test_kill_drill_needs_this_very_day_and_word(e, word):
+    _start(e, word.format(d=ds(DAY)))
+    _run(e, 15, 40, 15, (15, 40, 50))
+    assert e.fake.sent == []
+
+
+def test_kill_drill_only_on_paper(e, monkeypatch):
+    monkeypatch.setattr(e.adapter, "effective_mode", lambda: ("LIVE", "test"))
+    _start(e, ds(DAY) + " KILL")
+    for s in (25, 30, 35):
+        ST.step(e.state, e.cfg, at(DAY, 15, 40, s), log=e.log)
+    assert e.fake.sent == [] and not (e.state.get("stop_trial") or {}).get("lot")
+
+
+@pytest.mark.parametrize("sec", [20, 45, 75, 100, 200, 400, 560])
+def test_kill_drill_a_late_fill_leaves_no_share(e, sec):
+    """KILL is there 40 s after the buy, filled or not; a fill after KILL read flat is sold by the trial."""
+    e.fake.async_fills, e.fake.fill_after_sec = True, sec
+    _drill(e)
+    e.fake.async_fills = False                    # only the buy is slow, its sale fills at once
+    open(e.cfg["kill_file"], "w").close()
+    _run(e, 15, 41, 0, (15, 54, 0))
+    assert e.fake.pos == 0 and e.books()[ST.LEG] == 0 and e.sent() == [("BUY", 1), ("SELL", 1)]
+    assert e.fake.refused == [] and e.state["stop_trial"]["ended"] and e.state["stop_trial"]["clean"]
+    assert rows(e)[0]["result"] == ("PROVEN" if e.fake.sent[-1][2].startswith("qxKILL") else "not proven")
