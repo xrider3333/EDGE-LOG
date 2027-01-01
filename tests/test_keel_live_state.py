@@ -673,9 +673,10 @@ def _nq_master():
                     "(set KEEL_TEST_NQ_MASTER to point at one)")
 def test_dip_424k_training_walk_is_run_424s_on_the_real_master():
     """The builder's own path (resolve_leg -> load_nq_arrays -> run_nq_backtest) on run #424's
-    pinned window: 3,423 6-field trades with P&L in dollars, on the roll table's calendar (the
+    pinned window: 3,424 6-field trades with P&L in dollars, on the roll table's calendar (the
     report-only plan "raw (live/paper path)": raw prices, NQDIP_1_1.py's own roll-session rule
-    on the table's 65 switches in the window). Run #424 itself saw 3,431 (the run doc's
+    on the table's 65 switches in the window). It was 3,423 until the price file got its missing
+    half day 2026-06-19 (board 417; the other repaired days move trades, not the count). Run #424 itself saw 3,431 (the run doc's
     gate_validate.keel n_trades) with the file's own gap detector, which main's ENGINE ROLL
     GUARD (17279c26) replaced by rolls.seam_days; with no instrument in the arrays' meta the
     walk would get no seam calendar at all (3,467)."""
@@ -684,7 +685,7 @@ def test_dip_424k_training_walk_is_run_424s_on_the_real_master():
                                        date_to="2026-08-24", drop_incomplete=False, log=QUIET)
     assert arr["meta"]["instrument"] == "NQ" and arr["meta"]["source"] == "db_noadj_rth"
     trades, res = kls.run_nq_backtest(arr, leg=leg, log=QUIET)
-    assert len(trades) == 3423
+    assert len(trades) == 3424
     assert all(len(t) == 6 for t in trades)
     stamp = res["_meta"]["roll_stamp"]
     assert stamp["calendar"] == "raw (live/paper path)" and stamp["switches_in_window"] == 65
