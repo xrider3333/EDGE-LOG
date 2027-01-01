@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='102.69';
+const VERSION='102.70';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -2199,6 +2199,9 @@ button.lgc-kr:hover{color:var(--text)}
 .lgc-kr.lgc-kr.off{opacity:.5}
 .lgc-kr svg.lgc-ks.lgc-ks{display:block;width:14px!important;height:4px!important}
 @media (min-width:741px) and (max-width:1600px){.lgc-key .lgc-kr.lgc-kr{gap:6px;font-size:11px;grid-template-columns:10px minmax(0,1fr) auto;padding-right:2px}.lgc-key .lgc-kr .v{font-size:10.5px}.lgc-kr svg.lgc-ks.lgc-ks{width:10px!important}}
+.lgc-selw{min-width:0}.lgc-sel .lgc-face{display:inline-flex;align-items:center;max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lgc-seldot{flex:none;width:6px;height:6px;border-radius:50%;background:var(--attn-blue);margin-left:5px}
+.lgc-selhr{display:block;height:1px;margin:4px 8px;background:rgba(255,255,255,.14)}.lgc-selq{padding:6px 10px;font:400 12px/1.3 var(--lg-sans);color:var(--lgp-i,#f2ede6)}.lgc-self{display:flex;gap:2px}
+.lgc-ddw .lgc-pop.lgc-pop.lgc-pop input[data-lgselin]{width:168px;max-width:100%;box-sizing:border-box;margin:2px 2px 4px;padding:6px 8px;border:1px solid rgba(255,255,255,.2);border-radius:7px;background:rgba(0,0,0,.18);color:var(--lgp-i,#f2ede6);font:400 12px/1.3 var(--lg-sans)}@media (max-width:740px){.lgc-ddw .lgc-pop.lgc-pop.lgc-pop input[data-lgselin]{font-size:16px}}
 .lgc-kh{display:flex;justify-content:flex-end;gap:10px;height:18px;padding-right:4px}.lgc-kh .lg-leg-all.lg-leg-all{font:400 11px/1.2 var(--lg-sans);color:var(--text5);opacity:1;text-decoration:none}.lgc-kh .lg-leg-all:hover{color:var(--text2)}
 .lgxl .lgc-key .lgz-side{max-height:none!important}.lgxl .lgz-body.one{grid-template-columns:minmax(0,1fr)}.lgxl .lgc{grid-template-columns:minmax(0,1fr) clamp(158px,30%,290px)}
 .lgc-main{min-width:0}
@@ -3293,6 +3296,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_545_K12":{"cell":1,"grid":270,"how":"champion","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_555_K12":{"cell":1,"grid":27,"how":"champion","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+{v:'102.70',date:'2027-01-02',notes:['LEDGER NT8 PAPER and WEBULL PAPER: Saved, above the line list. Keep the strategies you have switched on under a name and change between them with one click; the same on phone and PC. A dot says it was changed since.','LEDGER large chart: a line switched there is switched in the normal chart too.']},
 {v:'102.69',date:'2027-01-02',notes:['LEDGER charts (REAL, NT8 PAPER, WEBULL PAPER): click Total in the line list to take the total line off, in the normal and the large chart. The scale then fits the strategy lines; the choice is kept per page.']},
 {v:'102.68',date:'2027-01-01',notes:['LEDGER WEBULL PAPER: NOISE #545 and #555 are one line from the first day of the chart, calculated days and real trades together, with one number in the chart, the list and the chart total. The account headline still counts real orders only, unless a calculated strategy is switched on (board 482).']},
   {v:'102.67',date:'2027-01-01',notes:['EXPLORE: the note of #269 AV1 says why its mark stays FAIL']},
@@ -8107,7 +8111,69 @@ function ledgerChartColHtml(id,o){const b=_lgBarsOn(id),l=_lgSLinesOn(id);
     +(o.bars?'<div class="lgc-sws" data-lgchartopts="'+id+'">'
       +ledgerSwHtml('DAILY BARS',b,'data-lgopt="bars" data-lgoptid="'+id+'"','one stacked bar per day, split by strategy in its line colour')
       +ledgerSwHtml('STRATEGY LINES',l,'data-lgopt="slines" data-lgoptid="'+id+'"','each strategy own running P&amp;L line')+'</div>':'')
-    +(o.bars?'<span class="lgc-cav" data-lgcavslot="'+id+'"></span>':'')+'<div class="lgc-ft">'+ledgerDensSwHtml()+'<span class="lgc-fb">'+(o.foot||'')+ledgerXlBtn(id)+'</span></div></div>');}
+    +(o.bars?'<span class="lgc-cav" data-lgcavslot="'+id+'"></span>':'')+'<div class="lgc-ft">'+ledgerDensSwHtml()+'<span class="lgc-fb">'+(o.foot||'')+ledgerXlBtn(id)+'</span></div>'+(id==='p2'||id==='qb'?'<div class="lgc-selw" data-lgselslot="'+id+'"></div>':'')+'</div>');}
+// SAVED SELECTIONS (owner 01-02: 'need ablity to save config that user chooses on nt/wb leger ... have ceritain configs selected and can toggle between them') ── NT8 PAPER and WEBULL
+//   PAPER: which strategies and which calculated lines are on, which lines the chart leaves out, the total line, the list's order - under a name. Range and size stay as they are.
+//   Kept in meta/ledger_selections {p2|qb: {id: item}} with a copy in this browser (el_lg_sels); the newer 'at' of an item wins, so one left unsent goes out with the next page load.
+//   A deleted one stays as {x:1} so another device drops it too. Which one is chosen is each browser's own (el_lg_selcur_<board>), as the switches themselves are.
+//   item = {n, at, legs (strategies ON: a later one is off), calc, more, loff, tot, sort}
+function _lgSelUid(){try{return (auth&&auth.currentUser&&auth.currentUser.uid)||'';}catch(e){return '';}}
+function _lgSelAll(){const u=_lgSelUid();let c=window._lgSelC;if(c&&c.u===u)return c;c=null;try{c=JSON.parse(localStorage.getItem('el_lg_sels')||'null');}catch(e){}
+  if(!c||c.u!==u)c={u:u};['p2','qb'].forEach(b=>{if(!c[b]||typeof c[b]!=='object')c[b]={};});return window._lgSelC=c;}
+function _lgSelKeep(){try{localStorage.setItem('el_lg_sels',JSON.stringify(_lgSelAll()));}catch(e){}}
+function _lgSelSend(L){const u=_lgSelUid(),sent=window._lgSelSent||(window._lgSelSent=new Set()),doc={};let k=0;
+  L.forEach(q=>{const t=q[0]+q[1]+'@'+q[2].at;if(sent.has(t))return;sent.add(t);(doc[q[0]]=doc[q[0]]||{})[q[1]]=q[2];k++;});if(!k||!u||typeof db==='undefined'||!db)return;
+  try{db.collection('users').doc(u).collection('meta').doc('ledger_selections').set(doc,{merge:true}).catch(e=>console.warn('ledger_selections write failed:',e&&e.message));}catch(e){console.warn('ledger_selections write failed:',e);}}
+function _lgSelPut(b,id,it){it.at=Date.now();it.x=it.x?1:0;_lgSelAll()[b][id]=it;_lgSelKeep();_lgSelSend([[b,id,it]]);}
+function _lgSelEnsure(){const u=_lgSelUid();if(!u||window._lgSelUnsub||typeof db==='undefined'||!db)return;
+  try{window._lgSelUnsub=db.collection('users').doc(u).collection('meta').doc('ledger_selections').onSnapshot(d=>{if(!d.exists&&d.metadata&&d.metadata.fromCache)return;_lgSelMerge(d.exists?d.data():{});},e=>console.warn('ledger_selections listener:',e&&e.message));}catch(e){console.warn('ledger_selections listener:',e);}}
+function _lgSelMerge(D){const c=_lgSelAll(),up=[];let ch=false;
+  ['p2','qb'].forEach(b=>{const R=(D&&D[b])||{},M=c[b];Object.keys(R).forEach(i=>{if(R[i]&&R[i].at&&(!M[i]||R[i].at>M[i].at)){M[i]=R[i];ch=true;}});Object.keys(M).forEach(i=>{if(!R[i]||!(R[i].at>=M[i].at))up.push([b,i,M[i]]);});});
+  if(ch){_lgSelKeep();ledgerSelDraw();}if(up.length)_lgSelSend(up);}
+function _lgSelList(b){const M=_lgSelAll()[b];return Object.keys(M).filter(i=>M[i]&&!M[i].x&&M[i].n).map(i=>({id:i,it:M[i]})).sort((x,y)=>String(x.it.n).localeCompare(String(y.it.n),undefined,{numeric:true,sensitivity:'base'}));}
+function _lgSelCur(b){let i=null;try{i=localStorage.getItem('el_lg_selcur_'+b);}catch(e){}const it=i&&_lgSelAll()[b][i];return it&&!it.x?{id:i,it:it}:null;}
+function _lgSelSetCur(b,i){try{if(i)localStorage.setItem('el_lg_selcur_'+b,i);else localStorage.removeItem('el_lg_selcur_'+b);}catch(e){}}
+// the strategies with real orders this board knows, and whether a calculated line still exists (unknown until its documents are read: then it counts as there)
+function _lgSelLegs(b){return b==='p2'?Object.keys(window._paperBookW||{}):window._qbLegIds||[];}
+function _lgSelHas(id){return !(window._bookAsif&&window._bookAsifX)||!!bkaLeg(id);}
+const _lgSelLK={p2:'el_lg_lines_nt8',qb:'el_lg_lines_webull'};
+function _lgSelNow(b){const off=(b==='p2'?window._paperLegOff:window._qbLegsOff)||[],s=ledgerSortGet(b);
+  return {legs:_lgSelLegs(b).filter(k=>off.indexOf(k)<0),calc:bkaOn(b==='p2'?'nt8':'qb').slice(),more:((b==='p2'?window._paperOtherOn:window._qbShOn)||[]).slice(),loff:Object.keys(_bkaLs(_lgSelLK[b],{})||{}),
+    tot:ledgerTotOn(b==='p2'?'p2':'qbwb')?1:0,sort:s.k+':'+s.d};}
+function _lgSelSig(b,it){const L=_lgSelLegs(b),a=x=>(Array.isArray(x)?x:[]).slice().sort();return JSON.stringify([a(it.legs).filter(k=>L.indexOf(k)>=0),a(it.calc).filter(_lgSelHas),a(it.more),a(it.loff),it.tot?1:0,it.sort||'']);}
+function _lgSelApply(b,it){const L=_lgSelLegs(b),on=Array.isArray(it.legs)?it.legs:[],off=L.filter(k=>on.indexOf(k)<0),B=b==='p2'?'nt8':'qb',calc=(it.calc||[]).filter(_lgSelHas),more=(it.more||[]).slice(),lo={};
+  if(b==='p2'){if(off.length<L.length){window._paperLegOff=off;savePref('paperLegOff',off);}window._paperOtherOn=more;savePref('paperOtherOn',more);window._legSortCol=null;}   // NT8 PAPER never stands with every strategy off
+  else{window._qbLegsOff=off;_bkaLsSet('el_qb_legs_off',off);window._qbShOn=more;_bkaLsSet('el_qb_sh_on',more);}
+  window['_bkaOn_'+B]=calc;_bkaLsSet('el_bka_on_'+B,calc);(it.loff||[]).forEach(k=>{lo[k]=1;});_bkaLsSet(_lgSelLK[b],lo);ledgerTotSet(b==='p2'?'p2':'qbwb',!!it.tot);
+  if(/^[a-z]+:-?1$/.test(it.sort||''))_lgvLsSet('el_lg_sort_'+b,it.sort);try{lgvAfterToggle(b,calc.length+(b==='qb'?more.length:0)>0);}catch(e){}}
+// the control: 'Saved' at the end of the bar's switches, right above the line list. F = the open form {b, m: 'new' | 'name' | 'del', t (the text typed), foc}
+function ledgerSelDraw(){const esc=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  document.querySelectorAll('[data-lgselslot]').forEach(el=>{const b=el.getAttribute('data-lgselslot'),key=b+':sel';if(window._lgcOpen!==key&&window._lgSelF&&window._lgSelF.b===b)window._lgSelF=null;
+    const L=_lgSelList(b),C=_lgSelCur(b),F=window._lgSelF&&window._lgSelF.b===b?window._lgSelF:null,ch=!!C&&_lgSelSig(b,_lgSelNow(b))!==_lgSelSig(b,C.it),B=(a,t,c)=>'<button type="button" data-lgsela="'+a+'"'+(c?' class="'+c+'"':'')+'>'+t+'</button>';
+    let h;if(F&&F.m==='del')h='<span class="lgc-selq">Delete '+esc(C&&C.it.n)+'?</span><span class="lgc-self">'+B('delok','Delete')+B('x','Cancel')+'</span>';
+    else if(F)h='<input type="text" maxlength="28" data-lgselin placeholder="Name" aria-label="name of the selection" autocomplete="off" spellcheck="false" value="'+esc(F.t)+'"><span class="lgc-self">'+B('ok',_lgSelSame(b,F)?'Replace':'Save')+B('x','Cancel')+'</span>';
+    else h=L.map(q=>'<button type="button" data-lgselid="'+esc(q.id)+'" class="nm'+(C&&C.id===q.id?' active':'')+'" aria-pressed="'+!!(C&&C.id===q.id)+'">'+esc(q.it.n)+'</button>').join('')+(L.length?'<i class="lgc-selhr"></i>':'')
+      +(ch?B('upd','Save changes'):'')+B('new',L.length?'Save as new':'Save')+(C?B('name','Rename')+B('del','Delete'):'');
+    h=ledgerDdHtml(key,'Saved',(C?esc(C.it.n):'none')+(ch?'<i class="lgc-seldot" title="changed since it was saved"></i>':''),h,{cls:'lgc-sel',aria:'saved selections'+(ch?', changed':''),popAttrs:'data-lgckeep'});
+    if(el._h===h&&el.firstChild)return;const had=el.contains(document.activeElement);el._h=h;el.innerHTML=h;const p=el.querySelector('.lgc-pop');if(had&&!F){const d=el.querySelector('[data-lgcdd]');if(d)d.focus({preventScroll:true});}if(p&&!p.hidden)_lgcPlace(p);
+    const i=el.querySelector('[data-lgselin]');if(i){if(F.foc!==false){i.focus({preventScroll:true});const c=F.c==null?i.value.length:F.c;try{i.setSelectionRange(c,c);}catch(e){}}
+      i.oninput=()=>{F.t=i.value;F.c=i.selectionStart;const ok=el.querySelector('[data-lgsela="ok"]');if(ok)ok.textContent=_lgSelSame(b,F)?'Replace':'Save';};i.onfocus=()=>{F.foc=true;};i.onblur=()=>setTimeout(()=>{if(i.isConnected)F.foc=false;},0);}
+    el.onkeydown=e=>{const f=window._lgSelF;if(!f)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();_lgSelAct(b,'x');}else if(e.key==='Enter'&&e.target.matches('[data-lgselin]')){e.preventDefault();e.stopPropagation();_lgSelAct(b,'ok');}};
+    el.onclick=e=>{const t=e.target.closest('[data-lgselid],[data-lgsela]');if(!t)return;e.stopPropagation();_lgSelAct(b,t.getAttribute('data-lgsela')||'pick',t.getAttribute('data-lgselid'));};});}
+// another selection that already has the typed name: saving replaces it, and the button says so
+function _lgSelSame(b,F){const n=String(F.t||'').trim().toLowerCase(),c=F.m==='name'?_lgSelCur(b):null,q=n&&_lgSelList(b).find(x=>x.it.n.toLowerCase()===n&&!(c&&x.id===c.id));return q||null;}
+function _lgSelAct(b,a,id){const C=_lgSelCur(b),F=window._lgSelF,shut=()=>{window._lgSelF=null;window._lgcOpen=null;};
+  if(a==='pick'){const it=_lgSelAll()[b][id];if(!it||it.x)return;shut();_lgSelSetCur(b,id);_lgSelApply(b,it);renderApp();return;}
+  if(a==='new'||a==='name')window._lgSelF={b:b,m:a,t:a==='name'&&C?C.it.n:''};
+  else if(a==='del')window._lgSelF={b:b,m:'del'};else if(a==='x')window._lgSelF=null;
+  else if(a==='upd'&&C){_lgSelPut(b,C.id,Object.assign(_lgSelNow(b),{n:C.it.n}));shut();}
+  else if(a==='delok'&&C){_lgSelPut(b,C.id,{x:1});_lgSelSetCur(b,null);shut();}
+  else if(a==='ok'&&F){const n=String(F.t||'').trim().slice(0,28);if(!n)return;const same=_lgSelSame(b,F);
+    if(F.m==='name'&&C){if(same)_lgSelPut(b,same.id,{x:1});_lgSelPut(b,C.id,Object.assign({},C.it,{n:n}));}
+    else{const i=same?same.id:'s'+Date.now().toString(36);_lgSelPut(b,i,Object.assign(_lgSelNow(b),{n:n}));_lgSelSetCur(b,i);}shut();}
+  ledgerSelDraw();}
+// a switch or a line changed: the dot follows (most of them redraw the page, a line in the chart does not)
+document.addEventListener('click',()=>{if(document.querySelector('[data-lgselslot]'))setTimeout(ledgerSelDraw,0);});
 function ledgerChartGridHtml(col,main){return '<div class="lgc"><div class="lgc-bar">'+col+'<div class="lgc-key" data-lgckey></div></div><div class="lgc-main">'+main+'</div></div>';}
 // THE LINES IN THE BAR (board 465): the total first, then each strategy (or broker) line the chart draws, the largest total first, with its colour, name and total at the
 //   end of the range; a line switched off keeps its place, dimmed, 'off'. A click switches it, as the old names above the plot did. False = no bar here (the saved picture).
@@ -8692,7 +8758,7 @@ function ledgerXlUnder(wrap,geo){const el=_lgXlCard(wrap);if(!el)return;const bo
 // outlast a redraw of the page. Two canvases: the lines, and the crosshair over them, so moving the mouse never redraws the lines unless another line comes under it.
 const LEDGER_ZOOM={qbwb:'WEBULL PAPER',p2:'NT8 PAPER'};
 function ledgerZoomMount(el,o,Hpx){
-  const id=o.id,M=window._lgzSt||(window._lgzSt={on:{}}),esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  const id=o.id,M=window._lgzSt||(window._lgzSt={}),esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
   el.innerHTML='<div class="lgz-body"><div class="lgz-plot" data-lgzplot style="height:'+Hpx+'px"><canvas></canvas><canvas></canvas><div class="lgz-tip" hidden></div></div>'
     +'<div class="lgz-side" style="max-height:'+Hpx+'px"><div class="lgz-sh"><span>Lines</span><button type="button" class="lgz-b" data-lgzall="1">all</button><button type="button" class="lgz-b" data-lgzall="0">none</button><button type="button" class="lgz-b" data-lgzreset title="the whole range again (or double click the chart)">reset</button></div><div class="lgz-list" data-lgzlist></div></div></div>';
   const sideBtns=el.querySelectorAll('.lgz-sh button'),bar=el.closest('.lgc')&&el.closest('.lgc').querySelector('[data-lgckey]');
@@ -8703,12 +8769,13 @@ function ledgerZoomMount(el,o,Hpx){
   let S=[],pts=[],n=0,x0=0,x1=1,Y=null,hot=null,m=null,W=0,H=0,L=8,R=74,geo=null,rq=0,rk=0;const T=14,B=26;
   pts=o.pts;n=pts.length;x1=n-1;
   S=[{name:'Total',total:true,color:o.totalColor||(o.up===false?'var(--red)':'var(--green)'),vals:pts.map(p=>+p.v),on:ledgerTotOn(id),calc:!!o.calc}]
-    .concat((o.lines||[]).map(l=>({name:String(l.name),color:l.color||'var(--text4)',vals:(l.vals||[]).slice(0,n),on:l.on!==false,calc:!!(l.shadow||l.calc),whatif:!!l.whatif})));
-  S.forEach(s=>{if(!s.total&&s.name in M.on)s.on=M.on[s.name];s.end=null;for(let i=s.vals.length-1;i>=0;i--)if(s.vals[i]!=null&&isFinite(+s.vals[i])){s.end=+s.vals[i];break;}});
+    .concat((o.lines||[]).map(l=>({name:String(l.name),color:l.color||'var(--text4)',l:l,vals:(l.vals||[]).slice(0,n),on:l.on!==false,calc:!!(l.shadow||l.calc),whatif:!!l.whatif})));
+  S.forEach(s=>{s.end=null;for(let i=s.vals.length-1;i>=0;i--)if(s.vals[i]!=null&&isFinite(+s.vals[i])){s.end=+s.vals[i];break;}});
   S.sort((a,b)=>(b.total?1:0)-(a.total?1:0)||(b.end==null?-1e15:b.end)-(a.end==null?-1e15:a.end));
   const DB=o.dailyBars?_lgDayBarsOf(pts,o.comps):[],keep=()=>{M.v=(x0<=0&&x1>=n-1&&!Y)?null:{a:x0,b:x1,Y:Y,d:String(pts[0].date||'')+'|'+String((pts[1]||{}).date||'')};};
   if(M.v&&M.v.d===String(pts[0].date||'')+'|'+String((pts[1]||{}).date||'')&&M.v.b<=n-1){x0=M.v.a;x1=M.v.b;Y=M.v.Y;}   // the same range as before the redraw
   const rows=()=>{list.innerHTML=S.map((s,i)=>'<button type="button" data-lgzrow="'+i+'" class="'+(s.on?'':'off')+'" aria-pressed="'+s.on+'"><i style="background:'+s.color+'"></i><span class="nm">'+esc(s.calc?s.name.replace(/ calc$/,''):s.name)+(s.calc&&!s.whatif?' <small>calculated</small>':'')+'</span><span class="v '+(s.end==null?'':ledgerCls(s.end))+'">'+(s.end==null?'&ndash;':ledgerSigned(s.end))+'</span></button>').join('');};
+  const put=(s,on)=>{s.on=on;if(s.total){ledgerTotSet(id,on);return;}s.l.on=on;if(o.onToggle)o.onToggle(s.l.name,on);};
   const X=i=>L+(i-x0)/((x1-x0)||1)*(W-L-R),yOf=v=>T+(geo.hi-v)/((geo.hi-geo.lo)||1)*(H-T-B);
   const barOf=q=>{let u=0,d=0;(q.segs.length?q.segs:[{v:q.net}]).forEach(s=>{if(s.v>0)u+=s.v;else d+=s.v;});return [u,d];};
   const fitY=()=>{let lo=Infinity,hi=-Infinity;const a=Math.max(0,Math.floor(x0)),b=Math.min(n-1,Math.ceil(x1));S.forEach(s=>{if(!s.on)return;for(let i=a;i<=b;i++){const v=s.vals[i];if(v==null||!isFinite(+v))continue;if(v<lo)lo=+v;if(v>hi)hi=+v;}});
@@ -8764,10 +8831,10 @@ function ledgerZoomMount(el,o,Hpx){
   box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
   box.addEventListener('pointerleave',()=>{if(drag)return;m=null;setHot(null);askK();});
   box.addEventListener('dblclick',e=>{e.preventDefault();e.stopPropagation();reset();});
-  list.addEventListener('click',e=>{const b=e.target.closest('[data-lgzrow]');if(!b)return;const s=S[+b.getAttribute('data-lgzrow')];s.on=!s.on;if(s.total)ledgerTotSet(id,s.on);else M.on[s.name]=s.on;b.classList.toggle('off',!s.on);b.setAttribute('aria-pressed',s.on);ask();});
+  list.addEventListener('click',e=>{const b=e.target.closest('[data-lgzrow]');if(!b)return;const s=S[+b.getAttribute('data-lgzrow')];put(s,!s.on);b.classList.toggle('off',!s.on);b.setAttribute('aria-pressed',s.on);ask();});
   list.addEventListener('mouseover',e=>{const b=e.target.closest('[data-lgzrow]');setHot(b?S[+b.getAttribute('data-lgzrow')]:null);});
   list.addEventListener('mouseleave',()=>setHot(null));
-  sideBtns.forEach(t=>{t.onclick=()=>{if(t.hasAttribute('data-lgzreset')){reset();return;}const on=t.getAttribute('data-lgzall')==='1';S.forEach(s=>{if(s.total)return;s.on=on;M.on[s.name]=on;});rows();ask();};});
+  sideBtns.forEach(t=>{t.onclick=()=>{if(t.hasAttribute('data-lgzreset')){reset();return;}const on=t.getAttribute('data-lgzall')==='1';S.forEach(s=>{if(s.total||s.on===on)return;put(s,on);});rows();ask();};});
   // the page holds its redraw while the mouse is on the plot, as it does for the small chart
   if(id==='qbwb'){box.addEventListener('pointerenter',()=>{window._qbChartHoverActive=true;});box.addEventListener('pointerleave',()=>{if(!drag&&o.onLeave)o.onLeave();});}
   el._lgz=()=>({x0:x0,x1:x1,n:n,Y:Y,geo:geo,hot:hot&&hot.name,W:W,H:H,L:L,R:R,on:S.filter(s=>s.on).map(s=>s.name)});
@@ -11823,6 +11890,7 @@ function _elTeardownListeners(){
   off(window._qqqExecUnsub);window._qqqExecUnsub=null;window._qqqExecLive=false;
   off(window._pcLoadUnsub);window._pcLoadUnsub=null;
   off(window._booksUnsub);window._booksUnsub=null;
+  off(window._lgSelUnsub);window._lgSelUnsub=null;window._lgSelC=null;window._lgSelSent=null;
   off(window._bkaUnsub);window._bkaUnsub=null;
   (window._bdUnsubs||[]).forEach(off);window._bdUnsubs=[];window._bdOn=false;window._bdFellBack=false;
   // sweep 6 #2: the older book / live runs (board 164) belong to the account that read them - drop them and re-arm the
@@ -60179,6 +60247,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
         // the calendar and the trade list count EVERY strategy that ever traded here, retired ones too; a switch changes the chart alone, whose
         // total then says what it leaves out. All are on by default. Remembered per viewer (el_qb_legs_off, a JSON list of families). Nothing is deleted: an off leg keeps
         // its own row and figures, dimmed. window.__qbLegsOffDefault stands in for the default in the probes.
+        window._qbLegIds=QE_LEGS.map(l=>l[0]);   // the saved selections read it
         const qbLegsOff=(()=>{if(Array.isArray(window._qbLegsOff))return window._qbLegsOff;let a=null;try{const v=localStorage.getItem('el_qb_legs_off');if(v!=null)a=JSON.parse(v);}catch(e){}
           return window._qbLegsOff=Array.isArray(a)?a:(Array.isArray(window.__qbLegsOffDefault)?window.__qbLegsOffDefault.slice():[]);})();
         const qbAllTradesFixed=(QE.trades_all||[]).filter(t=>!qbIsShadowRow(t));   // every counted-kind trade, the switches aside (the leg rows read these)
@@ -69857,7 +69926,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       // LEDGER shared equity chart (unify step 5): drawn into its box now that the page is in place
       // v91.79: the what-if KPI table under the chart (only with a shadow leg on)
       {const sl=content.querySelector('#qb-bka-kpi');if(sl){try{sl.innerHTML=bkaKpiTableHtml(lgvKpiSized(bkaKpiSpec('qb',window._qbBkaCtx,window._qbKpiLive,window._qbKpiBase,'the realized-% base (the account at the range start)',window._qbKpiFwd),window._lgvShQbSized,window._lgvQb));}catch(e){console.warn('what-if KPIs:',e);sl.innerHTML='';}}}
-      ledgerXlApply('qb');
+      ledgerXlApply('qb');_lgSelEnsure();ledgerSelDraw();
       if(window._qbLgChart){const lgw=content.querySelector('#qb-lg-chart');if(lgw){Object.assign(window._qbLgChart,{dailyBars:_lgBarsOn('qb'),stratLines:_lgSLinesOn('qb')});ledgerChartRender(lgw,window._qbLgChart);}}   // v91.91 one chart
       // LEDGER shared strategy list (unify step 10): a tap on a leg opens its detail under the row (since start, unrealized, the
       // box's day, position, notional); the Retired and Shadow folds open and close, each remembered per viewer (closed until opened)
@@ -70079,7 +70148,7 @@ const x0=_reXv(o.st,o.r),y0=_reYv(o.st,o.r,com);
       // list does what the old rail did - a row or its switch includes / lists a strategy (a BOOK leg counts everywhere, any other
       // strategy only lists its trades), and the group headers fold. One re-render moves hero, chart, stats, calendar and list together. ──
       {
-        const _wLs=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
+        const _wLs=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};_lgSelEnsure();ledgerSelDraw();
         const _wFlip=k=>{
           if(Object.prototype.hasOwnProperty.call(window._paperBookW||{},k)){
             const off=Array.isArray(window._paperLegOff)?window._paperLegOff.slice():[];
