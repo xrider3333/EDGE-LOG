@@ -49,6 +49,7 @@ class World:
         self.wall = DAY.replace(hour=10, minute=0).timestamp()
         self.price, self.pos_log = 600.0, [(0.0, 0)]
         self.orders, self.sent, self.notes, self.lines, self.events = {}, [], [], [], []
+        self.list_bad, self.unknown_till = None, 0.0      # (until, "raise" | "empty"); the record says "not found"
         self.sent_at, self.cancels, self.cancel_bad = [], [], None      # cancel_bad: "lost" (landed), "deaf" (not)
         self.plan, self.look_from, self.lag, self.odd = [], 0.0, 0.0, None      # see `answer`
         self.pos_bad = None                  # (until, "raise" | "empty" | "short")
@@ -270,7 +271,7 @@ class World:
         self._fill()
         if self.wall < self.look_from:
             raise TimeoutError("read timed out")
-        if coid not in self.orders:
+        if coid not in self.orders or self.wall < self.unknown_till:
             raise Http(404, "ORDER_NOT_FOUND")
         line = self._line(coid)
         if self.odd and self.wall < self.odd[0]:
@@ -282,6 +283,10 @@ class World:
         self._fill()
         if self.wall < self.look_from:
             raise TimeoutError("read timed out")
+        if self.list_bad and self.wall < self.list_bad[0]:
+            if self.list_bad[1] == "raise":
+                raise TimeoutError("read timed out")
+            return _Resp([])
         return _Resp([{"client_order_id": c, "orders": [self._line(c)]} for c, o in self.orders.items()
                       if o["status"] == "SUBMITTED"])
 

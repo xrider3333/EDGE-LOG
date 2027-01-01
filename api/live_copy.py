@@ -888,11 +888,14 @@ def book_check(state, adapter, log=print, clock=_clock):
         believed = {}
     if at == booked == lots == sum(believed.values()):
         _MEM["book_ok"] = True
+        state["_acct_base"] = 0                              # counted before every entry: nothing but ours is there
         state.pop("_sold_ahead", None)
         log(f"[live-copy] the real account, the gateway and the book agree: {at:g} QQQ")
         return None
     log(f"[live-copy] the real account holds {at:g} QQQ, the gateway booked {booked:g}, the open trades "
         f"{lots:g}, it believes {believed} -- no new entry")
+    if bool(at) != bool(booked) and booked == lots and clock() - _last_send(state, adapter) < LOOK_LONG_S:
+        return "the real account and the book differ, its position may only lag"
     if at and not booked and not lots:
         _tell(state, "no_stop", f"a real QQQ share may be open without a stop ({abs(at):g} QQQ in the account, none "
                                 f"in its book); look in the Webull app", "urgent", log)
@@ -1006,8 +1009,26 @@ def _look(adapter):
         return {"qty": pos, "working": None}
 
 
-def looks(state, adapter, clock, log=print, after=LOOK_AFTER_S):
-    """Keeps looking at the account. The shares two looks agree on, else None (see the rule above)."""
+def _not_ours(state):
+    """QQQ in the account that is not from our trade (the owner's own): the count before the entry, and what the
+    account showed on top of our share while every order was final (MANAGER, 31 December)."""
+    return float(state.get("_acct_base") or 0)
+
+
+def _ours_at_most(state, adapter):
+    """So many shares can be ours: booked, in the open trade, or in a buy without a final answer. 0 = none is."""
+    lot, parts = (state.get("legs") or {}).get(LEG), adapter._state.get("order_parts") or {}
+    n = [abs(x) for x in adapter._held_legs(adapter._state).values()]
+    if isinstance(lot, dict) and not lot.get("broker_closed"):
+        n.append(abs(float(lot.get("shares_remaining") or 0)))
+    n += [int(parts[c].get("qty") or 0) for c in adapter._unanswered_orders(adapter._state)
+          if (parts.get(c) or {}).get("intent") == "OPEN"]
+    return min(SHARES, int(max(n, default=0)))
+
+
+def looks(state, adapter, clock, log=print, after=LOOK_AFTER_S, all_=False):
+    """Keeps looking at the account. The shares two looks agree on, without the owner's own (all_: with them, for
+    KILL), else None (see the rule above)."""
     m = _MEM["answers"]
     seen, job, now, sent = m.setdefault("looks", []), m.get("look"), clock(), _last_send(state, adapter)
     if job and job.get("done"):
@@ -1029,7 +1050,7 @@ def looks(state, adapter, clock, log=print, after=LOOK_AFTER_S):
         m["look"] = _run_job(lambda: _look(adapter))
         m["look"]["at"] = now
         if m["look"].get("done"):
-            return looks(state, adapter, clock, log, after)
+            return looks(state, adapter, clock, log, after, all_)
     seen[:] = [x for x in seen if x[0] >= sent + LOOK_AFTER_S and now - x[0] <= LOOK_OLD_S]
     if not seen or seen[-1][2]:                              # an order still works: nothing on top of it
         return None
@@ -1038,8 +1059,29 @@ def looks(state, adapter, clock, log=print, after=LOOK_AFTER_S):
         if x[1] != last[1] or x[2]:
             break
         run.append(x)
-    need = LOOK_BLIND_S if any(x[2] is None for x in run) else LOOK_EVERY_S
-    return last[1] if last[0] - run[-1][0] >= need else None
+    m["list_ok"] = all(x[2] is not None for x in run)
+    need = LOOK_BLIND_S if not m["list_ok"] else LOOK_EVERY_S
+    return last[1] - (0 if all_ else _not_ours(state)) if last[0] - run[-1][0] >= need else None
+
+
+def _may_still_trade(state, adapter, way, proof=True):
+    """The order of ours that could still trade in direction `way` (+1 buys, -1 sells), else None (S7, R1).
+      Webull's last word is a working status, or it accepted the order = it can, whatever the open list says;
+      "not found" = it cannot, once Webull said so twice;
+      only time-outs = it cannot when the list of working orders was read without it (`proof`)."""
+    m, parts = _MEM["answers"], adapter._state.get("order_parts") or {}
+    todo = [(c, parts[c].get("side"), m.get("said", {}).get(c) or ("" if parts[c].get("pending") else "ACCEPTED"),
+             m.get("gone", {}).get(c) or []) for c in adapter._unanswered_orders(adapter._state) if c in parts]
+    todo += [(k["client_order_id"], k.get("side"), k.get("status") or ("ACCEPTED" if k.get("ok") else ""),
+              k.get("gone") or []) for k in map(kill_open, _live_kb(state)) if k]
+    for coid, side, said, gone in todo:
+        if (1 if side == "BUY" else -1) != way:
+            continue
+        if said not in ("", "NOT_FOUND"):
+            return coid
+        if proof and not (len(gone) >= 2 and gone[-1] - gone[0] >= GONE_S) and (said or not m.get("list_ok")):
+            return coid
+    return None
 
 
 def _order_look(adapter, coid, account_id):
@@ -1108,7 +1150,8 @@ def _take_back(state, adapter, coid, sent_at, status, account_id, log, clock):
         if not job.get("clear"):
             _tell(state, f"cancel:{coid}", "Webull still works on an order and gave no clear answer to taking it "
                                            "back; look in the Webull app whether QQQ is open", "urgent", log)
-    if (status not in LIVE_STATUSES or now - float(sent_at or 0) < CANCEL_AFTER_S
+    before = sum(1 for c, j in m.items() if c != coid and now - float(j.get("at") or 0) < 900)
+    if (status not in LIVE_STATUSES or now - float(sent_at or 0) < CANCEL_AFTER_S * 3 ** min(before, 3)
             or now - float(job.get("at") or 0) < CANCEL_EVERY_S or _to_close(now) < LOOK_BLIND_S + LAST_S
             or not _in_session(datetime.fromtimestamp(now, NY))):
         return
@@ -1173,8 +1216,10 @@ def late_answers(state, adapter, log=print, clock=_clock):
         m["job"] = None
         if (job.get("ans") or {}).get("status") == "NOT_FOUND":
             gone.setdefault(job["coid"], []).append(job["at"])
+            m.setdefault("said", {})[job["coid"]] = "NOT_FOUND"
         elif job.get("ans"):
             gone.pop(job["coid"], None)
+            m.setdefault("said", {})[job["coid"]] = job["ans"]["status"]
             part = (adapter._state.get("order_parts") or {}).get(job["coid"]) or {}
             if (not part.get("final_status") and (_flat_wanted(state) or (state.get("_kill_broker") or {}).get("last_try"))
                     and (state.get("real_test") or {}).get("phase") not in ("opening", "held", "closing")):
@@ -1203,6 +1248,31 @@ def late_answers(state, adapter, log=print, clock=_clock):
             late_answers(state, adapter, log, clock)
 
 
+def _sale_landed(state, adapter, coid, part, n, log):
+    """Webull does not find the sale, but the share is gone from the account, twice: it counts as sold. Its price is
+    asked for as ever; if Webull never finds it (somebody sold by hand), the owner says it."""
+    from . import qqq_exec as qe
+    if not adapter._lock.acquire(timeout=1.0):
+        return
+    try:
+        adapter._mark_final(coid, "FILLED")
+        adapter._book_part(coid, n, pending=False)
+        adapter._save_state()
+    finally:
+        adapter._lock.release()
+    _MEM["recheck"] = True
+    queue, lot = state.get("_broker_resend") or {}, (state.get("legs") or {}).get(part.get("leg"))
+    for key in [k for k, it in queue.items() if (it or {}).get("leg") == part.get("leg")
+                and it.get("intent") == "CLOSE"]:
+        queue.pop(key)
+    if isinstance(lot, dict) and not lot.get("broker_closed"):
+        lot["broker_closed"] = {"by": "account", "ok": True, "px": None, "id": coid,
+                                "at": qe._now_et().strftime("%Y-%m-%d %H:%M:%S"), "note": "its share is gone at Webull"}
+    log(f"[live-copy] {coid} counts as sold: Webull does not find it, but the account no longer shows its share")
+    _tell(state, f"sold_unknown:{coid}", "its share is sold, but Webull does not find the sale. It opens nothing until it "
+          "knows the price; if that lasts, tell Claude the price from the Webull app", "high", log)
+
+
 def _never_landed(state, adapter, coid, times, log, clock):
     """Webull does not know the order, twice, and the account is as it would be without it: it never landed."""
     if len(times) < 2 or times[-1] - times[0] < GONE_S:
@@ -1211,6 +1281,24 @@ def _never_landed(state, adapter, coid, times, log, clock):
     part = (adapter._state.get("order_parts") or {}).get(coid) or {}
     own = int(part.get("booked") or 0) * (1 if part.get("side") == "BUY" else -1)
     without = sum(adapter._held_legs(adapter._state).values()) - own
+    way = 1 if part.get("side") == "BUY" else -1
+    # R2: its share is there, or the closer saw it there after this buy and sold it: it landed
+    seen = any((k.get("side") == "BUY") != (way > 0) and float(k.get("at") or 0) > float(part.get("ts") or 0)
+               for k in ((kb or {}).get("last_order") or {} for kb in _live_kb(state)) if k.get("client_order_id"))
+    if at is not None and part.get("intent") == "OPEN" and (at * way > 0 or seen):
+        n = int(part.get("qty") or 0)
+        if (seen or at == without + n * way) and adapter._lock.acquire(timeout=1.0):
+            try:
+                adapter._mark_final(coid, "FILLED")
+                adapter._book_part(coid, n, pending=False)
+            finally:
+                adapter._lock.release()
+            _MEM["recheck"] = True
+            log(f"[live-copy] {coid} landed: Webull does not find it, but the account showed its share")
+        return
+    n = int(part.get("qty") or 0)
+    if at is not None and part.get("intent") == "CLOSE" and without and at == without + n * way:
+        return _sale_landed(state, adapter, coid, part, n, log)
     if at is None or (at != without and times[-1] - times[0] < GONE_LONG_S):
         return
     if not adapter._lock.acquire(timeout=1.0):
@@ -1315,7 +1403,7 @@ def closer(state, adapter, nowdt, log=print, clock=_clock, kill=None):
             and not (state.get("legs") or {}).get(LEG) and not state.get("_broker_resend")):
         kb["at_once"], at = True, held                       # clean, no trade open, a share in the books: no look first
     else:
-        at = looks(state, adapter, clock, log)
+        at = looks(state, adapter, clock, log, all_=kill is not None)
     if at is None:
         since = _MEM["answers"].get("unread")
         if since is not None and clock() - since >= LOOK_BLIND_S:
@@ -1333,11 +1421,30 @@ def closer(state, adapter, nowdt, log=print, clock=_clock, kill=None):
     if not unclear(state, adapter) and at != sum(adapter._held_legs(adapter._state).values()) \
             and clock() - _last_send(state, adapter) < LOOK_LONG_S:
         return "looking"                                     # every order is final: the book is right, Webull lags
+    mine = SHARES if kill is not None else _ours_at_most(state, adapter)
+    if not mine:                                             # ours is sold: what is left was bought by hand
+        state["_acct_base"] = _not_ours(state) + at
+        log(f"[live-copy] {at:g} QQQ in the account are not from its trade: it does not sell them")
+        _tell(state, "not_ours", f"the real account holds {abs(at):g} QQQ that are not from its trade. It does not sell "
+                                 "them and opens nothing while they are there", "high", log)
+        return "flat"
     if _wrong_side(state, adapter, at, log):
         return "wrong side"                                  # no order of any kind, KILL included (MANAGER)
     side, n = ("SELL" if at > 0 else "BUY"), int(round(abs(at)))
+    if kill is None:
+        n = min(n, mine)                                     # only KILL sells everything there is
+    first = _may_still_trade(state, adapter, -1 if at > 0 else 1) if unclear(state, adapter) else None
+    if first:
+        since = _MEM["answers"].setdefault("blocked", {}).setdefault(first, clock())
+        log(f"[live-copy] {first} may still trade: nothing is sent on top of it")
+        if clock() - since >= LOOK_EVERY_S:                  # the second look that does not settle it
+            _tell(state, "kill_waits", "Webull does not say whether the last sale is over, so nothing is sent on top of "
+                                       "it; look in the Webull app and close QQQ there if it is still open", "urgent",
+                  log)
+        return "order open"
     kb.pop("confirmed", None)
-    kb["last_order"] = {"client_order_id": f"qxKILL{nowdt:%Y%m%d%H%M%S}", "side": side, "qty": n, "at": clock()}
+    kb["last_order"] = {"client_order_id": f"qxKILL{nowdt:%Y%m%d%H%M%S}", "side": side, "qty": n, "at": clock(),
+                        "all": kill is not None, "had": at}
     qe.save_state(state, log=log)                            # on disk first: a restart must ask for it
     rec = qe._send_kill_market_order(adapter, "LIVE", side, n, nowdt, log=log)
     kb["sent"] = int(kb.get("sent") or 0) + (1 if rec.get("sent") else 0)
@@ -1402,10 +1509,12 @@ def _gone_order(state, adapter, kb, clock):
     last = kb["last_order"]
     if clock() - float(last.get("at") or 0) < LOOK_AFTER_S + LOOK_EVERY_S:
         return False
-    at = looks(state, adapter, clock)
+    at = looks(state, adapter, clock, all_=bool(last.get("all")))
     if at is None:
         return False
-    sold = at == 0 or (at > 0) != (last["side"] == "SELL")
+    sold = at == 0 or (at > 0) != (last["side"] == "SELL") or abs(at) <= abs(float(last.get("had") or 0)) - last["qty"]
+    if _may_still_trade(state, adapter, 1 if last["side"] == "BUY" else -1, proof=not sold):
+        return False
     if sold and not _book_sold(adapter, last["side"], last["qty"], state):
         return False
     if not sold and adapter._lock.acquire(timeout=1.0):      # late_answers still asks for it (DEAD_WATCH_S)
@@ -1491,6 +1600,13 @@ def settle_rows(state, adapter, log=print, clock=_clock):
             if adapter.apply_unacked_close_fill(LEG, m) is None:
                 continue
             state["_sold_ahead"] = ahead - (m if ahead > 0 else -m)
+        if what == "CLOSE" and not n and final and ahead * (-1 if p.get("side") == "BUY" else 1) > 0:
+            held = adapter._held_legs(adapter._state).get(LEG) or 0
+            m = min(abs(ahead), abs(held)) if held * ahead > 0 else 0
+            if m:                                             # this sale died, the closer's took its place
+                if adapter.apply_unacked_close_fill(LEG, m) is None:
+                    continue
+                state["_sold_ahead"] = ahead - (m if ahead > 0 else -m)
         row = next((r for r in rows if r.get("intent") == what and coid in (
             r.get("client_order_id"), clean(r.get("signal_id") or "x"))), None)
         sid = (row or {}).get("signal_id") or coid
@@ -1584,7 +1700,7 @@ def orphan_sale(state, adapter, nowdt, log=print, clock=_clock):
     job, unread = m.get("job"), clock() - m["since"] >= ORPHAN_S and not m.get("seen")
     if job and job.get("done"):
         m["job"], qty = None, job.get("qty")
-        if qty is not None and qty != n:
+        if qty is not None and (qty - _not_ours(state)) * n < n * n:       # our share is not (all) there
             m["seen"] = True
             return
         if qty is None and not unread:
@@ -1891,7 +2007,11 @@ def _ask_kill(adapter, mode, kb, state=None):
         f = wo.order_status_fields(resp, last["client_order_id"])
         got = str(f.get("status") or "").upper()
     except Exception as e:
+        if wo._not_found_error(e):
+            last["status"] = "NOT_FOUND"
+            last["gone"] = (last.get("gone") or [])[-20:] + [_clock()]
         return f"the last kill order is unknown ({type(e).__name__})"
+    last.pop("gone", None)
     last["status"] = got
     if got != "FILLED" and got not in wo.DEAD_STATUSES:
         return f"the last kill order is {got or 'unknown'}"
@@ -1971,6 +2091,8 @@ def account_watch(state, adapter, log=print, clock=_clock):
 
 def _account_says(state, adapter, w, n, at, log, clock):
     from . import qqq_exec as qe
+    if n:                                                # every order is final: what is on top of ours is the owner's
+        state["_acct_base"] = at - n if at * n > 0 and abs(at) > abs(n) else 0
     if at == (n or 0):
         w.pop("wrong_at", None)
         w.pop("again_at", None)
@@ -2000,6 +2122,8 @@ def _account_says(state, adapter, w, n, at, log, clock):
         do = f"buy {what} back" if at < 0 else f"sell {what}"
         return _tell(state, "one_too_many", f"the real account is {'short' if at < 0 else 'long'} {what} after "
                      f"one sale too many; {do} in the Webull app", "urgent", log)
+    if not n and clock() - _last_send(state, adapter) < LOOK_LONG_S:
+        return                                           # just sold, Webull said FILLED: its position only lags
     if not n:                                            # the zero before was wrong, or it was bought by hand
         return _tell(state, "no_stop", f"a real QQQ share may be open without a stop ({what} in the account, none "
                      f"in its book); look in the Webull app", "urgent", log)

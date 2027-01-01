@@ -35,6 +35,22 @@ def without(key):
     return lambda line: line.pop(key, None)
 
 
+def works(kind, how, s=400):
+    """R1: the order still works, the open list is unreadable or empty and the cancel does nothing."""
+    def go(w):
+        w.list_bad, w.cancel_bad = (w.wall + s, how), "deaf"
+        w.answer(kind)
+    return go
+
+
+def landed_unknown(s, how):
+    """R2: the order filled at once, its record says "not found" and the open list shows nothing."""
+    def go(w):
+        w.list_bad, w.unknown_till = (w.wall + s, how), w.wall + s
+        w.answer(("lost", 0))
+    return go
+
+
 login, net = cut(Http(401, "UNAUTHORIZED")), cut(ConnectionError("no network"))
 DOUBLE = Http(417, "OPENAPI_ORDER_RISK_RULE_DUPLICATE_ORDER_CHECK")
 A = {   # a list = how the orders are answered; a function = what is wrong with Webull from then on
@@ -55,6 +71,10 @@ A = {   # a list = how the orders are answered; a function = what is wrong with 
     "A12_e70": lambda w: setattr(w, "pos_bad", (w.wall + 70, "empty")),
     "A12_e200": lambda w: setattr(w, "pos_bad", (w.wall + 200, "empty")),
     "A12_r200": lambda w: setattr(w, "pos_bad", (w.wall + 200, "raise")),
+    "A14_raise": works(("ok", 100), "raise"), "A14_empty": works(("ok", 100), "empty"),
+    "A14_dead_r": works(("dies", 100), "raise"), "A14_dead_e": works(("dies", 100), "empty"),
+    "A15_60": landed_unknown(60, "empty"), "A15_400": landed_unknown(400, "empty"),
+    "A15_400r": landed_unknown(400, "raise"),
     "A13_nostatus": odd(without("status")), "A13_word": odd(lambda line: line.update(status="WHAT")),
     "A13_noqty": odd(without("filled_quantity")), "A13_nopx": odd(without("filled_price"), 200),
 }
@@ -198,6 +218,7 @@ def next_trade(w):
         w.drop_kill()
     w.plan.clear()
     w.price, w.lag, w.odd, w.pos_bad = 600.0, 0, None, None
+    w.list_bad, w.cancel_bad, w.unknown_till = None, None, 0.0
     w.tick()
     if w.now.hour >= 15:
         w.at(16, 5)
@@ -678,3 +699,80 @@ def test_the_hours_after_the_close_are_right_in_arizona():
     assert "From 2 PM to 6 PM Arizona (4 PM to 8 PM New York)" in lc._after_hours(DAY.replace(hour=15))
     assert "From 1 PM to 5 PM Arizona" in lc._after_hours(DAY.replace(month=7, day=8, hour=15))
     assert lc._after_hours(DAY.replace(day=27, hour=12)).startswith("After the close")       # 1 PM close
+
+
+@pytest.mark.parametrize("lag", [0, 20, 60])
+@pytest.mark.parametrize("side", SIDES)
+def test_a_normal_trade_rings_nothing(tmp_path, monkeypatch, side, lag):
+    """P2: a position that lags a minute is no share without a stop."""
+    w = World(tmp_path, monkeypatch, side)
+    w.tick()
+    w.at(10, 5)
+    w.lag = lag
+    w.enter()
+    w.run(300)
+    w.leave()
+    w.run(300)
+    assert not [n for n in w.notes if n[1] == "urgent" and "STILL HELD" not in n[2]], w.notes
+    clean(w)
+    next_trade(w)
+
+
+@pytest.mark.parametrize("seen", [True, False])
+@pytest.mark.parametrize("n", [1, 2])
+@pytest.mark.parametrize("a", ["A1", "A7_0", "A7_90", "A8_0", "A8_90", "A10_100", "A14_raise", "A15_400"])
+@pytest.mark.parametrize("step", ["S3 stop", "S4 bar exit", "S10 day end", "S9 KILL"])
+@pytest.mark.parametrize("side", SIDES)
+def test_shares_of_the_owner_are_not_sold(tmp_path, monkeypatch, side, step, a, n, seen):
+    """Decision 1: exit and day end sell our share only, with the owner's own QQQ beside it. KILL sells everything."""
+    w = World(tmp_path, monkeypatch, side)
+    w.tick()
+    w.at(*((15, 50) if "S10" in step else (10, 5)))
+    w.enter()
+    w.run(120 if seen else 40)
+    if seen:
+        by_hand(w, n * up(w))
+        w.run(100)
+    else:
+        by_hand(w, n * up(w))
+    if "S10" in step:
+        w.at(15, 58, 55)
+    arm(w, a)
+    {"S3 stop": w.touch, "S4 bar exit": w.leave, "S9 KILL": w.make_kill, "S10 day end": lambda: None}[step]()
+    w.run(60 if "S10" in step else 900)
+    if "S10" in step:
+        w.lag, w.list_bad, w.cancel_bad, w.unknown_till = 0, None, None, 0.0
+        next_morning(w)
+        w.run(400)
+    assert all(p * up(w) >= 0 for p in path(w)), path(w)
+    if "KILL" in step:
+        assert w.pos == 0, (path(w), w.sent)
+        return
+    if not seen and a == "A15_400":
+        # bought less than a minute before, sold, and Webull does not know the sale: the account looks the same as with a
+        # sale that never landed. One of the owner's shares can go, never more, and the note says so.
+        assert w.pos in (n * up(w), (n - 1) * up(w)) and w.told("Webull app"), (path(w), w.sent)
+        return
+    assert w.pos == n * up(w), (path(w), w.sent)
+    assert not w.books() and not w.unanswered(), (w.books(), w.unanswered())
+
+
+@pytest.mark.parametrize("how", ["stop", "exit", "day end", "kill"])
+@pytest.mark.parametrize("after", [5, 20, 60, 200, 700])
+@pytest.mark.parametrize("lst", ["raise", "empty"])
+@pytest.mark.parametrize("side", SIDES)
+def test_a_share_without_an_order_record_keeps_its_seller(tmp_path, monkeypatch, side, lst, after, how):
+    """Decision 3: the buy landed, Webull does not know the order for an hour. Stop, exit, day end and KILL sell it."""
+    w = World(tmp_path, monkeypatch, side)
+    w.tick()
+    w.at(*((15, 58, 55 - min(after, 50)) if how == "day end" else (10, 5)))
+    landed_unknown(3600, lst)(w)
+    w.enter()
+    w.run(after if how != "day end" else min(after, 50))
+    {"stop": w.touch, "exit": w.leave, "kill": w.make_kill, "day end": lambda: None}[how]()
+    w.run(400 if how != "day end" else 63)
+    assert all(0 <= p * up(w) <= 1 for p in path(w)), path(w)
+    if how == "day end" and w.pos:
+        assert w.told("QQQ still open"), w.notes
+        return
+    assert w.pos == 0, (path(w), w.sent, w.notes)
