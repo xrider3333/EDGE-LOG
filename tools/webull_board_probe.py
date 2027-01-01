@@ -9510,9 +9510,9 @@ def _judge(data, fixture):
         nets = [d.get('net') for d in (d0, dx, d1, d2)]
         if not nets[0] or len(set(nets)) != 1:
             fails.append('strategy switch run: a switch moved the headline (all on %r, DIP off %r, DIP on %r, ORB off %r)' % tuple(nets))
-        if 'DIP:0' not in (dx.get('sw') or []) or not (dx.get('key') or '').startswith('Without DIP') or dx.get('curve') == d0.get('curve'):
+        if 'DIP:0' not in (dx.get('sw') or []) or not (dx.get('key') or '').startswith('Total, 1 off') or dx.get('curve') == d0.get('curve'):
             fails.append('strategy switch run: with DIP off the chart did not change or its total does not say so (%r, switches %r)' % (dx.get('key'), dx.get('sw')))
-        if not (d2.get('key') or '').startswith('Without ORB') or d1.get('curve') == d2.get('curve'):
+        if not (d2.get('key') or '').startswith('Total, 1 off') or d1.get('curve') == d2.get('curve'):
             fails.append('strategy switch run: with ORB off the chart did not change or its total does not say so (%r)' % d2.get('key'))
         if not (d0.get('key') or '').startswith('Total') or d1.get('key') != d0.get('key') or d1.get('curve') != d0.get('curve'):
             fails.append('strategy switch run: with everything on the chart is not the full total again (%r, %r)' % (d0.get('key'), d1.get('key')))
