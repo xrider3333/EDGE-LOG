@@ -1229,7 +1229,17 @@ def test_review_0930_findings_on_the_real_bars():
     b = ps.load_bars('NQ')
     ser = ps.score_series('NQ', 'LONG', '2026-08-26', '2026-08-26', bars=b)
     late = ser.loc['2026-08-26 15:39':'2026-08-26 15:59']
-    assert len(late) == 21 and (late['ma200_10s_na'] == ps.NA_GAP10).all() and late['ma200_10s_hit'].isna().all()
+    # The 10-second capture master was later back-filled (seen 2026-12-20: all 840 bars of 13:25-15:45 present), so the
+    # point must then score; the gap rule itself is held by the synthetic test_10s_capture_gap_* tests above.
+    i0, i1 = b.find(ps._epoch('2026-08-26 13:35')), b.find(ps._epoch('2026-08-26 15:39'))
+    assert len(late) == 21 and 0 <= i0 < i1
+    tm = np.asarray(b.t[i0:i1])
+    lost = int(((np.asarray(b.v[i0:i1]) > 0)
+                & (np.searchsorted(b.t10, tm + 60, side='left') <= np.searchsorted(b.t10, tm, side='left'))).sum())
+    if lost >= ps.GAP10_MIN_MINUTES:                                # traded minutes with no 10-second bar at all
+        assert (late['ma200_10s_na'] == ps.NA_GAP10).all() and late['ma200_10s_hit'].isna().all()
+    else:
+        assert (late['ma200_10s_na'] != ps.NA_GAP10).all() and late['ma200_10s_hit'].notna().all()
     # ...while an ordinary regular session still scores it on every bar
     for root in ('NQ', 'ES'):
         day = ps.score_series(root, 'LONG', '2026-09-02', '2026-09-02').between_time('09:30', '15:59')
