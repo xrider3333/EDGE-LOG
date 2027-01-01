@@ -3914,8 +3914,8 @@ def run(alt_index=None, timeout=300):
             if rn.get('err') or rc.get('err') or not rc or not rn:
                 fails.append('%s: no density reading (%s / %s)' % (nm, rn.get('err'), rc.get('err')))
                 continue
-            if rc.get('attr') != 'compact' or rn.get('attr') != 'normal':
-                fails.append('%s: data-density read %r / %r, expected normal / compact' % (nm, rn.get('attr'), rc.get('attr')))
+            if rc.get('attr') != 'compact' or rn.get('attr') != 'compact':   # owner 01-02: a ledger is always compact, whatever Settings holds
+                fails.append('%s: data-density read %r / %r, expected compact both times' % (nm, rn.get('attr'), rc.get('attr')))
             for tag, rr in (('normal', rn), ('compact', rc)):
                 if rr.get('vw') != w_px or (rr.get('sw') or 0) > w_px:
                     fails.append('%s %s: the page scrolls sideways (scrollWidth %s in %s px)' % (nm, tag, rr.get('sw'), rr.get('vw')))
@@ -3930,12 +3930,11 @@ def run(alt_index=None, timeout=300):
                 if rc.get('switchShown') or rn.get('switchShown'):
                     fails.append('%s: the C | N switch shows on a phone' % nm)
             else:
-                if not rc.get('switchShown') or rc.get('switchOn') != ['compact'] or rn.get('switchOn') != ['normal']:
-                    fails.append('%s: the C | N switch should show on a laptop and light the density in use (%s / %s)' % (nm, rn.get('switchOn'), rc.get('switchOn')))
-                if max(rc.get('rows') or [0]) > max(rn.get('rows') or [0]):
-                    fails.append('%s: a COMPACT trade row is taller than NORMAL (%s vs %s)' % (nm, max(rc.get('rows') or [0]), max(rn.get('rows') or [0])))
-                if min(rc.get('cal') or [0]) >= min(rn.get('cal') or [0]):
-                    fails.append('%s: COMPACT calendar days are not shorter than NORMAL (%s vs %s)' % (nm, min(rc.get('cal') or [0]), min(rn.get('cal') or [0])))
+                if rc.get('switchShown') or rn.get('switchShown'):
+                    fails.append('%s: the Compact switch is back on the chart' % nm)
+                if rc.get('rows') != rn.get('rows') or rc.get('cal') != rn.get('cal'):
+                    fails.append('%s: Settings NORMAL changes a ledger (rows %s vs %s, cal %s vs %s)'
+                                 % (nm, rn.get('rows')[:4], rc.get('rows')[:4], (rn.get('cal') or [])[:4], (rc.get('cal') or [])[:4]))
                 if rc.get('barR') is not None and rc.get('barR') > (rc.get('cardR') or 0) + 1:
                     fails.append('%s: the COMPACT chart toolbar runs past its card (%s > %s)' % (nm, rc.get('barR'), rc.get('cardR')))
 
