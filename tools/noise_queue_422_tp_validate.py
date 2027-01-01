@@ -15,7 +15,8 @@ import os
 import sys
 import time
 
-REPO = r"C:\Users\xride\OneDrive\Desktop\EDGE-LOG"
+# run as a program: the shared checkout; imported (a test): the tree this file lies in
+REPO = r"C:\Users\xride\OneDrive\Desktop\EDGE-LOG" if __name__ == "__main__" else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(REPO)
 sys.path.insert(0, REPO)
 UID = "IO0K35JpLIcH9YK4C0pMNYUzZOM2"
