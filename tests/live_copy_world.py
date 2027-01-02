@@ -148,7 +148,7 @@ class World:
                        close_only=None, result=None, late_exit=None, acct=None, acct_at=0.0, sale=False,
                        sale_tries=[], sighted=None, orphan=None, answers={})
         qe._inflight_send.update(future=None)
-        qe._SEND_BATCH.update(items=[])
+        qe._SEND_BATCH.update(items=None, state=None)        # as the program starts; a list = "a batch is open"
         qe._STOP_WATCH.arm([])
         self.adapter = WO.OrderAdapter(config=json.loads(json.dumps(self.wo_cfg)), log=self.log)
         self.mp.setattr(self.adapter, "_build_client", self._sign_in)

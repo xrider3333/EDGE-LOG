@@ -641,6 +641,22 @@ def test_deploy_sees_the_copy(monkeypatch):
     assert bd._copy_check()[1]
 
 
+@pytest.mark.parametrize("says, code, legs, free", [
+    ("0\n0\nend\n", 0, {}, True),                                # runs, no order ever left it: no order file yet
+    ("0\n0\nend\n", 0, {"ORB": 1}, False),                       # a trade is open
+    ("1\n0\nend\n", 0, {}, False),                               # the order file (unreadable) or ARM_LIVE is there
+    ("0\n2\nend\n", 0, {}, False),                               # real orders went out: the file is lost
+    ("0\n0\n", 0, {}, False), ("", 255, {}, False), ("there", 0, {}, False)])
+def test_deploy_takes_a_copy_that_never_sent_an_order(monkeypatch, says, code, legs, free):
+    from tools import box_deploy as bd
+    monkeypatch.setattr(bd, "_copy_there", lambda: True)
+    monkeypatch.setattr(bd, "_ssh", lambda *a, **k: type("R", (), {"returncode": code, "stdout": says})())
+    state = {"legs": {k: _lot() for k in legs}}
+    monkeypatch.setattr(bd, "_read_remote_json", lambda p: state if p.endswith("qqq_live/state.json") else None)
+    there, why = bd._copy_check()
+    assert there and (not why) == free
+
+
 def test_monitor_tells_when_the_copy_stops():
     from tools import webull_freshness as wf
     snap = {"live_copy": {"epoch": T - 30, "armed": True, "held": ["ORB"]}}

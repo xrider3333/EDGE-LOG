@@ -5,7 +5,7 @@ import json
 import pytest
 
 import test_live_copy_answers as T
-from live_copy_world import DAY, Q, World, lc
+from live_copy_world import DAY, Q, World, lc, qe
 
 up = T.up
 SIDES = pytest.mark.parametrize("side", ["long", "short"])
@@ -351,3 +351,14 @@ def test_what_the_account_shows_decides_the_words(start, monkeypatch):
         assert lc._wrong_side(w.state, w.adapter, at, raw, Q, lambda: w.wall)
         assert told[0][0] == key and words in told[0][1], told
     assert not lc._wrong_side(w.state, w.adapter, 1, 2, Q, lambda: w.wall)
+
+
+def test_the_pretended_world_sends_like_the_program_and_leaves_no_open_batch(tmp_path, monkeypatch):
+    """An open send batch left behind makes every later order of the same process go alone."""
+    w = World(tmp_path, monkeypatch)
+    assert qe._SEND_BATCH == {"items": None, "state": None}
+    flushed, real = [], qe._flush_send_batch
+    monkeypatch.setattr(qe, "_flush_send_batch", lambda st, its, log=print: (flushed.append(len(its)), real(st, its, log=log)))
+    w.enter()
+    assert flushed == [1] and w.sides() == ["BUY"]
+    assert qe._SEND_BATCH == {"items": None, "state": None}

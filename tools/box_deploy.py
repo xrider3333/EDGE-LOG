@@ -542,6 +542,14 @@ def _copy_there():
     return {"there": True, "none": False}.get((r.stdout or "").strip()) if r.returncode == 0 else None
 
 
+def _copy_never_sent():
+    """True only when the box says plainly: no order file, no arm file, no order with mode LIVE in the
+    copy's own list. Any other answer, or none, is False (then the missing file refuses the deploy)."""
+    r = _ssh(f"cd {COPY_DIR} && ls orders_state.LIVE.json ARM_LIVE 2>/dev/null | wc -l && "
+             f"if [ -e broker_orders.csv ]; then grep -c ',LIVE,' broker_orders.csv; else echo 0; fi; echo end")
+    return (r.stdout or "").split() == ["0", "0", "end"] and r.returncode == 0
+
+
 def _copy_check():
     """The real-money copy on the box -> (installed, [reason it may not be restarted, ...])."""
     there = _copy_there()
@@ -555,6 +563,8 @@ def _copy_check():
         r = _ssh(f"ls {COPY_DIR}/state.json {COPY_DIR}/orders_state.LIVE.json 2>/dev/null | wc -l")
         if r.returncode == 0 and (r.stdout or "").strip() == "0":
             return True, []                      # installed, never ran
+    if isinstance(state, dict) and orders is None and _copy_never_sent():
+        orders = {}                              # it runs, and no order ever left it: no order file yet
     flat, reasons, held = _book_check(state, orders, ())
     if held:
         reasons = reasons + ["it holds a trade overnight, which it never should"]
