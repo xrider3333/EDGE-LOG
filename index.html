@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='103.02';
+const VERSION='103.03';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -3309,6 +3309,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_545_K12":{"cell":1,"grid":270,"how":"champion","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_555_K12":{"cell":1,"grid":27,"how":"champion","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+  {v:'103.03',date:'2027-01-02',notes:['BUILDER Full validate: one press now queues AV1 and AV2 together. AV1 (1-year lockbox), AV2 (4-year lockbox) and the shorter checks can still be picked alone. If one of the two does not get through, the page says which.']},
   {v:'103.02',date:'2027-01-02',notes:['RUNNING TESTS show that they are alive: a dot in the header pulses with every sign of life and turns grey after 3 minutes without one. BUILDER counts the seconds since the last sign and shows the settings tried, tenths of a percent, and the time left in the current part once it can be measured.']},
   {v:'103.00',date:'2027-01-02',notes:['BUILDER has the look of LEDGER: latest result and running tests in a sidebar on the left, four tiles, a calendar of finished tests and a table of all of them. Names show family, run number and market.']},
   {v:'102.98',date:'2027-01-02',notes:['BUILDER Queue: a desktop job shows its full name and what it is doing; without a percentage it says running and the minutes. It is no longer listed in Recent and no longer counted in Queue starts after.']},
@@ -11069,9 +11070,10 @@ function _bbUiState(){
   return U;
 }
 // Auto-Validate scope -> [years back from the data end, trials, lockbox months]; mirrors VMAP in _exMakeJob
-function _bbVmap(){return {short:[3,80,6],medium:[6,120,12],long:[12,200,12],xl:[40,300,18],av2:[40,900,48]};}
+// AUTO-VALIDATE = AV1 + AV2 (owner's rule of 2 January, board 498): 'both' queues two jobs with one press, AV1 (12-month lockbox) and AV2 (48-month lockbox). Its row here only draws the window.
+function _bbVmap(){return {both:[40,900,48],av1:[40,900,12],av2:[40,900,48],short:[3,80,6],medium:[6,120,12],long:[12,200,12],xl:[40,300,18]};}
 // AUTO-VALIDATE 2 (row 57, owner 10-31): a scope, not a new engine - all data, 900 trials, a 4-YEAR lockbox
-function _bbVname(v){return v==='xl'?'XL':(v==='av2'?'Auto-Validate 2':(v.charAt(0).toUpperCase()+v.slice(1)));}
+function _bbVname(v){return v==='xl'?'XL':(v==='both'?'AV1 + AV2':v==='av1'?'Auto-Validate 1':v==='av2'?'Auto-Validate 2':(v.charAt(0).toUpperCase()+v.slice(1)));}
 function _bbModes(){return {
   single:{n:1,goal:'backtest',name:'Single backtest',desc:'Runs this config once. The fastest look.',cta:'Run backtest'},
   grid:{n:2,goal:'optimize',name:'Grid sweep',desc:'Tries every combination in the scope.',cta:'Run grid sweep'},
@@ -11113,13 +11115,13 @@ function _bbModel(X){
   const g0=(A.mlf==='boosted'?'xgb':A.mlf)||'none';
   let mlf=['none','logistic','rf','xgb'].indexOf(g0)>=0?g0:'none';
   if(mlf!=='none'&&mode!=='single'&&mode!=='gate_validate')mlf='none';
-  const vs=A.vscope||'medium';
+  const vs=(A.vs_pick&&A.vscope)||'both';   // the pick of before 2 January was the old default, so only a choice made since then counts
   const xd=(A.xfer!=null?A.xfer:(X.SIB[A.instrument||'NQ']||''));
   const ps=(metaStrats||[]).find(x=>x.file===strat);
   const pinned=!!(ps&&Array.isArray(ps.params)&&ps.params.length&&ps.params.every(p=>p.min!=null&&p.max!=null&&+p.min===+p.max));
   return {slist:slist,rules:rules,models:models,cur:cur,strat:strat,presets:presets,mode:mode,inst:inst,tf:tf,sess:sess,
     matches:matches,mKey:mKey,mIdx:mIdx,mSel:mSel,mSpan:mSpan,tier:tier,preset:preset,custom:(mode==='grid'&&preset==='CUSTOM'),
-    mlf:mlf,mlth:String(A.mlth||50),vscope:(_bbVmap()[vs]?vs:'short'),xfer:((xd===''||X.INSTORD.indexOf(xd)>=0)?xd:''),
+    mlf:mlf,mlth:String(A.mlth||50),vscope:(_bbVmap()[vs]?vs:'both'),xfer:((xd===''||X.INSTORD.indexOf(xd)>=0)?xd:''),
     discover:(A.discover==='evolve'?'evolve':'auto'),prov:(A.provider==='claude-cli'?'claude-cli':(A.provider==='anthropic'?'anthropic':'ollama')),
     trials:String(A.trials||900),workers:String(A.workers||4),rounds:String(A.rounds||4),mint:String(A.min_trades||30),
     eqpts:String(A.equity_points||400),comm:String(A.comm_usd!=null?A.comm_usd:5.66),slip:String(A.slip_pts!=null?A.slip_pts:0),
@@ -11208,7 +11210,7 @@ function _bbEst(st,w,X){
   else if(st.mode==='grid')cb=st.custom?_bbCombos(st):(((st.cur&&st.cur.preset_combos)||{})[st.preset]||null);
   else if(st.mode==='auto'){cb=parseInt(st.trials)||200;lbl='Search time';}
   else if(st.mode==='walkforward'){cb=parseInt(st.trials)||200;lbl='Search time';tail=' per fold';}
-  else if(st.mode==='validate'){cb=_bbVmap()[st.vscope][1];lbl='Search time';tail=' plus checks';}
+  else if(st.mode==='validate'){cb=_bbVmap()[st.vscope][1]*(st.vscope==='both'?2:1);lbl='Search time';tail=(st.vscope==='both'?' for both':'')+' plus checks';}
   let t;
   if(st.mode==='ai'||st.mode==='evolve')t='depends on the AI';
   else if(st.mode==='gate_validate')t='every gate at every cut-off';
@@ -11230,7 +11232,9 @@ function _bbSummary(st,w,X){
     case 'grid':return b(st.custom?'Custom grid':'Grid sweep')+' of '+name+', '+b(st.custom?(_bbCombos(st).toLocaleString()+' combos'):_bbPresetName(st.preset))+', on '+mkt+' over '+b(span)+hold+'.';
     case 'auto':return b('Smart search')+' of '+b(trials+' trials')+' for '+name+' on '+mkt+' over '+b(span)+hold+(st.pills?', then the full check set':'')+'.';
     case 'walkforward':return b('Walk-forward')+' of '+name+' on '+mkt+' over '+b(span)+', '+b(trials+' trials')+' per fold, '+(folds?b(folds+' '+st.wfmode+' folds'):(b(st.wfmode+' folds')+' with the count left to the engine'))+hold+'.';
-    case 'validate':{const mp=_bbVmap()[st.vscope];return b('Auto-Validate')+' '+name+' on '+mkt+': the '+b(_bbVname(st.vscope))+' scope, '+b(mp[0]>=40?'all data':('the last '+mp[0]+' years'))+' and '+b(mp[1]+' trials')+', then walk-forward, gates and '+(mp[2]===8||mp[2]===11||mp[2]===18?'an ':'a ')+b(mp[2]+'-month lockbox')+(st.xfer?(', then a transfer test on '+b(st.xfer)):'')+'.';}
+    case 'validate':{const mp=_bbVmap()[st.vscope];
+      if(st.vscope==='both')return b('Auto-Validate')+' '+name+' on '+mkt+' '+b('queues 2 tests')+': '+b('AV1')+' with a '+b('12-month lockbox')+' and '+b('AV2')+' with a '+b('48-month lockbox')+', each on '+b('all data')+' with '+b(mp[1]+' trials')+', then walk-forward, gates'+(st.xfer?(' and a transfer test on '+b(st.xfer)):'')+'.';
+      return b('Auto-Validate')+' '+name+' on '+mkt+': the '+b(_bbVname(st.vscope))+' scope, '+b(mp[0]>=40?'all data':('the last '+mp[0]+' years'))+' and '+b(mp[1]+' trials')+', then walk-forward, gates and '+(mp[2]===8||mp[2]===11||mp[2]===18?'an ':'a ')+b(mp[2]+'-month lockbox')+(st.xfer?(', then a transfer test on '+b(st.xfer)):'')+'.';}
     case 'gate_validate':return b('Gate bake-off')+' for '+name+' on '+mkt+' over '+b(span)+hold+': every ML gate at every cut-off, ranked on data before the lockbox, then '+b('one look at the lockbox')+'.';
     case 'ai':return b('AI optimize')+' of '+name+' with '+b(_bbProvName(st.prov))+' for '+b(rounds+' rounds')+' on '+mkt+' over '+b(span)+hold+', starting from '+b(_bbPresetName(st.preset))+'.';
     case 'evolve':return b('AI rewrite')+' of '+name+' with '+b(_bbProvName(st.prov))+' for '+b(rounds+' rounds')+' on '+mkt+' over '+b(span)+hold+'.';
@@ -11743,12 +11747,12 @@ function _bbHtml(X){
     h+='<div class="bb-winhd"><span>Data window</span><b data-bbwinval="1">'+E(winLbl)+'</b></div>'
       +'<div class="bb-track" aria-hidden="true">'+gl+'<i class="bb-fill" style="left:'+w.left.toFixed(2)+'%;width:'+w.fillW.toFixed(2)+'%"></i>'+(w.lockW?('<i class="bb-lock" style="left:'+w.lockL.toFixed(2)+'%;width:'+w.lockW.toFixed(2)+'%"></i>'):'')+'</div>'
       +'<div class="bb-ticks" aria-hidden="true">'+ticks+'</div>';
-    const chips=vs?[['short','Short'],['medium','Medium'],['long','Long'],['xl','XL'],['av2','AV2 · 4-yr lockbox']]:[['1Y','1Y'],['3Y','3Y'],['5Y','5Y'],['10Y','10Y'],['All','All'],['Custom','Custom']];
+    const chips=vs?[['both','AV1 + AV2'],['av1','AV1 · 1-yr lockbox'],['av2','AV2 · 4-yr lockbox'],['short','Short'],['medium','Medium'],['long','Long'],['xl','XL']]:[['1Y','1Y'],['3Y','3Y'],['5Y','5Y'],['10Y','10Y'],['All','All'],['Custom','Custom']];
     h+='<div class="bb-chips" role="group" aria-label="Data window">'+chips.map(c=>'<button type="button" id="bb-win-'+c[0]+'" class="bb-c'+(c[0]===chipVal?' on':'')+'" data-bbwin="'+c[0]+'" aria-pressed="'+(c[0]===chipVal?'true':'false')+'">'+c[1]+'</button>').join('')+'</div>';
     if(!vs&&(U.open==='dates'||w.chip==='Custom'))h+='<div class="bb-dates"><label class="bb-in"><span>From</span><input id="bb-in-from" type="date" data-bbdate="date_from" min="'+E(w.s0)+'" max="'+E(w.e0)+'" value="'+E(st.from)+'"/></label>'
       +'<label class="bb-in"><span>To</span><input id="bb-in-to" type="date" data-bbdate="date_to" min="'+E(w.s0)+'" max="'+E(w.e0)+'" value="'+E(st.to)+'"/></label></div>';
     const bars=w.bars?('~'+(w.bars>=10000?Math.round(w.bars/1000)*1000:w.bars).toLocaleString()+' bars'):'';
-    h+='<div class="bb-cap">'+(vs?(E(_bbVmap()[st.vscope][1]+' trials · '+bars)+' · <span class="lk">last '+_bbVmap()[st.vscope][2]+' months held back as the lockbox</span>')
+    h+='<div class="bb-cap">'+(vs?(E(_bbVmap()[st.vscope][1]+' trials · '+bars)+' · <span class="lk">last '+(st.vscope==='both'?'12 (AV1) and 48 (AV2)':_bbVmap()[st.vscope][2])+' months held back as the lockbox</span>')
       :(E([bars,_bbMonY(w.a)+' to '+_bbMonY(w.b)].filter(Boolean).join(' · '))+(w.lockW?(' · <span class="lk">held back from '+E(_bbDay(w.lockA))+'</span>'):'')+(st.mode==='single'&&st.lockbox?' · the holdout does not apply to a backtest':'')))+'</div>';
     if(w.years<2&&!vs)h+='<div class="bb-cap" style="color:var(--yellow)">Under two years of data. Aim for several market regimes.</div>';
   }else{
@@ -11764,11 +11768,11 @@ function _bbHtml(X){
   const block=_bbBlock(st),est=_bbEst(st,w,X),warns=[];
   if(w&&w.early)warns.push('The holdout starts before the window, so the search has no data to read.');
   if(!st.mSpan)warns.push('No data for this market yet. The run would stop at the data step.');
-  const msg=(U.msg&&Date.now()-U.msg.ts<8000)?U.msg:null;
+  const msg=(U.msg&&(U.msg.keep||Date.now()-U.msg.ts<8000))?U.msg:null;   // keep = stays until the next press of Run
   let bar='<div class="bb-card bb-bar"><p class="bb-sum" data-bblive="sum">'+_bbSummary(st,w,X)+'</p>'
     +'<div class="bb-est" data-bblive="est">'+est.map(e=>'<span>'+E(e[0])+' <b>'+E(e[1])+'</b></span>').join('')+'</div>'
     +'<div data-bblive="warn">'+(block?('<div class="bb-warn" data-bbblock="1">'+E(block)+'</div>'):'')+warns.map(x=>'<div class="bb-warn">'+E(x)+'</div>').join('')+'</div>'
-    +'<button type="button" id="bb-run" class="bb-cta"'+(block?' disabled':'')+'>'+E(mm.cta)+'</button>'
+    +'<button type="button" id="bb-run" class="bb-cta"'+(block?' disabled':'')+'>'+E(st.mode==='validate'&&st.vscope==='both'?'Queue 2 tests: AV1 + AV2':mm.cta)+'</button>'
     +'<div class="bb-note">Runs on your PC. The report lands in RESULTS.</div>'
     +(msg?('<div class="bb-msg '+(msg.t==='ok'?'ok':'err')+'" role="status">'+E(msg.s)+'</div>'):'')+'</div>';
   h+='</div><div class="bb-calcol"><div class="bb-cal" data-bbsec="cal">'+_bbCalHtml()+'</div>'+bar+'</div>';
@@ -11843,7 +11847,7 @@ function _bbWire(content,X){
       if(m==='grid'){if(d.custom==='1')save('scope_tier','CUSTOM');else if(cur.tier==='CUSTOM')save('scope_tier',X.scopeTier(cur.presets[0]));}
       U.open='';redraw();return;}
     if(d.bbwin){const st=_bbModel(X),w=_bbWin(st),v=d.bbwin;
-      if(st.mode==='validate'){save('vscope',v);}
+      if(st.mode==='validate'){save('vscope',v);save('vs_pick',1);}
       else if(v==='All'){save('date_from','');save('date_to','');U.open='';}
       else if(v==='Custom'){if(w){save('date_from',w.a);save('date_to',w.b);}U.open='dates';}
       else if(w){const n=parseInt(v,10),a=_bbYearsBack(w.e0,n);save('date_from',a<w.s0?w.s0:a);save('date_to','');U.open='';}
@@ -11871,17 +11875,26 @@ function _bbWire(content,X){
     if(d.bbrun){openRun(d.bbrun);return;}
     if(t.id==='bb-run'){
       const st=_bbModel(X);if(_bbBlock(st))return;
-      const mk=X.makeJob(_bbLookup(st),()=>_bbGrid(st));
-      if(mk.err){U.msg={t:'err',s:mk.err,ts:Date.now()};redraw();return;}
-      const job=mk.job,dup=dupeFind(job,backtests);
-      if(dup&&!confirm(dupeAsk(dup)))return;
-      if(dup){job.repeat_of=dup.job.id;if(dup.runId)job.repeat_of_run=dup.runId;job.repeat_ack=true;}
-      const BQ=_liveJobs(),ahead=BQ.ahead;
+      const both=st.mode==='validate'&&st.vscope==='both',errOf=err=>((err&&err.message)||err),Q=[],skip=[];
+      for(const v of (both?['av1','av2']:[''])){
+        const mk=X.makeJob(_bbLookup(v?Object.assign({},st,{vscope:v}):st),()=>_bbGrid(st));
+        if(both)save('vscope','both');   // the builder of the job remembers the single choice
+        if(mk.err){U.msg={t:'err',s:mk.err,ts:Date.now()};redraw();return;}
+        const job=mk.job,dup=dupeFind(job,backtests),nm=v.toUpperCase();
+        if(dup&&!confirm((both?(nm+': '):'')+dupeAsk(dup))){skip.push(nm);continue;}
+        if(dup){job.repeat_of=dup.job.id;if(dup.runId)job.repeat_of_run=dup.runId;job.repeat_ack=true;}
+        Q.push([nm,job]);}
+      if(!Q.length)return;
+      const BQ=_liveJobs(),ahead=BQ.ahead,when=ahead?('after '+ahead+' job'+(ahead===1?'':'s')+'.'):'right away.';
       t.disabled=true;t.textContent='Queuing…';
-      let p;
-      try{p=btRef.add(job);}catch(err){U.msg={t:'err',s:'Queue failed: '+((err&&err.message)||err),ts:Date.now()};redraw();return;}
-      Promise.resolve(p).then(()=>{U.msg={t:'ok',s:ahead?('Queued. It starts after '+ahead+' job'+(ahead===1?'':'s')+'.'):'Queued. It starts right away.',ts:Date.now()};redraw();})
-        .catch(err=>{U.msg={t:'err',s:'Queue failed: '+((err&&err.message)||err),ts:Date.now()};redraw();});
+      // every job is sent on its own and its answer is waited for: one that did not get through is named and stays on the page
+      Promise.all(Q.map(q=>{let p;try{p=btRef.add(q[1]);}catch(err){p=Promise.reject(err);}return Promise.resolve(p).then(()=>[q[0],null],err=>[q[0],String(errOf(err))||'unknown error']);})).then(R=>{
+        const bad=R.filter(r=>r[1]),ok=R.filter(r=>!r[1]),names=L=>L.map(r=>r[0]).join(' and ');
+        if(!both)U.msg=bad.length?{t:'err',s:'Queue failed: '+bad[0][1],ts:Date.now()}:{t:'ok',s:'Queued. It starts '+when,ts:Date.now()};
+        else if(bad.length)U.msg={t:'err',keep:1,s:(ok.length?('Only '+names(ok)+' is queued. '):'Nothing is queued. ')+names(bad)+' did not get through: '+bad[0][1]+(ok.length?('. Choose '+names(bad)+' above and press again.'):''),ts:Date.now()};
+        else if(skip.length)U.msg={t:'ok',keep:1,s:'Only '+names(ok)+' is queued, '+skip.join(' and ')+' was left out. It starts '+when,ts:Date.now()};
+        else U.msg={t:'ok',s:'2 tests queued, AV1 and AV2. The first starts '+when,ts:Date.now()};
+        redraw();});
       return;}
   };
   root.onkeydown=e=>{
@@ -40363,7 +40376,7 @@ window._acDbg={n:_acN,err:null};}catch(_ace){window._acDbg={n:_acN,err:String(_a
       if(useCustom&&Object.keys(customGrid).length===0)return {err:'CUSTOM scope: set a valid min/max/step on at least one parameter.'};
       // Auto-Validate SCOPE → data window (years back from the data end) + trials + lockbox months.
       let vFrom='',vTrials=200,vLockMo=12;
-      if(mode==='validate'){const _ps=(metaStrats||[]).find(x=>x.file===el('ex-strat').value);if(_ps&&Array.isArray(_ps.params)&&_ps.params.length&&_ps.params.every(p=>p.min!=null&&p.max!=null&&+p.min===+p.max))return {err:'This strategy file is PINNED (every knob min = max) - Auto-Validate needs parameter ranges to build the 2E-2I surfaces, so it would save one config and an incomplete report. Run it as SINGLE (or GATE VALIDATE), or Auto-Validate the parent file instead.'};const vs=el('ex-vscope')?el('ex-vscope').value:'medium';const VMAP={short:[3,80,6],medium:[6,120,12],long:[12,200,12],xl:[40,300,18],av2:[40,900,48]};const mp=VMAP[vs]||VMAP.medium;vTrials=mp[1];vLockMo=mp[2];savePref('vscope',vs);if(el('ex-xfer'))savePref('xfer',el('ex-xfer').value);if(el('ex-discover'))savePref('discover',el('ex-discover').value);if(el('ex-eqpts'))savePref('equity_points',parseInt(el('ex-eqpts').value)||400);
+      if(mode==='validate'){const _ps=(metaStrats||[]).find(x=>x.file===el('ex-strat').value);if(_ps&&Array.isArray(_ps.params)&&_ps.params.length&&_ps.params.every(p=>p.min!=null&&p.max!=null&&+p.min===+p.max))return {err:'This strategy file is PINNED (every knob min = max) - Auto-Validate needs parameter ranges to build the 2E-2I surfaces, so it would save one config and an incomplete report. Run it as SINGLE (or GATE VALIDATE), or Auto-Validate the parent file instead.'};const vs=el('ex-vscope')?el('ex-vscope').value:'medium';const VMAP={short:[3,80,6],medium:[6,120,12],long:[12,200,12],xl:[40,300,18],av1:[40,900,12],av2:[40,900,48]};const mp=VMAP[vs]||VMAP.medium;vTrials=mp[1];vLockMo=mp[2];savePref('vscope',vs);if(el('ex-xfer'))savePref('xfer',el('ex-xfer').value);if(el('ex-discover'))savePref('discover',el('ex-discover').value);if(el('ex-eqpts'))savePref('equity_points',parseInt(el('ex-eqpts').value)||400);
         const mm2=mSel||(metaMasters||[]).find(m=>String(m.instrument)===inst&&String(m.timeframe)===tf);
         if(mm2&&mm2.date_to){const e=new Date(String(mm2.date_to).slice(0,10)+'T00:00:00Z');e.setUTCFullYear(e.getUTCFullYear()-mp[0]);vFrom=e.toISOString().slice(0,10);const ms=mm2.date_from?String(mm2.date_from).slice(0,10):'';if(ms&&vFrom<ms)vFrom=ms;}}
       savePref('mode',mode);savePref('instrument',el('ex-inst').value);savePref('session',el('ex-sess').value);savePref('timeframe',el('ex-tf').value);savePref('workers',parseInt(el('ex-work').value)||1);savePref('rounds',parseInt(el('ex-rounds').value)||4);savePref('trials',parseInt(el('ex-trials').value)||200);savePref('min_trades',parseInt(el('ex-mint').value)||30);savePref('provider',el('ex-prov').value);if(el('ex-wfmode'))savePref('wf_mode',el('ex-wfmode').value);if(el('ex-pills'))savePref('pills',el('ex-pills').checked);savePref('comm_usd',commU);savePref('slip_pts',slipP);savePref('date_from',dFrom);savePref('date_to',dTo);savePref('lockbox',lockbox);if(el('ex-lockmo'))savePref('lockbox_months',parseInt(el('ex-lockmo').value)||12);
