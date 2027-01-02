@@ -69,7 +69,7 @@ T.flagInd=async function(pi,k,key,ty,opt){opt=opt||{};const P=()=>E('MC.P')[pi];
   out.ok=!!(out.view.pictureChanged&&(d.bars.length||d.ser.length||d.zz||d.lsr||d.txt||out.view.pictureChanged));return out;};
 // the condition each standing study row hangs on
 // a step big enough to show: a volume threshold of 23 for 20 moves no mark on most charts, Daily for Auto is the same thing on 15m
-T.flagNv={'lsr.thr':'0','piv.back':'2','piv.tf':'Weekly','svp.va':'30'};
+T.flagNv={'zz.dev':'0.2',/* 5 to 8 % changes nothing in a quiet fortnight */'lsr.thr':'0','piv.back':'2','piv.tf':'Weekly','svp.va':'30'};
 T.flagPre=function(q){if(/^ma\.(short|SC|SW)\(/.test(q))return [['SOn','chk',true]];if(/^zz\.depth\(/.test(q))return [['dev','num','0.2']];if(/^hvol\.hc\d\(/.test(q))return [['mode','sel','Heatmap']];let m=/^hvol\.((?:uc|dc)\d)\(col\)$/.exec(q);if(m)return [[m[1],'alpha','90']];if(/^hvol\.L1(On|W)\(/.test(q))return [['L1C','alpha','90']];if(/^hvol\.L1C\(col\)$/.test(q))return [['L1On','chk',true],['L1C','alpha','90']];return null;};
 // One drawing-dialog row that changed nothing in the sweep, checked on its own in the state where it must show:
 //  "Always show stats"  : a stat ticked and the drawing NOT selected (selected, the stats show anyway)

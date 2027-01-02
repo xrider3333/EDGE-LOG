@@ -47,15 +47,17 @@ T.daysAll=async function(cfg){const E=T.E;cfg=cfg||{};const o={bad:[],back:[],fw
 // bars, hold the view, keep the bars on screen while it reads, keep them when it fails, and ask nothing on zoom / pan
 // a price file that ends before today (weekend, holiday, night): today is made from a copy of its last day, so no step skips
 T.withToday=(r,p,t)=>{if(!r||!r.bars||!r.bars.length)return r;const ld=String(r.bars[r.bars.length-1].t).slice(0,10);if(ld<t&&Date.parse(t)-Date.parse(ld)<=4*864e5&&String(p.entry_time).slice(0,10)>=ld)return Object.assign({},r,{bars:r.bars.concat(r.bars.filter(b=>String(b.t).slice(0,10)===ld).map(b=>Object.assign({},b,{t:t+String(b.t).slice(10)})))});return r;};
-T.todayCmd=(F,t)=>async(a,p,x)=>{let r=null,er=null;try{r=await F(a,p,x);}catch(e){er=e;}if(a!=='get_bars'){if(er)throw er;return r;}
+T.isSat=t=>new Date(t+'T12:00:00Z').getUTCDay()===6;
+// the page never asks for 10s bars of a Saturday (no session): none are made up then (2 January)
+T.todayCmd=(F,t)=>async(a,p,x)=>{if(a==='get_bars'&&p.timeframe==='10s'&&T.isSat(t))return F(a,p,x);let r=null,er=null;try{r=await F(a,p,x);}catch(e){er=e;}if(a!=='get_bars'){if(er)throw er;return r;}
   if((er||!r||!r.bars||!r.bars.length)&&String(p.entry_time).slice(0,10)===t)for(let k=1;k<=4;k++){const d=T.E('addDay')(t,-k);let q=null;try{q=await F(a,Object.assign({},p,{entry_time:d+String(p.entry_time).slice(10)}),x);}catch(e){}if(q&&q.bars&&q.bars.length){r=q;er=null;break;}}
   if(er)throw er;return T.withToday(r,p,t);};
 T.freshStep=async function(){const E=T.E,o={bad:[],rows:[],skip:[]},F00=window._runCmd,F=T.todayCmd(F00,E('etToday')());if(window._mcWs().in){await window._mcWsLeave();await T.ready(60000);}if(E('mcRlCur')())E('mcRlSet')('');await T.laySweep(['1']);const P=E('MC.P')[E('MC.act')];const t=E('etToday')();
   let cut=0,slow=0,fail=false,reads=0,mid=null;const rl=[];const lt=()=>P.bars.length?P.bars[P.bars.length-1].time:null;const cl=()=>P.cmpS?(P.cmpS.data().filter(x=>x.value!=null).pop()||{}).time:null;
   const old=()=>{E('brAt').forEach((v,k)=>E('brAt').set(k,1));};const calm=async()=>{await T.wait(300);await T.ready(60000);for(let k=0;k<40&&P.pend;k++)await T.wait(50);await T.wait(700);};
   try{window._runCmd=async(a,p,x)=>{if(a!=='get_bars')return F(a,p,x);reads++;rl.push(p.instrument+' '+p.timeframe+' '+p.session+' '+String(p.entry_time).slice(5,10)+' pad'+p.pad_sessions);const c=cut,f=fail;if(slow){await T.wait(slow);}if(f)throw new Error('made to fail');let r=await F(a,p,x);
-    if(c&&r.bars&&r.bars.length>c+5){const last=String(r.bars[r.bars.length-1].t).slice(0,10);if(last>=t)return Object.assign({},r,{bars:r.bars.slice(0,-c)});}return r;};
-    for(const [s,tf,c] of [['NQ','5m',4],['ES','1m',40],['NQ','D',0],['QQQ','5m',4],['NQ','10s',40]]){cut=c;E('brMemo').clear();E('mcSetSym')(s);await T.wait(300);await T.ready(60000);E('mcSetTf')(tf==='5m'?'15m':'5m');await calm();P.cmp=(s==='ES')?'NQ':'';E('mcSetTf')(tf);await calm();E('mcDrawAll')();await calm();
+    if(c&&r.bars&&r.bars.length>c+5){const last=String(r.bars[r.bars.length-1].t).slice(0,10);if(last>=t){let k=r.bars.length;if(!E('mcEthP')(P))while(k>c&&String(r.bars[k-1].t).slice(11,16)>='16:00')k--;/* regular hours only: the cut must reach bars the chart shows (31 December) */return Object.assign({},r,{bars:r.bars.slice(0,k-c)});}}return r;};
+    for(const [s,tf,c] of [['NQ','5m',4],['ES','1m',40],['NQ','D',0],['QQQ','5m',4],['NQ','10s',40]]){if(tf==='10s'&&T.isSat(t)){o.rows.push([s,tf,'not tried on a Saturday']);continue;}cut=c;E('brMemo').clear();E('mcSetSym')(s);await T.wait(300);await T.ready(60000);E('mcSetTf')(tf==='5m'?'15m':'5m');await calm();P.cmp=(s==='ES')?'NQ':'';E('mcSetTf')(tf);await calm();E('mcDrawAll')();await calm();
       if(!P.days[t]){o.skip.push(s+' '+tf+': no bars of today on file');continue;}const l0=lt(),n0=P.bars.length,c0=cl();
       const A=P.chart.timeScale(),w=A.getVisibleLogicalRange();E('mcRange')(P,w.from-60,w.to-60);await T.wait(600);const v0=A.getVisibleLogicalRange(),b0=P.bars[Math.round(v0.from)];
       // zoom and pan: no read of today
