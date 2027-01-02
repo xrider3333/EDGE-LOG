@@ -231,12 +231,15 @@ the whole app; reword apostrophe-free.
 The speed work of 2026-09-08..11 (compiled ENGU-Q loops 26x with 0 trades differing, parallel
 walk-forward folds, one-thread ML fits, trial cache, CPU Boost) is only automatic on the RUNNER.
 A session running code itself must: call the engine rather than re-implementing a strategy loop;
-set `AUGUR_TRIAL_CACHE=1` and `EDGELOG_VALIDATE_WORKERS=3` (code defaults are off / 1); run
+set `AUGUR_TRIAL_CACHE=1` and `EDGELOG_VALIDATE_WORKERS` (desktop 2, Razer 3; code defaults are off / 1); run
 data-reading drivers from the shared checkout; guard multiprocessing callers with
 `if __name__ == "__main__":`; keep each worker process single-threaded; size to free cores and RAM
 after `python tools/queue_truth.py`; and wrap long local runs in `tools/research_beacon.py` so they
 show on the dials. New strategy files are NOT compiled automatically - BACKTEST_SPEED.md section 4
 has the parity-first recipe. Never change the owner's CPU / system settings.
+**Write it down (owner 2027-01-02):** every speed measurement, ship or rejected idea gets one line in the SPEED LOG
+(BACKTEST_SPEED.md section 5) the same day; read sections 3, 5 and 6 before proposing one. Backtests run on the
+desktop; on the Razer only with the owner's own yes.
 
 ## Runner restarts: check for a mid-flight job FIRST (multi-session hard rule, 2026-07-19)
 Restarting the runner KILLS any backtest job mid-flight, and the killed job's doc stays
@@ -253,6 +256,9 @@ runner (observed 2026-07-20: a stacked pair double-executed one job → identica
 ## Auto-Validate = FULL search space, never a pinned file (owner 2026-08-21, hard rule)
 
 **What a pinned run actually costs you (owner 2026-08-23: "i dont see the original parallel coords that showed the configs params and the 2d pdp finder underneath"):** `augur_engine/validate.py` calls `run_auto(method="single")`, so `is_wf` is False and the landscape block in `auto.py` DOES run - `out["points"]` (per-config params + PnL), `relationship`, `pdp_plateau`, `neighborhood`, `surrogate`. It produces ONE record on a `_PINNED` file, and the web needs >= 6 points, so these panels vanish: the CONFIG-PARAMS parallel coordinates, the PDP finder under it, the 3-D surfaces (2E-2G) and knob importance. Nothing is broken - there was nothing to search. Re-run the champion on its PARENT file with real ranges to get them back.
+
+**Auto-Validate = AV1 + AV2, always both (owner 2027-01-02):** AV1 = 12-month lockbox, AV2 = 48-month lockbox, queued together
+without asking and told side by side under one run number.
 
 Owner: "dont pin configs on auto validate. those are full surfaces... i hate seeing unfinished auto validates missing data."
 - Auto-Validate exists to SEARCH a parameter space and save the whole population (2E-2I surfaces, knob importance, neighbours, PBO). A `_PINNED` variant file (every knob min = max) records ONE config -> n_evaluated 1 -> a report with no surfaces. Runs 252-267 (all but 264) are this mistake; the v73.206 "pinned single-config Auto-Validate is the standard way" note is REVOKED.
