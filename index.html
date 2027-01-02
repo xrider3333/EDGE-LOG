@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='103.01';
+const VERSION='103.02';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -643,6 +643,10 @@ select option:checked{background:var(--bg3);color:var(--text)}
 .qb-sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:10px}
 .qb-sheet-title{font-size:15px;font-weight:700}
 .qb-sheet-close{cursor:pointer;color:var(--text4);font-size:20px;line-height:1;padding:4px 8px}
+/* sign of life (board 499) */
+.hb-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--attn-ok);margin-right:5px;vertical-align:1px;flex:none}.hb-dot.off{background:var(--text5)}
+@keyframes hbBeat{0%{transform:scale(1)}30%{transform:scale(1.9);opacity:.55}100%{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:no-preference){.hb-dot.beat{animation:hbBeat 1.2s ease-out}}
 @media(prefers-reduced-motion:no-preference){.qb-sheet-backdrop{animation:qbFadeIn .15s ease}.qb-sheet{animation:qbSlideUp .15s ease}}
 @keyframes qbFadeIn{from{opacity:0}to{opacity:1}}
 @keyframes qbSlideUp{from{transform:translateY(16px);opacity:.6}to{transform:translateY(0);opacity:1}}
@@ -3305,6 +3309,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_545_K12":{"cell":1,"grid":270,"how":"champion","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_555_K12":{"cell":1,"grid":27,"how":"champion","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+  {v:'103.02',date:'2027-01-02',notes:['RUNNING TESTS show that they are alive: a dot in the header pulses with every sign of life and turns grey after 3 minutes without one. BUILDER counts the seconds since the last sign and shows the settings tried, tenths of a percent, and the time left in the current part once it can be measured.']},
   {v:'103.00',date:'2027-01-02',notes:['BUILDER has the look of LEDGER: latest result and running tests in a sidebar on the left, four tiles, a calendar of finished tests and a table of all of them. Names show family, run number and market.']},
   {v:'102.98',date:'2027-01-02',notes:['BUILDER Queue: a desktop job shows its full name and what it is doing; without a percentage it says running and the minutes. It is no longer listed in Recent and no longer counted in Queue starts after.']},
   {v:'102.97',date:'2027-01-02',notes:['RUNNING TESTS: the dials in the header now show on LEDGER as soon as a test starts, and stay in sight in a narrow window (the tabs slide under them, more tests as +N). Jobs of the desktop show their own number or name, in BUILDER the full name without Pause / Stop. A click on the status dot shows its whole list again; the bar cut it off.']},
@@ -11382,12 +11387,32 @@ function _bbMoney(X,v){return (v>0?'+':'')+X.fmtUsd(v).replace('-','−');}
 function _runStageTxt(j){try{const r=j&&j.run_stage;if(!r||!r.stage)return '';
   const ms=v=>{const t=Date.parse(v||'');return isFinite(t)?t:null;};
   const dur=m=>(m>=60?(Math.floor(m/60)+' h '+(m%60)+' m'):(m+' min'));
-  const a=ms(r.stage_at),b=ms(r.run_at),now=Date.now();
+  const a=ms(r.stage_at),now=Date.now();
   const nm={stage_a:'search',stage_b:'walk-forward',selection:'selection',lockbox:'lockbox',whole_run:'whole run',surrogate:'surrogate',gate:'ML gate',pills:'reports'}[r.stage]||String(r.stage).replace(/_/g,' ');
-  return 'stage '+nm+(r.stage_n?(' · '+r.stage_n+' of '+(r.stage_m||8)):'')
-    +((+r.of>0&&r.done!=null)?(' · '+(+r.done).toLocaleString()+' / '+(+r.of).toLocaleString()+' trials'):'')
-    +(a?(' · '+dur(Math.max(0,Math.round((now-a)/60000)))+' in stage'):'')
-    +(b?(' · '+dur(Math.max(0,Math.round((now-b)/60000)))+' total'):'');}catch(e){return '';}}
+  const tr=(+r.of>0&&r.done!=null),closing=tr&&r.stage==='stage_a'&&+r.done>=+r.of;   // the search is over, its closing checks count no settings
+  return nm+(r.stage_n?(', part '+r.stage_n+' of '+(r.stage_m||8)):'')+(closing?' · closing checks':(tr?(' · '+(+r.done).toLocaleString()+' of '+(+r.of).toLocaleString()+' settings tried'):''))
+    +(a?(' · '+dur(Math.max(0,Math.round((now-a)/60000)))+' in this part'):'');}catch(e){return '';}}
+// SIGN OF LIFE (board 499, owner 2 January: "need to be able to look and see if its still in progress"). Everything here reads the job feed the page already
+//   holds. _hbMem[id]: the last heartbeat seen and when it came in (the dot's pulse), the settings tried at each heartbeat (the time left), and whether this job writes tenths.
+const HB_SILENT_MS=180000;window._hbMem=window._hbMem||{};
+function _jobLife(b){const id=String((b&&b.id)||''),hb=_bbMs(b&&b.heartbeat_at),now=Date.now(),M=window._hbMem[id]||(window._hbMem[id]={hb:0,at:0,S:[],st:''}),r=(b&&b.run_stage)||{};
+  if(hb&&hb!==M.hb){if(M.hb&&hb>M.hb&&now-hb<HB_SILENT_MS)M.at=now;M.hb=hb;
+    const st=String(r.stage||'')+'|'+(r.stage_at||'');if(st!==M.st){M.st=st;M.S=[];}
+    if(+r.of>0&&r.done!=null){const L=M.S[M.S.length-1];if(L&&+r.done<L[1])M.S=[];M.S.push([hb,+r.done]);if(M.S.length>40)M.S.splice(1,1);}}
+  const age=hb?Math.max(0,now-hb):null;
+  return {age:age,silent:age!=null&&age>=HB_SILENT_MS,beat:!!M.at&&now-M.at<1500,mem:M};}
+function _jobAgo(ms){const s=Math.round(ms/1000);if(s<120)return s+' s';const m=Math.floor(s/60);return m<120?(m+' min'):(Math.floor(m/60)+' h');}
+function _jobAlive(b){const L=_jobLife(b);return L.age==null?'':(L.silent?('silent '+_jobAgo(L.age)):('alive '+_jobAgo(L.age)+' ago'));}
+// percent: a tenth when the record carries tenths (a job that once wrote one keeps the form, so 41 does not jump to 41.2), else the whole figure of old
+function _jobPct(b){const p=Math.max(0,Math.min(100,+(b&&b.progress)||0)),M=_jobLife(b).mem;if(p%1||+((b.run_stage||{}).of)>0)M.dec=1;return M.dec?p.toFixed(1):String(Math.round(p));}
+// time left IN THIS PART, only out of movement this page saw itself: three heartbeats or more, over three minutes or more, with the count going up
+function _jobLeft(b){const M=_jobLife(b).mem,r=b.run_stage||{},A=M.S[0],Z=M.S[M.S.length-1];if(M.S.length<3||!(+r.of>0)||Z[0]-A[0]<180000||!(Z[1]>A[1])||Z[1]>=+r.of)return '';
+  const m=Math.ceil((+r.of-Z[1])*(Z[0]-A[0])/(Z[1]-A[1])/60000);return 'about '+(m>=120?(Math.round(m/60)+' h'):(m+' min'))+' left in this part';}
+// once a second: only the words "alive 8 s ago" change. A job that falls silent sends nothing, so the dials are drawn again when a minute of silence is full
+function _hbTick(){try{if(document.hidden)return;const R=_liveJobs().running;if(!R.length)return;
+  document.querySelectorAll('[data-hbago]').forEach(el=>{const b=R.find(x=>String(x.id)===el.dataset.hbago);if(!b)return;const t=_jobAlive(b);if(el.textContent!==t)el.textContent=t;const d=el.previousElementSibling,L=_jobLife(b);if(d){d.classList.toggle('off',L.silent);if(!L.beat)d.classList.remove('beat');}});
+  const sg=R.map(b=>{const L=_jobLife(b);return L.silent?(b.id+Math.floor(L.age/60000)):'';}).join();if(sg!==(window._hbSig||'')){window._hbSig=sg;_tbSwap('tb-queue',_tbQueueHtml());}}catch(e){}}
+if(!window._hbTimer)window._hbTimer=setInterval(_hbTick,1000);
 // ── BUILDER in LEDGER's look (board 498): the finished tests behind the tiles, the calendar and the table ──
 //   Every run of the run list (the index of all runs + the newest ones the page holds). Its day = the time it was saved, which is when it finished.
 // the whole-run figures of a record the page holds in full; tools/runs_index_build.py whole() puts the same ones into the index (r.tot)
@@ -11471,11 +11496,12 @@ function _bbSide(X){
       +'<div class="bb-lastsub">'+(lt&&lt.vd?'<span class="bb-vd '+lt.vd+'" title="'+E(_bbWhy(lt.vd,T))+'">'+lt.vd+'</span> ':'')+E([T.roc!=null?('ROC '+T.roc.toFixed(1)+'%/yr'):'',T.ddp!=null?('DD '+T.ddp.toFixed(1)+'%'):'',T.pf!=null?('PF '+_pfTxt(T.pf)):''].filter(Boolean).join(' · ')||(F?[F.det,F.pf].filter(Boolean).join(' · '):''))+'</div></div>';}
   const qwarn=(nw&&!BQ.running.some(b=>!_jobIsNote(b)));
   S.run='<div class="bb-qhd"><b>Running</b><span data-bbcount="1"'+(qwarn?' class="warn" title="Work is waiting and nothing is running. If it does not start within a few minutes, the runner is not picking work up."':'')+'>'+((nr||nw)?(nr+' running · '+nw+' up next'):'idle')+'</span></div>'
-    +(nr?BQ.running.map(b=>{const pz=String(b.status||'').toLowerCase()==='paused',pct=Math.max(0,Math.min(100,Math.round(10*(+b.progress||0))/10)),np=_jobNoPct(b),mn=_jobMins(b),note=_jobIsNote(b),sg=_runStageTxt(b);
+    +(nr?BQ.running.map(b=>{const pz=String(b.status||'').toLowerCase()==='paused',pct=_jobPct(b),np=_jobNoPct(b),mn=_jobMins(b),note=_jobIsNote(b),sg=_runStageTxt(b),LF=_jobLife(b),al=pz?'':_jobAlive(b),lf=pz||LF.silent?'':_jobLeft(b);
       return '<div class="bb-job col" data-bbjob="'+E(b.id)+'" data-bbrunrow="'+E(b.id)+'"><div class="bb-jrow"><div class="bb-jl"><b class="w" title="'+E(_bbNmTip(X,b))+'">'+E(nm(b))+'</b></div><span class="bb-jv">'+(pz?'Paused':(np?'running':(pct+'%')))+'</span></div>'
         +'<div class="bb-prog'+(pz?' pz':'')+(np?' np':'')+'"><i style="width:'+(np?100:pct)+'%"></i></div>'
         +'<small class="bb-js">'+E([note?(String(b.note||'').trim()||'Research'):_bbJobType(b),mn==null?'no start time':(mn+' min'),_bbPc(b)].filter(Boolean).join(' · '))+'</small>'
         +(sg?'<small class="bb-js">'+E(sg)+'</small>':'')
+        +(al?'<small class="bb-js"><i class="hb-dot'+(LF.silent?' off':'')+(LF.beat?' beat':'')+'"></i><span data-hbago="'+E(b.id)+'" title="The PC that runs this test sends a sign of life once a minute">'+al+'</span>'+(lf?(' · '+lf):'')+'</small>':'')
         +(note?'':'<div class="bb-ctls">'+(pz?'<button type="button" class="bb-ctl" data-bbctl="run" data-id="'+E(b.id)+'">Resume</button>':'<button type="button" class="bb-ctl" data-bbctl="pause" data-id="'+E(b.id)+'">Pause</button>')
           +'<button type="button" class="bb-ctl stop" data-bbctl="stop" data-id="'+E(b.id)+'">Stop</button></div>')+'</div>';}).join(''):'<div class="bb-empty">Nothing is running.</div>');
   S.next=nw?('<div class="bb-qs">Up next</div>'+BQ.waiting.map((b,i)=>{const ts=_btTs(b);
@@ -31439,7 +31465,7 @@ function _tbQueueHtml(){
         for(const j of shown){
           const stt=String(j.status||'').toLowerCase();
           const isRun=(stt==='running'||stt==='paused');
-          const pct=isRun?Math.max(0,Math.min(100,j.progress||0)):0;
+          const pct=isRun?Math.max(0,Math.min(100,j.progress||0)):0,LF=_jobLife(j),silent=isRun&&stt!=='paused'&&LF.silent;
           const hb=_ms(j.heartbeat_at);
           const hbMin=hb?Math.round((Date.now()-hb)/60000):null;
           // Five minutes of silence from a job that claims to be running is a dead worker.
@@ -31461,7 +31487,7 @@ function _tbQueueHtml(){
           const col=failed?'var(--attn-red)'
                    :(!isRun?'var(--text4)'
                    :(stale?'var(--attn-red)'
-                   :(stt==='paused'?'var(--attn-amber)':'var(--attn-ok)')));
+                   :(silent?'var(--text4)':(stt==='paused'?'var(--attn-amber)':'var(--attn-ok)'))));
           const _nt=_jobIsNote(j),_sf=String(j.strategy||'job'),nm=_nt?_jobNoteName(j):(/\.py$/.test(_sf)&&window.stratLabel)?window.stratLabel(_sf):(window.mixLegs(j.legs)||window.plainBook(_sf.replace(/\.py$/,'')).replace(/^BOOK: /,'BOOK '));
           // the short label, in the owner's order of preference
           const _tag=[j.notes,j.note,j.tag,j.title,j.label,j.strategy].map(x=>String(x==null?'':x)).join(' ');
@@ -31474,20 +31500,20 @@ function _tbQueueHtml(){
           const started=_ms(j.startedAt);
           const runMin=started?Math.round((Date.now()-started)/60000):null;
           const tip=(isRun
-              ?(nm+' - '+(stt==='paused'?'PAUSED at ':'running, ')+(_jobNoPct(j)?'no percentage reported':(pct+'%'))
+              ?(nm+' - '+(stt==='paused'?'PAUSED at ':'running, ')+(_jobNoPct(j)?'no percentage reported':(_jobPct(j)+'%'))
                 +(runMin!==null?(', going '+_dur(runMin)):'')
                 +(_runStageTxt(j)?(', '+_runStageTxt(j)):'')+(_nt&&j.note?('. '+String(j.note).replace(/</g,'&lt;')):'')
                 +(stale?('. STALLED: its last heartbeat was '+_dur(hbMin)+' ago, so this percentage is frozen and the worker behind it is almost certainly gone. '+(_nt?'':' A runner restart kills the job but leaves the record on running; the boot sweep requeues it, or requeue it yourself in BUILDER.'))
-                       :(hbMin===null?'. This job records no heartbeat, so whether it is really alive cannot be told from here.':'. Heartbeat is fresh, so it is genuinely working.')))
+                       :(hbMin===null?'. This job records no heartbeat, so whether it is really alive cannot be told from here.':(silent?('. No sign of life for '+_jobAgo(LF.age)+'.'):'. Heartbeat is fresh, so it is genuinely working.'))))
               :(nm+' - waiting to be claimed. The runner takes the oldest waiting job first.'))
             +(_nt?' Click for the full list.':' Click for the full list, with stop and pause.');
           html+='<span data-queuechip title="'+String(tip).replace(/"/g,'&quot;')+'"'
             +' style="display:inline-flex;align-items:center;cursor:pointer;font-size:10px;letter-spacing:.4px;color:'+col+';margin-right:9px;white-space:nowrap">'
-            +dial(pct,col,stale)
+            +dial(pct,col,stale||silent)+(isRun&&stt!=='paused'&&hb?'<i class="hb-dot'+(silent?' off':'')+(LF.beat?' beat':'')+'"></i>':'')
             +'<span style="opacity:.92">'+String(short).toUpperCase()+((_seen[short]=(_seen[short]|0)+1)>1?('·'+_seen[short]):'')+'</span>'
             +(failed?'<span style="opacity:.8;margin-left:4px">FAILED</span>'
               :(isRun?('<span style="opacity:.65;margin-left:4px">'
-                       +(stale?'STALLED':(stt==='paused'?'PAUSED':(_jobNoPct(j)?(runMin==null?'running':((window.innerWidth>900?'running ':'')+_dur(runMin))):(pct+'%'))))+'</span>')
+                       +(silent?('silent '+_jobAgo(LF.age)):(stt==='paused'?'PAUSED':(_jobNoPct(j)?(runMin==null?'running':((window.innerWidth>900?'running ':'')+_dur(runMin))):(_jobPct(j)+'%'))))+'</span>')
                      :'<span style="opacity:.5;margin-left:4px">WAIT</span>'))
             +'</span>';
         }
