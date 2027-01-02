@@ -2,7 +2,7 @@
 
 Once a minute: open the store READ-ONLY, take every doc changed since the last file (the store's own
 `changes` table) and write ONE gzip JSON file to the private Drive folder. tools/store_copy.py on the
-other PC applies the files in order. No Firestore, no port, no write to the store, no restart of it.
+other PC applies the files in order. No Firestore, no port, no restart of the store.
 
 A FILE   feed/<YYYYMMDD_HH utc>/f_<from>_<to>_<ms>.json.gz
   {v, from, to, as_of, changes:[[seq,path,op,ts]], docs:[[path,data|null,update_time,pulled_at]],
@@ -16,6 +16,8 @@ START    the first file begins at the change number inside the newest full copy 
 RHYTHM   a pass writes its file to a LOCAL queue (C:/EdgeLog/store_feed/out); a second thread takes the
   queue to Drive, oldest first, and removes a file only once it stands there. Drive hanging (3 minutes
   on 12-28 behind a big upload) delays the sending, never the reading. A send over 10 s is logged.
+SWEEPS   a third thread looks at the sweeps' log on Drive every 2 minutes (tools/sweep_log_feed.py, board 503);
+  meta/sweep_log is the only doc this program writes to the store.
 FILES    chat inboxes, board.md and the Qwen tasks go to files/ (for the edgelog tools).
 
   python tools/store_feed.py            run for ever (one instance; a second start exits at once)
@@ -45,6 +47,7 @@ EVERY = 60.0
 CHECK_EVERY = 3600.0
 KEEP_H = 48                       # hours of feed kept BEFORE the last full copy (nothing newer is ever removed)
 SLOW_SEND = 10.0                  # a Drive write longer than this is logged
+SWEEP_EVERY = 120.0               # a look at the sweeps' log
 STUCK = 900.0                     # the oldest unsent file this old = one line to MANAGER
 BIG_FILE_EVERY = 300.0            # a side file over 1 MB goes at most this often
 # (group -> cut points) a big collection is proved in parts, so no single minute is heavy
@@ -411,6 +414,26 @@ def sender(wake, log=print):
             failing = why
 
 
+def sweep_log(log=print):
+    """The sweeps' log, on a thread of its own: Drive hanging here delays neither the reading nor the sending."""
+    p, failing = os.path.join(STATE_DIR, "sweep_log.json"), None
+    st = read_json(p, {}) or {}
+    while True:
+        try:
+            import sweep_log_feed
+            was = json.dumps(st)
+            sweep_log_feed.step(st)
+            if json.dumps(st) != was:
+                write_json(p, st)
+            failing = None
+        except Exception as e:
+            why = "%s: %s" % (type(e).__name__, e)
+            if why != failing:                   # once per kind, not every 2 minutes
+                log("%s sweep log not written: %s" % (time.strftime("%m-%d %H:%M:%S"), why))
+            failing = why
+        time.sleep(SWEEP_EVERY)
+
+
 def loop(log=print):
     lock = one_instance("store_feed", STATE_DIR)
     if lock is None:
@@ -423,6 +446,7 @@ def loop(log=print):
                                                         "told_stopped") if k in st})
     wake = threading.Event()
     threading.Thread(target=sender, args=(wake, log), daemon=True).start()
+    threading.Thread(target=sweep_log, args=(log,), daemon=True).start()
     while True:
         t0 = time.time()
         try:
