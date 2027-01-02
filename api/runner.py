@@ -1061,10 +1061,17 @@ def process_job(job: dict, progress_cb=None) -> dict:
         _tagged = _fsu.as_caller("runner_job")
     except Exception:
         _tagged = None
-    if _tagged is None:
-        return _process_job(job, progress_cb)
-    with _tagged:
-        return _process_job(job, progress_cb)
+    try:
+        if _tagged is None:
+            return _process_job(job, progress_cb)
+        with _tagged:
+            return _process_job(job, progress_cb)
+    finally:
+        try:                                     # an idle runner keeps no hold on the trial cache file
+            from augur_engine import trial_cache as _tcache
+            _tcache.release()
+        except Exception:
+            pass
 
 
 def _process_job(job: dict, progress_cb=None) -> dict:

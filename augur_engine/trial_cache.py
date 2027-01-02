@@ -27,6 +27,7 @@ import hashlib
 import json
 import os
 import sqlite3
+import threading
 
 from . import paths
 
@@ -118,6 +119,59 @@ def _conn():
     return conn
 
 
+# HELD CONNECTION (board 503 follow-up, 2027-01-02). get() and put() used to open the file, check its layout,
+#   write and close for EVERY trial, and the close of the last connection also folded the WAL back into the
+#   database: several forced disk writes a trial (34 ms on the Razer's SSD, far more on the desktop's hard disk,
+#   where a validate used 59 % of one core). Now each thread keeps ONE connection, with synchronous=NORMAL: in
+#   WAL mode a power cut can lose the newest rows (they are computed again) and cannot damage the file. Same
+#   table, same keys, same values: an old cache stays readable, by old and by new code.
+#   Way back: AUGUR_CACHE_HOLD=0 opens and closes per call again.
+_HELD = threading.local()
+
+
+def _hold_on():
+    return os.environ.get("AUGUR_CACHE_HOLD", "1") != "0"
+
+
+def _held_conn():
+    """This thread's open connection to the current cache file."""
+    path, pid = _db_path(), os.getpid()
+    h = getattr(_HELD, "h", None)
+    if h is not None and h[0] == path and h[1] == pid:
+        return h[2]
+    release()
+    conn = _conn()
+    try:
+        if str(conn.execute("PRAGMA journal_mode").fetchone()[0]).lower() == "wal":
+            conn.execute("PRAGMA synchronous=NORMAL")
+    except Exception:
+        conn.close()
+        raise
+    _HELD.h = (path, pid, conn)
+    return conn
+
+
+def release():
+    """Close this thread's held connection (after a job, and after any error on it). Never raises."""
+    h = getattr(_HELD, "h", None)
+    _HELD.h = None
+    if h is not None and h[1] == os.getpid():
+        try:
+            h[2].close()
+        except Exception:
+            pass
+
+
+def _done(conn, ok):
+    """After one call: a held connection stays open unless the call failed."""
+    h = getattr(_HELD, "h", None)
+    if h is not None and h[2] is conn:
+        if not ok:
+            release()
+    else:
+        conn.close()
+
+
 def canonical_params(params) -> str:
     """Sorted-key, fixed-precision, JSON-canonical string for a params dict (or any
     JSON-ish value) so equal params ALWAYS produce the same string regardless of
@@ -184,12 +238,13 @@ def get(key):
     row, locked/missing DB file, missing table, bad JSON -- every failure mode is
     just a MISS; callers never need their own try/except around this)."""
     try:
-        conn = _conn()
+        conn, ok = (_held_conn() if _hold_on() else _conn()), False
         try:
             row = conn.execute(
                 f"SELECT value_json FROM {_TABLE} WHERE key=?", (key,)).fetchone()
+            ok = True
         finally:
-            conn.close()
+            _done(conn, ok)
         if not row or row[0] is None:
             return None
         return json.loads(row[0])
@@ -238,7 +293,7 @@ def put(key, value: dict, *, strategy_file_sha, master_id, engine_epoch) -> None
     write failure must never surface as a computation error (every current call
     site does)."""
     payload = json.dumps(value, default=_json_default)
-    conn = _conn()
+    conn, ok = (_held_conn() if _hold_on() else _conn()), False
     try:
         conn.execute(
             f"INSERT OR REPLACE INTO {_TABLE} "
@@ -246,8 +301,9 @@ def put(key, value: dict, *, strategy_file_sha, master_id, engine_epoch) -> None
             f"VALUES (?, ?, ?, ?, ?, ?)",
             (key, payload, "", strategy_file_sha, master_id, engine_epoch))
         conn.commit()
+        ok = True
     finally:
-        conn.close()
+        _done(conn, ok)
 
 
 def record_hit():
