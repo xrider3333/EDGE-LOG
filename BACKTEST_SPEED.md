@@ -14,8 +14,11 @@ on, way back. Before proposing a speed idea, read sections 3, 5 and 6. Owner of 
   hard disk D:). On the Razer only with the owner's own yes (WORK_RULES.md rule 10). Section 1's "measured"
   column is from the Razer (i7-12800H, 14 cores / 20 threads, 32 GB) unless it says desktop.
 - Desktop: runners 6, 7, 8 share `C:/EdgeLog/repo`; the commit they start on stands in
-  `C:/EdgeLog/engine_commit.txt`, the environment in `C:/EdgeLog/boot_workers.ps1`. 2 fold processes (from the
+  `C:/EdgeLog/engine_commit.txt`, the worker count and cache path in
+  `C:/EdgeLog/_run_worker.vbs`. 2 fold processes (from the
   switch to 3614813a after SOBER AV1; 1 before), not 3: memory.
+- **A validate on 1-MINUTE bars over the whole history runs with 1 fold process on the desktop**: about 1.3 GB per fold process
+  (ENGU-Q) up to 2-4.5 GB per trial (SUPERSCALPER), measured October 2026; two side by side can fill its 15.9 GB.
 - Razer: one main runner, started with `C:\EdgeLog\_primary_only.bat` (1 fold process). Workers 2-5 are off on purpose.
 - **Where the time goes** (57 validates, 146 hours): walk-forward 76 % (anchored 49, rolling 26), search 18 %, the rest 6 %.
 
@@ -23,8 +26,8 @@ on, way back. Before proposing a speed idea, read sections 3, 5 and 6. Owner of 
 
 | Change | Measured gain | How it is switched on | Off switch |
 |---|---|---|---|
-| **Compiled hot loops** (`augur_engine/fastloop.py`, Numba `@njit(cache=True)`) in the ENGU-Q 1-minute files and SUPERSCALPER (13 files on 2027-01-02) | full-history backtest **7.61 s -> 0.29 s (26x)**, **0 of 1,949 trades differ**; a 900-trial validate took 44.8 min instead of ~6 h | automatic whenever `numba` imports; the Python loop stays underneath as the fallback. Razer: installed (0.61.0). Desktop: see the log, 2027-01-02 | `EDGELOG_NO_FASTLOOP=1` (only to re-check a suspicious result) |
-| **Walk-forward folds in parallel processes** (`augur_engine/wf_pool.py`) | Stage B 379 s -> 160 s with 3 processes, bit-identical rows | `EDGELOG_VALIDATE_WORKERS`: desktop 2; Razer `_primary_only.bat` 1, `_restart_runner.bat` 3 | code default is **1** - see rule 2 |
+| **Compiled hot loops** (`augur_engine/fastloop.py`, Numba `@njit(cache=True)`) in the ENGU-Q 1-minute files and SUPERSCALPER (13 files on 2027-01-02) | full-history backtest **7.61 s -> 0.29 s (26x)**, **0 of 1,949 trades differ**; a 900-trial validate took 44.8 min instead of ~6 h | automatic whenever `numba` imports; the Python loop stays underneath as the fallback. Trades are equal bit for bit; totals may differ around the 15th digit (Python and numpy add up differently). Razer: installed (0.61.0). Desktop: see the log, 2027-01-02 | `EDGELOG_NO_FASTLOOP=1` (only to re-check a suspicious result) |
+| **Walk-forward folds in parallel processes** (`augur_engine/wf_pool.py`) | Stage B 379 s -> 160 s with 3 processes, bit-identical rows | `EDGELOG_VALIDATE_WORKERS`: desktop 2; Razer `_primary_only.bat` 1, `_restart_runner.bat` still sets 3, so start it with the first | code default is **1** - see rule 2 |
 | **ML gate + KEEL models fit on ONE thread** (`_GATE_N_JOBS=1`) | gate_validate 151 s -> 60 s, identical output | always on in code; `tests/test_gate_threads.py` fails if someone sets `n_jobs=-1` again | none - do not add one |
 | **Trial cache** (#26) | a re-search of a known region is mostly cache hits (desktop, short validate: 166 s with a full cache, 431 s with an empty one) | launcher sets `AUGUR_TRIAL_CACHE=1`; file = `AUGUR_TRIAL_CACHE_DB`, belongs on a fast disk | code default is **off** - see rule 2 |
 | **Trial cache keeps its file open** (commit 3614813a) | desktop, short validate: **772 s -> 431 s**, every trade and figure equal | always on in code | `AUGUR_CACHE_HOLD=0` |
@@ -41,7 +44,7 @@ only gets the parts that live in code - so follow the rules below.
    functions through `run_backtest` / `run_auto` / `run_validate`. A driver that re-implements the
    walk gets none of the compiled speed and is not the parity-tested arithmetic.
 2. **Set the launcher's environment before a run of your own (a pack for the desktop too):** `AUGUR_TRIAL_CACHE=1`, and
-   `EDGELOG_VALIDATE_WORKERS=2` on the desktop, 3 on the Razer, for a validate (or pass `workers=`). Without them a local validate is
+   `EDGELOG_VALIDATE_WORKERS=2` on the desktop (1 for 1-minute bars, section 0), 1 on the Razer, for a validate (or pass `workers=`). Without them a local validate is
    sequential and uncached - the slow path the runner stopped using on 2026-09-08.
 3. **Run data-reading drivers from the shared checkout** (`C:\Users\xride\OneDrive\Desktop\EDGE-LOG`).
    A worktree has no master registry (`optimizer_history.db` is untracked) and no `serviceAccount.json`.
@@ -103,8 +106,8 @@ Only worth doing when one backtest is slow. Measured per backtest: ENGU-Q 1-minu
 
 | Date | What | Before -> after | Results equal? | State / way back |
 |---|---|---|---|---|
-| 2027-01-02 | numba 0.68.1 + llvmlite 0.50.0 on the desktop (owner: "go for numba") | up to 26x on the 13 files that use it; nothing else, not SOBER | 13 of 13 files with made-up prices; real prices being compared (pack NUMBACHECK_0102) | goes in after SOBER AV1 only if all trades are equal; way back `pip uninstall numba llvmlite` or `EDGELOG_NO_FASTLOOP=1` |
-| 2027-01-02 | Trial cache file from the desktop's slow D: to the SSD C: | not measured yet | cannot change results (the place is in no key) | at the same switch, sha256-checked copy, write log folded in first; old file stays on D: |
+| 2027-01-02 | numba 0.68.1 + llvmlite 0.50.0 on the desktop (owner: "go for numba") | one backtest, NQ 1-minute bars since 2024, beside a running SOBER: ENGU-Q ETH 9.8-13.0 s -> 0.21-0.27 s; ENGUQ VS 11.0 -> 2.03 s; ENGUQ RTH 2.7 -> 0.51 s; SUPERSCALPER 1.0 391 -> 15.8 s, 1.1 372 -> 15.5 s. Nothing for SOBER | yes, every trade in 13 of 13 files on real prices, totals within 3e-14 (pack NUMBACHECK_0102) | NOT installed yet: goes in after SOBER AV1, loops off until the check is repeated on the installed version; way back `pip uninstall numba llvmlite` or `EDGELOG_NO_FASTLOOP=1` |
+| 2027-01-02 | Trial cache file from the desktop's slow D: to the SSD C: | not measured yet | cannot change results (the place is in no key) | at the same switch, sha256-checked copy of the .db and its -wal, the write log folded in on the copy only; old files stay untouched on D: |
 | 2027-01-02 | Walk-forward in 2 processes on the desktop, on top of the line below | 431 s -> 366 s (walk-forward part 166 -> 106 s) | yes, every trade and field | proven (pack CACHEPROOF_0102); goes in after SOBER AV1. `EDGELOG_VALIDATE_WORKERS=1` goes back |
 | 2027-01-02 | Trial cache keeps one connection open, light writes (3614813a) | 772 s -> 431 s: LEADEXT, run #591's settings, 300 trials, beside a running SOBER | yes, 828 trades, old cache readable | proven; goes in after SOBER AV1. `AUGUR_CACHE_HOLD=0` goes back. Expect less on slow-calculating strategies such as SOBER |
 | 2027-01-02 | The same on the Razer | almost no gain: no validates run there | - | comes with its next restart; numba already active there |
