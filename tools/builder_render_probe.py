@@ -216,7 +216,7 @@ PROBE_HTML = """<!DOCTYPE html>
       var lastSub=d.querySelector('.bb-last .bb-lastsub');
       out.lastSub=lastSub?[].map.call(d.querySelectorAll('.bb-last .bb-lastsub'),function(e){return e.textContent.trim();}).join(' | '):null;
       var bookRow=d.querySelector('[data-bbrecentrow="job_book"]');
-      out.bookRowText=bookRow?bookRow.textContent.replace(/\\s+/g,' ').trim():null;
+      out.bookRowText=bookRow?(bookRow.textContent+' '+bookRow.title).replace(/\\s+/g,' ').trim():null;
       var cnt=d.querySelector('[data-bbcount]');
       out.countText=cnt?cnt.textContent.trim():null;
 
@@ -241,7 +241,7 @@ PROBE_HTML = """<!DOCTYPE html>
 
       out.recentRows=d.querySelectorAll('[data-bbrecentrow]').length;
       var qCard=d.querySelector('.bb-q');
-      var qHtml=[].map.call(d.querySelectorAll('.bb-q'),function(e){return e.textContent;}).join(' ');
+      var qHtml=[].map.call(d.querySelectorAll('.bb-q'),function(e){return e.textContent+' '+[].map.call(e.querySelectorAll('[title]'),function(x){return x.title;}).join(' ');}).join(' ');   // board 502: the small print of a row stands in its hover
       out.hasReuseChip=qHtml.indexOf('\\u267b\\u00a0180/500')>=0;
       out.hasRepeatChip=qHtml.indexOf('repeat of #304')>=0;
       var doneARow=d.querySelector('[data-bbrecentrow="job_done_a"]');

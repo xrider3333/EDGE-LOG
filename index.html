@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='103.05';
+const VERSION='103.06';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -3309,6 +3309,7 @@ window._dataFeedWarn=function(){
 // PAPER_LEG_PARAMS lives at top level so WEBULL PAPER and NT8 PAPER both see it
 const PAPER_LEG_PARAMS={"DIP_424":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424F":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"raw"},"DIP_424K":{"cell":1,"grid":150,"how":"champion","run":424,"variant":"keel"},"DIP_ES_452":{"cell":1,"grid":150,"how":"champion","run":452,"variant":"raw"},"DIP_NQ_433":{"cell":7,"grid":150,"how":"champion","run":433,"variant":"raw"},"ENGUQ_309":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"raw"},"ENGUQ_309_C15":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CD":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_CDE2":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"comp"},"ENGUQ_309_K":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_309_K9":{"cell":48,"grid":150,"how":"grid","run":309,"variant":"keel"},"ENGUQ_335":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S1":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_S2":{"cell":0,"grid":527,"how":"defaults","run":335,"variant":"raw"},"ENGUQ_335_VC":{"cell":4,"grid":527,"how":"grid","run":335,"variant":"raw"},"ENGUQ_ER_H":{"cell":1,"grid":1,"how":"grid","run":265,"variant":"hybrid"},"ENGUQ_L50":{"cell":1,"grid":1,"how":"grid","run":249,"variant":"raw"},"NOISE_304":{"cell":99,"grid":495,"how":"grid","run":304,"variant":"raw"},"NOISE_382":{"cell":2,"grid":24,"how":"grid","run":382,"variant":"keel"},"NOISE_422":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_422_FIXED":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"fixed"},"NOISE_422_KEEL":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"keel"},"NOISE_422_PLAIN":{"cell":2,"grid":27,"how":"grid","run":422,"variant":"raw"},"NOISE_545":{"cell":1,"grid":270,"how":"grid","run":545,"variant":"keel"},"NOISE_545_K12":{"cell":1,"grid":270,"how":"champion","run":545,"variant":"keel"},"NOISE_555":{"cell":1,"grid":27,"how":"grid","run":555,"variant":"keel"},"NOISE_555_K12":{"cell":1,"grid":27,"how":"champion","run":555,"variant":"keel"},"NOISE_H":{"cell":11,"grid":300,"how":"grid","run":225,"variant":"hybrid"},"NOISE_H_RF":{"cell":11,"grid":300,"how":"grid","run":231,"variant":"hybrid"},"NOISE_SBS_V90":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"raw"},"NOISE_SBS_V90_C15":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_C15G":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"comp"},"NOISE_SBS_V90_H":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"hybrid"},"NOISE_SBS_V90_K":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K11":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K12":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K6":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K7":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K8":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_K9":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"keel"},"NOISE_SBS_V90_T":{"cell":1,"grid":1,"how":"grid","run":243,"variant":"tilt"},"ORB":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"raw"},"ORB_239":{"cell":1,"grid":1,"how":"grid","run":239,"variant":"raw"},"ORB_257":{"cell":1,"grid":1,"how":"grid","run":257,"variant":"raw"},"ORB_H":{"cell":1,"grid":1,"how":"grid","run":234,"variant":"hybrid"},"ORB_R6":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"raw"},"ORB_R6_C15":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15F":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"ORB_R6_C15FE":{"cell":22,"grid":382,"how":"grid","run":314,"variant":"comp"},"TTM_299":{"cell":6,"grid":81,"how":"grid","run":299,"variant":"raw"},"TTM_299_SS":{"cell":1,"grid":9,"how":"grid","run":353,"variant":"raw"},"TTM_299_SSF2":{"cell":1,"grid":9,"how":"grid","run":364,"variant":"raw"},"TTM_299_SSL":{"cell":1,"grid":27,"how":"grid","run":352,"variant":"raw"},"TTM_299_SSO":{"cell":1,"grid":9,"how":"grid","run":368,"variant":"raw"},"TTM_299_SSOF2":{"cell":1,"grid":9,"how":"grid","run":459,"variant":"raw"},"TTM_299_SSOF2R":{"cell":1,"grid":9,"how":"grid","run":369,"variant":"raw"},"TTM_299_SSOF2R5":{"cell":3,"grid":9,"how":"grid","run":428,"variant":"raw"},"TTM_299_T":{"cell":6,"grid":81,"how":"grid","run":340,"variant":"raw"},"TTM_458_KEEL":{"cell":3,"grid":9,"how":"grid","run":458,"variant":"keel"}};
 const CHANGELOG=[
+  {v:'103.06',date:'2027-01-02',notes:['BUILDER is compact: the sizes of LEDGER, one line per test in the sidebar, and the explaining sentences in the hover. Form, calendar, Run box and the first finished tests fit on one screen.']},
   {v:'103.04',date:'2027-01-02',notes:['The warning before a repeat works again for finished tests that have a run number. It names the run and its date and stays a question, nothing is blocked. A running test whose search is over says so: search done, now its checks.']},
   {v:'103.03',date:'2027-01-02',notes:['BUILDER Full validate: one press now queues AV1 and AV2 together. AV1 (1-year lockbox), AV2 (4-year lockbox) and the shorter checks can still be picked alone. If one of the two does not get through, the page says which.']},
   {v:'103.02',date:'2027-01-02',notes:['RUNNING TESTS show that they are alive: a dot in the header pulses with every sign of life and turns grey after 3 minutes without one. BUILDER counts the seconds since the last sign and shows the settings tried, tenths of a percent, and the time left in the current part once it can be measured.']},
@@ -11326,8 +11327,8 @@ function _bbRow(key,st,X,inAll){
   else if(D.kind==='step')ctl='<span class="bb-step"><button type="button" id="bb-step-'+key+'-dn" data-bbstep="'+D.pref+'" data-d="-1" aria-label="Fewer '+E(D.label)+'">&minus;</button><output data-bbval="'+key+'">'+E(D.value)+'</output><button type="button" id="bb-step-'+key+'-up" data-bbstep="'+D.pref+'" data-d="1" aria-label="More '+E(D.label)+'">+</button></span>';
   else if(D.kind==='info')ctl='<span class="bb-rv is-info">'+E(D.value)+'</span>';
   else ctl='<button type="button" id="bb-open-'+key+'" class="bb-rv" data-bbopen="'+key+'" aria-expanded="'+(open?'true':'false')+'"><span data-bbval="'+key+'">'+E(D.value)+'</span>'+chev+'</button>';
-  const tag=(inAll&&!used)?'<span class="bb-tag">not used by '+E(M?M.name:st.mode)+'</span>':'';
-  return '<div class="bb-row'+((inAll&&!used)?' off':'')+(open?' open':'')+'" data-bbrow="'+key+'"><div class="bb-rl"><b>'+E(D.label)+tag+'</b><small>'+E(D.sub)+'</small></div>'+ctl+'</div>'
+  const tag=(inAll&&!used)?'<span class="bb-tag" title="Not used by '+E(M?M.name:st.mode)+'">not used</span>':'';
+  return '<div class="bb-row'+((inAll&&!used)?' off':'')+(open?' open':'')+'" data-bbrow="'+key+'"><div class="bb-rl" title="'+E(D.sub)+'"><b>'+E(D.label)+tag+'</b></div>'+ctl+'</div>'
     +((open&&D.editor)?'<div class="bb-edit" data-bbedit="'+key+'">'+D.editor+'</div>':'');
 }
 
@@ -11400,6 +11401,9 @@ function _runStageTxt(j){try{const r=j&&j.run_stage;if(!r||!r.stage)return '';
   const tr=(+r.of>0&&r.done!=null),closing=r.stage==='stage_a'&&(tr?+r.done>=+r.of:(+j.progress||0)>=(j.discover==='evolve'?55:40));   // the search is over, its closing checks count no settings
   return (closing?'search done, now its checks':nm)+(r.stage_n?(', part '+r.stage_n+' of '+(r.stage_m||8)):'')+(closing?'':(tr?(' · '+(+r.done).toLocaleString()+' of '+(+r.of).toLocaleString()+' settings tried'):''))
     +(a?(' · '+dur(Math.max(0,Math.round((now-a)/60000)))+' in this part'):'');}catch(e){return '';}}
+// the same in a few letters, for the one line under a running test; the hover has the long form
+function _runStageShort(j){const r=j&&j.run_stage;if(!r||!r.stage)return '';const t=_runStageTxt(j).split(',')[0].split(' · ')[0],tr=(+r.of>0&&r.done!=null&&+r.done<+r.of);
+  return (t==='search done'?'checks after search':t)+(tr?(' '+r.done+' / '+r.of):(r.stage_n?(' '+r.stage_n+' / '+(r.stage_m||8)):''));}
 // SIGN OF LIFE (board 499, owner 2 January: "need to be able to look and see if its still in progress"). Everything here reads the job feed the page already
 //   holds. _hbMem[id]: the last heartbeat seen and when it came in (the dot's pulse), the settings tried at each heartbeat (the time left), and whether this job writes tenths.
 const HB_SILENT_MS=180000;window._hbMem=window._hbMem||{};
@@ -11505,20 +11509,18 @@ function _bbSide(X){
   const qwarn=(nw&&!BQ.running.some(b=>!_jobIsNote(b)));
   S.run='<div class="bb-qhd"><b>Running</b><span data-bbcount="1"'+(qwarn?' class="warn" title="Work is waiting and nothing is running. If it does not start within a few minutes, the runner is not picking work up."':'')+'>'+((nr||nw)?(nr+' running · '+nw+' up next'):'idle')+'</span></div>'
     +(nr?BQ.running.map(b=>{const pz=String(b.status||'').toLowerCase()==='paused',pct=_jobPct(b),np=_jobNoPct(b),mn=_jobMins(b),note=_jobIsNote(b),sg=_runStageTxt(b),LF=_jobLife(b),al=pz?'':_jobAlive(b),lf=pz||LF.silent?'':_jobLeft(b);
-      return '<div class="bb-job col" data-bbjob="'+E(b.id)+'" data-bbrunrow="'+E(b.id)+'"><div class="bb-jrow"><div class="bb-jl"><b class="w" title="'+E(_bbNmTip(X,b))+'">'+E(nm(b))+'</b></div><span class="bb-jv">'+(pz?'Paused':(np?'running':(pct+'%')))+'</span></div>'
+      const r=b.run_stage||{},tip=[note?(String(b.note||'').trim()||'Research'):_bbJobType(b),mn==null?'no start time':('running for '+mn+' min'),_bbPc(b),sg,lf].filter(Boolean).join(' · ');
+      const ln=[note?(mn==null?'':(mn+' min')):_runStageShort(b),lf?lf.replace(' in this part',''):'',note?'':_bbPc(b)].filter(Boolean).join(' · '),ic=(k,l,t,c)=>'<button type="button" class="bb-ic'+(c||'')+'" data-bbctl="'+k+'" data-id="'+E(b.id)+'" title="'+l+'" aria-label="'+l+' '+E(nm(b))+'">'+t+'</button>';
+      return '<div class="bb-job col" data-bbjob="'+E(b.id)+'" data-bbrunrow="'+E(b.id)+'"><div class="bb-jrow"><div class="bb-jl"><b title="'+E(_bbNmTip(X,b))+'">'+E(nm(b))+'</b></div>'+(note?'':((pz?ic('run','Resume','▶'):ic('pause','Pause','❚❚'))+ic('stop','Stop','■',' stop')))+'<span class="bb-jv">'+(pz?'Paused':(np?'running':(pct+'%')))+'</span></div>'
         +'<div class="bb-prog'+(pz?' pz':'')+(np?' np':'')+'"><i style="width:'+(np?100:pct)+'%"></i></div>'
-        +'<small class="bb-js">'+E([note?(String(b.note||'').trim()||'Research'):_bbJobType(b),mn==null?'no start time':(mn+' min'),_bbPc(b)].filter(Boolean).join(' · '))+'</small>'
-        +(sg?'<small class="bb-js">'+E(sg)+'</small>':'')
-        +(al?'<small class="bb-js"><i class="hb-dot'+(LF.silent?' off':'')+(LF.beat?' beat':'')+'"></i><span data-hbago="'+E(b.id)+'" title="The PC that runs this test sends a sign of life once a minute">'+al+'</span>'+(lf?(' · '+lf):'')+'</small>':'')
-        +(note?'':'<div class="bb-ctls">'+(pz?'<button type="button" class="bb-ctl" data-bbctl="run" data-id="'+E(b.id)+'">Resume</button>':'<button type="button" class="bb-ctl" data-bbctl="pause" data-id="'+E(b.id)+'">Pause</button>')
-          +'<button type="button" class="bb-ctl stop" data-bbctl="stop" data-id="'+E(b.id)+'">Stop</button></div>')+'</div>';}).join(''):'<div class="bb-empty">Nothing is running.</div>');
+        +'<small class="bb-js" title="'+E(tip)+'">'+(al?'<i class="hb-dot'+(LF.silent?' off':'')+(LF.beat?' beat':'')+'"></i><span data-hbago="'+E(b.id)+'">'+al+'</span>'+(ln?' · ':''):'')+E(ln)+'</small></div>';}).join(''):'<div class="bb-empty">Nothing is running.</div>');
   S.next=nw?('<div class="bb-qs">Up next</div>'+BQ.waiting.map((b,i)=>{const ts=_btTs(b);
     return '<div class="bb-job" data-bbjob="'+E(b.id)+'" data-bbwaitrow="'+E(b.id)+'"><span class="bb-pos">'+(i+1)+'</span><div class="bb-jl"><b class="w" title="'+E(_bbNmTip(X,b))+'">'+E(nm(b))+'</b><small>'+E(_bbJobType(b))+' · '+(ts?E('queued '+_bbAgo(ts)):'<span class="bb-warnc" data-bbnots="1" title="This job carries no queued-at time, which is what a job written straight into the queue by a script looks like. It is listed last because its real place in line cannot be read from the web.">no timestamp</span>')+(b.waitNote?' · <span class="bb-warnc" data-bbwaitnote="1">'+E(b.waitNote)+'</span>':'')+'</small></div>'
       +(_jobIsNote(b)?'':'<button type="button" class="bb-x" data-bbctl="stop" data-id="'+E(b.id)+'" aria-label="Remove '+E(nm(b))+' from the queue" title="Remove from the queue">×</button>')+'</div>';}).join('')):'';
   const q=String(U.rq||'').trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const row=(id,rid,name,tip,sub,val,cls,why)=>'<div class="bb-job'+(rid?' click':'')+'" data-bbrecentrow="'+E(id)+'"'+(rid?(' data-bbrun="'+E(rid)+'" role="button" tabindex="0"'):'')+'><div class="bb-jl"><b class="w" title="'+E(tip)+'">'+E(name)+'</b><small class="w"'+(why?' title="'+E(why)+'"':'')+'>'+E(sub)+'</small></div><span class="bb-jv '+cls+'">'+val+'</span></div>';
+  const row=(id,rid,name,tip,sub,val,cls,why,vd)=>'<div class="bb-job one'+(rid?' click':'')+'" data-bbrecentrow="'+E(id)+'" title="'+E([tip,sub,why].filter(Boolean).join('\n'))+'"'+(rid?(' data-bbrun="'+E(rid)+'" role="button" tabindex="0"'):'')+'><div class="bb-jl"><b>'+E(name)+'</b></div>'+(vd?'<span class="bb-vt '+vd+'">'+vd+'</span>':'')+'<span class="bb-jv '+cls+'">'+val+'</span></div>';
   const money=v=>v==null?'&ndash;':E(_bbMoney(X,Math.round(v))),mc=v=>v>0?'bb-gain':(v<0?'bb-loss':'bb-flat');
-  const tRow=t=>row(t.id,t.id,(t.name+' '+(t.type==='Book'?'':t.mkt)).trim(),window.runStrat(t.r),_bbSubRow(t),money(t.T.net),mc(t.T.net),t.vd?_bbWhy(t.vd,t.T):'');
+  const tRow=t=>row(t.id,t.id,(t.name+' '+(t.type==='Book'?'':t.mkt)).trim(),window.runStrat(t.r),_bbSubRow(t),money(t.T.net),mc(t.T.net),t.vd?_bbWhy(t.vd,t.T):'',t.vd);
   let L;
   if(q.length){const hit=A.filter(t=>{const w=(t.name+' '+t.mkt+' '+t.type+' '+t.vd+' '+window.runStrat(t.r)).toLowerCase();return q.every(x=>w.indexOf(x)>=0);});
     L=hit.length?hit.slice(0,30).map(tRow).join(''):'<div class="bb-empty">No test matches.</div>';}
@@ -11526,7 +11528,7 @@ function _bbSide(X){
     const cr=(b.result&&b.result.cache_reuse)||null,reuse=(F.done&&cr&&cr.total>0&&cr.hits>0)?('♻\u00a0'+cr.hits+'/'+cr.total+(cr.note?'~':'')):'';
     const sub=[t?_bbSubRow(t):[_bbJobType(b),s==='done'?'':s,F.det,F.pf].filter(Boolean).join(' · '),reuse,(b.repeat_of_run?('repeat of #'+runShown(b.repeat_of_run)):'')].filter(Boolean).join(' · ');
     const net=(t&&t.T.net!=null)?t.T.net:(F.done?F.net:null);
-    return row(b.id,rid,nm(b),_bbNmTip(X,b),sub,money(net),mc(net),(t&&t.vd)?_bbWhy(t.vd,t.T):'');}).join('')||A.slice(0,12).map(tRow).join('');
+    return row(b.id,rid,nm(b),_bbNmTip(X,b),sub,money(net),mc(net),(t&&t.vd)?_bbWhy(t.vd,t.T):'',t&&t.vd);}).join('')||A.slice(0,12).map(tRow).join('');
   S.recent=L;
   return S;}
 function _bbRail(X){const S=_bbSide(X),U=_bbUiState();
@@ -11715,7 +11717,26 @@ function _bbCss(){return '<style>'
   +'.bb-hint{display:block;max-width:540px;font-size:12px;color:var(--text4)}'
   +'.bb-qhd span.warn{color:var(--yellow);cursor:help}.bb-jl small{font-variant-emoji:text}'
   +'@container bbm (max-width:540px){.bb-ticks .z{display:none}.bb-title{font-size:25px}.bb-mkt{justify-items:start}.bb-cu{grid-template-columns:minmax(0,1fr) repeat(3,62px)}.bb-rv{max-width:50%}}'
-  +'</style>';}
+  +_bbTightCss()+'</style>';}
+// COMPACT (board 502, owner 2 January: "the builder page is huge. shrink font and condence a bit. lots of text"): LEDGER's sizes - 11 px rows, 10 px labels, 22 px table rows - and the explaining sentences in the hover
+function _bbTightCss(){return ''
+  +'.bb{font-size:12px;line-height:1.35}.bb-fr .lg-stats{margin-bottom:0}.bb-fr .lg-stat{padding:6px 12px!important}.bb-fr .lg-stat-lbl{font-size:10.5px!important}.bb-fr .lg-stat-val{font-size:16px!important;margin-top:1px!important;line-height:1.2!important}.bb-fr .lg-stat-sub{font-size:10px!important;margin-top:0!important}'
+  +'.bb-head{margin-top:0;gap:6px 12px;align-items:flex-end;flex-wrap:nowrap}.bb-over{font-size:10.5px;gap:6px}.bb-sub{margin:0;max-width:none;font-size:10.5px;font-weight:400;color:var(--text4)}.bb-title{font-size:18px;margin-top:1px;gap:5px}.bb-chip{height:26px;font-size:11.5px;padding:0 8px 0 11px;gap:5px}'
+  +'.bb-seg{margin-top:8px;padding:2px;border-radius:8px;gap:2px}.bb-seg button,.bb-seg.sm button{height:24px;font-size:11.5px;font-weight:600;border-radius:6px}.bb-seg.sm{margin-top:5px;border-radius:8px}'
+  +'.bb-card{border-radius:10px}.bb-win{margin-top:8px;padding:8px 12px}.bb-winhd span{font-size:11px}.bb-winhd b{font-size:12px;font-weight:600}.bb-winhd,.bb-track,.bb-rl{cursor:help}.bb-track{height:20px;margin-top:6px;border-radius:5px}.bb-ticks{height:13px;margin-top:3px;font-size:10px}'
+  +'.bb-chips{gap:4px}.bb-win .bb-chips{margin-top:6px}.bb-c{height:23px;padding:0 9px;font-size:11px;font-weight:500}.bb-cap{margin-top:5px;font-size:11px}'
+  +'.bb-rows{margin-top:8px}.bb-grp{padding:8px 12px 1px;font-size:10px}.bb-row{min-height:28px;padding:2px 12px;gap:10px}.bb-rl b{font-size:11.5px;gap:6px}.bb-rv{font-size:11.5px;padding:4px 0 4px 8px}.bb-tag{font-size:10px;padding:0 6px}.bb-more{padding:6px 12px;font-size:11.5px}'
+  +'.bb-edit{gap:7px;padding:2px 12px 9px}.bb-in{font-size:11px}.bb-in input{height:26px;width:84px;font-size:12px;border-radius:7px}.bb-sw{width:34px;height:20px}.bb-sw::after{top:2px;left:2px;width:14px;height:14px}.bb-sw.on::after{transform:translateX(14px)}.bb-step button{width:24px;height:24px;font-size:14px}.bb-step output{font-size:12px}.bb-hint{font-size:11px}'
+  +'.bb-pick{margin-top:8px;padding:8px}.bb-search{height:28px;font-size:12px;border-radius:8px}.bb-lg{padding:6px 8px 2px;font-size:10px}.bb-li{min-height:26px;padding:3px 8px;border-radius:7px}.bb-li b{font-size:12px;font-weight:600}.bb-li small{font-size:11px}.bb-pl{font-size:11px;margin:8px 2px 4px}.bb-cu .nm,.bb-cu input{font-size:11.5px}.bb-cu input{height:26px}.bb-empty{padding:7px 2px;font-size:11.5px}'
+  +'.bb-bar{padding:9px 12px}.bb-sum{font-size:11.5px;line-height:1.4}.bb-est{font-size:11px;margin-top:4px;gap:2px 14px}.bb-warn{font-size:11.5px;margin-top:5px}.bb-cta{height:30px;margin-top:7px;font-size:12.5px;font-weight:700}.bb-msg{font-size:11.5px;margin-top:5px}'
+  +'.bb-fr .lg-cal-day{min-height:30px;padding:2px 1px}.bb-fr .lg-cal-day .d{font-size:9px}.bb-fr .lg-cal-day .m{font-size:12px}.bb-fr .lg-cal-panel{padding:8px 12px}'
+  +'.bb-fr .lg-frame-side-in{padding:10px 12px}.bb-capl{font-size:10.5px}.bb-rail .bb-big{font-size:22px;margin-top:0}.bb-rail .bb-lastsub{font-size:11px;margin-top:2px}.bb-runs{margin-top:8px;padding-top:8px!important}.bb-rail .bb-qhd b{font-size:11.5px}.bb-rail .bb-qhd span{font-size:10.5px}.bb-rail .bb-qs{margin-top:7px;font-size:10.5px}.bb-rq{height:22px;font-size:10.5px}'
+  +'.bb-rail .bb-job{padding:5px 0;gap:7px}.bb-rail .bb-job.one{padding:3.5px 0}.bb-rail .bb-jl b{font-size:11px;font-weight:500}.bb-rail .bb-jl small{font-size:10.5px;margin-top:0}.bb-rail .bb-jv{font-size:11px;font-weight:500}.bb-rail .bb-prog{margin-top:4px;height:3px}.bb-js{font-size:10.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:help}.bb-jrow{gap:6px}'
+  +'.bb-ic{width:20px;height:18px;padding:0;flex:none;border:1px solid var(--border);border-radius:5px;background:transparent;color:var(--text3);font-size:8px;line-height:1;cursor:pointer}.bb-ic:hover{color:var(--text);border-color:var(--text4)}.bb-ic.stop{color:var(--red)}.bb-rail .bb-x{width:20px;height:20px;font-size:12px}'
+  +'.bb-vt{font-size:9.5px;font-weight:600}.bb-vt.PASS{color:var(--green)}.bb-vt.WEAK{color:var(--yellow)}.bb-vt.FAIL{color:var(--red)}'
+  +'.bb-tl{margin-top:8px}.bb-tbar{margin-bottom:4px;gap:6px}.bb-tbar b{font-size:12px}.bb-sel{height:22px;font-size:10.5px}.bb-fr .bb-tbl th{padding-top:4px;padding-bottom:4px}.bb-fr .bb-tbl td{padding-top:2px;padding-bottom:2px;font-size:11px;line-height:17px}.bb-vd{font-size:9px;padding:0 6px;line-height:13px}'
+  +'@media(min-width:1100px){.bb-fr .bb-bar{margin-top:8px}}'
+  +'@media(max-width:740px){.bb-head{flex-wrap:wrap}.bb-fr .lg-stat{padding:8px 12px}.bb-seg button,.bb-seg.sm button{height:32px}.bb-c{height:30px;padding:0 12px}.bb-row{min-height:38px}.bb-bar .bb-cta{height:40px}.bb-ic{width:30px;height:26px;font-size:10px}.bb-rail .bb-x{width:28px;height:28px}.bb-fr .bb-tbl td{padding-top:5px;padding-bottom:5px}}';}
 
 // ── the screen ──────────────────────────────────────────────────────────────────────────────
 function _bbHtml(X){
@@ -11725,39 +11746,36 @@ function _bbHtml(X){
   let h=_bbCss()+'<div class="bb'+'" data-bb="1">',F=h;window._bbX=X;h='<div class="bb-main">';
   // header: strategy (opens the picker) and the market chip (opens instrument / timeframe / session / source)
   const srcNote=st.mSel?_bbSrcName(st.mSel.source):(st.matches.length?('Auto · '+st.matches.length+' source'+(st.matches.length===1?'':'s')):'No data for this market yet');
-  h+='<div class="bb-head"><div><div class="bb-over">Strategy'+(info.num!=null?' #'+E(info.num):'')+(st.pinned?' <span class="bb-tag pin">pinned</span>':'')+'</div>'
-    +'<button type="button" id="bb-strat" class="bb-title" data-bbopen="strat" aria-expanded="'+(U.open==='strat'?'true':'false')+'">'+E(_bbStratName(X,st.strat))+chevD+'</button>'
-    +'<div class="bb-sub">'+E((info.full&&info.full!==info.abbr)?info.full:(info.desc||st.strat))+'</div></div>'
-    +'<div class="bb-mkt"><button type="button" id="bb-market" class="bb-chip" data-bbopen="market" aria-expanded="'+(U.open==='market'?'true':'false')+'">'+E(st.inst+' · '+st.tf+' · '+st.sess.toUpperCase())+chevD+'</button>'
-    +'<span class="bb-chipnote">'+E(srcNote+((st.mSpan&&st.mSpan.rows)?(' · '+Number(st.mSpan.rows).toLocaleString()+' bars'):''))+'</span></div></div>';
+  h+='<div class="bb-head"><div><div class="bb-over">Strategy'+(info.num!=null?' #'+E(info.num):'')+(st.pinned?' <span class="bb-tag pin">pinned</span>':'')+'<span class="bb-sub">'+E((info.full&&info.full!==info.abbr)?info.full:(info.desc||st.strat))+'</span></div>'
+    +'<button type="button" id="bb-strat" class="bb-title" data-bbopen="strat" aria-expanded="'+(U.open==='strat'?'true':'false')+'">'+E(_bbStratName(X,st.strat))+chevD+'</button></div>'
+    +'<div class="bb-mkt"><button type="button" id="bb-market" class="bb-chip" data-bbopen="market" title="'+E(srcNote+((st.mSpan&&st.mSpan.rows)?(' · '+Number(st.mSpan.rows).toLocaleString()+' bars'):''))+'" aria-expanded="'+(U.open==='market'?'true':'false')+'">'+E(st.inst+' · '+st.tf+' · '+st.sess.toUpperCase())+chevD+'</button></div></div>';
   if(U.open==='strat')h+=_bbStratPanel(st,X);
   if(U.open==='market')h+=_bbMarketPanel(st,X);
   // goal switch, then the run type inside the goal
   const goals=[['backtest','Backtest'],['optimize','Optimize'],['validate','Validate'],['ai','AI']];
-  h+='<div class="bb-seg" role="group" aria-label="Goal">'+goals.map(g=>'<button type="button" id="bb-goal-'+g[0]+'" class="'+(mm.goal===g[0]?'on':'')+'" data-bbgoal="'+g[0]+'" aria-pressed="'+(mm.goal===g[0]?'true':'false')+'">'+g[1]+'</button>').join('')+'</div>';
+  h+='<div class="bb-seg" role="group" aria-label="Goal">'+goals.map(g=>'<button type="button" id="bb-goal-'+g[0]+'" class="'+(mm.goal===g[0]?'on':'')+'" data-bbgoal="'+g[0]+'" title="'+E(mm.goal===g[0]?(mm.name+'. '+mm.desc):((Object.keys(M).map(k=>M[k]).filter(m=>m.goal===g[0]).map(m=>m.name+': '+m.desc)).join('\n')))+'" aria-pressed="'+(mm.goal===g[0]?'true':'false')+'">'+g[1]+'</button>').join('')+'</div>';
   const subs={optimize:[['auto','Smart search',''],['grid','Grid','0'],['grid','Custom grid','1']],validate:[['walkforward','Walk-forward',''],['validate','Full validate',''],['gate_validate','Gate bake-off','']],ai:[['ai','Propose ranges',''],['evolve','Rewrite code','']]}[mm.goal];
   if(subs)h+='<div class="bb-seg sm" role="group" aria-label="Run type">'+subs.map((s,i)=>{const on=s[0]===st.mode&&(s[0]!=='grid'||(s[2]==='1')===st.custom);
-    return '<button type="button" id="bb-mode-'+i+'" class="'+(on?'on':'')+'" data-bbmode="'+s[0]+'"'+(s[2]?' data-custom="'+s[2]+'"':'')+' aria-pressed="'+(on?'true':'false')+'">'+s[1]+'</button>';}).join('')+'</div>';
-  h+='<p class="bb-desc"><b>Mode '+mm.n+' · '+E(mm.name)+'.</b> '+E(mm.desc)+'</p>';
+    return '<button type="button" id="bb-mode-'+i+'" class="'+(on?'on':'')+'" data-bbmode="'+s[0]+'" title="'+E(M[s[0]].name+'. '+M[s[0]].desc)+'"'+(s[2]?' data-custom="'+s[2]+'"':'')+' aria-pressed="'+(on?'true':'false')+'">'+s[1]+'</button>';}).join('')+'</div>';
   // the data window: a picture of the stretch the run reads, the lockbox hatched on the end
   h+='<div class="bb-card bb-win">';
   if(w){
     const vs=st.mode==='validate',chipVal=vs?st.vscope:w.chip;
     const winLbl=vs?(_bbVname(st.vscope)+' · '+(_bbVmap()[st.vscope][0]>=40?'all data':(_bbVmap()[st.vscope][0]+' yr'))):((w.chip==='Custom'?'Custom':w.chip)+' · '+w.years.toFixed(1)+' yr');
     const y0=+w.s0.slice(0,4),y1=+w.e0.slice(0,4),span=Math.max(1,y1-y0),step=span>12?4:(span>6?2:1);
+    const bars=w.bars?('~'+(w.bars>=10000?Math.round(w.bars/1000)*1000:w.bars).toLocaleString()+' bars'):'';
+    const capT=vs?(_bbVmap()[st.vscope][1]+' trials · '+bars+' · last '+(st.vscope==='both'?'12 (AV1) and 48 (AV2)':_bbVmap()[st.vscope][2])+' months held back as the lockbox')
+      :([bars,_bbMonY(w.a)+' to '+_bbMonY(w.b)].filter(Boolean).join(' · ')+(w.lockW?(' · held back from '+_bbDay(w.lockA)):'')+(st.mode==='single'&&st.lockbox?' · the holdout does not apply to a backtest':''));
     let ticks='<span class="l" style="left:0">'+E(_bbMonY(w.s0))+'</span>',gl='';
     for(let y=Math.ceil((y0+1)/step)*step;y<y1;y+=step){const p=w.pct(y+'-01-01');if(p>14&&p<86){ticks+='<span'+(p>72||p<28?' class="z"':'')+' style="left:'+p.toFixed(2)+'%">'+y+'</span>';gl+='<i class="bb-gl" style="left:'+p.toFixed(2)+'%"></i>';}}
     ticks+='<span class="r" style="left:100%">'+E(_bbMonY(w.e0))+'</span>';
-    h+='<div class="bb-winhd"><span>Data window</span><b data-bbwinval="1">'+E(winLbl)+'</b></div>'
-      +'<div class="bb-track" aria-hidden="true">'+gl+'<i class="bb-fill" style="left:'+w.left.toFixed(2)+'%;width:'+w.fillW.toFixed(2)+'%"></i>'+(w.lockW?('<i class="bb-lock" style="left:'+w.lockL.toFixed(2)+'%;width:'+w.lockW.toFixed(2)+'%"></i>'):'')+'</div>'
+    h+='<div class="bb-winhd" title="'+E(capT)+'"><span>Data window</span><b data-bbwinval="1">'+E(winLbl)+'</b></div>'
+      +'<div class="bb-track" title="'+E(capT)+'">'+gl+'<i class="bb-fill" style="left:'+w.left.toFixed(2)+'%;width:'+w.fillW.toFixed(2)+'%"></i>'+(w.lockW?('<i class="bb-lock" style="left:'+w.lockL.toFixed(2)+'%;width:'+w.lockW.toFixed(2)+'%"></i>'):'')+'</div>'
       +'<div class="bb-ticks" aria-hidden="true">'+ticks+'</div>';
     const chips=vs?[['both','AV1 + AV2'],['av1','AV1 · 1-yr lockbox'],['av2','AV2 · 4-yr lockbox'],['short','Short'],['medium','Medium'],['long','Long'],['xl','XL']]:[['1Y','1Y'],['3Y','3Y'],['5Y','5Y'],['10Y','10Y'],['All','All'],['Custom','Custom']];
     h+='<div class="bb-chips" role="group" aria-label="Data window">'+chips.map(c=>'<button type="button" id="bb-win-'+c[0]+'" class="bb-c'+(c[0]===chipVal?' on':'')+'" data-bbwin="'+c[0]+'" aria-pressed="'+(c[0]===chipVal?'true':'false')+'">'+c[1]+'</button>').join('')+'</div>';
     if(!vs&&(U.open==='dates'||w.chip==='Custom'))h+='<div class="bb-dates"><label class="bb-in"><span>From</span><input id="bb-in-from" type="date" data-bbdate="date_from" min="'+E(w.s0)+'" max="'+E(w.e0)+'" value="'+E(st.from)+'"/></label>'
       +'<label class="bb-in"><span>To</span><input id="bb-in-to" type="date" data-bbdate="date_to" min="'+E(w.s0)+'" max="'+E(w.e0)+'" value="'+E(st.to)+'"/></label></div>';
-    const bars=w.bars?('~'+(w.bars>=10000?Math.round(w.bars/1000)*1000:w.bars).toLocaleString()+' bars'):'';
-    h+='<div class="bb-cap">'+(vs?(E(_bbVmap()[st.vscope][1]+' trials · '+bars)+' · <span class="lk">last '+(st.vscope==='both'?'12 (AV1) and 48 (AV2)':_bbVmap()[st.vscope][2])+' months held back as the lockbox</span>')
-      :(E([bars,_bbMonY(w.a)+' to '+_bbMonY(w.b)].filter(Boolean).join(' · '))+(w.lockW?(' · <span class="lk">held back from '+E(_bbDay(w.lockA))+'</span>'):'')+(st.mode==='single'&&st.lockbox?' · the holdout does not apply to a backtest':'')))+'</div>';
     if(w.years<2&&!vs)h+='<div class="bb-cap" style="color:var(--yellow)">Under two years of data. Aim for several market regimes.</div>';
   }else{
     h+='<div class="bb-winhd"><span>Data window</span><b>'+E((st.from||st.to)?((st.from||'start')+' to '+(st.to||'end')):'All data')+'</b></div><div class="bb-empty">No '+E(st.inst+' '+st.tf)+' data has synced yet, so the window cannot be drawn. Start the runner, or pick another market.</div>';
@@ -11776,8 +11794,7 @@ function _bbHtml(X){
   let bar='<div class="bb-card bb-bar"><p class="bb-sum" data-bblive="sum">'+_bbSummary(st,w,X)+'</p>'
     +'<div class="bb-est" data-bblive="est">'+est.map(e=>'<span>'+E(e[0])+' <b>'+E(e[1])+'</b></span>').join('')+'</div>'
     +'<div data-bblive="warn">'+(block?('<div class="bb-warn" data-bbblock="1">'+E(block)+'</div>'):'')+warns.map(x=>'<div class="bb-warn">'+E(x)+'</div>').join('')+'</div>'
-    +'<button type="button" id="bb-run" class="bb-cta"'+(block?' disabled':'')+'>'+E(st.mode==='validate'&&st.vscope==='both'?'Queue 2 tests: AV1 + AV2':mm.cta)+'</button>'
-    +'<div class="bb-note">Runs on your PC. The report lands in RESULTS.</div>'
+    +'<button type="button" id="bb-run" class="bb-cta" title="Runs on your PC. The report lands in RESULTS."'+(block?' disabled':'')+'>'+E(st.mode==='validate'&&st.vscope==='both'?'Queue 2 tests: AV1 + AV2':mm.cta)+'</button>'
     +(msg?('<div class="bb-msg '+(msg.t==='ok'?'ok':'err')+'" role="status">'+E(msg.s)+'</div>'):'')+'</div>';
   h+='</div><div class="bb-calcol"><div class="bb-cal" data-bbsec="cal">'+_bbCalHtml()+'</div>'+bar+'</div>';
   return F+ledgerFrameHtml({id:'bb',sideW:264,cls:'lg-paper lg-lside lg-uni bb-fr',kpis:'<div data-bbsec="tiles">'+_bbTiles()+'</div>',top:h,side:_bbRail(X),rest:'<section class="lg-tl bb-tl" aria-label="Finished tests">'+_bbTblHtml()+'</section>'})+'</div>';
