@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='103.16';
+const VERSION='103.17';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -11532,6 +11532,9 @@ function _bbNm(X,b){if(_jobIsNote(b))return _jobNoteName(b);
   return [_bbFam(b),rid?('#'+runShown(rid)):'',(rid&&/AV\d$/.test(runShown(rid)))?'':av,window.runMktTf(b)].filter(Boolean).join(' ');}
 function _bbNmTip(X,b){return _jobIsNote(b)?_jobNoteName(b):(_bbIsBook(b)?_bbJobName(X,b):String(b.strategy||''));}
 function _bbSubRow(t){return [t.vd,t.type==='AV1'||t.type==='AV2'?'':t.type,t.T.pf!=null?('PF '+_pfTxt(t.T.pf)):''].filter(Boolean).join(' · ');}
+// the small line under a recent test: day, return, largest fall, profit factor, trades (owner 01-02, board 510)
+function _bbDay(d){const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],s=String(d||'');return /^\d{4}-\d\d-\d\d/.test(s)?(+s.slice(8,10)+' '+M[+s.slice(5,7)-1]):'';}
+function _bbKpi(t){const T=t.T;return [_bbDay(t.ts),T.roc!=null?('ROC '+T.roc.toFixed(1)+'%'):'',T.ddp!=null?('DD '+T.ddp.toFixed(1)+'%'):'',T.pf!=null?('PF '+_pfTxt(T.pf)):'',T.tr!=null?(Math.round(T.tr).toLocaleString()+' trades'):''].filter(Boolean).join(' · ');}
 function _bbSide(X){
   const E=_bbEsc,U=_bbUiState(),BQ=_liveJobs(),nm=b=>_bbNm(X,b),nr=BQ.running.length,nw=BQ.waiting.length,A=_bbTests(),S={};
   const lj=BQ.recent.filter(b=>b.status==='done'&&_bbJobRid(b))[0],lt=lj?_bbTestOf(_bbJobRid(lj)):A[0],rid=lj?_bbJobRid(lj):(lt&&lt.id);
@@ -11553,9 +11556,9 @@ function _bbSide(X){
     return '<div class="bb-job" data-bbjob="'+E(b.id)+'" data-bbwaitrow="'+E(b.id)+'"><span class="bb-pos">'+(i+1)+'</span><div class="bb-jl"><b class="w" title="'+E(_bbNmTip(X,b))+'">'+E(nm(b))+'</b><small>'+E(_bbJobType(b))+' · '+(ts?E('queued '+_bbAgo(ts)):'<span class="bb-warnc" data-bbnots="1" title="This job carries no queued-at time, which is what a job written straight into the queue by a script looks like. It is listed last because its real place in line cannot be read from the web.">no timestamp</span>')+(b.waitNote?' · <span class="bb-warnc" data-bbwaitnote="1">'+E(b.waitNote)+'</span>':'')+'</small></div>'
       +(_jobIsNote(b)?'':'<button type="button" class="bb-x" data-bbctl="stop" data-id="'+E(b.id)+'" aria-label="Remove '+E(nm(b))+' from the queue" title="Remove from the queue">×</button>')+'</div>';}).join('')):'';
   const q=String(U.rq||'').trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const row=(id,rid,name,tip,sub,val,cls,why,vd)=>'<div class="bb-job one'+(rid?' click':'')+'" data-bbrecentrow="'+E(id)+'" title="'+E([tip,sub,why].filter(Boolean).join('\n'))+'"'+(rid?(' data-bbrun="'+E(rid)+'" role="button" tabindex="0"'):'')+'><div class="bb-jl"><b>'+E(name)+'</b></div>'+(vd?'<span class="bb-vt '+vd+'">'+vd+'</span>':'')+'<span class="bb-jv '+cls+'">'+val+'</span></div>';
+  const row=(id,rid,name,tip,sub,val,cls,why,vd,kl)=>'<div class="bb-job one'+(rid?' click':'')+'" data-bbrecentrow="'+E(id)+'" title="'+E([tip,sub,why].filter(Boolean).join('\n'))+'"'+(rid?(' data-bbrun="'+E(rid)+'" role="button" tabindex="0"'):'')+'><div class="bb-jl"><b>'+E(name)+'</b></div>'+(vd?'<span class="bb-vt '+vd+'">'+vd+'</span>':'')+'<span class="bb-jv '+cls+'">'+val+'</span>'+(kl?'<small class="bb-kl">'+E(kl)+'</small>':'')+'</div>';
   const money=v=>v==null?'&ndash;':E(_bbMoney(X,Math.round(v))),mc=v=>v>0?'bb-gain':(v<0?'bb-loss':'bb-flat');
-  const tRow=t=>row(t.id,t.id,(t.name+' '+(t.type==='Book'?'':t.mkt)).trim(),window.runStrat(t.r),_bbSubRow(t),money(t.T.net),mc(t.T.net),t.vd?_bbWhy(t.vd,t.T):'',t.vd);
+  const tRow=t=>row(t.id,t.id,(t.name+' '+(t.type==='Book'?'':t.mkt)).trim(),window.runStrat(t.r),_bbSubRow(t),money(t.T.net),mc(t.T.net),t.vd?_bbWhy(t.vd,t.T):'',t.vd,_bbKpi(t));
   let L;
   if(q.length){const hit=A.filter(t=>{const w=(t.name+' '+t.mkt+' '+t.type+' '+t.vd+' '+window.runStrat(t.r)).toLowerCase();return q.every(x=>w.indexOf(x)>=0);});
     L=hit.length?hit.slice(0,30).map(tRow).join(''):'<div class="bb-empty">No test matches.</div>';}
@@ -11563,7 +11566,7 @@ function _bbSide(X){
     const cr=(b.result&&b.result.cache_reuse)||null,reuse=(F.done&&cr&&cr.total>0&&cr.hits>0)?('♻\u00a0'+cr.hits+'/'+cr.total+(cr.note?'~':'')):'';
     const sub=[t?_bbSubRow(t):[_bbJobType(b),s==='done'?'':s,F.det,F.pf].filter(Boolean).join(' · '),reuse,(b.repeat_of_run?('repeat of #'+runShown(b.repeat_of_run)):'')].filter(Boolean).join(' · ');
     const net=(t&&t.T.net!=null)?t.T.net:(F.done?F.net:null);
-    return row(b.id,rid,nm(b),_bbNmTip(X,b),sub,money(net),mc(net),(t&&t.vd)?_bbWhy(t.vd,t.T):'',t&&t.vd);}).join('')||A.slice(0,12).map(tRow).join('');
+    return row(b.id,rid,nm(b),_bbNmTip(X,b),sub,money(net),mc(net),(t&&t.vd)?_bbWhy(t.vd,t.T):'',t&&t.vd,t?_bbKpi(t):[_bbDay(_btTs(b)?new Date(_btTs(b)).toLocaleDateString('en-CA'):''),F.done?F.det:s,F.pf].filter(Boolean).join(' · '));}).join('')||A.slice(0,12).map(tRow).join('');
   S.recent=L;
   return S;}
 // from 1100 px the order bar (sentence, estimate, button) is part of the sidebar (owner 01-02, board 507); below that it stays under the settings
@@ -11767,13 +11770,13 @@ function _bbTightCss(){return ''
   +'.bb-pick{margin-top:8px;padding:8px}.bb-search{height:28px;font-size:12px;border-radius:8px}.bb-lg{padding:6px 8px 2px;font-size:10px}.bb-li{min-height:26px;padding:3px 8px;border-radius:7px}.bb-li b{font-size:12px;font-weight:600}.bb-li small{font-size:11px}.bb-pl{font-size:11px;margin:8px 2px 4px}.bb-cu .nm,.bb-cu input{font-size:11.5px}.bb-cu input{height:26px}.bb-empty{padding:7px 2px;font-size:11.5px}'
   +'.bb-bar{padding:9px 12px}.bb-sum{font-size:11.5px;line-height:1.4}.bb-est{font-size:11px;margin-top:4px;gap:2px 14px}.bb-warn{font-size:11.5px;margin-top:5px}.bb-cta{height:30px;margin-top:7px;font-size:12.5px;font-weight:700}.bb-msg{font-size:11.5px;margin-top:5px}'
   +'.bb-fr .lg-cal-day{min-height:30px;padding:2px 1px}.bb-fr .lg-cal-day .d{font-size:9px}.bb-fr .lg-cal-day .m{font-size:12px}.bb-fr .lg-cal-panel{padding:8px 12px}'
-  +'.bb-fr .lg-frame-side-in{padding:10px 12px}.bb-capl{font-size:10.5px}.bb-rail .bb-big{font-size:22px;margin-top:0}.bb-rail .bb-lastsub{font-size:11px;margin-top:2px}.bb-runs{margin-top:8px;padding-top:8px!important}.bb-rail .bb-qhd b{font-size:11.5px}.bb-rail .bb-qhd span{font-size:10.5px}.bb-rail .bb-qs{margin-top:7px;font-size:10.5px}.bb-rq{height:22px;font-size:10.5px}'
+  +'.bb-fr .lg-frame-side-in{padding:10px 12px}.bb-rail .bb-job.one{flex-wrap:wrap;row-gap:1px}.bb-rail .bb-kl{flex:0 0 100%;color:var(--text3);font-size:10px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}.bb-capl{font-size:10.5px}.bb-rail .bb-big{font-size:22px;margin-top:0}.bb-rail .bb-lastsub{font-size:11px;margin-top:2px}.bb-runs{margin-top:8px;padding-top:8px!important}.bb-rail .bb-qhd b{font-size:11.5px}.bb-rail .bb-qhd span{font-size:10.5px}.bb-rail .bb-qs{margin-top:7px;font-size:10.5px}.bb-rq{height:22px;font-size:10.5px}'
   +'.bb-rail .bb-job{padding:5px 0;gap:7px}.bb-rail .bb-job.one{padding:3.5px 0}.bb-rail .bb-jl b{font-size:11px;font-weight:500}.bb-rail .bb-jl small{font-size:10.5px;margin-top:0}.bb-rail .bb-jv{font-size:11px;font-weight:500}.bb-rail .bb-prog{margin-top:4px;height:3px}.bb-js{font-size:10.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:help}.bb-jrow{gap:6px}'
   +'.bb-ic{width:20px;height:18px;padding:0;flex:none;border:1px solid var(--border);border-radius:5px;background:transparent;color:var(--text3);font-size:8px;line-height:1;cursor:pointer}.bb-ic:hover{color:var(--text);border-color:var(--text4)}.bb-ic.stop{color:var(--red)}.bb-rail .bb-x{width:20px;height:20px;font-size:12px}'
   +'.bb-vt{font-size:9.5px;font-weight:600}.bb-vt.PASS{color:var(--green)}.bb-vt.WEAK{color:var(--yellow)}.bb-vt.FAIL{color:var(--red)}'
   +'.bb-tl{margin-top:8px}.bb-tbar{margin-bottom:4px;gap:6px}.bb-tbar b{font-size:12px}.bb-sel{height:22px;font-size:10.5px}.bb-fr .bb-tbl th{padding-top:4px;padding-bottom:4px}.bb-fr .bb-tbl td{padding-top:2px;padding-bottom:2px;font-size:11px;line-height:17px}.bb-vd{font-size:9px;padding:0 6px;line-height:13px}'
   +'@media(min-width:1100px){.bb-fr .lg-frame-side-in{font-size:10px;padding:9px 10px}.bb-rail{font-size:10px;line-height:1.3}.bb-capl{font-size:9px}.bb-rail .bb-big{font-size:17px}.bb-rail .bb-lastsub{font-size:9.5px;margin-top:1px}'
-    +'.bb-rail .bb-qhd b{font-size:10px}.bb-rail .bb-qhd span,.bb-rail .bb-qs{font-size:9px}.bb-rail .bb-jl b,.bb-rail .bb-jv{font-size:9.5px}.bb-rail .bb-jl small,.bb-rail .bb-js{font-size:9px}.bb-rail .bb-job.one{padding:2.5px 0}.bb-rail .bb-rq{height:19px;width:100px;font-size:9px}.bb-rail .bb-vt,.bb-rail .bb-vd{font-size:8px}.bb-rail .bb-empty{font-size:9.5px}'
+    +'.bb-rail .bb-qhd b{font-size:10px}.bb-rail .bb-qhd span,.bb-rail .bb-qs{font-size:9px}.bb-rail .bb-jl b,.bb-rail .bb-jv{font-size:9.5px}.bb-rail .bb-jl small,.bb-rail .bb-js{font-size:9px}.bb-rail .bb-job.one{padding:3px 0 4px}.bb-rail .bb-kl{font-size:8.5px}.bb-rail .bb-rq{height:19px;width:100px;font-size:9px}.bb-rail .bb-vt,.bb-rail .bb-vd{font-size:8px}.bb-rail .bb-empty{font-size:9.5px}'
     +'.bb-fr .bb-rail .bb-bar{flex:none;margin:8px 0 0;padding:8px 0 0;background:none;border:0;border-top:1px solid var(--border2);border-radius:0;box-shadow:none}.bb-rail .bb-sum{font-size:9.5px;line-height:1.35}.bb-rail .bb-est{font-size:9px;gap:1px 10px;margin-top:3px}.bb-rail .bb-warn,.bb-rail .bb-msg{font-size:9.5px}.bb-rail .bb-cta{height:25px;margin-top:6px;font-size:10.5px}}'
   +'@media(max-width:740px){.bb-head{flex-wrap:wrap}.bb-fr .lg-stat{padding:8px 12px}.bb-seg button,.bb-seg.sm button{height:32px}.bb-c{height:30px;padding:0 12px}.bb-row{min-height:38px}.bb-bar .bb-cta{height:40px}.bb-ic{width:30px;height:26px;font-size:10px}.bb-rail .bb-x{width:28px;height:28px}.bb-fr .bb-tbl td{padding-top:5px;padding-bottom:5px}}';}
 
