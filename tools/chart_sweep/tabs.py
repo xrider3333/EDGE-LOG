@@ -118,7 +118,7 @@ def heads(s,k):
                 if z.get('words'):continue
                 if z['up'] and z['dn']:flag('%s, %s | not one straight list: %d steps up, %d down, begins %s'%(w,c,z['up'],z['dn'],z['first']))
                 if z['mid']:flag('%s, %s | empty cells between the figures'%(w,c))
-            if VIEW not in('lead','results') and x['key']==y['key'] and (x.get('words') or x['up'] or x['dn']):flag(w+' | the second click changes nothing')
+            if VIEW not in('lead','results') and x['key']==y['key'] and ((x.get('words') and not x.get('same')) or x.get('up') or x.get('dn')):flag(w+' | the second click changes nothing')
         s.back()
     OUT['info']['sorted']=n
     if L and not n:flag('no column could be read after sorting')
