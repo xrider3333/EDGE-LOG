@@ -7,7 +7,7 @@
 <script>
 // The version stays here, at the top: an open tab reads only the first 64 KB of the live file to learn that a newer one is out (12-30: the line
 // had sunk to 330 KB, so no open tab was told of a new version any more).
-const VERSION='103.12';
+const VERSION='103.13';
 </script>
 <link id="favicon" rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2300e5a0' rx='4'/><text x='4' y='24' font-size='22' font-family='monospace' fill='%23050a05' font-weight='bold'>E</text></svg>"/>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -11566,8 +11566,10 @@ function _bbSide(X){
     return row(b.id,rid,nm(b),_bbNmTip(X,b),sub,money(net),mc(net),(t&&t.vd)?_bbWhy(t.vd,t.T):'',t&&t.vd);}).join('')||A.slice(0,12).map(tRow).join('');
   S.recent=L;
   return S;}
-function _bbRail(X){const S=_bbSide(X),U=_bbUiState();
-  return '<aside class="bb-rail'+(U.queueOpen?' qopen':'')+'" aria-label="Queue"><div data-bbsec="last">'+S.last+'</div><div class="bb-runs bb-q" data-bbsec="run">'+S.run+'</div>'
+// from 1100 px the order bar (sentence, estimate, button) is part of the sidebar (owner 01-02, board 507); below that it stays under the settings
+function _bbWide(){try{const m=window._bbMq||(window._bbMq=window.matchMedia('(min-width:1100px)'));if(!window._bbMqOn){window._bbMqOn=true;m.addEventListener('change',()=>{if(document.querySelector('#app [data-bb]'))renderApp();});}return m.matches;}catch(e){return true;}}
+function _bbRail(X,bar){const S=_bbSide(X),U=_bbUiState();
+  return '<aside class="bb-rail'+(U.queueOpen?' qopen':'')+'" aria-label="Queue"><div data-bbsec="last">'+S.last+'</div>'+(bar||'')+'<div class="bb-runs bb-q" data-bbsec="run">'+S.run+'</div>'
     +'<div class="bb-scroll bb-q"><div data-bbsec="next">'+S.next+'</div><div class="bb-qs bb-rhd"><button type="button" id="bb-qpill" class="bb-qpill" data-bbq="1" aria-expanded="'+(U.queueOpen?'true':'false')+'">Recent</button><span>Recent</span>'
     +'<input id="bb-in-rq" class="bb-rq" type="search" data-bbrq="1" placeholder="Search" aria-label="Search the finished tests" autocomplete="off" value="'+_bbEsc(U.rq||'')+'"/></div><div class="bb-reclist" data-bbsec="recent">'+S.recent+'</div></div></aside>';}
 // ── the table of finished tests ──
@@ -11770,7 +11772,9 @@ function _bbTightCss(){return ''
   +'.bb-ic{width:20px;height:18px;padding:0;flex:none;border:1px solid var(--border);border-radius:5px;background:transparent;color:var(--text3);font-size:8px;line-height:1;cursor:pointer}.bb-ic:hover{color:var(--text);border-color:var(--text4)}.bb-ic.stop{color:var(--red)}.bb-rail .bb-x{width:20px;height:20px;font-size:12px}'
   +'.bb-vt{font-size:9.5px;font-weight:600}.bb-vt.PASS{color:var(--green)}.bb-vt.WEAK{color:var(--yellow)}.bb-vt.FAIL{color:var(--red)}'
   +'.bb-tl{margin-top:8px}.bb-tbar{margin-bottom:4px;gap:6px}.bb-tbar b{font-size:12px}.bb-sel{height:22px;font-size:10.5px}.bb-fr .bb-tbl th{padding-top:4px;padding-bottom:4px}.bb-fr .bb-tbl td{padding-top:2px;padding-bottom:2px;font-size:11px;line-height:17px}.bb-vd{font-size:9px;padding:0 6px;line-height:13px}'
-  +'@media(min-width:1100px){.bb-fr .bb-bar{margin-top:8px}}'
+  +'@media(min-width:1100px){.bb-fr .lg-frame-side-in{font-size:10px;padding:9px 10px}.bb-rail{font-size:10px;line-height:1.3}.bb-capl{font-size:9px}.bb-rail .bb-big{font-size:17px}.bb-rail .bb-lastsub{font-size:9.5px;margin-top:1px}'
+    +'.bb-rail .bb-qhd b{font-size:10px}.bb-rail .bb-qhd span,.bb-rail .bb-qs{font-size:9px}.bb-rail .bb-jl b,.bb-rail .bb-jv{font-size:9.5px}.bb-rail .bb-jl small,.bb-rail .bb-js{font-size:9px}.bb-rail .bb-job.one{padding:2.5px 0}.bb-rail .bb-rq{height:19px;width:100px;font-size:9px}.bb-rail .bb-vt,.bb-rail .bb-vd{font-size:8px}.bb-rail .bb-empty{font-size:9.5px}'
+    +'.bb-fr .bb-rail .bb-bar{flex:none;margin:8px 0 0;padding:8px 0 0;background:none;border:0;border-top:1px solid var(--border2);border-radius:0;box-shadow:none}.bb-rail .bb-sum{font-size:9.5px;line-height:1.35}.bb-rail .bb-est{font-size:9px;gap:1px 10px;margin-top:3px}.bb-rail .bb-warn,.bb-rail .bb-msg{font-size:9.5px}.bb-rail .bb-cta{height:25px;margin-top:6px;font-size:10.5px}}'
   +'@media(max-width:740px){.bb-head{flex-wrap:wrap}.bb-fr .lg-stat{padding:8px 12px}.bb-seg button,.bb-seg.sm button{height:32px}.bb-c{height:30px;padding:0 12px}.bb-row{min-height:38px}.bb-bar .bb-cta{height:40px}.bb-ic{width:30px;height:26px;font-size:10px}.bb-rail .bb-x{width:28px;height:28px}.bb-fr .bb-tbl td{padding-top:5px;padding-bottom:5px}}';}
 
 // ── SWEEPS (board 503, owner 2 January: "also want a log for the sweeps. perhaps another tab"): every round of the page checks that loop on the desktop ──
@@ -11872,13 +11876,14 @@ function _bbHtml(X){
   if(w&&w.early)warns.push('The holdout starts before the window, so the search has no data to read.');
   if(!st.mSpan)warns.push('No data for this market yet. The run would stop at the data step.');
   const msg=(U.msg&&(U.msg.keep||Date.now()-U.msg.ts<8000))?U.msg:null;   // keep = stays until the next press of Run
+  const wide=_bbWide();
   let bar='<div class="bb-card bb-bar"><p class="bb-sum" data-bblive="sum">'+_bbSummary(st,w,X)+'</p>'
     +'<div class="bb-est" data-bblive="est">'+est.map(e=>'<span>'+E(e[0])+' <b>'+E(e[1])+'</b></span>').join('')+'</div>'
     +'<div data-bblive="warn">'+(block?('<div class="bb-warn" data-bbblock="1">'+E(block)+'</div>'):'')+warns.map(x=>'<div class="bb-warn">'+E(x)+'</div>').join('')+'</div>'
     +'<button type="button" id="bb-run" class="bb-cta" title="Runs on your PC. The report lands in RESULTS."'+(block?' disabled':'')+'>'+E(st.mode==='validate'&&st.vscope==='both'?'Queue 2 tests: AV1 + AV2':mm.cta)+'</button>'
     +(msg?('<div class="bb-msg '+(msg.t==='ok'?'ok':'err')+'" role="status">'+E(msg.s)+'</div>'):'')+'</div>';
-  h+='</div><div class="bb-calcol"><div class="bb-cal" data-bbsec="cal">'+_bbCalHtml()+'</div>'+bar+'</div>';
-  return F+ledgerFrameHtml({id:'bb',sideW:264,cls:'lg-paper lg-lside lg-uni bb-fr',kpis:'<div data-bbsec="tiles">'+_bbTiles()+'</div>',top:h,side:_bbRail(X),rest:'<section class="lg-tl bb-tl" aria-label="Finished tests">'+_bbTblHtml()+'</section>'})+'</div>';
+  h+='</div><div class="bb-calcol"><div class="bb-cal" data-bbsec="cal">'+_bbCalHtml()+'</div>'+(wide?'':bar)+'</div>';
+  return F+ledgerFrameHtml({id:'bb',sideW:264,cls:'lg-paper lg-lside lg-uni bb-fr',kpis:'<div data-bbsec="tiles">'+_bbTiles()+'</div>',top:h,side:_bbRail(X,wide?bar:''),rest:'<section class="lg-tl bb-tl" aria-label="Finished tests">'+_bbTblHtml()+'</section>'})+'</div>';
 }
 
 // ── a data refresh must not rebuild the ticket under a field being typed in or a press in progress ──
