@@ -65,3 +65,4 @@ One clean aligned checklist in the trade panel and on the chart; every place rea
 - 2026-12-29: board changed to [done] LIVE v73.1220
 - 2026-12-30: board changed to [done] LIVE v73.1220
 - 2026-12-31: board changed to [done] LIVE v73.1220
+- 2027-01-01: board changed to [done] LIVE v73.1220

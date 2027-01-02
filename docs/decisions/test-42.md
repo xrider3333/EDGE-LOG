@@ -65,3 +65,4 @@
 - 2026-12-29: board changed to [pass] NO DECAY YET
 - 2026-12-30: board changed to [pass] NO DECAY YET
 - 2026-12-31: board changed to [pass] NO DECAY YET
+- 2027-01-01: board changed to [pass] NO DECAY YET
