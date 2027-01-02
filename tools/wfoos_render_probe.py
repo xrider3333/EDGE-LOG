@@ -110,7 +110,7 @@ var FIXB=__FIXB__, FIXW=__FIXW__, FIXBK=__FIXBK__, FIXZ=__FIXZ__;
       w.__runs=arr;w.__full=fm;
       return w.eval("(function(){try{localStorage.setItem('augurPrefs',"+JSON.stringify(JSON.stringify(prefs||{}))+");"
         +"if(typeof APREF==='object'&&APREF){for(var k in APREF)delete APREF[k];var P="+JSON.stringify(prefs||{})+";for(var k2 in P)APREF[k2]=P[k2];}"
-        +"runHistory=window.__runs;window._runFull=window.__full;window._runFullOrder=[];window._runHydrating={};window._wfoBad={};"
+        +"runHistory=window.__runs;window._runFull=window.__full;window._runFullOrder=[];window._runHydrating={};window._wfoBad={};window._rsOneStep=1;"
         +"activeTab='augur';augurSub='runs';augurRunSel="+(sel==null?'null':JSON.stringify(String(sel)))+";renderApp();return 'OK';"
         +"}catch(e){return 'ERR '+(e&&e.stack?e.stack:e);}})()");}
     function q(sel){return Array.prototype.slice.call(d.querySelectorAll(sel));}
@@ -311,7 +311,9 @@ var FIXB=__FIXB__, FIXW=__FIXW__, FIXBK=__FIXBK__, FIXZ=__FIXZ__;
       var cg=render({repLayout:lay,repCols:cols},[lite(FIXW)],[full(FIXW)],FIXW.id);
       if(cg!=='OK'){geoBad.push(lay+'/'+cols+' render '+String(cg).slice(0,120));return;}
       if(!foldBox()&&!q('[data-wfocurve]').length){geoSkip.push(lay+'/'+cols);return;}
-      var g=geo(lay+'/'+cols);
+      // the 1A card (CLASSIC, NEO) hides the test curve block on purpose: nothing to measure there, the chart names still hold
+      var blk=q('[data-wfoblk]')[0],hid=!!blk&&!!blk.closest('[data-eqcard]')&&w.getComputedStyle(blk).display==='none'&&(lay==='classic'||lay==='neo');
+      var g=hid?{ok:true,why:lay+'/'+cols+' hidden'}:geo(lay+'/'+cols);
       // ...and in every layout the fold bars keep the 1C key while the curve key is its own and unique
       if(keyOf){var fbL=foldBox(),cbL=cboxOf(q('[data-wfocurve]')[0]),kL=cbL?keyOf(cbL):null,allL=q('#res-detail .rschart-box').map(function(b){return keyOf(b);});
         if(!fbL||keyOf(fbL)!=='rsz_1C'){g.ok=false;g.why+=' fold bars key '+(fbL?keyOf(fbL):'none');}
@@ -646,14 +648,19 @@ var FIXB=__FIXB__, FIXW=__FIXW__, FIXBK=__FIXBK__, FIXZ=__FIXZ__;
     function bestOn(lab){var tr=q('tr').filter(function(t){return norm((t.children[0]||{}).textContent)===lab;})[0];
       if(!tr)return null;return Array.prototype.slice.call(tr.children).slice(1).map(function(td){
         return {v:norm(td.textContent),best:/font-weight:\s*(700|bold)/.test(td.getAttribute('style')||'')};});}
-    function famBig(){var e=q('.c2-row[data-c2fam] .c2-big')[0];
+    //   (a table since 2026-12-11: the figure the board is ranked on is the lit cell, .c2-k.rk, its reason on the cell itself)
+    function famBig(){var e=q('.c2-row[data-c2fam] .c2-k.rk')[0];
       return e?{v:norm(e.textContent),t:(e.getAttribute('title')||'')}:null;}
     // one EXPLORE run row, by run number, read through its own column headings
-    function reRow(id){var h=q('tr th').map(function(x){return norm(x.textContent).replace(/[^A-Z /%$()]/g,'').trim();});
+    //   (the headings are short on screen - DD, SHRP, R/Y -, the full name stands in data-recol). rank = the first line of
+    //   the RUN hover, where the RANK column went: 'Rank 1' or 'No rank: why'
+    function reRow(id){
       var tr=q('tr[data-rerow]').filter(function(x){return (x.textContent||'').indexOf('#'+id)>=0;})[0];
-      if(!tr)return null;var v={};
+      if(!tr)return null;var v={},tb=tr.closest('table'),hr=tb&&q('tr').filter(function(x){return tb.contains(x)&&x.querySelector('th[data-recol]');})[0];
+      var h=hr?Array.prototype.slice.call(hr.children).map(function(x){return norm(x.getAttribute('data-recol')||x.textContent);}):[];
+      var rk=Array.prototype.slice.call(tr.querySelectorAll('[title]')).map(function(x){return (x.getAttribute('title')||'').split('\n')[0];}).filter(function(t){return /^(Rank \d|No rank: )/.test(t);})[0]||'';
       h.forEach(function(nm,i){if(nm&&tr.cells[i]&&!(nm in v))v[nm]=norm(tr.cells[i].textContent);});
-      return {v:v,t:function(nm){var i=h.indexOf(nm),td=(i>=0)?tr.cells[i]:null,s=td&&td.querySelector('[title]');
+      return {v:v,rank:rk,t:function(nm){var i=h.indexOf(nm),td=(i>=0)?tr.cells[i]:null,s=td&&td.querySelector('[title]');
         return s?(s.getAttribute('title')||''):(td?(td.getAttribute('title')||''):'');}};}
     // the two money formats the boards use, mirrored so an expected figure is never re-typed
     var AB$=function(v){var a=Math.abs(v||0),sg=(v<0?'-$':'$');
@@ -838,14 +845,11 @@ var FIXB=__FIXB__, FIXW=__FIXW__, FIXBK=__FIXBK__, FIXZ=__FIXZ__;
       &&R4.v['PF']===(+B.profit_factor).toFixed(2)&&R4.v['WIN %']===Math.round(WRW)+'%'
       // this run saved no walk-forward split date at all, so a per-year figure here can only
       //   come from the test's own window
-      &&/^[0-9]+\.[0-9]R$/.test(R4.v['R / YR']||'')&&/^[0-9]+\.[0-9]%$/.test(R4.v['ROC % / YR']||''),
+      &&/^[0-9]+\.[0-9]$/.test(R4.v['R / YR']||'')&&/^[0-9]+\.[0-9]%$/.test(R4.v['ROC % / YR']||''),
       'row='+JSON.stringify(R4&&R4.v)+' want DD $'+ABR(DDW)+' MAR '+MARW.toFixed(2)+' SO '+(+B.sortino).toFixed(2));
     A('p3o one run, one walk-forward MAR on every screen','NEW',
       MAR3.lead!=null&&MAR3.lead===MAR3.board&&MAR3.board===MAR3.explore,JSON.stringify(MAR3));
-    A('p4d the READ hover MAR is the ticked stretch own','NEW',
-      titles2().filter(function(t){return t.indexOf('READ:')===0&&t.indexOf('#'+FIXW.id)>=0;})
-        .some(function(t){return t.indexOf('MAR · walk-forward '+MARW.toFixed(2))>=0;}),
-      (titles2().filter(function(t){return t.indexOf('READ:')===0;})[0]||'(no READ hover)').slice(0,300));
+    // (p4d, the MAR in the READ hover, is gone: EXPLORE has no READ column any more; p4a and p3o hold the MAR itself)
     // the long chart note lives on the PARALLEL chart (the one with an axis per measure)
     var p4f=rend2(EP(['wf'],{resChart:'par'}),[LW2]);
     A('p4f the chart note says where a run row walk-forward figures come from','NEW',
@@ -993,7 +997,7 @@ var FIXB=__FIXB__, FIXW=__FIXW__, FIXBK=__FIXBK__, FIXZ=__FIXZ__;
     A('p5e EV R and R / YR are the saved test own figures on the table and on the run row alike','NEW',
       clean2(p5e)&&clean2(p5e2)&&!!TE.c['EV R']&&!!Re
       &&TE.c['EV R'][0]===EVR.toFixed(2)&&TE.c['R / YR'][0]===RPY.toFixed(1)
-      &&Re.v['EV R']===EVR.toFixed(2)+'R'&&Re.v['R / YR']===RPY.toFixed(1)+'R',
+      &&Re.v['EV R']===EVR.toFixed(2)&&Re.v['R / YR']===RPY.toFixed(1),
       'table EVR '+TE.c['EV R']+' RPY '+TE.c['R / YR']+' | row EVR '+(Re&&Re.v['EV R'])+' RPY '+(Re&&Re.v['R / YR'])
       +' | want '+EVR.toFixed(2)+' / '+RPY.toFixed(1));
     var p5f=rend2({c2Screen:'cmp',c2View:'ovl',c2Stage:'wf',cmpIds:[String(FIXW.id)],c2Heat:false},[NLS]);
@@ -1054,7 +1058,7 @@ var FIXB=__FIXB__, FIXW=__FIXW__, FIXBK=__FIXBK__, FIXZ=__FIXZ__;
       JSON.stringify({net:OZ.poolNet,trades:OZ.tr,dd:OZ.dd,mar:OZ.mar,whyNet:H.why(DZ,'net'),whyEv:H.why(DZ,'ev'),whyDd:H.why(DZ,'dd')}));
 
     // ── LEADERBOARD: one family row per strategy, ranked on the picked figure ────────────────
-    function r5Fams(){return q('.c2-row[data-c2fam]').map(function(e){var b=e.querySelector('.c2-big');
+    function r5Fams(){return q('.c2-row[data-c2fam]').map(function(e){var b=e.querySelector('.c2-k.rk');
       return {txt:norm(e.textContent),v:b?norm(b.textContent):null,t:b?(b.getAttribute('title')||''):''};});}
     function r5At(rows,id){for(var i=0;i<rows.length;i++){if((' '+rows[i].txt+' ').indexOf('#'+id+' ')>=0)return i;}return -1;}
     var LEAD={};
@@ -1157,10 +1161,10 @@ var FIXB=__FIXB__, FIXW=__FIXW__, FIXBK=__FIXBK__, FIXZ=__FIXZ__;
     A('R5g EXPLORE walk-forward tick: WALK-FWD $0 and TRADES 0 print; every ratio and the drawdown dash with the one sentence; unranked on DRAWDOWN and MAR','NEW',
       EX.dd.ok&&EX.mar.ok&&!!ez&&!!ew&&!!wk&&ez.v[wk]==='$0'&&ez.v['TRADES']==='0'
       &&EXL.every(function(k){return ez.v[k]==='—'&&ez.t(k)===ZWD;})
-      &&ez.v['RANK']==='—'&&ez.t('RANK')===ZWD&&ew.v['RANK']==='1'
-      &&!!EX.mar.z&&!!EX.mar.w&&EX.mar.z.v['RANK']==='—'&&EX.mar.w.v['RANK']==='1',
-      (ez?(wk+' '+ez.v[wk]+' ; TRADES '+ez.v['TRADES']+' ; '+EXL.concat(['RANK']).map(function(k){var t=ez.t(k);return k+' '+ez.v[k]+(t?(t===ZWD?' {ZWD}':(' {'+t.slice(0,22)+'}')):'');}).join(' ; ')):'(no zero row)')
-      +' || rank on DD: traded '+(ew?ew.v['RANK']:'?')+', on MAR: zero '+(EX.mar.z?EX.mar.z.v['RANK']:'?')+' traded '+(EX.mar.w?EX.mar.w.v['RANK']:'?'));
+      &&ez.rank==='No rank: '+ZWD&&ew.rank==='Rank 1'
+      &&!!EX.mar.z&&!!EX.mar.w&&EX.mar.z.rank==='No rank: '+ZWD&&EX.mar.w.rank==='Rank 1',
+      (ez?(wk+' '+ez.v[wk]+' ; TRADES '+ez.v['TRADES']+' ; '+EXL.map(function(k){var t=ez.t(k);return k+' '+ez.v[k]+(t?(t===ZWD?' {ZWD}':(' {'+t.slice(0,22)+'}')):'');}).join(' ; ')):'(no zero row)')
+      +' || rank on DD: traded '+(ew?ew.rank:'?')+', zero '+(ez?ez.rank:'?')+' | on MAR: zero '+(EX.mar.z?EX.mar.z.rank:'?')+' traded '+(EX.mar.w?EX.mar.w.rank:'?'));
 
     // ── run report 1C chips (the report hydrates the whole document) ─────────────────────────
     var cR5=render({},[LZ],[DZ],FIXZ.id); clean('zero-engine',cR5);
@@ -1743,11 +1747,17 @@ def main(argv=None):
         want = json.load(io.open(snap_path, encoding='utf-8')).get('rows') or {}
         got = data.get('snap') or {}
         diffs = []
+        def figs(rows):   # without the run label ("306" / "306 AV1") and the strategy name: those follow the site's naming
+            out = []
+            for x in rows or []:
+                c = x.split(' | ')
+                out.append(' | '.join(v for i, v in enumerate(c) if i not in (1, 3)))
+            return out
         for k in sorted(set(want) | set(got)):
-            if want.get(k) != got.get(k):
+            if not want.get(k) or figs(want.get(k)) != figs(got.get(k)):
                 diffs.append('%s: %s  VS snapshot %s' % (k, json.dumps(got.get(k), ensure_ascii=False)[:300],
                                                          json.dumps(want.get(k), ensure_ascii=False)[:300]))
-        res.append({'id': 'P6 Past Runs rows without a block match the pre-change snapshot', 'kind': 'NOREG',
+        res.append({'id': 'P6 Past Runs figures and order without a block match the snapshot', 'kind': 'NOREG',
                     'ok': not diffs, 'detail': ' ; '.join(diffs)[:900]})
     else:
         res.append({'id': 'P6 Past Runs snapshot', 'kind': 'NOREG', 'ok': False,
