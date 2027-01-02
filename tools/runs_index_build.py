@@ -101,6 +101,56 @@ def jsonable(v):
     return str(v)
 
 
+def whole(d):
+    """The whole-run figures of a run for BUILDER's table of tests (board 498), small enough for the index:
+    net and dd in $, ddp = the largest fall from a high in % on a $100k start, roc = ROC %/yr at a $30k drawdown, pf, tr, m = minutes,
+    np / ng = gates passed / gates, lb = the lockbox passed. The same rules as _bbTot in index.html; a figure the run never saved is left out."""
+    def num(x):
+        try:
+            x = float(x)
+        except (TypeError, ValueError):
+            return None
+        return x if x == x and abs(x) != float('inf') else None
+    v, mult, o = d.get('validate') or {}, num(d.get('multiplier')) or 1.0, {}
+    eq = [num(x) for x in (v.get('equity') or [])] if isinstance(v.get('equity'), list) else []
+    eq = [x * mult for x in eq if x is not None]
+    book = d.get('book') if isinstance(d.get('book'), dict) else {}
+    bc = book.get('whole') or {}                            # closed trades
+    bk = (book.get('mtm') or {}).get('whole') or bc         # open trades valued every day, where the book has it
+    days = None
+    try:
+        days = (time.mktime(time.strptime(str(d.get('date_to'))[:10], '%Y-%m-%d')) - time.mktime(time.strptime(str(d.get('date_from'))[:10], '%Y-%m-%d'))) / 86400.0 + 1
+    except (ValueError, OverflowError):
+        pass
+    if bk:
+        o.update(net=num(bk.get('total_pnl')), dd=num(bk.get('max_drawdown')), ddp=num(bk.get('dd_pct_peak') or bc.get('dd_pct_peak')), roc=num(bk.get('roc30')),
+                 pf=num(bc.get('profit_factor') or d.get('best_pf')), tr=num(bc.get('num_trades') or d.get('best_trades')))
+    elif len(eq) > 2:
+        top, worst, pct = 0.0, 0.0, 0.0
+        for x in eq:
+            top = max(top, x)
+            worst, pct = max(worst, top - x), max(pct, (top - x) / (100000.0 + top) * 100)
+        dd = num(v.get('total_dd'))
+        dd = abs(dd) * mult if dd is not None else worst
+        pct = max(pct, dd / (100000.0 + max(0.0, max(eq))) * 100)
+        full = num(((v.get('dd_pct') or {}).get('full') or {}).get('dd_pct_peak'))
+        o.update(net=eq[-1], dd=dd, ddp=full if full is not None and full >= pct - 0.05 else pct, tr=num(v.get('total_trades')))
+        aw, al, wr = num(v.get('total_avg_win')), num(v.get('total_avg_loss')), num(v.get('total_win_rate'))
+        if aw and al and wr and 0 < wr < 100:
+            o['pf'] = aw * wr / (al * (100 - wr))
+    elif not v:
+        o.update(net=num(d.get('best_pnl_usd')), dd=abs(num(d.get('best_dd_usd')) or 0) or None, pf=num(d.get('best_pf')), tr=num(d.get('best_trades')))
+    if o.get('roc') is None and o.get('net') is not None and o.get('dd') and days and days > 0:
+        o['roc'] = 30 * (o['net'] / (days / 365.25)) / o['dd']
+    if num(d.get('elapsed_s')):
+        o['m'] = num(d.get('elapsed_s')) / 60.0
+    if v.get('n_pass') is not None:
+        o['np'], o['ng'] = v.get('n_pass'), v.get('n_gates') or 5
+    if isinstance(v.get('lockbox'), dict) and v['lockbox'].get('pass') is not None:
+        o['lb'] = bool(v['lockbox']['pass'])
+    return {k: (round(x, 2) if isinstance(x, float) else x) for k, x in o.items() if x is not None}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--write', action='store_true', help='write the shards (otherwise a dry run)')
@@ -115,7 +165,7 @@ def main():
     fields = lite_fields() if args.full else SLIM_FIELDS
     sel = top_level(fields)
     if not args.full:
-        sel = sorted(set(sel) | {'validate'})
+        sel = sorted(set(sel) | {'validate', 'elapsed_s'})
     runs_ref = db.collection('users').document(uid).collection('runs')
     q = runs_ref.select(sel).order_by('timestamp', direction=firestore.Query.DESCENDING)
     q = q.limit(args.limit)
@@ -136,6 +186,8 @@ def main():
         read += 1
         d = {k: jsonable(v) for k, v in (snap.to_dict() or {}).items()}
         if not args.full:                    # AV1 / AV2 needs the lockbox length: one word in the row, not the whole block
+            d['tot'] = whole(d)              # before the heavy block goes: BUILDER's table prints it
+            d.pop('elapsed_s', None)
             v = av_kind(d)
             vd = (d.pop('validate', None) or {}).get('verdict')   # and the verdict: EXPLORE hides a failed run before its details are read
             if vd:
