@@ -1985,7 +1985,8 @@ def blind_sale(state, cfg, nowdt, adapter, log=print, clock=_clock):
     Only with live.sell_blind_s = BLIND_S; otherwise, and in the rehearsal, it is only written down, once a
     trade. The time starts new after a restart. Webull answers but its last trade does not move = trading is
     halted: nothing can be sold, one note; SILENT_S without an answer ends that. The halt has its own, shorter
-    time: one that begins during the blind minutes must not get an order."""
+    time and is judged from the first second on: one that begins during the blind minutes must not get an
+    order, also when Webull falls silent just before they are over (S7)."""
     from . import qqq_exec as qe
     item = qe._STOP_WATCH.armed().get(LEG)
     lot = (state.get("legs") or {}).get(LEG)
@@ -2002,13 +2003,13 @@ def blind_sale(state, cfg, nowdt, adapter, log=print, clock=_clock):
     if seen > m["at"]:
         m.update(at=seen)
         m.pop("halt", None)
-    if now - seen < BLIND_S:
-        return
     got = getattr(slow, "answered", None)
     if got and now - got[0] <= HALT_ANSWER_S:            # the market's own word: moves = trades go on
         m["halt"] = now - got[2] >= HALT_S
     elif not got or now - got[0] >= SILENT_S:            # Webull is silent too: nobody says halt any more (S7)
         m.pop("halt", None)
+    if now - seen < BLIND_S:
+        return
     mode = adapter.effective_mode()[0]
     real, on = mode == "LIVE", _on(cfg)
     held = abs(adapter._held_legs(adapter._state).get(LEG) or 0)

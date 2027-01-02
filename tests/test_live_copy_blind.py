@@ -125,6 +125,23 @@ def test_a_halt_that_begins_in_the_blind_minutes_gets_no_order(b):
     assert b.run(500) == 500 and rows(b) == ["halted, nothing sent"] and [o[1] for o in b.sent] == ["BUY"]
 
 
+@pytest.mark.parametrize("quiet", [35, 45, 55])
+@pytest.mark.parametrize("stuck", [100, 200])
+def test_a_halt_is_seen_before_the_minutes_are_over(b, stuck, quiet):
+    """S7, F6: a halt inside the 5 minutes, and Webull silent just before they end: no order until it has been
+    silent for SILENT_S."""
+    b.pushed, t0 = False, b.clock()
+
+    def reply():
+        if b.clock() >= t0 + lc.BLIND_S - quiet:
+            raise TimeoutError("x")
+        return {"price": 600.0, "last_trade_time": (min(b.clock(), t0 + lc.BLIND_S - stuck) - 900) * 1000}
+    b.reply = reply
+    sold = b.run(460)
+    assert b.pos[0] == 0 and sold >= lc.BLIND_S - quiet + lc.SILENT_S - 3, sold
+    assert rows(b)[0] == "halted, nothing sent" and [o[1] for o in b.sent] == ["BUY", "SELL"]
+
+
 def test_a_restart_starts_the_minutes_again(b):
     b.pushed = False
     b.run(290)
